@@ -17,6 +17,9 @@ struct Object009f5c80 : Object016b9108 { /* derived name */
 // Register Rewriter (also with -pre-RA-sched=source; the zext moved earlier in the IR is worse);
 // the Post RA top-down list latency scheduler lifts the copy that feeds `shl; lock inc` above the
 // store. Decided after the IR.
+// Round 602C (traced): latency_sort's height, the copy 5 (copy, shl, lock: 1 + 1 + 3) against the
+// store's 4 (chain edge 1 + 3). Equal in the whole module under the proposed lockinc-01
+// (tools/patches/proposed/), which takes a chained access before a narrow lock's register inputs.
 void FUN_009f5c80(Object009f5c80 *self, Object009f5c80 *other) /* derived name */
 {
     if (!self->unknown28)

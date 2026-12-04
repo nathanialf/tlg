@@ -133,7 +133,8 @@ int FUN_0092d4f0(Entry00968ef0 *entry, Node00968ef0 *node,
 // 177): the base keeps a flag for "not of the type" (`mov dil, 1` in the loop, two `xor edi,
 // edi` arms for the two hits) and selects null on it (`test dil, dil; cmovne rax, 0`); the
 // build merges the hits (`mov dl, 1` before the walk, `xor edx, edx` at its end) and selects the
-// node; `target ? ... : 0` and the reset form give the same
+// node; `target ? ... : 0` and the reset form give the same, as does every form of isKindOf under
+// the installed compiler (round 610E, cookbook 11750)
 int FUN_00968120(Object00968ef0 *self) /* derived name */
 {
     if (!self->count)

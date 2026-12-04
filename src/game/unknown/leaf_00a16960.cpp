@@ -5,6 +5,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_hks.h"
 
 /* derived names: an object with an array of 16-byte entries at +0x150 and a
@@ -22,18 +23,74 @@ struct Entry00a16960 { /* derived name */
     int id; /* +0xc */
 };
 
+/* derived names: the values by name of one key, 0x18-byte entries: the hash
+ * (the name's index) at +0x0, the name at +0x4, the value at +0x8, the next
+ * entry at +0x10 (as leaf_0052c500.cpp's) */
+struct ValueEntry00a162b0 { /* derived name */
+    u32 hash;               /* +0x0 */
+    Name name;              /* +0x4 */
+    float value;            /* +0x8 */
+    u8 unknownc[0x4];
+    ValueEntry00a162b0 *next; /* +0x10 */
+};
+
+typedef NameTable<ValueEntry00a162b0, 32> ValueTable00a162b0; /* derived name */
+
+/* derived names: the table of values of each key (0x120 bytes, made with
+ * operator new on the key's first value) */
+struct KeyEntry00a162b0 {       /* derived name */
+    u32 hash;                   /* +0x0 */
+    Name name;                  /* +0x4 */
+    ValueTable00a162b0 *values; /* +0x8 */
+    KeyEntry00a162b0 *next;     /* +0x10 */
+};
+
 struct Object00a16960 { /* derived name */
-    u8 unknown0[0x150];
+    u8 unknown0[0x28];
+    NameTable<KeyEntry00a162b0, 32> keys; /* +0x28 */
+    u8 unknown148[0x8];
     Array05943280<Entry00a16960> entries; /* +0x150 */
     u8 unknown168[0x50];
     Lock059458a4 lock; /* +0x1b8 */
 };
 
-/* derived names: the value found or made for the key and the name, after
- * the float is added (0xa1666b: `vxorps xmm0`, then `vaddss xmm1, xmm0,
- * xmm2` stored; the callers push xmm0, 0xa16f05) */
+/* derived names: the value of a name under a key, made 0 when there is none
+ * and the float is not 0 (a key's table made too), then the float added;
+ * answers the value before the addition (0xa1666b: `vxorps xmm0` for a new
+ * one; `vaddss xmm1, xmm0, xmm2` stored and xmm0 returned) and 0 when there
+ * is none and the float is 0 */
+// NONMATCHING: 956 bytes against 1020 (round 606D): NameTable's allocate, FUN_0057fa50's residual: the base keeps
+// each new entry's `next` address as a phi of the two paths (`lea rsi, [rbx+0x10]` on the free list's, `rax+0x20`
+// on the new block's) and counts the block's chain down in 64 bits; the build stores through the entry. The value's
+// address a phi of both ways (`add rax, 8`, `lea rax, [r14+8]`) is the source's (the slot)
 float FUN_00a162b0(Object00a16960 *self, const Name *key, const Name *name,
-                   float value); /* derived name */
+                   float value) /* derived name */
+{
+    ValueTable00a162b0 *values;
+    if (KeyEntry00a162b0 *entry = self->keys.find(key->index)) {
+        values = entry->values;
+    } else {
+        if (value == 0)
+            return 0;
+        entry = self->keys.add(*key, key->index);
+        values = new ValueTable00a162b0;
+        entry->values = values;
+    }
+    float *slot;
+    if (ValueEntry00a162b0 *entry = values->find(name->index)) {
+        slot = &entry->value;
+    } else {
+        if (value == 0)
+            return 0;
+        entry = values->add(*name, name->index);
+        entry->value = 0;
+        slot = &entry->value;
+    }
+    float old = *slot;
+    if (value != 0)
+        *slot = old + value;
+    return old;
+}
 
 void FUN_00a16960(Object00a16960 *self, int id, int newId) /* derived name */
 {
@@ -112,9 +169,10 @@ extern Game00a16e20 *D_57c9390;
 /* derived names: a script C function: reads its first two arguments as
  * Names (FUN_00c91140) and, both not empty, pushes the value FUN_00a16ad0
  * gives for them with nothing added; returns 1, else 0 */
-// NONMATCHING: 14/93 (round 604D): the base keeps both Names' indexes (r14d, r15d) across
-// FUN_00a16ad0, which needs FUN_00a162b0 (unwritten) defined in the module for its parameters to be
-// nocapture; the build reloads them
+// NONMATCHING: 84/93, 370 bytes as the base (round 606D: FUN_00a162b0 defined, both indexes kept across
+// FUN_00a16ad0). Left: the post-RA scheduler: the base keeps `mov rax, r15; shl rax, 5` after the push's stores,
+// before the `lock xadd`, where the build renames it to rsi and lifts it above them (with -post-RA-scheduler=false
+// the build has the base's order: scratch d606/e20n.o)
 int FUN_00a16e20(lua_State *state) /* derived name */
 {
     Name key;

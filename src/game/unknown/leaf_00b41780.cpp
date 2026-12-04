@@ -13,7 +13,9 @@ extern const Type00503fb0 *D_5821208;
  * Called by FUN_00b40f10 (the constructor) and slot 56 (FUN_01398700). */
 // NONMATCHING: the cast walk's polarity (the base selects null on a `not found` byte, `mov al, 1; ... test al, al;
 // cmovne r8, rcx`; the build selects the object on `found`) and the level's test as `cmp eax, 1; jle` where the
-// base has `cmp eax, 2; jl`; the rest (the blocks, the mask, the word-by-word copies) is the base's
+// base has `cmp eax, 2; jl`; the rest (the blocks, the mask, the word-by-word copies) is the base's.
+// The polarity: no form of isKindOf or of the call gives it under the installed compiler (round 610E,
+// cookbook 11750)
 void FUN_00b41780(Object01398700 *self, Target01398700 *simulation) /* derived name */
 {
     if (!simulation || simulation->itemCount < 2 || !simulation->itemAt(1))

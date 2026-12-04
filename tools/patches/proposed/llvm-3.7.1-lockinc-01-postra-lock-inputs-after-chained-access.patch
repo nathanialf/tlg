@@ -1,0 +1,165 @@
+llvm-3.7.1 local rule (PROPOSED, round 602C, not installed): the post-RA
+list scheduler takes the memory accesses chained before a narrow locked
+inc or xadd before that lock's register inputs, and a locked increment
+after any other node of its height
+(no upstream state)
+
+Applies after lockdec-02 (the only other patch of the line in this file).
+THIS PATCH CHANGES THE POST-RA LIST SCHEDULER'S PRIORITY ONLY
+(LatencyPriorityQueue.cpp's latency_sort): the DAG, every latency and edge,
+the region cuts and the anti-dependence breaker are unchanged.
+
+Two tests, both in latency_sort:
+ (1) after lockdec-02's test and before the height: a LOCK INPUT (a node
+     with no memory access whose data successors, followed through nodes
+     with no memory access at most four deep, all end at a LOCK_INC or
+     LXADD of 4 bytes or less) sorts below a CHAINED ACCESS (a load or
+     store, not itself a locked inc or xadd, with a chain edge, SDep::Order,
+     to such a lock);
+ (2) after the height and before the nodes solely blocked: a LOCK_INC (any
+     width) sorts below a node that is not one.
+
+Question (rounds 594E, 599C, 600D). Class R: 0x9f5c80, 0x7aa0a0, 0x7abb80,
+0x7ac330 (`mov esi, r15d` feeding `shl; lock inc` taken above the vptr
+store, after it in the base) and 0xe76ae0 (`mov r8d, 1` feeding `lock
+xadd` taken above the load); round 600D's five script readers 0xe66e40,
+0xe67070, 0xe678b0, 0xe77790, 0xe79280 (`lock inc` of the name table's
+count taken before the next xadd's `lea` and `mov edx, -1`).
+
+Mechanism (llvm-3.7.1.src, traced with a scratch switch, c602/*.trace).
+latency_sort (LatencyPriorityQueue.cpp:23-51) ranks by height, then nodes
+solely blocked, then the lower NodeNum. 0x9f5c80: the store is chained to
+the lock with latency 1 and the copy reaches it through the shl (1 + 1):
+store h4, copy h5, so the copy goes first once the breaker has renamed the
+vptr's register (PostRASchedulerList.cpp:388-397 rebuilds the DAG). 0xe76ae0:
+the load's own live-out edge gives h5 (ScheduleDAGInstrs.cpp:853-858), the
+`mov r8d, 1` 1 + the xadd's 5 = 6. 0xe79280: the `lock inc` (h5: its live-out
+edge of 3, its barrier edge of 1 to the xadd), the `lea` and the `mov edx`
+(h5 each) tie, none solely blocks, and the inc has the lowest NodeNum (the
+pre-RA order puts it first). In each the base's order is the one test (1)
+or (2) gives.
+
+Evidence (whole module, the link-stage bitcode's codegen; control, every
+switch off: 0 symbols differ from the tree's module). With this patch: 20
+symbols change, 0 matched rows lost, 6 drafts equal (FUN_007aa0a0,
+FUN_007abb80, FUN_007ac330, FUN_009f5c80, FUN_00e76ae0, FUN_00e79280), no
+draft's best pair lower; with round 600D's sources also FUN_00e66e40,
+FUN_00e67070, FUN_00e678b0, FUN_00e77790 equal. Excluded (rows lost):
+inputs below any memory node 3 (0x131e5d0, 0x131f450: a qword xadd's
+input before a chained store; 0x1b5740: an input before an invariant GOT
+load); the same for narrow locks only 1 (0x1b5740); inputs below every
+other node 97; edges into the lock at latency 0: 90; 4.0.0's
+addPredBarrier (a store before a loading barrier at latency 1): 4; the inc
+ranked last (lockdec-02's form): 1, with xadd 12; -break-anti-dependencies
+none / all 553 / 1023.
+
+Against: a local rule in two parts with no public form, shown by eleven
+functions. FUN_00cb5f90 (xadd input first, a store after, in the base) is
+not explained (it moves 0.959 to 0.977).
+
+--- a/lib/CodeGen/LatencyPriorityQueue.cpp
++++ b/lib/CodeGen/LatencyPriorityQueue.cpp
+@@ -32,6 +32,77 @@
+   return StringRef(TII->getName(MI->getOpcode())).startswith("LOCK_DEC");
+ }
+ 
++static StringRef opcodeName(const MachineInstr *MI) {
++  const TargetInstrInfo *TII = MI->getParent()->getParent()->getSubtarget().getInstrInfo();
++  return TII->getName(MI->getOpcode());
++}
++
++// An x86 LOCK_INC (8 to 64 bits).
++static bool isLockedInc(const SUnit *SU) {
++  return SU->isInstr() && opcodeName(SU->getInstr()).startswith("LOCK_INC");
++}
++
++// An x86 LOCK_INC or LXADD of 4 bytes or less.
++static bool isNarrowIncOrXadd(const SUnit *SU) {
++  if (!SU->isInstr())
++    return false;
++  const MachineInstr *MI = SU->getInstr();
++  StringRef N = opcodeName(MI);
++  if (!N.startswith("LOCK_INC") && !N.startswith("LXADD"))
++    return false;
++  return !MI->memoperands_empty() && (*MI->memoperands_begin())->getSize() <= 4;
++}
++
++static bool accessesMemory(const SUnit *SU) {
++  const MachineInstr *MI = SU->getInstr();
++  return MI->mayLoad() || MI->mayStore() || MI->hasUnmodeledSideEffects();
++}
++
++// Every data successor of SU, followed through nodes that do not access memory
++// (at most four deep), ends at a narrow LOCK_INC or LXADD.
++static bool feedsOnlyNarrowLock(const SUnit *SU, unsigned Depth) {
++  bool Any = false;
++  for (const SDep &E : SU->Succs) {
++    if (E.getKind() != SDep::Data)
++      continue;
++    const SUnit *T = E.getSUnit();
++    if (!T->isInstr())
++      return false;
++    if (isNarrowIncOrXadd(T)) {
++      Any = true;
++      continue;
++    }
++    if (accessesMemory(T) || Depth >= 4 || !feedsOnlyNarrowLock(T, Depth + 1))
++      return false;
++    Any = true;
++  }
++  return Any;
++}
++
++// A register input of a narrow locked inc or xadd: a node that does not access
++// memory and whose values reach only such a lock.
++static bool isLockInput(const SUnit *SU) {
++  if (!SU->isInstr() || accessesMemory(SU))
++    return false;
++  StringRef N = opcodeName(SU->getInstr());
++  if (N.startswith("LOCK_INC") || N.startswith("LXADD"))
++    return false;
++  return feedsOnlyNarrowLock(SU, 0);
++}
++
++// A memory access ordered before a narrow locked inc or xadd by a chain edge.
++static bool isChainedBeforeLock(const SUnit *SU) {
++  if (!SU->isInstr() || !accessesMemory(SU))
++    return false;
++  StringRef N = opcodeName(SU->getInstr());
++  if (N.startswith("LOCK_INC") || N.startswith("LXADD"))
++    return false;
++  for (const SDep &E : SU->Succs)
++    if (E.getKind() == SDep::Order && isNarrowIncOrXadd(E.getSUnit()))
++      return true;
++  return false;
++}
++
+ bool latency_sort::operator()(const SUnit *LHS, const SUnit *RHS) const {
+   // The isScheduleHigh flag allows nodes with wraparound dependencies that
+   // cannot easily be modeled as edges with latencies to be scheduled as
+@@ -46,6 +117,13 @@
+   if (LHSDec != RHSDec)
+     return LHSDec;
+ 
++  // The memory accesses chained before a narrow locked inc or xadd are taken
++  // before the lock's register inputs.
++  if (isLockInput(LHS) && isChainedBeforeLock(RHS))
++    return true;
++  if (isLockInput(RHS) && isChainedBeforeLock(LHS))
++    return false;
++
+   unsigned LHSNum = LHS->NodeNum;
+   unsigned RHSNum = RHS->NodeNum;
+ 
+@@ -55,6 +133,11 @@
+   if (LHSLatency < RHSLatency) return true;
+   if (LHSLatency > RHSLatency) return false;
+ 
++  // At an equal height a locked increment is taken after a node that is not.
++  bool LHSInc = isLockedInc(LHS), RHSInc = isLockedInc(RHS);
++  if (LHSInc != RHSInc)
++    return LHSInc;
++
+   // After that, if two nodes have identical latencies, look to see if one will
+   // unblock more other nodes than the other.
+   unsigned LHSBlocked = PQ->getNumSolelyBlockNodes(LHSNum);

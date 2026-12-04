@@ -14,7 +14,8 @@ extern const Type00503fb0 *D_581fa40; /* derived name: a second type of the obje
 // base: `mov dl, 1` where the walk ends without a match, then `xor ebx, ebx;
 // test dl, dl; cmove rbx, rdi`; the build flags the matches), and the order
 // of two tests after it (the base tests the +0x28 for null, then the object,
-// then the int at +0x21c): 385 bytes for 401.
+// then the int at +0x21c): 385 bytes for 401. The flag: no form of isKindOf
+// or of the call gives it under the installed compiler (round 610E, cookbook 11750).
 int FUN_009522e0(Object016b9108 *object, Array00952820 *objects) /* derived name */
 {
     Counted00952820 *typed = static_cast<Counted00952820 *>(object);

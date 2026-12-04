@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
 /* derived names: a script C function (its address is not stored where a
@@ -24,12 +25,7 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Object001b0970 { /* derived name */
-    u8 unknown0[0x16];
-    u16 unknown16bit0 : 1; /* +0x16 bit 0 */
-};
-
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object001b0970 **object); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
 /* derived name: as leaf_00e7cff0.cpp's */
 static inline bool argumentTruth(const HksObject &argument, const HksObject *top)
@@ -55,10 +51,12 @@ int FUN_001b0970(lua_State *state) /* derived name */
     if (count < 2)
         return 0;
     ArgumentReader00c8c290 reader(state);
-    Object001b0970 *object = 0;
+    Object016b9108 *object = 0;
     FUN_00c8c290(&reader, &object);
     if (!object)
         return 0;
-    object->unknown16bit0 = !argumentTruth(state->base[1], state->top);
+    /* bit 0 of the root's flags: set for an object not saved */
+    bool saved = argumentTruth(state->base[1], state->top);
+    object->flags16 = (object->flags16 & ~1) | !saved;
     return 0;
 }

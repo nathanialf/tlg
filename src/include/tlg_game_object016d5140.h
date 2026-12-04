@@ -22,13 +22,25 @@ struct FadeEntry01000ba0 : FadeEntry013d2490 { /* derived name */
  * FUN_001af750 and slot 4 is pure (__cxa_pure_virtual). The constructor,
  * inlined into its maker, stores the model, the owner, the entries' array
  * with its lock word, a Name, 16 bytes at +0x40, the model's address plus
- * 0x1c4 at +0x50, the state 2 and 16 bytes from +0x5c (the level, the int
+ * 0x1e4 at +0x50 (0xff688c: `add r12, 0x1e4`), the state 2 and 16 bytes from +0x5c (the level, the int
  * and the two lengths), then sizes the entries to the target's count. Its
  * complete destructor 0xff6950 releases the Name, then the entries' block; the
  * deleting one 0xff69f0 is the compiler's. */
 class Object016d5140 /* derived name */
 {
   public:
+    /* FUN_00ff6830 holds it in line: the Name copied (its count raised
+     * before the index is stored, 0xff68dc), four 1.0f at +0x40 and the
+     * level, the int and the two lengths from one constant each
+     * (0x154be50, 0x154be60), then the entries sized to the target's count */
+    Object016d5140(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name)
+        : model(model), owner(owner), unknown30(name), unknown40{1.0f, 1.0f, 1.0f, 1.0f},
+          unknown50(model->unknown1e4), state(2), level(1.0f), unknown60(1.0f), fadeIn(0.5f),
+          fadeOut(0.5f)
+    {
+        entries.resize(owner->target->count);
+    }
+
     virtual ~Object016d5140();
     virtual void slot2();     /* derived name: FUN_013ea8a0 (func_01000ba0.cpp) */
     virtual void slot3();     /* derived name: FUN_001af750, not traced */
@@ -44,14 +56,15 @@ class Object016d5140 /* derived name */
     FadeOwner013d2490 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry01000ba0> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */
-    u8 unknown34[0x1c];
-    void *unknown50; /* +0x50: the model's address plus 0x1c4 (the constructor) */
-    int state;       /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
-    float level;     /* +0x5c */
-    u32 unknown60;
-    float fadeIn;  /* +0x64: the fade-in's length */
-    float fadeOut; /* +0x68: the fade-out's length */
-    int unknown6c; /* +0x6c: cleared by the update */
+    u8 unknown34[0xc];
+    float unknown40[4]; /* +0x40: 1.0f each from the constructor */
+    void *unknown50;    /* +0x50: the model's address plus 0x1e4 (the constructor) */
+    int state;          /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
+    float level;        /* +0x5c */
+    float unknown60;    /* +0x60: 1.0f from the constructor (0x154be64) */
+    float fadeIn;       /* +0x64: the fade-in's length */
+    float fadeOut;      /* +0x68: the fade-out's length */
+    int unknown6c;      /* +0x6c: cleared by the update */
 };
 
 /* derived names: the class whose vtable is at 0x16c0710

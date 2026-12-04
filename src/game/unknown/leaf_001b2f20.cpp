@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "SaveOldData" (FUN_001bd010
@@ -24,7 +25,6 @@ struct ArgumentReader00c8c290 { /* derived name */
 };
 
 struct Record057c9390_108; /* derived name */
-struct Object001b2f20;     /* derived name */
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
@@ -33,14 +33,14 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object001b2f20 **object); /* derived name */
-void FUN_00a26680(Record057c9390_108 *record, Object001b2f20 *object);      /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_00a26680(Record057c9390_108 *record, Object016b9108 *object);      /* derived name */
 
 int FUN_001b2f20(lua_State *state) /* derived name */
 {
     if (argumentCount(state) > 0) {
         ArgumentReader00c8c290 reader(state);
-        Object001b2f20 *object = 0;
+        Object016b9108 *object = 0;
         FUN_00c8c290(&reader, &object);
         FUN_00a26680(D_57c9390->unknown108, object);
     }

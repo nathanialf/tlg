@@ -14,20 +14,20 @@ int FUN_003e1560(lua_State *state) /* derived name */
 {
     if ((D_5938c40->unknowne8->flags6c & 8) && D_5938c40->unknown1f4 != 0) {
         Object016b9108 *object = 0;
-        ArgumentReader003e4440 reader(state);
+        ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &object);
         if (object && object->isKindOf(D_5829020)) {
             Holder003e4440 *holder = static_cast<Holder003e4440 *>(object);
             Object016a8f88 *command = new Object016a8f88;
-            ArgumentReader003e4440 second(state, 1);
+            ArgumentReader00c8c290 second(state, 1);
             FUN_00c8edb0(&second, &command->unknown20);
-            ArgumentReader003e4440 third(state, 2);
+            ArgumentReader00c8c290 third(state, 2);
             FUN_00c8edb0(&third, &command->unknown30);
             long value = 0;
-            ArgumentReader003e4440 fourth(state, 3);
+            ArgumentReader00c8c290 fourth(state, 3);
             FUN_00c8d080(&fourth, &value);
             command->unknown10 = (int)value;
-            ArgumentReader003e4440 fifth(state, 4);
+            ArgumentReader00c8c290 fifth(state, 4);
             FUN_00c8d380(&fifth, &command->unknown40);
             holder->commands.push(Ref00503fb0<Command003e4440>(command));
         }

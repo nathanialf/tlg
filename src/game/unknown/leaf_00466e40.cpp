@@ -46,7 +46,13 @@ void FUN_00481890(Record057c9390_38_900 *record, Object016b9108 *object);   /* d
 
 // NONMATCHING: the type test's truth: the base keeps it inverted (`mov sil, 1` on the walk's
 // way on, `xor ecx, ecx; test sil, sil; cmovne rax, rcx`), the build keeps the found truth
-// (`mov cl, 1`, `cmovne rsi, rax`); 0x466f20 (Soldier_SetCondorAi2Ext) is the same body
+// (`mov cl, 1`, `cmovne rsi, rax`); 0x466f20 (Soldier_SetCondorAi2Ext) is the same body.
+// Decided before the code generator (round 607E): the link-stage IR's isKindOf phi inverted
+// by hand (false on a match, true at the walk's end, the select's arms swapped) gives the
+// base instruction for instruction under codegen alone (scratch e607/f466e40a.ll); a `!` at
+// the call site cannot reach the link (InstCombineSelect.cpp:1169 swaps a `not` condition
+// at the unit stage, where isKindOf is still a call). Round 610E: no form of isKindOf or of the
+// call gives it under the installed compiler (cookbook 11750; 182 base functions hold this flag)
 int FUN_00466e40(lua_State *state) /* derived name */
 {
     Record057c9390_38_900 *record = D_57c9390->unknown38->unknown900;

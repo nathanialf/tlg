@@ -13,9 +13,9 @@
 /* derived names: a reader of one argument of the frame for the readers
  * below (as leaf_002c40a0.cpp's), its index the argument's offset from the
  * first less the count of arguments */
-struct ArgumentReader003e4440 { /* derived name */
+struct ArgumentReader00c8c290 { /* derived name */
 
-    explicit ArgumentReader003e4440(lua_State *state_, int argument = 0)
+    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
         : state(state_), unknown8(0), unknown14(0), unknown18(0)
     {
         index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
@@ -29,10 +29,10 @@ struct ArgumentReader003e4440 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-void FUN_00c8c290(ArgumentReader003e4440 *reader, Object016b9108 **object); /* derived name */
-void FUN_00c8edb0(ArgumentReader003e4440 *reader, Float4A *vector);         /* derived name */
-void FUN_00c8d080(ArgumentReader003e4440 *reader, long *value);             /* derived name */
-void FUN_00c8d380(ArgumentReader003e4440 *reader, float *value);            /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */
+void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);             /* derived name */
+void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
 
 /* derived names: a command: a counted object that is not of the root class
  * (no call of the root's constructor; tlg_game_object016b9108.h's counted

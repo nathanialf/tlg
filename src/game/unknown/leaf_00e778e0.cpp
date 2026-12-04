@@ -22,9 +22,9 @@
  * whether its two arguments hold the same object and returns 1. The rows
  * keep their FUN_ names until a ruling, as leaf_00e7e520.cpp's. derived
  * names otherwise. */
-struct ArgumentReader00e778e0 { /* derived name */
+struct ArgumentReader00c8c290 { /* derived name */
 
-    ArgumentReader00e778e0(lua_State *state_, int first)
+    ArgumentReader00c8c290(lua_State *state_, int first)
         : state(state_), unknown8(0), unknown14(0), unknown18(0)
     {
         index = first - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
@@ -38,7 +38,7 @@ struct ArgumentReader00e778e0 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-void FUN_00c8c290(ArgumentReader00e778e0 *reader, Object016b9108 **object); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8ae90(lua_State *state, const Type00503fb0 *type);              /* derived name */
 
 /* derived names: the script C functions "Exists" and "FindObject" of the
@@ -51,7 +51,7 @@ int FUN_00e74400(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 1) {
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         Object016b9108 *object = 0;
         FUN_00c8c290(&reader, &object);
         pushBoolean(state, object != 0);
@@ -65,7 +65,7 @@ int FUN_00e75b70(lua_State *state) /* derived name */
 {
     int count = state->top - state->base;
     if (count > 0) {
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         Object016b9108 *object = 0;
         FUN_00c8c290(&reader, &object);
         if (object)
@@ -91,10 +91,10 @@ int FUN_00e769e0(lua_State *state) /* derived name */
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 2) {
         Object016b9108 *source = 0;
-        ArgumentReader00e778e0 sourceReader(state, 0);
+        ArgumentReader00c8c290 sourceReader(state, 0);
         FUN_00c8c290(&sourceReader, &source);
         Object016b9108 *target = 0;
-        ArgumentReader00e778e0 targetReader(state, 1);
+        ArgumentReader00c8c290 targetReader(state, 1);
         FUN_00c8c290(&targetReader, &target);
         if (source && target && source->type == target->type)
             FUN_00cb8d50(source->type, 1, source, target, __sync_add_and_fetch(&D_5945a14, 1), 0,
@@ -108,15 +108,17 @@ int FUN_00e769e0(lua_State *state) /* derived name */
 // Round 599C, link-stage IR cut and compiled alone: the load is before the constant up to the
 // Virtual Register Rewriter; the Post RA top-down list latency scheduler lifts the constant
 // that feeds the `lock xadd` above it. Decided after the IR.
+// Round 602C (traced): the constant's height 6 (1 + the xadd's 5) against the load's 5 (its live-out
+// edge). Equal in the whole module under the proposed lockinc-01 (tools/patches/proposed/).
 int FUN_00e76ae0(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count >= 2) {
         Object016b9108 *source = 0;
-        ArgumentReader00e778e0 sourceReader(state, 0);
+        ArgumentReader00c8c290 sourceReader(state, 0);
         FUN_00c8c290(&sourceReader, &source);
         Object016b9108 *target = 0;
-        ArgumentReader00e778e0 targetReader(state, 1);
+        ArgumentReader00c8c290 targetReader(state, 1);
         FUN_00c8c290(&targetReader, &target);
         if (source && target)
             FUN_00cb8d50(source->type, 1, source, target, __sync_add_and_fetch(&D_5945a14, 1), 1,
@@ -142,7 +144,7 @@ int FUN_00e768a0(lua_State *state) /* derived name */
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 1) {
         Object016b9108 *object = 0;
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         FUN_00c8c290(&reader, &object);
         if (object && !(object->type->flags & 2)) {
             Object016b9108 *copy =
@@ -164,7 +166,7 @@ int FUN_00e768a0(lua_State *state) /* derived name */
 static inline Object016b9108 *objectArgument(lua_State *state, int first)
 {
     Object016b9108 *object = 0;
-    ArgumentReader00e778e0 reader(state, first);
+    ArgumentReader00c8c290 reader(state, first);
     FUN_00c8c290(&reader, &object);
     return object;
 }
@@ -257,7 +259,7 @@ int ObjectToString(lua_State *state)
     int results = 0;
     int count = state->top - state->base;
     if (count > 0) {
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         Object016b9108 *object = 0;
         FUN_00c8c290(&reader, &object);
         if (object) {
@@ -273,7 +275,7 @@ int ObjectRelease(lua_State *state)
     Object016b9108 *object = 0;
     int count = state->top - state->base;
     if (count > 0) {
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         FUN_00c8c290(&reader, &object);
     }
     return 0;
@@ -284,7 +286,7 @@ int ObjectGetClass(lua_State *state)
     int results = 0;
     int count = state->top - state->base;
     if (count > 0) {
-        ArgumentReader00e778e0 reader(state, 0);
+        ArgumentReader00c8c290 reader(state, 0);
         Object016b9108 *object = 0;
         FUN_00c8c290(&reader, &object);
         if (object) {
@@ -301,10 +303,10 @@ int ObjectEqual(lua_State *state)
     if (count < 2)
         return 0;
     Object016b9108 *first = 0;
-    ArgumentReader00e778e0 firstReader(state, 0);
+    ArgumentReader00c8c290 firstReader(state, 0);
     FUN_00c8c290(&firstReader, &first);
     Object016b9108 *second = 0;
-    ArgumentReader00e778e0 secondReader(state, 1);
+    ArgumentReader00c8c290 secondReader(state, 1);
     FUN_00c8c290(&secondReader, &second);
     pushBoolean(state, first == second);
     return 1;

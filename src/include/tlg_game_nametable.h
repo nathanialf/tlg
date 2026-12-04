@@ -95,6 +95,21 @@ template <class E, size_t N> class NameTable /* derived name */
         ++count;
     }
 
+    /* a new entry of a name and its hash put at the head of its bucket and
+     * counted, its value left to the caller (FUN_00a162b0: the hash and the
+     * name stored, the bucket's head read after the name's raise, the count
+     * raised, then the value) */
+    E *add(const Name &name, unsigned hash)
+    {
+        E *entry = allocate();
+        entry->hash = hash;
+        entry->name = name;
+        entry->next = buckets[hash % N];
+        buckets[hash % N] = entry;
+        ++count;
+        return entry;
+    }
+
     /* the number of entries (FUN_008edad0 makes a script table with room
      * for them) */
     u32 size() const /* derived name */

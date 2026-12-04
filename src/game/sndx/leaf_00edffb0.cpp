@@ -155,7 +155,12 @@ int FUN_00edffb0(const Player00edffb0 *player, u32 index, Result00edffb0 *result
 // NONMATCHING: block placement: the base lays the shared `ret` after the loop
 // (the not-found exit falls into it) and gives the error call its own
 // epilogue; the build jumps from the loop to the epilogue after the error
-// call; the `mov [found], 0` is also scheduled after `test player`
+// call; the `mov [found], 0` is also scheduled after `test player`. The
+// third epilogue is the code generator's (round 607E, -print-after-all): at
+// the post-RA tail duplication the loop's exit is the latch's second edge
+// (TailDuplication.cpp:775 skips a predecessor with two successors) and the
+// error call falls into the return (:785 skips a fall-through predecessor);
+// 3.7.1's block placement, after it, duplicates nothing
 int FUN_00ee0010(const Player00edffb0 *player, u32 index, int key,
                  const MorphKey00ee0010 **found) /* derived name */
 {

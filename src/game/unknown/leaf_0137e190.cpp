@@ -16,7 +16,8 @@ void FUN_0095b9a0(Object0137e190 *self, Object016b9108 *object); /* derived name
  * D_5821210 points to (or one derived from it), else with null; a tail call */
 // NONMATCHING: the walk's flag polarity (3/24): the base keeps "not found" (`mov sil,
 // 1` in the loop, `xor esi, esi` on each found arm, `cmovne rax, rcx(0)`), the
-// build "found" (`mov cl, 1` before the loop, `cmovne rsi, rax`)
+// build "found" (`mov cl, 1` before the loop, `cmovne rsi, rax`): FUN_00466e40's class; no form
+// of isKindOf or of the call gives it under the installed compiler (round 610E, cookbook 11750)
 void FUN_0137e190(Object0137e190 *self) /* derived name */
 {
     Object016b9108 *object = self->unknown148;

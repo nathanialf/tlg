@@ -54,7 +54,8 @@ extern const Type00503fb0 *D_58333b0; /* derived name: a type of the holder's ob
 // loop's `test rdx, rdx; jne`, `xor eax, eax` on the two matches) and takes
 // null on it (`test al, al; cmovne rbx, r9`); the build sets its flag on the
 // matches and takes the object (`cmove`): 905 bytes for 934, the rest of
-// the function equal around it.
+// the function equal around it. No form of isKindOf or of the call gives the
+// flag under the installed compiler (round 610E, cookbook 11750).
 void FUN_00963260(Holder00963120 *holder, Record00963120 *record) /* derived name */
 {
     Maker00969010 *maker = holder->maker78;

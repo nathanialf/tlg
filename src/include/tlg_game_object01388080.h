@@ -86,6 +86,39 @@ class Object016cdfb0 : public Object01388080 /* derived name */
     }
 };
 
+/* derived names: the command of kind 14 FUN_002d8930 queues, whose vtable is
+ * at 0x16c7388 (config/vtables.derived.base.txt): a pointer at +0x10, a
+ * 64-bit 1 at +0x18, a name at +0x20 and two ints, 0 and the caller's (one
+ * 64-bit store at 0x2d8a23). Its complete destructor 0x134a770 stores the
+ * vtable and destroys the name; the deleting one 0x134a7c0 is the
+ * compiler's (leaf_0134a770.cpp, the key function's file). */
+class Object0134a7c0 : public CommandHeader01388080 /* derived name */
+{
+  public:
+    /* two ints copied whole, as the header is (one 64-bit store each:
+     * 0x2d89f4 and 0x2d8a23, `shl r14, 0x20` for the second's value over
+     * a zero) */
+    struct Pair { /* derived name */
+        int first;
+        int second;
+    };
+
+    Object0134a7c0(const CommandHeader01388080 &header, const Name &name, void *target,
+                   const Pair &pair)
+        : CommandHeader01388080(header), unknown10(target), unknown18(1), unknown20(name),
+          unknown24(pair)
+    {
+    }
+
+    virtual ~Object0134a7c0();
+
+  private:
+    void *unknown10; /* +0x10 */
+    u64 unknown18;   /* +0x18 */
+    Name unknown20;  /* +0x20 */
+    Pair unknown24;  /* +0x24 */
+};
+
 /* derived names: the queue the commands are built in, under the recursive
  * lock at +0x348: the block at +0x388, the bytes used at +0x390 and the
  * block's size at +0x394; each command takes its size rounded up to 16

@@ -451,7 +451,11 @@ static inline bool isListed(Name name)
 // NONMATCHING: 45/89, 331 bytes against 323 (round 604D). Left: the base joins the two tests of
 // the name's index (the copy's release, then the name's) in one flag (`mov al, 1; sete r15b; je`,
 // then `test al, al; jne` after the push) where the build threads the empty name's path and copies
-// the push; the guard's pointer then not kept in r15 (the base loads it again at the end)
+// the push; the guard's pointer then not kept in r15 (the base loads it again at the end). Measured
+// (round 606D, scratch d606/f20x.pa.txt): the link stage's late SimplifyCFG inserts the flag's phi
+// (SimplifyCondBranchToCondBranch, SimplifyCFG.cpp:2376) and FoldCondBranchOnPHI (:1710) threads it when the
+// push block, phi included, holds 11 instructions or fewer; the build's holds 10, so the base's held 12: two IR
+// instructions more there that emit nothing of their own
 int FUN_00641f20(lua_State *state) /* derived name */
 {
     Name name;

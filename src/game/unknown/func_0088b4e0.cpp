@@ -273,6 +273,20 @@ void FUN_008ac030(Refresh008ac030 *closure, const Name *label, Name a, Name b, /
 }
 
 extern Name D_581e81c;
+
+/* the creating function's closure that clears two entries' texts to
+ * D_581e81c, the setText closure captured by reference (0x8ac49b: the owner
+ * read through it again for the second, 0x8ac53c) */
+struct Clear008ac480 { /* derived name */
+    SetText008ac030 *setText;
+};
+
+void FUN_008ac480(Clear008ac480 *closure, Name a, Name b) /* derived name */
+{
+    (*closure->setText)(a, D_581e81c);
+    (*closure->setText)(b, D_581e81c);
+}
+
 extern Name D_581ee20; /* derived name: the text those entries are cleared to */
 
 /* an element of two of the lists (0x581eb28, 0x581ecf8): 8 bytes, the name

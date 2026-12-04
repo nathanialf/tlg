@@ -71,6 +71,8 @@ void FUN_00b06100(Character007d8be0 *character);                            /* d
 // type's own compare threaded away, and keeps "not found" in dl (`mov dl, 1` in the loop, `cmovne
 // rdi, 0`); this build compares the type again at 0x7f and keeps "found" in cl (`cmovne rdi, rax`);
 // 19/59 equal. Byte-identical copies: 0xa08af0, 0xcf2930, 0xcf29f0 (RBSnooper_Suspend, _Resume).
+// The flag: no form of isKindOf or of the call gives it under the installed compiler (round 610E,
+// cookbook 11750).
 int FUN_007d8be0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

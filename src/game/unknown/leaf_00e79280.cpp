@@ -10,6 +10,9 @@
 // places above it; decided after the IR (with -post-RA-scheduler=false the pre-RA order is `lock inc; lea; mov rcx`,
 // and the post-RA pass lifts only the `mov rcx`): D97's two rules for `lock dec`, not `lock inc` (round 600D,
 // scratch d600/lockinc_drafts.txt)
+// Round 602C (traced): the `lock inc`, the `lea` and the `mov edx` tie at height 5, none solely blocks,
+// and the inc has the lowest NodeNum (the pre-RA order). Equal in the whole module under the proposed
+// lockinc-01 (tools/patches/proposed/: a locked increment after any other node of its height).
 int FUN_00e79280(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)

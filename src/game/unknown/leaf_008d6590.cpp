@@ -18,7 +18,11 @@ void FUN_008e1d10(Object016b85e0 *node);
  * it); returns no values */
 // NONMATCHING: the type test is a branch per outcome here; the base keeps
 // it a flag (`mov dl, 1` in the loop, `xor edx, edx` on a match) and picks
-// the argument with `test dl, dl; cmove rdi, rbx` before one call.
+// the argument with `test dl, dl; cmove rdi, rbx` before one call. The link-stage IR's
+// isKindOf phi inverted by hand (false on a match, the select's arms swapped) gives the
+// base with no difference under codegen alone (round 607E, scratch e607/f8d6590a.ll):
+// FUN_00466e40's residual, decided in the IR, not by a code generator pass. No form of
+// isKindOf or of the call gives it under the installed compiler (round 610E, cookbook 11750).
 int FUN_008d6590(lua_State *state) /* derived name */
 {
     HashedString string;

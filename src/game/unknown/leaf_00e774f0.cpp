@@ -11,7 +11,7 @@ int FUN_00e774f0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) >= 2) {
         Object016b9108 *read = 0;
-        ArgumentReader003e4440 reader(state);
+        ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &read);
         Object016b9108 *object = read;
         if (object && typeOf(state, 2) == 4) {

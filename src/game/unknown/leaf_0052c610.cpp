@@ -1,13 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_record0052d2f0.h"
 
-/* derived names: the object FUN_005f3590 hands over, as far as the array of
- * records at +0x4de8 */
-struct Owner0052c610 { /* derived name */
-    u8 unknown0[0x4de8];
-    Array05943280<Record0052d2f0> records; /* +0x4de8 */
-};
-
 /* derived names: a record of the two names appended to the owner's records */
 // NONMATCHING: the link inlines the append (Array05943280<Record0052d2f0>::push, FUN_0052d2f0) and
 // the record is promoted (module 4/108, 400 bytes against 255), where the base keeps the record on the frame
