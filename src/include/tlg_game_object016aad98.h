@@ -3,6 +3,8 @@
 #ifndef TLG_GAME_OBJECT016AAD98_H
 #define TLG_GAME_OBJECT016AAD98_H
 
+class Target002359b0; /* tlg_game_target002359b0.h */
+
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
@@ -18,8 +20,16 @@ class Object016aad98 : public Object016b9108 /* derived name */
     Object016aad98(const Name &name); /* FUN_00509f80 */
     virtual ~Object016aad98();
 
+    /* +0x128: the object FUN_002359b0 sets, read without a reference */
+    Target002359b0 *target() const /* derived name */
+    {
+        return target128;
+    }
+
   private:
-    u8 unknown24[0x11c];
+    u8 unknown24[0x104];
+    Target002359b0 *target128; /* +0x128 */
+    u8 unknown130[0x10];
 };
 
 #endif

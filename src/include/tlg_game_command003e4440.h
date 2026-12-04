@@ -33,6 +33,27 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */
 void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);             /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
+void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);              /* derived name */
+
+/* derived names: the names of an enumeration's values as FUN_00c8c570 reads
+ * them: slot 6 the value of a name (the tables of tlg_game_name.h hold
+ * their find() there and an int at +0x8) */
+class ValueNames00c8c570 /* derived name */
+{
+  public:
+    virtual ~ValueNames00c8c570();
+    virtual void unknown2();
+    virtual const void *entry(int index) const;
+    virtual int value(int index) const;
+    virtual const char *name(int index, const char *fallback) const;
+    virtual int find(const char *string) const;
+
+    int unknown8; /* +0x8 */
+};
+
+/* derived name: reads the reader's argument as an int: a number truncated,
+ * a boolean 1 or 0, or with value names a string's value */
+void FUN_00c8c570(ArgumentReader00c8c290 *reader, int *value, ValueNames00c8c570 *names);
 
 /* derived names: a command: a counted object that is not of the root class
  * (no call of the root's constructor; tlg_game_object016b9108.h's counted

@@ -6,8 +6,10 @@
 #include "tlg_game_block.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 
 struct Owner00c57870; /* derived name: leaf_002c4210.cpp's */
+class Target002359b0; /* tlg_game_target002359b0.h */
 
 /* derived names: what FUN_00516350 stops (its slot 6 called), two of them
  * held by the object at +0x6d0 */
@@ -57,7 +59,19 @@ class Object016a8430 : public Object016b9108 /* derived name */
     Owner05943280 *heap; /* +0x110: the thread's heap while the slot runs (derived name) */
     u8 unknown118[0x5b8];
     Holder00301740 *unknown6d0; /* +0x6d0 */
-    u8 unknown6d8[0x13b8];
+    u8 unknown6d8[0x88];
+
+  public:
+    /* +0x760: the object FUN_002359b0 sets, read through a counted
+     * reference (raised and dropped around the read at 0x235a9f) */
+    Ref00503fb0<Target002359b0> target() const /* derived name */
+    {
+        return held760;
+    }
+
+  private:
+    Ref00503fb0<Target002359b0> held760; /* +0x760 */
+    u8 unknown768[0x1328];
 };
 
 #endif

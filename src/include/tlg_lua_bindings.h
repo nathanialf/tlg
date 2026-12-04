@@ -27,6 +27,24 @@ void *FUN_00dba890(lua_State *state, unsigned long size);
 HksObject FUN_00db7fd0(lua_State *state, int type, void *table, const HksObject *key);
 void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table);
 
+/* derived name: the value of a table under a key, both passed by value
+ * (FUN_00db8210, its body not written) */
+HksObject FUN_00db8210(lua_State *state, HksObject table, HksObject key);
+
+/* derived name: a colour, bytes blue to alpha, and its intensity, as
+ * FUN_00c8abb0 reads it */
+struct Color00c8abb0 { /* derived name */
+    u8 b;
+    u8 g;
+    u8 r;
+    u8 a;
+    float intensity; /* +0x4 */
+};
+
+/* derived name: pushes a colour as a table of R, G, B, A and Intensity with
+ * the global Color as its metatable (FUN_00c8abb0) */
+void FUN_00c8abb0(lua_State *state, const Color00c8abb0 *color);
+
 /* derived name: the userdata on the stack's top gets the table the registry
  * holds under the key (an address: nothing at it is read) as its metatable.
  * Defined in leaf_00c8a940.cpp, not inline: the link inlines it at every

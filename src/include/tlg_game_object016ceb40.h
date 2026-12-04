@@ -25,8 +25,9 @@ class Object016ceb40 : public Object016b9108 /* derived name */
   public:
     Object016ceb40(const Name &name) : Object016b9108(name) {}
 
+    Name name24; /* +0x24: compared with a name by FUN_00b00a70 */
+
   private:
-    Name name24;                  /* +0x24 */
     Array01343a80<int> unknown28; /* +0x28: the element not traced */
     Array01343a80<Name> names40;  /* +0x40 */
 };

@@ -3,6 +3,7 @@
 /* NONMATCHING FUN_00a16960: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
 /* NONMATCHING FUN_00a16ad0: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
 #include "tlg_game_array.h"
+#include "tlg_game_command003e4440.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -125,26 +126,6 @@ float FUN_00a16ad0(Object00a16960 *self, const Name *key, const Name *name,
     return result;
 }
 
-/* derived names: a reader of an argument of the frame for FUN_00c91140 (as
- * leaf_003e7260.cpp's), here also of the second argument (the index from
- * the top one less: `mov ecx, 1; sub ecx, eax` at 0xa16ebb) */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    ArgumentReader00c8c290(lua_State *state_, int argument)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            argument - 1 -
-            (int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
-
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name */
 
 /* derived names: the object FUN_00a16e20 adds to: at +0x68 of the record at
@@ -167,6 +148,32 @@ struct Game00a16e20 { /* derived name */
 extern Game00a16e20 *D_57c9390;
 
 /* derived names: a script C function: reads its first two arguments as
+ * Names (FUN_00c91140) and its third as a number (FUN_00c8d380) and, both
+ * names not empty, pushes the value FUN_00a16ad0 gives for them with the
+ * number added; returns 1, else 0 */
+// NONMATCHING: 97/106 (round 622D), FUN_00a16e20's residual: the post-RA scheduler lifts `mov rsi, r15; shl rsi, 5`
+// above the push's stores where the base keeps `mov rax, r15; shl rax, 5` before the `lock xadd`
+int FUN_00a16c30(lua_State *state) /* derived name */
+{
+    Name key;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c91140(&reader, &key);
+    if (!key.index)
+        return 0;
+    Name name;
+    ArgumentReader00c8c290 nameReader(state, 1);
+    FUN_00c91140(&nameReader, &name);
+    if (!name.index)
+        return 0;
+    float value = 0.0f;
+    ArgumentReader00c8c290 valueReader(state, 2);
+    FUN_00c8d380(&valueReader, &value);
+    pushNumber(state,
+               FUN_00a16ad0(D_57c9390->unknown108->unknown38->unknown68, &key, &name, value));
+    return 1;
+}
+
+/* derived names: a script C function: reads its first two arguments as
  * Names (FUN_00c91140) and, both not empty, pushes the value FUN_00a16ad0
  * gives for them with nothing added; returns 1, else 0 */
 // NONMATCHING: 84/93, 370 bytes as the base (round 606D: FUN_00a162b0 defined, both indexes kept across
@@ -176,12 +183,12 @@ extern Game00a16e20 *D_57c9390;
 int FUN_00a16e20(lua_State *state) /* derived name */
 {
     Name key;
-    ArgumentReader00c8c290 reader(state, 1);
+    ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &key);
     if (!key.index)
         return 0;
     Name name;
-    ArgumentReader00c8c290 nameReader(state, 2);
+    ArgumentReader00c8c290 nameReader(state, 1);
     FUN_00c91140(&nameReader, &name);
     if (!name.index)
         return 0;

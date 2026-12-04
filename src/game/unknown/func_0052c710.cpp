@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_node.h"
+#include "tlg_game_owner0052c710.h"
 #include <functional>
 
 /* derived names: FUN_0052c710 finds three objects of its owner's (by class,
@@ -113,8 +114,6 @@ struct Object05938c40 { /* derived name */
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
-struct Owner0052c710; /* derived name */
-
 /* derived names: the 0x50-byte task FUN_0052c710 makes for each found object,
  * one class for each object's class (vtables 0x16cafb0, 0x16cafe0 and
  * 0x16cb010, config/vtables.derived.base.txt): its constructor is inlined
@@ -169,7 +168,6 @@ typedef std::function<void(TargetC0052c710 &)> CallbackC0052c710; /* derived nam
 TargetA0052c710 *findTargetA(Owner0052c710 *owner); /* derived name */
 TargetB0052c710 *findTargetB(Owner0052c710 *owner); /* derived name */
 TargetC0052c710 *findTargetC(Owner0052c710 *owner); /* derived name */
-void FUN_00be8900(Owner0052c710 *owner, void *task, int kind);
 
 /* derived name: a task made for the object with the function, set and
  * handed to the owner's list */

@@ -34,6 +34,32 @@ class Object016d21d8 : public Object016b9108 /* derived name */
     {
     }
 
+    /* the fields set back to the constructor's values, the same stores
+     * (FUN_00785b40, over each object of its array, 0x785b8f to 0x785be6) */
+    void reset() /* derived name */
+    {
+        unknown24 = 0;
+        unknown30 = 0;
+        unknown34 = 0;
+        unknown38 = 0;
+        unknown3c = 0;
+        unknown40 = 1.0f;
+        unknown44 = 1.0f;
+        unknown48 = 0.99f;
+        unknown4c = 200.0f;
+        unknown50 = 100.0f;
+        unknown60 = -1.0f;
+        unknown64 = -1.0f;
+        unknown68 = -1.0f;
+        unknown6c = FLOAT4_ONE;
+        unknown7c = FLOAT_ONE;
+        unknown80 = 0.2f;
+        unknown84 = 0.3f;
+        unknown88 = 1.0f;
+        unknown90 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        unknowna0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    }
+
   private:
     int unknown24; /* +0x24: zero from the constructor; not traced */
     Name name28;   /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */

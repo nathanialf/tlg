@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_hks.h"
+#include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
 
 /* derived names: pushes a copy of an 8-byte value (two ints) as a block of 8
@@ -83,4 +84,36 @@ void FUN_00c8ab10(lua_State *state, const Float4A *rotation)
     copy->z = rotation->z;
     copy->w = rotation->w;
     setMetatable(state, &D_151e501);
+}
+
+/* the colour's channels as numbers 0 to 255 under R, G, B and A and its
+ * intensity, the table given the global Color as its metatable */
+void FUN_00c8abb0(lua_State *state, const Color00c8abb0 *color)
+{
+    FUN_00d91880(state, 0, 0);
+    pushString(state, "R");
+    pushNumber(state, color->r);
+    setTable(state);
+    pushString(state, "G");
+    pushNumber(state, color->g);
+    setTable(state);
+    pushString(state, "B");
+    pushNumber(state, color->b);
+    setTable(state);
+    pushString(state, "A");
+    pushNumber(state, color->a);
+    setTable(state);
+    pushString(state, "Intensity");
+    pushNumber(state, color->intensity);
+    setTable(state);
+    const HksObject globals = state->globalTable;
+    pushString(state, "Color");
+    const HksObject metatable = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *top = state->top - 1;
+    *top = metatable;
+    state->top = top + 1;
+    if (state->top - 2 >= state->base) {
+        FUN_00d971b0(state, state->top - 2, state->top - 1);
+        state->top--;
+    }
 }

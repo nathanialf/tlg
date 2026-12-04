@@ -7,12 +7,6 @@
 extern Type00503fb0 *D_58b6258;
 extern Type00503fb0 *D_58b6e80;
 
-/* derived names: where a node was found: its value and its state byte */
-struct Found0057f430 { /* derived name */
-    char *value;
-    u8 *state; /* +0x8 */
-};
-
 /* derived names: finds a node in a list, then in the lists the list's
  * walking nodes go over, depth first; on success the node's value and
  * state byte are stored and 1 returned, else 0. */

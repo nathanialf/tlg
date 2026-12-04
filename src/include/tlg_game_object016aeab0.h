@@ -57,10 +57,14 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     virtual void slot11();         /* derived name; FUN_01354770, not traced */
     virtual void slot12();         /* derived name; FUN_001af750 (an empty body), not traced */
 
-  private:
+  protected:
+    /* the derived classes' destructors take the two objects' children out
+     * (FUN_00510e10) */
     Ref00503fb0<Marked00822740> held238; /* +0x238 */
     Ref00503fb0<Marked00822740> held240; /* +0x240 */
-    int unknown248;                      /* +0x248: 3 from the constructor */
+
+  private:
+    int unknown248; /* +0x248: 3 from the constructor */
     int unknown24c; /* +0x24c: 0 from the constructor; slot 12 (0x822740) tests it */
     Ref00503fb0<Object016b9108> held250; /* +0x250 */
     int unknown258;                      /* +0x258: set only by the derived classes' constructor */

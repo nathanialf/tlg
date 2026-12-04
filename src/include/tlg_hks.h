@@ -1247,6 +1247,48 @@ inline int indexToHksObjectUnchecked(lua_State *s, int index, HksObject **object
     return 0;
 }
 
+/* derived names: Lua's lua_type, lua_tonumber, lua_tolstring (no length)
+ * and lua_toboolean over indexToHksObjectUnchecked, as the game's argument
+ * readers inline them, the state passed once: the call after a lookup that
+ * stored the environment uses the state the lookup read (FUN_00c8d380:
+ * `mov rdi, rax` before FUN_00db6f40, no second load of the reader's state) */
+inline int typeAtUnchecked(lua_State *s, int index)
+{
+    HksObject *object;
+    if (indexToHksObjectUnchecked(s, index, &object))
+        return -1;
+    const int type = object->type & 0xf;
+    return type == 9 || type == 10 ? 6 : type;
+}
+
+inline float numberAtUnchecked(lua_State *s, int index)
+{
+    HksObject *object;
+    if (indexToHksObjectUnchecked(s, index, &object))
+        return 0.0f;
+    return FUN_00db6f40(s, object);
+}
+
+inline const char *stringAtUnchecked(lua_State *s, int index)
+{
+    HksObject *object;
+    if (indexToHksObjectUnchecked(s, index, &object))
+        return 0;
+    return FUN_00db6b20(s, object, 0);
+}
+
+/* an int as Lua's lua_toboolean returns it: the failure's 0 and the
+ * value's 1 or 0 join as ints (FUN_00c8c570: `xor esi, esi` to the store,
+ * `movzx esi, cl` before it) */
+inline int booleanAtUnchecked(lua_State *s, int index)
+{
+    HksObject *object;
+    if (indexToHksObjectUnchecked(s, index, &object))
+        return 0;
+    const int type = object->type & 0xf;
+    return type != 0 && (type != 1 || object->value.boolean != 0);
+}
+
 /* indexToHksObjectFast (the name from its assertion message), inlined:
  * the value an index reaches, unchecked: an argument (from 1) or one from
  * the stack's top (0 and below); the globals, the registry, the running

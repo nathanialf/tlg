@@ -1,0 +1,80 @@
+/* src/include/tlg_game_links00aabe40.h: the tables of links between names
+ * a holder of D_5829020's type keeps at +0x138, which the script C
+ * functions FUN_00aabe40 and FUN_00aac0d0 read (game region;
+ * docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_LINKS00AABE40_H
+#define TLG_GAME_LINKS00AABE40_H
+
+#include "tlg_game_array.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+
+/* a link from a name to another, one entry of a table of 256 buckets (the
+ * key's index is its hash, its low byte the bucket) */
+struct Link00aabe40 {   /* derived name */
+    unsigned hash;      /* +0x0 */
+    Name key;           /* +0x4 */
+    Name target;        /* +0x8 */
+    Link00aabe40 *next; /* +0x10 */
+};
+
+/* a link from a name to a list of names, the same way */
+struct ListLink00aa9b10 {         /* derived name */
+    unsigned hash;                /* +0x0 */
+    unsigned key;                 /* +0x4 */
+    Array05943280<Name> *targets; /* +0x8 */
+    ListLink00aa9b10 *next;       /* +0x10 */
+};
+
+struct Links00aabe40 { /* derived name */
+
+    const Link00aabe40 *find(const Name &key) const
+    {
+        for (const Link00aabe40 *link = buckets[key.index & 0xff]; link; link = link->next) {
+            if (link->hash == key.index && link->key == key)
+                return link;
+        }
+        return 0;
+    }
+
+    u8 unknown0[0xa8];
+    unsigned unknowna8; /* +0xa8: room enough for any list's objects (FUN_00aac0d0) */
+    u8 unknownac[0x74];
+    Link00aabe40 *buckets[256]; /* +0x120 */
+    u8 unknown920[0x20];
+    ListLink00aa9b10 *listBuckets[256]; /* +0x940 */
+};
+
+/* the holder (of D_5829020's type) and its links at +0x138 */
+class Holder00aabe40 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x2c];
+    float x, y, z; /* +0x50: its position */
+    u8 unknown5c[0xdc];
+    Links00aabe40 *links; /* +0x138 */
+};
+
+/* the object a link names, of D_582a300's type (as leaf_00aac4b0.cpp's):
+ * its flags at +0xac */
+class Object00aabe40 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x14];
+    Name name38; /* +0x38: the name FUN_00ab06d0 pushes */
+    u8 unknown3c[0x14];
+    float x, y, z; /* +0x50: its position */
+    u8 unknown5c[0x50];
+    u32 unknownac; /* +0xac: flags */
+    u8 unknownb0[0xc];
+    int unknownbc; /* +0xbc: set to 1 by FUN_00aaf170 */
+};
+
+extern Type00503fb0 *D_582a300; /* the class asked for */
+
+/* appends to `found` each object of the list linked from the name whose
+ * index is `key` (FUN_00aa9b10) */
+void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, unsigned key,
+                  int unknown, int all);
+
+#endif

@@ -293,6 +293,18 @@ struct WalkRing583950 {
     unsigned walked; /* +0x1d0 */
 };
 
+/* Where FUN_0057f430 found a node: its value and its state byte. derived
+ * names */
+struct Found0057f430 {
+    char *value;
+    u8 *state; /* +0x8 */
+};
+
+/* finds a node in a list, then in the lists the list's walking nodes go
+ * over, depth first; on success the node's value and state byte are stored
+ * and 1 returned, else 0 (leaf_0057f430.cpp) */
+int FUN_0057f430(Found0057f430 *found, NodeList583950 *list, void *node); /* derived name */
+
 /* What every handler of the tables FUN_00525530, FUN_00be6da0 and their
  * callers fill is given: the list with its current index and the table of
  * handlers by kind. The owner is not the object that holds the tables: each
