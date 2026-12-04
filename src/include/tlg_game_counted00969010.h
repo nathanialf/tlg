@@ -64,10 +64,10 @@ struct Owner00963120 { /* derived name */
  * own offset, a reference to it appended to the array at +0x30 and, for
  * some, a pointer to one of its bases to the arrays at +0x60, +0x78,
  * +0x90 and +0xb0. Offsets and widths from the six functions' loads and stores. */
-struct Record00963120 {   /* derived name */
-    Owner00963120 *owner; /* +0x0 */
-    void *unknown8;       /* +0x8 */
-    u8 unknown10[8];
+struct Record00963120 {                       /* derived name */
+    Owner00963120 *owner;                     /* +0x0 */
+    void *unknown8;                           /* +0x8 */
+    Counted00969010 *made10;                  /* +0x10: FUN_00963d70's */
     Counted00969010 *made18;                  /* +0x18: FUN_00963120's */
     Counted00969010 *made20;                  /* +0x20: FUN_00963260's */
     Counted00969010 *made28;                  /* +0x28: FUN_00963830's */
@@ -94,17 +94,19 @@ struct Maker00969010 : Object016b9108 { /* derived name */
 
 /* derived names: the holder, as the six functions read it */
 struct Holder00963120 { /* derived name */
-    u8 unknown0[0x40];
+    u8 unknown0[0xc];
+    Name name; /* +0xc: handed to the maker at +0x88 (FUN_00963d70) */
+    u8 unknown10[0x30];
     Maker00969010 *maker40;                    /* +0x40 */
     Array05943280<Object016b9108 *> objects48; /* +0x48 */
     u8 unknown60[0x18];
-    Maker00969010 *maker78; /* +0x78 */
-    Maker00969010 *maker80; /* +0x80 */
-    void *unknown88;        /* +0x88 */
-    u8 unknown90[8];
-    Maker00969010 *maker98; /* +0x98 */
-    Maker00969010 *makera0; /* +0xa0 */
-    int flagsa8;            /* +0xa8 */
+    Maker00969010 *maker78;   /* +0x78 */
+    Maker00969010 *maker80;   /* +0x80 */
+    Maker00969010 *unknown88; /* +0x88: of the type at 0x5821200 (FUN_00963d70) */
+    Object016b9108 *object90; /* +0x90 */
+    Maker00969010 *maker98;   /* +0x98 */
+    Maker00969010 *makera0;   /* +0xa0 */
+    int flagsa8;              /* +0xa8 */
 };
 
 #endif

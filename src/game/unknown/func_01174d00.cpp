@@ -97,3 +97,22 @@ Object01446550::Object01446550()
     unknown160[3] = -1;
     sets170.at(3).frames.resize(3);
 }
+
+/* derived name: slot 3 of the vtable at 0x16d6130 (FUN_01404480's shape,
+ * func_0108cf60.cpp): the model kept at +0x8 and the int at +0x9c, every
+ * frame set made `count` frames long with this file's VECTOR_W (the body of
+ * FUN_013e5560 in line here), then each of the five vector sets made `count`
+ * vectors long, zero, and every vector set to one */
+void FUN_01448740(VectorPoser01404660 *self, FadeModel013d4610 *model, int value,
+                  unsigned count) /* derived name */
+{
+    self->model = model;
+    self->unknown9c = value;
+    for (unsigned i = 0; i < self->count; ++i)
+        self->sets.at(i).frames.resize(count);
+    for (int i = 0; i < 5; ++i) {
+        self->vectorSets.at(i).vectors.resize(count);
+        for (unsigned k = 0; k < count; ++k)
+            self->vectorSets.at(i).vectors.at(k) = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+}

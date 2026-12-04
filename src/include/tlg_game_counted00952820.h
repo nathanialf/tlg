@@ -10,7 +10,9 @@
 /* derived names: what the +0x28 of an owner points to: an int at +0x21c
  * (FUN_009520e0's object reads one at the same offset) */
 struct Object009522e0_28 { /* derived name */
-    u8 unknown0[0x21c];
+    u8 unknown0[0x124];
+    float unknown124; /* +0x124: the water's level over the surface (FUN_0092cc60) */
+    u8 unknown128[0xf4];
     int unknown21c; /* +0x21c */
 };
 

@@ -19,6 +19,7 @@ struct Device583950 {
 };
 
 struct Owner583950;
+struct Table0135b360; /* tlg_game_table0135b360.h */
 
 /* A value of three floats, as the owner holds one of type 7 and
  * FUN_0057fd20 copies one between its two lists. derived name */
@@ -790,7 +791,8 @@ struct FrameOwnerBase583950 : Owner583950 {
     void *unknown100; /* +0x100: kept by the 'XFIT' owners it builds at +0x108 */
     void *unknown108;
     CallFrame583950 *frame; /* +0x110 */
-    void *unknown118;
+    /* +0x118: the table FUN_00c09c50 adds a walked node's name to */
+    Table0135b360 *table118;
     void *unknown120; /* +0x120 */
     void *unknown128;
     void *unknown130;

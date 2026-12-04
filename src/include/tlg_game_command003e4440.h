@@ -75,11 +75,19 @@ class Command003e4440 : public Counted00c14bc0 /* derived name */
 };
 
 /* derived names: the object a command is appended to, of the type the
- * pointer at 0x5829020 holds: its commands at +0x450 */
+ * pointer at 0x5829020 holds: its commands at +0x450; two pairs of lists of
+ * names at +0x248 to +0x290, the animation states and their user data
+ * (FUN_00a8ff30, "Ai2GetAnimStateTable", reads +0x248 and +0x278 or +0x260
+ * and +0x290) */
 class Holder003e4440 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0x42c];
+    u8 unknown24[0x224];
+    Array05943280<Name> animStates248;   /* +0x248 */
+    Array05943280<Name> animStates260;   /* +0x260 */
+    Array05943280<Name> animUserData278; /* +0x278 */
+    Array05943280<Name> animUserData290; /* +0x290 */
+    u8 unknown2a8[0x1a8];
     Array05943280<Ref00503fb0<Command003e4440>> commands; /* +0x450 */
 };
 

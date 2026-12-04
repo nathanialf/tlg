@@ -3,6 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object05945a38.h"
 
 /* derived names: the component at +0x258 of the class below, as its slots
  * 20, 24 and 26 call it (leaf_00925210.cpp's Member00925210_258 the same
@@ -33,6 +34,33 @@ class Member009250f0 : public Object01343880 /* derived name */
     virtual void slot28(int value); /* derived name; not traced */
     virtual void slot29();          /* derived name; not traced */
 };
+
+/* derived names: the object at +0x260 of the class below: slot 10 answers
+ * whether a made object goes at +0x268, slot 11 gives the object for +0x258
+ * from the node (FUN_00925490) */
+class Source00925490 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual void slot5();                                       /* derived name; not traced */
+    virtual void slot6();                                       /* derived name; not traced */
+    virtual void slot7();                                       /* derived name; not traced */
+    virtual void slot8();                                       /* derived name; not traced */
+    virtual void slot9();                                       /* derived name; not traced */
+    virtual bool slot10();                                      /* derived name; not traced */
+    virtual Member009250f0 *slot11(class Object016b0d90 *node); /* derived name; not traced */
+};
+
+/* derived names: the object made for +0x268 (FUN_00925490): flag 1 set at
+ * +0x16 and 0x2403 or'ed into its flags at +0x34 */
+struct Made00925490 : Object016b9108 { /* derived name */
+    u8 unknown24[0x10];
+    unsigned flags34; /* +0x34 */
+};
+
+/* derived names: the type of the components FUN_00925490 takes out (as
+ * Object01343880's) and the type of the object made for +0x268 */
+extern const Type00503fb0 *D_58218b8; /* derived name */
+extern Type00503fb0 *D_598a008;       /* derived name */
 
 /* derived names: not traced; members of the class below without a slot,
  * called by its slot 20 */
@@ -81,16 +109,22 @@ class Object016b0d90 : public Object016b85e0 /* derived name */
     virtual void slot24(int value); /* FUN_009252b0 */
     virtual void slot25();          /* derived name; FUN_009253a0 */
     virtual void slot26();          /* FUN_009253e0 */
+    virtual int slot27();           /* FUN_00925490 */
 
   private:
-    u8 unknown238[0x20];
-    Member009250f0 *unknown258; /* +0x258 */
-    u8 unknown260[0x14];
+    int unknown238; /* +0x238: 10004 for a node whose components are kept (FUN_00925490) */
+    u8 unknown23c[0x1c];
+    AtomicRef0045c470<Member009250f0> unknown258; /* +0x258 */
+    Source00925490 *source260;                    /* +0x260 */
+    AtomicRef0045c470<Made00925490> made268;      /* +0x268 */
+    u8 unknown270[4];
     unsigned flags274; /* +0x274 */
     u8 unknown278[0x8];
     int unknown280; /* +0x280: bit 0 tested by slot 20 */
     int unknown284; /* +0x284 */
     int unknown288; /* +0x288 */
+    u8 unknown28c[0x208];
+    int unknown494; /* +0x494: 1 once slot 27 has run */
 };
 
 /* derived names: slot 20 of the vtable at 0x16b0d90: after FUN_0092ae10 and
@@ -124,16 +158,16 @@ void Object016b0d90::slot24(int value)
     if (flags274 & 2) {
         if (value) {
             flags274 = (flags274 & 0xf0000000) | 1;
-            if (unknown258) {
-                unknown258->slot12();
-                FUN_00c5a160(unknown258);
+            if (unknown258.get()) {
+                unknown258.get()->slot12();
+                FUN_00c5a160(unknown258.get());
             }
         } else {
             flags274 = (flags274 & ~0xcu) | 4;
-            unknown258->slot15(1);
-            unknown258->slot16(0);
-            unknown258->slot25(0);
-            unknown258->slot17(0);
+            unknown258.get()->slot15(1);
+            unknown258.get()->slot16(0);
+            unknown258.get()->slot25(0);
+            unknown258.get()->slot17(0);
         }
     }
     FUN_00948040(D_5821074, name, Name());
@@ -147,15 +181,51 @@ void Object016b0d90::slot24(int value)
 void Object016b0d90::slot26()
 {
     flags274 |= 0x80000000;
-    if (unknown258) {
+    if (unknown258.get()) {
         const int own = flags;
-        unknown258->slot28(0x30);
-        const unsigned bits = unknown258->slot26() | own;
+        unknown258.get()->slot28(0x30);
+        const unsigned bits = unknown258.get()->slot26() | own;
         if ((flags274 & 2) && (bits & 0x20))
-            unknown258->slot29();
+            unknown258.get()->slot29();
         if (bits & 0x10) {
             slot24(1);
             slot19();
         }
     }
+}
+
+/* derived names: slot 27 of the vtable at 0x16b0d90: unless +0x238 is
+ * 10004, every component of the type at 0x58218b8 is taken out of the node
+ * (FUN_00c5a160; the index stays where one goes, the count read once); then,
+ * unless the state is 1 with bit 27 clear, bit 4 of +0x24 set and, with the
+ * object at +0x260 there, an object made under the empty name for +0x268
+ * when its slot 10 says so (flagged), its slot 11's object put at +0x258,
+ * the state set to 1 and +0x494 to 1. Returns 0 only for a missing +0x260. */
+int Object016b0d90::slot27()
+{
+    if (unknown238 != 10004) {
+        const unsigned count = componentCount;
+        int index = 0;
+        for (unsigned i = 0; i < count; ++i) {
+            Object016b9108 *component = componentAt(index);
+            if (component && component->isKindOf(D_58218b8))
+                FUN_00c5a160(static_cast<Object01343880 *>(component));
+            else
+                ++index;
+        }
+    }
+    if ((flags274 & 0x8000001) == 1)
+        return 1;
+    unknown24 |= 0x10;
+    if (!source260)
+        return 0;
+    if (source260->slot10()) {
+        made268.set(D_5945a38->object(Name(), D_598a008));
+        made268.get()->flags16 |= 1;
+        made268.get()->flags34 |= 0x2403;
+    }
+    unknown258.set(source260->slot11(this));
+    flags274 = (flags274 & 0xf0000000) | 1;
+    unknown494 = 1;
+    return 1;
 }

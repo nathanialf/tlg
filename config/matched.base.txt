@@ -11334,3 +11334,10 @@ FUN_00e76460 src/game/unknown/leaf_00e76460.cpp _Z12FUN_00e76460P9lua_State
 FUN_0046b9f0 src/game/unknown/leaf_0046b9f0.cpp _Z12FUN_0046b9f0P9lua_State
 FUN_003319f0 src/game/unknown/func_00332190.cpp _Z12FUN_003319f0P14Object003319f0
 FUN_00331db0 src/game/unknown/func_00332190.cpp _Z12FUN_00331db0P14Object003319f0
+FUN_01367430 src/game/unknown/leaf_01367430.cpp _ZN14Object013674305resetEv
+FUN_0136a950 src/game/unknown/leaf_0136a950.cpp _ZN14Object0136a9505resetEv
+FUN_01448740 src/game/unknown/func_01174d00.cpp _Z12FUN_01448740P19VectorPoser01404660P17FadeModel013d4610ij
+FUN_005a03c0 src/game/unknown/leaf_005a03c0.cpp _Z12FUN_005a03c0P11Owner583950Pv
+FUN_00925490 src/game/unknown/leaf_009250f0.cpp _ZN14Object016b0d906slot27Ev
+FUN_0092cc60 src/game/unknown/leaf_0092cc60.cpp _Z12FUN_0092cc60P14Object0092cc607Float4A
+FUN_00a8ff30 src/game/unknown/leaf_00a8ff30.cpp _Z12FUN_00a8ff30P9lua_State
