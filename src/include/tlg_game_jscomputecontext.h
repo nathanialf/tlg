@@ -81,8 +81,9 @@ class JsComputeContext : public Object0130acb0
                         void *third); /* derived name */
     /* slot 16 (0x1302210): FUN_01302220 with the first and third arguments */
     virtual void slot16(void *first, void *second, void *third); /* derived name */
-    /* slot 17 (0x13026f0): FUN_01302700 */
-    virtual void slot17(); /* derived name */
+    /* slot 17 (0x13026f0): FUN_01302700 (AsyncCopyResource) with its two resources */
+    virtual void slot17(Object016c3be0 *pDstResource,
+                        Object016c3be0 *pSrcResource); /* derived name */
     /* slots 18 and 19 (0x13025c0, 0x13024a0): a subresource mapped as
      * AsyncMap maps it (leaf_013025c0.cpp, leaf_013024a0.cpp) */
     virtual int slot18(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
@@ -114,6 +115,12 @@ class JsComputeContext : public Object0130acb0
     static void StallUntilSignaled(volatile u64 *handle);
     /* a resource's memory and pitches (called directly) */
     static void AsyncMap(Object016c3be0 *resource, JsMappedSubresource *mapped);
+    /* the source's bytes copied into the destination by DMA packets of at
+     * most 0x1ffffc bytes, a label set to 1 in the command buffer and
+     * cleared by the GPU after them; both take the context's stamp
+     * (leaf_01302700.cpp; also called directly). Its checks name it
+     * AsyncCopyResource; FUN_01302700 until it is matched (docs/MATCH.md step 6) */
+    void FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
 
   private:
     /* derived names: an entry handed back to the object 0x5adaaa8 points
@@ -167,7 +174,9 @@ class JsComputeContext : public Object0130acb0
     u32 m_initialCounts[JS_PS_CS_UAV_REGISTER_COUNT];                            /* +0x2158 */
     JsSamplerState *m_samplers[JS_COMMONSHADER_SAMPLER_SLOT_COUNT];              /* +0x2178 */
     JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x21f8 */
-    u8 unknown2270[0x2318 - 0x2270];
+    u8 unknown2270[0x22fc - 0x2270];
+    u32 unknown22fc; /* +0x22fc: the stamp AsyncCopyResource gives both resources */
+    u8 unknown2300[0x2318 - 0x2300];
     Target01496ad0 *unknown2318; /* +0x2318: stored by slot 35, returned by slot 36 */
 };
 

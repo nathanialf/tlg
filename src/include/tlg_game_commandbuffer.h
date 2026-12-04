@@ -58,6 +58,19 @@ struct CommandBuffer01496a80 /* derived name */
         cursor += 4;
     }
 
+    /* derived name: the WRITE_DATA packet (0xc0003700 with its count) that
+     * has the GPU write the words given to memory at the address aligned to
+     * four bytes, when there is room for it; out of line in its own unit
+     * (command_buffer.cpp), inlined by the link: its copy loop stays a loop
+     * at FUN_01302700 (0x1302b50) */
+    void writeData(u64 address, const u32 *data, u32 dwords);
+    /* derived name: the DMA_DATA packet (0xc0055000, seven words) copying
+     * the bytes (at most 0x1fffff) from the source address to the
+     * destination's under the control word, when there is room for it; out
+     * of line likewise: the room's test stays shared by the loop's exit and
+     * the last packet at FUN_01302700 (0x13029fe) */
+    void dmaData(u64 dstAddress, u64 srcAddress, u32 bytes, u32 control);
+
     /* derived name: the six-word packet 0xc0044700 for a register, with an
      * address aligned to eight bytes (its low word, then bits 32 to 39 of
      * it with bit 31 set) and two zero words, when there is room for it

@@ -11,3 +11,90 @@ struct Point004cd860 { /* derived name */
 /* FUN_004cd860: the append (the count raised, the block grown when it is
  * full, then the element's copy) */
 template void Array05943280<Point004cd860>::push(const Point004cd860 &);
+
+/* derived names: a path of points FUN_004c1910 builds: the index of the
+ * point it stands on (+0x0) and the distance into it (+0x4) FUN_004bcde0
+ * walks, the points from +0x8 */
+struct Path004bcc80 /* derived name */
+{
+    int index;                           /* +0x0 */
+    float distance;                      /* +0x4 */
+    Array05943280<Point004cd860> points; /* +0x8 */
+
+    void addCurve(const Point004cd860 &start, const Point004cd860 &control1,
+                  const Point004cd860 &control2, const Point004cd860 &end); /* derived name */
+    void advance(Point004cd860 &point, bool &end, float step);              /* derived name */
+};
+
+/* derived name: FUN_004bcc80: a cubic Bezier curve appended as 18 points:
+ * the start, 16 points between at t = i / 17 (their w the start's), the
+ * end */
+// NONMATCHING: the loop's push is inlined (cost between 200 and 225 with the point's alloca credit, threshold 225), where the base calls 0x4cd860 at all three sites
+void Path004bcc80::addCurve(const Point004cd860 &start, const Point004cd860 &control1,
+                            const Point004cd860 &control2, const Point004cd860 &end)
+{
+    points.push(start);
+    for (unsigned i = 1; i < 17; ++i) {
+        float t = i / 17.0f;
+        float s = 1.0f - t;
+        float b0 = s * s * s;
+        float b1 = 3.0f * s * s * t;
+        float b2 = 3.0f * s * t * t;
+        float b3 = t * t * t;
+        Point004cd860 point = {Float4A(
+            b0 * start.value.x + b1 * control1.value.x + b2 * control2.value.x + b3 * end.value.x,
+            b0 * start.value.y + b1 * control1.value.y + b2 * control2.value.y + b3 * end.value.y,
+            b0 * start.value.z + b1 * control1.value.z + b2 * control2.value.z + b3 * end.value.z,
+            start.value.w)};
+        points.push(point);
+    }
+    points.push(end);
+}
+
+/* derived name: FUN_004bcde0: the point a step further along the path:
+ * from the point at index and the distance into its segment (a share of
+ * the segment, 0 to 1), whole segments passed while the step reaches past
+ * their end (the index raised, the distance cleared), then the point that
+ * far into the segment, its w the segment end's; end set when the last
+ * point is reached (that point answered), and a path of no points answers
+ * the origin with w 1 */
+// NONMATCHING: 94/100, 425 bytes as the base: the loop's length and remaining share swap xmm6 and xmm7 (the base allocates the remaining share first)
+void Path004bcc80::advance(Point004cd860 &point, bool &end, float step)
+{
+    if (points.size() == 0) {
+        end = true;
+        point.value = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        return;
+    }
+    end = false;
+    int last = (int)points.size() - 1;
+    while (index < last) {
+        const Point004cd860 *segment = points.begin() + index;
+        Float4A from = segment[0].value;
+        Float4A to = segment[1].value;
+        float x = to.x - from.x;
+        float y = to.y - from.y;
+        float z = to.z - from.z;
+        float length = sqrtf(x * x + y * y + z * z);
+        float left = (1.0f - distance) * length;
+        if (length != 0.0f && step < left) {
+            distance += step / length;
+            break;
+        }
+        step -= left;
+        distance = 0.0f;
+        ++index;
+    }
+    end = index >= last;
+    if (end) {
+        point = points.begin()[(int)(points.size() - 1)];
+        return;
+    }
+    const Point004cd860 *segment = points.begin() + index;
+    Float4A from = segment[0].value;
+    Float4A to = segment[1].value;
+    float x = (to.x - from.x) * distance;
+    float y = (to.y - from.y) * distance;
+    float z = (to.z - from.z) * distance;
+    point.value = Float4A(from.x + x, from.y + y, from.z + z, to.w);
+}
