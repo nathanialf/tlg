@@ -53,7 +53,10 @@ class Object016aed28 : public Object016b85e0 /* derived name */
     /* slot 12, FUN_0083fef0: slot 47 with 0, then the int at +0x2c0 copied
      * to +0x554 and, when it is positive, bit 0 of +0x4f8 cleared */
     virtual void slot12(); /* derived name */
-    virtual void slot13(); /* derived name; FUN_00840710, not traced */
+    /* slot 13, FUN_00840710 (not traced): the volume for a scene node
+     * written to `volume` (the script's "JudgeVolume", FUN_008448f0,
+     * pushes it, 0 when nothing is written) */
+    virtual void slot13(Object016b85e0 *node, float *volume); /* derived name */
     virtual void slot14(); /* derived name; FUN_00840aa0, not traced */
     /* slots 15 to 24: the addresses of fields */
     virtual Name *slot15();          /* derived name; FUN_0134a3b0 */

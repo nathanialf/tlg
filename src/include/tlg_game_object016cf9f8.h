@@ -156,7 +156,9 @@ class Base016cf9f8_48 /* derived name */
 class Base016cf9f8_50 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01398090, not traced */
+    /* Overridden by slot 9 of the primary vtable (FUN_01399a00), whose
+     * thunk 0x1398090 holds the body inlined. */
+    virtual void FUN_01399a00() = 0; /* derived name */
 };
 
 class Base016cf9f8_58 /* derived name */
@@ -164,7 +166,8 @@ class Base016cf9f8_58 /* derived name */
   public:
     /* the third argument is not read */
     virtual void FUN_01398150(Output016cf9f8 *output, int, int record) = 0; /* derived name */
-    virtual void FUN_013981d0() = 0; /* derived name; parameters not traced */
+    /* the second argument is not read */
+    virtual void FUN_013981d0(float *buffer, int, int record) = 0; /* derived name */
 };
 
 class Object016cf9f8 /* derived name */
@@ -182,6 +185,108 @@ class Object016cf9f8 /* derived name */
     void FUN_01399a00();
     /* Slot 15 of the primary vtable (its pointer at 0x16cfa80). */
     void FUN_01398150(Output016cf9f8 *output, int, int record);
+    /* Slot 16 of the primary vtable (its pointer at 0x16cfa88). */
+    void FUN_013981d0(float *buffer, int, int record);
+
+  private:
+    u8 unknown60[4];
+    unsigned offset; /* +0x64: where the records FUN_013981d0 writes start, in floats */
+    unsigned stride; /* +0x68: the floats from one record to the next */
+};
+
+/* The class whose vtable is at 0x16cfb98 (config/vtables.derived.base.txt,
+ * stored by FUN_00b40f10): the bases of Object016cf9f8 at
+ * the same offsets, with a table of 68-byte entries at +0x30. Its slots 9
+ * and 15 (FUN_0139a0c0, FUN_0139af80) override the one slot of the base at
+ * +0x50 and the first of the base at +0x58 (their thunks 0x1397f00 and
+ * 0x1397f10). */
+struct Entry016cfb98 { /* derived name */
+    float unknown0;
+    float unknown4;
+    float unknown8;
+    float unknownc;
+    float unknown10;
+    float unknown14;
+    float unknown18;
+    float unknown1c;
+    float unknown20;
+    float unknown24;
+    float unknown28;
+    float unknown2c;
+    float unknown30;
+    float unknown34;
+    float unknown38;
+    float unknown3c;
+    float unknown40;
+};
+
+struct Table016cfb98 { /* derived name */
+    u8 unknown0[0x10];
+    const Entry016cfb98 *source; /* +0x10 */
+    Entry016cfb98 *entries;      /* +0x18 */
+};
+
+struct Vertex0139af80 { /* derived name */
+    float unknown0;
+    float unknown4;
+    float unknown8;
+    float unknownc;
+    float unknown10;
+    float unknown14;
+    float unknown18;
+    float unknown1c;
+    float unknown20;
+    float unknown24;
+    float unknown28;
+    float unknown2c;
+    float unknown30;
+    float unknown34;
+    u8 unknown38[8];
+};
+
+struct Output0139af80 { /* derived name */
+    u8 unknown0[0x28];
+    Vertex0139af80 *vertices; /* +0x28 */
+};
+
+class Base016cfb98_28 /* derived name */
+{
+  public:
+    virtual void slot0(); /* derived name; FUN_00953720, not traced */
+    virtual void slot1(); /* derived name; FUN_00953820, not traced */
+
+    Table016cfb98 *table; /* +0x8 (+0x30 of the class) */
+};
+
+class Base016cfb98_50 /* derived name */
+{
+  public:
+    virtual void FUN_0139a0c0() = 0; /* derived name */
+};
+
+class Base016cfb98_58 /* derived name */
+{
+  public:
+    /* the third argument is not read */
+    virtual void FUN_0139af80(Output0139af80 *output, int, int record) = 0; /* derived name */
+    virtual void slot1(); /* derived name; FUN_01397f20, not traced */
+};
+
+class Object016cfb98 /* derived name */
+    : public Base016cf9f8_0,
+      public Base016cf9f8_10,
+      public Base016cfb98_28,
+      public Base016cf9f8_38,
+      public Base016cf9f8_40,
+      public Base016cf9f8_48,
+      public Base016cfb98_50,
+      public Base016cfb98_58
+{
+  public:
+    /* Slot 9 of the primary vtable (its pointer at 0x16cfbf0). */
+    void FUN_0139a0c0();
+    /* Slot 15 of the primary vtable (its pointer at 0x16cfc20). */
+    void FUN_0139af80(Output0139af80 *output, int, int record);
 };
 
 #endif

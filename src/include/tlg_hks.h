@@ -73,7 +73,12 @@ struct HksGlobal {
     /* +0x1c8, derived name: the registry, its table linked as "Registry"
      * (FUN_00dd2900), the value debug.getregistry pushes (FUN_00deb2b0) */
     HksObject registry;
-    u8 unknown1d8[0x20];
+    u8 unknown1d8[0x10];
+    /* +0x1e8, derived name: the structure types by name (their
+     * prototypes, userdata, under the names' strings), the table the
+     * structure library's "isdefined" looks a name up in (FUN_00de02e0) */
+    struct HksTable *structureTypes;
+    u8 unknown1f0[0x8];
     /* +0x1f8, derived name: the list of userdata, each new one linked first
      * (FUN_00dba890) */
     struct HksUserdata *userdata;

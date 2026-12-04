@@ -81,6 +81,7 @@ size_t strlen(const char *s);
 char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 char *strstr(const char *s, const char *find);
+char *strtok(char *s, const char *separators);
 time_t time(time_t *t);
 double difftime(time_t end, time_t start);
 clock_t clock(void);

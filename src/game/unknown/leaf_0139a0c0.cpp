@@ -7,51 +7,17 @@
  * chosen list names from the table's source entries, the seventeen words one
  * by one, for every record. The records are tlg_game_object016cf9f8.h's;
  * the class is not traced beyond the two pointers. */
-struct Entry0139a0c0 { /* derived name */
-    float unknown0;
-    float unknown4;
-    float unknown8;
-    float unknownc;
-    float unknown10;
-    float unknown14;
-    float unknown18;
-    float unknown1c;
-    float unknown20;
-    float unknown24;
-    float unknown28;
-    float unknown2c;
-    float unknown30;
-    float unknown34;
-    float unknown38;
-    float unknown3c;
-    float unknown40;
-};
-
-struct Table0139a0c0 { /* derived name */
-    u8 unknown0[0x10];
-    const Entry0139a0c0 *source; /* +0x10 */
-    Entry0139a0c0 *entries;      /* +0x18 */
-};
-
-struct Object0139a0c0 { /* derived name */
-    u8 unknown0[0x20];
-    Records016cf9f8 *records; /* +0x20 */
-    u8 unknown28[0x8];
-    Table0139a0c0 *table; /* +0x30 */
-};
-
-void FUN_0139a0c0(Object0139a0c0 *self) /* derived name */
+void Object016cfb98::FUN_0139a0c0()
 {
-    Entry0139a0c0 *entries = self->table->entries;
+    Entry016cfb98 *entries = table->entries;
     if (!entries)
         return;
-    unsigned count = self->records->records.size();
+    unsigned count = records->records.size();
     if (!count)
         return;
-    const Entry0139a0c0 *source = self->table->source;
+    const Entry016cfb98 *source = table->source;
     for (unsigned i = 0; i < count; ++i) {
-        const Array05943280<unsigned> &list =
-            self->records->records.at(i).lists[self->records->variant];
+        const Array05943280<unsigned> &list = records->records.at(i).lists[records->variant];
         const unsigned *indices = list.begin();
         for (unsigned n = list.size(); n; --n) {
             const unsigned index = *indices++;

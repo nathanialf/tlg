@@ -41,6 +41,7 @@ class Object016b5ce8 /* derived name */ : public Object01397620
 {
   public:
     virtual ~Object016b5ce8();
+    void FUN_0137ba50();              /* slot 5, 0xb41640 */
     int FUN_00004340(int mask) const; /* slot 6, 0xb414a0 */
 
   private:

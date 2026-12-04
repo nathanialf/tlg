@@ -554,7 +554,8 @@ class Object016b59a0 : public Class137ba70 /* derived name */
     virtual void slot9(); /* derived name; not traced */
 
   private:
-    u8 unknown40[0x18];
+    Class137ba70 *child40; /* +0x40, derived name: asked when bit 1 is set */
+    u8 unknown48[0x10];
     Object0134f620 unknown58; /* +0x58 */
 };
 
