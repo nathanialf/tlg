@@ -22,23 +22,55 @@ class Object016b2388 : public Object016b9108 /* derived name */
     Object016b2388(const Name &name); /* FUN_00a773b0 */
     virtual ~Object016b2388();
 
+    /* the approach data FUN_00a7a570 ("Ai2CopyApproachData") copies from
+     * another object of the class: the ints from +0x70 (not +0x88) first,
+     * then the four rows from +0x30 */
+    void copyApproach(const Object016b2388 &other) /* derived name */
+    {
+        unknown70 = other.unknown70;
+        unknown74 = other.unknown74;
+        unknown78 = other.unknown78;
+        unknown7c = other.unknown7c;
+        unknown80 = other.unknown80;
+        unknown84 = other.unknown84;
+        unknown8c = other.unknown8c;
+        unknown90 = other.unknown90;
+        unknown30 = other.unknown30;
+        unknown40 = other.unknown40;
+        unknown50 = other.unknown50;
+        unknown60 = other.unknown60;
+    }
+
   private:
     u8 unknown24[0xc];
-    /* +0x30: 25 words cleared together by the constructor (`vmovups ymm` at
-     * +0x70, +0x50, +0x30 and `mov dword [+0x90], 0`: one memset); not traced */
-    u32 unknown30[0x19];
-    Name name94;   /* +0x94: released by the destructor (`mov eax, [rbx+0x94]; shl 5`) */
-    Name name98;   /* +0x98: released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */
-    Name name9c;   /* +0x9c: released by the destructor (`mov eax, [rbx+0x9c]; shl 5`) */
-    int unknowna0; /* +0xa0: zero from the constructor; not traced */
-    int unknowna4; /* +0xa4: zero from the constructor; not traced */
-    int unknowna8; /* +0xa8: zero from the constructor; not traced */
-    int unknownac; /* +0xac: zero from the constructor; not traced */
-    int unknownb0; /* +0xb0: zero from the constructor; not traced */
-    int unknownb4; /* +0xb4: zero from the constructor; not traced */
-    int unknownb8; /* +0xb8: zero from the constructor; not traced */
-    int unknownbc; /* +0xbc: zero from the constructor; not traced */
-    int unknownc0; /* +0xc0: zero from the constructor; not traced */
+    /* +0x30 to +0x93: four rows and nine ints, cleared together by the
+     * constructor (its stores of zero made one memset, `vmovups ymm` at
+     * +0x70, +0x50, +0x30 and `mov dword [+0x90], 0`) */
+    Float4A unknown30; /* +0x30 */
+    Float4A unknown40; /* +0x40 */
+    Float4A unknown50; /* +0x50 */
+    Float4A unknown60; /* +0x60 */
+    int unknown70;     /* +0x70 */
+    int unknown74;     /* +0x74 */
+    int unknown78;     /* +0x78 */
+    int unknown7c;     /* +0x7c */
+    int unknown80;     /* +0x80 */
+    int unknown84;     /* +0x84 */
+    int unknown88;     /* +0x88: not copied by copyApproach */
+    int unknown8c;     /* +0x8c */
+    int unknown90;     /* +0x90 */
+    Name name94;       /* +0x94: released by the destructor (`mov eax, [rbx+0x94]; shl 5`) */
+    Name name98;       /* +0x98: released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */
+    Name name9c;       /* +0x9c: released by the destructor (`mov eax, [rbx+0x9c]; shl 5`) */
+    int unknowna0;     /* +0xa0: zero from the constructor; not traced */
+    int unknowna4;     /* +0xa4: zero from the constructor; not traced */
+    int unknowna8;     /* +0xa8: zero from the constructor; not traced */
+    int unknownac;     /* +0xac: zero from the constructor; not traced */
+    int unknownb0;     /* +0xb0: zero from the constructor; not traced */
+    int unknownb4;     /* +0xb4: zero from the constructor; not traced */
+    int unknownb8;     /* +0xb8: zero from the constructor; not traced */
+    int unknownbc;     /* +0xbc: zero from the constructor; not traced */
+    int unknownc0;     /* +0xc0: zero from the constructor; not traced */
     u8 unknownc4[0xc];
     Float4A unknownd0; /* +0xd0: zero from the constructor (one aligned store); not traced */
     int unknowne0;     /* +0xe0: zero from the constructor; not traced */

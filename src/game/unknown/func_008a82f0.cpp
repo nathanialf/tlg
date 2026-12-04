@@ -76,6 +76,7 @@ Name D_581efe0(D_15c627c);
 Name D_581efe4(D_15c62a5);
 Name D_581efe8(D_15ca420, false);
 
+/* the menus "GameMenu_Start" starts, by index (FUN_00881560) */
 static Entry008a82f0 D_581e760[] = {D_159bb29, D_159bb31, D_159bb38, D_159bb42, D_159bb4d};
 
 static Name D_581e790[] = {Name(D_15c7a8a), Name(D_159bb57), Name(D_159bb60), Name(D_159bb6c)};
@@ -123,21 +124,21 @@ static Entry008a82f0 D_581f010[] = {D_15a41e2, D_15c94db, D_15a41e7, D_15a41ec};
 class Menu057c9390_d0 /* derived name */
 {
   public:
-    virtual void slot0();      /* derived name; not traced */
-    virtual void slot1();      /* derived name; not traced */
-    virtual void slot2();      /* derived name; not traced */
-    virtual void slot3();      /* derived name; not traced */
-    virtual void slot4();      /* derived name; not traced */
-    virtual void slot5();      /* derived name; not traced */
-    virtual void slot6();      /* derived name; not traced */
-    virtual void slot7();      /* derived name; not traced */
-    virtual void slot8();      /* derived name; not traced */
-    virtual void slot9();      /* derived name; not traced */
-    virtual void slot10();     /* derived name; not traced */
-    virtual void slot11();     /* derived name; not traced */
-    virtual void slot12();     /* derived name; not traced */
-    virtual bool slot13();     /* derived name; whether the menu has ended */
-    virtual unsigned slot14(); /* derived name; the menu's result */
+    virtual void slot0();                        /* derived name; not traced */
+    virtual void slot1();                        /* derived name; not traced */
+    virtual void slot2();                        /* derived name; not traced */
+    virtual void slot3();                        /* derived name; not traced */
+    virtual void slot4();                        /* derived name; not traced */
+    virtual void slot5();                        /* derived name; not traced */
+    virtual void slot6();                        /* derived name; not traced */
+    virtual void slot7();                        /* derived name; not traced */
+    virtual void slot8();                        /* derived name; not traced */
+    virtual void slot9();                        /* derived name; not traced */
+    virtual void slot10();                       /* derived name; not traced */
+    virtual void slot11(int menu, bool unknown); /* derived name; starts a menu (FUN_00881560) */
+    virtual void slot12();                       /* derived name; not traced */
+    virtual bool slot13();                       /* derived name; whether the menu has ended */
+    virtual unsigned slot14();                   /* derived name; the menu's result */
 };
 
 struct Object057c9390 /* derived name */
@@ -154,4 +155,25 @@ int FUN_008816e0(lua_State *state) /* derived name */
         D_17ac870[D_581e790[D_57c9390->unknownD0->slot14()].index];
     FUN_013aacc0(state, entry.string0, entry.length14);
     return 1;
+}
+
+/* derived names: the script C function "GameMenu_Start" (FUN_008817d0
+ * registers it through FUN_00c87e30, lea at 0x88182f): with exactly one
+ * argument, a name, slot 11 of the same menu starts the menu of that name
+ * by its index in D_581e760 (Opening, Ending, TitleMenu, OptionMenu,
+ * PauseMenu) with true; nothing for another name; no results. The C
+ * function's own name is unknown. */
+int FUN_00881560(lua_State *state) /* derived name */
+{
+    const int count = argumentCount(state);
+    Name name = nameArgument(state, 1);
+    if (count == 1) {
+        for (int i = 0; i < 5; i++) {
+            if (D_581e760[i].name == name) {
+                D_57c9390->unknownD0->slot11(i, true);
+                break;
+            }
+        }
+    }
+    return 0;
 }

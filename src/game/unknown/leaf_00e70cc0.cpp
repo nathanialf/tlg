@@ -11,7 +11,8 @@
 struct List00c67c10; /* derived name */
 
 void FUN_00c67c10(List00c67c10 *list, const Name &name, Object016b85e0 *first,
-                  Object016b85e0 *second, const Vec4 &third, const Vec4 &fourth); /* derived name */
+                  Object016b85e0 *second, const Float4A &third,
+                  const Float4A &fourth); /* derived name */
 
 /* derived names: the record at +0x38 of the object the pointer at 0x5938c40
  * holds, its node at +0x30 the default; the object's lists from +0x78, one
@@ -35,8 +36,8 @@ extern Object05938c40 *D_5938c40;
  * vectors, to the current list */
 static void append(Object016b85e0 *node)
 {
-    FUN_00c67c10(D_5938c40->lists[D_5938c40->current], Name(), node, node, _mm_setzero_ps(),
-                 _mm_setzero_ps());
+    FUN_00c67c10(D_5938c40->lists[D_5938c40->current], Name(), node, node,
+                 Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 /* derived name: a script function: appends the node its first argument
@@ -56,5 +57,61 @@ int FUN_00e70cc0(lua_State *state) /* derived name */
         append(node);
     else
         append(D_5938c40->unknown38->unknown30);
+    return 0;
+}
+
+/* derived names: the reader of one argument of the frame (as
+ * tlg_game_command003e4440.h's, whose game record this file types
+ * otherwise) */
+struct ArgumentReader00c8c290 { /* derived name */
+
+    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
+        : state(state_), unknown8(0), unknown14(0), unknown18(0)
+    {
+        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
+                                 sizeof(HksObject));
+    }
+
+    lua_State *state; /* +0x0 */
+    void *unknown8;   /* +0x8 */
+    int index;        /* +0x10 */
+    int unknown14;    /* +0x14 */
+    int unknown18;    /* +0x18 */
+};
+
+extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type */
+
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */
+
+/* derived name: a script function: appends to the current list an entry
+ * named by its first argument, of its second and third arguments when they
+ * are nodes of the type D_5989e80 points to (else null), and its fourth
+ * and fifth read as vectors; returns no values */
+// NONMATCHING: the frame: the base puts the string at -0xb8 and the name at -0xa8, this build the
+// string at -0xb0 and the name at -0xb8; and both casts are set on each edge out of their walks
+// (no select reaches the link) where the base keeps the ending flags (`test sil, sil; cmovne
+// rax, rcx`, `test bl, bl`). 78/151, 633 bytes against 659.
+int FUN_00e70a20(lua_State *state) /* derived name */
+{
+    HashedString string;
+    FUN_00e81bd0(&string, state, 1);
+    Name name(string);
+    Object016b9108 *first = 0;
+    ArgumentReader00c8c290 firstReader(state, 1);
+    FUN_00c8c290(&firstReader, &first);
+    Object016b9108 *second = 0;
+    ArgumentReader00c8c290 secondReader(state, 2);
+    FUN_00c8c290(&secondReader, &second);
+    Float4A third;
+    ArgumentReader00c8c290 thirdReader(state, 3);
+    FUN_00c8edb0(&thirdReader, &third);
+    Float4A fourth;
+    ArgumentReader00c8c290 fourthReader(state, 4);
+    FUN_00c8edb0(&fourthReader, &fourth);
+    FUN_00c67c10(D_5938c40->lists[D_5938c40->current], name,
+                 first && first->isKindOf(D_5989e80) ? static_cast<Object016b85e0 *>(first) : 0,
+                 second && second->isKindOf(D_5989e80) ? static_cast<Object016b85e0 *>(second) : 0,
+                 third, fourth);
     return 0;
 }

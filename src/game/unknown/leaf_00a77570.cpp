@@ -3,13 +3,25 @@
 
 /* derived name: the constructor (FUN_00a773b0, C1; called by the creator
  * FUN_00a73ff0): the base built from the name, the vptr, the names empty,
- * the arrays empty (each lock word stored apart); then the body: the 25
- * words from +0x30 cleared, the three names released (each reloaded: the
+ * the arrays empty (each lock word stored apart); then the body: the four
+ * rows and nine ints from +0x30 cleared (one memset of the stores), the three names released (each reloaded: the
  * arrays' lock words are atomic stores), the ints and the aligned value
  * after them cleared */
 Object016b2388::Object016b2388(const Name &name) : Object016b9108(name)
 {
-    memset(unknown30, 0, sizeof(unknown30));
+    unknown30.set(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown40.set(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown50.set(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown60.set(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown70 = 0;
+    unknown74 = 0;
+    unknown78 = 0;
+    unknown7c = 0;
+    unknown80 = 0;
+    unknown84 = 0;
+    unknown88 = 0;
+    unknown8c = 0;
+    unknown90 = 0;
     name94.release();
     name98.release();
     name9c.release();

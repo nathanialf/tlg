@@ -2750,3 +2750,17 @@ with it. The rows the rule makes equal are claimed after that gate (e620/rows_at
 e620/notes_at_install.patch for their notes).
 
 INSTALLED: 2026-12-04 (round 620E's build from the pristine sources with the host patch and all twenty, swapped into the shared install by the supervisor with no worker running; clang-3.7 2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...; the gate in full under it at this commit; the previous binaries, clang-3.7 1a22b652..., opt 3be5498f..., llvm-link 8903262a..., in scratch e620/backup).
+
+**Limit found, round 631E.** The select whose result is null-tested (0x82fb30 and 0x4593b0: `test dl, dl; cmovne
+rsi, rax; test rsi, rsi; je`, the ending flag kept in the base) never reaches the link as a select, so the rule never
+sees it: the unit stage's JumpThreading unfolds it into branches before the link (TryToUnfoldSelect, a phi of the
+cast's select whose null arm folds the null test; scratch e631/s1_82f.fn, pass 492), and with the cast's null test
+written outside the cast (an `if`) InstCombine folds the test instead, with the same bytes (both forms compiled,
+e631/notes.md item 3; FUN_0082fb30 20/50 either way). From the base's bytes only (e632/selnull_count.py,
+selnull_count.txt): of the 182, 5 null-test the flag's select at the next instruction (0x4593b0, 0x82fb30, 0xb07b90,
+0xb47ac0, 0x136fe70) and 36 in all null-test it in straight line before any dereference (conditional branches
+falling through and register copies followed); 62 dereference it first and 84 store, pass or merge it. Round 632E
+compiled three of the 36: FUN_00a7a570 (both casts null-tested by `if (!from || !to)`) is unfolded the same way, while
+FUN_003319f0 and FUN_00331db0 (the second cast's result tested after a merge with the search's null) are equal under
+the rule. No compiler change: whether the developers' unit stage kept the select or a source form keeps it is open
+(cookbook 13301).

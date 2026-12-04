@@ -40,6 +40,8 @@ struct Type00503fb0 {     /* derived name */
      * no table for a count of 0), a parent's looked up after */
     struct PropertyNode00cb7e20 **properties;
     unsigned propertyChains; /* +0x40 */
+    unsigned char unknown44[0x44];
+    int count; /* +0x88: the objects made of the type (the script's "Count", FUN_00e76460) */
 };
 
 /* the type itself or one it derives from: the type is compared first, then

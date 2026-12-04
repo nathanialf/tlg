@@ -11,6 +11,17 @@
  * goes to the pad library's reset; they return 0 (no results). The record's
  * other fields and the array's extent are not traced. */
 struct Pad05938c40 { /* derived name */
+
+    /* derived name: the light bar set to a colour */
+    void setLightBar(u8 red, u8 green, u8 blue)
+    {
+        PadLightBar lightBar;
+        lightBar.red = red;
+        lightBar.green = green;
+        lightBar.blue = blue;
+        scePadSetLightBar(handle, &lightBar);
+    }
+
     u8 unknown0[0x20];
     int handle; /* +0x20 */
 };
@@ -21,6 +32,37 @@ struct Object05938c40 { /* derived name */
 };
 
 extern Object05938c40 *D_5938c40;
+
+/* derived name: a colour argument, 0xRRGGBB: a string read as hexadecimal
+ * ("%x"), else the number with bit 30 set (bit 30 alone past the frame's
+ * top); what bit 30 means is not traced */
+static u32 colourOf(lua_State *state, int argument)
+{
+    u32 colour;
+    if (typeOf(state, argument) == 4)
+        sscanf_s(stringOf(state, argument), "%x", &colour);
+    else
+        colour = static_cast<int>(toNumber(state, argument)) | 0x40000000;
+    return colour;
+}
+
+/* "SetLightBar" (lea at 0xc84fa3): with exactly two arguments, the first's
+ * number as an int selects the pad record as below; the second is the
+ * colour, which goes to the pad library with the record's handle; it
+ * returns 0. */
+int FUN_00c87590(lua_State *state) /* derived name */
+{
+    int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
+    if (count == 2) {
+        int pad = toNumber(state, 1);
+        const u32 colour = colourOf(state, 2);
+        const u8 red = colour >> 16;
+        const u8 green = colour >> 8;
+        const u8 blue = colour;
+        D_5938c40->pads[pad]->setLightBar(red, green, blue);
+    }
+    return 0;
+}
 
 int FUN_00c87690(lua_State *state) /* derived name */
 {

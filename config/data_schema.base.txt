@@ -215,3 +215,4 @@ D_14d2ee0 FieldWord001a7180 16 src/include/tlg_format_table.h
 D_15252d0 int 61 src/include/tlg_types.h
 D_1524870 float 10 src/include/tlg_types.h
 D_15248a0 float 10 src/include/tlg_types.h
+D_15256a0 SmallFloatFormat01329790 17 src/include/tlg_game_smallfloat.h

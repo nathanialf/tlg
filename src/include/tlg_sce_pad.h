@@ -12,12 +12,21 @@ struct PadVibration { /* derived name */
     u8 smallMotor;
 };
 
+/* derived names: the light bar's colour, 0 to 255 each (FUN_00c87590) */
+struct PadLightBar { /* derived name */
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 reserved;
+};
+
 extern "C" {
 int scePadClose(int handle);                                              /* FUN_00c66230 */
 int scePadResetLightBar(int handle);                                      /* FUN_00c87690 */
 int scePadResetOrientation(int handle);                                   /* FUN_00c87800 */
 int scePadSetTiltCorrectionState(int handle, bool enable);                /* FUN_00c876e0 */
 int scePadSetAngularVelocityDeadbandState(int handle, bool enable);       /* FUN_00c87770 */
+int scePadSetLightBar(int handle, const struct PadLightBar *lightBar);    /* FUN_00c87590 */
 int scePadSetVibration(int handle, const struct PadVibration *vibration); /* FUN_00c87210 */
 }
 

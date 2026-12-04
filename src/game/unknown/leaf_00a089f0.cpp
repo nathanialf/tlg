@@ -1,0 +1,50 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_command003e4440.h"
+#include "tlg_game_object016b85e0.h"
+
+/* derived names: the script C function "RBRelocater_Prepare" ("rigid
+ * bodies Prepare in RBRelocateExt."; FUN_00a07af0's registration, lea at
+ * 0xa07b4b), of the reader leaf_007d8be0.cpp's functions use: reads its first argument as an object through
+ * FUN_00c8c290 and, when it is of the type D_5833b28 points to (or one
+ * derived from it), takes the node at +0x28: with a node, its slot 7 is
+ * called and its rows at +0x140 and +0x120 copied to +0x60 and +0x70, and
+ * the int at +0x80 set to 1; with none the int is 0. Returns 0 (no
+ * results). The C function's own name is unknown. */
+/* derived names: the relocater: the node at +0x28, two rows taken from it
+ * and whether they were */
+class Relocater00a089f0 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4];
+    Object016b85e0 *node; /* +0x28 */
+    u8 unknown30[0x30];
+    Float4A unknown60; /* +0x60 */
+    Float4A unknown70; /* +0x70 */
+    int unknown80;     /* +0x80 */
+};
+
+extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
+
+// NONMATCHING: FUN_007d8be0's residual (leaf_007d8be0.cpp; FUN_00a08af0 is a copy of it with this
+// file's type): on the first walk's match edge the build compares the type again before the cast's walk
+// (`cmp rdx, rcx; je` at +0x8f), where the base enters that walk past the type itself; the rest
+// is the base's with r15 and rbx exchanged. 31/77, 277 bytes against 256.
+int FUN_00a089f0(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (object && object->isKindOf(D_5833b28)) {
+        Relocater00a089f0 *relocater =
+            object->isKindOf(D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
+        int taken = 0;
+        if (Object016b85e0 *node = relocater->node) {
+            node->slot7();
+            relocater->unknown60 = node->unknown140;
+            relocater->unknown70 = node->unknown120;
+            taken = 1;
+        }
+        relocater->unknown80 = taken;
+    }
+    return 0;
+}

@@ -65,7 +65,9 @@ struct Object05945a38 { /* derived name */
     }
 
     TypeEntry05945a38 *types[0x200]; /* +0x0 */
-    u8 unknown1000[0x201028 - 0x1000];
+    u8 unknown1000[0x20];
+    int count; /* +0x1020: the objects of every type (the script's "Count", FUN_00e76460) */
+    u8 unknown1024[0x201028 - 0x1024];
     RecursiveLock05945a38 lock201028; /* +0x201028 */
     /* +0x201040: the objects whose last reference was dropped on a thread
      * that does not destroy them, appended under the list's lock while the
