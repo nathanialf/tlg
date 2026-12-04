@@ -81,7 +81,14 @@ class Object016b8828;
  * the two (+0x58 to +0x6c, indexed by the list: `[r15+rcx*8+0x58]`,
  * `[r15+rcx*4+0x68]`); the other fields are not traced */
 struct Registry0593a938 { /* derived name */
-    u8 unknown0[0x28];
+    /* FUN_00c82450: the two lists freed and cleared, the mutex destroyed
+     * and the object at 0x593a938 cleared; then the members, last first */
+    ~Registry0593a938();
+
+    /* +0x0 and +0x8: counted references, released last by the destructor */
+    Ref00503fb0<Object016b9108> held0;
+    Ref00503fb0<Object016b9108> held8;
+    u8 unknown10[0x18];
     Mutex013847e0 mutex;                     /* +0x28 */
     Array05943280<Object016b8828 *> objects; /* +0x40 */
     Object016b8828 **lists[2];               /* +0x58 */

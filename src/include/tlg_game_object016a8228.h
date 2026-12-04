@@ -35,9 +35,17 @@ class Object016a8228 : public Object016b9108 /* derived name */
 
   private:
     int unknown24; /* +0x24 */
-    /* +0x28: counted references, released last to first by the destructor
-     * FUN_002e2aa0 */
-    Ref00503fb0<Object016b9108> unknown28[8];
+    /* +0x28 to +0x60: eight counted references, eight members (the
+     * destructor FUN_002e2aa0 releases them one by one, last first, where
+     * it loops over the five members at +0xa0) */
+    Ref00503fb0<Object016b9108> held28;
+    Ref00503fb0<Object016b9108> held30;
+    Ref00503fb0<Object016b9108> held38;
+    Ref00503fb0<Object016b9108> held40;
+    Ref00503fb0<Object016b9108> held48;
+    Ref00503fb0<Object016b9108> held50;
+    Ref00503fb0<Object016b9108> held58;
+    Ref00503fb0<Object016b9108> held60;
     /* +0x68: an array of counted references, destroyed by FUN_0134f620 */
     Array002e2940<Ref00503fb0<Object016b9108>> unknown68;
     void *unknown80; /* +0x80 */

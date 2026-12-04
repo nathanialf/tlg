@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016A8BC8_H
 
 #include "tlg_game_array.h"
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -38,18 +39,45 @@ class Object016a8bc8 : public Object016b9108 /* derived name */
     Object016a8bc8(const Name &name); /* FUN_0036c400 */
     virtual ~Object016a8bc8();
 
+    /* FUN_0036c540 (func_003711a0.cpp: it reads that file's own VECTOR_W
+     * and VECTOR_Z), called by the constructor and FUN_00301810 */
+    void reset(); /* derived name */
+
   private:
-    Name name24;                        /* +0x24: not traced */
-    Ref00503fb0<Object016b9108> held28; /* +0x28 */
-    u8 unknown30[0x28];
-    Name name58; /* +0x58: not traced */
-    u8 unknown5c[0x74];
-    Name nameD0; /* +0xd0: not traced */
+    Name name24; /* +0x24: not traced */
+    /* +0x28: emptied by compare-and-swap (reset()), dropped the plain way
+     * by the destructor */
+    AtomicRef0045c470<Object016b9108> held28;
+    Float4 unknown30; /* +0x30 */
+    int unknown40;    /* +0x40 */
+    /* +0x44 to +0x4c: three floats, not ints: reset() clears them with
+     * three dword stores beside the int at +0x50 that it sets to 3, which
+     * four ints of one type would have made one 16-byte store */
+    float unknown44; /* +0x44 */
+    float unknown48; /* +0x48 */
+    float unknown4c; /* +0x4c */
+    int unknown50;   /* +0x50: 3 after reset() */
+    int unknown54;   /* +0x54 */
+    Name name58;     /* +0x58: not traced */
+    int unknown5c;   /* +0x5c */
+    int unknown60;   /* +0x60 */
+    u8 unknown64[0xc];
+    Float4A unknown70; /* +0x70 */
+    Float4 unknown80;  /* +0x80: (0, 0, 0, 1) after reset() */
+    int unknown90;     /* +0x90 */
+    int unknown94;     /* +0x94 */
+    int unknown98;     /* +0x98 */
+    u8 unknown9c[0x4];
+    int unknownA0; /* +0xa0 */
+    u8 unknownA4[0xc];
+    Float4A unknownB0; /* +0xb0 */
+    Float4 unknownC0;  /* +0xc0: (0, 0, 1, 0) after reset() */
+    Name nameD0;       /* +0xd0: the empty name after reset() */
     u8 unknownD4[0x14];
     Array05943280<Entry016a8bc8_e8> entriesE8;   /* +0xe8 */
     Array05943280<Entry016a8bc8_100> entries100; /* +0x100 */
-    u8 unknown118[0x8];
-    Name name120; /* +0x120: not traced */
+    u64 unknown118;                              /* +0x118 */
+    Name name120;                                /* +0x120: not traced */
     u8 unknown124[0xc];
 };
 

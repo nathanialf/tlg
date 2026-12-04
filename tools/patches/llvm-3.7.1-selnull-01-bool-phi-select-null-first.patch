@@ -1,0 +1,140 @@
+llvm-3.7.1 local rule: a select on a one-use i1 phi of constants with a null
+false arm takes the null first, the phi's constants inverted
+(no upstream state)
+
+Adopted as docs/DECISIONS.md D98 (rounds 607E, 610E, 614E, 616E, 620E), the
+thirteenth of the line's twenty in the glob's order (after lxadd-01, before
+selsink-01). The shared install under tools/cc is rebuilt with it in a round
+of its own; until then the installed compiler does not hold it.
+
+This patch CHANGES INSTCOMBINE ONLY (visitSelectInst, before the fold of a
+select into a phi, InstCombineSelect.cpp:1122-1127). One change:
+  select(C, X, null), C a one-use i1 phi whose incoming values are constant
+  or are such phis (an inlined bool's return phi nested by LoopSimplify's
+  dedicated exit), X not a constant: every constant of the phis inverted and
+  the arms swapped, select(C', null, X).
+Unchanged: FoldOpIntoPhi and its bail on a nested phi
+(InstructionCombining.cpp:788); a phi with more than one use; a select whose
+false arm is not a null pointer; every other pass. No other patch of the
+list touches this file. The library line (3.3) is another compiler.
+
+Question (rounds 607E, 610E): where a caller selects on isKindOf's inlined
+result (`object && object->isKindOf(T) ? object : 0` and its spellings),
+the base sets the walk's flag on the ENDING edge (`mov sil, 1` before the
+end test, `xor esi, esi` on each match edge, `test sil, sil; cmovne rax,
+rcx` with rcx 0) and 3.7.1 on the found edge. The link IR decides (scratch
+e607/f466e40a.ll: the build's final IR with the phi inverted and the arms
+swapped by hand is the base under code generation alone, 0 tokens differ).
+
+Census (round 610E, e610/census.py and census_obj.py; round 614E,
+census_split.txt). The base holds the ending flag in 182 functions of the
+game region and the found flag in none; the build holds it in 0 and the
+found flag in 11 (ten drafts of the select form and isKindOf's own
+out-of-line copy, a return value). The walk itself is the same in 141
+matched rows, none with a flag. Of the 182: 0 rows, 16 drafts, 76 unwritten
+next to a row, 90 other unwritten.
+
+Mechanism (llvm-3.7.1.src, read; round 614E, e614/pk1.all against
+e610/p0.all). At the first InstCombine after the link's inliner the
+select's condition is isKindOf's inlined return phi, NESTED (the unit's
+LoopSimplify gave the walk a dedicated exit). 3.7.1 tries only the fold into
+the phi (InstCombineSelect.cpp:1122-1127), refused on a nested phi
+(InstructionCombining.cpp:788, "Itself a phi"); JumpThreading flattens the
+phi later and the next LoopSimplify nests it again before the late
+InstCombine, so no InstCombine sees it flat and the unit's polarity stays to
+the end. With this rule the first InstCombine inverts the phis and swaps the
+arms; every later pass keeps it.
+
+Candidates (round 614E: a scratch opt with InstCombineSelect.cpp switched,
+-e614-inv=N; control, switch off: the link module and all 6,641 stage-1
+units byte-identical to the installed compiler's), over the whole module:
+  k1 select(C, X, null), C a one-use i1 phi tree of constants (this patch):
+     10 symbols, 0 rows lost, 4 drafts equal; at both stages the same module
+     (stage 1 never fires: the condition there is a call)
+  k2 k1 with any constant false arm: k1's link module byte for byte
+  k3 a one-use phi tree inverted when its trues outnumber its falses, any
+     arms: k1's link module byte for byte
+  k4 k3 with a several-use phi whose every use is a select: 11 symbols,
+     1 row lost (FUN_00dbdc20, 0.49: a two-use phi, null already in the true
+     arm)
+k1, k2 and k3 are not told apart by any site found so far: the only one-use
+phi-of-constants selects of the module are the isKindOf drafts', all with a
+null false arm and more trues than falses. The rule takes the narrowest.
+
+Held out (round 616E, the set fixed from the base's bytes before any
+compile): five unseen functions with the ending flag written to the flag
+(H1 0x13937c0, H2 0x1380880, H3 0x13803d0, H4 0x1399ac0, H5 0x2210c0): 5 of
+5 equal under the rule, none under the installed compiler, every prediction
+written before the compiles right. Controls, the walk's found pointer tested
+after the loop with no flag in the base: 0xcf5b00 (616E), 0xb4c750 and
+0x3d8aa0 (620E): the rule leaves each as the installed compiler builds it,
+the base's form at the walk.
+
+Source forms the bytes exclude (round 610E, diag/form.sh and diag/d1.cpp,
+d2.cpp): six forms of isKindOf (the tree's; `while (t && t != type)`; `for
+(; t; t = t->parent)`; a bool local and break; the end test before the
+compare; `return t == type`) all give the found flag; an int result keeps an
+int phi (`mov esi, 1` on the matches); the walk inline at the unit stage
+with ten caller spellings (with and without `!`, `?:`, `if`, the null test
+inside or outside) is threaded by JumpThreading before any InstCombine and
+leaves no select.
+
+No public state. InstCombineSelect.cpp of 3.6.2, 3.7.1 and 4.0.0 (read) has
+no inversion of a phi's constants and no null-arm canonicalisation (only the
+`not` swap, :1169, and the phi fold, :1123); stock opt 3.8.1, 3.9.1 and
+4.0.0 on the same cut fold the select into a pointer phi instead. Sony's
+authorship of the rule is not shown.
+
+Measured with the full compiler built from the pristine sources with every
+patch (round 620E, e620/build_cc.sh, prefix e620/install: clang-3.7
+2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...), the whole game module
+from source, both stages, against the installed compiler through the same
+script: 16 symbols change, 0 matched rows lost, 10 drafts equal
+(e620/rows_at_install.txt), none lower (D98).
+
+--- a/lib/Transforms/InstCombine/InstCombineSelect.cpp
++++ b/lib/Transforms/InstCombine/InstCombineSelect.cpp
+@@ -19,6 +19,20 @@
+ using namespace llvm;
+ using namespace PatternMatch;
+ 
++/// Collect a one-use i1 phi whose incoming values are constants or such phis
++/// (an inlined bool's return phi, nested by LoopSimplify's dedicated exit).
++static bool collectConstantBoolPHIs(Value *V, SmallVectorImpl<PHINode *> &PHIs,
++                                    unsigned Depth) {
++  PHINode *PN = dyn_cast<PHINode>(V);
++  if (!PN || !PN->hasOneUse() || Depth > 4 || !PN->getType()->isIntegerTy(1))
++    return false;
++  PHIs.push_back(PN);
++  for (Value *In : PN->incoming_values())
++    if (!isa<ConstantInt>(In) && !collectConstantBoolPHIs(In, PHIs, Depth + 1))
++      return false;
++  return true;
++}
++
+ #define DEBUG_TYPE "instcombine"
+ 
+ static SelectPatternFlavor
+@@ -1119,6 +1133,22 @@
+     // ABS(-X) -> ABS(X)
+   }
+ 
++  // select(C, X, null) with C a one-use i1 phi of constants -> the phi's
++  // constants inverted and select(C', null, X).
++  if (isa<PHINode>(CondVal) && isa<ConstantPointerNull>(FalseVal) &&
++      !isa<Constant>(TrueVal)) {
++    SmallVector<PHINode *, 4> PHIs;
++    if (collectConstantBoolPHIs(CondVal, PHIs, 0)) {
++      for (PHINode *P : PHIs)
++        for (unsigned i = 0, e = P->getNumIncomingValues(); i != e; ++i)
++          if (ConstantInt *C = dyn_cast<ConstantInt>(P->getIncomingValue(i)))
++            P->setIncomingValue(i, ConstantInt::get(C->getType(), !C->isOne()));
++      SI.setOperand(1, FalseVal);
++      SI.setOperand(2, TrueVal);
++      return &SI;
++    }
++  }
++
+   // See if we can fold the select into a phi node if the condition is a select.
+   if (isa<PHINode>(SI.getCondition()))
+     // The true/false values have to be live in the PHI predecessor's blocks.

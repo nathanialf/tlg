@@ -14,7 +14,9 @@ class Element0082fd70;
  * and its destructor FUN_0082ff60), over the counted base: a reference
  * another thread may replace at +0x10, which the constructor makes an
  * Object016c70d0, a locked array of such references at +0x18 and an int at
- * +0x30. The destructor is not written; the rest is not traced. */
+ * +0x30. The destructor (FUN_0082ff60, the key function; FUN_008302c0 the
+ * deleting one) empties the array and the reference first; the rest is not
+ * traced. */
 class Object016aec40 : public Counted00c14bc0 /* derived name */
 {
   public:
@@ -33,4 +35,12 @@ class Object016aec40 : public Counted00c14bc0 /* derived name */
 Object016aec40::Object016aec40() : unknown30(0)
 {
     object10.set(new Object016c70d0);
+}
+
+/* FUN_0082ff60: the array emptied with no room kept (clear(0)) and the
+ * reference emptied by compare-and-swap; then the members, last first */
+Object016aec40::~Object016aec40()
+{
+    objects18.clear(0);
+    object10.clear();
 }

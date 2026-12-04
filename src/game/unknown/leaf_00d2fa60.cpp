@@ -4,22 +4,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_simd.h"
-
-/* derived names: two counted objects handed over together; FUN_00c68570
- * builds one on its stack from the references at +0x0 and +0x8 of each of
- * its records (Record013a9af0: one 16-byte copy) and passes its address */
-struct Held00d2fa60 { /* derived name: each pointer copied, then given its reference */
-    Object016b9108 *first;
-    Object016b9108 *second;
-};
-
-/* derived names: two vectors (FUN_00c68570 passes +0x10 of its record),
- * copied into the record one at a time (two aligned 16-byte copies; the
- * struct assigned whole is one 32-byte memcpy, `vmovups ymm0`) */
-struct Pair00d2fa60 { /* derived name */
-    Vec4 first;
-    Vec4 second;
-};
+#include "tlg_game_record013a9af0.h"
 
 /* derived names: a record of 0x50 bytes taken from its owner's arena; only
  * its name is constructed, the rest is filled by its maker */

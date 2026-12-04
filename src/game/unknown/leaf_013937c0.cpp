@@ -35,11 +35,8 @@ struct Owner013937c0 { /* derived name */
     int unknown7c; /* +0x7c: the object's +0x40's +0x88 */
 };
 
-// NONMATCHING: equal under selnull-01 (round 614E)
-// the type test's flag: under the installed compiler the walk flags the match (`mov cl, 1`
-// before the loop, `cmovne` to the object); the base flags the walk's end (`mov sil, 1` in
-// the loop, `xor` on each match, `cmovne` to null): cookbook 6526. Round 616E's held-out
-// test of tools/patches/proposed/llvm-3.7.1-selnull-01: equal under it (scratch e616).
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 /* derived name: copies two values of the held object, taken as of the type
  * D_5832ec8 points to (null otherwise; the base reads through it either way) */
 void FUN_013937c0(Owner013937c0 *self) /* derived name */

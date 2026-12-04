@@ -129,14 +129,8 @@ int FUN_0092d4f0(Entry00968ef0 *entry, Node00968ef0 *node,
  * (null unless it is of the type D_58208d8 points to) and the number of
  * entries from it on, 0 at the first that answers 0; after the last +0x5c
  * is cleared and 1 returned */
-// NONMATCHING: equal under tools/patches/proposed/llvm-3.7.1-selnull-01 only (round 614E, scratch e614;
-// not installed, so no row).
-// the type walk as a value (round 365B, whole module, 14/60, 161 bytes against
-// 177): the base keeps a flag for "not of the type" (`mov dil, 1` in the loop, two `xor edi,
-// edi` arms for the two hits) and selects null on it (`test dil, dil; cmovne rax, 0`); the
-// build merges the hits (`mov dl, 1` before the walk, `xor edx, edx` at its end) and selects the
-// node; `target ? ... : 0` and the reset form give the same, as does every form of isKindOf under
-// the installed compiler (round 610E, cookbook 11750)
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 int FUN_00968120(Object00968ef0 *self) /* derived name */
 {
     if (!self->count)

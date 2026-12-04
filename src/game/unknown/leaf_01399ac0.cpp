@@ -88,11 +88,8 @@ struct View01399ac0 { /* derived name */
     Values01399ac0 values; /* +0xb0 */
 };
 
-// NONMATCHING: equal under selnull-01 (round 614E)
-// the type test's flag: under the installed compiler the walk flags the match (`mov cl, 1`
-// before the loop, `cmovne` to the object); the base flags the walk's end (`mov sil, 1` in
-// the loop, `xor` on each match, `cmovne` to null): cookbook 6526. Round 616E's held-out
-// test of tools/patches/proposed/llvm-3.7.1-selnull-01: equal under it (scratch e616).
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 void FUN_01399ac0(View01399ac0 *self) /* derived name */
 {
     Record01399ac0 *record = self->record;

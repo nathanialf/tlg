@@ -75,6 +75,27 @@ template <class E, size_t N> class NameTable /* derived name */
         return 0;
     }
 
+    /* the entry of a name taken out of its bucket (the hash then the name
+     * compared, as find() does; the entry before it kept for the unlink),
+     * destroyed and put at the head of the free list, then the count
+     * lowered; nothing for none (FUN_007f2ba0) */
+    void remove(unsigned index) /* derived name */
+    {
+        E *previous = 0;
+        for (E *entry = buckets[index % N]; entry; previous = entry, entry = entry->next)
+            if (entry->hash == index && entry->name.index == index) {
+                if (previous)
+                    previous->next = entry->next;
+                else
+                    buckets[index % N] = entry->next;
+                entry->~E();
+                entry->next = freeList;
+                freeList = entry;
+                --count;
+                return;
+            }
+    }
+
     /* the value of a name set: its entry's when the hash and the name are
      * there (the name's index read once, before the bucket's walk), else a
      * new entry made with the name and the value and put at the head of its

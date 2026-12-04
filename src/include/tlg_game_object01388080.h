@@ -7,6 +7,8 @@
 #include <new>
 
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_types.h"
@@ -167,6 +169,13 @@ struct World05938c40 { /* derived name */
         FUN_00d8f040(this);
     }
 
+    /* the focus set by compare-and-swap (FUN_00612db0: the node loaded
+     * before the member's address, in each arm of its state test) */
+    void setFocus(Object016b85e0 *node) /* derived name */
+    {
+        focus2c8.set(node);
+    }
+
     void unlockWrite() /* derived name */
     {
         if (__sync_fetch_and_sub(&writers, 1) == 1) {
@@ -195,6 +204,10 @@ struct World05938c40 { /* derived name */
     ReadLock01331c10 readers; /* +0x23c */
     int writers;              /* +0x240 */
     pthread_t writer;         /* +0x248 */
+    u8 unknown250[0x78];
+    /* +0x2c8: a node set by compare-and-swap when a state machine changes
+     * state (FUN_00612db0) */
+    AtomicRef0045c470<Object016b9108> focus2c8;
 };
 
 /* derived name: the script C functions' registry (FUN_00c87e30 registers
@@ -243,10 +256,14 @@ struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
  * file system at +0x28, the script functions at +0x40, the queue at +0xb0 and the world at +0x108
  * (handed to FUN_00c55dd0 by FUN_0082de00), with the links at +0xd0,
  * the content chunks at +0xf58 and a word at +0xf80 */
+struct Object05938c40_38; /* derived name: not traced (leaf_00c68570.cpp) */
+
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x28];
     FileSystem05938c40 *fileSystem; /* +0x28 */
-    u8 unknown30[0x10];
+    u8 unknown30[0x8];
+    Object05938c40_38
+        *unknown38; /* +0x38: its +0x30 is set at +0x40 of an object by FUN_00c68570 */
     ScriptFunctions05938c40 *functions; /* +0x40 */
     u8 unknown48[0x68];
     CommandQueue05938c40 *queue; /* +0xb0 */

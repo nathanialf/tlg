@@ -4,14 +4,20 @@
 #define TLG_GAME_OBJECT016AA1B0_H
 
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object0134f620.h"
 #include "tlg_game_object016aa0d0.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the class whose vtable is at 0x16aa1b0
  * (config/vtables.derived.base.txt, stored by FUN_004b16e0 FUN_004b1df0), 0x700 bytes
  * (`mov edi, 0x700` before operator new in its creator FUN_004b1580),
  * derived from Object016aa0d0 (its constructor stores that class's vtable
  * first); slots 9 and 11 are its own too (0x4b2270, 0x4b32c0), not declared here. Its constructor
- * FUN_004b16e0 is not written, and its fields are not traced. */
+ * FUN_004b16e0 is not written; its fields are traced where its destructor
+ * (FUN_004b1df0, the key function; FUN_004b2170 the deleting one) tears
+ * them down. */
 class Object016aa1b0 : public Object016aa0d0 /* derived name */
 {
   public:
@@ -29,9 +35,28 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
         u8 unknown10[0x10];
     };
 
-    u8 unknown60[0x2d0 - 0x60];
+    /* derived name: an entry of the table at +0x650: the hash, a Name, a
+     * value with no destructor, the next entry (0x18 bytes) */
+    struct Entry004b1df0 {
+        u32 hash;            /* +0x0 */
+        Name name;           /* +0x4 */
+        void *value;         /* +0x8: not traced */
+        Entry004b1df0 *next; /* +0x10 */
+    };
+
+    Ref00503fb0<Object016b9108> held60; /* +0x60 */
+    u8 unknown68[0x2d0 - 0x68];
     Entry004b3be0 entries[0x10]; /* +0x2d0; how many is not traced */
-    u8 unknown4d0[0x700 - 0x4d0];
+    u8 unknown4d0[0x60];
+    Object0134f620 objects530; /* +0x530 */
+    u8 unknown548[0xc8];
+    /* +0x610: six nodes, each handed to FUN_00c57220 and emptied by the
+     * destructor's body */
+    AtomicRef0045c470<Object016b85e0> nodes610[6];
+    u8 unknown640[0x8];
+    Ref00503fb0<Object016b9108> held648;   /* +0x648 */
+    NameTable<Entry004b1df0, 16> table650; /* +0x650 */
+    u8 unknown6f0[0x10];
 };
 
 #endif

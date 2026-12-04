@@ -34,11 +34,8 @@ static void remove(Array05943280<Entry002210c0 *> &entries, Entry002210c0 *entry
         entries.removeAt(index);
 }
 
-// NONMATCHING: equal under selnull-01 (round 614E)
-// the type test's flag: under the installed compiler the walk flags the match (`mov cl, 1`
-// before the loop, `cmovne` to the object); the base flags the walk's end (`mov sil, 1` in
-// the loop, `xor` on each match, `cmovne` to null): cookbook 6526. Round 616E's held-out
-// test of tools/patches/proposed/llvm-3.7.1-selnull-01: equal under it (scratch e616).
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 /* derived name: takes the object out of the list its own type selects */
 void FUN_002210c0(Owner002210c0 *self, Object016b9108 *object) /* derived name */
 {

@@ -36,7 +36,7 @@
 #               under the prebuilt 3.8.1 holds 4,893 of 5,497 game rows
 #               where 3.7.1 holds 5,302 with the PS4 items alone). Built
 #               from source (cxx=3.7.1-src, tools/build_llvm.sh 3.7.1) with
-#               nineteen patches (tools/patches/llvm-3.7.1-*.patch, each with
+#               twenty patches (tools/patches/llvm-3.7.1-*.patch, each with
 #               its evidence and its sweep in its header). Four PS4 items:
 #               one nop after the stack check's failure call (sspnop, D26);
 #               a thread-local with local linkage kept general-dynamic
@@ -84,11 +84,15 @@
 #               after every other available node (lockdec-02, D97; NOT YET
 #               INSTALLED: the shared install holds the other seventeen
 #               until it is rebuilt, with atomic-01 in atomic-02's
-#               place). In the order they apply (the glob's): atomic-02,
+#               place). One local rule of InstCombine, no upstream
+#               state: a select on a one-use bool phi of constants with a
+#               null false arm takes the null first, the constants
+#               inverted (selnull, D98; NOT YET INSTALLED). In the order
+#               they apply (the glob's): atomic-02,
 #               cvtzero, fieldalign, fpstore, initattrs,
 #               inlinecall, jumpthread, lcssa, lockdec-01, lockdec-02,
-#               ltopre, lxadd, selsink, sspnop, structor, tailmerge,
-#               tlsprot, trap, unswitch.
+#               ltopre, lxadd, selnull, selsink, sspnop, structor,
+#               tailmerge, tlsprot, trap, unswitch.
 #               5,980 of its 16,344 functions load a stack canary, those that
 #               take a local's address or hold an array (tools/fingerprint.py
 #               --range 0x1a3e00:, D20): the Orbis default

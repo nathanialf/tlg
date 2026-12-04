@@ -25,7 +25,7 @@
 #      llvm source root). These only make the old sources build with a
 #      current host toolchain; none changes code generation.
 #   3. Apply the other patches, tools/patches/llvm-<version>-<what>-*.patch
-#      for every other <what>: 3.3's twelve backports and 3.7.1's nineteen
+#      for every other <what>: 3.3's twelve backports and 3.7.1's twenty
 #      patches (four PS4 items, six forward ports, one local rule of the
 #      two-stage game module, D83, lxadd, a scheduling model rule,
 #      unswitch, a rule of the unit pipeline's LoopUnswitch, atomic-02, a
@@ -36,10 +36,13 @@
 #      double, D95, tailmerge, a rule of the tail merge and tail
 #      duplication for a narrow atomic, D96, and lockdec-01 and lockdec-02,
 #      a rule of the scheduler for a locked decrement (one micro-op on
-#      btver2, taken last by the post-RA list scheduler), D97; in the
+#      btver2, taken last by the post-RA list scheduler), D97, and selnull,
+#      a rule of InstCombine for a select on an inlined bool's phi of
+#      constants (the null arm first, the constants inverted), D98; in the
 #      glob's order cvtzero applies second, after atomic-02, lockdec-01 and
-#      lockdec-02 ninth and tenth, after lcssa and before ltopre, and
-#      tailmerge sixteenth, after structor and before tlsprot;
+#      lockdec-02 ninth and tenth, after lcssa and before ltopre, selnull
+#      thirteenth, after lxadd and before selsink, and tailmerge
+#      seventeenth, after structor and before tlsprot;
 #      tools/patches/proposed/ is not read;
 #      each file's header has its
 #      evidence, config/flags.<slug>.txt lists them). These DO change code

@@ -88,11 +88,8 @@ class Holder013803d0 /* derived name */
     float unknownf0;    /* +0xf0 */
 };
 
-// NONMATCHING: equal under selnull-01 (round 614E)
-// the type test's flag: under the installed compiler the walk flags the match (`mov cl, 1`
-// before the loop, `cmovne` to the object); the base flags the walk's end (`mov sil, 1` in
-// the loop, `xor` on each match, `cmovne` to null): cookbook 6526. Round 616E's held-out
-// test of tools/patches/proposed/llvm-3.7.1-selnull-01: equal under it (scratch e616).
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 /* derived name: copies the source's settings when there is a source and the
  * caller asks for it */
 void FUN_013803d0(Holder013803d0 *self, Source013803d0 *source, int copy) /* derived name */
@@ -127,11 +124,8 @@ void FUN_013803d0(Holder013803d0 *self, Source013803d0 *source, int copy) /* der
     }
 }
 
-// NONMATCHING: equal under selnull-01 (round 614E)
-// the type test's flag: under the installed compiler the walk flags the match (`mov cl, 1`
-// before the loop, `cmovne` to the object); the base flags the walk's end (`mov sil, 1` in
-// the loop, `xor` on each match, `cmovne` to null): cookbook 6526. Round 616E's held-out
-// test of tools/patches/proposed/llvm-3.7.1-selnull-01: equal under it (scratch e616).
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 /* derived name: copies the settings of the held source, when it is one */
 void FUN_01380880(Holder013803d0 *self) /* derived name */
 {

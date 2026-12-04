@@ -2654,3 +2654,99 @@ it. The rows the rules make equal are claimed after that gate (c598/rows_at_inst
 c598/notes_at_install.patch for their notes).
 
 INSTALLED: 2026-11-27 (round 598C's build, swapped into the shared install by the supervisor with no worker running; clang-3.7 1a22b652..., opt 3be5498f..., llvm-link 8903262a...; the gate in full under it: OK; the previous binaries in scratch c598/backup).
+
+## D98. A select on an inlined bool's phi of constants with a null false arm takes the null first, the constants inverted: selnull-01 (2026-12-04)
+
+**Question.** Where a caller selects on isKindOf's inlined result (`object && object->isKindOf(T) ? object : 0` and
+its spellings), the base sets the walk's flag on the ENDING edge (`mov sil, 1` before the end test, `xor esi, esi`
+on each match edge, `test sil, sil; cmovne rax, rcx` with rcx 0) in 182 functions of the game region and on the
+found edge in none; 3.7.1 gives the reverse (0 and 11). No source form reaches it (rounds 607E, 610E). Which rule of
+the developers' compiler gives the ending flag (rounds 607E, 610E, 614E, 616E, 620E)?
+
+**Evidence (scratch e607/, e610/, e614/, e616/, e620/).**
+- The link IR decides: the build's final IR with the phi's constants inverted and the select's arms swapped by hand
+  (e607/f466e40a.ll, f8d6590a.ll) is the base under code generation alone, 0 tokens differ.
+- The pass and the line (round 614E, e614/pk1.all against e610/p0.all): at the first InstCombine after the link's
+  inliner the select's condition is the inlined return phi, nested by the unit's LoopSimplify exit; 3.7.1 tries only
+  the fold into the phi (InstCombineSelect.cpp:1122-1127), refused on a nested phi (InstructionCombining.cpp:788,
+  "Itself a phi"); JumpThreading flattens the phi later and the next LoopSimplify nests it again before the late
+  InstCombine, so no InstCombine sees it flat and the unit's polarity stays to the end.
+- Census (e610/census.py, census_obj.py; e614/census_split.txt, irsel_m0.txt): the base's 182 are 0 rows, 16 drafts
+  (14 of the select form), 76 unwritten next to a row and 90 other unwritten; the walk itself is the same in 141
+  matched rows, none with a flag. In the build's final link IR 13 selects sit on an i1 phi of constants in 12
+  functions: the 11 isKindOf drafts and two rows that agree with the base (FUN_00dbdc20: a two-use phi, null already
+  in the true arm; FUN_0143f360: a three-use phi, no null).
+- Candidates (round 614E: c602/build's objects relinked into a scratch opt and clang with InstCombineSelect.cpp
+  switched, -e614-inv; control, switch off: the link module and all 6,641 stage-1 units byte-identical to the
+  installed compiler's). Over the whole module:
+
+  | candidate | symbols | rows lost | drafts equal |
+  |---|---|---|---|
+  | k1 select(C, X, null), C a one-use i1 phi tree of constants: inverted, arms swapped (the patch) | 10 | 0 | 4 |
+  | k1 at both stages | k1's module | 0 | 4 |
+  | k2 any constant false arm | k1's link module byte for byte | | |
+  | k3 a one-use tree inverted when its trues outnumber its falses | k1's link module byte for byte | | |
+  | k4 k3 with a several-use phi whose uses are all selects | 11 | 1 (FUN_00dbdc20, 0.49) | 4 |
+
+- Held out (round 616E): the five ready unseen functions of the census, fixed from the base's bytes before any
+  compile (H1 0x13937c0, H2 0x1380880, H3 0x13803d0, H4 0x1399ac0, H5 0x2210c0), written until the flag was the
+  only difference: 5 of 5 equal under k1, none under the installed compiler, every prediction written before the
+  compiles right; k1, k2 and k3 symbol-identical over them.
+- Controls, a walk whose found pointer is tested after the loop with no flag in the base (a pointer phi): 0xcf5b00
+  (616E), 0xb4c750 and 0x3d8aa0 (620E: Object016b6590::slot8's draft and leaf_003d8aa0.cpp, written against the
+  installed compiler; the walk and the test of its found pointer the base's, the rest of each a residual of its
+  own). Scored under the switch (e620/lnk.sh: control, switch off, equal to the tree's module in every symbol): k1
+  changes 15 symbols, e614's 10 and H1 to H5, and none of the three controls.
+- The rule built from the pristine sources with the host patch and all twenty patches (round 620E,
+  e620/build_cc.sh, prefix e620/install: clang-3.7 2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...; each patch applies clean in the glob's order, lxadd-01 with
+  an offset of 3 lines and structor-01 of 1), the whole game module from source, both stages (e620/var620.py;
+  control, the installed compiler through the same script: 0 symbols differ from the tree's module but FUN_00466f20, new in this round). 16 symbols change, 0 matched rows among them: ROWS
+  LOST 0. They are the switch build's 15 (e614's 10 and H1 to H5) and FUN_00466f20 (written in this round, the
+  body of FUN_00466e40 for the condor's type); none of the three controls. Drafts equal 10, each with its targets
+  verified (e620/rows_at_install.txt): FUN_00466e40, FUN_00466f20, FUN_008d6590, FUN_00968120, FUN_0137e190,
+  FUN_013937c0, FUN_01380880, FUN_013803d0, FUN_01399ac0, FUN_002210c0. Closer: FUN_00b41780 0.05 to 0.98,
+  FUN_00963260 0.15 to 0.83, FUN_009522e0 0.09 to 0.32, FUN_007d6930 and FUN_007d6f50 0.22 to 0.57, the 0x7d8be0
+  family 0.32 to 0.49. Lower: none (one pairing of FUN_001a3e00 with FUN_00963260's symbol, 0.038 to 0.037, is not
+  a draft of it).
+
+**The rule.** `tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch`, the thirteenth of the game
+line in the glob's order (after lxadd-01, before selsink-01): in visitSelectInst, before the fold into a phi,
+select(C, X, null) with C a one-use i1 phi whose incoming values are constants or such phis and X not a constant
+becomes select(C', null, X), every constant of the phis inverted. Unchanged: FoldOpIntoPhi and its bail; a phi with
+more than one use; a non-null false arm; every other pass; the library line (3.3). At stage 1 it never fires (the
+condition there is a call); it acts at the link.
+
+**Sites for and against.** For: the drafts made equal (four of round 614E, five held out of round 616E); the census's
+182 against 0. Against: none in the module or in the held-out set; the three controls unchanged.
+
+**Source forms the bytes exclude.** Round 610E (diag/form.sh, diag/d1.cpp, d2.cpp): six forms of isKindOf (the
+tree's; `while (t && t != type)`; `for (; t; t = t->parent)`; a bool local and break; the end test before the
+compare; `return t == type`) give the found flag; an int result keeps an int phi (`mov esi, 1` on the matches); the
+walk inline at the unit with ten caller spellings (with and without `!`, `?:`, `if`, the null test inside or
+outside) is threaded by JumpThreading before any InstCombine and leaves no select.
+
+**No public state.** No release from 3.6.2 to 4.0.0 inverts a phi's constants for a select or puts a null arm first
+(InstCombineSelect.cpp of 3.6.2, 3.7.1 and 4.0.0 read: the `not` swap, :1169, and the phi fold, :1123, only); stock
+opt 3.8.1, 3.9.1 and 4.0.0 fold the select into a pointer phi on the same cut. A local rule like D92 to D97; Sony's
+authorship of it is not shown.
+
+**Against.** The rule has no public form and is fitted to one shape, an inlined bool's walk under a select. k1, k2
+and k3 are not separated: every one-use phi-of-constants select of the module and of the held-out set has a null
+false arm and more trues than falses, so whether the base's rule is the null arm, any constant arm or the majority
+of constants is not told; the patch takes the narrowest. The 166 unwritten sites of the census are read by a byte
+scanner, not one by one. H6 (0x4593b0, the select's result null-tested after the walk, `test r13, r13; je`, where
+the base still keeps the ending flag) is not written: the sharpest pair against the pointer-phi controls is
+unscored.
+
+**What would refute it.** A base site where a one-use i1 phi of constants feeds a select with a null false arm and
+the found constant is kept (a `mov r8, 1` on the match edge before a `cmove` to null); a control (a walk whose found
+pointer is null-tested with no flag in the base) that the rule gives a flag; a site with a non-null constant false
+arm or a minority of trues that separates k1 from k2 or k3 against the patch; or a matched row lost on a rebuild
+with the rule. Any of them removes the rule or narrows it, with the gate rerun.
+
+**The decision and its bar.** Adopted by the supervisor after rounds 614E and 616E, prepared and measured in round
+620E, UNDER THE CONDITION that the whole gate passes with every existing row equal after the compiler is rebuilt
+with it. The rows the rule makes equal are claimed after that gate (e620/rows_at_install.txt, with
+e620/notes_at_install.patch for their notes).
+
+INSTALLED: 2026-12-04 (round 620E's build from the pristine sources with the host patch and all twenty, swapped into the shared install by the supervisor with no worker running; clang-3.7 2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...; the gate in full under it at this commit; the previous binaries, clang-3.7 1a22b652..., opt 3be5498f..., llvm-link 8903262a..., in scratch e620/backup).

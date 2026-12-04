@@ -44,17 +44,8 @@ extern Type00503fb0 *D_57d35a8; /* derived name: the object's type */
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00481890(Record057c9390_38_900 *record, Object016b9108 *object);   /* derived name */
 
-// NONMATCHING: equal under tools/patches/proposed/llvm-3.7.1-selnull-01 only (round 614E, scratch e614;
-// not installed, so no row).
-// the type test's truth: the base keeps it inverted (`mov sil, 1` on the walk's
-// way on, `xor ecx, ecx; test sil, sil; cmovne rax, rcx`), the build keeps the found truth
-// (`mov cl, 1`, `cmovne rsi, rax`); 0x466f20 (Soldier_SetCondorAi2Ext) is the same body.
-// Decided before the code generator (round 607E): the link-stage IR's isKindOf phi inverted
-// by hand (false on a match, true at the walk's end, the select's arms swapped) gives the
-// base instruction for instruction under codegen alone (scratch e607/f466e40a.ll); a `!` at
-// the call site cannot reach the link (InstCombineSelect.cpp:1169 swaps a `not` condition
-// at the unit stage, where isKindOf is still a call). Round 610E: no form of isKindOf or of the
-// call gives it under the installed compiler (cookbook 11750; 182 base functions hold this flag)
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 int FUN_00466e40(lua_State *state) /* derived name */
 {
     Record057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
@@ -63,6 +54,26 @@ int FUN_00466e40(lua_State *state) /* derived name */
         ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &object);
         FUN_00481890(record, object && object->isKindOf(D_57d35a8) ? object : 0);
+    }
+    return 0;
+}
+
+extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type (leaf_003cbaf0.cpp) */
+
+void FUN_00481980(Record057c9390_38_900 *record, Object016b9108 *object); /* derived name */
+
+// The walk's end flagged and null selected on it (`mov sil, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
+/* derived name: the script C function "Soldier_SetCondorAi2Ext": FUN_00466e40's
+ * body for an object of the type D_57cc6c8 points to, handed to FUN_00481980 */
+int FUN_00466f20(lua_State *state) /* derived name */
+{
+    Record057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
+    if (record) {
+        Object016b9108 *object = 0;
+        ArgumentReader00c8c290 reader(state);
+        FUN_00c8c290(&reader, &object);
+        FUN_00481980(record, object && object->isKindOf(D_57cc6c8) ? object : 0);
     }
     return 0;
 }
