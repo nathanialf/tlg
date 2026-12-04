@@ -6,14 +6,25 @@
 
 #include "tlg_types.h"
 #include "tlg_math.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: the class whose complete destructor is 0xcf7fb0 (its row
- * named for it, D15). The classes derived from it tail-call that destructor
- * from their own (the files that include this header). The destructor is
- * not written, so nothing here emits the vtable; the class's other slots
- * and its fields are not traced. */
-class Object00cf7fb0 : public Object016b9108 /* derived name */
+/* derived names: the class whose vtable is at 0x16b9ba0
+ * (config/vtables.derived.base.txt) and whose complete destructor is
+ * 0xcf7fb0 (leaf_00cf7fb0.cpp, the class's key function: that file emits
+ * the vtable). The classes derived from it tail-call that destructor from
+ * their own (the files that include this header). The class's other slots
+ * are not traced. */
+class Object016b9ba0;
+
+/* derived name: what the pointer at +0xb8 of the class below points to: a
+ * pointer back to such an object at +0x20; the rest is not traced */
+struct Link00cf7fb0 { /* derived name */
+    u8 unknown0[0x20];
+    Object016b9ba0 *owner20; /* +0x20 */
+};
+
+class Object016b9ba0 : public Object016b9108 /* derived name */
 {
   public:
     /* inlined in the creators FUN_00cf9470 (kind 7) and FUN_00cfc3e0 (kind
@@ -24,11 +35,11 @@ class Object00cf7fb0 : public Object016b9108 /* derived name */
      * (-0.0 three times, FLOAT_ONE's copy) and the origin at +0xa0 (with the
      * w before it, one 16-byte integer store at +0x9c: the unit's vectoriser
      * meets them in two of its 16-store chunks, the link's in one) */
-    Object00cf7fb0(const Name &name, int kind)
+    Object016b9ba0(const Name &name, int kind)
         : Object016b9108(name), unknown28(0), unknown2c(0), unknown30(0), unknown34(0),
           unknown40(FLOAT4_POINT_ORIGIN), unknown50(FLOAT4_POINT_ORIGIN), unknown60(1.0f),
           unknown64(1.0f), unknown68(1.5f), unknown70(0.0f, 0.0f, 0.0f, 1.0f), unknown80(0),
-          kindb0(kind), unknownb8(0), unknownbc(0), unknownc0(0), unknownc4(0)
+          kindb0(kind), linkb8(0)
     {
         unknown90 = -0.0f;
         unknown94 = -0.0f;
@@ -37,7 +48,7 @@ class Object00cf7fb0 : public Object016b9108 /* derived name */
         unknowna0 = FLOAT4_POINT_ORIGIN;
     }
 
-    virtual ~Object00cf7fb0();
+    virtual ~Object016b9ba0();
 
   private:
     u8 unknown24[0x4];
@@ -62,10 +73,12 @@ class Object00cf7fb0 : public Object016b9108 /* derived name */
     Float4 unknowna0; /* +0xa0: the origin from the constructor; not traced */
     int kindb0;       /* +0xb0: the constructor's argument (7, 6); derived name */
     u8 unknownb4[0x4];
-    int unknownb8; /* +0xb8: zero from the constructor; not traced */
-    int unknownbc; /* +0xbc: zero from the constructor; not traced */
-    int unknownc0; /* +0xc0: zero from the constructor; not traced */
-    int unknownc4; /* +0xc4: zero from the constructor; not traced */
+    /* +0xb8: null from the constructor; the destructor clears the link's
+     * pointer back (its +0x20) and that object's own +0xb8 */
+    Link00cf7fb0 *linkb8;
+    /* +0xc0: a counted reference, empty from the constructor, released by
+     * the destructor */
+    Ref00503fb0<Object016b9108> heldc0;
 };
 
 #endif

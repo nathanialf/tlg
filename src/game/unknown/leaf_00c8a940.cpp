@@ -30,14 +30,10 @@ extern const char D_151e4ff;
 extern const char D_151e500;
 extern const char D_151e501;
 
-void *FUN_00dba890(lua_State *state, unsigned long size); /* derived name */
-HksObject FUN_00db7fd0(lua_State *state, int type, void *table,
-                       const HksObject *key);                             /* derived name */
-void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table); /* derived name */
-
-/* derived name: the userdata on the stack's top gets the table the key names
- * in the global's table (FUN_00db7fd0) as its metatable (FUN_00d971b0) */
-inline void setMetatable(lua_State *state, const char *name)
+/* the userdata on the stack's top gets the table the key names in the
+ * global's table (FUN_00db7fd0) as its metatable (FUN_00d971b0); declared in
+ * tlg_lua_bindings.h */
+void setMetatable(lua_State *state, const char *name)
 {
     HksObject *key = state->top;
     key->value.pointer = const_cast<char *>(name);

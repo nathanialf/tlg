@@ -7,13 +7,17 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-/* derived names: a joint of a model, its position at +0x120 (copied by
+/* derived names: a joint of a model, a counted object (FUN_002d4140 pushes
+ * one through FUN_00c89360), its position at +0x120 (copied by
  * FUN_0045e2c0) and its name's index at +0x210 (as leaf_001b5840.cpp's
  * nodes) */
-struct Joint0148a5e0 { /* derived name */
-    u8 unknown0[0x120];
+class Joint0148a5e0 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0xfc];
     Float4 position; /* +0x120 */
     u8 unknown130[0xe0];
     u32 name210; /* +0x210 */

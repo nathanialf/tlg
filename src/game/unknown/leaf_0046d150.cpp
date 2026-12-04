@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "SoldierMission_SubtypeToEntity"
@@ -10,7 +11,9 @@
  * that name, or null; returns 1. A soldier's subtype is its own name at
  * +0x39c, else the name at +0x58 of the record FUN_002a45c0 finds for the
  * key at 0x57d5304 in its entity, else the name at 0x57d4f60. */
-struct Entity0046d150; /* derived name */
+class Entity0046d150 : public Object016b9108 /* derived name */
+{
+};
 
 struct Record002a45c0 { /* derived name */
     u8 unknown0[0x58];
@@ -44,8 +47,7 @@ extern const Name D_57d5304; /* derived name: the key of a soldier's subtype rec
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
 Record002a45c0 *FUN_002a45c0(Entity0046d150 *entity, const Name *key,
-                             int unknown2);                  /* derived name */
-void FUN_00c89360(lua_State *state, Entity0046d150 *entity); /* derived name */
+                             int unknown2); /* derived name */
 
 /* derived name: the soldier's subtype */
 static inline const Name &subtypeOf(const Soldier0046d150 *soldier)

@@ -118,7 +118,8 @@ Object016b9108 *kindOf(Object016b9108 *object, const Type00503fb0 *type); /* der
 
 struct lua_State;
 
-/* pushes the object to the script stack (its body not written) */
+/* pushes the object to the script stack as the user value that stands for
+ * it (leaf_00c89360.cpp) */
 void FUN_00c89360(lua_State *state, Object016b9108 *object); /* derived name */
 
 /* derived names: the object pushed unless its flag 0x20 at +0x16 is set, and

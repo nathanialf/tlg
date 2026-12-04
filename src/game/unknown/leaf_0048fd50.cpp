@@ -55,8 +55,11 @@ Object0048fd50 *FUN_0048fe20(Table057d6fe8 *table, const void *key); /* derived 
 // NONMATCHING: the class walk: the base tests each parent against the class before the null
 // test inside the loop (`mov rcx, [rcx]; cmp rcx, rax; je; test rcx, rcx; jne`, the first
 // compare before it), the build rotates it the other way (`cmp; je` at the top, `mov; test;
-// jne`) (an unrotated loop, the parked class), and loads the class pointer after the object's
-// type (list-ilp); a do-while spelling compiles the same; everything before it equal
+// jne`) (an unrotated loop, the parked class); a do-while spelling compiles the same. The
+// flag's update is the base's (one store of the select, `cmovne` at 0x48fe01): the new value
+// as one expression; written as two assignments in an if and else the two stores stay apart
+// (the arms join the walk's exit, three predecessors, so InstCombine does not sink them) and
+// branch (round 615B)
 void FUN_0048fd50(const void *key, int clear) /* derived name */
 {
     Lock0048fd50 *lock = D_5938c40->unknown108;
@@ -66,10 +69,6 @@ void FUN_0048fd50(const void *key, int clear) /* derived name */
     lock = D_5938c40->unknown108;
     if (scePthreadSelf() != lock->owner)
         __sync_fetch_and_sub(&lock->readers.count, 1);
-    if (found && found->isKindOf(D_593a6c0)) {
-        if (clear)
-            found->flags &= ~1u;
-        else
-            found->flags |= 1;
-    }
+    if (found && found->isKindOf(D_593a6c0))
+        found->flags = clear ? found->flags & ~1u : found->flags | 1;
 }

@@ -28,7 +28,7 @@ struct ArgumentReader00c8c290 { /* derived name */
 
 struct Leaf0046bc50 { /* derived name */
     u8 unknown0[0x28];
-    void *unknown28; /* +0x28 */
+    Object016b9108 *unknown28; /* +0x28 */
 };
 
 struct Link0046bc50 { /* derived name */
@@ -53,7 +53,6 @@ class Object0046bc50 : public Object016b9108 /* derived name */
 extern Type00503fb0 *D_57d4a68; /* derived name: the class asked for */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00c89360(lua_State *state, void *value);                           /* derived name */
 
 // NONMATCHING: the class walk as leaf_0048fd50.cpp's (the parked unrotated loop); the reader's
 // stores are the base's with the object declared first
@@ -62,7 +61,7 @@ int FUN_0046bc50(lua_State *state) /* derived name */
     Object016b9108 *read = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &read);
-    void *value = 0;
+    Object016b9108 *value = 0;
     if (read && read->isKindOf(D_57d4a68) && static_cast<Object0046bc50 *>(read)->unknown30 != 0) {
         Link0046bc50 *link = static_cast<Object0046bc50 *>(read)->unknown350->unknown50;
         if (link)

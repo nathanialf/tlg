@@ -8,7 +8,7 @@
 
 /* derived names: the class whose vtable is at 0x16b9c70
  * (config/vtables.derived.base.txt, stored by FUN_00cfc3e0 FUN_013b3740 FUN_013b37f0), derived from
- * Object00cf7fb0 (the class whose destructor is 0xcf7fb0): the base's slots and fields are not traced,
+ * Object016b9ba0 (the class whose destructor is 0xcf7fb0): the base's slots and fields are not traced,
  * so the bytes below the first member here are the base's or this class's.
  * Its own fields are traced only where its destructor FUN_013b3740 tears them
  * down (the counted reference at +0xc8); the rest are not traced.
@@ -17,12 +17,12 @@
  * while the constructor is out of line, so the class has no key function
  * and the unit that constructs it (leaf_00cfc3e0.cpp) emits the vtable
  * with both. */
-class Object016b9c70 : public Object00cf7fb0 /* derived name */
+class Object016b9c70 : public Object016b9ba0 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00cfc3e0: Object00cf7fb0's constructor with 6, the
+    /* inlined in the creator FUN_00cfc3e0: Object016b9ba0's constructor with 6, the
      * vptr, the members empty */
-    Object016b9c70(const Name &name) : Object00cf7fb0(name, 6), unknownd0(0), unknownd4(0) {}
+    Object016b9c70(const Name &name) : Object016b9ba0(name, 6), unknownd0(0), unknownd4(0) {}
 
   private:
     /* +0xc8: a counted reference, released by the destructor (the pointer

@@ -24,9 +24,9 @@ int Object016b8fd0::slot10()
 {
     if (!unknown50)
         return 0;
-    const unsigned count = width * height;
-    float *pair = pairs;
-    u32 *cell = cells;
+    const unsigned count = grid.width * grid.height;
+    float *pair = grid.pairs;
+    u32 *cell = grid.cells;
     memset(pair, 0, count * 2 * sizeof(float));
     for (unsigned i = 0; i < count; ++i)
         cell[i] = 0xff80ff80;

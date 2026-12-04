@@ -10,7 +10,7 @@
  * (0xcf7fb0). FUN_013b36d0, slot 1, is the deleting one. The destructor is the
  * class's key function, so this file emits the vtable. The other members are
  * not traced. */
-class Object016d1fa8 : public Object00cf7fb0 /* derived name */
+class Object016d1fa8 : public Object016b9ba0 /* derived name */
 {
   public:
     virtual ~Object016d1fa8();

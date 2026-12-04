@@ -10,8 +10,6 @@
  * FUN_00c89360; returns 1. */
 extern Type00503fb0 *D_59385b8; /* the debug mesh's class */
 
-void FUN_00c89360(lua_State *state, Object016b9108 *object); /* derived name */
-
 int FUN_008f3440(lua_State *state) /* derived name */
 {
     Object016b9108 *object = D_5945a38->object(Name("CustomWaterTool_DebugMesh"), D_59385b8);

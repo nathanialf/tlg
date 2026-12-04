@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b9108.h"
 
 /* derived names: a script C function that passes the state and the pointer at
  * +0xa8 of the record at +0x88 of the object the pointer at +0x900 of the
@@ -9,11 +10,10 @@
  * the VM's strings name lua_State. The C function's own name is unknown; the
  * callee's return type is not traced. */
 struct lua_State;
-struct Member057c9390_38_900_88_a8; /* derived name */
 
 struct Member057c9390_38_900_88 { /* derived name */
     u8 unknown0[0xa8];
-    Member057c9390_38_900_88_a8 *unknowna8;
+    Object016b9108 *unknowna8;
 };
 
 struct Member057c9390_38_900 { /* derived name */
@@ -32,8 +32,6 @@ struct Object057c9390 { /* derived name */
 };
 
 extern Object057c9390 *D_57c9390;
-
-void FUN_00c89360(lua_State *state, Member057c9390_38_900_88_a8 *value); /* derived name */
 
 int FUN_0046b410(lua_State *state) /* derived name */
 {

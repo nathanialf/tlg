@@ -20,6 +20,23 @@ struct LuaVectorUserdata { /* derived name */
 void FUN_00c8aa70(lua_State *state, const Float4A *vector);
 void FUN_00c8ab10(lua_State *state, const Float4A *rotation);
 
+/* derived names: Lua's lua_newuserdata (FUN_00dba890), the value a table
+ * passed by value holds at a key (FUN_00db7fd0) and Lua's lua_setmetatable
+ * by its arguments (FUN_00d971b0) */
+void *FUN_00dba890(lua_State *state, unsigned long size);
+HksObject FUN_00db7fd0(lua_State *state, int type, void *table, const HksObject *key);
+void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table);
+
+/* derived name: the userdata on the stack's top gets the table the registry
+ * holds under the key (an address: nothing at it is read) as its metatable.
+ * Defined in leaf_00c8a940.cpp, not inline: the link inlines it at every
+ * call and the executable keeps no copy. FUN_00c89360 calls it in each arm
+ * of its type test, one key for each kind of object: inlined at the link
+ * into each arm, the arms are tail-merged by the code generator and each
+ * keeps its own read of the stack's top and its key (`mov rcx, [rbx+0x48];
+ * lea rax, [key]` at 0xc895cd and 0xc895da) */
+void setMetatable(lua_State *state, const char *key); /* derived name */
+
 /* derived name: the value of the userdata an argument holds (its type
  * tested before) */
 inline const Float4 &userdataValue(lua_State *state, int argument)

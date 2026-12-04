@@ -202,6 +202,29 @@ template <class T> class Array05943280 /* derived name */
         new (&data[index]) T(value);
     }
 
+    /* a copy of the value put at `index`, the elements from there on moved
+     * up one; at the count it is appended (add, out of line), and an index
+     * below zero puts nothing. The count of the elements moved is taken
+     * first and tested for the append (FUN_013493e0: `mov r12d, eax; sub
+     * r12d, ebx; jne`, then `test ebx, ebx; js`), the block grown, one
+     * memmove from `&data[index]` to the next element, the copy's raise
+     * after it */
+    void insert(int index, const T &value) /* derived name */
+    {
+        const unsigned moved = count - index;
+        if (moved == 0) {
+            add(value);
+            return;
+        }
+        if (index < 0)
+            return;
+        ++count;
+        if (count > capacity)
+            grow(count);
+        memmove(&data[unsigned(index)] + 1, &data[unsigned(index)], moved * unsigned(sizeof(T)));
+        new (&data[unsigned(index)]) T(value);
+    }
+
     /* copies another array: the array is emptied, the capacity made the
      * other's count exactly and, for a count that is not zero, the count
      * stored and the elements copy-constructed one by one from the other's

@@ -10,7 +10,7 @@
 /* derived names: the class whose vtable is at 0x16d2028
  * (config/vtables.derived.base.txt, stored by its creator FUN_00cfba50,
  * leaf_00cfba50.cpp, and its destructor FUN_013b38d0), derived from
- * Object00cf7fb0: its six slots are the two destructors and the base's
+ * Object016b9ba0: its six slots are the two destructors and the base's
  * four. 0xe0 bytes: after the base's fields, three empty counted
  * references at +0xc8, +0xd0 and +0xd8 (a 16-byte and an 8-byte store).
  * The destructor is implicit: the complete one, FUN_013b38a0, is a jump
@@ -19,10 +19,10 @@
  * deleting one, FUN_013b38b0, calls it: its cost is over the inline limit
  * of 325 (the inline hint). The class has no key function, so the
  * creator's unit emits the vtable with them. */
-class Object016d2028 : public Object00cf7fb0 /* derived name */
+class Object016d2028 : public Object016b9ba0 /* derived name */
 {
   public:
-    Object016d2028(const Name &name) : Object00cf7fb0(name, 5) {}
+    Object016d2028(const Name &name) : Object016b9ba0(name, 5) {}
 
   private:
     Ref00503fb0<Object016b9108> unknownc8; /* +0xc8 */

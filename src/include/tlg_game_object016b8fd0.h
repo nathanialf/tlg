@@ -10,6 +10,7 @@
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_array.h"
+#include "tlg_game_block.h"
 #include "tlg_game_mutex.h"
 
 /* derived names: the class whose vtable is at 0x16b8fd0
@@ -18,6 +19,31 @@
  * FUN_00cb33a0 on the object, then the counted reference at +0xb8 is
  * released and the base's destructor tail-called (FUN_00cb32e0; FUN_00cb3500
  * the deleting one). The other fields are not traced. */
+/* derived names: the grid of Object016b8fd0, at its +0x88: the sizes, a
+ * block of two floats a cell and a block of a word a cell. Its release
+ * gives the cells' block back, then the pairs', and clears it whole (the
+ * base forms the grid's address once, `add r14, 0x88` after the cells'
+ * release, and stores 32 zero bytes there, 0xcb34a4) */
+struct Grid016b8fd0 { /* derived name */
+
+    void release() /* derived name */
+    {
+        FUN_00ebf3f0(cells);
+        FUN_00ebf3f0(pairs);
+        width = 0;
+        height = 0;
+        pairs = 0;
+        unknown10 = 0;
+        cells = 0;
+    }
+
+    unsigned width;  /* +0x0 */
+    unsigned height; /* +0x4 */
+    float *pairs;    /* +0x8: two floats a cell, cleared by slot 10 */
+    void *unknown10; /* +0x10: cleared with the blocks by the release */
+    u32 *cells;      /* +0x18: a word a cell, 0xff80ff80 from slot 10 */
+};
+
 class Object016b8fd0 : public Object016b8d40 /* derived name */
 {
   public:
@@ -30,19 +56,21 @@ class Object016b8fd0 : public Object016b8d40 /* derived name */
      * at +0xa8 set; 1, else 0 */
     virtual int slot10(); /* derived name */
 
-    void FUN_00cb33a0(); /* derived name; slot 11, called directly by the destructor; not traced */
+    /* slot 11 (leaf_00cb33a0.cpp), called directly by the destructor: with
+     * the grid on (+0x50), the reference at +0xb8 emptied, the grid turned
+     * off, the cells and the pairs given back and the sizes and blocks
+     * cleared */
+    void FUN_00cb33a0(); /* derived name */
 
   private:
     u8 unknown54[0x2c];
     float unknown80; /* +0x80: the w slot 10 gives +0xa8 (copied through a general register) */
     u8 unknown84[0x4];
-    unsigned width;  /* +0x88 (derived name) */
-    unsigned height; /* +0x8c (derived name) */
-    float *pairs;    /* +0x90: two floats a cell, cleared by slot 10 */
-    u8 unknown98[0x8];
-    u32 *cells;                            /* +0xa0: a word a cell, 0xff80ff80 from slot 10 */
-    Float4 unknowna8;                      /* +0xa8: (0, 1, 0, the float at +0x80) from slot 10 */
-    Ref00503fb0<Object016b9108> unknownb8; /* +0xb8 */
+    Grid016b8fd0 grid; /* +0x88 */
+    Float4 unknowna8;  /* +0xa8: (0, 1, 0, the float at +0x80) from slot 10 */
+    /* +0xb8: emptied by compare and swap (FUN_00cb33a0), dropped the plain
+     * way by the destructor */
+    AtomicRef0045c470<Object016b9108> unknownb8;
 };
 
 class Object016b8828;
