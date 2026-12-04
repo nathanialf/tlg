@@ -1,0 +1,25 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* NONMATCHING FUN_00e6f120: the Names array's add (FUN_01344a20) is inlined where the base calls it (tlg_game_array.h append's open cost question), and the loop is unswitched on `deep` differently. */
+#include "tlg_game_array.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
+
+/* derived name: the names of the node's children (the children at +0x40,
+ * their count at +0x48) appended to the array (FUN_01344a20, the array's
+ * add) when no type is given or the child's type is `type` or derives from
+ * it; with `deep`, each child's own children first. Each child is held by
+ * a counted reference of its own meanwhile. Called from FUN_00e6dc50 and
+ * itself. */
+void FUN_00e6f120(Array05943280<Name> *names, Object016b85e0 *node, const Type00503fb0 *type,
+                  int deep)
+{
+    for (Ref00503fb0<Object016b85e0> *it = node->children, *last = it + node->childCount;
+         it != last; ++it) {
+        Ref00503fb0<Object016b85e0> child(it->get());
+        if (deep)
+            FUN_00e6f120(names, child.get(), type, deep);
+        if (!type || child.get()->isKindOf(type))
+            names->add(child.get()->name);
+    }
+}

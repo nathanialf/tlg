@@ -5,23 +5,33 @@
 #define TLG_GAME_OBJECT016B54B8_H
 
 #include "tlg_types.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b8d40.h"
 
-/* derived names: the record at +0xc0 of Object016b54b8, which FUN_01392bf0
- * tears down, and the one it owns through +0x108, deleted by its destructor
+/* derived names: the record at +0xc0 of Object016b54b8, torn down by its
+ * destructor FUN_01392bf0 (leaf_01392bf0.cpp, out of line: the two
+ * destructors of the classes over it call it): two arrays of counted
+ * references, two counted references and a name, destroyed last first (the
+ * arrays through their destructor 0x134f620, the second a tail call); and
+ * the record it owns through +0x108, deleted by its destructor
  * (FUN_01392d50, called on the pointer just before operator delete: its row
- * named for it, D15); their fields are not traced. */
+ * named for it, D15), its fields not traced. */
 struct Object01392bf0 /* derived name */
 {
-    u8 unknown0[0x48];
+    ~Object01392bf0();
+
+    Object0134f620 references0;         /* +0x0 */
+    Object0134f620 references18;        /* +0x18 */
+    Ref00503fb0<Object016b9108> held30; /* +0x30 */
+    Ref00503fb0<Object016b9108> held38; /* +0x38 */
+    Name name40;                        /* +0x40 */
 };
 
 struct Object01392d50 /* derived name */
 {
     ~Object01392d50();
 };
-
-void FUN_01392bf0(Object01392bf0 *self); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b54b8
  * (config/vtables.derived.base.txt), stored by its constructor

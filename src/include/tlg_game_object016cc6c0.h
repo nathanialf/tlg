@@ -128,4 +128,24 @@ class RefHolder013974c0 /* derived name */
     Ref00503fb0<Object016b9108> held; /* +0x8 */
 };
 
+/* derived names: the class whose vtable is at 0x16c7ae8
+ * (config/vtables.derived.base.txt; stored by FUN_01398280), over
+ * Object016cc6c0 with RefHolder013974c0 at +0x28: slot 2 Object016cc6c0's
+ * (0x69a0), slots 3 and 4 pure, slots 5 and 6 (0x9531c0, 0x953730) its
+ * overriders of RefHolder013974c0's two functions (the second vtable at
+ * 0x16c7b58 holds the thunks 0x953720 and 0x953820 to them). No members of
+ * its own to destroy: its destructor stores no vptr of its own
+ * (leaf_013974c0.cpp, the key function). */
+class Object016c7ae8 /* derived name */
+    : public Object016cc6c0,
+      public RefHolder013974c0
+{
+  public:
+    virtual ~Object016c7ae8();
+    virtual void slot3() = 0; /* derived name; not traced */
+    virtual void slot4() = 0; /* derived name; not traced */
+    virtual void slot0();     /* derived name; 0x9531c0, not traced */
+    virtual void slot1();     /* derived name; 0x953730, not traced */
+};
+
 #endif

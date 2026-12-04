@@ -7,26 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived name: a member of 0xb0 bytes, five of them at +0xa0 (`lea rdi,
- * [rbx+0xa0]` to `[rbx+0x360]`, each a call of FUN_013455b0, which puts it
- * in its empty state: the pointer at +0x98 emptied, the float at +0x30 set
- * to -1); its fields are not traced */
-struct Member013455b0;                     /* derived name */
-void FUN_013455b0(Member013455b0 *member); /* derived name */
-
-struct Member013455b0 { /* derived name */
-
-    Member013455b0()
-    {
-        FUN_013455b0(this);
-    }
-
-    /* +0x98: a counted reference that FUN_013455b0 clears and the owner's
-     * destructor releases (FUN_002e2aa0: `mov rbx, [rax-0x18]` in its loop
-     * over the five) */
-    u8 unknown0[0xb0];
-};
+#include "tlg_game_part0134af20.h"
 
 /* derived name: an array with an int of its own in the array's tail padding
  * at +0x14 (`mov dword [rbx+0x7c], 0` after the allocator's index at +0x78,
@@ -62,7 +43,7 @@ class Object016a8228 : public Object016b9108 /* derived name */
     void *unknown80; /* +0x80 */
     /* +0x88: an array of counted references, destroyed by FUN_0134f620 */
     Array002e2940<Ref00503fb0<Object016b9108>> unknown88;
-    Member013455b0 unknowna0[5];            /* +0xa0 */
+    Member013455b0 unknowna0[5];            /* +0xa0: each built by FUN_013455b0 */
     Ref00503fb0<Object016b9108> unknown410; /* +0x410 */
     int unknown418;                         /* +0x418 */
     Array002e2940<void *> unknown420; /* +0x420: its block released, its elements not traced */
