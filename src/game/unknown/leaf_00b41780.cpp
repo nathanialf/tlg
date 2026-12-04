@@ -11,11 +11,8 @@ extern const Type00503fb0 *D_5821208;
  * they are set with a bit of +0x94 for each, the mode and the value of the
  * object at +0x40, and the first item's settings; then the second item's.
  * Called by FUN_00b40f10 (the constructor) and slot 56 (FUN_01398700). */
-// NONMATCHING: the cast walk's polarity (the base selects null on a `not found` byte, `mov al, 1; ... test al, al;
-// cmovne r8, rcx`; the build selects the object on `found`) and the level's test as `cmp eax, 1; jle` where the
-// base has `cmp eax, 2; jl`; the rest (the blocks, the mask, the word-by-word copies) is the base's.
-// The polarity: no form of isKindOf or of the call gives it under the installed compiler (round 610E,
-// cookbook 11750)
+// The walk's end flagged and null selected on it (`mov al, 1` in the loop, `xor` on each match, `cmovne`
+// to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 void FUN_00b41780(Object01398700 *self, Target01398700 *simulation) /* derived name */
 {
     if (!simulation || simulation->itemCount < 2 || !simulation->itemAt(1))
@@ -23,17 +20,17 @@ void FUN_00b41780(Object01398700 *self, Target01398700 *simulation) /* derived n
     if (simulation->itemAt(0)) {
         Object016b9108 *object = simulation->unknown48;
         Kind01398700 *kind = static_cast<Kind01398700 *>(object->isKindOf(D_5821208) ? object : 0);
-        if (kind->level < 2) {
-            self->unknown64 = 0x12;
-            self->unknown68 = 0x19;
-        } else {
-            self->unknown64 = 0x12;
+        const bool high = kind->level >= 2; /* derived name */
+        self->unknown64 = 0x12;
+        if (high) {
             if (kind->level == 3)
                 self->unknown68 = 0x7a;
             else if (kind->level == 4)
                 self->unknown68 = 0x95;
             else
                 self->unknown68 = 0x19;
+        } else {
+            self->unknown68 = 0x19;
         }
         Part01398700_58 *part58 = simulation->unknown58;
         Part01398700_60 *part60 = simulation->unknown60;

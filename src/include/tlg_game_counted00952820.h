@@ -29,7 +29,17 @@ struct Owner009522e0 { /* derived name */
  * references to it has its append as a function of its own in the
  * executable, FUN_00952820 (leaf_00952820.cpp), called from 2 sites in
  * FUN_009522e0. */
+extern const Type00503fb0 *D_5945418; /* derived name: the class's type */
+
 struct Counted00952820 : Object016b9108 { /* derived name */
+
+    /* the object when it is set and of this class (its type D_5945418 or
+     * one derived from it), else null */
+    static Counted00952820 *cast(Object016b9108 *object) /* derived name */
+    {
+        return object && object->isKindOf(D_5945418) ? static_cast<Counted00952820 *>(object) : 0;
+    }
+
     u8 unknown24[0x14];
     Owner009522e0 *owner38; /* +0x38 */
 };

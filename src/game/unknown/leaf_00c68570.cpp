@@ -5,15 +5,7 @@
 #include "tlg_game_object01388080.h"
 #include "tlg_game_record013a9af0.h"
 
-/* derived name: the class of the object the game's +0x38 holds at +0x30,
- * one over the reference's (`cmp rcx, rbx` at 0xc68664, the new pointer
- * first); not traced */
-struct Object00c68570 : Object016b9108 {};
-
-struct Object05938c40_38 { /* derived name */
-    u8 unknown0[0x30];
-    Object00c68570 *unknown30; /* +0x30 */
-};
+/* Object00c68570 and the game's +0x38 are tlg_game_object01388080.h's */
 
 /* derived name: the object at +0x30: a reference at +0x40 */
 struct Target00c68570 { /* derived name */

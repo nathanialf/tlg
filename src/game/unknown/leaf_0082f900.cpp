@@ -20,11 +20,20 @@ struct Owner0082fb30 : Object016b9108 /* derived name */
  * FUN_00c587f0; not traced */
 struct Target0082fb30 : Object016b9108 /* derived name */
 {
+    /* the object when it is set and of this type (D_5939080's or one
+     * derived from it), else null */
+    static Target0082fb30 *cast(Object016b9108 *object); /* derived name */
+
     u8 unknown24[0x16c];
     u8 member190[0x1]; /* +0x190 */
 };
 
 extern Type00503fb0 *D_5939080; /* derived name: the target's type */
+
+inline Target0082fb30 *Target0082fb30::cast(Object016b9108 *object)
+{
+    return object && object->isKindOf(D_5939080) ? static_cast<Target0082fb30 *>(object) : 0;
+}
 
 void FUN_00c5a160(Object016b9108 *object);                      /* derived name */
 void FUN_00c587f0(Owner0082fb30 *owner, u8 *member, int flags); /* derived name */
@@ -33,10 +42,13 @@ void FUN_00c587f0(Owner0082fb30 *owner, u8 *member, int flags); /* derived name 
  * once it is out, the object handed to FUN_00c5a160 (mode 1 sets bit 7 of
  * the owner's flags first); in mode 2 the held object, when it is of the
  * target's type, handed with the owner to FUN_00c587f0.
- * NONMATCHING: the type walk's exit: the base keeps kindOf's found flag
- * (`mov dl, 1` in the loop, `cmovne` of null, the object tested again)
- * where the build threads the found edge to the owner's test; modes 0 and
- * 1 are the base's. */
+ * NONMATCHING: the type walk's exit: the base keeps the select of the
+ * cast (`mov dl, 1` in the loop, `cmovne rsi, rax` of null) and tests its
+ * result (`test rsi, rsi; je`); the unit's JumpThreading unfolds the select
+ * into branches before the link (TryToUnfoldSelect: the phi of the cast's
+ * select and its null arm feed the null test; round 631E, e631/s1_82f.fn),
+ * so the link has no select for selnull-01 and the match edge goes to the
+ * owner's test: 141 bytes for 162; modes 0 and 1 are the base's. */
 void Object0082f900::slot9(float step)
 {
     time -= step;
@@ -52,11 +64,9 @@ void Object0082f900::slot9(float step)
         }
         break;
     case 2:
-        if (Object016b9108 *held = held40.get()) {
-            Target0082fb30 *target = static_cast<Target0082fb30 *>(kindOf(held, D_5939080));
-            if (target && unknown28)
-                FUN_00c587f0(static_cast<Owner0082fb30 *>(unknown28), target->member190, 1);
-        }
+        Target0082fb30 *target = Target0082fb30::cast(held40.get());
+        if (target && unknown28)
+            FUN_00c587f0(static_cast<Owner0082fb30 *>(unknown28), target->member190, 1);
         break;
     }
 }

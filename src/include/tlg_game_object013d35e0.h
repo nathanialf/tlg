@@ -196,21 +196,42 @@ class Object013dc6c0 /* derived name */
     u8 unknown8d8[0x18];
 };
 
+struct Owned00f71430;
+
+/* derived names: the object the references of the member below hold; the
+ * one at +0xc8 points back at +0xa0, cleared when the member lets it go
+ * (FUN_013d6920). The rest is not traced. */
+class Value013d6ba0 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x7c];
+    void *unknowna0; /* +0xa0 */
+};
+
 /* derived names: the member whose complete destructor is 0x13d6ba0 (its row
- * named for it, D15): two at +0x4b0 and +0x590 of the class whose
- * destructor is 0xf71430, which calls FUN_013d6920 on each while it is
- * active and destroys them last first (`lea rdi, [r14+0x590]; lea rbx,
- * [r14+0x4b0]; call 0x13d6ba0`). Not polymorphic; not written, and its
- * fields are not traced. */
+ * named for it, D15; leaf_013d6ba0.cpp): two at +0x4b0 and +0x590 of the
+ * class whose destructor is 0xf71430, which calls FUN_013d6920 on each while
+ * it is active and destroys them last first (`lea rdi, [r14+0x590]; lea
+ * rbx, [r14+0x4b0]; call 0x13d6ba0`). Not polymorphic. Counted references
+ * at +0x88, +0x90 and +0xc8 (the destructor drops them, the last declared
+ * first; FUN_013d6920 empties them by exchange) and an object owned at
+ * +0xc0 (deleted by FUN_013d6920, not by the destructor); the rest is not
+ * traced. */
 class Object013d6ba0 /* derived name */
 {
   public:
     ~Object013d6ba0();
 
-    void FUN_013d6920(); /* derived name: not traced */
+    void FUN_013d6920(); /* derived name */
 
   private:
-    u8 unknown0[0xe0];
+    u8 unknown0[0x88];
+    AtomicRef0045c470<Value013d6ba0> unknown88; /* +0x88 */
+    AtomicRef0045c470<Value013d6ba0> unknown90; /* +0x90 */
+    u8 unknown98[0x28];
+    Owned00f71430 *ownedc0;                     /* +0xc0 */
+    AtomicRef0045c470<Value013d6ba0> unknownc8; /* +0xc8 */
+    u8 unknownd0[0x10];
 };
 
 /* derived names: an object deleted while its holder is active, its

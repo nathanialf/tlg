@@ -2,6 +2,7 @@
 #define TLG_GAME_STEP00FB5C50_H
 
 #include "tlg_types.h"
+#include "tlg_game_node.h"
 
 /* The step of a state object, slot 7 of four vtables (0x16ca660,
  * 0x16ca6b8, 0x16ca710, 0x16caaf0: FUN_00fb5c50, FUN_00fb5cf0, FUN_00fb5d90,
@@ -20,9 +21,48 @@ struct StepInput00fb5c50 {
     StepRecord00fb5c50 records[2]; /* +0x0, +0x140 */
 };
 
+/* the object whose values the context's levels follow: floats at +0x1bc,
+ * +0x1c4 and +0x1cc (FUN_013e21c0). derived name */
+class StepTarget00fb5c50 : public Object016b9108
+{
+  public:
+    u8 unknown24[0x198];
+    float unknown1bc; /* +0x1bc */
+    u8 unknown1c0[0x4];
+    float unknown1c4; /* +0x1c4 */
+    u8 unknown1c8[0x4];
+    float unknown1cc; /* +0x1cc */
+};
+
+/* the holder of the target, which hands it out as a counted reference of
+ * its own (the count raised, then dropped once the pointer is taken:
+ * 0x13e2200). derived name */
+struct StepHolder00fb5c50 {
+    AtomicRef0045c470<StepTarget00fb5c50> target() const
+    {
+        return target160;
+    }
+
+    u8 unknown0[0x160];
+    AtomicRef0045c470<StepTarget00fb5c50> target160; /* +0x160 */
+};
+
+/* the faded values: two floats for each value of the target, the value as
+ * it was and as it is faded, at half the value's offset in the target.
+ * derived name */
+struct StepTable00fb5c50 {
+    float *values; /* +0x0 */
+};
+
 struct StepContext00fb5c50 {
     u8 unknown0[8];
     StepInput00fb5c50 *input; /* +0x8 */
+    u8 unknown10[0x58];
+    StepTable00fb5c50 *table68; /* +0x68 */
+    u8 unknown70[0x200];
+    float time270; /* +0x270: the fade's time, from 0 to 1 */
+    u8 unknown274[0x664];
+    StepHolder00fb5c50 *holder8d8; /* +0x8d8 */
 };
 
 /* the object a stepper belongs to, whose context its slot 4 steps with

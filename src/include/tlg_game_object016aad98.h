@@ -14,9 +14,18 @@ class Target002359b0; /* tlg_game_target002359b0.h */
  * derived from Object016b9108 (its creator leaves the type's record for
  * that constructor); the classes between are not traced. Its constructor
  * FUN_00509f80 is not written, and its fields are not traced. */
+extern Type00503fb0 *D_57da568; /* derived name: the class's type */
+
 class Object016aad98 : public Object016b9108 /* derived name */
 {
   public:
+    /* the object when it is of this class (its type D_57da568 or one
+     * derived from it), else null */
+    static Object016aad98 *cast(Object016b9108 *object) /* derived name */
+    {
+        return object->isKindOf(D_57da568) ? static_cast<Object016aad98 *>(object) : 0;
+    }
+
     Object016aad98(const Name &name); /* FUN_00509f80 */
     virtual ~Object016aad98();
 

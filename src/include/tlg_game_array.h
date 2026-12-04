@@ -105,6 +105,25 @@ template <class T> class Array05943280 /* derived name */
         return &data[index];
     }
 
+    /* makes the count `size`, more than it is: the capacity made the size
+     * exactly where it is smaller and the block reallocated, then the new
+     * elements made in turn, the block read again at each one (FUN_00c69e10:
+     * `mov [r12+0x68], ebx; cmp ebx, [r12+0x6c]; jbe; mov [r12+0x6c], ebx`,
+     * the reallocation, then `mov rdx, [r12+0x60]; ... mov qword [rdx+rcx*8],
+     * 0` counted up from the old count) */
+    void extend(unsigned size) /* derived name */
+    {
+        unsigned index = count;
+        count = size;
+        if (count > capacity) {
+            capacity = size;
+            data = static_cast<T *>(
+                reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
+        }
+        for (; index < size; ++index)
+            new (&data[index]) T;
+    }
+
     /* appends a copy of the value, growing the block first when it is full,
      * and returns the new element's index (FUN_013dfb60: the old count kept
      * in r15d across the growth and the element's out-of-line copy

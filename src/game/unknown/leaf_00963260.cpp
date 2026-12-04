@@ -4,8 +4,8 @@
 /* derived names: what slot 9 of the holder's object at +0x78 is handed */
 struct Arguments00963260 { /* derived name */
 
-    Arguments00963260(void *unknown0_, void *unknown8_, Maker00969010 *maker98_,
-                      Maker00969010 *maker40_, void *unknown20_, void *unknown28_, int flags_)
+    Arguments00963260(void *unknown0_, void *unknown8_, Maker00969010 *maker98_, int flags_,
+                      Maker00969010 *maker40_, void *unknown20_, void *unknown28_)
         : unknown0(unknown0_), unknown8(unknown8_), maker98(maker98_), maker40(maker40_),
           unknown20(unknown20_), unknown28(unknown28_), flags(flags_)
     {
@@ -49,13 +49,10 @@ extern const Type00503fb0 *D_58333b0; /* derived name: a type of the holder's ob
  * +0x20 of the record, its bases at +0x38 and +0x40 appended to the arrays
  * at +0x60 and +0x78, and what slot 1 of its base at +0x30 answers stored
  * at +0x18 of the owner. */
-// NONMATCHING: the flag of the type test in the loop. The base sets a flag
-// where the walk of the types ends without a match (`mov al, 1` before the
-// loop's `test rdx, rdx; jne`, `xor eax, eax` on the two matches) and takes
-// null on it (`test al, al; cmovne rbx, r9`); the build sets its flag on the
-// matches and takes the object (`cmove`): 905 bytes for 934, the rest of
-// the function equal around it. No form of isKindOf or of the call gives the
-// flag under the installed compiler (round 610E, cookbook 11750).
+// NONMATCHING: the argument record's address (`lea rsi, [rbp-0x68]`): the base computes it
+// between the third and fourth stores of the record, so the flags go to ecx; this build computes
+// it after the last store and puts the flags in esi: 229/240, 934 bytes. The walk's flag (`mov al,
+// 1` in the loop, `cmovne rbx, r9`) is selnull-01's (D98).
 void FUN_00963260(Holder00963120 *holder, Record00963120 *record) /* derived name */
 {
     Maker00969010 *maker = holder->maker78;
@@ -70,12 +67,12 @@ void FUN_00963260(Holder00963120 *holder, Record00963120 *record) /* derived nam
         }
         owner->flags24 = holder->flagsa8;
         Made00963260 *made = static_cast<Maker00963260 *>(maker)->make(
-            Arguments00963260(owner->unknown38, unknown30, holder->maker98, holder->maker40,
-                              holder->unknown88, unknown30 + 0x190, holder->flagsa8));
+            Arguments00963260(owner->unknown38, unknown30, holder->maker98, holder->flagsa8,
+                              holder->maker40, holder->unknown88, unknown30 + 0x190));
         record->objects.push(Ref00503fb0<Counted00969010>(made));
         record->made20 = made;
         record->parts60.push(made);
         record->parts78.push(made);
-        owner->unknown18 = static_cast<Part00963260_30 *>(made)->slot1();
+        owner->unknown18 = made->slot1();
     }
 }

@@ -8,6 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_array.h"
+#include "tlg_game_object016b9108.h"
 
 /* derived names: the object at 0x58325c8 */
 struct Object058325c8 { /* derived name */
@@ -16,7 +17,9 @@ struct Object058325c8 { /* derived name */
     u8 unknown18a8[0x7f8];
     int unknown20a0; /* +0x20a0 */
     int unknown20a4; /* +0x20a4: bits 0 to 2, 6 and 7 tested (FUN_00b10510: `mov eax, [rax+0x20a4]; test al, 7`) */
-    u8 unknown20a8[0x850];
+    u8 unknown20a8[0x478];
+    int unknown2520; /* +0x2520: tested against zero (FUN_00b106c0) */
+    u8 unknown2524[0x3d4];
     /* +0x28f8: names the callbacks look their own up in (the block at
      * +0x28f8, the count at +0x2900: `mov eax, [rbx+0x2900]; mov rcx,
      * [rbx+0x28f8]; cmp edx, [rcx+rsi*4]` at 0xb10ab8) */
@@ -31,7 +34,16 @@ struct Object058325d8 { /* derived name */
     int unknown1c18; /* +0x1c18: compared with 3 (0xb10c2e) and 8 (FUN_00b10250) */
 };
 
+/* derived names: the object at 0x58325e0 */
+struct Object058325e0 { /* derived name */
+    u8 unknown0[0x1e00];
+    /* +0x1e00: a counted object FUN_00b106c0 holds a reference to while
+     * it compares its name */
+    Object016b9108 *unknown1e00;
+};
+
 extern Object058325c8 *D_58325c8;
 extern Object058325d8 *D_58325d8;
+extern Object058325e0 *D_58325e0;
 
 #endif

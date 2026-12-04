@@ -256,7 +256,23 @@ struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
  * file system at +0x28, the script functions at +0x40, the queue at +0xb0 and the world at +0x108
  * (handed to FUN_00c55dd0 by FUN_0082de00), with the links at +0xd0,
  * the content chunks at +0xf58 and a word at +0xf80 */
-struct Object05938c40_38; /* derived name: not traced (leaf_00c68570.cpp) */
+/* derived names: the class of the object the game's +0x38 holds at +0x30,
+ * one over the reference's FUN_00c68570 sets (`cmp rcx, rbx` at 0xc68664,
+ * the new pointer first); not traced */
+struct Object00c68570 : Object016b9108 {};
+
+/* derived names: the class of the object it holds at +0x20, the default of
+ * FUN_00c69e10's slots, one over the slots' references (`cmp rcx, rbx` at
+ * 0xc69f24, the new pointer first); not traced */
+struct Slot05938c40_38 : Object016b9108 {};
+
+/* derived names: what the game holds at +0x38 */
+struct Object05938c40_38 { /* derived name */
+    u8 unknown0[0x20];
+    Slot05938c40_38 *unknown20; /* +0x20 */
+    u8 unknown28[0x8];
+    Object00c68570 *unknown30; /* +0x30 */
+};
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x28];

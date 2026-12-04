@@ -27,9 +27,18 @@ struct Holder00301740 { /* derived name */
  * FUN_002fed80), derived from Object016b9108; slot 19 (FUN_00301db0) is FUN_003fcfb0 of the class at 0x16a96d0, byte for byte.
  * Slots 5 to 18 are not traced.
  * The creator FUN_002ef8b0 allocates 0x1a90 bytes (`mov edi, 0x1a90` before operator new). */
+extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
+
 class Object016a8430 : public Object016b9108 /* derived name */
 {
   public:
+    /* the object when it is of this class (its type D_57cc6c8 or one
+     * derived from it), else null */
+    static Object016a8430 *cast(Object016b9108 *object) /* derived name */
+    {
+        return object->isKindOf(D_57cc6c8) ? static_cast<Object016a8430 *>(object) : 0;
+    }
+
     Object016a8430(const Name &name); /* FUN_002f9860, its row named after it (D15) */
     virtual void slot5();             /* derived name; not traced */
     virtual void slot6();             /* derived name; not traced */

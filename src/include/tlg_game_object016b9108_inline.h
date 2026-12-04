@@ -17,6 +17,8 @@
 #include "tlg_math.h"
 #include "tlg_game_value004af700.h"
 
+struct Object01382e60; /* tlg_game_object01382e60.h */
+
 /* derived name: the value every Object016c7738 starts with, four ints its
  * creator FUN_00371bc0 copies member by member (`mov dword; shr rax, 0x20;
  * mov dword` from 0x57d0000) */
@@ -358,15 +360,17 @@ class Object016cd6e0 : public Object016b9108 /* derived name */
   public:
     /* inlined in the creator FUN_009b3ef0: the base built from the name, then
      * zero at +0x24 */
-    Object016cd6e0(const Name &name) : Object016b9108(name), unknown24(0) {}
+    Object016cd6e0(const Name &name) : Object016b9108(name), inverted(0) {}
 
     virtual ~Object016cd6e0() {}
 
-    virtual void slot5(); /* derived name; FUN_01384830, not traced */
-    virtual void slot6(); /* derived name; FUN_01383ec0, not traced */
+    /* FUN_01384830 (leaf_01384830.cpp): slot 6's result, its word turned
+     * round while the flag at +0x24 is set */
+    virtual Object01382e60 slot5(void *first, void *second); /* derived name */
+    virtual Object01382e60 slot6(void *first, void *second); /* derived name; FUN_01383ec0 */
 
   private:
-    int unknown24; /* +0x24: 0 from the constructor */
+    int inverted; /* +0x24: 0 from the constructor (derived name) */
 };
 
 /* derived names: the class whose vtable is at 0x16cda90

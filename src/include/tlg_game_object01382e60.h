@@ -20,6 +20,14 @@ struct Object01382e60 /* derived name */
      * [r13+0x10], 0`, then the argument's reference dropped) */
     Object01382e60(Ref00503fb0<Object016b9108> object) : status(0), unknown8(object) {}
 
+    /* a result made whole: the word and the two references, each copied
+     * (FUN_01384830) */
+    Object01382e60(int status, Ref00503fb0<Object016b9108> first,
+                   Ref00503fb0<Object016b9108> second)
+        : status(status), unknown8(first), unknown10(second)
+    {
+    }
+
     ~Object01382e60();
 
     int status; /* +0x0: not zero ends FUN_009f37a0's walk (derived name) */
