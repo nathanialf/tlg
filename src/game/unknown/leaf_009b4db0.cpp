@@ -8,7 +8,7 @@
 /* derived name: the record of the class's type, left for Object016b9108's
  * constructor (`mov rax, [0x58223d8]; mov [0x59458a8], rax` before the
  * constructor's call) */
-extern Type059458a8 *D_58223d8;
+extern Type00503fb0 *D_58223d8;
 
 /* derived name: the creator of Object016cdb20, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x60 bytes
@@ -18,6 +18,6 @@ Object016b9108 *FUN_009b4db0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016cdb20));
     D_59458a4.lock();
-    D_59458a8 = D_58223d8;
+    D_59458a8 = reinterpret_cast<Type059458a8 *>(D_58223d8);
     return new (memory) Object016cdb20(name);
 }

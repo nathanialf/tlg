@@ -16,21 +16,28 @@
 class Object016c3680 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
-    Object016c3680(const Name &name); /* FUN_012f5a40 */
+    /* FUN_012f5a40 (func_012f9b60.cpp, the unit whose VECTOR_W it reads) */
+    Object016c3680(const Name &name);
+
     virtual ~Object016c3680();
 
   private:
-    u8 unknown194[0x24]; /* +0x194: in the tail padding of Object013cd320; not traced */
+    u8 unknown194
+        [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: a counted reference */
 
   private:
-    Name name1c0; /* +0x1c0: released by the destructor */
-    u8 unknown1c4[0x14];
+    Name name1c0;               /* +0x1c0: released by the destructor */
+    bool unknown1c4;            /* +0x1c4: false from the constructor; not traced */
+    s64 unknown1c8;             /* +0x1c8: -1 from the constructor; not traced */
+    int active1d0;              /* +0x1d0: zero from the constructor; not traced */
+    int unknown1d4;             /* +0x1d4: zero from the constructor; not traced */
     Registry00f516f0 *registry; /* +0x1d8: the array this object is entered in, or null */
-    void *unknown1e0;
+    void *unknown1e0;           /* +0x1e0: not traced */
     AtomicRef0045c470<Object016b9108> held1e8; /* +0x1e8: a counted reference */
-    u8 unknown1f0[0x10]; /* the rest of the 0x200 bytes the creator allocates; not traced */
+    void *unknown1f0;                          /* +0x1f0: null from the constructor; not traced */
+    void *unknown1f8;                          /* +0x1f8: null from the constructor; not traced */
 };
 
 #endif
