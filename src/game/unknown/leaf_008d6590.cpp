@@ -16,7 +16,9 @@ void FUN_008e1d10(Object016b85e0 *node);
  * this thread may use it, is held by a counted reference while FUN_008e1d10
  * is given it (null unless its type is the one at 0x5939080 or derives from
  * it); returns no values */
-// NONMATCHING: the type test is a branch per outcome here; the base keeps
+// NONMATCHING: equal under tools/patches/proposed/llvm-3.7.1-selnull-01 only (round 614E, scratch e614;
+// not installed, so no row).
+// the type test is a branch per outcome here; the base keeps
 // it a flag (`mov dl, 1` in the loop, `xor edx, edx` on a match) and picks
 // the argument with `test dl, dl; cmove rdi, rbx` before one call. The link-stage IR's
 // isKindOf phi inverted by hand (false on a match, the select's arms swapped) gives the

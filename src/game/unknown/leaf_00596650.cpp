@@ -26,6 +26,12 @@ template <class T> static inline T minimum(T a, T b)
     return a < b ? a : b;
 }
 
+/* derived name: a value kept between two bounds, the low test first */
+template <class T> static inline T clamp(T value, T low, T high)
+{
+    return value < low ? low : minimum(value, high);
+}
+
 /* derived names: a handler whose address FUN_00525530 takes (lea at
  * 0x526173): the owner's float value is placed in the mapper's input range
  * (1 for an empty range), clamped to 0 to 1 and carried onto its output
@@ -33,17 +39,16 @@ template <class T> static inline T minimum(T a, T b)
  * each child of the mapper is handed on by the kind of the node it holds at
  * +0x38 (Owner583950::dispatchHeld); then, with bit 0 of the mapper's +0x28,
  * the message. Returns 0. Handler unknown. */
-// NONMATCHING: the clamp: the base selects after the two arms of the ratio meet (`vminss` and
-// `vcmpltss; vandnps` on the merged value, 1.0 included); the build threads the 1.0 arm past the
-// test and branches on the division's result (`vucomiss; jb`); the rest equal (the message's
-// first argument aside, undef in the module)
+/* The clamp is a helper of its own: its body is a select before it is inlined, so the
+ * select stays after the ratio's two arms meet (`vminss`, `vcmpltss; vandnps` at 0x5966a5,
+ * 1.0 included); written in line, JumpThreading threads the 1.0 arm past the test. */
 int FUN_00596650(ValueOwner583950 *self, Node583950 *arg) /* derived name */
 {
     FlowValueMapper *node = reinterpret_cast<FlowValueMapper *>(arg->child38);
     const float value = self->floatValue;
     const float range = node->inMaximum - node->inMinimum;
     const float t = range != 0.0f ? (value - node->inMinimum) / range : 1.0f;
-    const float clamped = t < 0.0f ? 0.0f : minimum(t, 1.0f);
+    const float clamped = clamp(t, 0.0f, 1.0f);
     const float out = node->outMinimum + (node->outMaximum - node->outMinimum) * clamped;
     Node583950 *const *end = node->children.end();
     for (Node583950 *const *it = node->children.begin(); it != end; ++it) {

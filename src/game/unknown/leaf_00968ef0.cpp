@@ -129,7 +129,9 @@ int FUN_0092d4f0(Entry00968ef0 *entry, Node00968ef0 *node,
  * (null unless it is of the type D_58208d8 points to) and the number of
  * entries from it on, 0 at the first that answers 0; after the last +0x5c
  * is cleared and 1 returned */
-// NONMATCHING: the type walk as a value (round 365B, whole module, 14/60, 161 bytes against
+// NONMATCHING: equal under tools/patches/proposed/llvm-3.7.1-selnull-01 only (round 614E, scratch e614;
+// not installed, so no row).
+// the type walk as a value (round 365B, whole module, 14/60, 161 bytes against
 // 177): the base keeps a flag for "not of the type" (`mov dil, 1` in the loop, two `xor edi,
 // edi` arms for the two hits) and selects null on it (`test dil, dil; cmovne rax, 0`); the
 // build merges the hits (`mov dl, 1` before the walk, `xor edx, edx` at its end) and selects the

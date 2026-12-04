@@ -8,8 +8,8 @@ struct CallNode0059d3f0 { /* derived name */
     u8 unknown0[0x28];
     int mode; /* +0x28 */
     u8 unknown2c[4];
-    Node583950 **children; /* +0x30 */
-    unsigned count;        /* +0x38 */
+    Object016b9108 **children; /* +0x30 */
+    unsigned count;            /* +0x38 */
 };
 
 /* derived names: the body of FUN_0059d3f0 and its four copies, each with its

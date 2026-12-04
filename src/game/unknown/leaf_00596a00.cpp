@@ -9,9 +9,9 @@ struct SpeedNode00596a00 { /* derived name */
     u8 unknown0[0x28];
     u8 flags; /* +0x28 */
     u8 unknown29[3];
-    int mode;              /* +0x2c */
-    Node583950 **children; /* +0x30 */
-    unsigned count;        /* +0x38 */
+    int mode;                  /* +0x2c */
+    Object016b9108 **children; /* +0x30 */
+    unsigned count;            /* +0x38 */
     u8 unknown3c[0xc];
     float speed; /* +0x48 */
 };

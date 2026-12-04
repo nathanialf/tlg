@@ -46,9 +46,13 @@ struct Node583950 {
     Node583950 *child58; /* +0x58 */
 };
 
-/* derived name: runs the given children under the owner, the mode at the
- * fourth argument (zero or not); the last two are not traced */
-int FUN_00c0f8b0(Owner583950 *self, Node583950 **children, unsigned count, int mode, int, void *);
+class Object016b9108;
+
+/* derived name: the children's answers joined under the owner (mode 0 all,
+ * 1 any), bit 0 of `invert` turning the answer round; the context is
+ * handed to the owner's report (leaf_00c0f8b0.cpp) */
+int FUN_00c0f8b0(Owner583950 *self, Object016b9108 **children, unsigned count, int mode, int invert,
+                 void *context);
 
 /* A node of the kind FUN_0058da20 and its two copies are given: the index of
  * its Name at +0x2c (the name table, tlg_game_name.h) and the node of the
@@ -313,7 +317,7 @@ struct Owner583950 {
     /* runs a node's children in a mode (FUN_00c0f8b0): the mode is read
      * before the children (`mov ecx, [rbx+0x2c]; mov rsi, [rbx+0x30]; mov
      * edx, [rbx+0x38]` at all 14 callers). derived name */
-    int runChildren(int mode, Node583950 **children, unsigned count)
+    int runChildren(int mode, Object016b9108 **children, unsigned count)
     {
         return FUN_00c0f8b0(this, children, count, mode, 0, 0);
     }

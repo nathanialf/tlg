@@ -44,7 +44,9 @@ extern Type00503fb0 *D_57d35a8; /* derived name: the object's type */
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00481890(Record057c9390_38_900 *record, Object016b9108 *object);   /* derived name */
 
-// NONMATCHING: the type test's truth: the base keeps it inverted (`mov sil, 1` on the walk's
+// NONMATCHING: equal under tools/patches/proposed/llvm-3.7.1-selnull-01 only (round 614E, scratch e614;
+// not installed, so no row).
+// the type test's truth: the base keeps it inverted (`mov sil, 1` on the walk's
 // way on, `xor ecx, ecx; test sil, sil; cmovne rax, rcx`), the build keeps the found truth
 // (`mov cl, 1`, `cmovne rsi, rax`); 0x466f20 (Soldier_SetCondorAi2Ext) is the same body.
 // Decided before the code generator (round 607E): the link-stage IR's isKindOf phi inverted

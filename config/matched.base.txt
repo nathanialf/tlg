@@ -11162,3 +11162,6 @@ FUN_00aac650 src/game/unknown/leaf_00aac650.cpp _Z12FUN_00aac650P9lua_State
 FUN_00aac720 src/game/unknown/leaf_00aac720.cpp _Z12FUN_00aac720P9lua_State
 FUN_00aac7f0 src/game/unknown/leaf_00aac7f0.cpp _Z12FUN_00aac7f0P9lua_State
 FUN_00aac8c0 src/game/unknown/leaf_00aac8c0.cpp _Z12FUN_00aac8c0P9lua_State
+FUN_00db3520 src/game/unknown/leaf_00db3520.cpp _Z12FUN_00db3520P15CodeGen016bb0c0P12Name016bb0c0P20ScriptString016bb0c0
+FUN_00596650 src/game/unknown/leaf_00596650.cpp _Z12FUN_00596650P16ValueOwner583950P10Node583950
+FUN_00e76f80 src/game/unknown/leaf_00e76f80.cpp _Z12FUN_00e76f80P9lua_State

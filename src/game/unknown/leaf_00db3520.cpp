@@ -7,8 +7,8 @@
  * the next index of +0x17b0 with them, a record of the type (and the
  * structure for type 12, a structure) pushed on the stack at +0x1d68, the
  * index raised */
-// NONMATCHING: one instruction: the base stores 12 as the type in the structure's arm (`mov r14d,
-// 0xc` before the join), the build the type read from the call
+/* the slot written whole in each arm, as FUN_00da9600 pushes it: 12 kept as the
+ * type in the structure's arm (`mov r14d, 0xc` before the join at 0xdb3627) */
 void FUN_00db3520(CodeGen016bb0c0 *self, Name016bb0c0 *name,
                   ScriptString016bb0c0 *typeName) /* derived name */
 {
@@ -18,10 +18,8 @@ void FUN_00db3520(CodeGen016bb0c0 *self, Name016bb0c0 *name,
     FUN_00daba60(self, name, self->functions.top->unknown17b0, type, structure);
     Slot016bb0c0 *slot = self->functions.top->slots.push();
     if (type == 12)
-        slot->structure = structure;
+        *slot = Slot016bb0c0(12, structure, 1);
     else
-        slot->structure = 0;
-    slot->type = type;
-    slot->unknown10 = 1;
+        *slot = Slot016bb0c0(type, 0, 1);
     ++self->functions.top->unknown17b0;
 }

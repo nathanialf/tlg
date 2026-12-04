@@ -612,7 +612,10 @@ inline void pushNumber(lua_State *state, float number)
 /* derived names: the block a full userdata's value follows (0x20 bytes,
  * not traced), Lua's lua_touserdata: an argument's light userdata (tag 2)
  * as it is, a full userdata's (tag 7) value past its block, else null
- * (null past the frame's top: 0xe7f3e2 to 0xe7f3f9) */
+ * (null past the frame's top: 0xe7f3e2 to 0xe7f3f9). The full userdata's
+ * value is counted in bytes past the block (toUserdata): an inbounds step
+ * from the loaded pointer, which a caller's null test is threaded past
+ * (0xe76fc5: the tag-7 arm skips the test the tag-2 arm makes) */
 struct HksUserdata {   /* derived name */
     u64 flags;         /* derived name: the low bit cleared when it is made (FUN_00dba890) */
     HksUserdata *next; /* +0x8, derived name: the next in the global's list */
@@ -774,7 +777,7 @@ inline void *toUserdata(lua_State *state, int argument) /* derived name */
         return 0;
     const int type = value->type & 0xf;
     if (type == 7)
-        return static_cast<HksUserdata *>(value->value.pointer) + 1;
+        return static_cast<char *>(value->value.pointer) + sizeof(HksUserdata);
     if (type == 2)
         return value->value.pointer;
     return 0;

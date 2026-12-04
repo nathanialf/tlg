@@ -5,7 +5,9 @@
  * from the last position times the scale (the w lane the position's own),
  * the position kept; on a contact the name "FootContact" posted with the
  * skeleton owner's name and the foot's (FUN_00fe1b70); called by FUN_0124c8c0 for two feet, the twin of FUN_013e8d20 in another unit */
-// NONMATCHING: register assignment only (module 86/93, 360 bytes as the base): the foot's slot is
+// NONMATCHING: the velocities' pointer is read at +0x18f8 of the model's state in the base
+// (0x147f19d), +0x1e88 here (FUN_013e8d20's state type: this caller's model is another class,
+// not traced); and the register assignment (module 86/93, 360 bytes as the base): the foot's slot is
 // in rcx and the position's w in esi where the base has rsi and ecx; the source order of the index and the
 // value (a reference made first) gives the same code
 // The base keeps the name's index in r14d across FUN_00fe1b70 and the release's `lock xadd`

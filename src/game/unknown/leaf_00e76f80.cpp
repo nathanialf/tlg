@@ -18,20 +18,9 @@ struct Record00e76f80 {   /* derived name */
  * type or past the frame's top */
 static inline Record00e76f80 *recordOf(lua_State *state, int argument)
 {
-    const HksObject *value = state->base + (argument - 1);
-    if (!(value < state->top))
-        return 0;
-    int type = value->type & 0xf;
-    if (type == 2)
-        return static_cast<Record00e76f80 *>(value->value.pointer);
-    if (type == 7)
-        return reinterpret_cast<Record00e76f80 *>(static_cast<u8 *>(value->value.pointer) + 0x20);
-    return 0;
+    return static_cast<Record00e76f80 *>(toUserdata(state, argument));
 }
 
-// NONMATCHING: 66/79, same size. The two tags' tests in the other order: the base compares 2
-// first (its arm then tests the pointer for null), the build 7 first; a switch and an if chain
-// give the same bytes (SimplifyCFG makes both a switch of two cases).
 int FUN_00e76f80(lua_State *state) /* derived name */
 {
     if (static_cast<int>(state->top - state->base) > 0) {
