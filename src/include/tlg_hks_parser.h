@@ -18,11 +18,11 @@ class CodeGenerator016bb0c0 /* derived name */
     virtual ~CodeGenerator016bb0c0();    /* slots 0 and 1: FUN_00da4250, FUN_00da4530 */
     virtual void slot2();                /* derived name; not traced */
     virtual void slot3();                /* derived name; not traced */
-    virtual void slot4();                /* derived name; not traced */
-    virtual void slot5();                /* derived name; not traced */
-    virtual void slot6();                /* derived name; not traced */
-    virtual void slot7();                /* derived name; not traced */
-    virtual void slot8();                /* derived name; not traced */
+    virtual void enterBlock(int loop);   /* derived name: FUN_00db1990 */
+    virtual void leaveBlock();           /* derived name: FUN_00db1a90 */
+    virtual void beginTestThen();        /* derived name: FUN_00daff00 */
+    virtual void beginThen();            /* derived name: FUN_00daff10 */
+    virtual void endTestThen();          /* derived name: FUN_00daff30 */
     virtual void slot9();                /* derived name; not traced */
     virtual void slot10();               /* derived name; not traced */
     virtual void slot11();               /* derived name; not traced */
@@ -148,8 +148,8 @@ class CodeGenerator016bb0c0 /* derived name */
     virtual void slot131();                                    /* derived name; not traced */
     virtual void slot132();                                    /* derived name; not traced */
     virtual void slot133();                                    /* derived name; not traced */
-    virtual void slot134();                                    /* derived name; not traced */
-    virtual void slot135();                                    /* derived name; not traced */
+    virtual void beginCondition();                             /* derived name: FUN_00da7940 */
+    virtual void endCondition();                               /* derived name: FUN_00da7a00 */
     virtual void slot136();                                    /* derived name; not traced */
     virtual void slot137();                                    /* derived name; not traced */
     virtual void slot138();                                    /* derived name; not traced */
@@ -159,8 +159,8 @@ class CodeGenerator016bb0c0 /* derived name */
     virtual void slot142();                                    /* derived name; not traced */
     virtual void slot143();                                    /* derived name; not traced */
     virtual void slot144();                                    /* derived name; not traced */
-    virtual void slot145();                                    /* derived name; not traced */
-    virtual void slot146();                                    /* derived name; not traced */
+    virtual void beginMake(ScriptString016bb0c0 *name);        /* derived name: FUN_00db31d0 */
+    virtual void endMake();                                    /* derived name: FUN_00db32f0 */
     virtual void slot147();                                    /* derived name; not traced */
     virtual void slot148();                                    /* derived name; not traced */
 };
@@ -216,6 +216,7 @@ void FUN_00da29b0(Parser00d9f400 *parser, int *call);          /* derived name: 
 int FUN_00da1a60(Parser00d9f400 *parser);                      /* derived name: Lua's explist1 */
 void FUN_00da27b0(Parser00d9f400 *parser, int variables);      /* derived name: Lua's restassign */
 void FUN_00da1b80(Parser00d9f400 *parser, int self, int line); /* derived name: Lua's body */
+void FUN_00d9f6f0(Parser00d9f400 *parser);                     /* derived name: Lua's chunk */
 void FUN_00da22b0(
     Parser00d9f400 *parser); /* derived name: the expression of reserved word 0x400017 */
 

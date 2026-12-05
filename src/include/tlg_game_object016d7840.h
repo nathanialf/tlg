@@ -67,6 +67,26 @@ class Object016d7840 /* derived name */
     int unknown6c;      /* +0x6c: cleared by the update */
 };
 
+/* derived names: the class whose vtable is at 0x16c2870
+ * (config/vtables.derived.base.txt), derived from Object016d7840: slot 2 is
+ * its own (FUN_01263160: the base's slot 2 alone, a tail call), slot 3
+ * FUN_01263170 and slot 4 FUN_01263180 (not traced), the rest the base's. Its
+ * destructor is the implicit one (slots 0 and 1 hold the base's pair): slot 2
+ * is the key function, so leaf_01263160.cpp emits the vtable. */
+class Object016c2870 : public Object016d7840 /* derived name */
+{
+  public:
+    /* FUN_01262f00 (its maker 0x124f080 calls it): the base's constructor
+     * in line with the Name "MoveItemStage" made from the literal and
+     * released after it, then the vptr stored. Not defined: written as
+     * `: Object016d7840(model, owner, Name("MoveItemStage")) {}` (round
+     * 724B), the whole module inlines the entries' resize (FUN_01480670,
+     * a matched row) into it and drops the resize's own copy. */
+    Object016c2870(FadeModel013d4610 *model, FadeOwner013d2490 *owner);
+
+    virtual void slot2(); /* derived name */
+};
+
 /* derived names: the class whose vtable is at 0x16c28b8
  * (config/vtables.derived.base.txt), derived from Object016d7840: slot 2 is
  * its own (FUN_012650f0: the base's slot 2, then +0x80 set to 1), slot 3

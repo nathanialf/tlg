@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
+#include "tlg_game_object014068b0.h"
 
 /* derived names: FUN_010c30a0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -99,4 +100,14 @@ void Aimer010c25d0::aimFirst()
 
     FUN_00fbd3b0(&pose->bones[1].rotation, sin(0.017453292f * aims[0].angle),
                  cos(0.017453292f * aims[0].angle), 0);
+}
+
+/* FUN_014068b0: the constructor of the class over which the classes at
+ * 0x16d5850 and 0x16d5878 are built (tlg_game_object014068b0.h): the
+ * arrays made as long as the count, which is read back after each resize */
+Object014068b0::Object014068b0(int size) : owner(0), count(size)
+{
+    indices.resize(count);
+    frames30.resize(count);
+    frames48.resize(count);
 }

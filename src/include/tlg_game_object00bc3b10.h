@@ -26,7 +26,6 @@ class Object00bc3b10 : public Object016b7670 /* derived name */
     void releaseResources(); /* derived name */
 
   private:
-    u8 unknown8[0x18];
     Counted00bd7e30 *counted20; /* +0x20 */
     Counted00bd7e30 *counted28; /* +0x28 */
     Counted00bd7e30 *counted30; /* +0x30 */

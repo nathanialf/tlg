@@ -21,6 +21,10 @@ struct Base0134a810 { /* derived name */
 
     Base0134a810() : unknown8(1) {}
 
+    /* the sibling at 0x16c7438 (tlg_game_object0134b370.h) stores 4 the
+     * same way (`mov dword [rbx+8], 4; mov [rbx], rax` at 0x134b234) */
+    explicit Base0134a810(int kind) : unknown8(kind) {}
+
     int unknown8; /* +0x8 */
 };
 

@@ -1,0 +1,58 @@
+/* src/include/tlg_game_object0134b370.h: the class whose vtable is at
+ * 0x16c7438, the sibling of the one at 0x16c7328 (tlg_game_object0134a810.h)
+ * (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT0134B370_H
+#define TLG_GAME_OBJECT0134B370_H
+
+#include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_object0134a810.h"
+#include "tlg_math.h"
+#include "tlg_simd.h"
+
+/* derived names: the class whose vtable is at 0x16c7438
+ * (config/vtables.derived.base.txt): its complete destructor 0x134b370
+ * (leaf_0134b370.cpp, the key function's file) stores the vtable and
+ * releases the block of its array at +0xa8; the deleting one is the
+ * compiler's. The base's int at +0x8 is 4. The layout to +0x40 is the
+ * sibling's: two points, a pointer. */
+class Object0134b370 : public Base0134a810 /* derived name */
+{
+  public:
+    /* FUN_0134b220 (4 callers): everything to +0x44 zero, the two
+     * points after it (5, 5, 5, 1), the array emptied with a capacity
+     * of 32 (clear(32) in line) */
+    Object0134b370();
+
+    /* FUN_0134b600 (18 callers): the sibling's constructor
+     * (FUN_0134b4e0): two points copied lane by lane and a pointer */
+    Object0134b370(const Float4A &first, const Float4A &second, void *pointer);
+
+    virtual ~Object0134b370();
+
+  private:
+    Float4A unknown10;           /* +0x10 */
+    Float4A unknown20;           /* +0x20 */
+    void *unknown30;             /* +0x30 */
+    void *unknown38;             /* +0x38: one 8-byte store */
+    int unknown40;               /* +0x40 */
+    int unknown44;               /* +0x44: 1 from the constructors */
+    u8 unknown48[0x8];           /* +0x48: not traced */
+    Float4A unknown50;           /* +0x50: (5, 5, 5, 1) */
+    Float4A unknown60;           /* +0x60: (5, 5, 5, 1) */
+    void *unknown70;             /* +0x70 */
+    void *unknown78;             /* +0x78 */
+    u8 unknown80[0x20];          /* +0x80: not traced */
+    void *unknowna0;             /* +0xa0 */
+    Array01343a80<Vec4> vectors; /* +0xa8: its block released by the destructor */
+    u8 unknownc0[0x30];          /* +0xc0: not traced */
+    int unknownf0;               /* +0xf0 */
+    int unknownf4;               /* +0xf4 */
+    int unknownf8;               /* +0xf8 */
+    void *unknown100;            /* +0x100 */
+    int unknown108;              /* +0x108 */
+    int unknown10c;              /* +0x10c: -1 from the constructors */
+    int unknown110;              /* +0x110 */
+};
+
+#endif

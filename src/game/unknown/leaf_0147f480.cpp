@@ -1,33 +1,32 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_fade013e7030.h"
+#include "tlg_game_object016c2520.h"
 
 using namespace fade013e7030;
 
 /* derived names: slot 3 of the vtable at 0x16d74b8: one step of the sine fade,
  * byte for byte FUN_013e7030's (leaf_013e7030.cpp, tlg_game_fade013e7030.h).
- * The class is not traced. */
-void FUN_0147f480(Object013e7030 *self) /* derived name */
+ * The member is the class's key function, so this file emits the vtable. */
+void Object016d74b8::FUN_0147f480()
 {
-    if (self->control->restart) {
-        self->control->state = 0;
-        self->value = 0.0f;
-        self->time = 0.0f;
+    if (control->restart) {
+        control->state = 0;
+        value = 0.0f;
+        time = 0.0f;
     }
-    self->restarted = self->control->restart;
-    self->restarted =
-        self->control->state == 0 && self->control->direction == 1 ? 1 : self->restarted;
-    if (self->control->direction == 1)
-        self->time += self->control->step / self->duration;
+    restarted = control->restart;
+    restarted = control->state == 0 && control->direction == 1 ? 1 : restarted;
+    if (control->direction == 1)
+        time += control->step / duration;
     else
-        self->time -= self->control->step / self->duration;
-    self->time = clamp(self->time, 0.0f, 1.0f);
-    const float t = self->time;
+        time -= control->step / duration;
+    time = clamp(time, 0.0f, 1.0f);
+    const float t = time;
     if (t < 0.5f)
-        self->value = easeInSine(t * 2.0f) * 0.5f;
+        value = easeInSine(t * 2.0f) * 0.5f;
     else
-        self->value = easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    if (self->control->direction == 1)
-        self->control->state = 1;
+        value = easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
+    if (control->direction == 1)
+        control->state = 1;
     else
-        self->control->state = self->value > 1e-8f ? 2 : 0;
+        control->state = value > 1e-8f ? 2 : 0;
 }

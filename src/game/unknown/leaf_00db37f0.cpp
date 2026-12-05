@@ -18,8 +18,12 @@ struct Lexer00db37f0 { /* derived name */
 };
 
 /* derived name: the reserved words' names from token 0x400001 ("and",
- * "break", "do", ...: Lua's luaX_tokens) */
+ * "break", "do", ...: Lua's luaX_tokens, null-terminated; generated from
+ * the base by tools/gen_data_inc.py, docs/DECISIONS.md D18) */
 extern const char *const D_16baf70[];
+const char *const D_16baf70[43] = {
+#include "gen/D_16baf70.inc"
+};
 
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 

@@ -31,7 +31,9 @@ read with the parameters bound to the arguments), laid out by the x86-64
 System V rules; a pointer may point at a record that holds the pointer's
 own record (hkClassMember's hkClass). The record type may also be a scalar
 (an integer type, bool, float or double, or a typedef of one: a table of
-counts). Each value is written by its field's type:
+counts) or a pointer: `char*` (a table of strings), `Type*`, or a typedef of
+a pointer or function pointer type (`typedef void (*Fn)(...)`: a table of
+functions). Each value is written by its field's type:
 
     integer      decimal
     bool         true or false
@@ -284,6 +286,12 @@ class Headers:
                     decl = toks[i + 1:k]
                     if decl and "(" not in decl and "{" not in decl and re.fullmatch(r"[A-Za-z_]\w*", decl[-1]):
                         scope.typedefs[decl[-1]] = decl[:-1]
+                    elif "(" in decl:
+                        # a function pointer type: <ret> ( * name ) ( params )
+                        p = decl.index("(")
+                        if decl[p + 1:p + 2] == ["*"] and p + 3 < len(decl) and decl[p + 3] == ")" \
+                                and re.fullmatch(r"[A-Za-z_]\w*", decl[p + 2]):
+                            scope.typedefs[decl[p + 2]] = ["(*)"]
                     i = stmt_start = k + 1
                     continue
                 if t == "{":   # a function body or an initializer
@@ -393,6 +401,8 @@ class Headers:
             return T("float", 8, 8, name=key)
         if key == "void":
             return T("void", 0, 1, name=key)
+        if key == "(*)":   # a typedef of a function pointer type
+            return T("fptr", 8, 8, name=key)
         if toks and toks[-1] == "*":
             return T("ptr", 8, 8, target=self.base(toks[:-1], scope, subst))
         q = [t for t in toks if t != "::"]
@@ -553,13 +563,17 @@ class Headers:
         # element by the scalar's type
         if name in BUILTINS or name in ("bool", "float", "double"):
             return self.base([name], self.root)
+        # a table of pointers: `char*` (strings), `Type*`, or a typedef of a
+        # pointer or function pointer type, written slot by slot
+        if name.endswith("*"):
+            return self.base(tokenize(name), self.root)
         hit = self._find_in([p for p in name.split("::") if p], self.root)
         if hit is not None and hit[0] == "typedef":
             ty = self.base([name], self.root)
-            if ty.kind in ("int", "bool", "float"):
+            if ty.kind in ("int", "bool", "float", "ptr", "fptr"):
                 return ty
         if hit is None or hit[0] != "record":
-            fail(f"no record {name} in {', '.join(self.read)}")
+            fail(f"no record, scalar or pointer type {name} in {', '.join(self.read)}")
         return self.record(hit[1])
 
 

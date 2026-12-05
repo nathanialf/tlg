@@ -117,9 +117,9 @@ struct HksGlobal {
      * the loader (FUN_00dbe6c0); compilerSettings sets +0x558 and +0x568
      * (FUN_00de9e70) */
     struct HksCompilerSettings {
-        int unknown0;
+        int emitStruct; /* derived name: option "emit_struct" (0 disable, 1 enable) */
         u8 unknown4[0xc];
-        int unknown10;
+        int globalMemoization; /* +0x10, derived name: option "global_memoization" */
     } compilerSettings;
 };
 

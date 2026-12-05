@@ -1,7 +1,9 @@
 # The record type and count of each claimed table: `D_<hex> <record type> <count> <header>`.
 # D_<hex> is a row of config/data.base.txt (the TU that defines the object);
 # the record type is a struct of the named header under src/include/, spelled
-# as the source spells it (Outer::Inner), its fields typed from the bytes.
+# as the source spells it (Outer::Inner), its fields typed from the bytes;
+# or a scalar, or a pointer (`char*` a table of strings, a typedef of a
+# function pointer type a table of functions), written slot by slot.
 # tools/gen_data_inc.py writes the initializer's rows from the user's own
 # baserom/base/eboot.elf into build/base/gen/D_<hex>.inc at build time, and
 # the TU includes that file between the braces of the definition. Only the
@@ -218,3 +220,6 @@ D_15248a0 float 10 src/include/tlg_types.h
 D_15256a0 SmallFloatFormat01329790 17 src/include/tlg_game_smallfloat.h
 D_16c2a90 NamedSlot016c2a90 5 src/include/tlg_game_namedslot016c2a90.h
 D_151f010 OperatorPriority00da2eb0 15 src/include/tlg_hks_parser.h
+D_16baf70 char* 43 src/include/tlg_hks_parser.h
+D_57ac950 char* 6 src/include/tlg_hks.h
+D_57ac980 char* 3 src/include/tlg_hks.h

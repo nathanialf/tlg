@@ -30,7 +30,6 @@ class Object016bd480 : public Object016b7670 /* derived name */
     virtual ~Object016bd480();
 
   private:
-    u8 unknown8[0x18];
     /* +0x20: two rows of three records; the second row's shared objects
      * are dropped by the destructor's body only while +0x444 is set */
     Record016bd480 records20[2][3];

@@ -1,22 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_block.h"
+#include "tlg_game_object0134b370.h"
 
-/* derived names: the complete destructor of the class whose vtable is at
- * 0x16c7438 (config/vtables.derived.base.txt): it stores the vtable and releases
- * the block the pointer at +0xa8 holds (tlg_game_block.h). The destructor is
- * the class's key function, so this file emits the vtable; the deleting one
- * is the compiler's. The other members are not traced. */
-class Object0134b370 /* derived name */
-{
-  public:
-    virtual ~Object0134b370();
-
-  private:
-    u8 unknown8[0xa0];
-    void *unknowna8; /* +0xa8: owned block */
-};
-
-Object0134b370::~Object0134b370()
-{
-    FUN_00ebf3f0(unknowna8);
-}
+/* derived name: the complete destructor of the class whose vtable is at
+ * 0x16c7438 (tlg_game_object0134b370.h): it stores the vtable and releases
+ * the block of its array at +0xa8 (the array's destructor, FUN_00ebf3f0 in
+ * line), defined empty. The destructor is the class's key function, so this
+ * file emits the vtable; the deleting one is the compiler's. */
+Object0134b370::~Object0134b370() {}

@@ -13,9 +13,13 @@
  * the member's destructor, inlined from leaf_013d6840.cpp, then releases the
  * block of the values at +0x18, and calls no base; the deleting one 0x13d6790
  * is the compiler's. The other members are not traced. */
-class Object016d3b98 /* derived name */
+class Object016d3b98 : public Head013d6840 /* derived name */
 {
   public:
+    /* inlined into FUN_013d31a0: the shape of Object013d6840's, then the
+     * member's */
+    Object016d3b98() : Head013d6840(&values18) {}
+
     virtual ~Object016d3b98();
 
     /* slot 2 (FUN_013d4910, also called directly by FUN_013d3b20): the
@@ -23,9 +27,33 @@ class Object016d3b98 /* derived name */
     virtual void reset(); /* derived name */
 
   private:
-    u8 unknown8[0x10];
-    Array05943280<u32> values18; /* +0x18 */
+    Array01343a80<u32> values18; /* +0x18 */
     Object013d6840 unknown30;    /* +0x30 */
+};
+
+/* derived names: the class of the vtable at 0x16d3b48
+ * (config/vtables.derived.base.txt), 0x240 bytes: the head of
+ * Object013d6840's shape, five Object016d3b98 and an Object013d6840 (slot 2,
+ * FUN_013d3b20 in leaf_013d3b20.cpp, resets each). Its destructor
+ * (FUN_013d35e0, reached from slot 0's 0x13d68f0) is not written. */
+class Object016d3b48 : public Head013d6840 /* derived name */
+{
+  public:
+    /* FUN_013d31a0 (called by FUN_00f58fd0 and FUN_01215b10): the members
+     * made in order, every constructor in line */
+    Object016d3b48();
+
+    virtual ~Object016d3b48();
+    virtual void reset(); /* derived name: slot 2, FUN_013d3b20 */
+
+  private:
+    Array01343a80<u32> values18; /* +0x18 */
+    Object016d3b98 part30;       /* +0x30 */
+    Object016d3b98 part90;       /* +0x90 */
+    Object016d3b98 partf0;       /* +0xf0 */
+    Object016d3b98 part150;      /* +0x150 */
+    Object016d3b98 part1b0;      /* +0x1b0 */
+    Object013d6840 last;         /* +0x210 */
 };
 
 #endif

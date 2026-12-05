@@ -25,7 +25,6 @@ class Object013c96e0 : public Object016b7670 /* derived name */
     void releaseResources(); /* derived name */
 
   private:
-    u8 unknown8[0x18];
     Shared00901550 *shared20;   /* +0x20 */
     Shared00901550 *shared28;   /* +0x28 */
     void *unknown30;            /* +0x30 */

@@ -9,16 +9,6 @@
  * (LoopIdiom makes it a memset after TailCallElim has run, so the call is
  * not a tail call). The vtable's first two slots are not destructors.
  * The fields' meaning is not traced. */
-class Object01406b30 : public Object014068b0 /* derived name */
-{
-  public:
-    Object01406b30();
-
-  private:
-    int unknown64; /* +0x64 */
-    u8 unknown68[8];
-    u32 unknown70[300]; /* +0x70 */
-};
 
 Object01406b30::Object01406b30() : Object014068b0(6)
 {

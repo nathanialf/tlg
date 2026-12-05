@@ -5,6 +5,7 @@
 #include "tlg_game_object016d5140.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016c03f8.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_axes01000aa0.h"
@@ -262,4 +263,33 @@ JointFrame013eb0a0 Object016d4e10::slot2(const Subject01480e70 *subject)
         return frame;
     }
     return JointFrame013eb0a0::identity();
+}
+
+/* derived names: the paths the object's two Names are made from (53 and 59
+ * characters) and the name it is made under (9 characters) */
+extern const char D_15c5fd3[54];
+extern const char D_15c6009[60];
+extern const char D_15c6045[10];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_00fe1cd0): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, then the name set and the pointers
+ * after it cleared (FUN_0124e7e0's form) */
+// NONMATCHING: 183/187 (single); the thirteen floats from +0x1e4 vectorized as 8 + 4 + 1 from +0x1e4, the base 4 + 8 + 1 (FUN_0124e7e0's residual: SLP's store chunks of 16)
+Object016c03f8::Object016c03f8(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(0), name1dc(D_15c5fd3, false),
+      name1e0(D_15c6009, false), unknown1e4(1.0f), unknown1e8(1.0f), unknown1ec(1.0f),
+      unknown1f0(-60.0f), unknown1f4(-60.0f), unknown1f8(-60.0f), unknown1fc(45.0f),
+      unknown200(45.0f), unknown204(20.0f), unknown208(0.0f), unknown20c(0.0f), unknown210(45.0f),
+      unknown214(45.0f), unknown218(0), unknown21c(0), unknown220(0)
+{
+    unknown228 = false;
+    unknown22c = -1;
+    unknown230 = -1;
+    active234 = 0;
+    unknown238 = 0;
+    name224 = Name(D_15c6045, false);
+    registry = 0;
+    unknown258 = 0;
+    unknown260 = 0;
 }

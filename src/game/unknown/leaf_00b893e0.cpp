@@ -25,7 +25,6 @@ class Object016b7108 : public Object016b7670 /* derived name */
     virtual ~Object016b7108();
 
   private:
-    u8 unknown8[0x18];
     Shared00901550 *shared20; /* +0x20 */
     Shared00901550 *shared28; /* +0x28 */
     Shared00901550 *shared30; /* +0x30 */
@@ -54,7 +53,7 @@ class Object016b7840 : public Object016b7670 /* derived name */
     virtual ~Object016b7840();
 
   private:
-    u8 unknown8[0x20];
+    u8 unknown20[0x8];
     int unknown28; /* +0x28 */
     u8 unknown2c[0x14];
     Shared00901550 *shared40; /* +0x40 */

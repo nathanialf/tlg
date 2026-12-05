@@ -18,7 +18,6 @@ class Object00b89eb0 : public Object016b7670 /* derived name */
     virtual ~Object00b89eb0();
 
   private:
-    u8 unknown8[0x18];
     void *unknown20; /* +0x20 */
 };
 
