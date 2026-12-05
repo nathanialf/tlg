@@ -1484,6 +1484,29 @@ left out of the queue until a ruling names its compiler and prefix.
 FUN_001a3a70 (11 bytes, matched, alike under every release) stays as the
 six tiny rows do. FUN_001a3a80 keeps its NONMATCHING note.
 
+**Addendum, 2026-12-05 (round 711S): the stretch's release is LLVM 3.4, and the stretch ends at
+0xc4990.** D2's method, a probe of six functions chosen from the bytes before any compile (0xbc7d0,
+0xb3670, 0xb35d0, 0xb8c80, 0xb0dc0, 0xb10c0) plus 0xc6420, each compiled with the library line's
+flags under 3.3 (source and prebuilt), 3.4, 3.4.2, 3.5.2, 3.6.2 and 3.7.1 (scratch s711/answer.md,
+probe.sh). Only 3.4 and 3.4.2 reproduce the batch: 3.3 fails on the 8-bit zero (0xbc7d0), on cdqe
+(0xb0dc0) and on register assignment (0xb3670, 0xb35d0, 0xb8c80); 3.5.2 rewrites 0xb0dc0's scans
+to pointer induction variables, which the base does not have; 3.6.2 and 3.7.1 order five probes by
+the btver2 machine model. Stock 3.4 lacks three things the base shows, each one of the library
+line's PS4 items: the nop after __stack_chk_fail (0xb8c80, D26), the strong protector (0xbc910 guards
+a local hkArray whose address it passes on, no char array; D20) and the unrotated
+folded-latch scan (0xb10c0's three lexicographic scans, D36; 3.3-src leaves them as the base
+does). D27's single merge is not among them: 0xb3440 merges two runs on one chain as stock 3.4
+does. The stretch's objects (tools/eh_objects.py, D44) are [0xaeb20, 0xbcee0] (52 functions,
+0xaeb20 and 0xaed70 included), [0xbd460, 0xc05b0], [0xc0af0] and [0xc10a0, 0xc30b0]; every cdqe
+voter lies in them. The next objects, [0xc4990, 0xc6630] and [0xc67f0, 0xc68d0], are the 3.3
+generation: FUN_000c6420 compiles equal under 3.3 alone and FUN_000c63f0 under 3.3-src alone (its
+second pair unmerged, D27), and 0xc68d0, an old voter, shares 0xc67f0's object. Ruling proposed:
+the first stretch is [0xaeb20, 0xc4990), its compiler `cxx=3.4-src` (upstream 3.4 from source
+carrying the sspstrong, sspnop and looprotate items) under a prefix of its own for Havok's
+geometry processing; FUN_000c6420's row stands under `src/libs/`, and the ten unrowed functions of
+[0xc4990, 0xc68d0) return to the library queue. Not yet measured: the 3.4 line itself (not built
+this round), float bodies under it, and the second stretch [0x18adc0, 0x18cf50) beyond its census.
+
 ## D23. The linker's TLS relaxation (general dynamic to initial exec) is reproduced in the gate (2026-10-26)
 
 **Decision.** The 16-byte general-dynamic sequence both compilers emit for a
