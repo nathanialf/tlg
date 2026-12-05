@@ -3,6 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016c79e0.h"
 #include "tlg_game_object05945a38.h"
 
 /* derived names: the component at +0x258 of the class below, as its slots
@@ -81,17 +82,18 @@ extern Name D_5821070;
 extern Name D_5821074;
 
 /* derived names: the class whose vtable is at 0x16b0d90
- * (config/vtables.derived.base.txt, stored by FUN_0137c320), a node: the
- * node at +0x258 it drives, the flags at +0x274 (bits 0 to 3 a state, bit
+ * (config/vtables.derived.base.txt, stored by FUN_0137c320, its destructor,
+ * which ends in Object016c79e0's FUN_0092a190), a node over Object016c79e0
+ * (tlg_game_object016c79e0.h, whose fields it uses): the node at +0x258 it
+ * drives, the flags at +0x274 (bits 0 to 3 a state, bit
  * 27 and on flags kept: FUN_00925210, FUN_009251b0, FUN_009253a0), a flag
  * at +0x280 and two values at +0x284 and +0x288. Slots 20, 24 and 26 are
  * written here; the others are declared for their places. */
-class Object016b0d90 : public Object016b85e0 /* derived name */
+class Object016b0d90 : public Object016c79e0 /* derived name */
 {
   public:
-    /* slots 5 to 7 are Object016b85e0's (0xc573b0, 0xc575d0, 0xc59010) */
-    virtual void slot8();           /* derived name; FUN_0092ac30 */
-    virtual void slot9();           /* derived name; FUN_0092ac50 */
+    /* slots 5 to 7 are Object016b85e0's (0xc573b0, 0xc575d0, 0xc59010),
+     * slots 8 and 9 Object016c79e0's (FUN_0092ac30, FUN_0092ac50) */
     virtual void slot10();          /* derived name; not traced */
     virtual void slot11();          /* derived name; not traced */
     virtual void slot12();          /* derived name; not traced */
@@ -110,21 +112,6 @@ class Object016b0d90 : public Object016b85e0 /* derived name */
     virtual void slot25();          /* derived name; FUN_009253a0 */
     virtual void slot26();          /* FUN_009253e0 */
     virtual int slot27();           /* FUN_00925490 */
-
-  private:
-    int unknown238; /* +0x238: 10004 for a node whose components are kept (FUN_00925490) */
-    u8 unknown23c[0x1c];
-    AtomicRef0045c470<Member009250f0> unknown258; /* +0x258 */
-    Source00925490 *source260;                    /* +0x260 */
-    AtomicRef0045c470<Made00925490> made268;      /* +0x268 */
-    u8 unknown270[4];
-    unsigned flags274; /* +0x274 */
-    u8 unknown278[0x8];
-    int unknown280; /* +0x280: bit 0 tested by slot 20 */
-    int unknown284; /* +0x284 */
-    int unknown288; /* +0x288 */
-    u8 unknown28c[0x208];
-    int unknown494; /* +0x494: 1 once slot 27 has run */
 };
 
 /* derived names: slot 20 of the vtable at 0x16b0d90: after FUN_0092ae10 and
@@ -217,14 +204,14 @@ int Object016b0d90::slot27()
     if ((flags274 & 0x8000001) == 1)
         return 1;
     unknown24 |= 0x10;
-    if (!source260)
+    if (!source260.get())
         return 0;
-    if (source260->slot10()) {
+    if (source260.get()->slot10()) {
         made268.set(D_5945a38->object(Name(), D_598a008));
         made268.get()->flags16 |= 1;
         made268.get()->flags34 |= 0x2403;
     }
-    unknown258.set(source260->slot11(this));
+    unknown258.set(source260.get()->slot11(this));
     flags274 = (flags274 & 0xf0000000) | 1;
     unknown494 = 1;
     return 1;

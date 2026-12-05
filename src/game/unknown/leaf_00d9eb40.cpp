@@ -5,14 +5,14 @@
  * a '\n' or '\r' after the other one (`old`, the character that ended the
  * line) is skipped, then the line counted, "chunk has too many lines"
  * reported from 0x7fffffff */
-void FUN_00d9eb40(LexState00d9eb40 *lex, u8 old) /* derived name */
+void FUN_00d9eb40(LexState00d9eb40 *lex, int old) /* derived name */
 {
     size_t size;
     if (lex->ended)
         return;
     const u8 c = *lex->next;
     const bool newline = c == '\r' || c == '\n';
-    if (c != old && newline) {
+    if (c != static_cast<u8>(old) && newline) {
         ++lex->next;
         if (--lex->left == 0) {
             const u8 *block = lex->reader(lex->state, lex->data, &size);

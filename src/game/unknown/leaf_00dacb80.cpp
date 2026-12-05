@@ -422,3 +422,69 @@ void FUN_00dae680(Compiler00dacb80 *self) /* derived name */
     FUN_00dae7e0(self);
     FUN_013bde50(&self->funcState->unknown1708);
 }
+
+/* derived name: the block before one in the stack of block records, the
+ * last of the chunk before when it is a chunk's first, none past the first */
+static inline void previousScope(ChunkStack<Scope00dacb80, 16>::Chunk *&chunk,
+                                 Scope00dacb80 *&scope)
+{
+    if (scope == chunk->start) {
+        chunk = chunk->prev;
+        scope = chunk ? chunk->start + 15 : 0;
+    } else {
+        --scope;
+    }
+}
+
+/* derived names: slot 73 of the vtable at 0x16bb0c0, the break statement
+ * (Lua's breakstat; the message is a fact): the innermost breakable block
+ * found from the block on top, an error when there is none; a close of its
+ * locals (opcode 0x41) when a block left holds an upvalue, then a jump
+ * joined to the block's breaks */
+// NONMATCHING: the walk of the blocks: this build splits it into a loop within a chunk (rotated, the
+// breakable test at its latch) inside one over the chunks; the base keeps one loop whose header tests
+// the block and whose two back edges (the step within a chunk, the step to the chunk before) reach it
+void Compiler00dacb80::breakStatement()
+{
+    FuncState00dacb80 *fs = funcState;
+    ChunkStack<Scope00dacb80, 16>::Chunk *chunk = fs->scopes.current;
+    Scope00dacb80 *scope = fs->scopes.top ? fs->scopes.free : 0;
+    if (scope)
+        previousScope(chunk, scope);
+    int upvalues = 0;
+    while (scope && !scope->breakable) {
+        upvalues |= scope->upvalues;
+        previousScope(chunk, scope);
+    }
+    if (!scope) {
+        reporter->slot3("Break instruction not allowed: no enclosing loop to break.");
+        return;
+    }
+    if (upvalues)
+        FUN_00db1aa0(this, 0x82000000 | (scope->activeLocals & 0xff), reporter->slot6());
+    FUN_00dacb80(this, &scope->breaks, codeJump(this));
+}
+
+/* derived names: the end of a for loop's body (Lua's forbody after the
+ * block): the block left, the loop's preparation jump (+0x8) patched here,
+ * the loop instruction coded (a numeric loop's opcode 0x3f jumping back,
+ * else opcode 0x0e with the count of hidden variables in C, A the base
+ * register) at the line kept at +0x4, then the numeric loop's instruction or
+ * a jump patched to the instruction after the preparation */
+// NONMATCHING: registers: the base keeps the loop in r13 and self in r15 (five saved registers) and ties
+// the or of the generic loop's instruction to the count's part (`or ebx, eax`), this build to the base
+// register's; the shape (the word load hoisted, each code with its own line call) is the base's
+void FUN_00daf910(Compiler00dacb80 *self) /* derived name */
+{
+    Block00dacb80 *loop = self->funcState->unknown1798;
+    FUN_00dae7e0(self);
+    patchToHere(self, loop->unknown8);
+    int end;
+    if (loop->numeric)
+        end = FUN_00db1aa0(self, 0x7efffe00 | (loop->base & 0xff), self->reporter->slot6());
+    else
+        FUN_00db1aa0(self, 0x1c000000 | ((loop->hidden << 8) & 0x1ff00) | (loop->base & 0xff),
+                     self->reporter->slot6());
+    *self->funcState->unknownc20 = loop->unknown4;
+    patchList(self, loop->numeric ? end : codeJump(self), loop->unknown8 + 1);
+}

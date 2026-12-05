@@ -64,7 +64,12 @@ struct Structure016bb0c0;
 struct Expression016bb0c0 { /* derived name */
     int kind;               /* +0x0 */
     u8 unknown4[4];
-    int info; /* +0x8 */
+
+    union {
+        int info;     /* +0x8 */
+        float number; /* +0x8: of a number (kind 5) */
+    };
+
     u8 unknownc[0x2c];
     int trueJumps;               /* +0x38 */
     int falseJumps;              /* +0x3c */
@@ -96,6 +101,7 @@ struct Constant016bb0c0 { /* derived name */
 
     union {
         float number; /* +0x8 */
+        int boolean;  /* +0x8 */
         void *object; /* +0x8 */
         u64 integer;  /* +0x8 */
     };
@@ -180,9 +186,9 @@ struct ScriptFunction016bb0c0 { /* derived name */
     lua_State *state;           /* +0x0: the script state, a table pushed on it while compiling */
     void *unknown8;             /* +0x8 */
     void *unknown10;            /* +0x10: the table's object */
-    u8 unknown18[0x248];
-    ChunkStack<BlockScope016bb0c0, 16> scopes; /* +0x260 */
-    ChunkStack<u32, 256> code;                 /* +0x3a8: its count the pc */
+    ChunkStack<Constant016bb0c0, 32> constants; /* +0x18: its count Lua's nk (FUN_00da9130) */
+    ChunkStack<BlockScope016bb0c0, 16> scopes;  /* +0x260 */
+    ChunkStack<u32, 256> code;                  /* +0x3a8: its count the pc */
     u8 unknown7f0[0x430];
     int *unknownc20; /* +0xc20 */
     u8 unknownc28[0x18];
@@ -376,13 +382,13 @@ void FUN_00da61c0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
 void FUN_00da88a0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped);                              /* derived name */
 void FUN_00da7410(CodeGen016bb0c0 *self, int unknown, int count);           /* derived name */
-void FUN_00da9f90(CodeGen016bb0c0 *self, int base, int items, int toStore); /* derived name */
+void FUN_00da9f90(CodeGen016bb0c0 *self, int base, u32 items, int toStore); /* derived name */
 Name016bb0c0 *FUN_00dd0a60(NameTable016bb0c0 **names, HksState00dd1740 *state, const char *name,
                            size_t length); /* derived name */
 void FUN_00daba60(CodeGen016bb0c0 *self, Name016bb0c0 *name, int index, int type,
                   void *structure);           /* derived name: declares a local */
 int FUN_00db26b0(ScriptString016bb0c0 *name); /* derived name: the built-in type of a name */
-void FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
+int FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e);  /* derived name */
 void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
 /* derived name: formats into a buffer (vsprintf: the size is not used) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
@@ -391,8 +397,8 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
  * opcode in the top 7 bits, B from bit 17, C from bit 8 (its low byte the
  * call's results), A in the low byte, Bx from bit 8 */
 #define SCRIPT_ABC(op, a, b, c)                                                                    \
-    (((u32)(op) << 25) | (((u32)(b) << 17) & 0x3fe0000) | (((u32)(c) << 8) & 0x1ff00) |            \
-     ((u32)(a) & 0xff))
+    (((u32)(op) << 25) | ((u32)(a) & 0xff) | (((u32)(b) << 17) & 0x3fe0000) |                      \
+     (((u32)(c) << 8) & 0x1ff00))
 #define SCRIPT_ABX(op, a, bx) (((u32)(op) << 25) | ((u32)(bx) << 8) | ((u32)(a) & 0xff))
 #define SCRIPT_SET_C(i, c) ((i) = ((i) & 0xffff00ff) | ((u32)(c) << 8))
 

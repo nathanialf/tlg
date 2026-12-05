@@ -19140,6 +19140,11 @@ class hkOstream : public hkReferencedObject
     hkOstream &FUN_000086b0(const Vec4 &v);
     hkOstream &FUN_00008810(const Vec4 &v);
 
+    /* derived name: the operator<< of a transform (0x8880, called at
+     * 0x16f2e9): the rotation's three rows as "|%f,%f,%f|" lines, then
+     * the translation as FUN_000086b0 writes it (inlined: same file). */
+    hkOstream &FUN_00008880(const struct hkTransform &t);
+
     hkStreamWriter *writer; /* derived name */
 };
 

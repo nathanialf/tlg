@@ -14,7 +14,7 @@ struct Descriptor001a6c50 { /* derived name */
     u16 unknown30;
 };
 
-u32 FUN_001a6b50(u32 first, u32 bytes, u32 second, u32 flag, bool kind); /* derived name */
+u32 FUN_001a6b50(u32 x, u32 pitch, u32 y, bool linear, bool wide); /* derived name */
 
 int FUN_001a6c50(u32 *out, const Descriptor001a6c50 *descriptor, u32 first,
                  u32 second) /* derived name */

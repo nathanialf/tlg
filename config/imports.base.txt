@@ -444,7 +444,7 @@ fmT2cjPoWBs V V func fabsf
 g7zzzLDYGw0 V V func strdup
 gNQ1V2vfXDE V V func setjmp
 gQX+4GDQjpM V V func malloc
-gjbmYpP-XJQ V V func ?
+gjbmYpP-XJQ V V func strcoll
 gkWgn0p1AfU V V func ?
 hcuQgD53UxM V V func printf
 hdm0YfMa7TQ V V func _Znam
