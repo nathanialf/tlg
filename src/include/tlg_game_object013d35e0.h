@@ -39,27 +39,68 @@ struct Entry01343090 { /* derived name */
 
 void FUN_002049f0(int kind, bool flag, void *first, void *second); /* derived name; not traced */
 
+/* derived names: a block of the chain at +0x410 of the table below, the next
+ * one at +0x1008 (as Chunk01350030) */
+struct Chunk01343090 { /* derived name */
+    u8 unknown0[0x1008];
+    Chunk01343090 *next; /* +0x1008 */
+};
+
 /* derived names: the table at +0x108 of the object below: a lock word at
  * +0x0 and 0x80 buckets from +0x8 (FUN_01343090 tests the count at +0x408
- * and takes the lock with `lock cmpxchg [rdi], r15d`). Not written. */
+ * and takes the lock with `lock cmpxchg [rdi], r15d`), and a chain of
+ * blocks at +0x410. Its destructor empties it again and releases the
+ * blocks first to last through FUN_00ebf3f0, the head stored after each,
+ * as Object016cabc8's does (0x20438f, inlined in the pool's destructor:
+ * the release's own null test kept, the release a call at the unit stage). */
 class Table01343090 /* derived name */
 {
   public:
+    ~Table01343090()
+    {
+        FUN_01343090();
+        while (chunks) {
+            Chunk01343090 *next = chunks->next;
+            FUN_00ebf3f0(chunks);
+            chunks = next;
+        }
+    }
+
     void FUN_01343090(); /* derived name: not traced */
 
     int lock; /* +0x0 */
     u8 unknown4[0x4];
     Entry01343090 *buckets[0x80]; /* +0x8 */
     unsigned count;               /* +0x408 */
+    u8 unknown40c[0x4];
+    Chunk01343090 *chunks; /* +0x410 */
 };
 
-/* derived names: a counted object holding that table at +0x108, right
- * after its base's 0x108 bytes: a component of a node (its constructor
- * FUN_00204080 builds the base with `call 0xd23490`; vtable 0x16a76f8, slot
- * 6 the base's 0x1343880) */
-class Pool01343090 : public Object016ba190 /* derived name */
+/* derived names: the class whose vtable is at 0x16b83f0
+ * (config/vtables.derived.base.txt), derived from Object016ba190: its
+ * complete destructor FUN_00c254e0 stores its vptr and tail-calls the
+ * base's, its body empty (leaf_00c254e0.cpp); FUN_00c254f0, slot 1, is the
+ * deleting one. Nothing else of it is traced. */
+class Object00c254e0 : public Object016ba190 /* derived name */
 {
   public:
+    virtual ~Object00c254e0();
+};
+
+/* derived names: the class whose vtable is at 0x16a76f8
+ * (config/vtables.derived.base.txt), a counted object holding that table at
+ * +0x108, right after its bases' 0x108 bytes: a component of a node (its
+ * creator FUN_00204080 allocates 0x540 bytes and builds the root with `call
+ * 0xd23490`; slot 6 the root's 0x1343880). Its complete destructor
+ * FUN_00204320 (leaf_00204320.cpp) runs the entries out and empties the
+ * table, the table's own destructor empties it again and releases its
+ * blocks, and Object00c254e0's destructor follows inline (`mov [r15],
+ * 0x16b8400; jmp 0xd237d0`); FUN_00204430, slot 1, is the deleting one. */
+class Object016a76f8 : public Object00c254e0 /* derived name */
+{
+  public:
+    virtual ~Object016a76f8();
+
     /* every entry of the table handed to FUN_002049f0, the table passed to
      * FUN_01343090, the object to FUN_00c5a160. Declared inline: its
      * holders' destructors inline it (cost 140, under the hinted 325) */
@@ -108,6 +149,16 @@ template <class P> class PoolRef01343090 /* derived name */
         }
     }
 
+    /* the pool closed when there is one and the reference emptied either
+     * way: the exchange reached from the test's null arm (0x22fe8f: `je
+     * 0x22feec`, the compare-and-swap loop after the close) */
+    void closeAndClear() /* derived name */
+    {
+        if (P *held = pool.get())
+            held->close();
+        pool.clear();
+    }
+
     P *get() const
     {
         return pool.get();
@@ -125,19 +176,19 @@ template <class P> class PoolRef01343090 /* derived name */
 
 /* derived names: the kinds of pool the members below refer to; nothing of
  * them is traced but their base. */
-class Pool016d6a50 : public Pool01343090 /* derived name */
+class Pool016d6a50 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool016d39f0 : public Pool01343090 /* derived name */
+class Pool016d39f0 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool0147a620 : public Pool01343090 /* derived name */
+class Pool0147a620 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool013dc6c0 : public Pool01343090 /* derived name */
+class Pool013dc6c0 : public Object016a76f8 /* derived name */
 {
 };
 

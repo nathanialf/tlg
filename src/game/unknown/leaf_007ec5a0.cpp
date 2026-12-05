@@ -15,7 +15,7 @@ void FUN_00c89a10(Registry05938c40_40 *registry, const char *name); /* derived n
 
 /* derived name: the kind of pool the object below refers to; nothing of it
  * is traced but its base */
-class Pool007ec5a0 : public Pool01343090 /* derived name */
+class Pool007ec5a0 : public Object016a76f8 /* derived name */
 {
 };
 

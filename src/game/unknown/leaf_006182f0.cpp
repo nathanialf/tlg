@@ -5,7 +5,7 @@
  * vtable at 0x16c7770, slot 14, and at 0x16abed8): gives up the pool the
  * object's reference at +0x28 holds (PoolRef01343090::shutdown(), inlined).
  * The classes are not traced. */
-class Pool006182f0 : public Pool01343090 /* derived name */
+class Pool006182f0 : public Object016a76f8 /* derived name */
 {
 };
 

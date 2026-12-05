@@ -6,7 +6,7 @@
 
 /* derived name: the kind of pool the class below refers to; nothing of it
  * is traced but its base */
-class Pool016b6860 : public Pool01343090 /* derived name */
+class Pool016b6860 : public Object016a76f8 /* derived name */
 {
 };
 

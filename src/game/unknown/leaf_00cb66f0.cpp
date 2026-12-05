@@ -5,7 +5,7 @@
  * pointer at 0x5945a38 holds and the object to FUN_00cbc0d0, then calls the
  * third function of the table the pointer at +0x18 holds with the object, a
  * tail call; slot 2 of the vtable at 0x16a76f8 (its pointer at 0x16a7718),
- * stored by FUN_00204080, FUN_007609e0 and the destructor of Object00204320.
+ * stored by FUN_00204080, FUN_007609e0 and the destructor of Object016a76f8.
  * The table's other entries and the callees' return types are not traced. */
 struct Object00cb66f0; /* derived name */
 struct Object05945a38; /* derived name */

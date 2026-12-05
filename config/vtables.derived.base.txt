@@ -1913,6 +1913,7 @@ _ZTV14Object016d5418 0x16d5418 Object016d5418 derived ctor FUN_01034670 # stored
 _ZTV14Object016d5608 0x16d5608 Object016d5608 derived ctor FUN_01078df0 # stored by FUN_01078df0
 _ZTV14Object016d5638 0x16d5638 Object016d5638 derived ctor FUN_01078df0 # stored by FUN_01078df0
 _ZTV14Object016d56e8 0x16d56e8 Object016d56e8 derived ctor FUN_01078df0 # stored by FUN_01078df0 FUN_0107a1c0 FUN_013fb5f0 and 2 more
+_ZTV12Part016d56e8 0x16d56e8 Part016d56e8 derived ctor FUN_01078df0 merges _ZTV14Object016d56e8 # the member at +0xa20 of Object016c1280: a class over Object016d56e8 adding no slot; FUN_0107a1c0 stores 0x16d56f8 at +0xa20 twice (this class's vtable and the part's), the identical constants merged by the link stage (ConstantMerge)
 _ZTV14Object016d58a0 0x16d58a0 Object016d58a0 derived ctor FUN_010b0530 # stored by FUN_010b0530
 _ZTV14Object016d58d0 0x16d58d0 Object016d58d0 derived ctor FUN_010b0530 # stored by FUN_010b0530
 _ZTV14Object016d58f0 0x16d58f0 Object016d58f0 derived ctor FUN_010b0530 # stored by FUN_010b0530
@@ -1927,6 +1928,7 @@ _ZTV14Object016d5b60 0x16d5b60 Object016d5b60 derived ctor FUN_010f2e40 # stored
 _ZTV14Object016d5bc8 0x16d5bc8 Object016d5bc8 derived ctor FUN_010f2e40 # stored by FUN_010f2e40 FUN_010f3d10 FUN_014163d0 and 2 more
 _ZTV12Part016d5bc8 0x16d5bc8 Part016d5bc8 derived ctor FUN_010f2e40 merges _ZTV14Object016d5bc8 # the member at +0x3e0 of Object016c15c0: a class over Object016d5bc8 adding no slot; FUN_010f2e40 and FUN_010f3d10 store 0x16d5bd8 at +0x3e0 twice (the class's vtable and the part's), the identical constants merged by the link stage (ConstantMerge)
 _ZTV14Object016d5ce0 0x16d5ce0 Object016d5ce0 derived ctor FUN_0110cc00 # stored by FUN_0110cc00 FUN_0110f120 FUN_0141d4f0 and 2 more
+_ZTV12Part016d5ce0 0x16d5ce0 Part016d5ce0 derived ctor FUN_0110cc00 merges _ZTV14Object016d5ce0 # the base of Object016d5cb0, the member at +0xf40 of Object016c1640: a class over Object016d5ce0 adding no slot; FUN_0110f120 stores 0x16d5cf0 at +0xf40 twice (this class's vtable and the part's), the identical constants merged by the link stage (ConstantMerge)
 _ZTV14Object016d5e30 0x16d5e30 Object016d5e30 derived ctor FUN_0110cc00 # stored by FUN_0110cc00
 _ZTV14Object016d5f08 0x16d5f08 Object016d5f08 derived ctor FUN_01142c80 # stored by FUN_01142c80
 _ZTV14Object016d5f38 0x16d5f38 Object016d5f38 derived ctor FUN_0114db30 # stored by FUN_0114db30
@@ -1939,6 +1941,7 @@ _ZTV14Object016d60d0 0x16d60d0 Object016d60d0 derived ctor FUN_0114db30 # stored
 _ZTV14Object016d60e8 0x16d60e8 Object016d60e8 derived ctor FUN_0114db30 # stored by FUN_0114db30
 _ZTV14Object016d6100 0x16d6100 Object016d6100 derived ctor FUN_01166b80 # stored by FUN_01166b80
 _ZTV14Object016d6130 0x16d6130 Object016d6130 derived ctor FUN_01446550 # stored by FUN_01446550
+_ZTV14Object01446550 0x16d6130 Object01446550 derived ctor FUN_01446550 merges _ZTV14Object016d6130 # the two members at +0x790 of Object016c17c0: a class over Object016d6130 adding no slot; FUN_01446550 and FUN_01167470 store 0x16d6140 twice (this class's vtable and Object016d6130's), the identical constants merged by the link stage (ConstantMerge); Object016d6130's key function FUN_01448740 is defined in func_01174d00.cpp
 _ZTV14Object016d61a0 0x16d61a0 Object016d61a0 derived ctor FUN_01175460 # stored by FUN_01175460
 _ZTV14Object016d61d0 0x16d61d0 Object016d61d0 derived ctor FUN_01175460 # stored by FUN_01175460
 _ZTV14Object016d6200 0x16d6200 Object016d6200 derived ctor FUN_01175460 # stored by FUN_01175460

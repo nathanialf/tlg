@@ -6,11 +6,11 @@
  * reference at +0x240 or +0x250 holds (PoolRef01343090::shutdown(), inlined),
  * then pass the object to FUN_00c57220 (a tail call). The classes are not
  * traced. */
-class Pool00822250 : public Pool01343090 /* derived name */
+class Pool00822250 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool00822600 : public Pool01343090 /* derived name */
+class Pool00822600 : public Object016a76f8 /* derived name */
 {
 };
 

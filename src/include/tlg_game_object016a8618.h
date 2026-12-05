@@ -18,7 +18,7 @@
  * 0x325ed0 releases (leaf_00325ed0.cpp), in the reverse of their order. */
 /* derived name: the kind of pool it refers to; nothing of it is traced but
  * its base */
-class Pool016a8618 : public Pool01343090
+class Pool016a8618 : public Object016a76f8
 {
 };
 

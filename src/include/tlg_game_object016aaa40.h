@@ -3,8 +3,12 @@
 #ifndef TLG_GAME_OBJECT016AAA40_H
 #define TLG_GAME_OBJECT016AAA40_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
+#include "tlg_game_object016a9990.h"
+#include "tlg_game_part00516350.h"
 
 /* derived names: the 8-byte element of arrays of the classes over
  * Object016aaa40 (+0x208 of those FUN_004bfb50, FUN_004e1d20 and FUN_004ee8f0
@@ -16,26 +20,75 @@ struct Entry016aaa40 /* derived name */
     u32 unknown4;
 };
 
+/* derived names: the kind of pool the class below refers to; nothing of it
+ * is traced but its base */
+class Pool016aaa40 : public Object016a76f8 /* derived name */
+{
+};
+
 /* derived names: the class whose vtable is at 0x16aaa40
  * (config/vtables.derived.base.txt, stored by FUN_00500940 FUN_00500bf0), 0x1a0 bytes
  * (`mov edi, 0x1a0` before operator new in its creator FUN_005007b0),
- * derived from Object016b9108 (its creator leaves the type's record for
- * that constructor); the classes between are not traced. Its constructor
- * FUN_00500940 is not written, and its fields are not traced. */
-class Object016aaa40 : public Object016b9108 /* derived name */
+ * derived from Object016a9990 (its destructor FUN_00500bf0 ends `jmp
+ * 0x42ca10`, slots 16 and 17 of the vtable are that class's). Its own fields
+ * begin at +0x110, typed from the destructor. Its constructor FUN_00500940
+ * is not written. Slots 5 to 27 are declared for their places in the
+ * vtable and are not traced. */
+class Object016aaa40 : public Object016a9990 /* derived name */
 {
   public:
     Object016aaa40(const Name &name); /* FUN_00500940 */
-    virtual ~Object016aaa40();
+    virtual ~Object016aaa40();        /* FUN_00500bf0 */
+    virtual void slot5();             /* derived name; 0x58a0 */
+    virtual void slot6();             /* derived name; 0x1343880 */
+    virtual void slot7();             /* derived name; FUN_00501450 */
+    virtual void slot8();             /* derived name; FUN_005016d0 */
+    virtual void slot9();             /* derived name; FUN_00501440 */
+    virtual void slot10();            /* derived name; FUN_00501a50 */
+    virtual void slot11();            /* derived name; FUN_005023c0 */
+    virtual void slot12();            /* derived name; FUN_005023d0 */
+    virtual void slot13();            /* derived name; FUN_005023e0 */
+    virtual void slot14();            /* derived name; 0x1af750 */
+    virtual void slot15();            /* derived name; 0x1af750 */
+    virtual void slot16();            /* derived name; FUN_0042d660 */
+    virtual void slot17();            /* derived name; FUN_0042da30 */
+    virtual void slot18();            /* derived name; FUN_00503310 */
+    virtual void slot19();            /* derived name; FUN_00501a60 */
+    virtual void slot20();            /* derived name; FUN_005023f0 */
+    virtual void slot21();            /* derived name; FUN_00502400 */
+    virtual void slot22();            /* derived name; FUN_00502410 */
+    virtual void slot23();            /* derived name; FUN_005025e0 */
+    virtual void slot24();            /* derived name; FUN_005025f0 */
+    virtual void slot25();            /* derived name; 0x1af750 */
+    virtual void slot26();            /* derived name; 0x1af750 */
+    virtual void slot27();            /* derived name; FUN_00502bc0 */
 
   protected:
-    /* called first with the object by the destructors of the classes over
-     * this one (0x4bfb68, 0x4d05d8, 0x4e1d38, 0x4e8088,
-     * 0x4ee908); not traced */
-    void FUN_00502f90(); /* derived name */
+    /* slot 28: called first with the object by the destructors of the
+     * classes over this one (0x4bfb68, 0x4d05d8, 0x4e1d38, 0x4e8088,
+     * 0x4ee908: a direct call, the slot read from the vtable just stored)
+     * and through the vtable by this class's (`call [rax+0xe0]` at
+     * 0x500ed8); not traced */
+    virtual void FUN_00502f90(); /* derived name */
 
   private:
-    u8 unknown24[0x17c];
+    u8 unknown110[0x4];
+    Name name114;                        /* +0x114 */
+    Name name118;                        /* +0x118 */
+    Name name11c;                        /* +0x11c */
+    Ref00503fb0<Object016b9108> held120; /* +0x120 */
+    /* +0x128: stopped (FUN_00516350) and emptied by the destructor */
+    AtomicRef0045c470<Part00516350> part128;
+    u8 unknown130[0x4];
+    Name name134;                 /* +0x134 */
+    Array01343a80<Name> names138; /* +0x138 */
+    Array01343a80<Name> names150; /* +0x150 */
+    Array01343a80<Name> names168; /* +0x168 */
+    u8 unknown180[0x4];
+    Name name184; /* +0x184 */
+    u8 unknown188[0x8];
+    PoolRef01343090<Pool016aaa40> pool190; /* +0x190 */
+    PoolRef01343090<Pool016aaa40> pool198; /* +0x198 */
 };
 
 #endif

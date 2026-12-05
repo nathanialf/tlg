@@ -9498,6 +9498,12 @@ struct ConstraintGather000c5e30 /* derived name */
 
     void FUN_000c5e30(hknpWorld *world, hknpConstraint *constraints, int numConstraints);
 
+    /* Empties the gather: the entries' storage given back, the count and
+     * the int after it cleared (0xc6420; hknpProcessSecondRoundResultsTask's
+     * slot 5, 0x14f190, calls it on the gather at +0x120 of its context).
+     * derived name. */
+    void FUN_000c6420();
+
     hkArray<u64> entries; /* derived name */
     int numEntries10;     /* derived name: the first entry not yet taken */
     int unknown14;

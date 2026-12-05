@@ -6,22 +6,11 @@
 #define TLG_GAME_FIELDTABLE_H
 
 #include "tlg_game_node.h"
+#include "tlg_game_object016c7250.h"
 
-/* derived names: a field of bits in a word, its shift and its width */
-struct BitField0057ca430 { /* derived name */
-    int shift;
-    int width;
-};
-
-/* derived names: the table's 40-byte records, each with its field at +0x18
- * (the static initializer FUN_0021c350 sets them) */
-struct FieldRecord0057ca430 { /* derived name */
-    u8 unknown0[0x18];
-    BitField0057ca430 field; /* +0x18 */
-    u8 unknown20[0x8];
-};
-
-extern FieldRecord0057ca430 D_57ca430[]; /* derived name */
+/* the table of the collision attributes (FUN_0021c350 builds it): each
+ * record's field at +0x18 */
+extern Object016c7250 D_57ca430[]; /* derived name */
 
 /* the component's type (Object016a7870's, registered by leaf_002188b0.cpp) */
 extern const Type00503fb0 *D_57ca3d0;

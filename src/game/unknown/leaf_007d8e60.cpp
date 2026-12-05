@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
 /* derived names: a reader of the frame's first argument for FUN_00c91140
@@ -52,12 +54,14 @@ class Object007d8e60 : public Head007d8e60, public Table007d8e60
 { /* derived name */
 };
 
-struct Holder057ca570 { /* derived name */
-    u8 unknown0[0x28];
+/* the object the reference at 0x57ca570 holds (one of the root class's,
+ * FUN_0021c350's file defines the reference) */
+struct Holder057ca570 : Object016b9108 { /* derived name */
+    u8 unknown24[0x4];
     Object007d8e60 **object28; /* +0x28 */
 };
 
-extern Holder057ca570 *D_57ca570;
+extern AtomicRef0045c470<Object016b9108> D_57ca570;
 
 /* derived names: a script C function: reads its first argument as a Name
  * (FUN_00c91140) and pushes, as a number, what the table at +0x68 of the
@@ -67,6 +71,7 @@ int FUN_007d8e60(lua_State *state) /* derived name */
     Name name;
     ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &name);
-    pushNumber(state, (*D_57ca570->object28)->find(name.string()));
+    pushNumber(state,
+               (*static_cast<Holder057ca570 *>(D_57ca570.get())->object28)->find(name.string()));
     return 1;
 }

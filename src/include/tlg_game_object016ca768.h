@@ -12,11 +12,11 @@
 
 /* derived names: the kinds of pool the classes below refer to; nothing of
  * them is traced but their base */
-class Pool016ca768 : public Pool01343090 /* derived name */
+class Pool016ca768 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool016cab48 : public Pool01343090 /* derived name */
+class Pool016cab48 : public Object016a76f8 /* derived name */
 {
 };
 
@@ -67,19 +67,19 @@ class Object016cab48 : public Object016d6b08 /* derived name */
 
 /* derived names: the kinds of pool the classes below refer to; nothing of
  * them is traced but their base */
-class Pool016ca330 : public Pool01343090 /* derived name */
+class Pool016ca330 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool016ca568 : public Pool01343090 /* derived name */
+class Pool016ca568 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool016ca8b0 : public Pool01343090 /* derived name */
+class Pool016ca8b0 : public Object016a76f8 /* derived name */
 {
 };
 
-class Pool016caa48 : public Pool01343090 /* derived name */
+class Pool016caa48 : public Object016a76f8 /* derived name */
 {
 };
 

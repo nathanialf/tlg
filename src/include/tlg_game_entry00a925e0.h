@@ -9,7 +9,7 @@
 
 /* derived names: the kind of pool the entry refers to; nothing of it is
  * traced but its base */
-class Pool00a925e0 : public Pool01343090
+class Pool00a925e0 : public Object016a76f8
 {
 };
 

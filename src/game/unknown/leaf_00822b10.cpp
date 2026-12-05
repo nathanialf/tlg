@@ -8,7 +8,7 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name */
 
 /* derived name: the kind of pool the node below refers to; nothing of it
  * is traced but its base */
-class Pool00822b10 : public Pool01343090 /* derived name */
+class Pool00822b10 : public Object016a76f8 /* derived name */
 {
 };
 
