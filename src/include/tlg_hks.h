@@ -469,6 +469,16 @@ inline float luaL_checknumber(lua_State *s, int argument)
     return number;
 }
 
+/* luaL_error (the name from its assertion message, vm-aux.cpp; its body not
+ * written): the message formatted and raised as the state's error. Its
+ * result is 64 bits wide (the signedness is not shown): a library function's
+ * `return luaL_error(...)` converts it to the function's int, so where that
+ * return merges with others the call is not a sibling call and the
+ * conversion emits nothing (FUN_00dbe1e0, FUN_00de9110: `call`, then the
+ * shared return); alone before its return it is one (FUN_00de43b0,
+ * FUN_00de7e90) */
+long FUN_00dbe320(lua_State *state, const char *format, ...);
+
 /* derived name: the argument error with a message (FUN_00dd3450, its body
  * not written) */
 void FUN_00dd3450(lua_State *state, int argument, const char *message);
@@ -1696,8 +1706,9 @@ void FUN_00dc6090(void *gray, const HksObject *value);
 void FUN_00db9c70(lua_State *s, HksGcObject *parent, const HksObject *value);
 
 /* hksi_lua_replace (the name from its assertion message), inlined: the
- * stack's top value moved to an index, the running function's object
- * barriered for an upvalue's, the top popped */
+ * stack's top value moved to an index (indexToHksObjectFast: no test of
+ * the frame, FUN_00def690), the running function's object barriered for an
+ * upvalue's, the top popped */
 inline void hksi_lua_replace(lua_State *s, int index)
 {
     if (!(s != 0)) {
@@ -1708,8 +1719,7 @@ inline void hksi_lua_replace(lua_State *s, int index)
         __builtin_trap();
     }
     HksObject *value = s->top - 1;
-    HksObject *object;
-    indexToHksObjectSafe(s, index, &object);
+    HksObject *object = indexToHksObjectFast(s, index);
     *object = *value;
     if (index < LUA_GLOBALSINDEX)
         FUN_00db9c70(s, static_cast<HksGcObject *>(s->base[-1].value.pointer), value);
@@ -1776,6 +1786,40 @@ inline int hksi_lua_type(lua_State *s, int index)
     return type == 9 || type == 10 ? 6 : type;
 }
 
+/* derived name: Lua's lua_pushthread: the state pushed as a thread (tag 8;
+ * FUN_00def690, FUN_00def9b0) */
+inline void pushThread(lua_State *state)
+{
+    HksObject *top = state->top;
+    top->value.pointer = state;
+    top->type = 8;
+    state->top = top + 1;
+}
+
+/* derived name: the environment of a value copied to a slot
+ * (leaf_00db7b30.cpp) */
+void FUN_00db7b30(lua_State *state, const HksObject *object, HksObject *environment);
+
+/* hksi_lua_getfenv (the name from its assertion message), inlined: the
+ * environment of the value at an index pushed, nil outside the frame */
+inline void hksi_lua_getfenv(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x8238a, "s != NULL", "hksi_lua_getfenv",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1060);
+        __builtin_trap();
+    }
+    HksObject *top = s->top;
+    HksObject *object;
+    if (indexToHksObjectSafe(s, index, &object))
+        top->type = 0;
+    else
+        FUN_00db7b30(s, object, top);
+    s->top = top + 1;
+}
+
 /* Lua's lua_isnoneornil, as a macro over lua_isnone and lua_isnil: the
  * type read twice (the base stores the environment's slot once for each) */
 #define lua_isnoneornil(s, n) (typeAt(s, n) == -1 || typeAt(s, n) == 0)
@@ -1785,5 +1829,17 @@ inline void pop(lua_State *state, int count)
 {
     state->top -= count;
 }
+
+/* derived names: the base library's load's state for its reader: the
+ * registry references of the slot that keeps the last piece read and of
+ * the reader function (FUN_00deff10 and load, FUN_00dee8f0) */
+struct LoadReaderRefs {
+    int pieceRef;
+    int functionRef;
+};
+
+/* derived name: Lua's generic_reader (lbaselib's load): the next piece of a
+ * chunk from the reader function (leaf_00deff10.cpp) */
+const char *FUN_00deff10(lua_State *s, LoadReaderRefs *refs, size_t *size);
 
 #endif

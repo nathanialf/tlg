@@ -25,20 +25,20 @@ void Object016b4ce0::setIgnoreFade(lua_State *state)
     const unsigned interned = Name::intern(string);
     Name name(interned);
     const bool ignore = toBoolean(state, 2);
-    const int index = namesD8.indexOf(name);
+    const int index = fadeB8.ignored.indexOf(name);
     if (ignore) {
         if (index < 0) {
-            namesD8.push(name);
-            const int count = namesC0.size();
+            fadeB8.ignored.push(name);
+            const int count = fadeB8.names.size();
             if (count > 0) {
                 for (s64 i = count; i > 0; --i)
-                    if (namesC0.begin()[i - 1].string() == name.string())
-                        namesC0.removeSwap(i - 1);
-                if (namesC0.size() == 0)
-                    activeB8 = 0;
+                    if (fadeB8.names.begin()[i - 1].string() == name.string())
+                        fadeB8.names.removeSwap(i - 1);
+                if (fadeB8.names.size() == 0)
+                    fadeB8.active = 0;
             }
         }
     } else if (index >= 0) {
-        namesD8.removeSwap(index);
+        fadeB8.ignored.removeSwap(index);
     }
 }

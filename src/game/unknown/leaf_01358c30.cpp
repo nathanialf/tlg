@@ -1,5 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_parameters01358c30.h"
+#include "tlg_game_object016cb108.h"
+
+/* derived names: a work's default rate, 30 steps a second (Work016cb108::reset()) */
+const float workInterval = 1.0f / 30.0f;
+const float workFrequency = 30.0f;
+
+/* derived name: the name made new from the string, after its block (`mov
+ * edi, 4; call _Znwm` before the string is read, 0x1358c60). Defined here,
+ * out of line: the constructors over Object016cb108 that bind their own
+ * tables reach it as a call at the unit stage, so their constant-count
+ * loops over the tables are small enough to be unrolled whole (seven
+ * tables in FUN_0057c270), and the link inlines it into every copy. */
+void NameSlot01358c30::bind()
+{
+    name = new Name(Name::intern(string));
+}
 
 /* derived names: each of the table's entries gets its three names, each
  * made new from the entry's string (FUN_00ad8d30, FUN_0057c270 and the

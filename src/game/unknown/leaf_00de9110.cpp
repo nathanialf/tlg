@@ -18,32 +18,17 @@ struct FileBox00de9a00 /* derived name */
 };
 
 FileBox00de9a00 *FUN_00dd3dd0(lua_State *state, const char *type); /* derived name */
-int FUN_00dbe320(lua_State *state, const char *format, ...);       /* derived name: luaL_error */
-
-/* derived name: Lua's pushresult, the io library's: true for a success;
- * else nil, the message of the error number and the number */
-static inline int pushResult(lua_State *state, int ok)
-{
-    if (ok) {
-        pushBoolean(state, true);
-        return 1;
-    }
-    pushNil(state);
-    const int error = errno;
-    pushString(state, strerror(error));
-    pushInteger(state, error);
-    return 3;
-}
 
 /* derived name: the "close" entry of the "FILE*" handle's binding table at
  * 0x16bca10 (Lua's aux_close by its use: io_close and the handle's "__gc"
  * call it): the file of the box FUN_00dd3dd0 finds for the state closed and
  * its handle freed, unless it is a standard stream (kinds 0 and 3 are
  * closed, any other kind only let go) */
-// NONMATCHING: the returns: the base keeps each push's store of the top in its own arm and calls the
-// error (not a sibling call) into one shared return; here pushResult's two arms share the top's store
-// (InstCombine's store sinking at its two-predecessor exit) and the error is a tail call (31/94);
-// the pushes written in the function's arms changed the switch's lowering order (17/93)
+// NONMATCHING: the switch's order only (every block and store equal): the base tests 0, 2, 3;
+// here 0, 3, 2, because the "Cannot close" block follows the switch in the IR and the case
+// lowering swaps it last to fall through (SelectionDAGBuilder.cpp:7938, all weights equal); in the
+// base the default's block follows the switch (as when pushresult is a helper threaded late by
+// JumpThreading, which then merges the two arms' top stores) (41/89, 347 bytes against 331)
 int FUN_00de9110(lua_State *state) /* derived name */
 {
     FileBox00de9a00 *box = FUN_00dd3dd0(state, "FILE*");
@@ -66,5 +51,13 @@ int FUN_00de9110(lua_State *state) /* derived name */
         box->handle = 0;
         break;
     }
-    return pushResult(state, ok);
+    if (ok) {
+        pushBoolean(state, true);
+        return 1;
+    }
+    pushNil(state);
+    const int error = errno;
+    pushString(state, strerror(error));
+    pushInteger(state, error);
+    return 3;
 }

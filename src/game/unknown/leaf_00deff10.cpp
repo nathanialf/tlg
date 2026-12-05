@@ -1,18 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
 
-/* derived names: Lua's lua_call by its arguments (FUN_00d95e60) and
- * luaL_error (FUN_00dbe320) */
+/* derived name: Lua's lua_call by its arguments (FUN_00d95e60) */
 void FUN_00d95e60(lua_State *s, int nargs, int nresults);
-int FUN_00dbe320(lua_State *state, const char *format, ...);
-
-/* derived names: the base library's load's state for its reader: the
- * registry references of the slot that keeps the last piece read and of
- * the reader function */
-struct LoadReaderRefs {
-    int pieceRef;
-    int functionRef;
-};
 
 /* derived name: Lua's generic_reader (lbaselib's load): the reader function
  * called for the next piece, a string kept in its registry slot and

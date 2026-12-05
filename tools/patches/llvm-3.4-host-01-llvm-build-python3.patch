@@ -1,0 +1,45 @@
+llvm-3.4 host patch 01: utils/llvm-build (Python 3)
+
+The 3.4 tool is already largely Python 3 (absolute imports, a configparser
+fallback), unlike 3.3's (ported whole by llvm-3.3-host-01). Three
+constructs remain that break under Python 3: a `print >>sys.stderr`
+statement on the error path, iteration over sys.modules.values() while
+modules load (the dictionary changes size), and a dict view where a list is
+needed for the enabled targets. Each becomes the Python 3 form with the same
+output. Build tooling only: nothing here reaches the compiler's sources, so
+no effect on code generation.
+
+--- a/utils/llvm-build/llvmbuild/componentinfo.py
++++ b/utils/llvm-build/llvmbuild/componentinfo.py
+@@ -461,8 +461,9 @@
+             info = type_class.parse(subpath,
+                                     IniFormatParser(parser.items(section)))
+         except TypeError:
+-            print >>sys.stderr, "error: invalid component %r in %r: %s" % (
+-                section, path, "unable to instantiate: %r" % type_name)
++            print("error: invalid component %r in %r: %s" % (
++                section, path, "unable to instantiate: %r" % type_name),
++                  file=sys.stderr)
+             import traceback
+             traceback.print_exc()
+             raise SystemExit(1)
+--- a/utils/llvm-build/llvmbuild/main.py
++++ b/utils/llvm-build/llvmbuild/main.py
+@@ -475,7 +475,7 @@
+ 
+         # Gather the list of necessary sources by just finding all loaded
+         # modules that are inside the LLVM source tree.
+-        for module in sys.modules.values():
++        for module in list(sys.modules.values()):
+             # Find the module path.
+             if not hasattr(module, '__file__'):
+                 continue
+@@ -677,7 +677,7 @@
+ 
+     # Find the list of targets to enable.
+     if opts.enable_targets is None:
+-        enable_targets = available_targets.values()
++        enable_targets = list(available_targets.values())
+     else:
+         # We support both space separated and semi-colon separated lists.
+         if ' ' in opts.enable_targets:

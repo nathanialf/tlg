@@ -119,7 +119,31 @@ int fileno(FILE *stream);
 int fstat(int fd, struct stat *status);
 int mkdir(const char *path, unsigned short mode);
 int *__error(void);
-char *strerror(int error); /* NID verified as "strerror" */
+char *strerror(int error);                         /* NID verified as "strerror" */
+char *setlocale(int category, const char *locale); /* NID verified as "setlocale" */
+int remove(const char *path);                      /* NID verified as "remove" */
+int rename(const char *from, const char *to);      /* NID verified as "rename" */
+void clearerr(FILE *stream);                       /* NID verified as "clearerr" */
+
+/* A stream position as fgetpos fills it: 0x18 bytes, the offset, then a
+ * conversion state whose C++ constructor zeroes its 8-byte and its two 2-byte
+ * fields (FUN_00de9b40's `fpos_t` local: the stores of 0 at +0x8 and +0x10,
+ * none at +0x0; the layout of Dinkumware's fpos_t and _Mbstatet). derived
+ * names. */
+struct _Mbstatet {
+    unsigned long _Wchar;
+    unsigned short _Byte, _State;
+
+    _Mbstatet() : _Wchar(0), _Byte(0), _State(0) {}
+};
+
+struct fpos_t {
+    long _Off;
+    _Mbstatet _Wstate;
+};
+
+int fgetpos(FILE *stream, fpos_t *position);                    /* NID verified as "fgetpos" */
+int setvbuf(FILE *stream, char *buffer, int mode, size_t size); /* NID verified as "setvbuf" */
 /* NID verified as "stat" (E6ao34wPw+U). */
 int stat(const char *path, struct stat *status);
 float fabsf(float x);

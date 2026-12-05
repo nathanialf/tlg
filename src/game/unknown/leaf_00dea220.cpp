@@ -9,7 +9,6 @@
  * copy of the last one (FUN_00db7b30 copies it to the top; nil when it is
  * below the frame's base) and returns it (1 result); else returns 0. The
  * copy's callee and the C function's own name are not traced. */
-void FUN_00db7b30(lua_State *state, const HksObject *from, HksObject *to); /* derived name */
 
 int FUN_00dea220(lua_State *state) /* derived name */
 {

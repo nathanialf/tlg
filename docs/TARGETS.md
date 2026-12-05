@@ -67,8 +67,13 @@ The full survey, program header by program header and library by library, is
   no `movsxd rax, eax`) where the rest of the region carries 3.3's;
   `tools/generation_census.py` prints the map and `docs/DECISIONS.md` D22
   rules on it (not claimable under `src/libs/` until their release is probed).
+  D22's addendum narrows the first stretch to [0xaeb20, 0xc4990) and names
+  its release, LLVM 3.4; D99 gives it a line of its own, upstream 3.4 built
+  from source with the library line's three PS4 items (`cxx=3.4-src` under
+  `src/libs/havok/Common/Internal/GeometryProcessing/`), which no line
+  selects until the compiler is installed (D99's last line).
 
-- **Which public clang.** Two, one per region, each an upstream release
+- **Which public clang.** Two, one per region (a third for D22's first stretch once installed, D99), each an upstream release
   built from source with a few patches (`tools/build_llvm.sh`,
   `tools/patches/`), selected per source prefix in `config/flags.base.txt`
   (`cxx=`):
@@ -76,6 +81,7 @@ The full survey, program header by program header and library by library, is
   | region | prefix | compiler | tuning | probe |
   | --- | --- | --- | --- | --- |
   | libraries, below 0x1a3e00 | `src/libs/` | LLVM 3.3 (`-target x86_64-pc-freebsd9`; 3.3 knows no PS4 triple) with twelve backports | `-march=btver2 -mllvm -x86-use-vzeroupper=false -ffunction-sections` (D38, D39), default schedulers | batch 1 and 2: 10 of 10 with the right source forms |
+  | libraries, D22's first stretch [0xaeb20, 0xc4990), once installed (D99) | `src/libs/havok/Common/Internal/GeometryProcessing/` | LLVM 3.4 (`-target x86_64-pc-freebsd9`) with three items ported from the 3.3 line (sspstrong, sspnop, looprotate), no storemerge | the library line's flags | 6 of 6 held-out bodies (D99) |
   | game, from 0x1a3e00 | `src/game/` | LLVM 3.7.1 (`--target=x86_64-scei-ps4`) with ten patches: four PS4 items and six forward ports of later upstream changes (D81) | `-march=btver2 -mllvm -x86-use-vzeroupper=false` (3.7.1 inserts `vzeroupper` for btver2 by default), the default schedulers, `-ffast-math` (not under `src/game/sndx/`), `-fvisibility=protected -ffunction-sections`; built as one module, every unit's unoptimised bitcode linked with generated stand-ins before one `-O2` pipeline (`tools/game_module.py`, D50) | the whole game module (D81): 5,302 of 5,497 game rows under 3.7.1 with the PS4 items alone, 4,893 under 3.8.1; every row with the ten patches |
 
   The first probe (`tools/compiler_probe.sh`, every prebuilt release 3.3 to

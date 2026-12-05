@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016B4CE0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -116,6 +117,18 @@ struct RecordA0016b4ce0 { /* derived name */
     u8 unknown4[0x24];
 };
 
+/* derived names: the names whose entries fade and the names kept out of
+ * the fade, with the flag that is cleared when the first are all taken out,
+ * 0x38 bytes: the constructor value-initialises it, so the whole of it is
+ * zeroed first (`vmovups ymm [rbx+0xd0]; vmovups ymm [rbx+0xb8]` at
+ * 0xb12702) and its arrays are built over the zeros */
+struct FadeNames016b4ce0 {       /* derived name */
+    int active;                  /* +0x0: cleared when the names are all taken out */
+    int unknown4;                /* +0x4 */
+    Array01343a80<Name> names;   /* +0x8 */
+    Array01343a80<Name> ignored; /* +0x20: the names Guide_SetIgnoreFade keeps out */
+};
+
 /* derived names: the class whose vtable is at 0x16b4ce0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00b12590
  * and its destructor 0xb129d0, its row named for it, D15), 0x120 bytes (a
@@ -128,10 +141,13 @@ struct RecordA0016b4ce0 { /* derived name */
  * references: their array's destructor is 0x134f620), an array of arrays of
  * counted references at +0x38, three more at +0x50, +0x68 and +0x80, the
  * counted reference at +0x98, the records at +0xa0, two arrays of names at
- * +0xc0 and +0xd8 and a heap block at +0xf8. */
+ * +0xc0 and +0xd8 and a heap block at +0xf8. Each array holds its lock:
+ * the constructor stores the free word at +0x14 of each after its owner's
+ * index (`mov dword [rbx+0x34], 0` at 0xb125df). */
 class Object016b4ce0 /* derived name */
 {
   public:
+    Object016b4ce0(); /* FUN_00b12590 (func_00b12590.cpp) */
     virtual ~Object016b4ce0();
 
     /* 0xb12e50: FUN_00b127e0 with 1, then the reference at 0x5832910 and
@@ -189,27 +205,27 @@ class Object016b4ce0 /* derived name */
     friend void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
 
   private:
-    u8 unknown8[0x8];
+    u8 unknown8; /* +0x8: cleared by the constructor */
+    u8 unknown9; /* +0x9: cleared by the constructor */
+    u8 unknownA[0x6];
     AtomicRef0045c470<Object016b9108> found10;                          /* +0x10 */
     Ref00503fb0<Object016b9108> held18;                                 /* +0x18 */
-    Array05943280<Ref00503fb0<Object016b9108>> entries;                 /* +0x20 */
-    Array05943280<Array05943280<Ref00503fb0<Object016b9108>>> arrays38; /* +0x38 */
-    Array05943280<Ref00503fb0<Object016b9108>> array50;                 /* +0x50 */
-    Array05943280<Ref00503fb0<Object016b9108>> array68;                 /* +0x68 */
-    Array05943280<Ref00503fb0<Object016b9108>> array80;                 /* +0x80 */
+    Array01343a80<Ref00503fb0<Object016b9108>> entries;                 /* +0x20 */
+    Array01343a80<Array05943280<Ref00503fb0<Object016b9108>>> arrays38; /* +0x38 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array50;                 /* +0x50 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array68;                 /* +0x68 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array80;                 /* +0x80 */
     AtomicRef0045c470<Object016b9108> held98;                           /* +0x98 */
-    Array05943280<RecordA0016b4ce0> recordsA0;                          /* +0xa0 */
-    int activeB8; /* +0xb8: cleared when the names at +0xc0 are all taken out */
-    u8 unknownBC[0x4];
-    Array05943280<Name> namesC0; /* +0xc0 */
-    Array05943280<Name> namesD8; /* +0xd8 */
-    bool holdingF0;              /* +0xf0: the changes are held in the array at +0xf8 */
+    Array01343a80<RecordA0016b4ce0> recordsA0;                          /* +0xa0 */
+    FadeNames016b4ce0 fadeB8; /* +0xb8: value-initialised (zeroed whole, then its arrays built) */
+    bool holdingF0;           /* +0xf0: the changes are held in the array at +0xf8 */
     u8 unknownF1[0x7];
-    Array05943280<Change016b4ce0> changesF8; /* +0xf8: its block given back by FUN_00ebf3f0,
+    Array01343a80<Change016b4ce0> changesF8; /* +0xf8: its block given back by FUN_00ebf3f0,
                                                  the release of an array of elements with no
                                                  destructor (tlg_game_array.h) */
-    int level110; /* +0x110: compared with an entry's level at +0xd4 before it is shown */
-    u8 unknown114[0xc];
+    int level110;   /* +0x110: compared with an entry's level at +0xd4 before it is shown */
+    int unknown114; /* +0x114: cleared by the constructor */
+    u8 unknown118[0x8];
 };
 
 /* derived name: an entry shown or not after its count changed

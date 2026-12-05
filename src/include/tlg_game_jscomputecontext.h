@@ -72,6 +72,9 @@ class JsComputeContext : public Object0130acb0
     virtual void CSSetUnorderedAccessViews(u32 StartSlot, u32 NumUAVs,
                                            JsUnorderedAccessView *const *ppUnorderedAccessViews,
                                            const u32 *pUAVInitialCounts);
+    /* slot 10 (0x1301c00): a dispatch of the groups, then a label in the
+     * command buffer the GPU signals after it and waits on (leaf_01301c00.cpp) */
+    virtual void DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
     /* slot 11 (0x1302150): a dispatch of the groups, counted */
     virtual void Dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
     /* slot 12 (0x1303c80): the target's slot 4 */

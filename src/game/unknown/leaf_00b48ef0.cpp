@@ -6,6 +6,22 @@
 extern Name D_5826494; /* derived name */
 extern Name D_5826498; /* derived name */
 
+/* derived name: the constructor (FUN_00b48d30): the count and the members
+ * cleared, the reference at +0x28 set to a new object of links with room
+ * for 128 (FUN_00c63220), which is then linked under the two names, each
+ * with an empty second name (the zero stored to its own slot before each
+ * call) */
+// NONMATCHING: equal to 0xb48ec8 but for the two empty names: the base drops no reference after either call
+// (FUN_00c633b0's readonly arguments, inferable once its body is in the module, as for the destructor below)
+Object016b6260::Object016b6260()
+{
+    held28.set(FUN_00c63220(0x80));
+    Name none;
+    FUN_00c633b0(D_59396d0, &D_5826494, &none, &held28);
+    Name none2;
+    FUN_00c633b0(D_59396d0, &D_5826498, &none2, &held28);
+}
+
 /* derived name: the complete destructor: the reference at +0x28 unlinked
  * under the constructor's two names, each with an empty second name (a zero
  * stored to its own slot before each call), then emptied by

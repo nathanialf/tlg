@@ -37,6 +37,20 @@ class Linked00c63970 : public Object016b9108 /* derived name */
 void FUN_00c63970(Dispatcher00c644d0 *links, const Name *first, const Name *second,
                   AtomicRef0045c470<Object016b9108> *reference);
 
+/* derived name: puts one link of the pair in the object the reference
+ * holds (1,465 bytes, not written: it reads the reference's object and
+ * returns at once when it holds none, then its links at +0x28, as
+ * FUN_00c63970 does; Object016b6260's constructor links its object under
+ * two names, each with an empty second name) */
+void FUN_00c633b0(Dispatcher00c644d0 *links, const Name *first, const Name *second,
+                  AtomicRef0045c470<Object016b9108> *reference);
+
+/* derived name: a new object to hold links, its array of links at +0x28
+ * (the vtable 0x16bdb18; 386 bytes, not written: the object of 0x50 bytes
+ * made and its table of `capacity` rounded up to a power of two allocated
+ * when the capacity is not zero) */
+Linked00c63970 *FUN_00c63220(unsigned capacity);
+
 /* derived name: the list of links the pointer at 0x59396d0 holds
  * (Object016acbe8's slot 15 takes its object's links out of it) */
 extern Dispatcher00c644d0 *D_59396d0;

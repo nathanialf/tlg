@@ -1,9 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
 
-/* derived name: luaL_error (FUN_00dbe320) */
-int FUN_00dbe320(lua_State *state, const char *format, ...);
-
 /* derived name: the base library's select (Lua's luaB_select): for a
  * number i the arguments after the i-th (from the end for a negative i,
  * none past the last), for anything else the count of the others */

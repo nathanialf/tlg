@@ -1,14 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_string.h"
 
-/* derived names: the base library's load's state for its reader: the
- * registry references of the slot that keeps the last piece read and of
- * the reader function (as leaf_00deff10.cpp names them) */
-struct LoadReaderRefs {
-    int pieceRef;
-    int functionRef;
-};
-
 typedef const char *(*LoadReader00dee8f0)(lua_State *s, LoadReaderRefs *refs,
                                           size_t *size); /* derived name */
 
@@ -21,7 +13,6 @@ int FUN_00d919f0(lua_State *s, int table);
 void FUN_00d92240(lua_State *s, int ref);
 int FUN_00dcdf60(lua_State *s, HksGlobal::HksCompilerSettings *settings, LoadReader00dee8f0 reader,
                  LoadReaderRefs *refs, const char *chunkname);
-const char *FUN_00deff10(lua_State *s, LoadReaderRefs *refs, size_t *size);
 
 /* derived name: Lua's luaB_load, the base library's "load" (its entry in
  * the table at 0x16bc760): a chunk compiled from the pieces the function

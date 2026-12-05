@@ -225,3 +225,9 @@ D_57ac950 char* 6 src/include/tlg_hks.h
 D_57ac980 char* 3 src/include/tlg_hks.h
 D_16c54b0 Pack01327490 14 src/include/tlg_game_format01327490.h
 D_16c5520 Unpack01327490 14 src/include/tlg_game_format01327490.h
+D_57ac8d0 char* 7 src/include/tlg_hks.h
+D_151f460 int 6 src/include/tlg_types.h
+D_16bd370 char* 8 src/include/tlg_hks.h
+D_151f490 int 7 src/include/tlg_types.h
+D_57ac910 char* 4 src/include/tlg_hks.h
+D_151f478 int 3 src/include/tlg_types.h

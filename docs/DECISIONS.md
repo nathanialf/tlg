@@ -1731,6 +1731,20 @@ it keeps at a cost of 175 or less: either moves or refutes the window; a link dr
 
 **Addendum (the rebase onto main, same day).** Two deleting destructors main had claimed meanwhile (0x13e3e20, 0x147eb20) call their complete destructor in the merged units (cost 305 over stage 1's 225): the two classes' destructors are the implicit ones (the member at +0x70 a growable array, slot 2 the key function), which carry the inline hint: equal, with the base's and both slot 2 bodies.
 
+**Addendum (round 763S, 2026-12-05): a callee at exactly 175.** hksi_hksL_checktable, written as an external
+function, costs exactly 175 at the link (credit -40, null test 10, assertion 70, frame test 20, the two type tests
+35 each, the error call 45; the second test's type reload is the stage-1 body's, merged by stage 2's GVN only after
+inlining), and the base has it inlined at the link in eleven functions (round 754D: next 0xdeda10 byte for byte at
+176). The comparison is strict (InlineCost.cpp:1286 `return Cost < Threshold`, InlineCost.h:80-82), so an inclusive
+reading of the bound is a threshold of 176. Census (s763/census.txt: the gate's link command with the inliner's
+remarks over the whole module): 48 sites cost exactly 175, all kept; 18 of them lie in 17 matched rows (FUN_00202f60,
+FUN_013af040, 013af050, 013af0a0, 013af460, 013af510, 013b2b20, 013b2bd0, 013b2e60, 013b2e70, 013cbb40, 013cbbf0,
+013cbca0, 013cbd50, 013cbe00, 013cbeb0, Object016cb7d0's complete destructor), each equal and keeping the call; at 176
+all 17 inline. The bound stays 175, strict. checktable is a source matter: every form that gives the base's
+unfactored test keeps the reload and costs 175 (forms with the load merged at stage 1 cost 140 to 170 and give other
+bytes); a third argument (the type name passed by the caller) costs 170 and gives next byte for byte, but the bytes do
+not distinguish it and nothing names it, so it is not adopted. The eleven stay drafts.
+
 ## D86. Stage 1's bitcode is written without the use-list order (2026-11-16)
 
 
@@ -2764,3 +2778,111 @@ compiled three of the 36: FUN_00a7a570 (both casts null-tested by `if (!from || 
 FUN_003319f0 and FUN_00331db0 (the second cast's result tested after a merge with the search's null) are equal under
 the rule. No compiler change: whether the developers' unit stage kept the select or a source form keeps it is open
 (cookbook 13301).
+
+## D99. The library region's second generation is LLVM 3.4 with the library line's three PS4 items: cxx=3.4-src (2026-12-05)
+
+**Question.** D22's first stretch, [0xaeb20, 0xc4990) since D22's addendum (round 711S, docs/DECISIONS-D1-D44.md),
+compiles under no installed compiler: stock 3.4 gives its register assignment, cdqe and 8-bit zero, but lacks the
+nop after __stack_chk_fail, the strong protector and the unrotated folded-latch scan. Does upstream 3.4 with the three
+items the library line's 3.3 already carries (D20 sspstrong, D26 sspnop, D36 looprotate) reproduce the stretch, and
+on what held-out functions (rounds 711S, 715S, 732S)?
+
+**Evidence (scratch s711/, s715/, s732/).**
+- The build (s715/llvm-3.4-src, s715/patches/): upstream 3.4 sources (llvm-3.4.src.tar.gz sha256
+  25a5612d692c48481b9b397e2b55f4870e447966d66c96d655241702d44a2628, clang-3.4.src.tar.gz sha256
+  22a9780db3b85a7f2eb9ea1f7f6e00da0249e3d12851e8dea0f62f1783242b1b, releases.llvm.org; signatures fetched, key
+  55F5CD70BB5A0569 not in the local keyring, not checked) and four patches, now
+  `tools/patches/llvm-3.4-host-01-llvm-build-python3` (build tooling only), `llvm-3.4-sspstrong-01-fstack-protector-strong`
+  (the 3.3 port; CodeGenModule's line in 3.4's AttrBuilder form), `llvm-3.4-sspnop-01-stack-chk-fail-nop` (3.4 calls
+  the failure as a libcall, an external symbol, from its SelectionDAG check, r188766: the 3.3 test of a global alone
+  gave no nop, measured on 0xb8c80; the test takes either, as 3.7.1's) and
+  `llvm-3.4-looprotate-01-no-rotation-after-latch-fold` (the 3.3 hunk unchanged). Host flags as 3.3's
+  (`-std=gnu++98 -fno-lifetime-dse -fno-delete-null-pointer-checks`). The four patches applied to the pristine tarballs
+  give the built tree exactly (diff -r).
+- The script reproduces it (round 732S): `TLG_CC_DIR=s732/dry/cc1 JOBS=2 nice -n 15 tools/build_llvm.sh 3.4` fetched
+  both tarballs by the pins, applied the four patches and installed in 120 minutes. Its bin/clang (raw sha256
+  c2317ec0...) is 715S's (7a26925f...) byte for byte but for what the build writes into the driver: the install prefix
+  (two 16-byte pieces of an inlined copy; the dry prefix was chosen the same length as 715S's), the build's __TIME__
+  (twice) and the GNU build-id; with those three swapped the sha256 is 7a26925f... (s732/dry/normalise.py,
+  normalise.out). A real install's prefix is another length, so its binary will not hash 7a26925f...: it is checked
+  by the code it produces (the install steps below).
+- Held out (s715/heldout.md; library flags with -fstack-protector-strong, tools/match_check.py --obj):
+
+  | function | shape | 3.4-src | stock 3.4 (-fstack-protector) |
+  | --- | --- | --- | --- |
+  | 0xb8c80 | protector, HK_ERROR report (named by 711S) | = | nop missing |
+  | 0xb10c0 | three folded-latch scans (named by 711S) | = | 271 bytes, scans rotated |
+  | 0xbc910 | local hkArray whose address is passed, no char array (named by 711S) | = | no protector |
+  | 0xbc840 | float arithmetic: int coords to float, mul, add (chosen before compiling) | = | (data load order needed one source fix, same under both) |
+  | 0xbcdc0 | hkArray grown by 0xa70, counted copy loop (chosen before compiling) | = | = |
+  | 0xbca50 | protector, 0x200 buffer and a stream in one frame (chosen before compiling) | = | nop missing |
+
+  0xb10c0 was 32/70 with 711S's source under 3.4-src (scans already the base's); the residual, the base's reload of
+  the start vertex before the if's re-scan, is a source property (a memberwise operator= of the edge, cookbook 13640;
+  IR dumps s715/obj/b10c0.all.ll). 0xbc840: the data pointer read first (cookbook 13641).
+- Regression (s711's stock-3.4 results under 3.4-src): 0xbc7d0, 0xb35d0 (D0), 0xb3670 (D1), 0xb0dc0, 0xb3440 stay
+  equal; 0xbce90 stays 9/11 (a source question). 0xc6420 (a 3.3-generation object) is not equal under 3.4-src
+  (18/22), as it must not be.
+- Rows already claimed: 0xb6bf0, 0xb6d00, 0xb6d10, 0xb6d20, 0xb8a80, 0xc0af0 equal under 3.4-src (again in round 732S
+  with the dry run's clang); so is 0x18ce10. 0x18ce30 (21/25: `xor al, al` before the varargs call, 3.3's MOV8r0) and
+  0x18ce80 D1/D0 (scheduling) are NOT: the object [0x18ce10, 0x18e1e0) (tools/eh_objects.py) is the 3.3 generation,
+  and its rows stay under src/libs/.
+- Against the prebuilt 3.4 (-fstack-protector, where sspstrong is inert): 290 compiles (tools/probe/batch*.cpp and
+  every eighth file of src/libs/, library flags, -g), 274 identical in disassembly and relocations; 13 differ by one
+  nop after each __stack_chk_fail call and nothing else (sspnop); 3 (hkResourceHandle.cpp, func_00006480,
+  func_0013cf50) differ in loop shape and registers, attributed to looprotate by their scans' form, NOT proved (no
+  host-patch-only 3.4 build was made; the install's `--verify` of such a build is that proof).
+
+**Finding.** The stretch's compiler is upstream LLVM 3.4 with sspstrong, sspnop and looprotate, the library line's
+own PS4 items, and without D27's single store merge (0xb3440 merges both runs, round 711S). With them, 6 of 6
+held-out bodies and every probe that stock 3.4 already matched compile equal.
+
+**Excluded.** 3.3 (8-bit zero, cdqe, register assignment: D22's addendum), 3.5.2 (LSR pointer induction variables in
+0xb0dc0), 3.6.2 and later (the btver2 machine model's order), stock 3.4 (the three items above).
+
+**Against.** Not measured: ssplayout. 3.4 carries r191570 and r193653 (the protector's layout analysis) but not
+r197653, r200601 or r199684, so a protected frame is laid out by MayNeedStackProtector; the two protected frames
+tested (0xbca50: one large array and a stream; 0xbc910: one address-taken array) are equal, and a frame with a small
+array or an address-taken scalar beside a large array is the first test of it. The looprotate attribution of the
+three prebuilt differences is not proved. The second stretch [0x18adc0, 0x18ce10) is one object (eh_objects: 0x18adc0,
+0x18bf80, 0x18c930) with two cdqe and the nop after both its __stack_chk_fail calls; no body of it was compiled.
+
+**What would refute it.** A function of the stretch that 3.4-src cannot reach where 3.3-src or another release does
+by the same source; a held-out protected frame laid out otherwise than the base (the ssplayout question); a row of
+the stretch lost when its file moves under the line; or a host-patch-only 3.4 build that does not compile every
+probe and source to the prebuilt release's code.
+
+**Flags line.** `src/libs/havok/Common/Internal/GeometryProcessing/ cxx=3.4-src` followed by the `src/libs/` line's
+flags unchanged (`-target x86_64-pc-freebsd9 ... -fstack-protector-strong ... -Isrc/include -g`). It moves
+hkgpConvexHull.cpp's four rows (equal under both lines) to 3.4-src. The stretch's rows in src/libs/unknown/
+(leaf_000b6d00.cpp, func_000c0af0.cpp) compile equal under both lines and move under the prefix when homed. The
+second stretch needs a home (not geometry processing by its neighbours: hknp broad phase) and then a line of its own
+with the same flags.
+
+**The decision and its bar.** Proposed by rounds 711S and 715S, the tooling made by round 732S, UNDER THE CONDITION
+that no line selects 3.4-src before the compiler is installed in the shared tools/cc and that the whole gate passes,
+every existing row equal, once the line is in. Until then main builds without it: `tools/compile_cpp.sh` and
+`tools/gen_ninja.py` stop with the command that installs a compiler a line names and tools/cc lacks.
+
+**Install steps (supervisor, no worker running).**
+1. `JOBS=2 nice -n 15 tools/build_llvm.sh 3.4` (about two hours on 2 jobs): fetches the two pinned tarballs into
+   tools/cc/src, applies the host patch and the three PS4 items, installs tools/cc/llvm-3.4-src (bin/clang the
+   binary, lib/clang/3.4/include) and writes its .build-stamp.
+2. The pristine proof, optional but owed: the same with the three PS4 items moved aside (a host-patch-only build)
+   and `tools/build_llvm.sh 3.4 --verify` against the prebuilt tools/cc/llvm-3.4; then rebuild with the four.
+3. `s732/units/after_install.sh <tree>`: applies s732/units/tree.patch (the hull's vertex, triangle and data fields
+   and the members the bodies call; the reset FUN_000aeb20's two pointers at +0x130 become the vector the
+   position decode multiplies by), adds the two new units under GeometryProcessing/unknown/, inserts the flags line
+   and its comment and appends nine rows (0xb3440, 0xbc7d0, 0xb8c80, 0xbca50, 0xbc840, 0xbcdc0, 0xbc910, 0xb10c0,
+   0xb0dc0, each equal under the dry run's clang with its targets checked, s732/units/probe_results.txt), then
+   regen, and prints the quick_diff commands. 0xb3670 and 0xb35d0 are equal too but held back: the destructor
+   stores the vtable at 0x16a3bd0, which no row of config/vtables names (a D12/D14 ruling for _ZTV14hkgpConvexHull,
+   whose constructor _ZN14hkgpConvexHullC1Ev is 0xb3490), and calls the data's destructor 0xb2ff0, which no claimed
+   unit defines (s732/units/pending/).
+4. tools/setup.sh learns `bash tools/build_llvm.sh 3.4` beside 3.3 and 3.7.1, docs/BUILDING.md's row says so, and the
+   gate runs in full.
+
+**Claimable.** 60 unrowed functions in [0xaeb20, 0xc4990) and 3 in [0x18adc0, 0x18ce10): 63; 9 of them ready
+(above), 2 more after the vtable ruling and 0xb2ff0. 0xbce90 is 9/11 (source order).
+
+INSTALLED: pending.

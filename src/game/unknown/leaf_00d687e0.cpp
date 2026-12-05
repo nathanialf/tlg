@@ -51,8 +51,12 @@ Object016c81c0::~Object016c81c0()
 }
 
 /* 0xd68470: the base made, the arrays empty, the waiter's count at zero and
- * its condition variable and mutex made; the colour, the group and the id
- * are not read */
+ * its condition variable and mutex made. The colour, the group and the id
+ * are not read here, yet every caller passes them (`mov edx; xor ecx;
+ * xor r8d` at all 125 call sites): in our link DeadArgumentElimination
+ * (RemoveDeadArgumentsFromCallers) makes the three undef at each call and
+ * the callers lose the moves; what kept them in the developers' build is
+ * open (cookbook 13401). */
 Object016c81c0::Object016c81c0(const Name &name, u32 colour, int group, int id)
     : Object016b9108(name), mode(4), unknown84()
 {

@@ -12,7 +12,6 @@ struct FileHandle00de9a50 /* derived name */
 };
 
 int FUN_00de8f40(lua_State *state, FileHandle00de9a50 *handle); /* derived name: read_line */
-int FUN_00dbe320(lua_State *state, const char *format, ...);    /* derived name: luaL_error */
 
 /* derived name: Lua's io_readline, the iterator io.lines and file:lines
  * return: its first upvalue the file's box, its second the iterator's state

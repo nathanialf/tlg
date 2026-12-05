@@ -1,0 +1,42 @@
+llvm-3.4 backport patch: one nop after every call to __stack_chk_fail (PS4)
+
+This patch CHANGES CODE GENERATION for every function that carries a stack
+canary: the call to __stack_chk_fail in the protector's failure block is
+followed by a one-byte nop, as the PS4 compiler emits it in both of its
+generations (the library region's 751 calls, the game region's 5,981: every
+one is followed by 0x90, no other callee is; the function's unwind range
+includes the byte). Upstream LLVM 4.0 reaches the same end on PS4 through
+TrapUnreachable (a ud2 after the unreachable), which the executable does
+not show after this call. docs/DECISIONS.md D26 holds the measurement.
+
+Port from llvm-3.3-sspnop-01 (round 715S), in the same place (the end of
+X86AsmPrinter::EmitInstruction). What differs from the 3.3 version: 3.4
+checks the guard in SelectionDAG (r188766) and calls the failure through
+the RTLIB::STACKPROTECTOR_CHECK_FAIL libcall, an external symbol, where
+3.3's IR-level failure block called the declared function, a global. The
+3.3 test (a global only) leaves 3.4's calls without the nop (measured:
+0xb8c80 53/54 with it); the test now takes either operand, as
+llvm-3.7.1-sspnop-01 does.
+
+--- a/lib/Target/X86/X86MCInstLower.cpp
++++ b/lib/Target/X86/X86MCInstLower.cpp
+@@ -919,4 +919,19 @@
+   MCInst TmpInst;
+   MCInstLowering.Lower(MI, TmpInst);
+   OutStreamer.EmitInstruction(TmpInst);
++
++  // The PS4 compiler follows every call to __stack_chk_fail with one nop,
++  // in both of its generations, so that the return address of the failure
++  // call stays inside the calling function (docs/DECISIONS.md D26: 751 of
++  // 751 such calls in the library region, 5,981 of 5,981 in the game).
++  // The call is a libcall of the stack protector's lowering (an external
++  // symbol: 3.4's SelectionDAG check, r188766) or, from the IR-level failure
++  // block, a call of the declared function (a global).
++  const MachineOperand &Callee = MI->getOperand(0);
++  if (MI->getOpcode() == X86::CALL64pcrel32 &&
++      ((Callee.isSymbol() &&
++        StringRef(Callee.getSymbolName()) == "__stack_chk_fail") ||
++       (Callee.isGlobal() &&
++        Callee.getGlobal()->getName() == "__stack_chk_fail")))
++    OutStreamer.EmitInstruction(MCInstBuilder(X86::NOOP));
+ }

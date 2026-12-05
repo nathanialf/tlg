@@ -23,6 +23,8 @@
 class Object016b6260 : public Counted00c14bc0 /* derived name */
 {
   public:
+    /* FUN_00b48d30 (leaf_00b48ef0.cpp); its creator FUN_001bd010 calls it */
+    Object016b6260();
     virtual ~Object016b6260();
 
   private:

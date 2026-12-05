@@ -137,7 +137,7 @@ HF7lK46xzjY G H func pthread_mutexattr_destroy
 JGMio+21L4c G H func mkdir
 Jmi+9w9u0E4 G H func pthread_create_name_np
 K-jXhbt2gn4 G H func pthread_mutex_trylock
-NN01qLRhiqU G H func ?
+NN01qLRhiqU G H func rename
 c7ZnT7V1B98 G H func ?
 dQHWEsJtoE4 G H func pthread_mutexattr_init
 h9CcP3J0oVM G H func pthread_join
@@ -396,7 +396,7 @@ Lyx2DzUL7Lc V V func fmaxf
 MELi-cKqWq0 V V func _ZSt19_Xbad_function_callv
 MLWl90SFWNE V V func _ZdaPv
 MUjC4lbHrK4 V V func fflush
-MZO7FXyAPU8 V V func ?
+MZO7FXyAPU8 V V func remove
 MpxhMh8QFro V V func fwrite
 NesIgTmfF0Q V V func bsearch
 O4L+0oCN9zA V V func _FSinh
@@ -410,15 +410,15 @@ Q+xU11-h0xQ V V func sqrtf
 Q2V+iqvjgC0 V V func vsnprintf
 Q3VBxCXhUHs V V func memcpy
 QI-x0SL8jhw V V func acosf
-QMFyLoqNxIg V V func ?
+QMFyLoqNxIg V V func setvbuf
 QNyUWGXmXNc V V func ?
 QZP6I9ZZxpE V V func clock
 Qazy8LmXTvw V V func ftell
 RIa6GnWp+iU V V func strerror
 SAd0Z3wKwLA V V func tanhf
-SHlt7EhOtqA V V func ?
+SHlt7EhOtqA V V func fgetpos
 SfQIZcqvvms V V func ?
-St9nbxSoezk V V func ?
+St9nbxSoezk V V func clearerr
 Ujf3KzMvRmI V V func memalign
 VPbJwTCgME0 V V func srand
 Vla-Z+eXlxo V V func sceLibcMspaceFree

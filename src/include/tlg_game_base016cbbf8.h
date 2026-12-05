@@ -8,6 +8,8 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 
+class Object016b9108;
+
 /* derived names: a base with no virtual function, the second base of
  * Object016cbbf8 and Object016cbc30 (at +0x24, in the first base's tail):
  * their creators FUN_007adaa0 and FUN_007adc20 store these fields BEFORE the
@@ -99,17 +101,18 @@ struct Base016cba70 /* derived name */
     int unknown74;    /* +0x74: zero from the constructor; not traced */
 };
 
-/* derived names: a base with no virtual function, the second base (at
- * +0x28) of Object016d2068 and Object016ba7c0, stored before the vptr by
- * their constructors FUN_00cfced0 and FUN_00d56c70 (one 16-byte store of
- * zero); their destructors (FUN_01386090, folded, and FUN_00d56d80) leave
- * it alone. 0x10 bytes. */
+/* derived names: a base with no virtual function: the links of an object
+ * kept in its class's list (tlg_game_objectlist.h), the second base (at
+ * +0x28) of Object016d2068, Object016ba7c0 and Object00ccfd00 (at +0x38 of
+ * Object016b7e18), stored before the vptr by their constructors FUN_00cfced0,
+ * FUN_00d56c70 and 0xccfbe0 (one 16-byte store of zero); the destructors
+ * (FUN_01386090, folded, and FUN_00d56d80) leave it alone. 0x10 bytes. */
 struct Base016d2068 /* derived name */
 {
-    Base016d2068() : unknown0(0), unknown8(0) {}
+    Base016d2068() : next(0), pprev(0) {}
 
-    void *unknown0; /* +0x0: null from the constructor; not traced */
-    void *unknown8; /* +0x8: null from the constructor; not traced */
+    Object016b9108 *next;   /* +0x0: the next object of the list */
+    Object016b9108 **pprev; /* +0x8: the link that points at this object */
 };
 
 #endif

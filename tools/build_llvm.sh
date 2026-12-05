@@ -3,7 +3,9 @@
 # clang <version> from the release sources on this host, into
 # tools/cc/llvm-<version>-src/. The versions the gate needs are 3.3 (the
 # library line, src/libs/) and 3.7.1 (the game line, src/game/, and the
-# default; docs/DECISIONS.md D81); 3.6.2 and 4.0.0 are also known and build
+# default; docs/DECISIONS.md D81); 3.4 is the library region's second
+# generation (D99, D22's addendum: the host patch and three PS4 items, no
+# line selects it until it is installed); 3.6.2 and 4.0.0 are also known and build
 # with their host patch alone (4.0.0 was the game line until D81; its
 # patches are in the history, not in the tree). Built with the host patches
 # alone a version is the pristine baseline, and it must compile every probe
@@ -12,20 +14,24 @@
 # The other patches (below) are applied on top of that baseline.
 #
 #   1. Fetch llvm-<version>.src.tar.{xz,gz} and cfe-<version>.src.tar.{xz,gz}
+#      (3.4's is clang-3.4.src.tar.gz: CFE_NAME below)
 #      from releases.llvm.org, pinned by SHA-256 (the release signatures were
 #      checked when the pins were taken: 3.3 by Bill Wendling, key C135 49BB
 #      82A1 7681 BF71 43C2 B446 8DF4 E95C 63DC; 3.6.2 by Tom Stellard, key
 #      11E5 21D6 4698 2372 EB57 7A1F 8F08 71F2 0211 9294; 4.0.0 by Hans
 #      Wennborg, key B6C8 F982 82B9 44E3 B0D5 C253 0FC3 042E 345A D05D;
 #      3.7.1's pins are the SHA-256 of the two tarballs as releases.llvm.org
-#      served them on 2026-11-14, their signatures not checked),
+#      served them on 2026-11-14, 3.4's as it served them on 2026-12-05
+#      (round 715S; signer key 55F5 CD70 BB5A 0569 not in the local
+#      keyring), their signatures not checked),
 #      unpack them into tools/cc/src/llvm-<version>.src/ with clang at
 #      tools/clang. The tree is always unpacked fresh from the pinned tarballs.
 #   2. Apply tools/patches/llvm-<version>-host-*.patch in order (-p1 from the
 #      llvm source root). These only make the old sources build with a
 #      current host toolchain; none changes code generation.
 #   3. Apply the other patches, tools/patches/llvm-<version>-<what>-*.patch
-#      for every other <what>: 3.3's twelve backports and 3.7.1's twenty
+#      for every other <what>: 3.3's twelve backports, 3.4's three (sspstrong,
+#      sspnop and looprotate, the library line's PS4 items ported, D99) and 3.7.1's twenty
 #      patches (four PS4 items, six forward ports, one local rule of the
 #      two-stage game module, D83, lxadd, a scheduling model rule,
 #      unswitch, a rule of the unit pipeline's LoopUnswitch, atomic-02, a
@@ -68,23 +74,34 @@
 # compiles tools/probe/batch*.cpp and src/**/*.cpp with the prebuilt and the
 # built clang under every flag line of config/flags.<slug>.txt (prefix and
 # cxx= dropped; VERIFY_SUBST rewrites a flag the version spells otherwise:
-# for 3.3 `-fstack-protector` replaces `-fstack-protector-strong`, which the
+# for 3.3 and 3.4 `-fstack-protector` replaces `-fstack-protector-strong`, which the
 # prebuilt does not know) and requires
 # `llvm-objdump-19 -d` (and -dr) of every object to be identical. VERBOSE=1
 # lists each identical object too.
 #
 # Host: gcc/g++ (14 tested), cmake >= 3.5, ninja (.venv/bin/ninja or PATH).
-# JOBS sets the parallelism (default 3). Everything here is upstream LLVM
-# (3.3, 3.6.2, 3.7.1 and 4.0.0 are under the University of Illinois/NCSA licence);
+# JOBS sets the parallelism (default 3). TLG_CC_DIR moves the sources, the
+# build tree and the install (default tools/cc; the prebuilt release that
+# --verify compares with stays tools/cc/llvm-<version>), for a dry run
+# outside the shared tools/cc. The install prefix is compiled into the
+# driver as a string, so the clang of a dry run equals the real install's
+# byte for byte only where the two prefixes are the same string.
+# Everything here is upstream LLVM
+# (3.3, 3.4, 3.6.2, 3.7.1 and 4.0.0 are under the University of Illinois/NCSA licence);
 # nothing comes from a Sony SDK.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-declare -A LLVM_SHA CFE_SHA EXT HOST_CXXFLAGS VERIFY_SUBST
+declare -A LLVM_SHA CFE_SHA EXT CFE_NAME HOST_CXXFLAGS VERIFY_SUBST
 LLVM_SHA[3.3]=68766b1e70d05a25e2f502e997a3cb3937187a3296595cf6e0977d5cd6727578
 CFE_SHA[3.3]=b1b55de4ab3a57d3e0331a83e0284610191c77d924e3446498d9113d08dfb996
 EXT[3.3]=tar.gz
+LLVM_SHA[3.4]=25a5612d692c48481b9b397e2b55f4870e447966d66c96d655241702d44a2628
+CFE_SHA[3.4]=22a9780db3b85a7f2eb9ea1f7f6e00da0249e3d12851e8dea0f62f1783242b1b
+EXT[3.4]=tar.gz
+# the clang tarball's name before 3.5 (3.3 already cfe-)
+CFE_NAME[3.4]=clang
 LLVM_SHA[3.6.2]=f60dc158bfda6822de167e87275848969f0558b3134892ff54fced87e4667b94
 CFE_SHA[3.6.2]=ae9180466a23acb426d12444d866b266ff2289b266064d362462e44f8d4699f3
 LLVM_SHA[3.7.1]=be7794ed0cec42d6c682ca8e3517535b54555a3defabec83554dbc74db545ad5
@@ -99,11 +116,14 @@ CFE_SHA[4.0.0]=cea5f88ebddb30e296ca89130c83b9d46c2d833685e2912303c828054c4dc98a
 # (lib/IR/AsmWriter.cpp:2182, 2198: -print-after-all crashed printing the
 # call graph's external node without -fno-delete-null-pointer-checks).
 HOST_CXXFLAGS[3.3]='-std=gnu++98 -fno-lifetime-dse -fno-delete-null-pointer-checks'
+# 3.4 as 3.3 (round 715S built it so; the same AsmWriter tests remain)
+HOST_CXXFLAGS[3.4]='-std=gnu++98 -fno-lifetime-dse -fno-delete-null-pointer-checks'
 # 3.7's User::operator new stores the operand count before the constructor
 # runs (lib/IR/User.cpp), the store -fno-lifetime-dse keeps.
 HOST_CXXFLAGS[3.7.1]='-fno-lifetime-dse'
 # --verify: "<from>|<to>" applied to every flags line for this version
 VERIFY_SUBST[3.3]='-fstack-protector-strong|-fstack-protector'
+VERIFY_SUBST[3.4]='-fstack-protector-strong|-fstack-protector'
 
 # The IR tools a version's line needs beside its compiler (step 5)
 declare -A EXTRA_TOOLS
@@ -115,15 +135,17 @@ if [[ $# -gt 0 && "$1" != -* ]]; then VER="$1"; shift; fi
 [[ -n "${LLVM_SHA[$VER]:-}" ]] || { echo "build_llvm: unknown version $VER (known: ${!LLVM_SHA[*]})" >&2; exit 2; }
 X="${EXT[$VER]:-tar.xz}"
 LLVM_URL=https://releases.llvm.org/$VER/llvm-$VER.src.$X
-CFE_URL=https://releases.llvm.org/$VER/cfe-$VER.src.$X
+CFE_TAR="${CFE_NAME[$VER]:-cfe}-$VER.src.$X"
+CFE_URL=https://releases.llvm.org/$VER/$CFE_TAR
 case "$X" in tar.xz) TARZ=-J ;; tar.gz) TARZ=-z ;; *) echo "build_llvm: unknown archive type $X" >&2; exit 2 ;; esac
 
-SRCROOT="$ROOT/tools/cc/src"
+CC_DIR="${TLG_CC_DIR:-$ROOT/tools/cc}"
+SRCROOT="$CC_DIR/src"
 SRC="$SRCROOT/llvm-$VER.src"
 BLD="$SRCROOT/build-$VER"
-PREFIX="$ROOT/tools/cc/llvm-$VER-src"
+PREFIX="$CC_DIR/llvm-$VER-src"
 PREBUILT="$ROOT/tools/cc/llvm-$VER"
-TOOLS_DIR="$ROOT/tools/cc/llvm-$VER-src-tools"
+TOOLS_DIR="$CC_DIR/llvm-$VER-src-tools"
 JOBS="${JOBS:-3}"
 NINJA="$ROOT/.venv/bin/ninja"
 [[ -x "$NINJA" ]] || NINJA="$(command -v ninja || true)"
@@ -133,7 +155,7 @@ for a in "$@"; do
     case "$a" in
         --verify) do_verify=1 ;;
         --force) force=1 ;;
-        -h|--help) sed -n '2,59p' "$0"; exit 0 ;;
+        -h|--help) awk 'NR == 1 { next } /^#/ { print; next } { exit }' "$0"; exit 0 ;;
         *) echo "usage: $0 [<version>] [--verify] [--force]" >&2; exit 2 ;;
     esac
 done
@@ -196,14 +218,14 @@ install_tools() {  # build the extra tools in $BLD and install them into $TOOLS_
 build() {
     [[ -n "$NINJA" ]] || { echo "build_llvm: ninja not found (.venv/bin/ninja or PATH)" >&2; exit 1; }
     fetch_pinned "llvm-$VER.src" "$LLVM_URL" "${LLVM_SHA[$VER]}" "$SRCROOT/llvm-$VER.src.$X"
-    fetch_pinned "cfe-$VER.src" "$CFE_URL" "${CFE_SHA[$VER]}" "$SRCROOT/cfe-$VER.src.$X"
+    fetch_pinned "${CFE_TAR%.src.*}.src" "$CFE_URL" "${CFE_SHA[$VER]}" "$SRCROOT/$CFE_TAR"
     # Always start from fresh sources, so the tree is exactly tarball + patches.
     echo "==> unpacking into $SRC"
     rm -rf "$SRC" "$SRC.tmp"
     mkdir -p "$SRC.tmp"
     tar -x "$TARZ" -f "$SRCROOT/llvm-$VER.src.$X" -C "$SRC.tmp" --strip-components=1
     mkdir -p "$SRC.tmp/tools/clang"
-    tar -x "$TARZ" -f "$SRCROOT/cfe-$VER.src.$X" -C "$SRC.tmp/tools/clang" --strip-components=1
+    tar -x "$TARZ" -f "$SRCROOT/$CFE_TAR" -C "$SRC.tmp/tools/clang" --strip-components=1
     local p
     for p in "${HOST_PATCHES[@]}"; do
         echo "==> applying host patch $(basename "$p")"
@@ -243,7 +265,7 @@ build() {
     # clang-headers component installs lib/clang/$VER/include.
     cmake -DCOMPONENT=clang -P "$BLD/cmake_install.cmake" >/dev/null
     cmake -DCOMPONENT=clang-headers -P "$BLD/cmake_install.cmake" >/dev/null
-    # 3.6.2's CMake has no install components (the calls above install
+    # 3.4's and 3.6.2's CMake have no install components (the calls above install
     # nothing); copy the driver and the resource headers the clang target
     # staged in the build tree instead.
     if [[ ! -x "$PREFIX/bin/clang" ]]; then
@@ -322,10 +344,12 @@ verify() {
                 llvm-objdump-19 -dr "$o.o" | tail -n +3 > "$o.disr"
             done
             o="$out/$i"
+            # (diff exits 1 on a difference: under pipefail it ended the run
+            # at the first divergent object)
             if ! cmp -s "$o/prebuilt/$name.dis" "$o/source/$name.dis"; then
-                echo "DIFF  [$i] $f (disassembly)"; diff "$o/prebuilt/$name.dis" "$o/source/$name.dis" | head -n 20; rc=1
+                echo "DIFF  [$i] $f (disassembly)"; { diff "$o/prebuilt/$name.dis" "$o/source/$name.dis" || true; } | head -n 20; rc=1
             elif ! cmp -s "$o/prebuilt/$name.disr" "$o/source/$name.disr"; then
-                echo "DIFF  [$i] $f (relocations)"; diff "$o/prebuilt/$name.disr" "$o/source/$name.disr" | head -n 20; rc=1
+                echo "DIFF  [$i] $f (relocations)"; { diff "$o/prebuilt/$name.disr" "$o/source/$name.disr" || true; } | head -n 20; rc=1
             else
                 same=$((same + 1)); [[ -n "${VERBOSE:-}" ]] && echo "same  [$i] $f"
                 cmp -s "$o/prebuilt/$name.o" "$o/source/$name.o" && raw=$((raw + 1))

@@ -71,6 +71,12 @@ if [[ "$best" == cxx=* ]]; then
     if [[ -x "$ROOT/tools/cc/llvm-$sel/bin/clang" ]]; then
         CXX="$ROOT/tools/cc/llvm-$sel/bin/clang"
         [[ -x "$ROOT/tools/cc/llvm-$sel-tools/bin/llvm-link" ]] && LLVM_LINK="$ROOT/tools/cc/llvm-$sel-tools/bin/llvm-link"
+    elif [[ "$sel" =~ ^[0-9][0-9.]*(-src)?$ ]]; then
+        # a version names tools/cc/llvm-<version>/: not installed
+        v="${sel%-src}"
+        if [[ "$sel" == *-src ]]; then how="tools/build_llvm.sh $v"; else how="tools/fetch_llvm.sh $v"; fi
+        echo "compile_cpp: $src: its line ($flags_file) selects cxx=$sel, but tools/cc/llvm-$sel/bin/clang is not installed ($how)" >&2
+        exit 1
     else CXX="$sel"; fi
     case "$CXX" in */tools/cc/*|tools/cc/*) export LD_LIBRARY_PATH="$ROOT/tools/cc/shim${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;; esac
 fi

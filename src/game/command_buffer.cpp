@@ -15,10 +15,14 @@ void CommandBuffer01496a80::writeData(u64 address, const u32 *data, u32 dwords)
     packet[2] = static_cast<u32>(address) & 0xfffffffc;
     packet[3] = static_cast<u32>(address >> 32);
     cursor += 4;
+    /* the payload copied through two stepped pointers, the count a 32-bit
+     * counter of its own: at the link, with the count a constant, the test
+     * stays on the counter (`inc rcx; cmp ecx, 2` at 0x1302b5e); indexed
+     * copies widen it and the link's IndVarSimplify compares 64 bits */
     u32 *payload = cursor;
     for (u32 i = 0; i < dwords; ++i)
-        payload[i] = data[i];
-    cursor = payload + dwords;
+        *payload++ = *data++;
+    cursor = payload;
 }
 
 void CommandBuffer01496a80::dmaData(u64 dstAddress, u64 srcAddress, u32 bytes, u32 control)

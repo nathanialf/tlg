@@ -3,7 +3,6 @@
 
 /* luaL_checkoption (leaf_00dd3bc0.cpp) */
 int FUN_00dd3bc0(lua_State *s, int argument, const char *def, const char *const *names);
-int FUN_00dbe320(lua_State *state, const char *format, ...); /* derived name */
 
 /* derived names: the compiler settings the function below takes as its
  * first argument and their values, null-ended lists for luaL_checkoption

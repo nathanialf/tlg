@@ -12,11 +12,10 @@ static int FUN_00de2770(lua_State *, const void *piece, size_t size, void *buffe
     return 0;
 }
 
-/* derived names: Lua's lua_dump by its arguments (FUN_00dd70f0) and the
- * error raised with a message (FUN_00dbe320); their bodies not written */
+/* derived name: Lua's lua_dump by its arguments (FUN_00dd70f0), its body
+ * not written */
 int FUN_00dd70f0(lua_State *state, int (*writer)(lua_State *, const void *, size_t, void *),
                  void *data);
-int FUN_00dbe320(lua_State *state, const char *format, ...);
 
 /* derived name: the string library's "dump" (its entry in the table at
  * 0x16bd080): the first argument, a function, dumped into a string */

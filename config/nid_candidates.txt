@@ -955,3 +955,8 @@ fmax
 fminf
 fmaxf
 strerror
+remove
+rename
+fgetpos
+clearerr
+setvbuf

@@ -8,23 +8,23 @@
  * removal is the array's removeSwap, out of line (FUN_002db3e0). */
 void Object016b4ce0::remove(const Name &name, bool every)
 {
-    if (activeB8 == 0)
+    if (fadeB8.active == 0)
         return;
-    if (namesD8.indexOf(name) >= 0)
+    if (fadeB8.ignored.indexOf(name) >= 0)
         return;
-    const int count = namesC0.size();
+    const int count = fadeB8.names.size();
     if (every) {
         for (int i = count - 1; i >= 0; --i)
-            if (namesC0.at(i).string() == name.string())
-                namesC0.removeSwap(i);
+            if (fadeB8.names.at(i).string() == name.string())
+                fadeB8.names.removeSwap(i);
     } else {
         for (int i = count - 1; i >= 0; --i) {
-            if (namesC0.at(i).string() == name.string()) {
-                namesC0.removeSwap(i);
+            if (fadeB8.names.at(i).string() == name.string()) {
+                fadeB8.names.removeSwap(i);
                 break;
             }
         }
     }
-    if (namesC0.size() == 0)
-        activeB8 = 0;
+    if (fadeB8.names.size() == 0)
+        fadeB8.active = 0;
 }

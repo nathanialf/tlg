@@ -26,6 +26,7 @@ itself when this script, the flags or the sources list change.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -61,6 +62,13 @@ def compilers(flags: Path) -> list[tuple[str, str]]:
             cc = f"tools/cc/llvm-{sel}/bin/clang"
             out.append((parts[0], cc if (REPO_ROOT / cc).exists() else sel))
     return out
+
+
+def not_installed(cc: str) -> bool:
+    """Whether compilers() fell back to the bare name of a cxx=<version>[-src]
+    whose tools/cc/llvm-<version>/bin/clang does not exist (a path or a
+    command name is the user's to supply)."""
+    return re.fullmatch(r"[0-9][0-9.]*(-src)?", cc) is not None
 
 
 # a line that names no compiler: tools/compile_cpp.sh's default, the host's
@@ -143,6 +151,13 @@ def main() -> int:
     lls = []
     module_cc = ""
     table = compilers(REPO_ROOT / flags)
+    missing = sorted({cc for cc in (compiler_of(src, table) for src in srcs) if not_installed(cc)})
+    for sel in missing:
+        how = f"tools/build_llvm.sh {sel[:-4]}" if sel.endswith("-src") else f"tools/fetch_llvm.sh {sel}"
+        print(f"gen_ninja: a line of {flags} selects cxx={sel} for sources under src/, but "
+              f"tools/cc/llvm-{sel}/bin/clang is not installed ({how})", file=sys.stderr)
+    if missing:
+        return 1
     for s in srcs:
         gen = "".join(f" {esc(g)}" for g in gen_of.pop(s, []))
         cc = compiler_of(s, table)

@@ -8,6 +8,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_base016cbbf8.h"
 
 class Object00ccfd00;
 
@@ -29,7 +30,7 @@ struct Peer00ccfd00 /* derived name */
  * destructor is the key function (leaf_00ccfd00.cpp). Its own fields from
  * +0x24 are traced only where the destructor reads them (the linked object
  * at +0x40). */
-class Object00ccfd00 : public Object016b9108 /* derived name */
+class Object00ccfd00 : public Object016b9108, public Base016d2068 /* derived name */
 {
   public:
     Object00ccfd00(
@@ -40,13 +41,17 @@ class Object00ccfd00 : public Object016b9108 /* derived name */
   private:
     friend struct Peer00ccfd00;
 
-    u8 unknown24[0x1c];
+    int kind; /* +0x38: the constructor's argument */
+    u8 unknown3c[0x4];
     Peer00ccfd00 *peer40; /* +0x40: detached by the destructor */
     /* 0x58 bytes: the class at 0x16d3248 has its counted reference at +0x58
      * (FUN_00e93310 allocates 0x68 and clears +0x58 and +0x60 after this
      * constructor; its destructor 0x13cbe00 releases +0x58 before this
      * one's); the fields are not traced */
-    u8 unknown48[0x10];
+    float unknown48; /* +0x48: 1e9 from the constructor */
+    float unknown4c; /* +0x4c: 1e9 from the constructor */
+    int unknown50;   /* +0x50: zero from the constructor */
+    u8 unknown54[0x4];
 };
 
 /* derived name: cuts the link from both ends where a holder is attached

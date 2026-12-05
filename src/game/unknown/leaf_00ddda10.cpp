@@ -1,10 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_string.h"
 
-/* derived names: luaL_error (FUN_00dbe320) and the C library's open of a
+/* derived name: the C library's open of a
  * module from its file name on a search path (FUN_00de5470, "luaopen_%s",
  * its body not written) */
-int FUN_00dbe320(lua_State *state, const char *format, ...);
 void FUN_00de5470(const char *name, const char *filename, const char *path); /* derived name */
 
 /* derived name: the package library's all-in-one loader (Lua's

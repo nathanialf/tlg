@@ -1,9 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_string.h"
 
-/* derived name: luaL_error (FUN_00dbe320) */
-int FUN_00dbe320(lua_State *state, const char *format, ...);
-
 /* derived name: Lua's getfield of the os library's date table (loslib, by
  * its use): the table's (argument 1) field `key` as an integer, 0 when it
  * holds no number; the error when a field that is not optional holds none

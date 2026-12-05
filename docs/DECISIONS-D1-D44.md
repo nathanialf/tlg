@@ -1507,6 +1507,10 @@ geometry processing; FUN_000c6420's row stands under `src/libs/`, and the ten un
 [0xc4990, 0xc68d0) return to the library queue. Not yet measured: the 3.4 line itself (not built
 this round), float bodies under it, and the second stretch [0x18adc0, 0x18cf50) beyond its census.
 
+**See D99** (docs/DECISIONS.md, 2026-12-05, rounds 715S and 732S): the 3.4 line built and measured (6 of 6
+held-out bodies equal, float arithmetic among them), its patches in tools/patches/llvm-3.4-*.patch, the flags line
+for the first stretch and its install steps; installed when D99's last line says so.
+
 ## D23. The linker's TLS relaxation (general dynamic to initial exec) is reproduced in the gate (2026-10-26)
 
 **Decision.** The 16-byte general-dynamic sequence both compilers emit for a
