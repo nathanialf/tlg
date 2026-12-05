@@ -144,6 +144,11 @@ double floor(double x);
  * and the game line's build keeps the calls (leaf_01327170.cpp). */
 double fmin(double x, double y);
 double fmax(double x, double y);
+/* NIDs verified as "fminf" and "fmaxf" (config/imports.base.txt): the
+ * pack conversions of the tables at 0x16c54b0 and 0x16c5500 (FUN_01327b60)
+ * call them, and the game line's build keeps the calls. */
+float fminf(float x, float y);
+float fmaxf(float x, float y);
 /* NID verified as "pow" (config/imports.base.txt; FUN_01328ca0). */
 double pow(double x, double y);
 /* NIDs verified as "frexpf", "ldexpf", "modff" (FUN_00dbf760, FUN_00dbf870,

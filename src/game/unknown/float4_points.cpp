@@ -12,3 +12,4 @@ const Float4Data FLOAT4_POINT_ORIGIN = {0.0f, 0.0f, 0.0f, 1.0f};
 const Float4Data FLOAT4_ONE = {1.0f, 1.0f, 1.0f, 1.0f};
 const float FLOAT_ONE = 1.0f;
 const Float4Data FLOAT4_X = {1.0f, 0.0f, 0.0f, 0.0f};
+const Float4Data FLOAT4_Z = {0.0f, 0.0f, 1.0f, 0.0f};

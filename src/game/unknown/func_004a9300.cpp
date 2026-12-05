@@ -89,3 +89,58 @@ Name D_57d71d4(D_156e7bf, false);
 Name D_57d71d8(D_156e7d4, false);
 Name D_57d71dc(D_156e7ec, false);
 Name D_57d71e0(D_156e807, false);
+
+/* derived names: the record FUN_004a7ab0 puts back in its empty state (its
+ * callers 0x4a7be0 and 0x4a8e50 are not written): two ints and five floats
+ * of -1, a name released, two flags, fifteen and four bytes of flags
+ * cleared, two names set to this file's empty name 0x57d7148, an int and a
+ * flag cleared */
+/* derived names: two ints set whole */
+struct IntPair004a7ab0 { /* derived name */
+    int first;
+    int second;
+};
+
+struct Record004a7ab0 { /* derived name */
+    u8 unknown0[0xc];
+    IntPair004a7ab0 unknownc; /* +0xc */
+    float unknown14;          /* +0x14 */
+    float unknown18;          /* +0x18 */
+    Name name1c;              /* +0x1c */
+    float unknown20;          /* +0x20 */
+    float unknown24;          /* +0x24 */
+    float unknown28;          /* +0x28 */
+    bool unknown2c;           /* +0x2c */
+    bool unknown2d;           /* +0x2d */
+    bool flags2e[15];         /* +0x2e */
+    bool flags3d[4];          /* +0x3d */
+    u8 unknown41[0x3];
+    Name name44;    /* +0x44 */
+    int unknown48;  /* +0x48 */
+    bool unknown4c; /* +0x4c */
+    u8 unknown4d[0x3];
+    Name name50; /* +0x50 */
+};
+
+/* FUN_004a7ab0 */
+void FUN_004a7ab0(Record004a7ab0 *self) /* derived name */
+{
+    const IntPair004a7ab0 none = {-1, -1};
+    self->unknownc = none;
+    self->unknown14 = -1.0f;
+    self->unknown18 = -1.0f;
+    self->name1c.release();
+    self->unknown20 = -1.0f;
+    self->unknown2c = false;
+    self->unknown2d = false;
+    self->unknown24 = -1.0f;
+    self->unknown28 = -1.0f;
+    for (int i = 0; i < 15; ++i)
+        self->flags2e[i] = false;
+    self->name44 = D_57d7148;
+    self->unknown48 = 0;
+    self->unknown4c = false;
+    for (int i = 0; i < 4; ++i)
+        self->flags3d[i] = false;
+    self->name50 = D_57d7148;
+}

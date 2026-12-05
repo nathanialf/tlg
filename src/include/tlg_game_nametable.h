@@ -116,6 +116,26 @@ template <class E, size_t N> class NameTable /* derived name */
         ++count;
     }
 
+    /* the value of a hash set: its entry's when the hash is there (the
+     * names not compared: `cmp [rax], r15d` alone, FUN_004acf60), else a
+     * new entry made with the name and the value and put at the head of its
+     * bucket */
+    template <class V> void setByHash(const Name &name, unsigned hash, V value) /* derived name */
+    {
+        for (E *entry = buckets[hash % N]; entry; entry = entry->next)
+            if (entry->hash == hash) {
+                entry->value = value;
+                return;
+            }
+        E *entry = allocate();
+        entry->hash = hash;
+        entry->name = name;
+        entry->value = value;
+        entry->next = buckets[hash % N];
+        buckets[hash % N] = entry;
+        ++count;
+    }
+
     /* a new entry of a name and its hash put at the head of its bucket and
      * counted, its value left to the caller (FUN_00a162b0: the hash and the
      * name stored, the bucket's head read after the name's raise, the count

@@ -18,20 +18,13 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
-void FUN_00c66970(Member05938c40_98 *member);                 /* derived name */
+void FUN_00c66970(Member05938c40_98 *member); /* derived name */
 
-// NONMATCHING: the count test: the base shifts the byte difference and compares 32 bits
-// (`shr rcx, 4; cmp ecx, 1; jne`); InstCombine folds `(int)(top - base) == 1` here into
-// a mask test of the difference (`movabs rdx, 0xffffffff0; and rdx, rcx; cmp rdx, 16`),
-// as do the prebuilt 3.8.1 and 3.9.1: the source form of the count is not found.
 int FUN_00c87540(lua_State *state) /* derived name */
 {
-    int count = state->top - state->base;
+    int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 1) {
-        int index = 0;
-        if (state->base < state->top)
-            index = FUN_00db6f40(state, state->base);
+        int index = toNumber(state, 1);
         FUN_00c66970(D_5938c40->unknown98[index]);
     }
     return 0;

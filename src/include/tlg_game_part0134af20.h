@@ -5,6 +5,7 @@
 #define TLG_GAME_PART0134AF20_H
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
@@ -26,8 +27,15 @@ class PartBase0134af20 /* derived name */
         held68.clear();
     }
 
+    /* +0x0 to +0x30: two rotations made (0, 0, 0, 1) and a position set to
+     * the unit's VECTOR_W when a pool hands the part out (FUN_002d8800); the
+     * constructors leave them */
+    Float4A rotation0;  /* +0x0 (derived name) */
+    Float4A rotation10; /* +0x10 (derived name) */
+    Float4A position20; /* +0x20 (derived name) */
+
   private:
-    u8 unknown0[0x50];
+    u8 unknown30[0x20];
 
   protected:
     float unknown50; /* +0x50 */

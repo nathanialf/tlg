@@ -65,11 +65,23 @@ struct StepContext00fb5c50 {
     StepHolder00fb5c50 *holder8d8; /* +0x8d8 */
 };
 
-/* the object a stepper belongs to, whose context its slot 4 steps with
- * (FUN_013e2e70, FUN_013e2f20). derived name */
-struct StepOwner00fb5c50 {
+/* the object a stepper belongs to, as the stepper holds it: each family of
+ * steppers reads the context of its own kind of owner (FUN_013e2e70 at
+ * +0x2f0, FUN_0147dd00 at +0x2d0). Not traced beyond that. derived names */
+struct StepOwnerBase00fb5c50 {};
+
+/* the owner whose context the slot 4 of FUN_013e2e70 and FUN_013e2f20 steps
+ * with. derived name */
+struct StepOwner00fb5c50 : StepOwnerBase00fb5c50 {
     u8 unknown0[0x2f0];
     StepContext00fb5c50 context; /* +0x2f0 */
+};
+
+/* the owner of the steppers whose step calls FUN_01245b60 (FUN_01246fd0,
+ * FUN_0147dd00): its context is at +0x2d0. derived name */
+struct StepOwner01245b60 : StepOwnerBase00fb5c50 {
+    u8 unknown0[0x2d0];
+    StepContext00fb5c50 context; /* +0x2d0 */
 };
 
 class Stepper00fb5c50
@@ -99,7 +111,14 @@ class Stepper00fb5c50
         }
     }
 
-    StepOwner00fb5c50 *owner; /* +0x8 */
+    /* the context of the owner, read as the owner the caller's family
+     * belongs to. derived name */
+    template <class Owner> StepContext00fb5c50 *contextOf() const
+    {
+        return &static_cast<Owner *>(owner)->context;
+    }
+
+    StepOwnerBase00fb5c50 *owner; /* +0x8 */
     u8 unknown10[0x48];
     int state; /* +0x58 */
     u8 unknown5c[4];

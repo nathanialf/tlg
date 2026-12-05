@@ -23,21 +23,15 @@ struct Object013d27e0 { /* derived name */
     Owner013d27e0 *owner; /* +0x8 */
 };
 
-/* derived name: one of two values by a side, from an array of the two on
- * the stack (each its own short-lived slot: the two calls share it) */
-static inline float pick(const float &side0, const float &side1, int side)
-{
-    const float values[2] = {side0, side1};
-    return values[side];
-}
-
-// NONMATCHING: instruction placement only (26/30): the blend's load is folded
-// into `vsubss` before the stack check where the base keeps it a `vmovss` and
-// sinks the subtraction and the 1.0 into the return block after the check.
+/* derived names: the weight and the blend of a side, each picked in turn
+ * from one local array of the pair (FUN_01477fe0's form) */
 float FUN_013d27e0(Object013d27e0 *self, int side) /* derived name */
 {
     const Record013d27e0 *record = self->owner->record;
-    const float weight = pick(record->unknown910, record->unknown948, side);
-    const float blend = pick(record->unknowna60, record->unknowna64, side);
+    float values[2] = {record->unknown910, record->unknown948};
+    float weight = values[side];
+    values[0] = record->unknowna60;
+    values[1] = record->unknowna64;
+    float blend = values[side];
     return (1.0f - blend) * weight;
 }

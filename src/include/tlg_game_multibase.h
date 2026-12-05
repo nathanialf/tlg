@@ -337,15 +337,11 @@ class Base01395de0_0 /* derived name */
 };
 
 /* The object at +0x8 of the base at +0x10 (+0x18 of the class): FUN_01396750
- * asks its slot 7. */
-class Member01395de0_18 /* derived name */
+ * asks its slot 7, and FUN_01395df0 tests its type (the walk over the type
+ * record at +0x18: an Object016b9108). */
+class Member01395de0_18 : public Object016b9108 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; not traced */
     virtual int slot7();  /* derived name */

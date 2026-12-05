@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004acae0 is this file's static initializer. It builds
@@ -76,3 +77,23 @@ static Entry004acae0 D_57d74c0[] = {
     {Name(D_156e9f9, false), FUN_004ad6b0},
     {Name(D_156ea12, false), FUN_004ad750},
 };
+
+/* derived names: an entry of the table of 16 buckets at +0x48 of the
+ * record FUN_004ac3d0 fills from the table above, 0x18 bytes: the name's
+ * hash at +0x0, the name at +0x4, its handler at +0x8, the next entry at
+ * +0x10 */
+struct HandlerEntry004acf60 {   /* derived name */
+    u32 hash;                   /* +0x0 */
+    Name name;                  /* +0x4 */
+    Handler004acae0 value;      /* +0x8 */
+    HandlerEntry004acf60 *next; /* +0x10 */
+};
+
+/* FUN_004acf60: the handler of a name set, the entries told apart by the
+ * hash alone (the record's walk compares only `[rax] == r15d`) */
+// NONMATCHING: 393 bytes against 433 (17/114): NameTable::set's open residual (FUN_0057fa50, NOTES
+// round 606D): the base keeps &entry->next as a phi of the free list's and the new block's paths
+// and counts the block's chain in 64 bits
+template void
+NameTable<HandlerEntry004acf60, 16>::setByHash<Handler004acae0>(const Name &name, unsigned hash,
+                                                                Handler004acae0 value);

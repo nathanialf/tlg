@@ -469,7 +469,7 @@ class Object013c8500 /* derived name */
     virtual void markElement16(const Element00dd2500 *element);
     virtual void markReference(Collected00dd22f0 *const *reference);
     virtual void visit00dd22f0(const Block00dd1950 *block); /* 0xdd22f0 */
-    virtual void slot42();
+    virtual void beforeThread(const Record00dd0ce0 *thread);
     virtual void beforeUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void beforeString(const String00dd2f70 *string);
     virtual void beforeTable00dd0f90(const Table00dd0f90 *table);
@@ -508,7 +508,7 @@ class Object013c8500 /* derived name */
     virtual void beforeElement16(const Element00dd2500 *element);
     virtual void beforeReference(Collected00dd22f0 *const *reference);
     virtual void beforeBlock1d8(const Block00dd1950 *block);
-    virtual void enterThread(const lua_State *state);
+    virtual void enterThread(const Record00dd0ce0 *thread);
     virtual void enterUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void enterString(const String00dd2f70 *string);
     virtual void enterTable00dd0f90(const Table00dd0f90 *table);
@@ -547,7 +547,7 @@ class Object013c8500 /* derived name */
     virtual void enterElement16(const Element00dd2500 *element);
     virtual void enterReference(Collected00dd22f0 *const *reference);
     virtual void enterBlock1d8(const Block00dd1950 *block);
-    virtual void slot120();
+    virtual void afterThread(const Record00dd0ce0 *thread);
     virtual void afterUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void afterString(const String00dd2f70 *string);
     virtual void afterTable00dd0f90(const Table00dd0f90 *table);
@@ -730,7 +730,8 @@ class Object013c8500 /* derived name */
      * value), a table (FUN_013bfaf0, kind 5), slot 14's record
      * (FUN_013bf9a0, kind 12), a method (FUN_013bfd90), slot 16's record
      * (FUN_013bfee0), a user data (FUN_013bfc40, kind 7), a C function
-     * (FUN_013c0180, kind 10) and a closure (FUN_013c0030, kind 9) */
+     * (FUN_013c0180, kind 10), a closure (FUN_013c0030, kind 9) and a
+     * thread (FUN_013bf510, kind 8) */
     void visit(const Upvalue00dd2e60 *upvalue);
     void visit(const String00dd2f70 *string);
     void visit(const Table00dd0f90 *table);
@@ -740,6 +741,7 @@ class Object013c8500 /* derived name */
     void visit(const UserData00dd2cf0 *userData);
     void visit(const Record00dd13d0 *function);
     void visit(const Record00dd1460 *closure);
+    void visit(const Record00dd0ce0 *thread);
 
     void visit(const Record00dd2190 *record)
     {

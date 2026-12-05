@@ -14,7 +14,7 @@ void FUN_00fb5780(Stepper00fb5c50 *self);
 
 void FUN_013e2f20(Stepper00fb5c50 *self) /* derived name */
 {
-    StepContext00fb5c50 *context = &self->owner->context;
+    StepContext00fb5c50 *context = self->contextOf<StepOwner00fb5c50>();
     StepInput00fb5c50 *input = context->input;
     self->follow(input);
     self->unknown60 = self->level(context);

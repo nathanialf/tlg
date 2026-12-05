@@ -13,9 +13,7 @@
  * FUN_008c08b0), derived from Object016b9108. 0x58 bytes (`mov edi,
  * 0x58` before operator new in the creator). Its own fields are traced
  * where its creator FUN_008c05b0 sets them and its destructor FUN_008c0770
- * tears them down. The destructor is the class's key function
- * (leaf_008c0770.cpp), so that unit emits the vtable: defined inline it stays a
- * function of its own that the vtable's two destructors call. */
+ * tears them down. The destructor is implicit (see the class). */
 class Object016b00d0 : public Object016b9108 /* derived name */
 {
   public:
@@ -25,7 +23,12 @@ class Object016b00d0 : public Object016b9108 /* derived name */
      * with its owner index from the thread's heap and its state */
     Object016b00d0(const Name &name) : Object016b9108(name), unknown24(0) {}
 
-    virtual ~Object016b00d0();
+    /* no destructor is declared: the complete one FUN_008c0770 follows the
+     * creator FUN_008c05b0 and the deleting one FUN_008c08b0 follows it, so the
+     * class has no key function and the creator's unit emits the vtable with
+     * both. The implicit destructor carries the inline hint: the deleting one
+     * holds the complete one's body, as the base's does (Object016cc2d0's
+     * form). */
 
   private:
     int unknown24; /* +0x24: zero from the constructor; not traced */

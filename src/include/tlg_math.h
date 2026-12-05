@@ -103,4 +103,9 @@ struct alignas(16) Float4A { /* derived name */
  * reaches the link as integers) */
 extern const Float4Data FLOAT4_X; /* derived name */
 
+/* derived name: the z axis, defined the same way: copied to +0x70 and +0x80
+ * by FUN_0042d4e0 (`mov eax, 0x3f800000; vmovd xmm1, eax` stored at +0x78,
+ * the 1 at +0x88 a 64-bit integer store) */
+extern const Float4Data FLOAT4_Z; /* derived name */
+
 #endif
