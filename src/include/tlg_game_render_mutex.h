@@ -30,6 +30,20 @@ class Mutex /* derived name, from the header's file name */
         Destory();
     }
 
+    /* a recursive (type 2) mutex made from an attribute; the attribute's
+     * calls are not checked (0xd68700) */
+    void Create(const char *name)
+    {
+        pthread_mutexattr_t attr;
+        scePthreadMutexattrInit(&attr);
+        scePthreadMutexattrSettype(&attr, 2);
+        int rc = scePthreadMutexInit(&m_mutex, &attr, name);
+        ANZU_ASSERT(RENDER_UTIL_DIR "mutex.h", 113, rc == SCE_OK);
+        if (rc == SCE_OK)
+            m_initialized = true;
+        scePthreadMutexattrDestroy(&attr);
+    }
+
     void Lock()
     {
         ANZU_ASSERT(RENDER_UTIL_DIR "mutex.h", 135, m_initialized);
@@ -61,9 +75,26 @@ class Mutex /* derived name, from the header's file name */
 class ConditionVariable /* derived name, from the header's file name */
 {
   public:
+    /* the flag cleared (the static instances' initializer, 0xb9873a; the
+     * mutex has no such constructor: 0xd68511 clears only this one) */
+    ConditionVariable() : m_initialized(false) {}
+
     ~ConditionVariable()
     {
         Destory();
+    }
+
+    void Create(const char *name)
+    {
+        pthread_condattr_t attr;
+        int ret = scePthreadCondattrInit(&attr);
+        ANZU_ASSERT(RENDER_UTIL_DIR "condition_variable.h", 102, ret == SCE_OK);
+        ret = scePthreadCondInit(&m_cond, &attr, name);
+        ANZU_ASSERT(RENDER_UTIL_DIR "condition_variable.h", 105, ret == SCE_OK);
+        if (ret == SCE_OK)
+            m_initialized = true;
+        ret = scePthreadCondattrDestroy(&attr);
+        ANZU_ASSERT(RENDER_UTIL_DIR "condition_variable.h", 111, ret == SCE_OK);
     }
 
     void Wait(Mutex &mutex)

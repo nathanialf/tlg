@@ -8,19 +8,13 @@
  * Name set to "jt_ProxySamplingA" (the string at 0x1595794, its length 17
  * passed, not added), and each reference emptied by compare-and-swap with
  * the fields after it set, the one at +0x108 first. */
-// NONMATCHING: the two zero runs of the member list are cleared in the other order in the base (16 bytes at +0x130 before the 20 at +0xfc; one MemCpyOpt scan gives them in address order, cookbook 2143): the source form not found
-Object016ad2f0::Object016ad2f0(const Name &name)
-    : Object00774560(name), unknown100(0), unknown130(0)
+Object016ad2f0::Object016ad2f0(const Name &name) : Object00774560(name)
 {
     unknown7c = 0.2f;
     namefc = Name("jt_ProxySamplingA", false);
-    held108.clear();
-    unknown100 = 0;
-    unknown110 = 0;
+    held100.clear();
     unknown120 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    held138.clear();
-    unknown130 = 0;
-    unknown140 = 0;
+    held130.clear();
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's

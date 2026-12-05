@@ -9,7 +9,18 @@
 
 #include "tlg_game_render_mutex.h"
 
-struct Object013bb3f0 {                  /* derived name */
+struct Object013bb3f0 { /* derived name */
+
+    Object013bb3f0() : count(0) {}
+
+    /* both made under the one name (0xd685c4 and 0xd68711 pass the same
+     * string) */
+    void create() /* derived name */
+    {
+        conditionVariable.Create("JobBarrierCond");
+        mutex.Create("JobBarrierCond");
+    }
+
     ConditionVariable conditionVariable; /* +0x0 */
     Mutex mutex;                         /* +0x10 */
     /* +0x20: taken down atomically by other threads; volatile: the

@@ -6,9 +6,9 @@
  * appended to it and the device asked for its record, whose floats at +0x0
  * to +0x20 and +0x30 and int at +0x20 are cleared; then each child of the
  * node dispatches the node it holds at +0x38. Returns 0. Handler unknown. */
-// NONMATCHING: instruction order of the merged zero stores: the base stores +0x30 (xmm) before
-// +0x0 (ymm) and +0x20; the build stores +0x0, +0x20, then +0x30, in either source order
-// (the stores are merged in the DAG, not by the source's order)
+/* The record's last vector is cleared with one memset: MemCpyOpt leaves a lone memset where it
+ * is and inserts the memset it makes of the stores from +0x0 to +0x24 where its scan stops, so
+ * +0x30 is stored first (cookbook 13720). */
 int FUN_00593b30(NodesOwner583950 *self, ParentNode583950Kind40 *node) /* derived name */
 {
     if (!self->nodes.contains(node)) {
@@ -19,7 +19,7 @@ int FUN_00593b30(NodesOwner583950 *self, ParentNode583950Kind40 *node) /* derive
             record->unknown0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
             record->unknown10 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
             record->unknown20 = 0;
-            record->unknown30 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+            memset(&record->unknown30, 0, sizeof(record->unknown30));
         }
     }
     Node583950 **end = node->children + node->count;

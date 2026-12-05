@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_array01343a80.h"
 
 /* The render library's utilities as the props units include them (0x15b8147,
  * 0x15b8188: the destructor's reports), unless the including unit gives its
@@ -27,7 +28,7 @@
  * class stores only its vptr. The constructor takes, after the name, a
  * colour (ARGB: 0xff87ceeb, 0xff1e90ff), a group (0 to 0x13) and an id
  * (290 up, one per class); it passes the name on to 0xcb6310 and its body
- * does not read the other three. The constructor is not written; the
+ * does not read the other three. The constructor is leaf_00d687e0.cpp's; the
  * destructor (0xd687e0, leaf_00d687e0.cpp) names the fields from +0x28. */
 class Object016c81c0 : public Object016b9108 /* derived name */
 {
@@ -38,15 +39,18 @@ class Object016c81c0 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
-    Object0134f620 array28; /* +0x28 */
-    Object0134f620 array40; /* +0x40 */
-    Object013bb3f0 waiter;  /* +0x58: a count waited on under a mutex */
+    /* +0x28, +0x40: arrays of counted references with their locks (the
+     * constructor makes each lock free at +0x14, 0xd684d3 and 0xd6850a;
+     * the destructor releases each with 0x134f620) */
+    Array01343a80<Ref00503fb0<Object016b9108>> array28;
+    Array01343a80<Ref00503fb0<Object016b9108>> array40;
+    Object013bb3f0 waiter; /* +0x58: a count waited on under a mutex */
     /* +0x80: at 3 the destructor spins until one count is left; volatile:
      * read while other threads run on the object (the base loads it before
      * the compare, `mov eax, [rbx+0x80]; cmp eax, 3`, where a plain int is
      * compared in memory) */
     volatile int mode;
-    u8 unknown84[0x14];
+    u32 unknown84[5]; /* +0x84: cleared by the constructor, read by no function written yet */
 };
 
 /* derived names: the classes on Object016c81c0 that its creators build, each

@@ -66,6 +66,11 @@ typedef pthread_rwlock *pthread_rwlock_t;
 struct pthread_cond;
 typedef pthread_cond *pthread_cond_t;
 
+/* A condition variable's attribute: a handle, as FreeBSD's
+ * pthread_condattr_t is (0xd684fb passes the address of an 8-byte slot). */
+struct pthread_condattr;
+typedef pthread_condattr *pthread_condattr_t;
+
 /* A thread's scheduling parameter: its priority (CreateDevice passes 0x100,
  * 0xb8c341). */
 struct SceKernelSchedParam {
@@ -126,6 +131,9 @@ int scePthreadMutexattrDestroy(pthread_mutexattr_t *attr);
 int scePthreadMutexattrSettype(pthread_mutexattr_t *attr, int type);
 int scePthreadMutexattrSetprotocol(pthread_mutexattr_t *attr, int protocol);
 int scePthreadCondDestroy(pthread_cond_t *cond);
+int scePthreadCondInit(pthread_cond_t *cond, const pthread_condattr_t *attr, const char *name);
+int scePthreadCondattrInit(pthread_condattr_t *attr);
+int scePthreadCondattrDestroy(pthread_condattr_t *attr);
 int scePthreadCondBroadcast(pthread_cond_t *cond);
 int scePthreadCondSignal(pthread_cond_t *cond);
 int scePthreadCondWait(pthread_cond_t *cond, pthread_mutex_t *mutex);

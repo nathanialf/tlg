@@ -49,3 +49,12 @@ Object016c81c0::~Object016c81c0()
     waiter.conditionVariable.Destory();
     waiter.mutex.Destory();
 }
+
+/* 0xd68470: the base made, the arrays empty, the waiter's count at zero and
+ * its condition variable and mutex made; the colour, the group and the id
+ * are not read */
+Object016c81c0::Object016c81c0(const Name &name, u32 colour, int group, int id)
+    : Object016b9108(name), mode(4), unknown84()
+{
+    waiter.create();
+}

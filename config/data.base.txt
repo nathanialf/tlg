@@ -216,7 +216,7 @@ D_1524870 src/game/unknown/leaf_011e52f0.cpp
 D_15248a0 src/game/unknown/leaf_011e52f0.cpp
 D_15256a0 src/game/unknown/leaf_01327890.cpp
 D_16c2a90 src/game/unknown/leaf_00fe9ad0.cpp
-D_151f010 src/game/unknown/leaf_00da2eb0.cpp
+D_151f010 src/game/unknown/func_00da1080.cpp
 D_16baf70 src/game/unknown/leaf_00db37f0.cpp
 D_57ac950 src/game/unknown/leaf_00de9e70.cpp
 D_57ac980 src/game/unknown/leaf_00de9e70.cpp

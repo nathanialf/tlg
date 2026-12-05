@@ -23,95 +23,95 @@ class CodeGenerator016bb0c0 /* derived name */
     virtual void beginTestThen();           /* derived name: FUN_00daff00 */
     virtual void beginThen();               /* derived name: FUN_00daff10 */
     virtual void endTestThen();             /* derived name: FUN_00daff30 */
-    virtual void slot9();                   /* derived name; not traced */
-    virtual void slot10();                  /* derived name; not traced */
-    virtual void slot11();                  /* derived name; not traced */
-    virtual void slot12();                  /* derived name; not traced */
-    virtual void slot13();                  /* derived name; not traced */
-    virtual void slot14();                  /* derived name; not traced */
-    virtual void slot15();                  /* derived name; not traced */
-    virtual void slot16();                  /* derived name; not traced */
-    virtual void slot17();                  /* derived name; not traced */
-    virtual void slot18();                  /* derived name; not traced */
-    virtual void slot19();                  /* derived name; not traced */
-    virtual void slot20();                  /* derived name; not traced */
-    virtual void slot21();                  /* derived name; not traced */
+    virtual void beginIf();                 /* derived name */
+    virtual void elseIf();                  /* derived name */
+    virtual void beginElse();               /* derived name */
+    virtual void endElse();                 /* derived name */
+    virtual void noElse();                  /* derived name */
+    virtual void beginWhile();              /* derived name */
+    virtual void endWhile();                /* derived name */
+    virtual void beginWhileCondition();     /* derived name */
+    virtual void endWhileCondition();       /* derived name */
+    virtual void beginWhileBody();          /* derived name: before "do" */
+    virtual void endWhileBody();            /* derived name */
+    virtual void beginFor();                /* derived name */
+    virtual void endFor();                  /* derived name */
     virtual void beginForBody();            /* derived name: before the for loop's "do" */
     virtual void prepareForBody();          /* derived name: after the for loop's "do" */
     virtual void endForBody();              /* derived name */
     virtual void beginNumericFor(int line); /* derived name */
     virtual void endNumericFor();           /* derived name */
-    virtual void forVariable(ScriptString016bb0c0 *name);      /* derived name */
-    virtual void beginForStart();                              /* derived name */
-    virtual void endForStart();                                /* derived name */
-    virtual void beginForLimit();                              /* derived name */
-    virtual void endForLimit();                                /* derived name */
-    virtual void beginForStep();                               /* derived name */
-    virtual void endForStep();                                 /* derived name */
-    virtual void defaultForStep();                             /* derived name: no step given */
-    virtual void beginGenericFor();                            /* derived name */
-    virtual void endGenericFor();                              /* derived name */
-    virtual void beginListVariables();                         /* derived name */
-    virtual void endListVariables();                           /* derived name */
-    virtual void listVariable(ScriptString016bb0c0 *name);     /* derived name */
-    virtual void beginListValues();                            /* derived name */
-    virtual void endListValues(int count);                     /* derived name */
-    virtual void slot42();                                     /* derived name; not traced */
-    virtual void slot43();                                     /* derived name; not traced */
-    virtual void slot44();                                     /* derived name; not traced */
-    virtual void slot45();                                     /* derived name; not traced */
-    virtual void slot46();                                     /* derived name; not traced */
-    virtual void slot47();                                     /* derived name; not traced */
-    virtual void slot48();                                     /* derived name; not traced */
-    virtual void slot49();                                     /* derived name; not traced */
-    virtual void slot50();                                     /* derived name; not traced */
-    virtual void slot51();                                     /* derived name; not traced */
-    virtual void slot52();                                     /* derived name; not traced */
-    virtual void beginParameters();                            /* derived name */
-    virtual void endParameters();                              /* derived name */
-    virtual void parameter(ScriptString016bb0c0 *name);        /* derived name */
-    virtual void varargParameter();                            /* derived name */
-    virtual void noParameters();                               /* derived name */
-    virtual void beginFunctionBlock();                         /* derived name */
-    virtual void endFunctionBlock();                           /* derived name */
-    virtual void beginCall();                                  /* derived name */
-    virtual void slot61();                                     /* derived name; not traced */
-    virtual void slot62();                                     /* derived name; not traced */
-    virtual void slot63();                                     /* derived name; not traced */
-    virtual void slot64();                                     /* derived name; not traced */
-    virtual void slot65();                                     /* derived name; not traced */
-    virtual void slot66();                                     /* derived name; not traced */
-    virtual void slot67();                                     /* derived name; not traced */
-    virtual void slot68();                                     /* derived name; not traced */
-    virtual void slot69();                                     /* derived name; not traced */
-    virtual void slot70();                                     /* derived name; not traced */
-    virtual void slot71();                                     /* derived name; not traced */
-    virtual void slot72();                                     /* derived name; not traced */
-    virtual void slot73();                                     /* derived name; not traced */
-    virtual void beginParenthesized();                         /* derived name */
-    virtual void endParenthesized();                           /* derived name */
-    virtual void variable(ScriptString016bb0c0 *name);         /* derived name */
-    virtual void beginField();                                 /* derived name */
-    virtual void fieldName(ScriptString016bb0c0 *name);        /* derived name */
-    virtual void beginIndex();                                 /* derived name: FUN_00daaab0 */
-    virtual void endIndex();                                   /* derived name: FUN_00daaac0 */
-    virtual void beginArguments();                             /* derived name: FUN_00dab940 */
-    virtual void endArguments(int line);                       /* derived name: FUN_00dac2d0 */
-    virtual void noArguments();                                /* derived name: FUN_00dac790 */
-    virtual void tableArgument();                              /* derived name: FUN_00dac0d0 */
-    virtual void stringArgument(ScriptString016bb0c0 *string); /* derived name: FUN_00dac0e0 */
-    virtual void beginArgumentList();                          /* derived name: FUN_00dac7b0 */
-    virtual void endArgumentList();                            /* derived name: FUN_00dac910 */
-    virtual void beginFunctionBody();                          /* derived name */
-    virtual void endFunctionBody();                            /* derived name */
-    virtual void slot90();                                     /* derived name; not traced */
-    virtual void beginConstructor();                           /* derived name: FUN_00da9a30 */
-    virtual void endConstructor();                             /* derived name: FUN_00daa080 */
-    virtual void closeListField();                             /* derived name: FUN_00da9ea0 */
-    virtual void beginListField();                             /* derived name: FUN_00daa5b0 */
-    virtual void endListField();                               /* derived name: FUN_00daa6f0 */
-    virtual void beginRecordField();                           /* derived name: FUN_00daa830 */
-    virtual void endRecordField();                             /* derived name: FUN_00dab140 */
+    virtual void forVariable(ScriptString016bb0c0 *name);       /* derived name */
+    virtual void beginForStart();                               /* derived name */
+    virtual void endForStart();                                 /* derived name */
+    virtual void beginForLimit();                               /* derived name */
+    virtual void endForLimit();                                 /* derived name */
+    virtual void beginForStep();                                /* derived name */
+    virtual void endForStep();                                  /* derived name */
+    virtual void defaultForStep();                              /* derived name: no step given */
+    virtual void beginGenericFor();                             /* derived name */
+    virtual void endGenericFor();                               /* derived name */
+    virtual void beginListVariables();                          /* derived name */
+    virtual void endListVariables();                            /* derived name */
+    virtual void listVariable(ScriptString016bb0c0 *name);      /* derived name */
+    virtual void beginListValues();                             /* derived name */
+    virtual void endListValues(int count);                      /* derived name */
+    virtual void beginRepeat();                                 /* derived name */
+    virtual void endRepeat();                                   /* derived name */
+    virtual void beginRepeatBody();                             /* derived name */
+    virtual void endRepeatBody();                               /* derived name */
+    virtual void beginUntil();                                  /* derived name */
+    virtual void endUntil();                                    /* derived name */
+    virtual void beginFunctionStatement();                      /* derived name */
+    virtual void endFunctionStatement(int line);                /* derived name */
+    virtual void functionName(ScriptString016bb0c0 *name);      /* derived name */
+    virtual void functionField(ScriptString016bb0c0 *name);     /* derived name */
+    virtual void functionMethod(ScriptString016bb0c0 *name);    /* derived name */
+    virtual void beginParameters();                             /* derived name */
+    virtual void endParameters();                               /* derived name */
+    virtual void parameter(ScriptString016bb0c0 *name);         /* derived name */
+    virtual void varargParameter();                             /* derived name */
+    virtual void noParameters();                                /* derived name */
+    virtual void beginFunctionBlock();                          /* derived name */
+    virtual void endFunctionBlock();                            /* derived name */
+    virtual void beginCall();                                   /* derived name */
+    virtual void beginLocalFunction();                          /* derived name */
+    virtual void localFunctionName(ScriptString016bb0c0 *name); /* derived name */
+    virtual void endLocalFunction();                            /* derived name */
+    virtual void beginLocal();                                  /* derived name */
+    virtual void endLocal();                                    /* derived name */
+    virtual void localVariable(ScriptString016bb0c0 *name);     /* derived name */
+    virtual void beginLocalValues();                            /* derived name */
+    virtual void endLocalValues(int count);                     /* derived name */
+    virtual void noLocalValues();                               /* derived name */
+    virtual void returnNothing();                               /* derived name */
+    virtual void beginReturn();                                 /* derived name */
+    virtual void endReturn(int count);                          /* derived name */
+    virtual void breakStatement();                              /* derived name */
+    virtual void beginParenthesized();                          /* derived name */
+    virtual void endParenthesized();                            /* derived name */
+    virtual void variable(ScriptString016bb0c0 *name);          /* derived name */
+    virtual void beginField();                                  /* derived name */
+    virtual void fieldName(ScriptString016bb0c0 *name);         /* derived name */
+    virtual void beginIndex();                                  /* derived name: FUN_00daaab0 */
+    virtual void endIndex();                                    /* derived name: FUN_00daaac0 */
+    virtual void beginArguments();                              /* derived name: FUN_00dab940 */
+    virtual void endArguments(int line);                        /* derived name: FUN_00dac2d0 */
+    virtual void noArguments();                                 /* derived name: FUN_00dac790 */
+    virtual void tableArgument();                               /* derived name: FUN_00dac0d0 */
+    virtual void stringArgument(ScriptString016bb0c0 *string);  /* derived name: FUN_00dac0e0 */
+    virtual void beginArgumentList();                           /* derived name: FUN_00dac7b0 */
+    virtual void endArgumentList();                             /* derived name: FUN_00dac910 */
+    virtual void beginFunctionBody(int self, int line);         /* derived name: FUN_00dab390 */
+    virtual void endFunctionBody();                             /* derived name */
+    virtual void beginFunctionValue(); /* derived name: a function statement's, before its body */
+    virtual void beginConstructor();   /* derived name: FUN_00da9a30 */
+    virtual void endConstructor();     /* derived name: FUN_00daa080 */
+    virtual void closeListField();     /* derived name: FUN_00da9ea0 */
+    virtual void beginListField();     /* derived name: FUN_00daa5b0 */
+    virtual void endListField();       /* derived name: FUN_00daa6f0 */
+    virtual void beginRecordField();   /* derived name: FUN_00daa830 */
+    virtual void endRecordField();     /* derived name: FUN_00dab140 */
     virtual void nameKey(ScriptString016bb0c0 *name);          /* derived name: FUN_00daa910 */
     virtual void beginFieldValue();                            /* derived name: FUN_00daac00 */
     virtual void beginExpression();                            /* derived name: FUN_00da4fc0 */
@@ -143,29 +143,31 @@ class CodeGenerator016bb0c0 /* derived name */
     virtual void endTarget();                                  /* derived name: FUN_00da6c10 */
     virtual void beginValues();                                /* derived name: FUN_00da6eb0 */
     virtual void endValues(int count);                         /* derived name: FUN_00da7010 */
-    virtual void slot129();                                    /* derived name; not traced */
-    virtual void slot130();                                    /* derived name; not traced */
-    virtual void slot131();                                    /* derived name; not traced */
-    virtual void slot132();                                    /* derived name; not traced */
-    virtual void slot133();                                    /* derived name; not traced */
-    virtual void beginCondition();                             /* derived name: FUN_00da7940 */
-    virtual void endCondition();                               /* derived name: FUN_00da7a00 */
+    virtual void beginStatement();                             /* derived name */
+    virtual void endStatement();                               /* derived name */
+    virtual void beginExpressionStatement();                   /* derived name */
+    virtual void endExpressionStatement();                     /* derived name */
+    virtual void callStatement();  /* derived name: the expression statement a call */
+    virtual void beginCondition(); /* derived name: FUN_00da7940 */
+    virtual void endCondition();   /* derived name: FUN_00da7a00 */
     virtual void typedForVariable(ScriptString016bb0c0 *name,
                                   ScriptString016bb0c0 *type); /* derived name */
     virtual void typedListVariable(ScriptString016bb0c0 *name,
                                    ScriptString016bb0c0 *type); /* derived name */
     virtual void typedParameter(ScriptString016bb0c0 *name,
                                 ScriptString016bb0c0 *type); /* derived name */
-    virtual void slot139();                                  /* derived name; not traced */
-    virtual void slot140();                                  /* derived name; not traced */
-    virtual void slot141();                                  /* derived name; not traced */
-    virtual void slot142();                                  /* derived name; not traced */
-    virtual void slot143();                                  /* derived name; not traced */
-    virtual void slot144();                                  /* derived name; not traced */
-    virtual void beginMake(ScriptString016bb0c0 *name);      /* derived name: FUN_00db31d0 */
-    virtual void endMake();                                  /* derived name: FUN_00db32f0 */
-    virtual void slot147();                                  /* derived name; not traced */
-    virtual void slot148();                                  /* derived name; not traced */
+    virtual void typedLocalVariable(ScriptString016bb0c0 *name,
+                                    ScriptString016bb0c0 *type); /* derived name */
+    virtual void
+    beginStructure(ScriptString016bb0c0 *name);    /* derived name: Havok Script's hstructure */
+    virtual void proxyTable();                     /* derived name */
+    virtual void meta(ScriptString016bb0c0 *name); /* derived name */
+    virtual void member(ScriptString016bb0c0 *name, ScriptString016bb0c0 *type); /* derived name */
+    virtual void endStructure();                                                 /* derived name */
+    virtual void beginMake(ScriptString016bb0c0 *name); /* derived name: FUN_00db31d0 */
+    virtual void endMake();                             /* derived name: FUN_00db32f0 */
+    virtual void slot147();                             /* derived name; not traced */
+    virtual void slot148();                             /* derived name; not traced */
 };
 
 /* derived names: the parser's state: the reporter of its errors at +0x8
@@ -221,6 +223,7 @@ void FUN_00da27b0(Parser00d9f400 *parser, int variables);      /* derived name: 
 void FUN_00da1b80(Parser00d9f400 *parser, int self, int line); /* derived name: Lua's body */
 void FUN_00da2600(Parser00d9f400 *parser);                     /* derived name: Lua's funcargs */
 void FUN_00d9f6f0(Parser00d9f400 *parser);                     /* derived name: Lua's chunk */
+void FUN_00da0ee0(Parser00d9f400 *parser); /* derived name: Lua's test_then_block */
 void FUN_00da1080(Parser00d9f400 *parser, ScriptString016bb0c0 *name, ScriptString016bb0c0 *type,
                   int line); /* derived name: Lua's fornum */
 void FUN_00da14c0(Parser00d9f400 *parser, ScriptString016bb0c0 *name,
@@ -294,21 +297,6 @@ static inline void expression(Parser00d9f400 *parser)
     parser->code->endExpression();
 }
 
-/* derived name: Lua's explist1: expressions separated by commas, each but
- * the last put in the next register; returns their count (out of line as
- * FUN_00da1a60, inlined into forlist) */
-static inline int expressionList(Parser00d9f400 *parser)
-{
-    int n = 1;
-    expression(parser);
-    while (testNext(parser, ',')) {
-        parser->code->toNextRegister();
-        expression(parser);
-        ++n;
-    }
-    return n;
-}
-
 /* derived name: Lua's exp1 */
 static inline void exp1(Parser00d9f400 *parser)
 {
@@ -317,15 +305,29 @@ static inline void exp1(Parser00d9f400 *parser)
     parser->code->endExp1();
 }
 
+/* derived name: Lua's block: a chunk in a scope of the code generator */
+static inline void block(Parser00d9f400 *parser)
+{
+    parser->code->enterBlock(0);
+    FUN_00d9f6f0(parser);
+    parser->code->leaveBlock();
+}
+
+/* derived name: Lua's cond */
+static inline void condition(Parser00d9f400 *parser)
+{
+    parser->code->beginCondition();
+    expression(parser);
+    parser->code->endCondition();
+}
+
 /* derived name: Lua's forbody: "do", then the loop's block */
 static inline void forBody(Parser00d9f400 *parser)
 {
     parser->code->beginForBody();
     checkNext(parser, 0x400003);
     parser->code->prepareForBody();
-    parser->code->enterBlock(0);
-    FUN_00d9f6f0(parser);
-    parser->code->leaveBlock();
+    block(parser);
     parser->code->endForBody();
 }
 
