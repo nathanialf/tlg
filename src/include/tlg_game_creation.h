@@ -69,10 +69,12 @@ class Lock059458a4 /* derived name */
 
 extern Lock059458a4 D_59458a4;
 
-/* derived name: the type's record a creator leaves for Object016b9108's
- * constructor, which takes it and clears it and the lock (`mov rax,
- * [0x57ca3d0]; mov [0x59458a8], rax` at 0x2189a0) */
-struct Type059458a8; /* derived name; not traced */
+/* derived name: the type a creator leaves for Object016b9108's
+ * constructor, which takes it as the object's type (+0x18) and clears it
+ * and the lock (`mov rax, [0x57ca3d0]; mov [0x59458a8], rax` at 0x2189a0;
+ * the constructor's `mov r15, [0x59458a8]` at 0xcb6375 and `mov [rbx+0x18],
+ * r15` at 0xcb63d8): the record is the type itself */
+typedef Type00503fb0 Type059458a8;
 extern Type059458a8 *D_59458a8;
 
 #endif

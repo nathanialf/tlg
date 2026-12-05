@@ -21,15 +21,9 @@ static inline Name nameOf(const char *string)
 }
 
 /* FUN_00fe9ad0 */
-// NONMATCHING: the base empties the array through the out-of-line clear(5)
-// (FUN_01344d90), then stores the count and constructs the five names; the
-// build inlines resize's own emptying (402 bytes against 370). resize written
-// as clear(size) and the tail gives the call but breaks seven matched rows
-// that read the owner before the block (FUN_013d92a0, FUN_013e5560, ...:
-// round 675D), and the pre-screen inlines clear (its only caller there)
 GoalNames00fe9ad0::GoalNames00fe9ad0()
 {
-    resize(5);
+    setSize(5);
     for (int i = 0; i < 5; ++i)
-        (*this)[D_16c2a90[i].slot] = nameOf(D_16c2a90[i].string);
+        at(D_16c2a90[i].slot) = nameOf(D_16c2a90[i].string);
 }

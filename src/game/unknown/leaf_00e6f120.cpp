@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00e6f120: the Names array's add (FUN_01344a20) is inlined where the base calls it (tlg_game_array.h append's open cost question), and the loop is unswitched on `deep` differently. */
+/* NONMATCHING FUN_00e6f120: 33/160 in the module, 573 bytes against 525: the Names array's add is a call as the base's since round 755E (tlg_game_array.h's end); the loop is unswitched on `deep` differently. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"

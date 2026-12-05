@@ -9,12 +9,15 @@
  * index (appended at the count, FUN_01344a20), 2 appends it, 3 appends it
  * unless an element equals it. An index outside the array changes nothing.
  * FUN_01348360 and FUN_013a6f60 call it. */
-// NONMATCHING: 48/324, 1243 bytes against 876 (round 613D). The base keeps add a call (FUN_01344a20, one tail
-// call shared by cases 1 and 2); the build inlines it at stage 1 (cost 200 over Names, tlg_game_array.h's append
-// note: the same open question as FUN_0134cea0). insert and addUnique are inlined in both
+// NONMATCHING: 67/241 single-file, 882 bytes against 876 (round 755E: add and clear(size) over Names are calls,
+// tlg_game_array.h's end; the count read once at the top). The base keeps the count's load in the entry block
+// before the range check (`mov eax, [r15+8]; cmp edx, 6; mov r12d, eax; ja`), addUnique's slot index in r12 from
+// that copy; the build's load is sunk into the jump table's block (MachineSink: no use on the default edge).
+// insert and addUnique are inlined in both
 void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
                   int index) /* derived name */
 {
+    const int count = names->size();
     switch (operation) {
     case -3:
         names->clear(0);
@@ -26,11 +29,11 @@ void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
         break;
     }
     case -1:
-        if (index >= 0 && index < (int)names->size())
+        if (index >= 0 && index < count)
             names->removeAt(index);
         break;
     case 0:
-        if (index >= 0 && index < (int)names->size())
+        if (index >= 0 && index < count)
             names->at(index) = name;
         break;
     case 1:

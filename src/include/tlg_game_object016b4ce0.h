@@ -195,11 +195,22 @@ class Object016b4ce0 /* derived name */
      * [r12+0xc8]` before `setg dl` at 0xb161e5) */
     void setCount(Entry016b4ce0 *entry, int count, bool marked); /* derived name */
 
+    /* the name added to the names whose entries fade (+0xc0) unless it is
+     * held at +0xd8; the first one fades the entries of the array at +0x80
+     * over the time and marks the fade active (below; held in line by
+     * FUN_00875600 and by FUN_00b61f90 with 0.5) */
+    void fadeOut(const Name &name, float time); /* derived name */
+
     /* the level entries are shown from (+0x110) */
     int level() const /* derived name */
     {
         return level110;
     }
+
+    /* 0xb127e0: the guide emptied: its entries hidden, its arrays released,
+     * the flags of the guide's conditions cleared and the fade's names
+     * emptied (leaf_00b127e0.cpp) */
+    friend void FUN_00b127e0(Object016b4ce0 *self, bool stopping);
 
     /* 0x13907f0: an entry shown or hidden (leaf_013907f0.cpp) */
     friend void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
@@ -290,8 +301,29 @@ inline void Object016b4ce0::setCount(Entry016b4ce0 *entry, int count, bool marke
         entry->state10 = 5;
 }
 
-/* derived name: called with 1 by stop(); not traced */
-void FUN_00b127e0(Object016b4ce0 *self, int unknown);
+/* the ignored names searched first (`test ecx, ecx; jns` at 0xb6205f), the
+ * entries indexed through at(int) under an unsigned counter (`movsxd rbx,
+ * ebx` at 0xb62087) */
+inline void Object016b4ce0::fadeOut(const Name &name, float time)
+{
+    if (fadeB8.ignored.indexOf(name) >= 0)
+        return;
+    if (fadeB8.active == 0) {
+        for (unsigned i = 0; i < array80.size(); ++i)
+            FUN_00b1aad0(Entry016b4ce0::of(array80.at(i).get()), false, time);
+        fadeB8.active = 1;
+    }
+    fadeB8.names.add(name);
+}
+
+/* derived name: the guide emptied (leaf_00b127e0.cpp), with true by stop()
+ * and false by the constructor */
+void FUN_00b127e0(Object016b4ce0 *self, bool stopping);
+
+/* derived name: the guide's entries hidden (not written; `test r14b, r14b`
+ * on its flag at 0xb13094); Guide_Reset (leaf_00875d70.cpp) calls it with
+ * false */
+void FUN_00b12fd0(Object016b4ce0 *self, bool stopping);
 
 /* derived name: a counted reference another thread may replace, emptied by
  * stop(); its readers are not traced */

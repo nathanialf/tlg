@@ -5,10 +5,11 @@
  * pointer at 0x16b7aa8), no storing constructor listed. The argument's type
  * and the return type are not traced. Class and method unknown. */
 struct Object00be60e0;
+struct Object00be60f0; /* leaf_00be60f0.cpp */
 
-void FUN_00be60f0(void *argument); /* derived name */
+void FUN_00be60f0(Object00be60f0 *object); /* derived name */
 
 void FUN_00be60e0(Object00be60e0 *self, void *argument) /* derived name */
 {
-    FUN_00be60f0(argument);
+    FUN_00be60f0(static_cast<Object00be60f0 *>(argument));
 }

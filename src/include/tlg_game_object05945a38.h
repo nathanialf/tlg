@@ -67,7 +67,15 @@ struct Object05945a38 { /* derived name */
     TypeEntry05945a38 *types[0x200]; /* +0x0 */
     u8 unknown1000[0x20];
     int count; /* +0x1020: the objects of every type (the script's "Count", FUN_00e76460) */
-    u8 unknown1024[0x201028 - 0x1024];
+    /* +0x1024: while set, every object made is also kept by a list of
+     * references: the calling thread's (D_16dc0a0, FUN_00cbd1a0) on a thread
+     * whose flag D_16dc098 is set, else `released` below (Object016b9108's
+     * constructor, 0xcb63ef to 0xcb6431) */
+    int keepMade; /* derived name */
+    /* +0x1028: a flag for each index of the name table at 0x17ac870 (its
+     * 0x200000 entries), tested before the entry's object is read
+     * (FUN_00cbce00: `cmp byte [r15+rbx+0x1028], 0`) */
+    bool named1028[0x200000];
     RecursiveLock05945a38 lock201028; /* +0x201028 */
     /* +0x201040: the objects whose last reference was dropped on a thread
      * that does not destroy them, appended under the list's lock while the
@@ -83,6 +91,16 @@ struct Object05945a38 { /* derived name */
 };
 
 extern Object05945a38 *D_5945a38;
+
+/* the calling thread's list of the objects made while the registry's word at
+ * +0x1024 is set (tp -48, the thread-local the GOT slot at 0x16d8128 names;
+ * FUN_00cbd1a0 reads it again after its lock is taken and at the unlock) */
+extern __thread Array01343a80<Ref00503fb0<Object016b9108>> *D_16dc0a0; /* derived name */
+
+/* keeps a reference to the object in the calling thread's list when `keep`
+ * is set (the registry's word at +0x1024: Object016b9108's constructor
+ * passes it, a tail call at 0xcb6425) */
+void FUN_00cbd1a0(int keep, Object016b9108 *object); /* derived name */
 
 /* the object of a type under a name. A name that already names an object
  * this thread may use: with mode 1 the object gives its name up

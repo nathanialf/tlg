@@ -12,7 +12,8 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
  * negative, the fourth, when given, the value the first name is chosen by),
  * pushed; with the names collected also a list of their strings, a table
  * from 1: 2 results, else 1 */
-// NONMATCHING: 76 of 256 instructions against 246 (round 622D): the names' clear(16) is inlined here (the array a frame object, so its loads
+// NONMATCHING: round 755E: clear(16) over Names is a call now (tlg_game_array.h's end), 80/248 in the module,
+// 1099 bytes against 1104. Round 622D (76 of 256): the names' clear(16) was inlined here (the array a frame object, so its loads
 // and stores are free to the inliner) where the base calls FUN_01344d90; its own unit (the names' release loop
 // indexed, `inc ebx; cmp; jb`, as when FUN_002e1b30 is not seen at the unit stage) and the walk after the four
 // values in the frame are the base's; then the registers

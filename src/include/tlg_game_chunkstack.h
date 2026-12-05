@@ -15,7 +15,7 @@ void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
  * (the expressions' stack of tlg_game_compiler00da5b20.h is one, written
  * out there). The constructors (FUN_00db4100: the first chunk's start at
  * itself, the first and current chunk and the next free element at it, a
- * capacity of N) are not written. The destructor runs the elements'
+ * capacity of N) are the one below, written in FUN_00db4100's unit. The destructor runs the elements'
  * destructors from the first chunk's start up to the next free element
  * (none when the stack is empty: `cmp [top], 0`), for elements that have
  * one (the stacks of plain entries and items keep no walk, the records'

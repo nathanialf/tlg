@@ -115,6 +115,10 @@ class TreeNode0147ba30 /* derived name */
  * released */
 TreeNode0147ba30::~TreeNode0147ba30() {}
 
+/* derived name: rotated by the inverse of the rotation, in place
+ * (leaf_0135b050.cpp) */
+const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
+
 // NONMATCHING: the node's copy constructor (FUN_0147ef10 in the base, the
 // children's copy inlined into it and a call to itself per child) is inlined
 // here and calls the children's copy: in stage 1 the inliner takes the call
@@ -124,9 +128,6 @@ TreeNode0147ba30::~TreeNode0147ba30() {}
 // yet)
 /* FUN_0147b970: a copy of a node appended to a node array, its index returned */
 template unsigned Array05943280<TreeNode0147ba30>::add(const TreeNode0147ba30 &);
-/* derived name: rotated by the inverse of the rotation, in place (its
- * definition is not written; leaf_00ff5c30.cpp declares it the same way) */
-const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
 
 /* derived names: the fade's target entry of a joint, its position (+0x50)
  * and rotation (+0x60) computed from the model's pose on first use, the

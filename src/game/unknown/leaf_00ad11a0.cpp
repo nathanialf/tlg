@@ -175,6 +175,16 @@ void FUN_00ad1870(
         markerComponent(event);
 }
 
+/* the event's second name added to the component's names at +0xd8 (the
+ * array's add, a tail call) */
+void FUN_00ad06d0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event))
+            static_cast<Component057d4a68 *>(component)->namesd8.add(event->unknown14);
+    }
+}
+
 void FUN_00ace1a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureVolume.enter" */
 {
     if (event) {

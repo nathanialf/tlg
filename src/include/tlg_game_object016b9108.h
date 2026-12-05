@@ -43,8 +43,8 @@ class Counted00c14bc0 /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b9108
  * (config/vtables.derived.base.txt; no type info or string names it). Its
- * constructor at 0xcb6310 (not written; FUN_00cb6310 in the comments of the
- * files written before its row was named) takes the object's name by
+ * constructor at 0xcb6310 (leaf_00cb65f0.cpp; FUN_00cb6310 in the comments of
+ * the files written before its row was named) takes the object's name by
  * reference and is called by the creators of the derived classes
  * (FUN_00206b60 and on) after they allocate the object and take the lock at
  * 0x59458a4: it zeroes the fields, keeps bit 6 of the flags, assigns the

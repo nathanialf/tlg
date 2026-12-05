@@ -214,6 +214,14 @@ struct World05938c40 { /* derived name */
  * one in it, FUN_008191e0) */
 struct ScriptFunctions05938c40; /* derived name */
 
+struct lua_State;
+
+/* derived names: the script functions' registry at +0x40 of the object the
+ * pointer at 0x5938c40 holds: a C function registered under its name with
+ * its description, or none (null: FUN_00a27090's nine) */
+void FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name,
+                  int (*function)(lua_State *), const char *description); /* derived name */
+
 /* derived name: the links between objects by name, the dispatcher of
  * three-name messages (FUN_00c63970 takes a link out, tlg_game_links00c63970.h;
  * FUN_00c644d0 hands a message to the receivers of its first two names,
@@ -266,12 +274,22 @@ struct Object00c68570 : Object016b9108 {};
  * 0xc69f24, the new pointer first); not traced */
 struct Slot05938c40_38 : Object016b9108 {};
 
+/* derived names: the classes of the objects it holds at +0x38 and +0x50,
+ * each over the root (FUN_00c92730 sets counted references to them, `cmp
+ * rcx, rbx` after each exchange, the new pointer first); not traced */
+struct Object05938c40_38_38 : Object016b9108 {};
+
+struct Object05938c40_38_50 : Object016b9108 {};
+
 /* derived names: what the game holds at +0x38 */
 struct Object05938c40_38 { /* derived name */
     u8 unknown0[0x20];
     Slot05938c40_38 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
-    Object00c68570 *unknown30; /* +0x30 */
+    Object00c68570 *unknown30;       /* +0x30 */
+    Object05938c40_38_38 *unknown38; /* +0x38 */
+    u8 unknown40[0x10];
+    Object05938c40_38_50 *unknown50; /* +0x50 */
 };
 
 struct Object05938c40 { /* derived name */

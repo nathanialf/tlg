@@ -51,8 +51,8 @@ struct Owner008b6090 { /* derived name */
  * its object go keeping the object's name, each group's names are made its
  * values' names again and the values let go; then the owner's reference is
  * emptied */
-// NONMATCHING: 17/298 in the module, 1165 bytes against 733: the build inlines
-// more than the base from the first group loop on. Not traced.
+// NONMATCHING: 15/252 in the module, 973 bytes against 733 (round 755E, with add and clear(size) over Names
+// calls; 1165 before): the build inlines more than the base from the first group loop on. Not traced.
 void FUN_008b6090(Owner008b6090 *owner) /* derived name */
 {
     Object008b6090 *object = owner->object98.get();

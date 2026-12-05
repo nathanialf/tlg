@@ -121,13 +121,6 @@ Object016ae890::~Object016ae890()
     FUN_008193f0();
 }
 
-/* derived names: the script functions' registry at +0x40 of the object the
- * pointer at 0x5938c40 holds: a C function registered under its name with
- * its description (the first two of the creator's arguments read from
- * .rodata strings, `lea rsi` and `lea rcx`) */
-void FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name,
-                  int (*function)(lua_State *), const char *description); /* derived name */
-
 int FUN_008196e0(lua_State *state); /* derived name: "FindGameObject" */
 int FUN_00819b40(lua_State *state); /* derived name: "GetNumGameObject" */
 

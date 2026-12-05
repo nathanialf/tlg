@@ -44,3 +44,10 @@ bool FUN_00b10250() /* derived name */
     }
     return false;
 }
+
+/* derived name: the flag cleared, by the guide's reset (FUN_00b127e0, which
+ * holds it in line at 0xb1294f; no copy of its own in the base) */
+void clearFlag58325eb() /* derived name */
+{
+    D_58325eb = false;
+}

@@ -27,6 +27,10 @@ class Object016b6b30 /* derived name */
      * spells; not traced */
     void FUN_00b611a0(); /* derived name */
 
+    /* 0xb61f90: the guide's entry of the name at +0x48e00 counted down and
+     * hidden, "SpellSystem" faded out, the name let go (leaf_00b61f90.cpp) */
+    void finishGuide(); /* derived name */
+
   private:
     u8 unknown8[0x78];
     Array01343a80<u32> values80;         /* +0x80 */

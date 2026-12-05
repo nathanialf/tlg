@@ -84,3 +84,13 @@ bool FUN_00b10660() /* derived name */
     }
     return false;
 }
+
+/* derived name: the three flags cleared, the last first, by the guide's reset
+ * (FUN_00b127e0, which holds it in line at 0xb12956 to 0xb12964; no copy of
+ * its own in the base) */
+void clearFlags583260c() /* derived name */
+{
+    D_583260e = false;
+    D_583260d = false;
+    D_583260c = false;
+}

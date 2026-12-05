@@ -128,14 +128,7 @@ template <class T> class Array05943280 /* derived name */
      * and returns the new element's index (FUN_013dfb60: the old count kept
      * in r15d across the growth and the element's out-of-line copy
      * constructor, then returned) */
-    unsigned add(const T &value) /* derived name */
-    {
-        unsigned index = count++;
-        if (count > capacity)
-            grow(count);
-        new (&data[index]) T(value);
-        return index;
-    }
+    unsigned add(const T &value); /* derived name */
 
     /* appends a default element, growing the block first when it is full,
      * and returns its index (FUN_00ea4bf0: the old count kept in r14d, the
@@ -174,8 +167,8 @@ template <class T> class Array05943280 /* derived name */
      * calling FUN_01344a20, FUN_013a6db0 calling FUN_0138e360): the
      * reference's copy raises its count out of line (tlg_game_node.h's
      * raiseReference), which makes the append cost 225 at stage 1, the
-     * threshold; over Names the build still inlines it (cost 200) and
-     * FUN_0134cea0 is not claimed. */
+     * threshold; over Names the append (cost 200) is compiled in its own
+     * unit and declared for every other (the end of this file). */
     void append(const Array05943280 &other) /* derived name */
     {
         reserve(count + other.count);
@@ -308,6 +301,23 @@ template <class T> class Array05943280 /* derived name */
         }
     }
 
+    /* the array emptied with a capacity of `size` exactly (clear(size)),
+     * then, for a size that is not zero, the count stored and the elements
+     * default-constructed one by one, the count read again at each: where
+     * resize() empties the array itself, this one calls the emptying, so
+     * over Names it is the out-of-line FUN_01344d90 (FUN_00fe9ad0 and
+     * FUN_012561a0: `mov esi, 5; call 0x1344d90; mov dword [r14+8], 5`, then
+     * the constructors' loop) */
+    void setSize(unsigned size) /* derived name */
+    {
+        clear(size);
+        if (size) {
+            count = size;
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) T;
+        }
+    }
+
     /* empties the array and makes the capacity `size` exactly: the elements
      * destroyed first to last, the array and the count read again at each
      * one, the count cleared, then the block reallocated where the capacity
@@ -319,17 +329,7 @@ template <class T> class Array05943280 /* derived name */
      * instantiation passes 0, the link folds the 0 in and drops the argument:
      * FUN_00f2b550, called with no size by seven table functions
      * (FUN_00f27820). */
-    void clear(unsigned size)
-    {
-        for (unsigned i = 0; i < count; ++i)
-            data[i].~T();
-        count = 0;
-        if (capacity != size) {
-            capacity = size;
-            data = static_cast<T *>(
-                reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
-        }
-    }
+    void clear(unsigned size);
 
     T &operator[](unsigned index)
     {
@@ -594,5 +594,36 @@ template <class T> class Array05943280 /* derived name */
     unsigned capacity;  /* +0xc */
     unsigned allocator; /* +0x10 */
 };
+
+/* Defined outside the class: not inline, so a unit that names an explicit
+ * instantiation declaration of one of them below calls it. */
+template <class T> unsigned Array05943280<T>::add(const T &value)
+{
+    unsigned index = count++;
+    if (count > capacity)
+        grow(count);
+    new (&data[index]) T(value);
+    return index;
+}
+
+template <class T> void Array05943280<T>::clear(unsigned size)
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~T();
+    count = 0;
+    if (capacity != size) {
+        capacity = size;
+        data = static_cast<T *>(
+            reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
+    }
+}
+
+/* The arrays of Names: their append and their emptying are compiled once,
+ * in their own units (FUN_01344a20, FUN_01344d90), and called everywhere
+ * else: about 100 functions of the base call FUN_01344a20 and none holds
+ * it in line (FUN_0134cea0's append, FUN_00464d20's copy). */
+class Name;
+extern template unsigned Array05943280<Name>::add(const Name &);
+extern template void Array05943280<Name>::clear(unsigned);
 
 #endif
