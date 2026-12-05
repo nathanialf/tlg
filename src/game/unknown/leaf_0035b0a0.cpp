@@ -5,10 +5,9 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object016a8910.h"
 
-/* derived name: the record of the class's type, left for Object016b9108's
- * constructor (`mov rax, [0x57cf0c8]; mov [0x59458a8], rax` before the
- * constructor's call) */
-extern Type059458a8 *D_57cf0c8;
+/* the class's type (D_57cf0c8, tlg_game_object016a8910.h) is the record
+ * left for Object016b9108's constructor (`mov rax, [0x57cf0c8]; mov
+ * [0x59458a8], rax` before the constructor's call) */
 
 /* derived name: the creator of Object016a8910, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x260 bytes are
@@ -19,6 +18,6 @@ Object016b85e0 *FUN_0035b0a0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a8910));
     D_59458a4.lock();
-    D_59458a8 = D_57cf0c8;
+    D_59458a8 = reinterpret_cast<Type059458a8 *>(D_57cf0c8);
     return new (memory) Object016a8910(name);
 }

@@ -11,9 +11,10 @@
  * which the scheduler after register allocation does only for a load and a
  * store whose objects are both identified (ScheduleDAGInstrs.cpp,
  * getUnderlyingObjectsForInstr: an argument is one when it is noalias). */
-void FUN_01327490(u32 *__restrict out, const u32 *__restrict in,
+void FUN_01327490(u32 *__restrict out, const float *__restrict values,
                   const Format01327490 *format) /* derived name */
 {
+    const u32 *in = reinterpret_cast<const u32 *>(values); /* unsigned values in the four */
     for (int i = 0; i < 4; ++i) {
         u32 largest = (1ull << format->bits[i]) - 1;
         u32 value = largest < in[i] ? largest : in[i];

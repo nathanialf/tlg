@@ -39,4 +39,6 @@ class Object016aea40 : public Object016b85e0 /* derived name */
     Ref00503fb0<Object016b9108> held240; /* +0x240 */
 };
 
+extern Type00503fb0 *D_581b928; /* derived name: the type of Object016aea40 */
+
 #endif

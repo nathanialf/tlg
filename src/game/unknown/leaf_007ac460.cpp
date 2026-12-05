@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_object0134f620.h"
-#include "tlg_game_object00d157e0.h"
+#include "tlg_game_object016ba058.h"
 
 /* derived names: the complete destructor of the class whose vtable is at
  * 0x16ade58 (config/vtables.derived.base.txt; stored also by FUN_007a6f20):
@@ -9,18 +9,17 @@
  * +0x58 (which frees the pointers in the array at +0x0 of that member counted
  * by the int at +0x8), written as a free function on that record, and runs
  * its base's destructor FUN_00d157e0 as a tail call. FUN_007ac490, slot 1, is
- * the deleting one. FUN_00d157e0 stores its own class's vtable (0x16ba058,
- * unnamed) first and another after it: the base destructor, its row named
- * for it (D15). The destructor is the class's key function, so this file
+ * the deleting one. FUN_00d157e0 is Object016ba058's destructor
+ * (tlg_game_object016ba058.h). The destructor is the class's key function, so this file
  * emits the vtable. */
 
-class Object007ac460 : public Object00d157e0 /* derived name */
+class Object007ac460 : public Object016ba058 /* derived name */
 {
   public:
     virtual ~Object007ac460();
 
   private:
-    u8 unknown8[0x50];
+    u8 unknown48[0x10];
     Object0134f620 unknown58; /* +0x58 */
 };
 

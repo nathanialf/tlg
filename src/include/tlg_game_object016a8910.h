@@ -30,4 +30,6 @@ class Object016a8910 : public Object016aea40 /* derived name */
     int unknown250;   /* +0x250: 0 from the constructor */
 };
 
+extern Type00503fb0 *D_57cf0c8; /* derived name: the type of Object016a8910 */
+
 #endif

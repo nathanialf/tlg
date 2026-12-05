@@ -6,6 +6,7 @@
 
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 
 /* derived names: the class whose vtable is at 0x16cd348
@@ -36,8 +37,9 @@ class Object016cd348 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     /* +0x28: an array, released by the destructor (`mov rax, [rbx+0x28];
      * ... cmp ecx, 0xa`); 32-bit elements, as the class over it makes 64
-     * of (0x991430) */
-    Array05943280<u32> values28;
+     * of (0x991430); the lock word at +0x3c made free after the owner's
+     * index (0xe5b79c, 0x991483) */
+    Array01343a80<u32> values28;
     void *unknown40; /* +0x40: not traced */
 };
 
@@ -46,9 +48,10 @@ class Object016cd348 : public Object016b9108 /* derived name */
  * FUN_00991670), derived from Object016cd348: slot 5 is its own, the
  * others the base's. 0x68 bytes (`mov
  * edi, 0x68` before operator new in its creator FUN_009912d0). Its
- * constructor 0x991430 is out of line (stores both vtables) and not
- * written; its destructor is
- * FUN_00991560 (leaf_00991560.cpp). The rest is not traced. */
+ * constructor 0x991430 and its destructor FUN_00991560 are in
+ * leaf_00991560.cpp. The field names are the type registration's (the
+ * records before the creator's registration call). The rest is not
+ * traced. */
 class Object016b1738 : public Object016cd348 /* derived name */
 {
   public:
@@ -60,15 +63,17 @@ class Object016b1738 : public Object016cd348 /* derived name */
     virtual Array05943280<u32> *values(); /* derived name */
 
   private:
-    u8 unknown48[0x8];
-    /* +0x50: an array of 64 values made 0 by the constructor (0x991430:
+    u32 flag; /* +0x48: "flag", 0 from the constructor */
+    u8 unknown4c[0x4];
+    /* +0x50: "data", an array of 64 values made 0 by the constructor (0x991430:
      * an array's fields, the capacity made 64 exactly, then each element
      * cleared), released by the destructor (`mov rax, [rbx+0x50]; ... cmp
      * ecx, 0xa`). Slot 5 returns its address as the base's returns its
      * array's. Its elements have no destructor, so its block goes back
      * through FUN_00ebf3f0 at the unit stage (tlg_game_array.h) and the
-     * deleting destructor FUN_00991670 holds the complete one. */
-    Array05943280<u32> values50;
+     * deleting destructor FUN_00991670 holds the complete one. The lock
+     * word at +0x64 is made free after the owner's index (0x9914ba). */
+    Array01343a80<u32> values50;
 };
 
 #endif

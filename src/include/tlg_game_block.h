@@ -44,6 +44,16 @@ extern Owner05943280 *D_5943280[];
 
 extern __thread Owner05943280 *D_16dc090; /* derived name: the calling thread's heap */
 
+/* derived name: the index of the calling thread's heap in the table, 0 when
+ * the thread has none: what a new array keeps as its owner. Defined out of
+ * line (leaf_0139e0d0.cpp, with the thread's heap): each unit calls it and
+ * the link inlines it, so the branch on the heap is not in a unit's blocks
+ * when its vectoriser groups the stores (round 728E: Object016cdce0's
+ * constructor 0x9b6090 and Object016c03f8's 0xfe1e30 split their floats
+ * where SLP's chunks of 16 stores fall with the arrays' stores in one
+ * block) */
+unsigned currentHeapIndex();
+
 /* derived names: the calling thread's heap (the table's first when the
  * thread has none yet, kept from then on) replaced by another for a scope,
  * put back when the scope ends (FUN_00301db0 and FUN_003fcfb0: the new heap

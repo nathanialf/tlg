@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 
 struct Source0042dbe0; /* derived name */
 
@@ -43,8 +44,6 @@ struct Object0042dbe0 /* derived name */
     u8 unknown138[0xa4];
     float jumpSpeed; /* +0x1dc: derived name, after its debug text */
 };
-
-void FUN_002054d0(Target0042dbe0 **slot, Source0042dbe0 *source, int flag); /* derived name */
 
 /* the slot at +0x108 filled from the pointer at +0x28 (leaf_0042dbe0.cpp) */
 void FUN_0042dbe0(Object0042dbe0 *self); /* derived name */

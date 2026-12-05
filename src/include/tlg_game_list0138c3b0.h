@@ -5,17 +5,24 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 
 /* derived names: a list FUN_0138c3b0 empties, its first entry at +0x8
  * (`mov r14, [rdi+8]; test r14, r14`) and a block-only array at +0x18,
  * whose block its destructor gives back (0x844873, the list at +0x98 of
- * Object016aeed0); not traced further */
+ * Object016aeed0); not traced further. Made empty by Object016aeed0's
+ * constructor (0x844440 to 0x8444cc): the words cleared, the array's lock
+ * word at +0x2c made free after its owner's index. */
 struct List0138c3b0 { /* derived name */
-    u8 unknown0[0x8];
-    void *first8; /* +0x8 */
-    u8 unknown10[0x8];
-    Array05943280<void *> block18; /* +0x18: its elements not traced */
-    u8 unknown30[0x8];
+
+    List0138c3b0() : unknown0(0), first8(0), unknown10(0), unknown30(0), unknown34(0) {}
+
+    void *unknown0;                /* +0x0: null when made; not traced */
+    void *first8;                  /* +0x8 */
+    void *unknown10;               /* +0x10: null when made; not traced */
+    Array01343a80<void *> block18; /* +0x18: its elements not traced */
+    int unknown30;                 /* +0x30: 0 when made; not traced */
+    int unknown34;                 /* +0x34: 0 when made; not traced */
 };
 
 void FUN_0138c3b0(List0138c3b0 *list); /* derived name: not traced */

@@ -7,5 +7,5 @@
  * key function, so this file emits the vtable. */
 Object016aa220::~Object016aa220()
 {
-    held50.clear();
+    SoldierTarget.clear();
 }

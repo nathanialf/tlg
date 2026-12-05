@@ -14,8 +14,8 @@
 // register allocation split, one live range).
 Object016a9990::~Object016a9990()
 {
-    heldb8.clear();
-    heldc0.clear();
+    referenceb8.clear();
+    referencec0.clear();
     if (blockc8) {
         FUN_00ebf3f0(blockc8);
         blockc8 = 0;

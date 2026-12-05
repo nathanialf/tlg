@@ -11,7 +11,8 @@
 void FUN_0042dbe0(Object0042dbe0 *self) /* derived name */
 {
     if (self->unknown28 && !self->unknown108) {
-        FUN_002054d0(&self->unknown108, self->unknown28, 0);
+        FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&self->unknown108),
+                     reinterpret_cast<Object016b9108 *>(self->unknown28), 0);
         if (self->unknown108)
             self->unknown108->flags100 &= ~2;
     }

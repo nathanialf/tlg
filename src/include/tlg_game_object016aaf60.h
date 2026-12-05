@@ -4,22 +4,26 @@
 #define TLG_GAME_OBJECT016AAF60_H
 
 #include "tlg_game_name.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016aae78.h"
+#include "tlg_game_object016aaee8.h"
+#include "tlg_game_object016c7948.h"
 
 /* derived names: the class whose vtable is at 0x16aaf60
  * (config/vtables.derived.base.txt, stored by FUN_00510130), 0x2a0 bytes
  * (`mov edi, 0x2a0` before operator new in its creator FUN_0050bc40),
- * derived from Object016b9108 (its creator leaves the type's record for
- * that constructor); the classes between are not traced. Its constructor
- * FUN_00510130 is not written, and its fields are not traced. */
-class Object016aaf60 : public Object016b9108 /* derived name */
+ * derived from Object016c7948 (its vtable stored first by the constructor,
+ * that class's constructor inlined). Its constructor (leaf_00510300.cpp)
+ * stores its own three types over the base's: the graph's, its nodes'
+ * (Object016aae78) and its edges' (Object016aaee8), the same three its slot
+ * 10 FUN_00510330 stores. Its complete destructor's body is empty
+ * (leaf_00510300.cpp, the class's key function). No fields of its own. */
+class Object016aaf60 : public Object016c7948 /* derived name */
 {
   public:
     Object016aaf60(const Name &name); /* FUN_00510130 */
     virtual ~Object016aaf60();
-
-  private:
-    u8 unknown24[0x27c];
 };
+
+extern Type00503fb0 *D_57da758; /* derived name: the type of Object016aaf60 */
 
 #endif

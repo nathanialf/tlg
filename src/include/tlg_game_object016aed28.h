@@ -7,6 +7,7 @@
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -23,21 +24,44 @@ struct Entry016aed28 { /* derived name */
 };
 
 /* derived names: 8 bytes copied as one, alignment 4 (FUN_0134a530: `mov
- * rax, [rsi]`); type not traced */
+ * rax, [rsi]`): the type registration's "Color" of the class below (kind
+ * 9): a colour word and a float, made (0xffffffff, 1) by default (0x83dd23)
+ * and set (0xffc0c0c0, 1) field by field by the class's constructor (the
+ * word a store of its own, the float in one vector with the three floats
+ * after it, 0x83dd9a) */
 struct Value0134a530 { /* derived name */
-    u8 unknown0[8];
+
+    Value0134a530() : color(0xffffffff), scale(1.0f) {}
+
+    u32 color;   /* +0x0 */
+    float scale; /* +0x4 */
+};
+
+/* derived names: the two ends of a link, a class between the scene node and
+ * Object016aed28: its constructor clears both before Object016aed28's vptr
+ * is stored (0x83dcdb, cookbook 43, 2181); no vtable of its own is known
+ * (its vptr store is dead where it is built) */
+class LinkEnds016aed28 : public Object016b85e0 /* derived name */
+{
+  public:
+    LinkEnds016aed28(const Name &name) : Object016b85e0(name), end238(0), end240(0) {}
+
+    void *end238; /* +0x238: one end of the link (FUN_00823d60) */
+    void *end240; /* +0x240: the other end */
 };
 
 /* derived names: the class whose vtable is at 0x16aed28
  * (config/vtables.derived.base.txt, stored by its constructor FUN_0083dcb0,
  * which its factory FUN_0083da00 calls on 0x580 bytes, and by its complete
- * destructor FUN_0083df00), over the scene node Object016b85e0: its own
- * fields start at +0x238. Slots 3 to 9 but 8 and 9 are the node's; slots 15
+ * destructor FUN_0083df00), over the scene node Object016b85e0 and the
+ * link's two ends at +0x238: its own fields start at +0x248. Slots 3 to 9 but 8 and 9 are the node's; slots 15
  * to 42 are accessors the link placed with the inline functions at
  * 0x134a3b0 to 0x134a6e0, each slot of the sixteen classes derived from it
  * (0x16a7a50, 0x16a8260, 0x16ac218, 0x16ac3a8 and others). The destructor is
- * the key function: leaf_0083df00.cpp emits the vtable. */
-class Object016aed28 : public Object016b85e0 /* derived name */
+ * the key function: leaf_0083df00.cpp emits the vtable and holds the
+ * constructor. The registration's names (the records before the factory's
+ * registration call) are noted at their fields. */
+class Object016aed28 : public LinkEnds016aed28 /* derived name */
 {
   public:
     Object016aed28(const Name &name); /* FUN_0083dcb0 */
@@ -108,8 +132,6 @@ class Object016aed28 : public Object016b85e0 /* derived name */
             contacts[i] = 0;
     }
 
-    void *end238; /* +0x238: one end of the link (FUN_00823d60) */
-    void *end240; /* +0x240: the other end */
     u8 unknown248[0x8];
     float contacts[16];                 /* +0x250 */
     Ref00503fb0<Object016b9108> ref290; /* +0x290 */
@@ -125,27 +147,29 @@ class Object016aed28 : public Object016b85e0 /* derived name */
     Name name2cc;                       /* +0x2cc: the name of +0x540 taken by slot 8 */
     NameTable<Entry016aed28, 64> table; /* +0x2d0 */
     int lock;                           /* +0x4f0: 1 while held (slots 13, 14 and 47) */
-    u32 unknown4f4;                     /* +0x4f4: the shape, 0 and 3 boxes (slot 43) */
-    u32 unknown4f8;                     /* +0x4f8: bits, bit 0 skips slot 45, bit 3 picks slot 43 */
-    Value0134a530 unknown4fc;           /* +0x4fc */
-    float unknown504;                   /* +0x504 */
-    float unknown508;                   /* +0x508: the radius slot 44 tests with */
-    float unknown50c;                   /* +0x50c: the scale of slot 45's value */
-    float unknown510;                   /* +0x510: 360 from the constructor */
+    u32 unknown4f4;                     /* +0x4f4: "Shape", 0 and 3 boxes (slot 43) */
+    u32 unknown4f8;           /* +0x4f8: "Flags", bit 0 skips slot 45, bit 3 picks slot 43 */
+    Value0134a530 unknown4fc; /* +0x4fc: "Color" */
+    float unknown504;         /* +0x504: "Angle" */
+    float unknown508;         /* +0x508: "InnerClip", the radius slot 44 tests with */
+    float unknown50c;         /* +0x50c: "Transparency", the scale of slot 45's value */
+    float unknown510;         /* +0x510: "EntityAngle", 360 from the constructor */
     u8 unknown514[0xc];
-    Float4A unknown520; /* +0x520: the half extents (slot 43) */
-    Float4A unknown530; /* +0x530: the offset (slot 43) */
-    Name name540;       /* +0x540 */
-    Name name544;       /* +0x544 */
-    Name name548;       /* +0x548 */
-    Name name54c;       /* +0x54c */
-    u32 unknown550;     /* +0x550: bits */
-    int unknown554;     /* +0x554: -1 from the constructor */
-    int unknown558;     /* +0x558: zero from the constructor; slot 13 needs it set */
+    Float4A unknown520; /* +0x520: "FalloffScale", the half extents (slot 43) */
+    Float4A unknown530; /* +0x530: "FalloffPosition", the offset (slot 43) */
+    Name name540;       /* +0x540: "Filter" */
+    Name name544;       /* +0x544: "OnEnter" */
+    Name name548;       /* +0x548: "OnLeave" */
+    Name name54c;       /* +0x54c: "Tag" */
+    u32 unknown550;     /* +0x550: "Purpose", bits */
+    int unknown554;     /* +0x554: "CountDown", -1 from the constructor */
+    int unknown558;     /* +0x558: "NumHit", zero from the constructor; slot 13 needs it set */
     u8 unknown55c[0x4];
-    Object0134f620 refs560; /* +0x560 */
-    float unknown578;       /* +0x578: 1 from the constructor */
-    int unknown57c;         /* +0x57c: zero from the constructor */
+    /* +0x560: the lock word at +0x574 made free after the owner's index
+     * (0x83dd72) */
+    Array01343a80<Ref00503fb0<Object016b9108>> refs560;
+    float unknown578; /* +0x578: "volumeBias", 1 from the constructor */
+    int unknown57c;   /* +0x57c: zero from the constructor */
 };
 
 /* the world whose list at +0x60 slot 8 hands the object to */

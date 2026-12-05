@@ -9,7 +9,7 @@ void FUN_00507e10(Target00507f80 *target, Object016aaa40 *object); /* derived na
 
 /* derived name: the complete destructor: the object taken out of what the
  * object at 0x57c9390 holds at +0xc8, the two pools given up (the one at
- * +0x198 first), the part at +0x128, when there is one, stopped and
+ * +0x198 first), the path at +0x128, when there is one, stopped and
  * emptied, slot 28 called through the vtable, then the members released,
  * last first, and Object016a9990's destructor (`jmp 0x42ca10`).
  * FUN_00501420 is the deleting one. The destructor is the class's key
@@ -20,9 +20,9 @@ Object016aaa40::~Object016aaa40()
         FUN_00507e10(target, this);
     pool198.shutdown();
     pool190.shutdown();
-    if (part128.get()) {
-        FUN_00516350(part128.get());
-        part128.clear();
+    if (path.get()) {
+        FUN_00516350(path.get());
+        path.clear();
     }
     FUN_00502f90();
 }

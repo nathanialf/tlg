@@ -268,8 +268,10 @@ extern const char D_15c9c79[14];
 /* derived name: the complete constructor (called by the creator
  * FUN_0124e680): Object00c1b7f0's and the part's constructors inlined, the
  * vptr, the fields after the part, then the name set and the pointers
- * after it cleared (FUN_00f6f220's form) */
-// NONMATCHING: 163/167; the thirteen floats from +0x1e4 vectorized as 8 + 4 + 1 from +0x1e4, the base 4 + 8 + 1 (an xmm at +0x1e4, a ymm at +0x1f4: two SLP store chains, the first four not linked to the rest)
+ * after it cleared (FUN_00f6f220's form); Object00c1b7f0's constructor is
+ * defined in its own unit and the arrays' owner index read through
+ * currentHeapIndex(), so the floats from +0x1e4 split as the base's 4 + 8 + 1
+ * (cookbook 13680) */
 Object016c25a0::Object016c25a0(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1e4(1.0f), unknown1e8(1.0f),
       unknown1ec(1.0f), unknown1f0(45.0f), unknown1f4(90.0f), unknown1f8(120.0f), unknown1fc(45.0f),

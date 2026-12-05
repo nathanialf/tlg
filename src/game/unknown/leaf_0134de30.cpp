@@ -8,3 +8,14 @@
  * deleting one. The destructor is the class's key function, so this file
  * emits the vtable. The other members are not traced. */
 Object016a89f8::~Object016a89f8() {}
+
+/* derived name: the constructor (FUN_0035b770, called by the creator
+ * FUN_0035b380): the base's constructor inlined, the label emptied, then the
+ * three types and the folder set in the body */
+Object016a89f8::Object016a89f8(const Name &name) : Object016c7948(name)
+{
+    graphType = D_57cf0d8;
+    nodeType = D_57cf0c8;
+    edgeType = D_57cf0d0;
+    folder = Name("ai/condor/esc", false);
+}

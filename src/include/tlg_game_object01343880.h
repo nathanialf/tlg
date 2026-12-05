@@ -53,8 +53,10 @@ class Object01343880 : public Object016b9108 /* derived name */
      * (0xc575d0) */
     void *unknown28;
 
-  private:
-    int unknown30; /* +0x30: zero from the constructor; not traced */
+  protected:
+    /* +0x30: zero from the constructor; slot 11 of the class at 0x16a9ba8
+     * starts its controller only when set (leaf_00471a40.cpp) */
+    int unknown30;
 };
 
 /* derived name: the object taken out of the node at its +0x28, when it

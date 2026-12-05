@@ -220,3 +220,5 @@ D_151f010 src/game/unknown/leaf_00da2eb0.cpp
 D_16baf70 src/game/unknown/leaf_00db37f0.cpp
 D_57ac950 src/game/unknown/leaf_00de9e70.cpp
 D_57ac980 src/game/unknown/leaf_00de9e70.cpp
+D_16c54b0 src/game/unknown/leaf_01326d20.cpp
+D_16c5520 src/game/unknown/leaf_013282e0.cpp

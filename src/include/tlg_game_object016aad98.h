@@ -13,9 +13,10 @@
  * (`mov edi, 0x140` before operator new in its creator FUN_00509e20),
  * derived from Object016a9990, whose destructor FUN_0042ca10 its own
  * tail-calls (its creator leaves the type's record for the root's
- * constructor). Its constructor FUN_00509f80 is not written; its fields are
- * traced where the destructor (leaf_0050a0e0.cpp, the class's key function,
- * so that unit emits the vtable) tears them down. */
+ * constructor). The field names are the type registration's (the records
+ * before the creator's registration call). Its constructor FUN_00509f80
+ * and its destructor are in leaf_0050a0e0.cpp (the destructor is the
+ * class's key function, so that unit emits the vtable). */
 extern Type00503fb0 *D_57da568; /* derived name: the class's type */
 
 class Object016aad98 : public Object016a9990 /* derived name */
@@ -38,12 +39,18 @@ class Object016aad98 : public Object016a9990 /* derived name */
     }
 
   private:
-    Name name110; /* +0x110 */
-    Name name114; /* +0x114 */
-    u8 unknown118[0x10];
-    /* +0x128: a counted reference, released by the destructor */
-    Ref00503fb0<Target002359b0> target128;
-    u8 unknown130[0x10];
+    Name playingAnimState;      /* +0x110: "playingAnimState" */
+    Name lastPlayingAnimState;  /* +0x114: "lastPlayingAnimState" */
+    int pulseMode;              /* +0x118: "pulseMode" */
+    int isPulseAimComplete;     /* +0x11c: "isPulseAimComplete" */
+    int unknown120;             /* +0x120: 0 from the constructor; not traced */
+    float shotWaitElapesedTime; /* +0x124: "shotWaitElapesedTime" */
+    /* +0x128: "CondorTailLightControl", a counted reference set by
+     * exchange in the constructor, released by the destructor */
+    AtomicRef0045c470<Target002359b0> target128;
+    float param_shotReserveLightTime; /* +0x130: "param_shotReserveLightTime" */
+    int enableDebugDisp;              /* +0x134: "enableDebugDisp" */
+    u8 unknown138[0x8];
 };
 
 #endif

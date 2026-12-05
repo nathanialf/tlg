@@ -16,7 +16,7 @@ void Object016a9ba8::slot11()
 {
     if (flags44c & 1)
         return;
-    if (unknown30 && !state) {
+    if (unknown30 && !suspend) {
         ControllerState00471a40 *controllerState = controller->state;
         if (!controllerState->unknown30 || !controllerState->active)
             controller->unknown6c = 1;

@@ -1,6 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016acb20.h"
 
+/* derived name: the constructor: its base Object00774560 is built from the
+ * name passed on (FUN_00774370), the Name at +0xfc starts empty, the member
+ * at +0x100 is built with two zeros (0x2148f0), the references from +0x3c0
+ * empty, the Name set to "jt_AttachA", interned as a copy (`xor ecx, ecx`),
+ * then the registered floats and the two vectors from +0x420 */
+Object016acb20::Object016acb20(const Name &name) : Object00774560(name), unknown100(0, 0)
+{
+    namefc = Name("jt_AttachA", false);
+    averageWeight = 0.95f;
+    validDistance = 1.5f;
+    unknown430 = Float4(0.0f, 1.0f, 0.0f, 0.0f);
+    unknown440 = Float4(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
 /* derived name: slot 14: when slot 22 says so, the member at +0x100 is run
  * while its int is set, the body put back home (Object00774560::goHome) and
  * the body's int at +0x1b0c copied to +0x3c; the pose is not read */

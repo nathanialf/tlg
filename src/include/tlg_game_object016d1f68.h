@@ -16,14 +16,15 @@
  * The destructor is implicit: FUN_013b34f0 and the deleting
  * FUN_013b35a0 sit in the stretch of inline functions (from 0x1340000)
  * while the constructor is out of line, so the class has no key function
- * and the unit that constructs it (leaf_00cf9470.cpp) emits the vtable
- * with both. */
+ * and the unit that defines the constructor (object016d1f68.cpp) emits
+ * the vtable with both. */
 class Object016d1f68 : public Object016b9ba0 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00cf9470: Object016b9ba0's constructor with 7, the
-     * vptr, the members empty */
-    Object016d1f68(const Name &name) : Object016b9ba0(name, 7) {}
+    /* defined in the class's own unit (object016d1f68.cpp): the creator
+     * FUN_00cf9470 calls it at the unit stage and the link inlines it there:
+     * Object016b9ba0's constructor with 7, the vptr, the members empty */
+    Object016d1f68(const Name &name);
 
   private:
     /* +0xc8: torn down by the destructor (`lea rdi, [rbx+0xc8]; call 0x134f620`) */

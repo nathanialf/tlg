@@ -4,24 +4,22 @@
 #define TLG_GAME_OBJECT016A8260_H
 
 #include "tlg_game_name.h"
-#include "tlg_game_object016aed28.h"
+#include "tlg_game_object016b2560.h"
 
 /* derived names: the class whose vtable is at 0x16a8260
  * (config/vtables.derived.base.txt, stored by FUN_002eec50), 0x5a0 bytes
  * (`mov edi, 0x5a0` before operator new in its creator FUN_002eeaf0),
- * derived from Object016aed28 (tlg_game_object016aed28.h). Its constructor
- * FUN_002eec50 is not written, and its own fields are not traced. */
-class Object016a8260 : public Object016aed28 /* derived name */
+ * derived from Object016b2560 (tlg_game_object016b2560.h; the constructor
+ * calls 0xa83f20, and the destructor is folded onto that class's). Its
+ * constructor FUN_002eec50 is in leaf_002eec50.cpp. */
+class Object016a8260 : public Object016b2560 /* derived name */
 {
   public:
-    Object016a8260(const Name &name); /* FUN_002eec50 */
+    Object016a8260(const Name &name); /* 0x2eec50, its row named after it (D15) */
     virtual ~Object016a8260();
     /* slot 48, FUN_002eed30: the five words at +0x584 cleared (one 16-byte
      * store and one 4-byte store) */
     virtual void slot48(); /* derived name */
-
-  private:
-    u8 unknown580[0x4];
 
   public:
     int unknown584; /* +0x584 */

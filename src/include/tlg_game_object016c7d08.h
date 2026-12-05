@@ -44,12 +44,23 @@ struct Owner057c9390 { /* derived name */
 
 struct World057c9390; /* derived name: the object at +0x38 (leaf_002e1b30.cpp) */
 
+/* derived names: the object at +0xc8 of the one the pointer at 0x57c9390
+ * holds: the destructor 0x500bf0 takes its object out of the array at +0xd8
+ * (FUN_00507e10); the int at +0x184 is a mode, 1 when the constructor
+ * 0x500940 makes its debug pools; not traced */
+struct Manager057c9390 { /* derived name */
+    u8 unknown0[0x184];
+    int mode184; /* +0x184 */
+};
+
 struct Game057c9390 { /* derived name */
     u8 unknown0[0x38];
     World057c9390 *world38;     /* +0x38 */
     Cameras057c9390 *cameras40; /* +0x40 */
     u8 unknown48[0x30];
     Owner057c9390 *unknown78; /* +0x78 */
+    u8 unknown80[0x48];
+    Manager057c9390 *managerc8; /* +0xc8 */
 };
 
 extern Game057c9390 *D_57c9390;

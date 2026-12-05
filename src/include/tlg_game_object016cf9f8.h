@@ -11,6 +11,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_simd.h"
+#include "tlg_libc.h"
 
 /* One of the 64-byte records the object at +0x20 keeps: the index lists of
  * its variants, the one at the holder's +0x10 chosen (FUN_01399e90: `lea
@@ -29,7 +30,32 @@ struct Record016cf9f8 /* derived name */
     }
 
     Array05943280<unsigned> lists[2]; /* +0x0 */
-    u8 unknown30[0x10];
+    u8 unknown30[8];
+    /* +0x38: where FUN_013939a0 starts in the other variant's list */
+    unsigned start;
+    u8 unknown3c[4];
+};
+
+/* A direction: three floats and a fourth word copied with them
+ * (FUN_013939a0). */
+struct Direction0137c090 { /* derived name */
+
+    /* this set to the other direction scaled to length 1, or to zero when
+     * its squared length is not over the squared epsilon (0xaedbe6fe added,
+     * cookbook 3381); its fourth word kept */
+    void setNormalized(const Direction0137c090 &from) /* derived name */
+    {
+        const float epsilon = 1e-5f;
+        float lengthSquared = from.x * from.x + from.y * from.y + from.z * from.z;
+        float scale = lengthSquared - epsilon * epsilon > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        Direction0137c090 result = {scale * from.x, scale * from.y, scale * from.z, from.w};
+        *this = result;
+    }
+
+    float x;
+    float y;
+    float z;
+    float w;
 };
 
 /* A 0x360-byte element of the table at +0x18 of the object at +0x18 of the
@@ -37,9 +63,15 @@ struct Record016cf9f8 /* derived name */
  * four words from +0x2e0 copied. The rest not traced. */
 struct Entry0137c090 /* derived name */
 {
-    u8 unknown0[0x3c];
+    u8 unknown0[0x30];
+    float phase30; /* +0x30: added to the entry's two phases before their sines (FUN_0139b070) */
+    u8 unknown34[8];
     u32 flags3c; /* +0x3c: bit 2 leaves the entry out (FUN_01399900) */
-    u8 unknown40[0x2a0];
+    /* +0x40: a direction, normalised into its holder by FUN_013939a0 */
+    Direction0137c090 direction;
+    u8 unknown50[0x274];
+    int unknown2c4; /* +0x2c4: set to 1 by FUN_013939a0 */
+    u8 unknown2c8[0x18];
     float unknown2e0;
     float unknown2e4;
     float unknown2e8;
@@ -52,7 +84,8 @@ struct Entry0137c090 /* derived name */
 /* The object at +0x18 of the records. */
 struct Table0137c090 /* derived name */
 {
-    u8 unknown0[0x18];
+    u8 unknown0[0x10];
+    Entry0137c090 *source;  /* +0x10: the elements FUN_013939a0 walks */
     Entry0137c090 *entries; /* +0x18 */
 };
 
@@ -199,7 +232,8 @@ class Object016cf9f8 /* derived name */
  * the same offsets, with a table of 68-byte entries at +0x30. Its slots 9
  * and 15 (FUN_0139a0c0, FUN_0139af80) override the one slot of the base at
  * +0x50 and the first of the base at +0x58 (their thunks 0x1397f00 and
- * 0x1397f10). */
+ * 0x1397f10); slot 16 (FUN_0139b070) the second of the base at +0x58 (its
+ * thunk 0x1397f20). */
 struct Entry016cfb98 { /* derived name */
     float unknown0;
     float unknown4;
@@ -269,7 +303,8 @@ class Base016cfb98_58 /* derived name */
   public:
     /* the third argument is not read */
     virtual void FUN_0139af80(Output0139af80 *output, int, int record) = 0; /* derived name */
-    virtual void slot1(); /* derived name; FUN_01397f20, not traced */
+    /* the second argument is not read */
+    virtual void FUN_0139b070(float *buffer, int, int record) = 0; /* derived name */
 };
 
 class Object016cfb98 /* derived name */
@@ -287,6 +322,13 @@ class Object016cfb98 /* derived name */
     void FUN_0139a0c0();
     /* Slot 15 of the primary vtable (its pointer at 0x16cfc20). */
     void FUN_0139af80(Output0139af80 *output, int, int record);
+    /* Slot 16 of the primary vtable (its pointer at 0x16cfc28). */
+    void FUN_0139b070(float *buffer, int, int record);
+
+  private:
+    u8 unknown60[4];
+    unsigned offset; /* +0x64: where the records FUN_0139b070 writes start, in floats */
+    unsigned stride; /* +0x68: the floats from one record to the next */
 };
 
 #endif

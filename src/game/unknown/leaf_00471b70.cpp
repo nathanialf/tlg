@@ -24,11 +24,11 @@ void FUN_002ca480(Sensors00471b70 *sensors, Object016a9ba8 *object, Record00471b
  * only when +0x308 is set and the record holds a value at +0x238. */
 void Object016a9ba8::slot29(float step)
 {
-    Record00471b70 *record = FUN_00c57870(unknown28, D_57cb848, 0);
+    Record00471b70 *record = FUN_00c57870(static_cast<Owner00c57870 *>(unknown28), D_57cb848, 0);
     if (record && unknown308 && record->sensors)
         FUN_002c6900(record->sensors, this, record, unknown308);
     slot21(step);
-    record = FUN_00c57870(unknown28, D_57cb848, 0);
+    record = FUN_00c57870(static_cast<Owner00c57870 *>(unknown28), D_57cb848, 0);
     if (record && unknown308 && record->sensors)
         FUN_002ca480(record->sensors, this, record, unknown308);
 }

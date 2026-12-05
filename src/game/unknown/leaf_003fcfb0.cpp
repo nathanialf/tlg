@@ -28,11 +28,11 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
 /* derived names: with the calling thread's heap (set on first use to the
  * table's first) replaced by the object's for the call, calls the script
  * function "Ai2.BeforeInterestTick" with the object's name (type 2) unless
- * its state at +0x90 is 1, then puts the thread's heap back. */
+ * its "suspend" at +0x90 is 1, then puts the thread's heap back. */
 void Object016a96d0::beforeInterestTick()
 {
     ThreadHeapScope05943280 scope(heap);
-    if (state != 1) {
+    if (suspend != 1) {
         ScriptArgument00a2efa0 arguments[1];
         arguments[0].set(2, D_17ac870[name.index].string0);
         int result = 0;

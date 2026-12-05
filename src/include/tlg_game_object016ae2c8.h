@@ -10,8 +10,10 @@
  * (config/vtables.derived.base.txt, stored by FUN_0080b010), 0x240 bytes
  * (`mov edi, 0x240` before operator new in its creator FUN_0080ad50),
  * derived from Object016b85e0 (its constructor 0x80b010 first calls 0xc55320, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
+ * class's constructor). Its constructor (leaf_0080b010.cpp) sets the
+ * multiplier and makes its "AreaFx" component, a child added under the
+ * world's write lock. Its complete destructor is the body at 0x80b1e0 four
+ * vtables share (leaf_0080b1e0.cpp). */
 class Object016ae2c8 : public Object016b85e0 /* derived name */
 {
   public:
@@ -19,7 +21,7 @@ class Object016ae2c8 : public Object016b85e0 /* derived name */
     virtual ~Object016ae2c8();
 
   private:
-    u8 unknown238[0x8];
+    float multiplier; /* +0x238: the type's registration names it */
 };
 
 #endif

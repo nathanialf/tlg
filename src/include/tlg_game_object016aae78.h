@@ -21,4 +21,6 @@ class Object016aae78 : public Object016aea40 /* derived name */
     virtual ~Object016aae78();
 };
 
+extern Type00503fb0 *D_57da748; /* derived name: the type of Object016aae78 */
+
 #endif

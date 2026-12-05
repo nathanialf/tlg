@@ -223,3 +223,5 @@ D_151f010 OperatorPriority00da2eb0 15 src/include/tlg_hks_parser.h
 D_16baf70 char* 43 src/include/tlg_hks_parser.h
 D_57ac950 char* 6 src/include/tlg_hks.h
 D_57ac980 char* 3 src/include/tlg_hks.h
+D_16c54b0 Pack01327490 14 src/include/tlg_game_format01327490.h
+D_16c5520 Unpack01327490 14 src/include/tlg_game_format01327490.h

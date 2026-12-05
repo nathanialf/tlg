@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
@@ -30,23 +31,36 @@ class Object016aeba8 : public Object016b9108 /* derived name */
     struct Element0082d620b : Object016b9108 {};
 
   private:
-    u8 unknown24[0x8];
-    Name name2c;                                            /* +0x2c */
-    Name name30;                                            /* +0x30 */
-    Name name34;                                            /* +0x34 */
-    Array05943280<Ref00503fb0<Element0082d620a>> objects38; /* +0x38 */
-    Array05943280<Name> names50;                            /* +0x50 */
-    Array05943280<Name> names68;                            /* +0x68 */
-    Array05943280<Name> names80;                            /* +0x80 */
-    Array05943280<Name> names98;                            /* +0x98 */
-    Array05943280<Name> namesb0;                            /* +0xb0 */
-    Object0134f620 objectsc8;                               /* +0xc8 */
-    Array05943280<Ref00503fb0<Element0082d620b>> objectse0; /* +0xe0 */
-    u8 unknownf8[0x20];
+    /* the names below are the type registration's (before the creator's
+     * address is stored) where it names the field */
+    int status;                                             /* +0x24 */
+    int lastOp;                                             /* +0x28 */
+    Name regionName;                                        /* +0x2c */
+    Name activeBuild;                                       /* +0x30 */
+    Name regionParent;                                      /* +0x34 */
+    Array01343a80<Ref00503fb0<Element0082d620a>> objects38; /* +0x38 */
+    Array01343a80<Name> names50;                            /* +0x50 */
+    Array01343a80<Name> names68;                            /* +0x68 */
+    Array01343a80<Name> names80;                            /* +0x80 */
+    Array01343a80<Name> names98;                            /* +0x98 */
+    Array01343a80<Name> namesb0;                            /* +0xb0 */
+    Array01343a80<Ref00503fb0<Object016b9108>> objectsc8;   /* +0xc8 */
+    Array01343a80<Ref00503fb0<Element0082d620b>> objectse0; /* +0xe0 */
+    /* +0xf8 to +0x110: zero from the constructor's body; +0x10c registered
+     * "instantiateCounter", the others not traced */
+    int unknownf8;
+    int unknownfc;
+    int unknown100;
+    int unknown104;
+    int unknown108;
+    int instantiateCounter;
+    int unknown110;
+    u8 unknown114[0x4];
     Ref00503fb0<Object016b9108> held118; /* +0x118 */
     Ref00503fb0<Object016b9108> held120; /* +0x120 */
-    Array05943280<u32> unknown128;       /* +0x128: element type not traced */
-    u8 unknown140[0x8];
+    Array01343a80<u32> unknown128;       /* +0x128: element type not traced */
+    int manuallyUnload;                  /* +0x140 */
+    u8 unknown144[0x4];
 };
 
 #endif

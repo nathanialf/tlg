@@ -540,11 +540,21 @@ class Object016d19b0 : public Object01343880 /* derived name */
 
 /* derived names: the class whose vtable is at 0x16d2068
  * (config/vtables.derived.base.txt, stored by FUN_00cfced0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d2068 : public Object016b9108 /* derived name */
+ * 4 are the base's, its destructor the root's body (FUN_01386090, folded).
+ * 0x40 bytes (`mov edi, 0x40` in its creator FUN_00cfb1f0). The type
+ * registration names +0x38 "convexRadius" (a float) and +0x3c "maxVerts"
+ * (an int). Base016d2068 (tlg_game_base016cbbf8.h) is its second base, at
+ * +0x28. The constructor, FUN_00cfced0, is in leaf_00cfced0.cpp. */
+class Object016d2068 : public Object016b9108, public Base016d2068 /* derived name */
 {
   public:
+    Object016d2068(const Name &name); /* FUN_00cfced0 */
+
     virtual ~Object016d2068() {}
+
+  private:
+    float convexRadius; /* +0x38: 0.01 */
+    int maxVerts;       /* +0x3c: 0 */
 };
 
 /* derived names: the class whose vtable is at 0x16d2370

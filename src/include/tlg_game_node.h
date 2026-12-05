@@ -424,6 +424,18 @@ template <class T> class AtomicRef0045c470 /* derived name */
     Counted00c14bc0 *object;
 };
 
+/* derived names: a new object of the type at 0x57c9b08 (its registration
+ * names it "DebugGeometry", 0x1bd741) made by FUN_00cbc5a0 with an empty
+ * name, given to `parent` as a child (its slot 5, `call [rax+0x28]`; the
+ * reference D_57c9c80 holds when `parent` is null) under the world's lock,
+ * its bit 4 of +0x38 set unless `flag`; then exchanged into `slot` the way
+ * AtomicRef0045c470::set does (0x205650: `lock cmpxchg qword [r12], r14`,
+ * then the new count raised, the old one dropped). Whether one was made is
+ * handed back as an int (`setne al; movzx eax, al`; its callers test `eax`,
+ * 0x6082ca, 0x7eb4b4). Its callers' slots are typed their own way and cast */
+int FUN_002054d0(AtomicRef0045c470<Object016b9108> *slot, Object016b9108 *parent,
+                 int flag); /* derived name */
+
 /* two values exchanged through a copy of the first (0x1391cd0 over two
  * references another thread may replace; inlined at 0xa055f0 over two
  * members, both addresses formed first: `lea rdx, [rdi+0x10]; lea r15,

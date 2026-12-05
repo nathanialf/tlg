@@ -99,4 +99,17 @@ struct Base016cba70 /* derived name */
     int unknown74;    /* +0x74: zero from the constructor; not traced */
 };
 
+/* derived names: a base with no virtual function, the second base (at
+ * +0x28) of Object016d2068 and Object016ba7c0, stored before the vptr by
+ * their constructors FUN_00cfced0 and FUN_00d56c70 (one 16-byte store of
+ * zero); their destructors (FUN_01386090, folded, and FUN_00d56d80) leave
+ * it alone. 0x10 bytes. */
+struct Base016d2068 /* derived name */
+{
+    Base016d2068() : unknown0(0), unknown8(0) {}
+
+    void *unknown0; /* +0x0: null from the constructor; not traced */
+    void *unknown8; /* +0x8: null from the constructor; not traced */
+};
+
 #endif

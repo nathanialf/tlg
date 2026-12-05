@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016aa8e0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004fe0b0 is this file's static initializer. It builds
@@ -115,3 +116,29 @@ static Name D_57d9af0[] = {D_57d9b48, D_57d9b5c, D_57d9cf0, D_57d9b50, D_57d9b4c
                            D_57d9d00, D_57d9d04, D_57d9d08, D_57d9d0c};
 
 Name D_57d9b64(D_15704c8);
+
+/* derived name: Object016aa8e0's constructor (FUN_004f3ad0, called by the
+ * creator FUN_004f3970), in the file whose VECTOR_W it reads (0x57d9ae0):
+ * the base's constructor, the fields from the list (the three arrays each
+ * read the thread's heap for their owner's index), the part at +0x2f0 made
+ * and reset, the member at +0x3a0 made, the kind of character set (11) and
+ * the culling distance (40), then slot 9 (reset()) tail-called */
+// NONMATCHING: the part's reset() inlines its array's clear() (hinted, cost
+// 320 under 325), where the base calls FUN_004fef10 (0x4f3d35, no `esi`):
+// that is a clear of an array of counted references of another element
+// class (the row's Value004fef10) while the destructor releases the same
+// member through 0x134f620, over Object016b9108. Object 1106 bytes, base
+// 792: the 314 more are that inlined body; the rest not yet compared.
+Object016aa8e0::Object016aa8e0(const Name &name)
+    : Object016aaa40(name), turnSpeedRatio(1.0f), param_FallOkHeight(2.0f),
+      param_HillClimingAngle(40.0f), param_LiveryPower(1.0f), unknown1b0(), baseMotionRatio(1.0f),
+      unknown274(false), unknown290(VECTOR_W), unknown2a0(VECTOR_W), unknown380(0),
+      unknown384(1.0f), bUseRideTrico(0), bUseShockBall(0), unknown390(false), unknown4f0(VECTOR_W),
+      unknown510(false), unknown530(0), unknown534(0), bDbgPadControl(0), enableDebugDisp(0)
+{
+    for (int i = 0; i < 5; ++i)
+        unknown200[i] = VECTOR_W;
+    charaType = 0xb;
+    cullingPlayerDistance = 40.0f;
+    reset();
+}

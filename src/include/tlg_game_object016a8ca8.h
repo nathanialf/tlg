@@ -6,12 +6,15 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_part0134af20.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16a8ca8
  * (config/vtables.derived.base.txt, stored by FUN_003795e0 FUN_00379710 FUN_00379830), derived from
- * Object016b9108: its slots 2 to 4 are the base's.
- * Its own fields are traced only where its destructor FUN_00379710 tears them
- * down (the counted reference at +0xe8); the rest are not traced. */
+ * Object016b9108: its slots 2 to 4 are the base's. 0x120 bytes (`mov edi,
+ * 0x120` in its creator FUN_00379480). The field names are the type
+ * registration's (the creator's records); the member at +0x50 holds the
+ * counted reference at +0xe8 its destructor FUN_00379710 releases. */
 class Object016a8ca8 : public Object016b9108 /* derived name */
 {
   public:
@@ -19,11 +22,22 @@ class Object016a8ca8 : public Object016b9108 /* derived name */
     virtual ~Object016a8ca8();
 
   private:
-    u8 unknown24[0xc4];
-    /* +0xe8: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> helde8;
-    u8 unknownf0[0x30]; /* the rest of the 0x120 bytes the creator allocates; not traced */
+    int active; /* +0x24 */
+    u8 unknown28[0x8];
+    Float4A gazePos;              /* +0x30 */
+    float landingGazeElapsedTime; /* +0x40 */
+    u8 unknown44[0xc];
+    /* +0x50: built by FUN_013455b0 and reset by the constructor's body; its
+     * counted reference at +0xe8 is released by the destructor */
+    Member013455b0 unknown50;
+    float param_startLandingGazeDistance;          /* +0x100 */
+    float param_jumpToStandEndDistance;            /* +0x104 */
+    float param_jumpToColumnEndDistance;           /* +0x108 */
+    float param_finishLandingGazeToStandTime;      /* +0x10c */
+    float param_finishLandingGazeToColumnTime;     /* +0x110 */
+    float param_finishLandingGazePlayerParentTime; /* +0x114 */
+    float param_landingGazePointDistance;          /* +0x118 */
+    float param_landingGazePointMinDistance;       /* +0x11c */
 };
 
 #endif

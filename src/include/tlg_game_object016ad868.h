@@ -5,6 +5,7 @@
 
 #include "tlg_game_object00774560.h"
 #include "tlg_game_name.h"
+#include "tlg_math.h"
 
 /* derived names: the complete destructor of the class whose vtable is at
  * 0x16ad868 (config/vtables.derived.base.txt, stored by its constructor
@@ -20,8 +21,14 @@ class Object016ad868 : public Object00774560 /* derived name */
 
   private:
     Name namefc; /* +0xfc */
-    u8 unknown100
-        [0x60]; /* to the 0x160 bytes the creator FUN_007997a0 allocates (`mov edi, 0x160`) */
+    u8 unknown100[0x30];
+    /* +0x130 to +0x150: set by the constructor; the type registration
+     * (before the creator's address is stored) names +0x130
+     * "AcceptTrunkUpAngle" (a float) and +0x150 "Flags" (an int) */
+    float acceptTrunkUpAngle; /* +0x130: 60 */
+    float unknown134;         /* +0x134: 0.95 */
+    Float4A unknown140;       /* +0x140: (0, 1, 0, 0), `vmovaps` */
+    int flags150;             /* +0x150: 15; registered as "Flags" */
 };
 
 #endif

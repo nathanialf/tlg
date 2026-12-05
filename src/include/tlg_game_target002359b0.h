@@ -25,12 +25,13 @@ struct Record002359b0 { /* derived name */
 
 /* derived names: the object Object016aad98 holds at +0x128 and the condor
  * (Object016a8430) at +0x760; counted (the condor holds it by a counted
- * reference). FUN_002359b0 sets its record at +0x90 and its state at +0x24
+ * reference). A game object: Object016aad98's constructor makes it by its
+ * type (FUN_00cbc5a0) as its "CondorTailLightControl" (the type
+ * registration's name of +0x128). FUN_002359b0 sets its record at +0x90 and its state at +0x24
  * to 2. Its class is not traced further. */
-class Target002359b0 : public Counted00c14bc0 /* derived name */
+class Target002359b0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknownc[0x18];
     int state; /* +0x24 */
     u8 unknown28[0x68];
     Record002359b0 *record; /* +0x90 */

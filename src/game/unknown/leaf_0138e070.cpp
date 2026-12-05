@@ -1,21 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016aed28.h"
-#include "tlg_types.h"
-#include "tlg_game_name.h"
+#include "tlg_game_object016b2560.h"
 
-/* derived names: the complete destructor of the class whose vtable is at
- * 0x16b2560 (config/vtables.derived.base.txt, stored by its constructor
- * FUN_00a83f20): it stores the vtable, releases its Name at +0x580, then
- * tail-calls its base's destructor (0x83df00). FUN_0138e0d0, slot 1, is the
- * deleting one. The destructor is the class's key function, so this file
- * emits the vtable. The other members are not traced. */
-class Object016b2560 : public Object016aed28 /* derived name */
+/* derived name: the constructor (0xa83f20): its base Object016aed28 is built
+ * from the name passed on (FUN_0083dcb0), the Name at +0x580 starts empty;
+ * then the base's Names at +0x544 and +0x548 are set to the volume's enter
+ * and leave events, interned as references (`mov ecx, 1`), and slot 48 is
+ * called through the vtable as a tail call */
+Object016b2560::Object016b2560(const Name &name) : Object016aed28(name)
 {
-  public:
-    virtual ~Object016b2560();
+    name544 = Name("Ai2.AttrVolume.OnEnter", true);
+    name548 = Name("Ai2.AttrVolume.OnLeave", true);
+    slot48();
+}
 
-  private:
-    Name name580; /* +0x580 */
-};
-
+/* derived name: the complete destructor (the class in tlg_game_object016b2560.h) */
 Object016b2560::~Object016b2560() {}
+
+/* derived name: slot 48, FUN_00a840a0 (its pointer at 0x16b26f0): empty */
+void Object016b2560::slot48() {}

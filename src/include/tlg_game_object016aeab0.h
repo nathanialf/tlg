@@ -67,7 +67,13 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     int unknown248; /* +0x248: 3 from the constructor */
     int unknown24c; /* +0x24c: 0 from the constructor; slot 12 (0x822740) tests it */
     Ref00503fb0<Object016b9108> held250; /* +0x250 */
-    int unknown258;                      /* +0x258: set only by the derived classes' constructor */
+
+  protected:
+    /* +0x258: set only by the derived classes' constructors; Object016ab0c8's
+     * type registration names it "Hash" */
+    int unknown258;
 };
+
+extern Type00503fb0 *D_581b930; /* derived name: the type of Object016aeab0 */
 
 #endif

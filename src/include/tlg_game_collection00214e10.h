@@ -13,6 +13,10 @@
 class Object00214e10 /* derived name */
 {
   public:
+    /* FUN_00214e10's constructor, 0x2148f0 (not written; its row named for
+     * it, D15): the two ints stored at +0x64 and +0x68; every direct caller
+     * passes zero for both */
+    Object00214e10(int unknown64, int unknown68);
     virtual ~Object00214e10();
     int FUN_00216780(); /* derived name: not traced */
 

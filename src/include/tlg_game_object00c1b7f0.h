@@ -25,10 +25,11 @@
 class Object00c1b7f0 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the constructors of its derived classes (FUN_012a7b10):
-     * the base's constructor, the vptr, then the int, the Name and the
-     * pointer, each zero */
-    Object00c1b7f0(const Name &name) : Object016b9108(name), unknown24(0), unknown30(0) {}
+    /* defined in the class's unit (leaf_00c1b7f0.cpp) and inlined by the
+     * link in the constructors of its derived classes (FUN_012a7b10): the
+     * base's constructor, the vptr, then the int, the Name and the pointer,
+     * each zero */
+    Object00c1b7f0(const Name &name);
 
     virtual ~Object00c1b7f0();
 

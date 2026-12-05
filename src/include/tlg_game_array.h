@@ -35,7 +35,7 @@ template <class T> class Array05943280 /* derived name */
      * and the capacity cleared in one 16-byte store, `mov rcx, [D_16dc090];
      * xor eax, eax; test rcx, rcx; je; mov eax, [rcx+0x18]`, the index
      * stored at +0x10) */
-    Array05943280() : data(0), count(0), capacity(0), allocator(D_16dc090 ? D_16dc090->index : 0) {}
+    Array05943280() : data(0), count(0), capacity(0), allocator(currentHeapIndex()) {}
 
     /* the elements destroyed first to last, the array and the count read
      * again at each one, then the block released (0x1373420, an array of
@@ -554,8 +554,7 @@ template <class T> class Array05943280 /* derived name */
      * the elements copied by the derived array once it has made its own
      * members (tlg_game_array01343a80.h). */
     Array05943280(const Array05943280 &other)
-        : data(0), count(other.count), capacity(other.count),
-          allocator(D_16dc090 ? D_16dc090->index : 0)
+        : data(0), count(other.count), capacity(other.count), allocator(currentHeapIndex())
     {
     }
 

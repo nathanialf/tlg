@@ -8,7 +8,10 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016aea40.h"
+#include "tlg_game_object016aeab0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_type.h"
 
 /* derived names: the counted objects the arrays of references of the class
  * below refer to, one class each (+0x258, +0x270); nothing of them
@@ -31,25 +34,49 @@ class Item016c7948b : public Object016b9108 /* derived name */
  * the members at +0x258 to +0x290 and tail-calls the base's destructor
  * 0xc55550. Its data ends at +0x298, where Object016a89f8 keeps a Name
  * (leaf_0134de30.cpp); the base's 16-byte rows (`vmovaps [rbx+0x70]` in
- * 0xc55320) align the class. The destructor is not written, so nothing here
- * emits the vtable; the fields are not traced. */
+ * 0xc55320) align the class. The fields at +0x250 to +0x288 are named by
+ * the type's registration (the records before 0x826adf: "flags",
+ * "PathNode", "PathEdge", "folder"). */
 class Object016c7948 : public Object016b85e0 /* derived name */
 {
   public:
+    /* inlined into each derived constructor: the three types (the object's
+     * own, read back from +0x18, and the node's and the edge's), the members,
+     * then the slot at +0x290 filled (the 16-byte clear of +0x288 to +0x297
+     * comes first) */
+    Object016c7948(const Name &name)
+        : Object016b85e0(name), graphType(type), nodeType(D_581b928), edgeType(D_581b930), flags(0),
+          unknown28c(0)
+    {
+        FUN_002054d0(&held290, this, 0);
+    }
+
     virtual ~Object016c7948();
 
   protected:
-    u8 unknown238[0x20];
+    /* +0x238, +0x240, +0x248: the types of the graph, its nodes and its
+     * edges; each derived constructor stores its own three after this
+     * constructor's */
+    const Type00503fb0 *graphType; /* derived name */
+    const Type00503fb0 *nodeType;  /* derived name */
+    const Type00503fb0 *edgeType;  /* derived name */
+    int flags;                     /* +0x250 */
 
   private:
     /* +0x258 and +0x270: arrays of counted references; +0x288 a name, +0x290 a counted reference, released by the
      * destructor (leaf_008227e0.cpp, the class's key function, so that unit
      * emits the vtable) */
-    Array01343a80<Ref00503fb0<Item016c7948a>> references258;
-    Array01343a80<Ref00503fb0<Item016c7948b>> references270;
-    Name name288;
-    u8 unknown28c[0x4];
-    Ref00503fb0<Object016b9108> held290;
+    Array01343a80<Ref00503fb0<Item016c7948a>> PathNode;
+    Array01343a80<Ref00503fb0<Item016c7948b>> PathEdge;
+
+  protected:
+    Name folder; /* +0x288 */
+
+  private:
+    int unknown28c; /* +0x28c: zero in the constructor */
+    /* +0x290: the "DebugGeometry" FUN_002054d0 makes for the graph and
+     * exchanges into it by compare-and-swap */
+    AtomicRef0045c470<Object016b9108> held290;
 };
 
 #endif

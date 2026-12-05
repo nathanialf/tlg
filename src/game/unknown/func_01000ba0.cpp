@@ -275,13 +275,21 @@ extern const char D_15c6045[10];
  * FUN_00fe1cd0): Object00c1b7f0's and the part's constructors inlined, the
  * vptr, the fields after the part, then the name set and the pointers
  * after it cleared (FUN_0124e7e0's form) */
-// NONMATCHING: 183/187 (single); the thirteen floats from +0x1e4 vectorized as 8 + 4 + 1 from +0x1e4, the base 4 + 8 + 1 (FUN_0124e7e0's residual: SLP's store chunks of 16)
+/* the floats from +0x1e4 are stored 4 + 8 + 1 (`vmovups xmm [+0x1e4]; vmovups ymm
+ * [+0x1f4]; mov [+0x214]`): the unit's vectoriser takes the block's stores in
+ * chunks of 16 (SLPVectorizer.cpp vectorizeStoreChains), and with
+ * Object00c1b7f0's constructor out of line and the arrays' heap index a call
+ * (currentHeapIndex, tlg_game_block.h) the block runs from the entry, the
+ * floats' first the 13th store of the first chunk (round 728E) */
 Object016c03f8::Object016c03f8(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1d8(0), name1dc(D_15c5fd3, false),
-      name1e0(D_15c6009, false), unknown1e4(1.0f), unknown1e8(1.0f), unknown1ec(1.0f),
-      unknown1f0(-60.0f), unknown1f4(-60.0f), unknown1f8(-60.0f), unknown1fc(45.0f),
-      unknown200(45.0f), unknown204(20.0f), unknown208(0.0f), unknown20c(0.0f), unknown210(45.0f),
-      unknown214(45.0f), unknown218(0), unknown21c(0), unknown220(0)
+      name1e0(D_15c6009, false), blendMoveItemStage(1.0f), blendLiftStage(1.0f),
+      blendMakePoseStage(1.0f), pullSpearXAxisRotationLower(-60.0f),
+      pullSpearXAxisRotationMiddle(-60.0f), pullSpearXAxisRotationUpper(-60.0f),
+      pullSpearXAxisRotationLowerAngle(45.0f), pullSpearXAxisRotationUpperAngle(45.0f),
+      pullSpearSpineRotationLower(20.0f), pullSpearSpineRotationMiddle(0.0f),
+      pullSpearSpineRotationUpper(0.0f), pullSpearSpineRotationLowerAngle(45.0f),
+      pullSpearSpineRotationUpperAngle(45.0f), unknown218(0), unknown21c(0), unknown220(0)
 {
     unknown228 = false;
     unknown22c = -1;

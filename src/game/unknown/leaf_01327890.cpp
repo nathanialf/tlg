@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_format01327490.h"
 #include "tlg_game_smallfloat.h"
 
 /* the small floats' widths by format (0x1525620 to 0x1525690 are the
@@ -7,16 +8,9 @@ static const SmallFloatFormat01329790 D_15256a0[17] = {
 #include "gen/D_15256a0.inc"
 };
 
-/* derived names: the formats of a value's four components, the bytes at
- * +0x6 to +0x9 of the record FUN_01327890 is handed; the rest not traced */
-struct Layout01327890 { /* derived name */
-    u8 unknown0[0x6];
-    u8 formats[4]; /* +0x6 */
-};
-
 /* derived name: four floats packed each into the small float its
  * component's format names */
-void FUN_01327890(u32 *packed, const float *values, const Layout01327890 *layout)
+void FUN_01327890(u32 *packed, const float *values, const Format01327490 *layout)
 {
     for (int i = 0; i < 4; i++) {
         const float value = values[i];
@@ -48,8 +42,9 @@ static inline u32 unpack01328a10(u32 value, const SmallFloatFormat01329790 &layo
 /* derived name: four packed components to four floats' bits, the inverse of
  * FUN_01327890 */
 // NONMATCHING: the fields and the branches are the base's; the schedule differs from the start (the base reads the record's three bytes first, the sign's count as `mov r8b`, and keeps 23 in r8d for the next components' shifts)
-void FUN_01328a10(u32 *destination, const u32 *source, const Layout01327890 *layout)
+void FUN_01328a10(float *values, const u32 *source, const Format01327490 *layout)
 {
+    u32 *destination = reinterpret_cast<u32 *>(values); /* the floats written as their bits */
     destination[0] = unpack01328a10(source[0], D_15256a0[layout->formats[0]]);
     destination[1] = unpack01328a10(source[1], D_15256a0[layout->formats[1]]);
     destination[2] = unpack01328a10(source[2], D_15256a0[layout->formats[2]]);

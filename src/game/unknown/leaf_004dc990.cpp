@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_node.h"
 
 /* derived names: a virtual method (its address at 0x16aa570 in
  * .data.rel.ro) that, when the pointer at +0x28 is set and the one at +0x108
@@ -24,12 +25,11 @@ struct Object004dc990 /* derived name */
     Target004dc990 *unknown108; /* +0x108 */
 };
 
-void FUN_002054d0(Target004dc990 **slot, Source004dc990 *source, int flag); /* derived name */
-
 void FUN_004dc990(Object004dc990 *self) /* derived name */
 {
     if (self->unknown28 && !self->unknown108) {
-        FUN_002054d0(&self->unknown108, self->unknown28, 0);
+        FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&self->unknown108),
+                     reinterpret_cast<Object016b9108 *>(self->unknown28), 0);
         if (self->unknown108)
             self->unknown108->flags100 &= ~2;
     }

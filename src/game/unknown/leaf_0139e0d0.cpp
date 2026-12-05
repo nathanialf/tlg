@@ -24,3 +24,8 @@ void *FUN_0139e0d0(void *, unsigned size, unsigned alignment) /* derived name */
     }
     return heap->slot4(size, alignment, 1);
 }
+
+unsigned currentHeapIndex()
+{
+    return D_16dc090 ? D_16dc090->index : 0;
+}

@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016A8BC8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -30,7 +31,8 @@ struct Entry016a8bc8_100 { /* derived name */
  * (`mov edi, 0x130` before operator new in its creator FUN_0036c2a0),
  * derived from Object016b9108 (its creator leaves the type's record for
  * that constructor); the classes between are not traced. Its constructor
- * FUN_0036c400 is not written. Its fields are traced where its destructor
+ * FUN_0036c400 (leaf_0036c7b0.cpp) clears the members, takes the object's
+ * name into +0x120 and ends in reset(). Its fields are traced where its destructor
  * FUN_0036c7b0, the key function (leaf_0036c7b0.cpp), tears them down,
  * last first. */
 class Object016a8bc8 : public Object016b9108 /* derived name */
@@ -73,9 +75,14 @@ class Object016a8bc8 : public Object016b9108 /* derived name */
     Float4A unknownB0; /* +0xb0 */
     Float4 unknownC0;  /* +0xc0: (0, 0, 1, 0) after reset() */
     Name nameD0;       /* +0xd0: the empty name after reset() */
-    u8 unknownD4[0x14];
-    Array05943280<Entry016a8bc8_e8> entriesE8;   /* +0xe8 */
-    Array05943280<Entry016a8bc8_100> entries100; /* +0x100 */
+    u8 unknownD4[0xc];
+    int unknownE0; /* +0xe0: 0 from the constructor's body */
+    u8 unknownE4[0x4];
+    /* +0xe8 and +0x100: each with its lock word at +0x14 (+0xfc, +0x114),
+     * stored by the constructor after the owner's index, the thread's heap
+     * read again for the second array (cookbook 13341) */
+    Array01343a80<Entry016a8bc8_e8> entriesE8;   /* +0xe8 */
+    Array01343a80<Entry016a8bc8_100> entries100; /* +0x100 */
     u64 unknown118;                              /* +0x118 */
     Name name120;                                /* +0x120: not traced */
     u8 unknown124[0xc];

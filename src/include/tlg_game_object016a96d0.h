@@ -49,14 +49,15 @@ class Object016a96d0 : public Object016b2930 /* derived name */
   public:
     Object016a96d0(const Name &name); /* FUN_003fbc60, its row named after it (D15) */
     virtual ~Object016a96d0();        /* FUN_003fc620 */
-    virtual void slot5();             /* derived name; not traced */
-    virtual void slot6();             /* derived name; not traced */
-    virtual void slot7();             /* derived name; not traced */
-    virtual void slot8();             /* derived name; not traced */
-    virtual void slot9();             /* derived name; not traced */
-    virtual void slot10();            /* derived name; not traced */
-    virtual void slot11();            /* derived name; not traced */
-    virtual void slot12();            /* derived name; not traced */
+    /* slots 5 and 6 are Object01343880's (0x58a0, 0x1343880); 7 to 9 are
+     * this class's (0x3fcc40, 0x3fcc50, 0x3fcc60), each declared under the
+     * name of the slot it overrides */
+    virtual void FUN_001af750(); /* slot 7; not traced */
+    virtual void slot8();        /* not traced */
+    virtual void reset();        /* slot 9; not traced */
+    virtual void slot10();       /* derived name; not traced */
+    virtual void slot11();       /* derived name; not traced */
+    virtual void slot12();       /* derived name; not traced */
     /* slot 13, FUN_00403530: the script function "Ai2.CallPhysicsBgTick"
      * with the pointer at +0x28, the object and the step */
     virtual void callPhysicsBgTick(float step); /* derived name */

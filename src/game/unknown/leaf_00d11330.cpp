@@ -1,21 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object00d157e0.h"
+#include "tlg_game_object016ba058.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
 
 /* derived names: the class whose vtable is at 0x16b9f78
  * (config/vtables.derived.base.txt, stored by FUN_00d11040 FUN_00d11330), derived from
- * Object00d157e0 (the class whose destructor is 0xd157e0): the base's slots and fields are not traced,
- * so the bytes below the first member here are the base's or this class's.
+ * Object016ba058 (tlg_game_object016ba058.h, whose destructor is 0xd157e0): the bytes from +0x48 below
+ * the first member here are this class's.
  * Its own fields are traced only where its destructor FUN_00d11330 tears them
  * down (the counted references at +0x80, +0x78, the record at +0x60); the rest are not traced. */
-class Object016b9f78 : public Object00d157e0 /* derived name */
+class Object016b9f78 : public Object016ba058 /* derived name */
 {
   public:
     virtual ~Object016b9f78();
 
   private:
-    u8 unknown8[0x58];
+    u8 unknown48[0x18];
     /* +0x60: torn down by the destructor (`lea rdi, [rbx+0x60]; call 0x134f620`) */
     Object0134f620 record60;
     /* +0x78: a counted reference, released by the destructor (the pointer

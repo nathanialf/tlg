@@ -75,11 +75,8 @@ class Object016a9ba8 : public Object016b2930 /* derived name */
   public:
     Object016a9ba8(const Name &name); /* FUN_00471620 */
     virtual ~Object016a9ba8();
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
+    /* slots 5 to 9 are inherited: Object01343880's (0x58a0, 0x1343880)
+     * and Object016b2930's (0xa8d620, 0xa8d6f0, 0xa8d960) */
     virtual void slot10(); /* derived name; not traced */
     /* slot 11, FUN_00471a40: the controller started or stopped, then the
      * base class's slot 11 */

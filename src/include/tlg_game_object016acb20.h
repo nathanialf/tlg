@@ -7,6 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16acb20
  * (config/vtables.derived.base.txt, stored by its constructor FUN_007658a0,
@@ -30,8 +31,16 @@ class Object016acb20 : public Object00774560 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown3c0;
     AtomicRef0045c470<State00774760> unknown3c8;
     int unknown3d0; /* +0x3d0: zero from slot 9 */
-    u8 unknown3d4
-        [0x7c]; /* to the 0x450 bytes the creator FUN_00765740 allocates (`mov edi, 0x450`) */
+    u8 unknown3d4[0x4c];
+    /* +0x420 to +0x450: set by the constructor's body; the type
+     * registration (before the creator's address is stored) names +0x420
+     * "AverageWeight" and +0x424 "ValidDistance" (floats). The class is 0x450
+     * bytes (`mov edi, 0x450` in the creator FUN_00765740). */
+    float averageWeight; /* +0x420: 0.95 */
+    float validDistance; /* +0x424: 1.5 */
+    u8 unknown428[0x8];
+    Float4 unknown430; /* +0x430: (0, 1, 0, 0) */
+    Float4 unknown440; /* +0x440: (0, 0, 0, 1) */
 };
 
 #endif

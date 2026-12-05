@@ -1,5 +1,7 @@
 /* src/include/tlg_game_object016c03f8.h: the class whose vtable is at
- * 0x016c03f8 (game region; docs/TARGETS.md). Every name here is derived. */
+ * 0x016c03f8 (game region; docs/TARGETS.md). Every name here is derived but
+ * the floats' from +0x1e4, which are the type registration's strings (the
+ * field records before the creator FUN_00fe1cd0's registration call). */
 #ifndef TLG_GAME_OBJECT016C03F8_H
 #define TLG_GAME_OBJECT016C03F8_H
 
@@ -38,30 +40,43 @@ class Object016c03f8 : public Object00c1b7f0, public Object013cd320 /* derived n
   private:
     Array01343a80<u8> array1c0; /* +0x1c0: the elements not traced */
     int unknown1d8;             /* +0x1d8: zero from the constructor; not traced */
-    Name name1dc;     /* +0x1dc: a path set by the constructor, released by the destructor */
-    Name name1e0;     /* +0x1e0: a path set by the constructor, released by the destructor */
-    float unknown1e4; /* +0x1e4: 1.0 from the constructor; not traced */
-    float unknown1e8; /* +0x1e8: 1.0 from the constructor; not traced */
-    float unknown1ec; /* +0x1ec: 1.0 from the constructor; not traced */
-    float unknown1f0; /* +0x1f0: -60.0 from the constructor; not traced */
-    float unknown1f4; /* +0x1f4: -60.0 from the constructor; not traced */
-    float unknown1f8; /* +0x1f8: -60.0 from the constructor; not traced */
-    float unknown1fc; /* +0x1fc: 45.0 from the constructor; not traced */
-    float unknown200; /* +0x200: 45.0 from the constructor; not traced */
-    float unknown204; /* +0x204: 20.0 from the constructor; not traced */
-    float unknown208; /* +0x208: 0.0 from the constructor; not traced */
-    float unknown20c; /* +0x20c: 0.0 from the constructor; not traced */
-    float unknown210; /* +0x210: 45.0 from the constructor; not traced */
-    float unknown214; /* +0x214: 45.0 from the constructor; not traced */
-    int unknown218;   /* +0x218: zero from the constructor; not traced */
-    int unknown21c;   /* +0x21c: zero from the constructor; not traced */
-    int unknown220;   /* +0x220: zero from the constructor; not traced */
-    Name name224;     /* +0x224: set by the constructor, released by the destructor */
-    bool unknown228;  /* +0x228: false from the constructor; not traced */
-    int unknown22c;   /* +0x22c: -1 from the constructor; not traced */
-    int unknown230;   /* +0x230: -1 from the constructor; not traced */
-    int active234;    /* +0x234: cleared by the destructor where it is set */
-    int unknown238;   /* +0x238: zero from the constructor; not traced */
+    Name name1dc; /* +0x1dc: a path set by the constructor, released by the destructor */
+    Name name1e0; /* +0x1e0: a path set by the constructor, released by the destructor */
+    float
+        blendMoveItemStage; /* +0x1e4: kind 4 (float) in the type registration; 1.0 from the constructor */
+    float
+        blendLiftStage; /* +0x1e8: kind 4 (float) in the type registration; 1.0 from the constructor */
+    float
+        blendMakePoseStage; /* +0x1ec: kind 4 (float) in the type registration; 1.0 from the constructor */
+    float
+        pullSpearXAxisRotationLower; /* +0x1f0: kind 4 (float) in the type registration; -60.0 from the constructor */
+    float
+        pullSpearXAxisRotationMiddle; /* +0x1f4: kind 4 (float) in the type registration; -60.0 from the constructor */
+    float
+        pullSpearXAxisRotationUpper; /* +0x1f8: kind 4 (float) in the type registration; -60.0 from the constructor */
+    float
+        pullSpearXAxisRotationLowerAngle; /* +0x1fc: kind 4 (float) in the type registration; 45.0 from the constructor */
+    float
+        pullSpearXAxisRotationUpperAngle; /* +0x200: kind 4 (float) in the type registration; 45.0 from the constructor */
+    float
+        pullSpearSpineRotationLower; /* +0x204: kind 4 (float) in the type registration; 20.0 from the constructor */
+    float
+        pullSpearSpineRotationMiddle; /* +0x208: kind 4 (float) in the type registration; 0.0 from the constructor */
+    float
+        pullSpearSpineRotationUpper; /* +0x20c: kind 4 (float) in the type registration; 0.0 from the constructor */
+    float
+        pullSpearSpineRotationLowerAngle; /* +0x210: kind 4 (float) in the type registration; 45.0 from the constructor */
+    float
+        pullSpearSpineRotationUpperAngle; /* +0x214: kind 4 (float) in the type registration; 45.0 from the constructor */
+    int unknown218;                       /* +0x218: zero from the constructor; not traced */
+    int unknown21c;                       /* +0x21c: zero from the constructor; not traced */
+    int unknown220;                       /* +0x220: zero from the constructor; not traced */
+    Name name224;               /* +0x224: set by the constructor, released by the destructor */
+    bool unknown228;            /* +0x228: false from the constructor; not traced */
+    int unknown22c;             /* +0x22c: -1 from the constructor; not traced */
+    int unknown230;             /* +0x230: -1 from the constructor; not traced */
+    int active234;              /* +0x234: cleared by the destructor where it is set */
+    int unknown238;             /* +0x238: zero from the constructor; not traced */
     Registry00f516f0 *registry; /* +0x240: the array this object is entered in, or null */
     void *unknown248;           /* +0x248: not traced */
     AtomicRef0045c470<Object016b9108> held; /* +0x250: a counted reference */
