@@ -86,17 +86,20 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     u8 unknown548[0x14];
     Name name55c; /* +0x55c */
     u8 unknown560[0x10];
-    Ref00503fb0<Object016b9108> held570; /* +0x570 */
-    Ref00503fb0<Object016b9108> held578; /* +0x578 */
-    Ref00503fb0<Object016b9108> held580; /* +0x580 */
-    Ref00503fb0<Object016b9108> held588; /* +0x588 */
-    Ref00503fb0<Object016b9108> held590; /* +0x590 */
-    Ref00503fb0<Object016b9108> held598; /* +0x598 */
-    Ref00503fb0<Object016b9108> held5a0; /* +0x5a0 */
-    Names0134f760 names5a8;              /* +0x5a8 */
-    Name name620;                        /* +0x620 */
-    Name name624;                        /* +0x624 */
-    Array01343a80<Name> names628;        /* +0x628 */
+    /* +0x570 to +0x5a0: references the constructor sets by compare-and-swap
+     * (`lock cmpxchg [r15], rcx` at 0x3fbdf6), six of them made, the one at
+     * +0x598 taken from the world */
+    AtomicRef0045c470<Object016b9108> instruction570; /* +0x570: "PlayerAI_instruction" */
+    AtomicRef0045c470<Object016b9108> held578;        /* +0x578 */
+    AtomicRef0045c470<Object016b9108> held580;        /* +0x580 */
+    AtomicRef0045c470<Object016b9108> held588;        /* +0x588 */
+    AtomicRef0045c470<Object016b9108> held590;        /* +0x590 */
+    AtomicRef0045c470<Object016b9108> held598;        /* +0x598 */
+    AtomicRef0045c470<Object016b9108> held5a0;        /* +0x5a0 */
+    Names0134f760 names5a8;                           /* +0x5a8 */
+    Name name620;                                     /* +0x620 */
+    Name name624;                                     /* +0x624 */
+    Array01343a80<Name> names628;                     /* +0x628 */
     u8 unknown640[0x8];
     Name name648; /* +0x648 */
 };

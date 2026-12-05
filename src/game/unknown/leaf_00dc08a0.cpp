@@ -29,9 +29,8 @@ static inline int pushResult(lua_State *state, int ok, const char *filename)
 /* derived name: Lua's os_rename, the os library's "rename" (its entry in
  * the table at 0x16bcd30): the file named by the first argument renamed to
  * the second, each relative name taken under "/hostapp/" */
-// NONMATCHING: the separator loops (os_remove's class, leaf_00dc06b0.cpp): the base's are rotated
-// with the store kept; here not rotated, and the first loop's store of '/' over '/' removed (the same
-// with a switch on the unsigned character)
+// NONMATCHING: the success arm only (module, round 790D; os_remove's, leaf_00dc06b0.cpp): the base
+// sets eax to 1 before pushBoolean's two stores, here after them; both separator loops are the base's
 int FUN_00dc08a0(lua_State *state) /* derived name */
 {
     const char *fromname = hksi_luaL_checklstring(state, 1, 0);
@@ -41,9 +40,12 @@ int FUN_00dc08a0(lua_State *state) /* derived name */
     if (fromname[0] != '/') {
         from = frombuffer;
         FUN_00d95b60(frombuffer, sizeof(frombuffer), "/hostapp/%s", fromname);
-        for (char *p = frombuffer; *p; ++p) {
-            if (*p == '/')
-                *p = '/';
+        char *p = frombuffer;
+        if (*p) {
+            do {
+                if (*p == '/')
+                    *p = '/';
+            } while (*++p);
         }
     }
     const char *to = toname;
@@ -51,9 +53,12 @@ int FUN_00dc08a0(lua_State *state) /* derived name */
     if (toname[0] != '/') {
         to = tobuffer;
         FUN_00d95b60(tobuffer, sizeof(tobuffer), "/hostapp/%s", toname);
-        for (char *p = tobuffer; *p; ++p) {
-            if (*p == '/')
-                *p = '/';
+        char *p = tobuffer;
+        if (*p) {
+            do {
+                if (*p == '/')
+                    *p = '/';
+            } while (*++p);
         }
     }
     return pushResult(state, rename(from, to) == 0, fromname);

@@ -22,6 +22,7 @@ class Object016ab140 : public Object016c7948 /* derived name */
   public:
     Object016ab140(const Name &name); /* FUN_00510fa0 */
     virtual ~Object016ab140();
+    virtual void setTypes(); /* slot 10: FUN_00511190, the three types (not written as a member) */
 };
 
 extern Type00503fb0 *D_57dac00; /* derived name: the type of Object016ab140 */

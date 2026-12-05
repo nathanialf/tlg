@@ -34,7 +34,13 @@ struct lua_State;
  * array of values from +0x208 indexed by a value's type tag plus 27
  * (FUN_00dedab0). derived name. */
 struct HksGlobal {
-    u8 unknown0[0x58];
+    /* +0x0, +0x8, derived names: the VM's allocation function (Lua's
+     * lua_Alloc: user data, block, old size, new size), null for the
+     * default FUN_00d95b00, and its user data (FUN_00ddd240, FUN_00de8760:
+     * a file handle made through them) */
+    void *(*allocate)(void *user, void *block, size_t size, size_t newSize);
+    void *allocateUser;
+    u8 unknown10[0x48];
     /* +0x58, derived name: what the collector marks a value into
      * (FUN_00dc6090 takes its address: FUN_00db9c70) */
     u8 gray[0xc];
@@ -92,7 +98,9 @@ struct HksGlobal {
     /* +0x498, derived name: the debugger print hands the arguments to
      * (FUN_00debd90), null without one */
     struct HksDebugger *debugger;
-    u8 unknown4a0[0x8];
+    /* +0x4a0, derived name: the profiler's writer (tlg_hks_profiler.h), null
+     * without one (FUN_00de5050) */
+    struct Writer00dcaee0 *profiler;
     /* +0x4a8 to +0x4ec, derived names: the API timer's state (HksApiTimer
      * below, from the entry and exit of every timed API function, the
      * first of them FUN_00d91880): two signed counters, the second set to
@@ -449,6 +457,89 @@ inline bool isNumber(lua_State *state, int argument)
     "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../source/"           \
     "virtualMachine/Debug/vm-debug.cpp"
 
+/* The VM's network debugger source, as its assertions pass it (`__FILE__`
+ * in NetworkDebugger.cpp, which defines hks_lookupusereventid:
+ * FUN_00de4aa0). derived name. */
+#define HKS_NETWORK_DEBUGGER_FILE                                                                  \
+    "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../source/"           \
+    "Debugger/NetworkDebugger.cpp"
+
+/* derived names: the network debugger, the debugger's user object (+0x18
+ * of HksDebugger), as the user events read it: up to MAX_NUM_USER_EVENTS
+ * records of 0x28 bytes from +0x580 (each one's type, the index of its
+ * option name, whether a duration event is active, cleared when it is
+ * made, and its name, cut to 32 characters), and their count,
+ * m_userEventCount, at +0xf80 (the member names from the assertions of
+ * CreateUserEvent and hks_beginuserevent; FUN_00de48b0, FUN_00de4aa0,
+ * FUN_00de5050) */
+#define MAX_NUM_USER_EVENTS 64
+
+struct HksUserEvent {
+    int m_type;                 /* 2 HKS_PROFILE_DURATION_EVT (hks_beginuserevent's assertion) */
+    bool m_durationEventActive; /* +0x4 */
+    char name[33];              /* +0x5 */
+};
+
+struct HksNetworkDebugger {
+    u8 unknown0[0x580];
+    HksUserEvent userEvents[MAX_NUM_USER_EVENTS];
+    int m_userEventCount;
+
+    /* CreateUserEvent (the name from its assertion message;
+     * NetworkDebugger.cpp): a new user event's index */
+    int CreateUserEvent(const char *name, int kind);
+
+    /* derived name: the record of a user event's index, null past the
+     * count (FUN_00de5050, the assertion "uec" of hks_beginuserevent) */
+    HksUserEvent *GetUserEvent(int id)
+    {
+        return id < m_userEventCount ? &userEvents[id] : 0;
+    }
+};
+
+/* CreateUserEvent (its home NetworkDebugger.cpp): the next record
+ * given the kind and the name, cut to 32 characters; its index */
+inline int HksNetworkDebugger::CreateUserEvent(const char *name, int kind)
+{
+    const int id = m_userEventCount++;
+    if (!(m_userEventCount < MAX_NUM_USER_EVENTS)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x341f1331, "m_userEventCount < MAX_NUM_USER_EVENTS", "CreateUserEvent",
+               "Too many user events.", HKS_NETWORK_DEBUGGER_FILE, 2117);
+        __builtin_trap();
+    }
+    HksUserEvent &event = userEvents[id];
+    event.m_type = kind;
+    event.m_durationEventActive = false;
+    char *copy = event.name;
+    const size_t length = strlen(name) + 1;
+    memcpy(copy, name, length <= sizeof(event.name) ? length : sizeof(event.name));
+    copy[sizeof(event.name) - 1] = 0;
+    return id;
+}
+
+/* hks_createuserevent (the name from its assertion message; its home
+ * NetworkDebugger.cpp, no copy of it in the executable): a new user event
+ * of the VM's debugger, its index (FUN_00de48b0) */
+inline int hks_createuserevent(lua_State *s, const char *name, int kind)
+{
+    if (!(name != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xfeafca69, "name != NULL", "hks_createuserevent",
+               "Events must have a non-null name", HKS_NETWORK_DEBUGGER_FILE, 2197);
+        __builtin_trap();
+    }
+    return static_cast<HksNetworkDebugger *>(s->global->debugger->user)
+        ->CreateUserEvent(name, kind);
+}
+
+/* hks_lookupusereventid (the name from its assertion message; its home
+ * NetworkDebugger.cpp, inlined into its caller by the link): the index of
+ * the debugger's user event of a name, -1 when there is none */
+int hks_lookupusereventid(lua_State *s, const char *name);
+
 /* luaL_checknumber (the name from its assertion message), inlined into
  * every caller (no out-of-line copy is in the executable: FUN_00dbf3f0,
  * FUN_00de6b60 to FUN_00de7c90): the first argument's number; when it is 0
@@ -494,7 +585,7 @@ inline void luaL_checkany(lua_State *s, int argument)
                "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 301);
         __builtin_trap();
     }
-    if (!(s->base + (argument - 1) < s->top))
+    if (!(s->base + argument - 1 < s->top))
         FUN_00dd3450(s, argument, "value expected");
 }
 
@@ -938,7 +1029,7 @@ inline void hksi_lua_checkstack(lua_State *s, int n)
                "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1124);
         __builtin_trap();
     }
-    if (s->top + n > s->last)
+    if (n > 0 && s->top + n > s->last)
         FUN_00dbb2e0(&s->callInfos, s, n);
 }
 
@@ -1828,6 +1919,30 @@ inline void hksi_lua_getfenv(lua_State *s, int index)
  * type read twice (the base stores the environment's slot once for each) */
 #define lua_isnoneornil(s, n) (typeAt(s, n) == -1 || typeAt(s, n) == 0)
 
+/* derived name: an object's metatable set to a table (FUN_00d971b0, its
+ * body not written; tlg_lua_bindings.h's signature) */
+void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table);
+
+/* hksi_lua_setmetatable (the name from its assertion message; its home
+ * lua_impl.inl, out of line at FUN_00ddb270), inlined: the value at an index
+ * given the stack's top value as its metatable, which is popped; nothing
+ * done when the index reaches no value */
+inline void hksi_lua_setmetatable(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x200f238a, "s != NULL", "hksi_lua_setmetatable",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1216);
+        __builtin_trap();
+    }
+    HksObject *object;
+    if (indexToHksObjectSafe(s, index, &object))
+        return;
+    FUN_00d971b0(s, object, s->top - 1);
+    --s->top;
+}
+
 /* derived name: Lua's lua_pop */
 inline void pop(lua_State *state, int count)
 {
@@ -1845,5 +1960,22 @@ struct LoadReaderRefs {
 /* derived name: Lua's generic_reader (lbaselib's load): the next piece of a
  * chunk from the reader function (leaf_00deff10.cpp) */
 const char *FUN_00deff10(lua_State *s, LoadReaderRefs *refs, size_t *size);
+
+/* hksi_lua_getallocf (the name from its assertion message, vm-core.cpp line
+ * 1513), inlined: the VM's allocation function, its user data through `user`
+ * (FUN_00dd2650) */
+inline void *(*hksi_lua_getallocf(lua_State *s, void **user))(void *, void *, size_t, size_t)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xf201a986, "s != NULL", "hksi_lua_getallocf",
+               "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1513);
+        __builtin_trap();
+    }
+    if (user)
+        *user = s->global->allocateUser;
+    return s->global->allocate;
+}
 
 #endif

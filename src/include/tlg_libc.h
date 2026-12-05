@@ -15,6 +15,15 @@ typedef long time_t;
 typedef int clock_t;
 /* The C library's stream, opaque here (FreeBSD's struct __sFILE). */
 typedef struct __sFILE FILE;
+/* The standard streams: the C library's objects _Stdin, _Stdout and _Stderr
+ * (imports named by their NIDs), whose addresses its stdio.h gives as stdin,
+ * stdout and stderr (FUN_00dbeb50 loads the addresses from their GOT slots). */
+extern FILE _Stdin;
+extern FILE _Stdout;
+extern FILE _Stderr;
+#define stdin (&_Stdin)
+#define stdout (&_Stdout)
+#define stderr (&_Stderr)
 /* fseek's origins: the start and the end of the stream (FreeBSD's stdio.h). */
 #define SEEK_SET 0
 #define SEEK_END 2

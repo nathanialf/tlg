@@ -53,6 +53,11 @@ class Object016c7948 : public Object016b85e0 /* derived name */
 
     virtual ~Object016c7948();
 
+    /* slot 10: the three types stored again (FUN_00344f60 in the class at
+     * 0x16a8830); no body here (the slot is null in 0x16c7948), an empty one
+     * (0x1af750) in the classes at 0x16c7608 and 0x16cb520 */
+    virtual void setTypes() = 0; /* derived name */
+
   protected:
     /* +0x238, +0x240, +0x248: the types of the graph, its nodes and its
      * edges; each derived constructor stores its own three after this
@@ -62,7 +67,7 @@ class Object016c7948 : public Object016b85e0 /* derived name */
     const Type00503fb0 *edgeType;  /* derived name */
     int flags;                     /* +0x250 */
 
-  private:
+  protected:
     /* +0x258 and +0x270: arrays of counted references; +0x288 a name, +0x290 a counted reference, released by the
      * destructor (leaf_008227e0.cpp, the class's key function, so that unit
      * emits the vtable) */

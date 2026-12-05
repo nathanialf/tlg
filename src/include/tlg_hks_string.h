@@ -140,6 +140,57 @@ inline void pushString(lua_State *state, const char *string)
     }
 }
 
+/* derived name: Lua's lua_pushliteral as the VM's libraries write it: the
+ * VM's string for a literal pushed (tag 4), its length and its hash
+ * (hashString's, tlg_hks_string.h) given as constants, as FUN_00de9960
+ * gives "file (closed)"'s (FUN_00dc1230, FUN_00dbe830) */
+inline void pushLiteral(lua_State *s, const char *text, size_t length, u32 hash)
+{
+    void *string = FUN_00db9de0(s, text, length, hash);
+    HksObject *top = s->top;
+    top->type = 4;
+    top->value.pointer = string;
+    s->top = top + 1;
+}
+
+/* derived names: the string library's compiled pattern, a userdata
+ * FUN_00dc1c70 makes and returns (the pattern and its length, whether it is
+ * anchored, and memory to build it in, null for a new block; its body not
+ * written), the count of its captures at +0x20 (the gmatch iterator
+ * FUN_00de2870 and gmatch FUN_00de2460 read it) */
+struct HksPattern {
+    u8 unknown0[0x20];
+    int captureCount;
+};
+
+HksPattern *FUN_00dc1c70(lua_State *state, const char *pattern, size_t length, int anchored,
+                         void *memory);
+
+/* derived name: Lua's lua_istable: a table (5) or a structure (12) */
+inline bool isTable(lua_State *s, int index)
+{
+    const int type = typeAt(s, index);
+    return type == 5 || type == 12;
+}
+
+/* derived name: Lua's lua_setfield(state, -2, k) as the VM's libraries
+ * write it: room for two more values, the key pushed and swapped under the
+ * value, then the table under both given the value at the key; both popped
+ * (FUN_00dc01b0, FUN_00dc1230, FUN_00de5850) */
+inline void setField(lua_State *s, const char *k)
+{
+    if (s->top + 2 > s->last)
+        FUN_00dbb2e0(&s->callInfos, s, 2);
+    pushString(s, k);
+    HksObject *top = s->top;
+    const HksObject key = top[-1];
+    top[-1] = top[-2];
+    top[-2] = key;
+    s->top = top;
+    FUN_00db84e0(s, top - 3, top - 2, top - 1);
+    s->top -= 2;
+}
+
 /* derived name: the value of a table under a key, both passed by value
  * (FUN_00db8210, its body not written; tlg_lua_bindings.h's declaration) */
 HksObject FUN_00db8210(lua_State *state, HksObject table, HksObject key);

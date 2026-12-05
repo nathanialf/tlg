@@ -30,10 +30,8 @@ static inline int pushResult(lua_State *state, int ok, const char *filename)
 /* derived name: Lua's os_remove, the os library's "remove" (its entry in
  * the table at 0x16bcd20): the file named by the argument removed, a
  * relative name taken under "/hostapp/" */
-// NONMATCHING: the separator loop: the base's is rotated (the first character tested before it, the
-// next one at its latch, `mov cl, [rax]; inc rax; test cl, cl; jne`, and the '/' test a switch on the
-// zero-extended character), the build's is not (SimplifyCFG folds the end test and the '/' test into
-// one switch in the header, which LoopRotate does not rotate); the rest equal but a register swap
+// NONMATCHING: the success arm only (module, round 790D): the base sets eax to 1 before
+// pushBoolean's two stores, here after them; the separator loop is the base's (the guarded do-while)
 int FUN_00dc06b0(lua_State *state) /* derived name */
 {
     const char *filename = hksi_luaL_checklstring(state, 1, 0);
@@ -42,9 +40,12 @@ int FUN_00dc06b0(lua_State *state) /* derived name */
     if (filename[0] != '/') {
         path = buffer;
         FUN_00d95b60(buffer, sizeof(buffer), "/hostapp/%s", filename);
-        for (char *p = buffer; *p; ++p) {
-            if (*p == '/')
-                *p = '/';
+        char *p = buffer;
+        if (*p) {
+            do {
+                if (*p == '/')
+                    *p = '/';
+            } while (*++p);
         }
     }
     return pushResult(state, remove(path) == 0, filename);

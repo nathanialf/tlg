@@ -961,3 +961,6 @@ fgetpos
 clearerr
 setvbuf
 mktime
+_Stdin
+_Stdout
+_Stderr

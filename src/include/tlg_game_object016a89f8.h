@@ -24,6 +24,7 @@ class Object016a89f8 : public Object016c7948 /* derived name */
   public:
     Object016a89f8(const Name &name); /* FUN_0035b770 */
     virtual ~Object016a89f8();
+    virtual void setTypes(); /* slot 10: FUN_0035b940, the three types (not written as a member) */
 
   private:
     Name label; /* +0x298 */

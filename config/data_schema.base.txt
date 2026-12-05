@@ -207,6 +207,10 @@ D_16bc9b0 HksLibraryEntry 4 src/include/tlg_hks.h
 D_16bcd00 HksLibraryEntry 12 src/include/tlg_hks.h
 D_16bce20 HksLibraryEntry 11 src/include/tlg_hks.h
 D_16bced0 HksLibraryEntry 3 src/include/tlg_hks.h
+D_16bcdc0 HksLibraryEntry 3 src/include/tlg_hks.h
+D_16bcdf0 HksLibraryEntry 3 src/include/tlg_hks.h
+D_16bcb30 HksLibraryEntry 29 src/include/tlg_hks.h
+D_16bcfa0 HksLibraryEntry 16 src/include/tlg_hks.h
 D_16bd0a0 HksLibraryEntry 6 src/include/tlg_hks.h
 D_16bd100 HksLibraryEntry 10 src/include/tlg_hks.h
 D_14d2e60 FormatWord001a72a0 32 src/include/tlg_format_table.h
@@ -231,3 +235,8 @@ D_16bd370 char* 8 src/include/tlg_hks.h
 D_151f490 int 7 src/include/tlg_types.h
 D_57ac910 char* 4 src/include/tlg_hks.h
 D_151f478 int 3 src/include/tlg_types.h
+D_16bc680 HksLibraryEntry 26 src/include/tlg_hks.h
+D_16bc820 HksLibraryEntry 9 src/include/tlg_hks.h
+D_16bc9f0 HksLibraryEntry 10 src/include/tlg_hks.h
+D_16bca90 HksLibraryEntry 10 src/include/tlg_hks.h
+D_16bd330 char* 4 src/include/tlg_hks.h

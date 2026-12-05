@@ -354,10 +354,10 @@ R9lA82OraNs T U func sceAppContentInitialize
 0hlfW1O4Aa4 V V func ?
 1D0H2KNjshE V V func powf
 1Pk0qZQGeWo V V func sscanf
-1TDo-ImqkJc V V obj ?
+1TDo-ImqkJc V V obj _Stdin
 1uJgoVq3bQU V V func _Getptolower
 24m4Z4bUaoY V V func sscanf_s
-2sWzhYqFH4E V V obj ?
+2sWzhYqFH4E V V obj _Stdout
 3+UPM-9E6xY V V func modff
 3GPpjQdAMTw V V func __cxa_guard_acquire
 5Xa2ACNECdo V V func ?
@@ -384,7 +384,7 @@ Fm-dmyywH9Q V V func fileno
 GAUuLKGhsCw V V func ceilf
 GMpvxPFW924 V V func vprintf
 GZWjF-YIFFk V V func asinf
-H8AprKeZtNg V V obj ?
+H8AprKeZtNg V V obj _Stderr
 JrwFIMzKNr0 V V func ?
 KdP-nULpuGw V V func fgets
 KuOuD58hqn4 V V func ?

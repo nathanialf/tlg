@@ -2,8 +2,8 @@
 #include "tlg_hks.h"
 
 /* derived name: the step of a table's traversal after the key on the stack
- * (FUN_00dbc000, its body not written) */
-void FUN_00dbc000(lua_State *state);
+ * (FUN_00dbc000, leaf_00dbc000.cpp) */
+int FUN_00dbc000(lua_State *state); /* derived name */
 
 /* The script base library's "next" (its table at 0x16bc670, name and
  * function in turn): the key and the value after the key it is given in its

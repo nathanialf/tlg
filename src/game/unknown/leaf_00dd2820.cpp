@@ -1,17 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_libc.h"
-#include "tlg_game_object013c8500.h"
-
-/* derived names: the script's file handle (as leaf_00de9a00.cpp names it):
- * the stream and the allocation function, with its user data, that made the
- * 0x18-byte handle (called with the handle, its size and 0 to free it). */
-struct FileHandle00de9a50 /* derived name */
-{
-    FILE *file;                                                              /* +0x0 */
-    void *(*allocate)(void *user, void *block, size_t size, size_t newSize); /* +0x8 */
-    void *user;                                                              /* +0x10 */
-};
+#include "tlg_game_object016bba90.h"
+#include "tlg_hks_load.h"
 
 extern const char D_15bccf7[35]; /* an object's opening tag: its address and type */
 extern const char D_15bcdf1[12]; /* its closing tag */
@@ -44,29 +35,6 @@ const char *FUN_00d964f0(const lua_State *state);
  * written; 0xdd2f70 hands it a 512-byte buffer and prints what it holds) */
 void FUN_00db3a90(char *buffer, const char *source);
 
-/* derived names: the object at +0x20 of the writer, whose pointer at +0x78
- * is the environment a link is not written for */
-struct State00dd2cf0 {
-    u8 unknown0[0x78];
-    const void *environment; /* +0x78 */
-};
-
-class Object016bba90 : public Object013c8500 /* derived name */
-{
-  public:
-    virtual ~Object016bba90();
-    void FUN_00dd2590(const char *format, ...); /* derived name */
-    virtual void enterThread(const lua_State *state);
-    virtual void enterUserData(const UserData00dd2cf0 *userData);
-    virtual void enterCFunction(const Record00dd13d0 *function);
-    virtual void enterClosure(const Record00dd1460 *closure);
-    virtual void enterMethod(const Record00dd1510 *method);
-
-  private:
-    FileHandle00de9a50 *handle18; /* +0x18 */
-    State00dd2cf0 *state;         /* +0x20 */
-};
-
 /* derived names: 0xdd2590, the writer's print: the format and its arguments
  * to the file of its handle */
 void Object016bba90::FUN_00dd2590(const char *format, ...)
@@ -75,6 +43,34 @@ void Object016bba90::FUN_00dd2590(const char *format, ...)
     va_start(args, format);
     vfprintf(handle18->file, format, args);
     va_end(args);
+}
+
+/* derived names: 0xdd2650, the writer's constructor (graphheap's,
+ * FUN_00de4790): the file the name gives opened for writing, a relative
+ * name under "/hostapp/"; the handle made through the VM's allocation
+ * function, the opening tag written and the state's thread walked
+ * (FUN_013bf510); without the file the handle is null and the error "Error
+ * opening %s in HeapVisualizer" is raised. The walker's state and this
+ * class's are the lua_State under the types their slots read. */
+// NONMATCHING: the base checks the canary before its two last calls and makes them sibling
+// calls; here they are not marked `tail` at stage 1 (openFile's path buffer escapes into
+// FUN_00d95b60, defined in another unit), so the canary is held in a register across them.
+// Out of line (link-inlined) openFile gives the base's tail calls but not its loop (round 786D,
+// d786/notes.md): the lead is FUN_00d95b60's buffer nocapture in this unit (enterMethod's lead)
+Object016bba90::Object016bba90(lua_State *s, const char *name)
+    : Object013c8500(reinterpret_cast<HksState00dd1740 *>(s)),
+      state(reinterpret_cast<State00dd2cf0 *>(s))
+{
+    void *user;
+    void *(*allocate)(void *, void *, size_t, size_t) = hksi_lua_getallocf(s, &user);
+    handle18 = openFile(allocate, user, name, "w");
+    if (!handle18) {
+        FUN_00d9cfb0(reinterpret_cast<lua_State *>(state), "Error opening %s in HeapVisualizer",
+                     name);
+        return;
+    }
+    FUN_00dd2590("<havokscriptheap>\n");
+    visit(reinterpret_cast<const Record00dd0ce0 *>(state));
 }
 
 /* derived names: the complete destructor of the class whose vtable is at

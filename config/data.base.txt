@@ -204,6 +204,10 @@ D_16bc9b0 src/game/unknown/leaf_00dbeb20.cpp
 D_16bcd00 src/game/unknown/leaf_00dc1200.cpp
 D_16bce20 src/game/unknown/leaf_00dc1c10.cpp
 D_16bced0 src/game/unknown/leaf_00dc1c40.cpp
+D_16bcdc0 src/game/unknown/func_00dc1230.cpp
+D_16bcdf0 src/game/unknown/func_00dc1230.cpp
+D_16bcb30 src/game/unknown/func_00dc01b0.cpp
+D_16bcfa0 src/game/unknown/func_00dc2c10.cpp
 D_16bd0a0 src/game/unknown/leaf_00dc2d80.cpp
 D_16bd100 src/game/unknown/leaf_00dc2db0.cpp
 D_14d2e60 src/sce/unknown/leaf_001a72a0.cpp
@@ -228,3 +232,8 @@ D_16bd370 src/game/unknown/leaf_00def340.cpp
 D_151f490 src/game/unknown/leaf_00def340.cpp
 D_57ac910 src/game/unknown/leaf_00de9cf0.cpp
 D_151f478 src/game/unknown/leaf_00de9cf0.cpp
+D_16bc680 src/game/unknown/func_00dbe830.cpp
+D_16bc820 src/game/unknown/func_00dbe830.cpp
+D_16bc9f0 src/game/unknown/func_00dbeb50.cpp
+D_16bca90 src/game/unknown/func_00dbeb50.cpp
+D_16bd330 src/game/unknown/leaf_00de48b0.cpp

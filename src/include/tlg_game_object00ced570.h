@@ -34,9 +34,11 @@ struct Peer00ced570 /* derived name */
 class Object00ced570 : public Object01343880 /* derived name */
 {
   public:
-    Object00ced570(const Name &name)
-        : Object01343880(name), unknown38(0), unknown40(0), peer48(0), unknown50(8), unknown54(-1),
-          unknown58(1)
+    /* +0x50 from the derived class where it is not 8 (2 from the class at
+     * 0x16cb7d0: one 8-byte store of 2 and -1 at 0x7b28a7) */
+    Object00ced570(const Name &name, int value50 = 8)
+        : Object01343880(name), unknown38(0), unknown40(0), peer48(0), unknown50(value50),
+          unknown54(-1), unknown58(1)
     {
     }
 

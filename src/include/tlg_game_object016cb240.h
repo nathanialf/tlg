@@ -6,41 +6,68 @@
 #include "tlg_game_lists0135e0d0.h"
 #include "tlg_types.h"
 
+/* derived names: a 0x30-byte record of the objects at +0x260..+0x1490 of
+ * Object016abc58 (FUN_005c6060) and of Object016cb240: four words of -1
+ * (one 16-byte store at +0x8) between zeros, and two floats each owner
+ * gives its own values (5 and 0.2 at most places, 1 and 1 in the first of
+ * FUN_0135c800's, 0 and 0 in FUN_0135d010's). Not read here. The words
+ * at +0x0, +0x4 and +0x18 are typed float: their zero stores stay dword
+ * stores beside the -1 vector in the base, as float neighbours of an int
+ * run do (an int neighbour joins the SLP chain and the vector would start
+ * at +0x0). */
+struct Entry0135de10 /* derived name */
+{
+    Entry0135de10(float value1c, float value2c)
+        : unknown0(0), unknown4(0), unknown18(0), value1c(value1c), unknown20(0), unknown24(0),
+          unknown28(0), value2c(value2c)
+    {
+        ids[0] = -1;
+        ids[1] = -1;
+        ids[2] = -1;
+        ids[3] = -1;
+    }
+
+    float unknown0;  /* +0x0 */
+    float unknown4;  /* +0x4 */
+    int ids[4];      /* +0x8: -1 each */
+    float unknown18; /* +0x18 */
+    float value1c;   /* +0x1c */
+    int unknown20;   /* +0x20 */
+    int unknown24;   /* +0x24 */
+    int unknown28;   /* +0x28 */
+    float value2c;   /* +0x2c */
+};
+
+/* derived names: the record with a weight before it (0x38 bytes): the
+ * weight made zero, then set by the owner's constructor body (1 in
+ * Object016cb240's, stored after its lists) */
+struct WeightedEntry0135de10 /* derived name */
+{
+    WeightedEntry0135de10(float value1c, float value2c) : weight(0), entry(value1c, value2c) {}
+
+    float weight; /* +0x0 */
+    u8 unknown4[0x4];
+    Entry0135de10 entry; /* +0x8 */
+};
+
 /* derived names: the class whose vtable is at 0x16cb240
  * (config/vtables.derived.base.txt, stored by FUN_0135de10 and its
  * destructor FUN_0135c520), whose only virtual is the destructor (the
- * vtable holds two slots). Two sets of five lists of owned items at +0x60
- * and +0xd8, cleared by the destructor's body; the fields before them and
- * the class's size are not traced. The destructor is the class's key
+ * vtable holds two slots), 0x150 bytes (the member at +0x1490 of
+ * Object016abc58, FUN_005c6060, before its fields at +0x15e0). A weighted
+ * record at +0x8 and two sets of five lists of owned items at +0x60
+ * and +0xd8, cleared by the destructor's body; +0x40..+0x5f are not stored
+ * by the constructor and not traced. The destructor is the class's key
  * function (leaf_0135c520.cpp), so that unit emits the vtable and the
  * destructors. */
 class Object016cb240 /* derived name */
 {
   public:
-    /* FUN_0135de10 (its creators 0x5b05b0 and 0x5c6060): the fields
-     * before the lists, the four ints from +0x18 all ones, then the lists made
-     * empty, and the float at +0x8 set to 1 at the end of the body (the
-     * 0 of the list stays: the arrays' constructors read the thread's
-     * heap through memory between the two stores) */
-    Object016cb240();
-
+    Object016cb240(); /* FUN_0135de10 */
     virtual ~Object016cb240();
 
   private:
-    float unknown8; /* +0x8: 0, then 1.0f */
-    u8 unknownc[0x4];
-    int unknown10;   /* +0x10 */
-    float unknown14; /* +0x14 */
-    int unknown18;   /* +0x18: -1 */
-    int unknown1c;   /* +0x1c: -1 */
-    int unknown20;   /* +0x20: -1 */
-    int unknown24;   /* +0x24: -1 */
-    int unknown28;   /* +0x28 */
-    float unknown2c; /* +0x2c: 5.0f */
-    int unknown30;   /* +0x30 */
-    float unknown34; /* +0x34 */
-    int unknown38;   /* +0x38 */
-    float unknown3c; /* +0x3c: 0.2f */
+    WeightedEntry0135de10 entry8; /* +0x8 */
     u8 unknown40[0x20];
     Lists0135e0d0 lists60; /* +0x60 */
     Lists0135e0d0 listsD8; /* +0xd8 */

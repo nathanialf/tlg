@@ -9,9 +9,6 @@ void FUN_00de5470(const char *name, const char *filename, const char *path); /* 
 /* derived name: the package library's C loader (Lua's loader_C): the
  * module named by the first argument found on package.cpath, its dots
  * made slashes for the file's name */
-// NONMATCHING: the dots' loop only (93/139): SimplifyCFG folds the end test and the dot test of the
-// header's one load into a switch (dot first, then zero, the store's arm threaded back); the base's
-// loop is rotated with no switch (the dot test on the phi, the next character loaded and tested after)
 int FUN_00ddd800(lua_State *s)
 {
     const char *name = hksi_luaL_checklstring(s, 1, 0);
@@ -26,9 +23,12 @@ int FUN_00ddd800(lua_State *s)
     pop(s, 2);
     char filename[256];
     memcpy(filename, name, strlen(name) + 1);
-    for (int i = 0; filename[i]; i++) {
-        if (filename[i] == '.')
-            filename[i] = '/';
+    char *p = filename;
+    if (*p) {
+        do {
+            if (*p == '.')
+                *p = '/';
+        } while (*++p);
     }
     FUN_00de5470(name, filename, path);
     return 0;

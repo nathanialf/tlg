@@ -416,6 +416,10 @@ struct UserData00dd2cf0 {
 class Object013c8500 /* derived name */
 {
   public:
+    /* derived name: inlined in the writer's constructor (0xdd2650): no
+     * object walked yet, the state */
+    explicit Object013c8500(HksState00dd1740 *state) : visited(0), state(state) {}
+
     virtual void release() /* derived name */
     {
         if (visited) {

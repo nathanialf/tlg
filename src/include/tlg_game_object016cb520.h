@@ -1,25 +1,68 @@
 /* src/include/tlg_game_object016cb520.h: the class whose vtable is at 0x16cb520
- * (game region; docs/TARGETS.md). Every name here is derived. */
+ * and the class at 0x16ac180 derived from it (game region; docs/TARGETS.md).
+ * Every name here is derived. */
 #ifndef TLG_GAME_OBJECT016CB520_H
 #define TLG_GAME_OBJECT016CB520_H
 
+#include "tlg_math.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016c7948.h"
+
+extern Type00503fb0 *D_5812c70; /* derived name: the node's type */
+extern Type00503fb0 *D_5812c78; /* derived name: the edge's type */
 
 /* derived names: the class whose vtable is at 0x16cb520
- * (config/vtables.derived.base.txt, stored by FUN_006743e0), 0x300 bytes
- * (`mov edi, 0x300` before operator new in its creator FUN_006706e0),
- * derived from Object016b85e0 (its constructor 0x6743e0 first calls 0xc55320, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
-class Object016cb520 : public Object016b85e0 /* derived name */
+ * (config/vtables.derived.base.txt), derived from Object016c7948, the
+ * class at 0x16c7608 over again (tlg_game_object016a8830.h) with its own
+ * node's and edge's types (0x67476d to 0x674798): its constructor, inlined
+ * into FUN_006743e0, stores the vtable after 0x16c7948, sets +0x298 to 1,
+ * empties the two arrays of references and stores the two types. Its
+ * destructor is the empty one folded at 0x511160 (leaf_00511160.cpp),
+ * inlined into the derived class's; slot 10 is the empty 0x1af750. */
+class Object016cb520 : public Object016c7948 /* derived name */
 {
   public:
-    Object016cb520(const Name &name); /* 0x6743e0, its row named after it (D15) */
-    virtual ~Object016cb520();
+    Object016cb520(const Name &name) : Object016c7948(name), unknown298(1)
+    {
+        PathNode.clear();
+        PathEdge.clear();
+        nodeType = D_5812c70;
+        edgeType = D_5812c78;
+    }
+
+    virtual ~Object016cb520() {}
+
+    virtual void setTypes() {}
+
+  protected:
+    int unknown298; /* +0x298 */
+};
+
+/* derived names: the class whose vtable is at 0x16ac180
+ * (config/vtables.derived.base.txt, stored last by its constructor
+ * FUN_006743e0, its row named for the class it derives from, D15), derived
+ * from Object016cb520; 0x300 bytes (`mov edi, 0x300` before operator new in
+ * its creator FUN_006706e0). Its complete destructor FUN_00674890 releases
+ * the four Names (+0x2a0 to +0x2ac) in reverse order, then tail-calls the
+ * base's destructor 0x8227e0; FUN_006749a0, slot 1, is the deleting one.
+ * The other members are not traced. */
+class Object016ac180 : public Object016cb520 /* derived name */
+{
+  public:
+    Object016ac180(const Name &name); /* FUN_006743e0 */
+    virtual ~Object016ac180();        /* FUN_00674890 */
 
   private:
-    u8 unknown238[0xc8];
+    int unknown29c;  /* +0x29c */
+    Name name2a0;    /* +0x2a0 */
+    Name name2a4;    /* +0x2a4 */
+    Name name2a8;    /* +0x2a8 */
+    Name name2ac;    /* +0x2ac */
+    Float4 range2b0; /* +0x2b0: (0.5, 2, 4, 0) from the constructor */
+    int unknown2c0;  /* +0x2c0 */
+    u8 unknown2c4[0x4];
+    int unknown2c8; /* +0x2c8 */
+    u8 unknown2cc[0x34];
 };
 
 #endif

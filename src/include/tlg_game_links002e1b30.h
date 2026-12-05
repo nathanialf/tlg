@@ -68,6 +68,14 @@ struct Links002e1b30 { /* derived name */
     NameTable<LinkEntry002e1b30, 10> links; /* +0x29c8 */
 };
 
+/* derived names: the object at +0x8f0 of the game's world; the object at
+ * +0x430 is what the class at 0x16a96d0 holds at +0x598 (read once before
+ * its exchange, 0x3fc21a); not traced further */
+struct Keeper057c9390 { /* derived name */
+    u8 unknown0[0x430];
+    Object016b9108 *unknown430; /* +0x430 */
+};
+
 struct World057c9390 { /* derived name */
     u8 unknown0[0x8a8];
     /* +0x8a8: the heap the 1 MiB block of a heap of its own comes from
@@ -75,6 +83,8 @@ struct World057c9390 { /* derived name */
     Owner05943280 *heap8a8;
     u8 unknown8b0[0x8];
     Links002e1b30 *links; /* +0x8b8 */
+    u8 unknown8c0[0x30];
+    Keeper057c9390 *keeper8f0; /* +0x8f0 */
 };
 
 /* derived names: a walk along the chain of links from a link: whether the
