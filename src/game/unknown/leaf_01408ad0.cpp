@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 
-#include "tlg_simd.h"
+#include "tlg_math.h"
 
 /* derived names: slot 1 of the vtables at 0x16d5850 and 0x16d5878 (their
  * pointers at 0x16d5868 and 0x16d5890; slot 0 FUN_0140b680), stored by
@@ -16,8 +16,8 @@
  * rotation) and copies it to +0x30. */
 struct Entry01408ad0 /* derived name */
 {
-    Vec4 unknown0;  /* +0x0 */
-    Vec4 unknown10; /* +0x10 */
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
 
     Entry01408ad0 &operator=(const Entry01408ad0 &other)
     {
@@ -42,8 +42,8 @@ struct Array01408ad0 /* derived name */
  * and a vector at +0x20 */
 struct Pose0140b680 { /* derived name */
     u8 unknown0[0x10];
-    Vec4 rotation;  /* +0x10 */
-    Vec4 unknown20; /* +0x20 */
+    Float4A rotation;  /* +0x10 */
+    Float4A unknown20; /* +0x20 */
     u8 unknown30[0x10];
 };
 
@@ -55,12 +55,6 @@ struct Skeleton0140b680 { /* derived name */
 /* derived names: the model of the object's owner: its skeleton at +0x40,
  * read again for each pose (a vector stored may alias it) */
 struct Model0140b680 { /* derived name */
-
-    const Pose0140b680 &pose(int index) const /* derived name */
-    {
-        return skeleton->poses[index];
-    }
-
     u8 unknown0[0x40];
     Skeleton0140b680 *skeleton; /* +0x40 */
 };
@@ -83,9 +77,6 @@ struct Object01408ad0 /* derived name */
     unsigned unknown60; /* +0x60: the count */
 };
 
-// NONMATCHING: greedy's assignment: the same 17 instructions; the base keeps the
-// source pointer, the destination and the offset in rsi, rdx and rcx, where this
-// has rdx, rcx and rsi.
 void FUN_01408ad0(Object01408ad0 *self) /* derived name */
 {
     for (unsigned i = 0; i < self->unknown60; i++)
@@ -95,25 +86,17 @@ void FUN_01408ad0(Object01408ad0 *self) /* derived name */
 /* derived name: slot 0 of the same vtables: each entry of the array at +0x48
  * takes the vector at +0x20 and the rotation of the pose of its index, then
  * is copied to the array at +0x30 */
-// NONMATCHING: the head's load order: the same loads and stores, 135 bytes as
-// the base's; the base loads the skeleton and its poses before the entry's pose
-// index (`mov rsi, [rcx+0x40]; mov r10, [rsi+0x250]; movsxd rsi, [r8+rax*4]`),
-// this the index first; the registers follow. With the index read before the
-// poses pointer (the helper for both reads) the entry's offset `shl rdx, 5`
-// also comes after the model's load.
-// Round 560C, link-stage IR cut and compiled alone: the IR already reads the model, the skeleton
-// and the poses before the index (the source's order); moving the index chain first (0.26), the
-// entries' pointer after the poses (0.36) or both pointers first (0.39) is not the base: the
-// selection DAG's order of independent loads, not the subscript's.
+/* The pose is reached as `poses + index`: the poses' pointer read before the
+ * index is extended (a subscript emits its index first); the vectors are
+ * Float4A, copied whole (memcpy) as FUN_00fda8d0's are. */
 void FUN_0140b680(Object01408ad0 *self) /* derived name */
 {
     for (unsigned i = 0; i < self->unknown60; i++) {
-        Entry01408ad0 &entry = self->unknown48[i];
         const Model0140b680 *model = self->owner->model;
-        const Pose0140b680 *poses = model->skeleton->poses;
+        Entry01408ad0 &entry = self->unknown48[i];
         const int index = self->indices[i];
-        entry.unknown10 = poses[index].unknown20;
-        entry.unknown0 = model->pose(index).rotation;
+        entry.unknown10 = (model->skeleton->poses + index)->unknown20;
+        entry.unknown0 = (model->skeleton->poses + index)->rotation;
         self->unknown30[i] = self->unknown48[i];
     }
 }

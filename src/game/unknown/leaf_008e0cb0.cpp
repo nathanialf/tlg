@@ -58,12 +58,19 @@ void FUN_008e0cb0(const Name &name) /* derived name */
 // NONMATCHING: the result: the base keeps it in r14 from the entry (`xor r14d, r14d`), sets it to 1
 // before the call and to the name's test (`setne cl`) on the path without one; the build folds
 // every path's value to a constant (`xor eax, eax` in each exit, `mov al, 1` after the call)
-bool FUN_008e0d70(const Name &name) /* derived name */
+// Tried (672C): an int return (kept): the result in r14 from the entry and every register the base's (216 bytes, whole module); left, the path without the call returns 0 where the base widens the index test's `setne cl`.
+// Round 679C: the result an int set in the ready block (`ran = index != 0`): the base's `setne cl` on the
+// index test (whole module, 217 bytes), its `movzx r14d, cl` hoisted above the branch where the base sinks it
+// to the no-call path and sets `mov r14d, 1` on the call's; the same with a bool local moves every register (76 instr.).
+int FUN_008e0d70(const Name &name) /* derived name */
 {
     MissionProc008e0cb0 *proc = findNamed<MissionProc008e0cb0>(name, D_581f8c0);
-    bool ran = proc && proc->state34 == 1 && isReady(proc) && proc->enter.index != 0;
-    if (ran)
-        FUN_008ee400(proc, D_17ac870[proc->enter.index].string0, 1, 0, 0);
+    int ran = 0;
+    if (proc && proc->state34 == 1 && isReady(proc)) {
+        ran = proc->enter.index != 0;
+        if (ran)
+            FUN_008ee400(proc, D_17ac870[proc->enter.index].string0, 1, 0, 0);
+    }
     return ran;
 }
 

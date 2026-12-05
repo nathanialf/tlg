@@ -11,6 +11,7 @@ struct Object00e5c830; /* derived name */
 // NONMATCHING: FoldTwoEntryPHINode: the base keeps the masked mode test as a
 // branch to `mov eax, 1` or `xor eax, eax`, the build folds it into `and; shr`
 // (also with FUN_00e5bde0's three-way body inlined and compared with 1: the same)
+// Round 679C: an int return (two ifs, 1 and 0) hoists the stat failure's 0 to `xor eax, eax` at the call (11/27).
 bool FUN_00e5c830(Object00e5c830 *, const char *path) /* derived name */
 {
     struct stat status;

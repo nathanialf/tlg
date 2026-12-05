@@ -31,15 +31,17 @@ struct SndxNode00edd740 { /* derived name */
 // own arm with the shift unfolded, `shl edx, cl`, then 2, then 1, the byte read once above them);
 // the build makes a switch of 1 and 2 (lowered 1 first) and joins state 3 to the default arm
 // (the switch formation of round 388D's notes; with state 3 its own arm all four become one switch)
+// Tried (672C): the 1 arm first: the switch compares 2 then 1 as the base (168 bytes, 28/54), state 3 still
+// joined to the default; the byte read once into a local: state 3 threaded but folded (`or 8`), 152 bytes.
 int FUN_00edd740(SndxNode00edd740 *node, const int *state, int unknown)
 {
     const int s = *state;
     if (s == 3 && (node->flags & 1))
         return 0;
-    if (s == 2)
-        node->states = (node->states & ~6) | 4;
-    else if (s == 1)
+    if (s == 1)
         node->states = (node->states & ~6) | 2;
+    else if (s == 2)
+        node->states = (node->states & ~6) | 4;
     else
         node->states |= 1 << s;
     if (s == 3 && (node->flags & 2))

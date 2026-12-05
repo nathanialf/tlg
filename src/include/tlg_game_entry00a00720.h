@@ -20,4 +20,11 @@ struct Entry00a00720 /* derived name */
     AtomicRef0045c470<Object016b9108> third;  /* +0x10 */
 };
 
+/* derived name: every entry of the array at 0x5823c30 emptied (the twelve
+ * clear() calls, the last a tail call); the script function
+ * "PhysicsClearAttachingProjectileTemplate" calls it (leaf_00a14a50.cpp),
+ * as does Object016b1aa0's destructor. No arguments: its body never reads
+ * rdi. */
+void FUN_009f9430(); /* derived name */
+
 #endif

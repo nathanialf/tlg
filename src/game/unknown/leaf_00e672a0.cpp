@@ -17,6 +17,7 @@ extern Object05945a38 *D_5945a38;
 // NONMATCHING: 36 of 373 instructions as the base, 1482 bytes against 1551 (round 622D): the kinds of a single value are tested 0 first
 // here (the two compares of the kind folded into one switch), 12 first in the base; then the registers (the guard's
 // pointer in r12 here, r15 in the base) and frame 0x78 against 0x68
+// Tried (672C): the kind 0 arm written before the 12 arm: 12 is tested first as in the base, but 1607 bytes (single file), the property's flags tested in another order and the rest apart: reverted.
 int FUN_00e672a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) > 0) {

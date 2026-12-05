@@ -84,6 +84,10 @@ struct Record013cc540 { /* derived name */
 };
 
 // NONMATCHING: the flag's compares: the base tests 1 then 0 on the widened byte, the build's switch 0 first on the byte (41 of 94 equal); then the answer's -1 case kept apart from the default in the base. Not the load's zero lane: the same with r248784's change
+// Tried (672C): both flag chains a switch with case 0 first: the flags' compares are the base's (1 then 0 on the widened byte); the answer's -1, 0, 1 left (the build makes 0 the default's test).
+// Round 679C: the answer a switch, case 1 written first and -1 last: compared -1, 0, 1 as the base (single file
+// 93 of 94); left: the base's 0 set before the -1 test (`xor eax, eax`) with the default's own `xor eax, eax; jmp`,
+// and the 1 shared with the inner switch's tail; a fall-through from case 1 into case 0 gives the same bytes.
 int FUN_013cc540(void *self, const Source013cc540 *source,
                  Record013cc540 *record) /* derived name */
 {
@@ -104,29 +108,34 @@ int FUN_013cc540(void *self, const Source013cc540 *source,
     query.unknown0.set(record->unknown0);
     query.unknown10.set(record->unknown10);
     query.unknown20 = record->unknown24;
-    if (record->unknown28 == 1) {
-        query.unknown24 = 1;
-    } else if (record->unknown28 == 0) {
+    switch (record->unknown28) {
+    case 0:
         query.unknown24 = 0;
+        break;
+    case 1:
+        query.unknown24 = 1;
+        break;
     }
     query.unknown28 = other->unknown20;
     const int answer = handler->slot10(&query);
-    if (answer == -1) {
-        return 0;
-    }
-    if (answer == 0) {
-        return 1;
-    }
-    if (answer == 1) {
+    switch (answer) {
+    case 1:
         record->unknown0 = loadXYZ_0(&query.unknown0.x);
         record->unknown10 = loadXYZ_0(&query.unknown10.x);
         record->unknown24 = query.unknown20;
-        if (query.unknown24 == 1) {
-            record->unknown28 = 1;
-        } else if (query.unknown24 == 0) {
+        switch (query.unknown24) {
+        case 0:
             record->unknown28 = 0;
+            break;
+        case 1:
+            record->unknown28 = 1;
+            break;
         }
         return 1;
+    case 0:
+        return 1;
+    case -1:
+        return 0;
     }
     return 0;
 }

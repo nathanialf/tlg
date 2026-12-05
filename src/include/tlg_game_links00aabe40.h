@@ -26,6 +26,12 @@ struct ListLink00aa9b10 {         /* derived name */
     ListLink00aa9b10 *next;       /* +0x10 */
 };
 
+/* the object at +0x28 of the links: its name at +0x40 (FUN_0032f230) */
+struct Linked00aabe40 { /* derived name */
+    u8 unknown0[0x40];
+    Name name40; /* +0x40 */
+};
+
 struct Links00aabe40 { /* derived name */
 
     const Link00aabe40 *find(const Name &key) const
@@ -37,9 +43,13 @@ struct Links00aabe40 { /* derived name */
         return 0;
     }
 
-    u8 unknown0[0xa8];
+    u8 unknown0[0x28];
+    const Linked00aabe40 *unknown28; /* +0x28 */
+    u8 unknown30[0x78];
     unsigned unknowna8; /* +0xa8: room enough for any list's objects (FUN_00aac0d0) */
-    u8 unknownac[0x74];
+    u8 unknownac[0x3c];
+    int unknowne8; /* +0xe8: tested by FUN_0032f230 */
+    u8 unknownec[0x34];
     Link00aabe40 *buckets[256]; /* +0x120 */
     u8 unknown920[0x20];
     ListLink00aa9b10 *listBuckets[256]; /* +0x940 */

@@ -164,8 +164,10 @@ struct DepthRenderTarget01499280 { /* derived name, from the header's file name 
     u32 stencilWriteAddress256; /* +0x14 */
     u8 unknown18[0x8];
     u32 sliceView; /* +0x20: the base slice in bits 0 to 10, the last in 13 to 23 */
-    u8 unknown24[0x8];
-    u32 word2c; /* +0x2c */
+    u32 word24;    /* +0x24: register 0x5's value (FUN_012fb9c0) */
+    u32 word28;    /* +0x28: register 0x2af's value (FUN_012fb9c0) */
+    u32 word2c;    /* +0x2c */
+    u32 word30;    /* +0x30: the word after the registers' packets (FUN_012fb9c0) */
 };
 
 #define RENDER_TARGET_HEADER /* derived name */                                                    \

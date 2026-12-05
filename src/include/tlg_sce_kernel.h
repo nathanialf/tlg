@@ -102,6 +102,8 @@ int sceKernelCreateSema(SceKernelSema *sema, const char *name, unsigned int attr
                         int maxCount, const void *option);
 int sceKernelDeleteSema(SceKernelSema sema);
 int sceKernelDeleteEventFlag(SceKernelEventFlag ef);
+/* Sets bits of an event flag (FUN_00f16450 sets bit 0). */
+int sceKernelSetEventFlag(SceKernelEventFlag ef, unsigned long bitPattern);
 /* Waits for bits of an event flag (FUN_00ecc810 passes bit 0 and the mode 0x11). */
 int sceKernelWaitEventFlag(SceKernelEventFlag ef, unsigned long bitPattern, unsigned int waitMode,
                            unsigned long *resultPattern, unsigned int *timeout);
@@ -136,6 +138,8 @@ int scePthreadAttrSetstacksize(pthread_attr_t *attr, unsigned long stackSize);
 int scePthreadAttrSetaffinity(pthread_attr_t *attr, unsigned long mask);
 int scePthreadCreate(pthread_t *thread, const pthread_attr_t *attr, void *(*entry)(void *),
                      void *arg, const char *name);
+/* Waits for a thread to end (FUN_00f16450 passes no place for its value). */
+int scePthreadJoin(pthread_t thread, void **value);
 int scePthreadMutexLock(pthread_mutex_t *mutex);
 int scePthreadMutexUnlock(pthread_mutex_t *mutex);
 int scePthreadRwlockDestroy(pthread_rwlock_t *rwlock);

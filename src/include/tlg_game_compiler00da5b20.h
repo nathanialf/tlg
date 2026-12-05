@@ -44,8 +44,34 @@ struct BlockChunk00daec00 { /* derived name */
     BlockChunk00daec00 *prev; /* +0x70 */
 };
 
+/* derived names: a block of the function's instructions (four bytes each,
+ * 256 to a block), the instructions' address at +0x400 and the next block at
+ * +0x408 (FUN_00da77f0) */
+struct CodeBlock00da77f0 { /* derived name */
+    u32 instructions[0x100];
+    u32 *code;               /* +0x400 */
+    CodeBlock00da77f0 *next; /* +0x408 */
+};
+
+/* derived names: an entry of the opcodes' table D_598aa20 (0x30 bytes, by
+ * an instruction's top seven bits): the operands' mode at +0xc (FUN_00da77f0) */
+struct OpInfo00da77f0 { /* derived name */
+    u8 unknown0[0xc];
+    int mode; /* +0xc */
+    u8 unknown10[0x20];
+};
+
+extern OpInfo00da77f0 D_598aa20[];
+
 struct FuncState00da5b20 { /* derived name */
-    u8 unknown0[0xc44];
+    u8 unknown0[0x7c8];
+    /* +0x7c8 to +0x7e8, derived names: the first and the last block of the
+     * instructions and the count of instructions (FUN_00da77f0) */
+    CodeBlock00da77f0 *firstBlock;
+    CodeBlock00da77f0 *lastBlock;
+    u8 unknown7d8[0x10];
+    u32 pc;
+    u8 unknown7ec[0x458];
     int unknownc44; /* +0xc44: FUN_00daa830 copies it, FUN_00daec00 its low word */
     u8 unknownc48[0x6f8];
     void *heap; /* +0x1340 */

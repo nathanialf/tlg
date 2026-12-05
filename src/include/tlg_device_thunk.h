@@ -45,6 +45,10 @@ struct Node583950 {
     int value48; /* +0x48, stored by FUN_00596780 */
     u8 unknown4c[0xc];
     Node583950 *child58; /* +0x58 */
+    u8 unknown60[0x24];
+    /* +0x84, derived name: bit 0 marks the ring's entry FUN_00c10210 keeps
+     * at +0x1cc, bit 1 keeps it out of the ring while that entry stands */
+    u8 flags84;
 };
 
 class Object016b9108;
@@ -284,14 +288,19 @@ struct WalkValue583950 {
  * index taken and the last index walked (FUN_00c01cc0; FUN_0057f430
  * searches the lists of each node of the type at 0x58b6e80). derived names */
 struct WalkRing583950 {
-    Node583950 *nodes[16]; /* +0x0 */
-    u8 unknown80[0x80];
+    Node583950 *nodes[16];     /* +0x0 */
+    void *values[16];          /* +0x80, derived name: what FUN_00c10210 stores beside each node */
     NodeList583950 *lists[16]; /* +0x100 */
     u8 unknown180[0x40];
     unsigned first; /* +0x1c0 */
     unsigned last;  /* +0x1c4 */
-    u8 unknown1c8[8];
+    /* +0x1c8 and +0x1cc, derived names: the lesser of the last index plus
+     * one and the next index (FUN_00c10210), and the index of the last entry
+     * whose node has bit 0 of +0x84 set */
+    unsigned unknown1c8;
+    unsigned unknown1cc;
     unsigned walked; /* +0x1d0 */
+    u16 unknown1d4;  /* +0x1d4, derived name: one bit per entry, cleared as it is stored */
 };
 
 /* Where FUN_0057f430 found a node: its value and its state byte. derived

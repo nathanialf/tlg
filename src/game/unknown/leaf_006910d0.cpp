@@ -2,6 +2,7 @@
 #include "tlg_game_log.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0135e680.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object05945a38.h"
 
@@ -21,6 +22,14 @@ class PointingCamera : public Object016c7d08
     virtual ~PointingCamera();
 
     AtomicRef0045c470<Object016b9108> held60; /* +0x60 */
+    u8 unknown68[0x8];
+    Ref00503fb0<Object016b9108> held70; /* +0x70 */
+    Ref00503fb0<Object016b9108> held78; /* +0x78 */
+    Ref00503fb0<Object016b9108> held80; /* +0x80 */
+    u8 unknown88[0x2d0];
+    Ref00503fb0<Object016b9108> held358; /* +0x358 */
+    u8 unknown360[0x1d0];
+    Object0135e680 members530[3]; /* +0x530 */
 };
 
 /* derived name: the type of the object Init makes (`mov rsi, [0x5813f48]`) */
@@ -38,6 +47,7 @@ struct Value006910d0 : Object016b9108 {
     }
 };
 
+extern const char D_158d664[]; /* "PointingCamera(%s)::Term\n" */
 extern const char D_158d67e[]; /* "PointingCamera(%s)::Init\n" */
 
 void FUN_00afded0(PointingCamera *self, int unknown, int kind); /* derived name */
@@ -48,4 +58,17 @@ void FUN_006910d0(PointingCamera *self) /* derived name */
     FUN_00afded0(self, 4, 2);
     self->unknown50->unknown4 = 0x400;
     FUN_00c831d0(self, D_158d67e, D_17ac870[self->name.index].string0);
+}
+
+/* the complete destructor: the Term message with the name's string, then
+ * the members released, the last first, then Object016c7d08's destructor
+ * as a tail call. FUN_006910b0, slot 1, is the deleting one. The destructor
+ * is the class's key function, so this file emits the vtable. Equal to the
+ * base in the module (FUN_00690db0 and FUN_006910b0), each with one
+ * relocation the tools cannot place: the vtable is configured as
+ * _ZTV14Object016ac538 (config/vtables.derived.base.txt), the class here is
+ * named from its messages; the rows wait for that row's rename. */
+PointingCamera::~PointingCamera()
+{
+    FUN_00c831d0(this, D_158d664, D_17ac870[name.index].string0);
 }

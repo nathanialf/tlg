@@ -31,11 +31,15 @@ class Object016a8650 : public Object016b9108 /* derived name */
     /* derived name: FUN_00331ba0, func_00332190.cpp */
     void placeAhead(const Holder00331ba0 *holder);
 
+    /* derived name: FUN_0032f230, func_00332190.cpp */
+    int isLinked(const Holder00331ba0 *holder) const;
+
   private:
     int unknown24; /* +0x24 */
     u8 unknown28[0x4];
     int unknown2c; /* +0x2c */
-    u8 unknown30[0x8];
+    int unknown30; /* +0x30 */
+    int unknown34; /* +0x34 */
     int unknown38; /* +0x38 */
     int unknown3c; /* +0x3c */
     u8 unknown40[0x4];

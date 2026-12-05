@@ -36,6 +36,7 @@ class Object00900ba0 /* derived name */
 };
 
 // NONMATCHING: a branch laid out the other way (round 149B's class): the compares are the base's (ordered, one-sided `je`; `!= 0.0f` gives `jne; jp`), but the base falls through to the copy when +0x60 is nonzero and jumps to the test of +0x64, the build the reverse
+// Tried (666C): the guard as the stores' condition and slot11 after it on every path: 5/18, the +0x64 load folded into its compare.
 void FUN_00900ba0(void *, Object00900ba0 *object) /* derived name */
 {
     Target00900ba0 *target = object->unknown58;

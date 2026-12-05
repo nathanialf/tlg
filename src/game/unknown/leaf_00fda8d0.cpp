@@ -70,15 +70,9 @@ static inline float length3(const Float4A &v) /* derived name */
  * source's entry the channel's index names (the vectors at +0x20 and +0x10
  * into +0x10 and +0); then the length is the sum of the lengths of the
  * first vectors of channels 1 and 2 at that index. Three other units hold
- * a copy of these bytes (0x101e120, 0x1047010, 0x128e090).
- * NONMATCHING: instruction order and register assignment in the loop only
- * (71 instructions both): the base reads the holder, the channel's array,
- * the holder's entries and then the source index; here the source index
- * comes second (the statement order does not move it). Round 558C: the
- * link's IR with the index's load moved after the entries' pointer gives
- * the base, with it between the holder and the entries not; a subscript
- * emits its index first (EmitArraySubscriptExpr), so `elements[k]` reads k
- * ahead of the pointer, and the base reads the pointer twice but k once. */
+ * a copy of these bytes (0x101e120, 0x1047010, 0x128e090). The source's
+ * entry is reached as `elements + k`, which reads the entries' pointer
+ * before the index is extended (a subscript emits its index first). */
 void FUN_00fda8d0(Object00fda8d0 *self) /* derived name */
 {
     const int index = self->index;
@@ -86,8 +80,8 @@ void FUN_00fda8d0(Object00fda8d0 *self) /* derived name */
         Source00fda8d0 *source = self->source;
         Pair00fda8d0 &entry = self->channelAt(i).data[index];
         const int k = self->sourceIndexAt(i);
-        entry.unknown10 = source->holder->elements[k].unknown20;
-        entry.unknown0 = source->holder->elements[k].unknown10;
+        entry.unknown10 = (source->holder->elements + k)->unknown20;
+        entry.unknown0 = (source->holder->elements + k)->unknown10;
     }
     Channel00fda8d0 *channels = self->channels;
     const int at = self->index;

@@ -5,8 +5,6 @@
  * out-of-line copy: the string and its length at an index (any index, as
  * indexToHksObjectSafe reads it); the argument error "string" when it holds
  * none */
-// NONMATCHING: the base tests LUA_GLOBALSINDEX before LUA_REGISTRYINDEX among the pseudo-indices
-// (as in FUN_00dc0440, which matches); the build tests the registry first here
 const char *FUN_00dd3730(lua_State *s, int argument, size_t *length)
 {
     if (!(s != 0)) {

@@ -17,17 +17,15 @@ struct Object002b0f20 /* derived name */
     int unknown2bc; /* +0x2bc */
 };
 
-// NONMATCHING: FoldTwoEntryPHINode, the base keeps the result a phi of the constants 0
-// and 1 (`mov eax, 1` before each branch to the return); here the compares fold to setcc.
-bool FUN_002b0f20(const Object002b0f20 *self) /* derived name */
+int FUN_002b0f20(const Object002b0f20 *self) /* derived name */
 {
     if (self->unknown2bc == 1)
-        return false;
+        return 0;
     if (self->unknown280 == 0 && (self->unknown284 & 8)) {
         if (self->unknown2b8 == 1)
-            return true;
+            return 1;
     } else if (self->unknown258 != 0) {
-        return true;
+        return 1;
     }
-    return false;
+    return 0;
 }

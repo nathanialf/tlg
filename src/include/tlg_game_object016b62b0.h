@@ -1,0 +1,39 @@
+/* src/include/tlg_game_object016b62b0.h: the class whose vtable is at
+ * 0x16b62b0 (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016B62B0_H
+#define TLG_GAME_OBJECT016B62B0_H
+
+#include "tlg_types.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object016aed28.h"
+
+/* the component type the destructor hands its components of to the world
+ * (`mov r12, [0x5833be8]`) */
+extern Type00503fb0 *D_5833be8; /* derived name */
+
+/* given the world and each such component by the destructor; not traced */
+void FUN_01370460(World05938c40 *world, Component00503fb0 *component); /* derived name */
+
+/* derived names: the class whose vtable is at 0x16b62b0
+ * (config/vtables.derived.base.txt, stored by its creator FUN_00b49f80 and
+ * its destructor FUN_00b4a0f0), derived from Object016aed28 (the destructor
+ * ends in that class's). 0x5a0 bytes (`mov edi, 0x5a0` before operator new
+ * in the creator). Its fields are traced where the destructor tears them
+ * down. The destructor is the class's key function (leaf_00b4a0f0.cpp), so
+ * that unit emits the vtable and the destructors. */
+class Object016b62b0 : public Object016aed28 /* derived name */
+{
+  public:
+    virtual ~Object016b62b0();
+
+  private:
+    Ref00503fb0<Object016b9108> held580; /* +0x580 */
+    Name name588;                        /* +0x588 */
+    Name name58c;                        /* +0x58c */
+    Name name590;                        /* +0x590 */
+    u8 unknown594[0xc];
+};
+
+#endif

@@ -46,11 +46,13 @@ struct Segment010d3b10 /* derived name */
 // NONMATCHING: 284 instructions against the base's 304; residual: the base keeps the clipped ends as
 // <2 x i32> (pmovzxdq) up to the clip's merge and as i32 pairs in general registers after the circle (four
 // GPRs, cmova on them, the result in r14d/r8d), where SLP vectorizes the later merges here.
-bool FUN_010d3b10(const Object010d2680 *self, unsigned index, unsigned count,
-                  const Segment010d3b10 *segments, const Frame010d3b10 *frame,
-                  const FrameVector010d3b10 *position, float forwardX, float forwardY,
-                  float forwardZ, float sideX, float sideY, float sideZ,
-                  FrameVector010d3b10 *out) /* derived name */
+// Round 679C: returns int (the base's entry `xor eax, eax` and `mov eax, 1` at the end, its callers'
+// `test eax, eax`): 285 instructions, 1293 bytes (bool: 284, 1261), the 0 and the 1 the base's.
+int FUN_010d3b10(const Object010d2680 *self, unsigned index, unsigned count,
+                 const Segment010d3b10 *segments, const Frame010d3b10 *frame,
+                 const FrameVector010d3b10 *position, float forwardX, float forwardY,
+                 float forwardZ, float sideX, float sideY, float sideZ,
+                 FrameVector010d3b10 *out) /* derived name */
 {
     const FrameVector010d3b10 &n = frame->plane;
     float distance = n.x * position->x + n.y * position->y + n.z * position->z + n.w;
@@ -130,10 +132,10 @@ bool FUN_010d3b10(const Object010d2680 *self, unsigned index, unsigned count,
         }
     }
     if (!found)
-        return false;
+        return 0;
     out->x = position->x + forwardX * result.y + sideX * result.x;
     out->y = position->y + forwardY * result.y + sideY * result.x;
     out->z = position->z + forwardZ * result.y + sideZ * result.x;
     out->w = position->w;
-    return true;
+    return 1;
 }

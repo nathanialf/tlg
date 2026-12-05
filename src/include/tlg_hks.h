@@ -1160,7 +1160,9 @@ size_t FUN_00d96ff0(lua_State *state, const HksObject *value);
  * whether an index reaches a value, and the value: an argument (from 1) or
  * one from the stack's top (from -1), null and false outside the frame;
  * the globals, the registry, the running function's environment (set in
- * the state's slot for it) or one of its upvalues for a pseudo-index */
+ * the state's slot for it) or one of its upvalues for a pseudo-index; the
+ * registry written before the globals (the base compares -10002 first: the
+ * case written first is tested last) */
 inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
 {
     if (index > LUA_REGISTRYINDEX) {
@@ -1179,10 +1181,10 @@ inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
         *object = 0;
         return 1;
     }
-    if (index == LUA_GLOBALSINDEX) {
-        *object = &s->globalTable;
-    } else if (index == LUA_REGISTRYINDEX) {
+    if (index == LUA_REGISTRYINDEX) {
         *object = &s->global->registry;
+    } else if (index == LUA_GLOBALSINDEX) {
+        *object = &s->globalTable;
     } else {
         /* the running function, below the frame's base */
         HksObject *base = s->base;

@@ -69,6 +69,7 @@ int FUN_002c2580(Owner00aba610 *owner, void *node, void *item); /* derived name 
 // Round 560C: the base's result is an int phi (`mov eax, r15d` at the return), the same class as
 // FUN_005b0500's (one block of 0 every failure joins), with the node's re-test after the release on
 // top; not compiled.
+// Tried (672C): an int return: the tail still `sete` (single file, 257 bytes); reverted.
 bool FUN_00aba610(const Object00aba610 *self) /* derived name */
 {
     bool found = false;

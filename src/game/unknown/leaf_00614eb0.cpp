@@ -40,7 +40,7 @@ struct Player00614eb0 { /* derived name */
 
     /* whether a clip plays: one of the list by a set index, else the
      * clip of its own with a time from 0 to 1 and a live target */
-    bool playing() const
+    int playing() const
     {
         if (clipCount)
             return clipIndex >= 0;
@@ -65,19 +65,23 @@ struct Owner00614eb0 { /* derived name */
  * class at 0x5946a58 whose node's name is one of the owner's names */
 // NONMATCHING: the base keeps whether a clip plays as a value (`shr edx, 0x1f; xor edx, 1`,
 // the own clip's tests ending in `movzx edx, al`) tested after the join, and reads the count
-// again for the current clip; the build threads every arm into the test
-bool FUN_00614eb0(const Owner00614eb0 *owner, const Player00614eb0 *player)
+// again for the current clip; the build threads every arm into the test.
+// Round 679C: the function returns int (the loop's `mov eax, 1`, the callers' `test eax, eax`) and playing()
+// an int (the base's `shr edx, 31; xor edx, 1`, the i32 zext of the index test): whole module 66 of 67
+// instructions, 231 bytes against 247; left: the own clip's target test folded into the branch where the base
+// keeps `setne al; movzx edx, al` and joins.
+int FUN_00614eb0(const Owner00614eb0 *owner, const Player00614eb0 *player)
 {
     if (!player->playing())
-        return false;
+        return 0;
     const Target00614eb0 *target = player->current().target;
     if (!target || !target->isKindOf(D_5946a58))
-        return false;
+        return 0;
     const Node00614eb0 *node = target->node28;
     if (!node)
-        return false;
+        return 0;
     for (unsigned i = 0; i < owner->names.size(); ++i)
         if (owner->names.at(i) == node->name)
-            return true;
-    return false;
+            return 1;
+    return 0;
 }
