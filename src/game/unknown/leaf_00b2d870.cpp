@@ -1,93 +1,92 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 
-/* Recast's getPolyMergeValue (RecastMesh.cpp): the squared length of the edge
- * two polygons share when merging them keeps the result convex and within six
- * vertices, -1 otherwise. The executable's copy takes no vertex count: its one
- * caller, rcBuildPolyMesh (FUN_00b27350, the rest of the unit inlined), builds
- * polygons of six vertices, the count 0xffff marking a polygon's unused
- * entries. */
-static const unsigned short RC_MESH_NULL_IDX = 0xffff;
-static const int kPolyVertices = 6; /* derived name */
+/* derived names: the value of merging two polygons of a mesh build: the
+ * squared length (in x and z) of the edge they share when the merged polygon
+ * stays convex and within six vertices, -1 otherwise; the shared edge's
+ * index in each returned through the last two arguments. The count 0xffff
+ * marks a polygon's unused entries. Its one caller is FUN_00b27350 (the
+ * rest of its unit inlined there), which builds polygons of six vertices,
+ * so the executable's copy takes no vertex count. */
+static const unsigned short kUnused = 0xffff; /* derived name */
+static const int kMaxVertices = 6;            /* derived name */
 
-static int countPolyVerts(const unsigned short *p, const int nvp)
+static int vertexCount(const unsigned short *polygon, const int capacity) /* derived name */
 {
-    for (int i = 0; i < nvp; ++i)
-        if (p[i] == RC_MESH_NULL_IDX)
+    for (int i = 0; i < capacity; ++i)
+        if (polygon[i] == kUnused)
             return i;
-    return nvp;
+    return capacity;
 }
 
-template <class T> inline void rcSwap(T &a, T &b)
+template <class T> inline void exchange(T &a, T &b) /* derived name */
 {
     T t = a;
     a = b;
     b = t;
 }
 
-inline bool uleft(const unsigned short *a, const unsigned short *b, const unsigned short *c)
+/* derived name: c lies strictly to the left of the edge a to b, in x and z */
+inline bool turnsLeft(const unsigned short *a, const unsigned short *b,
+                      const unsigned short *c) /* derived name */
 {
     return ((int)b[0] - (int)a[0]) * ((int)c[2] - (int)a[2]) -
                ((int)c[0] - (int)a[0]) * ((int)b[2] - (int)a[2]) <
            0;
 }
 
-int FUN_00b2d870(unsigned short *pa, unsigned short *pb, const unsigned short *verts, int &ea,
-                 int &eb) /* derived name */
+int FUN_00b2d870(unsigned short *first, unsigned short *second, const unsigned short *points,
+                 int &edgeA, int &edgeB) /* derived name */
 {
-    const int nvp = kPolyVertices;
-    const int na = countPolyVerts(pa, nvp);
-    const int nb = countPolyVerts(pb, nvp);
+    const int capacity = kMaxVertices;
+    const int countA = vertexCount(first, capacity);
+    const int countB = vertexCount(second, capacity);
 
-    // If the merged polygon would be too big, do not merge.
-    if (na + nb - 2 > nvp)
+    if (countA + countB - 2 > capacity)
         return -1;
 
-    // Check if the polygons share an edge.
-    ea = -1;
-    eb = -1;
+    edgeA = -1;
+    edgeB = -1;
 
-    for (int i = 0; i < na; ++i) {
-        unsigned short va0 = pa[i];
-        unsigned short va1 = pa[(i + 1) % na];
-        if (va0 > va1)
-            rcSwap(va0, va1);
-        for (int j = 0; j < nb; ++j) {
-            unsigned short vb0 = pb[j];
-            unsigned short vb1 = pb[(j + 1) % nb];
-            if (vb0 > vb1)
-                rcSwap(vb0, vb1);
-            if (va0 == vb0 && va1 == vb1) {
-                ea = i;
-                eb = j;
+    for (int i = 0; i < countA; ++i) {
+        unsigned short a0 = first[i];
+        unsigned short a1 = first[(i + 1) % countA];
+        if (a0 > a1)
+            exchange(a0, a1);
+        for (int j = 0; j < countB; ++j) {
+            unsigned short b0 = second[j];
+            unsigned short b1 = second[(j + 1) % countB];
+            if (b0 > b1)
+                exchange(b0, b1);
+            if (a0 == b0 && a1 == b1) {
+                edgeA = i;
+                edgeB = j;
                 break;
             }
         }
     }
 
-    // No common edge, cannot merge.
-    if (ea == -1 || eb == -1)
+    if (edgeA == -1 || edgeB == -1)
         return -1;
 
-    // Check to see if the merged polygon would be convex.
-    unsigned short va, vb, vc;
+    unsigned short p, q, r;
 
-    va = pa[(ea + na - 1) % na];
-    vb = pa[ea];
-    vc = pb[(eb + 2) % nb];
-    if (!uleft(&verts[va * 3], &verts[vb * 3], &verts[vc * 3]))
+    p = first[(edgeA + countA - 1) % countA];
+    q = first[edgeA];
+    r = second[(edgeB + 2) % countB];
+    if (!turnsLeft(&points[p * 3], &points[q * 3], &points[r * 3]))
         return -1;
 
-    va = pb[(eb + nb - 1) % nb];
-    vb = pb[eb];
-    vc = pa[(ea + 2) % na];
-    if (!uleft(&verts[va * 3], &verts[vb * 3], &verts[vc * 3]))
+    p = second[(edgeB + countB - 1) % countB];
+    q = second[edgeB];
+    r = first[(edgeA + 2) % countA];
+    if (!turnsLeft(&points[p * 3], &points[q * 3], &points[r * 3]))
         return -1;
 
-    va = pa[ea];
-    vb = pa[(ea + 1) % na];
+    p = first[edgeA];
+    q = first[(edgeA + 1) % countA];
 
-    int dx = (int)verts[va * 3 + 0] - (int)verts[vb * 3 + 0];
-    int dy = (int)verts[va * 3 + 2] - (int)verts[vb * 3 + 2];
+    int dx = (int)points[p * 3 + 0] - (int)points[q * 3 + 0];
+    int dz = (int)points[p * 3 + 2] - (int)points[q * 3 + 2];
 
-    return dx * dx + dy * dy;
+    return dx * dx + dz * dz;
 }

@@ -22,7 +22,7 @@ void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
  * stack of 0xda4250 an empty one), then gives the chunks after the first
  * back, the first chunk's next tested before the walk of them (0xda4250,
  * 0xdb4280) */
-template <class T, int N> struct ChunkStack {
+template <class T, int N, int Kept = 2> struct ChunkStack {
     struct Chunk {
         u8 elements[N * sizeof(T)];
         T *start;
@@ -90,6 +90,77 @@ template <class T, int N> struct ChunkStack {
         push();
     }
 
+    /* derived name: pops the element on top (its destructor not run: the
+     * caller takes it first): the top and the next free element step back
+     * inside the chunk in use; when the top is the chunk's first element it
+     * moves to the last of the chunk before; when the next free element is
+     * the chunk's first (the top the last of the chunk before), the chunk
+     * before becomes the one in use, Kept chunks after it are kept and the
+     * one after those given back (FUN_013bde50, FUN_013bdca0, FUN_013bdae0,
+     * FUN_013bdfe0) */
+    void pop()
+    {
+        Chunk *chunk = current;
+        T *element = top;
+        if (element > chunk->start && element < chunk->start + N) {
+            top = element - 1;
+            --free;
+        } else {
+            Chunk *prev = chunk->prev;
+            if (element == chunk->start) {
+                top = prev ? prev->start + (N - 1) : 0;
+                --free;
+            } else if (prev && prev->start + (N - 1) == element) {
+                top = element - 1;
+                free = prev->start + (N - 1);
+                Chunk *spare = chunk;
+                u32 i = 0;
+                do
+                    spare = spare->next;
+                while (++i < Kept && spare);
+                if (spare) {
+                    spare->prev->next = 0;
+                    externalFree(heap, spare, sizeof(Chunk), 0x21);
+                    capacity -= N;
+                }
+                current = current->prev;
+            }
+        }
+        --count;
+    }
+
+    /* derived name: runs the destructor of the element on top, then pops it
+     * (FUN_013be2e0, the recorder's logs) */
+    void destroyTop()
+    {
+        top->~T();
+        pop();
+    }
+
+    /* derived name: empties the stack: the first two chunks kept (the
+     * second made the last), the others given back, the first chunk made
+     * the one in use (FUN_00dad6a0, the slots of a function) */
+    void clear()
+    {
+        u32 kept = 0;
+        u32 i = 0;
+        for (Chunk *chunk = first, *next; chunk; chunk = next, ++i) {
+            next = chunk->next;
+            if (i == 1) {
+                chunk->next = 0;
+                kept = 2;
+            } else if (i >= 2)
+                externalFree(heap, chunk, sizeof(Chunk), 0x21);
+            else
+                ++kept;
+        }
+        count = 0;
+        current = &chunk0;
+        free = chunk0.start;
+        top = 0;
+        capacity = kept * N;
+    }
+
     /* derived name: the element at an index, found in the chunk in use when
      * the index falls in the chunk the count falls in, else by walking from
      * the first chunk */
@@ -105,32 +176,37 @@ template <class T, int N> struct ChunkStack {
         return chunk->start[slot];
     }
 
-    ~ChunkStack()
-    {
-        if (!__has_trivial_destructor(T) && top) {
-            Chunk *chunk = first;
-            T *element = chunk->start;
-            while (element) {
-                element->~T();
-                if (element == chunk->start + (N - 1)) {
-                    chunk = chunk->next;
-                    element = chunk ? chunk->start : 0;
-                } else
-                    ++element;
-                if (element == free) {
-                    element = 0;
-                    chunk = 0;
-                }
+    inline ~ChunkStack();
+};
+
+/* derived name: declared inline in the class and defined here, as the
+ * destructor every owner inlines (FUN_013be1a0, the pending records' two
+ * stacks) */
+template <class T, int N, int Kept> ChunkStack<T, N, Kept>::~ChunkStack()
+{
+    if (!__has_trivial_destructor(T) && top) {
+        Chunk *chunk = first;
+        T *element = chunk->start;
+        while (element) {
+            element->~T();
+            if (element == chunk->start + (N - 1)) {
+                chunk = chunk->next;
+                element = chunk ? chunk->start : 0;
+            } else
+                ++element;
+            if (element == free) {
+                element = 0;
+                chunk = 0;
             }
         }
-        if (Chunk *chunk = first->next) {
-            do {
-                Chunk *next = chunk->next;
-                externalFree(heap, chunk, sizeof(Chunk), 0x21);
-                chunk = next;
-            } while (chunk);
-        }
     }
-};
+    if (Chunk *chunk = first->next) {
+        do {
+            Chunk *next = chunk->next;
+            externalFree(heap, chunk, sizeof(Chunk), 0x21);
+            chunk = next;
+        } while (chunk);
+    }
+}
 
 #endif

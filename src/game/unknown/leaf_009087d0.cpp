@@ -9,11 +9,12 @@
  * its three ints cleared at the head of its chain, null when the table is
  * full; called from 0x9137b4 and nine other sites. */
 struct HashEntry009087d0 { /* derived name */
-    u8 unknown0[0xc];
-    int unknownC;  /* +0xc */
-    int unknown10; /* +0x10 */
-    int unknown14; /* +0x14 */
-    u32 key;       /* +0x18 */
+    float position[3];     /* +0x0 */
+    float cost;            /* +0xc */
+    float total;           /* +0x10 */
+    u32 parentIndex : 30;  /* +0x14 */
+    u32 state : 2;
+    u32 key; /* +0x18 */
 };
 
 struct HashTable009087d0 {      /* derived name */
@@ -25,10 +26,10 @@ struct HashTable009087d0 {      /* derived name */
     int used;                   /* +0x20 */
 };
 
-// NONMATCHING: `lea` against `mov; inc` both ways (the base `mov eax, edx; inc eax` for the
-// count, `lea rax, [rdx + rcx]` for the entry; the build `lea eax, [rdx + 1]` and `add rax,
-// rdx`), 58 against 59 instructions; the stores and the rest in the base's order (round 555C,
-// the module's codegen: the head count and heads' order is the base's now)
+/* The entry is a search node of the path-finding library (a position, two
+ * costs, a 30-bit parent index and two state bits, the face reference); the
+ * parent index cleared first and the state last, the count read and then
+ * incremented, give the base's store order and its `mov; inc` (round 805C). */
 HashEntry009087d0 *FUN_009087d0(HashTable009087d0 *table, u32 key) /* derived name */
 {
     u32 hash = key;
@@ -45,12 +46,14 @@ HashEntry009087d0 *FUN_009087d0(HashTable009087d0 *table, u32 key) /* derived na
     }
     if (table->used >= table->capacity)
         return 0;
-    u16 index = static_cast<u16>(table->used++);
+    u16 index = static_cast<u16>(table->used);
+    table->used++;
     HashEntry009087d0 *entry = &table->entries[index];
-    entry->unknownC = 0;
-    entry->unknown10 = 0;
+    entry->parentIndex = 0;
+    entry->cost = 0;
+    entry->total = 0;
     entry->key = key;
-    entry->unknown14 = 0;
+    entry->state = 0;
     table->next[index] = table->heads[head];
     table->heads[head] = index;
     return entry;

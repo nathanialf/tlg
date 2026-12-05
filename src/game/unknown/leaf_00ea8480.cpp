@@ -13,7 +13,7 @@ class Object016be610; /* derived name: not traced */
 
 Object016be818 *FUN_00ea8480(Object016be610 *, Target00ea8480 *target) /* derived name */
 {
-    Object016be818 *object = target->unknown48;
+    Object016be818 *object = static_cast<Object016be818 *>(target->unknown48);
     if (!object) {
         object = new Object016be818(target);
         if (!object->slot3()) {

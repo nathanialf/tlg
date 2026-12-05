@@ -12,6 +12,6 @@ void FUN_00da4750(CodeGen016bb0c0 *self) /* derived name */
     self->unknown7de8 = self->functions.top->unknown8;
     hksi_lua_pop(self->functions.top->state, 1);
     ScriptFunction016bb0c0 *fs = self->functions.top;
-    FUN_013bdae0(&self->functions);
+    self->functions.pop();
     FUN_00da3790(fs);
 }

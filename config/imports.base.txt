@@ -214,7 +214,7 @@ f7uOxY9mM1U U H obj __stack_chk_guard
 fgxnMeTNUtY U H func sceKernelGetProcessTimeCounter
 fzyMKs9kim0 U H func sceKernelWaitEqueue
 g+PZd2hiacg U H func scePthreadCondDestroy
-i2ifZ3fS2fo U H func ?
+i2ifZ3fS2fo U H func scePthreadRwlockattrDestroy
 iMp8QpE+XO4 U H func scePthreadMutexattrSettype
 j2AIqSqJP0w U H func sceKernelGetdents
 jpFjmgAC5AE U H func sceKernelDeleteEqueue
@@ -233,7 +233,7 @@ upoVrzMHFeE U H func scePthreadMutexTrylock
 vNe1w4diLCs U H func ?
 waPcxYiR3WA U H func scePthreadCondattrDestroy
 x1X76arYMxU U H func ?
-yOfGg-I1ZII U H func ?
+yOfGg-I1ZII U H func scePthreadRwlockattrInit
 2mKX2Spso7I 5 I func sceNetSetsockopt
 45ggEzakPJQ 5 I func sceNetSocketClose
 8Kcp5d-q1Uo 5 I func sceNetInetPton
@@ -417,7 +417,7 @@ Qazy8LmXTvw V V func ftell
 RIa6GnWp+iU V V func strerror
 SAd0Z3wKwLA V V func tanhf
 SHlt7EhOtqA V V func fgetpos
-SfQIZcqvvms V V func ?
+SfQIZcqvvms V V func strlcpy
 St9nbxSoezk V V func clearerr
 Ujf3KzMvRmI V V func memalign
 VPbJwTCgME0 V V func srand

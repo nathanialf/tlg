@@ -99,6 +99,13 @@ class Name /* derived name */
         return D_17ac870[index].string0;
     }
 
+    /* the string's length, from its entry of the table (0x615178: `cmp
+     * word [rax+rcx+0x14], 0` before an empty name is skipped) */
+    u16 length() const /* derived name */
+    {
+        return D_17ac870[index].length14;
+    }
+
     /* a copy holds its own reference: the count at +0x10 of the entry raised
      * before the index is taken (0x8aefb0, 0x8af269) */
     Name(const Name &other)

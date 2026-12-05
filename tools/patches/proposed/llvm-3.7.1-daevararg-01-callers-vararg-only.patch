@@ -1,0 +1,66 @@
+llvm-3.7.1 local rule: DeadArgumentElimination replaces an unused argument by
+undef at the calls of VARIADIC functions only, at both stages
+(no upstream state: see "No public state" below)
+
+Adopted as docs/DECISIONS.md D100 (rounds 771S, 775S, 784S, 792S), the third
+of the line's twenty-one in the glob's order (after cvtzero-01, before
+fieldalign-01). Placed under tools/patches/proposed/ so that
+tools/build_llvm.sh, which applies every tools/patches/llvm-3.7.1-*.patch,
+does not take it and the stamp of today's install stays current: to install,
+the supervisor moves it up one directory and rebuilds the shared install in a
+round of its own (D100's install steps). Until then the installed compiler
+does not hold it.
+
+This patch CHANGES DeadArgumentElimination ONLY (DAE::
+RemoveDeadArgumentsFromCallers, DeadArgumentElimination.cpp:327-381, called
+from runOnModule's last loop, :1127-1129). One change, after the local
+non-variadic test (:345): a function that is not variadic returns false, so no
+call of it has an argument replaced by undef. The pass runs at the unit stage
+(PassManagerBuilder.cpp:209, populateModulePassManager, under
+!DisableUnitAtATime) and once at the link (PassManagerBuilder.cpp:450,
+addLTOOptimizationPasses); the rule holds at both. Unchanged: loops 1 to 3 (a
+local function's dead arguments removed from its signature, SurveyFunction,
+MarkLive, RemoveDeadStuffFromFunction); dead return values; a variadic
+callee's unused arguments, local or not, dropped at every direct call as
+before; every other pass. No other patch of the list touches this file. The
+library line (3.3) is another compiler.
+
+Question (rounds 771S, 775S, 784S): the base keeps a non-variadic function's
+unread argument at its callers (0xd68470 rdx, rcx, r8 at 125 of 125 sites;
+JsDevice::AllocateOnionMemory 0x1306470 rcx at 17 of 17, among them two
+JsDevice::Create* members that lie in JsDevice.cpp's run of the text) and
+drops a variadic one's everywhere, near or far (0xc831d0 rdi, 0xd95b60 rsi,
+0xed8740 rsi, 0xeeadf0 rsi, 0xd706c0 rsi). Stock 3.7.1 drops both at any
+call that sees the definition.
+
+Measured (round 784S with a probe opt, round 792S with this file built by
+tools/build_llvm.sh from the pristine sources and the line's other
+twenty patches): over the gate's whole game module, both stages, 72 functions
+change, 0 of 8,789 matched rows; two drafts become equal (Object016aad50's
+and Object016aeed0's constructors, 0x5073e0 and 0x844410).
+
+No public state (round 792S, s792/rel/): RemoveDeadArgumentsFromCallers
+tests isVarArg for a local function only in the sources of 3.6.2 (:334),
+3.7.1 (:345) and 4.0.0 (:259), and 3.3 skips every local function (:347)
+with no test of an external one; the prebuilt opt of every release from 3.3
+to 9.0.0 (fourteen: 3.3, 3.4, 3.4.2, 3.5.2, 3.6.2, 3.7.1, 3.8.1, 3.9.1,
+4.0.0, 5.0.2, 6.0.1, 7.0.1, 8.0.0, 9.0.0), run with -deadargelim over one
+module, replaces the unused argument by undef at the call of an external
+non-variadic definition as at a variadic one. Evidence and tables:
+docs/DECISIONS.md D100 (scratch s775/, s784/, s792/).
+
+--- a/lib/Transforms/IPO/DeadArgumentElimination.cpp
++++ b/lib/Transforms/IPO/DeadArgumentElimination.cpp
+@@ -345,6 +345,12 @@
+   if (Fn.hasLocalLinkage() && !Fn.getFunctionType()->isVarArg())
+     return false;
+
++  // Only a variadic function's callers lose an unused argument here; a call of
++  // a non-variadic function keeps every argument it passes, at the unit stage
++  // and at the link.
++  if (!Fn.getFunctionType()->isVarArg())
++    return false;
++
+   if (Fn.use_empty())
+     return false;
+

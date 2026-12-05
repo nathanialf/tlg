@@ -15,7 +15,7 @@ void FUN_00dac2d0(CodeGen016bb0c0 *self, int line) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *args = fs->expressions.top;
-    FUN_013bdca0(&fs->expressions);
+    fs->expressions.pop();
     Expression016bb0c0 *f = self->functions.top->expressions.top;
     u32 base = f->info;
     int count;

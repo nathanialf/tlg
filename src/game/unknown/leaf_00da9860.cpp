@@ -4,8 +4,6 @@
 /* derived names: the names of the script VM's types from type -2 */
 extern const char *const D_16bc020[];
 
-void FUN_013bde50(void *field); /* derived name: pops a stack of declared types */
-
 /* derived names: checks a value assigned to a typed local against the
  * local's declared type (the message is a fact): the type popped from the
  * second stack of the pending record on top when the record is active; a
@@ -21,7 +19,7 @@ void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e) /* derived name 
     if (!pending->unknowna8)
         return;
     Slot016bb0c0 *slot = pending->second.top;
-    FUN_013bde50(&pending->second);
+    pending->second.pop();
     int type = slot->type;
     if (type == -1 || type == 0)
         return;

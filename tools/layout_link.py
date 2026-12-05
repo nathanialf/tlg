@@ -34,8 +34,11 @@ out here.
        every entry, an R_X86_64_PC32 to a block of that function, must equal
        the base's word at that entry or the row fails naming the entry; the
        table is then laid at its address like a data object, and may overlap
-       no other claimed object or table. A relocation other than a pointer in
-       any other data object is still refused (a layout extension).
+       no other claimed object or table. A table ends where the function's
+       next one begins (its tables lie end to end in its own
+       .rodata.<function> section, each reached by its own `lea`). A
+       relocation other than a pointer in any other data object is still
+       refused (a layout extension).
     2d. A constant a claimed game function reads from the module's plain
        .rodata (a 32-byte vector constant: LLVM 3.7.1 has no .rodata.cst32)
        has no row either (rodata_constant): the bytes the instruction reads,
@@ -276,7 +279,7 @@ def game_bss(ver: str) -> list[tuple[int, int]]:
 
 
 def jump_table(base: BaseElf, obj: Path, r: mc.Reloc, own: str, addr: int, size: int,
-               hint: int | None, ver: str):
+               hint: int | None, ver: str, starts: set[int] | None = None):
     """A claimed function's own jump table (the game line, x86_64-scei-ps4 PIC:
     a switch lowered to 32-bit entries in .rodata, each the target block's
     address minus the table's, loaded by one `lea` of the table's section).
@@ -298,7 +301,16 @@ def jump_table(base: BaseElf, obj: Path, r: mc.Reloc, own: str, addr: int, size:
     if off < 0:
         return None
     start = r.sym_value + off
-    drl, tsize, strings = mc.object_data_relocs(obj, r.sym_section, start, 0)
+    # the table ends where the function's next table begins: a function with
+    # several switches has its tables one after another in its own
+    # .rodata.<function> section, each reached by its own `lea`, so the read
+    # to the section's end stops at the next offset of that section any
+    # PC-relative relocation of the function reaches (round 791B: 75 game
+    # functions of the base have two or more tables, laid end to end and
+    # never sharing a byte; the read to the end took FUN_00da2eb0's first
+    # table as all three and the next `lea`'s table as overlapping it)
+    later = [s for s in (starts or ()) if s > start]
+    drl, tsize, strings = mc.object_data_relocs(obj, r.sym_section, start, min(later) - start if later else 0)
     mine = (".text." + own, own)
     if strings or not any(d.symbol in mine for d in drl):
         return None
@@ -696,6 +708,13 @@ def apply_relocs(base: BaseElf, obj: Path, code: bytes, relocs: list[mc.Reloc], 
     errors = []
     dyn = base_dynamic_relocs(base) if in_data else {}
     tested = set() if in_data else guard_reads(code, relocs)
+    # where each of the function's tables begins: every offset of a section
+    # the function reaches PC-relatively (a table's `lea` field is the last
+    # of its instruction, so the offset is the addend plus the field's width)
+    starts: dict[int, set[int]] = {}
+    for r in relocs:
+        if r.type == R_X86_64_PC32 and isinstance(r.sym_section, int) and r.sym_section > 0:
+            starts.setdefault(r.sym_section, set()).add(r.sym_value + r.addend + r.width)
     for r in relocs:
         P = addr + r.offset
         if r.type == mc.R_X86_64_GOTTPOFF:
@@ -761,7 +780,7 @@ def apply_relocs(base: BaseElf, obj: Path, code: bytes, relocs: list[mc.Reloc], 
             except ValueError:
                 hint = None
         if own is not None and tables is not None:
-            jt = jump_table(base, obj, r, own, addr, len(code), hint, ver)
+            jt = jump_table(base, obj, r, own, addr, len(code), hint, ver, starts.get(r.sym_section))
             if isinstance(jt, str):
                 errors.append(f"+0x{r.offset:x} {jt}")
                 continue

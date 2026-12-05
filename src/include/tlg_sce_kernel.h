@@ -60,6 +60,11 @@ typedef pthread_attr *pthread_attr_t;
 struct pthread_rwlock;
 typedef pthread_rwlock *pthread_rwlock_t;
 
+/* A read-write lock's attributes: a handle, as FreeBSD's pthread_rwlockattr_t
+ * is (0xb33e00 makes one on its stack around the lock's creation). */
+struct pthread_rwlockattr;
+typedef pthread_rwlockattr *pthread_rwlockattr_t;
+
 /* A condition variable of the kernel library: a handle, as FreeBSD's
  * pthread_cond_t is (the render's condition variable keeps one at +0x0,
  * 0x139ded0). */
@@ -150,6 +155,11 @@ int scePthreadCreate(pthread_t *thread, const pthread_attr_t *attr, void *(*entr
 int scePthreadJoin(pthread_t thread, void **value);
 int scePthreadMutexLock(pthread_mutex_t *mutex);
 int scePthreadMutexUnlock(pthread_mutex_t *mutex);
+int scePthreadRwlockattrInit(pthread_rwlockattr_t *attr);
+int scePthreadRwlockattrDestroy(pthread_rwlockattr_t *attr);
+/* The lock made with its attributes and a name (0xb33e00). */
+int scePthreadRwlockInit(pthread_rwlock_t *rwlock, const pthread_rwlockattr_t *attr,
+                         const char *name);
 int scePthreadRwlockDestroy(pthread_rwlock_t *rwlock);
 int scePthreadRwlockRdlock(pthread_rwlock_t *rwlock);
 int scePthreadRwlockUnlock(pthread_rwlock_t *rwlock);

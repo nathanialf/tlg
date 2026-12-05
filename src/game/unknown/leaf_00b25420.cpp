@@ -8,7 +8,28 @@
  * allocation half. */
 #include <stdlib.h>
 
+#include "tlg_libc.h"
+#include "tlg_game_navvector.h"
+
 void *FUN_00b25420(int size) /* derived name */
 {
     return malloc(size);
+}
+
+/* derived names: the function pointer the allocation hook's release half
+ * starts as (FUN_00b25430), and the guard over it: a block that is not null
+ * released; no address of its own, inlined at every call by the link */
+extern void (*D_17ac730)(void *block);
+
+void releaseNavigationBlock(void *block) /* derived name */
+{
+    if (block)
+        D_17ac730(block);
+}
+
+/* derived name: the navigation code's square root (tlg_game_navvector.h);
+ * no address of its own, inlined at every call by the link */
+float navSquareRoot(float x) /* derived name */
+{
+    return sqrtf(x);
 }

@@ -5,6 +5,39 @@
 #define TLG_GAME_OBJECT00CEF280_H
 
 #include "tlg_types.h"
+#include "tlg_game_object016b9108.h"
+
+class Object00cef280;
+
+/* derived names: what the object is made for, a counted object (the
+ * callback motor's function holds a reference to it, FUN_00e98da0): the
+ * forces at +0x38, its kind at +0x40 (0 to 3, the derived constructor's
+ * switch: the motor's type), its object at +0x48 and the motor's
+ * parameters from +0x50 */
+struct Target00ea8480 : Counted00c14bc0 { /* derived name */
+    u8 unknownc[0x2c];
+    float minForce; /* +0x38 */
+    float maxForce; /* +0x3c */
+    int kind;       /* +0x40 */
+    u8 unknown44[0x4];
+    Object00cef280 *unknown48; /* +0x48 */
+    float unknown50;           /* +0x50 */
+    float unknown54;           /* +0x54 */
+    float unknown58;           /* +0x58 */
+    float unknown5c;           /* +0x5c */
+};
+
+/* derived names: the base without virtual functions that the class lays
+ * out after its vptr (+0x8 and +0x10): its constructor runs before the
+ * class's vptr store (`mov dword [rbx+8], -1; mov qword [rbx+0x10], 0`,
+ * then `mov [rbx], rax` at 0xeb1197) */
+struct Handle00cef280 { /* derived name */
+
+    Handle00cef280() : unknown8(-1), unknown10(0) {}
+
+    int unknown8;    /* +0x8: -1 from the constructor; not traced */
+    void *unknown10; /* +0x10: null from the constructor; not traced */
+};
 
 /* derived names: a class whose vtable is at 0x16b9850 (stored by FUN_00cef280
  * FUN_00eb1170 FUN_00eb13f0): slot 0, FUN_00cef280, the complete destructor,
@@ -15,14 +48,21 @@
  * vtable is not named either). The deleting destructor is the same either way:
  * dead store elimination drops the vptr store before operator delete. The
  * constructor, inlined in Object016be818's (FUN_00eb1170), sets +0x8 to -1 and
- * +0x10 to null. */
-class Object00cef280 /* derived name */
+ * +0x10 to null, takes the target's kind and the target and links the target
+ * back to the object, all before the derived vptr's store (the kind read
+ * after this class's vptr store, which so stays). */
+class Object00cef280 : public Handle00cef280 /* derived name */
 {
   public:
+    explicit Object00cef280(Target00ea8480 *target) : kind(target->kind), target(target)
+    {
+        target->unknown48 = this;
+    }
+
     virtual ~Object00cef280();
 
-    int unknown8;    /* +0x8: -1 from the constructor; not traced */
-    void *unknown10; /* +0x10: null from the constructor; not traced */
+    int kind;               /* +0x18: the target's kind */
+    Target00ea8480 *target; /* +0x20 */
 };
 
 #endif

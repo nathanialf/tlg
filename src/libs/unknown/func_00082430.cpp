@@ -3,7 +3,7 @@
 
 /* The constant recovery velocity is stored before the proportional one
  * (0x82465, 0x8246c). */
-hkpPositionConstraintMotor::hkpPositionConstraintMotor()
+hkpPositionConstraintMotor::hkpPositionConstraintMotor(float)
 {
     type = TYPE_POSITION;
     minForce = -1000000.0f;

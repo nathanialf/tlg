@@ -9,7 +9,7 @@ void FUN_00da87e0(CodeGen016bb0c0 *self, void *string) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *e = fs->expressions.top;
-    FUN_013bdca0(&fs->expressions);
+    fs->expressions.pop();
     initExpression(e, 4, stringConstant(self, string), 4);
     FUN_00da88a0(self, self->functions.top->expressions.top, e);
 }

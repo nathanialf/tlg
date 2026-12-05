@@ -39,6 +39,15 @@ struct Color00c8abb0 { /* derived name */
     u8 r;
     u8 a;
     float intensity; /* +0x4 */
+
+    Color00c8abb0() {}
+
+    /* set byte by byte, then the intensity (FUN_00e57ec0: four `mov byte`
+     * stores before the float) */
+    Color00c8abb0(u8 r_, u8 g_, u8 b_, u8 a_, float intensity_)
+        : b(b_), g(g_), r(r_), a(a_), intensity(intensity_)
+    {
+    }
 };
 
 /* derived name: pushes a colour as a table of R, G, B, A and Intensity with

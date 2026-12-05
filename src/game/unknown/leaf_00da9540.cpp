@@ -6,5 +6,5 @@
 void FUN_00da9540(CodeGen016bb0c0 *self) /* derived name */
 {
     toNextRegister(self, self->functions.top->expressions.top);
-    FUN_013bdca0(&self->functions.top->expressions);
+    self->functions.top->expressions.pop();
 }

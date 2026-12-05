@@ -5,6 +5,7 @@
 #ifndef TLG_GAME_COMPILER00DA5B20_H
 #define TLG_GAME_COMPILER00DA5B20_H
 
+#include "tlg_game_chunkstack.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -105,8 +106,13 @@ struct Token016bb0c0 {        /* derived name */
     TokenValue016bb0c0 value; /* +0x4 */
 };
 
+/* derived names: the object a source's slot 9 returns, which the lookup
+ * below starts from; not traced */
+struct Record00db4100; /* derived name */
+
 /* derived names: the compiler's source at +0x10: slots 4 and 6 return the
- * ints the events record, slot 8 the current token; the other slots and
+ * ints the events record, slot 8 the current token, slot 9 the record the
+ * recorder's replay source starts from (FUN_00db4100); the other slots and
  * the class are not traced */
 class Source016bb0c0 /* derived name */
 {
@@ -120,6 +126,7 @@ class Source016bb0c0 /* derived name */
     virtual int slot6();
     virtual void slot7();
     virtual const Token016bb0c0 *slot8();
+    virtual Record00db4100 *record(); /* derived name: slot 9 */
 };
 
 /* derived names: the compiler's listener at +0x18: slot 153 + k of
@@ -279,6 +286,11 @@ class Listener016bb0c0 /* derived name */
     virtual void event138();
     virtual void event139(u64 argument);
     virtual void event140();
+    virtual void slot147();
+    /* derived name: the source the listener reads from (FUN_00db4b00 sets
+     * the recorder's replaying source at +0x20 before it passes a log on
+     * and the recorder's own source after) */
+    virtual void setSource(Source016bb0c0 *source);
 };
 
 /* derived names: the 0x30-byte event the slots of 0x16bb0c0 from 153 pass
@@ -366,6 +378,99 @@ struct Event016bb0c0 {        /* derived name */
     }
 };
 
+/* derived names: a log of events, an element of the recorder's stack: the
+ * events in chunks of 32 (each 0x30 bytes), the count of events still to
+ * come before the log is closed (FUN_00db5690 counts it down; 0x80 events
+ * do not count) and the state FUN_00db47a0 keeps */
+struct EventLog016bb578 {                 /* derived name */
+    ChunkStack<Event016bb0c0, 32> events; /* +0x0 */
+    u64 pending;                          /* +0x648 */
+    int state;                            /* +0x650 */
+
+    /* derived name: a log opened with its first event (FUN_00db5690) */
+    EventLog016bb578(HksState00dd1740 *heap, const Event016bb0c0 &first)
+        : events(heap), pending(0), state(0)
+    {
+        events.push(first);
+    }
+};
+
+/* derived names: the list FUN_00db4100 is given (its fourth argument,
+ * counting the object): the null-terminated list of names at +0x8 */
+struct NameList00db4100 { /* derived name */
+    u8 unknown0[0x8];
+    const char **names; /* +0x8 */
+};
+
+class Object016bb578; /* derived name */
+struct Name016bb0c0;  /* derived name */
+
+/* derived names: the base of the sources whose vtables are at 0x16bc0a0 and
+ * 0x16bc108 (FUN_00db4090's object; both tables keep the source's eleven
+ * slots): the state, the record and the entry looked up lazily from the
+ * record's name, cleared by its constructor (the zeros made before the
+ * derived vptr's address, 0xdb411e) */
+class Lookup00db4090 : public Source016bb0c0 /* derived name */
+{
+  public:
+    explicit Lookup00db4090(HksState00dd1740 *state_) : state(state_), record(0), entry(0) {}
+
+    virtual void slot0(); /* derived name; not traced */
+
+    HksState00dd1740 *state; /* +0x8 */
+    Record00db4100 *record;  /* +0x10 */
+    void *entry;             /* +0x18 */
+};
+
+/* derived names: the class whose vtable is at 0x16bc108 (slot 2
+ * FUN_013c83f0, slot 6 FUN_013c84a0): the source the recorder hands its
+ * listener while it passes a log on (+0x20 of the recorder, FUN_00db4b00):
+ * slots 4, 6 and 8 read the recorder's event being passed on through the
+ * owner (FUN_013c8430, FUN_013c84a0, FUN_013c84b0: [[this+0x20]+0x58]),
+ * over the record its source gives */
+class Object016bc108 : public Lookup00db4090 /* derived name */
+{
+  public:
+    Object016bc108(HksState00dd1740 *state_, Source016bb0c0 *source) : Lookup00db4090(state_)
+    {
+        record = source->record();
+    }
+
+    virtual void slot0(); /* derived name; not traced */
+
+    Object016bb578 *owner; /* +0x20 */
+};
+
+/* derived names: the class whose vtable is at 0x16bb578 (its constructor
+ * FUN_00db4100), right after the compiler's in 0x16bb0c0: the slots of
+ * 0x16bb0c0 from 153 are its slots from 0 (its destructors FUN_00db4280 and
+ * FUN_00db44f0), written as functions of a `self`. It records the parser's
+ * events into logs kept on a stack (0x7f opens one, 0x80 closes a level)
+ * and passes them on to the listener at +0x18 (FUN_00db4b00); the state at
+ * +0x8, the source at +0x10, the strings at +0x48 (their count at +0x50,
+ * each a name from the state's table, the array from its allocator with the
+ * tag 0x23), the event being passed on at +0x58 */
+class Object016bb578 /* derived name */
+{
+  public:
+    Object016bb578(HksState00dd1740 *state, Listener016bb0c0 *listener,
+                   const NameList00db4100 *list, Source016bb0c0 *source);
+    virtual ~Object016bb578();
+
+    HksState00dd1740 *state;                 /* +0x8 */
+    Source016bb0c0 *source;                  /* +0x10 */
+    Listener016bb0c0 *listener;              /* +0x18 */
+    Object016bc108 replaySource;             /* +0x20 */
+    Name016bb0c0 **strings;                  /* +0x48 */
+    u64 stringCount;                         /* +0x50 */
+    Event016bb0c0 *replaying;                /* +0x58 */
+    ChunkStack<EventLog016bb578, 4, 1> logs; /* +0x60 */
+};
+
+/* derived name: records the event; the slots of 0x16bb0c0 from 153 pass it
+ * on to the listener when this returns nonzero (`test eax, eax`) */
+int FUN_00db5690(Object016bb578 *self, Event016bb0c0 event);
+
 /* derived names: a second stack of the compiler, of 16-byte entries (a
  * pointer and an int: FUN_00dadfd0 pushes one), in chunks of four from the
  * heap at +0x4d0, kept as the expressions are (pushExpression) */
@@ -406,11 +511,6 @@ struct Compiler00da5b20 { /* derived name */
     FuncState00da5b20 *funcState; /* +0x7dc8 */
 };
 
-/* derived name: records the event (its body is not written); the slots of
- * 0x16bb0c0 from 153 pass it on to the listener when this returns nonzero
- * (`test eax, eax`) */
-int FUN_00db5690(Compiler00da5b20 *self, Event016bb0c0 event);
-
 /* derived name: records the event of a kind with the source's two ints, its
  * current token and one int argument (FUN_00db5690), returning what that
  * returns; defined once (leaf_00da5b20.cpp) for the 39 slots of 0x16bb0c0
@@ -419,15 +519,15 @@ int FUN_00db5690(Compiler00da5b20 *self, Event016bb0c0 event);
  * listener's call a tail call (the base's `jmp rax`; an event built in the
  * slot itself is passed byval, which TailRecursionElimination counts as an
  * escape, and the slots without an argument call) */
-int recordEvent(Compiler00da5b20 *self, int kind, int argument);
-int recordEvent(Compiler00da5b20 *self, int kind,
+int recordEvent(Object016bb578 *self, int kind, int argument);
+int recordEvent(Object016bb578 *self, int kind,
                 u64 argument); /* derived name: the same with a 64-bit argument */
 /* derived names: the same with a float, two ints, a 64-bit value and an int,
  * or two 64-bit values (the eight slots that pass those on) */
-int recordEvent(Compiler00da5b20 *self, int kind, float argument);
-int recordEvent(Compiler00da5b20 *self, int kind, int argument, int argument2);
-int recordEvent(Compiler00da5b20 *self, int kind, u64 argument, int argument2);
-int recordEvent(Compiler00da5b20 *self, int kind, u64 argument, u64 argument2);
+int recordEvent(Object016bb578 *self, int kind, float argument);
+int recordEvent(Object016bb578 *self, int kind, int argument, int argument2);
+int recordEvent(Object016bb578 *self, int kind, u64 argument, int argument2);
+int recordEvent(Object016bb578 *self, int kind, u64 argument, u64 argument2);
 
 void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
 

@@ -1,14 +1,42 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b5608.h"
 
+/* The constructor: the members in order (the lock's byte cleared, the record
+ * pointer cleared, the names, the context and its pointer), the settings'
+ * defaults and the six values after them, then the record and the nine
+ * objects made through the hook, the state at +0xe0 reset and the lock made,
+ * unnamed. */
+// NONMATCHING: the base stores 2000.0 and 1000.0 at +0xd4 and +0xd8 as two
+// dword stores; the build merges them into one `movabs rax; mov [+0xd4], rax`
+// (DAGCombiner MergeConsecutiveStores: the f32 run +0xd4..+0xdc ends the store
+// sequence before the first call). Every other instruction is equal (174/192,
+// 845 against 848 bytes). Placing the three floats in the mem-initializers
+// stops the merge but moves their stores before the context's (out of the
+// base's order); the context pointer last in the body gives 848 bytes, the
+// same order problem.
+Object016b5608::Object016b5608() : table(0), contextUsed(&context)
+{
+    settings.reset();
+    unknownc8 = 128;
+    unknowncc = 1024;
+    unknownd0 = 128;
+    unknownd4 = 2000.0f;
+    unknownd8 = 1000.0f;
+    unknowndc = 2000.0f;
+    table = Table016b5608::create();
+    for (int i = 0; i < 9; ++i)
+        objects[i] = Object009066d0::create();
+    unknowne0 = 0;
+    unknowne4 = -1;
+    unknowne8 = 0;
+    unknownec = false;
+    lock.create("");
+}
+
 Object016b5608::~Object016b5608()
 {
     FUN_00b342b0();
 }
-
-/* derived name: the function pointer at 0x17ac730 through which this code
- * frees its blocks (leaf_009066d0.cpp) */
-extern void (*D_17ac730)(void *block);
 
 void FUN_009066d0(Object009066d0 *object); /* derived name */
 
@@ -23,7 +51,7 @@ void Object016b5608::FUN_00b342b0()
         }
     }
     if (Table016b5608 *released = table) {
-        for (int i = 0; i < released->count; ++i) {
+        for (int i = 0; i < released->capacity; ++i) {
             if (released->entries[i].flags & 1) {
                 if (released->entries[i].block)
                     D_17ac730(released->entries[i].block);

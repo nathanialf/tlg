@@ -45,6 +45,7 @@ strcoll
 strncmp
 strcpy
 strncpy
+strlcpy
 strcat
 strncat
 strchr
@@ -273,6 +274,8 @@ scePthreadRwlockDestroy
 scePthreadRwlockRdlock
 scePthreadRwlockWrlock
 scePthreadRwlockUnlock
+scePthreadRwlockattrInit
+scePthreadRwlockattrDestroy
 scePthreadKeyCreate
 scePthreadKeyDelete
 scePthreadGetspecific

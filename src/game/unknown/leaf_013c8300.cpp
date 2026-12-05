@@ -4,7 +4,7 @@
 /* derived name: slot 297 of the vtable at 0x16bb0c0: records event 140 (with
  * the source's two ints and its current token) and, when FUN_00db5690 takes
  * it, passes the event on to the listener (tlg_game_compiler00da5b20.h) */
-void FUN_013c8300(Compiler00da5b20 *self) /* derived name */
+void FUN_013c8300(Object016bb578 *self) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();

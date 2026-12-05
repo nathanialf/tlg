@@ -7,5 +7,5 @@ void *FUN_00db9de0(lua_State *state, const char *text, size_t length, u32 hash)
 {
     HksApiTimer timer(state);
     ++state->global->unknown500;
-    return FUN_00dd06f0(state->global->strings, state, 0, text, length, hash);
+    return FUN_00dd06f0(&state->global->strings, state, 0, text, length, hash);
 }

@@ -240,3 +240,5 @@ D_16bc820 HksLibraryEntry 9 src/include/tlg_hks.h
 D_16bc9f0 HksLibraryEntry 10 src/include/tlg_hks.h
 D_16bca90 HksLibraryEntry 10 src/include/tlg_hks.h
 D_16bd330 char* 4 src/include/tlg_hks.h
+D_1557300 int 4 src/include/tlg_types.h
+D_1557310 int 4 src/include/tlg_types.h

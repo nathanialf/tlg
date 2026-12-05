@@ -1,13 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_owner008b6090.h"
 
 /* derived names: FUN_008c1c70 empties an array of counted references and
  * gives its block back (tlg_game_array.h's clear), out of line: the array's
  * own member, instantiated here until a caller of it is written. The
- * referenced class is not traced. */
-class Value008c1c70 : public Object016b9108 /* derived name */
-{
-};
+ * referenced class (tlg_game_owner008b6090.h) is not traced. */
 
 template void Array05943280<Ref00503fb0<Value008c1c70>>::clear();

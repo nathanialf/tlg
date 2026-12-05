@@ -21,7 +21,7 @@ const char *FUN_00db6b20(lua_State *state, HksObject *value, size_t *length)
         char text[256];
         const size_t size = FUN_00d95b60(text, sizeof(text), "%0.8g", value->value.number);
         HksString *string = static_cast<HksString *>(
-            FUN_00dd06f0(state->global->strings, state, 0, text, size, hashString(text, size)));
+            FUN_00dd06f0(&state->global->strings, state, 0, text, size, hashString(text, size)));
         if (length)
             *length = string->length();
         value->value.pointer = string;

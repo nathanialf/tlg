@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <stddef.h>
 
+#include "tlg_game_scriptcode.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -29,15 +30,18 @@ typedef const u8 *(*ReadFunction00d97940)(void *owner, void *data, size_t *size)
 
 struct Reader00d97940 {        /* derived name */
     Stream00d97940 *stream;    /* +0x0 */
-    void *owner;               /* +0x8 */
+    HksState00dd1740 *owner;   /* +0x8: the script state, whose heap gives the buffer */
     ReadFunction00d97940 read; /* +0x10 */
     void *data;                /* +0x18 */
     size_t available;          /* +0x20: the bytes left of the block */
     const u8 *cursor;          /* +0x28 */
     int ended;                 /* +0x30: 1 once the source has no more */
     int swap;                  /* +0x34 */
-    u8 unknown38[0x18];
-    size_t total; /* +0x50: the bytes read */
+    u32 sizeSize;              /* +0x38: the chunk's size_t width */
+    u8 unknown3c[0x4];
+    char *buffer;      /* +0x40: a string's characters, from the state's heap */
+    size_t bufferSize; /* +0x48 */
+    size_t total;      /* +0x50: the bytes read */
 
     /* derived name: the next block of the source taken, false at its end */
     bool fill()
@@ -134,5 +138,41 @@ int FUN_00d97940(Reader00d97940 *self, u8 *data, size_t bytes, size_t size) /* d
                      "bad size");
         return 0;
     }
+    return 1;
+}
+
+/* derived name: Lua's LoadString (lundump.c): a string of the chunk, its
+ * size first (the chunk's size_t width; a 4-byte one read as FUN_00d97940
+ * reads it, inlined), then its characters (the trailing nul counted in the
+ * size) into the reader's buffer, grown to the size and 16 more (the old
+ * one given back, tag 12), and made a string of the state; a size of 0 is
+ * a null string. 0 when a read fails */
+int FUN_00d97a60(Reader00d97940 *self, Name016bb0c0 **string) /* derived name */
+{
+    size_t size;
+    int ok;
+    const size_t width = self->sizeSize;
+    if (width == 4) {
+        u32 size32;
+        ok = FUN_00d97940(self, reinterpret_cast<u8 *>(&size32), 4, 4);
+        size = size32;
+    } else {
+        size_t sizeWide;
+        ok = FUN_00d97940(self, reinterpret_cast<u8 *>(&sizeWide), width, width);
+        size = sizeWide;
+    }
+    if (size == 0 && ok) {
+        *string = 0;
+        return 1;
+    }
+    if (size > self->bufferSize) {
+        if (self->buffer)
+            externalFree(self->owner, self->buffer, self->bufferSize, 12);
+        self->bufferSize = size + 16;
+        self->buffer = static_cast<char *>(FUN_013bd790(self->owner, size + 16, 12));
+    }
+    if (!ok || !FUN_013bd670(self, reinterpret_cast<u8 *>(self->buffer), size))
+        return 0;
+    *string = FUN_00dd0a60(&self->owner->allocator->names, self->owner, self->buffer, size - 1);
     return 1;
 }

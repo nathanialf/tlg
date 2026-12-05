@@ -4,7 +4,7 @@
 /* derived name: slot 279 of the vtable at 0x16bb0c0: records event 126
  * with the argument (recordEvent) and, when FUN_00db5690 takes it, passes the
  * argument on to the listener's event 126 (tlg_game_compiler00da5b20.h) */
-void FUN_013c7260(Compiler00da5b20 *self, int argument) /* derived name */
+void FUN_013c7260(Object016bb578 *self, int argument) /* derived name */
 {
     if (recordEvent(self, 126, argument))
         self->listener->event126(argument);

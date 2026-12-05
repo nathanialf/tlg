@@ -4,7 +4,7 @@
 /* derived name: slot 201 of the vtable at 0x16bb0c0: records event 48
  * with the 64-bit argument (recordEvent) and, when FUN_00db5690 takes it, passes the
  * argument on to the listener's event 48 (tlg_game_compiler00da5b20.h) */
-void FUN_013c2c80(Compiler00da5b20 *self, u64 argument) /* derived name */
+void FUN_013c2c80(Object016bb578 *self, u64 argument) /* derived name */
 {
     if (recordEvent(self, 48, argument))
         self->listener->event48(argument);

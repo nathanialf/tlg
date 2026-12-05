@@ -2886,3 +2886,177 @@ every existing row equal, once the line is in. Until then main builds without it
 (above), 2 more after the vtable ruling and 0xb2ff0. 0xbce90 is 9/11 (source order).
 
 INSTALLED: pending.
+
+## D100. DeadArgumentElimination drops an unused argument at the calls of variadic functions only, at both stages: daevararg-01 (2026-12-05)
+
+**Question.** The base keeps an unread argument of a non-variadic function at its callers (0xd68470's rdx, rcx, r8
+at 125 of 125 sites; JsDevice::AllocateOnionMemory 0x1306470's rcx at 17 of 17 sites from 12 callers; 0xd10a20,
+0xd10b60, 0x21e410, 0x2034c0, 0xe5b880), while a variadic function's unread argument is unset at every caller, near
+or far (0xc831d0's rdi at 378 of 380, 0xd706c0, 0xef9ba0's rdi, 0xd95b60, 0xef9ab0, 0xed8740, 0xeeadf0). Stock 3.7.1
+drops both at every call that sees the definition: at the unit stage within a unit, at the link everywhere. Which
+rule of the developers' compiler keeps the one and drops the other (rounds 771S, 775S, 784S, 792S)?
+
+**Evidence (scratch s771/, s775/, s784/, s792/ under .claude/handoff/scratch-archive/).** Census of the base's bytes
+(s771/census.txt; s784/census2m.txt, the same census over main's module with row symbols mapped to addresses) and
+two probes. Round 784S's probe is a scratch opt from the installed source (the 3.7.1 tarball, cfe and the 21
+installed patches, stamp hashes checked, s775/llvm) with the rule behind a default-off option
+(-tlg-dae-callers-vararg-only) and candidate (a) behind another (-tlg-link-no-dae). Round 784S on main 7340e015
+(tree s, m0 = the gate's module.o, 8789 matched module rows, 1389 draft functions scored over every file with a
+NONMATCHING note, c408/drafts.py):
+- Link: the gate's stage-2 command (game_module.py:594) over the gate's own linked module, the installed code
+  generation, every function of the object against m0 (s784/run.sh).
+- Unit: stage 1 of all 7112 units again by the probe's `opt -O2` (a464's s1.sh method; s784/s1.sh, s1one.sh), the
+  module built by the tree's game_module.build with those units (s784/py/mod.py).
+- Controls, options off: stage 2 over m0's module, 0 functions differ; stage 1 of all units and the module, 0
+  functions differ.
+
+  | variant | functions changed | matched rows changed | drafts equal |
+  |---|---|---|---|
+  | (b) at the link only | 72 | 0 | 2 |
+  | (b) at the unit stage only | 0 (3 units' IR differ, no bytes) | 0 | 0 |
+  | (b) at both stages (the patch) | 72, every one identical to link only | 0 | 2 |
+  | (a) no DAE at the link | 132 | 29 lost | 2 |
+  | no DAE at the unit stage, (b) at the link (round 792S) | 72, every one identical to the patch | 0 | 2 |
+
+  Drafts equal under (b): Object016aad50's constructor (_ZN14Object016aad50C1ERK4Name, 0x5073e0,
+  src/game/unknown/func_005073e0.cpp, 0.033 to 1.0) and Object016aeed0's (_ZN14Object016aeed0C1ERK4Name, 0x844410,
+  src/game/unknown/leaf_00844590.cpp, 0.127 to 1.0), each `equal` under match_check. Closer: the 64 creation
+  functions 0x1b5a90 to 0x1bb910 and 0x5344a0 (0.193 to 0.216: the call of 0xd68470 now the base's, the stack slots
+  of the two saved arguments swapped into the base's order; the one residual left is D88's `pushfq; pop rax; push
+  rax; popfq`, which their notes already name alone), 0x2188b0 (0.151 to 0.163), Object016af2d8's constructor
+  0x87fe50 (0.045 to 0.070, other residuals), JsDevice::CreateQuery 0x130a930 (the base's `mov ecx, 6` at 0x130ab59
+  now emitted, 97/195 to 97/196: its own residual, the device pointer's reload, is unchanged). Lower: none.
+  (a) loses the far callers of the variadic loggers (FUN_00afa590, FUN_00d96ff0, the 0xda0ee0 to 0xdb37f0 group and
+  21 more, s784/res/la.rows.m.best).
+- The rule built by the tree's script (round 792S, s792/STATE.txt): `TLG_CC_DIR=s792/dry JOBS=2 nice -n 15
+  tools/build_llvm.sh 3.7.1` with the patch in the glob (applied third, after cvtzero-01, before fieldalign-01, every
+  patch clean), 182 minutes; the stamp lists it (sha256 d347ad4a...). Its clang over the tree's unoptimised bitcode
+  of all 7112 units (compile_cpp.sh --ir's stage-1 command, s792/s1one.sh): 7109 units byte-identical to the
+  installed compiler's build/base/game/unit/, 3 differ, the pass-through thunks of round 784S (leaf_00b3f5a0,
+  leaf_0139af80, leaf_0139b070). The whole module with the dry llvm-link, opt and clang (s792/py/moddry.py, the
+  tree's game_module.build): 72 functions differ from m0, the same 72 as 784S's both-stage object, and 0 functions
+  differ from that object; 0 of 8789 matched rows changed; the two drafts `equal` under match_check, targets
+  checked (s792/res/drafts_match.txt); the drafts' moves identical to 784S's (s792/res/dry.dmove).
+
+**Mechanism.** DeadArgumentElimination.cpp:327-381 (RemoveDeadArgumentsFromCallers, runOnModule's last loop,
+:1127-1129) replaces every use_empty argument of a strong definition (:340) by undef at every direct call; only a
+LOCAL function is tested for isVarArg (:345). The pass runs at the unit stage (PassManagerBuilder.cpp:209,
+populateModulePassManager under !DisableUnitAtATime, after IPSCCP and GlobalOpt, before the unit's inliner) and
+once at the link (PassManagerBuilder.cpp:450, addLTOOptimizationPasses, before InstCombine :456 and the inliner
+:462). An undef left by the unit stage stays undef at the link. Nothing else in 3.7.1 leaves an argument register
+unset: the variadic call lowering only adds `mov al` (X86ISelLowering.cpp:3052-3071); IPSCCP replaces arguments of
+local functions only (SCCP.cpp:1716-1721, 1912). So the far variadic drops are a link-stage DAE, the far
+non-variadic keeps are that pass not acting on non-variadic callees, and a near non-variadic keep in the same unit
+is the unit stage's DAE not acting on them either.
+
+**Why both stages.** The base's units are visible in its assert strings (s784/py/asserts.py, the report's file
+and function names): JsDevice.cpp's own members are 0x1305420 (~JsDevice), 0x1305e90 (AllocateGarlicMemory),
+0x1306250 (DeallocatePrivateData) and 0x1306470 (AllocateOnionMemory, line 697); the units run in alphabetical
+order through the region (JsBuffer.cpp 0x12ff2f0, JsComputeContext.cpp 0x12ffc30 to 0x1303e20,
+JsDepthStencilView.cpp 0x1304dd0, JsDevice.cpp from 0x1305420, JsDeviceContext.cpp 0x130c660). The JsDevice::Create*
+members 0x1306590, 0x1307080, 0x1309e50 and 0x130a930 follow AllocateOnionMemory and come before
+JsDeviceContext.cpp; their own bodies carry no assert, only inlined ones (mutex.h, JsTexture*.cpp). 0x1307080 and
+0x130a930 call 0x1306470 with `mov ecx, 6`. Stock stage 1 over the two tree files as ONE unit (s784/site/
+jsdevice_join.cpp) passes `i32 undef` and no later stage restores it: the link-only rule leaves the call without
+`mov ecx, 6`; the rule at both stages gives it (s784/site/j.ctl.o, j.b.o). So with CreateQuery in JsDevice.cpp,
+only the both-stage rule fits; with it in a unit of its own, both fit, and the both-stage rule costs nothing in
+the gate (table).
+
+**Against no DAE at the unit stage (round 792S).** The other way to keep a near non-variadic argument is no
+DeadArgumentElimination at the unit stage at all. Measured with the dry build's opt given a default-off probe
+option that makes runOnModule return at once (s792/probe_dae_off.diff, built in the scratch tree only and reverted;
+the reverted opt hashes as the dry install's): stage 1 of all 7112 units by `opt -O2` (784S's method; with the option
+off, 7112 of 7112 units byte-identical to the dry clang's stage 1), then the module with the dry link stage. Six
+units' IR differ from the patch's (s792/res/s1o_off_vs_ctl.txt): the variadic calls of 0xedffb0 (local 0xee00b0),
+0xeeac70 (0xeeadf0), 0xed7980 (0xed8740) and 0x4a6d50 keep their constants at stage 1, and 0xdef690 and 0x88b4e0
+differ in a local function's attributes and value names; the module differs from the patch's in 0 functions
+(s792/res/off_vs_dry.changed). The two are not separated by any written function, and the base's bytes cannot
+separate them at a call: the variadic arguments the unit stage would keep are dropped by the link's DAE either way,
+and a local function's dead arguments are removed by the link's loops 1 to 3 either way. A separating site would be
+a second-order one: a stage-1 decision (the unit's inliner, at a cost within the removed arguments' instructions of
+its threshold) that differs because the unit stage removed a local function's dead arguments or a variadic call's
+argument before it. None is known; the patch is kept as the narrower change (it leaves the pass where stock 3.7.1
+runs it, and changes one test in it).
+
+**Held out.** Link stage (round 775S, chosen from the base's bytes before the probe): 0xafa590 and 0xd96ff0
+(variadic callees, far: unchanged as predicted; (a) loses both), 0xbd1fc0 (local, address taken: unchanged). Unit
+stage (round 784S, s784/STATE.txt, predictions written before the run): FUN_00b3f650 (a thunk, same unit as
+non-variadic 0xb3f5a0 with its third argument unread; the base passes edx through untouched): predicted equal,
+equal; FUN_00eeac70 (external variadic 0xeeadf0 in its own file, rsi unset in the base): predicted equal, equal;
+FUN_00edffb0 (LOCAL variadic 0xee00b0, rdi and rsi unset): predicted equal, equal. The whole-module prediction
+(only the three thunk units' IR differ, no bytes) held, and held again under the dry build (above).
+
+**Sites for and against.** For: every proven census row (s775/rules.md table); 0x1306470's 17 kept sites, two of
+them (0x1307080, 0x130a930) in JsDevice.cpp's run of the text; the two drafts made equal and the 66 moved toward the
+base. Against: none among the 8789 matched rows at either stage. Refuted from the bytes as counter-examples: 0xdd30b0
+(the census's "non-variadic, dropped near"): a one-parameter function (it loads [rdi+0x10] and computes rsi from
+that object's top in its own body, the shape of a Lua 5.1 luaL_addvalue), so rsi is not an argument and its rcx
+"positional" read is an uninitialised local; 0x1a6f10's MIXED rdx and 0x12fd360's rdx are not positional (an
+`xor edx, edx` for a `div`, s771/census.txt).
+
+**What is excluded.**
+- (a) No DAE at the link (PassManagerBuilder.cpp:450 skipped): 29 matched rows lost on main (132 functions
+  changed), and the far variadic drops then have no mechanism: refuted from the base's bytes before any probe
+  (0xc831d0 rdi, 102 callers across the text; 0xd706c0 rsi; 0xef9ba0 rdi) and by the gate.
+- (c1) Stock DAE in module order (a use alive at the callee's turn): refuted from the bytes, 0xd68470 passes its
+  arguments on to 0xcb6310, before it, and 0xd10a20, 0xd10b60, 0x21e410, 0x2034c0, 0xe5b880 pass nothing on and keep
+  theirs (s775/rules.md).
+- (c2) The callee not a strong definition (a linkonce_odr left non-local): refuted for 0xd68470 (an out-of-line
+  strong C2) and gives no reason for variadic far drops to differ from non-variadic far keeps.
+- The rule at the link only (keyed to addLTOOptimizationPasses): not refuted by the gate (identical module), but it
+  needs CreateQuery and CreateTexture2D outside JsDevice.cpp, against the text order above; it is also the larger
+  change (a flag carried from PassManagerBuilder into the pass).
+- No DAE at the unit stage with the rule at the link: not refuted (identical module, above); the larger change.
+
+**Source forms the bytes exclude.** A use of the argument in the callee (0xd68470 and 0x1306470 are matched without
+one); a statement that keeps a use (COOKBOOK 13401); an inline callee (stage-1 inlining, c756).
+
+**No public state (round 792S, s792/rel/).** RemoveDeadArgumentsFromCallers tests isVarArg for a local function only
+in the sources of 3.6.2 (:334), 3.7.1 (:345) and 4.0.0 (:259), and 3.3 skips every local function (:347) with no
+test of an external one. The prebuilt opt of every release under tools/cc from 3.3 to 9.0.0 (3.3, 3.4, 3.4.2, 3.5.2,
+3.6.2, 3.7.1, 3.8.1, 3.9.1, 4.0.0, 5.0.2, 6.0.1, 7.0.1, 8.0.0, 9.0.0), and the installed 3.7.1-src, run with
+`-deadargelim` over one module (s792/rel/t_old.ll, t_new.ll; dae_releases.txt), each give `call @f(i32 1, i32
+undef)` for an external non-variadic definition with an unread second argument, the same as for the variadic one.
+No release from 3.3 to 9.0.0 keeps it: the rule is a local rule like D92 to D98, and Sony's authorship of it is not
+shown.
+
+**The rule.** `tools/patches/llvm-3.7.1-daevararg-01-callers-vararg-only.patch` (until the install it waits under
+tools/patches/proposed/, which the glob does not read; sha256 d347ad4af7766fc23ad7d4e9a21d4e1782af2050056e2fe527ed25f3d5410aed),
+the third of the game line's twenty-one in the glob's order (after cvtzero-01, before fieldalign-01): in
+RemoveDeadArgumentsFromCallers, after :345, `if (!Fn.getFunctionType()->isVarArg()) return false;`. Unconditional;
+it holds wherever the pass runs, the unit stage's clang and the link's opt alike. Unchanged: loops 1 to 3 (a local
+function's dead arguments removed from its signature); dead return values; a variadic callee's unused arguments,
+dropped at every direct call; every other pass; the library line (3.3).
+
+**What would refute it.** A base site where a non-variadic callee's unread argument is unset at a caller (a far one
+refutes the link half, a proven same-unit one the unit half); a variadic callee's unread argument kept at a caller
+that sees its definition; or a matched row lost on the rebuild. Any of them removes or narrows the rule, with the gate
+rerun.
+
+**What remains unexplained.**
+- The unit half is decided by the base's text order, not by a proven unit: no Create* body carries its own file
+  name, so CreateQuery's unit is inferred. A held-out site with a proven same-unit caller of a non-variadic callee
+  with an unread argument (a caller whose own assert names the callee's file) is still to be found.
+- No DAE at the unit stage is not separated from the patch (above).
+- The six unwritten constructors equal to 0x5073e0's form but for the three moves are not measured (not written).
+- Object016af2d8's constructor (0x87fe50) and CreateQuery (0x130a930) keep residuals of their own.
+
+**The decision and its bar.** Accepted by the supervisor after round 784S, the tooling made and the dry run measured
+in round 792S, UNDER THE CONDITION that the whole gate passes with every existing row equal after the shared install
+is rebuilt with it. Until then main builds with today's install: the patch sits under tools/patches/proposed/, so
+tools/build_llvm.sh's stamp check still finds today's install current (moved into tools/patches/ before the rebuild,
+the stamp no longer matches the patch set and `tools/build_llvm.sh 3.7.1`, or tools/setup.sh, rebuilds the install).
+
+**Install steps (supervisor, no worker and no landing running; s792/INSTALL.md).**
+1. `s792/after_install.sh prep <main>`: moves the patch into tools/patches/ (git mv) and applies s792/after_install.diff
+   (tools/build_llvm.sh's header and config/flags.base.txt's comment list it).
+2. Keep the three current binaries (clang-3.7 2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...) in a backup, then
+   `JOBS=2 nice -n 15 tools/build_llvm.sh 3.7.1` (about three hours on 2 jobs with the host loaded): the pristine
+   sources, the host patch and the twenty-one, clang, opt and llvm-link, both stamps.
+3. `s792/after_install.sh rows <main>`: refuses unless both stamps list the patch with its hash; adds the two rows
+   (0x5073e0, 0x844410) and removes their NONMATCHING notes; prints the quick_diff commands and the three hashes.
+4. `tools/build.sh gate-all`: every existing row equal and the two new rows equal (the dry run: 72 functions of the
+   module change, none of them a row). The 0x1b5a90 family's and 0x5344a0's notes already name D88's flags copy as
+   their only residual and need no change.
+
+INSTALLED: pending.

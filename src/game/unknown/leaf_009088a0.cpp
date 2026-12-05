@@ -18,27 +18,32 @@ struct Heap009088a0 {         /* derived name */
  * a leaf along the lesser children, then `node` (the last node, the count
  * already decremented by the caller) put in it and moved up while its parent
  * costs more; called from 0x916742, 0x917f2e and 0x918ed3. */
-// NONMATCHING: register assignment only (the base carries the hole in eax and gives the
-// early exit its own `xor ecx, ecx`, the build carries it in r10d and zeroes it twice);
-// lead: the three callers may pass a hole index of 0 the link propagated (std::__adjust_heap)
-// Round 552C, module dump: the hole's zero is made in the entry for the early exit's phi and again
-// before the loop (MachineCSE heuristic #3 refuses the second); the base's entry zero is the
-// loop's hole and the early exit has its own in a split edge.
+/* The module dropped the index argument, always 0: the hole starts at the
+ * root (round 805C). The heap is the search's open list (the nodes, the
+ * capacity, the count), the cost a node's total. */
+/* derived name: the hole moved up while its parent costs more than the node,
+ * the parent computed before the test and again after each move */
+static void siftUp(Heap009088a0 *heap, int hole, HeapNode009088a0 *node)
+{
+    int parent = (hole - 1) / 2;
+    while (hole > 0 && heap->nodes[parent]->cost > node->cost) {
+        heap->nodes[hole] = heap->nodes[parent];
+        hole = parent;
+        parent = (hole - 1) / 2;
+    }
+    heap->nodes[hole] = node;
+}
+
 void FUN_009088a0(Heap009088a0 *heap, HeapNode009088a0 *node)
 {
     int hole = 0;
-    for (int child = 1; child < heap->count; child = 2 * hole + 1) {
+    int child = hole * 2 + 1;
+    while (child < heap->count) {
         if (child + 1 < heap->count && heap->nodes[child]->cost > heap->nodes[child + 1]->cost)
-            ++child;
+            child++;
         heap->nodes[hole] = heap->nodes[child];
         hole = child;
+        child = hole * 2 + 1;
     }
-    while (hole > 0) {
-        int parent = (hole - 1) / 2;
-        if (!(heap->nodes[parent]->cost > node->cost))
-            break;
-        heap->nodes[hole] = heap->nodes[parent];
-        hole = parent;
-    }
-    heap->nodes[hole] = node;
+    siftUp(heap, hole, node);
 }

@@ -10,3 +10,14 @@ void *FUN_0091b750(int size) /* derived name */
 {
     return malloc(size);
 }
+
+/* derived names: the guard over the release hook at 0x17ac6a8
+ * (FUN_0091b760 its initial value): a block that is not null released; no
+ * address of its own, inlined at every call by the link */
+extern void (*D_17ac6a8)(void *block);
+
+void releaseBuildBlock(void *block) /* derived name */
+{
+    if (block)
+        D_17ac6a8(block);
+}

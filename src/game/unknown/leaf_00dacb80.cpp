@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_chunkstack.h"
+#include "tlg_game_scriptcode.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -35,20 +36,6 @@ struct CodePage00dacb80 { /* derived name */
     CodePage00dacb80 *next; /* derived name */
 };
 
-/* derived names: the loop's record: the line it began at or the jump list
- * of its condition at +0x4, its start, its base register, the count of its
- * hidden variables, whether it is a numeric for at +0x10 and its exit list
- * at +0x14 */
-struct Block00dacb80 { /* derived name */
-    u8 unknown0[4];
-    int unknown4;
-    int unknown8;
-    u16 base;      /* +0xc */
-    u16 hidden;    /* +0xe */
-    int numeric;   /* +0x10 */
-    int unknown14; /* +0x14 */
-};
-
 /* derived names: a block's record (as Lua's BlockCnt): its list of breaks,
  * whether a local of it is an upvalue, whether it can be broken out of and
  * the count of active locals when it began */
@@ -67,6 +54,8 @@ struct Expression00dacb80 { /* derived name */
     u8 unknownc[0x2c];
     int unknown38;
     int unknown3c;
+    u8 unknown40[0x20];
+    int type; /* derived name; +0x60 */
 };
 
 struct FuncState00dacb80 { /* derived name */
@@ -80,17 +69,18 @@ struct FuncState00dacb80 { /* derived name */
     u8 unknown7ec[0x434];
     int *unknownc20; /* +0xc20 */
     u8 unknownc28[0x18];
-    int jumpList; /* derived name; +0xc40 */
-    u8 unknownc44[0x328];
+    int jumpList;     /* derived name; +0xc40 */
+    u32 freeRegister; /* derived name; +0xc44 */
+    u8 unknownc48[0x240];
+    u32 activeCount; /* derived name; +0xe88 */
+    u8 unknowne8c[0xe0];
     int lastTarget; /* derived name; +0xf6c */
     u8 unknownf70[0x3d0];
     u8 unknown1340; /* type not traced; its address is passed */
     u8 unknown1341[0x3af];
     Expression00dacb80 *unknown16f0;
     u8 unknown16f8[0x10];
-    u8 unknown1708; /* type not traced; its address is passed */
-    u8 unknown1709[0x8f];
-    Block00dacb80 *unknown1798;
+    ChunkStack<Loop016bb0c0, 4> loops; /* +0x1708: the loop on top its record */
 };
 
 /* derived names: the compiler; its slot 73 is the break statement
@@ -178,7 +168,6 @@ class Compiler00dacb80 /* derived name */
     FuncState00dacb80 *funcState; /* derived name; +0x7dc8 */
 };
 
-void FUN_013bde50(void *field);                                            /* derived name */
 void FUN_013bdca0(void *field);                                            /* derived name */
 void FUN_00da7a60(Compiler00dacb80 *self, Expression00dacb80 *expression); /* derived name */
 void FUN_00dae7e0(Compiler00dacb80 *self);                                 /* derived name */
@@ -189,6 +178,8 @@ void FUN_00db1710(Compiler00dacb80 *self, int list, int target, int reg,
 int FUN_00db1f70(Compiler00dacb80 *self, Expression00dacb80 *expression,
                  int condition);                  /* derived name */
 u8 *FUN_00db1e60(Compiler00dacb80 *self, u32 pc); /* derived name */
+int FUN_00daadc0(Compiler00dacb80 *self,
+                 Expression00dacb80 *expression); /* derived name: Lua's luaK_exp2RK */
 
 /* derived name: the word of the instruction at pc */
 static inline u32 *instruction(FuncState00dacb80 *fs, u32 pc)
@@ -241,17 +232,17 @@ void FUN_00dacb80(Compiler00dacb80 *self, int *list, int jump) /* derived name *
 void FUN_00db00e0(Compiler00dacb80 *self) /* derived name */
 {
     FuncState00dacb80 *fs = self->funcState;
-    int jump = fs->unknown1798->unknown4;
+    int jump = fs->loops.top->unknown4;
     fs->lastTarget = fs->pc;
     FUN_00dacb80(self, &self->funcState->jumpList, jump);
-    FUN_013bde50(&self->funcState->unknown1708);
+    self->funcState->loops.pop();
 }
 
 void FUN_00dafb70(Compiler00dacb80 *self) /* derived name */
 {
     self->funcState->lastTarget = self->funcState->pc;
-    self->funcState->unknown1798->unknown8 = self->funcState->pc;
-    self->funcState->unknown1798->unknown4 = self->reporter->slot4();
+    self->funcState->loops.top->start = self->funcState->pc;
+    self->funcState->loops.top->unknown4 = self->reporter->slot4();
 }
 
 /* derived name: slot 13 of the vtable at 0x16bb0c0 (its pointer at
@@ -259,8 +250,8 @@ void FUN_00dafb70(Compiler00dacb80 *self) /* derived name */
  * at +0x4, then FUN_00db00e0, slot 12 (its pointer at 0x16bb130) */
 void FUN_00db0140(Compiler00dacb80 *self) /* derived name */
 {
-    Block00dacb80 *block = self->funcState->unknown1798;
-    FUN_00dacb80(self, &block->unknown4, block->unknown8);
+    Loop016bb0c0 *block = self->funcState->loops.top;
+    FUN_00dacb80(self, &block->unknown4, block->start);
     FUN_00db00e0(self);
 }
 
@@ -271,10 +262,10 @@ void FUN_00dafdc0(Compiler00dacb80 *self) /* derived name */
 {
     FUN_00dae7e0(self);
     FuncState00dacb80 *fs = self->funcState;
-    int jump = fs->unknown1798->unknown14;
+    int jump = fs->loops.top->unknown14;
     fs->lastTarget = fs->pc;
     FUN_00dacb80(self, &self->funcState->jumpList, jump);
-    FUN_013bde50(&self->funcState->unknown1708);
+    self->funcState->loops.pop();
 }
 
 void FUN_00da7a00(Compiler00dacb80 *self) /* derived name */
@@ -285,7 +276,7 @@ void FUN_00da7a00(Compiler00dacb80 *self) /* derived name */
     if (expression->kind == 1)
         expression->kind = 3;
     FUN_00da7a60(self, expression);
-    self->funcState->unknown1798->unknown14 = expression->unknown3c;
+    self->funcState->loops.top->unknown14 = expression->unknown3c;
 }
 
 /* derived name: codes a jump with the pending jump list joined to it (Lua's
@@ -320,14 +311,14 @@ static inline void patchToHere(Compiler00dacb80 *self, int list)
  * round 605E) */
 void FUN_00daff40(Compiler00dacb80 *self) /* derived name */
 {
-    FUN_00dacb80(self, &self->funcState->unknown1798->unknown4, codeJump(self));
-    patchToHere(self, self->funcState->unknown1798->unknown8);
+    FUN_00dacb80(self, &self->funcState->loops.top->unknown4, codeJump(self));
+    patchToHere(self, self->funcState->loops.top->start);
 }
 
 void FUN_00db0010(Compiler00dacb80 *self) /* derived name */
 {
-    FUN_00dacb80(self, &self->funcState->unknown1798->unknown4, codeJump(self));
-    patchToHere(self, self->funcState->unknown1798->unknown8);
+    FUN_00dacb80(self, &self->funcState->loops.top->unknown4, codeJump(self));
+    patchToHere(self, self->funcState->loops.top->start);
 }
 
 /* derived name: as Lua 5.1's luaK_goiftrue: FUN_00da7fc0 first (as
@@ -396,8 +387,8 @@ static inline void patchList(Compiler00dacb80 *self, int list, int target)
 void FUN_00dafcd0(Compiler00dacb80 *self) /* derived name */
 {
     int jump = codeJump(self);
-    patchList(self, jump, self->funcState->unknown1798->unknown8);
-    *self->funcState->unknownc20 = self->funcState->unknown1798->unknown4;
+    patchList(self, jump, self->funcState->loops.top->start);
+    *self->funcState->unknownc20 = self->funcState->loops.top->unknown4;
 }
 
 /* derived name: slot 43 of the vtable at 0x16bb0c0 (its pointer at
@@ -411,16 +402,16 @@ void FUN_00dae680(Compiler00dacb80 *self) /* derived name */
 {
     if (self->funcState->scopes.top->upvalues) {
         self->breakStatement();
-        patchToHere(self, self->funcState->unknown1798->unknown14);
+        patchToHere(self, self->funcState->loops.top->unknown14);
         FUN_00dae7e0(self);
-        patchList(self, codeJump(self), self->funcState->unknown1798->unknown4);
+        patchList(self, codeJump(self), self->funcState->loops.top->unknown4);
     } else {
         FUN_00dae7e0(self);
-        Block00dacb80 *loop = self->funcState->unknown1798;
+        Loop016bb0c0 *loop = self->funcState->loops.top;
         patchList(self, loop->unknown14, loop->unknown4);
     }
     FUN_00dae7e0(self);
-    FUN_013bde50(&self->funcState->unknown1708);
+    self->funcState->loops.pop();
 }
 
 /* derived name: the block before one in the stack of block records, the
@@ -476,17 +467,17 @@ void Compiler00dacb80::breakStatement()
 // register's; the shape (the word load hoisted, each code with its own line call) is the base's
 void FUN_00daf910(Compiler00dacb80 *self) /* derived name */
 {
-    Block00dacb80 *loop = self->funcState->unknown1798;
+    Loop016bb0c0 *loop = self->funcState->loops.top;
     FUN_00dae7e0(self);
-    patchToHere(self, loop->unknown8);
+    patchToHere(self, loop->start);
     int end;
-    if (loop->numeric)
-        end = FUN_00db1aa0(self, 0x7efffe00 | (loop->base & 0xff), self->reporter->slot6());
+    if (loop->unknown10)
+        end = FUN_00db1aa0(self, 0x7efffe00 | (loop->unknownc & 0xff), self->reporter->slot6());
     else
-        FUN_00db1aa0(self, 0x1c000000 | ((loop->hidden << 8) & 0x1ff00) | (loop->base & 0xff),
+        FUN_00db1aa0(self, 0x1c000000 | ((loop->hidden << 8) & 0x1ff00) | (loop->unknownc & 0xff),
                      self->reporter->slot6());
     *self->funcState->unknownc20 = loop->unknown4;
-    patchList(self, loop->numeric ? end : codeJump(self), loop->unknown8 + 1);
+    patchList(self, loop->unknown10 ? end : codeJump(self), loop->start + 1);
 }
 
 /* derived name: Lua's testTMode by the opcodes: whether an instruction is
@@ -535,4 +526,41 @@ u8 *FUN_00db1e60(Compiler00dacb80 *self, u32 pc)
     if (pc >= 1 && testMode(*instructionAt(self, pc - 1) >> 25))
         return reinterpret_cast<u8 *>(instructionAt(self, pc - 1));
     return reinterpret_cast<u8 *>(instructionAt(self, pc));
+}
+
+/* derived name: gives back the register a temporary value is in (Lua's
+ * freeexp: kind 13 a value in a register, not a constant, above the active
+ * locals) */
+static inline void freeExpression(Compiler00dacb80 *self, Expression00dacb80 *e)
+{
+    if (e->kind == 13 && !(e->unknown8 & 0x100) && self->funcState->activeCount <= (u32)e->unknown8)
+        --self->funcState->freeRegister;
+}
+
+/* derived names: a comparison coded (Lua's codecomp): both operands made
+ * registers or constants, their registers given back, the operands swapped
+ * for a false condition unless the opcode is 4 or 5 (the equalities), the
+ * test coded (opcode, A the condition, B and C the operands) and a jump
+ * after it; the first expression made the jump (kind 11) of a boolean
+ * (type 1). Called by FUN_00da56c0 */
+// NONMATCHING: registers (single file): the base keeps the opcode in r15d and the condition in r12d
+// across both operands' calls and spills the first operand's register (`mov [rbp-0x38], eax`); this
+// build spills the condition too and keeps the second operand in ebx; the selects (`and cl, al`, the
+// three cmovs on it) and the word's or chain are the base's
+void FUN_00db1090(Compiler00dacb80 *self, int op, int condition, Expression00dacb80 *left,
+                  Expression00dacb80 *right) /* derived name */
+{
+    int o1 = FUN_00daadc0(self, left);
+    int o2 = FUN_00daadc0(self, right);
+    freeExpression(self, right);
+    freeExpression(self, left);
+    const bool swap = condition == 0 && (op & ~1) != 4;
+    FUN_00db1aa0(self,
+                 ((u32)op << 25) | ((u32)(swap ? 1 : condition) & 0xff) |
+                     (((u32)(swap ? o2 : o1) << 17) & 0x3fe0000) |
+                     (((u32)(swap ? o1 : o2) << 8) & 0x1ff00),
+                 self->reporter->slot6());
+    left->unknown8 = codeJump(self);
+    left->kind = 11;
+    left->type = 1;
 }

@@ -86,6 +86,8 @@ void *bsearch(const void *key, const void *base, size_t count, size_t size,
 void *memset(void *dst, int c, size_t n);
 char *strcpy(char *dst, const char *src);
 char *strncpy(char *dst, const char *src, size_t n);
+/* BSD's: copies at most size - 1 bytes and terminates */
+size_t strlcpy(char *dst, const char *src, size_t size);
 char *strcat(char *dst, const char *src);
 size_t strlen(const char *s);
 char *strchr(const char *s, int c);

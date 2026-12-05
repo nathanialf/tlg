@@ -16775,6 +16775,14 @@ class hkpLimitedForceConstraintMotor : public hkpConstraintMotor
 
     hkpLimitedForceConstraintMotor(hkFinishLoadedObjectFlag flag) : hkpConstraintMotor(flag) {}
 
+    /* Both forces set through one pointer (the game's copy from its own
+     * record, 0xeb12dc: one 8-byte load and store) */
+    void setMinMaxForces(float fmin, float fmax)
+    {
+        minForce = fmin;
+        maxForce = fmax;
+    }
+
     float minForce; /* name from the executable's strings; offset derived */
     float maxForce; /* name from the executable's strings; offset derived */
 };
@@ -16793,8 +16801,10 @@ class hkpPositionConstraintMotor : public hkpLimitedForceConstraintMotor
   public:
     /* 0x82430: a limited-force motor of the position type with a force
      * range of a million each way, tau 0.8, damping 1, a proportional
-     * recovery velocity of 2 and a constant one of 1. */
-    hkpPositionConstraintMotor();
+     * recovery velocity of 2 and a constant one of 1. It takes the current
+     * position, which it does not keep: the game passes 0 (`vxorps xmm0`
+     * before the call at 0xeb123e). */
+    hkpPositionConstraintMotor(float currentPosition = 0.0f);
 
     hkpPositionConstraintMotor(hkFinishLoadedObjectFlag flag) : hkpLimitedForceConstraintMotor(flag)
     {
@@ -16814,6 +16824,19 @@ class hkpPositionConstraintMotor : public hkpLimitedForceConstraintMotor
 class hkpVelocityConstraintMotor : public hkpLimitedForceConstraintMotor
 {
   public:
+    /* Inline (the game builds one at 0xeb129c): a limited-force motor of
+     * the velocity type with a force range of a million each way, tau 0.8
+     * and a target velocity of 1, not taken from the constraint's targets. */
+    hkpVelocityConstraintMotor()
+    {
+        type = TYPE_VELOCITY;
+        minForce = -1000000.0f;
+        maxForce = 1000000.0f;
+        tau = 0.8f;
+        velocityTarget = 1.0f;
+        useVelocityTargetFromConstraintTargets = false;
+    }
+
     hkpVelocityConstraintMotor(hkFinishLoadedObjectFlag flag) : hkpLimitedForceConstraintMotor(flag)
     {
     }

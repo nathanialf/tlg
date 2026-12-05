@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object0581f4b8.h"
 
 /* derived names: the script C function "ClearEGLog" (FUN_001db8b0 registers
  * it through FUN_00c87e30, lea at 0x1de13b, signature string "ClearEGLog()"):
@@ -8,17 +8,6 @@
  * first (the array reloaded each pass), and returns 0 (no results). The state
  * is not read. The C function's own name is unknown. */
 struct lua_State;
-struct Entry008d9110; /* derived name */
-
-struct Object0581f4b8 /* derived name */
-{
-    u8 unknown0[0x1d0];
-    Entry008d9110 **unknown1d0; /* +0x1d0 */
-    int unknown1d8;             /* +0x1d8: their count */
-};
-
-extern Object0581f4b8 *D_581f4b8;
-
 void FUN_008d9110(Entry008d9110 *entry); /* derived name */
 
 int FUN_008d7c30(lua_State *) /* derived name */

@@ -134,10 +134,13 @@ struct BlockScope016bb0c0 { /* derived name */
     }
 };
 
-/* derived names: a local variable's record: the pc it is live from at +0x8 */
+struct Name016bb0c0; /* derived name */
+
+/* derived names: a local variable's record: its name, the pc it is live
+ * from at +0x8 */
 struct LocalVariable016bb0c0 { /* derived name */
-    u8 unknown0[8];
-    int startPc; /* +0x8 */
+    Name016bb0c0 *name;        /* +0x0 (FUN_00db1c80) */
+    int startPc;               /* +0x8 */
     u8 unknownc[4];
 };
 
@@ -176,13 +179,24 @@ struct Slot016bb0c0 { /* derived name */
 /* derived names: the 0x158-byte records of the stack at +0x17c0: two stacks
  * of declared types over the script state's heap (the first the types of
  * the values an expression list leaves) and an int between them; handed to
- * FUN_013be1a0 when popped */
+ * their destructor (implicit) is FUN_013be1a0, run on a record when it is
+ * popped */
 struct Pending016bb0c0 {                /* derived name */
     ChunkStack<Slot016bb0c0, 4> first;  /* +0x0 */
     int unknowna8;                      /* +0xa8 */
     ChunkStack<Slot016bb0c0, 4> second; /* +0xb0 */
 
     explicit Pending016bb0c0(HksState00dd1740 *heap) : first(heap), unknowna8(0), second(heap) {}
+};
+
+/* derived names: an upvalue of the function being compiled (16 bytes, as
+ * Lua's upvaldesc): whether it is a local of the enclosing function (else
+ * an upvalue of it) and its index there; coded after the function's
+ * closure as A 1 or 2 with the index (FUN_00dac4d0) */
+struct Upvalue016bb0c0 { /* derived name */
+    u8 unknown0[8];
+    int index; /* +0x8 */
+    int local; /* +0xc */
 };
 
 /* derived names: the function being compiled (0x1e10 bytes, as Lua's
@@ -206,11 +220,14 @@ struct ScriptFunction016bb0c0 { /* derived name */
     int pendingJumps; /* +0xc40 */
     u32 freeRegister; /* +0xc44 */
     u32 maxStack;     /* +0xc48 */
-    u8 unknownc4c[0x8c];
+    u8 unknownc4c[4];
+    ChunkStack<void *, 8>
+        protos; /* +0xc50: the functions closed inside it (what each left at +0x8) */
     ChunkStack<LocalVariable016bb0c0, 16> locals; /* +0xcd8 */
     ChunkStack<u16, 16> activeIndexes;            /* +0xe20 */
     u32 activeCount;                              /* +0xe88 */
-    u8 unknowne8c[0xcc];
+    u8 unknowne8c[4];
+    ChunkStack<Upvalue016bb0c0, 8> upvalues; /* +0xe90 */
     u8 vararg; /* +0xf58: bit 0 an "arg" parameter, bit 2 the implicit "arg" needed */
     u8 unknownf59[3];
     int lineDefined;    /* +0xf5c: 0 for the main function */
@@ -278,46 +295,21 @@ static inline bool hasSlot(const Structure016bb0c0 *structure, const ScriptStrin
     return false;
 }
 
-/* derived names: a value of the script VM's tables (its type in the low
- * four bits of the word at +0x0: 4 a string, 7 a structure's object) and a
- * node of a table's hash part: its key and value; the nodes' next links are
- * kept before the nodes, the last node's first (the link of node i at
- * index ~i) */
-struct HksValue016bb0c0 { /* derived name */
-    int type;             /* +0x0 */
-    u8 unknown4[4];
-    void *value; /* +0x8 */
-};
-
-struct HksNode016bb0c0 {    /* derived name */
-    HksValue016bb0c0 key;   /* +0x0 */
-    HksValue016bb0c0 value; /* +0x10 */
-};
-
-struct HksTable016bb0c0 { /* derived name */
-    u8 unknown0[0x1c];
-    u32 mask;               /* +0x1c */
-    HksNode016bb0c0 *nodes; /* +0x20 */
-};
-
-/* derived name: the nil value a lookup gives when the key is not there */
-extern const HksValue016bb0c0 D_1557370;
-
 /* derived name: the value of a string key, nil when not there, copied into
  * the value given (the copies in two arms whose loads the compiler sinks
  * into one: the base's two pointers, to the type and to the value) */
-static inline void findString(const HksTable016bb0c0 *table, const ScriptString016bb0c0 *key,
-                              HksValue016bb0c0 &value)
+static inline void findString(const HksTable *table, const ScriptString016bb0c0 *key,
+                              HksObject &value)
 {
-    if (HksNode016bb0c0 *nodes = table->nodes) {
+    if (HksNode *nodes = table->nodes) {
         u64 k = reinterpret_cast<u64>(key);
-        HksNode016bb0c0 *node = &nodes[table->mask & (k ^ (k >> 5) ^ (k >> 8))];
+        HksNode *node = &nodes[table->mask & (k ^ (k >> 5) ^ (k >> 8))];
         do {
-            if (node->key.value == key && (node->key.type & 0xf) == 4) {
+            if (node->key.value.pointer == key && (node->key.type & 0xf) == 4) {
                 value = node->value;
                 return;
             }
-            node = reinterpret_cast<HksNode016bb0c0 **>(nodes)[~(node - nodes)];
+            node = reinterpret_cast<HksNode **>(nodes)[~(node - nodes)];
         } while (node);
     }
     value = D_1557370;
@@ -399,26 +391,25 @@ struct CodeGen016bb0c0 { /* derived name */
     u8 unknown3d[0xb];
     ChunkStack<Constructor016bb0c0, 4> constructors; /* +0x48 */
     ChunkStack<Entry016bb0c0, 4> entries;            /* +0x4d0 */
-    ChunkStack<ScriptFunction016bb0c0, 4> functions; /* +0x558: the one compiled on top */
-    u8 unknown7de0[8];
+    ChunkStack<ScriptFunction016bb0c0, 4, 4>
+        functions; /* +0x558: the one compiled on top; four chunks kept when one is popped (FUN_013bdae0) */
+    int unknown7de0; /* +0x7de0: when clear, closing an assignment's target first stores into it (FUN_00da5ee0) */
+    int unknown7de4; /* +0x7de4: when set, closing a block pops the pending records (FUN_00dad6a0) */
     void *unknown7de8; /* +0x7de8: what the function closed last left at +0x8 */
     u8 unknown7df0[0x1520];
     Structure016bb0c0 *structure; /* +0x9310: the structure referenced last */
 };
 
 /* derived names: the callees, not written */
-void FUN_013bdae0(ChunkStack<ScriptFunction016bb0c0, 4> *stack); /* derived name: pops */
 void FUN_00da3790(ScriptFunction016bb0c0 *fs); /* derived name: destroys a function's state */
 void FUN_00da47f0(CodeGen016bb0c0 *self);      /* derived name: ends the function on top */
 void FUN_00da3370(ScriptFunction016bb0c0 *fs, HksState00dd1740 *state, CodeGen016bb0c0 *self,
                   Name016bb0c0 *name); /* derived name: makes a function's state */
-void FUN_013bdca0(ChunkStack<Expression016bb0c0, 8> *stack);               /* derived name: pops */
-void FUN_013bdfe0(ChunkStack<Pending016bb0c0, 4> *stack);                  /* derived name: pops */
-void FUN_013be1a0(Pending016bb0c0 *record);                                /* derived name */
 int FUN_00db1aa0(CodeGen016bb0c0 *self, u32 instruction, int line);        /* derived name: codes */
 void FUN_00da7fc0(CodeGen016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
 void FUN_00db01b0(CodeGen016bb0c0 *self, Expression016bb0c0 *e, int reg);  /* derived name */
 int FUN_00da9130(CodeGen016bb0c0 *self, const Constant016bb0c0 *constant); /* derived name */
+void FUN_00daa450(CodeGen016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
 void FUN_00da61c0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped); /* derived name */
 void FUN_00da88a0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,

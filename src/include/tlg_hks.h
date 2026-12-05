@@ -40,7 +40,11 @@ struct HksGlobal {
      * a file handle made through them) */
     void *(*allocate)(void *user, void *block, size_t size, size_t newSize);
     void *allocateUser;
-    u8 unknown10[0x48];
+    u8 unknown10[0x10];
+    /* +0x20, derived name: the most memory ever allocated, in bytes
+     * (hksi_hks_dumpstats prints it in kilobytes: FUN_00dd5f90) */
+    u64 peakMemory;
+    u8 unknown28[0x30];
     /* +0x58, derived name: what the collector marks a value into
      * (FUN_00dc6090 takes its address: FUN_00db9c70) */
     u8 gray[0xc];
@@ -77,9 +81,19 @@ struct HksGlobal {
      * userdata, which then takes its place (FUN_00dba890) */
     struct HksUserdata *unknown198;
     u8 unknown1a0[0x8];
+
     /* +0x1a8, derived name: the table of the VM's strings FUN_00db9de0
      * makes a string in (FUN_00dd06f0) */
-    u8 strings[0x20];
+    struct HksStringTable {
+        u8 unknown0[0x8];
+        /* +0x8 and +0xc, derived names: the strings in it and the mask of
+         * its slots' count (hksi_hks_dumpstats prints the count of slots,
+         * the mask plus one: FUN_00dd5f90) */
+        int count;
+        u32 mask;
+        u8 unknown10[0x10];
+    } strings;
+
     /* +0x1c8, derived name: the registry, its table linked as "Registry"
      * (FUN_00dd2900), the value debug.getregistry pushes (FUN_00deb2b0) */
     HksObject registry;
@@ -92,9 +106,11 @@ struct HksGlobal {
     /* +0x1f8, derived name: the list of userdata, each new one linked first
      * (FUN_00dba890) */
     struct HksUserdata *userdata;
-    lua_State *mainThread;   /* +0x200, derived name */
-    HksObject unknown208[1]; /* +0x208, derived name; its extent not traced */
-    u8 unknown218[0x280];
+    lua_State *mainThread; /* +0x200, derived name */
+    /* +0x208 to +0x498, derived name: the metamethods' names by event
+     * (0 for getTableWeakness's mode, FUN_00db9f20; 15 for __gc,
+     * FUN_00dc6470) and the type names from index 27 */
+    HksObject unknown208[41];
     /* +0x498, derived name: the debugger print hands the arguments to
      * (FUN_00debd90), null without one */
     struct HksDebugger *debugger;
@@ -129,6 +145,12 @@ struct HksGlobal {
         u8 unknown4[0xc];
         int globalMemoization; /* +0x10, derived name: option "global_memoization" */
     } compilerSettings;
+
+    u8 unknown56c[0x2c];
+    /* +0x598, derived name: the function the VM prints through, given the
+     * state and a format (hksi_hks_dumpstats: FUN_00dd5f90) */
+    typedef void (*PrintFunction)(lua_State *state, const char *format, ...);
+    PrintFunction print;
 };
 
 /* derived names: the debugger as print reaches it: the state it is
@@ -158,12 +180,13 @@ struct HksCallInfo {
 struct lua_State {
     u8 unknown0[0x10];
     HksGlobal *global; /* +0x10, derived name */
-    /* +0x18 and +0x28, derived names: the first call's record and the
-     * running one's (the running call's depth is their difference,
-     * FUN_00dba890, FUN_00db5b50); the first one's address is what
-     * FUN_00dbb2e0 takes */
+    /* +0x18, +0x20 and +0x28, derived names: the first call's record, the
+     * end of the records' room (FUN_00dbb560 grows them) and the running
+     * one's (the running call's depth is their difference, FUN_00dba890,
+     * FUN_00db5b50); the first one's address is what FUN_00dbb2e0 takes,
+     * the same register as callDepth's load of it (FUN_00dbeb50) */
     HksCallInfo *callInfos;
-    u8 unknown20[0x8];
+    HksCallInfo *callInfoLimit;
     HksCallInfo *callInfo;
     /* +0x30 to +0x40, derived names: the running function's next
      * instruction, another one kept for the call at the depth at +0x40
@@ -176,7 +199,9 @@ struct lua_State {
     HksObject *base;  /* derived name */
     HksObject *last;  /* +0x58, derived name: the end of the stack's room */
     HksObject *stack; /* +0x60, derived name: the first value FUN_00dd2900 links */
-    u8 unknown68[0x8];
+    /* +0x68, derived name: the open upvalues, as Lua's openupval (their
+     * values moved with the stack, FUN_00dbb2e0) */
+    struct HksUpvalue *openUpvalues;
     /* +0x70, derived name: the globals' table, its value linked as "Global
      * Table" (FUN_00dd2900), the value LUA_GLOBALSINDEX reaches */
     HksObject globalTable;
@@ -282,8 +307,8 @@ struct HksString {
 
 /* derived name: a string made in the VM's table of strings (FUN_00dd06f0,
  * its body not written), found there when it is in it already */
-void *FUN_00dd06f0(void *strings, lua_State *state, int unknown, const char *text, size_t length,
-                   u32 hash);
+void *FUN_00dd06f0(HksGlobal::HksStringTable *strings, lua_State *state, int unknown,
+                   const char *text, size_t length, u32 hash);
 
 /* A table and a structure as FUN_00db84e0 reads them: the metatable each
  * must lack for a raw store (+0x10 of a table, +0x20 of a structure; the
@@ -292,7 +317,10 @@ void *FUN_00dd06f0(void *strings, lua_State *state, int unknown, const char *tex
 struct HksNode;
 
 struct HksTable {
-    u8 unknown0[0x10];
+    /* derived name: the collected object's head, its low bit the
+     * collector's mark (FUN_00dba130) */
+    u64 flags;
+    u8 unknown8[0x8];
     void *metatable; /* +0x10, derived name: null without one (FUN_00d96dd0) */
     u8 unknown18[0x4];
     /* +0x1c to +0x30, derived names: the hash part (its nodes, null
@@ -312,8 +340,40 @@ struct HksNode {
     HksObject value;
 };
 
+/* hksi_hks_getname (the name from its assertion message;
+ * leaf_00d964f0.cpp): a state's name */
+const char *FUN_00d964f0(lua_State *s);
+
 /* derived name: Lua's luaH_getn, the length of a table (leaf_00db9aa0.cpp) */
 unsigned FUN_00db9aa0(HksTable *table);
+
+/* The table's source and the metatables' header, as their assertions pass
+ * them (`__FILE__` in Table.cpp: prepareForReffing, FUN_00dba130; in
+ * MetaTable.h: getTableWeakness, FUN_00db9f20). derived names. */
+#define HKS_TABLE_FILE                                                                             \
+    "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../source/"           \
+    "virtualMachine/ksTable/Table.cpp"
+#define HKS_METATABLE_FILE                                                                         \
+    "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../source/"           \
+    "Debugger/../Platform/String/../../virtualMachine/MetaTable.h"
+
+/* derived name: the marker a table prepared for luaL_ref keeps in its
+ * first array slot as a string's value (leaf_00dba130.cpp) */
+extern HksString D_598c450;
+
+/* derived names: the table's resize to an array and a hash part of given
+ * sizes and the collector's barrier that makes a marked table gray again
+ * (their bodies not written; FUN_00dba130, FUN_00dbb1c0) */
+void FUN_00dbd7a0(HksTable *table, lua_State *s, int arraySize, int hashSize);
+void FUN_00dc6280(void *gray, HksTable *table);
+
+/* isUsedForReffing (the name from its assertions' text), inlined: whether
+ * the table was prepared for luaL_ref, the marker in its first slot */
+inline bool isUsedForReffing(const HksTable *table, lua_State *s)
+{
+    return table->arraySize != 0 && table->array[0].value.pointer == &D_598c450 &&
+           (table->array[0].type & 0xf) == 4;
+}
 
 /* derived names: a structure's type: its name (a string object, at +0x18;
  * FUN_00de0a90) and its named slots from +0x20, their count first: each
@@ -392,6 +452,48 @@ inline HksObject structureGet(const HksStruct *structure, const HksObject *key)
     }
     return value;
 }
+
+/* derived name: the VM's nil object, what a lookup that finds nothing
+ * reads (leaf_00d96dd0.cpp) */
+extern const HksObject D_1557370;
+
+/* derived name (getKey): a copy of the value under a key in a table's hash part, the key
+ * hashed by its value's address (`p ^ p >> 5 ^ p >> 8` under the mask), a
+ * node's key compared by the value and the tag, both read (`&`, not `&&`); the nil object when
+ * there is none or no hash part */
+static inline HksObject getKey(const HksTable *table, const HksObject key)
+{
+    const HksNode *nodes = table->nodes;
+    if (nodes) {
+        const u64 p = reinterpret_cast<u64>(key.value.pointer);
+        const HksNode *node = &nodes[table->mask & (p ^ (p >> 5) ^ (p >> 8))];
+        do {
+            if ((node->key.value.pointer == key.value.pointer) &
+                ((node->key.type & 0xf) == (key.type & 0xf)))
+                return node->value;
+            node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
+        } while (node);
+    }
+    return D_1557370;
+}
+
+/* getTableWeakness (the name from its assertion message, MetaTable.h),
+ * inlined: the weakness its metatable's mode string gives a table (1 for a
+ * 'v', weak values, 2 for a 'k', weak keys), the metatable a table's (the
+ * first event's name looked up in it) or a structure's (FUN_00dc74e0);
+ * weak values are not allowed in a table used by luaL_ref */
+/* derived names: the collector, the part of the global state from +0x58
+ * (FUN_00dc6090 and FUN_00dc6470 take its address): the weights of
+ * finalizing a userdata without and with a __gc metamethod (HksGlobal's
+ * finalizeUserdataNoMM and finalizeUserdataGcMM) and the thread it runs
+ * finalizers on at +0x48 */
+struct HksCollector { /* derived name */
+    u8 unknown0[0x10];
+    int finalizeUserdataNoMM; /* +0x10 */
+    int finalizeUserdataGcMM; /* +0x14 */
+    u8 unknown18[0x30];
+    lua_State *state; /* +0x48 */
+};
 
 /* derived names: a structure's metamethod for an event (FUN_00dc74e0, the
  * named slot's word, else its table's value under the global's key) and
@@ -759,6 +861,7 @@ struct HksClosure {
 struct HksUpvalue {
     u8 unknown0[0x20];
     HksObject *value; /* derived name */
+    HksUpvalue *next; /* +0x28, derived name: the next open one (FUN_00dbb2e0) */
 };
 
 /* derived names: a script function's code as FUN_00ddb700 reads it: its
@@ -1014,8 +1117,8 @@ inline void hksi_lua_xmove(lua_State *from, lua_State *to, int n)
     from->top -= n;
 }
 
-/* derived name: grows the stack's room by n values (FUN_00dbb2e0, its body
- * not written; the first argument is the address of +0x18) */
+/* derived name: grows the stack's room by n values (FUN_00dbb2e0,
+ * leaf_00dbb2e0.cpp) */
 void FUN_00dbb2e0(HksCallInfo **callInfos, lua_State *state, int n);
 
 /* hksi_lua_checkstack (the name from its assertion message), inlined: room

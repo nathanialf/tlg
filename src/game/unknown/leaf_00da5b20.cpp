@@ -8,7 +8,7 @@ void FUN_00da5b20(Compiler00da5b20 *self) /* derived name */
     pushExpression(self->funcState);
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, int argument) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, int argument) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();
@@ -18,7 +18,7 @@ int recordEvent(Compiler00da5b20 *self, int kind, int argument) /* derived name 
         self, Event016bb0c0(kind, unknown4, unknown8, token->type, token->value, argument));
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, u64 argument) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, u64 argument) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();
@@ -28,7 +28,7 @@ int recordEvent(Compiler00da5b20 *self, int kind, u64 argument) /* derived name 
         self, Event016bb0c0(kind, unknown4, unknown8, token->type, token->value, argument));
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, float argument) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, float argument) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();
@@ -38,7 +38,7 @@ int recordEvent(Compiler00da5b20 *self, int kind, float argument) /* derived nam
         self, Event016bb0c0(kind, unknown4, unknown8, token->type, token->value, argument));
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, int argument, int argument2) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, int argument, int argument2) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();
@@ -48,7 +48,7 @@ int recordEvent(Compiler00da5b20 *self, int kind, int argument, int argument2) /
                                             argument, argument2));
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, u64 argument, int argument2) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, u64 argument, int argument2) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();
@@ -58,7 +58,7 @@ int recordEvent(Compiler00da5b20 *self, int kind, u64 argument, int argument2) /
                                             argument, argument2));
 }
 
-int recordEvent(Compiler00da5b20 *self, int kind, u64 argument, u64 argument2) /* derived name */
+int recordEvent(Object016bb578 *self, int kind, u64 argument, u64 argument2) /* derived name */
 {
     Source016bb0c0 *source = self->source;
     int unknown4 = source->slot4();

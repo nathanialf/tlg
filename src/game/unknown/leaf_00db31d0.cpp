@@ -19,12 +19,12 @@ void FUN_00db31d0(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name) /* derived 
 {
     if (!self->structures)
         return;
-    HksValue016bb0c0 value;
+    HksObject value;
     findString(self->state->allocator->structures, name, value);
-    Structure016bb0c0 *structure =
-        (value.type & 0xf) == 7
-            ? reinterpret_cast<Structure016bb0c0 *>(static_cast<HksUserdata *>(value.value) + 1)
-            : 0;
+    Structure016bb0c0 *structure = (value.type & 0xf) == 7
+                                       ? reinterpret_cast<Structure016bb0c0 *>(
+                                             static_cast<HksUserdata *>(value.value.pointer) + 1)
+                                       : 0;
     if (!structure) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message), "Attempt to reference an undefined structure '%s'.",

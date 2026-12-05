@@ -18,11 +18,11 @@ void FUN_00db3300(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
     int builtIn = FUN_00db26b0(name);
     *structure = 0;
     if (builtIn == -1) {
-        HksValue016bb0c0 value;
+        HksObject value;
         findString(self->state->allocator->structures, name, value);
         if ((value.type & 0xf) == 7) {
             *type = 12;
-            *structure = &static_cast<StructureObject016bb0c0 *>(value.value)->structure;
+            *structure = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
         } else {
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),

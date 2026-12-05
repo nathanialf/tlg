@@ -107,6 +107,9 @@ The full survey, program header by program header and library by library, is
   that had needed `list-ilp` are written with their reads in the base's
   order). The patches are listed in
   `config/flags.base.txt`, each with its evidence in its file's header.
+  D100's daevararg-01 (DeadArgumentElimination drops an unused argument at
+  the calls of variadic functions only) waits under
+  `tools/patches/proposed/` until the shared install is rebuilt with it.
 - **What Sony's driver did by default.** Sony's 2013 LLVM developer meeting
   talk on the PS4 toolchain (Paul Robinson, "PS4 Toolchain", slide 23,
   https://llvm.org/devmtg/2013-11/slides/Robinson-PS4Toolchain.pdf) lists

@@ -1,23 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_node0082f070.h"
 
 /* derived names: a callback whose address the function before it (ending at
  * 0x82ee88) stores with a context pointer into an array of 16-byte entries
- * (callback, context). Dispatches on the state at +0x24 (a four-case jump
- * table, 0x15587a4): 0 gives 1; 1 and any other value give 0; 2 calls
- * FUN_0082e290 on the object with 0 and 1 and gives 0; 3 gives whether the
+ * (callback, context). Dispatches on the node's state (a four-case jump
+ * table, 0x15587a4): 0 gives 1; 1 and any other value give 0; 2 steps the
+ * node (FUN_0082e290, as a root, with 1) and gives 0; 3 gives whether the
  * int at +0xd0 is zero. Class and method unknown. */
-struct Object0082ee90 /* derived name */
-{
-    u8 unknown0[0x24];
-    unsigned state; /* +0x24 */ /* derived name */
-    u8 unknown28[0xa8];
-    int unknownD0; /* +0xd0 */
-};
-
-void FUN_0082e290(Object0082ee90 *self, int a, int b); /* derived name */
-
-int FUN_0082ee90(Object0082ee90 *self) /* derived name */
+int FUN_0082ee90(Node0082f070 *self)
 {
     switch (self->state) {
     case 0:
