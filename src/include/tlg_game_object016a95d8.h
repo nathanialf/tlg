@@ -4,7 +4,9 @@
 #define TLG_GAME_OBJECT016A95D8_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_idholder00abbfd0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object003319f0.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the class whose vtable is at 0x16a95d8
@@ -21,11 +23,22 @@ class Object016a95d8 : public Object016b9108 /* derived name */
     virtual ~Object016a95d8();
     virtual void slot5(); /* derived name; FUN_003f3ff0, not traced */
     virtual void slot6(); /* derived name; FUN_003f4000, not traced */
-    virtual void slot7(); /* derived name; FUN_003f4010, not traced */
+    /* derived name; FUN_003f4010 (leaf_003f4010.cpp): for each of its four
+     * arrays of names, whether the holder of the argument has one of them
+     * (FUN_00abbfd0): when it has, its own name is appended to the object's
+     * names while the state's flag for it is set, or once the value it
+     * stands for is under the limit with its bit set (the flag then set);
+     * when it has not, the flag is cleared. Answers 1. */
+    virtual int slot7(void *argument);
     virtual void slot8(); /* derived name; FUN_000058a0, not traced */
     virtual void slot9(); /* derived name; FUN_001af750, not traced */
 
   private:
+    /* derived name: one of the four checks of slot 7 */
+    void check(const Array01343a80<Name> &names, const Name &name, struct State003f4010 *state,
+               int index, int allowed, float value, const struct Limit003f4010 *limit,
+               IdHolder00abbfd0 *holder, Object003319f0 *object);
+
     u8 unknown24[0x4];
     /* +0x28: an array of Names (the block at +0x28, the count at +0x30): the destructor releases each
      * (`mov r12, [r14+0x28]; mov ecx, [r12+rbx*4]` ... `cmp ebx, eax; jb`), then the block */

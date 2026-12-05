@@ -35,8 +35,8 @@ int FUN_002e14e0(lua_State *state)
         FUN_00c8c990(&fourth, &value);
     }
     Link002e1b30 *link = 0;
-    if (Links002e1b30 *links = D_57c9390->world38->links) {
-        if (LinkEntry002e1b30 *entry = links->links.find(name.index))
+    if (Object016a79b0 *object = D_57c9390->world38->object8b8) {
+        if (LinkEntry002e1b30 *entry = object->links.find(name.index))
             link = entry->value;
     }
     Array05943280<Name> names;

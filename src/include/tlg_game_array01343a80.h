@@ -48,6 +48,21 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         }
     }
 
+    /* an empty array with room for `size` elements: the fields, the lock
+     * made free, then the block made at once, the byte count and the owner
+     * worked out before the block is read, as the copy does (FUN_00abb6d0's
+     * local array of Names with room for two: `mov dword [rbp-0x34], 0`,
+     * then `mov eax, [rbp-0x3c]; mov r13d, [rbp-0x38]; mov rsi, [rbp-0x48];
+     * shl eax, 2` and the reallocation). The same 8-byte store of the count
+     * and the capacity opens 0x358220, 0x358670, 0x359990, 0x359e50,
+     * 0x7204d0, 0x767650, 0x79f570, 0x1080440 and 0x11965f0, not traced */
+    explicit Array01343a80(unsigned size) : Array05943280<T>(size)
+    {
+        const unsigned bytes = this->capacity * sizeof(T);
+        Owner05943280 *first = D_5943280[this->allocator];
+        this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
+    }
+
     /* the elements copied, never the lock word (FUN_00464d20, FUN_004bb5f0:
      * nothing stored at +0x14) */
     Array01343a80 &operator=(const Array01343a80 &other)

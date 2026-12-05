@@ -28,8 +28,9 @@ class Object016a79e8 : public Object016c7cb8 /* derived name */
      * has no address for the layout) */
     void slot6(void *argument);
     void slot7(void *argument, Object016b9108 *item); /* FUN_00296a80, not written */
-    void slot8();                                     /* FUN_00296460, not written */
-    void slot9();
+    void slot8(Object003319f0 *object, void *argument,
+               Object016a7ea8 *volume); /* FUN_00296460, not written */
+    void slot9(Object003319f0 *object, void *argument, Object016a7ea8 *volume);
     /* slot 10, FUN_00296790 (738 bytes, not written): called by slot 6 while
      * the int at +0x6c is set */
     virtual void slot10(void *argument); /* derived name */

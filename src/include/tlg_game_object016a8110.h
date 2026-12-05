@@ -47,16 +47,20 @@ class Object016a8110 : public Object016c7cb8 /* derived name */
     /* slots 6 to 9 in place of the base's, slot 10 its own: not traced */
     virtual void slot6(void *argument);                       /* derived name; FUN_002c5b40 */
     virtual void slot7(void *argument, Object016b9108 *item); /* derived name; FUN_002d4390 */
-    virtual void slot8();                                     /* derived name; FUN_002c4300 */
-    virtual void slot9();                                     /* derived name; FUN_002c4710 */
-    virtual void slot10();                                    /* derived name; FUN_002c5880 */
+    virtual void slot8(Object003319f0 *object, void *argument,
+                       Object016a7ea8 *volume); /* derived name; FUN_002c4300 */
+    virtual void slot9(Object003319f0 *object, void *argument,
+                       Object016a7ea8 *volume);                  /* derived name; FUN_002c4710 */
+    virtual void slot10(Object003319f0 *object, void *argument); /* derived name; FUN_002c5880 */
+
+    /* +0x60: set, slot 8's volumes are marked 0x200 (FUN_002c5880) */
+    int unknown60;
 
   private:
     /* called first by the destructor with the object (0x2c173b); not
      * traced */
     void FUN_002c1f50(); /* derived name */
 
-    u8 unknown60[0x4];
     Name name64; /* +0x64 */
     Name name68; /* +0x68 */
     Name name6c; /* +0x6c */

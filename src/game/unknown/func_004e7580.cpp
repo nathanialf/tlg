@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016aa5d8.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004e7580 is this file's static initializer. It builds
@@ -72,3 +73,26 @@ Name D_57d92f0(D_156fb0b);
 Name D_57d92f4(D_156fb1e);
 Name D_57d92c4(D_156fb31);
 Name D_57d947c(D_1570079);
+
+/* derived names: slot 29 of the class: +0x3a0 made (0, 0, 0, 1) and +0x3b0
+ * this file's VECTOR_W; then, while the animation state played is
+ * D_57d92e4 or D_57d92e8, D_57d92ec is asked for (the control commands at
+ * +0xd8) once for each of D_57d92d0 (the name at +0x424 then emptied),
+ * D_57d92d4, D_57d92d8 and D_57d92dc the name at +0x424 is */
+void Object016aa5d8::FUN_004e31c0()
+{
+    unknown3a0 = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown3b0 = VECTOR_W.v;
+    if (playingAnimState == D_57d92e4 || playingAnimState == D_57d92e8) {
+        if (name424 == D_57d92d0) {
+            reqCtrlCmds.add(D_57d92ec);
+            name424.release();
+        }
+        if (name424 == D_57d92d4)
+            reqCtrlCmds.add(D_57d92ec);
+        if (name424 == D_57d92d8)
+            reqCtrlCmds.add(D_57d92ec);
+        if (name424 == D_57d92dc)
+            reqCtrlCmds.add(D_57d92ec);
+    }
+}

@@ -2,6 +2,8 @@
 #include "tlg_game_array.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a7978.h"
+#include "tlg_game_object003319f0.h"
 #include "tlg_game_object016a8650.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector.h"
@@ -128,25 +130,6 @@ class Volume003319f0 : public Object016b85e0 /* derived name */
     int mode; /* +0x288 */ /* derived name */
 };
 
-/* derived names: the holder at +0x308 of the object: its children's array
- * at +0x28 */
-struct Holder003319f0 /* derived name */
-{
-    u8 unknown0[0x28];
-    Array05943280<Object016b85e0 *> children; /* +0x28 */
-};
-
-struct Owner00c57870; /* derived name */
-
-/* derived names: the object FUN_003319f0 and FUN_00331db0 are given */
-struct Object003319f0 /* derived name */
-{
-    u8 unknown0[0x28];
-    Owner00c57870 *unknown28; /* +0x28 */
-    u8 unknown30[0x2d8];
-    Holder003319f0 *holder; /* +0x308 */
-};
-
 extern Type00503fb0 *D_57cb390; /* derived name */
 extern Type00503fb0 *D_57cb398; /* derived name */
 extern u64 D_57cb848;           /* derived name: the key looked up */
@@ -191,13 +174,8 @@ void FUN_00331db0(Object003319f0 *self) /* derived name */
         second->mode = (second->mode & ~6) | 4;
 }
 
-/* derived names: the object FUN_00331ba0 is given, the owner of a model's
- * joints at +0xc0 (as Holder002d4140's skeleton), and the stage of the
- * object at +0x8f8 of D_57c9390's member at +0x38 */
-struct Holder00331ba0 { /* derived name */
-    u8 unknown0[0xc0];
-    Skeleton0148a5e0 skeleton; /* +0xc0 */
-};
+/* derived names: the stage of the object at +0x8f8 of D_57c9390's member
+ * at +0x38, and the object at +0x8c8 FUN_0032f430 hands to FUN_002307d0 */
 
 struct Grown00331ba0 { /* derived name */
     u8 unknown0[0x24];
@@ -205,7 +183,9 @@ struct Grown00331ba0 { /* derived name */
 };
 
 struct Member00331ba0 { /* derived name */
-    u8 unknown0[0x8f8];
+    u8 unknown0[0x8c8];
+    Object016a7978 *unknown8c8; /* +0x8c8 */
+    u8 unknown8d0[0x28];
     Grown00331ba0 *unknown8f8; /* +0x8f8 */
 };
 
@@ -226,7 +206,7 @@ extern Game00331ba0 *D_57c9390;
 // The products: the base multiplies (unit * forwardX) * reach with the stage's switch before the rotation's math;
 // this order gives (forwardX * reach) * unit (Reassociate ranks the reach's phi lowest), the math written first
 // gives the base's products but puts the switch after it.
-void Object016a8650::placeAhead(const Holder00331ba0 *holder)
+void Object016a8650::placeAhead(const Object003319f0 *holder)
 {
     if (!holder->skeleton.model)
         return;
@@ -264,4 +244,33 @@ void Object016a8650::placeAhead(const Holder00331ba0 *holder)
     const Float4 &position = joint->position;
     unknownA0.set(position.x + unit * forwardX * reach, position.y,
                   position.z + unit * forwardZ * reach, position.w);
+}
+
+void FUN_002307d0(Object016a7978 *self); /* derived name */
+
+/* derived names: the holder let go: its names gain D_57cdd04 when +0x4c is
+ * set and D_57cdcc4 when +0x60 is above zero, the world's object at +0x8c8
+ * is handed to FUN_002307d0, the holder's two volumes set to mode 4
+ * (FUN_00331db0) and bit 0 of its +0x43c cleared; with +0x24 at 2 and the
+ * holder linked (FUN_0032f230) the point at +0x26f0 and the holder's position are kept at
+ * +0x2720 and +0x2730, else both zero; then +0x40 cleared and the object
+ * reset (a jump to FUN_0032f0b0) */
+void Object016a8650::release(Object003319f0 *holder)
+{
+    if (unknown4c)
+        holder->names.add(D_57cdd04);
+    if (unknown60 > 0.0f)
+        holder->names.add(D_57cdcc4);
+    FUN_002307d0(D_57c9390->unknown38->unknown8c8);
+    FUN_00331db0(holder);
+    holder->flags &= ~1;
+    if (unknown24 == 2 && FUN_0032f230(holder)) {
+        unknown2720 = unknown26f0;
+        unknown2730 = holder->position;
+    } else {
+        unknown2720.set(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown2730.set(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    unknown40 = 0;
+    reset();
 }

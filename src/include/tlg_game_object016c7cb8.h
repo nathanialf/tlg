@@ -26,6 +26,9 @@
  * reference; 0 when the queue is empty (635 bytes, not written) */
 int FUN_0134d990(Object016b9108 *queue, Ref00503fb0<Object016b9108> *item);
 
+struct Object003319f0; /* tlg_game_object003319f0.h */
+class Object016a7ea8;  /* tlg_game_object016a7ea8.h */
+
 class Object016c7cb8 : public Object016b9108 /* derived name */
 {
   public:
@@ -42,8 +45,12 @@ class Object016c7cb8 : public Object016b9108 /* derived name */
     /* slots 7 to 9 are pure: the vtable's words are zero in the file (the
      * dynamic relocations fill them) */
     virtual void slot7(void *argument, Object016b9108 *item) = 0; /* derived name */
-    virtual void slot8() = 0; /* derived name; parameters not traced */
-    virtual void slot9() = 0; /* derived name; parameters not traced */
+    /* slots 8 and 9 are given an object with children, the argument and
+     * one of its volumes (FUN_002c5880 of Object016a8110 calls them) */
+    virtual void slot8(Object003319f0 *object, void *argument,
+                       Object016a7ea8 *volume) = 0; /* derived name */
+    virtual void slot9(Object003319f0 *object, void *argument,
+                       Object016a7ea8 *volume) = 0; /* derived name */
 
   protected:
     /* +0x28: a counted reference to an object that holds links
@@ -51,7 +58,6 @@ class Object016c7cb8 : public Object016b9108 /* derived name */
      * them out */
     AtomicRef0045c470<Object016b9108> held28;
 
-  private:
     Array01343a80<Name> names30; /* +0x30 */
     Array01343a80<Name> names48; /* +0x48 */
 };

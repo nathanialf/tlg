@@ -151,6 +151,13 @@ template <class E, size_t N> class NameTable /* derived name */
         return entry;
     }
 
+    /* a new entry as add() makes it, the place of its value handed back
+     * for the caller to fill (FUN_01349280: `add r15, 8` before the
+     * return; its callers store the value through it). A template, so a
+     * table whose entry names its value otherwise has none. */
+    template <class T = E>
+    decltype(T::value) *insert(const Name &name, unsigned hash); /* derived name */
+
     /* the number of entries (FUN_008edad0 makes a script table with room
      * for them) */
     u32 size() const /* derived name */
@@ -229,5 +236,12 @@ template <class E, size_t N> class NameTable /* derived name */
     u32 entrySize;          /* +N*8 + 0x14: sizeof(E) */
     u32 count;              /* +N*8 + 0x18 */
 };
+
+template <class E, size_t N>
+template <class T>
+decltype(T::value) *NameTable<E, N>::insert(const Name &name, unsigned hash)
+{
+    return &add(name, hash)->value;
+}
 
 #endif

@@ -6,6 +6,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_idholder00abbfd0.h"
 
 /* derived names: the class whose vtable is at 0x16a9518
  * (config/vtables.derived.base.txt, stored by FUN_003f1030 FUN_003f16e0), derived from
@@ -21,12 +22,18 @@ class Object016a9518 : public Object016b9108 /* derived name */
     virtual ~Object016a9518();
     virtual void slot5(); /* derived name; FUN_003f18d0, not traced */
     virtual void slot6(); /* derived name; FUN_003f18e0, not traced */
-    virtual void slot7(); /* derived name; FUN_003f18f0, not traced */
+    /* derived name; FUN_003f18f0 (leaf_003f18f0.cpp): when the holder of
+     * the argument has one of the names at +0x28, the object takes the
+     * state's target while a volume of its own with the name at +0x40 lists
+     * the target, else gets the name at +0x44; answers 0 when it acts, else 1 */
+    virtual int slot7(void *argument);
     virtual void slot8(); /* derived name; FUN_000058a0, not traced */
     virtual void slot9(); /* derived name; FUN_001af750, not traced */
 
   private:
     u8 unknown24[0x4];
+
+  public:
     /* +0x28: an array of Names (the block at +0x28, the count at +0x30): the destructor releases each
      * (`mov r12, [r14+0x28]; mov ecx, [r12+rbx*4]` ... `cmp ebx, eax; jb`), then the block */
     Array01343a80<Name> names28;

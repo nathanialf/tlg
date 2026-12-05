@@ -19,9 +19,8 @@ class Object013480b0 /* derived name */
 };
 
 /* derived names: an entry of the tables of 12 buckets at +0x28c8 and
- * +0x2948 of Object016a79b0 (two calls of FUN_013480b0) and of its table of
- * 10 buckets at +0x29c8 (destroyed in line): the hash, the name, the object
- * it owns, the next. The entry deletes its object, then its name is
+ * +0x2948 of Object016a79b0 (two calls of FUN_013480b0): the hash, the
+ * name, the object it owns, the next. The entry deletes its object, then its name is
  * released. */
 struct Entry013480b0 /* derived name */
 {
@@ -63,6 +62,70 @@ struct Entry013481a0 /* derived name */
     Entry013481a0 *next;                      /* +0x10 */
 };
 
+/* derived names: a range of values of a link (48 bytes): from `low` up to
+ * `high` (a negative high has no bound: 99999), and with flag 2 a name of
+ * its own at +0x10 */
+struct Range002e1b30 { /* derived name */
+    int low;           /* +0x0 */
+    int high;          /* +0x4 */
+    unsigned flags;    /* +0x8: bit 1, the range has its own name */
+    u8 unknownc[0x4];
+    Name name; /* +0x10 */
+    u8 unknown14[0x1c];
+};
+
+/* derived names: a link of a chain: its length at +0x10, its kind at +0x14
+ * (-1, 0 or 1 end the chain), the name of the link after it at +0x1c and
+ * its ranges at +0x40, the first two of which are not searched. Its entry
+ * in the table at +0x29c8 of Object016a79b0 deletes it through its virtual
+ * destructor (slot 1, `call [rax+8]`, in that class's destructor). */
+class Link002e1b30 /* derived name */
+{
+  public:
+    virtual ~Link002e1b30();
+
+    /* the name a value starts from: the first range searched that holds
+     * it gives its own name when it has one; else the link's. Returned by
+     * value: each return copies its name into the caller's (the two
+     * reference raises apart, the index read after them from either) */
+    Name nameOf(int value) const /* derived name */
+    {
+        for (unsigned i = 2; i < ranges.size(); ++i) {
+            const Range002e1b30 &range = ranges.at(i);
+            int high = range.high < 0 ? 99999 : range.high;
+            if (range.low <= value && value < high) {
+                if (range.flags & 2)
+                    return range.name;
+                break;
+            }
+        }
+        return next;
+    }
+
+    u8 unknown8[0x8];
+    float length; /* +0x10 */
+    int kind;     /* +0x14 */
+    u8 unknown18[0x4];
+    Name next; /* +0x1c */
+    u8 unknown20[0x20];
+    Array05943280<Range002e1b30> ranges; /* +0x40 */
+};
+
+/* derived names: an entry of the links' table by name (24 bytes), the
+ * link deleted with it before its name is released */
+struct LinkEntry002e1b30 { /* derived name */
+
+    ~LinkEntry002e1b30()
+    {
+        delete value;
+    }
+
+    unsigned hash;           /* +0x0 */
+    Name name;               /* +0x4 */
+    Link002e1b30 *value;     /* +0x8 */
+    LinkEntry002e1b30 *next; /* +0x10 */
+};
+
 /* derived names: an entry of the table of 256 buckets at +0x2a40 of
  * Object016a79b0: the hash, the name, a list of names of its own it deletes
  * (the names released, the block given back, then operator delete), the
@@ -71,12 +134,12 @@ struct Entry01347f20 /* derived name */
 {
     ~Entry01347f20()
     {
-        delete names;
+        delete value;
     }
 
     u32 hash;                   /* +0x0 */
     Name name;                  /* +0x4 */
-    Array01343a80<Name> *names; /* +0x8 */
+    Array01343a80<Name> *value; /* +0x8 */
     Entry01347f20 *next;        /* +0x10 */
 };
 
@@ -94,6 +157,18 @@ class Object016a79b0 : public Object016b9108 /* derived name */
   public:
     virtual ~Object016a79b0();
 
+    /* the list of names of a name, a new empty one made for a name not
+     * there: the entry's place filled after the insert (FUN_00295d50,
+     * FUN_00aaba60: the call of FUN_01349280, then the allocation) */
+    Array01343a80<Name> *listOf(const Name &name) /* derived name */
+    {
+        if (Entry01347f20 *entry = lists2a40.find(name.index))
+            return entry->value;
+        Array01343a80<Name> **place = lists2a40.insert(name, name.index);
+        *place = new Array01343a80<Name>;
+        return *place;
+    }
+
   private:
     u8 unknown24[0x4];
     NameTable<Entry013481a0, 256> tables28;   /* +0x28 */
@@ -103,9 +178,22 @@ class Object016a79b0 : public Object016b9108 /* derived name */
     NameTable<Entry013481a0, 256> tables20a8; /* +0x20a8 */
     NameTable<Entry013480b0, 12> objects28c8; /* +0x28c8 */
     NameTable<Entry013480b0, 12> objects2948; /* +0x2948 */
-    NameTable<Entry013480b0, 10> objects29c8; /* +0x29c8 */
+
+  public:
+    NameTable<LinkEntry002e1b30, 10> links; /* +0x29c8: the links by name (FUN_002e14e0) */
+
+  private:
     u8 unknown2a38[0x8];
-    NameTable<Entry01347f20, 256> lists2a40; /* +0x2a40 */
+
+  public:
+    /* +0x2a40: lists of names by name (the script's
+     * "Ai2RegisterPlayerGazeLocators", FUN_00295d50, fills them) */
+    NameTable<Entry01347f20, 256> lists2a40;
 };
+
+/* the insert of the lists' table is compiled once, in its own unit
+ * (leaf_01349280.cpp), and called by both its users (FUN_00295d50,
+ * FUN_00aaba60) */
+extern template Array01343a80<Name> **NameTable<Entry01347f20, 256>::insert(const Name &, unsigned);
 
 #endif

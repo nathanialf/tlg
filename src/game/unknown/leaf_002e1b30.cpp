@@ -19,10 +19,10 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names) /* deri
         return total;
     Name name = walk->link->nameOf(walk->value);
     for (unsigned step = 0; step < 6; ++step) {
-        Links002e1b30 *links = D_57c9390->world38->links;
-        if (!links)
+        Object016a79b0 *object = D_57c9390->world38->object8b8;
+        if (!object)
             break;
-        LinkEntry002e1b30 *entry = links->links.find(name.index);
+        LinkEntry002e1b30 *entry = object->links.find(name.index);
         if (!entry)
             break;
         Link002e1b30 *link = entry->value;

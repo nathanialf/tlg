@@ -16,16 +16,48 @@
  * derived from Object016b85e0 (its constructor 0x2ae3c0 first calls that
  * class's constructor 0xc55320). 0x420 bytes (`mov edi, 0x420` before
  * operator new in its creator FUN_002aa650);
- * its destructor FUN_002aec50 (the row named for it, D15) is not written,
- * and its fields are not traced. */
+ * its destructor FUN_002aec50 (the row named for it, D15) is not written.
+ * Its fields are traced where its destructor releases them (the Name at
+ * +0x28c, the entries at +0x268, the Names at +0x250) and where the type's
+ * handler empties them (FUN_002ae240). */
 class Object016a7ea8 : public Object016b85e0 /* derived name */
 {
   public:
     Object016a7ea8(const Name &name); /* 0x2ae3c0, its row named after it (D15) */
     virtual ~Object016a7ea8();
 
+    /* derived name: an entry of the array at +0x268, 16 bytes aligned to 8
+     * (the block reallocated with alignment 8): two Names, released second
+     * first (`[r12+rbx+4]` then `[r12+rbx]`), then a field no function
+     * here touches */
+    struct Entry {
+        Name first;     /* +0x0 */
+        Name second;    /* +0x4 */
+        void *unknown8; /* +0x8: not traced */
+    };
+
   private:
-    u8 unknown238[0x1e8];
+    u8 unknown238[0x18];
+
+  public:
+    Array05943280<Name> names250;    /* +0x250 */
+    Array05943280<Entry> entries268; /* +0x268 */
+    u8 unknown280[0x8];
+    /* +0x288: state bits, cleared with the arrays (FUN_002ae240): 2 and 4
+     * ask the owner's slots 8 and 9 for the volume, 8 and 0x10 ask for them
+     * on the next pass, 0x200 set by slot 8 under the owner's int at +0x60
+     * (FUN_002c5880) */
+    unsigned flags288;
+    Name name28c; /* +0x28c */
+
+  private:
+    u8 unknown290[0xc];
+
+  public:
+    int unknown29c; /* +0x29c: set, only a volume with flag 0x20 takes a target (FUN_003f18f0) */
+
+  private:
+    u8 unknown2a0[0x180];
 };
 
 /* derived name: the counted object the array of references of the class

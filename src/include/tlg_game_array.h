@@ -483,6 +483,20 @@ template <class T> class Array05943280 /* derived name */
         return moved;
     }
 
+    /* the first element equal to `key` replaced by the last one
+     * (removeSwap); whether there was one. The search's hit goes straight
+     * to the removal, no index tested (0x2c5a36: `je` to the call of
+     * FUN_002db3e0 with the loop's counter in esi) */
+    template <class K> bool removeSwapFirst(const K &key) /* derived name */
+    {
+        for (unsigned i = 0; i < count; ++i)
+            if (at(i) == key) {
+                removeSwap(i);
+                return true;
+            }
+        return false;
+    }
+
     /* the last `number` elements destroyed and the count lowered by it
      * (FUN_00c0a9f0, over floats: `sub ecx, eax` into the count) */
     void removeLast(unsigned number) /* derived name */
@@ -555,6 +569,16 @@ template <class T> class Array05943280 /* derived name */
      * members (tlg_game_array01343a80.h). */
     Array05943280(const Array05943280 &other)
         : data(0), count(other.count), capacity(other.count), allocator(currentHeapIndex())
+    {
+    }
+
+    /* the fields of an array made with room for `size` elements, its block
+     * not made yet: no block, no count, the capacity `size` (one 8-byte
+     * store with the count, `movabs rax, 0x200000000; mov [rbp-0x40], rax`
+     * at 0xabb77f), then the owner's index; the derived array makes the
+     * block (tlg_game_array01343a80.h) */
+    explicit Array05943280(unsigned size)
+        : data(0), count(0), capacity(size), allocator(currentHeapIndex())
     {
     }
 

@@ -10,7 +10,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-struct Holder00331ba0; /* func_00332190.cpp */
+struct Object003319f0; /* func_00332190.cpp */
 
 /* derived names: the class whose vtable is at 0x16a8650
  * (config/vtables.derived.base.txt, stored by FUN_0032e7e0 FUN_0032ed50), 0x27b0 bytes
@@ -29,10 +29,14 @@ class Object016a8650 : public Object016b9108 /* derived name */
     void reset(); /* derived name: FUN_0032f0b0, leaf_0032f0b0.cpp */
 
     /* derived name: FUN_00331ba0, func_00332190.cpp */
-    void placeAhead(const Holder00331ba0 *holder);
+    void placeAhead(const Object003319f0 *holder);
 
-    /* derived name: FUN_0032f230, func_00332190.cpp */
-    int isLinked(const Holder00331ba0 *holder) const;
+    /* whether the holder is linked (nonzero), func_00332190.cpp; not
+     * written, so it keeps its address for a name */
+    int FUN_0032f230(const Object003319f0 *holder) const;
+
+    /* derived name: FUN_0032f430, func_00332190.cpp */
+    void release(Object003319f0 *holder);
 
   private:
     int unknown24; /* +0x24 */
@@ -42,10 +46,13 @@ class Object016a8650 : public Object016b9108 /* derived name */
     int unknown34; /* +0x34 */
     int unknown38; /* +0x38 */
     int unknown3c; /* +0x3c */
-    u8 unknown40[0x4];
+    int unknown40; /* +0x40 */
     int unknown44; /* +0x44 */
     int unknown48; /* +0x48 */
-    u8 unknown4c[0x24];
+    int unknown4c; /* +0x4c */
+    u8 unknown50[0x10];
+    float unknown60; /* +0x60 */
+    u8 unknown64[0xc];
     int unknown70; /* +0x70 */
     int unknown74; /* +0x74 */
     int unknown78; /* +0x78 */
@@ -80,9 +87,15 @@ class Object016a8650 : public Object016b9108 /* derived name */
      * empties it by compare-and-swap (0x32f180) */
     AtomicRef0045c470<Object016b9108> held26d8;
     u64 unknown26e0; /* +0x26e0 */
-    u8 unknown26e8[0x18];
-    Name name2700; /* +0x2700: not traced */
-    u8 unknown2704[0x74];
+    u8 unknown26e8[0x8];
+    Float4A unknown26f0; /* +0x26f0 */
+    Name name2700;       /* +0x2700: not traced */
+    u8 unknown2704[0x1c];
+    /* +0x2720, +0x2730: the point at +0x26f0 and the holder's position when
+     * release() finds the holder linked, else zero */
+    Float4A unknown2720;
+    Float4A unknown2730;
+    u8 unknown2740[0x38];
     /* +0x2778: how far ahead of the joint FUN_00331ba0 places its point,
      * by the stage at +0x24 of the object at +0x8f8 of D_57c9390's member
      * at +0x38 (0, 1 and 2) */

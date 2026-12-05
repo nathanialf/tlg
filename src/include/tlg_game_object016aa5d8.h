@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016aaa40.h"
+#include "tlg_simd.h"
 
 /* derived names: the class whose vtable is at 0x16aa5d8
  * (config/vtables.derived.base.txt, stored by its constructor FUN_004e1910 and its
@@ -22,6 +23,10 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
   public:
     Object016aa5d8(const Name &name); /* FUN_004e1910, not written */
     virtual ~Object016aa5d8();
+    /* slot 29 (0x16aa6d0): func_004e7580.cpp */
+    virtual void FUN_004e31c0();
+    /* slot 30 (0x16aa6d8): not written */
+    virtual void FUN_004e32e0();
 
   private:
     Ref00503fb0<Object016b9108> held1a0;     /* +0x1a0 */
@@ -36,7 +41,10 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     Array01343a80<u32> values2f8; /* +0x2f8 */
     u8 unknown310[0x58];
     Array01343a80<u32> values368; /* +0x368 */
-    u8 unknown380[0xa4];
+    u8 unknown380[0x20];
+    Vec4 unknown3a0; /* +0x3a0: (0, 0, 0, 1) from FUN_004e31c0 */
+    Vec4 unknown3b0; /* +0x3b0: the unit's VECTOR_W from FUN_004e31c0 */
+    u8 unknown3c0[0x64];
     Name name424; /* +0x424 */
     Name name428; /* +0x428 */
     Name name42c; /* +0x42c */
