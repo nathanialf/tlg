@@ -27,7 +27,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
  * with the object's name's string (type 2) */
 void Object016a9ba8::beforeInterestTick()
 {
-    if (unknown90 == 1)
+    if (state == 1)
         return;
     ScriptArgument00a2efa0 arguments[1];
     arguments[0].set(2, D_17ac870[name.index].string0);

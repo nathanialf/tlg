@@ -4,7 +4,7 @@
 #define TLG_GAME_OBJECT016A9BA8_H
 
 #include "tlg_game_name.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b2930.h"
 
 struct Owner00c57870; /* derived name: leaf_002c4210.cpp's */
 class Object016a9ba8;
@@ -68,10 +68,9 @@ class Controller00471a40
 /* derived names: the class whose vtable is at 0x16a9ba8
  * (config/vtables.derived.base.txt, stored by FUN_00471620 FUN_00471830), 0x530 bytes
  * (`mov edi, 0x530` before operator new in its creator FUN_004714c0),
- * derived from Object016b9108 (its creator leaves the type's record for
- * that constructor); the classes between are not traced. Its constructor
- * FUN_00471620 is not written, and its fields are not traced. */
-class Object016a9ba8 : public Object016b9108 /* derived name */
+ * derived from Object016b2930 (its destructor ends `jmp 0xa8c1d0`), with no
+ * field of its own. Its constructor FUN_00471620 is not written. */
+class Object016a9ba8 : public Object016b2930 /* derived name */
 {
   public:
     Object016a9ba8(const Name &name); /* FUN_00471620 */
@@ -112,25 +111,6 @@ class Object016a9ba8 : public Object016b9108 /* derived name */
     /* slot 29, FUN_00471b70: slot 21 between two calls on the record the
      * owner at +0x28 gives */
     virtual void slot29(float step); /* derived name */
-
-  private:
-    u8 unknown24[4];
-    /* +0x28: the script call's first argument (type 1), and what slot 29
-     * looks a record up in (FUN_00c57870) */
-    Owner00c57870 *unknown28;
-    int unknown30; /* +0x30: slot 11 starts the controller only when set */
-    u8 unknown34[0x5c];
-    int unknown90; /* +0x90: slot 11 starts the controller only when clear */
-    u8 unknown94[0x11c];
-    int unknown1b0; /* +0x1b0: slot 24: the holder's first entry of kind 36 to 38 */
-    int unknown1b4; /* +0x1b4: slot 24: +0x1b0 was set and is no longer */
-    int unknown1b8; /* +0x1b8: slot 24: the holder's first entry of kind 1 */
-    u8 unknown1bc[0x14c];
-    void *unknown308;               /* +0x308: slot 29 hands it to the record's two calls, set */
-    Controller00471a40 *controller; /* +0x310 (derived name) */
-    u8 unknown318[0x134];
-    u8 flags44c; /* +0x44c: slot 11 does nothing while bit 0 is set */
-    u8 unknown44d[0xe3];
 };
 
 #endif

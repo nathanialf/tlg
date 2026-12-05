@@ -8,6 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_object013f7ea0.h"
 #include "tlg_game_object0140ccc0.h"
 #include "tlg_game_object016d7eb0.h"
 
@@ -105,17 +106,6 @@ class Object016d7bd8 : public Object016d7bb0 /* derived name */
     OwnedBlock05943280 blocka8; /* +0xa8 */
     u8 unknownb0[0x18];
     OwnedBlock05943280 blockc8; /* +0xc8 */
-};
-
-/* derived names: the part at +0x300 of the member below (FUN_013f7ea0, its
- * row named for it, D15); not written, not traced */
-class Object013f7ea0 /* derived name */
-{
-  public:
-    ~Object013f7ea0();
-
-  private:
-    u8 unknown0[0x10];
 };
 
 class Member0129f5b0 : public Object016d7bd8 /* derived name */

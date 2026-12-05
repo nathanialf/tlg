@@ -3,9 +3,12 @@
 #ifndef TLG_GAME_OBJECT016A96D0_H
 #define TLG_GAME_OBJECT016A96D0_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
-#include "tlg_game_object016b9108.h"
 #include "tlg_game_name.h"
+#include "tlg_game_names0134f760.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b2930.h"
 
 /* derived names: an item of FUN_00402f30's list, its kind at +0x28 */
 struct Item00402f30 {
@@ -34,13 +37,18 @@ struct Source00402f30 {
 
 /* derived names: the class whose vtable is at 0x16a96d0
  * (config/vtables.derived.base.txt, stored by FUN_003fbc60 and
- * FUN_003fc620), derived from Object016b9108; slot 19 (FUN_003fcfb0) is FUN_00301db0 of the class at 0x16a8430, byte for byte.
+ * FUN_003fc620), derived from Object016b2930 (its constructor calls
+ * FUN_00a8b610 first, its destructor ends `jmp 0xa8c1d0`); slot 19 (FUN_003fcfb0) is FUN_00301db0 of the class at 0x16a8430, byte for byte.
  * Slots 5 to 18 are not traced.
- * The creator FUN_003f70d0 allocates 0x650 bytes (`mov edi, 0x650` before operator new). */
-class Object016a96d0 : public Object016b9108 /* derived name */
+ * The creator FUN_003f70d0 allocates 0x650 bytes (`mov edi, 0x650` before operator new).
+ * Its own fields begin at +0x530, typed from the destructor (FUN_003fc620)
+ * and the constructor's stores (the arrays' allocator index at +0x10 and the
+ * zero at +0x14). */
+class Object016a96d0 : public Object016b2930 /* derived name */
 {
   public:
     Object016a96d0(const Name &name); /* FUN_003fbc60, its row named after it (D15) */
+    virtual ~Object016a96d0();        /* FUN_003fc620 */
     virtual void slot5();             /* derived name; not traced */
     virtual void slot6();             /* derived name; not traced */
     virtual void slot7();             /* derived name; not traced */
@@ -73,17 +81,23 @@ class Object016a96d0 : public Object016b9108 /* derived name */
     virtual void slot28();                       /* derived name; an empty body (0x1af750) here */
 
   private:
-    u8 unknown24[4];
-    void *unknown28; /* +0x28: the script call's first argument (type 1) */
-    u8 unknown30[0x60];
-    int state; /* +0x90: 1 skips the script call (derived name) */
-    u8 unknown94[0x7c];
-    Owner05943280 *heap; /* +0x110: the thread's heap while the slot runs (derived name) */
-    u8 unknown118[0x98];
-    int unknown1b0; /* +0x1b0: the first item's kind is 0x24 to 0x26 (FUN_00402f30) */
-    int unknown1b4; /* +0x1b4: +0x1b0 was set and no longer is */
-    int unknown1b8; /* +0x1b8: the first item's kind is 1 */
-    u8 unknown1bc[0x494];
+    Array01343a80<Name> names530; /* +0x530 */
+    u8 unknown548[0x14];
+    Name name55c; /* +0x55c */
+    u8 unknown560[0x10];
+    Ref00503fb0<Object016b9108> held570; /* +0x570 */
+    Ref00503fb0<Object016b9108> held578; /* +0x578 */
+    Ref00503fb0<Object016b9108> held580; /* +0x580 */
+    Ref00503fb0<Object016b9108> held588; /* +0x588 */
+    Ref00503fb0<Object016b9108> held590; /* +0x590 */
+    Ref00503fb0<Object016b9108> held598; /* +0x598 */
+    Ref00503fb0<Object016b9108> held5a0; /* +0x5a0 */
+    Names0134f760 names5a8;              /* +0x5a8 */
+    Name name620;                        /* +0x620 */
+    Name name624;                        /* +0x624 */
+    Array01343a80<Name> names628;        /* +0x628 */
+    u8 unknown640[0x8];
+    Name name648; /* +0x648 */
 };
 
 #endif

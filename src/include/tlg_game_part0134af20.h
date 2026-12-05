@@ -88,7 +88,13 @@ class MemberBase013455b0 /* derived name */
     }
 
   private:
-    u8 unknown0[0x30];
+    /* the class is 16-byte aligned: an array of them made with new[]
+     * carries a 16-byte cookie (0xaa3b5c: the count at -8, the block at
+     * -0x10 given to operator delete[]) and the holders keep them at
+     * 16-byte offsets (0x16b1e98's at +0x290, +0x390, +0x5c20); which of
+     * the untraced fields is the vector is not traced */
+    Float4A unknown0; /* +0x0 */
+    u8 unknown10[0x20];
 
   protected:
     float unknown30; /* +0x30 */

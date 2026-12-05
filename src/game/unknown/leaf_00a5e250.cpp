@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016b6b30.h"
 #include "tlg_game_object016c81c0.h"
 
 /* derived names: the class whose vtable is at 0x16b2298
@@ -24,20 +25,6 @@ struct Object05938c40 { /* derived name */
 extern Object05938c40 *D_5938c40;
 
 void FUN_00c89a10(Registry05938c40_40 *registry, const char *name); /* derived name */
-
-/* derived names: the spells' class, whose vtable is at 0x16b6b30
- * (config/vtables.derived.base.txt: the constructor 0xa5d530 builds the
- * member in place and its destructor 0xb60680 stores it) */
-class Object016b6b30 /* derived name */
-{
-  public:
-    virtual ~Object016b6b30(); /* 0xb60680, its row named after it (D15) */
-
-    void FUN_00b611a0(); /* derived name; not traced */
-
-  private:
-    u8 unknown8[0x8];
-};
 
 extern Object016b6b30 *D_5827ee0;                   /* derived name */
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name */

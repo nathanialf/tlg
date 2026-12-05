@@ -16,11 +16,11 @@ void Object016a9ba8::slot11()
 {
     if (flags44c & 1)
         return;
-    if (unknown30 && !unknown90) {
-        ControllerState00471a40 *state = controller->state;
-        if (!state->unknown30 || !state->active)
+    if (unknown30 && !state) {
+        ControllerState00471a40 *controllerState = controller->state;
+        if (!controllerState->unknown30 || !controllerState->active)
             controller->unknown6c = 1;
-        state->active = 1;
+        controllerState->active = 1;
         controller->slot9(this);
         controller->slot6(this);
     } else {
