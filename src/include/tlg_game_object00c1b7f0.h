@@ -126,6 +126,10 @@ struct Entry00f516f0 { /* derived name */
 /* the owner's array of them; an object keeps a pointer to the array it is
  * in (FUN_00fc5680: `mov [rsi+0x1d8], rbx` at 0xfc5788) and takes itself
  * out in its destructor */
+/* the append is compiled once, in its own unit (FUN_00f516f0), and called
+ * by each of the 52 functions that register an object */
+extern template void Array05943280<Entry00f516f0>::push(const Entry00f516f0 &);
+
 class Registry00f516f0 : public Array05943280<Entry00f516f0> /* derived name */
 {
   public:

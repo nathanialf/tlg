@@ -64,13 +64,7 @@ template <class T> class Array05943280 /* derived name */
     }
 
     /* appends a copy of the value, growing the block first when it is full */
-    void push(const T &value)
-    {
-        unsigned index = count++;
-        if (count > capacity)
-            grow(count);
-        new (&data[index]) T(value);
-    }
+    void push(const T &value);
 
     /* puts a copy of the value before the first element: an empty array
      * appends it, else the count is raised, the block grown when it is full
@@ -169,12 +163,7 @@ template <class T> class Array05943280 /* derived name */
      * raiseReference), which makes the append cost 225 at stage 1, the
      * threshold; over Names the append (cost 200) is compiled in its own
      * unit and declared for every other (the end of this file). */
-    void append(const Array05943280 &other) /* derived name */
-    {
-        reserve(count + other.count);
-        for (const T *value = other.begin(), *last = other.end(); value != last; ++value)
-            add(*value);
-    }
+    void append(const Array05943280 &other); /* derived name */
 
     /* appends a copy of the value unless an element equals it; the block
      * grows through the owner its header names (FUN_00ce22e0: the elements
@@ -630,6 +619,21 @@ template <class T> unsigned Array05943280<T>::add(const T &value)
     return index;
 }
 
+template <class T> void Array05943280<T>::append(const Array05943280 &other)
+{
+    reserve(count + other.count);
+    for (const T *value = other.begin(), *last = other.end(); value != last; ++value)
+        add(*value);
+}
+
+template <class T> void Array05943280<T>::push(const T &value)
+{
+    unsigned index = count++;
+    if (count > capacity)
+        grow(count);
+    new (&data[index]) T(value);
+}
+
 template <class T> void Array05943280<T>::clear(unsigned size)
 {
     for (unsigned i = 0; i < count; ++i)
@@ -649,5 +653,6 @@ template <class T> void Array05943280<T>::clear(unsigned size)
 class Name;
 extern template unsigned Array05943280<Name>::add(const Name &);
 extern template void Array05943280<Name>::clear(unsigned);
+extern template void Array05943280<Name>::append(const Array05943280<Name> &);
 
 #endif

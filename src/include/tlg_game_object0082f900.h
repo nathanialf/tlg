@@ -17,6 +17,14 @@
 class Object0082f900 : public Object01343880 /* derived name */
 {
   public:
+    /* the mode 0, the time 1 and no reference, then the class's mark (bit 0
+     * at +0x16) set (FUN_0082f780, which makes one, and Object016aecc8's
+     * constructor hold it in line: 0x82f89b to 0x82f8c6) */
+    Object0082f900(const Name &name) : Object01343880(name), mode(0), time(1.0f)
+    {
+        flags16 |= 1;
+    }
+
     virtual ~Object0082f900();
     /* FUN_0082fb30 (leaf_0082f900.cpp): the time at +0x38 run down by the
      * step, then the work of the mode at +0x34 */

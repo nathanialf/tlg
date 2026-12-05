@@ -23,4 +23,9 @@
  * ecx, [r15+0x10]` ... `mov rdi, [rax+rcx*8]`). */
 typedef Array05943280<Ref00503fb0<Object016b9108>> Object0134f620; /* derived name */
 
+/* its append of another array is compiled once, in its own unit
+ * (FUN_013a6db0), and called from the four functions that use it */
+extern template void Array05943280<Ref00503fb0<Object016b9108>>::append(
+    const Array05943280<Ref00503fb0<Object016b9108>> &);
+
 #endif

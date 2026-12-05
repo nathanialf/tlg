@@ -201,6 +201,12 @@ class Object016b4ce0 /* derived name */
      * FUN_00875600 and by FUN_00b61f90 with 0.5) */
     void fadeOut(const Name &name, float time); /* derived name */
 
+    /* the fade started over: unless it is active, the entries of the array
+     * at +0x80 faded out at once; then its names and its ignored names
+     * emptied and the fade made active for the name "Restart" alone (below;
+     * held in line by FUN_00875bd0) */
+    void restartFade(); /* derived name */
+
     /* the level entries are shown from (+0x110) */
     int level() const /* derived name */
     {
@@ -314,6 +320,22 @@ inline void Object016b4ce0::fadeOut(const Name &name, float time)
         fadeB8.active = 1;
     }
     fadeB8.names.add(name);
+}
+
+/* the flag cleared after the entries' loop and set again after the two
+ * arrays are emptied (`mov dword [r13+0xb8], 0` at 0x875c2d, `1` at
+ * 0x875c55); the name appended in line (push) */
+inline void Object016b4ce0::restartFade()
+{
+    if (fadeB8.active == 0) {
+        for (unsigned i = 0; i < array80.size(); ++i)
+            FUN_00b1aad0(Entry016b4ce0::of(array80.at(i).get()), false, 0.0f);
+    }
+    fadeB8.active = 0;
+    fadeB8.names.clear(0);
+    fadeB8.ignored.clear(0);
+    fadeB8.active = 1;
+    fadeB8.names.push(Name("Restart"));
 }
 
 /* derived name: the guide emptied (leaf_00b127e0.cpp), with true by stop()
