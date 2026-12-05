@@ -4,6 +4,8 @@
 #define TLG_GAME_OBJECT016BDC60_H
 
 #include "tlg_game_block.h"
+#include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_libc.h"
 #include "tlg_sce_fios.h"
 #include "tlg_types.h"
@@ -36,14 +38,24 @@ struct FileInfo016bdc60 { /* derived name */
     u32 unknown1c;
 };
 
+/* derived names: an entry of the file system's table of names, 24 bytes:
+ * the name's hash and the name (released when the table is cleared), eight
+ * bytes not traced, and the next entry of its bucket */
+struct Entry016bdc60 { /* derived name */
+    u32 hash;          /* +0x0 */
+    Name name;         /* +0x4 */
+    u8 unknown8[0x8];
+    Entry016bdc60 *next; /* +0x10 */
+};
+
 /* derived names: the class whose vtable is at 0x16bdc60
  * (config/vtables.derived.base.txt, stored by FUN_00e5c990 FUN_00e5d180): a
  * file system over Sony's Fios (every slot reaches a sceFios import; the
  * destructor 0xe5d180 ends with sceFiosTerminate). Its paths are its
  * directory at +0x1d0 followed by a name in lower case (makePath, inlined in
- * every slot that takes a name). Its constructor (0x78c bytes) and
- * destructor are not written; the handle lists the destructor releases
- * (+0xa4, the 32 lists at +0xb0, +0x1b0 to +0x1c8) are not traced. */
+ * every slot that takes a name). Its constructor (0x78c bytes) is not
+ * written; its destructor (leaf_00e5d180.cpp, the key function) shuts Fios
+ * down, then releases the table of names at +0xb0 and the name at +0xa4. */
 class Object016bdc60 /* derived name */
 {
   public:
@@ -81,8 +93,11 @@ class Object016bdc60 /* derived name */
     u8 unknownc[4];
     SceFiosBuffer buffers[7]; /* +0x10: the archives' mount buffers, by their slot */
     SceFiosFH archives[7];    /* +0x80: the mounted archives, by their slot */
-    u8 unknown9c[0x134];
-    char directory[0x40];  /* +0x1d0; its extent not traced */
+    u8 unknown9c[0x8];
+    Name nameA4; /* +0xa4 */
+    u8 unknownA8[0x8];
+    NameTable<Entry016bdc60, 32> tableB0; /* +0xb0 */
+    char directory[0x40];                 /* +0x1d0; its extent not traced */
     char mountPoint[0x40]; /* +0x210: where the archives are mounted; its extent not traced */
 };
 

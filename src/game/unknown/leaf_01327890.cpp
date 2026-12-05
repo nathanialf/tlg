@@ -16,14 +16,12 @@ struct Layout01327890 { /* derived name */
 
 /* derived name: four floats packed each into the small float its
  * component's format names */
-// NONMATCHING: register assignment only: the base keeps the layout in r15 and the values in
-// r12, the build the other way round; the code is otherwise the base's
 void FUN_01327890(u32 *packed, const float *values, const Layout01327890 *layout)
 {
     for (int i = 0; i < 4; i++) {
+        const float value = values[i];
         const SmallFloatFormat01329790 &format = D_15256a0[layout->formats[i]];
-        packed[i] =
-            FUN_01329790(format.signBits, format.exponentBits, format.mantissaBits, values[i]);
+        packed[i] = FUN_01329790(format.signBits, format.exponentBits, format.mantissaBits, value);
     }
 }
 

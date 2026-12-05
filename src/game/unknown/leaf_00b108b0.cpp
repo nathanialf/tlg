@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object058325c8.h"
+#include "tlg_game_values0052c500.h"
 
 /* derived names: three functions on the file's own flag at 0x583262c (direct
  * RIP-relative accesses: internal linkage, docs/DECISIONS.md D17), which
@@ -23,6 +24,29 @@ void FUN_00b108c0() /* derived name */
 bool FUN_00b108d0() /* derived name */
 {
     return D_583262c;
+}
+
+/* derived names: the value table at 0x58325d0 (tlg_game_values0052c500.h)
+ * and the two names FUN_00b108e0 looks up in it */
+extern Values0052c500 *D_58325d0;
+extern const char D_15aba00[18];
+extern const char D_15ab9ea[10];
+
+/* derived names: a condition FUN_00b10ec0 registers: with the word at
+ * +0x20a0 of the object at 0x58325c8 set, whether the table at 0x58325d0
+ * holds a value for its first static name in the scope of the second and
+ * the value is not zero (FUN_0052c500); the table's pointer is read before
+ * the names are made */
+bool FUN_00b108e0() /* derived name */
+{
+    if (D_58325c8->unknown20a0 == 0)
+        return false;
+    const Values0052c500 *values = D_58325d0;
+    static Name D_5832638(D_15aba00, false);
+    static Name D_5832648(D_15ab9ea, false);
+    int found, value;
+    FUN_0052c500(values, D_5832638, D_5832648.index, &found, &value);
+    return found && value;
 }
 
 /* derived names: two conditions FUN_00b10ec0 registers in its table, each

@@ -16,6 +16,15 @@ void Slots0136efa0::clear()
     unknown88 = 0;
 }
 
+/* FUN_0136f080: the names made empty, the set cleared, then each slot's
+ * first name released */
+Slots0136efa0::Slots0136efa0()
+{
+    clear();
+    for (int i = 0; i < 3; ++i)
+        slots[i].name20.release();
+}
+
 /* FUN_0136f150: the slots' names released, the last slot first, each
  * slot's second name before its first */
 Slots0136efa0::~Slots0136efa0() {}

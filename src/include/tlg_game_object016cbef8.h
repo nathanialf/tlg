@@ -20,13 +20,18 @@ class Object016cbef8 : public Object016b9108 /* derived name */
     /* inlined in the creator: the base built from the name, the vptr, 0 at
      * +0x24, the array at +0x28 (its owner index from the thread's heap, its
      * lock free) */
-    Object016cbef8(const Name &name) : Object016b9108(name), unknown24(0) {}
+    Object016cbef8(const Name &name) : Object016b9108(name) {}
 
-    virtual ~Object016cbef8();
+    /* the destructor is written in the class: the complete one, FUN_0136f290,
+     * is a jump to the base-object one, FUN_0136f2a0 (the array's names released and its block freed, then the name, the last
+     * first, then the root's destructor in line), and the deleting one, FUN_0136f400,
+     * calls it. The class has no key function, so the creator's unit emits
+     * the vtable with them. */
+    virtual ~Object016cbef8() {}
 
   private:
-    int unknown24;                 /* +0x24: 0 from the constructor */
-    Array01343a80<void *> array28; /* +0x28: empty from the constructor; its elements not traced */
+    Name name24;                 /* +0x24: empty from the constructor */
+    Array01343a80<Name> names28; /* +0x28: empty from the constructor */
 };
 
 #endif

@@ -18,6 +18,7 @@ struct Slot0136efa0 { /* derived name */
 };
 
 struct Slots0136efa0 { /* derived name */
+    Slots0136efa0();
     ~Slots0136efa0();
 
     void clear();

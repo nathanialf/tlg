@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_buffer00d650e0.h"
+#include "tlg_game_object016b9108.h"
 
 /* derived names: no direct caller; the first argument is not read. A
  * resource not yet set up (the byte at +0x94) has its view of the data at
@@ -44,14 +45,23 @@ struct View00cf6380 {
     int count20;         /* +0x20 */
 };
 
-struct Resource00cf6380 { /* derived name */
+/* derived names: the class whose vtable is at 0x16b9b20
+ * (config/vtables.derived.base.txt, stored by FUN_00cf5c50): a counted
+ * object over a block of data. Its complete destructor (0xcf6440) and
+ * deleting one (0xcf6670) undo the set-up as FUN_00cf65a0 does, inlined,
+ * before the buffer's own destructor (its reset again, the block now null:
+ * the stores only) and the base's */
+class Object016b9b20 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual ~Object016b9b20();
 
     const Header00cf6380 *header() const
     {
         return static_cast<const Header00cf6380 *>(data.block);
     }
 
-    u8 unknown0[0x28];
+    u8 unknown24[0x4];
     Buffer00d650e0 data; /* +0x28: the block is the header */
     u8 unknown40[0x20];
     View00cf6380 view;   /* +0x60 */
@@ -68,8 +78,8 @@ class Device05938c40_b0 /* derived name */
     virtual void slot2(); /* derived name; not traced */
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(Resource00cf6380 *resource, const u8 *data, int count); /* derived name */
-    virtual void slot6(Resource00cf6380 *resource, const u8 *data, int count); /* derived name */
+    virtual void slot5(Object016b9b20 *resource, const u8 *data, int count); /* derived name */
+    virtual void slot6(Object016b9b20 *resource, const u8 *data, int count); /* derived name */
 };
 
 struct Object05938c40 { /* derived name */
@@ -79,7 +89,9 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00cf6380(void *, Resource00cf6380 *resource) /* derived name */
+void FUN_00cf65a0(Object016b9b20 *resource); /* derived name */
+
+void FUN_00cf6380(void *, Object016b9b20 *resource) /* derived name */
 {
     if (resource->setUp)
         return;
@@ -96,7 +108,16 @@ void FUN_00cf6380(void *, Resource00cf6380 *resource) /* derived name */
     }
 }
 
-void FUN_00cf65a0(Resource00cf6380 *resource) /* derived name */
+// NONMATCHING: the complete and deleting destructors (0xcf6440, 0xcf6670; whole module, D1
+// 319 bytes against 344, D0 28 against 344): the base keeps both runs of the buffer's stores (the
+// undo's reset, then the buffer destructor's, `mov qword [rbx+0x28], 0` twice) and inlines the
+// whole of D1 into D0; this build drops the first run and D0 calls D1
+Object016b9b20::~Object016b9b20()
+{
+    FUN_00cf65a0(this);
+}
+
+void FUN_00cf65a0(Object016b9b20 *resource) /* derived name */
 {
     resource->setUp = false;
     D_5938c40->unknownb0->slot6(resource, resource->pointer88, resource->count90);
@@ -118,9 +139,9 @@ struct Entry00cfe210 { /* derived name */
  * index of the entry found */
 struct Object00cfe210 { /* derived name */
     u8 unknown0[0xc8];
-    Resource00cf6380 *resource; /* +0xc8 */
-    int id;                     /* +0xd0 */
-    unsigned index;             /* +0xd4: the count when the id is not there */
+    Object016b9b20 *resource; /* +0xc8 */
+    int id;                   /* +0xd0 */
+    unsigned index;           /* +0xd4: the count when the id is not there */
 };
 
 /* derived name: sets the object's resource up (FUN_00cf6380) and finds the
@@ -128,7 +149,7 @@ struct Object00cfe210 { /* derived name */
  * the first argument is not read) */
 void FUN_00cfe210(void *owner, Object00cfe210 *object) /* derived name */
 {
-    Resource00cf6380 *resource = object->resource;
+    Object016b9b20 *resource = object->resource;
     FUN_00cf6380(owner, resource);
     const unsigned count = resource->view.count20;
     const Entry00cfe210 *entries =

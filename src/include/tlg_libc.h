@@ -144,6 +144,8 @@ double floor(double x);
  * and the game line's build keeps the calls (leaf_01327170.cpp). */
 double fmin(double x, double y);
 double fmax(double x, double y);
+/* NID verified as "pow" (config/imports.base.txt; FUN_01328ca0). */
+double pow(double x, double y);
 /* NIDs verified as "frexpf", "ldexpf", "modff" (FUN_00dbf760, FUN_00dbf870,
  * FUN_00dbfe30). */
 float frexpf(float x, int *exponent);

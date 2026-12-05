@@ -82,6 +82,7 @@ bool sceFiosDirectoryExistsSync(const SceFiosOpAttr *attr, const char *path);
 SceFiosOffset sceFiosFHTell(SceFiosFH fh);
 SceFiosSize sceFiosFHGetSize(SceFiosFH fh);
 SceFiosOffset sceFiosFHSeek(SceFiosFH fh, SceFiosOffset offset, int whence);
+void sceFiosTerminate(void);
 int sceFiosFHSyncSync(const SceFiosOpAttr *attr, SceFiosFH fh);
 int sceFiosFHCloseSync(const SceFiosOpAttr *attr, SceFiosFH fh);
 int sceFiosDHCloseSync(const SceFiosOpAttr *attr, SceFiosDH dh);

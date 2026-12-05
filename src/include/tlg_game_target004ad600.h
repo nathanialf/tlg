@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object004ac9b0.h"
 #include "tlg_game_object016b9108.h"
@@ -28,7 +29,12 @@ struct Object004ad600 { /* derived name */
  * "Marker.clearlaunch.enter" (FUN_004ad6b0) empties the two arrays at +0x1b8
  * and +0x1d0, the objects of the first deleted */
 struct Target004ad600 { /* derived name */
-    u8 unknown0[0xe8];
+    u8 unknown0[0x38];
+    /* +0x38: a counted reference and its name at +0x40, given up by
+     * FUN_004ab640 (leaf_004ab640.cpp) */
+    AtomicRef0045c470<Object016b9108> reference;
+    Name name; /* +0x40 */
+    u8 unknown44[0xa4];
     Object016b9108 *unknowne8;  /* +0xe8 */
     Object016b9108 *unknownf0;  /* +0xf0 */
     Object016b9108 *unknownf8;  /* +0xf8 */
@@ -40,15 +46,37 @@ struct Target004ad600 { /* derived name */
     u8 unknown1b4[4];
     Array05943280<Object004ac9b0 *> unknown1b8; /* +0x1b8 */
     Array05943280<void *> unknown1d0;           /* +0x1d0: pointers not traced */
+    /* +0x1e8: set while the manager's count at +0xc4 holds one for the
+     * target (FUN_004ac8d0 lowers it and clears the flag) */
+    bool unknown1e8;
 };
+
+/* derived names: gives up the target's counted reference (leaf_004ab640.cpp) */
+void FUN_004ab640(Target004ad600 *self);
 
 /* derived names: the record at +0x88 of the record at +0x900 of the record
  * at +0x38 of the object at 0x57c9390, the first argument of FUN_004ae010;
  * "Marker.fire.enter" (FUN_004ad190) hands it its own object at +0xa8 */
 struct Manager004ae010 { /* derived name */
-    u8 unknown0[0xa8];
-    Object016b9108 *unknowna8; /* +0xa8 */
+    u8 unknown0[0x78];
+    /* +0x78 to +0xa0: five counted references another thread may replace,
+     * cleared by FUN_004aebc0 when neither count at +0xc0 and +0xc4 is
+     * above zero (leaf_004aebc0.cpp) */
+    AtomicRef0045c470<Counted00c14bc0> held78; /* +0x78 */
+    AtomicRef0045c470<Counted00c14bc0> held80; /* +0x80 */
+    u8 unknown88[0x8];
+    AtomicRef0045c470<Counted00c14bc0> held90; /* +0x90 */
+    AtomicRef0045c470<Counted00c14bc0> held98; /* +0x98 */
+    AtomicRef0045c470<Counted00c14bc0> heldA0; /* +0xa0 */
+    Object016b9108 *unknowna8;                 /* +0xa8 */
+    u8 unknownb0[0x10];
+    int unknownC0; /* +0xc0 */
+    int unknownC4; /* +0xc4 */
 };
+
+/* derived name: the references cleared when neither count is above zero
+ * (leaf_004aebc0.cpp) */
+void FUN_004aebc0(Manager004ae010 *object);
 
 struct Record057c9390_38_900 { /* derived name */
     u8 unknown0[0x88];
