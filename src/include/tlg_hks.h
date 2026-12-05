@@ -1021,15 +1021,16 @@ inline bool isThread(lua_State *state, int argument)
 }
 
 /* derived name: Lua's lua_tothread: an argument's thread (tag 8), else
- * null (null past the frame's top) */
+ * null (null past the frame's top). The slot a select of null past the
+ * top, the type read under the same test (toBoolean's form: `cmovb rcx,
+ * rax; jae` on one compare, no null test after it, FUN_00decd20 and
+ * FUN_00decef0) */
 inline lua_State *toThread(lua_State *state, int argument)
 {
-    const HksObject *value = state->base + (argument - 1);
-    if (!(value < state->top))
-        value = 0;
-    if (!value)
-        return 0;
-    if ((value->type & 0xf) == 8)
+    const HksObject *slot = state->base + (argument - 1);
+    const HksObject *value = slot < state->top ? slot : 0;
+    const int type = slot < state->top ? value->type & 0xf : 0;
+    if (type == 8)
         return static_cast<lua_State *>(value->value.pointer);
     return 0;
 }
@@ -1209,15 +1210,18 @@ inline void luaL_pushresult(luaL_Buffer *b)
 
 /* hksi_lua_insert (the name from its assertion message), inlined: the
  * stack's top value moved down to an index, the ones from there up moved
- * up one: the frame's size read once, a negative index made an offset from
- * the base, the moves counted, the slot reached back from the top; the top
+ * up one: the frame's size read once, the index made an offset back from
+ * the top (a negative index negated: `lea eax, [rcx+1]` tested against the
+ * size in FUN_00decd20), the moves counted up from 1 to it (`dec; jne` on
+ * the offset less one, FUN_00de7e90, FUN_00decd20), the slot reached back
+ * from the top; the top
  * read once and stored back after the moves (`mov [rbx+0x48], rax` in
  * FUN_00dbe6c0 and FUN_00deb320; FUN_00dee5d0: `shl 0x1c; sar 0x1c; neg`
  * for the slot) */
 inline void hksi_lua_insert(lua_State *s, int index)
 {
     const int size = argumentCount(s);
-    const int offset = index < 0 ? index + 1 + size : index;
+    const int offset = index < 0 ? -index : size - index + 1;
     if (!(offset > 0 && offset <= size)) {
         printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
                "%s() : \"%s\"\n\tat %s(%d)\n",
@@ -1228,9 +1232,9 @@ inline void hksi_lua_insert(lua_State *s, int index)
     HksObject *top = s->top;
     HksObject *q = top - 1;
     const HksObject value = *q;
-    for (int i = size - offset; i > 0; --i, --q)
+    for (int i = 1; i < offset; ++i, --q)
         *q = q[-1];
-    *(top - (size - offset + 1)) = value;
+    *(top - offset) = value;
     s->top = top;
 }
 

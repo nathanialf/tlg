@@ -9,9 +9,6 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
 /* derived name: Lua's luaB_pcall, the base library's "pcall" (its entry in
  * the table at 0x16bc730): the first argument called with the others in
  * protected mode; whether it succeeded, then its results or the error */
-// NONMATCHING: the insert's loop latch: the base counts the moves down to zero (`dec esi` before the loop,
-// `dec esi; jne`: the exit test replaced by a count), the build tests the counter against 1
-// (`cmp esi, 1; jg`); everything else equal (362 bytes for 359)
 int FUN_00dee5d0(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);

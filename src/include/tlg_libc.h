@@ -84,6 +84,24 @@ char *strrchr(const char *s, int c);
 char *strstr(const char *s, const char *find);
 char *strtok(char *s, const char *separators);
 time_t time(time_t *t);
+
+/* the C library's broken-down time (FreeBSD's layout: os.time's frame keeps
+ * tm_isdst 0x20 bytes into it) */
+struct tm {
+    int tm_sec;
+    int tm_min;
+    int tm_hour;
+    int tm_mday;
+    int tm_mon;
+    int tm_year;
+    int tm_wday;
+    int tm_yday;
+    int tm_isdst;
+    long tm_gmtoff;
+    char *tm_zone;
+};
+
+time_t mktime(struct tm *tm); /* NID verified as "mktime" */
 double difftime(time_t end, time_t start);
 clock_t clock(void);
 int printf(const char *format, ...);
@@ -99,6 +117,7 @@ int vfprintf(FILE *stream, const char *format, va_list args);
 int vprintf(const char *format, va_list args); /* NID verified as "vprintf" */
 void perror(const char *message);
 int puts(const char *s);
+int putchar(int c);
 void srand(unsigned int seed);
 /* NID verified as "rand"; its largest value is 0x3fffffff (the modulus and
  * the reciprocal 2^-30 of FUN_00dc0020) */

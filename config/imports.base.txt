@@ -465,7 +465,7 @@ mKhVDmYciWA V V func floorf
 mXlxhmLNMPg V V func strtol
 mfHdJTIvhuo V V func sceLibcMspaceMallocStats
 mpcTgMzhUY8 V V func floor
-n7AepwR0s34 V V func ?
+n7AepwR0s34 V V func mktime
 npLpPTaSuHg V V func ?
 oVkZ8W8-Q8A V V func strtok
 ob5xAW4ln-0 V V func strchr

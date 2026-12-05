@@ -1,13 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b2930.h"
 
 /* derived names: FUN_00a91b50 empties an array of counted references and
- * gives its block back (tlg_game_array.h's clear), out of line: the array's
- * own member, instantiated here until a caller of it is written. The
- * referenced class is not traced. */
-class Value00a91b50 : public Object016b9108 /* derived name */
-{
-};
-
-template void Array05943280<Ref00503fb0<Value00a91b50>>::clear();
+ * gives its block back (tlg_game_array.h's clear(unsigned)), out of line:
+ * its two callers, the constructor and the destructor of Object016b2930
+ * (func_00a8b610.cpp), pass 0, which the link folds in. Instantiated here
+ * explicitly; the referenced class is tlg_game_object016b2930.h's. */
+template void Array05943280<Ref00503fb0<Value00a91b50>>::clear(unsigned size);

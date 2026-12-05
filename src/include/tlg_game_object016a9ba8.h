@@ -34,37 +34,6 @@ struct Source00a8fd10 { /* derived name */
     Holder00a8fd10 *holder; /* +0x10 */
 };
 
-/* derived names: the state at +0x28 of the object's controller: slot 11
- * reads +0x30 and +0x40 and sets +0x40 */
-struct ControllerState00471a40 {
-    u8 unknown0[0x30];
-    int unknown30; /* +0x30 */
-    u8 unknown34[0xc];
-    int active; /* +0x40: 1 once slot 11 starts the controller, else 0 */
-};
-
-/* derived names: the object at +0x310: its slots 6 and 9 are given the
- * object (FUN_00471a40), the others are not traced */
-class Controller00471a40
-{
-  public:
-    virtual void slot0();                       /* derived name; not traced */
-    virtual void slot1();                       /* derived name; not traced */
-    virtual void slot2();                       /* derived name; not traced */
-    virtual void slot3();                       /* derived name; not traced */
-    virtual void slot4();                       /* derived name; not traced */
-    virtual void slot5();                       /* derived name; not traced */
-    virtual void slot6(Object016a9ba8 *object); /* derived name; not traced */
-    virtual void slot7();                       /* derived name; not traced */
-    virtual void slot8();                       /* derived name; not traced */
-    virtual void slot9(Object016a9ba8 *object); /* derived name; not traced */
-
-    u8 unknown8[0x20];
-    ControllerState00471a40 *state; /* +0x28 */
-    u8 unknown30[0x3c];
-    int unknown6c; /* +0x6c: set to 1 when the state's +0x30 or +0x40 is clear */
-};
-
 /* derived names: the class whose vtable is at 0x16a9ba8
  * (config/vtables.derived.base.txt, stored by FUN_00471620 FUN_00471830), 0x530 bytes
  * (`mov edi, 0x530` before operator new in its creator FUN_004714c0),
@@ -94,7 +63,7 @@ class Object016a9ba8 : public Object016b2930 /* derived name */
     /* slot 19, FUN_00a8e010: the script function "Ai2.BeforeInterestTick"
      * with the object's name, unless the int at +0x90 is 1 */
     virtual void beforeInterestTick(); /* derived name */
-    virtual void slot20();             /* derived name; not traced */
+    virtual void slot20(float step);   /* derived name; not traced */
     virtual void slot21(float step);   /* derived name; not traced */
     virtual void slot22();             /* derived name; not traced */
     virtual void slot23();             /* derived name; not traced */

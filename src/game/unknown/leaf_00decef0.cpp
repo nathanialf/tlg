@@ -5,8 +5,6 @@
 /* derived name: the coroutine library's "status" (its entry in the table at
  * 0x16bc850): the first argument's state as a string, "running" for the
  * calling thread itself, nil for a state it does not name */
-// NONMATCHING: the thread's slot is made null past the top (`cmovae`) and the base tests no null after it; here a
-// `test rcx, rcx` remains (the slot not known non-null)
 int FUN_00decef0(lua_State *state)
 {
     hksi_luaL_checktype(state, 1, 8, "thread");

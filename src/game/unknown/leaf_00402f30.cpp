@@ -8,19 +8,19 @@
  * longer is. Then slot 28. */
 // NONMATCHING: 11/47, 166 bytes against 170: the base carries the new +0x1b0 as an int
 // across the list test (`xor edx, edx` before it, `test edx, edx; sete cl` after the merge,
-// then `test eax, eax; jne; xor ecx, ecx`); the build folds `!unknown1b0` into the phi as an
+// then `test eax, eax; jne; xor ecx, ecx`); the build folds `!isDemoPlaying` into the phi as an
 // i1 (`mov cl, 1` first, `xor cl, 1` in the list arm: InstCombine's FoldOpIntoPhi) and ands it.
 void Object016a96d0::slot24(Source00402f30 *source)
 {
-    const int was = unknown1b0;
-    unknown1b0 = 0;
+    const int was = isDemoPlaying;
+    isDemoPlaying = 0;
     unknown1b8 = 0;
     if (List00402f30 *list = source->list) {
         Item00402f30 *item = list->first();
-        unknown1b0 = item && item->kind >= 0x24 && item->kind <= 0x26;
+        isDemoPlaying = item && item->kind >= 0x24 && item->kind <= 0x26;
         item = list->first();
         unknown1b8 = item && item->kind == 1;
     }
-    unknown1b4 = was && !unknown1b0;
+    onDemoEnd = was && !isDemoPlaying;
     slot28();
 }

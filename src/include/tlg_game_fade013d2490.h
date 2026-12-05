@@ -180,9 +180,11 @@ struct FadeModel013d4610 { /* derived name */
     u8 unknown0[0x40];
     FadeSkeleton013ce2d0 skeleton; /* +0x40 */
     u8 unknown148[0x1e4 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
-    u8 unknown1e4
-        [0x210 -
-         0x1e4]; /* +0x1e4: its address kept by the fading states at their +0x50 (0xff688c) */
+    /* +0x1e4: one word per fading state of func_01000ba0.cpp, each keeping
+     * its word's address at its +0x50 (0xff688c: +0x1e4, 0xff879c: +0x1e8,
+     * 0xffde8f: +0x1ec) */
+    u32 unknown1e4[3];
+    u8 unknown1f0[0x210 - 0x1f0];
     FadeState013e8d20 *state; /* +0x210: the feet's velocities (FUN_013e8d20) and contacts */
     u8 unknown218[0x290 - 0x218];
     Array05943280<FadeListenerEntry013d4610> listeners; /* +0x290 */

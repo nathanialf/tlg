@@ -13,6 +13,7 @@
 #include <stdlib.h>
 
 #include "tlg_types.h"
+#include "tlg_game_object016b9108.h"
 
 struct BlockHeader05943280 { /* derived name */
     u8 tag;
@@ -23,21 +24,57 @@ struct BlockHeader05943280 { /* derived name */
     u8 unknownc[0x4];
 };
 
-class Owner05943280 /* derived name */
+/* derived names: the counted base of the heaps the table at 0x5943280
+ * holds, whose vtable is at 0x16c8170 (four slots: the destructors
+ * FUN_00c9cf90 and FUN_00c9cfb0, leaf_00c9cf90.cpp, the counted release
+ * 0x69a0 and 0x13e90, which returns its argument). Its constructor
+ * FUN_00c9cd10 (not written; its row named after it, D15) clears the count,
+ * keeps a copy of the name (0x14b1768, freed by the destructor), sets the
+ * index to -1 and +0x20 to 1, then looks for a free entry of the table
+ * (0x400 entries) under the lock at 0x5945290. The deleting destructors free the
+ * object through free. */
+class Object00c9cf90 : public Counted00c14bc0 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
+    explicit Object00c9cf90(const char *name);
+    virtual ~Object00c9cf90();
+    virtual void slot3(); /* derived name; 0x13e90, not traced */
+
+    /* made with malloc (0xa8ba71: `call malloc` for the 0x48 bytes of the
+     * heap at 0x16b8bb0) and freed with free */
+    static void *operator new(size_t size)
+    {
+        return malloc(size);
+    }
+
+    static void operator delete(void *p)
+    {
+        free(p);
+    }
+
+  protected:
+    char *name10; /* +0x10: the copy of the name, freed by the destructor */
+
+  public:
+    unsigned index; /* +0x18: the owner's index in the table (0x12adad8: what a new array keeps) */
+
+  protected:
+    int unknown1c; /* +0x1c: 1 from the constructor of the heap at 0x16b8bb0; not traced */
+    int unknown20; /* +0x20: 1 from the constructor; not traced */
+};
+
+/* derived names: a heap of the table: what the classes over the base
+ * above add, the allocation slots (the base's vtable stops at slot 3) */
+class Owner05943280 : public Object00c9cf90 /* derived name */
+{
+  public:
+    explicit Owner05943280(const char *name) : Object00c9cf90(name) {}
+
     virtual void *slot4(unsigned size, unsigned alignment,
                         int flags); /* derived name: an allocation */
     virtual void *slot5(void *block, unsigned size, unsigned alignment,
                         int flags); /* derived name: a reallocation of a block it gave */
     virtual void slot6(void *block, int value); /* derived name; not traced */
-
-    u8 unknown8[0x10];
-    unsigned index; /* +0x18: the owner's index in the table (0x12adad8: what a new array keeps) */
 };
 
 extern Owner05943280 *D_5943280[];

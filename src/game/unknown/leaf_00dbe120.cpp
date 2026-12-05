@@ -5,7 +5,7 @@
  * (FUN_00dd48d0, nonzero on failure), the error raised with a status
  * (FUN_00db3c80) and lua_call (FUN_00d95e60) */
 int FUN_00dd48d0(lua_State *state, HksGlobal::HksCompilerSettings *settings, const char *name);
-void FUN_00db3c80(lua_State *state, int code);
+int FUN_00db3c80(lua_State *state, int code);
 void FUN_00d95e60(lua_State *s, int nargs, int nresults);
 
 /* derived name: the base library's dofile (Lua's luaB_dofile): the file

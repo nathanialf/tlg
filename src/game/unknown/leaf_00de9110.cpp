@@ -24,40 +24,35 @@ FileBox00de9a00 *FUN_00dd3dd0(lua_State *state, const char *type); /* derived na
  * call it): the file of the box FUN_00dd3dd0 finds for the state closed and
  * its handle freed, unless it is a standard stream (kinds 0 and 3 are
  * closed, any other kind only let go) */
-// NONMATCHING: the switch's order only (every block and store equal): the base tests 0, 2, 3;
-// here 0, 3, 2, because the "Cannot close" block follows the switch in the IR and the case
-// lowering swaps it last to fall through (SelectionDAGBuilder.cpp:7938, all weights equal); in the
-// base the default's block follows the switch (as when pushresult is a helper threaded late by
-// JumpThreading, which then merges the two arms' top stores) (41/89, 347 bytes against 331)
 int FUN_00de9110(lua_State *state) /* derived name */
 {
     FileBox00de9a00 *box = FUN_00dd3dd0(state, "FILE*");
     FileHandle00de9a50 *handle = box->handle;
     if (!handle)
         return FUN_00dbe320(state, "try to close a closed file");
-    int ok = 1;
     switch (box->kind) {
+    default:
+        box->handle = 0;
+        break;
     case 2:
         pushNil(state);
         FUN_013aacc0(state, "Cannot close std file.", sizeof("Cannot close std file.") - 1);
         return 2;
     case 0:
-    case 3:
-        ok = fclose(handle->file) != -1;
+    case 3: {
+        const int result = fclose(handle->file);
         handle->allocate(handle->user, handle, sizeof(FileHandle00de9a50), 0);
         box->handle = 0;
-        break;
-    default:
-        box->handle = 0;
+        if (result == -1) {
+            pushNil(state);
+            const int error = errno;
+            pushString(state, strerror(error));
+            pushInteger(state, error);
+            return 3;
+        }
         break;
     }
-    if (ok) {
-        pushBoolean(state, true);
-        return 1;
     }
-    pushNil(state);
-    const int error = errno;
-    pushString(state, strerror(error));
-    pushInteger(state, error);
-    return 3;
+    pushBoolean(state, true);
+    return 1;
 }

@@ -18,7 +18,7 @@ struct Function00ded4f0 { /* derived name */
 };
 
 int FUN_00ded540(lua_State *state, void *pointer, unsigned long count); /* derived name */
-void FUN_00db3c80(lua_State *state, int code);                          /* derived name */
+int FUN_00db3c80(lua_State *state, int code);                           /* derived name */
 
 int FUN_00ded4f0(lua_State *state) /* derived name */
 {

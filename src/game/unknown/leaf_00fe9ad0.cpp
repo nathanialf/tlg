@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedslot016c2a90.h"
+#include "tlg_game_object016d5140.h"
 
 /* derived name: the five names of the lift's goals, each with its slot
  * (read by FUN_012561a0 too) */
@@ -18,15 +19,6 @@ static inline Name nameOf(const char *string)
     name.index = string[0] ? FUN_013baad0(string, FUN_013bad90(string), strlen(string), false) : 0;
     return name;
 }
-
-/* derived names: the table's names in an array of five, each at its slot
- * (0x18 bytes, made with new by FUN_00ff8740 and kept at its +0x78); the
- * same bytes at 0x12561a0 */
-class GoalNames00fe9ad0 : public Array05943280<Name> /* derived name */
-{
-  public:
-    GoalNames00fe9ad0();
-};
 
 /* FUN_00fe9ad0 */
 // NONMATCHING: the base empties the array through the out-of-line clear(5)

@@ -69,7 +69,11 @@ struct Links002e1b30 { /* derived name */
 };
 
 struct World057c9390 { /* derived name */
-    u8 unknown0[0x8b8];
+    u8 unknown0[0x8a8];
+    /* +0x8a8: the heap the 1 MiB block of a heap of its own comes from
+     * (0xa8ba5c: its slot 4 with 0x100000, 0x20, 1) */
+    Owner05943280 *heap8a8;
+    u8 unknown8b0[0x8];
     Links002e1b30 *links; /* +0x8b8 */
 };
 

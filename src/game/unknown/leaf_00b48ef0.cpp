@@ -11,15 +11,13 @@ extern Name D_5826498; /* derived name */
  * for 128 (FUN_00c63220), which is then linked under the two names, each
  * with an empty second name (the zero stored to its own slot before each
  * call) */
-// NONMATCHING: equal to 0xb48ec8 but for the two empty names: the base drops no reference after either call
-// (FUN_00c633b0's readonly arguments, inferable once its body is in the module, as for the destructor below)
 Object016b6260::Object016b6260()
 {
     held28.set(FUN_00c63220(0x80));
     Name none;
-    FUN_00c633b0(D_59396d0, &D_5826494, &none, &held28);
+    FUN_00c633b0(D_59396d0, D_5826494, none, held28);
     Name none2;
-    FUN_00c633b0(D_59396d0, &D_5826498, &none2, &held28);
+    FUN_00c633b0(D_59396d0, D_5826498, none2, held28);
 }
 
 /* derived name: the complete destructor: the reference at +0x28 unlinked
@@ -30,7 +28,7 @@ Object016b6260::Object016b6260()
  * file emits the vtable. */
 // NONMATCHING: the two empty names: the base drops no reference after either call (the
 // callee's readonly arguments, inferable once FUN_00c63970's body is in the module, as
-// leaf_004eadf0.cpp's FUN_00c633b0); here each local's release is emitted (frame 0x28, base 0x18)
+// func_00c633b0.cpp's FUN_00c633b0 serves the constructor); here each local's release is emitted (frame 0x28, base 0x18)
 Object016b6260::~Object016b6260()
 {
     Name none;

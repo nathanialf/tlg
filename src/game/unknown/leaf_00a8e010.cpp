@@ -46,15 +46,15 @@ void Object016a9ba8::beforeInterestTick()
 // compile the same
 void Object016a9ba8::slot24(const Source00a8fd10 *source)
 {
-    const int was = unknown1b0;
-    unknown1b0 = 0;
+    const int was = isDemoPlaying;
+    isDemoPlaying = 0;
     unknown1b8 = 0;
     if (const Holder00a8fd10 *holder = source->holder) {
         const Entry00a8fd10 *entry = holder->first();
-        unknown1b0 = entry && entry->kind >= 36 && entry->kind <= 38;
+        isDemoPlaying = entry && entry->kind >= 36 && entry->kind <= 38;
         entry = holder->first();
         unknown1b8 = entry && entry->kind == 1;
     }
-    unknown1b4 = !unknown1b0 && was;
+    onDemoEnd = !isDemoPlaying && was;
     slot28();
 }

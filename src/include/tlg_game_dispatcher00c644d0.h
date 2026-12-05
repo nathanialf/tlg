@@ -4,16 +4,22 @@
 #ifndef TLG_GAME_DISPATCHER00C644D0_H
 #define TLG_GAME_DISPATCHER00C644D0_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_nametable.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016a7620.h"
+#include "tlg_game_object016b9108.h"
 
 class Dispatcher00c644d0;                                                   /* derived name */
 void FUN_00c644d0(Dispatcher00c644d0 *dispatcher, Object016a7620 *message); /* derived name */
 
-/* derived names: the receivers of one key (+0x10 of its route, 24 bytes;
- * not traced), handed a message by FUN_00c63f30 */
-struct Receivers00c63f30 { /* derived name */
-    u8 unknown0[0x18];
+/* derived names: the receivers of one key (+0x10 of its route, 24 bytes),
+ * handed a message by FUN_00c63f30: the references FUN_00c633b0 links under
+ * the key, an array with its lock word (the block, count and capacity
+ * cleared in one 16-byte store, the owner's index at +0x10 and the zero at
+ * +0x14: 0xc63560 to 0xc6358a; the append at 0xc63702) */
+struct Receivers00c63f30 : Array01343a80<AtomicRef0045c470<Object016b9108>> { /* derived name */
 };
 
 void FUN_00c63f30(Receivers00c63f30 *receivers, Object016a7620 *message); /* derived name */
@@ -22,8 +28,17 @@ void FUN_00c63f30(Receivers00c63f30 *receivers, Object016a7620 *message); /* der
  * name's index, a name's index with bit 63 set, or two names' indexes),
  * its receivers and the next entry of the bucket */
 struct Route00c644d0 { /* derived name */
-    u64 key;           /* +0x0 */
-    u8 unknown8[0x8];
+
+    /* a free route made ready by the table's allocation: only the
+     * receivers made (0xc63550 to 0xc6358a) */
+    Route00c644d0() {}
+
+    /* a new route of a key: the key stored twice, then the receivers made
+     * again (0xc635ab to 0xc635db) */
+    explicit Route00c644d0(u64 key) : key(key), hash(key) {}
+
+    u64 key;                     /* +0x0 */
+    u64 hash;                    /* +0x8: the key again */
     Receivers00c63f30 receivers; /* +0x10 */
     Route00c644d0 *next;         /* +0x28 */
 };
@@ -66,9 +81,72 @@ class Dispatcher00c644d0 /* derived name */
         mutex.unlock();
     }
 
+    /* the route of a key, null for none (the bucket the key's low byte,
+     * the keys compared: 0xc6348d to 0xc634ac) */
+    Route00c644d0 *findRoute(u64 key) const /* derived name */
+    {
+        for (Route00c644d0 *route = routes[key & 0xff]; route; route = route->next)
+            if (route->key == key)
+                return route;
+        return 0;
+    }
+
+    /* a new route of a key, made in a free route and put at the head of its
+     * bucket, then counted (0xc635a3 to 0xc63601) */
+    Route00c644d0 *addRoute(u64 key) /* derived name */
+    {
+        Route00c644d0 *route = allocateRoute();
+        if (route) {
+            new (route) Route00c644d0(key);
+            route->next = routes[key & 0xff];
+            routes[key & 0xff] = route;
+            ++routeCount;
+        }
+        return route;
+    }
+
     Mutex013847e0 mutex; /* +0x0 */
     u8 unknown18[0x38];
     Route00c644d0 *routes[256]; /* +0x50 */
+    NameTableBlock *blocks;     /* +0x850 */
+    Route00c644d0 *freeRoutes;  /* +0x858 */
+    u32 routesPerBlock;         /* +0x860 */
+    u32 routeSize;              /* +0x864 */
+    u32 routeCount;             /* +0x868 */
+    u8 unknown86c[0x910 - 0x86c];
+    /* every reference linked under some key, each once (0xc637d3 to
+     * 0xc638e5: searched, then appended) */
+    Array05943280<AtomicRef0045c470<Object016b9108>> linked; /* +0x910 */
+
+  private:
+    /* a free route: when there is none a block of routesPerBlock routes of
+     * routeSize bytes is allocated and its routes linked in turn (offsets
+     * in 32 bits: `lea ecx, [r12+rcx]`), the block becoming the free list;
+     * then the free list's head taken and made ready (0xc634cb to
+     * 0xc6358a: the head stored at 0xc63545 and again at 0xc63559) */
+    Route00c644d0 *allocateRoute() /* derived name */
+    {
+        if (!freeRoutes) {
+            unsigned n = routesPerBlock;
+            unsigned size = routeSize;
+            NameTableBlock *block = (NameTableBlock *)malloc(n * size + sizeof(NameTableBlock));
+            Route00c644d0 *first = (Route00c644d0 *)(block + 1);
+            block->next = blocks;
+            blocks = block;
+            block->first = first;
+            if (n) {
+                u8 *bytes = (u8 *)first;
+                for (unsigned i = 0; i < n - 1; ++i)
+                    ((Route00c644d0 *)(bytes + i * size))->next =
+                        (Route00c644d0 *)(bytes + (i + 1) * size);
+                first[n - 1].next = 0;
+            }
+            freeRoutes = first;
+        }
+        Route00c644d0 *route = freeRoutes;
+        freeRoutes = route->next;
+        return new (route) Route00c644d0;
+    }
 };
 
 #endif

@@ -59,4 +59,25 @@ class Mutex013847e0 /* derived name */
     int created;              /* +0x14 */
 };
 
+/* derived name: the mutex held for a scope: locked when it is made and
+ * unlocked when it goes, after the scope's later locals (FUN_00c633b0: the
+ * lock before its two names are copied, the unlock after they are
+ * released, 0xc6340b to 0xc63953) */
+class MutexLock013847e0 /* derived name */
+{
+  public:
+    explicit MutexLock013847e0(Mutex013847e0 &mutex) : mutex(mutex)
+    {
+        mutex.lock();
+    }
+
+    ~MutexLock013847e0()
+    {
+        mutex.unlock();
+    }
+
+  private:
+    Mutex013847e0 &mutex;
+};
+
 #endif

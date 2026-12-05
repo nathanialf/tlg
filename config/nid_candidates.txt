@@ -960,3 +960,4 @@ rename
 fgetpos
 clearerr
 setvbuf
+mktime

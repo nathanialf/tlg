@@ -17,14 +17,14 @@ void Object016a9ba8::slot11()
     if (flags44c & 1)
         return;
     if (unknown30 && !suspend) {
-        ControllerState00471a40 *controllerState = controller->state;
+        ControllerState00471a40 *controllerState = controller.get()->state;
         if (!controllerState->unknown30 || !controllerState->active)
-            controller->unknown6c = 1;
+            controller.get()->unknown6c = 1;
         controllerState->active = 1;
-        controller->slot9(this);
-        controller->slot6(this);
+        controller.get()->slot9(this);
+        controller.get()->slot6(this);
     } else {
-        controller->state->active = 0;
+        controller.get()->state->active = 0;
     }
     FUN_00a8e440(this);
 }

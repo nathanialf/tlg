@@ -13,7 +13,7 @@ extern const char *const D_16bc020[];
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 void FUN_00dd41f0(lua_State *s, int level);
 const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
-void FUN_00db3c80(lua_State *state, int code);
+int FUN_00db3c80(lua_State *state, int code);
 void FUN_00d96830(lua_State *s, lua_State *thread, int level); /* derived name */
 
 /* derived name: a value's type checked against the one expected (a

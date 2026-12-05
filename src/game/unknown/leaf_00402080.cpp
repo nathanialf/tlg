@@ -12,6 +12,6 @@ void FUN_00a8e280(Object016a96d0 *self, float step); /* derived name */
  * for the call (as slots 13 and 19), the base class's slot 20. */
 void Object016a96d0::slot20(float step)
 {
-    ThreadHeapScope05943280 scope(heap);
+    ThreadHeapScope05943280 scope(heap.get());
     FUN_00a8e280(this, step);
 }

@@ -38,7 +38,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
  * type 1) and the step (type 4). */
 void Object016a96d0::callPhysicsBgTick(float step)
 {
-    ThreadHeapScope05943280 scope(heap);
+    ThreadHeapScope05943280 scope(heap.get());
     ScriptArgument00a2efa0 arguments[3];
     arguments[0].set(1, unknown28);
     arguments[1].set(1, this);
