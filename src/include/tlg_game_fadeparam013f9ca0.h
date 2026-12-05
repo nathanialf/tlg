@@ -88,8 +88,10 @@ struct ParamOwner013f9ca0 { /* derived name */
     ParamElementSet013f9ca0 *set; /* +0x28 */
 };
 
-/* derived name: the record's value written at its offset from `base` */
-inline void writeParam(const ParamRecord013f9ca0 &record, char *base)
+/* derived name: the record's value written at its offset from the address
+ * `base` (an integer sum: the base's `[offset + base]` operand order, which
+ * a pointer's subscript gives the other way round, FUN_01474b40) */
+inline void writeParam(const ParamRecord013f9ca0 &record, u64 base)
 {
     switch (record.kind) {
     case 0:

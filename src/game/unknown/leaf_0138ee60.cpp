@@ -34,4 +34,7 @@ class Object016ceb20 /* derived name */
  * holds the same body) */
 // NONMATCHING: FUN_0138f000 (the D0 emitted here) calls this destructor and
 // then operator delete; the base's D0 holds the body inline. Not claimed.
+// Round 669D: the implicit-destructor form (round 660C) needs the vtable
+// emitted here, by a constructor in this unit; the only one is inlined in
+// FUN_009c42e0 (0x2bf72 bytes), so it waits for that unit.
 Object016ceb20::~Object016ceb20() {}

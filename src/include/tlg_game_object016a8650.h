@@ -10,6 +10,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
+struct Holder00331ba0; /* func_00332190.cpp */
+
 /* derived names: the class whose vtable is at 0x16a8650
  * (config/vtables.derived.base.txt, stored by FUN_0032e7e0 FUN_0032ed50), 0x27b0 bytes
  * (`mov edi, 0x27b0` before operator new in its creator FUN_00326ab0),
@@ -25,6 +27,9 @@ class Object016a8650 : public Object016b9108 /* derived name */
     virtual ~Object016a8650();
 
     void reset(); /* derived name: FUN_0032f0b0, leaf_0032f0b0.cpp */
+
+    /* derived name: FUN_00331ba0, func_00332190.cpp */
+    void placeAhead(const Holder00331ba0 *holder);
 
   private:
     int unknown24; /* +0x24 */
@@ -73,7 +78,12 @@ class Object016a8650 : public Object016b9108 /* derived name */
     u64 unknown26e0; /* +0x26e0 */
     u8 unknown26e8[0x18];
     Name name2700; /* +0x2700: not traced */
-    u8 unknown2704[0xac];
+    u8 unknown2704[0x74];
+    /* +0x2778: how far ahead of the joint FUN_00331ba0 places its point,
+     * by the stage at +0x24 of the object at +0x8f8 of D_57c9390's member
+     * at +0x38 (0, 1 and 2) */
+    float reach2778[3];
+    u8 unknown2784[0x2c];
 };
 
 #endif

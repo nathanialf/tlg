@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_libc.h"
@@ -289,10 +290,44 @@ struct List00640dc0 { /* derived name */
     int count860;                /* +0x860 */
 };
 
+/* derived names: the lists of objects by name the game keeps (+0x48 of
+ * D_57c9390's object), 256 buckets from +0x28, each entry's value the list
+ * of the objects that name gathers; an object's kind at +0x58 and its body
+ * at +0x28, live while bit 0 of its flags at +0x24 is set, its position at
+ * +0x120 (FUN_0067ee80) */
+struct Body0067ee80 { /* derived name */
+    u8 unknown0[0x24];
+    u8 flags24; /* +0x24 */
+    u8 unknown25[0xfb];
+    float x; /* +0x120 */
+    float y; /* +0x124 */
+    float z; /* +0x128 */
+};
+
+struct Member0067ee80 { /* derived name */
+    u8 unknown0[0x28];
+    Body0067ee80 *body; /* +0x28 */
+    u8 unknown30[0x28];
+    int kind; /* +0x58 */
+};
+
+struct GroupEntry0067ee80 {                 /* derived name */
+    u32 hash;                               /* +0x0 */
+    Name name;                              /* +0x4 */
+    Array05943280<Member0067ee80 *> *group; /* +0x8 */
+    GroupEntry0067ee80 *next;               /* +0x10 */
+};
+
+struct Groups0067ee80 { /* derived name */
+    u8 unknown0[0x28];
+    NameTable<GroupEntry0067ee80, 256> groups; /* +0x28 */
+};
+
 struct Game00640dc0 { /* derived name */
     u8 unknown0[0x38];
     List00640dc0 *unknown38;   /* +0x38 */
     Member00640dc0 *unknown40; /* +0x40 */
+    Groups0067ee80 *groups48;  /* +0x48 */
 };
 
 extern Game00640dc0 *D_57c9390;
@@ -466,4 +501,41 @@ int FUN_00641f20(lua_State *state) /* derived name */
     bool listed = isListed(name);
     pushBoolean(state, listed);
     return 1;
+}
+
+/* derived names: FUN_0067ee80 finds the live body nearest to the position at
+ * +0x22b0 of its object among the members of the group the name D_5810b18
+ * gathers whose kind is the one asked for; null for none */
+struct Seeker0067ee80 { /* derived name */
+    u8 unknown0[0x22b0];
+    float x; /* +0x22b0 */
+    float y; /* +0x22b4 */
+    float z; /* +0x22b8 */
+};
+
+Body0067ee80 *FUN_0067ee80(const Seeker0067ee80 *self, const int *kind)
+{
+    GroupEntry0067ee80 *entry = D_57c9390->groups48->groups.find(D_5810b18.index);
+    if (!entry || !entry->group)
+        return 0;
+    const Array05943280<Member0067ee80 *> &group = *entry->group;
+    Body0067ee80 *nearest = 0;
+    float best = -1.0f;
+    for (unsigned i = 0; i < group.size(); ++i) {
+        Member0067ee80 *member = group.at(i);
+        if (member->kind != *kind)
+            continue;
+        Body0067ee80 *body = member->body;
+        if (!(body->flags24 & 1))
+            continue;
+        float dx = self->x - body->x;
+        float dy = self->y - body->y;
+        float dz = self->z - body->z;
+        float distance = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (best < 0.0f || distance < best) {
+            best = distance;
+            nearest = body;
+        }
+    }
+    return nearest;
 }

@@ -1,6 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a8650.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector.h"
 
@@ -187,4 +189,79 @@ void FUN_00331db0(Object003319f0 *self) /* derived name */
         first->mode = (first->mode & ~6) | 4;
     if (second)
         second->mode = (second->mode & ~6) | 4;
+}
+
+/* derived names: the object FUN_00331ba0 is given, the owner of a model's
+ * joints at +0xc0 (as Holder002d4140's skeleton), and the stage of the
+ * object at +0x8f8 of D_57c9390's member at +0x38 */
+struct Holder00331ba0 { /* derived name */
+    u8 unknown0[0xc0];
+    Skeleton0148a5e0 skeleton; /* +0xc0 */
+};
+
+struct Grown00331ba0 { /* derived name */
+    u8 unknown0[0x24];
+    int stage; /* +0x24 */
+};
+
+struct Member00331ba0 { /* derived name */
+    u8 unknown0[0x8f8];
+    Grown00331ba0 *unknown8f8; /* +0x8f8 */
+};
+
+struct Game00331ba0 { /* derived name */
+    u8 unknown0[0x38];
+    Member00331ba0 *unknown38; /* +0x38 */
+};
+
+extern Game00331ba0 *D_57c9390;
+
+/* derived names: the point ahead of the joint D_57cdd08 names: the joint's
+ * forward axis (its rotation's x axis) flattened to the ground and made a
+ * unit vector, times the reach of the stage, added to the joint's position
+ * at +0xa0; nothing without the joint */
+// NONMATCHING: 15/111 in the module, 502 bytes against 521 (round 667B). (1) The joints' count for the bound test:
+// the base loads it once in the table's found path (`mov r9d, [r8+0x240]` before the index's `movzx`) and compares
+// the register (GVN's PRE of the load the linear search already holds), the build compares the memory again. (2)
+// The products: the base multiplies (unit * forwardX) * reach with the stage's switch before the rotation's math;
+// this order gives (forwardX * reach) * unit (Reassociate ranks the reach's phi lowest), the math written first
+// gives the base's products but puts the switch after it.
+void Object016a8650::placeAhead(const Holder00331ba0 *holder)
+{
+    if (!holder->skeleton.model)
+        return;
+    const s16 index = holder->skeleton.jointIndex(D_57cdd08);
+    if (index < 0 || index >= (int)holder->skeleton.model->joints.size())
+        return;
+    const Joint0148a5e0 *joint = holder->skeleton.model->joints.at(index);
+    if (!joint)
+        return;
+    float reach;
+    switch (D_57c9390->unknown38->unknown8f8->stage) {
+    case 0:
+        reach = reach2778[0];
+        break;
+    case 1:
+        reach = reach2778[1];
+        break;
+    case 2:
+        reach = reach2778[2];
+        break;
+    default:
+        reach = 0.0f;
+        break;
+    }
+    const float x = joint->rotation.x;
+    const float y = joint->rotation.y;
+    const float z = joint->rotation.z;
+    const float w = joint->rotation.w;
+    const float scale = 1.0f / (x * x + y * y + z * z + w * w);
+    const float forwardX = (x * x - y * y - z * z + w * w) * scale;
+    const float forwardZ = 2.0f * (z * x - w * y) * scale;
+    const float lengthSquared = forwardX * forwardX + forwardZ * forwardZ;
+    const float unit =
+        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4 &position = joint->position;
+    unknownA0.set(position.x + unit * forwardX * reach, position.y,
+                  position.z + unit * forwardZ * reach, position.w);
 }

@@ -3,7 +3,7 @@
 #include "tlg_libc.h"
 
 /* derived names: its pointer at 0x16c94c8 is in the table of conversions
- * at 0x16c94b0 (FUN_01327490's): packs four floats as signed values of the
+ * at 0x16c54b0 (FUN_01327490's): packs four floats as signed values of the
  * widths in bits the format gives, each clamped to the smallest and the
  * largest value of its width, rounded to nearest and masked to the width */
 // NONMATCHING: the two pointers' registers swapped (the base holds the input in r12 and the

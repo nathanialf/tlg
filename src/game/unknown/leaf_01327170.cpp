@@ -3,7 +3,7 @@
 #include "tlg_libc.h"
 
 /* derived names: its pointer at 0x16c94c0 is in the table of conversions
- * at 0x16c94b0 (FUN_01327490's): packs four floats as unsigned values of the
+ * at 0x16c54b0 (FUN_01327490's): packs four floats as unsigned values of the
  * widths in bits the format gives, each clamped to 0 and the largest value
  * of its width, rounded to nearest and masked to the width */
 void FUN_01327170(u32 *__restrict out, const float *__restrict in,

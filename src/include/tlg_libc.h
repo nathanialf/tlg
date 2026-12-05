@@ -225,6 +225,13 @@ inline double strtod(const char *s, char **endptr)
     return _Stod(s, endptr, 0);
 }
 
+/* atof: the same conversion with no end pointer (FUN_00b09040: `xor esi,
+ * esi; xor edx, edx`). */
+inline double atof(const char *s)
+{
+    return _Stod(s, 0, 0);
+}
+
 /* Sony's C library extension: the usable size of a block from any of its
  * spaces (its NID verified as "sceLibcMspaceMallocUsableSize"). */
 size_t sceLibcMspaceMallocUsableSize(void *ptr);

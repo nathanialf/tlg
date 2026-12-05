@@ -1,5 +1,5 @@
 /* src/include/tlg_game_format01327490.h: the format the conversions of the
- * table of function pointers at 0x16c94b0 take (game region;
+ * table of function pointers at 0x16c54b0 take (game region;
  * docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_FORMAT01327490_H
 #define TLG_GAME_FORMAT01327490_H
