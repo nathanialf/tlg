@@ -877,6 +877,42 @@ inline void hksi_lua_pop(lua_State *s, int n)
     s->top -= n;
 }
 
+/* hksi_lua_xmove (the name from its assertion messages), inlined: n values
+ * moved from one thread's stack's top to another's of the same global
+ * state */
+inline void hksi_lua_xmove(lua_State *from, lua_State *to, int n)
+{
+    if (!(to != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xc00f238f, "to != NULL", "hksi_lua_xmove",
+               "Parameter 'to' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1456);
+        __builtin_trap();
+    }
+    if (from == to)
+        return;
+    if (!(from->global == to->global)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xab090580, "from->m_global == to->m_global", "hksi_lua_xmove",
+               "Parameters 'from' and 'to' must be threads of the same global state",
+               HKS_LUA_IMPL_FILE, 1463);
+        __builtin_trap();
+    }
+    if (!(argumentCount(from) >= n)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xab090581, "hksi_lua_gettop(from) >= n", "hksi_lua_xmove",
+               "There must be at least 'n' items on the stack", HKS_LUA_IMPL_FILE, 1464);
+        __builtin_trap();
+    }
+    for (int i = 0; i < n; ++i) {
+        *to->top = from->top[i - n];
+        ++to->top;
+    }
+    from->top -= n;
+}
+
 /* derived name: grows the stack's room by n values (FUN_00dbb2e0, its body
  * not written; the first argument is the address of +0x18) */
 void FUN_00dbb2e0(HksCallInfo **callInfos, lua_State *state, int n);
@@ -1113,6 +1149,47 @@ inline void hksi_luaL_addlstring(luaL_Buffer *buffer, const char *s, size_t len)
     }
 }
 
+/* derived name: Lua's luaL_loadfile with the compiler's settings
+ * (FUN_00dd48d0, nonzero on failure; its body not written) */
+int FUN_00dd48d0(lua_State *state, HksGlobal::HksCompilerSettings *settings, const char *name);
+
+/* luaL_loadfile (the name from its assertion message), inlined: the file
+ * compiled as a chunk under the global state's compiler settings */
+inline int luaL_loadfile(lua_State *s, const char *name)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x1e633472, "s != NULL", "luaL_loadfile",
+               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 756);
+        __builtin_trap();
+    }
+    return FUN_00dd48d0(s, &s->global->compilerSettings, name);
+}
+
+/* Lua's luaL_prepbuffer: the buffer's text flushed onto the stack unless
+ * it is empty, the characters' start for the next piece */
+inline char *luaL_prepbuffer(luaL_Buffer *b)
+{
+    if (b->p != b->buffer)
+        FUN_00ddb460(b);
+    return b->buffer;
+}
+
+/* luaL_addsize (the name from its assertion message), inlined: n characters
+ * written at the buffer's next free one counted in */
+inline void luaL_addsize(luaL_Buffer *b, size_t n)
+{
+    if (!(n <= sizeof b->buffer)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xdbc82656, "n <= LUAL_BUFFERSIZE", "luaL_addsize",
+               "Parameter 'n' is greater than the max buffer size.", HKS_VM_AUX_FILE, 142);
+        __builtin_trap();
+    }
+    b->p += n;
+}
+
 /* Lua's luaL_pushresult: the text flushed and its pieces joined */
 inline void luaL_pushresult(luaL_Buffer *b)
 {
@@ -1122,23 +1199,29 @@ inline void luaL_pushresult(luaL_Buffer *b)
 
 /* hksi_lua_insert (the name from its assertion message), inlined: the
  * stack's top value moved down to an index, the ones from there up moved
- * up one (a negative index made relative to the base for the check) */
+ * up one: the frame's size read once, a negative index made an offset from
+ * the base, the moves counted, the slot reached back from the top; the top
+ * read once and stored back after the moves (`mov [rbx+0x48], rax` in
+ * FUN_00dbe6c0 and FUN_00deb320; FUN_00dee5d0: `shl 0x1c; sar 0x1c; neg`
+ * for the slot) */
 inline void hksi_lua_insert(lua_State *s, int index)
 {
-    const int offset = index < 0 ? index + 1 + argumentCount(s) : index;
-    if (!(offset > 0 && offset <= argumentCount(s))) {
+    const int size = argumentCount(s);
+    const int offset = index < 0 ? index + 1 + size : index;
+    if (!(offset > 0 && offset <= size)) {
         printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
                "%s() : \"%s\"\n\tat %s(%d)\n",
                0x211fff22, "offset > 0 && offset <= hks::S_API_STACK_FRAMESIZE(s)",
                "hksi_lua_insert", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 912);
         __builtin_trap();
     }
-    HksObject *p = index < 0 ? s->top + index : s->base + (index - 1);
-    HksObject *q = s->top - 1;
+    HksObject *top = s->top;
+    HksObject *q = top - 1;
     const HksObject value = *q;
-    for (; q != p; --q)
+    for (int i = size - offset; i > 0; --i, --q)
         *q = q[-1];
-    *p = value;
+    *(top - (size - offset + 1)) = value;
+    s->top = top;
 }
 
 /* derived names: the depth of the running call and the slot that holds
@@ -1221,6 +1304,21 @@ inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
         }
     }
     return 0;
+}
+
+/* hksi_lua_objlen (the name from its assertion message), inlined: the
+ * length of the value at an index (FUN_00d96ff0), 0 outside the frame */
+inline size_t hksi_lua_objlen(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xa00f238a, "s != NULL", "hksi_lua_objlen",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1398);
+        __builtin_trap();
+    }
+    HksObject *value;
+    return indexToHksObjectSafe(s, index, &value) ? 0 : FUN_00d96ff0(s, value);
 }
 
 /* derived name: indexToHksObjectSafe without its assertion, as the game's
@@ -1593,6 +1691,30 @@ struct HksGcObject {
 };
 
 void FUN_00dc6090(void *gray, const HksObject *value);
+
+/* derived name: the collector's barrier as a call (leaf_00db9c70.cpp) */
+void FUN_00db9c70(lua_State *s, HksGcObject *parent, const HksObject *value);
+
+/* hksi_lua_replace (the name from its assertion message), inlined: the
+ * stack's top value moved to an index, the running function's object
+ * barriered for an upvalue's, the top popped */
+inline void hksi_lua_replace(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x4238a, "s != NULL", "hksi_lua_replace",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 949);
+        __builtin_trap();
+    }
+    HksObject *value = s->top - 1;
+    HksObject *object;
+    indexToHksObjectSafe(s, index, &object);
+    *object = *value;
+    if (index < LUA_GLOBALSINDEX)
+        FUN_00db9c70(s, static_cast<HksGcObject *>(s->base[-1].value.pointer), value);
+    s->top = value;
+}
 
 /* derived name: the collector's barrier, inlined (FUN_00db9c70 times it as
  * a call; FUN_00db6800): while it marks, a value stored in a marked object

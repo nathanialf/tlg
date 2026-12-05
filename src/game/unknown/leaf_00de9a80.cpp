@@ -13,8 +13,6 @@ int FUN_00de8e30(lua_State *state);
 /* derived name: Lua's aux_lines by its use (a file's lines): the frame cut
  * to the file, a count of 0 pushed, and the iterator "io_lines_iterator"
  * returned holding both as its upvalues */
-// NONMATCHING: the iterator's address (`lea rsi`) is formed before the count's push stores (the base
-// forms it after them, before `mov edx, 2`); single-file and whole module alike
 int FUN_00de9a80(lua_State *s)
 {
     hksi_lua_pushvalue(s, 1);

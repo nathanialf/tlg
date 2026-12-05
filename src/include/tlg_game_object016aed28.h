@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016AED28_H
 
 #include "tlg_math.h"
+#include "tlg_simd.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_array01343a80.h"
@@ -91,8 +92,8 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual float *slot20();         /* derived name; FUN_0134a400 */
     virtual float *slot21();         /* derived name; FUN_0134a410 */
     virtual int *slot22();           /* derived name; FUN_0134a420 */
-    virtual Float4A *slot23();       /* derived name; FUN_0134a430 */
-    virtual Float4A *slot24();       /* derived name; FUN_0134a440 */
+    virtual Vec4 *slot23();          /* derived name; FUN_0134a430 */
+    virtual Vec4 *slot24();          /* derived name; FUN_0134a440 */
     /* slots 25 to 33: fields set; those that change the shape mark it in
      * bit 4 of the root's flags (`or byte [rdi+0x20], 0x10`) */
     virtual void slot25(const Name &name);           /* derived name; FUN_0134a450 */
@@ -155,15 +156,20 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     float unknown50c;         /* +0x50c: "Transparency", the scale of slot 45's value */
     float unknown510;         /* +0x510: "EntityAngle", 360 from the constructor */
     u8 unknown514[0xc];
-    Float4A unknown520; /* +0x520: "FalloffScale", the half extents (slot 43) */
-    Float4A unknown530; /* +0x530: "FalloffPosition", the offset (slot 43) */
-    Name name540;       /* +0x540: "Filter" */
-    Name name544;       /* +0x544: "OnEnter" */
-    Name name548;       /* +0x548: "OnLeave" */
-    Name name54c;       /* +0x54c: "Tag" */
-    u32 unknown550;     /* +0x550: "Purpose", bits */
-    int unknown554;     /* +0x554: "CountDown", -1 from the constructor */
-    int unknown558;     /* +0x558: "NumHit", zero from the constructor; slot 13 needs it set */
+    /* +0x520 and +0x530: the registration's vectors (kind 7), each set in
+     * one 16-byte store: the constructor's zero of +0x530 stays where its
+     * statement is, before +0x558's (0x83ddc0), as one vector store is a
+     * range of one to MemCpyOpt (four float stores would be merged where
+     * the zero run ends, after it) */
+    Vec4 unknown520; /* +0x520: "FalloffScale", the half extents (slot 43) */
+    Vec4 unknown530; /* +0x530: "FalloffPosition", the offset (slot 43) */
+    Name name540;    /* +0x540: "Filter" */
+    Name name544;    /* +0x544: "OnEnter" */
+    Name name548;    /* +0x548: "OnLeave" */
+    Name name54c;    /* +0x54c: "Tag" */
+    u32 unknown550;  /* +0x550: "Purpose", bits */
+    int unknown554;  /* +0x554: "CountDown", -1 from the constructor */
+    int unknown558;  /* +0x558: "NumHit", zero from the constructor; slot 13 needs it set */
     u8 unknown55c[0x4];
     /* +0x560: the lock word at +0x574 made free after the owner's index
      * (0x83dd72) */

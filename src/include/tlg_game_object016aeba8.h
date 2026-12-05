@@ -33,7 +33,11 @@ class Object016aeba8 : public Object016b9108 /* derived name */
   private:
     /* the names below are the type registration's (before the creator's
      * address is stored) where it names the field */
-    int status;                                             /* +0x24 */
+    /* +0x24: volatile: the region's state is read afresh at each test, as
+     * another thread moves it on (0x82e319 and 0x82e35e read it twice with
+     * no store between), and its store is never merged with lastOp's
+     * (0x82d5f0) */
+    volatile int status;
     int lastOp;                                             /* +0x28 */
     Name regionName;                                        /* +0x2c */
     Name activeBuild;                                       /* +0x30 */

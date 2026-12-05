@@ -11,6 +11,7 @@
 #include "tlg_game_object01372e50.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_record01372af0.h"
+#include "tlg_lua_bindings.h"
 
 /* derived names: the groups at +0xa0 and +0xc0 of the class below, 0x20 bytes
  * each: a pointer cleared and the entries emptied by the constructor
@@ -19,16 +20,58 @@
  * then the first's, each in line (0x8808f2, 0x880a4f) */
 struct Group00880310 /* derived name */
 {
+    /* made empty, then reset (0x87fee2, 0x87feee) */
+    Group00880310()
+    {
+        reset();
+    }
+
+    /* the pointer cleared, then the entries emptied to no capacity (slot 11,
+     * FUN_00882c10, in its cases 0 and 1: `mov qword [r14+0xa0], 0; ...
+     * call 0x1372960`, the call kept) */
+    void reset() /* derived name */
+    {
+        unknown0 = 0;
+        entries.clear(0);
+    }
+
     void *unknown0;                       /* +0x0 */
     Array01343a80<Entry01372960> entries; /* +0x8 */
+};
+
+/* derived names: the two words at +0x178 of the class below and the array of
+ * polymorphic 48-byte elements after them, made empty, then reset: the words
+ * cleared (one 16-byte store, 0x88008d), then the elements emptied and the
+ * block given back in line (0x880091 to 0x88014d) */
+struct Elements0087fe50 /* derived name */
+{
+    Elements0087fe50()
+    {
+        reset();
+    }
+
+    /* the words cleared, then the elements emptied (slot 11, FUN_00882c10,
+     * in its case 4, the same in line) */
+    void reset() /* derived name */
+    {
+        unknown0 = 0;
+        unknown8 = 0;
+        elements.clear();
+    }
+
+    void *unknown0;                          /* +0x0 */
+    void *unknown8;                          /* +0x8 */
+    Array01343a80<Element01372af0> elements; /* +0x10 */
 };
 
 /* derived names: the class whose vtable is at 0x16af2d8
  * (config/vtables.derived.base.txt, stored by FUN_0087fe50 FUN_00880310), 0x250 bytes
  * (`mov edi, 0x250` before operator new in its creator FUN_00879880),
  * derived from Object016c81c0 (its constructor 0x87fe50 first calls 0xd68470, that
- * class's constructor). Its constructor is not written; its fields are
- * traced where the destructor tears them down (FUN_00880310: the members,
+ * class's constructor, then its own members in order and last the slot 7
+ * call, `jmp [rax+0x38]`). The fields named are the type registration's
+ * (kind 0 at +0x98, +0x240 and +0x244, kind 9 at +0x228, kind 0x0c at
+ * +0x238); the others are traced where the destructor tears them down (FUN_00880310: the members,
  * last first, then the base's complete destructor, the tail jump to
  * 0xd687e0). The destructor is the class's key function
  * (leaf_00880310.cpp), so that unit emits the vtable and the destructors. */
@@ -37,29 +80,44 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
   public:
     Object016af2d8(const Name &name); /* 0x87fe50, its row named after it (D15) */
     virtual ~Object016af2d8();
+    virtual void slot5(); /* derived name; FUN_00881ef0 */
+    virtual void slot6(); /* derived name; not traced */
+    virtual void slot7(); /* derived name; the empty FUN_008817c0 */
 
   private:
-    u8 unknown98[0x8];
+    int forceDisableTriDock;  /* +0x98 */
+    int unknown9c;            /* +0x9c */
     Group00880310 groupa0;    /* +0xa0 */
     Group00880310 groupc0;    /* +0xc0 */
     Record01372af0 recorde0;  /* +0xe0: reset by FUN_01372af0 in the constructor */
     Record01372c50 record110; /* +0x110: reset by FUN_01372c50 in the constructor */
-    void *unknown178[2];      /* +0x178 */
-    /* +0x188: 48-byte elements with a virtual destructor, emptied in line by
-     * the constructor (0x880091) */
-    Array01343a80<Element01372af0> elements188;
-    Ref00503fb0<Object016b9108> held1a0; /* +0x1a0 */
-    Object0134f620 objects1a8;           /* +0x1a8 */
-    Ref00503fb0<Object016b9108> held1c0; /* +0x1c0 */
-    Name name1c8;                        /* +0x1c8 */
-    Ref00503fb0<Object016b9108> held1d0; /* +0x1d0 */
-    Name name1d8;                        /* +0x1d8 */
-    u8 unknown1dc[0xc];
-    Ref00503fb0<Object016b9108> held1e8; /* +0x1e8 */
-    Array01343a80<Name> names1f0;        /* +0x1f0 */
-    u8 unknown208[0x30];
-    Ref00503fb0<Object016b9108> held238; /* +0x238 */
-    u8 unknown240[0x10];
+    /* +0x178: the elements at +0x188 emptied in line by the constructor
+     * (0x880091) */
+    Elements0087fe50 elements178;
+    Ref00503fb0<Object016b9108> held1a0;                /* +0x1a0 */
+    Array01343a80<Ref00503fb0<Object016b9108>> refs1a8; /* +0x1a8 */
+    Ref00503fb0<Object016b9108> held1c0;                /* +0x1c0 */
+    Record01372d20 record1c8;                           /* +0x1c8: reset by FUN_01372d20 */
+    Ref00503fb0<Object016b9108> held1e8;                /* +0x1e8 */
+    Array01343a80<Name> names1f0;                       /* +0x1f0 */
+    int unknown208;                                     /* +0x208 */
+    int unknown20c;                                     /* +0x20c */
+    int unknown210;                                     /* +0x210: -1 from the constructor */
+    bool unknown214;                                    /* +0x214 */
+    int unknown218;                                     /* +0x218 */
+    int unknown21c;                                     /* +0x21c */
+    bool unknown220;                                    /* +0x220: true from the constructor */
+    bool unknown221;                                    /* +0x221 */
+    bool unknown222;                                    /* +0x222 */
+    int unknown224;                                     /* +0x224 */
+    /* +0x228: kind 9, a colour and its intensity (the bytes 0, 0, 0, 255
+     * and 1 from the constructor) */
+    Color00c8abb0 colorSprayDebugColor;
+    bool unknown230;                                /* +0x230 */
+    Ref00503fb0<Object016b9108> MenuManagerSetting; /* +0x238 */
+    int firstPowerOnGame;                           /* +0x240: 1 from the constructor */
+    int guideProgressNumber;                        /* +0x244 */
+    int unknown248;                                 /* +0x248 */
 };
 
 #endif

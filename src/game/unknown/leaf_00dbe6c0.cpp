@@ -11,8 +11,6 @@ int FUN_00dd4dd0(lua_State *state, HksGlobal::HksCompilerSettings *settings, con
 /* derived name: the base library's "loadstring" (its entry in the table at
  * 0x16bc800): the first argument compiled as a chunk named by the second
  * (the text itself by default); on failure nil and the message */
-// NONMATCHING: after the insert's moves the base stores the top once more (`mov [rbx+0x48], rcx` before the
-// return); everything else equal
 int FUN_00dbe6c0(lua_State *state)
 {
     size_t l = 0;

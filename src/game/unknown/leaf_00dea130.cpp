@@ -7,6 +7,10 @@
 extern const char *const D_16bba30[13];
 extern const size_t D_151f030[12];
 
+/* how many weights the table holds (read by calculateScale,
+ * leaf_00dc30b0.cpp). derived name. */
+extern const int hksGcWeightCount = 12;
+
 /* The script library "havokscript"'s C function "getgcweights" (its entry in
  * the table at 0x16bc9b0, leaf_00dbeb20.cpp): a table of the collector's
  * twelve weights by name, each a number, returned as the one result. The

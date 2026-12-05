@@ -13,18 +13,13 @@ Object016aeed0::~Object016aeed0()
     arrayd0.clear();
 }
 
-/* NONMATCHING _ZN14Object016aeed0C1ERK4Name (0x844410): 25/79, the list's two ints at +0xc8/+0xcc are
- * two dword stores before the array's 16-byte clear at +0xd0 in the base; the build's MemCpyOpt
- * (tryMergingIntoMemset) takes them and the array's three fields into one 24-byte memset (`vmovups
- * [+0xc8]; mov qword [+0xd8]`), 9 bytes short. Lead: what ends the zero run between +0xcc and +0xd0.
- * Measured (round 739C, two-stage rig): the list's constructor out of line in another unit (inlined
- * only at the link) gives the same 24-byte clear: the link stage's MemCpyOpt merges the run too. The
- * scan (MemCpyOptimizer.cpp tryMergingIntoMemset) also stops where IsPointerOffset fails, i.e. where the
- * two stores' GEPs do not share one base operand. */
 /* derived name: the constructor (0x844410, called by the creator
  * FUN_00840e30): the base's constructor with its colour, group and id, then
  * the members from the list, the last four names made from "_tag_" (the
  * string copied into the table: literal false) */
+// NONMATCHING: equal but for three argument moves before the call of the base constructor 0xd68470
+// (colour, group, id: unread there, so the link drops them where the base's callers pass them; 356
+// bytes against 372). It was equal while 0xd68470 was not defined in the module; an open region question.
 Object016aeed0::Object016aeed0(const Name &name)
     : Object016c81c0(name, 0xff707070, 11, 54), ViewerMode(1), DepthTest(1), tag100("_tag_", false),
       tag104("_tag_", false), tag108("_tag_", false), tag10c("_tag_", false), unknown110(0),

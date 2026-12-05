@@ -414,7 +414,7 @@ QMFyLoqNxIg V V func ?
 QNyUWGXmXNc V V func ?
 QZP6I9ZZxpE V V func clock
 Qazy8LmXTvw V V func ftell
-RIa6GnWp+iU V V func ?
+RIa6GnWp+iU V V func strerror
 SAd0Z3wKwLA V V func tanhf
 SHlt7EhOtqA V V func ?
 SfQIZcqvvms V V func ?

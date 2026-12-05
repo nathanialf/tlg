@@ -40,24 +40,34 @@ static inline Setting00ed3380 *findSetting(Settings00ed3380 *settings,
     return 0;
 }
 
-// NONMATCHING: FUN_00ed3380 (the search equal, 35 of 87): the base copies the name with a loop (`cmp rdi, 6` after
-// each store) in each of the two arms (found, default); the build has one copy, completely unrolled (7 iterations,
-// -Rpass=loop-unroll). Lead: a copy form whose exit count the unroller cannot compute.
+/* derived name: a value copied as a name of at most seven characters, the
+ * last byte always cleared */
+static inline void copyName(char *name, const char *value) /* derived name */
+{
+    if (name)
+        name[7] = 0;
+    unsigned long length = 0;
+    for (; *value; ++value) {
+        name[length] = *value;
+        if (length++ == 6)
+            break;
+    }
+    if (length != 7)
+        name[length] = 0;
+}
+
+// NONMATCHING: FUN_00ed3380 (40 of 81, 262 bytes against 245): the loops stay rolled as in the base (the
+// pointer step makes the latch a separate block, LoopRotate rotates and the latch is the NUL test, so the unroller
+// has no trip count) and the copy is made in both arms; left: LSR keeps the count after the step (`cmp rdx, 7`,
+// the store at -1) where the base keeps the index before it (`cmp rdi, 6` in the loop and after it, the end
+// address from `lea rdx, [rdi+1]`).
 /* derived name: the value of a key (the default when the list has none)
  * copied as a name of at most seven characters */
 void FUN_00ed3380(Settings00ed3380 *settings, const char *key, const char *fallback,
                   char *name) /* derived name */
 {
-    Setting00ed3380 *setting = findSetting(settings, key);
-    const char *value = setting ? setting->value : fallback;
-    if (name)
-        name[7] = 0;
-    unsigned long length = 0;
-    while (value[length]) {
-        name[length] = value[length];
-        if (++length == 7)
-            break;
-    }
-    if (length != 7)
-        name[length] = 0;
+    if (Setting00ed3380 *setting = findSetting(settings, key))
+        copyName(name, setting->value);
+    else
+        copyName(name, fallback);
 }

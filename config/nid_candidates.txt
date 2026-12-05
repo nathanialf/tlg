@@ -954,3 +954,4 @@ fmin
 fmax
 fminf
 fmaxf
+strerror

@@ -12,6 +12,10 @@
  * members' offsets) */
 extern int HksGlobal::HksGcWeights::*const D_151f030[12];
 
+/* How many weights the table holds (12), defined with the table's other
+ * users (leaf_00dea130.cpp). derived name. */
+extern const int hksGcWeightCount;
+
 /* The weights' unit (the assertion's HKS_GC_UNIT: the total compared with
  * 510 and divided by 51). derived name. */
 #define HKS_GC_UNIT 51
@@ -19,11 +23,13 @@ extern int HksGlobal::HksGcWeights::*const D_151f030[12];
 /* calculateScale (the name from its assertion message): the weights,
  * each checked not negative, totalled; the total in units of HKS_GC_UNIT,
  * which must be at least ten */
-// NONMATCHING: the base keeps the check loop rolled (`inc rcx; add rax, 8; cmp rcx, 12; jl`, no
-// LFTR to `jne`); the build unrolls it fully (twelve loads of the table); the sum and the division equal
+/* The check loop stays rolled (`inc rcx; add rax, 8; cmp rcx, 12; jl`): the count is
+ * defined in another unit, so it is a load when this unit is optimised and unrolled, and
+ * becomes 12 only at the link, which unrolls nothing; the assertion's exit keeps the link's
+ * IndVarSimplify from rewriting the test to `jne` (cookbook 13540). */
 int HksGlobal::HksGcWeights::calculateScale() const
 {
-    for (int i = 0; i < 12; ++i) {
+    for (int i = 0; i < hksGcWeightCount; ++i) {
         if (!(this->*D_151f030[i] >= 0)) {
             printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
                    "%s() : \"%s\"\n\tat %s(%d)\n",

@@ -104,6 +104,7 @@ void srand(unsigned int seed);
  * the reciprocal 2^-30 of FUN_00dc0020) */
 int rand(void);
 #define RAND_MAX 0x3fffffff
+char *fgets(char *s, int n, FILE *stream);
 size_t fread(void *ptr, size_t size, size_t n, FILE *stream);
 size_t fwrite(const void *ptr, size_t size, size_t n, FILE *stream);
 int fseek(FILE *stream, long offset, int whence);
@@ -118,6 +119,7 @@ int fileno(FILE *stream);
 int fstat(int fd, struct stat *status);
 int mkdir(const char *path, unsigned short mode);
 int *__error(void);
+char *strerror(int error); /* NID verified as "strerror" */
 /* NID verified as "stat" (E6ao34wPw+U). */
 int stat(const char *path, struct stat *status);
 float fabsf(float x);
