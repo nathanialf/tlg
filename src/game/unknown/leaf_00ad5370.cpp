@@ -40,6 +40,8 @@ struct Machines00ad5370 { /* derived name */
 // other order (the base tests the byte at +0x14 first, then the mode; stage 1 folds them
 // into `and (mode == 2), (byte == 0)` with the goal's phi, and selection splits the `and`
 // in that order); everything else equal
+// Tried (666C): the flag a u8 compared with 0 (unchanged, 68/71); the mode tested first
+// in source (4/71, the byte no longer loaded early).
 /* FUN_00ad5370: true while the second machine moves. In mode 2 the goal is
  * state 2 itself; the row of the codes is the goal's, but for a step out of
  * states 1 and 2, the target's */

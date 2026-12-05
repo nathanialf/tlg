@@ -5,7 +5,22 @@
 
 #include "tlg_types.h"
 #include "tlg_math.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+
+/* derived names: the counted objects the arrays of references of the class
+ * below refer to, one class each (+0x258, +0x270); nothing of them
+ * is traced but their base (each array's destructor is held in line, one
+ * call site of its own) */
+class Item016c7948a : public Object016b9108 /* derived name */
+{
+};
+
+class Item016c7948b : public Object016b9108 /* derived name */
+{
+};
 
 /* derived names: the class whose vtable is at 0x16c7948
  * (config/vtables.derived.base.txt), derived from Object016b85e0: the
@@ -24,7 +39,17 @@ class Object016c7948 : public Object016b85e0 /* derived name */
     virtual ~Object016c7948();
 
   protected:
-    u8 unknown238[0x60];
+    u8 unknown238[0x20];
+
+  private:
+    /* +0x258 and +0x270: arrays of counted references; +0x288 a name, +0x290 a counted reference, released by the
+     * destructor (leaf_008227e0.cpp, the class's key function, so that unit
+     * emits the vtable) */
+    Array01343a80<Ref00503fb0<Item016c7948a>> references258;
+    Array01343a80<Ref00503fb0<Item016c7948b>> references270;
+    Name name288;
+    u8 unknown28c[0x4];
+    Ref00503fb0<Object016b9108> held290;
 };
 
 #endif

@@ -41,6 +41,9 @@ static inline void take(Pool013acf30 *pool, int index, int size)
 // left), the build `cmp r8d, eax; jle`: IndVars widens the loop's int to i64, the
 // index reaching the take is a trunc and InstCombine (getComplexity, a cast 3 against
 // a phi 4) puts the count on the left; 74 of 76, 250 bytes as the base
+// Tried (666C): take()'s body written in the loop (23/76, 216 bytes: the split's test
+// gone); in the helper the index is an Argument (3, InstCombineInternal.h:59) against the
+// count's load (4), swapped before inlining.
 /* derived name: the first free region that holds `size` (a growable one
  * grown to it with four to spare) taken; its index, -1 when none holds it
  * (the pool marked failed) */

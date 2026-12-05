@@ -1,0 +1,50 @@
+/* src/include/tlg_game_object016be610.h: the class whose vtable is at
+ * 0x16be610 (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016BE610_H
+#define TLG_GAME_OBJECT016BE610_H
+
+#include "tlg_types.h"
+#include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
+#include "tlg_game_referenced.h"
+
+/* derived names: an entry of the table at +0x8 of Object016be610, 0x18
+ * bytes (`movabs rax, 0x1800000200` in the creator: 512 buckets of 0x18
+ * bytes): the hash, the name, 8 bytes not traced, the next */
+struct Entry016be610 /* derived name */
+{
+    u32 hash;  /* +0x0 */
+    Name name; /* +0x4 */
+    u8 unknown8[0x8];
+    Entry016be610 *next; /* +0x10 */
+};
+
+/* derived names: the class whose vtable is at 0x16be610
+ * (config/vtables.derived.base.txt, stored by its creator FUN_00e992b0, where
+ * its constructor is inlined, and by its destructor FUN_00ea4cd0). 0x1058
+ * bytes (`mov edi, 0x1058` before operator new in the creator). The
+ * destructor is the class's key function (leaf_00ea4cd0.cpp), so that unit
+ * emits the vtable and the destructors. */
+class Object016be610 /* derived name */
+{
+  public:
+    /* inlined in the creator: the vptr, the table empty (its buckets and
+     * lists in one memset of 0x1010 bytes from +0x8), then everything from
+     * +0x1028 to +0x1052 zero */
+    Object016be610() : references1028(), buffer1048(0), unknown1050(0) {}
+
+    virtual ~Object016be610();
+
+    /* called by the creator on the new object (a tail call); not traced */
+    void FUN_00ea4f80(); /* derived name */
+
+  private:
+    NameTable<Entry016be610, 512> entries8; /* +0x8 */
+    /* +0x1028: four referenced objects, dropped by the destructor from the
+     * last, with no null test */
+    Referenced00eaaec0 *references1028[4];
+    u8 *buffer1048;  /* +0x1048: deleted (operator delete[]) by the destructor */
+    u16 unknown1050; /* +0x1050: 0 from the constructor; not traced */
+};
+
+#endif

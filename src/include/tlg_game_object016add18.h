@@ -10,8 +10,9 @@
  * (config/vtables.derived.base.txt, stored by FUN_007a8b20 FUN_007a8f80), 0x100 bytes
  * (`mov edi, 0x100` before operator new in its creator FUN_007a68a0),
  * derived from Object016c7880 (its constructor 0x7a8b20 first calls 0x7a7110, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
+ * class's constructor). Its constructor is not written; its fields are
+ * traced where the destructor (leaf_007a8f80.cpp, the class's key function,
+ * so that unit emits the vtable) tears them down. */
 class Object016add18 : public Object016c7880 /* derived name */
 {
   public:
@@ -19,7 +20,10 @@ class Object016add18 : public Object016c7880 /* derived name */
     virtual ~Object016add18();
 
   private:
-    u8 unknownb8[0x48];
+    u8 unknowne0[0x18];
+    /* +0xf8: handed to FUN_00c5a160 by the destructor before the node at
+     * +0xb0 is let go, then released */
+    Ref00503fb0<Object01343880> heldf8;
 };
 
 #endif

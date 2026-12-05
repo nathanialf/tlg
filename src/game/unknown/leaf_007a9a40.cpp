@@ -22,17 +22,17 @@ class Object016ade08 : public Object016c7880 /* derived name */
  * as a tail call */
 Object016add68::~Object016add68()
 {
-    unknownb0->clearUnknown68();
-    unknownb0->clearUnknown70();
-    if (unknownb0->unknown28)
-        FUN_00c5a160(unknownb0);
+    unknownb0.get()->clearUnknown68();
+    unknownb0.get()->clearUnknown70();
+    if (unknownb0.get()->unknown28)
+        FUN_00c5a160(unknownb0.get());
 }
 
 /* 0x7abcb0: the same body */
 Object016ade08::~Object016ade08()
 {
-    unknownb0->clearUnknown68();
-    unknownb0->clearUnknown70();
-    if (unknownb0->unknown28)
-        FUN_00c5a160(unknownb0);
+    unknownb0.get()->clearUnknown68();
+    unknownb0.get()->clearUnknown70();
+    if (unknownb0.get()->unknown28)
+        FUN_00c5a160(unknownb0.get());
 }

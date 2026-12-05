@@ -13,6 +13,7 @@ void FUN_00b00a70(const Name &name, Array01343a80<Object016b9108 *> *found); /* 
  * list, a table from 1; one result */
 // NONMATCHING: 115/117, 437 bytes as the base (round 618D): the loop's preheader loads the list's block before
 // the stack top in the base, the top first here (both hoisted); the TLS read is the linker's relaxation
+// Tried (666C): the element read into a local before pushInteger (43/117, registers moved).
 int FUN_007d8ca0(lua_State *state)
 {
     Name name;

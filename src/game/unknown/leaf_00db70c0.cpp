@@ -7,20 +7,18 @@ int FUN_00d9f310(const char *data, u64 length, float *number);
 
 /* derived name: whether a value is a number or a string that reads as
  * one; the call timed */
-// NONMATCHING: the base tests 4 then 3 and keeps case 3's block (`xor ecx, ecx; cmp eax, 3; jne; mov ecx,
-// 1`, 0xdb71ba); the compile sets ecx to 1 before the tests (`mov ecx, 1; ...; cmp eax, 3; je`)
 int FUN_00db70c0(lua_State *state, const HksObject *value)
 {
     HksApiTimer timer(state);
-    switch (value->type & 0xf) {
-    case 3:
-        return 1;
-    case 4: {
+    int result = 0;
+    const int type = value->type & 0xf;
+    if (type == 4) {
         const HksString *string = static_cast<const HksString *>(value->value.pointer);
         float number;
-        return FUN_00d9f310(string->data, string->lengthAndFlags & 0x3fffffffffffffff, &number) !=
-               0;
+        result =
+            FUN_00d9f310(string->data, string->lengthAndFlags & 0x3fffffffffffffff, &number) != 0;
+    } else if (type == 3) {
+        result = 1;
     }
-    }
-    return 0;
+    return result;
 }

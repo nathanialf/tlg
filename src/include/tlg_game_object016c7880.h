@@ -8,6 +8,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the component at +0xb0 of the classes below (handed to
  * FUN_00c5a160 when its node at +0x28 is set): two counted references
@@ -36,22 +37,46 @@ class Node016c7880 : public Object01343880 /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16c7880
- * (config/vtables.derived.base.txt, stored by FUN_007a7110): the node at
- * +0xb0. Its destructor 0x7a7960 (not written) and the destructors of the
- * classes over it each begin by letting the node go: its two references
- * emptied, then the node handed to FUN_00c5a160 when its pointer at +0x28 is
- * set (`cmp qword [rdi+0x28], 0` before the call at 0x7a9ba9), the node
- * read again from +0xb0 after each reference is emptied. */
+ * (config/vtables.derived.base.txt, stored by FUN_007a7110 and by its
+ * destructor FUN_007a7960): counted references at +0x38, +0x40, +0x48,
+ * +0xa8, +0xc0 and +0xd8 and the node at +0xb0, held by one more. Its
+ * destructor (leaf_007a7960.cpp) and the destructors of the classes over it
+ * each begin by letting the node go: its two references emptied, then the
+ * node handed to FUN_00c5a160 when its pointer at +0x28 is set (`cmp qword
+ * [rdi+0x28], 0` before the call at 0x7a9ba9), the node read again from
+ * +0xb0 after each reference is emptied; then the references are released,
+ * the last first. The destructor is the class's key function, so that unit
+ * emits the vtable and the destructors. */
 class Object016c7880 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object016c7880();
 
   private:
-    u8 unknown24[0x8c];
+    u8 unknown24[0x14];
+    Ref00503fb0<Object016b9108> held38; /* +0x38 */
+    Ref00503fb0<Object016b9108> held40; /* +0x40 */
 
   protected:
-    Node016c7880 *unknownb0; /* +0xb0 */
+    /* +0x48: a scene node, handed to FUN_00c57220 by Object016add18's
+     * destructor */
+    Ref00503fb0<Object016b85e0> node48;
+
+  private:
+    u8 unknown50[0x58];
+    Ref00503fb0<Object016b9108> helda8; /* +0xa8 */
+
+  protected:
+    /* +0xb0: the node each destructor of this family lets go first: its
+     * two references emptied, then the node handed to FUN_00c5a160 when its
+     * pointer at +0x28 is set */
+    Ref00503fb0<Node016c7880> unknownb0; /* +0xb0 */
+
+  private:
+    u8 unknownb8[0x8];
+    Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
+    u8 unknownc8[0x10];
+    Ref00503fb0<Object016b9108> heldd8; /* +0xd8 */
 };
 
 #endif

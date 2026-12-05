@@ -226,6 +226,8 @@ static inline bool hasFlag(u8 flag)
  * values, the object looked up again for each */
 // NONMATCHING: 243 of 249: the last test's result is a `sete` where the base
 // tests it as the others (`mov al, 1; je`, then `xor eax, eax`).
+// Tried (666C): `if (...) return true; return false;` (the same IR); a loop over a
+// static table of the four states (not unrolled: 8/249).
 bool FUN_00643f50() /* derived name */
 {
     return hasState(8) || hasState(9) || hasState(11) || hasState(12);
