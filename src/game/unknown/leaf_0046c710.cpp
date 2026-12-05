@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_valued004bc940.h"
 #include "tlg_hks_string.h"
 
 /* derived names: the script C function "SoldierMission_GetSoldierSaveData"
@@ -10,12 +11,6 @@
  * first name for a state without one) and three booleans: whether the state
  * is one of 1 to 3, and two flags of the state (1: true, false; 2 and 3:
  * false, true; any other: true, false). Returns 4. */
-
-/* a value and its name, 8 bytes (func_004bc940.cpp) */
-struct Valued004bc940 { /* derived name */
-    int value;          /* +0x0 */
-    Name name;          /* +0x4 */
-};
 
 extern Valued004bc940 D_57d8730[4];
 extern const Name D_57d8750; /* derived name: the name of a state outside the table */

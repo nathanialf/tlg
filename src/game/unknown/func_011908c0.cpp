@@ -60,6 +60,16 @@ FrameSet011908c0::FrameSet011908c0()
     frames.resize(4);
 }
 
+/* derived name: slot 0 of Object016d6270, its key function: the base holds
+ * one body for it and 64 other slots (FUN_013e7660, leaf_013e7660.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical ones of Part016d6270 and
+ * Whole016d6270 (tlg_game_object0143e060.h) */
+void Object016d6270::FUN_013e7660(const Frame016c1128 &frame)
+{
+    frame60 = frame;
+}
+
 /* FUN_01452f10: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
 Object016d6270::Object016d6270(unsigned count) : model(0), count(count)
 {

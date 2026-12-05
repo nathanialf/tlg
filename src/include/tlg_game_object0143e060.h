@@ -151,9 +151,12 @@ class Object016d6270 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d6270(unsigned count);
 
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* slot 0: the frame at +0x60 set from the argument (0x13e7660, the
+     * body 65 vtables hold); the key function, defined in func_011908c0.cpp
+     * with the constructor */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
+    virtual void FUN_0144d0a0(); /* slot 1, not written */
+    virtual void FUN_001af750(); /* slot 2, not written */
 
   private:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -208,6 +211,55 @@ class Object016d6298 : public Object016d6270 /* derived name */
     u8 unknownd0[0x20];
     Array05943280<int> arrayf0; /* +0xf0 */
     u8 unknown108[0x48];
+};
+
+/* derived names: the class whose vtable is at 0x16d6358 (five slots; stored
+ * by FUN_01175460 and FUN_01177b40), over Object016d6270: the member at
+ * +0x5b0 of Object016c18c8, its destructor held inlined (the vtable stored,
+ * the blocks at +0xd0 and +0xa8 released, then the part's). Slot 1 is its
+ * own (0x1454570); slots 3 and 4 0x1432050 and 0x1454920. */
+class Object016d6358 : public Object016d6270 /* derived name */
+{
+  public:
+    void FUN_0144d0a0();         /* slot 1, not written */
+    virtual void FUN_01432050(); /* slot 3, not written */
+    virtual void FUN_01454920(); /* slot 4, not written */
+
+  private:
+    u8 unknowna0[0x8];
+    OwnedBlock05943280 blocka8; /* +0xa8 */
+    u8 unknownb0[0x20];
+    OwnedBlock05943280 blockd0; /* +0xd0 */
+};
+
+/* derived names: a class over Object016d6270 that adds no slot, its vtable
+ * the part's constant, merged by the link stage (as Part016d5fb0): the
+ * blocks at +0xa8, +0xc8, +0xe8 and +0x100, released last first, then the
+ * part's. */
+class Part016d6270 : public Object016d6270 /* derived name */
+{
+  private:
+    u8 unknowna0[0x8];
+    OwnedBlock05943280 blocka8; /* +0xa8 */
+    u8 unknownb0[0x18];
+    OwnedBlock05943280 blockc8; /* +0xc8 */
+    u8 unknownd0[0x18];
+    OwnedBlock05943280 blocke8; /* +0xe8 */
+    u8 unknownf0[0x10];
+    OwnedBlock05943280 block100; /* +0x100 */
+};
+
+/* derived names: the member at +0x1b30 of Object016c18c8: a class over
+ * Part016d6270 that adds no slot either (FUN_01177b40 stores 0x16d6280 at
+ * +0x1b30 three times: this class's vtable, Part016d6270's and the part's,
+ * one merged constant). Its destructor is held inlined: the frame sets at
+ * +0x1a0 (`lea rax, [rax+rax*2]` over the count at +0x1a8, then the block),
+ * then Part016d6270's. */
+class Whole016d6270 : public Part016d6270 /* derived name */
+{
+  private:
+    u8 unknown108[0x98];
+    Array01343a80<FrameSet00fda5c0> sets1a0; /* +0x1a0 */
 };
 
 /* derived names: the class whose vtable is at 0x16d6408 (the row of
@@ -291,9 +343,12 @@ class Object016d65f0 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d65f0(unsigned count);
 
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* slot 0: the frame at +0x60 set from the argument (0x13e7660, the
+     * body 65 vtables hold); the key function, defined in func_011c9570.cpp
+     * with the constructor */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
+    virtual void FUN_014695e0(); /* slot 1, not written */
+    virtual void FUN_001af750(); /* slot 2, not written */
 
   private:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -348,6 +403,66 @@ class Object016d6618 : public Object016d65f0 /* derived name */
     u8 unknownd0[0x20];
     Array05943280<int> arrayf0; /* +0xf0 */
     u8 unknown108[0x48];
+};
+
+/* derived names: the class whose vtable is at 0x16d65a8 (seven slots: slot 3
+ * is FUN_01471260 and slot 4 FUN_01471440; stored by FUN_01467d60, its
+ * constructor in func_011c9570.cpp, and FUN_011be310), over Object016d65f0:
+ * that file's Object016d5668 (func_0108cf60.cpp); the members at +0xc40 and
+ * +0xe50 of Object016c1a48, its destructor held inlined there (the vtable
+ * stored, the block of the zero vectors at +0xb8 and the vector sets at
+ * +0xa0 released, then the part's). The slots are not traced. */
+class Object016d65a8 : public Object016d65f0 /* derived name */
+{
+  public:
+    Object016d65a8();
+
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; not traced */
+
+  private:
+    int unknown9c;                               /* +0x9c: in the base's tail padding */
+    Array01343a80<VectorSet01404660> vectorSets; /* +0xa0: five */
+    Array01343a80<ZeroVector013ef6b0> vectorsb8; /* +0xb8: five */
+    Vec4 unknownd0;                              /* +0xd0: ones */
+    Frame016c1128 framese0[4];                   /* +0xe0 */
+};
+
+/* derived names: a class over Object016d65f0 that adds no slot, its vtable
+ * the part's constant, merged by the link stage (as Part016d5fb0): the
+ * blocks at +0xa8, +0xc8, +0xe8 and +0x100, released last first, then the
+ * part's. */
+class Part016d65f0 : public Object016d65f0 /* derived name */
+{
+  private:
+    u8 unknowna0[0x8];
+    OwnedBlock05943280 blocka8; /* +0xa8 */
+    u8 unknownb0[0x18];
+    OwnedBlock05943280 blockc8; /* +0xc8 */
+    u8 unknownd0[0x18];
+    OwnedBlock05943280 blocke8; /* +0xe8 */
+    u8 unknownf0[0x10];
+    OwnedBlock05943280 block100; /* +0x100 */
+};
+
+/* derived names: the member at +0x430 of Object016c1a48: a class over
+ * Part016d65f0 that adds no slot either (FUN_011be310 stores 0x16d6600 at
+ * +0x430 three times: this class's vtable, Part016d65f0's and the part's,
+ * one merged constant). Its destructor is held inlined: the blocks at
+ * +0x1f0, +0x1d8, +0x1c0 and +0x1a8, then Part016d65f0's. */
+class Whole016d65f0 : public Part016d65f0 /* derived name */
+{
+  private:
+    u8 unknown108[0xa0];
+    OwnedBlock05943280 block1a8; /* +0x1a8 */
+    u8 unknown1b0[0x10];
+    OwnedBlock05943280 block1c0; /* +0x1c0 */
+    u8 unknown1c8[0x10];
+    OwnedBlock05943280 block1d8; /* +0x1d8 */
+    u8 unknown1e0[0x10];
+    OwnedBlock05943280 block1f0; /* +0x1f0 */
 };
 
 #endif

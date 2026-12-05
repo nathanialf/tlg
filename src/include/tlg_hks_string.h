@@ -140,4 +140,28 @@ inline void pushString(lua_State *state, const char *string)
     }
 }
 
+/* derived name: the value of a table under a key, both passed by value
+ * (FUN_00db8210, its body not written; tlg_lua_bindings.h's declaration) */
+HksObject FUN_00db8210(lua_State *state, HksObject table, HksObject key);
+
+/* hksi_lua_getfield (the name from its assertion message), inlined: the
+ * value of the table at an index under a string key pushed; the table read
+ * before the key is pushed */
+inline void hksi_lua_getfield(lua_State *s, int index, const char *k)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xb238a, "s != NULL", "hksi_lua_getfield",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1104);
+        __builtin_trap();
+    }
+    const HksObject table = *indexToHksObjectFast(s, index);
+    pushString(s, k);
+    const HksObject field = FUN_00db8210(s, table, s->top[-1]);
+    HksObject *top = s->top - 1;
+    *top = field;
+    s->top = top + 1;
+}
+
 #endif

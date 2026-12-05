@@ -19,16 +19,6 @@ static inline int next(lua_State *s, int argument)
     return 1;
 }
 
-/* derived name: Lua's lua_tonumber, inlined: the number at an index, 0
- * outside the frame */
-static inline float numberAt(lua_State *s, int index)
-{
-    HksObject *value;
-    if (indexToHksObjectSafe(s, index, &value))
-        return 0;
-    return FUN_00db6f40(s, value);
-}
-
 /* The script table library's "maxn" (its table at 0x16bd100, name and
  * function in turn): the largest number among its table argument's keys, 0
  * for none; one result. */

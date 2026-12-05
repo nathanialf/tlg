@@ -49,6 +49,16 @@ struct FrameEntry011c9570 : FrameEntry013fb310 { /* derived name */
 /* FUN_01467c60 */
 template void Array05943280<FrameEntry011c9570>::resize(unsigned);
 
+/* derived name: slot 0 of Object016d65f0, its key function: the base holds
+ * one body for it and 64 other slots (FUN_013e7660, leaf_013e7660.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical ones of Part016d65f0 and
+ * Whole016d65f0 (tlg_game_object0143e060.h) */
+void Object016d65f0::FUN_013e7660(const Frame016c1128 &frame)
+{
+    frame60 = frame;
+}
+
 /* FUN_0146dae0: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
 Object016d65f0::Object016d65f0(unsigned count) : model(0), count(count)
 {
@@ -91,27 +101,6 @@ void FUN_01471260(VectorPoser01404660 *self, FadeModel013d4610 *model, int value
             self->vectorSets.at(i).vectors.at(k) = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
     }
 }
-
-/* derived names: the class whose vtable is at 0x16d65a8 (seven slots: slot 3
- * is FUN_01471260 and slot 4 FUN_01471440), over Object016d65f0: this file's
- * Object016d5668 (func_0108cf60.cpp). The slots are not traced. */
-class Object016d65a8 : public Object016d65f0 /* derived name */
-{
-  public:
-    Object016d65a8();
-
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-
-  private:
-    int unknown9c;                               /* +0x9c: in the base's tail padding */
-    Array01343a80<VectorSet01404660> vectorSets; /* +0xa0: five */
-    Array01343a80<ZeroVector013ef6b0> vectorsb8; /* +0xb8: five */
-    Vec4 unknownd0;                              /* +0xd0: ones */
-    Frame016c1128 framese0[4];                   /* +0xe0 */
-};
 
 /* FUN_01467d60: the vector sets' array made five long through its resize
  * (FUN_0108d540), the zero vectors' in line */

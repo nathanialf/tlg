@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_libc.h"
+#include "tlg_game_object016abd90.h"
 
 /* derived names: a text split at its blanks in a copy of its own: up to 32
  * words, each ended by a zero written over the blank after it (FUN_00616d40
@@ -40,25 +41,13 @@ struct Words00616d40 /* derived name */
     int count;       /* +0x500 */
 };
 
-/* derived names: a class whose destructor does nothing, the vtable at
- * 0x16abd90 (stored by FUN_006151c0): slot 0 the complete destructor, slot 1
- * the deleting one (operator delete of the object), slot 2 FUN_00616d40. */
-class Object00616f30 /* derived name */
-{
-  public:
-    virtual ~Object00616f30();
-
-    /* whether a text has more than one word (derived name) */
-    virtual bool slot2(const char *text);
-};
-
-Object00616f30::~Object00616f30() {}
+Object016abd90::~Object016abd90() {}
 
 // NONMATCHING: FUN_00616d40 22/74: the word's scan tests the end and the blank as one
 // `(c | 0x20) == 0x20`; the base keeps the two exits and carries the character to the loop's
 // test (`mov al, 0x20` on a blank), its load at the top replaced by the scan's (if/else, a
 // `continue` on the blank and the count test in either place give one IR)
-bool Object00616f30::slot2(const char *text)
+bool Object016abd90::slot2(const char *text)
 {
     Words00616d40 words;
     if (!text)

@@ -56,6 +56,10 @@ struct HksGlobal {
         int traverseWeakTable;
         int freeChunk;
         int sweepTraverse;
+
+        /* calculateScale (the name from its assertion message;
+         * leaf_00dc30b0.cpp) */
+        int calculateScale() const;
     } gcWeights;
 
     u8 unknown94[0x24];
@@ -1155,6 +1159,7 @@ size_t FUN_00d96ff0(lua_State *state, const HksObject *value);
 #define LUA_REGISTRYINDEX (-10000)
 #define LUA_ENVIRONINDEX (-10001)
 #define LUA_GLOBALSINDEX (-10002)
+#define lua_upvalueindex(i) (LUA_GLOBALSINDEX - (i))
 
 /* indexToHksObjectSafe (the name from its assertion message), inlined:
  * whether an index reaches a value, and the value: an argument (from 1) or
@@ -1349,6 +1354,229 @@ inline void hksi_lua_pushvalue(lua_State *s, int index)
     s->top = top + 1;
 }
 
+/* derived name: Lua's lua_rawgeti by its arguments: the value of a table
+ * (or a structure) under an integer key written to `value`, timed as an
+ * API call (FUN_00db8860, its body not written) */
+void FUN_00db8860(lua_State *state, const HksObject *table, int n, HksObject *value);
+
+/* hksi_lua_rawgeti (the name from its assertion message), inlined: the
+ * value under the integer key n of the table at an index pushed */
+inline void hksi_lua_rawgeti(lua_State *s, int index, int n)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x600f238a, "s != NULL", "hksi_lua_rawgeti",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1291);
+        __builtin_trap();
+    }
+    const HksObject *table = indexToHksObjectFast(s, index);
+    HksObject *top = s->top;
+    FUN_00db8860(s, table, n, top);
+    s->top = top + 1;
+}
+
+/* derived name: Lua's lua_rawseti by its arguments: a table's (or a
+ * structure's) value under an integer key set (FUN_00db8c70, its body not
+ * written) */
+void FUN_00db8c70(lua_State *state, const HksObject *table, int n, HksObject *value);
+
+/* hksi_lua_rawseti (the name from its assertion message), inlined: the
+ * stack's top value stored under the integer key n of the table at an
+ * index, then popped */
+inline void hksi_lua_rawseti(lua_State *s, int index, int n)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x800f238a, "s != NULL", "hksi_lua_rawseti",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1326);
+        __builtin_trap();
+    }
+    const HksObject *table = indexToHksObjectFast(s, index);
+    FUN_00db8c70(s, table, n, s->top - 1);
+    --s->top;
+}
+
+/* hksi_luaL_checkstack (the name from its assertion message), inlined:
+ * room made for sz more values (the message is not used) */
+inline void hksi_luaL_checkstack(lua_State *s, int sz, const char *msg)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x1f99d4a2, "s != NULL", "hksi_luaL_checkstack",
+               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 389);
+        __builtin_trap();
+    }
+    hksi_lua_checkstack(s, sz);
+}
+
+/* Lua's lua_tolstring, inlined: the string at an index and its length,
+ * null (the length untouched) when the index reaches no value */
+inline const char *toLString(lua_State *s, int index, size_t *length) /* derived name */
+{
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return 0;
+    return FUN_00db6b20(s, value, length);
+}
+
+/* hks_obj_rawset (the name from its assertion message; leaf_00db8af0.cpp) */
+void FUN_00db8af0(lua_State *state, const HksObject *tbl, const HksObject *key,
+                  const HksObject *value);
+
+/* hksi_lua_rawset (the name from its assertion message), inlined (its
+ * out-of-line copy FUN_013bd9a0): the table at an index gets, raw, the
+ * value on the stack's top under the key below it, and both are popped */
+inline void hksi_lua_rawset(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x700f238a, "s != NULL", "hksi_lua_rawset",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1308);
+        __builtin_trap();
+    }
+    const HksObject *table = indexToHksObjectFast(s, index);
+    HksObject *top = s->top;
+    FUN_00db8af0(s, table, top - 2, top - 1);
+    s->top -= 2;
+}
+
+/* derived name: Lua's lua_replace without its check: the stack's top
+ * value moved to an index below the top (negative), the top popped */
+inline void replaceTop(lua_State *state, int index)
+{
+    HksObject *top = state->top;
+    top[index] = top[-1];
+    state->top = top - 1;
+}
+
+/* Lua's lua_isnumber and lua_tonumber, inlined: whether the value at an
+ * index holds a number (nil read as none before the call), and its number,
+ * 0 when the index reaches nothing. derived names. */
+inline int isNumberAt(lua_State *s, int index)
+{
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return 0;
+    if ((value->type & 0xf) == 0)
+        return 0;
+    return FUN_00db70c0(s, value);
+}
+
+inline float numberAt(lua_State *s, int index)
+{
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return 0;
+    return FUN_00db6f40(s, value);
+}
+
+/* derived name: Lua's lua_pushlightuserdata: a light userdata (tag 2) pushed */
+inline void pushLightUserdata(lua_State *state, void *pointer)
+{
+    HksObject *top = state->top;
+    top->value.pointer = pointer;
+    top->type = 2;
+    state->top = top + 1;
+}
+
+/* hksi_lua_rawget (the name from its assertion message), inlined: the
+ * stack's top key replaced by the value of the table at an index under it */
+inline void hksi_lua_rawget(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x500f238a, "s != NULL", "hksi_lua_rawget",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1276);
+        __builtin_trap();
+    }
+    const HksObject *table = indexToHksObjectFast(s, index);
+    HksObject *key = s->top - 1;
+    FUN_00db8650(s, table, key, key);
+}
+
+/* derived name: Lua's lua_topointer over the value at an index, read with
+ * no test when the index reaches nothing (the value made null) */
+inline void *toPointer(lua_State *s, int index)
+{
+    HksObject *value;
+    indexToHksObjectSafe(s, index, &value);
+    switch (value->type & 0xf) {
+    case 5:
+    case 8:
+    case 9:
+    case 10:
+    case 12:
+        return value->value.pointer;
+    case 2:
+        return value->value.pointer;
+    case 7:
+        return static_cast<HksUserdata *>(value->value.pointer) + 1;
+    default:
+        return 0;
+    }
+}
+
+/* hksi_lua_settable (the name from its assertion message), inlined: the
+ * table at an index given the stack's top value under the key below it,
+ * both popped */
+inline void hksi_lua_settable(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x400f238a, "s != NULL", "hksi_lua_settable",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1258);
+        __builtin_trap();
+    }
+    HksObject *table = indexToHksObjectFast(s, index);
+    HksObject *top = s->top;
+    FUN_00db84e0(s, table, top - 2, top - 1);
+    s->top -= 2;
+}
+
+/* derived names: the io library's file as its userdata holds it (a pointer
+ * to this record, whose first word is the C stream: FUN_00de80e0 flushes
+ * it), and Lua's getiofile: the library's default file in a slot of its
+ * environment (1 input, 2 output) pushed and read back from the stack's top
+ * as a userdata (a light one as it is, a full one's value past its block),
+ * the value at the top made null outside the frame and read with no test */
+struct HksIoFile {
+    FILE *file;
+};
+
+inline void *userdataOf(const HksObject *value) /* derived name */
+{
+    const int type = value->type & 0xf;
+    if (type == 7)
+        return static_cast<HksUserdata *>(value->value.pointer) + 1;
+    if (type == 2)
+        return value->value.pointer;
+    return 0;
+}
+
+inline HksIoFile *getIoFile(lua_State *s, int slot) /* derived name */
+{
+    hksi_lua_rawgeti(s, LUA_ENVIRONINDEX, slot);
+    HksObject *object;
+    indexToHksObjectSafe(s, -1, &object);
+    return *static_cast<HksIoFile **>(userdataOf(object));
+}
+
+/* derived name: Lua's lua_touserdata: the userdata at an index (userdataOf),
+ * null when the index reaches nothing */
+inline void *toUserdataAt(lua_State *s, int index)
+{
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return 0;
+    return userdataOf(value);
+}
+
 /* derived names: the head every collected object starts with, its low bit
  * the collector's mark, and the marking of a value's object (FUN_00dc6090,
  * its body not written) */
@@ -1407,10 +1635,14 @@ inline int typeAt(lua_State *s, int index) /* derived name */
 
 /* hksi_lua_type by its arguments (Lua's lua_type; the name from an
  * assertion's text: FUN_00db6800), inlined: the type at an index, the two
- * kinds of function (9, 10) read as 6 */
+ * kinds of function (9, 10) read as 6 before the outside case's -1 joins
+ * it (FUN_00deff10: the -1 threaded straight to its caller's last test) */
 inline int hksi_lua_type(lua_State *s, int index)
 {
-    const int type = typeAt(s, index);
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return -1;
+    const int type = value->type & 0xf;
     return type == 9 || type == 10 ? 6 : type;
 }
 
