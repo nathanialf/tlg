@@ -312,8 +312,10 @@ unsigned FUN_00db9aa0(HksTable *table);
  * slot's name and its index among the structure's words (FUN_00db8650) */
 struct HksStructSlot {
     HksString *name;
-    u8 unknown8[0x9];
-    u8 index; /* +0x11 */
+    u8 unknown8[0x4];
+    int unknownC; /* +0xc, derived name: the slot is skipped by next unless 0 (FUN_00db99b0) */
+    u8 position;  /* +0x10, derived name: its own place among the slots (FUN_00db99b0) */
+    u8 index;     /* +0x11 */
     u8 unknown12[0x6];
 };
 
@@ -382,6 +384,12 @@ inline HksObject structureGet(const HksStruct *structure, const HksObject *key)
     }
     return value;
 }
+
+/* derived names: a structure's metamethod for an event (FUN_00dc74e0, the
+ * named slot's word, else its table's value under the global's key) and
+ * Lua's luaT_gettmbyobj, an object's metamethod (FUN_00ddc390) */
+HksObject FUN_00dc74e0(HksGlobal *global, const HksStruct *structure, int event);
+HksObject FUN_00ddc390(lua_State *state, const HksObject object, int event);
 
 /* One entry of a library's table of C functions, a name and its function,
  * the table ending in a null entry (the tables at 0x16bc8b0 to 0x16bd100 that

@@ -31,7 +31,7 @@ void FUN_00d9e620(LexState00d9eb40 *lex, int sep, int string) /* derived name */
     for (;;) {
         if (lex->ended) {
             lex->reporter->slot2(string ? "unfinished long string" : "unfinished long comment",
-                                 ReportCode00d9eb40(0x400024));
+                                 Token00d9eb40(0x400024));
             return;
         }
         const char c = peek(lex);
@@ -57,8 +57,7 @@ void FUN_00d9e620(LexState00d9eb40 *lex, int sep, int string) /* derived name */
         case '[':
             if (skipSep(lex) == sep) {
                 if (sep == 0)
-                    lex->reporter->slot2("nesting of [[...]] is deprecated",
-                                         ReportCode00d9eb40('['));
+                    lex->reporter->slot2("nesting of [[...]] is deprecated", Token00d9eb40('['));
                 saveAndNext(lex);
             }
             break;

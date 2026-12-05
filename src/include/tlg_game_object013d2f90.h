@@ -16,7 +16,7 @@
 class Base013d2f90 /* derived name */
 {
   protected:
-    explicit Base013d2f90(Array01343a80<u32> *values);
+    explicit Base013d2f90(Array01343a80<u32> *values) : current(values), unknown10(0) {}
 
     Array01343a80<u32> *current; /* +0x8: the array at +0x18 */
     int unknown10;               /* +0x10 */

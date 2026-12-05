@@ -3,6 +3,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3908.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016beeb0.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -234,4 +235,29 @@ void FUN_013d0160(BoneMarks013d0160 *self, int index, u8 bits) /* derived name *
     for (s16 child = data->bones[index]->firstChild; child != -1;
          child = data->bones[child]->nextSibling)
         FUN_013d0160(self, child, 7);
+}
+
+/* derived name: the name the object is made under (11 characters) */
+extern const char D_15c50f0[12];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_00f2b750): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, then the name set and the pointers
+ * after it cleared (FUN_00f6f220's form) */
+Object016beeb0::Object016beeb0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(0), unknown1c8(0),
+      unknown1cc(1.0f), unknown1d0(1.0f), unknown1d4(1), unknown1d8(1), unknown1dc(0.3f),
+      unknown1e0(0.4f), unknown1e4(0.6f), unknown1e8(0.8f), unknown1ec(1.0f), unknown1f0(40.0f),
+      unknown1f4(0), unknown1f8(0), unknown1fc(0), unknown200(0), unknown204(0), unknown208(0),
+      unknown20c(0), count288(4), unknown300(1), unknown304(0)
+{
+    unknown214 = false;
+    unknown218 = -1;
+    unknown21c = -1;
+    active220 = 0;
+    unknown224 = 0;
+    name210 = Name(D_15c50f0, false);
+    registry = 0;
+    unknown240 = 0;
+    unknown248 = 0;
 }

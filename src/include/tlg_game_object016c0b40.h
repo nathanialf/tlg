@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016C0B40_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
@@ -36,32 +37,50 @@ struct Owner01006120 { /* derived name */
 class Object016c0b40 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    /* FUN_01005ce0 (func_01015800.cpp, the unit whose VECTOR_W it reads) */
+    Object016c0b40(const Name &name);
+
     virtual ~Object016c0b40();
 
   private:
-    u8 unknown194[0x24]; /* +0x194: in the tail padding of Object013cd320; not traced */
+    u8 unknown194
+        [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
+
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: a counted reference */
 
   private:
-    OwnedBlock05943280 block1c0; /* +0x1c0: a block released by the destructor */
-    u8 unknown1c8[0x34];
-    Name name1fc; /* +0x1fc: released by the destructor */
-    u8 unknown200[0xc];
-    int active20c; /* +0x20c: cleared by the destructor where it is set */
-    u8 unknown210[0x8];
+    Array01343a80<u8> array1c0; /* +0x1c0: the elements not traced */
+    int unknown1d8;             /* +0x1d8: zero from the constructor; not traced */
+    int unknown1dc;             /* +0x1dc: zero from the constructor; not traced */
+    float unknown1e0[6];        /* +0x1e0: 1.0 each from the constructor; not traced */
+    int unknown1f8;             /* +0x1f8: zero from the constructor; not traced */
+    Name name1fc;               /* +0x1fc: set by the constructor, released by the destructor */
+    bool unknown200;            /* +0x200: false from the constructor; not traced */
+    int unknown204;             /* +0x204: -1 from the constructor; not traced */
+    int unknown208;             /* +0x208: -1 from the constructor; not traced */
+    int active20c;              /* +0x20c: cleared by the destructor where it is set */
+    int unknown210;             /* +0x210: zero from the constructor; not traced */
     Registry00f516f0 *registry; /* +0x218: the array this object is entered in, or null */
     Owner01006120
         *owner220; /* +0x220: the object whose references are emptied while this one is active */
     AtomicRef0045c470<Object016b9108> held; /* +0x228: a counted reference */
-    u8 unknown230[0x20];
-    Array05943280<Element0101ece0> array250; /* +0x250: an array of named elements */
+    void *unknown230;                       /* +0x230: null from the constructor; not traced */
+    void *unknown238;                       /* +0x238: null from the constructor; not traced */
+    u8 unknown240[0x10];
+    Array01343a80<Element0101ece0> array250; /* +0x250: an array of named elements */
     u8 unknown268[0x10];
-    OwnedBlock05943280 block278; /* +0x278: a block released by the destructor */
-    u8 unknown280[0x10];
+    Array01343a80<u8> array278; /* +0x278: the elements not traced */
     Released0101ece0
         *object290; /* +0x290: released through its slot 3 while the object is active */
-    u8 unknown298[0x70];
+    u8 unknown298[0x8];
+    Vec4 unknown2a0; /* +0x2a0: zero from the constructor; not traced */
+    u8 unknown2b0[0x10];
+    Vec4 unknown2c0; /* +0x2c0: VECTOR_W from the constructor; not traced */
+    u8 unknown2d0[0x10];
+    Vec4 unknown2e0; /* +0x2e0: zero from the constructor; not traced */
+    Vec4 unknown2f0; /* +0x2f0: VECTOR_W from the constructor; not traced */
+    u8 unknown300[0x8];
     Object013ef2e0 part308; /* +0x308: a member whose destructor is inlined (FUN_013ef2e0) */
 };
 

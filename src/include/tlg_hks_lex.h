@@ -17,16 +17,25 @@ struct Buffer00d9e3b0 {      /* derived name */
     size_t size;             /* +0x18 */
 };
 
-/* derived names: the code a message is reported with (0x400024 for the
- * line count's), 16 bytes on the frame (`sub rsp, 0x20` with the size's
- * word); the rest is not written here */
-struct ReportCode00d9eb40 { /* derived name */
+/* derived names: a token of the lexer as Lua's Token: its code (a
+ * character, or a reserved word from 0x400001, 0x400022 a name, 0x400023 a
+ * string, 0x400024 the end of the input) and its value (a name's or a
+ * string's text, a number), 16 bytes; FUN_00d9d470 returns one in rax:rdx
+ * (the word after the code is padding: `mov [rbx+0x60], eax`). The lexer's
+ * reporter takes one with a message (0x400024 for the line count's) */
+struct ScriptString016bb0c0;
 
-    explicit ReportCode00d9eb40(int code_) : code(code_) {}
+struct Token00d9eb40 { /* derived name */
 
-    int code;
-    int unknown4;   /* not written here */
-    void *unknown8; /* not written here */
+    explicit Token00d9eb40(int token_) : token(token_) {}
+
+    int token;
+
+    union {
+        float number;                 /* +0x8 */
+        ScriptString016bb0c0 *string; /* +0x8 */
+        u64 integer;                  /* +0x8: an integer literal's (FUN_00da2eb0) */
+    };
 };
 
 /* derived names: the reporter the script lexer holds at +0x88; slot 2
@@ -36,7 +45,7 @@ class Reporter00d9eb40 /* derived name */
   public:
     virtual void slot0(); /* derived name; not traced */
     virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(const char *message, const ReportCode00d9eb40 &code); /* derived name */
+    virtual void slot2(const char *message, const Token00d9eb40 &token); /* derived name */
 };
 
 /* derived names: the script lexer's state as Lua's LexState and its input
@@ -57,9 +66,18 @@ struct LexState00d9eb40 { /* derived name */
     u8 current;                                                      /* +0x54 */
     u8 previous;                                                     /* +0x55 */
     u8 unknown56[0x2];
-    unsigned lineNumber; /* +0x58 */
-    u8 unknown5c[0x2c];
+    unsigned lineNumber;     /* +0x58 */
+    unsigned lastLine;       /* +0x5c: the line of the token before */
+    Token00d9eb40 token;     /* +0x60: the current token */
+    Token00d9eb40 lookahead; /* +0x70: 0x400024 when none */
+    u8 unknown80[0x8];
     Reporter00d9eb40 *reporter; /* +0x88 */
+
+    /* derived name: the current token */
+    const Token00d9eb40 &currentToken() const
+    {
+        return token;
+    }
 };
 
 /* derived name: appends a character to the buffer (leaf_00d9e3b0.cpp) */
@@ -112,7 +130,30 @@ static inline void saveAndNext(LexState00d9eb40 *lex)
     const char c = lex->current;
     advance(lex);
     if (!FUN_00d9e3b0(&lex->buffer, c))
-        lex->reporter->slot2("lexical element too long", ReportCode00d9eb40(0));
+        lex->reporter->slot2("lexical element too long", Token00d9eb40(0));
+}
+
+/* derived name: Lua's llex, the next token read from the input (not
+ * written) */
+Token00d9eb40 FUN_00d9d470(LexState00d9eb40 *lex);
+
+/* derived name: Lua's luaX_next: the token looked ahead taken when there
+ * is one, else the next one read */
+static inline void nextToken(LexState00d9eb40 *lex)
+{
+    lex->lastLine = lex->lineNumber;
+    if (lex->lookahead.token != 0x400024) {
+        lex->token = lex->lookahead;
+        lex->lookahead = Token00d9eb40(0x400024);
+    } else {
+        lex->token = FUN_00d9d470(lex);
+    }
+}
+
+/* derived name: Lua's luaX_lookahead */
+static inline void lookAhead(LexState00d9eb40 *lex)
+{
+    lex->lookahead = FUN_00d9d470(lex);
 }
 
 #endif

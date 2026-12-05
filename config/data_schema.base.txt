@@ -217,3 +217,4 @@ D_1524870 float 10 src/include/tlg_types.h
 D_15248a0 float 10 src/include/tlg_types.h
 D_15256a0 SmallFloatFormat01329790 17 src/include/tlg_game_smallfloat.h
 D_16c2a90 NamedSlot016c2a90 5 src/include/tlg_game_namedslot016c2a90.h
+D_151f010 OperatorPriority00da2eb0 15 src/include/tlg_hks_parser.h

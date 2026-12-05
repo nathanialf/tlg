@@ -188,7 +188,7 @@ void FUN_00db1710(Compiler00dacb80 *self, int list, int target, int reg,
                   int defaultTarget); /* derived name */
 int FUN_00db1f70(Compiler00dacb80 *self, Expression00dacb80 *expression,
                  int condition);                  /* derived name */
-u8 *FUN_00db1e60(Compiler00dacb80 *self, int pc); /* derived name */
+u8 *FUN_00db1e60(Compiler00dacb80 *self, u32 pc); /* derived name */
 
 /* derived name: the word of the instruction at pc */
 static inline u32 *instruction(FuncState00dacb80 *fs, u32 pc)
@@ -487,4 +487,52 @@ void FUN_00daf910(Compiler00dacb80 *self) /* derived name */
                      self->reporter->slot6());
     *self->funcState->unknownc20 = loop->unknown4;
     patchList(self, loop->numeric ? end : codeJump(self), loop->unknown8 + 1);
+}
+
+/* derived name: Lua's testTMode by the opcodes: whether an instruction is
+ * a test, the jump after it taken by its result */
+static inline int testMode(u32 op)
+{
+    switch (op) {
+    case 1:
+    case 4:
+    case 5:
+    case 14:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 61:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* derived name: Lua's getjumpcontrol: the instruction that decides the
+ * jump at pc, the test before it if there is one, else the jump itself (its
+ * first byte, the A that invertjump flips) */
+/* derived name: the instruction at pc of the function being compiled, as
+ * instruction() finds it with its slot and page taken first */
+static inline u32 *instructionAt(Compiler00dacb80 *self, u32 pc)
+{
+    const u32 slot = pc & 0xff;
+    const u32 pageIndex = pc >> 8;
+    FuncState00dacb80 *fs = self->funcState;
+    if (fs->pc >> 8 == pageIndex)
+        return &fs->currentPage->code[slot];
+    CodePage00dacb80 *page = fs->firstPage;
+    for (u32 i = 0; i < pageIndex; ++i)
+        page = page->next;
+    return &page->code[slot];
+}
+
+// NONMATCHING: the test opcodes' bitmap: the base indexes it from opcode 1 and computes the bit
+// before the range check (`shr rdi, cl; and edi, 1; cmp ecx, 0x3c; ja; test rdi, rdi`); this build
+// indexes from 0 and tests after it (`bt`); the walks' registers follow
+u8 *FUN_00db1e60(Compiler00dacb80 *self, u32 pc)
+{
+    if (pc >= 1 && testMode(*instructionAt(self, pc - 1) >> 25))
+        return reinterpret_cast<u8 *>(instructionAt(self, pc - 1));
+    return reinterpret_cast<u8 *>(instructionAt(self, pc));
 }

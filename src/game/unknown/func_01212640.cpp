@@ -3,6 +3,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d68e8.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016c1cd0.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -193,4 +194,31 @@ void Object016c1dc8::reset()
 void Object016c1dc8::clearPairs()
 {
     unknown1a0.clear();
+}
+
+/* derived names: the string the Name at +0x210 is made from (68
+ * characters) and the name the object is made under (15) */
+extern const char D_15c9060[69];
+extern const char D_15c90a5[16];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_011f72a0): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, then the name set and the pointers
+ * after it cleared (FUN_00f6f220's form) */
+Object016c1cd0::Object016c1cd0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(0), unknown1c8(0),
+      unknown1cc(1.0f), unknown1d0(1.0f), unknown1d4(1), unknown1d8(1), unknown1dc(0.3f),
+      unknown1e0(0.4f), unknown1e4(0.6f), unknown1e8(0.8f), unknown1ec(1.0f), unknown1f0(45.0f),
+      unknown1f4(0), unknown1f8(0), unknown1fc(0), unknown200(0), unknown204(0), unknown208(0),
+      unknown20c(0), name210(D_15c9060, false), unknown214(40), count288(4)
+{
+    unknown21c = false;
+    unknown220 = -1;
+    unknown224 = -1;
+    active228 = 0;
+    unknown22c = 0;
+    name218 = Name(D_15c90a5, false);
+    registry = 0;
+    unknown248 = 0;
+    unknown250 = 0;
 }

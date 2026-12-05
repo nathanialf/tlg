@@ -6,6 +6,7 @@
 #include "tlg_game_object016d7510.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016c25a0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_axes01000aa0.h"
@@ -259,4 +260,29 @@ void FUN_01482a60(Object016d7888 *self) /* derived name */
 Axes01000aa0 Object01481650::slot2() const
 {
     return Axes01000aa0::make();
+}
+
+/* derived name: the name the object is made under (13 characters) */
+extern const char D_15c9c79[14];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_0124e680): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, then the name set and the pointers
+ * after it cleared (FUN_00f6f220's form) */
+// NONMATCHING: 163/167; the thirteen floats from +0x1e4 vectorized as 8 + 4 + 1 from +0x1e4, the base 4 + 8 + 1 (an xmm at +0x1e4, a ymm at +0x1f4: two SLP store chains, the first four not linked to the rest)
+Object016c25a0::Object016c25a0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1e4(1.0f), unknown1e8(1.0f),
+      unknown1ec(1.0f), unknown1f0(45.0f), unknown1f4(90.0f), unknown1f8(120.0f), unknown1fc(45.0f),
+      unknown200(45.0f), unknown204(0.0f), unknown208(20.0f), unknown20c(40.0f), unknown210(45.0f),
+      unknown214(45.0f), unknown218(0), unknown21c(0), unknown220(0)
+{
+    unknown228 = false;
+    unknown22c = -1;
+    unknown230 = -1;
+    active234 = 0;
+    unknown238 = 0;
+    name224 = Name(D_15c9c79, false);
+    registry = 0;
+    unknown258 = 0;
+    unknown260 = 0;
 }

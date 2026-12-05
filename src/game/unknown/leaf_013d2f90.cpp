@@ -6,8 +6,6 @@
  * the array at +0x18 (its block, tlg_game_block.h). The destructor is
  * the class's key function, so this file emits the vtable; the deleting one
  * is the compiler's. The class is in tlg_game_object013d2f90.h. */
-Base013d2f90::Base013d2f90(Array01343a80<u32> *values) : current(values), unknown10(0) {}
-
 void Object013d2f90::zeroValues()
 {
     values18.resize(36);

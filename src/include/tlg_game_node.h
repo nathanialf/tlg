@@ -28,7 +28,11 @@ struct Component00503fb0 : public Object016b9108 { /* derived name */
      * stores it; the marker events read it: FUN_00ad1960, FUN_00ace7a0) */
     Object016b85e0 *node;
     int unknown30; /* +0x30: tested non-zero by FUN_01003640 and FUN_0126eb60 */
-    u8 unknown34[0x6];
+    /* +0x34: flags of the component of the type the pointer at 0x5823930
+     * holds; the script functions PhysicsSetAPFlag_* set or clear one bit
+     * each (FUN_00a14a60: 0x10) */
+    unsigned flags34;
+    u8 unknown38[0x2];
     /* +0x3a: flags; FUN_00cf56b0 clears flag 2 of the component of the
      * type the pointer at 0x5948180 holds */
     u8 flags3a;
@@ -47,7 +51,12 @@ struct Component00503fb0 : public Object016b9108 { /* derived name */
     /* +0x5c: flags; a component with bit 1 set is passed over by FUN_01003640
      * and FUN_0126eb60 */
     u8 flags5c;
-    u8 unknown5d[0x2b];
+    u8 unknown5d[0x1f];
+    /* +0x7c: tested non-zero for the component of the type the pointer at
+     * 0x5823930 holds by the script function PhysicsIsAttachedProjectile
+     * (FUN_00a148f0) */
+    u8 attached7c;
+    u8 unknown7d[0xb];
     int kind; /* +0x88 */
 };
 

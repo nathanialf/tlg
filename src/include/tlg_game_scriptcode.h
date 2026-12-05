@@ -77,6 +77,17 @@ struct Expression016bb0c0 { /* derived name */
     int type;                    /* +0x60 */
     u8 unknown64[4];
     Structure016bb0c0 *structure; /* +0x68: the structure of type 12 */
+
+    Expression016bb0c0() {}
+
+    /* derived name: an expression of a kind, its info and its type with no
+     * jumps pending (the info, in the union, set in the body: FUN_00daac00's
+     * stores in this order) */
+    Expression016bb0c0(int kind_, int info_, int type_)
+        : kind(kind_), trueJumps(-1), falseJumps(-1), type(type_), structure(0)
+    {
+        info = info_;
+    }
 };
 
 /* derived name: the expression set to a kind, its info and its type with
@@ -329,8 +340,39 @@ struct Constructor016bb0c0 {   /* derived name */
     int hashItems;             /* +0x78 */
     int listItems;             /* +0x7c */
     int toStore;               /* +0x80 */
-    u8 unknown84[0x84];
+    u8 unknown84[4];
+    int keyRK; /* +0x88: a record field's key as a register or constant (FUN_00daac00) */
+    u8 unknown8c[4];
+    Expression016bb0c0 key; /* +0x90: a record field's key */
+    u8 unknown100[8];
     Structure016bb0c0 *structure; /* +0x108 */
+};
+
+/* derived names: up to 15 records of 24 bytes kept inline as an
+ * expression's characters are: a pointer to the first and one to the last
+ * (the record before the first when empty) */
+struct TypeRecord016bb0c0 { /* derived name */
+    u8 unknown0[0x18];
+};
+
+struct TypeRecords016bb0c0 {       /* derived name */
+    TypeRecord016bb0c0 buffer[15]; /* +0x0 */
+    TypeRecord016bb0c0 *start;     /* +0x168 */
+    TypeRecord016bb0c0 *last;      /* +0x170 */
+
+    TypeRecords016bb0c0() : start(buffer), last(buffer - 1) {}
+};
+
+/* derived names: the declared type a check of a value against a structure
+ * gives back (FUN_00daaed0, FUN_00db1200): whether it holds one, the type
+ * and the structure of type 12, and the records after them */
+struct TypeResult016bb0c0 {       /* derived name */
+    int valid;                    /* +0x0 */
+    int type;                     /* +0x4 */
+    Structure016bb0c0 *structure; /* +0x8 */
+    TypeRecords016bb0c0 records;  /* +0x10 */
+
+    TypeResult016bb0c0() : valid(1), type(-1), structure(0) {}
 };
 
 /* derived names: the 16-byte entries of the compiler's stack at +0x4d0 */
@@ -388,8 +430,12 @@ Name016bb0c0 *FUN_00dd0a60(NameTable016bb0c0 **names, HksState00dd1740 *state, c
 void FUN_00daba60(CodeGen016bb0c0 *self, Name016bb0c0 *name, int index, int type,
                   void *structure);           /* derived name: declares a local */
 int FUN_00db26b0(ScriptString016bb0c0 *name); /* derived name: the built-in type of a name */
-int FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e);  /* derived name */
-void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
+int FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
+int FUN_00daadc0(CodeGen016bb0c0 *self,
+                 Expression016bb0c0 *e); /* derived name: Lua's luaK_exp2RK */
+int FUN_00daaed0(CodeGen016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,
+                 const Expression016bb0c0 &value, TypeResult016bb0c0 *result); /* derived name */
+void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e);               /* derived name */
 /* derived name: formats into a buffer (vsprintf: the size is not used) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 

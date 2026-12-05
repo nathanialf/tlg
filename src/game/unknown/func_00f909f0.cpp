@@ -3,6 +3,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3e80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016bfd90.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -131,4 +132,26 @@ void FUN_013dba10(Object016d3ec8 *self) /* derived name */
         FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
+}
+
+/* derived name: the name the object is made under (9 characters) */
+extern const char D_15c5706[10];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_00f865c0): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, then the name set and the pointers
+ * after it cleared (FUN_00f6f220's form) */
+Object016bfd90::Object016bfd90(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(1.0f), unknown1c8(1.0f),
+      unknown1cc(0), count298(4)
+{
+    unknown1d4 = false;
+    unknown1d8 = -1;
+    unknown1dc = -1;
+    active1e0 = 0;
+    unknown1e4 = 0;
+    name1d0 = Name(D_15c5706, false);
+    registry = 0;
+    unknown200 = 0;
+    unknown208 = 0;
 }

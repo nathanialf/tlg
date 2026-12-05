@@ -32,6 +32,6 @@ void FUN_00d9eb40(LexState00d9eb40 *lex, int old) /* derived name */
     }
 counted:
     if (lex->lineNumber >= 0x7fffffff)
-        lex->reporter->slot2("chunk has too many lines", ReportCode00d9eb40(0x400024));
+        lex->reporter->slot2("chunk has too many lines", Token00d9eb40(0x400024));
     ++lex->lineNumber;
 }
