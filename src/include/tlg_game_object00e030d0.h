@@ -31,4 +31,15 @@ class Object00e030d0 /* derived name */
     void *unknown68; /* +0x68 */
 };
 
+/* derived names: a record of 0x78 bytes, made by FUN_00c027c0 in a node's
+ * storage and destroyed there by FUN_00c06190: an int, clear when made, and
+ * an Object00e030d0 at +0x8. Its fields are not traced. */
+struct Record00c027c0 { /* derived name */
+
+    Record00c027c0() : unknown0(0) {}
+
+    int unknown0;
+    Object00e030d0 held8; /* +0x8 */
+};
+
 #endif

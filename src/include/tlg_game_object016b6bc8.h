@@ -7,15 +7,8 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0139d500.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived name: the objects the array at +0x88 holds (counted, derived
- * from the root class); not traced. The array's destructor over them is
- * leaf_00b724e0.cpp's alone and has one caller, so the link inlines it in
- * the class's destructor, as the base shows (no call to 0x134f620) */
-class Element88016b6bc8 : public Object016b9108
-{
-};
 
 /* derived names: the subtitles' class, whose vtable is at 0x16b6bc8
  * (config/vtables.derived.base.txt: its destructor 0xb724e0 stores it, and
@@ -33,16 +26,33 @@ class Object016b6bc8 /* derived name */
 
     void FUN_00b728c0();
 
+    /* the subtitle a name names loaded once: nothing when an object of the
+     * array at +0x88 already has the name (+0xc), else FUN_00b73b40 under
+     * the lock at 0x58354b4 and the flag at +0x8 set (func_00b74520.cpp) */
+    void FUN_00b739c0(const Name &name); /* derived name */
+
+    /* the subtitle for a name made (0x28 bytes from operator new, value
+     * initialized: the vptr's slot is cleared with the fields, 0xb73b7d),
+     * handed to FUN_00b746b0 and appended to the array at +0x88, then its
+     * +0x10 set from FUN_00e96620 (func_00b74520.cpp) */
+    Object016d0130 *FUN_00b73b40(const Name &name); /* derived name */
+
   private:
-    u8 unknown8[0x28];
+    bool
+        loaded8; /* +0x8: set after FUN_00b73b40 (`mov byte [rbx+8], 1` at 0xb73b05). derived name */
+    u8 unknown9[0x27];
     Ref00503fb0<Object016b9108> held30; /* +0x30 */
     u8 unknown38[0x8];
     Ref00503fb0<Object016b9108> held40; /* +0x40 */
     u8 unknown48[0x30];
     Ref00503fb0<Object016b9108> held78; /* +0x78 */
     u8 unknown80[0x8];
-    Array05943280<Ref00503fb0<Element88016b6bc8>> array88; /* +0x88 */
-    Ref00503fb0<Object016b9108> heldA0;                    /* +0xa0 */
+    /* +0x88: the subtitles made (FUN_00b73b40). The array's destructor over
+     * them is leaf_00b724e0.cpp's alone and has one caller, so the link
+     * inlines it in the class's destructor, as the base shows (no call to
+     * 0x134f620) */
+    Array05943280<Ref00503fb0<Object016d0130>> array88;
+    Ref00503fb0<Object016b9108> heldA0; /* +0xa0 */
     u8 unknownA8[0x8];
     Array05943280<Name> namesB0; /* +0xb0 */
 };

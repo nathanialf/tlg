@@ -29,7 +29,7 @@ class Object016beae0 : public Object00f0e560 /* derived name */
 
   private:
     Owner016beae0 *owner; /* +0x20 */
-    int other28;          /* +0x28 */
+    SoundHandle other28;  /* +0x28 */
     u8 unknown2c[0x8];
     s8 unknown34;    /* +0x34 */
     s8 unknown35[3]; /* +0x35 */
@@ -45,16 +45,19 @@ class Object016beae0 : public Object00f0e560 /* derived name */
 // i16 then i8 stores give the base's order. Decided in SelectionDAG, after the IR.
 Object016beae0::~Object016beae0()
 {
-    if (unknownc >= 0) {
-        if (other28 >= 0) {
-            FUN_00ed7e60(unknownc, other28);
-            other28 = -1;
+    if (sound.id >= 0) {
+        if (other28.id >= 0) {
+            FUN_00ed7e60(sound.id, other28.id);
+            other28.id = -1;
         }
-        FUN_00ed7180(unknownc);
-        FUN_00ed5e10(unknownc);
-        unknownc = -1;
+        FUN_00ed7180(sound.id);
+        FUN_00ed5e10(sound.id);
+        sound.id = -1;
         unknown34 = -2;
         memset(unknown35, -1, sizeof(unknown35));
     }
     owner->count84--;
 }
+
+/* derived names: empty; defined here, out of line (tlg_game_object00f0e560.h) */
+SoundHandle::~SoundHandle() {}

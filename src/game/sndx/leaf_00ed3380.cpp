@@ -40,6 +40,86 @@ static inline Setting00ed3380 *findSetting(Settings00ed3380 *settings,
     return 0;
 }
 
+/* derived name: whether a value is a decimal number (a sign, then digits
+ * only, at least one character) */
+static inline bool isDecimal(const char *value) /* derived name */
+{
+    if (!*value)
+        return false;
+    if (*value == '-' || *value == '+')
+        ++value;
+    while (*value && static_cast<unsigned char>(*value - '0') < 10)
+        ++value;
+    return !*value;
+}
+
+/* derived name: a value read as a number: blanks and tabs skipped, a sign,
+ * then decimal digits or, after '$', hexadecimal ones */
+static inline int readNumber(const char *value) /* derived name */
+{
+    while (*value == ' ' || *value == '\t')
+        ++value;
+    int sign = 1;
+    if (*value == '-') {
+        sign = -1;
+        ++value;
+    } else if (*value == '+') {
+        ++value;
+    }
+    int number = 0;
+    if (*value == '$') {
+        for (++value; *value; ++value) {
+            const char c = *value;
+            number <<= 4;
+            if (c >= '0' && c <= '9')
+                number += c - '0';
+            else if (c >= 'a' && c <= 'f')
+                number += c - 'a' + 10;
+            else if (c >= 'A' && c <= 'F')
+                number += c - 'A' + 10;
+            else
+                break;
+        }
+    } else {
+        for (; *value >= '0' && *value <= '9'; ++value)
+            number = number * 10 + *value - '0';
+    }
+    return sign * number;
+}
+
+/* FUN_00ed2fa0 */
+// NONMATCHING: 53/155, 487 bytes = base, three compiles; everything from the null test of `value`
+// on is the base's (the blanks' switch, the sign, the hexadecimal and decimal loops). Residual: the
+// decimal test's loop (isDecimal): the base keeps the NUL test and the digit test in two blocks
+// (`mov dl, [rsi]; test dl; je; mov al, dl; inc rsi; add al, 0xd0; cmp 0xa; jb`, the exit testing
+// dl before `value`); here SimplifyCFG folds them into one (`setne dl`). Lead: what keeps
+// FoldBranchToCommonDest from merging the digit block (its bonus instructions; the step before the
+// test in the base).
+/* derived name: an int setting by key, counted as read: the default when
+ * the list has none, left as it is when the value is not a decimal number */
+void FUN_00ed2fa0(void *config, const char *key, int fallback, int *value) /* derived name */
+{
+    if (Setting00ed3380 *setting = findSetting(static_cast<Settings00ed3380 *>(config), key)) {
+        if (isDecimal(setting->value) && value)
+            *value = readNumber(setting->value);
+    } else if (value) {
+        *value = fallback;
+    }
+}
+
+/* FUN_00ed3190 */
+// NONMATCHING: the body of FUN_00ed2fa0, the same residual (53/155, 487 bytes)
+/* derived name: the same for a u32 setting */
+void FUN_00ed3190(void *config, const char *key, u32 fallback, u32 *value) /* derived name */
+{
+    if (Setting00ed3380 *setting = findSetting(static_cast<Settings00ed3380 *>(config), key)) {
+        if (isDecimal(setting->value) && value)
+            *value = readNumber(setting->value);
+    } else if (value) {
+        *value = fallback;
+    }
+}
+
 /* derived name: a value copied as a name of at most seven characters, the
  * last byte always cleared */
 static inline void copyName(char *name, const char *value) /* derived name */

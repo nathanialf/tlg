@@ -308,17 +308,20 @@ class Object016cd4d8 : public Object016b9108 /* derived name */
 
     virtual ~Object016cd4d8() {}
 
-  private:
+    /* public: FUN_01384a40 sets +0x30, +0x50, +0x70 and +0x84 on the four it makes */
     u8 unknown24[0xc];
-    Value004af700 unknown30; /* +0x30: D_5822b10 from the constructor */
+    Value004af700 unknown30; /* +0x30: D_5822b10 from the constructor; a quaternion from
+                                FUN_01384a40 (one aligned 16-byte store) */
     int unknown40;           /* +0x40: 0 from the constructor */
     u8 unknown44[0xc];
-    Float4 unknown50; /* +0x50: (-45, 45, 0, 1) from the constructor; not traced */
+    Float4 unknown50; /* +0x50: (-45, 45, 0, 1) from the constructor; x and y set to
+                         (-180, 180) by FUN_01384a40 */
     int unknown60;    /* +0x60: 0 from the constructor */
     u8 unknown64[0xc];
-    Float4 unknown70; /* +0x70: (-45, 45, 0, 1) from the constructor; not traced */
+    Float4 unknown70; /* +0x70: (-45, 45, 0, 1) from the constructor; x and y set to
+                         (-70, 70) by FUN_01384a40 */
     float unknown80;  /* +0x80: 0.0 from the constructor */
-    float unknown84;  /* +0x84: 45.0 from the constructor */
+    float unknown84;  /* +0x84: 45.0 from the constructor; 70 from FUN_01384a40 */
     int unknown88;    /* +0x88: 0 from the constructor */
     u8 unknown8c[0x4];
 };

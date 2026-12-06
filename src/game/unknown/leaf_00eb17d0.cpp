@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_referenced.h"
+#include "tlg_game_listslot.h"
 
 /* derived names: the object the destructor below holds at +0x28: a
  * referenced object (tlg_game_referenced.h) whose pointer at +0x10 is
@@ -23,6 +24,8 @@ class Object00cef2a0 /* derived name */
 {
   public:
     virtual ~Object00cef2a0();
+
+    ListSlot slot; /* +0x8 */
 };
 
 class Object016be848 : public Object00cef2a0 /* derived name */
@@ -31,14 +34,12 @@ class Object016be848 : public Object00cef2a0 /* derived name */
     virtual ~Object016be848();
 
   private:
-    u8 unknown8[0x20];
+    u8 unknown18[0x10];
     Held00eb17d0 *unknown28; /* +0x28 */
 };
 
-// NONMATCHING: the complete destructor only (the deleting one is equal): the base's
-// destructor keeps its vptr store in the base and compiles to a bare return here (a
-// destructor that keeps only its vptr store, the class held open), so the base's store
-// after the release and the frame around the release's call are missing.
+// Equal in the module only: single-unit the base's destructor is a tail call; in the
+// module it is inlined, its vptr store kept by the member ListSlot (tlg_game_listslot.h).
 Object016be848::~Object016be848()
 {
     unknown28->holder10 = 0;

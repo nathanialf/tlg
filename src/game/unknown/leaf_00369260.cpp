@@ -24,7 +24,7 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Tail003690c0; /* derived name */
+struct Tail003690c0; /* derived name: leaf_003690c0.cpp */
 
 struct Member057c9390_38 { /* derived name */
     u8 unknown0[0x8f8];
@@ -41,11 +41,9 @@ extern Object057c9390 *D_57c9390;
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value); /* derived name */
 Name FUN_003690c0(Tail003690c0 *tail, float value);              /* derived name */
 
-// NONMATCHING: the Name's index (0x3e7260's class): the base loads it once after FUN_003690c0
-// (`mov r14d, [rbp-0x58]`) and keeps it across FUN_013aacc0 to the release (the callee known
-// not to keep the result's address); FUN_003690c0 is not in the module (its body takes the
-// creation lock's wait loop), so the build reloads it after the call; every other instruction
-// as the base's
+/* the Name's index is loaded once after FUN_003690c0 (`mov r14d, [rbp-0x58]`) and kept across
+ * FUN_013aacc0 to the release: the link knows the callee (leaf_003690c0.cpp) does not keep the
+ * result's address (0x3e7260's class; equal in a module with that unit, round 960B) */
 int FUN_00369260(lua_State *state) /* derived name */
 {
     float value = 0.0f;

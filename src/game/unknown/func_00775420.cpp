@@ -28,6 +28,29 @@ Name D_5817a34(D_1594cad, false);
  * unknown; the fields' meaning is not traced. */
 void FUN_0136b6f0(Object0136b6f0 *object); /* derived name */
 
+/* derived name: the object at +0x70 reset: 1.0 then a zero block, -1 in
+ * two places, this file's VECTOR_W copied four times (as plain floats,
+ * then lane by lane), the array at +0xb0 emptied with its block released
+ * and the reference at +0x100 emptied */
+void FUN_0136b6f0(Object0136b6f0 *object)
+{
+    object->unknown0 = 1.0f;
+    memset(object->unknown4, 0, sizeof(object->unknown4));
+    object->unknown34 = -1;
+    object->unknown70 = -1;
+    object->unknown74 = 0;
+    object->unknown78 = 0;
+    object->unknown80 = 0;
+    object->unknown90 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->unknowna0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->arrayb0.clear();
+    object->unknownc8 = 0;
+    object->unknownd0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->unknowne0 = 0;
+    object->unknownf0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->ref100.clear();
+}
+
 void FUN_00774760(Object00774760 *self, const Start00774760 *start) /* derived name */
 {
     memset(&self->unknown24, 0, sizeof(self->unknown24));

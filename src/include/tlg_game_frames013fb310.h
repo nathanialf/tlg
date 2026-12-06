@@ -62,6 +62,37 @@ struct ZeroVector013ef6b0 { /* derived name */
     Vec4 v;
 };
 
+/* derived names: the 0x50-byte link of Object016d56b0's array at +0xa8 (and
+ * Object016d5b90's, tlg_game_object0140dc00.h):
+ * two frames and a vector its constructor makes zero (FUN_01078df0's loop
+ * at 0x10793e0; slot 4 of the class pulls the current one, leaf_01401530.cpp) */
+struct Link01078df0 {          /* derived name */
+    Frame016c1128 first;       /* +0x0 */
+    Frame016c1128 second;      /* +0x20 */
+    ZeroVector013ef6b0 vector; /* +0x40 */
+};
+
+/* derived names: the 0x50-byte element of Part016d56e8's array at +0xa8 (and
+ * Part016d5bc8's):
+ * four vectors made zero and four floats copied lane by lane from the unit's
+ * VECTOR_W (FUN_01078df0's loop at 0x1079800: two 64-bit loads, four 32-bit
+ * stores) */
+struct Spring01078df0 { /* derived name */
+
+    Spring01078df0()
+        : unknown0(_mm_setzero_ps()), unknown10(_mm_setzero_ps()), unknown20(_mm_setzero_ps()),
+          unknown30(_mm_setzero_ps()),
+          unknown40(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+    {
+    }
+
+    Vec4 unknown0;     /* +0x0 */
+    Vec4 unknown10;    /* +0x10 */
+    Vec4 unknown20;    /* +0x20 */
+    Vec4 unknown30;    /* +0x30 */
+    Float4A unknown40; /* +0x40 */
+};
+
 /* derived names: 0x70 bytes, a frame, an array of vectors and an array of
  * frames, each made two long by the constructor of each file's copy, then
  * two vectors made zero (FUN_013ef6b0, FUN_013f3d10 and FUN_01485320, one

@@ -21,9 +21,10 @@ class Object016cd4a0 : public Object016b9108 /* derived name */
 
     virtual ~Object016cd4a0();
 
-  private:
-    Name name24;     /* +0x24: empty from the constructor, released by the destructor */
-    float unknown28; /* +0x28: -1.0 from the constructor; not traced */
+    /* public: FUN_013cfde0 reads both */
+    Name name24;     /* +0x24: empty from the constructor, released by the destructor; the
+                        animation's own name (FUN_013cfde0 looks it up in its place) */
+    float unknown28; /* +0x28: -1.0 from the constructor; truncated to an int by FUN_013cfde0 */
 };
 
 /* derived name: the complete destructor FUN_01383410: the body is empty; the

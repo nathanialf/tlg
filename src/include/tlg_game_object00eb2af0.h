@@ -6,6 +6,7 @@
 
 #include "tlg_lib_unknown.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_listslot.h"
 
 /* derived names: the physics record the object below holds at +0x28: its
  * world at +0x38 and the lock at +0x70 taken around a change to it */
@@ -30,7 +31,8 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    u8 unknown8[0x20];
+    ListSlot slot; /* +0x8 */
+    u8 unknown18[0x10];
     Record00eb2af0 *record28; /* +0x28 */
     u32 unknown30;
 };

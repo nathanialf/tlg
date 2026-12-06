@@ -6,19 +6,37 @@
 
 #include "tlg_types.h"
 
+/* derived names: a handle of the sound runtime, negative for none: taken
+ * from the runtime (FUN_00efc210 in leaf_00f0e560.cpp) and given back
+ * through its calls (FUN_00efc330; FUN_00ed7e60, FUN_00ed7180 and
+ * FUN_00ed5e10 in leaf_00ebf4d0.cpp), then set to -1. Its destructor is
+ * defined, empty, in leaf_00ebf4d0.cpp: the destructor of a class holding
+ * one does not see its body elsewhere, so it keeps its own vtable store, as
+ * the base's Object013cd310 does (0x13cd310, and last in 0xf0e0b9, 0xf0e419,
+ * 0xf0e591, 0xebf55d), the empty call gone after the link. Held by
+ * Object013cd310 (+0xc) and by Object016beae0 (+0x28). */
+struct SoundHandle /* derived name */
+{
+    ~SoundHandle();
+
+    int id;
+};
+
 /* derived names: the class whose own destructor 0x13cd310 only stores its
  * vtable (0x16d3670, config/vtables.derived.base.txt), defined inline: the
- * destructors of the classes over it store that vtable last. Its int at
- * +0xc is a handle of the sound runtime in Object016beae0 (leaf_00ebf4d0.cpp);
- * the field at +0x8 is not traced. */
+ * destructors of the classes over it store that vtable last. */
 class Object013cd310 /* derived name */
 {
   public:
     virtual ~Object013cd310() {}
 
   protected:
-    u8 unknown8[0x4];
-    int unknownc; /* +0xc */
+    /* +0x8: 0 when built (0xeb6d22, 0xebbc54, 0xebe5d5), 1 before the
+     * entry is deleted (0xeb6cf6, 0xebe648); read and written as a dword
+     * by every user found */
+    int unknown8;
+
+    SoundHandle sound; /* +0xc */
 };
 
 /* derived names: the class whose vtable is at 0x16bedb8 (its slot 109,

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_listslot.h"
 #include "tlg_game_block.h"
 #include "tlg_game_referenced.h"
 
@@ -10,7 +11,8 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    u8 unknown8[0x30 - 8];
+    ListSlot slot; /* +0x8 */
+    u8 unknown18[0x30 - 0x18];
     u32 unknown30;
 };
 
@@ -43,10 +45,9 @@ class Object016be768 : public Object00cef230 /* derived name */
     Referenced00eaaec0 *reference68; /* +0x68 */
 };
 
-// NONMATCHING: the complete destructor only (the deleting one is equal): single-unit the
-// two block releases are calls of FUN_00ebf3f0 (inlined in the module) and the base's
-// destructor a tail call; the base's vptr store after the releases is the open residual of
-// leaf_00eab2a0.cpp (its empty destructor stores nothing).
+// Equal in the module only: single-unit the two block releases are calls of FUN_00ebf3f0
+// and the base's destructor a tail call; in the module both are inlined, the base's vptr
+// store kept by the member ListSlot (tlg_game_listslot.h).
 Object016be768::~Object016be768()
 {
     held38->~Held00eadb60();

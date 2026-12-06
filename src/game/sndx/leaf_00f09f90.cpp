@@ -7,7 +7,7 @@
  * amplitude `gain`: 1 a low shelf, 2 a high shelf (both of slope 1), any
  * other a low pass that does not read the gain; all zero when a0 is not
  * positive */
-// NONMATCHING: 43/95, 408 bytes for 409, two compiles: the blocks, the frame
+// NONMATCHING: 43/95, 408 bytes for 409, three compiles: the blocks, the frame
 // and every operation are the base's; the residual is the order of the
 // operations inside the three cases and the registers of the six values
 // they hand on (scheduling and register class). The base keeps a1 in xmm0
@@ -19,10 +19,14 @@
 // and the SLP vectorizer joins four (402 bytes); a float pointer keeps the
 // first store in each arm as the base does (MergedLoadStoreMotion sinkStore
 // wants a GEP instruction for the address); the case written first is the
-// one tested last (case 2 first gives the base's `cmp ebx, 1` first). Lead,
-// not compiled: the order the six values are declared and assigned in (the
-// phis' order is the declarations', and the copies into them order the
-// block's end under list-ilp).
+// one tested last (case 2 first gives the base's `cmp ebx, 1` first); the
+// six values declared and assigned a0, a1, a2, b0, b1, b2 in every case is
+// further off (35/95 at 410 bytes, round 944D, the third compile: a0 leaves
+// xmm3 and the divisions run b0, b1, a1, store, b2, a2). Read from the two
+// objects: in every block and in the divisions the base and this form
+// differ by a1 and b2 trading places (the base divides b0, b1, a1, a2,
+// store, b2; this form b0, b1, b2, a2, store, a1), and the base computes a1
+// straight after the cosine's last use in all three cases.
 void FUN_00f09f90(float *coefficients, int type, float frequency, float gain) /* derived name */
 {
     const float omega = frequency * 6.2831855f / 48000.0f;

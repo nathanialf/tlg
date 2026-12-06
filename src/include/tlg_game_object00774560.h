@@ -13,6 +13,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_simd.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds
@@ -383,13 +384,31 @@ struct Pose0077bac0 { /* derived name */
 };
 
 /* derived names: the object at +0x70 of the class below: handed to
- * FUN_0136b6f0 by slot 6 (func_00775420.cpp); a point at +0xd0 set by
- * Object016accb0's slot 19 (FUN_00773d80); the rest is not traced */
+ * FUN_0136b6f0 by slot 6 (func_00775420.cpp), which resets every field
+ * named here; a point at +0xd0 set by Object016accb0's slot 19
+ * (FUN_00773d80); the meaning of the fields is not traced */
 struct Object0136b6f0 { /* derived name */
-    u8 unknown0[0xc8];
-    int unknownc8; /* +0xc8: cleared by Object016ad480's slot 6 (FUN_00785d40) */
+    float unknown0;     /* +0x0: 1.0 from the reset */
+    int unknown4[12];   /* +0x4: zero from the reset (two overlapping 32-byte stores) */
+    int unknown34;      /* +0x34: -1 from the reset */
+    u8 unknown38[0x38];
+    int unknown70; /* +0x70: -1 from the reset */
+    int unknown74; /* +0x74: 0 from the reset */
+    int unknown78; /* +0x78: 0 from the reset */
+    u8 unknown7c[0x4];
+    int unknown80; /* +0x80: 0 from the reset */
+    u8 unknown84[0xc];
+    Float4A unknown90;           /* +0x90: VECTOR_W from the reset */
+    Float4A unknowna0;           /* +0xa0: VECTOR_W from the reset */
+    Array05943280<Vec4> arrayb0; /* +0xb0: emptied, its block released, by the reset */
+    int unknownc8; /* +0xc8: cleared by Object016ad480's slot 6 (FUN_00785d40) and the reset */
     u8 unknowncc[0x4];
-    Float4A unknownd0; /* +0xd0 */
+    Float4A unknownd0; /* +0xd0: VECTOR_W from the reset */
+    int unknowne0;     /* +0xe0: 0 from the reset */
+    u8 unknowne4[0xc];
+    Float4A unknownf0; /* +0xf0: VECTOR_W from the reset */
+    /* +0x100: emptied by compare-and-swap by the reset */
+    AtomicRef0045c470<Object016b9108> ref100;
 };
 
 /* derived names: the class whose vtable is at 0x16acd78

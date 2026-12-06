@@ -1,6 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <float.h>
+
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 /* derived names: FUN_006dbd70 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -14,3 +18,62 @@ extern const char D_15cb5e6[13];
 Name D_5814dc0(D_15cb5dd, false);
 Name D_5814dc4(D_15cb5e6, false);
 Name D_5814cb0(D_15ca367, false);
+
+/* derived names: the member at +0x1c0 of the object FUN_01367690 resets
+ * (leaf_01367690.cpp, which only declares it): five vectors at +0x0, a
+ * vector at +0x80, two Names, a counted reference at +0xa0 and plain
+ * fields between. The vectors are this file's VECTOR_W, each copied whole
+ * as plain floats and stored lane by lane (two 64-bit loads, then four
+ * 32-bit stores, read again for each vector). The fields' meaning is not
+ * traced. */
+struct Member01367690 { /* derived name */
+    Float4 unknown0;    /* +0x0 */
+    Float4 unknown10;   /* +0x10 */
+    Float4 unknown20;   /* +0x20 */
+    Float4 unknown30;   /* +0x30 */
+    Float4 unknown40;   /* +0x40 */
+    void *unknown50;    /* +0x50 */
+    int unknown58;      /* +0x58 */
+    Name name5c;        /* +0x5c */
+    /* +0x60 to +0x7c: one 32-byte store of a constant (0, then six
+     * FLT_MAX, then 0) */
+    float unknown60;
+    float unknown64[6];
+    float unknown7c;
+    Float4 unknown80;                              /* +0x80 */
+    Name name90;                                   /* +0x90 */
+    float unknown94;                               /* +0x94 */
+    void *unknown98;                               /* +0x98 */
+    AtomicRef0045c470<Object016b9108> referencea0; /* +0xa0 */
+    void *unknowna8;                               /* +0xa8 */
+    void *unknownb0;                               /* +0xb0 */
+    void *unknownb8;                               /* +0xb8 */
+};
+
+/* derived name: FUN_013618c0, the member reset in field order: the
+ * vectors set to VECTOR_W, the Names released (each only when set:
+ * `test rax, rax; je` over the release and the clear), the reference
+ * emptied by compare-and-swap and dropped */
+void FUN_013618c0(Member01367690 *member) /* derived name */
+{
+    member->unknown0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown10 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown20 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown30 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown40 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown50 = 0;
+    member->unknown58 = -1;
+    member->name5c.release();
+    member->unknown60 = 0.0f;
+    for (int i = 0; i < 6; ++i)
+        member->unknown64[i] = FLT_MAX;
+    member->unknown7c = 0.0f;
+    member->unknown80 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->name90.release();
+    member->unknown94 = FLT_MAX;
+    member->unknown98 = 0;
+    member->referencea0.clear();
+    member->unknowna8 = 0;
+    member->unknownb0 = 0;
+    member->unknownb8 = 0;
+}

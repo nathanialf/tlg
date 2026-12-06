@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_lib_unknown.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_listslot.h"
 
 /* derived names: the physics record the objects below hold at +0x28: the
  * worlds at +0x38 (0x720 bytes each, indexed by the object's +0x30) and the
@@ -20,7 +21,8 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    u8 unknown8[0x20];
+    ListSlot slot; /* +0x8 */
+    u8 unknown18[0x10];
     Record00eb1a20 *record28; /* +0x28 */
     u32 worldIndex;           /* +0x30 */
 };
@@ -42,9 +44,10 @@ class Object016be878 : public Object00cef230 /* derived name */
     u32 constraintId; /* +0x34, in the base's tail padding */
 };
 
-// NONMATCHING: the complete destructor only (the deleting one is equal): the base's
-// destructor is a tail call single-unit and its vptr store after the unlock is the open
-// residual of leaf_00eab2a0.cpp (its empty destructor stores nothing).
+// NONMATCHING: the complete destructor only (the deleting one is equal): in the module the
+// world's index (+0x30) is loaded after the constraint's id is tested where the base loads
+// it before the test (0xeb1a4d), and the lock's pushfq/popfq pair (D88); the base's vptr store after
+// the unlock is in place (the member ListSlot, tlg_game_listslot.h).
 Object016be878::~Object016be878()
 {
     if (constraintId != 0x7fffffff) {

@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016A8430_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_name.h"
@@ -98,7 +99,13 @@ class Object016a8430 : public Object016b9108 /* derived name */
     Object016ab1d8 *part610; /* +0x610 */
     Object016ab1d8 *part618; /* +0x618 */
     u8 unknown620[0x8];
-    Array05943280<Object016ab1d8 *> parts628; /* +0x628 */
+    /* +0x628: the paths, counted references (tlg_game_condor0031e070.h's
+     * view, whose FUN_0031db80 appends them through push's instance
+     * 0x2a8510) in an array with its lock: the constructor stores the
+     * owner's index at +0x638 and frees the lock at +0x63c (0x2f9954), the
+     * destructor hands the array to the references' array destructor
+     * 0x134f620 (0x3005da) after the reference at +0x620 is released */
+    Array01343a80<Ref00503fb0<Object016ab1d8>> parts628;
     u8 unknown640[0x8];
     Object016ab1d8 *part648; /* +0x648 */
     Object016ab1d8 *part650; /* +0x650 */

@@ -23,17 +23,28 @@
 class Object0139d500 : public Counted00c14bc0 /* derived name */
 {
   public:
-    Object0139d500() : unknown10(0), unknown14(0), unknown18(0), unknown1c(0) {}
+    Object0139d500() : unknown10(0), unknown18(0), unknown1c(0) {}
 
     virtual ~Object0139d500();
 
+    /* +0xc: the subtitle's name, assigned after the object is made
+     * (0xb73be0, 0xb73830). derived name */
+    Name name;
+    /* +0x10: what FUN_00e96620 hands back for the name (`mov [r13+0x10],
+     * rax` at 0xb73de5, `mov [rcx+0x10], rax` at 0xb73883); its type is not
+     * traced */
+    void *unknown10;
+
   private:
-    Name unknownc; /* +0xc */
-    u32 unknown10; /* +0x10 */
-    u32 unknown14; /* +0x14 */
     u32 unknown18; /* +0x18 */
     u8 unknown1c;  /* +0x1c */
 };
+
+/* appends a reference to the subtitles waiting at 0x58354c0
+ * (leaf_00b746b0.cpp): FUN_00b73b40 hands it a new Object016d0130 and
+ * FUN_00b73700 the Object016d0108 at +0xa0 of the subtitles, so the
+ * elements are of the base class */
+void FUN_00b746b0(const Ref00503fb0<Object0139d500> &value); /* derived name */
 
 /* derived names: the two classes over Object0139d500 whose vtables are at
  * 0x16d0130 and 0x16d0108 (config/vtables.derived.base.txt; stored by their

@@ -14,7 +14,7 @@ struct Arena00edef20 { /* derived name */
 
 /* derived name: a setting of the runtime's configuration by name, the
  * default when it is not given */
-int FUN_00ed3190(void *config, const char *name, u32 fallback, u32 *value); /* derived name */
+void FUN_00ed3190(void *config, const char *name, u32 fallback, u32 *value); /* derived name */
 
 extern const char D_15c4e5d[]; /* "maxDynamicStreams" */
 

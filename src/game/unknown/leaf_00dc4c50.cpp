@@ -36,6 +36,12 @@ struct HksMarkFrame { /* derived name */
     unsigned nodeIndex; /* +0x1c, a table's */
 };
 
+/* derived name: a weak table's record, the table's weakness at +0x20 (1
+ * weak values, 2 weak keys) */
+struct HksMarkTableFrame : HksMarkFrame { /* derived name */
+    unsigned mode;
+};
+
 /* derived name: a thread's record, the open upvalue reached at +0x20 */
 struct HksMarkThreadFrame : HksMarkFrame { /* derived name */
     HksUpvalue *upvalue;
@@ -228,6 +234,39 @@ void FUN_00dc5f70(HksMarker *marker, HksTable *table, HksMarkFrame *frame, size_
         if (node->value.type & 0xf) {
             FUN_00dc48c0(marker, node->key, frame, depth - 1);
             FUN_00dc48c0(marker, node->value, frame, depth - 1);
+        }
+        frame->nodeIndex = ++i;
+    }
+}
+
+/* FUN_00dc5ca0: a weak table's values traversed from where its record
+ * stopped, as FUN_00dc5f70 does a table's, the weak side's values marked
+ * only when they are strings (Lua's traversetable). derived name */
+// NONMATCHING: 623 bytes for 719, 66/207 single-unit (round 965E, 2 compiles): the array part is the base's
+// (an int weakness flag gives its spilled `mode & 1`). Residual, the hash part: the base unswitches its loop
+// four ways (weak keys, then weak values in each) and keeps the mask in [rbp-0x40], `and edx, 2; test edx, edx`
+// unfolded (the and used past its block); this build leaves the weak-values test inside the plain-keys copy
+// (96 bytes short) and folds the test (`test dl, 2`). Lead: what makes LoopUnswitch's size quota admit the
+// fourth copy (the loop body's IR size, or the weak-values test on the hash part as its own value).
+void FUN_00dc5ca0(HksMarker *marker, HksTable *table, HksMarkTableFrame *frame, size_t depth)
+{
+    const unsigned mode = frame->mode;
+    const int weakValues = mode & 1;
+    const unsigned arraySize = table->arraySize;
+    for (unsigned i = frame->arrayIndex; i < arraySize; ++i) {
+        if (!weakValues || (table->array[i].type & 0xf) == 4)
+            FUN_00dc48c0(marker, table->array[i], frame, depth - 1);
+        frame->arrayIndex = i + 1;
+    }
+    const int weakKeys = mode & 2;
+    const unsigned mask = table->mask;
+    unsigned i = frame->nodeIndex;
+    for (HksNode *node = table->nodes + i; i < mask + 1; ++node) {
+        if (node->value.type & 0xf) {
+            if (!weakKeys || (node->key.type & 0xf) == 4)
+                FUN_00dc48c0(marker, node->key, frame, depth - 1);
+            if (!weakValues || (node->value.type & 0xf) == 4)
+                FUN_00dc48c0(marker, node->value, frame, depth - 1);
         }
         frame->nodeIndex = ++i;
     }

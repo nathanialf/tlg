@@ -72,7 +72,7 @@ void FUN_003013c0(Object016a8430 *self)
         FUN_00516350(self->part668);
     const unsigned parts = self->parts628.size();
     for (unsigned i = 0; i < parts; ++i)
-        if (Object016ab1d8 *part = self->parts628.at(i))
+        if (Object016ab1d8 *part = self->parts628.at(i).get())
             FUN_00516350(part);
     const unsigned held = self->parts670.size();
     for (unsigned i = 0; i < held; ++i) {

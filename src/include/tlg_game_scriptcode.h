@@ -70,7 +70,8 @@ struct Expression016bb0c0 { /* derived name */
         float number; /* +0x8: of a number (kind 5) */
     };
 
-    u8 unknownc[0x2c];
+    int aux; /* +0xc: the key of an indexed value (kind 10, FUN_00da6c10) */
+    u8 unknown10[0x28];
     int trueJumps;               /* +0x38 */
     int falseJumps;              /* +0x3c */
     ExpressionText016bb0c0 text; /* +0x40 */
@@ -338,8 +339,8 @@ struct Constructor016bb0c0 {   /* derived name */
     int hashItems;             /* +0x78 */
     int listItems;             /* +0x7c */
     int toStore;               /* +0x80 */
-    u8 unknown84[4];
-    int keyRK; /* +0x88: a record field's key as a register or constant (FUN_00daac00) */
+    u32 freeRegister; /* +0x84: the free register when a keyed item began (FUN_00dab140 restores it) */
+    int keyRK;        /* +0x88: a record field's key as a register or constant (FUN_00daac00) */
     u8 unknown8c[4];
     Expression016bb0c0 key; /* +0x90: a record field's key */
     u8 unknown100[8];

@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_listslot.h"
 
 class Object00cef280;
 
@@ -30,13 +31,20 @@ struct Target00ea8480 : Counted00c14bc0 { /* derived name */
 /* derived names: the base without virtual functions that the class lays
  * out after its vptr (+0x8 and +0x10): its constructor runs before the
  * class's vptr store (`mov dword [rbx+8], -1; mov qword [rbx+0x10], 0`,
- * then `mov [rbx], rax` at 0xeb1197) */
+ * then `mov [rbx], rax` at 0xeb1197). The two fields are the object's
+ * place in its owner's list, as ListSlot's (tlg_game_listslot.h) in the
+ * other bases of the factory's objects: the owner sets them when it appends
+ * the object made by slot 9 (FUN_00ce4970, 0xce4b37). Here they are stored
+ * before the class's vptr, so a base: with the member ListSlot instead the
+ * class's destructor keeps its vtable store (0xcef280 equal in a mini) but
+ * the constructor stores the vptr first (0xeb1170, 118/123), so the class
+ * is left as it is. */
 struct Handle00cef280 { /* derived name */
 
-    Handle00cef280() : unknown8(-1), unknown10(0) {}
+    Handle00cef280() : index(-1), list(0) {}
 
-    int unknown8;    /* +0x8: -1 from the constructor; not traced */
-    void *unknown10; /* +0x10: null from the constructor; not traced */
+    int index;        /* +0x8: -1 from the constructor */
+    LockedList *list; /* +0x10: null from the constructor */
 };
 
 /* derived names: a class whose vtable is at 0x16b9850 (stored by FUN_00cef280

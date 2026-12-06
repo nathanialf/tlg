@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_listslot.h"
 
 /* derived names: returns whether the unsigned 32-bit value at +0xc of its
  * argument is at least the one at +0x30 of the object, as an int (setae,
@@ -15,7 +16,8 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    u8 unknown8[0x30 - 8];
+    ListSlot slot; /* +0x8 */
+    u8 unknown18[0x30 - 0x18];
     u32 unknown30;
 };
 

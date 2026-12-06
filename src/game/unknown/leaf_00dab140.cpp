@@ -1,14 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_scriptcode.h"
 
-/* derived names: the register a table constructor's keyed item started
- * from, at +0x84 of Constructor016bb0c0 (FOR THE HEADER PASS: the field
- * belongs in the header as Constructor016bb0c0's) */
-struct ConstructorRegister00dab140 { /* derived name */
-    u8 unknown0[0x84];
-    u32 freeRegister; /* +0x84 */
-};
-
 /* derived names: closes a keyed item of the table constructor (Lua's
  * recfield after its value): the value as a register or constant; with
  * structures enabled and a structure built, the key checked against it:
@@ -53,7 +45,6 @@ void FUN_00dab140(CodeGen016bb0c0 *self) /* derived name */
     }
     if (check == 3 || check == 4)
         code(self, SCRIPT_ABC(0x14, cc->table->info, cc->keyRK, value));
-    self->functions.top->freeRegister =
-        reinterpret_cast<ConstructorRegister00dab140 *>(cc)->freeRegister;
+    self->functions.top->freeRegister = cc->freeRegister;
     self->functions.top->expressions.pop();
 }

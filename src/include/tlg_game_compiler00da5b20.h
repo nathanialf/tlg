@@ -55,9 +55,13 @@ struct CodeBlock00da77f0 { /* derived name */
 };
 
 /* derived names: an entry of the opcodes' table D_598aa20 (0x30 bytes, by
- * an instruction's top seven bits): the operands' mode at +0xc (FUN_00da77f0) */
+ * an instruction's top seven bits): an int at +0x4 (FUN_00dacf00 makes a call
+ * a tail call only when it is zero) and the operands' mode at +0xc
+ * (FUN_00da77f0) */
 struct OpInfo00da77f0 { /* derived name */
-    u8 unknown0[0xc];
+    u8 unknown0[0x4];
+    int unknown4; /* +0x4 */
+    u8 unknown8[0x4];
     int mode; /* +0xc */
     u8 unknown10[0x20];
 };

@@ -5,17 +5,14 @@
 
 /* derived names: FUN_00b746b0 appends a counted reference to the array at
  * 0x58354c0 (tlg_game_array.h's push), which the function reaches directly:
- * the file's own object (D17). The array is destroyed at exit, so the
- * counted class is one the references can release; it is this unit's own
- * (the count at +0x8; not traced further): the array's append over it has
+ * the file's own object (D17). Its elements are Object0139d500s: its callers
+ * hand it a new Object016d0130 (FUN_00b73b40) and the Object016d0108 at
+ * +0xa0 of the subtitles (FUN_00b73700). The array's append over them has
  * this one caller, and the link inlines it here, where the append over a
  * class other units append too stays a call (FUN_0138e360). */
-struct Counted00b746b0 : Counted00c14bc0 { /* derived name */
-};
+static Array05943280<Ref00503fb0<Object0139d500>> D_58354c0;
 
-static Array05943280<Ref00503fb0<Counted00b746b0>> D_58354c0;
-
-void FUN_00b746b0(const Ref00503fb0<Counted00b746b0> &value) /* derived name */
+void FUN_00b746b0(const Ref00503fb0<Object0139d500> &value)
 {
     D_58354c0.push(value);
 }

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_condor0031e070.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ab1d8.h"
@@ -8,20 +9,6 @@
 #include "tlg_hks.h"
 
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name */
-
-/* derived names: the condor (D_57cc6c8's type) as this function reads it:
- * the paths it was given at +0x628 (FUN_002a8510 appends to the array; a
- * reference each) and at +0x640 a mask of them, bit i for the path at i */
-class Condor0031e070 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x604];
-    Array05943280<Ref00503fb0<Object016ab1d8>> paths; /* +0x628 */
-    u64 pathMask;                                     /* +0x640 */
-};
-
-extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
-extern Type00503fb0 *D_57dad78; /* derived name: the path's type (Object016ab1d8's) */
 
 /* derived name: a script C function: for a condor (first argument) and the
  * path its second argument names, clears the path's bit of the condor's

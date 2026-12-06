@@ -1,0 +1,25 @@
+/* src/include/tlg_game_object016d5528.h: the class whose vtable is at
+ * 0x16d5528 (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016D5528_H
+#define TLG_GAME_OBJECT016D5528_H
+
+#include "tlg_types.h"
+#include "tlg_game_block.h"
+
+/* derived names: the class whose vtable is at 0x16d5528
+ * (config/vtables.derived.base.txt, stored by its constructor FUN_01051e50).
+ * Its complete destructor (FUN_013f92d0, leaf_013f92d0.cpp) runs the class's
+ * FUN_013f7290 on the object, then releases the heap block it owns at +0x8
+ * (tlg_game_block.h). It has no base. The destructor is the class's key
+ * function. The other members are not traced. */
+class Object016d5528 /* derived name */
+{
+  public:
+    virtual ~Object016d5528();
+    void FUN_013f7290(); /* derived name */
+
+  private:
+    void *block8; /* +0x8 */
+};
+
+#endif
