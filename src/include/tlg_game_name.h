@@ -114,6 +114,15 @@ class Name /* derived name */
         index = other.index;
     }
 
+    /* the index with one more reference taken, for a name made from it
+     * later (Name(unsigned)): the copy constructor's raise without its
+     * store (0xe5fa30, the index stored once after the choice) */
+    unsigned retained() const /* derived name */
+    {
+        __sync_fetch_and_add(&D_17ac870[index].references10, 1);
+        return index;
+    }
+
     /* one entry per string: names compare by index (0x8af27f) */
     bool operator==(const Name &other) const
     {

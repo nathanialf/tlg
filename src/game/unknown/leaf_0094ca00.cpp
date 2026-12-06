@@ -16,10 +16,6 @@ struct Table0094ca00 { /* derived name */
 /* derived names: the table closed up: each empty reference takes the next
  * one that holds an object, which is then emptied; the count becomes the
  * number of references that hold one */
-// NONMATCHING: 37/150, 565 bytes for 565: the copy's first exchange alone (`cmove rax, r10; jmp` for
-// the base's `sete al; je; test al, al; jne`, cookbook 17700). Equal in a probe whose reference
-// assigns through compareAndSwap64 and compares integers, as AtomicRef0045c470::set does since
-// round 918B: operator= in tlg_game_node.h is to take the same form (not changed in round 928B).
 void FUN_0094ca00(Table0094ca00 *self) /* derived name */
 {
     int kept = 0;

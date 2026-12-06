@@ -7,6 +7,8 @@
  * (FUN_002bc7f0), then, when the element still holds it, stopped again and
  * kept in the array at +0x328; the element is released and the ones after
  * it moved down. */
+// NONMATCHING: equal in a probe of real units; in the module (land962) addUnique is inlined (510 bytes for 286) until
+// FUN_002da330, its other caller, is equal.
 void FUN_002da210(Sensors002dab30 *sensors, int index) /* derived name */
 {
     if (unsigned(index) < sensors->sensors.size()) {

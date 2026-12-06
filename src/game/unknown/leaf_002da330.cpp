@@ -57,13 +57,14 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name);              /* derived name */
 
-// NONMATCHING: 233/420 in a probe module with func_00503fb0.cpp, leaf_00cbc5a0.cpp and the two
-// other units of the sensors (1937 bytes against 2043): the base runs FUN_002bca80 and the append
-// once on the path where the taken sensor is null and once where it is not (0x2da990, 0x2da9ea);
-// the build keeps one call and tests the sensor again after it (the call's block costs the jump
-// threading 7 against its threshold of 6: the call, the array's address, the reference's store
-// and its test). The two names' releases read the index again before FUN_00d66e30 (the Name
-// class of 0x3e7260), and the target and the record trade r12 and r13.
+// NONMATCHING: 345/420 in a probe unit with func_00503fb0.cpp, leaf_00cbc5a0.cpp and the two
+// other units of the sensors (2045 bytes against 2043): the two names' releases read the index again
+// before FUN_00d66e30, and the target and the record trade r12 and r13. With FUN_002bca80 written
+// (leaf_002bc5b0.cpp) and FUN_00c91140's unit in a two-stage module of the units (round 956B) both
+// releases load the index once and keep it, the base's form; that small module inlines
+// FUN_002db990 (addUnique) where the base calls it, so it measures nothing else: the gate's module
+// is the instrument. FUN_002bca80 and the append run on both paths, as in the base, since take()
+// hands its reference back by value (no lifetime end of a local of its own in the call's block).
 int FUN_002da330(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

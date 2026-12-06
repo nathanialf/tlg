@@ -905,24 +905,9 @@ struct HksProto {
  * describes at +0x240, and +0x244, which must be 0 to reach its locals
  * (FUN_00ddb700). */
 struct lua_Debug {
-    /* the fields the constructor sets (FUN_00dd3450, FUN_00dd41f0), named
-     * as Lua 5.1 names them where the offsets agree; derived names */
-    lua_Debug()
-    {
-        name = 0;
-        namewhat = "";
-        what = 0;
-        source = 0;
-        currentline = -1;
-        nups = 0;
-        linedefined = 0;
-        unknown38 = -1;
-        unknown3c = -1;
-        short_src[0] = 0;
-        i_ci = -1;
-        unknown244 = -1;
-    }
-
+    /* the fields hksi_lua_getstack resets (FUN_00dd3450, FUN_00dd41f0,
+     * FUN_00dca9c0), named as Lua 5.1 names them where the offsets agree;
+     * derived names */
     int event;
     const char *name;     /* +0x8 */
     const char *namewhat; /* +0x10 */
@@ -942,7 +927,9 @@ struct lua_Debug {
 /* hksi_lua_getstack (the name from its assertion message), inlined: the
  * call `level` levels below the running one (a record's tail calls count
  * as levels) described in `ar` (its record's depth, and whether it is
- * inside the record's tail calls), 0 when there are not that many */
+ * inside the record's tail calls), 0 when there are not that many; `ar`
+ * is reset first, after the state's assertion (the order FUN_00dca9c0's
+ * bytes show) */
 inline int hksi_lua_getstack(lua_State *s, int level, lua_Debug *ar)
 {
     if (!(s != 0)) {
@@ -952,6 +939,18 @@ inline int hksi_lua_getstack(lua_State *s, int level, lua_Debug *ar)
                "Parameter 's' must be a valid state pointer", HKS_VM_DEBUG_FILE, 851);
         __builtin_trap();
     }
+    ar->name = 0;
+    ar->namewhat = "";
+    ar->what = 0;
+    ar->source = 0;
+    ar->currentline = -1;
+    ar->nups = 0;
+    ar->linedefined = 0;
+    ar->unknown38 = -1;
+    ar->unknown3c = -1;
+    ar->short_src[0] = 0;
+    ar->i_ci = -1;
+    ar->unknown244 = -1;
     if (level < 0)
         return 0;
     for (int i = s->callInfo - s->callInfos; i >= 0; --i) {
@@ -1234,6 +1233,13 @@ inline lua_State *toThread(lua_State *state, int argument)
  * index made relative to the top first) */
 inline void hksi_lua_remove(lua_State *s, int index)
 {
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x2238a, "s != NULL", "hksi_lua_remove",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 859);
+        __builtin_trap();
+    }
     if (index > 0)
         index = index - argumentCount(s) - 1;
     if (!(-index > 0 && -index <= argumentCount(s))) {

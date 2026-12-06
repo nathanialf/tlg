@@ -18,6 +18,14 @@ struct Owner00338370 { /* derived name */
 /* derived names: an object not yet attached to the owner's object is
  * attached to it and, unless the owner already keeps it, kept: in the first
  * empty reference of the array, else appended */
+// NONMATCHING: 738 bytes for 737 in the gate's module (742 single-unit): the release of the
+// temporary after FUN_002a8510 is a call where the base tail-jumps (0x338547, `jmp [rax+0x10]`),
+// and `cmp [r12+8]` where the base reuses r13. The unit's TailCallElim marks no call after the
+// temporary's address goes to the declared FUN_002a8510 (stage 1; the link has no TailCallElim).
+// With FUN_002a8510's unit merged in (round 956B) the instructions are equal but the call goes to
+// the out-of-line push, not 0x2a8510 (the wrapper is inlined): 0x2a8510 reads as push's own
+// out-of-line instance, called directly here, which the module keeps out of line only with its
+// other callers (FUN_0031db80, FUN_002f9ed0) written.
 void FUN_00338370(Owner00338370 *self, Counted002a8510 *object) /* derived name */
 {
     if (object && object->owner38 != self->owner28) {

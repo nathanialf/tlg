@@ -18,6 +18,8 @@
  * leaf_002bc5b0.cpp: each puts the fields back to empty (reset(), the
  * array given room for 10 by the constructor and none by the destructor,
  * which first hands the object to FUN_002bc7f0). */
+class Node002bca80; /* leaf_002bc5b0.cpp: the node FUN_002bca80 hands the sensor */
+
 class Object016a7ff8 : public Object016b9108 /* derived name */
 {
   public:
@@ -31,6 +33,10 @@ class Object016a7ff8 : public Object016b9108 /* derived name */
         return held48.get();
     }
 
+    /* set up over `target` for `object` (leaf_002bc5b0.cpp) */
+    friend void FUN_002bca80(Object016a7ff8 *sensor, Object016b9108 *object, Object016b9108 *target,
+                             float unknown1, float unknown2, const Name *name1, const Name *name2);
+
   private:
     /* the ints at +0x24 to +0x2c cleared, the array emptied to `capacity`,
      * the reference at +0x48 emptied by compare-and-swap, +0x50 cleared,
@@ -42,11 +48,12 @@ class Object016a7ff8 : public Object016b9108 /* derived name */
     int unknown2c; /* +0x2c: not traced */
     Array01343a80<Ref00503fb0<Object016b9108>> array30; /* +0x30 */
     AtomicRef0045c470<Object016b9108> held48;           /* +0x48 */
-    void *unknown50;                                    /* +0x50: not traced */
+    float unknown50;                                    /* +0x50: FUN_002bca80's first number */
+    float unknown54;                                    /* +0x54: FUN_002bca80's second number */
     Name name58;                                        /* +0x58 */
-    Float4A unknown60; /* +0x60: (0, 0, 0, 1) from the constructor; not traced */
-    Float4A unknown70; /* +0x70: (0, 0, 0, 1) from the constructor; not traced */
-    void *unknown80;   /* +0x80: an object FUN_002bc7f0 sets flags of; not traced */
+    Float4A unknown60;    /* +0x60: (0, 0, 0, 1) from the constructor; not traced */
+    Float4A unknown70;    /* +0x70: (0, 0, 0, 1) from the constructor; not traced */
+    Node002bca80 *node80; /* +0x80: the node FUN_002bca80 picks and FUN_002bc7f0 sets flags of */
     u8 unknown88[0x8];
 };
 

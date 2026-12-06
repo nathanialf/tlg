@@ -432,14 +432,18 @@ template <class T> class AtomicRef0045c470 /* derived name */
     }
 
     /* the other reference is read again at each attempt (`mov rcx, [rsi]`
-     * inside the loop at 0x13cfab3) */
+     * inside the loop at 0x13cfab3); the exchange hands back an integer and
+     * the integers are compared, as in set(): a copy into a reference tested
+     * empty behind an inner loop folds its first compare with the known zero
+     * (`xor eax, eax; lock cmpxchg qword [rsi], rcx; sete al; je; test al,
+     * al; jne` at 0x94ca87) */
     AtomicRef0045c470 &operator=(const AtomicRef0045c470 &other)
     {
         Counted00c14bc0 *old, *replacement;
         do {
             old = object;
             replacement = other.object;
-        } while (compareAndSwap(&object, old, replacement) != old);
+        } while (compareAndSwap64((s64 *)&object, s64(old), s64(replacement)) != s64(old));
         exchanged(old, replacement);
         return *this;
     }

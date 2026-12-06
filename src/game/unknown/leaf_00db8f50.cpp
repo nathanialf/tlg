@@ -1,10 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
 
-/* derived name: a table's value under a number key set (leaf_00dba130.cpp,
- * the table's unit: defined once there, so the key is not a local of this
- * function when the unit marks its tail calls, and the link inlines it) */
-void setNumberKey(HksTable *table, lua_State *s, float number, const HksObject *value);
+/* derived name: a table's value under any key set (its body not written) */
+void FUN_00dbc790(HksTable *table, lua_State *s, const HksObject *key, const HksObject *value);
 
 /* checkTableInsertValid (the name from its assertions' text), inlined: in
  * a table prepared for luaL_ref a slot written by its index is neither one
@@ -49,13 +47,17 @@ static inline void setArray(HksTable *table, lua_State *s, u32 index, const HksO
  * luaH_setnum by its arguments, the callee of FUN_00db8c70): in the array
  * part when the key falls in it, else under the key as a number; then the
  * collector's barrier for the table */
+// NONMATCHING: the barrier's FUN_00dc6090 is a tail call in the base and a call here: the number key is a local whose address goes to FUN_00dbc790 before it (equal otherwise; FUN_00dbd3b0, the same setter under a float, has the call form in its own key path)
 void FUN_00db8f50(HksTable *table, lua_State *s, int n, const HksObject *value) /* derived name */
 {
     const u32 index = n - 1;
     if (index < table->arraySize) {
         setArray(table, s, index, *value);
     } else {
-        setNumberKey(table, s, static_cast<float>(n), value);
+        HksObject key;
+        key.value.number = static_cast<float>(n);
+        key.type = 3;
+        FUN_00dbc790(table, s, &key, value);
     }
     gcBarrier(s, reinterpret_cast<HksGcObject *>(table), value);
 }

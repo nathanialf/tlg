@@ -32,7 +32,7 @@ struct Sensors002dab30 /* derived name */
      * leaves that array (0x2da620 to 0x2da8ae), else a new one of the type
      * D_57cb838 points to under the empty name. The reference that held it
      * ends here (0x2da8c1) */
-    inline Object016a7ff8 *take(); /* derived name */
+    inline AtomicRef0045c470<Object016a7ff8> take(); /* derived name */
 
     /* a sensor over `target` set up (FUN_002bca80) and kept, unless one of
      * the sensors is over it already */
@@ -51,7 +51,7 @@ void FUN_002da210(Sensors002dab30 *sensors, int index);              /* derived 
  * first, 0x2bcaaa; the names are read through their addresses, `cmp dword
  * [r15], 0` at 0x2bcac1); not traced otherwise */
 void FUN_002bca80(Object016a7ff8 *sensor, Object016b9108 *object, Object016b9108 *target,
-                  const Name *name1, const Name *name2, float unknown1, float unknown2);
+                  float unknown1, float unknown2, const Name *name1, const Name *name2);
 
 /* derived name: a new sensor, the making as its own inline function (the
  * name's temporary ends inside it, as Value006910d0's, leaf_006910d0.cpp) */
@@ -60,7 +60,7 @@ inline Object016a7ff8 *makeSensor002dab30()
     return static_cast<Object016a7ff8 *>(FUN_00cbc5a0(D_5945a38, D_57cb838, Name(), 0));
 }
 
-inline Object016a7ff8 *Sensors002dab30::take()
+inline AtomicRef0045c470<Object016a7ff8> Sensors002dab30::take()
 {
     AtomicRef0045c470<Object016a7ff8> sensor;
     if (removed328.size()) {
@@ -70,7 +70,7 @@ inline Object016a7ff8 *Sensors002dab30::take()
         sensor.set(makeSensor002dab30());
     }
     FUN_002bc7f0(sensor.get());
-    return sensor.get();
+    return sensor;
 }
 
 inline bool Sensors002dab30::has(const Object016b9108 *target) const
@@ -86,8 +86,8 @@ inline void Sensors002dab30::add(Object016b9108 *object, Object016b9108 *target,
 {
     if (has(target))
         return;
-    Object016a7ff8 *sensor = take();
-    FUN_002bca80(sensor, object, target, &name1, &name2, unknown1, unknown2);
+    Object016a7ff8 *sensor = take().get();
+    FUN_002bca80(sensor, object, target, unknown1, unknown2, &name1, &name2);
     sensors.addUnique(AtomicRef0045c470<Object016a7ff8>(sensor));
 }
 

@@ -350,7 +350,10 @@ struct Constructor016bb0c0 {   /* derived name */
  * expression's characters are: a pointer to the first and one to the last
  * (the record before the first when empty) */
 struct TypeRecord016bb0c0 { /* derived name */
-    u8 unknown0[0x18];
+    u8 unknown0[0x8];
+    StructureSlot016bb0c0 *slot; /* +0x8: the slot the record names (its word at +0x11 read by
+                                    FUN_00dab140) */
+    u8 unknown10[0x8];
 };
 
 struct TypeRecords016bb0c0 {       /* derived name */

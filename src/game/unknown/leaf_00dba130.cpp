@@ -4,20 +4,6 @@
 /* the marker of a table prepared for luaL_ref (tlg_hks.h) */
 HksString D_598c450;
 
-/* derived name: a table's value under any key set (its body not written) */
-void FUN_00dbc790(HksTable *table, lua_State *s, const HksObject *key, const HksObject *value);
-
-/* derived name: a table's value under a number key set (the callee of
- * FUN_00db8f50 outside the array part, which declares it; no copy of its
- * own in the executable: the link inlines it) */
-void setNumberKey(HksTable *table, lua_State *s, float number, const HksObject *value)
-{
-    HksObject key;
-    key.value.number = number;
-    key.type = 3;
-    FUN_00dbc790(table, s, &key, value);
-}
-
 /* prepareForReffing (the name from its assertion message): the table
  * readied for luaL_ref: an array part of at least four slots (the table
  * barriered after the resize), the marker in slot 0, and the free slots

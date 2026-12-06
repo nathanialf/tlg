@@ -18,18 +18,13 @@ int sceFiosOverlayResolveSync(int resolveFlag, const char *inPath, char *outPath
  * resolution fails. The result's index is stored once, on every path (`mov
  * [r14], ebx` at 0xe5fac9), so the name is made once from an index whose
  * reference is taken already: intern()'s, or the path's own with its count
- * raised as a copy raises it (retained; the copy constructor in one arm
- * stores through an address of its own and leaves two stores). */
-static inline unsigned retained(const Name &name) /* derived name */
-{
-    __sync_fetch_and_add(&D_17ac870[name.index].references10, 1);
-    return name.index;
-}
+ * raised as a copy raises it (Name::retained; the copy constructor in one
+ * arm stores through an address of its own and leaves two stores). */
 
 Name FUN_00e5fa30(void *, const Name &path) /* derived name */
 {
     char resolved[0x400];
     return Name(sceFiosOverlayResolveSync(0, path.string(), resolved, sizeof(resolved)) != 0
-                    ? retained(path)
+                    ? path.retained()
                     : Name::intern(resolved));
 }

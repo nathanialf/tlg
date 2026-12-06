@@ -59,7 +59,7 @@ int FUN_00db0840(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name, Expression01
     if (expected->type != type) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message),
-                     "Attempt to assign a value of invalid type to slot '%s' (expected '%s')",
+                     "Attempt to assign a value of invalid type to slot '%s' (expected '%s').",
                      name->chars, D_16bc020[expected->type + 2]);
         self->lexer->error(message);
     }
