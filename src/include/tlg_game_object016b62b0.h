@@ -32,6 +32,9 @@ class Object016b62b0 : public Object016aed28 /* derived name */
      * the base's slot 8, then the base's "Tag" and "Filter" names set and
      * of its "Flags" bit 2 cleared and bit 0 set */
     virtual void slot8(); /* derived name */
+    /* slot 9, FUN_00b4a510 (leaf_00b4a510.cpp): each component of the
+     * type at 0x5833be8 handed to the world, then slot 47 with 0 */
+    virtual void slot9(); /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> held580; /* +0x580 */

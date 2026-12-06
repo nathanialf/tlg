@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_log.h"
+#include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b0448.h"
@@ -31,7 +33,8 @@ Object016b0448::Object016b0448()
 {
     D_581f740 = this;
     unknown8 = 0;
-    unknownc8 = 0;
+    callTop = 0;
+    callArguments = 0;
     unknownd0 = 0;
     gameDelta = 0.0f;
     gameSpeedFade[0] = 0.0f;
@@ -854,6 +857,145 @@ int FUN_008eb530(lua_State *state) /* derived name */
     }
     pushBoolean(state, found);
     return 1;
+}
+
+/* the script VM's thread the game's functions run on and the script
+ * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them */
+struct ScriptThread00ad4580 { /* derived name */
+    u8 unknown0[0x8];
+    lua_State *state; /* +0x8 */
+};
+
+struct ScriptFunctions05938c40 { /* derived name */
+    u8 unknown0[0x8];
+    Mutex013847e0 mutex;          /* +0x8 */
+    ScriptThread00ad4580 *thread; /* +0x20 */
+
+    lua_State *state() const /* derived name */
+    {
+        return thread ? thread->state : 0;
+    }
+};
+
+struct Object05938c40 { /* derived name */
+    u8 unknown0[0x40];
+    ScriptFunctions05938c40 *functions; /* +0x40 */
+};
+
+extern Object05938c40 *D_5938c40;
+
+extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
+extern const char D_15b37d4[]; /* "Lua unknown error" */
+
+/* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
+int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
+
+/* derived names: a script call made in steps by the object the pointer at
+ * 0x581f740 holds, each step reading the script functions' state again: it
+ * is begun under the script functions' lock with the stack's top kept and
+ * the script's global function pushed (written in each caller: as a helper
+ * the inliner leaves it a call); then arguments pushed and counted; the
+ * call (a failure's message logged, "Lua unknown error" when it reads as no
+ * string); the stack's top put back and the lock released (FUN_008ebd40,
+ * FUN_008ebf40) */
+static inline void pushArgument(Object016b0448 *object, const char *string)
+{
+    lua_State *state = D_5938c40->functions->state();
+    if (string)
+        pushString(state, string);
+    else
+        pushNil(state);
+    ++object->callArguments;
+}
+
+static inline void call(Object016b0448 *object)
+{
+    lua_State *state = D_5938c40->functions->state();
+    if (FUN_00d95600(state, object->callArguments, 0, 0)) {
+        HksObject *value = state->top - 1;
+        const char *error = value < state->base ? 0 : FUN_00db6b20(state, value, 0);
+        pop(state, 1);
+        FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
+    } else {
+        object->unknownd0 = 0;
+    }
+}
+
+/* derived name: Lua's lua_settop: nil pushed up to the frame's base plus
+ * the index, which becomes the top; a negative index counts from the top,
+ * moved in place (the top read in each arm: `add [rdx+0x48], rsi` at
+ * 0x8ebeee, where leaf_00ad11a0.cpp's reads it before the test) */
+static inline void setTopAt(lua_State *state, int index)
+{
+    if (index >= 0) {
+        HksObject *newTop = state->base + index;
+        for (HksObject *top = state->top; top < newTop; ++top)
+            top->type = 0;
+        state->top = newTop;
+    } else {
+        state->top += index + 1;
+    }
+}
+
+/* the game read once: its registry's state, then its lock released after
+ * the object's frame is cleared */
+static inline void endCall(Object016b0448 *object)
+{
+    Object05938c40 *game = D_5938c40;
+    setTopAt(game->functions->state(), object->callTop);
+    object->callTop = 0;
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    game->functions->mutex.unlock();
+}
+
+/* derived names: the script's global function "SetGI_onEnter" called with
+ * no arguments (FUN_008e85f0 calls this twice) */
+void FUN_008ebd40() /* derived name */
+{
+    Object016b0448 *object = D_581f740;
+    D_5938c40->functions->mutex.lock();
+    lua_State *state = D_5938c40->functions->state();
+    object->callTop = argumentCount(state);
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    const HksObject globals = state->globalTable;
+    pushString(state, "SetGI_onEnter");
+    const HksObject found = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = found;
+    state->top = slot + 1;
+    call(D_581f740);
+    endCall(D_581f740);
+}
+
+/* derived names: the script's global function "MSCore_L_CallStage" called
+ * with the string "onSetupNamedObject" and the given name, nil for none
+ * (FUN_008e6d10 calls this twice) */
+// NONMATCHING: 150/164, 646 bytes as the base, in a mini with func_00503fb0.cpp and leaf_00c831d0.cpp:
+// on the nil argument's path the base keeps the pointer at 0x5938c40 from the push's own read for the
+// call (`mov rax, [rax+0x40]` at 0x8ec0aa, reloaded only after the string's calls), this module reads
+// it again after the push's stores; the pointer at 0x581f740 (this unit's static) is kept that way here
+// too. Lead: the base's link knew no store reaches 0x5938c40 (local to the optimiser, GlobalsModRef);
+// here it is a protected stand-in (round 1075D)
+void FUN_008ebf40(const char *name) /* derived name */
+{
+    Object016b0448 *object = D_581f740;
+    D_5938c40->functions->mutex.lock();
+    lua_State *state = D_5938c40->functions->state();
+    object->callTop = argumentCount(state);
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    const HksObject globals = state->globalTable;
+    pushString(state, "MSCore_L_CallStage");
+    const HksObject found = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = found;
+    state->top = slot + 1;
+    pushArgument(D_581f740, "onSetupNamedObject");
+    pushArgument(D_581f740, name);
+    call(D_581f740);
+    endCall(D_581f740);
 }
 
 /* derived names: FUN_008ed750 is this file's static initializer. It builds

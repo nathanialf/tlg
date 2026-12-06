@@ -1,24 +1,32 @@
-/* src/include/tlg_game_object00bc1a50.h: FUN_00b8e610's object (game
- * region; docs/TARGETS.md). Every name here is derived. */
-#ifndef TLG_GAME_OBJECT00BC1A50_H
-#define TLG_GAME_OBJECT00BC1A50_H
+/* src/include/tlg_game_object016b7148.h: the class whose vtable is at
+ * 0x16b7148 (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016B7148_H
+#define TLG_GAME_OBJECT016B7148_H
 
+#include "tlg_game_object016d01a8.h"
 #include "tlg_game_shared.h"
 
-/* derived names: FUN_00b8e610's object (FUN_00bc1a50 called at 0xb8eedb
- * with the object itself, and by FUN_00b91750 at 0xb91ad6; FUN_00bc15b0 at
- * 0xb8ec08, and by FUN_00b997d0 at 0xb99dcf): ten references to shared
- * objects at +0x3b70 to +0x3bb8, three sets of four at +0x4118, +0x4138 and
- * +0x4158 and nine more at +0x4178 to +0x41b8, the objects' class not
- * traced. The other fields are not traced. */
-class Object00bc1a50 /* derived name */
+/* derived names: the class whose vtable is at 0x16b7148
+ * (config/vtables.derived.base.txt, stored by its constructor FUN_00b8c400
+ * and its complete destructor FUN_00b8e610), derived from Object016d01a8
+ * (FUN_00b8e610 ends `jmp 0x139dbd0`, that class's destructor; FUN_00b8c400
+ * stores both vtables). FUN_00b91200, slot 1, is the deleting destructor.
+ * The destructor releases (FUN_00bc1a50 called at 0xb8eedb with the object
+ * itself, and by FUN_00b91750 at 0xb91ad6; FUN_00bc15b0 at 0xb8ec08, and by
+ * FUN_00b997d0 at 0xb99dcf) ten references to shared objects at +0x3b70 to
+ * +0x3bb8, three sets of four at +0x4118, +0x4138 and +0x4158 and nine more
+ * at +0x4178 to +0x41b8, the objects' class not traced. The other fields
+ * are not traced. */
+class Object016b7148 : public Object016d01a8 /* derived name */
 {
   public:
+    virtual ~Object016b7148();
+
     void releaseShared();     /* derived name */
     void releaseSharedSets(); /* derived name */
 
   private:
-    u8 unknown0[0x3b70];
+    u8 unknown298[0x38d8];
     SharedRef00901550<JsUnknown> shared3b70; /* +0x3b70 */
     SharedRef00901550<JsUnknown> shared3b78; /* +0x3b78 */
     SharedRef00901550<JsUnknown> shared3b80; /* +0x3b80 */

@@ -6,7 +6,7 @@ struct alignas(16) Int4_00639e80 { /* derived name */
     int x, y, z, w;
 };
 
-/* derived names: the argument of slot 12 of Object016abfe8: an int at
+/* derived names: the argument of slot 12 of GameCamera: an int at
  * +0x400 and the two records at +0xf0 and +0x110 handed on (not traced) */
 struct Argument00639e80 { /* derived name */
     u8 unknown0[0xf0];

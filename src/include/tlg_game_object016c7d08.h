@@ -18,6 +18,8 @@ struct Settings006910d0 /* derived name */
     int unknown4; /* +0x4 */
 };
 
+class Object016b85e0;
+
 /* derived names: the object at +0x40 of the one the pointer at 0x57c9390
  * holds: from +0x1a0 a reference per camera index, set to the camera by its
  * constructor and emptied by its destructor (both by compare-and-swap); as
@@ -30,7 +32,11 @@ struct Cameras057c9390 { /* derived name */
         return cameras[index];
     }
 
-    u8 unknown0[0x1a0];
+    u8 unknown0[0x98];
+    /* +0x98: a scene node; a camera that is terminated takes the node's
+     * component of the type D_581b510 points to out of it (FUN_00635fb0) */
+    Object016b85e0 *node98;
+    u8 unknowna0[0x100];
     AtomicRef0045c470<Object016b9108> cameras[1]; /* +0x1a0 */
 };
 

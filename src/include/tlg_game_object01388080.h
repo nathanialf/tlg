@@ -328,6 +328,10 @@ struct lua_State;
 void FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name,
                   int (*function)(lua_State *), const char *description); /* derived name */
 
+/* derived name: a script global cleared in the registry: nil stored under
+ * its name once there is a script thread (leaf_00c89a10.cpp) */
+void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name);
+
 /* derived name: the links between objects by name, the dispatcher of
  * three-name messages (FUN_00c63970 takes a link out, tlg_game_links00c63970.h;
  * FUN_00c644d0 hands a message to the receivers of its first two names,

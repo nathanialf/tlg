@@ -114,9 +114,14 @@ class Object016b0448 /* derived name */
     Array01343a80<State0581f740> states;   /* +0x80 */
     Array01343a80<Timer0581f740> timers;   /* +0x98: MSC_CreateTime adds one */
     Array01343a80<Names016b0448> names;    /* +0xb0 */
-    void *unknownc8;                       /* +0xc8 */
-    int unknownd0;                         /* +0xd0 */
-    int unknownd4;                         /* +0xd4: 1 from the constructor */
+    /* +0xc8 to +0xd0, derived names: a script call's frame (the script C
+     * functions' unit, func_008ed750.cpp: FUN_008ebd40, FUN_008ebf40): the
+     * stack's top when it began, the count of arguments pushed, and an int
+     * cleared at each of its steps */
+    int callTop;       /* +0xc8 */
+    int callArguments; /* +0xcc */
+    int unknownd0;     /* +0xd0 */
+    int unknownd4;     /* +0xd4: 1 from the constructor */
 };
 
 /* The pointer at 0x581f740 to the one object is the static of the unit that holds the class

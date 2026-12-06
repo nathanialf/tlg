@@ -8,6 +8,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016ba190.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 
@@ -358,18 +359,24 @@ class Object01395de0 /* derived name */
  * are those offsets. Slots 2 to 4 of the primary vtable are Object016b9108's
  * (FUN_00cb66f0 and the two empty ones), 13 and 14 pure.
  *
- * The primary base is the class whose destructor is 0xd237d0 (its row named
- * for it, D15; leaf_00d4d6b0.cpp and leaf_0081b370.cpp declare it as far as
- * that): FUN_0137e6e0 ends in a jump to it. Its fields are not traced. */
-class Object00d237d0 : public Object016b9108 /* derived name */
+ * The primary base is Object016ba190 (tlg_game_object016ba190.h): the
+ * constructor FUN_00958460 calls its constructor 0xd23490 and the destructor
+ * FUN_0137e6e0 ends in a jump to its destructor 0xd237d0. Between the end
+ * of Object016ba190 (+0xf8) and the first secondary vptr (+0x120) lie words
+ * the constructor sets before it stores the vptr at 0x16c7b88, as a base's
+ * members are set (0x958695 to 0x9586c4: -1, -1.0f, 0, -1, then 16 zero
+ * bytes at +0x110), so they are a class between the two, with no vtable of
+ * its own left in the executable: its constructor's vptr store is dead and
+ * its implicit destructor stores none. */
+class Primary016c7b78 : public Object016ba190 /* derived name */
 {
   public:
-    virtual ~Object00d237d0();
-    /* Slots 5 and 6: 0x58a0, FUN_01343880. */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-
-    u8 unknown24[0x120 - 0x24];
+    int unknownf8;       /* +0xf8: -1 from the constructor */
+    float unknownfc;     /* +0xfc: -1.0f from the constructor */
+    int unknown100;      /* +0x100: zero from the constructor */
+    int unknown104;      /* +0x104: -1 from the constructor */
+    u8 unknown108[8];    /* +0x108: not set by the constructor */
+    u8 unknown110[0x10]; /* +0x110: zero from the constructor */
 };
 
 class Base016c7b78_120 /* derived name */
@@ -409,7 +416,7 @@ struct Element016c7b78 {
  * +0x178 and +0x170 and the name at +0x168, then the base at +0x140's
  * reference, and jumps to the primary base's. */
 class Object016c7b78 /* derived name */
-    : public Object00d237d0,
+    : public Primary016c7b78,
       public Base016c7b78_120,
       public Base016c7b78_128,
       public Base016c7b78_130,
@@ -417,9 +424,10 @@ class Object016c7b78 /* derived name */
 {
   public:
     virtual ~Object016c7b78();
-    /* Slots 7 to 9: FUN_00958920, FUN_00958c20, FUN_00959ad0. */
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
+    /* Slots 7 to 9: FUN_00958920, FUN_00958c20, FUN_00959ad0; the first
+     * two override Object01343880's slots 7 and 8. */
+    void FUN_001af750();
+    void slot8();
     virtual void slot9(); /* derived name; not traced */
     /* Slot 10 of the primary vtable (its pointer at 0x16c7bd8). */
     void FUN_0095b960();

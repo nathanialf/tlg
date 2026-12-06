@@ -3,23 +3,192 @@
 #ifndef TLG_GAME_OBJECT016AE088_H
 #define TLG_GAME_OBJECT016AE088_H
 
+#include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_list0138c3b0.h"
+#include "tlg_game_table0134fb80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
+
+/* derived names: an entry of a table of 1024 buckets whose value is a
+ * node held by a reference another thread may replace: the hash, the
+ * name, the node, the next entry; 0x18 bytes (the table at +0xde0 of
+ * Object016ae088; FUN_007f2ba0, leaf_007f2ba0.cpp) */
+struct Entry007f2ba0 {                      /* derived name */
+    u32 hash;                               /* +0x0 */
+    Name name;                              /* +0x4 */
+    AtomicRef0045c470<Object016b85e0> node; /* +0x8 */
+    Entry007f2ba0 *next;                    /* +0x10 */
+};
+
+/* derived names: an entry of the locked table at +0x570 of Object016ae088,
+ * 0x18 bytes: a block given back with the entry, a name at +0xc, the next
+ * entry of its bucket (0x7ebe70 to 0x7ec05a) */
+struct Entry016ae088 { /* derived name */
+    void *block;       /* +0x0 */
+    u8 unknown8[0x4];
+    Name name;           /* +0xc */
+    Entry016ae088 *next; /* +0x10 */
+};
+
+/* derived names: a block of 128 entries of the pool below: the entries in
+ * use, the first free one (a free entry's first word is the next free
+ * one's number), the entries, the next block (`lea rax, [rbx+8]` and `lea
+ * rax, [rbx+0xc08]` bound an entry's block, 0x7ebfc7 to 0x7ebfe4) */
+struct EntryBlock016ae088 {     /* derived name */
+    u32 used;                   /* +0x0 */
+    u32 firstFree;              /* +0x4 */
+    Entry016ae088 entries[128]; /* +0x8 */
+    EntryBlock016ae088 *next;   /* +0xc08 */
+};
+
+/* derived names: the blocks the locked table's entries come from, with a
+ * lock of their own */
+struct EntryPool016ae088 { /* derived name */
+
+    /* the blocks given back first to last, the head stored after each
+     * (0x7ec0b7 to 0x7ec123) */
+    ~EntryPool016ae088()
+    {
+        while (blocks) {
+            EntryBlock016ae088 *next = blocks->next;
+            releaseBlock(blocks);
+            blocks = next;
+        }
+    }
+
+    /* an entry given back under the lock: its block found by address, the
+     * entry's name released, the entry made the block's first free one
+     * (0x7ebfb0 to 0x7ec03f) */
+    void free(Entry016ae088 *entry) /* derived name */
+    {
+        lock.lock();
+        for (EntryBlock016ae088 *block = blocks; block; block = block->next)
+            if (entry >= block->entries && entry < block->entries + 128) {
+                entry->name.~Name();
+                const u32 number = u32(entry - block->entries);
+                *reinterpret_cast<u32 *>(&block->entries[number]) = block->firstFree;
+                block->firstFree = number;
+                --block->used;
+                break;
+            }
+        lock.unlock();
+    }
+
+    EntryBlock016ae088 *blocks; /* +0x0 */
+    Lock059458a4 lock;          /* +0x8 */
+};
+
+/* derived names: a table of 128 buckets under a lock, its entries from the
+ * pool after it: emptied by the destructor when it holds any */
+struct Table016ae088 { /* derived name */
+
+    ~Table016ae088()
+    {
+        if (count)
+            clear();
+    }
+
+    /* under the lock, each bucket's entries given back first to last (each
+     * entry's block, then the entry to the pool), the bucket cleared after
+     * them, then the count (0x7ebd36 to 0x7ec0ae) */
+    void clear()
+    {
+        lock.lock();
+        for (int i = 0; i < 128; ++i) {
+            Entry016ae088 *entry = buckets[i];
+            while (entry) {
+                Entry016ae088 *next = entry->next;
+                releaseBlock(entry->block);
+                pool.free(entry);
+                entry = next;
+            }
+            buckets[i] = 0;
+        }
+        count = 0;
+        lock.unlock();
+    }
+
+    Lock059458a4 lock;           /* +0x0 */
+    Entry016ae088 *buckets[128]; /* +0x8 */
+    u32 count;                   /* +0x408 */
+    EntryPool016ae088 pool;      /* +0x410 */
+};
+
+/* derived names: the kind of pool the reference at +0x2e98 refers to;
+ * nothing of it is traced but its base */
+class Pool007ec5a0 : public Object016a76f8 /* derived name */
+{
+};
 
 /* derived names: the class whose vtable is at 0x16ae088
  * (config/vtables.derived.base.txt, stored by FUN_007eab50 FUN_007eb4f0), 0x2ea0 bytes
  * (`mov edi, 0x2ea0` before operator new in its creator FUN_007dfa30),
  * derived from Object016c81c0 (its constructor 0x7eab50 first calls 0xd68470, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
+ * class's constructor). Its constructor is not written. The members are
+ * typed from the complete destructor 0x7eb4f0 (leaf_007eb4f0.cpp, the
+ * class's key function), which first has FUN_007ec5a0 give the pool up and
+ * empty the list (leaf_007ec5a0.cpp), then tears the members down last
+ * first and tail-calls the base's (0x7ec590); FUN_007ec6e0, slot 1, is the
+ * deleting one. The untraced runs have no destructor. */
 class Object016ae088 : public Object016c81c0 /* derived name */
 {
   public:
     Object016ae088(const Name &name); /* 0x7eab50, its row named after it (D15) */
     virtual ~Object016ae088();
 
-  private:
-    u8 unknown98[0x2e08];
+    Name name98;                                             /* +0x98 */
+    Name name9c;                                             /* +0x9c */
+    List0138c3b0 lista0;                                     /* +0xa0 */
+    Array01343a80<Ref00503fb0<Object016b9108>> referencesd8; /* +0xd8: 0x134f620 */
+    Array01343a80<u32> valuesf0;                             /* +0xf0: its block alone */
+    AtomicRef0045c470<Object016b9108> held108;               /* +0x108 */
+    AtomicRef0045c470<Object016b9108> held110;               /* +0x110 */
+    AtomicRef0045c470<Object016b9108> held118;               /* +0x118 */
+    AtomicRef0045c470<Object016b9108> held120;               /* +0x120 */
+    AtomicRef0045c470<Object016b9108> held128;               /* +0x128 */
+    Table0134fb80 table130;                                  /* +0x130 */
+    u8 unknown548[0x8];
+    Array01343a80<u32> values550; /* +0x550: its block alone */
+    u8 unknown568[0x8];
+    Table016ae088 table570;       /* +0x570 */
+    Array01343a80<Name> names990; /* +0x990 */
+    Table0134fb80 table9a8;       /* +0x9a8 */
+    u8 unknowndc0[0x8];
+    Array01343a80<Name> namesdc8;         /* +0xdc8 */
+    NameTable<Entry007f2ba0, 1024> nodes; /* +0xde0 */
+    u8 unknown2e00[0x8];
+    /* +0x2e08: sixteen names, released last first (0x7eb632 to 0x7eba10) */
+    Name name2e08; /* +0x2e08 */
+    Name name2e0c; /* +0x2e0c */
+    Name name2e10; /* +0x2e10 */
+    Name name2e14; /* +0x2e14 */
+    Name name2e18; /* +0x2e18 */
+    Name name2e1c; /* +0x2e1c */
+    Name name2e20; /* +0x2e20 */
+    Name name2e24; /* +0x2e24 */
+    Name name2e28; /* +0x2e28 */
+    Name name2e2c; /* +0x2e2c */
+    Name name2e30; /* +0x2e30 */
+    Name name2e34; /* +0x2e34 */
+    Name name2e38; /* +0x2e38 */
+    Name name2e3c; /* +0x2e3c */
+    Name name2e40; /* +0x2e40 */
+    Name name2e44; /* +0x2e44 */
+    u8 unknown2e48[0x28];
+    AtomicRef0045c470<Object016b9108> held2e70; /* +0x2e70 */
+    u8 unknown2e78[0x20];
+    PoolRef01343090<Pool007ec5a0> pool2e98; /* +0x2e98 */
 };
+
+/* derived name: the pool given up and the list emptied, the first step of
+ * the destructor (leaf_007ec5a0.cpp) */
+void FUN_007ec5a0(Object016ae088 *self); /* derived name */
 
 #endif

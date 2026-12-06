@@ -41,6 +41,23 @@ inline Object016b9108 *objectArgument(lua_State *state) /* derived name */
     return object;
 }
 
+extern Type00503fb0 *D_5939080; /* derived name: the node's type */
+
+/* the object the frame's first argument holds when it is a node of the type
+ * D_5939080 points to (or one derived from it), else null: the reader lives
+ * to the return, so the null object and the failed walk leave through one
+ * block that ends its lifetime (`xor eax, eax; jmp` at 0x46d31d); the
+ * caller converts it to the node after its own null test */
+inline Object016b9108 *nodeArgument(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_5939080))
+        return 0;
+    return object;
+}
+
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector); /* derived name */
 void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);     /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);    /* derived name */

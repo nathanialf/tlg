@@ -15,16 +15,16 @@
  * (leaf_00a5ebe0.cpp sets it); then the member and the base are torn down.
  * FUN_00a5e380, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-struct Registry05938c40_40; /* derived name */
+struct ScriptFunctions05938c40; /* derived name */
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x40];
-    Registry05938c40_40 *unknown40; /* +0x40 */
+    ScriptFunctions05938c40 *functions; /* +0x40 */
 };
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00c89a10(Registry05938c40_40 *registry, const char *name); /* derived name */
+void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
 
 extern Object016b6b30 *D_5827ee0;                   /* derived name */
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name */
@@ -41,7 +41,7 @@ class Object016b2298 : public Object016c81c0 /* derived name */
 Object016b2298::~Object016b2298()
 {
     spells.FUN_00b611a0();
-    Registry05938c40_40 *registry = D_5938c40->unknown40;
+    ScriptFunctions05938c40 *registry = D_5938c40->functions;
     FUN_00c89a10(registry, "Spell_Start");
     FUN_00c89a10(registry, "Spell_End");
     FUN_00c89a10(registry, "Spell_SetupParameterTable");

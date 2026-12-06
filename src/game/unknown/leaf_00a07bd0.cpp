@@ -7,20 +7,20 @@
  * from 0x1f9230. FUN_00cf1cf0 (leaf_00cf1cf0.cpp) does the same for the
  * RBSnooper_ ones. The object's class and what FUN_00c89a10 does with a
  * name are not traced. */
-struct Registry05938c40_40; /* derived name */
+struct ScriptFunctions05938c40; /* derived name */
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x40];
-    Registry05938c40_40 *unknown40;
+    ScriptFunctions05938c40 *functions;
 };
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00c89a10(Registry05938c40_40 *registry, const char *name); /* derived name */
+void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
 
 void FUN_00a07bd0() /* derived name */
 {
-    Registry05938c40_40 *registry = D_5938c40->unknown40;
+    ScriptFunctions05938c40 *registry = D_5938c40->functions;
     if (registry) {
         FUN_00c89a10(registry, "RBRElocater_Regist");
         FUN_00c89a10(registry, "RBRElocater_Unregist");

@@ -77,7 +77,10 @@ Object016cf260::~Object016cf260() {}
 // (from the entry, not +0x60) and the second copy's rig and index read
 // before the +0xd8 test are equal (round 1064D, 3 compiles); in a module
 // with leaf_013974c0.cpp (c1029/p6a10.sh) the thunk was a 9-byte jump where
-// the base's holds the body (round 1029C)
+// the base's holds the body (round 1029C). Round 1070D: the indices read in
+// the first loop (to be hoisted after the entries) is not hoisted: the rig is
+// re-read each step, 295 bytes; the IR orders the indices load before the
+// entries load in the loop preheader whichever is written first
 void Object016cf260::copyPoses(PoseTarget016cf260 *target, int, int group)
 {
     const Pose016cf260 *poses = static_cast<Poses016cf260 *>(held.get())->poses;

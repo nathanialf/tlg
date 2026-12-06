@@ -8,6 +8,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 
 /* one entry, 0x18 bytes: the key's hash at +0x0 (its low bits pick the
@@ -20,28 +21,32 @@ struct TableEntry01352a50 {            /* derived name */
     TableEntry01352a50 *next;          /* +0x10 */
 };
 
-/* the buckets at +0x0, the free entries' list 8 bytes after them and the
- * number of entries 0x18 bytes after them (+0x208 and +0x218 with 64
- * buckets) */
+/* the buckets at +0x0, the chain of blocks of entries after them, the free
+ * entries' list 8 bytes after them and the number of entries 0x18 bytes
+ * after them (+0x208 and +0x218 with 64 buckets): the layout of NameTable
+ * (tlg_game_nametable.h) */
 template <size_t N> class Table01352a50 /* derived name */
 {
   public:
+    /* with entries left they are emptied by clear(), a call (the 1,024
+     * buckets' FUN_0135fae0 from GameCamera's destructor at 0x6350f3),
+     * then every block freed, the chain's head stored after each
+     * (0x635100) */
+    ~Table01352a50()
+    {
+        if (count)
+            clear();
+        while (blocks) {
+            NameTableBlock *block = blocks;
+            blocks = block->next;
+            free(block);
+        }
+    }
+
     /* every entry of every bucket destroyed (the reference released, then
      * the name) and put at the head of the free list, each bucket cleared
      * after its entries, then the count */
-    void clear() /* derived name */
-    {
-        for (size_t i = 0; i < N; ++i) {
-            TableEntry01352a50 *entry = buckets[i];
-            while (entry) {
-                TableEntry01352a50 *next = entry->next;
-                release(entry);
-                entry = next;
-            }
-            buckets[i] = 0;
-        }
-        count = 0;
-    }
+    void clear(); /* derived name: tlg_game_table01352a50_clear.h */
 
     /* the entry of a name and hash taken out of its bucket and released,
      * nothing done when there is none */
@@ -71,7 +76,7 @@ template <size_t N> class Table01352a50 /* derived name */
     }
 
     TableEntry01352a50 *buckets[N];
-    u8 unknownEnd[8];
+    NameTableBlock *blocks;       /* +N*8 */
     TableEntry01352a50 *freeList; /* +N*8 + 0x8 */
     u8 unknownEnd10[8];
     u32 count; /* +N*8 + 0x18 */

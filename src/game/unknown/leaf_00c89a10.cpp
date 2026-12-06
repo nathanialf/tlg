@@ -6,14 +6,13 @@
 #include "tlg_hks_string.h"
 
 /* the script VM's thread the game's functions run on and the script
- * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them
- * (its ScriptFunctions05938c40; the name here is the callers') */
+ * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them */
 struct ScriptThread00ad4580 { /* derived name */
     u8 unknown0[0x8];
     lua_State *state; /* +0x8 */
 };
 
-struct Registry05938c40_40 { /* derived name */
+struct ScriptFunctions05938c40 { /* derived name */
     u8 unknown0[0x8];
     Mutex013847e0 mutex;          /* +0x8 */
     ScriptThread00ad4580 *thread; /* +0x20 */
@@ -44,7 +43,7 @@ static inline void setGlobal(lua_State *s, const char *name)
 /* FUN_00c89a10: a script global cleared: under the registry's lock, nil
  * stored in the globals' table of the script thread's state under the
  * name; nothing done before there is a thread. derived name */
-void FUN_00c89a10(Registry05938c40_40 *registry, const char *name)
+void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name)
 {
     if (!registry->thread)
         return;

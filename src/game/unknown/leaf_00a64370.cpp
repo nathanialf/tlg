@@ -14,16 +14,16 @@
  * functions' names back from the script registry at +0x40 of the object the
  * pointer at 0x5938c40 holds (FUN_00c89a10, as leaf_00a07bd0.cpp, the
  * registry read once and not tested), and clears the pointer to the member. */
-struct Registry05938c40_40; /* derived name */
+struct ScriptFunctions05938c40; /* derived name */
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x40];
-    Registry05938c40_40 *unknown40; /* +0x40 */
+    ScriptFunctions05938c40 *functions; /* +0x40 */
 };
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00c89a10(Registry05938c40_40 *registry, const char *name); /* derived name */
+void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
 
 extern Object016b6bc8 *D_5828450;
 
@@ -39,7 +39,7 @@ class Object016b22e0 : public Object016c81c0 /* derived name */
 Object016b22e0::~Object016b22e0()
 {
     subtitles.FUN_00b728c0();
-    Registry05938c40_40 *registry = D_5938c40->unknown40;
+    ScriptFunctions05938c40 *registry = D_5938c40->functions;
     FUN_00c89a10(registry, "Subtitle_Start");
     FUN_00c89a10(registry, "Subtitle_End");
     FUN_00c89a10(registry, "Subtitle_PreLoad");

@@ -23,6 +23,11 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
     Object016aa4d0(const Name &name); /* FUN_004d00b0, not written */
     virtual ~Object016aa4d0();
 
+    /* slot 8, FUN_004d1480 (leaf_004d1480.cpp): the two nodes let go and
+     * emptied, the object taken out of the game's list, then the base's
+     * slot 8 */
+    virtual void slot8(); /* derived name */
+
   private:
     Ref00503fb0<Object016b9108> held1a0;     /* +0x1a0 */
     Array01343a80<Name> names1a8;            /* +0x1a8 */
@@ -43,8 +48,10 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
     u8 unknown390[0x20];
     Array01343a80<u32> values3b0; /* +0x3b0 */
     u8 unknown3c8[0xb0];
-    Ref00503fb0<Object016b9108> held478; /* +0x478 */
-    Ref00503fb0<Object016b9108> held480; /* +0x480 */
+    /* +0x478, +0x480: two scene nodes, each handed to FUN_00c57220 and
+     * emptied by compare-and-swap in slot 8 */
+    Ref00503fb0<Object016b85e0> held478; /* +0x478 */
+    Ref00503fb0<Object016b85e0> held480; /* +0x480 */
     u8 unknown488[0x38];
     Ref00503fb0<Object016b9108> held4c0; /* +0x4c0 */
 };

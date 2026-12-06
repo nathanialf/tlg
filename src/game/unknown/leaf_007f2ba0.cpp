@@ -4,19 +4,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016ae088.h"
 #include "tlg_game_object016b85e0.h"
 
 void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
-
-/* derived names: an entry of a table of 1024 buckets whose value is a
- * node held by a reference another thread may replace: the hash, the
- * name, the node, the next entry; 0x18 bytes */
-struct Entry007f2ba0 {                      /* derived name */
-    u32 hash;                               /* +0x0 */
-    Name name;                              /* +0x4 */
-    AtomicRef0045c470<Object016b85e0> node; /* +0x8 */
-    Entry007f2ba0 *next;                    /* +0x10 */
-};
 
 /* derived names: FUN_007f1e60's object: its nodes by name at +0xde0; the
  * rest is not traced */

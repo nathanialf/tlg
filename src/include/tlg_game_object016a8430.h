@@ -41,16 +41,21 @@ class Object016a8430 : public Object016b9108 /* derived name */
     }
 
     Object016a8430(const Name &name); /* FUN_002f9860, its row named after it (D15) */
-    virtual void slot5();             /* derived name; not traced */
-    virtual void slot6();             /* derived name; not traced */
-    virtual void slot7();             /* derived name; not traced */
-    virtual void slot8();             /* derived name; not traced */
-    virtual void slot9();             /* derived name; not traced */
-    virtual void slot10();            /* derived name; not traced */
-    virtual void slot11();            /* derived name; not traced */
-    virtual void slot12();            /* derived name; not traced */
-    virtual void slot13();            /* derived name; not traced */
-    virtual void slot14();            /* derived name; not traced */
+    /* FUN_002fed80, the complete destructor (leaf_002fed80.cpp): it ends
+     * `jmp 0xa8c1d0`, Object016b2930's destructor, so that class is this
+     * one's base, not the root (the fields from +0x24 to +0x120 here are
+     * its; not re-based yet). FUN_00301720, slot 1, is the deleting one */
+    virtual ~Object016a8430();
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; not traced */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; not traced */
+    virtual void slot10(); /* derived name; not traced */
+    virtual void slot11(); /* derived name; not traced */
+    virtual void slot12(); /* derived name; not traced */
+    virtual void slot13(); /* derived name; not traced */
+    virtual void slot14(); /* derived name; not traced */
     /* slot 15, FUN_00301740: FUN_003013c0, the two parts of the holder at
      * +0x6d0 stopped (FUN_00516350), then the record +0x28 finds for the
      * key at 0x57cb848 (FUN_00c57870) handed to FUN_00c57220, its object at
@@ -72,33 +77,38 @@ class Object016a8430 : public Object016b9108 /* derived name */
 
   public:
     /* the parts FUN_003013c0 stops (FUN_00516350 on each that is set), in
-     * its order: +0x120, then +0x560 to +0x668 and the two arrays */
+     * its order: +0x120, then +0x560 to +0x668 and the two arrays. From
+     * +0x560 to +0x620 and from +0x648 to +0x668 each is a counted
+     * reference: the destructor FUN_002fed80 releases them, the last first
+     * (0x300358 to 0x3011e2: the pointer cleared, then the count dropped),
+     * +0x578 and +0x580 among them, which FUN_003013c0 leaves alone */
     Object016ab1d8 *part120; /* +0x120 */
     u8 unknown128[0x438];
-    Object016ab1d8 *part560; /* +0x560 */
-    Object016ab1d8 *part568; /* +0x568 */
-    Object016ab1d8 *part570; /* +0x570 */
-    u8 unknown578[0x10];
-    Object016ab1d8 *part588; /* +0x588 */
-    Object016ab1d8 *part590; /* +0x590 */
-    Object016ab1d8 *part598; /* +0x598 */
-    Object016ab1d8 *part5a0; /* +0x5a0 */
-    Object016ab1d8 *part5a8; /* +0x5a8 */
-    Object016ab1d8 *part5b0; /* +0x5b0 */
-    Object016ab1d8 *part5b8; /* +0x5b8 */
-    Object016ab1d8 *part5c0; /* +0x5c0 */
-    Object016ab1d8 *part5c8; /* +0x5c8 */
-    Object016ab1d8 *part5d0; /* +0x5d0 */
-    Object016ab1d8 *part5d8; /* +0x5d8 */
-    Object016ab1d8 *part5e0; /* +0x5e0 */
-    Object016ab1d8 *part5e8; /* +0x5e8 */
-    Object016ab1d8 *part5f0; /* +0x5f0 */
-    Object016ab1d8 *part5f8; /* +0x5f8 */
-    Object016ab1d8 *part600; /* +0x600 */
-    Object016ab1d8 *part608; /* +0x608 */
-    Object016ab1d8 *part610; /* +0x610 */
-    Object016ab1d8 *part618; /* +0x618 */
-    u8 unknown620[0x8];
+    Ref00503fb0<Object016ab1d8> part560; /* +0x560 */
+    Ref00503fb0<Object016ab1d8> part568; /* +0x568 */
+    Ref00503fb0<Object016ab1d8> part570; /* +0x570 */
+    Ref00503fb0<Object016ab1d8> part578; /* +0x578 */
+    Ref00503fb0<Object016ab1d8> part580; /* +0x580 */
+    Ref00503fb0<Object016ab1d8> part588; /* +0x588 */
+    Ref00503fb0<Object016ab1d8> part590; /* +0x590 */
+    Ref00503fb0<Object016ab1d8> part598; /* +0x598 */
+    Ref00503fb0<Object016ab1d8> part5a0; /* +0x5a0 */
+    Ref00503fb0<Object016ab1d8> part5a8; /* +0x5a8 */
+    Ref00503fb0<Object016ab1d8> part5b0; /* +0x5b0 */
+    Ref00503fb0<Object016ab1d8> part5b8; /* +0x5b8 */
+    Ref00503fb0<Object016ab1d8> part5c0; /* +0x5c0 */
+    Ref00503fb0<Object016ab1d8> part5c8; /* +0x5c8 */
+    Ref00503fb0<Object016ab1d8> part5d0; /* +0x5d0 */
+    Ref00503fb0<Object016ab1d8> part5d8; /* +0x5d8 */
+    Ref00503fb0<Object016ab1d8> part5e0; /* +0x5e0 */
+    Ref00503fb0<Object016ab1d8> part5e8; /* +0x5e8 */
+    Ref00503fb0<Object016ab1d8> part5f0; /* +0x5f0 */
+    Ref00503fb0<Object016ab1d8> part5f8; /* +0x5f8 */
+    Ref00503fb0<Object016ab1d8> part600; /* +0x600 */
+    Ref00503fb0<Object016ab1d8> part608; /* +0x608 */
+    Ref00503fb0<Object016ab1d8> part610; /* +0x610 */
+    Ref00503fb0<Object016ab1d8> part618; /* +0x618 */
+    Ref00503fb0<Object016ab1d8> part620; /* +0x620 */
     /* +0x628: the paths, counted references (tlg_game_condor0031e070.h's
      * view, whose FUN_0031db80 appends them through push's instance
      * 0x2a8510) in an array with its lock: the constructor stores the
@@ -107,11 +117,11 @@ class Object016a8430 : public Object016b9108 /* derived name */
      * 0x134f620 (0x3005da) after the reference at +0x620 is released */
     Array01343a80<Ref00503fb0<Object016ab1d8>> parts628;
     u8 unknown640[0x8];
-    Object016ab1d8 *part648; /* +0x648 */
-    Object016ab1d8 *part650; /* +0x650 */
-    Object016ab1d8 *part658; /* +0x658 */
-    Object016ab1d8 *part660; /* +0x660 */
-    Object016ab1d8 *part668; /* +0x668 */
+    Ref00503fb0<Object016ab1d8> part648; /* +0x648 */
+    Ref00503fb0<Object016ab1d8> part650; /* +0x650 */
+    Ref00503fb0<Object016ab1d8> part658; /* +0x658 */
+    Ref00503fb0<Object016ab1d8> part660; /* +0x660 */
+    Ref00503fb0<Object016ab1d8> part668; /* +0x668 */
     /* +0x670: each handed to FUN_00c57220 and stopped, then released */
     Array05943280<Ref00503fb0<Object016ab1d8>> parts670;
 

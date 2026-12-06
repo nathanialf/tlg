@@ -22,11 +22,12 @@ struct Chunk01350030 { /* derived name */
 };
 
 /* derived names: the member and its chain of blocks at +0x410, 0x418 bytes
- * (at +0x978 of Object016abd48, its chain at +0xd88): the destructor
+ * (at +0x978 of Object016abd48, its chain at +0xd88; at +0x10 of
+ * Object016cabc8; at +0x130 and +0x9a8 of Object016ae088): the destructor
  * empties the member, then releases the blocks first to last, the head
- * stored after each (`mov [r13+0xd88], rbx` at 0x608dcb), as
- * Object016cabc8's destructor does with the same two members
- * (leaf_01350030.cpp) and Table01343090's with its own */
+ * stored after each (`mov [r13+0xd88], rbx` at 0x608dcb; 0x7ec16b to
+ * 0x7ec1e7 and 0x7ebc1d to 0x7ebc97 in Object016ae088's), as
+ * Table01343090's does with its own */
 struct Table0134fb80 { /* derived name */
 
     ~Table0134fb80()

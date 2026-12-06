@@ -33,6 +33,19 @@ class Target01319890;
 struct Target01499350;
 struct Target01499f10;
 
+/* derived name: the member at +0x4aa8, its command buffer first (the rest
+ * not traced) */
+struct Member01313f00 {
+    CommandBuffer01496a80 *commands;
+};
+
+class JsDeviceContext;
+
+/* derived names: the compute state written before a dispatch, and the
+ * member's own (slots 10 and 11) */
+void FUN_01313b00(JsDeviceContext *self);
+void FUN_0132eb10(Member01313f00 *member);
+
 class JsDeviceContext : public Object0130acb0
 {
   public:
@@ -55,6 +68,12 @@ class JsDeviceContext : public Object0130acb0
     void CSSetUnorderedAccessViews(u32 StartSlot, u32 NumUAVs,
                                    JsUnorderedAccessView *const *ppUnorderedAccessViews,
                                    const u32 *pUAVInitialCounts);
+    /* slot 10 (0x1313790): slot 11's dispatch, then slot 15's wait for it
+     * (leaf_01314030.cpp) */
+    void dispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
+    /* slot 11 (0x1313f00): the dispatch of the groups across, nothing for
+     * none (leaf_01313f00.cpp) */
+    void dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
     /* slot 12 (0x1319870): the target's slot 4 (leaf_01319870.cpp) */
     void End(Target01319870 *target); /* derived name */
     /* slot 13 (0x1319890): the target's slot 5, -2 without one */
@@ -101,13 +120,92 @@ class JsDeviceContext : public Object0130acb0
     void setUnknown130d0(Target01499f10 *value); /* derived name */
     Target01499f10 *getUnknown130d0() const;     /* derived name */
 
+    /* derived names: the state FUN_00e5ab20 sets before its draw, each
+     * setter inlined there: a blend state with its factor and sample mask
+     * (marked changed by the byte at +0x470c), the shaders at +0x68 and
+     * +0x70 (the second with the words at +0x170 and +0x1f0), the topology
+     * (bit 0 of +0x447c marks it changed), the pointer at +0x980, and two
+     * counted references (bits 0 and 1 of +0x46a0 mark them changed) */
+    void setBlendState(JsUnknown *state, const float factor[4], u32 sampleMask)
+    {
+        blendState = state;
+        blendFactor[0] = factor[0];
+        blendFactor[1] = factor[1];
+        blendFactor[2] = factor[2];
+        blendFactor[3] = factor[3];
+        this->sampleMask = sampleMask;
+        blendStateChanged = true;
+    }
+
+    void setShader68(void *shader)
+    {
+        shader68 = shader;
+    }
+
+    void setShader70(void *shader, u32 first, u32 second)
+    {
+        shader70 = shader;
+        unknown170 = first;
+        unknown1f0 = second;
+    }
+
+    void setTopology(u32 value)
+    {
+        if (topology == value)
+            return;
+        topology = value;
+        changed447c |= 1;
+    }
+
+    void setUnknown980(void *value)
+    {
+        unknown980 = value;
+    }
+
+    void setUnknown4698(JsUnknown *value)
+    {
+        if (unknown4698 == value)
+            return;
+        if (unknown4698)
+            unknown4698->Release();
+        unknown4698 = value;
+        if (value)
+            value->AddRef();
+        changed46a0 |= 1;
+    }
+
+    void setUnknown4690(JsUnknown *value)
+    {
+        if (unknown4690 == value)
+            return;
+        if (unknown4690)
+            unknown4690->Release();
+        unknown4690 = value;
+        if (value)
+            value->AddRef();
+        changed46a0 |= 2;
+    }
+
   private:
-    u8 unknown30[0x278 - 0x30];
+    u8 unknown30[4];
+    int dispatches; /* +0x34: raised by slots 10 and 11 (derived name) */
+    u8 unknown38[4];
+    u32 groups; /* +0x3c: the groups dispatched added (derived name) */
+    u8 unknown40[0x68 - 0x40];
+    void *shader68; /* +0x68 (derived name) */
+    void *shader70; /* +0x70 (derived name) */
+    u8 unknown78[0x170 - 0x78];
+    u32 unknown170; /* +0x170 */
+    u8 unknown174[0x1f0 - 0x174];
+    u32 unknown1f0; /* +0x1f0 */
+    u8 unknown1f4[0x278 - 0x1f4];
     u32 mode; /* +0x278: 0x8000 picks the register 0x528 (slot 28) */
     u8 unknown27c[0x500 - 0x27c];
     /* derived names, each array from the method that fills it */
     JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x500 */
-    u8 unknown578[0x1980 - 0x578];
+    u8 unknown578[0x980 - 0x578];
+    void *unknown980; /* +0x980 */
+    u8 unknown988[0x1980 - 0x988];
     JsShaderResourceView
         *m_shaderResources[JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x1980 */
     u8 unknown1d80[0x2000 - 0x1d80];
@@ -116,18 +214,35 @@ class JsDeviceContext : public Object0130acb0
     u32 m_dirtySamplers; /* +0x2094: a bit for each sampler slot changed */
     JsUnorderedAccessView *m_unorderedAccessViews[JS_PS_CS_UAV_REGISTER_COUNT]; /* +0x2098 */
     u32 m_initialCounts[JS_PS_CS_UAV_REGISTER_COUNT];                           /* +0x20d8 */
-    u8 unknown20f8[0x4670 - 0x20f8];
+    u8 unknown20f8[0x447c - 0x20f8];
+    u8 changed447c; /* +0x447c (derived name) */
+    u8 unknown447d[3];
+    u32 topology; /* +0x4480 (derived name) */
+    u8 unknown4484[0x4670 - 0x4484];
     Target01499350 *unknown4670; /* +0x4670: stored by slot 7 */
     u8 unknown4678[0x4690 - 0x4678];
     /* derived names: references the destructor drops (+0x4698 first) */
     JsUnknown *unknown4690; /* +0x4690 */
     JsUnknown *unknown4698; /* +0x4698 */
-    u8 unknown46a0[0x47ac - 0x46a0];
+    u8 changed46a0;         /* +0x46a0 (derived name) */
+    u8 unknown46a1[0x46f0 - 0x46a1];
+    JsUnknown *blendState;  /* +0x46f0 (derived name) */
+    float blendFactor[4];   /* +0x46f8 (derived name) */
+    u32 sampleMask;         /* +0x4708 (derived name) */
+    bool blendStateChanged; /* +0x470c (derived name) */
+    u8 unknown470d[0x47ac - 0x470d];
     u32 unknown47ac; /* +0x47ac: stored into the buffer by slot 16 */
     u8 unknown47b0[0x47c0 - 0x47b0];
     CommandBuffer01496a80 commands; /* +0x47c0 (derived name) */
-    u8 unknown47e8;                 /* +0x47e8: bit 0 cleared by slot 32 */
-    u8 unknown47e9[0x13090 - 0x47e9];
+    u32 unknown47e8;                /* +0x47e8: bit 0 cleared by slot 32, read by slots 10 and 11 */
+    u8 unknown47ec[0x4aa8 - 0x47ec];
+    Member01313f00 member4aa8; /* +0x4aa8 (derived name) */
+    u8 unknown4ab0[0x13005 - 0x4ab0];
+    u8 flags13005;     /* +0x13005: bit 0 tested by slots 10 and 11 */
+    bool unknown13006; /* +0x13006 */
+    u8 unknown13007[0x13029 - 0x13007];
+    u8 unknown13029; /* +0x13029: bit 3 of the dispatch's modifier */
+    u8 unknown1302a[0x13090 - 0x1302a];
     /* derived names: entries the destructor hands back to the object
      * 0x5adaaa8 points at, +0x13098 and +0x130a0 to its list at +0x100b8,
      * the others to the one at +0x100e8 */
