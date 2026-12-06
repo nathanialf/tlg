@@ -137,3 +137,27 @@ void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
     const Float4 &turned = turned0113f6f0(rotation, *in);
     out->set(turned.x, turned.y, turned.z, turned.w);
 }
+
+/* derived name: an element's members set again (tlg_game_object0140dc00.h),
+ * each axis copied lane by lane from this file's VECTOR_X and VECTOR_W */
+inline void Element016d5cb0::reset()
+{
+    unknown140 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown150 = _mm_setzero_ps();
+    unknown160 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown110 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown120 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+}
+
+/* FUN_0141ea00: the axes set again from this file's VECTOR_W and VECTOR_X,
+ * the value at +0x220 cleared, then each of the 7 elements reset */
+void Object016d5cb0::FUN_0141ea00()
+{
+    unknown1e0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown1f0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown200 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown210 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown220 = 0;
+    for (unsigned i = 0; i < 7; ++i)
+        elements[i].reset();
+}

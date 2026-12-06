@@ -12274,3 +12274,16 @@ FUN_01415cb0 src/game/unknown/func_010fee00.cpp _ZN14Object016d5bf0C1Ev
 FUN_01415fc0 src/game/unknown/func_010fee00.cpp _ZN14Object016d5c40C1Ev
 FUN_0031db80 src/game/unknown/leaf_0031db80.cpp _Z12FUN_0031db80P14Condor0031e070Pm
 FUN_00369260 src/game/unknown/leaf_00369260.cpp _Z12FUN_00369260P9lua_State
+FUN_0141ea00 src/game/unknown/func_0113d440.cpp _ZN14Object016d5cb012FUN_0141ea00Ev
+FUN_013dc0d0 src/game/unknown/func_00f909f0.cpp _ZN14Object016bfe585slot2Ev
+FUN_013d7100 src/game/unknown/leaf_013d7100.cpp _ZN14Member013d710012FUN_013d7100Ev
+FUN_01467570 src/game/unknown/func_011c9570.cpp _ZN14Object016d6618C1Ev
+FUN_01467a30 src/game/unknown/func_011c9570.cpp _ZN14Object016d6668C1Ev
+FUN_0143d790 src/game/unknown/func_01165170.cpp _ZN14Object016d6010C1Ev
+FUN_0143dc50 src/game/unknown/func_01165170.cpp _ZN14Object016d6060C1Ev
+FUN_00df3a10 src/game/unknown/leaf_00df3a10.cpp
+FUN_00dfb510 src/game/anzu/engine_src/render/dev/PostProcess.cpp
+FUN_00dfa680 src/game/anzu/engine_src/render/dev/PostProcess.cpp
+FUN_00bc2fc0 src/game/anzu/engine_src/render/dev/RendererLightProbeArray.cpp
+FUN_00bc2400 src/game/anzu/engine_src/render/dev/RendererDev_Setup.cpp
+FUN_00df9d80 src/game/unknown/leaf_00df9d80.cpp _ZN14Object016bd48012FUN_00df9d80EPK14Source00df9d80

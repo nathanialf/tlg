@@ -493,18 +493,50 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
     OwnedBlock05943280 block100; /* +0x100 */
 };
 
+/* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180
+ * bytes, 16-byte aligned (FUN_0113e450, the array made 7 long, builds each
+ * one and then sets it as reset() does). Only the members reset() sets are
+ * named. */
+struct Element016d5cb0 { /* derived name */
+
+    /* inlined in FUN_0113e450 and FUN_0141ea00 (func_0113d440.cpp, over
+     * that unit's VECTOR_X and VECTOR_W) */
+    void reset(); /* derived name */
+
+    u8 unknown0[0x110];
+    Float4A unknown110; /* +0x110 */
+    Float4A unknown120; /* +0x120 */
+    u8 unknown130[0x10];
+    Float4A unknown140; /* +0x140 */
+    Vec4 unknown150;    /* +0x150 */
+    Float4A unknown160; /* +0x160 */
+    u8 unknown170[0x10];
+};
+
 /* derived names: the class whose vtable is at 0x16d5cb0 (four slots, slot 3
  * 0x1431a70 its own; stored by FUN_0110cc00), over Part016d5ce0: the member at
- * +0xf40 of Object016c1640. Its destructor is held inlined: the block at
- * +0x1a8, then Part016d5ce0's. The slots are not traced. */
+ * +0xf40 of Object016c1640, 0x430 bytes. Its destructor is held inlined: the
+ * array's block at +0x1a8, then Part016d5ce0's. The slots are not traced. */
 class Object016d5cb0 : public Part016d5ce0 /* derived name */
 {
   public:
     virtual void slot3(); /* derived name; not traced */
 
+    /* FUN_0141ea00: the four axes set again and the value at +0x220
+     * cleared, then each of the 7 elements reset */
+    void FUN_0141ea00();
+
   private:
     u8 unknown108[0xa0];
-    OwnedBlock05943280 block1a8; /* +0x1a8 */
+    Array05943280<Element016d5cb0> elements; /* +0x1a8: 7 long (FUN_0113e450) */
+    Vec4 unknown1c0;                         /* +0x1c0: zero from the constructor */
+    Vec4 unknown1d0;                         /* +0x1d0: VECTOR_W from the constructor */
+    Float4A unknown1e0;                      /* +0x1e0 */
+    Float4A unknown1f0;                      /* +0x1f0 */
+    Float4A unknown200;                      /* +0x200 */
+    Float4A unknown210;                      /* +0x210 */
+    int unknown220;                          /* +0x220 */
+    u8 unknown224[0x20c];
 };
 
 /* derived names: the class whose vtable is at 0x16d5d38 (five slots: slot 1

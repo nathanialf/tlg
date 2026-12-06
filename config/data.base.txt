@@ -243,3 +243,4 @@ D_1520f80 src/game/sndx/leaf_00ed7980.cpp
 D_1525160 src/game/unknown/leaf_0113ef30.cpp
 D_1525190 src/game/unknown/leaf_0113ef30.cpp
 D_16becd0 src/game/unknown/leaf_00f0e560.cpp
+D_151f4b0 src/game/unknown/leaf_00df9930.cpp

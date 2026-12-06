@@ -20,10 +20,21 @@ class Object00214e10 /* derived name */
     virtual ~Object00214e10();
     int FUN_00216780(); /* derived name: not traced */
 
+    /* the two ints the constructor stores set again (FUN_013dc0d0 gives 1
+     * and 2: one qword store at +0x64) */
+    void reset(int value64, int value68) /* derived name */
+    {
+        unknown64 = value64;
+        unknown68 = value68;
+    }
+
     int unknown8; /* +0x8 */
 
   private:
-    u8 unknownc[0x2b4];
+    u8 unknownc[0x58];
+    int unknown64; /* +0x64: from the constructor */
+    int unknown68; /* +0x68: from the constructor */
+    u8 unknown6c[0x254];
 };
 
 void FUN_00214e10(Object00214e10 *self);

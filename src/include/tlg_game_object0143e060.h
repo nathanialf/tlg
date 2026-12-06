@@ -16,6 +16,7 @@
 #include "tlg_game_object01439e30.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016d7eb0.h"
+#include "tlg_libc.h"
 
 /* derived names: the class whose vtable is at 0x16d5fb0 (the row of
  * config/vtables.derived.base.txt names it; stored by FUN_0114db30), the part of
@@ -35,7 +36,7 @@ class Object016d5fb0 /* derived name */
     virtual void FUN_01440550(); /* slot 1, not written */
     virtual void FUN_001af750(); /* slot 2, not written */
 
-  private:
+  protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
@@ -46,98 +47,394 @@ class Object016d5fb0 /* derived name */
     unsigned count;              /* +0x98: the number of keys */
 };
 
+/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
+ * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
+ * default constructor (Element01415ee0 of tlg_game_object0140dc00.h); the
+ * elements of Object016d6010's array at +0xc8, their resize FUN_0143db70 in
+ * func_01165170.cpp; not traced further. */
+struct Element0143db70 { /* derived name */
+
+    Element0143db70()
+        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
+          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
+    {
+    }
+
+    Vec4 unknown0;   /* +0x0 */
+    Vec4 unknown10;  /* +0x10 */
+    Vec4 unknown20;  /* +0x20 */
+    Vec4 unknown30;  /* +0x30 */
+    Vec4 unknown40;  /* +0x40 */
+    Vec4 unknown50;  /* +0x50 */
+    void *unknown60; /* +0x60 */
+};
+
+/* derived name: func_01165170.cpp's frame entry (tlg_game_frames013fb310.h):
+ * one element type per file, as the base holds one resize of them per file
+ * (FUN_0143de80, instantiated there) */
+struct FrameEntry01165170 : FrameEntry013fb310 { /* derived name */
+};
+
+/* derived name: every frame set of a poser made `count` frames long,
+ * defined in func_01165170.cpp; the track classes over Object016d6010 and
+ * Object016d6060 call it from their constructors (tlg_game_object016c1740.h) */
+void FUN_0143d9c0(FramePoser013fccf0 *self, int count); /* derived name */
+
 /* derived names: the class whose vtable is at 0x16d6060 (the row of
- * config/vtables.derived.base.txt names it), over Object016d5fb0, laid out as
- * Object016d5eb8; its destructor FUN_0143e060 is not virtual */
+ * config/vtables.derived.base.txt names it), over Object016d5fb0, its data
+ * ending at +0x11c: Object016d6668's fields with func_01165170.cpp's frame
+ * entry. Its constructor is FUN_0143dc50 (func_01165170.cpp, byte for byte
+ * FUN_01467a30 but for the callees), which ends in slot 10; its destructor
+ * FUN_0143e060 is not virtual: the blocks of the arrays at +0xf0 and +0xc8,
+ * then its part's. The slots are not traced. */
 class Object016d6060 : public Object016d5fb0 /* derived name */
 {
   public:
+    Object016d6060();
     ~Object016d6060();
 
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
+    virtual void slot3();  /* derived name; not traced */
+    virtual void slot4();  /* derived name; not traced */
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; not traced */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; not traced */
+    virtual void slot10(); /* derived name; the constructor's last call */
+    virtual void slot11(); /* derived name; not traced */
 
-  private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x28];        /* 0x130 bytes: two of them 0x130 apart in Object016c1740 */
+  protected:
+    Frame016c1128 framea0;                     /* +0xa0 */
+    int unknownc0;                             /* +0xc0: 0 from the constructor */
+    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    Array01343a80<FrameEntry01165170> entries; /* +0xc8: two (FUN_0143de80) */
+    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
+    int unknowne8;                             /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
+    float unknown108;                          /* +0x108: 0 from the constructor */
+    int unknown10c;                            /* +0x10c: 0 from the constructor */
+    int unknown110;                            /* +0x110: 0 from the constructor */
+    float unknown114;                          /* +0x114: 0.25 from the constructor */
+    float unknown118;                          /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d6010 (the row of
- * config/vtables.derived.base.txt names it), over Object016d5fb0, laid out as
- * Object016d5eb8; its destructor FUN_0143e290 is not virtual */
+ * config/vtables.derived.base.txt names it), over Object016d5fb0, 0x120
+ * bytes: Object016d6618's fields with func_01165170.cpp's element. Its
+ * constructor is FUN_0143d790 (func_01165170.cpp, byte for byte FUN_01467570
+ * but for the callees), which ends in slot 6; its destructor FUN_0143e290 is
+ * not virtual: the blocks of the arrays at +0xf0 and +0xc8, then its part's.
+ * The slots are not traced. */
 class Object016d6010 : public Object016d5fb0 /* derived name */
 {
   public:
+    Object016d6010();
     ~Object016d6010();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
-  private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x28];        /* 0x130 bytes: two of them 0x130 apart in Object016c1740 */
+  protected:
+    int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
+    Frame016c1128 framea0;                    /* +0xa0 */
+    int unknownc0;                            /* +0xc0: 0 from the constructor */
+    int unknownc4;                            /* +0xc4: 0 from the constructor */
+    Array01343a80<Element0143db70> recordsc8; /* +0xc8: two (FUN_0143db70) */
+    u64 unknowne0;                            /* +0xe0: 2 from the constructor */
+    int unknowne8;                            /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;              /* +0xf0: five, cleared */
+    void *unknown108;                         /* +0x108: null from the constructor */
+    float unknown110[4];                      /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5fd8 (five slots; stored
  * by FUN_0114db30 and FUN_0114f080), over Object016d5fb0: the member at
  * +0x520 of Object016c1740, its destructor held inlined (the vtable stored,
  * the blocks at +0xd0 and +0xa8 released, then the part's). Slot 1 is its
- * own (0x143fdb0); slots 3 and 4 0x1432050 and 0x1442590. 0x170 bytes to
- * the member after it. */
+ * own (0x143fdb0); slots 3 and 4 0x1432050 and 0x1442590. Built in line by
+ * FUN_0114db30 from 0x114df88: Object016d56b0's constructor
+ * (tlg_game_object016d4d28.h) over this file's part, the same constants. */
 class Object016d5fd8 : public Object016d5fb0 /* derived name */
 {
   public:
+    Object016d5fd8()
+        : Object016d5fb0(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
+    {
+        valuesd0.resize(7);
+        for (int i = 0; i < 7; ++i)
+            valuesd0[i] = 0;
+        current = 0;
+        unknownc0 = 1;
+        links.resize(1);
+        unknown110 = 3;
+        shortest = 0.999f;
+        longest = 0.9f;
+        softness = 0.05f;
+        unknown120 = 0.935f;
+        unknown124 = 0.995f;
+    }
+
     void FUN_01440550();         /* slot 1, not written */
     virtual void FUN_01432050(); /* slot 3, not written */
     virtual void FUN_01442590(); /* slot 4, not written */
 
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x20];
-    OwnedBlock05943280 blockd0; /* +0xd0 */
-    u8 unknownd8[0x98];
+  protected:
+    int unknown9c;                     /* +0x9c: in the base's tail padding */
+    int unknowna0;                     /* +0xa0 */
+    Array01343a80<Link01078df0> links; /* +0xa8: one */
+    int unknownc0;                     /* +0xc0: 1 from the constructor */
+    int current;                       /* +0xc4: the current link */
+    float scale;                       /* +0xc8 */
+    float unknowncc;                   /* +0xcc: 1.0 from the constructor */
+    Array01343a80<int> valuesd0;       /* +0xd0: seven, cleared */
+    int unknowne8;                     /* +0xe8: 0 from the constructor */
+    Frame016c1128 framef0;             /* +0xf0 */
+    int unknown110;                    /* +0x110: 3 from the constructor */
+    float shortest;                    /* +0x114 */
+    float longest;                     /* +0x118 */
+    float softness;                    /* +0x11c */
+    float unknown120;                  /* +0x120 */
+    float unknown124;                  /* +0x124 */
 };
 
 /* derived names: a class over Object016d5fb0 that adds no slot, its vtable
  * the part's constant, merged by the link stage (as Part016d5bc8,
  * tlg_game_object0140dc00.h): the blocks at +0xa8, +0xc8, +0xe8 and +0x100,
- * released last first, then the part's. */
+ * released last first, then the part's. Built in line by FUN_0114db30 from
+ * 0x114e2c9: Part016d65f0's constructor over this file's part, the same
+ * constants. */
 class Part016d5fb0 : public Object016d5fb0 /* derived name */
 {
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x18];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x18];
-    OwnedBlock05943280 blocke8; /* +0xe8 */
-    u8 unknownf0[0x10];
-    OwnedBlock05943280 block100; /* +0x100 */
+  public:
+    Part016d5fb0() : Object016d5fb0(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    {
+        valuesc8.resize(7);
+        valuese8.resize(7);
+        values100.resize(7);
+        current = 1;
+        unknownc4 = 0;
+        springs.resize(1);
+        unknown118[0] = 0.45f;
+        unknown118[1] = 0.55f;
+        unknown118[2] = 0.94f;
+        unknown118[3] = 0.55f;
+        unknown128 = 0.45f;
+        unknown12c = 1.05f;
+        unknown130 = 3;
+        unknown134 = 0.65f;
+        unknown138 = 0.2f;
+        unknown13c = 0.925f;
+        setAngle(0, 60.0f);
+        setAngle(1, 65.0f);
+        setAngle(2, 65.0f);
+        setAngle(3, 65.0f);
+        setAngle(4, 65.0f);
+        setAngle(5, 75.0f);
+        setAngle(6, 85.0f);
+        unknown178[0] = 135.0f;
+        unknown178[1] = 125.0f;
+        unknown178[2] = 125.0f;
+        unknown178[3] = 125.0f;
+        unknown178[4] = 125.0f;
+        unknown178[5] = 135.0f;
+        unknown178[6] = 150.0f;
+        for (int i = 0; i < 7; ++i) {
+            valuesc8[i] = 0;
+            valuese8[i] = 0;
+        }
+    }
+
+  protected:
+    /* an angle in degrees and its cosine (Part016d5bc8::setAngle) */
+    void setAngle(int i, float degrees) /* derived name */
+    {
+        angles[i] = degrees;
+        cosines[i] = cosf(degrees * (3.14159265f / 180.0f));
+    }
+
+    int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
+    float unknowna0;                       /* +0xa0: 1.0 from the constructor */
+    Array01343a80<Spring01078df0> springs; /* +0xa8: one (FUN_01442a60 in the base) */
+    int current;                           /* +0xc0: 1 from the constructor */
+    int unknownc4;                         /* +0xc4: 0 from the constructor */
+    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
+    int unknowne0;                         /* +0xe0: 0 from the constructor */
+    Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
+    Array01343a80<float> values100;        /* +0x100: seven */
+    float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
+    float unknown128;                      /* +0x128: 0.45 */
+    float unknown12c;                      /* +0x12c: 1.05 */
+    int unknown130;                        /* +0x130: 3 */
+    float unknown134;                      /* +0x134: 0.65 */
+    float unknown138;                      /* +0x138: 0.2 */
+    float unknown13c;                      /* +0x13c: 0.925 */
+    float angles[7];                       /* +0x140: degrees */
+    float cosines[7];                      /* +0x15c: their cosines */
+    float unknown178[7];                   /* +0x178 */
+};
+
+/* derived names: the class whose vtable is at 0x16d5f98 (one slot; stored by
+ * FUN_0114db30 at +0xa60 and, three times, in the member at +0x240 of
+ * Object016c1740): a scale of three floats and its rate, a zero vector,
+ * -1, two ints and 1.0. The slot is not traced. */
+class Object016d5f98 /* derived name */
+{
+  public:
+    Object016d5f98() : unknown14(), unknown24(-1.0f), unknown28(0), unknown2c(0), unknown30(1.0f)
+    {
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
+        scale[2] = 1.0f;
+    }
+
+    virtual void slot0(); /* derived name; not traced */
+
+    /* a rate and its inverse (the holder's constructor stores 0.4 and 2.5) */
+    void setRate(float rate) /* derived name */
+    {
+        scale[1] = rate;
+        scale[2] = 1.0f / rate;
+    }
+
+    float scale[3];     /* +0x8 */
+    float unknown14[4]; /* +0x14: zero */
+    float unknown24;    /* +0x24: -1.0 from the constructor */
+    int unknown28;      /* +0x28 */
+    int unknown2c;      /* +0x2c */
+    float unknown30;    /* +0x30: 1.0 from the constructor */
+};
+
+/* derived names: the class whose vtable is at 0x16d60d0 (one slot; stored by
+ * FUN_0114db30 at +0x980, in Whole016d5fb0): Object016d5f98's scale, four
+ * pointers, an int, a zero vector and -1.0. The slot is not traced. */
+class Object016d60d0 /* derived name */
+{
+  public:
+    Object016d60d0() : unknown20(), unknown40(0), unknown50(_mm_setzero_ps()), unknown60(-1.0f)
+    {
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
+        scale[2] = 1.0f;
+    }
+
+    virtual void slot0(); /* derived name; not traced */
+
+    /* a rate and its inverse (Object016d5f98::setRate) */
+    void setRate(float rate) /* derived name */
+    {
+        scale[1] = rate;
+        scale[2] = 1.0f / rate;
+    }
+
+    float scale[3]; /* +0x8 */
+    u8 unknown14[0xc];
+    void *unknown20[4]; /* +0x20 */
+    int unknown40;      /* +0x40 */
+    Vec4 unknown50;     /* +0x50 */
+    float unknown60;    /* +0x60: -1.0 from the constructor */
+};
+
+/* derived names: the class whose vtable is at 0x16d60e8 (one slot; stored by
+ * FUN_0114db30 at +0x9f0 and +0xab0, in Whole016d5fb0): Object016d5f98's
+ * scale, two vectors copied lane by lane from the unit's VECTOR_W, a period
+ * (1/60 after the reset), a vector from VECTOR_X, an int and -1.0. The slot
+ * is not traced. */
+class Object016d60e8 /* derived name */
+{
+  public:
+    Object016d60e8()
+        : unknown20(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+          unknown30(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), period(0.0f),
+          unknown44(0), unknown50(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X))),
+          unknown60(0), unknown64(-1.0f)
+    {
+        scale[0] = 1.0f;
+        scale[1] = 1.0f;
+        scale[2] = 1.0f;
+        reset();
+    }
+
+    virtual void slot0(); /* derived name; not traced */
+
+    /* the vectors back to VECTOR_W and VECTOR_X, the period 1/60 */
+    void reset() /* derived name */
+    {
+        unknown30 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown20 = unknown30;
+        unknown50 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+        unknown60 = 0;
+        unknown44 = 0;
+        period = 1.0f / 60.0f;
+    }
+
+    /* a rate and its inverse (Object016d5f98::setRate) */
+    void setRate(float rate) /* derived name */
+    {
+        scale[1] = rate;
+        scale[2] = 1.0f / rate;
+    }
+
+    float scale[3]; /* +0x8 */
+    u8 unknown14[0xc];
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    float period;      /* +0x40 */
+    int unknown44;     /* +0x44 */
+    Float4A unknown50; /* +0x50 */
+    int unknown60;     /* +0x60 */
+    float unknown64;   /* +0x64: -1.0 from the constructor */
 };
 
 /* derived names: the member at +0x690 of Object016c1740: a class over
  * Part016d5fb0 that adds no slot either (FUN_0114db30 and FUN_0114f080 store
  * 0x16d5fc0 at +0x690 three times: this class's vtable, Part016d5fb0's and
- * the part's, one merged constant). Its destructor is held inlined: the
- * block at +0x498, then Part016d5fb0's. */
+ * the part's, one merged constant). Built in line by FUN_0114db30 from
+ * 0x114e80a: three pointers, nine frames (the last seven set again from
+ * VECTOR_W with their seven ints), the three classes above, a frame set
+ * (FUN_013e72e0) and a frame; three springs. Its destructor is held
+ * inlined: the block at +0x498, then Part016d5fb0's. */
 class Whole016d5fb0 : public Part016d5fb0 /* derived name */
 {
+  public:
+    Whole016d5fb0() : unknown198(), unknown410(_mm_setzero_ps()), unknown4d0(0)
+    {
+        current = 3;
+        springs.resize(3);
+        unknownc4 = 0;
+        for (int i = 0; i < 7; ++i) {
+            const Float4Data w(reinterpret_cast<const Float4Data &>(VECTOR_W));
+            reinterpret_cast<Float4A &>(frames1f0[i].unknown0) = w;
+            reinterpret_cast<Float4A &>(frames1f0[i].unknown10) = w;
+            values2d0[i] = 0;
+        }
+        unknown118[2] = 0.965f;
+        member2f0.unknown60 = 4.0f;
+        member360.unknown64 = 180.0f;
+        member3d0.unknown24 = 0.075f;
+        member420.unknown64 = 180.0f;
+        member2f0.setRate(0.65f);
+        member360.setRate(0.6f);
+        member3d0.setRate(0.4f);
+        member420.setRate(0.6f);
+    }
+
   private:
-    u8 unknown108[0x390];
-    OwnedBlock05943280 block498; /* +0x498 */
+    void *unknown198[3];        /* +0x198: null from the constructor */
+    Frame016c1128 frames1b0[2]; /* +0x1b0 */
+    Frame016c1128 frames1f0[7]; /* +0x1f0: VECTOR_W in both from the constructor */
+    int values2d0[7];           /* +0x2d0: cleared */
+    Object016d60d0 member2f0;   /* +0x2f0 */
+    Object016d60e8 member360;   /* +0x360 */
+    Object016d5f98 member3d0;   /* +0x3d0 */
+    Vec4 unknown410;            /* +0x410: zero */
+    Object016d60e8 member420;   /* +0x420 */
+    u8 unknown490[0x8];
+    FrameSet00fda5c0 set498; /* +0x498: FUN_013e72e0 */
+    Frame016c1128 frame4b0;  /* +0x4b0 */
+    int unknown4d0;          /* +0x4d0: 0 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d6270 (the row of
@@ -350,7 +647,7 @@ class Object016d65f0 /* derived name */
     virtual void FUN_014695e0(); /* slot 1, not written */
     virtual void FUN_001af750(); /* slot 2, not written */
 
-  private:
+  protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
@@ -361,48 +658,107 @@ class Object016d65f0 /* derived name */
     unsigned count;              /* +0x98: the number of keys */
 };
 
+/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
+ * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
+ * default constructor (Element01415ee0 of tlg_game_object0140dc00.h); the
+ * elements of Object016d6618's array at +0xc8, their resize FUN_01467950 in
+ * func_011c9570.cpp; not traced further. */
+struct Element01467950 { /* derived name */
+
+    Element01467950()
+        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
+          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
+    {
+    }
+
+    Vec4 unknown0;   /* +0x0 */
+    Vec4 unknown10;  /* +0x10 */
+    Vec4 unknown20;  /* +0x20 */
+    Vec4 unknown30;  /* +0x30 */
+    Vec4 unknown40;  /* +0x40 */
+    Vec4 unknown50;  /* +0x50 */
+    void *unknown60; /* +0x60 */
+};
+
+/* derived name: func_011c9570.cpp's frame entry (tlg_game_frames013fb310.h):
+ * one element type per file, as the base holds one resize of them per file
+ * (FUN_01467c60, instantiated there) */
+struct FrameEntry011c9570 : FrameEntry013fb310 { /* derived name */
+};
+
+/* derived name: every frame set of a poser made `count` frames long,
+ * defined in func_011c9570.cpp; the track classes over Object016d6618 and
+ * Object016d6668 call it from their constructors (tlg_game_object016c1a48.h) */
+void FUN_014677a0(FramePoser013fccf0 *self, int count); /* derived name */
+
 /* derived names: the class whose vtable is at 0x16d6668 (the row of
- * config/vtables.derived.base.txt names it), over Object016d65f0, laid out as
- * Object016d5eb8; its destructor FUN_01467f40 is not virtual */
+ * config/vtables.derived.base.txt names it), over Object016d65f0, its data
+ * ending at +0x11c: Object016d5c40's fields (tlg_game_object0140dc00.h)
+ * with func_011c9570.cpp's frame entry. Its constructor is FUN_01467a30
+ * (func_011c9570.cpp), which ends in slot 10; its destructor FUN_01467f40
+ * is not virtual: the blocks of the arrays at +0xf0 and +0xc8, then its
+ * part's. The slots are not traced. */
 class Object016d6668 : public Object016d65f0 /* derived name */
 {
   public:
+    Object016d6668();
     ~Object016d6668();
 
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
+    virtual void slot3();  /* derived name; not traced */
+    virtual void slot4();  /* derived name; not traced */
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; not traced */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; not traced */
+    virtual void slot10(); /* derived name; the constructor's last call */
+    virtual void slot11(); /* derived name; not traced */
 
-  private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];
+  protected:
+    Frame016c1128 framea0;                     /* +0xa0 */
+    int unknownc0;                             /* +0xc0: 0 from the constructor */
+    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    Array01343a80<FrameEntry011c9570> entries; /* +0xc8: two (FUN_01467c60) */
+    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
+    int unknowne8;                             /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
+    float unknown108;                          /* +0x108: 0 from the constructor */
+    int unknown10c;                            /* +0x10c: 0 from the constructor */
+    int unknown110;                            /* +0x110: 0 from the constructor */
+    float unknown114;                          /* +0x114: 0.25 from the constructor */
+    float unknown118;                          /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d6618 (the row of
- * config/vtables.derived.base.txt names it), over Object016d65f0, laid out as
- * Object016d5eb8; its destructor FUN_01468170 is not virtual */
+ * config/vtables.derived.base.txt names it), over Object016d65f0, 0x120
+ * bytes: Object016d5bf0's fields (tlg_game_object0140dc00.h) with
+ * func_011c9570.cpp's element. Its constructor is FUN_01467570
+ * (func_011c9570.cpp), which ends in slot 6; its destructor FUN_01468170
+ * is not virtual: the blocks of the arrays at +0xf0 and +0xc8, then its
+ * part's. The slots are not traced. */
 class Object016d6618 : public Object016d65f0 /* derived name */
 {
   public:
+    Object016d6618();
     ~Object016d6618();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
-  private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];
+  protected:
+    int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
+    Frame016c1128 framea0;                    /* +0xa0 */
+    int unknownc0;                            /* +0xc0: 0 from the constructor */
+    int unknownc4;                            /* +0xc4: 0 from the constructor */
+    Array01343a80<Element01467950> recordsc8; /* +0xc8: two (FUN_01467950) */
+    u64 unknowne0;                            /* +0xe0: 2 from the constructor */
+    int unknowne8;                            /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;              /* +0xf0: five, cleared */
+    void *unknown108;                         /* +0x108: null from the constructor */
+    float unknown110[4];                      /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d65a8 (seven slots: slot 3
@@ -433,36 +789,94 @@ class Object016d65a8 : public Object016d65f0 /* derived name */
 /* derived names: a class over Object016d65f0 that adds no slot, its vtable
  * the part's constant, merged by the link stage (as Part016d5fb0): the
  * blocks at +0xa8, +0xc8, +0xe8 and +0x100, released last first, then the
- * part's. */
+ * part's. Built in line by FUN_011bd1d0 from 0x11bd683: Part016d5bc8's
+ * constructor (tlg_game_object0140dc00.h) over this file's part, the same
+ * constants. */
 class Part016d65f0 : public Object016d65f0 /* derived name */
 {
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x18];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x18];
-    OwnedBlock05943280 blocke8; /* +0xe8 */
-    u8 unknownf0[0x10];
-    OwnedBlock05943280 block100; /* +0x100 */
+  public:
+    Part016d65f0() : Object016d65f0(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    {
+        valuesc8.resize(7);
+        valuese8.resize(7);
+        values100.resize(7);
+        current = 1;
+        unknownc4 = 0;
+        springs.resize(1);
+        unknown118[0] = 0.45f;
+        unknown118[1] = 0.55f;
+        unknown118[2] = 0.94f;
+        unknown118[3] = 0.55f;
+        unknown128 = 0.45f;
+        unknown12c = 1.05f;
+        unknown130 = 3;
+        unknown134 = 0.65f;
+        unknown138 = 0.2f;
+        unknown13c = 0.925f;
+        setAngle(0, 60.0f);
+        setAngle(1, 65.0f);
+        setAngle(2, 65.0f);
+        setAngle(3, 65.0f);
+        setAngle(4, 65.0f);
+        setAngle(5, 75.0f);
+        setAngle(6, 85.0f);
+        unknown178[0] = 135.0f;
+        unknown178[1] = 125.0f;
+        unknown178[2] = 125.0f;
+        unknown178[3] = 125.0f;
+        unknown178[4] = 125.0f;
+        unknown178[5] = 135.0f;
+        unknown178[6] = 150.0f;
+        for (int i = 0; i < 7; ++i) {
+            valuesc8[i] = 0;
+            valuese8[i] = 0;
+        }
+    }
+
+  protected:
+    /* an angle in degrees and its cosine (Part016d5bc8::setAngle) */
+    void setAngle(int i, float degrees) /* derived name */
+    {
+        angles[i] = degrees;
+        cosines[i] = cosf(degrees * (3.14159265f / 180.0f));
+    }
+
+    int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
+    float unknowna0;                       /* +0xa0: 1.0 from the constructor */
+    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    int current;                           /* +0xc0: 1 from the constructor */
+    int unknownc4;                         /* +0xc4: 0 from the constructor */
+    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
+    int unknowne0;                         /* +0xe0: 0 from the constructor */
+    Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
+    Array01343a80<float> values100;        /* +0x100: seven */
+    float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
+    float unknown128;                      /* +0x128: 0.45 */
+    float unknown12c;                      /* +0x12c: 1.05 */
+    int unknown130;                        /* +0x130: 3 */
+    float unknown134;                      /* +0x134: 0.65 */
+    float unknown138;                      /* +0x138: 0.2 */
+    float unknown13c;                      /* +0x13c: 0.925 */
+    float angles[7];                       /* +0x140: degrees */
+    float cosines[7];                      /* +0x15c: their cosines */
+    float unknown178[7];                   /* +0x178 */
 };
 
 /* derived names: the member at +0x430 of Object016c1a48: a class over
  * Part016d65f0 that adds no slot either (FUN_011be310 stores 0x16d6600 at
  * +0x430 three times: this class's vtable, Part016d65f0's and the part's,
- * one merged constant). Its destructor is held inlined: the blocks at
+ * one merged constant): a pointer and an int cleared and four arrays, the
+ * elements not traced. Its destructor is held inlined: the blocks at
  * +0x1f0, +0x1d8, +0x1c0 and +0x1a8, then Part016d65f0's. */
 class Whole016d65f0 : public Part016d65f0 /* derived name */
 {
+  public:
+    Whole016d65f0() : unknown198(0), unknown1a0(0) {}
+
   private:
-    u8 unknown108[0xa0];
-    OwnedBlock05943280 block1a8; /* +0x1a8 */
-    u8 unknown1b0[0x10];
-    OwnedBlock05943280 block1c0; /* +0x1c0 */
-    u8 unknown1c8[0x10];
-    OwnedBlock05943280 block1d8; /* +0x1d8 */
-    u8 unknown1e0[0x10];
-    OwnedBlock05943280 block1f0; /* +0x1f0 */
+    void *unknown198;               /* +0x198: null from the constructor */
+    int unknown1a0;                 /* +0x1a0: 0 from the constructor */
+    Array01343a80<u8> arrays1a8[4]; /* +0x1a8 */
 };
 
 #endif

@@ -4,6 +4,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object0143e060.h"
+#include "tlg_game_object016c1a48.h"
 
 /* derived names: FUN_011c9570 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -12,39 +13,14 @@
 
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
+extern const char D_15c8da1[19];
 
 Name D_5ad6ac0(D_15cb5dd, false);
 Name D_5ad6ac4(D_15cb5e6, false);
 
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to this unit's VECTOR_W, then a pointer cleared, by the
- * default constructor (Element0140d5c0 of func_010ef520.cpp, over this
- * unit's VECTOR_W); not traced further. */
-struct Element01467950 { /* derived name */
-
-    Element01467950()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
-
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
-};
-
-/* FUN_01467950: sets the count of an array of them (tlg_game_array.h's
- * resize). Called from 3 sites in 2 functions (FUN_011bd1d0, FUN_01467570). */
+/* FUN_01467950: sets the count of an array of Element01467950
+ * (tlg_game_object0143e060.h; tlg_game_array.h's resize). Called from 3 sites in 2 functions (FUN_011bd1d0, FUN_01467570). */
 template void Array05943280<Element01467950>::resize(unsigned);
-
-/* derived name: this file's frame entry (tlg_game_frames013fb310.h): one
- * element type per file, as the base holds one resize of them per file */
-struct FrameEntry011c9570 : FrameEntry013fb310 { /* derived name */
-};
 
 /* FUN_01467c60 */
 template void Array05943280<FrameEntry011c9570>::resize(unsigned);
@@ -108,4 +84,72 @@ Object016d65a8::Object016d65a8() : Object016d65f0(5), unknown9c(0), unknownd0(_m
 {
     vectorSets.resize(5);
     vectorsb8.resize(5);
+}
+
+/* FUN_01467570: five keys; the frame at +0x60 made anew, the five values
+ * cleared, two records, then slot 6 (FUN_01415cb0's body over this file's
+ * classes). Called by the holder's constructor FUN_011bd1d0 below, with the
+ * records' resize FUN_01467950 */
+Object016d6618::Object016d6618()
+    : Object016d65f0(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    recordsc8.resize(2);
+    unknown110[0] = 0.98f;
+    unknown110[1] = 0.992f;
+    unknown110[2] = 0.25f;
+    unknown110[3] = 0.35f;
+    slot6();
+}
+
+/* FUN_01467a30: the same over the other class, two frame entries, then
+ * slot 10 (FUN_01415fc0's body) */
+Object016d6668::Object016d6668()
+    : Object016d65f0(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    entries.resize(2);
+    unknown114 = 0.25f;
+    unknown118 = 0.35f;
+    slot10();
+}
+
+/* derived names: FUN_011bd1d0, the holder's constructor (made by
+ * FUN_011b8bc0): the two bases, the tuning values, the part and the tracks
+ * built in member order, then the flags, the Name from a string and the
+ * pointers after it (Object016c15c0's constructor, func_010fee00.cpp, with
+ * this class's members) */
+// NONMATCHING: draft (round 976C) from FUN_010f2e40's model: 4442 bytes for
+// 4413 in a probe module (with leaf_00c1b7f0.cpp, leaf_0139e0d0.cpp, whose
+// TLS access is general-dynamic where the gate's is initial-exec), every
+// member and call in the base's order; registers from the prologue (the
+// base keeps the twin tracks' vtable in r12) and FUN_01078df0's classes
+// (the null arm of the owner lookup in the inlined resizes, store widths).
+Object016c1a48::Object016c1a48(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(), point1e0(0.1f, -0.4f, 0.375f, 1.0f),
+      unknown1f0(1.4f), unknown200{0.1f,   -0.4f,   -0.375f, 1.0f,   1.4f, 6.0f, 24.0f,
+                                   0.085f, -0.022f, -0.45f,  -0.56f, 1.0f, 1.5f},
+      point240(-0.022f, -0.45f, 0.56f, 1.0f), unknown250(1.5f, 8.0f, 30.5f, 0.065f),
+      unknown260(1.0f), point270(0.0f, -0.5f, 0.0f, 1.0f), unknown280(1.15f),
+      point290(0.0f, -0.5f, 0.0f, 1.0f), unknown2a0(0.96f), unknown2a4(1.0f), unknown2a8(1.4f)
+{
+    unknown2b0 = false;
+    unknown2b4 = -1;
+    unknown2b8 = -1;
+    active2bc = 0;
+    unknown2c0 = 0;
+    name2ac = Name(D_15c8da1, false);
+    registry = 0;
+    unknown2e0 = 0;
+    unknown2e8 = 0;
 }

@@ -4,6 +4,7 @@
 #include "tlg_game_object016d3e80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016bfd90.h"
+#include "tlg_game_object016bfe58.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -154,4 +155,28 @@ Object016bfd90::Object016bfd90(const Name &name)
     registry = 0;
     unknown200 = 0;
     unknown208 = 0;
+}
+
+/* derived name: a member of Object016bfe58 set back (tlg_game_object016bfe58.h),
+ * each axis copied lane by lane from this file's VECTOR_W */
+inline void Collection013dc4f0::reset()
+{
+    unknown330 = 0;
+    pair340.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    pair370.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    unknown360 = 0;
+    pair390.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    unknown3d0 = 0;
+    unknown3d4 = 0.0f;
+    unknown10.reset(1, 2);
+}
+
+/* FUN_013dc0d0: slot 2, the base's run first, then each of the four members
+ * reset and the reference emptied */
+void Object016bfe58::slot2()
+{
+    Object016d3e80::slot2();
+    for (int i = 0; i < 4; ++i)
+        collections[i].reset();
+    held1008.clear();
 }

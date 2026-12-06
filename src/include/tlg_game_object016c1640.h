@@ -99,8 +99,7 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknownef8[0x10];
     OwnedBlock05943280 blockf08; /* +0xf08 */
     u8 unknownf10[0x30];
-    Object016d5cb0 trackf40; /* +0xf40 */
-    u8 unknown10f0[0x280];
+    Object016d5cb0 trackf40;  /* +0xf40 */
     Object016d5d38 track1370; /* +0x1370 */
     u8 unknown1450[0xf0];
     Object016d5d70 track1540;     /* +0x1540: destroyed by FUN_0141d720 */

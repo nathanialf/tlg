@@ -21,9 +21,23 @@
 class Object00bc3b10 : public Object016b7670 /* derived name */
 {
   public:
+    /* inlined by its maker FUN_00df9930: the base's constructor, then every
+     * reference and the fields after them zero (+0x20 to +0x8c) */
+    Object00bc3b10()
+        : counted20(0), counted28(0), counted30(0), counted38(0), counted40(0), counted48(0),
+          shared50(0), shared58(0), shared60(0), shared68(0), shared70(0), shared78(0),
+          unknown80(0), unknown88(0)
+    {
+    }
+
     virtual ~Object00bc3b10();
 
     void releaseResources(); /* derived name */
+
+    /* derived name: what it holds made again (releaseResources() first)
+     * for a count of formats from a table at a size; the last two are not
+     * traced (FUN_00df9930 passes 0 and 0xa8) */
+    void FUN_00bc3da0(const u32 *formats, u32 count, u32 width, u32 height, u32 unknown, u32 flags);
 
   private:
     Counted00bd7e30 *counted20; /* +0x20 */
