@@ -10,11 +10,15 @@
  * and returns 1; else returns 0. The C function's own name is unknown. */
 extern Type00503fb0 *D_5828c68; /* derived name: Object016b2388's type */
 
-// NONMATCHING: D98's limit (docs/DECISIONS.md D98, "Limit found, round 631E"): both casts' results
-// are null-tested, so stage 1 unfolds their selects and the link sees no select for the rule: the
-// build sets the first object on each edge out of its walk and threads the second walk's end to
-// the return, where the base keeps both ending flags (`test dil, dil; cmovne rdx, rcx`, `test bl,
-// bl; cmovne rdx, rax`). The copy is the base's. 38/117, 422 bytes against 448.
+/* the object when it is of the class (its type D_5828c68 or one derived from it), else null
+ * (tlg_game_object016a8430.h's cast() for this class): the answer is a choice of the pointer
+ * handed in, made before the function is held in line, which the unit and the link keep
+ * (`test dil, dil; cmovne rdx, rcx`) */
+static inline Object016b2388 *castApproach(Object016b9108 *object) /* derived name */
+{
+    return object->isKindOf(D_5828c68) ? static_cast<Object016b2388 *>(object) : 0;
+}
+
 int FUN_00a7a570(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -23,10 +27,8 @@ int FUN_00a7a570(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c290(&second, &other);
-    Object016b2388 *from =
-        object && object->isKindOf(D_5828c68) ? static_cast<Object016b2388 *>(object) : 0;
-    Object016b2388 *to =
-        other && other->isKindOf(D_5828c68) ? static_cast<Object016b2388 *>(other) : 0;
+    Object016b2388 *from = object ? castApproach(object) : 0;
+    Object016b2388 *to = other ? castApproach(other) : 0;
     if (!from || !to)
         return 0;
     to->copyApproach(*from);

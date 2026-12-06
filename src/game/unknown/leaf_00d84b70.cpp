@@ -10,7 +10,7 @@
 struct Object00d84b70; /* derived name */
 
 struct Entry017ac870 { /* derived name */
-    void *unknown0;
+    const char *unknown0;
     u8 unknown8[0x18];
 };
 
@@ -23,7 +23,7 @@ struct Argument00d84b70 { /* derived name */
     int unknown458;
 };
 
-int FUN_00d84ba0(void *value); /* derived name */
+u32 FUN_00d84ba0(const char *path); /* derived name */
 
 void FUN_00d84b70(Object00d84b70 *, Argument00d84b70 *argument) /* derived name */
 {

@@ -36,6 +36,52 @@ struct Part057d4a68_348 { /* derived name */
     Float4A unknown70; /* +0x70: zero with the int at +0x68 (FUN_00acf290) */
 };
 
+/* the part at +0x340 of the component: a name at +0x24 (FUN_00ad1cc0) */
+struct Part057d4a68_340 { /* derived name */
+    u8 unknown0[0x24];
+    Name unknown24; /* +0x24 */
+};
+
+struct Component057d4a68;
+
+/* what a slot of the part at +0x378 runs: the names that end it at +0x8, a
+ * list the empty name ends, and the function called when it ends, null for
+ * none (FUN_00ad07f0) */
+struct SlotKind057d4a68_378 { /* derived name */
+    u8 unknown0[0x8];
+    const Name *endNames; /* +0x8, derived name */
+    u8 unknown10[0x18];
+    void (*ended)(Component057d4a68 *owner, int index, float time); /* +0x28, derived name */
+};
+
+/* a slot of the part at +0x378, 0x28 bytes (leaf_00abc3b0.cpp's
+ * Slot00abc3b0, as FUN_00ad07f0 reads it) */
+struct Slot057d4a68_378 {                     /* derived name */
+    int index;                                /* +0x0 */
+    SlotKind057d4a68_378 *kind;               /* +0x8 */
+    AtomicRef0045c470<Object016b9108> held10; /* +0x10 */
+    float time18;                             /* +0x18 */
+    int unknown1c;
+    bool unknown20;
+    int state24; /* +0x24: 1 while it runs, 2 once ended */
+
+    /* ended when one of its kind's names is the marker's or the name at
+     * 0x582accc: the time cleared and handed to the kind's function with the
+     * owner (the caller's read once it knows there are names: `mov rdi,
+     * [r15]` at 0xad0934, before the names' loop) */
+    bool endBy(Component057d4a68 *owner, const Name &marker); /* derived name */
+};
+
+/* the part at +0x378 of the component (leaf_00abc3b0.cpp's Object00abc3b0):
+ * its owner, the two slots, the slot that ended last and its object */
+struct Part057d4a68_378 {     /* derived name */
+    Component057d4a68 *owner; /* +0x0 */
+    u8 unknown8[0x48];
+    Slot057d4a68_378 slots[2];                /* +0x50 */
+    Slot057d4a68_378 *endeda0;                /* +0xa0 */
+    AtomicRef0045c470<Object016b9108> helda8; /* +0xa8 */
+};
+
 /* the object at +0x238 of the part at +0xd68: its node at +0x38 */
 struct Holder057d4a68_d68_238 { /* derived name */
     u8 unknown0[0x38];
@@ -66,12 +112,19 @@ struct Component057d4a68 : Component00503fb0 /* derived name */
 {
     u8 unknown8c[0x4c];
     Array05943280<Name> namesd8; /* +0xd8: 0xad06d0 adds the event's second name */
-    u8 unknownf0[0x258];
+    u8 unknownf0[0x250];
+    Part057d4a68_340 *part340; /* +0x340 */
     Part057d4a68_348 *part348; /* +0x348 */
-    u8 unknown350[0x38];
+    u8 unknown350[0x18];
+    int unknown368; /* +0x368: FUN_00ad1cc0 drops the shield for 10, the spear for 9 */
+    u8 unknown36c[0xc];
+    Part057d4a68_378 *part378; /* +0x378 */
+    u8 unknown380[0x8];
     Part057d4a68_388 *part388; /* +0x388 */
     Part057d4a68_390 *part390; /* +0x390 */
-    u8 unknown398[0xd4];
+    u8 unknown398[0x48];
+    int unknown3e0; /* +0x3e0: set to 1 by FUN_00ad1cc0 */
+    u8 unknown3e4[0x88];
     /* +0x46c: bit 0 inside a capture volume, bit 1 an up one, bit 2 a down
      * one (the s_CaptureVolume, s_CaptureUpVolume and s_CaptureDownVolume
      * events: `or byte` and `and byte` at 0xace281 to 0xace781) */
@@ -321,15 +374,31 @@ struct Member057c9390_108 { /* derived name */
  * (FUN_00ad0020, FUN_00ad0150) */
 struct Component057d4a68;
 
+/* the object at +0x18 of the record's member at +0x50: the object it holds
+ * at +0x5b8 (FUN_00ad1cc0 compares its name with the component's node's) */
+struct Holder057c9390_5b8 { /* derived name */
+    u8 unknown0[0x5b8];
+    Object016b9108 *unknown5b8; /* +0x5b8 */
+};
+
+struct Member057c9390_38_900_50 { /* derived name */
+    u8 unknown0[0x18];
+    Holder057c9390_5b8 *unknown18; /* +0x18 */
+};
+
 struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x18];
     Component057d4a68 **components18; /* +0x18: the components (FUN_00ad0280) */
     int count20;                      /* +0x20: their count */
     u8 unknown24[0x20];
     float unknown44; /* +0x44 */
-    u8 unknown48[0x88];
+    u8 unknown48[0x8];
+    Member057c9390_38_900_50 *unknown50; /* +0x50 */
+    u8 unknown58[0x78];
     Name named0;     /* +0xd0: released by FUN_00acec80 */
     float unknownd4; /* +0xd4: the time at +0x44 when the name was released */
+    u8 unknownd8[0x10];
+    Name namee8; /* +0xe8: a component's name (FUN_00ad1cc0) */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -381,10 +450,6 @@ struct Object05938c40 { /* derived name */
     u8 unknown48[0xf20];
     Member05938c40_f68 *unknownf68; /* +0xf68 */
 };
-
-/* the handler's three names (the definition's signature; the header's
- * `int *first` is the event's field at +0xc, a name too) */
-void FUN_00ad4580(Name *first, Name *second, Name *third); /* derived name */
 
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
@@ -923,6 +988,16 @@ void FUN_00ad2df0(MarkerEvent00ad3090 *event); /* derived name */
 
 static Name D_582c770(D_15a813c, false);
 
+extern const char D_15a8205[24];
+extern const char D_15a821d[17];
+extern const char D_15a822e[18];
+
+/* this file's names "S_shoulder_end_shock_MK", "S_drop_spear_MKE" and
+ * "S_drop_shield_MKE" (FUN_00ad3090 makes them, 0xad3361 to 0xad33fe) */
+static Name D_582c774(D_15a8205, false);
+static Name D_582c778(D_15a821d, false);
+static Name D_582c77c(D_15a822e, false);
+
 MarkerHandlerEntry00ad3090 D_582c7c0[] = {
     {Name(D_15a8341, false), FUN_00ace1a0},
     {Name(D_15a835e, false), FUN_00ace2a0},
@@ -1017,6 +1092,90 @@ void FUN_00ad2df0(MarkerEvent00ad3090 *event) /* derived name */
     if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3f) {
         ++D_57c9390->unknown108->unknown38->unknown54;
         countTricoDefeat(event);
+    }
+}
+
+extern const Name D_582accc; /* func_00abd0f0.cpp's */
+
+inline bool Slot057d4a68_378::endBy(Component057d4a68 *owner, const Name &marker)
+{
+    for (const Name *name = kind->endNames; name->index; ++name) {
+        if (marker == *name || D_582accc == *name) {
+            const float time = time18;
+            state24 = 2;
+            time18 = 0.0f;
+            if (kind->ended)
+                kind->ended(owner, index, time);
+            return true;
+        }
+    }
+    return false;
+}
+
+/* each running slot of the component's part at +0x378 whose kind is ended
+ * by the event's second name, or by the name at 0x582accc, ends, and the
+ * slot and its object are kept as the part's last */
+// NONMATCHING: FUN_00ad07f0: 636 against 636 bytes, 164 of 171 instructions (mini with func_00503fb0.cpp
+// and leaf_00c831d0.cpp): two registers of the names' loop trade places: the base keeps the name read
+// in edx and the marker's in esi (`mov edx, [rcx]` at 0xad092a, `mov esi, [r10+0x14]` at 0xad0937), this
+// build esi and edx. The owner's read before the loop is the base's (the caller's guard on the first
+// name, round 888E); a do-while over the names gives the same bytes.
+void FUN_00ad07f0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *found = markerComponent(event)) {
+            Part057d4a68_378 *part = static_cast<Component057d4a68 *>(found)->part378;
+            for (int i = 0; i < 2; ++i) {
+                Slot057d4a68_378 &slot = part->slots[i];
+                if (slot.state24 == 1 && slot.kind->endNames->index &&
+                    slot.endBy(part->owner, event->unknown14)) {
+                    part->endeda0 = &slot;
+                    part->helda8 = slot.held10;
+                }
+            }
+        }
+    }
+}
+
+/* the two names of func_0045f8f0.cpp's table at 0x57d5190 (8 bytes apart) */
+extern const Name D_57d5190; /* derived name */
+extern const Name D_57d5198; /* derived name */
+
+/* the component leaves its capture volumes; the event at 0x582c770 is handed
+ * on with "S_shoulder_end_shock_MK" when the record's name at +0xe8 is the
+ * component's; the int at +0x3e0 set when the object held through the
+ * record's +0x50 has the node's name and the part's name at +0x24 is neither
+ * of the table's; then with "S_drop_shield_MKE" for the state 10 at +0x368
+ * and "S_drop_spear_MKE" for 9 */
+void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        Name &name = event->unknown10;
+        if (Component00503fb0 *found = markerComponentOf(name)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            component->captureVolumes &= ~7;
+            if (D_57c9390->unknown38->unknown900->namee8 == component->Object016b9108::name)
+                FUN_00ad4580(&D_582c770, &name, &D_582c774);
+            if (Holder057c9390_5b8 *holder =
+                    D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+                if (Object016b85e0 *node = component->node) {
+                    Object016b9108 *held = holder->unknown5b8;
+                    if (held && held->name == node->name) {
+                        const Name &part = component->part340->unknown24;
+                        if (!(part == D_57d5190) && !(part == D_57d5198))
+                            component->unknown3e0 = 1;
+                    }
+                }
+            }
+            switch (component->unknown368) {
+            case 9:
+                FUN_00ad4580(&D_582c770, &name, &D_582c778);
+                break;
+            case 10:
+                FUN_00ad4580(&D_582c770, &name, &D_582c77c);
+                break;
+            }
+        }
     }
 }
 

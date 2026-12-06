@@ -210,3 +210,65 @@ void FUN_00faab20(Object016d3ef8 *fade, Array01343a80<Record00fbd1d0> &segments,
     for (unsigned i = 0; i < node.children.size(); ++i)
         FUN_00faab20(fade, segments, node.children.at(i), node);
 }
+
+/* derived name: the point moved onto the plane through (ox, oy, oz) whose
+ * normal is (nx, ny, nz), in place (its definition is not written; the six
+ * floats are what the base's link left of two vectors taken by reference) */
+void FUN_00fbd2c0(Float4A *point, float nx, float ny, float nz, float ox, float oy,
+                  float oz); /* derived name */
+
+/* derived name: a point's x, y and z times a factor, its fourth word kept */
+static inline Float4A scaled(const Float4A &point, float factor) /* derived name */
+{
+    Float4A result(point);
+    result.x = point.x * factor;
+    result.y = point.y * factor;
+    result.z = point.z * factor;
+    return result;
+}
+
+/* derived name: a point moved onto the plane through the origin across an axis */
+static inline void flatten(Float4A &point, const Vector4 &axis) /* derived name */
+{
+    FUN_00fbd2c0(&point, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), 0.0f, 0.0f, 0.0f);
+}
+
+/* derived names: the bones under node gathered as segments (FUN_00faab20,
+ * from a node of no joint as the parent), then each segment's ends scaled
+ * and flattened across the y axis. Nothing is done with the moved ends:
+ * what read them is not in this build. */
+// NONMATCHING: 14/125 single-unit, 437 bytes against 535 (2 compiles); the loop, the calls and the
+// frame's size are the base's. Left: (1) the frame's order: the base has the segments nearest the
+// guard (-0x50) and the parent node under them (-0x70); here the node is first, because its IR
+// type holds clang's explicit `[4 x i8]` padding before the children (Array01343a80's IR
+// alignment is 4: its base is the packed base-subobject type), which the stack protector's
+// layout counts as an array. An array class of one piece (alignment 8) gives no padding member:
+// a question for tlg_game_array01343a80.h, not for this function. (2) currentHeapIndex and the
+// block's release are inlined in the base (other units' bodies: module only).
+void FUN_00fab090(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
+                  float scale) /* derived name */
+{
+    Array01343a80<Record00fbd1d0> segments;
+    FUN_00faab20(fade, segments, node, TreeNode013dfc20());
+    for (unsigned i = 0; i < segments.size(); ++i) {
+        Float4A from = scaled(segments.at(i).from, scale);
+        Float4A to = scaled(segments.at(i).to, scale);
+        flatten(from, VECTOR_Y);
+        flatten(to, VECTOR_Y);
+    }
+}
+
+/* derived name: the same across the z axis */
+// NONMATCHING: FUN_00fab090's residual (its copy over VECTOR_Z).
+void FUN_00fab2b0(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
+                  float scale) /* derived name */
+{
+    Array01343a80<Record00fbd1d0> segments;
+    FUN_00faab20(fade, segments, node, TreeNode013dfc20());
+    for (unsigned i = 0; i < segments.size(); ++i) {
+        Float4A from = scaled(segments.at(i).from, scale);
+        Float4A to = scaled(segments.at(i).to, scale);
+        flatten(from, VECTOR_Z);
+        flatten(to, VECTOR_Z);
+    }
+}

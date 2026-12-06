@@ -78,7 +78,7 @@ class Object016d56e8 /* derived name */
     virtual void FUN_01400a40(); /* slot 1, not written */
     virtual void FUN_001af750(); /* slot 2, not written */
 
-  private:
+  protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
@@ -142,51 +142,147 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
     OwnedBlock05943280 block138; /* +0x138 */
 };
 
-/* derived names: the class whose vtable is at 0x16d5760 (eight slots),
- * over Object016d56e8, laid out as Object016d5eb8 (tlg_game_object01439e30.h). Its
- * destructor FUN_013fb5f0 is not virtual (no slot holds it). The slots are not
- * traced. */
+/* derived names: two vectors, the first cleared and the second the vector
+ * at 0x5ad0f80 (func_0108cf60.cpp's VECTOR_W) by the constructor; not traced */
+extern Vec4 D_5ad0f80;
+
+struct Pair013fb000 { /* derived name */
+
+    Pair013fb000() : unknown0(_mm_setzero_ps()), unknown10(D_5ad0f80) {}
+
+    Vec4 unknown0;  /* +0x0 */
+    Vec4 unknown10; /* +0x10 */
+};
+
+/* derived names: the 0x70-byte element of the array FUN_01078df0 and
+ * FUN_013fac20 size: three such pairs and a word its constructor clears;
+ * the fields are not traced (its resize, FUN_013fb000, is leaf_013fb000.cpp's) */
+struct Record013fb000 { /* derived name */
+
+    Record013fb000() : unknown60(0) {}
+
+    Pair013fb000 unknown0;  /* +0x0 */
+    Pair013fb000 unknown20; /* +0x20 */
+    Pair013fb000 unknown40; /* +0x40 */
+    void *unknown60;        /* +0x60 */
+};
+
+/* derived name: func_0108cf60.cpp's frame entry (tlg_game_frames013fb310.h):
+ * one element type per file, as the base holds one resize of them per file
+ * (FUN_013fb310, instantiated there) */
+struct FrameEntry0108cf60 : FrameEntry013fb310 { /* derived name */
+};
+
+/* derived names: the class whose vtable is at 0x16d5760 (twelve slots: the
+ * next vtable starts at 0x16d57d0), over Object016d56e8, 0x150 bytes. Its
+ * constructor is FUN_013fb0e0 (func_0108cf60.cpp), which ends in slot 10; its
+ * destructor FUN_013fb5f0 is not virtual (no slot holds it). The slots are
+ * not traced. */
 class Object016d5760 : public Object016d56e8 /* derived name */
 {
   public:
+    Object016d5760();
     ~Object016d5760();
 
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
+    virtual void slot3();  /* derived name; not traced */
+    virtual void slot4();  /* derived name; not traced */
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; not traced */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; not traced */
+    virtual void slot10(); /* derived name; the constructor's last call */
+    virtual void slot11(); /* derived name; not traced */
 
   private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];        /* 0x150 bytes; not traced */
+    Frame016c1128 framea0;                     /* +0xa0 */
+    void *unknownc0;                           /* +0xc0: null from the constructor */
+    Array01343a80<FrameEntry0108cf60> entries; /* +0xc8: two (FUN_013fb310) */
+    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
+    int unknowne8;                             /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
+    float unknown108;                          /* +0x108: 0 from the constructor */
+    int unknown10c;                            /* +0x10c: 0 from the constructor */
+    int unknown110;                            /* +0x110: 0 from the constructor */
+    float unknown114;                          /* +0x114: 0.25 from the constructor */
+    float unknown118;                          /* +0x118: 0.35 from the constructor */
+    u8 unknown11c[0x34];                       /* 0x150 bytes; not traced */
 };
 
 /* derived names: the class whose vtable is at 0x16d5710 (eight slots),
- * over Object016d56e8, laid out as Object016d5eb8 (tlg_game_object01439e30.h). Its
- * destructor FUN_013fb820 is not virtual (no slot holds it). The slots are not
- * traced. */
+ * over Object016d56e8, 0x150 bytes. Its constructor is FUN_013fac20
+ * (func_0108cf60.cpp), which ends in slot 6; its destructor FUN_013fb820 is
+ * not virtual (no slot holds it). The slots are not traced. */
 class Object016d5710 : public Object016d56e8 /* derived name */
 {
   public:
+    Object016d5710();
     ~Object016d5710();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
   private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];        /* 0x150 bytes; not traced */
+    int unknown9c;                           /* +0x9c: in the base's tail padding; 0 */
+    Frame016c1128 framea0;                   /* +0xa0 */
+    void *unknownc0;                         /* +0xc0: null from the constructor */
+    Array01343a80<Record013fb000> recordsc8; /* +0xc8: two (FUN_013fb000) */
+    u64 unknowne0;                           /* +0xe0: 2 from the constructor */
+    int unknowne8;                           /* +0xe8: 1 from the constructor */
+    Array01343a80<int> valuesf0;             /* +0xf0: five, cleared */
+    void *unknown108;                        /* +0x108: null from the constructor */
+    float unknown110[4];                     /* +0x110: 0.98, 0.992, 0.25, 0.35 */
+    u8 unknown120[0x30];                     /* 0x150 bytes; not traced */
 };
+
+/* FUN_013fac20: five keys; the frame at +0x60 made anew, the five values
+ * cleared, two records, then slot 6. Inline, as the holder's constructor
+ * FUN_01078df0 (not written) emits it in func_0108cf60.cpp's stretch of
+ * inline functions; nothing emits it until that caller is written. */
+// NONMATCHING: no unit emits it yet. Round 899S: defined in func_0108cf60.cpp
+// it is equal (110 instructions, 557 bytes) in a probe module where the
+// records' resize has a second caller; with this constructor its only caller
+// the resize goes local and is inlined (701 bytes), and the row FUN_013fb000
+// is deleted. FUN_01078df0 is the second caller in the base.
+inline Object016d5710::Object016d5710()
+    : Object016d56e8(5), unknown9c(0), unknownc0(0), unknown108(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    recordsc8.resize(2);
+    unknown110[0] = 0.98f;
+    unknown110[1] = 0.992f;
+    unknown110[2] = 0.25f;
+    unknown110[3] = 0.35f;
+    slot6();
+}
+
+/* FUN_013fb0e0: the same over the other class, two frame entries, then
+ * slot 10 */
+// NONMATCHING: no unit emits it yet. Round 899S: equal (110 instructions,
+// 558 bytes) in the same probe; alone it inlines the entries' resize
+// (FUN_013fb310) the same way.
+inline Object016d5760::Object016d5760()
+    : Object016d56e8(5), unknownc0(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    entries.resize(2);
+    unknown114 = 0.25f;
+    unknown118 = 0.35f;
+    slot10();
+}
 
 /* derived names: the class whose vtable is at 0x16d5668 (seven slots: slot 3
  * is FUN_01404480 and slot 4 FUN_01404660, VectorPoser01404660's view of it

@@ -938,6 +938,7 @@ sceLibcMspaceMallocStatsFast
 sceLibcMspaceFree
 sceLibcMspacePosixMemalign
 sceLibcMspaceDestroy
+sceLibcMspaceCreate
 _ZSt11_Xbad_allocv
 stat
 _FSin

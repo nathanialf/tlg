@@ -20,6 +20,23 @@ struct FrameEntry013fb310 { /* derived name */
     int unknown80;           /* +0x80 */
 };
 
+/* derived names: a frame as the track constructors make one to assign it
+ * (FUN_013fac20, FUN_013fb0e0 and their twelve copies): the second vector
+ * four floats copied whole from the unit's VECTOR_W, so the copy of it goes
+ * through the frame (`vmovaps xmm0, [VECTOR_W]; vmovaps [rbp-0x40], xmm0`
+ * before the zero is stored at +0x60, then read back for +0x70; cookbook
+ * 16980). A lead for Frame016c1128's own second member. */
+struct FrameValue013fac20 { /* derived name */
+
+    FrameValue013fac20()
+        : unknown0(_mm_setzero_ps()), unknown10(reinterpret_cast<const Float4Data &>(VECTOR_W))
+    {
+    }
+
+    Vec4 unknown0;        /* +0x0 */
+    Float4Data unknown10; /* +0x10 */
+};
+
 /* derived names: an array of frames with its lock, made four frames long by
  * its constructor (FUN_013fa8d0 and its six copies, one per file: the
  * array's and the lock's constructors, then the resize to 4 with the frames

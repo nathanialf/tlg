@@ -223,4 +223,24 @@ struct Record006debc0 { /* derived name */
     Words006debc0b unknownA8;                 /* +0xa8 */
 };
 
+/* derived names: a record FUN_006de010 copies three times (0x6de8f9,
+ * 0x6de91b, 0x6de92f): three 16-byte aligned vectors, eight bytes at +0x30
+ * moved as one, a fourth vector, two counted references replaced by
+ * compare-and-swap, an int and two names (leaf_006e0380.cpp). Their meaning
+ * is not traced. */
+struct Record006e0380 { /* derived name */
+    void operator=(const Record006e0380 &other);
+
+    Float4A unknown0;                         /* +0x0 */
+    Float4A unknown10;                        /* +0x10 */
+    Float4A unknown20;                        /* +0x20 */
+    u64 unknown30;                            /* +0x30 */
+    Float4A unknown40;                        /* +0x40 */
+    AtomicRef0045c470<Object016b9108> held50; /* +0x50 */
+    AtomicRef0045c470<Object016b9108> held58; /* +0x58 */
+    int unknown60;                            /* +0x60 */
+    Name name64;                              /* +0x64 */
+    Name name68;                              /* +0x68 */
+};
+
 #endif

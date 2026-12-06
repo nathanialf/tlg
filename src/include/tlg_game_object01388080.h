@@ -90,6 +90,13 @@ class Object016cb830 : public Object01388080 /* derived name */
     {
     }
 
+    /* the int given (0x7a98d3: `mov esi, [rbp-0x2c]; mov [rdx+rax+0x14],
+     * esi`, the value FUN_007a9800 read from the root object first) */
+    Object016cb830(const Name &name, int value)
+        : Object01388080(CommandHeader01388080(6, sizeof(Object016cb830)), name), unknown14(value)
+    {
+    }
+
   private:
     int unknown14; /* +0x14 */
 };
@@ -102,6 +109,18 @@ class Object016cdfb0 : public Object01388080 /* derived name */
   public:
     Object016cdfb0(const Name &name)
         : Object01388080(CommandHeader01388080(9, sizeof(Object016cdfb0)), name)
+    {
+    }
+};
+
+/* derived names: the command of kind 12 the script function 0xa13d70
+ * queues, whose vtable is at 0x16ce130 (config/vtables.base.txt, from the
+ * store): an object's name. Its vtable holds the base's destructors. */
+class Object016ce130 : public Object01388080 /* derived name */
+{
+  public:
+    Object016ce130(const Name &name)
+        : Object01388080(CommandHeader01388080(12, sizeof(Object016ce130)), name)
     {
     }
 };
@@ -194,6 +213,16 @@ struct CommandQueue05938c40 { /* derived name */
         u32 end = used + ((sizeof(T) + 15) & ~15);
         if (end < capacity) {
             new (block + used) T(name);
+            used = end;
+        }
+    }
+
+    /* the same for a command built from a name and an int (0x7a9888) */
+    template <class T> void push(const Name &name, int value)
+    {
+        u32 end = used + ((sizeof(T) + 15) & ~15);
+        if (end < capacity) {
+            new (block + used) T(name, value);
             used = end;
         }
     }
@@ -392,7 +421,9 @@ struct Object05938c40 { /* derived name */
     u8 unknown110[0x7c];
     float
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
-    u8 unknown190[0xdc8];
+    u8 unknown190[0xc];
+    int unknown19c; /* +0x19c: what FUN_007a9800 gives its two commands of kind 6 */
+    u8 unknown1a0[0xdb8];
     Chunks05938c40 *chunks; /* +0xf58 */
     u8 unknownf60[0x20];
     int unknownf80; /* +0xf80: set to 1 by FUN_00afcf70 */

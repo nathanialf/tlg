@@ -649,6 +649,42 @@ template <class T> void Array05943280<T>::destroyElements()
         data[i].~T();
 }
 
+/* derived names: an array with the capacity it is emptied to as a
+ * parameter: reset() is clear(unsigned)'s body with the size a constant and
+ * no argument, a function of its own beside the element's clear(unsigned)
+ * (0x2e6bd0 with 16 beside 0x138c8d0, over the same counted references;
+ * 0x52d740 and 0x52d5f0 with 64: `cmp dword [r14+0xc], 0x40`, the block
+ * asked for with `mov edx, 0x200` and `mov edx, 0x400`) */
+template <class T, unsigned Size> class Array0052d740 : public Array05943280<T> /* derived name */
+{
+  public:
+    void reset(); /* derived name */
+};
+
+template <class T, unsigned Size> void Array0052d740<T, Size>::reset()
+{
+    for (unsigned i = 0; i < this->count; ++i)
+        this->data[i].~T();
+    this->count = 0;
+    if (this->capacity != Size) {
+        this->capacity = Size;
+        this->data = static_cast<T *>(
+            reallocateBlock(this->data, Size * sizeof(T), alignof(T), D_5943280[this->allocator]));
+    }
+}
+
+/* derived name: such an array with an int of its own in the array's tail
+ * padding at +0x14 (FUN_002e2940: `mov dword [rbx+0x7c], 0` after the
+ * allocator's index at +0x78, the array at +0x68, the same at +0x9c and
+ * +0x434; FUN_0033a440: `mov dword [rbx+0x5c], 0`, the array at +0x48) */
+template <class T, unsigned Size = 0>
+struct Array002e2940 : public Array0052d740<T, Size> { /* derived name */
+
+    Array002e2940() : unknown14(0) {}
+
+    int unknown14; /* +0x14 */
+};
+
 /* The arrays of Names: their append and their emptying are compiled once,
  * in their own units (FUN_01344a20, FUN_01344d90), and called everywhere
  * else: about 100 functions of the base call FUN_01344a20 and none holds

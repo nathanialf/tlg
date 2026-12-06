@@ -7,8 +7,11 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
+
+class Object016b85e0;
 
 /* derived names: a joint of a model, a counted object (FUN_002d4140 pushes
  * one through FUN_00c89360), its position at +0x120 (copied by
@@ -17,7 +20,12 @@
 class Joint0148a5e0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0xfc];
+    u8 unknown24[0x1c];
+    /* +0x40, +0x48: the joint's children and their count, the scene node's
+     * layout (tlg_game_object016b85e0.h; FUN_0045b950 walks them) */
+    Ref00503fb0<Object016b85e0> *children;
+    unsigned childCount;
+    u8 unknown4c[0xd4];
     Float4 position; /* +0x120 */
     u8 unknown130[0x10];
     Float4 rotation; /* +0x140: a quaternion (x, y, z, w), FUN_00331ba0 */

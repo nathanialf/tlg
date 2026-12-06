@@ -15,11 +15,6 @@ extern const char D_15cb5e6[13];
 Name D_5ad10c0(D_15cb5dd, false);
 Name D_5ad10c4(D_15cb5e6, false);
 
-/* derived name: this file's frame entry (tlg_game_frames013fb310.h): one
- * element type per file, as the base holds one resize of them per file */
-struct FrameEntry0108cf60 : FrameEntry013fb310 { /* derived name */
-};
-
 /* FUN_013fb310 */
 template void Array05943280<FrameEntry0108cf60>::resize(unsigned);
 

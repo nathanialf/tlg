@@ -97,6 +97,18 @@ Object016b9108 *kindOf(Object016b9108 *object, const Type00503fb0 *type) /* deri
     return 0;
 }
 
+/* whether one of the type's parents is `type`: the walk of isKindOf below without the
+ * type's own compare, which the caller makes in line (leaf_00a089f0.cpp's isA) */
+bool derivesFrom(const Type00503fb0 *t, const Type00503fb0 *type) /* derived name */
+{
+    do {
+        t = t->parent;
+        if (t == type)
+            return true;
+    } while (t);
+    return false;
+}
+
 /* the type itself or one it derives from (tlg_game_type.h) */
 bool isKindOf(const Type00503fb0 *t, const Type00503fb0 *type) /* derived name */
 {

@@ -32,7 +32,7 @@ class Object016adec8 : public Object016ba058 /* derived name */
     u8 unknown48[0xb0];
     Ref00503fb0<Object016b9108> heldf8; /* +0xf8 */
     u8 unknown100[0x20];
-    Object0135e680 member120; /* +0x120 */
+    Object016cb318 member120; /* +0x120 */
     u8 unknown310[0x8];
     Element007af0d0 *elements; /* +0x318 */
     int *block320;             /* +0x320: deleted with delete[]; its contents not traced */

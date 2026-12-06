@@ -350,7 +350,7 @@ R9lA82OraNs T U func sceAppContentInitialize
 +qitMEbkSWk V V func vsprintf_s
 -LFO7jhD5CE V V func ?
 -VVn74ZyhEs V V func difftime
--hn1tcVHq5Q V V func ?
+-hn1tcVHq5Q V V func sceLibcMspaceCreate
 0hlfW1O4Aa4 V V func ?
 1D0H2KNjshE V V func powf
 1Pk0qZQGeWo V V func sscanf

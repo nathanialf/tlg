@@ -12,7 +12,7 @@
  * those that do not read it included (FUN_00ad0a70, FUN_00ad2020). */
 struct MarkerEvent00ad3090 { /* derived name */
     u8 unknown0[0xc];
-    int unknownc;   /* +0xc: passed by address with the two names (FUN_00ad06b0) */
+    Name unknownc;  /* +0xc: the first of the three names FUN_00ad4580 takes (FUN_00ad06b0) */
     Name unknown10; /* +0x10: the object the event is about */
     Name
         unknown14; /* +0x14: a second name (0xad06d0 adds it to the component's, through FUN_01344a20) */
@@ -36,7 +36,7 @@ extern MarkerHandlerEntry00ad3090 D_582ca90[17];
 /* called by FUN_00ad06b0 and FUN_00ad1ca0 with the event's fields at +0xc,
  * +0x10 and +0x14; by FUN_00ad1ec0, FUN_00ad1ed0 and FUN_00ad1ee0 with the
  * event and two 32-bit flags */
-void FUN_00ad4580(int *first, Name *second, Name *third); /* derived name */
-void FUN_00ad47b0(MarkerEvent00ad3090 *event, int, int);  /* derived name */
+void FUN_00ad4580(Name *first, Name *second, Name *third); /* derived name */
+void FUN_00ad47b0(MarkerEvent00ad3090 *event, int, int);   /* derived name */
 
 #endif

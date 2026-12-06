@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
+#include "tlg_sce_kernel.h"
 
 /* derived names: a name given as a string in a static table and made once
  * at run time, on the heap: the slot holds the made name and the string
@@ -15,6 +16,15 @@ struct NameSlot01358c30 { /* derived name */
 
     /* the name made new from the string (leaf_01358c30.cpp) */
     void bind(); /* derived name */
+
+    /* the made name deleted and the slot emptied (0x13593c0: the name
+     * released and its block deleted behind the null test, `mov qword
+     * [r13], 0` on both paths) */
+    void unbind() /* derived name */
+    {
+        delete name;
+        name = 0;
+    }
 
     Name *name;         /* +0x0 */
     const char *string; /* +0x8 */
@@ -46,6 +56,20 @@ struct NameTable016cb108 {      /* derived name */
     int count;                  /* +0x8 */
 };
 
+/* derived names: a kernel event flag held by its handle and deleted with
+ * its holder (0x135951e: `mov rdi, [r14]; test rdi, rdi; je; call
+ * sceKernelDeleteEventFlag` before the holder's operator delete) */
+struct EventFlag01358c30 { /* derived name */
+
+    ~EventFlag01358c30()
+    {
+        if (handle)
+            sceKernelDeleteEventFlag(handle);
+    }
+
+    SceKernelEventFlag handle; /* +0x0 */
+};
+
 /* derived names: the tables an object over Object016cb108 keeps at +0x38 of
  * it: FUN_00ad8d30 stores the kind 5 at +0x18, the two name tables at
  * 0x17ac700 with their count at +0x20 and +0x28, the table at 0x582d4c0 at
@@ -54,12 +78,40 @@ struct NameTable016cb108 {      /* derived name */
  * at 0x57fb6f0. The base's constructor zeroes only +0x0..+0x14. */
 struct Parameters01358c30 { /* derived name */
 
-    Parameters01358c30() : unknown0(), unknown10(0) {}
+    Parameters01358c30() : event0(0), event8(0), unknown10(0) {}
+
+    /* the two event flags deleted when the word at +0x10 is set
+     * (0x135950b to 0x1359561) */
+    ~Parameters01358c30()
+    {
+        if (unknown10) {
+            delete event0;
+            event0 = 0;
+            delete event8;
+            event8 = 0;
+        }
+    }
 
     void bindNames(); /* FUN_01358c30 */
 
-    u64 unknown0[0x2]; /* +0x0: zero */
-    int unknown10;     /* +0x10: zero */
+    /* each entry's three names deleted, the table and its count read once
+     * as bindNames() reads them (0x1359418: `mov r14d, [rax+0x70]` and `mov
+     * rbx, [rax+0x68]` before the loop, the count counted down) */
+    void unbindNames() /* derived name */
+    {
+        const int count = count38;
+        Parameter01358c30 *entries = entries30;
+        for (int i = 0; i < count; ++i) {
+            Parameter01358c30 &entry = entries[i];
+            entry.first.unbind();
+            entry.second.unbind();
+            entry.third.unbind();
+        }
+    }
+
+    EventFlag01358c30 *event0; /* +0x0: zero */
+    EventFlag01358c30 *event8; /* +0x8: zero */
+    int unknown10;             /* +0x10: zero; set, the destructor deletes the two */
     u8 unknown14[0x4];
     int kind18;                   /* +0x18 */
     NameTable016cb108 *tables;    /* +0x20 */

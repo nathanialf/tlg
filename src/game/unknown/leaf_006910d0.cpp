@@ -29,7 +29,7 @@ class PointingCamera : public Object016c7d08
     u8 unknown88[0x2d0];
     Ref00503fb0<Object016b9108> held358; /* +0x358 */
     u8 unknown360[0x1d0];
-    Object0135e680 members530[3]; /* +0x530 */
+    Object016cb318 members530[3]; /* +0x530 */
 };
 
 /* derived name: the type of the object Init makes (`mov rsi, [0x5813f48]`) */

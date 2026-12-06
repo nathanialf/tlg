@@ -1,19 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object0135e680.h"
 
-/* derived names: the complete destructor of a class derived from the one
- * whose destructor is 0x135e680, its own body empty, so the base destructor
- * runs as a tail call; slot 0 of the vtables at 0x16cb318 (stored by
- * FUN_00615670 FUN_007204d0 0x135e680); 0x16cb358 (stored by FUN_00615670
- * FUN_007204d0), slot 1 (0x135f620) the deleting destructor calling 0x135e680
- * before operator delete. One body for the 2 vtables. The class form:
- * Object0135f4d0 derives from Object0135e680, whose destructor is the one at
- * 0x135e680 (its row named for it, D15), and its own destructor is defined
- * empty out of line. */
-class Object0135f4d0 : public Object0135e680 /* derived name */
-{
-  public:
-    virtual ~Object0135f4d0();
-};
+/* derived name: FUN_0135e680, the base-object destructor (D2) of
+ * Object016cb318: the body is empty; the members go, the last first.
+ * FUN_0135f620, slot 1, is the deleting one. The destructor is the class's
+ * key function, so this file emits the vtable. */
+Object016cb318::~Object016cb318() {}
 
-Object0135f4d0::~Object0135f4d0() {}
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_0135f4d0(Object016cb318 *self) /* derived name */
+{
+    self->Object016cb318::~Object016cb318();
+}

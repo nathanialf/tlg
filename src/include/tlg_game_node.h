@@ -237,6 +237,21 @@ template <class T> class Ref00503fb0 /* derived name */
         }
     }
 
+    /* empties the reference by compare-and-swap, as AtomicRef0045c470's
+     * clear() does (one class with this one in the executable, see below):
+     * Object016cb108's destructor empties each element of its array at
+     * +0xc0 this way (`lock cmpxchg qword [rcx], r13` at 0x1358ec6) before
+     * the array's own clear() releases them the plain way */
+    void clear() /* derived name */
+    {
+        Counted00c14bc0 *old;
+        do
+            old = object;
+        while (compareAndSwap(&object, old, static_cast<Counted00c14bc0 *>(0)) != old);
+        if (old)
+            dropReference(old);
+    }
+
     T *get() const
     {
         return static_cast<T *>(object);

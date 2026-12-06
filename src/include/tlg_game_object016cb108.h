@@ -59,18 +59,37 @@ struct Work016cb108 /* derived name */
     int unknown20; /* +0x20 */
 };
 
-/* derived names: the base between Object016b9108 and Object016cb108, its
- * fields +0x24..+0xb0: made before Object016cb108's vptr store (FUN_013589f0
- * stores 0x16cb108 after +0x28..+0xa8), released after Object016cb108's own
- * members (0x1358d70 reaches the shared count behind +0xa8 and the array at
- * +0x58, count +0x60, last). Its own vtable store is overwritten by the
- * derived class's and dropped. */
-class Base016cb108 : public Object016b9108 /* derived name */
+/* derived names: the second base of Object016cb108, at +0x28 of it, its
+ * fields +0x28..+0xb0: made after the root class and before Object016cb108's
+ * vptr store (FUN_013589f0 stores 0x16cb108 after +0x28..+0xa8), released
+ * after Object016cb108's own members and before the root class (0x1358d70
+ * reaches the shared count behind +0xa8 and the tables at +0x58 and +0x68
+ * after the reference at +0xb8, with no vptr store before them: the class
+ * has no vtable of its own). */
+class Base016cb108 /* derived name */
 {
   public:
-    Base016cb108(const Name &name)
-        : Object016b9108(name), unknown28(0), unknown30(0), parameters(), unknown78()
+    Base016cb108() : unknown28(0), unknown30(0), parameters(), unknown78() {}
+
+    /* one object less: when the last one goes the tables' names are
+     * deleted (0x1359362 to 0x135950b: the count lowered only when it is
+     * above zero, read again through the object for the test) */
+    ~Base016cb108()
     {
+        if (*usersa8 > 0) {
+            --*usersa8;
+            if (*usersa8 == 0) {
+                const int n = parameters.tableCount;
+                NameTable016cb108 *table = parameters.tables;
+                for (int i = 0; i < n; ++i, ++table) {
+                    const int entryCount = table->count;
+                    NameEntry016cb108 *entry = table->entries;
+                    for (int j = 0; j < entryCount; ++j)
+                        entry[j].slot.unbind();
+                }
+                parameters.unbindNames();
+            }
+        }
     }
 
   protected:
@@ -105,29 +124,43 @@ class Base016cb108 : public Object016b9108 /* derived name */
     }
 
   private:
-    u8 unknown24[0x4];
     u64 unknown28; /* +0x28: zero */
     int unknown30; /* +0x30: zero */
     u8 unknown34[0x4];
-    /* +0x38: the tables; the destructor releases their names once the
+    /* +0x38: the tables; the destructor deletes their names once the
      * count behind +0xa8 drops to zero */
     Parameters01358c30 parameters;
     u64 unknown78[0x6]; /* +0x78: zero (two overlapping 32-byte stores) */
     int *usersa8;       /* +0xa8: the count of the derived class's live objects */
 };
 
+/* derived names: an element of the array at +0xd8, 16 bytes, its name at
+ * +0x8 (0x1359250: `shl rcx, 4; mov edx, [rsi+rcx+8]`, released) */
+struct Named016cb108 { /* derived name */
+    u64 unknown0;
+    Name name; /* +0x8 */
+};
+
+/* derived names: an element of the array at +0xf8, 0xa8 bytes (`add rbx,
+ * 0xa8` at 0x135915a), the block it owns at +0x0, released and cleared by
+ * the holder's destructor */
+struct Entry016cb108 { /* derived name */
+    void *block;       /* +0x0 */
+    u8 unknown8[0xa0];
+};
+
 /* derived names: the class whose vtable is at 0x16cb108
  * (config/vtables.derived.base.txt, stored by its constructor FUN_013589f0
  * and by its base-object destructor 0x1358d70), 0x188 bytes (`mov edi,
  * 0x188` before operator new in its creator FUN_005ab9e0), derived from
- * Base016cb108 and Object016b9108 (0xcb6310 called first). The destructor is inline in the
+ * Object016b9108 (0xcb6310 called first) and Base016cb108. The destructor is inline in the
  * base (D45: slot 0, 0x13595e0, is `jmp 0x1358d70`, slot 1, 0x13595f0, calls
  * 0x1358d70 before operator delete); 0x1358d70 is not written, so it is
  * declared here and the classes derived from this one tail-call it from
  * their own destructors (leaf_0057c670.cpp, leaf_00ad8ef0.cpp,
  * leaf_00ad96a0.cpp). Fields from the constructor's stores and the
  * destructor's releases. */
-class Object016cb108 : public Base016cb108 /* derived name */
+class Object016cb108 : public Object016b9108, public Base016cb108 /* derived name */
 {
   public:
     Object016cb108(const Name &name); /* FUN_013589f0 */
@@ -141,20 +174,21 @@ class Object016cb108 : public Base016cb108 /* derived name */
     Ref00503fb0<Object016b9108> heldb8;
     /* +0xc0: counted references, each released by the destructor */
     Array01343a80<Ref00503fb0<Object016b9108>> arrayc0;
-    Array01343a80<Name> arrayd8;   /* +0xd8 */
-    void *unknownf0;               /* +0xf0: zero */
-    Array01343a80<void *> arrayf8; /* +0xf8 */
-    u64 unknown110[0x2];           /* +0x110: zero */
-    u64 unknown120;                /* +0x120: zero */
-    int unknown128;                /* +0x128: 1 */
-    int unknown12c;                /* +0x12c: 1 */
-    u64 unknown130[0x2];           /* +0x130: zero */
-    float unknown140;              /* +0x140: -1 */
-    float unknown144;              /* +0x144: 1 */
-    Work016cb108 work;             /* +0x148 */
-    /* +0x170: owned objects, each deleted by the destructor after its name
-     * at +0x1c is released */
-    Array01343a80<void *> array170;
+    Array01343a80<Named016cb108> arrayd8; /* +0xd8 */
+    /* +0xf0: zero; a block the destructor releases */
+    void *unknownf0;
+    Array01343a80<Entry016cb108> arrayf8; /* +0xf8 */
+    u64 unknown110[0x2];                  /* +0x110: zero */
+    u64 unknown120;                       /* +0x120: zero */
+    int unknown128;                       /* +0x128: 1 */
+    int unknown12c;                       /* +0x12c: 1 */
+    u64 unknown130[0x2];                  /* +0x130: zero */
+    float unknown140;                     /* +0x140: -1 */
+    float unknown144;                     /* +0x144: 1 */
+    Work016cb108 work;                    /* +0x148 */
+    /* +0x170: the works made by name (FUN_00f320c0), each deleted by the
+     * destructor */
+    Array01343a80<Work016cb108 *> array170;
 };
 
 #endif

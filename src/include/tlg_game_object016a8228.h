@@ -9,16 +9,6 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part0134af20.h"
 
-/* derived name: an array with an int of its own in the array's tail padding
- * at +0x14 (`mov dword [rbx+0x7c], 0` after the allocator's index at +0x78,
- * the array at +0x68; the same at +0x9c and +0x434) */
-template <class T> struct Array002e2940 : public Array05943280<T> { /* derived name */
-
-    Array002e2940() : unknown14(0) {}
-
-    int unknown14; /* +0x14 */
-};
-
 /* derived names: the class whose vtable is at 0x16a8228
  * (config/vtables.derived.base.txt, stored by FUN_002e2940 FUN_002e2aa0), 0x440 bytes
  * (`mov edi, 0x440` before operator new in its creator FUN_002e27e0),
@@ -47,10 +37,10 @@ class Object016a8228 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b9108> held58;
     Ref00503fb0<Object016b9108> held60;
     /* +0x68: an array of counted references, destroyed by FUN_0134f620 */
-    Array002e2940<Ref00503fb0<Object016b9108>> unknown68;
+    Array002e2940<Ref00503fb0<Object016b9108>, 16> unknown68;
     void *unknown80; /* +0x80 */
     /* +0x88: an array of counted references, destroyed by FUN_0134f620 */
-    Array002e2940<Ref00503fb0<Object016b9108>> unknown88;
+    Array002e2940<Ref00503fb0<Object016b9108>, 16> unknown88;
     Member013455b0 unknowna0[5];            /* +0xa0: each built by FUN_013455b0 */
     Ref00503fb0<Object016b9108> unknown410; /* +0x410 */
     int unknown418;                         /* +0x418 */

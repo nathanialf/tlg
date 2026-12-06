@@ -4,23 +4,64 @@
 #define TLG_GAME_OBJECT0135E680_H
 
 #include "tlg_types.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object0139b6b0.h"
 
-/* derived name: the class whose complete destructor is 0x135e680 (its row
- * named for it, D15): a base of Object0135f4d0 (leaf_0135f4d0.cpp) and a
- * member at +0x120 of Object016adec8 (leaf_007af0d0.cpp), destroyed there by
- * a call of that destructor, and an element of the array of three at +0x530
- * of PointingCamera (leaf_006910d0.cpp, destroyed last first, the array's
- * start kept for the last call). 0x1f0 bytes: the array's stride, the
- * destructor's last field read at +0x1e0. The destructor is not written, so
- * nothing here emits the vtable; the class's slots and fields are not
- * traced. */
-class Object0135e680 /* derived name */
+/* derived name: the class whose vtable is at 0x16cb318
+ * (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
+ * and FUN_0135e680): two slots, the destructors (the vtable at 0x16cb358
+ * holds the same two). A member at +0x120 of Object016adec8
+ * (leaf_007af0d0.cpp), destroyed there by a call of the destructor, and an
+ * element of the array of three at +0x530 of PointingCamera
+ * (leaf_006910d0.cpp, destroyed last first, the array's start kept for the
+ * last call). 0x1f0 bytes: the array's stride. Its fields are traced only
+ * where the destructor (leaf_0135f4d0.cpp) tears them down, the last
+ * first: three counted references at +0x1e0, +0x1c8 and +0x1a8, an array
+ * of 64-byte entries at +0xe0 (its destructor FUN_0135f4e0 out of line)
+ * and a counted reference at +0x88. The rest is not traced. */
+class Object016cb318 /* derived name */
 {
   public:
-    virtual ~Object0135e680();
+    virtual ~Object016cb318();
 
   private:
-    u8 unknown8[0x1e8];
+    u8 unknown8[0x80];
+    Ref00503fb0<Object016b9108> held88; /* +0x88 */
+    u8 unknown90[0x50];
+    Object0135f4e0 entriese0; /* +0xe0 */
+    u8 unknownf8[0xb0];
+    Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
+    u8 unknown1b0[0x18];
+    Ref00503fb0<Object016b9108> held1c8; /* +0x1c8 */
+    u8 unknown1d0[0x10];
+    Ref00503fb0<Object016b9108> held1e0; /* +0x1e0 */
+    u8 unknown1e8[0x8];
+};
+
+/* derived name: the class whose vtable is at 0x16cb7b0
+ * (config/vtables.derived.base.txt, stored by FUN_007204d0 and by its
+ * destructor 0x1368710, whose row is named for the address, D15): the
+ * destructor is Object016cb318's instruction for instruction but for the
+ * vtable, so the members it tears down are the same at the same offsets.
+ * The class of vtable 0x16cb718 is built on it (leaf_01369c70.cpp). What
+ * the two classes share beyond these members is not traced. */
+class Object016cb7b0 /* derived name */
+{
+  public:
+    virtual ~Object016cb7b0();
+
+  private:
+    u8 unknown8[0x80];
+    Ref00503fb0<Object016b9108> held88; /* +0x88 */
+    u8 unknown90[0x50];
+    Object0135f4e0 entriese0; /* +0xe0 */
+    u8 unknownf8[0xb0];
+    Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
+    u8 unknown1b0[0x18];
+    Ref00503fb0<Object016b9108> held1c8; /* +0x1c8 */
+    u8 unknown1d0[0x10];
+    Ref00503fb0<Object016b9108> held1e0; /* +0x1e0 */
+    u8 unknown1e8[0x8];
 };
 
 #endif

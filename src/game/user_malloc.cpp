@@ -8,6 +8,18 @@
 #include "tlg_sce_kernel.h"
 
 void FUN_001b0570(); /* derived name */
+/* The kernel's functions this file calls with no prototype in sight (the
+ * base clears al before each call, as for a function declared `()` in C; the
+ * file's name in the base's message is user_malloc.c): whether the console
+ * is the later model, and the direct memory's size. */
+int sceKernelIsNeoMode(...);
+int sceKernelMapFlexibleMemory(void **address, size_t length, int protection, int flags);
+int sceKernelMapDirectMemory(void **address, size_t length, int protection, int flags, long start,
+                             size_t alignment);
+size_t sceKernelGetDirectMemorySize(...);
+int sceKernelAllocateDirectMemory(long searchStart, long searchEnd, size_t length, size_t alignment,
+                                  int type, long *start);
+SceLibcMspace sceLibcMspaceCreate(const char *name, void *base, size_t capacity, unsigned flags);
 
 /* derived names: the three allocation functions take the block from the
  * space for its size at 0x57c9120 (the second of the two for at most
@@ -15,23 +27,72 @@ void FUN_001b0570(); /* derived name */
  * FUN_001b00c0 when both fail. */
 extern SceLibcMspace D_57c9120[2]; /* derived name: the large space, then the small */
 
+/* derived names: the lengths FUN_001afe90 takes, each chosen by
+ * sceKernelIsNeoMode between two values that are equal in this build (the
+ * base keeps the calls and one constant): the direct memory, the flexible
+ * memory mapped after it, and the two spaces made over both */
+static const size_t DIRECT_SIZE = 0x69800000;
+static const size_t DIRECT_SIZE_NEO = 0x69800000;
+static const size_t FLEXIBLE_SIZE = 0x11800000;
+static const size_t FLEXIBLE_SIZE_NEO = 0x11800000;
+static const size_t LARGE_SPACE_SIZE = 0x49800000;
+static const size_t LARGE_SPACE_SIZE_NEO = 0x49800000;
+static const size_t SMALL_SPACE_SIZE = 0x31800000;
+static const size_t SMALL_SPACE_SIZE_NEO = 0x31800000;
+
 /* derived names: what the table's first function (FUN_001afe90) sets up:
- * whether it took the direct memory and the flexible memory, and where each
- * starts */
-extern bool D_57c9108;  /* derived name: the direct memory taken */
-extern bool D_57c9109;  /* derived name: the flexible memory taken */
-extern long D_57c9110;  /* derived name: the direct memory's start */
-extern void *D_57c9118; /* derived name: the flexible memory's address */
+ * the length of the direct memory and of the flexible memory it took (0 for
+ * memory not taken), and where each starts */
+static size_t D_57c9108; /* derived name: the direct memory's length */
+static size_t D_57c9109; /* derived name: the flexible memory's length */
+extern long D_57c9110;   /* derived name: the direct memory's start */
+extern void *D_57c9118;  /* derived name: the flexible memory's address */
+
+/* derived name: the first address of the small space; a block at or above it
+ * is the small space's (FUN_001b0140) */
+extern void *D_57c9100;
+
+/* derived name: the first function of the table at 0x168c098: the direct
+ * memory (0x69800000 bytes) taken and mapped, the flexible memory
+ * (0x11800000 bytes) mapped after it, and the two spaces made in the direct
+ * memory: "MallocHeapHi" for the large blocks (0x49800000 bytes), then
+ * "MallocHeapLo" (0x31800000 bytes); 1 when a step fails. */
+int FUN_001afe90() /* derived name */
+{
+    void *address;
+    D_57c9108 = sceKernelIsNeoMode() ? DIRECT_SIZE_NEO : DIRECT_SIZE;
+    D_57c9109 = sceKernelIsNeoMode() ? FLEXIBLE_SIZE_NEO : FLEXIBLE_SIZE;
+    if (sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), D_57c9108, 0x200000, 0,
+                                      &D_57c9110) < 0)
+        return 1;
+    address = 0;
+    if (sceKernelMapDirectMemory(&address, sceKernelIsNeoMode() ? DIRECT_SIZE_NEO : DIRECT_SIZE, 3,
+                                 0, D_57c9110, 0x200000) < 0)
+        return 1;
+    D_57c9109 = sceKernelIsNeoMode() ? FLEXIBLE_SIZE_NEO : FLEXIBLE_SIZE;
+    D_57c9118 =
+        static_cast<char *>(address) + (sceKernelIsNeoMode() ? DIRECT_SIZE_NEO : DIRECT_SIZE);
+    if (sceKernelMapFlexibleMemory(
+            &D_57c9118, sceKernelIsNeoMode() ? FLEXIBLE_SIZE_NEO : FLEXIBLE_SIZE, 3, 0x10) < 0)
+        return 1;
+    const size_t large = sceKernelIsNeoMode() ? LARGE_SPACE_SIZE_NEO : LARGE_SPACE_SIZE;
+    const size_t small = sceKernelIsNeoMode() ? SMALL_SPACE_SIZE_NEO : SMALL_SPACE_SIZE;
+    char *block = static_cast<char *>(address);
+    D_57c9120[0] = sceLibcMspaceCreate("MallocHeapHi", block, large, 0);
+    if (!D_57c9120[0])
+        return 1;
+    block += large;
+    D_57c9120[1] = sceLibcMspaceCreate("MallocHeapLo", block, small, 0);
+    if (!D_57c9120[1])
+        return 1;
+    D_57c9100 = block;
+    return 0;
+}
 
 /* derived name: the second function of the table at 0x168c098: the two
  * spaces destroyed (each one left, and 1 returned, when it cannot be), then
- * the direct memory (0x69800000 bytes) and the flexible memory (0x11800000
- * bytes) given back, a length of 0 for memory not taken; 1 when either
+ * the direct memory and the flexible memory given back; 1 when either
  * fails. */
-// NONMATCHING: the two flags: the base reads each as a byte masked to one bit (`mov al, [0x57c9108];
-// and al, 1; cmovne`), the form of a file static GlobalOpt has shrunk to a bool because every store
-// to it is in this unit (FUN_001afe90 stores 1 to both, `mov byte [0x57c9108], 1`); declared here
-// until that function is written, the build compares the byte (`cmp byte [..], 0; jne`)
 int FUN_001b0020() /* derived name */
 {
     for (int space = 0; space < 2; ++space) {
@@ -41,9 +102,9 @@ int FUN_001b0020() /* derived name */
             D_57c9120[space] = 0;
         }
     }
-    if (sceKernelReleaseDirectMemory(D_57c9110, D_57c9108 ? 0x69800000 : 0) < 0)
+    if (sceKernelReleaseDirectMemory(D_57c9110, D_57c9108) < 0)
         return 1;
-    return sceKernelReleaseFlexibleMemory(D_57c9118, D_57c9109 ? 0x11800000 : 0) < 0;
+    return sceKernelReleaseFlexibleMemory(D_57c9118, D_57c9109) < 0;
 }
 
 /* derived name: the allocator's out-of-memory stop: prints the message with
@@ -71,10 +132,6 @@ void *FUN_001b00e0(size_t size) /* derived name */
     FUN_001b00c0();
     return 0;
 }
-
-/* derived name: the first address of the small space; a block at or above it
- * is the small space's (FUN_001b0140) */
-extern void *D_57c9100;
 
 /* derived name: the fourth function of the table at 0x168c098: the block
  * freed into the space that holds it */

@@ -28,5 +28,170 @@ static const Name &guideSetBasicPut() /* derived name */
     return name;
 }
 
+static const Name &guideSetOPMove() /* derived name */
+{
+    static const Name name("GuideSet_OP_Move", false);
+    return name;
+}
+
+static const Name &guideSetBasicMove() /* derived name */
+{
+    static const Name name("GuideSet_Basic_Move", false);
+    return name;
+}
+
+static const Name &guideSetBasicCamera() /* derived name */
+{
+    static const Name name("GuideSet_Basic_Camera", false);
+    return name;
+}
+
+static const Name &guideSetBasicMoveOnLedgeHang() /* derived name */
+{
+    static const Name name("GuideSet_Basic_MoveOnLedgeHang", false);
+    return name;
+}
+
+static const Name &guideSetBasicMoveOnLedge() /* derived name */
+{
+    static const Name name("GuideSet_Basic_MoveOnLedge", false);
+    return name;
+}
+
+static const Name &guideSetBasicMoveChain() /* derived name */
+{
+    static const Name name("GuideSet_Basic_MoveChain", false);
+    return name;
+}
+
+static const Name &guideSetGestureCallCondor() /* derived name */
+{
+    static const Name name("GuideSet_Gesture_CallCondor", false);
+    return name;
+}
+
+static const Name &guideSetGestureAll() /* derived name */
+{
+    static const Name name("GuideSet_Gesture_All", false);
+    return name;
+}
+
+static const Name &guideSetBasicGestureJump() /* derived name */
+{
+    static const Name name("GuideSet_Basic_Gesture_Jump", false);
+    return name;
+}
+
+static const Name &guideSetATPushBox() /* derived name */
+{
+    static const Name name("GuideSet_AT_PushBox", false);
+    return name;
+}
+
+static const Name &guideSetATAttack() /* derived name */
+{
+    static const Name name("GuideSet_AT_Attack", false);
+    return name;
+}
+
+static const Name &guideSetBasicApSpear() /* derived name */
+{
+    static const Name name("GuideSet_Basic_ApSpear", false);
+    return name;
+}
+
+static const Name &guideSetBasicPullSpear() /* derived name */
+{
+    static const Name name("GuideSet_Basic_PullSpear", false);
+    return name;
+}
+
+static const Name &guideSetBasicCatchObj() /* derived name */
+{
+    static const Name name("GuideSet_Basic_CatchObj", false);
+    return name;
+}
+
+static const Name &guideSetBasicPullObj() /* derived name */
+{
+    static const Name name("GuideSet_Basic_PullObj", false);
+    return name;
+}
+
+static const Name &guideSetBasicPushPull() /* derived name */
+{
+    static const Name name("GuideSet_Basic_PushPull", false);
+    return name;
+}
+
+static const Name &guideSetBasicPull() /* derived name */
+{
+    static const Name name("GuideSet_Basic_Pull", false);
+    return name;
+}
+
+static const Name &guideSetBasicReleaseLedge() /* derived name */
+{
+    static const Name name("GuideSet_Basic_ReleaseLedge", false);
+    return name;
+}
+
+static const Name &guideSetBasicReleaseCondor() /* derived name */
+{
+    static const Name name("GuideSet_Basic_ReleaseCondor", false);
+    return name;
+}
+
+static const Name &guideSetChangeSprayColor() /* derived name */
+{
+    static const Name name("GuideSet_ChangeSprayColor", false);
+    return name;
+}
+
 // NONMATCHING: the initializer FUN_00b10ec0 is not written beyond this list (round 850E)
 Name D_5831c30[] = {guideSetBasicThrow(), guideSetBasicLet(), guideSetBasicPut(), Name()};
+
+/* derived names: the 23 guide sets at 0x5831c40, 0x68 bytes each: the set's name and six
+ * 16-byte pairs of a function's address and a zero word (pointers to member functions, the
+ * adjustment 0: leaf_00b100a0.cpp), at +0x8 to +0x58. The initializer copies each name from
+ * its function's static and stores the functions (leaf_00b0ffe0.cpp to leaf_00b10d80.cpp);
+ * only the names are written here. The array is destroyed by FUN_00b12520 (registered at
+ * 0xb1236a), which releases each set's name from the last to the first. */
+struct Guide00b10ec0; /* derived name */
+
+struct GuideSet00b10ec0 { /* derived name */
+    Name name;
+    void (Guide00b10ec0::*unknown8)();
+    void (Guide00b10ec0::*unknown18)();
+    void (Guide00b10ec0::*unknown28)();
+    void (Guide00b10ec0::*unknown38)();
+    void (Guide00b10ec0::*unknown48)();
+    void (Guide00b10ec0::*unknown58)();
+};
+
+// NONMATCHING: the initializer FUN_00b10ec0 again: the sets' functions are not written (round 896E)
+GuideSet00b10ec0 D_5831c40[] = {
+    {guideSetOPMove()},
+    {guideSetBasicMove()},
+    {guideSetBasicCamera()},
+    {guideSetBasicMoveOnLedgeHang()},
+    {guideSetBasicMoveOnLedge()},
+    {guideSetBasicMoveChain()},
+    {guideSetGestureCallCondor()},
+    {guideSetGestureAll()},
+    {guideSetBasicGestureJump()},
+    {guideSetATPushBox()},
+    {guideSetATAttack()},
+    {guideSetBasicApSpear()},
+    {guideSetBasicPullSpear()},
+    {guideSetBasicCatchObj()},
+    {guideSetBasicPullObj()},
+    {guideSetBasicPushPull()},
+    {guideSetBasicPull()},
+    {guideSetBasicThrow()},
+    {guideSetBasicLet()},
+    {guideSetBasicPut()},
+    {guideSetBasicReleaseLedge()},
+    {guideSetBasicReleaseCondor()},
+    {guideSetChangeSprayColor()},
+};
