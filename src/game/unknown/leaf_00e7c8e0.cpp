@@ -18,6 +18,11 @@ extern Type00503fb0 *D_5946cf8; /* derived name: the shape's type */
  * results. derived name */
 // NONMATCHING: a one-compile draft (round 1080D): 10/94 single-unit, 253 vs 352 bytes: the heap index read
 // and the block release are calls here (currentHeapIndex, FUN_00ebf3f0), in line in the base (the link inlines them)
+// Round 1093D: in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp (both inlined) 18/94,
+// 352 bytes as the base: the frame's order. The base has the reader at -0x38, the second reader at -0x58, the
+// object at -0x60 and the list at -0x80 (the reader next to the canary); here the list at -0x30, the readers at
+// -0x50 and -0x70, the object at -0x78. objectArgument (tlg_game_command003e4440.h) makes the object a register
+// value (357 bytes; the base reloads it from the frame), so the object's address is this function's own.
 int FUN_00e7c8e0(lua_State *state)
 {
     Array05943280<Element00cfa640> list;

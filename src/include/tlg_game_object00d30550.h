@@ -15,9 +15,28 @@
  * from it tail-call its destructor from their own (the files that include
  * this header); the destructor is defined in leaf_00d30550.cpp, which emits
  * the vtable. 0x40 bytes. */
+class Object016ba268;
+
+/* derived name: the first object of the list the objects below are kept in */
+extern Object016ba268 *D_5948898;
+
 class Object016ba268 : public Object016b9108 /* derived name */
 {
   public:
+    /* the root made under the name, then the object put first in the list
+     * at 0x5948898 (0xc9ac2b to 0xc9ac60, inlined in Object016b8b70's
+     * constructor: the old first object's link made to point at this one's,
+     * the list read again for the next, then the list's head) */
+    Object016ba268(const Name &name) : Object016b9108(name)
+    {
+        if (D_5948898)
+            D_5948898->pprev = &next;
+        next = D_5948898;
+        pprev = &D_5948898;
+        D_5948898 = this;
+        unknown38 = 0;
+    }
+
     virtual ~Object016ba268();
 
   protected:

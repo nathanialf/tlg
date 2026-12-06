@@ -15,7 +15,12 @@ void FUN_0020d740(Object0020d740 *self, float x, float y, float z); /* derived n
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 3 rowed callers where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 0 under
- * the link's threshold of 262 with its bonuses, and with it outside the module every row holds) */
+ * the link's threshold of 262 with its bonuses, and with it outside the module every row holds).
+ * Round 1086D: the parameter is a Float4A by the bytes (of 125 call sites, 74 pass a frame local
+ * at a multiple of 16 from rbp and 5 one from rsp, the rest a register; FUN_00e725c0 reads the
+ * result back as two quadwords: d1086/rdi_scan.py); with this definition on Float4A * a mini of
+ * it with leaf_00e7ff00.cpp, leaf_00e7fd90.cpp and leaf_00ab82c0.cpp gives all three equal bytes
+ * calling FUN_0020d740 (inlined), so the type was not changed */
 void FUN_0020c3b0(Object0020d740 *self, float x, float y, float z) /* derived name */
 {
     FUN_0020d740(self, x, y, z);

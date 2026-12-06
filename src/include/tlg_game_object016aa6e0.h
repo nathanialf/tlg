@@ -21,6 +21,8 @@ class Object016aa6e0 : public Object016aaa40 /* derived name */
 {
   public:
     virtual ~Object016aa6e0();
+    /* slot 8 (its pointer at 0x16aa730): FUN_004e82d0 (leaf_004e82d0.cpp) */
+    virtual void slot8(); /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> held1a0; /* +0x1a0: empty from the creator */

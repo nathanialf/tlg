@@ -58,6 +58,22 @@ inline Object016b9108 *nodeArgument(lua_State *state) /* derived name */
     return object;
 }
 
+/* the same for an object of the type a type variable points to (or one
+ * derived from it), else null: as nodeArgument, the null object and the
+ * failed walk leave through one block (`xor eax, eax; jmp` at 0x46e17d,
+ * FUN_0046e0f0); the variable is taken by reference and read after the
+ * argument (`mov rax, [D_57d4a68]` at 0x46e156, after the reader's call) */
+inline Object016b9108 *objectArgument(lua_State *state,
+                                      Type00503fb0 *const &type) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(type))
+        return 0;
+    return object;
+}
+
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector); /* derived name */
 void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);     /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);    /* derived name */

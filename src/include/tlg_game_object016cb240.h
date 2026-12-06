@@ -45,6 +45,13 @@ struct WeightedEntry0135de10 /* derived name */
 {
     WeightedEntry0135de10(float value1c, float value2c) : weight(0), entry(value1c, value2c) {}
 
+    /* with its weight given at once (Object016cb260's three, weight 1,
+     * stored before its first member's constructor is called: 0x5c60c4) */
+    WeightedEntry0135de10(float weight, float value1c, float value2c)
+        : weight(weight), entry(value1c, value2c)
+    {
+    }
+
     float weight; /* +0x0 */
     u8 unknown4[0x4];
     Entry0135de10 entry; /* +0x8 */

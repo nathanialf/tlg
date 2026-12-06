@@ -19,7 +19,7 @@ class Object016c3b18 : public Object0130acb0 /* derived name */
     Program01304b00 program; /* +0x30 */
 };
 
-// NONMATCHING: the pointer at 0x5adaaa8 the erase reads is kept in r14 and reused for the entry at +0xb8 in the base (no reload after the cleared slot and the memmove); here it is read again (`mov r14, [rip]`, 211 bytes against 204), the store of a null pointer and the memmove may alias it; the loop, the erase and the rest are the base's
+// NONMATCHING (round 1091S: EQUAL, 204 bytes, in probe3.py --local D_5adaaa8: the variable internalised, its address never taken; not in today's gate): the pointer at 0x5adaaa8 the erase reads is kept in r14 and reused for the entry at +0xb8 in the base (no reload after the cleared slot and the memmove); here it is read again (`mov r14, [rip]`, 211 bytes against 204), the store of a null pointer and the memmove may alias it; the loop, the erase and the rest are the base's
 Object016c3b18::~Object016c3b18()
 {
     JsDevice *owner = D_5adaaa8;

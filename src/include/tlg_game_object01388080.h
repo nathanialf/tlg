@@ -282,7 +282,8 @@ struct World05938c40 { /* derived name */
         focus2c8.set(node);
     }
 
-    void unlockWrite() /* derived name */
+    /* the world's own level given back, the registry's lock kept */
+    void releaseWrite() /* derived name */
     {
         if (__sync_fetch_and_sub(&writers, 1) == 1) {
             writer = 0;
@@ -291,6 +292,11 @@ struct World05938c40 { /* derived name */
                 count = readers.count;
             while (compareAndSwap(&readers.count, count, 0) != count);
         }
+    }
+
+    void unlockWrite() /* derived name */
+    {
+        releaseWrite();
         D_5945a38->lock201028.unlock();
     }
 

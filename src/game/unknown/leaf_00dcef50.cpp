@@ -1,20 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
-
-/* derived names: the chunk dumper's state as FUN_00dcef50 and FUN_00dcf090
- * read it: its script state and the count of values it has referenced
- * (each kept in the table at the frame's second slot, the value as the key
- * and its count, a light userdata, as the value) */
-struct ChunkDumper00dcef50 {
-    lua_State *state;
-    u8 unknown8[0x8];
-    /* +0x10 and +0x20, derived names: Lua's lua_Writer and the data
-     * handed to it: nonzero when the block was not written */
-    int (*writer)(lua_State *state, const void *block, size_t size, void *data);
-    u8 unknown18[0x8];
-    void *data;
-    u64 referenceCount; /* +0x28 */
-};
+#include "tlg_hks_dump.h"
 
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */
 int FUN_00d9cfb0(lua_State *s, const char *format, ...);
@@ -63,9 +49,6 @@ static inline void writeTag(ChunkDumper00dcef50 *dumper, int tag)
 {
     writeBlock(dumper, &tag, sizeof(tag));
 }
-
-/* derived name: the value on the stack's top written (its body not written) */
-void FUN_00dcf1c0(ChunkDumper00dcef50 *dumper);
 
 /* derived name: an upvalue written (the callee of FUN_00dcf1c0 for a
  * closure's upvalues and a thread's open ones): its reference when it was

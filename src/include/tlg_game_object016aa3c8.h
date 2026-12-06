@@ -22,6 +22,8 @@ class Object016aa3c8 : public Object016aaa40 /* derived name */
   public:
     Object016aa3c8(const Name &name); /* FUN_004bf730, not written */
     virtual ~Object016aa3c8();
+    /* slot 8 (its pointer at 0x16aa418): FUN_004c0560 (leaf_004c0560.cpp) */
+    virtual void slot8(); /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> held1a0;     /* +0x1a0 */

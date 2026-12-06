@@ -1,12 +1,27 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016c8208.h"
 
+/* _ZN14Object016c8208C2Ev (tlg_game_object016c8208.h): the root made under
+ * the name "_tasks" (its temporary released before the vtable's store), the
+ * members in their order, then the flag 8 at +0x100 set (0xd693ab: `or byte
+ * [rbx+0x100], 8`, after the members' stores) */
+// NONMATCHING: the clear of +0xe8 on: the base ends the range at +0x110 (ymm at +0xe8, qword at +0x108,
+// 0xd6924a and 0xd69256, then dwords at +0x110, +0x114, +0x118 in place); here it runs to +0x11b as two
+// overlapping ymm stores at +0xe8 and +0xfc after +0x128, module probe 92/146; what ends it at +0x110 is not found
+Object016c8208::Object016c8208()
+    : Object016b9108(Name("_tasks")), unknowne8(), flags(0), unknown101(), unknown104(0),
+      unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0), unknown120(0), signals(0),
+      sema1a8(0), sema(0), unknown1b8(0)
+{
+    flags |= 8;
+}
+
 /* _ZN14Object016c8208D1Ev, the complete destructor (tlg_game_object016c8208.h):
  * the five queues emptied under their locks, the semaphores at +0x1b0 and
  * +0x1a8 deleted and cleared; the members' destructors and the root's
  * follow. FUN_00d69ca0, slot 1, is the deleting one. */
 // NONMATCHING: the queues' lock waits: the base copies the exchange's flags (`pushfq; pop rax; push rax;
-// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 662 bytes against 2241, the difference not worked
+// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 710 bytes against 2241, the difference not worked
 Object016c8208::~Object016c8208()
 {
     queueb8.clear();

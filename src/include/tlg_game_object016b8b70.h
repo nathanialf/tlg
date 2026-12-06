@@ -6,6 +6,8 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_simd.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -16,7 +18,9 @@
  * (config/vtables.derived.base.txt, stored by its constructor 0xc9ac00 and
  * its complete destructor 0xc9b6e0, the row named for it, D15), derived
  * from Object016ba268 (the destructor ends in a call of 0xd30550), 0x1e8
- * bytes (the constructor's last stores at +0x1e0 and +0x1e4). Its objects
+ * bytes of data (the constructor's last stores at +0x1e0 and +0x1e4; the
+ * derived class's first member is at +0x1e8), aligned to 16 by the vectors
+ * at +0x130 and +0x140 (the constructor's aligned stores). Its objects
  * are entered by number in the table at 0x593b140 (FUN_00c99f90), the
  * number kept at +0x16c, 0xffffffff while out of it. The complete
  * destructor (leaf_00c9b6e0.cpp, the class's key function, so that file
@@ -25,9 +29,24 @@
  * run, last first, and the base's. FUN_00c9bef0, slot 1, is the deleting
  * one. The classes derived from it tail-call that destructor from their own
  * (leaf_00cca6c0.cpp). The other slots are not traced. */
+/* derived names: an index and its weight, -1 and 1 when made (the
+ * constructor's member stores at +0x98, +0x1a8 and +0x1b0) */
+struct Weight00c9ac00 { /* derived name */
+
+    Weight00c9ac00() : index(-1), weight(1.0f) {}
+
+    int index;    /* +0x0 */
+    float weight; /* +0x4 */
+};
+
 class Object016b8b70 : public Object016ba268 /* derived name */
 {
   public:
+    /* 0xc9ac00: the base's constructor inlined, the members in their
+     * order, then eight of the references set from the record at +0x38 of
+     * the global record (read once) and the fields given their first
+     * values */
+    Object016b8b70(const Name &name);
     virtual ~Object016b8b70();
 
   private:
@@ -44,10 +63,22 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     Ref00503fb0<Object016b9108> reference80; /* +0x80 */
     Ref00503fb0<Object016b9108> reference88; /* +0x88 */
     Ref00503fb0<Object016b9108> reference90; /* +0x90 */
-    u8 unknown98[0xb8];                      /* not traced */
-    float unknown150;                        /* +0x150: 1.0 from the constructor */
-    int unknown154;                          /* +0x154: zero from the constructor */
-    u8 unknown158[0x14];
+    Weight00c9ac00 weight98;                 /* +0x98 */
+    float unknowna0[7]; /* +0xa0: 0.04, 1, 1, 1, 0.5, 0.3, 0.05 from the constructor */
+    float unknownbc[4]; /* +0xbc: 0, -1, 0, 0 from the constructor */
+    int unknowncc;      /* +0xcc */
+    int unknownd0;      /* +0xd0 */
+    float unknownd4[4]; /* +0xd4 */
+    int unknowne4;      /* +0xe4 */
+    u8 unknowne8[0x8];
+    float unknownf0[8]; /* +0xf0: 1, 1, 0, 0, 1, 1, 0, 0 from the constructor */
+    u8 unknown110[0x20];
+    Vec4 unknown130;     /* +0x130: zero from the constructor (an aligned store) */
+    Vec4 unknown140;     /* +0x140: 1 in each lane from the constructor (an aligned store) */
+    float unknown150;    /* +0x150: 1.0 from the constructor */
+    int unknown154;      /* +0x154: zero from the constructor */
+    float unknown158[4]; /* +0x158 */
+    int unknown168;      /* +0x168 */
 
   public:
     /* +0x16c: the object's entry in the table at 0x593b140, 0xffffffff
@@ -57,13 +88,18 @@ class Object016b8b70 : public Object016ba268 /* derived name */
   private:
     int unknown170; /* +0x170: 1 from the constructor */
     u8 unknown174[0x4];
-    /* +0x178: an array whose elements have no destructor (only its block
-     * is given back, 0xc9b8fc); the element type is not traced */
-    Array05943280<u32> values178;
-    Object0134f620 references190; /* +0x190: torn down by 0x134f620 */
-    u8 unknown1a8[0x14];
-    Name name1bc;                             /* +0x1bc */
-    u8 unknown1c0[0x18];                      /* floats from the constructor; not traced */
+    /* +0x178: an array of vectors (emptied by the constructor with a block
+     * alignment of 16); the destructor gives back only its block (0xc9b8fc) */
+    Array01343a80<Vec4> values178;
+    Array01343a80<Ref00503fb0<Object016b9108>> references190; /* +0x190: torn down by 0x134f620 */
+    Weight00c9ac00 weight1a8;                                 /* +0x1a8 */
+    Weight00c9ac00 weight1b0;                                 /* +0x1b0 */
+    int unknown1b8;                                           /* +0x1b8 */
+    Name name1bc;                                             /* +0x1bc */
+    float unknown1c0;                         /* +0x1c0: 0.04 from the constructor */
+    float unknown1c4;                         /* +0x1c4: 1.0 from the constructor */
+    float unknown1c8;                         /* +0x1c8: 1.0 from the constructor */
+    void *unknown1d0;                         /* +0x1d0 */
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
     int unknown1e0;                           /* +0x1e0: zero from the constructor */
     int unknown1e4;                           /* +0x1e4: zero from the constructor */

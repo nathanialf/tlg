@@ -12,7 +12,8 @@ struct Member05938c40_38 {
     u8 unknown0[0x30];
     Object016b9108 *unknown30;
     Object016b9108 *unknown38; /* +0x38: fills empty references in FUN_00c9bf10 */
-    u8 unknown40[0x10];
+    u8 unknown40[0x8];
+    Object016b9108 *unknown48; /* +0x48: set by Object016b8b70's constructor (0xc9af44) */
     Object016b9108 *unknown50; /* +0x50: the same */
 };
 

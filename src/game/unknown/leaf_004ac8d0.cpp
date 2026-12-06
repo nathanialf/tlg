@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_target004ad600.h"
 
 /* derived names: slot 8 of the vtable at 0x16a9fe8: the target's counted
@@ -28,6 +29,24 @@ inline void Object016a9fe8::slot8()
         }
         unknown1e8 = false;
     }
+}
+
+/* derived names: the constructor (0x4aad20): the members made empty in
+ * order, then each of the four references set to an object of the type at
+ * D_57d76f8 that the owner at D_5945a38 makes (FUN_00cbc5a0 with an empty
+ * name and mode 1), then the flag, the two floats and the second flag
+ * cleared (0x4aaf7c) */
+// NONMATCHING: module-only probe 134/134 instructions but for table48's bucket count and entry size (+0xd8, +0xdc), merged
+// into one 8-byte store where the base keeps two dwords (table108's pair stays two in both); single-unit the Name
+// temporary and currentHeapIndex() are calls
+Object016a9fe8::Object016a9fe8(const Name &name) : Object01343880(name)
+{
+    for (int i = 0; i < 4; i++)
+        fires[i].set(FUN_00cbc5a0(D_5945a38, D_57d76f8, Name(), 1));
+    unknown1a8 = false;
+    unknown1ac = 0.0f;
+    unknown1b0 = 0.0f;
+    unknown1e8 = false;
 }
 
 /* derived names: the complete destructor (FUN_004aafd0; FUN_004ab770, slot

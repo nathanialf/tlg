@@ -72,6 +72,8 @@ class Object016aa8e0 : public Object016aaa40 /* derived name */
   public:
     Object016aa8e0(const Name &name); /* FUN_004f3ad0 */
     virtual ~Object016aa8e0();
+    /* slot 8 (its pointer at 0x16aa930): FUN_004f46c0 (leaf_004f46c0.cpp) */
+    virtual void slot8(); /* derived name */
 
   private:
     float turnSpeedRatio;                /* +0x1a0 */

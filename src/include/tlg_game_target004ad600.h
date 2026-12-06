@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_object004ac9b0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object01343880.h"
@@ -60,6 +61,8 @@ struct Entry016a9fe8_108 { /* derived name */
 class Object016a9fe8 : public Object01343880 /* derived name */
 {
   public:
+    /* FUN_004aad20 (leaf_004ac8d0.cpp) */
+    Object016a9fe8(const Name &name);
     virtual ~Object016a9fe8();
     /* slot 7, FUN_004ac3d0: named as the base's slot is; not traced */
     virtual void FUN_001af750();
@@ -70,15 +73,18 @@ class Object016a9fe8 : public Object01343880 /* derived name */
     /* +0x38: a counted reference and its name at +0x40, given up by
      * FUN_004ab640 (leaf_004ab640.cpp) */
     AtomicRef0045c470<Object016b9108> reference;
-    Name name;                                  /* +0x40 */
-    NameTable<Entry016a9fe8_48, 16> table48;    /* +0x48 */
-    Ref00503fb0<Object016b9108> fires[4];       /* +0xe8 */
-    NameTable<Entry016a9fe8_108, 16> table108;  /* +0x108 */
-    bool unknown1a8;                            /* +0x1a8 */
-    float unknown1ac;                           /* +0x1ac */
-    float unknown1b0;                           /* +0x1b0 */
-    Array05943280<Object004ac9b0 *> unknown1b8; /* +0x1b8 */
-    Array05943280<void *> unknown1d0;           /* +0x1d0: pointers not traced */
+    Name name;                                 /* +0x40 */
+    NameTable<Entry016a9fe8_48, 16> table48;   /* +0x48 */
+    Ref00503fb0<Object016b9108> fires[4];      /* +0xe8 */
+    NameTable<Entry016a9fe8_108, 16> table108; /* +0x108 */
+    bool unknown1a8;                           /* +0x1a8 */
+    float unknown1ac;                          /* +0x1ac */
+    float unknown1b0;                          /* +0x1b0 */
+    /* +0x1b8 and +0x1d0: arrays with a lock each (tlg_game_array01343a80.h):
+     * the constructor makes the words at +0x1cc and +0x1e4 free (0x4aae4c,
+     * 0x4aae8c) */
+    Array01343a80<Object004ac9b0 *> unknown1b8; /* +0x1b8 */
+    Array01343a80<void *> unknown1d0;           /* +0x1d0: pointers not traced */
     /* +0x1e8: set while the manager's count at +0xc4 holds one for the
      * target (slot 8 lowers it and clears the flag) */
     bool unknown1e8;

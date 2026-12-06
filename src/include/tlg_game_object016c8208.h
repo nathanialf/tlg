@@ -11,6 +11,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_object0134f620.h"
 
@@ -72,6 +73,9 @@ struct Batch00d6bce0 { /* derived name */
 
 /* derived names: a singly linked list of batches with its last */
 struct BatchList00d6bce0 { /* derived name */
+
+    BatchList00d6bce0() : first(0), last(0) {}
+
     Batch00d6bce0 *first;
     Batch00d6bce0 *last;
 
@@ -103,10 +107,13 @@ struct BatchList00d6bce0 { /* derived name */
  * read and write positions at +0xc and +0x10, the lock at +0x14. Emptied
  * under the lock, the read position stepped up to the write one and both
  * cleared (0xd69404 to 0xd694f9); its destructor gives the block back
- * (0xd69932). The word at +0x8 and the values' type are not traced. */
+ * (0xd69932). The word at +0x8 and the values' type are not traced. Made
+ * empty field by field (0xd691e4 to 0xd6920d: five stores, none merged). */
 template <class T>
 struct Queue00d693d0 /* derived name */
 {
+    Queue00d693d0() : block(0), unknown8(0), read(0), write(0) {}
+
     ~Queue00d693d0()
     {
         releaseBlock(block);
@@ -122,11 +129,15 @@ struct Queue00d693d0 /* derived name */
         lock.unlock();
     }
 
-    T *block;          /* +0x0 */
-    u32 unknown8;      /* +0x8 */
-    u32 read;          /* +0xc */
-    u32 write;         /* +0x10 */
-    Lock059458a4 lock; /* +0x14 */
+    T *block;     /* +0x0 */
+    u32 unknown8; /* +0x8 */
+    /* volatile: the positions are moved by the threads that share the
+     * queue; the emptying steps the read one up in memory and reads both
+     * again at each step (0xd694c0: `inc dword [r13+0xc4]`, then `mov eax,
+     * [r13+0xc4]; cmp eax, [r13+0xc8]`) */
+    volatile u32 read;  /* +0xc */
+    volatile u32 write; /* +0x10 */
+    Lock059458a4 lock;  /* +0x14 */
 };
 
 /* derived names: an element of the array at +0xa0 of Object016c8208, 0x28
@@ -146,6 +157,9 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * emits the vtable): the five queues emptied, the two semaphores
      * deleted, then the members' destructors, last first, and the root's;
      * FUN_00d69ca0, slot 1, is the deleting one */
+    /* 0xd69070 (leaf_00d693d0.cpp): the root made under the name "_tasks",
+     * then the members in their order and the flag 8 at +0x100 set */
+    Object016c8208();
     virtual ~Object016c8208();
     virtual void slot5();  /* derived name; not traced */
     virtual void slot6();  /* derived name; 0xd6a950 */
@@ -174,27 +188,42 @@ class Object016c8208 : public Object016b9108 /* derived name */
     virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
 
   protected:
-    Object0134f620 references28; /* +0x28 */
-    Object0134f620 references40; /* +0x40 */
-    BatchList00d6bce0 pending;   /* +0x58 */
-    BatchList00d6bce0 finished;  /* +0x68 */
-    u8 unknown78[0x10];
-    Array05943280<u32> values88;            /* +0x88: the element type is not traced */
-    Array05943280<Entry00d693d0> entriesa0; /* +0xa0 */
+    /* the arrays here hold a lock each: the constructor makes the word
+     * after the owner's index free (+0x3c, +0x54, +0x9c, +0xb4, +0x144) */
+    Array01343a80<Ref00503fb0<Object016b9108>> references28; /* +0x28 */
+    Array01343a80<Ref00503fb0<Object016b9108>> references40; /* +0x40 */
+    BatchList00d6bce0 pending;                               /* +0x58 */
+    BatchList00d6bce0 finished;                              /* +0x68 */
+    BatchList00d6bce0 batches78;                             /* +0x78: not traced */
+    Array01343a80<u32> values88;            /* +0x88: the element type is not traced */
+    Array01343a80<Entry00d693d0> entriesa0; /* +0xa0 */
     Queue00d693d0<u32> queueb8;             /* +0xb8 */
     Queue00d693d0<u32> queued0;             /* +0xd0 */
-    u8 unknowne8[0x28];
-    int waits; /* +0x110 */
+    u8 unknowne8[0x18];
+    u8 flags; /* +0x100: 8 set by the constructor */
+    u8 unknown101[0x3];
+    int unknown104; /* +0x104: set to 1 by slot 12 (0x13b3aa0) */
+    /* +0x108 and +0x10c: stepped by slot 11 (0xd6c0e5 to 0xd6c113) */
+    int unknown108;
+    int unknown10c;
+    /* +0x110: read once by collectFinished() (0xd6bda1) and once by slot 16
+     * (0xd6bff8) before each waits on the semaphore at +0x1b0 */
+    int waits;
     /* +0x114: the count of the worker threads started, raised atomically */
     int workers;
-    u8 unknown118[0x18];
-    Array05943280<ThreadStart00d6db10 *> threads; /* +0x130: the starts of the threads made */
+    int stopping; /* +0x118: set to 1 by slot 6 (0xd6a9c2) before the wait for the workers */
+    void *unknown120;
+    /* +0x128: the count the semaphore at +0x1a8 is signalled for, one by
+     * one (0xd6a970), returned by slot 9 (0x13b3a90) */
+    unsigned signals;
+    Array01343a80<ThreadStart00d6db10 *> threads; /* +0x130: the starts of the threads made */
     Queue00d693d0<u32> queue148;                  /* +0x148 */
     Queue00d693d0<u32> queue160;                  /* +0x160 */
-    Array05943280<u32> values178;                 /* +0x178: the element type is not traced */
+    Queue00d693d0<u32> queue178;                  /* +0x178 */
     Queue00d693d0<u32> queue190;                  /* +0x190 */
     SceKernelSema sema1a8;                        /* +0x1a8: deleted by the destructor */
     SceKernelSema sema;                           /* +0x1b0 */
+    int unknown1b8;                               /* +0x1b8: cleared by the constructor */
 };
 
 #endif
