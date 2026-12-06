@@ -5,6 +5,7 @@ void hknpWorld::FUN_0004e0f0(const hkAabb16 *aabb) /* derived name */
 {
     hkInplaceArray<int, 512> bodyIds;
     BroadPhaseAabbQuery query;
+    query.filter = HK_NULL;
     query.aabb = *aabb;
     query.bodies = bodyManager.bodies.data;
     object1e0->queryAabb(query, bodyIds);

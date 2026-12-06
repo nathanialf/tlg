@@ -49,10 +49,33 @@ class Object00c1b7f0 : public Object016b9108 /* derived name */
  * r15, [rax+rcx*8+0x18]`). The rest is not traced. */
 struct Element013cd320 { /* derived name */
     void *unknown0;
-    u8 unknown8[0x10];
+    int unknown8; /* +0x8: tested before the element is handed on (0x10ea3fa) */
+    u8 unknownc[0x8];
+    int unknown14;                     /* +0x14 */
     Ref00503fb0<Object016b9108> ref18; /* +0x18 */
-    u8 unknown20[0x8];
+    int unknown20; /* +0x20: tested before FUN_013cdc40 is given the element (0x10ea432) */
+    u8 unknown24[0x4];
 };
+
+/* derived names: the 0x40-byte element of the array Object013cd320 makes at
+ * +0x130 (0x10ea2db: a vector zero, the unit's VECTOR_W and a vector zero,
+ * 16 bytes apart; the pointer at +0x30 set after, to the byte of the array
+ * at +0x138 with the same index) */
+struct Slot013cd320 { /* derived name */
+
+    Slot013cd320() : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps())
+    {
+    }
+
+    Vec4 unknown0;  /* +0x0 */
+    Vec4 unknown10; /* +0x10 */
+    Vec4 unknown20; /* +0x20 */
+    u8 *state;      /* +0x30 */
+};
+
+class Owner00f707b0;
+struct Context016b4560; /* tlg_game_base016b4560.h */
+struct Component00503fb0;
 
 /* derived names: the second base, at +0x40, of the 59 classes over
  * Object00c1b7f0 whose destructors call 0x13cd320 on it (`lea rdi,
@@ -85,9 +108,41 @@ class Object013cd320 /* derived name */
     ~Object013cd320();
 
     void FUN_013cd5c0(); /* derived name: called first by the destructor; not traced */
+    /* derived names: called by FUN_010e9860 with the context, the owner, a
+     * Name and whether the pass is not 2; not traced */
+    void FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name, bool flag);
+    void FUN_013cdc40(Element013cd320 *element); /* derived name: not traced */
+
+    /* the slots made for the count at +0x10 (FUN_010e9860 at 0x10ea297: the
+     * pointer at +0x0 and the count copied to +0x120 and +0x128, then the
+     * two arrays made, each slot given its byte), then the bytes set to 7
+     * for that count (0x10ea383: `mov rdx, r15`, the count not read again) */
+    void makeSlots() /* derived name */
+    {
+        unknown120 = unknown0;
+        count128 = count10;
+        const int count = count10;
+        array130 = new Slot013cd320[count];
+        array138 = new u8[count];
+        for (int i = 0; i < count; ++i)
+            array130[i].state = &array138[i];
+        memset(array138, 7, count);
+    }
+
+    /* every slot's byte set to 7 (0x10ea03a) */
+    void resetSlots() /* derived name */
+    {
+        memset(array138, 7, count10);
+    }
+
+  public:
+    void *unknown0; /* +0x0: copied to +0x120 when the slots are made */
+    u8 unknown8[0x8];
+    int count10; /* +0x10: the count of slots */
+    u8 unknown14[0x14];
+    Owner00f707b0 *owner28; /* +0x28: its rates read by FUN_010e9860 */
 
   private:
-    u8 unknown0[0x30];
     Name name30; /* +0x30 */
     u8 unknown34[0xc];
     Vec4 unknown40; /* +0x40: zero from the constructor; not traced */
@@ -98,12 +153,23 @@ class Object013cd320 /* derived name */
     Array01343a80<u8> array78;
     Array01343a80<u8> array90;
     Array01343a80<u8> arraya8;
-    u8 unknownc0[0x48];
+
+  public:
+    /* +0xc0 to +0xd8: the components of four types the derived class finds
+     * on its node (FUN_010e9860) */
+    Component00503fb0 *componentc0;
+    Component00503fb0 *componentc8;
+    Component00503fb0 *componentd0;
+    Component00503fb0 *componentd8;
+    u8 unknowne0[0x28];
     Array01343a80<Element013cd320> array108; /* +0x108 */
-    void *unknown120;                        /* +0x120: null from the constructor; not traced */
-    u8 unknown128[0x8];
-    u8 *array130; /* +0x130: made with new[]; the element is not traced */
-    u8 *array138; /* +0x138: made with new[]; the element is not traced */
+
+  private:
+    void *unknown120; /* +0x120: null from the constructor; +0x0 when the slots are made */
+    int count128;     /* +0x128: the count of the slots */
+    u8 unknown12c[0x4];
+    Slot013cd320 *array130; /* +0x130: made with new[] */
+    u8 *array138;           /* +0x138: made with new[] */
     u8 unknown140[0x14];
 };
 

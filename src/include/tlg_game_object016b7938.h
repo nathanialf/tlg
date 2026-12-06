@@ -37,7 +37,14 @@ class Object016b7938 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     Name name28; /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
     Name name2c; /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
-    u8 unknown30[0x28];
+    /* +0x30: bit 4 keeps the record at +0x70 empty when FUN_0057d360 fills
+     * it (`test byte [r13+0x30], 0x10`); the rest not traced */
+    u8 flags30;
+    u8 unknown31[0x1f];
+    /* +0x50: a lock a writer holds by exchanging 0 for 0x10000 and gives
+     * back by exchanging it for 0 (FUN_0057d360) */
+    int lock50;
+    u8 unknown54[0x4];
     /* +0x58: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held58;

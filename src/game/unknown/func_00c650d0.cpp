@@ -92,3 +92,25 @@ Object016b86a0::Object016b86a0(const Name &name)
     }
     D_593a040.unlock();
 }
+
+/* FUN_00c64ed0: under the registry's lock, a held object leaves the registry,
+ * the last one moved into its place (its index set) and the last entry
+ * cleared; then the root's destructor drops the names. FUN_00c650b0, slot 1,
+ * is the deleting one. */
+// NONMATCHING: D88's `pushfq; pop rax; push rax; popfq` after each exchange of the lock's wait, as the
+// constructor's; the root's destructor (leaf_00cb65f0.cpp) is a call single-unit and inline in the module.
+Object016b86a0::~Object016b86a0()
+{
+    D_593a040.lock();
+    if (index != -1) {
+        unsigned last = D_593a044 - 1;
+        if (index < int(last)) {
+            Object016b86a0 *moved = D_5939840[last];
+            D_5939840[index] = moved;
+            moved->index = index;
+        }
+        D_593a044 = last;
+        D_5939840[last] = 0;
+    }
+    D_593a040.unlock();
+}

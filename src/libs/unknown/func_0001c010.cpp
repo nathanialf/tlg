@@ -1,8 +1,23 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
+#include "tlg_sce_fios.h"
 
 namespace
 {
+/* A listed path's entry from its status, as the file system's slot 9
+ * (0x1bc00) fills one: false when the status cannot be read. */
+bool statEntry0001be80(const char *entryPath, FiosFileSystem *owner,
+                       FileSystemEntry &entry) /* derived name */
+{
+    SceFiosStat stat;
+    if (sceFiosStatSync(0, entryPath, &stat) != 0) {
+        return false;
+    }
+    entry.FUN_0001a700(owner, entryPath, (stat.statFlags & 1) + 1, stat.modificationDate,
+                       stat.fileSize);
+    return true;
+}
+
 /* A directory listing of the Fios file system (vtable 0x168eb00, local to
  * the file: its address point 0x168eb10 taken by one bare lea), 0x38 bytes:
  * built by the file system's slot 10 (0x1bc80) over sceFiosDHOpen, which
@@ -64,6 +79,28 @@ DirectoryIterator0001bc80::~DirectoryIterator0001bc80()
     if (buffer != 0) {
         FUN_0000bc80(*D_16dc070->temp58, buffer);
     }
+}
+
+/* Slot 5 (0x1be80): entries read until one's name passes the pattern and
+ * its full path's status is read into the entry; the listing closed at its
+ * end. */
+bool DirectoryIterator0001bc80::FUN_0001be80(FileSystemEntry &entry)
+{
+    while (handle != 0) {
+        SceFiosDirEntry dirEntry;
+        if (sceFiosDHReadSync(0, handle, &dirEntry) != 0) {
+            sceFiosDHCloseSync(0, handle);
+            handle = 0;
+        } else {
+            const char *name = &dirEntry.fullPath[dirEntry.offsetToName];
+            if (FUN_0001a770(name, pattern.cString()) &&
+                statEntry0001be80(hkStringBuf(path).FUN_00011bc0(name, 0, 0).cString(), fileSystem,
+                                  entry)) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 } // namespace
 

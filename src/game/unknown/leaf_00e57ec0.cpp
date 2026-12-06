@@ -1,13 +1,37 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_shared.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
-/* derived name: the record the object owns at +0x320, two counted
- * pointers at +0x10 and +0x28 released and the record deleted by the
- * destructor (FUN_00e580b0); not traced */
-struct Record00e580b0; /* derived name */
+/* derived name: the record the object owns at +0x320: two references to
+ * 64-bit-counted objects at +0x10 and +0x28, dropped last first when the
+ * destructor (FUN_00e580b0) deletes it; the rest not traced */
+struct Record00e580b0 /* derived name */
+{
+    u8 unknown0[0x10];
+    SharedRef00901550<Shared00901550> shared10; /* +0x10 */
+    u8 unknown18[0x10];
+    SharedRef00901550<Shared00901550> shared28; /* +0x28 */
+};
+
+/* derived name: a pointer that owns its object and deletes it when it goes
+ * (0xe58142: `test rbx, rbx; je` around the record's teardown and operator
+ * delete, after the member above it at +0x3b0 is released) */
+template <class T> class Owned00e580b0 /* derived name */
+{
+  public:
+    Owned00e580b0() : object(0) {}
+
+    ~Owned00e580b0()
+    {
+        delete object;
+    }
+
+  private:
+    T *object;
+};
 
 /* derived names: the class whose vtable is at 0x16bd958
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00e57ec0
@@ -30,7 +54,7 @@ class FlaggedNode00e57ec0 : public Object016b85e0 /* derived name */
   public:
     FlaggedNode00e57ec0(const Name &name) : Object016b85e0(name), flags(0), unknown23c(1) {}
 
-    virtual ~FlaggedNode00e57ec0();
+    virtual ~FlaggedNode00e57ec0() {}
 
   protected:
     u32 flags;      /* +0x238 */
@@ -59,7 +83,7 @@ class Object016bd958 : public FlaggedNode00e57ec0 /* derived name */
     u8 unknown2f0[0x10];
     Float4 unknown300; /* +0x300 */
     u8 unknown310[0x10];
-    Record00e580b0 *record; /* +0x320: owned */
+    Owned00e580b0<Record00e580b0> record; /* +0x320 */
     u8 unknown328[0x8];
     int unknown330;          /* +0x330 */
     Color00c8abb0 colour334; /* +0x334 */
@@ -100,8 +124,8 @@ Object016bd958::Object016bd958(const Name &name)
     : FlaggedNode00e57ec0(name), unknown250(0.8f, 0.81f, 1.0f, 1.0f),
       unknown260(1.0f, 1.0f, 0.0f, 1.0f), unknown270(0.2f, 0.3f, 0.42f, 1.0f), unknown290(70.0f),
       unknown294(128.0f, 25.0f, 0.0f, 3.0f), unknown2a4(4.0f), unknown2a8(5.0f), unknown2ac(0.0f),
-      unknown2e0(0.1f, 0.0f, 0.0f, 0.0f), unknown300(0.0f, 0.0f, 0.0f, 0.0f), record(0),
-      unknown330(0), colour334(0xcc, 0xcc, 0xff, 0xff, 1.0f), unknown340(1.0f, 1.0f, 0.0f, 1.0f),
+      unknown2e0(0.1f, 0.0f, 0.0f, 0.0f), unknown300(0.0f, 0.0f, 0.0f, 0.0f), unknown330(0),
+      colour334(0xcc, 0xcc, 0xff, 0xff, 1.0f), unknown340(1.0f, 1.0f, 0.0f, 1.0f),
       colour350(0x33, 0x4c, 0x6b, 0xff, 1.0f), colour358(0xae, 0xbb, 0xc3, 0xff, 1.0f),
       unknown360(0.0f, 70.0f, 128.0f, 25.0f), unknown370(3.0f), unknown374(4.0f), unknown378(8.0f),
       unknown380(-0.25f, -0.35f, 0.9f, 0.0f), unknown390(4.5f, 1.5f, 1.0f, 0.0f), unknown3a0(0.32f),
@@ -110,3 +134,10 @@ Object016bd958::Object016bd958(const Name &name)
 {
     flags |= 9;
 }
+
+/* FUN_00e580b0: the complete destructor: the reference at +0x3b0 is
+ * released, then the owned record deleted, then Object016b85e0's destructor
+ * as a tail call (FlaggedNode00e57ec0's is empty). The destructor is the
+ * class's key function, so this file emits the vtable; FUN_00e581d0 is the
+ * deleting one. */
+Object016bd958::~Object016bd958() {}

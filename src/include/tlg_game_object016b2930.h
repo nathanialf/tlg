@@ -12,7 +12,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
-#include "tlg_game_part00516350.h"
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_math.h"
 
 class Object016a9ba8;
@@ -130,7 +130,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     AtomicRef0045c470<Object016b9108> navmesh; /* +0x118: "Navmesh" */
     /* +0x120: "DetailPath": stopped (FUN_00516350), handed to FUN_00c57220
      * and emptied by the destructor of the class at 0x16a9ba8 (0x471847) */
-    AtomicRef0045c470<Part00516350> held120;
+    AtomicRef0045c470<Object016ab1d8> held120;
     AtomicRef0045c470<Object016b9108> approachData128;    /* +0x128: "Ai2ApproachData" */
     AtomicRef0045c470<Object016b9108> reference130;       /* +0x130: not traced */
     AtomicRef0045c470<Object016b9108> interestSystem;     /* +0x138: "Ai2InterestSystem" */

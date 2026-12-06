@@ -137,7 +137,12 @@ template <typename T, typename L> inline void quickSort(T *pArr, int numElem, L 
  * Havok's explicitStackQuickSort): ranges kept on two stacks of 64
  * bounds, the larger part of each split pushed and the smaller one sorted
  * next; the middle element the pivot (inline in the shape's key query
- * 0x172f60). */
+ * 0x172f60; out of line for the gathered constraints' entries, 0xc4990).
+ * The pivot is assigned, as quickSortRecursive's is: an element whose
+ * member has its own assignment (the constraint id) is then copied field
+ * by field and the pivot's unused key is never loaded; the meeting tested
+ * as j against i, then i against j for the exchange (`cmp j, i; jb` then
+ * `cmp i, j; je`, 0xc4990). */
 template <typename T, typename L>
 inline void explicitStackQuickSort(T *pArr, int numElem, L cmpLess)
 {
@@ -155,7 +160,8 @@ inline void explicitStackQuickSort(T *pArr, int numElem, L cmpLess)
         for (;;) {
             T *i = low;
             T *j = high;
-            const T pivot = low[(high - low) >> 1];
+            T pivot;
+            pivot = low[(high - low) >> 1];
             do {
                 while (cmpLess(*i, pivot)) {
                     i++;
@@ -163,7 +169,7 @@ inline void explicitStackQuickSort(T *pArr, int numElem, L cmpLess)
                 while (cmpLess(pivot, *j)) {
                     j--;
                 }
-                if (i <= j) {
+                if (j >= i) {
                     if (i != j) {
                         swap(*j, *i);
                     }

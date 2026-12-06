@@ -6,7 +6,7 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name; leaf_00c57120.cpp */
 /* derived name: one scene node of the object: stopped, handed to
  * FUN_00c57220 and the reference emptied (each a call on the node read
  * again from the reference) */
-static inline void stopNode(AtomicRef0045c470<Part00516350> &node) /* derived name */
+static inline void stopNode(AtomicRef0045c470<Object016ab1d8> &node) /* derived name */
 {
     FUN_00516350(node.get());
     FUN_00c57220(node.get());

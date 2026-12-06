@@ -2,7 +2,7 @@
 #include "tlg_game_object016aaa40.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object05945a38.h"
-#include "tlg_game_part00516350.h"
+#include "tlg_game_object016ab1d8.h"
 
 extern Type00503fb0 *D_57dad78; /* derived name: the path's type (Object016ab1d8's) */
 

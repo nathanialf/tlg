@@ -1,11 +1,11 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 113 of 121, 512 bytes as the base: the entries' clearing loop
-// keeps its count in eax and the byte offset in ecx in the base (0x16fd82),
-// the other way here (the loop's two induction values, IVUsers' order); the
-// entry's own references and direct indexing compile the same or worse
-// (docs/NOTES.md, Round 75B).
+// NONMATCHING: every instruction the base's but the clearing loop's two induction values, the
+// count in eax and the byte offset in ecx in the base (0x16fd82), the other way here. LSR's phis
+// come out count first (IR after LSR); the preheader's two constants are scheduled offset first,
+// so its interval is the longer and greedy gives it eax. The entry taken once by reference is the
+// base's single load of the data pointer a pass (Round 822S); the stores' order follows the source.
 void hknpWorldContextPool::FUN_0016fcb0(hknpWorld *world, const Counts &counts,
                                         BlockStreamAllocator *allocator)
 {
@@ -16,9 +16,10 @@ void hknpWorldContextPool::FUN_0016fcb0(hknpWorld *world, const Counts &counts,
 
     cellPairEntries.setSize(world->spaceSplitter->numCellPairs);
     for (int i = 0; i < cellPairEntries.getSize(); i++) {
-        cellPairEntries[i].range.startBlock = 0;
-        cellPairEntries[i].range.numElements = 0;
-        cellPairEntries[i].next = 0;
+        LinkedRange0015ea30 &entry = cellPairEntries[i];
+        entry.range.startBlock = 0;
+        entry.range.numElements = 0;
+        entry.next = 0;
     }
 
     numContexts += numFirst;

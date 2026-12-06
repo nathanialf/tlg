@@ -20,16 +20,17 @@ struct MissionProc008e0cb0 : Object016b9108 /* derived name */
     u8 unknown24[4];
     Script008e0cb0 *script; /* +0x28 */
     u8 unknown30[4];
-    int state34; /* +0x34 */
-    u8 unknown38[8];
-    int unknown40; /* +0x40: the action runs only while it is 0 */
-    u8 unknown44[4];
-    Name restart; /* +0x48 */
-    Name enter;   /* +0x4c */
-    Name action;  /* +0x50 */
-    Name leave;   /* +0x54 */
-    u8 unknown58[4];
-    int acted5c; /* +0x5c: set to 1 once its action ran */
+    int state34;    /* +0x34 */
+    int unknown38;  /* +0x38: slot 9 runs the leave functions only while it is 0 */
+    int registered; /* +0x3c: as Object016b0468's (tlg_game_object016b0468.h) */
+    int unknown40;  /* +0x40: the action runs only while it is 0 */
+    Name name44;    /* +0x44: run by slot 9 when the procedure is registered */
+    Name restart;   /* +0x48 */
+    Name enter;     /* +0x4c */
+    Name action;    /* +0x50 */
+    Name leave;     /* +0x54 */
+    int unknown58;  /* +0x58: set, slot 9 leaves the state 1 and clears it */
+    int acted5c;    /* +0x5c: set to 1 once its action ran */
 };
 
 extern const Type00503fb0 *D_581f8c0; /* derived name: the procedure's type */
@@ -91,6 +92,34 @@ void FUN_008e0f40(const Name &name) /* derived name */
     MissionProc008e0cb0 *proc = findNamed<MissionProc008e0cb0>(name, D_581f8c0);
     if (proc && proc->unknown40 == 0 && isReady(proc) && proc->action.index != 0)
         FUN_008ee400(proc, D_17ac870[proc->action.index].string0, 1, 1, 1);
+}
+
+extern const char D_159d402[]; /* "RemoveMSExt" */
+
+/* derived names: slot 9 of the vtable at 0x16b0468 (its pointer at
+ * 0x16b04c0), the class Object016b0468's: with +0x58 set, a procedure in
+ * the state 1 runs its leave function and "RemoveMSExt" (unless +0x38 is
+ * set) and goes to the state 2, and +0x58 is cleared; then a registered
+ * procedure not in the state 1 runs the function of the name at +0x44 and
+ * goes to the state 1 */
+void FUN_008ee350(MissionProc008e0cb0 *proc) /* derived name */
+{
+    if (proc->unknown58) {
+        if (proc->state34 == 1) {
+            if (proc->unknown38 == 0) {
+                if (proc->leave.index != 0)
+                    FUN_008ee400(proc, D_17ac870[proc->leave.index].string0, 1, 0, 0);
+                FUN_008ee400(proc, D_159d402, 0, 0, 0);
+            }
+            proc->state34 = 2;
+        }
+        proc->unknown58 = 0;
+    }
+    if (proc->registered && proc->state34 != 1) {
+        if (proc->name44.index != 0)
+            FUN_008ee400(proc, D_17ac870[proc->name44.index].string0, 0, 0, 0);
+        proc->state34 = 1;
+    }
 }
 
 /* derived name: the Name its argument's string makes (interned), the

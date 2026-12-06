@@ -21,6 +21,20 @@
 class Object016a7650 /* derived name */
 {
   public:
+    /* the references empty, the four speeds 0, 0, 1 and 1, the word at
+     * +0x150 -1 and the rest 0 (FUN_00203010) */
+    Object016a7650()
+        : unknown150(-1), unknown154(0), unknown158(0), unknown15c(0), unknown160(0), unknown164(0),
+          unknown168(0), unknown16c(0), unknown170(0), unknown174(0), unknown178(0), unknown17c(0),
+          unknown180(0), unknown184(0), unknown188(0), unknown18c(0), unknown190(0), unknown194(0),
+          unknown198(0), unknown19c(0)
+    {
+        speeds[0] = 0.0f;
+        speeds[1] = 0.0f;
+        speeds[2] = 1.0f;
+        speeds[3] = 1.0f;
+    }
+
     virtual ~Object016a7650();
 
   private:
@@ -63,7 +77,27 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> held128; /* +0x128 */
     Ref00503fb0<Object016b9108> held130; /* +0x130 */
     Ref00503fb0<Object016b9108> held138; /* +0x138 */
-    u8 unknown140[0x60];                 /* +0x140: the four speeds first (Game057c9390) */
+    float speeds[4];                     /* +0x140: the four speeds (Game057c9390) */
+    int unknown150;
+    int unknown154;
+    int unknown158;
+    int unknown15c;
+    int unknown160;
+    int unknown164;
+    int unknown168;
+    int unknown16c;
+    int unknown170;
+    int unknown174;
+    int unknown178;
+    int unknown17c;
+    int unknown180;
+    int unknown184;
+    int unknown188;
+    int unknown18c;
+    int unknown190;
+    int unknown194;
+    int unknown198;
+    int unknown19c;
 };
 
 #endif

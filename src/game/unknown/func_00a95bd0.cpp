@@ -8,8 +8,8 @@
  * Name's destructor (0x1331800), and 3 lists of names, each destroyed by
  * the array destructor the compiler writes for it, in this order. What
  * reads the lists is not traced. The lists are external: 0x225923 and
- * 0x3fde14 read them from other units. Not claimed: an array destructor over
- * an external object has no module symbol the gate can prove. */
+ * 0x3fde14 read them from other units. The array destructors' rows name
+ * them as this unit names them (`__cxx_global_array_dtor`, `.24`). */
 
 extern const char D_15a668d[27];
 extern const char D_15a66a8[15];

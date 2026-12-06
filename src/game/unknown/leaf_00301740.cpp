@@ -13,7 +13,7 @@ struct Record00301740 { /* derived name */
 extern u64 D_57cb848; /* derived name: the key looked up */
 
 void FUN_003013c0(Object016a8430 *self);                                  /* derived name */
-void FUN_00516350(Part00516350 *part);                                    /* derived name */
+void FUN_00516350(Object016ab1d8 *part);                                  /* derived name */
 Record00301740 *FUN_00c57870(Owner00c57870 *owner, u64 key, int *cursor); /* derived name */
 void FUN_002c1f50(Sensors00301740 *sensors);                              /* derived name */
 void FUN_00c57220(Record00301740 *record);                                /* derived name */

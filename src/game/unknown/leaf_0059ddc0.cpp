@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_joints0148a5e0.h"
 
 /* derived names: the value FUN_0059ddc0's node keeps: two records of 0x58
  * bytes, each made by FUN_00c13820 (not traced). */
@@ -15,9 +16,6 @@ struct Value59ddc0 /* derived name */
     Record59ddc0 second; /* +0x58 */
 };
 
-extern Type00503fb0 *D_59453d8; /* derived name: the type FUN_0059ddc0 looks for */
-
-void *FUN_00ca2f80(Object016b9108 *object); /* derived name */
 void FUN_00c13820(Record59ddc0 *record, void *unknown18, void *source, int unknown3, int unknown4,
                   int unknown5); /* derived name */
 

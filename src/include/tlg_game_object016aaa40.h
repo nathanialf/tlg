@@ -8,7 +8,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a9990.h"
-#include "tlg_game_part00516350.h"
+#include "tlg_game_object016ab1d8.h"
 
 /* derived names: the 8-byte element of arrays of the classes over
  * Object016aaa40 (+0x208 of those FUN_004bfb50, FUN_004e1d20 and FUN_004ee8f0
@@ -82,7 +82,7 @@ class Object016aaa40 : public Object016a9990 /* derived name */
     Ref00503fb0<Object016b9108> held120; /* +0x120 */
     /* +0x128: a path (the type at 0x57dad78) the constructor makes; the
      * destructor stops it (FUN_00516350) and empties it by exchange */
-    AtomicRef0045c470<Part00516350> path;
+    AtomicRef0045c470<Object016ab1d8> path;
     int unknown130;                             /* +0x130: zero from the constructor */
     Name addRequestCommand;                     /* +0x134 */
     Array01343a80<Name> RequestControlCommands; /* +0x138 */

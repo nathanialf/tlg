@@ -129,7 +129,12 @@ struct Stacks00c09610 {
             changes[++changeTop] = change;
     }
 
-    u8 unknown0[0xc];
+    /* +0x0: the four-character code of the walk the machine runs (the
+     * bodies of slot 5 of Base016b4560's classes test it for 'XAAS',
+     * `cmp dword [r15], 0x53414158` at 0xfc59c3) */
+    unsigned code;
+    int mode4; /* +0x4: 2 runs the arrays at +0x48 and +0x60 of a group, else the one at +0x78 */
+    u8 unknown8[0x4];
     float step; /* +0xc: the time a call's step takes (FUN_0059d4e0 and its siblings) */
     u8 unknown10[0x18];
     Object016b85e0 *node; /* +0x28: the node the machine runs for */
@@ -148,7 +153,8 @@ struct Stacks00c09610 {
     int rotationTop;                      /* +0x61c */
     int positionTop;                      /* +0x620 */
     int changeTop;                        /* +0x624 */
-    u8 unknown628[0x38];
+    u8 flags628; /* +0x628: bit 0 set, FUN_0058b540 drops the transform under the top */
+    u8 unknown629[0x37];
     Body0059d4e0 *body; /* +0x660: what FUN_0059d4e0 and its siblings move */
 };
 

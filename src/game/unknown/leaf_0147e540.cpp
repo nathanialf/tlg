@@ -1,0 +1,42 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016d6b08.h"
+#include "tlg_math.h"
+
+/* derived names: the two entry indices this class's slot 2 reads, ints of
+ * the maker's unit (FUN_0122be10's, written there; FUN_0123ed80 reads them
+ * too) */
+extern int D_5ad7934;
+extern int D_5ad7938;
+
+/* derived name: the product of two rotations (leaf_013439c0.cpp) */
+Float4A FUN_013439c0(const Float4A &first, const Float4A &second); /* derived name */
+
+/* derived names: the class whose vtable is at 0x16d7078
+ * (config/vtables.derived.base.txt, stored by FUN_0122be10), derived from
+ * Object016d6b08: slot 2 is its own (FUN_0147e540), slot 4 FUN_0147e600.
+ * Its destructor is the implicit one: slot 2 is the key function, so this
+ * file emits the vtable. */
+class Object016d7078 : public Object016d6b08 /* derived name */
+{
+  public:
+    virtual void slot2(); /* derived name */
+};
+
+/* derived name: the base's slot 2, then the rotation of the target's entry
+ * D_5ad7934, inverted (x, y and z negated), times the rotation of the entry
+ * D_5ad7938 (FUN_013439c0, called and not inlined); the product is kept
+ * and not read (the base's frame holds it between the two operands). */
+// NONMATCHING: 33 of 47 single-file, size equal: the base materialises the rotation's address for the
+// call (`lea rdx, [rbp-0x30]`) last, after the inverse's four stores; here it comes right after the
+// rotation's aligned load. Its three siblings 0x147e630, 0x147e720, 0x147e810 have the same body.
+void Object016d7078::slot2()
+{
+    Object016d6b08::slot2();
+    const FadeTargetEntry013d2490 *entries = owner->target->entries;
+    const Vec4 &to = entries[D_5ad7938].unknown20;
+    const Vec4 &from = entries[D_5ad7934].unknown20;
+    Float4A rotation;
+    rotation = reinterpret_cast<const Float4A &>(to);
+    const Float4A turn = FUN_013439c0(
+        Float4A(-lane(from, 0), -lane(from, 1), -lane(from, 2), lane(from, 3)), rotation);
+}

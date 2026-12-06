@@ -895,9 +895,11 @@ struct hkArray : public hkArrayBase<T> {
 };
 
 /* hkInplaceArray (the reflection's TYPE_INPLACEARRAY, its name a string of
- * the executable): an array whose first N elements live in the object. */
-template <typename T, int N> struct hkInplaceArray : public hkArray<T> {
-    hkInplaceArray(int size = 0) : hkArray<T>(storage, size, N) {}
+ * the executable): an array whose first N elements live in the object,
+ * over an allocator as hkArray is (the heap's by default). */
+template <typename T, int N, typename Allocator = hkContainerHeapAllocator>
+struct hkInplaceArray : public hkArray<T, Allocator> {
+    hkInplaceArray(int size = 0) : hkArray<T, Allocator>(storage, size, N) {}
 
     /* The storage shrunk to what the elements need, rounded up to a power
      * of two, when the array has its own heap storage: back into the
@@ -2818,11 +2820,6 @@ struct hkStringBuf /* derived name */
      * reader's at 0x19e1c1): a copy of a C string, null read as empty. */
     hkStringBuf(const char *s);
 
-    /* The characters given back to the temporary allocator they grow from
-     * (defined in tlg_lib_unknown.h; the XML reader's end tag frees its
-     * name's buffer through 0x57b8470, 0x19e23c). */
-    inline ~hkStringBuf();
-
     /* The characters' length, without the terminator the array holds. */
     int getLength() const
     {
@@ -2850,7 +2847,11 @@ struct hkStringBuf /* derived name */
      * derived name. */
     int FUN_00011870(const char *suffix) const;
 
-    hkInplaceArray<char, 128> string; /* derived name */
+    /* Over the temporary allocator, which takes the characters back once
+     * when the buffer goes (the XML reader's end tag frees its name's
+     * buffer through 0x57b8470, 0x19e23c; the directory listing's
+     * temporary path, 0x1bf7c: the size cleared once before the free). */
+    hkInplaceArray<char, 128, hkContainerTempAllocator> string; /* derived name */
 };
 
 /* The buffer set to a C string as its constructor sets it, null read as
@@ -6620,6 +6621,15 @@ struct hkQuaternion {
      * Newton step, over all four lanes (0xc0b2). derived name. */
     void normalize();
 
+    /* The shortest rotation taking one unit direction onto another, as
+     * Havok's hkQuaternion::setShortestRotation (inline in the capsule's
+     * slot 29, 0x73e10): the identity for nearly the same direction, a half
+     * turn about a perpendicular for nearly the opposite one, else the cross
+     * product scaled by the half angle's sine over the cosine's double, the
+     * sine taken from the cosine and the cross product's length near the
+     * opposite. derived name. */
+    inline void setShortestRotation(const Vec4 &from, const Vec4 &to);
+
     /* The angle of the rotation, twice the arc cosine of w's magnitude
      * (0x1a0a0; the caller at 0x5e5b2 compares it with a limit). derived
      * name. */
@@ -6831,6 +6841,40 @@ inline Vec4 normalizedIfNotZero3(const Vec4 &v) /* derived name */
     const Vec4 positive =
         _mm_cmplt_ps(_mm_sub_ps(_mm_setzero_ps(), lengthSquared), _mm_setzero_ps());
     return _mm_blendv_ps(v, normalized, positive);
+}
+
+/* The reciprocal square root of each lane refined by one Newton step, zero
+ * where the lane is not positive, as Havok's hkSimdReal::sqrtInverse is on
+ * this platform with its set-zero mode. derived name. */
+inline Vec4 sqrtInverseOrZero(const Vec4 &x) /* derived name */
+{
+    const Vec4 e = _mm_rsqrt_ps(x);
+    const Vec4 inverse =
+        _mm_mul_ps(_mm_mul_ps(e, _mm_load_ps(D_14b4360)),
+                   _mm_sub_ps(_mm_load_ps(D_14b4390), _mm_mul_ps(x, _mm_mul_ps(e, e))));
+    return _mm_andnot_ps(_mm_cmple_ps(x, _mm_setzero_ps()), inverse);
+}
+
+inline void hkQuaternion::setShortestRotation(const Vec4 &from, const Vec4 &to)
+{
+    const Vec4 dotProd = _mm_dp_ps(from, to, 0x7f);
+    if (_mm_cvtss_f32(dotProd) > 1.0f - 1e-5f) {
+        vec = D_14b2060[32];
+    } else if (_mm_cvtss_f32(dotProd) < -(1.0f - 1e-5f)) {
+        FUN_0001a360(vec, from);
+    } else {
+        const Vec4 half = D_14b2060[18];
+        const Vec4 c = _mm_add_ps(_mm_mul_ps(dotProd, half), half);
+        const Vec4 invCosT2 = sqrtInverseOrZero(c);
+        const Vec4 cross = cross3(from, to);
+        Vec4 rescaleSin = _mm_mul_ps(half, invCosT2);
+        if (_mm_cvtss_f32(dotProd) < -(1.0f - 1e-3f)) {
+            const Vec4 sinT2Squared = _mm_sub_ps(c, dotProd);
+            const Vec4 sinT2 = _mm_mul_ps(sinT2Squared, sqrtInverseOrZero(sinT2Squared));
+            rescaleSin = _mm_mul_ps(lengthInverse3(cross), sinT2);
+        }
+        vec = _mm_blend_ps(_mm_mul_ps(cross, rescaleSin), _mm_mul_ps(c, invCosT2), 8);
+    }
 }
 
 /* A direction rotated by a quaternion: twice the sum of v by w * w - 1/2,
@@ -8455,6 +8499,24 @@ class alignas(16) hknpShape : public hkReferencedObject
     hkRefCountedProperties *properties;
 };
 
+/* The supporting-vertex source of a pair of convex shapes, B placed in A's
+ * space by a transform (derived names). Its vtable (0x16a3c10, no type
+ * info) is stored on the stack by FUN_000c68d0: slot 0 the empty 0xadd50,
+ * slot 1 a delete of 8 bytes to the thread's heap (folded into 0xd900),
+ * slot 2 0xc67f0. */
+class SupportPair000c67f0 /* derived name */
+{
+  public:
+    virtual ~SupportPair000c67f0();
+
+    /* Slot 2 (0xc67f0): A's vertex along the direction, B's along the
+     * direction taken back into B's space, and B's carried into A's space,
+     * its w (the vertex's id) kept. */
+    virtual void FUN_000c67f0(const hknpShape *shapeA, const Vec4 &directionA,
+                              const hknpShape *shapeB, const hkTransform &aTb, Vec4 *vertexAinAOut,
+                              Vec4 *vertexBinBOut, Vec4 *vertexBinAOut) const;
+};
+
 /* hknpDecoratorShape (type info 0x57bf020, vtable 0x16958d0 stored by its
  * finish constructor 0x3b0f0, which runs hknpShape's first): adds
  * nothing to destroy. It wraps a shape, its member coreShape (record at
@@ -8908,12 +8970,27 @@ class hknpTriangleShape;
  * swapped while a query runs flipped (0x57d84, 0x57dba). */
 struct hknpCollisionQueryContext /* derived name */
 {
+    /* Over triangles the caller provides, no dispatcher and no codec yet
+     * (the broad phase's ray cast, 0x143e90, over a triangle on its stack).
+     * derived name. */
+    hknpCollisionQueryContext(hknpTriangleShape *queryTriangle_, hknpTriangleShape *targetTriangle_)
+        : dispatcher(HK_NULL), shapeTagCodec(HK_NULL), queryTriangle(queryTriangle_),
+          targetTriangle(targetTriangle_), externallyAllocatedTriangles(1)
+    {
+    }
+
+    /* The triangles' references released unless the caller provided them
+     * (0x1440a9). */
+    inline ~hknpCollisionQueryContext();
+
     const hknpCollisionQueryDispatcher *dispatcher;
     /* Decodes the shape tags of the triangles a query meets (0x57251).
      * derived name. */
     const hknpShapeTagCodec *shapeTagCodec;
     hknpTriangleShape *queryTriangle;
     hknpTriangleShape *targetTriangle;
+    /* Set when the triangles are the caller's (0x144002). derived name. */
+    int externallyAllocatedTriangles;
 };
 
 /* The shape functions by shape type (derived names; 0x7e8 bytes from the
@@ -9485,6 +9562,20 @@ struct hknpWorld;
 
 struct hknpConstraint;
 
+/* A constraint's id (derived name): its index in the constraint manager's
+ * array, 0x7fffffff for none, a handle with its own assignment as the body
+ * ids' (cookbook 85): the gathered entries' sort (0xc4990) exchanges two
+ * entries field by field, the key and the cell pair in one 32-bit move and
+ * the id in another. */
+struct hknpConstraintId {
+    void operator=(const hknpConstraintId &other)
+    {
+        value = other.value;
+    }
+
+    u32 value; /* derived name */
+};
+
 /* What the constraints' preparation fills (derived names): the
  * constraints gathered (0xc5e30, from the world's constraints up to the
  * highest id in use) as 8-byte entries (a 16-bit key and an index) whose
@@ -9504,8 +9595,36 @@ struct ConstraintGather000c5e30 /* derived name */
      * derived name. */
     void FUN_000c6420();
 
-    hkArray<u64> entries; /* derived name */
-    int numEntries10;     /* derived name: the first entry not yet taken */
+    /* A gathered constraint: its sort key, the pair of space splitter
+     * cells its bodies are in (0xc6470 writes it from the splitter's
+     * table, 0xc6630 groups by it) and its id in the world's
+     * constraints. derived names. */
+    struct Entry {
+        /* By cell pair, then by constraint (0xc4990's order). derived
+         * name. */
+        bool operator<(const Entry &other) const
+        {
+            if (cellPair != other.cellPair) {
+                return cellPair < other.cellPair;
+            }
+            return constraintId.value < other.constraintId.value;
+        }
+
+        u16 key;
+        u16 cellPair;
+        hknpConstraintId constraintId;
+    };
+
+    /* The entries not yet taken whose keys are among the sorted keys given
+     * (a merge of the two sorted runs) get their cell pair from the
+     * bodies' cells, their key cleared to 0xffff and are counted at +0x14;
+     * then the entries not yet taken are sorted (0xc6470; the activated
+     * constraints' preparation, 0x15bb61). derived name. */
+    void FUN_000c6470(const hknpWorld *world, const hknpConstraint *constraints,
+                      const hkArray<u32> &keys);
+
+    hkArray<Entry> entries; /* derived name */
+    int numEntries10;       /* derived name: the first entry not yet taken */
     int unknown14;
 };
 
@@ -9522,7 +9641,18 @@ struct ConstraintGroups000c6630 /* derived name */
     struct Group {
         int first;
         int last;
-        u8 unknown8[4];
+        /* The solver's work in it: per constraint its schema bytes and
+         * solver results and temporaries over 16, at least 1. derived
+         * name. */
+        u32 cost;
+    };
+
+    /* The costlier group first (0xc4b30's order). derived name. */
+    struct CostGreater {
+        bool operator()(const Group &a, const Group &b) const
+        {
+            return a.cost > b.cost;
+        }
     };
 
     hkArray<Group> groups; /* derived name */
@@ -9690,8 +9820,10 @@ inline void hkIntSpaceUtil::restoreAabb(const hkAabb16 &aabbIn, hkAabb &aabbOut)
 inline void hkIntSpaceUtil::convertAabb(const hkAabb &aabbIn, hkAabb16 &aabbOut) const
 {
     const Vec4 zero = _mm_setzero_ps();
-    Vec4 lo = _mm_mul_ps(_mm_add_ps(bitOffsetLow, aabbIn.min), bitScale);
-    Vec4 hi = _mm_mul_ps(_mm_add_ps(bitOffsetHigh, aabbIn.max), bitScale);
+    Vec4 lo = _mm_add_ps(bitOffsetLow, aabbIn.min);
+    Vec4 hi = _mm_add_ps(bitOffsetHigh, aabbIn.max);
+    lo = _mm_mul_ps(lo, bitScale);
+    hi = _mm_mul_ps(hi, bitScale);
     lo = _mm_min_ps(D_14be470, _mm_max_ps(zero, lo));
     hi = _mm_min_ps(D_14be470, _mm_max_ps(zero, hi));
     const __m128i lo16 = _mm_srai_epi32(_mm_slli_epi32(convertToUint32(lo), 16), 16);
@@ -9967,6 +10099,10 @@ struct PointerMap /* derived name */
 template <typename K, typename V>
 struct PointerMapOf : public PointerMap /* derived name */
 {
+    /* The entries' storage given back, as OwnedPointerMap's (defined after
+     * it; the body manager's records, 0x16059a). */
+    inline ~PointerMapOf();
+
     hkResult get(K key, V *valueOut) const /* derived name */
     {
         hkUlong value;
@@ -10299,6 +10435,25 @@ struct hknpBodyManager /* derived name */
      * derived name. */
     hknpBodyManager(hknpWorld *world, hknpBody *userBodyBuffer, int capacity);
 
+    /* Out of line (0x160270; the world's destructor's): the world let go,
+     * every body still added destroyed (0x160660), the bodies' storage
+     * freed unless it is the user's, the names' map cleared, then the
+     * members. derived name. */
+    ~hknpBodyManager();
+
+    /* The body after the given one that is static or dynamic, -1 past the
+     * peak id (the destructor's walk, 0x1602a0). derived name. */
+    int getNextBody(int bodyId) const
+    {
+        while (bodyId < int(peakBodyId)) {
+            bodyId++;
+            if (bodies[bodyId].flags & (hknpBody::IS_STATIC | hknpBody::IS_DYNAMIC)) {
+                return bodyId;
+            }
+        }
+        return -1;
+    }
+
     /* The bodies' storage set up over a buffer of a capacity, the
      * user's when given (0x15fd30). derived name. */
     void FUN_0015fd30(hknpBody *userBodyBuffer, int capacity);
@@ -10309,7 +10464,10 @@ struct hknpBodyManager /* derived name */
     hknpWorld *world;
     hknpMotionManager *motionManager; /* derived name */
     hkArray<hknpBody> bodies;         /* derived name */
-    u32 unknown20;
+    /* Set when the bodies' storage is the user's buffer (the destructor
+     * tests it, 0x16030c). derived name. */
+    bool storageIsExternal;
+    u8 unknown21[3];
     /* The first free body, linked through each free body's first word
      * (0x160767). derived name. */
     u32 firstFreeBodyId;
@@ -11939,11 +12097,9 @@ struct hknpWorldStepContextf6a90 /* derived name */
 class hknpCollisionQueryCollector;
 
 /* A query of the bodies in a box as the broad phase takes it (derived names;
- * the world's 0x4e0f0 and 0x35fe0 build one): the box in the broad phase's
- * 16-bit space, a filter, the filter data and the bodies. A new one has an
- * empty box, no filter and the filter data's defaults; the box's zeros and
- * the filter's are one memset (MemCpyOpt), which the copy of a box over
- * the first 16 bytes leaves in place. */
+ * the world's 0x4e0f0, 0x4cad0 and 0x35fe0 build one): the box in the broad
+ * phase's 16-bit space, a filter, the filter data and the bodies. A new one
+ * has an empty box and the filter data's defaults. */
 /* A query of the bodies in a box (derived names after Havok's
  * hknpAabbQuery): a collision query and the box, at +0x20. */
 struct hknpAabbQuery : public hknpCollisionQuery /* derived name */
@@ -11953,13 +12109,11 @@ struct hknpAabbQuery : public hknpCollisionQuery /* derived name */
 
 struct BroadPhaseAabbQuery /* derived name */
 {
-    /* The bodies cleared too: the sites whose bodies' read may alias the
-     * query keep that store before the box's zeros (0x5b89f, 0x5d02d). */
+    /* A new query only empties its box: the filter data keeps its own
+     * defaults and each site sets the filter and the bodies it queries. */
     BroadPhaseAabbQuery()
     {
         aabb.setEmpty();
-        filter = HK_NULL;
-        bodies = HK_NULL;
     }
 
     hkAabb16 aabb;
@@ -12134,7 +12288,9 @@ struct hknpWorldSignals /* derived name */
     /* Fired after the collide stage when it has a slot (0x507f8). derived
      * name. */
     hkSignal1<hknpWorld *> postCollideSignal;
-    Signal00093530 signalF8;
+    /* Fired with the world before the solve when it has a slot (0x50af9,
+     * under "TtPreSolveSignal"). derived name. */
+    hkSignal1<hknpWorld *> preSolveSignal;
     hkSignal1<hknpWorld *> postSolveSignal;
 };
 
@@ -12480,6 +12636,13 @@ struct hknpWorld {
     void FUN_00035de0(const void *query, const void *queryShapeOrientation,
                       hknpCollisionQueryCollector *collector,
                       hknpCollisionQueryCollector *startPointCollector) const;
+    /* The stage before the solve under the timer "PreSolve" (0x509f0; the
+     * solve stage runs it when it adds no pre-solve task, 0x50e9d): the
+     * pre-solve signal fired when anything subscribed to it, each context's
+     * command range ended and linked into its cell's list when it holds
+     * commands and started again where its writer is, then the commands
+     * dispatched through a context of the elements' pool lent to the event
+     * dispatcher and the object at +0x6d0. derived name. */
     void FUN_000509f0();
     /* A step stage that fills the arrays (0x50dc0; 0x50880 and 0x514a0 call
      * it with a null second argument). derived names. */
@@ -13550,7 +13713,8 @@ class hknpDummyShape : public hknpShape
  * 0x3d115: size 0x78, parent hkReferencedObject's, member records at
  * 0x1696330; vtable 0x16a5130): arrays of materials (hknpMaterial),
  * motionProperties, motionCinfos, bodyCinfos and constraintCinfos from
- * +0x10, referencedObjects (pointers to hkReferencedObject) at +0x60, name
+ * +0x10, referencedObjects (counted references, released by the
+ * destructor) at +0x60, name
  * (hkStringPtr) at +0x70. Its finish constructor 0x165a80 is out of line:
  * the finish callback 0x3d070 jumps to it, the reflection initializer at
  * 0x3d123 runs it on a temporary. */
@@ -13611,12 +13775,20 @@ class hknpPhysicsSystemData : public hkReferencedObject
   public:
     hknpPhysicsSystemData(hkFinishLoadedObjectFlag flag);
 
+    /* Out of line (0x165af0, slot 0; the deleting destructor 0x165aa0,
+     * slot 1, before it, calls it): the members, last first. */
+    virtual ~hknpPhysicsSystemData();
+
+    /* The reference-counted class delete (freeReferencedObject in
+     * tlg_lib_unknown.h). */
+    static void operator delete(void *object, unsigned long numBytes);
+
     hkArray<hknpMaterial> materials;
     hkArray<hknpMotionProperties> motionProperties;
     hkArray<hknpMotionCinfo> motionCinfos;
     hkArray<hknpBodyCinfo> bodyCinfos;
     hkArray<hknpConstraintCinfo> constraintCinfos;
-    hkArray<hkReferencedObject *> referencedObjects;
+    hkArray<hkRefPtr<hkReferencedObject>> referencedObjects;
     hkStringPtr name;
 };
 
@@ -14423,8 +14595,16 @@ class hknpCapsuleShape : public hknpConvexPolytopeShape
      * convex radius; the shape's default when that fails. derived name. */
     void FUN_00073110(const void *argument1, void *argument2) const;
 
-    Vec4 a;
-    Vec4 b;
+    /* Slot 29 (0x73e10): the capsule's surface as the convex hull of 16 by
+     * 16 points on a sphere of its radius turned from z onto the segment,
+     * each moved to the end on its side. derived name. */
+    hkResult FUN_00073e10(const hknpShapeSlot29Input &input, hkGeometry *geometryOut) const;
+
+    /* hkVector4s, as Havok's m_a and m_b: slot 29 copies the two into an
+     * array of its own (0x73e38 to 0x73e47) and reads them again for their
+     * difference (0x73e75). */
+    hkVector4 a;
+    hkVector4 b;
 };
 
 /* The capsule's counterpart of FUN_00168340 (0x1683d0): 1 when it cannot
@@ -14538,6 +14718,14 @@ class hknpTriangleShape : public hknpConvexPolytopeShape
      * set. derived name. */
     static hknpTriangleShape *FUN_000783f0(float convexRadius);
 };
+
+inline hknpCollisionQueryContext::~hknpCollisionQueryContext()
+{
+    if (!externallyAllocatedTriangles) {
+        queryTriangle->releaseReference();
+        targetTriangle->releaseReference();
+    }
+}
 
 /* hknpConvexPolytopeShape::Connectivity (scoped name of the type info;
  * vtable 0x1694e20, finish callback 0x39ae0): the shape's
@@ -14765,6 +14953,16 @@ class hknpWorldSnapshot : public hkReferencedObject
 {
   public:
     hknpWorldSnapshot(hkFinishLoadedObjectFlag flag);
+
+    /* Out of line (0x15bfa0, slot 0; the deleting destructor 0x15bf50,
+     * slot 1, before it, calls it): the references the snapshot holds on
+     * its bodies' shapes, the world's libraries and its constraints'
+     * data released, then the members. */
+    virtual ~hknpWorldSnapshot();
+
+    /* The reference-counted class delete (freeReferencedObject in
+     * tlg_lib_unknown.h). */
+    static void operator delete(void *object, unsigned long numBytes);
 
     hknpWorldCinfo worldCinfo;
     hkArray<hknpBody> bodies;
@@ -20270,6 +20468,13 @@ class hknpExternMeshShape : public hknpCompositeShape
      * derived name. */
     int FUN_001666e0(const hknpShapeSlot29Input &input, hkGeometry *geometryOut) const;
 
+    /* Slot 21 (0xed2a0): the keys of the triangles after a key (from the
+     * first for -1), the geometry's with a build context, else the static
+     * tree's leaves; those the query's mask refuses left out; the number
+     * written, at most the room. derived name. */
+    int FUN_000ed2a0(void *keysOut, int maxNumKeys, int key,
+                     const ShapeKeyQuery000380b0 &query) const;
+
     /* Aligned to 16 bytes (the record's flag 0x100, ALIGN_16), at +0x60. */
     alignas(16) const Geometry *geometry;
     hknpExternMeshShapeData *boundingVolumeData;
@@ -21014,7 +21219,14 @@ class hknpVehicleInstance : public hknpUnaryAction
     {
     }
 
+    /* Out of line (0x1625d0, slot 0; the deleting destructor 0x162580,
+     * slot 1, before it, calls it): each component's reference released,
+     * then the arrays. */
     virtual ~hknpVehicleInstance();
+
+    /* The reference-counted class delete (freeReferencedObject in
+     * tlg_lib_unknown.h). */
+    static void operator delete(void *object, unsigned long numBytes);
 
     void FUN_00162540(hknpBodyId *&bodiesOut, int &numBodiesOut); /* vtable slot 5; derived name */
     void FUN_00162550(hknpBodyId removedId);                      /* vtable slot 6; derived name */
@@ -21182,14 +21394,16 @@ class hknpVehicleInstance : public hknpUnaryAction
 
     hknpWorld *world;
     hknpVehicleData *data;
-    u8 unknown30[8];
+    hknpVehicleDriverInput *driverInput; /* the records' names, as below */
     hknpVehicleSteering *steering;
-    u8 unknown40[0x10];
+    hknpVehicleEngine *engine;
+    hknpVehicleTransmission *transmission;
     hknpVehicleBrake *brake; /* derived name */
     hknpVehicleSuspension *suspension;
-    u8 unknown60[8];
+    hknpVehicleAerodynamics *aerodynamics;
     hknpVehicleWheelCollide *wheelCollide;
-    u8 unknown70[0x10];
+    hknpTyremarksInfo *tyreMarks;
+    hknpVehicleVelocityDamper *velocityDamper;
     hkArray<WheelInfo> wheelsInfo;
 
     /* Each axle's friction status (Havok's hkpVehicleFrictionStatus,
@@ -21208,7 +21422,7 @@ class hknpVehicleInstance : public hknpUnaryAction
     };
 
     AxisStatus frictionStatus[2];
-    u8 unknownD8[8];
+    hknpVehicleDriverInputStatus *deviceStatus;
     hkArray<hkBool> isFixed;            /* derived name */
     float wheelsTimeSinceMaxPedalInput; /* derived name */
     hkBool tryingToReverse;             /* record 0x1698d18 */
@@ -23648,6 +23862,12 @@ struct OwnedPointerMap : public PointerMap /* derived name */
         return FUN_000138a0(hkContainerHeapAllocator::get(), key, value);
     }
 };
+
+template <typename K, typename V> inline PointerMapOf<K, V>::~PointerMapOf()
+{
+    FUN_00013db0(hkContainerHeapAllocator::get());
+    FUN_0000e5c0(this);
+}
 
 /* The owned map typed by its key and value (derived name; as PointerMapOf
  * over the untyped map, the platform object writer's cache of class copies,

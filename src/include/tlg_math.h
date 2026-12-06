@@ -108,4 +108,11 @@ extern const Float4Data FLOAT4_X; /* derived name */
  * the 1 at +0x88 a 64-bit integer store) */
 extern const Float4Data FLOAT4_Z; /* derived name */
 
+/* derived names: the vector FUN_00f541c0 makes of the three floats about the
+ * axis it is given (the axis read as two lanes and a third, `vmovq` and
+ * `vmovss` at 0xf541d6), returned through the hidden pointer; called by
+ * FUN_013d0100 with an object's axis and by FUN_0140c010 and FUN_01436020
+ * with their units' VECTOR_X and VECTOR_Z. Its body is not written. */
+Float4A FUN_00f541c0(const Float4Data &axis, float x, float y, float z); /* derived name */
+
 #endif

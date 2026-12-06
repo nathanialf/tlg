@@ -45,7 +45,7 @@ void hknpPrepareExistingPairsTask::process()
                                  static_cast<hknpWorldContextPool *>(unknown18)->numUsed4,
                              numCells, numCellPairs);
     setup->elements = elements;
-    elements->simulationContext = static_cast<ElementsContext00077250 *>(unknown18);
+    elements->simulationContext = static_cast<hknpWorldContextPool *>(unknown18);
     stream.timerSplitList("StSortNewCollisionCaches");
     context->commandRange.range.setStartPoint(&context->commandWriter->writer);
     streams->FUN_00174f30(context);

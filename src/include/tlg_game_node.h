@@ -222,6 +222,23 @@ template <class T> class Ref00503fb0 /* derived name */
         return static_cast<T *>(object);
     }
 
+    /* another object put in by compare-and-swap, then the counts as
+     * AtomicRef0045c470::set leaves them (an array's element at 0x57dc66 in
+     * FUN_0057d360: `lock cmpxchg qword [rcx], r14`) */
+    void set(T *replacement) /* derived name */
+    {
+        Counted00c14bc0 *old;
+        do
+            old = object;
+        while (compareAndSwap<Counted00c14bc0>(&object, old, replacement) != old);
+        if (replacement != old) {
+            if (replacement)
+                addReference(replacement);
+            if (old)
+                dropReference(old);
+        }
+    }
+
     bool operator==(const Ref00503fb0 &other) const
     {
         return object == other.object;
@@ -252,6 +269,16 @@ bool threadMayUse(); /* derived name */
 template <class T> inline bool isUsable(const T *object) /* derived name */
 {
     return (object->flags16 & 4) || D_16dc098;
+}
+
+/* the object a name names when this thread may use it, else null, its type
+ * not looked at: the record read and both flags tested before the caller's
+ * name is dropped (FUN_00fa1bf0: `test byte [r15+0x16], 4` at 0xfa1df4,
+ * the name's release at 0xfa1e22), as FUN_00c2edd0's */
+inline Object016b9108 *usableNamed(const Name &name) /* derived name */
+{
+    Object016b9108 *object = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
+    return object && ((object->flags16 & 4) || threadMayUse()) ? object : 0;
 }
 
 /* the object a name names (the record of its entry in the name table) when

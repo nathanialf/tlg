@@ -20,3 +20,12 @@ void FUN_0135f7b0(Object0135f7e0 *self) /* derived name */
 {
     FUN_0135f7e0(self);
 }
+
+/* derived name: the deleting destructor (D0) of the same class, slot 1:
+ * FUN_0135f7e0 (D2), then operator delete as a tail call. A free function on
+ * the record for the same reason as the complete destructor above. */
+void FUN_0135f7c0(Object0135f7e0 *self) /* derived name */
+{
+    FUN_0135f7e0(self);
+    operator delete(self);
+}

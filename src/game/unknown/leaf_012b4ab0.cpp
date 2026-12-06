@@ -63,7 +63,7 @@ Object016c33b8::~Object016c33b8()
 void Object016c33b8::slot5(Context016b4560 *context)
 {
     context->group668 = unknown28;
-    context->component670 = context->node28->component(D_57fd340);
+    context->component670 = context->node->component(D_57fd340);
     if (context->mode4 == 2) {
         runAll(refs48, context, 0);
         runAll(refs60, context, 1);

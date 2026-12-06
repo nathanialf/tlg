@@ -8,7 +8,7 @@
  * unknown. */
 struct Object00f02530; /* derived name */
 
-void FUN_00f02560(void *target, int kind, void *a, void *b, void *c); /* derived name */
+int FUN_00f02560(void *target, int kind, void *a, void *b, void *c); /* derived name */
 
 void FUN_00f02530(Object00f02530 *, void *, void *target, void *a, void *b,
                   void *c) /* derived name */

@@ -46,10 +46,10 @@ void hknpCapsuleShape::unknownVirtual18(const SignedDistanceQuery &query,
     for (int i = 0; i < query.numSpheres; i++) {
         /* The sphere's closest point on the segment: its projection on
          * the segment, the parameter clamped to the ends and kept in w. */
-        const Vec4 ab = _mm_sub_ps(a, b);
+        const Vec4 ab = _mm_sub_ps(a.quad, b.quad);
         const Vec4 lengthSquared = _mm_dp_ps(ab, ab, 0x7f);
         const Vec4 center = query.sphereCenters[i];
-        const Vec4 toA = _mm_sub_ps(a, center);
+        const Vec4 toA = _mm_sub_ps(a.quad, center);
         const Vec4 projection = _mm_dp_ps(ab, toA, 0x7f);
         const Vec4 r = _mm_rcp_ps(lengthSquared);
         const Vec4 invLengthSquared =

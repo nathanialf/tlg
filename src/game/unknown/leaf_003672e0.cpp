@@ -6,7 +6,8 @@
  * is not traced. */
 struct Object003672f0; /* derived name */
 
-void FUN_003672f0(Object003672f0 *self); /* derived name */
+int FUN_003672f0(
+    Object003672f0 *self); /* derived name: nonzero when it ran (FUN_00367980 tests it) */
 
 void FUN_003672e0(Object003672f0 *self) /* derived name */
 {

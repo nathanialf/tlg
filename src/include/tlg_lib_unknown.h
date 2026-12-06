@@ -2461,11 +2461,14 @@ class PlainPolymorphic
  * +0x30). The game code at 0xeaa625 sets +0xc to 1 through 0x3ea60;
  * 0x3ea80 returns the address of the vector. */
 
-/* The world's work on the body of an index with a pointer and an int
- * (0x5d6b0; its bodies are the 0x90-byte entries at +0x20). derived
- * name. */
-void FUN_0005d6b0(hknpWorld *self, int index, const void *argument3,
-                  int argument4); /* derived name */
+/* A body given a transform (0x5d6b0; the game's 0xea0a90 and 0xea1090
+ * call it): nothing when it is the body's within epsilon, else the
+ * rotation's quaternion taken, the transform set with the columns' w lanes
+ * kept, the transform's update run with that orientation, the static body
+ * moved signal fired for a body without a motion and the body changed
+ * signal for any (as 0x5d330 for an orientation). derived names. */
+void FUN_0005d6b0(hknpWorld *self, int bodyId, const hkTransform *transform,
+                  int activation); /* derived name */
 
 /* The body of an index given new velocities, the linear one and the
  * angular one (0x5dc50; 0x178545 passes the motion's linear velocity
@@ -2488,7 +2491,7 @@ struct Object00178580 /* derived name */
     Vec4 acceleration;
 };
 
-void FUN_00178580(Object00178580 *self, const void *argument); /* derived name */
+void FUN_00178580(Object00178580 *self, const hkTransform *transform); /* derived name */
 
 /* derived name: the body's angular velocity set to the one given, its
  * linear velocity kept, unless the motion's angular velocity in the world
@@ -2761,24 +2764,6 @@ class Object0019a7c0 : public hkReferencedObject /* derived name */
  * +0x150 set by its creators. A derived class (vtable 0x169b400,
  * constructor FUN_000768c0) adds nothing to destroy, so the linker folded
  * its destructors into these and both vtables share them. */
-/* What the constraint elements work for (derived names): an object at
- * +0x10 their immediate constraints are added through, the world at
- * +0x18 (0x77292). */
-struct ElementsContext00077250 /* derived name */
-{
-    u8 unknown0[0x10];
-    u8 unknown10[8];
-    hknpWorld *world;
-    u8 unknown20[0x250];
-    /* The cache the elements' first stream is appended to with (slot 5,
-     * 0x76f80). derived name. */
-    BlockCache *cache270;
-    u8 unknown278[0x118];
-    /* Where slot 5 writes a pair's range as a command when there is more
-     * than one element (0x77089). derived name. */
-    hkBlockStreamCommandWriter *commandWriter;
-};
-
 struct hknpConstraint;
 
 /* An immediate constraint's solver data added (0xc5d40; the elements'
@@ -2786,8 +2771,8 @@ struct hknpConstraint;
  * the world, the constraint, the elements' array at +0x30, two of the first
  * element's streams and, when the world's flag at +0x4f0 is set, the
  * elements. derived names. */
-void FUN_000c5d40(void *argument1, hknpWorld *world, const hknpConstraint *constraint,
-                  void *argument4, hkBlockStream *streamA, hkBlockStream *streamB, void *argument7);
+void FUN_000c5d40(void *argument1, hknpWorld *world, hknpConstraint *constraint, void *argument4,
+                  hkBlockStream *streamA, hkBlockStream *streamB, void *argument7);
 
 class Elements000760c0 : public hkBaseObject /* derived name */
 {
@@ -2867,10 +2852,12 @@ class Elements000760c0 : public hkBaseObject /* derived name */
     hkArray<Entry30> array30;  /* derived name */
     hkBlockStream stream40;    /* derived name */
     hkArray<Element> elements; /* derived name */
-    /* The simulation context the object works for, set by its creators
-     * after the constructor (0x1799ee; the derived class's constructor,
-     * 0x768c0). derived name. */
-    ElementsContext00077250 *simulationContext;
+    /* The world's context pool the object works for, set by its creators
+     * after the constructor (0x1799ee, the prepare task's pool; the derived
+     * class's constructor, 0x768c0): its first context's world, cache and
+     * command writer (0x77292, 0x76f80, 0x77089), the pool taken from and
+     * given back by the pre-solve stage (0x50c93). derived name. */
+    hknpWorldContextPool *simulationContext;
 };
 
 /* The derived class (vtable 0x169b400, the same seven slots): built once,
@@ -5624,9 +5611,11 @@ inline void Elements000760c0::operator delete(void *object, unsigned long numByt
     }
 }
 
-template <typename T, int N> inline void hkInplaceArray<T, N>::optimizeCapacity()
+template <typename T, int N, typename Allocator>
+inline void hkInplaceArray<T, N, Allocator>::optimizeCapacity()
 {
-    if (this->data != storage && (this->capacityAndFlags & hkArray<T>::DONT_DEALLOCATE_FLAG) == 0) {
+    if (this->data != storage &&
+        (this->capacityAndFlags & hkArrayBase<T>::DONT_DEALLOCATE_FLAG) == 0) {
         const int newCapacity = hkNextPowerOf2(this->size);
         if (newCapacity < N) {
             FUN_00000bf0(hkContainerHeapAllocator::get(), this, sizeof(T), storage, N);
@@ -6385,6 +6374,21 @@ inline void hknpPhysicsSceneData::operator delete(void *object, unsigned long nu
     freeReferencedObject(object, numBytes);
 }
 
+inline void hknpPhysicsSystemData::operator delete(void *object, unsigned long numBytes)
+{
+    freeReferencedObject(object, numBytes);
+}
+
+inline void hknpWorldSnapshot::operator delete(void *object, unsigned long numBytes)
+{
+    freeReferencedObject(object, numBytes);
+}
+
+inline void hknpVehicleInstance::operator delete(void *object, unsigned long numBytes)
+{
+    freeReferencedObject(object, numBytes);
+}
+
 inline void hkcdPlanarGeometryPlanesCollection::operator delete(void *object,
                                                                 unsigned long numBytes)
 {
@@ -6548,11 +6552,6 @@ inline AllocatorBase &hkContainerHeapAllocator::get()
 inline AllocatorBase &hkContainerTempAllocator::get()
 {
     return D_57b8470;
-}
-
-inline hkStringBuf::~hkStringBuf()
-{
-    string.clearAndDeallocate(hkContainerTempAllocator::get());
 }
 
 /* An array over the temporary allocator with its first N elements in place
@@ -6885,14 +6884,21 @@ void FUN_0013bc20(const BroadPhaseTree00142a40::Entry *entries, int numEntries,
  * the vectors one by one, then the rest as one block (0x14a3f9). */
 struct SortRecord0014a340 /* derived name */
 {
+    /* What the records sort and filter by, read in place (0x14ab5b,
+     * 0x14aba7). derived name. */
+    struct Key {
+        u32 value;
+        u8 type;
+        u8 flag;
+    };
+
     bool operator<(const SortRecord0014a340 &other) const
     {
-        return key < other.key;
+        return key.value < other.key.value;
     }
 
     hkVector4 vectors[3];
-    u32 key;
-    u8 type;
+    Key key;
     void *pointer;
     u16 index;
 };
@@ -7142,11 +7148,28 @@ struct RayCastContext00144a60 /* derived name */
         : argument1(argument1_), query(query_), ray(ray_), argument3(argument3_),
           collector(collector_)
     {
+        setUp(query_, collector_);
+    }
+
+  protected:
+    /* For a context that sets its query context in its own constructor
+     * (0x143e90's, over a triangle it holds): no query context yet, the
+     * rest set by setUp once it has one. derived name. */
+    RayCastContext00144a60(const hknpRayCastQuery &query_, const hkcdRay *ray_, void *argument3_,
+                           hknpCollisionQueryCollector *collector_)
+        : argument1(HK_NULL), query(query_), ray(ray_), argument3(argument3_), collector(collector_)
+    {
+    }
+
+    /* The collector's early-out hint and the query's ray. derived name. */
+    void setUp(const hknpRayCastQuery &query_, const hknpCollisionQueryCollector *collector_)
+    {
         earlyOutHint = collector_->hints & 1;
         origin = query_.ray.origin;
         direction = query_.ray.direction;
     }
 
+  public:
     Vec4 origin;
     Vec4 direction;
     Vec4 fraction;
@@ -7225,6 +7248,12 @@ class BroadPhaseLayers00142a40 /* derived name */
      * derived name. */
     void FUN_00142fa0(const SimulationContext00142fa0 *context, void *argument2, void *argument3,
                       void *argument4);
+
+    /* Slot 13 (0x143e90): the same ray cast run in a query context of
+     * its own over a triangle on the stack, the world's codec at +0x6b8
+     * given to it. derived name. */
+    void FUN_00143e90(const hknpRayCastQuery &query, void *argument3, const hknpWorld *world,
+                      const hkIntSpaceUtil &intSpace, hknpCollisionQueryCollector *collector) const;
 
     /* Slot 14 (0x144a60): a ray cast against each layer's tree the query's
      * filter lets through (0x144170), the ray brought into the broad
@@ -8248,9 +8277,6 @@ inline int cellOf(const hknpSpaceSplitter *splitter, const Vec4 &position)
  * base destructors not declared elsewhere come first. derived names. */
 void FUN_0004b040(hknpWorld *self);
 void FUN_0008d2c0(hkxScene *self);
-void FUN_0015bfa0(hknpWorldSnapshot *self);
-void FUN_001625d0(hknpVehicleInstance *self);
-void FUN_00165af0(hknpPhysicsSystemData *self);
 
 void FUN_000231b0(hkMemoryMeshBody *self);                 /* slot 1 of 0x1691600 */
 void FUN_00033f40(hknpStaticCompoundShapeInternals *self); /* slot 1 of 0x1692830 */
@@ -8266,9 +8292,6 @@ void FUN_0008d270(hkxScene *self);                  /* slot 1 of 0x16a2910 */
 void FUN_000aa680(hkSkinnedRefMeshShape *self);     /* slot 1 of 0x16a38b0 */
 void FUN_00157ea0(hknpBallGun *self);               /* slot 1 of 0x16a48d0 */
 void FUN_00159600(hknpProjectileGun *self);         /* slot 1 of 0x16a4b30 */
-void FUN_0015bf50(hknpWorldSnapshot *self);         /* slot 1 of 0x16a4d50 */
-void FUN_00162580(hknpVehicleInstance *self);       /* slot 1 of 0x16a5090 */
-void FUN_00165aa0(hknpPhysicsSystemData *self);     /* slot 1 of 0x16a5130 */
 void FUN_0016a640(hknpScaledConvexShapeBase *self); /* slot 1 of 0x16a5390 */
 
 /* An object the collide step 0x15c5f0 resets before its work (derived

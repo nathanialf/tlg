@@ -42,7 +42,7 @@ class Object016a7620 : public Counted00c14bc0 /* derived name */
         return unknown10;
     }
 
-  private:
+  protected:
     Name unknownc;  /* +0xc */
     Name unknown10; /* +0x10 */
     Name unknown14; /* +0x14 */

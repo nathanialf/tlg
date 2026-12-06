@@ -9,6 +9,9 @@
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object013d35e0.h"
 
+class Object016bfed8;   /* src/game/unknown/leaf_00fa2180.cpp */
+struct Context016b4560; /* tlg_game_base016b4560.h */
+
 /* derived names: the class whose vtable is at 0x16bfea0
  * (config/vtables.derived.base.txt, stored by FUN_00f96270 FUN_00f96800),
  * derived from Object00c1b7f0. Its fields are traced only where its
@@ -31,9 +34,17 @@ class Object016bfea0 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown25c[0xc];
     int active268; /* +0x268: cleared by the destructor where it is set */
     u8 unknown26c[0x4];
+
+  public:
     Registry00f516f0 *registry; /* +0x270: the array this object is entered in, or null */
-    void *unknown278;           /* +0x278: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x280: a counted reference */
+    Object016bfed8 *maker;      /* +0x278: the object whose slot 5 made it (FUN_00fa1bf0) */
+    /* +0x280: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_00fa1bf0); not traced */
+    void FUN_00f96d50(Context016b4560 *context); /* derived name */
+
+  private:
     u8 unknown288[0x20];
     Array05943280<Element0101ece0> array2a8; /* +0x2a8: an array of named elements */
     u8 unknown2c0[0x10];

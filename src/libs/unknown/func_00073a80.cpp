@@ -14,13 +14,13 @@ int hknpCapsuleShape::FUN_00073a80(const SignedDistanceInput00073a80 *input,
     const hknpCapsuleShape *queryCapsule = static_cast<const hknpCapsuleShape *>(queryShape);
     const hkTransform &transform = *queryBody.transform;
     Vec4 segment[2];
-    segment[0] = transformPosition(transform, queryCapsule->a);
-    segment[1] = transformPosition(transform, queryCapsule->b);
+    segment[0] = transformPosition(transform, queryCapsule->a.quad);
+    segment[1] = transformPosition(transform, queryCapsule->b.quad);
     hkContactPoint points[3];
     points[0].setDistance(maxDistance);
     points[1].setDistance(maxDistance);
     points[2].setDistance(maxDistance);
-    FUN_000950b0(segment, queryCapsule->convexRadius, &a, convexRadius, points);
+    FUN_000950b0(segment, queryCapsule->convexRadius, &a.quad, convexRadius, points);
     if (input->flags & 4) {
         int nearest;
         if (points[1].getDistance() < points[0].getDistance()) {

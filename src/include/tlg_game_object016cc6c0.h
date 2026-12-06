@@ -34,7 +34,9 @@ class Object016cc6c0 /* derived name */
   public:
     virtual ~Object016cc6c0();
 
-  private:
+  protected:
+    /* +0x20: the table FUN_00953730 and 0x9531c0 search for this object's
+     * entry (tlg_game_sessions00953730.h's Sessions00953730) */
     Ref00503fb0<Object016b9108> unknown20; /* +0x20 */
 };
 
@@ -124,8 +126,8 @@ class RefHolder013974c0 /* derived name */
   protected:
     ~RefHolder013974c0() {}
 
-  private:
-    Ref00503fb0<Object016b9108> held; /* +0x8 */
+    /* +0x8: emptied by compare-and-swap in FUN_00953730 */
+    Ref00503fb0<Object016b9108> held;
 };
 
 /* derived names: the class whose vtable is at 0x16c7ae8

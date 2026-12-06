@@ -6,6 +6,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object00fe9c50.h"
 
 /* derived names: the class whose vtable is at 0x016c25a0
@@ -62,11 +65,19 @@ class Object016c25a0 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown230;             /* +0x230: -1 from the constructor; not traced */
     int active234;              /* +0x234: cleared by the destructor where it is set */
     int unknown238;             /* +0x238: zero from the constructor; not traced */
+
+  public:
     Registry00f516f0 *registry; /* +0x240: the array this object is entered in, or null */
-    void *unknown248;           /* +0x248: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x250: a counted reference */
-    void *unknown258;                       /* +0x258: null from the constructor; not traced */
-    void *unknown260;                       /* +0x260: null from the constructor; not traced */
+    Base016b4560 *maker;        /* +0x248: the object whose slot 5 made it (FUN_01252630) */
+    /* +0x250: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_01252630); not traced */
+    void FUN_0124f080(Context016b4560 *context); /* derived name */
+
+  private:
+    void *unknown258; /* +0x258: null from the constructor; not traced */
+    void *unknown260; /* +0x260: null from the constructor; not traced */
     u8 unknown268[0x10];
     Array01343a80<Element0101ece0> array278; /* +0x278: an array of named elements */
     u8 unknown290[0x10];

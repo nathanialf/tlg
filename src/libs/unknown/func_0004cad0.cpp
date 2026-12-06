@@ -16,6 +16,8 @@ bool hknpWorld::FUN_0004cad0(const int *bodyIds, int numBodyIds, int &groupOut,
         const int bodyId = bodyIds[i];
         const hknpBody &body = bodyManager.bodies[bodyId];
         BroadPhaseAabbQuery query;
+        query.filter = HK_NULL;
+        query.bodies = HK_NULL;
         query.aabb = body.aabb;
         query.bodies = bodyManager.bodies.data;
         hits.clear();

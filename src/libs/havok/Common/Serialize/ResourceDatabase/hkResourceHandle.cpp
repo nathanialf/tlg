@@ -197,20 +197,18 @@ void hkMemoryResourceContainer::FUN_001801f0(hkResourceHandle *handle) /* derive
     }
 }
 
-// NONMATCHING: 492 bytes against 508. The base keeps the found child in
-// %r12, the register the new container takes, so both paths return through
-// one `mov rax, r12`; it takes the new container's count word and parent
-// field as addresses once (`lea rbx, [r12 + 8]`, `lea r13, [r12 + 0x18]`) for
-// every count change and the parent's store; the append's null test and
-// store come in another order (docs/NOTES.md, Round 75B).
+/* derived name: the child container of a name, made and appended when
+ * there is none: the array's element a temporary reference (taken and given
+ * back around the push), then the parent set and the creation's own
+ * reference given back. */
 hkResourceContainer *hkMemoryResourceContainer::FUN_00180360(const char *containerName)
 {
     hkResourceContainer *container = FUN_001806b0(containerName, HK_NULL);
     if (!container) {
-        hkRefPtr<hkMemoryResourceContainer> created = new hkMemoryResourceContainer(containerName);
+        hkMemoryResourceContainer *created = new hkMemoryResourceContainer(containerName);
         children.pushBack(created);
-        created->releaseReference();
         created->parent = this;
+        created->removeReference();
         container = created;
     }
     return container;

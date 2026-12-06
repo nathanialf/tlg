@@ -5,8 +5,7 @@ void Elements000760c0::FUN_00077250(int bodyIdA, int bodyIdB, hkpConstraintData 
                                     hknpImmediateConstraintId immediateId, u8 extraFlags)
 {
     Element *firstElement = elements.data;
-    ElementsContext00077250 *context = simulationContext;
-    void *constraintTarget = context->unknown10; /* derived name */
+    hknpWorldContextPool::Context *context = &simulationContext->contexts[0];
     hknpWorld *world = context->world;
     const hknpBody &bodyA = world->bodyManager.bodies[bodyIdA];
     const hknpBody &bodyB = world->bodyManager.bodies[bodyIdB];
@@ -21,7 +20,7 @@ void Elements000760c0::FUN_00077250(int bodyIdA, int bodyIdB, hkpConstraintData 
     }
     constraint.flags |= extraFlags;
 
-    FUN_000c5d40(constraintTarget, world, &constraint, &array30, &firstElement->slots[3],
+    FUN_000c5d40(context, world, &constraint, &array30, &firstElement->slots[3],
                  &firstElement->slots[4], world->enabled4f0 ? firstElement : HK_NULL);
     world->signals.immediateConstraintAddedSignal.fire(world, &constraint);
 }

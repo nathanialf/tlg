@@ -3,22 +3,23 @@
 
 /* The pointer to a body's element of a property map's field, none when
  * the body has none (derived name). */
-static inline void *const *bodyProperty(const BitFieldMap00199770 &map, int bodyIndex,
+static inline void *const *bodyProperty(const BitFieldMap00199770 &map, hkUlong bodyIndex,
                                         u16 key) /* derived name */
 {
     const BitFieldMap00199770::Block *block =
         map.fields.FUN_00199520<BitFieldMap00199770::Block *>(key, 0);
-    if (block && u32(bodyIndex) < u32(block->bits.storage.numBits) && block->bits.get(bodyIndex)) {
+    if (block && u32(block->bits.storage.numBits) > u32(bodyIndex) &&
+        block->bits.get(int(bodyIndex))) {
         return &block->elements[u32(bodyIndex)];
     }
     return HK_NULL;
 }
 
-// NONMATCHING: 109 of 111 (docs/NOTES.md, Round 76B): the touched body's id is loaded once,
-// sign-extended (`movsxd rbx`); CodeGenPrepare's MoveExtToFormExtLoad moves the property index's
-// zext of that i32 load into the flags test's block, a live-out copy list-ilp schedules first,
-// so the id's load comes before the world's (`mov r15, [r14+0x18]`), where the base loads the
-// world first: in the base the zext's operand was not the load (no zext was live out).
+// NONMATCHING: 109 of 111 (docs/NOTES.md, Round 826S): the property's index taken as an hkUlong
+// (the sign-extended id; its element index `and`ed to 32 bits, as the base's `mov ecx, ebx`) leaves
+// no zext of the id's load for CodeGenPrepare to move, so the world's load comes first as in the
+// base; left: list-ilp places the bodies' array load (`mov rax, [r15+0x20]`) before the id's
+// `movsxd rbx`, the base after it.
 void hknpCharacterProxy::FUN_001771e0(const hknpCharacterProxyContact &contact,
                                       const hknpMaterial *material, Elements000760c0 *sink)
 {

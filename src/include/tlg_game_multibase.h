@@ -10,6 +10,20 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 
+/* derived names: the pool FUN_00b3d280 hands the object at +0x20 of
+ * Class16cc478 to (FUN_00952eb0: the counted references of its lists from
+ * +0x38 released, their nodes put on the free list at +0x2040) */
+struct Object00952eb0;
+void FUN_00952eb0(Object00952eb0 *pool);
+
+/* derived names: two pointers cleared together when the second is set
+ * (FUN_00b3d280, FUN_01375860: one 16-byte store at +0x68 behind the test
+ * of +0x70) */
+struct Pair00b3d280 {
+    void *unknown0; /* +0x0 */
+    void *unknown8; /* +0x8 */
+};
+
 /* The class whose vtable is at 0x16cc478 (stored by FUN_009232e0,
  * FUN_013755d0 and FUN_01375710): secondary vtables at offsets 0x10, 0x28,
  * 0x30, 0x38 and 0x40 (their offsets to top). The base at +0x30 has five
@@ -24,10 +38,10 @@ class Class16cc478Base0 /* derived name */
     virtual ~Class16cc478Base0();
     /* Slots 2 to 5 of 0x16cc478: 0x69a0, FUN_01375860, FUN_00b3d280,
      * FUN_00b3d320. */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    virtual void slot2();        /* derived name; not traced */
+    virtual void slot3();        /* derived name; not traced */
+    virtual void FUN_00b3d280(); /* derived name */
+    virtual void slot5();        /* derived name; not traced */
 
     u8 unknown8[0x8];
 };
@@ -54,7 +68,7 @@ class Class16cc478Base10 /* derived name */
     virtual int FUN_01374700() = 0; /* derived name, after its thunk */
 
     Class16cc478Member18 *member8; /* +0x8 */
-    u8 unknown10[0x8];
+    Object00952eb0 *unknown10;     /* +0x10 (+0x20 of the class), derived name */
 };
 
 /* At +0x28: one slot; its thunk 0x1374750 calls FUN_01376390 on the object
@@ -76,11 +90,14 @@ class Class16cc478Base30 /* derived name */
     virtual int FUN_01376380() const = 0; /* derived name */
 };
 
-/* At +0x38: two slots, the thunk 0x13747e0 and FUN_00b3d2d0. */
+/* At +0x38: two slots, the thunks 0x13747e0 (of FUN_01375860, slot 3 of
+ * the primary vtable) and 0xb3d2d0 (of FUN_00b3d280, slot 4, its body
+ * inlined). */
 class Class16cc478Base38 /* derived name */
 {
   public:
-    virtual void FUN_00b3d2d0() = 0; /* derived name; parameters not traced */
+    virtual void slot0() = 0;        /* derived name; not traced */
+    virtual void FUN_00b3d280() = 0; /* derived name */
 };
 
 /* At +0x40: one slot, FUN_00b3d480; its size is not traced. */
@@ -107,9 +124,16 @@ class Class16cc478 /* derived name */
     int FUN_0137b9f0() const;
     int FUN_01376350() const;
     int FUN_01376380() const;
-    int FUN_01374700(); /* slot 13, FUN_0137ba00 */
+    int FUN_01374700();  /* slot 13, FUN_0137ba00 */
+    void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38 */
 
-    u8 unknown48[0x58];
+    int unknown48; /* +0x48: -1 after FUN_00b3d280, 0 after FUN_01375860 */
+    u8 unknown4c[0x68 - 0x4c];
+    Pair00b3d280 unknown68; /* +0x68 */
+    int unknown78;          /* +0x78 */
+    int unknown7c;          /* +0x7c */
+    float unknown80;        /* +0x80: 0 after FUN_00b3d280, 1 after FUN_01375860 */
+    u8 unknown84[0xa0 - 0x84];
     int unknowna0; /* returned by FUN_0137b9f0 */
     int unknowna4; /* returned by FUN_0137b9e0 */
     u8 unknowna8[4];
@@ -118,6 +142,10 @@ class Class16cc478 /* derived name */
     int unknown254; /* returned by FUN_01376380 */
     u8 unknown258[0x380 - 0x258];
     int unknown380; /* tested by FUN_01376350 */
+    u8 unknown384[0x408 - 0x384];
+    int unknown408; /* +0x408: tested by FUN_01376230 after its 32-byte store there */
+    u8 unknown40c[0x440 - 0x40c];
+    /* 0x440 bytes: FUN_009232e0's `mov edi, 0x440` before operator new */
 };
 
 /* The base shared by the classes whose vtables hold the thunks 0x13746b0,

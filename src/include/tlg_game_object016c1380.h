@@ -8,6 +8,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_part0134af20.h"
@@ -111,9 +114,17 @@ class Object016c1380 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1f4[0xc];
     int active200; /* +0x200: cleared by the destructor where it is set */
     u8 unknown204[0x4];
+
+  public:
     Registry00f516f0 *registry; /* +0x208: the array this object is entered in, or null */
-    void *unknown210;           /* +0x210: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x218: a counted reference */
+    Base016b4560 *maker;        /* +0x210: the object whose slot 5 made it (FUN_010a76a0) */
+    /* +0x218: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_010a76a0); not traced */
+    void FUN_010a2e90(Context016b4560 *context); /* derived name */
+
+  private:
     u8 unknown220[0x18];
     Target016c1380 *target238;             /* +0x238 */
     Element016c1380 elements240[8];        /* +0x240 */

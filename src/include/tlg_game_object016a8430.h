@@ -14,12 +14,12 @@ class Target002359b0; /* tlg_game_target002359b0.h */
 
 /* derived names: what FUN_00516350 stops (its slot 6 called), two of them
  * held by the object at +0x6d0 */
-struct Part00516350; /* derived name: tlg_game_part00516350.h */
+class Object016ab1d8; /* derived name: tlg_game_object016ab1d8.h */
 
 struct Holder00301740 { /* derived name */
     u8 unknown0[0x638];
-    Part00516350 *unknown638; /* +0x638 */
-    Part00516350 *unknown640; /* +0x640 */
+    Object016ab1d8 *unknown638; /* +0x638 */
+    Object016ab1d8 *unknown640; /* +0x640 */
 };
 
 /* derived names: the class whose vtable is at 0x16a8430
@@ -72,41 +72,41 @@ class Object016a8430 : public Object016b9108 /* derived name */
   public:
     /* the parts FUN_003013c0 stops (FUN_00516350 on each that is set), in
      * its order: +0x120, then +0x560 to +0x668 and the two arrays */
-    Part00516350 *part120; /* +0x120 */
+    Object016ab1d8 *part120; /* +0x120 */
     u8 unknown128[0x438];
-    Part00516350 *part560; /* +0x560 */
-    Part00516350 *part568; /* +0x568 */
-    Part00516350 *part570; /* +0x570 */
+    Object016ab1d8 *part560; /* +0x560 */
+    Object016ab1d8 *part568; /* +0x568 */
+    Object016ab1d8 *part570; /* +0x570 */
     u8 unknown578[0x10];
-    Part00516350 *part588; /* +0x588 */
-    Part00516350 *part590; /* +0x590 */
-    Part00516350 *part598; /* +0x598 */
-    Part00516350 *part5a0; /* +0x5a0 */
-    Part00516350 *part5a8; /* +0x5a8 */
-    Part00516350 *part5b0; /* +0x5b0 */
-    Part00516350 *part5b8; /* +0x5b8 */
-    Part00516350 *part5c0; /* +0x5c0 */
-    Part00516350 *part5c8; /* +0x5c8 */
-    Part00516350 *part5d0; /* +0x5d0 */
-    Part00516350 *part5d8; /* +0x5d8 */
-    Part00516350 *part5e0; /* +0x5e0 */
-    Part00516350 *part5e8; /* +0x5e8 */
-    Part00516350 *part5f0; /* +0x5f0 */
-    Part00516350 *part5f8; /* +0x5f8 */
-    Part00516350 *part600; /* +0x600 */
-    Part00516350 *part608; /* +0x608 */
-    Part00516350 *part610; /* +0x610 */
-    Part00516350 *part618; /* +0x618 */
+    Object016ab1d8 *part588; /* +0x588 */
+    Object016ab1d8 *part590; /* +0x590 */
+    Object016ab1d8 *part598; /* +0x598 */
+    Object016ab1d8 *part5a0; /* +0x5a0 */
+    Object016ab1d8 *part5a8; /* +0x5a8 */
+    Object016ab1d8 *part5b0; /* +0x5b0 */
+    Object016ab1d8 *part5b8; /* +0x5b8 */
+    Object016ab1d8 *part5c0; /* +0x5c0 */
+    Object016ab1d8 *part5c8; /* +0x5c8 */
+    Object016ab1d8 *part5d0; /* +0x5d0 */
+    Object016ab1d8 *part5d8; /* +0x5d8 */
+    Object016ab1d8 *part5e0; /* +0x5e0 */
+    Object016ab1d8 *part5e8; /* +0x5e8 */
+    Object016ab1d8 *part5f0; /* +0x5f0 */
+    Object016ab1d8 *part5f8; /* +0x5f8 */
+    Object016ab1d8 *part600; /* +0x600 */
+    Object016ab1d8 *part608; /* +0x608 */
+    Object016ab1d8 *part610; /* +0x610 */
+    Object016ab1d8 *part618; /* +0x618 */
     u8 unknown620[0x8];
-    Array05943280<Part00516350 *> parts628; /* +0x628 */
+    Array05943280<Object016ab1d8 *> parts628; /* +0x628 */
     u8 unknown640[0x8];
-    Part00516350 *part648; /* +0x648 */
-    Part00516350 *part650; /* +0x650 */
-    Part00516350 *part658; /* +0x658 */
-    Part00516350 *part660; /* +0x660 */
-    Part00516350 *part668; /* +0x668 */
+    Object016ab1d8 *part648; /* +0x648 */
+    Object016ab1d8 *part650; /* +0x650 */
+    Object016ab1d8 *part658; /* +0x658 */
+    Object016ab1d8 *part660; /* +0x660 */
+    Object016ab1d8 *part668; /* +0x668 */
     /* +0x670: each handed to FUN_00c57220 and stopped, then released */
-    Array05943280<Ref00503fb0<Part00516350>> parts670;
+    Array05943280<Ref00503fb0<Object016ab1d8>> parts670;
 
   private:
     u8 unknown688[0x48];

@@ -23,19 +23,17 @@ void FUN_0042dbe0(Object0042dbe0 *self) /* derived name */
  * a line of debug text "JumpSpeed: %f" with the float at +0x1dc drawn half a
  * unit above the position at +0x50 (FUN_00205720: the position, a colour
  * 0xc080a0ff and a scale of 1, a flag 0, the format and its value) */
-// NONMATCHING: 195 bytes as the base, the order of the copy's stores only: the base stores x, the
-// style, y, then z and w (0x4eb059, 0x4eb05c), this build z and w before the style and y. The
-// copy is field by field in the base (every field read first, z and w not merged into one 8-byte
-// store); a 16-byte copy gives one vector move, a raised field in the constructor merges z and w
-// (DAGCombiner's walk up the chain stops at the float store of y). Round 589E
+// NONMATCHING: single-unit 53/55, 195 bytes as the base, the copy's stores now the base's (the
+// position and the style temporaries of the call, cookbook 14980): the inlined FUN_0042dbe0's
+// re-test of the slot is threaded here (`jne` past it, the null reload's `je` to the exit) where
+// the base re-tests it at 0x4eb01d on both paths. The module build (where FUN_002054d0 is
+// defined) not measured this round. Round 847B
 void FUN_004eafd0(Object0042dbe0 *self) /* derived name */
 {
     FUN_0042dbe0(self);
     if (self->unknown108) {
         const Position0042dbe0 &at = self->position;
-        Position0042dbe0 position(at.x, at.y, at.z, at.w);
-        position.y += 0.5f;
-        TextStyle0042dbe0 style(0xc080a0ff, 1.0f);
-        FUN_00205720(position, style, 0, "JumpSpeed: %f", self->jumpSpeed);
+        FUN_00205720(Position0042dbe0(at.x, at.y + 0.5f, at.z, at.w),
+                     TextStyle0042dbe0(0xc080a0ff, 1.0f), 0, "JumpSpeed: %f", self->jumpSpeed);
     }
 }

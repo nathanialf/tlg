@@ -6,6 +6,9 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
+
 /* derived names: the class whose vtable is at 0x016c1948
  * (config/vtables.derived.base.txt, stored by FUN_011965f0), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_01197560 calls
@@ -22,6 +25,18 @@ class Object016c1948 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
+
+  private:
+    u8 unknown1c0[0x118];
+
+  public:
+    Registry00f516f0 *registry; /* +0x2d8: the array this object is entered in, or null */
+    Base016b4560 *maker;        /* +0x2e0: the object whose slot 5 made it (FUN_011a7650) */
+    /* +0x2e8: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_011a7650); not traced */
+    void FUN_01198010(Context016b4560 *context); /* derived name */
 };
 
 #endif

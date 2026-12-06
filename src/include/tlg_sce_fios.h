@@ -28,14 +28,22 @@ typedef int SceFiosOp; /* derived name: a 32-bit asynchronous operation */
 /* A path's status (derived names): its size, three dates and its flags,
  * bit 0 of which the file system's slot 9 turns into the entry's kind (read at
  * 0x1bc3a); 0x50 bytes on the caller's stack. The dates are unsigned
- * nanoseconds (the game's 0xe5dcd0 divides them by 1e9 unsigned). */
+ * nanoseconds (the game's 0xe5dcd0 divides them by 1e9 unsigned). The rest is
+ * scalars, no array: the directory listing's slot 5 places it below its two
+ * character arrays in the frame (0x1bf3d, at -0x528 under the path at -0x4d8),
+ * where the stack protector's layout puts an object holding no array. */
 struct SceFiosStat {
     SceFiosOffset fileSize;
     unsigned long accessDate;
     unsigned long modificationDate;
     unsigned long creationDate;
     unsigned int statFlags;
-    unsigned char reserved[0x2c];
+    unsigned int reserved24;
+    long reserved28;
+    long reserved30;
+    long reserved38;
+    long reserved40;
+    long reserved48;
 };
 
 /* A directory's entry as the listing reads it (derived names): its size and

@@ -21,7 +21,9 @@ class Joint0148a5e0 : public Object016b9108 /* derived name */
     Float4 position; /* +0x120 */
     u8 unknown130[0x10];
     Float4 rotation; /* +0x140: a quaternion (x, y, z, w), FUN_00331ba0 */
-    u8 unknown150[0xc0];
+    u8 unknown150[0x70];
+    Float4 point1c0; /* +0x1c0: the point FUN_0063ec80 measures from */
+    u8 unknown1d0[0x40];
     u32 name210; /* +0x210 */
 };
 
@@ -73,5 +75,23 @@ struct Owner0148a5e0 { /* derived name */
     u8 unknown0[0x40];
     Skeleton0148a5e0 skeleton; /* +0x40 */
 };
+
+/* derived names: an object of the type D_59453d8 points to (or of one
+ * derived from it): bit 0 of its flags at +0x24 set when it has a model
+ * (FUN_00613440 asks FUN_00ca2f80 for it only then) */
+class Object059453d8 : public Object016b9108 /* derived name */
+{
+  public:
+    u32 flags24; /* +0x24 */
+};
+
+extern Type00503fb0 *D_59453d8; /* derived name: the type of Object059453d8 */
+
+/* the model of an object (not traced) */
+Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object); /* derived name */
+
+/* FUN_00613440 (leaf_00613440.cpp): the joint of the object's model that
+ * the name names, else null */
+Joint0148a5e0 *FUN_00613440(Object059453d8 *object, const Name *name); /* derived name */
 
 #endif

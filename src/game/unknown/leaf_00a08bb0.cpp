@@ -57,9 +57,12 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-/* the counter is unsigned and the table's index an int: the index is sign-extended at each
+struct lua_State;
+
+/* a script C function, "RBRelocater_AllPrepare" (registered by FUN_00a07af0);
+ * the state is not read. The counter is unsigned and the table's index an int: the index is sign-extended at each
  * use (`movsxd`), not widened */
-int FUN_00a08bb0() /* derived name */
+int FUN_00a08bb0(lua_State *) /* derived name */
 {
     if (!D_57c9390)
         return 0;

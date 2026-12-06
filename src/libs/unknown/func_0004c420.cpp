@@ -7,6 +7,11 @@
 // after its own InstCombine merged its GEP chain, leaves the motion
 // manager's address to each arm as the base computes it (`add r15, 0x110`;
 // round 75A's EarlyCSE residual, NOTES "Round 76A").
+// Measured (round 830B, debug llc -debug-only=regalloc): the bodies' storage
+// (%vreg4, live 46 + 256 + 18) and the walk's id copy (%vreg17, 238 + 82)
+// tie at 320 in RAGreedy::enqueue, and the lower vreg (the storage) is
+// taken first and gets RDX; the base's allocation follows from the id copy
+// first. The arms swapped (the walk first) moved the whole function.
 void hknpWorld::FUN_0004c420(hknpBody *body)
 {
     hknpMotion &motion = getMotion(body->motionId);

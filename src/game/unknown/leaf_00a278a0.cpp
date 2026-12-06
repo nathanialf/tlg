@@ -7,8 +7,6 @@
  * opened names, handed to FUN_00a1c730, and removed from the names at +0x68
  * (searched there twice: the found test, then the removal's own search).
  * Returns 0. */
-void FUN_00a1c730(TreasureState00a27400 *state, unsigned name); /* derived name */
-
 int FUN_00a278a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 1) {
@@ -22,4 +20,9 @@ int FUN_00a278a0(lua_State *state) /* derived name */
             treasure->unknown68.removeAt(treasure->unknown68.indexOf(name));
     }
     return 0;
+}
+
+void handTreasureName(Name name)
+{
+    FUN_00a1c730(D_57c9390->unknown108->treasure, name.index);
 }

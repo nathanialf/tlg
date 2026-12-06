@@ -43,9 +43,20 @@ int FUN_00eeadf0(int code, int, int line, const char *format, ...) /* derived na
     return code;
 }
 
+/* derived names: a block of a transition's chain, the next one at a
+ * self-relative offset from its own link (0 ends the chain) */
+struct Block00eeacc0 { /* derived name */
+    u8 id;             /* +0x0 */
+    u8 unknown1;
+    s16 next; /* +0x2 */
+};
+
 struct Transition00eeac70 { /* derived name */
-    u8 unknown0[0x1c];
-    s32 unknown1c; /* +0x1c */
+    u8 flags;               /* +0x0: bit 0, the transition has a chain of blocks */
+    u8 unknown1[0x1b];
+    u32 unknown1c; /* +0x1c: also the count of words before the chain */
+    u8 unknown20[4];
+    u32 words[1]; /* +0x24 */
 };
 
 struct Player00eeac70 { /* derived name */
@@ -81,4 +92,33 @@ int FUN_00eeac70(const Player00eeac70 *player, u32 index, Result00eeac70 *result
         return 0;
     }
     return FUN_00eeadf0(-7, 0, 3767, D_15c3922, index);
+}
+
+/* derived name: the block of a given id in the chain of the transition at an
+ * index, stored through the fourth argument (null when there is none);
+ * -1 without a place to store it, -7 reported at line 3788 for a missing
+ * transition */
+int FUN_00eeacc0(const Player00eeac70 *player, u32 index, u32 id,
+                 const Block00eeacc0 **found) /* derived name */
+{
+    if (!found)
+        return -1;
+    *found = 0;
+    const Transition00eeac70 *transition = findTransition(player, index);
+    if (!transition)
+        return FUN_00eeadf0(-7, 0, 3788, D_15c3922, index);
+    if (transition->flags & 1) {
+        const Block00eeacc0 *block =
+            reinterpret_cast<const Block00eeacc0 *>(&transition->words[transition->unknown1c]);
+        while (block) {
+            if (block->id == id) {
+                *found = block;
+                return 0;
+            }
+            block = block->next ? reinterpret_cast<const Block00eeacc0 *>(
+                                      block->next + reinterpret_cast<s64>(&block->next))
+                                : 0;
+        }
+    }
+    return 0;
 }

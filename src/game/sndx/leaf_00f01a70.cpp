@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_settings05a8e0e0.h"
 #include "tlg_types.h"
 
 /* derived names: a ring of recent requests, 32 bytes each at +0xa0 of the
@@ -8,13 +9,6 @@
  * that entry's first byte; otherwise, while the ring is not full, it is
  * stored in the next slot with a count of one (callers 0xef6d53, 0xf0154c,
  * 0xf017ab). */
-struct Settings05a8e0e0 { /* derived name */
-    u8 unknown0[0x164];
-    u32 ringSize; /* +0x164 */
-};
-
-extern Settings05a8e0e0 *D_5a8e0e0;
-
 struct Request00f01a70 { /* derived name */
     u8 repeats;
     void *unknown8;

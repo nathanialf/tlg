@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object01392530.h"
 
 /* derived names: the complete destructor of a class derived from the one
  * whose destructor is 0x1392530, its own body empty, so the base destructor
@@ -7,12 +8,6 @@
  * 0x1392530 before operator delete. The class form: Object01392520 derives
  * from Object01392530, whose destructor is the one at 0x1392530 (its row
  * named for it, D15), and its own destructor is defined empty out of line. */
-class Object01392530 /* derived name */
-{
-  public:
-    virtual ~Object01392530();
-};
-
 class Object01392520 : public Object01392530 /* derived name */
 {
   public:

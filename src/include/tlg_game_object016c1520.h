@@ -3,14 +3,19 @@
 #ifndef TLG_GAME_OBJECT016C1520_H
 #define TLG_GAME_OBJECT016C1520_H
 
+#include "tlg_game_base016b4560.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+#include "tlg_game_object012ada80.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object013f7ea0.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_game_owner00f707b0.h"
+
+class Object016c1558;
 
 /* derived names: the class whose vtable is at 0x16d59e0 (four slots; stored
  * by FUN_010d9730 and FUN_010db160), the member at +0x260 of
@@ -50,22 +55,43 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
   public:
     virtual ~Object016c1520();
 
-  private:
-    u8 unknown194[0x24]; /* +0x194: in the tail padding of Object013cd320; not traced */
+    /* the owner's rate under the object's name read (0x10e9f9b) */
+    void readRate() /* derived name */
+    {
+        rate1b0 = owner28->rateOf(name210)->values.unknown4;
+        rate1b4 = owner28->rateOf(name210)->values.unknown0;
+    }
+
+    void FUN_010dbbd0(); /* derived name: called once the slots are made; not traced */
+    void FUN_010ddf10(); /* derived name: called first in pass 1; not traced */
+
+    /* the fields from +0x194 to +0x260 as the run of the maker's slot 5
+     * (func_010ef520.cpp, inlined in FUN_010e9860) reads and sets them */
+    u8 unknown194[0x18]; /* +0x194: in the tail padding of Object013cd320; not traced */
+    int unknown1ac;      /* +0x1ac: set, the run waits on the owner's signal instead */
+    int rate1b0;         /* +0x1b0 */
+    int rate1b4;         /* +0x1b4 */
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
 
-  private:
     u8 unknown1c0[0x50];
     Name name210; /* +0x210: released by the destructor */
-    u8 unknown214[0xc];
-    int active220; /* +0x220: cleared by the destructor where it is set */
-    u8 unknown224[0x4];
+    bool done214; /* +0x214: set, the run stops after the slots */
+    u8 unknown215[0xb];
+    int active220; /* +0x220: cleared by the destructor where it is set; set once the slots are made */
+    int bound224; /* +0x224: set after the first pass 2 */
+
     Registry00f516f0 *registry; /* +0x228: the array this object is entered in, or null */
-    void *unknown230;           /* +0x230: not traced */
+    Object016c1558 *maker;      /* +0x230: the object that made it */
     AtomicRef0045c470<Object016b9108> held; /* +0x238: a counted reference */
-    u8 unknown240[0x20];
+
+    Object016b85e0 *node240;   /* +0x240: the context's node */
+    void *unknown248;          /* +0x248: the owner's pointer at +0xb8 */
+    Owner00f707b0 *owner250;   /* +0x250 */
+    Waiter010e9860 *waiter258; /* +0x258: the owner's at +0x188 */
+
+  private:
     Object016d59e0 part260; /* +0x260 */
     u8 unknown450[0x40];
     OwnedBlock05943280 block490; /* +0x490 */
@@ -90,6 +116,27 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016d5a70 track5ca0; /* +0x5ca0: destroyed by FUN_0140dc00 */
     Object016d5ac0 track5dd0; /* +0x5dd0: destroyed by FUN_0140d9d0 */
     Object016d5ac0 track5f00; /* +0x5f00: destroyed by FUN_0140d9d0 */
+};
+
+/* derived name: the pair of tables of Object016c1520 (the first, the type its
+ * creator FUN_010d55c0 takes) and of the class below (the second, FUN_010e9700's) */
+extern Tables00c1ac70 D_5ad1ef8;
+
+/* derived names: the class whose vtable is at 0x16c1558
+ * (config/vtables.derived.base.txt, stored by FUN_010e9700 FUN_010ea4b0), over
+ * Base016b4560 (its creator FUN_010e9700 clears the int at +0x24 before the
+ * vptr store). 0x28 bytes (`mov edi, 0x28` before operator new in the
+ * creator). FUN_010ea7e0, slot 1, is the deleting destructor; its destructor
+ * is in leaf_010ea4b0.cpp, its slot 5 in func_010ef520.cpp, the unit whose
+ * VECTOR_W the run's slots read. */
+class Object016c1558 : public Base016b4560 /* derived name */
+{
+  public:
+    Object016c1558(const Name &name) : Base016b4560(name) {}
+
+    virtual ~Object016c1558();
+    virtual void slot5(Context016b4560 *context); /* derived name; FUN_010e9860 */
+    virtual void slot6();                         /* derived name; FUN_00c1b350, not traced */
 };
 
 #endif

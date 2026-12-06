@@ -39,6 +39,13 @@ class Object0134a810 : public Base0134a810 /* derived name */
 
     virtual ~Object0134a810();
 
+    /* the int at +0x44 (FUN_00441580: `cmp dword [rbp-0x6c], 0` after
+     * FUN_00912740 is given the object) */
+    int unknown44Value() const /* derived name */
+    {
+        return unknown44;
+    }
+
   private:
     Float4A unknown10;           /* +0x10 */
     Float4A unknown20;           /* +0x20 */
@@ -46,7 +53,7 @@ class Object0134a810 : public Base0134a810 /* derived name */
     int unknown38;               /* +0x38 */
     float unknown3c;             /* +0x3c */
     int unknown40;               /* +0x40: 1 from the constructor */
-    float unknown44;             /* +0x44 */
+    int unknown44;               /* +0x44: compared as an int (FUN_00441580) */
     u8 unknown48[0x8];           /* +0x48: not traced */
     void *unknown50;             /* +0x50 */
     void *unknown58;             /* +0x58 */

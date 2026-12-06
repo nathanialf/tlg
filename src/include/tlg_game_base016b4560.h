@@ -7,6 +7,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_stacks00c09610.h"
 
 class Object016b85e0;
 struct Component00503fb0;
@@ -19,13 +20,11 @@ struct Component00503fb0;
  * the context on to the objects of their arrays (`mov rsi, r13; call [rax +
  * 0x28]`); the bodies of slot 5 read the pair at +0x668 (0xf8b450, 0x11eaf90,
  * 0x12b3210, 0xfdf160: `test rsi, rsi; je; mov r15, [rsi + 0x670]; mov r14,
- * [rsi + 0x668]`). The rest is not traced. */
-struct Context016b4560 { /* derived name */
-    u8 unknown0[0x4];
-    int mode4; /* +0x4: 2 runs the arrays at +0x48 and +0x60 of a group, else the one at +0x78 */
-    u8 unknown8[0x20];
-    Object016b85e0 *node28; /* +0x28 */
-    u8 unknown30[0x638];
+ * [rsi + 0x668]`). The machine the context is: its code at +0x0, the
+ * node at +0x28 and the stacks to +0x668 (FUN_00fc5680 reads the top of the
+ * first stack, `movsxd rax, [r15+0x610]; js; cmp qword [r15+rax*8+0x108],
+ * 0`). The rest is not traced. */
+struct Context016b4560 : public Stacks00c09610 { /* derived name */
     void *group668; /* +0x668: the group's pointer at +0x28 while its objects run */
     Component00503fb0 *component670; /* +0x670 */
     int pass678;                     /* +0x678: the array that runs (0, 1, 2), -1 after */

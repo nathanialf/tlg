@@ -8,6 +8,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object00fe9c50.h"
 
 /* derived names: the class whose vtable is at 0x016c03f8
@@ -71,17 +74,25 @@ class Object016c03f8 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown218;                       /* +0x218: zero from the constructor; not traced */
     int unknown21c;                       /* +0x21c: zero from the constructor; not traced */
     int unknown220;                       /* +0x220: zero from the constructor; not traced */
-    Name name224;               /* +0x224: set by the constructor, released by the destructor */
-    bool unknown228;            /* +0x228: false from the constructor; not traced */
-    int unknown22c;             /* +0x22c: -1 from the constructor; not traced */
-    int unknown230;             /* +0x230: -1 from the constructor; not traced */
-    int active234;              /* +0x234: cleared by the destructor where it is set */
-    int unknown238;             /* +0x238: zero from the constructor; not traced */
+    Name name224;    /* +0x224: set by the constructor, released by the destructor */
+    bool unknown228; /* +0x228: false from the constructor; not traced */
+    int unknown22c;  /* +0x22c: -1 from the constructor; not traced */
+    int unknown230;  /* +0x230: -1 from the constructor; not traced */
+    int active234;   /* +0x234: cleared by the destructor where it is set */
+    int unknown238;  /* +0x238: zero from the constructor; not traced */
+
+  public:
     Registry00f516f0 *registry; /* +0x240: the array this object is entered in, or null */
-    void *unknown248;           /* +0x248: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x250: a counted reference */
-    void *unknown258;                       /* +0x258: null from the constructor; not traced */
-    void *unknown260;                       /* +0x260: null from the constructor; not traced */
+    Base016b4560 *maker;        /* +0x248: the object whose slot 5 made it (FUN_00fe5f60) */
+    /* +0x250: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_00fe5f60); not traced */
+    void FUN_00fe2710(Context016b4560 *context); /* derived name */
+
+  private:
+    void *unknown258; /* +0x258: null from the constructor; not traced */
+    void *unknown260; /* +0x260: null from the constructor; not traced */
     u8 unknown268[0x10];
     Array01343a80<Element0101ece0> array278; /* +0x278: an array of named elements */
     u8 unknown290[0x10];

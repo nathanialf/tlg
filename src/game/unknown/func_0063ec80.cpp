@@ -2,12 +2,13 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
+#include "tlg_game_joints0148a5e0.h"
 
 /* derived names: FUN_0063ec80 tests whether a point is within reach of
  * either of two named points of an object (the names looked up, not
  * interned, kept in a guarded static list 8 bytes above its guard as
  * cookbook 1194, destroyed by the array destructor 0x6422d0). Each point is
- * the position at +0x1c0 of the record FUN_00613440 finds for the name, else
+ * the point at +0x1c0 of the joint FUN_00613440 finds for the name, else
  * the default point D_580f920; the distances are sqrtf's (under -ffast-math one
  * Newton step of the reciprocal square root estimate, -0.5 and -3 at
  * 0x14d68e4 and 0x14d68e0, zero for a zero length). Within reach, or when the flag at
@@ -30,23 +31,11 @@ struct Vec3063ec80 { /* derived name */
     }
 };
 
-struct Record00613440 { /* derived name */
-    u8 unknown0[0x1c0];
-    Vec3063ec80 position; /* +0x1c0, derived name */
-};
-
-struct Object063ec80 { /* derived name */
-    u8 unknown0[0x24];
-    u32 flags24; /* +0x24, derived name */
-};
-
-Record00613440 *FUN_00613440(Object063ec80 *object, const Name *name); /* derived name */
-
 extern Vec3063ec80 D_580f920; /* derived name: the point a missing record gives */
 
 struct Owner063ec80 { /* derived name */
     u8 unknown0[0x1e8];
-    Object063ec80 *object; /* +0x1e8, derived name */
+    Object059453d8 *object; /* +0x1e8, derived name */
 };
 
 struct Params063ec80 { /* derived name */
@@ -69,11 +58,13 @@ struct Self063ec80 { /* derived name */
 extern const char D_15ca367[8];
 extern const char D_15cb21f[8];
 
-static Vec3063ec80 pointOf(Object063ec80 *object, const Name &name) /* derived name */
+static Vec3063ec80 pointOf(Object059453d8 *object, const Name &name) /* derived name */
 {
     Vec3063ec80 point = D_580f920;
-    if (Record00613440 *record = FUN_00613440(object, &name))
-        point = record->position;
+    if (const Joint0148a5e0 *joint = FUN_00613440(object, &name)) {
+        const Vec3063ec80 at = {joint->point1c0.x, joint->point1c0.y, joint->point1c0.z};
+        point = at;
+    }
     return point;
 }
 
@@ -89,7 +80,7 @@ static Vec3063ec80 pointOf(Object063ec80 *object, const Name &name) /* derived n
 // the base branches.
 void FUN_0063ec80(Self063ec80 *self, const Vec3063ec80 *position) /* derived name */
 {
-    Object063ec80 *object = self->owner->object;
+    Object059453d8 *object = self->owner->object;
     static Name D_5810b10[] = {Name(D_15ca367, false), Name(D_15cb21f, false)};
     float reach = self->params->reach;
     Vec3063ec80 d0 = pointOf(object, D_5810b10[0]) - *position;
@@ -108,7 +99,7 @@ void FUN_0063ec80(Self063ec80 *self, const Vec3063ec80 *position) /* derived nam
     if (within)
         self->flags |= 0x4000;
     if ((self->flags ^ self->previousFlags) & 0x4000) {
-        if (Object063ec80 *object = self->owner->object) {
+        if (Object059453d8 *object = self->owner->object) {
             if (within)
                 object->flags24 |= 0x200;
             else

@@ -7,6 +7,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object0143e060.h"
 
 /* derived names: the class whose vtable is at 0x016c1740
@@ -34,9 +37,17 @@ class Object016c1740 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1e8[0xc];
     int active1f4; /* +0x1f4: cleared by the destructor where it is set */
     u8 unknown1f8[0x8];
+
+  public:
     Registry00f516f0 *registry; /* +0x200: the array this object is entered in, or null */
-    void *unknown208;           /* +0x208: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x210: a counted reference */
+    Base016b4560 *maker;        /* +0x208: the object whose slot 5 made it (FUN_011617f0) */
+    /* +0x210: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_011617f0); not traced */
+    void FUN_0114f910(Context016b4560 *context); /* derived name */
+
+  private:
     u8 unknown218[0x308];
     Object016d5fd8 track520; /* +0x520 */
     Whole016d5fb0 track690;  /* +0x690 */

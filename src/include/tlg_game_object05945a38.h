@@ -46,8 +46,18 @@ struct RecursiveLock05945a38 { /* derived name */
 
 /* derived names: an entry of the types by name: the name's index, the type
  * and the next entry of its chain (the script's "IsObjTypeOf", FUN_00e73bb0) */
-struct TypeEntry05945a38 {   /* derived name */
+struct TypeEntry05945a38 { /* derived name */
+
+    /* an entry taken out deletes its type, then its name's reference drops
+     * (FUN_00cbb8d0: `call 0xcb7840` and operator delete, then the release
+     * of +0x4) */
+    ~TypeEntry05945a38()
+    {
+        delete type;
+    }
+
     unsigned name;           /* +0x0 */
+    Name reference;          /* +0x4: a reference to the name (derived name) */
     Type00503fb0 *type;      /* +0x8 */
     TypeEntry05945a38 *next; /* +0x10 */
 };
@@ -65,7 +75,13 @@ struct Object05945a38 { /* derived name */
     }
 
     TypeEntry05945a38 *types[0x200]; /* +0x0 */
-    u8 unknown1000[0x20];
+    u8 unknown1000[0x8];
+    /* +0x1008: the entries taken out, chained by their next, for reuse, and
+     * +0x1018 the count of entries in use (FUN_00cbb8d0) */
+    TypeEntry05945a38 *freeEntries; /* derived name */
+    u8 unknown1010[0x8];
+    int entryCount; /* derived name */
+    u8 unknown101c[0x4];
     int count; /* +0x1020: the objects of every type (the script's "Count", FUN_00e76460) */
     /* +0x1024: while set, every object made is also kept by a list of
      * references: the calling thread's (D_16dc0a0, FUN_00cbd1a0) on a thread

@@ -5,6 +5,7 @@
 #include "tlg_game_object012ada80.h"
 #include "tlg_game_object016c2098.h"
 #include "tlg_game_owner00f707b0.h"
+#include "tlg_device_thunk.h"
 
 /* derived name: the pair of tables of Object016c2098 (the first, the type its
  * creator FUN_012159b0 takes) and of the class below (the second, FUN_0121df20's) */
@@ -22,13 +23,48 @@ class Object016c20d0 : public Base016b4560 /* derived name */
     Object016c20d0(const Name &name) : Base016b4560(name) {}
 
     virtual ~Object016c20d0();
-    virtual void slot5(Context016b4560 *context); /* derived name; FUN_0121e080, not traced */
+    virtual void slot5(Context016b4560 *context); /* derived name; FUN_0121e080 */
     virtual void slot6();                         /* derived name; FUN_00c1b350, not traced */
 
   private:
-    Ref00503fb0<Object016b9108>
-        held28; /* +0x28: null from the constructor; released after the loop */
+    /* +0x28: the parameter record its slot 5 names, null from the
+     * constructor; released after the loop */
+    AtomicRef0045c470<Object016b9108> held28;
 };
+
+/* derived names: slot 5, the slot 5 of FUN_00fc5680 (leaf_00fc5a20.cpp)
+ * for the objects of Object016c2098's type, which also hands the object's maker
+ * the record named "Param_soldierA_gaze" when this thread may use it (the
+ * name's length a constant, `mov edx, 19`; the name dropped before the
+ * reference is made), its maker read back from the object after the calls
+ * (`mov rcx, [rdx+0x288]`). */
+void Object016c20d0::slot5(Context016b4560 *context)
+{
+    if (!context)
+        return;
+    Owner00f707b0 *owner = static_cast<Owner00f707b0 *>(context->component670);
+    void *group = context->group668;
+    Object016c2098 *object = static_cast<Object016c2098 *>(owner->object(name.index));
+    if (!object) {
+        Entry00f516f0 entry;
+        object = static_cast<Object016c2098 *>(
+            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ad7758.first)));
+        if (object) {
+            entry.object = object;
+            entry.name = name;
+            owner->registry.push(entry);
+            object->registry = &owner->registry;
+            object->maker = this;
+            object->held.set(group);
+            Object016b9108 *param = usableNamed(Name("Param_soldierA_gaze"));
+            object->maker->held28 = AtomicRef0045c470<Object016b9108>(param);
+            object->owner = AtomicRef0045c470<Object016b9108>(owner);
+        }
+    }
+    if (context->code == fourCharCode('X', 'A', 'A', 'S') && context->topTransform() &&
+        (context->mode4 == 2 || context->mode4 == 3))
+        object->FUN_01216580(context);
+}
 
 /* derived name: the complete destructor: every object of Object016c2098's
  * table is taken out of its owner's array, the owner held meanwhile by a

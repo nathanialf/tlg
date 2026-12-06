@@ -28,14 +28,14 @@ struct CacheRangeCommand00076ed0 : public hkCommand /* derived name */
 void Elements000760c0::FUN_00076ed0(const Pair08Owner *cache)
 {
     hkBlockStream *stream = &elements[0].slots[1];
-    ElementsContext00077250 *context = simulationContext;
+    hknpWorldContextPool::Context *context = &simulationContext->contexts[0];
     const hknpWorld *world = context->world;
     const u8 cellA = FUN_00034990(world, cache);
     const u8 cellB = FUN_000349a0(world, cache);
     const int cell = D_57c1660[(cellB + 1) & 0xff][(cellA + 1) & 0xff];
 
     CacheWriter00031a30 writer;
-    writer.FUN_000938c0(context->cache270, stream);
+    writer.FUN_000938c0(context->cache260, stream);
     CacheRange000331a0 range;
     range.setStartPoint(&writer);
     writer.stats.totalSize = 0;

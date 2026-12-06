@@ -24,6 +24,11 @@ class Element00ce9460 /* derived name */
     virtual void slot6(void *value);  /* derived name; FUN_00ce9460's pass */
     virtual void slot7(void *member); /* derived name; FUN_00ce94d0's pass */
     virtual void slot8(void *member); /* derived name; FUN_00ce61d0's pass */
+
+    u8 unknown8[0xe];
+    u8 flags16; /* +0x16: bit 1 set, FUN_00ce93e0 hands the object to FUN_00cdcdd0 */
+    u8 unknown17[0x20 - 0x17];
+    unsigned flags20; /* +0x20: FUN_00ce4c90 hands on an object with bit 0 or 1 set */
 };
 
 /* derived names: the list's array: its block first; an element read at a

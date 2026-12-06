@@ -7,6 +7,9 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
+
 /* derived names: the class whose vtable is at 0x016c2fc0
  * (config/vtables.derived.base.txt, stored by FUN_01295e60), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_012961d0 calls
@@ -41,11 +44,19 @@ class Object016c2fc0 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown1e8;             /* +0x1e8: -1 from the constructor; not traced */
     int active1ec;              /* +0x1ec: cleared by the destructor where it is set */
     int unknown1f0;             /* +0x1f0: zero from the constructor; not traced */
+
+  public:
     Registry00f516f0 *registry; /* +0x1f8: the array this object is entered in, or null */
-    void *unknown200;           /* +0x200: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x208: a counted reference */
-    void *unknown210;                       /* +0x210: null from the constructor; not traced */
-    void *unknown218;                       /* +0x218: null from the constructor; not traced */
+    Base016b4560 *maker;        /* +0x200: the object whose slot 5 made it (FUN_012995f0) */
+    /* +0x208: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_012995f0); not traced */
+    void FUN_012964f0(Context016b4560 *context); /* derived name */
+
+  private:
+    void *unknown210; /* +0x210: null from the constructor; not traced */
+    void *unknown218; /* +0x218: null from the constructor; not traced */
     u8 unknown220[0x20];
     void *unknown240; /* +0x240: null from the constructor; not traced */
     u8 unknown248[0x18];

@@ -19,7 +19,11 @@ class TypeListener00cbc5a0 /* derived name */
     virtual void created(Object016b9108 *object); /* derived name */
 };
 
-struct Type00503fb0 {     /* derived name */
+struct Type00503fb0 { /* derived name */
+    /* FUN_00cb7840: reads the objects' table at +0x60 (Registry00cb8240's
+     * view of the type) */
+    ~Type00503fb0();
+
     Type00503fb0 *parent; /* +0x0 */
     /* +0x8: makes an object of the type under a name, null for a type that
      * cannot be made (FUN_00cbc5a0: `mov r13, [r13+8]; test r13, r13`, then
@@ -30,7 +34,8 @@ struct Type00503fb0 {     /* derived name */
     void (*destroy)(Object016b9108 *object);
     TypeListener00cbc5a0 *listener; /* +0x18 */
     Name name; /* +0x20: the type's name (FUN_00e73a30 hands its string to a script) */
-    unsigned char unknown24[8];
+    unsigned char unknown24[4];
+    int size; /* +0x28: printed as the type's size by the registry's listing (FUN_001b0570) */
     /* +0x2c: bit 1 set for a type whose objects are not copied (FUN_008a9440
      * and the script's "Clone", FUN_00e768a0, make none) */
     unsigned char flags;

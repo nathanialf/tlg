@@ -7,6 +7,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+
+class Base016b4560;     /* tlg_game_base016b4560.h */
+struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object016d4d28.h"
 
 /* derived names: the member at +0x1140 and +0x12b0 of Object016c1280: a
@@ -45,9 +48,17 @@ class Object016c1280 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1e0[0xc];
     int active1ec; /* +0x1ec: cleared by the destructor where it is set */
     u8 unknown1f0[0x8];
+
+  public:
     Registry00f516f0 *registry; /* +0x1f8: the array this object is entered in, or null */
-    void *unknown200;           /* +0x200: not traced */
-    AtomicRef0045c470<Object016b9108> held; /* +0x208: a counted reference */
+    Base016b4560 *maker;        /* +0x200: the object whose slot 5 made it (FUN_01084fb0) */
+    /* +0x208: a counted reference, the group of the context it was made in */
+    AtomicRef0045c470<Object016b9108> held;
+
+    /* called by its maker's slot 5 with the context (FUN_01084fb0); not traced */
+    void FUN_0107b510(Context016b4560 *context); /* derived name */
+
+  private:
     u8 unknown210[0xb0];
     OwnedBlock05943280 block2c0; /* +0x2c0 */
     u8 unknown2c8[0x58];

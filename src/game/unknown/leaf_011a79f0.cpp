@@ -4,6 +4,7 @@
 #include "tlg_game_object012ada80.h"
 #include "tlg_game_object016c1948.h"
 #include "tlg_game_owner00f707b0.h"
+#include "tlg_device_thunk.h"
 
 /* derived name: the pair of tables of Object016c1948 (the first, the type its
  * creator FUN_011915f0 takes) and of the class below (the second, FUN_011a74f0's) */
@@ -20,9 +21,41 @@ class Object016c1980 : public Base016b4560 /* derived name */
     Object016c1980(const Name &name) : Base016b4560(name) {}
 
     virtual ~Object016c1980();
-    virtual void slot5(Context016b4560 *context); /* derived name; FUN_011a7650, not traced */
+    virtual void slot5(Context016b4560 *context); /* derived name; FUN_011a7650 */
     virtual void slot6();                         /* derived name; FUN_00c1b350, not traced */
 };
+
+/* derived names: slot 5, the object of Object016c1948's type made for the
+ * context's component once under this object's name, as FUN_00fc5680 does
+ * for Object016c0180 (leaf_00fc5a20.cpp): looked up in the component's
+ * array, else made and entered there and given the array, this object, the
+ * context's group and the component; then run with an 'XAAS' context
+ * (FUN_01198010). */
+void Object016c1980::slot5(Context016b4560 *context)
+{
+    if (!context)
+        return;
+    Owner00f707b0 *owner = static_cast<Owner00f707b0 *>(context->component670);
+    void *group = context->group668;
+    Object016c1948 *object = static_cast<Object016c1948 *>(owner->object(name.index));
+    if (!object) {
+        Entry00f516f0 entry;
+        object = static_cast<Object016c1948 *>(
+            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ad5580.first)));
+        if (object) {
+            entry.object = object;
+            entry.name = name;
+            owner->registry.push(entry);
+            object->registry = &owner->registry;
+            object->maker = this;
+            object->held.set(group);
+            object->owner = AtomicRef0045c470<Object016b9108>(owner);
+        }
+    }
+    if (context->code == fourCharCode('X', 'A', 'A', 'S') && context->topTransform() &&
+        (context->mode4 == 2 || context->mode4 == 3))
+        object->FUN_01198010(context);
+}
 
 /* derived name: the complete destructor: every object of Object016c1948's
  * table is taken out of its owner's array, the owner held meanwhile by a

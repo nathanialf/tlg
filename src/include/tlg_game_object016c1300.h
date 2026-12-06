@@ -7,7 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
-#include "tlg_game_part00516350.h"
+#include "tlg_game_object016ab1d8.h"
 
 /* derived names: the class whose vtable is at 0x016c1300
  * (config/vtables.derived.base.txt, stored by FUN_0108d910), over
@@ -44,16 +44,16 @@ class Object016c1300 : public Object00c1b7f0, public Object013cd320 /* derived n
      * destructor stops with its own (it reads them at the same offsets) */
     Object016c1300 *linked208; /* derived name */
     u8 unknown210[0x8];
-    AtomicRef0045c470<Part00516350> node218; /* +0x218 */
-    AtomicRef0045c470<Part00516350> node220; /* +0x220 */
-    AtomicRef0045c470<Part00516350> node228; /* +0x228 */
-    AtomicRef0045c470<Part00516350> node230; /* +0x230 */
-    AtomicRef0045c470<Part00516350> node238; /* +0x238 */
-    AtomicRef0045c470<Part00516350> node240; /* +0x240 */
-    AtomicRef0045c470<Part00516350> node248; /* +0x248 */
-    AtomicRef0045c470<Part00516350> node250; /* +0x250 */
-    AtomicRef0045c470<Part00516350> node258; /* +0x258 */
-    AtomicRef0045c470<Part00516350> node260; /* +0x260 */
+    AtomicRef0045c470<Object016ab1d8> node218; /* +0x218 */
+    AtomicRef0045c470<Object016ab1d8> node220; /* +0x220 */
+    AtomicRef0045c470<Object016ab1d8> node228; /* +0x228 */
+    AtomicRef0045c470<Object016ab1d8> node230; /* +0x230 */
+    AtomicRef0045c470<Object016ab1d8> node238; /* +0x238 */
+    AtomicRef0045c470<Object016ab1d8> node240; /* +0x240 */
+    AtomicRef0045c470<Object016ab1d8> node248; /* +0x248 */
+    AtomicRef0045c470<Object016ab1d8> node250; /* +0x250 */
+    AtomicRef0045c470<Object016ab1d8> node258; /* +0x258 */
+    AtomicRef0045c470<Object016ab1d8> node260; /* +0x260 */
     u8 unknown268[0x150];
     OwnedBlock05943280 block3b8; /* +0x3b8 */
     u8 unknown3c0[0x10];

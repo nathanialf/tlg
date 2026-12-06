@@ -92,6 +92,8 @@ extern Name D_5821074;
 class Object016b0d90 : public Object016c79e0 /* derived name */
 {
   public:
+    virtual ~Object016b0d90();
+
     /* slots 5 to 7 are Object016b85e0's (0xc573b0, 0xc575d0, 0xc59010),
      * slots 8 and 9 Object016c79e0's (FUN_0092ac30, FUN_0092ac50) */
     virtual void slot10();          /* derived name; not traced */
@@ -158,6 +160,16 @@ void Object016b0d90::slot24(int value)
         }
     }
     FUN_00948040(D_5821074, name, Name());
+}
+
+/* derived name: the base-object destructor (D2, FUN_0137c320; FUN_0137c310,
+ * slot 0, the complete one, a jump to it; FUN_0137c3c0, slot 1, the
+ * deleting one): slot 24 with 1 (state 1, the node at +0x258 told, the name
+ * posted), then Object016c79e0's destructor (FUN_0092a190). The destructor
+ * is the class's key function, so this file emits the vtable. */
+Object016b0d90::~Object016b0d90()
+{
+    slot24(1);
 }
 
 /* derived names: slot 26 of the vtable at 0x16b0d90: flag bit 31 set; with

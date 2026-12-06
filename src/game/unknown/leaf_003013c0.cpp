@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016a8430.h"
-#include "tlg_game_part00516350.h"
+#include "tlg_game_object016ab1d8.h"
 
 void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
 
@@ -72,13 +72,13 @@ void FUN_003013c0(Object016a8430 *self)
         FUN_00516350(self->part668);
     const unsigned parts = self->parts628.size();
     for (unsigned i = 0; i < parts; ++i)
-        if (Part00516350 *part = self->parts628.at(i))
+        if (Object016ab1d8 *part = self->parts628.at(i))
             FUN_00516350(part);
     const unsigned held = self->parts670.size();
     for (unsigned i = 0; i < held; ++i) {
         if (self->parts670.at(i).get()) {
             FUN_00c57220(self->parts670.at(i).get());
-            if (Part00516350 *part = self->parts670.at(i).get())
+            if (Object016ab1d8 *part = self->parts670.at(i).get())
                 FUN_00516350(part);
         }
     }

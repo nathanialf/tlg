@@ -73,6 +73,26 @@ struct Treasures057c9390 { /* derived name: the game record's view here */
 
 extern Treasures057c9390 *D_57c9390;
 
+/* derived name: whether the treasure state's names at +0x50 hold the name,
+ * taken by value (the copy's `lock inc` before the state is read, then its
+ * release before the answer is tested: 0x883263 to 0x8832c3) */
+inline bool isEquipped(Name name) /* derived name */
+{
+    return D_57c9390->unknown108->treasure->unknown50.indexOf(name) >= 0;
+}
+
+/* the name handed to the treasure state (leaf_00a278a0.cpp) */
+void FUN_00a1c730(TreasureState00a27400 *state, unsigned name); /* derived name */
+
+/* derived name: the same with the name taken by value: the copy's `lock
+ * inc` before the state is read, its release after the call (0x8832cf,
+ * 0x8a1a27: ten of the eleven calls of FUN_00a1c730). Out of line
+ * (leaf_00a278a0.cpp), the link inlines it and the executable keeps no copy:
+ * its callers' units pass the copy's address, so no call after it is marked
+ * a tail call there (TailCallElim's escape walk, which the link does not
+ * run): FUN_00883240's slot 16 is a call and a return (0x88331e) */
+void handTreasureName(Name name); /* derived name */
+
 inline Treasure05827190 *TreasureTable05827190::findEquipped(Name name)
 {
     const Array05943280<Name> &equipped = D_57c9390->unknown108->treasure->unknown50;

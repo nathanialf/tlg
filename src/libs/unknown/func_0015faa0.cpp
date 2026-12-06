@@ -23,3 +23,15 @@ hknpBodyManager::hknpBodyManager(hknpWorld *world, hknpBody *userBodyBuffer, int
     peakBodyId = 0;
     numBodies98 = 1;
 }
+
+hknpBodyManager::~hknpBodyManager()
+{
+    world = HK_NULL;
+    for (int bodyId = getNextBody(0); bodyId != -1; bodyId = getNextBody(bodyId)) {
+        FUN_00160660(bodyId);
+    }
+    if (!storageIsExternal) {
+        FUN_0000bc00(*D_16dc070->temp58, bodies.data);
+    }
+    fieldMap.FUN_00199880();
+}

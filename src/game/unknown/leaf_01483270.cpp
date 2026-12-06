@@ -29,3 +29,23 @@ class Object016d75d0 /* derived name */
  * released. FUN_01483300, slot 1, is the deleting one. The destructor is the
  * class's key function, so this file emits the vtable. */
 Object016d75d0::~Object016d75d0() {}
+
+/* derived names: the class whose vtable is at 0x16d7690
+ * (config/vtables.derived.base.txt, stored by FUN_012564c0 FUN_01483140),
+ * over Object016d75d0: its destructor stores its own vtable, releases the
+ * counted reference at +0x20, then stores the base's and releases the
+ * base's. The rest is not traced. */
+class Object016d7690 : public Object016d75d0 /* derived name */
+{
+  public:
+    virtual ~Object016d7690();
+
+  private:
+    u8 unknown18[0x8];
+    Ref00503fb0<Object016b9108> held20; /* +0x20: released by the destructor */
+};
+
+/* derived name: FUN_01483140, the base-object destructor (D2): the body is
+ * empty; the reference is released, then the base's destructor in line;
+ * FUN_01483120, slot 1, is the deleting one */
+Object016d7690::~Object016d7690() {}

@@ -3,7 +3,8 @@
  * the build's -nostdlibinc hides the host's headers): std::min and std::max
  * (C++11 25.4.7), which return a reference to one of their arguments, so a
  * bound that is not a variable is a temporary whose address the select
- * takes (FUN_013c99b0). */
+ * takes (FUN_013c99b0); std::max_element (C++11 25.4.7), the first of
+ * the largest elements, `last` for an empty range (FUN_008f3ab0). */
 #ifndef TLG_ALGORITHM
 #define TLG_ALGORITHM
 
@@ -17,6 +18,18 @@ template <class T> inline const T &min(const T &a, const T &b)
 template <class T> inline const T &max(const T &a, const T &b)
 {
     return a < b ? b : a;
+}
+
+template <class ForwardIterator>
+inline ForwardIterator max_element(ForwardIterator first, ForwardIterator last)
+{
+    if (first != last) {
+        ForwardIterator i = first;
+        while (++i != last)
+            if (*first < *i)
+                first = i;
+    }
+    return first;
 }
 } // namespace std
 

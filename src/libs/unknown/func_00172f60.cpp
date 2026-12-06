@@ -123,7 +123,8 @@ void FUN_00172c70(hknpWorldContextPool::Context *context, const Shared00172c70 *
 /* derived name: the keys of a shape within a box, the box first made the
  * whole space, gathered by the shape's slot 25 and sorted, each step timed
  * when its timer is on; the number of keys. */
-// NONMATCHING: 60 of 160 (size 584 against 604); the sort (explicitStackQuickSort) and the
+// NONMATCHING: 60 of 160 (size 587 against 604; 584 before round 825D assigned the sort's pivot
+// and tested the meeting as j >= i, as 0xc4990 has it); the sort (explicitStackQuickSort) and the
 // timers' arithmetic are the base's (the ticks' helper takes the reading as a parameter, so
 // InstCombine's complexity rule keeps `start > now` with its operands, cmp start, now; a
 // helper reading the counter itself has an argument against an instruction and swaps them).

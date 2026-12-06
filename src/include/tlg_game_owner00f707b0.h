@@ -8,17 +8,117 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00c1b7f0.h"
 
-/* derived names: an object of the root class with an array of counted
+/* derived names: a component (the one a group's node gives the context of
+ * slot 5, Context016b4560::component670) with an array of counted
  * references at +0xc0 (the block at +0xc0, the count at +0xc8) to the
- * objects it owns */
-class Owner00f707b0 : public Object016b9108 /* derived name */
+ * objects it owns, and after it the array of the objects made for it under
+ * their makers' names (FUN_00fc5680: `lea rbx, [r12+0xd8]` handed to the
+ * push FUN_00f516f0) */
+/* derived names: the values of a rate, 0x1c bytes, value-initialised by
+ * the rate's constructor (FUN_010e9860: the 0x1c bytes cleared in one
+ * piece, two overlapping 16-byte stores, before the rate is started) */
+struct RateValues00f707b0 { /* derived name */
+    int unknown0;           /* +0x0 */
+    int unknown4;           /* +0x4 */
+    int active;             /* +0x8 */
+    int unknownc;           /* +0xc */
+    int unknown10;          /* +0x10 */
+    float period;           /* +0x14 */
+    float rate;             /* +0x18 */
+};
+
+/* derived names: a rate the owner keeps under a name, 0x24 bytes
+ * (FUN_010e9860: `mov edi, 0x24` before operator new; the values cleared,
+ * the Name copied to +0x1c and the int at +0x20 cleared, then the rate
+ * started: 1 at +0x8, 0 at +0x10, 1/30 and 30.0f at +0x14 and +0x18, the
+ * stores a found rate gets too) */
+struct Rate00f707b0 { /* derived name */
+
+    explicit Rate00f707b0(const Name &name) : values(), name(name), unknown20(0)
+    {
+        start();
+    }
+
+    void start() /* derived name */
+    {
+        values.active = 1;
+        values.unknown10 = 0;
+        values.period = 1.0f / 30.0f;
+        values.rate = 30.0f;
+    }
+
+    RateValues00f707b0 values; /* +0x0 */
+    Name name;                 /* +0x1c */
+    int unknown20;             /* +0x20 */
+};
+
+/* derived names: what the owner's pointer at +0x188 points to: two ints
+ * at +0xaf28 and +0xaf2c (FUN_010e9860 tests the first and sets the second);
+ * the rest is not traced */
+struct Waiter010e9860 { /* derived name */
+    u8 unknown0[0xaf28];
+    int unknownaf28; /* +0xaf28 */
+    int unknownaf2c; /* +0xaf2c */
+};
+
+class Owner00f707b0 : public Component00503fb0 /* derived name */
 {
   private:
-    u8 unknown24[0x9c];
+    u8 unknown8c[0x24];
 
   public:
+    int unknownb0; /* +0xb0: tested by FUN_010e9860 */
+
+  private:
+    u8 unknownb4[0x4];
+
+  public:
+    void *unknownb8;                                 /* +0xb8 */
     Array05943280<Ref00503fb0<Object016b9108>> held; /* +0xc0 */
+    Registry00f516f0 registry;                       /* +0xd8 */
+
+    /* the object made for it under `name`, or null (owner00f707b0.cpp) */
+    Object00c1b7f0 *object(unsigned name) const; /* derived name */
+
+    /* the rate kept under `name`, or null (the count read signed:
+     * `movsxd rcx, [rax+0x178]; test rcx, rcx; jle` at 0x10e9fa1) */
+    Rate00f707b0 *findRate(const Name &name) const /* derived name */
+    {
+        const int count = rates.size();
+        for (int i = 0; i < count; ++i)
+            if (rates.at(i)->name == name)
+                return rates.at(i);
+        return 0;
+    }
+
+    /* the same, or the default rate at +0x148 */
+    const Rate00f707b0 *rateOf(const Name &name) const /* derived name */
+    {
+        const Rate00f707b0 *found = findRate(name);
+        if (!found)
+            found = &defaultRate;
+        return found;
+    }
+
+    /* the rate under the name started, made and appended when there is none */
+    void startRate(Name name) /* derived name */
+    {
+        Rate00f707b0 *rate = findRate(name);
+        if (rate)
+            rate->start();
+        else
+            rates.push(new Rate00f707b0(name));
+    }
+
+  private:
+    u8 unknownf0[0x58];
+    Rate00f707b0 defaultRate; /* +0x148 */
+
+  public:
+    Array05943280<Rate00f707b0 *> rates; /* +0x170 */
+    Waiter010e9860 *unknown188;          /* +0x188 */
 };
 
 #endif
