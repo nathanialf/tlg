@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_game_memory.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_settings05a8e0e0.h"
 #include "tlg_types.h"
@@ -35,7 +36,9 @@ struct Object00f00860 { /* derived name */
     s32 lock; /* +0x18 */
     u8 unknown1c[0x1c];
     u8 written; /* +0x38: set once bytes have been written */
-    u8 unknown39[0xf];
+    u8 unknown39;
+    u8 unknown3a; /* +0x3a */
+    u8 unknown3b[0xd];
     u64 unknown48;         /* +0x48 */
     Block00f01cb0 *blocks; /* +0x50 */
     u8 blockCount;         /* +0x58 */
@@ -203,6 +206,93 @@ u32 FUN_00f01cb0(Object00f00860 *object, u64 count) /* derived name */
     return taken;
 }
 
+/* derived name: what FUN_00f01b30 fills in (0x40 bytes): the stream as its
+ * reader finds it some bytes ahead of the read place */
+struct State00f00ae0 { /* derived name */
+    u8 drained;        /* +0x0: nothing queued, the stream idle and its +0x3a set */
+    u8 ended;          /* +0x1: nothing to read, the stream idle and its +0x3a set */
+    u8 *data;          /* +0x8: the place read */
+    u64 queued;        /* +0x10: what is queued past the place */
+    u64 room;          /* +0x18: the bytes readable in one run there */
+    u32 requestOffset; /* +0x20: the place in the request read */
+    u64 requestSize;   /* +0x28: the request read's size */
+    u64 unknown30;     /* +0x30: the request's +0x10 */
+    void *unknown38;   /* +0x38: the request's +0x18 */
+};
+
+/* derived name: the stream is idle with its +0x3a set and `count` is 0 */
+static inline bool finished(const Object00f00860 *object, u64 count) /* derived name */
+{
+    if (count)
+        return false;
+    if (object->active)
+        return false;
+    return object->unknown3a != 0;
+}
+
+/* derived name: the stream's state `ahead` bytes past its read place: the
+ * blocks walked from the read place on locals, the run readable there (cut
+ * to the request read's end), the request read; FUN_00f01270 run while the
+ * stream is active */
+// NONMATCHING: 377 bytes for 377, 99/121, blocks and order equal but the zeros of the two joins:
+// the base clears the room before the request's +0x18 in the short arm and holds the request
+// offset's zero (edx) across the request test, the build the +0x18's (esi); the loop keeps the
+// block's size in rdx for the base's rbp. The joins' order follows the locals' declaration order
+// (declared data, +0x18, room, offset the arms are the base's with other registers, 379 bytes).
+// Four compiles
+void FUN_00f01b30(Object00f00860 *object, u32 ahead, State00f00ae0 *state) /* derived name */
+{
+    if (state)
+        clearMemory(state, sizeof(State00f00ae0));
+    u8 *data = 0;
+    u64 room = 0;
+    u32 requestOffset = 0;
+    u64 requestSize = 0;
+    u64 unknown30 = 0;
+    void *unknown38 = 0;
+    const u64 capacity = object->capacity;
+    if (capacity > ahead) {
+        u32 offset = object->readOffset;
+        const Block00f01cb0 *blocks = object->blocks;
+        u32 index = object->readBlock;
+        for (u32 done = 0; done < ahead;) {
+            const u64 size = blocks[index].size;
+            const u32 step = smaller(ahead - done, size - offset);
+            offset += step;
+            if (size <= offset) {
+                offset = 0;
+                index = (index + 1) % object->blockCount;
+            }
+            done += step;
+        }
+        u32 run = smaller(capacity - ahead, blocks[index].size - offset);
+        data = blocks[index].data + offset;
+        if (object->requestCount) {
+            const Request00f01cb0 *request = &object->requests[object->requestRead];
+            requestOffset = object->requestOffset;
+            requestSize = request->size;
+            unknown30 = request->unknown10;
+            run = smaller(run, requestSize - requestOffset);
+            unknown38 = request->unknown18;
+        }
+        room = run;
+    }
+    if (state) {
+        const u64 queued = object->queued;
+        state->drained = finished(object, queued);
+        state->ended = finished(object, capacity);
+        state->data = data;
+        state->queued = queued - ahead;
+        state->room = room;
+        state->requestOffset = requestOffset;
+        state->requestSize = requestSize;
+        state->unknown30 = unknown30;
+        state->unknown38 = unknown38;
+    }
+    if (object->active)
+        FUN_00f01270(object);
+}
+
 /* derived name: FUN_00f01270's result on the object under its lock; -7
  * without an object */
 int FUN_00f00860(Object00f00860 *object) /* derived name */
@@ -215,12 +305,9 @@ int FUN_00f00860(Object00f00860 *object) /* derived name */
     return result;
 }
 
-void FUN_00f01b30(Object00f00860 *object, int unknown1,
-                  void *unknown2); /* derived name; not traced */
-
 /* derived name: FUN_00f01b30 on the object with 0 and the argument, under
  * its lock; 0, -7 without an object */
-int FUN_00f00bf0(Object00f00860 *object, void *unknown1) /* derived name */
+int FUN_00f00bf0(Object00f00860 *object, State00f00ae0 *unknown1) /* derived name */
 {
     if (!object)
         return -7;
@@ -229,13 +316,6 @@ int FUN_00f00bf0(Object00f00860 *object, void *unknown1) /* derived name */
     sndxSpinUnlock(&object->lock);
     return 0;
 }
-
-/* derived name: what FUN_00f01b30 fills in (0x40 bytes) */
-struct State00f00ae0 { /* derived name */
-    u8 unknown0[0x10];
-    u64 unknown10; /* +0x10 */
-    u8 unknown18[0x28];
-};
 
 /* derived name: the object's state taken by FUN_00f01b30 under its lock,
  * its word at +0x10 given back when there is a place for it; 0, -7 without
@@ -251,7 +331,7 @@ int FUN_00f00ae0(Object00f00860 *object, u64 *value) /* derived name */
     FUN_00f01b30(object, 0, &state);
     sndxSpinUnlock(&object->lock);
     if (value)
-        *value = state.unknown10;
+        *value = state.queued;
     return 0;
 }
 

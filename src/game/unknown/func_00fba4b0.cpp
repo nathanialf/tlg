@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3ef8.h"
+#include "tlg_game_object016ca768.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -271,4 +272,29 @@ void FUN_00fab2b0(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
         flatten(from, VECTOR_Z);
         flatten(to, VECTOR_Z);
     }
+}
+
+/* FUN_013e30b0: the base's fields, the three arrays, the vectors and the
+ * blend, the part at +0x1d0 with the model, the array at +0x220 with room
+ * for four, then the pool made and its bit 1 of +0x100 cleared */
+// NONMATCHING: 883 bytes against 883, 156/171 in a module with currentHeapIndex() (a call alone); the two lane copies of the part at +0x1d0: the base reads each half of VECTOR_W right before its two stores (`mov rax, [W]; mov [rbx+0x1e0], eax; shr rax, 0x20; mov [rbx+0x1e4], eax; mov rax, [W+8]; ...`, twice), the build reads both halves first; a copy lane by lane with no temporary gives four 32-bit loads
+Object016ca568::Object016ca568(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                               void *unknown50)
+    : Object016d3ef8(model, owner, name, unknown50), unknownd0(_mm_setzero_ps()),
+      unknowne0(VECTOR_W.v), unknown1b0(_mm_setzero_ps()), part1d0(model), array220(4),
+      unknown240(_mm_setzero_ps()), unknown250(_mm_setzero_ps())
+{
+    FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
+    pool.get()->unknown100 &= ~2u;
+}
+
+/* FUN_013e34f0: the base's fields, the three arrays, the limits and the
+ * blend, the part at +0x200 with the model, the array at +0x230 with room
+ * for three, then the pool made and its bit 1 of +0x100 cleared */
+Object016ca768::Object016ca768(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                               void *unknown50)
+    : Object016d3ef8(model, owner, name, unknown50), part200(model), values230(3)
+{
+    FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
+    pool.get()->unknown100 &= ~2u;
 }

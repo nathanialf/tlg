@@ -109,6 +109,25 @@ inline T *compareAndSwap(T **value, T *expected, T *replacement) /* derived name
     return expected;
 }
 
+/* the same for a 64-bit word, the old value handed back as the integer it
+ * is: a counted reference's set exchanges its pointer through this one and
+ * compares the integers (AtomicRef0045c470::set). The bytes that show it:
+ * 0x1430dfa reads a reference as its own type, tests it and sets it when
+ * empty; the first exchange there expects the known zero and its compare is
+ * folded with it (`xor eax, eax; lock cmpxchg; sete al; je; test al, al;
+ * jne`, 0x1430e17) while the old pointer the counts take after the loop
+ * stays the register read before the test (`cmp rcx, rbx`, 0x1430e46). A
+ * pointer compare keeps the exchange's result against that register
+ * (`cmove rax, rdx; jmp` to the loop's `cmp rax, rbx`); the 365 matched
+ * functions holding a 64-bit exchange compile the same either way (round
+ * 918B) */
+inline s64 compareAndSwap64(s64 *value, s64 expected, s64 replacement) /* derived name */
+{
+    __atomic_compare_exchange_n(value, &expected, replacement, false, __ATOMIC_RELAXED,
+                                __ATOMIC_RELAXED);
+    return expected;
+}
+
 /* the same without ordering, for the count of a counted object (the
  * exchange that marks it released: see dropReference) */
 inline int compareAndSwapRelaxed(int *value, int expected, int replacement) /* derived name */
@@ -407,7 +426,8 @@ template <class T> class AtomicRef0045c470 /* derived name */
         Counted00c14bc0 *old;
         do
             old = object;
-        while (compareAndSwap<Counted00c14bc0>(&object, old, static_cast<T *>(replacement)) != old);
+        while (compareAndSwap64((s64 *)&object, s64(old), s64(static_cast<T *>(replacement))) !=
+               s64(old));
         exchanged(old, static_cast<T *>(replacement));
     }
 

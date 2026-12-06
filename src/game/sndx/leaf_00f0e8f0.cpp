@@ -46,10 +46,34 @@ extern "C" int sceAudioOutSetMixLevelPadSpk(int handle, int level);
 extern "C" int sceAudioOutOutput(int handle, const void *samples);
 extern "C" int sceAudioOutClose(int handle);
 
+extern "C" int sceAudioOutGetPortState(int handle, struct PortState00f0eab0 *state);
+extern "C" int sceAudioOutOutputs(struct OutputParam00f0eab0 *params, u32 count);
+
 /* derived names: a port of the audio output, 12 bytes */
 struct Port05aa21f8 { /* derived name */
-    s32 handle;       /* +0x0: negative while it is not open */
-    u8 unknown4[0x8];
+    s32 state;        /* +0x0: 2 idle, 3 while the thread outputs to it */
+    u8 unknown4[0x4];
+    s32 handle; /* +0x8: negative while it is not open */
+};
+
+/* derived names: an output of the audio output, 32 bytes */
+struct Output05aa21f8 { /* derived name */
+    s32 id;             /* +0x0 */
+    u8 unknown4[0x14];
+    float *samples; /* +0x18: where its next block is mixed */
+};
+
+/* derived names: a port's state as sceAudioOutGetPortState fills it, 32 bytes */
+struct PortState00f0eab0 { /* derived name */
+    u16 output;            /* +0x0 */
+    u8 channels;           /* +0x2 */
+    u8 unknown3[0x1d];
+};
+
+/* derived names: a port and its block, as sceAudioOutOutputs takes them */
+struct OutputParam00f0eab0 { /* derived name */
+    s32 handle;              /* +0x0 */
+    const void *samples;     /* +0x8 */
 };
 
 /* derived names: the audio output's state (0x258 bytes at 0x5aa21f8, cleared
@@ -58,17 +82,30 @@ struct AudioOut05aa21f8 {   /* derived name */
     Thread05a8e0f8 thread;  /* +0x0 */
     u32 length;             /* +0x50: the samples of one output */
     float padSpeakerVolume; /* +0x54 */
-    u8 unknown58[0x4];
-    u8 portCount; /* +0x5c */
-    u8 unknown5d[0x3];
+    u8 unknown58;
+    u8 mainChannels; /* +0x59: as the main port's state tells them */
+    u8 unknown5a[0x2];
+    u8 portCount;      /* +0x5c */
+    u8 extraConnected; /* +0x5d: the extra port's state names an output */
+    u8 unknown5e[0x2];
     u8 hasExtraPort; /* +0x60 */
-    u8 unknown61[0xb];
-    Port05aa21f8 ports[11]; /* +0x6c */
-    s32 extraPort;          /* +0xf0: its handle */
-    u8 unknownf4[0x164];
+    u8 unknown61[0x3];
+    Port05aa21f8 ports[11]; /* +0x64 */
+    u8 unknowne8[0x8];
+    s32 extraPort; /* +0xf0: its handle */
+    u8 unknownf4[0x4];
+    Output05aa21f8 outputs[11]; /* +0xf8 */
 };
 
 extern AudioOut05aa21f8 D_5aa21f8; /* derived name */
+
+/* derived name: the outputs' blocks, two for each (one mixed while the other
+ * plays), 0x2000 bytes each */
+extern float D_5aa2480[11][2][0x800]; /* derived name */
+extern const char D_15c4d36[];        /* "Unknown audio out output ID (%d)\n" */
+extern const char D_15c4d86[];        /* "Error: sceAudioOutOutputs() %0x,%d\n" */
+
+void FUN_00ecbf40(Output05aa21f8 *outputs); /* derived name; 0xecbf40, not traced */
 
 /* derived name: the audio output's state: 0 down, 1 starting, 2 up, 3
  * shutting down */
@@ -204,4 +241,86 @@ void FUN_00f0e5d0() /* derived name */
             break;
         }
     }
+}
+
+/* derived name: the place of an output id among the outputs through `index`;
+ * line 120 reports an id that is none */
+static inline int findOutput(int id, u32 *index) /* derived name */
+{
+    for (u32 i = 0; i < D_5aa21f8.portCount; ++i) {
+        if (D_5aa21f8.outputs[i].id == id) {
+            *index = i;
+            return 0;
+        }
+    }
+    return FUN_00f0e810(-7, 0, 120, D_15c4d36, id);
+}
+
+/* derived name: the handle of an output id's port, -1 when there is none */
+static inline int outputPort(int id) /* derived name */
+{
+    u32 index;
+    if (findOutput(id, &index) < 0)
+        return -1;
+    return D_5aa21f8.ports[index].handle;
+}
+
+/* derived name: the audio output's thread: until it is told to quit, the
+ * ports' states asked, the outputs mixed into the block that is not playing
+ * (FUN_00ecbf40) and every idle port's block put out in one call; line 378
+ * reports a failed output once, then again after 1000 more. The main port's
+ * channels are read from the extra port's state, as the base reads them
+ * (0xf0eb9a) */
+// NONMATCHING: 1140 bytes for 720; the frame (params, the two states) and every block's code are
+// the base's, but the unit pipeline's LoopUnswitch (D92's rule: a branch on a whole invariant
+// condition) copies the loop on `mainPort >= 0`, and the base keeps one loop with the test inside
+// (0xf0eb86). The loop's size is about 62 of the 100 (20 blocks), so the size test does not refuse
+// it; the pass's budget shared over the compile (cookbook 830) would. Two compiles
+void *FUN_00f0eab0(void *argument) /* derived name */
+{
+    Thread05a8e0f8 *thread = static_cast<Thread05a8e0f8 *>(argument);
+    OutputParam00f0eab0 params[11];
+    PortState00f0eab0 mainState;
+    PortState00f0eab0 extraState;
+    const int mainPort = outputPort(0);
+    const int extraPort = D_5aa21f8.hasExtraPort ? D_5aa21f8.extraPort : -1;
+    u32 flip = 0;
+    int quiet = 0;
+    while (!thread->quit) {
+        if (mainPort >= 0) {
+            sceAudioOutGetPortState(mainPort, &mainState);
+            D_5aa21f8.mainChannels = extraState.channels;
+        }
+        if (extraPort >= 0) {
+            sceAudioOutGetPortState(extraPort, &extraState);
+            D_5aa21f8.extraConnected = extraState.output != 0;
+        }
+        for (u32 i = 0; i < D_5aa21f8.portCount; ++i)
+            D_5aa21f8.outputs[i].samples = D_5aa2480[i][flip];
+        FUN_00ecbf40(D_5aa21f8.outputs);
+        u32 count = 0;
+        for (u32 i = 0; i < D_5aa21f8.portCount; ++i) {
+            if (sndxCompareAndSwap(&D_5aa21f8.ports[i].state, 2, 3) == 2) {
+                params[count].handle = D_5aa21f8.ports[i].handle;
+                params[count].samples = D_5aa2480[i][flip];
+                ++count;
+            }
+        }
+        const int result = sceAudioOutOutputs(params, count);
+        if (result < 0) {
+            if (quiet == 0) {
+                FUN_00f0e810(result, 0, 378, D_15c4d86, result, count);
+                quiet = 1000;
+            } else {
+                --quiet;
+            }
+            sceKernelUsleep(99);
+        } else {
+            quiet = 0;
+        }
+        for (u32 i = 0; i < D_5aa21f8.portCount; ++i)
+            sndxCompareAndSwap(&D_5aa21f8.ports[i].state, 3, 2);
+        flip ^= 1;
+    }
+    return 0;
 }

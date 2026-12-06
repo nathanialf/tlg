@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_commandbuffer.h"
+#include "tlg_game_group0132a670.h"
 #include "tlg_types.h"
 
 /* derived names throughout: the setters of the shader resources the constant
@@ -13,47 +14,6 @@
  * copies the retired slots forward); a group whose slot is cleared while
  * retired slots remain gets a new block too. The masks say which slots are
  * set; a slot set or cleared that the bound mask holds marks the stage. */
-
-/* 16 bytes of a resource descriptor, copied as one 128-bit value (`mov rax,
- * [src]; mov rdx, [src+8]`, the high half stored first) */
-typedef unsigned __int128 Descriptor0132a670; /* derived name */
-
-/* a texture's 32 bytes, or a buffer's 16 and 16 zero bytes */
-struct Resource0132a670 { /* derived name */
-    Descriptor0132a670 first;
-    Descriptor0132a670 second;
-};
-
-template <class T> struct Group0132a670 { /* derived name */
-    u16 bits;                             /* +0x0: the slots set, bit 15 the group's first */
-    u16 previousBits;                     /* +0x2 */
-    u8 pad4[4];
-    T *current;  /* +0x8 */
-    T *previous; /* +0x10 */
-
-    void set(u16 bit)
-    {
-        bits |= bit;
-    }
-
-    /* keeps the slots of the mask; whether retired slots remain */
-    bool keep(u16 mask)
-    {
-        bits &= mask;
-        previousBits &= mask;
-        return previousBits != 0;
-    }
-
-    void retire(u16 bit)
-    {
-        if (!previous && (bits & bit)) {
-            previousBits = bits;
-            previous = current;
-            current = 0;
-            bits = 0;
-        }
-    }
-};
 
 struct Stage0132a670 { /* derived name */
     u8 pad0[0x8];

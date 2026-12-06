@@ -5,9 +5,13 @@
 #define TLG_GAME_OBJECT016CA768_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_game_object016d6b08.h"
+#include "tlg_game_rotation.h"
+#include "tlg_game_vector.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
 
 /* derived names: the kinds of pool the classes below refer to; nothing of
@@ -18,6 +22,119 @@ class Pool016ca768 : public Object016a76f8 /* derived name */
 
 class Pool016cab48 : public Object016a76f8 /* derived name */
 {
+};
+
+/* derived names: a block the two classes below hold alike, at +0x110 of the
+ * first and +0x160 of the second, as their constructors FUN_013e30b0 and
+ * FUN_013e34f0 build it: a zero vector and an int, 1.0f, the int 1, two zero
+ * vectors (one 32-byte clear with the word at +0x4c stored before it), two
+ * w axes (the including unit's own copy of VECTOR_W) and 1.0f. The update
+ * that fills it (0xfb1718 to 0xfb1796, 0xfb7d53 to 0xfb7dd4) stores the
+ * vectors aligned. The rest is not traced. */
+struct FadeBlend016ca568 { /* derived name */
+
+    FadeBlend016ca568()
+        : unknown0(_mm_setzero_ps()), unknown10(0), unknown14(1.0f), unknown18(1),
+          unknown20(_mm_setzero_ps()), unknown30(_mm_setzero_ps()), unknown4c(0),
+          unknown60(VECTOR_W.v), unknown70(VECTOR_W.v), unknown80(1.0f)
+    {
+    }
+
+    Vec4 unknown0;   /* +0x0 */
+    int unknown10;   /* +0x10 */
+    float unknown14; /* +0x14 */
+    int unknown18;   /* +0x18 */
+    Vec4 unknown20;  /* +0x20 */
+    Vec4 unknown30;  /* +0x30 */
+    u8 unknown40[0xc];
+    int unknown4c; /* +0x4c */
+    u8 unknown50[0x10];
+    Vec4 unknown60;  /* +0x60 */
+    Vec4 unknown70;  /* +0x70 */
+    float unknown80; /* +0x80 */
+};
+
+/* derived names: the class whose vtable is at 0x16bff20
+ * (config/vtables.derived.base.txt), the member at +0x1d0 of Object016ca568:
+ * four slots (an empty destructor, slot 2 FUN_00faf970, an empty slot 3),
+ * the model, two vectors built lane by lane from the w axis (each half read
+ * before its two stores), four zero floats
+ * (one unaligned 16-byte clear) and 1.0f. The rest is not traced. */
+class Object016bff20 /* derived name */
+{
+  public:
+    Object016bff20(FadeModel013d4610 *model) : model(model)
+    {
+        setLanes(unknown10, VECTOR_W);
+        setLanes(unknown20, VECTOR_W);
+        unknown30 = 0.0f;
+        unknown34 = 0.0f;
+        unknown38 = 0.0f;
+        unknown3c = 0.0f;
+        unknown40 = 1.0f;
+    }
+
+    virtual ~Object016bff20() {}
+
+    virtual void slot2(); /* derived name: FUN_00faf970, not written */
+
+    virtual void slot3() {} /* derived name */
+
+    FadeModel013d4610 *model; /* +0x8 */
+    Vec4 unknown10;           /* +0x10 */
+    Vec4 unknown20;           /* +0x20 */
+    float unknown30;          /* +0x30 */
+    float unknown34;          /* +0x34 */
+    float unknown38;          /* +0x38 */
+    float unknown3c;          /* +0x3c */
+    float unknown40;          /* +0x40 */
+};
+
+/* derived names: the class whose vtable is at 0x16c0040
+ * (config/vtables.derived.base.txt), the member at +0x200 of Object016ca768:
+ * four slots (an empty destructor, slot 2 FUN_00fb5e30, an empty slot 3),
+ * the model, four ints of -1 (two 8-byte stores) and the int 4. The rest is
+ * not traced. */
+class Object016c0040 /* derived name */
+{
+  public:
+    Object016c0040(FadeModel013d4610 *model) : model(model)
+    {
+        for (int i = 0; i < 4; ++i)
+            unknown10[i] = -1;
+        unknown20 = 4;
+    }
+
+    virtual ~Object016c0040() {}
+
+    virtual void slot2(); /* derived name: FUN_00fb5e30, not written */
+
+    virtual void slot3() {} /* derived name */
+
+    FadeModel013d4610 *model; /* +0x8 */
+    int unknown10[4];         /* +0x10 */
+    int unknown20;            /* +0x20 */
+};
+
+/* derived names: the limits at +0xf0 of Object016ca768, as its constructor
+ * builds them: a zero vector, a vector set lane by lane from the w axis, two
+ * rows of -45, 45, 0, 1 (one 32-byte store of eight floats; the update
+ * stores each row aligned, 0xfb8885) and 45.0f. The rest is not traced. */
+struct FadeLimits016ca768 { /* derived name */
+
+    FadeLimits016ca768() : unknown0(_mm_setzero_ps())
+    {
+        setLanes(unknown10, VECTOR_W);
+        unknown20.set(-45.0f, 45.0f, 0.0f, 1.0f);
+        unknown30.set(-45.0f, 45.0f, 0.0f, 1.0f);
+        unknown40 = 45.0f;
+    }
+
+    Vec4 unknown0;     /* +0x0 */
+    Vec4 unknown10;    /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    float unknown40;   /* +0x40 */
 };
 
 /* derived names: the class whose vtable is at 0x16ca768
@@ -34,16 +151,25 @@ class Pool016cab48 : public Object016a76f8 /* derived name */
 class Object016ca768 : public Object016d3ef8 /* derived name */
 {
   public:
+    /* FUN_013e34f0 (func_00fba4b0.cpp, the unit whose VECTOR_W it reads):
+     * the arguments are the base's */
+    Object016ca768(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50);
     virtual ~Object016ca768();
 
   private:
     u8 unknown70[0x8];
-    Array05943280<u8> array78; /* +0x78 */
-    Array05943280<u8> array90; /* +0x90 */
-    Array05943280<u8> arraya8; /* +0xa8 */
-    u8 unknownc0[0x168];
+    Array01343a80<u8> array78; /* +0x78 */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x30];
+    FadeLimits016ca768 limitsf0; /* +0xf0 */
+    u8 unknown140[0x20];
+    FadeBlend016ca568 blend160; /* +0x160 */
+    u8 unknown1f0[0x10];
+    Object016c0040 part200;             /* +0x200 */
     PoolRef01343090<Pool016ca768> pool; /* +0x228 */
-    Array05943280<u32> values230;       /* +0x230 */
+    Array01343a80<u32> values230;       /* +0x230 */
 };
 
 /* derived names: the same form over Object016d6b08, its vtable at 0x16cab48
@@ -124,6 +250,10 @@ class Object016ca8b0 : public Object016d6b08 /* derived name */
 class Object016ca568 : public Object016d3ef8 /* derived name */
 {
   public:
+    /* FUN_013e30b0 (func_00fba4b0.cpp, the unit whose VECTOR_W it reads):
+     * the arguments are the base's */
+    Object016ca568(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50);
     virtual ~Object016ca568();
     /* derived name: FUN_013e1e70 (leaf_013e1e70.cpp): the base's slot 2, then the
      * vectors at +0x240 and +0x250 cleared and the int at +0x260 set to 1 */
@@ -131,11 +261,19 @@ class Object016ca568 : public Object016d3ef8 /* derived name */
 
   private:
     u8 unknown70[0x8];
-    Array05943280<u8> array78; /* +0x78 */
-    Array05943280<u8> array90; /* +0x90 */
-    Array05943280<u8> arraya8; /* +0xa8 */
-    u8 unknownc0[0x160];
-    Array05943280<u8> array220;         /* +0x220 */
+    Array01343a80<u8> array78; /* +0x78 */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x10];
+    Vec4 unknownd0; /* +0xd0: zero from the constructor */
+    Vec4 unknowne0; /* +0xe0: the w axis from the constructor */
+    u8 unknownf0[0x20];
+    FadeBlend016ca568 blend110; /* +0x110 */
+    u8 unknown1a0[0x10];
+    Vec4 unknown1b0; /* +0x1b0: zero from the constructor */
+    u8 unknown1c0[0x10];
+    Object016bff20 part1d0;             /* +0x1d0 */
+    Array01343a80<u32> array220;        /* +0x220: room for four from the constructor */
     PoolRef01343090<Pool016ca568> pool; /* +0x238 */
     Vec4 unknown240;                    /* +0x240 */
     Vec4 unknown250;                    /* +0x250 */

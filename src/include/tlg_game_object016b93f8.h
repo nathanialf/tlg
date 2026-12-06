@@ -22,6 +22,7 @@
 class Object016b93f8 /* derived name */
 {
   public:
+    Object016b93f8(); /* 0xcd7ee0, not written; its row named after it (D15) */
     virtual ~Object016b93f8();
 
   private:

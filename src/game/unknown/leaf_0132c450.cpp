@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_group0132a670.h"
 #include "tlg_types.h"
 
 /* derived names: six entries of the table of function pointers at 0x16c5590
@@ -76,22 +77,10 @@ struct Record0132c450 {        /* derived name */
     u32 *userData; /* +0x18 */
 };
 
-/* derived name: the 24-byte entries FUN_0132b6d0 walks (two 16-bit masks at
- * +0x0 and +0x2, pointers at +0x8 and +0x10) */
-struct Block0132b6d0 {
-    u16 unknown0;
-    u16 unknown2;
-    u8 unknown4[4];
-    void *unknown8;  /* +0x8 */
-    void *unknown10; /* +0x10 */
-};
-
-void FUN_0132b6d0(Block0132b6d0 *blocks, u32 count);
-
 struct Object0132c450 {              /* derived name */
     CommandBuffer0132c450 *commands; /* +0x0 */
     u8 unknown8[0xe3e0];
-    Block0132b6d0 blockE3e8; /* +0xe3e8 */
+    Group0132a670<Descriptor0132a670> blockE3e8; /* +0xe3e8: a group FUN_0132b6d0 brings forward */
     u8 unknownE400[0x88];
     void *unknownE488; /* +0xe488 */
     u8 unknownE490[0xcf];
@@ -163,7 +152,7 @@ void FUN_0132c750(Object0132c450 *self, u32 index, Record0132c450 *record) /* de
 {
     u32 slot = record->slots[index].startRegister;
     FUN_0132b6d0(&self->blockE3e8, 1);
-    self->commands->setPointerInUserData(record->stage, slot, self->blockE3e8.unknown8);
+    self->commands->setPointerInUserData(record->stage, slot, self->blockE3e8.current);
 }
 
 /* entry 102: as entry 100, the pointer stored in the record's array */
@@ -172,6 +161,6 @@ void FUN_0132c800(Object0132c450 *self, u32 index, Record0132c450 *record) /* de
     void **target =
         reinterpret_cast<void **>(&record->userData[record->slots[index].startRegister - 16u]);
     FUN_0132b6d0(&self->blockE3e8, 1);
-    *target = self->blockE3e8.unknown8;
+    *target = self->blockE3e8.current;
     self->unknownE55f = true;
 }

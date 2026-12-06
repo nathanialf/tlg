@@ -202,9 +202,18 @@ struct FadeModel013d4610 { /* derived name */
      * its word's address at its +0x50 (0xff688c: +0x1e4, 0xff879c: +0x1e8,
      * 0xffde8f: +0x1ec) */
     u32 unknown1e4[3];
-    u8 unknown1f0[0x210 - 0x1f0];
+    u8 unknown1f0[0x4];
+    /* +0x1f4, +0x1f8, +0x200, +0x204, +0x21c, +0x220: one word per fading
+     * state of func_00fbaaf0.cpp, each keeping its word's address at its
+     * +0x50 (FUN_00fbaaf0 to FUN_00fbb270) */
+    u32 unknown1f4[2];
+    u8 unknown1fc[0x4];
+    u32 unknown200[2];
+    u8 unknown208[0x8];
     FadeState013e8d20 *state; /* +0x210: the feet's velocities (FUN_013e8d20) and contacts */
-    u8 unknown218[0x258 - 0x218];
+    u8 unknown218[0x4];
+    u32 unknown21c[2];
+    u8 unknown224[0x258 - 0x224];
     Object013cfb60 *unknown258; /* +0x258: the object whose references the fading states update */
     Object01476130
         *unknown260; /* +0x260: the object the fading states of leaf_012123a0.cpp update */

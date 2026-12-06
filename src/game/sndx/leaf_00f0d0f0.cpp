@@ -237,13 +237,12 @@ static inline void xfadeValue(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, u32 
  * limited by the crossfade's time; 1 while it moves (and once it is let go
  * because its resource is being unregistered), 0 at rest, -7 with no
  * crossfader, -1 with no crossfade */
-// NONMATCHING: 879 bytes for 863, four compiles; equal to the move's else-branch (0xf0d6e2),
-// then: (1) the base reloads `seconds` once before the position's compare (`vmovss xmm2,
-// [rbp-0x40]` at 0xf0d63b), the build in each branch; (2) the base converts the move with
-// no branch (`vminss; vcvttss2si edx; cmova edx, ecx`: the conversion first, `if (step <
-// 1.0f) move = 1` after it, not compiled), the build branches over the conversion; (3) the
-// registers of that block (the base keeps the distance in ecx and compares again, `cmp eax,
-// esi`, for the move's sign)
+// NONMATCHING: 879 bytes for 863, five compiles (131 of 244); the move's conversion is the
+// base's since round 922D (`vminss; vcvttss2si; cmova` with the conversion written first and
+// `if (step < 1.0f) move = 1` after it). Left: (1) the base reloads `seconds` once before the
+// position's compare (`vmovss xmm2, [rbp-0x40]` at 0xf0d63b), the build in each branch; (2)
+// the registers of the move's block (the base divides into xmm0 by the time already in xmm0
+// and keeps the distance in ecx, comparing again, `cmp eax, esi`, for the move's sign)
 int FUN_00f0d490(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, float seconds) /* derived name */
 {
     if (!xfader)
@@ -309,11 +308,9 @@ int FUN_00f0d490(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, float seconds) /*
                     remaining = length;
                 xfader->remaining = remaining;
                 const float step = xfader->remaining * seconds * 1000.0f / static_cast<float>(time);
-                int move;
+                int move = static_cast<int>(length < step ? length : step);
                 if (step < 1.0f)
                     move = 1;
-                else
-                    move = static_cast<int>(length < step ? length : step);
                 if (distance < 0)
                     move = -move;
                 xfader->position += move;

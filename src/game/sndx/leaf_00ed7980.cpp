@@ -2,11 +2,11 @@
 #include "tlg_libc.h"
 #include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_trace.h"
 #include "tlg_types.h"
 
 /* derived names: functions of sndx_instance.c (its name at 0x15c2def, the
  * file FUN_00ed8740's reports name), the sound runtime's instances. */
-extern u32 D_179efa0; /* the log mask */
 /* volatile: no code of the executable stores to it (leaf_00eeac70.cpp) */
 extern volatile s32 D_5a8e0b0; /* derived name */
 extern const char D_15c2def[]; /* the source file's path */
@@ -127,4 +127,292 @@ int FUN_00ed8100(u32 handle) /* derived name */
             result = state;
     }
     return result;
+}
+
+/* Dinkumware's class of a float (NID verified as "_FDclass"): 2 for a NaN */
+int _FDclass(float x);
+
+static const int kFloatNan = 2;           /* derived name */
+static const u32 kTraceInstance = 0x1000; /* derived name */
+
+/* volatile: no code of the executable stores to it (as D_5a8e0b0) */
+extern volatile s32 D_5a8e0c4; /* derived name */
+
+/* derived name: what a command of an instance carries (FUN_00ed8e50's third
+ * parameter), 0x48 bytes read by the command's kind */
+union Argument00ed8e50 { /* derived name */
+    f32 floats[18];
+    s32 numbers[18];
+};
+
+int FUN_00ed8e50(u32 handle, u32 unknown1, void *unknown2, bool unknown3, const char *caller);
+
+extern const char D_15c2895[]; /* "H F" */
+extern const char D_15c2a3b[]; /* "Invalid SetVolume parameter handle=%d (%f)\n" */
+extern const char D_15c2a67[]; /* "SetVolume" */
+extern const char D_15c2a71[]; /* "sceSndxInstanceSetVolume" */
+
+/* sceSndxInstanceSetVolume (the name it traces): command 11 of the instance
+ * of `handle` with the volume; a NaN is reported (line 4119) */
+// NONMATCHING: equal but for the trace's first two arguments. The unit alone passes the unread
+// first one (`xor edi, edi`, 329 bytes for 327); in a mini with leaf_00ef9ba0.cpp it is left unset
+// as in the base, and so is the mask (`mov esi, 0x1000` missing, 322 bytes): the base's trace
+// reads neither but its callers pass the mask (round 922D's notes)
+void FUN_00ed7280(u32 handle, float volume) /* derived name */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        int done;
+        if (_FDclass(volume) == kFloatNan) {
+            done = FUN_00ed8740(-7, 0, 4119, D_15c2a3b, handle, volume);
+        } else {
+            argument.floats[0] = volume;
+            done = FUN_00ed8e50(handle, 11, &argument, true, D_15c2a67);
+        }
+        if (sndxLeave(current, next) == 0)
+            result = done;
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2a71, D_15c2895,
+                     handle, volume);
+    }
+}
+
+extern const char D_15c2ad3[]; /* "Invalid SetPitch parameter handle=%d (%f)\n" */
+extern const char D_15c2afe[]; /* "SetPitch" */
+extern const char D_15c2b07[]; /* "sceSndxInstanceSetPitch" */
+
+/* sceSndxInstanceSetPitch (the name it traces): command 24 of the instance of
+ * `handle` with the value; a NaN is reported (line 4646) */
+// NONMATCHING: FUN_00ed7280's shape and its residual (the trace's first two arguments)
+void FUN_00ed7550(u32 handle, float value) /* derived name */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        int done;
+        if (_FDclass(value) == kFloatNan) {
+            done = FUN_00ed8740(-7, 0, 4646, D_15c2ad3, handle, value);
+        } else {
+            argument.floats[0] = value;
+            done = FUN_00ed8e50(handle, 24, &argument, true, D_15c2afe);
+        }
+        if (sndxLeave(current, next) == 0)
+            result = done;
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2b07, D_15c2895,
+                     handle, value);
+    }
+}
+
+extern const char D_15c2b1f[]; /* "Invalid SetSpeed parameter handle=%d (%f)\n" */
+extern const char D_15c2b4a[]; /* "SetSpeed" */
+extern const char D_15c2b53[]; /* "sceSndxInstanceSetSpeed" */
+
+/* sceSndxInstanceSetSpeed (the name it traces): command 25 of the instance of
+ * `handle` with the value; a NaN is reported (line 4669) */
+// NONMATCHING: FUN_00ed7280's shape and its residual (the trace's first two arguments)
+void FUN_00ed76a0(u32 handle, float value) /* derived name */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        int done;
+        if (_FDclass(value) == kFloatNan) {
+            done = FUN_00ed8740(-7, 0, 4669, D_15c2b1f, handle, value);
+        } else {
+            argument.floats[0] = value;
+            done = FUN_00ed8e50(handle, 25, &argument, true, D_15c2b4a);
+        }
+        if (sndxLeave(current, next) == 0)
+            result = done;
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2b53, D_15c2895,
+                     handle, value);
+    }
+}
+
+extern const char D_15c2a00[]; /* "H F F" */
+extern const char D_15c29b9[]; /* "Invalid DoFade parameter handle=%d (%f,%f)\n" */
+extern const char D_15c29e5[]; /* "Fade" */
+extern const char D_15c29ea[]; /* "sceSndxInstanceDoFade" */
+
+/* derived name: a fade of the instance of `handle` (command 6) to `volume`
+ * over `seconds`; a NaN is reported (line 3951) */
+static inline int sndxInstanceFade(u32 handle, float volume, float seconds) /* derived name */
+{
+    if (_FDclass(volume) == kFloatNan || _FDclass(seconds) == kFloatNan)
+        return FUN_00ed8740(-7, 0, 3951, D_15c29b9, handle, volume, seconds);
+    Argument00ed8e50 argument;
+    argument.numbers[0] = 0;
+    argument.floats[1] = volume;
+    argument.floats[2] = seconds;
+    return FUN_00ed8e50(handle, 6, &argument, true, D_15c29e5);
+}
+
+/* sceSndxInstanceDoFade (the name it traces): the instance of `handle` faded
+ * to silence over `seconds` */
+// NONMATCHING: FUN_00ed7280's residual (the trace's first two arguments)
+void FUN_00ed7010(u32 handle, float seconds) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        const int done = sndxInstanceFade(handle, 0.0f, seconds);
+        if (sndxLeave(current, next) == 0)
+            result = done;
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c29ea, D_15c2a00,
+                     handle, 0.0f, seconds);
+    }
+}
+
+extern const char D_15c2a8a[]; /* "Invalid SetPan parameter handle=%d (%f,%f)\n" */
+extern const char D_15c2ab6[]; /* "SetPan" */
+extern const char D_15c2abd[]; /* "sceSndxInstanceSetPan" */
+
+/* sceSndxInstanceSetPan (the name it traces): command 16 of the instance of
+ * `handle` with the two values; a NaN is reported (line 4530) */
+// NONMATCHING: FUN_00ed7280's residual (the trace's first two arguments)
+void FUN_00ed73d0(u32 handle, float pan, float depth) /* derived names */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        int done;
+        if (_FDclass(pan) == kFloatNan || _FDclass(depth) == kFloatNan) {
+            done = FUN_00ed8740(-7, 0, 4530, D_15c2a8a, handle, pan, depth);
+        } else {
+            argument.floats[0] = pan;
+            argument.floats[1] = depth;
+            done = FUN_00ed8e50(handle, 16, &argument, true, D_15c2ab6);
+        }
+        if (sndxLeave(current, next) == 0)
+            result = done;
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2abd, D_15c2a00,
+                     handle, pan, depth);
+    }
+}
+
+/* derived names: what the commands of an automation carry: a send's levels
+ * (command 28: the level of `mask`'s bit set), a pair (command 29) and a
+ * value written into the instance (command 22: `size` bytes at `offset`,
+ * the `index`th of them) */
+struct SendArgument00edb680 { /* derived name */
+    s32 index;
+    f32 levels[5];
+    u32 mask; /* +0x18 */
+};
+
+struct PairArgument00edb680 { /* derived name */
+    s32 index;
+    f32 values[2];
+    u32 mask; /* +0xc */
+};
+
+struct BlockArgument00edb680 { /* derived name */
+    s32 kind;
+    u64 offset; /* +0x8 */
+    s32 size;   /* +0x10 */
+    s32 index;  /* +0x14 */
+    f32 value;  /* +0x18 */
+};
+
+union Automation00edb680 { /* derived name */
+    Argument00ed8e50 plain;
+    SendArgument00edb680 send;
+    PairArgument00edb680 pair;
+    BlockArgument00edb680 block;
+};
+
+/* derived name: the command of each of the first eleven automation types */
+static const u32 D_1520f80[11] = {
+#include "gen/D_1520f80.inc"
+};
+
+extern const char D_15c2da8[]; /* "Invalid automation type (%d)\n" */
+
+/* derived name: an automation's value applied to an instance: types 0 to 10
+ * a command of the table with the value, 0x20 to 0x27, 0x30 to 0x37 and
+ * 0x40 to 0x47 a send's level, 0x50 to 0x57 a pair's second value, 0x80 to
+ * 0x8f and 0xac to 0xbb a value of one of the instance's two blocks; any
+ * other type is reported (line 2201) */
+int FUN_00edb680(SndxInstance05a8e008 *instance, u32 type, float value) /* derived name */
+{
+    Automation00edb680 argument;
+    u32 command;
+    argument.plain.floats[0] = value;
+    const bool listed = type < 11;
+    if (!listed) {
+        switch (type & ~7u) {
+        case 0x20:
+            argument.send.index = type - 0x20;
+            argument.send.levels[2] = value;
+            argument.send.mask = 4;
+            command = 28;
+            break;
+        case 0x40:
+            argument.send.index = type - 0x40;
+            argument.send.levels[4] = value;
+            argument.send.mask = 0x10;
+            command = 28;
+            break;
+        case 0x30:
+            argument.send.index = type - 0x30;
+            argument.send.levels[3] = value;
+            argument.send.mask = 8;
+            command = 28;
+            break;
+        case 0x50:
+            argument.pair.index = type - 0x50;
+            argument.pair.values[1] = value;
+            argument.pair.mask = 2;
+            command = 29;
+            break;
+        default:
+            if ((type & ~0xfu) == 0x80) {
+                argument.block.index = type - 0x80;
+                argument.block.kind = 2;
+                argument.block.offset = 0x488;
+            } else if (type - 0xac < 0x10) {
+                argument.block.index = type - 0xac;
+                argument.block.kind = 4;
+                argument.block.offset = 0x4a8;
+            } else {
+                return FUN_00ed8740(-7, 0, 2201, D_15c2da8, type);
+            }
+            argument.block.size = 0x10;
+            argument.block.value = value;
+            command = 22;
+            break;
+        }
+    } else {
+        command = D_1520f80[static_cast<int>(type)];
+    }
+    return FUN_00ed8e50(instance->handle, command, &argument, false, 0);
 }

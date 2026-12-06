@@ -5,9 +5,10 @@
 
 /* derived names: forwards its five first arguments to slot 19 (FUN_0131a010)
  * with 0 inserted as the sixth and its own sixth passed on as the seventh
- * (on the stack). The arguments' types and the return type are not traced. */
-void FUN_0131a010(JsDeviceContext *self, void *a, void *b, void *c, void *d, void *e,
-                  void *f); /* derived name */
+ * (on the stack). The arguments' types are not traced; the result is an int a
+ * caller tests for a failure (FUN_00df3550: `test eax, eax; js`). */
+int FUN_0131a010(JsDeviceContext *self, void *a, void *b, void *c, void *d, void *e,
+                 void *f); /* derived name */
 
 void JsDeviceContext::slot18(void *a, void *b, void *c, void *d, void *f)
 {

@@ -1,39 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
-
-/* derived names: a value blended toward a new one when the handle it
- * follows changes: the value and the one before at +0x0 and +0x4, the
- * handle and the one before at +0x8 and +0x10 (-1 none), the blend's time
- * and rate at +0x18 and +0x1c, whether it changed this step at +0x20, a
- * flag at +0x24 that keeps it while there is no handle, whether the handle
- * was dropped this step at +0x28 and the length at +0x2c */
-struct Blend013fa580 { /* derived name */
-
-    /* derived name: everything cleared, the current value and handle and
-     * then the previous ones, the handles none and the rate one over the
-     * length (zero for none) */
-    void reset()
-    {
-        value = 0.0f;
-        handle = -1;
-        previous = 0.0f;
-        previousHandle = -1;
-        time = 0.0f;
-        changed = 0;
-        rate = duration != 0.0f ? 1.0f / duration : 0.0f;
-    }
-
-    float value;        /* +0x0 */
-    float previous;     /* +0x4 */
-    s64 handle;         /* +0x8 */
-    s64 previousHandle; /* +0x10 */
-    float time;         /* +0x18 */
-    float rate;         /* +0x1c */
-    int changed;        /* +0x20 */
-    int keep;           /* +0x24 */
-    int dropped;        /* +0x28 */
-    float duration;     /* +0x2c */
-};
+#include "tlg_game_clipapply013f9e20.h"
 
 /* derived name: the value clamped to [low, high], by reference */
 template <class T> static inline const T &clamp013fa580(const T &value, const T &low, const T &high)

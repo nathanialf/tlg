@@ -968,3 +968,4 @@ mktime
 _Stdin
 _Stdout
 _Stderr
+_FDclass

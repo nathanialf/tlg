@@ -3,6 +3,7 @@
 #include "tlg_game_object016c1128.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_fadeparam013f9ca0.h"
+#include "tlg_game_clipapply013f9e20.h"
 
 /* derived names: FUN_01067d40 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -85,22 +86,20 @@ void FUN_013f9ca0(ParamOwner013f9ca0 *owner, ParamTarget013f9ca0 *target,
     }
 }
 
-/* derived name: the applier this file's copy of FUN_013fa6f0 calls (not
- * written): the owner, a mode (1 here), a key, the clip's position, the
- * weight */
-void FUN_013f9e20(ParamOwner013f9ca0 *owner, const int &mode, u64 key,
+/* derived name: the applier this file's copy of FUN_013fa6f0 calls
+ * (leaf_013f9e20.cpp): the owner, a mode (1 here), a key, the clip's
+ * position, the weight */
+void FUN_013f9e20(ClipOwner013f9e20 *owner, const int &mode, u64 key,
                   const ClipPosition013fa6f0 &position, float weight);
 
-// NONMATCHING: 40/120 single-unit: blocked on the applier FUN_013f9e20 (not written). The
-// base keeps the clip and PREs the entry's time pointer into the null arm for the call, which
-// needs the position not to escape: the applier defined in the module, its position parameter
-// inferred nocapture. Measured in round 905S with a throwaway non-capturing body of the
-// applier: 468 bytes against 468, the time load at the arm's top and its copy in the null arm
-// as the base; left then: the entries indexed from +8 (base from +0) and the registers.
+// NONMATCHING: 40/120 single-unit at 474 bytes (module-only: the applier must be defined in
+// the module, cookbook 17222). In a probe module with leaf_013f9e20.cpp (round 924S): 468
+// bytes against 468, 25/120: the loop's offset starts at 8 with the clip at `[entries + i]`
+// and the time at -8 (base: from 0, the clip at +8), and registers after it.
 /* derived name: each clip of the list at its time, the time brought into
  * the clip's span (wrapped when it loops, else held at its ends), handed to
  * the applier with the weight; a clip without frames is handed as all zero */
-void FUN_013fa6f0(ParamOwner013f9ca0 *owner, const ClipList013fa6f0 *clips,
+void FUN_013fa6f0(ClipOwner013f9e20 *owner, const ClipList013fa6f0 *clips,
                   float weight) /* derived name */
 {
     const int count = clips->count;

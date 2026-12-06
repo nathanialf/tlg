@@ -568,7 +568,7 @@ _ZTV14Object016ac060 0x16ac060 Object016ac060 derived ctor FUN_0066dcc0 # stored
 _ZTV14Object016ac180 0x16ac180 Object016ac180 derived ctor FUN_006743e0 # stored by FUN_006743e0 FUN_00674890
 _ZTV14Object016ac218 0x16ac218 Object016ac218 derived ctor FUN_00681b50 # stored by FUN_00681b50 FUN_00684c00
 _ZTV14Object016ac3a8 0x16ac3a8 Object016ac3a8 derived ctor FUN_00684a90 # stored by FUN_00684a90 FUN_00685840
-_ZTV14Object016ac538 0x16ac538 Object016ac538 derived ctor FUN_00690a30 # stored by FUN_00690a30 FUN_00690db0
+_ZTV14PointingCamera 0x16ac538 PointingCamera derived ctor FUN_00690a30 # stored by FUN_00690a30 FUN_00690db0
 _ZTV14Object016ac5b0 0x16ac5b0 Object016ac5b0 derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_0069b740
 _ZTV14Object016ac620 0x16ac620 Object016ac620 derived ctor FUN_0069cb70 # stored by FUN_0069cb70 FUN_0069d390 FUN_0069d3d0
 _ZTV14Object016ac670 0x16ac670 Object016ac670 derived ctor FUN_006d2bf0 # stored by FUN_006d2bf0 FUN_006d5ba0
