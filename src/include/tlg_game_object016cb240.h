@@ -7,41 +7,40 @@
 #include "tlg_simd.h"
 #include "tlg_types.h"
 
-/* derived name: the id a record's slots hold when empty (-1), defined in
- * another unit (leaf_01358c30.cpp). The unit stage reads it as a load, so
- * the four stores of it are not a memset (MemCpyOpt merges only a value it
- * knows byte by byte) and SLP makes them one store of the broadcast value;
- * the link folds the constant to -1, one plain unaligned 16-byte store
- * (`vpcmpeqd; vmovdqu`, the all-ones vector made once and reused,
- * 0x135d010). A literal -1 gives a 16-byte memset (two `mov qword` of -1);
- * the SSE store intrinsic is a target node the DAG does not chain as a
- * store, so the zero words before it pair into qwords (0x135d028 keeps
- * `mov dword [+0x8]; mov dword [+0xc]`). */
-extern const int noEntryId; /* derived name */
-
 /* derived names: a 0x30-byte record of the objects at +0x260..+0x1490 of
- * Object016abc58 (FUN_005c6060) and of Object016cb240: four ids of -1
- * between zeros, and two floats each owner gives its own values (5 and 0.2
- * at most places, 1 and 1 in the first of FUN_0135c800's, 0 and 0 in
- * FUN_0135d010's). Not read here. Every owner's inlined copy stores the
- * fields in one order (+0x24, +0x2c, +0x0, +0x4, the ids, +0x18, +0x20,
- * +0x1c, +0x28) and the ids as one 16-byte store of -1 (`vpcmpeqd;
- * vmovdqu`), never the two 8-byte stores four -1 literals become. */
+ * Object016abc58 (FUN_005c6060) and of Object016cb240: two floats and two
+ * 8-byte ids, each value made 0 and its id -1 in turn, and two floats each
+ * owner gives its own values (5 and 0.2 by default, 1 and 1 in the first
+ * of FUN_0135c800's, 0 and 0 in FUN_0135d010's). Not read here. Every
+ * owner's copy stores the fields in one order (+0x24, +0x2c, +0x0, +0x4,
+ * the ids, +0x18, +0x20, +0x1c, +0x28). The ids are never next to each
+ * other in that order, so they are no memset (MemCpyOptimizer.cpp
+ * tryMergingIntoMemset stops at the zero between them) and SLP makes them
+ * one 16-byte store of -1 (`vpcmpeqd; vmovdqu`) at the second id, unless
+ * its chunks of 16 stores part the two at both stages: then each stays a
+ * `mov qword -1`, with the second value's zero between them (0x135d70e,
+ * 0x549435). */
 struct Entry0135de10 /* derived name */
 {
-    /* out of line (leaf_0135c520.cpp): each owner's unit calls it and the
-     * link puts it in line, after the unit stage has made its four ids one
-     * vector store in its own body (inline in the owner, SLP's chunks of 16
-     * stores would cut some record's ids in two: 0x135d0c8) */
-    Entry0135de10(float value1c, float value2c);
+    Entry0135de10(float value1c = 5, float value2c = 0.2f, int unknown24 = 0)
+        : unknown24(unknown24), value2c(value2c)
+    {
+        values[0] = 0;
+        ids[0] = -1;
+        values[1] = 0;
+        ids[1] = -1;
+        unknown18 = 0;
+        unknown20 = 0;
+        this->value1c = value1c;
+        unknown28 = 0;
+    }
 
-    float unknown0;  /* +0x0 */
-    float unknown4;  /* +0x4 */
-    int ids[4];      /* +0x8: -1 each */
+    float values[2]; /* +0x0 */
+    s64 ids[2];      /* +0x8: -1 each */
     float unknown18; /* +0x18 */
     float value1c;   /* +0x1c */
     int unknown20;   /* +0x20 */
-    int unknown24;   /* +0x24 */
+    int unknown24;   /* +0x24: 0 but in one record of FUN_0135d360's (1) */
     int unknown28;   /* +0x28 */
     float value2c;   /* +0x2c */
 };

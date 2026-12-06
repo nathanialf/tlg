@@ -63,6 +63,35 @@ void FUN_00cbd050(Object05945a38 *self); /* derived name (leaf_00cbd050.cpp) */
 int FUN_00bd8dd0(Object016b7840 *texture, Asset00dfa570 *asset);  /* derived name */
 void FUN_00bdae10(Object016b7840 *texture, Asset00dfa570 *asset); /* derived name */
 
+/* derived name: the renderer's texture for the asset, null for no asset or
+ * a failed load: FUN_00dfa570's making of it without the wait (its caller
+ * holds the asset released), the renderer's default texture read again
+ * after each store (called by FUN_00df2f80 and FUN_00c2ec20) */
+Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset) /* derived name */
+{
+    if (!asset)
+        return 0;
+    Object016b7840 *texture = asset->texture;
+    if (asset->flags)
+        asset->slot5();
+    if (!texture) {
+        if (asset->image == &D_57ac878 && !asset->data) {
+            asset->texture = renderer->defaultTexture;
+            D_57ac878.setSize(renderer->defaultTexture->width, renderer->defaultTexture->height);
+            asset->format = 0x57;
+            return renderer->defaultTexture;
+        }
+        texture = new Object016b7840;
+        if (!FUN_00bd8dd0(texture, asset)) {
+            delete texture;
+            return 0;
+        }
+        asset->texture = texture;
+        FUN_00bdae10(texture, asset);
+    }
+    return texture;
+}
+
 /* derived name: the asset's texture's view (+0x48), null for no asset or a
  * failed load: waits until the asset is released to this thread, runs slot
  * 5 for an asset with flags, then makes the texture once: an asset with

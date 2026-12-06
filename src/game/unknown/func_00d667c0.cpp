@@ -13,3 +13,14 @@
 Object013baac0 D_59497d0;
 Object013baac0 D_5949800;
 Object013baac0 D_59497e8;
+
+/* derived name: room made in the array at 0x59497e8 for the references of
+ * the one at 0x5949800, then each of them appended to it (FUN_00d66d70), the
+ * second array left as it is. */
+void FUN_00d66cb0()
+{
+    D_59497e8.reserve(D_59497e8.size() + D_5949800.size());
+    for (const Ref00503fb0<Object016b9108> *value = D_5949800.begin(), *last = D_5949800.end();
+         value != last; ++value)
+        FUN_00d66d70(&D_59497e8, *value);
+}

@@ -42,10 +42,65 @@ struct Member01313f00 {
 
 class JsDeviceContext;
 
-/* derived names: the compute state written before a dispatch, and the
- * member's own (slots 10 and 11) */
-void FUN_01313b00(JsDeviceContext *self);
+/* derived name: the member's compute state written before a dispatch
+ * (slots 10 and 11) */
 void FUN_0132eb10(Member01313f00 *member);
+
+/* derived names: what FUN_0131cdb0 reads of the compute shader's resource
+ * usage at +0x30 (a mask of 16 bits at +0xb0); the rest not traced */
+struct Usage0131cdb0 {
+    u8 unknown0[0xb0];
+    u32 unknownb0; /* +0xb0 */
+};
+
+/* derived names: the shader code the compute shader holds at +0x120: a byte
+ * at +0x3 and the code at +0x28 handed to FUN_0132c860 (also the object at
+ * 0x5adaa90's, 0x131d55e); the rest not traced */
+struct CsShader0132bd70 {
+    u8 unknown0[3];
+    u8 unknown3; /* +0x3 */
+    u8 unknown4[0x28 - 0x4];
+    u8 code28; /* +0x28: the code's first byte; its address is handed on */
+};
+
+/* derived names: the member at +0x6d50, the shader code last given at
+ * +0xc168 (FUN_0132c860 is called only for another one); the rest not
+ * traced */
+struct Member0132c860 {
+    u8 unknown0[0xc168];
+    const CsShader0132bd70 *current; /* +0xc168 */
+};
+
+void FUN_0132c860(Member0132c860 *member, const u8 *code, u32 kind); /* derived name */
+void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
+                  Member0132c860 *state); /* derived name */
+
+/* derived name: a compute shader's code set: given to the state first when
+ * it is another (PrepareDispatch, and 0x131d4b0 with the code at 0x5adaa90's
+ * +0x120 and other members) */
+inline void setShader0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
+                              Member0132c860 *state)
+{
+    if (shader && state->current != shader)
+        FUN_0132c860(state, &shader->code28, shader->unknown3);
+    FUN_0132bd70(member, shader, state);
+}
+
+/* derived names: the compute shader slot 7 stores at +0x4670 (the check of
+ * PrepareDispatch names the member m_pCurrentComputeShader, 0x15ccfd6):
+ * the shader resource slots it reads in a 128-bit mask at +0xf0, the
+ * unordered access slots in a 32-bit mask at +0x100, its code at +0x120;
+ * the rest not traced */
+struct Target01499350 {
+    u8 unknown0[0x2c];
+    u32 unknown2c;       /* +0x2c: the context's +0x47ac, stored before a dispatch */
+    Usage0131cdb0 usage; /* +0x30 */
+    u8 unknowne4[0xf0 - 0xe4];
+    unsigned __int128 resourceSlots; /* +0xf0 */
+    u32 uavSlots;                    /* +0x100 */
+    u8 unknown104[0x120 - 0x104];
+    const CsShader0132bd70 *shader; /* +0x120 */
+};
 
 class JsDeviceContext : public Object0130acb0
 {
@@ -80,6 +135,16 @@ class JsDeviceContext : public Object0130acb0
      * memory set as the arguments' base address first (leaf_01313d40.cpp) */
     void DispatchIndirect(JsBuffer *pBufferForArgs,
                           u32 AlignedByteOffsetForArgs); /* derived name */
+    /* not virtual (0x1313b00, named by its check): the compute state
+     * written before a dispatch (slots 10 and 11, DispatchIndirect;
+     * leaf_01313b00.cpp) */
+    void PrepareDispatch();
+    /* derived names: a bound view's resource made ready (0x1496c10), the
+     * state registers cleared (0x1498620), the constant buffers of a usage
+     * bound (0x131cdb0) */
+    void FUN_01496c10(Object016c3be0 *resource);
+    void FUN_01498620(u32 flags);
+    void FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage);
     /* slot 12 (0x1319870): the target's slot 4 (leaf_01319870.cpp) */
     void End(Target01319870 *target); /* derived name */
     /* slot 13 (0x1319890): the target's slot 5, -2 without one */
@@ -231,7 +296,7 @@ class JsDeviceContext : public Object0130acb0
     u8 unknown447d[3];
     u32 topology; /* +0x4480 (derived name) */
     u8 unknown4484[0x4670 - 0x4484];
-    Target01499350 *unknown4670; /* +0x4670: stored by slot 7 */
+    Target01499350 *m_pCurrentComputeShader; /* +0x4670: stored by slot 7 */
     u8 unknown4678[0x4690 - 0x4678];
     /* derived names: references the destructor drops (+0x4698 first) */
     JsUnknown *unknown4690; /* +0x4690 */
@@ -249,7 +314,9 @@ class JsDeviceContext : public Object0130acb0
     u32 unknown47e8;                /* +0x47e8: bit 0 cleared by slot 32, read by slots 10 and 11 */
     u8 unknown47ec[0x4aa8 - 0x47ec];
     Member01313f00 member4aa8; /* +0x4aa8 (derived name) */
-    u8 unknown4ab0[0x13005 - 0x4ab0];
+    u8 unknown4ab0[0x6d50 - 0x4ab0];
+    Member0132c860 member6d50; /* +0x6d50 (derived name) */
+    u8 unknown12ec0[0x13005 - 0x12ec0];
     u8 flags13005;     /* +0x13005: bit 0 tested by slots 10 and 11 */
     bool unknown13006; /* +0x13006 */
     u8 unknown13007[0x13029 - 0x13007];

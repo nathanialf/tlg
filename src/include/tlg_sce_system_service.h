@@ -6,6 +6,7 @@
 
 extern "C" {
 int sceSystemServiceHideSplashScreen(void);
+int sceSystemServiceLoadExec(const char *path, char *const argv[]);
 }
 
 #endif

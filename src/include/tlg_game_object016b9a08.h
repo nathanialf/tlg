@@ -52,6 +52,10 @@ class Object016b9a08 : public Counted00c14bc0 /* derived name */
         return snoopers.at(i);
     }
 
+    /* each snooper's requests carried out under the mutex (FUN_00cf2540,
+     * the holder's unit) */
+    void serviceRequests(); /* derived name */
+
   private:
     Mutex00bed400 mutex;                      /* +0x10 */
     Object013b2e90 record20;                  /* +0x20 */

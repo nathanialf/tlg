@@ -1,23 +1,30 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object00c0ab80.h"
 
-/* derived names: calls FUN_00c0a830 with the pointer at +0xf0 of the object
- * and the address of +0x88 of its argument, and returns 0; its address is
- * taken by FUN_00be6da0. The pointee types and FUN_00c0a830's return type are
- * not traced. Class and method unknown. */
-struct Target00c0ab80; /* derived name */
-
-struct Object00c0ab80 { /* derived name */
-    u8 unknown0[0xf0];
-    Target00c0ab80 *unknownf0;
-};
-
+/* derived names: FUN_00c0ab80 fits the array at +0x88 of its argument to
+ * the count of the owner's target (tlg_game_object00c0ab80.h) and returns
+ * 0; the argument's class is not traced. */
 struct Record00c0ab80 { /* derived name */
     u8 unknown0[0x88];
-    u8 unknown88; /* derived name; its type is not traced */
+    Array05943280<u32> unknown88; /* +0x88 */
 };
 
-void FUN_00c0a830(Target00c0ab80 *target, u8 *value); /* derived name */
+/* derived name: the appends counted up to the number missing (the
+ * base's `dec ebx` from the difference the test computes, LSR's count down
+ * of the bound) */
+void FUN_00c0a830(Target00c0ab80 *target, Array05943280<u32> *values) /* derived name */
+{
+    if (!values->size())
+        return;
+    const unsigned count = target->count;
+    if (values->size() < count) {
+        const unsigned missing = count - values->size(); /* derived name */
+        for (unsigned i = 0; i < missing; ++i)
+            values->push(0);
+    } else if (values->size() > count) {
+        values->removeLast(values->size() - count);
+    }
+}
 
 int FUN_00c0ab80(Object00c0ab80 *self, Record00c0ab80 *record) /* derived name */
 {

@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_findnode.h"
+#include "tlg_game_string01331840.h"
 
 /* derived names: FUN_0045f8f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies, then
@@ -200,3 +202,53 @@ static Name D_57d5160[] = {Name(D_156b9d0, false), Name(D_156b9eb, false), Name(
                            Name(D_156ba20, false), Name(D_156ba3a, false), Name(D_156ba56, false),
                            Name(D_156ba71, false), Name(D_156ba8d, false), Name(D_156baa8, false),
                            Name(D_156bac8, false), Name(D_156bae7, false), Name(D_156bb03, false)};
+
+/* derived names: the component of the type D_581b260 points to, as far as
+ * FUN_00454c70 reads it: the name of its target at +0x3c (leaf_0048fea0.cpp's
+ * view) */
+struct Component00454c70 : public Object016b9108 { /* derived name */
+    u8 unknown24[0x18];
+    Name target3c; /* +0x3c */
+};
+
+extern Type00503fb0 *D_581b260; /* derived name: the component's type */
+extern const Name D_57d4f60;    /* derived name: the name of no target */
+extern const char D_156aef3[];  /* derived name: the target name's format */
+
+/* derived names: for each entry of the list at 0x57d5110 whose value is 1,
+ * the node of the tree under `node` it names (FUN_0048fe20, under the
+ * world's reader lock); that node's component of the type D_581b260 points
+ * to is given a target: with the mode 1 the name formatted from the node's
+ * own name, else the name at 0x57d4f60; bit 0 of its flags set.
+ * NONMATCHING: mini (with func_00503fb0.cpp) 709 bytes as the base, 16/171 by position, every
+ * block, call and the entry's address before the lock the base's (findNode, round 1125E);
+ * registers only: the node kept in r13 and the text's address formed again in the mode-1 arm in
+ * the base, where the build spills the node and keeps the text's address (hoisted to the
+ * preheader) in a register. */
+void FUN_00454c70(Object016b85e0 *node, int mode) /* derived name */
+{
+    if (!node)
+        return;
+    for (int i = 0; i < 3; ++i) {
+        const Valued0045f8f0 &entry = D_57d5110[i];
+        if (entry.value != 1)
+            continue;
+        Object016b85e0 *found = findNode(entry.name, node);
+        if (!found)
+            continue;
+        Component00454c70 *component = static_cast<Component00454c70 *>(
+            static_cast<Object016b9108 *>(found->component(D_581b260)));
+        if (!component)
+            continue;
+        if (mode == 1) {
+            String01331840 text;
+            FUN_01331840(&text, D_156aef3, node->name.string());
+            const Name target(text);
+            component->target3c = target;
+            component->flags |= 1;
+        } else {
+            component->target3c = D_57d4f60;
+            component->flags |= 1;
+        }
+    }
+}

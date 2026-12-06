@@ -7,7 +7,7 @@
 #include "tlg_sce_gnm.h"
 
 /* derived names: the dispatch of slot 11 (leaf_01313f00.cpp) with its
- * groups in the buffer: FUN_01313b00 first, then the buffer's memory set as
+ * groups in the buffer: PrepareDispatch first, then the buffer's memory set as
  * the base address of the indirect arguments (the SET_BASE packet
  * 0xc0021102, index 1, the address aligned to eight bytes and its bits 32 to
  * 39) and the two-word packet 0xc0004200, each when there is room; then
@@ -18,7 +18,7 @@
  * shift written last (the `or` tied to the shifted byte, 0x1313e86). */
 void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByteOffsetForArgs)
 {
-    FUN_01313b00(this);
+    PrepareDispatch();
     const u64 address = reinterpret_cast<u64>(pBufferForArgs->entry30);
     if (commands.remaining() >= 4 || commands.reserve(&commands, 4, commands.userData)) {
         u32 *packet = commands.cursor;

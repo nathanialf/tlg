@@ -6,7 +6,7 @@
 
 /* derived names: slot 11 of the vtable at 0x16c39b8 (its pointer at
  * 0x16c3a20), the dispatch with the buffer at +0x47c0: nothing for no
- * groups across; else FUN_01313b00 and FUN_0132eb10 for the member at
+ * groups across; else PrepareDispatch and FUN_0132eb10 for the member at
  * +0x4aa8 first, the dispatch written when there is room for its nine words
  * (the byte at +0x13029 in bit 3 of the modifier, bit 0 of the word at
  * +0x47e8 in its bit 0); then, when the byte at +0x13005 is set, the
@@ -19,7 +19,7 @@ void JsDeviceContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;
-    FUN_01313b00(this);
+    PrepareDispatch();
     FUN_0132eb10(&member4aa8);
     const u32 mode = unknown13029;
     if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {

@@ -47,29 +47,68 @@ struct Member0135c800 /* derived name */
     WeightedEntry0135de10 entry3b8; /* +0x3b8 */
     float unknown3f0;               /* +0x3f0 */
     u8 unknown3f4[0xc];
-    Float4A unknown400; /* +0x400 */
-    float unknown410;   /* +0x410: 1 */
-    float unknown414;   /* +0x414 */
-    float unknown418;   /* +0x418 */
+    /* +0x400 and +0x420: vectors with no constructor, each cleared by one
+     * aligned store in the body (0x135cfbe, 0x135cfda); four float stores
+     * would merge into a memset at the block's end (MemCpyOptimizer.cpp
+     * tryMergingIntoMemset inserts where its scan stops), and a Float4A's
+     * empty constructor leaves the member's address in the entry block,
+     * which keeps it in a register across the arrays' heap index */
+    Vec4 unknown400;  /* +0x400 */
+    float unknown410; /* +0x410: 1 */
+    float unknown414; /* +0x414 */
+    float unknown418; /* +0x418 */
     u8 unknown41c[0x4];
-    Float4A unknown420;           /* +0x420 */
+    Vec4 unknown420;              /* +0x420 */
     Array01343a80<u32> values430; /* +0x430: the element type is not traced */
     Array01343a80<u32> values448; /* +0x448: the element type is not traced */
 };
 
 /* derived names: the two members at +0x760 and +0xd30 of Object016cb260
  * (+0x8f0 and +0xec0 of Object016abc58), 0x5d0 bytes each, made by
- * FUN_0135d360 (not inlined): two arrays whose elements have no destructor
- * at +0x568 and +0x580, their blocks given back by the holder's destructor
- * (0x5c6cda to 0x5c6d9d). The rest is not traced. */
+ * FUN_0135d360 (not inlined, no call in it): six weighted records, a
+ * 16-byte value made zero (0x135d4f8) and cleared again last by the
+ * body (0x135dd85), an array of four records with no weight (its
+ * constructor loop ends the block, so the value's memset stands before
+ * the array's first store, 0x135d57e), fifteen weighted records
+ * (every record made with 5 and 0.2), two arrays with their locks whose
+ * elements have no destructor at +0x568 and +0x580 (the lock word at +0x14
+ * of each stored free after the owner's index, 0x135dcde, 0x135dd20), their
+ * blocks given back by the holder's destructor (0x5c6cda to 0x5c6d9d), and
+ * a 16-byte value made zero at +0x5c0. The body sets the weights in its own
+ * order (0x135dd30 to 0x135dd80). */
 struct Member0135d360 /* derived name */
 {
     Member0135d360(); /* FUN_0135d360 */
 
-    u8 unknown0[0x568];
-    Array05943280<u32> values568; /* +0x568: the element type is not traced */
-    Array05943280<u32> values580; /* +0x580: the element type is not traced */
-    u8 unknown598[0x38];
+    WeightedEntry0135de10 entry0;  /* +0x0 */
+    WeightedEntry0135de10 entry38; /* +0x38 */
+    WeightedEntry0135de10 entry70; /* +0x70 */
+    WeightedEntry0135de10 entrya8; /* +0xa8 */
+    float weighte0;                /* +0xe0 */
+    u8 unknowne4[0x4];
+    Entry0135de10 entrye8;          /* +0xe8: its +0x24 made 1 (0x135d4c4) */
+    WeightedEntry0135de10 entry118; /* +0x118 */
+    Float4 unknown150;              /* +0x150 */
+    Entry0135de10 entries160[4];    /* +0x160 */
+    WeightedEntry0135de10 entry220; /* +0x220 */
+    WeightedEntry0135de10 entry258; /* +0x258 */
+    WeightedEntry0135de10 entry290; /* +0x290 */
+    WeightedEntry0135de10 entry2c8; /* +0x2c8 */
+    WeightedEntry0135de10 entry300; /* +0x300 */
+    WeightedEntry0135de10 entry338; /* +0x338 */
+    WeightedEntry0135de10 entry370; /* +0x370 */
+    WeightedEntry0135de10 entry3a8; /* +0x3a8 */
+    WeightedEntry0135de10 entry3e0; /* +0x3e0 */
+    WeightedEntry0135de10 entry418; /* +0x418 */
+    WeightedEntry0135de10 entry450; /* +0x450 */
+    WeightedEntry0135de10 entry488; /* +0x488 */
+    WeightedEntry0135de10 entry4c0; /* +0x4c0 */
+    WeightedEntry0135de10 entry4f8; /* +0x4f8 */
+    WeightedEntry0135de10 entry530; /* +0x530 */
+    Array01343a80<u32> values568;   /* +0x568: the element type is not traced */
+    Array01343a80<u32> values580;   /* +0x580: the element type is not traced */
+    u8 unknown598[0x28];
+    Float4 unknown5c0; /* +0x5c0 */
 };
 
 /* derived names: three zero words at +0x70 of Member0135d010, made as one

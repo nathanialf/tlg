@@ -28,10 +28,10 @@ Member0135c800::Member0135c800()
     entry380.weight = 1;
     entry3b8.weight = 0;
     unknown3f0 = 0;
-    memset(&unknown400, 0, sizeof(unknown400));
+    unknown400 = _mm_setzero_ps();
     unknown414 = 0;
     unknown418 = 0;
-    memset(&unknown420, 0, sizeof(unknown420));
+    unknown420 = _mm_setzero_ps();
     entry348.weight = 0;
     entry310.weight = 0;
     entry2d8.weight = 0;

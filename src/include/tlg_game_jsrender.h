@@ -29,13 +29,14 @@ namespace Gnmx
 {
 namespace LightweightConstantUpdateEngine
 {
-const int kMaxResourceCount = 128; /* 0x1300a28 */
+const int kMaxResourceCount = 128; /* 0x1300a28; the name is the check's string at 0x15cbf2e */
 }
 } // namespace Gnmx
 } // namespace sce
 
 class JsBuffer;
 class JsSamplerState;
+class Object016c3be0;
 class JsShaderResourceView;
 
 /* the unordered access view as the compute context reaches it: the initial
@@ -46,7 +47,10 @@ class JsShaderResourceView;
 class JsUnorderedAccessView : public Object0130acb0
 {
   public:
-    u8 unknown30[0x84 - 0x30];
+    /* derived name; +0x30: the resource viewed (its state at +0x124 read
+     * by FUN_01496c10, PrepareDispatch's call for each bound view) */
+    Object016c3be0 *resource;
+    u8 unknown38[0x84 - 0x38];
     u32 counterSlot;  /* derived name; +0x84: the index of its count (JsDeviceContext's slot 16) */
     u32 initialCount; /* derived name; +0x88 */
 };

@@ -5,6 +5,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the class whose vtable is at 0x16a8688
@@ -18,16 +19,20 @@ class Object016a8688 : public Object016b9108 /* derived name */
     Object016a8688(const Name &name); /* FUN_00332b80 */
     virtual ~Object016a8688();
 
-    /* derived name: 707 bytes, not traced; the constructor calls it after
-     * clearing the fields */
+    /* derived name: the node named by the string at 0x15cb414 taken into
+     * +0x28 when none is held, then that node's first component of the type
+     * D_5814678 points to taken into +0x30 when none is held there; the
+     * constructor calls it after clearing the fields */
     void FUN_00332d10();
 
   private:
     u8 unknown24[0x4];
     /* +0x28: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped); the
-     * constructor empties it by exchange (`lock cmpxchg` at 0x332bd6) */
-    AtomicRef0045c470<Object016b9108> held28;
+     * constructor empties it by exchange (`lock cmpxchg` at 0x332bd6); it
+     * holds a scene node (FUN_00332d10 takes its reader lock at +0x30 and
+     * reads its components at +0x58) */
+    AtomicRef0045c470<Object016b85e0> held28;
     /* +0x30: the same (`lock cmpxchg` at 0x332c66) */
     AtomicRef0045c470<Object016b9108> held30;
     /* +0x38: a counted reference, released by the destructor (the pointer

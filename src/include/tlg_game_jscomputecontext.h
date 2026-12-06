@@ -33,8 +33,8 @@ namespace Gnmx
 class ComputeQueue
 {
   public:
-    enum SubmissionStatus {
-        kSubmitOK = 0, /* `test eax, eax` after the call (0x130305d) */
+    enum SubmissionStatus {                /* derived name; the enumerator is the string's */
+                            kSubmitOK = 0, /* `test eax, eax` after the call (0x130305d) */
     };
 
     /* derived names: the command buffers given by their addresses and their
@@ -71,6 +71,16 @@ class Target01303ca0;
 struct Target013007d0;
 struct Target01496ad0;
 
+/* derived names: the compute shader FUN_013032d0 sets (the object at
+ * 0x5adaa90's +0x120): two bits of its byte at +0x24 kept at the context's
+ * +0x1a18; the rest not traced. Its resource offsets (the same object's
+ * +0x130) are not traced. */
+struct CsShader013032d0 {
+    u8 unknown0[0x24];
+    u8 unknown24; /* +0x24 */
+};
+struct ResourceOffsets013032d0;
+
 /* derived names: the ring of four entries the reset steps to (its count at
  * +0x80, the index at +0x84; the current entry's pointers at +0x20 to
  * +0x30) and the command buffer at +0x90 it writes into (FUN_01302bb0) */
@@ -87,13 +97,36 @@ struct Member01302150 { /* derived name */
     u8 unknown88[8];
     CommandBuffer01496a80 *commands; /* +0x90 */
     u8 unknown98[0x1898 - 0x98];
-    u64 unknown1898; /* +0x1898 */
+    const CsShader013032d0 *shader1898; /* +0x1898: the shader set (derived name) */
     u8 unknown18a0[8];
-    u64 unknown18a8;                 /* +0x18a8 */
-    bool unknown18b0;                /* +0x18b0 */
+    /* +0x18a8: the shader's resource offsets, read by FUN_0132fee0 (derived name) */
+    const ResourceOffsets013032d0 *offsets18a8;
+    bool shaderDirty18b0;            /* +0x18b0: another shader was set (derived name) */
     bool unknown18b1;                /* +0x18b1 */
     u8 unknown18b2[0x1978 - 0x18b2]; /* not traced */
+
+    /* derived name: a shader and its resource offsets set, marked dirty when
+     * it is another (FUN_013032d0, 0x13033ad to 0x13033dd) */
+    void setCsShader(const CsShader013032d0 *shader, const ResourceOffsets013032d0 *offsets)
+    {
+        unknown18b1 = true;
+        shaderDirty18b0 |= shader1898 != shader;
+        offsets18a8 = offsets;
+        shader1898 = shader;
+    }
 };
+
+/* derived names: a buffer's four descriptor words (FUN_013032d0 builds two
+ * on its frame) */
+struct Buffer013032d0 {
+    u32 regs[4];
+};
+
+/* derived names: the start slot and one buffer given to the member as read
+ * (FUN_0132fee0) and as read-write (FUN_01330010) resources; the count is
+ * not an argument (one at every call) */
+void FUN_0132fee0(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
+void FUN_01330010(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
 
 class JsComputeContext : public Object0130acb0
 {
@@ -198,8 +231,20 @@ class JsComputeContext : public Object0130acb0
      * buffer set to 1 and cleared by the GPU after it (leaf_01302220.cpp;
      * CopyStructureCount's work); FUN_01302220 until it is named */
     void FUN_01302220(JsBuffer *pDstBuffer, JsUnorderedAccessView *pSrcView);
+    /* the source's words copied to the destination by the compute shader the
+     * object at 0x5adaa90 holds: the two buffers bound, an ACQUIRE_MEM, then
+     * a dispatch of a group per 64 words (leaf_013032d0.cpp; called
+     * directly) */
+    void FUN_013032d0(void *destination, const void *source, u32 size); /* derived name */
 
   private:
+    /* the graphics library's context inlines FUN_013032d0 expands, named by
+     * their reports (gnmx/computecontext.h, 0x15cbfa7; leaf_013032d0.cpp) */
+    inline void setCsShader(const CsShader013032d0 *shader, const ResourceOffsets013032d0 *offsets);
+    inline void setBuffers(int startSlot, const Buffer013032d0 *buffer);
+    inline void setRwBuffers(int startSlot, const Buffer013032d0 *buffer);
+    inline void dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
+
     /* derived names: an entry handed back to the object 0x5adaaa8 points
      * at, the pointer read before the entry's test (to its list at +0x100e8
      * or +0x100b8) */

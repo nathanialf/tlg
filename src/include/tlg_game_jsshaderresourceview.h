@@ -5,17 +5,23 @@
  * the row _ZTV20JsShaderResourceView, config/vtables.derived.base.txt, stored
  * by that creator alone), sets the count at +0x8 to 1 and hands the view back
  * through its third argument. The render units' device makers
- * (tlg_game_jsdesc.h) hand back the same class. The members over
- * Object0130acb0 are not traced. */
+ * (tlg_game_jsdesc.h) hand back the same class. Of the members over
+ * Object0130acb0 only the resource at +0x30 is traced. */
 #ifndef TLG_GAME_JSSHADERRESOURCEVIEW_H
 #define TLG_GAME_JSSHADERRESOURCEVIEW_H
 
 #include "tlg_game_object0130acb0.h"
 
+class Object016c3be0;
+
 class JsShaderResourceView : public Object0130acb0
 {
   public:
     virtual ~JsShaderResourceView();
+
+    /* derived name; +0x30: the resource viewed (its state at +0x124 read
+     * by FUN_01496c10, PrepareDispatch's call for each bound view) */
+    Object016c3be0 *resource;
 };
 
 #endif

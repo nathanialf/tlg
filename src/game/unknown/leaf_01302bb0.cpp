@@ -41,9 +41,9 @@ void JsComputeContext::Reset()
         member.unknown28 = member.entries38[member.entryIndex];
         member.unknown30 = member.entries58[member.entryIndex];
         member.unknown18b1 = false;
-        member.unknown18b0 = false;
-        member.unknown18a8 = 0;
-        member.unknown1898 = 0;
+        member.shaderDirty18b0 = false;
+        member.offsets18a8 = 0;
+        member.shader1898 = 0;
         unknown1a18 = 0;
         CommandBuffer01496a80 *buffer = member.commands;
         if (buffer->end > buffer->begin &&

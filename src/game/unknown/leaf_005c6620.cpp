@@ -10,11 +10,13 @@ extern int D_5809460;
 /* FUN_005c6060: the bases made (the second in line), the own members
  * empty, then the tables handed to the first base (the first object binds
  * their names) */
-// NONMATCHING: module probe (with leaf_01358c30, leaf_0139e0d0, leaf_0135c520) 211/233 since the record
-// constructor went out of line (round 1110B; the -1 vector placement below is from 187/233), size equal: the -1 vector's
-// `vpcmpeqd` is made just before each `vmovdqu` here and right after the one before in the base, one
-// `lea rdi` is placed a store later, and the base stores Part016abc58's first weight (+0x15f0) after
-// its record and the zeros at +0x15e0 first; here both are one 20-byte fill after the record's +0x161c
+// NONMATCHING: module probe (with leaf_0135c800, leaf_0135c520, leaf_0135d010, leaf_0135d360, leaf_01358c30,
+// leaf_0139e0d0) 206/233 under the in-line record (round 1124B), size equal, the -1 vectors' `vpcmpeqd` now as the
+// base's; three residuals: `lea rdi, [rbx+0x700]` before the `vpxor` after the call of 0x135c800 (after it in the
+// base); Part016abc58's first weight (+0x15f0) is one 20-byte fill with the zeros at +0x15e0 placed after the
+// record's +0x161c (the base stores the zeros first and the weight after the record, before +0x1630: the weight
+// is not next to the zeros in its IR); the references at +0x17a8 and +0x1788 cleared after +0x17d0 (before +0x1844
+// in the base)
 Object016abc58::Object016abc58(const Name &name)
     : Object016cb108(name), unknown1720(), unknown1740(0), unknown1750(), unknown1780(3),
       unknown17d0(), unknown187c(), unknown18a0()

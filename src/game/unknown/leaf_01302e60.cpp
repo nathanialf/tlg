@@ -18,6 +18,11 @@
 // own (frame 0x230), their lifetimes reaching the report. Measured: the value and the packets as an inline member of
 // the class shares the value's slot and gives the base's offset for it (157/163, the address still apart), so
 // each of the two locals is a local of an inlined function in the base; not kept, a helper with one call site.
+// Round 1118S, measured: the work (from the label's store to the start's move) in a block ending before the
+// report gives 157/163, same size: the value then shares the buffer's slot, the address still apart, because the
+// value's lifetime reaches the end of the block and so covers the address's. The base's three-way sharing needs
+// the value dead after the WRITE_DATA and the address dead after the submission: two scopes, each the body of an
+// inlined callee taking its argument by value (not kept: a block to move a live range is a crutch).
 void JsComputeContext::Submit(volatile u64 *handle)
 {
     *handle = 0x11;

@@ -14,9 +14,9 @@ struct Strings00be60f0 { /* derived name */
 
     const char *string(unsigned index) const
     {
-        const u8 *block = reinterpret_cast<const u8 *>(this);
-        const unsigned *table = reinterpret_cast<const unsigned *>(block + offsets);
-        return reinterpret_cast<const char *>(block + strings) + table[index];
+        const u64 block = reinterpret_cast<u64>(this);
+        const unsigned *table = reinterpret_cast<const unsigned *>(offsets + block);
+        return reinterpret_cast<const char *>(strings + block) + table[index];
     }
 };
 
@@ -39,9 +39,6 @@ struct Object00be60f0 { /* derived name */
 /* the names made again from the block's strings, unless there are as many
  * names as strings already: the names emptied with room for every string,
  * then each string's name appended (a null or empty string names nothing) */
-// NONMATCHING: 104/113 single-file, 408 bytes as the base: the two block offsets are added as
-// `lea rcx, [rcx+rax]; lea rax, [rdx+rax]` (the index then in edx), where the base adds them in
-// place, `add rcx, rax; add rdx, rax`, the index in eax (the two-address pass's choice)
 void FUN_00be60f0(Object00be60f0 *object) /* derived name */
 {
     const Strings00be60f0 *strings = object->strings28;

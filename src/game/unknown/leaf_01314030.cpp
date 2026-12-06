@@ -39,7 +39,7 @@ void JsDeviceContext::dispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;
-    FUN_01313b00(this);
+    PrepareDispatch();
     FUN_0132eb10(&member4aa8);
     const u32 modifier = unknown13029 << 3;
     if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {

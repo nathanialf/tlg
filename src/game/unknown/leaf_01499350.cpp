@@ -3,9 +3,9 @@
 
 #include "tlg_game_jsdevicecontext.h"
 
-/* derived name: stores its pointer argument at +0x4670. The pointer's target
- * is not traced. */
+/* derived name: stores its pointer argument at +0x4670, the compute shader
+ * PrepareDispatch reads (m_pCurrentComputeShader). */
 void JsDeviceContext::setUnknown4670(Target01499350 *value)
 {
-    unknown4670 = value;
+    m_pCurrentComputeShader = value;
 }

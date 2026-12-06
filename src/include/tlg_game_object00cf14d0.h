@@ -31,11 +31,17 @@ class Object00cf14d0 : public Object016b9108 /* derived name */
   public:
     u8 unknown24[0x24];
     int unknown48; /* +0x48 */
-    u8 unknown4c[0x4];
+    /* +0x4c: what the holder is asked to do with the snooper at its next
+     * pass (FUN_00cf2540): bit 0 suspend and then mark bit 1, bit 2
+     * suspend, bit 3 resume, bit 4 and bit 5 the word at +0x58 of each
+     * element set or cleared */
+    u32 requests4c;
     Array01343a80<Element00cf14d0 *> elements; /* +0x50 */
 };
 
 void FUN_00cf14d0(Object00cf14d0 *self); /* derived name: suspends the elements */
 void FUN_00cf1630(Object00cf14d0 *self); /* derived name: resumes the elements */
+void FUN_00cf1790(Object00cf14d0 *self); /* derived name: the elements' word at +0x58 set */
+void FUN_00cf18e0(Object00cf14d0 *self); /* derived name: the elements' word at +0x58 cleared */
 
 #endif

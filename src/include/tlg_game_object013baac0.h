@@ -21,4 +21,8 @@ class Object013baac0 : public Object0134f620 /* derived name */
     int unknown14; /* +0x14 */
 };
 
+/* appends a reference to an array of them (leaf_00d66d70.cpp) */
+void FUN_00d66d70(Object0134f620 *array,
+                  const Ref00503fb0<Object016b9108> &value); /* derived name */
+
 #endif
