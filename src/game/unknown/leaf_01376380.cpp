@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_multibase.h"
+#include "tlg_game_object013752a0.h"
 
 /* derived names: the int at +0x254, slot 8 of the vtable at 0x16cc478 (and of
  * 0x16cc5b8, stored by FUN_009232e0 FUN_013752a0) and, through the thunk

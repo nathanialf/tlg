@@ -4,8 +4,8 @@
 #include "tlg_game_jscomputecontext.h"
 
 /* derived name: stores its pointer argument at +0x1d10. The pointer's target
- * is not traced. */
-void JsComputeContext::setUnknown1d10(Target013007d0 *value)
+ * is not traced; the other two arguments are not read. */
+void JsComputeContext::setUnknown1d10(Target013007d0 *value, void *const *, u32)
 {
     unknown1d10 = value;
 }

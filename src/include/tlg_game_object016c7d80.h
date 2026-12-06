@@ -100,12 +100,13 @@ class Object016c7d80 /* derived name */
      * complete one's body; the vtable and both are emitted with the key
      * function, slot0 (leaf_01395970.cpp) */
     inline virtual ~Object016c7d80();
-    int slot0();              /* derived name; FUN_01375590 */
-    void FUN_00b3d280();      /* derived name; not traced here */
-    virtual void slot5();     /* derived name; FUN_00b3d320, not traced */
-    virtual void slot6() = 0; /* derived name; not traced */
+    int slot0();          /* derived name; FUN_01375590 */
+    void FUN_00b3d280();  /* derived name; not traced here */
+    virtual void slot5(); /* derived name; FUN_00b3d320, not traced */
+    /* Slot 6, pure here; FUN_01376230 in the class at 0x16cc478. */
+    virtual void FUN_01376230() = 0; /* derived name; parameters not traced */
 
-  private:
+  protected:
     int unknown48;             /* +0x48: -1 after the constructor */
     Pool016c7d80 pool50;       /* +0x50 */
     PairHolder016c7d80 pair68; /* +0x68 */

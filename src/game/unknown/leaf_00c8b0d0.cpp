@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_math.h"
 #include "tlg_game_entry00c8b0d0.h"
@@ -30,3 +31,13 @@ unsigned FUN_00c8b0d0(Object00c8b0d0 *self, const Float4A &a, const Float4A &b) 
     entry.unknown98.clear();
     return self->entryCount;
 }
+
+/* FUN_0035afe0: the append of one entry to an array of entries (the block
+ * grown by half the count plus one, at most 0x5d17 entries a step, 16-byte
+ * aligned), the entry's copy constructor FUN_01347e20 called last */
+// NONMATCHING: FUN_0035afe0: the copy constructor (FUN_01347e20, 0xfe bytes) is inlined here, the base's
+// `jmp 0x1347e20`: its one caller in the unit and in the module is this append, so the inliner's last-call
+// bonus takes it. The base has a second caller, FUN_00359e50 (0xb0c bytes, not written), which keeps it out
+// of line. Next: write FUN_00359e50 (or its unit), then both rows (FUN_0035afe0, and FUN_01347e20 as
+// _ZN13Entry00c8b0d0C2ERKS_) are expected from the module.
+template void Array05943280<Entry00c8b0d0>::push(const Entry00c8b0d0 &value);

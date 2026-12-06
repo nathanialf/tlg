@@ -13,7 +13,7 @@ void FUN_0137f740(const Object0096a0a0 *self, Class137ba70 *target); /* derived 
 // The thunk 0x137f9d0 is not matched: the base reloads the pointer for the call from the
 // adjusted object (`add rbx, -0x10; mov rsi, [rbx + 0x28]`), this from the first load's address
 // before the adjustment (`mov rsi, [rbx + 0x18]`): InstCombine gives both loads one GEP here.
-int Object0096a0a0::FUN_0137ba60() const
+int Object0096a0a0::FUN_0137ba60()
 {
     int result = 0;
     if (unknown28.get()) {

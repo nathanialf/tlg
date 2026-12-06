@@ -17,7 +17,11 @@ struct Object0137bcf0 /* derived name */
 {
     ~Object0137bcf0();
 
-    u8 unknown0[0x80];
+    int unknown0; /* +0x0: returned by FUN_0137b9f0 (+0xa0 of Object013752a0) */
+    int unknown4; /* +0x4: returned by FUN_0137b9e0 */
+    u8 unknown8[4];
+    int unknownc; /* +0xc: read by FUN_01376350 */
+    u8 unknown10[0x70];
     Ref00503fb0<Object016b9108> unknown80; /* +0x80 */
     Ref00503fb0<Object016b9108> unknown88; /* +0x88 */
 };

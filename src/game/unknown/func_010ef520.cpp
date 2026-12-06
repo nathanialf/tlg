@@ -116,10 +116,11 @@ extern Type00503fb0 *D_5814e08;
 extern Type00503fb0 *D_5829020;
 
 /* derived names: the worker a run hands its pass to while the owner keeps
- * its objects waiting: a semaphore signalled for it, one waited on for its
- * answer, then, under the mutex, the count of the passes asked one less
- * (0x10e9ec4 to 0x10e9f49) */
-extern SceKernelSema D_5823558;
+ * its objects waiting: an event flag set (bit 0) for it, a semaphore waited
+ * on for its answer, then, under the mutex, the count of the passes asked
+ * one less (0x10e9ec4 to 0x10e9f49; the call at 0x10e9ed5 is the PLT entry
+ * of sceKernelSetEventFlag) */
+extern SceKernelEventFlag D_5823558;
 extern SceKernelSema D_5823568;
 extern Mutex013847e0 D_5823570;
 extern int D_58235a8;
@@ -174,8 +175,8 @@ static void run(Object016c1520 *object, Context016b4560 *context) /* derived nam
             return;
         Waiter010e9860 *waiter = object->waiter258;
         if (waiter->unknownaf28) {
-            scePthreadSelf(); /* asked before the semaphores and not kept (0x10e9ec4) */
-            sceKernelSignalSema(D_5823558, 1);
+            scePthreadSelf(); /* asked before the flag and not kept (0x10e9ec4) */
+            sceKernelSetEventFlag(D_5823558, 1);
             sceKernelWaitSema(D_5823568, 1, 0);
             {
                 MutexLock013847e0 lock(D_5823570);

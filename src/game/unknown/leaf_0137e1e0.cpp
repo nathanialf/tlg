@@ -8,7 +8,7 @@
  * its slot 7 returns nonzero, calls the class's slot 14 (FUN_0137e190) and
  * returns that value; else 0. FUN_01396750 is the same method of the class at
  * 0x16cf260. */
-int Object016b0fb0::FUN_0137ba60() const
+int Object016b0fb0::FUN_0137ba60()
 {
     int result = 0;
     Member01395de0_18 *member = static_cast<Member01395de0_18 *>(Object016cc450::unknown8.get());

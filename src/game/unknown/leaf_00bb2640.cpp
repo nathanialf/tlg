@@ -37,7 +37,11 @@ void FUN_00bb47a0(Context00bb2640 *context, float value); /* derived name */
 // keeps `call FUN_00bb47a0` with the early return's epilogue shared after it, this build a sibling call (the call
 // marked tail at the unit stage, CodeGenPrepare's return duplication). Lead: a local's address leaving the function at
 // the unit stage (cookbook 6641), e.g. FUN_00bb47a0 taking the value as `const float &` and the link's argument
-// promotion making it a register (its only other caller is FUN_00b9ced0, six calls): needs that unit.
+// promotion making it a register (its only other caller is FUN_00b9ced0, six calls). Round 1032E, read, nothing
+// compiled: argument promotion runs in the unit pipeline only at -O3 (PassManagerBuilder.cpp:225) and needs local
+// linkage (ArgumentPromotion.cpp:209), and the module never makes an external definition local
+// (tools/game_module.py step 3a): the callee must be static beside FUN_00b9ced0 (0x12cbf bytes) or an inline
+// definition, and with this as its only caller the link inlines it. Needs FUN_00b9ced0 written first.
 void FUN_00bb2640(Object00bb2640 *self) /* derived name */
 {
     if (!self->targets[0])

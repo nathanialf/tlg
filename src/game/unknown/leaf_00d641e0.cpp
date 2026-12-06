@@ -21,8 +21,8 @@ class Value00d44120 : public Object016b9108 /* derived name */
 
 /* the second argument is where the object found is written (0xd641ef:
  * `lea rsi, [rbp-0x28]`, read back after the call) */
-void FUN_00d44120(Member05938c40_38 *record, Value00d44120 **found, void *entry,
-                  int mode); /* derived name */
+int FUN_00d44120(Member05938c40_38 *record, Value00d44120 **found, void *entry,
+                 int mode); /* derived name */
 
 struct Object00d641e0; /* derived name */
 

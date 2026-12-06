@@ -8,7 +8,7 @@
  * 0x16b0cf0 (at 0x16b0d38), 33 in all, and through the thunk 0x13746b0 (this - 0x30, the body inlined into it) slot 0
  * of the base at +0x30. Slots 2 to 4 of the base at 0 (FUN_00cb66f0 and
  * 0x1af750 twice) place the call at +0x30. */
-int Class137ba70::FUN_0137ba60() const
+int Class137ba70::FUN_0137ba60()
 {
     return FUN_00004340(-1);
 }

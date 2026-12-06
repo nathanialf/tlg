@@ -26,7 +26,7 @@ class Object0096a0a0 : public Object016cd098 /* derived name */
     void slot3();                /* 0xae6a0; not traced */
     void slot4();                /* 0x3ea80; not traced */
     void slot0();                /* FUN_00969e90; not traced */
-    int FUN_0137ba60() const;    /* FUN_0137fa20 */
+    int FUN_0137ba60();          /* FUN_0137fa20 */
     void FUN_0137ba50();         /* FUN_0137fa70 */
     void FUN_0137ba70(int bits); /* FUN_0137fa80 */
 

@@ -26,8 +26,8 @@ struct Argument00d6e930 { /* derived name */
     u8 unknown70;
 };
 
-void FUN_00d44120(Member05938c40_38 *record, Value00d44120 **found, void *entry,
-                  int mode); /* derived name */
+int FUN_00d44120(Member05938c40_38 *record, Value00d44120 **found, void *entry,
+                 int mode); /* derived name */
 
 struct Object00d6e930; /* derived name */
 

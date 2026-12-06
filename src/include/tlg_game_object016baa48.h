@@ -41,6 +41,8 @@ class Object016baa48 : public Object016ba268 /* derived name */
     unsigned count;        /* +0x48 */
     u32 unknown4c;         /* +0x4c */
     Buffer00d650e0 buffer; /* +0x50 */
+    u8 unknown68[0x18];
+    u8 unknown80; /* +0x80: bit 0 set by FUN_00d85980 */
 };
 
 /* derived name: the data set from count elements of stride bytes */

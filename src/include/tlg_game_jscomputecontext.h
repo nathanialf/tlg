@@ -86,8 +86,11 @@ class JsComputeContext : public Object0130acb0
                                       JsBuffer *const *ppConstantBuffers);
     /* slot 6 (0x16c3848) */
     virtual void CSSetSamplers(u32 StartSlot, u32 NumSamplers, JsSamplerState *const *ppSamplers);
-    /* slot 7 (0x13007d0) */
-    virtual void setUnknown1d10(Target013007d0 *value); /* derived name */
+    /* slot 7 (0x13007d0): called with a shader and two zeros
+     * (FUN_00bd7a00: `xor edx, edx; xor ecx, ecx`), CSSetShader's shape;
+     * only the first is stored */
+    virtual void setUnknown1d10(Target013007d0 *value, void *const *instances,
+                                u32 instanceCount); /* derived names */
     /* slot 8 (0x16c3858) */
     virtual void CSSetShaderResources(u32 StartSlot, u32 NumViews,
                                       JsShaderResourceView *const *ppShaderResourceViews);

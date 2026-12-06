@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_multibase.h"
+#include "tlg_game_object013752a0.h"
 
 /* derived name: FUN_013755d0, the destructor of the class whose vtable is at
  * 0x16cc478: when the array at +0x390 holds any, its references are dropped,
