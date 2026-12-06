@@ -1,0 +1,33 @@
+/* src/include/tlg_game_object016b9d90.h: the class whose vtable is at
+ * 0x16b9d90 (config/vtables.base.txt, stored by its factory 0xcffd90, which
+ * allocates 0x1c0 bytes and builds the object on 0xd69070), derived from
+ * Object016c8208 (game region; docs/TARGETS.md). Every name here is
+ * derived. */
+#ifndef TLG_GAME_OBJECT016B9D90_H
+#define TLG_GAME_OBJECT016B9D90_H
+
+#include "tlg_game_object016c8208.h"
+#include "tlg_sce_kernel.h"
+
+/* FreeBSD's pthread.h: a thread whose resources go back when it ends,
+ * with no join (FUN_00d004f0 passes 1) */
+#define PTHREAD_CREATE_DETACHED 1
+
+extern "C" {
+/* the size of the guard below a thread's stack (NID El+cQ20DynU, verified
+ * by tools/nid_names.py) */
+int scePthreadAttrSetguardsize(pthread_attr_t *attr, unsigned long guardSize);
+}
+
+class Object016b9d90 : public Object016c8208 /* derived name */
+{
+  public:
+    /* slot 13 (0xd004f0) */
+    virtual pthread_t createThread(unsigned stackSize, void (*function)(void *argument),
+                                   void *argument, int priority,
+                                   const char *name); /* derived name */
+    /* slot 18 (0xd003b0) */
+    virtual int startWorker(Worker00d003b0 *worker); /* derived name */
+};
+
+#endif

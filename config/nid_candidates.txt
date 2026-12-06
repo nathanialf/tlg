@@ -252,6 +252,7 @@ scePthreadAttrSetaffinity
 scePthreadAttrSetschedparam
 scePthreadAttrSetschedpolicy
 scePthreadAttrSetinheritsched
+scePthreadAttrSetguardsize
 scePthreadMutexInit
 scePthreadMutexDestroy
 scePthreadMutexLock

@@ -162,3 +162,44 @@ Object016c0f78::Object016c0f78(const Name &name)
     unknown230 = 0;
     unknown238 = 0;
 }
+
+/* derived names: a frame with an int and a name after it, 0x30 bytes (the
+ * two at +0x80 and +0xb0 of Object013f7390) */
+struct Slot013f7390 { /* derived name */
+    Frame016c1128 frame;
+    int count; /* +0x20 */
+    Name name; /* +0x24 */
+
+    /* the frame back to zero and this file's VECTOR_W (a copy of it taken
+     * first, its lanes stored one by one: the two 64-bit loads before the
+     * zero's store, cookbook 3300), the name dropped, the int cleared */
+    void reset() /* derived name */
+    {
+        const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        frame.unknown0 = _mm_setzero_ps();
+        reinterpret_cast<Float4A &>(frame.unknown10) = unit;
+        name.release();
+        count = 0;
+    }
+};
+
+/* derived names: the object FUN_01053020 resets with FUN_013f7390 (its
+ * fields' meaning is not traced) */
+struct Object013f7390 { /* derived name */
+    Vec4 unknown0;      /* +0x0 */
+    u8 unknown10[0x30];
+    Vec4 unknown40; /* +0x40 */
+    u8 unknown50[0x30];
+    Slot013f7390 slots[2]; /* +0x80 */
+};
+
+/* derived name: both slots reset, then the vector at +0x0 zero and the one
+ * at +0x40 this file's VECTOR_W, lane by lane */
+void FUN_013f7390(Object013f7390 *self) /* derived name */
+{
+    self->slots[0].reset();
+    self->slots[1].reset();
+    self->unknown0 = _mm_setzero_ps();
+    reinterpret_cast<Float4A &>(self->unknown40) =
+        Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+}

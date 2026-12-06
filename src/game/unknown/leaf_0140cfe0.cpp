@@ -73,13 +73,14 @@ struct State0140cfe0 {    /* derived name */
  * it fires and copies the source; running, it fires once its time passes 1
  * (three a step). FUN_010c79e0 calls it three times; FUN_01491520 is its
  * bytes. */
-// NONMATCHING: 13/78, 372 bytes against 332. The first part (the control's
-// test, the jump table of six inputs) is the base's. The base keeps one tail
-// for every state (`mov eax, [rsi]; cmp ecx, 1; cmove eax, ecx; cmp ecx, 2`,
-// with rsi a phi of &fired and the off state's store through it); here the
-// tail is threaded per known state. Also the base reads the source's three
-// values before the three stores. Three structures tried (an early return,
-// the fired value a local, the off state an if/else around the tail).
+// NONMATCHING: 14/78, 346 bytes against 332. The control's test and the jump
+// table are the base's; fired is now addressed through one pointer phi (lea per
+// path, as the base) and the off state stores 0 and returns, as the base. Left:
+// (1) the base keeps one tail for states 1 and 2 (`mov eax, [rsi]; cmp ecx, 1;
+// cmove eax, ecx; cmp ecx, 2`), here state 1's path is threaded past it; (2) the
+// time arm's two stores of +0x170 (here one select store); (3) the base loads
+// the source's three ints before the stores (+0x54..+0x64 looks like a 20-byte
+// record copied from the source with its first and third fields overwritten).
 void FUN_0140cfe0(State0140cfe0 *self, int input, const Source0140cfe0 *source) /* derived name */
 {
     if (!self->enabled)
@@ -106,20 +107,21 @@ void FUN_0140cfe0(State0140cfe0 *self, int input, const Source0140cfe0 *source) 
         }
     }
     const int state = self->state;
-    if (state == 0)
-        self->fired = 0;
-    else {
-        int fired = state == 1 ? 1 : self->fired;
-        if (state == 2 && !fired) {
-            self->time += self->track->control->step * 3.0f;
-            if (self->time > 1.0f) {
-                self->time += -1.0f;
-                fired = 1;
-            }
-        } else
-            self->time = 0.0f;
-        self->fired = fired;
+    int &fired = self->fired;
+    if (state == 0) {
+        fired = 0;
+        return;
     }
+    int now = state == 1 ? 1 : fired;
+    if (state == 2 && !now) {
+        self->time += self->track->control->step * 3.0f;
+        if (self->time > 1.0f) {
+            self->time += -1.0f;
+            now = 1;
+        }
+    } else
+        self->time = 0.0f;
+    fired = now;
     if (state == 1) {
         self->unknown58 = source->unknown4;
         self->unknown60 = source->unknownc;

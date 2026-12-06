@@ -25,20 +25,11 @@ class Object016cc308 : public Object016b9108 /* derived name */
         reset();
     }
 
-    /* FUN_01372870 (also called by FUN_00885840 and FUN_00886300): the
-     * Names released in the order +0x24, +0x30, +0x34, +0x28, then the int
-     * at +0x2c and the 24 bytes from +0x38 cleared */
-    void reset() /* derived name */
-    {
-        name24.release();
-        name30.release();
-        name34.release();
-        name28.release();
-        unknown2c = 0;
-        unknown38 = 0;
-        unknown40 = 0;
-        unknown48 = 0;
-    }
+    /* FUN_01372870, out of line (leaf_01372870.cpp; called by the
+     * constructor, FUN_00885840 and FUN_00886300): the Names released in
+     * the order +0x24, +0x30, +0x34, +0x28, then the int at +0x2c and the
+     * 24 bytes from +0x38 cleared */
+    void reset(); /* derived name */
 
   private:
     Name name24;     /* +0x24 */

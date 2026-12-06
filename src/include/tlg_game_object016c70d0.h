@@ -22,14 +22,17 @@
  * FUN_01345c70, the deleting one FUN_01345d90), so it declares no
  * destructor and the unit that constructs it emits the vtable and both: the
  * complete one costs 240 at the unit stage, under the hint's limit of 325,
- * and the deleting one holds it. The arrays' elements are not traced. */
+ * and the deleting one holds it. The arrays' elements are not traced.
+ * FUN_01345750 empties it (Object016cae48::reset's call at 0x1353820). */
 class Object016c70d0 : public Counted00c14bc0 /* derived name */
 {
-  private:
+  public:
     Ref00503fb0<Object016b9108> held10;                      /* +0x10 */
     Array01343a80<Ref00503fb0<Object016b9108>> references18; /* +0x18 */
     Array01343a80<u32> values30;                             /* +0x30 */
     Array01343a80<u32> values48;                             /* +0x48 */
 };
+
+void FUN_01345750(Object016c70d0 *self); /* derived name */
 
 #endif

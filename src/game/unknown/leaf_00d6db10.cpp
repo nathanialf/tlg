@@ -4,18 +4,10 @@
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_object05989c08.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived name: the thread-local int FUN_00d6a930 returns (tp -32) */
 extern __thread int D_16dc0b0;
-
-/* derived names: what a game thread is started with: its function and the
- * argument it takes, and the word set when the function has returned */
-struct ThreadStart00d6db10 { /* derived name */
-    u8 unknown0[0x8];
-    void (*function)(void *argument); /* +0x8 */
-    void *argument;                   /* +0x10 */
-    int finished;                     /* +0x18 */
-};
 
 /* derived name: the entry of the game's threads (no direct caller): the
  * thread's event queue "ThreadSleep" made, its int -3 and no heap of its

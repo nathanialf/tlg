@@ -108,10 +108,50 @@ class Base016b5ae8_28 /* derived name */
     Table016b5ae8 *table; /* +0x8 (+0x30 of the class) */
 };
 
+/* The 0x50 bytes FUN_01396e90 sets at +0x160 of the constants: four ints, a
+ * vector, then ints from the object and zeros. */
+struct Ints01396e90 { /* derived name */
+    int x;
+    int y;
+    int z;
+    int w;
+
+    Ints01396e90(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
+};
+
+struct Values01396e90 { /* derived name */
+    unsigned count;
+    int frames;
+    int index;
+    int unknownc;
+    Float4A vector;       /* +0x10 */
+    Ints01396e90 ints[3]; /* +0x20 */
+};
+
+struct Constants01396e90 { /* derived name */
+    u8 unknown0[0x160];
+    Values01396e90 values; /* +0x160 */
+    u8 unknown1b0[0x5c];
+    int dirty; /* +0x20c: set to 1 with the values */
+};
+
+struct Record01396e90 { /* derived name */
+    u8 unknown0[0xf0];
+    Float4 scale; /* +0xf0 */
+    u8 unknown100[0x4b0];
+    Constants01396e90 *constants; /* +0x5b0 */
+};
+
+struct Context01396e90 { /* derived name */
+    u8 unknown0[0x10];
+    Record01396e90 *record; /* +0x10: may be null */
+};
+
 class Base016b5ae8_38 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01396d40, not traced */
+    /* overridden by FUN_01396e90 (its thunk FUN_01396d40, the body inlined) */
+    virtual int FUN_01396e90(Context01396e90 *context) = 0; /* derived name */
 };
 
 class Base016b5ae8_40 /* derived name */
@@ -155,6 +195,28 @@ class Object016b5ae8 /* derived name */
     void FUN_00b3f420();
     /* Slot 13 of the primary vtable (its pointer at 0x16b5b60). */
     void FUN_00b3f5a0(Output016b5ae8 *output, int, int record);
+    /* Slot 7 of the primary vtable (its pointer at 0x16b5b30). */
+    int FUN_01396e90(Context01396e90 *context);
+
+  private:
+    u8 unknown60[0x1c];
+
+  public:
+    int unknown7c; /* +0x7c */
+    int unknown80; /* +0x80 */
+    u8 unknown84[0x8];
+    int unknown8c; /* +0x8c */
+    u8 unknown90[0x4];
+    int unknown94; /* +0x94 */
+    u8 unknown98[0x8];
+    int index;      /* +0xa0: into D_15cf210 */
+    unsigned count; /* +0xa4 */
+    u8 unknowna8[0x4];
+    int unknownac;      /* +0xac */
+    int unknownb0[4];   /* +0xb0 */
+    Float4 unknownc0;   /* +0xc0 */
+    int unknownd0[2];   /* +0xd0 */
+    float unknownd8[2]; /* +0xd8 */
 };
 
 #endif

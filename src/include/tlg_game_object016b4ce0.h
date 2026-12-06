@@ -221,6 +221,9 @@ class Object016b4ce0 /* derived name */
     /* 0x13907f0: an entry shown or hidden (leaf_013907f0.cpp) */
     friend void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
 
+    /* 0x8759e0: the script's Guide_Mediate (leaf_008759e0.cpp) */
+    friend int FUN_008759e0(lua_State *state);
+
   private:
     u8 unknown8; /* +0x8: cleared by the constructor */
     u8 unknown9; /* +0x9: cleared by the constructor */
@@ -264,6 +267,19 @@ void FUN_01390fd0(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108
 /* derived names: the guide while it lives (the script functions of
  * FUN_00874ec0 read it) */
 extern Object016b4ce0 *D_581e3a8;
+
+/* derived names: the guide's progress, the object the name "_guideProgress"
+ * names, of the type D_5833b80 points to: the guide's checksum of its
+ * entries' names at +0x24 and their counts at +0x28 (Guide_SaveData,
+ * leaf_008757a0.cpp, writes them; Guide_Mediate, leaf_008759e0.cpp, reads
+ * them back) */
+struct Progress008757a0 : Object016b9108 /* derived name */
+{
+    int checksum24;              /* +0x24 */
+    Array05943280<int> values28; /* +0x28 */
+};
+
+extern const Type00503fb0 *D_5833b80; /* derived name: the progress object's type */
 
 /* derived names: the script's Guide_SetNorma, Guide_ResetNorma and
  * Guide_ClearNorma (FUN_008753d0, FUN_008753f0, FUN_008754d0 pass the

@@ -10,6 +10,31 @@
 
 #include "tlg_game_object016b9108.h"
 #include "tlg_sce_kernel.h"
+#include "tlg_game_array.h"
+
+/* derived names: what a game thread is started with (FUN_00d004f0 makes
+ * it, FUN_00d6db10 runs it): a word cleared when it is made, the thread's
+ * function and the argument it takes, and the word set when the function
+ * has returned */
+struct ThreadStart00d6db10 { /* derived name */
+
+    ThreadStart00d6db10(void (*function)(void *argument), void *argument)
+        : unknown0(0), function(function), argument(argument), finished(0)
+    {
+    }
+
+    void *unknown0;                   /* +0x0: cleared when made, not traced */
+    void (*function)(void *argument); /* +0x8 */
+    void *argument;                   /* +0x10 */
+    int finished;                     /* +0x18 */
+};
+
+/* derived names: a worker thread: its handle and its number counted from 1
+ * (FUN_00d003b0) */
+struct Worker00d003b0 { /* derived name */
+    pthread_t thread;   /* +0x0 */
+    int number;         /* +0x8 */
+};
 
 /* derived names: what a batch waits on: done when its state at +0x78 is 0,
  * or 1 for the kind 3 at +0x80 */
@@ -83,23 +108,35 @@ class Object016c8208 : public Object016b9108 /* derived name */
     virtual void slot10();     /* derived name; 0xd6a930 */
     virtual void slot11();     /* derived name; not traced */
     virtual void slot12();     /* derived name; 0x13b3aa0 */
-    virtual void slot13() = 0; /* derived name */
-    virtual void slot14();     /* derived name; not traced */
+    /* slot 13 (0xd004f0 in the vtable at 0x16b9d90): a detached thread of
+     * the stack size, priority and name made to run the function, its start
+     * kept in the array at +0x130; the handle, or 0 when it is not made */
+    virtual pthread_t createThread(unsigned stackSize, void (*function)(void *argument),
+                                   void *argument, int priority,
+                                   const char *name) = 0; /* derived name */
+    virtual void slot14();                                /* derived name; not traced */
     /* slot 15 (0xd6bce0): moves every finished batch from the pending list
      * to the finished one; then waits on the semaphore at +0x1b0 when none
      * is finished and the flag at +0x110 is set, else yields */
     virtual void collectFinished(); /* derived name */
     virtual void slot16();          /* derived name; not traced */
     virtual void slot17();          /* derived name; not traced */
-    virtual void slot18() = 0;      /* derived name */
+    /* slot 18 (0xd003b0 in the vtable at 0x16b9d90): the next worker
+     * thread started on the worker, 1 when it is, 0 when its attributes
+     * cannot be made */
+    virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
 
-  private:
+  protected:
     u8 unknown24[0x34];
     BatchList00d6bce0 pending;  /* +0x58 */
     BatchList00d6bce0 finished; /* +0x68 */
     u8 unknown78[0x98];
     int waits; /* +0x110 */
-    u8 unknown114[0x9c];
+    /* +0x114: the count of the worker threads started, raised atomically */
+    int workers;
+    u8 unknown118[0x18];
+    Array05943280<ThreadStart00d6db10 *> threads; /* +0x130: the starts of the threads made */
+    u8 unknown148[0x68];
     SceKernelSema sema; /* +0x1b0 */
 };
 

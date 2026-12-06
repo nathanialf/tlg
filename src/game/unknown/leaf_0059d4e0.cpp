@@ -111,8 +111,8 @@ int FUN_005a4e70(void *vm, const CallArguments583950 *arguments) /* derived name
  * body's rotation, the slope taken back through that rotation and flattened
  * to x and z (its sign by the argument's node's +0x48), the arc's angle held
  * to the target's +0x58 over the step; the same gates as FUN_005a4b00. */
-// NONMATCHING: first draft, 1360 bytes against 1095: the link inlines FUN_00208b90,
-// FUN_01343bb0 and FUN_00206950 (one signature each: their open class) where the base calls them
+// NONMATCHING: first draft, 1080 bytes against 1095 single-unit; in the module (1360) the link inlines
+// FUN_00208b90, FUN_01343bb0 and FUN_00206950 (one signature each: their open class) where the base calls them
 int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);

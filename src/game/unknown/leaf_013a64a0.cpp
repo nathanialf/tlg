@@ -1,0 +1,112 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
+
+#include "tlg_game_log.h"
+#include "tlg_game_mutex.h"
+#include "tlg_hks.h"
+#include "tlg_hks_string.h"
+
+class Object013a6a50; /* derived name: leaf_013a5560.cpp */
+
+/* the script VM's thread the game's functions run on and the script
+ * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them,
+ * with the word at +0x7128 set while the "Tick" function runs */
+struct ScriptThread00ad4580 { /* derived name */
+    u8 unknown0[0x8];
+    lua_State *state; /* +0x8 */
+};
+
+struct ScriptFunctions05938c40 { /* derived name */
+    u8 unknown0[0x8];
+    Mutex013847e0 mutex;          /* +0x8 */
+    ScriptThread00ad4580 *thread; /* +0x20 */
+    u8 unknown28[0x7100];
+    int unknown7128; /* +0x7128 */
+
+    lua_State *state() const /* derived name */
+    {
+        return thread ? thread->state : 0;
+    }
+};
+
+/* derived names: the object at +0x50 of the game: bit 3 of its flags at
+ * +0x100 marks the script's tick (FUN_013a64a0); not traced further */
+struct Member05938c40_50 { /* derived name */
+    u8 unknown0[0x100];
+    u8 flags100; /* +0x100 */
+};
+
+struct Object05938c40 { /* derived name */
+    u8 unknown0[0x40];
+    ScriptFunctions05938c40 *functions; /* +0x40 */
+    u8 unknown48[0x8];
+    Member05938c40_50 *unknown50; /* +0x50 */
+    u8 unknown58[0x13c];
+    float unknown194; /* +0x194: the tick's second argument */
+    u8 unknown198[0x4];
+    float unknown19c; /* +0x19c: the tick's first argument */
+};
+
+extern Object05938c40 *D_5938c40;
+
+extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
+extern const char D_15b37d4[]; /* "Lua unknown error" */
+
+/* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
+int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
+
+/* derived name: whether the stack's top value is a function (tags 9 and
+ * 10; false for an empty frame), as leaf_00ad11a0.cpp's */
+static inline bool topIsFunction(lua_State *state)
+{
+    const HksObject *value = state->top - 1;
+    if (!(value >= state->base))
+        return false;
+    const int type = value->type & 0xf;
+    return type == 9 || type == 10;
+}
+
+/* FUN_013a64a0: a slot of the vtables whose slot 0 is Object013a6a50's
+ * destructor (its pointer at 0x16d1068): under the script functions' lock,
+ * the script's global "Tick" called with the game's values at +0x19c and
+ * +0x194 (a failed call's message logged, "Lua unknown error" when it reads
+ * as no string), the word at +0x7128 set around it when bit 3 of the flags
+ * at +0x100 of the game's +0x50 is; a global that is not a function is
+ * popped. The state is read through the registry again at each step. */
+// NONMATCHING: 495 bytes for 497 (4 compiles, round 979S). Everything up to the function test and from the
+// pushes on is the base's but: (1) the base lays the pop block right after the type test (`jbe` to the
+// pushes; the empty-frame edge `jmp`s to it) and pops by `add qword [rax+0x48], -0x10` from a state
+// selected again on each edge (two `cmove`), where this build pops by storing the computed top - 1 and
+// keeps the pushes as fallthrough (with the game pointer read on each push instead of the `game` local,
+// compile 2, the pop was the base's but the pointer was read again after the first push's top store);
+// (2) the log's unused first argument (`mov rdi, rbx`), module-only (leaf_00c831d0.cpp, as
+// FUN_00c89850). Lead: the pop and the D read together; GVN's order over the two state() selects.
+void FUN_013a64a0(Object013a6a50 *) /* derived name */
+{
+    ScriptFunctions05938c40 *functions = D_5938c40->functions;
+    MutexLock013847e0 lock(functions->mutex);
+    if (D_5938c40->unknown50->flags100 & 8)
+        functions->unknown7128 = 1;
+    lua_State *state = functions->state();
+    const HksObject globals = state->globalTable;
+    pushString(state, "Tick");
+    const HksObject tick = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = tick;
+    state->top = slot + 1;
+    if (topIsFunction(functions->state())) {
+        const Object05938c40 *game = D_5938c40;
+        pushNumber(functions->state(), game->unknown19c);
+        pushNumber(functions->state(), game->unknown194);
+        if (FUN_00d95600(functions->state(), 2, -1, 0)) {
+            lua_State *s = functions->state();
+            HksObject *value = s->top - 1;
+            const char *error = value < s->base ? 0 : FUN_00db6b20(s, value, 0);
+            pop(s, 1);
+            FUN_00c831d0(s, D_15b37e6, error ? error : D_15b37d4);
+        }
+    } else {
+        pop(functions->state(), 1);
+    }
+    functions->unknown7128 = 0;
+}

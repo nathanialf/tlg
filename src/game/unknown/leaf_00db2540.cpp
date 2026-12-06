@@ -60,3 +60,74 @@ void FUN_00db2540(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name) /* derived 
     structure->meta = 0;
     structure->open = 0;
 }
+
+/* derived name: adds a declared slot as addSlot does, the count read once
+ * before the slot is written (the place taken from it: `movzx eax, sil`
+ * at 0xdb2bf2, no read after the type's byte) */
+static inline void declareSlot(Structure016bb0c0 *structure, ScriptString016bb0c0 *name, int type,
+                               u16 id)
+{
+    const u64 count = structure->slotCount;
+    StructureSlot016bb0c0 *slot = &structure->slots[count];
+    slot->name = name;
+    slot->structure = id;
+    slot->type = type;
+    const u8 position = count;
+    slot->position = position;
+    slot->index = (position / 7 * 8 | position % 7) + 1;
+    ++structure->slotCount;
+}
+
+/* derived names: a declared slot's definition in the structure being
+ * defined (the messages are facts), with structures enabled: a second slot
+ * of the name and a 225th slot are errors; the slot takes the type named:
+ * any for "object", a structure (the one of that name among the state's
+ * structures or the one being defined itself), or a built-in type, of
+ * which "struct" and "ui64" are refused */
+// NONMATCHING: 56/178, 639 bytes against 693 single-unit (634 in a mini with
+// leaf_00d95b60.cpp; 3 compiles): the built-in type
+// is tested here -2, 12, -1, 11 (the base -2, -1, 12, 11, the default's
+// `mov edx, eax` after the test of 12), and the two definitions share their
+// tail from the place's byte on (the base reads the count once, before the
+// slot's stores, in each); the write of the type before the test of 12 gave
+// the same bytes as the test chain.
+void FUN_00db2a80(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name,
+                  ScriptString016bb0c0 *typeName) /* derived name */
+{
+    if (!self->structures)
+        return;
+    Structure016bb0c0 *structure = &self->defining;
+    if (hasSlot(structure, name))
+        self->lexer->error("Duplicate slot name.");
+    if (structure->slotCount >= 224)
+        self->lexer->error("Too many slots in the structure. Cannot add any more.");
+    const int builtIn = FUN_00db26b0(typeName);
+    int type;
+    if (builtIn == -2) {
+        type = 0;
+    } else if (builtIn == -1) {
+        HksObject value;
+        findString(self->state->allocator->structures, typeName, value);
+        Structure016bb0c0 *held;
+        if ((value.type & 0xf) == 7) {
+            held = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
+        } else if (structure->name == typeName) {
+            held = structure;
+        } else {
+            char message[0x400];
+            FUN_00d95b60(message, sizeof(message),
+                         "Undefined structure type '%s' in slot definition.", typeName->chars);
+            self->lexer->error(message);
+            held = 0;
+        }
+        declareSlot(structure, name, 12, held->id);
+        return;
+    } else {
+        type = builtIn;
+        if (builtIn == 12)
+            self->lexer->error("Cannot use 'struct' as a type name. Must be a structure name.");
+        else if (builtIn == 11)
+            self->lexer->error("Unable to store UI64 values in a structure.");
+    }
+    declareSlot(structure, name, type, 0xffff);
+}

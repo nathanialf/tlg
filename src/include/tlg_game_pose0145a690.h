@@ -62,10 +62,17 @@ inline Vector0145a690 chooseBelow(Vector0145a690 scalars, Vector0145a690 limit,
 /* The rotation with its lanes negated where its last lane is below the
  * limit's. The negation is made here, after the limit is read, and is this
  * function's temporary: it sits above the caller's position in the frame. */
-inline Vector0145a690 aboveLimit(const Vector0145a690 &rotation)
+inline Vector0145a690 aboveLimit(const Vector0145a690 &rotation, const Vector0145a690 &limit)
 {
     float last = rotation.lastLane();
-    return chooseBelow(Vector0145a690(last, last, last, last), D_5ad6040, -rotation, rotation);
+    return chooseBelow(Vector0145a690(last, last, last, last), limit, -rotation, rotation);
+}
+
+/* Each file holds its own limits: this one's, FUN_013fccf0's copies read
+ * theirs */
+inline Vector0145a690 aboveLimit(const Vector0145a690 &rotation)
+{
+    return aboveLimit(rotation, D_5ad6040);
 }
 
 struct Joint0145a690 {
@@ -123,10 +130,29 @@ struct Object0145a690 {
     }
 };
 
+/* Each link's node takes its joint's position and rotation from the owner's
+ * pose, the rotation negated where its w is below the file's limit; then
+ * each node's start is its current pair (FUN_013fccf0 and its copies). */
+template <typename Object> inline void poseNodes0145a690(Object *self, const Vector0145a690 &limit)
+{
+    for (u32 i = 0; i < self->count; i++) {
+        Node0145a690 *node = self->node(i);
+        int joint = self->joint(i);
+        Owner0145a690 *from = self->owner;
+        node->position = from->joint(joint)->position;
+        node->rotation = from->joint(joint)->rotation;
+        node->rotation = aboveLimit(node->rotation, limit);
+    }
+    for (u32 i = 0; i < self->count; i++) {
+        Node0145a690 *node = self->node(i);
+        node->startPosition = node->position;
+        node->startRotation = node->rotation;
+    }
+}
+
 /* The fifth joint's position in the owner's pose is the rig's rotation slot
- * of that joint with a w of 1; each link's node takes its joint's position
- * and rotation from the pose, the rotation negated where its w is below the
- * limit; then each node's start is its current pair. */
+ * of that joint with a w of 1; then the nodes are posed (poseNodes0145a690
+ * with this file's limit). */
 template <typename Object> inline void resetNodes0145a690(Object *self)
 {
     Vector0145a690 position;
@@ -136,19 +162,7 @@ template <typename Object> inline void resetNodes0145a690(Object *self)
     Joint0145a690 &target = owner->joints[root];
     target.position = position;
     target.position.w = 1.0f;
-    for (u32 i = 0; i < self->count; i++) {
-        Node0145a690 *node = self->node(i);
-        int joint = self->joint(i);
-        Owner0145a690 *from = self->owner;
-        node->position = from->joint(joint)->position;
-        node->rotation = from->joint(joint)->rotation;
-        node->rotation = aboveLimit(node->rotation);
-    }
-    for (u32 i = 0; i < self->count; i++) {
-        Node0145a690 *node = self->node(i);
-        node->startPosition = node->position;
-        node->startRotation = node->rotation;
-    }
+    poseNodes0145a690(self, D_5ad6040);
 }
 
 #endif

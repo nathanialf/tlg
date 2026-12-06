@@ -150,9 +150,20 @@ template <class R, class... A> class function<R(A...)>
   public:
     function() : _Impl(0) {}
 
-    function(const function &other) : _Impl(0)
+    /* null when the other is empty, else the implementation copied into
+     * the space when the other's is in its own, onto the heap when not:
+     * three arms, each with its own store (FUN_013d3ca0's two copies:
+     * `test rdi, rdi; je` to `mov qword [rbp-0x40], 0`; the two copies'
+     * calls and stores joined by the back end, `xor esi, esi; jmp` and
+     * `lea rsi` into one `call rax`) */
+    function(const function &other)
     {
-        _Reset_copy(other);
+        if (!other._Impl)
+            _Impl = 0;
+        else if (other._Local())
+            _Impl = other._Impl->_Copy(_Space_address());
+        else
+            _Impl = other._Impl->_Copy(0);
     }
 
     function(function &&other) : _Impl(0)
@@ -170,10 +181,13 @@ template <class R, class... A> class function<R(A...)>
         _Tidy();
     }
 
+    /* nothing for itself (FUN_01357df0: `cmp rbx, r15; je` past both) */
     function &operator=(const function &other)
     {
-        _Tidy();
-        _Reset_copy(other);
+        if (this != &other) {
+            _Tidy();
+            _Reset_copy(other);
+        }
         return *this;
     }
 
@@ -210,10 +224,17 @@ template <class R, class... A> class function<R(A...)>
         }
     }
 
+    /* the copy constructor's three arms, the null one storing its null
+     * again after _Tidy (FUN_01357df0: `mov qword [r12+0x40], 0` on the
+     * other's empty arm) */
     void _Reset_copy(const function &other) /* derived name */
     {
-        if (other._Impl)
-            _Impl = other._Impl->_Copy(other._Local() ? _Space_address() : 0);
+        if (!other._Impl)
+            _Impl = 0;
+        else if (other._Local())
+            _Impl = other._Impl->_Copy(_Space_address());
+        else
+            _Impl = other._Impl->_Copy(0);
     }
 
     void _Reset_move(function &other) /* derived name */

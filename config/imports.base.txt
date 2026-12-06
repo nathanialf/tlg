@@ -183,7 +183,7 @@ Cg4srZ6TKbU U H func sceKernelRead
 D0OdFMjp46I U H func sceKernelCreateEqueue
 DzES9hQF4f4 U H func scePthreadAttrSetschedparam
 EI-5-jlq2dE U H func ?
-El+cQ20DynU U H func ?
+El+cQ20DynU U H func scePthreadAttrSetguardsize
 F+yfmduIBB8 U H func ?
 F8bUHwAG284 U H func scePthreadMutexattrInit
 How7B8Oet6k U H func scePthreadGetname

@@ -18,6 +18,40 @@
  * fields are traced only where the destructor tears them down, the last
  * first: two counted references at +0x130 and +0x128, the second set by an
  * atomic exchange in the constructor (0x1353686) to a new Object016c70d0. */
+/* derived names: a block of Object016cae48, two of them at +0x60 and +0xb0,
+ * 0x50 bytes: a flag, an aligned vector, two words, two vectors and a word.
+ * FUN_01353730 writes the vectors lane by lane: (0,0,0,1) at +0x10 and
+ * (0,1,0,0) at +0x28 and +0x38, the two the float stores merge across
+ * (`vmovups [r14+0x88], ymm1` between the integer zeros at +0x84 and +0xa8) */
+struct Block016cae48 { /* derived name */
+
+    /* derived name: the block put back */
+    void reset()
+    {
+        flag0 = false;
+        vector10.set(0.0f, 0.0f, 0.0f, 1.0f);
+        word20 = 0;
+        word24 = 0;
+        vector28.x = 0.0f;
+        vector28.y = 1.0f;
+        vector28.z = 0.0f;
+        vector28.w = 0.0f;
+        vector38.x = 0.0f;
+        vector38.y = 1.0f;
+        vector38.z = 0.0f;
+        vector38.w = 0.0f;
+        word48 = 0;
+    }
+
+    bool flag0;       /* +0x0 */
+    Float4A vector10; /* +0x10 */
+    u32 word20;       /* +0x20 */
+    u32 word24;       /* +0x24 */
+    Float4 vector28;  /* +0x28 */
+    Float4 vector38;  /* +0x38 */
+    u32 word48;       /* +0x48 */
+};
+
 class Object016cae48 /* derived name */
 {
   public:
@@ -25,10 +59,23 @@ class Object016cae48 /* derived name */
     virtual ~Object016cae48();
     virtual void slot2() const; /* derived name: 0x69a0; not traced */
 
+    /* derived name: FUN_01353730, the constructor's tail: every field put
+     * back to its first value, the held Object016c70d0 emptied by
+     * FUN_01345750 and the reference at +0x130 emptied */
+    void reset();
+
   private:
-    u8 unknown8[0x88];
-    Float4A unknown90; /* +0x90: an aligned vector the constructor sets (0x135352f) */
-    u8 unknowna0[0x88];
+    u32 count8;                                /* +0x8: 0 in the constructor */
+    bool flagc;                                /* +0xc */
+    u32 words10[3];                            /* +0x10: 0 when reset */
+    float matrix1c[3][3];                      /* +0x1c: the identity when reset */
+    Float4A vector40;                          /* +0x40: (0,0,0,1) when reset */
+    u32 word50;                                /* +0x50 */
+    bool flag54;                               /* +0x54 */
+    Block016cae48 block60;                     /* +0x60 */
+    Block016cae48 blockb0;                     /* +0xb0 */
+    Float4A vectors100[2];                     /* +0x100 */
+    int index120;                              /* +0x120: -1 when reset */
     AtomicRef0045c470<Object016c70d0> held128; /* +0x128 */
     Ref00503fb0<Object016b9108> held130;       /* +0x130 */
 };
