@@ -73,16 +73,17 @@ struct ClipChannel013f9e20 { /* derived name */
  * frame */
 struct ClipChannels013f9e20 { /* derived name */
 
-    const ClipChannel013f9e20 &channel(int index) const /* derived name */
+    /* derived name: the first channel; the others follow it */
+    const ClipChannel013f9e20 *list() const
     {
-        return reinterpret_cast<const ClipChannel013f9e20 *>(reinterpret_cast<const u8 *>(this) +
-                                                             channels)[index];
+        return reinterpret_cast<const ClipChannel013f9e20 *>(reinterpret_cast<u64>(this) +
+                                                             channels);
     }
 
-    /* derived name: the first row's value of a channel */
-    const u8 *values(const ClipChannel013f9e20 &of) const
+    /* derived name: the address of a channel's value in the first row */
+    u64 values(const ClipChannel013f9e20 &of) const
     {
-        return reinterpret_cast<const u8 *>(this) + of.data + rows;
+        return reinterpret_cast<u64>(this) + rows + of.data;
     }
 
     u8 unknown0[0x4];
@@ -163,19 +164,19 @@ inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, float *o
     if (frameCount <= 0 || channelCount == 0)
         return false;
     const float frame = (float)timing->rate * position.time;
-    const ClipChannel013f9e20 &channel = channels->channel(index);
+    const ClipChannel013f9e20 *channel = channels->list() + index;
     const unsigned whole = (unsigned)frame;
     const float part = frame - (float)whole;
-    const float *from;
     const float *to;
-    if (channel.data < 0) {
-        from = &channel.constant.number;
+    const float *from;
+    if (channel->data < 0) {
+        from = &channel->constant.number;
         to = from;
     } else {
         const unsigned last = frameCount - 1;
         const unsigned next = whole + 1 < last ? whole + 1 : last;
         const unsigned here = whole < last ? whole : last;
-        const u8 *values = channels->values(channel);
+        const u64 values = channels->values(*channel);
         from = reinterpret_cast<const float *>(values + here * channels->stride);
         to = reinterpret_cast<const float *>(values + next * channels->stride);
     }
@@ -196,14 +197,15 @@ inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, s8 *out)
     const unsigned channelCount = channels->count;
     if (frameCount <= 0 || channelCount == 0)
         return false;
-    const ClipChannel013f9e20 &channel = channels->channel(index);
-    if (channel.data < 0) {
-        *out = (s8)channel.constant.whole;
+    const ClipChannel013f9e20 *channel = channels->list() + index;
+    if (channel->data < 0) {
+        *out = (s8)channel->constant.whole;
         return true;
     }
     const unsigned whole = (unsigned)((float)timing->rate * position.time);
     const unsigned last = frameCount - 1;
-    *out = channels->values(channel)[(whole < last ? whole : last) * channels->stride];
+    const unsigned here = whole < last ? whole : last;
+    *out = *reinterpret_cast<const s8 *>(channels->values(*channel) + here * channels->stride);
     return true;
 }
 
@@ -249,12 +251,12 @@ struct ClipOwner013f9e20 { /* derived name */
     ClipRecordSet013f9e20 *set; /* +0x28 */
 };
 
-/* derived name: the owner's element with the id, or null */
-template <class Owner> inline ParamElement013f9ca0 *findClipElement(Owner *owner, const int *id)
+/* derived name: the set's element with the id, or null */
+template <class Set> inline ParamElement013f9ca0 *findClipElement(Set *set, const int *id)
 {
-    for (int i = 0; i < owner->set->count; ++i) {
-        if (owner->set->elements[i]->id == *id)
-            return owner->set->elements[i];
+    for (int i = 0; i < set->count; ++i) {
+        if (set->elements[i]->id == *id)
+            return set->elements[i];
     }
     return 0;
 }
@@ -364,7 +366,7 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                 break;
             }
         } else if (record->destination == 1) {
-            ParamElement013f9ca0 *element = findClipElement(owner, record->elementId);
+            ParamElement013f9ca0 *element = findClipElement(owner->set, record->elementId);
             if (!element)
                 continue;
             switch (mode) {

@@ -223,5 +223,6 @@ class Object016b85e0 : public Object016b9108 /* derived name */
  * int, the index sign-extended under the unsigned count; the child
  * returned from `mov r12, [rcx + rsi*8]`). The one declaration of it. */
 Object016b85e0 *FUN_00c57870(Object016b85e0 *node, const Type00503fb0 *type, int *cursor);
+void FUN_00c55dd0(Object016b85e0 *node, Object016b85e0 *parent, int flags); /* derived name */
 
 #endif

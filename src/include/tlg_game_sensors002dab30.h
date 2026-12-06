@@ -1,0 +1,94 @@
+/* src/include/tlg_game_sensors002dab30.h: the object that keeps the impulse
+ * sensors of a record (game region; docs/TARGETS.md). Every name here is
+ * derived. */
+#ifndef TLG_GAME_SENSORS002DAB30_H
+#define TLG_GAME_SENSORS002DAB30_H
+
+#include "tlg_game_array.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016a7ff8.h"
+#include "tlg_game_object05945a38.h"
+
+/* derived names: the object at +0x238 of the record the script C function
+ * "Ai2ImpulseSensorDelete" finds (leaf_002dab30.cpp): its sensors
+ * (Object016a7ff8, the class FUN_002bc7f0 takes) are counted references (AtomicRef0045c470: FUN_002da330 assigns one from an element, the element read again at each attempt, 0x2da647) in
+ * the array at +0x140 (`cmp dword [r13+0x148], r14d` at 0x2da224, the
+ * element released at 0x2da284); the ones taken out are kept, once each, in
+ * the array at +0x328 (FUN_002db990 at 0x2da26c). The fields between are
+ * not traced. */
+struct Sensors002dab30 /* derived name */
+{
+    u8 unknown0[0x140];
+    Array05943280<AtomicRef0045c470<Object016a7ff8>> sensors; /* +0x140 */
+    u8 unknown158[0x1d0];
+    Array05943280<AtomicRef0045c470<Object016a7ff8>> removed328; /* +0x328 */
+
+    /* whether one of the sensors is over `target` (the loop at 0x2da5f0:
+     * the array read at the object's own +0x140 and +0x148, its address
+     * formed only where the new sensor is kept, 0x2da995 and 0x2da9f6) */
+    inline bool has(const Object016b9108 *target) const; /* derived name */
+
+    /* a sensor to use, stopped: the first of the ones taken out, which
+     * leaves that array (0x2da620 to 0x2da8ae), else a new one of the type
+     * D_57cb838 points to under the empty name. The reference that held it
+     * ends here (0x2da8c1) */
+    inline Object016a7ff8 *take(); /* derived name */
+
+    /* a sensor over `target` set up (FUN_002bca80) and kept, unless one of
+     * the sensors is over it already */
+    inline void add(Object016b9108 *object, Object016b9108 *target, float unknown1, float unknown2,
+                    const Name &name1, const Name &name2); /* derived name */
+};
+
+/* derived name: the type of a sensor (`mov rsi, [0x57cb838]` at 0x2da709) */
+extern Type00503fb0 *D_57cb838;
+
+void FUN_002d9fd0(Sensors002dab30 *sensors, Object016a7ff8 *sensor); /* derived name; not traced */
+void FUN_002bc7f0(Object016a7ff8 *object);                           /* derived name; not traced */
+void FUN_002da210(Sensors002dab30 *sensors, int index);              /* derived name */
+
+/* derived name: sets the sensor up over `target` for `object` (it stops it
+ * first, 0x2bcaaa; the names are read through their addresses, `cmp dword
+ * [r15], 0` at 0x2bcac1); not traced otherwise */
+void FUN_002bca80(Object016a7ff8 *sensor, Object016b9108 *object, Object016b9108 *target,
+                  const Name *name1, const Name *name2, float unknown1, float unknown2);
+
+/* derived name: a new sensor, the making as its own inline function (the
+ * name's temporary ends inside it, as Value006910d0's, leaf_006910d0.cpp) */
+inline Object016a7ff8 *makeSensor002dab30()
+{
+    return static_cast<Object016a7ff8 *>(FUN_00cbc5a0(D_5945a38, D_57cb838, Name(), 0));
+}
+
+inline Object016a7ff8 *Sensors002dab30::take()
+{
+    AtomicRef0045c470<Object016a7ff8> sensor;
+    if (removed328.size()) {
+        sensor = removed328.at(0);
+        removed328.removeAt(0);
+    } else {
+        sensor.set(makeSensor002dab30());
+    }
+    FUN_002bc7f0(sensor.get());
+    return sensor.get();
+}
+
+inline bool Sensors002dab30::has(const Object016b9108 *target) const
+{
+    for (unsigned i = 0; i < sensors.size(); ++i)
+        if (sensors.at(i).get()->target() == target)
+            return true;
+    return false;
+}
+
+inline void Sensors002dab30::add(Object016b9108 *object, Object016b9108 *target, float unknown1,
+                                 float unknown2, const Name &name1, const Name &name2)
+{
+    if (has(target))
+        return;
+    Object016a7ff8 *sensor = take();
+    FUN_002bca80(sensor, object, target, &name1, &name2, unknown1, unknown2);
+    sensors.addUnique(AtomicRef0045c470<Object016a7ff8>(sensor));
+}
+
+#endif

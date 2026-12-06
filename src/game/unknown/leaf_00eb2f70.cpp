@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_lib_unknown.h"
+#include "tlg_game_object00eb2af0.h"
+#include "tlg_game_referenced.h"
 
 /* derived names: slot 6 of four vtables (its pointer at 0x16be750,
  * 0x16be938, 0x16be990 and 0x16c9f80: a base class's method): 0 when
@@ -8,35 +9,17 @@
  * +0x34 is not 0x7fffffff (the invalid id), sets it to whether that body is
  * valid in the world the index selects in the array of 0x720-byte worlds at
  * +0x38 of the object's pointer at +0x28 and is in its broad phase; 1 (0 for the first case: an int, `mov eax, 1`).
- * The classes are not traced. */
-struct Argument00eb2f70 { /* derived name */
-    u8 unknown0[0xc];
-    unsigned unknownC;
-};
-
-struct Worlds00eb2f70 { /* derived name */
-    u8 unknown0[0x38];
-    hknpWorld *unknown38;
-};
-
-struct Object00eb2f70 { /* derived name */
-    u8 unknown0[0x28];
-    Worlds00eb2f70 *unknown28;
-    unsigned unknown30;
-    int unknown34[2]; /* two, the flag follows */
-    bool unknown3c;
-};
-
-int FUN_00eb2f70(Object00eb2f70 *self, const Argument00eb2f70 *argument) /* derived name */
+ * The class is tlg_game_object00eb2af0.h's (updateValid). */
+int Object00eb2af0::updateValid(const Argument00eb2af0 *argument) /* derived name */
 {
-    if (argument->unknownC < self->unknown30) {
+    if (argument->index < unknown30) {
         return 0;
     }
-    self->unknown3c = false;
-    int bodyId = self->unknown34[argument->unknownC];
+    unknown3c = false;
+    int bodyId = bodyIds[argument->index].value;
     if (bodyId != 0x7fffffff) {
-        hknpWorld &world = self->unknown28->unknown38[argument->unknownC];
-        self->unknown3c =
+        hknpWorld &world = record28->world[argument->index];
+        unknown3c =
             world.isBodyValid(bodyId) && world.bodyManager.bodies[bodyId].broadPhaseId != u32(-1);
     }
     return 1;
@@ -46,14 +29,14 @@ int FUN_00eb2f70(Object00eb2f70 *self, const Argument00eb2f70 *argument) /* deri
  * count at +0x30 is not the invalid id, or when an id from the count up to
  * one is (the first id, tested when the count is 0: `cmp dword [rdi +
  * 0x34], 0x7fffffff` after the loop); 1 otherwise. */
-int FUN_00eb2f20(Object00eb2f70 *self) /* derived name */
+int Object00eb2af0::hasNoBody() /* derived name */
 {
-    for (unsigned i = 0; i < self->unknown30; ++i) {
-        if (self->unknown34[i] != 0x7fffffff)
+    for (unsigned i = 0; i < unknown30; ++i) {
+        if (bodyIds[i].value != 0x7fffffff)
             return 0;
     }
-    for (unsigned i = self->unknown30; i < 1; ++i) {
-        if (self->unknown34[i] == 0x7fffffff)
+    for (unsigned i = unknown30; i < 1; ++i) {
+        if (bodyIds[i].value == 0x7fffffff)
             return 0;
     }
     return 1;
@@ -64,33 +47,92 @@ int FUN_00eb2f20(Object00eb2f70 *self) /* derived name */
  * count at +0x30; otherwise false when its body id is the invalid one, else whether that
  * body is valid in the index's world and is in its broad phase (the test
  * FUN_00eb2f70 stores at +0x3c). */
-int FUN_00eb3470(const Object00eb2f70 *self, const Argument00eb2f70 *argument) /* derived name */
+int Object00eb2af0::isValid(const Argument00eb2af0 *argument) const /* derived name */
 {
-    if (argument->unknownC < self->unknown30) {
+    if (argument->index < unknown30) {
         return 0;
     }
     bool valid = false;
-    int bodyId = self->unknown34[argument->unknownC];
+    int bodyId = bodyIds[argument->index].value;
     if (bodyId != 0x7fffffff) {
-        hknpWorld &world = self->unknown28->unknown38[argument->unknownC];
+        hknpWorld &world = record28->world[argument->index];
         valid =
             world.isBodyValid(bodyId) && world.bodyManager.bodies[bodyId].broadPhaseId != u32(-1);
     }
     return valid;
 }
 
-/* Object016c9f40 (vtable row; constructed by FUN_00eaffe0, FUN_00eb00b0 and
- * FUN_00eb0180) adds a pointer at +0x50; its slot 2 is 0 while that pointer
- * is null, else the base's slot 2 (FUN_00eb2f20). */
-struct Object016c9f40 : Object00eb2f70 {
-    u8 unknown40[0x10];
-    void *unknown50;
+/* derived names: the second base of the class below, at +0x40: a referenced
+ * object (slots 2 to 4 of the vtable at 0x16c9fa8 are hkReferencedObject's
+ * 0x270, 0x42d0 and 0x69a0) with three slots of its own (0x58a0, and two the
+ * class leaves empty). Not traced further. */
+class Interface016c9f40 : public hkReferencedObject /* derived name */
+{
+  public:
+    virtual void slot5(); /* derived name; 0x58a0, not traced */
+    virtual void slot6(); /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
 };
 
-int FUN_00eb0290(Object016c9f40 *self) /* derived name */
+/* derived names: the class whose vtables are at 0x16c9f40
+ * (config/vtables.derived.base.txt: the address points 0x16c9f50 and, for the
+ * base at +0x40, 0x16c9fa8), 0x68 bytes, over the physics object of
+ * tlg_game_object00eb2af0.h. Its destructor releases the object at +0x60,
+ * then the one at +0x50, whose body id (the one after the base's count at
+ * +0x30) becomes the invalid id, and sets the word at +0x58 to 0xffff; the
+ * base's destructor (0xeb2af0) follows. FUN_00eaffe0 is the complete
+ * destructor, FUN_00eb0180 the deleting one (the reference-counted classes'
+ * delete, at the recorded size or 0x68), FUN_00eb00b0 and FUN_00eb0280 the
+ * two entered through the base at +0x40. Slots 2, 4, 7
+ * and 8 (0xeb0290, 0xeb02f0, 0xeb0840, 0xeb0f20) override the base's. */
+class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derived name */
 {
-    if (self->unknown50 == 0) {
+  public:
+    inline virtual ~Object016c9f40();
+    virtual int hasNoBody(); /* 0xeb0290 */
+    virtual void slot4();    /* derived name; 0xeb02f0, not traced */
+    virtual void slot7();    /* derived name; 0xeb0840, not traced */
+    virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20, not traced */
+
+    // NONMATCHING: FUN_00eb0180 (the deleting destructor, 254 bytes against 252) and FUN_00eb0280 (its
+    // thunk): leaf_013cca40.cpp's order: the base keeps only rbx across the thread-local's call and reads
+    // the size into ecx after it; the build keeps r14 and rbx. The thunk then takes the deleting
+    // destructor's body (254 bytes) where the base's jumps to it (9 bytes): its inline cost is under the
+    // hinted threshold here and over it in the base, so the delete's form at the unit stage is larger there.
+    static void operator delete(void *object, unsigned long numBytes)
+    {
+        freeReferencedObject(object, numBytes);
+    }
+
+  private:
+    Referenced00eaaec0 *unknown50; /* +0x50 */
+    u16 unknown58;                 /* +0x58 */
+    Referenced00eaaec0 *unknown60; /* +0x60 */
+};
+
+/* The destructor is an inline function, declared so in the class (slot 2 is
+ * then the key function) and defined after it: the deleting destructor
+ * (0xeb0180) and the thunk of the complete one (0xeb00b0) each hold its body,
+ * and the deleting one's thunk (0xeb0280) jumps to it. */
+inline Object016c9f40::~Object016c9f40()
+{
+    if (unknown60) {
+        unknown60->removeReference();
+    }
+    if (unknown50) {
+        unknown50->removeReference();
+        bodyIds[unknown30].value = 0x7fffffff;
+    }
+    unknown58 = 0xffff;
+}
+
+/* derived name: slot 2 (FUN_00eb0290): 0 while the object at +0x50 is not
+ * held, else the base's answer (0xeb2f20). The class's key function: this
+ * file emits the vtables and the destructor's four forms. */
+int Object016c9f40::hasNoBody()
+{
+    if (unknown50 == 0) {
         return 0;
     }
-    return FUN_00eb2f20(self);
+    return Object00eb2af0::hasNoBody();
 }

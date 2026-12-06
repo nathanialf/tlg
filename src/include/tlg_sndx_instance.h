@@ -5,6 +5,7 @@
 #define TLG_SNDX_INSTANCE_H
 
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_node00ede520.h"
 #include "tlg_types.h"
 
 /* derived names: an instance of the table at +0x38 of the block, 0x568 bytes
@@ -18,27 +19,38 @@ struct SndxInstance05a8e008 { /* derived name */
      * a place while the count is not negative; sndxInstanceRelease gives it
      * back) */
     s32 users;
-    u8 unknown10[0x20];
+    u8 unknown10[0x1c];
+    s32 state; /* +0x2c: 3 where FUN_00ed6610 hands its value down */
     s32 unknown30;
-    u8 unknown34[0xbc];
+    u8 unknown34[0xac];
+    List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
+    u8 unknownE8[0x8];
     u16 unknownF0;
     u8 unknownF2[0x4];
     u8 unknownF6;
     u8 unknownF7;
-    u8 unknownF8[0x3];
+    u8 unknownF8;
+    u8 unknownF9[0x2];
     u8 unknownFB;
     u8 unknownFC[0x10];
     s32 lock10c; /* +0x10c: taken by sndxSpinLock around +0x428 */
     u8 unknown110[0x28];
     u8 unknown138; /* +0x138: bit 0x40 refused by FUN_00ed88e0 */
-    u8 unknown139[0x2ef];
+    u8 unknown139[0x183];
+    s32 unknown2bc;
+    u8 unknown2c0[0x168];
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
     u8 unknown42c[0x14];
     u8 unknown440; /* +0x440: not zero refused by FUN_00ed88e0 */
     u8 unknown441[0xf];
     f32 unknown450;
     f32 unknown454;
-    u8 unknown458[0x110];
+    u8 unknown458[0x70];
+    s32 unknown4c8;
+    s32 unknown4cc;
+    u8 unknown4d0[0x62];
+    u8 unknown532;
+    u8 unknown533[0x35];
 };
 
 struct Block05a8e008 { /* derived name */

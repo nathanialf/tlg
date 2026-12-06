@@ -96,7 +96,7 @@ int FUN_00f0dcc0(int code, int, int line, const char *format, ...) /* derived na
 
 int FUN_00efab60(u32 id, Object00efb0a0 **object);                      /* derived name */
 int FUN_00efb0a0(Object00efb0a0 *object);                               /* derived name */
-int FUN_00eff460(void *names, u32 count, const char *name, u32 *index); /* derived name */
+int FUN_00eff460(void *names, int count, const char *name, u32 *index); /* derived name */
 
 /* derived name: a crossfade of an object's resource */
 union XfadeValue00f0d490 { /* derived name */
@@ -199,12 +199,6 @@ struct Scope00f0ab60; /* derived name: whose values a variable is read in (sndx_
 void FUN_00f0a510(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id,
                   float *value);         /* derived name */
 void FUN_00f0a840(u32 id, float *value); /* derived name */
-
-/* derived name: a resource's entry is being unregistered */
-static inline bool entryUnregistering(const Entry05a8e0d8 *entry) /* derived name */
-{
-    return entry && entry->state == 2;
-}
 
 /* derived name: the crossfade a crossfader is set on */
 static inline Xfade00f0d120 *xfaderXfade(Xfader00f0d330 *xfader) /* derived name */

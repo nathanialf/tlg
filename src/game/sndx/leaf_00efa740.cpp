@@ -193,9 +193,77 @@ int FUN_00efab60(u32 id, Object00efb0a0 **object) /* derived name */
 int FUN_00efae90(u32 *ids, u32 idCount);  /* derived name */
 int FUN_00efb0a0(Object00efb0a0 *object); /* derived name */
 
-/* derived name: the place of `name` among `count` names through `index`,
- * negative when it is not there */
-int FUN_00eff460(void *names, u32 count, const char *name, u32 *index); /* derived name */
+extern const char D_15251ec[]; /* "" */
+extern const char D_15c3dc4[]; /* "Resource name info. has broken (%s,%X)\n" */
+
+/* derived name: the runtime's inline string compare (leaf_00ec3c00.cpp's) */
+static inline int sndxStrCmp(const char *a, const char *b) /* derived name */
+{
+    while (*a && *a == *b && *b) {
+        ++a;
+        ++b;
+    }
+    return static_cast<u8>(*a) - static_cast<u8>(*b);
+}
+
+/* derived names: a name of a resource's group, 12 bytes: where the name is
+ * (an offset from this field, 0 for none), its hash and the place it names;
+ * a group's names are in the order of their hashes */
+struct NameInfo00eff460 { /* derived name */
+    s32 nameOffset;       /* +0x0 */
+    u32 hash;             /* +0x4 */
+    u32 index;            /* +0x8 */
+};
+
+/* derived name: the place of `name` among `count` names through `index`
+ * (-1 when it is not there): the names of its hash are found by halving and
+ * compared from the first of them on; -11 when no name has the hash, -1
+ * after the report of line 2114 when none of them is `name` */
+/* the walk back to the first name of the hash: the index guards it once and
+ * the pointer alone is stepped and tested in it (the base tests the middle,
+ * `test edx, edx`, and counts one 64-bit offset down, 0xeff4e7 to 0xeff508) */
+int FUN_00eff460(void *names, int count, const char *name, u32 *index) /* derived name */
+{
+    u32 hash = 0;
+    for (const char *c = name; *c; ++c)
+        hash = hash * 131 + *c;
+    *index = 0xffffffff;
+    NameInfo00eff460 *infos = static_cast<NameInfo00eff460 *>(names);
+    int low = 0;
+    int high = count - 1;
+    while (low <= high) {
+        int middle = (low + high) >> 1;
+        NameInfo00eff460 *info = &infos[middle];
+        if (hash < info->hash) {
+            high = middle - 1;
+        } else if (info->hash < hash) {
+            low = middle + 1;
+        } else {
+            if (middle != 0) {
+                while (info[-1].hash == hash) {
+                    --info;
+                    if (info == infos)
+                        break;
+                }
+            }
+            do {
+                const char *infoName =
+                    info->nameOffset
+                        ? reinterpret_cast<const char *>(info->nameOffset +
+                                                         reinterpret_cast<s64>(&info->nameOffset))
+                        : D_15251ec;
+                if (sndxStrCmp(infoName, name) == 0) {
+                    *index = info->index;
+                    return 0;
+                }
+                ++info;
+            } while (info->hash == hash);
+            FUN_00eff5b0(-12, 0, 2114, D_15c3dc4, name, hash);
+            return -1;
+        }
+    }
+    return -11;
+}
 
 /* derived name: the item of the object's group with the name */
 static inline Item00efac60 *itemByName(Object00efb0a0 *object, u32 group,
@@ -339,8 +407,49 @@ int FUN_00efc7a0(u32 id, const char *name, u32 *resource) /* derived name */
     return result;
 }
 
-extern const char D_15251ec[]; /* "" */
 extern const char D_15c3dec[]; /* "Not found the external request (%s)" */
+
+/* derived name: where the section places its entries (it has none while the
+ * offset is 0) */
+static inline SectionEntry00efb8e0 *sectionEntries(Section00efb8e0 *section) /* derived name */
+{
+    return reinterpret_cast<SectionEntry00efb8e0 *>(section->firstOffset +
+                                                    reinterpret_cast<s64>(&section->firstOffset));
+}
+
+/* derived name: an entry's name, "" when it has none */
+static inline const char *sectionEntryName(SectionEntry00efb8e0 *entry) /* derived name */
+{
+    return entry->nameOffset ? reinterpret_cast<const char *>(
+                                   entry->nameOffset + reinterpret_cast<s64>(&entry->nameOffset))
+                             : D_15251ec;
+}
+
+/* derived name: the index of the entry `name` in the object's section, read
+ * under the object's readers' count; -11 when there is none, FUN_00efb0a0's
+ * failure as it is */
+int FUN_00efb8e0(Object00efb0a0 *object, const char *name) /* derived name */
+{
+    int result = FUN_00efb0a0(object);
+    if (result < 0)
+        return result;
+    result = -11;
+    Section00efb8e0 *section = object->section;
+    if (section) {
+        SectionEntry00efb8e0 *entry = sectionEntries(section);
+        if (section->firstOffset && entry) {
+            for (u32 i = 0; i < section->count; ++i, ++entry) {
+                const char *entryName = sectionEntryName(entry);
+                if (entryName && sndxStrCmp(entryName, name) == 0) {
+                    result = i;
+                    break;
+                }
+            }
+        }
+    }
+    sndxObjectReadUnlock(object);
+    return result;
+}
 
 /* derived name: the object's external request at `index`, null when it has
  * none there */

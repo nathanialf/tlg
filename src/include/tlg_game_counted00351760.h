@@ -28,7 +28,4 @@ struct Graph008239d0 : Object016b9108 { /* derived name */
     Array00351760 edges270; /* +0x270 */
 };
 
-/* not traced */
-void FUN_00c55dd0(Counted00351760 *object, Object016b9108 *owner, int flags); /* derived name */
-
 #endif

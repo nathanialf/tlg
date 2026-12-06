@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_sensors002dab30.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Ai2ImpulseSensorDelete"
@@ -32,18 +33,6 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Sensor002dab30 /* derived name */
-{
-    u8 unknown0[0x48];
-    Object016b9108 *target; /* +0x48 */
-};
-
-struct Sensors002dab30 /* derived name */
-{
-    u8 unknown0[0x140];
-    Array05943280<Sensor002dab30 *> sensors; /* +0x140 */
-};
-
 struct Record002dab30 : Object016b85e0 /* derived name */
 {
     Sensors002dab30 *sensors; /* +0x238 */
@@ -67,7 +56,6 @@ extern Type00503fb0 *D_5939080;       /* derived name: the second object's type 
 extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_002da210(Sensors002dab30 *sensors, int index);                     /* derived name */
 
 int FUN_002dab30(lua_State *state) /* derived name */
 {
@@ -85,7 +73,7 @@ int FUN_002dab30(lua_State *state) /* derived name */
                     static_cast<Record002dab30 *>(FUN_00c57870(owner, D_57cb848, 0))) {
                 Sensors002dab30 *sensors = record->sensors;
                 for (unsigned i = 0; i < sensors->sensors.size(); ++i) {
-                    if (sensors->sensors.at(i)->target == soldier) {
+                    if (sensors->sensors.at(i).get()->target() == soldier) {
                         FUN_002da210(sensors, i);
                         break;
                     }

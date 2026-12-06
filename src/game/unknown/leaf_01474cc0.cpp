@@ -29,12 +29,6 @@ struct ClipBlockOwner01474cc0 { /* derived name */
 /* derived name: FUN_013f9e20's form with the set's block at +0x188 for
  * destination 0: the owner's records applied at the clip's position
  * (applyClip013f9e20); called by FUN_01475660 with mode 1. */
-// NONMATCHING: 293/470 at 1851 bytes against 1835, the same 470 instructions: registers
-// only. In the two byte samplers the timing is in rsi (base r8), the channel count in edi
-// (base esi), the index extended before the channels' offset is read (base after: offset in
-// edi, index in rsi, the value's place in rax); in the two number samplers the index goes to
-// rdi (base stays in rax, `cdqe`); in the element search the set is in rdx and the id in rcx
-// (base the other way round).
 void FUN_01474cc0(ClipBlockOwner01474cc0 *owner, const int &mode, u64 key,
                   const ClipPosition013fa6f0 &position, float weight) /* derived name */
 {

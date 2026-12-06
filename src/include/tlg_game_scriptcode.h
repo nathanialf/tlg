@@ -267,15 +267,21 @@ struct ScriptString016bb0c0 { /* derived name */
 
 struct StructureSlot016bb0c0 {  /* derived name */
     ScriptString016bb0c0 *name; /* +0x0 */
-    u8 unknown8[0x10];
+    u16 structure;              /* +0x8: the id of the structure a slot of type 12 holds */
+    u8 type;                    /* +0xa: the type the slot holds, 0 any */
+    u8 unknownb;
+    int internal; /* +0xc: 0 a declared slot; 3, 1 and 2 the three every structure starts with */
+    u8 position;  /* +0x10: its place among the slots */
+    u8 index;     /* +0x11: its word in an instance (tlg_hks.h's HksStructSlot) */
+    u8 unknown12[6];
 };
 
 struct Structure016bb0c0 { /* derived name */
     u64 slotCount;         /* +0x0 */
-    u8 unknown8[4];
-    int open; /* +0xc */
-    u8 unknown10[4];
-    u16 id; /* +0x14: coded in a typed register's check */
+    int meta;              /* +0x8: set by a 'meta' slot's definition (FUN_00db28a0) */
+    int open;              /* +0xc */
+    int unknown10;         /* +0x10 */
+    u16 id;                /* +0x14: coded in a typed register's check */
     u8 unknown16[2];
     ScriptString016bb0c0 *name;     /* +0x18 */
     StructureSlot016bb0c0 slots[1]; /* +0x20: slotCount of them */
@@ -395,9 +401,10 @@ struct CodeGen016bb0c0 { /* derived name */
         functions; /* +0x558: the one compiled on top; four chunks kept when one is popped (FUN_013bdae0) */
     int unknown7de0; /* +0x7de0: when clear, closing an assignment's target first stores into it (FUN_00da5ee0) */
     int unknown7de4; /* +0x7de4: when set, closing a block pops the pending records (FUN_00dad6a0) */
-    void *unknown7de8; /* +0x7de8: what the function closed last left at +0x8 */
-    u8 unknown7df0[0x1520];
-    Structure016bb0c0 *structure; /* +0x9310: the structure referenced last */
+    void *unknown7de8;          /* +0x7de8: what the function closed last left at +0x8 */
+    Structure016bb0c0 defining; /* +0x7df0: the structure being defined, its first slot */
+    StructureSlot016bb0c0 definingSlots[223]; /* +0x7e28: its other slots, 224 at most */
+    Structure016bb0c0 *structure;             /* +0x9310: the structure referenced last */
 };
 
 /* derived names: the callees, not written */

@@ -3,6 +3,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_array.h"
 #include "tlg_game_string01342e50.h"
@@ -58,7 +59,7 @@ struct Region0082f550 { /* derived name */
     u8 unknown98[0x64];
     int unknownfc; /* +0xfc: cleared by FUN_0082f340 */
     u8 unknown100[0x18];
-    Object016b9108 *unknown118; /* +0x118 */
+    Object016b85e0 *unknown118; /* +0x118: a node (the parent FUN_00c55dd0 is given) */
 };
 
 /* derived names: a callback FUN_00202800 hands FUN_00cb8490 for each entry
@@ -81,12 +82,11 @@ int FUN_0082f550(Region0082f550 *region, void *) /* derived name */
 }
 
 /* derived names: the objects the region's lists name: of the type the
- * pointer at 0x5939080 holds, with a flag at +0x24 (bit 0 tested by
- * FUN_0082f340); not traced further */
-class Object0082f340 : public Object016b9108 /* derived name */
+ * pointer at 0x5939080 holds, nodes (FUN_00c55dd0 gives them a parent),
+ * with a flag in the node's int at +0x24 (bit 0 tested by FUN_0082f340);
+ * not traced further */
+class Object0082f340 : public Object016b85e0 /* derived name */
 {
-  public:
-    int unknown24; /* +0x24 */
 };
 
 extern Type00503fb0 *D_5939080; /* derived name: the objects' type */
@@ -101,9 +101,8 @@ static Object0082f340 *regionObject(const Name &name) /* derived name */
     return 0;
 }
 
-int FUN_0082abe0(Object0082f340 *object, int *value);                        /* derived name */
-void FUN_00c55dd0(Object0082f340 *object, Object016b9108 *owner, int flags); /* derived name */
-void FUN_00c57220(Object0082f340 *object);                                   /* derived name */
+int FUN_0082abe0(Object0082f340 *object, int *value); /* derived name */
+void FUN_00c57220(Object0082f340 *object);            /* derived name */
 
 /* derived names: the callback FUN_00202800 hands FUN_00cb8490 next to
  * FUN_0082f550 (lea at 0x202f2b): the int at +0xfc cleared; an entry in

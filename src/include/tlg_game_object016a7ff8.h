@@ -24,6 +24,13 @@ class Object016a7ff8 : public Object016b9108 /* derived name */
     Object016a7ff8(const Name &name); /* FUN_002bc420 */
     virtual ~Object016a7ff8();
 
+    /* the object held at +0x48 (the script C function
+     * "Ai2ImpulseSensorDelete" compares it, leaf_002dab30.cpp) */
+    Object016b9108 *target() const /* derived name */
+    {
+        return held48.get();
+    }
+
   private:
     /* the ints at +0x24 to +0x2c cleared, the array emptied to `capacity`,
      * the reference at +0x48 emptied by compare-and-swap, +0x50 cleared,

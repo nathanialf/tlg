@@ -30,6 +30,22 @@ struct External00efbf40 { /* derived name */
  * an instance points to it at +0x38: FUN_00ed8280 passes it to FUN_00efb0a0
  * at 0xed838f, then reads its +0x20), held by a count of users at +0x14 and
  * read under a count of readers at +0x18 */
+/* derived names: a part of an object's resource that holds named entries,
+ * 0x30 bytes each: their count and the first one's place, an offset from its
+ * own field (0: none); an entry's name is placed the same way. What the
+ * entries are is not traced. */
+struct SectionEntry00efb8e0 { /* derived name */
+    u8 unknown0[0x4];
+    s32 nameOffset; /* +0x4: its name, an offset from this field (0: no name) */
+    u8 unknown8[0x28];
+};
+
+struct Section00efb8e0 { /* derived name */
+    u8 unknown0[0x14];
+    u32 count;       /* +0x14 */
+    s32 firstOffset; /* +0x18 */
+};
+
 struct Object00efb0a0 { /* derived name */
     /* +0x0: a second resource's entry (FUN_00f0d490 reads its state as the
      * handle's) */
@@ -46,7 +62,8 @@ struct Object00efb0a0 { /* derived name */
     u8 unknown28[0x28];
     s32 *requests;    /* +0x50: each request's place, an offset from its own slot (0: none) */
     u32 requestCount; /* +0x58 */
-    u8 unknown5c[0x5c];
+    u8 unknown5c[0x54];
+    Section00efb8e0 *section; /* +0xb0: named entries FUN_00efb8e0 finds by name */
     /* its items in two groups: each group's names (FUN_00eff460 finds an
      * item's place by name) and its items in the order of their keys */
     void *groupNames[2];         /* +0xb8 */
@@ -88,6 +105,12 @@ struct Entry05a8e0d8 { /* derived name */
     Object00efb0a0 *object; /* +0xa0: what the resource holds once it is registered */
     u8 unknowna8[0x258];
 };
+
+/* derived name: a resource's entry is being unregistered */
+inline bool entryUnregistering(const Entry05a8e0d8 *entry) /* derived name */
+{
+    return entry && entry->state == 2;
+}
 
 /* 0x60 bytes, taken zeroed from a linear allocator by FUN_00efa740 */
 struct Block05a8e0d8 { /* derived name */

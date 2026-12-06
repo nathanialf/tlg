@@ -45,6 +45,5 @@ void FUN_00ad78e0(Part00ad78e0 *part) /* derived name */
             reinterpret_cast<Value00ad78e0 *>(part->unknown238->node->component(D_5945fa0)))
         value->set58(0);
     if (Object016b85e0 *node = part->unknown238->node)
-        FUN_00c55dd0(reinterpret_cast<Counted00351760 *>(node),
-                     reinterpret_cast<Object016b9108 *>(part), 0);
+        FUN_00c55dd0(node, reinterpret_cast<Object016b85e0 *>(part), 0);
 }

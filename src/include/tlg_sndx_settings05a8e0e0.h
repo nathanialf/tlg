@@ -18,7 +18,8 @@ struct Request00f02560 { /* derived name */
 };
 
 struct Settings05a8e0e0 { /* derived name */
-    u8 unknown0[0x98];
+    s32 lock; /* +0x0: a spin lock, held while a slot of a pool is given back (FUN_00f004c0) */
+    u8 unknown4[0x94];
     SceKernelEventFlag requestsQueued; /* +0x98: set (bit 1) after a request is queued */
     u8 unknownA0[0x60];
     Request00f02560 *requests; /* +0x100: a ring */

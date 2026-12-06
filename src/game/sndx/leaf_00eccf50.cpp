@@ -23,7 +23,9 @@ struct Node00eccf50 { /* derived name */
 /* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
  * at +0xa8 */
 struct Runtime00ecc880 { /* derived name */
-    u8 unknown0[0x78];
+    u8 unknown0[0x68];
+    Ngs2Handle00ecc780 *rack68;       /* +0x68: a rack whose voice 0 FUN_00ed1740 patches in */
+    Ngs2Handle00ecc780 *rack70;       /* +0x70: the rack whose voice 0 takes it */
     Ngs2Handle00ecc780 *voiceRack;    /* +0x78: the rack FUN_00ecc640's voices are in */
     Ngs2Handle00ecc780 *submixerRack; /* +0x80: the rack FUN_00ec8e90's are in */
     u8 unknown88[0x20];
@@ -298,4 +300,84 @@ void FUN_00ecc5d0(Voice00ecc640 *voice, int decoder) /* derived name */
                      voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
                      voice->index, decoder);
     }
+}
+
+/* derived names: the parameter block of id 5, 24 bytes: a voice named to
+ * another (the ints at +0x8 and +0xc are 0 at the one site) */
+struct Ngs2PatchParam00ed1740 { /* derived name */
+    Ngs2ParamHead00ecc780 header;
+    u32 unknown8;
+    u32 unknownc;
+    Ngs2Handle00ecc780 *voice; /* +0x10 */
+};
+
+/* derived names: one of the racks of a group, 0x250 bytes */
+struct GroupRack00ed1740 {    /* derived name */
+    Ngs2Handle00ecc780 *rack; /* +0x0 */
+    u8 unknown8[0x248];
+};
+
+/* derived names: one of the voices of a group, 40 bytes: its rack's place */
+struct GroupVoice00ed1740 { /* derived name */
+    u8 unknown0[0x8];
+    u32 rack; /* +0x8 */
+    u8 unknownc[0x1c];
+};
+
+/* derived names: a group of voices of two kinds: the first voice and the
+ * count of each kind */
+struct Group00ed1740 {        /* derived name */
+    GroupRack00ed1740 *racks; /* +0x0 */
+    u8 unknown8[0x8];
+    GroupVoice00ed1740 *voices; /* +0x10 */
+    u8 unknown18[0x4];
+    u32 first[2]; /* +0x1c */
+    u32 count[2]; /* +0x24 */
+};
+
+void FUN_00ed13a0(float unknown0);
+
+/* derived name: the voices of one kind of a group started: event 1 to voice
+ * 0 of each one's rack; for kind 1 voice 0 of the runtime's rack at +0x68
+ * is then named to voice 0 of the one at +0x70 (the block of id 5), and
+ * FUN_00ed13a0 runs with 0 */
+// NONMATCHING: 309 bytes for 315, 44/80, three compiles; the code up to the frame's slots is the
+// base's. Two places. (1) The slots: the base has the block at rbp-0x48 for both calls of
+// sceNgs2VoiceControl, then the handles at -0x50, -0x58 and, for the loop's, -0x60; the build
+// (the form here) puts the loop's handle first and the block last (-0x38, -0x40, -0x48, -0x60).
+// Measured: slots are given in the order of declaration, the first highest; with all four at the
+// function's top (block, two handles, the loop's handle) the order is the base's but the block
+// no longer shares the slot of sndxVoiceEvent's own (0x58 frame). (2) The block's stores: the base
+// keeps `mov dword [rbp-0x44], 5; mov dword [rbp-0x40], 0` apart (the build merges them into one
+// qword store of 5) and stores +0x10 before +0xc. A float at +0x8 was compiled and merges all
+// the same. Lead, not compiled: one block variable of the function for both calls (a union of
+// the parameter blocks, or one 24-byte block), declared first, with no inline helper in the
+// loop: it gives (1) whole and changes the chain of stores (2) is decided on
+void FUN_00ed1740(Group00ed1740 *group, u32 kind) /* derived name */
+{
+    Ngs2Handle00ecc780 *handle;
+    if (kind > 1)
+        return;
+    const u32 first = group->first[kind];
+    for (u32 i = 0; i < group->count[kind]; ++i) {
+        sceNgs2RackGetVoiceHandle(group->racks[group->voices[first + i].rack].rack, 0, &handle);
+        sndxVoiceEvent(handle, 1);
+    }
+    if (kind == 1) {
+        Ngs2Handle00ecc780 *rack70 = D_5a8dfa0->rack70;
+        Ngs2Handle00ecc780 *rack68 = D_5a8dfa0->rack68;
+        Ngs2Handle00ecc780 *target;
+        Ngs2Handle00ecc780 *source;
+        sceNgs2RackGetVoiceHandle(rack70, 0, &target);
+        sceNgs2RackGetVoiceHandle(rack68, 0, &source);
+        Ngs2PatchParam00ed1740 parameter;
+        parameter.header.size = sizeof(parameter);
+        parameter.header.next = 0;
+        parameter.header.id = 5;
+        parameter.unknown8 = 0;
+        parameter.voice = source;
+        parameter.unknownc = 0;
+        sceNgs2VoiceControl(target, &parameter.header);
+    }
+    FUN_00ed13a0(0.0f);
 }
