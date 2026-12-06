@@ -62,11 +62,20 @@ class Object016c1cd0 : public Object00c1b7f0, public Object013cd320 /* derived n
     Registry00f516f0 *registry; /* +0x230: the array this object is entered in, or null */
     void *unknown238;           /* +0x238: not traced */
     AtomicRef0045c470<Object016b9108> held; /* +0x240: a counted reference */
-    void *unknown248;                       /* +0x248: null from the constructor; not traced */
-    void *unknown250;                       /* +0x250: null from the constructor; not traced */
+
+  public:
+    /* +0x248: null from the constructor; its name read by FUN_01206150 */
+    Object016b9108 *unknown248;
+
+  private:
+    void *unknown250; /* +0x250: null from the constructor; not traced */
     u8 unknown258[0x10];
+
+  public:
     AtomicRef0045c470<Node011f7800> refs268
         [4]; /* +0x268: four counted references, each node's pointer at +0xa0 cleared and the reference emptied while the object is active */
+
+  private:
     int count288; /* +0x288: 4 from the constructor, the references' count; not traced */
     Array01343a80<Entry011f7800>
         array290; /* +0x290: an array whose entries' objects are deleted and which is emptied while the object is active */

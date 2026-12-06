@@ -49,10 +49,10 @@ struct Owner00df9930 { /* derived name */
 /* derived name: the owner's targets made again at a size (called at
  * 0xbab276, 0xbab663 and 0xdfd60e): two targets of format 26, then the
  * constant buffer (the device read first), then the floats from the size
- * the owner keeps (both read before the first store) */
-// NONMATCHING: 69/74 (by the diff from 0xdf9a1b), same size: the base issues each division before the size's store
-// (`vdivss xmm3, xmm2, xmm0` then the store of xmm0; the inverses in xmm3 and xmm2); this build stores the size
-// first and divides into xmm0 and xmm1. Lead: the inverses computed before the size is stored.
+ * the owner keeps (both read, and both inverses taken, before the first
+ * store) */
+// NONMATCHING: equal single-unit, refused by the gate's layout (land1001): 4 bytes differ in the module, where
+// Object016b7670's constructor is inlined (+0x4a of it not the base's).
 void FUN_00df9930(Owner00df9930 *owner, u32 width, u32 height)
 {
     delete owner->targets;
@@ -69,8 +69,10 @@ void FUN_00df9930(Owner00df9930 *owner, u32 width, u32 height)
     FUN_012ff2f0(device, &desc, 0, &owner->constants);
     const float width_f = static_cast<float>(owner->width);
     const float height_f = static_cast<float>(owner->height);
+    const float inverseWidth = 1.0f / width_f;
+    const float inverseHeight = 1.0f / height_f;
     owner->size[0] = width_f;
     owner->size[1] = height_f;
-    owner->inverseSize[0] = 1.0f / width_f;
-    owner->inverseSize[1] = 1.0f / height_f;
+    owner->inverseSize[0] = inverseWidth;
+    owner->inverseSize[1] = inverseHeight;
 }

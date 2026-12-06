@@ -110,9 +110,9 @@ Object016d6060::Object016d6060()
  * after it (Object016c1a48's constructor, func_011c9570.cpp, with this
  * class's members) */
 // NONMATCHING: draft (round 978C) from FUN_011bd1d0's model; the members'
-// order and calls are the base's but for the springs' resize (FUN_01442a60,
-// leaf_01442a60.cpp's Record01442a60 in the base, Spring01078df0 here), the
-// stores of the Whole's members not compared.
+// order and calls are the base's (the springs' resize FUN_01442a60 over
+// Record01442a60 since round 982C), the stores of the Whole's members not
+// compared.
 Object016c1740::Object016c1740(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(), unknown1d4{5.45f, 4.0f, 5.2f, 3.4f}
 {

@@ -26,6 +26,22 @@ class Mutex013847e0 /* derived name */
         }
     }
 
+    /* makes the recursive (type 3) mutex under the name once: 0 when it was
+     * already made, else whether it was made now (0xcd8e20, twice) */
+    int create(const char *name) /* derived name */
+    {
+        if (created)
+            return 0;
+        pthread_mutexattr_t attr;
+        scePthreadMutexattrInit(&attr);
+        scePthreadMutexattrSettype(&attr, 3);
+        scePthreadMutexattrSetprotocol(&attr, 0);
+        const int result = scePthreadMutexInit(&mutex, &attr, name);
+        scePthreadMutexattrDestroy(&attr);
+        created = result == 0;
+        return created;
+    }
+
     /* unless the calling thread already owns it, locks the mutex and
      * becomes the owner; then counts one more level (the file system's
      * handle pool, 0xe5bb5e) */

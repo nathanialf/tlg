@@ -6,9 +6,10 @@
 
 #include "tlg_types.h"
 
-/* derived names: the end at +0x8 and the write position at +0x10, and a
- * callback at +0x18 (with its data at +0x20) asked for room when fewer words
- * are left than a packet needs; a false answer drops the packet
+/* derived names: the start at +0x0, the end at +0x8 and the write position
+ * at +0x10, and a callback at +0x18 (with its data at +0x20) asked for room
+ * when fewer words are left than a packet needs; a false answer drops the
+ * packet
  * (FUN_01496a80, FUN_01496a00, FUN_01303ce0) */
 struct CommandBuffer01496a80; /* derived name */
 
@@ -20,7 +21,7 @@ typedef bool (*Reserve01496a80)(CommandBuffer01496a80 *buffer, u32 dwords,
 
 struct CommandBuffer01496a80 /* derived name */
 {
-    u8 unknown0[8];
+    u32 *begin;
     u32 *end;                /* +0x8 */
     u32 *cursor;             /* +0x10 */
     Reserve01496a80 reserve; /* +0x18 */

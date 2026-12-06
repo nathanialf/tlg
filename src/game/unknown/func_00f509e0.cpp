@@ -1,9 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3908.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016beeb0.h"
+#include "tlg_game_object016b9108_inline.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_object016bf260.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_rotation.h"
@@ -261,6 +267,38 @@ Object016beeb0::Object016beeb0(const Name &name)
     registry = 0;
     unknown240 = 0;
     unknown248 = 0;
+}
+
+/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+extern Type00503fb0 *D_58222f8;
+
+/* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
+extern const char *D_16c2ae0[4];
+
+/* derived names: the owner's target of a kind, made the first time it is
+ * asked for:
+ * an object of the type at 0x58222f8 named "ChoiceTarget", the name of the
+ * object at +0x240 and the kind's name, its +0xa0 the world and its +0x30
+ * set, put in the kind's reference; then its +0x74 cleared and a reference
+ * to it handed back. The table of objects is read before the name is
+ * formatted. */
+void FUN_00f3bc70(Ref00503fb0<Node011f7800> *target, Object016beeb0 *owner,
+                  int kind) /* derived name */
+{
+    String01331840 text;
+    AtomicRef0045c470<Node011f7800> &slot = owner->refs268[kind];
+    if (!slot.get()) {
+        Object05945a38 *objects = D_5945a38;
+        FUN_01331840(&text, "ChoiceTarget%s%s", owner->unknown240->name.string(),
+                     (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
+        Ref00503fb0<Node011f7800> made(
+            static_cast<Node011f7800 *>(objects->object(Name(text), D_58222f8)));
+        made.get()->unknowna0 = D_5938c40->world;
+        made.get()->unknown30 = 1;
+        slot.set(made.get());
+    }
+    slot.get()->unknown74 = 0;
+    new (target) Ref00503fb0<Node011f7800>(slot.get());
 }
 
 /* FUN_00f3dc40, slot 2 of Object016bf260: everything the object gathered

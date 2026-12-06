@@ -745,6 +745,11 @@ class Object016cd698 : public Object016b9108 /* derived name */
 
     virtual ~Object016cd698() {}
 
+    /* slot 5 holds FUN_01384810 (Object016b1928's, a folded body), slot 6
+     * FUN_01383ec0 (Object016cd6e0's); FUN_00f51cb0 calls slot 5 */
+    virtual Object01382e60 slot5(void *first, void *second); /* derived name */
+    virtual Object01382e60 slot6(void *first, void *second); /* derived name */
+
   private:
     u8 unknown24[0x4];
 };

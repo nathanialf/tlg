@@ -54,6 +54,10 @@ class JsDevice
     /* leaf_01306470.cpp: the label (6 for a query's block, 0x130ab59; 5 from
      * 0x13255c9) is not read */
     void *AllocateOnionMemory(u32 size, u32 alignment, u32 label);
+    /* derived name: a block of the video memory heap (its report "vram
+     * allocation failed!"), the code of a shader in JsVertexShader.cpp
+     * (256-byte aligned, label 5) */
+    void *FUN_01305e90(u32 size, u32 alignment, u32 label);
     void DeallocatePrivateData(PrivateData01306250 *ptr); /* leaf_01306250.cpp */
     /* leaf_0131f450.cpp */
     void CreateRasterizerState(const JsRasterizerDesc *pRasterizerDesc,

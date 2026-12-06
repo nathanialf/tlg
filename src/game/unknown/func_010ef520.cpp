@@ -18,46 +18,17 @@
 
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
+extern const char D_15c8d6b[18];
 
 Name D_5ad2850(D_15cb5dd, false);
 Name D_5ad2854(D_15cb5e6, false);
-
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to this unit's VECTOR_W, then a pointer cleared, by the
- * default constructor; not traced further. */
-struct Element0140d5c0 { /* derived name */
-
-    Element0140d5c0()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
-
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
-};
 
 /* FUN_0140d5c0: sets the count of an array of them (tlg_game_array.h's
  * resize). Called from 3 sites in 2 functions (FUN_010d9730, FUN_0140d390). */
 template void Array05943280<Element0140d5c0>::resize(unsigned);
 
-/* derived name: this file's frame entry (tlg_game_frames013fb310.h): one
- * element type per file, as the base holds one resize of them per file */
-struct FrameEntry010ef520 : FrameEntry013fb310 { /* derived name */
-};
-
 /* FUN_0140d8d0 */
 template void Array05943280<FrameEntry010ef520>::resize(unsigned);
-
-/* derived name: this file's frame set (tlg_game_frames013fb310.h) */
-struct FrameSet010ef520 : FrameSet013fa8d0 { /* derived name */
-    FrameSet010ef520();
-};
 
 /* FUN_0140d2b0 */
 FrameSet010ef520::FrameSet010ef520()
@@ -97,6 +68,43 @@ Object016d5a48::Object016d5a48(unsigned count) : model(0), count(count)
         frames40[key].unknown0 = _mm_setzero_ps();
         frames40[key].resetSecond();
     }
+}
+
+/* FUN_0140d390: five keys; the frame at +0x60 made anew, the five values
+ * cleared, two records, then slot 6 (FUN_01415cb0's body with this file's
+ * part and element). Called twice by the holder's constructor FUN_010d9730 */
+Object016d5a70::Object016d5a70()
+    : Object016d5a48(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    recordsc8.resize(2);
+    unknown110[0] = 0.98f;
+    unknown110[1] = 0.992f;
+    unknown110[2] = 0.25f;
+    unknown110[3] = 0.35f;
+    slot6();
+}
+
+/* FUN_0140d6a0: the same over the other class, two frame entries, then
+ * slot 10 (FUN_01415fc0's body) */
+Object016d5ac0::Object016d5ac0()
+    : Object016d5a48(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    entries.resize(2);
+    unknown114 = 0.25f;
+    unknown118 = 0.35f;
+    slot10();
 }
 
 /* derived names: the types of the four components an object of
@@ -234,4 +242,29 @@ void Object016c1558::slot5(Context016b4560 *context)
     if (context->code == fourCharCode('X', 'A', 'A', 'S') && context->topTransform() &&
         (context->mode4 == 2 || context->mode4 == 3))
         run(object, context);
+}
+
+/* derived names: FUN_010d9730, the holder's constructor (made by
+ * FUN_010d55c0 in a 0x6040-byte block): the two bases, the tuning values,
+ * the members built in member order, then the flags, the Name from a string
+ * and the pointers after it (Object016c1280's constructor,
+ * func_0108cf60.cpp, with this class's members) */
+// NONMATCHING: draft (round 982C) from FUN_01078df0's model: the twin
+// tracks from +0x5b70 (FUN_0140d390 / FUN_0140d6a0, FUN_010ef6e0, the
+// resizes FUN_0140d5c0 / FUN_0140d8d0), the frame sets (FUN_0140d2b0), the
+// two parts over Object016d5a48 (FUN_01411be0) and the tail are the base's;
+// the members from +0x260 to +0x5730 (the part at +0x260, the calls to
+// 0x208b90, 0x134b9f0, 0x14119e0, 0x10f1cb0, 0x13cf780, 0x13455b0) and the
+// tuning values from +0x1d4 are not written.
+Object016c1520::Object016c1520(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0()
+{
+    done214 = false;
+    unknown218 = -1;
+    unknown21c = -1;
+    active220 = 0;
+    bound224 = 0;
+    name210 = Name(D_15c8d6b, false);
+    registry = 0;
+    node240 = 0;
+    unknown248 = 0;
 }

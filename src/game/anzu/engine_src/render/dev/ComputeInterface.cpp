@@ -1,0 +1,210 @@
+/* src/game/anzu/engine_src/render/dev/ComputeInterface.cpp: the compute
+ * interface (D:/trico/engine/anzu/engine_src/render/dev/ComputeInterface.cpp,
+ * the file its DirectX checks name; config/homes.base.txt). Every name here
+ * is derived. */
+#include "tlg_types.h"
+#include "tlg_libc.h"
+#include "tlg_game_jsdesc.h"
+#include "tlg_game_string01331840.h"
+
+/* derived name: a failed DirectX call reported: the file, the line and the
+ * result formatted, the text not used further (the line is the original
+ * source's, as the base passes it) */
+#define DX_CHECK(line, call)                                                                       \
+    do {                                                                                           \
+        const int hr = (call);                                                                     \
+        if (hr < 0) {                                                                              \
+            String01331840 text;                                                                   \
+            FUN_01331840(&text, "%s:%u DirectX call failed, hr=%08x\n",                            \
+                         "D:\\trico\\engine\\anzu\\engine_src\\render\\dev\\"                      \
+                         "ComputeInterface.cpp",                                                   \
+                         line, hr);                                                                \
+        }                                                                                          \
+    } while (0)
+
+/* derived names: the renderer (the object at 0x5835fb0): its device at
+ * +0x2c8 and its device context at +0x2d8 */
+struct Object05835fb0 { /* derived name */
+    u8 unknown0[0x2c8];
+    Device012ff2f0 *device; /* +0x2c8 */
+    u8 unknown2d0[8];
+    JsDeviceContext *context; /* +0x2d8 */
+    u8 unknown2e0[0x3dc8 - 0x2e0];
+    /* three resources read back by FUN_00df32f0 (their type not traced) */
+    void *readback3dc8; /* +0x3dc8 */
+    void *readback3dd0; /* +0x3dd0 */
+    void *readback3dd8; /* +0x3dd8 */
+};
+
+extern Object05835fb0 *D_5835fb0;
+
+/* JsDeviceContext's Map, declared as leaf_0131b190.cpp declares it (the
+ * arguments' types are not traced there). A negative result is a failure. */
+int FUN_0131a010(JsDeviceContext *self, void *a, void *b, void *c, void *d, void *e,
+                 void *f); /* derived name */
+
+/* derived names: what Map fills: the mapped bytes and a row's pitch */
+struct Mapped00df3010 { /* derived name */
+    u8 *data;           /* +0x0 */
+    u32 pitch;          /* +0x8 */
+};
+
+/* derived names: the record the request holds at +0x60 (leaf_00df2fe0.cpp's
+ * type) */
+struct Record00df2fe0_60 { /* derived name */
+    u8 unknown0[0x38];
+    u64 unknown38; /* +0x38: 0x1b0 for FUN_00df32f0's readback */
+};
+
+/* derived names: the request: its record at +0x60 and its flags at +0xa0,
+ * the second bit selecting the source's subresource */
+struct Request00df3010 { /* derived name */
+    u8 unknown0[0x60];
+    Record00df2fe0_60 *record; /* +0x60 */
+    u8 unknown68[0xa0 - 0x68];
+    u32 flags; /* +0xa0 */
+};
+
+/* derived names: the size FUN_00b9ccb0's result holds at +0x8 */
+struct Size00b9ccb0 { /* derived name */
+    u8 unknown0[0x84];
+    u32 width;  /* +0x84 */
+    u32 height; /* +0x88 */
+};
+
+struct Source00b9ccb0_18_20 { /* derived name */
+    u8 unknown0[0x40];
+    Texture01307080 *texture; /* +0x40 */
+};
+
+struct Source00b9ccb0_18 { /* derived name */
+    u8 unknown0[0x20];
+    Source00b9ccb0_18_20 *unknown20; /* +0x20 */
+};
+
+/* derived names: what FUN_00b9ccb0 gives for a record (null for none): its
+ * size at +0x8 and, two pointers down from +0x18, the texture it is in */
+struct Info00b9ccb0 { /* derived name */
+    u8 unknown0[8];
+    Size00b9ccb0 *size; /* +0x8 */
+    u8 unknown10[8];
+    Source00b9ccb0_18 *source; /* +0x18 */
+};
+
+Info00b9ccb0 *FUN_00b9ccb0(Object05835fb0 *object, Record00df2fe0_60 *record); /* derived name */
+
+/* derived names: the caller's image: its bytes, its width in pixels at +0x8
+ * and a row's pitch at +0x10 */
+struct Image00df3010 { /* derived name */
+    u8 *data;          /* +0x0 */
+    u32 width;         /* +0x8 */
+    u32 height;        /* +0xc */
+    u32 pitch;         /* +0x10 */
+};
+
+/* derived names: the interface's object (the vtable at 0x16bd3b0's class,
+ * leaf_00df2fe0.cpp): a CPU-readable texture at +0x600 */
+struct ComputeInterface016bd3b0 { /* derived name */
+    u8 unknown0[0x600];
+    Texture01307080 *readback; /* +0x600 */
+};
+
+/* derived name: the texture FUN_00b9ccb0 finds for the request's record read
+ * back into the caller's image, bottom row first: a staging texture of its
+ * size (R16G16B16A16 float, format 10, readable and writable by the CPU)
+ * kept at +0x600 and made again when the size changes, the subresource
+ * copied into it, mapped and copied out pixel by pixel. Returns 1. */
+// NONMATCHING: 162/163, same size: in the pixel loop the source pixel's address is `lea rsi, [rsi + rax]` (row pointer first) in the base, `[rax + rsi]` here (the add's operand order)
+int FUN_00df3010(ComputeInterface016bd3b0 *self, Request00df3010 *request, u32 index,
+                 Image00df3010 *image) /* derived name */
+{
+    Record00df2fe0_60 *record = request->record;
+    if (!record->unknown38)
+        return 1;
+    Info00b9ccb0 *info = FUN_00b9ccb0(D_5835fb0, record);
+    if (!info)
+        return 1;
+
+    if (self->readback) {
+        if (self->readback->desc.Width != info->size->width ||
+            self->readback->desc.Height != info->size->height) {
+            self->readback->Release();
+            self->readback = 0;
+        }
+    }
+    if (!self->readback) {
+        Device012ff2f0 *device = D_5835fb0->device;
+        Texture2DDesc01307080 desc;
+        desc.Width = info->size->width;
+        desc.Height = info->size->height;
+        desc.MipLevels = 1;
+        desc.ArraySize = 1;
+        desc.Format = 10;
+        desc.SampleCount = 1;
+        desc.SampleQuality = 0;
+        desc.Usage = 3;
+        desc.BindFlags = 0;
+        desc.CPUAccessFlags = 0x30000;
+        desc.MiscFlags = 0;
+        DX_CHECK(772, FUN_01307080(device, &desc, 0, &self->readback));
+    }
+
+    /* the source's subresource: the index for an array (the flag's second
+     * bit), else the first */
+    u32 subresource = index;
+    if ((request->flags & 2) == 0)
+        subresource = 0;
+    Texture01307080 *source = info->source->unknown20->texture;
+    JsDeviceContext *context = D_5835fb0->context;
+    FUN_01312910(context, self->readback, 0, source, subresource);
+    Mapped00df3010 mapped;
+    if (FUN_0131a010(context, self->readback, 0, (void *)1, 0, 0, &mapped) < 0)
+        return 1;
+
+    u32 width = info->size->width;
+    u32 height = info->size->height;
+    u32 pitch = image->pitch;
+    u32 pixelSize = pitch / image->width;
+    for (u32 y = 0; y < height; y++) {
+        const u8 *source = mapped.data + y * mapped.pitch;
+        for (u32 x = 0; x < width; x++) {
+            memcpy(image->data + (height - 1 - y) * pitch + x * pixelSize, source + x * pixelSize,
+                   pixelSize);
+        }
+    }
+    return 1;
+}
+
+/* derived name: a mapped resource copied into an image: at once when the
+ * pitches agree, else row by row at the image's pitch */
+static inline void copyRows(const Mapped00df3010 &mapped, Image00df3010 *image) /* derived name */
+{
+    if (mapped.pitch == image->pitch) {
+        memcpy(image->data, mapped.data, mapped.pitch * image->height);
+    } else {
+        for (u32 row = 0; row < image->height; row++)
+            memcpy(image->data + row * image->pitch, mapped.data + row * mapped.pitch,
+                   image->pitch);
+    }
+}
+
+/* derived name: for a request whose record's +0x38 is 0x1b0, the
+ * renderer's three readback resources mapped and copied into the three
+ * images (+0x3dc8, +0x3dd8, +0x3dd0, in that order); 1, else 0 */
+// NONMATCHING: 32/160, 557 bytes against 587, the control flow and every load equal: the base defines the result 1 (r12d) before the third Map call and keeps it in r12 to the end, the renderer in r12 and the second image in r13 before it; here eax = 1 in the merge block, the renderer in r13 and the second image in r12 (the rest of the size is loop alignment)
+int FUN_00df32f0(ComputeInterface016bd3b0 *self, Request00df3010 *request, Image00df3010 *first,
+                 Image00df3010 *second, Image00df3010 *third) /* derived name */
+{
+    if (request->record->unknown38 != 0x1b0)
+        return 0;
+    Object05835fb0 *renderer = D_5835fb0;
+    JsDeviceContext *context = renderer->context;
+    Mapped00df3010 mapped;
+    if (FUN_0131a010(context, renderer->readback3dc8, 0, (void *)1, 0, 0, &mapped) >= 0)
+        copyRows(mapped, first);
+    if (FUN_0131a010(context, renderer->readback3dd8, 0, (void *)1, 0, 0, &mapped) >= 0)
+        copyRows(mapped, second);
+    if (FUN_0131a010(context, renderer->readback3dd0, 0, (void *)1, 0, 0, &mapped) >= 0)
+        copyRows(mapped, third);
+    return 1;
+}

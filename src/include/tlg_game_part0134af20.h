@@ -97,21 +97,48 @@ class MemberBase013455b0 /* derived name */
     Float4A rotation0;  /* +0x0 (derived name) */
     Float4A rotation10; /* +0x10 (derived name) */
 
-  private:
-    u8 unknown20[0x10];
+    /* what a query fills in, taken over from another one field by field
+     * (the world's batch of queries, FUN_00f51450 and its eleven copies:
+     * the vector at +0x20, the float and the int, the 64 bytes from +0x40
+     * as two 32-byte moves, the pointer, the 16 bytes from +0x88, then the
+     * reference by exchange) */
+    void takeResult(const MemberBase013455b0 &other) /* derived name */
+    {
+        unknown20 = other.unknown20;
+        unknown30 = other.unknown30;
+        unknown34 = other.unknown34;
+        unknown40 = other.unknown40;
+        unknown80 = other.unknown80;
+        unknown88 = other.unknown88;
+        held98 = other.held98;
+    }
 
   protected:
-    float unknown30; /* +0x30 */
-    int unknown34;   /* +0x34 */
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+    int unknown34;     /* +0x34 */
 
   private:
-    u8 unknown38[0x48];
+    u8 unknown38[0x8];
+
+    /* derived names: the 64 bytes at +0x40 and the 16 at +0x88, copied
+     * whole (unaligned moves: no 16-byte alignment of their own); not
+     * traced */
+    struct Words40 {
+        u32 words[16];
+    };
+
+    struct Words88 {
+        u32 words[4];
+    };
+
+    Words40 unknown40; /* +0x40 */
 
   protected:
     void *unknown80; /* +0x80 */
 
   private:
-    u8 unknown88[0x10];
+    Words88 unknown88; /* +0x88 */
 
   protected:
     AtomicRef0045c470<Object016b9108> held98; /* +0x98 */

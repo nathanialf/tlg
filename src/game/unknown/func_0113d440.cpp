@@ -4,6 +4,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_game_object016c1640.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -12,6 +13,7 @@
  * (config/header_statics.base.txt), then 3 names from strings, in this order,
  * each registered with Name's destructor (0x1331800). */
 
+extern const char D_15c7d72[13];
 extern const char D_15ca420[7];
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
@@ -20,43 +22,12 @@ Name D_5ad3690(D_15cb5dd, false);
 Name D_5ad3694(D_15cb5e6, false);
 Name D_5ad3698(D_15ca420, false);
 
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to this unit's VECTOR_W, then a pointer cleared, by the
- * default constructor (Element0140d5c0 of func_010ef520.cpp, over this
- * unit's VECTOR_W); not traced further. */
-struct Element0141d000 { /* derived name */
-
-    Element0141d000()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
-
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
-};
-
 /* FUN_0141d000: sets the count of an array of them (tlg_game_array.h's
  * resize). Called from 3 sites in 2 functions (FUN_0110cc00, FUN_0141cc20). */
 template void Array05943280<Element0141d000>::resize(unsigned);
 
-/* derived name: this file's frame entry (tlg_game_frames013fb310.h): one
- * element type per file, as the base holds one resize of them per file */
-struct FrameEntry0113d440 : FrameEntry013fb310 { /* derived name */
-};
-
 /* FUN_0141d310 */
 template void Array05943280<FrameEntry0113d440>::resize(unsigned);
-
-/* derived name: this file's frame set (tlg_game_frames013fb310.h) */
-struct FrameSet0113d440 : FrameSet013fa8d0 { /* derived name */
-    FrameSet0113d440();
-};
 
 /* FUN_0141d410 */
 FrameSet0113d440::FrameSet0113d440()
@@ -87,6 +58,44 @@ Object016d5ce0::Object016d5ce0(unsigned count) : model(0), count(count)
         frames40[key].unknown0 = _mm_setzero_ps();
         frames40[key].resetSecond();
     }
+}
+
+/* FUN_0141cc20: five keys; the frame at +0x60 made anew, the five values
+ * cleared, two records, then slot 6 (FUN_0140d390's bytes, func_010ef520.cpp,
+ * with this file's part and element). Called twice by the holder's
+ * constructor FUN_0110cc00 */
+Object016d5d70::Object016d5d70()
+    : Object016d5ce0(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    recordsc8.resize(2);
+    unknown110[0] = 0.98f;
+    unknown110[1] = 0.992f;
+    unknown110[2] = 0.25f;
+    unknown110[3] = 0.35f;
+    slot6();
+}
+
+/* FUN_0141d0e0: the same over the other class, two frame entries, then
+ * slot 10 (FUN_0140d6a0's bytes) */
+Object016d5dc0::Object016d5dc0()
+    : Object016d5ce0(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    valuesf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        valuesf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    entries.resize(2);
+    unknown114 = 0.25f;
+    unknown118 = 0.35f;
+    slot10();
 }
 
 /* derived name: FUN_013e5560's body (func_00fda5c0.cpp) with this file's
@@ -160,4 +169,30 @@ void Object016d5cb0::FUN_0141ea00()
     unknown220 = 0;
     for (unsigned i = 0; i < 7; ++i)
         elements[i].reset();
+}
+
+/* derived names: FUN_0110cc00, the holder's constructor (made by
+ * FUN_01100360): the two bases, the tuning values, the members built in
+ * member order, then the flags, the Name from a string and the pointers
+ * after it (Object016c1520's constructor, func_010ef520.cpp, with this
+ * class's members) */
+// NONMATCHING: draft (round 986C) from FUN_01078df0's model: the twin
+// tracks from +0x1540 (FUN_0141cc20 / FUN_0141d0e0, FUN_0141ce50 for three
+// frames, the resizes FUN_0141d000 / FUN_0141d310), the frame sets
+// (FUN_0141d410), the parts at +0xf40 and +0x1370 (FUN_01431750, seven keys),
+// the command (FUN_01129d60) and the tail are the base's; the members from
+// +0x1c0 to +0xf40 (five pairs of slot calls, 0x134b990 six times), the
+// fields between the parts, the call 0x113e450 and the tuning values are not
+// written.
+Object016c1640::Object016c1640(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0()
+{
+    done418 = false;
+    unknown41c = -1;
+    unknown420 = -1;
+    active424 = 0;
+    unknown428 = 0;
+    name414 = Name(D_15c7d72, false);
+    registry = 0;
+    unknown448 = 0;
+    unknown450 = 0;
 }

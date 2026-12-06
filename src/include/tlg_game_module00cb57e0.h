@@ -7,7 +7,10 @@
 #ifndef TLG_GAME_MODULE00CB57E0_H
 #define TLG_GAME_MODULE00CB57E0_H
 
+#include "tlg_libc.h"
 #include "tlg_types.h"
+#include "tlg_game_array.h"
+#include "tlg_game_mutex.h"
 
 /* derived name: one entry of a module's table, 16 bytes: the name the
  * function is looked up by and the function (called with no argument by
@@ -36,5 +39,41 @@ class Module00cb57e0
 };
 
 extern Module00cb57e0 *D_5945880; /* derived name: the first module */
+
+/* derived names: an open module, 16 bytes, made by FUN_00cb57e0
+ * (leaf_00cb57e0.cpp) and deleted by closeModule; counted by its users at
+ * +0x8 while it is in a pool's objects in use (FUN_00cb5ce0) */
+struct ModuleHandle00cb57e0 { /* derived name */
+    Module00cb57e0 *module;   /* +0x0 */
+    int users;                /* +0x8 */
+};
+
+/* derived names: a pool of open modules under a recursive mutex: those in
+ * use at +0x18, those given back at +0x30 (FUN_00cb5ce0; 0xcff9f0 closes
+ * the given-back ones) */
+struct Pool00cb5ce0 {                            /* derived name */
+    Mutex013847e0 mutex;                         /* +0x0 */
+    Array05943280<ModuleHandle00cb57e0 *> used;  /* +0x18 */
+    Array05943280<ModuleHandle00cb57e0 *> freed; /* +0x30 */
+};
+
+/* derived name: a module opened by FUN_00cb57e0 closed: its function named
+ * "ModuleRelease" called when it has one, then the handle deleted
+ * (inlined four times in 0xcff810) */
+inline void closeModule(ModuleHandle00cb57e0 *handle)
+{
+    if (!handle)
+        return;
+    const Module00cb57e0 *module = handle->module;
+    const ModuleFunction00cb57e0 *function = module->functions;
+    for (size_t i = 0; i < module->functionCount; i++, function++) {
+        if (strcmp("ModuleRelease", function->name) == 0) {
+            if (function->function)
+                function->function();
+            break;
+        }
+    }
+    delete handle;
+}
 
 #endif

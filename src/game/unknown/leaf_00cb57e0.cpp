@@ -8,11 +8,6 @@
  * "ModuleInitialize" (its table of names and functions at +0x18, the count
  * at +0x20) is called when it has one; null for an empty name or a name no
  * module has. */
-struct ModuleHandle00cb57e0 { /* derived name */
-    Module00cb57e0 *module;   /* +0x0 */
-    int unknown8;             /* +0x8 */
-};
-
 ModuleHandle00cb57e0 *FUN_00cb57e0(const char *name) /* derived name */
 {
     if (!name || !*name)
@@ -21,7 +16,7 @@ ModuleHandle00cb57e0 *FUN_00cb57e0(const char *name) /* derived name */
         if (strcmp(name, module->name) == 0) {
             ModuleHandle00cb57e0 *handle = new ModuleHandle00cb57e0;
             handle->module = module;
-            handle->unknown8 = 0;
+            handle->users = 0;
             const ModuleFunction00cb57e0 *function = module->functions;
             for (size_t i = 0; i < module->functionCount; i++, function++) {
                 if (strcmp("ModuleInitialize", function->name) == 0) {

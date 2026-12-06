@@ -15,19 +15,6 @@
  * objects released through JsUnknown (RendererDev_Setup.cpp's 0xbc2400) */
 struct Device012ff2f0; /* derived name */
 
-class Texture01307080 : public JsUnknown
-{
-}; /* derived name */
-
-class View013217d0 : public JsUnknown
-{
-}; /* derived name: a shader resource view */
-struct View01324860; /* derived name: an unordered access view */
-
-class View0131f910 : public JsUnknown
-{
-}; /* derived name: a render target view */
-
 struct Texture2DDesc01307080 { /* derived name: D3D11_TEXTURE2D_DESC */
     unsigned Width;
     unsigned Height;
@@ -41,6 +28,25 @@ struct Texture2DDesc01307080 { /* derived name: D3D11_TEXTURE2D_DESC */
     unsigned CPUAccessFlags;
     unsigned MiscFlags;
 };
+
+/* derived names: a texture keeps its description at +0x180, as JsBuffer
+ * keeps its own (tlg_game_jsbuffer.h; ComputeInterface.cpp's 0xdf3010 reads
+ * the size there) */
+class Texture01307080 : public JsUnknown
+{
+  public:
+    u8 unknown1c[0x180 - 0x1c]; /* from JsUnknown's tail (its kind at +0x18) */
+    Texture2DDesc01307080 desc; /* +0x180 */
+}; /* derived name */
+
+class View013217d0 : public JsUnknown
+{
+}; /* derived name: a shader resource view */
+struct View01324860; /* derived name: an unordered access view */
+
+class View0131f910 : public JsUnknown
+{
+}; /* derived name: a render target view */
 
 struct ResourceViewDesc013217d0 { /* derived name: D3D11_SHADER_RESOURCE_VIEW_DESC */
     unsigned Format;
@@ -71,5 +77,12 @@ int FUN_013217d0(Texture01307080 *texture, const ResourceViewDesc013217d0 *desc,
                  View013217d0 **view);
 int FUN_01324860(Texture01307080 *texture, const AccessViewDesc01324860 *desc, View01324860 **view);
 int FUN_0131f910(Texture01307080 *texture, const void *desc, View0131f910 **view);
+
+class JsDeviceContext;
+
+/* derived names: a texture's subresource copied into another's on the
+ * device context (the destination first; leaf_00df3550.cpp, 0xdf3010) */
+void FUN_01312910(JsDeviceContext *self, Texture01307080 *destination, u32 destinationIndex,
+                  Texture01307080 *source, u32 sourceIndex);
 
 #endif

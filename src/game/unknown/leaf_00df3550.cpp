@@ -1,12 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_types.h"
-
-class JsDeviceContext;
-
-/* derived names: a render resource as FUN_01312910 and Map (FUN_0131a010)
- * take it; its fields are not read here */
-struct Resource00df3550;
+#include "tlg_game_jsdesc.h"
 
 /* derived names: the object the pointer at 0x5835fb0 holds
  * (leaf_00df2f80.cpp): the device context at +0x2d8, a resource the CPU
@@ -16,9 +11,9 @@ struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2d8];
     JsDeviceContext *unknown2d8; /* +0x2d8 */
     u8 unknown2e0[0x8520];
-    Resource00df3550 *unknown8800; /* +0x8800 */
-    Resource00df3550 *unknown8808; /* +0x8808 */
-    Resource00df3550 *unknown8810; /* +0x8810 */
+    Texture01307080 *unknown8800; /* +0x8800 */
+    Texture01307080 *unknown8808; /* +0x8808 */
+    Texture01307080 *unknown8810; /* +0x8810 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -37,11 +32,6 @@ struct Destination00df3550 { /* derived name */
     u8 unknown8[4];
     u32 count; /* +0xc */
 };
-
-/* derived name: the second resource copied into the first (the two ints the
- * subresources, by their order; not traced) */
-void FUN_01312910(JsDeviceContext *self, Resource00df3550 *destination, u32 destinationIndex,
-                  Resource00df3550 *source, u32 sourceIndex); /* derived name */
 
 /* JsDeviceContext's Map (its assertion's name, 0x15cd3db; slot 19), declared
  * as leaf_0131b190.cpp declares it: the arguments' types are not traced

@@ -20,18 +20,19 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00a17f20(Object00a18070 *self, const Name &value, const Name &id); /* derived name */
+void FUN_00a181f0(Object00a18070 *self, const Name &value, const Name &status); /* derived name */
 
 /* the script C function "SetBreakableStatus" (registered through
  * FUN_00c87e30, lea at 0x1db782): with exactly two arguments, the Names
- * their strings make are handed to FUN_00a17f20 with the table at +0x38 of
+ * their strings make are handed to FUN_00a181f0 (0x1b4281) with the table at +0x38 of
  * the record at +0x108 of the object the pointer at 0x57c9390 holds, the
- * first as the value and the second as the id; returns 0 (no results).
- * FUN_001b3e80 ("SetBreakableState") is the same body. The C function's own name is unknown. */
-// NONMATCHING: 34/88: the base keeps both Names' indexes in registers across FUN_00a17f20
-// (r14, ebx; the destructors test them without a reload): the callee's two Name arguments
-// read only, which the link infers once FUN_00a174c0 (0xa174c0, not written), to which
-// FUN_00a17f20 hands them, is in the module; the build reloads them from the stack.
+ * first as the record's Name and the second as its status; returns 0 (no
+ * results). FUN_001b3e80 ("SetBreakableState") is the same body over
+ * FUN_00a17f20. The C function's own name is unknown. */
+// NONMATCHING: with FUN_00a174c0, FUN_00a181f0 and FUN_004cd930 written (a module probe of
+// the breakable units) the Names' indexes are kept as the base keeps them; registers remain:
+// the base forms the string's address again before each FUN_00e81bd0 (`lea rdi, [rbp-N]`)
+// and so saves one register fewer (no r13); the build keeps the address in r15.
 int FUN_001b41c0(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -41,7 +42,7 @@ int FUN_001b41c0(lua_State *state) /* derived name */
         Name value(string);
         FUN_00e81bd0(&string, state, 2);
         Name id(string);
-        FUN_00a17f20(D_57c9390->unknown108->unknown38, value, id);
+        FUN_00a181f0(D_57c9390->unknown108->unknown38, value, id);
     }
     return 0;
 }

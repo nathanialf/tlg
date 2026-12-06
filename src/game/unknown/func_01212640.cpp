@@ -1,9 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d68e8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016c1cd0.h"
+#include "tlg_game_object016b9108_inline.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -221,4 +227,31 @@ Object016c1cd0::Object016c1cd0(const Name &name)
     registry = 0;
     unknown248 = 0;
     unknown250 = 0;
+}
+
+/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+extern Type00503fb0 *D_58222f8;
+
+/* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
+extern const char *D_16c2ae0[4];
+
+/* derived names: FUN_00f3bc70's body (func_00f509e0.cpp, where it is
+ * described) for this class, the name read from the object at +0x248 */
+void FUN_01206150(Ref00503fb0<Node011f7800> *target, Object016c1cd0 *owner,
+                  int kind) /* derived name */
+{
+    String01331840 text;
+    AtomicRef0045c470<Node011f7800> &slot = owner->refs268[kind];
+    if (!slot.get()) {
+        Object05945a38 *objects = D_5945a38;
+        FUN_01331840(&text, "ChoiceTarget%s%s", owner->unknown248->name.string(),
+                     (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
+        Ref00503fb0<Node011f7800> made(
+            static_cast<Node011f7800 *>(objects->object(Name(text), D_58222f8)));
+        made.get()->unknowna0 = D_5938c40->world;
+        made.get()->unknown30 = 1;
+        slot.set(made.get());
+    }
+    slot.get()->unknown74 = 0;
+    new (target) Ref00503fb0<Node011f7800>(slot.get());
 }

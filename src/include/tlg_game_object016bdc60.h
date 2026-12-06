@@ -71,6 +71,7 @@ class Object016bdc60 /* derived name */
     int FUN_00e5df70(const char *name) const;
     int FUN_00e5f050(const char *name, int flags) const;
     int FUN_00e5f270(const char *name) const;
+    void FUN_00e5f730(const Name &variant);
 
   private:
     /* The directory, its first 62 characters, then the name lower-cased
@@ -93,12 +94,16 @@ class Object016bdc60 /* derived name */
     u8 unknownc[4];
     SceFiosBuffer buffers[7]; /* +0x10: the archives' mount buffers, by their slot */
     SceFiosFH archives[7];    /* +0x80: the mounted archives, by their slot */
-    u8 unknown9c[0x8];
-    Name nameA4; /* +0xa4 */
+    u8 unknown9c[0x4];
+    int overlayA0; /* +0xa0: the overlay FUN_00e5f730 added, 0 for none */
+    Name nameA4;   /* +0xa4: the variant that overlay is for */
     u8 unknownA8[0x8];
     NameTable<Entry016bdc60, 32> tableB0; /* +0xb0 */
     char directory[0x40];                 /* +0x1d0; its extent not traced */
     char mountPoint[0x40]; /* +0x210: where the archives are mounted; its extent not traced */
+    u8 unknown250[0x40];
+    char variantDirectory[0x50]; /* +0x290: the variant's game directory (FUN_00e5f730) */
+    char gameDirectory[0x50];    /* +0x2e0: the game directory under it */
 };
 
 #endif

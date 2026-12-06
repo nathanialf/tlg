@@ -25,3 +25,25 @@ struct Entry004620a0 { /* derived name */
  * count cleared, then a capacity that is not zero cleared and the block
  * reallocated to no bytes */
 template void Array05943280<Entry004620a0>::clear();
+
+/* derived names: the object FUN_0072e720 fills, its entries at +0x1820 */
+struct Owner0045f700 { /* derived name */
+    u8 unknown0[0x1820];
+    Array05943280<Entry004620a0> entries; /* +0x1820 */
+};
+
+// NONMATCHING: 444 bytes vs 487: the base's growth looks the block's owner up with a null default
+// (`movzx edx, byte [rsi-0x10]; cmp edx, 0xa`, the reallocateOwnedBlock split, round 981B), the live
+// values spilled in each arm; with that lookup (a probe of grow()) 508 bytes, registers differ
+/* FUN_0045f700: an entry of the kind, the name and the two points made
+ * and appended to the object's entries */
+void FUN_0045f700(Owner0045f700 *owner, int kind, const Name &name, const Float4A &a,
+                  const Float4A &b)
+{
+    Entry004620a0 entry;
+    entry.unknown0 = kind;
+    entry.name = name;
+    entry.unknown10 = a;
+    entry.unknown20 = b;
+    owner->entries.push(entry);
+}

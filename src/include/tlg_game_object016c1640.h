@@ -46,10 +46,63 @@ class Object016d5d08 /* derived name */
 class Command016c1640 /* derived name */
 {
   public:
+    Command016c1640(); /* FUN_01129d60, called by FUN_0110cc00 at +0x1ac0; not written */
     ~Command016c1640();
 
   private:
     void *unknown0; /* +0x0: not traced */
+};
+
+/* derived names: the members at +0x1540 and +0x1670 of Object016c1640: a
+ * class over Object016d5d70 that adds no slot (its vtable 0x16d5d70's
+ * constant, merged): every frame set three frames long (FUN_0141ce50),
+ * three records, a pointer cleared (Track016d5a70's form,
+ * tlg_game_object016c1520.h, with this family's callees) */
+class Track016d5d70 : public Object016d5d70 /* derived name */
+{
+  public:
+    Track016d5d70() : unknown128(0)
+    {
+        unknownc0 = 0;
+        unknownc4 = 2;
+        FUN_0141ce50(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
+        unknowne8 = 2;
+        unknowne0 = 3;
+        recordsc8.resize(3);
+    }
+
+  private:
+    u8 unknown120[0x8];
+    void *unknown128; /* +0x128 */
+};
+
+/* derived names: the members at +0x17a0 and +0x18d0 of Object016c1640: the
+ * same over Object016d5dc0 (its vtable 0x16d5dc0's constant, merged), three
+ * frame entries */
+class Track016d5dc0 : public Object016d5dc0 /* derived name */
+{
+  public:
+    Track016d5dc0() : unknown128(0)
+    {
+        unknownc0 = 0;
+        unknownc4 = 2;
+        FUN_0141ce50(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
+        unknowne8 = 2;
+        unknowne0 = 3;
+        entries.resize(3);
+    }
+
+  private:
+    u8 unknown11c[0xc];
+    void *unknown128; /* +0x128 */
+};
+
+/* derived names: a frame set of func_0113d440.cpp made four frames long
+ * (FUN_0141d410) and two frames after it, at +0x1a00 and +0x1a60 of
+ * Object016c1640 (Rig010ef520's form, tlg_game_object016c1520.h) */
+struct Rig0113d440 {           /* derived name */
+    FrameSet0113d440 set;      /* +0x0 */
+    Frame016c1128 frames20[2]; /* +0x20 */
 };
 
 /* derived names: the class whose vtable is at 0x016c1640
@@ -64,6 +117,10 @@ class Command016c1640 /* derived name */
 class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    /* FUN_0110cc00 (func_0113d440.cpp): the two bases, the tuning values,
+     * the members built in member order, then the flags, the Name from a
+     * string and the pointers after it */
+    Object016c1640(const Name &name);
     virtual ~Object016c1640();
 
   private:
@@ -85,14 +142,20 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Name name31c; /* +0x31c */
     Name name320; /* +0x320 */
     u8 unknown324[0xf0];
-    Name name414; /* +0x414: released by the destructor */
-    u8 unknown418[0xc];
-    int active424; /* +0x424: cleared by the destructor where it is set */
-    u8 unknown428[0x8];
+    Name name414; /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
+    bool done418; /* +0x418: false from the constructor */
+    u8 unknown419[0x3];
+    int unknown41c; /* +0x41c: -1 from the constructor */
+    int unknown420; /* +0x420: -1 from the constructor */
+    int active424;  /* +0x424: cleared by the destructor where it is set; 0 from the constructor */
+    int unknown428; /* +0x428: 0 from the constructor */
+    u8 unknown42c[0x4];
     Registry00f516f0 *registry; /* +0x430: the array this object is entered in, or null */
     void *unknown438;           /* +0x438: not traced */
     AtomicRef0045c470<Object016b9108> held; /* +0x440: a counted reference */
-    u8 unknown448[0x28];
+    void *unknown448;                       /* +0x448: null from the constructor */
+    void *unknown450;                       /* +0x450: null from the constructor */
+    u8 unknown458[0x18];
     Object016d5d08 member470; /* +0x470 */
     u8 unknown620[0x8d0];
     OwnedBlock05943280 blockef0; /* +0xef0 */
@@ -102,14 +165,12 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016d5cb0 trackf40;  /* +0xf40 */
     Object016d5d38 track1370; /* +0x1370 */
     u8 unknown1450[0xf0];
-    Object016d5d70 track1540;     /* +0x1540: destroyed by FUN_0141d720 */
-    Object016d5d70 track1670;     /* +0x1670: destroyed by FUN_0141d720 */
-    Object016d5dc0 track17a0;     /* +0x17a0: destroyed by FUN_0141d4f0 */
-    Object016d5dc0 track18d0;     /* +0x18d0: destroyed by FUN_0141d4f0 */
-    OwnedBlock05943280 block1a00; /* +0x1a00 */
-    u8 unknown1a08[0x58];
-    OwnedBlock05943280 block1a60; /* +0x1a60 */
-    u8 unknown1a68[0x58];
+    Track016d5d70 track1540;     /* +0x1540: destroyed by FUN_0141d720 */
+    Track016d5d70 track1670;     /* +0x1670: destroyed by FUN_0141d720 */
+    Track016d5dc0 track17a0;     /* +0x17a0: destroyed by FUN_0141d4f0 */
+    Track016d5dc0 track18d0;     /* +0x18d0: destroyed by FUN_0141d4f0 */
+    Rig0113d440 rig1a00;         /* +0x1a00 */
+    Rig0113d440 rig1a60;         /* +0x1a60 */
     Command016c1640 command1ac0; /* +0x1ac0: destroyed by FUN_0112a9b0 */
 };
 

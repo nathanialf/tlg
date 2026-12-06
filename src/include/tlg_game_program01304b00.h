@@ -13,7 +13,9 @@
  * at +0x88 handed back to the list at +0x100b8 of the object 0x5adaaa8 points
  * at, one at +0xf0 to the list at +0x100e8, and a block at +0x98 freed
  * through the C library's free (0x14b0238); the record's out-of-line
- * destructor (0x1af750) runs last. The other fields are not traced. */
+ * destructor (0x1af750) runs last. JsVertexShader holds three, 0x100 bytes
+ * apart (JsVertexShader.cpp: the code at +0x88, the header at +0xf0). The
+ * other fields are not traced. */
 struct Program01304b00 /* derived name */
 {
     ~Program01304b00()
@@ -28,8 +30,18 @@ struct Program01304b00 /* derived name */
     void *entry88; /* +0x88 */
     u8 unknown90[0x8];
     void *block98; /* +0x98 */
-    u8 unknowna0[0x50];
-    void *entryf0; /* +0xf0 */
+    u8 unknowna0[0xd6 - 0xa0];
+    /* +0xd6: the name JsVertexShader.cpp's checks spell; compared with the
+     * shader's own flag */
+    bool m_useSrt;
+    u8 unknownd7;
+    u32 srtSizeInDWord; /* derived name; +0xd8: from the shader's input usage slots */
+    u8 unknowndc[0xe8 - 0xdc];
+    u8 fetchControlLow;  /* derived name; +0xe8: the shader's fetch control, low nibble */
+    u8 fetchControlHigh; /* derived name; +0xe9: and high nibble */
+    u8 unknownea[0xf0 - 0xea];
+    void *entryf0; /* +0xf0: a copy of the shader's header (JsVertexShader.cpp) */
+    u8 unknownf8[0x100 - 0xf8];
 };
 
 #endif

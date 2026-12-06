@@ -46,8 +46,28 @@ class Target01303ca0;
 struct Target013007d0;
 struct Target01496ad0;
 
-struct Member01302150 {  /* derived name */
-    u8 unknown0[0x1978]; /* not traced */
+/* derived names: the ring of four entries the reset steps to (its count at
+ * +0x80, the index at +0x84; the current entry's pointers at +0x20 to
+ * +0x30) and the command buffer at +0x90 it writes into (FUN_01302bb0) */
+struct Member01302150 { /* derived name */
+    u8 unknown0[0x20];
+    u64 unknown20;    /* +0x20 */
+    u64 unknown28;    /* +0x28 */
+    u64 unknown30;    /* +0x30 */
+    u64 entries38[4]; /* +0x38 */
+    u64 entries58[4]; /* +0x58 */
+    u8 unknown78[8];
+    int entryCount; /* +0x80 */
+    int entryIndex; /* +0x84 */
+    u8 unknown88[8];
+    CommandBuffer01496a80 *commands; /* +0x90 */
+    u8 unknown98[0x1898 - 0x98];
+    u64 unknown1898; /* +0x1898 */
+    u8 unknown18a0[8];
+    u64 unknown18a8;                 /* +0x18a8 */
+    bool unknown18b0;                /* +0x18b0 */
+    bool unknown18b1;                /* +0x18b1 */
+    u8 unknown18b2[0x1978 - 0x18b2]; /* not traced */
 };
 
 class JsComputeContext : public Object0130acb0
@@ -56,6 +76,9 @@ class JsComputeContext : public Object0130acb0
     /* slots 0 and 1 (0x13001f0, 0x13002e0; the deleting one inlines it) */
     virtual ~JsComputeContext();
 
+    /* slot 3 (0x1302bb0): the command buffer started again from its start,
+     * the state cleared and the default compute state written */
+    virtual void Reset(); /* derived name */
     /* slot 4 (0x1303c60): the target's slot 3 called with the context */
     virtual void Begin(Target01303c60 *target); /* derived name */
     /* slot 5 (0x16c3840) */
@@ -147,24 +170,34 @@ class JsComputeContext : public Object0130acb0
         }
     }
 
-    u8 unknown30[0x34 - 0x30];
+    u32 unknown30;
     int dispatches; /* +0x34 (derived name) */
-    u8 unknown38[4];
-    u32 groups; /* +0x3c: the groups dispatched (derived name) */
-    u8 unknown40[0x20];
+    u32 unknown38;
+    u32 groups;    /* +0x3c: the groups dispatched (derived name) */
+    u64 unknown40; /* +0x40 */
+    u32 unknown48; /* +0x48: 1 after the reset */
+    u8 unknown4c[0x60 - 0x4c];
     CommandBuffer01496a80 commands; /* +0x60 (derived name) */
     u32 unknown88;                  /* +0x88: bit 0 in the dispatch's modifier */
-    u8 unknown8c[0x14];
+    u8 unknown8c[0x98 - 0x8c];
+    u32 commandDwords; /* +0x98: the words of the command buffer (derived name) */
+    u8 unknown9c[4];
     Member01302150 memberA0; /* +0xa0: handed to FUN_0132f9a0 */
     u8 unknown1a18;          /* +0x1a18 */
-    u8 unknown1a19[0x1c7c - 0x1a19];
-    bool unknown1c7c; /* +0x1c7c */
+    u8 unknown1a19[0x1bd8 - 0x1a19];
+    u32 *unknown1bd8;      /* +0x1bd8 */
+    u32 *commandLimit;     /* +0x1be0: the end the buffer is never set past (derived name) */
+    u64 unknown1be8;       /* +0x1be8 */
+    u64 unknown1bf0;       /* +0x1bf0 */
+    void *unknown1bf8[16]; /* +0x1bf8 */
+    u32 unknown1c78;       /* +0x1c78 */
+    bool unknown1c7c;      /* +0x1c7c */
     u8 unknown1c7d[0x1cd8 - 0x1c7d];
     /* derived names: entries the destructor hands back, +0x1ce8 and
      * +0x1cf8 to the list at +0x100e8, the others to the one at +0x100b8 */
-    void *entry1cd8; /* +0x1cd8 */
-    u8 unknown1ce0[8];
-    void *entry1ce8; /* +0x1ce8 */
+    void *entry1cd8;   /* +0x1cd8 */
+    u32 *commandStart; /* +0x1ce0: the start of the last reset (derived name) */
+    void *entry1ce8;   /* +0x1ce8 */
     u8 unknown1cf0[8];
     void *entry1cf8;             /* +0x1cf8 */
     void *entry1d00;             /* +0x1d00 */
@@ -177,7 +210,9 @@ class JsComputeContext : public Object0130acb0
     u32 m_initialCounts[JS_PS_CS_UAV_REGISTER_COUNT];                            /* +0x2158 */
     JsSamplerState *m_samplers[JS_COMMONSHADER_SAMPLER_SLOT_COUNT];              /* +0x2178 */
     JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x21f8 */
-    u8 unknown2270[0x22fc - 0x2270];
+    u8 unknown2270[0x2278 - 0x2270];
+    u64 unknown2278[16]; /* +0x2278 */
+    u8 unknown22f8[0x22fc - 0x22f8];
     u32 unknown22fc; /* +0x22fc: the stamp AsyncCopyResource gives both resources */
     u8 unknown2300[0x2318 - 0x2300];
     Target01496ad0 *unknown2318; /* +0x2318: stored by slot 35, returned by slot 36 */

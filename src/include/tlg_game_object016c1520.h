@@ -42,6 +42,58 @@ class Object016d59e0 /* derived name */
     OwnedBlock05943280 block1e8; /* +0x1e8 */
 };
 
+/* derived names: the members at +0x5b70 and +0x5ca0 of Object016c1520: a
+ * class over Object016d5a70 that adds no slot (its vtable 0x16d5a70's
+ * constant, merged): every frame set three frames long (FUN_010ef6e0), three
+ * records, a pointer cleared (Track016d6010's form,
+ * tlg_game_object016c1740.h) */
+class Track016d5a70 : public Object016d5a70 /* derived name */
+{
+  public:
+    Track016d5a70() : unknown128(0)
+    {
+        unknownc0 = 0;
+        unknownc4 = 2;
+        FUN_010ef6e0(reinterpret_cast<FramePoser013fccf0 *>(this));
+        unknowne8 = 2;
+        unknowne0 = 3;
+        recordsc8.resize(3);
+    }
+
+  private:
+    u8 unknown120[0x8];
+    void *unknown128; /* +0x128 */
+};
+
+/* derived names: the members at +0x5dd0 and +0x5f00 of Object016c1520: the
+ * same over Object016d5ac0 (its vtable 0x16d5ac0's constant, merged), three
+ * frame entries */
+class Track016d5ac0 : public Object016d5ac0 /* derived name */
+{
+  public:
+    Track016d5ac0() : unknown128(0)
+    {
+        unknownc0 = 0;
+        unknownc4 = 2;
+        FUN_010ef6e0(reinterpret_cast<FramePoser013fccf0 *>(this));
+        unknowne8 = 2;
+        unknowne0 = 3;
+        entries.resize(3);
+    }
+
+  private:
+    u8 unknown11c[0xc];
+    void *unknown128; /* +0x128 */
+};
+
+/* derived names: a frame set of func_010ef520.cpp made four frames long
+ * (FUN_0140d2b0) and two frames after it, at +0x5670 and +0x56d0 of
+ * Object016c1520 (Rig01078df0's first half, tlg_game_object016c1280.h) */
+struct Rig010ef520 {           /* derived name */
+    FrameSet010ef520 set;      /* +0x0 */
+    Frame016c1128 frames20[2]; /* +0x20 */
+};
+
 /* derived names: the class whose vtable is at 0x016c1520
  * (config/vtables.derived.base.txt, stored by FUN_010d9730), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_010db160 calls
@@ -53,6 +105,10 @@ class Object016d59e0 /* derived name */
 class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    /* FUN_010d9730 (func_010ef520.cpp): the two bases, the tuning values,
+     * the members built in member order, then the flags, the Name from a
+     * string and the pointers after it */
+    Object016c1520(const Name &name);
     virtual ~Object016c1520();
 
     /* the owner's rate under the object's name read (0x10e9f9b) */
@@ -78,7 +134,9 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1c0[0x50];
     Name name210; /* +0x210: released by the destructor */
     bool done214; /* +0x214: set, the run stops after the slots */
-    u8 unknown215[0xb];
+    u8 unknown215[0x3];
+    int unknown218; /* +0x218: -1 from the constructor */
+    int unknown21c; /* +0x21c: -1 from the constructor */
     int active220; /* +0x220: cleared by the destructor where it is set; set once the slots are made */
     int bound224; /* +0x224: set after the first pass 2 */
 
@@ -106,16 +164,14 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown5520[0x70];
     Object013f7ea0 record5590; /* +0x5590 */
     u8 unknown5660[0x10];
-    OwnedBlock05943280 block5670; /* +0x5670 */
-    u8 unknown5678[0x58];
-    OwnedBlock05943280 block56d0; /* +0x56d0 */
-    u8 unknown56d8[0x58];
+    Rig010ef520 rig5670;      /* +0x5670 */
+    Rig010ef520 rig56d0;      /* +0x56d0 */
     Object016d5a10 track5730; /* +0x5730 */
     Part016d5a48 track59a0;   /* +0x59a0 */
-    Object016d5a70 track5b70; /* +0x5b70: destroyed by FUN_0140dc00 */
-    Object016d5a70 track5ca0; /* +0x5ca0: destroyed by FUN_0140dc00 */
-    Object016d5ac0 track5dd0; /* +0x5dd0: destroyed by FUN_0140d9d0 */
-    Object016d5ac0 track5f00; /* +0x5f00: destroyed by FUN_0140d9d0 */
+    Track016d5a70 track5b70;  /* +0x5b70: destroyed by FUN_0140dc00 */
+    Track016d5a70 track5ca0;  /* +0x5ca0: destroyed by FUN_0140dc00 */
+    Track016d5ac0 track5dd0;  /* +0x5dd0: destroyed by FUN_0140d9d0 */
+    Track016d5ac0 track5f00;  /* +0x5f00: destroyed by FUN_0140d9d0 */
 };
 
 /* derived name: the pair of tables of Object016c1520 (the first, the type its

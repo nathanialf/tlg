@@ -30,6 +30,10 @@ struct Object01382e60 /* derived name */
 
     ~Object01382e60();
 
+    /* FUN_00f54b50 (leaf_00f54b50.cpp): member by member, the word stored,
+     * then the references at +0x8 and +0x10 exchanged; nothing handed back */
+    void operator=(const Object01382e60 &other);
+
     int status; /* +0x0: not zero ends FUN_009f37a0's walk (derived name) */
     Ref00503fb0<Object016b9108> unknown8;  /* +0x8 */
     Ref00503fb0<Object016b9108> unknown10; /* +0x10 */
