@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b7108.h"
 #include "tlg_game_object016b7670.h"
 #include "tlg_game_shared.h"
 
@@ -12,25 +13,6 @@ static inline void dropShared(Shared00901550 *&shared)
         shared = 0;
     }
 }
-
-/* derived names: the class whose vtable is at 0x16b7108
- * (config/vtables.derived.base.txt; built by FUN_008f4020 and others), over
- * Object016b7670, holding three shared objects (+0x20, +0x28, +0x30). Its
- * complete destructor (0xb893e0) clears the pointer at +0x38 and the int at
- * +0x40, drops the shared objects at +0x28, +0x30 and +0x20 in that order,
- * then runs the base's. The other fields are not traced. */
-class Object016b7108 : public Object016b7670 /* derived name */
-{
-  public:
-    virtual ~Object016b7108();
-
-  private:
-    Shared00901550 *shared20; /* +0x20 */
-    Shared00901550 *shared28; /* +0x28 */
-    Shared00901550 *shared30; /* +0x30 */
-    void *unknown38;          /* +0x38 */
-    int unknown40;            /* +0x40 */
-};
 
 Object016b7108::~Object016b7108()
 {

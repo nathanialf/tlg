@@ -5,7 +5,9 @@
 #ifndef TLG_GAME_OBJECT016D6A90_H
 #define TLG_GAME_OBJECT016D6A90_H
 
+#include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_element01225c30.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
 #include "tlg_simd.h"
@@ -61,7 +63,7 @@ class Object016d6a90 /* derived name */
 
 /* derived names: the class of the vtable at 0x16ca810
  * (config/vtables.derived.base.txt; made by FUN_0121a680): a vector at
- * +0x110, an int at +0x124 and an owned block at +0x128 after its base's
+ * +0x110, an int at +0x124 and an array of elements at +0x128 after its base's
  * members. Slot 2, FUN_01223180, is its key function: the vtable and the
  * implicit destructor are emitted with it, the complete one 0x1222fb0
  * releasing the block, then running its base's (inlined), the deleting one
@@ -75,12 +77,27 @@ class Object016ca810 : public Object016d6a90 /* derived name */
      * own */
     virtual void slot4() = 0;
 
+  protected:
+    /* derived name: the value of the first element of a kind, or a value
+     * of its own, made once, when no element has the kind (the loop at
+     * 0x1225040, then the guarded object at 0x5ad7800) */
+    const Value01225c30 &valueOf(int kind) const /* derived name */
+    {
+        for (unsigned i = 0; i < elements.size(); ++i)
+            if (elements.at(i).unknown0.kind == kind)
+                return elements.at(i).value;
+        static Value01225c30 D_5ad7800;
+        return D_5ad7800;
+    }
+
   private:
     u8 unknown70[0xa0];
     Vec4 unknown110; /* +0x110: cleared by slot 2 */
     u8 unknown120[4];
-    int unknown124;                /* +0x124: cleared by slot 2 */
-    OwnedBlock05943280 unknown128; /* +0x128 */
+    int unknown124; /* +0x124: cleared by slot 2 */
+    /* +0x128: an owned block (the destructor releases it), the elements
+     * FUN_01225c30 appends */
+    Array05943280<Element01225c30> elements;
 };
 
 #endif

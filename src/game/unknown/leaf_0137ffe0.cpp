@@ -1,31 +1,31 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_multibase.h"
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16ccf60 (stored by FUN_00969990 FUN_01380010), slot 0, as a tail call to
- * FUN_01380010, which stores that vtable itself and whose only other caller
- * is the deleting destructor in slot 1 (0x137fff0): FUN_01380010 is the same
- * class's base-object destructor (D2), not a base class's. Under D45 it is
- * the separate D1 the game compiler emits for the class's inline destructor,
- * a jump to the D2. Written as a free function on the record until the class
- * form can be written: it needs the D2's body (FUN_01380010, not yet
- * matched), the vtable at 0x16ccf60 named by ruling (D14), since the D2
- * stores it, and the class's vtable emitted in the file (a key function or a
- * constructor defined there), without which an inline destructor is not
- * emitted. */
-struct Object01380010; /* derived name */
-
-void FUN_01380010(Object01380010 *self); /* derived name */
-
-void FUN_0137ffe0(Object01380010 *self) /* derived name */
+/* derived names: the class whose vtable is at 0x16ccf60
+ * (config/vtables.derived.base.txt, stored by FUN_00969990 and
+ * FUN_01380010), over Class137ba70 (tlg_game_multibase.h): its destructor
+ * stores the three vptrs, releases five counted references from +0x40,
+ * the last first, then holds the bases' (Object016cc450's reference at
+ * +0x38, the root's names). The rest is not traced. */
+class Object016ccf60 : public Class137ba70 /* derived name */
 {
-    FUN_01380010(self);
-}
+  public:
+    virtual ~Object016ccf60();
 
-/* derived name: the deleting destructor (D0) of the same class, slot 1:
- * FUN_01380010 (D2), then operator delete as a tail call. A free function on
- * the record for the same reason as the complete destructor above. */
-void FUN_0137fff0(Object01380010 *self) /* derived name */
+  private:
+    Ref00503fb0<Object016b9108> unknown40[5]; /* +0x40 */
+};
+
+/* derived name: FUN_01380010, the base-object destructor (D2): the body is
+ * empty. FUN_0137fff0, slot 1, is the deleting one. The destructor is the
+ * class's key function, so this file emits the vtable. */
+Object016ccf60::~Object016ccf60() {}
+
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_0137ffe0(Object016ccf60 *self) /* derived name */
 {
-    FUN_01380010(self);
-    operator delete(self);
+    self->Object016ccf60::~Object016ccf60();
 }

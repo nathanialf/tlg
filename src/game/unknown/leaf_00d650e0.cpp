@@ -9,13 +9,13 @@
  * at +0x50 and runs its base's destructor FUN_00d30550 as a tail call.
  * FUN_00d655d0, slot 1, is the deleting one; slot 2 is FUN_00cb66f0. The
  * destructor is the class's key function, so this file emits the vtable. */
-class Object016baa48 : public Object00d30550 /* derived name */
+class Object016baa48 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object016baa48();
 
   private:
-    u8 unknown8[0x48];
+    u8 unknown40[0x10];
     Buffer00d650e0 unknown50; /* +0x50 */
 };
 

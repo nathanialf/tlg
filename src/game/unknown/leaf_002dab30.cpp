@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Ai2ImpulseSensorDelete"
@@ -43,19 +44,16 @@ struct Sensors002dab30 /* derived name */
     Array05943280<Sensor002dab30 *> sensors; /* +0x140 */
 };
 
-struct Record002dab30 /* derived name */
+struct Record002dab30 : Object016b85e0 /* derived name */
 {
-    u8 unknown0[0x238];
     Sensors002dab30 *sensors; /* +0x238 */
 };
-
-struct Owner00c57870; /* derived name */
 
 class Object002dab30 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[4];
-    Owner00c57870 *unknown28; /* +0x28 */
+    Object016b85e0 *unknown28; /* +0x28: the node that holds it */
 };
 
 /* derived name: an object of the second type, a soldier (the type the
@@ -64,12 +62,11 @@ class Soldier002dab30 : public Object016b9108 /* derived name */
 {
 };
 
-extern Type00503fb0 *D_5829020; /* derived name: the first object's type */
-extern Type00503fb0 *D_5939080; /* derived name: the second object's type */
-extern u64 D_57cb848;           /* derived name: the key looked up */
+extern Type00503fb0 *D_5829020;       /* derived name: the first object's type */
+extern Type00503fb0 *D_5939080;       /* derived name: the second object's type */
+extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-Record002dab30 *FUN_00c57870(Owner00c57870 *owner, u64 key, int unknown2);  /* derived name */
 void FUN_002da210(Sensors002dab30 *sensors, int index);                     /* derived name */
 
 int FUN_002dab30(lua_State *state) /* derived name */
@@ -82,9 +79,10 @@ int FUN_002dab30(lua_State *state) /* derived name */
     FUN_00c8c290(&second, &target);
     if (object && target && object->isKindOf(D_5829020) && target->isKindOf(D_5939080)) {
         Soldier002dab30 *soldier = static_cast<Soldier002dab30 *>(target);
-        Owner00c57870 *owner = static_cast<Object002dab30 *>(object)->unknown28;
+        Object016b85e0 *owner = static_cast<Object002dab30 *>(object)->unknown28;
         if (owner) {
-            if (Record002dab30 *record = FUN_00c57870(owner, D_57cb848, 0)) {
+            if (Record002dab30 *record =
+                    static_cast<Record002dab30 *>(FUN_00c57870(owner, D_57cb848, 0))) {
                 Sensors002dab30 *sensors = record->sensors;
                 for (unsigned i = 0; i < sensors->sensors.size(); ++i) {
                     if (sensors->sensors.at(i)->target == soldier) {

@@ -89,3 +89,63 @@ void FUN_01479d90(Object016d6ad8 *self) /* derived name */
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
+
+/* derived name: the work slot 4 of each class derived from Object016ca810
+ * begins with (leaf_01223180.cpp) */
+void FUN_012231b0(Object016ca810 *self, int, u64); /* derived name */
+
+/* derived names: three more of the eight classes over Object016ca810
+ * (vtables 0x16c2258, 0x16c22f8 and 0x16c2348, made by FUN_0121a680), each
+ * giving slot 4 and nothing else: after the shared work for its kind, the
+ * fade entry of that kind takes the rotation of the element of that kind
+ * (a copy of it first, `vmovaps [rbp-0x40], xmm0`, read back after the
+ * entries are), the entry's flag 1 is set and the object's word at +0x6c.
+ * They are in this file for its VECTOR_W (0x5ad7780), which the value made
+ * when no element has the kind copies. */
+class Object016c2258 : public Object016ca810 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+class Object016c22f8 : public Object016ca810 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+class Object016c2348 : public Object016ca810 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* FUN_01224ff0 */
+void Object016c2258::slot4()
+{
+    FUN_012231b0(this, 0, 5);
+    const Rotation01225c30 rotation = valueOf(5).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(5).unknown0.unknown10) = rotation;
+    entries.at(5).unknown40 |= 1;
+    unknown6c = 1;
+}
+
+/* FUN_01225470 */
+void Object016c22f8::slot4()
+{
+    FUN_012231b0(this, 0, 17);
+    const Rotation01225c30 rotation = valueOf(17).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(17).unknown0.unknown10) = rotation;
+    entries.at(17).unknown40 |= 1;
+    unknown6c = 1;
+}
+
+/* FUN_012255c0 */
+void Object016c2348::slot4()
+{
+    FUN_012231b0(this, 0, 18);
+    const Rotation01225c30 rotation = valueOf(18).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(18).unknown0.unknown10) = rotation;
+    entries.at(18).unknown40 |= 1;
+    unknown6c = 1;
+}

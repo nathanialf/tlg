@@ -36,10 +36,11 @@ void FUN_00503fb0_rest(Object016b85e0 *node,
                        Component00503fb0 *component); /* derived name: the rest, not traced */
 
 // NONMATCHING: not written beyond the lambdas. The first lambda's body
-// (0x5065f0) and the second's call slot (0x506830): the base keeps the
-// component index an int sign-extended at each use (`movsxd`), where this
-// build widens it (the parked IndVarSimplify class of 0xf501a0); the rest of
-// each not compared beyond it. The first's call slot (0x5065e0) compiles
+// (0x5065f0): the base keeps the component index an int sign-extended at
+// each use (`movsxd`), where this build widens it (the parked IndVarSimplify
+// class of 0xf501a0); the rest not compared beyond it. The second's call
+// slot (0x506830) searches with component(), the drop's address formed from
+// the node again (`lock dec dword ptr [r12+0x30]`). The first's call slot (0x5065e0) compiles
 // equal but stays with its holder file: its tail call reaches the unclaimed
 // body, which the layout cannot place. FUN_00503fb0_rest stands for the code that
 // follows, which uses the node and the component apart.
@@ -69,8 +70,7 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
     } else {
         std::function<Component00503fb0 *(Object016b85e0 *)> find =
             [&find](Object016b85e0 *node) -> Component00503fb0 * {
-            unsigned next = 0;
-            Component00503fb0 *component = node->findComponent(D_57d9e90, next);
+            Component00503fb0 *component = node->component(D_57d9e90);
             if (component && component->kind == 3)
                 return component;
             if (Object016b85e0 *parent = node->parent)

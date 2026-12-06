@@ -13,6 +13,7 @@
 struct Object057d6c3c; /* derived name */
 struct Object057d6b8c; /* derived name */
 struct Object00481ec0; /* derived name */
+class Object016b9108;  /* derived name: tlg_game_object016b9108.h */
 
 class Held00431030 /* derived name */
 {
@@ -60,8 +61,9 @@ extern Object057d6c3c D_57d6c3c;
 extern Object057d6b8c D_57d6b8c;
 
 void FUN_004a6bf0(Object057d6c3c *target, Object057d6b8c *source, void *member); /* derived name */
-void FUN_00431100(Object00431030 *self, int unknown1, int unknown2);             /* derived name */
-void FUN_00481ec0(Object00481ec0 *target, Object00431030 *self);                 /* derived name */
+/* the weapon held at +0x360 replaced (FUN_0045c530 passes the one picked up) */
+void FUN_00431100(Object00431030 *self, Object016b9108 *weapon, int unknown2); /* derived name */
+void FUN_00481ec0(Object00481ec0 *target, Object00431030 *self);               /* derived name */
 
 void FUN_00431030(Object00431030 *self) /* derived name */
 {
@@ -79,7 +81,7 @@ void FUN_00431030(Object00431030 *self) /* derived name */
         self->unknown498 = false;
         FUN_004a6bf0(&D_57d6c3c, &D_57d6b8c, self->unknown28 + 0xc);
     }
-    FUN_00431100(self, 0, -1);
+    FUN_00431100(self, 0, -1); /* no weapon */
     if (self->unknown28) {
         Object00481ec0 *target = D_57c9390->unknown38->unknown900;
         if (target)

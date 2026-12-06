@@ -31,10 +31,12 @@ struct Part0052c710 { /* derived name: the object at +0x28 of the first pair's *
     bool isKindOf(const Class0052c710 *of) const
     {
         const Class0052c710 *c = type;
+        if (c == of)
+            return true;
         do {
+            c = c->parent;
             if (c == of)
                 return true;
-            c = c->parent;
         } while (c);
         return false;
     }
@@ -183,10 +185,8 @@ inline void addTask(Owner0052c710 *owner, T *target, const std::function<void(T 
 /* the first pair's call: when the value is not near zero and the object's
  * part is of the class at 0x59473c8 with bit 0 of its flags set, and the
  * object's ints at +0x34 and +0x38 are nonzero */
-// NONMATCHING: inlined into slot 2 of 0x16ab308 and 0x16ab358 (FUN_0052d8d0, FUN_0052da00): the
-// class walk's shape, the base testing the object's own class before a rotated loop over the
-// parents and the compile keeping one loop with its test at the head (round 138B (3), as
-// FUN_001bbc00); every instruction before the walk is the base's
+/* inlined into slot 2 of 0x16ab308 and 0x16ab358 (FUN_0052d8d0, FUN_0052da00): the
+ * object's own class compared before the walk over the parents (cookbook 1861) */
 static bool FUN_0052c710_ready(TargetA0052c710 &target, float value) /* derived name */
 {
     return fabsf(value) >= 0.00001f && target.part && target.part->isKindOf(D_59473c8) &&

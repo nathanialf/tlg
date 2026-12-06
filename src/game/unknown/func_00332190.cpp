@@ -130,11 +130,9 @@ class Volume003319f0 : public Object016b85e0 /* derived name */
     int mode; /* +0x288 */ /* derived name */
 };
 
-extern Type00503fb0 *D_57cb390; /* derived name */
-extern Type00503fb0 *D_57cb398; /* derived name */
-extern u64 D_57cb848;           /* derived name: the key looked up */
-
-void *FUN_00c57870(Owner00c57870 *owner, u64 key, int unknown2); /* derived name */
+extern Type00503fb0 *D_57cb390;       /* derived name */
+extern Type00503fb0 *D_57cb398;       /* derived name */
+extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
 
 /* derived name: the holder's first child of the type D_57cb390 points to
  * whose name is `name`, as of the type D_57cb398 points to (null when it is

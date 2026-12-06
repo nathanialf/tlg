@@ -7,7 +7,7 @@
  * destructor FUN_00d30550 as a tail call. FUN_00d6eee0, slot 1, is the deleting
  * one. The destructor is the class's key function, so this file emits the
  * vtable. */
-class Object00d6eeb0 : public Object00d30550 /* derived name */
+class Object00d6eeb0 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object00d6eeb0();

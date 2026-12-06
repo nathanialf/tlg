@@ -9,7 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
-struct Owner00c57870; /* derived name: leaf_002c4210.cpp's */
+class Object016b85e0; /* tlg_game_object016b85e0.h: the scene node */
 class Target002359b0; /* tlg_game_target002359b0.h */
 
 /* derived names: what FUN_00516350 stops (its slot 6 called), two of them
@@ -62,7 +62,7 @@ class Object016a8430 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[4];
-    Owner00c57870 *unknown28; /* +0x28: where slot 15 looks its record up */
+    Object016b85e0 *unknown28; /* +0x28: where slot 15 looks its record up */
     u8 unknown30[0x60];
     int state; /* +0x90: 1 skips the script call (derived name) */
     u8 unknown94[0x7c];

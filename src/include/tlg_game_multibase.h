@@ -207,15 +207,25 @@ class Class137ba70 /* derived name */
  * FUN_01395730): slots 2, 7 and 8 and the thunks' offsets as Class137ba70's,
  * slots 5 and 6 its own (FUN_00b386b0, the same body as FUN_0137ba50, its
  * thunk FUN_00b386c0 in the base at +0x30; FUN_00b38650), slot 9 FUN_00b383d0
- * not traced. Derived from Class137ba70 as a model of the shared slots. */
-class Class16b57c0 : public Class137ba70 /* derived name */
+ * not traced; two counted references at +0x70 and +0x78 (released by its
+ * destructor). Derived from Class137ba70 as a model of the shared slots. */
+class Object016b57c0 : public Class137ba70 /* derived name */
 {
   public:
     void FUN_0137ba50();
     int FUN_00004340(int mask) const;
+    /* slots 0 and 1: FUN_01395700 (a jump to the D2 FUN_01395730) and
+     * FUN_01395710 (leaf_01395700.cpp) */
+    virtual ~Object016b57c0();
+    virtual void FUN_00b383d0(); /* derived name: slot 9; not traced */
 
     Class137ba70
         *linked; /* +0x40, derived name: its slot 6 asked with the bit cleared (FUN_00b38650) */
+
+  private:
+    u8 unknown48[0x28];
+    Ref00503fb0<Object016b9108> held70; /* +0x70: released by the destructor */
+    Ref00503fb0<Object016b9108> held78; /* +0x78: released by the destructor */
 };
 
 /* The class whose vtable is at 0x16ccce8 (config/vtables.derived.base.txt;

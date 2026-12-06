@@ -21,8 +21,13 @@ class Object016b6c98 : public Object016b6c20 /* derived name */
     Object016b6c98(const Name &name) : Object016b6c20(name), unknown6c(0) {}
 
     virtual ~Object016b6c98();
-    virtual void slot9();  /* derived name; FUN_00b78920, not traced */
-    virtual void slot10(); /* derived name; FUN_00b78a00, not traced */
+    /* slot 9, FUN_00b78920: with bit 0 of +0x68 and the int at +0x6c set,
+     * FUN_00b78360, then the node's two walks under the world's read lock
+     * (leaf_00b78920.cpp) */
+    virtual void slot9(); /* derived name */
+    /* slot 10, FUN_00b78a00: the node's two rows taken, and the held
+     * component switched off for a replaced locRM_ node (leaf_00b78a00.cpp) */
+    virtual void slot10(); /* derived name */
     virtual void slot11(); /* derived name; FUN_00b78ae0, not traced */
 
   private:
@@ -33,5 +38,9 @@ class Object016b6c98 : public Object016b6c20 /* derived name */
     Ref00503fb0<Object016b9108> held70;
     u8 unknown78[0x8];
 };
+
+/* derived name: 0xb78360 (1,466 bytes, not written): slots 9 and 11 run it
+ * on the object */
+void FUN_00b78360(Object016b6c98 *self);
 
 #endif

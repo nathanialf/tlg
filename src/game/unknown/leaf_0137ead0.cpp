@@ -1,31 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16b1308 (stored by FUN_00961800 FUN_0137ed70), slot 0, as a tail call to
- * FUN_0137ed70, which stores that vtable itself and whose only other caller
- * is the deleting destructor in slot 1 (0x137eae0): FUN_0137ed70 is the same
- * class's base-object destructor (D2), not a base class's. Under D45 it is
- * the separate D1 the game compiler emits for the class's inline destructor,
- * a jump to the D2. Written as a free function on the record until the class
- * form can be written: it needs the D2's body (FUN_0137ed70, not yet
- * matched), the vtable at 0x16b1308 named by ruling (D14), since the D2
- * stores it, and the class's vtable emitted in the file (a key function or a
- * constructor defined there), without which an inline destructor is not
- * emitted. */
-struct Object0137ed70; /* derived name */
+#include "tlg_game_object016b1308.h"
 
-void FUN_0137ed70(Object0137ed70 *self); /* derived name */
+/* derived name: FUN_0137ed70, the base-object destructor (D2) of the class
+ * whose vtable is at 0x16b1308 (tlg_game_object016b1308.h): the body is
+ * empty; the six references from +0xa0 down, the two arrays (in line) and
+ * the reference at +0x40 go, then the bases'. FUN_0137eae0, slot 1, is the
+ * deleting one. The destructor is the class's key function, so this file
+ * emits the vtable. */
+Object016b1308::~Object016b1308() {}
 
-void FUN_0137ead0(Object0137ed70 *self) /* derived name */
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_0137ead0(Object016b1308 *self) /* derived name */
 {
-    FUN_0137ed70(self);
-}
-
-/* derived name: the deleting destructor (D0) of the same class, slot 1:
- * FUN_0137ed70 (D2), then operator delete as a tail call. A free function on
- * the record for the same reason as the complete destructor above. */
-void FUN_0137eae0(Object0137ed70 *self) /* derived name */
-{
-    FUN_0137ed70(self);
-    operator delete(self);
+    self->Object016b1308::~Object016b1308();
 }

@@ -80,11 +80,24 @@ class Table01343090 /* derived name */
  * (config/vtables.derived.base.txt), derived from Object016ba190: its
  * complete destructor FUN_00c254e0 stores its vptr and tail-calls the
  * base's, its body empty (leaf_00c254e0.cpp); FUN_00c254f0, slot 1, is the
- * deleting one. Nothing else of it is traced. */
+ * deleting one. 0x108 bytes: the word at +0x100 is its own (the base ends at
+ * +0xf8, tlg_game_object016ba190.h). */
 class Object00c254e0 : public Object016ba190 /* derived name */
 {
   public:
     virtual ~Object00c254e0();
+
+    /* derived name: the base's +0x48 made 16 less bit 1 of +0x100
+     * (FUN_00f3dc10, FUN_00344450 and the pool holders' destructors,
+     * 0x325f0f: `bextr ecx, [rax+0x100], 0x101; sub edx, ecx`) */
+    void resetUnknown48()
+    {
+        unknown48 = 16 - ((unknown100 >> 1) & 1);
+    }
+
+    u8 unknownf8[0x8];
+    unsigned unknown100; /* +0x100: not set by the constructor */
+    u8 unknown104[0x4];
 };
 
 /* derived names: the class whose vtable is at 0x16a76f8

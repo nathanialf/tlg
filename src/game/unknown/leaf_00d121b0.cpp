@@ -29,7 +29,7 @@ class Object016b9fe8 : public Object016ba058 /* derived name */
     Array01343a80<int> unknown158; /* +0x158 */
 };
 
-// NONMATCHING: single-file only: the arrays' release stays a call to FUN_00ebf3f0 at the unit stage
-// (tlg_game_array.h), where the base holds the release in line as the module's link inlines it;
-// not compared in the module (round 850E)
+/* the arrays' release stays a call to FUN_00ebf3f0 at the unit stage
+ * (tlg_game_array.h); the module's link holds it in line, as the base does
+ * (equal in a module of this unit and leaf_00ebf3f0.cpp, round 856E) */
 Object016b9fe8::~Object016b9fe8() {}

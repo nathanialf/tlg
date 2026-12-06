@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_markerevent00ad3090.h"
 #include "tlg_types.h"
 
 /* derived names: through the record FUN_00468e60 reaches (+0x18 of the
@@ -6,7 +7,9 @@
  * object the pointer at 0x57c9390 holds): unless FUN_004ba970 says so of it
  * or its ints at +0x508 (count at +0x510) hold the int at 0x582c768, hands
  * the object at 0x582c76c to FUN_01344a20 with the member at +0xd8 of the
- * record its pointer at +0x4e0 holds. The fields' meaning is not traced. */
+ * record its pointer at +0x4e0 holds. The fields' meaning is not traced. A
+ * marker's handler (FUN_00ad3090's second table): it takes the event and does
+ * not read it. */
 struct Value057c9390_38_900_50_18_4e0 { /* derived name */
     u8 unknown0[0xd8];
     u8 unknownd8[1]; /* +0xd8: its extent not traced */
@@ -56,7 +59,7 @@ static inline int find(const Escape057c9390_38_900_50_18 *escape,
     return -1;
 }
 
-void FUN_00ad1c10() /* derived name */
+void FUN_00ad1c10(MarkerEvent00ad3090 *) /* derived name */
 {
     Escape057c9390_38_900_50_18 *escape = D_57c9390->unknown38->unknown900->unknown50->unknown18;
     if (!escape || FUN_004ba970(escape))

@@ -1,31 +1,37 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_names013490a0.h"
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16c72b8 (stored by FUN_00295700 FUN_01349f20), slot 0, as a tail call to
- * FUN_01349f20, which stores that vtable itself and whose only other caller
- * is the deleting destructor in slot 1 (0x1349f00): FUN_01349f20 is the same
- * class's base-object destructor (D2), not a base class's. Under D45 it is
- * the separate D1 the game compiler emits for the class's inline destructor,
- * a jump to the D2. Written as a free function on the record until the class
- * form can be written: it needs the D2's body (FUN_01349f20, not yet
- * matched), the vtable at 0x16c72b8 named by ruling (D14), since the D2
- * stores it, and the class's vtable emitted in the file (a key function or a
- * constructor defined there), without which an inline destructor is not
- * emitted. */
-struct Object01349f20; /* derived name */
-
-void FUN_01349f20(Object01349f20 *self); /* derived name */
-
-void FUN_01349ef0(Object01349f20 *self) /* derived name */
+/* derived names: the class whose vtable is at 0x16c72b8
+ * (config/vtables.derived.base.txt, stored by FUN_00295700 and
+ * FUN_01349f20): three slots, the destructors and hkReferencedObject's
+ * 0x69a0. Its fields are traced only where the destructor tears them down:
+ * nine names from +0x18 and an array of name records at +0x40 (each
+ * destroyed by FUN_013490a0 out of line). The rest is not traced. */
+class Object016c72b8 /* derived name */
 {
-    FUN_01349f20(self);
-}
+  public:
+    virtual ~Object016c72b8();
+    virtual void slot2() const; /* derived name: 0x69a0; not traced */
 
-/* derived name: the deleting destructor (D0) of the same class, slot 1:
- * FUN_01349f20 (D2), then operator delete as a tail call. A free function on
- * the record for the same reason as the complete destructor above. */
-void FUN_01349f00(Object01349f20 *self) /* derived name */
+  private:
+    u8 unknown8[0x10];
+    Name names18[9]; /* +0x18 */
+    u8 unknown3c[0x4];
+    Array01343a80<Names013490a0> records40; /* +0x40 */
+};
+
+/* derived name: FUN_01349f20, the base-object destructor (D2): the body is
+ * empty; the records, then the names last to first. FUN_01349f00, slot 1,
+ * is the deleting one. The destructor is the class's key function, so this
+ * file emits the vtable. */
+Object016c72b8::~Object016c72b8() {}
+
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_01349ef0(Object016c72b8 *self) /* derived name */
 {
-    FUN_01349f20(self);
-    operator delete(self);
+    self->Object016c72b8::~Object016c72b8();
 }

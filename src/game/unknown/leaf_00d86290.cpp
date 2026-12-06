@@ -27,7 +27,7 @@ class Object016bad98 : public Object016d15b0 /* derived name */
 
 /* derived name: the complete destructor: the body is empty; the
  * references are released, last first, then the base's inline destructor
- * (its blocks at +0x88 and +0x70), and Object00d30550's as a tail call.
+ * (its blocks at +0x88 and +0x70), and Object016ba268's as a tail call.
  * FUN_00d866c0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable, and with it the base's
  * vtable and its two destructors (0x13a9e60, 0x13a9f00), which this unit

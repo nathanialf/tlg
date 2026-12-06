@@ -8,6 +8,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0134a810.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -16,10 +17,11 @@
  * derived from Object016b85e0 (its constructor 0x2ae3c0 first calls that
  * class's constructor 0xc55320). 0x420 bytes (`mov edi, 0x420` before
  * operator new in its creator FUN_002aa650);
- * its destructor FUN_002aec50 (the row named for it, D15) is not written.
- * Its fields are traced where its destructor releases them (the Name at
- * +0x28c, the entries at +0x268, the Names at +0x250) and where the type's
- * handler empties them (FUN_002ae240). */
+ * its destructor FUN_002aec50 (the row named for it, D15; leaf_002aec50.cpp,
+ * the key function's file) has no body of its own: the members' destructors
+ * run last first (the shape object's at +0x390 in line) and the base's as a
+ * tail call. Its fields are traced where its destructor releases them and
+ * where the type's handler empties them (FUN_002ae240). */
 class Object016a7ea8 : public Object016b85e0 /* derived name */
 {
   public:
@@ -37,7 +39,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     };
 
   private:
-    u8 unknown238[0x18];
+    Name name238; /* +0x238 */
+    Name name23c; /* +0x23c */
+    Name name240; /* +0x240 */
+    Name name244; /* +0x244 */
+    u8 unknown248[0x8];
 
   public:
     Array05943280<Name> names250;    /* +0x250 */
@@ -51,13 +57,31 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     Name name28c; /* +0x28c */
 
   private:
-    u8 unknown290[0xc];
+    u8 unknown290[0x8];
+    Name name298; /* +0x298 */
 
   public:
-    int unknown29c; /* +0x29c: set, only a volume with flag 0x20 takes a target (FUN_003f18f0) */
+    /* +0x29c: set, only a volume with flag 0x20 takes a target (FUN_003f18f0); a Name, released by the
+     * destructor */
+    Name name29c;
 
   private:
-    u8 unknown2a0[0x180];
+    Name name2a0; /* +0x2a0 */
+    Name name2a4; /* +0x2a4 */
+    u8 unknown2a8[0x4];
+    Name name2ac; /* +0x2ac */
+    Name name2b0; /* +0x2b0 */
+    u8 unknown2b4[0x3c];
+    Array05943280<Name> names2f0; /* +0x2f0 */
+    Object0134f620 references308; /* +0x308 */
+    Name name320;                 /* +0x320 */
+    u8 unknown324[0x4];
+    Array05943280<Array05943280<u32>> arrays328; /* +0x328: elements' values not traced */
+    u8 unknown340[0x10];
+    Object0134f620 references350; /* +0x350 */
+    Array05943280<u32> values368; /* +0x368: elements not traced */
+    u8 unknown380[0x10];
+    Object0134a810 shape390; /* +0x390 (vptr 0x16c7338) */
 };
 
 /* derived name: the counted object the array of references of the class

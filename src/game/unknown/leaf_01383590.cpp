@@ -1,30 +1,57 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16cdeb0 (stored by FUN_013835a0), slot 0, as a tail call to FUN_013835a0,
- * which stores that vtable itself and whose only other caller is the deleting
- * destructor in slot 1 (0x1383c80): FUN_013835a0 is the same class's base-
- * object destructor (D2), not a base class's. Under D45 it is the separate D1
- * the game compiler emits for the class's inline destructor, a jump to the
- * D2. Written as a free function on the record until the class form can be
- * written: it needs the D2's body (FUN_013835a0, not yet matched), the vtable
- * at 0x16cdeb0 named by ruling (D14), since the D2 stores it, and the class's
- * vtable emitted in the file (a key function or a constructor defined there),
- * without which an inline destructor is not emitted. */
-struct Object013835a0; /* derived name */
-
-void FUN_013835a0(Object013835a0 *self); /* derived name */
-
-void FUN_01383590(Object013835a0 *self) /* derived name */
+/* derived names: the class whose vtable is at 0x16cdeb0
+ * (config/vtables.derived.base.txt, stored by FUN_013835a0), derived from
+ * Object016b9108: its five slots are the two destructors and the base's
+ * three. Its fields are traced only where the destructor tears them down:
+ * a counted reference at +0x58, five counted references another thread may
+ * replace, 0x10 bytes apart from +0x68 (emptied by compare-and-swap first,
+ * `lock cmpxchg qword [rdx], rcx` with rcx 0), and a Name at +0x11c. The
+ * rest is not traced. */
+class Object016cdeb0 : public Object016b9108 /* derived name */
 {
-    FUN_013835a0(self);
+  public:
+    virtual ~Object016cdeb0();
+
+  private:
+    u8 unknown24[0x34];
+    Ref00503fb0<Object016b9108> held58; /* +0x58 */
+    u8 unknown60[0x8];
+    AtomicRef0045c470<Object016b9108> held68; /* +0x68 */
+    u8 unknown70[0x8];
+    AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
+    u8 unknown80[0x8];
+    AtomicRef0045c470<Object016b9108> held88; /* +0x88 */
+    u8 unknown90[0x8];
+    AtomicRef0045c470<Object016b9108> held98; /* +0x98 */
+    u8 unknowna0[0x8];
+    AtomicRef0045c470<Object016b9108> helda8; /* +0xa8 */
+    u8 unknownb0[0x6c];
+    Name name11c; /* +0x11c */
+};
+
+/* derived name: FUN_013835a0, the base-object destructor (D2): the five
+ * references emptied, the first first, then the members released, the last
+ * first, and the root's destructor in line. FUN_01383c80, slot 1, is the
+ * deleting one. The destructor is the class's key function, so this file
+ * emits the vtable. */
+Object016cdeb0::~Object016cdeb0()
+{
+    held68.clear();
+    held78.clear();
+    held88.clear();
+    held98.clear();
+    helda8.clear();
 }
 
-/* derived name: the deleting destructor (D0) of the same class, slot 1:
- * FUN_013835a0 (D2), then operator delete as a tail call. A free function on
- * the record for the same reason as the complete destructor above. */
-void FUN_01383c80(Object013835a0 *self) /* derived name */
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_01383590(Object016cdeb0 *self) /* derived name */
 {
-    FUN_013835a0(self);
-    operator delete(self);
+    self->Object016cdeb0::~Object016cdeb0();
 }

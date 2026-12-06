@@ -3,15 +3,12 @@
 #include "tlg_game_object003319f0.h"
 #include "tlg_game_object016a7ea8.h"
 #include "tlg_game_object016a9518.h"
+#include "tlg_game_object016b85e0.h"
 
-struct Owner00c57870;  /* derived name */
-struct Record002c4210; /* derived name: leaf_002c4210.cpp */
+extern Type00503fb0 *D_5939080;       /* derived name: the node's type (leaf_00ad11a0.cpp) */
+extern Type00503fb0 *D_57cb390;       /* derived name: the volume's type (leaf_002b0b70.cpp) */
+extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up (leaf_002c4210.cpp) */
 
-extern Type00503fb0 *D_5939080; /* derived name: the node's type (leaf_00ad11a0.cpp) */
-extern Type00503fb0 *D_57cb390; /* derived name: the volume's type (leaf_002b0b70.cpp) */
-extern u64 D_57cb848;           /* derived name: the key looked up (leaf_002c4210.cpp) */
-
-Record002c4210 *FUN_00c57870(Owner00c57870 *owner, u64 key, int unknown2); /* derived name */
 /* derived names: whether the object may take the node a name names
  * (0x24f bytes, not written); the object made to take it with the state
  * (0x50a bytes, not written); the node handed to the object at +0x138
@@ -44,7 +41,7 @@ int Object016a9518::slot7(void *argument)
                     continue;
                 Object016a7ea8 *volume = static_cast<Object016a7ea8 *>(child);
                 if (volume->name210 == name40) {
-                    if (!volume->unknown29c || (volume->flags288 & 0x20))
+                    if (!volume->name29c.index || (volume->flags288 & 0x20))
                         listed = volume->names250.find(state->target28) >= 0;
                     break;
                 }

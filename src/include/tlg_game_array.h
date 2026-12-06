@@ -521,12 +521,9 @@ template <class T> class Array05943280 /* derived name */
     /* every element destroyed, first to last, the count and the block left
      * as they are: a function of its own over the 32-byte entries at +0x118
      * of two holders (0x13ceda0, called before the count is cleared at
-     * 0xf3de6b and before the block is released at 0x13d2338) */
-    void destroyElements() /* derived name */
-    {
-        for (unsigned i = 0; i < count; ++i)
-            data[i].~T();
-    }
+     * 0xf3de6b and before the block is released at 0x13d2338); not inline:
+     * the holders' unit calls it (tlg_game_entry013ceda0.h) */
+    void destroyElements(); /* derived name */
 
     T *begin()
     {
@@ -644,6 +641,12 @@ template <class T> void Array05943280<T>::clear(unsigned size)
         data = static_cast<T *>(
             reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
     }
+}
+
+template <class T> void Array05943280<T>::destroyElements()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~T();
 }
 
 /* The arrays of Names: their append and their emptying are compiled once,

@@ -7,6 +7,29 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 
+/* derived name: what slot 12 finds and tests, and Object016b6c98's slot 10
+ * switches off: its ints at +0x58 and +0xb0 */
+class Held00b772a0 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x34];
+    int unknown58; /* +0x58 */
+    u8 unknown5c[0x54];
+    int unknownb0; /* +0xb0 */
+
+    /* the int at +0x58, its change marked in bit 0 of the object's flags
+     * (0xb78ac0: `mov dword [r15+0x58], 0; or byte [r15+0x20], 1`) */
+    void set58(int value) /* derived name */
+    {
+        unknown58 = value;
+        flags |= 1;
+    }
+};
+
+/* derived names: the component of the node's of D_5946a58's type into the
+ * reference (FUN_009f5540 itself) */
+void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, void *node); /* derived name */
+
 /* derived names: the class whose vtable is at 0x16b6c20
  * (config/vtables.derived.base.txt, stored by FUN_00b766d0 FUN_00b76da0
  * FUN_00b76ec0), derived from Object01343880: slots 5, 7 and 8 override
@@ -42,7 +65,7 @@ class Object016b6c20 : public Object01343880 /* derived name */
      * FUN_00ce2a80 with it */
     virtual void slot12(); /* derived name */
 
-  private:
+  protected:
     int unknown34; /* +0x34: zero from the constructor; not traced */
     u8 unknown38[0x8];
     Float4A unknown40; /* +0x40: slot 12 hands its address on */

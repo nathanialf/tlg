@@ -59,6 +59,7 @@ class TextBuffer00d705f0 /* derived name */
 {
   public:
     void FUN_00d705f0(const char *text);
+    void FUN_00d70520(const void *bytes, u32 size);
     void FUN_00d706c0(const char *format, ...);
 
   private:
@@ -77,12 +78,12 @@ inline u32 TextBuffer00d705f0::reserve(u32 size)
     u32 offset = length;
     if (size) {
         if (offset + size > capacity) {
-            if (offset && file) {
+            if (file && offset) {
                 D_5938c40->writer->write(file->handle, block, offset);
                 length = 0;
                 offset = 0;
             }
-            if (capacity < size || !file) {
+            if (!file || capacity < size) {
                 capacity += offset < size ? size : offset;
                 block = static_cast<char *>(FUN_00ca21b0(block, capacity));
                 if (!block)

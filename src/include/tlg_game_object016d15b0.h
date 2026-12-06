@@ -9,7 +9,7 @@
 
 /* derived names: the class of the vtable at 0x16d15b0
  * (config/vtables.derived.base.txt; made by FUN_00c688c0), derived from
- * Object00d30550 (its destructor 0xd30550, its row named for it, D15;
+ * Object016ba268 (its destructor 0xd30550, its row named for it, D15;
  * leaf_013a9fb0.cpp): owned blocks at +0x70 and +0x88. Its destructor is
  * the members' and is declared inline below: the base's deleting destructor
  * 0x13a9f00 and the destructors of the classes at 0x16bac50 and 0x16bad98
@@ -18,13 +18,13 @@
  * vtable where a unit uses it) releases the block at +0x88, then the one
  * at +0x70, then runs the base's as a tail call. The other members are not
  * traced. */
-class Object016d15b0 : public Object00d30550 /* derived name */
+class Object016d15b0 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object016d15b0();
 
   private:
-    u8 unknown8[0x68];
+    u8 unknown40[0x30];
     OwnedBlock05943280 unknown70; /* +0x70 */
     u8 unknown78[0x10];
     OwnedBlock05943280 unknown88; /* +0x88 */

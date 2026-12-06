@@ -2,6 +2,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
+#include "tlg_game_markerevent00ad3090.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -19,13 +20,7 @@
  * s_CaptureVolume, s_CaptureUpVolume and s_CaptureDownVolume handlers set
  * and clear bits 0 to 2 of the byte at +0x46c, the s_Pickup ones the bool
  * at +0x487 (stored at 0xad3826 to 0xad3aca, each after the next event's
- * name). */
-struct MarkerEvent00ad3090 { /* derived name */
-    u8 unknown0[0x10];
-    Name unknown10; /* +0x10: the object the event is about */
-    Name
-        unknown14; /* +0x14: a second name (0xad06d0 adds it to the component's, through FUN_01344a20) */
-};
+ * name). The event is tlg_game_markerevent00ad3090.h's. */
 
 /* the part at +0x348 of the component (FUN_00ace8e0, FUN_00acf290) */
 struct Part057d4a68_348 { /* derived name */
@@ -485,3 +480,168 @@ void FUN_00acee30(MarkerEvent00ad3090 *event) /* derived name */
                 (25.0f - 14.99f * (rand() / (float)RAND_MAX));
     }
 }
+
+/* derived names: the two tables FUN_00ad3090 (this file's static initializer,
+ * not written beyond them) builds: each event's name, copied into the name
+ * table (literal false), and its handler, the second table's second entry
+ * a copy of the name at 0x582c770 (which three of this file's functions
+ * read: FUN_00ad1cc0, FUN_00ad2030, FUN_00ad2770). Each is destroyed by the
+ * array destructor the compiler writes for it: FUN_00ad4a80 and FUN_00ad4af0
+ * (registered at 0xad40d8 and 0xad4430). */
+extern const char D_15a813c[37];
+extern const char D_15a8341[29];
+extern const char D_15a835e[29];
+extern const char D_15a837b[31];
+extern const char D_15a839a[31];
+extern const char D_15a83b9[33];
+extern const char D_15a83da[33];
+extern const char D_15a83fb[31];
+extern const char D_15a841a[24];
+extern const char D_15a8432[25];
+extern const char D_15a844b[30];
+extern const char D_15a8469[27];
+extern const char D_15a8484[27];
+extern const char D_15a849f[22];
+extern const char D_15a84b5[22];
+extern const char D_15a84cb[30];
+extern const char D_15a84e9[30];
+extern const char D_15a8507[25];
+extern const char D_15a8520[25];
+extern const char D_15a8539[36];
+extern const char D_15a855d[30];
+extern const char D_15a857b[27];
+extern const char D_15a8596[27];
+extern const char D_15a85b1[25];
+extern const char D_15a85ca[25];
+extern const char D_15a85e3[18];
+extern const char D_15a85f5[18];
+extern const char D_15a8607[16];
+extern const char D_15a8617[27];
+extern const char D_15a8632[24];
+extern const char D_15a864a[24];
+extern const char D_15a8662[27];
+extern const char D_15a867d[45];
+extern const char D_15a86aa[50];
+extern const char D_15a86dc[32];
+extern const char D_15a86fc[26];
+extern const char D_15a8716[26];
+extern const char D_15a8730[33];
+extern const char D_15a8751[33];
+extern const char D_15a8772[33];
+extern const char D_15a8793[33];
+extern const char D_15a87b4[38];
+extern const char D_15a87da[38];
+extern const char D_15a8800[40];
+extern const char D_15a8828[29];
+extern const char D_15a8845[29];
+extern const char D_15a8862[37];
+extern const char D_15a8887[24];
+extern const char D_15a889f[24];
+extern const char D_15a88b7[36];
+extern const char D_15a88db[40];
+extern const char D_15a8903[36];
+extern const char D_15a8927[29];
+extern const char D_15a8944[29];
+extern const char D_15a8961[25];
+extern const char D_15a897a[29];
+extern const char D_15a8997[32];
+extern const char D_15a89b7[35];
+extern const char D_15a89da[36];
+extern const char D_15a89fe[31];
+
+void FUN_00aceae0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00acec80(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00acf190(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00acf3a0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00acfac0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0280(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0580(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad06b0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad07f0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0a70(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0a80(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0e10(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad0f30(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ad0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1c10(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ca0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1cc0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ec0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ed0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ee0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad1ef0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad2020(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad2030(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad2770(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad2bc0(MarkerEvent00ad3090 *event); /* derived name */
+void FUN_00ad2df0(MarkerEvent00ad3090 *event); /* derived name */
+
+static Name D_582c770(D_15a813c, false);
+
+MarkerHandlerEntry00ad3090 D_582c7c0[] = {
+    {Name(D_15a8341, false), FUN_00ace1a0},
+    {Name(D_15a835e, false), FUN_00ace2a0},
+    {Name(D_15a837b, false), FUN_00ace3a0},
+    {Name(D_15a839a, false), FUN_00ace4a0},
+    {Name(D_15a83b9, false), FUN_00ace5a0},
+    {Name(D_15a83da, false), FUN_00ace6a0},
+    {Name(D_15a83fb, false), FUN_00ace7a0},
+    {Name(D_15a841a, false), FUN_00ace8e0},
+    {Name(D_15a8432, false), FUN_00ace9e0},
+    {Name(D_15a844b, false), FUN_00aceae0},
+    {Name(D_15a8469, false), FUN_00acec80},
+    {Name(D_15a8484, false), FUN_00acee30},
+    {Name(D_15a849f, false), FUN_00acef90},
+    {Name(D_15a84b5, false), FUN_00acf090},
+    {Name(D_15a84cb, false), FUN_00acf190},
+    {Name(D_15a84e9, false), FUN_00acf290},
+    {Name(D_15a8507, false), FUN_00acf3a0},
+    {Name(D_15a8520, false), FUN_00acf290},
+    {Name(D_15a8539, false), FUN_00acfac0},
+    {Name(D_15a855d, false), 0},
+    {Name(D_15a857b, false), FUN_00acfd10},
+    {Name(D_15a8596, false), FUN_00acfea0},
+    {Name(D_15a85b1, false), FUN_00ad0020},
+    {Name(D_15a85ca, false), FUN_00ad0150},
+    {Name(D_15a85e3, false), FUN_00ad0280},
+    {Name(D_15a85f5, false), FUN_00ad0580},
+    {Name(D_15a8607, false), FUN_00ad06b0},
+    {Name(D_15a8617, false), FUN_00ad06d0},
+    {Name(D_15a8632, false), FUN_00ad07f0},
+    {Name(D_15a864a, false), FUN_00ad0a70},
+    {Name(D_15a8662, false), FUN_00ad0a80},
+    {Name(D_15a867d, false), FUN_00ad0e10},
+    {Name(D_15a86aa, false), FUN_00ad0f30},
+    {Name(D_15a86dc, false), FUN_00ad1050},
+    {Name(D_15a86fc, false), FUN_00ad11a0},
+    {Name(D_15a8716, false), FUN_00ad12a0},
+    {Name(D_15a8730, false), FUN_00ad13a0},
+    {Name(D_15a8751, false), FUN_00ad14a0},
+    {Name(D_15a8772, false), FUN_00ad15a0},
+    {Name(D_15a8793, false), FUN_00ad1690},
+    {Name(D_15a87b4, false), FUN_00ad1780},
+    {Name(D_15a87da, false), FUN_00ad1870},
+    {Name(D_15a8800, false), FUN_00ad1960},
+    {Name(D_15a8828, false), FUN_00ad1ad0},
+    {Name(), 0},
+};
+
+MarkerHandlerEntry00ad3090 D_582ca90[] = {
+    {Name(D_15a8845, false), FUN_00ad1c10},
+    {D_582c770, FUN_00ad1ca0},
+    {Name(D_15a8862, false), 0},
+    {Name(D_15a8887, false), FUN_00ad1cc0},
+    {Name(D_15a889f, false), FUN_00ad1cc0},
+    {Name(D_15a88b7, false), FUN_00ad1ec0},
+    {Name(D_15a88db, false), FUN_00ad1ed0},
+    {Name(D_15a8903, false), FUN_00ad1ee0},
+    {Name(D_15a8927, false), FUN_00ad1ef0},
+    {Name(D_15a8944, false), FUN_00ad2020},
+    {Name(D_15a8961, false), FUN_00ad2030},
+    {Name(D_15a897a, false), FUN_00ad2770},
+    {Name(D_15a8997, false), FUN_00ad2bc0},
+    {Name(D_15a89b7, false), FUN_00ad2cf0},
+    {Name(D_15a89da, false), FUN_00ad2d70},
+    {Name(D_15a89fe, false), FUN_00ad2df0},
+    {Name(), 0},
+};

@@ -18,7 +18,7 @@ struct Holder003319f0 /* derived name */
     Array05943280<Object016b85e0 *> children; /* +0x28 */
 };
 
-struct Owner00c57870; /* derived name */
+class Object016b85e0; /* tlg_game_object016b85e0.h: the scene node */
 
 /* derived names: the object FUN_003319f0, FUN_00331db0, FUN_00331ba0 and
  * FUN_0032f430 are given, the owner of a model's joints at +0xc0 (as
@@ -27,7 +27,7 @@ struct Owner00c57870; /* derived name */
 struct Object003319f0 /* derived name */
 {
     u8 unknown0[0x28];
-    Owner00c57870 *unknown28; /* +0x28 */
+    Object016b85e0 *unknown28; /* +0x28 */
     u8 unknown30[0x20];
     Float4A position; /* +0x50 */
     u8 unknown60[0x60];

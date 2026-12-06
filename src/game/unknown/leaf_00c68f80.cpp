@@ -14,19 +14,19 @@ class Element016b8748 : public Object016b9108
 };
 
 /* derived names: the class whose vtable is at 0x16b8748
- * (config/vtables.derived.base.txt), derived from Object00d30550 (the
+ * (config/vtables.derived.base.txt), derived from Object016ba268 (the
  * class whose destructor is 0xd30550): the base's slots and fields are not
  * traced, so the bytes below the first member here are the base's or this
  * class's. Its own fields are traced where the destructor tears them down
  * (three counted references from +0x48, an array of them with its lock at
  * +0x60, another at +0x80 and a name at +0x98). */
-class Object016b8748 : public Object00d30550 /* derived name */
+class Object016b8748 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object016b8748();
 
   private:
-    u8 unknown8[0x40];
+    u8 unknown40[0x8];
     Ref00503fb0<Object016b9108> held48; /* +0x48 */
     Ref00503fb0<Object016b9108> held50; /* +0x50 */
     Ref00503fb0<Object016b9108> held58; /* +0x58 */

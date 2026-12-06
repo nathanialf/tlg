@@ -2,16 +2,6 @@
 #include "tlg_game_object016b6c20.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived name: what slot 12 finds and tests: its ints at +0x58 and +0xb0 */
-class Held00b772a0 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x34];
-    int unknown58; /* +0x58 */
-    u8 unknown5c[0x54];
-    int unknownb0; /* +0xb0 */
-};
-
 struct Object05938c40_b0; /* derived name */
 
 struct Object05938c40 { /* derived name */
@@ -21,10 +11,7 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-/* derived names: the component of the node's of D_5946a58's type into the
- * reference (FUN_009f5540 itself); the call slot 12 makes with what it
- * found */
-void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, void *node); /* derived name */
+/* derived names: the call slot 12 makes with what FUN_009f5540 found */
 void FUN_00ce2a80(Object05938c40_b0 *target, Held00b772a0 *held, const Float4A *first,
                   const Float4A *second, const Float4A *position, const Float4A *direction,
                   int on); /* derived name */

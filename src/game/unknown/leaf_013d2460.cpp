@@ -2,7 +2,7 @@
 #include "tlg_types.h"
 
 /* derived names: slot 13 of the vtable at 0x16bf260 (the class of
- * FUN_013d1d60, leaf_013d1d50.cpp): returns a new 0x30-byte object of the
+ * FUN_013d1d60, tlg_game_object016bf260.h): returns a new 0x30-byte object of the
  * class whose vtable is at 0x16d3778 (config/vtables.derived.base.txt; stored
  * also by FUN_00f3fb20), its constructor inlined: the int at +0x8 and the 32
  * bytes at +0x10 cleared. The object itself is not read. The members' types

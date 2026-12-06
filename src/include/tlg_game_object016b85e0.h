@@ -214,4 +214,14 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     u8 unknown230[0x8];
 };
 
+/* derived name: the node's next child whose type is `type` or derives from
+ * it, from the cursor's index on, null at the end; the cursor, when one is
+ * given, is left after the child (0xc57870, not written: the node in r14
+ * with its children at +0x40 and their count at +0x48, the type in rbx
+ * compared with each child's type and that type's parents, the cursor in
+ * r15 tested as a pointer at 0xc578b2 and 0xc578f5, read and written as an
+ * int, the index sign-extended under the unsigned count; the child
+ * returned from `mov r12, [rcx + rsi*8]`). The one declaration of it. */
+Object016b85e0 *FUN_00c57870(Object016b85e0 *node, const Type00503fb0 *type, int *cursor);
+
 #endif

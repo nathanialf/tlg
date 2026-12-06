@@ -48,3 +48,24 @@ int FUN_00a089f0(lua_State *state) /* derived name */
     }
     return 0;
 }
+
+void FUN_00b48a80(Relocater00a089f0 *relocater); /* derived name */
+
+/* derived names: the script C function "RBRelocater_Do" (FUN_00a07af0's
+ * registration): reads its first argument as an object through
+ * FUN_00c8c290 and, when it is a relocater, hands it to FUN_00b48a80, the
+ * call RBRelocater_AllDo makes for each relocater (leaf_00a08c80.cpp).
+ * Returns 0 (no results). The kind is tested twice, by the test and by the
+ * cast; the link inlines both walks (::isKindOf, tlg_game_type.h). */
+// NONMATCHING: FUN_00a089f0's residual (204 bytes against 188 in a module with func_00503fb0.cpp):
+// on the first walk's match edge the cast's walk compares the object's own type again (`cmp rcx,
+// rax; je` at +0x83) where the base enters it at the parent load (round 856E)
+int FUN_00a08af0(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (object && object->isKindOf(D_5833b28))
+        FUN_00b48a80(object->isKindOf(D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0);
+    return 0;
+}

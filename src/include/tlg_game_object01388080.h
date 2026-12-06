@@ -272,7 +272,12 @@ struct Object00c68570 : Object016b9108 {};
 /* derived names: the class of the object it holds at +0x20, the default of
  * FUN_00c69e10's slots, one over the slots' references (`cmp rcx, rbx` at
  * 0xc69f24, the new pointer first); not traced */
-struct Slot05938c40_38 : Object016b9108 {};
+struct Slot05938c40_38 : Object016b9108 {
+    u8 unknown24[0x14];
+    /* +0x38: the object FUN_00b8a230 makes for a slot that has none
+     * (tlg_game_object016b7108.h) */
+    class Object016b7108 *unknown38;
+};
 
 /* derived names: the classes of the objects it holds at +0x38 and +0x50,
  * each over the root (FUN_00c92730 sets counted references to them, `cmp

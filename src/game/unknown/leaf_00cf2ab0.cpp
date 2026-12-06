@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_object00cf14d0.h"
 #include "tlg_hks.h"
 #include "tlg_sce_kernel.h"
 
@@ -9,8 +10,6 @@
  * the record the pointer at 0x5938c40 holds, under its mutex at +0x10 and
  * with its word at +0x18 set meanwhile, each snooper of its array at +0x38
  * is suspended (FUN_00cf14d0) or resumed (FUN_00cf1630); no results. */
-struct Object00cf14d0; /* derived name: leaf_00cf14d0.cpp */
-
 struct Snoopers00cf2ab0 { /* derived name */
     u8 unknown0[0x10];
     pthread_mutex_t mutex; /* +0x10 */
@@ -25,9 +24,6 @@ struct Object05938c40 { /* derived name */
 };
 
 extern Object05938c40 *D_5938c40;
-
-void FUN_00cf14d0(Object00cf14d0 *snooper); /* derived name */
-void FUN_00cf1630(Object00cf14d0 *snooper); /* derived name */
 
 int FUN_00cf2ab0(lua_State *) /* derived name: RBSnooper_AllSuspend */
 {

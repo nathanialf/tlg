@@ -6,7 +6,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b2930.h"
 
-struct Owner00c57870; /* derived name: leaf_002c4210.cpp's */
+class Object016b85e0; /* tlg_game_object016b85e0.h: the scene node */
 class Object016a9ba8;
 
 /* derived names: what slot 24 reads (FUN_00a8fd10): an entry's kind at

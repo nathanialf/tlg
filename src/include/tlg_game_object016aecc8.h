@@ -14,7 +14,7 @@
  * derived from Object0082f900 (tlg_game_object0082f900.h: the constructor
  * holds that class's in line, the fields +0x28 to +0x40 and the mark at
  * +0x16, as FUN_0082f780 does). Its fields are traced where the constructor
- * (leaf_0083cf60.cpp) sets them and the destructor 0x1370850 (not written)
+ * (leaf_0083cf60.cpp) sets them and the destructor 0x1370850 (leaf_01370840.cpp)
  * tears them down: an array of counted references at +0x50, a counted
  * reference another thread may replace at +0x68, an array of names at
  * +0x70 and an array of 4-byte values at +0x88. */

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_libc.h"
 #include <functional>
 
@@ -198,7 +199,8 @@ struct Vec2 { /* derived name: an entry's position */
 void FUN_0087acf0(Vec2 *position, const Entry008ab9e0 *entry); /* derived name */
 void FUN_0087a660(Entry008ab9e0 *entry, const Vec2 *position); /* derived name */
 
-/* the record FUN_00c57870 finds for the panel: its bounds at +0x150 and +0x160 */
+/* the child FUN_00c57870 finds in the panel, as this unit reads it: its
+ * bounds at +0x150 and +0x160 */
 struct Record008acb00 { /* derived name */
     u8 unknown0[0x150];
     float unknown150; /* +0x150 */
@@ -206,9 +208,7 @@ struct Record008acb00 { /* derived name */
     float unknown160; /* +0x160 */
 };
 
-extern u64 D_59453d0;
-
-Record008acb00 *FUN_00c57870(Panel008ab9e0 *panel, u64 key, int unknown2); /* derived name */
+extern const Type00503fb0 *D_59453d0; /* derived name: the type looked up */
 
 /* the creating function's closure FUN_008ac030 hands on to (0x8ac1a6): the
  * setText closure, the owner and a flag, each captured by reference */
@@ -239,7 +239,10 @@ void FUN_008acb00(Show008acb00 *closure, const Name *labels, Name a, Name b, /* 
     FUN_0087acf0(&position, selected);
     float gap = 12.0f;
     if (selected->panel) {
-        if (Record008acb00 *record = FUN_00c57870(selected->panel, D_59453d0, 0))
+        /* the panel is a scene node (tlg_game_object016b85e0.h) and the record
+         * one of its children; this unit keeps its own view of both */
+        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
+                FUN_00c57870(reinterpret_cast<Object016b85e0 *>(selected->panel), D_59453d0, 0)))
             gap = (record->unknown160 - record->unknown150) * 500.0f + 12.0f;
     }
     if (*closure->raised)

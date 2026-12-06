@@ -4,17 +4,17 @@
 
 /* derived names: the class whose vtable is at 0x16ba2c8
  * (config/vtables.derived.base.txt, stored by FUN_00d42af0 FUN_00d42cb0), derived from
- * Object00d30550 (the class whose destructor is 0xd30550): the base's slots and fields are not traced,
+ * Object016ba268 (the class whose destructor is 0xd30550): the base's slots and fields are not traced,
  * so the bytes below the first member here are the base's or this class's.
  * Its own fields are traced only where its destructor FUN_00d42cb0 tears them
  * down (the counted references at +0x88, +0x80); the rest are not traced. */
-class Object016ba2c8 : public Object00d30550 /* derived name */
+class Object016ba2c8 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object016ba2c8();
 
   private:
-    u8 unknown8[0x78];
+    u8 unknown40[0x40];
     /* +0x80: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held80;

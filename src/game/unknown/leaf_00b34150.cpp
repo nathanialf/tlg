@@ -40,8 +40,12 @@ Object016b5608::~Object016b5608()
 
 void FUN_009066d0(Object009066d0 *object); /* derived name */
 
-// NONMATCHING: instruction order only: the base zeroes the entries' offset (`xor ebx,
-// ebx`) above the loop's guard on the count, the build after it; the rest is equal.
+// NONMATCHING: not shown equal yet: a single unit leaves the release guard's three calls
+// unresolved (58/95; the link inlines them), with the entries' offset zeroed above the
+// loop's guard on the count as the base has it (`xor ebx, ebx; test eax, eax; jle`). With
+// the guard written out here every instruction was the base's but that zero, below the
+// guard (92/95). FUN_00b337e0's cache loop has the same shape with the guard out of line
+// and is equal in the whole module, which is where this form is judged.
 void Object016b5608::FUN_00b342b0()
 {
     for (int i = 0; i < 9; ++i) {
@@ -53,16 +57,13 @@ void Object016b5608::FUN_00b342b0()
     if (Table016b5608 *released = table) {
         for (int i = 0; i < released->capacity; ++i) {
             if (released->entries[i].flags & 1) {
-                if (released->entries[i].block)
-                    D_17ac730(released->entries[i].block);
+                releaseNavigationBlock(released->entries[i].block);
                 released->entries[i].block = 0;
                 released->entries[i].unknown58 = 0;
             }
         }
-        if (released->unknown40)
-            D_17ac730(released->unknown40);
-        if (released->entries)
-            D_17ac730(released->entries);
+        releaseNavigationBlock(released->unknown40);
+        releaseNavigationBlock(released->entries);
         D_17ac730(released);
         table = 0;
     }

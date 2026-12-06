@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Treasure_SystemInit" (registered at
@@ -24,7 +25,7 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-class Record00a27260 : public Object016b9108 /* derived name */
+class Record00a27260 : public Object016b85e0 /* derived name */
 {
 };
 
@@ -34,11 +35,10 @@ struct TreasureSystem05827190 { /* derived name */
 };
 
 extern TreasureSystem05827190 *D_5827190;
-extern Type00503fb0 *D_5939080; /* derived name: the object's type */
-extern u64 D_581cb60;           /* derived name: the key looked up */
+extern Type00503fb0 *D_5939080;       /* derived name: the object's type */
+extern const Type00503fb0 *D_581cb60; /* derived name: the type looked up */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);  /* derived name */
-Record00a27260 *FUN_00c57870(Object016b9108 *object, u64 key, int unknown2); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
 int FUN_00a27260(lua_State *state) /* derived name */
 {
@@ -47,7 +47,8 @@ int FUN_00a27260(lua_State *state) /* derived name */
         ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &object);
         if (object && object->isKindOf(D_5939080))
-            D_5827190->unknown28.set(FUN_00c57870(object, D_581cb60, 0));
+            D_5827190->unknown28.set(static_cast<Record00a27260 *>(
+                FUN_00c57870(static_cast<Object016b85e0 *>(object), D_581cb60, 0)));
     }
     return 0;
 }

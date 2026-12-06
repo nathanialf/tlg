@@ -57,6 +57,14 @@ inline Float4A operator+(const Float4A &point, const Vector0077bac0 &v)
     return Float4A(point.x + v.x, point.y + v.y, point.z + v.z, point.w);
 }
 
+/* derived names: the same with the vector first, its lanes read before the
+ * point's (0x7a9777 to 0x7a97a3: the point's lanes in registers, the
+ * vector's added from memory; Reassociate puts the later load first) */
+inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
+{
+    return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
+}
+
 /* derived name: the product of two rotations, returned through the hidden
  * pointer (the product's slot in rdi, the two operands in rsi and rdx) */
 Float4A FUN_013439c0(const Float4A &first, const Float4A &second);

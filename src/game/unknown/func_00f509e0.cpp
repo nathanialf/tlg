@@ -4,6 +4,7 @@
 #include "tlg_game_object016d3908.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016beeb0.h"
+#include "tlg_game_object016bf260.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -260,4 +261,37 @@ Object016beeb0::Object016beeb0(const Name &name)
     registry = 0;
     unknown240 = 0;
     unknown248 = 0;
+}
+
+/* FUN_00f3dc40, slot 2 of Object016bf260: everything the object gathered
+ * given up. For each of the four indices the word at +0xa0 and the vector at
+ * +0xc0 are cleared and the four arrays emptied with their blocks; then the
+ * entries and the elements; then the counters, and the frame at +0x680 made
+ * the identity. The class's key function: this file emits its vtable and its
+ * destructors (FUN_013d1d50, FUN_013d1d60, FUN_013d2440). */
+// NONMATCHING: FUN_00f3dc40, 209/220: all but the emptying of the elements
+// at +0x130, where the base looks the block's owner up with a null default
+// (`movzx eax, byte [rsi-0x10]; xor edi, edi; cmp eax, 0xa; jne` at
+// 0xf3df8b) and the five emptyings before it do not: the kept null arm of
+// tlg_game_block.h's reallocateOwnedBlock, open. Equal with that lookup in
+// this array's clear() (compiled as a diagnostic, not kept).
+void Object016bf260::clear()
+{
+    for (int i = 0; i < 4; ++i) {
+        unknowna0[i] = 0;
+        unknownc0[i].set(0.0f, 0.0f, 0.0f, 0.0f);
+        arrays2c0[i].clear();
+        arrays328[i].clear();
+        arrays390[i].clear();
+        arrays3f8[i].clear();
+    }
+    entries118.clear();
+    elements130.clear();
+    unknown2a0 = 1;
+    unknown148 = 0;
+    unknown2a4 = 0.0f;
+    unknown2b8 = 0;
+    unknown14c = 0;
+    unknown6a0 = 0;
+    frame680 = JointFrame013eb0a0::identity();
 }

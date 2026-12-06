@@ -9,14 +9,14 @@
  * +0x118 of the record the pointer at 0x57c9390 holds, under its mutex at
  * +0x10 and with its word at +0x18 set meanwhile, FUN_00b48a80 runs on each
  * relocater of its array at +0x38; no results. */
-struct Object00b48a80; /* derived name */
+class Relocater00a089f0; /* derived name: leaf_00a089f0.cpp */
 
 struct Relocaters00a08c80 { /* derived name */
     u8 unknown0[0x10];
     pthread_mutex_t mutex; /* +0x10 */
     int busy;              /* derived name: +0x18 */
     u8 unknown1c[0x1c];
-    Array05943280<Object00b48a80 *> relocaters; /* +0x38 */
+    Array05943280<Relocater00a089f0 *> relocaters; /* +0x38 */
 };
 
 struct Object057c9390 { /* derived name */
@@ -26,7 +26,7 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00b48a80(Object00b48a80 *relocater); /* derived name */
+void FUN_00b48a80(Relocater00a089f0 *relocater); /* derived name */
 
 int FUN_00a08c80(lua_State *) /* derived name: RBRelocater_AllDo */
 {
