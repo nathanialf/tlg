@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016cf260.h"
+#include "tlg_game_rig016cf260.h"
 #include "tlg_simd.h"
 
 /* derived names: a pose of the object at +0x30 (0x50 bytes: FUN_01396630
@@ -16,32 +17,6 @@ struct Pose016cf260 {
 struct Poses016cf260 : Counted00c14bc0 {
     u8 unknownc[0x18 - 0xc];
     Pose016cf260 *poses; /* +0x18 */
-};
-
-/* derived names: a group of the rig (0x40 bytes: `shl r8, 6`), two lists of
- * pose indices, the rig's current one picked; FUN_00b3d320 clears both
- * lists' counts and the three ints after them */
-struct Group016cf260 {
-    Array05943280<unsigned> lists[2]; /* +0x0, +0x18 */
-    int unknown30;                    /* +0x30 */
-    int unknown34;                    /* +0x34 */
-    int unknown38;                    /* +0x38 */
-};
-
-/* derived names: the object at +0x20 (Object016cc6c0's reference) as
- * FUN_01396630 and FUN_00b3d320 read it; the same offsets as slot 9's
- * Description01395e80 (tlg_game_object016cf260.h: +0xc, +0x10, the entries'
- * block at +0x20, 0x40-byte entries of two lists) */
-struct Rig016cf260 : Counted00c14bc0 {
-    const Array05943280<unsigned> &list(int group) const
-    {
-        return groups[group].lists[current];
-    }
-
-    unsigned count;   /* +0xc: the poses of a set */
-    unsigned current; /* +0x10: the list of each group in use */
-    u8 unknown14[0x20 - 0x14];
-    Group016cf260 *groups; /* +0x20 */
 };
 
 /* derived names: an entry of the target FUN_01396630 writes, two poses' rows

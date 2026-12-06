@@ -36,7 +36,9 @@ extern const char D_15860b7[10];
  * functions over Object0135e290 (leaf_0135e280.cpp to leaf_0135e480.cpp)
  * and are not declared here again (docs/FINISHING.md rule 6): the
  * placeholder virtual destructor below keeps the class polymorphic until
- * they become this class's methods. 0x34 bytes. */
+ * they become this class's methods. The vtable has no destructor slot, so
+ * the placeholder is to go then (with the eleven rows re-pointed, a round
+ * of its own). 0x34 bytes. */
 class Object016cb1a0 /* derived name */
 {
   public:

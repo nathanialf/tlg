@@ -18,4 +18,10 @@ struct FieldWord001a7180 { /* derived name */
     u32 bits;              /* derived name */
 };
 
+/* derived names: two readers of the format word (leaf_001a72a0.cpp): bits
+ * 22 to 24 and bits 2 to 5 stored through `out`; 0, or 0x80d30000 without an
+ * output or for a number past 31 */
+int FUN_001a7060(u32 *out, u32 format); /* derived name */
+int FUN_001a7090(u32 *out, u32 format); /* derived name */
+
 #endif

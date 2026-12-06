@@ -1,5 +1,6 @@
 /* src/sce/unknown/: functions of the Sony SDK objects linked at the head of the game region (0x1a3a70 to 0x1afa60, one CIE each in .eh_frame), built by the game compiler and outside the game module, matched before their library is known. */
 #include "tlg_types.h"
+#include "tlg_sce_surface.h"
 
 /* derived names: the size of a surface's level and of n of them: refuses a
  * null record with 0x80d30000, fills a 0x30-byte parameter block from the
@@ -9,35 +10,13 @@
  * size (+0x10 of the result) and the size; returns 0. FUN_001aecb0
  * is the same over FUN_001ae0b0's record, FUN_001aeb10 over FUN_001add40's
  * with the levels at +0xc. */
-struct SurfaceParams001aebe0 { /* derived name: twelve words, not traced */
-    u32 unknown0;
-    u32 unknown4;
-    u32 unknown8;
-    u32 unknownc;
-    u32 unknown10;
-    u32 unknown14;
-    u32 unknown18;
-    u32 unknown1c;
-    u32 unknown20;
-    u32 unknown24;
-    u32 unknown28;
-    u32 unknown2c;
-};
-
-struct SurfaceInfo001aebe0 { /* derived name */
-    u8 unknown0[0x10];
-    u64 size; /* +0x10 */
-    u8 unknown18[0x20];
-};
-
 struct Surface001aebe0 { /* derived name */
     u8 unknown0[0x20];
     u32 unknown20; /* +0x20: the last level in bits 13 to 23 */
 };
 
 int FUN_001adf20(SurfaceParams001aebe0 *params, const Surface001aebe0 *surface,
-                 u32 level);                                                      /* derived name */
-int FUN_001a44e0(SurfaceInfo001aebe0 *info, const SurfaceParams001aebe0 *params); /* derived name */
+                 u32 level); /* derived name */
 
 int FUN_001aebe0(u64 *total, u64 *size, const Surface001aebe0 *surface,
                  u32 level) /* derived name */

@@ -126,6 +126,8 @@ int FUN_00edf040(Stream00edf040 *self, const Request00edf040 *request) /* derive
 // addresses the link's prev through its own register made on both paths (`lea r12, [r12+0x30]` after the
 // unlink, `add r12, 0x30` on the other), the build through the file (`[r12+0x30]`), so the unlink's branch is 7
 // bytes longer in the base (round 1138B)
+// written through ringRemove / ringInsert over Link00edf120 pointers (leaf_00f02010.cpp's) it compiles to the same
+// 96/128 (round 1144B)
 int FUN_00edf120(Stream00edf040 *self) /* derived name */
 {
     if (Shared00edf120 *shared = self->owner->shared) {

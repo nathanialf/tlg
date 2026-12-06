@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AAA40_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
@@ -71,15 +72,18 @@ class Object016aaa40 : public Object016a9990 /* derived name */
      * classes over this one (0x4bfb68, 0x4d05d8, 0x4e1d38, 0x4e8088,
      * 0x4ee908: a direct call, the slot read from the vtable just stored)
      * and through the vtable by this class's (`call [rax+0xe0]` at
-     * 0x500ed8); not traced */
+     * 0x500ed8): the links of the object held at +0x120 taken out and the
+     * reference emptied (leaf_00502f90.cpp) */
     virtual void FUN_00502f90(); /* derived name */
 
   protected:
-    u8 unknown110;                       /* +0x110: zero from the constructor */
-    Name unknown114;                     /* +0x114 */
-    Name playingAnimState;               /* +0x118 */
-    Name unknown11c;                     /* +0x11c */
-    Ref00503fb0<Object016b9108> held120; /* +0x120 */
+    u8 unknown110;         /* +0x110: zero from the constructor */
+    Name unknown114;       /* +0x114 */
+    Name playingAnimState; /* +0x118 */
+    Name unknown11c;       /* +0x11c */
+    /* +0x120: an object of links (tlg_game_links00c63970.h), unlinked and
+     * emptied by FUN_00502f90 */
+    AtomicRef0045c470<Object016bdb18> held120;
     /* +0x128: a path (the type at 0x57dad78) the constructor makes; the
      * destructor stops it (FUN_00516350) and empties it by exchange */
     AtomicRef0045c470<Object016ab1d8> path;

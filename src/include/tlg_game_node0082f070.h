@@ -6,7 +6,22 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_libc.h"
 #include "tlg_types.h"
+
+/* derived names: the record at +0x100 of the object the pointer at
+ * 0x57c9390 holds: the current stage's name at +0x24 */
+struct Stage057c9390 { /* derived name */
+    u8 unknown0[0x24];
+    Name name24; /* +0x24 */
+};
+
+struct Game057c9390_100 { /* derived name */
+    u8 unknown0[0x100];
+    Stage057c9390 *stage100; /* +0x100 */
+};
+
+extern Game057c9390_100 *D_57c9390;
 
 /* derived names: the object at +0x118 of the node below: flags at +0x24 */
 struct Owner0082f070 { /* derived name */
@@ -41,20 +56,38 @@ struct Node0082f070 : public Object016b9108 /* derived name */
     Array05943280<Name> names; /* +0xb0: the names of the nodes it was stepped for */
     u8 unknownC8[0x8];
     int unknownD0; /* +0xd0 */
-    u8 unknownD4[0x2c];
-    int unknown100; /* +0x100: cleared when the node reaches state 3 */
-    u8 unknown104[0x4];
+    u8 unknownD4[0x24];
+    int unknownF8; /* +0xf8: set, a node taken back is handed to FUN_0082f070 */
+    int unknownFC; /* +0xfc: cleared when the node is taken back */
+    int unknown100; /* +0x100: cleared when the node reaches state 3, set when it is taken back in state 1 */
+    int unknown104; /* +0x104: FUN_0082bb10 tests and clears it; cleared with unknown100's setting */
     int unknown108; /* +0x108: set when the node is stepped as a root */
     int steps10c;   /* +0x10c: raised at each step that reaches state 3 */
     u8 unknown110[0x8];
     Owner0082f070 *owner; /* +0x118 */
     u8 unknown120[0x8];
     Array05943280<void *> pending128; /* +0x128: emptied when the node reaches state 3 */
+
+    /* whether the node's stage text rules the current stage out: a text
+     * names the stages the node is for, or, starting with '~', those it is
+     * not for; none while no stage is current (FUN_0082e290, FUN_0082eee0) */
+    bool outOfStage() const /* derived name */
+    {
+        if (stage30.index == 0)
+            return false;
+        const Name &stage = D_57c9390->stage100->name24;
+        if (stage.index == 0)
+            return true;
+        const char *text = stage30.string();
+        return (strstr(text, stage.string()) != 0) == (text[0] == '~');
+    }
 };
 
 void FUN_0082f070(Node0082f070 *node);                                   /* derived name */
 void FUN_0082de00(Node0082f070 *node);                                   /* derived name */
 int FUN_0082e290(Node0082f070 *node, Node0082f070 *parent, int unknown); /* derived name */
 int FUN_0082ee90(Node0082f070 *node);                                    /* derived name */
+void FUN_0082eee0(Node0082f070 *node, Node0082f070 *parent);             /* derived name */
+void FUN_0082e9f0(Node0082f070 *node, int unknown, int unknown2); /* derived name: not traced */
 
 #endif

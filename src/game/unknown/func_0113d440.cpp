@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_fade013d2490.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
@@ -299,4 +300,97 @@ Object016c1640::Object016c1640(const Name &name)
     registry = 0;
     unknown448 = 0;
     unknown450 = 0;
+}
+
+/* derived names: a position and a rotation, 0x20 bytes, the pose a locator
+ * below hands back: the position a vector, the rotation four floats copied
+ * whole (cookbook 16980: a temporary of it built from its two parts and
+ * assigned keeps the rotation's half in the frame) */
+struct Transform014310d0 { /* derived name */
+
+    Transform014310d0(const Vec4 &position, const Float4Data &rotation)
+        : position(position), rotation(rotation)
+    {
+    }
+
+    void setIdentity() /* derived name: both lanes from this file's VECTOR_W */
+    {
+        reinterpret_cast<Float4A &>(position) =
+            Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        reinterpret_cast<Float4A &>(rotation) =
+            Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    }
+
+    Vec4 position;       /* +0x0 */
+    Float4Data rotation; /* +0x10 */
+};
+
+/* derived names: the object whose position and rotation at +0x20 a locator
+ * of kind 1 takes; the rest is not traced */
+struct Held014310d0 { /* derived name */
+    u8 unknown0[0x20];
+    Vec4 position;       /* +0x20 */
+    Float4Data rotation; /* +0x30 */
+};
+
+/* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its pose
+ * at +0x0 of the object): kind 2 follows the link at +0xd8 or takes the
+ * parent of the skeleton's bone at +0xd0, from the poses at +0xe0 when
+ * given; kind 1 the held object's pose or the skeleton's joint at +0xf0;
+ * kind 0 no turn at the origin. The rest is not traced. */
+struct Locator014310d0 { /* derived name */
+    u8 unknown0[0xc0];
+    int kind; /* +0xc0 */
+    u8 unknownc4[0x4];
+    FadeSkeleton013ce2d0 *skeleton; /* +0xc8 */
+    int bone;                       /* +0xd0 */
+    u8 unknownd4[0x4];
+    Locator014310d0 *link;           /* +0xd8 */
+    const Transform014310d0 *poses;  /* +0xe0 */
+    FadeSkeleton013ce2d0 *skeleton2; /* +0xe8 */
+    int joint;                       /* +0xf0 */
+    u8 unknownf4[0x4];
+    const Held014310d0 *held; /* +0xf8 */
+};
+
+/* derived name: the locator's pose into out (in this file for its
+ * VECTOR_W, 0x5ad3520) */
+// NONMATCHING: draft, 3 compiles. With Float4Data rotations (this form) the frame is the base's (the
+// stack guard, the rotation's 16-byte slot, the tail jump of kind 2); Float4A rotations lose the slot.
+// Left: the source's alignment of the held rotation (`vmovups` here, `vmovaps [rax+0x30]` in the base:
+// the copy's alignment must be 16 from the type), the identity read once for both halves (two loads
+// here, four in the build), and the order of the tests (kind 2, 1, 0; kind 1 tests the joint first):
+// the if-chain below was compiled only with Float4A rotations.
+void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derived name */
+{
+    if (self->kind == 2) {
+        if (self->link) {
+            FUN_014310d0(self->link, out);
+        } else {
+            FadeSkeleton013ce2d0 *skeleton = self->skeleton;
+            const int parent = skeleton->bone(self->bone)->parent;
+            if (self->poses) {
+                *out = self->poses[parent];
+            } else {
+                FUN_013ce2d0(skeleton, &out->position, parent, skeleton->poses);
+                FUN_013ce660(skeleton, reinterpret_cast<Vec4 *>(&out->rotation), parent,
+                             skeleton->poses);
+            }
+        }
+    } else if (self->kind == 1) {
+        const int joint = self->joint;
+        const Held014310d0 *held = self->held;
+        if (joint >= 0 && !held) {
+            FadeSkeleton013ce2d0 *skeleton = self->skeleton2;
+            FUN_013ce2d0(skeleton, &out->position, joint, skeleton->poses);
+            FUN_013ce660(skeleton, reinterpret_cast<Vec4 *>(&out->rotation), joint,
+                         skeleton->poses);
+        } else if (held) {
+            *out = Transform014310d0(held->position, held->rotation);
+        } else {
+            out->setIdentity();
+        }
+    } else if (self->kind == 0) {
+        out->setIdentity();
+    }
 }

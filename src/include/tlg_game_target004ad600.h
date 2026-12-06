@@ -110,7 +110,9 @@ struct Manager004ae010 { /* derived name */
     AtomicRef0045c470<Counted00c14bc0> held90; /* +0x90 */
     AtomicRef0045c470<Counted00c14bc0> held98; /* +0x98 */
     AtomicRef0045c470<Counted00c14bc0> heldA0; /* +0xa0 */
-    Object016b9108 *unknowna8;                 /* +0xa8 */
+    /* +0xa8: the object "Marker.fire.enter" (FUN_004ad190) hands
+     * FUN_004ae010, exchanged by FUN_004aeee0 */
+    AtomicRef0045c470<Object016b9108> unknowna8;
     u8 unknownb0[0x10];
     int unknownC0; /* +0xc0 */
     int unknownC4; /* +0xc4 */
@@ -120,6 +122,17 @@ struct Manager004ae010 { /* derived name */
 /* derived name: the references cleared when neither count is above zero
  * (leaf_004aebc0.cpp) */
 void FUN_004aebc0(Manager004ae010 *object);
+
+/* derived names: the object FUN_004aeee0 sets at +0xa8: a class of its own
+ * over the counted one (the pointer is converted before the exchange:
+ * AtomicRef0045c470's set) */
+class Value004aeee0 : public Object016b9108 /* derived name */
+{
+};
+
+/* derived name: sets the manager's object at +0xa8 by compare-and-swap,
+ * when there is one (leaf_004aeee0.cpp) */
+void FUN_004aeee0(Manager004ae010 *manager, Value004aeee0 *value);
 
 struct Record057c9390_38_900 { /* derived name */
     u8 unknown0[0x88];

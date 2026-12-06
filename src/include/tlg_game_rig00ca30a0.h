@@ -45,19 +45,4 @@ extern Type00503fb0 *D_5945e10; /* derived name: the part's type */
 extern Type00503fb0 *D_59453d8; /* derived name */
 extern const Name D_57d5368;    /* derived name: the node's name */
 
-/* the part of the node the name at 0x57d5368 names in the rig of the
- * object, when it is of the type D_59453d8 points to, else null */
-inline Part05945e10 *namedPart(Object016b9108 *object) /* derived name */
-{
-    if (!object || !object->isKindOf(D_59453d8))
-        return 0;
-    Rig00ca30a0 *rig = FUN_00ca30a0(object);
-    if (!rig)
-        return 0;
-    Object016b85e0 *node = rig->node(D_57d5368);
-    if (!node)
-        return 0;
-    return static_cast<Part05945e10 *>(static_cast<Object016b9108 *>(node->component(D_5945e10)));
-}
-
 #endif

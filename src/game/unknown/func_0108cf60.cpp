@@ -53,6 +53,47 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
     }
 }
 
+/* derived names: a frame as FUN_013fc8f0 keeps one: the position four
+ * floats made zero, the rotation a vector copied whole from this file's
+ * VECTOR_W, both copied whole (no typed access, so the frame stays in the
+ * stack frame and each copy reads it again: cookbook 16980) */
+struct RestFrame013fc8f0 { /* derived name */
+
+    RestFrame013fc8f0() : position(), rotation(VECTOR_W) {}
+
+    Float4Data position; /* +0x0 */
+    Vector4 rotation;    /* +0x10 */
+};
+
+/* derived names: a pose of the skeleton's data at rest, 0x40 bytes, its
+ * frame at +0x10 copied whole by FUN_013fc8f0; the rest is not traced */
+struct RestPose013fc8f0 { /* derived name */
+    u8 unknown0[0x10];
+    RestFrame013fc8f0 frame; /* +0x10 */
+    u8 unknown30[0x10];
+};
+
+/* derived name: every frame of the five poses' frame sets back to the
+ * pose's frame at rest and every vector of their vector sets to one, for
+ * the first five frames (called twice by FUN_01080440) */
+// NONMATCHING: draft, 3 compiles. This form gives the base's frame (the guard, the frame at rbp-0x30
+// built zero and VECTOR_W before the loop, read again for every copy); left: each 32-byte copy is one
+// `vmovups ymm` pair here where the base copies two aligned halves (`vmovaps xmm`, the rotation's half
+// through `lea r9, [rbp-0x20]`, the rest pose's +0x20 read first). Member-wise Float4A copies
+// (compile 3) split the copies but promote one half out of the frame. Lead: a frame type whose copy is
+// two 16-byte memcpys with neither half typed.
+void FUN_013fc8f0(VectorPoser01404660 *self) /* derived name */
+{
+    RestFrame013fc8f0 frame;
+    for (int i = 0; i < 5; ++i) {
+        frame = self->model->skeleton.data->restPoses[self->indices.at(i)].frame;
+        for (int k = 0; k < 5; ++k) {
+            reinterpret_cast<RestFrame013fc8f0 &>(self->sets.at(i).frames.at(k)) = frame;
+            self->vectorSets.at(i).vectors.at(k) = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
+        }
+    }
+}
+
 /* derived name: slot 3 of the vtable at 0x16d5668 (FUN_01404660 is its slot 4): the model kept at +0x8
  * and the int at +0x9c, every frame set made `count` frames long (FUN_013fae50),
  * then each of the five vector sets made `count` vectors long, zero, and

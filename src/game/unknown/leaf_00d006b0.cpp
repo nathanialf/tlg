@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_game_block.h"
+#include "tlg_game_node.h"
 
 /* The PlayGo types as the calls in the base pass them: the handle 32-bit,
  * the chunk numbers 16-bit, a locus a byte; the initialisation's
@@ -64,6 +65,9 @@ class PlayGo00d006b0 /* derived name */
   public:
     PlayGo00d006b0();
 
+    /* the thread's body (0xd008d0) */
+    void update(); /* derived name */
+
   private:
     void *buffer;                       /* +0x0: 2 MiB for the library */
     ScePlayGoHandle handle;             /* +0x8 */
@@ -73,8 +77,14 @@ class PlayGo00d006b0 /* derived name */
     u64 unknown30;                      /* +0x30 */
     SceKernelSema sema;                 /* +0x38 */
     CriticalSection00d006b0 *lock;      /* +0x40 */
-    int unknown48;                      /* +0x48 */
-    u64 unknown50;                      /* +0x50 */
+    /* +0x48: the request's state (2 ends the thread), set by the threads
+     * that wake this one and taken back to 0 by it with a compare-and-swap;
+     * the thread reads it with an atomic load (`mov eax, [r12+0x48]; cmp
+     * eax, 2` at 0xd00914 and 0xd00a05); not volatile: the constructor
+     * clears it in one 16-byte store with its neighbours (0xd006f4) */
+    int state;
+    u8 unknown4c[0x4];
+    u64 unknown50; /* +0x50 */
 };
 
 /* derived name: the lock and the semaphore made, the PlayGo modules loaded,
@@ -84,7 +94,7 @@ class PlayGo00d006b0 /* derived name */
 // storing the lock at +0x40, unmerged with the count and flag stores (+0x8, +0xc) before it; here
 // the handle's store follows the lock's (create() clears it), and beside them it would be one memset
 PlayGo00d006b0::PlayGo00d006b0()
-    : unknown0c(0), unknown10(0), unknown30(0), sema(0), lock(0), unknown48(0), unknown50(0)
+    : unknown0c(0), unknown10(0), unknown30(0), sema(0), lock(0), state(0), unknown50(0)
 {
     lock = new CriticalSection00d006b0;
     lock->create();
@@ -106,5 +116,81 @@ PlayGo00d006b0::PlayGo00d006b0()
         for (int i = 0; i < PLAYGO_CHUNKS; ++i)
             chunks[i] = i;
         scePlayGoGetLocus(handle, chunks, PLAYGO_CHUNKS, loci);
+    }
+}
+
+/* derived names: the member at +0x28 of the object at 0x5938c40, told by its
+ * slot 29 that a chunk's locus changed (its class not traced) */
+class Member05938c40_28 /* derived name */
+{
+  public:
+    virtual void slot0();  /* derived name; not traced */
+    virtual void slot1();  /* derived name; not traced */
+    virtual void slot2();  /* derived name; not traced */
+    virtual void slot3();  /* derived name; not traced */
+    virtual void slot4();  /* derived name; not traced */
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; not traced */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; not traced */
+    virtual void slot10(); /* derived name; not traced */
+    virtual void slot11(); /* derived name; not traced */
+    virtual void slot12(); /* derived name; not traced */
+    virtual void slot13(); /* derived name; not traced */
+    virtual void slot14(); /* derived name; not traced */
+    virtual void slot15(); /* derived name; not traced */
+    virtual void slot16(); /* derived name; not traced */
+    virtual void slot17(); /* derived name; not traced */
+    virtual void slot18(); /* derived name; not traced */
+    virtual void slot19(); /* derived name; not traced */
+    virtual void slot20(); /* derived name; not traced */
+    virtual void slot21(); /* derived name; not traced */
+    virtual void slot22(); /* derived name; not traced */
+    virtual void slot23(); /* derived name; not traced */
+    virtual void slot24(); /* derived name; not traced */
+    virtual void slot25(); /* derived name; not traced */
+    virtual void slot26(); /* derived name; not traced */
+    virtual void slot27(); /* derived name; not traced */
+    virtual void slot28(); /* derived name; not traced */
+    virtual void slot29(); /* derived name */
+};
+
+struct Object05938c40 { /* derived name */
+    u8 unknown0[0x28];
+    Member05938c40_28 *unknown28; /* +0x28 */
+};
+
+extern Object05938c40 *D_5938c40;
+
+/* derived names: at each wake of the semaphore, until the state is 2, the
+ * loci of the chunks not yet on the fast local storage read again (the
+ * member at +0x28 of 0x5938c40 told when there were any) and the state set
+ * back to 0 */
+void PlayGo00d006b0::update()
+{
+    sceKernelWaitSema(sema, 1, 0);
+    __sync_synchronize();
+    while (__atomic_load_n(&state, __ATOMIC_SEQ_CST) != 2) {
+        ScePlayGoChunkId chunks[PLAYGO_CHUNKS] = {};
+        ScePlayGoLocus read[PLAYGO_CHUNKS] = {};
+        int count = 0;
+        for (int i = 0; i < PLAYGO_CHUNKS; ++i)
+            if (loci[i] != SCE_PLAYGO_LOCUS_LOCAL_FAST) {
+                chunks[count] = i;
+                ++count;
+            }
+        if (count > 0) {
+            scePlayGoGetLocus(handle, chunks, count, read);
+            for (int i = 0; i < count; ++i)
+                loci[chunks[i]] = read[i];
+            D_5938c40->unknown28->slot29();
+        }
+        int old;
+        do {
+            old = state;
+        } while (compareAndSwap(&state, old, 0) != old);
+        sceKernelWaitSema(sema, 1, 0);
+        __sync_synchronize();
     }
 }

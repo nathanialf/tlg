@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00accf60 is this file's static initializer. It builds
@@ -47,7 +49,9 @@ static Subtype00accf60 D_582c190[] = {
     {Name(D_15a7fb6, false), -170.0f, -65.0f}, {Name(D_15a7fc3, false), 10.0f, 100.0f},
 };
 
-struct Entity00accf60; /* derived name */
+/* the soldier's node (FUN_0048fc20 searches its tree by name) */
+struct Entity00accf60 : Object016b85e0 { /* derived name */
+};
 
 /* the soldier's object at +0x348: an int and a 16-byte vector slot 7 clears */
 struct Motion00accf60 { /* derived name */
@@ -110,11 +114,6 @@ struct Holder00accf60 { /* derived name */
     Target00accf60 *unknown40; /* +0x40 */
 };
 
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    Name name; /* +0x58 */
-};
-
 /* the soldier a mode's owner points to (as leaf_0046d150.cpp's) */
 struct Soldier00accf60 { /* derived name */
     u8 unknown0[0x28];
@@ -162,8 +161,6 @@ struct Mode00accf60 { /* derived name */
 extern const Name D_57d5304; /* derived name: the key of a soldier's subtype record */
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
-Record002a45c0 *FUN_002a45c0(Entity00accf60 *entity, const Name *key,
-                             int unknown2);                      /* derived name */
 void FUN_0048af30(Entity00accf60 *entity, bool on, int unknown); /* derived name */
 
 /* derived name: the soldier's subtype (leaf_0046d150.cpp) */
@@ -171,8 +168,8 @@ static inline const Name &subtypeOf(const Soldier00accf60 *soldier)
 {
     if (soldier->subtype.index != 0)
         return soldier->subtype;
-    const Record002a45c0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
-    return record ? record->name : D_57d4f60;
+    const Component00503fb0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
+    return record ? record->name58 : D_57d4f60;
 }
 
 /* derived names: slot 5 of the mode: resets its state; after a mode whose
@@ -234,7 +231,7 @@ extern const Name D_57d6d4c; /* derived name */
 extern const Name D_57d6b70; /* derived name */
 
 void FUN_00accd20(Mode00accf60 *self);                                       /* derived name */
-void FUN_0048fc20(Entity00accf60 *entity);                                   /* derived name */
+void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 
 /* derived names: slot 7 of the mode: clears the soldier's motion record,
@@ -265,8 +262,8 @@ void FUN_00accde0(Mode00accf60 *self) /* derived name */
     }
     if (self->unknown4d) {
         if (Entity00accf60 *entity = (*self->unknown8)->entity) {
-            if (Record002a45c0 *record = FUN_002a45c0(entity, &D_57d6d38, 1))
-                FUN_004a6bf0(D_57d6d4c, record->name, D_57d6b70);
+            if (Component00503fb0 *record = FUN_002a45c0(entity, &D_57d6d38, 1))
+                FUN_004a6bf0(D_57d6d4c, record->name58, D_57d6b70);
         }
         self->unknown4d = false;
     }

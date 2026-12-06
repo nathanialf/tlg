@@ -9,12 +9,15 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
 #include "tlg_game_object016ab1d8.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 
+class Object016a96d0;
 class Object016a9ba8;
 class Object016b2930;
 
@@ -59,15 +62,58 @@ class Approach016b2930 : public Object016b9108 /* derived name */
     Name name98; /* +0x98 */
 };
 
+struct Type00503fb0;
+
+/* derived names: an entry of the tables at +0x158 and +0x160. Its int at
+ * +0x8 starts at 0 and is stored before the derived class's vtable (the
+ * base's constructor runs first: 0xa8fe6e, 0x311d0e). Its destructor is not
+ * traced. */
+class Entry00c1c2a0 /* derived name */
+{
+  public:
+    Entry00c1c2a0() : unknown8(0) {}
+
+    virtual ~Entry00c1c2a0() {}
+
+  private:
+    int unknown8; /* +0x8 */
+};
+
 /* derived names: the class of the two objects at +0x158 and +0x160, which
- * the destructor deletes and slot 22 makes again; its destructor
- * FUN_00c1c0e0 (not written; its row named after it, D15) empties chains
- * of counted references from a table of buckets; not traced further */
+ * the destructor deletes and slot 22 makes again (FUN_00a8fdd0,
+ * leaf_00311c20.cpp): 0x420 bytes, entries under types in 128 buckets; its
+ * destructor FUN_00c1c0e0 (not written; its row named after it, D15) empties
+ * chains of counted references from the buckets. Made with its four words
+ * cleared first and its buckets after them (`mov dword [rbx], 0` to `mov
+ * dword [rbx+0x418], 0`, then memset at 0xa8fe41): the locks' volatile
+ * words keep the buckets' memset from taking the count in, and keep the
+ * owner's store of null before the allocation (0xa8fdfe) */
 class Table00c1c0e0 /* derived name */
 {
   public:
+    Table00c1c0e0() : count(0), blocks(0)
+    {
+        memset(buckets, 0, sizeof(buckets));
+    }
+
     ~Table00c1c0e0();
+
+  private:
+    /* +0x0: taken by the add around the buckets (FUN_00c1c2a0: `lock
+     * cmpxchg [rbx], ecx` at 0xc1c50f and 0xc1c834, the table in rbx) */
+    Lock059458a4 lock;
+    void *buckets[128]; /* +0x8 */
+    int count;          /* +0x408: raised by the add (0xc1c90e) */
+    /* +0x410: the entries' blocks of 0x1010 bytes, chained at +0x1008
+     * (0xc1c73e to 0xc1c7cf); not traced further */
+    void *blocks;
+    /* +0x418: taken by the add around the blocks (0xc1c668) */
+    Lock059458a4 blocksLock;
 };
+
+/* the table's add: the entry under the type (leaf_00311c20.cpp) */
+void FUN_00c1c2a0(Table00c1c0e0 *table, const Type00503fb0 *type,
+                  Entry00c1c2a0 *entry); /* derived name */
 
 /* derived names: what the array at +0x450 holds references to; its
  * emptying is out of line (FUN_00a91b50, leaf_00a91b50.cpp); not traced */
@@ -119,6 +165,20 @@ class Object016b2930 : public Object016a9990 /* derived name */
     virtual void slot20(float step);            /* derived name; FUN_00a8e280, not traced */
     virtual void slot21(float step);            /* derived name; FUN_00a8e580, not traced */
     virtual void slot22();                      /* derived name; FUN_00a8fdd0, not traced */
+
+    /* the behaviour node at +0x150 brought up to the one at +0x148
+     * (leaf_00a8e440.cpp), called directly by slot 11 of the class at
+     * 0x16a9ba8 */
+    friend void FUN_00a8e440(Object016a9ba8 *self);
+    /* slot 20, FUN_00a8e280 (leaf_00a8e280.cpp), called directly by the
+     * override of the class at 0x16a96d0 */
+    friend void FUN_00a8e280(Object016a96d0 *self, float step);
+    /* slot 10, FUN_00a8e090 (leaf_00a8e090.cpp), tail-called with a
+     * component's view of the object (FUN_00471930) */
+    friend void FUN_00a8e090(Component00503fb0 *component, float step);
+    /* the instance set at +0x140 made again (leaf_00a8d7c0.cpp), called
+     * by the constructor and by FUN_00a8e440 */
+    friend void FUN_00a8d7c0(Object016b2930 *self);
 
   protected:
     void setUp();    /* derived name */
@@ -184,15 +244,19 @@ class Object016b2930 : public Object016a9990 /* derived name */
     int unknown440;          /* +0x440: zeroed by the constructor's body */
     int unknown444;          /* +0x444: zero from the constructor */
     int unknown448;          /* +0x448: zero from the constructor */
-    /* +0x44c: "debugSuspend": slot 11 does nothing while bit 0 is set */
-    u8 flags44c;
+    /* +0x44c: "debugSuspend": slot 11 does nothing while bit 0 is set;
+     * slot 20 reads it whole and again after its script call (`mov eax,
+     * [r15+0x44c]` at 0xa8e2a2 and 0xa8e30b), then tests bit 2 */
+    unsigned flags44c;
     Array01343a80<Ref00503fb0<Value00a91b50>> values450; /* +0x450 */
     int debugDisp;                                       /* +0x468: "debugDisp" */
     u8 unknown46c[0x4];
     Float4 debugDispPos;     /* +0x470: "debugDispPos" */
     int debugDispLineOffset; /* +0x480: "debugDispLineOffset" */
     int unknown484;          /* +0x484: zeroed by the constructor's body */
-    u8 unknown488[0x38];
+    u8 unknown488[0x8];
+    int unknown490; /* +0x490: cleared by slot 10 when not suspended; not traced */
+    u8 unknown494[0x2c];
     Array01343a80<int> array4c0; /* +0x4c0: elements not traced */
     u8 unknown4d8[0x8];
     Array01343a80<int> array4e0;                         /* +0x4e0: elements not traced */

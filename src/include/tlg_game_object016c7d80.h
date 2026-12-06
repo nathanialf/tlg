@@ -20,60 +20,56 @@ struct Node016c7d80 {
     void *unknown8; /* +0x8 */
 };
 
-/* derived names: an element of the list at +0x58, a block of four ints:
- * FUN_0137ab90 (the push of an int, called by FUN_00b3d320 for +0x50)
- * allocates it with `mov edi, 0x10; call operator new` when the slot is
- * empty and stores the int at index (offset + count) & 3 of it. No
- * destructor: the destructor gives it back with operator delete alone. */
-struct Item016c7d80 {
-    int values[4]; /* +0x0 */
-};
-
-/* derived names: +0x50 to +0x68 of the class: the node above, then a list of
- * owned items with a 64-bit count. Its destructor deletes the items from the
- * last (the count read once, the list again at each item, each item
- * tested), gives the list back, clears the list and the count in one
- * 16-byte store, then gives the node back untested and clears its field
- * (FUN_01395970 at 0x1395a28 to 0x1395a7b). */
-class Pool016c7d80 /* derived name */
+/* derived names: +0x50 to +0x78 of the class, one double-ended queue of
+ * ints in blocks of four (the library's deque: the proxy node, the map of
+ * blocks, the map's size, the offset of the first element, the count).
+ * push_back (FUN_0137ab90, called by FUN_00b3d320) grows the map
+ * (FUN_00923b80) when the next element starts a block and the map has no
+ * room for it, keeps the offset inside the map, and allocates the block
+ * when its slot is empty (`mov edi, 0x10; call operator new`, then
+ * _Xbad_alloc on null). The destructor empties it (the offset and the count
+ * cleared together, one 16-byte store, when the count is set: 0x1395a17),
+ * deletes the blocks from the last (the map's size read once, the map again
+ * at each block, each block tested), gives the map back, clears the map and
+ * its size in one 16-byte store, then gives the proxy back untested and
+ * clears its field (FUN_01395970 at 0x1395a17 to 0x1395a7b). */
+class Deque016c7d80 /* derived name */
 {
   public:
-    ~Pool016c7d80()
-    {
-        for (u64 i = count; i != 0; --i)
-            delete items[i - 1];
-        if (items)
-            operator delete(items);
-        items = 0;
-        count = 0;
-        operator delete(node);
-        node = 0;
-    }
-
-  private:
-    Node016c7d80 *node;   /* +0x0 */
-    Item016c7d80 **items; /* +0x8 */
-    u64 count;            /* +0x10 */
-};
-
-/* derived names: two pointers cleared together when the second is set by the
- * destructor (FUN_01395970 at 0x1395a17: the 16-byte store behind the test
- * of +0x70), as FUN_00b3d280 clears the same pair (Pair00b3d280). */
-struct PairHolder016c7d80 /* derived name */
-{
-    ~PairHolder016c7d80()
+    ~Deque016c7d80()
     {
         clear();
+        for (u64 i = mapSize; i != 0; --i)
+            delete map[i - 1];
+        if (map)
+            operator delete(map);
+        map = 0;
+        mapSize = 0;
+        operator delete(proxy);
+        proxy = 0;
     }
 
-    /* also FUN_01375590's last step */
+    /* also FUN_00b3d280's and FUN_01375590's last step */
     void clear() /* derived name */
     {
-        if (pair.unknown8)
-            pair = Pair00b3d280();
+        if (count) {
+            offset = 0;
+            count = 0;
+        }
     }
 
-    Pair00b3d280 pair; /* +0x0 */
+    void push_back(const int &value); /* FUN_0137ab90 */
+
+  private:
+    /* the map grown by one block (its count folded: the body
+     * reads no second argument) */
+    void FUN_00923b80();
+
+    Node016c7d80 *proxy; /* +0x0 */
+    int **map;           /* +0x8 */
+    u64 mapSize;         /* +0x10 */
+    u64 offset;          /* +0x18 */
+    u64 count;           /* +0x20 */
 };
 
 /* Over Object016cc6c0, with the bases at +0x28 to +0x40 of the class at
@@ -83,8 +79,8 @@ struct PairHolder016c7d80 /* derived name */
  * 0 and 1 the destructors, 2 Object016cc6c0's (0x69a0), 3 FUN_01375590 (the
  * overrider of the base at +0x38's first slot, its thunk 0x13747f0 holding
  * its body), 4 FUN_00b3d280 (the base at +0x38's second, thunk 0xb3d2d0), 5
- * FUN_00b3d320, 6 pure. The bases at +0x10, +0x28 and +0x30 have pure slots
- * only; the one at +0x40 holds FUN_00b3d480. 0xa0 bytes: the members below,
+ * FUN_00b3d320 (reset), 6 pure. The bases at +0x10, +0x28 and +0x30 have pure slots
+ * only; the one at +0x40 holds reset's thunk 0xb3d480. 0xa0 bytes: the members below,
  * set up by FUN_009232e0 (+0x48 to -1, +0x50 to +0x70 cleared, the node
  * allocated, +0x78 to +0x80 cleared, the array at +0x88 empty with its
  * owner's index, +0x9c cleared). */
@@ -102,17 +98,16 @@ class Object016c7d80 /* derived name */
     inline virtual ~Object016c7d80();
     int slot0();          /* derived name; FUN_01375590 */
     void FUN_00b3d280();  /* derived name; not traced here */
-    virtual void slot5(); /* derived name; FUN_00b3d320, not traced */
+    virtual void reset(); /* derived name; FUN_00b3d320 */
     /* Slot 6, pure here; FUN_01376230 in the class at 0x16cc478. */
     virtual void FUN_01376230() = 0; /* derived name; parameters not traced */
 
   protected:
-    int unknown48;             /* +0x48: -1 after the constructor */
-    Pool016c7d80 pool50;       /* +0x50 */
-    PairHolder016c7d80 pair68; /* +0x68 */
-    int unknown78;             /* +0x78 */
-    int unknown7c;             /* +0x7c */
-    float unknown80;           /* +0x80 */
+    int unknown48;         /* +0x48: -1 after the constructor */
+    Deque016c7d80 queue50; /* +0x50 */
+    int unknown78;         /* +0x78 */
+    int unknown7c;         /* +0x7c */
+    float unknown80;       /* +0x80 */
     Array002e2940<u32>
         array88; /* +0x88: element type not traced (no destructor: the block given back alone) */
 };

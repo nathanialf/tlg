@@ -17,6 +17,6 @@ int Object016c7d80::slot0()
     unknown7c = 0;
     unknown80 = 1;
     unknown78 = 0;
-    pair68.clear();
+    queue50.clear();
     return 1;
 }

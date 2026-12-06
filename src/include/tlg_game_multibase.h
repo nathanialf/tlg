@@ -59,11 +59,12 @@ class Class16cc478Base38 /* derived name */
     virtual void FUN_00b3d280() = 0; /* derived name */
 };
 
-/* At +0x40: one slot, FUN_00b3d480; its size is not traced. */
+/* At +0x40: one slot, the thunk 0xb3d480 of Object016c7d80::reset
+ * (FUN_00b3d320, slot 5 of the primary vtable), its body inlined. */
 class Class16cc478Base40 /* derived name */
 {
   public:
-    virtual void FUN_00b3d480() = 0; /* derived name; parameters not traced */
+    virtual void reset() = 0; /* derived name */
 };
 
 /* The base shared by the classes whose vtables hold the thunks 0x13746b0,

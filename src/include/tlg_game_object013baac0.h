@@ -21,8 +21,11 @@ class Object013baac0 : public Object0134f620 /* derived name */
     int unknown14; /* +0x14 */
 };
 
-/* appends a reference to an array of them (leaf_00d66d70.cpp) */
-void FUN_00d66d70(Object0134f620 *array,
-                  const Ref00503fb0<Object016b9108> &value); /* derived name */
+/* appends a reference to an array of them (leaf_00d66d70.cpp, its own
+ * element class: the same body as FUN_00b16e40's push over Object016b9108,
+ * a second instantiation in the base) */
+struct Counted00d66d70; /* derived name; leaf_00d66d70.cpp */
+void FUN_00d66d70(Array05943280<Ref00503fb0<Counted00d66d70>> *array,
+                  const Ref00503fb0<Counted00d66d70> &value); /* derived name */
 
 #endif

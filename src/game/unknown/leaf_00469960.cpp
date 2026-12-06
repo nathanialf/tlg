@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_component0045b950.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
@@ -15,14 +16,6 @@ struct Component00469960 : Component0045b950 { /* derived name */
     u8 unknownc8[0x360 - sizeof(Component0045b950)];
     Object016b85e0 *unknown360; /* +0x360 */
 };
-
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    Name name; /* +0x58 */
-};
-
-Record002a45c0 *FUN_002a45c0(Object016b85e0 *node, const Name *key,
-                             int unknown2); /* derived name */
 
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 extern Name D_57d57b0;          /* derived name: the key of a node's record */
@@ -42,9 +35,9 @@ int FUN_00469960(lua_State *state) /* derived name */
         return 0;
     Name name = nameArgument(state, 2);
     Object016b85e0 *node = toBoolean(state, 3) ? FUN_0045b950(component) : component->unknown360;
-    const Record002a45c0 *record;
-    if (node &&
-        (name.index == 0 || !(record = FUN_002a45c0(node, &D_57d57b0, 0)) || record->name == name))
+    const Component00503fb0 *record;
+    if (node && (name.index == 0 || !(record = FUN_002a45c0(node, &D_57d57b0, 0)) ||
+                 record->name58 == name))
         FUN_00c89360(state, node);
     else
         pushNil(state);

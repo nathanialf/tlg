@@ -52,9 +52,13 @@ class Object016cb7d0 : public Object00ced570 /* derived name */
     }
 
   private:
-    int unknown60;                      /* +0x60 */
-    int unknown64;                      /* +0x64 */
-    Ref00503fb0<Object016b9108> held68; /* +0x68 */
+    int unknown60; /* +0x60 */
+    int unknown64; /* +0x64 */
+
+  protected:
+    Ref00503fb0<Object016b9108> held68; /* +0x68: emptied by Object016b9a30's slot 7 */
+
+  private:
     Ref00503fb0<Object016b9108> held70; /* +0x70 */
 };
 

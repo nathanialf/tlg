@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00faa6c0.h"
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include <functional>
@@ -18,8 +19,10 @@
  * the argument's w kept. The returned Float4A travels through the hidden
  * pointer (its copy constructor is user-provided); the base loads all four
  * of the point's fields before its first store, as a constructor's
- * arguments are. The rest of the creating
- * function is not traced. */
+ * arguments are. The creating function takes the object, the argument, the
+ * planes to fill and the index of the info's record (FUN_00fa67e0 passes 0,
+ * FUN_00fa6a10 1: rdi, rsi, rdx, ecx at 0xfa68c3 and 0xfa6af6); the rest of it
+ * is not traced, the three points included. */
 struct Contact00fbdbd0 { /* derived name */
     u8 unknown0[0x10];
     Float4 unknown10; /* +0x10 */
@@ -31,13 +34,17 @@ void FUN_013df660(const Offset00fa5620 &offset); /* derived name: its other argu
 
 static const float EPSILON = 1e-5f; /* derived name */
 
-// NONMATCHING: not written beyond the lambda. Slot 2 (0xfbdbd0): every
+// NONMATCHING: not written beyond the lambda (its three points are locals here,
+// untraced: in the base r15, r13 and rsp+0x170). Slot 2 (0xfbdbd0): every
 // instruction the base's but their order and registers; the base adds the
 // squares as (x + z) + y with x on the left, where Reassociate's ranks put z
 // on the left here (the third point's z is the last load). Slots 0 and 1:
 // the closure copied tail first (the parked 0x18-byte class).
-void FUN_00fa5620(const Float4A &first, const Float4A &second) /* derived name */
+void FUN_00fa5620(Object00fa5620 *self, Argument00faa6c0 *argument,
+                  Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
+    Float4A first;
+    Float4A second;
     Float4A third;
     FUN_013df660(Offset00fa5620([&first, &second, &third](const Contact00fbdbd0 &contact) {
         float vx = second.x - first.x;

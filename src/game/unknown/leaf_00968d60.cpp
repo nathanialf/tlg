@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_block.h"
 
 /* derived names: the interface the function below calls through (its slot
  * 0, an int answered), a second base of the two classes after it */
@@ -60,11 +61,53 @@ struct Entry00968d60 { /* derived name */
     u8 unknowna0[0x60];
 };
 
+/* derived names: the entries live in one block of the heaps (+0x40),
+ * with the size of an entry at +0x48 and their count at +0x4c beside it;
+ * +0x50 is the same block as the entries (FUN_00967fc0) */
 struct Object00968d60 { /* derived name */
-    u8 unknown0[0x50];
+    u8 unknown0[0x40];
+    void *block;            /* +0x40 */
+    unsigned entrySize;     /* +0x48 */
+    unsigned blockCount;    /* +0x4c */
     Entry00968d60 *entries; /* +0x50 */
     unsigned count;         /* +0x58 */
 };
+
+/* derived names: the object FUN_00967fc0 builds the entries for, which
+ * keeps their count at +0x288; nothing else is traced */
+struct Owner00967fc0 { /* derived name */
+    u8 unknown0[0x288];
+    unsigned entryCount; /* +0x288 */
+};
+
+/* derived name: builds an entry in place for the owner, given its index
+ * and the count (the constructor of the class whose vtable is at
+ * 0x16b0ea0, leaf_0092d1a0.cpp; its parameters past the third not traced) */
+void FUN_0092cec0(Entry00968d60 *entry, Owner00967fc0 *owner, unsigned index, unsigned count);
+
+/* derived name: count entries made anew: the old block given back, a block
+ * of count entries of 0x100 bytes at 64-byte alignment taken from the
+ * calling thread's heap, each entry built for the owner in turn, and the
+ * owner told the count when there is one */
+void FUN_00967fc0(Object00968d60 *self, Owner00967fc0 *owner, unsigned count) /* derived name */
+{
+    self->count = count;
+    if (self->block) {
+        releaseBlock(self->block);
+        self->block = 0;
+        self->blockCount = 0;
+    }
+    self->entrySize = 0x100;
+    unsigned n = self->count;
+    void *block = allocateBlock(n << 8, 0x40);
+    self->block = block;
+    self->blockCount = n;
+    self->entries = static_cast<Entry00968d60 *>(block);
+    for (unsigned i = 0; i < self->count; ++i)
+        FUN_0092cec0(&self->entries[i], owner, i, self->count);
+    if (owner)
+        owner->entryCount = self->count;
+}
 
 /* derived names: every entry that has items is updated: its first item,
  * the entry's int taken from its source when that one answers non-zero,

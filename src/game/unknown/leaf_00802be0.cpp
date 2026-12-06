@@ -2,15 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-
-/* derived names: the counted steps of the sequence below: two names, the
- * one at +0x28 a step's own way on, the one at +0x24 the name the step
- * before it leads to. Nothing else is traced. */
-struct Step00802be0 : Object016b9108 /* derived name */
-{
-    Name name24; /* +0x24 */
-    Name name28; /* +0x28 */
-};
+#include "tlg_game_step00802be0.h"
 
 /* derived names: the object FUN_007ff7e0 asks for the name after a step:
  * its steps at +0x2b0 and the current one at +0x320 */

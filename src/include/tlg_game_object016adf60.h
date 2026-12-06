@@ -28,6 +28,10 @@ class Object016adf60 : public Object016cb7d0 /* derived name */
     Object016adf60(const Name &name); /* 0x7b2850, its row named after it (D15) */
     virtual ~Object016adf60();
 
+    /* the links of the object at +0xe8 taken out and the reference emptied
+     * (leaf_007b2c00.cpp), called first by the destructor */
+    friend void FUN_007b2c00(Object016adf60 *self);
+
   private:
     u8 unknown78[0x8];
     int unknown80;    /* +0x80 */

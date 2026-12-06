@@ -80,8 +80,11 @@ struct RefRing00e5b150 { /* derived name */
     Ref00503fb0<Counted00c14bc0> *slots; /* +0x0 */
     int capacity;                        /* +0x8 */
     /* the counters volatile: the threads that queue and the one that drains
-     * move them (FUN_01367fa0); each is stored on its own, never merged with
-     * the capacity's store (0xc63269 to 0xc63277, 0xe5b423 to 0xe5b433) */
+     * move them, and the program reads them as such: FUN_0134d990 reads the
+     * counter read at 0x134da79, compares it with the one written and reads
+     * it again at 0x134da87 with nothing between that could change it (the
+     * ring's lock already held), and FUN_01367fa0 the same at 0x136807e and
+     * 0x13680a0 */
     volatile int read;    /* +0xc */
     volatile int written; /* +0x10 */
     Lock059458a4 lock;    /* +0x14 */

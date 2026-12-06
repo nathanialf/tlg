@@ -8,8 +8,6 @@
 #include "tlg_simd.h"
 #include "tlg_game_object016b85e0.h"
 
-struct Record002a45c0; /* derived name: leaf_004b67d0.cpp */
-
 /* derived names: slot 9 of the vtable at 0x16aa290 (its pointer at 0x16aa2e8;
  * stored by FUN_004b60b0 and FUN_004b6250, no row), written as a free
  * function: copies the vector at +0x40 to +0x60, calls the object's own slot
@@ -50,7 +48,7 @@ class Object004b63a0 /* derived name */
     u8 unknown70[0x8];
     /* +0x78: the target's record of the key at 0x57d826c, kept while it is
      * live and the target's (FUN_004b67d0) */
-    Ref00503fb0<Record002a45c0> record78;
+    Ref00503fb0<Component00503fb0> record78;
 };
 
 /* derived name: the check (leaf_004b63e0.cpp) */

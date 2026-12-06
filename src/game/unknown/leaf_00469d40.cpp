@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: a script C function: pushes the first child, else the
@@ -9,8 +10,6 @@
  * of its +0x24 set; else nil. Returns 1. The children are counted as an
  * int (`movsxd; test; jle` at 0x469e73), the grandchildren unsigned
  * (`mov r13d, [rax+0x48]; test r13, r13; je` at 0x469f01). */
-struct Record002a45c0;
-
 struct Component00469d40 : Component00503fb0 { /* derived name */
     u8 unknown8c[0x2cc];
     Object016b85e0 *unknown358; /* +0x358 */
@@ -18,9 +17,6 @@ struct Component00469d40 : Component00503fb0 { /* derived name */
 
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 extern const Name D_57cb0d8;    /* derived name: the key of the node's record */
-
-Record002a45c0 *FUN_002a45c0(Object016b85e0 *node, const Name *key,
-                             int unknown2); /* derived name */
 
 /* derived name: the node's first child with a record under the key, the
  * children and their count read once (`mov r14, [rax+0x40]` and `mov r13d,

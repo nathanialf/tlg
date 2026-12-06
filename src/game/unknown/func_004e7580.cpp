@@ -96,3 +96,26 @@ void Object016aa5d8::FUN_004e31c0()
             reqCtrlCmds.add(D_57d92ec);
     }
 }
+
+/* FUN_01353c60: the member's fields set back, its array emptied to no
+ * capacity between them */
+void Member016aa5d8_260::reset() /* derived name */
+{
+    unknown0 = _mm_setr_ps(0.0f, 0.0f, 1.0f, 1.0f);
+    unknown10 = 0;
+    unknown20 = _mm_setzero_ps();
+    unknown30 = VECTOR_W.v;
+    unknown40 = 0;
+    unknown48[0] = 0;
+    unknown48[1] = 0;
+    unknown48[2] = 0;
+    unknown90 = 0;
+    unknown94 = 0;
+    values98.clear(0);
+    unknownb0 = VECTOR_W.v;
+    for (int i = 0; i < 3; ++i)
+        unknown60[i] = _mm_setzero_ps();
+    for (int i = 0; i < 4; ++i)
+        unknownc0[i] = _mm_setzero_ps();
+    unknown100 = 0;
+}

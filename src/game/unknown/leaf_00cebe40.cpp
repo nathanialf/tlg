@@ -3,7 +3,10 @@
 
 /* derived names: passes a counted reference to its argument, held for the
  * call, to FUN_00ce2500 with the member at +0xb0 of the object the
- * pointer at 0x5938c40 holds. The classes are not traced. */
+ * pointer at 0x5938c40 holds. The classes are not traced. This is slot 7 of
+ * Object00ced570 (tlg_game_object00ced570.h), `this` the argument; its row
+ * now carries the member's name, _ZN14Object00ced57012FUN_001af750Ev, which
+ * Object016ac7c8's slot 7 calls (leaf_00719ab0.cpp). */
 struct Member05938c40_b0; /* derived name */
 
 struct Object05938c40 { /* derived name */

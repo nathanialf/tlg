@@ -8,9 +8,6 @@
 /* derived name: the object handed to the object at 0x5989c08 (not traced) */
 void FUN_00d6c930(Object05989c08 *owner, Object016b9108 *object);
 
-/* derived name: the game menu's next step after its resources (not traced) */
-void FUN_00881d80(Object016af2d8 *menu);
-
 /* the game menu's script functions (leaf_00880be0.cpp and its neighbours) */
 int FUN_00880be0(lua_State *state); /* derived name */
 int FUN_00881560(lua_State *state); /* derived name */

@@ -80,9 +80,13 @@ struct FadeBone013ce050 { /* derived name */
     s16 nextSibling; /* +0x27e: the next child of the parent, -1 after the last */
 };
 
+struct RestPose013fc8f0; /* derived name (func_0108cf60.cpp) */
+
 struct FadeSkeletonData013ce050 { /* derived name */
     u8 unknown0[0x238];
     FadeBone013ce050 **bones; /* +0x238: one per pose */
+    u8 unknown240[0x10];
+    const RestPose013fc8f0 *restPoses; /* +0x250: 0x40 bytes per pose (FUN_013fc8f0) */
 };
 
 struct ParamElementSet013f9ca0; /* derived name (tlg_game_fadeparam013f9ca0.h) */
@@ -185,6 +189,7 @@ struct FadeListenerEntry013d4610 { /* derived name */
 };
 
 struct FadeState013e8d20; /* derived name (tlg_game_foot013e8d20.h) */
+struct FadeFrame0140ef50; /* derived name (leaf_0140ef50.cpp) */
 
 struct FadeModel013d4610 { /* derived name */
 
@@ -213,8 +218,9 @@ struct FadeModel013d4610 { /* derived name */
     FadeState013e8d20 *state; /* +0x210: the feet's velocities (FUN_013e8d20) and contacts */
     u8 unknown218[0x4];
     u32 unknown21c[2];
-    u8 unknown224[0x258 - 0x224];
-    Object013cfb60 *unknown258; /* +0x258: the object whose references the fading states update */
+    u8 unknown224[0x250 - 0x224];
+    FadeFrame0140ef50 *frame250; /* +0x250: two rows copied out whole by FUN_0140ef50 */
+    Object013cfb60 *unknown258;  /* +0x258: the object whose references the fading states update */
     Object01476130
         *unknown260; /* +0x260: the object the fading states of leaf_012123a0.cpp update */
     /* +0x268: the four references the fading states hand to that object's

@@ -3,6 +3,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_game_object016ca768.h"
+#include "tlg_game_plane00fbb4b0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -125,15 +126,6 @@ TreeNode013dfc20::~TreeNode013dfc20() {}
 // yet)
 /* FUN_013dfb60: a copy of a node appended to a node array, its index returned */
 template unsigned Array05943280<TreeNode013dfc20>::add(const TreeNode013dfc20 &);
-
-/* derived name: the element of the arrays FUN_00fbb4b0 copies and
- * FUN_00fbb590 appends to, 32 bytes: four floats (a unit vector and a
- * product in its w, built by the caller at 0xfa3dd3), copied lane by lane,
- * and a word at +0x10 (callers 0xfa3508 to 0xfaa669, this file's) */
-struct Plane00fbb4b0 { /* derived name */
-    Float4A plane;
-    void *unknown10; /* +0x10 */
-};
 
 /* FUN_00fbb4b0: equal here as well since clear(size) reads the owner first (round 1041B); its
  * row is leaf_00fbb4b0.cpp's */

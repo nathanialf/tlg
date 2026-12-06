@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_record009597e0.h"
 
 /* derived names: with a record at +0x178, asks each of the checks at +0x180
  * (the count at +0x188) through its slot 0 and returns 0 at the first that
@@ -11,12 +11,6 @@ class Check009597e0 /* derived name */
 {
   public:
     virtual int slot0(); /* derived name; not traced */
-};
-
-struct Record009597e0 { /* derived name */
-    u8 unknown0[0x4c];
-    int unknown4c; /* +0x4c */
-    int unknown50; /* +0x50 */
 };
 
 struct Object009597e0 { /* derived name */
@@ -35,8 +29,7 @@ struct Object009597e0 { /* derived name */
     } /* derived name */
 };
 
-void FUN_009697f0(Record009597e0 *record); /* derived name */
-void FUN_00d243e0(Object009597e0 *self);   /* derived name */
+void FUN_00d243e0(Object009597e0 *self); /* derived name */
 
 // NONMATCHING: the index is the base's now (an unsigned counter, the checks' index an int:
 // `movsxd rax, ebx`). Left: the base runs the first check before the loop (`mov rax, [r15+0x180];

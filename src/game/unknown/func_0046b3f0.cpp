@@ -1,12 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 
-/* derived names: calls FUN_00470da0(self, 1) and returns 1. Unknown owner. */
-struct Owner46b3f0;
-void FUN_00470da0(Owner46b3f0 *, int); /* derived name */
+/* derived names: a script C function: FUN_00470da0 at argument 1 (the fire
+ * manager's object pushed, and set from the argument when there is one),
+ * one result. */
+struct lua_State;
+void FUN_00470da0(lua_State *state, int argument); /* derived name */
 
-int FUN_0046b3f0(Owner46b3f0 *self) /* derived name */
+int FUN_0046b3f0(lua_State *state) /* derived name */
 {
-    FUN_00470da0(self, 1);
+    FUN_00470da0(state, 1);
     return 1;
 }

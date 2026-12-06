@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00537730: 83/134 in the module; the base's search keeps the count in r12d (`test r12, r12` before it); the residual is not worked further. */
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_array.h"
@@ -16,13 +15,18 @@ extern const char D_15714ce[9];       /* "_furBody" */
  * r12` before the search, as push() reads it), the node before its children,
  * each child's tree in turn (the index signed: `movsxd` under the unsigned
  * count, read again after each). FUN_00534650 calls it on its root. */
-void FUN_00537730(Array05943280<Ref00503fb0<Object016b85e0>> *list,
+// NONMATCHING: 112/134 in a probe with func_00503fb0.cpp and func_00c14bc0.cpp, 472 bytes for the base's 474
+// (round 1123C: with AtomicRef0045c470 elements the copy raises in line, push() is in line at stage 1 and the
+// copy's null test folds; with Ref00503fb0 it was 83/134). Left: FUN_00537910's residual, the held reference's
+// release compares the count through the raise's address where the base forms it again (`cmp dword ptr [r13 + 8],
+// 0xdeadc0de` at 0x53786c), 2 bytes of the size
+void FUN_00537730(Array05943280<AtomicRef0045c470<Object016b85e0>> *list,
                   Object016b85e0 *node) /* derived name */
 {
     if (!node)
         return;
     if (node->isKindOf(D_59453d0) && strstr(node->name.string(), D_15714ce)) {
-        Ref00503fb0<Object016b85e0> reference(node);
+        AtomicRef0045c470<Object016b85e0> reference(node);
         if (!list->contains(reference))
             list->push(reference);
     }

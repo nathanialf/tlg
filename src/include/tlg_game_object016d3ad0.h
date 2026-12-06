@@ -58,14 +58,46 @@ class Object016d3ad0 /* derived name */
     int unknown6c; /* +0x6c: cleared by the update */
 };
 
+/* derived names: a record of the table at +0x128 of Object016ca148, 0x2c
+ * bytes of data: a position, a rotation and three ints, made zero, the
+ * unit's VECTOR_W (copied lane by lane: two 64-bit loads and four 32-bit
+ * stores) and zeros (the static fallback of FUN_00f691a0). The rotation's
+ * copy constructor is user-provided, so a copy is made member by member:
+ * the two vectors with `vmovaps`, then the three ints as one 12-byte copy */
+struct Record00f691a0 { /* derived name */
+
+    Record00f691a0()
+        : position(_mm_setzero_ps()),
+          rotation(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown20(0),
+          unknown24(0), unknown28(0)
+    {
+    }
+
+    Vec4 position;    /* +0x0 */
+    Float4A rotation; /* +0x10 */
+    int unknown20;    /* +0x20 */
+    int unknown24;    /* +0x24 */
+    int unknown28;    /* +0x28 */
+};
+
+/* derived names: an entry of that table, 0x70 bytes: its kind at +0x0 (the
+ * slot-4 overrides look the entry of their kind up) and its record at +0x10 */
+struct Entry00f691a0 { /* derived name */
+    int kind;          /* +0x0 */
+    u8 unknown4[0xc];
+    Record00f691a0 record; /* +0x10 */
+    u8 unknown40[0x30];
+};
+
 /* derived names: the class of the vtable at 0x16ca148
  * (config/vtables.derived.base.txt; made by FUN_00f59e00): a vector at
- * +0x110, an int at +0x124 and an owned block at +0x128 after its base's
- * members. Slot 2, FUN_00f66fd0, is its key function: the vtable and the
- * implicit destructor are emitted with it, the complete one 0xf66e00
- * releasing the block, then running its base's (inlined), the deleting one
- * 0xf66ef0 the complete one inlined (the implicit destructor carries the
- * inline hint). The other members are not traced. */
+ * +0x110, an int at +0x124 and a table at +0x128 (its block released by
+ * the destructor, its count at +0x130) after its base's members. Slot 2,
+ * FUN_00f66fd0, is its key function: the vtable and the implicit destructor
+ * are emitted with it, the complete one 0xf66e00 releasing the block, then
+ * running its base's (inlined), the deleting one 0xf66ef0 the complete one
+ * inlined (the implicit destructor carries the inline hint). The other
+ * members are not traced. */
 class Object016ca148 : public Object016d3ad0 /* derived name */
 {
   public:
@@ -74,12 +106,12 @@ class Object016ca148 : public Object016d3ad0 /* derived name */
      * each class derived from this one gives its own */
     virtual void slot4() = 0;
 
-  private:
+  protected:
     u8 unknown70[0xa0];
     Vec4 unknown110; /* +0x110: cleared by slot 2 */
     u8 unknown120[4];
-    int unknown124;                /* +0x124: cleared by slot 2 */
-    OwnedBlock05943280 unknown128; /* +0x128 */
+    int unknown124;                          /* +0x124: cleared by slot 2 */
+    Array05943280<Entry00f691a0> entries128; /* +0x128 */
 };
 
 #endif

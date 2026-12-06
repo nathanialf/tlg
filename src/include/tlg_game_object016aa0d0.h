@@ -58,9 +58,15 @@ class Object016aa0d0 : public Object016b9108 /* derived name */
      * +0x40 moved by 0.2 of the vector at 0x57d78a0 (its w kept), whatever
      * the index; returned through the hidden pointer (Float4) */
     virtual Float4 slot8(int index) const; /* derived name */
-    virtual void slot9();                  /* derived name; FUN_004aff80, not traced */
-    virtual void slot10();                 /* derived name; FUN_004affa0, empty */
-    virtual void slot11();                 /* derived name; FUN_004affb0, not traced */
+
+    /* FUN_004afab0 (leaf_004afab0.cpp): the node held at +0x28; the source
+     * at +0x30 is its first component of the type D_581b510 points to whose
+     * name is D_57d788c, and +0x38 the table's value for its kind (-1
+     * without one) */
+    void setNode(Value004afdb0 *node); /* derived name */
+    virtual void slot9();              /* derived name; FUN_004aff80, not traced */
+    virtual void slot10();             /* derived name; FUN_004affa0, empty */
+    virtual void slot11();             /* derived name; FUN_004affb0, not traced */
 
   protected:
     u8 unknown24[0x4];

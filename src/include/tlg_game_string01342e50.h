@@ -5,6 +5,7 @@
 #define TLG_GAME_STRING01342E50_H
 
 #include "tlg_libc.h"
+#include "tlg_game_name.h"
 
 /* derived names: a string of at most 255 characters and its length at
  * +0x100; FUN_01342e50 formats into it (vsnprintf with 0xff, its last byte
@@ -16,5 +17,15 @@ struct String01342e50 {                   /* derived name */
     char text[0x100];
     int length; /* +0x100 */
 };
+
+/* the name of the text, copied into the table (literal false), the empty
+ * name for an empty text (FUN_008585f0: 0x858662 tests the first byte, the
+ * hash, strlen and the interning inline, `xor ecx, ecx` at 0x858684) */
+inline Name::Name(const String01342e50 &text)
+    : index(text.text[0]
+                ? FUN_013baad0(text.text, FUN_013bad90(text.text), strlen(text.text), false)
+                : 0)
+{
+}
 
 #endif

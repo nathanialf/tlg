@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_component002a45c0.h"
+#include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
 
 /* derived names: FUN_004a0450 is this file's static initializer. It builds
@@ -194,11 +196,13 @@ extern const char D_15cb414[7];
 static Name D_57d6dd0[] = {Name(D_156d8ea, false), Name(D_156d8fd, false), Name(D_156d910, false),
                            Name(D_156d923, false), Name(D_156d8fd, false)};
 
-/* destroyed by FUN_004a6f60 */
-static Name D_57d6d70[] = {Name(D_156d936, false), Name(D_156d953, false), Name(D_156d970, false),
-                           Name(D_156d98d, false), Name(D_156d9aa, false), Name(D_156d9c7, false),
-                           Name(D_156d9e4, false), Name(D_156da01, false), Name(D_156d970, false),
-                           Name(D_156d98d, false)};
+/* destroyed by FUN_004a6f60 (one loop over the ten names); five pairs,
+ * the first names searched first (FUN_0048fc20) */
+static Name D_57d6d70[5][2] = {{Name(D_156d936, false), Name(D_156d953, false)},
+                               {Name(D_156d970, false), Name(D_156d98d, false)},
+                               {Name(D_156d9aa, false), Name(D_156d9c7, false)},
+                               {Name(D_156d9e4, false), Name(D_156da01, false)},
+                               {Name(D_156d970, false), Name(D_156d98d, false)}};
 
 /* destroyed by FUN_004a6fd0 */
 static Name D_57d6da0[] = {Name(D_156da1e, false), Name(D_156da3b, false), Name(D_156da58, false),
@@ -291,3 +295,95 @@ static Valued004a0450 D_57d6c20[] = {{0, Name(D_156e54e, false)}, {1, Name(D_156
                                      {2, Name(D_156e56e, false)}, {3, Name(D_156e580, false)},
                                      {4, Name(D_156e79a, false)}, {5, Name(D_156e590, false)},
                                      {6, Name(D_156e59e, false)}};
+
+/* derived names: the node of the first name of a pair of D_57d6d70 in the
+ * entity's tree, the pairs tried in order until one is found, then the same
+ * for the second names, each search under the world's reader lock
+ * (tlg_game_findnode.h); whatever was done with the nodes found is not in
+ * this build. Called from slot 7 of Mode00accf60 (func_00accf60.cpp). */
+void FUN_0048fc20(Object016b85e0 *entity) /* derived name */
+{
+    Object016b85e0 *found;
+    int i = 0;
+    do
+        found = findNode(D_57d6d70[i][0], entity);
+    while (++i < 5 && !found);
+    i = 0;
+    do
+        found = findNode(D_57d6d70[i][1], entity);
+    while (++i < 5 && !found);
+}
+
+/* derived names: the soldier's component (leaf_00431030.cpp's object, as
+ * leaf_00469060.cpp reads it) */
+struct Object00431030 : Component00503fb0 { /* derived name */
+    u8 unknown8c[0x2d4];
+    Object016b9108 *weapon; /* +0x360 */
+    int unknown368;         /* +0x368 */
+    int unknown36c;         /* +0x36c */
+    u8 unknown370[0x1b0];
+    int unknown520; /* +0x520 */
+};
+
+extern const Name D_57d549c; /* derived name */
+extern const Name D_57d52a0; /* derived name: the key of the weapon's kind record */
+extern const Name D_57d6d38; /* derived name: the key looked up (leaf_00accd20.cpp) */
+extern const Name D_57d6d1c; /* derived name */
+extern const Name D_57d6b88; /* derived name (leaf_004af420.cpp) */
+
+void FUN_004a6bf0(const Name &first, const Name &second, const Name &third);   /* derived name */
+void FUN_00431100(Object00431030 *self, Object016b9108 *weapon, int unknown2); /* derived name */
+
+/* derived names: the soldier's component takes up a weapon ("Soldier_
+ * PickupWeapon", leaf_00468ed0.cpp): with one held already, whether it is
+ * that one; else the int at +0x520 copied to +0x36c and, for a weapon, its
+ * record under D_57d549c marked, its kind found from the name of its record
+ * under D_57d52a0 in the list D_57d6b00 and, for the kinds 8 to 10, the
+ * weapon handed to FUN_00431100 with its kind (8 first posting the record of
+ * the owner's node under D_57d6d38 through FUN_004a6bf0, 8 and 9 marking
+ * the kind's record). Whether it was taken. */
+// NONMATCHING: the answer's merge (303 bytes of 305, same blocks and calls): the base computes the
+// held weapon's compare before its null test (`cmp rax, r13; sete bl` at 0x45c54b, the flag the
+// way out reads) and answers `and r12b, bl` of two flags, the record found (r12, set before the
+// list's walk) and the kind's outcome (bl, the entry's compare on the null record's way), where
+// this build branches to the compare and answers one flag; an inline helper for the kind's part
+// with `record && taken` compiles the same. Lead: a source where the outcome is undefined on the
+// null record's way (two phis joined by InstCombine's select-to-and) (round 1137E)
+bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* derived name */
+{
+    Object00431030 *self = static_cast<Object00431030 *>(component);
+    if (self->weapon)
+        return self->weapon == weapon;
+    self->unknown36c = self->unknown520;
+    if (!weapon)
+        return true;
+    Object016b85e0 *node = static_cast<Object016b85e0 *>(weapon);
+    if (Component00503fb0 *record = FUN_002a45c0(node, &D_57d549c, 0))
+        record->flags5c |= 1;
+    Component00503fb0 *record = FUN_002a45c0(node, &D_57d52a0, 0);
+    if (!record)
+        return false;
+    int kind = -1;
+    for (const Valued004a0450 *entry = D_57d6b00; entry->name.index; ++entry) {
+        if (entry->name == record->name58) {
+            kind = entry->value;
+            break;
+        }
+    }
+    switch (kind) {
+    case 8:
+        if (self->node) {
+            if (Component00503fb0 *owner = FUN_002a45c0(self->node, &D_57d6d38, 1))
+                FUN_004a6bf0(D_57d6d1c, D_57d6b88, owner->name58);
+        }
+        /* fall through */
+    case 9:
+        record->flags5c |= 1;
+        /* fall through */
+    case 10:
+        FUN_00431100(self, weapon, kind);
+        return true;
+    default:
+        return false;
+    }
+}

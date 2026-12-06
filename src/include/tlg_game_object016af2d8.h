@@ -89,6 +89,15 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
      * made */
     virtual void slot8();
 
+    /* derived name: the links slot 8 made taken out and dropped
+     * (leaf_00881d80.cpp) */
+    friend void FUN_00881d80(Object016af2d8 *menu);
+
+    /* derived name: slot 9 (leaf_00881c80.cpp): the links dropped, the
+     * volume viewer's script functions cleared, the menu handed to
+     * FUN_00d6caf0 and the references at +0x1a0 and +0x1a8 emptied */
+    friend void FUN_00881c80(Object016af2d8 *self);
+
   private:
     int forceDisableTriDock;  /* +0x98 */
     int unknown9c;            /* +0x9c */

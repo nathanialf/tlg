@@ -13,5 +13,5 @@ void Object013752a0::FUN_00b3d280()
     Object016c7d80::unknown80 = 0;
     unknown78 = 0;
     FUN_00952eb0(static_cast<Object00952eb0 *>(unknown20.get()));
-    pair68.clear();
+    queue50.clear();
 }

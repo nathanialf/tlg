@@ -11,10 +11,6 @@
 extern Type00503fb0 *D_582a7a0; /* derived name: "Ai2InterestSystem"'s */
 extern Type00503fb0 *D_57cad78; /* derived name: the controller's */
 
-/* derived name: what the constructor runs on the object once its heap is
- * set (not written) */
-void FUN_00a8d7c0(Object016b2930 *self);
-
 /* derived names: the constructor (FUN_00a8b610): the base built and the
  * members set, then a heap of the object's own made over a 1 MiB block of
  * the world's heap and named after the object, FUN_00a8d7c0 and slot 22

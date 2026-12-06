@@ -11,12 +11,14 @@
 class Object016b9108; /* derived name */
 
 /* what a type is told of each object made of it (slot 0, called with the
- * new object or null by FUN_00cbc5a0 at 0xcbc775); the other slots are not
- * traced */
+ * new object or null by FUN_00cbc5a0 at 0xcbc775); slot 1 is called by a
+ * type's listener on its parent type's (FUN_0081b900: `mov rax, [rax+8];
+ * jmp rax`); the other slots are not traced */
 class TypeListener00cbc5a0 /* derived name */
 {
   public:
     virtual void created(Object016b9108 *object); /* derived name */
+    virtual void slot1(Object016b9108 *object);   /* derived name */
 };
 
 struct Type00503fb0 { /* derived name */

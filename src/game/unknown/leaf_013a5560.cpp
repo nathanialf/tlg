@@ -3,6 +3,9 @@
 
 #include "tlg_game_block.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_node.h"
+#include "tlg_game_task00ce9460.h"
+#include "tlg_libc.h"
 
 /* derived names: passes the pointer at +0xb0 of the object the pointer at
  * 0x5938c40 holds to FUN_00ce1bf0, a tail call; slot 5 of the vtable at
@@ -12,38 +15,86 @@
  * FUN_00ce1bf0 is taken to take the one pointer. */
 class Object013a6a50; /* derived name */
 
+/* derived names: what FUN_00ce1560 hands slot 12 and the callback at +0x20:
+ * the absolute value of the float at +0x39c, the ints at +0x3b8 and +0x3bc,
+ * and whether the value is below 1e-5 */
+struct Event00ce1560 { /* derived name */
+    float magnitude;   /* +0x0 */
+    int unknown4;      /* +0x4 */
+    int small;         /* +0x8 */
+    int unknownc;      /* +0xc */
+};
+
 /* derived names: the member at +0xb0 of the object at 0x5938c40: its own
  * heap at +0x368, a recursive lock at +0x330, slot 15 run while it has
  * something at +0x268, after which the int at +0x3b4 is cleared */
 class Member05938c40_b0 /* derived name */
 {
   public:
-    virtual void slot0();  /* derived name; not traced */
-    virtual void slot1();  /* derived name; not traced */
-    virtual void slot2();  /* derived name; not traced */
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-    virtual void slot12(); /* derived name; not traced */
-    virtual void slot13(); /* derived name; not traced */
-    virtual void slot14(); /* derived name; not traced */
-    virtual void slot15(); /* derived name; not traced */
+    virtual void slot0();                      /* derived name; not traced */
+    virtual void slot1();                      /* derived name; not traced */
+    virtual void slot2();                      /* derived name; not traced */
+    virtual void slot3();                      /* derived name; not traced */
+    virtual void slot4();                      /* derived name; not traced */
+    virtual void slot5();                      /* derived name; not traced */
+    virtual void slot6();                      /* derived name; not traced */
+    virtual void slot7();                      /* derived name; not traced */
+    virtual void slot8();                      /* derived name; not traced */
+    virtual void slot9();                      /* derived name; not traced */
+    virtual void slot10();                     /* derived name; not traced */
+    virtual void slot11();                     /* derived name; not traced */
+    virtual void slot12(Event00ce1560 *event); /* derived name */
+    virtual void slot13();                     /* derived name; not traced */
+    virtual void slot14();                     /* derived name; not traced */
+    virtual void slot15();                     /* derived name; not traced */
 
-    u8 unknown8[0x260];
-    void *unknown268; /* +0x268 */
-    u8 unknown270[0xc0];
+    u8 unknown8[0x18];
+    void (*callback)(Event00ce1560 *event); /* +0x20 */
+    u8 unknown28[0x240];
+    void *unknown268;     /* +0x268 */
+    List00ce9460 list270; /* +0x270 */
+    u8 unknown280[0x8];
+    List00ce9460 list288; /* +0x288 */
+    u8 unknown298[0x98];
     Mutex013847e0 lock; /* +0x330 */
-    u8 unknown348[0x20];
+    u8 unknown348[0x18];
+    /* +0x360: volatile: taken back to 0 by compare-and-swap (0xce1674), set by other threads */
+    volatile int unknown360;
+    u8 unknown364[0x4];
     Owner05943280 *heap; /* +0x368 */
-    u8 unknown370[0x44];
+    u8 unknown370[0x2c];
+    float unknown39c; /* +0x39c */
+    u8 unknown3a0[0x14];
     int unknown3b4; /* +0x3b4 */
+    int unknown3b8; /* +0x3b8 */
+    int unknown3bc; /* +0x3bc */
 };
+
+/* derived name: with flush-to-zero on and the member's own heap as the
+ * thread's, under its lock: when there is something at +0x268, slot 12 and
+ * then the callback at +0x20 given the event, the word at +0x360 taken back
+ * to 0 between them */
+void FUN_00ce1560(Member05938c40_b0 *member) /* derived name */
+{
+    _mm_setcsr(_mm_getcsr() | _MM_FLUSH_ZERO_ON);
+    ThreadHeapScope05943280 heap(member->heap);
+    member->lock.lock();
+    if (member->unknown268) {
+        Event00ce1560 event;
+        event.magnitude = fabsf(member->unknown39c);
+        event.unknown4 = member->unknown3b8;
+        event.small = event.magnitude < 1e-5f;
+        event.unknownc = member->unknown3bc;
+        member->slot12(&event);
+        int old;
+        do
+            old = member->unknown360;
+        while (compareAndSwap(&member->unknown360, old, 0) != old);
+        if (member->callback)
+            member->callback(&event);
+    }
+    member->lock.unlock();
+}
 
 /* derived name: with flush-to-zero on and the member's own heap as the
  * thread's, under its lock: slot 15 when there is something at +0x268,
@@ -56,6 +107,36 @@ void FUN_00ce1bf0(Member05938c40_b0 *member) /* derived name */
     if (member->unknown268) {
         member->slot15();
         member->unknown3b4 = 0;
+    }
+    member->lock.unlock();
+}
+
+void FUN_00ce5af0(Argument00ce9460 *argument,
+                  List00ce9460 *list); /* derived name; leaf_00ce5af0.cpp */
+void FUN_00ce5e60(Argument00ce9460 *argument,
+                  List00ce9460 *list); /* derived name; leaf_00ce5e60.cpp */
+
+/* derived name: with the member's own heap as the thread's, under its lock,
+ * when there is something at +0x268: the two lists at +0x270 and +0x288
+ * given slot 6 with four ints (0, 0, 1, 0), then slot 7 with the member and
+ * a copy of them */
+// NONMATCHING: 36/87 single-unit, 365 bytes for 388: the four ints are one 16-byte constant here where
+// the base stores +0, then +4 and +8 as one 8-byte store, then +0xc (the store merger's run broken after
+// the first: something chained between the first int's store and the rest); the argument's slot follows
+void FUN_00ce1fd0(Member05938c40_b0 *member) /* derived name */
+{
+    ThreadHeapScope05943280 heap(member->heap);
+    member->lock.lock();
+    if (member->unknown268) {
+        Pass00ce9460 pass = {0, 0, 1, 0};
+        Argument00ce9460 argument;
+        argument.value = &pass;
+        FUN_00ce5af0(&argument, &member->list270);
+        FUN_00ce5af0(&argument, &member->list288);
+        argument.value = member;
+        argument.pass = pass;
+        FUN_00ce5e60(&argument, &member->list270);
+        FUN_00ce5e60(&argument, &member->list288);
     }
     member->lock.unlock();
 }

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_name.h"
+#include "tlg_game_event00858740.h"
 
 /* derived names: a callback of the handler table the function at 0x851260
  * fills (each entry a Name's index and a function pointer, 0x581d4c0 and
@@ -10,11 +11,6 @@
  * the visitor FUN_00217db0, and returns 1. Its first parameter is unused and not
  * traced. */
 struct Registry057ca270; /* derived name */
-
-struct Event00858740 { /* derived name */
-    u8 unknown0[0x14];
-    Name name; /* +0x14 */
-};
 
 extern Registry057ca270 *D_57ca270;
 

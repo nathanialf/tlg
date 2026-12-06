@@ -1485,7 +1485,7 @@ _ZTV14Object016aae78 0x16aae78 Object016aae78 derived ctor FUN_0050b980 # stored
 _ZTV14Object016aaf60 0x16aaf60 Object016aaf60 derived ctor FUN_00510130 # stored by FUN_00510130
 _ZTV14Object016ab058 0x16ab058 Object016ab058 derived ctor FUN_00510870 # stored by FUN_00510870
 _ZTV14Object016ab140 0x16ab140 Object016ab140 derived ctor FUN_00510fa0 # stored by FUN_00510fa0
-_ZTV14Object016ab2e8 0x16ab2e8 Object016ab2e8 derived ctor FUN_0133de30 # stored by FUN_0133de30
+_ZTV14Object0052de90 0x16ab2e8 Object0052de90 derived ctor FUN_0133de30 # stored by FUN_0133de30; the task of the jobs it makes (FUN_00d680b0), its own destructors FUN_0052de90 and FUN_0052dea0 (round 1149S, the ruling of round 1140D)
 _ZTV14Object016ab6b0 0x16ab6b0 Object016ab6b0 derived ctor FUN_0057c270 # stored by FUN_0057c270
 _ZTV14Object016aba48 0x16aba48 Object016aba48 derived ctor FUN_005aaa70 # stored by FUN_005aaa70
 _ZTV14Object016aba80 0x16aba80 Object016aba80 derived ctor FUN_005ab380 # stored by FUN_005ab380
@@ -1574,7 +1574,7 @@ _ZTV14Object016b7860 0x16b7860 Object016b7860 derived ctor FUN_00bdb9d0 # stored
 _ZTV14Object016b7be8 0x16b7be8 Object016b7be8 derived ctor FUN_005269a0 # stored by FUN_005269a0 FUN_0058c760 FUN_00aec5d0 and 2 more
 _ZTV14Object016b7c08 0x16b7c08 Object016b7c08 derived ctor FUN_005269a0 # stored by FUN_005269a0 FUN_0058c760 FUN_00aec5d0 and 2 more
 _ZTV14Object016b7c58 0x16b7c58 Object016b7c58 derived ctor FUN_013a3900 # stored by FUN_013a3900
-_ZTV14Object016b7c78 0x16b7c78 Object016b7c78 derived ctor FUN_013a4b10 # stored by FUN_013a4b10
+_ZTV14Object00bedb00 0x16b7c78 Object00bedb00 derived ctor FUN_013a4b10 # stored by FUN_013a4b10; the task of the job it makes (FUN_00d680b0), its own destructors FUN_00bedb00 and FUN_00bedb10 (round 1149S, the ruling of round 1140D: a task class with its own destructors keeps their class name)
 _ZTV14Object016b7e70 0x16b7e70 Object016b7e70 derived ctor FUN_0059d7d0 # stored by FUN_0059d7d0 FUN_0059e8d0 FUN_0059fa50 and 8 more
 _ZTV14Object016b7e90 0x16b7e90 Object016b7e90 derived ctor FUN_00cff180 # stored by FUN_00cff180
 _ZTV14Object016b7f80 0x16b7f80 Object016b7f80 derived ctor FUN_005269a0 # stored by FUN_005269a0 FUN_0058c760 FUN_00aec5d0 and 3 more
@@ -1590,13 +1590,13 @@ _ZTV14Object016b95e8 0x16b95e8 Object016b95e8 derived ctor FUN_00cdde30 # stored
 _ZTV14Object016b9608 0x16b9608 Object016b9608 derived ctor FUN_00cdde30 # stored by FUN_00cdde30
 _ZTV14Object016b9628 0x16b9628 Object016b9628 derived ctor FUN_00cdde30 # stored by FUN_00cdde30
 _ZTV14Object016b9648 0x16b9648 Object016b9648 derived ctor FUN_00ce16f0 # stored by FUN_00ce16f0
-_ZTV14Object016b9668 0x16b9668 Object016b9668 derived ctor FUN_00ce5e60 # stored by FUN_00ce5e60
-_ZTV14Object016b9688 0x16b9688 Object016b9688 derived ctor FUN_00ce5af0 # stored by FUN_00ce5af0
-_ZTV14Object016b96a8 0x16b96a8 Object016b96a8 derived ctor FUN_00ce3e20 # stored by FUN_00ce3e20
+_ZTV14Object00ce9570 0x16b9668 Object00ce9570 derived ctor FUN_00ce5e60 # stored by FUN_00ce5e60; the task of the jobs it makes (FUN_00d680b0, the function FUN_00ce94d0), named for its destructor 0xce9570 (slot 0; slot 1 0xce9580)
+_ZTV14Object00ce9590 0x16b9688 Object00ce9590 derived ctor FUN_00ce5af0 # stored by FUN_00ce5af0; the task of the jobs it makes (FUN_00d680b0, the function FUN_00ce9460), named for its destructor 0xce9590 (slot 0; slot 1 0xce95a0)
+_ZTV14Object00ce9670 0x16b96a8 Object00ce9670 derived ctor FUN_00ce3e20 # stored by FUN_00ce3e20; the task of the jobs it makes (FUN_00d680b0, the function FUN_00ce93e0), named for its destructor 0xce9670 (slot 0; slot 1 0xce9680)
 _ZTV14Object016b9958 0x16b9958 Object016b9958 derived ctor FUN_00cef2f0 # stored by FUN_00cef2f0
 _ZTV14Object016b9a90 0x16b9a90 Object016b9a90 derived ctor FUN_00cf5710 # stored by FUN_00cf5710
 _ZTV14Object016b9ba0 0x16b9ba0 Object016b9ba0 derived ctor FUN_00cf7fb0 # stored by FUN_00cf7fb0
-_ZTV14Object016b9cb0 0x16b9cb0 Object016b9cb0 derived ctor FUN_001afd70 # stored by FUN_001afd70
+_ZTV14Object013b3a80 0x16b9cb0 Object013b3a80 derived ctor FUN_001afd70 # stored by FUN_001afd70 at 0x1afe0d (address point 0x16b9cc0) into the game object on its stack after the base constructor FUN_00c32190; slots 0 and 1 are FUN_013b3a80 and FUN_00c32920, the rows _ZN14Object013b3a80D1Ev and _ZN14Object013b3a80D0Ev (the base destructor _ZN14Object00c324b0D1Ev), so the vtable is that class's own
 _ZTV14Object016b9e38 0x16b9e38 Object016b9e38 derived ctor FUN_00d00a40 # stored by FUN_00d00a40
 _ZTV14Object016ba5d0 0x16ba5d0 Object016ba5d0 derived ctor FUN_00d48d60 # stored by FUN_00d48d60
 _ZTV14Object016bab08 0x16bab08 Object016bab08 derived ctor FUN_00b7d020 # stored by FUN_00b7d020 FUN_00d70ae0 FUN_00d88310 FUN_0139d760
@@ -1822,7 +1822,7 @@ _ZTV14Object016d05a0 0x16d05a0 Object016d05a0 derived ctor FUN_00bfd7c0 # stored
 _ZTV14Object016d05f8 0x16d05f8 Object016d05f8 derived ctor FUN_013a1e00 # stored by FUN_013a1e00
 _ZTV14Object016d0708 0x16d0708 Object016d0708 derived ctor FUN_00c2a5d0 # stored by FUN_00c2a5d0
 _ZTV14Object016d1578 0x16d1578 Object016d1578 derived ctor FUN_00c68720 # stored by FUN_00c68720
-_ZTV14Object016d1760 0x16d1760 Object016d1760 derived ctor FUN_00cb3c00 # stored by FUN_00cb3c00
+_ZTV12Task00cb3c00 0x16d1760 Task00cb3c00 derived ctor FUN_00cb3c00 # stored by FUN_00cb3c00; the task of the job it makes (FUN_00d680b0), two slots, the shared bodies 0x1af750 and 0x21a00 (ruling of round 1140D: a task class is named for its creator)
 _ZTV14Object016d1780 0x16d1780 Object016d1780 derived ctor FUN_00cb4080 # stored by FUN_00cb4080
 _ZTV14Object016d17c8 0x16d17c8 Object016d17c8 derived ctor FUN_00cb7520 # stored by FUN_00cb7520
 _ZTV14Object016d1800 0x16d1800 Object016d1800 derived ctor FUN_00cb76b0 # stored by FUN_00cb76b0

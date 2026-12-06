@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the script C function "SoldierMission_StartInterest"
@@ -23,18 +24,6 @@ class Component0046b9f0 : public Object016b9108 /* derived name */
     int unknown30; /* +0x30 */
     u8 unknown34[0xd34];
     Object016b9108 *unknownd68; /* +0xd68 */
-};
-
-/* the node: bit 0 of its +0x24 */
-class Node0046b9f0 : public Object016b9108 /* derived name */
-{
-  public:
-    int unknown24; /* +0x24 */
-};
-
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    int kind; /* +0x58 */
 };
 
 /* the record at +0x10 of the record at +0x900 of the record at +0x38 of
@@ -74,7 +63,6 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern const Name D_57cb0d8;    /* derived name: the key of the node's record */
 
-Record002a45c0 *FUN_002a45c0(Node0046b9f0 *node, const Name *key, int unknown2); /* derived name */
 void FUN_00ad7ec0(const Object016b9108 *from, const Object016b9108 *to,
                   int value); /* derived name */
 
@@ -104,14 +92,14 @@ int FUN_0046b9f0(lua_State *state) /* derived name */
     Component0046b9f0 *component =
         object && object->isKindOf(D_57d4a68) ? static_cast<Component0046b9f0 *>(object) : 0;
     Object016b9108 *second = objectArgument(state, 1);
-    Node0046b9f0 *node = static_cast<Node0046b9f0 *>(second);
+    Object016b85e0 *node = static_cast<Object016b85e0 *>(second);
     if (!node || !node->isKindOf(D_5939080) || !(node->unknown24 & 1))
         node = 0;
     const int mode = toBoolean(state, 3) ? 3 : 4;
     bool done = false;
     if (component && node && component->unknown30) {
-        if (Record002a45c0 *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
-            const int value = valueOfKind(record->kind);
+        if (Component00503fb0 *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
+            const int value = valueOfKind(record->name58.index);
             if (value >= 0) {
                 Object016b9108 *to = node;
                 if (value >= 2 && value <= 7) {

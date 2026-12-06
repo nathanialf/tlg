@@ -75,6 +75,17 @@ template <class E, size_t N> class NameTable /* derived name */
         return 0;
     }
 
+    /* whether a name whose hash is its index has an entry, compared as
+     * find() does: 1 or 0, an int (the answer an int of the search (0x72bd8d: `mov edx, 1`
+     * in the loop, `xor edx, edx` past its end, then `test edx, edx`)) */
+    int contains(unsigned index) const /* derived name */
+    {
+        for (E *entry = buckets[index % N]; entry; entry = entry->next)
+            if (entry->hash == index && entry->name.index == index)
+                return 1;
+        return 0;
+    }
+
     /* the entry of a name taken out of its bucket (the hash then the name
      * compared, as find() does; the entry before it kept for the unlink),
      * destroyed and put at the head of the free list, then the count

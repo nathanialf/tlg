@@ -1,50 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object0052de90.h"
 
 /* derived names: a worker's function (its address taken at 0x133de97): it
  * counts itself in through the int the pointer at +0x28 points to, takes
  * entries from the shared count at +0x18 (atomically, from the top) of the
  * list at +0x10 and calls slot 16 of each entry whose int at +0x30 is set
  * with the float at +0x19c of the object the pointer at 0x5938c40 holds
- * (read once), then counts itself out through the int at +0x20. The classes
- * are not traced. */
-class Entry0052d3e0 /* derived name */
-{
-  public:
-    virtual void slot0();             /* derived name; not traced */
-    virtual void slot1();             /* derived name; not traced */
-    virtual void slot2();             /* derived name; not traced */
-    virtual void slot3();             /* derived name; not traced */
-    virtual void slot4();             /* derived name; not traced */
-    virtual void slot5();             /* derived name; not traced */
-    virtual void slot6();             /* derived name; not traced */
-    virtual void slot7();             /* derived name; not traced */
-    virtual void slot8();             /* derived name; not traced */
-    virtual void slot9();             /* derived name; not traced */
-    virtual void slot10();            /* derived name; not traced */
-    virtual void slot11();            /* derived name; not traced */
-    virtual void slot12();            /* derived name; not traced */
-    virtual void slot13();            /* derived name; not traced */
-    virtual void slot14();            /* derived name; not traced */
-    virtual void slot15();            /* derived name; not traced */
-    virtual void slot16(float value); /* derived name */
-
-    u8 unknown8[0x28];
-    int unknown30; /* +0x30 */
-};
-
-struct List0052d3e0 {        /* derived name */
-    Entry0052d3e0 **entries; /* +0x0 */
-};
-
-struct Work0052d3e0 { /* derived name */
-    u8 unknown0[0x10];
-    List0052d3e0 *list; /* +0x10 */
-    int *remaining;     /* +0x18 */
-    int *finished;      /* +0x20 */
-    int *started;       /* +0x28 */
-};
-
+ * (read once), then counts itself out through the int at +0x20
+ * (tlg_game_object0052de90.h). */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x19c];
     float unknown19c; /* +0x19c */

@@ -1,19 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_children0045b950.h"
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_component0045b950.h"
 #include "tlg_game_joints0148a5e0.h"
 
 extern const Name D_57d548c; /* derived name: the joint's name */
 extern const Name D_57d52a0; /* derived name: the key of a child's record */
 extern const Name D_57d5490; /* derived name: the record's name looked for */
-
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    Name name; /* +0x58 */
-};
-
-Record002a45c0 *FUN_002a45c0(Object016b85e0 *node, const Name *key,
-                             int unknown2); /* derived name */
 
 /* derived name: the child of the joint the name at 0x57d548c names whose
  * record under the key at 0x57d52a0 carries the name at 0x57d5490, or null */
@@ -31,8 +24,8 @@ Object016b85e0 *FUN_0045b950(const Component0045b950 *component) /* derived name
                 for (ChildIterator0045b950<Joint0148a5e0> child(joint); !child.done();
                      child.next()) {
                     Object016b85e0 *node = child.get();
-                    const Record002a45c0 *record = FUN_002a45c0(node, &D_57d52a0, 0);
-                    if (record && record->name == D_57d5490)
+                    const Component00503fb0 *record = FUN_002a45c0(node, &D_57d52a0, 0);
+                    if (record && record->name58 == D_57d5490)
                         return node;
                 }
             }

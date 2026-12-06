@@ -36,14 +36,13 @@ void FUN_00503fb0_rest(Object016b85e0 *node,
                        Component00503fb0 *component); /* derived name: the rest, not traced */
 
 // NONMATCHING: not written beyond the lambdas. The first lambda's body
-// (0x5065f0): the base keeps the component index an int sign-extended at
-// each use (`movsxd`), where this build widens it (the parked IndVarSimplify
-// class of 0xf501a0); the rest not compared beyond it. The second's call
-// slot (0x506830) searches with component(), the drop's address formed from
-// the node again (`lock dec dword ptr [r12+0x30]`). The first's call slot (0x5065e0) compiles
-// equal but stays with its holder file: its tail call reaches the unclaimed
-// body, which the layout cannot place. FUN_00503fb0_rest stands for the code that
-// follows, which uses the node and the component apart.
+// (0x5065f0) walks the children from a begin and an end taken once (`lea
+// rax, [r14+rax*8]` kept at rbp-0x40 at 0x506724), each held by a reference
+// made from its pointer (the raise in line behind the null test, 0x506733).
+// The second's call slot (0x506830) searches with component(), the drop's
+// address formed from the node again (`lock dec dword ptr [r12+0x30]`).
+// FUN_00503fb0_rest stands for the code that follows, which uses the node
+// and the component apart.
 void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
 {
     Object016b85e0 *node = owner->node;
@@ -57,9 +56,10 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
                     return node;
             }
             Object016b85e0 *found = 0;
-            for (Ref00503fb0<Object016b85e0> *child = node->children;
-                 child != node->children + node->childCount; ++child) {
-                Ref00503fb0<Object016b85e0> held(*child);
+            for (Ref00503fb0<Object016b85e0> *child = node->children,
+                                             *end = child + node->childCount;
+                 child != end; ++child) {
+                Ref00503fb0<Object016b85e0> held(child->get());
                 found = find(held.get());
                 if (found)
                     break;

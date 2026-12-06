@@ -1,31 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b2930.h"
 
 /* derived names: slot 22 of the vtable at 0x16a8430 (stored by FUN_002f9860
  * and FUN_002fed80; no row): it runs the base class's version FUN_00a8fdd0
  * (a slot of the vtables 0x16a9790, 0x16a9c68 and 0x16b29f0), which rebuilds
  * the 0x420-byte tables at +0x158 and +0x160, then adds one more entry to
  * the table at +0x160: a new object of the class whose vtable is at 0x16b2898
- * (config/vtables.derived.base.txt) under the key D_5828fc0. FUN_00c1c2a0 is
- * the table's add (the key, then the entry). The key is read before the
+ * (config/vtables.derived.base.txt) under the type D_5828fc0. FUN_00c1c2a0 is
+ * the table's add (the type, then the entry). The type is read before the
  * allocation, the table pointer before the test: both are the call's
  * arguments in their order. */
-struct Object00c1c2a0; /* derived name */
-
-/* derived names: an entry of the table. The base's int at +0x8 starts at 0
- * and is stored before the derived class's vtable (the base's constructor
- * runs first; FUN_00a8fdd0 builds its two entries, 0x16b2898 and 0x16b6bf8,
- * the same way). Neither destructor is traced. */
-class Entry00c1c2a0 /* derived name */
-{
-  public:
-    Entry00c1c2a0() : unknown8(0) {}
-
-    virtual ~Entry00c1c2a0() {}
-
-  private:
-    int unknown8; /* +0x8 */
-};
 
 /* derived names: the entry of 0x18 bytes whose vtable is at 0x16b2898; its
  * field at +0x10 is not set by the constructor. Its destructor is empty and
@@ -46,23 +31,59 @@ class Object016b2898 : public Entry00c1c2a0 /* derived name */
     void *unknown10; /* +0x10 */
 };
 
-struct Object00311c20 /* derived name */
+/* derived names: the entry of 0x18 bytes whose vtable is at 0x16b6be8 (made
+ * by FUN_00a8fdd0 only): slots 0 and 1 folded onto 0x1af750 and 0x21a00 as
+ * Object016b2898's, slot 2 0x69a0, slot 3 FUN_00b75950 (leaf_00b75950.cpp,
+ * a free function there); its destructor is empty and out of line, so this
+ * file emits the vtable */
+class Object016b6be8 : public Entry00c1c2a0 /* derived name */
 {
-    u8 unknown0[0x160];
-    Object00c1c2a0 *table160; /* +0x160 */
+  public:
+    virtual ~Object016b6be8();
+    virtual void slot2(); /* derived name; 0x69a0, not traced */
+    virtual void slot3(); /* derived name; FUN_00b75950, not traced */
+
+  private:
+    void *unknown10; /* +0x10 */
 };
 
-extern u64 D_5828fc0; /* derived name: the entry's key */
+struct Object00311c20 /* derived name */
+{
+    u8 unknown0[0x158];
+    Table00c1c0e0 *table158; /* +0x158 */
+    Table00c1c0e0 *table160; /* +0x160 */
+};
 
-void FUN_00a8fdd0(Object00311c20 *self);                                 /* derived name */
-void FUN_00c1c2a0(Object00c1c2a0 *table, u64 key, Entry00c1c2a0 *entry); /* derived name */
+extern Type00503fb0 *D_5828fa8; /* derived name: the first entry's type at +0x158 */
+extern Type00503fb0 *D_5828f68; /* derived name: the second's (leaf_00b75960.cpp) */
+extern Type00503fb0 *D_5828fc0; /* derived name: the entry's type */
+
+void FUN_00a8fdd0(Object00311c20 *self); /* derived name */
 
 Object016b2898::~Object016b2898() {}
+
+Object016b6be8::~Object016b6be8() {}
+
+/* derived names: the base class's slot 22 (Object016b2930's, typed here with
+ * the two tables): each table deleted and made again, the first one given an
+ * entry of each of the two classes above under their types (the table read
+ * again for the second) */
+void FUN_00a8fdd0(Object00311c20 *self)
+{
+    delete self->table158;
+    self->table158 = 0;
+    self->table158 = new Table00c1c0e0;
+    FUN_00c1c2a0(self->table158, D_5828fa8, new Object016b2898);
+    FUN_00c1c2a0(self->table158, D_5828f68, new Object016b6be8);
+    delete self->table160;
+    self->table160 = 0;
+    self->table160 = new Table00c1c0e0;
+}
 
 void FUN_00311c20(Object00311c20 *self) /* derived name */
 {
     FUN_00a8fdd0(self);
-    Object00c1c2a0 *table = self->table160;
+    Table00c1c0e0 *table = self->table160;
     if (table != 0)
         FUN_00c1c2a0(table, D_5828fc0, new Object016b2898);
 }

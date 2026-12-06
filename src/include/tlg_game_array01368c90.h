@@ -7,6 +7,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
 /* derived names: one record of the array below, 0x48 bytes: an array of
@@ -46,17 +47,22 @@ class Array01368c90 /* derived name */
 };
 
 /* derived names: a member whose destructor is out of line (0x21e350, its
- * row named for it, D15; six callers): it empties itself (FUN_0021f190),
- * clears its count at +0x10, gives its block at +0x8 back through a
- * reallocation to no capacity (+0x14) and releases what is left. 0x60
- * bytes are its room in both classes; its fields are not traced here. */
+ * row named for it, D15; six callers; leaf_0021e350.cpp): it empties
+ * itself (FUN_0021f190), then empties its array at +0x8 and gives the block
+ * back (clear(), then the array's destructor). 0x60 bytes are its room in
+ * both classes. FUN_0021f190 tests the pointer at +0x0 and walks a grid of
+ * blocks at +0x20 whose three sizes are at +0x50, +0x54 and +0x58. */
 class Object0021e350 /* derived name */
 {
   public:
     ~Object0021e350();
 
   private:
-    u8 unknown0[0x60];
+    void *unknown0; /* +0x0 */
+    /* +0x8: elements of 16 bytes aligned to 16 (the reallocation's
+     * alignment, `mov ecx, 0x10` at 0x21e395); not traced */
+    Array05943280<Float4A> unknown8;
+    u8 unknown20[0x40];
 };
 
 #endif

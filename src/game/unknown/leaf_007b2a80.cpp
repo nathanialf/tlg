@@ -1,9 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016adf60.h"
 
-/* derived name: not traced; reads the reference at +0xe8 (0x7b2c11) */
-void FUN_007b2c00(Object016adf60 *self);
-
 // NONMATCHING: _ZN14Object016adf60C1ERK4Name (0x7b2850): the two x axes at +0x8c and +0x9c: the
 // base stores each as one 16-byte integer vector (`mov eax, 0x3f800000; vmovd xmm2, eax`, the
 // copies of FLOAT4_X vectorized at the unit stage, then folded by the link) and +0x84/+0x88 as one

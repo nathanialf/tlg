@@ -408,6 +408,34 @@ struct Object05938c40_38_38 : Object016b9108 {};
 
 struct Object05938c40_38_50 : Object016b9108 {};
 
+/* derived names: a game command, its name first, in the list of its bucket
+ * (+0x18), and what runs it (slot 2 given the command's whole text,
+ * returning nonzero when it was run) */
+class Command05938c40 /* derived name */
+{
+  public:
+    virtual void slot0();                 /* derived name; not traced */
+    virtual void slot1();                 /* derived name; not traced */
+    virtual int run(const char *command); /* derived name */
+};
+
+struct CommandEntry05938c40 { /* derived name */
+    const char *name;
+    u8 unknown8[0x10];
+    CommandEntry05938c40 *next; /* +0x18 */
+};
+
+/* derived names: the game's commands, 64 buckets by the name's lookup3
+ * hash (FUN_013a2c70 finds one), the count at +0x208 */
+struct Commands05938c40 { /* derived name */
+    u8 unknown0[0x8];
+    CommandEntry05938c40 *buckets[64]; /* +0x8 */
+    int count;                         /* +0x208 */
+};
+
+/* derived name: the command of a name, false without one */
+int FUN_013a2c70(Commands05938c40 *commands, const char *name, Command05938c40 **command);
+
 /* derived names: what the game holds at +0x38 */
 struct Object05938c40_38 { /* derived name */
     u8 unknown0[0x20];
@@ -440,7 +468,9 @@ struct Object05938c40 { /* derived name */
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
     u8 unknown190[0xc];
     int unknown19c; /* +0x19c: what FUN_007a9800 gives its two commands of kind 6 */
-    u8 unknown1a0[0xdb8];
+    u8 unknown1a0[0xd90];
+    Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
+    u8 unknownf38[0x20];
     Chunks05938c40 *chunks; /* +0xf58 */
     u8 unknownf60[0x20];
     int unknownf80; /* +0xf80: set to 1 by FUN_00afcf70 */

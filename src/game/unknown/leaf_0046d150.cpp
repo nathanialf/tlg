@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
@@ -11,18 +12,9 @@
  * that name, or null; returns 1. A soldier's subtype is its own name at
  * +0x39c, else the name at +0x58 of the record FUN_002a45c0 finds for the
  * key at 0x57d5304 in its entity, else the name at 0x57d4f60. */
-class Entity0046d150 : public Object016b9108 /* derived name */
-{
-};
-
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    Name name; /* +0x58 */
-};
-
 struct Soldier0046d150 { /* derived name */
     u8 unknown0[0x28];
-    Entity0046d150 *entity; /* +0x28 */
+    Object016b85e0 *entity; /* +0x28 */
     u8 unknown30[0x36c];
     Name subtype; /* +0x39c */
 };
@@ -46,23 +38,20 @@ extern Object057c9390 *D_57c9390;
 extern const Name D_57d5304; /* derived name: the key of a soldier's subtype record */
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
-Record002a45c0 *FUN_002a45c0(Entity0046d150 *entity, const Name *key,
-                             int unknown2); /* derived name */
-
 /* derived name: the soldier's subtype */
 static inline const Name &subtypeOf(const Soldier0046d150 *soldier)
 {
     if (soldier->subtype.index != 0)
         return soldier->subtype;
-    const Record002a45c0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
-    return record ? record->name : D_57d4f60;
+    const Component00503fb0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
+    return record ? record->name58 : D_57d4f60;
 }
 
 int FUN_0046d150(lua_State *state) /* derived name */
 {
     const Name subtype = nameArgument(state, 1);
     const Array05943280<Soldier0046d150 *> &soldiers = D_57c9390->unknown38->unknown900->soldiers;
-    Entity0046d150 *entity = 0;
+    Object016b85e0 *entity = 0;
     for (Soldier0046d150 *soldier : soldiers) {
         if (subtypeOf(soldier) == subtype) {
             entity = soldier->entity;

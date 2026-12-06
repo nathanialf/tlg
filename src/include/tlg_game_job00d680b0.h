@@ -34,9 +34,15 @@
 struct Group00d680b0 { /* derived name */
     u8 unknown0[0x18];
     int references; /* +0x18 */
-    u32 id1c;       /* +0x1c */
-    u32 id20;       /* +0x20 */
+    u32 id1c;       /* +0x1c: 1 when the group's record is made (0xd69ec5) */
+    u32 id20;       /* +0x20: -1 when made, its index when taken (0xd6a7bc) */
 };
+
+/* Open: the base reads +0x20 before +0x1c in every reader of the pair
+ * (0xcb3c00's attach, 0xd67e42, 0xd6c4c3); built from attach() below the
+ * code generator glues the two loads of one base in offset order (+0x1c
+ * first). No reader re-reads an id (each is loaded once and used), so the
+ * ids are not volatile and the order of the two loads is not yet found. */
 
 /* derived names: the base of the tasks a job holds at +0x30: a vptr (an
  * empty virtual destructor in every vtable seen) and the group's ids at +0x8,
@@ -67,6 +73,14 @@ struct JobDescriptor00d680b0 { /* derived name */
         this->flags = flags;
     }
 
+    /* a function given its own task class */
+    template <class Task>
+    JobDescriptor00d680b0(void (*function)(Task *task), u32 flags)
+        : flags(flags), group(0), unknown18(0)
+    {
+        this->function = reinterpret_cast<JobFunction00d680b0>(function);
+    }
+
     JobFunction00d680b0 function; /* +0x0 */
     u32 flags;                    /* +0x8 */
     Group00d680b0 *group;         /* +0x10 */
@@ -90,7 +104,7 @@ class Job00d680b0 /* derived name */
     /* the group's ids put in the task built in the room */
     void attach(JobTask00d680b0 *built) /* derived name */
     {
-        built->group = group ? u64(group->id1c) << 32 | group->id20 : 0;
+        built->group = group ? group->id20 | u64(group->id1c) << 32 : 0;
     }
 
     /* the creator's reference dropped; at the last the job goes to the

@@ -5,10 +5,20 @@
 #include "tlg_sndx_ngs2.h"
 #include "tlg_types.h"
 
+/* derived names: a voice of the runtime's submixer rack */
+struct Mixer00ec8e90 { /* derived name */
+    u8 unknown0[0x8];
+    u16 index; /* +0x8: its place in the rack */
+    u8 unknowna[0x12];
+    u32 flags; /* +0x1c */
+};
+
 /* derived names: a node of a tree of eight children, counted at +0x4c */
 struct Node00eccf50 { /* derived name */
     u32 id;           /* +0x0: the report's "bussId" */
-    u8 unknown4[0x44];
+    u8 unknown4[0x4];
+    Ngs2Handle00ecc780 *voice; /* +0x8: the voice FUN_00ecd060 patches to, when it has one */
+    u8 unknown10[0x38];
     /* +0x48; volatile: the count of its users, which other threads change
      * (FUN_00ecc880 reads it again for its report after the test: 0xecc908,
      * 0xecc920) */
@@ -17,7 +27,7 @@ struct Node00eccf50 { /* derived name */
      * it again for its report after the test: 0xed1971, 0xed1976) */
     volatile s32 references;
     Node00eccf50 *children[8]; /* +0x50 */
-    u8 unknown90[0x8];
+    Mixer00ec8e90 *mixer;      /* +0x90: its submixer, when it has one */
 };
 
 /* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
@@ -28,7 +38,10 @@ struct Runtime00ecc880 { /* derived name */
     Ngs2Handle00ecc780 *rack70;       /* +0x70: the rack whose voice 0 takes it */
     Ngs2Handle00ecc780 *voiceRack;    /* +0x78: the rack FUN_00ecc640's voices are in */
     Ngs2Handle00ecc780 *submixerRack; /* +0x80: the rack FUN_00ec8e90's are in */
-    u8 unknown88[0x20];
+    u8 unknown88[0x8];
+    u32 count90; /* +0x90: rack68's voices from 1 on, the first group */
+    u32 count94; /* +0x94: the second group, after the first */
+    u8 unknown98[0x10];
     Node00eccf50 nodes[128]; /* +0xa8: node 0 is not given out */
 };
 
@@ -241,14 +254,7 @@ void FUN_00ecc640(Voice00ecc640 *voice, int mode) /* derived name */
 
 extern const char D_15c21c2[]; /* "Unknown submixer event type (%d)\n" */
 
-/* derived names: a voice of the runtime's submixer rack and what drives it */
-struct Mixer00ec8e90 { /* derived name */
-    u8 unknown0[0x8];
-    u16 index; /* +0x8: its place in the rack */
-    u8 unknowna[0x12];
-    u32 flags; /* +0x1c */
-};
-
+/* derived names: what drives a submixer's voice */
 struct Submixer00ec8e90 { /* derived name */
     Mixer00ec8e90 *mixer; /* +0x0 */
     u8 unknown8[0xf8];
@@ -404,4 +410,114 @@ void FUN_00ed1740(Group00ed1740 *group, u32 kind) /* derived name */
         sceNgs2VoiceControl(target, &parameter.header);
     }
     FUN_00ed13a0(0.0f);
+}
+
+/* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
+struct Ngs2LevelParam00ecd060 { /* derived name */
+    Ngs2ParamHead00ecc780 header;
+    u32 port;    /* +0x8 */
+    float level; /* +0xc */
+};
+
+/* derived name: a voice's port patched to `target` (the block of id 5) */
+static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
+                                  Ngs2Handle00ecc780 *target) /* derived name */
+{
+    Ngs2PatchParam00ed1740 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 5;
+    parameter.unknown8 = port;
+    parameter.voice = target;
+    parameter.unknownc = 0;
+    sceNgs2VoiceControl(voice, &parameter.header);
+}
+
+/* derived name: voice `place` of a rack */
+static inline Ngs2Handle00ecc780 *sndxRackVoice(Ngs2Handle00ecc780 *rack,
+                                                u32 place) /* derived name */
+{
+    Ngs2Handle00ecc780 *voice;
+    sceNgs2RackGetVoiceHandle(rack, place, &voice);
+    return voice;
+}
+
+/* derived name: a voice's port patched to the voice of node `index` and given `level`: node 0
+ * is voice 0 of the rack at +0x70 (not when `unknown` is set), a node with a submixer is the
+ * submixer's voice, nodes 100 to 103, 110 to 113, 120 and 121 without a voice of their own are
+ * voices of the rack at +0x68 (the first group's, the second's, then the two after them) */
+// NONMATCHING: 546 bytes for 572, three compiles. The values are the base's (the handle out of a
+// call read back from its slot, every other target in a register). Left: the layout: the base
+// falls through into the default arm (index 0, a submixer's voice, the node's own) and jumps to the
+// table (`jbe`), with the level's spill in each arm, and builds the patch block in each of four
+// predecessors (target 0, a node's voice, a call's, the default's) with only +0xc stored in the
+// shared tail; the build lays the table out first. An if-chain does not form the switch.
+void FUN_00ecd060(Ngs2Handle00ecc780 *voice, u32 port, u32 index, int unknown,
+                  float level) /* derived name */
+{
+    if (index >= kNodes)
+        return;
+    if (index == 0 && unknown != 0)
+        return;
+    Ngs2Handle00ecc780 *target;
+    bool patch = true;
+    switch (index) {
+    case 100:
+    case 101:
+    case 102:
+    case 103:
+        target = D_5a8dfa0->nodes[index].voice;
+        if (!target) {
+            const u32 place = index - 99;
+            if (place <= D_5a8dfa0->count90)
+                target = sndxRackVoice(D_5a8dfa0->rack68, place);
+            else
+                target = 0;
+        }
+        break;
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+        target = D_5a8dfa0->nodes[index].voice;
+        if (!target) {
+            const u32 place = index - 109;
+            if (place <= D_5a8dfa0->count94)
+                target = sndxRackVoice(D_5a8dfa0->rack68, place + D_5a8dfa0->count90);
+            else
+                target = 0;
+        }
+        break;
+    case 120:
+        target = D_5a8dfa0->nodes[index].voice;
+        if (!target)
+            target = sndxRackVoice(D_5a8dfa0->rack68, D_5a8dfa0->count90 + D_5a8dfa0->count94 + 1);
+        break;
+    case 121:
+        target = D_5a8dfa0->nodes[index].voice;
+        if (!target)
+            target = sndxRackVoice(D_5a8dfa0->rack68, D_5a8dfa0->count90 + D_5a8dfa0->count94 + 2);
+        break;
+    default:
+        if (index == 0) {
+            target = D_5a8dfa0->rack70;
+        } else if (Mixer00ec8e90 *mixer = D_5a8dfa0->nodes[index].mixer) {
+            Ngs2Handle00ecc780 *handle;
+            if (sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, mixer->index, &handle) < 0)
+                patch = false;
+            target = handle;
+        } else {
+            target = D_5a8dfa0->nodes[index].voice;
+        }
+        break;
+    }
+    if (patch)
+        sndxVoicePatch(voice, port, target);
+    Ngs2LevelParam00ecd060 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 2;
+    parameter.port = port;
+    parameter.level = level;
+    sceNgs2VoiceControl(voice, &parameter.header);
 }

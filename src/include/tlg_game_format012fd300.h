@@ -20,4 +20,8 @@ struct Format012fd300 /* derived name */
  * for a kind above 60 (leaf_012fd390.cpp) */
 unsigned FUN_012fd390(const Format012fd300 *format);
 
+/* derived name: 16 for the kinds 0x23 to 0x29, 8 for 0x3b and 0x3c, else 1
+ * (leaf_012fd360.cpp) */
+unsigned FUN_012fd360(const Format012fd300 *format);
+
 #endif

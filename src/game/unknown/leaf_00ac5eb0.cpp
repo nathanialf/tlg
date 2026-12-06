@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_component002a45c0.h"
 #include "tlg_game_name.h"
 
 /* derived names: slot 7 of a soldier AI mode, slot 7 of the vtable at
@@ -9,16 +10,9 @@
  * for the key at 0x57d5304 in its entity, else the name at 0x57d4f60), hands
  * the subtype's index to FUN_004bc570 with 2 and 0, the subtype worked out
  * again. The types are not traced beyond these fields. */
-struct Entity00ac5eb0; /* derived name */
-
-struct Record002a45c0 { /* derived name */
-    u8 unknown0[0x58];
-    Name name; /* +0x58 */
-};
-
 struct Soldier00ac5eb0 { /* derived name */
     u8 unknown0[0x28];
-    Entity00ac5eb0 *entity; /* +0x28 */
+    Object016b85e0 *entity; /* +0x28 */
     u8 unknown30[0x36c];
     Name subtype; /* +0x39c */
     u8 unknown3a0[0xfb];
@@ -38,8 +32,6 @@ struct Mode00ac5eb0 { /* derived name */
 extern const Name D_57d5304; /* derived name: the key of a soldier's subtype record */
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
-Record002a45c0 *FUN_002a45c0(Entity00ac5eb0 *entity, const Name *key,
-                             int unknown2);                 /* derived name */
 void FUN_004bc570(unsigned soldier, int state, bool force); /* derived name */
 
 /* derived name: the soldier's subtype */
@@ -47,8 +39,8 @@ static inline const Name &subtypeOf(const Soldier00ac5eb0 *soldier)
 {
     if (soldier->subtype.index != 0)
         return soldier->subtype;
-    const Record002a45c0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
-    return record ? record->name : D_57d4f60;
+    const Component00503fb0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
+    return record ? record->name58 : D_57d4f60;
 }
 
 // NONMATCHING: the second subtype's select: the build keeps the fallback's

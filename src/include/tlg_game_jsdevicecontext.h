@@ -10,6 +10,7 @@
 #ifndef TLG_GAME_JSDEVICECONTEXT_H
 #define TLG_GAME_JSDEVICECONTEXT_H
 
+#include "tlg_libc.h"
 #include "tlg_types.h"
 
 #include "tlg_game_commandbuffer.h"
@@ -283,7 +284,22 @@ class JsDeviceContext : public Object0130acb0
 
     void setUnknown980(void *value)
     {
-        unknown980 = value;
+        unknown980[0] = value;
+    }
+
+    /* derived names: the first four pointers at +0x980 set and all of them
+     * cleared (FUN_00bb24d0's draw: four stores, then a memset of 0x400) */
+    void setUnknown980(void *first, void *second, void *third, void *fourth)
+    {
+        unknown980[0] = first;
+        unknown980[1] = second;
+        unknown980[2] = third;
+        unknown980[3] = fourth;
+    }
+
+    void clearUnknown980()
+    {
+        memset(unknown980, 0, sizeof(unknown980));
     }
 
     void setUnknown4698(JsUnknown *value)
@@ -328,8 +344,8 @@ class JsDeviceContext : public Object0130acb0
     /* derived names, each array from the method that fills it */
     JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x500 */
     u8 unknown578[0x980 - 0x578];
-    void *unknown980; /* +0x980 */
-    u8 unknown988[0x1980 - 0x988];
+    void *unknown980[0x80]; /* +0x980 */
+    u8 unknownd80[0x1980 - 0xd80];
     JsShaderResourceView
         *m_shaderResources[JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x1980 */
     u8 unknown1d80[0x2000 - 0x1d80];

@@ -74,6 +74,7 @@ void FUN_00f02010(Slot00f02010 *slot) /* derived name */
 // base tests 2 (je), then 1 (jne, case 1 falling through), then 0 last (`test ecx, ecx; jne`), the build 0, 1, 2
 // (the if chain becomes one switch; SelectionDAGBuilder lowerWorkItem orders three clusters by weight, equal
 // here, so by value); the case bodies' places and the padding follow (round 1138B)
+// a switch with its cases written 2, 1, 0 compiles to the same 90/123 (round 1144B)
 int FUN_00f01e00(Thread05a8e0f8 *thread) /* derived name */
 {
     /* volatile: the count FUN_00f02560 raises, as read (tlg_sndx_lock.h) */

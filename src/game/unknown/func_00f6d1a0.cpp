@@ -97,3 +97,70 @@ void FUN_013d5a70(Object016d3b18 *self) /* derived name */
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
+
+/* derived name: the work slot 4 of each class derived from Object016ca148
+ * hands its two constants to (leaf_00f66e00.cpp) */
+void FUN_00f67000(Object016ca148 *self, int, u64); /* derived name */
+
+/* derived names: the fade's target entry of a joint, its position (+0x50)
+ * and rotation (+0x60) computed from the model's pose on first use, the
+ * entry's int at +0x90 set (func_00fba4b0.cpp's joint() in this unit) */
+static inline FadeTargetEntry013d2490 &joint(Object016d3ad0 *fade, const int &i) /* derived name */
+{
+    FadeTarget013d2490 *target = fade->owner->target;
+    FadeTargetEntry013d2490 &entry = target->entries[i];
+    if (!entry.unknown90) {
+        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        const int index = target->unknown28[i];
+        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        entry.unknown90 = 1;
+    }
+    return entry;
+}
+
+/* derived names: the classes over Object016ca148 whose slot 4 (the key
+ * function) does more than hand its constants over: each takes the record of
+ * its kind from the table at +0x128 (a static record of zeros and VECTOR_W
+ * when there is none) and sets the rotation of the fade's fifth entry's
+ * second frame from it, relative to the joint of the fifth target entry's
+ * parent */
+class Object016bf670 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* FUN_00f691a0 */
+// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles): the loop is the base's (an
+// unsigned counter through at(int): the index sign-extended and scaled each pass, no pointer induction);
+// left: (1) the static's three zero words stored one by one in the base, the first two merged into a
+// qword here (MergeConsecutiveStores takes a run of one memory type: are the three ints of different
+// types?); (2) the record's copy: the base moves +0x0 and +0x10 with `vmovaps` and the last 12 bytes as a
+// dword and a qword (a member-wise copy whose second group of 0x1c bytes is one memcpy: the member at
+// +0x0 a type with a user copy constructor, the rotation and the ints trivially copied), here the
+// rotation goes as four dwords (Float4A's user copy constructor)
+void Object016bf670::slot4()
+{
+    FUN_00f67000(this, 0, 4);
+    const Record00f691a0 *found = 0;
+    for (unsigned i = 0; i < entries128.size(); ++i) {
+        if (entries128.at(i).kind == 4) {
+            found = &entries128.at(i).record;
+            break;
+        }
+    }
+    if (!found) {
+        static const Record00f691a0 D_5ace970;
+        found = &D_5ace970;
+    }
+    const Record00f691a0 record = *found;
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[4].parent);
+    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
+                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    Float4A rotation;
+    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    reinterpret_cast<Float4A &>(entries.at(4).unknown20.unknown10) = rotation;
+    entries.at(4).unknown40 |= 4;
+    unknown6c = 1;
+}

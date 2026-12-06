@@ -60,6 +60,7 @@ void FUN_00e81bd0(HashedString *string, lua_State *state, int argument); /* deri
  * entry's reference, inlined in the array destructors FUN_00a660b0 and on. */
 struct String01331840; /* tlg_game_string01331840.h */
 struct Text004a6d50;   /* tlg_game_string01331840.h */
+struct String01342e50; /* tlg_game_string01342e50.h */
 
 class Name /* derived name */
 {
@@ -86,6 +87,8 @@ class Name /* derived name */
      * (0x823a79: `mov [rbp-0x1040], ebx`, ebx cleared before the test) */
     explicit Name(const String01331840 &text);
     explicit Name(const Text004a6d50 &text); /* the same for a text of 0x80 bytes (0x489cad) */
+    explicit Name(
+        const String01342e50 &text); /* and of 0x100 bytes (0x858662), tlg_game_string01342e50.h */
 
     /* the empty name, index 0, which release() leaves alone (a file's name
      * cleared by its initializer before its destructor is registered:

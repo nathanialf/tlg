@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_table01352a50.h"
+#include "tlg_game_object01388080.h"
 
 /* derived names: a list of counted nodes linked at +0x28 and +0x30 of
  * each node, its head at +0x8, with an array of plain values at +0x18 and
@@ -10,15 +11,25 @@
  * under the lock). Only the destructor's part is modelled: the array's
  * block given back. */
 struct List013ac000 { /* derived name */
+
+    /* empty: the head cleared with the array's block, the array's heap the
+     * calling thread's (0xca7505 to 0xca7554) */
+    List013ac000() : unknown0(), unknown30(0), lock34(0) {}
+
     u8 unknown0[0x18];
-    Array05943280<void *> values18; /* +0x18 */
+    Array002e2940<void *> values18; /* +0x18: an int of its own at +0x2c */
     int unknown30;                  /* +0x30 */
     int lock34;                     /* +0x34 */
 };
 
 struct List013ac4f0 { /* derived name */
+
+    /* empty: the head cleared with the array's block, the array's heap the
+     * calling thread's (0xca7505 to 0xca7554) */
+    List013ac4f0() : unknown0(), unknown30(0), lock34(0) {}
+
     u8 unknown0[0x18];
-    Array05943280<void *> values18; /* +0x18 */
+    Array002e2940<void *> values18; /* +0x18: an int of its own at +0x2c */
     int unknown30;                  /* +0x30 */
     int lock34;                     /* +0x34 */
 };
@@ -34,6 +45,7 @@ void FUN_013ac4f0(List013ac4f0 *self); /* derived name */
 class Object00ca7660 /* derived name */
 {
   public:
+    Object00ca7660();
     ~Object00ca7660();
 
     void reset() /* derived name */
@@ -48,6 +60,27 @@ class Object00ca7660 /* derived name */
     List013ac000 list120;    /* +0x120 */
     List013ac4f0 list158;    /* +0x158 */
 };
+
+/* derived name: the command "modifier" (the object at 0x17ac7c0, its
+ * vtable 0x16d7610) added to the game's commands unless one of that name is
+ * there (FUN_00c521e0 adds one) */
+extern Command05938c40 D_17ac7c0;
+
+void FUN_00c521e0(Commands05938c40 *commands, const char *name,
+                  Command05938c40 *command); /* derived name; not traced */
+
+/* derived name: empty, and the command "modifier" registered */
+// NONMATCHING: 3/73 single-unit, 21/73 in a mini with leaf_0139e0d0.cpp (currentHeapIndex), 357 bytes
+// for 395: the table's bucket count and entry size merged into one 8-byte store (the base: two dwords),
+// the first list's tail and the second list's head one memset (the base: three dwords, then the head
+// and the block as one 32-byte store, the count and capacity as a qword); the game's pointer reloaded
+// for the second call where the base keeps it in rbx
+Object00ca7660::Object00ca7660()
+{
+    Command05938c40 *found = 0;
+    if (!FUN_013a2c70(D_5938c40->commands, "modifier", &found))
+        FUN_00c521e0(D_5938c40->commands, "modifier", &D_17ac7c0);
+}
 
 Object00ca7660::~Object00ca7660()
 {

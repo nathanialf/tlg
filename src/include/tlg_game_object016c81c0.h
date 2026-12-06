@@ -20,6 +20,9 @@
 
 #include "tlg_game_object013bb3f0.h"
 
+class Object016c81c0;
+extern __thread Object016c81c0 *D_16dc0b8; /* derived name: the calling thread's current one */
+
 /* derived names: the class whose vtable is at 0x16c81c0
  * (config/vtables.derived.base.txt, stored by its constructor 0xd68470 and
  * its destructor 0xd687e0), derived from Object016b9108 (0xd68470 first
@@ -37,6 +40,12 @@ class Object016c81c0 : public Object016b9108 /* derived name */
     Object016c81c0(const Name &name, u32 colour, int group, int id);
     virtual ~Object016c81c0(); /* 0xd687e0 */
 
+    /* 0xd6b600: made the calling thread's current one in mode 3; with flag
+     * 2 of +0x84, a spin until one count is left while the mode stays 3,
+     * else the wait for the count to reach zero (the destructor's first
+     * part) */
+    void enter(); /* derived name */
+
   private:
     u8 unknown24[0x4];
     /* +0x28, +0x40: arrays of counted references with their locks (the
@@ -50,7 +59,8 @@ class Object016c81c0 : public Object016b9108 /* derived name */
      * the compare, `mov eax, [rbx+0x80]; cmp eax, 3`, where a plain int is
      * compared in memory) */
     volatile int mode;
-    u32 unknown84[5]; /* +0x84: cleared by the constructor, read by no function written yet */
+    u32 flags84;      /* +0x84: cleared by the constructor; flag 2 read by enter() */
+    u32 unknown88[4]; /* +0x88: cleared by the constructor */
 };
 
 /* derived names: the classes on Object016c81c0 that its creators build, each

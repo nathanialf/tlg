@@ -48,3 +48,24 @@ void FUN_002359b0(Owner002359b0 *owner, Object002359b0 *object, const Pair002359
         owner->unknown52c = 1;
     }
 }
+
+/* derived name: the target of an object of kind 8 or 2 (as FUN_002359b0
+ * finds it) has its state made 0 and the owner's +0x52c cleared */
+// NONMATCHING: mini (with func_00503fb0.cpp) 316 bytes against 322: FUN_002359b0's residual, the
+// two kinds' tests made a switch that tests 2 first.
+void FUN_00230ed0(Owner002359b0 *owner, Object002359b0 *object) /* derived name */
+{
+    if (!object)
+        return;
+    Target002359b0 *target;
+    if (object->kind == 8)
+        target = Object016aad98::cast(object)->target();
+    else if (object->kind == 2)
+        target = Object016a8430::cast(object)->target().get();
+    else
+        return;
+    if (target) {
+        target->state = 0;
+        owner->unknown52c = 0;
+    }
+}
