@@ -20,7 +20,10 @@ class Object016b85e0;
 class Joint0148a5e0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0x1c];
+    u8 unknown24[0x14];
+    /* +0x38: the joint's parent, a scene node (tlg_game_object016b85e0.h's
+     * parent; FUN_00c139d0 looks its name up among the model's joints) */
+    Object016b85e0 *parent;
     /* +0x40, +0x48: the joint's children and their count, the scene node's
      * layout (tlg_game_object016b85e0.h; FUN_0045b950 walks them) */
     Ref00503fb0<Object016b85e0> *children;

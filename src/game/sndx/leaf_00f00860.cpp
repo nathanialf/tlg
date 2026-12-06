@@ -21,11 +21,16 @@ struct Request00f01cb0 { /* derived name */
     void *unknown18;     /* +0x18 */
 };
 
-/* derived names: an entry of a stream's second ring, 48 bytes */
+/* derived names: an entry of a stream's ring of marks, 48 bytes, filled in
+ * by FUN_00f00950: set, then the values it is given */
 struct Mark00f01930 { /* derived name */
-    u8 unknown0[0x18];
-    u64 unknown18; /* +0x18 */
-    u8 unknown20[0x10];
+    u8 set;           /* +0x0: 1 once filled in */
+    u8 unknown1;      /* +0x1 */
+    u64 unknown8;     /* +0x8 */
+    u64 unknown10;    /* +0x10 */
+    u64 unknown18;    /* +0x18: the place it marks */
+    u64 unknown20;    /* +0x20 */
+    u64 unknown28;    /* +0x28 */
 };
 
 /* derived names: a stream with a lock word at +0x18 (sndxSpinLock's): a ring
@@ -58,9 +63,10 @@ struct Object00f00860 { /* derived name */
     u8 requestRead;      /* +0xab: the request read */
     u32 requestOffset;   /* +0xac: the place in the request read */
     Mark00f01930 *marks; /* +0xb0 */
-    u8 active;           /* +0xb8 */
-    u8 unknownb9[0x2];
-    u8 mark; /* +0xbb: the mark FUN_00f01930 compares */
+    u8 markCount;        /* +0xb8: the marks held */
+    u8 unknownb9;
+    u8 markWrite; /* +0xba: the mark filled in next */
+    u8 mark;      /* +0xbb: the mark FUN_00f01930 compares */
     u8 unknownbc[0x4];
     u64 unknownc0; /* +0xc0 */
 
@@ -206,6 +212,38 @@ u32 FUN_00f01cb0(Object00f00860 *object, u64 count) /* derived name */
     return taken;
 }
 
+/* derived name: a mark put in the stream's ring under its lock when the
+ * ring has room and the place is not 0, then FUN_00f01270 run */
+// NONMATCHING: 381 bytes for 397, 74/100: the base tests the ring's room (its two loads and the
+// settings' after the lock, the canary's GOT reloaded with them in rbx, the object in r14) before
+// the place; the build tests the place first and sinks the loads after it (object in rbx, the
+// canary's pointer kept in r14). With the place written first the spills move ahead of the null
+// test (worse). Three compiles
+void FUN_00f00950(Object00f00860 *object, u64 unknown8, u64 unknown10, u64 place, int unknown1,
+                  u64 unknown20, u64 unknown28) /* derived name */
+{
+    if (!object)
+        return;
+    sndxSpinLock(&object->lock);
+    const u32 size = D_5a8e0e0->markRingSize;
+    const u8 count = object->markCount;
+    if (count < size && place) {
+        const u8 index = object->markWrite;
+        Mark00f01930 *mark = &object->marks[index];
+        mark->set = 1;
+        mark->unknown1 = unknown1;
+        mark->unknown8 = unknown8;
+        mark->unknown10 = unknown10;
+        mark->unknown18 = place;
+        mark->unknown20 = unknown20;
+        mark->unknown28 = unknown28;
+        object->markWrite = (index + 1) % size;
+        object->markCount = count + 1;
+        FUN_00f01270(object);
+    }
+    sndxSpinUnlock(&object->lock);
+}
+
 /* derived name: what FUN_00f01b30 fills in (0x40 bytes): the stream as its
  * reader finds it some bytes ahead of the read place */
 struct State00f00ae0 { /* derived name */
@@ -225,7 +263,7 @@ static inline bool finished(const Object00f00860 *object, u64 count) /* derived 
 {
     if (count)
         return false;
-    if (object->active)
+    if (object->markCount)
         return false;
     return object->unknown3a != 0;
 }
@@ -233,7 +271,7 @@ static inline bool finished(const Object00f00860 *object, u64 count) /* derived 
 /* derived name: the stream's state `ahead` bytes past its read place: the
  * blocks walked from the read place on locals, the run readable there (cut
  * to the request read's end), the request read; FUN_00f01270 run while the
- * stream is active */
+ * stream holds marks */
 // NONMATCHING: 377 bytes for 377, 99/121, blocks and order equal but the zeros of the two joins:
 // the base clears the room before the request's +0x18 in the short arm and holds the request
 // offset's zero (edx) across the request test, the build the +0x18's (esi); the loop keeps the
@@ -289,7 +327,7 @@ void FUN_00f01b30(Object00f00860 *object, u32 ahead, State00f00ae0 *state) /* de
         state->unknown30 = unknown30;
         state->unknown38 = unknown38;
     }
-    if (object->active)
+    if (object->markCount)
         FUN_00f01270(object);
 }
 
@@ -337,7 +375,7 @@ int FUN_00f00ae0(Object00f00860 *object, u64 *value) /* derived name */
 
 /* derived name: up to `count` taken off what the object has queued, under
  * its lock: FUN_00f01cb0 told the room there is then, when there is any,
- * and FUN_00f01270 run while the object is active */
+ * and FUN_00f01270 run while the object holds marks */
 void FUN_00f00cf0(Object00f00860 *object, u64 count) /* derived name */
 {
     if (!object)
@@ -348,7 +386,39 @@ void FUN_00f00cf0(Object00f00860 *object, u64 count) /* derived name */
     object->queued = queued - taken;
     if (object->capacity > object->queued)
         FUN_00f01cb0(object, object->capacity - object->queued);
-    if (object->active)
+    if (object->markCount)
         FUN_00f01270(object);
+    sndxSpinUnlock(&object->lock);
+}
+
+void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00f170d0.cpp) */
+
+/* derived name: up to `count` bytes read out of the stream into
+ * `destination` under its lock, a run at a time: the state at the bytes
+ * read so far (FUN_00f01b30), its run copied and taken off what is queued
+ * as FUN_00f00cf0 takes it; no run left ends it */
+// NONMATCHING: 434 bytes for 434, 108/114, scheduling only: the base clears the lock's count of
+// tries (`mov dword [rbp-0x70], 0`) before the lock's address and the two spills (object at
+// -0x88, the lock's address at -0x90), the build after them. Two compiles
+void FUN_00f00e10(Object00f00860 *object, u8 *destination, u64 count) /* derived name */
+{
+    if (!object)
+        return;
+    sndxSpinLock(&object->lock);
+    for (u32 done = 0; done < count;) {
+        State00f00ae0 state;
+        FUN_00f01b30(object, done, &state);
+        const u32 step = smaller(state.room, count - done);
+        if (!step)
+            break;
+        FUN_00ed1a40(destination + done, state.data, step);
+        const u64 queued = object->queued;
+        object->queued = queued - smaller(step, queued);
+        if (object->capacity > object->queued)
+            FUN_00f01cb0(object, object->capacity - object->queued);
+        if (object->markCount)
+            FUN_00f01270(object);
+        done += step;
+    }
     sndxSpinUnlock(&object->lock);
 }

@@ -25,11 +25,11 @@ class Object013c96e0 : public Object016b7670 /* derived name */
     void releaseResources(); /* derived name */
 
   private:
-    Shared00901550 *shared20;   /* +0x20 */
-    Shared00901550 *shared28;   /* +0x28 */
+    JsUnknown *shared20;        /* +0x20 */
+    JsUnknown *shared28;        /* +0x28 */
     void *unknown30;            /* +0x30 */
-    Shared00901550 *shared38;   /* +0x38 */
-    Shared00901550 *shared40;   /* +0x40 */
+    JsUnknown *shared38;        /* +0x38 */
+    JsUnknown *shared40;        /* +0x40 */
     void *unknown48;            /* +0x48 */
     Counted00bd7e30 *counted50; /* +0x50 */
     Counted00bd7e30 *counted58; /* +0x58 */

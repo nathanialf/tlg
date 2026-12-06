@@ -7,7 +7,7 @@
  * numbers "a,b" as FUN_004ad530 does, without setting the bool and without
  * its test for the empty name (the entry of index 0 read: `mov eax, [rdi+0x14];
  * shl rax, 5` with no `test`). Class and method unknown. */
-void FUN_004ad750(Object004ad600 *self, Target004ad600 *target) /* derived name */
+void FUN_004ad750(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
     const char *string = D_17ac870[self->unknown14.index].string0;
     if (string && *string) {

@@ -10,11 +10,11 @@ void FUN_009694b0(Object009690d0 *self, Value009690d0 *value, int index) /* deri
 {
     Target009690d0 *target = self->target;
     if (target) {
-        if (index < target->slots230.count) {
+        if (index < target->slots230.size()) {
             if (value)
-                target->slots230.slots[index].set(value);
+                target->slots230.at(index).set(value);
             else
-                target->slots230.slots[index].set(target->default78);
+                target->slots230.at(index).set(target->default78);
         }
         self->unknown70 = index != 0 || value != 0;
     }

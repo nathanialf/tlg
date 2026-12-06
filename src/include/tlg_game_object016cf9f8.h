@@ -12,6 +12,7 @@
 #include "tlg_game_array.h"
 #include "tlg_simd.h"
 #include "tlg_libc.h"
+#include "tlg_game_ranges013989c0.h"
 
 /* One of the 64-byte records the object at +0x20 keeps: the index lists of
  * its variants, the one at the holder's +0x10 chosen (FUN_01399e90: `lea
@@ -117,8 +118,9 @@ struct Entry016cf9f8 /* derived name */
 struct Table016cf9f8 /* derived name */
 {
     u8 unknown0[0x10];
-    const Entry016cf9f8 *source; /* +0x10: the entries FUN_01399a00 copies from */
-    Entry016cf9f8 *entries;      /* +0x18 */
+    Entry016cf9f8
+        *source; /* +0x10: the entries FUN_01399a00 copies from, FUN_01399c60 draws into */
+    Entry016cf9f8 *entries; /* +0x18 */
 };
 
 /* A 64-byte element of the output's array at +0x28. */
@@ -177,7 +179,9 @@ class Base016cf9f8_38 /* derived name */
 class Base016cf9f8_40 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01398030, not traced */
+    /* Overridden by slot 14 of the primary vtable (FUN_01399c60), its
+     * thunk FUN_01398030. */
+    virtual void scatter(); /* derived name */
 };
 
 class Base016cf9f8_48 /* derived name */
@@ -223,11 +227,16 @@ class Object016cf9f8 /* derived name */
     void FUN_01398150(Output016cf9f8 *output, int, int record);
     /* Slot 16 of the primary vtable (its pointer at 0x16cfa88). */
     void FUN_013981d0(float *buffer, int, int record);
+    /* Slot 14 of the primary vtable (its pointer at 0x16cfa78). */
+    void scatter(); /* derived name */
 
   private:
     u8 unknown60[4];
     unsigned offset; /* +0x64: where the records FUN_013981d0 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */
+    u8 unknown6c[0x48];
+    Range013989c0 first;  /* +0xb4: the range of the entries' first point (FUN_01399c60) */
+    Range013989c0 second; /* +0xc4: the range of their second point */
 };
 
 /* derived names: slot 9 of the vtable at 0x16cf9f8: when the table has its

@@ -21,7 +21,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_record01373de0.h"
 
-struct Object0581f4b8; /* derived name: the object FUN_008db510 takes */
+class Object016b02e0; /* derived name: the object FUN_008db510 takes */
 
 /* derived names: one registered state, 0x34 bytes, named by the Name at
  * +0x18 (MSC_HasState and MSC_GetIncludeCurrentState look one up by it);
@@ -89,7 +89,7 @@ class Object016b0448 /* derived name */
     virtual ~Object016b0448();
 
     /* +0x8: given to FUN_008db510 when MSC_SetFlagGameover sets the flag */
-    Object0581f4b8 *unknown8;
+    Object016b02e0 *unknown8;
     Name previousStage;      /* +0x10 */
     Name currentStage;       /* +0x14 */
     Name previousState;      /* +0x18 */

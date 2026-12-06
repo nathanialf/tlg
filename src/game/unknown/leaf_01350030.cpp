@@ -2,19 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived names: the member at +0x10, 0x410 bytes, not traced */
-struct Member0134fb80 { /* derived name */
-    u8 unknown0[0x410];
-};
-
-void FUN_0134fb80(Member0134fb80 *member); /* derived name */
-
-/* derived names: a block of the chain at +0x420, the next one at +0x1008 */
-struct Chunk01350030 { /* derived name */
-    u8 unknown0[0x1008];
-    Chunk01350030 *next; /* +0x1008 */
-};
+#include "tlg_game_table0134fb80.h"
 
 /* derived names: the class whose vtable is at 0x16cabc8
  * (config/vtables.derived.base.txt; made by FUN_002212a0): a member at

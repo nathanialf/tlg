@@ -7,25 +7,35 @@
  * cleared, the objects at +0x1b8 deleted), then, when the flag at +0x1e8 is
  * set, the manager's count at +0xc4 lowered (and FUN_004aebc0 called) if
  * it is not zero, and the flag cleared */
-void FUN_004ac8d0(Target004ad600 *self) /* derived name */
+inline void Object016a9fe8::slot8()
 {
-    FUN_004ab640(self);
-    int count = self->unknown1d0.size();
+    FUN_004ab640(this);
+    int count = unknown1d0.size();
     for (int i = 0; i < count; i++)
-        self->unknown1d0[i] = 0;
-    self->unknown1d0.removeAll();
-    count = self->unknown1b8.size();
+        unknown1d0[i] = 0;
+    unknown1d0.removeAll();
+    count = unknown1b8.size();
     for (int i = 0; i < count; i++) {
-        delete self->unknown1b8[i];
-        self->unknown1b8[i] = 0;
+        delete unknown1b8[i];
+        unknown1b8[i] = 0;
     }
-    self->unknown1b8.removeAll();
-    if (self->unknown1e8) {
+    unknown1b8.removeAll();
+    if (unknown1e8) {
         Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
         if (manager->unknownC4) {
             --manager->unknownC4;
             FUN_004aebc0(manager);
         }
-        self->unknown1e8 = false;
+        unknown1e8 = false;
     }
+}
+
+/* derived names: the complete destructor (FUN_004aafd0; FUN_004ab770, slot
+ * 1, the deleting one): slot 8 run on the object (inlined: the vptr just
+ * stored names it), then the members released, last first, and the base's
+ * destructor inlined (its vptr store, then the two names). The destructor
+ * is the class's key function, so this file emits the vtable. */
+Object016a9fe8::~Object016a9fe8()
+{
+    slot8();
 }

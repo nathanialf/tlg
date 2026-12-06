@@ -69,7 +69,7 @@ void FUN_00bdae10(Object016b7840 *texture, Asset00dfa570 *asset); /* derived nam
  * the default image and no data takes the renderer's default texture
  * (format 0x57) and gives the default image its size; any other is loaded
  * into a new texture (called by FUN_00df9f50) */
-Shared00901550 *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
+JsUnknown *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
 {
     if (!asset)
         return 0;

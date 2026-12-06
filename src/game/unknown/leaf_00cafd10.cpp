@@ -10,13 +10,13 @@
  * the other fields are not traced */
 struct OwnedB0016b8f60 {
     u8 unknown0[0x60];
-    SharedRef00901550<Shared00901550> shared60; /* +0x60 */
+    SharedRef00901550<JsUnknown> shared60; /* +0x60 */
     u8 unknown68[0x10];
-    SharedRef00901550<Shared00901550> shared78; /* +0x78 */
+    SharedRef00901550<JsUnknown> shared78; /* +0x78 */
     u8 unknown80[0x10];
-    SharedRef00901550<Shared00901550> shared90; /* +0x90 */
+    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
     u8 unknown98[0x10];
-    SharedRef00901550<Shared00901550> sharedA8; /* +0xa8 */
+    SharedRef00901550<JsUnknown> sharedA8; /* +0xa8 */
 };
 
 /* derived names: a list of blocks the class below owns at +0x100 and

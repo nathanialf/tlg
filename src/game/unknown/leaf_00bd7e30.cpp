@@ -13,17 +13,17 @@ class Object00bd7e30 /* derived name */
 
   private:
     u8 unknown0[0x1150];
-    SharedRef00901550<Shared00901550> shared1150; /* +0x1150 */
+    SharedRef00901550<JsUnknown> shared1150; /* +0x1150 */
     u8 unknown1158[0x8];
-    Counted00bd7e30 *counted1160;                 /* +0x1160 */
-    Counted00bd7e30 *counted1168;                 /* +0x1168 */
-    Counted00bd7e30 *counted1170;                 /* +0x1170 */
-    Counted00bd7e30 *counted1178;                 /* +0x1178 */
-    SharedRef00901550<Shared00901550> shared1180; /* +0x1180 */
-    SharedRef00901550<Shared00901550> shared1188; /* +0x1188 */
-    SharedRef00901550<Shared00901550> shared1190; /* +0x1190 */
-    SharedRef00901550<Shared00901550> shared1198; /* +0x1198 */
-    SharedRef00901550<Shared00901550> shared11a0; /* +0x11a0 */
+    Counted00bd7e30 *counted1160;            /* +0x1160 */
+    Counted00bd7e30 *counted1168;            /* +0x1168 */
+    Counted00bd7e30 *counted1170;            /* +0x1170 */
+    Counted00bd7e30 *counted1178;            /* +0x1178 */
+    SharedRef00901550<JsUnknown> shared1180; /* +0x1180 */
+    SharedRef00901550<JsUnknown> shared1188; /* +0x1188 */
+    SharedRef00901550<JsUnknown> shared1190; /* +0x1190 */
+    SharedRef00901550<JsUnknown> shared1198; /* +0x1198 */
+    SharedRef00901550<JsUnknown> shared11a0; /* +0x11a0 */
 };
 
 /* FUN_00bd7e30: the references dropped in the base's order, +0x1178 first,

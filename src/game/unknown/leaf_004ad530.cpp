@@ -7,7 +7,7 @@
  * +0x1a8, then reads self's name as two numbers "a,b": the first, where one
  * is read, into +0x1ac, and after a comma the second into +0x1b0. Class and
  * method unknown. */
-void FUN_004ad530(Object004ad600 *self, Target004ad600 *target) /* derived name */
+void FUN_004ad530(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
     target->unknown1a8 = true;
     if (self->unknown14.index != 0) {

@@ -11,18 +11,18 @@ class Object00e983b0 /* derived name */
     void releaseShared(); /* derived name */
 
   private:
-    SharedRef00901550<Shared00901550> shared0;  /* +0x0 */
-    SharedRef00901550<Shared00901550> shared8;  /* +0x8 */
-    SharedRef00901550<Shared00901550> shared10; /* +0x10 */
-    SharedRef00901550<Shared00901550> shared18; /* +0x18 */
-    SharedRef00901550<Shared00901550> shared20; /* +0x20 */
-    SharedRef00901550<Shared00901550> shared28; /* +0x28 */
-    SharedRef00901550<Shared00901550> shared30; /* +0x30 */
-    SharedRef00901550<Shared00901550> shared38; /* +0x38 */
-    SharedRef00901550<Shared00901550> shared40; /* +0x40 */
-    SharedRef00901550<Shared00901550> shared48; /* +0x48 */
-    SharedRef00901550<Shared00901550> shared50; /* +0x50 */
-    SharedRef00901550<Shared00901550> shared58; /* +0x58 */
+    SharedRef00901550<JsUnknown> shared0;  /* +0x0 */
+    SharedRef00901550<JsUnknown> shared8;  /* +0x8 */
+    SharedRef00901550<JsUnknown> shared10; /* +0x10 */
+    SharedRef00901550<JsUnknown> shared18; /* +0x18 */
+    SharedRef00901550<JsUnknown> shared20; /* +0x20 */
+    SharedRef00901550<JsUnknown> shared28; /* +0x28 */
+    SharedRef00901550<JsUnknown> shared30; /* +0x30 */
+    SharedRef00901550<JsUnknown> shared38; /* +0x38 */
+    SharedRef00901550<JsUnknown> shared40; /* +0x40 */
+    SharedRef00901550<JsUnknown> shared48; /* +0x48 */
+    SharedRef00901550<JsUnknown> shared50; /* +0x50 */
+    SharedRef00901550<JsUnknown> shared58; /* +0x58 */
     u8 unknown60[0x8];
 };
 

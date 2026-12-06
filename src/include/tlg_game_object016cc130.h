@@ -15,8 +15,10 @@
 /* derived names: the class whose vtable is at 0x16cc130
  * (config/vtables.derived.base.txt, stored by its creators), derived from
  * Object016b9108: its slots 2 to 4 are the base's; slot 5 is a virtual of
- * its own (0x42d0 here, a body the classes below replace: FUN_0086bb20,
- * FUN_0086ec00, FUN_00b0ec20), not declared yet. Its constructor is inlined
+ * its own (0x42d0 here, `return 0`, a body the classes below replace:
+ * FUN_0086bb20, FUN_0086ec00, FUN_00b0ec20, FUN_00869ec0), an int over
+ * a pointer to the argument (FUN_00b0ec20 reads a direction from its
+ * floats at +0x20..+0x28). Its constructor is inlined
  * in the creators of the classes below (0x86ba2d, 0x86ea5d, 0xb0eb4d): the
  * vptr, 0 at +0x24 and the block and count of the first array in one
  * 16-byte store, then that array's capacity, owner and lock, then the
@@ -44,12 +46,28 @@
  * That is a decision about the link stage, not about this header, so the
  * destructors stay declared here, each a key function (leaf_01370c30.cpp,
  * leaf_0138fd60.cpp), until it is taken. */
+struct Argument016cc130; /* derived name */
+
 class Object016cc130 : public Object016b9108 /* derived name */
 {
   public:
     Object016cc130(const Name &name) : Object016b9108(name), unknown24(0) {}
 
     virtual ~Object016cc130();
+
+    /* slot 5, 0x42d0's `return 0` here */
+    virtual int slot5(Argument016cc130 *argument); /* derived name */
+
+    /* +0x24: bits 0 and 1 read by FUN_00869ec0 */
+    int flags() const /* derived name */
+    {
+        return unknown24;
+    }
+
+    Array01343a80<Ref00503fb0<Object016b9108>> &references() /* derived name */
+    {
+        return references28;
+    }
 
   private:
     int unknown24;                                           /* +0x24: 0 from the constructor */

@@ -92,6 +92,13 @@ FileHandle00e5b7e0 *Object00e5b7e0::slot3(const char *path, int mode)
     return handle;
 }
 
+/* the file at the path deleted; nothing for no path */
+void Object00e5b7e0::slot5(const char *path)
+{
+    if (path)
+        remove(path);
+}
+
 long Object00e5b7e0::slot7(FileHandle00e5b7e0 *handle)
 {
     FILE *file = handle->file;

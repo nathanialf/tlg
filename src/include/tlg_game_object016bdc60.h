@@ -72,6 +72,9 @@ class Object016bdc60 /* derived name */
     int FUN_00e5f050(const char *name, int flags) const;
     int FUN_00e5f270(const char *name) const;
     void FUN_00e5f730(const Name &variant);
+    /* slot 29 (leaf_00e5f590.cpp): each archive of D_179ed60 not tried yet
+     * mounted at the mount point when its chunk is present */
+    void FUN_00e5f590();
 
   private:
     /* The directory, its first 62 characters, then the name lower-cased

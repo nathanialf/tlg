@@ -12,29 +12,29 @@
  * buckets (+0x48) lacks, with its function (FUN_004acf60). */
 
 struct Object004ad600; /* derived name */
-struct Target004ad600; /* derived name */
+class Object016a9fe8;  /* derived name */
 
-typedef void (*Handler004acae0)(Object004ad600 *self, Target004ad600 *target); /* derived name */
+typedef void (*Handler004acae0)(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
 
 /* leaf_004ad5f0.cpp types this handler from its own body (it reads only its
  * second argument), so the table takes it through the handler type */
 struct Object004ad5f0;                            /* derived name */
 void FUN_004ad5f0(void *, Object004ad5f0 *owner); /* derived name */
 
-void FUN_004ad190(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad230(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad2f0(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad3b0(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad470(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad530(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad600(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad610(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad630(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad650(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad670(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad690(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad6b0(Object004ad600 *self, Target004ad600 *target); /* derived name */
-void FUN_004ad750(Object004ad600 *self, Target004ad600 *target); /* derived name */
+void FUN_004ad190(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad230(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad2f0(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad3b0(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad470(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad530(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad600(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad610(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad630(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad650(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad670(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad690(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad6b0(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
+void FUN_004ad750(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
 
 extern const char D_156e8eb[18];
 extern const char D_156e8fd[19];

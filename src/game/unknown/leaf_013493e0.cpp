@@ -9,11 +9,11 @@
  * index (appended at the count, FUN_01344a20), 2 appends it, 3 appends it
  * unless an element equals it. An index outside the array changes nothing.
  * FUN_01348360 and FUN_013a6f60 call it. */
-// NONMATCHING: 67/241 single-file, 882 bytes against 876 (round 755E: add and clear(size) over Names are calls,
-// tlg_game_array.h's end; the count read once at the top). The base keeps the count's load in the entry block
-// before the range check (`mov eax, [r15+8]; cmp edx, 6; mov r12d, eax; ja`), addUnique's slot index in r12 from
-// that copy; the build's load is sunk into the jump table's block (MachineSink: no use on the default edge).
-// insert and addUnique are inlined in both
+// NONMATCHING: 153/239 single-unit at 876 bytes (round 1058S: the append-if-absent written contains() + push()
+// keeps the entry's count for the slot, cookbook 22740, and the count's load stays in the entry block). Left:
+// insert's byte count, which the base works out before the count is raised (`shl r12d, 2` before `mov [r15+8],
+// eax`); tlg_game_array.h's insert written that way (its only user is this function) gave 237/239 in a probe,
+// the header restored: the last two are the block's load (`mov rax, [r15]`) before the table's lea in insert's copy.
 void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
                   int index) /* derived name */
 {
@@ -43,7 +43,8 @@ void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
         names->add(name);
         break;
     case 3:
-        names->addUnique(name);
+        if (!names->contains(name))
+            names->push(name);
         break;
     }
 }

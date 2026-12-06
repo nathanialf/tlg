@@ -44,7 +44,10 @@ class JsUnknown
      * returned read again after the decrement (as the device's release).
      * Relaxed: where the object's type is known (0x130a930) the vptr stored
      * before the decrement is forwarded past it and slot 2 called directly
-     * (the only direct call of 0x130af40 in the base) */
+     * (the only direct call of 0x130af40 in the base). Where the type is
+     * not known the holders' release is the same (FUN_00901550: `lock xadd
+     * qword [rdi+8]`, slot 2, then `mov rax, [r14]` after the call at
+     * 0x901597) */
     long Release()
     {
         if (__atomic_fetch_sub(&m_referenceCount, 1, __ATOMIC_RELAXED) == 1)

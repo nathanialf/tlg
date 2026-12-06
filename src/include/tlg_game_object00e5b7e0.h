@@ -69,7 +69,7 @@ class Object00e5b7e0 /* derived name */
     virtual void *slot2(const char *path, u32 *size);              /* derived name */
     virtual FileHandle00e5b7e0 *slot3(const char *path, int mode); /* derived name */
     virtual void slot4(FileHandle00e5b7e0 *handle);                /* derived name */
-    virtual void slot5();                                          /* derived name; not traced */
+    virtual void slot5(const char *path);                          /* derived name */
     virtual void slot6();                                          /* derived name; not traced */
     virtual long slot7(FileHandle00e5b7e0 *handle);                /* derived name */
     virtual long slot8(const char *path);                          /* derived name */

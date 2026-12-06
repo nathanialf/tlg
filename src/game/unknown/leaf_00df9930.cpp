@@ -18,7 +18,7 @@ struct BufferDesc012ff2f0 { /* derived name */
 };
 
 int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 Shared00901550 **buffer); /* derived name */
+                 JsUnknown **buffer); /* derived name */
 
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
@@ -40,10 +40,10 @@ struct Owner00df9930 { /* derived name */
     u32 width;         /* +0x0 */
     u32 height;        /* +0x4 */
     u8 unknown8[0x20];
-    Object00bc3b10 *targets;                     /* +0x28 */
-    float size[2];                               /* +0x30 */
-    float inverseSize[2];                        /* +0x38 */
-    SharedRef00901550<Shared00901550> constants; /* +0x40 */
+    Object00bc3b10 *targets;                /* +0x28 */
+    float size[2];                          /* +0x30 */
+    float inverseSize[2];                   /* +0x38 */
+    SharedRef00901550<JsUnknown> constants; /* +0x40 */
 };
 
 /* derived name: the owner's targets made again at a size (called at

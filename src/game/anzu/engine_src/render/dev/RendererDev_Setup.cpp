@@ -27,11 +27,11 @@ struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
     Device012ff2f0 *device; /* +0x2c8 */
     u8 unknown2d0[0x4038 - 0x2d0];
-    u32 targetWidth;                /* +0x4038 */
-    u32 targetHeight;               /* +0x403c */
-    Texture01307080 *targetTexture; /* +0x4040 */
-    View0131f910 *targetView;       /* +0x4048 */
-    View013217d0 *targetResource;   /* +0x4050 */
+    u32 targetWidth;                      /* +0x4038 */
+    u32 targetHeight;                     /* +0x403c */
+    Texture01307080 *targetTexture;       /* +0x4040 */
+    View0131f910 *targetView;             /* +0x4048 */
+    JsShaderResourceView *targetResource; /* +0x4050 */
 };
 
 /* derived name: the target made again at a size (called at 0xba96a4 and

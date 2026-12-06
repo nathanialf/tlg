@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
 /* derived names: the reader of a script argument as an object, as
@@ -22,14 +23,14 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Record057c9390_38_900 { /* derived name */
+struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x1e8];
     void *unknown1e8; /* +0x1e8: only tested for null here */
 };
 
 struct Member057c9390_38 { /* derived name */
     u8 unknown0[0x900];
-    Record057c9390_38_900 *unknown900;
+    Member057c9390_38_900 *unknown900;
 };
 
 struct Object057c9390 { /* derived name */
@@ -41,7 +42,7 @@ extern Object057c9390 *D_57c9390;
 extern Type00503fb0 *D_5939080; /* derived name: the object's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_004899a0(Record057c9390_38_900 *self, Object016b9108 *object,
+void FUN_004899a0(Member057c9390_38_900 *self, Object016b85e0 *node,
                   const Name &name); /* derived name */
 
 /* derived name: a script C function: the record at +0x900 of the global's
@@ -58,16 +59,21 @@ static inline Object016b9108 *objectArgument(lua_State *state) /* derived name *
     return object;
 }
 
-// NONMATCHING: single-unit: the type walk is kindOf's (func_00503fb0.cpp, in line only at
-// the link: the found object selected after the walk, `test sil, sil; cmovne`), and the
-// Name's index is kept in ebx across FUN_004899a0 in the base (the callee's attributes from
-// the module, FUN_0046fb90's class; FUN_004899a0 is not written)
+// NONMATCHING: single-unit: derivesFrom (func_00503fb0.cpp) is in line only at the link.
+// A probe with leaf_004899a0.cpp and func_00503fb0.cpp, round 1049S: 413 bytes for 412. The
+// frame is the base's (0x38: the reader at -0x50 shared with the string, the object at -0x58
+// shared with the Name, the guard at -0x30); written with isA the walk is the base's (a not-found
+// flag, `test sil, sil; cmovne`). Left: the base forms the address of the state's top once at
+// entry (`lea r12, [rbx+0x48]`) and pushes the result through it (`mov rax, [r12]` ... `mov
+// [r12], rax`), the state in rbx and the guard's pointer in r15; the build addresses
+// `[r15+0x48]` at the push, the guard's pointer in r12.
 int FUN_0046ad70(lua_State *state) /* derived name */
 {
     const bool set = D_57c9390->unknown38->unknown900->unknown1e8 != 0;
     if (argumentCount(state) > 0) {
         Object016b9108 *object = objectArgument(state);
-        Object016b9108 *typed = object ? kindOf(object, D_5939080) : 0;
+        Object016b85e0 *typed =
+            object && isA(object, D_5939080) ? static_cast<Object016b85e0 *>(object) : 0;
         HashedString string;
         FUN_00e81bd0(&string, state, 2);
         Name name(string);

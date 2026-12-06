@@ -534,10 +534,14 @@ class Base016cd098_0 /* derived name */
     u8 unknown8[8];
 };
 
+struct Object009690d0; /* tlg_game_object009690d0.h */
+
 class Base016cd098_20 /* derived name */
 {
   public:
-    virtual void slot0() = 0; /* derived name; not traced */
+    /* the slots of the object's target filled (FUN_00969e90 in
+     * Object0096a0a0) */
+    virtual int slot0(Object009690d0 *object) = 0; /* derived name */
 };
 
 class Object016cd098 /* derived name */

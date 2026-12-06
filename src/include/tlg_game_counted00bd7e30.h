@@ -16,7 +16,7 @@ class Counted00bd7e30 /* derived name */
   public:
     virtual ~Counted00bd7e30();
 
-    void release() /* derived name */
+    void Release() /* derived name, as JsUnknown's */
     {
         if (--references <= 0)
             delete this;

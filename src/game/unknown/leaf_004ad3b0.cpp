@@ -7,11 +7,11 @@
  * +0xf8 is of the type D_57d76f8 points to (or one derived from it): the
  * found object's value at +0x120 (FUN_01352bb0) handed to FUN_004ae010 with
  * the target's object. Class and method unknown. */
-void FUN_004ad3b0(Object004ad600 *self, Target004ad600 *target) /* derived name */
+void FUN_004ad3b0(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
     Object01350fa0 *found = FUN_004ab790(target, self->unknown14);
     if (found) {
-        Object016b9108 *object = target->unknownf8;
+        Object016b9108 *object = target->fires[2].get();
         if (object && object->isKindOf(D_57d76f8)) {
             Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
             Float4A value;

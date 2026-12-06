@@ -125,6 +125,9 @@ class JsComputeContext : public Object0130acb0
     virtual void setRegister215(u32 low, u32 middle, u32 high); /* derived name */
     /* slot 25 (0x13026e0): empty */
     virtual void slot25(); /* derived name */
+    /* slot 27 (0x1496920): room for data in the command buffer behind a NOP
+     * packet, aligned to 1 << alignment bytes; null when there is none */
+    virtual void *allocateEmbedded(u32 sizeInBytes, u32 alignment); /* derived name */
     /* slot 28 (0x1303ce0): a seven-word packet carrying a 64-bit value */
     virtual void slot28(u64 value); /* derived name */
     /* slot 29 (0x16c3900): occlusion queries are not supported here; the

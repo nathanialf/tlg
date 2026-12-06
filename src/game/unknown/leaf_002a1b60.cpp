@@ -1,17 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_object016c7368.h"
+#include "tlg_game_object016a7be0.h"
 #include "tlg_hks_string.h"
 #include "tlg_libc.h"
 
 /* derived names: the script C functions "Ai2CheckPathWidths" (FUN_002a1b60)
  * and "Ai2CutAndExtendPath" (FUN_002a2030), FUN_002212a0's registrations
  * (lea at 0x22278e and 0x2227a4), of the object of the type D_57caf68 points
- * to (Object016c7368's, leaf_00297ae0.cpp), each reading its first
+ * to (Object016a7be0's, leaf_00297ae0.cpp), each reading its first
  * argument as an object through FUN_00c8c290 and the next ones as numbers
  * through FUN_00c8d380 (as leaf_002b6130.cpp's). The C functions' own
  * names are unknown. */
-extern Type00503fb0 *D_57caf68; /* derived name: Object016c7368's type */
+extern Type00503fb0 *D_57caf68; /* derived name: Object016a7be0's type */
 
 /* derived names: the distance along the object's second track (+0x1d8, a
  * level per step of +0x70) from `from` up to the first step inside [from,
@@ -37,7 +37,7 @@ int FUN_002a1b60(lua_State *state) /* derived name */
     FUN_00c8d380(&third, &level);
     if (!object)
         return 0;
-    Object016c7368 *track = object->isKindOf(D_57caf68) ? static_cast<Object016c7368 *>(object) : 0;
+    Object016a7be0 *track = object->isKindOf(D_57caf68) ? static_cast<Object016a7be0 *>(object) : 0;
     if (!(track->flags80 & 8) || track->unknown110 == 0)
         return 0;
     float distance = to - from;
@@ -74,7 +74,7 @@ int FUN_002a2030(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object)
         return 0;
-    Object016c7368 *track = object->isKindOf(D_57caf68) ? static_cast<Object016c7368 *>(object) : 0;
+    Object016a7be0 *track = object->isKindOf(D_57caf68) ? static_cast<Object016a7be0 *>(object) : 0;
     float level = 0.0f;
     float length = 0.0f;
     ArgumentReader00c8c290 first(state, 1);

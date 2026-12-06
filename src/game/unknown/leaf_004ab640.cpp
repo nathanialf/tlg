@@ -23,7 +23,7 @@ extern Object057d74b4 D_57d74b4;
 void FUN_00c63970(Member05938c40_d0 *member, Object057d74b4 *object, Name *name,
                   AtomicRef0045c470<Object016b9108> *reference); /* derived name */
 
-void FUN_004ab640(Target004ad600 *self) /* derived name */
+void FUN_004ab640(Object016a9fe8 *self) /* derived name */
 {
     if (self->reference.get()) {
         FUN_00c63970(D_5938c40->unknownd0, &D_57d74b4, &self->name, &self->reference);

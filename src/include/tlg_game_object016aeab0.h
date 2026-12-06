@@ -7,6 +7,7 @@
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: the objects the class below holds at +0x238 and +0x240:
@@ -17,12 +18,18 @@ class Marked00822740 : public Object016b85e0 /* derived name */
     int flags238; /* +0x238: bit 1 set by FUN_00822740 */
 };
 
+/* derived name: the kind of pool the class below refers to at +0x250;
+ * nothing of it is traced but its base */
+class Pool00822600 : public Object016a76f8 /* derived name */
+{
+};
+
 /* derived names: the class whose vtable is at 0x16aeab0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00822000, where
  * its constructor is inlined, and by its complete destructor 0x822440, its row
  * named for it, D15), derived from Object016b85e0 (the creator calls that
  * class's constructor 0xc55320 first). It holds three counted references, at
- * +0x238, +0x240 and +0x250, released by the destructor in the other order
+ * +0x238, +0x240 and +0x250 (the last a pool's), released by the destructor in the other order
  * before the base's destructor, and an int at +0x248, 3 from the constructor:
  * the creator clears 0x238 to 0x258 in one store (`vmovups [r15+0x238],
  * ymm0`), then stores the 3. 0x260 bytes (`mov edi, 0x260` before operator
@@ -49,6 +56,13 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     }
 
     virtual ~Object016aeab0();
+
+    /* FUN_00822600 (leaf_00822250.cpp): the pool at +0x250 given up
+     * (PoolRef01343090::shutdown()), then the object handed to FUN_00c57220;
+     * called first by the destructor's body (0x822457) and by
+     * Object016c7948's slot 15 on the edge it takes out (0x823bb0) */
+    void FUN_00822600(); /* derived name */
+
     /* slot 10 (FUN_00822740, leaf_00822740.cpp): the two objects marked
      * (bit 1 of their +0x238) when the record the game keeps at
      * 0x57c9390's +0x68 has a current object and the int at +0x24c is set
@@ -66,7 +80,7 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
   private:
     int unknown248; /* +0x248: 3 from the constructor */
     int unknown24c; /* +0x24c: 0 from the constructor; slot 12 (0x822740) tests it */
-    Ref00503fb0<Object016b9108> held250; /* +0x250 */
+    PoolRef01343090<Pool00822600> pool250; /* +0x250 */
 
   protected:
     /* +0x258: set only by the derived classes' constructors; Object016ab0c8's

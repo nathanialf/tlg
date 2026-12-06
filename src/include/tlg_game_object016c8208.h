@@ -11,6 +11,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_game_array.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_object0134f620.h"
 
 /* derived names: what a game thread is started with (FUN_00d004f0 makes
  * it, FUN_00d6db10 runs it): a word cleared when it is made, the thread's
@@ -96,18 +98,63 @@ struct BatchList00d6bce0 { /* derived name */
     }
 };
 
+/* derived names: a queue of values under its own spin lock (the creation
+ * lock's class, tlg_game_creation.h), 0x18 bytes: its block at +0x0, the
+ * read and write positions at +0xc and +0x10, the lock at +0x14. Emptied
+ * under the lock, the read position stepped up to the write one and both
+ * cleared (0xd69404 to 0xd694f9); its destructor gives the block back
+ * (0xd69932). The word at +0x8 and the values' type are not traced. */
+template <class T>
+struct Queue00d693d0 /* derived name */
+{
+    ~Queue00d693d0()
+    {
+        releaseBlock(block);
+    }
+
+    void clear() /* derived name */
+    {
+        lock.lock();
+        while (read != write)
+            ++read;
+        read = 0;
+        write = 0;
+        lock.unlock();
+    }
+
+    T *block;          /* +0x0 */
+    u32 unknown8;      /* +0x8 */
+    u32 read;          /* +0xc */
+    u32 write;         /* +0x10 */
+    Lock059458a4 lock; /* +0x14 */
+};
+
+/* derived names: an element of the array at +0xa0 of Object016c8208, 0x28
+ * bytes (`lea rax, [rax+rax*4]` over 8-byte steps), an array of its own at
+ * +0x0 whose elements have no destructor (its block given back first,
+ * 0xd69b10); the rest is not traced */
+struct Entry00d693d0 /* derived name */
+{
+    Array05943280<u32> values; /* +0x0: the element type is not traced */
+    u8 unknown18[0x10];
+};
+
 class Object016c8208 : public Object016b9108 /* derived name */
 {
   public:
-    virtual ~Object016c8208(); /* 0xd693d0 */
-    virtual void slot5();      /* derived name; not traced */
-    virtual void slot6();      /* derived name; 0xd6a950 */
-    virtual void slot7();      /* derived name; not traced */
-    virtual void slot8();      /* derived name; not traced */
-    virtual void slot9();      /* derived name; 0x13b3a90 */
-    virtual void slot10();     /* derived name; 0xd6a930 */
-    virtual void slot11();     /* derived name; not traced */
-    virtual void slot12();     /* derived name; 0x13b3aa0 */
+    /* 0xd693d0 (leaf_00d693d0.cpp, the class's key function, so that file
+     * emits the vtable): the five queues emptied, the two semaphores
+     * deleted, then the members' destructors, last first, and the root's;
+     * FUN_00d69ca0, slot 1, is the deleting one */
+    virtual ~Object016c8208();
+    virtual void slot5();  /* derived name; not traced */
+    virtual void slot6();  /* derived name; 0xd6a950 */
+    virtual void slot7();  /* derived name; not traced */
+    virtual void slot8();  /* derived name; not traced */
+    virtual void slot9();  /* derived name; 0x13b3a90 */
+    virtual void slot10(); /* derived name; 0xd6a930 */
+    virtual void slot11(); /* derived name; not traced */
+    virtual void slot12(); /* derived name; 0x13b3aa0 */
     /* slot 13 (0xd004f0 in the vtable at 0x16b9d90): a detached thread of
      * the stack size, priority and name made to run the function, its start
      * kept in the array at +0x130; the handle, or 0 when it is not made */
@@ -127,17 +174,27 @@ class Object016c8208 : public Object016b9108 /* derived name */
     virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
 
   protected:
-    u8 unknown24[0x34];
-    BatchList00d6bce0 pending;  /* +0x58 */
-    BatchList00d6bce0 finished; /* +0x68 */
-    u8 unknown78[0x98];
+    Object0134f620 references28; /* +0x28 */
+    Object0134f620 references40; /* +0x40 */
+    BatchList00d6bce0 pending;   /* +0x58 */
+    BatchList00d6bce0 finished;  /* +0x68 */
+    u8 unknown78[0x10];
+    Array05943280<u32> values88;            /* +0x88: the element type is not traced */
+    Array05943280<Entry00d693d0> entriesa0; /* +0xa0 */
+    Queue00d693d0<u32> queueb8;             /* +0xb8 */
+    Queue00d693d0<u32> queued0;             /* +0xd0 */
+    u8 unknowne8[0x28];
     int waits; /* +0x110 */
     /* +0x114: the count of the worker threads started, raised atomically */
     int workers;
     u8 unknown118[0x18];
     Array05943280<ThreadStart00d6db10 *> threads; /* +0x130: the starts of the threads made */
-    u8 unknown148[0x68];
-    SceKernelSema sema; /* +0x1b0 */
+    Queue00d693d0<u32> queue148;                  /* +0x148 */
+    Queue00d693d0<u32> queue160;                  /* +0x160 */
+    Array05943280<u32> values178;                 /* +0x178: the element type is not traced */
+    Queue00d693d0<u32> queue190;                  /* +0x190 */
+    SceKernelSema sema1a8;                        /* +0x1a8: deleted by the destructor */
+    SceKernelSema sema;                           /* +0x1b0 */
 };
 
 #endif

@@ -18,15 +18,15 @@ class Object016b9280 /* derived name */
   private:
     u32 flags; /* +0x8 */
     u8 unknownc[0x64];
-    SharedRef00901550<Shared00901550> shared70; /* +0x70 */
+    SharedRef00901550<JsUnknown> shared70; /* +0x70 */
     u8 unknown78[0x98];
-    SharedRef00901550<Shared00901550> shared110; /* +0x110 */
+    SharedRef00901550<JsUnknown> shared110; /* +0x110 */
     u8 unknown118[0x38];
-    SharedRef00901550<Shared00901550> shared150; /* +0x150 */
+    SharedRef00901550<JsUnknown> shared150; /* +0x150 */
     u8 unknown158[0x58];
-    SharedRef00901550<Shared00901550> shared1b0; /* +0x1b0 */
+    SharedRef00901550<JsUnknown> shared1b0; /* +0x1b0 */
     u8 unknown1b8[0x38];
-    SharedRef00901550<Shared00901550> shared1f0; /* +0x1f0 */
+    SharedRef00901550<JsUnknown> shared1f0; /* +0x1f0 */
     u8 unknown1f8[0x18];
 };
 

@@ -38,13 +38,13 @@ extern Object059455b8 *D_59455b8;
  * the other fields are not traced */
 struct Owned00cadd70 {
     u8 unknown0[0x60];
-    SharedRef00901550<Shared00901550> shared60; /* +0x60 */
+    SharedRef00901550<JsUnknown> shared60; /* +0x60 */
     u8 unknown68[0x10];
-    SharedRef00901550<Shared00901550> shared78; /* +0x78 */
+    SharedRef00901550<JsUnknown> shared78; /* +0x78 */
     u8 unknown80[0x10];
-    SharedRef00901550<Shared00901550> shared90; /* +0x90 */
+    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
     u8 unknown98[0x10];
-    SharedRef00901550<Shared00901550> sharedA8; /* +0xa8 */
+    SharedRef00901550<JsUnknown> sharedA8; /* +0xa8 */
 };
 
 /* derived names: elements of the array at +0x110 with nothing to release

@@ -11,9 +11,9 @@
 struct Record00e580b0 /* derived name */
 {
     u8 unknown0[0x10];
-    SharedRef00901550<Shared00901550> shared10; /* +0x10 */
+    SharedRef00901550<JsUnknown> shared10; /* +0x10 */
     u8 unknown18[0x10];
-    SharedRef00901550<Shared00901550> shared28; /* +0x28 */
+    SharedRef00901550<JsUnknown> shared28; /* +0x28 */
 };
 
 /* derived name: a pointer that owns its object and deletes it when it goes

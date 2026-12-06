@@ -24,9 +24,9 @@ class Object016b0b08 : public Object016b8d40 /* derived name */
 
   private:
     u8 unknown58[0xc8];
-    SharedRef00901550<Shared00901550> shared120; /* +0x120: zero from the creator */
+    SharedRef00901550<JsUnknown> shared120; /* +0x120: zero from the creator */
     u8 unknown128[0x68];
-    SharedRef00901550<Shared00901550> shared190; /* +0x190: zero from the creator */
+    SharedRef00901550<JsUnknown> shared190; /* +0x190: zero from the creator */
     u8 unknown198[0x8];
     Array01343a80<Record01374420> records1a0; /* +0x1a0 */
     u8 unknown1b8[0x20];

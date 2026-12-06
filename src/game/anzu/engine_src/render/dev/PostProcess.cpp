@@ -30,12 +30,12 @@ extern Object05835fb0 *D_5835fb0;
 /* derived names: a texture the GPU draws into and writes (bound as a render
  * target, a shader resource and for unordered access) with its format and
  * its three views */
-struct Target00dfa680 {       /* derived name */
-    unsigned format;          /* +0x0 */
-    Texture01307080 *texture; /* +0x8 */
-    View013217d0 *resource;   /* +0x10 */
-    View01324860 *access;     /* +0x18 */
-    View0131f910 *target;     /* +0x20 */
+struct Target00dfa680 {             /* derived name */
+    unsigned format;                /* +0x0 */
+    Texture01307080 *texture;       /* +0x8 */
+    JsShaderResourceView *resource; /* +0x10 */
+    View01324860 *access;           /* +0x18 */
+    View0131f910 *target;           /* +0x20 */
 };
 
 /* derived name: the target's texture and views made at a size and format
@@ -77,11 +77,11 @@ void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsig
 /* derived names: a 16 by 16 single-float texture the GPU writes (bound as
  * a shader resource and for unordered access), its views and the staging
  * copy the CPU reads */
-struct Readback00dfb510 {     /* derived name */
-    Texture01307080 *texture; /* +0x0 */
-    View013217d0 *resource;   /* +0x8 */
-    View01324860 *access;     /* +0x10 */
-    Texture01307080 *staging; /* +0x18 */
+struct Readback00dfb510 {           /* derived name */
+    Texture01307080 *texture;       /* +0x0 */
+    JsShaderResourceView *resource; /* +0x8 */
+    View01324860 *access;           /* +0x10 */
+    Texture01307080 *staging;       /* +0x18 */
 };
 
 /* derived name: the readback's textures and views made (called at

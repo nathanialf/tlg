@@ -1,25 +1,183 @@
-/* src/include/tlg_game_object016b02e0.h: the class whose vtable is at 0x16b02e0
- * (game region; docs/TARGETS.md). Every name here is derived. */
+/* src/include/tlg_game_object016b02e0.h: the class whose vtable is at 0x16b02e0,
+ * the one object the pointer at 0x581f4b8 holds, the check list's and the
+ * chain hanger gates' (game region; docs/TARGETS.md). Every name here is
+ * derived. */
 #ifndef TLG_GAME_OBJECT016B02E0_H
 #define TLG_GAME_OBJECT016B02E0_H
 
+#include "tlg_types.h"
+#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object01367090.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c81c0.h"
+
+/* derived names: an entry of the log at +0x1d0 of Object016b02e0
+ * ("ClearEGLog" hands each to FUN_008d9110), a counted object (the
+ * destructor drops each reference, `cmp dword [r+8], 0xdeadc0de`); not
+ * traced */
+class Entry008d9110 : public Object016b9108 /* derived name */
+{
+};
+
+/* derived names: the classes of the objects the arrays at +0x168 and
+ * +0x1b0 of Object016b02e0 hold, over the root (not traced): the destructor
+ * tears each array down in line, an instantiation of its own (with one
+ * class for both, the two teardowns are one function, called twice) */
+class Item016b02e0_168 : public Object016b9108 /* derived name */
+{
+};
+
+class Item016b02e0_1b0 : public Object016b9108 /* derived name */
+{
+};
+
+/* derived names: an element of the array at +0xb0 of Object016b02e0, 0xa8
+ * bytes (`imul r13, rbx, 0xa8`): its pair of references at +0x8
+ * (Object01367090's destructor, called) and its names at +0x4 and +0x0
+ * released by the destructor, in that order; the rest is not traced */
+struct Entry016b02e0_b0 { /* derived name */
+    Name name0;           /* +0x0 */
+    Name name4;           /* +0x4 */
+    Object01367090 pair8; /* +0x8 */
+    u8 unknown18[0x90];
+};
+
+/* derived names: an element of the array at +0x250 of Object016b02e0, 16
+ * bytes (`shl rax, 4`): only its reference at +0x8 is released by the
+ * destructor */
+struct Entry016b02e0_250 { /* derived name */
+    u64 unknown0;
+    Ref00503fb0<Object016b9108> reference8; /* +0x8 */
+};
+
+/* derived names: one of the three chain hanger gates of the object the
+ * pointer at 0x5938c40 holds, 0x1c bytes from +0x1f8: its name and the two
+ * ratios the script functions below set */
+struct ChainHangerGate008d69a0 { /* derived name */
+    Name name;
+    float unknown4;    /* +0x4: the rate of a rise toward the target */
+    float unknown8;    /* +0x8: the rate of a fall toward the target */
+    float unknownc;    /* +0xc: the factor's rise per unit of time */
+    float ratioFactor; /* +0x10: "MC_SetChainHangerGate_Ratio_Factor" */
+    float ratioTarget; /* +0x14: "MC_SetChainHangerGate_Ratio_Target" */
+    float ratio;       /* +0x18 */
+
+    /* the ratio moved toward the target by the square of the factor as it
+     * was, times the time and the rate of the direction, never past the
+     * target; the factor raised by its rate times the time, to at most 1 */
+    float update(float time) /* derived name */
+    {
+        const float target = ratioTarget;
+        const float factor = ratioFactor;
+        const float rise = unknown4;
+        const float fall = unknown8;
+        const float raised = factor + time * unknownc;
+        ratioFactor = raised < 1.0f ? raised : 1.0f;
+        float value = ratio;
+        if (target != value) {
+            const float step = factor * factor * time;
+            if (target > value) {
+                value += step * rise;
+                if (value > target)
+                    value = target;
+            } else {
+                value -= step * fall;
+                if (value < target)
+                    value = target;
+            }
+        }
+        ratio = value;
+        return value;
+    }
+};
 
 /* derived names: the class whose vtable is at 0x16b02e0
  * (config/vtables.derived.base.txt, stored by FUN_008d19c0 FUN_008d2560), 0x268 bytes
  * (`mov edi, 0x268` before operator new in its creator FUN_008c2460),
- * derived from Object016c81c0 (its constructor 0x8d19c0 first calls 0xd68470, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
+ * derived from Object016c81c0 (its constructor 0x8d19c0 first calls
+ * 0xd68470, that class's constructor). The one object the pointer at
+ * 0x581f4b8 holds: its destructor FUN_008d2560 (leaf_008d2560.cpp) clears
+ * that pointer. The check list's two sets ("ResetCheckList" swaps them,
+ * FUN_008db510), the one in use at +0xe0 and the one before at +0xe4, each
+ * a list of names (+0xe8, 0x18 bytes apart) and a list of arrays of counted
+ * references (+0x118), every array handed out kept at +0xc8 (FUN_008e08e0);
+ * the log's entries at +0x1d0 ("ClearEGLog", FUN_008d7c30); the chain
+ * hanger gates at +0x1f8. One class over the four views of rounds before
+ * 811D (leaf_008d6720.cpp, leaf_008d7c30.cpp, leaf_008db510.cpp,
+ * leaf_008d5e20.cpp), merged in round 811D as Object0581f4b8 and named
+ * after its vtable in round 1061C (the destructor's fields at the same
+ * offsets). Its constructor is not written; the other fields are traced
+ * where the destructor tears them down. */
 class Object016b02e0 : public Object016c81c0 /* derived name */
 {
   public:
     Object016b02e0(const Name &name); /* 0x8d19c0, its row named after it (D15) */
     virtual ~Object016b02e0();
 
-  private:
-    u8 unknown98[0x1d0];
+    /* the gate a name names, -1 for none */
+    int findGate(const Name &name) const /* derived name */
+    {
+        for (int i = 0; i < 3; ++i)
+            if (gates[i].name == name)
+                return i;
+        return -1;
+    }
+
+    /* the name taken by value (its copy made before the gates are compared:
+     * `lock inc` at 0x8d6a29) */
+    void setRatioFactor(Name name, float value) /* derived name */
+    {
+        const int i = findGate(name);
+        if (i >= 0)
+            gates[i].ratioFactor = value;
+    }
+
+    void setRatioTarget(Name name, float value) /* derived name */
+    {
+        const int i = findGate(name);
+        if (i >= 0)
+            gates[i].ratioTarget = value;
+    }
+
+    /* the lists' element: Array01343a80's copy 0x8e3910 (it stores the lock
+     * word) makes them in FUN_008e36c0 */
+    typedef Array01343a80<Ref00503fb0<Object016b9108>> List; /* derived name */
+
+    Ref00503fb0<Object016b9108> reference98; /* +0x98 */
+    Ref00503fb0<Object016b9108> referencea0; /* +0xa0 */
+    u8 unknowna8[0x8];
+    Array05943280<Entry016b02e0_b0> entriesb0; /* +0xb0 */
+    Array05943280<List> handedOut;             /* +0xc8: every list handed out (FUN_008e08e0) */
+    unsigned current;                          /* +0xe0 */
+    unsigned previous;                         /* +0xe4 */
+    Array05943280<Name> names[2];              /* +0xe8 */
+    Array05943280<List> lists[2];              /* +0x118 */
+    Ref00503fb0<Object016b9108> reference148;  /* +0x148 */
+    Ref00503fb0<Object016b9108> reference150;  /* +0x150 */
+    Ref00503fb0<Object016b9108> reference158;  /* +0x158 */
+    u8 unknown160[0x8];
+    Array05943280<Ref00503fb0<Item016b02e0_168>> items168;    /* +0x168 */
+    Array05943280<Ref00503fb0<Object016b9108>> references180; /* +0x180 */
+    Array05943280<Ref00503fb0<Object016b9108>> references198; /* +0x198 */
+    Array05943280<Ref00503fb0<Item016b02e0_1b0>> items1b0;    /* +0x1b0 */
+    /* +0x1c8: deleted through its virtual destructor by the destructor,
+     * after FUN_008eb740 */
+    Object016b9108 *object1c8;
+    Array05943280<Ref00503fb0<Entry008d9110>> entries1d0; /* +0x1d0: the log */
+    u8 unknown1e8[0x8];
+    Ref00503fb0<Object016b9108> reference1f0; /* +0x1f0 */
+    ChainHangerGate008d69a0 gates[3];         /* +0x1f8 */
+    u8 unknown24c[0x4];
+    Array05943280<Entry016b02e0_250> entries250; /* +0x250 */
 };
+
+extern Object016b02e0 *D_581f4b8;
+
+void FUN_008db510(Object016b02e0 *list); /* derived name */
+/* derived name: a copy of the list appended (leaf_008e36c0.cpp) */
+void FUN_008e36c0(Array05943280<Object016b02e0::List> *array, const Object016b02e0::List &value);
 
 #endif

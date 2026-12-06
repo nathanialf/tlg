@@ -16,13 +16,13 @@
 struct Records016b08a8 /* derived name */
 {
     u8 unknown0[0x20];
-    SharedRef00901550<Shared00901550> shared20; /* +0x20 */
+    SharedRef00901550<JsUnknown> shared20; /* +0x20 */
     u8 unknown28[0x10];
-    SharedRef00901550<Shared00901550> shared38; /* +0x38 */
+    SharedRef00901550<JsUnknown> shared38; /* +0x38 */
     u8 unknown40[0x10];
-    SharedRef00901550<Shared00901550> shared50; /* +0x50 */
+    SharedRef00901550<JsUnknown> shared50; /* +0x50 */
     u8 unknown58[0x10];
-    SharedRef00901550<Shared00901550> shared68; /* +0x68 */
+    SharedRef00901550<JsUnknown> shared68; /* +0x68 */
 };
 
 /* derived names: the class whose vtable is at 0x16b08a8

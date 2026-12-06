@@ -11,24 +11,24 @@ class Object00bdb5e0 /* derived name */
 
   private:
     u8 unknown0[0x70];
-    SharedRef00901550<Shared00901550> shared70; /* +0x70 */
-    SharedRef00901550<Shared00901550> shared78; /* +0x78 */
-    SharedRef00901550<Shared00901550> shared80; /* +0x80 */
-    SharedRef00901550<Shared00901550> shared88; /* +0x88 */
-    SharedRef00901550<Shared00901550> shared90; /* +0x90 */
-    SharedRef00901550<Shared00901550> shared98; /* +0x98 */
-    SharedRef00901550<Shared00901550> shareda0; /* +0xa0 */
-    SharedRef00901550<Shared00901550> shareda8; /* +0xa8 */
-    SharedRef00901550<Shared00901550> sharedb0; /* +0xb0 */
-    SharedRef00901550<Shared00901550> sharedb8; /* +0xb8 */
-    SharedRef00901550<Shared00901550> sharedc0; /* +0xc0 */
-    SharedRef00901550<Shared00901550> sharedc8; /* +0xc8 */
-    SharedRef00901550<Shared00901550> sharedd0; /* +0xd0 */
-    SharedRef00901550<Shared00901550> sharedd8; /* +0xd8 */
-    SharedRef00901550<Shared00901550> sharede0; /* +0xe0 */
-    SharedRef00901550<Shared00901550> sharede8; /* +0xe8 */
-    SharedRef00901550<Shared00901550> sharedf0; /* +0xf0 */
-    SharedRef00901550<Shared00901550> sharedf8; /* +0xf8 */
+    SharedRef00901550<JsUnknown> shared70; /* +0x70 */
+    SharedRef00901550<JsUnknown> shared78; /* +0x78 */
+    SharedRef00901550<JsUnknown> shared80; /* +0x80 */
+    SharedRef00901550<JsUnknown> shared88; /* +0x88 */
+    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
+    SharedRef00901550<JsUnknown> shared98; /* +0x98 */
+    SharedRef00901550<JsUnknown> shareda0; /* +0xa0 */
+    SharedRef00901550<JsUnknown> shareda8; /* +0xa8 */
+    SharedRef00901550<JsUnknown> sharedb0; /* +0xb0 */
+    SharedRef00901550<JsUnknown> sharedb8; /* +0xb8 */
+    SharedRef00901550<JsUnknown> sharedc0; /* +0xc0 */
+    SharedRef00901550<JsUnknown> sharedc8; /* +0xc8 */
+    SharedRef00901550<JsUnknown> sharedd0; /* +0xd0 */
+    SharedRef00901550<JsUnknown> sharedd8; /* +0xd8 */
+    SharedRef00901550<JsUnknown> sharede0; /* +0xe0 */
+    SharedRef00901550<JsUnknown> sharede8; /* +0xe8 */
+    SharedRef00901550<JsUnknown> sharedf0; /* +0xf0 */
+    SharedRef00901550<JsUnknown> sharedf8; /* +0xf8 */
 };
 
 /* FUN_00bdb5e0: the references dropped in the base's order: +0x88 to +0x98,

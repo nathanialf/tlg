@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object0581f4b8.h"
+#include "tlg_game_object016b02e0.h"
 
 /* derived names: the script C function "ClearEGLog" (FUN_001db8b0 registers
  * it through FUN_00c87e30, lea at 0x1de13b, signature string "ClearEGLog()"):
@@ -12,8 +12,8 @@ void FUN_008d9110(Entry008d9110 *entry); /* derived name */
 
 int FUN_008d7c30(lua_State *) /* derived name */
 {
-    Object0581f4b8 *log = D_581f4b8;
-    for (int i = log->unknown1d8 - 1; i >= 0; i--)
-        FUN_008d9110(log->unknown1d0[i]);
+    Object016b02e0 *log = D_581f4b8;
+    for (int i = int(log->entries1d0.size()) - 1; i >= 0; i--)
+        FUN_008d9110(log->entries1d0.at(i).get());
     return 0;
 }

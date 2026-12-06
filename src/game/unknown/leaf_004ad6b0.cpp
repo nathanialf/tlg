@@ -8,7 +8,7 @@
  * array emptied; each count is read once before its loop (`jle` on it, the
  * block read again at each slot). self is not used. Class and method
  * unknown. */
-void FUN_004ad6b0(Object004ad600 *, Target004ad600 *target) /* derived name */
+void FUN_004ad6b0(Object004ad600 *, Object016a9fe8 *target) /* derived name */
 {
     int count = target->unknown1d0.size();
     for (int i = 0; i < count; i++)

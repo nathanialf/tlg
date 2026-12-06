@@ -23,7 +23,7 @@ struct BufferDesc012ff2f0 { /* derived name */
 };
 
 int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 Shared00901550 **buffer); /* derived name */
+                 JsUnknown **buffer); /* derived name */
 
 /* derived names: the object the pointer at 0x5835fb0 holds
  * (leaf_00df2f80.cpp): the device at +0x2c8 */
@@ -67,9 +67,9 @@ class Object016b0a98 : public Object016cc398 /* derived name */
      * for the next value: `mov edx, [rbx+0x78]; ...; mov ecx, [rsi]`) */
     volatile int current78;
     u8 unknown7c[0x4];
-    void *unknown80;                            /* +0x80 */
-    void *unknown88;                            /* +0x88 */
-    SharedRef00901550<Shared00901550> shared90; /* +0x90 */
+    void *unknown80;                       /* +0x80 */
+    void *unknown88;                       /* +0x88 */
+    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
     u8 unknown98[0x8];
     List00901550 listsa0[2]; /* +0xa0 */
 };

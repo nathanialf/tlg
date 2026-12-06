@@ -7,6 +7,8 @@
 #include "tlg_game_buffer00d650e0.h"
 #include "tlg_game_object00d30550.h"
 
+class Object016b7108; /* tlg_game_object016b7108.h */
+
 /* derived name: the object at +0x38 of a buffer object that keeps its data
  * elsewhere: the holder at +0x20, whose buffer at +0x30 holds the data
  * (FUN_00d85530) */
@@ -22,8 +24,11 @@ struct Source00d85530 { /* derived name */
 
 /* derived names: a buffer object made by FUN_00d64f10: the kind at +0x40,
  * the size of one element at +0x44 and their count at +0x48 (set by
- * FUN_00d662a0), and the buffer of its own at +0x50. Kinds 1 and 2, or no
- * object at +0x38, keep the data in the buffer of its own. */
+ * FUN_00d662a0), the buffer of its own at +0x50 and flags at +0x68. Kinds 1
+ * and 2, or no object at +0x38, keep the data in the buffer of its own. The
+ * game's default slot (+0x20 of the object at +0x38 of 0x5938c40) and the
+ * slots and parts of a set (tlg_game_object00b89eb0.h) are of this class:
+ * for them the object at +0x38 is the one FUN_00b8a230 makes. */
 class Object016baa48 : public Object016ba268 /* derived name */
 {
   public:
@@ -36,12 +41,24 @@ class Object016baa48 : public Object016ba268 /* derived name */
         return buffer;
     }
 
+    /* the object made for it at +0x38 (FUN_00b8a230, FUN_00b8a310) */
+    Object016b7108 *object() const /* derived name */
+    {
+        return static_cast<Object016b7108 *>(unknown38);
+    }
+
+    void setObject(Object016b7108 *value) /* derived name */
+    {
+        unknown38 = value;
+    }
+
     int kind;              /* +0x40 */
     unsigned stride;       /* +0x44 */
     unsigned count;        /* +0x48 */
     u32 unknown4c;         /* +0x4c */
     Buffer00d650e0 buffer; /* +0x50 */
-    u8 unknown68[0x18];
+    unsigned flags;        /* +0x68: bit 30 set by FUN_00b8a230 */
+    u8 unknown6c[0x14];
     u8 unknown80; /* +0x80: bit 0 set by FUN_00d85980 */
 };
 

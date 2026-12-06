@@ -35,10 +35,10 @@ struct Probe00bc2fc0;
 /* derived names: the probes' cube maps as one cube array texture (BC6H, a
  * shader resource), its view, a slot for each probe, the probe count and
  * the faces' size */
-struct LightProbeArray00bc2fc0 { /* derived name */
-    Texture01307080 *texture;    /* +0x0 */
-    View013217d0 *resource;      /* +0x8 */
-    Probe00bc2fc0 **probes;      /* +0x10 */
+struct LightProbeArray00bc2fc0 {    /* derived name */
+    Texture01307080 *texture;       /* +0x0 */
+    JsShaderResourceView *resource; /* +0x8 */
+    Probe00bc2fc0 **probes;         /* +0x10 */
     u32 unknown18;
     u32 count; /* +0x1c */
     u32 size;  /* +0x20 */

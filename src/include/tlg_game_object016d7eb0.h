@@ -8,6 +8,9 @@
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_math.h"
+#include "tlg_game_vector.h"
+
+struct FadeModel013d4610; /* tlg_game_fade013d2490.h */
 
 /* derived names: the class whose vtable is at 0x16d7eb0
  * (config/vtables.derived.base.txt): three slots (FUN_013e7660,
@@ -23,10 +26,13 @@
  * through FUN_00ebf3f0 (tlg_game_array.h). The slots are not written; the
  * rest is not traced. */
 /* derived names: an element of the lists at +0x28: two aligned four-float
- * values (32 bytes), assigned one value at a time (two `vmovaps` pairs from
- * one source address, 0x14715f3; the implicit assignment is one 32-byte
- * copy, `vmovups ymm0`); not traced further */
+ * values (32 bytes), made as Frame016c1128 is (zero, then the including
+ * unit's VECTOR_W, FUN_01496290) and assigned one value at a time (two
+ * `vmovaps` pairs from one source address, 0x14715f3; the implicit
+ * assignment is one 32-byte copy, `vmovups ymm0`); not traced further */
 struct Pair014715d0 { /* derived name */
+
+    Pair014715d0() : second(VECTOR_W) {}
 
     Pair014715d0 &operator=(const Pair014715d0 &other)
     {
@@ -35,8 +41,8 @@ struct Pair014715d0 { /* derived name */
         return *this;
     }
 
-    Float4A first;
-    Float4A second;
+    Vector4 first;
+    Vector4 second;
 };
 
 /* derived names: the lists at +0x28 and at +0xa0: a list made with two
@@ -71,7 +77,7 @@ class Object016d7eb0 /* derived name */
     virtual void FUN_001af750(); /* slot 2; not traced */
 
   protected:
-    u8 unknown8[0x8];
+    FadeModel013d4610 *model; /* +0x8: set by slot 3 (Object016d6178's) */
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
     /* +0x28: five lists (at least: slot 5 of 0x16d7e68 copies within five),
@@ -80,7 +86,7 @@ class Object016d7eb0 /* derived name */
     Array05943280<Pair014715d0> pairs40; /* +0x40: made one for each key */
     u8 unknown58[0x28];
     Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
-    u8 unknown98[0x8];
+    unsigned count;              /* +0x98: the number of keys */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d7e68
@@ -93,15 +99,20 @@ class Object016d7e68 : public Object016d7eb0 /* derived name */
 {
   public:
     virtual void FUN_01495b90(); /* derived name: slot 1, FUN_01495e30 here; not traced */
-    virtual void FUN_01496290(); /* slot 3; not traced */
-    virtual void slot4();        /* derived name; FUN_014965f0, not written */
+    /* slot 3, FUN_01496290: Object016d6130's slot 3 (FUN_01448740) over
+     * these fields, in func_012f51e0.cpp, the unit of the VECTOR_W its pairs
+     * are made with */
+    virtual void FUN_01496290(FadeModel013d4610 *model, int value, unsigned count);
+    virtual void slot4(); /* derived name; FUN_014965f0, not written */
     /* slot 5, FUN_014715d0: the element `from` of each of the five lists at
      * +0x28 and at +0xa0 copied over the element `to` */
     virtual void slot5(int to, int from); /* derived name */
 
   private:
-    /* +0xa0: five lists (at least) whose elements are 16 bytes */
-    Array05943280<List013e72e0<Float4A>> listsa0;
+    int unknown9c; /* +0x9c: in the base's tail padding, set by slot 3 */
+    /* +0xa0: five lists (at least) of vectors, each made zero by its
+     * constructor */
+    Array05943280<List013e72e0<Vector4>> listsa0;
     OwnedBlock05943280 blockb8; /* +0xb8 */
     u8 unknownc0[0xb0];
 };

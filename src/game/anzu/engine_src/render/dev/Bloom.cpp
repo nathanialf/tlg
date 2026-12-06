@@ -29,9 +29,9 @@ extern Object05835fb0 *D_5835fb0;
 /* derived names: the bloom's targets: a texture of five mips, its shader
  * resource view and an unordered access view of each mip, at the size kept
  * at +0x60 */
-struct Bloom {                /* derived name */
-    Texture01307080 *texture; /* +0x0 */
-    View013217d0 *resource;   /* +0x8 */
+struct Bloom {                      /* derived name */
+    Texture01307080 *texture;       /* +0x0 */
+    JsShaderResourceView *resource; /* +0x8 */
     u8 unknown10[0x38 - 0x10];
     View01324860 *accessViews[5]; /* +0x38 */
     u32 width;                    /* +0x60 */

@@ -9,7 +9,7 @@
  * traced */
 struct Owned00c2cef0 {
     u8 unknown0[0x30];
-    SharedRef00901550<Shared00901550> shared30; /* +0x30 */
+    SharedRef00901550<JsUnknown> shared30; /* +0x30 */
 };
 
 /* derived names: the class whose vtable is at 0x16b84f0

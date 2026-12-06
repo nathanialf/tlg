@@ -13,7 +13,7 @@
 struct Record016bd480 /* derived name */
 {
     u8 unknown0[0xa0];
-    SharedRef00901550<Shared00901550> shared; /* +0xa0 */
+    SharedRef00901550<JsUnknown> shared; /* +0xa0 */
     u8 unknowna8[0x8];
 };
 

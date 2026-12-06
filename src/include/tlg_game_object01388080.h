@@ -366,6 +366,15 @@ class FileSystem05938c40 /* derived name */
 
 struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
 
+/* derived name: what the game holds at +0x48, to which a buffer object's
+ * object at +0x38 is handed back (Object016ba268's destructor, FUN_00d66530,
+ * FUN_00d51e60); not traced */
+struct Holder0139d9f0;
+
+/* derived name: the object handed back to the holder (0x139d9f0, not
+ * written) */
+void FUN_0139d9f0(Holder0139d9f0 *holder, void *object);
+
 /* derived names: the object the pointer at 0x5938c40 holds, as far as the
  * file system at +0x28, the script functions at +0x40, the queue at +0xb0 and the world at +0x108
  * (handed to FUN_00c55dd0 by FUN_0082de00), with the links at +0xd0,
@@ -375,15 +384,12 @@ struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
  * the new pointer first); not traced */
 struct Object00c68570 : Object016b9108 {};
 
-/* derived names: the class of the object it holds at +0x20, the default of
- * FUN_00c69e10's slots, one over the slots' references (`cmp rcx, rbx` at
- * 0xc69f24, the new pointer first); not traced */
-struct Slot05938c40_38 : Object016b9108 {
-    u8 unknown24[0x14];
-    /* +0x38: the object FUN_00b8a230 makes for a slot that has none
-     * (tlg_game_object016b7108.h) */
-    class Object016b7108 *unknown38;
-};
+/* the class of the object it holds at +0x20, the default of FUN_00c69e10's
+ * slots: a buffer object (tlg_game_object016baa48.h; FUN_00d51e60, FUN_00d4ece0
+ * and FUN_00d4db60 hand FUN_00c69e10 the object FUN_00cbc5a0 makes with the
+ * buffer type D_5949608), one over the slots' references (`cmp rcx, rbx` at
+ * 0xc69f24, the new pointer first) */
+class Object016baa48;
 
 /* derived names: the classes of the objects it holds at +0x38 and +0x50,
  * each over the root (FUN_00c92730 sets counted references to them, `cmp
@@ -395,7 +401,7 @@ struct Object05938c40_38_50 : Object016b9108 {};
 /* derived names: what the game holds at +0x38 */
 struct Object05938c40_38 { /* derived name */
     u8 unknown0[0x20];
-    Slot05938c40_38 *unknown20; /* +0x20 */
+    Object016baa48 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
     Object00c68570 *unknown30;       /* +0x30 */
     Object05938c40_38_38 *unknown38; /* +0x38 */
@@ -410,7 +416,8 @@ struct Object05938c40 { /* derived name */
     Object05938c40_38
         *unknown38; /* +0x38: its +0x30 is set at +0x40 of an object by FUN_00c68570 */
     ScriptFunctions05938c40 *functions; /* +0x40 */
-    u8 unknown48[0x68];
+    Holder0139d9f0 *unknown48;          /* +0x48 */
+    u8 unknown50[0x60];
     CommandQueue05938c40 *queue; /* +0xb0 */
     u8 unknownb8[0x18];
     Dispatcher00c644d0 *links; /* +0xd0 */

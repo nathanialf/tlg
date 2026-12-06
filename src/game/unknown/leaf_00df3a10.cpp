@@ -21,7 +21,7 @@ class Manager00df3a10 /* derived name */
 
   private:
     u8 unknown0[0x80];
-    SharedRef00901550<Shared00901550> shared80; /* +0x80 */
+    SharedRef00901550<JsUnknown> shared80; /* +0x80 */
     u8 unknown88[0x8];
     Counted00bd7e30 *counted90; /* +0x90 */
     List0138c3b0 list98;        /* +0x98 */

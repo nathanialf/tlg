@@ -13,12 +13,12 @@ class Object00df0df0 /* derived name */
 
   private:
     u8 unknown0[0x70];
-    SharedRef00901550<Shared00901550> shared70; /* +0x70 */
-    SharedRef00901550<Shared00901550> shared78; /* +0x78 */
-    SharedRef00901550<Shared00901550> shared80; /* +0x80 */
-    SharedRef00901550<Shared00901550> shared88; /* +0x88 */
-    SharedRef00901550<Shared00901550> shared90; /* +0x90 */
-    SharedRef00901550<Shared00901550> shared98; /* +0x98 */
+    SharedRef00901550<JsUnknown> shared70; /* +0x70 */
+    SharedRef00901550<JsUnknown> shared78; /* +0x78 */
+    SharedRef00901550<JsUnknown> shared80; /* +0x80 */
+    SharedRef00901550<JsUnknown> shared88; /* +0x88 */
+    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
+    SharedRef00901550<JsUnknown> shared98; /* +0x98 */
     u8 unknowna0[0x10];
 };
 

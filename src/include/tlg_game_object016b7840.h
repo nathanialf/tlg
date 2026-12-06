@@ -34,9 +34,9 @@ class Object016b7840 : public Object016b7670 /* derived name */
     u32 height;    /* +0x30 */
     u32 unknown34;
     u8 unknown38[0x8];
-    Shared00901550 *shared40; /* +0x40 */
-    Shared00901550 *shared48; /* +0x48: what leaf_00dfa570.cpp hands back */
-    Shared00901550 *shared50; /* +0x50 */
+    JsUnknown *shared40; /* +0x40 */
+    JsUnknown *shared48; /* +0x48: what leaf_00dfa570.cpp hands back */
+    JsUnknown *shared50; /* +0x50 */
     u64 unknown58;
 };
 

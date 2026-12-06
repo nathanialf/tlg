@@ -8,6 +8,7 @@
 
 #include "tlg_types.h"
 
+#include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_jsunknown.h"
 
 /* derived names: the renderer's device (+0x2c8 of the object at 0x5835fb0,
@@ -39,9 +40,6 @@ class Texture01307080 : public JsUnknown
     Texture2DDesc01307080 desc; /* +0x180 */
 }; /* derived name */
 
-class View013217d0 : public JsUnknown
-{
-}; /* derived name: a shader resource view */
 struct View01324860; /* derived name: an unordered access view */
 
 class View0131f910 : public JsUnknown
@@ -74,7 +72,7 @@ struct AccessViewDesc01324860 { /* derived name: D3D11_UNORDERED_ACCESS_VIEW_DES
 int FUN_01307080(Device012ff2f0 *device, const Texture2DDesc01307080 *desc, const void *initialData,
                  Texture01307080 **texture);
 int FUN_013217d0(Texture01307080 *texture, const ResourceViewDesc013217d0 *desc,
-                 View013217d0 **view);
+                 JsShaderResourceView **view);
 int FUN_01324860(Texture01307080 *texture, const AccessViewDesc01324860 *desc, View01324860 **view);
 int FUN_0131f910(Texture01307080 *texture, const void *desc, View0131f910 **view);
 

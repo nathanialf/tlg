@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object01388080.h"
 
 /* derived names: a block of bytes, its size at +0x8 (FUN_00c24e60 sizes it
  * to a count of bytes, reading the flags at +0xc) */
@@ -10,16 +11,6 @@ struct Block00c24e60 { /* derived name */
 };
 
 void FUN_00c24e60(Block00c24e60 *block, unsigned size); /* derived name; not traced */
-
-struct Holder0139d9f0;                                   /* derived name; not traced */
-void FUN_0139d9f0(Holder0139d9f0 *holder, void *object); /* derived name; not traced */
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x48];
-    Holder0139d9f0 *unknown48; /* +0x48 */
-};
-
-extern Object05938c40 *D_5938c40;
 
 /* derived names: records of a fixed size in a block: the size of one at
  * +0x44, the count in use at +0x48; a block that may grow (mode 2) is

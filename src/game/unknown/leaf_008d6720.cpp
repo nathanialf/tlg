@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
-#include "tlg_game_object0581f4b8.h"
+#include "tlg_game_object016b02e0.h"
 #include "tlg_hks.h"
 
 /* derived name: the Name its argument's string makes (interned), the
@@ -41,7 +41,7 @@ static inline float topNumber(lua_State *state)
 int FUN_008d67c0(lua_State *state) /* derived name */
 {
     const float time = topNumber(state);
-    Object0581f4b8 *object = D_581f4b8;
+    Object016b02e0 *object = D_581f4b8;
     float ratios[3];
     for (int i = 0; i < 3; ++i)
         ratios[i] = object->gates[i].update(time);

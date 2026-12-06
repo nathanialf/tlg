@@ -18,7 +18,6 @@ class Object016b91f0 : public Object016b8b70 /* derived name */
     virtual ~Object016b91f0();
 
   private:
-    u8 unknown8[0x1e0];
     Object0134f620 array1e8; /* +0x1e8 */
     Object0134f620 array200; /* +0x200 */
     Object0134f620 array218; /* +0x218 */

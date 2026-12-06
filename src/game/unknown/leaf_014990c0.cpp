@@ -4,7 +4,7 @@
 /* derived names: eight references to shared objects copied as one block (two
  * 32-byte loads, then two stores: 0x14990db) */
 struct Colors014990c0 { /* derived name */
-    Shared00901550 *color[8];
+    JsUnknown *color[8];
 };
 
 /* derived names: the object the targets are handed to: a count at +0x4484,
@@ -12,8 +12,7 @@ struct Colors014990c0 { /* derived name */
  * a byte set when it is written. Nothing else of it is traced. */
 struct Device014990c0 { /* derived name */
 
-    void setTargets(int count, const Colors014990c0 &colors,
-                    Shared00901550 *depth) /* derived name */
+    void setTargets(int count, const Colors014990c0 &colors, JsUnknown *depth) /* derived name */
     {
         colorCount = count;
         this->colors = colors;
@@ -26,7 +25,7 @@ struct Device014990c0 { /* derived name */
     int colorCount;        /* +0x4484 */
     Colors014990c0 colors; /* +0x4488 */
     bool colorsSet;        /* +0x44c8 */
-    Shared00901550 *depth; /* +0x44d0 */
+    JsUnknown *depth;      /* +0x44d0 */
     bool depthSet;         /* +0x44d8 */
 };
 
@@ -37,7 +36,7 @@ struct Targets014990c0 { /* derived name */
 
     Device014990c0 *device; /* +0x0 */
     Colors014990c0 colors;  /* +0x8 */
-    Shared00901550 *depth;  /* +0x48 */
+    JsUnknown *depth;       /* +0x48 */
 };
 
 /* FUN_014990c0: the nine references handed back to the device as its eight
@@ -48,8 +47,8 @@ void Targets014990c0::restore()
     device->setTargets(8, colors, depth);
     for (int i = 0; i < 8; ++i) {
         if (colors.color[i])
-            colors.color[i]->release();
+            colors.color[i]->Release();
     }
     if (depth)
-        depth->release();
+        depth->Release();
 }

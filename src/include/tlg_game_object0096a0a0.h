@@ -23,16 +23,19 @@ class Object0096a0a0 : public Object016cd098 /* derived name */
 {
   public:
     virtual ~Object0096a0a0();
-    void slot3();                /* 0xae6a0; not traced */
-    void slot4();                /* 0x3ea80; not traced */
-    void slot0();                /* FUN_00969e90; not traced */
-    int FUN_0137ba60();          /* FUN_0137fa20 */
-    void FUN_0137ba50();         /* FUN_0137fa70 */
-    void FUN_0137ba70(int bits); /* FUN_0137fa80 */
+    void slot3();                      /* 0xae6a0; not traced */
+    void slot4();                      /* 0x3ea80; not traced */
+    int slot0(Object009690d0 *object); /* FUN_00969e90 */
+    int FUN_0137ba60();                /* FUN_0137fa20 */
+    void FUN_0137ba50();               /* FUN_0137fa70 */
+    void FUN_0137ba70(int bits);       /* FUN_0137fa80 */
 
   private:
     Ref00503fb0<Class137ba70> unknown28; /* +0x28 */
     Object0134f620 unknown30;            /* +0x30 */
+    /* +0x48: how FUN_00969e90 fills its object's target: 2 to 4 its
+     * modes, 3 and 4 raising the target's count at +0x2b8 */
+    int mode48; /* derived name */
 };
 
 #endif

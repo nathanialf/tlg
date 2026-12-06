@@ -46,12 +46,12 @@ class Object00bc3b10 : public Object016b7670 /* derived name */
     Counted00bd7e30 *counted38; /* +0x38 */
     Counted00bd7e30 *counted40; /* +0x40 */
     Counted00bd7e30 *counted48; /* +0x48 */
-    Shared00901550 *shared50;   /* +0x50 */
-    Shared00901550 *shared58;   /* +0x58 */
-    Shared00901550 *shared60;   /* +0x60 */
-    Shared00901550 *shared68;   /* +0x68 */
-    Shared00901550 *shared70;   /* +0x70 */
-    Shared00901550 *shared78;   /* +0x78 */
+    JsUnknown *shared50;        /* +0x50 */
+    JsUnknown *shared58;        /* +0x58 */
+    JsUnknown *shared60;        /* +0x60 */
+    JsUnknown *shared68;        /* +0x68 */
+    JsUnknown *shared70;        /* +0x70 */
+    JsUnknown *shared78;        /* +0x78 */
     void *unknown80;            /* +0x80 */
     int unknown88;              /* +0x88 */
 };

@@ -4,7 +4,7 @@
 /* derived names: fills a slot's object from another slot through the device
  * context (0xb89d00, 425 bytes, not written: the source's kind at +0x40
  * must be 1 or 2, and the context's slot 19 maps the object's buffer) */
-void FUN_00b89d00(Object016b7108 *self, JsDeviceContext *context, Slot05938c40_38 *source,
+void FUN_00b89d00(Object016b7108 *self, JsDeviceContext *context, Object016baa48 *source,
                   int unknown3); /* derived name */
 
 /* derived names: every slot of the object's set that has an object of its
@@ -21,9 +21,9 @@ void FUN_00b89d00(Object016b7108 *self, JsDeviceContext *context, Slot05938c40_3
 void Object00b89eb0::FUN_00b8a310(JsDeviceContext *context, Object00b8a230 *source, int unknown3)
 {
     Object00b8a230 *set = unknown20;
-    Object016b7108 *first = set->unknown48->unknown38;
-    Object016b7108 *second = set->unknown50 ? set->unknown50->unknown38 : 0;
-    Object016b7108 *third = set->unknown58 ? set->unknown58->unknown38 : 0;
+    Object016b7108 *first = set->unknown48->object();
+    Object016b7108 *second = set->unknown50 ? set->unknown50->object() : 0;
+    Object016b7108 *third = set->unknown58 ? set->unknown58->object() : 0;
     if (first)
         FUN_00b89d00(first, context, source->unknown48, unknown3);
     if (second)
@@ -31,11 +31,11 @@ void Object00b89eb0::FUN_00b8a310(JsDeviceContext *context, Object00b8a230 *sour
     if (third)
         FUN_00b89d00(third, context, source->unknown58, unknown3);
     for (unsigned i = 0; i < unknown20->unknown60.size(); ++i) {
-        const Slot05938c40_38 *defaultSlot = D_5938c40->unknown38->unknown20;
-        Slot05938c40_38 *element = unknown20->element(i);
-        if (element != defaultSlot && element && element->unknown38) {
-            Slot05938c40_38 *from = source->element(i);
-            FUN_00b89d00(element->unknown38, context, from != defaultSlot ? from : 0, unknown3);
+        const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+        Object016baa48 *element = unknown20->element(i);
+        if (element != defaultSlot && element && element->object()) {
+            Object016baa48 *from = source->element(i);
+            FUN_00b89d00(element->object(), context, from != defaultSlot ? from : 0, unknown3);
         }
     }
 }

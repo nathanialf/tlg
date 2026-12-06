@@ -1,44 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_node.h"
 #include "tlg_types.h"
-
-#include "tlg_sndx_block05a8e0d8.h"
-
-/* derived names: a node of the runtime's tree: its state bits at +0xe4 (bit
- * 1 or 2 one of two exclusive states, the others one bit per state), its
- * flags at +0xb8 (bit 0: state 3 is not taken, bit 1: state 3 stops at it)
- * and the list of its children (the link at +0x48 holds the first, each
- * child's link at +0x18 the next one). The other fields are not traced. */
-struct SndxNode00edd740;
-
-struct SndxLink00edd740 { /* derived name */
-    u8 unknown0[0x10];
-    SndxNode00edd740 *next; /* +0x10 */
-};
-
-/* derived name: what a kind of node does (the record at +0x90); the other
- * places are other units' (leaf_00ede520.cpp, leaf_00eddfb0.cpp) */
-struct SndxNodeOps00edd740 { /* derived name */
-    u8 unknown0[0x50];
-    void (*volumeSet)(SndxNode00edd740 *node, float volume); /* +0x50 */
-};
-
-struct SndxNode00edd740 { /* derived name */
-    u8 unknown0[0x18];
-    SndxLink00edd740 *sibling; /* +0x18 */
-    u8 unknown20[0x28];
-    SndxLink00edd740 *children; /* +0x48 */
-    u8 unknown50[0x40];
-    const SndxNodeOps00edd740 *ops; /* +0x90 */
-    u8 unknown98[0x8];
-    const Object00efb0a0 *object; /* +0xa0: the object of the resource it plays */
-    u8 unknowna8[0x10];
-    u32 flags;     /* +0xb8 */
-    u32 unknownbc; /* +0xbc: bit 21, the node scales its children's volume */
-    u8 unknownc0[0x24];
-    u8 states; /* +0xe4 */
-    u8 unknowne5[0x53];
-    float childVolume; /* +0x138 */
-};
 
 /* derived name: sets a state on a node and on its tree, the children after
  * the node (called from FUN_00ede020 and FUN_00ee5950); the third argument
@@ -66,14 +28,6 @@ int FUN_00edd740(SndxNode00edd740 *node, const int *state, int unknown)
         FUN_00edd740(child, state, unknown);
     return 0;
 }
-
-/* derived name: the state FUN_00ede020 sets: 8 bytes of its frame (the state
- * at rbp-0x20 under the guard at rbp-0x18, the volume kept at rbp-0x24), of
- * which the state alone is written; what the other four hold is not traced */
-struct SndxStateChange00ede020 { /* derived name */
-    int state;
-    int unknown4;
-};
 
 /* derived name: a volume handed down a node's tree: a node whose resource is
  * being unregistered takes state 6 first; the node's kind is told when it

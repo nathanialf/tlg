@@ -18,7 +18,7 @@ struct BufferDesc012ff2f0 { /* derived name */
 };
 
 int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 Shared00901550 **buffer); /* derived name */
+                 JsUnknown **buffer); /* derived name */
 
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
@@ -29,7 +29,7 @@ extern Object05835fb0 *D_5835fb0;
 
 /* derived name: a 160-byte buffer bound as constants (4) made into a
  * holder, its description set again for each */
-static inline void makeConstants00df9d80(Device012ff2f0 *device, Shared00901550 **buffer)
+static inline void makeConstants00df9d80(Device012ff2f0 *device, JsUnknown **buffer)
 {
     BufferDesc012ff2f0 desc;
     desc.ByteWidth = 160;

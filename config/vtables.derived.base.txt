@@ -2044,8 +2044,8 @@ _ZTV14Object016d7fa8 0x16d7fa8 Object016d7fa8 derived ctor FUN_0131e5d0 # stored
 _ZTV14Object016d7fd0 0x16d7fd0 Object016d7fd0 derived ctor FUN_0131f450 # stored by FUN_0131f450
 _ZTV14Object016d7ff8 0x16d7ff8 Object016d7ff8 derived ctor FUN_00b997d0 # stored by FUN_00b997d0 FUN_00b9ced0 FUN_00bbc0d0 and 5 more
 _ZTV14Object016d8028 0x16d8028 Object016d8028 derived ctor FUN_01320fe0 # stored by FUN_01320fe0
-_ZTV14Object016d8050 0x16d8050 Object016d8050 derived ctor FUN_013217d0 # stored by FUN_013217d0
-_ZTV14Object016d8080 0x16d8080 Object016d8080 derived ctor FUN_01324860 # stored by FUN_01324860
+_ZTV20JsShaderResourceView 0x16d8050 JsShaderResourceView derived ctor FUN_013217d0 # stored by FUN_013217d0 (after JsUnknown 0x16c3c68 and Object0130acb0 0x16c39a0), the creator of render/ps4/JsShaderResourceView.cpp (config/homes.base.txt)
+_ZTV21JsUnorderedAccessView 0x16d8080 JsUnorderedAccessView derived ctor FUN_01324860 # stored by FUN_01324860 (after JsUnknown 0x16c3c68 and Object0130acb0 0x16c39a0), the creator of render/ps4/JsUnorderedAccessView.cpp (config/homes.base.txt)
 _ZTV13Track016d5a48 0x16d5a48 Track016d5a48 derived ctor FUN_010d9730 merges _ZTV14Object016d5a48 # the member at +0x59a0 of Object016c1520, over Part016d5a48, adding three pointers, a frame and no slot: the second store of 0x16d5a58 at +0x59a0 in FUN_010d9730; merged by the link stage (ConstantMerge)
 _ZTV13Track016d5a10 0x16d5a10 Track016d5a10 derived ctor FUN_010d9730 merges _ZTV14Object016d5a10 # the member at +0x5730 of Object016c1520: a class over Object016d5a10 adding no slot; FUN_010d9730 stores 0x16d5a20 at +0x5730 twice (0x10da4d8, 0x10da7bc: the part's vtable and this class's), the identical constants merged by the link stage (ConstantMerge)
 _ZTV13Track016d5cb0 0x16d5cb0 Track016d5cb0 derived ctor FUN_0110cc00 merges _ZTV14Object016d5cb0 # the member at +0xf40 of Object016c1640: a class over Object016d5cb0 adding no slot; FUN_0110cc00 stores 0x16d5cc0 at +0xf40 once (0x110e73f), the store of the base class's identical constant made dead by it once the link stage merged the two (ConstantMerge)

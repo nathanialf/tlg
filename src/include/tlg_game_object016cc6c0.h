@@ -35,12 +35,13 @@ class Object016cc6c0 /* derived name */
     virtual ~Object016cc6c0();
 
   protected:
-    /* +0x20: held as the counted base, which the derived classes read as
-     * their own classes: the table FUN_00953730 and 0x9531c0 search for this
-     * object's entry (leaf_00953730.cpp's Sessions00953730), the rig
-     * FUN_01396630 and FUN_00b3d320 read with a count at +0xc and a pointer
-     * at +0x20 (leaf_01396a10.cpp's Rig016cf260), where a root object
-     * (Object016b9108) keeps its int flags */
+    /* +0x20: held as the counted base, each derived class reading it as
+     * its own class: the table FUN_00953730 and 0x9531c0 search for this
+     * object's entry (leaf_00953730.cpp's Sessions00953730); Object016cf260's
+     * description, a stride at +0xc, a selector at +0x10 and 0x40-byte
+     * entries at +0x20 (slot 9, FUN_01395e80; slot 11, FUN_01396630, and
+     * FUN_00b3d320 read the same, leaf_01396a10.cpp's Rig016cf260), where
+     * the root class keeps its Names */
     Ref00503fb0<Counted00c14bc0> unknown20; /* +0x20 */
 };
 
@@ -131,9 +132,9 @@ class RefHolder013974c0 /* derived name */
     ~RefHolder013974c0() {}
 
     /* +0x8: emptied by compare-and-swap in FUN_00953730; held as the
-     * counted base: FUN_01396630 reads it as an object with a pointer at
-     * +0x18 to its poses (leaf_01396a10.cpp's Poses016cf260), where a root
-     * object keeps its type */
+     * counted base: Object016cf260's slot 9 reads a pointer at +0x10 of
+     * it (FUN_01395e80), its slot 11 a pointer to its poses at +0x18
+     * (FUN_01396630, leaf_01396a10.cpp's Poses016cf260) */
     Ref00503fb0<Counted00c14bc0> held;
 };
 

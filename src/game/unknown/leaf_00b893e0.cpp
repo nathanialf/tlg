@@ -4,32 +4,21 @@
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_shared.h"
 
-/* derived name: a shared object's reference dropped and the pointer
- * cleared, nothing done for a null one (`test rdi, rdi; je` around the
- * release, then the pointer's `mov qword [rbx+off], 0`) */
-static inline void dropShared(Shared00901550 *&shared)
-{
-    if (shared) {
-        shared->release();
-        shared = 0;
-    }
-}
-
 Object016b7108::~Object016b7108()
 {
     unknown38 = 0;
     unknown40 = 0;
-    dropShared(shared28);
-    dropShared(shared30);
-    dropShared(shared20);
+    releaseAndClear(shaderResourceView);
+    releaseAndClear(unorderedAccessView);
+    releaseAndClear(shared20);
 }
 
 Object016b7840::~Object016b7840()
 {
     unknown28 = 0;
-    dropShared(shared48);
-    dropShared(shared50);
-    dropShared(shared40);
+    releaseAndClear(shared48);
+    releaseAndClear(shared50);
+    releaseAndClear(shared40);
 }
 
 /* derived names: the class whose vtable is at 0x16b7690
@@ -44,10 +33,10 @@ class Object016b7690 : public Object016b7840 /* derived name */
     virtual ~Object016b7690();
 
   private:
-    Shared00901550 *shared60; /* +0x60 */
+    JsUnknown *shared60; /* +0x60 */
 };
 
 Object016b7690::~Object016b7690()
 {
-    dropShared(shared60);
+    releaseAndClear(shared60);
 }

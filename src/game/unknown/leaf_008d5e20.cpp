@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object0581f4b8.h"
+#include "tlg_game_object016b02e0.h"
 
 /* derived names: a script C function that passes the object the pointer at
  * 0x581f4b8 holds to FUN_008db510 and returns 0 (no results). FUN_001db8b0

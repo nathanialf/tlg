@@ -7,10 +7,10 @@
 void FUN_00969330(Object009690d0 *self, Value009690d0 *value, int index) /* derived name */
 {
     Target009690d0 *target = self->target;
-    if (target && index < target->slots218.count) {
+    if (target && index < target->slots218.size()) {
         if (value)
-            target->slots218.slots[index].set(value);
+            target->slots218.at(index).set(value);
         else
-            target->slots218.slots[index].set(target->default58);
+            target->slots218.at(index).set(target->default58);
     }
 }

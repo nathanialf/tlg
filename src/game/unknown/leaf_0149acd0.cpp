@@ -2,7 +2,7 @@
 #include "tlg_types.h"
 
 /* derived names: slot 3 of the vtable at 0x16d8080 (its pointer at
- * 0x16d80a8; Object016d8080, stored by FUN_01324860, home
+ * 0x16d80a8; JsUnorderedAccessView's, stored by FUN_01324860, home
  * JsUnorderedAccessView.cpp), as FUN_0149a270 (leaf_0149a270.cpp) for
  * another class: brings the object's copy of its source's surface up to date
  * when the source's buffer (+0x160) is not the one seen last: kind 1 copies

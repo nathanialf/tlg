@@ -496,7 +496,7 @@ int FUN_008e6300(lua_State *state) /* derived name */
     return 1;
 }
 
-void FUN_008db510(Object0581f4b8 *object); /* derived name */
+void FUN_008db510(Object016b02e0 *object); /* derived name */
 
 /* derived names: the script C function named "MSC_SetFlagGameover" by its
  * parameter-count message (with the wrong count it formats that message into

@@ -40,7 +40,7 @@ class Object016ae630 : public Object016b85e0 /* derived name */
     /* +0x23c: 1 from the constructor, cleared by FUN_00815210 */
     int unknown23c;
     u8 unknown240[0x30];
-    SharedRef00901550<Shared00901550> shared270; /* +0x270 */
+    SharedRef00901550<JsUnknown> shared270; /* +0x270 */
     u8 unknown278[0x8];
     Array01343a80<Ref00503fb0<Object016b9108>> references280; /* +0x280 */
     Node00814e10 *head;                                       /* +0x298 */
@@ -52,7 +52,7 @@ class Object016ae630 : public Object016b85e0 /* derived name */
     Ref00503fb0<Object016b9108> reference2d0; /* +0x2d0 */
     Array01343a80<u32> values2d8;             /* +0x2d8: elements not traced */
     /* +0x2f0: released and cleared by FUN_00815210, not by the destructor */
-    Shared00901550 *shared2f0;
+    JsUnknown *shared2f0;
     Array01343a80<Ref00503fb0<Object016b9108>> references2f8; /* +0x2f8 */
 };
 

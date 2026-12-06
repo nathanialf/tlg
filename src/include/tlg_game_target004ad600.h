@@ -10,6 +10,8 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object004ac9b0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object01343880.h"
+#include "tlg_game_nametable.h"
 #include "tlg_math.h"
 
 /* derived names: a handler's first argument (leaf_004ad600.cpp's self): the
@@ -19,40 +21,71 @@ struct Object004ad600 { /* derived name */
     Name unknown14; /* +0x14 */
 };
 
-/* derived names: a handler's second argument: four objects at +0xe8 to
- * +0x100, one for each of "Marker.fire1.enter" to "Marker.fire4.enter"
- * (FUN_004ad230, FUN_004ad2f0, FUN_004ad3b0, FUN_004ad470), each tested for
- * the type D_57d76f8 points to; the map FUN_004ab790 searches is at +0x108.
- * "Marker.firerange.enter" (FUN_004ad530) sets the bool at +0x1a8 and reads
- * the two floats after it from self's name ("leave", FUN_004ad5f0, clears it;
- * "Marker.settime.enter", FUN_004ad750, reads them too);
- * "Marker.clearlaunch.enter" (FUN_004ad6b0) empties the two arrays at +0x1b8
- * and +0x1d0, the objects of the first deleted */
-struct Target004ad600 { /* derived name */
-    u8 unknown0[0x38];
+/* derived names: an entry of the table at +0x48 of Object016a9fe8 (16
+ * buckets of 0x18 bytes: `mov dword [r15+0xdc], 0x18` in the constructor
+ * FUN_004aad20); only its name is released by the destructor */
+struct Entry016a9fe8_48 { /* derived name */
+    u32 hash;
+    Name name;              /* +0x4 */
+    void *value;            /* +0x8: not traced */
+    Entry016a9fe8_48 *next; /* +0x10 */
+};
+
+/* derived names: an entry of the table at +0x108 FUN_004ab790 searches (16
+ * buckets of 0x18 bytes, `mov dword [r15+0x19c], 0x18`): two names, the
+ * one at +0x8 released first by the destructor */
+struct Entry016a9fe8_108 { /* derived name */
+    u32 hash;
+    Name name;               /* +0x4 */
+    Name value;              /* +0x8 */
+    Entry016a9fe8_108 *next; /* +0x10 */
+};
+
+/* derived names: the class whose vtable is at 0x16a9fe8
+ * (config/vtables.derived.base.txt, stored by its constructor FUN_004aad20
+ * and its destructor FUN_004aafd0), derived from Object01343880: slots 7
+ * and 8 override the base's (FUN_004ac3d0, FUN_004ac8d0). The handlers
+ * FUN_004acae0 stores in its table from 0x57d74c0 ("Marker.fire.enter" and
+ * on) take it as their second argument. Four objects at +0xe8 to +0x100
+ * (set in a loop of four by the constructor), one for each of
+ * "Marker.fire1.enter" to "Marker.fire4.enter" (FUN_004ad230, FUN_004ad2f0,
+ * FUN_004ad3b0, FUN_004ad470), each tested for the type D_57d76f8 points to;
+ * the map FUN_004ab790 searches is at +0x108. "Marker.firerange.enter"
+ * (FUN_004ad530) sets the bool at +0x1a8 and reads the two floats after it
+ * from self's name ("leave", FUN_004ad5f0, clears it; "Marker.settime.enter",
+ * FUN_004ad750, reads them too); "Marker.clearlaunch.enter" (FUN_004ad6b0)
+ * empties the two arrays at +0x1b8 and +0x1d0, the objects of the first
+ * deleted. The destructor is the class's key function (leaf_004ac8d0.cpp),
+ * so that unit emits the vtable. */
+class Object016a9fe8 : public Object01343880 /* derived name */
+{
+  public:
+    virtual ~Object016a9fe8();
+    /* slot 7, FUN_004ac3d0: named as the base's slot is; not traced */
+    virtual void FUN_001af750();
+    /* slot 8, FUN_004ac8d0 (leaf_004ac8d0.cpp): named as the base's slot is */
+    virtual void slot8();
+
+    int unknown34; /* +0x34: not traced */
     /* +0x38: a counted reference and its name at +0x40, given up by
      * FUN_004ab640 (leaf_004ab640.cpp) */
     AtomicRef0045c470<Object016b9108> reference;
-    Name name; /* +0x40 */
-    u8 unknown44[0xa4];
-    Object016b9108 *unknowne8;  /* +0xe8 */
-    Object016b9108 *unknownf0;  /* +0xf0 */
-    Object016b9108 *unknownf8;  /* +0xf8 */
-    Object016b9108 *unknown100; /* +0x100 */
-    u8 unknown108[0xa0];
-    bool unknown1a8;  /* +0x1a8 */
-    float unknown1ac; /* +0x1ac */
-    float unknown1b0; /* +0x1b0 */
-    u8 unknown1b4[4];
+    Name name;                                  /* +0x40 */
+    NameTable<Entry016a9fe8_48, 16> table48;    /* +0x48 */
+    Ref00503fb0<Object016b9108> fires[4];       /* +0xe8 */
+    NameTable<Entry016a9fe8_108, 16> table108;  /* +0x108 */
+    bool unknown1a8;                            /* +0x1a8 */
+    float unknown1ac;                           /* +0x1ac */
+    float unknown1b0;                           /* +0x1b0 */
     Array05943280<Object004ac9b0 *> unknown1b8; /* +0x1b8 */
     Array05943280<void *> unknown1d0;           /* +0x1d0: pointers not traced */
     /* +0x1e8: set while the manager's count at +0xc4 holds one for the
-     * target (FUN_004ac8d0 lowers it and clears the flag) */
+     * target (slot 8 lowers it and clears the flag) */
     bool unknown1e8;
 };
 
 /* derived names: gives up the target's counted reference (leaf_004ab640.cpp) */
-void FUN_004ab640(Target004ad600 *self);
+void FUN_004ab640(Object016a9fe8 *self);
 
 /* derived names: the record at +0x88 of the record at +0x900 of the record
  * at +0x38 of the object at 0x57c9390, the first argument of FUN_004ae010;
@@ -64,7 +97,10 @@ struct Manager004ae010 { /* derived name */
      * above zero (leaf_004aebc0.cpp) */
     AtomicRef0045c470<Counted00c14bc0> held78; /* +0x78 */
     AtomicRef0045c470<Counted00c14bc0> held80; /* +0x80 */
-    u8 unknown88[0x8];
+    /* +0x88: a counted reference another thread may replace, cleared when
+     * the count at +0xc8 runs out (Object016aec68's destructor,
+     * leaf_00837640.cpp) */
+    AtomicRef0045c470<Counted00c14bc0> held88;
     AtomicRef0045c470<Counted00c14bc0> held90; /* +0x90 */
     AtomicRef0045c470<Counted00c14bc0> held98; /* +0x98 */
     AtomicRef0045c470<Counted00c14bc0> heldA0; /* +0xa0 */
@@ -72,6 +108,7 @@ struct Manager004ae010 { /* derived name */
     u8 unknownb0[0x10];
     int unknownC0; /* +0xc0 */
     int unknownC4; /* +0xc4 */
+    int unknownC8; /* +0xc8: lowered by Object016aec68's destructor */
 };
 
 /* derived name: the references cleared when neither count is above zero
@@ -112,7 +149,7 @@ struct Object01350fa0; /* derived name */
 
 /* derived names: the object of the target's map at +0x108 under the name, or
  * null */
-Object01350fa0 *FUN_004ab790(Target004ad600 *target, const Name &name); /* derived name */
+Object01350fa0 *FUN_004ab790(Object016a9fe8 *target, const Name &name); /* derived name */
 void FUN_01352bb0(Float4A &value, Object01350fa0 *self);                /* derived name */
 void FUN_004ae010(Manager004ae010 *manager, const Float4A &value,
                   Object016b9108 *object); /* derived name */

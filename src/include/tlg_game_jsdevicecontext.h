@@ -59,6 +59,9 @@ class JsDeviceContext : public Object0130acb0
     void End(Target01319870 *target); /* derived name */
     /* slot 13 (0x1319890): the target's slot 5, -2 without one */
     int GetData(Target01319890 *target, void *first, void *second, void *third); /* derived name */
+    /* slot 15 (0x1314030): an end-of-shader label waited for, then an
+     * ACQUIRE_MEM packet (leaf_01314030.cpp) */
+    void waitForCompute(); /* derived name */
     /* slot 16 (0x1319760): the view's count written to the buffer's base
      * address, by the CPU when the view has an initial count, else by a
      * copy packet from the counts; the buffer stamped. The offset is not

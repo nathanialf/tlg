@@ -7,13 +7,20 @@
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b85e0.h"
+
+/* derived name: the kind of pool the class below refers to at +0x240;
+ * nothing of it is traced but its base */
+class Pool00822250 : public Object016a76f8 /* derived name */
+{
+};
 
 /* derived names: the class whose vtable is at 0x16aea40
  * (config/vtables.derived.base.txt, stored by its creator FUN_00821ea0, where
  * its constructor is inlined, and by its complete destructor 0x822190, its row
  * named for it, D15), derived from Object016b85e0 (the creator calls that
- * class's constructor 0xc55320 first). It holds a counted reference at +0x240,
+ * class's constructor 0xc55320 first). It holds a counted reference to a pool at +0x240,
  * null from the constructor (`mov qword [r15+0x240], 0` after the vptr in
  * the creator, before the derived vptr in its derived classes' creators) and
  * released by the destructor before the base's destructor. 0x250 bytes (`mov
@@ -28,7 +35,9 @@ class Object016aea40 : public Object016b85e0 /* derived name */
 
     virtual ~Object016aea40();
 
-    /* called first by the destructor's body (0x822190); not traced */
+    /* FUN_00822250 (leaf_00822250.cpp): the pool at +0x240 given up
+     * (PoolRef01343090::shutdown()), then the object handed to FUN_00c57220;
+     * called first by the destructor's body (0x8221a7) */
     void FUN_00822250(); /* derived name */
 
   protected:
@@ -36,7 +45,7 @@ class Object016aea40 : public Object016b85e0 /* derived name */
 
   private:
     u8 unknown23c[0x4];
-    Ref00503fb0<Object016b9108> held240; /* +0x240 */
+    PoolRef01343090<Pool00822250> pool240; /* +0x240 */
 };
 
 extern Type00503fb0 *D_581b928; /* derived name: the type of Object016aea40 */

@@ -12,15 +12,15 @@ class Object00bd7cb0 /* derived name */
     void releaseShared(); /* derived name */
 
   private:
-    SharedRef00901550<Shared00901550> shared0; /* +0x0 */
-    SharedRef00901550<Shared00901550> shared8; /* +0x8 */
-    Counted00bd7e30 *counted10;                /* +0x10 */
-    Counted00bd7e30 *counted18;                /* +0x18 */
+    SharedRef00901550<JsUnknown> shared0; /* +0x0 */
+    SharedRef00901550<JsUnknown> shared8; /* +0x8 */
+    Counted00bd7e30 *counted10;           /* +0x10 */
+    Counted00bd7e30 *counted18;           /* +0x18 */
     u8 unknown20[0x40];
-    SharedRef00901550<Shared00901550> shared60; /* +0x60 */
-    SharedRef00901550<Shared00901550> shared68; /* +0x68 */
-    SharedRef00901550<Shared00901550> shared70; /* +0x70 */
-    SharedRef00901550<Shared00901550> shared78; /* +0x78 */
+    SharedRef00901550<JsUnknown> shared60; /* +0x60 */
+    SharedRef00901550<JsUnknown> shared68; /* +0x68 */
+    SharedRef00901550<JsUnknown> shared70; /* +0x70 */
+    SharedRef00901550<JsUnknown> shared78; /* +0x78 */
 };
 
 /* FUN_00bd7cb0: the counted references dropped first, then the shared ones

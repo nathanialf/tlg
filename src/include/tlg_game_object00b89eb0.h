@@ -4,32 +4,45 @@
 #ifndef TLG_GAME_OBJECT00B89EB0_H
 #define TLG_GAME_OBJECT00B89EB0_H
 
+#include <new>
+
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b7108.h"
 #include "tlg_game_object016b7670.h"
+#include "tlg_game_object016baa48.h"
 
 class JsDeviceContext;
 class Object00b89eb0;
+struct Target013007d0;
 
-/* derived names: one of the set's three parts (+0x48 to +0x58): a slot of
- * the game's slot class (the object made for it at +0x38, read by
- * FUN_00b8a310, which hands a part and an array element to FUN_00b89d00 as
- * one type) with its flags at +0x68 (FUN_00b8a230 sets bit 30) */
-struct Part00b8a230 : Slot05938c40_38 { /* derived name */
-    u8 unknown40[0x28];
-    unsigned flags; /* +0x68 */
+/* derived names: the renderer (the object at 0x5835fb0), as far as the
+ * set's users read it: its device context at +0x2d8 (handed to
+ * FUN_00b8a310 by the makers below) and two compute shaders at +0x1428
+ * (FUN_00bd7a00) and +0x1438 (FUN_00bd7b40) */
+struct Object05835fb0 { /* derived name */
+    u8 unknown0[0x2d8];
+    JsDeviceContext *context; /* +0x2d8 */
+    u8 unknown2e0[0x1428 - 0x2e0];
+    Target013007d0 *shader1428; /* +0x1428 */
+    u8 unknown1430[0x8];
+    Target013007d0 *shader1438; /* +0x1438 */
 };
+
+extern Object05835fb0 *D_5835fb0;
 
 /* derived names: a set of slots: the Object00b89eb0 made for it at +0x38
  * (FUN_00bd7a00 and its siblings make one when there is none), three parts
- * (the first always there) and an array of the game's slots (+0x60), the
- * game's default slot among them standing for none */
+ * (the first always there; FUN_00b8a230 sets bit 30 of their flags) and an
+ * array of the game's slots (+0x60), the game's default slot among them
+ * standing for none: all buffer objects (Object016baa48), the object made for
+ * each at +0x38 (FUN_00b8a310 hands a part and an element to FUN_00b89d00 as
+ * one type) */
 struct Object00b8a230 { /* derived name */
 
     /* the element at an index, null past the end */
-    Slot05938c40_38 *element(unsigned index) const /* derived name */
+    Object016baa48 *element(unsigned index) const /* derived name */
     {
         return index < unknown60.size() ? unknown60.at(index) : 0;
     }
@@ -37,10 +50,10 @@ struct Object00b8a230 { /* derived name */
     u8 unknown0[0x38];
     Object00b89eb0 *unknown38; /* +0x38 */
     u8 unknown40[0x8];
-    Part00b8a230 *unknown48;                    /* +0x48 */
-    Part00b8a230 *unknown50;                    /* +0x50 */
-    Part00b8a230 *unknown58;                    /* +0x58 */
-    Array05943280<Slot05938c40_38 *> unknown60; /* +0x60 */
+    Object016baa48 *unknown48;                 /* +0x48 */
+    Object016baa48 *unknown50;                 /* +0x50 */
+    Object016baa48 *unknown58;                 /* +0x58 */
+    Array05943280<Object016baa48 *> unknown60; /* +0x60 */
 };
 
 /* derived names: the class whose vtable is at 0x16b7128
@@ -57,10 +70,33 @@ class Object00b89eb0 : public Object016b7670 /* derived name */
 
     virtual ~Object00b89eb0();
 
+    /* derived name: fills the object's set from the source set (0xb89f00,
+     * not written) */
+    void FUN_00b89f00(Object00b8a230 *source);
     /* FUN_00b8a310 (leaf_00b8a310.cpp) */
     void FUN_00b8a310(JsDeviceContext *context, Object00b8a230 *source, int unknown3);
 
     Object00b8a230 *unknown20; /* +0x20 */
 };
+
+/* derived name: the object made for a set, made the first time it is asked
+ * for (FUN_00bd7a00, FUN_00bd5710, FUN_00bd7b40: the renderer read before
+ * the allocation of 0x28 bytes (operator new called as a function, then the
+ * object constructed in place: the base keeps FUN_00bd5710's null test of
+ * the result after FUN_00b8a310), the set filled, kept at +0x38, then FUN_00b8a310 with the
+ * renderer's device context and 0); none for no set */
+inline Object00b89eb0 *objectFor(Object00b8a230 *set) /* derived name */
+{
+    Object00b89eb0 *object = 0;
+    if (set && !(object = set->unknown38)) {
+        Object05835fb0 *renderer = D_5835fb0;
+        void *memory = operator new(sizeof(Object00b89eb0));
+        object = new (memory) Object00b89eb0;
+        object->FUN_00b89f00(set);
+        set->unknown38 = object;
+        object->FUN_00b8a310(renderer->context, set, 0);
+    }
+    return object;
+}
 
 #endif

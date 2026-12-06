@@ -13,18 +13,6 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_type.h"
 
-/* derived names: the counted objects the arrays of references of the class
- * below refer to, one class each (+0x258, +0x270); nothing of them
- * is traced but their base (each array's destructor is held in line, one
- * call site of its own) */
-class Item016c7948a : public Object016b9108 /* derived name */
-{
-};
-
-class Item016c7948b : public Object016b9108 /* derived name */
-{
-};
-
 /* derived names: the class whose vtable is at 0x16c7948
  * (config/vtables.derived.base.txt), derived from Object016b85e0: the
  * constructors of the classes derived from it (FUN_00344a60, FUN_0035b770,
@@ -57,6 +45,14 @@ class Object016c7948 : public Object016b85e0 /* derived name */
      * 0x16a8830); no body here (the slot is null in 0x16c7948), an empty one
      * (0x1af750) in the classes at 0x16c7608 and 0x16cb520 */
     virtual void setTypes() = 0; /* derived name */
+    virtual void slot11();       /* derived name; FUN_00822e90, not traced */
+    virtual void slot12();       /* derived name; FUN_0134d6e0 (leaf_0134d6e0.cpp, a view) */
+    virtual void slot13();       /* derived name; FUN_00823580, not traced */
+    virtual void slot14();       /* derived name; FUN_008239d0, not traced */
+    /* slot 15 (leaf_00823bb0.cpp): the edge at the index handed to
+     * FUN_00822600, then taken out of PathEdge (slot 16, FUN_00823c90, runs
+     * it on the edge it finds by name) */
+    virtual void removeEdge(int index); /* derived name */
 
   protected:
     /* +0x238, +0x240, +0x248: the types of the graph, its nodes and its
@@ -68,11 +64,12 @@ class Object016c7948 : public Object016b85e0 /* derived name */
     int flags;                     /* +0x250 */
 
   protected:
-    /* +0x258 and +0x270: arrays of counted references; +0x288 a name, +0x290 a counted reference, released by the
+    /* +0x258 and +0x270: arrays of counted references to the graph's nodes
+     * and edges (the classes of nodeType and edgeType); +0x288 a name, +0x290 a counted reference, released by the
      * destructor (leaf_008227e0.cpp, the class's key function, so that unit
      * emits the vtable) */
-    Array01343a80<Ref00503fb0<Item016c7948a>> PathNode;
-    Array01343a80<Ref00503fb0<Item016c7948b>> PathEdge;
+    Array01343a80<Ref00503fb0<Object016aea40>> PathNode;
+    Array01343a80<Ref00503fb0<Object016aeab0>> PathEdge;
 
   protected:
     Name folder; /* +0x288 */

@@ -90,6 +90,39 @@ class Object016bff20 /* derived name */
     float unknown40;          /* +0x40 */
 };
 
+/* derived names: the same member at +0x1d0 of Object016caa48, its vtable
+ * at 0x16c2460 (config/vtables.derived.base.txt; stored by FUN_0147ddb0):
+ * Object016bff20's slots but slot 2, FUN_01242490. */
+class Object016c2460 /* derived name */
+{
+  public:
+    Object016c2460(FadeModel013d4610 *model) : model(model)
+    {
+        setLanes(unknown10, VECTOR_W);
+        setLanes(unknown20, VECTOR_W);
+        unknown30 = 0.0f;
+        unknown34 = 0.0f;
+        unknown38 = 0.0f;
+        unknown3c = 0.0f;
+        unknown40 = 1.0f;
+    }
+
+    virtual ~Object016c2460() {}
+
+    virtual void slot2(); /* derived name: FUN_01242490, not written */
+
+    virtual void slot3() {} /* derived name */
+
+    FadeModel013d4610 *model; /* +0x8 */
+    Vec4 unknown10;           /* +0x10 */
+    Vec4 unknown20;           /* +0x20 */
+    float unknown30;          /* +0x30 */
+    float unknown34;          /* +0x34 */
+    float unknown38;          /* +0x38 */
+    float unknown3c;          /* +0x3c */
+    float unknown40;          /* +0x40 */
+};
+
 /* derived names: the class whose vtable is at 0x16c0040
  * (config/vtables.derived.base.txt), the member at +0x200 of Object016ca768:
  * four slots (an empty destructor, slot 2 FUN_00fb5e30, an empty slot 3),
@@ -108,6 +141,30 @@ class Object016c0040 /* derived name */
     virtual ~Object016c0040() {}
 
     virtual void slot2(); /* derived name: FUN_00fb5e30, not written */
+
+    virtual void slot3() {} /* derived name */
+
+    FadeModel013d4610 *model; /* +0x8 */
+    int unknown10[4];         /* +0x10 */
+    int unknown20;            /* +0x20 */
+};
+
+/* derived names: the same member at +0x200 of Object016cab48, its vtable
+ * at 0x16c24f0 (config/vtables.derived.base.txt; stored by FUN_0147e1f0):
+ * Object016c0040's slots but slot 2, FUN_01247070. */
+class Object016c24f0 /* derived name */
+{
+  public:
+    Object016c24f0(FadeModel013d4610 *model) : model(model)
+    {
+        for (int i = 0; i < 4; ++i)
+            unknown10[i] = -1;
+        unknown20 = 4;
+    }
+
+    virtual ~Object016c24f0() {}
+
+    virtual void slot2(); /* derived name: FUN_01247070, not written */
 
     virtual void slot3() {} /* derived name */
 
@@ -179,16 +236,25 @@ class Object016ca768 : public Object016d3ef8 /* derived name */
 class Object016cab48 : public Object016d6b08 /* derived name */
 {
   public:
+    /* FUN_0147e1f0 (func_01249ca0.cpp, the unit whose VECTOR_W it reads):
+     * FUN_013e34f0's bytes but for the addresses */
+    Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50);
     virtual ~Object016cab48();
 
   private:
     u8 unknown70[0x8];
-    Array05943280<u8> array78; /* +0x78 */
-    Array05943280<u8> array90; /* +0x90 */
-    Array05943280<u8> arraya8; /* +0xa8 */
-    u8 unknownc0[0x168];
+    Array01343a80<u8> array78; /* +0x78 */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x30];
+    FadeLimits016ca768 limitsf0; /* +0xf0 */
+    u8 unknown140[0x20];
+    FadeBlend016ca568 blend160; /* +0x160 */
+    u8 unknown1f0[0x10];
+    Object016c24f0 part200;             /* +0x200 */
     PoolRef01343090<Pool016cab48> pool; /* +0x228 */
-    Array05943280<u32> values230;       /* +0x230 */
+    Array01343a80<u32> values230;       /* +0x230 */
 };
 
 /* derived names: the kinds of pool the classes below refer to; nothing of
@@ -287,6 +353,10 @@ class Object016ca568 : public Object016d3ef8 /* derived name */
 class Object016caa48 : public Object016d6b08 /* derived name */
 {
   public:
+    /* FUN_0147ddb0 (func_01249ca0.cpp, the unit whose VECTOR_W it reads):
+     * FUN_013e30b0's bytes but for the addresses */
+    Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50);
     virtual ~Object016caa48();
     /* derived name: FUN_0147d790 (leaf_0147d790.cpp): the base's slot 2, then the
      * vectors at +0x240 and +0x250 cleared and the int at +0x260 set to 1 */
@@ -294,11 +364,19 @@ class Object016caa48 : public Object016d6b08 /* derived name */
 
   private:
     u8 unknown70[0x8];
-    Array05943280<u8> array78; /* +0x78 */
-    Array05943280<u8> array90; /* +0x90 */
-    Array05943280<u8> arraya8; /* +0xa8 */
-    u8 unknownc0[0x160];
-    Array05943280<u8> array220;         /* +0x220 */
+    Array01343a80<u8> array78; /* +0x78 */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x10];
+    Vec4 unknownd0; /* +0xd0: zero from the constructor */
+    Vec4 unknowne0; /* +0xe0: the w axis from the constructor */
+    u8 unknownf0[0x20];
+    FadeBlend016ca568 blend110; /* +0x110 */
+    u8 unknown1a0[0x10];
+    Vec4 unknown1b0; /* +0x1b0: zero from the constructor */
+    u8 unknown1c0[0x10];
+    Object016c2460 part1d0;             /* +0x1d0 */
+    Array01343a80<u32> array220;        /* +0x220: room for four from the constructor */
     PoolRef01343090<Pool016caa48> pool; /* +0x238 */
     Vec4 unknown240;                    /* +0x240 */
     Vec4 unknown250;                    /* +0x250 */

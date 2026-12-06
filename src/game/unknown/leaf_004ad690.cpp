@@ -6,11 +6,11 @@
  * FUN_004aba80 with its second argument, the object and -1, as a tail call.
  * The types and the return type are not traced. Class and method unknown. */
 struct Object004ad600; /* derived name */
-struct Target004ad600; /* derived name */
+class Object016a9fe8;  /* derived name */
 
-void FUN_004aba80(Target004ad600 *target, Object004ad600 *object, int); /* derived name */
+void FUN_004aba80(Object016a9fe8 *target, Object004ad600 *object, int); /* derived name */
 
-void FUN_004ad690(Object004ad600 *self, Target004ad600 *target) /* derived name */
+void FUN_004ad690(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
     FUN_004aba80(target, self, -1);
 }

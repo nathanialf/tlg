@@ -1,0 +1,97 @@
+/* src/include/tlg_game_object016a7be0.h: the class whose vtable is at 0x16a7be0
+ * (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016A7BE0_H
+#define TLG_GAME_OBJECT016A7BE0_H
+
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object0134a810.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_simd.h"
+
+/* derived names: an element of the array of pointers at +0x220 of
+ * Object016a7be0, given back with a plain delete (0x14b0248, no virtual
+ * call) after the counted reference at +0x68 is released; the rest is not
+ * traced */
+struct Entry016a7be0_220 { /* derived name */
+    u8 unknown0[0x68];
+    Ref00503fb0<Object016b9108> reference68; /* +0x68 */
+};
+
+/* derived names: the class whose vtable is at 0x16a7be0
+ * (config/vtables.derived.base.txt, stored by FUN_0029b9c0 FUN_0029c360), 0x3b0 bytes
+ * (`mov edi, 0x3b0` before operator new in its creator FUN_00297ae0),
+ * derived from Object016b9108 (its constructor FUN_0029b9c0 first calls
+ * 0xcb6310, that class's constructor; the destructor FUN_0029c360 ends in
+ * that class's body, its vptr and the names at +0x10 and +0xc). The
+ * constructor also makes three members of the Object0134a810 family in
+ * line: at +0x240 Object0134a810 itself (vtable 0x16c7328, kind 1, the one
+ * the destructor tears down), at +0x2d0 the class of 0x16c7348 (kind 0xc)
+ * and at +0x310 the class of 0x16c7368 (kind 2), whose destructors leave
+ * nothing; those two are not modelled. Before round 1061C this header was
+ * tlg_game_object016c7368.h, named after the third vtable the constructor
+ * stores. Its constructor FUN_0029b9c0 is not written; the arrays are
+ * Array01343a80 (the constructor stores 0 at +0x14 of each), their
+ * elements typed from the destructor (the 16-byte alignment of +0x118's
+ * reallocation, 4 for the others); the floats and the ints are traced from
+ * the script functions that read them (leaf_002a1b60.cpp). */
+class Object016a7be0 : public Object016b9108 /* derived name */
+{
+  public:
+    Object016a7be0(const Name &name); /* FUN_0029b9c0 */
+    virtual ~Object016a7be0();
+
+  private:
+    u8 unknown24[0x10];
+    Name name34; /* +0x34 */
+    Name name38; /* +0x38 */
+    Name name3c; /* +0x3c */
+    u8 unknown40[0x30];
+
+  public:
+    float step70; /* +0x70: the time of one level of the second track (FUN_002a1b60) */
+    u8 unknown74[0x4];
+    float step78; /* +0x78: the time of one level of the first track (FUN_002a2030) */
+    u8 unknown7c[0x4];
+    int flags80; /* +0x80: bit 3 tested by FUN_002a1b60 */
+
+  private:
+    u8 unknown84[0x4];
+    Array01343a80<u32> values88; /* +0x88: elements not traced */
+    Array01343a80<u32> valuesa0; /* +0xa0: elements not traced */
+    Array01343a80<u32> valuesb8; /* +0xb8: elements not traced */
+    Array01343a80<u32> valuesd0; /* +0xd0: elements not traced */
+    Array01343a80<u32> valuese8; /* +0xe8: elements not traced */
+    u8 unknown100[0x10];
+
+  public:
+    int unknown110; /* +0x110: FUN_002a1b60 answers nothing while it is 0 */
+
+  private:
+    u8 unknown114[0x4];
+    Array01343a80<Vec4> vectors118; /* +0x118 */
+    Array01343a80<u32> values130;   /* +0x130: elements not traced */
+    Array01343a80<u32> values148;   /* +0x148: elements not traced */
+    Array01343a80<u32> values160;   /* +0x160: elements not traced */
+    Array01343a80<u32> values178;   /* +0x178: elements not traced */
+    Array01343a80<u32> values190;   /* +0x190: elements not traced */
+    Array01343a80<u32> values1a8;   /* +0x1a8: elements not traced */
+
+  public:
+    /* +0x1c0 and +0x1d8: two tracks of levels, one per step (FUN_002a2030,
+     * FUN_002a1b60); indexed through at(int) under an unsigned counter
+     * (`movsxd` at 0x2a21c0 and 0x2a1d6e) */
+    Array01343a80<float> levels1c0;
+    Array01343a80<float> levels1d8;
+
+  private:
+    u8 unknown1f0[0x18];
+    Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
+    Array01343a80<Entry016a7be0_220 *> entries220;            /* +0x220 */
+    Ref00503fb0<Object016b9108> reference238;                 /* +0x238 */
+    Object0134a810 member240;                                 /* +0x240 */
+    u8 unknown2d0[0xe0];
+};
+
+#endif

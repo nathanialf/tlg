@@ -28,6 +28,10 @@ class Object016b9d90 : public Object016c8208 /* derived name */
                                    const char *name); /* derived name */
     /* slot 18 (0xd003b0) */
     virtual int startWorker(Worker00d003b0 *worker); /* derived name */
+    /* slot 0 (0xd00380, leaf_00d00380.cpp): an empty body, the base's
+     * destructor 0xd693d0 a tail call; slot 1 (0xd00390) is the deleting
+     * one */
+    virtual ~Object016b9d90();
 };
 
 #endif

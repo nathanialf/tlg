@@ -7,7 +7,7 @@
  * takes has its own object at +0xa8: the found object's value at +0x120
  * (FUN_01352bb0) handed to FUN_004ae010 with that object. Class and method
  * unknown. */
-void FUN_004ad190(Object004ad600 *self, Target004ad600 *target) /* derived name */
+void FUN_004ad190(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
     Object01350fa0 *found = FUN_004ab790(target, self->unknown14);
     if (found) {

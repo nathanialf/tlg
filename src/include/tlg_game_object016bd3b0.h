@@ -12,22 +12,22 @@
 struct Set016bd3b0 /* derived name */
 {
     Counted00bd7e30 *counted; /* +0x0 */
-    Shared00901550 *shared8;  /* +0x8 */
-    Shared00901550 *shared10; /* +0x10 */
-    Shared00901550 *shared18; /* +0x18 */
-    Shared00901550 *shared20; /* +0x20 */
-    Shared00901550 *shared28; /* +0x28 */
-    Shared00901550 *shared30; /* +0x30 */
-    Shared00901550 *shared38; /* +0x38 */
-    Shared00901550 *shared40; /* +0x40 */
-    Shared00901550 *shared48; /* +0x48 */
-    Shared00901550 *shared50; /* +0x50 */
-    Shared00901550 *shared58; /* +0x58 */
-    Shared00901550 *shared60; /* +0x60 */
-    Shared00901550 *shared68; /* +0x68 */
-    Shared00901550 *shared70; /* +0x70 */
-    Shared00901550 *shared78; /* +0x78 */
-    Shared00901550 *shared80; /* +0x80 */
+    JsUnknown *shared8;       /* +0x8 */
+    JsUnknown *shared10;      /* +0x10 */
+    JsUnknown *shared18;      /* +0x18 */
+    JsUnknown *shared20;      /* +0x20 */
+    JsUnknown *shared28;      /* +0x28 */
+    JsUnknown *shared30;      /* +0x30 */
+    JsUnknown *shared38;      /* +0x38 */
+    JsUnknown *shared40;      /* +0x40 */
+    JsUnknown *shared48;      /* +0x48 */
+    JsUnknown *shared50;      /* +0x50 */
+    JsUnknown *shared58;      /* +0x58 */
+    JsUnknown *shared60;      /* +0x60 */
+    JsUnknown *shared68;      /* +0x68 */
+    JsUnknown *shared70;      /* +0x70 */
+    JsUnknown *shared78;      /* +0x78 */
+    JsUnknown *shared80;      /* +0x80 */
 };
 
 /* derived names: an entry at +0x380 of the class below, sixteen of 0x28
@@ -37,9 +37,9 @@ struct Set016bd3b0 /* derived name */
 struct Entry016bd3b0 /* derived name */
 {
     u8 unknown0[0x8];
-    Shared00901550 *shared8;  /* +0x8 */
-    Shared00901550 *shared10; /* +0x10 */
-    Shared00901550 *shared18; /* +0x18 */
+    JsUnknown *shared8;  /* +0x8 */
+    JsUnknown *shared10; /* +0x10 */
+    JsUnknown *shared18; /* +0x18 */
     u8 unknown20[0x8];
 };
 
@@ -63,26 +63,26 @@ class Object016bd3b0 /* derived name */
 
   private:
     u8 unknown8[0x28];
-    SharedRef00901550<Shared00901550> shared30; /* +0x30 */
+    SharedRef00901550<JsUnknown> shared30; /* +0x30 */
     u8 unknown38[0x28];
-    SharedRef00901550<Shared00901550> shared60; /* +0x60 */
+    SharedRef00901550<JsUnknown> shared60; /* +0x60 */
     u8 unknown68[0x58];
-    SharedRef00901550<Shared00901550> sharedc0; /* +0xc0 */
+    SharedRef00901550<JsUnknown> sharedc0; /* +0xc0 */
     u8 unknownc8[0x8];
     Set016bd3b0 sets[5]; /* +0xd0 */
     u8 unknown378[0x8];
     Entry016bd3b0 entries[16]; /* +0x380 */
-    Shared00901550 *shared600; /* +0x600 */
-    Shared00901550 *shared608; /* +0x608 */
-    Shared00901550 *shared610; /* +0x610 */
-    Shared00901550 *shared618; /* +0x618 */
+    JsUnknown *shared600;      /* +0x600 */
+    JsUnknown *shared608;      /* +0x608 */
+    JsUnknown *shared610;      /* +0x610 */
+    JsUnknown *shared618;      /* +0x618 */
     u8 unknown620[0x10];
-    SharedRef00901550<Shared00901550> shared630; /* +0x630 */
+    SharedRef00901550<JsUnknown> shared630; /* +0x630 */
     u8 unknown638[0x18];
-    Shared00901550 *shared650;  /* +0x650 */
-    Shared00901550 *shared658;  /* +0x658 */
-    Shared00901550 *sharedA[6]; /* +0x660 */
-    Shared00901550 *sharedB[6]; /* +0x690 */
+    JsUnknown *shared650;  /* +0x650 */
+    JsUnknown *shared658;  /* +0x658 */
+    JsUnknown *sharedA[6]; /* +0x660 */
+    JsUnknown *sharedB[6]; /* +0x690 */
 };
 
 #endif

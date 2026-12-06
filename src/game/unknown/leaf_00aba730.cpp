@@ -61,9 +61,13 @@ struct Object00aba730 { /* derived name */
  * +0x184 and +0x1b8 are set, the int at +0x2d4 of the shared record is
  * clear, and the node's component of the type at 0x5814678 holds the name
  * "B_bhv_SD_2F" at an index its other array reaches */
-// NONMATCHING: 269 against 262 bytes: the return's zero (FUN_0046f3d0's and FUN_00ff0ab0's class): this
-// build makes `xor eax, eax` in the entry and again before the search, where the base makes it once in
-// the block every false path reaches; the name search's loop is the base's indexOf (round 588D)
+// NONMATCHING: module probe with func_00503fb0.cpp, 72 against 70 instructions (round 1057B): the tail is
+// the base's now (the last test returning the constant 1: `cmp [rcx+0x14d0], edx; mov eax, 1; ja; xor eax,
+// eax`); left, the zero of the first five tests (`xor eax, eax` in the entry) and of the null component
+// (`xor eax, eax` before the drop): those edges reach the return block directly with 0, where the base
+// sends every false path to the one `xor eax, eax` block. One condition falling to one `return 0` gives
+// the same bytes (round 1057B), so the IR is the same either way; lead: the machine level (the 0 block
+// as split critical edges tail-merged, FUN_00ff0ab0's reading)
 int FUN_00aba730(Object00aba730 *self, Argument00aba730 *argument) /* derived name */
 {
     if (!(argument->described->name == D_582ab94))
@@ -78,5 +82,7 @@ int FUN_00aba730(Object00aba730 *self, Argument00aba730 *argument) /* derived na
         return 0;
     Component00aba730 *component = reinterpret_cast<Component00aba730 *>(found);
     int index = component->names.indexOf(D_582ab98);
-    return index >= 0 && unsigned(index) < component->unknown14c8.size();
+    if (index >= 0 && component->unknown14c8.size() > unsigned(index))
+        return 1;
+    return 0;
 }
