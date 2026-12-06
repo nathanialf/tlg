@@ -25,8 +25,18 @@ class Object016b7670 /* derived name */
 
     virtual ~Object016b7670();
 
+    /* a reference given back: the count at +0x8 taken down in place, the
+     * holder of the last one deleting the object through slot 1 (FUN_00df3a10
+     * on the texture at +0x90 of its holder: `mov eax, [rdi+8]; lea ecx,
+     * [rax-1]; cmp eax, 1; mov [rdi+8], ecx; jg`, then `call [rax+8]`) */
+    void Release() /* derived name, as JsUnknown's */
+    {
+        if (--unknown8 <= 0)
+            delete this;
+    }
+
   private:
-    int unknown8; /* +0x8: 1 from the constructor; not traced */
+    int unknown8; /* +0x8: the reference count, 1 from the constructor */
     u8 unknownc[0x4];
     Object016b7670 **link10; /* +0x10: the pointer that points at this entry */
     Object016b7670 *next18;  /* +0x18: the next entry of the list */

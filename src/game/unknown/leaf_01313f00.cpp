@@ -12,20 +12,20 @@
  * +0x47e8 in its bit 0); then, when the byte at +0x13005 is set, the
  * two-word packet 0xc0008500 written into the member's own buffer and the
  * bytes at +0x13005 and +0x13006 made 0 and 1; then the count of dispatches
- * at +0x34 raised and the groups' product added to the total at +0x3c. */
-// NONMATCHING: greedy's assignment: the modifier's `or` is tied to the masked word in r9d where the
-// base ties it to the shifted byte in r14d and copies it to r9d, and the member's buffer pointer is
-// loaded into r13 where the base uses r14; the rest equal.
+ * at +0x34 raised and the groups' product added to the total at +0x3c. The
+ * byte is read before the room is made and the word after it, the byte's
+ * shift written last (the `or` tied to the shifted byte). */
 void JsDeviceContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;
     FUN_01313b00(this);
     FUN_0132eb10(&member4aa8);
-    const u32 modifier = unknown13029 << 3;
+    const u32 mode = unknown13029;
     if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {
+        const u32 low = unknown47e8 & 1;
         if (sceGnmDispatchDirect(commands.cursor, 9, groupsX, groupsY, groupsZ,
-                                 (unknown47e8 & 1) | modifier) == 0)
+                                 (mode << 3) | low) == 0)
             commands.cursor += 9;
     }
     if (flags13005 & 1) {

@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the class whose vtable is at 0x16c7cb8
  * (config/vtables.derived.base.txt), derived from Object016b9108. Its fields
@@ -19,12 +20,12 @@
  * 0`: a run of zero stores made one memset), each array's owner index from
  * the thread's heap and its lock, the second array at +0x48; its vptr store
  * stays, in a block before the derived class's (the owner index's test
- * divides them). The object the reference holds is a queue of items too
- * (FUN_0134d990 gives one up under its lock at +0x24, its read and write
- * indices at +0x1c and +0x20): its class is not traced. */
+ * divides them). The object the reference holds is an Object016bdb18,
+ * whose ring is a queue of items (FUN_0134d990 gives one up under the
+ * ring's lock at +0x24, its read and write indices at +0x1c and +0x20). */
 /* derived name: the next item of the queue an object holds, put in the
  * reference; 0 when the queue is empty (635 bytes, not written) */
-int FUN_0134d990(Object016b9108 *queue, Ref00503fb0<Object016b9108> *item);
+int FUN_0134d990(Object016bdb18 *queue, Ref00503fb0<Object016b9108> *item);
 
 struct Object003319f0; /* tlg_game_object003319f0.h */
 class Object016a7ea8;  /* tlg_game_object016a7ea8.h */
@@ -56,7 +57,7 @@ class Object016c7cb8 : public Object016b9108 /* derived name */
     /* +0x28: a counted reference to an object that holds links
      * (tlg_game_links00c63970.h): the derived classes' destructors take
      * them out */
-    AtomicRef0045c470<Object016b9108> held28;
+    AtomicRef0045c470<Object016bdb18> held28;
 
     Array01343a80<Name> names30; /* +0x30 */
     Array01343a80<Name> names48; /* +0x48 */

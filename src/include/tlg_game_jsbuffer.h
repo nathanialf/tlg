@@ -29,6 +29,10 @@ enum JsUsage /* derived name */
 /* the CPU's read access (the bit IsGarlic tests, `and eax, 0x20000`) */
 enum { JS_CPU_ACCESS_READ = 0x20000 }; /* derived name */
 
+/* the constant buffer's bind flag (UpdateSubresource tests `test byte
+ * [r13+0x188], 4`) */
+enum { JS_BIND_CONSTANT_BUFFER = 0x4 }; /* derived name */
+
 /* derived names but Usage: the buffer's description at +0x180 */
 struct JsBufferDesc /* derived name */
 {
@@ -56,7 +60,16 @@ class JsBuffer : public Object016c3be0
     }
 
   private:
-    u8 unknown128[0x180 - 0x128];
+    /* CopyResource compares the sizes; both contexts' UpdateSubresource
+     * replace a constant buffer's memory */
+    friend class JsDeviceContext;
+    friend class JsComputeContext;
+
+    u8 unknown128[0x160 - 0x128];
+    /* +0x160: the device's serial when the memory was last replaced
+     * (UpdateSubresource) */
+    long serial; /* derived name */
+    u8 unknown168[0x180 - 0x168];
     JsBufferDesc desc; /* +0x180 */
 };
 

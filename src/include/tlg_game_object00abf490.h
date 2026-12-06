@@ -19,9 +19,14 @@ class State00abf750 /* derived name */
     virtual ~State00abf750();
 };
 
+class Object016a9a38;
+
+/* 0x88 bytes (`mov edi, 0x88` before operator new in FUN_0042dd90, the
+ * constructor of the object that holds it, which then sets +0x80 to 1) */
 class Object00abf490 /* derived name */
 {
   public:
+    Object00abf490(Object016a9a38 *owner); /* FUN_00abf490 */
     ~Object00abf490();
 
   private:
@@ -40,6 +45,10 @@ class Object00abf490 /* derived name */
     State00abf750 *unknown60; /* +0x60 */
     State00abf750 *unknown68; /* +0x68 */
     State00abf750 *unknown70; /* +0x70 */
+    u8 unknown78[0x8];
+
+  public:
+    u8 flag80; /* +0x80: set to 1 by FUN_0042dd90 once the object is built */
 };
 
 #endif

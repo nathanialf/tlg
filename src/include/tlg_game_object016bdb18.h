@@ -5,8 +5,9 @@
 #define TLG_GAME_OBJECT016BDB18_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_links00c63970.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
@@ -16,6 +17,37 @@
  * spin lock: the block at +0x0, the capacity at +0x8, the counter read at
  * +0xc and the one written at +0x10, the lock at +0x14 (0x18 bytes) */
 struct RefRing00e5b150 { /* derived name */
+
+    /* empty, with no block: five stores of their own (0xc63261 to
+     * 0xc6327e) */
+    RefRing00e5b150() : slots(0), capacity(0), read(0), written(0) {}
+
+    /* a block of `size` slots rounded up to a power of two, from the
+     * thread's heap at 32 bytes, each slot made empty; false when the ring
+     * has a block already or none could be had (0xc632c0 to 0xc63377: the
+     * byte count 32-bit, `lea r14d, [r12*8+8]`, the slots cleared in one
+     * memset when the capacity stored is not zero) */
+    bool allocate(unsigned size) /* derived name */
+    {
+        if (slots)
+            return false;
+        unsigned count = size - 1;
+        count |= count >> 1;
+        count |= count >> 2;
+        count |= count >> 4;
+        count |= count >> 8;
+        count |= count >> 16;
+        ++count;
+        Ref00503fb0<Counted00c14bc0> *block = static_cast<Ref00503fb0<Counted00c14bc0> *>(
+            allocateBlock(count * sizeof(Ref00503fb0<Counted00c14bc0>), 0x20));
+        slots = block;
+        if (!block)
+            return false;
+        capacity = count;
+        for (unsigned i = 0; i != count; ++i)
+            new (&block[i]) Ref00503fb0<Counted00c14bc0>;
+        return true;
+    }
 
     /* every slot released, then the block (0xe5b519 to 0xe5b60b: the
      * block and the capacity read once before the slots, `mov ecx,
@@ -47,29 +79,50 @@ struct RefRing00e5b150 { /* derived name */
 
     Ref00503fb0<Counted00c14bc0> *slots; /* +0x0 */
     int capacity;                        /* +0x8 */
-    int read;                            /* +0xc */
-    int written;                         /* +0x10 */
-    Lock059458a4 lock;                   /* +0x14 */
+    /* the counters volatile: the threads that queue and the one that drains
+     * move them (FUN_01367fa0); each is stored on its own, never merged with
+     * the capacity's store (0xc63269 to 0xc63277, 0xe5b423 to 0xe5b433) */
+    volatile int read;    /* +0xc */
+    volatile int written; /* +0x10 */
+    Lock059458a4 lock;    /* +0x14 */
+};
+
+/* derived names: one link of a linked object: two names, whose addresses
+ * FUN_00c63970 takes, and how many times the pair is linked (the u32 at
+ * +0x8 read once for the inner loop: `mov r14d, [rax+rcx*4+8]`). 12 bytes
+ * (`lea rcx, [rcx+rcx*2]` over four-byte words). */
+struct Link00c63970 { /* derived name */
+    Name first;       /* +0x0 */
+    Name second;      /* +0x4 */
+    unsigned count;   /* +0x8 */
 };
 
 /* derived names: the class of the vtable 0x16bdb18 (stored by FUN_00c63220
  * and FUN_00e5b150): a counted object (its vtable holds the two destructors
  * and the counted base's release, 0x69a0), not a root object: FUN_00c63220
  * clears the count at +0x8 and stores its vtable with no root constructor,
- * and the destructor calls none. Its references are held as root objects
- * (tlg_game_links00c63970.h's Linked00c63970 reads it that way). The
+ * and the destructor calls none. It is what the dispatcher's routes receive
+ * (tlg_game_dispatcher00c644d0.h): a message handed to a key's receivers is
+ * queued in the ring, which FUN_01367fa0 drains under the ring's lock (its
+ * `lock cmpxchg [rdi+0x24]` and the counters at +0x1c and +0x20); the links
+ * record the pairs it is linked under (tlg_game_links00c63970.h). The
  * destructor empties the ring and gives its block back, then the members
  * go: the links, then the ring's own destructor. 0x50 bytes. */
 class Object016bdb18 : public Counted00c14bc0 /* derived name */
 {
   public:
+    /* the count cleared, the ring and the links empty, then +0x40 and +0x48
+     * (0xc63257 to 0xc632b9; made only by FUN_00c63220) */
+    Object016bdb18() : unknown40(1), unknown48(0) {}
+
     virtual ~Object016bdb18();
 
-  private:
     RefRing00e5b150 queued10;          /* +0x10 */
     Array01343a80<Link00c63970> links; /* +0x28 */
-    u64 unknown40;                     /* +0x40: 1 from FUN_00c63220; not traced */
-    int unknown48;                     /* +0x48: 0 from FUN_00c63220; not traced */
+
+  private:
+    u64 unknown40; /* +0x40: 1 from FUN_00c63220; not traced */
+    int unknown48; /* +0x48: 0 from FUN_00c63220; not traced */
 };
 
 #endif

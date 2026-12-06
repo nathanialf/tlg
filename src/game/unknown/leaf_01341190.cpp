@@ -69,7 +69,7 @@ struct Object05938c40 {
 extern Object05938c40 *D_5938c40;
 
 /* derived name: the queue of messages (func_00a2f210.cpp) */
-extern AtomicRef0045c470<Object016b9108> D_5827650;
+extern AtomicRef0045c470<Object016bdb18> D_5827650;
 
 extern Name D_59396fc; /* func_00c64800.cpp */
 

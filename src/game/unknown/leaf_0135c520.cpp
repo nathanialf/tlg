@@ -1,14 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016cb240.h"
 
+Entry0135de10::Entry0135de10(float value1c, float value2c) : unknown24(0), value2c(value2c)
+{
+    unknown0 = 0;
+    unknown4 = 0;
+    for (int i = 0; i < 4; ++i)
+        ids[i] = noEntryId;
+    unknown18 = 0;
+    unknown20 = 0;
+    this->value1c = value1c;
+    unknown28 = 0;
+}
+
 /* derived name: the record made with 5 and 0.2, the lists empty, then the
  * record's weight set to 1 (stored last, after the lists' heap indices) */
-// NONMATCHING: the record's four -1 words: the base stores them as one SLP
-// vector (`vpcmpeqd; vmovdqu [rbx+0x18]`) between dword stores of the zeros;
-// here the four stores are one run of one byte value, which MemCpyOpt turns
-// into a 16-byte memset (lowered as two qword stores), and the DAG merges the
-// zero and float pairs at +0x30/+0x38 into qwords. The base's program order
-// interleaves the -1 stores with others (round 781C notes).
 Object016cb240::Object016cb240() : entry8(5.0f, 0.2f)
 {
     entry8.weight = 1.0f;

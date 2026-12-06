@@ -41,7 +41,7 @@ class Object016acbe8 : public Object00774560 /* derived name */
     u8 unknown1e0[0x30];
     /* +0x210: a counted reference to an object that holds links
      * (tlg_game_links00c63970.h), emptied by slot 15 */
-    AtomicRef0045c470<Object016b9108> held210;
+    AtomicRef0045c470<Object016bdb18> held210;
     u8 unknown218[0x50];
     Array05943280<u32> unknown268; /* +0x268: element type not traced */
 };

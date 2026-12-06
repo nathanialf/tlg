@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the class whose vtable is at 0x16b39e8
  * (config/vtables.derived.base.txt), derived from Object016b9108. Its fields
@@ -31,7 +32,7 @@ class Object016b39e8 : public Object016b9108 /* derived name */
     /* +0x28: a counted reference to an object that holds links
      * (tlg_game_links00c63970.h): the derived classes' destructors take
      * them out */
-    AtomicRef0045c470<Object016b9108> held28;
+    AtomicRef0045c470<Object016bdb18> held28;
 
   private:
     Array01343a80<Name> names30; /* +0x30 */

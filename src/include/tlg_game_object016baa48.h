@@ -58,8 +58,9 @@ class Object016baa48 : public Object016ba268 /* derived name */
     u32 unknown4c;         /* +0x4c */
     Buffer00d650e0 buffer; /* +0x50 */
     unsigned flags;        /* +0x68: bit 30 set by FUN_00b8a230 */
-    u8 unknown6c[0x14];
-    u8 unknown80; /* +0x80: bit 0 set by FUN_00d85980 */
+    u8 unknown6c[0xc];
+    void *unknown78; /* +0x78: tested with the data by FUN_00d24510 */
+    u8 unknown80;    /* +0x80: bit 0 set by FUN_00d85980 */
 };
 
 /* derived name: the data set from count elements of stride bytes */

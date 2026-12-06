@@ -1,25 +1,64 @@
-/* src/include/tlg_game_object016cb428.h: the class whose vtable is at 0x16cb428
- * (game region; docs/TARGETS.md). Every name here is derived. */
+/* src/include/tlg_game_object016cb428.h: the classes whose vtables are at
+ * 0x16cb3e8, 0x16cb408, 0x16cb428 and 0x16cb448 (game region;
+ * docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_OBJECT016CB428_H
 #define TLG_GAME_OBJECT016CB428_H
 
-#include "tlg_game_name.h"
-#include "tlg_game_object016c7d08.h"
+#include "tlg_types.h"
+#include "tlg_math.h"
 
-/* derived names: the class whose vtable is at 0x16cb428
- * (config/vtables.derived.base.txt, stored by FUN_006339a0), 0x5040 bytes
- * (`mov edi, 0x5040` before operator new in its creator FUN_00628560),
- * derived from Object016c7d08 (its constructor 0x6339a0 first calls 0xafd2e0, that
- * class's constructor). Its constructor is not written, and its fields are
- * not traced. */
-class Object016cb428 : public Object016c7d08 /* derived name */
+/* derived names: objects of 0x80 bytes inside GameCamera, from +0x2820 to
+ * +0x3140 (tlg_game_gamecamera.h), built in line by its constructor
+ * FUN_006339a0 (config/vtables.derived.base.txt). The four vtables hold
+ * the same two slots, the shared empty destructor 0x1af750 and the shared
+ * deleting one 0x21a00, so no class has a body of its own. Each object
+ * clears its words from +0x10 to +0x7c; the three classes over the first
+ * store their kind at +0x74 (1 for 0x16cb408, 2 for 0x16cb428, 3 for
+ * 0x16cb448: `mov dword [rbx+0x2bb4], 1` at 0x63407d), which splits the
+ * clear before it (0x60 bytes and the word at +0x70) from the word at +0x78
+ * after it. +0x8 is not stored. */
+class Object016cb3e8 /* derived name */
 {
   public:
-    Object016cb428(const Name &name); /* 0x6339a0, its row named after it (D15) */
-    virtual ~Object016cb428();
+    explicit Object016cb3e8(int kind = 0)
+        : unknown10(0.0f, 0.0f, 0.0f, 0.0f), unknown20(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown50(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0),
+          kind74(kind), unknown78(0)
+    {
+    }
+
+    virtual ~Object016cb3e8() {}
 
   private:
-    u8 unknown60[0x4fe0];
+    u8 unknown8[0x8];
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    Float4A unknown40; /* +0x40 */
+    Float4A unknown50; /* +0x50 */
+    Float4A unknown60; /* +0x60 */
+    int unknown70;     /* +0x70 */
+    int kind74;        /* +0x74 */
+    int unknown78;     /* +0x78 */
+};
+
+class Object016cb408 : public Object016cb3e8 /* derived name */
+{
+  public:
+    Object016cb408() : Object016cb3e8(1) {}
+};
+
+class Object016cb428 : public Object016cb3e8 /* derived name */
+{
+  public:
+    Object016cb428() : Object016cb3e8(2) {}
+};
+
+class Object016cb448 : public Object016cb3e8 /* derived name */
+{
+  public:
+    Object016cb448() : Object016cb3e8(3) {}
 };
 
 #endif

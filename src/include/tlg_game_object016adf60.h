@@ -4,13 +4,14 @@
 #define TLG_GAME_OBJECT016ADF60_H
 
 #include "tlg_math.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016cb7d0.h"
 
-/* derived name: a new object of the class whose vtable 0xc6324c stores,
- * with room for `capacity` (null for none; 0x80 from 0x7b288d) */
-Object016b9108 *FUN_00c63220(int capacity); /* derived name */
+/* FUN_00c63220, the new object of links the constructor holds at +0xe8
+ * (0x80 from 0x7b288d), is declared with the links
+ * (tlg_game_links00c63970.h) */
 
 /* derived names: the class whose vtable is at 0x16adf60
  * (config/vtables.derived.base.txt, stored by FUN_007b2850 FUN_007b2a80 FUN_007b2b40), 0x130 bytes
@@ -44,7 +45,7 @@ class Object016adf60 : public Object016cb7d0 /* derived name */
     int unknowne0; /* +0xe0 */
     u8 unknowne4[0x4];
     /* +0xe8: set by compare-and-swap in the constructor (0x7b2996) */
-    AtomicRef0045c470<Object016b9108> unknowne8;
+    AtomicRef0045c470<Object016bdb18> unknowne8;
     int unknownf0; /* +0xf0 */
     u8 unknownf4[0x2c];
     float unknown120; /* +0x120: -1, then 0.1 from the constructor's body */

@@ -130,7 +130,11 @@ class JsDevice
     /* +0x30278: the state CreateRasterizerState hands out for no
      * description, a reference taken */
     Object016d7fd0 *defaultRasterizerState; /* derived name */
-    u8 unknown30280[0x302b8 - 0x30280];
+    u8 unknown30280[0x302a0 - 0x30280];
+    /* +0x302a0: counted up as a constant buffer's memory is replaced
+     * (UpdateSubresource, 0x13121f0), the old count kept in the buffer */
+    long bufferSerial; /* derived name */
+    u8 unknown302a8[0x302b8 - 0x302a8];
     /* +0x302b8: held while queries are made and objects handed back
      * (0x130a930, 0x130af40) */
     Mutex m_mutex; /* derived name */

@@ -31,8 +31,8 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
  * its state at +0x90 is 1, then puts the thread's heap back. */
 void Object016a8430::beforeInterestTick()
 {
-    ThreadHeapScope05943280 scope(heap);
-    if (state != 1) {
+    ThreadHeapScope05943280 scope(heap.get());
+    if (suspend != 1) {
         ScriptArgument00a2efa0 arguments[1];
         arguments[0].set(2, D_17ac870[name.index].string0);
         int result = 0;

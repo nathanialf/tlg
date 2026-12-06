@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object00f0e560.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_sce_kernel.h"
 
 /* FUN_00f0e560 */
@@ -32,13 +34,31 @@ Object016d3650::~Object016d3650() {}
 class Object016beca8 : public Object00f0e560 /* derived name */
 {
   public:
+    /* made for a sound by FUN_00ebeda0 (0xebeedb on), entered in the sound
+     * system's list */
+    explicit Object016beca8(Object00f0e560 **head) : Object00f0e560(head), unknown84(0) {}
+
     virtual ~Object016beca8();
 
     void FUN_00f0e0d0();
     int FUN_00f0e220(void *bank, int enabled, const Name &name);
 
+    /* the handle of the sound runtime, negative for none */
+    int handle() const /* derived name */
+    {
+        return sound.id;
+    }
+
+    /* marked (+0x8 set to 1, 0xebef66) and deleted */
+    void discard() /* derived name */
+    {
+        unknown8 = 1;
+        delete this;
+    }
+
   private:
     int parameters[25]; /* +0x20: by the names of D_16becd0, -1 when not given */
+    int unknown84;      /* +0x84: 0 from the constructor */
 };
 
 /* the calling thread's event queue (tlg_game_creation.h) */
@@ -183,4 +203,137 @@ int Object016beca8::FUN_00f0e220(void *bank, int enabled, const Name &name)
         }
     }
     return sound.id >= 0;
+}
+
+/* derived names: the record FUN_00efc9f0 fills for an index of a handle
+ * (0x58 bytes, cleared first at 0xefca25): its name at +0x8 */
+struct Info00efc9f0 { /* derived name */
+    int unknown0;
+    const char *name; /* +0x8 */
+    u64 unknown10;    /* +0x10 */
+    u8 unknown18[0x40];
+};
+
+/* derived name: the sound runtime's record of an index of a handle (not
+ * written); negative when there is none */
+int FUN_00efc9f0(int handle, int index, Info00efc9f0 *info); /* derived name */
+
+/* derived names: the bank a sound plays from and whether it may */
+struct Bank00ebeda0 { /* derived name */
+    void *bank;       /* +0x0 */
+    int enabled;      /* +0x8 */
+};
+
+struct BankHolder00ebeda0 { /* derived name */
+    u8 unknown0[0x28];
+    Bank00ebeda0 bank; /* +0x28 */
+};
+
+/* derived names: the objects of the type at 0x5949080, a sound: the holder
+ * of its bank at +0x38, its name at +0x40 and its entry at +0x48, made on
+ * the first use */
+class Sound05949080 : public Object016b9108 /* derived name */
+{
+  public:
+    const Bank00ebeda0 *bank() const /* derived name */
+    {
+        return holder38 ? &holder38->bank : 0;
+    }
+
+    /* the entry, made bound to the sound in its bank the first time; null
+     * when there is no bank or it cannot be bound */
+    Object016beca8 *entry(); /* derived name */
+
+  private:
+    u8 unknown24[0x38 - 0x24];
+    BankHolder00ebeda0 *holder38; /* +0x38 */
+    Name name40;                  /* +0x40 */
+    Object016beca8 *entry48;      /* +0x48 */
+};
+
+extern const Type00503fb0 *D_5949080;
+
+/* derived names: the sound system the game holds at +0x100, its entries'
+ * list at +0x2a0 */
+struct SoundSystem00ebeda0 { /* derived name */
+    u8 unknown0[0x2a0];
+    Object00f0e560 *entries2a0; /* +0x2a0 */
+};
+
+struct Game00ebeda0 { /* derived name */
+    u8 unknown0[0x100];
+    SoundSystem00ebeda0 *sound100; /* +0x100 */
+};
+
+extern Game00ebeda0 *D_5938c40;
+
+inline Object016beca8 *Sound05949080::entry()
+{
+    if (!entry48) {
+        const Bank00ebeda0 *source = bank();
+        if (!source)
+            return 0;
+        SoundSystem00ebeda0 *system = D_5938c40->sound100;
+        Object016beca8 *made = new Object016beca8(&system->entries2a0);
+        if (made->FUN_00f0e220(source->bank, source->enabled, name40))
+            entry48 = made;
+        else
+            made->discard();
+    }
+    return entry48;
+}
+
+/* derived name: slot 28 of the vtable at 0x16be9a8 (Object00eb3c90's) */
+struct Object00ebeda0; /* derived name */
+
+/* derived names: the name of the index-th entry of the sound a name names
+ * (FUN_00efc9f0's record), null when there is no such sound, it has no
+ * handle or no such index */
+// NONMATCHING: 150/151 in a mini with func_00503fb0.cpp (kindOf inlined; single unit it stays a call), 552 bytes
+// as the base: the bound entry's path jumps past the null test of the entry (`jmp` to the `js` test) where the
+// base's goes to it (0xebef64 to 0xebef7b): here JumpThreading knows the new entry is not null on that edge (LVI's
+// InstructionDereferencesPointer in the call's block, LazyValueInfo.cpp:610 of 3.7.1), in the base it does not
+// (3 compiles, round 1105D)
+const char *FUN_00ebeda0(Object00ebeda0 *self, const char *name, int index) /* derived name */
+{
+    Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);
+    if (!sound)
+        return 0;
+    Object016beca8 *entry = sound->entry();
+    if (!entry || entry->handle() < 0)
+        return 0;
+    Info00efc9f0 info;
+    if (FUN_00efc9f0(entry->handle(), index, &info) < 0)
+        return 0;
+    return info.name;
+}
+
+/* derived name: the index of an entry of a handle by its name (not
+ * written); negative when there is none */
+int FUN_00efc7a0(int handle, const char *name, int unknown2); /* derived name */
+
+/* derived name: slot 25 of the vtable at 0x16be9a8 (Object00eb3c90's) */
+struct Object00ebe480; /* derived name */
+
+/* derived names: the +0x10 of the entry of a key of the sound a name names
+ * (FUN_00efc7a0's index, FUN_00efc9f0's record), 0 when there is no such
+ * sound, it has no handle or no such entry */
+u64 FUN_00ebe480(Object00ebe480 *self, const char *name, const char *key) /* derived name */
+{
+    Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);
+    if (!sound)
+        return 0;
+    Object016beca8 *entry = sound->entry();
+    if (!entry)
+        return 0;
+    const int handle = entry->handle();
+    if (handle < 0)
+        return 0;
+    const int index = FUN_00efc7a0(handle, key, 0);
+    if (index < 0)
+        return 0;
+    Info00efc9f0 info;
+    if (FUN_00efc9f0(handle, index, &info) < 0)
+        return 0;
+    return info.unknown10;
 }

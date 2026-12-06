@@ -22,6 +22,31 @@
 
 class Object016c3be0;
 
+namespace sce
+{
+namespace Gnmx
+{
+/* The Gnmx library's compute queue, as Submit's check names it
+ * (0x15cc1f1, "state == sce::Gnmx::ComputeQueue::kSubmitOK"): only the
+ * submission's answer and the call Submit makes are traced; 0x58 bytes at
+ * most in the context (+0x1c80 to +0x1cd8). */
+class ComputeQueue
+{
+  public:
+    enum SubmissionStatus {
+        kSubmitOK = 0, /* `test eax, eax` after the call (0x130305d) */
+    };
+
+    /* derived names: the command buffers given by their addresses and their
+     * sizes in bytes, `count` of them, submitted (FUN_0132a410) */
+    SubmissionStatus FUN_0132a410(u32 count, void **addresses, u32 *sizes);
+
+  private:
+    u8 unknown0[0x58]; /* not traced */
+};
+} // namespace Gnmx
+} // namespace sce
+
 /* derived names: a mapped resource's memory and pitches (16 bytes; AsyncMap
  * fills it) */
 struct JsMappedSubresource {
@@ -108,8 +133,14 @@ class JsComputeContext : public Object0130acb0
     /* slot 13 (0x1303ca0): the target's slot 5, -2 without one */
     virtual int GetData(Target01303ca0 *target, void *first, void *second,
                         void *third); /* derived name */
-    /* slot 16 (0x1302210): FUN_01302220 with the first and third arguments */
-    virtual void slot16(void *first, void *second, void *third); /* derived name */
+    /* slot 15 (0x1301f00): a label of eight bytes set to 0x11, the
+     * end-of-shader event that writes 0x10 to it, a wait for it and the
+     * WRITE_DATA of 0x10 (as DispatchAndWait ends; leaf_01301f00.cpp) */
+    virtual void waitForCompute(); /* derived name */
+    /* slot 16 (0x1302210): FUN_01302220 with the buffer and the view, the
+     * offset not read (JsDeviceContext's slot 16 is the same method) */
+    virtual void CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByteOffset,
+                                    JsUnorderedAccessView *pSrcView); /* derived name */
     /* slot 17 (0x13026f0): FUN_01302700 (AsyncCopyResource) with its two resources */
     virtual void slot17(Object016c3be0 *pDstResource,
                         Object016c3be0 *pSrcResource); /* derived name */
@@ -125,6 +156,9 @@ class JsComputeContext : public Object0130acb0
     virtual void setRegister215(u32 low, u32 middle, u32 high); /* derived name */
     /* slot 25 (0x13026e0): empty */
     virtual void slot25(); /* derived name */
+    /* slot 26 (0x1303570), named by its checks; the box is not read */
+    virtual void UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource,
+                                   const void *pDstBox, const void *pSrcData);
     /* slot 27 (0x1496920): room for data in the command buffer behind a NOP
      * packet, aligned to 1 << alignment bytes; null when there is none */
     virtual void *allocateEmbedded(u32 sizeInBytes, u32 alignment); /* derived name */
@@ -147,12 +181,23 @@ class JsComputeContext : public Object0130acb0
     static void StallUntilSignaled(volatile u64 *handle);
     /* a resource's memory and pitches (called directly) */
     static void AsyncMap(Object016c3be0 *resource, JsMappedSubresource *mapped);
+    /* the command buffer since the last submission submitted to the compute
+     * queue, closed by a label the GPU sets to 1 after the work, waits on,
+     * then writes 0x10 to (its report names it; called directly) */
+    void Submit(volatile u64 *handle);
     /* the source's bytes copied into the destination by DMA packets of at
      * most 0x1ffffc bytes, a label set to 1 in the command buffer and
      * cleared by the GPU after them; both take the context's stamp
      * (leaf_01302700.cpp; also called directly). Its checks name it
      * AsyncCopyResource; FUN_01302700 until it is matched (docs/MATCH.md step 6) */
     void FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
+    /* the buffer stamped, then the view's count written to the buffer's
+     * base address: the view's own initial count (0 for none) when it has
+     * no slot, the slot's initial count when bound with one, else by a
+     * copy packet from the counts at +0x22f8 with a label in the command
+     * buffer set to 1 and cleared by the GPU after it (leaf_01302220.cpp;
+     * CopyStructureCount's work); FUN_01302220 until it is named */
+    void FUN_01302220(JsBuffer *pDstBuffer, JsUnorderedAccessView *pSrcView);
 
   private:
     /* derived names: an entry handed back to the object 0x5adaaa8 points
@@ -198,7 +243,8 @@ class JsComputeContext : public Object0130acb0
     void *unknown1bf8[16]; /* +0x1bf8 */
     u32 unknown1c78;       /* +0x1c78 */
     bool unknown1c7c;      /* +0x1c7c */
-    u8 unknown1c7d[0x1cd8 - 0x1c7d];
+    u8 unknown1c7d[0x1c80 - 0x1c7d];
+    sce::Gnmx::ComputeQueue computeQueue; /* +0x1c80 (derived name) */
     /* derived names: entries the destructor hands back, +0x1ce8 and
      * +0x1cf8 to the list at +0x100e8, the others to the one at +0x100b8 */
     void *entry1cd8;   /* +0x1cd8 */
@@ -218,9 +264,14 @@ class JsComputeContext : public Object0130acb0
     JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x21f8 */
     u8 unknown2270[0x2278 - 0x2270];
     u64 unknown2278[16]; /* +0x2278 */
-    u8 unknown22f8[0x22fc - 0x22f8];
-    u32 unknown22fc; /* +0x22fc: the stamp AsyncCopyResource gives both resources */
-    u8 unknown2300[0x2318 - 0x2300];
+    u32 counterBase;     /* +0x22f8: the address of the views' counts (derived name) */
+    u32 unknown22fc;     /* +0x22fc: the stamp AsyncCopyResource gives both resources */
+    u8 unknown2300[0x2310 - 0x2300];
+    /* +0x2310: the constructor's flag; UpdateSubresource takes a constant
+     * buffer's memory from the device's volatile memory when it is set, from
+     * the command buffer when not (derived name) */
+    bool useVolatileMemory;
+    u8 unknown2311[0x2318 - 0x2311];
     Target01496ad0 *unknown2318; /* +0x2318: stored by slot 35, returned by slot 36 */
 };
 

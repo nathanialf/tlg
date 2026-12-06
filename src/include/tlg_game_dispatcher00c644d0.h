@@ -10,6 +10,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 
 class Dispatcher00c644d0;                                                   /* derived name */
 void FUN_00c644d0(Dispatcher00c644d0 *dispatcher, Object016a7620 *message); /* derived name */
@@ -19,7 +20,7 @@ void FUN_00c644d0(Dispatcher00c644d0 *dispatcher, Object016a7620 *message); /* d
  * the key, an array with its lock word (the block, count and capacity
  * cleared in one 16-byte store, the owner's index at +0x10 and the zero at
  * +0x14: 0xc63560 to 0xc6358a; the append at 0xc63702) */
-struct Receivers00c63f30 : Array01343a80<AtomicRef0045c470<Object016b9108>> { /* derived name */
+struct Receivers00c63f30 : Array01343a80<AtomicRef0045c470<Object016bdb18>> { /* derived name */
 };
 
 void FUN_00c63f30(Receivers00c63f30 *receivers, Object016a7620 *message); /* derived name */
@@ -116,7 +117,7 @@ class Dispatcher00c644d0 /* derived name */
     u8 unknown86c[0x910 - 0x86c];
     /* every reference linked under some key, each once (0xc637d3 to
      * 0xc638e5: searched, then appended) */
-    Array05943280<AtomicRef0045c470<Object016b9108>> linked; /* +0x910 */
+    Array05943280<AtomicRef0045c470<Object016bdb18>> linked; /* +0x910 */
 
   private:
     /* a free route: when there is none a block of routesPerBlock routes of

@@ -120,6 +120,30 @@ struct CommandBuffer01496a80 /* derived name */
         cursor = packet + 3;
     }
 
+    /* derived name: room for data in the buffer behind a two-word NOP
+     * packet (0xc0001000 with the words it skips), aligned to 1 <<
+     * alignment bytes; the NOP's second word is the marker 0x6875 with the
+     * alignment in bits 12 to 15. Null when there is no room
+     * (JsComputeContext's slot 27 and UpdateSubresource) */
+    void *allocateFromCommandBuffer(u32 sizeInBytes, u32 alignment)
+    {
+        const u64 dwords = (sizeInBytes + 3ul) / 4;
+        /* the data and the NOP's two words */
+        const u64 packetDwords = dwords + 2;
+        const int alignBytes = 1 << alignment;
+        const u32 needed = dwords + alignBytes / 4 + 3;
+        if (remaining() < needed && !reserve(this, needed, userData))
+            return nullptr;
+        u32 *packet = cursor;
+        u32 *data = reinterpret_cast<u32 *>((reinterpret_cast<u64>(packet + 2) + (alignBytes - 1)) &
+                                            ~static_cast<u64>(alignBytes - 1));
+        const u32 padding = static_cast<u32>(data - (packet + 2));
+        packet[0] = 0xc0001000 | static_cast<u32>(dwords + padding) << 16;
+        packet[1] = 0x68750000 | alignment << 12;
+        cursor = packet + static_cast<u32>(packetDwords + padding);
+        return packet + 2 + padding;
+    }
+
     /* derived name: an embedded-data packet (the type-3 NOP 0xc0008100, the
      * word count at bits 16 to 29) of `dwords` words tagged with a byte offset
      * in the constant engine's 48 KiB, its words returned; null when they

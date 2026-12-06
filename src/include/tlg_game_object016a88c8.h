@@ -10,6 +10,7 @@
 #include "tlg_game_object0134d7b0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the class whose vtable is at 0x16a88c8
  * (config/vtables.derived.base.txt, stored by FUN_00351be0 FUN_00351f60), 0x110 bytes
@@ -35,7 +36,7 @@ class Object016a88c8 : public Object016b9108 /* derived name */
     Name name24; /* +0x24 */
     u8 unknown28[0x8];
     /* +0x30: the object whose links the destructor takes out (unlinkAll) */
-    AtomicRef0045c470<Object016b9108> held30;
+    AtomicRef0045c470<Object016bdb18> held30;
     Name name38; /* +0x38 */
     Name name3c; /* +0x3c */
     u8 unknown40[0x10];

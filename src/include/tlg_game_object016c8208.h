@@ -41,11 +41,13 @@ struct Worker00d003b0 { /* derived name */
 
 /* derived names: what a batch waits on: done when its state at +0x78 is 0,
  * or 1 for the kind 3 at +0x80 */
-struct Job00d6bce0 { /* derived name */
-    u8 unknown0[0x78];
+struct Job00d6bce0 : public Counted00c14bc0 { /* derived name */
+    u8 unknownc[0x6c];
     int state; /* +0x78 */
     u8 unknown7c[0x4];
     int kind; /* +0x80 */
+    u8 unknown84[0xc];
+    Job00d6bce0 *next; /* +0x90: the next job of the object's list at +0x78 */
 
     bool finished() const /* derived name */
     {
@@ -71,16 +73,19 @@ struct Batch00d6bce0 { /* derived name */
     }
 };
 
-/* derived names: a singly linked list of batches with its last */
-struct BatchList00d6bce0 { /* derived name */
+/* derived names: a singly linked list of batches or jobs (linked through
+ * their `next`) with its last; made empty by the owner's constructor
+ * (0xd69172 and 0xd6916d: the three lists at +0x58 to +0x88 cleared with
+ * the next array's block by two 32-byte stores) */
+template <class T> struct List00d6bce0 { /* derived name */
 
-    BatchList00d6bce0() : first(0), last(0) {}
+    List00d6bce0() : first(0), last(0) {}
 
-    Batch00d6bce0 *first;
-    Batch00d6bce0 *last;
+    T *first;
+    T *last;
 
-    /* takes `batch` out, `previous` the batch before it or null */
-    void remove(Batch00d6bce0 *previous, Batch00d6bce0 *batch) /* derived name */
+    /* takes `batch` out, `previous` the one before it or null */
+    void remove(T *previous, T *batch) /* derived name */
     {
         if (previous)
             previous->next = batch->next;
@@ -91,7 +96,7 @@ struct BatchList00d6bce0 { /* derived name */
         batch->next = 0;
     }
 
-    void append(Batch00d6bce0 *batch) /* derived name */
+    void append(T *batch) /* derived name */
     {
         if (last)
             last->next = batch;
@@ -180,8 +185,11 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * to the finished one; then waits on the semaphore at +0x1b0 when none
      * is finished and the flag at +0x110 is set, else yields */
     virtual void collectFinished(); /* derived name */
-    virtual void slot16();          /* derived name; not traced */
-    virtual void slot17();          /* derived name; not traced */
+    /* slot 16 (0xd6bdd0): takes every finished job out of the list at
+     * +0x78, each held for a moment first; yields while jobs are left, then
+     * waits on the semaphore at +0x1b0 when the flag at +0x110 is set */
+    virtual void reapJobs(); /* derived name */
+    virtual void slot17();   /* derived name; not traced */
     /* slot 18 (0xd003b0 in the vtable at 0x16b9d90): the next worker
      * thread started on the worker, 1 when it is, 0 when its attributes
      * cannot be made */
@@ -192,9 +200,9 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * after the owner's index free (+0x3c, +0x54, +0x9c, +0xb4, +0x144) */
     Array01343a80<Ref00503fb0<Object016b9108>> references28; /* +0x28 */
     Array01343a80<Ref00503fb0<Object016b9108>> references40; /* +0x40 */
-    BatchList00d6bce0 pending;                               /* +0x58 */
-    BatchList00d6bce0 finished;                              /* +0x68 */
-    BatchList00d6bce0 batches78;                             /* +0x78: not traced */
+    List00d6bce0<Batch00d6bce0> pending;                     /* +0x58 */
+    List00d6bce0<Batch00d6bce0> finished;                    /* +0x68 */
+    List00d6bce0<Job00d6bce0> jobs;                          /* +0x78: walked by reapJobs() */
     Array01343a80<u32> values88;            /* +0x88: the element type is not traced */
     Array01343a80<Entry00d693d0> entriesa0; /* +0xa0 */
     Queue00d693d0<u32> queueb8;             /* +0xb8 */
@@ -206,7 +214,7 @@ class Object016c8208 : public Object016b9108 /* derived name */
     /* +0x108 and +0x10c: stepped by slot 11 (0xd6c0e5 to 0xd6c113) */
     int unknown108;
     int unknown10c;
-    /* +0x110: read once by collectFinished() (0xd6bda1) and once by slot 16
+    /* +0x110: read once by collectFinished() (0xd6bda1) and once by reapJobs()
      * (0xd6bff8) before each waits on the semaphore at +0x1b0 */
     int waits;
     /* +0x114: the count of the worker threads started, raised atomically */

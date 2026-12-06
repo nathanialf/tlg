@@ -95,7 +95,7 @@ class Object016b0f48 : public Counted00c14bc0 /* derived name */
     Array01343a80<AtomicRef0045c470<Object016b9108>> objects40; /* +0x40 */
     Array01343a80<Ref00503fb0<Object016b9108>> references58;    /* +0x58 */
     Array01343a80<Ref00503fb0<Object016b9108>> references70;    /* +0x70 */
-    AtomicRef0045c470<Object016b9108> linked88;                 /* +0x88: holds links */
+    AtomicRef0045c470<Object016bdb18> linked88;                 /* +0x88: holds links */
     NameTable<Entry016b0f48, 1024> entries90;                   /* +0x90 */
     u8 unknown20b0[0x80];
     Float4A unknown2130; /* +0x2130: (0, 0, 0, 1) from the constructor's body */
@@ -137,12 +137,11 @@ Object016b0f48::~Object016b0f48()
 {
     FUN_00c89a10(D_5938c40->functions, "PutParticlePM");
     FUN_00c89a10(D_5938c40->functions, "SetParticleDtMultiple");
-    if (const Linked00c63970 *linked = static_cast<const Linked00c63970 *>(linked88.get())) {
+    if (const Object016bdb18 *linked = linked88.get()) {
         if (linked->links.size() != 0) {
             Dispatcher00c644d0 *links = D_59396d0;
             for (int i = linked->links.size() - 1; i >= 0; --i) {
-                const Link00c63970 &link =
-                    static_cast<const Linked00c63970 *>(linked88.get())->links.at(i);
+                const Link00c63970 &link = linked88.get()->links.at(i);
                 for (unsigned n = link.count; n != 0; --n)
                     FUN_00c63970(links, &link.first, &link.second, &linked88);
             }

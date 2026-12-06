@@ -28,6 +28,8 @@ struct SoundHandle /* derived name */
 class Object013cd310 /* derived name */
 {
   public:
+    Object013cd310() : unknown8(0) {}
+
     virtual ~Object013cd310() {}
 
   protected:
@@ -51,6 +53,21 @@ class Object013cd310 /* derived name */
 class Object00f0e560 : public Object013cd310 /* derived name */
 {
   public:
+    /* no handle yet (`mov dword [r15+0xc], 0xffffffff` after this class's
+     * vtable store, 0xebeefe), then entered at the head of the list whose
+     * first entry *head is, the old first given this one's next first (`mov
+     * rax, [r13]; test; je; mov [rax+0x10], &next18`), the head read again
+     * for the next (0xebef24) */
+    explicit Object00f0e560(Object00f0e560 **head)
+    {
+        sound.id = -1;
+        if (*head)
+            (*head)->link10 = &next18;
+        next18 = *head;
+        link10 = head;
+        *head = this;
+    }
+
     virtual ~Object00f0e560();
 
   private:

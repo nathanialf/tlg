@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_dispatcher00c644d0.h"
 
-void FUN_01367fa0(Object016b9108 *target); /* derived name */
+void FUN_01367fa0(Object016bdb18 *target); /* derived name */
 
 /* derived names: the dispatcher's routes one after another, bucket by
  * bucket: next() moves on to the route's next, or to the first of the

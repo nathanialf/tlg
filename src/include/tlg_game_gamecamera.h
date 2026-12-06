@@ -6,12 +6,15 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7d08.h"
+#include "tlg_game_object016cb428.h"
 #include "tlg_game_table01352a50.h"
+#include "tlg_math.h"
 
 /* derived names: the classes of the objects the arrays at +0x2190, +0x21a8
  * and +0x21d0 of GameCamera hold, over the root (not traced): the
@@ -30,10 +33,29 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 {
 };
 
+/* derived names: two vectors cleared and 1 after them, 0x30 bytes: two of
+ * them in a row at +0x2240 and at +0x29c0 of GameCamera (`vmovups [rbx+0x2240],
+ * ymm3; mov dword [rbx+0x2260], 0x3f800000` at 0x633b5f) */
+struct Frame0063399a { /* derived name */
+
+    Frame0063399a()
+        : unknown0(0.0f, 0.0f, 0.0f, 0.0f), unknown10(0.0f, 0.0f, 0.0f, 0.0f), unknown20(1.0f)
+    {
+    }
+
+    Float4 unknown0;  /* +0x0 */
+    Float4 unknown10; /* +0x10 */
+    float unknown20;  /* +0x20 */
+    u8 unknown24[0xc];
+};
+
 /* GameCamera: the class whose vtable is at 0x16abfe8
  * (config/vtables.derived.base.txt, stored by FUN_006339a0 FUN_00634720),
  * derived from Object016c7d08 (its complete destructor FUN_00634720 ends
- * `jmp 0xafd410`). Its name is the destructor's: it logs
+ * `jmp 0xafd410`), 0x5040 bytes (`mov edi, 0x5040` before operator new in
+ * its creator FUN_00628560, which calls the constructor FUN_006339a0: the
+ * constructor stores this vtable at +0x0 after Object016c7d08's constructor,
+ * 0xafd2e0). Its name is the destructor's: it logs
  * "GameCamera(%s)::Term\n" (the string at 0x158aad5) with the object's
  * name. The member names are derived. The fields are traced where that destructor tears them
  * down, the last first, after FUN_00635fb0 and the log; the rest is not
@@ -41,15 +63,21 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 class GameCamera : public Object016c7d08
 {
   public:
+    /* FUN_006339a0: Object016c7d08's constructor with index 0, the fields
+     * in their order ("Default" at +0x68, the unit's VECTOR_W copied into
+     * eighteen vectors and VECTOR_Z into one), then slot 5 tail-called */
+    GameCamera(const Name &name);
     virtual ~GameCamera();
+
+    virtual void FUN_00635610(); /* slot 5: 0x635610; not traced */
 
     /* FUN_00635fb0: the camera's component taken out of the cameras'
      * node, seven references emptied, the buckets cleared */
     void FUN_00635fb0();
 
-  private:
+  public:
     Ref00503fb0<Object016b9108> reference60; /* +0x60 */
-    Name name68;                             /* +0x68 */
+    Name name68;                             /* +0x68: FUN_00641e40 compares it */
     Name name6c;                             /* +0x6c */
     Name name70;                             /* +0x70 */
     Name name74;                             /* +0x74 */
@@ -67,33 +95,186 @@ class GameCamera : public Object016c7d08
     Name name2178;                                           /* +0x2178 */
     Name name217c;                                           /* +0x217c */
     Name name2180;                                           /* +0x2180 */
+    int unknown2184;                                         /* +0x2184 */
     Ref00503fb0<Object016b9108> reference2188;               /* +0x2188 */
-    Array05943280<Ref00503fb0<Item016abfe8_2190>> items2190; /* +0x2190 */
-    Array05943280<Ref00503fb0<Item016abfe8_21a8>> items21a8; /* +0x21a8 */
-    u8 unknown21c0[0x8];
-    Name name21c8; /* +0x21c8 */
+    Array01343a80<Ref00503fb0<Item016abfe8_2190>> items2190; /* +0x2190 */
+    Array01343a80<Ref00503fb0<Item016abfe8_21a8>> items21a8; /* +0x21a8 */
+    void *unknown21c0;                                       /* +0x21c0 */
+    Name name21c8;                                           /* +0x21c8 */
     u8 unknown21cc[0x4];
-    Array05943280<Ref00503fb0<Item016abfe8_21d0>> items21d0; /* +0x21d0 */
+    Array01343a80<Ref00503fb0<Item016abfe8_21d0>> items21d0; /* +0x21d0 */
     Name name21e8;                                           /* +0x21e8 */
     u8 unknown21ec[0x4];
     Ref00503fb0<Object016b9108> reference21f0; /* +0x21f0 */
-    u8 unknown21f8[0xe8];
+    int unknown21f8;                           /* +0x21f8 */
+    int unknown21fc;                           /* +0x21fc: 231 */
+    int unknown2200;                           /* +0x2200 */
+    int unknown2204;                           /* +0x2204: 3 */
+    int unknown2208;                           /* +0x2208 */
+    u8 unknown220c[0x24];
+    int unknown2230; /* +0x2230 */
+    int unknown2234; /* +0x2234 */
+    u8 unknown2238[0x8];
+    Frame0063399a frame2240; /* +0x2240 */
+    Frame0063399a frame2270; /* +0x2270 */
+    int unknown22a0;         /* +0x22a0 */
+    u8 unknown22a4[0xc];
+    float unknown22b0[8]; /* +0x22b0 */
+    u8 unknown22d0[0x10];
     Ref00503fb0<Object016b9108> reference22e0; /* +0x22e0 */
-    u8 unknown22e8[0x468];
+    u8 unknown22e8[0x8];
+    float unknown22f0[8]; /* +0x22f0 */
+    u8 unknown2310[0x28];
+    int unknown2338; /* +0x2338 */
+    u8 unknown233c[0x4];
+    float unknown2340[20]; /* +0x2340 */
+    Float4 unknown2390;    /* +0x2390: VECTOR_W */
+    Float4 unknown23a0;    /* +0x23a0: VECTOR_W */
+    Float4 unknown23b0;    /* +0x23b0 */
+    Float4 unknown23c0;    /* +0x23c0: VECTOR_Z */
+    Float4 unknown23d0;    /* +0x23d0 */
+    u8 unknown23e0[0x20];
+    Float4 unknown2400; /* +0x2400: VECTOR_W */
+    float fov2410;      /* +0x2410: 70 */
+    Float4 unknown2414; /* +0x2414: zero block, written member by member (the base's
+                            * memset of it follows +0x2488: MemCpyOpt built it from
+                            * scalar stores) */
+    Float4 unknown2424; /* +0x2424 */
+    Float4 unknown2434; /* +0x2434 */
+    Float4 unknown2444; /* +0x2444 */
+    Float4 unknown2454; /* +0x2454 */
+    float unknown2464;  /* +0x2464 */
+    float unknown2468;  /* +0x2468 */
+    float unknown246c;  /* +0x246c */
+    u8 unknown2470[0x10];
+    int unknown2480;       /* +0x2480 */
+    int unknown2484;       /* +0x2484 */
+    int unknown2488;       /* +0x2488 */
+    float unknown248c;     /* +0x248c: 1 */
+    float unknown2490[32]; /* +0x2490 */
+    u8 unknown2510[0x10];
+    int unknown2520;   /* +0x2520 */
+    int unknown2524;   /* +0x2524 */
+    int unknown2528;   /* +0x2528 */
+    int unknown252c;   /* +0x252c */
+    int unknown2530;   /* +0x2530: 231 */
+    int unknown2534;   /* +0x2534 */
+    int unknown2538;   /* +0x2538: 3 */
+    float unknown253c; /* +0x253c: 1 */
+    int unknown2540;   /* +0x2540 */
+    int unknown2544;   /* +0x2544 */
+    u8 unknown2548[0x3c];
+    float unknown2584[7]; /* +0x2584 */
+    u8 unknown25a0[0x10];
+    float unknown25b0[8]; /* +0x25b0 */
+    float unknown25d0;    /* +0x25d0: 1 */
+    u8 unknown25d4[0xc];
+    int unknown25e0; /* +0x25e0 */
+    int unknown25e4; /* +0x25e4 */
+    u8 unknown25e8[0x8];
+    Float4 unknown25f0;   /* +0x25f0: (0, 0, 0, 1) */
+    float unknown2600[8]; /* +0x2600 */
+    int unknown2620;      /* +0x2620 */
+    u8 unknown2624[0x4];
+    float unknown2628[4]; /* +0x2628 */
+    u8 unknown2638[0x14];
+    int unknown264c; /* +0x264c */
+    int unknown2650; /* +0x2650 */
+    int unknown2654; /* +0x2654 */
+    u8 unknown2658[0x14];
+    float unknown266c[7]; /* +0x266c */
+    u8 unknown2688[0x8];
+    int unknown2690;   /* +0x2690 */
+    int unknown2694;   /* +0x2694 */
+    int unknown2698;   /* +0x2698 */
+    float unknown269c; /* +0x269c: 1 */
+    int unknown26a0;   /* +0x26a0 */
+    u8 unknown26a4[0xc];
+    Float4 unknown26b0; /* +0x26b0: (0, 0, 0, 1) */
+    int unknown26c0;    /* +0x26c0 */
+    u8 unknown26c4[0xc];
+    Float4 unknown26d0; /* +0x26d0: (0, 0, 0, 1) */
+    u8 unknown26e0[0x4];
+    float unknown26e4; /* +0x26e4 */
+    float unknown26e8; /* +0x26e8 */
+    float unknown26ec; /* +0x26ec: 5 */
+    float unknown26f0; /* +0x26f0 */
+    float unknown26f4; /* +0x26f4 */
+    float unknown26f8; /* +0x26f8 */
+    float unknown26fc; /* +0x26fc: 1 */
+    float unknown2700; /* +0x2700 */
+    int unknown2704;   /* +0x2704 */
+    u8 unknown2708[0x4];
+    int unknown270c; /* +0x270c */
+    int unknown2710; /* +0x2710 */
+    int unknown2714; /* +0x2714: 1 */
+    u8 unknown2718[0x8];
+    float unknown2720[8]; /* +0x2720 */
+    u8 unknown2740[0x4];
+    int unknown2744[3];                        /* +0x2744 */
     Ref00503fb0<Object016b9108> reference2750; /* +0x2750 */
-    u8 unknown2758[0x8];
+    int unknown2758;                           /* +0x2758 */
+    u8 unknown275c[0x4];
     Ref00503fb0<Object016b9108> reference2760; /* +0x2760 */
-    u8 unknown2768[0x8];
+    int unknown2768;                           /* +0x2768 */
+    u8 unknown276c[0x4];
     Ref00503fb0<Object016b9108> reference2770; /* +0x2770 */
-    u8 unknown2778[0x1a8];
+    u8 unknown2778[0x8];
+    float unknown2780[32]; /* +0x2780 */
+    Float4 unknown2800;    /* +0x2800 */
+    u8 unknown2810[0x10];
+    Object016cb3e8 object2820; /* +0x2820 */
+    Float4 unknown28a0;        /* +0x28a0: (0, 5, 1, 1) */
+    int unknown28b0;           /* +0x28b0 */
+    float unknown28b4;         /* +0x28b4: -90 */
+    float unknown28b8;         /* +0x28b8: 90 */
+    int unknown28bc;           /* +0x28bc: 3 */
+    Float4 unknown28c0;        /* +0x28c0 */
+    int unknown28d0;           /* +0x28d0 */
+    int unknown28d4;           /* +0x28d4: 3 */
+    float unknown28d8[4];      /* +0x28d8 */
+    int unknown28e8;           /* +0x28e8 */
+    u8 unknown28ec[0x4];
+    float unknown28f0[12];                     /* +0x28f0 */
     Ref00503fb0<Object016b9108> reference2920; /* +0x2920 */
-    u8 unknown2928[0x160];
-    Array05943280<u32> values2a88; /* +0x2a88 */
-    u8 unknown2aa0[0x740];
-    Object016cb318 objects31e0[15]; /* +0x31e0 */
+    u8 unknown2928[0x8];
+    Object016cb3e8 object2930; /* +0x2930 */
+    u8 unknown29b0[0x10];
+    Frame0063399a frame29c0; /* +0x29c0 */
+    Frame0063399a frame29f0; /* +0x29f0 */
+    Float4 unknown2a20;      /* +0x2a20: (0, 0, 0, 1) */
+    float unknown2a30[7];    /* +0x2a30 */
+    float unknown2a4c;       /* +0x2a4c: 0.1 */
+    float unknown2a50;       /* +0x2a50: 0.5 */
+    float unknown2a54;       /* +0x2a54: 0.25 */
+    u8 unknown2a58[0x8];
+    float unknown2a60[10];         /* +0x2a60 */
+    Array01343a80<u32> values2a88; /* +0x2a88 */
+    void *unknown2aa0;             /* +0x2aa0 */
+    u8 unknown2aa8[0x18];
+    Object016cb3e8 object2ac0;     /* +0x2ac0 */
+    Object016cb408 object2b40;     /* +0x2b40 */
+    Object016cb428 object2bc0;     /* +0x2bc0 */
+    Object016cb3e8 object2c40;     /* +0x2c40 */
+    Object016cb408 object2cc0;     /* +0x2cc0 */
+    Object016cb428 object2d40;     /* +0x2d40 */
+    Object016cb448 objects2dc0[5]; /* +0x2dc0 */
+    Object016cb3e8 object3040;     /* +0x3040 */
+    Object016cb448 object30c0;     /* +0x30c0 */
+    Object016cb3e8 object3140;     /* +0x3140 */
+    float unknown31c0[4];          /* +0x31c0 */
+    int unknown31d0;               /* +0x31d0 */
+    u8 unknown31d4[0x4];
+    int unknown31d8;                /* +0x31d8 */
+    Object016cb358 objects31e0[15]; /* +0x31e0 */
     Name name4ef0;                  /* +0x4ef0 */
     u8 unknown4ef4[0x24];
-    Array05943280<u32> values4f18; /* +0x4f18 */
+    Array01343a80<u32> values4f18; /* +0x4f18 */
+    u8 unknown4f30[0x10];
+    Float4 unknown4f40[15]; /* +0x4f40: VECTOR_W each */
+    u8 unknown5030[0x8];
+    int unknown5038; /* +0x5038: FUN_00645010 sets it with +0x503c */
+    int unknown503c; /* +0x503c */
 };
 
 #endif

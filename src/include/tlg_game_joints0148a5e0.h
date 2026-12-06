@@ -28,6 +28,14 @@ class Joint0148a5e0 : public Object016b9108 /* derived name */
      * layout (tlg_game_object016b85e0.h; FUN_0045b950 walks them) */
     Ref00503fb0<Object016b85e0> *children;
     unsigned childCount;
+
+    /* the reference to the child at a signed index, as the scene node's
+     * childAt (`movsxd` under an unsigned counter at 0x48df55) */
+    const Ref00503fb0<Object016b85e0> &child(int index) const /* derived name */
+    {
+        return children[index];
+    }
+
     u8 unknown4c[0xd4];
     Float4 position; /* +0x120 */
     u8 unknown130[0x10];
@@ -75,6 +83,14 @@ struct Skeleton0148a5e0 { /* derived name */
      * not a sibling call (FUN_0148a5e0: `call 0xd66e30` before the
      * epilogue; TailCallElim runs in the unit's pipeline only). */
     s16 jointIndex(const Name &name) const; /* derived name */
+
+    /* the joint with the name, null without one (FUN_0043c190: the index
+     * tested for a negative one, `test cx, cx; js`) */
+    Joint0148a5e0 *joint(const Name &name) const /* derived name */
+    {
+        const s16 index = jointIndex(name);
+        return index < 0 ? 0 : model->joints.at(index);
+    }
 
     /* FUN_013cde10 (leaf_013cde10.cpp): the joints' indices of a list of
      * names */

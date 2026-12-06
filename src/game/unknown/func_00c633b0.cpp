@@ -15,7 +15,7 @@
 // 0xc6366f and 0xc6375e, reallocateOwnedBlock's form), the linked references' through the
 // header's owner (0xc6387b); the draft grows all three the second way
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
-                 AtomicRef0045c470<Object016b9108> &reference) /* derived name */
+                 AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
 {
     if (!reference.get())
         return 0;
@@ -29,7 +29,7 @@ int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &secon
 
     MutexLock013847e0 lock(links->mutex);
     Link00c63970 link = {first, second, 1};
-    Linked00c63970 *linked = static_cast<Linked00c63970 *>(reference.get());
+    Object016bdb18 *linked = reference.get();
     for (int i = 0; i < linked->links.size(); ++i) {
         Link00c63970 &existing = linked->links.at(i);
         if (existing.first == link.first && existing.second == link.second) {
@@ -43,7 +43,7 @@ int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &secon
         if (!route)
             return 0;
     }
-    static_cast<Linked00c63970 *>(reference.get())->links.push(link);
+    reference.get()->links.push(link);
     route->receivers.push(reference);
     if (links->linked.contains(reference))
         return 1;

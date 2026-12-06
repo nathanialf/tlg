@@ -12,8 +12,8 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
  * emptied (its references released, its block kept) */
 void FUN_003013c0(Object016a8430 *self)
 {
-    if (self->part120)
-        FUN_00516350(self->part120);
+    if (self->held120.get())
+        FUN_00516350(self->held120.get());
     if (self->part560.get())
         FUN_00516350(self->part560.get());
     if (self->part5c8.get())

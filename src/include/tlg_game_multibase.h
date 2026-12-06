@@ -495,6 +495,8 @@ class Object016b13b8 : public Class137ba70 /* derived name */
     Object0134f620 unknown48; /* +0x48 */
 };
 
+class Object0096a0a0; /* tlg_game_object0096a0a0.h */
+
 class Object016b1468 : public Class137ba70 /* derived name */
 {
   public:
@@ -502,8 +504,8 @@ class Object016b1468 : public Class137ba70 /* derived name */
     void FUN_0137ba50();              /* FUN_0096a290 */
     int FUN_00004340(int mask) const; /* FUN_0096a170 */
     void FUN_0137ba70(int bits);      /* FUN_0096a390 */
-    /* Slot 9: FUN_0096a0a0. */
-    virtual void slot9(); /* derived name; not traced */
+    /* Slot 9: FUN_0096a0a0, a new object over this one (leaf_0096a170.cpp) */
+    virtual Object0096a0a0 *slot9(); /* derived name */
 
   private:
     u8 unknown40[0x18];
@@ -535,11 +537,14 @@ class Object016b59a0 : public Class137ba70 /* derived name */
 class Base016cd098_0 /* derived name */
 {
   public:
+    /* the int cleared (FUN_0096a0a0: `mov dword [rbx+8], 0`, first) */
+    Base016cd098_0() : unknown8(0) {}
+
     virtual ~Base016cd098_0() {}
 
     virtual void slot2(); /* derived name; 0x69a0, not traced */
 
-    u8 unknown8[8];
+    int unknown8; /* +0x8 */
 };
 
 struct Object009690d0; /* tlg_game_object009690d0.h */
@@ -558,6 +563,8 @@ class Object016cd098 /* derived name */
       public Base016cd098_20
 {
   public:
+    Object016cd098() {}
+
     virtual ~Object016cd098();
     virtual void slot3() = 0; /* derived name; not traced */
     virtual void slot4() = 0; /* derived name; not traced */

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_multibase.h"
+#include "tlg_game_object0096a0a0.h"
 
 /* derived names: slot 6 of the vtable at 0x16b1468 and, through the thunk
  * 0x96a280 (this - 0x28), the one slot of the base at +0x28: the int at
@@ -31,4 +32,12 @@ void Object016b1468::FUN_0137ba50()
         if (child.get())
             static_cast<Class137ba70 *>(child.get())->FUN_0137ba50();
     }
+}
+
+/* derived name: slot 9 of the vtable at 0x16b1468 (FUN_0096a0a0): a new
+ * object over this one, holding a reference to it and a copy of its
+ * references */
+Object0096a0a0 *Object016b1468::slot9()
+{
+    return new Object0096a0a0(this);
 }

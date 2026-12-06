@@ -57,7 +57,7 @@ class Object016aa320 : public Object016aa0d0 /* derived name */
     AtomicRef0045c470<Object016b9108> reference5b8; /* +0x5b8 */
     AtomicRef0045c470<Object016b9108> reference5c0; /* +0x5c0 */
     /* +0x5c8: the linked object, its two links taken out by the destructor */
-    AtomicRef0045c470<Object016b9108> linked5c8;
+    AtomicRef0045c470<Object016bdb18> linked5c8;
     Array05943280<Entry016aa320> entries5d0; /* +0x5d0 */
     u8 unknown5e8[0x8];
 };

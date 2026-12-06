@@ -27,6 +27,7 @@ extern long D_5adaae0;
 
 /* derived names: the targets slots 4, 12 and 13 forward to (their own
  * slots 3, 4 and 5), the pointers slots 7 and 35 store */
+class Object016c3be0;
 class Target01319850;
 class Target01319870;
 class Target01319890;
@@ -74,6 +75,11 @@ class JsDeviceContext : public Object0130acb0
     /* slot 11 (0x1313f00): the dispatch of the groups across, nothing for
      * none (leaf_01313f00.cpp) */
     void dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
+    /* not virtual (0x1313d40, called by FUN_00b9ced0): slot 11's dispatch
+     * with its groups read from the buffer at the offset: the buffer's
+     * memory set as the arguments' base address first (leaf_01313d40.cpp) */
+    void DispatchIndirect(JsBuffer *pBufferForArgs,
+                          u32 AlignedByteOffsetForArgs); /* derived name */
     /* slot 12 (0x1319870): the target's slot 4 (leaf_01319870.cpp) */
     void End(Target01319870 *target); /* derived name */
     /* slot 13 (0x1319890): the target's slot 5, -2 without one */
@@ -87,6 +93,12 @@ class JsDeviceContext : public Object0130acb0
      * read. */
     void CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByteOffset,
                             JsUnorderedAccessView *pSrcView); /* derived name */
+    /* slot 17 (0x1312690): every subresource of the source copied into the
+     * destination's of the same index, after the checks its reports name */
+    void CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
+    /* slot 26 (0x13121f0), named by its checks; the box is not read */
+    void UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource, const void *pDstBox,
+                           const void *pSrcData);
     /* slot 18 (0x131b190): slot 19 (FUN_0131a010) with 0 inserted */
     void slot18(void *a, void *b, void *c, void *d, void *f); /* derived name */
     /* slot 20 (0x1499e00): every shader resource unbound */

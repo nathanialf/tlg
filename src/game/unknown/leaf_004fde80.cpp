@@ -15,7 +15,7 @@ struct Object004fde80 { /* derived name */
     u8 unknown0[0x28];
     Object016b9108 *unknown28; /* +0x28 */
     u8 unknown30[0xf0];
-    AtomicRef0045c470<Object016b9108> unknown120; /* +0x120: the reference the events link */
+    AtomicRef0045c470<Object016bdb18> unknown120; /* +0x120: the reference the events link */
 };
 
 /* derived names: slot 27 of the vtable at 0x16aa8e0's base, run first */

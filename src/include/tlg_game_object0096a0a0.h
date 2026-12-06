@@ -4,7 +4,28 @@
 #define TLG_GAME_OBJECT0096A0A0_H
 
 #include "tlg_game_multibase.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_object0134f620.h"
+
+class Object0096a0a0;
+
+/* derived name: the owner's references and value (+0x58, +0x48) copied into
+ * the object's (+0x30, +0x48), nothing without one (leaf_0137f740.cpp) */
+void FUN_0137f740(const Object0096a0a0 *self, Class137ba70 *target);
+
+/* derived name: the reference to the owner at +0x28, a non-polymorphic base
+ * after Object016cd098: FUN_0096a0a0 raises the owner's count after the
+ * base's vptr stores and before the class's own (a member's initialiser
+ * would come after them; cookbook 4242), and the destructor releases it
+ * after the array at +0x30 and before the base's */
+class Owner0096a0a0 /* derived name */
+{
+  public:
+    explicit Owner0096a0a0(Class137ba70 *owner) : unknown28(owner) {}
+
+  protected:
+    Ref00503fb0<Class137ba70> unknown28; /* +0x28 */
+};
 
 /* derived name: the class whose vtable is at 0x16b1508
  * (config/vtables.derived.base.txt, stored by FUN_0096a0a0 and
@@ -19,9 +40,17 @@
  * (the vptr at +0x10, the reference at +0x18). The object at +0x28 is asked
  * its slots 5 and 6 (FUN_0137fa70, FUN_0137fa20, the latter with -1):
  * Class137ba70's. */
-class Object0096a0a0 : public Object016cd098 /* derived name */
+class Object0096a0a0 : public Object016cd098, public Owner0096a0a0 /* derived name */
 {
   public:
+    /* FUN_0096a0a0 (Object016b1468::slot9): the bases, the empty array with
+     * its lock made free (`mov dword [rbx+0x44], 0`), then the owner's
+     * references copied */
+    explicit Object0096a0a0(Class137ba70 *owner) : Owner0096a0a0(owner)
+    {
+        FUN_0137f740(this, owner);
+    }
+
     virtual ~Object0096a0a0();
     void slot3();                      /* 0xae6a0; not traced */
     void slot4();                      /* 0x3ea80; not traced */
@@ -31,8 +60,7 @@ class Object0096a0a0 : public Object016cd098 /* derived name */
     void FUN_0137ba70(int bits);       /* FUN_0137fa80 */
 
   private:
-    Ref00503fb0<Class137ba70> unknown28; /* +0x28 */
-    Object0134f620 unknown30;            /* +0x30 */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown30; /* +0x30 */
     /* +0x48: how FUN_00969e90 fills its object's target: 2 to 4 its
      * modes, 3 and 4 raising the target's count at +0x2b8 */
     int mode48; /* derived name */

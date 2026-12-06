@@ -6,7 +6,10 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
+#include "tlg_simd.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
@@ -25,12 +28,31 @@ struct Holder00301740 { /* derived name */
 
 /* derived names: the class whose vtable is at 0x16a8430
  * (config/vtables.derived.base.txt, stored by FUN_002f9860 and
- * FUN_002fed80), derived from Object016b9108; slot 19 (FUN_00301db0) is FUN_003fcfb0 of the class at 0x16a96d0, byte for byte.
- * Slots 5 to 18 are not traced.
- * The creator FUN_002ef8b0 allocates 0x1a90 bytes (`mov edi, 0x1a90` before operator new). */
+ * FUN_002fed80), derived from Object016b2930 (the complete destructor ends
+ * `jmp 0xa8c1d0`, Object016b2930's destructor; the constructor calls its
+ * constructor 0xa8b610 first): the fields up to +0x530 are that class's,
+ * the scene node at +0x28 (Object01343880's), the suspend flag at +0x90,
+ * the object's heap at +0x110 and the part at +0x120 among them. Slot 19
+ * (FUN_00301db0) is FUN_003fcfb0 of the class at 0x16a96d0, byte for byte.
+ * Slots 5 to 18 are not traced. The creator FUN_002ef8b0 allocates 0x1a90
+ * bytes (`mov edi, 0x1a90` before operator new). The members from +0x530
+ * are typed from the constructor's stores (FUN_002f9860); where nothing
+ * reads them yet their elements are not traced. */
 extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
 
-class Object016a8430 : public Object016b9108 /* derived name */
+/* derived names: a pointer and an array, cleared together (eight at
+ * +0x17f0 and one at +0x708: `vmovups xmmword [rbx+0x17f0]` over the
+ * pointer and the block, then the count and capacity, the owner and the
+ * lock); neither is traced. 0x20 bytes. */
+struct Slot002f9860 { /* derived name */
+
+    Slot002f9860() : unknown0(0) {}
+
+    void *unknown0;              /* +0x0 */
+    Array01343a80<int> elements; /* +0x8: elements not traced */
+};
+
+class Object016a8430 : public Object016b2930 /* derived name */
 {
   public:
     /* the object when it is of this class (its type D_57cc6c8 or one
@@ -41,10 +63,8 @@ class Object016a8430 : public Object016b9108 /* derived name */
     }
 
     Object016a8430(const Name &name); /* FUN_002f9860, its row named after it (D15) */
-    /* FUN_002fed80, the complete destructor (leaf_002fed80.cpp): it ends
-     * `jmp 0xa8c1d0`, Object016b2930's destructor, so that class is this
-     * one's base, not the root (the fields from +0x24 to +0x120 here are
-     * its; not re-based yet). FUN_00301720, slot 1, is the deleting one */
+    /* FUN_002fed80, the complete destructor (leaf_002fed80.cpp).
+     * FUN_00301720, slot 1, is the deleting one */
     virtual ~Object016a8430();
     virtual void slot5();  /* derived name; not traced */
     virtual void slot6();  /* derived name; not traced */
@@ -66,14 +86,17 @@ class Object016a8430 : public Object016b9108 /* derived name */
     virtual void slot18();             /* derived name; not traced */
     virtual void beforeInterestTick(); /* derived name: slot 19 */
 
+    /* stops every part the object holds (leaf_003013c0.cpp), the base's
+     * part at +0x120 first */
+    friend void FUN_003013c0(Object016a8430 *self);
+
   private:
-    u8 unknown24[4];
-    Object016b85e0 *unknown28; /* +0x28: where slot 15 looks its record up */
-    u8 unknown30[0x60];
-    int state; /* +0x90: 1 skips the script call (derived name) */
-    u8 unknown94[0x7c];
-    Owner05943280 *heap; /* +0x110: the thread's heap while the slot runs (derived name) */
-    u8 unknown118[0x8];
+    /* what the constructor ends with, a tail call on the object (19,627
+     * bytes; not traced) */
+    void FUN_002f9ed0();
+
+    Array01343a80<int> array530; /* +0x530: elements not traced */
+    Array01343a80<int> array548; /* +0x548: elements not traced */
 
   public:
     /* the parts FUN_003013c0 stops (FUN_00516350 on each that is set), in
@@ -82,8 +105,6 @@ class Object016a8430 : public Object016b9108 /* derived name */
      * reference: the destructor FUN_002fed80 releases them, the last first
      * (0x300358 to 0x3011e2: the pointer cleared, then the count dropped),
      * +0x578 and +0x580 among them, which FUN_003013c0 leaves alone */
-    Object016ab1d8 *part120; /* +0x120 */
-    u8 unknown128[0x438];
     Ref00503fb0<Object016ab1d8> part560; /* +0x560 */
     Ref00503fb0<Object016ab1d8> part568; /* +0x568 */
     Ref00503fb0<Object016ab1d8> part570; /* +0x570 */
@@ -122,13 +143,30 @@ class Object016a8430 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016ab1d8> part658; /* +0x658 */
     Ref00503fb0<Object016ab1d8> part660; /* +0x660 */
     Ref00503fb0<Object016ab1d8> part668; /* +0x668 */
-    /* +0x670: each handed to FUN_00c57220 and stopped, then released */
-    Array05943280<Ref00503fb0<Object016ab1d8>> parts670;
+    /* +0x670: each handed to FUN_00c57220 and stopped, then released; its
+     * lock made free by the constructor (0x2f999b) */
+    Array01343a80<Ref00503fb0<Object016ab1d8>> parts670;
 
   private:
-    u8 unknown688[0x48];
-    Holder00301740 *unknown6d0; /* +0x6d0 */
-    u8 unknown6d8[0x88];
+    Array01343a80<int> array688; /* +0x688: elements not traced */
+    Array01343a80<int> array6a0; /* +0x6a0: elements not traced */
+    void *unknown6b8;            /* +0x6b8: null from the constructor; not traced */
+    void *unknown6c0;            /* +0x6c0: null from the constructor; not traced */
+    void *unknown6c8;            /* +0x6c8: null from the constructor; not traced */
+    Holder00301740 *unknown6d0;  /* +0x6d0 */
+    u8 unknown6d8[0x20];
+    void *unknown6f8; /* +0x6f8: null from the constructor; not traced */
+    u8 unknown700[0x8];
+    Slot002f9860 slot708; /* +0x708 */
+    int unknown728;       /* +0x728: zero from the constructor; not traced */
+    int unknown72c;       /* +0x72c: zero from the constructor; not traced */
+    int unknown730;       /* +0x730: zero from the constructor; not traced */
+    u8 unknown734[0x4];
+    void *unknown738; /* +0x738: null from the constructor; not traced */
+    void *unknown740; /* +0x740: null from the constructor; not traced */
+    void *unknown748; /* +0x748: null from the constructor; not traced */
+    void *unknown750; /* +0x750: null from the constructor; not traced */
+    void *unknown758; /* +0x758: null from the constructor; not traced */
 
   public:
     /* +0x760: the object FUN_002359b0 sets, read through a counted
@@ -140,7 +178,35 @@ class Object016a8430 : public Object016b9108 /* derived name */
 
   private:
     Ref00503fb0<Target002359b0> held760; /* +0x760 */
-    u8 unknown768[0x1328];
+    void *unknown768;                    /* +0x768: null from the constructor; not traced */
+    void *unknown770;                    /* +0x770: null from the constructor; not traced */
+    void *unknown778;                    /* +0x778: null from the constructor; not traced */
+    void *unknown780;                    /* +0x780: null from the constructor; not traced */
+    u8 unknown788[0x8];
+    void *unknown790; /* +0x790: null from the constructor; not traced */
+    u8 unknown798[0x30];
+    u8 block7c8[0x1010]; /* +0x7c8: cleared by the constructor (memset); not traced */
+    int unknown17d8;     /* +0x17d8: 0x200 from the constructor; not traced */
+    int unknown17dc;     /* +0x17dc: 0x18 from the constructor; not traced */
+    int unknown17e0;     /* +0x17e0: zero from the constructor; not traced */
+    u8 unknown17e4[0xc];
+    Slot002f9860 slots17f0[8]; /* +0x17f0 */
+    int unknown18f0;           /* +0x18f0: zero from the constructor; not traced */
+    int unknown18f4;           /* +0x18f4: zero from the constructor; not traced */
+    u8 unknown18f8[0x28];
+    Array01343a80<int> array1920; /* +0x1920: elements not traced */
+    Array01343a80<int> array1938; /* +0x1938: elements not traced */
+    u8 unknown1950[0x30];
+    Array01343a80<int> array1980; /* +0x1980: elements not traced */
+    Array01343a80<int> array1998; /* +0x1998: elements not traced */
+    Array01343a80<int> array19b0; /* +0x19b0: elements not traced */
+    u8 unknown19c8[0x78];
+    int unknown1a40; /* +0x1a40: zero from the constructor; not traced */
+    u8 unknown1a44[0xc];
+    Float4A unknown1a50; /* +0x1a50: zero from the constructor; not traced */
+    Vec4 unknown1a60;    /* +0x1a60: the unit's VECTOR_W, copied from +0x1a70 */
+    Vec4 unknown1a70;    /* +0x1a70: the unit's VECTOR_W, set lane by lane */
+    Float4 unknown1a80;  /* +0x1a80: zero from the constructor; not traced */
 };
 
 #endif

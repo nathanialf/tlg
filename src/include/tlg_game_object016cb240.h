@@ -4,28 +4,36 @@
 #define TLG_GAME_OBJECT016CB240_H
 
 #include "tlg_game_lists0135e0d0.h"
+#include "tlg_simd.h"
 #include "tlg_types.h"
 
+/* derived name: the id a record's slots hold when empty (-1), defined in
+ * another unit (leaf_01358c30.cpp). The unit stage reads it as a load, so
+ * the four stores of it are not a memset (MemCpyOpt merges only a value it
+ * knows byte by byte) and SLP makes them one store of the broadcast value;
+ * the link folds the constant to -1, one plain unaligned 16-byte store
+ * (`vpcmpeqd; vmovdqu`, the all-ones vector made once and reused,
+ * 0x135d010). A literal -1 gives a 16-byte memset (two `mov qword` of -1);
+ * the SSE store intrinsic is a target node the DAG does not chain as a
+ * store, so the zero words before it pair into qwords (0x135d028 keeps
+ * `mov dword [+0x8]; mov dword [+0xc]`). */
+extern const int noEntryId; /* derived name */
+
 /* derived names: a 0x30-byte record of the objects at +0x260..+0x1490 of
- * Object016abc58 (FUN_005c6060) and of Object016cb240: four words of -1
- * (one 16-byte store at +0x8) between zeros, and two floats each owner
- * gives its own values (5 and 0.2 at most places, 1 and 1 in the first of
- * FUN_0135c800's, 0 and 0 in FUN_0135d010's). Not read here. The words
- * at +0x0, +0x4 and +0x18 are typed float: their zero stores stay dword
- * stores beside the -1 vector in the base, as float neighbours of an int
- * run do (an int neighbour joins the SLP chain and the vector would start
- * at +0x0). */
+ * Object016abc58 (FUN_005c6060) and of Object016cb240: four ids of -1
+ * between zeros, and two floats each owner gives its own values (5 and 0.2
+ * at most places, 1 and 1 in the first of FUN_0135c800's, 0 and 0 in
+ * FUN_0135d010's). Not read here. Every owner's inlined copy stores the
+ * fields in one order (+0x24, +0x2c, +0x0, +0x4, the ids, +0x18, +0x20,
+ * +0x1c, +0x28) and the ids as one 16-byte store of -1 (`vpcmpeqd;
+ * vmovdqu`), never the two 8-byte stores four -1 literals become. */
 struct Entry0135de10 /* derived name */
 {
-    Entry0135de10(float value1c, float value2c)
-        : unknown0(0), unknown4(0), unknown18(0), value1c(value1c), unknown20(0), unknown24(0),
-          unknown28(0), value2c(value2c)
-    {
-        ids[0] = -1;
-        ids[1] = -1;
-        ids[2] = -1;
-        ids[3] = -1;
-    }
+    /* out of line (leaf_0135c520.cpp): each owner's unit calls it and the
+     * link puts it in line, after the unit stage has made its four ids one
+     * vector store in its own body (inline in the owner, SLP's chunks of 16
+     * stores would cut some record's ids in two: 0x135d0c8) */
+    Entry0135de10(float value1c, float value2c);
 
     float unknown0;  /* +0x0 */
     float unknown4;  /* +0x4 */

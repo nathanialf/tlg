@@ -5,6 +5,7 @@
 #define TLG_GAME_RECORD008E3510_H
 
 #include "tlg_game_node.h"
+#include "tlg_game_object01367090.h"
 
 /* derived names: a segment: a start point, a direction and a length along
  * it (FUN_00a04500 reverses one: the start moved to the end, `start +
@@ -34,13 +35,19 @@ struct Path008e3510 {            /* derived name */
 /* derived names: the copy of a record of two exchanged references and a
  * 128-byte path, written member by member: the references at +0x0 and +0x8
  * assigned, then the path at +0x10 copied whole and unaligned (four 32-byte
- * moves at 0x8e3686, FUN_008e3510). The record's class is not traced. */
-struct Record008e3510 { /* derived name */
+ * moves at 0x8e3686, FUN_008e3510). The references are the pair whose
+ * destructor is FUN_01367090: Object016ce088 holds a record at +0x20
+ * (0x90 bytes to its end at 0xb0, FUN_00a04750's `mov edi, 0xb0`, the
+ * record the creator hands FUN_00a04500) and its destructor calls only
+ * FUN_01367090 there. */
+struct Record008e3510 : Object01367090 { /* derived name */
     void operator=(const Record008e3510 &other);
 
-    AtomicRef0045c470<Object016b9108> first;  /* +0x0 */
-    AtomicRef0045c470<Object016b9108> second; /* +0x8 */
-    Path008e3510 path;                        /* +0x10 */
+    Path008e3510 path; /* +0x10 */
 };
+
+/* the record copied, or reversed (leaf_00a04500.cpp) */
+void FUN_00a04500(Record008e3510 *self, const Record008e3510 *other,
+                  int reversed); /* derived name */
 
 #endif

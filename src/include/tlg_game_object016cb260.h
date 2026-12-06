@@ -7,27 +7,54 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016cb108.h"
 #include "tlg_game_object016cb240.h"
 
 /* derived names: the member at +0xd0 of Object016cb260 (+0x260 of
- * Object016abc58), 0x460 bytes, made by FUN_0135c800 (not inlined): two
- * 16-byte aligned stores at +0x400 and +0x420 (0x135cfbe, 0x135cfda), and
- * two arrays whose elements have no destructor at +0x430 and +0x448, their
- * blocks given back by the holder's destructor (0x5c6dde, 0x5c6e1f). The
- * rest is not traced. */
+ * Object016abc58), 0x460 bytes, made by FUN_0135c800 (not inlined):
+ * eighteen weighted records (the first made with 1 and 1, the others with 5
+ * and 0.2), a float, two 16-byte aligned values cleared by the body
+ * (0x135cfbe, 0x135cfda) around a float made 1 (0x135ceb3) and two cleared
+ * words, and two arrays with their locks whose elements have no destructor
+ * (+0x430 and +0x448: the lock word at +0x14 of each stored free after the
+ * owner's index, 0x135ceef), their blocks given back by the holder's
+ * destructor (0x5c6dde, 0x5c6e1f). The body sets the weights in its own
+ * order (0x135cf32 to 0x135d000). */
 struct Member0135c800 /* derived name */
 {
     Member0135c800(); /* FUN_0135c800 */
 
-    u8 unknown0[0x400];
+    WeightedEntry0135de10 entry0;   /* +0x0 */
+    WeightedEntry0135de10 entry38;  /* +0x38 */
+    WeightedEntry0135de10 entry70;  /* +0x70 */
+    WeightedEntry0135de10 entrya8;  /* +0xa8 */
+    WeightedEntry0135de10 entrye0;  /* +0xe0 */
+    WeightedEntry0135de10 entry118; /* +0x118 */
+    WeightedEntry0135de10 entry150; /* +0x150 */
+    WeightedEntry0135de10 entry188; /* +0x188 */
+    WeightedEntry0135de10 entry1c0; /* +0x1c0 */
+    WeightedEntry0135de10 entry1f8; /* +0x1f8 */
+    WeightedEntry0135de10 entry230; /* +0x230 */
+    WeightedEntry0135de10 entry268; /* +0x268 */
+    WeightedEntry0135de10 entry2a0; /* +0x2a0 */
+    WeightedEntry0135de10 entry2d8; /* +0x2d8 */
+    WeightedEntry0135de10 entry310; /* +0x310 */
+    WeightedEntry0135de10 entry348; /* +0x348 */
+    WeightedEntry0135de10 entry380; /* +0x380 */
+    WeightedEntry0135de10 entry3b8; /* +0x3b8 */
+    float unknown3f0;               /* +0x3f0 */
+    u8 unknown3f4[0xc];
     Float4A unknown400; /* +0x400 */
-    u8 unknown410[0x10];
+    float unknown410;   /* +0x410: 1 */
+    float unknown414;   /* +0x414 */
+    float unknown418;   /* +0x418 */
+    u8 unknown41c[0x4];
     Float4A unknown420;           /* +0x420 */
-    Array05943280<u32> values430; /* +0x430: the element type is not traced */
-    Array05943280<u32> values448; /* +0x448: the element type is not traced */
+    Array01343a80<u32> values430; /* +0x430: the element type is not traced */
+    Array01343a80<u32> values448; /* +0x448: the element type is not traced */
 };
 
 /* derived names: the two members at +0x760 and +0xd30 of Object016cb260
@@ -45,14 +72,46 @@ struct Member0135d360 /* derived name */
     u8 unknown598[0x38];
 };
 
+/* derived names: three zero words at +0x70 of Member0135d010, made as one
+ * value (an 8-byte and a 4-byte store, 0x135d09b) and cleared again last
+ * first by the owner's body (0x135d33d to 0x135d34b) */
+struct Triple0135d010 /* derived name */
+{
+    int unknown0; /* +0x0 */
+    int unknown4; /* +0x4 */
+    int unknown8; /* +0x8 */
+};
+
 /* derived names: the member at +0x570 of Object016cb260 (+0x700 of
  * Object016abc58), 0x1f0 bytes (up to the next member at +0x760), made by
- * FUN_0135d010 (not inlined), with nothing to release. Not traced. */
+ * FUN_0135d010 (not inlined), with nothing to release: two weighted records
+ * (their weights made zero first), three zero words, three records, then
+ * four records each after a weight the constructor's body alone stores
+ * (their first stores are the records' own, 0x135d15a). The body makes
+ * every weight zero again and the three words, last first. */
 struct Member0135d010 /* derived name */
 {
     Member0135d010(); /* FUN_0135d010 */
 
-    u8 unknown0[0x1f0];
+    WeightedEntry0135de10 entry0;  /* +0x0 */
+    WeightedEntry0135de10 entry38; /* +0x38 */
+    Triple0135d010 unknown70;      /* +0x70 */
+    u8 unknown7c[0x4];
+    Entry0135de10 entry80; /* +0x80 */
+    Entry0135de10 entryb0; /* +0xb0 */
+    Entry0135de10 entrye0; /* +0xe0 */
+    float weight110;       /* +0x110 */
+    u8 unknown114[0x4];
+    Entry0135de10 entry118; /* +0x118 */
+    float weight148;        /* +0x148 */
+    u8 unknown14c[0x4];
+    Entry0135de10 entry150; /* +0x150 */
+    float weight180;        /* +0x180 */
+    u8 unknown184[0x4];
+    Entry0135de10 entry188; /* +0x188 */
+    float weight1b8;        /* +0x1b8 */
+    u8 unknown1bc[0x4];
+    Entry0135de10 entry1c0; /* +0x1c0 */
 };
 
 /* derived names: the class whose vtable is at 0x16cb260
@@ -61,27 +120,36 @@ struct Member0135d010 /* derived name */
  * there, 0x16cb270, the second after the members of Object016abc58 are
  * gone): its constructor and destructor are in line in that class's.
  * 0x1450 bytes, 16-byte aligned (its first member's aligned fields). Its
- * constructor (in line in FUN_005c6060) zeroes the words at +0x8..+0x10
- * and +0x20/+0x24 (each a dword store: float zeros, as the records'), makes
+ * constructor (in line in FUN_005c6060) zeroes, after its base's words at
+ * +0x8..+0x10, the words at +0x20/+0x24 (each a dword store), makes
  * three weighted records of weight 1 (tlg_game_object016cb240.h), then its
  * members, the two records at +0x530 and +0x550 (16 zero bytes and a zero
  * word each) between the first two members' calls. */
-class Object016cb260 /* derived name */
+/* derived names: the three float zeros at +0x8..+0x10 of Object016cb260,
+ * a base without virtuals placed after its vptr: FUN_005c6060 stores them
+ * before the vptr at +0x190 (0x5c6084 to 0x5c60a9), as a base's
+ * constructor runs before the class stores its own vptr */
+struct Base016cb260 /* derived name */
+{
+    Base016cb260() : unknown0(0), unknown4(0), unknown8(0) {}
+
+    float unknown0; /* +0x0 */
+    float unknown4; /* +0x4 */
+    float unknown8; /* +0x8 */
+};
+
+class Object016cb260 : public Base016cb260 /* derived name */
 {
   public:
     Object016cb260()
-        : unknown8(0), unknownc(0), unknown10(0), unknown20(0), unknown24(0), entry28(1, 0, 0),
-          entry60(1, 0, 0), entry98(1, 0, 0), unknown530(), unknown540(0), unknown550(),
-          unknown560(0)
+        : unknown20(0), unknown24(0), entry28(1, 0, 0), entry60(1, 0, 0), entry98(1, 0, 0),
+          unknown530(), unknown540(0), unknown550(), unknown560(0)
     {
     }
 
     virtual ~Object016cb260() {}
 
   private:
-    float unknown8;  /* +0x8 */
-    float unknownc;  /* +0xc */
-    float unknown10; /* +0x10 */
     u8 unknown14[0xc];
     float unknown20;               /* +0x20 */
     float unknown24;               /* +0x24 */
@@ -106,31 +174,47 @@ class Object016cb260 /* derived name */
  * and its complete destructor FUN_005c6620), 0x1910 bytes (`mov edi,
  * 0x1910` before operator new in its creator FUN_005c1730), derived from
  * Object016cb108 (the constructor calls 0x13589f0 first, the destructor
- * ends in a jump to 0x1358d70) and Object016cb260 at +0x190. The complete
+ * ends in a jump to 0x1358d70), Object016cb260 at +0x190 and Part016abc58
+ * at +0x15e0. The complete
  * destructor FUN_005c6620 (leaf_005c6620.cpp, the class's key function, so
  * that file emits the vtable) has an empty body: the members' destructors
  * run last first, then the second base's in line, then the first base's.
  * FUN_005c6e80, slot 1, is the deleting one. Members from the destructor's
  * releases; the rest is not traced. */
-class Object016abc58 : public Object016cb108, public Object016cb260 /* derived name */
+/* derived names: the third base of Object016abc58, at +0x15e0 of it, 0x140
+ * bytes without virtuals: FUN_005c6060 makes its fields before it stores
+ * the class's two vptrs (0x5c6260 to 0x5c63b1), as a base's constructor
+ * runs first; the members of Object016abc58 come after them. */
+struct Part016abc58 /* derived name */
+{
+    Part016abc58()
+        : unknown0(), entry10(5, 0.2f), unknown50(0), unknown70(0), entryd0(0, 0), entry108(0, 0)
+    {
+    }
+
+    u64 unknown0[0x2];             /* +0x0 (+0x15e0) */
+    WeightedEntry0135de10 entry10; /* +0x10: 5 and 0.2 */
+    u8 unknown48[0x8];
+    int unknown50; /* +0x50 */
+    u8 unknown54[0x1c];
+    int unknown70; /* +0x70 */
+    u8 unknown74[0x5c];
+    WeightedEntry0135de10 entryd0;  /* +0xd0 */
+    WeightedEntry0135de10 entry108; /* +0x108 */
+};
+
+class Object016abc58 : public Object016cb108,
+                       public Object016cb260,
+                       public Part016abc58 /* derived name */
 {
   public:
     Object016abc58(const Name &name); /* FUN_005c6060 */
     virtual ~Object016abc58();
 
   private:
-    u64 unknown15e0[0x2];            /* +0x15e0 */
-    WeightedEntry0135de10 entry15f0; /* +0x15f0: 5 and 0.2 */
-    u8 unknown1628[0x8];
-    int unknown1630; /* +0x1630 */
-    u8 unknown1634[0x1c];
-    int unknown1650; /* +0x1650 */
-    u8 unknown1654[0x5c];
-    WeightedEntry0135de10 entry16b0; /* +0x16b0 */
-    WeightedEntry0135de10 entry16e8; /* +0x16e8 */
-    u64 unknown1720[0x4];            /* +0x1720 */
-    int unknown1740;                 /* +0x1740 */
-    Name name1744;                   /* +0x1744 */
+    u64 unknown1720[0x4]; /* +0x1720 */
+    int unknown1740;      /* +0x1740 */
+    Name name1744;        /* +0x1744 */
     u8 unknown1748[0x8];
     u64 unknown1750[0x6]; /* +0x1750 */
     float unknown1780;    /* +0x1780: 3 */

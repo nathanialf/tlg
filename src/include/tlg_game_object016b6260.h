@@ -36,7 +36,7 @@ class Object016b6260 : public Counted00c14bc0 /* derived name */
     };
 
     Array01343a80<AtomicRef0045c470<Object016b9108>> held10; /* +0x10 */
-    AtomicRef0045c470<Object016b9108> held28;                /* +0x28 */
+    AtomicRef0045c470<Object016bdb18> held28;                /* +0x28 */
     Array01343a80<Entry> entries30;                          /* +0x30 */
 };
 

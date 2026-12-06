@@ -3,9 +3,8 @@
 #include "tlg_game_object016bda38.h"
 
 /* FUN_00c9ac00 (tlg_game_object016b8b70.h) */
-// NONMATCHING: module probe 492/624, equal through the eight sets; the body's zero stores: the base keeps
-// +0xcc, +0xd0, +0xe4, +0x154, +0x168 as dwords and +0xbc, +0xd4, +0x158 as xmm (0xc9b404 to 0xc9b494),
-// here MemCpyOpt makes memsets of +0xc4 to +0xe7 and +0x154 to +0x16b; the order that breaks those runs is not found
+// NONMATCHING: module probe 620/624, size equal: the base stores +0x9c..+0xbb as one ymm and +0xbc..+0xcb
+// as one xmm; here the SLP vectorizer's chunk of 16 stores ends at +0xa8 (+0x9c xmm, +0xac ymm)
 Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown1e0(0)
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
@@ -17,6 +16,19 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     reference78.set(defaults->unknown38);
     reference80.set(defaults->unknown50);
     reference88.set(defaults->unknown38);
+    unknownf0[0] = 1.0f;
+    unknownf0[1] = 1.0f;
+    unknownf0[2] = 0.0f;
+    unknownf0[3] = 0.0f;
+    unknownf0[4] = 1.0f;
+    unknownf0[5] = 1.0f;
+    unknownf0[6] = 0.0f;
+    unknownf0[7] = 0.0f;
+    unknown150 = 1.0f;
+    unknown154 = 0;
+    unknownd0 = 0;
+    unknown130 = _mm_setzero_ps();
+    unknown140 = _mm_set1_ps(1.0f);
     weight98.index = -1;
     weight98.weight = 1.0f;
     unknowna0[0] = 0.04f;
@@ -31,24 +43,11 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     unknownbc[2] = 0.0f;
     unknownbc[3] = 0.0f;
     unknowncc = 0;
-    unknownd0 = 0;
     unknownd4[0] = 0.0f;
     unknownd4[1] = 0.0f;
     unknownd4[2] = 0.0f;
     unknownd4[3] = 0.0f;
     unknowne4 = 0;
-    unknownf0[0] = 1.0f;
-    unknownf0[1] = 1.0f;
-    unknownf0[2] = 0.0f;
-    unknownf0[3] = 0.0f;
-    unknownf0[4] = 1.0f;
-    unknownf0[5] = 1.0f;
-    unknownf0[6] = 0.0f;
-    unknownf0[7] = 0.0f;
-    unknown130 = _mm_setzero_ps();
-    unknown140 = _mm_set1_ps(1.0f);
-    unknown150 = 1.0f;
-    unknown154 = 0;
     unknown158[0] = 0.0f;
     unknown158[1] = 0.0f;
     unknown158[2] = 0.0f;
@@ -57,8 +56,10 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     values178.clear();
     references190.clear();
     unknown170 = 1;
-    weight1a8 = Weight00c9ac00();
-    weight1b0 = Weight00c9ac00();
+    weight1a8.index = -1;
+    weight1a8.weight = 1.0f;
+    weight1b0.index = -1;
+    weight1b0.weight = 1.0f;
     unknown1b8 = 0;
     number = 0xffffffff;
     unknown1c0 = 0.04f;

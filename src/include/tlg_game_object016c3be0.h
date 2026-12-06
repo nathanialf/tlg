@@ -62,6 +62,14 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
      * 16 to 29, then the element count (JsDeviceContext's slot 16,
      * AsyncMap, FUN_01314290) */
     u32 descriptor[4]; /* derived name */
+
+    /* the base address the descriptor holds (derived name; FUN_01302220
+     * reads it again at each use, 0x130227b, 0x1302292 and 0x130236d) */
+    u64 baseAddress() const
+    {
+        return (static_cast<u64>(descriptor[1]) & 0xfff) << 32 | descriptor[0];
+    }
+
     /* +0x70: a texture's descriptor, passed to the surface queries
      * FUN_001ae8e0 and FUN_001ada10 by AsyncMap */
     u32 textureRegs70[8];

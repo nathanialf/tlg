@@ -1,6 +1,39 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 /* NONMATCHING FUN_0042e5e0: equal in its probe (c1066/p42e.sh) but for the register pair of the entries1820 teardown loop: the base holds the array pointer in rdx and the index in ecx (`mov rdx, [r15+0x1820]; mov ecx, ebx` at 0x42ecc0), the compiled form the reverse; 1185/1193, same size. */
 #include "tlg_game_object016a9a38.h"
+#include "tlg_game_object05945a38.h"
+
+/* derived names: the types of the four objects the constructor makes (the
+ * record read for each, `mov rsi, [0x57d5610]` at 0x42e0e0 and on; the one
+ * at +0x438 is Ai2ApproachData's, tlg_game_object016b2930.h) */
+extern Type00503fb0 *D_57d5610; /* derived name */
+extern Type00503fb0 *D_57d5618; /* derived name */
+extern Type00503fb0 *D_57d7eb0; /* derived name */
+
+/* FUN_0042dd90, the constructor: Object016a9990's, the members set, then
+ * the kind 5, the references at +0x340 and +0x348 made (FUN_00cbc5a0, mode
+ * 1), the four objects from +0x370 made, the references at +0x438 and +0x350
+ * made, the one at +0x390 emptied, three fields cleared and slot 9 run */
+Object016a9a38::Object016a9a38(const Name &name)
+    : Object016a9990(name), object370(0), unknown3a0(0), unknownd80(0x40), unknownd84(8),
+      unknown5c0(0), unknown5c4(0), unknown5c8(0), unknown5d0(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    charaType = 5;
+    reference340.set(FUN_00cbc5a0(D_5945a38, D_57d5610, Name(), 1));
+    reference348.set(FUN_00cbc5a0(D_5945a38, D_57d5618, Name(), 1));
+    object370 = new Object00abf490(this);
+    object378 = new Object00abc3b0(this);
+    object380 = new Part016a9a38_380;
+    object388 = new Part016a9a38_388;
+    reference438.set(FUN_00cbc5a0(D_5945a38, D_5828c68, Name(), 1));
+    reference350.set(FUN_00cbc5a0(D_5945a38, D_57d7eb0, Name(), 1));
+    reference390.clear();
+    unknown3a8 = 0;
+    object370->flag80 = 1;
+    unknownd68 = 0;
+    unknown15f0 = 0;
+    reset();
+}
 
 /* FUN_0042e5e0, the complete destructor (tlg_game_object016a9a38.h): the
  * references at +0x350, +0x438 and +0x390 emptied by exchange, the objects

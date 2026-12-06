@@ -4,8 +4,10 @@
 #ifndef TLG_GAME_OBJECT016C7D08_H
 #define TLG_GAME_OBJECT016C7D08_H
 
+#include "tlg_game_array.h"
 #include "tlg_game_entry00c8b0d0.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
@@ -37,7 +39,11 @@ struct Cameras057c9390 { /* derived name */
      * component of the type D_581b510 points to out of it (FUN_00635fb0) */
     Object016b85e0 *node98;
     u8 unknowna0[0x100];
-    AtomicRef0045c470<Object016b9108> cameras[1]; /* +0x1a0 */
+    AtomicRef0045c470<Object016b9108> cameras[1]; /* +0x1a0: index 0 is the GameCamera */
+    u8 unknown1a8[0x40];
+    Object016b85e0 *unknown1e8; /* +0x1e8 (func_00640dc0.cpp) */
+    u8 unknown1f0[0x1020];
+    Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
 };
 
 /* derived names: the object at +0x78 of the one the pointer at 0x57c9390
@@ -48,7 +54,8 @@ struct Owner057c9390 { /* derived name */
     Mutex013847e0 mutexa0; /* +0xa0 */
 };
 
-struct World057c9390; /* derived name: the object at +0x38 (leaf_002e1b30.cpp) */
+struct Groups0067ee80; /* derived name: func_00640dc0.cpp */
+struct World057c9390;  /* derived name: the object at +0x38 (leaf_002e1b30.cpp) */
 
 /* derived names: the object at +0xc8 of the one the pointer at 0x57c9390
  * holds: the destructor 0x500bf0 takes its object out of the array at +0xd8
@@ -63,7 +70,8 @@ struct Game057c9390 { /* derived name */
     u8 unknown0[0x38];
     World057c9390 *world38;     /* +0x38 */
     Cameras057c9390 *cameras40; /* +0x40 */
-    u8 unknown48[0x30];
+    Groups0067ee80 *groups48;   /* +0x48: the lists of objects by name (func_00640dc0.cpp) */
+    u8 unknown50[0x28];
     Owner057c9390 *unknown78; /* +0x78 */
     u8 unknown80[0x48];
     Manager057c9390 *managerc8; /* +0xc8 */

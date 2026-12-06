@@ -48,27 +48,43 @@ static inline Object016b9108 *activeNodeArgument(lua_State *state) /* derived na
     return object;
 }
 
+/* derived name: Lua's lua_pushboolean by its argument, an int stored as it
+ * is (tag 1), as leaf_0046c710.cpp: the value pushed is 0 or 1 already */
+static inline void pushBooleanInt(lua_State *state, int b)
+{
+    HksObject *top = state->top;
+    top->value.boolean = b;
+    top->type = 1;
+    state->top = top + 1;
+}
+
 /* derived names: a script C function: for a node argument whose +0x24 has
  * bit 0 set and that has an Object016a9b50 component, true when that
  * component's second name is the name at 0x57d6b54, else, when the node
  * has a component of the type D_57d4a68 points to, whether a kind is 10:
  * its record's (+0x390, false with none) while its part's state is 0 or
  * -1, its own at +0x368 otherwise. Pushes that and false; returns 2. */
-// NONMATCHING: mini (with func_00503fb0.cpp) 513 bytes against 520 (round 1097E): with the flag
-// tested inside the helper the layout is the base's (push and return after the node tests, the
-// three failures one block falling into the push). Residual: the base's failure block zeroes the
-// pushed value as an int (`xor ecx, ecx; mov [rax+8], ecx`) where here the bool phi is widened at
-// the push (`xor eax, eax; ...; movzx eax, al`); the first lookup's loop has count, index and found
-// in eax, ecx, edx where the base has ecx, edx, eax (leaf_00469d40.cpp's class).
+// NONMATCHING: mini (with func_00503fb0.cpp) 505 bytes against 520, 139/142 (round 1107E): the
+// value is an int pushed as it is, so the failure block zeroes it as the base does (`xor ecx, ecx;
+// mov [rax+8], ecx`). Residual: the two kind arms share one `sete al` and one `movzx ecx, al` here
+// (the arms' zexts folded through their join), where the base widens in each arm (`sete al; movzx
+// ecx, al; jmp`, and `xor eax, eax; movzx ecx, al` for no record); the first lookup's loop has
+// count, index and found in eax, ecx, edx where the base has ecx, edx, eax (leaf_00469d40.cpp's
+// class). Round 1113E: pushBooleanInt is a helper written for this call site to move a widening
+// and cannot stand in a row. No push in the tree takes the boolean as an int: tlg_hks.h's
+// pushBoolean takes a bool (it widens at the store), and its only int push, pushInteger, stores a
+// number (tag 3). Lua's own lua_pushboolean takes an int; a row needs the push the tree's other
+// functions use with the int from this function's own variable, which means that form of
+// pushBoolean in tlg_hks.h (465 units include it, so it is not changed in a round).
 int FUN_0046bd20(lua_State *state) /* derived name */
 {
-    bool result = false;
+    int result = 0;
     if (Object016b9108 *object = activeNodeArgument(state)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         Object016b9108 *found = node->component(D_57d5968);
         if (found) {
             if (static_cast<Object016a9b50 *>(found)->name38 == D_57d6b54) {
-                result = true;
+                result = 1;
             } else if (Component0046bd20 *component =
                            static_cast<Component0046bd20 *>(node->component(D_57d4a68))) {
                 const int partState = component->part370->state84;
@@ -79,7 +95,7 @@ int FUN_0046bd20(lua_State *state) /* derived name */
             }
         }
     }
-    pushBoolean(state, result);
+    pushBooleanInt(state, result);
     pushBoolean(state, false);
     return 2;
 }

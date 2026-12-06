@@ -38,6 +38,18 @@ class Object016cb318 /* derived name */
     u8 unknown1e8[0x8];
 };
 
+/* derived name: the class whose vtable is at 0x16cb358, over
+ * Object016cb318: its constructor FUN_00615670 builds the base (storing
+ * 0x16cb318 first, `lea rcx, [rip+0x10b5c98]` at 0x615689) and stores
+ * its own vtable after (0x6157d6); its vtable holds the base's two
+ * destructors, so it has no members of its own that need one. The fifteen
+ * objects from +0x31e0 of GameCamera are built by it, one call each. */
+class Object016cb358 : public Object016cb318 /* derived name */
+{
+  public:
+    Object016cb358(); /* FUN_00615670 */
+};
+
 /* derived name: the class whose vtable is at 0x16cb7b0
  * (config/vtables.derived.base.txt, stored by FUN_007204d0 and by its
  * destructor 0x1368710, whose row is named for the address, D15): the

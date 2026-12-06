@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_gamecamera.h"
+#include "tlg_game_links002e1b30.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -267,29 +269,6 @@ bool FUN_00644570() /* derived name */
  * a list whose first object (+0x858, count +0x860) is tested for the type
  * D_57d35a8 points to, at +0x40 a record with a settings record at +0x1a0
  * and an object at +0x1e8 whose components are searched */
-struct Settings00640dc0 { /* derived name */
-    u8 unknown0[0x68];
-    Name name68; /* +0x68: the name FUN_00641e40 compares */
-    u8 unknown6c[0x4fcc];
-    int unknown5038; /* +0x5038 */
-    int unknown503c; /* +0x503c */
-};
-
-struct Member00640dc0 { /* derived name */
-    u8 unknown0[0x1a0];
-    Settings00640dc0 *unknown1a0; /* +0x1a0 */
-    u8 unknown1a8[0x40];
-    Object016b85e0 *unknown1e8; /* +0x1e8 */
-    u8 unknown1f0[0x1020];
-    Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
-};
-
-struct List00640dc0 { /* derived name */
-    u8 unknown0[0x858];
-    Object016b9108 **entries858; /* +0x858 */
-    int count860;                /* +0x860 */
-};
-
 /* derived names: the lists of objects by name the game keeps (+0x48 of
  * D_57c9390's object), 256 buckets from +0x28, each entry's value the list
  * of the objects that name gathers; an object's kind at +0x58 and its body
@@ -323,15 +302,6 @@ struct Groups0067ee80 { /* derived name */
     NameTable<GroupEntry0067ee80, 256> groups; /* +0x28 */
 };
 
-struct Game00640dc0 { /* derived name */
-    u8 unknown0[0x38];
-    List00640dc0 *unknown38;   /* +0x38 */
-    Member00640dc0 *unknown40; /* +0x40 */
-    Groups0067ee80 *groups48;  /* +0x48 */
-};
-
-extern Game00640dc0 *D_57c9390;
-
 /* the component FUN_00644f70 finds: an int at +0x67c */
 struct Component00644f70 : Component00503fb0 { /* derived name */
     u8 unknown8c[0x5f0];
@@ -348,7 +318,7 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type (leaf_007d
 // the not-found way (register assignment differs from instruction 2).
 bool FUN_00644f70() /* derived name */
 {
-    Object016b85e0 *owner = D_57c9390->unknown40->unknown1e8;
+    Object016b85e0 *owner = D_57c9390->cameras40->unknown1e8;
     if (!owner)
         return false;
     Component00644f70 *component =
@@ -374,7 +344,7 @@ extern const char D_15a15d1[5];
 // NONMATCHING: 33 of 160: the component search as FUN_00644f70's.
 bool FUN_00645500() /* derived name */
 {
-    List00640dc0 *list = D_57c9390->unknown38;
+    World057c9390 *list = D_57c9390->world38;
     if (list->count860 == 0)
         return false;
     Object00645500 *first = static_cast<Object00645500 *>(kindOf(list->entries858[0], D_57d35a8));
@@ -403,7 +373,7 @@ bool FUN_00645010() /* derived name */
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
     if (!object)
         return false;
-    Settings00640dc0 *settings = D_57c9390->unknown40->unknown1a0;
+    GameCamera *settings = static_cast<GameCamera *>(D_57c9390->cameras40->camera(0).get());
     if (!settings)
         return false;
     if (object->unknown1b4 > 0.95) {
@@ -464,7 +434,7 @@ int FUN_00641e40(lua_State *state) /* derived name */
     Name name;
     ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &name);
-    Settings00640dc0 *settings = D_57c9390->unknown40->unknown1a0;
+    GameCamera *settings = static_cast<GameCamera *>(D_57c9390->cameras40->camera(0).get());
     pushBoolean(state, settings && settings->name68 == name);
     return 1;
 }
@@ -474,7 +444,7 @@ int FUN_00641e40(lua_State *state) /* derived name */
  * is read, dropped after the search) */
 static inline bool isListed(Name name)
 {
-    const Array05943280<Name> &names = D_57c9390->unknown40->names1210;
+    const Array05943280<Name> &names = D_57c9390->cameras40->names1210;
     for (unsigned i = 0; i < names.size(); i++) {
         if (names.at(i) == name)
             return true;
@@ -538,4 +508,50 @@ Body0067ee80 *FUN_0067ee80(const Seeker0067ee80 *self, const int *kind)
         }
     }
     return nearest;
+}
+
+/* GameCamera's constructor (tlg_game_gamecamera.h): the fields in their
+ * order, this unit's VECTOR_W and VECTOR_Z copied lane by lane
+ * (config/header_statics.base.txt), the fifteen objects at +0x31e0 built
+ * by their constructor, then slot 5 tail-called. */
+// NONMATCHING: 117 of 498 (c1094/p39a0.sh, with currentHeapIndex's unit): the zero blocks at
+// +0x2490, +0x2584, +0x25b0, +0x2600, +0x2628 and +0x266c reach MemCpyOpt as clang's memsets in
+// member order, where the base's memsets follow the small zero runs after them (built from scalar
+// stores, as +0x2414 now is); +0x252c..+0x2538 is one 16-byte value in the base; 0x400 and 0x18
+// at +0x20c8, 0x2480/0x2484 and 0.1/0.5 at +0x2a4c still merge here (c1100/stores.md); SLP
+// stores +0x26e4 as one ymm in the base; the stores from +0x2720 to +0x2830 in another order.
+GameCamera::GameCamera(const Name &name)
+    : Object016c7d08(name, 0), name68("Default", false), unknown2184(0), unknown21c0(0),
+      unknown21f8(0), unknown21fc(231), unknown2200(0), unknown2204(3), unknown2208(0),
+      unknown2230(0), unknown2234(0), unknown22a0(0), unknown22b0(), unknown22f0(), unknown2338(0),
+      unknown2340(), unknown2390(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown23a0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown23b0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown23c0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Z))),
+      unknown23d0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown2400(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), fov2410(70.0f),
+      unknown2414(0.0f, 0.0f, 0.0f, 0.0f), unknown2424(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown2434(0.0f, 0.0f, 0.0f, 0.0f), unknown2444(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown2454(0.0f, 0.0f, 0.0f, 0.0f), unknown2464(0.0f), unknown2468(0.0f), unknown246c(0.0f),
+      unknown2480(0), unknown2484(0), unknown2488(0), unknown248c(1.0f), unknown2490(),
+      unknown2520(0), unknown2524(0), unknown2528(0), unknown252c(0), unknown2530(231),
+      unknown2534(0), unknown2538(3), unknown253c(1.0f), unknown2540(0), unknown2544(0),
+      unknown2584(), unknown25b0(), unknown25d0(1.0f), unknown25e0(0), unknown25e4(0),
+      unknown25f0(0.0f, 0.0f, 0.0f, 1.0f), unknown2600(), unknown2620(0), unknown2628(),
+      unknown264c(0), unknown2650(0), unknown2654(0), unknown266c(), unknown2690(0), unknown2694(0),
+      unknown2698(0), unknown269c(1.0f), unknown26a0(0), unknown26b0(0.0f, 0.0f, 0.0f, 1.0f),
+      unknown26c0(0), unknown26d0(0.0f, 0.0f, 0.0f, 1.0f), unknown26e4(0.0f), unknown26e8(0.0f),
+      unknown26ec(5.0f), unknown26f0(0.0f), unknown26f4(0.0f), unknown26f8(0.0f), unknown26fc(1.0f),
+      unknown2700(0.0f), unknown2704(0), unknown270c(0), unknown2710(0), unknown2714(1),
+      unknown2720(), unknown2744(), unknown2758(0), unknown2768(0), unknown2780(),
+      unknown2800(0.0f, 0.0f, 0.0f, 0.0f), unknown28a0(0.0f, 5.0f, 1.0f, 1.0f), unknown28b0(0),
+      unknown28b4(-90.0f), unknown28b8(90.0f), unknown28bc(3), unknown28c0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown28d0(0), unknown28d4(3), unknown28d8(), unknown28e8(0), unknown28f0(),
+      unknown2a20(0.0f, 0.0f, 0.0f, 1.0f), unknown2a30(), unknown2a4c(0.1f), unknown2a50(0.5f),
+      unknown2a54(0.25f), unknown2a60(), unknown2aa0(0), unknown31c0(), unknown31d0(0),
+      unknown31d8(0), unknown5038(0), unknown503c(0)
+{
+    for (int i = 0; i < 15; ++i)
+        unknown4f40[i] = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    FUN_00635610();
 }

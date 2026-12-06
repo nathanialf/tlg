@@ -8,8 +8,6 @@
  * object). It overrides slot 0 of the base at +0x10, Object016cc450's (the
  * vtable's part at offset to top -0x10, whose slot 0 is the thunk
  * 0x137f9d0, the body inlined; cookbook 1192). */
-void FUN_0137f740(const Object0096a0a0 *self, Class137ba70 *target); /* derived name */
-
 // The thunk 0x137f9d0 is not matched: the base reloads the pointer for the call from the
 // adjusted object (`add rbx, -0x10; mov rsi, [rbx + 0x28]`), this from the first load's address
 // before the adjustment (`mov rsi, [rbx + 0x18]`): InstCombine gives both loads one GEP here.

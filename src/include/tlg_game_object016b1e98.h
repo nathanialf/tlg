@@ -10,6 +10,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_part0134af20.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the counted objects the array at +0x220 of the class below
  * refers to; nothing of them is traced but their base (the array's
@@ -70,7 +71,7 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
     Array01343a80<Ref00503fb0<Item016b1e98>> items220;        /* +0x220 */
     /* +0x238: the links setUp makes, set by compare-and-swap and linked by
      * reference (FUN_00c633b0) */
-    AtomicRef0045c470<Object016b9108> held238;
+    AtomicRef0045c470<Object016bdb18> held238;
     Array01343a80<Ref00503fb0<Object016b9108>> references240; /* +0x240 */
     Array01343a80<Ref00503fb0<Object016b9108>> references258; /* +0x258 */
     Array01343a80<Ref00503fb0<Object016b9108>> references270; /* +0x270 */

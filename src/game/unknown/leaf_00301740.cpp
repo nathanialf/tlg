@@ -30,8 +30,8 @@ void Object016a8430::slot15()
     }
     if (unknown28) {
         int cursor = 0;
-        if (Record00301740 *record =
-                static_cast<Record00301740 *>(FUN_00c57870(unknown28, D_57cb848, &cursor))) {
+        if (Record00301740 *record = static_cast<Record00301740 *>(
+                FUN_00c57870(static_cast<Object016b85e0 *>(unknown28), D_57cb848, &cursor))) {
             if (record->sensors)
                 FUN_002c1f50(record->sensors);
             FUN_00c57220(record);

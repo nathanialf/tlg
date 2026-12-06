@@ -12,6 +12,7 @@
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_record01372af0.h"
 #include "tlg_lua_bindings.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the groups at +0xa0 and +0xc0 of the class below, 0x20 bytes
  * each: a pointer cleared and the entries emptied by the constructor
@@ -103,7 +104,7 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> held1c0;                /* +0x1c0 */
     Record01372d20 record1c8;                           /* +0x1c8: reset by FUN_01372d20 */
     /* +0x1e8: the links slot 8 makes, linked by reference (FUN_00c633b0) */
-    AtomicRef0045c470<Object016b9108> held1e8;
+    AtomicRef0045c470<Object016bdb18> held1e8;
     Array01343a80<Name> names1f0; /* +0x1f0 */
     int unknown208;               /* +0x208 */
     int unknown20c;               /* +0x20c */

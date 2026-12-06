@@ -9,27 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
-#include "tlg_game_object016b9108.h"
-
-/* derived names: one link of a linked object: two names, whose addresses
- * FUN_00c63970 takes, and how many times the pair is linked (the u32 at
- * +0x8 read once for the inner loop: `mov r14d, [rax+rcx*4+8]`). 12 bytes
- * (`lea rcx, [rcx+rcx*2]` over four-byte words). */
-struct Link00c63970 { /* derived name */
-    Name first;       /* +0x0 */
-    Name second;      /* +0x4 */
-    unsigned count;   /* +0x8 */
-};
-
-/* derived names: an object that holds links, as the destructors that take
- * them out read it: the links an array at +0x28 (the block at +0x28, the
- * count at +0x30); the rest is not traced */
-class Linked00c63970 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x28 - 0x24];
-    Array01343a80<Link00c63970> links; /* +0x28 */
-};
+#include "tlg_game_object016bdb18.h"
 
 /* derived name: takes one link of the pair out of the object the reference
  * holds (1,186 bytes, not written: it reads the reference's object and its
@@ -38,7 +18,7 @@ class Linked00c63970 : public Object016b9108 /* derived name */
  * FUN_00d68cf0's row, and left the destructor FUN_00b48ef0 unequal: the base
  * calls FUN_00c64690, Array0081aaf0's removeUnordered, for both removals) */
 void FUN_00c63970(Dispatcher00c644d0 *links, const Name *first, const Name *second,
-                  AtomicRef0045c470<Object016b9108> *reference);
+                  AtomicRef0045c470<Object016bdb18> *reference);
 
 /* derived name: puts one link of the pair in the object the reference
  * holds and the reference in the route of the pair's key; true when it is
@@ -46,13 +26,12 @@ void FUN_00c63970(Dispatcher00c644d0 *links, const Name *first, const Name *seco
  * caller tests eax at 0xc5fcd0; Object016b6260's constructor links its object
  * under two names, each with an empty second name) */
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
-                 AtomicRef0045c470<Object016b9108> &reference);
+                 AtomicRef0045c470<Object016bdb18> &reference);
 
-/* derived name: a new object to hold links, its array of links at +0x28
- * (the vtable 0x16bdb18; 386 bytes, not written: the object of 0x50 bytes
- * made and its table of `capacity` rounded up to a power of two allocated
- * when the capacity is not zero) */
-Linked00c63970 *FUN_00c63220(unsigned capacity);
+/* derived name: a new object to hold links (leaf_00c63220.cpp): the
+ * object of 0x50 bytes made and its ring of `capacity` slots rounded up to a
+ * power of two allocated, null for a capacity of 0 */
+Object016bdb18 *FUN_00c63220(unsigned capacity);
 
 /* derived name: the list of links the pointer at 0x59396d0 holds
  * (Object016acbe8's slot 15 takes its object's links out of it) */
@@ -65,14 +44,13 @@ extern Dispatcher00c644d0 *D_59396d0;
  * there and take each other's registers with the object's), the held object
  * read again for each link (`mov rax, [r12]` at the top of the outer loop,
  * 0x2962e0 and 0xad5e20), the counter signed (`dec ecx; js`) */
-inline void unlinkAll(AtomicRef0045c470<Object016b9108> &reference) /* derived name */
+inline void unlinkAll(AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
 {
-    const Linked00c63970 *linked = static_cast<const Linked00c63970 *>(reference.get());
+    const Object016bdb18 *linked = reference.get();
     if (linked && linked->links.size() != 0) {
         Dispatcher00c644d0 *links = D_5938c40->links;
         for (int i = linked->links.size() - 1; i >= 0; --i) {
-            const Link00c63970 &link =
-                static_cast<const Linked00c63970 *>(reference.get())->links.at(i);
+            const Link00c63970 &link = reference.get()->links.at(i);
             for (unsigned n = link.count; n != 0; --n)
                 FUN_00c63970(links, &link.first, &link.second, &reference);
         }

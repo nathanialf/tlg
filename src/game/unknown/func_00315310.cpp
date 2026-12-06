@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016a8430.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -63,4 +65,30 @@ void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
     out->y = y;
     out->z = z;
     out->w = w;
+}
+
+/* FUN_002f9860, the constructor: the base (Object016b2930's, 0xa8b610),
+ * the members in order (the arrays' owner from the calling thread's heap,
+ * the block at +0x7c8 cleared with memset), this unit's VECTOR_W (0x57cd070,
+ * config/header_statics.base.txt: the constructor's unit is this one) set
+ * lane by lane at +0x1a70 and copied from there to +0x1a60, then
+ * FUN_002f9ed0 (a tail call) */
+// NONMATCHING: 1642 bytes in a probe module (c1083/p9860.sh, with currentHeapIndex's unit) against
+// 1645, 270 of 283 instructions equal (round 1083C): (a) the pointers at +0x6b8 and the slot at
+// +0x708: the base stores +0x6b8 (ymm) before +0x708 (xmm) and +0x718 after the heap's TLS address,
+// here +0x708 and +0x718 come first; (b) +0x17d8 and +0x17dc (0x200, 0x18) stay two dword stores in
+// the base, merged here into one qword (MergeConsecutiveStores reaches them from the end of the
+// store run; eight named slots in place of the array give the same).
+Object016a8430::Object016a8430(const Name &name)
+    : Object016b2930(name), unknown6b8(0), unknown6c0(0), unknown6c8(0), unknown6d0(0),
+      unknown6f8(0), unknown728(0), unknown72c(0), unknown730(0), unknown738(0), unknown740(0),
+      unknown748(0), unknown750(0), unknown758(0), unknown768(0), unknown770(0), unknown778(0),
+      unknown780(0), unknown790(0), block7c8(), unknown17d8(0x200), unknown17dc(0x18),
+      unknown17e0(0), unknown18f0(0), unknown18f4(0), unknown1a40(0),
+      unknown1a50(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    setLanes(unknown1a70, VECTOR_W);
+    unknown1a60 = unknown1a70;
+    unknown1a80 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+    FUN_002f9ed0();
 }

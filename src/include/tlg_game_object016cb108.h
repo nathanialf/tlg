@@ -112,9 +112,9 @@ class Base016cb108 /* derived name */
         if (*usersa8 == 0) {
             const int n = parameters.tableCount;
             NameTable016cb108 *table = parameters.tables;
-            for (int i = 0; i < n; ++i) {
-                const int entryCount = table[i].count;
-                NameEntry016cb108 *entry = table[i].entries;
+            for (int i = 0; i < n; ++i, ++table) {
+                const int entryCount = table->count;
+                NameEntry016cb108 *entry = table->entries;
                 for (int j = 0; j < entryCount; ++j)
                     entry[j].slot.bind();
             }

@@ -18,7 +18,11 @@ struct Keeper057c9390 { /* derived name */
 };
 
 struct World057c9390 { /* derived name */
-    u8 unknown0[0x8a8];
+    u8 unknown0[0x858];
+    /* +0x858: the objects of the list FUN_00645500 reads, their count at +0x860 */
+    Object016b9108 **entries858;
+    int count860; /* +0x860 */
+    u8 unknown864[0x44];
     /* +0x8a8: the heap the 1 MiB block of a heap of its own comes from
      * (0xa8ba5c: its slot 4 with 0x100000, 0x20, 1) */
     Owner05943280 *heap8a8;

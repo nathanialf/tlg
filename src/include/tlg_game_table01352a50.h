@@ -28,6 +28,15 @@ struct TableEntry01352a50 {            /* derived name */
 template <size_t N> class Table01352a50 /* derived name */
 {
   public:
+    /* the buckets, the chain and the free list cleared (one 0x2010-byte
+     * memset for 1,024 buckets, GameCamera's constructor at 0x6339fa), then
+     * the bucket count, the entry size and the count (+0x2010 to +0x2018) */
+    Table01352a50()
+        : buckets(), blocks(0), freeList(0), bucketCount(N), entrySize(sizeof(TableEntry01352a50)),
+          count(0)
+    {
+    }
+
     /* with entries left they are emptied by clear(), a call (the 1,024
      * buckets' FUN_0135fae0 from GameCamera's destructor at 0x6350f3),
      * then every block freed, the chain's head stored after each
@@ -78,8 +87,9 @@ template <size_t N> class Table01352a50 /* derived name */
     TableEntry01352a50 *buckets[N];
     NameTableBlock *blocks;       /* +N*8 */
     TableEntry01352a50 *freeList; /* +N*8 + 0x8 */
-    u8 unknownEnd10[8];
-    u32 count; /* +N*8 + 0x18 */
+    u32 bucketCount;              /* +N*8 + 0x10 */
+    u32 entrySize;                /* +N*8 + 0x14 */
+    u32 count;                    /* +N*8 + 0x18 */
 };
 
 #endif

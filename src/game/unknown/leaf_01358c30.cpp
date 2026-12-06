@@ -1,10 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_parameters01358c30.h"
 #include "tlg_game_object016cb108.h"
+#include "tlg_game_object016cb240.h"
 
 /* derived names: a work's default rate, 30 steps a second (Work016cb108::reset()) */
 const float workInterval = 1.0f / 30.0f;
 const float workFrequency = 30.0f;
+
+/* derived name: an empty slot of a record (tlg_game_object016cb240.h) */
+const int noEntryId = -1;
 
 /* derived name: the name made new from the string, after its block (`mov
  * edi, 4; call _Znwm` before the string is read, 0x1358c60). Defined here,
