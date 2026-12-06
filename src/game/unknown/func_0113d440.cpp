@@ -4,6 +4,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 
 /* derived names: FUN_0113d440 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -95,4 +97,43 @@ void FUN_0141ce50(FramePoser013fccf0 *self, int count) /* derived name */
 {
     for (unsigned i = 0; i < self->count; ++i)
         self->sets.at(i).frames.resize(count);
+}
+
+const Float4 *FUN_0134b990(void *field, const Float4A *point);            /* derived name */
+void FUN_00fdae80(Float4A &rotation, int axis, float sine, float cosine); /* derived name */
+
+/* derived name: a value clamped to [low, high] */
+static inline float clamp0113f6f0(float value, float low, float high)
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
+/* derived name: a point turned by a rotation, through FUN_0134b990 from an
+ * aligned copy of the point (tlg_game_fadeslot00ff5c30.h's lookup, over a
+ * rotation) */
+static inline const Float4 &turned0113f6f0(Vector4 &rotation, const Float4 &position)
+{
+    Float4A point(position.x, position.y, position.z, position.w);
+    return *FUN_0134b990(&rotation, &point);
+}
+
+/* derived name: a direction turned about the y axis to the edge of a cone:
+ * the angle (degrees) whose cosine is the negated one given, against half
+ * the cone's; inside the half the direction is copied, outside it is
+ * rotated by the difference (its sign by the side) through FUN_0134b990.
+ * In this file for its VECTOR_W (0x5ad3520). */
+void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
+                  float cosine) /* derived name */
+{
+    const float half = cone * 0.5f;
+    const float angle = acosf(clamp0113f6f0(-cosine, -1.0f, 1.0f)) * 57.295776f;
+    if (angle < half) {
+        *reinterpret_cast<Float4 *>(out) = *in;
+        return;
+    }
+    const float turn = (side ? angle - half : half - angle) * 0.017453292f;
+    Vector4 rotation = VECTOR_W;
+    FUN_00fdae80(reinterpret_cast<Float4A &>(rotation), 1, sinf(turn), cosf(turn));
+    const Float4 &turned = turned0113f6f0(rotation, *in);
+    out->set(turned.x, turned.y, turned.z, turned.w);
 }

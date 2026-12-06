@@ -269,7 +269,7 @@ Object016beeb0::Object016beeb0(const Name &name)
  * entries and the elements; then the counters, and the frame at +0x680 made
  * the identity. The class's key function: this file emits its vtable and its
  * destructors (FUN_013d1d50, FUN_013d1d60, FUN_013d2440). */
-// NONMATCHING: FUN_00f3dc40, 209/220: all but the emptying of the elements
+// NONMATCHING: FUN_00f3dc40, 175/220: all but the emptying of the elements
 // at +0x130, where the base looks the block's owner up with a null default
 // (`movzx eax, byte [rsi-0x10]; xor edi, edi; cmp eax, 0xa; jne` at
 // 0xf3df8b) and the five emptyings before it do not: the kept null arm of

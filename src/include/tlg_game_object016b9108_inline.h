@@ -265,7 +265,7 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
 
     virtual ~Object016cd3f8() {}
 
-  private:
+    /* public: FUN_00f8c790 sets five of them on the object it makes */
     int unknown24;           /* +0x24: 1 from the constructor */
     int unknown28;           /* +0x28: 0 from the constructor */
     int unknown2c;           /* +0x2c: 1 from the constructor */

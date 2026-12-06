@@ -1,18 +1,26 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01372e50.h"
 
-/* derived names: the complete destructor of a class derived from the one
- * whose destructor is 0x1372e50, its own body empty, so the base destructor
- * runs as a tail call; slot 0 of the vtable at 0x16cc378 (stored by
- * FUN_00886dc0 FUN_0088b4e0 FUN_008a4490 0x1372e50), slot 1 (0x1373220) the
- * deleting destructor calling 0x1372e50 before operator delete. The class
- * form: Object01372e40 derives from Object01372e50, whose destructor is the
- * one at 0x1372e50 (its row named for it, D15), and its own destructor is
- * defined empty out of line (tlg_game_object01372e50.h). */
-class Object01372e40 : public Object01372e50 /* derived name */
-{
-  public:
-    virtual ~Object01372e40();
-};
+void FUN_00c57220(Object016b85e0 *node); /* derived name; leaf_00c57120.cpp */
 
-Object01372e40::~Object01372e40() {}
+/* derived name: FUN_01372e50, the base-object destructor (D2) of
+ * Object016cc378: the nodes at +0x10 and +0x20 handed to FUN_00c57220 where
+ * they are set, then the four references released, the last first.
+ * FUN_01373220, slot 1, is the deleting one. The destructor is the class's
+ * key function, so this file emits the vtable. */
+Object016cc378::~Object016cc378()
+{
+    if (node10.get())
+        FUN_00c57220(node10.get());
+    if (node20.get())
+        FUN_00c57220(node20.get());
+}
+
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_01372e40(Object016cc378 *self) /* derived name */
+{
+    self->Object016cc378::~Object016cc378();
+}

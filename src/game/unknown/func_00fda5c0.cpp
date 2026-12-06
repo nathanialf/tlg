@@ -49,6 +49,24 @@ void FUN_013e5b20(Poser013e58c0 *self) /* derived name */
     }
 }
 
+/* derived name: slot 6 of the vtable at 0x16d4cf0: the same for one bone,
+ * takePose's two copies written out with the rotation turned by
+ * makeWPositiveRecord (tlg_game_rotation.h): the base makes the negation's
+ * address at the entry, which takePose's own form gives only inside a loop
+ * (a loop of one pass gives its straight-line code), and the record form
+ * does not give the loops of the three functions above: the one source
+ * behind both is not found */
+void FUN_013e5c50(Poser013e58c0 *self) /* derived name */
+{
+    Frame016c1128 &frame = self->bones[0].frames->current;
+    const FadeModel013d4610 *model = self->model;
+    const int index = self->indices[0];
+    reinterpret_cast<Vector4 &>(frame.unknown0) = model->skeleton.poses[index].position;
+    reinterpret_cast<Vector4 &>(frame.unknown10) = model->skeleton.poses[index].rotation;
+    makeWPositiveRecord(frame.unknown10);
+    self->bones[0].frames->keep();
+}
+
 /* derived name: makes every frame set of a poser (tlg_game_frames013fb310.h)
  * `count` frames long, the array's resize in line with this file's VECTOR_W
  * (FUN_010ef6e0's body with the count an argument; called by FUN_013e5550,

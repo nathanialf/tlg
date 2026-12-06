@@ -9,11 +9,18 @@
 
 /* derived names: a mutex with a depth at +0x8 and its made flag at +0xc,
  * 16 bytes: destroyed as Mutex013847e0 is (tlg_game_mutex.h), the depth
- * cleared after the flag (FUN_00bed400, FUN_00c9e2b0); how it is made and
- * locked is not traced */
+ * cleared after the flag (FUN_00bed400, FUN_00c9e2b0); how it is made is
+ * not traced. Locked, the depth is 1; it is cleared before the unlock
+ * (FUN_00a07910: `call scePthreadMutexLock; mov dword [rbx+0x18], 1` and
+ * `mov dword [rbx+0x18], 0; call scePthreadMutexUnlock`) */
 class Mutex00bed400 /* derived name */
 {
   public:
+    /* not made yet: the depth, the mutex and the flag cleared (0x1d88f7:
+     * `mov dword [r14+0x18], 0; mov qword [r14+0x10], 0`, the flag in the
+     * holder's 32-byte clear) */
+    Mutex00bed400() : mutex(0), depth(0), created(0) {}
+
     ~Mutex00bed400()
     {
         destroy();
@@ -27,6 +34,18 @@ class Mutex00bed400 /* derived name */
             created = 0;
             depth = 0;
         }
+    }
+
+    void lock()
+    {
+        scePthreadMutexLock(&mutex);
+        depth = 1;
+    }
+
+    void unlock()
+    {
+        depth = 0;
+        scePthreadMutexUnlock(&mutex);
     }
 
   private:

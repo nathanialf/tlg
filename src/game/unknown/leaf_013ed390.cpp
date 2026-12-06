@@ -1,22 +1,27 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016d4ed0.h"
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16d4f90 (stored by FUN_00fe9df0 FUN_013ed3c0), slot 0, as a tail call to
- * FUN_013ed3c0, which stores that vtable itself and whose only other caller
- * is the deleting destructor in slot 1 (0x13ed3a0): FUN_013ed3c0 is the same
- * class's base-object destructor (D2), not a base class's. Under D45 it is
- * the separate D1 the game compiler emits for the class's inline destructor,
- * a jump to the D2. Written as a free function on the record until the class
- * form can be written: it needs the D2's body (FUN_013ed3c0, not yet
- * matched), the vtable at 0x16d4f90 named by ruling (D14), since the D2
- * stores it, and the class's vtable emitted in the file (a key function or a
- * constructor defined there), without which an inline destructor is not
- * emitted. */
-struct Object013ed3c0; /* derived name */
+/* derived name: FUN_013ed3c0, the base-object destructor (D2) of Object016d4f90:
+ * the body is empty; the reference at +0x20 is released, then the base's
+ * destructor (FUN_013ed4f0, below), inlined here, releases
+ * the one at +0x10. FUN_013ed3a0, slot 1, is the deleting one. The destructor
+ * is the class's key function, so this file emits the vtable. */
+Object016d4f90::~Object016d4f90() {}
 
-void FUN_013ed3c0(Object013ed3c0 *self); /* derived name */
-
-void FUN_013ed390(Object013ed3c0 *self) /* derived name */
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_013ed390(Object016d4f90 *self) /* derived name */
 {
-    FUN_013ed3c0(self);
+    self->Object016d4f90::~Object016d4f90();
 }
+
+/* derived name: FUN_013ed4f0, the destructor of the base, Object016d4ed0: the body
+ * is empty; the reference at +0x10 is released. FUN_013ed580, slot 1, is the
+ * deleting one. The destructor is the class's key function, so this file
+ * emits that vtable too. In this unit because Object016d4f90's destructor
+ * holds its body at the unit's stage: with the base's destructor in another
+ * unit the deleting destructor above takes Object016d4f90's destructor in
+ * line (172 bytes for the base's 28), where the base calls it. */
+Object016d4ed0::~Object016d4ed0() {}

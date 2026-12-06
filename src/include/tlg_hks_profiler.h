@@ -28,6 +28,11 @@ inline u8 swapBytes(u8 v) /* derived name */
     return v;
 }
 
+inline u32 swapBytes(u32 v) /* derived name */
+{
+    return SWAP32(v);
+}
+
 inline u64 swapBytes(u64 v) /* derived name */
 {
     return SWAP32(v >> 32) | (u64(SWAP32(u32(v))) << 32);

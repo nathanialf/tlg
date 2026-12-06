@@ -6,6 +6,7 @@
 
 #include <new>
 
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -14,10 +15,9 @@
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
- * the first bytes after a command's vptr: a base of its class that is not
- * polymorphic, so a command's constructor stores them before its vptr
- * (`movabs rsi, 0x1800000006; mov [rdx+rax+8], rsi` at 0x7aa127, then the
- * vtable at 0x7aa13d) */
+ * the eight bytes after a command's vptr, copied whole (`movabs rsi,
+ * 0x1800000006; mov [rdx+rax+8], rsi` at 0x7aa127, then the vtable at
+ * 0x7aa13d) */
 struct CommandHeader01388080 { /* derived name */
 
     CommandHeader01388080(u32 kind, u32 size) : kind(kind), size(size) {}
@@ -26,17 +26,35 @@ struct CommandHeader01388080 { /* derived name */
     u32 size; /* +0xc */
 };
 
+/* derived names: the class whose vtable is at 0x16c7068
+ * (config/vtables.base.txt): the root of the commands, the header after
+ * its vptr. Its destructor is empty (slot 0 is the empty function at
+ * 0x1af750). A command's constructor stores its own vtable right after the
+ * header, so this one's store is seen only where a command is copied: the
+ * queue's push of a run of commands stores it, then the header, then the
+ * next class's (0x136a63c, 0x136a649). */
+class Object016c7068 /* derived name */
+{
+  public:
+    explicit Object016c7068(const CommandHeader01388080 &header) : header(header) {}
+
+    virtual ~Object016c7068() {}
+
+  private:
+    CommandHeader01388080 header; /* +0x8 */
+};
+
 /* derived names: the class whose vtable is at 0x16cae00
  * (config/vtables.derived.base.txt): a command of the queue below, a name at
  * +0x10 after its header. Its complete destructor 0x1388080 stores the
  * vtable and destroys the name; the deleting one 0x13880d0 is the
  * compiler's. A command built in the queue stores its header, this vtable,
  * then its own class's vtable over it. */
-class Object01388080 : public CommandHeader01388080 /* derived name */
+class Object01388080 : public Object016c7068 /* derived name */
 {
   public:
     Object01388080(const CommandHeader01388080 &header, const Name &name)
-        : CommandHeader01388080(header), unknown10(name)
+        : Object016c7068(header), unknown10(name)
     {
     }
 
@@ -88,13 +106,56 @@ class Object016cdfb0 : public Object01388080 /* derived name */
     }
 };
 
+/* derived names: the class whose vtable is at 0x16cb850
+ * (config/vtables.derived.base.txt, stored by FUN_00729190, FUN_00729f90 and FUN_00759ff0): a command
+ * with two values of four floats at +0x20 and +0x30, 0x40 bytes,
+ * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
+ * a run of them is walked in steps of 0x40). The queue's push of a run copies
+ * one float by float (FUN_0136a5a0). Its vtable holds the base's
+ * destructors. What the values hold and the constructors are not traced. */
+class Object016cb850 : public Object01388080 /* derived name */
+{
+  private:
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+};
+
+/* derived names: the class whose vtable is at 0x16d0040
+ * (config/vtables.derived.base.txt, stored by FUN_00a092d0 and FUN_00e79940): a command
+ * with two values of four floats at +0x20 and +0x30, 0x40 bytes,
+ * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
+ * a run of them is walked in steps of 0x40). The queue's push of a run copies
+ * one float by float (FUN_0139bcb0). Its vtable holds the base's
+ * destructors. What the values hold and the constructors are not traced. */
+class Object016d0040 : public Object01388080 /* derived name */
+{
+  private:
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+};
+
+/* derived names: the class whose vtable is at 0x16cade0
+ * (config/vtables.derived.base.txt, stored by FUN_004a3870, FUN_0072e720, FUN_009ff690 and more): a command
+ * with two values of four floats at +0x20 and +0x30 and a 32-bit value at +0x40, 0x50 bytes,
+ * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
+ * a run of them is walked in steps of 0x50). The queue's push of a run copies
+ * one float by float (FUN_013510e0). Its vtable holds the base's
+ * destructors. What the values hold and the constructors are not traced. */
+class Object016cade0 : public Object01388080 /* derived name */
+{
+  private:
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    int unknown40;     /* +0x40 */
+};
+
 /* derived names: the command of kind 14 FUN_002d8930 queues, whose vtable is
  * at 0x16c7388 (config/vtables.derived.base.txt): a pointer at +0x10, a
  * 64-bit 1 at +0x18, a name at +0x20 and two ints, 0 and the caller's (one
  * 64-bit store at 0x2d8a23). Its complete destructor 0x134a770 stores the
  * vtable and destroys the name; the deleting one 0x134a7c0 is the
  * compiler's (leaf_0134a770.cpp, the key function's file). */
-class Object0134a7c0 : public CommandHeader01388080 /* derived name */
+class Object0134a7c0 : public Object016c7068 /* derived name */
 {
   public:
     /* two ints copied whole, as the header is (one 64-bit store each:
@@ -107,8 +168,7 @@ class Object0134a7c0 : public CommandHeader01388080 /* derived name */
 
     Object0134a7c0(const CommandHeader01388080 &header, const Name &name, void *target,
                    const Pair &pair)
-        : CommandHeader01388080(header), unknown10(target), unknown18(1), unknown20(name),
-          unknown24(pair)
+        : Object016c7068(header), unknown10(target), unknown18(1), unknown20(name), unknown24(pair)
     {
     }
 
@@ -136,6 +196,23 @@ struct CommandQueue05938c40 { /* derived name */
             new (block + used) T(name);
             used = end;
         }
+    }
+
+    /* a run of commands copied to the end of the block one by one, under
+     * the lock, until one does not fit (0x136a5a0: the bytes used kept in a
+     * register and stored after each copy, the block and its size read
+     * again at each) */
+    template <class T> void push(const T *commands, u32 count)
+    {
+        lock.lock();
+        for (u32 i = 0; i < count; ++i) {
+            u32 end = used + ((sizeof(T) + 15) & ~15);
+            if (end >= capacity)
+                break;
+            new (block + used) T(commands[i]);
+            used = end;
+        }
+        lock.unlock();
     }
 
     u8 unknown0[0x348];

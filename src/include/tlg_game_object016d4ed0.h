@@ -1,4 +1,10 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/include/tlg_game_object016d4ed0.h: the class whose vtable is at 0x16d4ed0
+ * and the class over it whose vtable is at 0x16d4f90 (game region;
+ * docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016D4ED0_H
+#define TLG_GAME_OBJECT016D4ED0_H
+
+#include "tlg_types.h"
 #include "tlg_game_node.h"
 
 /* derived names: the class whose vtable is at 0x16d4ed0
@@ -6,7 +12,7 @@
  * shows; the shape of Object016d5050 (leaf_013ed250.cpp). Its fields are
  * traced only where the destructor tears them down: a counted reference at
  * +0x10 (tlg_game_node.h's Ref00503fb0). The object's own class is not
- * traced. */
+ * traced. The destructor is in leaf_013ed390.cpp. */
 class Object016d4ed0 /* derived name */
 {
   public:
@@ -25,27 +31,21 @@ class Object016d4ed0 /* derived name */
     Ref00503fb0<Object016b9108> held10; /* +0x10: released by the destructor */
 };
 
-/* derived name: the complete destructor: the body is empty; the reference is
- * released. FUN_013ed580, slot 1, is the deleting one. The destructor is the
- * class's key function, so this file emits the vtable. */
-Object016d4ed0::~Object016d4ed0() {}
-
 /* derived names: the class whose vtable is at 0x16d4f90
- * (config/vtables.derived.base.txt, stored by FUN_00fe9df0 FUN_013ed3c0),
- * over Object016d4ed0: its destructor stores its own vtable, releases the
- * counted reference at +0x20, then stores the base's and releases the
- * base's. The rest is not traced. */
+ * (config/vtables.derived.base.txt, stored by FUN_00fe9df0 and by its
+ * destructor FUN_013ed3c0, leaf_013ed390.cpp): Object016d4ed0's ten slots with the
+ * destructors and slot 8 (FUN_013eb660) its own. One more counted reference
+ * at +0x20, which slot 8 hands FUN_009f0260 (leaf_013eb660.cpp) and the
+ * destructor releases before the base's. What it refers to is not traced. */
 class Object016d4f90 : public Object016d4ed0 /* derived name */
 {
   public:
     virtual ~Object016d4f90();
+    virtual void slot8(); /* derived name; FUN_013eb660 */
 
   private:
     u8 unknown18[0x8];
     Ref00503fb0<Object016b9108> held20; /* +0x20: released by the destructor */
 };
 
-/* derived name: FUN_013ed3c0, the base-object destructor (D2): the body is
- * empty; the reference is released, then the base's destructor in line;
- * FUN_013ed3a0, slot 1, is the deleting one */
-Object016d4f90::~Object016d4f90() {}
+#endif

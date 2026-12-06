@@ -1,17 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01353b30.h"
 
-/* derived names: the complete destructor of a class derived from the one
- * whose destructor is 0x1353b30, its own body empty, so the base destructor
- * runs as a tail call; slot 0 of the vtable at 0x16cae48 (stored by
- * FUN_013534f0 0x1353b30), slot 1 (0x1353b10) the deleting destructor calling
- * 0x1353b30 before operator delete. The class form: Object01353b00 derives
- * from Object01353b30, whose destructor is the one at 0x1353b30 (its row
- * named for it, D15), and its own destructor is defined empty out of line. */
-class Object01353b00 : public Object01353b30 /* derived name */
-{
-  public:
-    virtual ~Object01353b00();
-};
+/* derived name: FUN_01353b30, the base-object destructor (D2): the body is
+ * empty; the two references go, the last first. FUN_01353b10, slot 1, is
+ * the deleting one. The destructor is the class's key function, so this
+ * file emits the vtable. */
+Object016cae48::~Object016cae48() {}
 
-Object01353b00::~Object01353b00() {}
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_01353b00(Object016cae48 *self) /* derived name */
+{
+    self->Object016cae48::~Object016cae48();
+}

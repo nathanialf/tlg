@@ -3,20 +3,7 @@
 
 #include "tlg_device_thunk.h"
 #include "tlg_game_block.h"
-
-/* derived names: the base whose destructor is the one at 0x13a1e00 (its row
- * named for it, D15; leaf_013a1df0.cpp); its constructor is inline and clears
- * the 0x20 bytes after the vtable pointer. */
-class Object013a1e00 /* derived name */
-{
-  public:
-    Object013a1e00() : unknown8() {}
-
-    virtual ~Object013a1e00();
-
-  private:
-    u8 unknown8[0x20];
-};
+#include "tlg_game_object016d05f8.h"
 
 struct Member00c03260; /* derived name */
 
@@ -27,7 +14,7 @@ void FUN_00bebb40(Member00c03260 *self); /* derived name: its teardown before th
  * function, so this file emits the vtable) tears down and releases the
  * object the pointer at +0x28 holds (tlg_game_block.h), then runs the
  * base's; the deleting one 0x13a21f0 is the compiler's. 0x30 bytes. */
-class Object00c03260 : public Object013a1e00 /* derived name */
+class Object00c03260 : public Object016d05f8 /* derived name */
 {
   public:
     Object00c03260() : unknown28(0) {}

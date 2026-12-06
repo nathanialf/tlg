@@ -97,7 +97,7 @@ class Object016aa8e0 : public Object016aaa40 /* derived name */
     int bUseRideTrico; /* +0x388 */
     int bUseShockBall; /* +0x38c */
     bool unknown390;
-    Object01353b30 member3a0; /* +0x3a0 */
+    Object016cae48 member3a0; /* +0x3a0 */
     Vector4 unknown4e0;
     Vector4 unknown4f0;
     Vector4 unknown500;

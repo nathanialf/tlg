@@ -1,11 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
+#include "tlg_game_log.h"
 #include "tlg_game_markerevent00ad3090.h"
+#include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_hks.h"
+#include "tlg_hks_string.h"
 
 /* derived names: the handlers of a marker's events "Marker.s_Allow_Push",
  * "Marker.s_AllowExploreSlope", "Marker.s_RequestGazeTarget" and
@@ -42,19 +47,44 @@ struct Part057d4a68_d68 { /* derived name */
     Holder057d4a68_d68_238 *unknown238; /* +0x238 */
 };
 
+/* the part at +0x390 of the component (FUN_00ad2bc0) */
+struct Part057d4a68_390 { /* derived name */
+    u8 unknown0[0x24];
+    float unknown24; /* +0x24: a time FUN_00acfac0 adds when it is not negative */
+    u8 unknown28[0x16];
+    u8 unknown3e; /* +0x3e */
+    u8 unknown3f; /* +0x3f: FUN_00ad2df0 does nothing when it is set */
+};
+
+/* the part at +0x388 of the component (FUN_00ad0280) */
+struct Part057d4a68_388 { /* derived name */
+    u8 unknown0[0x28];
+    float unknown28; /* +0x28: lowered, to 0 at least */
+};
+
 struct Component057d4a68 : Component00503fb0 /* derived name */
 {
     u8 unknown8c[0x4c];
     Array05943280<Name> namesd8; /* +0xd8: 0xad06d0 adds the event's second name */
     u8 unknownf0[0x258];
     Part057d4a68_348 *part348; /* +0x348 */
-    u8 unknown350[0x11c];
+    u8 unknown350[0x38];
+    Part057d4a68_388 *part388; /* +0x388 */
+    Part057d4a68_390 *part390; /* +0x390 */
+    u8 unknown398[0xd4];
     /* +0x46c: bit 0 inside a capture volume, bit 1 an up one, bit 2 a down
      * one (the s_CaptureVolume, s_CaptureUpVolume and s_CaptureDownVolume
      * events: `or byte` and `and byte` at 0xace281 to 0xace781) */
     u8 captureVolumes; /* derived name */
-    u8 unknown46d[0x13];
-    int unknown480; /* +0x480: FUN_00ace7a0 acts for 1 to 5 */
+    u8 unknown46d[0xf];
+    /* +0x47c: how it died, set once: 7 for "PulseDead", 9 for "FallDead"
+     * (FUN_00ad0280), 1 to 4 for the "DeadType_" names (FUN_00ad0a80).
+     * volatile: every read is made, two in a row with nothing between in
+     * FUN_00ac2b90 (`mov ecx, [rdi+0x47c]; cmp ecx, 7; je; mov ecx,
+     * [rdi+0x47c]; cmp ecx, 6` at 0xac2bcf), and the test after the trophy's
+     * count is not taken from the one before it (0xad04ad, 0xad0524) */
+    volatile int deadType; /* derived name */
+    int unknown480;        /* +0x480: FUN_00ace7a0 acts for 1 to 5 */
     u8 unknown484[0x3];
     bool pickup;   /* derived name: +0x487, the s_Pickup events */
     u8 unknown488; /* +0x488: cleared by FUN_00acfd10 */
@@ -62,9 +92,13 @@ struct Component057d4a68 : Component00503fb0 /* derived name */
     /* +0x4a4: a time, the clock plus 25 less up to 14.99 at random
      * (FUN_00acee30; FUN_00ac0160 stores the same at its owner's +0x4a4) */
     float unknown4a4;
-    u8 unknown4a8[0x2c];
+    u8 unknown4a8[0x1c];
+    float unknown4c4; /* +0x4c4: a time, set past the one at +0x520 (FUN_00acfac0) */
+    u8 unknown4c8[0xc];
     float unknown4d4; /* +0x4d4: a time (FUN_00ad0020, FUN_00ad0150) */
-    u8 unknown4d8[0x570];
+    u8 unknown4d8[0x48];
+    float unknown520; /* +0x520: a time */
+    u8 unknown524[0x524];
     int unknowna48;        /* +0xa48 */
     float unknowna4c;      /* +0xa4c */
     int unknowna50;        /* +0xa50 */
@@ -77,8 +111,20 @@ struct Component057d4a68 : Component00503fb0 /* derived name */
     int unknowna6c;        /* +0xa6c */
     int allowExploreSlope; /* derived name: +0xa70 */
     int allowPush;         /* derived name: +0xa74 */
-    u8 unknowna78[0x2f0];
+    u8 unknowna78[0x8];
+    float unknowna80; /* +0xa80: a time (FUN_00ad2df0) */
+    u8 unknowna84[0x2e4];
     Part057d4a68_d68 *partd68; /* +0xd68 */
+
+    void setDeadType(int value) /* derived name */
+    {
+        if (deadType == 0)
+            deadType = value;
+    }
+
+    /* dies of `type` unless it has died: FUN_00459230 with its node first
+     * (FUN_00ad0a80) */
+    void die(int type); /* derived name */
 
     /* the values from +0xa48 on reset (FUN_00ad1050: the four ints from
      * +0xa64 stored as one 16-byte zero) */
@@ -252,21 +298,38 @@ void FUN_00acf090(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.
  * progress is reported (FUN_00a1cd10) and the data saved (FUN_00a26130, as
  * "SavePerpetual" does). */
 struct Counts00ad2cf0 { /* derived name */
-    u8 unknown0[0xb4];
+    u8 unknown0[0x2c];
+    int unknown2c; /* +0x2c: raised by FUN_00ad2bc0 */
+    u8 unknown30[0x84];
     int helmetsPulledOff; /* +0xb4, derived name */
     int pulseDefeats;     /* +0xb8, derived name */
+    int tricoDefeats;     /* +0xbc, derived name */
+};
+
+struct Counts00ad2df0 { /* derived name */
+    u8 unknown0[0x54];
+    int unknown54; /* +0x54: raised by FUN_00ad2df0 */
 };
 
 struct Member057c9390_108 { /* derived name */
     u8 unknown0[0x30];
-    Counts00ad2cf0 *counts; /* +0x30, derived name */
+    Counts00ad2cf0 *counts;    /* +0x30, derived name */
+    Counts00ad2df0 *unknown38; /* +0x38 */
 };
 
 /* the record at +0x900 of the record at +0x38: the time at +0x44
  * (FUN_00ad0020, FUN_00ad0150) */
+struct Component057d4a68;
+
 struct Member057c9390_38_900 { /* derived name */
-    u8 unknown0[0x44];
+    u8 unknown0[0x18];
+    Component057d4a68 **components18; /* +0x18: the components (FUN_00ad0280) */
+    int count20;                      /* +0x20: their count */
+    u8 unknown24[0x20];
     float unknown44; /* +0x44 */
+    u8 unknown48[0x88];
+    Name named0;     /* +0xd0: released by FUN_00acec80 */
+    float unknownd4; /* +0xd4: the time at +0x44 when the name was released */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -286,14 +349,42 @@ struct Thresholds00a285e0 { /* derived name */
     int helmetsPulledOff; /* +0x34, derived name */
     u8 unknown38[0x8];
     int pulseDefeats; /* +0x40, derived name */
+    int tricoDefeats; /* +0x44, derived name */
 };
 
 struct Member05938c40_f68; /* derived name */
 
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0xf68];
-    Member05938c40_f68 *unknownf68;
+/* the script VM's thread the game's functions run on: its state at +0x8
+ * (FUN_00ad4580) */
+struct ScriptThread00ad4580 { /* derived name */
+    u8 unknown0[0x8];
+    lua_State *state; /* +0x8 */
 };
+
+/* the script functions' registry (+0x40 of the game): its lock at +0x8 and
+ * the thread at +0x20, null before there is one (FUN_00ad4580 reads the
+ * state through it either way) */
+struct ScriptFunctions05938c40 { /* derived name */
+    u8 unknown0[0x8];
+    Mutex013847e0 mutex;          /* +0x8 */
+    ScriptThread00ad4580 *thread; /* +0x20 */
+
+    lua_State *state() const /* derived name */
+    {
+        return thread ? thread->state : 0;
+    }
+};
+
+struct Object05938c40 { /* derived name */
+    u8 unknown0[0x40];
+    ScriptFunctions05938c40 *functions; /* +0x40 */
+    u8 unknown48[0xf20];
+    Member05938c40_f68 *unknownf68; /* +0xf68 */
+};
+
+/* the handler's three names (the definition's signature; the header's
+ * `int *first` is the event's field at +0xc, a name too) */
+void FUN_00ad4580(Name *first, Name *second, Name *third); /* derived name */
 
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
@@ -481,6 +572,260 @@ void FUN_00acee30(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
+/* derived names: more handlers of the same table found by their shape;
+ * their events' names are not traced. The callees take the component, its
+ * node or the event's fields as the handlers pass them; none is traced. */
+
+/* the object FUN_0045f4e0 returns for a node: its bits at +0x60, a change
+ * of them marked in bit 2 of the flags at +0x20 */
+struct Value0045f4e0 { /* derived name */
+    u8 unknown0[0x20];
+    u8 flags; /* +0x20 */
+    u8 unknown21[0x3f];
+    u32 unknown60; /* +0x60 */
+
+    void set60(u32 bits) /* derived name */
+    {
+        u32 value = unknown60 | bits;
+        if (unknown60 != value) {
+            unknown60 = value;
+            flags |= 4;
+        }
+    }
+
+    void assign60(u32 value) /* derived name */
+    {
+        if (unknown60 != value) {
+            unknown60 = value;
+            flags |= 4;
+        }
+    }
+};
+
+void FUN_0045ce80(Component00503fb0 *component);         /* derived name */
+void FUN_00455050(Object016b85e0 *node, Name *name);     /* derived name */
+Value0045f4e0 *FUN_0045f4e0(Object016b85e0 *node);       /* derived name */
+void FUN_0043bdc0(Component00503fb0 *component, bool t); /* derived name */
+void FUN_0048d080(Object016b85e0 *node);                 /* derived name */
+
+void FUN_00acf190(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event))
+            FUN_0045ce80(component);
+    }
+}
+
+/* markerComponent for a name the handler holds */
+static inline Component00503fb0 *markerComponentOf(const Name &name) /* derived name */
+{
+    Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080);
+    if (!node)
+        return 0;
+    return node->findComponent(D_57d4a68);
+}
+
+/* the event's three fields handed on (as FUN_00ad06b0) unless the
+ * component's byte at +0x488 is set. The object's name is one reference
+ * for the lookup and the call (the base keeps its address, `lea r14,
+ * [r12+0x10]`, and reads the index through it) */
+void FUN_00ad0580(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        Name &name = event->unknown10;
+        Component00503fb0 *component = markerComponentOf(name);
+        if (component && !static_cast<Component057d4a68 *>(component)->unknown488)
+            FUN_00ad4580(&event->unknownc, &name, &event->unknown14);
+    }
+}
+
+// NONMATCHING: FUN_00ad0e10: 70/82, 274 bytes both (mini with func_00503fb0.cpp): the search's registers: the base finds the component into rax with the count in ecx and the counter in edx; this build rdx, eax and ecx (the found component allocated after the count). FUN_00ad06d0, the same shape with a `lea` for the first argument, is equal.
+void FUN_00ad0e10(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event))
+            FUN_00455050(component->node, &event->unknown14);
+    }
+}
+
+void FUN_00ad0f30(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event)) {
+            if (Value0045f4e0 *value = FUN_0045f4e0(component->node))
+                value->set60(0x400000);
+        }
+    }
+}
+
+/* the component told whether the event's second name begins with 't' */
+void FUN_00ad1ad0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event))
+            FUN_0043bdc0(component, *event->unknown14.string() == 't');
+    }
+}
+
+void FUN_00ad1ef0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *component = markerComponent(event)) {
+            if (D_57c9390->unknown38->unknown900)
+                FUN_0048d080(component->node);
+        }
+    }
+}
+
+void FUN_0048e040(Component00503fb0 *component, bool on); /* derived name */
+
+/* the component told whether the event's second name is "true" (when the
+ * record at +0x900 is there); for any other name the bits at +0x60 of its
+ * node's value are cleared. The event is not tested */
+void FUN_00aceae0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    bool on = event->unknown14 == Name("true", false);
+    if (Component00503fb0 *component = markerComponent(event)) {
+        if (D_57c9390->unknown38->unknown900)
+            FUN_0048e040(component, on);
+        if (!on) {
+            if (Value0045f4e0 *value = FUN_0045f4e0(component->node))
+                value->assign60(0);
+        }
+    }
+}
+
+/* the event's three fields handed on (as FUN_00ad06b0), the record's name at
+ * +0xd0 released with the time it was at +0xd4, and the component's time at
+ * +0x4a4 set 20 ahead */
+void FUN_00acec80(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        Name &name = event->unknown10;
+        if (Component00503fb0 *component = markerComponentOf(name)) {
+            FUN_00ad4580(&event->unknownc, &name, &event->unknown14);
+            Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
+            record->named0.release();
+            /* the object is read again here, before the time is copied
+             * (0xacede9: reloaded on the release's path only, and kept in
+             * rax over the store to +0xd4) */
+            Object057c9390 *data = D_57c9390;
+            record->unknownd4 = record->unknown44;
+            static_cast<Component057d4a68 *>(component)->unknown4a4 =
+                data->unknown38->unknown900->unknown44 + 20.0f;
+        }
+    }
+}
+
+/* the object the name at 0x57d6b8c names, of the type D_57d6660 points to:
+ * its time at +0x254 */
+struct Object057d6660 : Object016b9108 { /* derived name */
+    u8 unknown24[0x230];
+    float unknown254; /* +0x254 */
+};
+
+struct Component0043c0c0; /* leaf_0043c0c0.cpp */
+
+extern Type00503fb0 *D_57d6660; /* derived name */
+
+void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+
+/* while the component's time at +0x4c4 is past the one at +0x520, one event
+ * in three gives it the code 0x6f; else the code 0x6e, and the time is set
+ * past the one at +0x520 by the part's time at +0x24, or when that is
+ * negative (or there is no part) by the named object's at +0x254, 60 when
+ * that is negative too */
+void FUN_00acfac0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *found = markerComponent(event)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            if (component->unknown4c4 > component->unknown520) {
+                if ((unsigned)rand() % 3 == 0)
+                    FUN_0043c0c0(reinterpret_cast<Component0043c0c0 *>(component), 0x6f);
+            } else {
+                FUN_0043c0c0(reinterpret_cast<Component0043c0c0 *>(component), 0x6e);
+                float from = component->unknown520;
+                Part057d4a68_390 *part = component->part390;
+                float time;
+                if (part && part->unknown24 >= 0.0f) {
+                    time = part->unknown24;
+                } else {
+                    time = 60.0f;
+                    if (Object057d6660 *object =
+                            findNamedOf<Object057d6660>(D_57d6b8c, D_57d6660)) {
+                        float objectTime = object->unknown254;
+                        time = objectTime >= 0.0f ? objectTime : 60.0f;
+                    }
+                }
+                component->unknown4c4 = from + time;
+            }
+        }
+    }
+}
+
+extern const char D_15a8240[7];
+extern const char D_15a8247[14];
+extern const char D_15a8255[10];
+extern const char D_15a825f[9];
+
+/* this file's names "Charge", "DeathInBattle", "PulseDead" and "FallDead"
+ * (FUN_00ad3090 makes them, 0xad3409 to 0xad354e) */
+static Name D_582c754(D_15a8240, false);
+static Name D_582c758(D_15a8247, false);
+static Name D_582c75c(D_15a8255, false);
+static Name D_582c760(D_15a825f, false);
+
+/* the time at +0x28 of the part at +0x388 of every other component of the
+ * record's changed by `change`, 0 at least */
+static inline void changeOthers(Component057d4a68 *component, float change) /* derived name */
+{
+    Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
+    for (int i = 0, count = record->count20; i < count; ++i) {
+        Component057d4a68 *other = record->components18[i];
+        if (other != component) {
+            Part057d4a68_388 *part = other->part388;
+            part->unknown28 = std::max(0.0f, part->unknown28 + change);
+        }
+    }
+}
+
+/* by the event's second name: "Charge" and "DeathInBattle" lower the others'
+ * times by 10 and 15, "PulseDead" counts a pulse defeat (FUN_00ad2d70) and
+ * sets the component's dead type to 7, "FallDead" to 9, each while it is 0 */
+void FUN_00ad0280(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Component00503fb0 *found = markerComponent(event)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            if (D_582c754 == event->unknown14) {
+                changeOthers(component, -10.0f);
+            } else if (D_582c758 == event->unknown14) {
+                changeOthers(component, -15.0f);
+            } else if (D_582c75c == event->unknown14) {
+                if (component->deadType == 0)
+                    FUN_00ad2d70(event);
+                component->setDeadType(7);
+            } else if (D_582c760 == event->unknown14) {
+                component->setDeadType(9);
+            }
+        }
+    }
+}
+
+/* the count at +0x2c of the perpetual data's record raised and the data
+ * saved (as the trophy counters above) unless the byte at +0x3e of the
+ * component's part at +0x390 is set; the event is not tested */
+void FUN_00ad2bc0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    Component00503fb0 *component = markerComponent(event);
+    if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3e) {
+        Object057c9390 *data = D_57c9390;
+        ++data->unknown108->counts->unknown2c;
+        FUN_00a26130(data->unknown108);
+    }
+}
+
 /* derived names: the two tables FUN_00ad3090 (this file's static initializer,
  * not written beyond them) builds: each event's name, copied into the name
  * table (literal false), and its handler, the second table's second entry
@@ -645,3 +990,136 @@ MarkerHandlerEntry00ad3090 D_582ca90[] = {
     {Name(D_15a89fe, false), FUN_00ad2df0},
     {Name(), 0},
 };
+
+/* unless the byte at +0x3f of the component's part at +0x390 is set: the
+ * count at +0x54 raised, and a defeat within a quarter second of the
+ * component's time at +0xa80 counted for the trophy (as the counters above).
+ * The event is not tested; the component is looked up twice */
+static inline void countTricoDefeat(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (Component00503fb0 *component = markerComponent(event)) {
+        if (D_57c9390->unknown38->unknown900->unknown44 -
+                static_cast<Component057d4a68 *>(component)->unknowna80 <
+            0.25f) {
+            Counts00ad2cf0 *counts = D_57c9390->unknown108->counts;
+            int count = ++counts->tricoDefeats;
+            if (count >= FUN_00a285e0()->tricoDefeats)
+                FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Trico_Soldier_Defeat");
+            FUN_00a1cd10("TROPHY_Trico_Soldier_Defeat", counts->tricoDefeats);
+            FUN_00a26130(D_57c9390->unknown108);
+        }
+    }
+}
+
+void FUN_00ad2df0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    Component00503fb0 *component = markerComponent(event);
+    if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3f) {
+        ++D_57c9390->unknown108->unknown38->unknown54;
+        countTricoDefeat(event);
+    }
+}
+
+void FUN_00459230(const Object016b9108 *object); /* derived name */
+
+inline void Component057d4a68::die(int type)
+{
+    if (deadType == 0) {
+        FUN_00459230(node);
+        deadType = type;
+    }
+}
+
+/* the component dies of the type the event's second name gives (1 to 4 for
+ * the four "DeadType_Condor_" names); then, with or without a component or
+ * an event, the event "Ai2.BattleScript.Soldier.OnDyingStart" is handed on
+ * with the event's two names (FUN_00ad4580) */
+// NONMATCHING: FUN_00ad0a80: 910 against 910 bytes (mini with func_00503fb0.cpp and leaf_00c831d0.cpp),
+// 24 of 239 instructions: with FUN_00ad4580 in the module the last name's index stays in ebx over its
+// call as in the base (round 885E). Left: register allocation from 0xad0add: the base lets the stack
+// guard's address go from r13 (the node's flags take it, `movzx r13d, word [r15+0x16]`) and reads it
+// again (`mov r13, [rip+guard]` at 0xad0af6); this build keeps the guard and saves r14 instead
+// (`mov [rbp-0x40], r14; mov r14, r13`). The same class as leaf_00dbc620.cpp's.
+void FUN_00ad0a80(MarkerEvent00ad3090 *event) /* derived name */
+{
+    Name &name = event->unknown10;
+    if (event) {
+        if (Component00503fb0 *found = markerComponentOf(name)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            if (event->unknown14 == Name("DeadType_Condor_Normal_Attack", false))
+                component->die(1);
+            if (event->unknown14 == Name("DeadType_Condor_Vertical_Attack", false))
+                component->die(2);
+            if (event->unknown14 == Name("DeadType_Condor_Hind_Attack", false))
+                component->die(3);
+            if (event->unknown14 == Name("DeadType_Condor_Narrow_Attack", false))
+                component->die(4);
+        }
+    }
+    Name started("Ai2.BattleScript.Soldier.OnDyingStart", false);
+    FUN_00ad4580(&started, &name, &event->unknown14);
+}
+
+extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
+extern const char D_15b37d4[]; /* "Lua unknown error" */
+
+/* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
+int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
+
+/* derived name: Lua's lua_settop: nil pushed up to the frame's base plus
+ * the index, which becomes the top; a negative index counts from the top */
+static inline void setTopAt(lua_State *state, int index)
+{
+    HksObject *top = state->top;
+    if (index >= 0) {
+        HksObject *newTop = state->base + index;
+        for (; top < newTop; ++top)
+            top->type = 0;
+        state->top = newTop;
+    } else {
+        state->top = top + (index + 1);
+    }
+}
+
+/* derived name: whether the stack's top value is a function (tags 9 and
+ * 10; false for an empty frame) */
+static inline bool topIsFunction(lua_State *state)
+{
+    const HksObject *value = state->top - 1;
+    if (!(value >= state->base))
+        return false;
+    const int type = value->type & 0xf;
+    return type == 9 || type == 10;
+}
+
+/* derived names: under the script functions' lock, the script's global
+ * function "SimpleSoldierEventHandler" called with two nils and the three
+ * names' strings (a failed call's message logged, "Lua unknown error" when
+ * it reads as no string); the stack's top is put back to where it was. */
+void FUN_00ad4580(Name *first, Name *second, Name *third) /* derived name */
+{
+    D_5938c40->functions->mutex.lock();
+    lua_State *state = D_5938c40->functions->state();
+    const int top = argumentCount(state);
+    const HksObject globals = state->globalTable;
+    pushString(state, "SimpleSoldierEventHandler");
+    const HksObject handler = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = handler;
+    state->top = slot + 1;
+    if (topIsFunction(state)) {
+        pushNil(state);
+        pushNil(state);
+        FUN_013aacc0(state, first->string(), first->length());
+        FUN_013aacc0(state, second->string(), second->length());
+        FUN_013aacc0(state, third->string(), third->length());
+        if (FUN_00d95600(state, 5, 0, 0)) {
+            HksObject *value = state->top - 1;
+            const char *error = value < state->base ? 0 : FUN_00db6b20(state, value, 0);
+            pop(state, 1);
+            FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
+        }
+    }
+    setTopAt(state, top);
+    D_5938c40->functions->mutex.unlock();
+}

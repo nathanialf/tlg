@@ -7,10 +7,20 @@
 #include "tlg_game_block.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: the record FUN_013b2e90 works on (leaf_00812390.cpp's) */
+/* derived names: the record FUN_013b2e90 works on (leaf_00812390.cpp's
+ * class holds one too): at +0x10 the first of a list of objects linked
+ * through their +0x38 (FUN_00a07910 walks it: `lea rax, [rbx+0x30]; mov rcx,
+ * [rax]; lea rax, [rcx+0x38]; test rcx, rcx; jne`, the record at +0x20) */
+struct Node013b2e90 /* derived name */
+{
+    u8 unknown0[0x38];
+    Node013b2e90 *next38; /* +0x38 */
+};
+
 struct Object013b2e90 /* derived name */
 {
-    u8 unknown0[0x18];
+    u8 unknown0[0x10];
+    Node013b2e90 *head10; /* +0x10 */
 };
 
 void FUN_013b2e90(Object013b2e90 *self); /* derived name */

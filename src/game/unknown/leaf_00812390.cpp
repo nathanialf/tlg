@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016cc398.h"
 
 /* derived names: the complete destructor of the class whose vtable is at
  * 0x16ae5d0 (config/vtables.derived.base.txt, stored by its constructor
@@ -11,13 +12,6 @@
  * (tlg_game_block.h). It has no base. FUN_00812400, slot 1, is the deleting
  * one. The destructor is the class's key function, so this file emits the
  * vtable. The other members are not traced. */
-struct Object013b2e90 /* derived name */
-{
-    u8 unknown0[0x18];
-};
-
-void FUN_013b2e90(Object013b2e90 *self); /* derived name */
-
 class Object016ae5d0 : public Counted00c14bc0 /* derived name */
 {
   public:

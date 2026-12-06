@@ -204,6 +204,26 @@ template <class T> class Ref00503fb0 /* derived name */
         release();
     }
 
+    /* the assignment is AtomicRef0045c470's exchange (below; the two are
+     * one class in the executable): FUN_00c7aac0 assigns an element of the
+     * array it appends to through FUN_0138e360 (`mov rcx, [rsi]; lock
+     * cmpxchg qword [rdx], rcx` at 0xc7aaf3) */
+    Ref00503fb0 &operator=(const Ref00503fb0 &other)
+    {
+        Counted00c14bc0 *old, *replacement;
+        do {
+            old = object;
+            replacement = other.object;
+        } while (compareAndSwap(&object, old, replacement) != old);
+        if (replacement != old) {
+            if (replacement)
+                addReference(replacement);
+            if (old)
+                dropReference(old);
+        }
+        return *this;
+    }
+
     /* drops the reference and leaves this empty: the pointer is cleared
      * first (`mov qword [rdi], 0` before the count is read); the last
      * reference destroys the object at once on a thread whose flag is set,

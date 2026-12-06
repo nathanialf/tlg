@@ -149,3 +149,30 @@ void Object016c2348::slot4()
     entries.at(18).unknown40 |= 1;
     unknown6c = 1;
 }
+
+/* derived name: a fourth of the eight (vtable 0x16c22a8): its slot 4 does
+ * the shared work for kind 6, then gives the entries of kinds 8, 7 and 6
+ * the rotations of their elements, in that order */
+class Object016c22a8 : public Object016ca810 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* FUN_01225140 */
+void Object016c22a8::slot4()
+{
+    FUN_012231b0(this, 0, 6);
+    const Rotation01225c30 rotation8 = valueOf(8).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(8).unknown0.unknown10) = rotation8;
+    entries.at(8).unknown40 |= 1;
+    unknown6c = 1;
+    const Rotation01225c30 rotation7 = valueOf(7).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(7).unknown0.unknown10) = rotation7;
+    entries.at(7).unknown40 |= 1;
+    unknown6c = 1;
+    const Rotation01225c30 rotation6 = valueOf(6).rotation;
+    reinterpret_cast<Rotation01225c30 &>(entries.at(6).unknown0.unknown10) = rotation6;
+    entries.at(6).unknown40 |= 1;
+    unknown6c = 1;
+}

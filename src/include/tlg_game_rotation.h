@@ -48,6 +48,29 @@ inline void makeWPositive(Vec4 &q) /* derived name */
         lane(q, k) = lane(r, k);
 }
 
+/* derived name: the same with the negation a plain record of four floats and
+ * each lane read from the record picked, the negation or the rotation seen
+ * as one: outside a loop the negation's address is made once at the
+ * function's entry (the record takes its vector type from the one store and
+ * the picks keep the record's, InstCombine's cast of the allocation), where
+ * the form above makes it after the first copy (FUN_013e5c50) */
+inline void makeWPositiveRecord(Vec4 &q) /* derived name */
+{
+    const Float4Data v = {lane(q, 0), lane(q, 1), lane(q, 2), lane(q, 3)};
+    const float w = v.w;
+    bool below[4];
+    for (int k = 0; k < 4; ++k)
+        below[k] = w < lane(VECTOR_ZERO.v, k);
+    Float4Data neg;
+    for (int k = 0; k < 4; ++k)
+        (&neg.x)[k] = -(&v.x)[k];
+    Vec4 r;
+    for (int k = 0; k < 4; ++k)
+        lane(r, k) = (&(below[k] ? neg : reinterpret_cast<const Float4Data &>(q)).x)[k];
+    for (int k = 0; k < 4; ++k)
+        lane(q, k) = lane(r, k);
+}
+
 /* derived name: the same for a rotation held as four floats (Float4A): the
  * negation is a plain record of four floats, written whole (one aligned
  * vector store once the lanes are vectorised, which also gives the record

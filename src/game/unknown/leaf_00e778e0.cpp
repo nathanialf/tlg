@@ -251,6 +251,36 @@ int FUN_00e73bb0(lua_State *state) /* derived name */
     return 0;
 }
 
+void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name */
+
+/* derived name: a script C function of the same registration: with an
+ * argument holding the name of a type of the table at 0x5945a38, pushes
+ * the type (FUN_00c8ae90) and returns 1; else returns 0 (no results). */
+// NONMATCHING: single-unit 15/80, 264 against 279 bytes: the base reads the name's index once
+// after the reader's call and keeps it in r12 across FUN_00c8ae90 (`test r12, r12`, the widened
+// index of the release), this reads it again after each call (the name's address was given to
+// FUN_00c91140); the result is `mov eax, 1; test ebx, ebx; jne; xor eax, eax` there, `mov eax, ebx`
+// here. Hypothesis, not compiled: in the module FUN_00c91140's body shows the link that the name is
+// not captured, and the single read follows; not seen in the module (round 873C ran no module).
+int FUN_00e79160(lua_State *state) /* derived name */
+{
+    int results = 0;
+    int count = state->top - state->base;
+    if (count > 0) {
+        ArgumentReader00c8c290 reader(state, 0);
+        Name name;
+        FUN_00c91140(&reader, &name);
+        if (name.index != 0) {
+            Type00503fb0 *type = D_5945a38->type(name);
+            if (type) {
+                FUN_00c8ae90(state, type);
+                results = 1;
+            }
+        }
+    }
+    return results;
+}
+
 namespace LuaBindings
 {
 
