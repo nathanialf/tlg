@@ -42,7 +42,7 @@ void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByte
                                    (mode << 3) | low) == 0)
             commands.cursor += 7;
     }
-    if (flags13005 & 1) {
+    if (member4aa8.flagse55d & 1) {
         CommandBuffer01496a80 &member = *member4aa8.commands;
         if (member.remaining() >= 2 || member.reserve(&member, 2, member.userData)) {
             u32 *packet = member.cursor;
@@ -50,8 +50,8 @@ void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByte
             packet[1] = 0;
             member.cursor += 2;
         }
-        flags13005 = 0;
-        unknown13006 = true;
+        member4aa8.flagse55d = 0;
+        member4aa8.unknowne55e = true;
     }
     ++dispatches;
 }

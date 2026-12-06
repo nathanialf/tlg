@@ -18,6 +18,11 @@ int sceGnmDispatchIndirect(unsigned *commands, unsigned dwords, unsigned dataOff
 /* writes the compute queue's default state into a command buffer of the
  * given room; the words written (FUN_01302bb0) */
 unsigned sceGnmDispatchInitDefaultHardwareState(unsigned *commands, unsigned long dwords);
+/* writes the export shader's registers given, with the modifier, into
+ * `dwords` words of a command buffer; zero when it was written
+ * (FUN_0132bee0) */
+int sceGnmSetEsShader(unsigned *commands, unsigned dwords, const unsigned *registers,
+                      unsigned modifier);
 }
 
 #endif

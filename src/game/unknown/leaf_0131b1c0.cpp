@@ -4,17 +4,13 @@
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_object05adaaa8.h"
 
-/* JsVolatileMemory::AllocateInArc (leaf_01305ce0.cpp, a draft): called by
- * its address until it has a row */
-u64 FUN_01305ce0(JsVolatileMemory *memory, u32 size, u32 alignment);
-
 /* derived name: eight bytes of the device's volatile memory (64-byte
  * aligned) set to 0x11, then, when there is room, the six-dword end-of-pipe
  * event (the type-3 header 0xc0044700) that writes 0x10 to them, the
  * label's address masked to 40 bits and 8 bytes; the label returned. */
 u64 *JsDeviceContext::writeEndOfPipeLabel()
 {
-    u64 *label = reinterpret_cast<u64 *>(FUN_01305ce0(D_5adaaa8->volatileMemory, 8, 0x40));
+    u64 *label = reinterpret_cast<u64 *>(D_5adaaa8->volatileMemory->AllocateInArc(8, 0x40));
     *label = 0x11;
     CommandBuffer01496a80 &commands = this->commands;
     if (commands.remaining() < 6 && !commands.reserve(&commands, 6, commands.userData))

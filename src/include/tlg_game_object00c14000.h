@@ -3,12 +3,38 @@
 #ifndef TLG_GAME_OBJECT00C14000_H
 #define TLG_GAME_OBJECT00C14000_H
 
+#include "tlg_game_array.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
+/* derived names: a position, a rotation and a scale, as a node's +0xf0,
+ * +0x110 and +0x100 (FUN_00be8770 copies them into an entry below), copied
+ * row by row: an entry's copy is three aligned 16-byte moves and the words
+ * after them one 8-byte move (FUN_00c14720), where a copy of plain rows
+ * would move the entry's 0x38 bytes as two overlapping 32-byte moves */
+struct Transform00c14000 { /* derived name */
+
+    Transform00c14000 &operator=(const Transform00c14000 &other)
+    {
+        position = other.position;
+        rotation = other.rotation;
+        scale = other.scale;
+        return *this;
+    }
+
+    Float4A position; /* +0x0 */
+    Float4A rotation; /* +0x10 */
+    Float4A scale;    /* +0x20 */
+};
+
 /* an entry of the two tables at +0x38 and +0x40, 64 bytes (FUN_00c13b80
- * copies count of them: `shl rdx, 6`); its fields are not traced */
-struct Entry00c14000 { /* derived name */
-    u8 unknown0[0x40];
+ * copies count of them: `shl rdx, 6`): a transform and two words
+ * (FUN_00beee10 fills a block of them: the position (0, 0, 0, 1), the
+ * rotation (0, 0, 0, 1), the scale (1, 1, 1, 1)) */
+struct Entry00c14000 {           /* derived name */
+    Transform00c14000 transform; /* +0x0 */
+    int unknown30;               /* +0x30 */
+    int unknown34;               /* +0x34 */
 };
 
 /* derived names: an object with a byte of marks per entry (the bytes at
@@ -16,7 +42,10 @@ struct Entry00c14000 { /* derived name */
  * run once (its done flag at +0x50 and +0x54). Called directly. Class and
  * method unknown. */
 struct Object00c14000 { /* derived name */
-    u8 unknown0[0x30];
+    u8 unknown0[0x18];
+    /* +0x18: each entry's parent, an earlier entry (FUN_00c14720 marks an
+     * entry after the given one when its parent is marked) */
+    Array05943280<unsigned> parents;
     unsigned count; /* +0x30 */
     u8 unknown34[0x4];
     Entry00c14000 *entries38; /* +0x38: copied in by FUN_00c13b80 in mode 1 */

@@ -1,17 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: ends the object's active state (the flag at +0x40) once:
  * hands the records at +0x90 and +0x88 to FUN_00474c50 and FUN_004adde0,
- * passes the objects at 0x57d6b84 and 0x57d6b7c to FUN_00c63e20 with the
- * list the pointer at 0x59396d0 holds, hands the node the Name at 0x57d6b8c
+ * passes the objects at 0x57d6b84 and 0x57d6b7c to setHandler (FUN_00c63e20) of
+ * the dispatcher the pointer at 0x59396d0 holds, hands the node the Name at 0x57d6b8c
  * names (of the type D_5939080 points to, usable by this thread) to
  * FUN_00c57220 when it has a parent, and empties the counted reference at
  * +0x1e8, the node it held handed to FUN_00c57220 when bit 0 of its +0x24 is
  * set. FUN_00466400 calls it (0x466416). The classes are not traced. */
 struct Record004816c0; /* derived name */
-struct List059396d0;   /* derived name */
 
 /* the record at +0x900 of the record at +0x38 of the object the pointer at
  * 0x57c9390 holds (leaf_00466400.cpp passes it) */
@@ -25,16 +25,15 @@ struct Member057c9390_38_900 { /* derived name */
     AtomicRef0045c470<Object016b85e0> held1e8; /* +0x1e8 */
 };
 
-extern List059396d0 *D_59396d0;
+extern Dispatcher00c644d0 *D_59396d0;
 extern Name D_57d6b7c;                /* derived name */
 extern Name D_57d6b84;                /* derived name */
 extern Name D_57d6b8c;                /* derived name */
 extern const Type00503fb0 *D_5939080; /* derived name: the node's type */
 
-void FUN_00474c50(Record004816c0 *record);                            /* derived name */
-void FUN_004adde0(Record004816c0 *record);                            /* derived name */
-void FUN_00c63e20(List059396d0 *list, const Name *name, int unknown); /* derived name */
-void FUN_00c57220(Object016b85e0 *node);                              /* derived name */
+void FUN_00474c50(Record004816c0 *record); /* derived name */
+void FUN_004adde0(Record004816c0 *record); /* derived name */
+void FUN_00c57220(Object016b85e0 *node);   /* derived name */
 
 void FUN_004816c0(Member057c9390_38_900 *self) /* derived name */
 {
@@ -43,8 +42,8 @@ void FUN_004816c0(Member057c9390_38_900 *self) /* derived name */
     self->active40 = false;
     FUN_00474c50(self->unknown90);
     FUN_004adde0(self->unknown88);
-    FUN_00c63e20(D_59396d0, &D_57d6b84, 0);
-    FUN_00c63e20(D_59396d0, &D_57d6b7c, 0);
+    D_59396d0->setHandler(D_57d6b84, 0);
+    D_59396d0->setHandler(D_57d6b7c, 0);
     Object016b85e0 *node = findNamed<Object016b85e0>(D_57d6b8c, D_5939080);
     if (node && node->parent)
         FUN_00c57220(node);

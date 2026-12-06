@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_collection00214e10.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_name.h"
@@ -202,4 +203,66 @@ void FUN_013f7390(Object013f7390 *self) /* derived name */
     self->unknown0 = _mm_setzero_ps();
     reinterpret_cast<Float4A &>(self->unknown40) =
         Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+}
+
+/* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,
+ * where its destructor emits the vtable), 0x350 bytes (`mov edi, 0x350`
+ * before operator new at 0x13f791d): the collection at +0x8 (its count at
+ * +0x10, its object at +0x20 made by 0x2148f0 with two zeros), three frames
+ * from +0x2e0, then two ints (one qword store of 0x100000000 at +0x340; the
+ * caller FUN_010532f0 tests the one at +0x344 on the list's last entry). */
+struct Collection013f9340 { /* derived name */
+
+    Collection013f9340() : unknown18(0, 0) {}
+
+    void clear()
+    {
+        count8 = 0;
+        FUN_00214e10(&unknown18);
+    }
+
+    u8 unknown0[8];
+    int count8; /* +0x8 */
+    u8 unknownC[0xc];
+    Object00214e10 unknown18; /* +0x18 */
+};
+
+class Object013f9340 /* derived name */
+{
+  public:
+    /* the collection cleared, then reset() clears it again with the ints */
+    Object013f9340()
+    {
+        unknown8.clear();
+        reset();
+    }
+
+    virtual ~Object013f9340();
+
+    void reset() /* derived name */
+    {
+        unknown8.clear();
+        unknown340 = 0;
+        unknown344 = 1;
+    }
+
+  private:
+    Collection013f9340 unknown8; /* +0x8 */
+    Frame016c1128 frames[3];     /* +0x2e0 */
+    int unknown340;              /* +0x340 */
+    int unknown344;              /* +0x344 */
+};
+
+/* derived name: a new entry made and added at the end of the list
+ * (FUN_010532f0 at 0x1058a55, when the list is empty or its last entry's
+ * int at +0x344 is clear), the entry returned */
+// NONMATCHING: 22 of 82 single-unit (318 bytes, base 337): the base loads this file's VECTOR_W again
+// before each frame's second vector (three `vmovaps xmm1, [rip+..]`), where the operator new's result
+// (noalias in the unit's IR) lets GVN keep one load; what hides the object from alias analysis in the
+// base is not found; past that point not compared.
+Object013f9340 *FUN_013f7910(Array05943280<Object013f9340 *> *list) /* derived name */
+{
+    Object013f9340 *entry = new Object013f9340;
+    *list->append() = entry;
+    return entry;
 }

@@ -35,15 +35,22 @@ struct Settings05a8e0e0 { /* derived name */
     Request00f02560 *requests; /* +0x100: a ring */
     u32 requestCapacity;       /* +0x108 */
     u32 nextRequest;           /* +0x10c: the slot the next request takes */
-    u8 unknown110[0x4];
-    s32 requestCount; /* +0x114: raised by an exchange loop */
-    s32 freeLock;     /* +0x118: a spin lock held while the free ring changes */
+    u32 currentRequest;        /* +0x110: the slot of the next request served (FUN_00f01e00) */
+    s32 requestCount;          /* +0x114: raised by an exchange loop */
+    s32 freeLock;              /* +0x118: a spin lock held while the free ring changes */
     u8 unknown11c[0x24];
     Link05a8e0e0 freeRing; /* +0x140: the ring FUN_00f02010 puts a slot on, after its head */
     u8 unknown150[0x10];
     u32 markRingSize; /* +0x160: the size of a stream's ring of marks (FUN_00f00950) */
     u32 ringSize;     /* +0x164: the size of a player's ring (FUN_00f01a70) */
-    u8 unknown168[0x30];
+    /* +0x168 to +0x178: the callbacks the request thread (FUN_00f01e00) runs
+     * for a request of kind 0, 1 and 2, each with the owner's id (-1 with
+     * none) and the target's two words, the first and the third returning
+     * the target's result */
+    int (*request0)(int id, void *unknown28, u64 *unknown30);                           /* +0x168 */
+    void (*request1)(int id, void *unknown28, u64 unknown30);                           /* +0x170 */
+    int (*request2)(int id, void *unknown28, u64 unknown30, void *a, void *b, void *c); /* +0x178 */
+    u8 unknown180[0x18];
     s32 unknown198; /* +0x198: FUN_00f01930 closes a stream's block early only when set */
 };
 

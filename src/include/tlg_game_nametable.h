@@ -96,6 +96,35 @@ template <class E, size_t N> class NameTable /* derived name */
             }
     }
 
+    /* the entry of a hash, the names not compared (FUN_00c63e20), null for
+     * none */
+    E *findByHash(unsigned hash) const /* derived name */
+    {
+        for (E *entry = buckets[hash % N]; entry; entry = entry->next)
+            if (entry->hash == hash)
+                return entry;
+        return 0;
+    }
+
+    /* the entry of a hash taken out as remove() takes one, the names not
+     * compared (FUN_00c63e20) */
+    void removeByHash(unsigned hash) /* derived name */
+    {
+        E *previous = 0;
+        for (E *entry = buckets[hash % N]; entry; previous = entry, entry = entry->next)
+            if (entry->hash == hash) {
+                if (previous)
+                    previous->next = entry->next;
+                else
+                    buckets[hash % N] = entry->next;
+                entry->~E();
+                entry->next = freeList;
+                freeList = entry;
+                --count;
+                return;
+            }
+    }
+
     /* the value of a name set: its entry's when the hash and the name are
      * there (the name's index read once, before the bucket's walk), else a
      * new entry made with the name and the value and put at the head of its

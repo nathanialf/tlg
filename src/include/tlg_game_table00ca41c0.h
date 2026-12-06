@@ -26,6 +26,13 @@ struct Table00ca41c0 /* derived name */
      * own, whose pointer is answered as the reference is dropped */
     Object016b9108 *find(unsigned id) const; /* derived name */
 
+    /* 0x900820 (not written): a new node of a name and its id put at the
+     * head of its bucket and counted, then the object put in it by
+     * exchange; the name's index is the id (FUN_00ca7750, Object016b8d40's
+     * constructor 0xca371c) */
+    void add(const Name &name, unsigned id,
+             const AtomicRef0045c470<Object016b9108> &value); /* derived name */
+
     Node00ca41c0 *buckets[32];
 };
 

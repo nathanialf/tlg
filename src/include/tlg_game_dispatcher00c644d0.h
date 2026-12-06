@@ -5,6 +5,7 @@
 #define TLG_GAME_DISPATCHER00C644D0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_handlers004acf60.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -106,6 +107,12 @@ class Dispatcher00c644d0 /* derived name */
         return route;
     }
 
+    /* the handler of a name replaced, the one it had returned (null for
+     * none): a new name entered with a handler (FUN_004acf60), a null
+     * handler taking the name's entry out (callers at 0x1f41f7, 0x225e15,
+     * 0x481706) */
+    Handler004acae0 setHandler(const Name &name, Handler004acae0 handler); /* derived name */
+
     Mutex013847e0 mutex; /* +0x0 */
     u8 unknown18[0x38];
     Route00c644d0 *routes[256]; /* +0x50 */
@@ -114,7 +121,9 @@ class Dispatcher00c644d0 /* derived name */
     u32 routesPerBlock;         /* +0x860 */
     u32 routeSize;              /* +0x864 */
     u32 routeCount;             /* +0x868 */
-    u8 unknown86c[0x910 - 0x86c];
+    u8 unknown86c[0x870 - 0x86c];
+    /* the handlers by the hash of their name (FUN_00c63e20) */
+    NameTable<HandlerEntry004acf60, 16> handlers; /* +0x870 */
     /* every reference linked under some key, each once (0xc637d3 to
      * 0xc638e5: searched, then appended) */
     Array05943280<AtomicRef0045c470<Object016bdb18>> linked; /* +0x910 */

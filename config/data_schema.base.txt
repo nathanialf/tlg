@@ -248,3 +248,4 @@ D_1525190 float 11 src/include/tlg_types.h
 D_16becd0 char* 25 src/include/tlg_types.h
 D_151f4b0 u32 2 src/include/tlg_types.h
 D_15cf210 float 6 src/include/tlg_types.h
+D_1525710 u8 38 src/include/tlg_types.h

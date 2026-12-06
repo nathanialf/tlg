@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_handlers004acf60.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_vector.h"
@@ -10,11 +11,6 @@
  * destroyed by the array destructor the compiler writes for it (0x4ad120).
  * FUN_004ac3d0 enters each name of the table that its object's table of 16
  * buckets (+0x48) lacks, with its function (FUN_004acf60). */
-
-struct Object004ad600; /* derived name */
-class Object016a9fe8;  /* derived name */
-
-typedef void (*Handler004acae0)(Object004ad600 *self, Object016a9fe8 *target); /* derived name */
 
 /* leaf_004ad5f0.cpp types this handler from its own body (it reads only its
  * second argument), so the table takes it through the handler type */
@@ -76,17 +72,6 @@ static Entry004acae0 D_57d74c0[] = {
     {Name(D_156e9df, false), FUN_004ad690},
     {Name(D_156e9f9, false), FUN_004ad6b0},
     {Name(D_156ea12, false), FUN_004ad750},
-};
-
-/* derived names: an entry of the table of 16 buckets at +0x48 of the
- * record FUN_004ac3d0 fills from the table above, 0x18 bytes: the name's
- * hash at +0x0, the name at +0x4, its handler at +0x8, the next entry at
- * +0x10 */
-struct HandlerEntry004acf60 {   /* derived name */
-    u32 hash;                   /* +0x0 */
-    Name name;                  /* +0x4 */
-    Handler004acae0 value;      /* +0x8 */
-    HandlerEntry004acf60 *next; /* +0x10 */
 };
 
 /* FUN_004acf60: the handler of a name set, the entries told apart by the
