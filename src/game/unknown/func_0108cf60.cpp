@@ -36,38 +36,6 @@ void FUN_013fae50(FramePoser013fccf0 *self, int count)
         self->sets.at(i).frames.resize(count);
 }
 
-/* derived name: each frame set's first frame takes the model's pose for it,
- * then each set's second frame takes its first, position and rotation */
-// NONMATCHING: instruction order only, the first loop's head: the base loads
-// the sets' block first (`mov rdx, [rdi+0x28]; movsxd rax, ecx`), the build
-// the model first (`mov r10, [rdi+8]`); the IR's order is the base's.
-// Round 500C: the machine scheduler's output is the base's order too (the
-// sets' block, the list's data, the model, the indices, the index, the
-// table); the order is lost after it, by the registers: the base gives the
-// model the sets' block's rdx (dead after the list's load) and the table r10,
-// this build the model r10 and the table rbx (the indices' register), and the
-// post-RA scheduler then moves the loads. Not traced: what makes the greedy
-// allocator take r10 for the model (the 12 copies of this function, 0x13fce60
-// to 0x1492ad0, wait on it). Round 555C: the index's order is the base's (not the
-// subscript class); the model is local to the loop's block (432 to 576 before
-// allocation) and the sets' block's RDX is dead from 416; which range keeps the model
-// from it is not traced
-void FUN_013fccf0(FramePoser013fccf0 *self) /* derived name */
-{
-    for (unsigned i = 0; i < self->count; ++i) {
-        Frame016c1128 &frame = self->sets.at(i).frames.at(0);
-        const int index = self->indices.at(i);
-        takePose(frame, self->model, index);
-    }
-    for (unsigned i = 0; i < self->count; ++i) {
-        Array01343a80<Frame016c1128> &frames = self->sets.at(i).frames;
-        Frame016c1128 &previous = frames.at(1);
-        const Frame016c1128 &current = frames.at(0);
-        previous.unknown0 = current.unknown0;
-        previous.unknown10 = current.unknown10;
-    }
-}
-
 /* derived name: for each of the five poses, the frame of the frame set and
  * the vector of the vector set at `frame` take the model's pose: its
  * position and its rotation turned to w not negative, then its vector at

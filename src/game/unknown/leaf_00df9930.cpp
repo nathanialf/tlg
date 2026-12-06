@@ -51,8 +51,6 @@ struct Owner00df9930 { /* derived name */
  * constant buffer (the device read first), then the floats from the size
  * the owner keeps (both read, and both inverses taken, before the first
  * store) */
-// NONMATCHING: equal single-unit, refused by the gate's layout (land1001): 4 bytes differ in the module, where
-// Object016b7670's constructor is inlined (+0x4a of it not the base's).
 void FUN_00df9930(Owner00df9930 *owner, u32 width, u32 height)
 {
     delete owner->targets;

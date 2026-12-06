@@ -20,6 +20,10 @@ Object00f0e560::~Object00f0e560()
     next18 = 0;
 }
 
+/* FUN_013cd2a0; its deleting destructor FUN_013cd2e0: Object00f0e560's
+ * destructor inlined */
+Object016d3650::~Object016d3650() {}
+
 /* derived names: the classes whose vtables are at 0x16beca8 and 0x16bed98
  * (config/vtables.derived.base.txt), entries of an intrusive list over
  * Object00f0e560: each destructor runs the class's own function first

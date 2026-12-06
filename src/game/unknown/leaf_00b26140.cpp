@@ -124,8 +124,6 @@ inline int Table016b5608::collectFacesInBox(const Entry016b5608 *tile, const flo
  * point is closest to the centre; that point is stored when asked for and
  * the face's reference returned, 0 when none. Called by FUN_00b25eb0 and
  * FUN_00b27350. */
-// NONMATCHING: equal in the module, refused by the layout (land817): its two calls to nearestPointOnFace (0x570, 0x66e) have no
-// target in the base; the callee is not a function of its own there at the place the build puts it.
 u32 Table016b5608::findNearestFace(const Entry016b5608 *tile, const float *centre, float halfX,
                                    float halfY, float halfZ, float *nearest) const
 {

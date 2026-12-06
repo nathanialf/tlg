@@ -147,6 +147,83 @@ void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
     out->set(turned.x, turned.y, turned.z, turned.w);
 }
 
+/* derived names: a turn of `degrees` about `axis`: the half angle's sine as
+ * the cosine a quarter turn back in x, y and z, lane by lane over this
+ * file's VECTOR_HALF, and its cosine in w */
+static inline void setTurn(Float4A &turn, const Float4Data &axis, float degrees) /* derived name */
+{
+    const Float4Data &half = reinterpret_cast<const Float4Data &>(VECTOR_HALF);
+    const float ax = (degrees * half.x - 90.0f) * 0.017453292f;
+    const float ay = (degrees * half.y - 90.0f) * 0.017453292f;
+    const float az = (degrees * half.z - 90.0f) * 0.017453292f;
+    const float aw = degrees * 0.017453292f * half.w;
+    const float x = axis.x;
+    const float y = axis.y;
+    const float z = axis.z;
+    const float cx = cosf(ax);
+    const float cy = cosf(ay);
+    const float cz = cosf(az);
+    const float cw = cosf(aw);
+    turn.x = x * cx;
+    turn.y = y * cy;
+    turn.z = z * cz;
+    turn.w = cw;
+}
+
+/* the seven directions of a fan: the unit's VECTOR_Z in the middle, then
+ * 20, 40 and 60 degrees to either side about y, each turned by the fan's
+ * turn through FUN_0134b990, with their sines and cosines */
+inline void Fan016c1640::setDirections(Vector4 &turn)
+{
+    directions[3] = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Z));
+    sines[3] = 0.0f;
+    cosines[3] = 1.0f;
+    for (int j = 1; j <= 3; ++j) {
+        const float radians = 20.0f * j * 0.017453292f;
+        const float sine = sinf(radians);
+        const float cosine = cosf(radians);
+        Float4A left(-sine, 0.0f, cosine, 1.0f);
+        const Float4 turnedLeft = *FUN_0134b990(&turn, &left);
+        Float4A right(sine, 0.0f, cosine, 1.0f);
+        const Float4 turnedRight = *FUN_0134b990(&turn, &right);
+        directions[3 - j].set(turnedLeft.x, turnedLeft.y, turnedLeft.z, turnedLeft.w);
+        sines[3 - j] = -sine;
+        cosines[3 - j] = cosine;
+        directions[3 + j].set(turnedRight.x, turnedRight.y, turnedRight.z, turnedRight.w);
+        sines[3 + j] = sine;
+        cosines[3 + j] = cosine;
+    }
+}
+
+/* the fields from +0x650 (inlined in FUN_0110cc00): each fan turned 45
+ * degrees past the one before about the unit's VECTOR_Z */
+inline Sight016c1640::Sight016c1640()
+    : unknown0(0), unknown10(_mm_setzero_ps()),
+      unknown20(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X))),
+      unknown30(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X))), unknown40(0),
+      unknown50(_mm_setzero_ps()), unknown60(0), unknown64(1), unknown68(1), unknown6c(1),
+      unknown70(_mm_setzero_ps()), unknown90(_mm_setzero_ps()), unknowna0(0), unknownb0(0),
+      unknownb8(0), unknownc0(), unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0), unknownf8(0),
+      unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110(), unknown188(1), unknown18c(1.0f),
+      unknown190(6.0f, 40.0f, 30.0f, 10.0f), unknown1a0(6.0f, 6.0f, 12.0f, 20.0f),
+      unknown1b0(10.0f), unknown1b4(0.5f), unknown1b8(0), unknown1bc(0), unknown1c0(0),
+      unknown1c4(1.0f), unknown1c8(1.0f), unknown1d0(_mm_setzero_ps()), unknown1f0(), unknown210(0),
+      unknown214(0), unknown220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W.v),
+      unknown750(VECTOR_W.v), unknown760(0), unknown770(), unknown7b0(60.0f), unknown7b4(18.0f)
+{
+    float degrees = 0.0f;
+    for (int i = 0; i < 5; ++i) {
+        Fan016c1640 &fan = fans[i];
+        fan.setAngle(60.0f);
+        Vector4 turn = VECTOR_W;
+        setTurn(reinterpret_cast<Float4A &>(turn), reinterpret_cast<const Float4Data &>(VECTOR_Z),
+                degrees);
+        fan.turn = turn;
+        fan.setDirections(turn);
+        degrees += 45.0f;
+    }
+}
+
 /* derived name: an element's members set again (tlg_game_object0140dc00.h),
  * each axis copied lane by lane from this file's VECTOR_X and VECTOR_W */
 inline void Element016d5cb0::reset()
@@ -176,15 +253,42 @@ void Object016d5cb0::FUN_0141ea00()
  * member order, then the flags, the Name from a string and the pointers
  * after it (Object016c1520's constructor, func_010ef520.cpp, with this
  * class's members) */
-// NONMATCHING: draft (round 986C) from FUN_01078df0's model: the twin
-// tracks from +0x1540 (FUN_0141cc20 / FUN_0141d0e0, FUN_0141ce50 for three
-// frames, the resizes FUN_0141d000 / FUN_0141d310), the frame sets
-// (FUN_0141d410), the parts at +0xf40 and +0x1370 (FUN_01431750, seven keys),
-// the command (FUN_01129d60) and the tail are the base's; the members from
-// +0x1c0 to +0xf40 (five pairs of slot calls, 0x134b990 six times), the
-// fields between the parts, the call 0x113e450 and the tuning values are not
-// written.
-Object016c1640::Object016c1640(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0()
+// NONMATCHING: every member from +0x194 to the end written in the base's
+// order (round 999C): 10053 bytes for 9490 in a probe module (with
+// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but three.
+// Residual: (a) FrameSet0113d440's constructor (FUN_0141d410) inlined at
+// +0x1a00 and +0x1a60, two calls in the base (FUN_010d9730's class), and the
+// array of Element016d5cb0 made 7 long in line, a call to FUN_0113e450 in
+// the base (here the element has no constructor of its own; with one the
+// resize is the base's out-of-line call): together the size over; (b) store
+// widths: the float pairs at +0x2a8, +0x304, +0xe00 and +0x10c8 and the
+// ints at +0x860 one 64-bit store here, two in the base, and the factors from
+// +0x7dc one 32-byte store here, four in the base; (c) the Float4A members at
+// +0x1120, +0x1130, +0x14f0 and +0x1500 built lane by lane here (their copy
+// constructor), one vector copy of VECTOR_W in the base; (d) the turn's
+// three products scheduled z, y, x in the base, x, y, z here; then the
+// registers.
+Object016c1640::Object016c1640(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(),
+      tuning1e0{1.65f, -0.375f, 0.0f,  0.0f,  0.225f, 0.45f, 0.0f,  0.0f,   0.15f, 0.3f,
+                0.0f,  0.0f,    0.0f,  0.33f, 0.0f,   0.0f,  0.0f,  0.225f, 0.0f,  0.0f,
+                0.35f, 0.2f,    0.4f,  0.2f,  0.2f,   0.65f, 0.45f, 0.85f,  0.55f, 0.55f,
+                0.85f, 0.48f,   0.85f, 0.52f, 0.52f,  2.4f,  1.25f, 1.5f,   1.25f, 1.25f},
+      unknown280(0), unknown290(0.0f, 1.0f, 0.0f, 0.0f), unknown2a0(60.0f), unknown2a4(3),
+      unknown2a8(0.6f), unknown2ac(1.0f), unknown2b0(1.0f), unknown2b4(), unknown2f8(),
+      unknown304(7.0f), unknown308(-14.5f), unknown30c(1.0f), unknown310(), unknown324(),
+      unknown330(0), unknown338(1.0f), unknown33c(),
+      unknown350(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown360(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown370(0),
+      points380{Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
+                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))},
+      unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0), unknown404(0.5f), unknown408(1),
+      unknown40c(0.2f), unknown410(2.5f), unknownf20(_mm_setzero_ps()), unknownf30(VECTOR_W.v)
 {
     done418 = false;
     unknown41c = -1;

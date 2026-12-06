@@ -83,6 +83,10 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
     virtual void slot5(); /* derived name; FUN_00881ef0 */
     virtual void slot6(); /* derived name; not traced */
     virtual void slot7(); /* derived name; the empty FUN_008817c0 */
+    /* derived name; FUN_008817d0 (leaf_008817d0.cpp): the game menu's script
+     * functions registered, its two resources fetched by name and its links
+     * made */
+    virtual void slot8();
 
   private:
     int forceDisableTriDock;  /* +0x98 */
@@ -98,18 +102,19 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> refs1a8; /* +0x1a8 */
     Ref00503fb0<Object016b9108> held1c0;                /* +0x1c0 */
     Record01372d20 record1c8;                           /* +0x1c8: reset by FUN_01372d20 */
-    Ref00503fb0<Object016b9108> held1e8;                /* +0x1e8 */
-    Array01343a80<Name> names1f0;                       /* +0x1f0 */
-    int unknown208;                                     /* +0x208 */
-    int unknown20c;                                     /* +0x20c */
-    int unknown210;                                     /* +0x210: -1 from the constructor */
-    bool unknown214;                                    /* +0x214 */
-    int unknown218;                                     /* +0x218 */
-    int unknown21c;                                     /* +0x21c */
-    bool unknown220;                                    /* +0x220: true from the constructor */
-    bool unknown221;                                    /* +0x221 */
-    bool unknown222;                                    /* +0x222 */
-    int unknown224;                                     /* +0x224 */
+    /* +0x1e8: the links slot 8 makes, linked by reference (FUN_00c633b0) */
+    AtomicRef0045c470<Object016b9108> held1e8;
+    Array01343a80<Name> names1f0; /* +0x1f0 */
+    int unknown208;               /* +0x208 */
+    int unknown20c;               /* +0x20c */
+    int unknown210;               /* +0x210: -1 from the constructor */
+    bool unknown214;              /* +0x214 */
+    int unknown218;               /* +0x218 */
+    int unknown21c;               /* +0x21c */
+    bool unknown220;              /* +0x220: true from the constructor */
+    bool unknown221;              /* +0x221 */
+    bool unknown222;              /* +0x222 */
+    int unknown224;               /* +0x224 */
     /* +0x228: kind 9, a colour and its intensity (the bytes 0, 0, 0, 255
      * and 1 from the constructor) */
     Color00c8abb0 colorSprayDebugColor;

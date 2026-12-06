@@ -1,15 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object0139b6b0.h"
+#include "tlg_game_slot013672d0.h"
 #include "tlg_simd.h"
-
-/* derived names: one of the seven 0xc0-byte records at +0x3f0 of the
- * object below, each emptied by FUN_01361760; not traced */
-struct Slot013672d0 /* derived name */
-{
-    void FUN_01361760(); /* derived name */
-
-    u8 unknown0[0xc0];
-};
 
 /* derived names: the object at +0x4630 of the objects FUN_007189f0 and
  * FUN_00733470 reset through FUN_013672d0: the 16-byte records with a

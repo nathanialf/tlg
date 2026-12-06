@@ -106,6 +106,20 @@ struct CommandBuffer01496a80 /* derived name */
         cursor = packet + 3;
     }
 
+    /* derived name: the three-dword packet 0xc0016900 setting the context
+     * register `reg`, when there is room for it (FUN_00bb2640: 0x20d and
+     * 0x2a6) */
+    void setContextRegister(u32 reg, u32 value)
+    {
+        if (remaining() < 3 && !reserve(this, 3, userData))
+            return;
+        u32 *packet = cursor;
+        packet[0] = 0xc0016900;
+        packet[1] = reg;
+        packet[2] = value;
+        cursor = packet + 3;
+    }
+
     /* derived name: an embedded-data packet (the type-3 NOP 0xc0008100, the
      * word count at bits 16 to 29) of `dwords` words tagged with a byte offset
      * in the constant engine's 48 KiB, its words returned; null when they

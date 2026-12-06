@@ -11,10 +11,11 @@ extern Value004af700 D_58171b0;
 /* derived name: the records reset, the block at +0x2e0 cleared (one memset:
  * the base's overlapping 32-byte stores at +0x2e0, +0x300 and +0x318), the
  * reference emptied, the points the w axis and the arrays emptied */
-// NONMATCHING: equal instruction for instruction, but no row yet: its two calls go to Record01364660::reset and
-// Record01364830::reset, which have no address under those names (the function table names 0x1364660 and
-// 0x1364830 otherwise, or they are unwritten): the layout check cannot place the calls. Name the callees' rows
-// as these members first (round 799D; refused at the landing).
+// NONMATCHING: the two records' resets now resolve (rows 0x1364660 and 0x1364830 renamed as those members,
+// round 1023E), and every instruction to the w axis' stores is the base's; but held538.clear(0) is held in line
+// here (882 bytes against 584, r12/r13 saved), where the base calls 0x138c8d0, the array of counted references'
+// clear(unsigned) compiled once. Lead: an `extern template` of that clear beside the append's in
+// tlg_game_object0134f620.h (117 users: a supervisor's header change, the calls of 0x138c8d0 counted first).
 void Object0136a700::reset()
 {
     record0.reset();

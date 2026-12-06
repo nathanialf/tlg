@@ -111,3 +111,33 @@ Object014068b0::Object014068b0(int size) : owner(0), count(size)
     frames30.resize(count);
     frames48.resize(count);
 }
+
+/* FUN_01408960: slot 2 of Object014068b0 (the base's, which the classes at
+ * 0x16d5850 and 0x16d7c30 call first): each frame of the array at +0x30
+ * given to the pose of its index, the second vector normalized as the
+ * pose's rotation (this unit's VECTOR_W when it is shorter than the
+ * epsilon) and the first as the pose's vector with w 1. The vector is
+ * copied through a named local, kept in the frame (the stack guard), as
+ * FUN_0145a690's position is. */
+// NONMATCHING: 372 bytes against 356, one register copy: the frame's offset is
+// `mov rdx, rax; shl rdx, 5` where the base shifts the extended counter in place
+// (`shl rax, 5`, rbx + rax for the lanes); the rest is the base's code (the lanes,
+// the squares, the estimate, the integer join of the rotation, the guarded copy),
+// the 16 bytes being that copy and the alignment before the VECTOR_W arm.
+// Round 1016C, four compiles; not traced: what keeps the extended counter live
+// across the shift (a coalescing question for the next round).
+void Object014068b0::FUN_01408960()
+{
+    for (unsigned i = 0; i < count; i++) {
+        Model014068b0 *model = owner->model;
+        const int index = indices.at(i);
+        const Frame016c1128 &frame = frames30.at(i);
+        model->poses[index].rotation =
+            normalizedRotation(reinterpret_cast<const Float4A &>(frame.unknown10));
+        Float4A position;
+        position = reinterpret_cast<const Float4A &>(frame.unknown0);
+        Pose014068b0 &target = model->poses[index];
+        target.unknown0 = position;
+        target.unknown0.w = 1.0f;
+    }
+}

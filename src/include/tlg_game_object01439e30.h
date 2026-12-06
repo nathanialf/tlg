@@ -12,6 +12,8 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
 
+struct FadeModel013d4610; /* tlg_game_fade013d2490.h */
+
 /* derived names: the class whose vtable is at 0x16d5e90 (three slots; the
  * row of config/vtables.derived.base.txt names it), the part of
  * Object016d5eb8 that FUN_01439e30 destroys after storing this vtable
@@ -127,22 +129,43 @@ class Object016d7de8 : public Object016d7dc0 /* derived name */
  * released, then `lea rdi, [r14+0x370]; call 0x134f620` and `lea rdi,
  * [r14+0x358]; call 0x1347230`: the arrays at +0x130 and +0x118). No
  * destructor of its own in the executable. 0x500 bytes to the member after
- * it. The slots are not traced. */
+ * it. Slot 1 (FUN_0143adc0, leaf_0143adc0.cpp) takes two joints' poses
+ * from the model, the first as slot 1 of the tracks does (FUN_013e84b0,
+ * leaf_013e84b0.cpp: its axes kept too), and clears the state after them;
+ * the other slots are not traced. */
 class Object016d5e60 /* derived name */
 {
   public:
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
+    virtual void slot1(); /* derived name */
     virtual void slot2(); /* derived name; not traced */
     virtual void slot3(); /* derived name; not traced */
 
   private:
-    u8 unknown8[0x110];
+    FadeModel013d4610 *model; /* +0x8 */
+    u8 unknown10[0x8];
+    int joint;        /* +0x18 */
+    Float4A position; /* +0x20 */
+    Float4A rotation; /* +0x30 */
+    Float4 axisX;     /* +0x40 */
+    Float4 axisY;     /* +0x50 */
+    u8 unknown60[0x10];
+    int joint70;        /* +0x70: the second joint */
+    Float4A position80; /* +0x80 */
+    Float4A rotation90; /* +0x90 */
+    u8 unknowna0[0x78];
     Object01347230 array118; /* +0x118 */
     Object0134f620 array130; /* +0x130 */
-    u8 unknown148[0x28];
+    u32 unknown148;          /* +0x148: cleared by slot 1 (the type not traced) */
+    u32 unknown14c;          /* +0x14c: cleared by slot 1 */
+    u8 unknown150[0x20];
     OwnedBlock05943280 block170; /* +0x170 */
-    u8 unknown178[0x388];
+    u32 unknown178;              /* +0x178: cleared by slot 1 */
+    u8 unknown17c[0xc];
+    u32 unknown188; /* +0x188: cleared by slot 1 */
+    u8 unknown18c[0x114];
+    int unknown2a0[4]; /* +0x2a0: -1, -1, 0, 0 after slot 1 */
+    u8 unknown2b0[0x250];
 };
 
 /* derived names: the class whose vtable is at 0x16d7d90 (four slots; the
@@ -152,22 +175,41 @@ class Object016d5e60 /* derived name */
  * released, then `lea rdi, [r14+0x370]; call 0x134f620` and `lea rdi,
  * [r14+0x358]; call 0x1347230`: the arrays at +0x130 and +0x118). No
  * destructor of its own in the executable. 0x500 bytes to the member after
- * it. The slots are not traced. */
+ * it. Slot 1 (FUN_01492980, leaf_01492980.cpp) is Object016d5e60's,
+ * byte for byte; the other slots are not traced. */
 class Object016d7d90 /* derived name */
 {
   public:
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
+    virtual void slot1(); /* derived name */
     virtual void slot2(); /* derived name; not traced */
     virtual void slot3(); /* derived name; not traced */
 
   private:
-    u8 unknown8[0x110];
+    FadeModel013d4610 *model; /* +0x8 */
+    u8 unknown10[0x8];
+    int joint;        /* +0x18 */
+    Float4A position; /* +0x20 */
+    Float4A rotation; /* +0x30 */
+    Float4 axisX;     /* +0x40 */
+    Float4 axisY;     /* +0x50 */
+    u8 unknown60[0x10];
+    int joint70;        /* +0x70: the second joint */
+    Float4A position80; /* +0x80 */
+    Float4A rotation90; /* +0x90 */
+    u8 unknowna0[0x78];
     Object01347230 array118; /* +0x118 */
     Object0134f620 array130; /* +0x130 */
-    u8 unknown148[0x28];
+    u32 unknown148;          /* +0x148: cleared by slot 1 (the type not traced) */
+    u32 unknown14c;          /* +0x14c: cleared by slot 1 */
+    u8 unknown150[0x20];
     OwnedBlock05943280 block170; /* +0x170 */
-    u8 unknown178[0x388];
+    u32 unknown178;              /* +0x178: cleared by slot 1 */
+    u8 unknown17c[0xc];
+    u32 unknown188; /* +0x188: cleared by slot 1 */
+    u8 unknown18c[0x114];
+    int unknown2a0[4]; /* +0x2a0: -1, -1, 0, 0 after slot 1 */
+    u8 unknown2b0[0x250];
 };
 
 #endif

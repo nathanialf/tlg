@@ -173,6 +173,30 @@ void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...) /* deri
         printf(D_14b35d1, text);
 }
 
+static const u32 kTracePrint = 4; /* derived name */
+
+/* derived name: the file's own trace: the line formatted when the log mask
+ * holds bit 2 or the debug switch D_5a8e0b0 is set, printed only for the mask
+ * (read once, before the formatting); 0xf054e0 is its copy in another file */
+// NONMATCHING: 54/58, same size: the overflow area's `lea rcx, [rbp + 0x10]` comes
+// before the text's address in the base, after the call's arguments in the build
+// (the list-ilp class of FUN_00eeadf0's residual)
+void FUN_00ecc4a0(const char *format, ...) /* derived name */
+{
+    const u32 print = D_179efa0 & kTracePrint;
+    if (print || D_5a8e0b0 != 0) {
+        char text[256];
+        va_list args;
+        va_start(args, format);
+        text[255] = 0;
+        text[0] = 0;
+        FUN_00ed2060(text, sizeof(text), format, args);
+        va_end(args);
+        if (print)
+            printf(D_14b35d1, text);
+    }
+}
+
 /* derived name: an event sent to a voice of a rack */
 static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* derived name */
 {

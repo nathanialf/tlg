@@ -27,6 +27,9 @@ class Object016acfd0 : public Object00774560 /* derived name */
 
     virtual ~Object016acfd0();
 
+    /* FUN_00778c40 (leaf_00778c40.cpp) */
+    virtual void slot14(Pose0077bac0 *pose);
+
   private:
     float unknownfc;    /* +0xfc: 0.95 from the constructor */
     Float4A unknown100; /* +0x100: (0, 1, 0, 0) from the constructor; not traced */

@@ -7,8 +7,6 @@
  * array), then the allocator of 0x20000 bytes, the compressor and the mesh
  * process made with new, the tile cache made through the hook, and the
  * state after it cleared. */
-// NONMATCHING: equal in the module, refused by the layout (land817): the call at +0xe to Object016b5608's constructor has no
-// target in the base.
 Object00b32f80::Object00b32f80()
     : boundsMin(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f),
       boundsMax(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f), tileCache(0), unknown178(0),

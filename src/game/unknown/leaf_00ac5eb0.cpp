@@ -39,8 +39,8 @@ extern const Name D_57d5304; /* derived name: the key of a soldier's subtype rec
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
 Record002a45c0 *FUN_002a45c0(Entity00ac5eb0 *entity, const Name *key,
-                             int unknown2);                   /* derived name */
-void FUN_004bc570(unsigned name, int unknown1, int unknown2); /* derived name */
+                             int unknown2);                 /* derived name */
+void FUN_004bc570(unsigned soldier, int state, bool force); /* derived name */
 
 /* derived name: the soldier's subtype */
 static inline const Name &subtypeOf(const Soldier00ac5eb0 *soldier)

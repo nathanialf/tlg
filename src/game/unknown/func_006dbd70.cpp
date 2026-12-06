@@ -3,6 +3,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_slot013672d0.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -76,4 +77,45 @@ void FUN_013618c0(Member01367690 *member) /* derived name */
     member->unknowna8 = 0;
     member->unknownb0 = 0;
     member->unknownb8 = 0;
+}
+
+/* derived name: FUN_01361760, the reset of one of Object013672d0's seven
+ * records (tlg_game_slot013672d0.h), in field order: the vectors set to
+ * VECTOR_W, the plain fields, the name released, then the floats */
+// NONMATCHING: 282 bytes against 349 single-unit (round 1014S, one
+// compile): the memsets at +0x8c and +0xa4 (20 bytes, +0xb4 taken in), the
+// DAG's i64 pair at +0x9c and the v4f32 (1, 0, 0, 0) at +0x58 are the
+// base's; SLP vectorises the literal FLT_MAX runs (+0x30..+0x3c one xmm,
+// +0x6c..+0x88 one ymm) where the base keeps eleven dword stores: their
+// values were not constants of one type at the unit stage (an external
+// constant folded by the link, or {float, int, int} records at +0x6c), not
+// measured.
+void Slot013672d0::FUN_01361760()
+{
+    unknown0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown10 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown20 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown30 = 0.0f;
+    for (int i = 0; i < 4; ++i)
+        unknown34[i] = FLT_MAX;
+    unknown44 = 0.0f;
+    unknown48 = -1;
+    unknown50 = 0;
+    unknown58 = Float4(1.0f, 0.0f, 0.0f, 0.0f);
+    name68.release();
+    unknown6c = FLT_MAX;
+    unknown70 = 0.0f;
+    unknown74 = 0.0f;
+    unknown78 = FLT_MAX;
+    unknown7c = 0.0f;
+    unknown80 = 0.0f;
+    unknown84 = FLT_MAX;
+    unknown88 = FLT_MAX;
+    for (int i = 0; i < 4; ++i)
+        unknown8c[i] = 0.0f;
+    unknown9c = FLT_MAX;
+    unknowna0 = FLT_MAX;
+    for (int i = 0; i < 4; ++i)
+        unknowna4[i] = 0.0f;
+    unknownb4 = 0;
 }

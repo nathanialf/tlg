@@ -35,9 +35,13 @@ class Object016cc6c0 /* derived name */
     virtual ~Object016cc6c0();
 
   protected:
-    /* +0x20: the table FUN_00953730 and 0x9531c0 search for this object's
-     * entry (tlg_game_sessions00953730.h's Sessions00953730) */
-    Ref00503fb0<Object016b9108> unknown20; /* +0x20 */
+    /* +0x20: held as the counted base, which the derived classes read as
+     * their own classes: the table FUN_00953730 and 0x9531c0 search for this
+     * object's entry (leaf_00953730.cpp's Sessions00953730), the rig
+     * FUN_01396630 and FUN_00b3d320 read with a count at +0xc and a pointer
+     * at +0x20 (leaf_01396a10.cpp's Rig016cf260), where a root object
+     * (Object016b9108) keeps its int flags */
+    Ref00503fb0<Counted00c14bc0> unknown20; /* +0x20 */
 };
 
 /* The base at +0x28 of the class at 0x16cc938: two slots, not traced. */
@@ -126,8 +130,11 @@ class RefHolder013974c0 /* derived name */
   protected:
     ~RefHolder013974c0() {}
 
-    /* +0x8: emptied by compare-and-swap in FUN_00953730 */
-    Ref00503fb0<Object016b9108> held;
+    /* +0x8: emptied by compare-and-swap in FUN_00953730; held as the
+     * counted base: FUN_01396630 reads it as an object with a pointer at
+     * +0x18 to its poses (leaf_01396a10.cpp's Poses016cf260), where a root
+     * object keeps its type */
+    Ref00503fb0<Counted00c14bc0> held;
 };
 
 /* derived names: the class whose vtable is at 0x16c7ae8

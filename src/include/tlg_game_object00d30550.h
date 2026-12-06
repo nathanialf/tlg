@@ -20,7 +20,7 @@ class Object016ba268 : public Object016b9108 /* derived name */
   public:
     virtual ~Object016ba268();
 
-  private:
+  protected:
     /* the object taken out of its list: the next one's link pointed at
      * this one's, the link that pointed at this one at the next, both
      * cleared (0xd30589 to 0xd305b7, one 16-byte store of zero) */

@@ -6,20 +6,39 @@
 #define TLG_GAME_OBJECT014068B0_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_rows01406e50.h"
 
 /* derived names: a pose of the model the object reads, 0x40 bytes: a
- * rotation at +0x10 and a vector at +0x20 whose w the classes over the base
- * set to 1 */
-struct Pose014068b0 { /* derived name */
-    u8 unknown0[0x10];
+ * vector at +0x0 whose w the base's slot 2 sets to 1, a rotation at +0x10
+ * and a vector at +0x20 whose w the classes over the base set to 1 */
+struct Pose014068b0 {  /* derived name */
+    Float4A unknown0;  /* +0x0 */
     Float4A rotation;  /* +0x10 */
     Float4A unknown20; /* +0x20 */
     u8 unknown30[0x10];
 };
+
+/* derived name: a rotation made unit length, or the including unit's
+ * VECTOR_W when it is shorter than the epsilon (FUN_01408960's poses: the
+ * result's lanes are moved as integers, the copy of VECTOR_W being the
+ * helper's own, so the join stores four 32-bit lanes) */
+inline Float4A normalizedRotation(const Float4A &q)
+{
+    const float x = q.x;
+    const float y = q.y;
+    const float z = q.z;
+    const float w = q.w;
+    const float lengthSquared = x * x + y * y + z * z + w * w;
+    if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
+        const float inverse = 1.0f / sqrtf(lengthSquared);
+        return Float4A(x * inverse, y * inverse, z * inverse, w * inverse);
+    }
+    return Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W));
+}
 
 /* derived names: the model's skeleton, its poses at +0x250 (slot 0) */
 struct Skeleton014068b0 { /* derived name */
@@ -60,7 +79,7 @@ class Object014068b0 /* derived name */
     Object014068b0(int size);
     virtual void FUN_0140b680(); /* slot 0 */
     virtual void FUN_01408ad0(); /* slot 1 */
-    virtual void FUN_01408960(); /* slot 2, not written */
+    virtual void FUN_01408960(); /* slot 2 (func_010c30a0.cpp) */
 
   protected:
     u8 unknown8[0x8];

@@ -162,20 +162,46 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
 class Object016d5a10 : public Object016d5a48 /* derived name */
 {
   public:
-    /* built in line by FUN_010d9730 from 0x10da489: the part's constructor
-     * FUN_01411be0 for seven keys; the rest of the body is not written */
-    Object016d5a10() : Object016d5a48(7) {}
+    /* built in line by FUN_010d9730 from 0x10da489: Object016d5b90's
+     * constructor over this file's part (the same values) */
+    Object016d5a10()
+        : Object016d5a48(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
+    {
+        valuesd0.resize(7);
+        for (int i = 0; i < 7; ++i)
+            valuesd0[i] = 0;
+        current = 0;
+        unknownc0 = 1;
+        links.resize(1);
+        unknown110 = 3;
+        shortest = 0.999f;
+        longest = 0.9f;
+        softness = 0.05f;
+        unknown120 = 0.935f;
+        unknown124 = 0.995f;
+    }
 
     void FUN_01410520();         /* slot 1, not written */
     virtual void FUN_01432050(); /* slot 3, not written */
     virtual void FUN_01411f00(); /* slot 4, not written */
 
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x20];
-    OwnedBlock05943280 blockd0; /* +0xd0 */
-    u8 unknownd8[0x198];
+  protected:
+    int unknown9c;                     /* +0x9c: in the base's tail padding */
+    int unknowna0;                     /* +0xa0 */
+    Array01343a80<Link01078df0> links; /* +0xa8: one */
+    int unknownc0;                     /* +0xc0: 1 from the constructor */
+    int current;                       /* +0xc4: the current link */
+    float scale;                       /* +0xc8 */
+    float unknowncc;                   /* +0xcc: 1.0 from the constructor */
+    Array01343a80<int> valuesd0;       /* +0xd0: seven, cleared */
+    int unknowne8;                     /* +0xe8: 0 from the constructor */
+    Frame016c1128 framef0;             /* +0xf0 */
+    int unknown110;                    /* +0x110: 3 from the constructor */
+    float shortest;                    /* +0x114 */
+    float longest;                     /* +0x118 */
+    float softness;                    /* +0x11c */
+    float unknown120;                  /* +0x120 */
+    float unknown124;                  /* +0x124 */
 };
 
 /* derived names: the member at +0x59a0 of Object016c1520: a class over
@@ -187,20 +213,73 @@ class Object016d5a10 : public Object016d5a48 /* derived name */
 class Part016d5a48 : public Object016d5a48 /* derived name */
 {
   public:
-    /* built in line by FUN_010d9730 from 0x10da79e: the part's constructor
-     * FUN_01411be0 for seven keys; the rest of the body is not written */
-    Part016d5a48() : Object016d5a48(7) {}
+    /* built in line by FUN_010d9730 from 0x10da79e: Part016d5bc8's
+     * constructor over this file's part (the same values) */
+    Part016d5a48() : Object016d5a48(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    {
+        valuesc8.resize(7);
+        valuese8.resize(7);
+        values100.resize(7);
+        current = 1;
+        unknownc4 = 0;
+        springs.resize(1);
+        unknown118[0] = 0.45f;
+        unknown118[1] = 0.55f;
+        unknown118[2] = 0.94f;
+        unknown118[3] = 0.55f;
+        unknown128 = 0.45f;
+        unknown12c = 1.05f;
+        unknown130 = 3;
+        unknown134 = 0.65f;
+        unknown138 = 0.2f;
+        unknown13c = 0.925f;
+        setAngle(0, 60.0f);
+        setAngle(1, 65.0f);
+        setAngle(2, 65.0f);
+        setAngle(3, 65.0f);
+        setAngle(4, 65.0f);
+        setAngle(5, 75.0f);
+        setAngle(6, 85.0f);
+        unknown178[0] = 135.0f;
+        unknown178[1] = 125.0f;
+        unknown178[2] = 125.0f;
+        unknown178[3] = 125.0f;
+        unknown178[4] = 125.0f;
+        unknown178[5] = 135.0f;
+        unknown178[6] = 150.0f;
+        for (int i = 0; i < 7; ++i) {
+            valuesc8[i] = 0;
+            valuese8[i] = 0;
+        }
+    }
 
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x18];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x18];
-    OwnedBlock05943280 blocke8; /* +0xe8 */
-    u8 unknownf0[0x10];
-    OwnedBlock05943280 block100; /* +0x100 */
-    u8 unknown108[0xc8];
+  protected:
+    /* an angle in degrees and its cosine (Part016d5bc8::setAngle) */
+    void setAngle(int i, float degrees) /* derived name */
+    {
+        angles[i] = degrees;
+        cosines[i] = cosf(degrees * (3.14159265f / 180.0f));
+    }
+
+    int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
+    float unknowna0;                       /* +0xa0: 1.0 from the constructor */
+    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    int current;                           /* +0xc0: 1 from the constructor */
+    int unknownc4;                         /* +0xc4: 0 from the constructor */
+    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
+    int unknowne0;                         /* +0xe0: 0 from the constructor */
+    Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
+    Array01343a80<float> values100;        /* +0x100: seven */
+    float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
+    float unknown128;                      /* +0x128: 0.45 */
+    float unknown12c;                      /* +0x12c: 1.05 */
+    int unknown130;                        /* +0x130: 3 */
+    float unknown134;                      /* +0x134: 0.65 */
+    float unknown138;                      /* +0x138: 0.2 */
+    float unknown13c;                      /* +0x13c: 0.925 */
+    float angles[7];                       /* +0x140: degrees */
+    float cosines[7];                      /* +0x15c: their cosines */
+    float unknown178[7];                   /* +0x178 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5bc8 (three slots; the row
@@ -616,23 +695,77 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
  * Object016d5cb0: a class over Object016d5ce0 that adds no slot, so its vtable
  * is the part's constant, merged by the link stage (as Part016d6270): the
  * blocks at +0xa8, +0xc8, +0xe8 and +0x100, released last first, then the
- * part's (FUN_0110f120 stores 0x16d5cf0 at +0xf40 twice). */
+ * part's (FUN_0110f120 stores 0x16d5cf0 at +0xf40 twice). Built in line by
+ * FUN_0110cc00 from 0x110e112: Part016d5bc8's constructor over this file's
+ * part (the same stores from 0x110e13b to 0x110e738). */
 class Part016d5ce0 : public Object016d5ce0 /* derived name */
 {
   public:
-    /* built in line by FUN_0110cc00 from 0x110e112: the part's constructor
-     * FUN_01431750 for seven keys; the rest of the body is not written */
-    Part016d5ce0() : Object016d5ce0(7) {}
+    Part016d5ce0() : Object016d5ce0(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    {
+        valuesc8.resize(7);
+        valuese8.resize(7);
+        values100.resize(7);
+        current = 1;
+        unknownc4 = 0;
+        springs.resize(1);
+        unknown118[0] = 0.45f;
+        unknown118[1] = 0.55f;
+        unknown118[2] = 0.94f;
+        unknown118[3] = 0.55f;
+        unknown128 = 0.45f;
+        unknown12c = 1.05f;
+        unknown130 = 3;
+        unknown134 = 0.65f;
+        unknown138 = 0.2f;
+        unknown13c = 0.925f;
+        setAngle(0, 60.0f);
+        setAngle(1, 65.0f);
+        setAngle(2, 65.0f);
+        setAngle(3, 65.0f);
+        setAngle(4, 65.0f);
+        setAngle(5, 75.0f);
+        setAngle(6, 85.0f);
+        unknown178[0] = 135.0f;
+        unknown178[1] = 125.0f;
+        unknown178[2] = 125.0f;
+        unknown178[3] = 125.0f;
+        unknown178[4] = 125.0f;
+        unknown178[5] = 135.0f;
+        unknown178[6] = 150.0f;
+        for (int i = 0; i < 7; ++i) {
+            valuesc8[i] = 0;
+            valuese8[i] = 0;
+        }
+    }
 
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x18];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x18];
-    OwnedBlock05943280 blocke8; /* +0xe8 */
-    u8 unknownf0[0x10];
-    OwnedBlock05943280 block100; /* +0x100 */
+  protected:
+    /* an angle in degrees and its cosine (Part016d56e8::setAngle) */
+    void setAngle(int i, float degrees) /* derived name */
+    {
+        angles[i] = degrees;
+        cosines[i] = cosf(degrees * (3.14159265f / 180.0f));
+    }
+
+    int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
+    float unknowna0;                       /* +0xa0: 1.0 from the constructor */
+    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    int current;                           /* +0xc0: 1 from the constructor */
+    int unknownc4;                         /* +0xc4: 0 from the constructor */
+    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
+    int unknowne0;                         /* +0xe0: 0 from the constructor */
+    Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
+    Array01343a80<float> values100;        /* +0x100: seven */
+    float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
+    float unknown128;                      /* +0x128: 0.45 */
+    float unknown12c;                      /* +0x12c: 1.05 */
+    int unknown130;                        /* +0x130: 3 */
+    float unknown134;                      /* +0x134: 0.65 */
+    float unknown138;                      /* +0x138: 0.2 */
+    float unknown13c;                      /* +0x13c: 0.925 */
+    float angles[7];                       /* +0x140: degrees */
+    float cosines[7];                      /* +0x15c: their cosines */
+    float unknown178[7];                   /* +0x178 */
 };
 
 /* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180
@@ -657,19 +790,35 @@ struct Element016d5cb0 { /* derived name */
 
 /* derived names: the class whose vtable is at 0x16d5cb0 (four slots, slot 3
  * 0x1431a70 its own; stored by FUN_0110cc00), over Part016d5ce0: the member at
- * +0xf40 of Object016c1640, 0x430 bytes. Its destructor is held inlined: the
- * array's block at +0x1a8, then Part016d5ce0's. The slots are not traced. */
+ * +0xf40 of Object016c1640. Its destructor is held inlined: the
+ * array's block at +0x1a8, then Part016d5ce0's. Built in line by FUN_0110cc00
+ * from 0x110e73f under Track016d5cb0 (tlg_game_object016c1640.h). The slots
+ * are not traced. */
 class Object016d5cb0 : public Part016d5ce0 /* derived name */
 {
   public:
+    /* the axes as FUN_0141ea00 sets them again, the elements left empty */
+    Object016d5cb0()
+        : unknown198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v),
+          unknown1e0(reinterpret_cast<const Float4A &>(VECTOR_W)),
+          unknown1f0(reinterpret_cast<const Float4A &>(VECTOR_W)),
+          unknown200(0.0f, 0.0f, 0.0f, 0.0f), unknown210(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+        unknown1e0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown1f0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown200 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+        unknown210 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+        unknown220 = 0;
+    }
+
     virtual void slot3(); /* derived name; not traced */
 
     /* FUN_0141ea00: the four axes set again and the value at +0x220
      * cleared, then each of the 7 elements reset */
     void FUN_0141ea00();
 
-  private:
-    u8 unknown108[0xa0];
+  protected:
+    void *unknown198[2];                     /* +0x198: null from the constructor */
     Array05943280<Element016d5cb0> elements; /* +0x1a8: 7 long (FUN_0113e450) */
     Vec4 unknown1c0;                         /* +0x1c0: zero from the constructor */
     Vec4 unknown1d0;                         /* +0x1d0: VECTOR_W from the constructor */
@@ -678,29 +827,54 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     Float4A unknown200;                      /* +0x200 */
     Float4A unknown210;                      /* +0x210 */
     int unknown220;                          /* +0x220 */
-    u8 unknown224[0x20c];
 };
 
 /* derived names: the class whose vtable is at 0x16d5d38 (five slots: slot 1
  * 0x1431ca0, slots 3 and 4 its own; stored by FUN_0110cc00), over
- * Object016d5ce0: the member at +0x1370 of Object016c1640. Its destructor is
- * held inlined: the blocks at +0xd0 and +0xa8, then the part's. The slots are
- * not traced. */
+ * Object016d5ce0. Its destructor is held inlined: the blocks at +0xd0 and
+ * +0xa8, then the part's. Built in line by FUN_0110cc00 from 0x110e9e4:
+ * Object016d5b90's constructor over this file's part (the same stores from
+ * 0x110ea65 to 0x110ed40). The slots are not traced. */
 class Object016d5d38 : public Object016d5ce0 /* derived name */
 {
   public:
-    /* built in line by FUN_0110cc00 from 0x110e9e4: the part's constructor
-     * FUN_01431750 for seven keys; the rest of the body is not written */
-    Object016d5d38() : Object016d5ce0(7) {}
+    Object016d5d38()
+        : Object016d5ce0(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
+    {
+        valuesd0.resize(7);
+        for (int i = 0; i < 7; ++i)
+            valuesd0[i] = 0;
+        current = 0;
+        unknownc0 = 1;
+        links.resize(1);
+        unknown110 = 3;
+        shortest = 0.999f;
+        longest = 0.9f;
+        softness = 0.05f;
+        unknown120 = 0.935f;
+        unknown124 = 0.995f;
+    }
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
 
-  private:
-    u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
-    u8 unknownb0[0x20];
-    OwnedBlock05943280 blockd0; /* +0xd0 */
+  protected:
+    int unknown9c;                     /* +0x9c: in the base's tail padding */
+    int unknowna0;                     /* +0xa0 */
+    Array01343a80<Link01078df0> links; /* +0xa8: one */
+    int unknownc0;                     /* +0xc0: 1 from the constructor */
+    int current;                       /* +0xc4: the current link */
+    float scale;                       /* +0xc8 */
+    float unknowncc;                   /* +0xcc: 1.0 from the constructor */
+    Array01343a80<int> valuesd0;       /* +0xd0: seven, cleared */
+    int unknowne8;                     /* +0xe8: 0 from the constructor */
+    Frame016c1128 framef0;             /* +0xf0 */
+    int unknown110;                    /* +0x110: 3 from the constructor */
+    float shortest;                    /* +0x114 */
+    float longest;                     /* +0x118 */
+    float softness;                    /* +0x11c */
+    float unknown120;                  /* +0x120 */
+    float unknown124;                  /* +0x124 */
 };
 
 #endif

@@ -100,8 +100,9 @@ class Class16cc478Base30 /* derived name */
 class Class16cc478Base38 /* derived name */
 {
   public:
-    /* Slot 0: the thunks 0x13747f0 and 0x13747e0 in the two classes. */
-    virtual void slot0() = 0;        /* derived name; not traced */
+    /* Slot 0: the thunks 0x13747f0 and 0x13747e0 in the two classes (the
+     * first holds its overrider's body, which returns 1 in eax). */
+    virtual int slot0() = 0;         /* derived name */
     virtual void FUN_00b3d280() = 0; /* derived name */
 };
 

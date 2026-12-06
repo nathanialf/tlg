@@ -5,6 +5,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c1520.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
@@ -244,19 +245,118 @@ void Object016c1558::slot5(Context016b4560 *context)
         run(object, context);
 }
 
+/* derived names: sixteen floats returned by value, four rows */
+struct Rows0134b9f0 { /* derived name */
+    Float4Data rows[4];
+};
+
+/* derived name: the rotation of a quaternion as four rows (not written) */
+Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
+
+/* the origin and no turn */
+inline Pose016c1520::Pose016c1520() : position(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+}
+
+/* the poses from +0x4b0 (inlined in FUN_010d9730) */
+inline Poses016c1520::Poses016c1520() : unknown0(_mm_setzero_ps()), unknowndc(0.5f), unknowne0(0.5f)
+{
+    const Float4Data w = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    poses10[3].position = w;
+    poses10[3].rotation = w;
+    poses10[5].position = poses10[3].position;
+    poses10[5].rotation = poses10[3].rotation;
+    poses10[4].position = poses10[3].position;
+    poses10[4].rotation = poses10[3].rotation;
+    poses10[2].position = poses10[3].position;
+    poses10[2].rotation = poses10[3].rotation;
+    unknownd0 = 0;
+    unknowne4 = 2;
+    unknowne6 = 2;
+    unknownd8 = 0;
+    unknownd4 = 0;
+}
+
+/* the head of a chain (inlined in FUN_010d9730) */
+inline ChainBase016c1520::ChainBase016c1520(int count, int count2, Link016c1520 *links)
+    : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown28(5.5f), count(count),
+      count2(count2), links(links)
+{
+}
+
+/* the fields at +0x5530 (inlined in FUN_010d9730) */
+inline Points5530016c1520::Points5530016c1520()
+    : unknown0(), unknown30(0), point40(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      point50(point40)
+{
+}
+
+/* an index cleared, then a frame and a vector */
+inline Bone016c1520::Bone016c1520()
+    : index(0), unknown10(_mm_setzero_ps()), unknown20(VECTOR_W.v), unknown30(_mm_setzero_ps())
+{
+}
+
+/* the identity from the unit's axes */
+inline Matrix016d59e0::Matrix016d59e0()
+{
+    rows[0] = reinterpret_cast<const Float4A &>(VECTOR_X);
+    rows[1] = reinterpret_cast<const Float4A &>(VECTOR_Y);
+    rows[2] = reinterpret_cast<const Float4A &>(VECTOR_Z);
+    rows[3] = reinterpret_cast<const Float4A &>(VECTOR_W);
+}
+
+/* the base of the member at +0x260 (inlined in FUN_010d9730) */
+inline Object016d59b0::Object016d59b0()
+    : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
+      unknown40(_mm_setzero_ps()), unknown50(_mm_setzero_ps()), value(0.0f), time(0.0f),
+      duration(0.75f), restarted(0)
+{
+}
+
+/* the member at +0x260 (inlined in FUN_010d9730): the rows of the half turn
+ * from -y to y and of its inverse, the conjugate */
+inline Object016d59e0::Object016d59e0()
+    : unknown70(0), unknown80(_mm_setzero_ps()), unknown90(VECTOR_W.v),
+      unknowna0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))), unknownb0(0x2000000),
+      unknownb4(-1), unknowne8(0),
+      unknown140(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))), unknown150(7.5f)
+{
+    unknowne8 = 0;
+    unknownec = 0;
+    array110.clear();
+    const Float4Data y = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y));
+    Object0020d4b0 turn;
+    FUN_00208b90(&turn, -y.x, -y.y, -y.z, unknown140.x, unknown140.y, unknown140.z);
+    turn1a0.set(FUN_0134b9f0(turn.rotation));
+    Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z, turn.rotation.w};
+    turn160.set(FUN_0134b9f0(inverse));
+    unknown130 = 0;
+}
+
 /* derived names: FUN_010d9730, the holder's constructor (made by
  * FUN_010d55c0 in a 0x6040-byte block): the two bases, the tuning values,
  * the members built in member order, then the flags, the Name from a string
  * and the pointers after it (Object016c1280's constructor,
  * func_0108cf60.cpp, with this class's members) */
-// NONMATCHING: draft (round 982C) from FUN_01078df0's model: the twin
-// tracks from +0x5b70 (FUN_0140d390 / FUN_0140d6a0, FUN_010ef6e0, the
-// resizes FUN_0140d5c0 / FUN_0140d8d0), the frame sets (FUN_0140d2b0), the
-// two parts over Object016d5a48 (FUN_01411be0) and the tail are the base's;
-// the members from +0x260 to +0x5730 (the part at +0x260, the calls to
-// 0x208b90, 0x134b9f0, 0x14119e0, 0x10f1cb0, 0x13cf780, 0x13455b0) and the
-// tuning values from +0x1d4 are not written.
-Object016c1520::Object016c1520(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0()
+// NONMATCHING: every member from +0x194 to the end written in the base's
+// order (round 992C): 6912 bytes for 6704 in a probe module (with
+// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but two.
+// Residual: (a) FrameSet010ef520's constructor (FUN_0140d2b0) inlined at
+// +0x5670 and +0x56d0, two calls in the base; (b) store widths: the float
+// pairs at +0x58c, +0x1a90 and +0x54f0 one 64-bit store here, two in the
+// base, and the two shorts at +0x594 two stores here, one in the base; (c)
+// the base reads VECTOR_Y once for +0x3a0 and the turn's last three
+// arguments and keeps it across the arrays' thread reads, here they are
+// read again; (d) array110's clear() keeps its capacity test here,
+// the base stores the count only; then the registers.
+Object016c1520::Object016c1520(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1ac(0), rate1b0(0), rate1b4(0), unknown1c0(),
+      unknown1d4(0), unknown1d8(-1), unknown1dc(-1), unknown1e0(0.2f), unknown1e4(0.24f),
+      unknown1e8(0.462f), unknown1ec(0), unknown1f0(1.35f), unknown1f4(5.4f), unknown1f8(0.75f),
+      unknown1fc(3.0f), unknown200(0.7f), unknown204(3.0f), unknown208(1.0f), unknown20c(3.4f),
+      unknown460(0.3f), unknown464(10.0f / 3.0f), unknown470(_mm_setzero_ps()), unknown480(0)
 {
     done214 = false;
     unknown218 = -1;

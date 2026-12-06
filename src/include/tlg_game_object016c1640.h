@@ -9,35 +9,318 @@
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object0140dc00.h"
 
-/* derived names: the class whose vtable is at 0x16d5d08 (four slots: slots 0
- * and 1 those of Object016c0280, slots 2 and 3 FUN_0141ebc0 and FUN_0141e7f0;
- * stored by FUN_0110cc00), the member at +0x470 of Object016c1640:
- * FUN_0110f120 stores its vtable, releases its blocks from +0x1a8 down to
- * +0x140, then its names at +0xc0 and +0x78 (0x110f8b7). The slots and the
- * rest are not traced. */
-class Object016d5d08 /* derived name */
+/* derived names: the base of the member at +0x470 of Object016c1640, whose
+ * vtable is at 0x16d5e30 (config/vtables.derived.base.txt): Object016d59b0's
+ * fields (tlg_game_object016c1520.h), the owner and the control, a vector
+ * cleared, one from the unit's VECTOR_W, two more cleared, then the fade's
+ * value, time, length (0.75) and restart (FUN_0110cc00's stores from +0x470
+ * to +0x4dc). The slots are not traced. */
+class Object016d5e30 /* derived name */
 {
   public:
+    Object016d5e30()
+        : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
+          unknown40(_mm_setzero_ps()), unknown50(_mm_setzero_ps()), value(0.0f), time(0.0f),
+          duration(0.75f), restarted(0)
+    {
+    }
+
     virtual void slot0(); /* derived name; not traced */
     virtual void slot1(); /* derived name; not traced */
     virtual void slot2(); /* derived name; not traced */
     virtual void slot3(); /* derived name; not traced */
 
+  protected:
+    void *owner;    /* +0x8 */
+    void *control;  /* +0x10 */
+    int unknown18;  /* +0x18 */
+    Vec4 unknown20; /* +0x20: cleared */
+    Vec4 unknown30; /* +0x30: VECTOR_W */
+    Vec4 unknown40; /* +0x40: cleared */
+    Vec4 unknown50; /* +0x50: cleared */
+    float value;    /* +0x60 */
+    float time;     /* +0x64 */
+    float duration; /* +0x68: 0.75 */
+    int restarted;  /* +0x6c */
+};
+
+/* derived names: the class over it whose vtable is at 0x16d5d08 (four
+ * slots: slots 0 and 1 those of Object016c0280, slots 2 and 3 FUN_0141ebc0
+ * and FUN_0141e7f0; stored by FUN_0110cc00), the member at +0x470 of
+ * Object016c1640: FUN_0110f120 stores its vtable, releases its blocks from
+ * +0x1a8 down to +0x140, then its names at +0xc0 and +0x78 (0x110f8b7). Its
+ * constructor clears the fields, sets eight factors to one, makes the first
+ * array two long and the other four seven long and clears them (FUN_0110cc00
+ * from 0x110d0d0). The slots and the rest are not traced. */
+class Object016d5d08 : public Object016d5e30 /* derived name */
+{
+  public:
+    Object016d5d08()
+        : unknown70(0), unknowna0(0), unknownb0(), unknownc4(),
+          factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0), unknown1c0()
+    {
+        values140.resize(2);
+        values160.resize(7);
+        values178.resize(7);
+        values190.resize(7);
+        values1a8.resize(7);
+        for (int i = 0; i < 2; ++i)
+            values140[i] = 0;
+        for (int i = 0; i < 7; ++i) {
+            values160[i] = 0;
+            values178[i] = 0;
+            values190[i] = 0;
+            values1a8[i] = 0;
+        }
+    }
+
+    virtual void slot2(); /* derived name; FUN_0141ebc0, not traced */
+    virtual void slot3(); /* derived name; FUN_0141e7f0, not traced */
+
   private:
-    u8 unknown8[0x70];
-    Name name78; /* +0x78 */
-    u8 unknown7c[0x44];
-    Name namec0; /* +0xc0 */
-    u8 unknownc4[0x7c];
-    OwnedBlock05943280 block140; /* +0x140 */
-    u8 unknown148[0x18];
-    OwnedBlock05943280 block160; /* +0x160 */
-    u8 unknown168[0x10];
-    OwnedBlock05943280 block178; /* +0x178 */
-    u8 unknown180[0x10];
-    OwnedBlock05943280 block190; /* +0x190 */
-    u8 unknown198[0x10];
-    OwnedBlock05943280 block1a8; /* +0x1a8 */
+    void *unknown70; /* +0x70 */
+    Name name78;     /* +0x78 */
+    u8 unknown7c[0x4];
+    Vec4 unknown80[2]; /* +0x80: cleared */
+    int unknowna0;     /* +0xa0 */
+    u8 unknowna4[0xc];
+    int unknownb0[4];             /* +0xb0: cleared */
+    Name namec0;                  /* +0xc0 */
+    int unknownc4[23];            /* +0xc4: cleared */
+    float factors120[8];          /* +0x120: one each */
+    Array01343a80<int> values140; /* +0x140: two, cleared */
+    void *unknown158;             /* +0x158 */
+    Array01343a80<int> values160; /* +0x160: seven, cleared */
+    Array01343a80<int> values178; /* +0x178: seven, cleared */
+    Array01343a80<int> values190; /* +0x190: seven, cleared */
+    Array01343a80<int> values1a8; /* +0x1a8: seven, cleared */
+    int unknown1c0[7];            /* +0x1c0: cleared */
+};
+
+/* derived names: 0x100 bytes, five of them from +0x880 of Object016c1640: a
+ * turn about the unit's VECTOR_Z, the half angle of a fan (60 degrees) and
+ * its sine, then seven directions across the fan (from -60 to 60 degrees in
+ * steps of 20, each turned, the middle one VECTOR_Z itself) with their sines
+ * and cosines. Built cleared, the turn the unit's VECTOR_W. */
+struct Fan016c1640 { /* derived name */
+
+    Fan016c1640()
+        : turn(VECTOR_W), angle(0.0f), sine(0.0f), unknown18(), sines(), cosines(), unknownc8(),
+          unknownf0(_mm_setzero_ps())
+    {
+        for (int i = 0; i < 7; ++i)
+            directions[i] = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    /* the half angle in degrees and its sine */
+    void setAngle(float degrees) /* derived name */
+    {
+        angle = degrees;
+        sine = sinf(degrees * (3.14159265f / 180.0f));
+    }
+
+    /* defined in func_0113d440.cpp, the unit of the VECTOR_Z it reads */
+    void setDirections(Vector4 &turn); /* derived name */
+
+    Vector4 turn;          /* +0x0 */
+    float angle;           /* +0x10: degrees */
+    float sine;            /* +0x14 */
+    int unknown18[2];      /* +0x18 */
+    Float4A directions[7]; /* +0x20 */
+    float sines[7];        /* +0x90 */
+    float cosines[7];      /* +0xac */
+    int unknownc8[7];      /* +0xc8 */
+    u8 unknowne4[0xc];
+    Vec4 unknownf0; /* +0xf0 */
+};
+
+/* derived names: the fields from +0x650 of Object016c1640, under Gaze016c1640:
+ * vectors and factors cleared or set, then five fans turned 0, 45, 90, 135
+ * and 180 degrees about the unit's VECTOR_Z (FUN_0110cc00 from 0x110d74e to
+ * the loop at 0x110db20). The constructor is defined in func_0113d440.cpp. */
+struct Sight016c1640 { /* derived name */
+    Sight016c1640();
+
+    void *unknown0; /* +0x0 */
+    u8 unknown8[0x8];
+    Vec4 unknown10;    /* +0x10: cleared */
+    Float4A unknown20; /* +0x20: VECTOR_X */
+    Float4A unknown30; /* +0x30: VECTOR_X */
+    int unknown40;     /* +0x40 */
+    u8 unknown44[0xc];
+    Vec4 unknown50;  /* +0x50: cleared */
+    int unknown60;   /* +0x60 */
+    int unknown64;   /* +0x64: 1 */
+    int unknown68;   /* +0x68: 1 */
+    int unknown6c;   /* +0x6c: 1 */
+    Vec4 unknown70;  /* +0x70: cleared */
+    float unknown80; /* +0x80: 0.75, set by Gaze016c1640 */
+    u8 unknown84[0xc];
+    Vec4 unknown90; /* +0x90: cleared */
+    int unknowna0;  /* +0xa0 */
+    u8 unknowna4[0xc];
+    void *unknownb0; /* +0xb0 */
+    int unknownb8;   /* +0xb8 */
+    u8 unknownbc[0x4];
+    Vec4 unknownc0[2]; /* +0xc0: cleared */
+    Vec4 unknowne0;    /* +0xe0: VECTOR_W */
+    int unknownf0;     /* +0xf0 */
+    int unknownf4;     /* +0xf4 */
+    int unknownf8;     /* +0xf8 */
+    Float4 unknownfc;  /* +0xfc: 1, 1, 10, 2.4 */
+    u8 unknown10c[0x4];
+    int unknown110[30]; /* +0x110: cleared */
+    int unknown188;     /* +0x188: 1 */
+    float unknown18c;   /* +0x18c: 1 */
+    Float4 unknown190;  /* +0x190: 6, 40, 30, 10 */
+    Float4 unknown1a0;  /* +0x1a0: 6, 6, 12, 20 */
+    float unknown1b0;   /* +0x1b0: 10 */
+    float unknown1b4;   /* +0x1b4: 0.5 */
+    int unknown1b8;     /* +0x1b8 */
+    int unknown1bc;     /* +0x1bc */
+    int unknown1c0;     /* +0x1c0 */
+    float unknown1c4;   /* +0x1c4: 1 */
+    float unknown1c8;   /* +0x1c8: 1 */
+    u8 unknown1cc[0x4];
+    Vec4 unknown1d0; /* +0x1d0: cleared */
+    u8 unknown1e0[0x10];
+    Vec4 unknown1f0[2]; /* +0x1f0: cleared */
+    int unknown210;     /* +0x210 */
+    int unknown214;     /* +0x214 */
+    u8 unknown218[0x8];
+    void *unknown220; /* +0x220 */
+    u8 unknown228[0x8];
+    Fan016c1640 fans[5]; /* +0x230 */
+    Vec4 unknown730;     /* +0x730: cleared */
+    Vec4 unknown740;     /* +0x740: VECTOR_W */
+    Vec4 unknown750;     /* +0x750: VECTOR_W */
+    void *unknown760;    /* +0x760 */
+    u8 unknown768[0x8];
+    int unknown770[14]; /* +0x770: cleared */
+    u8 unknown7a8[0x8];
+    float unknown7b0; /* +0x7b0: 60 */
+    float unknown7b4; /* +0x7b4: 18 */
+    u8 unknown7b8[0x8];
+};
+
+/* derived names: the member at +0x650 of Object016c1640: more fields cleared,
+ * then the tuning values set, the first at +0x80 of the part (FUN_0110cc00
+ * from 0x110dfff) */
+struct Gaze016c1640 : Sight016c1640 { /* derived name */
+
+    Gaze016c1640()
+        : unknown7c0(), unknown820(), unknown840(0), unknown850(), unknown870(0), unknown87c()
+    {
+        unknown80 = 0.75f;
+        unknown7f0 = 2.5f;
+        unknown7f4[0] = 8.0f;
+        unknown7f4[1] = 2.65f;
+        unknown7f4[2] = 4.72f;
+        unknown7f4[3] = 1.4f;
+        unknown7f4[4] = 4.0f;
+        unknown7f4[5] = 2.68f;
+        unknown7f4[6] = 5.16f;
+        unknown7f4[7] = 2.0f;
+        unknown814 = 6.0f;
+        unknown874 = 5.0f;
+        unknown844 = 1.6f;
+        unknown878 = 1.5f;
+    }
+
+    int unknown7c0[12];  /* +0x7c0: cleared */
+    float unknown7f0;    /* +0x7f0: 2.5 */
+    float unknown7f4[8]; /* +0x7f4 */
+    float unknown814;    /* +0x814: 6 */
+    u8 unknown818[0x8];
+    int unknown820[8]; /* +0x820: cleared */
+    int unknown840;    /* +0x840 */
+    float unknown844;  /* +0x844: 1.6 */
+    u8 unknown848[0x8];
+    int unknown850[8]; /* +0x850: cleared */
+    int unknown870;    /* +0x870 */
+    float unknown874;  /* +0x874: 5 */
+    float unknown878;  /* +0x878: 1.5 */
+    int unknown87c[6]; /* +0x87c: cleared */
+};
+
+/* derived names: the member at +0xf40 of Object016c1640: a class over
+ * Object016d5cb0 that adds no slot (its vtable the same constant, merged):
+ * the fields from +0x230 cleared or set, the array made 7 long
+ * (FUN_0113e450), then nine fields set (FUN_0110cc00 from 0x110e76e) */
+class Track016d5cb0 : public Object016d5cb0 /* derived name */
+{
+  public:
+    Track016d5cb0()
+        : unknown230(_mm_setzero_ps()), unknown300(), unknown350(VECTOR_W), unknown360(VECTOR_W.v),
+          unknown370(VECTOR_W.v), unknown380(1.0f, 1.0f, 1.0f, 0.0f), unknown394(), unknown3f0(0),
+          unknown400(0.0f, 0.0f, 0.0f, 0.0f), unknown420(_mm_setzero_ps())
+    {
+        elements.resize(7);
+        unknown340 = Float4(2.0f, 45.0f, 0.1f, 1.5f);
+        unknown350 = Vector4(-0.000726061f, -0.00278472f, -0.2987f, 0.954343f);
+        unknown3a8 = 0.2f;
+        unknown3a0 = 0;
+        unknown3a4 = 0;
+        unknown400 = Float4A(0.815f, -0.045f, 0.0f, 1.0f);
+        unknown410[0] = 0;
+        unknown410[1] = 0;
+        unknown410[2] = 0;
+        unknown420 = _mm_setzero_ps();
+    }
+
+  private:
+    u8 unknown224[0xc];
+    Vec4 unknown230;            /* +0x230: zero from the constructor */
+    Frame016c1128 frames240[6]; /* +0x240 */
+    Vec4 unknown300[4];         /* +0x300: zero from the constructor */
+    Float4 unknown340;          /* +0x340: 2, 45, 0.1, 1.5 */
+    Vector4 unknown350;         /* +0x350: a turn */
+    Vec4 unknown360;            /* +0x360: VECTOR_W from the constructor */
+    Vec4 unknown370;            /* +0x370: VECTOR_W from the constructor */
+    Float4 unknown380;          /* +0x380: 1, 1, 1, 0 */
+    u8 unknown390[0x4];
+    int unknown394[3];          /* +0x394: zero from the constructor */
+    int unknown3a0;             /* +0x3a0 */
+    int unknown3a4;             /* +0x3a4 */
+    float unknown3a8;           /* +0x3a8: 0.2 */
+    Frame016c1128 frames3b0[2]; /* +0x3b0 */
+    int unknown3f0;             /* +0x3f0 */
+    Float4A unknown400;         /* +0x400: 0.815, -0.045, 0, 1 */
+    int unknown410[3];          /* +0x410 */
+    Vec4 unknown420;            /* +0x420: zero */
+};
+
+/* derived names: the member at +0x1370 of Object016c1640: a class over
+ * Object016d5d38 that adds no slot (its vtable the same constant, merged:
+ * FUN_0110cc00 stores 0x16d5d48 twice, 0x110ea70 and 0x110ed4a): five
+ * pointers cleared, a vector and a frame, two points from the unit's
+ * VECTOR_W, two factors and eight ints cleared, then the points set again
+ * and the two ints made 0 and 2 (Track016d5b90's form,
+ * tlg_game_object016c15c0.h) */
+class Track016d5d38 : public Object016d5d38 /* derived name */
+{
+  public:
+    Track016d5d38()
+        : unknown128(), unknown150(VECTOR_W.v),
+          unknown180(reinterpret_cast<const Float4A &>(VECTOR_W)),
+          unknown190(reinterpret_cast<const Float4A &>(VECTOR_W)), unknown1a0(6.0f),
+          unknown1a4(30.0f), unknown1a8()
+    {
+        unknown190 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown180 = unknown190;
+        unknown9c = 0;
+        unknowna0 = 2;
+    }
+
+  private:
+    void *unknown128[5];    /* +0x128: null from the constructor */
+    Vec4 unknown150;        /* +0x150: VECTOR_W */
+    Frame016c1128 frame160; /* +0x160 */
+    Float4A unknown180;     /* +0x180 */
+    Float4A unknown190;     /* +0x190 */
+    float unknown1a0;       /* +0x1a0: 6 */
+    float unknown1a4;       /* +0x1a4: 30 */
+    int unknown1a8[8];      /* +0x1a8: cleared */
 };
 
 /* derived names: the member at +0x1ac0 of Object016c1640, whose destructor
@@ -130,7 +413,18 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
 
   private:
-    u8 unknown1c0[0x100];
+    int unknown1c0[7]; /* +0x1c0: cleared */
+    u8 unknown1dc[0x4];
+    float tuning1e0[40]; /* +0x1e0: tuning values */
+    int unknown280;      /* +0x280 */
+    u8 unknown284[0xc];
+    Float4 unknown290;                        /* +0x290: 0, 1, 0, 0 */
+    float unknown2a0;                         /* +0x2a0: 60 */
+    int unknown2a4;                           /* +0x2a4: 3 */
+    float unknown2a8;                         /* +0x2a8: 0.6 */
+    float unknown2ac;                         /* +0x2ac: 1 */
+    float unknown2b0;                         /* +0x2b0: 1 */
+    int unknown2b4[3];                        /* +0x2b4: cleared */
     AtomicRef0045c470<Object016b9108> ref2c0; /* +0x2c0 */
     AtomicRef0045c470<Object016b9108> ref2c8; /* +0x2c8 */
     AtomicRef0045c470<Object016b9108> ref2d0; /* +0x2d0 */
@@ -138,10 +432,27 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> ref2e0; /* +0x2e0 */
     AtomicRef0045c470<Object016b9108> ref2e8; /* +0x2e8 */
     AtomicRef0045c470<Object016b9108> ref2f0; /* +0x2f0 */
-    u8 unknown2f8[0x24];
-    Name name31c; /* +0x31c */
-    Name name320; /* +0x320 */
-    u8 unknown324[0xf0];
+    int unknown2f8[3];                        /* +0x2f8: cleared */
+    float unknown304;                         /* +0x304: 7 */
+    float unknown308;                         /* +0x308: -14.5 */
+    float unknown30c;                         /* +0x30c: 1 */
+    int unknown310[3];                        /* +0x310: cleared */
+    Name name31c;                             /* +0x31c */
+    Name name320;                             /* +0x320 */
+    int unknown324[3];                        /* +0x324: cleared */
+    void *unknown330;                         /* +0x330 */
+    float unknown338;                         /* +0x338: 1 */
+    int unknown33c[4];                        /* +0x33c: cleared */
+    Float4A unknown350;                       /* +0x350: VECTOR_W */
+    Float4A unknown360;                       /* +0x360: VECTOR_W */
+    void *unknown370;                         /* +0x370 */
+    Float4A points380[7];                     /* +0x380: VECTOR_W each */
+    Float4 unknown3f0;                        /* +0x3f0: 0, 10, 1, 1 */
+    int unknown400;                           /* +0x400 */
+    float unknown404;                         /* +0x404: 0.5 */
+    int unknown408;                           /* +0x408: 1 */
+    float unknown40c;                         /* +0x40c: 0.2 */
+    float unknown410;                         /* +0x410: 2.5 */
     Name name414; /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
     bool done418; /* +0x418: false from the constructor */
     u8 unknown419[0x3];
@@ -156,22 +467,21 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     void *unknown448;                       /* +0x448: null from the constructor */
     void *unknown450;                       /* +0x450: null from the constructor */
     u8 unknown458[0x18];
-    Object016d5d08 member470; /* +0x470 */
-    u8 unknown620[0x8d0];
-    OwnedBlock05943280 blockef0; /* +0xef0 */
-    u8 unknownef8[0x10];
-    OwnedBlock05943280 blockf08; /* +0xf08 */
-    u8 unknownf10[0x30];
-    Object016d5cb0 trackf40;  /* +0xf40 */
-    Object016d5d38 track1370; /* +0x1370 */
-    u8 unknown1450[0xf0];
-    Track016d5d70 track1540;     /* +0x1540: destroyed by FUN_0141d720 */
-    Track016d5d70 track1670;     /* +0x1670: destroyed by FUN_0141d720 */
-    Track016d5dc0 track17a0;     /* +0x17a0: destroyed by FUN_0141d4f0 */
-    Track016d5dc0 track18d0;     /* +0x18d0: destroyed by FUN_0141d4f0 */
-    Rig0113d440 rig1a00;         /* +0x1a00 */
-    Rig0113d440 rig1a60;         /* +0x1a60 */
-    Command016c1640 command1ac0; /* +0x1ac0: destroyed by FUN_0112a9b0 */
+    Object016d5d08 member470;     /* +0x470 */
+    Gaze016c1640 gaze650;         /* +0x650 */
+    Array01343a80<int> valuesef0; /* +0xef0 */
+    Array01343a80<int> valuesf08; /* +0xf08 */
+    Vec4 unknownf20;              /* +0xf20: cleared */
+    Vec4 unknownf30;              /* +0xf30: VECTOR_W */
+    Track016d5cb0 trackf40;       /* +0xf40 */
+    Track016d5d38 track1370;      /* +0x1370 */
+    Track016d5d70 track1540;      /* +0x1540: destroyed by FUN_0141d720 */
+    Track016d5d70 track1670;      /* +0x1670: destroyed by FUN_0141d720 */
+    Track016d5dc0 track17a0;      /* +0x17a0: destroyed by FUN_0141d4f0 */
+    Track016d5dc0 track18d0;      /* +0x18d0: destroyed by FUN_0141d4f0 */
+    Rig0113d440 rig1a00;          /* +0x1a00 */
+    Rig0113d440 rig1a60;          /* +0x1a60 */
+    Command016c1640 command1ac0;  /* +0x1ac0: destroyed by FUN_0112a9b0 */
 };
 
 #endif

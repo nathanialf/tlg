@@ -58,4 +58,16 @@ class Object00f0e560 : public Object013cd310 /* derived name */
     Object00f0e560 *next18;  /* +0x18 */
 };
 
+/* derived names: the class whose vtable is at 0x16d3650
+ * (config/vtables.derived.base.txt, stored by FUN_00ebbba0), derived from
+ * Object00f0e560 and adding nothing to its destructor: its destructor
+ * (FUN_013cd2a0, slot 0) and its deleting one (FUN_013cd2e0, slot 1) are
+ * Object00f0e560's byte for byte, the base's vtable stored first (its own
+ * store dead). */
+class Object016d3650 : public Object00f0e560 /* derived name */
+{
+  public:
+    virtual ~Object016d3650();
+};
+
 #endif

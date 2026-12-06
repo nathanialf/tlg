@@ -46,6 +46,9 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
 {
   public:
     virtual ~Object016b1e98();
+    /* its fourteen script functions registered, then its links made
+     * (FUN_00a44ab0, leaf_00a44ab0.cpp; called by FUN_001db8b0) */
+    void setUp(); /* derived name */
 
   private:
     u32 unknown98;         /* +0x98 */
@@ -65,7 +68,9 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
     Table016b1e98 table1e8;                                   /* +0x1e8 */
     Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
     Array01343a80<Ref00503fb0<Item016b1e98>> items220;        /* +0x220 */
-    Ref00503fb0<Object016b9108> held238;                      /* +0x238 */
+    /* +0x238: the links setUp makes, set by compare-and-swap and linked by
+     * reference (FUN_00c633b0) */
+    AtomicRef0045c470<Object016b9108> held238;
     Array01343a80<Ref00503fb0<Object016b9108>> references240; /* +0x240 */
     Array01343a80<Ref00503fb0<Object016b9108>> references258; /* +0x258 */
     Array01343a80<Ref00503fb0<Object016b9108>> references270; /* +0x270 */

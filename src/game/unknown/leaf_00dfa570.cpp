@@ -69,8 +69,6 @@ void FUN_00bdae10(Object016b7840 *texture, Asset00dfa570 *asset); /* derived nam
  * the default image and no data takes the renderer's default texture
  * (format 0x57) and gives the default image its size; any other is loaded
  * into a new texture (called by FUN_00df9f50) */
-// NONMATCHING: equal single-unit, refused by the gate's layout (land1001): 4 bytes differ in the module, where
-// Object016b7670's constructor is inlined (+0x79 of it not the base's).
 Shared00901550 *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
 {
     if (!asset)

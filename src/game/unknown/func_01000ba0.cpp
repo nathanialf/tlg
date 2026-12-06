@@ -11,6 +11,8 @@
 #include "tlg_game_axes01000aa0.h"
 #include "tlg_game_object013eb8d0.h"
 #include "tlg_game_object016d4e10.h"
+#include "tlg_game_fadeslot00ff5c30.h"
+#include "tlg_libc.h"
 
 /* derived names: FUN_01000ba0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -324,4 +326,41 @@ Object016c03f8::Object016c03f8(const Name &name)
     registry = 0;
     unknown258 = 0;
     unknown260 = 0;
+}
+
+/* derived name: the span FUN_00ff5f20 reads, from the vector at +0x10 to the
+ * one at +0x20 */
+struct Span00ff5f20 { /* derived name */
+    u8 unknown0[0x10];
+    Float4 unknown10; /* +0x10 */
+    Float4 unknown20; /* +0x20 */
+};
+
+/* derived name: a condition of the family of leaf_00ff5c30.cpp's (0xff5f20,
+ * beside them): the span's direction (end minus start, the end's w) looked up
+ * through FUN_0134b990 in the target's field at +0x10, its length normalized
+ * out (0 below the squared epsilon), and its cosine with this file's VECTOR_Y
+ * tested, as an absolute value, against the cosine of 45 degrees (a static
+ * of the function, through _FSin on first use). The object and the third
+ * argument are not read. The static goes through the cos overload: cosf of
+ * the constant folds to 0x3f3504f3 at compile time. */
+// NONMATCHING: 69/75, 332 bytes as the base: the squared length is rewritten (xx + zz) + yy by the MachineCombiner
+// where the base keeps (yy + xx) + zz (cookbook 3265: the sum's first use is the load-folded compare). With
+// 1.0f / sqrtf computed before the test, as 3265's form, the sum is the base's but the division stays a vdivss of the
+// sqrt estimate (357 bytes: the sqrt and the divide in different blocks); lead: a form whose estimate is the sum's
+// first use with the divide folded into it (round 1021S)
+int FUN_00ff5f20(Object00ff5c30 *, const Span00ff5f20 *span, void *,
+                 Target00ff5c30 *target) /* derived name */
+{
+    const Float4 delta(span->unknown20.x - span->unknown10.x, span->unknown20.y - span->unknown10.y,
+                       span->unknown20.z - span->unknown10.z, span->unknown20.w);
+    const Float4 &found = lookup(target, delta);
+    const float lengthSquared = found.x * found.x + found.y * found.y + found.z * found.z;
+    float inverse = 0.0f;
+    if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
+        inverse = 1.0f / sqrtf(lengthSquared);
+    const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+    const float cosine = (found.x * up.x + found.y * up.y + found.z * up.z) * inverse;
+    static const float D_5acf840 = cos(0.7853982f);
+    return fabsf(cosine) <= D_5acf840;
 }
