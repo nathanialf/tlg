@@ -486,6 +486,15 @@ template <class T> class AtomicRef0045c470 /* derived name */
     Counted00c14bc0 *object;
 };
 
+/* a counted reference emptied, AtomicRef0045c470::clear's body defined out
+ * of line (func_00c14bc0.cpp) as raiseReference is: the link inlines it at
+ * every call and the executable keeps no copy of it. FUN_00f501f0 shows
+ * it: its four `flag ? update : empty` sites (0xf5040a to 0xf506c5) are one
+ * loop of four unrolled by its unit, which the unroller takes only while
+ * the emptying is a call there (the loop is 63 instructions with clear()
+ * in line, against the 39 that four copies within 150 allow; round 914C) */
+void clearReference(AtomicRef0045c470<Object016b9108> &reference); /* derived name */
+
 /* derived names: a new object of the type at 0x57c9b08 (its registration
  * names it "DebugGeometry", 0x1bd741) made by FUN_00cbc5a0 with an empty
  * name, given to `parent` as a child (its slot 5, `call [rax+0x28]`; the
@@ -499,9 +508,9 @@ int FUN_002054d0(AtomicRef0045c470<Object016b9108> *slot, Object016b9108 *parent
                  int flag); /* derived name */
 
 /* two values exchanged through a copy of the first (0x1391cd0 over two
- * references another thread may replace; inlined at 0xa055f0 over two
- * members, both addresses formed first: `lea rdx, [rdi+0x10]; lea r15,
- * [rdi+0x20]`) */
+ * references another thread may replace; 0xa055f0 has the three statements
+ * written out over two members, leaf_00a055f0.cpp: the second's address is
+ * formed after the copy there, before it through this function) */
 template <class T> inline void exchange(T &first, T &second) /* derived name */
 {
     T held(first);

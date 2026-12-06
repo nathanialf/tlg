@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_log.h"
 #include "tlg_game_markerevent00ad3090.h"
 #include "tlg_game_mutex.h"
@@ -40,6 +41,8 @@ struct Part057d4a68_348 { /* derived name */
 struct Part057d4a68_340 { /* derived name */
     u8 unknown0[0x24];
     Name unknown24; /* +0x24 */
+    u8 unknown28[0xac];
+    float unknownd4; /* +0xd4: FUN_00ad2770 acts above 1.5 */
 };
 
 struct Component057d4a68;
@@ -110,7 +113,9 @@ struct Part057d4a68_388 { /* derived name */
 
 struct Component057d4a68 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x4c];
+    u8 unknown8c[0x34];
+    Skeleton0148a5e0 skeleton; /* +0xc0: the model whose joints FUN_00ad2770 finds by name */
+    u8 unknownc8[0x10];
     Array05943280<Name> namesd8; /* +0xd8: 0xad06d0 adds the event's second name */
     u8 unknownf0[0x250];
     Part057d4a68_340 *part340; /* +0x340 */
@@ -141,7 +146,9 @@ struct Component057d4a68 : Component00503fb0 /* derived name */
     u8 unknown484[0x3];
     bool pickup;   /* derived name: +0x487, the s_Pickup events */
     u8 unknown488; /* +0x488: cleared by FUN_00acfd10 */
-    u8 unknown489[0x1b];
+    u8 unknown489[0xb];
+    u8 unknown494; /* +0x494: FUN_00ad2770 acts when it is set */
+    u8 unknown495[0xf];
     /* +0x4a4: a time, the clock plus 25 less up to 14.99 at random
      * (FUN_00acee30; FUN_00ac0160 stores the same at its owner's +0x4a4) */
     float unknown4a4;
@@ -390,7 +397,9 @@ struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x18];
     Component057d4a68 **components18; /* +0x18: the components (FUN_00ad0280) */
     int count20;                      /* +0x20: their count */
-    u8 unknown24[0x20];
+    u8 unknown24[0x1d];
+    u8 unknown41; /* +0x41: FUN_00ad2770 does nothing when it is set */
+    u8 unknown42[0x2];
     float unknown44; /* +0x44 */
     u8 unknown48[0x8];
     Member057c9390_38_900_50 *unknown50; /* +0x50 */
@@ -399,6 +408,10 @@ struct Member057c9390_38_900 { /* derived name */
     float unknownd4; /* +0xd4: the time at +0x44 when the name was released */
     u8 unknownd8[0x10];
     Name namee8; /* +0xe8: a component's name (FUN_00ad1cc0) */
+    u8 unknownec[0x89];
+    u8 unknown175; /* +0x175: clear for FUN_00ad2770 to act */
+    u8 unknown176[0x70];
+    u8 unknown1e6; /* +0x1e6: the same */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -444,10 +457,36 @@ struct ScriptFunctions05938c40 { /* derived name */
     }
 };
 
+/* the world (+0x108 of the game), as far as its readers go
+ * (tlg_game_object01388080.h's World05938c40): a thread that is not the
+ * writer at +0x248 takes a reader's place in the count at +0x23c and gives
+ * it back with an atomic decrement */
+struct World00ad2770 { /* derived name */
+
+    void lockRead() /* derived name */
+    {
+        if (scePthreadSelf() != writer)
+            FUN_01331c10(&readers);
+    }
+
+    void unlockRead() /* derived name */
+    {
+        if (scePthreadSelf() != writer)
+            __sync_fetch_and_sub(&readers.count, 1);
+    }
+
+    u8 unknown0[0x23c];
+    ReadLock01331c10 readers; /* +0x23c */
+    u8 unknown240[0x8];
+    pthread_t writer; /* +0x248 */
+};
+
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x40];
     ScriptFunctions05938c40 *functions; /* +0x40 */
-    u8 unknown48[0xf20];
+    u8 unknown48[0xc0];
+    World00ad2770 *world; /* +0x108 */
+    u8 unknown110[0xe58];
     Member05938c40_f68 *unknownf68; /* +0xf68 */
 };
 
@@ -838,6 +877,14 @@ extern const char D_15a825f[9];
  * (FUN_00ad3090 makes them, 0xad3409 to 0xad354e) */
 static Name D_582c754(D_15a8240, false);
 static Name D_582c758(D_15a8247, false);
+
+/* the joints FUN_00ad2770 finds, "jt_Hand_Rt" and "jt_ArmLow_Rt"
+ * (FUN_00ad3090 makes them here, 0xad3479 and 0xad34b1) */
+extern const char D_15cb026[11];
+extern const char D_15cb031[13];
+static Name D_582c7ac(D_15cb026, false);
+static Name D_582c7b0(D_15cb031, false);
+
 static Name D_582c75c(D_15a8255, false);
 static Name D_582c760(D_15a825f, false);
 
@@ -988,6 +1035,11 @@ void FUN_00ad2df0(MarkerEvent00ad3090 *event); /* derived name */
 
 static Name D_582c770(D_15a813c, false);
 
+/* "S_attach_hand_boy_leg_MK", handed on by FUN_00ad2770 (FUN_00ad3090 makes
+ * it after the name at 0x582c7b4, 0xad3249) */
+extern const char D_15a8176[25];
+static Name D_582c7bc(D_15a8176, false);
+
 extern const char D_15a8205[24];
 extern const char D_15a821d[17];
 extern const char D_15a822e[18];
@@ -997,6 +1049,11 @@ extern const char D_15a822e[18];
 static Name D_582c774(D_15a8205, false);
 static Name D_582c778(D_15a821d, false);
 static Name D_582c77c(D_15a822e, false);
+
+/* "s_CaptureDown1", the part's name FUN_00ad2770 acts for (FUN_00ad3090
+ * makes it at 0xad36a9) */
+extern const char D_15a82dd[15];
+static Name D_582c7b8(D_15a82dd, false);
 
 MarkerHandlerEntry00ad3090 D_582c7c0[] = {
     {Name(D_15a8341, false), FUN_00ace1a0},
@@ -1174,6 +1231,85 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
             case 10:
                 FUN_00ad4580(&D_582c770, &name, &D_582c77c);
                 break;
+            }
+        }
+    }
+}
+
+struct Object004ba970; /* leaf_004ba970.cpp */
+class Node00c59ef0;    /* leaf_00c59ef0.cpp */
+
+bool FUN_004ba970(const Object004ba970 *self); /* derived name */
+void FUN_00c59ef0(Node00c59ef0 *node);         /* derived name */
+/* derived name: a point of the component (three floats of it summed with
+ * the vector at 0x57d5240; not traced further) */
+void FUN_004553c0(Float4 *point, Component057d4a68 *component, int unknown);
+/* derived name: the distance from the point to the segment from `from` to
+ * `to`, the nearest point of it written to `nearest` */
+float FUN_002a4840(const Float4 *point, const Float4 *from, const Float4 *to, Float4 *nearest);
+
+/* the model's joint of the name, null without the model or the joint */
+static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
+                                        const Name &name) /* derived name */
+{
+    if (!skeleton.model)
+        return 0;
+    const s16 index = skeleton.jointIndex(name);
+    if (index < 0)
+        return 0;
+    return skeleton.model->joints.at(index);
+}
+
+/* a component in a down capture volume whose part is of the name at
+ * 0x582c7b8: its right hand's and lower arm's joints are updated under the
+ * world's read lock, and when the component's point is within 0.2 of the
+ * segment between them, the record's holder is not escaping, the byte at
+ * +0x494 is set, the record's bytes at +0x175 and +0x1e6 are clear and the
+ * part's float at +0xd4 is above 1.5, the event at 0x582c770 is handed on
+ * with the name at 0x582c7bc and the component leaves the down volume. The
+ * record's byte at +0x41 stops all of it. */
+// NONMATCHING: FUN_00ad2770: 1087 bytes against 1099 (mini with func_00503fb0.cpp, leaf_00c831d0.cpp and
+// joints.cpp; round 908E, 1 compile), the frame, the locks, the calls and the tail the base's. Three residuals:
+// (1) the record's byte at +0x41 is read into al and tested (`mov al, [rax+0x41]; test al, al`, 0xad27ae) where
+// this build compares it in memory; (2) after the first joint's lookup the base tests the model again on the
+// paths that went through a search loop (`test r8, r8` at 0xad2963; the empty bucket and the zero count jump past
+// it to 0xad296c) and reads the model's +0x478 again, where this build keeps +0x478 in r8d over both lookups and
+// has no second test: at the link the two lookups' loads were not merged before the last JumpThreading in the
+// base (lead: what stands between them at the unit stage, a helper of another shape or a member's own lookup);
+// (3) the two Float4 locals are the other way round in the frame (the point at -0x50, the nearest at -0x40).
+void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event && !D_57c9390->unknown38->unknown900->unknown41) {
+        Name &name = event->unknown10;
+        if (Component00503fb0 *found = markerComponentOf(name)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            if ((component->captureVolumes & 4) && component->part340->unknown24 == D_582c7b8) {
+                Joint0148a5e0 *hand = jointNamed(component->skeleton, D_582c7ac);
+                Joint0148a5e0 *arm = jointNamed(component->skeleton, D_582c7b0);
+                if (hand && arm) {
+                    D_5938c40->world->lockRead();
+                    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(hand));
+                    D_5938c40->world->unlockRead();
+                    D_5938c40->world->lockRead();
+                    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(arm));
+                    D_5938c40->world->unlockRead();
+                    if (Holder057c9390_5b8 *holder =
+                            D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+                        Float4 point;
+                        FUN_004553c0(&point, component, 1);
+                        Float4 nearest;
+                        if (FUN_002a4840(&point, &hand->position, &arm->position, &nearest) <=
+                                0.2f &&
+                            !FUN_004ba970(reinterpret_cast<const Object004ba970 *>(holder)) &&
+                            component->unknown494 &&
+                            !D_57c9390->unknown38->unknown900->unknown175 &&
+                            !D_57c9390->unknown38->unknown900->unknown1e6 &&
+                            component->part340->unknownd4 > 1.5f) {
+                            FUN_00ad4580(&D_582c770, &name, &D_582c7bc);
+                            component->captureVolumes &= ~4;
+                        }
+                    }
+                }
             }
         }
     }

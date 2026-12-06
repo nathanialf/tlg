@@ -1,19 +1,207 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_settings05a8e0e0.h"
 #include "tlg_types.h"
 
-/* derived names: an object with a lock word at +0x18 (sndxSpinLock's) */
+/* derived names: a block of a stream's ring, 40 bytes */
+struct Block00f01cb0 { /* derived name */
+    u8 unknown0[0x10];
+    u8 *data;      /* +0x10 */
+    u64 size;      /* +0x18 */
+    u64 unknown20; /* +0x20 */
+};
+
+/* derived names: an entry of a stream's ring of requests (FUN_00f01a70's
+ * Request00f01a70), 32 bytes: how many times it is to be played and its size */
+struct Request00f01cb0 { /* derived name */
+    u8 repeats;          /* +0x0 */
+    u64 size;            /* +0x8 */
+    u64 unknown10;       /* +0x10 */
+    void *unknown18;     /* +0x18 */
+};
+
+/* derived names: an entry of a stream's second ring, 48 bytes */
+struct Mark00f01930 { /* derived name */
+    u8 unknown0[0x18];
+    u64 unknown18; /* +0x18 */
+    u8 unknown20[0x10];
+};
+
+/* derived names: a stream with a lock word at +0x18 (sndxSpinLock's): a ring
+ * of blocks written at one place and read at another, and a ring of
+ * requests */
 struct Object00f00860 { /* derived name */
     u8 unknown0[0x18];
     s32 lock; /* +0x18 */
-    u8 unknown1c[0x54];
-    u64 queued;   /* +0x70 */
-    u64 capacity; /* +0x78 */
-    u8 unknown80[0x38];
-    u8 active; /* +0xb8 */
+    u8 unknown1c[0x1c];
+    u8 written; /* +0x38: set once bytes have been written */
+    u8 unknown39[0xf];
+    u64 unknown48;         /* +0x48 */
+    Block00f01cb0 *blocks; /* +0x50 */
+    u8 blockCount;         /* +0x58 */
+    u8 writeBlock;         /* +0x59 */
+    u8 readBlock;          /* +0x5a */
+    u8 unknown5b[0x5];
+    u64 writeOffset; /* +0x60: in the block written */
+    u64 readOffset;  /* +0x68: in the block read */
+    u64 queued;      /* +0x70 */
+    u64 capacity;    /* +0x78 */
+    u8 unknown80[0x18];
+    u64 limit;                 /* +0x98: the most it queues */
+    Request00f01cb0 *requests; /* +0xa0 */
+    u8 requestCount;           /* +0xa8 */
+    u8 requestPlayed;          /* +0xa9: the times the request read has been played */
+    u8 unknownaa;
+    u8 requestRead;      /* +0xab: the request read */
+    u32 requestOffset;   /* +0xac: the place in the request read */
+    Mark00f01930 *marks; /* +0xb0 */
+    u8 active;           /* +0xb8 */
+    u8 unknownb9[0x2];
+    u8 mark; /* +0xbb: the mark FUN_00f01930 compares */
+    u8 unknownbc[0x4];
+    u64 unknownc0; /* +0xc0 */
+
+    /* derived name: the request read, when there is one */
+    Request00f01cb0 *request() /* derived name */
+    {
+        return requestCount ? &requests[requestRead] : 0;
+    }
 };
 
 int FUN_00f01270(Object00f00860 *object); /* derived name; 0xf01270, not traced */
+
+/* derived name: the smaller of two counts */
+static inline u32 smaller(u32 a, u32 b)
+{
+    return a < b ? a : b;
+}
+
+/* derived name: the stream's read place moved `count` bytes through its
+ * blocks */
+static inline void advanceRead(Object00f00860 *object, u32 count) /* derived name */
+{
+    if (!count)
+        return;
+    const Block00f01cb0 *blocks = object->blocks;
+    u64 offset = object->readOffset;
+    for (u32 done = 0; done < count;) {
+        const u64 size = blocks[object->readBlock].size;
+        const u32 step = smaller(count - done, size - offset);
+        offset += step;
+        if (size <= offset) {
+            offset = 0;
+            object->readBlock = (object->readBlock + 1) % object->blockCount;
+        }
+        done += step;
+    }
+    object->readOffset = offset;
+}
+
+/* derived name: the stream's place in its requests moved `count` bytes: a
+ * request played its number of times is left */
+static inline void advanceRequests(Object00f00860 *object, u64 count) /* derived name */
+{
+    if (!object->requestCount || !count)
+        return;
+    const Settings05a8e0e0 *settings = D_5a8e0e0;
+    for (u64 done = 0; done < count;) {
+        Request00f01cb0 *request = object->request();
+        if (!request)
+            break;
+        const u64 size = request->size;
+        const u32 step = smaller(count - done, size - object->requestOffset);
+        object->requestOffset += step;
+        if (size <= object->requestOffset) {
+            object->requestOffset = 0;
+            if (request->repeats <= ++object->requestPlayed) {
+                object->requestPlayed = 0;
+                object->requestRead = (object->requestRead + 1) % settings->ringSize;
+                --object->requestCount;
+            }
+        }
+        done += step;
+    }
+}
+
+/* derived name: the stream's write place moved `count` bytes through its
+ * blocks */
+static inline void advanceWrite(Object00f00860 *object, u32 count) /* derived name */
+{
+    if (!count)
+        return;
+    const Block00f01cb0 *blocks = object->blocks;
+    u64 offset = object->writeOffset;
+    for (u64 done = 0; done < count;) {
+        const u64 size = blocks[object->writeBlock].size;
+        const u32 step = smaller(count - done, size - offset);
+        offset += step;
+        if (size <= offset) {
+            offset = 0;
+            object->writeBlock = (object->writeBlock + 1) % object->blockCount;
+        }
+        done += step;
+    }
+    object->writeOffset = offset;
+}
+
+/* derived name: up to `count` bytes written to the stream, as far as its
+ * limit leaves room: the write place moved through the blocks; a block
+ * written up to its margin when the mark read ends there is closed early
+ * (its size cut to the place written, the next block taken) or opened again */
+// NONMATCHING: 319 bytes for 318, blocks, order and the tail equal; one allocation class in the
+// blocks' loop: the base keeps the bytes left in rbx, the block's size in r15, the place in r14
+// and the step in rbx (`mov ebx, esi`), the build rsi, r12, r15 and r14 (`mov r14d, ebx`, the
+// byte). Five compiles; not chased
+void FUN_00f01930(Object00f00860 *object, u64 count) /* derived name */
+{
+    if (!count)
+        return;
+    object->written = 1;
+    const u64 taken = smaller(count, object->limit - object->queued);
+    advanceWrite(object, taken);
+    const u64 queued = object->queued;
+    const u8 index = object->writeBlock;
+    Block00f01cb0 *block = &object->blocks[index];
+    if (D_5a8e0e0->unknown198) {
+        const u64 margin = object->unknown48;
+        const u64 offset = object->writeOffset;
+        const u64 size = block->size;
+        const u64 limit = object->limit;
+        if (offset == size - margin &&
+            object->unknownc0 + taken == object->marks[object->mark].unknown18) {
+            if (size == block->unknown20) {
+                block->size = offset;
+                object->limit = limit - margin;
+                object->writeBlock = (index + 1) % object->blockCount;
+                object->writeOffset = 0;
+            } else {
+                block->size = block->unknown20;
+                object->limit = limit + margin;
+            }
+        }
+    }
+    object->queued = queued + taken;
+    object->capacity += taken;
+}
+
+/* derived name: up to `count` bytes read off the stream's capacity: the
+ * read place moved through the blocks, then through the requests; the bytes
+ * read */
+// NONMATCHING: 327 bytes for 327, two classes. (1) The requests' guard: the base tests the
+// request count, then the bytes, then loads the settings pointer in the loop's preheader; the
+// build tests the bytes first (`and i1 count, requests` after instcombine). With the two tests
+// apart and the pointer read in the loop the tests are in the base's order and the load stays
+// in the loop (not hoisted with the pointer external, nor as a static of the unit: measured).
+// (2) The blocks' loop ends `cmp count, done; ja` in the base, `cmp done, count; jb` here
+// (r14 for the block's size in the base, rbp here). Six compiles
+u32 FUN_00f01cb0(Object00f00860 *object, u64 count) /* derived name */
+{
+    const u64 taken = smaller(count, object->capacity);
+    advanceRead(object, taken);
+    object->capacity -= taken;
+    advanceRequests(object, taken);
+    return taken;
+}
 
 /* derived name: FUN_00f01270's result on the object under its lock; -7
  * without an object */
@@ -65,14 +253,6 @@ int FUN_00f00ae0(Object00f00860 *object, u64 *value) /* derived name */
     if (value)
         *value = state.unknown10;
     return 0;
-}
-
-void FUN_00f01cb0(Object00f00860 *object, u64 room); /* derived name; not traced */
-
-/* derived name: the smaller of two counts */
-static inline u32 smaller(u32 a, u32 b)
-{
-    return a < b ? a : b;
 }
 
 /* derived name: up to `count` taken off what the object has queued, under

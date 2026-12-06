@@ -31,12 +31,19 @@ struct External00efbf40 { /* derived name */
  * at 0xed838f, then reads its +0x20), held by a count of users at +0x14 and
  * read under a count of readers at +0x18 */
 struct Object00efb0a0 { /* derived name */
-    u8 unknown0[0x10];
+    /* +0x0: a second resource's entry (FUN_00f0d490 reads its state as the
+     * handle's) */
+    const Entry05a8e0d8 *unknown0;
+    /* +0x8: the resource's entry; its id is the handle the reports of
+     * sndx_variable.c name */
+    const Entry05a8e0d8 *handle;
     u8 hasRequests; /* +0x10: FUN_00efbf40 asks it for a request only when set */
     u8 unknown11[0x3];
     s32 users;   /* +0x14: sndxObjectAcquire's */
     s32 readers; /* +0x18: sndxReadLock's */
-    u8 unknown1c[0x34];
+    u8 unknown1c[0x4];
+    s64 base; /* +0x20: what a place in the resource is counted from */
+    u8 unknown28[0x28];
     s32 *requests;    /* +0x50: each request's place, an offset from its own slot (0: none) */
     u32 requestCount; /* +0x58 */
     u8 unknown5c[0x5c];
@@ -46,7 +53,15 @@ struct Object00efb0a0 { /* derived name */
     u32 groupNameCount[2];       /* +0xc8 */
     Item00efac60 *groupItems[2]; /* +0xd0 */
     s32 groupItemCount[2];       /* +0xe0 */
-    u8 unknowne8[0x40];
+    u8 unknowne8[0x8];
+    /* its crossfades in two groups, as its items: each group's names and its
+     * crossfades' places in the order of their keys, each an offset from its
+     * own slot (0: none) */
+    void *xfadeNames[2];   /* +0xf0 */
+    u32 xfadeNameCount[2]; /* +0x100 */
+    s32 *xfades[2];        /* +0x108 */
+    s32 xfadeCount[2];     /* +0x118 */
+    u8 unknown120[0x8];
     External00efbf40 *externals; /* +0x128: the requests it takes from other resources */
     u32 externalCount;           /* +0x130 */
 };
@@ -149,6 +164,24 @@ inline void sndxObjectRelease(Object00efb0a0 *object) /* derived name */
 {
     if (object)
         sndxReadUnlock(&object->users);
+}
+
+/* derived name: the item of the object's group with the key */
+static inline Item00efac60 *itemByKey(Object00efb0a0 *object, u32 group, u32 key) /* derived name */
+{
+    int high = object->groupItemCount[group] - 1;
+    int low = 0;
+    while (low <= high) {
+        const int middle = (low + high) >> 1;
+        Item00efac60 *item = &object->groupItems[group][middle];
+        if (item->key > key)
+            high = middle - 1;
+        else if (item->key < key)
+            low = middle + 1;
+        else
+            return item;
+    }
+    return 0;
 }
 
 #endif

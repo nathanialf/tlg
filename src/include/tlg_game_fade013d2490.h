@@ -9,6 +9,8 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object013cfb60.h"
+#include "tlg_game_object01476130.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_rotation.h"
 
@@ -153,9 +155,23 @@ class FadeListener013d4610 /* derived name */
     virtual void slot0();
     virtual void slot1();
     virtual void slot2(void *source); /* derived name */
-    virtual void slot3();
-    virtual void slot4();
+    virtual void slot3(void *source); /* derived name: the listener comes into use (FUN_00f507f0) */
+    virtual void
+    slot4(void *source); /* derived name: the listener goes out of use (FUN_00f501f0) */
     virtual void slot5(void *source); /* derived name */
+    virtual void slot6();
+    /* slot 7: slot 8's twin for the other fading state (FUN_00f501f0: `call
+     * [rax+0x38]`) */
+    virtual int slot7(void *source, float unknown10); /* derived name */
+    /* slot 8: the references of the model to update, one bit each, given the
+     * entry's float (FUN_00f507f0: `call [rax+0x40]`) */
+    virtual int slot8(void *source, float unknown10); /* derived name */
+    /* slots 9 and 10: the lengths of the entry's float's rise and fall, zero
+     * for at once (FUN_00f501f0: `call [rax+0x48]`, `call [rax+0x50]`) */
+    virtual float slot9();  /* derived name */
+    virtual float slot10(); /* derived name */
+    /* slot 11: nonzero while the listener holds the fade (`call [rax+0x58]`) */
+    virtual int slot11(); /* derived name */
 };
 
 /* derived name: an entry of 24 bytes of the model's listeners, the listener
@@ -163,7 +179,9 @@ class FadeListener013d4610 /* derived name */
 struct FadeListenerEntry013d4610 { /* derived name */
     u8 unknown0[0x8];
     FadeListener013d4610 *listener; /* +0x8 */
-    u8 unknown10[0x8];
+    float
+        unknown10; /* +0x10: the listener's level, 0 to 1 (FUN_00f501f0); handed to its slots 7 and 8 */
+    u8 unknown14[0x4];
 };
 
 struct FadeState013e8d20; /* derived name (tlg_game_foot013e8d20.h) */
@@ -186,9 +204,17 @@ struct FadeModel013d4610 { /* derived name */
     u32 unknown1e4[3];
     u8 unknown1f0[0x210 - 0x1f0];
     FadeState013e8d20 *state; /* +0x210: the feet's velocities (FUN_013e8d20) and contacts */
-    u8 unknown218[0x290 - 0x218];
+    u8 unknown218[0x258 - 0x218];
+    Object013cfb60 *unknown258; /* +0x258: the object whose references the fading states update */
+    Object01476130
+        *unknown260; /* +0x260: the object the fading states of leaf_012123a0.cpp update */
+    /* +0x268: the four references the fading states hand to that object's
+     * first four setters, one per bit of the flags at +0x2a8 */
+    AtomicRef0045c470<Object016b9108> unknown268[4];
+    u8 unknown288[0x8];
     Array05943280<FadeListenerEntry013d4610> listeners; /* +0x290 */
-    u8 unknown2a8[0x2f0 - 0x290 - sizeof(Array05943280<FadeListenerEntry013d4610>)];
+    int flags2a8; /* +0x2a8: the references to update, the listeners' slot 8 results */
+    u8 unknown2ac[0x2f0 - 0x2ac];
     FadeSource00f6b880 *source; /* +0x2f0 */
 };
 

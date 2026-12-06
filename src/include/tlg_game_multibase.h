@@ -5,13 +5,14 @@
 #define TLG_GAME_MULTIBASE_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 
 /* derived names: the pool FUN_00b3d280 hands the object at +0x20 of
- * Class16cc478 to (FUN_00952eb0: the counted references of its lists from
+ * Object013752a0 to (FUN_00952eb0: the counted references of its lists from
  * +0x38 released, their nodes put on the free list at +0x2040) */
 struct Object00952eb0;
 void FUN_00952eb0(Object00952eb0 *pool);
@@ -24,8 +25,8 @@ struct Pair00b3d280 {
     void *unknown8; /* +0x8 */
 };
 
-/* The class whose vtable is at 0x16cc478 (stored by FUN_009232e0,
- * FUN_013755d0 and FUN_01375710): secondary vtables at offsets 0x10, 0x28,
+/* The bases of the classes whose vtables are at 0x16cc5b8 and 0x16cc478
+ * (the latter stored by FUN_009232e0, FUN_013755d0 and FUN_01375710): secondary vtables at offsets 0x10, 0x28,
  * 0x30, 0x38 and 0x40 (their offsets to top). The base at +0x30 has five
  * slots, all overridden: FUN_01376650 (thunk 0x1374770), the getters
  * FUN_0137b9e0 and FUN_0137b9f0 (thunks 0x1374780, 0x1374790), FUN_01376350
@@ -66,6 +67,10 @@ class Class16cc478Base10 /* derived name */
 {
   public:
     virtual int FUN_01374700() = 0; /* derived name, after its thunk */
+    /* Slots 1 and 2: pure in the class at 0x16cc5b8, FUN_0137bfe0 and
+     * FUN_0137bff0 in the one at 0x16cc478. */
+    virtual void slot1() = 0; /* derived name; not traced */
+    virtual void slot2() = 0; /* derived name; not traced */
 
     Class16cc478Member18 *member8; /* +0x8 */
     Object00952eb0 *unknown10;     /* +0x10 (+0x20 of the class), derived name */
@@ -90,12 +95,12 @@ class Class16cc478Base30 /* derived name */
     virtual int FUN_01376380() const = 0; /* derived name */
 };
 
-/* At +0x38: two slots, the thunks 0x13747e0 (of FUN_01375860, slot 3 of
- * the primary vtable) and 0xb3d2d0 (of FUN_00b3d280, slot 4, its body
- * inlined). */
+/* At +0x38: two slots, a thunk and 0xb3d2d0, the thunk of FUN_00b3d280
+ * (slot 4 of both primary vtables), its body inlined. */
 class Class16cc478Base38 /* derived name */
 {
   public:
+    /* Slot 0: the thunks 0x13747f0 and 0x13747e0 in the two classes. */
     virtual void slot0() = 0;        /* derived name; not traced */
     virtual void FUN_00b3d280() = 0; /* derived name */
 };
@@ -107,7 +112,18 @@ class Class16cc478Base40 /* derived name */
     virtual void FUN_00b3d480() = 0; /* derived name; parameters not traced */
 };
 
-class Class16cc478 /* derived name */
+/* The class whose vtable is at 0x16cc5b8 (config/vtables.derived.base.txt's
+ * Object016cc5b8; stored by FUN_009232e0 and by its destructor 0x13752a0,
+ * whose row names it, D15: the class is named for the row until the row
+ * is): the six bases above, nine slots of its own vtable (slot 3
+ * FUN_01375590, slot 6 pure, slots 7 and 8 the overriders of the base at
+ * +0x30's last two), the fields the two read and an array of counted
+ * references at +0x390 (its destructor takes each out by compare-and-swap,
+ * 0x1375360, then tears the array down, `call 0x134f620`; the class
+ * below's drops them the plain way first). What it is built on (a second
+ * set of vptrs stored at 0x1375449, the members below +0x390) is not
+ * traced. */
+class Object013752a0 /* derived name */
     : public Class16cc478Base0,
       public Class16cc478Base10,
       public Class16cc478Base28,
@@ -116,16 +132,13 @@ class Class16cc478 /* derived name */
       public Class16cc478Base40
 {
   public:
-    virtual ~Class16cc478();
-    /* Slot 6, FUN_01376230, the first of the class's own slots. */
-    virtual void FUN_01376230(); /* derived name; parameters not traced */
+    virtual ~Object013752a0();
+    /* Slot 6, pure here; FUN_01376230 in the class below. */
+    virtual void FUN_01376230() = 0; /* derived name; parameters not traced */
 
-    int FUN_0137b9e0() const;
-    int FUN_0137b9f0() const;
     int FUN_01376350() const;
     int FUN_01376380() const;
-    int FUN_01374700();  /* slot 13, FUN_0137ba00 */
-    void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38 */
+    void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38, in both vtables */
 
     int unknown48; /* +0x48: -1 after FUN_00b3d280, 0 after FUN_01375860 */
     u8 unknown4c[0x68 - 0x4c];
@@ -142,10 +155,40 @@ class Class16cc478 /* derived name */
     int unknown254; /* returned by FUN_01376380 */
     u8 unknown258[0x380 - 0x258];
     int unknown380; /* tested by FUN_01376350 */
-    u8 unknown384[0x408 - 0x384];
+    u8 unknown384[0xc];
+
+  protected:
+    Object0134f620 array390; /* +0x390 */
+    u8 unknown3a8[0x408 - 0x3a8];
     int unknown408; /* +0x408: tested by FUN_01376230 after its 32-byte store there */
     u8 unknown40c[0x440 - 0x40c];
-    /* 0x440 bytes: FUN_009232e0's `mov edi, 0x440` before operator new */
+    /* 0x440 bytes (FUN_009232e0's `mov edi, 0x440` before operator new, for
+     * the class below, which adds no member): the thunk 0xb3d2d0 addresses
+     * its 16-byte clear from the adjusted object, which needs this class's
+     * end at +0x440 and the scalar at its size - 0x38 (cookbook 14900) */
+};
+
+/* The class whose vtable is at 0x16cc478 (config/vtables.derived.base.txt),
+ * over the one above: slots 3 and 6 overridden (FUN_01375860,
+ * FUN_01376230), slots 9 to 15 its own. Its destructor (FUN_013755d0, the
+ * deleting one FUN_01375710) is its key function. */
+class Object016cc478 : public Object013752a0 /* derived name */
+{
+  public:
+    virtual ~Object016cc478();
+    /* Slot 6, FUN_01376230. */
+    void FUN_01376230();
+    /* Slot 9, FUN_01376390 (the base at +0x28's thunk 0x1374750 calls it
+     * and returns 1). */
+    virtual void slot9(); /* derived name; not traced */
+    /* Slots 10 to 12: the overriders of the base at +0x30's first three. */
+    void FUN_01376650();
+    int FUN_0137b9e0() const;
+    int FUN_0137b9f0() const;
+    int FUN_01374700(); /* slot 13, FUN_0137ba00 */
+    /* Slots 14 and 15: FUN_0137c160, FUN_0137c170. */
+    virtual void slot14(); /* derived name; not traced */
+    virtual void slot15(); /* derived name; not traced */
 };
 
 /* The base shared by the classes whose vtables hold the thunks 0x13746b0,
@@ -180,7 +223,7 @@ class Object016cc450 /* derived name */
     virtual void FUN_0137ba50() = 0;         /* derived name */
     virtual void FUN_0137ba70(int bits) = 0; /* derived name */
 
-  private:
+  protected:
     Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
 };
 
@@ -431,17 +474,23 @@ class Object01395de0 /* derived name */
     Target01395de0 *unknown60;
 };
 
-/* The class whose vtable is at 0x16c7b78 (stored by FUN_00958460 and
- * FUN_0137e6e0): secondary vtables whose pointers are at 0x16c7c28 (offset to
- * top -0x128; slot 0 the thunk 0x95b980 of FUN_0095b960) and beside it one
- * slot each (offsets to top -0x120: 0x95a1b0), two slots (-0x130, both
- * pure) and three (-0x140: slot 0 pure, FUN_0137bfe0, FUN_0137e0f0). The
- * bases' sizes between their vptrs are those offsets; their other slots and
- * fields are not traced. Slots 2 to 4 of the primary vtable are
- * Object016b9108's (FUN_00cb66f0 and the two empty ones), 13 and 14 pure. */
-class Base0095b960_0 : public Object016b9108 /* derived name */
+/* The class whose vtable is at 0x16c7b78 (config/vtables.derived.base.txt;
+ * stored by FUN_00958460 and by its destructor FUN_0137e6e0): secondary
+ * vtables whose pointers are at 0x16c7c10 (offset to top -0x120: one slot,
+ * 0x95a1b0), 0x16c7c28 (-0x128; slot 0 the thunk 0x95b980 of FUN_0095b960),
+ * 0x16c7c40 (-0x130: two slots, both pure) and 0x16c7c60 (-0x140:
+ * Object016cc450's three, slot 0 pure, then the thunks FUN_0137bfe0 and
+ * FUN_0137e0f0 of slots 11 and 12). The bases' sizes between their vptrs
+ * are those offsets. Slots 2 to 4 of the primary vtable are Object016b9108's
+ * (FUN_00cb66f0 and the two empty ones), 13 and 14 pure.
+ *
+ * The primary base is the class whose destructor is 0xd237d0 (its row named
+ * for it, D15; leaf_00d4d6b0.cpp and leaf_0081b370.cpp declare it as far as
+ * that): FUN_0137e6e0 ends in a jump to it. Its fields are not traced. */
+class Object00d237d0 : public Object016b9108 /* derived name */
 {
   public:
+    virtual ~Object00d237d0();
     /* Slots 5 and 6: 0x58a0, FUN_01343880. */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; not traced */
@@ -449,19 +498,19 @@ class Base0095b960_0 : public Object016b9108 /* derived name */
     u8 unknown24[0x120 - 0x24];
 };
 
-class Base0095b960_120 /* derived name */
+class Base016c7b78_120 /* derived name */
 {
   public:
     virtual void slot0(); /* derived name; 0x95a1b0, not traced */
 };
 
-class Base0095b960_128 /* derived name */
+class Base016c7b78_128 /* derived name */
 {
   public:
     virtual void FUN_0095b960() = 0; /* derived name */
 };
 
-class Base0095b960_130 /* derived name */
+class Base016c7b78_130 /* derived name */
 {
   public:
     virtual void slot0() = 0; /* derived name; not traced */
@@ -470,68 +519,69 @@ class Base0095b960_130 /* derived name */
     u8 unknown8[8];
 };
 
-/* The object at +0x8 of the base at +0x140 (+0x148 of the class): slot 11
- * (FUN_0137e150) calls its slot 5, the overrider in 0x16b0fb0 its slot 7. */
-class Member0095b960_148 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual int slot7();  /* derived name */
+/* derived names: an element of the two arrays below, with nothing to
+ * release (their blocks are given back whole); not traced */
+struct Element016c7b78 {
+    u8 unknown0[0x4];
 };
 
-class Base0095b960_140 /* derived name */
+/* The base at +0x140 is Object016cc450 (its vptr and its reference at +0x148
+ * are what the destructor leaves last: `lea rax, [0x16cc460]; mov
+ * [r15+0x140], rax; mov r14, [r15+0x148]` at 0x137e8f0); the object it
+ * holds is asked its slot 5 by slot 11 here (FUN_0137e150) and its slot 7
+ * by the overrider of Object016cc450's slot 0 in the class at 0x16b0fb0.
+ * The destructor's body is empty: it stores the five vptrs, gives back the
+ * two arrays' blocks (+0x198, then +0x180), releases the references at
+ * +0x178 and +0x170 and the name at +0x168, then the base at +0x140's
+ * reference, and jumps to the primary base's. */
+class Object016c7b78 /* derived name */
+    : public Object00d237d0,
+      public Base016c7b78_120,
+      public Base016c7b78_128,
+      public Base016c7b78_130,
+      public Object016cc450
 {
   public:
-    /* Overridden by FUN_0137e1e0 in the class at 0x16b0fb0 (its thunk
-     * 0x137e100). */
-    virtual int FUN_0137e100() = 0; /* derived name, after its thunk */
-    virtual void slot1();           /* derived name; FUN_0137bfe0, not traced */
-    virtual void slot2();           /* derived name; FUN_0137e0f0, not traced */
-
-    Member0095b960_148 *member8; /* +0x8 */
-};
-
-class Object0095b960 /* derived name */
-    : public Base0095b960_0,
-      public Base0095b960_120,
-      public Base0095b960_128,
-      public Base0095b960_130,
-      public Base0095b960_140
-{
-  public:
+    virtual ~Object016c7b78();
     /* Slots 7 to 9: FUN_00958920, FUN_00958c20, FUN_00959ad0. */
     virtual void slot7(); /* derived name; not traced */
     virtual void slot8(); /* derived name; not traced */
     virtual void slot9(); /* derived name; not traced */
     /* Slot 10 of the primary vtable (its pointer at 0x16c7bd8). */
     void FUN_0095b960();
-    /* Slots 11 and 12: FUN_0137e150, FUN_0137e170; 13 and 14 pure (in the
-     * class at 0x16b0fb0 FUN_0137e180 and FUN_0137e190). */
-    virtual void slot11();     /* derived name; not traced */
-    virtual void slot12();     /* derived name; not traced */
-    virtual void slot13() = 0; /* derived name; not traced */
-    virtual void slot14() = 0; /* derived name; not traced */
+    /* Slots 11 and 12: FUN_0137e150 and FUN_0137e170, the overriders of
+     * Object016cc450's slots 1 and 2 (their thunks FUN_0137bfe0 and
+     * FUN_0137e0f0); 13 and 14 pure (in the class at 0x16b0fb0 FUN_0137e180
+     * and FUN_0137e190). */
+    void FUN_0137ba50();
+    void FUN_0137ba70(int bits);
+    virtual void slot13() = 0;       /* derived name; not traced */
+    virtual void slot14() const = 0; /* derived name; not traced */
 
-    u8 unknown150[0x1f0 - 0x150];
+  private:
+    u8 unknown150[0x18];
+    Name name168; /* +0x168 */
+    u8 unknown16c[0x4];
+    Ref00503fb0<Object016b9108> held170;     /* +0x170 */
+    Ref00503fb0<Object016b9108> held178;     /* +0x178 */
+    Array05943280<Element016c7b78> array180; /* +0x180 */
+    Array05943280<Element016c7b78> array198; /* +0x198 */
+    u8 unknown1b0[0x1f0 - 0x1b0];
+
+  public:
     int unknown1f0;
 };
 
 /* The class whose vtable is at 0x16b0fb0 (stored by FUN_00958460 after the
  * vtable of its base at 0x16c7b78): slots 15 and 16 its own (FUN_0095c380,
- * FUN_0095d150), slot 17 FUN_0137e1e0, the overrider of the base at
- * +0x140's slot 0. */
-class Object016b0fb0 : public Object0095b960 /* derived name */
+ * FUN_0095d150), slot 17 FUN_0137e1e0, the overrider of Object016cc450's
+ * slot 0 (the base at +0x140; its thunk 0x137e100). */
+class Object016b0fb0 : public Object016c7b78 /* derived name */
 {
   public:
-    virtual void slot15(); /* derived name; not traced */
-    virtual void slot16(); /* derived name; not traced */
-    int FUN_0137e100();    /* slot 17 */
+    virtual void slot15();    /* derived name; not traced */
+    virtual void slot16();    /* derived name; not traced */
+    int FUN_0137ba60() const; /* slot 17 */
 };
 
 /* The classes whose vtables are at 0x16b13b8 (stored by FUN_00961a00),

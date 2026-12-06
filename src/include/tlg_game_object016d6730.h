@@ -40,13 +40,16 @@ class Object016d6708 /* derived name */
 /* derived names: the class over it whose vtable is at 0x16d6730
  * (config/vtables.derived.base.txt): slot 0 is its own (FUN_01471f40), slot
  * 3 its own (FUN_014741f0). Its destructor, inlined at 0x11cf501, stores
- * that vtable and releases the blocks at +0x138 and +0x118. The two slots
- * are not written; the rest is not traced. */
+ * that vtable and releases the blocks at +0x138 and +0x118. Slot 0 is not
+ * written; the rest is not traced. */
 class Object016d6730 : public Object016d6708 /* derived name */
 {
   public:
-    virtual void slot0();        /* derived name: slot 0, FUN_01471f40 here; not traced */
-    virtual void FUN_014741f0(); /* slot 3; not traced */
+    virtual void slot0(); /* derived name: slot 0, FUN_01471f40 here; not traced */
+    /* slot 3: the model kept, then each key's frame set made `frames` frames
+     * long; written over the poser's fields as a function of
+     * func_011e4930.cpp, the unit of the VECTOR_W its frames are built from */
+    virtual void FUN_014741f0(struct FadeModel013d4610 *model, unsigned frames);
 
   private:
     OwnedBlock05943280 block118; /* +0x118 */

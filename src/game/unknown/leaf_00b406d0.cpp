@@ -7,7 +7,7 @@
  * at +0x28: the int at +0x20, with the answers of the objects at +0x40 (bit
  * 0 of the mask set, asked with it cleared) and +0x48 (bit 2, likewise) and
  * of the two held objects added. */
-int Object01397620::FUN_00004340(int mask) const
+int Object016b5c48::FUN_00004340(int mask) const
 {
     int result = flags;
     if ((mask & 1) && child40)
@@ -27,7 +27,7 @@ int Object01397620::FUN_00004340(int mask) const
  * copy of its reference while it is asked. */
 int Object016b5ce8::FUN_00004340(int mask) const
 {
-    int result = Object01397620::FUN_00004340(mask);
+    int result = Object016b5c48::FUN_00004340(mask);
     if (unknown80.get())
         result |= unknown80.get()->FUN_00004340(mask);
     unsigned count = unknown68.size();

@@ -214,8 +214,11 @@ class Object016cf9f8 /* derived name */
       public Base016cf9f8_58
 {
   public:
-    /* Slot 9 of the primary vtable (its pointer at 0x16cfa58). */
-    void FUN_01399a00();
+    /* Slot 9 of the primary vtable (its pointer at 0x16cfa58). Declared
+     * inline and defined below the class: its thunk 0x1398090 holds the
+     * body, which costs more than an unhinted call site admits (cookbook
+     * 17100), and the class's vtable goes with FUN_01398150's unit. */
+    inline void FUN_01399a00();
     /* Slot 15 of the primary vtable (its pointer at 0x16cfa80). */
     void FUN_01398150(Output016cf9f8 *output, int, int record);
     /* Slot 16 of the primary vtable (its pointer at 0x16cfa88). */
@@ -226,6 +229,34 @@ class Object016cf9f8 /* derived name */
     unsigned offset; /* +0x64: where the records FUN_013981d0 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */
 };
+
+/* derived names: slot 9 of the vtable at 0x16cf9f8: when the table has its
+ * entries, copies each entry that an index of a record's chosen list names
+ * from the table's source entries, for every record. */
+inline void Object016cf9f8::FUN_01399a00()
+{
+    Entry016cf9f8 *entries = table->entries;
+    if (!entries)
+        return;
+    unsigned count = records->records.size();
+    if (!count)
+        return;
+    const Entry016cf9f8 *source = table->source;
+    for (unsigned i = 0; i < count; ++i) {
+        const Array05943280<unsigned> &list = records->records.at(i).lists[records->variant];
+        const unsigned *indices = list.begin();
+        for (unsigned n = list.size(); n; --n) {
+            const unsigned index = *indices++;
+            entries[index].unknown0 = source[index].unknown0;
+            entries[index].unknown4 = source[index].unknown4;
+            entries[index].unknown8 = source[index].unknown8;
+            entries[index].unknownc = source[index].unknownc;
+            entries[index].unknown10 = source[index].unknown10;
+            entries[index].unknown14 = source[index].unknown14;
+            entries[index].unknown18 = source[index].unknown18;
+        }
+    }
+}
 
 /* The class whose vtable is at 0x16cfb98 (config/vtables.derived.base.txt,
  * stored by FUN_00b40f10): the bases of Object016cf9f8 at

@@ -20,6 +20,11 @@ class Object016b3a20 : public Object016b39e8 /* derived name */
     Object016b3a20(const Name &name) : Object016b39e8(name) {}
 
     virtual ~Object016b3a20();
+
+    /* slot 5, the class's own (FUN_00ad5fb0, its pointer at 0x16b3a58;
+     * leaf_00ad5e20.cpp): the reference at +0x28 set to a new object of
+     * links, linked under two names */
+    virtual void slot5(); /* derived name */
 };
 
 #endif

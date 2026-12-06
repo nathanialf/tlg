@@ -4,7 +4,7 @@
 /* derived names: slot 3 of the base at +0x30 (its thunk 0x13747a0, this -
  * 0x30, the body inlined into it): the int at +0xac, doubled plus two when the
  * int at +0x380 is set, and at least 4. */
-int Class16cc478::FUN_01376350() const
+int Object013752a0::FUN_01376350() const
 {
     if (unknown380) {
         int count = 2 * unknownac + 2;

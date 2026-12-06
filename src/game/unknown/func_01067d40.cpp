@@ -91,10 +91,12 @@ void FUN_013f9ca0(ParamOwner013f9ca0 *owner, ParamTarget013f9ca0 *target,
 void FUN_013f9e20(ParamOwner013f9ca0 *owner, const int &mode, u64 key,
                   const ClipPosition013fa6f0 &position, float weight);
 
-// NONMATCHING: 40/120: the build reads the entry's time pointer inside the length test's
-// block (InstCombine sinks it with the float read; the call reloads it) and indexes the
-// entries from +8; the base reads it at the arm's top, after the frame fields, with the
-// null arm's copy for the call (a partially redundant load), entries indexed from +0
+// NONMATCHING: 40/120 single-unit: blocked on the applier FUN_013f9e20 (not written). The
+// base keeps the clip and PREs the entry's time pointer into the null arm for the call, which
+// needs the position not to escape: the applier defined in the module, its position parameter
+// inferred nocapture. Measured in round 905S with a throwaway non-capturing body of the
+// applier: 468 bytes against 468, the time load at the arm's top and its copy in the null arm
+// as the base; left then: the entries indexed from +8 (base from +0) and the registers.
 /* derived name: each clip of the list at its time, the time brought into
  * the clip's span (wrapped when it loops, else held at its ends), handed to
  * the applier with the weight; a clip without frames is handed as all zero */
@@ -111,14 +113,13 @@ void FUN_013fa6f0(ParamOwner013f9ca0 *owner, const ClipList013fa6f0 *clips,
             const int firstSet = clip->first;
             const int lastFrame = frames->count - 1;
             const int lastSet = clip->last;
-            const float *at = entry.time;
+            const float now = *entry.time;
             unsigned first = firstSet < 0 ? 0 : firstSet;
             unsigned last = lastSet < 0 ? lastFrame : lastSet;
             float length = ((float)last - (float)first) * (1.0f / 30.0f);
             float time = 0.0f;
             if (length != 0.0f) {
                 const unsigned loops = clip->flags & 1;
-                const float now = *at;
                 float begin = (float)first * (1.0f / 30.0f);
                 float end = (float)last * (1.0f / 30.0f);
                 if (now < end) {

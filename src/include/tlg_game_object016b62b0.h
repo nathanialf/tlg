@@ -28,6 +28,11 @@ class Object016b62b0 : public Object016aed28 /* derived name */
   public:
     virtual ~Object016b62b0();
 
+    /* slot 8, FUN_00b4a390 (its pointer at 0x16b6300; leaf_00b4a390.cpp):
+     * the base's slot 8, then the base's "Tag" and "Filter" names set and
+     * of its "Flags" bit 2 cleared and bit 0 set */
+    virtual void slot8(); /* derived name */
+
   private:
     Ref00503fb0<Object016b9108> held580; /* +0x580 */
     Name name588;                        /* +0x588 */

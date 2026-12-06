@@ -68,26 +68,6 @@ void FUN_00cf14d0(Object00cf14d0 *self) /* derived name */
 
 extern Type00503fb0 *D_5946918; /* derived name: the snooper's type */
 
-/* the walk of a type's parents alone (func_00503fb0.cpp): whether one of them is `type` */
-bool derivesFrom(const Type00503fb0 *t, const Type00503fb0 *type); /* derived name */
-
-/* whether the object is of the type: the object's own type is compared in line and only its
- * parents are walked by the call the link inlines (leaf_00a089f0.cpp's) */
-static inline bool isA(const Object016b9108 *object, const Type00503fb0 *type) /* derived name */
-{
-    return object->type == type || derivesFrom(object->type, type);
-}
-
-/* the object the frame's first argument holds, read through FUN_00c8c290
- * (leaf_0046fb90.cpp's): the pointer is a value from here on */
-static inline Object016b9108 *objectArgument(lua_State *state) /* derived name */
-{
-    Object016b9108 *object = 0;
-    ArgumentReader00c8c290 reader(state);
-    FUN_00c8c290(&reader, &object);
-    return object;
-}
-
 /* derived names: the script C functions "RBSnooper_Suspend" ("rigid bodies
  * suspend in RBSnoopExt.") and "RBSnooper_Resume" (FUN_00cf1c10's
  * registration, lea at 0xcf1c6b and 0xcf1c88): read the first argument as

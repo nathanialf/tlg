@@ -3,7 +3,7 @@
 
 /* derived names: the int at +0xa4, slot 11 of the vtable at 0x16cc478 and,
  * through the thunk 0x1374780 (this - 0x30), slot 1 of the base at +0x30. */
-int Class16cc478::FUN_0137b9e0() const
+int Object016cc478::FUN_0137b9e0() const
 {
     return unknowna4;
 }

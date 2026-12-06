@@ -116,6 +116,17 @@ class Object016b9108 : public Counted00c14bc0 /* derived name */
  * rbx, r12` before each compare), where isKindOf's bool is threaded away. */
 Object016b9108 *kindOf(Object016b9108 *object, const Type00503fb0 *type); /* derived name */
 
+/* whether the object is of the type: the object's own type is compared in
+ * line and only its parents are walked by the call the link inlines
+ * (tlg_game_type.h's derivesFrom). Two tests of one object in a row then
+ * share the compare at the unit stage: the second walk is entered at the
+ * parent load on the first walk's match (0xa08b70, 0xcf29b0) and skipped
+ * where the type itself matched (0xa08b81). */
+inline bool isA(const Object016b9108 *object, const Type00503fb0 *type) /* derived name */
+{
+    return object->type == type || derivesFrom(object->type, type);
+}
+
 struct lua_State;
 
 /* pushes the object to the script stack as the user value that stands for

@@ -44,9 +44,17 @@ static inline bool isTable(const HksObject *value)
     return type == 12 || type == 5;
 }
 
-// NONMATCHING: the D98 limit (selnull OTHER): the base walks the soldier's type with the ending flag
-// and selects with cmovne, where this build folds the walk's exits into one phi; then the area's
-// conversion and the cost's compare are placed later in the base.
+/* the object when it is a soldier (its type D_57d4a68 or one derived from it), else null: the
+ * cast is its own function, so its choice is made before it is held in line (cookbook 16862) */
+static inline Soldier00466bc0 *castSoldier(Object016b9108 *object) /* derived name */
+{
+    return object->isKindOf(D_57d4a68) ? static_cast<Soldier00466bc0 *>(object) : 0;
+}
+
+// NONMATCHING: 54/183 in the mini with func_00503fb0.cpp alone (round 903E), 708 bytes against 638, the frame
+// 0x48 against 0x38: the cast is now its own function (cookbook 16862, for the walk's ending flag and `cmovne`);
+// not judged past the frame, the script's callees not being in that mini. Before: the area's conversion and the
+// cost's compare are placed later in the base.
 int FUN_00466bc0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) != 2)
@@ -54,8 +62,7 @@ int FUN_00466bc0(lua_State *state) /* derived name */
     Object016b9108 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
-    Soldier00466bc0 *soldier =
-        object && object->isKindOf(D_57d4a68) ? static_cast<Soldier00466bc0 *>(object) : 0;
+    Soldier00466bc0 *soldier = object ? castSoldier(object) : 0;
     const HksObject *areas = state->base + 1;
     if (!(areas < state->top) || !isTable(areas))
         return 0;

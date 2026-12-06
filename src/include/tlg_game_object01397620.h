@@ -16,10 +16,10 @@
  * 0x1397620 (its row named for it, D15): the vptrs stored, the references
  * released last to first, then Class137ba70's bases'; slot 0 of the vtable
  * (0x1397a90) runs it as a tail call. */
-class Object01397620 /* derived name */ : public Class137ba70
+class Object016b5c48 /* derived name */ : public Class137ba70
 {
   public:
-    virtual ~Object01397620();
+    virtual ~Object016b5c48();
     virtual int slot9();              /* derived name; 0x42d0, not traced */
     int FUN_00004340(int mask) const; /* slot 6, 0xb406d0 */
 
@@ -37,7 +37,7 @@ class Object01397620 /* derived name */ : public Class137ba70
  * a counted reference at +0x80. Its destructor (0x139b1f0, slot 0) stores
  * the vptrs (+0x28 and +0x30 in one store), releases the reference, calls
  * the array's destructor, then the base's. */
-class Object016b5ce8 /* derived name */ : public Object01397620
+class Object016b5ce8 /* derived name */ : public Object016b5c48
 {
   public:
     virtual ~Object016b5ce8();

@@ -5,7 +5,7 @@
  * 0x1374700 (this - 0x10, the body inlined into it), slot 0 of the base at
  * +0x10: when the object at +0x18 is set and its slot 7 returns nonzero, calls
  * the class's slot 6 (FUN_01376230) and returns that value; else 0. */
-int Class16cc478::FUN_01374700()
+int Object016cc478::FUN_01374700()
 {
     int result = 0;
     if (member8) {

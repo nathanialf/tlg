@@ -52,7 +52,9 @@ struct ParamTarget013f9ca0 { /* derived name */
 struct ParamElement013f9ca0 { /* derived name */
     u8 unknown0[0x4];
     int state; /* +0x4: 0, 1 or 2 from a rig's mode (FUN_013d5f10) */
-    u8 unknown8[0x14];
+    u8 unknown8[0xc];
+    float step; /* +0x14: the time step the listeners' levels move by (FUN_00f501f0) */
+    u8 unknown18[0x4];
     int id; /* +0x1c */
 };
 

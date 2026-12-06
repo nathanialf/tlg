@@ -66,7 +66,7 @@ struct MorphKey00ee0010 { /* derived name */
     const MorphKey00ee0010 *next() const
     {
         return next2 != 0 ? reinterpret_cast<const MorphKey00ee0010 *>(
-                                reinterpret_cast<const char *>(&next2) + next2)
+                                next2 + reinterpret_cast<s64>(&next2))
                           : 0;
     }
 };
@@ -152,15 +152,6 @@ int FUN_00edffb0(const Player00edffb0 *player, u32 index, Result00edffb0 *result
     return FUN_00ee00b0(-7, 0, 274, D_15c2fdf, index);
 }
 
-// NONMATCHING: block placement: the base lays the shared `ret` after the loop
-// (the not-found exit falls into it) and gives the error call its own
-// epilogue; the build jumps from the loop to the epilogue after the error
-// call; the `mov [found], 0` is also scheduled after `test player`. The
-// third epilogue is the code generator's (round 607E, -print-after-all): at
-// the post-RA tail duplication the loop's exit is the latch's second edge
-// (TailDuplication.cpp:775 skips a predecessor with two successors) and the
-// error call falls into the return (:785 skips a fall-through predecessor);
-// 3.7.1's block placement, after it, duplicates nothing
 int FUN_00ee0010(const Player00edffb0 *player, u32 index, int key,
                  const MorphKey00ee0010 **found) /* derived name */
 {
@@ -168,16 +159,19 @@ int FUN_00ee0010(const Player00edffb0 *player, u32 index, int key,
         return -1;
     *found = 0;
     const Morph00edffb0 *morph = findMorph(player, index);
-    if (morph) {
-        if (morph->flags & 1) {
-            for (const MorphKey00ee0010 *entry = morph->firstKey(); entry; entry = entry->next()) {
-                if (entry->key == key) {
-                    *found = entry;
-                    return 0;
-                }
-            }
-        }
-        return 0;
+    if (!morph) {
+        FUN_00ee00b0(-7, 0, 294, D_15c2fdf, index);
+        return -7;
     }
-    return FUN_00ee00b0(-7, 0, 294, D_15c2fdf, index);
+    if (morph->flags & 1) {
+        const MorphKey00ee0010 *entry = morph->firstKey();
+        while (entry) {
+            if (entry->key == key) {
+                *found = entry;
+                return 0;
+            }
+            entry = entry->next();
+        }
+    }
+    return 0;
 }

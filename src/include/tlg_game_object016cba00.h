@@ -22,7 +22,6 @@ class Object016cba00 : public Object016b9108 /* derived name */
   public:
     Object016cba00(const Name &name);
 
-  private:
     Name name24;                              /* +0x24: empty from the constructor */
     AtomicRef0045c470<Object016b9108> held28; /* +0x28 */
 };

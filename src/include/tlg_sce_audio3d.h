@@ -7,6 +7,8 @@
 extern "C" {
 /* Pushes a port's queued audio; FUN_00ecc810 passes 1 as the blocking mode. */
 int sceAudio3dPortPush(unsigned int port, int blocking);
+/* Gives an object of a port back; FUN_00ecc640 passes the object's id. */
+int sceAudio3dObjectUnreserve(unsigned int port, unsigned int object);
 }
 
 #endif

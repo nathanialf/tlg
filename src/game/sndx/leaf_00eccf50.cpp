@@ -1,6 +1,8 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sce_audio3d.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_ngs2.h"
 #include "tlg_types.h"
 
 /* derived names: a node of a tree of eight children, counted at +0x4c */
@@ -21,7 +23,10 @@ struct Node00eccf50 { /* derived name */
 /* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
  * at +0xa8 */
 struct Runtime00ecc880 { /* derived name */
-    u8 unknown0[0xa8];
+    u8 unknown0[0x78];
+    Ngs2Handle00ecc780 *voiceRack;    /* +0x78: the rack FUN_00ecc640's voices are in */
+    Ngs2Handle00ecc780 *submixerRack; /* +0x80: the rack FUN_00ec8e90's are in */
+    u8 unknown88[0x20];
     Node00eccf50 nodes[128]; /* +0xa8: node 0 is not given out */
 };
 
@@ -110,7 +115,8 @@ struct Source00ecc880 { /* derived name */
 struct Owner00ecc880 { /* derived name */
     u8 unknown0[0x128];
     Source00ecc880 *source; /* +0x128: named in the report, -7 when there is none */
-    u8 unknown130[0x10];
+    void *unknown130;       /* +0x130: the trace's "$%p" */
+    u8 unknown138[0x8];
     u8 held[8]; /* +0x140: set while the place holds a node */
 };
 
@@ -131,5 +137,165 @@ void FUN_00ecc880(Owner00ecc880 *owner, u32 place, u32 index) /* derived name */
         }
         FUN_00ed1880(&D_5a8dfa0->nodes[index], 0);
         owner->held[place] = 0;
+    }
+}
+
+extern const char D_15c269b[]; /* "Failed to sceAudio3dObjectUnreserve (%X)\n" */
+extern const char D_15c26c5[]; /* "$%x,$%p,%d:VOICE_FREE_CHANNEL %d\n" */
+/* derived name: set while the 3D audio port is in use */
+extern bool D_5a8df98;
+extern unsigned int D_179ef90; /* derived name: the port, -1 when closed */
+/* volatile: no code of the executable stores to it (as D_5a8e0b0) */
+extern volatile s32 D_5a8e0ec; /* derived name */
+extern const char D_14b35d1[]; /* "%s" */
+
+int FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+
+static const u32 kTraceVoice = 0x40000; /* derived name */
+
+/* derived name: the trace of the runtime: the line printed when the log mask
+ * holds one of `mask`'s bits; only the mask and the format are read (the
+ * callers leave rdi, rdx, rcx and r8 unset) */
+// NONMATCHING: 37/48, same size: the va_list's three lea and the call's
+// arguments in another order (the list-ilp class of FUN_00eeadf0's residual)
+void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...) /* derived name */
+{
+    char text[256];
+    va_list args;
+    va_start(args, format);
+    text[255] = 0;
+    text[0] = 0;
+    FUN_00ed2060(text, sizeof(text), format, args);
+    va_end(args);
+    if (D_179efa0 & mask)
+        printf(D_14b35d1, text);
+}
+
+/* derived name: an event sent to a voice of a rack */
+static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* derived name */
+{
+    Ngs2EventParam00ecc780 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 6;
+    parameter.event = event;
+    sceNgs2VoiceControl(voice, &parameter.header);
+}
+
+/* derived names: a voice of the runtime's voice rack */
+struct Voice00ecc640 {    /* derived name */
+    Owner00ecc880 *owner; /* +0x0 */
+    u16 index;            /* +0x8: its place in the rack */
+    u8 unknowna[0x96];
+    s32 object; /* +0xa0: its 3D audio object, -1 when it has none */
+};
+
+/* derived name: a voice freed: the event of `mode` sent to it (1 for mode 2,
+ * 3 otherwise), its 3D audio object given back (line 1336), the trace */
+void FUN_00ecc640(Voice00ecc640 *voice, int mode) /* derived name */
+{
+    Ngs2Handle00ecc780 *handle;
+    sceNgs2RackGetVoiceHandle(D_5a8dfa0->voiceRack, voice->index, &handle);
+    if (mode == 2)
+        sndxVoiceEvent(handle, 1);
+    else
+        sndxVoiceEvent(handle, 3);
+    if (D_5a8df98 && voice->object != -1) {
+        const int result = sceAudio3dObjectUnreserve(D_179ef90, voice->object);
+        if (result < 0)
+            FUN_00ecc3c0(result, 0, 1336, D_15c269b, result);
+        voice->object = -1;
+    }
+    if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0) {
+        FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c26c5,
+                     voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
+                     voice->index, mode);
+    }
+}
+
+extern const char D_15c21c2[]; /* "Unknown submixer event type (%d)\n" */
+
+/* derived names: a voice of the runtime's submixer rack and what drives it */
+struct Mixer00ec8e90 { /* derived name */
+    u8 unknown0[0x8];
+    u16 index; /* +0x8: its place in the rack */
+    u8 unknowna[0x12];
+    u32 flags; /* +0x1c */
+};
+
+struct Submixer00ec8e90 { /* derived name */
+    Mixer00ec8e90 *mixer; /* +0x0 */
+    u8 unknown8[0xf8];
+    u8 active; /* +0x100 */
+};
+
+struct Ngs2ValueParam00ec8e90 { /* derived name */
+    Ngs2ParamHead00ecc780 header;
+    u32 value;
+    u32 unknownc; /* not set */
+};
+
+/* derived name: the parameter 0x20000005 of a voice set (its second word is
+ * left as it is); a function of its own in the source: its block is laid
+ * out before the caller's handle, as sndxVoiceEvent's */
+static inline void sndxVoiceValue(Ngs2Handle00ecc780 *voice, u32 value) /* derived name */
+{
+    Ngs2ValueParam00ec8e90 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 0x20000005;
+    parameter.value = value;
+    sceNgs2VoiceControl(voice, &parameter.header);
+}
+
+/* derived name: an event sent to an active submixer's voice (line 3834
+ * reports a type that is not one); -1 when the submixer is not active */
+int FUN_00ec8e90(Submixer00ec8e90 *submixer, u32 type) /* derived name */
+{
+    int result = -1;
+    if (submixer->active) {
+        Mixer00ec8e90 *mixer = submixer->mixer;
+        Ngs2Handle00ecc780 *handle;
+        sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, mixer->index, &handle);
+        result = 0;
+        switch (type) {
+        case 0:
+            sndxVoiceEvent(handle, 0);
+            mixer->flags = (mixer->flags & ~0xb2u) | 2;
+            break;
+        case 6:
+            sndxVoiceEvent(handle, 2);
+            break;
+        case 1:
+            sndxVoiceEvent(handle, 4);
+            break;
+        case 2:
+            sndxVoiceEvent(handle, 5);
+            break;
+        case 3:
+            sndxVoiceEvent(handle, 1);
+            break;
+        case 4:
+            break;
+        case 7:
+            sndxVoiceValue(handle, 1);
+            break;
+        default:
+            result = FUN_00ecc3c0(-7, 0, 3834, D_15c21c2, type);
+            break;
+        }
+    }
+    return result;
+}
+
+extern const char D_15c26e7[]; /* "$%x,$%p,%d:VOICE_FREE_DECODER %d\n" */
+
+/* derived name: the trace of a voice's decoder freed */
+void FUN_00ecc5d0(Voice00ecc640 *voice, int decoder) /* derived name */
+{
+    if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0) {
+        FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c26e7,
+                     voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
+                     voice->index, decoder);
     }
 }

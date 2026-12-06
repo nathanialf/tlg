@@ -15,3 +15,10 @@ void raiseReference(Counted00c14bc0 *object) /* derived name */
 {
     addReference(object);
 }
+
+/* a counted reference emptied (tlg_game_node.h): the same kind of body,
+ * called by FUN_00f501f0's unit and inlined there by the link */
+void clearReference(AtomicRef0045c470<Object016b9108> &reference) /* derived name */
+{
+    reference.clear();
+}

@@ -20,8 +20,8 @@ struct Owner0082fb30 : Object016b9108 /* derived name */
  * FUN_00c587f0; not traced */
 struct Target0082fb30 : Object016b9108 /* derived name */
 {
-    /* the object when it is set and of this type (D_5939080's or one
-     * derived from it), else null */
+    /* the object when it is of this type (D_5939080's or one derived
+     * from it), else null */
     static Target0082fb30 *cast(Object016b9108 *object); /* derived name */
 
     u8 unknown24[0x16c];
@@ -32,7 +32,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the target's type */
 
 inline Target0082fb30 *Target0082fb30::cast(Object016b9108 *object)
 {
-    return object && object->isKindOf(D_5939080) ? static_cast<Target0082fb30 *>(object) : 0;
+    return object->isKindOf(D_5939080) ? static_cast<Target0082fb30 *>(object) : 0;
 }
 
 void FUN_00c5a160(Object016b9108 *object);                      /* derived name */
@@ -44,11 +44,15 @@ void FUN_00c587f0(Owner0082fb30 *owner, u8 *member, int flags); /* derived name 
  * target's type, handed with the owner to FUN_00c587f0.
  * NONMATCHING: the type walk's exit: the base keeps the select of the
  * cast (`mov dl, 1` in the loop, `cmovne rsi, rax` of null) and tests its
- * result (`test rsi, rsi; je`); the unit's JumpThreading unfolds the select
- * into branches before the link (TryToUnfoldSelect: the phi of the cast's
- * select and its null arm feed the null test; round 631E, e631/s1_82f.fn),
- * so the link has no select for selnull-01 and the match edge goes to the
- * owner's test: 141 bytes for 162; modes 0 and 1 are the base's. */
+ * result (`test rsi, rsi; je`), the held object's own null test going
+ * straight to the return (0x82fb6c). This build has no select at the end
+ * of the link and the match edge goes to the owner's test: 141 bytes for
+ * 162, 20/50; modes 0 and 1 are the base's. Measured (round 903E, the
+ * mini): the cast called as `held ? cast(held) : 0` (cookbook 16862) and
+ * the cast inside `if (held)` both give these 141 bytes; with the phi the
+ * unit's JumpThreading unfolds the select (round 631E), without it the
+ * select's second use is in the block its null test guards (lead:
+ * InstCombine's replacedSelectWithOperand, not dumped). */
 void Object0082f900::slot9(float step)
 {
     time -= step;
@@ -64,9 +68,11 @@ void Object0082f900::slot9(float step)
         }
         break;
     case 2:
-        Target0082fb30 *target = Target0082fb30::cast(held40.get());
-        if (target && unknown28)
-            FUN_00c587f0(static_cast<Owner0082fb30 *>(unknown28), target->member190, 1);
+        if (Object016b9108 *held = held40.get()) {
+            Target0082fb30 *target = Target0082fb30::cast(held);
+            if (target && unknown28)
+                FUN_00c587f0(static_cast<Owner0082fb30 *>(unknown28), target->member190, 1);
+        }
         break;
     }
 }

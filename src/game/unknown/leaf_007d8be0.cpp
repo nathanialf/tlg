@@ -1,7 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_command003e4440.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_object016b9108.h"
-#include "tlg_hks.h"
 
 /* derived names: the script C function "CharacterUpdateProxyEventSubscribe"
  * ("update the character proxy event subscribe"; FUN_001c4670's
@@ -10,21 +9,6 @@
  * and, when it is of the type D_5814e08 points to (or one derived from it),
  * hands it to FUN_00712b60; returns 0 (no results). The C function's own
  * name is unknown. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived names: the part of a character FUN_01366b90 empties (+0x5a90:
  * an int, two exchanged references and a name; leaf_01366b90.cpp's) */
@@ -61,25 +45,18 @@ class Character007d8be0 : public Object016b9108 /* derived name */
 
 extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00712b60(Character007d8be0 *character);                            /* derived name */
-void FUN_01366b90(Object01366b90 *part);                                    /* derived name */
-void FUN_01367790(Object01367790 *part);                                    /* derived name */
-void FUN_00b06100(Character007d8be0 *character);                            /* derived name */
+void FUN_00712b60(Character007d8be0 *character); /* derived name */
+void FUN_01366b90(Object01366b90 *part);         /* derived name */
+void FUN_01367790(Object01367790 *part);         /* derived name */
+void FUN_00b06100(Character007d8be0 *character); /* derived name */
 
-// NONMATCHING: the second type walk (the cast's): the base enters it past the type itself, the
-// type's own compare threaded away, and keeps "not found" in dl (`mov dl, 1` in the loop, `cmovne
-// rdi, 0`); this build compares the type again at 0x7f and keeps "found" in cl (`cmovne rdi, rax`);
-// 19/59 equal. Byte-identical copies: 0xa08af0, 0xcf2930, 0xcf29f0 (RBSnooper_Suspend, _Resume).
-// The flag: no form of isKindOf or of the call gives it under the installed compiler (round 610E,
-// cookbook 11750).
+/* The kind is tested twice, by the test and by the cast (RBRelocater_Do's form,
+ * leaf_00a089f0.cpp; cookbook 16860); the link inlines both walks of the parents. */
 int FUN_007d8be0(lua_State *state) /* derived name */
 {
-    Object016b9108 *object = 0;
-    ArgumentReader00c8c290 reader(state);
-    FUN_00c8c290(&reader, &object);
-    if (object && object->isKindOf(D_5814e08))
-        FUN_00712b60(object->isKindOf(D_5814e08) ? static_cast<Character007d8be0 *>(object) : 0);
+    Object016b9108 *object = objectArgument(state);
+    if (object && isA(object, D_5814e08))
+        FUN_00712b60(isA(object, D_5814e08) ? static_cast<Character007d8be0 *>(object) : 0);
     return 0;
 }
 
@@ -93,19 +70,19 @@ int FUN_007d8be0(lua_State *state) /* derived name */
  * first by the caller as by FUN_01367790 (FUN_01366b90) itself, then the
  * character handed to FUN_00b06100; returns 1, else 0. The C functions' own
  * names are unknown. */
-// NONMATCHING: FUN_007d8be0's class, the cast walk's flag polarity: the base
-// keeps "not found" in dl and enters the second walk past the type itself
-// (`cmovne r14, rax` with rax 0); this build keeps "found" in al, compares the
-// type again (`cmove r14, rcx`); 28/123, the same 497 bytes. The same in
-// FUN_007d6f50.
+// NONMATCHING: 24/123 in the mini (round 908E), 493 bytes against 497, the walks the base's. The object is read
+// from its slot (the copy of the slot that gave 56/123 was a statement with no instruction of its own and is
+// removed by ruling): the reader's slots are laid out otherwise from instruction 8 on. Under that, the lock's wait
+// loop, where the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`, 0x7d6a0f and 0x7d6ac1;
+// docs/DECISIONS.md D88). The same in FUN_007d6f50. Not worked further.
 int FUN_007d6930(lua_State *state) /* derived name */
 {
-    Object016b9108 *object = 0;
+    Object016b9108 *argument = 0;
     ArgumentReader00c8c290 reader(state);
-    FUN_00c8c290(&reader, &object);
-    if (object && object->isKindOf(D_5814e08)) {
+    FUN_00c8c290(&reader, &argument);
+    if (argument && isA(argument, D_5814e08)) {
         Character007d8be0 *character =
-            object->isKindOf(D_5814e08) ? static_cast<Character007d8be0 *>(object) : 0;
+            isA(argument, D_5814e08) ? static_cast<Character007d8be0 *>(argument) : 0;
         character->lock.lock();
         character->unknown5ad0.unknown70 = 0;
         FUN_01367790(&character->unknown5ad0);
@@ -118,12 +95,12 @@ int FUN_007d6930(lua_State *state) /* derived name */
 
 int FUN_007d6f50(lua_State *state) /* derived name */
 {
-    Object016b9108 *object = 0;
+    Object016b9108 *argument = 0;
     ArgumentReader00c8c290 reader(state);
-    FUN_00c8c290(&reader, &object);
-    if (object && object->isKindOf(D_5814e08)) {
+    FUN_00c8c290(&reader, &argument);
+    if (argument && isA(argument, D_5814e08)) {
         Character007d8be0 *character =
-            object->isKindOf(D_5814e08) ? static_cast<Character007d8be0 *>(object) : 0;
+            isA(argument, D_5814e08) ? static_cast<Character007d8be0 *>(argument) : 0;
         character->lock.lock();
         character->unknown5a90.unknown20 = 0;
         FUN_01366b90(&character->unknown5a90);

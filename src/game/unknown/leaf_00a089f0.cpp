@@ -25,28 +25,6 @@ class Relocater00a089f0 : public Object016b9108 /* derived name */
 
 extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
 
-/* the walk of a type's parents alone (func_00503fb0.cpp): whether one of them is `type` */
-bool derivesFrom(const Type00503fb0 *t, const Type00503fb0 *type); /* derived name */
-
-/* whether the object is of the type: the object's own type is compared in line and only its
- * parents are walked by the call the link inlines. Two tests of one object in a row then
- * share the compare at the unit stage: the second walk is entered at the parent load on the
- * first walk's match (0xa08b70) and skipped where the type itself matched (0xa08b81). */
-static inline bool isA(const Object016b9108 *object, const Type00503fb0 *type) /* derived name */
-{
-    return object->type == type || derivesFrom(object->type, type);
-}
-
-/* the object the frame's first argument holds, read through FUN_00c8c290
- * (leaf_0046fb90.cpp's): the pointer is a value from here on */
-static inline Object016b9108 *objectArgument(lua_State *state) /* derived name */
-{
-    Object016b9108 *object = 0;
-    ArgumentReader00c8c290 reader(state);
-    FUN_00c8c290(&reader, &object);
-    return object;
-}
-
 int FUN_00a089f0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = objectArgument(state);

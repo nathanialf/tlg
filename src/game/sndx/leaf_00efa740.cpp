@@ -207,24 +207,6 @@ static inline Item00efac60 *itemByName(Object00efb0a0 *object, u32 group,
     return &object->groupItems[group][index];
 }
 
-/* derived name: the item of the object's group with the key */
-static inline Item00efac60 *itemByKey(Object00efb0a0 *object, u32 group, u32 key) /* derived name */
-{
-    int low = 0;
-    int high = object->groupItemCount[group] - 1;
-    while (low <= high) {
-        const int middle = (low + high) >> 1;
-        Item00efac60 *item = &object->groupItems[group][middle];
-        if (item->key > key)
-            high = middle - 1;
-        else if (item->key < key)
-            low = middle + 1;
-        else
-            return item;
-    }
-    return 0;
-}
-
 /* derived name: the first resource whose object has the item of `name` (of
  * `key` with no name) in its group: the object, held and read-locked,
  * through `object` and the item through `item`; -11 when none has it */

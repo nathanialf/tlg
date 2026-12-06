@@ -136,15 +136,19 @@ void Object016bba90::enterUserData(const UserData00dd2cf0 *userData)
  * upvalues, a link (numbered from 1) to each upvalue of a collected kind
  * (4 to 10 and 12), the
  * link to its environment unless it is the state's, the closing tag */
-// NONMATCHING: the base walks a pointer at +0x38 and keeps the field number
-// (i + 1) a 32-bit add apart from the widened counter's increment; the build
-// indexes from the record and shares the increment (`inc` in both arms), 238
-// bytes for 236 (an index form, a pointer form and a 16-bit counter compiled)
+// NONMATCHING: 235 bytes for 236, 27/67 single-unit (round 911E, 2 compiles; three before). With a 64-bit
+// signed counter the pointer walk, the 64-bit compare with the sign-extended count and the field number as a
+// 32-bit add of its own are the base's. One residual: the base steps the counter in the loop's first block
+// (`mov rdx, r12; lea r12, [rdx+1]` at 0xdd2dd3, the old value kept for `inc edx` in the arm), this build in
+// the last (`lea edx, [r12+1]` in the arm, `inc r12` after the call). Measured: an int counter with `i + 1`
+// in the arm gives the increment in both arms (238 bytes); an int counter with a second int counted beside
+// it shares the 64-bit increment (`inc rbx` first, `mov edx, ebx`, 233 bytes). Lead: what puts the 64-bit
+// increment in the first block without the field number reading it.
 void Object016bba90::enterCFunction(const Record00dd13d0 *function)
 {
     FUN_00dd2590(D_15bccf7, function, D_15bce31);
     FUN_00dd2590(D_15bce3c, function->count);
-    for (int i = 0; i < function->count; ++i) {
+    for (s64 i = 0; i < function->count; ++i) {
         const HksObject *value = &function->values[i];
         switch (value->type & 0xf) {
         case 4:
@@ -155,7 +159,7 @@ void Object016bba90::enterCFunction(const Record00dd13d0 *function)
         case 9:
         case 10:
         case 12:
-            FUN_00dd2590(D_15bcd1a, i + 1, value->value.pointer, D_14b31f3);
+            FUN_00dd2590(D_15bcd1a, static_cast<int>(i) + 1, value->value.pointer, D_14b31f3);
             break;
         }
     }

@@ -48,3 +48,21 @@ Object016d6408::Object016d6408(unsigned count) : model(0), count(count)
         frames40[key].resetSecond();
     }
 }
+
+/* derived names: an entry of the array FUN_011b06a0 fills, 0x70 bytes: three
+ * frames and a pointer cleared after them */
+struct FrameTriple011b06a0 { /* derived name */
+
+    FrameTriple011b06a0() : unknown60(0) {}
+
+    Frame016c1128 frames[3]; /* +0x0 */
+    void *unknown60;         /* +0x60 */
+};
+
+/* derived name: the array made two entries, the frames built from this
+ * file's VECTOR_W; the block is reallocated to exactly two when the capacity
+ * differs. Its callers are FUN_01458a70's two calls. */
+void FUN_011b06a0(Array05943280<FrameTriple011b06a0> *entries) /* derived name */
+{
+    entries->resize(2);
+}

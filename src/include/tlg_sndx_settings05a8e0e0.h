@@ -28,6 +28,8 @@ struct Settings05a8e0e0 { /* derived name */
     s32 requestCount; /* +0x114: raised by an exchange loop */
     u8 unknown118[0x4c];
     u32 ringSize; /* +0x164: the size of a player's ring (FUN_00f01a70) */
+    u8 unknown168[0x30];
+    s32 unknown198; /* +0x198: FUN_00f01930 closes a stream's block early only when set */
 };
 
 extern Settings05a8e0e0 *D_5a8e0e0;

@@ -1,31 +1,60 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object013d30f0.h"
+#include "tlg_simd.h"
 
-/* derived names: the complete destructor (D1) of the class whose vtable is at
- * 0x16bef30 (stored by FUN_00f36c00 FUN_013d2cb0), slot 0, as a tail call to
- * FUN_013d2cb0, which stores that vtable itself and whose only other caller
- * is the deleting destructor in slot 1 (0x13d2a80): FUN_013d2cb0 is the same
- * class's base-object destructor (D2), not a base class's. Under D45 it is
- * the separate D1 the game compiler emits for the class's inline destructor,
- * a jump to the D2. Written as a free function on the record until the class
- * form can be written: it needs the D2's body (FUN_013d2cb0, not yet
- * matched), the vtable at 0x16bef30 named by ruling (D14), since the D2
- * stores it, and the class's vtable emitted in the file (a key function or a
- * constructor defined there), without which an inline destructor is not
- * emitted. */
-struct Object013d2cb0; /* derived name */
-
-void FUN_013d2cb0(Object013d2cb0 *self); /* derived name */
-
-void FUN_013d2a70(Object013d2cb0 *self) /* derived name */
+/* derived names: the class whose vtable is at 0x16bef30
+ * (config/vtables.derived.base.txt, stored by FUN_00f36c00 and FUN_013d2cb0):
+ * thirteen slots. Its fields are traced where the destructor tears them
+ * down and the constructor FUN_00f36c00 makes them: four names at +0x10 and
+ * a fifth at +0x24, three arrays of 16-byte vectors at +0xf0 (the
+ * constructor sizes them 5, 2 and 2), and the object of the vtable at
+ * 0x16d3750 at +0x260. The rest is not traced. */
+class Object016bef30 /* derived name */
 {
-    FUN_013d2cb0(self);
-}
+  public:
+    virtual ~Object016bef30();
+    virtual void slot2();  /* derived name: 0x1af750; not traced */
+    virtual void slot3();  /* derived name: 0xf37480; not traced */
+    virtual void slot4();  /* derived name: 0x1af750; not traced */
+    virtual void slot5();  /* derived name: 0x1af750; not traced */
+    virtual void slot6();  /* derived name: 0x1af750; not traced */
+    virtual void slot7();  /* derived name: 0xf385a0; not traced */
+    virtual void slot8();  /* derived name: 0xf39850; not traced */
+    virtual void slot9();  /* derived name: 0x7fac0; not traced */
+    virtual void slot10(); /* derived name: 0x13d26f0; not traced */
+    virtual void slot11(); /* derived name: 0x42d0; not traced */
+    virtual void slot12(); /* derived name: 0x13d1b30; not traced */
 
-/* derived name: the deleting destructor (D0) of the same class, slot 1:
- * FUN_013d2cb0 (D2), then operator delete as a tail call. A free function on
- * the record for the same reason as the complete destructor above. */
-void FUN_013d2a80(Object013d2cb0 *self) /* derived name */
+  private:
+    void *owner8; /* +0x8: the constructor's argument */
+    Name name10;  /* +0x10 */
+    Name name14;  /* +0x14 */
+    Name name18;  /* +0x18 */
+    Name name1c;  /* +0x1c */
+    int unknown20;
+    Name name24; /* +0x24 */
+    u8 unknown28[0xc8];
+    Array05943280<Vec4> vectorsF0;  /* +0xf0 */
+    Array05943280<Vec4> vectors108; /* +0x108 */
+    Array05943280<Vec4> vectors120; /* +0x120 */
+    u8 unknown138[0x128];
+    Object013d30f0 member260; /* +0x260 */
+};
+
+/* derived name: FUN_013d2cb0, the base-object destructor (D2): the body is
+ * empty; the members are destroyed last to first (the member at +0x260 and
+ * the arrays' blocks released, the five names dropped). FUN_013d2a80, slot
+ * 1, is the deleting one. The destructor is the class's key function, so
+ * this file emits the vtable. */
+Object016bef30::~Object016bef30() {}
+
+/* derived name: the complete destructor (D1) in slot 0, a jump to the D2:
+ * the separate D1 the game compiler emits for an inline destructor (D45),
+ * where this file's out-of-line one aliases D1 to D2. Kept as the call of
+ * the class's destructor until the class's own unit is found. */
+void FUN_013d2a70(Object016bef30 *self) /* derived name */
 {
-    FUN_013d2cb0(self);
-    operator delete(self);
+    self->Object016bef30::~Object016bef30();
 }

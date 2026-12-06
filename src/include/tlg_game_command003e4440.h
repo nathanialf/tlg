@@ -30,10 +30,21 @@ struct ArgumentReader00c8c290 { /* derived name */
 };
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */
-void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);             /* derived name */
-void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
-void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);              /* derived name */
+
+/* the object the frame's first argument holds, read through FUN_00c8c290:
+ * the pointer is a value from here on (FUN_00a089f0, FUN_00cf2930) */
+inline Object016b9108 *objectArgument(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    return object;
+}
+
+void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector); /* derived name */
+void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);     /* derived name */
+void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);    /* derived name */
+void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);      /* derived name */
 
 /* derived names: the names of an enumeration's values as FUN_00c8c570 reads
  * them: slot 6 the value of a name (the tables of tlg_game_name.h hold

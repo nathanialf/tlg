@@ -58,4 +58,9 @@ struct Type00503fb0 { /* derived name */
  * give over the inlined walk, never what the unit's own pipeline gives. */
 bool isKindOf(const Type00503fb0 *t, const Type00503fb0 *type); /* derived name */
 
+/* the walk of a type's parents alone (func_00503fb0.cpp): whether one of
+ * them is `type`. The type's own compare is the caller's, made in line
+ * (tlg_game_object016b9108.h's isA) */
+bool derivesFrom(const Type00503fb0 *t, const Type00503fb0 *type); /* derived name */
+
 #endif

@@ -122,3 +122,220 @@ int FUN_00ee2250(const Player00ee21e0 *player, u32 index, u32 id,
     }
     return 0;
 }
+
+extern const char D_15c3840[]; /* "Over flow call stack\n" */
+extern const char D_15c3856[]; /* "Out of range jump (%d)\n" */
+extern const char D_15c3786[]; /* "Unsupported control type (%d)\n" */
+
+/* derived names: where a track returns to after a call */
+struct Return00ee5770 { /* derived name */
+    s64 start;          /* +0x0 */
+    s64 position;       /* +0x8 */
+    u64 length;         /* +0x10 */
+};
+
+struct Data00ee5770 { /* derived name */
+    u8 unknown0[0x20];
+    s64 base; /* +0x20: what a sequence's start is counted from */
+    u8 unknown28[0x48];
+    s32 *sequences;    /* +0x70: self-relative offsets, 0 for none */
+    u32 sequenceCount; /* +0x78 */
+};
+
+static const s32 kReturns = 4; /* derived name */
+
+struct TrackSource00ee5650 { /* derived name */
+    u32 id;                  /* +0x0 */
+};
+
+/* derived names: a MIDI channel of a track */
+struct Channel00ee5650 { /* derived name */
+    s16 pitchBend;       /* +0x0: -0x4000 to 0x3ffe */
+    u8 unknown2[0xa];
+};
+
+static const u32 kChannels = 16; /* derived name */
+
+/* derived names: a track playing a sequence */
+struct Track00ee5770 {                 /* derived name */
+    const TrackSource00ee5650 *source; /* +0x0: named in the trace, -7 when there is none */
+    void *unknown8;                    /* +0x8: the trace's first "$%p" */
+    u8 unknown10[0x90];
+    const Data00ee5770 *data; /* +0xa0 */
+    u8 unknowna8[0x349];
+    u8 ended; /* +0x3f1: set by the jump to -1 */
+    u8 unknown3f2[0x2];
+    u8 restarted; /* +0x3f4: set by the jump to -2 */
+    u8 unknown3f5[0x3];
+    s64 start;      /* +0x3f8: the sequence's start from the data's base, 0 for none */
+    u64 length;     /* +0x400 */
+    s64 position;   /* +0x408 */
+    s64 address;    /* +0x410: the sequence's start as an address, 0 for none */
+    float fade;     /* +0x418 */
+    u32 unknown41c; /* +0x41c */
+    u8 unknown420[0xa8];
+    Return00ee5770 returns[kReturns]; /* +0x4c8 */
+    s32 returnTop;                    /* +0x528: the last return in use */
+    u8 unknown52c[0x14];
+    Channel00ee5650 channels[kChannels]; /* +0x540 */
+};
+
+/* derived name: the sequence at an index of the data's table (findSequence
+ * over the track's data) */
+static inline const Sequence00ee21e0 *findSequence(const Data00ee5770 *data, u32 index)
+{
+    if (data && index < data->sequenceCount) {
+        s32 *slot = &data->sequences[index];
+        if (*slot != 0)
+            return reinterpret_cast<const Sequence00ee21e0 *>(*slot + reinterpret_cast<s64>(slot));
+    }
+    return 0;
+}
+
+/* derived name: a track's jump (kind 0), call (1), jump to another sequence
+ * (2) or call of one (3); the targets -3 (nothing), -2 (restart at `at`) and
+ * -1 (end) are the same for every kind. Lines 817, 880 and 887 report a full
+ * return stack, a jump past the sequence's length and a missing sequence. */
+int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived name */
+{
+    switch (target) {
+    case -1:
+        track->ended = 1;
+        return 0;
+    case -2:
+        track->unknown41c = 0;
+        track->restarted = 1;
+        track->position = at;
+        track->fade = 0.0f;
+        return 0;
+    case -3:
+        return 0;
+    }
+    if (kind == 1 || kind == 3) {
+        const bool full = track->returnTop >= kReturns - 1;
+        if (!full) {
+            Return00ee5770 *place = &track->returns[++track->returnTop];
+            place->start = track->start;
+            place->position = track->position;
+            place->length = track->length;
+        } else {
+            const int result = FUN_00ee0540(-8, 0, 817, D_15c3840);
+            if (result < 0)
+                return result;
+        }
+    }
+    switch (kind) {
+    case 0:
+    case 1:
+        if (u32(track->length) - 1 < u32(target))
+            return FUN_00ee0540(-8, 0, 880, D_15c3856, target);
+        track->position = target;
+        return 0;
+    case 2:
+    case 3: {
+        const Sequence00ee21e0 *sequence = findSequence(track->data, target);
+        if (!sequence)
+            return FUN_00ee0540(-7, 0, 887, D_15c308b, target);
+        const void *start =
+            sequence->unknown10
+                ? reinterpret_cast<const void *>(sequence->unknown10 +
+                                                 reinterpret_cast<s64>(&sequence->unknown10))
+                : 0;
+        track->start = start ? reinterpret_cast<s64>(start) - track->data->base : 0;
+        track->length = sequence->unknownc;
+        track->position = 0;
+        track->address = track->start ? track->start + track->data->base : 0;
+        return 0;
+    }
+    }
+    return -1;
+}
+
+/* derived names: a control type's row of the table at 0x1521900 */
+struct ControlType00ee5c10 { /* derived name */
+    s32 parameter;           /* +0x0: negative for a type that is not supported */
+    float scale;             /* +0x4 */
+};
+
+extern const ControlType00ee5c10 D_1521900[192]; /* derived name */
+
+struct Control00ee5c10 { /* derived name */
+    s32 parameter;       /* +0x0 */
+    float time;          /* +0x4: seconds */
+    float value;         /* +0x8 */
+    float fade;          /* +0xc */
+};
+
+struct Target00edd7f0; /* derived name */
+
+int FUN_00eddac0(Target00edd7f0 *target, const Control00ee5c10 *control,
+                 u32 flags); /* derived name */
+int FUN_00edd7f0(Track00ee5770 *track, u32 unknown,
+                 int (*apply)(Target00edd7f0 *, const Control00ee5c10 *, u32),
+                 const Control00ee5c10 *control, u32 flags); /* derived name */
+
+static const u32 kControlTypes = 192; /* derived name */
+
+/* derived name: a control change of a track: the type's parameter set to
+ * the value over `time` milliseconds (the parameters 0x1000 to 0x1003 take
+ * another type's parameter as their value), the track's fade with it; line
+ * 1299 reports a type that is not supported */
+int FUN_00ee5c10(Track00ee5770 *track, u32 unknown, u32 type, s32 value, u32 time,
+                 u32 flags) /* derived name */
+{
+    if (type >= kControlTypes || D_1521900[type].parameter < 0)
+        return FUN_00ee0540(-7, 0, 1299, D_15c3786, type);
+    const s32 parameter = D_1521900[type].parameter;
+    const float seconds = float(time) * 0.001f;
+    float amount;
+    if ((parameter & ~3) == 0x1000)
+        amount = float(D_1521900[value].parameter);
+    else
+        amount = float(value) * D_1521900[type].scale;
+    if (track->fade > 0.0f) {
+        const Control00ee5c10 control = {parameter, seconds, amount, track->fade};
+        FUN_00edd7f0(track, unknown, FUN_00eddac0, &control, flags);
+    } else {
+        const Control00ee5c10 control = {parameter, seconds, amount, 0.0f};
+        FUN_00edd7f0(track, unknown, FUN_00eddac0, &control, flags);
+    }
+    return 0;
+}
+
+/* volatile: no code of the executable stores to it (as D_5a8e0b0) */
+extern volatile s32 D_5a8e0e8; /* derived name */
+extern const char D_15c31f1[]; /* "$%x,$%p,$%p:MIDI_PITCH_BEND $%02x,$%02x,$%02x\n" */
+
+void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...); /* derived name */
+
+static const u32 kTraceMidi = 0x20000;   /* derived name */
+static const s32 kControlPitchBend = 20; /* derived name */
+
+/* derived name: the bend of a pitch bend message's two data bytes, twice
+ * the 14-bit value less its centre; a function of its own in the source
+ * (the bytes stay 16-bit values across the trace: `movzx esi, r12w`) */
+static inline s16 midiPitchBend(u16 low, u16 high) /* derived name */
+{
+    return s16((high << 8 | low << 1) - 0x4000);
+}
+
+/* derived name: a pitch bend message of a track: the channel's bend kept and
+ * sent as the control 20, the trace */
+// NONMATCHING: 64/74, 275 bytes for 278, checked in a mini with
+// leaf_00eccf50.cpp (the trace's unit): one class, the track is in r14 and the
+// channel in rbx where the base has rbx and r14 (three REX prefixes)
+void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
+{
+    const u8 status = message[0];
+    const u16 low = message[1];
+    const u16 high = message[2];
+    const u32 channel = status & 0xf;
+    if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {
+        FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, D_15c31f1, track->source ? track->source->id : -7,
+                     track->unknown8, track, status, low, high);
+    }
+    const s16 bend = midiPitchBend(low, high);
+    track->channels[channel].pitchBend = bend;
+    const Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
+    FUN_00edd7f0(track, channel, FUN_00eddac0, &control, 0x20000000);
+}
