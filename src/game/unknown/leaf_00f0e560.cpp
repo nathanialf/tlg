@@ -4,6 +4,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00f0e560.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_parameter00f0e220.h"
 #include "tlg_sce_kernel.h"
 
 /* FUN_00f0e560 */
@@ -148,22 +149,9 @@ void Object016bed98::FUN_00f0e430()
     sound.id = -1;
 }
 
-/* derived names: one parameter of a sound as FUN_00efce70 hands it over,
- * 0x38 bytes (`imul rax, 0x38` at 0xefcea6) */
-struct Parameter00f0e220 { /* derived name */
-    u8 unknown0[0x8];
-    const char *name; /* +0x8 */
-    u8 unknown10[0xc];
-    int value; /* +0x1c */
-    u8 unknown20[0x18];
-};
-
-/* derived names: the sound runtime's calls FUN_00f0e220 makes, not traced:
- * the handle of the sound of a name in a bank, and the parameters of a
- * handle (their count when the records are null) */
+/* derived name: the sound runtime's call FUN_00f0e220 makes, not traced: the
+ * handle of the sound of a name in a bank */
 int FUN_00efc210(void *bank, const char *name); /* derived name */
-int FUN_00efce70(int handle, u32 kind, int first, Parameter00f0e220 *parameters,
-                 u32 count); /* derived name */
 
 /* the names of the parameters Object016beca8 keeps, in its order
  * (generated from the base by tools/gen_data_inc.py, docs/DECISIONS.md D18) */

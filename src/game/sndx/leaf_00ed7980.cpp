@@ -14,11 +14,11 @@ extern const char D_15c2def[]; /* the source file's path */
 extern const char D_15c2dc6[]; /* "sceSndxInstance%s() unknown handle (%d)\n" */
 extern const char D_15c2c25[]; /* "GetCategoryFlags" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
-// NONMATCHING: the error report of the file, the shape of leaf_00eeac70.cpp's FUN_00eeadf0 (its
-// list-ilp residual); its second parameter is not read (the callers leave rsi unset)
+/* derived name: the error report of the file, the shape of leaf_00eeac70.cpp's
+ * FUN_00eeadf0; its second parameter is not read (the callers leave rsi unset) */
 int FUN_00ed8740(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

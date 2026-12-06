@@ -23,14 +23,20 @@ class AnimationCamera : public Object016c7d08
   public:
     virtual ~AnimationCamera();
 
-    u8 unknown60[0xec];
+    u8 unknown60[0x64];
+    int unknownc4; /* +0xc4: the int the slot at 0x16b4730 gives the node's view (+0x4dc) */
+    u8 unknownc8[0x84];
     Name name14c; /* +0x14c */
     Name name150; /* +0x150 */
     u8 unknown154[0x4];
     Name name158; /* +0x158 */
     u8 unknown15c[0xc];
     Ref00503fb0<Object016b9108> held168; /* +0x168 */
-    u8 unknown170[0x30];
+    u8 unknown170[0x20];
+    int unknown190; /* +0x190: cleared by the slot at 0x16b4730 */
+    u8 unknown194[0x4];
+    int unknown198; /* +0x198: the int the slot at 0x16b4730 puts in the world's record (+0x268) */
+    u8 unknown19c[0x4];
     Ref00503fb0<Object016b9108> held1a0; /* +0x1a0 */
     Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
     u8 unknown1b0[0x8];

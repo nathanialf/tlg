@@ -26,12 +26,9 @@ extern volatile s32 D_5a8e0b0; /* derived name */
 extern const char D_15c3922[]; /* "Invalid transition index (%d)\n" */
 extern const char D_15c3941[]; /* the source file's path */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`) and stores it to the stack argument before the
-// file name's `lea`; the build computes the overflow area into rcx first.
 int FUN_00eeadf0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

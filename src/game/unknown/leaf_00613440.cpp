@@ -1,12 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joints0148a5e0.h"
-
-/* derived names: an object with the objects it looks joints up in at
- * +0x1e8 (slots 0 to 2 at the callers) */
-struct Owner00613520 { /* derived name */
-    u8 unknown0[0x1e8];
-    Object016b9108 *objects[3]; /* +0x1e8 */
-};
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016c7d08.h"
 
 /* derived names: the joint the name names in the model of the object, when
  * the object has one (bit 0 of its flags at +0x24), else null; the index
@@ -27,11 +22,12 @@ Joint0148a5e0 *FUN_00613440(Object059453d8 *object, const Name *name) /* derived
 }
 
 /* derived names: the same for the object in the slot given, when it is of
- * the type D_59453d8 points to (or derives from it); 17 call sites, the
- * first at 0x41c12d */
-Joint0148a5e0 *FUN_00613520(Owner00613520 *self, u32 slot, const Name *name) /* derived name */
+ * the type D_59453d8 points to (or derives from it), of the cameras' record
+ * (Game057c9390's +0x40 at 0x41efa3, a camera's +0x28 at 0x691660); 17 call
+ * sites, the first at 0x41c12d */
+Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name) /* derived name */
 {
-    Object016b9108 *object = self->objects[slot];
+    Object016b9108 *object = self->objects1e8[slot];
     if (!object)
         return 0;
     return FUN_00613440(static_cast<Object059453d8 *>(kindOf(object, D_59453d8)), name);

@@ -9,6 +9,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+#include "tlg_game_pose0145a690.h"
 
 /* derived names: a component (the one a group's node gives the context of
  * slot 5, Context016b4560::component670) with an array of counted
@@ -16,6 +17,22 @@
  * objects it owns, and after it the array of the objects made for it under
  * their makers' names (FUN_00fc5680: `lea rbx, [r12+0xd8]` handed to the
  * push FUN_00f516f0) */
+/* derived names: a pose an owner's record holds: its joints, 0x40 bytes
+ * each, from +0x10 (FUN_010ff2a0: `mov rcx, [rax+0x348]; add rcx, 0x10`,
+ * then the joint at `index << 6`). The first 16 bytes are not traced. */
+struct Pose00f707b0 { /* derived name */
+    u8 unknown0[0x10];
+    Joint0145a690 joints[1]; /* +0x10: as many as the rig has */
+};
+
+/* derived names: an element of the owner's array at +0xf8, 0xa8 bytes
+ * (FUN_010ff2a0 reads the sixth at +0x348), its pose at +0x0; the rest is
+ * not traced */
+struct Record00f707b0 { /* derived name */
+    Pose00f707b0 *pose; /* +0x0 */
+    u8 unknown8[0xa0];
+};
+
 /* derived names: the values of a rate, 0x1c bytes, value-initialised by
  * the rate's constructor (FUN_010e9860: the 0x1c bytes cleared in one
  * piece, two overlapping 16-byte stores, before the rate is started) */
@@ -112,8 +129,30 @@ class Owner00f707b0 : public Component00503fb0 /* derived name */
             rates.push(new Rate00f707b0(name));
     }
 
+    /* the joints of the pose of record `index`, or null when there are not
+     * that many records (FUN_010ff2a0: `cmp dword [rax+0x100], 6; jb` to
+     * a null base, read again for each use) */
+    Joint0145a690 *joints(unsigned index) const /* derived name */
+    {
+        return index < records.size() ? records.at(index).pose->joints : 0;
+    }
+
+    /* joint `index` of the pose of record `pose`, over that null base when
+     * there is no such record (the joint's offset added after the lookup's
+     * join: `movsxd rax, edx; shl rax, 6` there at 0x10ff2de) */
+    Joint0145a690 *joint(unsigned pose, int index) const /* derived name */
+    {
+        return joints(pose) + index;
+    }
+
   private:
-    u8 unknownf0[0x58];
+    u8 unknownf0[0x8];
+
+  public:
+    Array05943280<Record00f707b0> records; /* +0xf8 */
+
+  private:
+    u8 unknown110[0x38];
     Rate00f707b0 defaultRate; /* +0x148 */
 
   public:

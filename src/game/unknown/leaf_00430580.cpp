@@ -80,7 +80,8 @@ struct Object00430580 { /* derived name */
 // `(flags58 & 0x100) | (flags5c & 3)` (too many instructions for SimplifyCFG
 // to fold into the bit 0 test's branch); this build folds bit 0 and bit 8
 // into one test (`and 0x101; cmp 1`). The copy's target is formed once
-// (`lea rax, [r14+0x280]`) in the base; 176 bytes against 175.
+// (`lea rax, [r14+0x280]`) in the base; 176 bytes against 175. Round 1216E: the bit 8 / bits 0-1
+// test as an inline `suppressed()` of its own gives 190 bytes (21/64); not the form.
 void FUN_00430580(Object00430580 *object) /* derived name */
 {
     Record00430580 *record = object->record;

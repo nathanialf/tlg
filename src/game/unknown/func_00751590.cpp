@@ -37,7 +37,7 @@ void FUN_00208b90(Float4A *rotation, float ax, float ay, float az, float bx, flo
                   float bz); /* derived name */
 
 /* derived name: a rotation's angles */
-Float4A FUN_0134ab60(const Float4A &rotation); /* derived name */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
 /* derived names: the heading of a direction seen from a rotation: the
  * direction made unit length (zero where its squared length is no more than
@@ -47,7 +47,12 @@ Float4A FUN_0134ab60(const Float4A &rotation); /* derived name */
 // NONMATCHING: 55/78 single-unit, 327 bytes as the base's (round 1183C, 3 compiles): the squared length is
 // rewritten y*y + (x*x + z*z) by the MachineCombiner (cookbook 3265: the base's first use of the sum is the
 // reciprocal square root made in the entry block; with `1.0f / sqrtf` above the test the select keeps it there but
-// the FSQRT is combined before the FDIV, a sqrt estimate and a vdivss), the z lane's product `z * scale`, the
+// the FSQRT is combined before the FDIV, a sqrt estimate and a vdivss; round 1218D measured why: with the inverse
+// computed before the test the sum stays the base's chain and the products read scale * x (Reassociate's rank of a
+// select in the entry block), but CodeGenPrepare.cpp:3975-3980 moves only the one-use fdiv into select.true.sink,
+// so the sqrt is in another block's DAG: 352 bytes; the base's arm needs the fdiv and the sqrt in one DAG with the
+// select still a branch: a second use of the compare (LowerSELECT's Cond->hasOneUse, CMOV pseudo, MachineSink)
+// is the open lead), the z lane's product `z * scale`, the
 // result's x and z read after the z axis's lanes (the base reads them first), and the turn's slot below its copy's
 float FUN_007517d0(const Float4A &direction, const Float4A &rotation) /* derived name */
 {
@@ -63,5 +68,7 @@ float FUN_007517d0(const Float4A &direction, const Float4A &rotation) /* derived
     Float4A turn;
     FUN_00208b90(&turn, axis.x, axis.y, axis.z, local.x, 0.0f, local.z);
     const Float4A turned(turn);
-    return FUN_0134ab60(turned).y;
+    Float4A angles;
+    FUN_0134ab60(&angles, &turned);
+    return angles.y;
 }

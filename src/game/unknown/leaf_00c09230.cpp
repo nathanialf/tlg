@@ -3,8 +3,17 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_stacks00c09610.h"
 
-Float4A FUN_0134ab60(const Float4A &rotation);                   /* derived name */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation);     /* derived name */
 void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
+
+/* derived name: a rotation's angles returned (FUN_0134ab60 writes them
+ * through its first argument) */
+inline Float4A anglesOf(const Float4A &rotation) /* derived name */
+{
+    Float4A angles;
+    FUN_0134ab60(&angles, &rotation);
+    return angles;
+}
 
 /* derived names: the same rotation returned, and the product of two
  * rotations returned (FUN_013439c0): each a temporary of the statement that
@@ -98,15 +107,15 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
     self->pushVector(vector);
 
     Reference00c09610 *reference = self->reference;
-    const Float4A referenceAngles = FUN_0134ab60(reference->rotation);
+    const Float4A referenceAngles = anglesOf(reference->rotation);
     Float4A rotation = self->popRotation();
-    Float4A angles = FUN_0134ab60(rotation);
+    Float4A angles = anglesOf(rotation);
     switch (modes->rotation) {
     case 1:
         transform->rotation = reference->rotation;
         break;
     case 2: {
-        const Float4A &own = FUN_0134ab60(transform->rotation);
+        const Float4A &own = anglesOf(transform->rotation);
         transform->rotation = rotationFromAngles(own.x, referenceAngles.y, own.z);
         angles.x = 0.0f;
         angles.z = 0.0f;

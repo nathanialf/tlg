@@ -280,9 +280,9 @@ inline Poses016c1520::Poses016c1520() : unknown0(_mm_setzero_ps()), unknowndc(0.
 }
 
 /* the head of a chain (inlined in FUN_010d9730) */
-inline ChainBase016c1520::ChainBase016c1520(int count, int count2, Link016c1520 *links)
-    : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown28(5.5f), count(count),
-      count2(count2), links(links)
+inline ChainBase016c1520::ChainBase016c1520(int count, int count2, Point016c1520 *points)
+    : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), radius(5.5f), count(count), count2(count2),
+      points(points)
 {
 }
 

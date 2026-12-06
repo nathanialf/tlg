@@ -4,13 +4,11 @@
 /* derived names: the runtime's own formatter (0xba5 bytes): writes at most
  * size bytes of the formatted text to the buffer, its last byte cleared
  * first when both are given. */
-int FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
 
 /* derived name: the formatter over the arguments after the format (an
  * snprintf); the result is not returned (rax is overwritten by the stack
  * check's reload before the return) */
-// NONMATCHING: the va_list's two address computations scheduled after the guard's load (the base
-// forms both, in r8 and rcx, before it): the list-ilp class of the sndx reporters (0xeeadf0)
 void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...) /* derived name */
 {
     va_list args;

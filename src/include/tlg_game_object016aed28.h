@@ -72,9 +72,12 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
      * object handed to the world's list (FUN_00845600) */
     virtual void slot8(); /* derived name */
     /* slot 9, FUN_0083def0: slot 47 with 0 */
-    virtual void slot9();  /* derived name */
-    virtual void slot10(); /* derived name; FUN_0083ede0, not traced */
-    virtual void slot11(); /* derived name; the empty body 0x1af750 */
+    virtual void slot9(); /* derived name */
+    /* slot 10, FUN_0083ede0: given the frame's time in seconds (slot 10 of
+     * Object016b20d0, FUN_00a535c0, calls it with the time it was given);
+     * not traced */
+    virtual void slot10(float time); /* derived name */
+    virtual void slot11();           /* derived name; the empty body 0x1af750 */
     /* slot 12, FUN_0083fef0: slot 47 with 0, then the int at +0x2c0 copied
      * to +0x554 and, when it is positive, bit 0 of +0x4f8 cleared */
     virtual void slot12(); /* derived name */

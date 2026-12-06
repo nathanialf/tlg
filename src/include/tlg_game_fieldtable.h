@@ -40,6 +40,12 @@ struct Words0057ca430 { /* derived name */
     {
         return (!source || unsigned(mode - 1) < 2) ? own : source->table->words;
     }
+
+    /* the word at an index (zero-extended at 0x75e923) */
+    unsigned word(unsigned index) const /* derived name */
+    {
+        return words()[index];
+    }
 };
 
 /* the found component's view (Object016a7870's reference at +0x38) */

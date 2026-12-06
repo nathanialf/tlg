@@ -1,15 +1,12 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_trace.h"
 #include "tlg_types.h"
 
-int FUN_00f0a6f0(u32 id, const char *name, void *unknown, float value); /* derived name */
-
-static const u32 kTraceVariable = 0x400; /* derived name: the global variables' trace bit */
-
-/* volatile: no code of the executable stores to it (as leaf_00ed7980.cpp's D_5a8e0c4) */
-extern volatile s32 D_5a8e0bc; /* derived name */
+/* sceSndxSetGlobalVariableByIdF, the third of the global variables' setters, is an inline function
+ * of tlg_sndx.h: it has no address (its one caller holds it inlined) */
 
 extern const char D_15c47c8[]; /* "sceSndxSetGlobalVariableByNameS" */
 extern const char D_15c47e8[]; /* "T T" */

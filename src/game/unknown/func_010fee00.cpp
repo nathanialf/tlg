@@ -5,6 +5,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c15c0.h"
+#include "tlg_game_owner00f707b0.h"
 
 /* derived names: FUN_010fee00 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -126,4 +127,49 @@ Object016c15c0::Object016c15c0(const Name &name) : Object00c1b7f0(name), unknown
     registry = 0;
     unknown1f8 = 0;
     unknown200 = 0;
+}
+
+/* FUN_010ff0d0 (tlg_game_object0140dc00.h) */
+void Part016d5bc8::measure()
+{
+    const Float4A &first = reinterpret_cast<const Float4A &>(sets28[0].frames[2].unknown0);
+    lengths[0] = sqrtf(first.x * first.x + first.y * first.y + first.z * first.z);
+    shares[0] = 0;
+    total = 0;
+    for (unsigned i = 1; i < 7; ++i) {
+        const Float4A &position = reinterpret_cast<const Float4A &>(sets28[i].frames[2].unknown0);
+        lengths[i] =
+            sqrtf(position.x * position.x + position.y * position.y + position.z * position.z);
+        total += lengths[i];
+        shares[i] = total;
+    }
+    const float scale = total < 1e-10f ? 0.0f : 1.0f / total;
+    for (unsigned i = 1; i < 7; ++i)
+        shares[i] *= scale;
+}
+
+/* FUN_010ff2a0 (tlg_game_object016c15c0.h) */
+// NONMATCHING: registers and scheduling only (506 bytes, base 505; round 1209D, 2 compiles): the
+// base zeroes the first lookup's null base before the canary is read and in rcx (eax here), keeps
+// the negation's xor before the first compare, loads VECTOR_EPSILON's y before the rotation's
+// second read, makes the zero for the length's test after the sum (hoisted above the four stores
+// here) and adds y*y + x*x where this build adds x*x + y*y; every instruction class and the
+// (x*x + y*y) + (z*z + w*w) tree are the base's.
+void Object016c15c0::takeJoint(FrameSet010fee00 *set, int index)
+{
+    Frame016c1128 &frame = set->frames[3];
+    Vector0145a690 &rotation = reinterpret_cast<Vector0145a690 &>(frame.unknown10);
+    reinterpret_cast<Vector0145a690 &>(frame.unknown0) = owner28->joint(5, index)->position;
+    rotation = owner28->joint(5, index)->rotation;
+    rotation = aboveLimit(rotation, reinterpret_cast<const Vector0145a690 &>(VECTOR_ZERO));
+
+    Vector0145a690 &unit = reinterpret_cast<Vector0145a690 &>(set->frames[3].unknown10);
+    const __m128 value = unit.vector();
+    const float length = sqrtf(value[0] * value[0] + value[1] * value[1] + value[2] * value[2] +
+                               value[3] * value[3]);
+    Vector0145a690 scaled;
+    _mm_store_ps(&scaled.x, _mm_mul_ps(_mm_set1_ps(1.0f / length), value));
+    unit = chooseBelow(Vector0145a690(length, length, length, length),
+                       reinterpret_cast<const Vector0145a690 &>(VECTOR_EPSILON),
+                       reinterpret_cast<const Vector0145a690 &>(VECTOR_W), scaled);
 }

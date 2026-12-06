@@ -73,13 +73,14 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
 // NONMATCHING: 3/73 single-unit, 21/73 in a mini with leaf_0139e0d0.cpp (currentHeapIndex), 357 bytes
 // for 395: the table's bucket count and entry size merged into one 8-byte store (the base: two dwords),
 // the first list's tail and the second list's head one memset (the base: three dwords, then the head
-// and the block as one 32-byte store, the count and capacity as a qword); the game's pointer reloaded
-// for the second call where the base keeps it in rbx
+// and the block as one 32-byte store, the count and capacity as a qword); the game's pointer read once
+// into rbx for both calls as in the base (0xca7610; single-unit now 296 bytes)
 Object00ca7660::Object00ca7660()
 {
+    Object05938c40 *game = D_5938c40;
     Command05938c40 *found = 0;
-    if (!FUN_013a2c70(D_5938c40->commands, "modifier", &found))
-        FUN_00c521e0(D_5938c40->commands, "modifier", &D_17ac7c0);
+    if (!FUN_013a2c70(game->commands, "modifier", &found))
+        FUN_00c521e0(game->commands, "modifier", &D_17ac7c0);
 }
 
 Object00ca7660::~Object00ca7660()

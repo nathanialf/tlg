@@ -22,7 +22,11 @@ inline int setEnvironmentBelow(lua_State *state)
     return result;
 }
 
-// NONMATCHING: register assignment (the base holds the top in rdx and the base in rax) and the result as `setne`
+// NONMATCHING: register assignment (the base holds the top in rdx and the base in rax) and the result as `setne`.
+// Round 1219B (1 compile): a bool inline returning `FUN_00db7c80(...) != 0`, returned whole, gives the
+// setne but hoists the zero to the entry and joins the two arms' stores of the top (138 bytes, 6/46);
+// the base decrements the top in each arm (the no-object arm stores top - 1 computed before the compare,
+// the call arm `add [rbx+0x48], -16`) and makes its zero in that arm.
 int FUN_00deb490(lua_State *state)
 {
     if (argumentCount(state) >= 2) {

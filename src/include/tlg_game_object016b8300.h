@@ -14,9 +14,10 @@
  * 0x14 bytes alone. */
 struct Part013a2620 /* derived name */
 {
-    void FUN_013a2620(); /* derived name: the emptying, not written */
+    void FUN_013a2620(); /* derived name: the emptying (leaf_013a2620.cpp) */
 
-    u8 unknown0[0x10];
+    u64 unknown0;
+    u64 unknown8;
     int unknown10;
     u8 unknown14[0x4];
     /* +0x18: torn down by the holder's destructor (`lea rdi, [rbx+0x40]; call 0x134f620`) */

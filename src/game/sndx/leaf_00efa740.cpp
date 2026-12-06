@@ -162,8 +162,8 @@ extern const char D_15c3e95[]; /* "sceSndxResource%s() invalid handle (%d)\n" */
 extern const char D_15c3f9a[]; /* "sceSndxResource%s() unknown handle (%d)\n" */
 extern const char D_15c3fc3[]; /* "sceSndxResource%s() unregistering handle (%d)\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args);                                     /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args);                                    /* derived name */
 int FUN_00eff5b0(int code, int, int line, const char *format, ...); /* derived name */
 
 int FUN_00eff2a0(u32 id, bool registered, const char *caller,
@@ -572,8 +572,6 @@ int FUN_00eff2a0(u32 id, bool registered, const char *caller,
 /* derived name: the error report of the file (the shape of
  * leaf_00eeac70.cpp's FUN_00eeadf0); its second parameter is not read (the
  * callers leave rsi unset) */
-// NONMATCHING: 42/53, same size: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00eff5b0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

@@ -12,8 +12,14 @@
 
 struct Format012fd300 /* derived name */
 {
-    u32 kind : 8; /* derived name */
-    u32 unknown8 : 24;
+    union {
+        struct {
+            u32 kind : 8; /* derived name */
+            u32 unknown8 : 24;
+        };
+
+        u32 asInt; /* derived name: the whole word, as FUN_012fd1f0 builds it */
+    };
 };
 
 /* derived name: the kind's width in bytes, from the table at 0x15253d0, 0
@@ -23,5 +29,14 @@ unsigned FUN_012fd390(const Format012fd300 *format);
 /* derived name: 16 for the kinds 0x23 to 0x29, 8 for 0x3b and 0x3c, else 1
  * (leaf_012fd360.cpp) */
 unsigned FUN_012fd360(const Format012fd300 *format);
+
+/* derived name: the bits of an element (leaf_012fd320.cpp) */
+unsigned FUN_012fd320(const Format012fd300 *format);
+
+/* derived names: the format of a depth target's depth format (bits 0 and 1 of
+ * its first word) and of its stencil format (leaf_012fd1f0.cpp,
+ * leaf_012fd220.cpp) */
+Format012fd300 FUN_012fd1f0(unsigned index);
+Format012fd300 FUN_012fd220(int a, u32 b);
 
 #endif

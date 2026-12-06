@@ -70,14 +70,6 @@ void FUN_01382430(Context012e05d0 *context);      /* derived name */
  * FUN_0098dc40 and FUN_01382430, and the result made one pair per item:
  * the item and the part of the same index (from no parts, null plus the
  * offset) */
-// NONMATCHING: the twin of leaf_010d4760.cpp's (byte for byte but its
-// branch targets; not compiled apart): everything to the pairs' loop
-// is the base's but the result's register (r12 here, rbx with `push rax` in
-// the base); the loop: the base sign-extends the index at each pass
-// (`movsxd rcx, ecx`, the item's address `lea; shl 5; add [r14+8]` and the
-// pair's `shl 4` from it) and steps only the part's pointer, where Loop
-// Strength Reduction here steps the item's and the pair's offsets too (a
-// fourth register, rbx); the part as its own stepped pointer gives the same
 void FUN_012e05d0(Job012e05d0 *job) /* derived name */
 {
     __sync_fetch_and_add(&D_5823544, 1);
@@ -97,9 +89,9 @@ void FUN_012e05d0(Job012e05d0 *job) /* derived name */
     result->count = count;
     result->pairs.resize(count);
     Part012e05d0 *parts = context->parts.size() ? context->parts.begin() : 0;
-    for (int i = 0; i < result->count; ++i) {
-        result->pairs.begin()[i].item = &context->items.begin()[i];
-        result->pairs.begin()[i].part = &parts[i];
+    for (unsigned i = 0; i < result->count; ++i) {
+        result->pairs.at(i).item = &context->items.at(i);
+        result->pairs.at(i).part = parts++;
     }
     __sync_fetch_and_sub(&D_5823544, 1);
 }

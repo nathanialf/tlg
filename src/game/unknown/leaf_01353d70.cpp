@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 /* derived name: the w axis of func_004fe0b0.cpp's unit (its VECTOR_W,
  * config/header_statics.base.txt) */
@@ -65,9 +66,14 @@ struct JointSet01353d70 {  /* derived name */
     Joint01353d70 *joints; /* +0x0 */
     u8 unknown8[0x18];
     Skeleton01353d70 *skeleton; /* +0x20 */
+    u8 unknown28[0x8];
+    Float4A position30; /* +0x30: the set's place, each joint's last pair taken into it */
+    Float4A rotation40; /* +0x40 */
 };
 
 void FUN_01353fd0(JointSet01353d70 *set, int index); /* derived name: resolves a joint */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);       /* derived name */
+void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second); /* derived name */
 
 // NONMATCHING: FUN_01353d70 530/597 bytes single-unit (currentHeapIndex() is a call here; the link
 // inlines it, so a mini with leaf_0139e0d0.cpp is the test): the base loads the three VECTOR_W
@@ -85,4 +91,65 @@ Joint01353d70::Joint01353d70(JointSet01353d70 *set, short index)
         FUN_01353fd0(set, index);
         *this = set->joints[index];
     }
+}
+
+/* derived names: the point turned by a rotation and the product of two
+ * rotations as values (the callees write their first argument: each result
+ * a temporary of its own in the frame), and a point moved by an offset, the
+ * result's w the second's */
+inline Float4A turned(const Float4A &point, const Float4A &rotation)
+{
+    Float4A out;
+    FUN_01343bb0(&out, point, rotation);
+    return out;
+}
+
+inline Float4A product(const Float4A &first, const Float4A &second)
+{
+    Float4A out;
+    FUN_013439c0(reinterpret_cast<Float4 *>(&out), reinterpret_cast<const Float4 *>(&first),
+                 reinterpret_cast<const Float4 *>(&second));
+    return out;
+}
+
+inline Float4A moved(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, b.w);
+}
+
+/* derived name: resolves joint `index` of the set once: its parent first,
+ * then its pose in the model (its local position turned by the parent's
+ * rotation and moved by the parent's position, the rotations multiplied;
+ * a joint with no parent keeps its local pair), then that pose taken into
+ * the set's place at +0x30 the same way; the flag set last */
+// NONMATCHING: draft, 7 compiles, 437 bytes for 421. Equal in shape: the four results each a
+// temporary of its own (by-value helpers: no lifetime markers, so no stack colouring: the base's
+// -0x40 to -0x70), the sums' operand order and w, the frame's two kept addresses. Left: GVN's PRE
+// joins the two arms' addresses of +0x50 and +0x60 in phis (kept in r15 and a slot over the join);
+// the base recomputes them in the join, where its arms' last store to +0x60 is tail-merged; and the
+// parent index tested as 16 bits before its sign extension in the base.
+void FUN_01353fd0(JointSet01353d70 *set, int index) /* derived name */
+{
+    Joint01353d70 &joint = set->joints[index];
+    if (joint.resolved40)
+        return;
+    if (joint.link.parent >= 0) {
+        FUN_01353fd0(set, joint.link.parent);
+        Joint01353d70 &parent = set->joints[joint.link.parent];
+        const Float4A &parentRotation = reinterpret_cast<const Float4A &>(parent.rotation60);
+        reinterpret_cast<Float4A &>(joint.position50) =
+            moved(reinterpret_cast<const Float4A &>(parent.position50),
+                  turned(reinterpret_cast<const Float4A &>(joint.position20), parentRotation));
+        reinterpret_cast<Float4A &>(joint.rotation60) =
+            product(parentRotation, reinterpret_cast<const Float4A &>(joint.rotation30));
+    } else {
+        joint.position50 = joint.position20;
+        joint.rotation60 = joint.rotation30;
+    }
+    reinterpret_cast<Float4A &>(joint.position70) =
+        moved(turned(reinterpret_cast<const Float4A &>(joint.position50), set->rotation40),
+              set->position30);
+    reinterpret_cast<Float4A &>(joint.rotation80) =
+        product(set->rotation40, reinterpret_cast<const Float4A &>(joint.rotation60));
+    joint.resolved40 = true;
 }

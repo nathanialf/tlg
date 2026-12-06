@@ -16,14 +16,12 @@ extern const char
 extern const char D_15c473e[]; /* "Unknown global variable name (%s)\n" */
 extern const char D_15c4761[]; /* "Unknown global variable ID (%d)\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
 /* derived name: the error report of the file (the shape of
  * leaf_00eeac70.cpp's FUN_00eeadf0); its second parameter is not read (the
  * callers leave rsi unset) */
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00f0b0a0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

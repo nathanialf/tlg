@@ -4,8 +4,6 @@
 #include "tlg_game_format012fd300.h"
 #include "tlg_sce_surface.h"
 
-unsigned FUN_012fd320(const Format012fd300 *format); /* derived name */
-
 /* derived names: measures a 2D surface of a tile mode and format: the
  * parameter block holds the width and height, a depth and fragment count of
  * 1, flags 0x40, the format's bits per element (FUN_012fd320 over

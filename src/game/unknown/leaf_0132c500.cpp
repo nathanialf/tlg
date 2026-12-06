@@ -30,8 +30,8 @@ struct Object0132c500 /* derived name */
 
 // NONMATCHING: the base zero-extends the index through a mask in a register
 // (`mov ecx, 0xfffffff0; or rcx, 0xf; and rcx, rax`) and loads the entry array
-// first; 4.0.0 and the prebuilt 3.8.1 and 3.9.1 give `add eax, -16` alone. The
-// source form of the mask is not found.
+// first; 4.0.0, the prebuilt 3.8.1 and 3.9.1 and the 3.7.1 line (round 1213S, 2/14,
+// 53 bytes) give `add eax, -16` alone. The source form of the mask is not found.
 void FUN_0132c500(const Object0132c500 *self, unsigned index,
                   Context0132c500 *context) /* derived name */
 {

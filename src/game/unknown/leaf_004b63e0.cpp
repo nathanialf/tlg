@@ -15,7 +15,8 @@ extern const Type00503fb0 *D_5948eb8; /* derived name: the parent type that fail
 // where the base copies it as one `vmovups` load and `vmovaps` store (the lanes of a
 // four-byte aligned source set into the Float4A, cookbook 16022: next lead, the node's
 // member read as such a source), and the parent's type walk is a call (::isKindOf) where the
-// base has it in line
+// base has it in line; in a mini with func_00503fb0.cpp (round 1216E) the walk is in line but
+// 267 bytes, 17/80: the null target's exits are laid out apart from the first test on
 bool FUN_004b63e0(Object004b63a0 *self)
 {
     if (!FUN_004b65c0(self))

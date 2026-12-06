@@ -23,6 +23,10 @@ extern Type00503fb0 *D_5946cf8; /* derived name: the shape's type */
 // object at -0x60 and the list at -0x80 (the reader next to the canary); here the list at -0x30, the readers at
 // -0x50 and -0x70, the object at -0x78. objectArgument (tlg_game_command003e4440.h) makes the object a register
 // value (357 bytes; the base reloads it from the frame), so the object's address is this function's own.
+// Round 1219B (one compile, same mini): declared in their order of use (reader, object, second, list) the
+// readers take the base's order but the list goes above the object (reader -0x40, second -0x60, list -0x80,
+// object -0x88; 370 bytes): the object's slot is placed last in both declaration orders compiled, where the
+// base has it between the second reader and the list.
 int FUN_00e7c8e0(lua_State *state)
 {
     Array05943280<Element00cfa640> list;

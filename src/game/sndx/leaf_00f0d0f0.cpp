@@ -4,6 +4,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_player.h"
 
@@ -15,15 +16,57 @@ struct Record05aa21e8 { /* derived name */
 
 /* derived names: what the record is to FUN_00f0d330: its free steps
  * (tlg_sndx_player.h), their count in use and its lock word */
-struct Steps05aa21e8 {  /* derived name */
-    Step00f0d330 *free; /* +0x0 */
-    u8 unknown8[0xc];
-    s32 used; /* +0x14 */
-    s32 lock; /* +0x18 */
+struct Steps05aa21e8 {   /* derived name */
+    Step00f0d330 *free;  /* +0x0 */
+    Step00f0d330 *steps; /* +0x8: all of them (FUN_00f0cf70) */
+    u32 capacity;        /* +0x10 */
+    s32 used;            /* +0x14 */
+    s32 lock;            /* +0x18 */
     u8 unknown1c[0x4];
 };
 
 extern Record05aa21e8 *D_5aa21e8;
+
+extern const char D_15c48fd[]; /* "maxXfaderShortcuts" */
+
+static const u32 kMaxXfaderShortcuts = 0xffff; /* derived name */
+
+/* derived names: an entry of the setup table at 0x57ada08: the record at
+ * 0x5aa21e8 and its steps from the arena, their count from the
+ * configuration (256 by default, at least 1, at most 65535), every step put
+ * on the free list, none used, the lock free; returns 0 */
+// NONMATCHING: 382 bytes for 378, 76/110. The guard and the loop are equal in shape; the last step's
+// address is now taken before the loop (steps + count - 1) but the compiler splits it: `lea rcx,
+// [rcx+r14]` before the loop and `add rcx, -16` after it, where the base has one `lea rdx,
+// [rdx+r14-0x10]` in the preheader; the loop's registers follow from that (base rcx/rdx/rsi/rdi, here
+// rsi/rcx/rdi/rdx, and `add rsi, 0x10` for `lea`). Rounds 1210B and 1214B, three compiles.
+int FUN_00f0cf70(SndxArena *arena, void *config) /* derived name */
+{
+    u32 count;
+    FUN_00ed3190(config, D_15c48fd, 256, &count);
+    count = count != 0 ? (count <= kMaxXfaderShortcuts ? count : kMaxXfaderShortcuts) : 1;
+    Steps05aa21e8 *record =
+        static_cast<Steps05aa21e8 *>(sndxArenaTake(arena, sizeof(Steps05aa21e8)));
+    Step00f0d330 *steps =
+        static_cast<Step00f0d330 *>(sndxArenaTake(arena, count * sizeof(Step00f0d330)));
+    if (record) {
+        if (count != 0) {
+            /* the last step heads the free list once every step is put on it */
+            Step00f0d330 *const last = steps + count - 1;
+            Step00f0d330 *free = record->free;
+            for (u32 i = 0; i < count; ++i) {
+                steps[i].next = free;
+                free = &steps[i];
+            }
+            record->free = last;
+        }
+        record->steps = steps;
+        record->capacity = count;
+        record->lock = 0;
+        D_5aa21e8 = reinterpret_cast<Record05aa21e8 *>(record);
+    }
+    return 0;
+}
 
 /* derived name: the record released when there is one: zeroed and the
  * pointer cleared; returns 0 */
@@ -75,14 +118,12 @@ extern const char D_15c495f[]; /* the source file's path (sndx_xfader.c) */
 extern const char D_15c4910[]; /* "Unknown xfade name (%s)\n" */
 extern const char D_15c4929[]; /* "Unknown xfade ID (%d)\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
 /* derived name: the error report of the file (the shape of
  * leaf_00eeac70.cpp's FUN_00eeadf0); its second parameter is not read (the
  * callers leave rsi unset) */
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00f0dcc0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

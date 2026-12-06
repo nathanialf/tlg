@@ -4,8 +4,8 @@
 
 extern const char D_15c3abf[]; /* "$%d:%s" */
 
-int FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
-void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...);      /* derived name */
+size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...);         /* derived name */
 
 /* derived names: what a traced line is printed for, its source's id first */
 struct Source00eeb160 { /* derived name */

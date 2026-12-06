@@ -85,14 +85,12 @@ extern volatile s32 D_5a8e0b0; /* derived name */
 extern const char D_15c2709[]; /* the source file's path (sndx_engine_ngs2_orbis.c) */
 extern const char D_15c2673[]; /* "Invalid Patch Ref Count (%d) bussId=%d\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
 /* derived name: the error report of the file (the shape of
  * leaf_00eeac70.cpp's FUN_00eeadf0); its second parameter is not read (the
  * callers leave rsi unset) */
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00ecc3c0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {
@@ -174,15 +172,13 @@ extern unsigned int D_179ef90; /* derived name: the port, -1 when closed */
 extern volatile s32 D_5a8e0ec; /* derived name */
 extern const char D_14b35d1[]; /* "%s" */
 
-int FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
 
 static const u32 kTraceVoice = 0x40000; /* derived name */
 
 /* derived name: the trace of the runtime: the line printed when the log mask
  * holds one of `mask`'s bits; only the mask and the format are read (the
  * callers leave rdi, rdx, rcx and r8 unset) */
-// NONMATCHING: 37/48, same size: the va_list's three lea and the call's
-// arguments in another order (the list-ilp class of FUN_00eeadf0's residual)
 void FUN_00ef9ab0(int, u32 mask, int, int, int, const char *format, ...) /* derived name */
 {
     char text[256];
@@ -201,9 +197,6 @@ static const u32 kTracePrint = 4; /* derived name */
 /* derived name: the file's own trace: the line formatted when the log mask
  * holds bit 2 or the debug switch D_5a8e0b0 is set, printed only for the mask
  * (read once, before the formatting); 0xf054e0 is its copy in another file */
-// NONMATCHING: 54/58, same size: the overflow area's `lea rcx, [rbp + 0x10]` comes
-// before the text's address in the base, after the call's arguments in the build
-// (the list-ilp class of FUN_00eeadf0's residual)
 void FUN_00ecc4a0(const char *format, ...) /* derived name */
 {
     const u32 print = D_179efa0 & kTracePrint;

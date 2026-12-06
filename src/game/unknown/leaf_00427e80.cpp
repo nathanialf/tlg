@@ -34,7 +34,12 @@ struct Object00427e80 { /* derived name */
 // NONMATCHING: 57/60, 294 bytes against 297: the base stores the two distances at +0x130 and
 // +0x134 as two dword immediates; the build merges them into one 8-byte store (`movabs rax,
 // 0x7f7fffff7f7fffff`; DAGCombiner's MergeConsecutiveStores). The point is Value004af700's
-// member-by-member copy (two 8-byte loads split), equal.
+// member-by-member copy (two 8-byte loads split), equal. Round 1216E (one compile): these
+// fields are the first of Object016a98a8's two records (+0x110 is Record00427cc0's namec0 at
+// +0x50 + 0xc0); written as members of that record (nested addresses) the merge is the same.
+// The creator FUN_004233f0 stores +0x130..+0x13c as one 16-byte value and +0x140, +0x144
+// apart: the member object the pair sits in (cookbook 27060) starts below +0x130 inside the
+// record and ends at +0x138; no function seen treats it as one yet.
 void FUN_00427e80(Object00427e80 *self) /* derived name */
 {
     self->unknown110.release();

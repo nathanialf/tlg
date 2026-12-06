@@ -14,12 +14,10 @@ extern volatile s32 D_5a8e0b0; /* derived name */
 extern const char D_15c1b1c[]; /* the source file's path (sndx_buss_fx.c) */
 extern const char D_15c1c0f[]; /* "Specified Buss/FX needs more buffer (%d<%d)\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
 /* derived name: the file's error report (FUN_00eeadf0's shape) */
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00ec1170(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

@@ -34,6 +34,24 @@ struct Entry00515fc0 { /* derived name */
  * first, and the base's as a tail call; FUN_00516440, slot 1, is the
  * deleting one. The destructor is the class's key function, so its file
  * (leaf_00516350.cpp, with the reset) emits the vtable. */
+/* derived names: a point of the path's list (its head at +0x280, its tail
+ * at +0x288): the neighbours on each side at +0x0 and +0x8 (the walk from
+ * the tail goes by +0x8, FUN_0051f880), the length at +0x10, the point at
+ * +0x20 (FUN_0051b980, FUN_003b0f80 and FUN_0051f6a0 read it there); the
+ * rest not traced */
+struct PathPoint0051b980 {        /* derived name */
+    PathPoint0051b980 *next0;     /* +0x0 */
+    PathPoint0051b980 *previous8; /* +0x8 */
+    float length10;               /* +0x10 */
+    u8 unknown14[0xc];
+    Float4 point; /* +0x20 */
+};
+
+/* derived name: the radius of the circle through the point and its two
+ * neighbours (written to `radius`, FLT_MAX when they are in a line), in the
+ * horizontal plane when `flat` is set; 0 when a neighbour is missing */
+int FUN_0051f6a0(float *radius, const PathPoint0051b980 *point, int flat);
+
 class Object016ab1d8 : public Object016b85e0 /* derived name */
 {
   public:
@@ -44,22 +62,34 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     u8 unknown250[0x20];
     void *unknown270; /* +0x270 */
     int unknown278;   /* +0x278 */
-    u8 unknown27c[0x14];
+    u8 unknown27c[0x4];
+    PathPoint0051b980 *head280;           /* +0x280 */
+    PathPoint0051b980 *tail288;           /* +0x288 */
     Ref00503fb0<Object016b9108> child290; /* +0x290 */
     u8 unknown298[0x8];
     void *unknown2a0; /* +0x2a0 */
-    u8 unknown2a8[0xa0];
-    int unknown348;              /* +0x348 */
-    int unknown34c;              /* +0x34c */
+    u8 unknown2a8[0x28];
+    Float4 point2d0; /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
+    u8 unknown2e0[0x50];
+    float unknown330; /* +0x330: raised by a step while it is walked (FUN_003b0f80) */
+    float unknown334; /* +0x334: FUN_0031de50 sets it with +0x330 from a holder */
+    u32 unknown338;   /* +0x338: FUN_0031de50 copies it from the condor's part */
+    u32 unknown33c;   /* +0x33c */
+    u8 unknown340[0x8];
+    float length348;             /* +0x348: the length the path is kept to ahead (FUN_0051b380) */
+    float length34c;             /* +0x34c: and behind */
     Array05943280<int> array350; /* +0x350 */
     Array05943280<int> array368; /* +0x368 */
-    u8 unknown380[0x80];
+    u8 unknown380[0x20];
+    u32 unknown3a0; /* +0x3a0: FUN_0031de50 copies it from the condor's part */
+    u8 unknown3a4[0x5c];
     Ref00503fb0<Object016b9108> reference400; /* +0x400 */
     Array05943280<int> array408;              /* +0x408 */
     u8 unknown420[0x10];
 };
 
 void FUN_00516350(Object016ab1d8 *part); /* derived name: the reset */
+void FUN_0051b380(Object016ab1d8 *path); /* derived name: the cut to its lengths */
 
 extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 

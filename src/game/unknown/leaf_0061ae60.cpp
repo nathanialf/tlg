@@ -1,34 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_log.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016c7d08.h"
+#include "tlg_game_fixcamera.h"
 #include "tlg_math.h"
 
-/* FixCamera (the class's name from its messages "FixCamera(%s)::Init" and
- * "FixCamera(%s)::Term"; derived names otherwise), its vtable at 0x16abef8
- * (config/vtables.derived.base.txt; stored by FUN_0061ab50 and the
- * destructors FUN_0061adc0 and FUN_0061ae10). Its base's destructor
- * FUN_00afd410 is Object016c7d08's (it stores the vtable at 0x16c7d08,
- * tlg_game_object016c7d08.h); the name at +0xc is the root class's, released
- * there. The
- * destructor is the key function, so this file emits the vtable. Both
- * messages go through the variadic FUN_00c831d0 (tlg_game_log.h), whose
- * first argument is not read, so the calls leave rdi unset (D50 addendum). */
-class FixCamera : public Object016c7d08
-{
-  public:
-    virtual ~FixCamera();
-
-    Float4A unknown60; /* +0x60: FUN_0061aeb0 */
-    Float4A unknown70; /* +0x70: FUN_0061aeb0 */
-};
-
-struct Source0061aeb0 { /* derived name */
-    u8 unknown0[0x120];
-    Float4A unknown120; /* +0x120 */
-    u8 unknown130[0x10];
-    Float4A unknown140; /* +0x140 */
-};
+/* FixCamera (tlg_game_fixcamera.h). Both messages go through the variadic
+ * FUN_00c831d0 (tlg_game_log.h), whose first argument is not read, so the
+ * calls leave rdi unset (D50 addendum). */
 
 Float4A FUN_0134ab60(const Float4A &value); /* derived name; not traced */
 

@@ -998,6 +998,52 @@ void FUN_008ebf40(const char *name) /* derived name */
     endCall(D_581f740);
 }
 
+/* derived name: the game's kind of a script value by its type (the base's
+ * lookup table at 0x151e510, the compiler's from this switch: nil 0,
+ * boolean 1, light userdata 6, number 2, string 3, table 4, function 5,
+ * userdata 7, thread 8); -1 for anything else */
+static inline int scriptKind(int type)
+{
+    switch (type) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 6;
+    case 3:
+        return 2;
+    case 4:
+        return 3;
+    case 5:
+        return 4;
+    case 6:
+        return 5;
+    case 7:
+        return 7;
+    case 8:
+        return 8;
+    default:
+        return -1;
+    }
+}
+
+/* derived names: one result of a script call read into a Name (FUN_008e85f0
+ * reads two): the value at the frame's cursor +0xd0 skipped when it is nil,
+ * read into the Name when it is a string, the cursor raised past it; any
+ * other value leaves both alone */
+void FUN_008ecf10(Object016b0448 *object, Name *value) /* derived name */
+{
+    lua_State *state = D_5938c40->functions->state();
+    const int kind = scriptKind(typeAtUnchecked(state, object->unknownd0));
+    if (kind != 0) {
+        if (kind != 3)
+            return;
+        *value = nameArgument(state, object->unknownd0);
+    }
+    ++object->unknownd0;
+}
+
 /* derived names: FUN_008ed750 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then one name from strings, in this order,

@@ -482,7 +482,7 @@ void FUN_00daf910(Compiler00dacb80 *self) /* derived name */
 
 /* derived name: Lua's testTMode by the opcodes: whether an instruction is
  * a test, the jump after it taken by its result */
-static inline int testMode(u32 op)
+static inline bool testMode(u32 op)
 {
     switch (op) {
     case 1:
@@ -494,9 +494,9 @@ static inline int testMode(u32 op)
     case 58:
     case 59:
     case 61:
-        return 1;
+        return true;
     default:
-        return 0;
+        return false;
     }
 }
 
@@ -518,9 +518,12 @@ static inline u32 *instructionAt(Compiler00dacb80 *self, u32 pc)
     return &page->code[slot];
 }
 
-// NONMATCHING: the test opcodes' bitmap: the base indexes it from opcode 1 and computes the bit
-// before the range check (`shr rdi, cl; and edi, 1; cmp ecx, 0x3c; ja; test rdi, rdi`); this build
-// indexes from 0 and tests after it (`bt`); the walks' registers follow
+// NONMATCHING: 20/68, 279 bytes against 263 (round 1217S): testMode returning bool makes the switch
+// SimplifyCFG's bitmap table (i1 results fit a register, SwitchToLookupTable), indexed from opcode 1
+// with the base's mask 0x1780000000002019 and `dec ecx`. Left: the base computes the bit before the
+// range check (`shr rdi, cl; and edi, 1; cmp ecx, 0x3c; ja; test rdi, rdi`: the lookup speculated
+// into the range check's block, a `br (and)` split by the DAG); here the lookup stays in its own block
+// after the check and the DAG folds it to `bt`; the walks' registers follow
 u8 *FUN_00db1e60(Compiler00dacb80 *self, u32 pc)
 {
     if (pc >= 1 && testMode(*instructionAt(self, pc - 1) >> 25))

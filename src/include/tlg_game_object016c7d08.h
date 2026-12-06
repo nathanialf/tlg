@@ -26,6 +26,9 @@ class Object016b85e0;
  * holds: from +0x1a0 a reference per camera index, set to the camera by its
  * constructor and emptied by its destructor (both by compare-and-swap); as
  * many as there are indices, not traced */
+/* derived name: what FUN_00c57c10 moves to a point; not traced */
+struct Target00c57c10;
+
 struct Cameras057c9390 { /* derived name */
 
     /* the reference of a camera index (derived name) */
@@ -41,8 +44,13 @@ struct Cameras057c9390 { /* derived name */
     u8 unknowna0[0x100];
     AtomicRef0045c470<Object016b9108> cameras[1]; /* +0x1a0: index 0 is the GameCamera */
     u8 unknown1a8[0x40];
-    Object016b85e0 *unknown1e8; /* +0x1e8 (func_00640dc0.cpp) */
-    u8 unknown1f0[0x1020];
+    /* +0x1e8: the objects whose models joints are looked up in
+     * (FUN_00613520, slots 0 to 2; the GameCamera's FUN_0067eb60 asks slot
+     * 0); slot 0's components are searched by func_00640dc0.cpp */
+    Object016b85e0 *objects1e8[3];
+    u8 unknown200[0x10];
+    Target00c57c10 *target210; /* +0x210: the target a FixCamera follows (FUN_0061bd60) */
+    u8 unknown218[0xff8];
     Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
 };
 

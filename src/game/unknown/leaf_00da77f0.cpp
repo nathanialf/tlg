@@ -13,6 +13,7 @@ struct Expression00da77f0 { /* derived name */
  * to, found in the last block or walked to from the first */
 static inline u32 &getCode(FuncState00da5b20 *fs, const Expression00da77f0 *e)
 {
+    const u32 slot = e->info & 0xff;
     const u32 block = e->info >> 8;
     CodeBlock00da77f0 *b;
     if (fs->pc >> 8 == block) {
@@ -22,16 +23,18 @@ static inline u32 &getCode(FuncState00da5b20 *fs, const Expression00da77f0 *e)
         for (u32 i = 0; i < block; ++i)
             b = b->next;
     }
-    return b->code[e->info & 0xff];
+    return b->code[slot];
 }
 
 /* Lua's luaK_setoneret by its kinds (derived name): a call (kind 14) made
  * to keep its one result in its register (kind 13, the register its
  * instruction's A), a vararg (kind 15) made to give one result (its B
  * set to 2, the width of B by the opcode's mode) and relocatable (kind 12) */
-// NONMATCHING: the instruction's address: the base computes the index (`movzx r9d, cl`) in the entry
-// and adds the scaled index to the loaded code pointer (`lea rdi, [r9*4]; add rdi, [rdx + 0x400]`), this
-// build folds it into the load's address (`[rcx + r8*4]`); the switch and the walks are the base's
+// NONMATCHING: 17/81, 317 bytes against 336 (round 1217S, one compile): the slot taken before the
+// block, as leaf_00dacb80.cpp's instructionAt, gives the base's `movzx r9d, cl` in the entry. Left:
+// the base forms the instruction's address as a value after the walks' join (`lea rdi, [r9*4]; add
+// rdi, [rdx + 0x400]`, at all three uses, the byte read too) where this build folds it into each
+// access (`[rdx + r8*4]`); the switch and the walks are the base's
 void FUN_00da77f0(Compiler00da5b20 *self, Expression00da77f0 *e) /* derived name */
 {
     if (e->kind == 14) {

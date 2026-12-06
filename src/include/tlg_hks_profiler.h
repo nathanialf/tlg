@@ -28,6 +28,12 @@ inline u8 swapBytes(u8 v) /* derived name */
     return v;
 }
 
+/* two bytes swapped (`movbe word` at 0x13bcd96) */
+inline u16 swapBytes(u16 v) /* derived name */
+{
+    return u16((v >> 8) | (v << 8));
+}
+
 inline u32 swapBytes(u32 v) /* derived name */
 {
     return SWAP32(v);
@@ -58,14 +64,19 @@ struct Buffer00dcaee0 { /* derived name */
     }
 };
 
-/* derived name: the writer, its buffer at +0x28 */
+/* derived names: the writer: the time of its last record (the time stamp
+ * counter) at +0x18, its buffer at +0x28, and from +0x30 a count of the
+ * records of each tag (the tags reach 0x31; their number is not traced) */
 struct Writer00dcaee0 { /* derived name */
-    u8 unknown0[0x28];
+    u8 unknown0[0x18];
+    u64 time; /* +0x18 */
+    u8 unknown20[0x8];
     Buffer00dcaee0 *buffer; /* +0x28 */
+    int counts[0x32]; /* +0x30: indexed by the tag, zero-extended (`mov eax, r14d` at 0x13bcd33) */
 };
 
-void FUN_013bcc20(Writer00dcaee0 *writer, int tag);     /* derived name */
-void FUN_00dca5c0(Writer00dcaee0 *writer, int unknown); /* derived name */
+void FUN_013bcc20(Writer00dcaee0 *writer, unsigned tag); /* derived name */
+void FUN_00dca5c0(Writer00dcaee0 *writer, int unknown);  /* derived name */
 
 /* derived name: a record of a user event's begin (tag 0x30) or end (0x31):
  * FUN_013bcc20 starts it, then the event's index as a byte; a buffer that

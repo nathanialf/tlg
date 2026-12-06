@@ -29,8 +29,25 @@ class Part00331f60 : public Counted00c14bc0 /* derived name */
     Float4A vectorc0; /* +0xc0 */
 };
 
-struct Holder00301740 { /* derived name */
-    u8 unknown0[0x638];
+/* derived names: the record at +0xb0 of the holder below: FUN_0031de50
+ * copies its word at +0x8 to a path's +0x33c */
+struct Record0031de50 { /* derived name */
+    u8 unknown0[0x8];
+    u32 unknown8; /* +0x8 */
+};
+
+/* derived names: a counted object: FUN_0031de50 copies the condor's
+ * reference to it at +0x6d0 and drops the copy at once (the count at +0x8
+ * raised unless released, then the release, its slot 2 called at the last
+ * reference: 0x31df25 to 0x31df87), then reads +0x8c, +0x90 and the record
+ * at +0xb0 */
+struct Holder00301740 : Counted00c14bc0 { /* derived name */
+    u8 unknownc[0x80];
+    float unknown8c; /* +0x8c */
+    float unknown90; /* +0x90 */
+    u8 unknown94[0x1c];
+    Record0031de50 *unknownb0; /* +0xb0 */
+    u8 unknownb8[0x580];
     Object016ab1d8 *unknown638; /* +0x638 */
     Object016ab1d8 *unknown640; /* +0x640 */
 };

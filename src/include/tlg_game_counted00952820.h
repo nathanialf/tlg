@@ -6,13 +6,22 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 
 /* derived names: what the +0x28 of an owner points to: an int at +0x21c
- * (FUN_009520e0's object reads one at the same offset) */
+ * (FUN_009520e0's object reads one at the same offset), a placement (three
+ * axes and a position, of which FUN_0136b000 reads x and z) and a rotation */
 struct Object009522e0_28 { /* derived name */
-    u8 unknown0[0x124];
+    u8 unknown0[0xb0];
+    Float4 axisX;    /* +0xb0 */
+    Float4 axisY;    /* +0xc0 */
+    Float4 axisZ;    /* +0xd0 */
+    Float4 position; /* +0xe0 */
+    u8 unknownf0[0x34];
     float unknown124; /* +0x124: the water's level over the surface (FUN_0092cc60) */
-    u8 unknown128[0xf4];
+    u8 unknown128[0x18];
+    Float4 rotation; /* +0x140: a quaternion (FUN_0136b000) */
+    u8 unknown150[0xcc];
     int unknown21c; /* +0x21c */
 };
 

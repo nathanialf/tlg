@@ -2,13 +2,25 @@
 #include "tlg_game_name.h"
 #include "tlg_game_step00802be0.h"
 
+/* derived names: what an entry's +0x10 and +0x18 point to: FUN_00803070
+ * sets its float at +0x48; nothing else is traced */
+struct Target00803070 /* derived name */
+{
+    u8 unknown0[0x48];
+    float unknown48; /* +0x48 */
+};
+
 /* derived names: one of the three entries of FUN_007ff7e0's skip ring
- * (40 bytes: the step the ring hands back at +0x0, the name of the way
+ * (40 bytes: the step the ring hands back at +0x0, the targets FUN_00803070
+ * sets at +0x10 (going on) and +0x18 (going to the end), the name of the way
  * on at +0x24); nothing else is traced */
 struct Entry00802d40 /* derived name */
 {
     Step00802be0 *step; /* +0x0 */
-    u8 unknown8[0x1c];
+    u8 unknown8[0x8];
+    Target00803070 *next10; /* +0x10 */
+    Target00803070 *end18;  /* +0x18 */
+    u8 unknown20[0x4];
     Name name24; /* +0x24 */
 };
 
@@ -73,5 +85,30 @@ Step00802be0 *FUN_00802f10(Ring00802d40 *ring, const Name &name) /* derived name
         return 0;
     step->name28 = name;
     ring->entries[ring->current].name24 = Name("play");
+    return step;
+}
+
+/* derived name: the step after the current entry (the end's for toEnd)
+ * given the name as its way on; the current entry then named "next" (its
+ * target at +0x10 taking the value) or, going to the end, emptied with bit 2
+ * set (its target at +0x18 taking it); bit 1 set. Returns the step, null
+ * when there is none. */
+Step00802be0 *FUN_00803070(Ring00802d40 *ring, const Name &name, int toEnd,
+                           float value) /* derived name */
+{
+    Step00802be0 *step = toEnd ? ring->end : ring->entries[(ring->current + 1) % 3].step;
+    if (step) {
+        step->name28 = name;
+        if (toEnd) {
+            ring->entries[ring->current].name24 = Name();
+            ring->flags |= 4;
+            ring->entries[ring->current].end18->unknown48 = value;
+        } else {
+            ring->entries[ring->current].name24 = Name("next");
+            ring->flags &= ~4u;
+            ring->entries[ring->current].next10->unknown48 = value;
+        }
+        ring->flags |= 2;
+    }
     return step;
 }

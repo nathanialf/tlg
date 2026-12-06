@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_format012fd300.h"
 
 /* derived names: builds a 32-bit word for an index (unsigned: zero-extended):
  * the low byte of the int the table at 0x15574b0 holds at the index, the low 4
@@ -9,7 +9,9 @@
 extern const u32 D_15574b0[];
 extern const u32 D_15574c0[];
 
-u32 FUN_012fd1f0(unsigned index) /* derived name */
+Format012fd300 FUN_012fd1f0(unsigned index) /* derived name */
 {
-    return (D_15574b0[index] & 0xff) | (D_15574c0[index] & 0xf) << 8 | 0x924000;
+    Format012fd300 format;
+    format.asInt = (D_15574b0[index] & 0xff) | (D_15574c0[index] & 0xf) << 8 | 0x924000;
+    return format;
 }

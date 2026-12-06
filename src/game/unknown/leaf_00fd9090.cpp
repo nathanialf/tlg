@@ -31,23 +31,42 @@ struct Object00fd9090 /* derived name */
  * the game's text reads 0x5acf370 to 0x5acf37f: it is the position of an
  * inline debug helper of this unit whose drawing the release build leaves
  * out, so only the static's construction is left at each line */
+struct DebugPosition00fd9090 /* derived name */
+{
+    struct Pair { /* derived name */
+
+        Pair(float z_, float w_) : z(z_), w(w_) {}
+
+        float z, w;
+    };
+
+    DebugPosition00fd9090(float x_, float y_, Pair zw_) : x(x_), y(y_), zw(zw_) {}
+
+    float x, y;
+    Pair zw;
+};
+
 static inline void debugLine() /* derived name */
 {
     /* the debug build draws at it; the release build only constructs it */
-    static const Float4 position(704.0f, 74.0f, 0.0f, 1.0f);
+    static const DebugPosition00fd9090 position(704.0f, 74.0f,
+                                                DebugPosition00fd9090::Pair(0.0f, 1.0f));
 }
 
 /* derived names: with the owner's word set, the point handed to
  * FUN_0135b050 with the rotation at +0x30 (as an aligned copy) and the
  * float at +0x36c raised by 17, a debug line before and after */
-// NONMATCHING: 223 bytes against 265, the static's construction only: the
-// base stores it as `mov dword` 704.0, `mov dword` 74.0 and a `mov qword` of
-// (0, 1.0) (0xfd90fe to 0xfd9112, the guard's address in rdi first) where the
-// unit makes one 16-byte constant (`vmovaps` from the pool). The static is
-// constructed by debugLine() here and at every debug line of FUN_00fce150
-// (one guard for all) and read nowhere in the executable; its type (two
-// floats and a pair, as the stores split it) is open. The rest, both guards
-// included, is in the base's order.
+// NONMATCHING: 259 bytes against 265, 47/56 (round 1219B, two compiles): the
+// static's stores are now the base's three (dword 704.0, dword 74.0, qword of the
+// pair, cookbook 27900: the last two floats one 8-byte pair); only the pair's
+// qword differs: the base makes it with `movabs rax, 0x3f80000000000000` in each
+// construction block (an f64 or i64 constant store turned to an integer store in
+// the DAG, after ConstantHoisting), this build loads it from the constant pool
+// (`mov rax, [rip+..]`: the pair passed by value is a <2 x float> store). The pair
+// copied from a braced const temporary gives the movabs but as one i64 constant
+// that ConstantHoisting hoists to the entry for both blocks (r15, a push more).
+// Lead: what makes the pair's store an f64. The static's alignment (the base's at
+// 0x5acf370, 16 past its guard) is open with its type.
 void FUN_00fd9090(Object00fd9090 *self, const Float4 &point) /* derived name */
 {
     if (self->owner->unknown268 == 0)

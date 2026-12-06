@@ -9,14 +9,12 @@ extern volatile s32 D_5a8e0b0; /* derived name */
 extern const char D_15c2eca[]; /* the source file's path (sndx_player.c) */
 extern const char D_15c2f21[]; /* "Invalid parameter type (%d)\n" */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
 /* derived name: the error report of the file (the shape of
  * leaf_00eeac70.cpp's FUN_00eeadf0); its second parameter is not read (the
  * callers leave rsi unset) */
-// NONMATCHING: list-ilp order, the base computes the va_list's address first
-// (`lea rcx, [rbp - 0x30]`), the build the overflow area (FUN_00eeadf0's residual)
 int FUN_00edcfe0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

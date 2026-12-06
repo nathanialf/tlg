@@ -10,8 +10,9 @@
 
 #include "tlg_types.h"
 
-int FUN_012fbca0(const char *file, int line, const char *function, const char *format,
-                 ...); /* derived name */
+void FUN_012fbca0(
+    const char *file, int line, const char *function, const char *format,
+    ...); /* derived name: returns nothing (the canary's check reuses rax after printf) */
 
 /* derived name: a check of the library's headers: the report names the
  * header and its line, the function it expands in, and the message */
@@ -66,6 +67,7 @@ void FUN_012fdbe0(DepthRenderTarget01499280 *target, u32 stencilReadAddr256);
 void FUN_012fde80(DepthRenderTarget01499280 *target, u32 stencilWriteAddr256);
 u32 FUN_012fd8a0(const DepthRenderTarget01499280 *target);
 u32 FUN_012fdcc0(const DepthRenderTarget01499280 *target);
+int FUN_012fd770(const DepthRenderTarget01499280 *target);
 u8 FUN_012fd9b0(const DepthRenderTarget01499280 *target);
 u8 FUN_012fdd90(const DepthRenderTarget01499280 *target);
 
@@ -162,7 +164,8 @@ struct DepthRenderTarget01499280 { /* derived name, from the header's file name 
     u32 stencilReadAddress256;  /* +0xc */
     u32 zWriteAddress256;       /* +0x10 */
     u32 stencilWriteAddress256; /* +0x14 */
-    u8 unknown18[0x8];
+    u32 pitchView; /* +0x18: the pitch in units of 8 less one in bits 0 to 10 (FUN_001adf20) */
+    u32 unknown1c;
     u32 sliceView; /* +0x20: the base slice in bits 0 to 10, the last in 13 to 23 */
     u32 word24;    /* +0x24: register 0x5's value (FUN_012fb9c0) */
     u32 word28;    /* +0x28: register 0x2af's value (FUN_012fb9c0) */

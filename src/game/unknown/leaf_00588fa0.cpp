@@ -13,8 +13,8 @@ void FUN_00c08630(Object00c08c00 *object, Argument00c08c00 *argument); /* derive
  * under the top of the second stack released (its block first), the top
  * kept (pushed back only when there was one), then its two arguments passed to FUN_00c07990 and FUN_00c08630 in
  * turn; returns 0 */
-// NONMATCHING: module unmeasured (the release is FUN_00ebf3f0, inlined by the link). A probe unit
-// with the release defined gives 56/76, 258 bytes against 256: the base indexes the second pop
+// NONMATCHING: in a mini with func_00503fb0.cpp and leaf_00ebf3f0.cpp (the release, which the
+// link inlines; round 1216E) as the probe unit with the release defined: 56/76, 258 bytes against 256: the base indexes the second pop
 // from the lowered top (`dec eax; movsxd rdx, eax; dec eax`) where the probe keeps the first
 // index (`lea ecx, [rdx - 1]`, the second entry at +0x180). Round 847B
 int FUN_00588fa0(Object00c08c00 *object, Argument00c08c00 *argument) /* derived name */

@@ -38,8 +38,9 @@ struct StepInfo00e98da0 { /* derived name */
  * motor, FUN_00eb1170): with a motor function set and the motor's object
  * known, the object's target held by a counted reference while the step is
  * copied, the function called on it and the result copied back. */
-// NONMATCHING: draft (not compared; defined so the callback motor's construction takes its
-// address as the base does, cookbook 13580)
+// NONMATCHING: defined so the callback motor's construction takes its address as the base
+// does (cookbook 13580). Compared in round 1219B (one compile, single unit): 366 bytes against
+// 386, 40/108; the output kept in r12 where the base has rbx from the entry, the rest not worked.
 void FUN_00e98da0(const hkpCallbackConstraintMotor *motor, const MotorInput0017d190 *input,
                   MotorOutput0017d190 *output)
 {

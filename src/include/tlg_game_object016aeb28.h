@@ -21,10 +21,16 @@ class Object016aeb28 : public Object016c81c0 /* derived name */
   public:
     virtual ~Object016aeb28();
 
+    /* 0x8293f0 (FUN_00829600 calls it with the string of its Name at
+     * +0xc0): the object a name names loaded (FUN_00d44120) and put under
+     * the world's root, then its first child of D_581b938's type held at
+     * +0xb8; whether one was found */
+    int FUN_008293f0(const char *name);
+
   private:
     u8 unknown98[0x8];                              /* +0x98: not traced */
     Array01343a80<Ref00503fb0<Node00822b10>> nodes; /* +0xa0 */
-    Ref00503fb0<Object016b9108> heldb8;             /* +0xb8: its class not traced */
+    Ref00503fb0<Object016b9108> heldb8;             /* +0xb8: a node's child (FUN_008293f0) */
     Name namec0;                                    /* +0xc0 */
     Ref00503fb0<Object016b9108> heldc8;             /* +0xc8: its class not traced */
     u8 unknownd0[0x8];                              /* +0xd0: not traced */

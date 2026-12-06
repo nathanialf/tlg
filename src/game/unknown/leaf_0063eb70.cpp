@@ -17,6 +17,8 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* deri
  * the X axis, the second about the Y axis: sin(y)cos(x), sin(-x),
  * cos(y)cos(x)), turned by the object's rotation and written to `out`; the angles are the
  * argument's, or the object's own (FUN_0063f860) when none is given. */
+// NONMATCHING: equal single-unit (round 1216E); class K: the link inlines FUN_01343bb0 (the
+// out-pointer form this file declares) into it where the base calls it (round 865B's prediction)
 void FUN_0063eb70(Float4A *out, Object0063eb70 *self, const Float4A *angles) /* derived name */
 {
     Float4A own;

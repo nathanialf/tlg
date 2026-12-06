@@ -147,6 +147,12 @@ extern Object057c9390 *D_57c9390;
 /* the entry of `self`'s list whose id is `id` (+0x28 of the item at +0x8 of
  * each 0x30-byte element) is given `text` (the entry's setter copies it,
  * 0x8aba47; the caller's copy is setText's parameter) */
+// NONMATCHING: 38/112 single-unit, 381 bytes for 395 (round 1227C): the widget search. The base indexes
+// the widgets signed under an unsigned counter (`movsxd rsi, ecx`, componentAt's form) and walks the type
+// in the link's rotation (the type compared before the loop, isKindOf inlined by the link from
+// func_00503fb0.cpp); with that form (::isKindOf a call in the unit) setText is no longer inlined here
+// and this function is inlined into the SetText closure, which the base calls out of line. Lead: the
+// widget is a component of the type D_57db090 holds (Name at +0x88, where tlg_game_node.h has `kind`).
 void FUN_008ab9e0(Owner0088b4e0 *self, unsigned id, const Name &text) /* derived name */
 {
     self->entry(self->indexOf(id))->setText(text);

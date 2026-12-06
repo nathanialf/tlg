@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0135e680.h"
@@ -40,8 +41,18 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 /* derived names: the record GameCamera holds at +0x2100, of which only the
  * joint's name at +0x8 is traced (FUN_0067ed00, FUN_0067e7f0) */
 struct Target0067ed00 { /* derived name */
-    u8 unknown0[0x8];
-    Name name8; /* +0x8 */
+    u8 unknown0[0x4];
+    int unknown4; /* +0x4: 0 for a target the camera is raised to (FUN_0067eb60) */
+    Name name8;   /* +0x8 */
+    u8 unknownc[0x14];
+    float height20; /* +0x20: the height the camera's point is raised by (FUN_0067eb60) */
+};
+
+/* derived names: the record GameCamera holds at +0x20e0: the distance at
+ * +0x68 its point is set off by along z (FUN_0067eb60); not traced */
+struct Settings0067eb60 { /* derived name */
+    u8 unknown0[0x68];
+    float distance68; /* +0x68 */
 };
 
 struct Frame0063399a { /* derived name */
@@ -84,11 +95,12 @@ class GameCamera : public Object016c7d08
     void FUN_00635fb0();
 
   public:
-    Ref00503fb0<Object016b9108> reference60; /* +0x60 */
-    Name name68;                             /* +0x68: FUN_00641e40 compares it */
-    Name name6c;                             /* +0x6c */
-    Name name70;                             /* +0x70 */
-    Name name74;                             /* +0x74 */
+    Ref00503fb0<Object059453d8>
+        reference60; /* +0x60: bit 0 of its flags asks for the head joint (FUN_0067eb60) */
+    Name name68;     /* +0x68: FUN_00641e40 compares it */
+    Name name6c;     /* +0x6c */
+    Name name70;     /* +0x70 */
+    Name name74;     /* +0x74 */
     Ref00503fb0<Object016b9108> reference78; /* +0x78 */
     Ref00503fb0<Object016b9108> reference80; /* +0x80 */
     Ref00503fb0<Object016b9108> reference88; /* +0x88 */
@@ -98,7 +110,9 @@ class GameCamera : public Object016c7d08
     Ref00503fb0<Object016b9108> referencea8; /* +0xa8 */
     u8 unknownb0[0x8];
     Table01352a50<1024> tableb8; /* +0xb8 */
-    u8 unknown20d8[0x28];
+    u8 unknown20d8[0x8];
+    Settings0067eb60 *settings20e0; /* +0x20e0 */
+    u8 unknown20e8[0x18];
     Target0067ed00 *target2100; /* +0x2100: its name at +0x8 names the joint FUN_0067ed00 follows */
     u8 unknown2108[0x68];
     Ref00503fb0<Object016b9108> reference2170;               /* +0x2170 */
@@ -129,8 +143,8 @@ class GameCamera : public Object016c7d08
     Frame0063399a frame2270; /* +0x2270 */
     int unknown22a0;         /* +0x22a0 */
     u8 unknown22a4[0xc];
-    float unknown22b0[8]; /* +0x22b0 */
-    u8 unknown22d0[0x10];
+    float unknown22b0[8]; /* +0x22b0: the first four the camera's point (FUN_0067eb60) */
+    Float4 rotation22d0;  /* +0x22d0: the camera's rotation (FUN_0067eb60) */
     Ref00503fb0<Object016b85e0> reference22e0; /* +0x22e0: the node FUN_0067ed00 follows */
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */

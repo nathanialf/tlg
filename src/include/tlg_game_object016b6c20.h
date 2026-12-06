@@ -28,7 +28,7 @@ class Held00b772a0 : public Object016b9108 /* derived name */
 
 /* derived names: the component of the node's of D_5946a58's type into the
  * reference (FUN_009f5540 itself) */
-void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, void *node); /* derived name */
+void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, Object016b85e0 *node); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b6c20
  * (config/vtables.derived.base.txt, stored by FUN_00b766d0 FUN_00b76da0

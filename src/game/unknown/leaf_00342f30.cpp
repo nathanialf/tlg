@@ -1,35 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_grid00342f30.h"
 #include "tlg_types.h"
-
-/* derived names: a cell of an area's grid (0x40 bytes), its byte at +0x4
- * set where the cell is closed */
-struct Cell00342f30 { /* derived name */
-    u8 unknown0[0x4];
-    u8 closed; /* +0x4 */
-    u8 unknown5[0x3b];
-};
-
-/* derived names: one of the grid's areas (0x70 bytes from +0x40 of the
- * grid): in use when +0x0 is set, its row width at +0x4 (FUN_0033d9e0
- * splits a cell's index by it), its cells at +0x48 */
-struct Area00342f30 { /* derived name */
-    int used;         /* +0x0 */
-    u32 width;        /* +0x4 */
-    u8 unknown8[0x40];
-    Cell00342f30 *cells; /* +0x48 */
-    u8 unknown50[0x20];
-};
-
-struct Grid00342f30 { /* derived name */
-    u8 unknown0[0x40];
-    Area00342f30 areas[4]; /* +0x40 */
-};
-
-/* derived names: the area and the cell found `dx` and `dy` cells from the
- * cell `cell` of the area `area`, written to the last two; false when there
- * is none (0x1d3 bytes, not written) */
-int FUN_0033d9e0(Grid00342f30 *grid, int area, u32 cell, int dx, int dy, int *foundArea,
-                 int *foundCell); /* derived name */
 
 /* derived names: whether the way from the cell `cell` of the area `area`
  * towards the cell `dx` and `dy` away is open for the cell itself and the

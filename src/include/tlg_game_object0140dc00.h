@@ -484,10 +484,10 @@ class Object016d5b90 : public Object016d5bc8 /* derived name */
 class Part016d5bc8 : public Object016d5bc8 /* derived name */
 {
   public:
-    Part016d5bc8() : Object016d5bc8(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    Part016d5bc8() : Object016d5bc8(7), unknown9c(0), unknowna0(1.0f), total(0)
     {
-        valuesc8.resize(7);
-        valuese8.resize(7);
+        lengths.resize(7);
+        shares.resize(7);
         values100.resize(7);
         current = 1;
         unknownc4 = 0;
@@ -517,10 +517,16 @@ class Part016d5bc8 : public Object016d5bc8 /* derived name */
         unknown178[5] = 135.0f;
         unknown178[6] = 150.0f;
         for (int i = 0; i < 7; ++i) {
-            valuesc8[i] = 0;
-            valuese8[i] = 0;
+            lengths[i] = 0;
+            shares[i] = 0;
         }
     }
+
+    /* derived names: FUN_010ff0d0 (called twice by FUN_010f45a0): the
+     * length of each key's third frame (the first vector of
+     * sets28[i].frames[2]), their sum, and each key's running sum as a share
+     * of it (the first key's 0) */
+    void measure(); /* derived name */
 
   protected:
     /* an angle in degrees and its cosine (Part016d56e8::setAngle) */
@@ -535,9 +541,9 @@ class Part016d5bc8 : public Object016d5bc8 /* derived name */
     Array01343a80<Spring01078df0> springs; /* +0xa8: one */
     int current;                           /* +0xc0: 1 from the constructor */
     int unknownc4;                         /* +0xc4: 0 from the constructor */
-    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
-    int unknowne0;                         /* +0xe0: 0 from the constructor */
-    Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
+    Array01343a80<float> lengths;          /* +0xc8: seven, cleared (measure) */
+    float total;                           /* +0xe0: 0 from the constructor; their sum */
+    Array01343a80<float> shares;           /* +0xe8: seven, cleared; the running sums' shares */
     Array01343a80<float> values100;        /* +0x100: seven */
     float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
     float unknown128;                      /* +0x128: 0.45 */

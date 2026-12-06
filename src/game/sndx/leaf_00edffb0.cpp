@@ -39,12 +39,9 @@ extern const char D_15c2fdf[]; /* "Invalid morphing index (%d)\n" */
 extern const char D_15c3038[]; /* "Unknown morphing data (%d)\n" */
 extern const char D_15c2ffc[]; /* the source file's path */
 
-int FUN_00ef9960(int, int, int code, const char *file, int line, const char *format,
-                 va_list args); /* derived name */
+void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
+                  va_list args); /* derived name */
 
-// NONMATCHING: list-ilp order: the base takes the va_list's address and the
-// overflow area (`lea rcx, [rbp-0x30]; lea r9, [rbp+0x10]`) before the argument
-// registers, the build after them (so its zero is `mov edi, 0`, not `xor`)
 static int FUN_00ee00b0(int code, int, int line, const char *format, ...) /* derived name */
 {
     if ((D_179efa0 & 1) || D_5a8e0b0 != 0) {

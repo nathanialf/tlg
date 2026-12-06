@@ -19,6 +19,10 @@ struct Owner00441580 { /* derived name */
  * made from the point given, (0.01, 2, 0.01, 1) and the point at +0x110 is
  * handed to FUN_00912740, and the answer is whether its int at +0x44 is
  * not zero. Its callers are not traced. */
+// NONMATCHING: 23/62 single-unit, 153 bytes against 229 (round 1216E): the base has the query's
+// destructor in line (vtable 0x16c7328's store, the block at +0x68 freed through the owner table)
+// and returns `found & 1` after it (`and bl, al`); here ~Object0134a810 is a call. In a mini with
+// leaf_0134a810.cpp 27/62, 168 bytes: the destructor's own call is kept (class K).
 bool FUN_00441580(Owner00441580 *self, const Float4A &point) /* derived name */
 {
     Mesh00912740 *mesh = self->mesh;

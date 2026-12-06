@@ -37,9 +37,10 @@ extern Name D_581d1d8;                /* derived name */
 extern Name D_581d1dc;                /* derived name */
 extern const Type00503fb0 *D_581d718; /* derived name: the named object's type */
 
-// NONMATCHING: the two searches: the base indexes the array unsigned in a widened counter (`inc
-// rdx; cmp edx, eax; jb`, no `movsxd`) and keeps find()'s `test edx, edx; js`; Array05943280::find
-// indexes through at(int) (`movsxd` at each element)
+// NONMATCHING: single-unit 270 bytes against 292 (round 1218D): with indexOf (the elements indexed unsigned,
+// cookbook 1166) both searches are the base's (`inc rdx; cmp edx, eax; jb`, then `test edx, edx; js`); left: the
+// state in ebx where the base has r14d (its zero for the second search before the loop, here inside it), and
+// single-unit the type walk is a call to isKindOf (func_00503fb0.cpp's, inlined by the link: the base's loop)
 void FUN_00850590() /* derived name */
 {
     int state = 0;
@@ -47,10 +48,10 @@ void FUN_00850590() /* derived name */
     Game00850590 *game = D_57c9390;
     if (game && game->unknown108 && game->unknown108->unknown30) {
         const Array05943280<Name> &names = game->unknown108->unknown30->names;
-        if (names.find(D_581d1d4) >= 0) {
+        if (names.indexOf(D_581d1d4) >= 0) {
             D_581d1d0 = 2;
             state = 2;
-        } else if (names.find(D_581d1d8) >= 0) {
+        } else if (names.indexOf(D_581d1d8) >= 0) {
             state = 1;
             D_581d1d0 = 1;
         }

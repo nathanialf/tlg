@@ -194,9 +194,11 @@ struct Poses016c1520 { /* derived name */
     short unknowne6;         /* +0xe6: 2 */
 };
 
-/* derived names: 0x140 bytes, the items of a Chain016c1520, not built */
-struct Link016c1520 { /* derived name */
-    u8 unknown0[0x140];
+/* derived names: 0x20 bytes, the points of a Chain016c1520, not built:
+ * a position FUN_010f1cb0 sets on a sphere, then 0x10 bytes not traced */
+struct Point016c1520 { /* derived name */
+    Float4A position;  /* +0x0 */
+    u8 unknown10[0x10];
 };
 
 /* derived names: 0x30 bytes, cleared, then set by FUN_014119e0 */
@@ -214,31 +216,33 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float value);
 class ChainBase016c1520 /* derived name */
 {
   public:
-    ChainBase016c1520(int count, int count2, Link016c1520 *links);
+    ChainBase016c1520(int count, int count2, Point016c1520 *points);
 
-    void FUN_010f1cb0(); /* derived name: called once the chain is built; not traced */
+    /* derived name: the points laid on a sphere of the radius, count
+     * columns over 300 degrees by count2 rows over 180 */
+    void FUN_010f1cb0();
 
   private:
     Vec4 unknown0;  /* +0x0: cleared */
     Vec4 unknown10; /* +0x10: VECTOR_W */
     u8 unknown20[0x8];
-    float unknown28; /* +0x28: 5.5 */
-    int count;       /* +0x2c */
-    int count2;      /* +0x30 */
+    float radius; /* +0x28: 5.5; derived name */
+    int count;    /* +0x2c */
+    int count2;   /* +0x30 */
     u8 unknown34[0x4];
-    Link016c1520 *links; /* +0x38 */
+    Point016c1520 *points; /* +0x38: count * count2 of them */
     u8 unknown40[0x8];
     Array01343a80<u32> array48; /* +0x48: elements not traced */
 };
 
-/* derived names: the chain with its own Count links, Count joints and ten
+/* derived names: the chain with its own Count * 10 points, Count joints and ten
  * more, each run of joints cleared then set (300 and 180), then
  * FUN_010f1cb0 */
 template <int Count> class Chain016c1520 : public ChainBase016c1520 /* derived name */
 {
   public:
     Chain016c1520()
-        : ChainBase016c1520(Count, 10, links60), joints(), joints2(), unknownA(300.0f),
+        : ChainBase016c1520(Count, 10, points60), joints(), joints2(), unknownA(300.0f),
           unknownB(180.0f)
     {
         FUN_014119e0(joints, Count, 300.0f);
@@ -247,7 +251,7 @@ template <int Count> class Chain016c1520 : public ChainBase016c1520 /* derived n
     }
 
   private:
-    Link016c1520 links60[Count]; /* +0x60 */
+    Point016c1520 points60[Count * 10]; /* +0x60 */
     Joint016c1520 joints[Count];
     Joint016c1520 joints2[10];
     float unknownA; /* 300 */

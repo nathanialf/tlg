@@ -1,7 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 
-int FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
 
 /* derived name: appends the formatted text to a 256-byte buffer (the length
  * counted inline); with the buffer full (256 bytes or more of text) the

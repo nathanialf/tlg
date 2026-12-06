@@ -318,7 +318,7 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type (leaf_007d
 // the not-found way (register assignment differs from instruction 2).
 bool FUN_00644f70() /* derived name */
 {
-    Object016b85e0 *owner = D_57c9390->cameras40->unknown1e8;
+    Object016b85e0 *owner = D_57c9390->cameras40->objects1e8[0];
     if (!owner)
         return false;
     Component00644f70 *component =

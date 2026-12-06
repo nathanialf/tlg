@@ -1,0 +1,62 @@
+/* src/include/tlg_game_fixcamera.h: FixCamera, a camera fixed at a point
+ * (game region; docs/TARGETS.md). The class's name is from its messages
+ * "FixCamera(%s)::Init" and "FixCamera(%s)::Term"; derived names otherwise.
+ * Its vtable is at 0x16abef8 (config/vtables.derived.base.txt; stored by
+ * FUN_0061ab50 and the destructors FUN_0061adc0 and FUN_0061ae10). Its base's
+ * destructor FUN_00afd410 is Object016c7d08's (it stores the vtable at
+ * 0x16c7d08, tlg_game_object016c7d08.h); the name at +0xc is the root
+ * class's, released there. The destructor is the key function, so
+ * leaf_0061ae60.cpp emits the vtable. FUN_0061ab50 allocates 0x160 bytes and
+ * sets the fields from +0x80 (70 at +0x80, the two followers below from the
+ * point with a rate of 1). */
+#ifndef TLG_GAME_FIXCAMERA_H
+#define TLG_GAME_FIXCAMERA_H
+
+#include "tlg_game_object016c7d08.h"
+#include "tlg_math.h"
+
+/* derived names: a value eased toward a target, 0x40 bytes: the value, the
+ * target, a speed (cleared by a reset) and a rate (1 from the constructor) */
+struct Follow0061bd60 { /* derived name */
+    Float4A value;      /* +0x0 */
+    Float4A target;     /* +0x10 */
+    Float4A speed;      /* +0x20 */
+    float rate;         /* +0x30: 1 from the constructor; not traced */
+    u8 unknown34[0xc];
+};
+
+/* derived names: what slots 7 and 10 of the vtable (FUN_0061aeb0,
+ * FUN_0061bd60) are handed: a point at +0xf0, a rotation at +0x110, rows at
+ * +0x120 and +0x140, and a float copied at +0x400 */
+struct Source0061aeb0 { /* derived name */
+    u8 unknown0[0xf0];
+    Float4A position; /* +0xf0 */
+    u8 unknown100[0x10];
+    Float4A rotation;   /* +0x110 */
+    Float4A unknown120; /* +0x120 */
+    u8 unknown130[0x10];
+    Float4A unknown140; /* +0x140 */
+    u8 unknown150[0x2b0];
+    float unknown400; /* +0x400: copied to the camera's +0x80 */
+};
+
+class FixCamera : public Object016c7d08
+{
+  public:
+    virtual ~FixCamera();
+
+    Float4A unknown60; /* +0x60: FUN_0061aeb0; the point (FUN_0061bd60) */
+    Float4A unknown70; /* +0x70: FUN_0061aeb0; the angles (FUN_0061bd60) */
+    float unknown80;   /* +0x80: 70 from the constructor */
+    u8 unknown84[0x10];
+    float unknown94;        /* +0x94: the height the target is raised by along y */
+    float unknown98;        /* +0x98: the distance the target is set back by along z */
+    Target00c57c10 *target; /* +0xa0: the record's +0x210 while bit 0 of +0xc8 is set */
+    u8 unknowna8[0x20];
+    u8 flags; /* +0xc8: bit 0: the target is followed */
+    u8 unknownc9[0x17];
+    Follow0061bd60 position; /* +0xe0 */
+    Follow0061bd60 angles;   /* +0x120 */
+};
+
+#endif

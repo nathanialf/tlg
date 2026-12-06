@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_libc.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -91,4 +92,56 @@ Object016a8430::Object016a8430(const Name &name)
     unknown1a60 = unknown1a70;
     unknown1a80 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
     FUN_002f9ed0();
+}
+
+/* derived names: the turn from the first direction to the second
+ * (tlg_game_mover0059d4e0.h) */
+struct Object0020d4b0 { /* derived name */
+    Float4Data rotation;
+};
+
+void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
+                  float bz); /* derived name */
+
+/* derived names: a rotation as four rows, returned by value (func_010ef520.cpp's
+ * Rows0134b9f0; read here a row at a time) */
+struct Rows00315840 { /* derived name */
+    Vec4 rows[4];
+};
+
+Rows00315840 FUN_0134b9f0(const Float4Data &q); /* derived name */
+
+/* derived names: the turn that brings this file's VECTOR_Z onto the
+ * direction (x, y, z), then, where the point seen through its inverse lies
+ * off the z axis by more than 1e-10 (squared, in x and y), turned on by
+ * the turn from VECTOR_Y to that point's x and y made unit (called by
+ * FUN_003128f0, FUN_004ea400 and FUN_00f40940) */
+// NONMATCHING: 18/102, 466 bytes for 450 (one compile): the operations are the base's, the
+// copies are not: the base copies the turn's rotation (and its negated inverse) as two 64-bit
+// loads and 32-bit stores, reads VECTOR_Y as integers (`mov rax; mov edx; vmovd`), copies the
+// second turn the same way and stores the result once with `vmovaps` from both paths; here the
+// copies are vector moves and the product is copied out in 32-bit pieces.
+Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* derived name */
+{
+    const Float4Data &axis = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    Object0020d4b0 turn;
+    FUN_00208b90(&turn, axis.x, axis.y, axis.z, x, y, z);
+    const Float4A rotation(turn.rotation);
+    const Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z,
+                                turn.rotation.w};
+    const Rows00315840 m = FUN_0134b9f0(inverse);
+    const Vec4 local = _mm_set1_ps(point.x) * m.rows[0] + _mm_set1_ps(point.y) * m.rows[1] +
+                       _mm_set1_ps(point.z) * m.rows[2];
+    const Vec4 squares = local * local;
+    const float lengthSquared = squares[0] + squares[1];
+    if (lengthSquared < 1e-10f)
+        return rotation;
+    const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4Data up = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y));
+    Object0020d4b0 spin;
+    FUN_00208b90(&spin, up.x, up.y, up.z, scale * local[0], scale * local[1], 0.0f);
+    const Float4A second(spin.rotation);
+    Float4A product;
+    FUN_013439c0(&product, &rotation, &second);
+    return product;
 }

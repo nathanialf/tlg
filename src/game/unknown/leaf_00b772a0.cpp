@@ -20,7 +20,7 @@ void FUN_00ce2a80(Object05938c40_b0 *target, Held00b772a0 *held, const Float4A *
  * last argument is clear bit 1 of the int at +0x68 */
 void Object016b6c20::slot12()
 {
-    FUN_009f5540(&held60, unknown28);
+    FUN_009f5540(&held60, static_cast<Object016b85e0 *>(unknown28));
     Held00b772a0 *held = static_cast<Held00b772a0 *>(held60.get());
     if (held && held->unknown58 && held->unknownb0) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);

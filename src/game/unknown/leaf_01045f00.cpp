@@ -24,18 +24,16 @@ struct Object01045f00 /* derived name */
 
 /* derived names: the transform set from a copy of the argument, and the
  * direction its rotation turns D_57d8b80 into (FUN_013533f0) */
-// NONMATCHING: 116 bytes against 134, the transform's copies equal; two residuals
-// left: the base's direction is read back as two 64-bit words and stored lane
-// by lane (`mov rax, [rbp-0x30]; mov [rbx+0x30], eax; shr rax, 0x20`, ...)
-// where the lane assignments here merge into one `vmovups`; and the slots are
-// swapped (the base's direction at -0x30 above the copy at -0x50, here the
-// direction at -0x50): the direction declared first is the lead.
+// NONMATCHING: 116 bytes against 134, 21/39 (round 1213S: the direction declared first gives the
+// base's slots, the direction at -0x30 above the copy); left: the base's direction is read back as
+// two 64-bit words and stored lane by lane (`mov rax, [rbp-0x30]; mov [rbx+0x30], eax; shr rax,
+// 0x20`, ...) where the lane assignments here merge into one `vmovups`.
 void FUN_01045f00(Object01045f00 *self, const Transform01045f00 &transform) /* derived name */
 {
+    Float4 direction;
     const Transform01045f00 copy = {transform.position, transform.rotation};
     self->transform.position = copy.position;
     self->transform.rotation = copy.rotation;
-    Float4 direction;
     FUN_013533f0(&direction, reinterpret_cast<const Float4A *>(&copy.rotation));
     self->direction.x = direction.x;
     self->direction.y = direction.y;

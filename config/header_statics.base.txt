@@ -5688,3 +5688,4 @@ src/game/unknown/func_0021c350.cpp _ZL13VECTOR_MASK_X 0x57ca670
 src/game/unknown/func_0021c350.cpp _ZL14VECTOR_MASK_XY 0x57ca680
 src/game/unknown/func_0021c350.cpp _ZL14VECTOR_MASK_XZ 0x57ca690
 src/game/unknown/func_0021c350.cpp _ZL14VECTOR_MASK_XW 0x57ca6a0
+src/game/unknown/leaf_009873b0.cpp _ZL8VECTOR_W 0x5821f30

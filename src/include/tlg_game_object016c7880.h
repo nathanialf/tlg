@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016C7880_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
@@ -36,6 +37,29 @@ class Node016c7880 : public Object01343880 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown70; /* +0x70 */
 };
 
+/* derived names: the node the classes below follow at +0x40: the first of
+ * the references in its array at +0x240 (FUN_007a88e0) */
+class Leader016c7880 : public Object016b85e0 /* derived name */
+{
+  public:
+    u8 unknown238[0x8];
+    Array01343a80<Ref00503fb0<Object016b85e0>> followed; /* +0x240 */
+
+    /* the first node followed, or none (FUN_007a88e0: the reference copied
+     * and dropped around the read) */
+    Ref00503fb0<Object016b85e0> first() const /* derived name */
+    {
+        return followed.size() ? followed.at(0) : Ref00503fb0<Object016b85e0>();
+    }
+};
+
+/* derived names: a vector added to a position (FUN_007a88e0) */
+struct Offset016c7880 { /* derived name */
+    float x;
+    float y;
+    float z;
+};
+
 /* derived names: the class whose vtable is at 0x16c7880
  * (config/vtables.derived.base.txt, stored by FUN_007a7110 and by its
  * destructor FUN_007a7960): counted references at +0x38, +0x40, +0x48,
@@ -52,10 +76,16 @@ class Object016c7880 : public Object016b9108 /* derived name */
   public:
     virtual ~Object016c7880();
 
+    /* derived name: FUN_007a88e0: the position at +0x60 taken from the
+     * node's +0x120, then moved by the mode at +0xcc: 3 by the offset, 2 by
+     * the velocity of the first followed node's component times the time,
+     * 1 by the node's own the same way */
+    void move(float time, const Offset016c7880 *offset);
+
   private:
     u8 unknown24[0x14];
-    Ref00503fb0<Object016b9108> held38; /* +0x38 */
-    Ref00503fb0<Object016b9108> held40; /* +0x40 */
+    Ref00503fb0<Object016b85e0> node38;   /* +0x38 */
+    Ref00503fb0<Leader016c7880> leader40; /* +0x40 */
 
   protected:
     /* +0x48: a scene node, handed to FUN_00c57220 by Object016add18's
@@ -63,7 +93,9 @@ class Object016c7880 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b85e0> node48;
 
   private:
-    u8 unknown50[0x58];
+    u8 unknown50[0x10];
+    Float4A position60; /* +0x60 */
+    u8 unknown70[0x38];
     Ref00503fb0<Object016b9108> helda8; /* +0xa8 */
 
   protected:
@@ -75,7 +107,9 @@ class Object016c7880 : public Object016b9108 /* derived name */
   private:
     u8 unknownb8[0x8];
     Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
-    u8 unknownc8[0x10];
+    u8 unknownc8[0x4];
+    int mode; /* +0xcc: 1, 2 or 3 (FUN_007a88e0) */
+    u8 unknownd0[0x8];
     Ref00503fb0<Object016b9108> heldd8; /* +0xd8 */
 };
 

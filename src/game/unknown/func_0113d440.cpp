@@ -394,3 +394,36 @@ void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derive
         out->setIdentity();
     }
 }
+
+/* derived names: a rotation as an axis and an angle: turned to the half
+ * where w is not negative (against this file's VECTOR_ZERO, 0x5ad3590), the
+ * angle (degrees) into w; 0 with the axis untouched for no turn, else the
+ * axis made unit length (zero when it has none) and 1 (called from six
+ * sites) */
+// NONMATCHING: 91/100, size equal (round 1203S, three compiles): only the axis's sum of squares, y*y + (x*x + z*z) here
+// by the MachineCombiner where the base keeps (y*y + x*x) + z*z. Round 1208S compiled the reciprocal root made before
+// the compare (`const float inverse = 1.0f / sqrtf(length2);` then the select): the sums become the base's, but
+// CodeGenPrepare's sinkSelectOperand sinks the single-use fdiv into the select's arm, so the root is a sqrt estimate
+// then vdivss (442 bytes) instead of the base's vrsqrtss step; the base's select kept fdiv and sqrt in one block.
+int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle) /* derived name */
+{
+    Vec4 q;
+    lane(q, 0) = rotation.x;
+    lane(q, 1) = rotation.y;
+    lane(q, 2) = rotation.z;
+    lane(q, 3) = rotation.w;
+    makeWPositive(q);
+    const float w = lane(q, 3);
+    axisAngle.w = acosf(clamp0113f6f0(w, -1.0f, 1.0f)) * (2.0f * 180.0f / 3.14159265f);
+    if (w >= 1.0f)
+        return 0;
+    const float x = lane(q, 0);
+    const float y = lane(q, 1);
+    const float z = lane(q, 2);
+    const float length2 = x * x + y * y + z * z;
+    const float scale = length2 < 1e-30f ? 0.0f : 1.0f / sqrtf(length2);
+    axisAngle.x = x * scale;
+    axisAngle.y = y * scale;
+    axisAngle.z = z * scale;
+    return 1;
+}

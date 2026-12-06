@@ -6,8 +6,7 @@
 /* derived name: the format of the same kind as `format` whose field of bits
  * 2 to 5 is `wanted` (the jump tables at 0x14d2c44, 0x14d2c58 and 0x14d2c88;
  * kinds 1 and 4 map `wanted` by one list, written twice) */
-int FUN_001a4350(Object001a44b0 *unused, Object001a44b0 *out, u32 format,
-                 u32 wanted) /* derived name */
+int FUN_001a4350(u32 minGpuMode, u32 *out, u32 format, u32 wanted) /* derived name */
 {
     if (!out)
         return 0x80d30000;
@@ -16,7 +15,7 @@ int FUN_001a4350(Object001a44b0 *unused, Object001a44b0 *out, u32 format,
     if (result != 0)
         return result;
     if (field == wanted) {
-        out->format = format;
+        *out = format;
         return 0;
     }
     u32 kind;
@@ -26,75 +25,86 @@ int FUN_001a4350(Object001a44b0 *unused, Object001a44b0 *out, u32 format,
     switch (kind) {
     case 0:
         if (wanted == 2) {
-            out->format = 9;
+            *out = 9;
             return 0;
         }
         break;
     case 1:
         switch (wanted) {
         case 2:
-            out->format = 13;
+            *out = 13;
             return 0;
         case 3:
-            out->format = 19;
+            *out = 19;
             return 0;
         case 4:
-            out->format = 14;
+            *out = 14;
             return 0;
         case 5:
-            out->format = 16;
+            *out = 16;
             return 0;
         case 6:
-            out->format = 17;
+            *out = 17;
             return 0;
         case 7:
-            out->format = 20;
+            *out = 20;
             return 0;
         case 11:
-            out->format = 18;
+            *out = 18;
             return 0;
         case 12:
-            out->format = 15;
+            *out = 15;
             return 0;
         case 13:
-            out->format = 21;
+            *out = 21;
             return 0;
         }
         break;
     case 2:
-        out->format = 5;
+        *out = 5;
         return 0;
     case 4:
         switch (wanted) {
         case 2:
-            out->format = 13;
+            *out = 13;
             return 0;
         case 3:
-            out->format = 19;
+            *out = 19;
             return 0;
         case 4:
-            out->format = 14;
+            *out = 14;
             return 0;
         case 5:
-            out->format = 16;
+            *out = 16;
             return 0;
         case 6:
-            out->format = 17;
+            *out = 17;
             return 0;
         case 7:
-            out->format = 20;
+            *out = 20;
             return 0;
         case 11:
-            out->format = 18;
+            *out = 18;
             return 0;
         case 12:
-            out->format = 15;
+            *out = 15;
             return 0;
         case 13:
-            out->format = 21;
+            *out = 21;
             return 0;
         }
         break;
     }
     return 0x80d30000;
+}
+
+/* derived names: FUN_001a4350 for the base GPU mode, as a tail call; no
+ * caller found. FUN_001a4350 never reads its first argument and is a strong
+ * definition in this unit, so dead argument elimination passes it undefined
+ * here (RemoveDeadArgumentsFromCallers, llvm-3.7.1
+ * lib/Transforms/IPO/DeadArgumentElimination.cpp:327): the base leaves edi
+ * as it came (`mov rsi, rdi` only). */
+int FUN_001a44b0(u32 *out, u32 format, u32 wanted) /* derived name */
+{
+    return FUN_001a4350(0, out, format, wanted);
 }

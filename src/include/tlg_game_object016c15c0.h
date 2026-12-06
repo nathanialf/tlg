@@ -191,6 +191,13 @@ class Object016c15c0 : public Object00c1b7f0, public Object013cd320 /* derived n
     /* called by its maker's slot 5 with the context (FUN_010fe710); not traced */
     void FUN_010f45a0(Context016b4560 *context); /* derived name */
 
+    /* derived names: FUN_010ff2a0 (func_010fee00.cpp; five calls from
+     * FUN_010f45a0): the fourth frame of a set taken from joint `index` of
+     * the owner's sixth pose, the rotation held where w is not below the
+     * unit's VECTOR_ZERO and made unit length (VECTOR_W when shorter than
+     * VECTOR_EPSILON) */
+    void takeJoint(FrameSet010fee00 *set, int index); /* derived name */
+
   private:
     void *unknown1f8; /* +0x1f8: null from the constructor */
     void *unknown200; /* +0x200: null from the constructor */

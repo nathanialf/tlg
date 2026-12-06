@@ -26,9 +26,9 @@ class Object016a7a50 : public Object016aed28 /* derived name */
 
     Array01343a80<Name> names580; /* +0x580: registered "targets" */
     Name name598;                 /* +0x598 */
+    int charaType;                /* +0x59c: registered "charaType"; zero from the constructor */
 
   private:
-    int charaType;         /* +0x59c: registered "charaType"; zero from the constructor */
     int overlapSelectRule; /* +0x5a0: registered "overlapSelectRule"; zero from the constructor */
     u8 unknown5a4[0x4];
 

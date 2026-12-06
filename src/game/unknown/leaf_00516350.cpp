@@ -12,8 +12,8 @@ void FUN_00516350(Object016ab1d8 *part) /* derived name */
 {
     part->unknown270 = 0;
     part->unknown278 = 0;
-    part->unknown348 = 0;
-    part->unknown34c = 0;
+    part->length348 = 0.0f;
+    part->length34c = 0.0f;
     part->unknown2a0 = 0;
     FUN_005154c0(part);
     Object016b9108 *child = part->child290.get();

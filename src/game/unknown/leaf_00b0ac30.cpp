@@ -16,11 +16,11 @@ struct Mover00b0ac30 : Component00503fb0 { /* derived name */
  * the pointer at 0x5814678 holds, the object's offset becomes that
  * component's mark at +0xf0 and FUN_00b0a9f0 runs on the object (a tail
  * call). */
-// NONMATCHING: two divergences. The base copies the mark with aligned moves (`vmovaps xmm0, [rdx +
-// 0xf0]; vmovaps [r14 + 0x10], xmm0`: both sides a 16-byte aligned vector, where the matched
-// FUN_00b0acf0 needs the int lane), and it sets no third argument (rdx still the component), which
+// NONMATCHING: one divergence: the base sets no third argument (rdx still the component), which
 // the build gives only with FUN_00b0a9f0 defined in the module, where FUN_00b0adf0's family loses
-// its load (tlg_game_object00b0a9f0.h)
+// its load (tlg_game_object00b0a9f0.h); a `xor edx, edx` (2 bytes) is the whole residual in a mini
+// with isKindOf's unit (round 1228D: 175 against 173 bytes). The aligned copy is the base's since
+// the mark became a 16-byte aligned type.
 void FUN_00b0ac30(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
     if (const Owner00b0a9f0 *owner = reference->owner) {

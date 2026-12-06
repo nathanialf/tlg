@@ -13,6 +13,16 @@
  * destroys the kernel's and zeroes the record */
 struct Mutex05a8e170 { /* derived name */
 
+    void lock()
+    {
+        scePthreadMutexLock(&mutex);
+    }
+
+    void unlock()
+    {
+        scePthreadMutexUnlock(&mutex);
+    }
+
     void destroy()
     {
         scePthreadMutexDestroy(&mutex);

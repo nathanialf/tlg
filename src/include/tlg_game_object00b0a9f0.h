@@ -11,8 +11,12 @@
 /* derived names: a point or a mark of the owner and the object's offset:
  * three floats and an int, copied whole (FUN_00b0acf0 and FUN_00b0adf0 move
  * the last lane through an integer register: `mov edx, [rdx]; mov [rdi +
- * 0x1c], edx`). */
-struct Mark00b0a9f0 { /* derived name */
+ * 0x1c], edx`). A 16-byte aligned type: FUN_00b0ac30 copies one with aligned
+ * moves (`vmovaps xmm0, [rdx + 0xf0]; vmovaps [r14 + 0x10], xmm0`, 0xb0ac30),
+ * and every instance sits at a 16-byte offset (the owner's +0x3ad0, +0x4140,
+ * +0x4ba0, +0x5580, +0x5b30, +0x5e30, +0x6290; the object's +0x10; the
+ * mover's +0xf0). */
+struct alignas(16) Mark00b0a9f0 { /* derived name */
     float x, y, z;
     int id;
 };

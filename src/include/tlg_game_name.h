@@ -307,8 +307,6 @@ class Object016ce568 : public NamedValueTable /* derived name */
     virtual int find(const char *string) const;
 };
 
-Object016ce568 &FUN_00a65500(); /* derived name */
-
 class Object016ce5b0 : public NamedValueTable /* derived name */
 {
   public:
@@ -367,8 +365,6 @@ class Object016ce640 : public NamedValueTable /* derived name */
     virtual int find(const char *string) const;
 };
 
-Object016ce640 &FUN_00a658f0(); /* derived name */
-
 class Object016ce688 : public NamedValueTable /* derived name */
 {
   public:
@@ -386,8 +382,6 @@ class Object016ce688 : public NamedValueTable /* derived name */
     virtual const char *name(int index, const char *fallback) const;
     virtual int find(const char *string) const;
 };
-
-Object016ce688 &FUN_00a65a40(); /* derived name */
 
 class Object016ce6d0 : public NamedValueTable /* derived name */
 {

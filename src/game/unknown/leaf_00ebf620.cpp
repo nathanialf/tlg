@@ -4,6 +4,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_record05a8e170.h"
 #include "tlg_sndx_trace.h"
 
 /* derived names: an arena that lays out blocks in two passes: with no
@@ -56,7 +57,12 @@ struct Racks00ebf6b0 {   /* derived name */
  * stores at +0x0, +0x3f, +0x70, +0xaf) */
 struct BussFxSlot00ebff80 { /* derived name */
     char name0[0x40];       /* derived name */
-    u8 unknown40[0x30];
+    u32 unknown40[4];       /* +0x40 */
+    u8 unknown50[0x8];
+    int unknown58; /* +0x58 */
+    u8 unknown5c[0xc];
+    int unknown68;     /* +0x68 */
+    int unknown6c;     /* +0x6c */
     char name70[0x40]; /* +0x70: derived name */
 
     /* derived name: both names emptied */
@@ -64,29 +70,72 @@ struct BussFxSlot00ebff80 { /* derived name */
     {
         name0[sizeof(name0) - 1] = 0;
         name0[0] = 0;
+        clearName70();
+    }
+
+    /* derived name: the second name emptied */
+    void clearName70()
+    {
         name70[sizeof(name70) - 1] = 0;
         name70[0] = 0;
     }
+
+    /* derived name: the first name and the slot's state cleared, the second
+     * name kept (FUN_00ebf860) */
+    void reset()
+    {
+        name0[0] = 0;
+        name0[sizeof(name0) - 1] = 0;
+        unknown40[0] = 0;
+        unknown40[1] = 0;
+        unknown40[2] = 0;
+        unknown40[3] = 0;
+        unknown58 = 0;
+        unknown68 = 0;
+        unknown6c = 0;
+    }
 };
 
-/* derived names: the 0x350-byte record the pointer at 0x5a8df90 holds; its
- * ints at +0x0 and +0x1a8 start at -1; two lists of racks at +0x8 and +0x1b0
- * and a block at +0x198 the release hook at 0x57ad998 frees. */
-struct Record05a8df90 { /* derived name */
-    int unknown0;       /* +0x0 */
+/* derived names: one half of the record at 0x5a8df90, 0x1a8 bytes (FUN_00ebf860
+ * indexes the halves by `imul 0x1a8`): an id that starts at -1, a list of
+ * racks, two buss FX slots, a flag that selects the hook FUN_00ec3870, the
+ * time it was last chosen, and a block the release hook at 0x57ad998 frees */
+struct RecordHalf05a8df90 { /* derived name */
+    int id;                 /* +0x0 */
     u8 unknown4[0x4];
-    Racks00ebf6b0 *racks8; /* +0x8 */
-    u8 unknown10[0x18];
-    BussFxSlot00ebff80 slots28[2]; /* +0x28 */
-    u8 unknown188[0x10];
-    void *block198; /* +0x198 */
-    u8 unknown1a0[0x8];
-    int unknown1a8; /* +0x1a8 */
-    u8 unknown1ac[0x4];
-    Racks00ebf6b0 *racks1b0; /* +0x1b0 */
-    u8 unknown1b8[0x18];
-    BussFxSlot00ebff80 slots1d0[2]; /* +0x1d0 */
-    u8 unknown330[0x20];
+    Racks00ebf6b0 *racks; /* +0x8 */
+    u8 unknown10[0x8];
+    int unknown18; /* +0x18 */
+    int unknown1c; /* +0x1c */
+    u8 unknown20[0x8];
+    BussFxSlot00ebff80 slots[2]; /* +0x28 */
+    int hooked;                  /* +0x188 */
+    int unknown18c;              /* +0x18c */
+    u64 chosen;                  /* +0x190: sceKernelReadTsc when chosen */
+    void *block;                 /* +0x198 */
+    void *unknown1a0;            /* +0x1a0 */
+
+    /* derived name: the half emptied (FUN_00ebf860), its block and time kept
+     * until then */
+    void reset()
+    {
+        id = -1;
+        racks = 0;
+        unknown18 = 0;
+        unknown1c = 1;
+        slots[0].reset();
+        slots[1].reset();
+        hooked = 0;
+        unknown18c = 0;
+        block = 0;
+        unknown1a0 = 0;
+    }
+};
+
+/* derived names: the 0x350-byte record the pointer at 0x5a8df90 holds, two
+ * halves */
+struct Record05a8df90 { /* derived name */
+    RecordHalf05a8df90 halves[2];
 };
 
 extern Record05a8df90 *D_5a8df90;
@@ -113,8 +162,8 @@ int FUN_00ebf620(Arena00ebf620 *arena) /* derived name */
         arena->alignment = 8;
     if (record) {
         D_5a8df90 = record;
-        record->unknown1a8 = -1;
-        record->unknown0 = -1;
+        record->halves[1].id = -1;
+        record->halves[0].id = -1;
     }
     return 0;
 }
@@ -123,7 +172,7 @@ int FUN_00ebf620(Arena00ebf620 *arena) /* derived name */
  * 0x5a8dfa0 holds, as far as this unit reads it */
 struct Runtime00ebf6b0 { /* derived name */
     u8 unknown0[0x4ce8];
-    void *unknown4ce8; /* +0x4ce8 */
+    void (*hook4ce8)(); /* +0x4ce8: FUN_00ec3870 or none */
 };
 
 extern Runtime00ebf6b0 *D_5a8dfa0;
@@ -136,13 +185,13 @@ int FUN_00ebf6b0() /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
     if (record) {
-        D_5a8dfa0->unknown4ce8 = 0;
-        if (record->racks8)
-            record->racks8->destroy();
-        if (record->block198)
-            D_57ad998(record->block198);
-        if (D_5a8df90->racks1b0)
-            D_5a8df90->racks1b0->destroy();
+        D_5a8dfa0->hook4ce8 = 0;
+        if (record->halves[0].racks)
+            record->halves[0].racks->destroy();
+        if (record->halves[0].block)
+            D_57ad998(record->halves[0].block);
+        if (D_5a8df90->halves[1].racks)
+            D_5a8df90->halves[1].racks->destroy();
         clearMemory(D_5a8df90, sizeof(Record05a8df90));
         D_5a8df90 = 0;
     }
@@ -167,6 +216,104 @@ static const u32 kTraceBussFx = 0x2000; /* derived name */
 /* volatile: no code of the executable stores to it (as leaf_00ed7980.cpp's D_5a8e0c4) */
 extern volatile s32 D_5a8e0c8; /* derived name */
 
+int FUN_00ec09f0(int unknown0, u32 slot); /* derived name */
+void FUN_00ec3870();                      /* derived name: not traced */
+extern "C" u64 sceKernelReadTsc();
+
+/* derived name: the half whose racks are live (the first's before the second's)
+ * stamped with the time, and the runtime's hook set to FUN_00ec3870 when that
+ * half asks for it; no hook when neither half has racks */
+static inline void sndxChooseHalf() /* derived name */
+{
+    Record05a8df90 *record = D_5a8df90;
+    int index;
+    if (record->halves[0].racks) {
+        index = 0;
+    } else if (record->halves[1].racks) {
+        index = 1;
+    } else {
+        D_5a8dfa0->hook4ce8 = 0;
+        return;
+    }
+    RecordHalf05a8df90 &half = record->halves[index];
+    half.chosen = sceKernelReadTsc();
+    D_5a8dfa0->hook4ce8 = half.hooked && half.racks ? FUN_00ec3870 : 0;
+}
+
+extern const char D_15c1a86[]; /* "sceSndxBussFxCleanup" */
+extern const char D_15c1a9b[]; /* "&P &S" */
+
+/* derived name: sceSndxBussFxCleanup's work under the API lock (-3 when the
+ * runtime is not running, or stopped while it ran, or has no record) */
+static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    if (block)
+        *block = 0;
+    int done = -3;
+    Record05a8df90 *record = D_5a8df90;
+    if (record) {
+        D_5a8e170->lock28.lock();
+        const int id = D_5a8df90->halves[0].id;
+        if (id != -1) {
+            ResourceInfo00efc440 info;
+            FUN_00efc440(id, &info);
+        }
+        RecordHalf05a8df90 &second = record->halves[1];
+        if (second.racks) {
+            FUN_00ec09f0(1, 0);
+            FUN_00ec09f0(1, 1);
+            if (block)
+                *block = second.block;
+            Racks00ebf6b0 *racks = second.racks;
+            second.reset();
+            sndxChooseHalf();
+            if (racks)
+                racks->destroy();
+        }
+        for (u32 slot = 0; slot < 2; ++slot) {
+            if (D_5a8df90->halves[0].racks && D_5a8df90->halves[0].id != -1) {
+                FUN_00ec09f0(1, slot);
+                FUN_00ec0c60(0, 0, D_5a8df90->halves[0].slots[slot].name70);
+            } else {
+                D_5a8df90->halves[0].slots[slot].clearName70();
+            }
+            D_5a8df90->halves[1].slots[slot].clearName70();
+        }
+        D_5a8e170->lock28.unlock();
+        done = 0;
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+// NONMATCHING: 54/233 in the 8-unit mini with D_5a8df90 local (probe LOCAL=), 1091 bytes for 1107,
+// three compiles. (a) The base keeps D_5a8df90 and the first half's racks in registers across the
+// slots' byte stores and reloads them only after a call: the pointer was local to the link (GlobalsAA
+// on a variable whose address is not taken); external, every store reloads it (69 diff lines left
+// against 88). (b) The second half's reset merges otherwise: the base has a qword at +0x330, two
+// qwords at +0x340 and +0x348 and slot 1's 16 bytes at +0x2c0 (here two dwords, one 16-byte store at
+// +0x340 and slot 1's at +0x2bf). (c) sndxChooseHalf: the base keeps the address of the chosen
+// half's racks in r15 (one `lea` per branch) and selects on it after testing the flag; here an
+// indexed reload and a branch on each (a loop over the halves gives the same).
+/* sceSndxBussFxCleanup (the name it traces): the second half of the record
+ * emptied and its racks destroyed, its block handed back in `block` (to be
+ * freed by the caller), and the patches of the slots applied again */
+int FUN_00ebf860(void **block) /* derived name */
+{
+    const int result = sndxBussFxCleanupLocked(block);
+    if ((D_179efa0 & kTraceBussFx) || D_5a8e0c8 != 0)
+        FUN_00ef9ba0(0, kTraceBussFx, __builtin_return_address(1), result, D_15c1a86, D_15c1a9b,
+                     block, nullptr);
+    return result;
+}
+
 extern const char D_15c1aa1[]; /* "sceSndxBussFxPatch" */
 extern const char D_15c1ab4[]; /* "U" */
 
@@ -181,7 +328,7 @@ static inline int sndxBussFxPatchLocked(u32 patch) /* derived name */
     if (sndxEnter(current, next) != 0)
         return -3;
     int done;
-    const int id = D_5a8df90->unknown0;
+    const int id = D_5a8df90->halves[0].id;
     if (id == -1) {
         done = FUN_00ec0c60(1, patch, 0);
     } else {
@@ -221,7 +368,7 @@ static inline int sndxBussFxPatchByNameLocked(const char *name) /* derived name 
     if (sndxEnter(current, next) != 0)
         return -3;
     int done;
-    const int id = D_5a8df90->unknown0;
+    const int id = D_5a8df90->halves[0].id;
     if (id == -1) {
         done = FUN_00ec0c60(1, -1, name);
     } else {
@@ -247,8 +394,6 @@ void FUN_00ebfe20(const char *name) /* derived name */
                      name);
 }
 
-int FUN_00ec09f0(int unknown0, u32 slot); /* derived name */
-
 extern const char D_15c1acf[]; /* "sceSndxBussFxUnpatch" */
 
 /* derived name: sceSndxBussFxUnpatch's work under the API lock (-3 when the runtime
@@ -262,19 +407,19 @@ static inline int sndxBussFxUnpatchLocked(u32 slot) /* derived name */
     if (sndxEnter(current, next) != 0)
         return -3;
     int done;
-    const int id = D_5a8df90->unknown0;
+    const int id = D_5a8df90->halves[0].id;
     if (id == -1) {
         done = FUN_00ec09f0(1, slot);
-        D_5a8df90->slots1d0[slot].clear();
+        D_5a8df90->halves[1].slots[slot].clear();
     } else {
         ResourceInfo00efc440 info;
         FUN_00efc440(id, &info);
         if (info.unknown50 == -1) {
-            D_5a8df90->slots1d0[slot].clear();
+            D_5a8df90->halves[1].slots[slot].clear();
             done = 0;
         } else {
             done = FUN_00ec09f0(0, slot);
-            D_5a8df90->slots28[slot].clear();
+            D_5a8df90->halves[0].slots[slot].clear();
         }
     }
     if (sndxLeave(current, next) != 0)

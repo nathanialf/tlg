@@ -41,6 +41,22 @@ class Object00d6eeb0 : public Object016ba268 /* derived name */
     u8 unknown64[0x4];
     Level00d6eeb0 *levels; /* +0x68 */
     u8 flags;              /* +0x70: bits 1 and 2 set by the makers */
+    u8 unknown71[0x13];
+    unsigned width;  /* +0x84: the image's own, for one without levels (FUN_00e981c0) */
+    unsigned height; /* +0x88 */
+
+    /* the width and the height in pixels: the first level's, else the
+     * image's own (FUN_00e981c0 selects the address, then loads:
+     * `lea rsi, [rax+0x10]; cmove rsi, rcx`; as leaf_008a9930.cpp) */
+    const unsigned &pixelWidth() const /* derived name */
+    {
+        return levels ? levels->width : width;
+    }
+
+    const unsigned &pixelHeight() const /* derived name */
+    {
+        return levels ? levels->height : height;
+    }
 };
 
 #endif

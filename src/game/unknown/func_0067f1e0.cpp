@@ -66,3 +66,49 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
         rotateBy(*rotation, reinterpret_cast<const Float4A &>(arc.rotation));
     }
 }
+
+extern const char D_15cb21f[8];
+
+/* derived names: the joint the name names in the model of the object in
+ * the cameras' slot (leaf_00613440.cpp) */
+Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name); /* derived name */
+
+/* derived name: the height of the "jt_Head" joint of the model in the
+ * cameras' slot 0, this file's VECTOR_W.y when there is none */
+static inline float headHeight(Cameras057c9390 *cameras)
+{
+    const Name head(D_15cb21f);
+    float y = reinterpret_cast<const Float4Data &>(VECTOR_W).y;
+    Joint0148a5e0 *joint = FUN_00613520(cameras, 0, &head);
+    if (joint)
+        y = joint->point1c0.y;
+    return y;
+}
+
+/* derived names: the point the camera looks from: its point (+0x22b0)
+ * raised by the target's height (none for a target whose +0x4 is set) and
+ * set off by the distance at +0x68 of the record at +0x20e0 along z, the
+ * offset turned by the camera's rotation (+0x22d0); when bit 0 of the
+ * object at +0x60 is set and the target's +0x4 is 0, the point with its y
+ * the height of the "jt_Head" joint of the cameras' slot 0 instead
+ * (this file's VECTOR_W.y when there is none); written to `out` */
+// NONMATCHING: 13/102, 399 for 404 bytes, the blocks in the base's order: the base copies the head's y as an
+// integer (VECTOR_W.y and the joint's +0x1c4 through one stack slot) and writes x, z, w, then y as four
+// dwords (the build: a float, x, y, then z and w as one qword; lead: the camera's point as a Float4 copied to
+// `out` and its y replaced, which needs +0x22b0 split out of the array the constructor value-initialises);
+// the zero of the height is made at the top, where the base makes it in each arm.
+void FUN_0067eb60(Float4 *out, GameCamera *camera) /* derived name */
+{
+    const Target0067ed00 *target = camera->target2100;
+    const float *point = camera->unknown22b0;
+    if ((camera->reference60.get()->flags24 & 1) && target->unknown4 == 0) {
+        const float y = headHeight(camera->cameras28);
+        *out = Float4(point[0], y, point[2], point[3]);
+        return;
+    }
+    const float height = target->unknown4 == 0 ? target->height20 : 0.0f;
+    Float4A turned;
+    FUN_01343bb0(&turned, Float4A(0.0f, height, camera->settings20e0->distance68, 1.0f),
+                 reinterpret_cast<const Float4A &>(camera->rotation22d0));
+    *out = Float4(turned.x + point[0], turned.y + point[1], turned.z + point[2], point[3]);
+}
