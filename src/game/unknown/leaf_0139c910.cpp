@@ -2,8 +2,8 @@
 #include "tlg_game_node0139c910.h"
 
 /* derived names: sets the int at +0x450 of a node and, when it changed, of
- * every node below it: the node of each of its links (the pointers from
- * +0x3e8, their count at +0xe4, each link's node at +0x10), recursively.
+ * every node below it: the other node of each of its linked sockets (the pointers from
+ * +0x3e8, their count at +0xe4, each socket's node at +0x10), recursively.
  * Called directly. Class and method unknown. */
 void FUN_0139c910(Node0139c910 *node, int value) /* derived name */
 {
@@ -11,5 +11,5 @@ void FUN_0139c910(Node0139c910 *node, int value) /* derived name */
         return;
     node->unknown450 = value;
     for (int i = 0; i < node->linkCount; i++)
-        FUN_0139c910(node->links[i]->node, value);
+        FUN_0139c910(node->linkedSockets[i]->other, value);
 }

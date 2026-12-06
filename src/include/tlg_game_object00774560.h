@@ -368,7 +368,9 @@ struct Held00773d80 { /* derived name */
  * (slot 7 of the class at 0x16ac8c8, FUN_00761f10, reads +0xd0 and +0xe0 of
  * its argument as slot 14 does); the rest is not traced */
 struct Pose0077bac0 { /* derived name */
-    u8 unknown0[0x38];
+    u8 unknown0[0x4];
+    float unknown4; /* +0x4: a step, scaled by the object's +0xe8 (FUN_00774c00) */
+    u8 unknown8[0x30];
     Group00790150 *group; /* +0x38 */
     u8 unknown40[0x18];
     Held00773d80 *unknown58; /* +0x58 */
@@ -404,7 +406,7 @@ struct Object0136b6f0 { /* derived name */
     int unknownc8; /* +0xc8: cleared by Object016ad480's slot 6 (FUN_00785d40) and the reset */
     u8 unknowncc[0x4];
     Float4A unknownd0; /* +0xd0: VECTOR_W from the reset */
-    int unknowne0;     /* +0xe0: 0 from the reset */
+    float unknowne0;   /* +0xe0: 0 from the reset; an angle FUN_00774c00 sets and lowers */
     u8 unknowne4[0xc];
     Float4A unknownf0; /* +0xf0: VECTOR_W from the reset */
     /* +0x100: emptied by compare-and-swap by the reset */
@@ -459,6 +461,14 @@ class Object00774560 : public Object016b9108 /* derived name */
     virtual int slot22(); /* derived name */
 
   protected:
+    /* FUN_00774c00, called by three derived classes' slots (0x779e30,
+     * 0x78ef00, 0x791820): while the pose's group holds a member of the name
+     * at +0xe4, the angle at +0xe0 of the object at +0x70 is set once (the
+     * rotation between this file's VECTOR_Y and VECTOR_Y turned back by the
+     * pose's rotation after the body's) and then lowered by the pose's step
+     * times +0xe8, not below zero; +0x24 says whether it was set */
+    void trackMember(const Pose0077bac0 *pose); /* derived name */
+
     /* the body at +0x68 turned by the pose's rotation (the body read once
      * for the product and its store) and moved by the pose's position (the
      * body read again): the whole of Object016ad2f0's slot 14
@@ -490,7 +500,8 @@ class Object00774560 : public Object016b9108 /* derived name */
         unknown68->rotation = unknown68->unknown13e0;
     }
 
-    u8 unknown24[0x18];
+    int unknown24; /* +0x24: whether FUN_00774c00 found its member last time */
+    u8 unknown28[0x14];
     /* +0x3c, +0x40: both set by Object016ad548's slot 14 (FUN_00790150) to
      * whether the pose's group holds a member of this object's name; +0x3c
      * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */

@@ -46,12 +46,16 @@ struct List00ce9460 { /* derived name */
     unsigned count;             /* +0x8 */
 };
 
-/* derived names: four ints a pass is handed (FUN_00ce1fd0 makes one of
- * 0, 0, 1 and 0 in one 4-byte, one 8-byte and one 4-byte store) */
+/* derived names: what a pass is handed: the event FUN_00ce1560 and
+ * FUN_00ce11b0 build from +0x39c, +0x3b8 and +0x3bc of the member (the
+ * absolute value of the float, the two ints, and whether the value is
+ * below 1e-5) and hand slot 12 and the callback at +0x20; FUN_00ce1fd0
+ * makes one of 0, 0, 1 and 0 field by field (one 4-byte, one 8-byte and
+ * one 4-byte store) */
 struct Pass00ce9460 { /* derived name */
-    int unknown0;     /* +0x0 */
+    float magnitude;  /* +0x0 */
     int unknown4;     /* +0x4 */
-    int unknown8;     /* +0x8 */
+    int small;        /* +0x8 */
     int unknownc;     /* +0xc */
 };
 

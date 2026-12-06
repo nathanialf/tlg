@@ -6,7 +6,14 @@
 
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_node00ede520.h"
+#include "tlg_sndx_player.h"
 #include "tlg_types.h"
+
+/* derived name (leaf_00f0a310.cpp): whose values a variable is read and
+ * written in; its fields are not traced */
+struct Scope00f0ab60 { /* derived name */
+    u8 unknown0[0x8];
+};
 
 /* derived names: an instance of the table at +0x38 of the block, 0x568 bytes
  * each (FUN_00ed88e0's `imul 0x568`; "instance" from its message
@@ -22,7 +29,9 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown10[0x1c];
     s32 state; /* +0x2c: 3 where FUN_00ed6610 hands its value down */
     s32 unknown30;
-    u8 unknown34[0xac];
+    u8 unknown34[0x4];
+    Object00efb0a0 *object; /* +0x38: its resource's object (FUN_00ed7b50) */
+    u8 unknown40[0xa0];
     List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
     u8 unknownE8[0x8];
     u16 unknownF0;
@@ -45,12 +54,20 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown441[0xf];
     f32 unknown450;
     f32 unknown454;
-    u8 unknown458[0x70];
+    u8 unknown458[0x10];
+    u32 resources[4]; /* +0x468: resources whose objects FUN_00ed7b50 tries in turn */
+    u8 unknown478[0x50];
     s32 unknown4c8;
     s32 unknown4cc;
-    u8 unknown4d0[0x62];
+    u8 unknown4d0[0x20];
+    Scope00f0ab60 scope; /* +0x4f0: the scope its variables are written in (FUN_00ed7b50) */
+    u8 unknown4f8[0x38];
+    u8 xfaderMask; /* +0x530: one bit per crossfader in use (FUN_00ed7e60) */
+    u8 unknown531;
     u8 unknown532;
-    u8 unknown533[0x35];
+    u8 unknown533[0x5];
+    Xfader00f0d330 *xfaders; /* +0x538: D_179ef94 of them (FUN_00ed7e60) */
+    u8 unknown540[0x28];
 };
 
 struct Block05a8e008 { /* derived name */
@@ -60,7 +77,10 @@ struct Block05a8e008 { /* derived name */
     u32 firstIndex;    /* +0x44: the index of instances[0] */
     u32 lastIndex;     /* +0x48 */
     u32 indexMask;     /* +0x4c: a handle's bits that are its index */
-    u8 unknown50[0x108];
+    u8 unknown50[0x8];
+    /* +0x58: the categories' volumes, 1.0 as 16384 (FUN_00ebdeb0 exchanges one) */
+    s32 categoryVolumes[32]; /* derived name */
+    u8 unknownd8[0x80];
     u32 unknown158; /* +0x158: an instance's handle */
     u8 unknown15c[0x32c];
 };

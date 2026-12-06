@@ -28,7 +28,7 @@ Name D_5817a34(D_1594cad, false);
 // The derived classes' constructors with rows still call it in a mini (probe: 0x7796c0, 0x76e4a0, 0x794290,
 // 0x776130 equal).
 Object00774560::Object00774560(const Name &name)
-    : Object016b9108(name), unknown24(), unknown3c(0), unknown40(0), unknown44()
+    : Object016b9108(name), unknown24(), unknown28(), unknown3c(0), unknown40(0), unknown44()
 {
     unknown78 = 0;
     unknown7c = 0.0f;
@@ -52,7 +52,7 @@ Object00774560::Object00774560(const Name &name)
 }
 
 /* derived names: three points or rotations and two members of the queries'
- * class, seven of them made by Object016b4ac0's constructor (0x705354 and
+ * class, seven of them made by Object016ac7c8's constructor (0x705354 and
  * on): FUN_00774db0 sets the three to this file's VECTOR_W and resets both
  * members after their constructors (FUN_013455b0, called) */
 struct Record00774db0 { /* derived name */
@@ -265,4 +265,53 @@ int Object00774560::slot21(const Source00774b50 *source, void *target, int flag)
     const float below = 0.0f < source->unknown94 ? 0.0f : source->unknown94;
     const Float4A offset(0.0f, (below + source->unknown104) * unknown68->unknownd0, 0.0f, 1.0f);
     return slot20(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)), target, offset, 1, flag);
+}
+
+/* derived names: a point turned by a rotation (leaf_01343bb0.cpp); the
+ * rotation that turns one direction into another, written into a rotation
+ * as func_00751590.cpp's and leaf_00e7fe30.cpp's (the copy taken of it is a
+ * lane copy of a 16-byte aligned value: two qword loads, four dword stores
+ * at 0x774d51); a rotation's axis and angle in degrees (leaf_0134bb20.cpp) */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+void FUN_00208b90(Float4A *rotation, float ax, float ay, float az, float bx, float by,
+                  float bz);                                /* derived name */
+float FUN_0134bb20(const Float4A &rotation, Float4A &axis); /* derived name */
+
+/* derived names: the angle of the object at +0x70 kept toward a member of
+ * the pose's group named as +0xe4: set when the member is first found, from
+ * the rotation between this file's VECTOR_Y and VECTOR_Y turned back by the
+ * pose's rotation after the body's (the product's conjugate, w kept), then
+ * lowered by the pose's step times +0xe8 to no less than zero */
+// NONMATCHING: 91/103 single-unit, 428 bytes as the base's (round 1194C, 3 compiles): the rotation's slot and
+// its copy's are swapped (the base fills -0x80 and copies it to -0x70; func_00751590.cpp's 0x7518ce has the same
+// open residual), and the step's product is made in xmm0 in the base (the angle read into xmm1)
+void Object00774560::trackMember(const Pose0077bac0 *pose)
+{
+    int found = 0;
+    if (const Group00790150 *group = pose->group) {
+        for (unsigned i = 0; i < group->members.size(); ++i) {
+            if (group->members.at(i)->name == namee4) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    if (found) {
+        if (unknown24) {
+            const float angle = unknown70->unknowne0 - unknowne8 * pose->unknown4;
+            unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
+        } else {
+            const Float4A product = FUN_013439c0(pose->rotationd0, unknown68->rotation);
+            Float4A turned;
+            FUN_01343bb0(&turned, Float4A(reinterpret_cast<const Float4Data &>(VECTOR_Y)),
+                         Float4A(-product.x, -product.y, -product.z, product.w));
+            const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+            Float4A between;
+            FUN_00208b90(&between, up.x, up.y, up.z, turned.x, turned.y, turned.z);
+            const Float4A rotation(between);
+            Float4A axis;
+            unknown70->unknowne0 = FUN_0134bb20(rotation, axis);
+        }
+    }
+    unknown24 = found;
 }

@@ -3060,3 +3060,54 @@ the stamp no longer matches the patch set and `tools/build_llvm.sh 3.7.1`, or to
    their only residual and need no change.
 
 INSTALLED: pending.
+
+## D101. A variable the base holds no bytes of may be a row of the local data: `<symbol> folded <unit>` (2026-12-06)
+
+**The question.** The sound library's trace function (0xef9ba0) is called at 48 sites in 32 functions. Every caller
+passes a mask in esi (`mov esi, 0x1000` at 0xed7280's call) and leaves rdi unset; the function's body reads neither.
+D100 established that the link's DeadArgumentElimination sets an argument of a variadic callee to undef at every call
+when the callee has no use of it. rdi is unset, so the first parameter had no use at that pass. esi is still passed,
+so the mask HAD a use at that pass, and the use was gone before code generation.
+
+**The mechanism (round 1174B, two compiles, both as predicted; rounds 1180B to 1190B, nineteen functions).** The pass
+order of the 3.7.1 link (lib/Transforms/IPO/PassManagerBuilder.cpp, addLTOOptimizationPasses): IPSCCP, GlobalOpt,
+ConstantMerge, DeadArgumentElimination, InstCombine, the inliner. A mask ANDed with an element of an aggregate
+variable that is never written and is LOCAL at the link: IPSCCP does not track an aggregate's elements; the first
+GlobalOpt replaces the load with the initial value 0; DeadArgumentElimination still sees `and mask, 0` using the
+mask; the InstCombine after it folds the AND away. With such a variable the callers come out as the base has them
+(0xed7280 equal, 327 bytes). The variable itself leaves no byte: it is folded out of the base, so it has no address
+and tools/module_boundary.py's proofs (reads and stores of a D_<hex> label) cannot apply to it.
+
+**Source forms excluded (from the pass order above; none of these five was compiled, and each is a prediction
+until it is: round 1168B reasoned three of them, the rest are the supervisor's reading).** A global with external linkage that stays external at the link: the load is not folded
+and the function reads esi (not the base). A scalar variable: IPSCCP folds it before DeadArgumentElimination and the
+callers leave esi unset (not the base). A file-static in the trace function's unit: the unit's own pipeline folds the
+AND before the link, with the same result. A template's static member or an inline function's static array: they
+reproduce the bytes (compiled, round 1174B) only because the module tool makes used inline definitions local; refused
+as declarations chosen for their linkage. An argument kept by an attribute or a volatile read: banned, and the body would read esi.
+
+**The decision.** A plain variable of the sound library, declared in a header and defined in the trace function's
+unit, zero-initialised, `/* derived name */`, with the evidence on its definition: what the bytes fix (a use of the
+mask that survives the link's DeadArgumentElimination and folds after it; the element's width from the AND) and
+what they do not (the aggregate's length and the index, which are the writer's choice and say so). It is made local
+by a row `<symbol> folded <unit>` in config/local_data.base.txt. tools/game_module.py refuses the row unless that
+unit alone defines the variable (zero, external linkage), no unit's unoptimised IR stores it, and the base has no
+address for the name; if the variable survives into the module, the gate's layout refuses it (no address in the
+base). This follows D74 (a variable local to the optimiser when the base was built) for a variable whose proof is in
+its reader's callers, not in its own accesses.
+
+**The bar.** One row kind, no flag and no compiler change. A folded row is accepted only with (a) a count of call
+sites in the base that still pass the argument the reader does not read, (b) the other source forms excluded, each
+marked as compiled or as reasoned from the pass order, and (c) the whole gate passing with every existing row equal. A variable invented to change a loop's shape or
+an inlining decision, with no caller-side trace, is not a folded row (round 1190B's loop bound: refused).
+
+**Compiled since (round 1199B, one compile each, both as predicted).** The table with external linkage and no folded
+row: FUN_00ef9ba0 reads esi (`mov [rbp-0x204], esi`, 3,063 bytes), which the base does not. A scalar `u32` in place
+of the array, made local: FUN_00ed7280's callers' form is lost (72/90, 322 bytes for 327, no `mov esi, 0x1000`): the
+callers leave esi unset, which the base does not. The file-static form and the kept-argument forms remain predictions.
+
+**Whole-binary measure.** The tool change and the first folded row (`sndxTraceMasks`, with twenty functions of the
+sound library that call the trace) are in one commit: its gate has every existing row equal and the twenty equal. A
+run of the same gate with the tool change and NO folded row (the commit's first attempt, which failed on one unrelated
+new row, FUN_007951c0, since pruned) had every existing row equal.
+

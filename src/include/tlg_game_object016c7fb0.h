@@ -60,7 +60,13 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
 
   private:
     int unknown90; /* +0x90: zero from the constructor; not traced */
-    int unknown94; /* +0x94: zero from the constructor; not traced */
+
+  public:
+    /* +0x94: zero from the constructor; one more than the number a script
+     * C function pushes for the object FUN_00be0220 finds (FUN_005f2490) */
+    int unknown94;
+
+  private:
     int unknown98; /* +0x98: zero from the constructor; not traced */
     int unknown9c; /* +0x9c: zero from the constructor; not traced */
     int unknowna0; /* +0xa0: zero from the constructor; not traced */

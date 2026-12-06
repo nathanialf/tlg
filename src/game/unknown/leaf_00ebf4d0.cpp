@@ -4,7 +4,7 @@
 
 /* derived names: the sound runtime's calls on a handle (the first argument
  * an int, `mov edi, [rbx+0xc]`); what they do is not traced. */
-void FUN_00ed7e60(int handle, int other);
+void FUN_00ed7e60(int handle, u32 xfader);
 void FUN_00ed7180(int handle);
 void FUN_00ed5e10(int handle);
 

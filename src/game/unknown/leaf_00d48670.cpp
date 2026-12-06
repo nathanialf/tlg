@@ -17,7 +17,9 @@ extern Type059458a8 *D_5948c38;
  * constructor inlined. */
 // NONMATCHING: whole module, every instruction the base's but one store's place: the five references' clear (+0x240, one
 // memset) comes after the float pair at +0x26c (the clear's scan runs on to the 1.0 at +0x274 and the memset is placed there),
-// so the pair's merged store is scheduled before it; the base stores the pair after +0x260 (round 314A)
+// so the pair's merged store is scheduled before it; the base stores the pair after +0x260 (round 314A).
+// Round 1193D: with the pair typed as the two int indices FUN_00d48920 reads, the single-unit object
+// stores it after +0x260 as the base does; the whole module not measured since
 Object016b85e0 *FUN_00d48670(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016ba510));

@@ -509,9 +509,31 @@ def once_rows(ver: str) -> dict[str, tuple[str, str]]:
         s = l.split()
         if not s or l.startswith("#") or len(s) == 1:
             continue
+        if len(s) == 3 and s[1] == "folded":
+            continue
         if len(s) != 4 or s[1] != "once":
-            raise ValueError(f"{p.name}: `{l}` is neither `<symbol>` nor `<symbol> once <function> <unit>`")
+            raise ValueError(f"{p.name}: `{l}` is not `<symbol>`, `<symbol> once <function> <unit>` or "
+                             "`<symbol> folded <unit>`")
         out[s[0]] = (s[2], s[3])
+    return out
+
+
+def folded_rows(ver: str) -> dict[str, str]:
+    """The folded rows of config/local_data.<slug>.txt: {symbol: its unit}.
+    A folded row is a variable the base holds no bytes of (docs/DECISIONS.md
+    D101): never written, local to the optimiser when the base was built, every
+    read of it folded away. tools/game_module.py checks what the sources can
+    show (one zero definition in the row's unit, no store in any unit, no
+    address in the base) and gives it internal linkage; the gate's layout
+    refuses the row if the variable survives into the module."""
+    p = config_path(REPO_ROOT, ver, "local_data", "txt")
+    out = {}
+    if not p.exists():
+        return out
+    for l in p.read_text().splitlines():
+        s = l.split()
+        if len(s) == 3 and not l.startswith("#") and s[1] == "folded":
+            out[s[0]] = s[2]
     return out
 
 

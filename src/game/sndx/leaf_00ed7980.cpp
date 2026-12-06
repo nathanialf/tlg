@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_trace.h"
@@ -143,6 +144,7 @@ extern volatile s32 D_5a8e0c4; /* derived name */
 union Argument00ed8e50 { /* derived name */
     f32 floats[18];
     s32 numbers[18];
+    bool flag; /* command 2's (a pause) */
 };
 
 int FUN_00ed8e50(u32 handle, u32 unknown1, void *unknown2, bool unknown3, const char *caller);
@@ -152,31 +154,34 @@ extern const char D_15c2a3b[]; /* "Invalid SetVolume parameter handle=%d (%f)\n"
 extern const char D_15c2a67[]; /* "SetVolume" */
 extern const char D_15c2a71[]; /* "sceSndxInstanceSetVolume" */
 
-/* sceSndxInstanceSetVolume (the name it traces): command 11 of the instance
- * of `handle` with the volume; a NaN is reported (line 4119) */
-// NONMATCHING: equal but for the trace's first two arguments. The unit alone passes the unread
-// first one (`xor edi, edi`, 329 bytes for 327); in a mini with leaf_00ef9ba0.cpp it is left unset
-// as in the base, and so is the mask (`mov esi, 0x1000` missing, 322 bytes): the base's trace
-// reads neither but its callers pass the mask (round 922D's notes)
-void FUN_00ed7280(u32 handle, float volume) /* derived name */
+/* derived name: sceSndxInstanceSetVolume's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetVolumeLocked(u32 handle, float volume) /* derived name */
 {
     Argument00ed8e50 argument;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
-    int result = -3;
-    if (sndxEnter(current, next) == 0) {
-        int done;
-        if (_FDclass(volume) == kFloatNan) {
-            done = FUN_00ed8740(-7, 0, 4119, D_15c2a3b, handle, volume);
-        } else {
-            argument.floats[0] = volume;
-            done = FUN_00ed8e50(handle, 11, &argument, true, D_15c2a67);
-        }
-        if (sndxLeave(current, next) == 0)
-            result = done;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (_FDclass(volume) == kFloatNan) {
+        done = FUN_00ed8740(-7, 0, 4119, D_15c2a3b, handle, volume);
+    } else {
+        argument.floats[0] = volume;
+        done = FUN_00ed8e50(handle, 11, &argument, true, D_15c2a67);
     }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetVolume (the name it traces): command 11 of the instance
+ * of `handle` with the volume; a NaN is reported (line 4119) */
+void FUN_00ed7280(u32 handle, float volume) /* derived name */
+{
+    const int result = sndxInstanceSetVolumeLocked(handle, volume);
     if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
         FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2a71, D_15c2895,
                      handle, volume);
@@ -187,28 +192,34 @@ extern const char D_15c2ad3[]; /* "Invalid SetPitch parameter handle=%d (%f)\n" 
 extern const char D_15c2afe[]; /* "SetPitch" */
 extern const char D_15c2b07[]; /* "sceSndxInstanceSetPitch" */
 
-/* sceSndxInstanceSetPitch (the name it traces): command 24 of the instance of
- * `handle` with the value; a NaN is reported (line 4646) */
-// NONMATCHING: FUN_00ed7280's shape and its residual (the trace's first two arguments)
-void FUN_00ed7550(u32 handle, float value) /* derived name */
+/* derived name: sceSndxInstanceSetPitch's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetPitchLocked(u32 handle, float value) /* derived name */
 {
     Argument00ed8e50 argument;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
-    int result = -3;
-    if (sndxEnter(current, next) == 0) {
-        int done;
-        if (_FDclass(value) == kFloatNan) {
-            done = FUN_00ed8740(-7, 0, 4646, D_15c2ad3, handle, value);
-        } else {
-            argument.floats[0] = value;
-            done = FUN_00ed8e50(handle, 24, &argument, true, D_15c2afe);
-        }
-        if (sndxLeave(current, next) == 0)
-            result = done;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (_FDclass(value) == kFloatNan) {
+        done = FUN_00ed8740(-7, 0, 4646, D_15c2ad3, handle, value);
+    } else {
+        argument.floats[0] = value;
+        done = FUN_00ed8e50(handle, 24, &argument, true, D_15c2afe);
     }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetPitch (the name it traces): command 24 of the instance of
+ * `handle` with the value; a NaN is reported (line 4646) */
+void FUN_00ed7550(u32 handle, float value) /* derived name */
+{
+    const int result = sndxInstanceSetPitchLocked(handle, value);
     if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
         FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2b07, D_15c2895,
                      handle, value);
@@ -219,28 +230,34 @@ extern const char D_15c2b1f[]; /* "Invalid SetSpeed parameter handle=%d (%f)\n" 
 extern const char D_15c2b4a[]; /* "SetSpeed" */
 extern const char D_15c2b53[]; /* "sceSndxInstanceSetSpeed" */
 
-/* sceSndxInstanceSetSpeed (the name it traces): command 25 of the instance of
- * `handle` with the value; a NaN is reported (line 4669) */
-// NONMATCHING: FUN_00ed7280's shape and its residual (the trace's first two arguments)
-void FUN_00ed76a0(u32 handle, float value) /* derived name */
+/* derived name: sceSndxInstanceSetSpeed's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetSpeedLocked(u32 handle, float value) /* derived name */
 {
     Argument00ed8e50 argument;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
-    int result = -3;
-    if (sndxEnter(current, next) == 0) {
-        int done;
-        if (_FDclass(value) == kFloatNan) {
-            done = FUN_00ed8740(-7, 0, 4669, D_15c2b1f, handle, value);
-        } else {
-            argument.floats[0] = value;
-            done = FUN_00ed8e50(handle, 25, &argument, true, D_15c2b4a);
-        }
-        if (sndxLeave(current, next) == 0)
-            result = done;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (_FDclass(value) == kFloatNan) {
+        done = FUN_00ed8740(-7, 0, 4669, D_15c2b1f, handle, value);
+    } else {
+        argument.floats[0] = value;
+        done = FUN_00ed8e50(handle, 25, &argument, true, D_15c2b4a);
     }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetSpeed (the name it traces): command 25 of the instance of
+ * `handle` with the value; a NaN is reported (line 4669) */
+void FUN_00ed76a0(u32 handle, float value) /* derived name */
+{
+    const int result = sndxInstanceSetSpeedLocked(handle, value);
     if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
         FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2b53, D_15c2895,
                      handle, value);
@@ -265,21 +282,27 @@ static inline int sndxInstanceFade(u32 handle, float volume, float seconds) /* d
     return FUN_00ed8e50(handle, 6, &argument, true, D_15c29e5);
 }
 
-/* sceSndxInstanceDoFade (the name it traces): the instance of `handle` faded
- * to silence over `seconds` */
-// NONMATCHING: FUN_00ed7280's residual (the trace's first two arguments)
-void FUN_00ed7010(u32 handle, float seconds) /* derived name */
+/* derived name: sceSndxInstanceDoFade's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceDoFadeLocked(u32 handle, float seconds) /* derived name */
 {
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
-    int result = -3;
-    if (sndxEnter(current, next) == 0) {
-        const int done = sndxInstanceFade(handle, 0.0f, seconds);
-        if (sndxLeave(current, next) == 0)
-            result = done;
-    }
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int done = sndxInstanceFade(handle, 0.0f, seconds);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceDoFade (the name it traces): the instance of `handle` faded
+ * to silence over `seconds` */
+void FUN_00ed7010(u32 handle, float seconds) /* derived name */
+{
+    const int result = sndxInstanceDoFadeLocked(handle, seconds);
     if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
         FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c29ea, D_15c2a00,
                      handle, 0.0f, seconds);
@@ -290,32 +313,81 @@ extern const char D_15c2a8a[]; /* "Invalid SetPan parameter handle=%d (%f,%f)\n"
 extern const char D_15c2ab6[]; /* "SetPan" */
 extern const char D_15c2abd[]; /* "sceSndxInstanceSetPan" */
 
-/* sceSndxInstanceSetPan (the name it traces): command 16 of the instance of
- * `handle` with the two values; a NaN is reported (line 4530) */
-// NONMATCHING: FUN_00ed7280's residual (the trace's first two arguments)
-void FUN_00ed73d0(u32 handle, float pan, float depth) /* derived names */
+/* derived name: sceSndxInstanceSetPan's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetPanLocked(u32 handle, float pan, float depth) /* derived name */
 {
     Argument00ed8e50 argument;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
-    int result = -3;
-    if (sndxEnter(current, next) == 0) {
-        int done;
-        if (_FDclass(pan) == kFloatNan || _FDclass(depth) == kFloatNan) {
-            done = FUN_00ed8740(-7, 0, 4530, D_15c2a8a, handle, pan, depth);
-        } else {
-            argument.floats[0] = pan;
-            argument.floats[1] = depth;
-            done = FUN_00ed8e50(handle, 16, &argument, true, D_15c2ab6);
-        }
-        if (sndxLeave(current, next) == 0)
-            result = done;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (_FDclass(pan) == kFloatNan || _FDclass(depth) == kFloatNan) {
+        done = FUN_00ed8740(-7, 0, 4530, D_15c2a8a, handle, pan, depth);
+    } else {
+        argument.floats[0] = pan;
+        argument.floats[1] = depth;
+        done = FUN_00ed8e50(handle, 16, &argument, true, D_15c2ab6);
     }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetPan (the name it traces): command 16 of the instance of
+ * `handle` with the two values; a NaN is reported (line 4530) */
+void FUN_00ed73d0(u32 handle, float pan, float depth) /* derived names */
+{
+    const int result = sndxInstanceSetPanLocked(handle, pan, depth);
     if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
         FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2abd, D_15c2a00,
                      handle, pan, depth);
+    }
+}
+
+extern const char D_15c2b9e[]; /* "Invalid send parameter (%d,%d,%f)\n" */
+extern const char D_15c2bc1[]; /* "SetSend" */
+extern const char D_15c2bc9[]; /* "sceSndxInstanceSetSend" */
+extern const char D_15c2be0[]; /* "H U I F X" */
+
+/* derived name: sceSndxInstanceSetSend's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetSendLocked(u32 handle, u32 send, float level) /* derived name */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (send >= 8) {
+        done = FUN_00ed8740(-7, 0, 4775, D_15c2b9e, send, -1, level);
+    } else {
+        argument.numbers[0] = send;
+        argument.numbers[1] = -1;
+        argument.floats[2] = level;
+        argument.numbers[3] = 2;
+        done = FUN_00ed8e50(handle, 29, &argument, true, D_15c2bc1);
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetSend (the name it traces): command 29 of the instance of
+ * `handle` with the level of send `send` (below 8; another is reported, line
+ * 4775); the -1 and the 2 it passes and traces are constants here */
+void FUN_00ed77f0(u32 handle, u32 send, float level) /* derived names */
+{
+    const int result = sndxInstanceSetSendLocked(handle, send, level);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2bc9, D_15c2be0,
+                     handle, send, -1, level, 2);
     }
 }
 
@@ -415,4 +487,387 @@ int FUN_00edb680(SndxInstance05a8e008 *instance, u32 type, float value) /* deriv
         command = D_1520f80[static_cast<int>(type)];
     }
     return FUN_00ed8e50(instance->handle, command, &argument, false, 0);
+}
+
+extern const char D_15c287c[]; /* "Stop" */
+extern const char D_15c2881[]; /* "sceSndxInstanceStop" */
+
+/* derived name: a stop of the instance of `handle` (command 1) after
+ * `seconds` */
+static inline int sndxInstanceStop(int handle, float seconds) /* derived name */
+{
+    Argument00ed8e50 argument;
+    argument.floats[0] = seconds;
+    return FUN_00ed8e50(handle, 1, &argument, false, D_15c287c);
+}
+
+/* derived name: sceSndxInstanceStop's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceStopLocked(int handle) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int done = sndxInstanceStop(handle, 0.0f);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceStop (the name it traces): the instance of `handle` stopped
+ * at once */
+void FUN_00ed5e10(int handle) /* derived name */
+{
+    const int result = sndxInstanceStopLocked(handle);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2881, D_15c2895,
+                     handle, 0.0f);
+    }
+}
+
+extern const char D_15c2935[]; /* "Start" */
+extern const char D_15c293b[]; /* "sceSndxInstanceStart" */
+extern const char D_15c2950[]; /* "H" */
+
+/* derived name: sceSndxInstanceStart's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceStartLocked(u32 handle) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int done = FUN_00ed8e50(handle, 0, 0, false, D_15c2935);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceStart (the name it traces): command 0 of the instance of
+ * `handle`; its result, -3 when the runtime is not running */
+int FUN_00ed6df0(u32 handle) /* derived name */
+{
+    const int result = sndxInstanceStartLocked(handle);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c293b, D_15c2950,
+                     handle);
+    return result;
+}
+
+extern const char D_15c2977[]; /* "Pause" */
+extern const char D_15c297d[]; /* "sceSndxInstancePause" */
+extern const char D_15c2992[]; /* "P B" */
+
+/* derived name: sceSndxInstancePause's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstancePauseLocked(u32 handle, bool paused) /* derived name */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    argument.flag = paused;
+    const int done = FUN_00ed8e50(handle, 2, &argument, true, D_15c2977);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstancePause (the name it traces): command 2 of the instance of
+ * `handle`, paused or resumed */
+void FUN_00ed6ef0(u32 handle, bool paused) /* derived name */
+{
+    const int result = sndxInstancePauseLocked(handle, paused);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c297d, D_15c2992,
+                     handle, paused);
+    }
+}
+
+extern const char D_15c2a12[]; /* "CancelKeep" */
+extern const char D_15c2a1d[]; /* "sceSndxInstanceCancelKeep" */
+
+/* derived name: sceSndxInstanceCancelKeep's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceCancelKeepLocked(int handle) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int done = FUN_00ed8e50(handle, 8, 0, false, D_15c2a12);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceCancelKeep (the name it traces): command 8 of the instance
+ * of `handle` */
+void FUN_00ed7180(int handle) /* derived name */
+{
+    const int result = sndxInstanceCancelKeepLocked(handle);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2a1d, D_15c2950,
+                     handle);
+}
+
+/* derived names: a play request of an instance (FUN_00eda6d0's first
+ * parameter): its size, the resource and the request's index in it, and the
+ * kind at +0x15 (0x80 here; 2 carries a pointer at +0x30) */
+struct SndxPlayRequest00eda6d0 { /* derived name */
+    u64 size;                    /* +0x0 */
+    u32 resource;                /* +0x8 */
+    s32 unknownC;                /* +0xc */
+    s32 unknown10;               /* +0x10 */
+    u8 unknown14;                /* +0x14 */
+    u8 kind;                     /* +0x15 */
+    u16 request;                 /* +0x16 */
+    u32 unknown18[4];            /* +0x18 */
+    s32 index;                   /* +0x28 */
+};
+
+int FUN_00eda6d0(SndxPlayRequest00eda6d0 *play, u32 request); /* derived name */
+int FUN_00efc7a0(u32 id, const char *name, u32 *resource);    /* derived name */
+
+static const u32 kTraceFailure = 0x100000; /* derived name: a call that failed */
+
+/* volatile: no code of the executable stores to it (as D_5a8e0b0) */
+extern volatile s32 D_5a8e0d0; /* derived name */
+
+/* derived name: request `request` of the resource played, the `index`th of
+ * its requests */
+static inline int sndxInstancePlay(u32 resource, s32 index, u32 request) /* derived name */
+{
+    SndxPlayRequest00eda6d0 play;
+    play.size = sizeof(play);
+    play.resource = resource;
+    play.kind = 0x80;
+    play.unknown10 = -1;
+    play.unknown14 = 0xff;
+    play.request = request;
+    play.unknownC = 0;
+    play.unknown18[0] = 0;
+    play.unknown18[1] = 0;
+    play.unknown18[2] = 0;
+    play.unknown18[3] = 0;
+    play.index = index;
+    return FUN_00eda6d0(&play, request);
+}
+
+extern const char D_15c28e0[]; /* "sceSndxInstancePlay" */
+extern const char D_15c28f4[]; /* "H U X" */
+
+/* derived name: sndxInstancePlay under the API lock (-3 when the runtime is
+ * not running, or stopped while it ran) */
+static inline int sndxInstancePlayLocked(u32 resource, s32 index, u32 request) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int result = sndxInstancePlay(resource, index, request);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return result;
+}
+
+/* sceSndxInstancePlay (the name it traces): request `request` of the
+ * resource played; its result, traced also as a failure when negative */
+int FUN_00ed6a80(u32 resource, u32 request) /* derived name */
+{
+    const int result = sndxInstancePlayLocked(resource, 0, request);
+    if (result < 0 && ((D_179efa0 & kTraceFailure) || D_5a8e0d0 != 0)) {
+        FUN_00ef9ba0(0, kTraceFailure, __builtin_return_address(1), result, D_15c28e0, D_15c28f4,
+                     resource, 0, request);
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c28e0, D_15c28f4,
+                     resource, 0, request);
+    }
+    return result;
+}
+
+extern const char D_15c28fa[]; /* "Unknown request name (%s)\n" */
+extern const char D_15c2915[]; /* "sceSndxInstancePlayByName" */
+extern const char D_15c292f[]; /* "H T X" */
+
+/* sceSndxInstancePlayByName (the name it traces): the request of `name` in
+ * the resource of `handle` played (an unknown name reported, line 3352) */
+/* derived name: the request of `name` in the resource of `handle` played
+ * (an unknown name reported, line 3352) */
+static inline int sndxInstancePlayByName(u32 handle, const char *name,
+                                         u32 request) /* derived name */
+{
+    u32 resource;
+    const int index = FUN_00efc7a0(handle, name, &resource);
+    if (index < 0)
+        return FUN_00ed8740(index, 0, 3352, D_15c28fa, name);
+    return sndxInstancePlay(resource, index, request);
+}
+
+/* derived name: sndxInstancePlayByName under the API lock (-3 when the
+ * runtime is not running, or stopped while it ran) */
+static inline int sndxInstancePlayByNameLocked(u32 handle, const char *name,
+                                               u32 request) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int result = sndxInstancePlayByName(handle, name, request);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return result;
+}
+
+/* sceSndxInstancePlayByName (the name it traces): the request of `name` in
+ * the resource of `handle` played; its result, traced also as a failure when
+ * negative */
+int FUN_00ed6c20(u32 handle, const char *name, u32 request) /* derived name */
+{
+    const int result = sndxInstancePlayByNameLocked(handle, name, request);
+    if (result < 0 && ((D_179efa0 & kTraceFailure) || D_5a8e0d0 != 0)) {
+        FUN_00ef9ba0(0, kTraceFailure, __builtin_return_address(1), result, D_15c2915, D_15c292f,
+                     handle, name, request);
+    }
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2915, D_15c292f,
+                     handle, name, request);
+    }
+    return result;
+}
+
+/* derived name: the crossfaders an instance has (FUN_00ed7e60 checks an
+ * index against it) */
+extern u32 D_179ef94;
+
+extern const char D_15c2d01[]; /* "Invalid xfader parameter (%d)\n" */
+extern const char D_15c2d20[]; /* "ClearXfader" */
+extern const char D_15c2d2c[]; /* "sceSndxInstanceClearXfader" */
+extern const char D_15c2a37[]; /* "H U" */
+
+/* derived name: sceSndxInstanceClearXfader's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceClearXfaderLocked(int handle, u32 xfader) /* derived name */
+{
+    SndxInstance05a8e008 *instance;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (xfader >= D_179ef94) {
+        done = FUN_00ed8740(-7, 0, 5662, D_15c2d01, xfader);
+    } else {
+        done = FUN_00ed88e0(handle, true, D_15c2d20, &instance);
+        if (done >= 0) {
+            sndxSpinLock(&instance->lock10c);
+            if (instance->xfaderMask & (1ULL << xfader)) {
+                FUN_00f0d330(&instance->xfaders[xfader]);
+                instance->xfaderMask &= ~(1ULL << xfader);
+            }
+            sndxSpinUnlock(&instance->lock10c);
+            sndxInstanceRelease(instance);
+        }
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceClearXfader (the name it traces): crossfader `xfader` of
+ * the instance of `handle` let go when it is in use, under the instance's
+ * lock; an index past the crossfaders is reported (line 5662) */
+void FUN_00ed7e60(int handle, u32 xfader) /* derived name */
+{
+    const int result = sndxInstanceClearXfaderLocked(handle, xfader);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2d2c, D_15c2a37,
+                     handle, xfader);
+}
+
+int FUN_00efab60(u32 id, Object00efb0a0 **object); /* derived name */
+int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, void *unknown,
+                 float value); /* derived name */
+
+static const u32 kNoResource = 0xffffffff; /* derived name */
+
+extern const char D_15c2c36[]; /* "SetVariableByIdF" */
+extern const char D_15c2c47[]; /* "sceSndxInstanceSetVariableByIdF" */
+extern const char D_15c2c67[]; /* "H H U F" */
+
+/* derived name: sceSndxInstanceSetVariableByIdF's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran) */
+static inline int sndxInstanceSetVariableByIdFLocked(int handle, u32 resource, u32 id,
+                                                     float value) /* derived name */
+{
+    SndxInstance05a8e008 *instance;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done = FUN_00ed88e0(handle, true, D_15c2c36, &instance);
+    if (done >= 0) {
+        if (resource != kNoResource) {
+            Object00efb0a0 *object;
+            done = FUN_00efab60(resource, &object);
+            if (done >= 0) {
+                done = FUN_00f0a310(&instance->scope, object, id, 0, value);
+                sndxObjectRelease(object);
+            }
+        } else if (instance->object) {
+            done = FUN_00f0a310(&instance->scope, instance->object, id, 0, value);
+        } else {
+            done = -11;
+            for (u32 i = 0; i < 4; ++i) {
+                Object00efb0a0 *object;
+                if (FUN_00efab60(instance->resources[i], &object) >= 0) {
+                    FUN_00f0a310(&instance->scope, object, id, 0, value);
+                    done = 0;
+                    sndxObjectRelease(object);
+                    break;
+                }
+            }
+        }
+        sndxInstanceRelease(instance);
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetVariableByIdF (the name it traces): variable `id` of
+ * the instance of `handle` set to `value`, as the object of `resource` has
+ * it (kNoResource: the instance's own object, or else the first of its
+ * resources that has an object: -11 when none has) */
+// NONMATCHING: the unit's own -O2 fully unrolls the 4-pass loop over the resources (LoopUnroll needs
+// a constant trip count, LoopUnrollPass.cpp:776; the link's pipeline has no unroll), the base keeps it
+// with the bound an immediate (`inc r15; cmp r15, 3; jbe` at 0xed7d04, the index 64-bit, the -11
+// set in the latch): the bytes show no field or count the bound is read from. Also left: the base's
+// own copy of the instance's release after a failed FUN_00efab60, registers of handle and resource
+int FUN_00ed7b50(int handle, u32 resource, u32 id, float value) /* derived name */
+{
+    const int result = sndxInstanceSetVariableByIdFLocked(handle, resource, id, value);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2c47, D_15c2c67,
+                     handle, resource, id, value);
+    return result;
 }

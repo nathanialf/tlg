@@ -91,7 +91,7 @@ Object016bed98::~Object016bed98()
 }
 
 /* derived names: the sound runtime's calls the teardowns make, not traced */
-int FUN_00ebff80(int);          /* derived name */
+void FUN_00ebff80(u32 slot);    /* derived name */
 int FUN_00ebf860(void **block); /* derived name */
 int FUN_00efc330(int handle);   /* derived name */
 

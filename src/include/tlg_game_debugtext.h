@@ -26,4 +26,12 @@ void FUN_00205810(const TextStyle00205810 *style, int align, const char *format,
 void FUN_00205720(const Float4 *point, const TextStyle00205810 *style, int align,
                   const char *format, ...); /* derived name */
 
+/* derived name: draws debug text at a position of the screen, offset by
+ * the screen's corner unless the display flag at +0x200 of the game's
+ * record is set: the style, the alignment, a printf format and the two
+ * coordinates, then the format's arguments (variadic: `mov al, 2` at its
+ * callers, 0x205cc0); 12 callers. */
+void FUN_00205cc0(const TextStyle00205810 *style, int align, const char *format, float x, float y,
+                  ...); /* derived name */
+
 #endif

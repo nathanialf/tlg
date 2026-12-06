@@ -81,14 +81,17 @@ class Object016cc130 : public Object016b9108 /* derived name */
  * null from the constructor (one 32-byte store and a quad), released last
  * to first by its complete destructor FUN_0138fd60, which ends in a tail
  * call of the base's, FUN_01370c30; FUN_0138fe30 is the deleting one,
- * which holds both bodies. Slot 5, FUN_00b0ec20, is its own and not
- * written: the function that follows the creator. */
+ * which holds both bodies. Slot 5, FUN_00b0ec20, is its own: the function
+ * that follows the creator (leaf_00b0ea40.cpp). */
 class Object016b4c60 : public Object016cc130 /* derived name */
 {
   public:
     Object016b4c60(const Name &name) : Object016cc130(name) {}
 
     virtual ~Object016b4c60();
+
+    /* slot 5: the node of the argument's direction run (FUN_00b0ec20) */
+    virtual int slot5(Argument016cc130 *argument); /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> unknown58[5]; /* +0x58 */

@@ -34,45 +34,38 @@ class Object016ba510 : public Object016b85e0 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00d48670: the int at +0x238 and the
-     * references empty, the three floats from +0x26c 0, 0 and 1.0 (the first
-     * two merged into one store: three stores of one type), then
+     * references empty, the indices at +0x26c and +0x270 0 and the length
+     * 1.0 (the indices merged into one store: two stores of one type), then
      * an object of the type at 0x5948890 made under the empty name
-     * (FUN_00cbc5a0, mode 0) and held at +0x288; the two pointers at +0x278
+     * (FUN_00cbc5a0, mode 0) and held at +0x288; the four floats at +0x278
      * are cleared after it (the body: their 16-byte store after the call) */
     Object016ba510(const Name &name)
-        : Object016b85e0(name), unknown238(0), unknown26c(0.0f), unknown270(0.0f), unknown274(1.0f),
+        : Object016b85e0(name), unknown238(0), current(0), next(0), length(1.0f),
           held288(Value00d48670::make())
     {
-        unknown278 = 0;
-        unknown280 = 0;
+        progress = 0.0f;
+        unknown27c = 0.0f;
+        unknown280 = 0.0f;
+        unknown284 = 0.0f;
     }
 
     virtual ~Object016ba510();
 
-  private:
-    int unknown238; /* +0x238: zero from the constructor; not traced */
+    int unknown238; /* +0x238: zero from the constructor; bit 0 stops the
+                     * step of FUN_00d48920 */
     u8 unknown23c[0x4];
-    /* +0x240: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held240;
-    /* +0x248: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held248;
-    /* +0x250: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held250;
-    /* +0x258: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held258;
-    /* +0x260: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held260;
-    u8 unknown268[0x4];
-    float unknown26c; /* +0x26c: zero from the constructor; not traced */
-    float unknown270; /* +0x270: zero from the constructor; not traced */
-    float unknown274; /* +0x274: 1.0 from the constructor; not traced */
-    void *unknown278; /* +0x278: null from the constructor; not traced */
-    void *unknown280; /* +0x280: null from the constructor; not traced */
+    /* +0x240: five counted references, released by the destructor last
+     * first (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the count
+     * dropped); FUN_00d48920 indexes them by +0x26c and +0x270 */
+    Ref00503fb0<Object016b9108> held[5];
+    float unknown268; /* +0x268: copied to +0x284 by FUN_00d48920 */
+    int current;      /* +0x26c: the index of the reference shown */
+    int next;         /* +0x270: the index of the reference blended to */
+    float length;     /* +0x274: the time of the blend */
+    float progress;   /* +0x278: the blend's fraction, 0 to 1 */
+    float unknown27c; /* +0x27c: zero from the constructor; not traced */
+    float unknown280; /* +0x280: zero from the constructor; not traced */
+    float unknown284; /* +0x284 */
     /* +0x288: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held288;

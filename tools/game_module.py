@@ -63,6 +63,14 @@ builds it the same way:
          once_proof). Each row the module names is proven, and the module
          is refused unless its units' unoptimised IR stores the variable
          exactly once, of a constant, in <unit>; no writer is generated.
+       - The folded variables (rows `<symbol> folded <unit>` of the same
+         file, D101): a variable the base holds no bytes of: never
+         written, local when the base was built, every read folded away,
+         its only trace an argument its reader's callers still pass. The
+         module is refused unless <unit> alone defines it, zero, with
+         external linkage, no unit's unoptimised IR stores it, and the base
+         has no address for it; the gate's layout refuses a variable that
+         survives into the module (it has no address).
        - The used inline definitions: a linkonce_odr or weak_odr definition
          (an inline function, a template's instantiation, a class's inline
          vtable) that another definition of the module names. Once every
@@ -524,7 +532,7 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     units = [Unit(p.with_suffix(".ll"), tu_of(p, ver)) for p in bcs]
     lines, renamed = check_units(units)
     from base_elf import BaseElf
-    from module_boundary import local_proof, local_rows, once_proof, once_rows
+    from module_boundary import folded_rows, local_proof, local_rows, once_proof, once_rows
     base = base or BaseElf(REPO_ROOT, ver)
     rows = local_rows(ver)
     named = {n for u in units for n in list(u.defs) + list(u.decls)}
@@ -553,6 +561,29 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
                               + f"; the base has one store of a constant, and the module must hold it in {tu} "
                               "alone (tools/module_boundary.py, once-stored pointers)")
         proofs.update(oproofs)
+    # a folded row (docs/DECISIONS.md D101): a variable the base holds no
+    # bytes of; what the sources can show is checked here, the rest by the
+    # gate's layout (a variable that survives has no address and is refused)
+    folded = {n: tu for n, tu in folded_rows(ver).items() if n in named}
+    for n, tu in folded.items():
+        if re.fullmatch(r"D_[0-9a-f]+", n) or base.address_of(n) is not None:
+            raise Refusal(f"local data row {n} (folded): it has an address in the base; a folded row is a "
+                          "variable the base holds no bytes of")
+        defs = [u for u in units if n in u.defs]
+        if [u.tu for u in defs] not in ([], [tu]):
+            raise Refusal(f"local data row {n} (folded, {tu}): defined by {', '.join(u.tu for u in defs)}")
+        for u in defs:
+            q = re.escape("@" + n)
+            line = next((x for x in u.path.read_text().splitlines() if re.match(q + r" = ", x)), "")
+            if u.defs[n][0] != "external" or not re.search(r" global .* zeroinitializer(, align \d+)?$", line):
+                raise Refusal(f"local data row {n} (folded, {tu}): its definition is not a zero-initialised "
+                              f"aggregate with external linkage (a scalar is folded before the link's "
+                              f"DeadArgumentElimination: D101): `{line.strip()}`")
+        stores = once_stores(units, n)
+        if stores:
+            raise Refusal(f"local data row {n} (folded, {tu}): stored in " + ", ".join(t for t, _v in stores)
+                          + "; a folded row is never written")
+        proofs[n] = f"{n} folded: one zero definition in {tu}, no store in any unit, no address in the base"
     text, log = standins(units, ver, base, local=set(local), once=set(once))
     log += [f"ONCE-NOT-IN-THIS-MODULE {n} (its store is in {once_rows(ver)[n][1]})" for n in skipped]
     work = out.parent / (out.name[:-2] if out.name.endswith(".o") else out.name)
@@ -575,7 +606,8 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     run([str(REPO_ROOT / LLVM_LINK), "-o", str(bc), f"@{s1rsp}"], "llvm-link")
     defined = {n for u in units for n, (linkage, _t) in u.defs.items() if linkage not in LOCAL}
     defined |= {x.split()[1] for x in log if x.startswith("DEF ")}
-    local = [n for n in local if n in defined] + [n for n in once if n in defined]
+    local = ([n for n in local if n in defined] + [n for n in once if n in defined]
+             + [n for n in folded if n in defined])
     odr = used_odr(bc)
     if local or odr:
         make_local(bc, local + odr)

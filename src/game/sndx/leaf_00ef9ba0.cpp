@@ -3,6 +3,27 @@
 #include "tlg_sndx_trace.h"
 #include "tlg_types.h"
 
+/* derived name: the API trace's own masks, one for each log channel of
+ * D_179efa0 (four: FUN_00eb45d0 sets 0x179efa0 to 0x179efac): an API
+ * part's bit set here lets the same bit of the log mask print its calls (a
+ * part outside the trace bits, as 0x100000, has no other way). No code of
+ * the executable writes it (set from a debugger); the whole-program link made
+ * it local and folded every read to 0 (tlg_sndx_trace.h).
+ * What the bytes fix: a use of the callers' mask survives dead-argument
+ * elimination (every caller still passes it, `mov esi, 0x1000`) and then
+ * folds away (the trace never reads it and leaves rdi unset), which is an AND
+ * of the mask with an element of a never-written variable: the element is
+ * replaced by 0 (GlobalOpt) and the AND folds only after dead-argument
+ * elimination has kept the argument; the element is u32 because the AND is 32 bits
+ * wide. What is chosen here and not in the bytes (every read is folded): the
+ * length 4 (one per log channel, as D_179efa0) and the index 0 (channel 0's
+ * log mask, the one the trace tests). The call sites that still pass the
+ * mask: 48 in 32 functions (every call of 0xef9ba0 in the base). Made local
+ * by its row in config/local_data.base.txt (docs/DECISIONS.md D101). */
+u32 sndxTraceMasks[4]; /* derived name */
+
+static const u32 kSndxTraceAll = 0x7f00; /* derived name: the parts' trace bits, 0x100 to 0x4000 */
+
 void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...); /* derived name */
 void FUN_00ed2cc0(char *buffer, size_t, const char *format, ...);      /* derived name */
 
@@ -148,6 +169,6 @@ void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, con
     }
     va_end(args);
     sndxTraceAppend(text, "\n");
-    if (D_179efa0 & 0x7f00)
+    if (D_179efa0 & (kSndxTraceAll | (mask & sndxTraceMasks[0])))
         printf("%s", text);
 }

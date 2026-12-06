@@ -8,6 +8,15 @@
 
 extern u32 D_179efa0; /* the log mask */
 
+/* derived name: the trace's own masks by log channel (leaf_00ef9ba0.cpp),
+ * zero in the shipped build. Its reads are gone from the base: the trace's
+ * callers still pass the mask (FUN_00ed7280's `mov esi, 0x1000`) while the
+ * trace never reads it and leaves the channel (rdi) unset, which is an AND of
+ * the mask with an element of a variable no code writes, made local by the
+ * link: GlobalOpt replaced the element by 0 before the dead arguments were
+ * removed and InstCombine folded the AND after */
+extern u32 sndxTraceMasks[4]; /* derived name */
+
 /* derived name: the trace of an API call (leaf_00ef9ba0.cpp): the caller's
  * address, the call's result and its name, then the arguments as `format`
  * names them, printed when the log mask holds a trace bit. `mask` is the bit
