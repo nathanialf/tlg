@@ -135,9 +135,8 @@ struct Plane00fbb4b0 { /* derived name */
     void *unknown10; /* +0x10 */
 };
 
-/* FUN_00fbb4b0 */
-// NONMATCHING: two loads in the other order (the allocator's index read before the block,
-// `mov edx, [rbx+0x10]; mov rsi, [rbx]` at 0xfbb4e8), FUN_003431f0's class
+/* FUN_00fbb4b0: equal here as well since clear(size) reads the owner first (round 1041B); its
+ * row is leaf_00fbb4b0.cpp's */
 template void Array05943280<Plane00fbb4b0>::operator=(const Array05943280<Plane00fbb4b0> &);
 
 /* FUN_00fbb590 */

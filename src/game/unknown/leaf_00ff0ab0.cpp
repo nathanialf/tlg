@@ -28,7 +28,12 @@ struct Object00ff0ab0 { /* derived name */
 // NONMATCHING: 2 instructions, 125 bytes against 127: the return's zero. The base makes it in one
 // block both null paths reach (`xor eax, eax` at 0xff0b28, the found path `movzx; jmp` over it);
 // here it is made in the entry before the node's test and again after the drop (round 573D;
-// FUN_0046f3d0's residual)
+// FUN_0046f3d0's residual). Round 1053B: single-unit isKindOf stays a call (139 bytes); a probe
+// with func_00503fb0.cpp gives 42 instructions each, only the zero apart. The base's form is two
+// split edges' `xor` blocks merged by branch folding (as FUN_00b10c20's three zeros stay apart):
+// PHIElimination splits a phi's edge only when the value is live out past the phi
+// (PHIElimination.cpp SplitPHIEdges); the stage-1 IR is JumpThreading's `.thread` return block,
+// phi [flag, found], [0, entry], [0, drop].
 int FUN_00ff0ab0(Object00ff0ab0 *self) /* derived name */
 {
     if (Object016b85e0 *node = self->holder->node) {

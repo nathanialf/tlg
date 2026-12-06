@@ -26,23 +26,17 @@ extern const char D_1585aa2[17]; /* "GestureGazeTrico" */
  * is not read. Whether the current record at 0x57c9390's +0x40 is named
  * "GestureGazeTrico" (a static of the function, looked up once, not
  * interned). */
-// NONMATCHING: 39/42, 157 bytes against 164: the base materializes the result as an int
-// (`mov eax, 1` before the compare, `xor eax, eax` in the block every failing path joins);
-// returning bool gives that block structure with `mov al, 1`; returning int (1 and 0, or a
-// bool local) folds the two null tests' zeros into the return (`xor eax, eax` before them).
-// Round 560C, link-stage IR cut and compiled alone: the same IR returning i32 makes the entry's 0
-// (the int form above); returning i32 with every failure (both null tests and the compare)
-// branching to one block of 0, the return's phi [0, that block], [1, the compare], is equal. The
-// unit's JumpThreading threads the null tests' edges past that block (`.thread`, `.thread4`); a
-// source form that keeps it is not found.
-bool FUN_005b0500(void *) /* derived name */
+/* the two pointers are locals of the function, so every exit is a return through their
+ * lifetimes to one destination: the failures join one block of 0 (`xor eax, eax`), the
+ * compare reaches the return with its 1 (`mov eax, 1` before it) */
+int FUN_005b0500(void *) /* derived name */
 {
-    if (Holder005b0500 *holder = D_57c9390->unknown40) {
-        if (Record005b0500 *current = holder->current) {
-            static Name D_57fd4f8(D_1585aa2, false);
-            if (current->name == D_57fd4f8)
-                return true;
-        }
+    Holder005b0500 *holder = D_57c9390->unknown40;
+    Record005b0500 *current = holder ? holder->current : 0;
+    if (current) {
+        static Name D_57fd4f8(D_1585aa2, false);
+        if (current->name == D_57fd4f8)
+            return 1;
     }
-    return false;
+    return 0;
 }

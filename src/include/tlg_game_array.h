@@ -312,7 +312,11 @@ template <class T> class Array05943280 /* derived name */
      * one, the count cleared, then the block reallocated where the capacity
      * differs (FUN_0138c8d0 over counted references: the loop of the
      * destructor, `mov ebx, [rbp-0x2c]; mov [r15+8], 0; cmp [r15+0xc], ebx;
-     * je; mov [r15+0xc], ebx; shl ebx, 3`, the reallocation). Not inlined
+     * je; mov [r15+0xc], ebx; shl ebx, 3`, the reallocation). The byte
+     * count and the owner are worked out before the block is read, as in
+     * resize(): the copies over elements with no destructor read the owner's
+     * index before the block (FUN_003431f0: `lea rcx, [D_5943280]; mov edx,
+     * [rbx+0x10]; mov rsi, [rbx]`, FUN_00fbb4b0, FUN_00796d90). Not inlined
      * at stage 1 (cost 315 over counted references, threshold 225): about 40
      * sites call it with 0 (0xa7b920). Where every caller of one
      * instantiation passes 0, the link folds the 0 in and drops the argument:
@@ -638,8 +642,9 @@ template <class T> void Array05943280<T>::clear(unsigned size)
     count = 0;
     if (capacity != size) {
         capacity = size;
-        data = static_cast<T *>(
-            reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
+        const unsigned bytes = size * sizeof(T);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
     }
 }
 

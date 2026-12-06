@@ -417,9 +417,8 @@ static inline void simpleExpression(Parser00d9f400 *parser)
 /* derived name: Lua's subexpr: a unary operator's operand or a simple
  * expression, then the binary operators that bind tighter than the limit;
  * returns the first operator that does not (15 none) */
-// NONMATCHING: equal instruction for instruction with --module, but no row: the layout check refuses
-// its jump tables (in the base three tables of this function overlap in .rodata: 0x1559ec0, 0x1559f04,
-// 0x1559f30); a tools item (tools/layout_link.py).
+/* its three jump tables overlap in the base's .rodata (0x1559ec0, 0x1559f04, 0x1559f30), a form
+ * tools/layout_link.py places since the landing of round 806B */
 BinaryOperator00da2eb0 FUN_00da2eb0(Parser00d9f400 *parser, int limit) /* derived name */
 {
     if (parser->depth >= 128)

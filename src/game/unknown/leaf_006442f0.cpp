@@ -26,6 +26,11 @@ extern const int D_14f01b0[5];
 // the field into `cmp ecx, [r13+0xff8]`. With the operands written the other way
 // (`object->unknownff8 == D_14f01b0[i]`, round 437A) the build loads the field and folds the
 // table's entry instead (`cmp ecx, [rdx+r15*4]`): which load is folded is not the operand order.
+// Round 1053B (measured again, the same): selection folds the compare's right operand whenever its
+// load is in the compare's block (CMP32rm); the base's `cmp [field], eax` is CMP32mr, so the
+// table's load came from another block and MachineSink moved it in (MachineSink.cpp 3.7.1 ~720:
+// only along an edge whose target has one predecessor). In-module (a probe with
+// func_00503fb0.cpp) the compare is the only difference, 83 instructions each.
 bool FUN_006442f0() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {
