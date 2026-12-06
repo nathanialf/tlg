@@ -24,6 +24,16 @@ class Pool00822b10 : public Object016a76f8 /* derived name */
 class Node00822b10 : public Object016b85e0 /* derived name */
 {
   public:
+    /* slots 10 to 14, the class's own, not traced */
+    virtual void slot10(); /* derived name */
+    virtual void slot11(); /* derived name */
+    virtual void slot12(); /* derived name */
+    virtual void slot13(); /* derived name */
+    virtual void slot14(); /* derived name */
+    /* slot 15: the edge at an index of the array at +0x270 taken out
+     * (FUN_008233b0 calls it for each edge of a vertex it removes) */
+    virtual void removeEdge(int index); /* derived name */
+
     u8 unknown238[0x20];
     Array05943280<Ref00503fb0<Object016b9108>> references258; /* +0x258 */
     Array05943280<Ref00503fb0<Object016b9108>> references270; /* +0x270 */

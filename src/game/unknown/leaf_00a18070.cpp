@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 /* NONMATCHING FUN_00a17f20: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
 /* NONMATCHING FUN_00a18070: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
+/* NONMATCHING FUN_00a184a0: the creation lock's wait loop, as the others here. */
 /* NONMATCHING FUN_00a181f0: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
@@ -55,4 +56,25 @@ void FUN_00a181f0(Object00a18070 *self, const Name &value, const Name &status) /
     self->lock.lock();
     self->table->addStatus(value, status);
     self->lock.unlock();
+}
+
+/* whether a record of the Name has the status among its statuses, under the
+ * lock (`cmp [rax+0x24], edx`, then the statuses at +0x40 with their count
+ * at +0x48 searched; a record without it does not end the walk). The
+ * script function FUN_001b4310 asks it; 1 or 0 (`mov ebx, 1`, the caller
+ * tests the int, 0x1b4446). */
+int FUN_00a184a0(Object00a18070 *self, const Name &value, const Name &status) /* derived name */
+{
+    self->lock.lock();
+    int found = 0;
+    Object016ce208 *table = self->table;
+    for (unsigned i = 0; i < table->array28.size(); ++i) {
+        Record016ce208 *record = static_cast<Record016ce208 *>(table->array28.at(i).get());
+        if (record->name == value && record->statuses.indexOf(status) >= 0) {
+            found = 1;
+            break;
+        }
+    }
+    self->lock.unlock();
+    return found;
 }

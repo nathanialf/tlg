@@ -20,6 +20,15 @@ class Target002359b0; /* tlg_game_target002359b0.h */
  * held by the object at +0x6d0 */
 class Object016ab1d8; /* derived name: tlg_game_object016ab1d8.h */
 
+/* derived name: the object of the counted reference at +0x738: FUN_00331f60
+ * writes a vector at +0xc0 (`vmovaps xmmword [r12+0xc0]` at 0x332135) */
+class Part00331f60 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    u8 unknownc[0xb4];
+    Float4A vectorc0; /* +0xc0 */
+};
+
 struct Holder00301740 { /* derived name */
     u8 unknown0[0x638];
     Object016ab1d8 *unknown638; /* +0x638 */
@@ -85,6 +94,14 @@ class Object016a8430 : public Object016b2930 /* derived name */
     virtual void slot17();             /* derived name; not traced */
     virtual void slot18();             /* derived name; not traced */
     virtual void beforeInterestTick(); /* derived name: slot 19 */
+
+    /* the part at +0x738, a reference of the caller's own: FUN_00331f60
+     * raises the count and drops it again before it writes the part
+     * (0x33206c to 0x332081) */
+    AtomicRef0045c470<Part00331f60> part() const /* derived name */
+    {
+        return part738;
+    }
 
     /* stops every part the object holds (leaf_003013c0.cpp), the base's
      * part at +0x120 first */
@@ -162,7 +179,9 @@ class Object016a8430 : public Object016b2930 /* derived name */
     int unknown72c;       /* +0x72c: zero from the constructor; not traced */
     int unknown730;       /* +0x730: zero from the constructor; not traced */
     u8 unknown734[0x4];
-    void *unknown738; /* +0x738: null from the constructor; not traced */
+    /* +0x738: a counted reference, emptied by compare-and-swap in the
+     * destructor (`lock cmpxchg qword [rdx], rcx` at 0x2feff6) */
+    AtomicRef0045c470<Part00331f60> part738;
     void *unknown740; /* +0x740: null from the constructor; not traced */
     void *unknown748; /* +0x748: null from the constructor; not traced */
     void *unknown750; /* +0x750: null from the constructor; not traced */

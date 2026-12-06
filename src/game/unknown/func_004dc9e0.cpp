@@ -1,6 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_array.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004dc9e0 is this file's static initializer. It builds
@@ -118,3 +122,74 @@ static Entry004dc9e0 D_57d8e20[] = {D_57d9030, D_57d9034, D_57d8e9c, D_57d8ea8,
 
 Name D_57d8e64(D_156f928);
 Name D_57d9040(D_156f94a);
+
+/* derived names: a record of the class whose vtable FUN_004d00b0 stores
+ * (tlg_game_object016aa4d0.h), at its +0x290 (that constructor builds the
+ * members, then calls reset; FUN_004d3fc0 calls it too); this file's
+ * VECTOR_W is the one it reads. Its fields' meanings are not traced. */
+/* derived names: the part of the record at +0xe0 that FUN_004d00b0 builds
+ * as one member (the vectors' array, VECTOR_W at +0x20, then the fields
+ * cleared) and that the record's reset clears as one step */
+struct Track013538d0 { /* derived name */
+
+    void reset() /* derived name */
+    {
+        unknown0 = 0.0f;
+        unknown4 = 0;
+        vectors8.clear();
+        unknown20 = VECTOR_W;
+        unknown30 = 0.0f;
+        unknown34 = 0;
+    }
+
+    float unknown0;                  /* +0x0 */
+    int unknown4;                    /* +0x4 */
+    Array05943280<Vector4> vectors8; /* +0x8 */
+    Vector4 unknown20;               /* +0x20 */
+    float unknown30;                 /* +0x30: a float (its zero is kept apart from +0x34's) */
+    int unknown34;                   /* +0x34 */
+};
+
+struct Record013538d0 { /* derived name */
+    void reset();       /* derived name */
+
+    Frame016c1128 frame0;  /* +0x0 */
+    Frame016c1128 frame20; /* +0x20 */
+    Vector4 unknown40;     /* +0x40 */
+    float unknown50[4];    /* +0x50 */
+    float unknown60;       /* +0x60 */
+    u8 unknown64[0xc];
+    Frame016c1128 frame70;                    /* +0x70 */
+    float unknown90[4];                       /* +0x90 */
+    float unknowna0;                          /* +0xa0 */
+    float unknowna4;                          /* +0xa4: 90 from reset */
+    Name namea8;                              /* +0xa8 */
+    AtomicRef0045c470<Object016b9108> heldb0; /* +0xb0 */
+    Vector4 unknownc0;                        /* +0xc0 */
+    bool unknownd0;                           /* +0xd0 */
+    u8 unknownd1[0xf];
+    Track013538d0 tracke0; /* +0xe0 */
+};
+
+/* FUN_013538d0: every field back to its first value (the frames as their
+ * constructor makes them, 90 at +0xa4, the vectors given back, the name
+ * and the reference released) */
+void Record013538d0::reset()
+{
+    frame70.reset();
+    frame20.reset();
+    frame0.reset();
+    unknown40 = Vector4();
+    unknowna4 = 90.0f;
+    for (int i = 0; i < 4; ++i)
+        unknown50[i] = 0.0f;
+    unknown60 = 0.0f;
+    for (int i = 0; i < 4; ++i)
+        unknown90[i] = 0.0f;
+    unknowna0 = 0.0f;
+    tracke0.reset();
+    namea8.release();
+    heldb0.clear();
+    unknownc0 = Vector4();
+    unknownd0 = false;
+}

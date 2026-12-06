@@ -98,6 +98,10 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
      * FUN_00d6caf0 and the references at +0x1a0 and +0x1a8 emptied */
     friend void FUN_00881c80(Object016af2d8 *self);
 
+    /* derived name: slot 11 (leaf_00882c10.cpp): the mode set from the
+     * case and, when asked, the case's member reset */
+    friend void FUN_00882c10(Object016af2d8 *self, int mode, bool reset);
+
   private:
     int forceDisableTriDock;  /* +0x98 */
     int unknown9c;            /* +0x9c */

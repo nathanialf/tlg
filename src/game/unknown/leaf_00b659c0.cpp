@@ -8,10 +8,93 @@
 extern float D_5835324;
 extern float D_5835328;
 
+/* derived names: a point of two floats, copied a float at a time */
+struct Point0139c660 { /* derived name */
+
+    Point0139c660() {}
+
+    Point0139c660(float x, float y) : x(x), y(y) {}
+
+    Point0139c660 &operator=(const Point0139c660 &other)
+    {
+        x = other.x;
+        y = other.y;
+        return *this;
+    }
+
+    /* the origin, a guarded static of its own (guard 0x5834448) */
+    static const Point0139c660 &zero() /* derived name */
+    {
+        static const Point0139c660 D_5834450(0.0f, 0.0f);
+        return D_5834450;
+    }
+
+    float x; /* +0x0 */
+    float y; /* +0x4 */
+};
+
+/* derived names: three rows of three floats */
+struct Matrix0139c660 { /* derived name */
+
+    Matrix0139c660() {}
+
+    Matrix0139c660(float m00, float m01, float m02, float m10, float m11, float m12, float m20,
+                   float m21, float m22)
+    {
+        m[0][0] = m00;
+        m[0][1] = m01;
+        m[0][2] = m02;
+        m[1][0] = m10;
+        m[1][1] = m11;
+        m[1][2] = m12;
+        m[2][0] = m20;
+        m[2][1] = m21;
+        m[2][2] = m22;
+    }
+
+    /* the identity, a guarded static of its own (guard 0x58352e8) */
+    static const Matrix0139c660 &identity() /* derived name */
+    {
+        static const Matrix0139c660 D_5835300(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+        return D_5835300;
+    }
+
+    float m[3][3];
+};
+
+/* derived names: a placement of two dimensions that FUN_0139c660 makes its
+ * matrices from (the flags at +0x1c say what changed, all of it at first;
+ * the scale at +0x18 and the angle at +0x14 read there) */
+struct Transform0139c660 { /* derived name */
+
+    explicit Transform0139c660(int id) : id(id)
+    {
+        changed = ~0u;
+        position = Point0139c660::zero();
+        angle = 0.0f;
+        scale = 1.0f;
+        matrix = Matrix0139c660::identity();
+        FUN_0139c660();
+    }
+
+    void FUN_0139c660(); /* derived name: the matrices made again */
+
+    u8 unknown0[8];
+    int id;                 /* +0x8 */
+    Point0139c660 position; /* +0xc */
+    float angle;            /* +0x14 */
+    float scale;            /* +0x18 */
+    unsigned changed;       /* +0x1c */
+    u8 unknown20[0x24];
+    Matrix0139c660 matrix; /* +0x44 */
+};
+
 /* derived names: an animated cell of a sheet, made by FUN_00b65880 (the
  * cell's corners at +0xb8 to +0xc4 from its row, nothing playing, -1 at
- * +0xcc); the classes it derives from (FUN_0139c660) are not traced */
-struct Sprite00b659c0 {        /* derived name */
+ * +0xcc) */
+struct Sprite00b659c0 : Transform0139c660 { /* derived name */
+    explicit Sprite00b659c0(int row);
+
     void advance(float delta); /* derived name */
 
     /* the corners of the cell, numbered along the rows of 16 */
@@ -23,7 +106,7 @@ struct Sprite00b659c0 {        /* derived name */
         bottom = top + D_5835328;
     }
 
-    u8 unknown0[0xb8];
+    u8 unknown68[0x50];
     float left;   /* +0xb8 */
     float top;    /* +0xbc */
     float right;  /* +0xc0 */
@@ -62,4 +145,17 @@ void Sprite00b659c0::advance(float delta)
             }
         }
     }
+}
+
+/* derived name: the sprite of a row's first cell, nothing playing
+ * (FUN_00b62340 makes them); the corners set left, top, right, bottom
+ * (0xb6594f to 0xb65986), not in showCell's order */
+Sprite00b659c0::Sprite00b659c0(int row) : Transform0139c660(row)
+{
+    left = 0.0f;
+    top = row * D_5835328;
+    right = left + D_5835324;
+    bottom = top + D_5835328;
+    playing = false;
+    unknowncc = -1;
 }

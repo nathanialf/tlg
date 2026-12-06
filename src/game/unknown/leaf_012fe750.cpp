@@ -12,22 +12,36 @@ struct GomallocBlock012fe750 { /* derived name */
     u64 size;                    /* +0x8 */
     GomallocBlock012fe750 *next; /* +0x10 */
     GomallocBlock012fe750 *prev; /* +0x18 */
-    u64 unknown20;
+    u32 kind;                    /* +0x20: the allocation's kind (FUN_0131e0c0) */
+    u32 unknown24;
+
+    /* derived name: the bytes from the block's address up to the next
+     * multiple of `alignment` (a power of two) */
+    u32 padding(u64 alignment) const
+    {
+        const u32 mask = static_cast<u32>(alignment) - 1;
+        return (alignment - (base & mask)) & mask;
+    }
 };
 
 /* derived names: the allocator: two lists of blocks at +0x70 and +0x80, the
  * pool of block entries at +0x90 (its count at +0x98 and the index the next
  * search starts from at +0x9c) and the mutex at +0xa0 its functions hold */
 struct Gomalloc012fe750 { /* derived name */
-    u8 unknown0[0x70];
+    u8 unknown0[0x4];
+    char name[0x5c]; /* +0x4: printed when it runs out */
+    u64 threshold60; /* +0x60: smaller requests come from the first list's end */
+    u8 unknown68[0x8];
     GomallocBlock012fe750 *blocks70; /* +0x70 */
-    u8 unknown78[0x8];
+    GomallocBlock012fe750 *last70;   /* +0x78 */
     GomallocBlock012fe750 *blocks80; /* +0x80 */
     u8 unknown88[0x8];
     GomallocBlock012fe750 *pool; /* +0x90 */
     u32 poolCount;               /* +0x98 */
     u32 poolNext;                /* +0x9c */
     pthread_mutex_t mutex;       /* +0xa0 */
+    u8 unknowna8[0x48];
+    GomallocBlock012fe750 *used[0x200]; /* +0xf0: the blocks given out, by address */
 
     /* derived name: a free entry of the pool, searched from the index the
      * last search left, then from the start */
@@ -107,25 +121,16 @@ void FUN_012fe750(Gomalloc012fe750 *heap, GomallocSizes012fe750 *sizes) /* deriv
     }
 }
 
-/* derived name: `size` bytes aligned to `alignment` taken from the top of the
- * first free block, walking back from `block`, with room for them: the entry
- * describing them is returned and the free block shrinks, is removed when
- * used up or is split around them; null when no block has room or the pool
- * has no entry */
-// NONMATCHING: 624 of 640 bytes, the structure the base's (rounds 990D and 996D):
-// the mask taken in 32 bits and the padding kept u64 now give the base's
-// `mov eax, 0xffffffff; lea rdx, [rcx + rax]` (InstCombine evaluates the
-// zext(add i32) in i64 with the constant zero-extended), but the build hoists it
-// above the null test and masks it once in the preheader (`and rax, rdx`), where
-// the base masks the padding inside the loop (`and rbx, rax`) after both ands
-// used the unmasked sum. Lead: the mask's zext must be used only by the final
-// truncation, not by the two ands.
-GomallocBlock012fe750 *FUN_012fea80(Gomalloc012fe750 *heap, GomallocBlock012fe750 *block, u64 size,
+/* derived name: `size` bytes aligned to `alignment` taken from the bottom of
+ * the first free block, walking on from `block`, with room for them: the
+ * entry describing them is returned and the free block shrinks, is removed
+ * when used up or leaves its padding below them as a block of its own; null
+ * when no block has room or the pool has no entry */
+GomallocBlock012fe750 *FUN_012fe840(Gomalloc012fe750 *heap, GomallocBlock012fe750 *block, u64 size,
                                     u64 alignment) /* derived name */
 {
-    const u32 mask = static_cast<u32>(alignment) - 1;
-    for (; block; block = block->prev) {
-        const u64 pad = (alignment - (block->base & mask)) & mask;
+    for (; block; block = block->next) {
+        const u32 pad = block->padding(alignment);
         const u64 need = pad + size;
         if (block->size < need)
             continue;
@@ -133,7 +138,54 @@ GomallocBlock012fe750 *FUN_012fea80(Gomalloc012fe750 *heap, GomallocBlock012fe75
         if (!used)
             return nullptr;
         used->size = size;
-        used->base = block->base + pad + ((block->size - need) & ~(alignment - 1));
+        used->base = block->base + pad;
+        if (block->size == need) {
+            if (pad == 0) {
+                block->prev->next = block->next;
+                block->next->prev = block->prev;
+                memset(block, 0, sizeof(*block));
+            } else {
+                block->size = pad;
+            }
+            return used;
+        }
+        if (pad != 0) {
+            GomallocBlock012fe750 *rest = heap->takeEntry();
+            if (!rest)
+                return nullptr;
+            rest->base = block->base;
+            rest->size = pad;
+            rest->next = block;
+            rest->prev = block->prev;
+            rest->prev->next = rest;
+            block->prev = rest;
+        }
+        block->size -= need;
+        block->base += need;
+        return used;
+    }
+    return nullptr;
+}
+
+/* derived name: `size` bytes aligned to `alignment` taken from the top of the
+ * first free block, walking back from `block`, with room for them: the entry
+ * describing them is returned and the free block shrinks, is removed when
+ * used up or is split around them; null when no block has room or the pool
+ * has no entry */
+GomallocBlock012fe750 *FUN_012fea80(Gomalloc012fe750 *heap, GomallocBlock012fe750 *block, u64 size,
+                                    u64 alignment) /* derived name */
+{
+    for (; block; block = block->prev) {
+        const u32 pad = block->padding(alignment);
+        const u64 need = pad + size;
+        if (block->size < need)
+            continue;
+        GomallocBlock012fe750 *used = heap->takeEntry();
+        if (!used)
+            return nullptr;
+        used->size = size;
+        const u64 above = (block->size - need) & ~(alignment - 1);
+        used->base = block->base + pad + above;
         if (block->size == need) {
             if (pad == 0) {
                 block->prev->next = block->next;

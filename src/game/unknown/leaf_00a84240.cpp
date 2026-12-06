@@ -16,7 +16,6 @@ class Object016b26f8 : public Object00c19c80 /* derived name */
     virtual ~Object016b26f8();
 
   private:
-    u8 unknown30[0x14];
     Name name44; /* +0x44 */
     Name name48; /* +0x48 */
     Name name4c; /* +0x4c */

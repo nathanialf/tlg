@@ -29,27 +29,6 @@ struct Slot00f02010 { /* derived name */
     u64 unknown30;          /* +0x30 */
 };
 
-/* derived name: a link taken off its ring, alone again; one alone is left */
-static inline void ringRemove(Link05a8e0e0 *link) /* derived name */
-{
-    Link05a8e0e0 *next = link->next;
-    if (next != link) {
-        next->prev = link->prev;
-        link->prev->next = next;
-        link->prev = link;
-        link->next = link;
-    }
-}
-
-/* derived name: a link put in a ring, after its head */
-static inline void ringInsert(Link05a8e0e0 *ring, Link05a8e0e0 *link) /* derived name */
-{
-    link->next = ring->next;
-    link->prev = ring;
-    link->next->prev = link;
-    link->prev->next = link;
-}
-
 /* derived name: a slot given back (callers FUN_00f01e00 and FUN_00f021a0):
  * its holder's reader let go, the slot moved onto the runtime's free ring
  * under the ring's lock, and the runtime's reader let go */

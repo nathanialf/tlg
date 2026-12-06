@@ -18,7 +18,14 @@ struct Node00eccf50 { /* derived name */
     u32 id;           /* +0x0: the report's "bussId" */
     u8 unknown4[0x4];
     Ngs2Handle00ecc780 *voice; /* +0x8: the voice FUN_00ecd060 patches to, when it has one */
-    u8 unknown10[0x38];
+    Ngs2Handle00ecc780 *rack;  /* +0x10: a rack whose voice 0 FUN_00ecccc0 gives the levels */
+    u8 unknown18;              /* +0x18: set once the group's voices were sent event 0 */
+    u8 unknown19;              /* +0x19 */
+    u8 unknown1a;
+    u8 levelCount; /* +0x1b: the levels at +0x28 */
+    u8 unknown1c[0x8];
+    u32 unknown24;   /* +0x24: cleared by FUN_00ecccc0 */
+    float levels[8]; /* +0x28: each sent to the rack's voice 0 as the block of id 2 */
     /* +0x48; volatile: the count of its users, which other threads change
      * (FUN_00ecc880 reads it again for its report after the test: 0xecc908,
      * 0xecc920) */
@@ -29,6 +36,8 @@ struct Node00eccf50 { /* derived name */
     Node00eccf50 *children[8]; /* +0x50 */
     Mixer00ec8e90 *mixer;      /* +0x90: its submixer, when it has one */
 };
+
+struct Group00ed1740; /* derived name: below */
 
 /* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
  * at +0xa8 */
@@ -43,6 +52,7 @@ struct Runtime00ecc880 { /* derived name */
     u32 count94; /* +0x94: the second group, after the first */
     u8 unknown98[0x10];
     Node00eccf50 nodes[128]; /* +0xa8: node 0 is not given out */
+    Group00ed1740 *group;    /* +0x4ca8: FUN_00ecccc0's group of voices */
 };
 
 extern Runtime00ecc880 *D_5a8dfa0; /* derived name */
@@ -347,11 +357,13 @@ struct GroupRack00ed1740 {    /* derived name */
     u8 unknown8[0x248];
 };
 
-/* derived names: one of the voices of a group, 40 bytes: its rack's place */
+/* derived names: one of the voices of a group, 40 bytes: its rack's place
+ * and the node it belongs to */
 struct GroupVoice00ed1740 { /* derived name */
     u8 unknown0[0x8];
     u32 rack; /* +0x8 */
-    u8 unknownc[0x1c];
+    u32 node; /* +0xc: FUN_00ecccc0 */
+    u8 unknown10[0x18];
 };
 
 /* derived names: a group of voices of two kinds: the first voice and the
@@ -364,6 +376,79 @@ struct Group00ed1740 {        /* derived name */
     u32 first[2]; /* +0x1c */
     u32 count[2]; /* +0x24 */
 };
+
+/* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
+struct Ngs2LevelParam00ecd060 { /* derived name */
+    Ngs2ParamHead00ecc780 header;
+    u32 port;    /* +0x8 */
+    float level; /* +0xc */
+};
+
+/* derived name: a voice's port given a level (the block of id 2) */
+static inline void sndxVoiceLevel(Ngs2Handle00ecc780 *voice, u32 port,
+                                  float level) /* derived name */
+{
+    Ngs2LevelParam00ecd060 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 2;
+    parameter.port = port;
+    parameter.level = level;
+    sceNgs2VoiceControl(voice, &parameter.header);
+}
+
+/* derived name: the voices of the runtime's group that belong to node `id`
+ * (voice 0 of each one's rack) sent event 0, once: only for a node marked
+ * at +0x19, and the node is marked at +0x18 when one was */
+static inline void sndxNodeStartVoices(u32 id) /* derived name */
+{
+    if (id && D_5a8dfa0->nodes[id].unknown19 && !(id < kNodes && D_5a8dfa0->nodes[id].unknown18)) {
+        if (Group00ed1740 *group = D_5a8dfa0->group) {
+            if (id < kNodes) {
+                int sent = 0;
+                for (u32 i = 0; i < group->count[0]; ++i) {
+                    if (group->voices[i].node == id) {
+                        Ngs2Handle00ecc780 *handle;
+                        sceNgs2RackGetVoiceHandle(group->racks[group->voices[i].rack].rack, 0,
+                                                  &handle);
+                        sndxVoiceEvent(handle, 0);
+                        ++sent;
+                    }
+                }
+                if (sent)
+                    D_5a8dfa0->nodes[id].unknown18 = 1;
+            }
+        }
+    }
+}
+
+/* derived name: a node and every node below it set going, the children
+ * first: the node's voices of the group started (sndxNodeStartVoices), then
+ * +0x24 cleared and the node's levels given to the ports of voice 0 of its
+ * rack */
+// NONMATCHING: 626 bytes for 648, 25/155 (the loops, the event and level blocks are the base's).
+// Left: the base keeps the node's id in r13d through the group's part and tests `id <= 127` in
+// both places after the flags (flag 0x19, then id and flag 0x18, the group, then id again), and
+// the tail takes the id as a phi: the loaded one on the early paths, a reload where the group's
+// part ends (GVN's PRE: one predecessor without it). The build hoists `id > 127` above the flags
+// and reloads the id after one join for every path. With the id read again in each place (the
+// first form compiled) the flags' order is the base's but the loop reloads the id after its calls
+void FUN_00ecccc0(Node00eccf50 *node) /* derived name */
+{
+    for (int i = 0; i < 8; ++i) {
+        if (node->children[i])
+            FUN_00ecccc0(node->children[i]);
+    }
+    sndxNodeStartVoices(node->id);
+    D_5a8dfa0->nodes[node->id].unknown24 = 0;
+    if (D_5a8dfa0->nodes[node->id].rack) {
+        for (u32 i = 0; i < D_5a8dfa0->nodes[node->id].levelCount; ++i) {
+            Ngs2Handle00ecc780 *handle;
+            sceNgs2RackGetVoiceHandle(D_5a8dfa0->nodes[node->id].rack, 0, &handle);
+            sndxVoiceLevel(handle, i, D_5a8dfa0->nodes[node->id].levels[i]);
+        }
+    }
+}
 
 void FUN_00ed13a0(float unknown0);
 
@@ -411,13 +496,6 @@ void FUN_00ed1740(Group00ed1740 *group, u32 kind) /* derived name */
     }
     FUN_00ed13a0(0.0f);
 }
-
-/* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
-struct Ngs2LevelParam00ecd060 { /* derived name */
-    Ngs2ParamHead00ecc780 header;
-    u32 port;    /* +0x8 */
-    float level; /* +0xc */
-};
 
 /* derived name: a voice's port patched to `target` (the block of id 5) */
 static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
@@ -513,11 +591,5 @@ void FUN_00ecd060(Ngs2Handle00ecc780 *voice, u32 port, u32 index, int unknown,
     }
     if (patch)
         sndxVoicePatch(voice, port, target);
-    Ngs2LevelParam00ecd060 parameter;
-    parameter.header.size = sizeof(parameter);
-    parameter.header.next = 0;
-    parameter.header.id = 2;
-    parameter.port = port;
-    parameter.level = level;
-    sceNgs2VoiceControl(voice, &parameter.header);
+    sndxVoiceLevel(voice, port, level);
 }

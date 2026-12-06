@@ -28,19 +28,18 @@ void FUN_00a17f20(Object00a18070 *self, const Name &value, const Name &id); /* d
  * the record at +0x108 of the object the pointer at 0x57c9390 holds, the
  * first as the value and the second as the id; returns 0 (no results).
  * FUN_001b41c0 ("SetBreakableStatus") is the same body. The C function's own name is unknown. */
-// NONMATCHING: with FUN_00a174c0, FUN_00a181f0 and FUN_004cd930 written (a module probe of
-// the breakable units) the Names' indexes are kept as the base keeps them; registers remain:
-// the base forms the string's address again before each FUN_00e81bd0 (`lea rdi, [rbp-N]`)
-// and so saves one register fewer (no r13); the build keeps the address in r15.
+/* Each Name from its own string (nameArgument): the two strings are two
+ * slots that share one stack address, so the address is formed again
+ * before each FUN_00e81bd0 (`lea rdi, [rbp-0x40]`); one string reused
+ * keeps the address in a register. The Names' indexes stay in registers
+ * across the table's call where the table's units are in the module
+ * (FUN_00a18070's unit, FUN_00a174c0's, FUN_004cd930's). */
 int FUN_001b3e80(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 2) {
-        HashedString string;
-        FUN_00e81bd0(&string, state, 1);
-        Name value(string);
-        FUN_00e81bd0(&string, state, 2);
-        Name id(string);
+        Name value = nameArgument(state, 1);
+        Name id = nameArgument(state, 2);
         FUN_00a17f20(D_57c9390->unknown108->unknown38, value, id);
     }
     return 0;

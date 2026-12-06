@@ -37,6 +37,12 @@ class Object016b6bc8 /* derived name */
      * +0x10 set from FUN_00e96620 (func_00b74520.cpp) */
     Object016d0130 *FUN_00b73b40(const Name &name); /* derived name */
 
+    /* the subtitle at +0xa0 given a name and requested once: nothing when
+     * it was already (its +0x1e) or for the empty name; handed to
+     * FUN_00b746b0, named, marked and its +0x10 set from FUN_00e96620
+     * (func_00b74520.cpp) */
+    void FUN_00b73700(const Name &name); /* derived name */
+
   private:
     bool
         loaded8; /* +0x8: set after FUN_00b73b40 (`mov byte [rbx+8], 1` at 0xb73b05). derived name */
@@ -52,7 +58,7 @@ class Object016b6bc8 /* derived name */
      * inlines it in the class's destructor, as the base shows (no call to
      * 0x134f620) */
     Array05943280<Ref00503fb0<Object016d0130>> array88;
-    Ref00503fb0<Object016b9108> heldA0; /* +0xa0 */
+    Ref00503fb0<Object016d0108> heldA0; /* +0xa0: the subtitle FUN_00b72c10 makes */
     u8 unknownA8[0x8];
     Array05943280<Name> namesB0; /* +0xb0 */
 };

@@ -36,6 +36,13 @@ struct Entry016a7be0_220 { /* derived name */
  * elements typed from the destructor (the 16-byte alignment of +0x118's
  * reallocation, 4 for the others); the floats and the ints are traced from
  * the script functions that read them (leaf_002a1b60.cpp). */
+class Object016a7be0;
+
+/* the lowest and the highest level of a track between two times (not
+ * traced further) */
+int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> *levels, float *minimum,
+                 float *maximum, int mode, float from, float to, float step); /* derived name */
+
 class Object016a7be0 : public Object016b9108 /* derived name */
 {
   public:
@@ -54,7 +61,7 @@ class Object016a7be0 : public Object016b9108 /* derived name */
     u8 unknown74[0x4];
     float step78; /* +0x78: the time of one level of the first track (FUN_002a2030) */
     u8 unknown7c[0x4];
-    int flags80; /* +0x80: bit 3 tested by FUN_002a1b60 */
+    int flags80; /* +0x80: bit 3 tested by FUN_002a1b60, bit 2 by FUN_002a1e10 */
 
   private:
     u8 unknown84[0x4];
@@ -85,8 +92,30 @@ class Object016a7be0 : public Object016b9108 /* derived name */
     Array01343a80<float> levels1c0;
     Array01343a80<float> levels1d8;
 
+    /* the lowest level of the first track between two times, the highest
+     * one left (its own slot beside the readers', 0x2a163d: an inlined
+     * local) */
+    int lowestLevel(float from, float to, float *minimum) /* derived name */
+    {
+        float maximum = 0.0f;
+        return FUN_0029e280(this, &levels1c0, minimum, &maximum, 1, from, to, step78);
+    }
+
+    /* the highest level of the first track between two times, the lowest
+     * one left (its own slot beside the readers', 0x2a185d: an inlined
+     * local) */
+    int highestLevel(float from, float to, float *maximum) /* derived name */
+    {
+        float minimum = 0.0f;
+        return FUN_0029e280(this, &levels1c0, &minimum, maximum, 1, from, to, step78);
+    }
+
+    float length1f0; /* +0x1f0: the first track's length, handed to FUN_0029e4a0 (FUN_002a1e10) */
+    u8 unknown1f4[0x8];
+    int flags1fc; /* +0x1fc: bit 4 tested by FUN_002a1e10 */
+
   private:
-    u8 unknown1f0[0x18];
+    u8 unknown200[0x8];
     Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
     Array01343a80<Entry016a7be0_220 *> entries220;            /* +0x220 */
     Ref00503fb0<Object016b9108> reference238;                 /* +0x238 */

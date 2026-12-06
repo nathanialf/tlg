@@ -73,12 +73,12 @@ void Object016b7b58::slot5(Context00bea1f0 *context)
     }
     if (!shared28.get())
         return;
-    if (item->state24 != 1) {
-        if (item->state24 != 0)
+    if (item->state != 1) {
+        if (item->state != 0)
             return;
-        item->state24 = 1;
+        item->state = 1;
         if (Item0138e140 *other = cache->find(shared28.get()->name.index))
-            other->state24 = 0;
+            other->state = 0;
     }
     FUN_00c1b410(context, this, 0);
     for (unsigned i = 0; i < array30.size(); ++i)
@@ -88,8 +88,8 @@ void Object016b7b58::slot5(Context00bea1f0 *context)
         static_cast<Object016b7b58 *>(shared)->slot5(context);
         if (shared28.get())
             if (Item0138e140 *other = cache->find(shared28.get()->name.index))
-                state = other->state24;
+                state = other->state;
     }
-    item->state24 = state;
+    item->state = state;
     FUN_00c1b520(context, this, 0);
 }

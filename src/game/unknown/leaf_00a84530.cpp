@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_cache0138e140.h"
 #include "tlg_game_object00c19c80.h"
 #include "tlg_game_object0134f620.h"
 
@@ -8,19 +9,85 @@
  * Its destructor (its key function) empties the array, the block kept (the
  * references released first to last, then `mov dword [r15+0x50], 0`), then
  * the array is torn down (FUN_0134f620) and the base's destructor
- * tail-called (0xa84530; FUN_00a84630 the deleting one). The fields from
- * +0x30 are not traced. */
+ * tail-called (0xa84530; FUN_00a84630 the deleting one). Its slot 5
+ * (FUN_00a84650) runs its steps in turn. */
 class Object016b2740 : public Object00c19c80 /* derived name */
 {
   public:
     virtual ~Object016b2740();
+    virtual void slot5(Holder00c19e60 *holder); /* derived name: FUN_00a84650 */
 
   private:
-    u8 unknown30[0x18];
-    Object0134f620 unknown48; /* +0x48 */
+    Object00c19c80 *step(int index) /* derived name */
+    {
+        return static_cast<Object00c19c80 *>(unknown48.at(index).get());
+    }
+
+    u8 unknown44[0x4];
+    Object0134f620 unknown48; /* +0x48: the steps (derived name) */
 };
 
 Object016b2740::~Object016b2740()
 {
     unknown48.removeAll();
+}
+
+/* FUN_00a84650: a sequence of steps. From state 0 it ends at once (state 3)
+ * with no steps, else it runs (state 1) and its steps' states are put back
+ * to 0; then FUN_00c1b410 runs and, unless the state is now 0 or 3, the
+ * steps run in order: a step that ends (0 or 3) is put back to 0 and the
+ * next one runs, one still running (1) stops the round, one that fails (2)
+ * fails the sequence; any other state runs the same step again. FUN_00c1b520
+ * ends the round. */
+// NONMATCHING: 68/138 single-unit, 466 bytes against 482 (round 1164C, 3 compiles): all to the second
+// loop's top is the base's; there the base reloads the step after the steps' block on the path that runs
+// the same step again (0xa84750: the block's pointer a phi of the reload after the call, the step loaded
+// from it), where this build keeps the step itself from that reload; the registers of the find and the
+// jump table follow. A nested loop for the rerun (`do ... while (state > 3)`) gave the same loads.
+void Object016b2740::slot5(Holder00c19e60 *holder)
+{
+    Cache0138e140 *cache = holder->cache;
+    if (!cache)
+        return;
+    Item0138e140 *state = cache->get(holder->heap, name);
+    if (!state)
+        return;
+    if (state->state != 1) {
+        if (state->state != 0)
+            return;
+        if (unknown48.size() == 0) {
+            state->state = 3;
+            return;
+        }
+        state->state = 1;
+        for (unsigned i = 0; i < unknown48.size(); ++i)
+            if (Item0138e140 *child = cache->find(unknown48.at(i).get()->name.index))
+                child->state = 0;
+    }
+    FUN_00c1b410(holder, this, state);
+    if (state->state == 0 || state->state == 3)
+        return;
+    state->state = 1;
+    int i = 0;
+    for (;;) {
+        step(i)->slot5(holder);
+        switch (cache->find(step(i)->name.index)->state) {
+        case 0:
+        case 3:
+            if (Item0138e140 *child = cache->find(step(i)->name.index))
+                child->state = 0;
+            if (++i != unknown48.size())
+                continue;
+            break;
+        case 1:
+            break;
+        case 2:
+            state->state = 2;
+            break;
+        default:
+            continue;
+        }
+        break;
+    }
+    FUN_00c1b520(holder, this, state);
 }

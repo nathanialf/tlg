@@ -2,6 +2,9 @@
 #include "tlg_sndx_part.h"
 #include "tlg_types.h"
 
+/* derived name: a stream (leaf_00f00860.cpp) */
+struct Object00f00860;
+
 /* derived names: a node of a circular doubly linked list, linked to itself
  * when on no list */
 struct ListNode00ef6570 { /* derived name */
@@ -23,10 +26,11 @@ struct Object00ef6570 { /* derived name */
     u8 unknown548[8];
     u32 state; /* +0x550 */
     u8 unknown554[0x14];
-    void *resource; /* +0x568 */
+    Object00f00860 *resource; /* +0x568: a stream (leaf_00f00860.cpp) */
 };
 
-void FUN_00f00600(void *resource); /* derived name; not traced */
+void FUN_00f00600(
+    Object00f00860 *object); /* derived name: a stream given back (leaf_00f00860.cpp) */
 
 /* derived name: lets go of the object's resource (off its list while the
  * state is 0 or 1, released unless it is the owner's shared one) and stops
@@ -38,7 +42,7 @@ int FUN_00ef6570(Object00ef6570 *self) /* derived name */
 {
     ListNode00ef6570 *node = &self->node;
     SndxPart00f0b5d0 *part = &self->part;
-    if (void *resource = self->resource) {
+    if (Object00f00860 *resource = self->resource) {
         if (self->state <= 1) {
             ListNode00ef6570 *next = node->next;
             if (next != node) {

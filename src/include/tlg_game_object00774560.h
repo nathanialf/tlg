@@ -496,24 +496,40 @@ class Object00774560 : public Object016b9108 /* derived name */
      * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */
     int unknown3c;
     int unknown40;
-    u8 unknown44[0x24];
+    u8 unknown44[0x20]; /* +0x44: zero from the constructor */
+    u8 unknown64[0x4];
     Body0077bac0 *unknown68;   /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */
-    u8 unknown78[0x4];
+    int unknown78;             /* +0x78: zero from the constructor */
     /* +0x7c: zero from this constructor, and again in the body of FUN_00763020's
      * (`mov dword [r15+0x7c], 0` last); 0.2 in FUN_00794290's (`mov dword
      * [rbx+0x7c], 0x3e4ccccd`): a float; not traced */
     float unknown7c;
 
   private:
-    u8 unknown80[0x60];
+    /* +0x80 to +0x94: zero from the constructor; slot 6 sets the length
+     * (FUN_00774760) */
+    float unknown80;
+    float unknown84;
+    float unknown88;
+    int unknown8c;
+    int unknown90;
+    int unknown94;
+    u8 unknown98[0x8];
+    /* +0xa0 to +0xdc: four points or rotations, each this file's VECTOR_W
+     * from the constructor (copied as plain floats, then lane by lane) */
+    Float4 unknowna0;
+    Float4 unknownb0;
+    Float4 unknownc0;
+    Float4 unknownd0;
 
   protected:
     Name namee0; /* +0xe0: released by the destructor (`mov eax, [rbx+0xe0]; shl 5`) */
 
   private:
-    Name namee4; /* +0xe4: released by the destructor (`mov eax, [rbx+0xe4]; shl 5`) */
-    u8 unknowne8[0x8];
+    Name namee4;     /* +0xe4: released by the destructor (`mov eax, [rbx+0xe4]; shl 5`) */
+    float unknowne8; /* +0xe8: 90.0 from the constructor */
+    float unknownec; /* +0xec: 1.0 from the constructor */
 
   protected:
     /* +0xf0: 0.25 from Object016accb0's constructor (FUN_0076e4a0), 0.3
@@ -521,7 +537,8 @@ class Object00774560 : public Object016b9108 /* derived name */
     float unknownf0;
 
   private:
-    /* +0xf4, +0xf8: 1 and 0.0 from slot 6 (FUN_00774760); the derived
+    /* +0xf4, +0xf8: 0 and 0.0 from the constructor, 1 and 0.0 from slot 6
+     * (FUN_00774760); the derived
      * classes' own fields start after them, at +0xfc */
     int unknownf4;
     float unknownf8;

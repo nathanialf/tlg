@@ -12,6 +12,8 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 
+class Object016bdb18; /* tlg_game_object016bdb18.h */
+
 /* derived names: the class whose vtable is at 0x16a7ea8
  * (config/vtables.derived.base.txt, stored by FUN_002ae3c0 FUN_002aec50),
  * derived from Object016b85e0 (its constructor 0x2ae3c0 first calls that
@@ -27,6 +29,12 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
   public:
     Object016a7ea8(const Name &name); /* 0x2ae3c0, its row named after it (D15) */
     virtual ~Object016a7ea8();
+
+    /* the marker's events "Marker.%s.enter" and "Marker.%s.leave" for the
+     * name at +0x29c linked to the reference (FUN_00c633b0), the name kept
+     * at +0x2a0 (FUN_002b0170, called by FUN_002c4300 and FUN_002c5b40 with
+     * the owner's reference at +0x28) */
+    void linkMarker(AtomicRef0045c470<Object016bdb18> &reference); /* derived name */
 
     /* derived name: an entry of the array at +0x268, 16 bytes aligned to 8
      * (the block reallocated with alignment 8): two Names, released second

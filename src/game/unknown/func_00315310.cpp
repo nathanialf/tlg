@@ -81,7 +81,7 @@ void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
 // store run; eight named slots in place of the array give the same).
 Object016a8430::Object016a8430(const Name &name)
     : Object016b2930(name), unknown6b8(0), unknown6c0(0), unknown6c8(0), unknown6d0(0),
-      unknown6f8(0), unknown728(0), unknown72c(0), unknown730(0), unknown738(0), unknown740(0),
+      unknown6f8(0), unknown728(0), unknown72c(0), unknown730(0), part738(), unknown740(0),
       unknown748(0), unknown750(0), unknown758(0), unknown768(0), unknown770(0), unknown778(0),
       unknown780(0), unknown790(0), block7c8(), unknown17d8(0x200), unknown17dc(0x18),
       unknown17e0(0), unknown18f0(0), unknown18f4(0), unknown1a40(0),

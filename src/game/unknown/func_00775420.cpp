@@ -3,6 +3,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00774760.h"
+#include "tlg_game_part0134af20.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_libc.h"
@@ -17,6 +18,64 @@ extern const char D_1594cad[19];
 
 Name D_5817a30(D_1594c93, false);
 Name D_5817a34(D_1594cad, false);
+
+/* FUN_00774370: the block at +0x24 and the fields from +0x78 cleared, the
+ * four at +0xa0 set to this file's VECTOR_W, the two names given and the
+ * floats after them set */
+// NONMATCHING: 9/94 single-unit by match_check, 475 bytes against 484 (round 1164C, 2 compiles): in a side by
+// side only these differ: the two names' zero stores
+// are one qword store here (0xe0) where the base keeps two dword stores (0x774396, 0x7743a0); all else equal.
+// The derived classes' constructors with rows still call it in a mini (probe: 0x7796c0, 0x76e4a0, 0x794290,
+// 0x776130 equal).
+Object00774560::Object00774560(const Name &name)
+    : Object016b9108(name), unknown24(), unknown3c(0), unknown40(0), unknown44()
+{
+    unknown78 = 0;
+    unknown7c = 0.0f;
+    unknown80 = 0.0f;
+    unknown84 = 0.0f;
+    unknown88 = 0.0f;
+    unknown8c = 0;
+    unknown90 = 0;
+    unknown94 = 0;
+    unknowna0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknownb0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknownc0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknownd0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    namee0 = D_5817a30;
+    namee4 = D_5817a34;
+    unknowne8 = 90.0f;
+    unknownec = 1.0f;
+    unknownf0 = 1.0f;
+    unknownf4 = 0;
+    unknownf8 = 0.0f;
+}
+
+/* derived names: three points or rotations and two members of the queries'
+ * class, seven of them made by Object016b4ac0's constructor (0x705354 and
+ * on): FUN_00774db0 sets the three to this file's VECTOR_W and resets both
+ * members after their constructors (FUN_013455b0, called) */
+struct Record00774db0 { /* derived name */
+    Record00774db0();   /* FUN_00774db0 */
+
+    Float4 unknown0;         /* +0x0 */
+    Float4 unknown10;        /* +0x10 */
+    Float4 unknown20;        /* +0x20 */
+    Member013455b0 member30; /* +0x30 */
+    Member013455b0 membere0; /* +0xe0 */
+};
+
+// NONMATCHING: 102/125 single-unit, 544 bytes against 544 (round 1164C, 1 compile): the base loads each
+// vector's second half after the first half's two stores (0x774dd3), this build loads both halves first; the
+// rest is the base's.
+Record00774db0::Record00774db0()
+    : unknown0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown10(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown20(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+{
+    member30.reset();
+    membere0.reset();
+}
 
 /* derived names: slot 6 of the vtable at 0x16acd78 (FUN_00774760) and of
  * the one at 0x16aca58 (FUN_00765630), one body, each reading this file's

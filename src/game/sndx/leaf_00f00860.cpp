@@ -2,15 +2,8 @@
 #include "tlg_game_memory.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_settings05a8e0e0.h"
+#include "tlg_sndx_slot.h"
 #include "tlg_types.h"
-
-/* derived names: a block of a stream's ring, 40 bytes */
-struct Block00f01cb0 { /* derived name */
-    u8 unknown0[0x10];
-    u8 *data;      /* +0x10 */
-    u64 size;      /* +0x18 */
-    u64 unknown20; /* +0x20 */
-};
 
 /* derived names: an entry of a stream's ring of requests (FUN_00f01a70's
  * Request00f01a70), 32 bytes: how many times it is to be played and its size */
@@ -33,28 +26,50 @@ struct Mark00f01930 { /* derived name */
     u64 unknown28;    /* +0x28 */
 };
 
+/* derived names: the callbacks a stream is given, each called with the
+ * stream's id and its two words at +0xd0 and +0xd8 (FUN_00f00600) */
+struct Callbacks00f00600 { /* derived name */
+    u8 unknown0[0x8];
+    void (*close)(int id, void *unknownd0, void *unknownd8); /* +0x8 */
+    u8 unknown10[0x10];
+    void (*stop)(int id, void *unknownd0, void *unknownd8); /* +0x20 */
+};
+
+/* derived names: what a stream holds at +0x30, its count of readers at +0x14 */
+struct Owner00f00600 { /* derived name */
+    u8 unknown0[0x14];
+    s32 readers; /* +0x14 */
+};
+
 /* derived names: a stream with a lock word at +0x18 (sndxSpinLock's): a ring
  * of blocks written at one place and read at another, and a ring of
- * requests */
+ * requests; a link of the runtime's ring of streams first */
 struct Object00f00860 { /* derived name */
-    u8 unknown0[0x18];
+    Link05a8e0e0 link;  /* +0x0 */
+    u8 unknown10[0x8];
     s32 lock; /* +0x18 */
-    u8 unknown1c[0x1c];
-    u8 written; /* +0x38: set once bytes have been written */
-    u8 unknown39;
-    u8 unknown3a; /* +0x3a */
+    u8 unknown1c[0x4];
+    u64 unknown20; /* +0x20 */
+    int id;        /* +0x28: what the callbacks are given */
+    u8 unknown2c[0x4];
+    Owner00f00600 *owner; /* +0x30 */
+    u8 written;           /* +0x38: set once bytes have been written */
+    u8 stopped;           /* +0x39: set once the stop callback has run */
+    u8 unknown3a;         /* +0x3a */
     u8 unknown3b[0xd];
-    u64 unknown48;         /* +0x48 */
-    Block00f01cb0 *blocks; /* +0x50 */
-    u8 blockCount;         /* +0x58 */
-    u8 writeBlock;         /* +0x59 */
-    u8 readBlock;          /* +0x5a */
+    u64 unknown48;        /* +0x48 */
+    Slot00f004c0 *blocks; /* +0x50 */
+    u8 blockCount;        /* +0x58 */
+    u8 writeBlock;        /* +0x59 */
+    u8 readBlock;         /* +0x5a */
     u8 unknown5b[0x5];
-    u64 writeOffset; /* +0x60: in the block written */
-    u64 readOffset;  /* +0x68: in the block read */
-    u64 queued;      /* +0x70 */
-    u64 capacity;    /* +0x78 */
-    u8 unknown80[0x18];
+    u64 writeOffset;           /* +0x60: in the block written */
+    u64 readOffset;            /* +0x68: in the block read */
+    u64 queued;                /* +0x70 */
+    u64 capacity;              /* +0x78 */
+    u64 unknown80;             /* +0x80 */
+    u64 unknown88;             /* +0x88 */
+    u64 unknown90;             /* +0x90 */
     u64 limit;                 /* +0x98: the most it queues */
     Request00f01cb0 *requests; /* +0xa0 */
     u8 requestCount;           /* +0xa8 */
@@ -69,6 +84,12 @@ struct Object00f00860 { /* derived name */
     u8 mark;      /* +0xbb: the mark FUN_00f01930 compares */
     u8 unknownbc[0x4];
     u64 unknownc0; /* +0xc0 */
+    int unknownc8; /* +0xc8: while it is set a stream given back waits for its data */
+    u8 unknowncc[0x4];
+    void *unknownd0; /* +0xd0 */
+    void *unknownd8; /* +0xd8 */
+    u8 unknowne0[0x8];
+    Callbacks00f00600 *callbacks; /* +0xe8 */
 
     /* derived name: the request read, when there is one */
     Request00f01cb0 *request() /* derived name */
@@ -91,7 +112,7 @@ static inline void advanceRead(Object00f00860 *object, u32 count) /* derived nam
 {
     if (!count)
         return;
-    const Block00f01cb0 *blocks = object->blocks;
+    const Slot00f004c0 *blocks = object->blocks;
     u64 offset = object->readOffset;
     for (u32 done = 0; done < count;) {
         const u64 size = blocks[object->readBlock].size;
@@ -138,7 +159,7 @@ static inline void advanceWrite(Object00f00860 *object, u32 count) /* derived na
 {
     if (!count)
         return;
-    const Block00f01cb0 *blocks = object->blocks;
+    const Slot00f004c0 *blocks = object->blocks;
     u64 offset = object->writeOffset;
     for (u64 done = 0; done < count;) {
         const u64 size = blocks[object->writeBlock].size;
@@ -170,7 +191,7 @@ void FUN_00f01930(Object00f00860 *object, u64 count) /* derived name */
     advanceWrite(object, taken);
     const u64 queued = object->queued;
     const u8 index = object->writeBlock;
-    Block00f01cb0 *block = &object->blocks[index];
+    Slot00f004c0 *block = &object->blocks[index];
     if (D_5a8e0e0->unknown198) {
         const u64 margin = object->unknown48;
         const u64 offset = object->writeOffset;
@@ -291,7 +312,7 @@ void FUN_00f01b30(Object00f00860 *object, u32 ahead, State00f00ae0 *state) /* de
     const u64 capacity = object->capacity;
     if (capacity > ahead) {
         u32 offset = object->readOffset;
-        const Block00f01cb0 *blocks = object->blocks;
+        const Slot00f004c0 *blocks = object->blocks;
         u32 index = object->readBlock;
         for (u32 done = 0; done < ahead;) {
             const u64 size = blocks[index].size;
@@ -341,6 +362,57 @@ int FUN_00f00860(Object00f00860 *object) /* derived name */
     const int result = FUN_00f01270(object);
     sndxSpinUnlock(&object->lock);
     return result;
+}
+
+/* derived name: a stream given back: its stop callback run once, its data
+ * waited for while +0xc8 is set (FUN_00f00860 until it fails, a
+ * millisecond between), its close callback run, its owner's reader let go,
+ * its blocks given back to their pools, and the stream moved onto the
+ * runtime's ring of streams under that ring's lock. Nothing without a
+ * stream. */
+// NONMATCHING: 601 bytes for 601, 141/157, two scheduling classes. (1) The base stores +0x20
+// after the 32-byte zero of +0x80 to +0x9f, the build before it (either source order: MemCpyOpt
+// merges the four stores into a memset put where its scan stops, past the +0x20 store; a store
+// the scan cannot take, or a memset of its own in the source, would keep the order; not
+// compiled). (2) The ring's address: the base forms `lea rax, [rcx+0x70]` before the unlink's
+// test (the ring's address taken before ringRemove), the build after it.
+void FUN_00f00600(Object00f00860 *object) /* derived name */
+{
+    if (!object)
+        return;
+    if (!object->stopped) {
+        if (Callbacks00f00600 *callbacks = object->callbacks)
+            if (callbacks->stop)
+                callbacks->stop(object->id, object->unknownd0, object->unknownd8);
+        object->stopped = 1;
+    }
+    FUN_00f00860(object);
+    while (object->unknownd0 && object->unknownc8 && FUN_00f00860(object) >= 0) {
+        sceKernelUsleep(1000);
+        FUN_00f00860(object);
+    }
+    if (object->unknownd0) {
+        if (Callbacks00f00600 *callbacks = object->callbacks)
+            if (callbacks->close)
+                callbacks->close(object->id, object->unknownd0, object->unknownd8);
+    }
+    if (Owner00f00600 *owner = object->owner) {
+        sndxReadUnlock(&owner->readers);
+        object->owner = 0;
+    }
+    for (unsigned i = 0; i < object->blockCount; ++i)
+        FUN_00f004c0(&object->blocks[i]);
+    object->blockCount = 0;
+    object->unknown20 = 0;
+    object->unknown80 = 0;
+    object->unknown88 = 0;
+    object->unknown90 = 0;
+    object->limit = 0;
+    sndxSpinLock(&D_5a8e0e0->streamLock);
+    Settings05a8e0e0 *settings = D_5a8e0e0;
+    ringRemove(&object->link);
+    ringInsert(&settings->streamRing, &object->link);
+    sndxSpinUnlock(&settings->streamLock);
 }
 
 /* derived name: FUN_00f01b30 on the object with 0 and the argument, under

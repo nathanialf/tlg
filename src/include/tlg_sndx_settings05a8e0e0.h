@@ -24,9 +24,34 @@ struct Link05a8e0e0 { /* derived name */
     Link05a8e0e0 *prev; /* +0x8 */
 };
 
+/* derived name: a link taken off its ring, alone again; one alone is left */
+inline void ringRemove(Link05a8e0e0 *link) /* derived name */
+{
+    Link05a8e0e0 *next = link->next;
+    if (next != link) {
+        next->prev = link->prev;
+        link->prev->next = next;
+        link->prev = link;
+        link->next = link;
+    }
+}
+
+/* derived name: a link put in a ring, after its head */
+inline void ringInsert(Link05a8e0e0 *ring, Link05a8e0e0 *link) /* derived name */
+{
+    link->next = ring->next;
+    link->prev = ring;
+    link->next->prev = link;
+    link->prev->next = link;
+}
+
 struct Settings05a8e0e0 { /* derived name */
     s32 lock; /* +0x0: a spin lock, held while a slot of a pool is given back (FUN_00f004c0) */
-    u8 unknown4[0x90];
+    u8 unknown4[0x50];
+    s32 streamLock; /* +0x54: a spin lock held while the stream ring changes (FUN_00f00600) */
+    u8 unknown58[0x18];
+    Link05a8e0e0 streamRing; /* +0x70: a stream given back goes after its head (FUN_00f00600) */
+    u8 unknown80[0x14];
     /* +0x94: a count of readers (tlg_sndx_lock.h), one given back by
      * FUN_00f02010 after the slot is on the free ring */
     s32 readers94;

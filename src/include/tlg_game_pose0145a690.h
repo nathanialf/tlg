@@ -78,7 +78,8 @@ inline Vector0145a690 aboveLimit(const Vector0145a690 &rotation)
 struct Joint0145a690 {
     Vector0145a690 position; /* +0x0 */
     Vector0145a690 rotation; /* +0x10 */
-    u8 unknown20[0x20];
+    Vector0145a690 vector;   /* +0x20: copied into a vector set (FUN_013fcfd0) */
+    u8 unknown30[0x10];
 };
 
 struct Rig0145a690 {

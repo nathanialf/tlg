@@ -4,6 +4,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_asset00dfa570.h"
 
 /* derived names: an image the asset is made from: its pixels, their bytes,
  * a row's pitch, the width and the height */
@@ -38,24 +39,6 @@ struct Object05835fb0 { /* derived name */
 };
 
 extern Object05835fb0 *D_5835fb0;
-
-/* derived names: a texture asset: the flag 2 at +0x16 set once it is
- * released to this thread (FUN_00cbd050), its flags at +0x20 (slot 5 run
- * for any), the texture made from it at +0x38, its data at +0x40, a format
- * at +0x50 and its image at +0x68 */
-class Asset00dfa570 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5(); /* derived name: not traced */
-
-    u8 unknown24[0x38 - 0x24];
-    Object016b7840 *texture; /* +0x38 */
-    void *data;              /* +0x40 */
-    u8 unknown48[0x8];
-    int format; /* +0x50 */
-    u8 unknown54[0x68 - 0x54];
-    Image00dfa570 *image; /* +0x68 */
-};
 
 void FUN_00cbd050(Object05945a38 *self); /* derived name (leaf_00cbd050.cpp) */
 /* derived names: the texture loaded from the asset (JsTex.cpp; zero on

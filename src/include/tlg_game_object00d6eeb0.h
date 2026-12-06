@@ -10,12 +10,37 @@
  * (config/vtables.derived.base.txt; stored also by FUN_00d6de50, FUN_00e980d0
  * and FUN_00e98140). Its destructor (leaf_00d6eeb0.cpp, the key function)
  * passes the object to FUN_00d6e9b0 and runs its base's; the destructors of
- * the classes over it hold it in line. The other slots and the fields are
- * not traced. */
+ * the classes over it hold it in line. An image: levels of pixels made by
+ * FUN_00d6f8a0 (one 8 by 8 level of one colour) and FUN_00d6fa40. The
+ * other slots are not traced. */
+
+/* derived names: one level of the image (0x20 bytes) */
+struct Level00d6eeb0 { /* derived name */
+    u8 *data;          /* +0x0 */
+    unsigned size;     /* +0x8: pitch times height */
+    unsigned pitch;    /* +0xc */
+    unsigned width;    /* +0x10 */
+    unsigned height;   /* +0x14 */
+    int depth;         /* +0x18: 1 */
+    u8 unknown1c[0x4];
+};
+
 class Object00d6eeb0 : public Object016ba268 /* derived name */
 {
   public:
     virtual ~Object00d6eeb0();
+
+    u8 unknown40[0x8];
+    int unknown48;          /* +0x48: FUN_00d6fa40's second argument */
+    int unknown4c;          /* +0x4c: 1 from the makers */
+    int format;             /* +0x50 */
+    unsigned bytesPerPixel; /* +0x54 */
+    unsigned levelCount;    /* +0x58 */
+    unsigned size;          /* +0x5c: the bytes of the first level */
+    int unknown60;          /* +0x60: 1 from the makers */
+    u8 unknown64[0x4];
+    Level00d6eeb0 *levels; /* +0x68 */
+    u8 flags;              /* +0x70: bits 1 and 2 set by the makers */
 };
 
 #endif

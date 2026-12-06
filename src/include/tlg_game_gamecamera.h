@@ -10,6 +10,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object016cb428.h"
@@ -36,6 +37,13 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 /* derived names: two vectors cleared and 1 after them, 0x30 bytes: two of
  * them in a row at +0x2240 and at +0x29c0 of GameCamera (`vmovups [rbx+0x2240],
  * ymm3; mov dword [rbx+0x2260], 0x3f800000` at 0x633b5f) */
+/* derived names: the record GameCamera holds at +0x2100, of which only the
+ * joint's name at +0x8 is traced (FUN_0067ed00, FUN_0067e7f0) */
+struct Target0067ed00 { /* derived name */
+    u8 unknown0[0x8];
+    Name name8; /* +0x8 */
+};
+
 struct Frame0063399a { /* derived name */
 
     Frame0063399a()
@@ -90,7 +98,9 @@ class GameCamera : public Object016c7d08
     Ref00503fb0<Object016b9108> referencea8; /* +0xa8 */
     u8 unknownb0[0x8];
     Table01352a50<1024> tableb8; /* +0xb8 */
-    u8 unknown20d8[0x98];
+    u8 unknown20d8[0x28];
+    Target0067ed00 *target2100; /* +0x2100: its name at +0x8 names the joint FUN_0067ed00 follows */
+    u8 unknown2108[0x68];
     Ref00503fb0<Object016b9108> reference2170;               /* +0x2170 */
     Name name2178;                                           /* +0x2178 */
     Name name217c;                                           /* +0x217c */
@@ -121,10 +131,11 @@ class GameCamera : public Object016c7d08
     u8 unknown22a4[0xc];
     float unknown22b0[8]; /* +0x22b0 */
     u8 unknown22d0[0x10];
-    Ref00503fb0<Object016b9108> reference22e0; /* +0x22e0 */
+    Ref00503fb0<Object016b85e0> reference22e0; /* +0x22e0: the node FUN_0067ed00 follows */
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */
-    u8 unknown2310[0x28];
+    u8 unknown2310[0x24];
+    int unknown2334; /* +0x2334: set once FUN_0067ed00 has read the joint */
     int unknown2338; /* +0x2338 */
     u8 unknown233c[0x4];
     float unknown2340[20]; /* +0x2340 */

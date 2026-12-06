@@ -78,11 +78,9 @@ class PlayGo00d006b0 /* derived name */
     SceKernelSema sema;                 /* +0x38 */
     CriticalSection00d006b0 *lock;      /* +0x40 */
     /* +0x48: the request's state (2 ends the thread), set by the threads
-     * that wake this one and taken back to 0 by it with a compare-and-swap;
-     * the thread reads it with an atomic load (`mov eax, [r12+0x48]; cmp
-     * eax, 2` at 0xd00914 and 0xd00a05); not volatile: the constructor
-     * clears it in one 16-byte store with its neighbours (0xd006f4) */
-    int state;
+     * that wake this one and taken back to 0 by it with a compare-and-swap
+     * (`lock cmpxchg` at 0xd009e5): shared between threads, so volatile */
+    volatile int state;
     u8 unknown4c[0x4];
     u64 unknown50; /* +0x50 */
 };
@@ -90,7 +88,8 @@ class PlayGo00d006b0 /* derived name */
 /* derived name: the lock and the semaphore made, the PlayGo modules loaded,
  * the library given its buffer and opened, and the loci of the chunks read;
  * a package with no chunks has them all on the fast local storage */
-// NONMATCHING: 124/126, size equal: the base clears the new lock's mutex handle (+0x0) before
+// NONMATCHING: the base clears +0x3c..+0x4b (the volatile state among them) in one 16-byte store
+// (0xd006f4), which the volatile state splits here; and the base clears the new lock's mutex handle (+0x0) before
 // storing the lock at +0x40, unmerged with the count and flag stores (+0x8, +0xc) before it; here
 // the handle's store follows the lock's (create() clears it), and beside them it would be one memset
 PlayGo00d006b0::PlayGo00d006b0()
@@ -171,7 +170,7 @@ void PlayGo00d006b0::update()
 {
     sceKernelWaitSema(sema, 1, 0);
     __sync_synchronize();
-    while (__atomic_load_n(&state, __ATOMIC_SEQ_CST) != 2) {
+    while (state != 2) {
         ScePlayGoChunkId chunks[PLAYGO_CHUNKS] = {};
         ScePlayGoLocus read[PLAYGO_CHUNKS] = {};
         int count = 0;

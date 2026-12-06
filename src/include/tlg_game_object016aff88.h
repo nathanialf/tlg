@@ -27,13 +27,19 @@ class Object016aff88 : public Object016b9108 /* derived name */
     virtual ~Object016aff88();
 
   private:
-    /* called first by the destructor with the object (0x8b54f8): it lets go
-     * of the references of the array at +0xa8; not traced */
+    /* slot 8, called first by the destructor with the object (0x8b54f8;
+     * leaf_008b6370.cpp): the objects at +0xa8 handed to FUN_00c57220 and
+     * the array emptied, FUN_008b6090, the references at +0xa0 and +0x70
+     * emptied, the state reset */
     void FUN_008b6370(); /* derived name */
 
     u8 unknown24[0x24];
     int unknown48; /* +0x48: zero from the constructor, cleared by the destructor */
-    u8 unknown4c[0x24];
+    int unknown4c; /* +0x4c: 0 from FUN_008b6370 */
+    int unknown50; /* +0x50: -1 from FUN_008b6370 */
+    u8 unknown54[0x10];
+    int unknown64; /* +0x64: cleared by FUN_008b6370 while the game's +0x80 is set */
+    u8 unknown68[0x8];
     Ref00503fb0<Object016b9108> held70; /* +0x70 */
     Name name78;                        /* +0x78 */
     Name name7c;                        /* +0x7c */
@@ -54,7 +60,8 @@ class Object016aff88 : public Object016b9108 /* derived name */
     Array01343a80<Name> names150;       /* +0x150 */
     Object0134f620 objects168;          /* +0x168 */
     Array01343a80<Name> names180;       /* +0x180 */
-    u8 unknown198[0x8];
+    int unknown198;                     /* +0x198: 0 from FUN_008b6370 */
+    u8 unknown19c[0x4];
 };
 
 #endif

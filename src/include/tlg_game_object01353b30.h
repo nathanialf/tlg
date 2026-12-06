@@ -6,6 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c70d0.h"
 
 /* derived name: the class whose vtable is at 0x16cae48
@@ -52,12 +53,16 @@ struct Block016cae48 { /* derived name */
     u32 word48;       /* +0x48 */
 };
 
-class Object016cae48 /* derived name */
+/* A counted object (its count at +0x8, its slot 2 hkReferencedObject's
+ * 0x69a0, the counted base's release): Object016aa8e0's slot 21
+ * (FUN_004f4b80) hands a counted reference to its member at +0x3a0 to the
+ * game's manager, the count raised at +0x3a8 unless it holds 0xdeadc0de and
+ * the last drop calling slot 2. */
+class Object016cae48 : public Counted00c14bc0 /* derived name */
 {
   public:
     Object016cae48(); /* FUN_013534f0 */
     virtual ~Object016cae48();
-    virtual void slot2() const; /* derived name: 0x69a0; not traced */
 
     /* derived name: FUN_01353730, the constructor's tail: every field put
      * back to its first value, the held Object016c70d0 emptied by
@@ -65,7 +70,6 @@ class Object016cae48 /* derived name */
     void reset();
 
   private:
-    u32 count8;                                /* +0x8: 0 in the constructor */
     bool flagc;                                /* +0xc */
     u32 words10[3];                            /* +0x10: 0 when reset */
     float matrix1c[3][3];                      /* +0x1c: the identity when reset */

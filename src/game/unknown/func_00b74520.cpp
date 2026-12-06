@@ -40,9 +40,23 @@ extern Game05938c40 *D_5938c40;
 void *FUN_00e96620(void *loader, const Name &name, void (*done)(void *, void *), void *argument,
                    int unknown, int unknown2);
 
+/* derived name: a request for the resource a name names, the loader's
+ * flag set first (FUN_00b73b40, FUN_00b73700: the argument read before the
+ * flag's store, 0xb7385b) */
+static void *request(const Name &name, void (*done)(void *, void *), void *argument)
+{
+    Loader05938c40 *loader = D_5938c40->unknown38;
+    loader->requested = 1;
+    return FUN_00e96620(loader->loader, name, done, argument, 1, 1);
+}
+
 /* derived name: the function a subtitle's request calls; its parameters
  * are not traced */
 void FUN_00b74cf0(void *argument, void *unknown);
+
+/* derived name: the function the subtitle at +0xa0's request calls (FUN_00b73700); its
+ * parameters are not traced */
+void FUN_00b74790(void *argument, void *unknown);
 
 // NONMATCHING: 380 bytes for 384: the lock's wait loop (Lock059458a4::lock) without the base's
 // flags copy after each exchange (`pushfq; pop rax; push rax; popfq` at 0xb73a3c and 0xb73ae9,
@@ -80,8 +94,21 @@ Object016d0130 *Object016b6bc8::FUN_00b73b40(const Name &name)
     subtitle->name = name;
     FUN_00b746b0(Ref00503fb0<Object0139d500>(subtitle));
     array88.push(Ref00503fb0<Object016d0130>(subtitle));
-    Loader05938c40 *loader = D_5938c40->unknown38;
-    loader->requested = 1;
-    subtitle->unknown10 = FUN_00e96620(loader->loader, name, FUN_00b74cf0, subtitle, 1, 1);
+    subtitle->unknown10 = request(name, FUN_00b74cf0, subtitle);
     return subtitle;
+}
+
+// NONMATCHING: 420 vs 422 bytes in a mini with leaf_00b746b0.cpp and func_00c14bc0.cpp (3 compiles;
+// the request's argument read before the loader's flag, now the base's): the null arm of the
+// reference handed to FUN_00b746b0 folds its release's null test here, where the base tests the
+// held pointer again after that arm's call (0xb73770); FUN_00b74790's address is a GOT load here
+// (no body anywhere) for the base's lea; the thread flag via __tls_get_addr in the mini
+void Object016b6bc8::FUN_00b73700(const Name &name)
+{
+    if (heldA0.get()->requested || name.index == 0)
+        return;
+    FUN_00b746b0(Ref00503fb0<Object0139d500>(heldA0.get()));
+    heldA0.get()->name = name;
+    heldA0.get()->requested = 1;
+    heldA0.get()->unknown10 = request(name, FUN_00b74790, heldA0.get());
 }

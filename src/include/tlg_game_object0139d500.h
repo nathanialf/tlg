@@ -67,13 +67,15 @@ class Object016d0130 : public Object0139d500 /* derived name */
 class Object016d0108 : public Object0139d500 /* derived name */
 {
   public:
-    Object016d0108() : unknown1d(0), unknown1e(0) {}
+    Object016d0108() : unknown1d(0), requested(0) {}
 
     ~Object016d0108();
 
+    u8 unknown1d; /* +0x1d */
+    /* +0x1e: set when the subtitle is requested (FUN_00b73700) */
+    u8 requested;
+
   private:
-    u8 unknown1d;                          /* +0x1d */
-    u8 unknown1e;                          /* +0x1e */
     Ref00503fb0<Object016b9108> unknown20; /* +0x20 */
 };
 

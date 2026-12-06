@@ -8,6 +8,20 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
+class Cache0138e140; /* derived name */
+class Owner05943280;
+struct Item0138e140; /* derived name */
+
+/* derived names: what a step of the state machine is run with (slot 5):
+ * the heap the cache makes its states with at +0x18 and the cache of the
+ * steps' states at +0x30 (FUN_00c19e60, FUN_00a84650); not traced further */
+struct Holder00c19e60 { /* derived name */
+    u8 unknown0[0x18];
+    Owner05943280 *heap; /* +0x18 */
+    u8 unknown20[0x10];
+    Cache0138e140 *cache; /* +0x30 */
+};
+
 /* derived names: the class whose vtable is at 0x16b7fb0
  * (config/vtables.derived.base.txt, stored by FUN_00c19b00 and its two
  * destructors), derived from Object016b9108: its slots 2 to 4 are the
@@ -20,13 +34,33 @@ class Object00c19c80 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object00c19c80();
-    virtual void slot5(); /* derived name; FUN_00c19e60, not traced */
-    virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
+    /* runs the step: its state found in the holder's cache under its name
+     * (FUN_00c19e60, written as a free function; FUN_00a84650 the
+     * sequence's) */
+    virtual void slot5(Holder00c19e60 *holder); /* derived name */
+    virtual void slot6();                       /* derived name; FUN_00c1b350, not traced */
 
   private:
     u8 unknown24[0x4];
-    Name name28; /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
+
+  public:
+    /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`);
+     * a step without it ends at once (state 3, FUN_00c19e60) */
+    Name name28;
+
+  private:
     Name name2c; /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
+    u8 unknown30[0x4];
+
+  public:
+    /* +0x34: the state a step takes after each state (FUN_00c19e60); the
+     * derived classes' own fields start at +0x44 (Object016b26f8's Names) */
+    int next[4];
 };
+
+/* derived names: the hooks around a step's run, given the holder, the step
+ * and its state (FUN_00c19e60, FUN_00a84650); not traced */
+void FUN_00c1b410(Holder00c19e60 *holder, Object00c19c80 *step, Item0138e140 *state);
+void FUN_00c1b520(Holder00c19e60 *holder, Object00c19c80 *step, Item0138e140 *state);
 
 #endif
