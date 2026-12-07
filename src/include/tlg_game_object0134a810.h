@@ -31,7 +31,7 @@ class Object0134a810 : public Request00912740 /* derived name */
     Object0134a810()
         : Request00912740(1), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0),
           unknown38(0), unknown3c(0), unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown60(0), unknown80(0)
+          unknown60(0), areaId(0)
     {
         vectors.clear(8);
     }
@@ -62,7 +62,11 @@ class Object0134a810 : public Request00912740 /* derived name */
   private:
     int unknown60;               /* +0x60 */
     Array01343a80<Vec4> vectors; /* +0x68: its block released by the destructor */
-    int unknown80;               /* +0x80 */
+
+  public:
+    /* +0x80: pushed as "areaId" by FUN_003e5050 when its fourth argument
+     * (the int at +0x38) is not zero */
+    int areaId;
 };
 
 /* derived names: the sibling whose vtable is at 0x16c7368

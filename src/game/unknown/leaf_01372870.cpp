@@ -3,12 +3,15 @@
 
 void Object016cc308::reset()
 {
-    name24.release();
-    name30.release();
-    name34.release();
-    name28.release();
-    unknown2c = 0;
-    unknown38 = 0;
-    unknown40 = 0;
-    unknown48 = 0;
+    menuScene.release();
+    sc2LayoutEntityName.release();
+    entityName.release();
+    keyName.release();
+    resFlag = 0;
+    initPos.x = 0;
+    initPos.y = 0;
+    aligment = 0;
+    pivotPos.x = 0;
+    pivotPos.y = 0;
+    initPrioZ = 0;
 }

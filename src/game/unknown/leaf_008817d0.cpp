@@ -57,7 +57,7 @@ void Object016af2d8::slot8()
     FUN_00c87e30(D_5938c40->functions, D_1599ea8, FUN_00881760, 0);
     FUN_00c87e30(D_5938c40->functions, D_1599ec7, FUN_00881780, 0);
     Object016b9108 *setting = D_5945a38->object(Name(D_1599eee), D_581e428);
-    MenuManagerSetting.set(setting);
+    MenuManagerSetting.set(static_cast<Object016cc340 *>(setting));
     held1a0.set(D_5945a38->object(Name(D_1599f11), D_5939080));
     FUN_00881d80(this);
     held1e8.set(FUN_00c63220(0x400));

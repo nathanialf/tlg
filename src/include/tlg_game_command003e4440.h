@@ -11,6 +11,8 @@
 #include "tlg_hks.h"
 #include "tlg_math.h"
 
+struct Mesh00912740; /* tlg_game_request00912740.h */
+
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
 /* the object the frame's first argument holds, read through FUN_00c8c290:
@@ -116,7 +118,9 @@ class Commands003e4440 : public Array05943280<Ref00503fb0<Command003e4440>> /* d
 class Holder003e4440 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0x224];
+    u8 unknown24[0xf4];
+    Mesh00912740 *Navmesh; /* +0x118: registered "Navmesh" (Ai2Ext, D_5829020) */
+    u8 unknown120[0x128];
     Array05943280<Name> animStates248;   /* +0x248 */
     Array05943280<Name> animStates260;   /* +0x260 */
     Array05943280<Name> animUserData278; /* +0x278 */

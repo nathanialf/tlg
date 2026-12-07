@@ -2,67 +2,19 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016af280.h"
+#include "tlg_game_object016af2d8.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object01372e50.h"
 
-/* derived names: a menu item as an entry holds it: counted, its name at
- * +0x28 and its position at +0x38 */
-struct Vec2 { /* derived name: an entry's position */
-    float x, y;
-};
-
-struct Item0087aab0 : Object016b9108 /* derived name */
-{
-    u8 unknown24[0x4];
-    Name name28; /* +0x28 */
-    u8 unknown2c[0xc];
-    Vec2 position38; /* +0x38 */
-    int align40;     /* +0x40: how the entry's text is aligned (FUN_0087a660) */
-};
-
-/* derived names: the menu's items, a scene node's component array as
- * seen from here (+0x58, its count at +0x60), read at a signed index */
-struct Items0087aab0 /* derived name */
-{
-    u8 unknown0[0x58];
-    Item0087aab0 **items; /* +0x58 */
-    unsigned count;       /* +0x60 */
-
-    Item0087aab0 *at(int index) const /* derived name */
-    {
-        return items[index];
-    }
-};
-
-/* derived names: the game record at 0x57c9390, its member at +0xd0 and
- * that one's menu items at +0x238 */
-struct Member057c9390_d0 /* derived name */
-{
-    u8 unknown0[0x238];
-    Items0087aab0 *items238; /* +0x238 */
-};
-
+/* derived names: the game record at 0x57c9390 as this unit reads it: the
+ * MenuManager (Object016af2d8) at +0xd0 */
 struct Record0087aab0 /* derived name */
 {
     u8 unknown0[0xd0];
-    Member057c9390_d0 *unknownd0; /* +0xd0 */
+    Object016af2d8 *menuManager; /* +0xd0 */
 };
 
 extern Record0087aab0 *D_57c9390;
-
-/* derived name: a menu entry as func_0088b4e0.cpp's, its item held by a
- * counted reference at +0x8 */
-struct Entry008ab9e0 /* derived name */
-{
-    u8 unknown0[0x8];
-    Ref00503fb0<Item0087aab0> item; /* +0x8 */
-    /* +0x10 to +0x20: the entry's scene nodes: the one placed, the one
-     * holding the layout component, the panel of its text (func_0088b4e0.cpp's
-     * panel); +0x28, the offset added to the position the entry is given */
-    Object016b85e0 *root10;
-    Object016b85e0 *layout18;
-    Object016b85e0 *panel20;
-    Vec2 offset28;
-};
 
 /* derived names: the type of the layout component, Object016af280 (its
  * creator leaves it for Object016b9108's constructor, leaf_00879700.cpp),
@@ -119,59 +71,60 @@ static inline Float4A screenPoint(float x, float y, float z)
 // node's 0 at +0xf4 and +0xf8 stored apart); here the layout node's +0xf8 and +0xfc are merged into
 // one quadword store and each placement keeps its own tail; and the zero point's two registers are
 // made in the other order (round 1297D, 4 compiles)
-void FUN_0087a660(Entry008ab9e0 *entry, const Vec2 *position)
+void FUN_0087a660(Object016cc378 *entry, const Vec2 *position)
 {
-    if (entry->root10) {
-        entry->root10->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
-        entry->layout18->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
-        entry->panel20->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
+    if (entry->root.get()) {
+        entry->root.get()->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
+        entry->layout.get()->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
+        entry->panel.get()->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
         Object016af280 *layout =
-            reinterpret_cast<Object016af280 *>(entry->layout18->component(D_581e430));
-        entry->root10->setPosition(
-            Float4A((position->x + entry->offset28.x) * 0.001f + layout->offset40.x,
-                    (position->y + entry->offset28.y) * 0.001f + layout->offset40.y,
+            reinterpret_cast<Object016af280 *>(entry->layout.get()->component(D_581e430));
+        entry->root.get()->setPosition(
+            Float4A((position->x + entry->offset.x) * 0.001f + layout->offset40.x,
+                    (position->y + entry->offset.y) * 0.001f + layout->offset40.y,
                     layout->offset40.z, 1.0f));
         float shift = 0.0f;
         if (layout->align50 == 1)
-            shift = panelWidth(entry->panel20) * 0.5f;
+            shift = panelWidth(entry->panel.get()) * 0.5f;
         else if (layout->align50 == 2)
-            shift = panelWidth(entry->panel20) * -0.5f;
-        entry->layout18->setPosition(Float4A(shift, 0.0f, 0.0f, 1.0f));
+            shift = panelWidth(entry->panel.get()) * -0.5f;
+        entry->layout.get()->setPosition(Float4A(shift, 0.0f, 0.0f, 1.0f));
         return;
     }
-    if (!entry->panel20)
+    if (!entry->panel.get())
         return;
-    const float z = entry->panel20->position.z;
+    const float z = entry->panel.get()->position.z;
     Float4A point(0.0f, 0.0f, z, 1.0f);
-    const int align = entry->item.get()->align40;
+    const int align = entry->item.get()->aligment;
     if (align == 0)
-        point = screenPoint(position->x + entry->offset28.x, position->y + entry->offset28.y, z);
+        point = screenPoint(position->x + entry->offset.x, position->y + entry->offset.y, z);
     else if (align == 1)
-        point = screenPoint(position->x + entry->offset28.x + textWidth(entry->panel20) * 500.0f,
-                            position->y + entry->offset28.y, z);
+        point = screenPoint(position->x + entry->offset.x + textWidth(entry->panel.get()) * 500.0f,
+                            position->y + entry->offset.y, z);
     else if (align == 2)
-        point = screenPoint(position->x + entry->offset28.x - textWidth(entry->panel20) * 500.0f,
-                            position->y + entry->offset28.y, z);
-    entry->panel20->setPosition(point);
+        point = screenPoint(position->x + entry->offset.x - textWidth(entry->panel.get()) * 500.0f,
+                            position->y + entry->offset.y, z);
+    entry->panel.get()->setPosition(point);
 }
 
 /* derived name: the entry's item looked up again by its name among the
  * menu's items (none when no item has it), then the entry placed at the
  * item's position */
-void FUN_0087aab0(Entry008ab9e0 *entry) /* derived name */
+void FUN_0087aab0(Object016cc378 *entry) /* derived name */
 {
-    if (entry->item.get()->name28.index != 0) {
-        Items0087aab0 *items = D_57c9390->unknownd0->items238;
-        const Name name = entry->item.get()->name28;
-        Item0087aab0 *found = 0;
-        for (unsigned i = 0; i < items->count; ++i) {
-            if (items->at(i)->name28 == name) {
-                found = items->at(i);
+    if (entry->item.get()->keyName.index != 0) {
+        const Array01343a80<Ref00503fb0<Object016cc308>> &items =
+            D_57c9390->menuManager->setting()->uiPartsInfoParams;
+        const Name name = entry->item.get()->keyName;
+        Object016cc308 *found = 0;
+        for (unsigned i = 0; i < items.size(); ++i) {
+            if (items.at(i).get()->keyName == name) {
+                found = items.at(i).get();
                 break;
             }
         }
-        entry->item = Ref00503fb0<Item0087aab0>(found);
+        entry->item = Ref00503fb0<Object016cc308>(found);
     }
-    Vec2 position = entry->item.get()->position38;
+    Vec2 position = entry->item.get()->initPos;
     FUN_0087a660(entry, &position);
 }

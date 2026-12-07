@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object01372e50.h"
 #include "tlg_game_characteranimationext.h"
 
 /* derived names: FUN_008a4490 (0x3e57 bytes) builds seventeen names from
@@ -11,28 +12,16 @@
  * 0x8adb90, 0x8adc10, 0x8adc60, 0x8adce0, 0x8add30, registered with
  * __cxa_atexit in that order, the guard 8 bytes below each list as
  * cookbook 1194). */
-struct Item008a4490 { /* derived name */
-    u8 unknown0[0x28];
-    unsigned id; /* +0x28 */
-};
-
-/* an entry of the menu's list: 0x30 bytes, its item at +0x8 and the node
- * that holds its label at +0x20 */
-struct Entry008a4490 { /* derived name */
-    u8 unknown0[8];
-    Item008a4490 *item; /* +0x8 */
-    u8 unknown10[0x10];
-    Object016b85e0 *node; /* +0x20 */
-    u8 unknown28[8];
-
-    void setText(Name text) /* derived name */
-    {
-        if (node) {
-            if (Component00503fb0 *label = node->component(D_57db090))
-                static_cast<CharacterAnimationExt *>(label)->userdata = text;
-        }
+/* derived name: the entry's text set: its panel's CharacterAnimationExt
+ * takes it as its userdata (the menu's entries are Object016cc378s,
+ * tlg_game_object01372e50.h) */
+inline void setText(Object016cc378 *entry, Name text)
+{
+    if (Object016b85e0 *panel = entry->panel.get()) {
+        if (Component00503fb0 *label = panel->component(D_57db090))
+            static_cast<CharacterAnimationExt *>(label)->userdata = text;
     }
-};
+}
 
 /* the member at +0x178 of the object FUN_008a4490 is given: the step at +0
  * and +4, the entries at +0x10 and their count at +0x18 */
@@ -40,18 +29,18 @@ struct Menu008a4490 { /* derived name */
     int step;         /* +0x0, derived name */
     int nextStep;     /* +0x4, derived name */
     u8 unknown8[8];
-    Entry008a4490 *entries; /* +0x10 */
-    unsigned entryCount;    /* +0x18 */
+    Object016cc378 *entries; /* +0x10 */
+    unsigned entryCount;     /* +0x18 */
 
     int indexOf(unsigned id) const /* derived name */
     {
         for (unsigned i = 0; i < entryCount; i++)
-            if (entries[i].item->id == id)
+            if (entries[i].item.get()->keyName.index == id)
                 return i;
         return -1;
     }
 
-    Entry008a4490 *entry(int i) /* derived name */
+    Object016cc378 *entry(int i) /* derived name */
     {
         return i < 0 ? 0 : &entries[i];
     }
@@ -117,14 +106,14 @@ void FUN_008a4490(Owner008a4490 *self, int unknown) /* derived name */
     /* the closure at rbp-0x50: the entry whose item is named `id` shows
      * `text` */
     auto setText = [&menu](Name id, Name text) {
-        menu->entry(menu->indexOf(id.index))->setText(text);
+        ::setText(menu->entry(menu->indexOf(id.index)), text);
     };
     // NONMATCHING: 0x8addb0 and 0x8ae210 (484 bytes each) are the two
     // closures below, each called twice with the closure above (the
     // reference they capture handed over itself: `lea rdi, [rbp-0x50]`,
     // then two loads to the menu). The base inlines setText and the entry's
     // setter into them and keeps the two out of line; this build keeps
-    // Entry008a4490::setText out of line at the unit stage (four callers,
+    // the entry's setText out of line at the unit stage (four callers,
     // its cost over the threshold with ::isKindOf a call) and inlines the
     // closures into this function, so neither has a symbol to compare. The
     // same question is FUN_008ab9e0's in func_0088b4e0.cpp (the base's find

@@ -1,5 +1,5 @@
 /* src/include/tlg_game_record01372af0.h: the records FUN_01372af0,
- * FUN_01372c50 and FUN_01372d20 reset and their polymorphic 48-byte elements, members of
+ * FUN_01372c50 and FUN_01372d20 reset, whose arrays hold menu entries (Object016cc378), members of
  * Object016af2d8 (+0xe0 and +0x110) and of the classes FUN_00881ef0 and
  * FUN_00882c10 work on (game region; docs/TARGETS.md). Every name here is
  * derived. */
@@ -10,23 +10,12 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-
-/* derived names: the 48-byte elements of the array at +0x18 below, each
- * destroyed through its vtable's slot 0 (`call [rax]`); nothing else of
- * them is traced */
-class Element01372af0 /* derived name */
-{
-  public:
-    virtual ~Element01372af0();
-
-  private:
-    u8 unknown8[0x28];
-};
+#include "tlg_game_object01372e50.h"
 
 /* derived names: a record that FUN_00881ef0, FUN_00882c10 and the
  * constructor of Object016af2d8 empty through FUN_01372af0: a pointer and
  * two ints, a counted reference another thread may replace at +0x10 and an
- * array of polymorphic elements at +0x18. Their meaning is not traced. */
+ * array of entries at +0x18. Their meaning is not traced. */
 struct Record01372af0 /* derived name */
 {
     /* made empty, then reset (0x87fe50: the reference and the array's
@@ -46,18 +35,7 @@ struct Record01372af0 /* derived name */
     int unknownC;                             /* +0xc */
     AtomicRef0045c470<Object016b9108> held10; /* +0x10 */
     /* +0x18: its lock word at +0x2c made free by the maker (0x87fe9f) */
-    Array01343a80<Element01372af0> elements;
-};
-
-/* derived names: a 48-byte element with a virtual destructor (slot 0, called
- * for each element: `call qword ptr [rax]`); not traced further */
-class Element01372c50 /* derived name */
-{
-  public:
-    virtual ~Element01372c50();
-
-  private:
-    u8 unknown8[0x28];
+    Array01343a80<Object016cc378> elements;
 };
 
 /* derived names: FUN_01372c50 resets a record that FUN_0087fe50,
@@ -85,7 +63,7 @@ struct Record01372c50 { /* derived name */
     void *unknown18[4]; /* +0x18 */
     /* +0x38, +0x50: their lock words at +0x4c and +0x64 made free by the
      * maker (0x87ffe6, 0x880032) */
-    Array01343a80<Element01372c50> elements;
+    Array01343a80<Object016cc378> elements;
     Array01343a80<Ref00503fb0<Object016b9108>> references;
 };
 

@@ -80,7 +80,14 @@ struct Component00469b70 : Component00503fb0 { /* derived name */
     Record00469b70 *unknown390; /* +0x390 */
     u8 unknown398[0x47c - 0x398];
     int unknown47c; /* +0x47c: the soldiers FUN_00ab0250 lists have it 0 (0xab058e) */
-    u8 unknown480[0xa78 - 0x480];
+    u8 unknown480[0x4];
+    /* +0x484: set once FUN_0046eed0 has chosen the point at +0xa5c */
+    bool pointChosen; /* derived name */
+    u8 unknown485[0xa5c - 0x485];
+    /* +0xa5c: which of the condor's eight points (D_57d54f0) is nearest the
+     * node, -1 for none (FUN_0046eed0) */
+    int nearestPoint; /* derived name */
+    u8 unknowna60[0xa78 - 0xa60];
     Name holderName; /* +0xa78 */
 };
 

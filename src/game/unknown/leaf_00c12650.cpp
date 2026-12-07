@@ -2,25 +2,7 @@
 #include <float.h>
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
-
-/* derived names: a key of a track: its frame at +0x2c, its name at +0x34
- * ("tm_0" to "tm_7" mark the eight times) */
-struct Key00c12650 { /* derived name */
-    u8 unknown0[0x2c];
-    unsigned frame; /* +0x2c */
-    u8 unknown30[4];
-    Name name; /* +0x34 */
-};
-
-/* derived names: FUN_00586470's track: its lock at +0x50 and its keys at
- * +0x70 (the count at +0x78) */
-struct Track00c12650 { /* derived name */
-    u8 unknown0[0x50];
-    ReadLock01331c10 lock; /* +0x50 */
-    u8 unknown54[0x1c];
-    Key00c12650 **keys; /* +0x70 */
-    unsigned keyCount;  /* +0x78 */
-};
+#include "tlg_game_track00c12650.h"
 
 /* derived names: the object at +0x108 of FUN_00586470's object: three
  * marks (+0x0, +0x4, +0x8) and the share of the way from each to the next
@@ -54,13 +36,13 @@ int FUN_00c12650(const Blend00c12650 *blend, Track00c12650 *track, float *time0,
                                   FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX};
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
-    Key00c12650 **const end = track->keys + track->keyCount;
-    for (Key00c12650 **k = track->keys; k != end; ++k) {
-        Key00c12650 *key = *k;
-        const unsigned tag = *reinterpret_cast<const unsigned *>(key->name.string());
+    Object016b7c98 **const end = track->keys + track->keyCount;
+    for (Object016b7c98 **k = track->keys; k != end; ++k) {
+        Object016b7c98 *key = *k;
+        const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8)
-            times[mark] = key->frame * (1.0f / 30.0f);
+            times[mark] = key->startFrame * (1.0f / 30.0f);
     }
     __sync_fetch_and_sub(&lock->count, 1);
     if (time0)
@@ -94,13 +76,13 @@ int FUN_00c127a0(Blend00c12650 *blend, Track00c12650 *track, const float *time,
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
     int count = 0;
-    Key00c12650 **const end = track->keys + track->keyCount;
-    for (Key00c12650 **k = track->keys; k != end; ++k) {
-        Key00c12650 *key = *k;
-        const unsigned tag = *reinterpret_cast<const unsigned *>(key->name.string());
+    Object016b7c98 **const end = track->keys + track->keyCount;
+    for (Object016b7c98 **k = track->keys; k != end; ++k) {
+        Object016b7c98 *key = *k;
+        const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8) {
-            times[mark] = key->frame * (1.0f / 30.0f);
+            times[mark] = key->startFrame * (1.0f / 30.0f);
             ++count;
         }
     }

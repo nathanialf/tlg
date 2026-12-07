@@ -105,6 +105,17 @@ struct alignas(16) Float4A { /* derived name */
     {
         return (&x)[index];
     }
+
+    /* the four floats as plain data: the same lanes without the vector's
+     * alignment. A reader that takes an aligned vector as four floats copies
+     * it with an unaligned move: a joint's +0x120 at 0x4d1be6 and 0x757fd1,
+     * its +0x140 at 0xd1084b, a bone's +0x240 and +0x250 at 0xd49975 and
+     * 0xd49982 (`vmovups`). The one cast between the two layouts lives here:
+     * both are four floats in order, only the alignment differs. */
+    operator const Float4Data &() const
+    {
+        return *reinterpret_cast<const Float4Data *>(this);
+    }
 };
 
 /* derived name: the x axis, defined with the points (float4_points.cpp):

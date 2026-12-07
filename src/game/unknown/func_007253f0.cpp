@@ -73,7 +73,7 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
     angle = angle < 0.0f ? 0.0f : (angle < 180.0f ? angle : 180.0f);
     Object00206a90 back;
     FUN_00206950(&back, axis.x, axis.y, axis.z, angle);
-    *out = Float4(reinterpret_cast<const Float4Data &>(back.rotation));
+    *out = Float4(back.rotation);
 }
 
 /* derived names: the segment from `from` to `to` drawn with each end pulled

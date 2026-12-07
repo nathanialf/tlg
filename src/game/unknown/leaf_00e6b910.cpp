@@ -66,7 +66,7 @@ int FUN_00e6b910(lua_State *state) /* derived name */
     if (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080)) {
         if (local && node->isKindOf(D_5947380)) {
             Rows0134b9f0 axes;
-            FUN_0134b9f0(&axes, reinterpret_cast<const Float4Data &>(node->rotation));
+            FUN_0134b9f0(&axes, node->rotation);
             moveBy(node, axes.rows[0].x * x + axes.rows[1].x * y + axes.rows[2].x * z,
                    axes.rows[0].y * x + axes.rows[1].y * y + axes.rows[2].y * z,
                    axes.rows[0].z * x + axes.rows[1].z * y + axes.rows[2].z * z);

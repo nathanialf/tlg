@@ -3,6 +3,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object01372e50.h"
+#include "tlg_game_characteranimationext.h"
 #include "tlg_libc.h"
 #include <functional>
 
@@ -28,74 +30,44 @@
  * other members are not traced. */
 void FUN_0088b2b0(const char *name); /* derived name: plays the named sound */
 
-struct Class008ab9e0 { /* derived name: a class record, its parent at +0 */
-    const Class008ab9e0 *parent;
-};
-
-extern const Class008ab9e0 *D_57db090; /* derived name: the class of a text widget */
-
-struct Widget008ab9e0 { /* derived name */
-    u8 unknown0[0x18];
-    const Class008ab9e0 *type; /* +0x18 */
-    u8 unknown20[0x68];
-    Name text; /* +0x88 */
-
-    bool isKindOf(const Class008ab9e0 *of) const
-    {
-        const Class008ab9e0 *c = type;
-        while (c != of) {
-            c = c->parent;
-            if (!c)
-                return false;
-        }
-        return true;
+/* derived name: whether the type is `of` or derives from it, the parents
+ * walked here (the unit's own walk, not ::isKindOf: see FUN_008ab9e0) */
+inline bool isTypeOf(const Type00503fb0 *type, const Type00503fb0 *of)
+{
+    const Type00503fb0 *c = type;
+    while (c != of) {
+        c = c->parent;
+        if (!c)
+            return false;
     }
-};
+    return true;
+}
 
-/* the item's widgets, read under the lock at +0x30 */
-struct Panel008ab9e0 { /* derived name */
-    u8 unknown0[0x30];
-    ReadLock01331c10 readers; /* +0x30, derived name */
-    u8 unknown34[0x24];
-    Widget008ab9e0 **widgets; /* +0x58, derived name */
-    unsigned widgetCount;     /* +0x60, derived name */
-
-    Widget008ab9e0 *find(const Class008ab9e0 *kind)
-    {
-        FUN_01331c10(&readers);
-        Widget008ab9e0 *found = 0;
-        for (int i = 0; i < widgetCount; i++) {
-            if (widgets[i]->isKindOf(kind)) {
-                found = widgets[i];
-                break;
-            }
-        }
-        __sync_fetch_and_sub(&readers.count, 1);
-        return found;
-    }
-};
-
-struct Item008ab9e0 { /* derived name */
-    u8 unknown0[0x28];
-    unsigned id; /* +0x28 */
-};
-
-/* an entry of the list at +0x148: 0x30 bytes */
-struct Entry008ab9e0 { /* derived name */
-    u8 unknown0[8];
-    Item008ab9e0 *item; /* +0x8 */
-    u8 unknown10[0x10];
-    Panel008ab9e0 *panel; /* +0x20 */
-    u8 unknown28[8];
-
-    void setText(Name text)
-    {
-        if (panel) {
-            if (Widget008ab9e0 *widget = panel->find(D_57db090))
-                widget->text = text;
+/* derived name: the panel's first component of the type `kind` points to
+ * or one derived from it, read under the panel's reader lock */
+inline Component00503fb0 *findComponent(Object016b85e0 *panel, const Type00503fb0 *kind)
+{
+    FUN_01331c10(&panel->readers);
+    Component00503fb0 *found = 0;
+    for (int i = 0; i < panel->componentCount; i++) {
+        if (isTypeOf(panel->components[i]->type, kind)) {
+            found = panel->components[i];
+            break;
         }
     }
-};
+    __sync_fetch_and_sub(&panel->readers.count, 1);
+    return found;
+}
+
+/* the entry's text set: its panel's CharacterAnimationExt takes it as its
+ * userdata */
+inline void setEntryText(Object016cc378 *entry, Name text)
+{
+    if (Object016b85e0 *panel = entry->panel.get()) {
+        if (Component00503fb0 *widget = findComponent(panel, D_57db090))
+            static_cast<CharacterAnimationExt *>(widget)->userdata = text;
+    }
+}
 
 struct Owner0088b4e0 { /* derived name */
     u8 unknown0[0x110];
@@ -107,18 +79,18 @@ struct Owner0088b4e0 { /* derived name */
     u8 unknown138[8];
     int unknown140; /* +0x140, a choice of two */
     u8 unknown144[4];
-    Entry008ab9e0 *entries; /* +0x148, derived name */
-    unsigned entryCount;    /* +0x150, derived name */
+    Object016cc378 *entries; /* +0x148, derived name */
+    unsigned entryCount;     /* +0x150, derived name */
 
     int indexOf(unsigned id) const
     {
         for (unsigned i = 0; i < entryCount; i++)
-            if (entries[i].item->id == id)
+            if (entries[i].item.get()->keyName.index == id)
                 return i;
         return -1;
     }
 
-    Entry008ab9e0 *entry(int i)
+    Object016cc378 *entry(int i)
     {
         return i < 0 ? 0 : &entries[i];
     }
@@ -151,11 +123,11 @@ extern Object057c9390 *D_57c9390;
 // the widgets signed under an unsigned counter (`movsxd rsi, ecx`, componentAt's form) and walks the type
 // in the link's rotation (the type compared before the loop, isKindOf inlined by the link from
 // func_00503fb0.cpp); with that form (::isKindOf a call in the unit) setText is no longer inlined here
-// and this function is inlined into the SetText closure, which the base calls out of line. Lead: the
-// widget is a component of the type D_57db090 holds (Name at +0x88, where tlg_game_node.h has `kind`).
+// and this function is inlined into the SetText closure, which the base calls out of line. The
+// widget is the panel's CharacterAnimationExt (its userdata at +0x88), the walk findComponent's.
 void FUN_008ab9e0(Owner0088b4e0 *self, unsigned id, const Name &text) /* derived name */
 {
-    self->entry(self->indexOf(id))->setText(text);
+    setEntryText(self->entry(self->indexOf(id)), text);
 }
 
 /* the list builder the first callbacks go to: the base calls it through a
@@ -198,12 +170,8 @@ struct SetText008ac030 { /* derived name */
     }
 };
 
-struct Vec2 { /* derived name: an entry's position */
-    float x, y;
-};
-
-void FUN_0087acf0(Vec2 *position, const Entry008ab9e0 *entry); /* derived name */
-void FUN_0087a660(Entry008ab9e0 *entry, const Vec2 *position); /* derived name */
+void FUN_0087acf0(Vec2 *position, const Object016cc378 *entry); /* derived name */
+void FUN_0087a660(Object016cc378 *entry, const Vec2 *position); /* derived name */
 
 /* the child FUN_00c57870 finds in the panel, as this unit reads it: its
  * bounds at +0x150 and +0x160 */
@@ -238,17 +206,17 @@ void FUN_008acb00(Show008acb00 *closure, const Name *labels, Name a, Name b, /* 
     (*closure->setText)(a, D_581e80c);
     (*closure->setText)(b, D_581e80c);
     Owner0088b4e0 *owner = *closure->owner;
-    Entry008ab9e0 *selected = owner->entry(owner->indexOf(labels[choice].index));
-    Entry008ab9e0 *first = owner->entry(owner->indexOf(a.index));
-    Entry008ab9e0 *second = owner->entry(owner->indexOf(b.index));
+    Object016cc378 *selected = owner->entry(owner->indexOf(labels[choice].index));
+    Object016cc378 *first = owner->entry(owner->indexOf(a.index));
+    Object016cc378 *second = owner->entry(owner->indexOf(b.index));
     Vec2 position;
     FUN_0087acf0(&position, selected);
     float gap = 12.0f;
-    if (selected->panel) {
+    if (selected->panel.get()) {
         /* the panel is a scene node (tlg_game_object016b85e0.h) and the record
          * one of its children; this unit keeps its own view of both */
         if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
-                FUN_00c57870(reinterpret_cast<Object016b85e0 *>(selected->panel), D_59453d0, 0)))
+                FUN_00c57870(selected->panel.get(), D_59453d0, 0)))
             gap = (record->unknown160 - record->unknown150) * 500.0f + 12.0f;
     }
     if (*closure->raised)
@@ -321,15 +289,14 @@ extern const Type00503fb0 *D_581b040; /* derived name: the component's type */
  * (null when it was not), so both misses reach the panel's release through
  * one null test (0x8ad056); equal in a module with func_00503fb0.cpp, which
  * defines the isKindOf the search inlines */
-void FUN_008ace60(Entry008ab9e0 *entries, unsigned id, /* derived name */
+void FUN_008ace60(Object016cc378 *entries, unsigned id, /* derived name */
                   AtomicRef0045c470<Object016b9108> value)
 {
     unsigned i = 0;
-    while (entries[i].item->id != id)
+    while (entries[i].item.get()->keyName.index != id)
         ++i;
     const int index = i;
-    AtomicRef0045c470<Object016b85e0> panel(
-        reinterpret_cast<Object016b85e0 *>(entries[index].panel));
+    AtomicRef0045c470<Object016b85e0> panel(entries[index].panel.get());
     Source008ace60 *source = reinterpret_cast<Source008ace60 *>(panel.get()->component(D_581b040));
     AtomicRef0045c470<Held008ace60> holder(source ? source->held58.get() : 0);
     if (holder.get())

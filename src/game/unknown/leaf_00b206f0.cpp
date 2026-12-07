@@ -23,10 +23,12 @@ static inline unsigned powerOfTwoAtLeast(unsigned v) /* derived name */
  * sizes, the caustics made when they are on and either reference is empty;
  * an existing simulation brought up to date (rebuilt when a size changed),
  * else one made and, with cells, set up; active when it is ready */
-// NONMATCHING: in a mini with leaf_0139e0d0.cpp (currentHeapIndex) 120/147, 665 bytes for 665: the
-// width's conversion is scheduled after the size compares (rax for rdi), and the simulation's zero
-// stores keep the members' order where the base stores +0x150 first and +0x1c0, +0x248 and +0x268
-// before the buffers
+// NONMATCHING: in a mini with leaf_0139e0d0.cpp (currentHeapIndex) 124/147, 665 bytes for 665: the
+// width converted before the size compares as the base (round 1614C); left: the height's copy for its
+// conversion (`mov edi, edx`) scheduled after the compares into eax, and the simulation's zero stores
+// in the members' order where the base stores +0x150 first, then the references, +0x158, +0x1c0, +0x248
+// and +0x268, then the buffers (MemCpyOpt's memsets made at the scan's end: the references' stores in
+// the scan's block in the base, a memset of their own in place here)
 int Object016b54b8::slot10()
 {
     if (unknown50)
@@ -37,8 +39,9 @@ int Object016b54b8::slot10()
     const float rows = std::max(tessellation[1], 4.0f);
     const unsigned width = powerOfTwoAtLeast((unsigned)columns - 1);
     const unsigned height = powerOfTwoAtLeast((unsigned)rows - 1);
+    const float columnsUsed = (float)width;
     const bool resized = width != oldWidth || height != oldHeight;
-    tessellation[0] = (float)width;
+    tessellation[0] = columnsUsed;
     tessellation[1] = (float)height;
     unknown54 = width;
     unknown58 = height;

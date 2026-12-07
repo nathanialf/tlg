@@ -10,6 +10,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object01372e50.h"
 #include "tlg_game_object016c81c0.h"
+#include "tlg_game_object016cc340.h"
 #include "tlg_game_record01372af0.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_game_object016bdb18.h"
@@ -60,9 +61,9 @@ struct Elements0087fe50 /* derived name */
         elements.clear();
     }
 
-    void *unknown0;                          /* +0x0 */
-    void *unknown8;                          /* +0x8 */
-    Array01343a80<Element01372af0> elements; /* +0x10 */
+    void *unknown0;                         /* +0x0 */
+    void *unknown8;                         /* +0x8 */
+    Array01343a80<Object016cc378> elements; /* +0x10 */
 };
 
 /* derived names: the class whose vtable is at 0x16af2d8
@@ -102,6 +103,17 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
      * case and, when asked, the case's member reset */
     friend void FUN_00882c10(Object016af2d8 *self, int mode, bool reset);
 
+    /* derived name: slot 18 (leaf_00882f30.cpp): the entries of the state's
+     * case placed again */
+    friend void FUN_00882f30(Object016af2d8 *self);
+
+    /* derived name: the menu's setting object (+0x238, registered
+     * "MenuManagerSetting") */
+    Object016cc340 *setting() const
+    {
+        return MenuManagerSetting.get();
+    }
+
   private:
     int forceDisableTriDock;  /* +0x98 */
     int unknown9c;            /* +0x9c */
@@ -133,7 +145,7 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
      * and 1 from the constructor) */
     Color00c8abb0 colorSprayDebugColor;
     bool unknown230;                                /* +0x230 */
-    Ref00503fb0<Object016b9108> MenuManagerSetting; /* +0x238 */
+    Ref00503fb0<Object016cc340> MenuManagerSetting; /* +0x238 */
     int firstPowerOnGame;                           /* +0x240: 1 from the constructor */
     int guideProgressNumber;                        /* +0x244 */
     int unknown248;                                 /* +0x248 */

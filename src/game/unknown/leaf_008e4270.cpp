@@ -16,27 +16,25 @@ Object016b0408::~Object016b0408()
  * the third's), the fourth after them */
 Object016b0408::Object016b0408(const Name &name) : Object016b9108(name)
 {
-    unknown30 = 0;
-    unknown34 = 0;
-    unknown38 = 0;
-    unknown3c = 0;
-    unknown40 = 0;
-    unknown44 = 0;
-    unknown48 = 0;
-    unknown4c = 0;
-    elements50.resize(4);
-    elements68.resize(4);
-    values80.resize(4);
-    values98.resize(4);
+    rigidBodyA = 0;
+    rigidBodyB = 0;
+    attributeA = 0;
+    attributeB = 0;
+    isNewManifold = 0;
+    numContacts = 0;
+    contactPoints.resize(4);
+    contactNormals.resize(4);
+    overlap.resize(4);
+    impulses.resize(4);
     for (unsigned i = 0; i < 4; ++i) {
-        elements50[i].unknown0 = 0;
-        elements68[i].unknown0 = 0;
-        elements50[i].unknown4 = 0;
-        elements68[i].unknown4 = 0;
-        elements50[i].unknown8 = 0;
-        elements68[i].unknown8 = 0;
-        values80[i] = 0;
+        contactPoints[i].x = 0;
+        contactNormals[i].x = 0;
+        contactPoints[i].y = 0;
+        contactNormals[i].y = 0;
+        contactPoints[i].z = 0;
+        contactNormals[i].z = 0;
+        overlap[i] = 0;
     }
     for (unsigned i = 0; i < 4; ++i)
-        values98[i] = 0;
+        impulses[i] = 0;
 }

@@ -79,7 +79,7 @@ inline void makeWPositiveRecord(Vec4 &q) /* derived name */
  * rotation (FUN_010c25d0, FUN_013eb0a0 and their copies) */
 inline void makeWPositive(Float4A &q) /* derived name */
 {
-    const Float4Data &value = reinterpret_cast<const Float4Data &>(q);
+    const Float4Data &value = q;
     const Float4Data v = {value.x, value.y, value.z, value.w};
     const float w = v.w;
     bool below[4];

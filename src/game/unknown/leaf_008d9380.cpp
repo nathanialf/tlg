@@ -36,7 +36,8 @@ int FUN_008d9380(unsigned child, unsigned parent, int mode) /* derived name */
     Object016b85e0 *newParent = namedNode(parent);
     if (!node || !newParent)
         return 0;
-    Float4A saved = reinterpret_cast<const Float4Data &>(node->worldScale);
+    const Float4Data &scale = node->worldScale;
+    Float4A saved = scale;
     Float4A one(1.0f, 1.0f, 1.0f, 1.0f);
     FUN_00c581c0(node, &one);
     Matrix0082abe0 transform;

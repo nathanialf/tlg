@@ -5,8 +5,7 @@
  * (tlg_game_object0134a810.h) */
 Object0134a810::Object0134a810(const Float4A &first, const Float4A &second, void *pointer)
     : Request00912740(1), unknown10(first), unknown20(second), unknown30(pointer), unknown38(0),
-      unknown3c(0), unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0),
-      unknown80(0)
+      unknown3c(0), unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0), areaId(0)
 {
     vectors.clear(8);
 }

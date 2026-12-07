@@ -57,7 +57,7 @@ void FUN_005a8050(Pose005a8050 *poses, const Skeleton005a8050 *skeleton, int ind
         FUN_013439c0(&product, &from.rotation, &pose.rotation);
         pose.rotation = product;
         Rows0134b9f0 m;
-        FUN_0134b9f0(&m, reinterpret_cast<const Float4Data &>(from.rotation));
+        FUN_0134b9f0(&m, from.rotation);
         const float tx = from.position.x + m.rows[3].x;
         const float ty = from.position.y + m.rows[3].y;
         const float tz = from.position.z + m.rows[3].z;

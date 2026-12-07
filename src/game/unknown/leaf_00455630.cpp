@@ -67,5 +67,5 @@ void FUN_00455630(Float4 *point, Soldier00455630 *soldier)
         else
             soldier->point5b0 = FUN_0043c530(soldier, 0);
     }
-    *point = reinterpret_cast<const Float4Data &>(soldier->point5b0);
+    *point = soldier->point5b0;
 }

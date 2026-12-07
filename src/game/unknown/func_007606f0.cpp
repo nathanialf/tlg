@@ -29,7 +29,7 @@ static inline void divideLanes(Float4Data &out, const Float4Data &value, const b
                                float by)
 {
     const Float4A divisor(by, by, by, by);
-    const Float4Data &lanes = reinterpret_cast<const Float4Data &>(divisor);
+    const Float4Data &lanes = divisor;
     const Float4Data &one = reinterpret_cast<const Float4Data &>(VECTOR_ONE);
     for (int k = 0; k < 4; ++k)
         (&out.x)[k] = (&value.x)[k] / (&(flags[k] ? one : lanes).x)[k];

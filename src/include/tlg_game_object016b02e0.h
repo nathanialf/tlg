@@ -14,6 +14,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c81c0.h"
 
+class Object016b0408; /* tlg_game_object016b0408.h: "MissionImpulse" */
+
 /* derived names: an entry of the log at +0x1d0 of Object016b02e0
  * ("ClearEGLog" hands each to FUN_008d9110), a counted object (the
  * destructor drops each reference, `cmp dword [r+8], 0xdeadc0de`); not
@@ -34,15 +36,32 @@ class Item016b02e0_1b0 : public Object016b9108 /* derived name */
 {
 };
 
+/* derived names: one contact of an impulse's record below, 0x1c bytes:
+ * the point, the normal and the overlap ("GetImpulse" copies each into the
+ * MissionImpulse's contact_points, contact_normals and overlap) */
+struct Contact016b02e0_b0 { /* derived name */
+    float point[3];         /* +0x0 */
+    float normal[3];        /* +0xc */
+    float overlap;          /* +0x18 */
+};
+
 /* derived names: an element of the array at +0xb0 of Object016b02e0, 0xa8
- * bytes (`imul r13, rbx, 0xa8`): its pair of references at +0x8
- * (Object01367090's destructor, called) and its names at +0x4 and +0x0
- * released by the destructor, in that order; the rest is not traced */
-struct Entry016b02e0_b0 { /* derived name */
-    Name name0;           /* +0x0 */
-    Name name4;           /* +0x4 */
-    Object01367090 pair8; /* +0x8 */
-    u8 unknown18[0x90];
+ * bytes (`imul r13, rbx, 0xa8`): an impulse's record between two bodies,
+ * its pair of references at +0x8 (Object01367090's destructor, called),
+ * each to a component whose node's RigidBodyExt "GetImpulse"
+ * (FUN_008d3550) hands out, and its names at +0x4 and +0x0 released by the
+ * destructor, in that order; the fields from +0x18 are the ones GetImpulse
+ * copies into the MissionImpulse, in its order */
+struct Entry016b02e0_b0 {           /* derived name */
+    Name name0;                     /* +0x0 */
+    Name name4;                     /* +0x4 */
+    Object01367090 pair8;           /* +0x8 */
+    int attributeA;                 /* +0x18 */
+    int attributeB;                 /* +0x1c */
+    int unknown20;                  /* +0x20: zero for a new manifold */
+    Contact016b02e0_b0 contacts[4]; /* +0x24 */
+    unsigned numContacts;           /* +0x94 */
+    float impulses[4];              /* +0x98 */
 };
 
 /* derived names: an element of the array at +0x250 of Object016b02e0, 16
@@ -148,7 +167,9 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
 
     Ref00503fb0<Object016b9108> reference98; /* +0x98 */
     Ref00503fb0<Object016b9108> referencea0; /* +0xa0 */
-    u8 unknowna8[0x8];
+    /* +0xa8: the MissionImpulse "GetImpulse" fills (FUN_008d3550); not
+     * made by the constructor (null) */
+    Object016b0408 *impulse;
     Array05943280<Entry016b02e0_b0> entriesb0; /* +0xb0 */
     Array05943280<List> handedOut;             /* +0xc8: every list handed out (FUN_008e08e0) */
     unsigned current;                          /* +0xe0 */

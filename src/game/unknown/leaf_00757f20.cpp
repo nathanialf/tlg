@@ -25,14 +25,16 @@ static inline ConstraintPivot *castPivot(ConstraintData *data) /* derived name *
 // NONMATCHING: 55/110, 385 bytes against 363, in a mini with func_00503fb0.cpp (round 1590B: the pivot's cast
 // its own inline function, cookbook 16862: the walk's "not found" byte, `mov dl, 1`, and the `cmovne` after it
 // are the base's; 32/107 at 382 before; isKindOf and the component search are the link's inlines, so
-// single-unit is no measure): the void and out pointer are the base's (no `mov rax, r15`); left: the component
+// single-unit is no measure; round 1619D: the place is plain floats and the node's point (+0x120) is
+// copied into it through Float4A's conversion, one `vmovups` load and store as at 0x757fd1, with no
+// cast): the void and out pointer are the base's (no `mov rax, r15`); left: the component
 // search's registers (ecx/esi for the base's edx/ecx), the data's load after the slot's target, the slot's point copied as four dword moves where the base loads it with one `vmovups` and stores the chosen vector
 // once (`vmovaps` for the origin), and the final adds' operands the other way round
-void FUN_00757f20(Float4 *place, Object016b85e0 *node, unsigned slot) /* derived name */
+void FUN_00757f20(Float4Data *place, Object016b85e0 *node, unsigned slot) /* derived name */
 {
     Constraint *constraint = static_cast<Constraint *>(node->component(D_5945c18));
     if (!constraint) {
-        *place = reinterpret_cast<const Float4 &>(node->unknown120);
+        *place = node->unknown120;
         return;
     }
     ConstraintTargetExt *target = constraint->targets[slot];
@@ -42,6 +44,7 @@ void FUN_00757f20(Float4 *place, Object016b85e0 *node, unsigned slot) /* derived
                                 : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     Float4A turned;
     FUN_01343bb0(&turned, point, holder->unknown140);
-    *place = Float4(turned.x + holder->unknown120.x, turned.y + holder->unknown120.y,
-                    turned.z + holder->unknown120.z, turned.w);
+    const Float4Data moved = {turned.x + holder->unknown120.x, turned.y + holder->unknown120.y,
+                              turned.z + holder->unknown120.z, turned.w};
+    *place = moved;
 }

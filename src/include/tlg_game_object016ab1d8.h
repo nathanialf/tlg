@@ -309,7 +309,7 @@ struct PathPose0051e210 { /* derived name */
     float unknown10;
     int unknown14;
     PathVector0051e210 position;
-    Float4 direction;
+    Float4A direction; /* read aligned by FUN_00378ab0 (`vmovaps xmm0, [rax]` after the phi) */
 };
 
 /* derived name: the pose at `offset` along `point` (0x2e6 bytes, not
