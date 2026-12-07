@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_game_memory.h"
+#include "tlg_libc.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_settings05a8e0e0.h"
 #include "tlg_sndx_slot.h"
@@ -370,11 +371,10 @@ int FUN_00f00860(Object00f00860 *object) /* derived name */
  * its blocks given back to their pools, and the stream moved onto the
  * runtime's ring of streams under that ring's lock. Nothing without a
  * stream. */
-// NONMATCHING: 601 bytes for 601, 141/157, two scheduling classes. (1) The base stores +0x20
-// after the 32-byte zero of +0x80 to +0x9f, the build before it (either source order: MemCpyOpt
-// merges the four stores into a memset put where its scan stops, past the +0x20 store; a store
-// the scan cannot take, or a memset of its own in the source, would keep the order; not
-// compiled). (2) The ring's address: the base forms `lea rax, [rcx+0x70]` before the unlink's
+// NONMATCHING: 601 bytes for 601, 145/157 (round 1486S: the 32-byte zero of +0x80 to +0x9f a
+// memset of its own ahead of the +0x20 store, as the base orders them: MemCpyOpt leaves a range
+// of one memset in place; the four stores merged by its scan went where the scan stopped, past
+// +0x20). Left: the ring's address: the base forms `lea rax, [rcx+0x70]` before the unlink's
 // test (the ring's address taken before ringRemove), the build after it.
 void FUN_00f00600(Object00f00860 *object) /* derived name */
 {
@@ -403,11 +403,8 @@ void FUN_00f00600(Object00f00860 *object) /* derived name */
     for (unsigned i = 0; i < object->blockCount; ++i)
         FUN_00f004c0(&object->blocks[i]);
     object->blockCount = 0;
+    memset(&object->unknown80, 0, 0x20);
     object->unknown20 = 0;
-    object->unknown80 = 0;
-    object->unknown88 = 0;
-    object->unknown90 = 0;
-    object->limit = 0;
     sndxSpinLock(&D_5a8e0e0->streamLock);
     Settings05a8e0e0 *settings = D_5a8e0e0;
     ringRemove(&object->link);

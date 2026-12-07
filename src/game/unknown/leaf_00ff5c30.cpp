@@ -34,7 +34,7 @@ int FUN_00ff5d30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
 {
     const Float4A *pose = rootPose(self->fade);
     const Float4 found = lookup(target, source->unknown30);
-    Float4Data axis;
-    FUN_01353470(axis, pose[1]);
+    Float4 axis;
+    FUN_01353470(&axis, pose[1]);
     return axis.x * found.x + axis.y * found.y + axis.z * found.z >= -0.5f;
 }

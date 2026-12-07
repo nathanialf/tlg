@@ -14,4 +14,9 @@ class Pool16d3380 : public Pool00007880 /* derived name */
     virtual ~Pool16d3380();
 };
 
+/* FUN_013cbfc0, slot 1, is the deleting destructor the compiler writes here. */
+// NONMATCHING: FUN_013cbfc0, 12/22, size equal (round 1498E, one compile): registers. The base reads the
+// thread's router first and the size word after it (`mov ecx, [rbx+8]` after the `fs` add, `this` the
+// one saved register); freeReferencedObject (tlg_lib_unknown.h) reads the size first, so it lives across
+// the thread-local access's call and takes rbx, `this` r14. The library rows share that helper.
 Pool16d3380::~Pool16d3380() {}

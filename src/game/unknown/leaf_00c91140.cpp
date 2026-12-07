@@ -160,11 +160,59 @@ int nextEntryAt(lua_State *s, int index)
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
-/* derived names: FUN_0134ea50's operation over an array of counted
- * references (-3 to 3; its body not written). FUN_00c8bd40 and FUN_013a6f60
- * call it. */
+/* derived names: FUN_013493e0's operation over an array of counted
+ * references (a jump table of seven at 0x1559904): -3 empties it, -2
+ * removes the first element equal to the reference, -1 the element at the
+ * index, 0 assigns the reference to the element at the index, 1 inserts it
+ * at the index (appended at the count), 2 appends it, 3 appends it unless
+ * an element equals it. An index outside the array changes nothing. The
+ * base inlines every member (no call but the allocator's slots, memmove and
+ * the release's FUN_00c14bc0). FUN_00c8bd40 and FUN_013a6f60 call it. It is
+ * defined in this unit: FUN_00c8bd40 releases its temporary after the call
+ * with no second load of it (0xc8beeb), the reference known only read here
+ * at the unit stage */
+// NONMATCHING: module-only, and its push holds FUN_00b16e40's push out of line (round 1496D). The base
+// inlines push here (no call to 0xb16e40), but this second user of Array05943280::push keeps one shared
+// out-of-line instance in the module: in a mini with func_00503fb0.cpp, func_00c14bc0.cpp, leaf_0138e360.cpp,
+// leaf_00c7aac0.cpp and leaf_00b16e40.cpp, FUN_00b16e40 is a 5-byte jump (base 192 bytes) and this body 106/382,
+// 1311 bytes for 1509 (without leaf_00b16e40.cpp it was 382/382). Round 1500D: with leaf_00b16e40.cpp as push's
+// explicit instantiation and leaf_013907f0.cpp calling it, FUN_00b16e40 is equal at 192 and this body is still
+// 106/382, 1311 bytes (push called). Next lead, not compiled: case 3 as addUnique() (in-class, its own append)
+// instead of contains() and push()
 void FUN_013ab5f0(Object0134f620 *values, const Ref00503fb0<Object016b9108> &value, int operation,
-                  int index);
+                  int index)
+{
+    const int count = values->size();
+    switch (operation) {
+    case -3:
+        values->clear(0);
+        break;
+    case -2: {
+        const int found = values->indexOf(value);
+        if (found >= 0)
+            values->removeAt(found);
+        break;
+    }
+    case -1:
+        if (index >= 0 && index < count)
+            values->removeAt(index);
+        break;
+    case 0:
+        if (index >= 0 && index < count)
+            values->at(index) = value;
+        break;
+    case 1:
+        values->insert(index, value);
+        break;
+    case 2:
+        values->add(value);
+        break;
+    case 3:
+        if (!values->contains(value))
+            values->push(value);
+        break;
+    }
+}
 
 /* derived names: reads the reader's argument into the property's array of
  * counted references (the reader holding the operation and the element): an
@@ -176,11 +224,12 @@ void FUN_013ab5f0(Object0134f620 *values, const Ref00503fb0<Object016b9108> &val
  * is not rotated, the lookup at its head once, 0xc8c049) and the table's
  * type is compared with 5 itself (`cmp eax, 5` before the 9 and 10 test,
  * no scriptKind range check) */
-// NONMATCHING: module-only, one instruction (round 1471D). In a mini with func_00503fb0.cpp, func_00c14bc0.cpp,
-// leaf_0138e360.cpp, leaf_00c7aac0.cpp and leaf_013ab5f0.cpp: 1360 bytes for 1360, every instruction the base's but
+// NONMATCHING: module-only, one instruction (rounds 1471D, 1483D). In a mini with func_00503fb0.cpp,
+// func_00c14bc0.cpp, leaf_0138e360.cpp and leaf_00c7aac0.cpp: 1360 bytes for 1360, every instruction the base's but
 // the release after FUN_013ab5f0, whose dead-mark test reads `[r15+8]` where the base reads `[rbx]` (the address
 // formed before the call; the loop's release after add() has it). FUN_013ab5f0's body must be in the module: with
-// it the release reads no second copy of the temporary (its parameter read only), without it 1377 bytes
+// it the release reads no second copy of the temporary (its parameter read only), without it 1377 bytes. Defining
+// FUN_013ab5f0 in this unit (round 1483D) left the one instruction as it was
 void FUN_00c8bd40(ArgumentReader00c8c290 *reader, Object0134f620 *values)
 {
     Object016b9108 *object =

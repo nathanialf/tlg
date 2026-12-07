@@ -183,6 +183,27 @@ Object016d5760::Object016d5760()
     slot10();
 }
 
+/* slot 6: the current entry's second frame turned from the direction to
+ * its third frame toward the direction to the target's position, then its
+ * third frame the target and its fourth the next (FUN_014622f0's body,
+ * func_011af640.cpp) */
+// NONMATCHING: equal single-unit (114 instructions, 494 bytes); in a mini with func_011af640.cpp,
+// leaf_01401f60.cpp and leaf_013cf1d0.cpp the link inlines FUN_01401f60 (cost 10) and FUN_013cf1d0
+// (cost 165) here and in FUN_014622f0 (662 bytes each), with two written callers and both callees
+// external (round 1497S): FUN_014622f0's open class
+void Object016d5760::FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next)
+{
+    const FrameEntry0108cf60 &entry = entries.at(unknowne8);
+    const Float4 origin = reinterpret_cast<const Float4Data &>(entry.frames[1].unknown0);
+    Float4 from = direction(origin, entry.frames[2].unknown0);
+    Float4 to = direction(origin, target.unknown0);
+    Float4 turn;
+    FUN_01401f60(turn, &from, to);
+    FUN_013cf1d0(reinterpret_cast<Float4A *>(&entries.at(unknowne8).frames[1].unknown10), turn);
+    setFrame(entries.at(unknowne8).frames[2], target);
+    setFrame(entries.at(unknowne8).frames[3], next);
+}
+
 /* derived names: FUN_01078df0, the holder's constructor (made by
  * FUN_01078c90 in a 0x1600-byte block): the two bases, the fields after the
  * part cleared and four factors, the tracks and the frame sets built in

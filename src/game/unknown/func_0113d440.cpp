@@ -249,6 +249,24 @@ void Object016d5cb0::FUN_0141ea00()
         elements[i].reset();
 }
 
+/* slot 3: the frame at `frame` of each of the seven frame sets made the one
+ * between its frames `from` and `to`, the fraction going from start to end in
+ * six equal steps */
+// NONMATCHING: 580 bytes for 556, one compile: the seven calls, the fractions (i * (1/6.0f) folded,
+// start for the first and end for the last) and the vector-by-vector copies are the base's; left
+// is register allocation: the base keeps the hidden pointer's address made again after each call
+// (`lea rdi, [rbp-0x50]`) and the to-frame's offset in r15 throughout, this build holds the
+// address in r14/r15 across the third to sixth calls, so `this` and the offset are spilled
+void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, float end)
+{
+    const float range = end - start;
+    for (int i = 0; i < 7; ++i) {
+        Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
+        setFrame(frames.at(frame),
+                 FUN_00f861d0(frames.at(from), frames.at(to), start + range * (i / 6.0f)));
+    }
+}
+
 /* derived names: FUN_0110cc00, the holder's constructor (made by
  * FUN_01100360): the two bases, the tuning values, the members built in
  * member order, then the flags, the Name from a string and the pointers

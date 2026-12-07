@@ -1,8 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_blend013d43c0.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_object016d3ad0.h"
 #include "tlg_game_name.h"
+#include "tlg_libc.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -241,4 +244,162 @@ void Object016bf7b0::slot4()
     reinterpret_cast<Float4A &>(entries.at(16).unknown20.unknown10) = rotation;
     entries.at(16).unknown40 |= 4;
     unknown6c = 1;
+}
+
+/* derived name: the dot product of two rotations, lane by lane */
+static inline float dot4(const Vec4 &a, const Vec4 &b) /* derived name */
+{
+    float r = 0.0f;
+    for (int k = 0; k < 4; ++k)
+        r += lane(a, k) * lane(b, k);
+    return r;
+}
+
+/* derived name: a rotation made unit length in place, the unit's VECTOR_W
+ * when it is too short to scale */
+static inline void normalize(Vec4 &q) /* derived name */
+{
+    const float lengthSquared = dot4(q, q);
+    if (lengthSquared > 1e-10f) {
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        for (int k = 0; k < 4; ++k)
+            lane(q, k) = lane(q, k) * scale;
+    } else {
+        setLanes(q, VECTOR_W);
+    }
+}
+
+/* derived name: the rotation a weight of the way from one to another along
+ * the straight line, turned to the same half as the first and made unit
+ * length (the unit's VECTOR_W when it is too short to scale) */
+static inline Vec4 nlerp(const Vec4 &from, const Vec4 &to, float weight) /* derived name */
+{
+    Vec4 target;
+    for (int k = 0; k < 4; ++k)
+        lane(target, k) = lane(to, k);
+    if (dot4(to, from) < 0.0f) {
+        for (int k = 0; k < 4; ++k)
+            lane(target, k) = -lane(target, k);
+    }
+    Vec4 r;
+    for (int k = 0; k < 4; ++k)
+        lane(r, k) = lane(from, k) + (lane(target, k) - lane(from, k)) * weight;
+    normalize(r);
+    return r;
+}
+
+/* derived name: the rotation a weight of the way from one to another along
+ * the arc (FUN_00f6ee70's body), by the straight line when they are close */
+static inline Vec4 slerp(const Vec4 &from, const Vec4 &to, float weight) /* derived name */
+{
+    Vec4 target;
+    for (int k = 0; k < 4; ++k)
+        lane(target, k) = lane(to, k);
+    const float d = dot4(to, from);
+    if (d < 0.0f) {
+        for (int k = 0; k < 4; ++k)
+            lane(target, k) = -lane(target, k);
+    }
+    const float cosine = fabsf(d);
+    if (cosine >= 0.95f)
+        return nlerp(from, target, weight);
+    const float angle = acosf(fade013e7030::clamp(cosine, -1.0f, 1.0f));
+    const float sine = sqrtf(1.0f - cosine * cosine);
+    const float a = sinf(angle * (1.0f - weight)) / sine;
+    const float b = sinf(angle * weight) / sine;
+    Vec4 r;
+    for (int k = 0; k < 4; ++k)
+        lane(r, k) = lane(from, k) * a + lane(target, k) * b;
+    return r;
+}
+
+/* derived names: the class whose vtable is at 0x16bf8a0
+ * (config/vtables.derived.base.txt, made by FUN_00f59e00); slot 4 is
+ * FUN_00f6b4a0, slot 7 FUN_00f6a330 */
+class Object016bf8a0 : public FadeState00f6a330 /* derived name */
+{
+  public:
+    float time; /* +0x70: the blend's time, 0 to 1 */
+};
+
+// NONMATCHING: 161/209, 949 bytes against 977 (round 1482B, three compiles): the order and the
+// joint are the base's; left: (1) the unit's VECTOR_W in the short arm is loaded lane by lane as
+// floats (`vinsertps`) where the base loads two 64-bit words and builds the lanes from them (the
+// setLanes copy reaching the vector as integers; normalize() in place did not change it); (2) the
+// dot products' operand order in the slerp (base `to * from`) and the sum's pairing in both; the
+// dot taken before the target's copy put the target's load first (worse, taken back)
+/* derived name: slot 4: unless slot 7 says no for the source's int at
+ * +0x6e0 and float at +0x5c8, the fade's 28th entry takes the rotation
+ * between the 28th joint's (+0x60) and the 28th target entry's vector at
+ * +0x20, by the eased time, and its flag 1 */
+void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
+{
+    if (!self->slot7(3, self->model->source->unknown6e0, self->model->source->unknown5c8))
+        return;
+    const Vec4 &from = joint(self, 27).unknown60;
+    const Vec4 &to = self->owner->target->entries[27].unknown20;
+    const float t = self->time;
+    float weight;
+    if (t < 0.5f)
+        weight = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
+    else
+        weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
+    self->entries.at(27).unknown0.unknown10 = slerp(from, to, weight);
+    self->entries.at(27).unknown40 |= 1;
+    self->unknown6c = 1;
+}
+
+/* derived names: the rotation `from` turned toward `to` by the weight, the
+ * shorter way (`to` negated when the dot product is negative): along the arc
+ * (the arc cosine of the dot product, the two sines over the arc's sine) when
+ * the two are more than a little apart, else the straight blend normalised,
+ * VECTOR_W when that is too short (FUN_013d43c0, FUN_013dee70 and
+ * FUN_0147ac80 call it; it reads this file's VECTOR_W, 0x5ace8f0) */
+static Vector4Loop blendNormalized(const Vector4Loop &from, const Vector4Loop &to,
+                                   float weight) /* derived name */
+{
+    Vector4Loop target(to);
+    if (dot(from, target) < 0.0f)
+        target = -target;
+    const Vector4Loop r = lerp013d43c0(from, target, weight);
+    const float length2 = dot(r, r);
+    if (length2 > 1e-10f)
+        return r * (1.0f / sqrtf(length2));
+    const Float4Data w = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    Vector4Loop identity;
+    identity.v[0] = w.x;
+    identity.v[1] = w.y;
+    identity.v[2] = w.z;
+    identity.v[3] = w.w;
+    return identity;
+}
+
+// NONMATCHING: 130 lines of 142 in order, 591 bytes in the base (round 1500D, three compiles): the frame, the
+// arc's branch to its two sines and the stores are the base's. Left: (1) the two products of the arc's sum,
+// lane 0 crossed: the base multiplies a splat of each sine by the reloaded `from` ([rbx]) and the spilled target
+// ([rbp-0x40]), here lane 0 of each product takes the other operand (vinsertps and vblendps build the two vectors:
+// the per-lane adds' operands are ordered differently in lane 0, so the SLP lanes do not line up); (2) the
+// normalised blend's dot product: the base multiplies target by from (target first) and sums (z + x) + (w + y),
+// here from first and (x + z) + (y + w): Reassociate's ranks, unchanged by the source's operand order (compile 2
+// swapped both dots and every product and gave the same object). The first dot product took the base's order once
+// `*from` and `*to` were read for it before the copy of `to` (compile 3)
+void FUN_00f6ee70(Vector4Loop *out, const Vector4Loop *from, const Vector4Loop *to, float weight)
+{
+    const float d = dot(*from, *to);
+    Vector4Loop target(*to);
+    if (d < 0.0f)
+        target = -target;
+    const float cosine = fabsf(d);
+    Vector4Loop r;
+    if (cosine < 0.95f) {
+        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
+        const float inverseSine = 1.0f / sqrtf(1.0f - cosine * cosine);
+        const float a = sinf((1.0f - weight) * angle) * inverseSine;
+        const float b = sinf(weight * angle) * inverseSine;
+        r = *from * a + target * b;
+    } else {
+        r = blendNormalized(*from, target, weight);
+    }
+    for (int i = 0; i < 4; ++i)
+        out->v[i] = r.v[i];
 }

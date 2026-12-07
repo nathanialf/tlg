@@ -34,8 +34,9 @@ class Object016b8d40 : public Object01343880 /* derived name */
     virtual int slot10(); /* derived name */
     /* slot 11, FUN_013742d0 (leaf_013742d0.cpp): clears the int at +0x50 */
     virtual void slot11(); /* derived name */
-    /* slot 12: the empty body 0x1af750 */
-    virtual void slot12(); /* derived name */
+    /* slot 12: the empty body 0x1af750; it takes a float, the step
+     * (Object016b5380's FUN_00b1f530 keeps xmm0 across its calls) */
+    virtual void slot12(float step); /* derived name */
 
   private:
     /* +0x38: the next object of the list the found object holds at its

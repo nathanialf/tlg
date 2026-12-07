@@ -10,8 +10,8 @@
 // same way: t2 * (3 - t) - 3t + 1, (t - t2) * 3t), but the schedule and allocation differ from the second
 // instruction (the base copies t to xmm9 and makes t2, t3 first, then all six scaled tangents, spilling
 // two to the red zone); the base keeps the control points live across the first stores and is 44 bytes longer.
-void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4 *from, const Float4 *to, float fromX,
-                  float fromY, float fromZ, float toX, float toY, float toZ,
+void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4Data *from, const Float4Data *to,
+                  float fromX, float fromY, float fromZ, float toX, float toY, float toZ,
                   float t) /* derived name */
 {
     const float third = 0.3333f;

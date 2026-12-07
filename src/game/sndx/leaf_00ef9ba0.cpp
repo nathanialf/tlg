@@ -19,7 +19,7 @@
  * length 4 (one per log channel, as D_179efa0) and the index 0 (channel 0's
  * log mask, the one the trace tests). The call sites that still pass the
  * mask: 48 in 32 functions (every call of 0xef9ba0 in the base). Made local
- * by its row in config/local_data.base.txt (docs/DECISIONS.md D101). */
+ * by its row in config/local_data.base.txt (docs/DECISIONS-2.md D101). */
 u32 sndxTraceMasks[4]; /* derived name */
 
 static const u32 kSndxTraceAll = 0x7f00; /* derived name: the parts' trace bits, 0x100 to 0x4000 */

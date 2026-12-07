@@ -19,7 +19,8 @@ struct Line0029dd30 /* derived name */
         return points.begin()[index];
     }
 
-    void pointAt(Float4A &point, float distance) const; /* derived name */
+    void pointAt(Float4A &point, float distance) const;        /* derived name */
+    int directionAt(Float4A &direction, float distance) const; /* derived name */
 };
 
 /* derived name: FUN_0029dd30: the point a distance along the line (kept to
@@ -65,4 +66,52 @@ void Line0029dd30::pointAt(Float4A &point, float distance) const
         fromY = toY;
         fromZ = toZ;
     }
+}
+
+/* derived name: FUN_0029e080: the direction of the line a distance along it
+ * (kept to the line's length): of the first segment at 0, of the last at the
+ * length, else of the segment the distance ends in; made unit (scaled by 1 /
+ * its length unless it is shorter than 1e-10 squared), the segment end's w.
+ * 0 when the segment has no length (or the line fewer than two points), else
+ * 1 (callers test `cmp eax, 1`) */
+// NONMATCHING: 24/117, 513 bytes for 507 (round 1487B, three compiles): the arms, the loop (the
+// previous point carried in registers: GVN's PRE of vertex(i - 1) through the back edge) and the
+// unit scale are the base's; left: (1) the segment end's w is a float here (`vmovss` in each arm,
+// `vxorps` for no segment) where the base moves it as an int (`mov ecx`, `xor ecx, ecx`), the
+// zeros in their own block after `cmp eax, 2; jb` in the base, before the compare here (copying
+// `to` whole into the direction kept the float, compiled); (2) the last segment's squares are
+// summed x, z, y here, y, x, z in the base
+int Line0029dd30::directionAt(Float4A &direction, float distance) const
+{
+    const float clamped = length1f0 < distance ? length1f0 : distance;
+    Float4A from(0.0f, 0.0f, 0.0f, 0.0f);
+    Float4A to(0.0f, 0.0f, 0.0f, 0.0f);
+    if (clamped == 0.0f) {
+        from = vertex(0);
+        to = vertex(1);
+    } else if (length1f0 == clamped) {
+        from = vertex(points.size() - 2);
+        to = vertex(points.size() - 1);
+    } else {
+        for (unsigned i = 1; i < points.size(); ++i) {
+            from = vertex(i - 1);
+            to = vertex(i);
+            const float x = to.x - from.x;
+            const float y = to.y - from.y;
+            const float z = to.z - from.z;
+            const float length = sqrtf(x * x + y * y + z * z);
+            if (length >= distance)
+                break;
+            distance -= length;
+        }
+    }
+    if (from.x == to.x && from.y == to.y && from.z == to.z)
+        return 0;
+    const float x = to.x - from.x;
+    const float y = to.y - from.y;
+    const float z = to.z - from.z;
+    const float lengthSquared = x * x + y * y + z * z;
+    const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    direction = Float4A(x * scale, y * scale, z * scale, to.w);
+    return 1;
 }

@@ -16,6 +16,8 @@
  * releases the block of its array at +0xa8; the deleting one is the
  * compiler's. The base's int at +0x8 is 4. The layout to +0x40 is the
  * sibling's: two points, a pointer. */
+struct Mesh00912740; /* derived name: the navigation mesh FUN_00912740 searches */
+
 class Object0134b370 : public Base0134a810 /* derived name */
 {
   public:
@@ -65,6 +67,11 @@ class Object0134b370 : public Base0134a810 /* derived name */
         return vectors;
     }
 
+    /* FUN_003e4f00 (leaf_003e4f00.cpp): the query set up from two ends
+     * and the mesh, then handed to the mesh's search (FUN_00912740) */
+    static void search(Mesh00912740 *mesh, Object0134b370 *query, const Float4A &from,
+                       const Float4A &to); /* derived name */
+
   private:
     Float4A unknown10;           /* +0x10 */
     Float4A unknown20;           /* +0x20 */
@@ -75,7 +82,8 @@ class Object0134b370 : public Base0134a810 /* derived name */
     u8 unknown48[0x8];           /* +0x48: not traced */
     Float4A unknown50;           /* +0x50: (5, 5, 5, 1) */
     Float4A unknown60;           /* +0x60: (5, 5, 5, 1) */
-    void *unknown70;             /* +0x70 */
+    float unknown70;             /* +0x70: 0.2f stored by FUN_003e4f00 */
+    int unknown74;               /* +0x74: zero from the constructors (one store with +0x70) */
     void *unknown78;             /* +0x78 */
     u8 unknown80[0x20];          /* +0x80: not traced */
     void *unknowna0;             /* +0xa0 */

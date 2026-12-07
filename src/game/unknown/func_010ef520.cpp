@@ -369,3 +369,47 @@ Object016c1520::Object016c1520(const Name &name)
     node240 = 0;
     unknown248 = 0;
 }
+
+/* derived name: a row set to the cross product of two directions, w zero
+ * (the three products made before the row is written) */
+static inline void setCross(Float4Data &row, const Float4Data &u, const Float4Data &v)
+{
+    const float x = u.y * v.z - u.z * v.y;
+    const float y = u.z * v.x - u.x * v.z;
+    const float z = u.x * v.y - u.y * v.x;
+    row.x = x;
+    row.y = y;
+    row.z = z;
+    row.w = 0.0f;
+}
+
+/* FUN_014119e0: the joints spread evenly over the arc, centred on zero; each
+ * joint's first row the direction to its middle turned back (w its length
+ * squared), its second and third the cross products of this file's VECTOR_Y
+ * with the directions to its start and its end */
+// NONMATCHING: 101/111, 507 bytes as the base (4 compiles): the half arc read before the loop
+// (both 0.5 products fold the constant, cookbook 3380's neighbour) and the joints walked by a stepped
+// pointer (LSR's base at the row, cookbook 132) are the base's. Left: the first row's w, the base adds
+// `sin * sin + cos * cos` in that order where Reassociate gives `cos * cos` first (the later call
+// ranks higher, cookbook 36945), and this build reads the start's cosine before the first row's stores
+void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
+{
+    const float step = degrees / count;
+    const float half = degrees * 0.5f;
+    const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+    Joint016c1520 *joint = joints;
+    for (int i = 0; i < count; ++i, ++joint) {
+        const float start = i * step - half;
+        const float middle = start + step * 0.5f;
+        const float end = start + step;
+        const float toRadians = 3.14159265f / 180.0f;
+        const Float4Data first = {sinf(start * toRadians), 0.0f, cosf(start * toRadians), 0.0f};
+        const Float4Data centre = {sinf(middle * toRadians), 0.0f, cosf(middle * toRadians), 0.0f};
+        const Float4Data last = {sinf(end * toRadians), 0.0f, cosf(end * toRadians), 0.0f};
+        const Float4Data back = {-centre.x, -centre.y, -centre.z,
+                                 centre.x * centre.x + centre.y * centre.y + centre.z * centre.z};
+        joint->rows[0] = back;
+        setCross(joint->rows[1], up, first);
+        setCross(joint->rows[2], last, up);
+    }
+}

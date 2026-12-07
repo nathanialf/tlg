@@ -15,8 +15,15 @@ D_583260c
 # hold that one store, in <unit>): `<symbol> once <function> <unit>`.
 D_5ace510 once FUN_00b8a480 src/game/unknown/func_00b8a480.cpp
 D_5a8df98
-# A folded variable (docs/DECISIONS.md D101): the base holds no bytes of it; never written,
+# A folded variable (docs/DECISIONS-2.md D101): the base holds no bytes of it; never written,
 # local when the base was built, every read folded away. tools/game_module.py refuses the
 # row unless <unit> alone defines it (zero, external linkage), no unit stores it and the
 # base has no address for it: `<symbol> folded <unit>`.
 sndxTraceMasks folded src/game/sndx/leaf_00ef9ba0.cpp
+# An untaken pointer (docs/DECISIONS-2.md D102; tools/module_boundary.py --local: every access
+# of its eight bytes in the executable is a whole-width load or store at +0, no `lea`, no
+# relocation; some function keeps a loaded value across a store through a pointer read from
+# it; no load is read again after only calls that never store it): `<symbol> untaken`.
+# tools/game_module.py refuses the module unless its units only load and store it, and gives
+# its stand-in a writer storing its argument until a file defines it.
+D_5835fb0 untaken

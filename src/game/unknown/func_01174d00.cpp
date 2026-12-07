@@ -66,3 +66,39 @@ void Object016d6130::FUN_01448740(FadeModel013d4610 *model, int value, unsigned 
             vectorSets.at(i).vectors.at(k) = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
     }
 }
+
+/* derived name: slot 4 of the vtable at 0x16d6130 (FUN_01404660's shape,
+ * func_0108cf60.cpp): for each of the five poses, the frame of the frame set
+ * and the vector of the vector set at `frame` take the model's pose: its
+ * position and its rotation turned to w not negative, then its vector at
+ * +0x20 */
+// NONMATCHING: 59/97, 393 bytes as the base: FUN_01404660's residual (func_0108cf60.cpp), register
+// assignment and order only: the base keeps the counter in rax and the sets' block in rsi where this
+// has rcx and rax, and stores the stack guard before the frame's offsets. The index read through
+// pose(int) for the vector (a u32 index zero-extended it: 55/97)
+void Object016d6130::FUN_01447300(int frame)
+{
+    for (int i = 0; i < 5; ++i) {
+        takePose(sets28.at(i).frames.at(frame), model, values10.at(i));
+        vectorSets.at(i).vectors.at(frame) = model->pose(values10.at(i)).unknown20;
+    }
+}
+
+/* slot 6: the frame `frame` of each of the five poses' frame sets made the
+ * one between its frames `from` and `to` at the fraction, and the vector
+ * `frame` of its vector set the same mix of the two */
+// NONMATCHING: 805 bytes for 801, three compiles (round 1497S): the five unrolled calls, the frame
+// copies, the weights' splats (the fraction's first) and each mix's add (the fraction's product
+// first) are the base's; left is register allocation and scheduling (the base keeps `to` in r15 and
+// `frame` << 5 in r12 from the entry, here in rcx and r14 shifted after the first call)
+void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
+{
+    const Vec4 toWeight = _mm_set1_ps(fraction);
+    const Vec4 fromWeight = _mm_set1_ps(1.0f - fraction);
+    for (int i = 0; i < 5; ++i) {
+        Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
+        setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));
+        Array01343a80<Vector4> &vectors = vectorSets.at(i).vectors;
+        vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
+    }
+}

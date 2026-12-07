@@ -56,9 +56,13 @@ struct Target0067ed00 { /* derived name */
 };
 
 /* derived names: the record GameCamera holds at +0x20e0: the distance at
- * +0x68 its point is set off by along z (FUN_0067eb60); not traced */
+ * +0x68 its point is set off by along z (FUN_0067eb60), the angle at +0x2c
+ * in degrees and bit 1 of the flags (FUN_0063ef30); the rest not traced */
 struct Settings0067eb60 { /* derived name */
-    u8 unknown0[0x68];
+    u32 flags0;           /* +0x0 */
+    u8 unknown4[0x28];
+    float angle2c; /* +0x2c: in degrees */
+    u8 unknown30[0x38];
     float distance68; /* +0x68 */
 };
 

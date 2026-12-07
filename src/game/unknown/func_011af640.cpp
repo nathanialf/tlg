@@ -54,6 +54,27 @@ void Object016d6468::FUN_014328e0(FadeModel013d4610 *model, int value)
     unknown9c = value;
 }
 
+/* slot 6: the current record's second frame turned from the direction to
+ * its third frame toward the direction to the target's position (FUN_01401f60,
+ * then the rotation multiplied by it), then its third frame the target and
+ * its fourth the next; the second frame's position copied once */
+// NONMATCHING: equal single-unit (114 instructions, 494 bytes); in a mini with leaf_01401f60.cpp and
+// leaf_013cf1d0.cpp the link inlines FUN_01401f60 (662 bytes): the never-inlined callee class of
+// round 513D (FUN_01403320's), open. Seven byte-identical copies: 0x1403470, 0x1413df0, 0x141bbb0,
+// 0x1434330, 0x1444550, 0x1456bb0, 0x146f820
+void Object016d6468::FUN_014622f0(const Frame016c1128 &target, const Frame016c1128 &next)
+{
+    const FrameEntry011af640 &record = recordsc8.at(unknowne8);
+    const Float4 origin = reinterpret_cast<const Float4Data &>(record.frames[1].unknown0);
+    Float4 from = direction(origin, record.frames[2].unknown0);
+    Float4 to = direction(origin, target.unknown0);
+    Float4 turn;
+    FUN_01401f60(turn, &from, to);
+    FUN_013cf1d0(reinterpret_cast<Float4A *>(&recordsc8.at(unknowne8).frames[1].unknown10), turn);
+    setFrame(recordsc8.at(unknowne8).frames[2], target);
+    setFrame(recordsc8.at(unknowne8).frames[3], next);
+}
+
 /* FUN_01458df0: the part's constructor in line, the fields, every frame set
  * made three frames long, three records */
 Track016d6468::Track016d6468()

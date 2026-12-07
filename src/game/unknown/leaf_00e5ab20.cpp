@@ -47,17 +47,6 @@ void FUN_01312480(JsDeviceContext *self, u32 count, u32 start);
  * of 1 and every sample, the shaders at +0x3fe8 and +0x3d38, the topology 5
  * (a strip), the pass's pointer, the targets at +0x868 and +0xf28, a draw of
  * four vertices, and the pointer cleared again */
-// NONMATCHING: 414 bytes against 386 (round 1081S, single unit). The base never reloads D_5835fb0
-// after the context's stores (it reads it again only on the path through Release and AddRef, at
-// 0xe5ac26), so its alias analysis knew those stores cannot reach the variable: the link's
-// GlobalsModRef on a variable the program defined and internalised, address never taken. Here
-// D_5835fb0 is an undefined external, every store may alias it, and it is read again after each
-// (`mov rax, [rip]` at +0x47). A local copy of the pointer instead keeps it in a callee-saved
-// register (push r12, 384 bytes): the base re-reads the global after the calls. Everything else
-// (the setters' stores, the two counted references, the draw) is in the base's order.
-// Round 1085S: this source is equal (386 bytes) in a two-unit module with D_5835fb0 given internal
-// linkage after llvm-link and one writer (scratch-archive/s1085/probe3.py --local); the gate's
-// module keeps every unlisted definition external, so the row waits on that link-stage step.
 void FUN_00e5ab20(Pass00e5ab20 *pass)
 {
     JsDeviceContext *context = D_5835fb0->context;

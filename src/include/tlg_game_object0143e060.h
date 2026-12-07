@@ -706,7 +706,9 @@ class Object016d6468 : public Object016d6408 /* derived name */
     virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void FUN_014614c0(); /* slot 4, not written */
     virtual void FUN_01461cb0(); /* slot 5, not written */
-    virtual void FUN_014622f0(); /* slot 6, not written */
+    /* slot 6: the current record's second frame turned toward the target,
+     * then its third and fourth frames the two given (func_011af640.cpp) */
+    virtual void FUN_014622f0(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void FUN_014624e0(); /* slot 7, not written */
     /* slot 8: the empty FUN_001af750 again (folded by the linker); a second
      * virtual of its own, not traced */

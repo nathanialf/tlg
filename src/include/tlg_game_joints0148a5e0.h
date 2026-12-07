@@ -115,6 +115,8 @@ class Object059453d8 : public Object016b9108 /* derived name */
 {
   public:
     u32 flags24; /* +0x24 */
+    u8 unknown28[0xbc];
+    float unknowne4; /* +0xe4: a length GameCamera's FUN_0063ef30 compares with */
 };
 
 extern Type00503fb0 *D_59453d8; /* derived name: the type of Object059453d8 */

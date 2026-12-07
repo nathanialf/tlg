@@ -50,7 +50,7 @@ int FUN_00ed88e0(u32 handle, bool unknown1, const char *caller, SndxInstance05a8
         return -9;
     }
     if ((found->unknownF0 & 1) &&
-        (!unknown1 || (!(found->unknown138 & 0x40) && found->unknown440 == 0))) {
+        (!unknown1 || (!(found->parameters.unknown28 & 0x40) && found->unknown440 == 0))) {
         *instance = found;
         return 0;
     }

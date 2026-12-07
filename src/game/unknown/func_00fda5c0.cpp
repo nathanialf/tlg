@@ -1,5 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_frames013fb310.h"
@@ -80,4 +83,131 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
 {
     for (unsigned i = 0; i < self->count; ++i)
         self->sets.at(i).frames.resize(count);
+}
+
+void FUN_00fdac40(float *value, float target, float speed, float step);        /* derived name */
+void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis);      /* derived name */
+void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second); /* derived name */
+Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point);                /* derived name */
+Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);                 /* derived name */
+const Float4 &FUN_013d0100(Float4A &result, const void *object,
+                           const Float4 &value);          /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
+/* derived name: whether the direction lies within the limits (1 when it
+ * does); not traced */
+int FUN_013e6c90(Float4A *direction, const void *limits);
+
+/* derived names: the owner FUN_00fd91a0 reads through +0x118 (FUN_00fdb320's
+ * owner: +0x6c set stops the motion) */
+struct Clock00fd91a0 { /* derived name */
+    u8 unknown0[0x14];
+    float step; /* +0x14 */
+};
+
+struct Owner00fd91a0 { /* derived name */
+    u8 unknown0[0x10];
+    Clock00fd91a0 *clock; /* +0x10 */
+    u8 unknown18[0x54];
+    int stopped; /* +0x6c */
+    u8 unknown70[0x230];
+    Float4 velocity; /* +0x2a0 */
+};
+
+/* derived names: a 32-byte entry of the rotations FUN_00fd91a0 picks by
+ * its index at +0xa4 */
+struct Entry00fd91a0 { /* derived name */
+    u8 unknown0[0x10];
+    Float4 rotation; /* +0x10 */
+};
+
+struct Entries00fd91a0 { /* derived name */
+    Entry00fd91a0 *entries;
+};
+
+struct Scale00fd91a0 { /* derived name */
+    u8 unknown0[4];
+    float distance; /* +0x4 */
+};
+
+/* derived names: the object FUN_00fce150 updates, as far as FUN_00fd91a0
+ * reads it */
+struct Object00fd91a0 { /* derived name */
+    u8 unknown0[0x28];
+    Entries00fd91a0 *table; /* +0x28 */
+    u8 unknown30[0x40];
+    Float4 rotation70;    /* +0x70 */
+    Scale00fd91a0 *scale; /* +0x80 */
+    u8 unknown88[0x14];
+    int reverse; /* +0x9c */
+    u8 unknowna0[4];
+    int index; /* +0xa4 */
+    u8 unknowna8[8];
+    Float4 origin;    /* +0xb0 */
+    Float4A rotation; /* +0xc0 */
+    Float4 position;  /* +0xd0 */
+    u8 unknowne0[0x10];
+    Float4 moved; /* +0xf0 */
+    u8 unknown100[0x18];
+    Owner00fd91a0 *owner; /* +0x118 */
+    u8 limits[0x70];      /* +0x120 (type not traced; its address is passed) */
+    float angle;          /* +0x190 */
+};
+
+/* derived names: the owner's speed (the length of its velocity, 10 or -10
+ * times it by +0x9c) eased into the angle at +0x190 (FUN_00fdac40, held at 0
+ * while the owner is stopped), the rotation at +0xc0 turned about y by it;
+ * the rotation's x axis, turned by the product of +0x70 and the picked
+ * entry's rotation, kept within the limits at +0x120 (turned back when
+ * FUN_013e6c90 moved it); then the point at the rotation's x axis times the
+ * distance from the origin at +0xb0, its move added to +0xf0 */
+// NONMATCHING: 727 bytes for 695, 62/156 single-unit (round 1495E: the one-call helper that gave
+// the base's 0x58 frame is gone, ruled a wrapper; written inline the frame differs from the 7th
+// instruction). Left: the frame; the turned vector's copy from FUN_0135b050's result is one
+// `vmovups` load and `vmovaps` store in the base (a 16-byte memcpy of an align-4 source), four
+// integer moves here (Float4A's lane-wise copy constructor, as leaf_00f530e0.cpp's start); and the
+// velocity's z loaded after the first two squares (base: three loads first).
+void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
+{
+    Owner00fd91a0 *owner = self->owner;
+    const Float4 &velocity = owner->velocity;
+    const float speed =
+        sqrtf(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z);
+    const float sign = self->reverse != 0 ? 10.0f : -10.0f;
+    if (owner->stopped != 0)
+        self->angle = 0.0f;
+    FUN_00fdac40(&self->angle, sign * speed, 8.0f, owner->clock->step);
+    const float angle = self->angle * 0.017453292f;
+    FUN_00fbd3b0(&self->rotation, sinf(angle), cosf(angle), 1);
+
+    Float4 direction;
+    setAxis(direction, axisX(self->rotation));
+    Float4 turn;
+    FUN_013439c0(&turn, &self->rotation70, &self->table->entries[self->index].rotation);
+    Float4A point(direction.x, direction.y, direction.z, direction.w);
+    Float4A turned = *FUN_0135b050(reinterpret_cast<const Float4A *>(&turn), &point);
+    if (FUN_013e6c90(&turned, self->limits) == 1) {
+        FUN_0134b990(&turn, &turned);
+        Vector4 back = VECTOR_W;
+        FUN_013d0100(reinterpret_cast<Float4A &>(back), &direction,
+                     reinterpret_cast<const Float4 &>(turned));
+        FUN_013cf1d0(&self->rotation, reinterpret_cast<const Float4 &>(back));
+    }
+
+    const AxisValue01353470 forward = axisX(self->rotation);
+    const float distance = self->scale->distance;
+    const float x = self->origin.x + distance * forward.f[0];
+    const float y = self->origin.y + distance * forward.f[1];
+    const float z = self->origin.z + distance * forward.f[2];
+    const float dx = x - self->position.x;
+    const float dy = y - self->position.y;
+    const float dz = z - self->position.z;
+    self->position.x = x;
+    self->position.y = y;
+    self->position.z = z;
+    const float mx = self->moved.x + dx;
+    const float my = self->moved.y + dy;
+    const float mz = self->moved.z + dz;
+    self->moved.x = mx;
+    self->moved.y = my;
+    self->moved.z = mz;
 }

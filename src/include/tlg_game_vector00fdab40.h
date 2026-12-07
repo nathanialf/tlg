@@ -32,6 +32,14 @@ inline Vector4Loop operator-(const Vector4Loop &a, const Vector4Loop &b)
     return r;
 }
 
+inline Vector4Loop operator-(const Vector4Loop &a)
+{
+    Vector4Loop r;
+    for (int i = 0; i < 4; ++i)
+        r.v[i] = -a.v[i];
+    return r;
+}
+
 inline Vector4Loop operator+(const Vector4Loop &a, const Vector4Loop &b)
 {
     Vector4Loop r;

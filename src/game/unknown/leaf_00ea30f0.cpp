@@ -33,27 +33,26 @@ class Resource00ea30f0 : public Counted00c14bc0 /* derived name */
      * kind (0x40, 0x800, 0x200 and 0x1000 for 5 to 8, 0xc0 for 500) */
     Key00ea30f0 key() const
     {
-        u32 flags = 0;
+        Key00ea30f0 key = {unknown5c, unknown60, 0, -1};
         if (format) {
             switch (format->kind) {
             case 5:
-                flags = 0x40;
+                key.flags = 0x40;
                 break;
             case 6:
-                flags = 0x800;
+                key.flags = 0x800;
                 break;
             case 7:
-                flags = 0x200;
+                key.flags = 0x200;
                 break;
             case 8:
-                flags = 0x1000;
+                key.flags = 0x1000;
                 break;
             case 500:
-                flags = 0xc0;
+                key.flags = 0xc0;
                 break;
             }
         }
-        Key00ea30f0 key = {unknown5c, unknown60, flags, -1};
         return key;
     }
 };
@@ -84,9 +83,11 @@ struct Description00ea30f0 { /* derived name */
     int unknown68;
 };
 
-/* derived names: what FUN_00eac420 writes, its word at +0x10 */
+/* derived names: what FUN_00eac420 writes, its two words at +0x8 and
+ * +0x10 and three points from +0x20 (the base's 0xea2e80 copies them) */
 struct Result00eac420 { /* derived name */
-    Vec4 unknown0;
+    u64 unknown0;
+    u64 unknown8;
     int unknown10;
     u8 unknown14[0xc];
     Vec4 unknown20;
@@ -142,5 +143,52 @@ void FUN_00ea30f0(Object00ea30f0 *self, Entry00ea30f0 *entries,
         Result00eac420 result;
         FUN_00eac420(&result, &self->key, entry, description->unknown68);
         self->unknown24 = result.unknown10;
+    }
+}
+
+/* derived names: the object FUN_00ea2e80 sets: a point, two words, three
+ * points of FUN_00eac420's, its word at +0x8, the resource's key and the
+ * resource held */
+struct Object00ea2e80 { /* derived name */
+    Point00ea30f0 unknown0;
+    int unknown10;
+    int unknown14;
+    u8 unknown18[0x8];
+    Point00ea30f0 unknown20;
+    Point00ea30f0 unknown30;
+    Point00ea30f0 unknown40;
+    u8 unknown50[0x10];
+    u64 unknown60;
+    Key00ea30f0 key;                             /* +0x68 */
+    AtomicRef0045c470<Counted00c14bc0> resource; /* +0x78 */
+};
+
+/* derived name: FUN_00ea30f0's twin for the larger object: the entry's
+ * resource held, the description's point and word, the resource's key, then
+ * FUN_00eac420's word, its +0x8 and, when the word is not negative, its
+ * three points */
+// NONMATCHING: 628 bytes for 621, single-unit (round 1485E, 4 compiles): FUN_00ea30f0's residual: the base forms
+// the entry's address (`add r8, rax`) before the exchange loop and keeps the description in r15; the build keeps
+// the entry's offset in r14, adds it after the release (MachineSink to the block after it) and spills the
+// description. The key's two words read before the format (written first in key()) are the base's.
+void FUN_00ea2e80(Object00ea2e80 *self, Entry00ea30f0 *entries,
+                  const Description00ea30f0 *description)
+{
+    if (Holder00ea30f0 *holder = entries[description->entry].holder) {
+        Entry00ea30f0 *entry = &entries[description->entry];
+        Resource00ea30f0 *resource = holder->resource;
+        self->resource.set(resource);
+        self->unknown0.set(description->unknown30);
+        self->unknown10 = description->unknown40;
+        self->key = resource->key();
+        Result00eac420 result;
+        FUN_00eac420(&result, &self->key, entry, description->unknown68);
+        self->unknown14 = result.unknown10;
+        self->unknown60 = result.unknown8;
+        if (result.unknown10 >= 0) {
+            self->unknown20.set(result.unknown20);
+            self->unknown30.set(result.unknown30);
+            self->unknown40.set(result.unknown40);
+        }
     }
 }

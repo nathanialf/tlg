@@ -41,11 +41,14 @@ static inline f32 sndxParseFloat(const char *text) /* derived name */
         c = *text++;
     while (c == ' ' || c == '\t');
     f32 sign = 1.0f;
-    if (c != '+') {
-        if (c == '-')
-            sign = -1.0f;
-        else
-            --text;
+    switch (c) {
+    case '-':
+        sign = -1.0f;
+        break;
+    case '+':
+        break;
+    default:
+        --text;
     }
     f32 value = 0.0f;
     for (; *text >= '0' && *text <= '9'; ++text)
@@ -64,11 +67,12 @@ static inline f32 sndxParseFloat(const char *text) /* derived name */
 /* derived name: a buss FX's variables set from a list of "name=value"
  * settings parted by blanks (FUN_00ec18b0 passes each scope's and FX's
  * list); an empty token is read as "" */
-// NONMATCHING: 589 bytes for 573, 70/163 single-unit (round 1474E, 4 compiles): the frame, the tokens and
-// the blank skip (one switch with the sign: `cmp edx, 0x1f; jle`) the base's. Left: the sign's blocks: the
-// base tests '+' first, loads -1.0 before the '-' test and puts the 1.0 load after the pointer's `dec`
-// (both '+' and the default reach it); here 1.0 and -1.0 are each loaded in their own arm. Written
-// `if (c == '-') ... else if (c != '+') --text;` the blank skip loses the joined switch (59/159).
+// NONMATCHING: 573 bytes for 573, 60/159 single-unit, 141 of 159 by an aligned diff (rounds 1474E and
+// 1479E, 5 compiles): the frame, the tokens and the sign (a switch, '-' written first, so '+' is tested
+// first) the base's. Left: the blank skip is two plain compares on the zero-extended char; the base
+// makes one switch of the skip and the sign (`movsx edx, cl; cmp edx, 0x1f; jle`, the low side going
+// straight to the `dec`), which the earlier `if (c != '+')` form kept and this switch loses; and the
+// 1.0/-1.0 loads sit in the arms (base: -1.0 before the '-' test, 1.0 after the `dec`).
 void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *settings)
 {
     char value[0x20];

@@ -5,7 +5,15 @@
 // base stores each as one 16-byte integer vector (`mov eax, 0x3f800000; vmovd xmm2, eax`, the
 // copies of FLOAT4_X vectorized at the unit stage, then folded by the link) and +0x84/+0x88 as one
 // 8-byte store; the build copies FLOAT4_X as scalars at the unit stage and the link merges
-// +0x80 to +0x9f into one 32-byte store. The rest is equal in the whole module.
+// +0x80 to +0x9f into one 32-byte store. The rest is equal in the whole module. Lead (round 1478C):
+// the SLP vectorizer takes the stores to one object in chunks of 16 in program order
+// (SLPVectorizer.cpp 4028, vectorizeStoreChains) and chains only stores of one pointer type
+// (isConsecutiveAccess), so which members' stores share a chunk with +0x8c decides the copy's
+// vector; +0x80 typed float (one compile) only moved the merged run to +0x84 (`(0, 0, 1, 0)`).
+// Measured before SLP (opt -O2 over the unit's bitcode): +0x80, +0x84, +0x88 are this object's
+// 10th to 12th stores and +0x8c to +0x98 its 13th to 16th, so the copy shares the first chunk with
+// the three zeros; the base's form (+0x80 alone, +0x84/+0x88 one 8-byte store, +0x8c and +0x9c
+// vectors) fits +0x80 a float and four more stores before +0x8c, the copy opening the second chunk.
 /* derived names: the constructor (FUN_007b2850): the bases' constructors
  * inlined, the members set, the reference at +0xe8 set to a new object of
  * room 0x80, +0xf0 and +0x120 set again and the two ints at +0x5c and +0x60

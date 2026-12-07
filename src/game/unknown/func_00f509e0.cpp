@@ -12,6 +12,7 @@
 #include "tlg_game_string01331840.h"
 #include "tlg_game_object016bf260.h"
 #include "tlg_game_object01367090.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -329,4 +330,55 @@ void Object016bf260::clear()
     unknown14c = 0;
     unknown6a0 = 0;
     frame680 = JointFrame013eb0a0::identity();
+}
+
+/* derived names: the two turns of a two-bone chain about one axis, from the
+ * bones' lengths (a, b) and the distance to reach (c) by the law of
+ * cosines, as rotations (sine of the half angle times the axis, its cosine
+ * in w): the first bone's turn from the angle at its root, the second's from
+ * the angle at the joint, the other way. Out of reach (the distance at or
+ * past the bones' difference or their sum) both are set straight (no turn,
+ * or half turns about the axis) and 0 is returned. */
+// NONMATCHING: 637 bytes for 699 (round 1491E, 3 compiles): the base keeps the root cosine's clamp in
+// memory, the cosine stored and the bounds 1 and -1 two stack temporaries, two pointer selects (`cmovb`,
+// `cmovae`) and a load, so the function has a stack guard; clampTo here (and std::max(std::min())
+// before it) is folded to vminss/vmaxss by SROA. The joint's clamp (value-wise, a min and a masked
+// select) and the rest are the base's operations. Lead: what keeps the nested select of addresses
+// from SROA's speculation (a select whose operand is a select is not speculated; here the conditional
+// operator's branches are folded first).
+int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
+                 Float4A &second) /* derived name */
+{
+    const float difference = a - b;
+    if ((difference > 0.0f ? difference : -difference) >= c) {
+        if (a > b)
+            first = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        else
+            first.set(axis.x, axis.y, axis.z, 0.0f);
+        second.set(-axis.x, -axis.y, -axis.z, 0.0f);
+        return 0;
+    }
+    if (a + b <= c) {
+        second = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        first = second;
+        return 0;
+    }
+    const float rootCosine = (a * a - b * b + c * c) * 0.5f / (a * c);
+    const float jointCosine = (a * a + b * b - c * c) * 0.5f / (a * b);
+    const float rootHalf = clampTo(rootCosine, -1.0f, 1.0f) * 0.5f;
+    float joint = jointCosine < 1.0f ? jointCosine : 1.0f;
+    if (jointCosine < -1.0f)
+        joint = -1.0f;
+    const float jointHalf = joint * -0.5f;
+    const float rootMinus = 0.5f - rootHalf;
+    const float rootSine = sqrtf(0.0f > rootMinus ? 0.0f : rootMinus);
+    const float jointMinus = 0.5f - jointHalf;
+    const float jointSine = sqrtf(0.0f > jointMinus ? 0.0f : jointMinus);
+    const float rootPlus = rootHalf + 0.5f;
+    const float jointPlus = jointHalf + 0.5f;
+    first.set(rootSine * axis.x, rootSine * axis.y, rootSine * axis.z,
+              sqrtf(0.0f > rootPlus ? 0.0f : rootPlus));
+    second.set(-jointSine * axis.x, -jointSine * axis.y, -jointSine * axis.z,
+               sqrtf(0.0f > jointPlus ? 0.0f : jointPlus));
+    return 1;
 }

@@ -19,6 +19,15 @@ struct Element01354a60 {
     {
     }
 
+    /* copied word by word, the copy a constructor of its own (slot 4's
+     * loop: seven `mov edi, [rax+rdx+n]; mov [rsi+rdx+n], edi` pairs) */
+    Element01354a60(const Element01354a60 &other)
+        : unknown0(other.unknown0), unknown4(other.unknown4), unknown8(other.unknown8),
+          unknownc(other.unknownc), unknown10(other.unknown10), unknown14(other.unknown14),
+          unknown18(other.unknown18)
+    {
+    }
+
     u32 unknown0;
     u32 unknown4;
     u32 unknown8;
@@ -32,9 +41,12 @@ class Object016caee0 /* derived name */
 {
   public:
     virtual ~Object016caee0();
-    virtual void slot2();                                 /* derived name: 0x139ece0; not traced */
-    virtual void slot3();                                 /* derived name: 0x1354940; not traced */
-    virtual void slot4();                                 /* derived name: 0x1354960; not traced */
+    virtual void slot2(); /* derived name: 0x139ece0; not traced */
+    virtual void slot3(); /* derived name: 0x1354940; not traced */
+    /* derived name: slot 4, the array it is given made a copy of the other
+     * it is given (emptied through the owner its block names) */
+    virtual void FUN_01354960(Array05943280<Element01354a60> &array,
+                              const Array05943280<Element01354a60> &other);
     virtual void FUN_0139edd0(Array05943280<int> &array); /* derived name: slot 5 */
     /* derived name: slot 6, the count of an array of its elements set (the
      * capacity made the count exactly, each element zeroed) */
@@ -60,4 +72,10 @@ void Object016caee0::FUN_01354a60(Array05943280<Element01354a60> &array,
                                   unsigned size) /* derived name */
 {
     array.resize(size);
+}
+
+void Object016caee0::FUN_01354960(Array05943280<Element01354a60> &array,
+                                  const Array05943280<Element01354a60> &other) /* derived name */
+{
+    array.assignOwned(other);
 }

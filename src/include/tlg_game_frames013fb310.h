@@ -153,4 +153,38 @@ void FUN_013fae50(FramePoser013fccf0 *self, int count); /* derived name */
  * (FUN_013e5550, FUN_013e7a30, FUN_013e7a50) */
 void FUN_013e5560(FramePoser013fccf0 *self, int count); /* derived name */
 
+/* derived name: the direction from a point to another made unit length, its
+ * w the second point's (the estimate's Newton step, cookbook 3380); the
+ * slot 6 functions of the track classes (FUN_014622f0 and its seven copies) */
+inline Float4 direction(const Float4 &from, const Vec4 &to)
+{
+    const float x = lane(to, 0) - from.x;
+    const float y = lane(to, 1) - from.y;
+    const float z = lane(to, 2) - from.z;
+    const float scale = 1.0f / sqrtf(x * x + y * y + z * z);
+    return Float4(scale * x, scale * y, scale * z, lane(to, 3));
+}
+
+/* derived name: a frame set from another, its two vectors one by one */
+inline void setFrame(Frame016c1128 &frame, const Frame016c1128 &from)
+{
+    frame.unknown0 = from.unknown0;
+    frame.unknown10 = from.unknown10;
+}
+
+/* derived name: the frame between two at a fraction, the rotation turned to
+ * w not negative; returned through the hidden pointer. Its body is not
+ * written. */
+Frame016c1128 FUN_00f861d0(const Frame016c1128 &from, const Frame016c1128 &to,
+                           float fraction); /* derived name */
+
+/* derived name: the turn between two directions (derived from the object at
+ * the second argument and the third), into out; its body is
+ * leaf_01401f60.cpp */
+void FUN_01401f60(Float4 &out, const void *object, const Float4 &value); /* derived name */
+
+/* derived name: a rotation turned in place by another before it
+ * (leaf_013cf1d0.cpp) */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
+
 #endif

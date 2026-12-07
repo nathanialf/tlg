@@ -5,6 +5,7 @@
 #define TLG_SNDX_SETTINGS05A8E0E0_H
 
 #include "tlg_sce_kernel.h"
+#include "tlg_sndx_thread.h"
 #include "tlg_types.h"
 
 /* derived name: a queued request, 40 bytes (FUN_00f02560's `lea rax, [rax +
@@ -56,7 +57,8 @@ struct Settings05a8e0e0 { /* derived name */
      * FUN_00f02010 after the slot is on the free ring */
     s32 readers94;
     SceKernelEventFlag requestsQueued; /* +0x98: set (bit 1) after a request is queued */
-    u8 unknownA0[0x60];
+    u8 unknownA0[0x10];
+    Thread05a8e0f8 worker; /* +0xb0: the thread that serves the requests (FUN_00f00fd0 stops it) */
     Request00f02560 *requests; /* +0x100: a ring */
     u32 requestCapacity;       /* +0x108 */
     u32 nextRequest;           /* +0x10c: the slot the next request takes */
@@ -80,5 +82,13 @@ struct Settings05a8e0e0 { /* derived name */
 };
 
 extern Settings05a8e0e0 *D_5a8e0e0;
+
+/* derived names: the runtime file's error report (leaf_00f01190.cpp): `code`
+ * handed back */
+int FUN_00f01190(int code, int, int line, const char *format, ...);
+
+/* derived name: the request thread stopped and the runtime's request block
+ * closed (leaf_00f00fd0.cpp): 0, or the report's code when the block is busy */
+int FUN_00f00fd0();
 
 #endif

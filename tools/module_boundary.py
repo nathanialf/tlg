@@ -160,8 +160,76 @@ the module's to reproduce, measured by the rows, not by this proof); a
 second store a unit not yet written will add (the base has one, so the
 written source can have only that one).
 
+Untaken pointers (a row `<symbol> untaken` of the same file): a game pointer
+variable that was local to the optimiser and whose address is never taken.
+GlobalsModRef (lib/Analysis/IPA/GlobalsModRef.cpp of 3.7.1) tracks only a
+variable with local linkage (AnalyzeGlobals, :208-243) none of whose uses
+takes its address (AnalyzeUsesOfPointer, :252-293: a load, a store TO it, a
+compare with null, a GEP or cast of the same); for such a variable alias()
+answers NoAlias against any location whose underlying object is not the
+variable (:493-515), and a direct call is answered from what the callee and
+everything it reaches store (getModRefInfo, :551-562; a function reaching a
+declaration that is not an intrinsic knows nothing, :380-410). The link's
+GVN runs with it (lib/Transforms/IPO/PassManagerBuilder.cpp,
+addLTOOptimizationPasses: createGlobalsModRefPass before LICM and GVN), so
+a loaded value of the variable is kept across stores through other
+pointers and read again after calls. With external linkage clang's types
+give every pointer one type, and a store of a pointer or of a char may be
+the variable: the build reads it again. `untaken_proof` reads every access
+of the variable's eight bytes in the WHOLE executable's code (item 1's
+operands, each by its width, so an access of a neighbour that overlaps them
+counts) and every dynamic relocation whose addend falls in them, and
+refuses the row unless the base shows:
+
+    1. its address never taken: every access a whole-width load or store at
+       +0 (`mov`, a compare, an operand read, a read-modify-write; not an
+       exchange or a locked instruction, which the IR holds as an atomic
+       operation, a use that takes the address); no `lea` of it; no
+       relocation naming it; at least one load;
+    2. the local-only behaviour SHOWN: in some function a register loaded
+       from it is read again after a store through a pointer read out of
+       [register + offset] (a qword store of a register or a byte store,
+       the address not on the stack), with no call, `ret`, `jmp`, fence,
+       write of the register that does not read it, or access of the
+       variable between, in text order within UNTAKEN_WINDOW instructions
+       (_untaken_kept), in a function that reads the variable again after
+       a call later in its text (_untaken_after_call): one local copy of
+       the pointer for the whole function gives the kept value with the
+       variable external (the matched FUN_00f02010 does, for 0x5a8e0e0),
+       and would outlive the call instead of the global being read again;
+    3. no contradiction: no load of it read again in the same block (no
+       jump, no jump target, no store of any kind, no locked instruction
+       between) after only direct calls whose callees, and everything they
+       reach, are game functions with no indirect call, no import (memcpy,
+       memmove and memset are intrinsics in the IR, the stack guard's
+       failure call the code generator's), no library callee and no write
+       of the variable (_untaken_reread). A local variable gives no such
+       re-read (the call is NoModRef for it) and an external one does. A
+       re-read after a store is NOT one: a volatile or ordered store
+       clobbers every load whatever the alias answer
+       (MemoryDependenceAnalysis.cpp:544-565 of 3.7.1), and on x86 it is a
+       plain `mov` (the base's FUN_00f00fd0 re-reads 0x5a8e0e0 after
+       `mov byte [rax+0xf0], 1`, beside a `lock cmpxchg`); a re-read with
+       nothing between is not one either, since no linkage gives it.
+
+A thread-local is refused (its accesses are not RIP-relative operands of
+it). tools/game_module.py gives a proven row's variable internal linkage in
+the linked module with the other rows, refuses the module unless every use
+of the variable in its units' unoptimised IR is a load from it or a store
+to it, and gives its stand-in a writer that stores its argument (the
+writer's reasons are in that tool's step 3a). What this can still miss: an
+address formed otherwise than RIP-relative or by a relocation; property 2
+read in text order, not by path, and through one level of pointer read out
+of the object (a store through a pointer read further on is not counted,
+which can only refuse); a type that separates the store from a pointer (a
+64-bit integer stored, a bool rather than a char), which the bytes do not
+show: the drafts' builds with the variable external measure that (they
+re-read it there); the contradiction is decidable only where every callee's
+closure is known, and in the base it is at none of the 530 re-reads after
+direct calls alone (each reaches an import or an indirect call).
+
     module_boundary.py --local    prove every row of config/local_data.<slug>.txt, exit 1 on a refusal
-    module_boundary.py --self-test   the once-stored proof on the base's rows and on refused shapes
+    module_boundary.py --self-test   the once-stored and untaken proofs on the base's rows and on refused shapes
 """
 from __future__ import annotations
 
@@ -509,11 +577,11 @@ def once_rows(ver: str) -> dict[str, tuple[str, str]]:
         s = l.split()
         if not s or l.startswith("#") or len(s) == 1:
             continue
-        if len(s) == 3 and s[1] == "folded":
+        if len(s) == 3 and s[1] == "folded" or len(s) == 2 and s[1] == "untaken":
             continue
         if len(s) != 4 or s[1] != "once":
-            raise ValueError(f"{p.name}: `{l}` is not `<symbol>`, `<symbol> once <function> <unit>` or "
-                             "`<symbol> folded <unit>`")
+            raise ValueError(f"{p.name}: `{l}` is not `<symbol>`, `<symbol> once <function> <unit>`, "
+                             "`<symbol> folded <unit>` or `<symbol> untaken`")
         out[s[0]] = (s[2], s[3])
     return out
 
@@ -535,6 +603,18 @@ def folded_rows(ver: str) -> dict[str, str]:
         if len(s) == 3 and not l.startswith("#") and s[1] == "folded":
             out[s[0]] = s[2]
     return out
+
+
+def untaken_rows(ver: str) -> list[str]:
+    """The untaken rows of config/local_data.<slug>.txt (`<symbol> untaken`):
+    a pointer variable local to the optimiser when the base was built whose
+    address is never taken (untaken_proof). A malformed row is refused by
+    once_rows, which reads every row that is not of the other kinds."""
+    p = config_path(REPO_ROOT, ver, "local_data", "txt")
+    if not p.exists():
+        return []
+    return [l.split()[0] for l in p.read_text().splitlines()
+            if not l.startswith("#") and len(l.split()) == 2 and l.split()[1] == "untaken"]
 
 
 def local_proof(base: BaseElf, names: list[str]) -> tuple[dict[str, str], list[str]]:
@@ -764,12 +844,347 @@ def once_proof(base: BaseElf, rows: dict[str, tuple[str, str]], refs=None) -> tu
     return proofs, errors
 
 
+UNTAKEN_KINDS = ("load", "store", "address", "other")
+WIDTH = {"byte": 1, "word": 2, "dword": 4, "qword": 8, "tbyte": 10, "xmmword": 16, "ymmword": 32}
+UNTAKEN_WINDOW = 40
+UNTAKEN_CALLEES = 400
+_STORES = ("mov", "add", "sub", "and", "or", "xor", "inc", "dec", "neg", "not")
+
+
+def _untaken_access(insns, i, var: int) -> tuple[str, str] | None:
+    """What instruction i does to the pointer variable at `var` (eight
+    bytes): (kind of UNTAKEN_KINDS, text), or None when no operand overlaps
+    those bytes. A memory operand overlaps them by its width; a `lea` names
+    them by its target."""
+    addr, size, mn, ops = insns[i]
+    parts = ops.split(", ") if ops else []
+    text = f"0x{addr:x}: {mn} {ops}"
+    for k, o in enumerate(parts):
+        t = _rip_target(addr, size, o)
+        if t is None:
+            continue
+        m = MEM.match(o)
+        if mn == "lea" or not m:
+            if var <= t < var + 8:
+                return "address", text
+            continue
+        if t + WIDTH.get(m.group(1), 1) <= var or t >= var + 8:
+            continue
+        if t != var or m.group(1) != "qword":
+            return "other", text + " (another width or offset)"
+        if mn.startswith("lock") or mn in ("xchg", "cmpxchg", "xadd"):
+            return "other", text + " (atomic)"
+        if k > 0:
+            return "load", text
+        if len(parts) == 2 and mn in _STORES or len(parts) == 1 and mn in ("inc", "dec", "neg", "not"):
+            return "store", text
+        if mn in ("cmp", "test") or len(parts) == 1 and mn in ("call", "jmp", "push"):
+            return "load", text
+        return "other", text
+    return None
+
+
+def _untaken_kept(insns, k) -> tuple[str, str] | None:
+    """From the load insns[k] (`mov reg, qword [var]`), in text order within
+    UNTAKEN_WINDOW instructions, stopping at a call, `ret`, `jmp`, a fence, a
+    write of reg that does not read it (an `add` to it keeps a value computed
+    from the load), a locked instruction that does not read it, or an access
+    of the variable (any RIP operand naming the load's target): the first store
+    through a register loaded from [reg + off] since the load (a pointer read
+    out of the object: a qword store of a register or a byte store, the
+    address not on the stack), after which reg is read again: (the store's
+    text, the later read's text), or None. The loaded value used after a store
+    that clang's types do not separate from a pointer variable (every pointer
+    has the one type, a byte may be a char)."""
+    fam = FAMILY[insns[k][3].split(", ")[0]]
+    target = _rip_target(insns[k][0], insns[k][1], insns[k][3].split(", ")[1])
+    derived: set[str] = set()
+    store = None
+    for j in range(k + 1, min(k + 1 + UNTAKEN_WINDOW, len(insns))):
+        a, s, mn, ops = insns[j]
+        if mn in ("call", "ret", "jmp") or mn.startswith("ud") or mn.endswith("fence"):
+            return None
+        if mn.startswith("nop"):
+            continue
+        p = ops.split(", ") if ops else []
+        if any(_rip_target(a, s, o) == target for o in p):
+            return None
+        m0 = MEM.match(p[0]) if p else None
+        regs = [FAMILY.get(x) for x in re.findall(r"[a-z][a-z0-9]+", ops)]
+        src = ", ".join(p[1:]) if len(p) > 1 else ""
+        dest = FAMILY.get(p[0]) if p and not m0 else None
+        writes = dest is not None and not mn.startswith(NO_DEST)
+        pure = writes and (mn in ("mov", "lea", "movzx", "movsx", "movsxd", "pop") or mn == "xor" and p[0] == p[-1])
+        reads = fam in [FAMILY.get(x) for x in re.findall(r"[a-z][a-z0-9]+", src)] or \
+            (m0 is not None and fam in regs) or (writes and dest == fam and not pure) or \
+            (mn.startswith(NO_DEST) and fam in regs)
+        if store and reads:
+            return store, f"0x{a:x}: {mn} {ops}"
+        if pure and dest == fam or mn.startswith("lock"):
+            return None
+        if store is None and m0 and mn in ("mov", "or", "and") and len(p) == 2 \
+                and not re.search(r"rsp|rbp|rip", m0.group(2)) \
+                and (m0.group(1) == "qword" and p[1] in FAMILY or m0.group(1) == "byte"):
+            addr_regs = {FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", m0.group(2)) if x in FAMILY}
+            if addr_regs and addr_regs <= derived:
+                store = f"0x{a:x}: {mn} {ops}"
+        if writes:
+            m1 = MEM.match(p[1]) if len(p) > 1 else None
+            if mn == "mov" and m1 and m1.group(1) == "qword" and \
+                    [FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", m1.group(2)) if x in FAMILY] == [fam]:
+                derived.add(dest)
+            else:
+                derived.discard(dest)
+    return None
+
+
+def _untaken_after_call(insns, k, var: int) -> str | None:
+    """The first load of the variable after insns[k], in text order to the
+    function's end, with a call between: its text, or None. A function that
+    keeps a loaded value across a store and reads the variable again after a
+    call was not written with one local copy of the pointer for the whole
+    function (the copy would outlive the call in a register the call saves,
+    or on the stack, and the global would not be read again)."""
+    call = False
+    for j in range(k + 1, len(insns)):
+        if insns[j][2] == "call":
+            call = True
+            continue
+        acc = _untaken_access(insns, j, var)
+        if acc and call and acc[0] == "load":
+            return acc[1]
+    return None
+
+
+def _untaken_reread(insns, k, var: int, labels: set[int], clean) -> tuple[str, str] | None:
+    """From the load insns[k] of the variable, in the same block (text order
+    within UNTAKEN_WINDOW instructions, ending at any jump, `ret`, an address
+    a jump of the function targets, a locked instruction or fence, and at ANY
+    store to memory): a load of the variable again with only direct calls
+    between that `clean(target)` says never store it (the callee and every
+    function it reaches known, no indirect call, import or library callee, no
+    store of the variable): (the call's text, the re-read's text), or None.
+    That is the one re-read a local variable whose address is never taken
+    cannot give (GlobalsModRef::getModRefInfo answers NoModRef for such a
+    call, so GVN keeps the first load) and an external one does (the call
+    clobbers it). A re-read after a store is not one: a volatile or ordered
+    store clobbers every load whatever its alias answer
+    (MemoryDependenceAnalysis.cpp:544-565 of 3.7.1), and on x86 such a store
+    is a plain `mov`; a re-read with nothing between is not one either: no
+    linkage gives it."""
+    call = None
+    for j in range(k + 1, min(k + 1 + UNTAKEN_WINDOW, len(insns))):
+        a, _s, mn, ops = insns[j]
+        if a in labels or (mn.startswith("j") or mn == "ret" or mn.startswith(("ud", "lock")) or mn.endswith("fence")
+                           or mn in ("xchg", "cmpxchg", "xadd")):
+            return None
+        acc = _untaken_access(insns, j, var)
+        if acc:
+            return (call, acc[1]) if call and acc[0] == "load" else None
+        p = ops.split(", ") if ops else []
+        if mn == "call":
+            t = int(ops, 16) if re.fullmatch(r"0x[0-9a-f]+", ops) else None
+            if t is None or not clean(t):
+                return None
+            call = f"0x{a:x}: {mn} {ops}"
+        elif p and MEM.match(p[0]) and not mn.startswith(NO_DEST) or mn.startswith(("rep", "stos", "movs")):
+            return None
+    return None
+
+
+def untaken_census(base: BaseElf, variables: dict[str, int], refs=None) -> dict[str, dict]:
+    """{symbol: {kind: [text]}, "sites", "relocations", "kept", "reloaded"}
+    for each pointer variable (symbol -> address in the base): every access
+    of its eight bytes the code of the whole executable makes (census's
+    operands: library, game and CRT, read by width), every dynamic relocation
+    whose addend names them, and from each whole-width load into a register
+    in a function the table holds what _untaken_kept and _untaken_reread
+    find: [(function, store or call, later use)]. A callee is `clean` for a
+    variable when it is a game function decoded whole and every function it
+    reaches by a direct call or jump is too, with no indirect call or jump,
+    no call of an import, the library or the middle of a function, and no
+    RIP-relative write, `lea` or other access of the variable's bytes; at
+    most UNTAKEN_CALLEES functions are followed, past which it is not."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    md = Cs(CS_ARCH_X86, CS_MODE_64)
+    if refs is None:
+        refs, _facts = census(base)
+    text = base.text
+    lo_text = text["vaddr"]
+    tdata = base.data[text["offset"]:text["offset"] + text["filesz"]]
+    funcs = sorted((a, a + s, n) for a, s, n in base.functions)
+    starts = [f[0] for f in funcs]
+    near = sorted((a, n) for n, a in variables.items())
+    near_lo = [a for a, _n in near]
+    out = {n: {**{k: [] for k in UNTAKEN_KINDS}, "sites": 0, "relocations": [], "kept": [], "reloaded": []}
+           for n in variables}
+    decoded: dict[int, tuple] = {}
+    ends = {a: (b, n) for a, b, n in funcs}
+    facts: dict[int, tuple | None] = {}
+    # imports a call of which is an intrinsic in the IR or the code generator's own (no
+    # KnowNothing: GlobalsModRef.cpp:403-406 of 3.7.1 spares intrinsics; the stack guard's
+    # failure call is added after the IR)
+    stubs = base.plt_stubs()
+    spared = {stubs[n] for n in ("memcpy", "memmove", "memset", "__stack_chk_fail") if n in stubs}
+
+    def fn_facts(a: int):
+        """(direct callees, RIP targets written or addressed) of the game
+        function at `a`, or None when what it calls is not all known."""
+        if a not in facts:
+            facts[a] = None
+            if a >= GAME_START and a in ends:
+                hi = ends[a][0]
+                fi = list(md.disasm_lite(tdata[a - lo_text:hi - lo_text], a))
+                callees, written, known = set(), set(), bool(fi) and fi[-1][0] + fi[-1][1] == hi
+                for x in fi if known else ():
+                    x_a, x_s, x_mn, x_ops = x
+                    p = x_ops.split(", ") if x_ops else []
+                    if x_mn == "call" or x_mn.startswith("j"):
+                        t2 = int(x_ops, 16) if re.fullmatch(r"0x[0-9a-f]+", x_ops) else None
+                        if t2 is not None and x_mn != "call" and a <= t2 < hi:
+                            continue
+                        if t2 is None or (t2 < GAME_START or t2 not in ends) and t2 not in spared:
+                            known = False
+                            break
+                        if t2 not in spared:
+                            callees.add(t2)
+                        continue
+                    for kk, o in enumerate(p):
+                        t3 = _rip_target(x_a, x_s, o)
+                        if t3 is not None and (x_mn == "lea" or kk == 0 and not x_mn.startswith(NO_DEST)):
+                            written.add(t3)
+                if known:
+                    facts[a] = (callees, written)
+        return facts[a]
+
+    def clean(t: int, var: int) -> bool:
+        todo, seen = [t], {t}
+        while todo:
+            f = fn_facts(todo.pop())
+            if f is None or any(var - 31 <= w < var + 8 for w in f[1]) or len(seen) > UNTAKEN_CALLEES:
+                return False
+            for c in f[0] - seen:
+                seen.add(c)
+                todo.append(c)
+        return True
+
+    for site, t, _region in refs:
+        lo_i = bisect.bisect_left(near_lo, t - 7)
+        hi_i = bisect.bisect_right(near_lo, t + 31)
+        for var, name in near[lo_i:hi_i]:
+            i = bisect.bisect_right(starts, site) - 1
+            if i < 0 or site >= funcs[i][1]:     # CRT code: read alone
+                insns = list(md.disasm_lite(tdata[site - lo_text:site - lo_text + 16], site))[:1]
+                k, fname, labels = 0, "crt", None
+            else:
+                lo, hi, fname = funcs[i]
+                if lo not in decoded:
+                    fi = list(md.disasm_lite(tdata[lo - lo_text:hi - lo_text], lo))
+                    jumps = {int(x[3], 16) for x in fi if x[2].startswith("j") and re.fullmatch(r"0x[0-9a-f]+", x[3])}
+                    decoded[lo] = (fi, {x[0]: n for n, x in enumerate(fi)}, jumps)
+                insns, index, labels = decoded[lo]
+                k = index.get(site)
+                if k is None:
+                    out[name]["sites"] += 1
+                    out[name]["other"].append(f"0x{site:x}: not on an instruction boundary of {fname}")
+                    continue
+            c = _untaken_access(insns, k, var)
+            if c is None:
+                continue
+            rec = out[name]
+            rec["sites"] += 1
+            rec[c[0]].append(c[1])
+            _a, _s, mn, ops = insns[k]
+            if c[0] == "load" and labels is not None and mn == "mov" and ops.split(", ")[0] in REG64:
+                kept = _untaken_kept(insns, k)
+                reloaded = _untaken_reread(insns, k, var, labels, lambda c, var=var: clean(c, var))
+                if kept:
+                    rec["kept"].append((fname,) + kept + (_untaken_after_call(insns, k, var),))
+                if reloaded:
+                    rec["reloaded"].append((fname,) + reloaded)
+    by_byte = {a + d: n for n, a in variables.items() for d in range(8)}
+    for r_off, _ty, _sym, add in base._dynamic()[1]:
+        if add in by_byte:
+            out[by_byte[add]]["relocations"].append(f"0x{r_off:x}")
+    return out
+
+
+def _untaken_reasons(rec: dict) -> list[str]:
+    """Why the census `rec` of a variable (untaken_census's record) does not
+    show a pointer local to the optimiser whose address is never taken: []
+    when it does."""
+    why = []
+    if rec["address"]:
+        why.append(f"its address is taken (first {rec['address'][0]})")
+    if rec["other"]:
+        why.append(f"{len(rec['other'])} access(es) are not a whole-width load or store at +0 "
+                   f"(first {rec['other'][0]})")
+    if rec["relocations"]:
+        why.append(f"a relocation names it (its address in data: {', '.join(rec['relocations'][:4])})")
+    if not rec["load"]:
+        why.append("no load")
+    if not rec["kept"]:
+        why.append("no function keeps a loaded value across a store through a pointer read from it: the "
+                   "local-only behaviour is not shown")
+    elif not [x for x in rec["kept"] if x[3]]:
+        why.append(f"{len(rec['kept'])} load(s) kept across a store through a pointer read from it (first in "
+                   f"{rec['kept'][0][0]}: {rec['kept'][0][1]} ; {rec['kept'][0][2]}), none in a function that reads it "
+                   "again after a call: one local copy of the pointer for the whole function gives that with the "
+                   "variable external, so the local-only behaviour is not shown")
+    if rec["reloaded"]:
+        f, s, l = rec["reloaded"][0]
+        why.append(f"{len(rec['reloaded'])} load(s) re-read it in the same block after a direct call that never "
+                   f"stores it and nothing else, which an external variable gives and a local one does not (first "
+                   f"in {f}: {s} ; {l})")
+    return why
+
+
+def untaken_proof(base: BaseElf, names: list[str], refs=None) -> tuple[dict[str, str], list[str]]:
+    """({symbol: the proof's one line}, [refusal]) for the untaken rows
+    `names` (the module docstring's conditions)."""
+    variables, errors = {}, []
+    tls = next(p for p in base.phdrs if p["type"] == PT_TLS)
+    for n in names:
+        a = base.address_of(n) if re.fullmatch(r"D_[0-9a-f]+", n) else None
+        if a is None:
+            errors.append(f"local data row {n}: not a D_<hex> data label of the base")
+        elif tls["vaddr"] <= a < tls["vaddr"] + tls["memsz"]:
+            errors.append(f"local data row {n}: a thread-local; the untaken proof reads ordinary variables")
+        else:
+            variables[n] = a
+    proofs = {}
+    for n, rec in untaken_census(base, variables, refs).items():
+        kept_in = sorted({x[0] for x in rec["kept"]})
+        shown = [x for x in rec["kept"] if x[3]]
+        shown_in = sorted({x[0] for x in shown})
+        line = (f"{n} untaken sites={rec['sites']} " + " ".join(f"{k}={len(rec[k])}" for k in UNTAKEN_KINDS)
+                + f" relocations={len(rec['relocations'])} kept={len(rec['kept'])} in {len(kept_in)} function(s),"
+                + f" read again after a call in {len(shown_in)}"
+                + (f" ({' '.join(shown_in)}; first {shown[0][1]} ; {shown[0][2]} ; {shown[0][3]})" if shown else "")
+                + f" reloaded={len(rec['reloaded'])}")
+        why = _untaken_reasons(rec)
+        if why:
+            errors.append(f"local data row {n} is refused, the base's code does not show a pointer local to the "
+                          f"optimiser with its address never taken: " + "; ".join(why) + f" [{line}]")
+        else:
+            proofs[n] = line
+    return proofs, errors
+
+
 def self_test() -> int:
     """The once-stored proof: the base's two variables accepted, a variable
     called through refused (the base's 0x57ad998), and made-up functions for
     the shapes the base may not hold: two stores, the address taken, a read
     at another width, a value stored that is not a constant, a load passed
-    on. Each refusal must name its reason."""
+    on. The untaken proof: the base's five pointers accepted, a thread-local
+    refused, and made-up functions: the address taken, a narrower access, an
+    access at an overlapping offset, an atomic exchange, a value kept across
+    a store only in a function that never reads it again after a call (one
+    local copy explains it), a variable never kept across a store (property
+    1 alone), a re-read after a call that never
+    stores it (the contradiction); a re-read after a byte store or after a
+    call of an import accepted (neither is one). Each refusal must name its
+    reason."""
     ver = detect_version(REPO_ROOT)
     base = BaseElf(REPO_ROOT, ver)
     refs, _facts = census(base)
@@ -846,6 +1261,73 @@ def self_test() -> int:
             ok = False
         else:
             print(f"self-test: made-up `{what}`: " + ("accepted" if not got else f"refused: {'; '.join(got)}"))
+
+    # the untaken proof: the base's five pointers accepted, a thread-local refused, and
+    # made-up functions over the same made-up variable (a call to 0x200000 reaches only
+    # functions that never store it, one to 0x300000 an import)
+    five = ["D_5835fb0", "D_5938c40", "D_5a8e0e0", "D_5ace488", "D_5a8e010"]
+    proofs, errors = untaken_proof(base, five + ["D_16dc088"], refs)
+    for n in five:
+        if n in proofs:
+            print(f"self-test: untaken {n}: accepted: {proofs[n]}")
+        else:
+            print(f"self-test: untaken {n} wrongly refused: {next((e for e in errors if n in e), '?')}")
+            ok = False
+    e = next((x for x in errors if x.startswith("local data row D_16dc088")), None)
+    if e and "a thread-local" in e:
+        print(f"self-test: untaken D_16dc088: refused: {e}")
+    else:
+        print(f"self-test: untaken D_16dc088 not refused as a thread-local: {e or proofs.get('D_16dc088')}")
+        ok = False
+    kept = [("mov", "rax, qword ptr [{v}]"), ("mov", "rcx, qword ptr [rax + 0x2d8]"),
+            ("mov", "qword ptr [rcx + 0x46f0], rdx"), ("mov", "rcx, qword ptr [rax + 0x3bc8]"),
+            ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"), ("ret", "")]
+    untaken_shapes = {
+        "accepted": (kept, None),
+        "address taken": (kept + [("lea", "rdi, [{v}]"), ("ret", "")], "its address is taken"),
+        "narrower access": (kept + [("mov", "eax, dword ptr [{v}]"), ("ret", "")],
+                            "not a whole-width load or store at +0"),
+        "overlapping offset": (kept + [("mov", "rax, qword ptr [{v+4}]"), ("ret", "")],
+                               "not a whole-width load or store at +0"),
+        "atomic exchange": (kept + [("xchg", "qword ptr [{v}], rax"), ("ret", "")],
+                            "not a whole-width load or store at +0"),
+        "kept in a function never reading it after a call": (
+            kept[:4] + [("ret", "")], "none in a function that reads it again after a call"),
+        "property 1 alone": ([("mov", "rax, qword ptr [{v}]"), ("mov", "rcx, qword ptr [rax + 0x2d8]"),
+                              ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"), ("ret", "")],
+                             "the local-only behaviour is not shown"),
+        "re-read after a call that never stores it": (
+            kept + [("mov", "rax, qword ptr [{v}]"), ("call", "0x200000"), ("mov", "rcx, qword ptr [{v}]"),
+                    ("ret", "")], "re-read it in the same block after a direct call"),
+        "re-read after a byte store (not a contradiction)": (
+            kept + [("mov", "rax, qword ptr [{v}]"), ("mov", "byte ptr [rax + 0xf0], 1"),
+                    ("mov", "rax, qword ptr [{v}]"), ("ret", "")], None),
+        "re-read after a call to an import (not a contradiction)": (
+            kept + [("mov", "rax, qword ptr [{v}]"), ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"),
+                    ("ret", "")], None),
+    }
+    for what, (lines, want) in untaken_shapes.items():
+        insns = fn(*lines)
+        labels = {int(x[3], 16) for x in insns if x[2].startswith("j") and re.fullmatch(r"0x[0-9a-f]+", x[3])}
+        rec = {**{k: [] for k in UNTAKEN_KINDS}, "relocations": [], "kept": [], "reloaded": []}
+        for k in range(len(insns)):
+            c = _untaken_access(insns, k, var)
+            if not c:
+                continue
+            rec[c[0]].append(c[1])
+            if c[0] == "load" and insns[k][2] == "mov" and insns[k][3].split(", ")[0] in REG64:
+                kp = _untaken_kept(insns, k)
+                rr = _untaken_reread(insns, k, var, labels, lambda t: t == 0x200000)
+                if kp:
+                    rec["kept"].append(("FUN_made_up",) + kp + (_untaken_after_call(insns, k, var),))
+                if rr:
+                    rec["reloaded"].append(("FUN_made_up",) + rr)
+        got = _untaken_reasons(rec)
+        if (want is None) != (not got) or (want is not None and not any(want in g for g in got)):
+            print(f"self-test: untaken made-up `{what}`: want {want or 'accepted'}, got {got or 'accepted'}")
+            ok = False
+        else:
+            print(f"self-test: untaken made-up `{what}`: " + ("accepted" if not got else f"refused: {'; '.join(got)}"))
     print("module_boundary: self-test", "OK" if ok else "FAILED")
     return 0 if ok else 1
 
@@ -1040,7 +1522,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="exit 1 if config/modules.<slug>.txt is not what the base gives")
     ap.add_argument("--local", action="store_true", help="prove the rows of config/local_data.<slug>.txt")
-    ap.add_argument("--self-test", action="store_true", help="the once-stored proof on known accepted and refused shapes")
+    ap.add_argument("--self-test", action="store_true", help="the once-stored and untaken proofs on known accepted and refused shapes")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
@@ -1051,6 +1533,9 @@ def main(argv=None) -> int:
         once_p, once_e = once_proof(base, once_rows(ver)) if once_rows(ver) else ({}, [])
         proofs.update(once_p)
         errors += once_e
+        untaken_p, untaken_e = untaken_proof(base, untaken_rows(ver)) if untaken_rows(ver) else ({}, [])
+        proofs.update(untaken_p)
+        errors += untaken_e
         for line in proofs.values():
             print(f"module_boundary: local {line}")
         for e in errors:

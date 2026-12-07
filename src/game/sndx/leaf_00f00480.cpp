@@ -10,7 +10,7 @@ struct Block05a8e0e0 { /* derived name */
 
 extern Block05a8e0e0 *D_5a8e0e0;
 
-void FUN_00f00fd0(); /* derived name; the return type is not traced */
+int FUN_00f00fd0(); /* derived name; tlg_sndx_settings05a8e0e0.h (that header's D_5a8e0e0 is this unit's Block05a8e0e0) */
 
 int FUN_00f00480() /* derived name */
 {

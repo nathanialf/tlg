@@ -110,7 +110,8 @@ static int layoutOf(u32 kind, u32 *size, u32 *mode) /* derived name */
 // its successors' phis `xor r10d, r10d` (kinds 1 and 2's size) before `mov r11d, 2` (kinds 4 and
 // 5's mode) where the base has the mode's first (0x1a42c0). Kind 6 in the size and mode switches
 // (not in layoutOf) is the base's: jump threading sends it to the mode-1 block with its size in a
-// phi (`mov r14d, 0x40` hoisted). The locals declared `mode, size` change nothing. Round 1473B
+// phi (`mov r14d, 0x40` hoisted). The locals declared `mode, size` change nothing (round 1473B);
+// the mode written before the size in layoutOf's kinds 4 and 5 changes nothing (round 1475B).
 int FUN_001a4250(void *a, u32 kind, u32 c, u32 count) /* derived name */
 {
     u32 bytes;

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_block.h"
+#include "tlg_game_array.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 
 /* derived names: the complete destructor of the class whose vtable is at
@@ -14,18 +15,21 @@ class Object00a66790 /* derived name */
     virtual void slot1(); /* derived name; FUN_00a66f50 */
     virtual ~Object00a66790();
 
+    void set(const Float4A &size, const Float4A &rotation,
+             const Float4A &position); /* derived name */
+
   private:
     u8 unknown8[0x8];
     /* +0x10: half the box's size on each axis (slot 1 places the centres
-     * of its faces with them) */
-    float extentX; /* derived name */
-    float extentY; /* derived name */
-    float extentZ; /* derived name */
-    u8 unknown1c[0x24];
-    void *unknown40;    /* +0x40: owned block */
-    unsigned unknown48; /* +0x48: the count slot 1 turns points to */
-    u8 unknown4c[0x14];
-    Float4A rotation; /* +0x60: the box's rotation (slot 0 takes its conjugate) */
+     * of its faces with them), its w the size's */
+    Float4A extent;    /* derived name */
+    Float4A boundsMin; /* +0x20: derived name */
+    Float4A boundsMax; /* +0x30: derived name */
+    /* +0x40: the six planes of the faces (FUN_00a66840), an axis and a
+     * distance each; slot 1 turns as many points as it holds */
+    Array05943280<Float4A> planes; /* derived name */
+    Float4A rotation;              /* +0x60: the box's rotation (slot 0 takes its conjugate) */
+    Float4A position;              /* +0x70: derived name */
 };
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
@@ -46,18 +50,55 @@ static inline Float4A operator-(const Float4A &point)
  * +0x48 of them; the turned point is not kept */
 void Object00a66790::slot1()
 {
-    const float x = extentX;
-    const float y = extentY;
-    const float z = extentZ;
+    const float x = extent.x;
+    const float y = extent.y;
+    const float z = extent.z;
     const Float4A faces[6] = {-Float4A(x, 0.0f, 0.0f, 1.0f), Float4A(x, 0.0f, 0.0f, 1.0f),
                               -Float4A(0.0f, y, 0.0f, 1.0f), Float4A(0.0f, y, 0.0f, 1.0f),
                               -Float4A(0.0f, 0.0f, z, 1.0f), Float4A(0.0f, 0.0f, z, 1.0f)};
     Float4A turned;
-    for (unsigned i = 0; i < unknown48; ++i)
+    for (unsigned i = 0; i < planes.size(); ++i)
         FUN_01343bb0(&turned, faces[i], rotation);
 }
 
-Object00a66790::~Object00a66790()
+Object00a66790::~Object00a66790() {}
+
+/* the append is FUN_00a670a0, instantiated in its own unit (leaf_00a670a0.cpp) */
+extern template void Array05943280<Float4A>::push(const Float4A &);
+
+/* derived name: grows the box's bounds over a point, its w left */
+static inline void include(Float4A &low, Float4A &high, float x, float y, float z)
 {
-    FUN_00ebf3f0(unknown40);
+    low.x = low.x < x ? low.x : x;
+    low.y = low.y < y ? low.y : y;
+    low.z = low.z < z ? low.z : z;
+    high.x = high.x > x ? high.x : x;
+    high.y = high.y > y ? high.y : y;
+    high.z = high.z > z ? high.z : z;
+}
+
+/* derived names: FUN_00a66840, called by FUN_00733dc0: the box made from a
+ * size (its absolute value on each axis), its bounds from minus to plus the
+ * extent grown by 1e-5 each way, the six planes of its faces appended (the
+ * positive side of each axis first, the distance minus the extent), then the
+ * rotation and the position */
+void Object00a66790::set(const Float4A &size, const Float4A &rotation_, const Float4A &position_)
+{
+    const float x = fabsf(size.x);
+    const float y = fabsf(size.y);
+    const float z = fabsf(size.z);
+    const float w = size.w;
+    extent.set(x, y, z, w);
+    boundsMin.set(-x, -y, -z, w);
+    boundsMax.set(x, y, z, w);
+    include(boundsMin, boundsMax, boundsMax.x + 1e-5f, boundsMax.y + 1e-5f, boundsMax.z + 1e-5f);
+    include(boundsMin, boundsMax, boundsMin.x - 1e-5f, boundsMin.y - 1e-5f, boundsMin.z - 1e-5f);
+    planes.push(Float4A(1.0f, 0.0f, 0.0f, -x));
+    planes.push(-Float4A(1.0f, 0.0f, 0.0f, -x));
+    planes.push(Float4A(0.0f, 1.0f, 0.0f, -y));
+    planes.push(-Float4A(0.0f, 1.0f, 0.0f, -y));
+    planes.push(Float4A(0.0f, 0.0f, 1.0f, -z));
+    planes.push(-Float4A(0.0f, 0.0f, 1.0f, -z));
+    rotation = rotation_;
+    position = position_;
 }

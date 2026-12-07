@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT01388080_H
 
 #include <new>
+#include <stddef.h>
 
 #include "tlg_math.h"
 #include "tlg_game_name.h"
@@ -82,25 +83,26 @@ class Object016cdf90 : public Object01388080 /* derived name */
 /* derived names: the command of kind 6 the slots 7 of the classes at
  * 0x16add68, 0x16addb8 and 0x16ade08 queue (0x7aa0a0, 0x7abb80, 0x7ac330),
  * whose vtable is at 0x16cb830 (config/vtables.base.txt, from the stores):
- * an object's name and an int at +0x14, zero. Its vtable holds the base's
+ * an object's name and a float at +0x14, zero. Its vtable holds the base's
  * destructors. */
 class Object016cb830 : public Object01388080 /* derived name */
 {
   public:
     Object016cb830(const Name &name)
-        : Object01388080(CommandHeader01388080(6, sizeof(Object016cb830)), name), unknown14(0)
+        : Object01388080(CommandHeader01388080(6, sizeof(Object016cb830)), name), unknown14(0.0f)
     {
     }
 
-    /* the int given (0x7a98d3: `mov esi, [rbp-0x2c]; mov [rdx+rax+0x14],
-     * esi`, the value FUN_007a9800 read from the root object first) */
-    Object016cb830(const Name &name, int value)
+    /* the float given (0x7a98d3: `mov esi, [rbp-0x2c]; mov [rdx+rax+0x14],
+     * esi`, the value FUN_007a9800 read from the root object first, copied
+     * through an integer register because it is only stored) */
+    Object016cb830(const Name &name, float value)
         : Object01388080(CommandHeader01388080(6, sizeof(Object016cb830)), name), unknown14(value)
     {
     }
 
   private:
-    int unknown14; /* +0x14 */
+    float unknown14; /* +0x14 */
 };
 
 /* derived names: the command of kind 9 0x9f5c80 queues, whose vtable is at
@@ -269,8 +271,8 @@ struct CommandQueue05938c40 { /* derived name */
         }
     }
 
-    /* the same for a command built from a name and an int (0x7a9888) */
-    template <class T> void push(const Name &name, int value)
+    /* the same for a command built from a name and a float (0x7a9888) */
+    template <class T> void push(const Name &name, float value)
     {
         u32 end = used + ((sizeof(T) + 15) & ~15);
         if (end < capacity) {
@@ -341,6 +343,8 @@ struct CommandQueue05938c40 { /* derived name */
  * registry's lock is given back. The rest is not traced. */
 struct World05938c40;
 
+struct World05938c40_2e0; /* derived name: the object at +0x2e0 of the world, not traced */
+
 void FUN_00d8f040(World05938c40 *world); /* derived name: lockWrite() */
 
 struct World05938c40 { /* derived name */
@@ -395,7 +399,22 @@ struct World05938c40 { /* derived name */
     /* +0x2c8: a node set by compare-and-swap when a state machine changes
      * state (FUN_00612db0) */
     AtomicRef0045c470<Object016b9108> focus2c8;
+    u8 unknown2d0[0x8];
+    /* +0x2d8: a counted reference emptied by compare-and-swap when it holds
+     * the camera's node (FUN_0060d9d0, 0x60da10) */
+    AtomicRef0045c470<Object016b9108> camera2d8;
+    /* +0x2e0: an object whose +0x2b0 holds a record with an int at +0x268
+     * (the slot at 0x16b4730 stores AnimationCamera's +0x198 there,
+     * 0xafcf47) and a counted reference at +0x100 (0x1b44c3); read through
+     * the world by 0x611fe0, 0xafc810, 0xbd5b70, 0xd27690, 0xd34e50 and
+     * 0xebbba0 too, which read +0x2e8 to +0x2f8 as well: the object goes on
+     * past this field; not traced */
+    World05938c40_2e0 *unknown2e0;
 };
+
+static_assert(offsetof(World05938c40, camera2d8) == 0x2d8 &&
+                  offsetof(World05938c40, unknown2e0) == 0x2e0,
+              "World05938c40::unknown2e0");
 
 /* derived name: the script C functions' registry (FUN_00c87e30 registers
  * one in it, FUN_008191e0) */
@@ -550,7 +569,8 @@ struct Object05938c40 { /* derived name */
     float
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
     u8 unknown190[0xc];
-    int unknown19c; /* +0x19c: what FUN_007a9800 gives its two commands of kind 6 */
+    float
+        unknown19c; /* +0x19c: a float (FUN_00a2a410 adds it, `vaddss xmm0, xmm0, [rdx+0x19c]`); FUN_007a9800 copies it whole into its two commands of kind 6, a load only stored that InstCombine makes an integer one */
     u8 unknown1a0[0xd90];
     Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
     u8 unknownf38[0x20];

@@ -148,6 +148,10 @@ class FadeSource00f6b880 : public FadeSourceBase00f6b880, public FadeHold00f6b88
     float unknown520; /* +0x520 */
     u8 unknown524[0x34];
     float unknown558; /* +0x558 */
+    u8 unknown55c[0x6c];
+    float unknown5c8; /* +0x5c8: handed to slot 7 by FUN_00f6b4a0 */
+    u8 unknown5cc[0x114];
+    int unknown6e0; /* +0x6e0: handed to slot 7 by FUN_00f6b4a0 */
 };
 
 /* derived names: a listener of the model, told of a fading state through

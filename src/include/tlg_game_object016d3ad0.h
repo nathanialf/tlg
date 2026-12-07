@@ -129,4 +129,20 @@ class Object016ca148 : public Object016d3ad0 /* derived name */
     Array05943280<Entry00f691a0> entries128; /* +0x128 */
 };
 
+/* derived names: the base of the classes of the vtables at 0x16bf850 to
+ * 0x16bf9e0 (made by FUN_00f59e00; their slots 4 in leaf_00f6b880.cpp and
+ * func_00f6d1a0.cpp) */
+class FadeState013d4610 : public Object016d3ad0 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+class FadeState00f6a330 : public FadeState013d4610 /* derived name */
+{
+  public:
+    /* FUN_00f6a330: nonzero when the blend goes on (FUN_00f6b4a0 tests it) */
+    virtual int slot7(int, int, float);
+};
+
 #endif

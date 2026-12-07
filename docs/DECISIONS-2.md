@@ -1,0 +1,352 @@
+# Decisions, D100 onward
+
+The record continues from docs/DECISIONS.md (D1 to D99), in the same form.
+
+## D100. DeadArgumentElimination drops an unused argument at the calls of variadic functions only, at both stages: daevararg-01 (2026-12-05)
+
+**Question.** The base keeps an unread argument of a non-variadic function at its callers (0xd68470's rdx, rcx, r8
+at 125 of 125 sites; JsDevice::AllocateOnionMemory 0x1306470's rcx at 17 of 17 sites from 12 callers; 0xd10a20,
+0xd10b60, 0x21e410, 0x2034c0, 0xe5b880), while a variadic function's unread argument is unset at every caller, near
+or far (0xc831d0's rdi at 378 of 380, 0xd706c0, 0xef9ba0's rdi, 0xd95b60, 0xef9ab0, 0xed8740, 0xeeadf0). Stock 3.7.1
+drops both at every call that sees the definition: at the unit stage within a unit, at the link everywhere. Which
+rule of the developers' compiler keeps the one and drops the other (rounds 771S, 775S, 784S, 792S)?
+
+**Evidence (scratch s771/, s775/, s784/, s792/ under .claude/handoff/scratch-archive/).** Census of the base's bytes
+(s771/census.txt; s784/census2m.txt, the same census over main's module with row symbols mapped to addresses) and
+two probes. Round 784S's probe is a scratch opt from the installed source (the 3.7.1 tarball, cfe and the 21
+installed patches, stamp hashes checked, s775/llvm) with the rule behind a default-off option
+(-tlg-dae-callers-vararg-only) and candidate (a) behind another (-tlg-link-no-dae). Round 784S on main 7340e015
+(tree s, m0 = the gate's module.o, 8789 matched module rows, 1389 draft functions scored over every file with a
+NONMATCHING note, c408/drafts.py):
+- Link: the gate's stage-2 command (game_module.py:594) over the gate's own linked module, the installed code
+  generation, every function of the object against m0 (s784/run.sh).
+- Unit: stage 1 of all 7112 units again by the probe's `opt -O2` (a464's s1.sh method; s784/s1.sh, s1one.sh), the
+  module built by the tree's game_module.build with those units (s784/py/mod.py).
+- Controls, options off: stage 2 over m0's module, 0 functions differ; stage 1 of all units and the module, 0
+  functions differ.
+
+  | variant | functions changed | matched rows changed | drafts equal |
+  |---|---|---|---|
+  | (b) at the link only | 72 | 0 | 2 |
+  | (b) at the unit stage only | 0 (3 units' IR differ, no bytes) | 0 | 0 |
+  | (b) at both stages (the patch) | 72, every one identical to link only | 0 | 2 |
+  | (a) no DAE at the link | 132 | 29 lost | 2 |
+  | no DAE at the unit stage, (b) at the link (round 792S) | 72, every one identical to the patch | 0 | 2 |
+
+  Drafts equal under (b): Object016aad50's constructor (_ZN14Object016aad50C1ERK4Name, 0x5073e0,
+  src/game/unknown/func_005073e0.cpp, 0.033 to 1.0) and Object016aeed0's (_ZN14Object016aeed0C1ERK4Name, 0x844410,
+  src/game/unknown/leaf_00844590.cpp, 0.127 to 1.0), each `equal` under match_check. Closer: the 64 creation
+  functions 0x1b5a90 to 0x1bb910 and 0x5344a0 (0.193 to 0.216: the call of 0xd68470 now the base's, the stack slots
+  of the two saved arguments swapped into the base's order; the one residual left is D88's `pushfq; pop rax; push
+  rax; popfq`, which their notes already name alone), 0x2188b0 (0.151 to 0.163), Object016af2d8's constructor
+  0x87fe50 (0.045 to 0.070, other residuals), JsDevice::CreateQuery 0x130a930 (the base's `mov ecx, 6` at 0x130ab59
+  now emitted, 97/195 to 97/196: its own residual, the device pointer's reload, is unchanged). Lower: none.
+  (a) loses the far callers of the variadic loggers (FUN_00afa590, FUN_00d96ff0, the 0xda0ee0 to 0xdb37f0 group and
+  21 more, s784/res/la.rows.m.best).
+- The rule built by the tree's script (round 792S, s792/STATE.txt): `TLG_CC_DIR=s792/dry JOBS=2 nice -n 15
+  tools/build_llvm.sh 3.7.1` with the patch in the glob (applied third, after cvtzero-01, before fieldalign-01, every
+  patch clean), 182 minutes; the stamp lists it (sha256 d347ad4a...). Its clang over the tree's unoptimised bitcode
+  of all 7112 units (compile_cpp.sh --ir's stage-1 command, s792/s1one.sh): 7109 units byte-identical to the
+  installed compiler's build/base/game/unit/, 3 differ, the pass-through thunks of round 784S (leaf_00b3f5a0,
+  leaf_0139af80, leaf_0139b070). The whole module with the dry llvm-link, opt and clang (s792/py/moddry.py, the
+  tree's game_module.build): 72 functions differ from m0, the same 72 as 784S's both-stage object, and 0 functions
+  differ from that object; 0 of 8789 matched rows changed; the two drafts `equal` under match_check, targets
+  checked (s792/res/drafts_match.txt); the drafts' moves identical to 784S's (s792/res/dry.dmove).
+
+**Mechanism.** DeadArgumentElimination.cpp:327-381 (RemoveDeadArgumentsFromCallers, runOnModule's last loop,
+:1127-1129) replaces every use_empty argument of a strong definition (:340) by undef at every direct call; only a
+LOCAL function is tested for isVarArg (:345). The pass runs at the unit stage (PassManagerBuilder.cpp:209,
+populateModulePassManager under !DisableUnitAtATime, after IPSCCP and GlobalOpt, before the unit's inliner) and
+once at the link (PassManagerBuilder.cpp:450, addLTOOptimizationPasses, before InstCombine :456 and the inliner
+:462). An undef left by the unit stage stays undef at the link. Nothing else in 3.7.1 leaves an argument register
+unset: the variadic call lowering only adds `mov al` (X86ISelLowering.cpp:3052-3071); IPSCCP replaces arguments of
+local functions only (SCCP.cpp:1716-1721, 1912). So the far variadic drops are a link-stage DAE, the far
+non-variadic keeps are that pass not acting on non-variadic callees, and a near non-variadic keep in the same unit
+is the unit stage's DAE not acting on them either.
+
+**Why both stages.** The base's units are visible in its assert strings (s784/py/asserts.py, the report's file
+and function names): JsDevice.cpp's own members are 0x1305420 (~JsDevice), 0x1305e90 (AllocateGarlicMemory),
+0x1306250 (DeallocatePrivateData) and 0x1306470 (AllocateOnionMemory, line 697); the units run in alphabetical
+order through the region (JsBuffer.cpp 0x12ff2f0, JsComputeContext.cpp 0x12ffc30 to 0x1303e20,
+JsDepthStencilView.cpp 0x1304dd0, JsDevice.cpp from 0x1305420, JsDeviceContext.cpp 0x130c660). The JsDevice::Create*
+members 0x1306590, 0x1307080, 0x1309e50 and 0x130a930 follow AllocateOnionMemory and come before
+JsDeviceContext.cpp; their own bodies carry no assert, only inlined ones (mutex.h, JsTexture*.cpp). 0x1307080 and
+0x130a930 call 0x1306470 with `mov ecx, 6`. Stock stage 1 over the two tree files as ONE unit (s784/site/
+jsdevice_join.cpp) passes `i32 undef` and no later stage restores it: the link-only rule leaves the call without
+`mov ecx, 6`; the rule at both stages gives it (s784/site/j.ctl.o, j.b.o). So with CreateQuery in JsDevice.cpp,
+only the both-stage rule fits; with it in a unit of its own, both fit, and the both-stage rule costs nothing in
+the gate (table).
+
+**Against no DAE at the unit stage (round 792S).** The other way to keep a near non-variadic argument is no
+DeadArgumentElimination at the unit stage at all. Measured with the dry build's opt given a default-off probe
+option that makes runOnModule return at once (s792/probe_dae_off.diff, built in the scratch tree only and reverted;
+the reverted opt hashes as the dry install's): stage 1 of all 7112 units by `opt -O2` (784S's method; with the option
+off, 7112 of 7112 units byte-identical to the dry clang's stage 1), then the module with the dry link stage. Six
+units' IR differ from the patch's (s792/res/s1o_off_vs_ctl.txt): the variadic calls of 0xedffb0 (local 0xee00b0),
+0xeeac70 (0xeeadf0), 0xed7980 (0xed8740) and 0x4a6d50 keep their constants at stage 1, and 0xdef690 and 0x88b4e0
+differ in a local function's attributes and value names; the module differs from the patch's in 0 functions
+(s792/res/off_vs_dry.changed). The two are not separated by any written function, and the base's bytes cannot
+separate them at a call: the variadic arguments the unit stage would keep are dropped by the link's DAE either way,
+and a local function's dead arguments are removed by the link's loops 1 to 3 either way. A separating site would be
+a second-order one: a stage-1 decision (the unit's inliner, at a cost within the removed arguments' instructions of
+its threshold) that differs because the unit stage removed a local function's dead arguments or a variadic call's
+argument before it. None is known; the patch is kept as the narrower change (it leaves the pass where stock 3.7.1
+runs it, and changes one test in it).
+
+**Held out.** Link stage (round 775S, chosen from the base's bytes before the probe): 0xafa590 and 0xd96ff0
+(variadic callees, far: unchanged as predicted; (a) loses both), 0xbd1fc0 (local, address taken: unchanged). Unit
+stage (round 784S, s784/STATE.txt, predictions written before the run): FUN_00b3f650 (a thunk, same unit as
+non-variadic 0xb3f5a0 with its third argument unread; the base passes edx through untouched): predicted equal,
+equal; FUN_00eeac70 (external variadic 0xeeadf0 in its own file, rsi unset in the base): predicted equal, equal;
+FUN_00edffb0 (LOCAL variadic 0xee00b0, rdi and rsi unset): predicted equal, equal. The whole-module prediction
+(only the three thunk units' IR differ, no bytes) held, and held again under the dry build (above).
+
+**Sites for and against.** For: every proven census row (s775/rules.md table); 0x1306470's 17 kept sites, two of
+them (0x1307080, 0x130a930) in JsDevice.cpp's run of the text; the two drafts made equal and the 66 moved toward the
+base. Against: none among the 8789 matched rows at either stage. Refuted from the bytes as counter-examples: 0xdd30b0
+(the census's "non-variadic, dropped near"): a one-parameter function (it loads [rdi+0x10] and computes rsi from
+that object's top in its own body, the shape of a Lua 5.1 luaL_addvalue), so rsi is not an argument and its rcx
+"positional" read is an uninitialised local; 0x1a6f10's MIXED rdx and 0x12fd360's rdx are not positional (an
+`xor edx, edx` for a `div`, s771/census.txt).
+
+**What is excluded.**
+- (a) No DAE at the link (PassManagerBuilder.cpp:450 skipped): 29 matched rows lost on main (132 functions
+  changed), and the far variadic drops then have no mechanism: refuted from the base's bytes before any probe
+  (0xc831d0 rdi, 102 callers across the text; 0xd706c0 rsi; 0xef9ba0 rdi) and by the gate.
+- (c1) Stock DAE in module order (a use alive at the callee's turn): refuted from the bytes, 0xd68470 passes its
+  arguments on to 0xcb6310, before it, and 0xd10a20, 0xd10b60, 0x21e410, 0x2034c0, 0xe5b880 pass nothing on and keep
+  theirs (s775/rules.md).
+- (c2) The callee not a strong definition (a linkonce_odr left non-local): refuted for 0xd68470 (an out-of-line
+  strong C2) and gives no reason for variadic far drops to differ from non-variadic far keeps.
+- The rule at the link only (keyed to addLTOOptimizationPasses): not refuted by the gate (identical module), but it
+  needs CreateQuery and CreateTexture2D outside JsDevice.cpp, against the text order above; it is also the larger
+  change (a flag carried from PassManagerBuilder into the pass).
+- No DAE at the unit stage with the rule at the link: not refuted (identical module, above); the larger change.
+
+**Source forms the bytes exclude.** A use of the argument in the callee (0xd68470 and 0x1306470 are matched without
+one); a statement that keeps a use (COOKBOOK 13401); an inline callee (stage-1 inlining, c756).
+
+**No public state (round 792S, s792/rel/).** RemoveDeadArgumentsFromCallers tests isVarArg for a local function only
+in the sources of 3.6.2 (:334), 3.7.1 (:345) and 4.0.0 (:259), and 3.3 skips every local function (:347) with no
+test of an external one. The prebuilt opt of every release under tools/cc from 3.3 to 9.0.0 (3.3, 3.4, 3.4.2, 3.5.2,
+3.6.2, 3.7.1, 3.8.1, 3.9.1, 4.0.0, 5.0.2, 6.0.1, 7.0.1, 8.0.0, 9.0.0), and the installed 3.7.1-src, run with
+`-deadargelim` over one module (s792/rel/t_old.ll, t_new.ll; dae_releases.txt), each give `call @f(i32 1, i32
+undef)` for an external non-variadic definition with an unread second argument, the same as for the variadic one.
+No release from 3.3 to 9.0.0 keeps it: the rule is a local rule like D92 to D98, and Sony's authorship of it is not
+shown.
+
+**The rule.** `tools/patches/llvm-3.7.1-daevararg-01-callers-vararg-only.patch` (until the install it waits under
+tools/patches/proposed/, which the glob does not read; sha256 d347ad4af7766fc23ad7d4e9a21d4e1782af2050056e2fe527ed25f3d5410aed),
+the third of the game line's twenty-one in the glob's order (after cvtzero-01, before fieldalign-01): in
+RemoveDeadArgumentsFromCallers, after :345, `if (!Fn.getFunctionType()->isVarArg()) return false;`. Unconditional;
+it holds wherever the pass runs, the unit stage's clang and the link's opt alike. Unchanged: loops 1 to 3 (a local
+function's dead arguments removed from its signature); dead return values; a variadic callee's unused arguments,
+dropped at every direct call; every other pass; the library line (3.3).
+
+**What would refute it.** A base site where a non-variadic callee's unread argument is unset at a caller (a far one
+refutes the link half, a proven same-unit one the unit half); a variadic callee's unread argument kept at a caller
+that sees its definition; or a matched row lost on the rebuild. Any of them removes or narrows the rule, with the gate
+rerun.
+
+**What remains unexplained.**
+- The unit half is decided by the base's text order, not by a proven unit: no Create* body carries its own file
+  name, so CreateQuery's unit is inferred. A held-out site with a proven same-unit caller of a non-variadic callee
+  with an unread argument (a caller whose own assert names the callee's file) is still to be found.
+- No DAE at the unit stage is not separated from the patch (above).
+- The six unwritten constructors equal to 0x5073e0's form but for the three moves are not measured (not written).
+- Object016af2d8's constructor (0x87fe50) and CreateQuery (0x130a930) keep residuals of their own.
+
+**The decision and its bar.** Accepted by the supervisor after round 784S, the tooling made and the dry run measured
+in round 792S, UNDER THE CONDITION that the whole gate passes with every existing row equal after the shared install
+is rebuilt with it. Until then main builds with today's install: the patch sits under tools/patches/proposed/, so
+tools/build_llvm.sh's stamp check still finds today's install current (moved into tools/patches/ before the rebuild,
+the stamp no longer matches the patch set and `tools/build_llvm.sh 3.7.1`, or tools/setup.sh, rebuilds the install).
+
+**Install steps (supervisor, no worker and no landing running; s792/INSTALL.md).**
+1. `s792/after_install.sh prep <main>`: moves the patch into tools/patches/ (git mv) and applies s792/after_install.diff
+   (tools/build_llvm.sh's header and config/flags.base.txt's comment list it).
+2. Keep the three current binaries (clang-3.7 2a0d0c6d..., opt c99bf6a4..., llvm-link ccfb736f...) in a backup, then
+   `JOBS=2 nice -n 15 tools/build_llvm.sh 3.7.1` (about three hours on 2 jobs with the host loaded): the pristine
+   sources, the host patch and the twenty-one, clang, opt and llvm-link, both stamps.
+3. `s792/after_install.sh rows <main>`: refuses unless both stamps list the patch with its hash; adds the two rows
+   (0x5073e0, 0x844410) and removes their NONMATCHING notes; prints the quick_diff commands and the three hashes.
+4. `tools/build.sh gate-all`: every existing row equal and the two new rows equal (the dry run: 72 functions of the
+   module change, none of them a row). The 0x1b5a90 family's and 0x5344a0's notes already name D88's flags copy as
+   their only residual and need no change.
+
+INSTALLED: pending.
+
+## D101. A variable the base holds no bytes of may be a row of the local data: `<symbol> folded <unit>` (2026-12-06)
+
+**The question.** The sound library's trace function (0xef9ba0) is called at 48 sites in 32 functions. Every caller
+passes a mask in esi (`mov esi, 0x1000` at 0xed7280's call) and leaves rdi unset; the function's body reads neither.
+D100 established that the link's DeadArgumentElimination sets an argument of a variadic callee to undef at every call
+when the callee has no use of it. rdi is unset, so the first parameter had no use at that pass. esi is still passed,
+so the mask HAD a use at that pass, and the use was gone before code generation.
+
+**The mechanism (round 1174B, two compiles, both as predicted; rounds 1180B to 1190B, nineteen functions).** The pass
+order of the 3.7.1 link (lib/Transforms/IPO/PassManagerBuilder.cpp, addLTOOptimizationPasses): IPSCCP, GlobalOpt,
+ConstantMerge, DeadArgumentElimination, InstCombine, the inliner. A mask ANDed with an element of an aggregate
+variable that is never written and is LOCAL at the link: IPSCCP does not track an aggregate's elements; the first
+GlobalOpt replaces the load with the initial value 0; DeadArgumentElimination still sees `and mask, 0` using the
+mask; the InstCombine after it folds the AND away. With such a variable the callers come out as the base has them
+(0xed7280 equal, 327 bytes). The variable itself leaves no byte: it is folded out of the base, so it has no address
+and tools/module_boundary.py's proofs (reads and stores of a D_<hex> label) cannot apply to it.
+
+**Source forms excluded (from the pass order above; none of these five was compiled, and each is a prediction
+until it is: round 1168B reasoned three of them, the rest are the supervisor's reading).** A global with external linkage that stays external at the link: the load is not folded
+and the function reads esi (not the base). A scalar variable: IPSCCP folds it before DeadArgumentElimination and the
+callers leave esi unset (not the base). A file-static in the trace function's unit: the unit's own pipeline folds the
+AND before the link, with the same result. A template's static member or an inline function's static array: they
+reproduce the bytes (compiled, round 1174B) only because the module tool makes used inline definitions local; refused
+as declarations chosen for their linkage. An argument kept by an attribute or a volatile read: banned, and the body would read esi.
+
+**The decision.** A plain variable of the sound library, declared in a header and defined in the trace function's
+unit, zero-initialised, `/* derived name */`, with the evidence on its definition: what the bytes fix (a use of the
+mask that survives the link's DeadArgumentElimination and folds after it; the element's width from the AND) and
+what they do not (the aggregate's length and the index, which are the writer's choice and say so). It is made local
+by a row `<symbol> folded <unit>` in config/local_data.base.txt. tools/game_module.py refuses the row unless that
+unit alone defines the variable (zero, external linkage), no unit's unoptimised IR stores it, and the base has no
+address for the name; if the variable survives into the module, the gate's layout refuses it (no address in the
+base). This follows D74 (a variable local to the optimiser when the base was built) for a variable whose proof is in
+its reader's callers, not in its own accesses.
+
+**The bar.** One row kind, no flag and no compiler change. A folded row is accepted only with (a) a count of call
+sites in the base that still pass the argument the reader does not read, (b) the other source forms excluded, each
+marked as compiled or as reasoned from the pass order, and (c) the whole gate passing with every existing row equal. A variable invented to change a loop's shape or
+an inlining decision, with no caller-side trace, is not a folded row (round 1190B's loop bound: refused).
+
+**Compiled since (round 1199B, one compile each, both as predicted).** The table with external linkage and no folded
+row: FUN_00ef9ba0 reads esi (`mov [rbp-0x204], esi`, 3,063 bytes), which the base does not. A scalar `u32` in place
+of the array, made local: FUN_00ed7280's callers' form is lost (72/90, 322 bytes for 327, no `mov esi, 0x1000`): the
+callers leave esi unset, which the base does not. The file-static form and the kept-argument forms remain predictions.
+
+**Whole-binary measure.** The tool change and the first folded row (`sndxTraceMasks`, with twenty functions of the
+sound library that call the trace) are in one commit: its gate has every existing row equal and the twenty equal. A
+run of the same gate with the tool change and NO folded row (the commit's first attempt, which failed on one unrelated
+new row, FUN_007951c0, since pruned) had every existing row equal.
+
+
+## D102. A pointer the optimiser held local, address never taken: a row of local data, `<symbol> untaken` (2026-12-07)
+
+**The question.** The renderer's instance pointer D_5835fb0 is read in 111 functions. In eight of them
+the base keeps a value loaded from it across stores made through pointers read out of the object, and
+reads the global again only after a call: FUN_00e5ab20 loads it at 0xe5ab2a, stores `mov qword
+[rbx+0x46f0], rcx` at 0xe5ab47 (rbx from `[rax+0x2d8]`), uses rax again at 0xe5ab67 (`mov rcx,
+[rax+0x2d8]`) and reads the global again only at 0xe5ac26, after the Release call at 0xe5ac08. Every
+draft written with the variable external re-reads it after each such store (FUN_00e5ab20 414 bytes
+for 386, `mov rax, [rip]` at +0x47; FUN_00bc4740 582 for 552, at +0x52; FUN_00bafc90 536 for 515).
+How does the gate's module give the base's loads?
+
+**The mechanism (llvm-3.7.1, read).** The link pipeline runs GlobalsModRef before LICM and GVN
+(lib/Transforms/IPO/PassManagerBuilder.cpp, addLTOOptimizationPasses). GlobalsModRef tracks only a
+variable with LOCAL linkage none of whose uses takes its address (lib/Analysis/IPA/GlobalsModRef.cpp
+AnalyzeGlobals :208-243, AnalyzeUsesOfPointer :252-293). For such a variable alias() answers NoAlias
+against every location whose underlying object is not the variable (:493-515), so GVN keeps a loaded
+value across any store through another pointer; a direct call is answered from what the callee and
+everything it reaches store, and anything that reaches a declaration other than an intrinsic knows
+nothing (getModRefInfo :551-562, AnalyzeCallGraph :380-410), so the value is read again after the
+calls these functions make (each reaches an import or an indirect call). With the variable external
+none of this applies, and clang's types give every pointer one type: a pointer store may be the
+variable, and GVN reads it again.
+
+**Evidence (round 1495E's census, re-measured by the proof in round 1499B).** 0x5835fb0: 311
+instructions name its eight bytes, all whole-width at +0: 309 loads, 2 stores (0xb8e5c9 in the
+constructor FUN_00b8c400, `mov qword [g], r14` with r14 the constructor's `this`; 0xb8fd00 in the
+complete destructor FUN_00b8e610, a store of 0), no `lea`, no relocation names it. Eight functions keep
+a loaded value across a store through a pointer read from it and read the global again after a call
+later in their text: FUN_00b9ced0, 00bafc90, 00bc4740, 00c2ec20, 00df3670, 00e58a70, 00e59f80,
+00e5ab20 (scratch b1499/loads8.txt lists every load of each and the calls between). Over every game
+data word loaded whole by game code (2,409), 1,193 have their address never taken; the kept-and-read-
+again-after-a-call form holds for five of them and for none of the 1,216 others (b1499/allwords.txt):
+0x5835fb0 (eight functions), 0x5938c40 (FUN_001bd010), 0x5a8e0e0 (FUN_00ef4890), 0x5ace488
+(FUN_00f16b10), 0x5a8e010 (FUN_00eddac0).
+
+**What the measure shows (round 1499B, tree b, the single-unit module).** With the row, FUN_00e5ab20
+is equal (386 bytes), FUN_00bc4740 goes from 20/118 to 89/115 (561 for 552), FUN_00bafc90 (tree c's
+draft) from 536 to 515, equal; no matched row of the 33 units that read the variable changes a byte
+(sha256 of every function compared before and after), and the whole game module with and without the
+row gives the same: 52 rows equal and identical, only the two drafts move.
+
+**Source forms the bytes exclude.**
+- The variable external (the gate's form before this row): the drafts above, compiled, re-read it
+  after each store; the base does not.
+- One local copy of the pointer for the whole function (`Renderer *r = D_5835fb0;` and `r->` after):
+  in all eight functions the base reads the GLOBAL again after a call later in the function; a copy
+  would outlive the call (in a register the call saves, or on the stack) and the global would not be
+  read again. Compiled for FUN_00e5ab20 (round 1081S): the copy stays in r12 (`push r12`, 384 bytes).
+  This form is real elsewhere: the matched FUN_00f02010 (0x5a8e0e0) keeps its value across a store
+  with the variable external through such a copy (`Settings05a8e0e0 *settings`), and reads it nowhere
+  after a call; that is why the proof requires the read again after a call (a function like it does
+  not count).
+- A file-static: the variable is read from 27 units of this tree and 111 functions of the base, one
+  address; the source declares it for every file.
+- An attribute or qualifier on the declaration (`__restrict`, a pragma): banned (no bytes of their
+  own), and none gives GlobalsModRef's answer for a global.
+
+**Not excluded, said plainly.** A copy whose life ends before the function's first call: a block-scoped
+local, or the parameter of an inlined helper given the pointer (`bind(D_5835fb0)`), gives the kept
+segment with the variable external, and the global read after the call is the source's own read. The
+bytes cannot exclude it in any of the eight. What weighs against it is that it would have to be
+written the same way in every one of the eight renderer functions (and in the sound library's
+functions for the other words), while the drafts written as plain `D_5835fb0->` reads come out
+equal with the row.
+
+**The decision.** A row `<symbol> untaken` in config/local_data.base.txt, for a pointer-width variable
+that was local to the optimiser when the base was built and whose address is never taken.
+tools/module_boundary.py untaken_proof accepts a row only when the base shows, over the WHOLE
+executable's code and relocations: (1) every access of the eight bytes (read by width, so an
+overlapping neighbour counts) a whole-width load or store at +0, no exchange or locked access, no `lea`,
+no relocation, at least one load; (2) in some function a register loaded from it read again after a
+qword register store or a byte store through a pointer read out of [register + offset], with no call,
+`ret`, `jmp`, fence or access of the variable between (text order, 40 instructions), in a function
+that reads the variable again after a call later in its text; (3) no contradiction: no load of it read
+again in the same block (no jump, jump target, store of any kind or locked instruction between) after
+only direct calls whose whole reach is known game code that never writes it (no indirect call, import
+other than memcpy, memmove, memset and the stack guard's failure call, or library callee). A local
+variable cannot give (3) and an external one does. A re-read after a STORE is not a contradiction: a
+volatile or ordered store clobbers every load whatever alias analysis answers
+(lib/Analysis/MemoryDependenceAnalysis.cpp:544-565), and on x86 it is a plain `mov` (FUN_00f00fd0
+re-reads 0x5a8e0e0 after `mov byte [rax+0xf0], 1`, beside a `lock cmpxchg`). A re-read with nothing
+between is not one either: no linkage gives it. A thread-local is refused.
+tools/game_module.py gives the row's variable internal linkage in step 3a with the other kinds
+(`opt -internalize`, symbol table compared), refuses the module unless every use of the variable in
+its units' unoptimised IR is a load from it or a store of another value to it, and gives its stand-in a
+writer, `__standin_writer_<symbol>(T *value)`, storing its argument: with no store a local variable is
+constant at its null initialiser and GlobalOpt folds every load (ProcessInternalGlobal,
+InitializerStored); a constant stored once has the loads' trapping uses rewritten to it
+(OptimizeOnceStoredGlobal, OptimizeAwayTrappingUsesOfLoads); the result of an allocation stored once
+is GlobalOpt's TryToOptimizeStoreOfMallocToGlobal and GlobalsModRef's indirect global
+(AnalyzeIndirectGlobalMemory); an argument is none of these, and is what the base's constructor
+stores (`this`). The writer goes when a file defines the variable, and the module is then refused
+unless some unit stores into it a value that is not a constant.
+
+**The proof's answer on the base.** D_5835fb0, 0x5938c40, 0x5a8e0e0, 0x5ace488 and 0x5a8e010 are
+accepted; the contradiction is decidable at no site of the base: 530 loads are read again in the same
+block after direct calls alone, and every one of those callees reaches an import or an indirect call
+(b1499/rereaddbg.py, whyclean.py). It refuses, in the self-test: a thread-local (D_16dc088), and
+made-up functions with the address taken, a narrower access, an overlapping offset, an atomic
+exchange, a value kept only in a function that never reads it after a call, no value kept, and a
+re-read after a call that never stores it; it accepts a re-read after a byte store and after a call of
+an import.
+
+**What it does not explain.** FUN_00e5af60: it reads D_5835fb0 at 0xe5afd0, uses it once before the
+vcall at 0xe5b079, reads it again at 0xe5b07f into r14 and keeps r14 ACROSS the Release call at
+0xe5b0b8 (`mov r14, [r14+0xbd8]` at 0xe5b0d7). GlobalsModRef answers mod/ref only for a direct call
+(getModRefInfo needs getCalledFunction, :555), so no linkage keeps the variable's value across an
+indirect call: there the source holds a copy (a local or an argument). Its draft must write one; the
+row does not give it.
+
+**What the proof can still miss.** An address formed otherwise than RIP-relative or by a relocation;
+property 2 read in text order and through one level of pointer read out of the object; a store the
+type would separate from a pointer (a 64-bit integer, a bool rather than a char), which the bytes do
+not show and the drafts' builds measure; the contradiction only where every callee's reach is known.
+
+**Excluded as gate forms.** Internalising every variable of the module (D50: the base keeps what no
+caller reads); widening the one-bit or once-stored proofs (their conditions are about other
+transforms); a flag or compiler change (none is involved: this is the link's own pass on a local
+variable).
+
+**Trigger to revisit.** A matched row that changes when a row is added (measured: none for
+D_5835fb0); a unit taking the variable's address (the module refuses it); a contradiction site in a
+function written later (the proof reads the base, so only a change of the proof can add one).

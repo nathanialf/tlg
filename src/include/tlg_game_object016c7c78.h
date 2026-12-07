@@ -24,11 +24,23 @@ class Object016c7c78 : public Object016b9108 /* derived name */
     Object016c7c78(const Name &name) : Object016b9108(name)
     {
         unknown28 = 0;
-        for (int i = 0; i < 7; ++i)
-            unknown34[i] = 0;
+        enterTime = 0.0f;
+        leaveTime = 0.0f;
+        unknown3c = 0;
+        owner = 0;
+        state = 0;
+        time = 0.0f;
     }
 
     virtual ~Object016c7c78();
+
+    /* FUN_00a2a410 (leaf_00a2a410.cpp; called by the slots 5 of
+     * Object016b1cc0 and Object016b1d00): the condition's new state, its
+     * time counted while the state differs from the one given (bit 0 of
+     * +0x28 inverts it) and the state taken once the time reaches the
+     * delay of its direction; with bit 2, "Condition.<name>.enter" or
+     * ".leave" posted with the owner's name */
+    void update(int active, const Object016b9108 *owner); /* derived name */
 
   private:
     Name name24;   /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
@@ -38,8 +50,14 @@ class Object016c7c78 : public Object016b9108 /* derived name */
      * atomic store (`mov dword [rbx+0x30], 0` apart from the clear of +0x34
      * to +0x50, and the base's vptr store kept before the derived one) */
     Lock059458a4 lock30;
-    int unknown34
-        [7]; /* +0x34: zero from the constructor (two overlapping 16-byte stores); not traced */
+    /* +0x34 to +0x50: zero from the constructor (two overlapping 16-byte
+     * stores) */
+    float enterTime;             /* +0x34: the delay before the state becomes 1 (derived name) */
+    float leaveTime;             /* +0x38: the delay before it becomes 0 (derived name) */
+    int unknown3c;               /* +0x3c: not traced */
+    const Object016b9108 *owner; /* +0x40: compared with the owner by the slots 5 (derived name) */
+    int state;                   /* +0x48: the state taken (derived name) */
+    float time;                  /* +0x4c: the time counted toward it (derived name) */
 };
 
 #endif

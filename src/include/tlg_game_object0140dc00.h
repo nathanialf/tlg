@@ -817,7 +817,9 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
         unknown220 = 0;
     }
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: each of the seven frame sets' frame set between two of its
+     * frames, at seven steps from start to end (func_0113d440.cpp) */
+    virtual void FUN_01431a70(int frame, int from, int to, float start, float end);
 
     /* FUN_0141ea00: the four axes set again and the value at +0x220
      * cleared, then each of the 7 elements reset */

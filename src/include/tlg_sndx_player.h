@@ -21,7 +21,11 @@ struct Parameters00edb7d0 { /* derived name */
     u32 changed[4];    /* +0x10 */
     u32 dirtyGroups;   /* +0x20 */
     u32 changedGroups; /* +0x24 */
-    u8 unknown28[0x44];
+    /* +0x28: cleared by FUN_00edca40; an instance whose own has bit 0x40 is
+     * refused by FUN_00ed88e0 */
+    u8 unknown28;
+    u8 unknown29; /* +0x29: cleared by FUN_00edca40 */
+    u8 unknown2a[0x42];
     f32 unknown6c; /* +0x6c: parameter 17 */
     u8 unknown70[0x8];
     f32 unknown78; /* +0x78: parameter 20 */

@@ -104,7 +104,11 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     u8 alpha18F; /* +0x18f */
     u8 unknown190[0x4f];
     u8 alpha1DF; /* +0x1df */
-    u8 unknown1E0[0x57];
+    u8 unknown1E0[0x14];
+    /* +0x1f4: the entry's height: the guide's arrange() steps down by it
+     * (0xb13f5f) */
+    float height1F4;
+    u8 unknown1F8[0x3f];
     u8 alpha237; /* +0x237 */
     u8 unknown238[0x4f];
     u8 alpha287; /* +0x287 */
@@ -123,6 +127,35 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
         return static_cast<Object016b9108 *>(static_cast<Counted00c14bc0 *>(this));
     }
 };
+
+static_assert(__builtin_offsetof(Entry016b4ce0, height1F4) == 0x1f4 &&
+                  __builtin_offsetof(Entry016b4ce0, alpha237) == 0x237,
+              "Entry016b4ce0 layout");
+
+/* derived names: the object the guide holds at +0x98, where its entries go
+ * (the guide's arrange(), 0xb13e80): the place of the entry at +0x18
+ * (+0x24, copied whole), the place the list starts at (+0x2c, +0x30), the part
+ * of the first entry's height the list rises by (+0x3c) and the space
+ * between the list's entries (+0x5c); not traced further */
+struct Place016b4ce0 { /* derived name: a place on the screen */
+    float x;           /* +0x0 */
+    float y;           /* +0x4 */
+};
+
+struct Layout016b4ce0 : Object016b9108 /* derived name */
+{
+    Place016b4ce0 origin24; /* +0x24 */
+    float left2C;           /* +0x2c: where the list starts, across */
+    float top30;            /* +0x30: and down */
+    u8 unknown34[0x8];
+    float rise3C; /* +0x3c */
+    u8 unknown40[0x1c];
+    float spacing5C; /* +0x5c */
+};
+
+static_assert(__builtin_offsetof(Layout016b4ce0, origin24) == 0x24 &&
+                  __builtin_offsetof(Layout016b4ce0, spacing5C) == 0x5c,
+              "Layout016b4ce0 layout");
 
 /* derived names: a change held back while the guide holds its changes: the
  * entry and whether it is shown, 16 bytes (`shl rbx, 4` at 0x1390984) */
@@ -185,6 +218,10 @@ class Object016b4ce0 /* derived name */
      * returned as the arrays hold it (the callers cast it to the entry);
      * not written equal, so it keeps its address's name */
     friend Object016b9108 *FUN_01390e90(Object016b4ce0 *self, const Name &name);
+
+    /* 0xb13e80: the list at +0x80 sorted (FUN_00b16f00) and its entries
+     * moved to their places (leaf_00b13e80.cpp) */
+    void arrange(); /* derived name */
 
     /* 0xb16780: the entry of the name counted down and shown again */
     void countDown(const Name &name); /* derived name */
@@ -251,6 +288,12 @@ class Object016b4ce0 /* derived name */
     friend int FUN_008759e0(lua_State *state);
 
   private:
+    /* the object at +0x98 as arrange() reads it */
+    Layout016b4ce0 *layout() const /* derived name */
+    {
+        return static_cast<Layout016b4ce0 *>(held98.get());
+    }
+
     u8 unknown8; /* +0x8: cleared by the constructor */
     u8 unknown9; /* +0x9: cleared by the constructor */
     u8 unknownA[0x6];
@@ -278,14 +321,19 @@ class Object016b4ce0 /* derived name */
  * (FUN_00b16780; leaf_013907f0.cpp) */
 void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
 
-/* derived names: the append of a reference to one of the guide's arrays,
- * a function of its own (leaf_00b16e40.cpp): its seven call sites push to
+/* the append of a reference to one of the guide's arrays: push's instance
+ * over the guide's references (leaf_00b16e40.cpp); its seven call sites push to
  * the arrays at +0x38 (an element of it: `lea rdi, [rcx+rax*8]` over the
  * index times 3 at 0xb150b4), +0x50, +0x68 and +0x80 (`sub rdi, -0x80` at
  * 0x13906e9), whose destructor is the one over the root class's references
- * (0x134f620) */
-void FUN_00b16e40(Array05943280<Ref00503fb0<Object016b9108>> *array,
-                  const Ref00503fb0<Object016b9108> &value); /* derived name */
+ * (0x134f620); its users name its explicit instantiation declaration */
+
+/* derived names: the list at +0x80 sorted, its begin and end (not written) */
+void FUN_00b16f00(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108> *end);
+
+/* derived names: an entry moved to a place: a fade from where it is when
+ * it is shown (state 4 to 6), not traced further */
+void FUN_00b1a810(Entry016b4ce0 *entry, const Place016b4ce0 &place);
 
 /* derived names: the guide's list sorted, its begin and end (not written) */
 void FUN_01390fd0(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108> *end);

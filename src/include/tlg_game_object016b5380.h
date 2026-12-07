@@ -3,8 +3,26 @@
 #ifndef TLG_GAME_OBJECT016B5380_H
 #define TLG_GAME_OBJECT016B5380_H
 
+#include <stddef.h>
+
 #include "tlg_game_node.h"
 #include "tlg_game_object016b8d40.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
+
+/* derived names: what the references at +0x58 and +0x60 of the class below
+ * hold: two offsets of four floats at +0xf0 and +0x100 that its slot 12
+ * moves by the step and keeps in [0, 1) (FUN_00b1f530, `vroundps` with
+ * mode 1); nothing else of it is traced */
+class Scroll00b1f530 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0xcc];
+    Float4A offsetf0;  /* +0xf0 */
+    Float4A offset100; /* +0x100 */
+};
+
+static_assert(offsetof(Scroll00b1f530, offsetf0) == 0xf0, "Scroll00b1f530::offsetf0");
 
 /* derived names: the class whose vtable is at 0x16b5380
  * (config/vtables.derived.base.txt, stored by FUN_00b1f270 FUN_00b1f3e0
@@ -28,14 +46,19 @@ class Object016b5380 : public Object016b8d40 /* derived name */
 
     virtual ~Object016b5380();
 
+    /* slot 12, FUN_00b1f530 (leaf_00b1f530.cpp): while the int at +0x50 is
+     * set, moves the offsets of the objects at +0x58 and +0x60 by the step
+     * times the speeds at +0x68 */
+    void slot12(float step); /* derived name */
+
   private:
     /* +0x58: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held58;
+    Ref00503fb0<Scroll00b1f530> held58;
     /* +0x60: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held60;
-    float unknown68; /* +0x68: 3.0 from the constructor; not traced */
+    Ref00503fb0<Scroll00b1f530> held60;
+    float unknown68; /* +0x68: 3.0 from the constructor; a speed of slot 12 */
     float unknown6c; /* +0x6c: 3.0 from the constructor; not traced */
     float unknown70; /* +0x70: 0.467 from the constructor; not traced */
     float unknown74; /* +0x74: 1.5 from the constructor; not traced */

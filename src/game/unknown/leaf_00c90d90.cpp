@@ -3,18 +3,7 @@
 #include "tlg_hks.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
-
-/* derived names: a line of text kept and split at its spaces into at most
- * 32 words, the spaces written over with the end of a string; the words and
- * their count cleared when it is made (0x504 bytes) */
-struct Words00c90d90 { /* derived name */
-
-    Words00c90d90() : items(), count(0) {}
-
-    char line[0x400];
-    char *items[32];
-    int count;
-};
+#include "tlg_game_words00c90d90.h"
 
 /* derived name: a script argument (a number or a string) read as a matrix of
  * sixteen numbers in one line, row by row; anything else, or a line of

@@ -201,13 +201,16 @@ struct Point016c1520 { /* derived name */
     u8 unknown10[0x10];
 };
 
-/* derived names: 0x30 bytes, cleared, then set by FUN_014119e0 */
-struct Joint016c1520 { /* derived name */
-    u8 unknown0[0x30];
+/* derived names: 0x30 bytes, cleared, then set by FUN_014119e0: three
+ * rows of four floats */
+struct Joint016c1520 {  /* derived name */
+    Float4Data rows[3]; /* +0x0 */
 };
 
-/* derived name: a run of joints, its count and a value (not written) */
-void FUN_014119e0(Joint016c1520 *joints, int count, float value);
+/* derived name: a run of joints spread over an arc of `degrees`, each set
+ * from the sines and cosines of its start, middle and end
+ * (func_010ef520.cpp) */
+void FUN_014119e0(Joint016c1520 *joints, int count, float degrees);
 
 /* derived names: the head of the chains at +0x5a0 and +0x1aa0 of
  * Object016c1520: a vector cleared, one from the unit's VECTOR_W, 5.5, the

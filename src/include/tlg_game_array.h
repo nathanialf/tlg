@@ -246,21 +246,21 @@ template <class T> class Array05943280 /* derived name */
 
     /* a copy of the value put at `index`, the elements from there on moved
      * up one; at the count it is appended (add, out of line), and an index
-     * below zero puts nothing. The count of the elements moved is taken
-     * first and tested for the append (FUN_013493e0: `mov r12d, eax; sub
-     * r12d, ebx; jne`, then `test ebx, ebx; js`), the block grown, one
-     * memmove from `&data[index]` to the next element, the copy's raise
-     * after it */
+     * below zero puts nothing. The index is compared with the count first
+     * (FUN_013ab5f0: `cmp r13d, r15d; jne`, then `test r15d, r15d; js`),
+     * the byte count worked out after the sign test (`mov ecx, r13d; inc
+     * r13d; sub ecx, r15d; shl ecx, 3`; FUN_013493e0 gets `sub r12d, ebx;
+     * jne` from the same source), the block grown, one memmove from
+     * `&data[index]` to the next element, the copy's raise after it */
     void insert(int index, const T &value) /* derived name */
     {
-        const unsigned moved = count - index;
-        if (moved == 0) {
+        if (unsigned(index) == count) {
             add(value);
             return;
         }
         if (index < 0)
             return;
-        const unsigned bytes = moved * unsigned(sizeof(T));
+        const unsigned bytes = (count - index) * unsigned(sizeof(T));
         ++count;
         if (count > capacity)
             grow(count);

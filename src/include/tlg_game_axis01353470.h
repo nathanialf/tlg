@@ -7,6 +7,10 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
+/* derived names: the x and y axes of a rotation (x, y, z, w), each written
+ * to four floats at the first argument (rdi, never handed back in rax; its w
+ * the unit vector's, stored as a word), the rotation read from the second
+ * (rsi). Defined in func_004cd040.cpp. */
 void FUN_01353470(Float4 *axis, const Float4A &rotation); /* derived name: the rotation's x axis */
 void FUN_013533f0(Float4 *axis, const Float4A &rotation); /* derived name: the rotation's y axis */
 

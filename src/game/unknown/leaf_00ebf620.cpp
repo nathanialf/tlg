@@ -4,6 +4,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_record05a8e170.h"
 #include "tlg_sndx_trace.h"
 
@@ -616,4 +617,87 @@ void FUN_00ec0170(const char *settings) /* derived name */
     if ((D_179efa0 & kTraceBussFx) || D_5a8e0c8 != 0)
         FUN_00ef9ba0(0, kTraceBussFx, __builtin_return_address(1), result, D_15c1ae4, D_15c4365,
                      settings);
+}
+
+int FUN_00efab60(u32 id, Object00efb0a0 **object);          /* derived name */
+int FUN_00efb0a0(Object00efb0a0 *object);                   /* derived name */
+int FUN_00efb8e0(Object00efb0a0 *object, const char *name); /* derived name */
+
+/* derived names: what FUN_00efba20 writes of a resource's buss FX patch
+ * (its first 0x58 bytes zeroed first): the scope it is for and its name */
+struct Patch00efba20 { /* derived name */
+    u32 scope;         /* +0x0 */
+    u8 unknown4[0x4];
+    const char *name; /* +0x8 */
+};
+
+/* derived name: the patch `index` of the object written into `patch`, its
+ * size through `size` when given (leaf_00efa740.cpp's file) */
+int FUN_00efba20(Object00efb0a0 *object, u32 index, Patch00efba20 *patch, size_t *size);
+
+extern const char D_15251ec[];   /* "" */
+extern const char D_15c1afb[33]; /* "Unknown Buss/FX patch name (%s)\n" */
+
+/* derived name: at most size - 1 characters of `from`, the copy ended by a
+ * terminator (the last byte one in any case); the characters' test first,
+ * the room's after each copy */
+static inline void copyName(char *to, const char *from, size_t size) /* derived name */
+{
+    to[size - 1] = 0;
+    size_t n = size - 1;
+    for (; *from; ++from) {
+        *to++ = *from;
+        if (--n == 0)
+            break;
+    }
+    if (n)
+        *to = 0;
+}
+
+/* derived names: the patch `patch` (or the one named `name`, line 858
+ * reports an unknown name) of the second half's resource: its size asked,
+ * the patch read into the stack, and its name given to both names of the
+ * scope's slot; the resource's object let go */
+// NONMATCHING: 163 lines for 168, four compiles (round 1500D): every block is the base's but the copies'
+// counter and the registers. The base counts the copied characters apart from the pointer (two induction
+// values, `mov rdi, rcx; lea rcx, [rdi+1]`) and tests the count again where both exits meet (`cmp rdi, 0x3e`
+// at 0xec1028), so its terminator store is shared with the empty name's; here one counter and the count's exit
+// jumps past the store. Next lead: copyName with its own counter beside the pointer (`if (copied++ == size - 2)
+// break;` in the body, `if (copied != size - 1) *to = 0;` after). Registers: the result in ecx here, r9d in the
+// base, and the guard, record and patch in a different rotation of r12 to r15; FUN_00ec1170's dead second
+// argument is set single-unit (`mov esi, 0`), as in its other callers
+int FUN_00ec0f00(u32 patch, const char *name) /* derived name */
+{
+    Record05a8df90 *record = D_5a8df90;
+    if (!record)
+        return -3;
+    Object00efb0a0 *object;
+    int result = FUN_00efab60(record->halves[1].id, &object);
+    if (result < 0)
+        return result;
+    FUN_00efb0a0(object);
+    if (name) {
+        const int index = FUN_00efb8e0(object, name);
+        if (index < 0) {
+            result = FUN_00ec1170(index, 0, 858, D_15c1afb, name);
+            goto release;
+        }
+        patch = index;
+    }
+    size_t size;
+    result = FUN_00efba20(object, patch, 0, &size);
+    if (result >= 0) {
+        Patch00efba20 *info = static_cast<Patch00efba20 *>(alloca(size));
+        result = FUN_00efba20(object, patch, info, 0);
+        if (result >= 0) {
+            BussFxSlot00ebff80 *slot = &record->halves[1].slots[info->scope];
+            copyName(slot->name0, info->name ? info->name : D_15251ec, sizeof(slot->name0));
+            slot = &record->halves[1].slots[info->scope];
+            copyName(slot->name70, info->name ? info->name : D_15251ec, sizeof(slot->name70));
+        }
+    }
+release:
+    sndxObjectReadUnlock(object);
+    sndxObjectRelease(object);
+    return result;
 }

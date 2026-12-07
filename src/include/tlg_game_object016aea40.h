@@ -40,6 +40,14 @@ class Object016aea40 : public Object016b85e0 /* derived name */
      * called first by the destructor's body (0x8221a7) */
     void FUN_00822250(); /* derived name */
 
+    /* slot 10 (FUN_00822430, leaf_00822430.cpp, a view): the int at +0x238
+     * cleared; the int argument is not read */
+    virtual void slot10(int flag); /* derived name */
+    /* slot 11 (FUN_01354770, leaf_01354770.cpp, a view): slot 10 called with
+     * 0; Object016a8910 has its own (FUN_0035b4e0). Object016c7948's slot 11
+     * (FUN_00822e90) calls it on each node */
+    virtual void slot11(); /* derived name */
+
   protected:
     int unknown238; /* +0x238: not set by the constructor; Object016a8748's sets it (0x3442a0) */
     u8 unknown23c[0x4];

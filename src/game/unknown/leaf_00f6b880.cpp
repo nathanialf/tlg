@@ -7,18 +7,6 @@
  * are Object016d3ad0's (slot 2 FUN_013d4610); slot 7 is FUN_00f6a330 for
  * 0x16bf850 to 0x16bf940 and FUN_00f6b940, with a vector, for 0x16bf990 and
  * 0x16bf9e0. Slot 7's parameters are not traced further. */
-class FadeState013d4610 : public Object016d3ad0 /* derived name */
-{
-  public:
-    virtual void slot4();
-};
-
-class FadeState00f6a330 : public FadeState013d4610 /* derived name */
-{
-  public:
-    virtual void slot7(int, int, float); /* FUN_00f6a330 */
-};
-
 class FadeState00f6b940 : public FadeState013d4610 /* derived name */
 {
   public:

@@ -63,6 +63,29 @@ builds it the same way:
          once_proof). Each row the module names is proven, and the module
          is refused unless its units' unoptimised IR stores the variable
          exactly once, of a constant, in <unit>; no writer is generated.
+       - The untaken pointers (rows `<symbol> untaken` of the same file,
+         D102): a pointer whose address the base never takes and whose
+         loaded value the base keeps across a store through a pointer read
+         from it (GlobalsModRef's answer for a local variable whose address
+         is never taken, NoAlias with any other object; it tracks only a
+         variable with local linkage; tools/module_boundary.py
+         untaken_proof). Each row the module names is proven, and the
+         module is refused unless every use of the variable in its units'
+         unoptimised IR is a load from it or a store to it (a use that
+         takes its address would end the property the row is for). While
+         the definition is a stand-in it carries one writer,
+         `__standin_writer_<symbol>`, storing its ARGUMENT: a local
+         variable nothing stores is constant at its null initial value and
+         GlobalOpt folds every load (ProcessInternalGlobal, InitializerStored);
+         a constant stored once would have its loads rewritten to the
+         constant (OptimizeOnceStoredGlobal), and the result of an
+         allocation would make it an indirect global (GlobalOpt's
+         TryToOptimizeStoreOfMallocToGlobal, GlobalsModRef's
+         AnalyzeIndirectGlobalMemory); an argument is none of these, and is
+         what the base's own store holds (the constructor's `this`). The
+         writer goes when a file defines the variable; the module is then
+         refused unless some unit stores into it a value that is not a
+         constant.
        - The folded variables (rows `<symbol> folded <unit>` of the same
          file, D101): a variable the base holds no bytes of: never
          written, local when the base was built, every read folded away,
@@ -377,11 +400,31 @@ def once_stores(units: list[Unit], name: str) -> list[tuple[str, str]]:
     return out
 
 
-def standins(units: list[Unit], ver: str, base=None, table=None, local=(), once=()) -> tuple[str, list[str]]:
+def untaken_uses(units: list[Unit], name: str) -> list[tuple[str, str]]:
+    """[(unit, line)] for every line of the units' unoptimised IR that names
+    the global `name` other than its own declaration, a load from it or a
+    store of another value to it (an untaken row: tools/module_boundary.py)."""
+    q = re.escape("@" + (name if re.fullmatch(r"[-a-zA-Z$._][-a-zA-Z$._0-9]*", name) else f'"{name}"'))
+    tail = r"(?:, align \d+)?(?:, !.*)?"
+    ok = re.compile(r"^(?:" + q + r" = .*"
+                    + r"|\s*%\S+ = load (?:volatile )?(?P<t>.+?), (?P=t)\* " + q + tail
+                    + r"|\s*store (?:volatile )?(?P<s>.+?) (?P<v>(?!" + q + r"\b)[^,]+), (?P=s)\* " + q + tail + r")$")
+    out = []
+    for u in units:
+        for line in u.path.read_text().splitlines():
+            if re.search(q + r"\b", line) and not ok.match(line):
+                out.append((u.tu, line.strip()))
+    return out
+
+
+def standins(units: list[Unit], ver: str, base=None, table=None, local=(), once=(),
+             untaken=()) -> tuple[str, list[str]]:
     """(the stand-in module's text, a log line per declaration considered).
     `local`: the rows of config/local_data.<slug>.txt; a stand-in for one
     carries its writer. `once`: its once-stored rows; a stand-in for one is
-    a pointer, null, and carries no writer (the store is the module's)."""
+    a pointer, null, and carries no writer (the store is the module's).
+    `untaken`: its untaken rows; a stand-in for one is a pointer, null, and
+    carries a writer storing its argument."""
     from base_elf import BaseElf
     from module_boundary import load, owner_of
     base = base or BaseElf(REPO_ROOT, ver)
@@ -421,6 +464,12 @@ def standins(units: list[Unit], ver: str, base=None, table=None, local=(), once=
             log.append(f"WRITER {name}")
         if name in once and not ty.endswith("*"):
             raise Refusal(f"local data row {name}: declared as {ty}, not a pointer")
+        if name in untaken:
+            if not ty.endswith("*"):
+                raise Refusal(f"local data row {name}: declared as {ty}, not a pointer")
+            out.append(f"define protected void @{STANDIN_WRITER}{name}({ty} %value) {{\n"
+                       f"  store {ty} %value, {ty}* @{q}, align 8\n  ret void\n}}")
+            log.append(f"WRITER {name} (its argument)")
     for name in sorted({n for u in units for n in u.avail} - defined):
         log.append(f"AVAILABLE_EXTERNALLY {name} (kept: no file defines it)")
     for o in types.opaque:
@@ -532,7 +581,7 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     units = [Unit(p.with_suffix(".ll"), tu_of(p, ver)) for p in bcs]
     lines, renamed = check_units(units)
     from base_elf import BaseElf
-    from module_boundary import folded_rows, local_proof, local_rows, once_proof, once_rows
+    from module_boundary import folded_rows, local_proof, local_rows, once_proof, once_rows, untaken_proof, untaken_rows
     base = base or BaseElf(REPO_ROOT, ver)
     rows = local_rows(ver)
     named = {n for u in units for n in list(u.defs) + list(u.decls)}
@@ -561,7 +610,7 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
                               + f"; the base has one store of a constant, and the module must hold it in {tu} "
                               "alone (tools/module_boundary.py, once-stored pointers)")
         proofs.update(oproofs)
-    # a folded row (docs/DECISIONS.md D101): a variable the base holds no
+    # a folded row (docs/DECISIONS-2.md D101): a variable the base holds no
     # bytes of; what the sources can show is checked here, the rest by the
     # gate's layout (a variable that survives has no address and is refused)
     folded = {n: tu for n, tu in folded_rows(ver).items() if n in named}
@@ -584,7 +633,24 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
             raise Refusal(f"local data row {n} (folded, {tu}): stored in " + ", ".join(t for t, _v in stores)
                           + "; a folded row is never written")
         proofs[n] = f"{n} folded: one zero definition in {tu}, no store in any unit, no address in the base"
-    text, log = standins(units, ver, base, local=set(local), once=set(once))
+    # an untaken row (docs/DECISIONS-2.md D102): proven from the base; in the
+    # module only loads and stores of it, and a writer while it is a stand-in
+    untaken = [n for n in untaken_rows(ver) if n in named]
+    if untaken:
+        uproofs, errors = untaken_proof(base, untaken)
+        if errors:
+            raise Refusal("\n".join(errors))
+        for n in untaken:
+            bad = untaken_uses(units, n)
+            if bad:
+                raise Refusal(f"local data row {n} (untaken): " + "; ".join(f"{t}: `{l}`" for t, l in bad[:4])
+                              + "; the base never takes its address, and the module may only load and store it")
+            if any(n in u.defs for u in units) and not [v for _t, v in once_stores(units, n) if "%" in v]:
+                raise Refusal(f"local data row {n} (untaken): a unit defines it and no unit stores into it a value "
+                              "that is not a constant; GlobalOpt would fold its loads (no writer is generated "
+                              "for a variable a file defines)")
+        proofs.update(uproofs)
+    text, log = standins(units, ver, base, local=set(local), once=set(once), untaken=set(untaken))
     log += [f"ONCE-NOT-IN-THIS-MODULE {n} (its store is in {once_rows(ver)[n][1]})" for n in skipped]
     work = out.parent / (out.name[:-2] if out.name.endswith(".o") else out.name)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -607,7 +673,7 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     defined = {n for u in units for n, (linkage, _t) in u.defs.items() if linkage not in LOCAL}
     defined |= {x.split()[1] for x in log if x.startswith("DEF ")}
     local = ([n for n in local if n in defined] + [n for n in once if n in defined]
-             + [n for n in folded if n in defined])
+             + [n for n in folded if n in defined] + [n for n in untaken if n in defined])
     odr = used_odr(bc)
     if local or odr:
         make_local(bc, local + odr)

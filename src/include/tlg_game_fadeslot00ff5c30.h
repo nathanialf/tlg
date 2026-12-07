@@ -7,6 +7,7 @@
 #ifndef TLG_GAME_FADESLOT00FF5C30_H
 #define TLG_GAME_FADESLOT00FF5C30_H
 
+#include "tlg_game_axis01353470.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_game_object016d5140.h"
@@ -31,8 +32,6 @@ struct Object00ff5c30 { /* derived name */
 
 const Float4 *FUN_0134b990(void *field, const Float4A *point);             /* derived name */
 const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
-void FUN_01353470(Float4Data &axis,
-                  const Float4A &rotation); /* derived name: the rotation's axis */
 
 /* derived name: the fade's first target entry, its position and rotation
  * computed from the model's pose on first use. The skeleton is named before

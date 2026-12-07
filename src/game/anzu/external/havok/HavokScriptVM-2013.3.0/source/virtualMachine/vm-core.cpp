@@ -845,11 +845,13 @@ void FUN_00dcb1e0(Writer00dcaee0 *writer, u64 first, u32 second);
  * count, the open upvalues above the function, the call record, the frame
  * and the debugger's stop put back, the message left in the function's
  * place and the profiler told; timed as an API call */
-// NONMATCHING: 1275 bytes for 1274, 155 of 305 by an aligned diff single-unit (round 1474E, 3 compiles): every
-// block the base's; the state in r14 (base r13), so registers differ throughout. Left besides: the
-// upvalue's next is loaded once before the head test here (SimplifyCFG hoists both arms' loads), the base
-// loads it in each arm; the handler's status a `cmove` of the old status (base `cmovne` of -300); the
-// protected call's function a GOT load single-unit (FUN_00dd60c0 not defined in the unit).
+// NONMATCHING: 1275 bytes for 1274, 156 of 305 by an aligned diff single-unit (rounds 1474E and 1479E,
+// 5 compiles): every block the base's, the unlinked upvalue's next now loaded in each arm as the base
+// does (the head's arm reads it through s->openUpvalues). Left: the frame is 0x58 (base 0x68, one more
+// spill pair) and the state sits in r14 (base r13), so registers differ throughout; the handler's
+// status a `cmove` of the old status (base `cmovne` of -300; the not-a-function arm written first
+// does not move it); the protected call's function a GOT load single-unit (FUN_00dd60c0 not defined
+// in the unit).
 int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc)
 {
     if (!(s != 0)) {
@@ -895,7 +897,7 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc)
             body.value = &body.closed;
             gcBarrier(s, reinterpret_cast<HksGcObject *>(upvalue), &body.closed);
             if (upvalue == s->openUpvalues) {
-                s->openUpvalues = upvalue->next;
+                s->openUpvalues = s->openUpvalues->next;
                 previous = s->openUpvalues;
             } else {
                 previous->next = upvalue->next;

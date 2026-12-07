@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b4ce0.h"
 
+extern template void
+Array05943280<Ref00503fb0<Object016b9108>>::push(const Ref00503fb0<Object016b9108> &);
+
 /* derived names: a script call's argument, 16 bytes: a 32-bit type code and
  * its value at +0x8 (leaf_00b10e30.cpp's) */
 struct ScriptArgument00a2efa0 {
@@ -53,7 +56,7 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown) /* der
         if (entry->countC8 <= 0)
             return;
         if (!list.contains(Ref00503fb0<Object016b9108>(entry->object()))) {
-            FUN_00b16e40(&list, Ref00503fb0<Object016b9108>(entry->object()));
+            list.push(Ref00503fb0<Object016b9108>(entry->object()));
             entry->changedD1 = 0;
             if (entry->shown14 != 1) {
                 entry->shown14 = 1;

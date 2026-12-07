@@ -6,15 +6,8 @@
 #ifndef TLG_GAME_SPEED_H
 #define TLG_GAME_SPEED_H
 
+#include "tlg_game_clamp.h"
 #include "tlg_types.h"
-
-/* derived name: a value kept between two bounds, by reference to one of
- * the three (each bound a temporary whose address the select takes; both
- * tests on the value: `v < 1` then `v >= 0`) */
-template <class T> inline const T &clampTo(const T &value, const T &low, const T &high)
-{
-    return value < low ? low : value < high ? value : high;
-}
 
 /* derived names: the object whose speed at +0x1b8 the four make, and its
  * rate at +0x19c (FUN_00c51940 reads it); the rest is not traced */

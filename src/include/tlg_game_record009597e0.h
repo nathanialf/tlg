@@ -5,6 +5,8 @@
 #define TLG_GAME_RECORD009597E0_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
+#include "tlg_game_node.h"
 
 /* derived names: the object a record below writes its words to: a word at
  * +0x164 with a flag set beside it at +0x168, a mode at +0x2b4 (4 or 7) and
@@ -52,5 +54,46 @@ struct Record009597e0 { /* derived name */
 };
 
 void FUN_009697f0(Record009597e0 *record); /* derived name */
+
+/* derived names: a check asked through its slot 0 (FUN_009597e0) */
+class Check009597e0 /* derived name */
+{
+  public:
+    virtual int slot0(); /* derived name; not traced */
+};
+
+/* derived names: the holder of a record at +0x178 (FUN_009597e0 applies it
+ * once every check at +0x180 answers; FUN_009598b0 first remakes the
+ * counted references at +0x68 for the count at +0x150; FUN_00968e90 hands
+ * it to FUN_009598b0 from its entries' +0x40) */
+struct Object009597e0 { /* derived name */
+    u8 unknown0[0x38];
+    u32 flags38; /* +0x38: bit 0 set by FUN_009598b0 */
+    u8 unknown3c[0xc];
+    int unknown48; /* +0x48 */
+    u8 unknown4c[0x1c];
+    Array05943280<Ref00503fb0<Counted00c14bc0>> unknown68; /* +0x68 */
+    u8 unknown80[0xd0];
+    u32 unknown150; /* +0x150: the count FUN_009598b0 remakes +0x68 for */
+    u8 unknown154[0x24];
+    Record009597e0 *unknown178; /* +0x178 */
+    Check009597e0 **checks;     /* +0x180 */
+    u32 checkCount;             /* +0x188 */
+    u8 unknown18c[0x68];
+    u32 flags1f4; /* +0x1f4 */
+
+    Check009597e0 *checkAt(int index) const
+    {
+        return checks[index];
+    } /* derived name */
+};
+
+static_assert(__builtin_offsetof(Object009597e0, unknown68) == 0x68, "Object009597e0 layout");
+static_assert(__builtin_offsetof(Object009597e0, unknown150) == 0x150, "Object009597e0 layout");
+static_assert(__builtin_offsetof(Object009597e0, flags1f4) == 0x1f4, "Object009597e0 layout");
+
+int FUN_009597e0(Object009597e0 *self);  /* derived name */
+void FUN_009598b0(Object009597e0 *self); /* derived name */
+void FUN_00d243e0(Object009597e0 *self); /* derived name */
 
 #endif

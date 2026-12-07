@@ -31,25 +31,37 @@ struct SndxInstance05a8e008 { /* derived name */
     s32 unknown30;
     u8 unknown34[0x4];
     Object00efb0a0 *object; /* +0x38: its resource's object (FUN_00ed7b50) */
-    u8 unknown40[0xa0];
+    /* +0x40: where its setting's data (FUN_00ed8a80) lies in the resource,
+     * counted from the object's base; +0x48 the same for a record of kind 9 */
+    s64 unknown40;
+    s64 unknown48;
+    u8 unknown50[0x81];
+    u8 unknownD1; /* +0xd1: bit 0x10 from bit 3 of the setting's flags */
+    u8 unknownD2[0xe];
     List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
     u8 unknownE8[0x8];
     u16 unknownF0;
-    u8 unknownF2[0x4];
+    u8 unknownF2;
+    u8 unknownF3; /* +0xf3: the setting's byte at +0x4 */
+    u8 unknownF4[0x2];
     u8 unknownF6;
     u8 unknownF7;
     u8 unknownF8;
-    u8 unknownF9[0x2];
+    u8 unknownF9; /* +0xf9: set by bit 1 of the setting's flags */
+    u8 unknownFA; /* +0xfa: set by bit 2 */
     u8 unknownFB;
-    u8 unknownFC[0x10];
+    u8 unknownFC; /* +0xfc: set by bit 4 */
+    u8 unknownFD[0xf];
     s32 lock10c; /* +0x10c: taken by sndxSpinLock around +0x428 */
-    u8 unknown110[0x28];
-    u8 unknown138; /* +0x138: bit 0x40 refused by FUN_00ed88e0 */
-    u8 unknown139[0x183];
+    /* +0x110: its parameters (FUN_00ed8a80 sets them by FUN_00edb7d0);
+     * FUN_00ed88e0 refuses an instance whose byte at their +0x28 has bit 0x40 */
+    Parameters00edb7d0 parameters;
+    u8 unknown29c[0x20];
     s32 unknown2bc;
     u8 unknown2c0[0x168];
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
-    u8 unknown42c[0x14];
+    f32 unknown42c;    /* +0x42c: the setting's u16 at +0x6, 1.0 as 16384 */
+    u8 unknown430[0x10];
     u8 unknown440; /* +0x440: not zero refused by FUN_00ed88e0 */
     u8 unknown441[0xf];
     f32 unknown450;
@@ -67,8 +79,15 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown532;
     u8 unknown533[0x5];
     Xfader00f0d330 *xfaders; /* +0x538: D_179ef94 of them (FUN_00ed7e60) */
-    u8 unknown540[0x28];
+    u8 unknown540[0x18];
+    f32 unknown558; /* +0x558: 1 over a record of kind 0x42's positive value */
+    u32 unknown55c; /* +0x55c: a record of kind 0x43's value */
+    u8 unknown560[0x8];
 };
+
+static_assert(offsetof(SndxInstance05a8e008, parameters) == 0x110, "parameters");
+static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the parameters");
+static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
 
 struct Block05a8e008 { /* derived name */
     u8 unknown0[0x38];

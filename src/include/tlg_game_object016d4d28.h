@@ -311,10 +311,12 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     Object016d5760();
     ~Object016d5760();
 
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    /* slot 6 (FUN_01403470, func_0108cf60.cpp): FUN_014622f0's body over
+     * this class's entries */
+    virtual void FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void slot7();  /* derived name; not traced */
     virtual void slot8();  /* derived name; not traced */
     virtual void slot9();  /* derived name; not traced */
@@ -430,9 +432,14 @@ class Object016d6130 : public Object016d6178 /* derived name */
     Object016d6130();
 
     virtual void FUN_01448740(FadeModel013d4610 *model, int value, unsigned count);
-    virtual void slot4(); /* derived name; not traced */
+    /* the frame of each of the five poses' frame sets and the vector of its
+     * vector set take the model's pose (FUN_01404660's shape) */
+    virtual void FUN_01447300(int frame);
     virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    /* the frame of each of the five poses' frame sets the one between two
+     * of its frames at a fraction, and the vector of its vector set the
+     * same mix of the two (func_01174d00.cpp) */
+    virtual void FUN_01448aa0(int frame, int from, int to, float fraction);
 
   private:
     int unknown9c;                               /* +0x9c: in the base's tail padding */

@@ -117,7 +117,8 @@ static int layoutOf(u32 kind, int first, u32 *size, u32 *mode) /* derived name *
 // NONMATCHING: 83/85, 284 bytes as the base: leaf_001a4250.cpp's one order, `xor r10d, r10d`
 // before `mov r11d, 2` in the size switch's block (the base's mode copy first, 0x1a41a0). The
 // bit 13 as `u32(first == 1) << 13` keeps the base's `sete; movzx; shl; or` per case (a select
-// of constants folds the `or` into `cmove`); cases 1 and 2 moved last in sizeOf give 82/85.
+// of constants folds the `or` into `cmove`); cases 1 and 2 moved last in sizeOf give 82/85; the
+// mode written before the size in layoutOf's kinds 4 and 5 changes nothing (round 1475B).
 int FUN_001a4130(int first, void *a, u32 kind, u32 c, u32 count) /* derived name */
 {
     u32 bytes;

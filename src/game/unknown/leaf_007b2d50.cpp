@@ -1,17 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object007b2d50.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 #include "tlg_libc.h"
-
-/* derived names: the component of the type D_57db090 points to, read for
- * its two vectors at +0x160 and +0x170 */
-struct Source007b2d50 : Component00503fb0 /* derived name */
-{
-    u8 unknown8c[0xd4];
-    Float4 unknown160; /* +0x160 */
-    Float4 unknown170; /* +0x170 */
-};
 
 /* derived names: the component of the type D_57d9d20 points to; slot 23
  * is handed the amount and the two vectors */
@@ -45,25 +37,6 @@ class Target007b2d50 /* derived name */
                         const Float4A &second); /* derived name */
 };
 
-/* derived names: the object of the class whose vtable is at 0x16adf60
- * (tlg_game_object016adf60.h) as slot 11 reads it: the node at +0x28, an
- * int at +0x30 that must be non-zero, one at +0xe0 that must be zero, the
- * mark at +0xf0 and the two vectors kept at +0x100 and +0x110 */
-struct Object007b2d50 /* derived name */
-{
-    u8 unknown0[0x28];
-    Object016b85e0 *node; /* +0x28 */
-    int unknown30;        /* +0x30 */
-    u8 unknown34[0xac];
-    int unknowne0; /* +0xe0 */
-    u8 unknowne4[0xc];
-    int unknownf0; /* +0xf0 */
-    u8 unknownf4[0xc];
-    Float4A unknown100; /* +0x100 */
-    Float4A unknown110; /* +0x110 */
-};
-
-extern const Type00503fb0 *D_57db090; /* derived name */
 extern const Type00503fb0 *D_57d9d20; /* derived name */
 
 /* derived name: slot 11 of the vtable at 0x16adf60: for an amount of
