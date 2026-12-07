@@ -18,6 +18,7 @@
 #include "tlg_game_value004af700.h"
 
 struct Object01382e60; /* tlg_game_object01382e60.h */
+class Object016b85e0;  /* tlg_game_object016b85e0.h */
 
 /* derived name: the value every Object016c7738 starts with, four ints its
  * creator FUN_00371bc0 copies member by member (`mov dword; shr rax, 0x20;
@@ -369,8 +370,9 @@ class Object016cd6e0 : public Object016b9108 /* derived name */
 
     /* FUN_01384830 (leaf_01384830.cpp): slot 6's result, its word turned
      * round while the flag at +0x24 is set */
-    virtual Object01382e60 slot5(void *first, void *second); /* derived name */
-    virtual Object01382e60 slot6(void *first, void *second); /* derived name; FUN_01383ec0 */
+    virtual Object01382e60 slot5(Object016b85e0 *node, void *second); /* derived name */
+    virtual Object01382e60 slot6(Object016b85e0 *node,
+                                 void *second); /* derived name; FUN_01383ec0 */
 
   private:
     int inverted; /* +0x24: 0 from the constructor (derived name) */
@@ -747,8 +749,8 @@ class Object016cd698 : public Object016b9108 /* derived name */
 
     /* slot 5 holds FUN_01384810 (Object016b1928's, a folded body), slot 6
      * FUN_01383ec0 (Object016cd6e0's); FUN_00f51cb0 calls slot 5 */
-    virtual Object01382e60 slot5(void *first, void *second); /* derived name */
-    virtual Object01382e60 slot6(void *first, void *second); /* derived name */
+    virtual Object01382e60 slot5(Object016b85e0 *node, void *second); /* derived name */
+    virtual Object01382e60 slot6(Object016b85e0 *node, void *second); /* derived name */
 
   private:
     u8 unknown24[0x4];

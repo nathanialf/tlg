@@ -72,6 +72,8 @@ struct LexState00d9eb40 { /* derived name */
     Token00d9eb40 lookahead; /* +0x70: 0x400024 when none */
     u8 unknown80[0x8];
     Reporter00d9eb40 *reporter; /* +0x88 */
+    u8 unknown90[0x4];
+    int utf8; /* +0x94: set when the input began with UTF-8's byte order mark (FUN_00df01c0) */
 
     /* derived name: the current token */
     const Token00d9eb40 &currentToken() const

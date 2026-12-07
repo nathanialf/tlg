@@ -5,6 +5,7 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_jsdesc.h"
+#include "tlg_game_object016b7840.h"
 #include "tlg_game_string01331840.h"
 
 /* derived name: a failed DirectX call reported: the file, the line and the
@@ -37,6 +38,13 @@ struct Object05835fb0 { /* derived name */
 };
 
 extern Object05835fb0 *D_5835fb0;
+
+/* derived name: a texture made from a size and its pixels, as
+ * leaf_00df3a10.cpp declares it: the format (0x1c) first of the arguments
+ * on the stack; nonzero when made */
+int FUN_00bd86d0(Object016b7840 *texture, u32 width, u32 height, u32 depth, int unknown4,
+                 int unknown5, int format, int unknown7, const void *pixels, int unknown9,
+                 int unknown10, const void *unknown11, int unknown12); /* derived name */
 
 /* JsDeviceContext's Map, declared as leaf_0131b190.cpp declares it (the
  * arguments' types are not traced there). A negative result is a failure. */
@@ -117,8 +125,32 @@ struct Target00df1e80 {         /* derived name */
  * leaf_00df2fe0.cpp): sixteen kept textures from +0x378, the count in use
  * at +0x5f8 and the next one to make again when all are, a CPU-readable
  * texture at +0x600 */
+/* derived names: a render texture of the interface and its sixteen
+ * unordered access views (0x88 bytes; the five at +0xd0 that
+ * leaf_00df1030.cpp's Set016bd3b0 releases one by one) */
+struct TextureSet00df1960 {  /* derived name */
+    Object016b7840 *texture; /* +0x0 */
+    View01324860 *access8;   /* +0x8 */
+    View01324860 *access10;  /* +0x10 */
+    View01324860 *access18;  /* +0x18 */
+    View01324860 *access20;  /* +0x20 */
+    View01324860 *access28;  /* +0x28 */
+    View01324860 *access30;  /* +0x30 */
+    View01324860 *access38;  /* +0x38 */
+    View01324860 *access40;  /* +0x40 */
+    View01324860 *access48;  /* +0x48 */
+    View01324860 *access50;  /* +0x50 */
+    View01324860 *access58;  /* +0x58 */
+    View01324860 *access60;  /* +0x60 */
+    View01324860 *access68;  /* +0x68 */
+    View01324860 *access70;  /* +0x70 */
+    View01324860 *access78;  /* +0x78 */
+    View01324860 *access80;  /* +0x80 */
+};
+
 struct ComputeInterface016bd3b0 { /* derived name */
-    u8 unknown0[0x378];
+    u8 unknown0[0xd0];
+    TextureSet00df1960 sets[5]; /* +0xd0 */
     Target00df1e80 targets[16]; /* +0x378 */
     u32 targetCount;            /* +0x5f8 */
     u32 nextTarget;             /* +0x5fc */
@@ -132,6 +164,51 @@ template <class T> static inline void releaseTo0(T *&object) /* derived name */
         object->Release();
         object = 0;
     }
+}
+
+/* derived name: a set's texture made again at a size (format 0x1c,
+ * R8G8B8A8) unless it already has it: its views released, the texture made
+ * and its first view made again, a DirectX failure reported */
+// NONMATCHING: 1330 bytes for 1301, 3 compiles (round 1394E); the control flow, the sixteen releases, the
+// call and the view's description are the base's, the set's texture kept in r13 as the base keeps it. One
+// class, register assignment: the base spills both sizes after the found test and keeps the first view's
+// address in r15 to the first release (then spilled to -0x1060), the set's offset in r12; here the height
+// stays in r15d, the offset in r14 and the address is spilled at once (65 of 282 lines differ, nearly all
+// the offset's register in the releases' addresses). Next: what makes the height's interval the cheaper
+// to spill in the base (its uses: the found test and the call's edx).
+void FUN_00df1960(ComputeInterface016bd3b0 *self, int index, u32 width,
+                  u32 height) /* derived name */
+{
+    TextureSet00df1960 &set = self->sets[index];
+    Object016b7840 *object = set.texture;
+    Texture01307080 *texture = static_cast<Texture01307080 *>(object->shared40);
+    if (texture && texture->desc.Width == width && texture->desc.Height == height &&
+        texture->desc.Format == 0x1c)
+        return;
+    releaseTo0(set.access8);
+    releaseTo0(set.access10);
+    releaseTo0(set.access18);
+    releaseTo0(set.access20);
+    releaseTo0(set.access28);
+    releaseTo0(set.access30);
+    releaseTo0(set.access38);
+    releaseTo0(set.access40);
+    releaseTo0(set.access48);
+    releaseTo0(set.access50);
+    releaseTo0(set.access58);
+    releaseTo0(set.access60);
+    releaseTo0(set.access68);
+    releaseTo0(set.access70);
+    releaseTo0(set.access78);
+    releaseTo0(set.access80);
+    FUN_00bd86d0(object, width, height, 0, 1, 0x80, 0x1c, 0, 0, 1, 1, 0, 0);
+
+    AccessViewDesc01324860 accessDesc;
+    accessDesc.Format = 0x1c;
+    accessDesc.ViewDimension = 4; /* a 2D texture */
+    accessDesc.MipSlice = 0;
+    DX_CHECK(302, FUN_01324860(static_cast<Texture01307080 *>(object->shared40), &accessDesc,
+                               &set.access8));
 }
 
 /* derived name: the kept texture of a size and format: the one made

@@ -62,7 +62,7 @@ void Object016bd6d8::slot5(Holder00c19e60 *holder)
     Cache0138e140 *cache = holder->cache;
     if (!cache)
         return;
-    Item0138e140 *state = cache->get(holder->heap, name);
+    Item0138e140 *state = cache->get<Item0138e140>(holder->heap, name);
     if (!state)
         return;
     if (state->state != 1) {

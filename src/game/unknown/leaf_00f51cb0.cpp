@@ -27,7 +27,7 @@ extern Type00503fb0 *D_5822350;
 // rax` in the preheader); here the found object is a phi from undef in r15 and the list spilled. A
 // found variable set before a break gives the base's frame (0x68) but drops the flag: 536 bytes.
 Object016cd548 *FUN_00f51cb0(const Array01343a80<Ref00503fb0<Object016b9108>> &list,
-                             void *context) /* derived name */
+                             Object016b85e0 *context) /* derived name */
 {
     for (unsigned i = 0; i < list.size(); ++i) {
         Object01382e60 result(1, list.at(i), Ref00503fb0<Object016b9108>());

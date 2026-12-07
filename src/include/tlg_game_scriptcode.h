@@ -588,8 +588,9 @@ class Object016bb0c0 /* derived name */
     virtual void endStructure();                                                 /* derived name */
     virtual void beginMake(ScriptString016bb0c0 *name); /* derived name: FUN_00db31d0 */
     virtual void endMake();                             /* derived name: FUN_00db32f0 */
-    virtual void slot147();                             /* derived name; not traced */
-    virtual void slot148();                             /* derived name; not traced */
+    /* the main function's code once the chunk is parsed (FUN_00df01c0) */
+    virtual struct HksProto *slot147(); /* derived name */
+    virtual void slot148();             /* derived name; not traced */
 
     HksState00dd1740 *state; /* +0x8 */
     void *saved; /* +0x10: given back to the state's global when it is destroyed (FUN_00da4250) */

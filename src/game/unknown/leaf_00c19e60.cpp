@@ -16,7 +16,7 @@ void FUN_00c19e60(Object00c19c80 *machine, Holder00c19e60 *holder) /* derived na
 {
     if (!holder->cache)
         return;
-    Item0138e140 *slot = holder->cache->get(holder->heap, machine->name);
+    Item0138e140 *slot = holder->cache->get<Item0138e140>(holder->heap, machine->name);
     if (!slot)
         return;
     if (slot->state != 1) {

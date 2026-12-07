@@ -29,9 +29,9 @@ struct InputElementDesc016d7fa8 { /* field names derived */
     u32 InstanceDataStepRate;     /* +0x1c */
 };
 
-/* derived name: the format words an element's format selects, built by the
- * static initializer 0x131e4d0 */
-extern Format012fd300 D_5adab00[];
+/* derived name: the 100 format words an element's format selects, built by
+ * the static initializer 0x131e4d0 (its stores end at 0x5adac90) */
+extern Format012fd300 D_5adab00[100];
 
 class Object016d7fa8 : public Object0130acb0 /* derived name */
 {

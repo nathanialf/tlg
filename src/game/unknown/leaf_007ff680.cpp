@@ -31,7 +31,7 @@ void Object016ae1c0::FUN_007ff680() /* derived name */
     FUN_00804c70();
     names378.clear(0);
     names390.clear(0);
-    unknown320 = 0;
+    step320 = 0;
     unknown328 = 0;
     unknown408 = 1;
     name26c = Name("reset");

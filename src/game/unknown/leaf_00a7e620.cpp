@@ -25,3 +25,41 @@ Object016b2468::~Object016b2468()
     references90.clear();
     references138.clear(0);
 }
+
+/* derived names: the four objects of the array at +0x78 set up again: the
+ * flags at +0x17c, +0x3a4 and +0xd0 cleared and the references at +0x108
+ * dropped, 1 at +0x28, four times the count at +0x2c (4 at least) at +0x30,
+ * the point at +0x50 with its y at +0x38 and +0x3c, the holder's point at
+ * +0x60; each object then gets the float at +0x34, that count and two
+ * points (D_5828cc0 and D_5828cd0, the last D_5828cc0 twice) with the
+ * point, the third the holder's; `reset` clears +0x150 and +0x160 */
+// NONMATCHING: single-unit 851 bytes against 848, the walk, the four objects' stores and the loads'
+// order the base's (2 compiles). Left: the count's minimum: the base compares with 3 (`cmp ecx, 3;
+// cmovle ecx, r8d`, the select `x > 3 ? x : 4` that InstCombine's min/max adjustment
+// (InstCombineSelect.cpp:430) leaves only when the compare has another use); std::max gives `cmp ecx,
+// 4; cmovl`. Then registers: the float at +0x34 in r8d and 4 in r9d where the base has eax and r8d.
+void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int reset)
+{
+    unknown17c = 0;
+    unknown3a4 = 0;
+    unknownd0 = 0;
+    references108.removeAll();
+    unknown28 = 1;
+    unknown30 = std::max(unknown2c * 4, 4);
+    unknown50 = point;
+    unknown60 = holder->unknown50;
+    unknown38 = unknown50.y;
+    unknown3c = unknown50.y;
+    static_cast<Object016b2430 *>(references78[0].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references78[1].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references78[2].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    static_cast<Object016b2430 *>(references78[3].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    if (reset) {
+        unknown150 = 0;
+        unknown160.set(0, 0, 0, 0);
+    }
+}

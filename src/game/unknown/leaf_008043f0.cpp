@@ -10,7 +10,8 @@ struct Reference008043f0 : public Object016b9108 { /* derived name */
 };
 
 /* derived names: the component of the type D_57db090 points to, as far as
- * FUN_008043f0 writes it (bit 2 of the byte at +0x4d) */
+ * FUN_008043f0 writes it (bit 2 of the byte at +0x4d; declared in
+ * tlg_game_object016ae1c0.h) */
 struct Component008043f0 : public Object016b9108 { /* derived name */
     u8 unknown24[0x29];
     u8 flags4d; /* +0x4d */
@@ -25,26 +26,6 @@ extern const Type00503fb0 *D_58143e0; /* derived name: a second component type *
 struct Component007f4cd0 : public Object016b9108 { /* derived name */
     u8 unknown24[0x84];
     Name namea8; /* +0xa8 */
-};
-
-/* derived names: an entry of 24 bytes of the table's list at +0x550,
- * found by its component */
-struct Entry008043f0 { /* derived name */
-
-    bool operator==(const Component008043f0 *other) const
-    {
-        return component == other;
-    }
-
-    Component008043f0 *component; /* +0x0 */
-    u8 unknown8[0x10];
-};
-
-struct Table016ae1c0 { /* derived name */
-    u8 unknown0[0xd8];
-    Array05943280<Ref00503fb0<Object016b9108>> slotsd8; /* +0xd8 */
-    u8 unknownf0[0x460];
-    Array05943280<Entry008043f0> entries550; /* +0x550 */
 };
 
 /* derived name: whether a slot of `slots` is named `name`; the first such

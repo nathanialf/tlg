@@ -16,3 +16,66 @@ Object00b89eb0::~Object00b89eb0()
 {
     unknown20 = 0;
 }
+
+/* derived names: fills the object from the element (0xb89580, not
+ * written; leaf_00b8a230.cpp) and 0xd665c0 */
+int FUN_00b89580(Object016b7108 *self, Object016baa48 *source, int unknown2, int unknown3,
+                 void *unknown4, int unknown5);
+void FUN_00d665c0(Object016baa48 *element);
+
+/* derived name: an element given an object at +0x38, filled from it with
+ * the kind given (as FUN_00b8a230 does): filled, the element is handed to
+ * FUN_00d665c0 and keeps the object; else the object is deleted */
+static inline void makeObject(Object016baa48 *element, int kind)
+{
+    Object016b7108 *object = new Object016b7108;
+    if (FUN_00b89580(object, element, kind, 1, 0, 0)) {
+        FUN_00d665c0(element);
+        element->setObject(object);
+    } else {
+        delete object;
+    }
+}
+
+/* derived names: the set kept at +0x20, and an object made for each of its
+ * parts (+0x48 with 9, +0x50 with 2, +0x58 with 8) and for each element of
+ * its array but the game's default one (with 8); then bit 30 of the flags:
+ * set on the first two parts unless the array's twelfth element is there,
+ * set on the third, and on every element but the twelfth */
+// NONMATCHING: 104/228, 809/804 bytes single-unit (4 compiles): the parts and the first loop are the base's
+// but for the default's read, taken above the bound check here (below it in the base, 0xb8a098); left: the
+// twelfth element's test is computed after the join with the element preset to 0 here, in the in-range arm
+// with `xor ebx, ebx` in the other in the base (0xb8a13e); the last loop tests null before the default
+// here, after it in the base (0xb8a1ea)
+void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
+{
+    unknown20 = source;
+    if (source->unknown48 && !source->unknown48->object())
+        makeObject(source->unknown48, 9);
+    if (source->unknown50 && !source->unknown50->object())
+        makeObject(source->unknown50, 2);
+    if (source->unknown58 && !source->unknown58->object())
+        makeObject(source->unknown58, 8);
+    for (unsigned i = 0; i < source->unknown60.size(); ++i) {
+        const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+        Object016baa48 *element = source->element(i);
+        if (element != defaultSlot && element && !element->object())
+            makeObject(element, 8);
+    }
+    const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+    Object016baa48 *twelfth = source->element(11);
+    const bool hasTwelfth = twelfth && twelfth != defaultSlot;
+    if (source->unknown48)
+        source->unknown48->flags = (source->unknown48->flags & ~0x40000000u) | unsigned(!hasTwelfth)
+                                                                                   << 30;
+    if (source->unknown50)
+        source->unknown50->flags = (source->unknown50->flags & ~0x40000000u) | unsigned(!hasTwelfth)
+                                                                                   << 30;
+    if (source->unknown58)
+        source->unknown58->flags |= 0x40000000;
+    for (unsigned i = 0; i < source->unknown60.size(); ++i) {
+        Object016baa48 *element = source->element(i);
+        if (element != D_5938c40->unknown38->unknown20 && element)
+            element->flags = (element->flags & ~0x40000000u) | unsigned(i != 11) << 30;
+    }
+}

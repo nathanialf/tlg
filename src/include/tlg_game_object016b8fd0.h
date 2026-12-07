@@ -93,11 +93,16 @@ struct Registry0593a938 { /* derived name */
     Array05943280<Object016b8828 *> objects; /* +0x40 */
     Object016b8828 **lists[2];               /* +0x58 */
     unsigned listCounts[2];                  /* +0x68 */
+    /* +0x70: each list's group, the name index its objects' group has
+     * (FUN_00c829b0) */
+    unsigned listGroups[2];
+    unsigned listCapacities[2]; /* +0x78 */
 };
 
 extern Registry0593a938 *D_593a938; /* derived name */
 
 void FUN_00c822d0(Registry0593a938 *registry, Object016b8828 *object); /* derived name */
+void FUN_00c829b0(Registry0593a938 *registry);                         /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b8828
  * (config/vtables.derived.base.txt, stored by its creator FUN_00c81f90),
@@ -115,6 +120,9 @@ class Object016b8828 : public Object016b85e0 /* derived name */
 
   private:
     friend void FUN_00c822d0(Registry0593a938 *registry, Object016b8828 *object);
+    /* FUN_00c829b0's (leaf_00c829b0.cpp) */
+    friend unsigned groupOf(const Object016b8828 *object);
+    friend void addToList(Registry0593a938 *registry, Object016b8828 *object);
 
     u8 unknown238[0x8];
     Float4A unknown240; /* +0x240: (5, 10, 3, 1) from the constructor */

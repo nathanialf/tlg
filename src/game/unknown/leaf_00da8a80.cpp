@@ -30,7 +30,8 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
     int check = FUN_00db1200(self, e->structure, name, &result);
     if (check == 0) {
         if (result.records.size() == 1) {
-            code(self, SCRIPT_ABC(0x56, func, e->info, result.records.start->slot->index));
+            StructureSlot016bb0c0 *slot = result.records.start->slot;
+            code(self, SCRIPT_ABC(0x56, func, e->info, slot->index));
         } else {
             code(self, (0x57u << 25) | (func & 0xff) | (((u32)e->info << 17) & 0x1fe0000) |
                            ((result.records.size() / 3 << 8) & 0x1ff00));
@@ -57,11 +58,10 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
  * object declared a structure and a string name are coded by the slot's
  * records, else SELF (8);
  * the expression is then the function's register */
-// NONMATCHING: 173/278, 1190/1206 bytes in a mini with leaf_00daf320.cpp, leaf_00d95b60.cpp (stringConstant
-// inlined there): the frame, the test order and the record loop (records[i + 2]'s index read first) are the
-// base's; residual: the 0x56/0x57 words' fields (this build hoists e->info << 17 above the records' count
-// test, the base computes it in each arm; next lead: the one-record arm's slot read into a local first, as
-// in da7fc0)
+// NONMATCHING: 257/278, 1206/1206 bytes in a mini with leaf_00daf320.cpp, leaf_00d95b60.cpp (stringConstant
+// inlined there): the one-record arm's slot read first stops the hoist of e->info << 17 above the records'
+// count test; residual: registers only (SELF's word: e->info in ecx and func's byte in eax here, swapped in
+// the base; the 0x57 arm's count / 3 widened in place here, through eax in the base)
 void FUN_00da8a80(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
 {
     Expression016bb0c0 key;

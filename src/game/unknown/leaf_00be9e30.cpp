@@ -56,7 +56,7 @@ void Object016b7b58::slot5(Holder00c19e60 *context)
     if (cache) {
         if (!shared28.get())
             return;
-        item = cache->get(context->heap, name);
+        item = cache->get<Item0138e140>(context->heap, name);
     }
     if (!shared28.get())
         return;

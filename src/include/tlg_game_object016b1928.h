@@ -31,8 +31,8 @@ class Object016b1928 : public Object016b9108 /* derived name */
     virtual ~Object016b1928();
     /* FUN_01384810: slot 6's result for the same arguments, their types
      * not traced */
-    virtual Object01382e60 slot5(void *first, void *second); /* derived name */
-    virtual Object01382e60 slot6(void *first, void *second); /* derived name */
+    virtual Object01382e60 slot5(Object016b85e0 *node, void *second); /* derived name */
+    virtual Object01382e60 slot6(Object016b85e0 *node, void *second); /* derived name */
 
   private:
     Array01343a80<Ref00503fb0<Object016b1928>>

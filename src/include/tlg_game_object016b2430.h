@@ -1,0 +1,78 @@
+/* src/include/tlg_game_object016b2430.h: the class whose vtable is at
+ * 0x16b2430 (game region; docs/TARGETS.md), moved out of leaf_00a7b920.cpp.
+ * Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016B2430_H
+#define TLG_GAME_OBJECT016B2430_H
+
+#include <algorithm>
+
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
+#include "tlg_game_object0134a810.h"
+#include "tlg_game_object0134f620.h"
+#include "tlg_game_object016b9108.h"
+
+/* derived names: the class whose vtable is at 0x16b2430
+ * (config/vtables.derived.base.txt, stored by FUN_00a7b670 and its two
+ * destructors), derived from Object016b9108: its slots 2 to 4 are the
+ * base's. 0x220 bytes (the factory FUN_00a7b510). Its own fields from
+ * +0x24 are traced from its constructor FUN_00a7b670 (the stores) and its
+ * destructor FUN_00a7b920 (the record at +0x60, the arrays at +0x78 and
+ * +0x90, the Object0134a810 member at +0xf0 whose block is at +0x158); the
+ * readers are not traced. */
+class Object016b2430 : public Object016b9108 /* derived name */
+{
+  public:
+    Object016b2430(const Name &name);
+    virtual ~Object016b2430();
+
+    /* derived name: the fields from +0x24 set from the arguments (the
+     * owner's FUN_00a82c70, four times in line): the float, the count kept
+     * at 4 at least (`cmp ecx, 4; cmovbe` with 4), the two points, taken by
+     * value (their lanes are read before the first store), lane by lane and
+     * the third copied whole */
+    void setup(float value, unsigned count, Float4A first, Float4A second, const Float4A &third)
+    {
+        unknown24 = value;
+        unknown28 = std::max(4u, count);
+        unknown30.set(first.x, first.y, first.z, first.w);
+        unknown40.set(second.x, second.y, second.z, second.w);
+        unknown50 = third;
+    }
+
+  private:
+    float unknown24;    /* +0x24: 10 from the constructor */
+    unsigned unknown28; /* +0x28: 4 from the constructor (one 8-byte store with +0x24) */
+    u8 unknown2c[0x4];  /* +0x2c: not traced */
+    Float4A unknown30;  /* +0x30: D_5828cc0's four lanes */
+    Float4A unknown40;  /* +0x40: D_5828cd0's four lanes */
+    Float4A unknown50;  /* +0x50: zero (`vmovaps [rbx+0x50]`) */
+    /* +0x60: emptied by the destructor's body (`lea r14, [rbx+0x60]; xor esi, esi; call 0x138c8d0`), torn down last (`mov rdi, r14; call 0x134f620`) */
+    Array01343a80<Ref00503fb0<Object016b9108>> record60;
+    /* +0x78: an array of plain values (the constructor's `mov dword [rbx+0x8c], 0` is its lock), its block released by the destructor (`mov rax, [rbx+0x78]; ... cmp ecx, 0xa`) */
+    Array01343a80<u32> values78;
+    /* +0x90: the same (`mov rax, [rbx+0x90]; ... cmp ecx, 0xa`) */
+    Array01343a80<u32> values90;
+    void *unknowna8; /* +0xa8 */
+    void *unknownb0; /* +0xb0 */
+    void *unknownb8; /* +0xb8 */
+    void *unknownc0; /* +0xc0 */
+    void *unknownc8; /* +0xc8 */
+    void *unknownd0; /* +0xd0 */
+    void *unknownd8; /* +0xd8 */
+    void *unknowne0; /* +0xe0 */
+    int unknowne8;   /* +0xe8 */
+    /* +0xf0: destroyed first (`lea rax, [0x16c7338]; mov [rbx+0xf0], rax`, its block at +0x158 released) */
+    Object0134a810 memberf0;
+    /* +0x180: its destructor empty (no store in the destructors) */
+    Object016c7368 member180;
+};
+
+/* derived names: two points copied into a new object (0x5828cc0 and
+ * 0x5828cd0, in .bss: written at run time; each read as two 8-byte words
+ * before its four stores, the lanes' loads widened in pairs, which takes
+ * the 16-byte alignment of the point) */
+extern Float4A D_5828cc0;
+extern Float4A D_5828cd0;
+
+#endif

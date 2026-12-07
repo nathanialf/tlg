@@ -12,6 +12,20 @@
 struct Enumeration00e78f90 { /* derived name */
     u8 unknown0[0x8];
     int kind; /* +0x8 */
+    u8 unknownc[0x4];
+    /* +0x10: for the kind 1 (a set of flags, 0x80 bytes of value in
+     * FUN_00beba70), the count of the values that name a flag, then the
+     * values, one for each bit (FUN_00726360: `mov esi, [rdx+0x10]`, `cmp
+     * edi, [rdx+rcx*4+0x14]`, then the bit at that index set or cleared);
+     * the bound of the values not traced */
+    unsigned count;
+    int values[32];
+
+    /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
+     * Read out of line, as scriptKind is: the link inlines it at its calls
+     * and the executable keeps no copy of it (FUN_00726360's two loops,
+     * made at the unit stage around the call, each hold the search) */
+    int indexOf(const int &value) const; /* derived name */
 };
 
 /* 0x28 bytes: the value of an entry of a type's table of properties
