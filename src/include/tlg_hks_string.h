@@ -166,6 +166,19 @@ struct HksPattern {
 HksPattern *FUN_00dc1c70(lua_State *state, const char *pattern, size_t length, int anchored,
                          void *memory);
 
+/* derived names: a capture of a match: its start in the string and its end,
+ * -1 for a position capture; and the match of a compiled pattern in a
+ * string from an index: whether it matched, the match's first and last
+ * positions and its captures written (FUN_00dc2730, its body not written;
+ * str_find_aux FUN_00de2b10 and the gmatch iterator FUN_00de2870 call it) */
+struct HksCapture {
+    int start;
+    int end;
+};
+
+int FUN_00dc2730(HksPattern *pattern, const char *s, long init, size_t length, long *start,
+                 long *end, HksCapture *captures);
+
 /* derived name: Lua's lua_istable: a table (5) or a structure (12) */
 inline bool isTable(lua_State *s, int index)
 {

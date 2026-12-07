@@ -9,10 +9,27 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 
-/* derived names: a named list of names, 0x20 bytes */
-struct Element01373de0 {       /* derived name */
-    Name name;                 /* +0x0 */
-    Array01343a80<Name> names; /* +0x8 */
+/* derived names: one name of a named list: a Name of its own type, made
+ * from a Name by assignment (FUN_008ed120 makes one to append: the Name's
+ * index tested before its `lock inc`, ahead of the append's growth, its
+ * release after the copy's), so the list's copy is its own instance,
+ * FUN_008edca0 (leaf_008edca0.cpp), not the Names' FUN_004cdb70 */
+struct Entry008edca0 { /* derived name */
+
+    Entry008edca0(const Name &name_)
+    {
+        name = name_;
+    }
+
+    Name name; /* +0x0 */
+};
+
+/* derived names: a named list of names, 0x20 bytes (FUN_008ed120 makes one
+ * with its name, the int at +0x4 zero, and appends it to a record) */
+struct Element01373de0 {                /* derived name */
+    Name name;                          /* +0x0 */
+    int unknown4;                       /* +0x4 */
+    Array01343a80<Entry008edca0> names; /* +0x8 */
 };
 
 /* derived names: a record of FUN_008e4880's and FUN_008e6d10's: a name and

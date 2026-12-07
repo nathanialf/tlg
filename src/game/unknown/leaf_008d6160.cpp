@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
 /* derived name: the Name its argument's string makes (interned), the
@@ -44,25 +45,24 @@ int FUN_008d6160(lua_State *state) /* derived name */
 
 /* derived names: the script C function FUN_001db8b0 registers (lea at
  * 0x1de0a7) under the script name "ApplyOffsetLua": the object its first
- * argument's string names, of the type D_5939080 points to (usable by this thread), is
- * handed to FUN_0082abe0 with the Name of its second argument's string;
- * returns 0 (no results). The C function's own name is unknown; the class
- * is not traced. */
-struct Object008d6df0 : Object016b9108 /* derived name */
-{};
-
+ * argument's string names, of the type D_5939080 points to (a node, usable
+ * by this thread), is handed to FUN_0082abe0 with the Name of its second
+ * argument's string (the node it takes its transform from); returns 0 (no
+ * results). The C function's own name is unknown. */
 extern const Type00503fb0 *D_5939080; /* derived name: the object's type */
 
-void FUN_0082abe0(Object008d6df0 *object, const Name &name); /* derived name */
+int FUN_0082abe0(Object016b85e0 *node, const Name &name); /* derived name; leaf_0082abe0.cpp */
 
-// NONMATCHING: after FUN_0082abe0 the base drops the second Name from the index it kept in r13d,
-// the build reads it back from the slot it passed (`mov r13d, [rbp-0x48]`); the stack guard's
-// address is loaded on each path out of the walk (the base: once, before it)
+// NONMATCHING: the stack guard's address: the base loads it again into r12 after the thread
+// flag's address (`mov r12, [rip+...]` at 0x8d6ec0, frame 0x28), the build keeps it in r14 across
+// that call and spills the first Name's index (`mov [rbp-0x4c], r14d`); 414 bytes for 398. The
+// second Name's index kept in r13d past FUN_0082abe0 is the base's once leaf_0082abe0.cpp is in
+// the module (probe of round 1266C)
 int FUN_008d6df0(lua_State *state) /* derived name */
 {
     Name name = argumentName(state, 1);
     Name value = argumentName(state, 2);
-    Object008d6df0 *object = findNamed<Object008d6df0>(name, D_5939080);
+    Object016b85e0 *object = findNamed<Object016b85e0>(name, D_5939080);
     if (object)
         FUN_0082abe0(object, value);
     return 0;

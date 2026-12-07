@@ -30,6 +30,41 @@ class Object0134b370 : public Base0134a810 /* derived name */
 
     virtual ~Object0134b370();
 
+    /* the pointer at +0x30 set after the construction (FUN_0031d620:
+     * `mov [rbp-0x120], rax` after the constructor's call) */
+    void setPointer(void *pointer) /* derived name */
+    {
+        unknown30 = pointer;
+    }
+
+    /* the two points as vectors, read where they are copied
+     * (FUN_0031d620: `vmovaps xmm0, [r15]` after the guide path's growth) */
+    const Vec4 &first() const /* derived name */
+    {
+        return *reinterpret_cast<const Vec4 *>(&unknown10);
+    }
+
+    const Vec4 &second() const /* derived name */
+    {
+        return *reinterpret_cast<const Vec4 *>(&unknown20);
+    }
+
+    /* the ints at +0xf0 and +0xf4, compared for equality by FUN_0031d620 */
+    int unknownF0Value() const /* derived name */
+    {
+        return unknownf0;
+    }
+
+    int unknownF4Value() const /* derived name */
+    {
+        return unknownf4;
+    }
+
+    const Array01343a80<Vec4> &points() const /* derived name */
+    {
+        return vectors;
+    }
+
   private:
     Float4A unknown10;           /* +0x10 */
     Float4A unknown20;           /* +0x20 */

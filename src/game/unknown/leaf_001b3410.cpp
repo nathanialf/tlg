@@ -22,18 +22,18 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-struct Trophies05938c40; /* derived name: what the object at 0x5938c40 holds at +0xf68 */
+struct Trophies00cb5f90; /* derived name: what the object at 0x5938c40 holds at +0xf68 */
 
 struct Object05938c40 { /* derived name: the object, seen from here */
     u8 unknown0[0xf68];
-    Trophies05938c40 *trophies; /* +0xf68 */
+    Trophies00cb5f90 *trophies; /* +0xf68 */
 };
 
 extern Object05938c40 *D_5938c40;
 
 float FUN_00db6f40(lua_State *state, const HksObject *value);    /* derived name */
 void FUN_00a1cd10(const char *name, int stage);                  /* derived name */
-void FUN_00cb5f90(Trophies05938c40 *trophies, const char *name); /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
 
 /* derived names: the script C function "Trophy_AchieveCondorStrokeStage"
  * (FUN_001bd010 registers it through FUN_00c87e30, lea at 0x1db602): with at

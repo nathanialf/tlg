@@ -3,22 +3,10 @@
 #include "tlg_hks_string.h"
 
 /* derived names: an optional integer argument, the default when it is
- * absent (FUN_00dc0440), lua_newuserdata (FUN_00dba890) and the match of a
- * compiled pattern in a string from an index: whether it matched, the
- * match's first and last positions and its captures written (FUN_00dc2730);
- * their bodies not written */
+ * absent (FUN_00dc0440) and lua_newuserdata (FUN_00dba890), their bodies
+ * not written */
 int FUN_00dc0440(lua_State *s, int argument, int def);
 void *FUN_00dba890(lua_State *state, unsigned long size);
-
-/* derived name: a capture of a match: its start in the string and its end,
- * -1 for a position capture (FUN_00dc2730 writes them) */
-struct HksCapture {
-    int start;
-    int end;
-};
-
-int FUN_00dc2730(HksPattern *pattern, const char *s, long init, size_t length, long *start,
-                 long *end, HksCapture *captures);
 
 /* derived name: Lua's lua_isboolean: whether an argument is a boolean (tag
  * 1; false past the frame's top) */

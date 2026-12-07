@@ -576,20 +576,59 @@ int FUN_008e6800(lua_State *state) /* derived name */
     return 0;
 }
 
-/* derived name: the object's sub-states set up for a stage and a state
- * (not traced; its body not written) */
+/* derived names: the sub-state recorded under a stage and a state (the
+ * script C function "MSC_SetupSubStates", FUN_008e68d0): each record at
+ * +0x68 named `stage` appends `subState` to its lists named `state`, the
+ * entry made before the list is looked up again (0x8ed1cb: the Name's
+ * raise, then the record's block read again); a record with no such list
+ * first appends a new one of that name (its int at +0x4 zero; the list
+ * copied by FUN_008edca0), then appends to it by the same search.
+ * NONMATCHING: 1556 bytes for 1573, 110/406, in a mini with
+ * leaf_0139e0d0.cpp and leaf_008edca0.cpp (5 compiles, round 1266C): the
+ * new list's append grows the record's block through the owner its header
+ * names, a null owner unless the header's kind byte is 0xa (`movzx ecx,
+ * byte [rsi-0x10]; cmp ecx, 0xa` at 0x8ed40c, as growOwned()), where push()
+ * through grow() reads the owner at [rsi-0xe] straight away; the rest is
+ * register choice (the sub-state's reference in r12 for r9) */
 void FUN_008ed120(Object016b0448 *object, const Name &stage, const Name &state,
-                  const Name &subState);
+                  const Name &subState)
+{
+    for (unsigned i = 0; i < object->records.size(); ++i) {
+        if (!(object->records.at(i).name == stage))
+            continue;
+        int found = 0;
+        for (unsigned j = 0; j < object->records.at(i).elements.size(); ++j) {
+            if (object->records.at(i).elements.at(j).name == state) {
+                Entry008edca0 entry(subState);
+                object->records.at(i).elements.at(j).names.push(entry);
+                found = 1;
+            }
+        }
+        if (found)
+            continue;
+        Element01373de0 element;
+        element.name = state;
+        element.unknown4 = 0;
+        object->records.at(i).elements.push(element);
+        for (unsigned j = 0; j < object->records.at(i).elements.size(); ++j) {
+            if (object->records.at(i).elements.at(j).name == state) {
+                Entry008edca0 entry(subState);
+                object->records.at(i).elements.at(j).names.push(entry);
+            }
+        }
+    }
+}
 
 /* derived names: the script C function named "MSC_SetupSubStates" by its
  * parameter-count message (with the wrong count it formats that message into
  * a local buffer that nothing reads): the Names its three arguments' strings
  * make handed to FUN_008ed120 with the object the pointer at 0x581f740
  * holds; returns 0 (no results). The C function's own name is unknown. */
-// NONMATCHING: 877 bytes against 782 single-unit (round 1260C, 1 compile): the base knows each Name
-// is still empty at its assignment and keeps its index for the destructors past FUN_008ed120's call
-// (no `cmp` of the old index, flags in r13b/r14b): FUN_008ed120's three references are nocapture
-// readonly to the base's link (its body, 1573 bytes, is in the module there); waits on that body
+// NONMATCHING: 735 bytes against 782 in a mini with leaf_0139e0d0.cpp and leaf_008edca0.cpp now that
+// FUN_008ed120's body is in the unit (877 single-unit before, round 1260C): the indexes are kept past
+// its calls as the base's, but the base carries each Name's `index == 0` as a flag (`mov r14b, 1;
+// mov r13b, 1` at the entry, cleared on assignment, `test r14b, r14b` before each release) with the
+// index in a spill slot (`mov [rbp-0xd0], ebx`), where this build tests the index kept in r14d/r15d
 int FUN_008e68d0(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

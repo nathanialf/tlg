@@ -15,7 +15,10 @@
 // NONMATCHING: 535 bytes for 644, 27/171 single-unit (round 1263B, 2 compiles; the list's data read
 // once before the loop, as the base's `mov rsi, [rbp-0x60]` at 0xe76719). Left: (1) the list's
 // constructor (its heap from the thread's record, 0xe766c8) and destructor (0xe76827) are calls
-// single-unit, inlined in the base: a mini with their home is the next check; (2) the base keeps
+// single-unit, inlined in the base. Round 1267B, a mini with currentHeapIndex's home
+// (leaf_0139e0d0.cpp) and func_00503fb0.cpp: 26/171, 567 bytes: the heap index is read inline
+// there (a TLS access) but the destructor (the base's free path, 0xe76827 to 0xe76889, its tail
+// after the return) stays a call; (2) the base keeps
 // the counter 32-bit with a `movsxd` per element and the count in a stack int (`cmp [rbp-0x64],
 // r15d`), the build widens the counter to 64 bits.
 int FUN_00e76610(lua_State *state) /* derived name */

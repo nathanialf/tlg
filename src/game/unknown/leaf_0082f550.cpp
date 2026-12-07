@@ -40,7 +40,8 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
 /* derived names: an entry of the list the pointer at 0x581bd00 holds: its
  * state at +0x24, its name at +0x2c, two arrays of the names of objects at
  * +0x50 and +0x80 (FUN_0082f340 walks them), an array of a value for each
- * name of the first at +0x68, an int at +0xfc and at +0x118
+ * name of the first at +0x68 (the name of the node whose transform it is
+ * set from, FUN_0082abe0), an int at +0xfc and at +0x118
  * the object it belongs to */
 struct Region0082f550 { /* derived name */
     u8 unknown0[0x24];
@@ -53,9 +54,9 @@ struct Region0082f550 { /* derived name */
     u8 unknown28[0x4];
     Name name; /* +0x2c */
     u8 unknown30[0x20];
-    Array05943280<Name> names50; /* +0x50 */
-    Array05943280<int> values68; /* +0x68: one for each name at +0x50 */
-    Array05943280<Name> names80; /* +0x80 */
+    Array05943280<Name> names50;  /* +0x50 */
+    Array05943280<Name> values68; /* +0x68: one for each name at +0x50 */
+    Array05943280<Name> names80;  /* +0x80 */
     u8 unknown98[0x64];
     int unknownfc; /* +0xfc: cleared by FUN_0082f340 */
     u8 unknown100[0x18];
@@ -101,8 +102,8 @@ static Object0082f340 *regionObject(const Name &name) /* derived name */
     return 0;
 }
 
-int FUN_0082abe0(Object0082f340 *object, int *value); /* derived name */
-void FUN_00c57220(Object0082f340 *object);            /* derived name */
+int FUN_0082abe0(Object016b85e0 *node, const Name &name); /* derived name; leaf_0082abe0.cpp */
+void FUN_00c57220(Object0082f340 *object);                /* derived name */
 
 /* derived names: the callback FUN_00202800 hands FUN_00cb8490 next to
  * FUN_0082f550 (lea at 0x202f2b): the int at +0xfc cleared; an entry in
@@ -125,7 +126,7 @@ int FUN_0082f340(Region0082f550 *region, void *) /* derived name */
         const unsigned count = region->names50.size();
         for (unsigned i = 0; i < count; ++i) {
             Object0082f340 *object = regionObject(region->names50.at(i));
-            if (object && !(object->unknown24 & 1) && FUN_0082abe0(object, &region->values68.at(i)))
+            if (object && !(object->unknown24 & 1) && FUN_0082abe0(object, region->values68.at(i)))
                 FUN_00c55dd0(object, region->unknown118, 0);
         }
         const unsigned count2 = region->names80.size();
