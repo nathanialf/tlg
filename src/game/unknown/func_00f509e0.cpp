@@ -256,17 +256,18 @@ extern const char D_15c50f0[12];
  * vptr, the fields after the part, then the name set and the pointers
  * after it cleared (FUN_00f6f220's form) */
 Object016beeb0::Object016beeb0(const Name &name)
-    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(0), unknown1c8(0),
-      unknown1cc(1.0f), unknown1d0(1.0f), unknown1d4(1), unknown1d8(1), unknown1dc(0.3f),
-      unknown1e0(0.4f), unknown1e4(0.6f), unknown1e8(0.8f), unknown1ec(1.0f), unknown1f0(40.0f),
-      unknown1f4(0), unknown1f8(0), unknown1fc(0), unknown200(0), unknown204(0), unknown208(0),
-      unknown20c(0), count288(4), unknown300(1), unknown304(0)
+    : Object00c1b7f0(name), unknown194(), unknown1ac(0), rate1b0(0), rate1b4(0), unknown1c0(0),
+      unknown1c4(0), unknown1c8(0), unknown1cc(1.0f), unknown1d0(1.0f), unknown1d4(1),
+      unknown1d8(1), unknown1dc(0.3f), unknown1e0(0.4f), unknown1e4(0.6f), unknown1e8(0.8f),
+      unknown1ec(1.0f), unknown1f0(40.0f), unknown1f4(0), unknown1f8(0), unknown1fc(0),
+      unknown200(0), unknown204(0), unknown208(0), unknown20c(0), count288(4), unknown300(1),
+      unknown304(0)
 {
-    unknown214 = false;
+    done214 = false;
     unknown218 = -1;
     unknown21c = -1;
     active220 = 0;
-    unknown224 = 0;
+    bound224 = 0;
     name210 = Name(D_15c50f0, false);
     registry = 0;
     unknown240 = 0;

@@ -141,6 +141,13 @@ template <class P> class PoolRef01343090 /* derived name */
         return pool.get();
     }
 
+    /* a pool made for `parent` by FUN_002054d0 with `flag` and exchanged in
+     * (Object016c7948's slot 11 for its nodes and edges: 0x822ffe, 0x82307b) */
+    void make(Object016b9108 *parent, int flag) /* derived name */
+    {
+        FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), parent, flag);
+    }
+
   private:
     inline void close(P *held) /* derived name */
     {

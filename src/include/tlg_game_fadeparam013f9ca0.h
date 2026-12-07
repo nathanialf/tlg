@@ -50,12 +50,14 @@ struct ParamTarget013f9ca0 { /* derived name */
 
 /* derived names: an element a record can name, by its id at +0x1c */
 struct ParamElement013f9ca0 { /* derived name */
-    u8 unknown0[0x4];
-    int state; /* +0x4: 0, 1 or 2 from a rig's mode (FUN_013d5f10) */
-    u8 unknown8[0xc];
+    int on;                   /* +0x0: whether the element is on (FUN_014753f0) */
+    int state;                /* +0x4: 0, 1 or 2 from a rig's mode (FUN_013d5f10) */
+    int fade;   /* +0x8: 1 when it came on at this step, else the set's flag (FUN_014753f0) */
+    int ended;  /* +0xc: whether it went off at this step (FUN_014753f0) */
+    int wasOn;  /* +0x10: `on` at the step before (FUN_014753f0) */
     float step; /* +0x14: the time step the listeners' levels move by (FUN_00f501f0) */
-    u8 unknown18[0x4];
-    int id; /* +0x1c */
+    float rate; /* +0x18: one over the step, zero for none (FUN_014753f0) */
+    int id;     /* +0x1c */
 };
 
 /* derived names: the elements an owner holds at its +0x28 */

@@ -531,12 +531,13 @@ struct Size00df21c0 { /* derived name */
  * sent, the renderer's sampler, the constant buffer, the view and the
  * shader bound, a group per 16 by 16 dispatched and waited for, the
  * bindings cleared. */
-// NONMATCHING: 3490 bytes for 3510, 726 instructions for 731, 323 in place by an aligned diff in a mini with
-// the compute stage's setters (round 1570E, 6 compiles): the three passes, the outputs and the default path are
-// the base's. Left: the first loop, where the base keeps the fifth size's width and height packed in one 64-bit
-// register (`shl rbx, 0x20; or rbx, rax` at its latch) and indexes the layers by a sign-extended int with the
-// array spilled, here five separate pairs and the layer pointer strength-reduced (as struct copies: worse, 3561
-// bytes; as a member update: the same). DispatchAndWait (0x1313790) is not a row, so the function cannot be one
+// NONMATCHING: 3554 bytes for 3510, 354 instructions in place by an aligned diff in a mini with the compute
+// stage's setters (rounds 1570E and 1582E, 8 compiles). The first loop is now the base's form: an unsigned
+// counter through at(int) (`movsxd r11, r10d`, the exit `cmp r9d, r11d` against the count less one, the array
+// spilled) and the textures grown from an array of the five in an inner loop, which gives the fifth size packed
+// in one 64-bit register (`shl rbx, 0x20; or rbx, rax` at the latch). Left in it: the register assignment (the
+// count less one spilled here, kept in r9d in the base; the fifth texture in r9, not r15), the frame 0x108 for
+// 0x118 in the mini (0x118 in the single-file module)
 int Object016bd3b0::FUN_00df21c0(MaterialComposite *composite, Object00d6eeb0 **textures)
 {
     if (!composite->layers.size()) {
@@ -547,13 +548,12 @@ int Object016bd3b0::FUN_00df21c0(MaterialComposite *composite, Object00d6eeb0 **
     }
 
     Size00df21c0 sizes[5] = {};
-    for (int i = 0; i < composite->layers.size(); ++i) {
+    for (unsigned i = 0; i < composite->layers.size(); ++i) {
         MaterialDesc *desc = composite->layers.at(i)->desc;
-        sizes[0].grow(desc->texture28);
-        sizes[1].grow(desc->texture30);
-        sizes[2].grow(desc->texture38);
-        sizes[3].grow(desc->texture40);
-        sizes[4].grow(desc->texture48);
+        Object00d6eeb0 *assets[5] = {desc->texture28, desc->texture30, desc->texture38,
+                                     desc->texture40, desc->texture48};
+        for (int k = 0; k < 5; ++k)
+            sizes[k].grow(assets[k]);
     }
     for (int k = 0; k < 5; ++k)
         makeSetTexture(k, sizes[k].width, sizes[k].height);

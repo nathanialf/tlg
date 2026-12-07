@@ -89,10 +89,11 @@ void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* d
  * named by its first argument, of its second and third arguments when they
  * are nodes of the type D_5989e80 points to (else null), and its fourth
  * and fifth read as vectors; returns no values */
-// NONMATCHING: the frame: the base puts the string at -0xb8 and the name at -0xa8, this build the
-// string at -0xb0 and the name at -0xb8; and both casts are set on each edge out of their walks
-// (no select reaches the link) where the base keeps the ending flags (`test sil, sil; cmovne
-// rax, rcx`, `test bl, bl`). 78/151, 633 bytes against 659.
+// NONMATCHING: 137/151, 662 bytes against 659 in a mini with func_00503fb0.cpp (round 1587B): the
+// casts are the base's; left the frame (the base puts the string at -0xb8 and the name at -0xa8,
+// this build the string at -0xb0 and the name at -0xb8) and the name's release reading the index
+// twice (`mov eax` then `mov edi`, the base once into edi). A cast helper (cookbook 16862) gives
+// the same bytes (one compile).
 int FUN_00e70a20(lua_State *state) /* derived name */
 {
     HashedString string;

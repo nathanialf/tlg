@@ -1,19 +1,31 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsbuffer.h"
+#include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_shared.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
+/* derived name: the object at +0x30 of the record below, its view at
+ * +0x48 bound by slot 11 as stage 1's first shader resource */
+struct View00e58a70 /* derived name */
+{
+    u8 unknown0[0x48];
+    JsShaderResourceView *value; /* +0x48 */
+};
+
 /* derived name: the record the object owns at +0x320: two references to
  * 64-bit-counted objects at +0x10 and +0x28, dropped last first when the
- * destructor (FUN_00e580b0) deletes it; the rest not traced */
+ * destructor (FUN_00e580b0) deletes it, and a pointer at +0x30 (slot 11);
+ * the rest not traced */
 struct Record00e580b0 /* derived name */
 {
     u8 unknown0[0x10];
     SharedRef00901550<JsUnknown> shared10; /* +0x10 */
     u8 unknown18[0x10];
-    SharedRef00901550<JsUnknown> shared28; /* +0x28 */
+    SharedRef00901550<JsBuffer> shared28; /* +0x28: slot 11's constant buffer */
+    View00e58a70 *view30;                 /* +0x30 */
 };
 
 /* derived name: a pointer that owns its object and deletes it when it goes
@@ -27,6 +39,11 @@ template <class T> class Owned00e580b0 /* derived name */
     ~Owned00e580b0()
     {
         delete object;
+    }
+
+    T *operator->() const
+    {
+        return object;
     }
 
   private:
@@ -66,6 +83,8 @@ class Object016bd958 : public FlaggedNode00e57ec0 /* derived name */
   public:
     Object016bd958(const Name &name);
     virtual ~Object016bd958();
+    virtual void slot10(); /* derived name; FUN_00e581f0, not traced */
+    virtual void slot11(); /* derived name; FUN_00e58a70 */
 
   private:
     u8 unknown240[0x10];
@@ -141,3 +160,50 @@ Object016bd958::Object016bd958(const Name &name)
  * class's key function, so this file emits the vtable; FUN_00e581d0 is the
  * deleting one. */
 Object016bd958::~Object016bd958() {}
+
+/* derived names: the renderer (the object at 0x5835fb0): its device context
+ * at +0x2d8 and the states, shaders and targets slot 11 draws with */
+struct Object05835fb0 { /* derived name */
+    u8 unknown0[0x2d8];
+    JsDeviceContext *context; /* +0x2d8 */
+    u8 unknown2e0[0x778 - 0x2e0];
+    JsUnknown *target778; /* +0x778 */
+    u8 unknown780[0xbb8 - 0x780];
+    JsUnknown *targetbb8; /* +0xbb8 */
+    u8 unknownbc0[0x3c80 - 0xbc0];
+    JsUnknown *blendState3c80; /* +0x3c80 */
+    u8 unknown3c88[0x3d38 - 0x3c88];
+    void *shader3d38; /* +0x3d38 */
+    u8 unknown3d40[0x3fe8 - 0x3d40];
+    void *shader3fe8; /* +0x3fe8 */
+};
+
+extern Object05835fb0 *D_5835fb0;
+
+/* derived name: the context's draw of `count` vertices from `start` */
+void FUN_01312480(JsDeviceContext *self, u32 count, u32 start);
+
+/* FUN_00e58a70, slot 11: a full-screen pass as FUN_00e5ab20's: the blend
+ * state at +0x3c80 with a factor of 1 and every sample, the shaders at
+ * +0x3fe8 and +0x3d38, the topology 5 (a strip), the record's object at
+ * +0x28 (stage 1's constant buffer 10) and its view's view (stage 1's
+ * first shader resource), the targets at +0x778 and +0xbb8, a draw of
+ * four vertices, and both pointers cleared again */
+void Object016bd958::slot11()
+{
+    JsDeviceContext *context = D_5835fb0->context;
+    const float factor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    context->setBlendState(D_5835fb0->blendState3c80, factor, 0xffffffff);
+    D_5835fb0->context->setShader70(D_5835fb0->shader3fe8, 0x10, 0);
+    D_5835fb0->context->setTopology(5);
+    D_5835fb0->context->setShader68(D_5835fb0->shader3d38);
+    JsBuffer *buffer = record->shared28.get();
+    JsShaderResourceView *view = record->view30->value;
+    context->setConstantBuffer(1, 10, buffer);
+    context->setUnknown980(view);
+    context->setUnknown4698(D_5835fb0->target778);
+    context->setUnknown4690(D_5835fb0->targetbb8);
+    FUN_01312480(context, 4, 0);
+    context->setConstantBuffer(1, 10, nullptr);
+    context->setUnknown980(nullptr);
+}

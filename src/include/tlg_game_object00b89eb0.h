@@ -47,23 +47,29 @@ struct Object05835fb0 { /* derived name */
 
 extern Object05835fb0 *D_5835fb0;
 
-/* derived names: a set of slots: the Object00b89eb0 made for it at +0x38
- * (FUN_00bd7a00 and its siblings make one when there is none), three parts
+/* derived names: a set of slots, the type registered as GeometryBuffer
+ * (registration 0x593a510: 0xa0 bytes, parent RenderResource, its fields
+ * format at +0x40, three StreamBuffer at +0x48, +0x50 and +0x58, a
+ * StreamBuffer array at +0x60 and a RenderShape at +0x80). The object
+ * RenderResource keeps at +0x38 is, for it, the Object00b89eb0 made for it
+ * (FUN_00bd7a00 and its siblings make one when there is none); three parts
  * (the first always there; FUN_00b8a230 sets bit 30 of their flags) and an
  * array of the game's slots (+0x60), the game's default slot among them
- * standing for none: all buffer objects (Object016baa48), the object made for
+ * standing for none: all StreamBuffer (Object016baa48), the object made for
  * each at +0x38 (FUN_00b8a310 hands a part and an element to FUN_00b89d00 as
  * one type) */
-struct Object00b8a230 { /* derived name */
-
+class Object00b8a230 : public Object016ba268 /* derived name; registered as GeometryBuffer */
+{
+  public:
     /* the element at an index, null past the end */
     Object016baa48 *element(unsigned index) const /* derived name */
     {
         return index < unknown60.size() ? unknown60.at(index) : 0;
     }
 
-    u8 unknown0[0x38];
-    Object00b89eb0 *unknown38; /* +0x38 */
+    /* the object made for it at +0x38 (defined below) */
+    inline Object00b89eb0 *object() const; /* derived name */
+
     u8 unknown40[0x8];
     Object016baa48 *unknown48;                 /* +0x48 */
     Object016baa48 *unknown50;                 /* +0x50 */
@@ -94,6 +100,11 @@ class Object00b89eb0 : public Object016b7670 /* derived name */
     Object00b8a230 *unknown20; /* +0x20 */
 };
 
+inline Object00b89eb0 *Object00b8a230::object() const
+{
+    return static_cast<Object00b89eb0 *>(getObject());
+}
+
 /* derived name: the object made for a set, made the first time it is asked
  * for (FUN_00bd7a00, FUN_00bd5710, FUN_00bd7b40: the renderer read before
  * the allocation of 0x28 bytes (operator new called as a function, then the
@@ -103,12 +114,12 @@ class Object00b89eb0 : public Object016b7670 /* derived name */
 inline Object00b89eb0 *objectFor(Object00b8a230 *set) /* derived name */
 {
     Object00b89eb0 *object = 0;
-    if (set && !(object = set->unknown38)) {
+    if (set && !(object = set->object())) {
         Object05835fb0 *renderer = D_5835fb0;
         void *memory = operator new(sizeof(Object00b89eb0));
         object = new (memory) Object00b89eb0;
         object->FUN_00b89f00(set);
-        set->unknown38 = object;
+        set->setObject(object);
         object->FUN_00b8a310(renderer->context, set, 0);
     }
     return object;

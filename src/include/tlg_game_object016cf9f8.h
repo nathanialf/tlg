@@ -10,6 +10,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_libc.h"
 #include "tlg_game_ranges013989c0.h"
@@ -66,8 +67,12 @@ struct Direction0137c090 { /* derived name */
  * four words from +0x2e0 copied. The rest not traced. */
 struct Entry0137c090 /* derived name */
 {
-    u8 unknown0[0x30];
-    float phase30; /* +0x30: added to the entry's two phases before their sines (FUN_0139b070) */
+    u8 unknown0[0x10];
+    /* +0x10 and +0x20: two points whose difference FUN_00b3f660 turns into
+     * the camera's frame (x, y and z read) */
+    Float4 position; /* derived name */
+    Float4 previous; /* derived name */
+    float phase30;   /* +0x30: added to the entry's two phases before their sines (FUN_0139b070) */
     u8 unknown34[8];
     u32 flags3c; /* +0x3c: bit 2 leaves the entry out (FUN_01399900) */
     /* +0x40: a direction, normalised into its holder by FUN_013939a0 */

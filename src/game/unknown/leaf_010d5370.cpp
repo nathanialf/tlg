@@ -27,7 +27,10 @@ static const float D_14e2f88 = 1.0f;
 // than three phis in the merge block (SimplifyCFG.cpp:1817) or a then-block cost over 2: the merge the base
 // keeps carries more than t at stage 1; (2) the registers and schedule of the products before the clamp
 // (the base parks start's x and y and the line's y on the stack at -0xc, -8, -0x10; sums reassociated
-// e.y*e.y + (e.x*e.x + e.z*e.z), cookbook 3265).
+// e.y*e.y + (e.x*e.x + e.z*e.z), cookbook 3265). Round 1586D, two compiles, both reverted: s and t both
+// assigned in one if with the clamp inside it sinks the determinant, its division and the clamp into the
+// branch (497 bytes); the segment's point written in the if and in an else (start alone) splits its
+// stores by arm and sinks z's (540 bytes). Neither keeps the base's select of s beside a branch round t.
 int FUN_010d5370(Float4 &onSegment, Float4 &onLine, const Float4 &start, const Float4 &origin,
                  float ex, float ey, float ez, float tx, float ty, float tz) /* derived name */
 {

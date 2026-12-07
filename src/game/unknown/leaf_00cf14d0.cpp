@@ -94,6 +94,18 @@ int FUN_00cf29f0(lua_State *state) /* derived name: RBSnooper_Resume */
 
 extern Type00503fb0 *D_5939080; /* derived name: the rigid body's node type */
 
+/* the object when it is a snooper, and when it is a rigid body's node, else null: each answer is
+ * a choice of the pointer handed in, made before the function is held in line (cookbook 16862) */
+static inline Object00cf14d0 *castSnooper(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5946918) ? static_cast<Object00cf14d0 *>(object) : 0;
+}
+
+static inline Object016b85e0 *castNode(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5939080) ? static_cast<Object016b85e0 *>(object) : 0;
+}
+
 void FUN_00cf0e60(Object00cf14d0 *snooper, Object016b85e0 *node, int unknown); /* derived name */
 void FUN_00cf1190(Object00cf14d0 *snooper, Object016b85e0 *node, int unknown); /* derived name */
 
@@ -104,10 +116,14 @@ void FUN_00cf1190(Object00cf14d0 *snooper, Object016b85e0 *node, int unknown); /
  * D_5939080 points to, register the node with the snooper (FUN_00cf0e60)
  * or take it out (FUN_00cf1190), each given 1. No results. Each kind is
  * tested twice, by the test and by the cast. */
-// NONMATCHING: 101 lines against 108 in a module probe with func_00503fb0.cpp: the walks are the
-// base's, but each cast sets the object on each edge out of its walk where the base sets a flag
-// where the walk ends and selects after both (`mov al, 1` ... `test al, al; cmovne rdi, rcx`),
-// cookbook 11750's open class (the one-object casts, FUN_00cf2930, keep the base's form)
+// NONMATCHING: 73/108, 399 bytes against 393 in a module probe with func_00503fb0.cpp (round
+// 1587B; 43/108, 382 bytes before): with the casts their own inline functions (cookbook 16862)
+// each walk ends in the base's flag (`mov al, 1`, `mov dl, 1`) and select. Left: the snooper's
+// select is made right after its walk (`xor edx, edx; test al, al; cmovne rdi, rdx`) where the
+// base makes both after the node's walk, one shared zero (`xor ecx, ecx; test al, al; cmovne rdi,
+// rcx; test dl, dl; ...`): the select was in the call's block in the base's IR (a CMOV reading
+// EFLAGS is not sunk by MachineSink). Lead (not compiled): the entry's exact call form
+// `object ? castSnooper(object) : 0`, a phi in the caller's join.
 int FUN_00cf2610(lua_State *state) /* derived name: RBSnooper_Regist */
 {
     Object016b9108 *object = 0;
@@ -117,12 +133,11 @@ int FUN_00cf2610(lua_State *state) /* derived name: RBSnooper_Regist */
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c290(&second, &node);
     if (object && node && isA(object, D_5946918) && isA(node, D_5939080))
-        FUN_00cf0e60(isA(object, D_5946918) ? static_cast<Object00cf14d0 *>(object) : 0,
-                     isA(node, D_5939080) ? static_cast<Object016b85e0 *>(node) : 0, 1);
+        FUN_00cf0e60(castSnooper(object), castNode(node), 1);
     return 0;
 }
 
-// NONMATCHING: FUN_00cf2610's residual, 101 lines against 108
+// NONMATCHING: FUN_00cf2610's residual, 73/108, 399 bytes against 393
 int FUN_00cf27a0(lua_State *state) /* derived name: RBSnooper_Unregist */
 {
     Object016b9108 *object = 0;
@@ -132,7 +147,6 @@ int FUN_00cf27a0(lua_State *state) /* derived name: RBSnooper_Unregist */
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c290(&second, &node);
     if (object && node && isA(object, D_5946918) && isA(node, D_5939080))
-        FUN_00cf1190(isA(object, D_5946918) ? static_cast<Object00cf14d0 *>(object) : 0,
-                     isA(node, D_5939080) ? static_cast<Object016b85e0 *>(node) : 0, 1);
+        FUN_00cf1190(castSnooper(object), castNode(node), 1);
     return 0;
 }

@@ -42,8 +42,9 @@ struct Sender00b75960 { /* derived name */
  * event picks (+0x44) and the "execScriptArg" one (+0x54, read through a
  * copy); and the fourth, as far as the index at +0x24 of the name it picks */
 struct Owner00b75960 : Object016b9108 { /* derived name */
-    u8 unknown24[0x8];
-    Name userData; /* +0x2c */
+    u8 unknown24[0x4];
+    Name scriptName; /* +0x28: the script function FUN_00a85560 runs, none when empty */
+    Name userData;   /* +0x2c */
     u8 unknown30[0x14];
     Name names[4];     /* +0x44; its extent not traced past the "execScriptArg" name */
     Name argumentName; /* +0x54 */
@@ -72,5 +73,12 @@ inline void logScriptError(lua_State *state)
     pop(state, 1);
     FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
 }
+
+/* derived names: the fourth argument: the index of the name FUN_00b75960
+ * picks, the int FUN_00a85560 stores the script's result in */
+struct Event00b75960 { /* derived name */
+    u8 unknown0[0x24];
+    int index; /* +0x24 */
+};
 
 #endif

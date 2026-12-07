@@ -20,13 +20,13 @@
 
 /* derived names: the object kept at +0x380 of Object016a9a38, 0x18 bytes
  * (`mov edi, 0x18` before operator new in FUN_0042dd90), set by that
- * constructor: two words of 0x80000000, 0 and -1 in one 16-byte store, -1.0f
- * and a clear byte; freed by its destructor with operator delete alone; not
- * traced further */
+ * constructor: 0, -1, 0 and -1 in one 16-byte store (its constant at
+ * 0x152d020), -1.0f and a clear byte; freed by its destructor with operator
+ * delete alone; not traced further */
 struct Part016a9a38_380 { /* derived name */
 
     Part016a9a38_380()
-        : unknown0(0x80000000), unknown4(0x80000000), unknown8(0), unknownc(-1), unknown10(-1.0f),
+        : unknown0(0), unknown4(0xffffffff), unknown8(0), unknownc(-1), unknown10(-1.0f),
           unknown14(0)
     {
     }

@@ -15,10 +15,10 @@ void FUN_00d665c0(Object016baa48 *element);
 void Object016b7148::prepare(Object00d24340 *object)
 {
     Object00b8a230 *set = object->set();
-    if (set && !set->unknown38) {
+    if (set && !set->object()) {
         Object00b89eb0 *made = new Object00b89eb0;
         made->FUN_00b89f00(set);
-        set->unknown38 = made;
+        set->setObject(made);
     }
     if (!(object->flags38 & 0x40)) {
         if (Object016baa48 *buffer = object->buffer().get())

@@ -22,6 +22,13 @@ class Owned011f7800 /* derived name */
 {
   public:
     virtual ~Owned011f7800();
+
+    virtual void slot2();            /* derived name; not traced */
+    virtual void slot3();            /* derived name; not traced */
+    virtual void slot4();            /* derived name; not traced */
+    virtual void slot5();            /* derived name; not traced */
+    virtual void apply(float value); /* derived name: slot 6, given the entry's value in a
+                                        pass other than 1 (FUN_00f320c0 at 0xf32e5f) */
 };
 
 /* derived names: the 24-byte entry of the array at +0x290 of those
@@ -31,7 +38,8 @@ class Owned011f7800 /* derived name */
 struct Entry011f7800 { /* derived name */
     u8 unknown0[0x8];
     Owned011f7800 *object8; /* +0x8 */
-    u8 unknown10[0x8];
+    float value10;          /* +0x10: handed to the object's slot 6 (FUN_00f320c0) */
+    u8 unknown14[0x4];
 };
 
 #endif

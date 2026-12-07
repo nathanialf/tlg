@@ -71,6 +71,28 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     virtual void slot11();         /* derived name; FUN_01354770, not traced */
     virtual void slot12();         /* derived name; FUN_001af750 (an empty body), not traced */
 
+    /* Object016c7948's slot 11 on each edge, as Object016aea40's: the
+     * pool's word at +0x48 reset when there is a pool */
+    void resetPool() /* derived name */
+    {
+        if (Pool00822600 *pool = pool250.get())
+            pool->resetLayer();
+    }
+
+    /* the same with the pool made first when there is none (FUN_002054d0
+     * with 0), then slot 11 run when bit 0 of +0x24 is set */
+    void refreshPool() /* derived name */
+    {
+        if (!pool250.get()) {
+            pool250.make(this, 0);
+            if (!pool250.get())
+                return;
+        }
+        pool250.get()->resetLayer();
+        if (unknown24 & 1)
+            slot11();
+    }
+
   protected:
     /* the derived classes' destructors take the two objects' children out
      * (FUN_00510e10) */

@@ -33,14 +33,11 @@ struct Object00afcf70 {                                 /* derived name */
 /* FUN_00afcf70: the record copied; with its first value zero or its flag
  * set, the word at +0xf80 of the object at 0x5938c40 set, the flag 2 raised
  * and the state made 2 */
-// NONMATCHING: FUN_00afcf70, 73/85 at 388 bytes against 390: the copy and the float test are equal; the
-// base tests the flag as `mov eax, [r14+0x18]; and eax, 1; je` (an X86ISD::AND kept for its value or a
-// truncated test, X86ISelLowering.cpp EmitTest), the build as `test byte [r14+0x18], 1` (the load narrowed
-// and folded). A one-bit bitfield and the test read through the copy give the build's form again.
 void Object00afcf70::setSettings(const Settings00afcf70 &settings)
 {
     this->settings = settings;
-    if (settings.unknown0 == 0.0f || (settings.flags & 1)) {
+    const u32 forced = settings.flags & 1; /* derived name */
+    if (settings.unknown0 == 0.0f || forced) {
         D_5938c40->unknownf80 = 1;
         flags |= 2;
         state = 2;

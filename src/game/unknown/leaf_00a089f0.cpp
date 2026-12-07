@@ -27,17 +27,34 @@ class Relocater00a089f0 : public Object016b9108 /* derived name */
 extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
 extern Type00503fb0 *D_5946a58; /* derived name: the rigid body's type */
 
+/* the object when it is a relocater (its type D_5833b28 or one derived from it), else null: the
+ * answer is a choice of the pointer handed in, made before the function is held in line
+ * (cookbook 16862) */
+static inline Relocater00a089f0 *castRelocater(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
+}
+
+/* the object when it is a rigid body (its type D_5946a58 or one derived from it), else null
+ * (cookbook 16862) */
+static inline Component00503fb0 *castBody(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5946a58) ? static_cast<Component00503fb0 *>(object) : 0;
+}
+
 /* derived names: the script C function "RBRelocater_Regist" ("regist rigid
  * body."; FUN_00a07af0's registration): reads its first two arguments as
  * objects through FUN_00c8c290 and, when the first is a relocater and the
  * second of the type D_5946a58 points to, adds the second to the
  * relocater's bodies unless it is there (addUnique, a temporary counted
  * reference). Returns 0 (no results). */
-// NONMATCHING: 199/200 lines in a module probe with func_00503fb0.cpp and func_00c14bc0.cpp (cookbook 11750): the
-// relocater's cast is a phi of the pointer in the walk where the base keeps the walk's bool and
-// selects (`mov bl, 1` ... `cmovne r8, rdx`), the shape FUN_00a08af0 has; the body's reference is
-// then null-tested again (the base threads the found path to the raise). Tests written with
-// isKindOf give the same.
+// NONMATCHING: 75/201, 723 bytes as the base in a module probe with func_00503fb0.cpp and
+// func_00c14bc0.cpp (round 1587B: the relocater's cast its own inline function, cookbook 16862: the
+// walk's flag and `cmovne` are the base's, the frame and the first 36 instructions too; before it
+// 27/200 at 720 bytes; round 1590B: the body's cast its own function called as `body ? castBody(body)
+// : 0`, 68/204 before). Left: the body's cast is a pointer phi null-tested after its walk
+// (`mov r13, r8; test r8, r8`) where the base threads the walk's two ends (found: the count raised,
+// r12b 0; not found: r13 0, r12b 1), and the relocater and body registers (r15/r8 for r8/r13).
 int FUN_00a08420(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -47,10 +64,8 @@ int FUN_00a08420(lua_State *state) /* derived name */
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c290(&second, &body);
     if (object && body && isA(object, D_5833b28) && isA(body, D_5946a58)) {
-        Relocater00a089f0 *relocater =
-            isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
-        relocater->bodies.addUnique(Ref00503fb0<Component00503fb0>(
-            isA(body, D_5946a58) ? static_cast<Component00503fb0 *>(body) : 0));
+        Relocater00a089f0 *relocater = castRelocater(object);
+        relocater->bodies.addUnique(Ref00503fb0<Component00503fb0>(body ? castBody(body) : 0));
     }
     return 0;
 }
@@ -61,7 +76,8 @@ int FUN_00a08420(lua_State *state) /* derived name */
  * (indexOf with a temporary counted reference, then removeAt; cookbook
  * 5896). Returns 0. */
 // NONMATCHING: FUN_00a08420's residual (the relocater's cast a pointer phi, not the base's bool
-// and cmov), 205 lines against 201 in the same probe.
+// and cmov), 57/205, 766 bytes for 752 in the same probe; castRelocater here gave 50/209, 767
+// bytes (round 1587B, one compile).
 int FUN_00a08700(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

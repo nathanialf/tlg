@@ -242,7 +242,9 @@ static inline Vec4 directionOf(const Float4Data &from, const Float4Data &to)
 // and tests the record last (written in either order of the nodes); and the base subtracts the
 // first node's x, y and z from the position in each arm (the part's, the character's own) with
 // only the w read through a pointer after the join, where this build joins the position's
-// pointer first. The direction itself (directionOf, selectBelow) is the base's.
+// pointer first. The direction itself (directionOf, selectBelow) is the base's. 120/352 in a mini
+// with func_00503fb0.cpp; the casts through an inline helper (cookbook 16862) give the same
+// (round 1587B, one compile, reverted).
 int FUN_0046cb30(lua_State *state) /* derived name */
 {
     Object016b9108 *first = objectArgument(state, 0);

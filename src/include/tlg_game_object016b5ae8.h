@@ -177,7 +177,8 @@ class Base016b5ae8_58 /* derived name */
   public:
     /* the second argument is not read */
     virtual void FUN_00b3f5a0(Output016b5ae8 *output, int, int record) = 0; /* derived name */
-    virtual void slot1(); /* derived name; the thunk of FUN_00b3f660, not traced */
+    /* the second argument is not read */
+    virtual void FUN_00b3f660(float *output, int, int record) = 0; /* derived name */
 };
 
 class Object016b5ae8 /* derived name */
@@ -195,11 +196,20 @@ class Object016b5ae8 /* derived name */
     void FUN_00b3f420();
     /* Slot 13 of the primary vtable (its pointer at 0x16b5b60). */
     void FUN_00b3f5a0(Output016b5ae8 *output, int, int record);
+    /* Slot 12 of the primary vtable (its pointer at 0x16b5b58; leaf_00b3f660.cpp). */
+    void FUN_00b3f660(float *output, int, int record);
     /* Slot 7 of the primary vtable (its pointer at 0x16b5b30). */
     int FUN_01396e90(Context01396e90 *context);
 
   private:
-    u8 unknown60[0x1c];
+    u8 unknown60[0x4];
+
+  public:
+    unsigned unknown64; /* +0x64: where FUN_00b3f660 starts in its output, in floats */
+    int unknown68;      /* +0x68: the floats between two of FUN_00b3f660's rows */
+
+  private:
+    u8 unknown6c[0x10];
 
   public:
     int unknown7c; /* +0x7c */

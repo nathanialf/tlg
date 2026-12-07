@@ -422,6 +422,13 @@ class JsDeviceContext final : public JsDeviceContextBase
         m_constantBuffers[stage][slot] = buffer;
     }
 
+    /* derived name: one shader resource of a stage bound (FUN_00e59f80:
+     * slot 0 of stage 0) */
+    void setShaderResource(u32 stage, u32 slot, JsShaderResourceView *view)
+    {
+        m_shaderResources[stage][slot] = view;
+    }
+
     /* derived name: bits 16 to 21 of the word at +0x46a8, marked changed
      * (FUN_00bc2620: 8 around its draw, then 0) */
     void setUnknown46a8(u32 value)

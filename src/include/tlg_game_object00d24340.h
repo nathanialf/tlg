@@ -9,8 +9,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016baa48.h"
 
-struct Object00b8a230; /* tlg_game_object00b89eb0.h */
-class Object00d24340;  /* derived name */
+class Object00b8a230; /* tlg_game_object00b89eb0.h */
+class Object00d24340; /* derived name */
 
 class Target00d24340 /* derived name */
 {

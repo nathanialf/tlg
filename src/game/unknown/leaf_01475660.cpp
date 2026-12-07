@@ -2,13 +2,6 @@
 #include "tlg_game_clipapply013f9e20.h"
 #include "tlg_libc.h"
 
-/* derived name: the owner FUN_01474cc0 takes (leaf_01474cc0.cpp) */
-struct ClipBlockOwner01474cc0;
-
-/* derived name: the applier this copy of FUN_013fa6f0 calls (leaf_01474cc0.cpp) */
-void FUN_01474cc0(ClipBlockOwner01474cc0 *owner, const int &mode, u64 key,
-                  const ClipPosition013fa6f0 &position, float weight);
-
 // NONMATCHING: 46/120 at 468 bytes against 468 in a probe module with leaf_01474cc0.cpp
 // (single-unit 474: the applier must be defined in the module, cookbook 17222). The loop's
 // offset starts at 8 (base 0: the clip at [entries + i + 8]); IR moved by hand gives the
@@ -69,6 +62,6 @@ void FUN_01475660(ClipBlockOwner01474cc0 *owner, const ClipList013fa6f0 *clips,
             position.time = 0.0f;
             position.frame = 0.0f;
         }
-        FUN_01474cc0(owner, 1, (u64)entry.time + (u64)entry.clip, position, weight);
+        FUN_01474cc0(owner, 1, (u64)entry.time + (u64)entry.clip, &position, weight);
     }
 }

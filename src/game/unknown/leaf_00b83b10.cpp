@@ -32,14 +32,9 @@ struct Element00b83b10 { /* derived name */
  * with no node), gives its body at +0x38 when it has one and flag 0 of
  * +0x34 is clear; else the node's component of D_5946a58's type
  * (FUN_009f5540 into +0x50) */
-// NONMATCHING: in a mini with func_00c14bc0.cpp 121/136 (the TLS forms are the link's), 503 bytes
-// for 505: all but the flag's test, `mov ecx, [rcx+0x34]; and ecx, 1; je` in the base (the word
-// read whole, not narrowed), `test byte [rcx+0x34], 1` here. Not a volatile or atomic word: the
-// base's other readers of this +0x34 (Object016b1970's, the type D_58237e8 names) narrow it,
-// `test byte [rax+0x34], 1` at 0xa11b32 and 0xb87941 (round 1316D, read, nothing compiled). The
-// `and` form is EmitTest's X86ISD::AND, chosen only when the and's value has a use besides a
-// branch, setcc or select condition (X86ISelLowering.cpp:12882, 13044): the masked bit is used
-// a second time in the base's IR (exported to another block, or a value kept), the next lead.
+// NONMATCHING: the flag's test is the base's (`mov ecx, [rcx+0x34]; and ecx, 1; je`, the bit held in
+// a local, round 1593B); in a mini with func_00c14bc0.cpp 543 bytes for 505 (541 before that change):
+// the component lookup's loop is a call in that mini (`call; test al, al`) where the base inlines it.
 Object016b9108 *FUN_00b83b10(Element00b83b10 *self) /* derived name */
 {
     Object016b85e0 *node = self->node;
@@ -51,8 +46,12 @@ Object016b9108 *FUN_00b83b10(Element00b83b10 *self) /* derived name */
         self->physics58.clear();
     }
     Physics00b83b10 *physics = self->physics58.get();
-    if (physics && physics->body38 && !(physics->flags34 & 1))
-        return physics->body38;
+    if (physics) {
+        Object016b9108 *body = physics->body38;
+        const unsigned held = physics->flags34 & 1; /* derived name */
+        if (body && !held)
+            return body;
+    }
     FUN_009f5540(&self->component50, self->node);
     return self->component50.get();
 }

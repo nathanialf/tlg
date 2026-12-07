@@ -48,6 +48,28 @@ class Object016aea40 : public Object016b85e0 /* derived name */
      * (FUN_00822e90) calls it on each node */
     virtual void slot11(); /* derived name */
 
+    /* Object016c7948's slot 11 on each node: the pool's word at +0x48 reset
+     * when there is a pool */
+    void resetPool() /* derived name */
+    {
+        if (Pool00822250 *pool = pool240.get())
+            pool->resetLayer();
+    }
+
+    /* the same with the pool made first when there is none (FUN_002054d0
+     * with 1), then slot 11 run when bit 0 of +0x24 is set */
+    void refreshPool() /* derived name */
+    {
+        if (!pool240.get()) {
+            pool240.make(this, 1);
+            if (!pool240.get())
+                return;
+        }
+        pool240.get()->resetLayer();
+        if (unknown24 & 1)
+            slot11();
+    }
+
   protected:
     int unknown238; /* +0x238: not set by the constructor; Object016a8748's sets it (0x3442a0) */
     u8 unknown23c[0x4];

@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_scriptcall00c89e80.h"
+#include "tlg_game_scripteval00a2efa0.h"
 
 /* derived names: what FUN_00a85560 (slot 3 of the class of
  * leaf_00311c20.cpp) hands FUN_00c89e80 with FUN_00a85720: the sender and
@@ -7,6 +9,7 @@
 struct Call00a85720 : ScriptCall00c89e80 { /* derived name */
     Sender00b75960 *sender;                /* +0x10 */
     Owner00b75960 *owner;                  /* +0x18 */
+    Event00b75960 *event;                  /* +0x20: not read by FUN_00a85720 */
 };
 
 /* derived names: FUN_00b75ac0 without the "execScriptArg" name: when the
@@ -43,5 +46,60 @@ int FUN_00a85720(ScriptCall00c89e80 *base) /* derived name */
         return 1;
     logScriptError(state);
     logScriptError(state);
+    return 0;
+}
+
+/* derived name: Lua's lua_settop, as leaf_00b75960.cpp has it: nil pushed
+ * up to the frame's base plus the index, which becomes the top; a negative
+ * index counts from the top */
+static inline void setTopAt(lua_State *state, int index)
+{
+    HksObject *top = state->top;
+    if (index >= 0) {
+        HksObject *newTop = state->base + index;
+        for (; top < newTop; ++top)
+            top->type = 0;
+        state->top = newTop;
+    } else {
+        state->top = top + (index + 1);
+    }
+}
+
+/* derived names: slot 3 of the class of leaf_00311c20.cpp (0x16b2898):
+ * FUN_00b75960 for the owner's one script name: the script function of that
+ * name run through FUN_00a85720 with the sender and the owner, under the
+ * script functions' lock; the value it leaves on the stack's top read as an
+ * int (3 when it gives 0) into the event's +0x24, and the stack's top put
+ * back. An owner with no name gives 3. The first argument is not read. */
+// NONMATCHING: 98/109, 418 bytes for 419 single-unit (round 1585C, 2 compiles): every instruction the
+// base's to the settop's arms; the base stores the new top in each arm (0xa8568f, 0xa856b3) and joins at
+// the unlock, this build moves the negative arm's value into the positive's register and stores once at
+// the join: FUN_00b75960's residual (leaf_00b75960.cpp). The top read in each arm instead of before the
+// test gives the same bytes.
+int FUN_00a85560(void *unknown, Sender00b75960 *sender, Owner00b75960 *owner,
+                 Event00b75960 *event) /* derived name */
+{
+    if (owner->scriptName.index != 0) {
+        D_5938c40->functions->mutex.lock();
+        Call00a85720 call;
+        call.state = D_5938c40->functions->state();
+        call.arguments = 0;
+        call.sender = sender;
+        call.owner = owner;
+        call.event = event;
+        const int top = argumentCount(call.state);
+        FUN_00c89e80(call.state, &owner->scriptName, FUN_00a85720, &call);
+        ArgumentReader00c8c290 reader(call.state);
+        reader.index = -1;
+        int result = 0;
+        FUN_00c8c570(&reader, &result, 0);
+        if (result == 0)
+            result = 3;
+        event->index = result;
+        setTopAt(call.state, top);
+        D_5938c40->functions->mutex.unlock();
+    } else {
+        event->index = 3;
+    }
     return 0;
 }

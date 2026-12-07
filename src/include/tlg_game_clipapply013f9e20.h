@@ -251,6 +251,90 @@ struct ClipOwner013f9e20 { /* derived name */
     ClipRecordSet013f9e20 *set; /* +0x28 */
 };
 
+/* derived names: a switch of the block FUN_014753f0 updates (0x18 bytes):
+ * whether it was on and is on, and the edges between the two */
+struct ClipSwitch014753f0 { /* derived name */
+
+    /* derived name: the edges of the switch taken */
+    void update()
+    {
+        started = !wasOn && on;
+        stopped = wasOn && !on;
+    }
+
+    int wasOn; /* +0x0 */
+    u8 unknown4[0x8];
+    int on;      /* +0xc */
+    int started; /* +0x10 */
+    int stopped; /* +0x14 */
+};
+
+/* derived names: the block a record of destination 0 is written into, with
+ * four switches at +0x77e0 */
+struct ClipBlock014753f0 { /* derived name */
+    u8 unknown0[0x77e0];
+    ClipSwitch014753f0 switches[4]; /* +0x77e0 */
+};
+
+/* derived names: FUN_013f9e20's set with the block a record of destination
+ * 0 is written into at +0x188 (FUN_01474b40's ParamBlockTarget01474b40), a
+ * flag at +0x130 and an element of its own at +0x148 for an id no element
+ * has (as ParamElementSet013f9ca0's) */
+struct ClipBlockSet01474cc0 { /* derived name */
+
+    u64 block() const
+    {
+        return reinterpret_cast<u64>(target);
+    } /* derived name */
+
+    /* derived name: the element of the id, or the set's own (the id read
+     * through its pointer, after the elements, as ParamElementSet013f9ca0's) */
+    ParamElement013f9ca0 *elementOrOwn(const int *id)
+    {
+        ParamElement013f9ca0 *found = 0;
+        for (int i = 0; i < count; ++i) {
+            if (elements[i]->id == *id) {
+                found = elements[i];
+                break;
+            }
+        }
+        return found ? found : &own;
+    }
+
+    u8 unknown0[0x68];
+    const ClipRecord013f9e20 *records; /* +0x68 */
+    int recordCount;                   /* +0x70 */
+    u8 unknown74[0xbc];
+    int flag; /* +0x130 */
+    u8 unknown134[0x14];
+    ParamElement013f9ca0 own; /* +0x148 */
+    u8 unknown168[0x8];
+    ParamElement013f9ca0 **elements; /* +0x170 */
+    int count;                       /* +0x178 */
+    u8 unknown17c[0xc];
+    ClipBlock014753f0 *target; /* +0x188 */
+};
+
+/* derived names: the time FUN_014753f0 gives its elements, at +0xc */
+struct ClipTime014753f0 { /* derived name */
+    u8 unknown0[0xc];
+    float time; /* +0xc */
+};
+
+/* derived name: the object whose +0x28 holds that set */
+struct ClipBlockOwner01474cc0 { /* derived name */
+    u8 unknown0[0x18];
+    const ClipTime014753f0 *time; /* +0x18 */
+    u8 unknown20[0x8];
+    ClipBlockSet01474cc0 *set; /* +0x28 */
+    int id;                    /* +0x30 */
+};
+
+/* derived name: FUN_013f9e20's form with the set's block at +0x188 for
+ * destination 0 (leaf_01474cc0.cpp); no position for modes 0 and 2 */
+void FUN_01474cc0(ClipBlockOwner01474cc0 *owner, const int &mode, u64 key,
+                  const ClipPosition013fa6f0 *position, float weight);
+
 /* derived name: the set's element with the id, or null */
 template <class Set> inline ParamElement013f9ca0 *findClipElement(Set *set, const int *id)
 {

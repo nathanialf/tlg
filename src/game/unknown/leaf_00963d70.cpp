@@ -50,7 +50,9 @@ extern const Type00503fb0 *D_58331f0; /* derived name: the target's type */
  * the record's owner, the holder's +0x40, its +0x90 (a reference held
  * across the call) and its name, kept at +0x10 of the record */
 // NONMATCHING: 14/195 in the module: the base's frame is 0x48 (the build's 0x38)
-// and its two cleanup flags (r12b, r13b) differ in the build. Not traced.
+// and its two cleanup flags (r12b, r13b) differ in the build; 497 bytes against 681 in a
+// mini with func_00503fb0.cpp. Not traced. A cast helper (cookbook 16862) gave the same score
+// and size (round 1587B, one compile, reverted).
 void FUN_00963d70(Holder00963120 *holder, Record00963120 *record) /* derived name */
 {
     Maker00969010 *maker = holder->unknown88;

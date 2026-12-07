@@ -45,7 +45,7 @@ class Object016c7948 : public Object016b85e0 /* derived name */
      * 0x16a8830); no body here (the slot is null in 0x16c7948), an empty one
      * (0x1af750) in the classes at 0x16c7608 and 0x16cb520 */
     virtual void setTypes() = 0; /* derived name */
-    virtual void slot11();       /* derived name; FUN_00822e90, not traced */
+    virtual void slot11();       /* derived name; FUN_00822e90 (leaf_008227e0.cpp) */
     virtual void slot12();       /* derived name; FUN_0134d6e0 (leaf_0134d6e0.cpp, a view) */
     virtual void slot13();       /* derived name; FUN_00823580, not traced */
     virtual void slot14();       /* derived name; FUN_008239d0, not traced */

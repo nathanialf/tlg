@@ -46,11 +46,6 @@ static inline void setTopAt(lua_State *state, int index)
     }
 }
 
-struct Event00b75960 { /* derived name */
-    u8 unknown0[0x24];
-    int index; /* +0x24 */
-};
-
 struct Call00b75960 : ScriptCall00c89e80 { /* derived name */
     Sender00b75960 *sender;                /* +0x10 */
     Owner00b75960 *owner;                  /* +0x18 */
