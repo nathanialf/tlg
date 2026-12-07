@@ -66,9 +66,10 @@ inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
     return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
 }
 
-/* derived name: the product of two rotations, returned through the hidden
- * pointer (the product's slot in rdi, the two operands in rsi and rdx) */
-Float4A FUN_013439c0(const Float4A &first, const Float4A &second);
+/* the product of two rotations, stored at `product` (the product's slot in
+ * rdi, the two operands in rsi and rdx; the body leaves rax alone:
+ * leaf_013439c0.cpp) */
+void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
 
 /* derived name: a point turned by a rotation, returned through the hidden
  * pointer as a whole point, its w the point's (0x1343bc3: `mov eax, [rsi+0xc]`,
@@ -273,7 +274,9 @@ struct Body0077bac0 { /* derived name */
      * 0x79d4fa) */
     void turn(const Float4A &by) /* derived name */
     {
-        rotation = FUN_013439c0(rotation, by);
+        Float4A product;
+        FUN_013439c0(&product, &rotation, &by);
+        rotation = product;
     }
 
     /* the point moved by a vector, its w left as it is */

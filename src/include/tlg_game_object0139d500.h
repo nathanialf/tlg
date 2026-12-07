@@ -37,7 +37,11 @@ class Object0139d500 : public Counted00c14bc0 /* derived name */
 
   private:
     u32 unknown18; /* +0x18 */
-    u8 unknown1c;  /* +0x1c */
+
+  public:
+    /* +0x1c: set when the request's answer is for the subtitle's own name
+     * (FUN_00b74790, `mov byte [rbx+0x1c], 1` at 0xb748a2) */
+    u8 unknown1c;
 };
 
 /* appends a reference to the subtitles waiting at 0x58354c0
@@ -75,8 +79,9 @@ class Object016d0108 : public Object0139d500 /* derived name */
     /* +0x1e: set when the subtitle is requested (FUN_00b73700) */
     u8 requested;
 
-  private:
-    Ref00503fb0<Object016b9108> unknown20; /* +0x20 */
+    /* +0x20: the object the request answered with, when it is a node
+     * (FUN_00b74790's exchange at 0xb74c26) */
+    Ref00503fb0<Object016b9108> unknown20;
 };
 
 #endif

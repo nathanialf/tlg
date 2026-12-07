@@ -80,7 +80,9 @@ static inline bool topIsFunction(lua_State *state)
 // r14d` but 627 bytes (the frame's top reloaded on each path); lead: what makes the zero a value defined
 // before the lookup (round 1086D, 3 compiles). Round 1093D: `int result = 0;` declared after the lock,
 // before the state's read, assigned later: 21/171, 611 bytes, the same output as this form (1 compile).
-bool FUN_008e1410(const Name *name, const char *string) /* derived name */
+// Round 1249C: the name taken by value (FUN_008e1680 passes a copy's address, output unchanged) and
+// the result an int: its caller tests all of eax (`mov r15d, eax; test r15d, r15d` at 0x8e176b).
+int FUN_008e1410(Name name, const char *string) /* derived name */
 {
     D_5938c40->functions->mutex.lock();
     lua_State *state = D_5938c40->functions->state();
@@ -93,7 +95,7 @@ bool FUN_008e1410(const Name *name, const char *string) /* derived name */
     *slot = handler;
     state->top = slot + 1;
     if (topIsFunction(state)) {
-        pushString(state, name->string());
+        pushString(state, name.string());
         pushString(state, string);
         if (FUN_00d95600(state, 2, 1, 0)) {
             HksObject *value = state->top - 1;

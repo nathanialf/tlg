@@ -30,7 +30,7 @@ struct Rows0134b9f0 { /* derived name */
 
 /* derived names: the product of two rotations (tlg_game_object00774560.h)
  * and a rotation as four rows (func_010ef520.cpp); neither written */
-Float4A FUN_013439c0(const Float4A &first, const Float4A &second);
+void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
 Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
 
 /* derived names: a joint's pose made whole from its parent's (called by
@@ -38,8 +38,9 @@ Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
  * yet, then the joint's rotation turned by the parent's and its point
  * carried through the parent's rotation and moved by the parent's point
  * (w 1); the joint is marked done either way. */
-// NONMATCHING: 61/89, 379 bytes for 380 (six compiles; landed: the translation's three sums
-// before its stores, the point built whole then assigned). Left: (a) the base takes the
+// NONMATCHING: 63/89, 379 bytes for 380 (seven compiles; landed: the translation's three sums
+// before its stores, the point built whole then assigned; FUN_013439c0 declared void as its body
+// is, 61 to 63). Left: (a) the base takes the
 // parent's rotation address (`lea r15`) before the index's `shl r13`; (b) the translation's
 // adds fold the matrix row (the parent's point loaded first) where this build folds the point;
 // (c) the x and y lanes reassociated as y*m1 + ((x*m0 + z*m2) + t) in the base (MachineCombiner;
@@ -52,7 +53,9 @@ void FUN_005a8050(Pose005a8050 *poses, const Skeleton005a8050 *skeleton, int ind
             FUN_005a8050(poses, skeleton, parent, done);
         Pose005a8050 &from = poses[parent];
         Pose005a8050 &pose = poses[index];
-        pose.rotation = FUN_013439c0(from.rotation, pose.rotation);
+        Float4A product;
+        FUN_013439c0(&product, &from.rotation, &pose.rotation);
+        pose.rotation = product;
         Rows0134b9f0 m = FUN_0134b9f0(reinterpret_cast<const Float4Data &>(from.rotation));
         const float tx = from.position.x + m.rows[3].x;
         const float ty = from.position.y + m.rows[3].y;

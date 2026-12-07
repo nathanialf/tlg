@@ -2,6 +2,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_hks_string.h"
@@ -130,8 +131,8 @@ int FUN_00e76ae0(lua_State *state) /* derived name */
 extern Type00503fb0 *D_5939080; /* derived name: the node's type (leaf_00e6d420.cpp) */
 
 Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b9108 *source,
-                             int serial);       /* derived name */
-void FUN_00c57940(Object016b9108 *object, int); /* derived name */
+                             int serial);           /* derived name */
+void FUN_00c57940(Object016b85e0 *self, int value); /* derived name */
 
 /* derived names: the script C function "Clone" of the same registration
  * (lea at 0xe785ea): with exactly one argument holding an object whose type
@@ -151,7 +152,7 @@ int FUN_00e768a0(lua_State *state) /* derived name */
                 FUN_00cb8ac0(object->type, 1, object, __sync_add_and_fetch(&D_5945a14, 1));
             if (copy) {
                 if (copy->isKindOf(D_5939080))
-                    FUN_00c57940(copy, 1);
+                    FUN_00c57940(static_cast<Object016b85e0 *>(copy), 1);
                 pushString(state, D_17ac870[copy->name.index].string0);
                 return 1;
             }

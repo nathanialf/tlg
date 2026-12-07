@@ -368,6 +368,9 @@ bool FUN_00645500() /* derived name */
 // NONMATCHING: 61 of 215: not worked past the first difference.
 // Round 578E: its conversion is the base's under cvtzero-01 (not installed: tools/patches/
 // proposed/llvm-3.7.1-cvtzero-01-extload-cvtss2sd-zero-passthrough.patch); the rest stands.
+// Round 1264D (cvtzero-01 installed), mini with func_00503fb0.cpp: 61/215, 824 bytes against
+// 808: after the name's release the base zeroes the result (`xor eax, eax`) before the object's
+// null test and reads the settings' chain into rcx; the build tests first, the chain in rax
 bool FUN_00645010() /* derived name */
 {
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);

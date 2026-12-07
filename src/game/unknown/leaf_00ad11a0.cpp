@@ -9,6 +9,7 @@
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object004ba970.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -383,14 +384,9 @@ struct Component057d4a68;
 
 /* the object at +0x18 of the record's member at +0x50: the object it holds
  * at +0x5b8 (FUN_00ad1cc0 compares its name with the component's node's) */
-struct Holder057c9390_5b8 { /* derived name */
-    u8 unknown0[0x5b8];
-    Object016b9108 *unknown5b8; /* +0x5b8 */
-};
-
 struct Member057c9390_38_900_50 { /* derived name */
     u8 unknown0[0x18];
-    Holder057c9390_5b8 *unknown18; /* +0x18 */
+    Object004ba970 *unknown18; /* +0x18 */
 };
 
 struct Member057c9390_38_900 { /* derived name */
@@ -1213,8 +1209,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
             component->captureVolumes &= ~7;
             if (D_57c9390->unknown38->unknown900->namee8 == component->Object016b9108::name)
                 FUN_00ad4580(&D_582c770, &name, &D_582c774);
-            if (Holder057c9390_5b8 *holder =
-                    D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+            if (Object004ba970 *holder = D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                 if (Object016b85e0 *node = component->node) {
                     Object016b9108 *held = holder->unknown5b8;
                     if (held && held->name == node->name) {
@@ -1236,11 +1231,9 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-struct Object004ba970; /* leaf_004ba970.cpp */
-class Node00c59ef0;    /* leaf_00c59ef0.cpp */
+class Node00c59ef0; /* leaf_00c59ef0.cpp */
 
-bool FUN_004ba970(const Object004ba970 *self); /* derived name */
-void FUN_00c59ef0(Node00c59ef0 *node);         /* derived name */
+void FUN_00c59ef0(Node00c59ef0 *node); /* derived name */
 /* derived name: a point of the component (three floats of it summed with
  * the vector at 0x57d5240; not traced further) */
 void FUN_004553c0(Float4 *point, Component057d4a68 *component, int unknown);
@@ -1293,15 +1286,14 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                     D_5938c40->world->lockRead();
                     FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(arm));
                     D_5938c40->world->unlockRead();
-                    if (Holder057c9390_5b8 *holder =
+                    if (Object004ba970 *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                         Float4 point;
                         FUN_004553c0(&point, component, 1);
                         Float4 nearest;
                         if (FUN_002a4840(&point, &hand->position, &arm->position, &nearest) <=
                                 0.2f &&
-                            !FUN_004ba970(reinterpret_cast<const Object004ba970 *>(holder)) &&
-                            component->unknown494 &&
+                            !FUN_004ba970(holder) && component->unknown494 &&
                             !D_57c9390->unknown38->unknown900->unknown175 &&
                             !D_57c9390->unknown38->unknown900->unknown1e6 &&
                             component->part340->unknownd4 > 1.5f) {

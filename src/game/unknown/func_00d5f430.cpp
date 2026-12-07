@@ -2,7 +2,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba888.h"
 
-/* the name "Default" (leaf_00a64740.cpp) */
+/* the name "Default" (func_00a06650.cpp) */
 extern const char D_15c7e60[8];
 
 /* derived names: the object at 0x5938c40 holds at +0x100 the list the

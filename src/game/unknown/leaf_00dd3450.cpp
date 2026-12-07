@@ -3,7 +3,7 @@
 
 /* hksi_luaL_error (the name from its assertion message, FUN_00d9cfb0, its
  * body not written) */
-int FUN_00d9cfb0(lua_State *s, const char *format, ...);
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* hksi_luaL_argerror (the name from its assertion message): the error
  * "bad argument #<n> to '<the function's name>' (<message>)", the argument

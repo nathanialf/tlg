@@ -3,7 +3,7 @@
 
 /* hksi_luaL_error (the name from its assertion message, FUN_00d9cfb0, its
  * body not written) */
-int FUN_00d9cfb0(lua_State *s, const char *format, ...);
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* hksi_lua_yield (the name from its assertion message): a running thread
  * (status 2) outside a metamethod or C call that is not the main state

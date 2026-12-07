@@ -22,30 +22,38 @@
 class Object016d6708 /* derived name */
 {
   public:
-    virtual void slot0();        /* derived name: slot 0, FUN_013e7660 here; not traced */
-    virtual void FUN_01473dd0(); /* slot 1; not traced */
+    /* slot 0, FUN_013e7660 here: the frame kept at +0x60 */
+    virtual void slot0(const Pair014715d0 *frame); /* derived name */
+    /* slot 1: each key's pair made relative to the one before it (the
+     * first to the frame at +0x60) into the element `element` of its list */
+    virtual void FUN_01473dd0(int element);
     virtual void FUN_001af750(); /* slot 2; not traced */
 
-  private:
+  protected:
     u8 unknown8[0x8];
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
     Array05943280<List013e72e0<Pair014715d0>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
     Array05943280<Pair014715d0> pairs40;               /* +0x40: made one for each key */
-    u8 unknown58[0x28];
+    u8 unknown58[0x8];
+    Pair014715d0 frame60;        /* +0x60: the frame slot 0 is given */
     Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
-    u8 unknown98[0x80];
+    unsigned count;              /* +0x98: the number of keys */
+    u8 unknown9c[0x78];
+    int root114; /* +0x114: the element of the first list slot 0 places the frame on */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d6730
  * (config/vtables.derived.base.txt): slot 0 is its own (FUN_01471f40), slot
  * 3 its own (FUN_014741f0). Its destructor, inlined at 0x11cf501, stores
- * that vtable and releases the blocks at +0x138 and +0x118. Slot 0 is not
- * written; the rest is not traced. */
+ * that vtable and releases the blocks at +0x138 and +0x118. Slot 0 is its
+ * key function (leaf_01471f40.cpp); the rest is not traced. */
 class Object016d6730 : public Object016d6708 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name: slot 0, FUN_01471f40 here; not traced */
+    /* slot 0, FUN_01471f40 here: the frame kept, and the first list's
+     * element `root114` placed on it kept at +0x160 with its x axis */
+    virtual void slot0(const Pair014715d0 *frame); /* derived name */
     /* slot 3: the model kept, then each key's frame set made `frames` frames
      * long; written over the poser's fields as a function of
      * func_011e4930.cpp, the unit of the VECTOR_W its frames are built from */
@@ -55,7 +63,11 @@ class Object016d6730 : public Object016d6708 /* derived name */
     OwnedBlock05943280 block118; /* +0x118 */
     u8 unknown120[0x18];
     OwnedBlock05943280 block138; /* +0x138 */
-    u8 unknown140[0x80];
+    u8 unknown140[0x20];
+    Float4 position160; /* +0x160: the root element placed on the frame */
+    Float4 rotation170; /* +0x170 */
+    Float4 axis180;     /* +0x180: the x axis of the rotation at +0x170 */
+    u8 unknown190[0x30];
 };
 
 /* derived names: the member at +0x4a0 of the class whose destructor is
@@ -84,25 +96,28 @@ class Member011cf340 : public Object016d6730 /* derived name */
 class Object016d7bb0 /* derived name */
 {
   public:
-    virtual void slot0();        /* derived name: slot 0, FUN_013e7660 here; not traced */
-    virtual void FUN_0148a850(); /* slot 1; not traced */
+    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 1: Object016d6708's (leaf_0148a850.cpp) */
+    virtual void FUN_0148a850(int element);
     virtual void FUN_001af750(); /* slot 2; not traced */
 
-  private:
+  protected:
     u8 unknown8[0x8];
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
     Array05943280<List013e72e0<Pair014715d0>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
     Array05943280<Pair014715d0> pairs40;               /* +0x40: made one for each key */
-    u8 unknown58[0x28];
+    u8 unknown58[0x8];
+    Pair014715d0 frame60;        /* +0x60 */
     Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
-    u8 unknown98[0x8];
+    unsigned count;              /* +0x98: the number of keys */
+    u8 unknown9c[0x4];
 };
 
 class Object016d7bd8 : public Object016d7bb0 /* derived name */
 {
   public:
-    virtual void FUN_0148a850(); /* derived name: slot 1; not traced */
+    virtual void FUN_0148a850(int element); /* slot 1, the same bytes (leaf_0148a850.cpp) */
 
   private:
     u8 unknowna0[0x8];

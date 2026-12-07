@@ -98,6 +98,25 @@ class Node002b5080 : public Object016b9108 /* derived name */
 {
 };
 
+/* derived name: a path of the record below: its points, 16 bytes each, an
+ * array at +0x28 (FUN_002b5750 reads the count at +0x8 and steps by 16) */
+struct Path002b5510 /* derived name */
+{
+    u8 unknown0[0x28];
+    Array05943280<Float4> points; /* +0x28 */
+};
+
+/* derived name: the counted record at +0x498 of the class below: two arrays
+ * of paths, the first used when it is not empty and its first path has
+ * points, else the second (FUN_002b5510) */
+class Paths002b5510 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4];
+    Array05943280<Path002b5510 *> first;  /* +0x28 */
+    Array05943280<Path002b5510 *> second; /* +0x40 */
+};
+
 /* derived names: the class whose vtable is at 0x16a7f18
  * (config/vtables.derived.base.txt, stored by FUN_002b4bf0 FUN_002b5080),
  * derived from Object016a7ea8. Its members are traced only where the
@@ -113,13 +132,23 @@ class Object016a7f18 : public Object016a7ea8 /* derived name */
     virtual ~Object016a7f18();
 
   private:
-    Array05943280<Name> names420;              /* +0x420 */
-    Array05943280<Name> names438;              /* +0x438 */
-    AtomicRef0045c470<Object016b9108> held450; /* +0x450 */
+    Array05943280<Name> names420; /* +0x420 */
+    Array05943280<Name> names438; /* +0x438 */
+
+  public:
+    /* +0x450, +0x498, +0x4a0: read by the free function FUN_002b5510 (the
+     * nearest point of the paths) */
+    AtomicRef0045c470<Object016b85e0> held450; /* +0x450: a scene node (its +0x140 read) */
+
+  private:
     u8 unknown458[0x28];
     Array05943280<AtomicRef0045c470<Node002b5080>> refs480; /* +0x480 */
-    AtomicRef0045c470<Object016b9108> held498;              /* +0x498 */
-    Object0134f620 refs4a0;                                 /* +0x4a0 */
+
+  public:
+    AtomicRef0045c470<Paths002b5510> held498; /* +0x498 */
+    Object0134f620 refs4a0; /* +0x4a0: the first a scene node (its position read) */
+
+  private:
     u8 unknown4b8[0x80];
     OwnedBlock05943280 block538; /* +0x538 */
     u8 unknown540[0x10];

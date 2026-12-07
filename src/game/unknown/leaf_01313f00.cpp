@@ -21,7 +21,7 @@ void JsDeviceContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
         return;
     PrepareDispatch();
     FUN_0132eb10(&member4aa8);
-    const u32 mode = unknown13029;
+    const u32 mode = member4aa8.csBits;
     if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {
         const u32 low = unknown47e8 & 1;
         if (sceGnmDispatchDirect(commands.cursor, 9, groupsX, groupsY, groupsZ,

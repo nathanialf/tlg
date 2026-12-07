@@ -49,14 +49,26 @@ struct Usage0131cdb0 {
     u32 unknownb0; /* +0xb0 */
 };
 
-/* derived names: the shader code the compute shader holds at +0x120: a byte
- * at +0x3 and the code at +0x28 handed to FUN_0132c860 (also the object at
- * 0x5adaa90's, 0x131d55e); the rest not traced */
+/* derived names: the shader code the compute shader holds at +0x120: a word
+ * with its size in bits 0 to 22, a flag in bit 23 and the count of its user
+ * data slots in bits 24 to 31 (the byte at +0x3 also handed to FUN_0132c860
+ * as the kind), the registers handed to the library at +0x8 (the first word
+ * kept by the member, FUN_0132bd70), a byte at +0x24 whose low two bits the
+ * member keeps, and the user data slots at +0x28, whose address is also the
+ * code's handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e) */
 struct CsShader0132bd70 {
-    u8 unknown0[3];
-    u8 unknown3; /* +0x3 */
-    u8 unknown4[0x28 - 0x4];
+    u32 header;
+    u8 unknown4[4];
+    u32 registers[7]; /* +0x8 */
+    u8 unknown24;     /* +0x24 */
+    u8 unknown25[3];
     u8 code28; /* +0x28: the code's first byte; its address is handed on */
+
+    /* the user data slots, header >> 24 of them */
+    const u32 *userData() const
+    {
+        return reinterpret_cast<const u32 *>(&code28);
+    }
 };
 
 /* derived names: a shader stage's state in the member at +0x4aa8, 0x1828
@@ -95,7 +107,15 @@ struct EsShader0132bee0 { /* derived name */
  * vertex 0x4, export 0x10); the rest not traced */
 struct Member01313f00 {
     CommandBuffer01496a80 *commands;
-    u8 unknown8[0x1588 - 0x8];
+    u8 unknown8[0x448 - 0x8];
+    Member0132c860 *csState; /* +0x448: the state given with the compute shader */
+    const u32 *csUserData;   /* +0x450 */
+    u8 unknown458[0x460 - 0x458];
+    u32 csRegister;      /* +0x460: the shader's first register word */
+    u32 csSize;          /* +0x464: bits 0 to 22 of its header */
+    u16 csUserDataCount; /* +0x468 */
+    u16 csUserDataEnd;   /* +0x46a: the register after its last slot, 0 for none */
+    u8 unknown46c[0x1588 - 0x46c];
     Member0132c860 *esState; /* +0x1588: the state given with the export shader */
     const u32 *esUserData;   /* +0x1590 */
     u8 unknown1598[0x15a0 - 0x1598];
@@ -117,6 +137,10 @@ struct Member01313f00 {
     u8 slotsSet;     /* +0xe565 */
     u8 shadersDirty; /* +0xe566 */
     u8 shadersSet;   /* +0xe567: cleared for a null shader */
+    u8 unknowne568[0xe581 - 0xe568];
+    /* +0xe581 (the context's +0x13029): the compute shader's two bits at
+     * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
+    u8 csBits;
 };
 
 void FUN_0132c860(Member0132c860 *member, const u8 *code, u32 kind); /* derived name */
@@ -130,7 +154,7 @@ inline void setShader0132bd70(Member01313f00 *member, const CsShader0132bd70 *sh
                               Member0132c860 *state)
 {
     if (shader && member->csShader != shader)
-        FUN_0132c860(state, &shader->code28, shader->unknown3);
+        FUN_0132c860(state, &shader->code28, shader->header >> 24);
     FUN_0132bd70(member, shader, state);
 }
 
@@ -377,9 +401,7 @@ class JsDeviceContext : public Object0130acb0
     u32 unknown47e8;                /* +0x47e8: bit 0 cleared by slot 32, read by slots 10 and 11 */
     u8 unknown47ec[0x4aa8 - 0x47ec];
     Member01313f00 member4aa8; /* +0x4aa8 (derived name) */
-    u8 unknown13010[0x13029 - 0x13010];
-    u8 unknown13029; /* +0x13029: bit 3 of the dispatch's modifier */
-    u8 unknown1302a[0x13090 - 0x1302a];
+    u8 unknown13030[0x13090 - 0x13030];
     /* derived names: entries the destructor hands back to the object
      * 0x5adaaa8 points at, +0x13098 and +0x130a0 to its list at +0x100b8,
      * the others to the one at +0x100e8 */

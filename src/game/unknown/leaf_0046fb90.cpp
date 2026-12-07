@@ -27,7 +27,7 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct KickJudge0046fb90; /* derived name */
+class KickJudge00a92c30; /* derived name */
 
 /* derived name: an object of that type, a soldier (the C functions'
  * prefix); its own members are not read here */
@@ -38,7 +38,7 @@ class Soldier0046fb90 : public Object016b9108 /* derived name */
 struct World0046fb90 /* derived name */
 {
     u8 unknown0[0x908];
-    KickJudge0046fb90 *kickJudge; /* +0x908 */
+    KickJudge00a92c30 *kickJudge; /* +0x908 */
 };
 
 struct Game0046fb90 /* derived name */
@@ -51,7 +51,7 @@ extern Game0046fb90 *D_57c9390; /* derived name */
 extern Type00503fb0 *D_5939080; /* derived name: the object's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00a92c30(KickJudge0046fb90 *judge, const Name *name, const Name *other,
+void FUN_00a92c30(KickJudge00a92c30 *judge, const Name *name, const Name *other,
                   bool enter); /* derived name */
 
 /* derived name: the object the frame's first argument holds, read through
@@ -65,9 +65,8 @@ static inline Object016b9108 *objectArgument(lua_State *state)
     return object;
 }
 
-// NONMATCHING: the Name's index after FUN_00a92c30: the base keeps it in ebx across the call
-// (the callee known not to write the Name: an attribute the link infers from its body, which
-// the module does not hold yet); the build reloads it from the stack
+/* equal in the module: the link infers from FUN_00a92c30's body (func_00a93480.cpp) that it
+ * does not write the Names, so the index is kept in ebx across the call */
 int FUN_0046fb90(lua_State *state) /* derived name */
 {
     Object016b9108 *object = objectArgument(state);

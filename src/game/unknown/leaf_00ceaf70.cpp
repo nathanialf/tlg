@@ -4,13 +4,9 @@
 
 extern Type00503fb0 *D_5946570; /* derived name: the physics attributes' type (leaf_00ce96b0.cpp) */
 
-class Value00d44120 : public Object016b9108 /* derived name (leaf_00caaf40.cpp) */
-{
-};
-
 /* derived name: the entry looked up is a name here, made for the call and
  * released after it; the answer is FUN_00ceaf70's */
-int FUN_00d44120(Member05938c40_38 *record, Value00d44120 **found, const Name &entry,
+int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry,
                  int mode); /* derived name */
 
 /* derived names: the object named "_default_physAttrib" of the type at

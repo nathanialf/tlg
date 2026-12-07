@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
 /* derived names: functions of the player's sequences (sndx_player_sequence.c,
@@ -257,19 +258,12 @@ struct ControlType00ee5c10 { /* derived name */
 
 extern const ControlType00ee5c10 D_1521900[192]; /* derived name */
 
-struct Control00ee5c10 { /* derived name */
-    s32 parameter;       /* +0x0 */
-    float time;          /* +0x4: seconds */
-    float value;         /* +0x8 */
-    float fade;          /* +0xc */
-};
+struct Player00edd500; /* derived name */
 
-struct Target00edd7f0; /* derived name */
-
-int FUN_00eddac0(Target00edd7f0 *target, const Control00ee5c10 *control,
+int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
                  u32 flags); /* derived name */
 int FUN_00edd7f0(Track00ee5770 *track, u32 unknown,
-                 int (*apply)(Target00edd7f0 *, const Control00ee5c10 *, u32),
+                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
                  const Control00ee5c10 *control, u32 flags); /* derived name */
 
 static const u32 kControlTypes = 192; /* derived name */

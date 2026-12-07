@@ -19,8 +19,8 @@ struct BufferDesc012ff2f0 { /* derived name */
     unsigned unknown14;     /* +0x14 */
 };
 
-int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 JsUnknown **buffer); /* derived name */
+void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
+                  JsUnknown **buffer); /* derived name */
 
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];

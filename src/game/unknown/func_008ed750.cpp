@@ -576,6 +576,37 @@ int FUN_008e6800(lua_State *state) /* derived name */
     return 0;
 }
 
+/* derived name: the object's sub-states set up for a stage and a state
+ * (not traced; its body not written) */
+void FUN_008ed120(Object016b0448 *object, const Name &stage, const Name &state,
+                  const Name &subState);
+
+/* derived names: the script C function named "MSC_SetupSubStates" by its
+ * parameter-count message (with the wrong count it formats that message into
+ * a local buffer that nothing reads): the Names its three arguments' strings
+ * make handed to FUN_008ed120 with the object the pointer at 0x581f740
+ * holds; returns 0 (no results). The C function's own name is unknown. */
+// NONMATCHING: 877 bytes against 782 single-unit (round 1260C, 1 compile): the base knows each Name
+// is still empty at its assignment and keeps its index for the destructors past FUN_008ed120's call
+// (no `cmp` of the old index, flags in r13b/r14b): FUN_008ed120's three references are nocapture
+// readonly to the base's link (its body, 1573 bytes, is in the module there); waits on that body
+int FUN_008e68d0(lua_State *state) /* derived name */
+{
+    int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
+    if (count != 3) {
+        char message[128];
+        sprintf(message, "%s needs %d parameters", "MSC_SetupSubStates", 3);
+    }
+    Name stage;
+    stage = argumentName(state, 1);
+    Name name;
+    name = argumentName(state, 2);
+    Name subState;
+    subState = argumentName(state, 3);
+    FUN_008ed120(D_581f740, stage, name, subState);
+    return 0;
+}
+
 /* derived names: the script C function named "MSC_HasState" by its
  * parameter-count message (with the wrong count it formats that message into
  * a local buffer that nothing reads): pushes whether a state of the object
@@ -605,6 +636,37 @@ int FUN_008e6be0(lua_State *state) /* derived name */
 
 /* derived name: the Name its argument's string makes (interned), the
  * string read through FUN_00e81bd0 */
+
+/* derived names: the script C function named "MSC_UnRegisterState" by its
+ * parameter-count message (with the wrong count it formats that message into
+ * a local buffer that nothing reads): finds the first state of the object
+ * the pointer at 0x581f740 holds whose Name at +0x10 is the one its first
+ * argument's string makes, gives it the Names its second and third
+ * arguments' strings make at +0x14 and +0x18, sets its int at +0x28 to 1 and
+ * the one at +0xc to 0, and the object's int at +0x24 to 1; returns 0 (no
+ * results). The C function's own name is unknown. */
+int FUN_008e7980(lua_State *state) /* derived name */
+{
+    int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
+    if (count != 3) {
+        char message[128];
+        sprintf(message, "%s needs %d parameters", "MSC_UnRegisterState", 3);
+    }
+    Name first;
+    first = argumentName(state, 1);
+    for (unsigned i = 0; i < D_581f740->states.size(); ++i) {
+        if (D_581f740->states.at(i).name10 == first) {
+            D_581f740->states.at(i).unknown14 = argumentName(state, 2);
+            D_581f740->states.at(i).name = argumentName(state, 3);
+            State0581f740 &entry = D_581f740->states.at(i);
+            entry.unknown28 = 1;
+            entry.unknownc = 0;
+            D_581f740->unknown24 = 1;
+            break;
+        }
+    }
+    return 0;
+}
 
 /* derived names: the script C function named "MSC_UnRegisterState2" by its
  * parameter-count message (with the wrong count it formats that message into
@@ -908,6 +970,12 @@ static inline void pushArgument(Object016b0448 *object, const char *string)
     ++object->callArguments;
 }
 
+static inline void pushArgument(Object016b0448 *object, bool b)
+{
+    pushBoolean(D_5938c40->functions->state(), b);
+    ++object->callArguments;
+}
+
 static inline void call(Object016b0448 *object)
 {
     lua_State *state = D_5938c40->functions->state();
@@ -947,6 +1015,53 @@ static inline void endCall(Object016b0448 *object)
     object->callArguments = 0;
     object->unknownd0 = 0;
     game->functions->mutex.unlock();
+}
+
+/* derived names: the script C function named "MSC_SetCondorStop" by its
+ * parameter-count message (with the wrong count it formats that message into
+ * a local buffer that nothing reads): stores -1 in the int at +0x34 of the
+ * object the pointer at 0x581f740 holds when its first argument is true,
+ * else in the one at +0x38, then calls the script's global function
+ * "MSCore_CondorRestart" with that truth; returns 0 (no results). The C
+ * function's own name is unknown. */
+// NONMATCHING: 95/186 single-unit (round 1260C, 2 compiles), equal to the push: FUN_008ebf40's residual:
+// the base keeps the pointer at 0x5938c40 from the push's own read for the call (`mov rcx, [rax+0x40]`
+// at 0x8e6696, rax kept), this build reads it again after the push's stores
+int FUN_008e6520(lua_State *state) /* derived name */
+{
+    int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
+    if (count != 1) {
+        char message[128];
+        sprintf(message, "%s needs %d parameters", "MSC_SetCondorStop", 1);
+    }
+    const HksObject *value = state->base < state->top ? state->base : 0;
+    int type = state->base < state->top ? value->type & 0xf : 0;
+    bool stop = false;
+    if (type != 0) {
+        stop = true;
+        if (type == 1)
+            stop = value->value.boolean != 0;
+    }
+    if (stop)
+        D_581f740->unknown34 = -1;
+    else
+        D_581f740->unknown38 = -1;
+    Object016b0448 *object = D_581f740;
+    D_5938c40->functions->mutex.lock();
+    lua_State *script = D_5938c40->functions->state();
+    object->callTop = argumentCount(script);
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    const HksObject globals = script->globalTable;
+    pushString(script, "MSCore_CondorRestart");
+    const HksObject found = FUN_00db8210(script, globals, script->top[-1]);
+    HksObject *slot = script->top - 1;
+    *slot = found;
+    script->top = slot + 1;
+    pushArgument(D_581f740, stop);
+    call(D_581f740);
+    endCall(D_581f740);
+    return 0;
 }
 
 /* derived names: the script's global function "SetGI_onEnter" called with

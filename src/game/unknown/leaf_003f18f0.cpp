@@ -58,7 +58,7 @@ int Object016a9518::slot7(void *argument)
         object->names.add(name44);
         if (state->name24.index) {
             if (Object016b85e0 *node = findNamed<Object016b85e0>(state->name24, D_5939080))
-                FUN_00aaac60(object->unknown138, node, &name48, 0, 0.0f);
+                FUN_00aaac60(object->record, node, &name48, 0, 0.0f);
             state->name24.release();
         }
     } else {

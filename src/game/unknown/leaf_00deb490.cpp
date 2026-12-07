@@ -1,10 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
 
-/* derived name: Lua's lua_setfenv by its arguments: the object's
- * environment set to the table on the stack's top, whether it took one
- * (FUN_00db7c80, its body not written) */
-int FUN_00db7c80(lua_State *state, const HksObject *object);
+/* hks_obj_setfenv (leaf_00db7c80.cpp): the object's environment set to
+ * the table, whether it took one (the table the stack's top here, `add
+ * rdx, -0x10` at 0xdeb4ec) */
+int FUN_00db7c80(lua_State *s, const HksObject *object, const HksObject *env);
 
 /* derived name: the debug library's "setfenv" (its entry in the table at
  * 0x16bc910): with two arguments or more, the environment of the value
@@ -17,16 +17,15 @@ inline int setEnvironmentBelow(lua_State *state)
     const HksObject *object = state->top - 2;
     int result = 0;
     if (object >= state->base)
-        result = FUN_00db7c80(state, object);
+        result = FUN_00db7c80(state, object, state->top - 1);
     --state->top;
     return result;
 }
 
-// NONMATCHING: register assignment (the base holds the top in rdx and the base in rax) and the result as `setne`.
-// Round 1219B (1 compile): a bool inline returning `FUN_00db7c80(...) != 0`, returned whole, gives the
-// setne but hoists the zero to the entry and joins the two arms' stores of the top (138 bytes, 6/46);
-// the base decrements the top in each arm (the no-object arm stores top - 1 computed before the compare,
-// the call arm `add [rbx+0x48], -16`) and makes its zero in that arm.
+// NONMATCHING: the tail only (31/46): the base gives the call's result as `test; setne; movzx` with the
+// other paths' `xor eax, eax`, the build `mov eax, 1` and a branch to the shared zero (round 1238D:
+// with FUN_00db7c80's three arguments the top's registers are the base's; `return ... != 0` in place
+// of the test reshapes the whole function, 9/47)
 int FUN_00deb490(lua_State *state)
 {
     if (argumentCount(state) >= 2) {

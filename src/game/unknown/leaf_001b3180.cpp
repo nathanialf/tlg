@@ -27,9 +27,9 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
-void FUN_00a1c8e0(Record057c9390_108_30 *record, int value);  /* derived name */
-void FUN_00a18a70(Record057c9390_108_38 *record, int value);  /* derived name */
+float FUN_00db6f40(lua_State *state, const HksObject *value);     /* derived name */
+void FUN_00a1c8e0(Record057c9390_108_30 *record, unsigned count); /* derived name */
+void FUN_00a18a70(Record057c9390_108_38 *record, unsigned count); /* derived name */
 
 int FUN_001b3180(lua_State *state) /* derived name */
 {

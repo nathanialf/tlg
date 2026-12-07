@@ -32,7 +32,8 @@ void Object016ace40::slot14(Pose0077bac0 *pose)
 {
     if (slot22()) {
         follow(pose);
-        const Float4A turn = FUN_013439c0(pose->rotationd0, unknown68->rotation);
+        Float4A turn;
+        FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
         link100.unknown20 = pose->pointe0 + Vector0077bac0(unknown68->position) +
                             Vector0077bac0(FUN_01343bb0(link130.unknown20, turn));
     }

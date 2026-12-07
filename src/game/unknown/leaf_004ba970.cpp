@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object004ba970.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: a test FUN_00ad1c10 and FUN_00ad2030 make (calls at 0xad1c38,
@@ -9,13 +10,6 @@
  * has a component of the type D_57d4a68 points to while the int at +0xe8
  * of the record at +0x900 of the record at +0x38 of the object the pointer
  * at 0x57c9390 holds is 0; true otherwise. The classes are not traced. */
-struct Object004ba970 { /* derived name */
-    u8 unknown0[0x4e8];
-    int unknown4e8; /* +0x4e8 */
-    u8 unknown4ec[0x7c];
-    Name name568; /* +0x568 */
-};
-
 struct Record004ba970 { /* derived name */
     u8 unknown0[0xe8];
     int unknowne8; /* +0xe8 */
@@ -40,9 +34,8 @@ extern const Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 // unused result (the rule leaf_00857df0.cpp describes; that half alone is enough here).
 // The return block follows the walk's loop and the empty list keeps its own release of the reader count
 // by the tail-merge rule (tools/patches/llvm-3.7.1-tailmerge-01-narrow-atomic-ends-tail.patch, D96).
-/* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
- * the link inlines it into 0 rowed callers where the base calls it (round 513D: cost 325 at the
- * link, over its threshold of 175: one signature changes no row) */
+/* One signature (tlg_game_object004ba970.h, round 1241E); the link does not inline it (round
+ * 513D: cost 325 at the link, over its threshold of 175) */
 bool FUN_004ba970(const Object004ba970 *self) /* derived name */
 {
     if (self->unknown4e8 == D_57d85a4)

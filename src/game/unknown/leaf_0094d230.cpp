@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: how many references the table below holds
  * (leaf_0094ca00.cpp) */
@@ -19,7 +20,7 @@ struct Table0094ca00 { /* derived name */
  * handed to FUN_01367fa0 and a float at +0xa1d4 */
 struct Member057c9390_a8 : Table0094ca00 { /* derived name */
     u8 unknown40[0x48];
-    Object016b9108 *unknown88; /* +0x88 */
+    Object016bdb18 *unknown88; /* +0x88 */
     u8 unknown90[0xa144];
     float unknowna1d4; /* +0xa1d4: 1/6 when mode 1 starts */
 };
@@ -56,7 +57,6 @@ class Element0094d230 : public Object016b85e0 /* derived name */
 
 void FUN_0094ca00(Table0094ca00 *self);     /* derived name */
 void FUN_0094cc40(Member057c9390_a8 *self); /* derived name; not traced */
-void FUN_01367fa0(Object016b9108 *target);  /* derived name */
 
 extern float D_16dcd64; /* derived name */
 extern float D_16dcd68; /* derived name (leaf_00948bf0.cpp) */

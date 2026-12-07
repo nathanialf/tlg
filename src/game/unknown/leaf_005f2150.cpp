@@ -38,7 +38,7 @@ extern Type00503fb0 *D_58b62f8; /* derived name: the node's type */
  * raised by it when the fourth is 1 (a negative value set gives the
  * maximum), and the float before it to the value over 30; pushes the
  * value, 0 when nothing was found; 1 result */
-// NONMATCHING: 74 of 176 instructions against 178 (round 622D): the base tests the node again after the
+// NONMATCHING: 74 of 176 instructions against 178 (round 622D; round 1264D: single-unit 50/178 at 765 bytes, in a mini with func_00503fb0.cpp 49/178 at 786, base 798): the base tests the node again after the
 // object (`test r15, r15` at 0x5f233b) where the unit folds it under `if (node)` (and the found zeroing is only
 // on the node's path in the base, so that test is not the outer one); then the registers: the record kept in r15
 // across the thread flag's call in the base, spilled here (frame 0xc8 against 0xb8)

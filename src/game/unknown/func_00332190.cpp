@@ -86,34 +86,32 @@ struct Object00331950 /* derived name */
 struct Target00331950 /* derived name */
 {
     u8 unknown0[0xd8];
-    u8 unknownd8[1]; /* +0xd8: its extent not traced */
+    Array05943280<Name> unknownd8; /* +0xd8: the names FUN_01344a20 appends to */
 };
-
-void FUN_01344a20(void *member, const Name *name); /* derived name */
 
 void FUN_00331950(const Object00331950 *self, Target00331950 *target) /* derived name */
 {
     switch (self->kind) {
     case 1:
-        FUN_01344a20(target->unknownd8, &D_57cdd20);
+        target->unknownd8.add(D_57cdd20);
         break;
     case 2:
-        FUN_01344a20(target->unknownd8, &D_57cdd24);
+        target->unknownd8.add(D_57cdd24);
         break;
     case 3:
     case 5:
-        FUN_01344a20(target->unknownd8, &D_57cdd28);
+        target->unknownd8.add(D_57cdd28);
         break;
     case 4:
     case 6:
-        FUN_01344a20(target->unknownd8, &D_57cdd2c);
+        target->unknownd8.add(D_57cdd2c);
         break;
     case 7:
-        FUN_01344a20(target->unknownd8, &D_57cdd30);
+        target->unknownd8.add(D_57cdd30);
         break;
     case 8:
         if (self->name.index != 0)
-            FUN_01344a20(target->unknownd8, &self->name);
+            target->unknownd8.add(self->name);
         break;
     }
 }

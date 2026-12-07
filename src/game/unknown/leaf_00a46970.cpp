@@ -10,7 +10,8 @@
 struct Object00a46970 : Object016b9108 /* derived name */
 {};
 
-void FUN_00b4ca50(Object00a46970 *self, bool on); /* derived name */
+void FUN_00b4ca50(Object00a46970 *self,
+                  int on); /* derived name: an int (0xb4ca5a: `test esi, esi`) */
 
 extern const Type00503fb0 *D_5833d00; /* derived name: the object's type */
 

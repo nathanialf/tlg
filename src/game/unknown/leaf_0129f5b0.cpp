@@ -38,8 +38,8 @@ class Object016c3120 : public Object00c1b7f0, public Object013cd320 /* derived n
  * FUN_00c1b7f0 runs as a tail call. FUN_0129fad0, slot 1, is the deleting one.
  * The destructor is the class's key function, so this file emits the
  * vtable. */
-// NONMATCHING: the complete destructor: as 0x11cf340: Member0129f5b0's vtable stays its own (emitted local) where the
-// base stores 0x16d7bd8 for both; Object016d7bd8's key function is not written
+// As 0x11cf340: in the module Member0129f5b0's vtable merges with Object016d7bd8's, defined where its key function
+// FUN_0148a850 is (leaf_0148a850.cpp), and 0x16d7bd8 is stored for both; single-unit they are two addresses.
 Object016c3120::~Object016c3120()
 {
     if (registry)

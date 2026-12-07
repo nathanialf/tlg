@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
 #include "tlg_game_markerevent00ad3090.h"
+#include "tlg_game_name.h"
 #include "tlg_types.h"
 
 /* derived names: through the record FUN_00468e60 reaches (+0x18 of the
@@ -12,7 +14,7 @@
  * not read it. */
 struct Value057c9390_38_900_50_18_4e0 { /* derived name */
     u8 unknown0[0xd8];
-    u8 unknownd8[1]; /* +0xd8: its extent not traced */
+    Array05943280<Name> unknownd8; /* +0xd8: the names FUN_01344a20 appends to */
 };
 
 struct Escape057c9390_38_900_50_18 { /* derived name */
@@ -45,10 +47,9 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 extern int D_582c768;
-extern u8 D_582c76c;
+extern Name D_582c76c;
 
 bool FUN_004ba970(Escape057c9390_38_900_50_18 *escape); /* derived name */
-void FUN_01344a20(void *member, void *value);           /* derived name */
 
 static inline int find(const Escape057c9390_38_900_50_18 *escape,
                        const int &value) /* derived name */
@@ -67,5 +68,5 @@ void FUN_00ad1c10(MarkerEvent00ad3090 *) /* derived name */
     if (find(escape, D_582c768) >= 0)
         return;
     if (Value057c9390_38_900_50_18_4e0 *value = escape->unknown4e0)
-        FUN_01344a20(value->unknownd8, &D_582c76c);
+        value->unknownd8.add(D_582c76c);
 }

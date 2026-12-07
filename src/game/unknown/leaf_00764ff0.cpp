@@ -41,7 +41,9 @@ void Object016ac990::slot14(Pose0077bac0 *pose)
     if (held120.get()) {
         Float4A turn;
         const Float4A back = conjugate(unknown130);
-        turn = normalized(FUN_013439c0(back, held120.get()->rotation));
+        Float4A product;
+        FUN_013439c0(&product, &back, &held120.get()->rotation);
+        turn = normalized(product);
         const Float4A &point = held120.get()->position;
         const Vector0077bac0 offset(point.x - unknown140.x, point.y - unknown140.y,
                                     point.z - unknown140.z);

@@ -4,7 +4,7 @@
 
 /* derived name: the object an entry names found, or made, in the record
  * (not traced; leaf_00caaf40.cpp) */
-void FUN_00d44120(Member05938c40_38 *record, Object008b6090 **found, const Name &entry, int mode);
+int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
 
 /* derived names: whether the owner holds its object: with a name, the
  * object held already, else the one the name names (of the type the
@@ -23,9 +23,9 @@ int FUN_008b6580(Owner008b6090 *owner)
         if (!owner->object98.get()) {
             owner->object98.set(findNamed<Object008b6090>(owner->name94, D_581f038));
             if (!owner->object98.get()) {
-                Object008b6090 *made = 0;
+                Object016b9108 *made = 0;
                 FUN_00d44120(D_5938c40->unknown38, &made, owner->name94, 0);
-                owner->object98.set(made);
+                owner->object98.set(static_cast<Object008b6090 *>(made));
             }
         }
         return owner->object98.get() != 0;

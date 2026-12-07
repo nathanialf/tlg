@@ -17,7 +17,7 @@ struct Object003df5b0 : Object016b9108 { /* derived name */
     u8 unknown40[0x240];
     Link003df5b0 *links; /* +0x280 */
     u8 unknown288[0x28];
-    Position0042dbe0 position; /* +0x2b0 */
+    Float4 position; /* +0x2b0 */
 };
 
 void FUN_0051b500(Object003df5b0 *object, u32 colour, u32 flags); /* derived name */
@@ -35,9 +35,9 @@ void FUN_003df5b0(void *context, Object003df5b0 *object, u32 colour,
 {
     if (!context || !object)
         return;
-    const Position0042dbe0 &at = object->position;
-    FUN_00205720(Position0042dbe0(at.x, at.y + 0.2f, at.z, at.w), TextStyle0042dbe0(colour, 1.0f),
-                 4, "%s", text ? text : D_17ac870[object->name.index].string0);
+    const Float4 &at = object->position;
+    FUN_00205720(Float4(at.x, at.y + 0.2f, at.z, at.w), TextStyle00205810(colour, 1.0f), 4, "%s",
+                 text ? text : D_17ac870[object->name.index].string0);
     if (object->unknown38) {
         FUN_0051b500(object, colour, 0x80000000);
     } else if (Link003df5b0 *last = object->links) {

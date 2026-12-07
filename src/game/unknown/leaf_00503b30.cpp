@@ -5,7 +5,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type (tlg_game_comma
 
 /* derived name: the object an entry names found, or made, in the record
  * (not traced; leaf_00c24ac0.cpp) */
-void FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
+int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
 
 struct Object00503b30; /* derived name */
 

@@ -42,7 +42,7 @@ struct FlagNames00477b80 { /* derived name */
  * neither of the kinds bit 9 and the array flag mark); pushes for each
  * argument from the third whether a flag of that name is set in the
  * object's value and returns the count pushed, else returns 0 */
-// NONMATCHING: 33/193, 771 bytes against 703 (round 608D). The base reads the value (`mov eax, [rax+r13]`) and tests
+// NONMATCHING: 33/193, 771 bytes against 703 (round 608D; round 1264D: 42/185 at 689 bytes single-unit and in a mini with func_00503fb0.cpp alike, the first difference at instruction 17). The base reads the value (`mov eax, [rax+r13]`) and tests
 // it before `count < 3`, then the loop's first argument address with a cmovae; the build tests the count first and
 // reloads the guard's pointer on each early return (`mov rbx, [rip]` five times); the property search's registers
 // differ from the start (the guard r15 in the base, rbx here)

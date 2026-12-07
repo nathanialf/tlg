@@ -4,7 +4,7 @@
 #include "tlg_hks_string.h"
 
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */
-int FUN_00d9cfb0(lua_State *s, const char *format, ...);
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* derived names: the header a dump starts with: the tag "KORE" and the
  * format's version (bytes and an int stored one by one at 0xde39b3) */

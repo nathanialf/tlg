@@ -2,27 +2,6 @@
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
-/* derived names: how one of the 107 parameters is stored (the table at
- * 0x1520fb0, 16 bytes each): its kind (0 a byte, 1 to 3 a float kept in
- * its range, 4 a float wrapped into [-1, 1)), the group it marks, its offset
- * in the parameters, a default and its range */
-struct ParameterInfo00edb7d0 { /* derived name */
-    u8 kind;
-    u8 group;
-    u16 offset;
-    f32 initial; /* +0x4 */
-    f32 min;     /* +0x8 */
-    f32 max;     /* +0xc */
-};
-
-extern const ParameterInfo00edb7d0 D_1520fb0[];
-
-/* derived name: the value kept in [min, max] */
-static inline f32 clampValue(f32 value, f32 min, f32 max) /* derived name */
-{
-    return value < min ? min : (value > max ? max : value);
-}
-
 /* derived name: sets one parameter (ids above 106 ignored) as its table
  * entry says and marks it and its group */
 void FUN_00edb7d0(Parameters00edb7d0 *self, u32 id, f32 value) /* derived name */
@@ -42,13 +21,9 @@ void FUN_00edb7d0(Parameters00edb7d0 *self, u32 id, f32 value) /* derived name *
     case 3:
         *reinterpret_cast<f32 *>(field) = clampValue(value, info->min, info->max);
         break;
-    case 4: {
-        const f32 turns = (value + 1.0f) * 0.5f;
-        const f32 fraction = turns - static_cast<int>(turns);
-        const f32 wrapped = turns >= 0.0f ? fraction : fraction + 1.0f;
-        *reinterpret_cast<f32 *>(field) = wrapped * 2.0f - 1.0f;
+    case 4:
+        *reinterpret_cast<f32 *>(field) = wrapValue(value);
         break;
-    }
     }
     const u8 group = info->group;
     self->changed[word] |= bit;

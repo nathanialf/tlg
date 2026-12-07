@@ -19,6 +19,11 @@ class Slots00d0c810 /* derived name */
     void set(const Name &name, unsigned index, u32 flags, int value);
     u32 bits(const char *list) const;
 
+    unsigned size() const /* derived name */
+    {
+        return count;
+    }
+
   private:
     /* the bit of the slot whose name is the text of the length given set
      * in bits, nothing for none: the slots in use walked, an empty one

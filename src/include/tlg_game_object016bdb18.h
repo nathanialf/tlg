@@ -128,4 +128,8 @@ class Object016bdb18 : public Counted00c14bc0 /* derived name */
     int unknown48; /* +0x48: 0 from FUN_00c63220; not traced */
 };
 
+/* derived name: the queued messages handed to the receiver, drained under
+ * the ring's lock (0x1367fa0) */
+void FUN_01367fa0(Object016bdb18 *receiver);
+
 #endif

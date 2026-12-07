@@ -21,7 +21,7 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
 
 extern const char D_14c33b0[5]; /* derived name: the key "bone" */
 
-// NONMATCHING: 47/151, 538 bytes against 590 (round 613D). The base releases the name twice, on the found
+// NONMATCHING: 47/151, 538 bytes against 590 (round 613D; round 1264D: single-unit 5/151 at 408 bytes, in a mini with func_00503fb0.cpp 9/151 at 420: the same calls, one name release and no stack check failure call here, the first difference at instruction 4). The base releases the name twice, on the found
 // path (then `mov r14d, 1`) and once for the failures, where the build shares one release and makes the result a
 // phi; the state r15 in the base, r14 here (and the result r14 for rbx)
 int FUN_002d4140(lua_State *state) /* derived name */

@@ -121,9 +121,11 @@ extern Name D_57d580c;          /* derived name: mode 2 */
 
 /* the object of a record (not traced) */
 Object016b9108 *FUN_004b7700(Record0046bf30_900_50 *self, Component00503fb0 *record,
-                             int unknown2);                        /* derived name */
-void FUN_004b0d60(Object0046bf30 *object);                         /* derived name; not traced */
-void FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived name; not traced */
+                             int unknown2); /* derived name */
+void FUN_004b0d60(Object0046bf30 *object);  /* derived name; not traced */
+/* returns 1, or 2 when the id it settles on is D_57d6b98's (0x4828e3); one
+ * base caller tests it against 1 (0x4a3ef3), this one does not read it */
+int FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived name; not traced */
 
 /* derived name: the record of the kind D_57d79c8 under the key D_57cb0d8 of
  * the first grandchild of the node that has one, else null, looked up under

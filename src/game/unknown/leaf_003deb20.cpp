@@ -24,15 +24,15 @@ struct PathView00315bf0 /* derived name */
 void PathView00315bf0::drawWidths(const PathPoint *point)
 {
     if (debugFlags & 1) {
-        FUN_00205720(point->leftEdge, TextStyle0042dbe0(0x99f4a460, 1.0f), 0, "%.2f",
+        FUN_00205720(point->leftEdge, TextStyle00205810(0x99f4a460, 1.0f), 0, "%.2f",
                      point->leftWidth);
-        FUN_00205720(point->rightEdge, TextStyle0042dbe0(0x99f4a460, 1.0f), 0, "%.2f",
+        FUN_00205720(point->rightEdge, TextStyle00205810(0x99f4a460, 1.0f), 0, "%.2f",
                      point->rightWidth);
     }
     if (debugFlags & 2) {
-        FUN_00205720(point->leftEdge, TextStyle0042dbe0(0x99ffb6c1, 1.0f), 0, "%.2f",
+        FUN_00205720(point->leftEdge, TextStyle00205810(0x99ffb6c1, 1.0f), 0, "%.2f",
                      point->leftWidth);
-        FUN_00205720(point->rightEdge, TextStyle0042dbe0(0x99ffb6c1, 1.0f), 0, "%.2f",
+        FUN_00205720(point->rightEdge, TextStyle00205810(0x99ffb6c1, 1.0f), 0, "%.2f",
                      point->rightWidth);
     }
 }

@@ -21,7 +21,11 @@ struct Object0137bcf0 /* derived name */
     int unknown4; /* +0x4: returned by FUN_0137b9e0 */
     u8 unknown8[4];
     int unknownc; /* +0xc: read by FUN_01376350 */
-    u8 unknown10[0x70];
+    u8 unknown10[0x2c - 0x10];
+    int unknown2c; /* +0x2c: FUN_01376230 sets bit 2 of +0x404 when set (+0xcc of Object013752a0) */
+    u8 unknown30[0x38 - 0x30];
+    int unknown38; /* +0x38: FUN_01376390 hands it to the buffers' +0x58 (+0xd8 of Object013752a0) */
+    u8 unknown3c[0x80 - 0x3c];
     Ref00503fb0<Object016b9108> unknown80; /* +0x80 */
     Ref00503fb0<Object016b9108> unknown88; /* +0x88 */
 };

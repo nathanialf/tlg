@@ -850,7 +850,9 @@ class Object016d65a8 : public Object016d65f0 /* derived name */
   public:
     Object016d65a8();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3, FUN_01471260 (func_011c9570.cpp): the class's key function, so
+     * that file emits the vtable */
+    virtual void slot3(FadeModel013d4610 *model, int value, unsigned frames); /* derived name */
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; not traced */

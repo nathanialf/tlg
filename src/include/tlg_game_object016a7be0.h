@@ -3,6 +3,8 @@
 #ifndef TLG_GAME_OBJECT016A7BE0_H
 #define TLG_GAME_OBJECT016A7BE0_H
 
+#include "tlg_libc.h"
+
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -108,6 +110,21 @@ class Object016a7be0 : public Object016b9108 /* derived name */
     {
         float minimum = 0.0f;
         return FUN_0029e280(this, &levels1c0, &minimum, maximum, 1, from, to, step78);
+    }
+
+    /* the lowest level of the second track between two times floored to a
+     * whole gear, whether there is one: both levels in its own slots, ahead
+     * of the caller's (0x2a1a73: the inlined locals at -0x8c and -0x90, the
+     * object's at -0x98); converted as an unsigned (`vcvttss2si r14`, 64
+     * bits; FUN_002a1920) */
+    int lowestGear(float from, float to, unsigned *gear) /* derived name */
+    {
+        float minimum = 0.0f;
+        float maximum = 0.0f;
+        if (!FUN_0029e280(this, &levels1d8, &minimum, &maximum, 0, from, to, step70))
+            return 0;
+        *gear = floorf(minimum);
+        return 1;
     }
 
     float length1f0; /* +0x1f0: the first track's length, handed to FUN_0029e4a0 (FUN_002a1e10) */

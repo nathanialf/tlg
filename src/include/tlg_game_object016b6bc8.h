@@ -43,6 +43,15 @@ class Object016b6bc8 /* derived name */
      * (func_00b74520.cpp) */
     void FUN_00b73700(const Name &name); /* derived name */
 
+    /* the function FUN_00b73700's request calls with the answer, the
+     * subtitle and the name asked for: under the lock at 0x58354b4, when
+     * the subtitles exist (0x58354b8), the subtitle marked when the name is
+     * its own and taken out of the waiting array at 0x58354c0; then the
+     * subtitle at +0xa0, when it is marked (+0x1d), emptied (FUN_0139d240)
+     * and +0xc8 set, else given the answer when it is a node
+     * (func_00b74520.cpp) */
+    static void FUN_00b74790(void *answer, void *argument, const Name &name); /* derived name */
+
   private:
     bool
         loaded8; /* +0x8: set after FUN_00b73b40 (`mov byte [rbx+8], 1` at 0xb73b05). derived name */
@@ -61,6 +70,9 @@ class Object016b6bc8 /* derived name */
     Ref00503fb0<Object016d0108> heldA0; /* +0xa0: the subtitle FUN_00b72c10 makes */
     u8 unknownA8[0x8];
     Array05943280<Name> namesB0; /* +0xb0 */
+    /* +0xc8: set when the subtitle at +0xa0 is emptied by its request's
+     * answer (FUN_00b74790, `mov byte [rbx+0xc8], 1` at 0xb74b0d) */
+    bool emptiedC8;
 };
 
 #endif

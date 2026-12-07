@@ -18,6 +18,20 @@ struct Object00952eb0 : Counted00c14bc0 { /* derived name */
 
 void FUN_00952eb0(Object00952eb0 *pool);
 
+/* derived names: two words FUN_01376390 hands to the view as one 8-byte
+ * value (`mov rcx, [r13+0x3b4]`, `mov [rax+0x560], rcx`) */
+struct Pair01376390 { /* derived name */
+    u32 unknown0;     /* +0x0 */
+    u32 unknown4;     /* +0x4 */
+};
+
+/* derived names: eight words FUN_01376230 copies as one (`vmovups ymm0,
+ * [rax+0x40]`), the first tested */
+struct Settings01376230 { /* derived name */
+    int unknown0;         /* +0x0 */
+    u32 unknown4[7];      /* +0x4 */
+};
+
 /* The class whose vtable is at 0x16cc5b8 (config/vtables.derived.base.txt's
  * Object016cc5b8; stored by FUN_009232e0 and by its destructor 0x13752a0,
  * whose row names it, D15: the class is named for the row until the row
@@ -41,19 +55,42 @@ class Object013752a0 /* derived name */
     int FUN_01376380() const;
     void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38, in both vtables */
 
-    u8 unknown130[0x254 - 0x130];
+    /* +0x130 to +0x148: seven floats FUN_01376390 hands to the view, the
+     * one at +0x13c its field of view in degrees (one added, then halved
+     * into radians for tanf) */
+    float unknown130;  /* +0x130 */
+    float unknown134;  /* +0x134 */
+    float unknown138;  /* +0x138 */
+    float fieldOfView; /* +0x13c: derived name */
+    float unknown140;  /* +0x140 */
+    float unknown144;  /* +0x144 */
+    float unknown148;  /* +0x148 */
+    u8 unknown14c[0x1fc - 0x14c];
+    float unknown1fc; /* +0x1fc: with +0x200, tested against 0 by FUN_01376390 */
+    float unknown200; /* +0x200 */
+    u8 unknown204[0x254 - 0x204];
     int unknown254; /* returned by FUN_01376380 */
     u8 unknown258[0x2e8 - 0x258];
     Array002e2940<u32> array2e8; /* +0x2e8: element type not traced (its block given back alone) */
     u8 unknown300[0x380 - 0x300];
     int unknown380; /* tested by FUN_01376350 */
-    u8 unknown384[0xc];
+    int unknown384; /* +0x384: FUN_01376390 hands the floats at +0x130 on when set */
+    u8 unknown388[0x8];
 
   protected:
     Object0134f620 array390; /* +0x390 */
-    u8 unknown3a8[0x408 - 0x3a8];
-    int unknown408; /* +0x408: tested by FUN_01376230 after its 32-byte store there */
-    u8 unknown40c[0x440 - 0x40c];
+    u8 unknown3a8[0x3b0 - 0x3a8];
+    u32 unknown3b0;          /* +0x3b0: handed to the view by FUN_01376390 */
+    Pair01376390 unknown3b4; /* +0x3b4: with it */
+    u8 unknown3bc[0x404 - 0x3bc];
+    u32 unknown404; /* +0x404: the buffers' flags (FUN_01376390); FUN_01376230 sets bits 0 and 2 */
+    /* +0x408: the place's settings, copied whole by FUN_01376230 and its
+     * first word tested after the 32-byte store */
+    Settings01376230 settings408;
+    int unknown428; /* +0x428: the place's +0x60 (FUN_01376230) */
+    int unknown42c; /* +0x42c: whether the settings' first word is set */
+    int unknown430; /* +0x430: the mode's +0x58 (FUN_01376230) */
+    u8 unknown434[0x440 - 0x434];
     /* 0x440 bytes (FUN_009232e0's `mov edi, 0x440` before operator new, for
      * the class below, which adds no member): the thunk 0xb3d2d0 addresses
      * its 16-byte clear from the adjusted object, which needs this class's
@@ -71,9 +108,9 @@ class Object016cc478 : public Object013752a0 /* derived name */
     int slot0(); /* slot 3, FUN_01375860; not traced */
     /* Slot 6, FUN_01376230. */
     void FUN_01376230();
-    /* Slot 9, FUN_01376390 (the base at +0x28's thunk 0x1374750 calls it
-     * and returns 1). */
-    virtual void slot9(); /* derived name; not traced */
+    /* Slot 9, FUN_01376390: the overrider of the base at +0x28's one slot
+     * (its thunk 0x1374750 calls it and returns 1, the constant folded). */
+    int FUN_01376390(Context01376390 *context);
     /* Slots 10 to 12: the overriders of the base at +0x30's first three. */
     void FUN_01376650();
     int FUN_0137b9e0() const;

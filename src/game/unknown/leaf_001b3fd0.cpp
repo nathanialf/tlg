@@ -38,7 +38,7 @@ Value00a18070 *FUN_00a18070(Object00a18070 *self, const int &id); /* derived nam
  * its string, pushed as an array of their strings (a table from 1, empty
  * for an id with none); an empty table without the one argument; one
  * result. The reader of SetBreakableState (FUN_001b3e80). */
-// NONMATCHING: 23 bytes short (459 against 482): the base stores the Name's index twice ([rbp-0x4c] kept, [rbp-0x48] passed and zeroed after the release), indexes the states with a 32-bit counter (`movsxd rdx, ecx`, r13d) and has the stack check's failure call; the build widens the counter to 64 bits.
+// NONMATCHING: 23 bytes short (459 against 482): the base stores the Name's index twice ([rbp-0x4c] kept, [rbp-0x48] passed and zeroed after the release), indexes the states with a 32-bit counter (`movsxd rdx, ecx`, r13d) and has the stack check's failure call; the build widens the counter to 64 bits. Round 1264D: FUN_00a18070 taking the Name by value gives 501 bytes (frame 0x38 against 0x28): the base's two stores are the Name and the int temporary `const int &` binds.
 int FUN_001b3fd0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 1) {

@@ -11,10 +11,6 @@ extern const char D_15cc29a[6]; /* "FALSE" */
 extern const char D_14cc6f5[3]; /* "IN" */
 extern const char D_15a56d0[4]; /* "OUT" */
 
-// NONMATCHING: equal but for one store pair: the base stores the values pointer
-// (+0x18) before the count (+0x10), which NamedValueTable's constructor gives when
-// the count is assigned in its body (measured round 1228D: equal); the header is
-// included by 1184 units, so that change waits for a ruling.
 static Object016ce688 &FUN_00a65a40()
 {
     static NamedValue D_5828860[] = {

@@ -2,6 +2,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0139d240.h"
 #include "tlg_game_object016b6bc8.h"
 #include "tlg_game_vector.h"
 
@@ -14,7 +15,7 @@ Lock059458a4 D_58354b4;
 // NONMATCHING: the bytes are equal, but the destructor registered is Array01343a80's D1,
 // which the base folds into its base class's (0x134f620, the row
 // _ZN13Array05943280I11Ref00503fb0I14Object016b9108EED1Ev): no row resolves it.
-Array01343a80<Ref00503fb0<Object016b9108>> D_58354c0;
+Array01343a80<Ref00503fb0<Object0139d500>> D_58354c0;
 
 /* derived names: what the game at 0x5938c40 holds at +0x38, seen from
  * here: the loader FUN_00e96620 is given (+0xf8) and the flag set before
@@ -37,26 +38,27 @@ extern Game05938c40 *D_5938c40;
  * function called for it (0x40 bytes from operator new hold the name, the
  * function at +0x8 and its argument at +0x10, 0xe9667a); the two last
  * arguments and the result are not traced */
-void *FUN_00e96620(void *loader, const Name &name, void (*done)(void *, void *), void *argument,
-                   int unknown, int unknown2);
+void *FUN_00e96620(void *loader, const Name &name, void (*done)(void *, void *, const Name &),
+                   void *argument, int unknown, int unknown2);
 
 /* derived name: a request for the resource a name names, the loader's
  * flag set first (FUN_00b73b40, FUN_00b73700: the argument read before the
  * flag's store, 0xb7385b) */
-static void *request(const Name &name, void (*done)(void *, void *), void *argument)
+static void *request(const Name &name, void (*done)(void *, void *, const Name &), void *argument)
 {
     Loader05938c40 *loader = D_5938c40->unknown38;
     loader->requested = 1;
     return FUN_00e96620(loader->loader, name, done, argument, 1, 1);
 }
 
-/* derived name: the function a subtitle's request calls; its parameters
- * are not traced */
-void FUN_00b74cf0(void *argument, void *unknown);
+/* derived name: the function a subtitle's request calls with the answer,
+ * the subtitle and the name; its body does not read the name */
+void FUN_00b74cf0(void *answer, void *argument, const Name &name);
 
-/* derived name: the function the subtitle at +0xa0's request calls (FUN_00b73700); its
- * parameters are not traced */
-void FUN_00b74790(void *argument, void *unknown);
+/* derived name: the subtitles (Object016b22e0's member at +0x98, stored at
+ * 0xa6429c) */
+extern Object016b6bc8 *D_58354b8;
+extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type */
 
 // NONMATCHING: 380 bytes for 384: the lock's wait loop (Lock059458a4::lock) without the base's
 // flags copy after each exchange (`pushfq; pop rax; push rax; popfq` at 0xb73a3c and 0xb73ae9,
@@ -101,8 +103,8 @@ Object016d0130 *Object016b6bc8::FUN_00b73b40(const Name &name)
 // NONMATCHING: 420 vs 422 bytes in a mini with leaf_00b746b0.cpp and func_00c14bc0.cpp (3 compiles;
 // the request's argument read before the loader's flag, now the base's): the null arm of the
 // reference handed to FUN_00b746b0 folds its release's null test here, where the base tests the
-// held pointer again after that arm's call (0xb73770); FUN_00b74790's address is a GOT load here
-// (no body anywhere) for the base's lea; the thread flag via __tls_get_addr in the mini
+// held pointer again after that arm's call (0xb73770); the thread flag via __tls_get_addr in the
+// mini. FUN_00b74790's address is the base's lea now that its body is here (round 1250D).
 void Object016b6bc8::FUN_00b73700(const Name &name)
 {
     if (heldA0.get()->requested || name.index == 0)
@@ -111,4 +113,36 @@ void Object016b6bc8::FUN_00b73700(const Name &name)
     heldA0.get()->name = name;
     heldA0.get()->requested = 1;
     heldA0.get()->unknown10 = request(name, FUN_00b74790, heldA0.get());
+}
+
+// NONMATCHING: 1367 bytes for 1367, 296/333 in common in a mini with func_00503fb0.cpp, leaf_00b746b0.cpp
+// and func_00c14bc0.cpp (3 compiles; the search indexOf's, the removal written in each arm as the base
+// has it). Left: the lock's wait without the flags copy (pushfq/popfq, D88's wall); the thread flag via
+// __tls_get_addr; registers: the search's count and index swapped (edx/esi), the kept reference's count
+// in r12 for the base's r15, and the released element's count addressed [r14+8] for the base's lea r13.
+void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name)
+{
+    D_58354b4.lock();
+    if (D_58354b8) {
+        Object0139d500 *subtitle = static_cast<Object0139d500 *>(argument);
+        if (subtitle->name == name) {
+            subtitle->unknown1c = 1;
+            subtitle->unknown10 = 0;
+            D_58354c0.removeAt(D_58354c0.indexOf(Ref00503fb0<Object0139d500>(subtitle)));
+            Object016b6bc8 *subtitles = D_58354b8;
+            Object016d0108 *held = subtitles->heldA0.get();
+            if (held->unknown1d) {
+                /* the same object, as FUN_0139d240's view of it (tlg_game_object0139d240.h) */
+                FUN_0139d240(reinterpret_cast<Object0139d240 *>(held));
+                subtitles->emptiedC8 = true;
+            } else {
+                Object016b9108 *node = static_cast<Object016b9108 *>(answer);
+                held->unknown20.set(node && node->isKindOf(D_5989e80) ? node : 0);
+            }
+        } else {
+            /* an answer for an older name: the subtitle only stops waiting */
+            D_58354c0.removeAt(D_58354c0.indexOf(Ref00503fb0<Object0139d500>(subtitle)));
+        }
+    }
+    D_58354b4.unlock();
 }

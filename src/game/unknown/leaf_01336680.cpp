@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object00c20c00.h"
 
 /* derived names: slot 5 of the vtable at 0x16c6418 (its pointer at
  * 0x16c6450), one of the vtables whose slot 0 is the destructor of
@@ -10,18 +10,16 @@
  * member at +0x31e30 of a view: the one the object at +0x98 holds at +0x28,
  * or, while bit 0 of its flags at +0x134 is set, the one the object the
  * pointer at 0x5938c40 holds in its array at +0x58 at the index at +0x88,
- * and the record. The object itself is not read; the member's type is not
- * traced. */
+ * and the record. The object itself is not read. */
 class Object013a6a50; /* derived name */
 
 struct View01336680 { /* derived name */
     u8 unknown0[0x31e30];
-    u8 unknown31e30
-        [8]; /* +0x31e30: handed by address to FUN_00c20c00; its type and size not traced */
+    Object00c20c00 holder31e30; /* +0x31e30: handed by address to FUN_00c20c00 */
 };
 
-struct Record01336680 { /* derived name */
-    u8 unknown0[0x38];
+struct Record01336680 : Counted00c238c0 { /* derived name */
+    u8 unknownc[0x2c];
     int unknown38; /* +0x38 */
 };
 
@@ -67,8 +65,6 @@ struct Object05938c40 { /* derived name */
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
-void FUN_00c20c00(void *member, Record01336680 *record); /* derived name */
-
 void FUN_01336680(Object013a6a50 *) /* derived name */
 {
     List01336680 *list = D_57c9390->list90;
@@ -82,6 +78,6 @@ void FUN_01336680(Object013a6a50 *) /* derived name */
         Owner01336680 *owner = D_57c9390->owner98;
         View01336680 *view =
             (owner->flags & 1) ? D_5938c40->views[D_5938c40->current] : owner->view;
-        FUN_00c20c00(view->unknown31e30, record);
+        FUN_00c20c00(&view->holder31e30, record);
     }
 }

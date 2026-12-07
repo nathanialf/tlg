@@ -23,7 +23,7 @@ struct Source00dce910 { /* derived name */
 };
 
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */
-int FUN_00d9cfb0(lua_State *s, const char *format, ...);
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* derived name: the next buffer asked from the source's callback, the
  * position restarted, "Error reading from buffer" reported when there is

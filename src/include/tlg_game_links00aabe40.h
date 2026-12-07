@@ -7,6 +7,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
 
 /* a link from a name to another, one entry of a table of 256 buckets (the
@@ -16,6 +17,18 @@ struct Link00aabe40 {   /* derived name */
     Name key;           /* +0x4 */
     Name target;        /* +0x8 */
     Link00aabe40 *next; /* +0x10 */
+};
+
+/* an entry of the third table (+0x1160 of the links): the key's hash at
+ * +0x0 (its low byte picks the bucket: `movzx edx, r15b` at 0xab2b6a), the
+ * key's name at +0x4, the value at +0x8, the next entry of the bucket (or
+ * of the free list) at +0x10; 0x18 bytes (`lea rax, [rax+rax*2]` over
+ * 8-byte words at 0xab2c15) */
+struct Entry00ab2b50 {   /* derived name */
+    u32 hash;            /* +0x0 */
+    Name name;           /* +0x4 */
+    Name value;          /* +0x8 */
+    Entry00ab2b50 *next; /* +0x10 */
 };
 
 /* a link from a name to a list of names, the same way */
@@ -53,6 +66,8 @@ struct Links00aabe40 { /* derived name */
     Link00aabe40 *buckets[256]; /* +0x120 */
     u8 unknown920[0x20];
     ListLink00aa9b10 *listBuckets[256]; /* +0x940 */
+    u8 unknown1140[0x20];
+    NameTable<Entry00ab2b50, 256> table1160; /* +0x1160: a third table, set by FUN_00aace90 */
 };
 
 /* the holder (of D_5829020's type) and its links at +0x138 */

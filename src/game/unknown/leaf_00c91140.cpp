@@ -77,3 +77,76 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name)
     }
     }
 }
+
+/* hks_obj_next (the name from its assertion messages; leaf_00db9700.cpp) */
+void FUN_00db9700(lua_State *state, const HksObject *tbl, HksObject *key, HksObject *value);
+
+/* derived name: the game's kind of a script value by its type (as
+ * func_008ed750.cpp's: nil 0, boolean 1, light userdata 6, number 2, string
+ * 3, table 4, function 5, userdata 7, thread 8); -1 for anything else. Read
+ * out of line: the link inlines it at its calls and the executable keeps no
+ * copy of it (FUN_01348360: the lookup compared with 4 folded to
+ * `cmp eax, 8; ja` then `cmp eax, 5` at 0x1348466) */
+int scriptKind(int type)
+{
+    switch (type) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return 6;
+    case 3:
+        return 2;
+    case 4:
+        return 3;
+    case 5:
+        return 4;
+    case 6:
+        return 5;
+    case 7:
+        return 7;
+    case 8:
+        return 8;
+    default:
+        return -1;
+    }
+}
+
+/* derived name: Lua's lua_next without its assertions (hksi_lua_next,
+ * FUN_013bcf40, holds the state's assertion and is priced 340 at the link,
+ * over its threshold of 175), read out of line as scriptKind: the key on the stack's top replaced by the next key of the
+ * table at an index and its value pushed (1), or popped past the last entry
+ * (0). Stage 1 sees a call, so a loop over it is rotated there (FUN_01348360:
+ * the first call before the loop, 0x13485d2, the next one at its end,
+ * 0x1348771) */
+int nextEntryAt(lua_State *s, int index)
+{
+    HksObject *table;
+    if (index > LUA_REGISTRYINDEX)
+        table = index > 0 ? s->base + index - 1 : s->top + index;
+    else if (index == LUA_REGISTRYINDEX)
+        table = &s->global->registry;
+    else if (index == LUA_GLOBALSINDEX)
+        table = &s->globalTable;
+    else {
+        HksObject *base = s->base;
+        if (index == LUA_ENVIRONINDEX) {
+            s->environment.value.pointer =
+                static_cast<HksCClosure *>(base[-1].value.pointer)->environment;
+            s->environment.type = 5;
+            table = &s->environment;
+        } else {
+            table = static_cast<HksCClosure *>(base[-1].value.pointer)->upvalues +
+                    (LUA_GLOBALSINDEX - index - 1);
+        }
+    }
+    HksObject *key = s->top - 1;
+    FUN_00db9700(s, table, key, s->top);
+    s->top = key + 2;
+    if ((key->type & 0xf) == 0) {
+        s->top = key;
+        return 0;
+    }
+    return 1;
+}

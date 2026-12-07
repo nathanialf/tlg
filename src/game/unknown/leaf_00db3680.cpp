@@ -1,37 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_scriptcode.h"
 
 /* derived names: slot 137 of the vtable at 0x16bb0c0 (its pointer at
- * 0x16bb518; the family of FUN_00daff10): FUN_00db3300 resolves its third
- * argument into an index (-1 when it finds none) and a pointer (null), the
- * 16-bit count at +0xe of the record the pointer at +0x1798 of the record at
- * +0x7dc8 holds is raised, and FUN_00daba60 takes the second argument, the
- * count before the raise, the index and the pointer. Class and method
- * unknown; the arguments' types are not traced. */
-struct Record00db3680 { /* derived name */
-    u8 unknown0[0xe];
-    unsigned short unknowne; /* +0xe */
-};
-
-struct Owner00db3680 { /* derived name */
-    u8 unknown0[0x1798];
-    Record00db3680 *unknown1798;
-};
-
-struct Object00db3680 { /* derived name */
-    u8 unknown0[0x7dc8];
-    Owner00db3680 *unknown7dc8;
-};
-
-void FUN_00db3300(Object00db3680 *self, void *name, int *index, void **found); /* derived name */
-void FUN_00daba60(Object00db3680 *self, void *target, int count, int index,
-                  void *found); /* derived name */
-
-void FUN_00db3680(Object00db3680 *self, void *target, void *name) /* derived name */
+ * 0x16bb518; the family of FUN_00daff10): FUN_00db3300 resolves the type
+ * name into a type (-1 when it finds none) and a structure (null), the
+ * hidden count of the loop on top of the function's loops (the 16-bit count
+ * at +0xe) is raised, and FUN_00daba60 declares the target local at the
+ * count before the raise (a typed local of a loop). Method unknown. */
+void FUN_00db3680(CodeGen016bb0c0 *self, Name016bb0c0 *target,
+                  ScriptString016bb0c0 *name) /* derived name */
 {
-    int index = -1;
-    void *found = 0;
-    FUN_00db3300(self, name, &index, &found);
-    unsigned short count = self->unknown7dc8->unknown1798->unknowne++;
-    FUN_00daba60(self, target, count, index, found);
+    int type = -1;
+    Structure016bb0c0 *structure = 0;
+    FUN_00db3300(self, name, &type, &structure);
+    u16 hidden = self->functions.top->loops.top->hidden++;
+    FUN_00daba60(self, target, hidden, type, structure);
 }

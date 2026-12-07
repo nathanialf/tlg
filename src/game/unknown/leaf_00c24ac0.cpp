@@ -9,7 +9,7 @@ extern Type00503fb0 *D_593ab28; /* derived name: the material's type (leaf_00c24
 
 /* derived name: the object an entry names found, or made, in the record
  * (not traced; leaf_008b6580.cpp) */
-void FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
+int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
 
 /* derived names: a script C function (FUN_001bd010 registers it, lea at
  * 0x1c3fca): the first argument's string names a material, under

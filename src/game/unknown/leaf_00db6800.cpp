@@ -7,7 +7,9 @@
  * barrier passed for the object that keeps it; the call timed */
 // NONMATCHING: needs FUN_00dc6090's body in the module (the base reuses the name's word across the
 // stores into the function, as when that callee does not capture the value: measured with a scratch
-// stub), and the base reloads the stack guard's address at the end where the build keeps it in r15
+// stub), and the base reloads the stack guard's address at the end where the build keeps it in r15.
+// In a mini with leaf_00dc6090.cpp (its draft, round 1250D): 781 bytes for 785, 138/176 in common;
+// the guard's address still kept in r15 and the frame 0x38 for the base's 0x28.
 void FUN_00db6800(lua_State *s, const char *name)
 {
     if (!(s != 0)) {

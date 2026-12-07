@@ -27,7 +27,7 @@ void FUN_00502410(Object004e6d40 *self, void *argument, Float4A *position,
                   Float4A *rotation); /* derived name */
 
 /* the product of two rotations (tlg_game_object00774560.h) */
-Float4A FUN_013439c0(const Float4A &first, const Float4A &second); /* derived name */
+void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
 
 /* derived names: slot 22 of the vtable at 0x16aa5d8: the base class's
  * position and rotation, then, in any of the four flying states, the
@@ -41,6 +41,8 @@ void FUN_004e6d40(Object004e6d40 *self, void *argument, Float4A *position,
         self->state == D_57d92c4) {
         *position = Float4A(position->x + self->offset.x, position->y + self->offset.y,
                             position->z + self->offset.z, self->offset.w);
-        *rotation = FUN_013439c0(self->rotation, *rotation);
+        Float4A product;
+        FUN_013439c0(&product, &self->rotation, rotation);
+        *rotation = product;
     }
 }

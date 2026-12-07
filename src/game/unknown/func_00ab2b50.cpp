@@ -1,17 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_nametable.h"
-
-/* derived names: an entry of a table of 256 buckets whose value is a name:
- * the key's hash at +0x0 (its low byte picks the bucket: `movzx edx, r15b`
- * at 0xab2b6a), the key's name at +0x4, the value at +0x8, the next entry
- * of the bucket (or of the free list) at +0x10; 0x18 bytes (`lea rax,
- * [rax+rax*2]` over 8-byte words at 0xab2c15) */
-struct Entry00ab2b50 {   /* derived name */
-    u32 hash;            /* +0x0 */
-    Name name;           /* +0x4 */
-    Name value;          /* +0x8 */
-    Entry00ab2b50 *next; /* +0x10 */
-};
+#include "tlg_game_links00aabe40.h"
 
 /* FUN_00ab2b50: the table's set of a name's value (derived name).
  * NONMATCHING: far from the base (round 609C): the base takes a new entry
@@ -25,6 +13,10 @@ struct Entry00ab2b50 {   /* derived name */
  * table is not NameTable's: a container of its own. Its callers
  * (FUN_00aace90 at +0x1160, FUN_00aaba60 at +0x120 of Links00aabe40) pass
  * the value's local without a copy and keep its index across the call: the
- * value is taken by const reference, which NameTable::set (by value, as
- * FUN_0057fa50's int in ecx needs) cannot be. */
-template void NameTable<Entry00ab2b50, 256>::set<Name>(const Name &name, unsigned hash, Name value);
+ * value is taken by const reference (`mov r13, rcx`, read through r13).
+ * Round 1255C: set<const Name &> on the entry, now declared in
+ * tlg_game_links00aabe40.h (the links' +0x1160 is this table): 20/144, the
+ * same residual (the block path, the null test after the constructor's
+ * stores, the value's copy without a test or a release). */
+template void NameTable<Entry00ab2b50, 256>::set<const Name &>(const Name &name, unsigned hash,
+                                                               const Name &value);

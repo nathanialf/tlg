@@ -40,7 +40,8 @@ void Object016ad7a0::slot14(Pose0077bac0 *pose)
             unknown68->turn(pose->rotation);
             unknown68->move(pose->position - unknown68->unknown1440);
         }
-        const Float4A turn = FUN_013439c0(pose->rotationd0, unknown68->rotation);
+        Float4A turn;
+        FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
         link100.unknown20 = pose->pointe0 + Vector0077bac0(unknown68->position) +
                             Vector0077bac0(FUN_01343bb0(link130.unknown20, turn));
         unknown68->unknown5060 = link100.unknown20;

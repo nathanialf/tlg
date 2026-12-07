@@ -10,6 +10,9 @@
 /* derived names: the colour and the scale of a debug text, 8 bytes, passed
  * by address (0x3e3d31: the colour, then 1.0f at +0x4) */
 struct TextStyle00205810 { /* derived name */
+
+    TextStyle00205810(u32 colour, float scale) : colour(colour), scale(scale) {}
+
     u32 colour;
     float scale;
 };
@@ -22,8 +25,10 @@ void FUN_00205810(const TextStyle00205810 *style, int align, const char *format,
 
 /* derived name: the formatted text drawn where a point of the world is on
  * the screen, when it is (0x205720: four named arguments, the va_list's
- * offsets 0x20 and 0x30) */
-void FUN_00205720(const Float4 *point, const TextStyle00205810 *style, int align,
+ * offsets 0x20 and 0x30). Both taken by reference: FUN_003deb20 passes each
+ * call its own temporary style (four slots on its frame, none shared, where
+ * named styles share two) */
+void FUN_00205720(const Float4 &point, const TextStyle00205810 &style, int align,
                   const char *format, ...); /* derived name */
 
 /* derived name: draws debug text at a position of the screen, offset by

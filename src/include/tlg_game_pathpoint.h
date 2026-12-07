@@ -4,7 +4,7 @@
 #define TLG_GAME_PATHPOINT_H
 
 #include "tlg_types.h"
-#include "tlg_game_object0042dbe0.h"
+#include "tlg_math.h"
 
 /* derived names: a point of a path with its free width on each side: the
  * point at +0x0, the two widths at +0x10 and +0x14 (FUN_003df2d0 draws their
@@ -12,12 +12,12 @@
  * each width at its own edge). The rest is not traced. */
 struct PathPoint /* derived name */
 {
-    Position0042dbe0 position; /* +0x0 */
-    float leftWidth;           /* +0x10 */
-    float rightWidth;          /* +0x14 */
+    Float4 position;  /* +0x0 */
+    float leftWidth;  /* +0x10 */
+    float rightWidth; /* +0x14 */
     u8 unknown18[0x8];
-    Position0042dbe0 leftEdge;  /* +0x20 */
-    Position0042dbe0 rightEdge; /* +0x30 */
+    Float4 leftEdge;  /* +0x20 */
+    Float4 rightEdge; /* +0x30 */
     u8 unknown40[0x40];
 };
 

@@ -22,8 +22,8 @@ struct BufferDesc012ff2f0 { /* derived name */
     unsigned unknown14;     /* +0x14 */
 };
 
-int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 JsUnknown **buffer); /* derived name */
+void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
+                  JsUnknown **buffer); /* derived name */
 
 /* derived names: the object the pointer at 0x5835fb0 holds
  * (leaf_00df2f80.cpp): the device at +0x2c8 */

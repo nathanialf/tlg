@@ -29,12 +29,14 @@ struct Pair00b3d280 {
  * FUN_01376350 and FUN_01376380 (thunks 0x13747a0, 0x13747d0). Each
  * overrider also has a slot of its own in the primary vtable (11 and 12 for
  * the getters). */
+struct Context01376390; /* derived name: FUN_01376390's argument */
+
 /* At +0x28: one slot; its thunk 0x1374750 calls FUN_01376390 on the object
  * and returns 1. */
 class Class16cc478Base28 /* derived name */
 {
   public:
-    virtual int FUN_01374750() = 0; /* derived name, after its thunk; parameters not traced */
+    virtual int FUN_01376390(Context01376390 *context) = 0; /* derived name */
 };
 
 /* At +0x30: five slots, all overridden (the thunks 0x1374770 to 0x13747d0). */

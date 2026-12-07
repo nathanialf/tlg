@@ -41,7 +41,7 @@ void JsDeviceContext::dispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
         return;
     PrepareDispatch();
     FUN_0132eb10(&member4aa8);
-    const u32 modifier = unknown13029 << 3;
+    const u32 modifier = member4aa8.csBits << 3;
     if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {
         if (sceGnmDispatchDirect(commands.cursor, 9, groupsX, groupsY, groupsZ,
                                  (unknown47e8 & 1) | modifier) == 0)

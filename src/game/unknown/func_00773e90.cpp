@@ -118,7 +118,8 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
  * object at +0x70 */
 void Object016accb0::slot19(Pose0077bac0 *pose)
 {
-    const Float4A turn = FUN_013439c0(pose->rotationd0, unknown68->rotation);
+    Float4A turn;
+    FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
     Float4A point;
     if (const Held00773d80 *held = pose->unknown58)
         point =

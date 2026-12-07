@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_name.h"
 #include "tlg_hks_string.h"
 
 /* derived names: the script C function "SoundGetParams" (FUN_00e7d5a0's
@@ -165,6 +166,40 @@ int FUN_00e7d3d0(lua_State *state) /* derived name */
         pushNumber(state, D_5938c40->unknown100->soundFxCount(name));
     } else {
         pushNumber(state, 0);
+    }
+    return 1;
+}
+
+/* derived names: a sound played by its name (FUN_00d62fe0, its body not
+ * written) on the sound object, with a second name (the empty one for none)
+ * and a volume; the number it answers */
+int FUN_00d62fe0(Sound00e7d320 *sound, const Name *name, const Name *other, float volume);
+
+/* derived name: the script C function "SoundPlay" (FUN_00e7d5a0's
+ * registration): the sound the first argument names played (FUN_00d62fe0)
+ * with the second argument's name and the third's volume (1 without one),
+ * the number it answers pushed; -1 for no name. Returns 1. */
+// NONMATCHING: 581 bytes for 517 (round 1256B, 1 compile): the second name's assignment: the base
+// knows the name it assigns to is still the empty one (only `test r15d, r15d` before the raise, no
+// release of the old index, the index kept in r14 for the end: 0xe7cd3a to 0xe7cd6e); the build
+// reloads it and keeps Name::operator='s whole test and release. Lead: the store of 0 is not
+// forwarded across the argument's calls because &other escapes later at FUN_00d62fe0 on a path
+// those calls do not dominate (MemoryDependence's callCapturesBefore); the base's form keeps it.
+int FUN_00e7cc70(lua_State *state) /* derived name */
+{
+    const int count = argumentCount(state);
+    Name name = nameArgument(state, 1);
+    if (name.index != 0) {
+        Name other;
+        float volume = 1.0f;
+        if (count >= 2) {
+            other = nameArgument(state, 2);
+            if (count >= 3)
+                volume = toNumber(state, 3);
+        }
+        pushNumber(state, FUN_00d62fe0(D_5938c40->unknown100, &name, &other, volume));
+    } else {
+        pushNumber(state, -1.0f);
     }
     return 1;
 }

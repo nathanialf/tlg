@@ -58,7 +58,7 @@ extern Type00503fb0 *D_57cb390; /* derived name */
  * (of the type D_57cb390 points to) and a name its second argument holds;
  * pushes a table { isIn = whether the name is one of the object's } and
  * returns 1, else returns 0 */
-// NONMATCHING: 8/119, 467 bytes against 468 (round 608D). The base converts an int (`vcvtsi2ss xmm0, xmm0, ebx`, ebx
+// NONMATCHING: 8/119, 467 bytes against 468 (round 608D; round 1264D: single-unit 6/119 at 458 bytes, in a mini with func_00503fb0.cpp 5/121 at 476, the first difference at instruction 4 in both). The base converts an int (`vcvtsi2ss xmm0, xmm0, ebx`, ebx
 // 1 or 0 set in the search loop, 0 already before FUN_00d91880) where the build folds the bool into a select of
 // 0.0 and 1.0 (InstCombine FoldOpIntoPhi on a phi of constants with one use), so the base's phi had a second use or
 // a non-constant arm; the search compares the name first (`cmp r14d, [rcx+rsi*4]`); the return value is kept in

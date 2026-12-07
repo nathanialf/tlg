@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_block.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_record00c71690.h"
 #include "tlg_libc.h"
 
@@ -41,6 +42,8 @@ class FileSystem00d45610 /* derived name */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x28];
     FileSystem00d45610 *fileSystem; /* +0x28 */
+    u8 unknown30[0xf38 - 0x30];
+    int unknownf38; /* +0xf38: 1, nothing is loaded (FUN_00d457d0) */
 };
 
 extern Object05938c40 *D_5938c40;
@@ -106,4 +109,44 @@ Object00d45610 *FUN_00d45610(Object00d45610 *object, void *, const char *path,
     readRecord(&record, path, &object);
     fileSystem->unlock();
     return object;
+}
+
+extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type (leaf_00969e90.cpp) */
+
+extern const char D_15b6d5b[4]; /* "gnf" */
+
+/* derived names: a texture loaded into the node from a ".gnf" file by its
+ * path (0xd6f0f0), or from the bytes of another file (0xd6ef10, handed the
+ * file read whole); neither written */
+void FUN_00d6f0f0(Object016b9108 *node, const char *path);
+void FUN_00d6ef10(Object016b9108 *node, FileBuffer00d45610 *file);
+
+/* derived names: the loader of FUN_00c32940's table for "gnf" (lea at
+ * 0xc33b5c): a node of D_5989e80's type made under the name when none is
+ * given; unless the game's word at +0xf38 is 1, the file loaded into it
+ * with the thread's heap the table's fourth for the while: a path ending
+ * in "gnf" handed on as a path, any other file read whole and its bytes
+ * handed on when there are any. The node is returned. */
+Object016b9108 *FUN_00d457d0(Object016b9108 *node, const Name &name,
+                             const char *path) /* derived name */
+{
+    if (!node)
+        node = D_5945a38->object(name, D_5989e80);
+    if (D_5938c40->unknownf38 != 1) {
+        Owner05943280 *saved = D_16dc090;
+        if (!saved) {
+            saved = D_5943280[0];
+            D_16dc090 = saved;
+        }
+        D_16dc090 = D_5943280[3];
+        if (!strcmp(path + strlen(path) - 3, D_15b6d5b)) {
+            FUN_00d6f0f0(node, path);
+        } else {
+            FileBuffer00d45610 file(path);
+            if (file.data)
+                FUN_00d6ef10(node, &file);
+        }
+        D_16dc090 = saved;
+    }
+    return node;
 }

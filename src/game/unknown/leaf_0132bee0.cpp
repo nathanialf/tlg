@@ -12,6 +12,53 @@ static const u8 D_1525710[38] = {
 #include "gen/D_1525710.inc"
 };
 
+/* derived names: the compute shader set in the member at +0x4aa8 of the
+ * device context: as the export shader's below, with no fetch address: its
+ * registers written into 25 words, its two bits at +0x24 kept at +0xe581,
+ * and its slots, their count and the state kept at +0x450, +0x468 and
+ * +0x448, the flag in bit 0 */
+// NONMATCHING: every instruction before the tail equal; the tail is FUN_0132bee0's (the add in 16
+// bits with 0xfff0, the bextr value reused for the register; the base recomputes `shr ecx, 0x10;
+// movzx ecx, cl` in the add's block). `const u8 reg = slot >> 16` gives the same bytes (3 compiles,
+// round 1229S)
+void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader, Member0132c860 *state)
+{
+    member->csShader = shader;
+    if (!shader) {
+        member->csRegister = 0;
+        member->csUserData = nullptr;
+        member->csUserDataCount = 0;
+        member->shadersSet &= ~0x1;
+        member->csBits = 0;
+        return;
+    }
+    member->shadersDirty |= 0x1;
+    member->shadersSet |= 0x1;
+    member->csRegister = shader->registers[0];
+    member->csSize = shader->header & 0x7fffff;
+    member->csBits = shader->unknown24 & 3;
+    CommandBuffer01496a80 *commands = member->commands;
+    if (commands->remaining() >= 25 || commands->reserve(commands, 25, commands->userData)) {
+        if (sceGnmSetCsShaderWithModifier(commands->cursor, 25, shader->registers, 0) == 0)
+            commands->cursor += 25;
+    }
+    member->csUserData = shader->userData();
+    member->csUserDataCount = shader->header >> 24;
+    member->csState = state;
+    member->slotsDirty &= ~0x1;
+    member->slotsDirty |= (shader->header >> 23) & 0x1;
+    member->slotsSet |= 0x1;
+    u32 end = 0;
+    const u32 count = member->csUserDataCount;
+    if (count) {
+        const u32 slot = member->csUserData[count - 1];
+        const u32 reg = (slot >> 16) & 0xff;
+        if (reg >= 16)
+            end = D_1525710[slot & 0xff] + reg - 16;
+    }
+    member->csUserDataEnd = end;
+}
+
 /* derived names: the export shader set in the member at +0x4aa8 of the
  * render's device context (FUN_013143e0): the shader kept at +0xe428 and
  * its bits raised, its first register word and its size kept, its

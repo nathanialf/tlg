@@ -47,7 +47,8 @@ void Object016ad7a0::slot17(Context0079c700 *context)
     }
     if (index != -1) {
         Record00799560 &record = body->part4f80.records.at(index);
-        const Float4A turn = FUN_013439c0(context->rotationd0, body->rotation);
+        Float4A turn;
+        FUN_013439c0(&turn, &context->rotationd0, &body->rotation);
         const Float4A point = context->pointe0 + Vector0077bac0(unknown68->position);
         FUN_00755d60(&body->part4f80, &body->trackerC, index, &record, link100.unknown20, turn,
                      point, link100.unknown20);

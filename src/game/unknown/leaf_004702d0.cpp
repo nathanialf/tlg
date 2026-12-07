@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_component0043c0c0.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Soldier_Debug_JetHelmet"
@@ -28,7 +29,7 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-Object016b9108 *FUN_0045bad0(Component0043c0c0 *soldier); /* derived name */
+Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier); /* derived name */
 void FUN_0045c090(Component0043c0c0 *soldier);            /* derived name */
 void FUN_00455310(Object016b85e0 *root);                  /* derived name */
 

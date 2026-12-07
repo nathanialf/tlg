@@ -16,10 +16,11 @@ struct Path00f7d4f0 { /* derived name */
     Segment00f7d4f0 *segments; /* +0xa0 */
 };
 
-Float4A FUN_013439c0(const Float4A &first, const Float4A &second); /* derived name */
-/* derived name: a point moved onto the segment between two points; the
- * second arrives as its three floats */
-void FUN_00f85810(Float4A *point, const Vec4 *from, float toX, float toY, float toZ);
+void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+/* derived name: a point moved onto the segment between two points (the
+ * second arrives as its three floats); its distance from where it was
+ * (leaf_00f85810.cpp), not read here */
+float FUN_00f85810(Float4A &point, const Float4A &start, float ex, float ey, float ez);
 
 struct Frame00f7d4f0 { /* derived name */
 
@@ -31,8 +32,9 @@ struct Frame00f7d4f0 { /* derived name */
      * 0xf7d58c and 0xf7d5aa). */
     void moveOnto(Float4A &point, const Vec4 &from, const Float4A &to, const Float4A &by) const
     {
-        const Float4A turned = FUN_013439c0(by, rotation);
-        FUN_00f85810(&point, &from, to.x, to.y, to.z);
+        Float4A turned;
+        FUN_013439c0(&turned, &by, &rotation);
+        FUN_00f85810(point, reinterpret_cast<const Float4A &>(from), to.x, to.y, to.z);
     }
 
     u8 unknown0[0x140];

@@ -35,7 +35,7 @@ void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByte
         commands.cursor += 2;
     }
     FUN_0132eb10(&member4aa8);
-    const u32 mode = unknown13029;
+    const u32 mode = member4aa8.csBits;
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
         const u32 low = unknown47e8 & 1;
         if (sceGnmDispatchIndirect(commands.cursor, 7, AlignedByteOffsetForArgs,

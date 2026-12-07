@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: slots 9 and 10 of the vtables at 0x16a9ba8 and 0x16b2930,
  * over slots 9 and 10 of the vtables at 0x16a9990 and 0x16a9a38
@@ -9,11 +10,11 @@
  * classes are not traced. */
 struct Holder00a8d620 { /* derived name */
     u8 unknown0[0x28];
-    Object016b9108 *target28; /* +0x28 */
+    Object016bdb18 *target28; /* +0x28 */
 
-    Ref00503fb0<Object016b9108> target() const /* derived name */
+    Ref00503fb0<Object016bdb18> target() const /* derived name */
     {
-        return Ref00503fb0<Object016b9108>(target28);
+        return Ref00503fb0<Object016bdb18>(target28);
     }
 };
 
@@ -22,14 +23,13 @@ struct Object00a8d620 { /* derived name */
     Holder00a8d620 *holder310; /* +0x310 */
 };
 
-void FUN_01367fa0(Object016b9108 *target); /* derived name */
-void FUN_0042d100(Object00a8d620 *self);   /* derived name */
-void FUN_0042d380(Object00a8d620 *self);   /* derived name */
+void FUN_0042d100(Object00a8d620 *self); /* derived name */
+void FUN_0042d380(Object00a8d620 *self); /* derived name */
 
 static inline void releaseTarget(Object00a8d620 *self) /* derived name */
 {
     if (Holder00a8d620 *holder = self->holder310) {
-        if (Object016b9108 *target = holder->target().get())
+        if (Object016bdb18 *target = holder->target().get())
             FUN_01367fa0(target);
     }
 }

@@ -31,10 +31,10 @@ struct Owner00bc62a0 { /* derived name */
     u8 unknown4f8[1];   /* +0x4f8, the object FUN_00bd2650 works on */
 };
 
-int FUN_0139e450(Owner00bc62a0 *owner, void *part, int count, char *first, char *second,
-                 Pair00bc62a0 *pairs); /* derived name */
-int FUN_00bd2650(void *part, int count, char *first, char *second,
-                 Pair00bc62a0 *pairs); /* derived name */
+void FUN_0139e450(Owner00bc62a0 *owner, void *part, int count, char *first, char *second,
+                  Pair00bc62a0 *pairs); /* derived name */
+void FUN_00bd2650(void *part, int count, char *first, char *second,
+                  Pair00bc62a0 *pairs); /* derived name */
 
 static void FreePairs00bc62a0(Pair00bc62a0 *pairs) /* derived name */
 {

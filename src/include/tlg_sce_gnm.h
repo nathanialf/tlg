@@ -23,6 +23,9 @@ unsigned sceGnmDispatchInitDefaultHardwareState(unsigned *commands, unsigned lon
  * (FUN_0132bee0) */
 int sceGnmSetEsShader(unsigned *commands, unsigned dwords, const unsigned *registers,
                       unsigned modifier);
+/* the same for the compute shader (FUN_0132bd70, the modifier 0) */
+int sceGnmSetCsShaderWithModifier(unsigned *commands, unsigned dwords, const unsigned *registers,
+                                  unsigned modifier);
 }
 
 #endif

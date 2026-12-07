@@ -10,7 +10,7 @@
  * FUN_0045bad0 and the object that gives is pushed; returns 1, else 0. */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
-Object016b9108 *FUN_0045bad0(Component0043c0c0 *soldier); /* derived name */
+Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier); /* derived name */
 
 int FUN_00469830(lua_State *state) /* derived name */
 {

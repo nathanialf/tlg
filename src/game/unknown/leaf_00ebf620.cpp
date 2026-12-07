@@ -36,10 +36,23 @@ struct Rack00ebf6b0 {           /* derived name */
     u8 unknown8[0x248];
 };
 
-/* derived names: the racks of one kind and their count */
+/* derived names: an entry of the racks' table of buss FX names, 0x28 bytes:
+ * the rack it belongs to at +0x8 (FUN_00ec0170) */
+struct RackEntry00ec0170 { /* derived name */
+    u8 unknown0[0x8];
+    u32 rack; /* +0x8 */
+    u8 unknownc[0x1c];
+};
+
+/* derived names: the racks of one kind and their count, and the table of
+ * entries the buss FX names index, each scope's first entry at +0x1c */
 struct Racks00ebf6b0 {   /* derived name */
     Rack00ebf6b0 *racks; /* +0x0 */
     unsigned count;      /* +0x8 */
+    u8 unknownc[0x4];
+    RackEntry00ec0170 *entries; /* +0x10 */
+    u32 entryCount;             /* +0x18 */
+    u32 firstEntries[3];        /* +0x1c: by scope */
 
     /* derived name: every rack destroyed and its memory zeroed */
     void destroy()
@@ -57,9 +70,11 @@ struct Racks00ebf6b0 {   /* derived name */
  * stores at +0x0, +0x3f, +0x70, +0xaf) */
 struct BussFxSlot00ebff80 { /* derived name */
     char name0[0x40];       /* derived name */
-    u32 unknown40[4];       /* +0x40 */
+    const char **rackNames; /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
+    u32 unknown48;          /* +0x48 */
+    u32 rackNameCount;      /* +0x4c */
     u8 unknown50[0x8];
-    int unknown58; /* +0x58 */
+    int unknown58; /* +0x58: set when the scope's variables are kept (FUN_00ec0170) */
     u8 unknown5c[0xc];
     int unknown68;     /* +0x68 */
     int unknown6c;     /* +0x6c */
@@ -86,10 +101,9 @@ struct BussFxSlot00ebff80 { /* derived name */
     {
         name0[0] = 0;
         name0[sizeof(name0) - 1] = 0;
-        unknown40[0] = 0;
-        unknown40[1] = 0;
-        unknown40[2] = 0;
-        unknown40[3] = 0;
+        rackNames = 0;
+        unknown48 = 0;
+        rackNameCount = 0;
         unknown58 = 0;
         unknown68 = 0;
         unknown6c = 0;
@@ -207,7 +221,7 @@ struct ResourceInfo00efc440 { /* derived name */
     u8 unknown54[0x68 - 0x54];
 };
 
-int FUN_00efc440(int id, ResourceInfo00efc440 *info);        /* derived name */
+void FUN_00efc440(int id, ResourceInfo00efc440 *info);       /* derived name */
 int FUN_00ec0c60(int unknown0, u32 patch, const char *name); /* derived name */
 int FUN_00ec0f00(u32 patch, const char *name);               /* derived name */
 
@@ -439,4 +453,167 @@ void FUN_00ebff80(u32 slot) /* derived name */
     if ((D_179efa0 & kTraceBussFx) || D_5a8e0c8 != 0)
         FUN_00ef9ba0(0, kTraceBussFx, __builtin_return_address(1), result, D_15c1acf, D_15c1ab4,
                      slot);
+}
+
+/* derived name: the runtime's tokenizer (leaf_00ec3c00.cpp) */
+const char *FUN_00ed2db0(const char *string, char *token, size_t size, const char *delimiters,
+                         const char *whitespace);
+int FUN_00ec1170(int code, int, int line, const char *format, ...); /* derived name */
+/* derived name: the variable `name` of the scope's buss FX `index` set to `value` */
+int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name,
+                 f32 value);                                           /* derived name */
+void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...); /* derived name */
+void FUN_00ecf7f0(Rack00ebf6b0 *rack, const char *setting);            /* derived name */
+
+extern const char D_15c2248[5];  /* "; \t\n" */
+extern const char D_14b4213[2];  /* "." */
+extern const char D_15c1b73[15]; /* "sndx_finalizer" */
+extern const char D_15c1b82[12]; /* "sndx_premix" */
+extern const char D_15c1b8e[12]; /* "sndx_master" */
+extern const char D_15c1b9a[24]; /* "Invalid rack name (%s)\n" */
+extern const char D_14ccdc0[2];  /* "=" */
+extern const char D_15251ec[1];  /* "" */
+extern const char D_15c2269[6];  /* "%s=%s" */
+extern const char D_15c1b53[32]; /* "Invalid Buss/FX configure (%s)\n" */
+extern const char D_15c1ae4[23]; /* "sceSndxBussFxConfigure" */
+
+/* derived name: the runtime's inline string compare (as leaf_00ec3c00.cpp's) */
+static inline int sndxStrCmp(const char *a, const char *b) /* derived name */
+{
+    while (*a && *a == *b && *b) {
+        ++a;
+        ++b;
+    }
+    return static_cast<u8>(*a) - static_cast<u8>(*b);
+}
+
+/* derived name: the number the text starts with (blanks skipped, a sign, digits and a fraction) */
+static inline f32 sndxParseFloat(const char *text) /* derived name */
+{
+    while (*text == ' ' || *text == '\t')
+        ++text;
+    f32 sign = 1.0f;
+    if (*text == '-') {
+        sign = -1.0f;
+        ++text;
+    } else if (*text == '+') {
+        ++text;
+    }
+    f32 value = 0.0f;
+    for (; *text >= '0' && *text <= '9'; ++text)
+        value = value * 10.0f + (*text - '0');
+    if (*text == '.') {
+        ++text;
+        f32 scale = 0.1f;
+        for (; *text >= '0' && *text <= '9'; ++text) {
+            value += scale * (*text - '0');
+            scale *= 0.1f;
+        }
+    }
+    return sign * value;
+}
+
+/* derived name: sceSndxBussFxConfigure's work under the API lock (-3 when the runtime is not
+ * running, or stopped while it ran). Each setting of the list ("rack.fx.name=value" or
+ * "fx.name=value", the rack sndx_finalizer, sndx_premix or sndx_master) set on its scope's
+ * variable, or on its rack when the scope keeps none or the variable is refused */
+static inline int sndxBussFxConfigureLocked(const char *settings) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (!settings) {
+        done = FUN_00ec1170(-7, 0, 1159, D_15c1b53, settings);
+    } else {
+        D_5a8e170->lock28.lock();
+        Record05a8df90 *record = D_5a8df90;
+        char setting[0x80];
+        for (const char *rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c2248, 0);
+             *rest || setting[0];
+             rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c2248, 0)) {
+            char fx[0x20];
+            const char *p = FUN_00ed2db0(setting, fx, sizeof(fx), D_14b4213, 0);
+            u32 index = 0;
+            u32 scope;
+            u32 last;
+            if (sndxStrCmp(fx, D_15c1b73) == 0) {
+                scope = 2;
+                goto found;
+            }
+            if (sndxStrCmp(fx, D_15c1b82) == 0) {
+                p = FUN_00ed2db0(p, fx, sizeof(fx), D_14b4213, 0);
+                scope = 0;
+                last = 0;
+            } else if (sndxStrCmp(fx, D_15c1b8e) == 0) {
+                p = FUN_00ed2db0(p, fx, sizeof(fx), D_14b4213, 0);
+                scope = 1;
+                last = 1;
+            } else {
+                scope = 0;
+                last = 1;
+            }
+            for (; scope <= last; ++scope) {
+                const BussFxSlot00ebff80 &slot = record->halves[1].slots[scope];
+                for (index = 0; index < slot.rackNameCount; ++index) {
+                    if (sndxStrCmp(slot.rackNames[index], fx) == 0)
+                        goto found;
+                }
+            }
+            {
+                bool ownPatch = false;
+                const int id = D_5a8df90->halves[0].id;
+                if (id != -1) {
+                    ResourceInfo00efc440 info;
+                    FUN_00efc440(id, &info);
+                    ownPatch = info.unknown50 != -1;
+                }
+                if (!ownPatch)
+                    FUN_00ec1170(-7, 0, 1228, D_15c1b9a, fx);
+            }
+            continue;
+        found:
+            char name[0x20];
+            char value[0x20];
+            p = FUN_00ed2db0(p, name, sizeof(name), D_14ccdc0, 0);
+            FUN_00ed2db0(p, value, sizeof(value), D_15251ec, 0);
+            if (record->halves[1].slots[scope].unknown58 &&
+                FUN_00ec1250(&record->halves[1], scope, index, name, sndxParseFloat(value)) >= 0)
+                continue;
+            Racks00ebf6b0 *racks = record->halves[1].racks;
+            if (!racks)
+                continue;
+            const u32 entry = index + racks->firstEntries[scope];
+            if (entry >= racks->entryCount || !racks->entries)
+                continue;
+            const u32 rack = racks->entries[entry].rack;
+            char text[0x40];
+            FUN_00ed2c10(text, sizeof(text), D_15c2269, name, value);
+            FUN_00ecf7f0(&racks->racks[rack], text);
+        }
+        D_5a8e170->lock28.unlock();
+        done = 0;
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxBussFxConfigure (the name it traces): the buss FX settings of the list `settings`
+ * applied, a setting per token of "; \t\n" */
+// NONMATCHING: 1710 bytes for 1726, all but the number's parse equal in the mini with
+// leaf_00ec0830.cpp and leaf_00ef9ba0.cpp (FUN_00ec1170's and the trace's dead arguments go at the
+// link), four compiles. Left in sndxParseFloat: the base loads 10.0 with 0.1 in the blank loop
+// (here hoisted before it), its digit loop has no guard of its own (the preheader jumps to the
+// latch's compare; here a `cmp 9; ja` guard), and the operands of the digit loop's add, the
+// fraction's multiply and add and the sign's multiply are commuted (source order changes nothing)
+void FUN_00ec0170(const char *settings) /* derived name */
+{
+    const int result = sndxBussFxConfigureLocked(settings);
+    if ((D_179efa0 & kTraceBussFx) || D_5a8e0c8 != 0)
+        FUN_00ef9ba0(0, kTraceBussFx, __builtin_return_address(1), result, D_15c1ae4, D_15c4365,
+                     settings);
 }

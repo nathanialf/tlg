@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_component0045b950.h"
+#include "tlg_game_component0043c0c0.h"
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
@@ -32,7 +33,6 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_0043c0c0(Component00503fb0 *component, int code);                  /* derived name */
 
 int FUN_0046a9e0(lua_State *state) /* derived name */
 {
@@ -44,9 +44,9 @@ int FUN_0046a9e0(lua_State *state) /* derived name */
             static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68);
         if (component) {
             if (FUN_0045b950(static_cast<Component0045b950 *>(component)))
-                FUN_0043c0c0(component, 0x58);
+                FUN_0043c0c0(static_cast<Component0043c0c0 *>(component), 0x58);
             else
-                FUN_0043c0c0(component, 0x54);
+                FUN_0043c0c0(static_cast<Component0043c0c0 *>(component), 0x54);
         }
     }
     return 0;

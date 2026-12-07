@@ -63,5 +63,5 @@ void Object016a8fe8::slot3()
     else
         align = 0;
     const TextStyle00205810 style = {colourC | colour10, 1.0f};
-    FUN_00205720(&point20, &style, align, name14.string());
+    FUN_00205720(point20, style, align, name14.string());
 }

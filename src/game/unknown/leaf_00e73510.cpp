@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_hks.h"
 
@@ -95,4 +96,44 @@ int FUN_00e73670(lua_State *state)
         }
     }
     return 0;
+}
+
+/* derived name: the script C function "GetObjName" (FUN_00e77a00's
+ * registration): with exactly one argument, the path of a property
+ * (FUN_00cbc910, no object asked for) of kind 12, a reference to an object:
+ * the object's name is pushed (nil for none), or for an array of them a
+ * table of their names under 1 to the count; nil for anything else.
+ * Returns 1. */
+// NONMATCHING: 576 bytes for 600 (round 1256B, 2 compiles): every block is the base's; the array's
+// loop differs: the base keeps the counter in 32 bits (`lea r12d, [rcx+1]; movsxd rdx, ecx`), shares
+// r12 between it and the result flag and hoists the name table's address into r13 (the guard's
+// rbx reloaded after the loop, 0xe73969); the build widens the counter to 64 bits (IndVarSimplify)
+// and takes the table's address in each pass. Lead: what keeps the counter from being widened.
+int FUN_00e737d0(lua_State *state)
+{
+    if (argumentCount(state) == 1) {
+        const char *path = stringOrNull(state, 1);
+        if (path) {
+            Property00e78f90 property;
+            const void *value = FUN_00cbc910(path, &property, 0);
+            if (value && property.kind == 12) {
+                if (!property.isArray) {
+                    pushString(state,
+                               (*static_cast<Object016b9108 *const *>(value))->name.string());
+                } else {
+                    const Array05943280<Object016b9108 *> *objects =
+                        static_cast<const Array05943280<Object016b9108 *> *>(value);
+                    FUN_00d91880(state, objects->size(), objects->size());
+                    for (int i = 0; i < objects->size(); ++i) {
+                        pushNumber(state, i + 1);
+                        pushString(state, objects->begin()[i]->name.string());
+                        setTable(state);
+                    }
+                }
+                return 1;
+            }
+        }
+    }
+    pushNil(state);
+    return 1;
 }

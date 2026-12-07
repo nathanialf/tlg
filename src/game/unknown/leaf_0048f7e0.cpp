@@ -29,11 +29,10 @@ extern Type00503fb0 *D_58143c8;  /* derived name: the objects' type */
  * after it, 0x48f864): each of
  * its objects of the type D_58143c8 points to gets 1 at +0x28 and 12124187
  * at +0x2c (one 8-byte store, 0x48f8c5) */
-// NONMATCHING: mini (with func_00503fb0.cpp) 318 bytes against 271: the base keeps the key's index
-// in a register across FUN_002a45c0 (`mov r14d, eax`, no reload of [rbp-0x30]) and reads the type
-// at 0x58143c8 once before the loop: both what the module's attribute inference gives when the
-// callee's body is there (as FUN_00cbc5a0's for leaf_0043bdc0.cpp's name). Waits on FUN_002a45c0
-// (639 bytes, not written).
+// NONMATCHING: mini with func_00503fb0.cpp and leaf_002a45c0.cpp (FUN_002a45c0's draft body, round
+// 1253E) 62/80, 271 bytes for 271: the key's index now stays in r14 across the call as the base's;
+// left: the base reads the type at 0x58143c8 once before the loop (`mov rcx, [rip+...]` at
+// 0x48f877), the build reads it in each pass before the walk.
 void FUN_0048f7e0(Object016b85e0 *node) /* derived name */
 {
     Name key(D_1594000, false);

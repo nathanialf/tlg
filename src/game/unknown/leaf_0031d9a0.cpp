@@ -36,9 +36,11 @@ class Path0031d9a0 : public Object016b9108 /* derived name */
 extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
 extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);     /* derived name */
-void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);                /* derived name */
-void FUN_0051afa0(Path0031d9a0 *path, int unknown1, int unknown2, float value); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
+/* returns an int, 0 or 1 (`and ebx, 1` before 0x51b36e); two base callers
+ * read it (0x3ad0eb, 0x3ad496), this one does not */
+int FUN_0051afa0(Path0031d9a0 *path, int unknown1, int unknown2, float value); /* derived name */
 
 int FUN_0031d9a0(lua_State *state) /* derived name */
 {

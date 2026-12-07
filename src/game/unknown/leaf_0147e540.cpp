@@ -9,7 +9,7 @@ extern int D_5ad7934;
 extern int D_5ad7938;
 
 /* derived name: the product of two rotations (leaf_013439c0.cpp) */
-Float4A FUN_013439c0(const Float4A &first, const Float4A &second); /* derived name */
+void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16d7078
  * (config/vtables.derived.base.txt, stored by FUN_0122be10), derived from
@@ -37,6 +37,7 @@ void Object016d7078::slot2()
     const Vec4 &from = entries[D_5ad7934].unknown20;
     Float4A rotation;
     rotation = reinterpret_cast<const Float4A &>(to);
-    const Float4A turn = FUN_013439c0(
-        Float4A(-lane(from, 0), -lane(from, 1), -lane(from, 2), lane(from, 3)), rotation);
+    Float4A turn;
+    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), lane(from, 3));
+    FUN_013439c0(&turn, &inverse, &rotation);
 }

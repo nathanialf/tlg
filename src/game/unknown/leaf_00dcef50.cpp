@@ -3,7 +3,7 @@
 #include "tlg_hks_dump.h"
 
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */
-int FUN_00d9cfb0(lua_State *s, const char *format, ...);
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* derived name: the reference of the value on the stack's top (its count,
  * as a light userdata), null when it has none */

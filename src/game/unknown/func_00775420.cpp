@@ -301,7 +301,8 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             const float angle = unknown70->unknowne0 - unknowne8 * pose->unknown4;
             unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
         } else {
-            const Float4A product = FUN_013439c0(pose->rotationd0, unknown68->rotation);
+            Float4A product;
+            FUN_013439c0(&product, &pose->rotationd0, &unknown68->rotation);
             Float4A turned;
             FUN_01343bb0(&turned, Float4A(reinterpret_cast<const Float4Data &>(VECTOR_Y)),
                          Float4A(-product.x, -product.y, -product.z, product.w));

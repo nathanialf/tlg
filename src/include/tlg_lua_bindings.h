@@ -71,4 +71,56 @@ inline const Float4 &userdataValue(lua_State *state, int argument)
     return static_cast<const LuaVectorUserdata *>(state->base[argument - 1].value.pointer)->value;
 }
 
+extern const char D_151e4ff; /* derived name: the key of the two-lane values' metatable */
+extern const char D_151e500; /* derived name: the key of the vectors' metatable */
+
+/* derived name: Lua's lua_equal by its operands (leaf_00db7700.cpp) */
+int FUN_00db7700(lua_State *s, const HksObject *left, const HksObject *right);
+
+/* derived name: Lua's lua_equal(state, -1, -2): both reached, then equal
+ * (0xe7e09e: both tests made, then the null-made operands) */
+inline int topEqualsBelow(lua_State *state)
+{
+    HksObject *top;
+    HksObject *below;
+    const int topOutside = indexToHksObjectSafe(state, -1, &top);
+    const int belowOutside = indexToHksObjectSafe(state, -2, &below);
+    return topOutside || belowOutside ? 0 : FUN_00db7700(state, top, below);
+}
+
+/* derived name: Lua's lua_rawget(state, LUA_REGISTRYINDEX): the key on the
+ * stack's top replaced by the registry's value at it (FUN_00db7fd0), type
+ * and value by field (as leaf_00c8bc30.cpp's table lookup) */
+inline void getRegistryValue(lua_State *state)
+{
+    const HksObject &registry = state->global->registry;
+    HksObject result = FUN_00db7fd0(state, registry.type, registry.value.pointer, state->top - 1);
+    HksObject *slot = state->top - 1;
+    slot->type = result.type;
+    slot->value = result.value;
+}
+
+/* derived name: the lanes of the vector argument 1 holds, by its metatable:
+ * four for the registry's under 0x151e500, two for its under 0x151e4ff, else
+ * none; the metatable and the value compared popped (the metatable pushed
+ * only when there is one, the two values popped all the same: FUN_00e7df10,
+ * FUN_00e7e230) */
+inline unsigned vectorLaneCount(lua_State *state)
+{
+    getMetatable(state, 1);
+    pushLightUserdata(state, const_cast<char *>(&D_151e500));
+    getRegistryValue(state);
+    unsigned lanes;
+    if (topEqualsBelow(state)) {
+        lanes = 4;
+    } else {
+        pop(state, 1);
+        pushLightUserdata(state, const_cast<char *>(&D_151e4ff));
+        getRegistryValue(state);
+        lanes = topEqualsBelow(state) ? 2 : 0;
+    }
+    pop(state, 2);
+    return lanes;
+}
+
 #endif

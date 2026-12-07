@@ -34,7 +34,8 @@ void FUN_00a18640(Object00a18070 *self, const Name &key, const Name &value); /* 
 // NONMATCHING: single-unit, registers and the Names' indexes: the base keeps both indexes in
 // registers across the two callees (r14, ebx) and tests them 32-bit before the releases, the
 // build reads them back from their slots; FUN_001b3e80's class (the callees' attributes from
-// the module: FUN_00a1c420 is a pushfq draft, FUN_00a18640 not written)
+// the module: FUN_00a1c420 is a pushfq draft, FUN_00a18640 not written). Round 1264D: one
+// nameArgument per Name (FUN_001b3e80's form) gives 396 bytes, 34/113; the shared string 405, 46/113
 int FUN_001b3ac0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 3) {

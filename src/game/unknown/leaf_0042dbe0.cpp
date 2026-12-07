@@ -32,8 +32,8 @@ void FUN_004eafd0(Object0042dbe0 *self) /* derived name */
 {
     FUN_0042dbe0(self);
     if (self->unknown108) {
-        const Position0042dbe0 &at = self->position;
-        FUN_00205720(Position0042dbe0(at.x, at.y + 0.5f, at.z, at.w),
-                     TextStyle0042dbe0(0xc080a0ff, 1.0f), 0, "JumpSpeed: %f", self->jumpSpeed);
+        const Float4 &at = self->position;
+        FUN_00205720(Float4(at.x, at.y + 0.5f, at.z, at.w), TextStyle00205810(0xc080a0ff, 1.0f), 0,
+                     "JumpSpeed: %f", self->jumpSpeed);
     }
 }

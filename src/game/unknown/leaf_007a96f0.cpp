@@ -53,7 +53,8 @@ void FUN_007a96f0(Object007a96f0 *self, const Float4A &rotation, const Vector007
         }
         const Joint007a96f0 &placement = joints->placements[joint];
         Float4A position = offset + FUN_01343bb0(placement.position, rotation);
-        Float4A product = FUN_013439c0(rotation, placement.rotation);
+        Float4A product;
+        FUN_013439c0(&product, &rotation, &placement.rotation);
         FUN_007a7ef0(self, &product, &position);
         FUN_007a86a0(self);
     }

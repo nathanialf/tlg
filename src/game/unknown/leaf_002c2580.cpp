@@ -17,8 +17,7 @@ extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up (leaf_
 // left: the base reads the name of the outer index (`mov esi, [r8+rcx*4]`) in the inner loop's
 // preheader, after its count test, and compares it in a register (`cmp esi, [rbx+0x210]`), where
 // this build reads it at each compare behind the type test (LICM: not guaranteed to execute
-// there); the registers follow. The caller (leaf_00aba610.cpp, a draft) still declares it over
-// its own types.
+// there); the registers follow.
 int FUN_002c2580(Object003319f0 *object, const Array05943280<Name> &names,
                  const Name &name) /* derived name */
 {

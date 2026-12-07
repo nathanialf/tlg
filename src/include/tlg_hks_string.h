@@ -191,6 +191,28 @@ inline void setField(lua_State *s, const char *k)
     s->top -= 2;
 }
 
+/* derived name: setField with a key of a known array (a string of the game
+ * declared by its address), its length the array's size less one, as
+ * strlen of a literal folds to: FUN_00e818f0 calls the push with `mov edx, 1`
+ * after the room test (0xe819a5). The tree's other forms do not give this:
+ * PUSH_KNOWN_STRING (tlg_game_property00e78f90.h) followed by setTable
+ * pushes the key before the value and drops the room test and the swap
+ * (411 bytes against 732); hksi_lua_checkstack, PUSH_KNOWN_STRING,
+ * hksi_lua_insert(-2) and setTable carry the two assertions (866 bytes) */
+template <unsigned long size> inline void setKnownField(lua_State *s, const char (&k)[size])
+{
+    if (s->top + 2 > s->last)
+        FUN_00dbb2e0(&s->callInfos, s, 2);
+    FUN_013aacc0(s, k, size - 1);
+    HksObject *top = s->top;
+    const HksObject key = top[-1];
+    top[-1] = top[-2];
+    top[-2] = key;
+    s->top = top;
+    FUN_00db84e0(s, top - 3, top - 2, top - 1);
+    s->top -= 2;
+}
+
 /* derived name: the value of a table under a key, both passed by value
  * (FUN_00db8210, its body not written; tlg_lua_bindings.h's declaration) */
 HksObject FUN_00db8210(lua_State *state, HksObject table, HksObject key);

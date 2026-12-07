@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 
@@ -9,9 +10,6 @@ extern Name D_57d9b48;
 
 /* derived name: a rotation the class keeps twice (no file defines it yet) */
 extern Float4A D_57d9ae0;
-
-/* the state machine at +0xd8 set to a state (leaf_00ad1c10.cpp's) */
-void FUN_01344a20(void *member, void *value); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16aa8e0 (stored by
  * FUN_004f3ad0 FUN_004f3df0) as slot 26 sees it: its state machine at
@@ -54,8 +52,9 @@ class Object004f4cf0 /* derived name */
     virtual void slot32(float step); /* derived name; not traced */
 
     u8 unknown8[0xd0];
-    u8 machine[0x40]; /* +0xd8 (derived name) */
-    Name state;       /* +0x118 (derived name) */
+    Array05943280<Name> machine; /* +0xd8 (derived name): the states FUN_01344a20 appends to */
+    u8 unknownf0[0x28];
+    Name state; /* +0x118 (derived name) */
     u8 unknown11c[0x164];
     Float4A unknown280; /* +0x280: cleared by slot 26 */
     Float4A unknown290; /* +0x290: set to 0x57d9ae0 by slot 26 */
@@ -69,7 +68,7 @@ class Object004f4cf0 /* derived name */
 void Object004f4cf0::slot26(float step)
 {
     if (state == D_57d9b44)
-        FUN_01344a20(machine, &D_57d9b48);
+        machine.add(D_57d9b48);
     unknown280 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     unknown290 = D_57d9ae0;
     unknown2a0 = D_57d9ae0;

@@ -61,9 +61,12 @@ struct Scale00b1a340 { /* derived name */
 /* derived name: the sprite drawn at its position times the scale, at its
  * texture's size times the scale, the node appended to the current GUI
  * first */
-// NONMATCHING: the empty Name's release after FUN_00c67c10 stays (the base has none: the callee's
-// body in the module makes its const Name & read only, cookbook 3645; FUN_00c67c10 is not
-// written); the rest follows from it (the sizes' products' operand order not yet checked).
+// NONMATCHING: single-unit the empty Name's release after FUN_00c67c10 stays (the base has none:
+// the callee's body in the module makes its const Name & read only, cookbook 3645). In a mini with
+// leaf_00c67c10.cpp and leaf_0139e0d0.cpp (round 1250D) the release is gone: 252 bytes for 253, 31/63
+// by position; left the schedule around both calls (the base reads the texture between the game's
+// pointer and the gui's index before the first call, and the game's pointer before the texture
+// after it; the build the other way round).
 void FUN_00b1a340(Sprite00b1a340 *sprite, const Scale00b1a340 &scale) /* derived name */
 {
     Gui00c67ff0 *gui = D_5938c40->guis[D_5938c40->currentGui];

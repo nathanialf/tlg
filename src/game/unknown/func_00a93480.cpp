@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 
@@ -77,8 +78,10 @@ static Name D_58296a0[] = {Name(D_15a6529, false), Name(D_15a6537, false), Name(
                            Name(D_15a655e, false), Name(D_15a6577, false), Name(D_15a6590, false),
                            Name(D_15a65a9, false), Name(D_15a65c2, false)};
 
-static Name D_5829710[] = {Name(D_15a66e1, false), Name(D_15a66fc, false), Name(D_15a670b, false),
-                           Name(D_15a6726, false)};
+/* pairs: an attack volume's name and its foot's (FUN_00a92c30 indexes the
+ * pair, `lea rax, [rcx+rax*8+4]` at 0xa92cae) */
+static Name D_5829710[][2] = {{Name(D_15a66e1, false), Name(D_15a66fc, false)},
+                              {Name(D_15a670b, false), Name(D_15a6726, false)}};
 
 Name D_5829720;
 
@@ -88,3 +91,69 @@ static Name D_58296d0[] = {Name(D_15cb026, false), Name(D_15a66fc, false), Name(
                            Name(D_15a6751, false)};
 
 static Name D_5829724[] = {Name(D_15cb216, false), Name(D_15ca367, false), Name(D_15cb078, false)};
+
+/* derived names: a soldier excluded from the kick judge's test of one foot:
+ * the soldier's name and the foot's (the second of a pair of D_5829710) */
+struct KickExclusion00a92c30 { /* derived name */
+
+    KickExclusion00a92c30(const Name &soldier_, const Name &foot_) : soldier(soldier_), foot(foot_)
+    {
+    }
+
+    Name soldier; /* +0x0 */
+    Name foot;    /* +0x4 */
+};
+
+/* derived name: the kick judge at +0x908 of the game's world (the script
+ * functions Soldier_ExcludeJudgeKick_Enter and _Leave, FUN_0046fb90 and
+ * FUN_0046fcd0, hand it here); its exclusions under their own lock */
+class KickJudge00a92c30 /* derived name */
+{
+  public:
+    u8 unknown0[0x20];
+    Array01343a80<KickExclusion00a92c30> exclusions; /* +0x20 */
+};
+
+/* derived name: the foot an attack volume of the hand belongs to, from the
+ * pairs of D_5829710 ("JudgeVol_jt_attack_Hand_Rt" to "Rd_FootBase_FR",
+ * "JudgeVol_jt_attack_Hand_Lf" to "Rd_FootBase_FL"); the empty name
+ * D_5829720 for any other */
+static Name footOfVolume(Name volume)
+{
+    for (int i = 0; i < 2; ++i)
+        if (D_5829710[i][0] == volume)
+            return D_5829710[i][1];
+    return D_5829720;
+}
+
+/* derived name: the soldier excluded from the judge's test of the foot the
+ * volume names (enter) or the exclusion taken away again, the last one
+ * equal to it replaced by the list's last; nothing for a volume of no foot */
+// NONMATCHING: 219/314 in common (1243 bytes against 1281); the calls, their order and the
+// table lookup are the base's. Left: pushfq/popfq after both lock cmpxchg of the lock's wait
+// (the pool's wall class); the growth's reallocation looks the block's owner up without the
+// base's null default (`cmp byte [rsi-0x10], 0xa`, tlg_game_block.h's open split); the thread's
+// queue a __tls_get_addr call single-unit; the volume's foot kept in rsi across the releases
+// in the base, the judge in the build.
+void FUN_00a92c30(KickJudge00a92c30 *judge, const Name *soldier, const Name *volume,
+                  bool enter) /* derived name */
+{
+    Name foot = footOfVolume(*volume);
+    if (foot.index == 0)
+        return;
+    Array01343a80<KickExclusion00a92c30> &exclusions = judge->exclusions;
+    exclusions.lock.lock();
+    if (enter) {
+        exclusions.push(KickExclusion00a92c30(*soldier, foot));
+    } else {
+        const int count = exclusions.size();
+        for (s64 i = count; i > 0; --i) {
+            const KickExclusion00a92c30 &exclusion = exclusions.begin()[i - 1];
+            if (exclusion.soldier == *soldier && exclusion.foot == foot) {
+                exclusions.removeSwap(i - 1);
+                break;
+            }
+        }
+    }
+    exclusions.lock.unlock();
+}

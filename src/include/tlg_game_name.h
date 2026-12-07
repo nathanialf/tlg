@@ -217,8 +217,11 @@ struct NamedValueTable /* derived name */
 {
     template <int N>
     explicit NamedValueTable(const NamedValue (&values)[N])
-        : unknown8(0), unknownC(4), count(N), values(values)
+        : unknown8(0), unknownC(4), values(values)
     {
+        /* the count is set after the values pointer: the base's accessors
+         * store +0x18 before +0x10 */
+        count = N;
     }
 
     int unknown8;             /* +0x8 */
@@ -247,8 +250,6 @@ class Object016ce490 : public NamedValueTable /* derived name */
     virtual int find(const char *string) const;
 };
 
-Object016ce490 &FUN_00a64740(); /* derived name */
-
 class Object016ce4d8 : public NamedValueTable /* derived name */
 {
   public:
@@ -267,8 +268,6 @@ class Object016ce4d8 : public NamedValueTable /* derived name */
     virtual int find(const char *string) const;
 };
 
-Object016ce4d8 &FUN_00a65190(); /* derived name */
-
 class Object016ce520 : public NamedValueTable /* derived name */
 {
   public:
@@ -286,8 +285,6 @@ class Object016ce520 : public NamedValueTable /* derived name */
     virtual const char *name(int index, const char *fallback) const;
     virtual int find(const char *string) const;
 };
-
-Object016ce520 &FUN_00a653b0(); /* derived name */
 
 class Object016ce568 : public NamedValueTable /* derived name */
 {
@@ -325,8 +322,6 @@ class Object016ce5b0 : public NamedValueTable /* derived name */
     virtual int find(const char *string) const;
 };
 
-Object016ce5b0 &FUN_00a65650(); /* derived name */
-
 class Object016ce5f8 : public NamedValueTable /* derived name */
 {
   public:
@@ -344,8 +339,6 @@ class Object016ce5f8 : public NamedValueTable /* derived name */
     virtual const char *name(int index, const char *fallback) const;
     virtual int find(const char *string) const;
 };
-
-Object016ce5f8 &FUN_00a657a0(); /* derived name */
 
 class Object016ce640 : public NamedValueTable /* derived name */
 {
@@ -400,7 +393,5 @@ class Object016ce6d0 : public NamedValueTable /* derived name */
     virtual const char *name(int index, const char *fallback) const;
     virtual int find(const char *string) const;
 };
-
-Object016ce6d0 &FUN_00a65bd0(); /* derived name */
 
 #endif
