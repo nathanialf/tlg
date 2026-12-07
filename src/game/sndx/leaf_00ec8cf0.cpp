@@ -6,10 +6,31 @@
 /* derived names: a voice of the runtime (its index in the voice rack at
  * +0x8; the list it is on at +0xa8, the next on that list at +0xb0, as
  * leaf_00ee63b0.cpp reads them) */
-struct SndxVoice00f0b5d0 { /* derived name */
-    u8 unknown0[0x8];
-    u16 index; /* +0x8 */
-    u8 unknowna[0x9e];
+struct VoiceOps00f0b830; /* derived name */
+
+struct SndxVoice00f0b5d0 {   /* derived name */
+    SndxPart00f0b5d0 *owner; /* +0x0: the part that has it, stopped when another takes it */
+    u16 index;               /* +0x8 */
+    u8 unknowna[0x6];
+    const VoiceOps00f0b830 *ops; /* +0x10 */
+    u8 unknown18[0x4];
+    u32 flags;    /* +0x1c: 1 when taken; bit 1 has its function at +0x20 of the ops called */
+    u8 unknown20; /* +0x20 */
+    u8 unknown21; /* +0x21: +0x22 when taken */
+    u8 unknown22; /* +0x22 */
+    u8 unknown23;
+    u16 unknown24; /* +0x24: +0x26 when taken */
+    u16 unknown26; /* +0x26 */
+    u32 unknown28; /* +0x28: +0x2c when taken */
+    u32 unknown2c; /* +0x2c */
+    u32 unknown30; /* +0x30 */
+    u8 unknown34[0x4];
+    float unknown38[4]; /* +0x38 */
+    u8 unknown48[0x50];
+    u32 unknown98; /* +0x98 */
+    u32 unknown9c; /* +0x9c */
+    s32 unknowna0; /* +0xa0: -1 when taken */
+    u8 unknowna4[4];
     u32 slot; /* +0xa8 */
     u8 unknownac[4];
     SndxVoice00f0b5d0 *next; /* +0xb0 */
@@ -19,6 +40,13 @@ struct SndxVoice00f0b5d0 { /* derived name */
 struct VoiceList00ec8cf0 { /* derived name */
     SndxVoice00f0b5d0 *head;
     u8 unknown8[0x90];
+};
+
+/* derived names: what a voice's +0x10 points to: a function at +0x20 called
+ * with the voice and 2 */
+struct VoiceOps00f0b830 { /* derived name */
+    u8 unknown0[0x20];
+    void (*unknown20)(SndxVoice00f0b5d0 *voice, int unknown1); /* +0x20 */
 };
 
 struct Pool00ec8cf0; /* derived name: FUN_00f0ba00's pool of voices */
@@ -57,9 +85,9 @@ struct Player00ec8cf0 { /* derived name */
 /* derived names: the request for a voice (FUN_00f0ba00 fills the rest) */
 struct Request00ec8cf0 { /* derived name */
     Player00ec8cf0 *player;
-    u8 unknown8[0x100];
-    s32 unknown108;             /* +0x108 */
-    const Start00ec8cf0 *start; /* +0x110 */
+    SndxVoice00f0b5d0 *voices[32]; /* +0x8: FUN_00f0ba00's */
+    s32 unknown108;                /* +0x108: the count of voices */
+    const Start00ec8cf0 *start;    /* +0x110 */
 };
 
 /* derived names: the NGS2 parameter of id 0x20000000 */
@@ -70,8 +98,68 @@ struct Ngs2StartParam00ec8cf0 { /* derived name */
 };
 
 int FUN_00f0ba00(Request00ec8cf0 *request, int unknown1, Pool00ec8cf0 *pool,
-                 int last);                  /* derived name; not traced */
-void FUN_00f0b830(Request00ec8cf0 *request); /* derived name; not traced */
+                 int last); /* derived name; not traced */
+
+/* derived name: each voice of a part whose flag's bit 1 is set given its
+ * function at +0x20 with 2 */
+static inline void signalVoices(SndxVoice00f0b5d0 *const *voices, u32 count) /* derived name */
+{
+    for (u32 i = 0; i < count; ++i) {
+        SndxVoice00f0b5d0 *voice = voices[i];
+        if (voice->flags & 2)
+            voice->ops->unknown20(voice, 2);
+    }
+}
+
+/* derived name: a voice taken by the part: the part that had it stopped,
+ * its state set again */
+static inline void takeVoice(SndxVoice00f0b5d0 *voice, SndxPart00f0b5d0 *part) /* derived name */
+{
+    if (voice->owner)
+        FUN_00f0b5d0(voice->owner, 1);
+    voice->owner = part;
+    voice->flags = 1;
+    voice->unknown20 = 0;
+    voice->unknown21 = voice->unknown22;
+    voice->unknown24 = voice->unknown26;
+    voice->unknown28 = voice->unknown2c;
+    voice->unknown30 = 0;
+    voice->unknown98 = 0;
+    voice->unknown9c = 0;
+    voice->unknown38[0] = 0.0f;
+    voice->unknown38[1] = 0.0f;
+    voice->unknown38[2] = 0.0f;
+    voice->unknown38[3] = 0.0f;
+    voice->unknowna0 = -1;
+}
+
+/* derived name: the voices of the request: the voices of the part that had
+ * each one signalled, then each voice of the player's part taken by it */
+// NONMATCHING: 462 bytes against 449, 69/119 (3 compiles): everything up to the player's part is the
+// base's; in the two take loops the base keeps an index counted up from 0 (`mov rbx, [r15 + r12*8]`,
+// `inc r12; cmp r14d, r12d; jne`, the count zero-extended and tested in 64 bits), the build walks a
+// pointer and counts the count down (`add r12, 8; dec r15d`). The index as int or as u8 gives the
+// same or worse: the loop's form, not the index type. A u64 index (round 1305E, for the base's 64-bit
+// guard `test r14, r14`) gives that guard but still the pointer walk with a 64-bit count down: the base's
+// exit test is a truncated compare of a widened index (`cmp r14d, r12d`) that LSR left alone
+void FUN_00f0b830(Request00ec8cf0 *request) /* derived name */
+{
+    Player00ec8cf0 *const player = request->player;
+    for (u32 i = 0; i < static_cast<u32>(request->unknown108); ++i) {
+        SndxPart00f0b5d0 *part = request->voices[i]->owner;
+        if (!part)
+            continue;
+        signalVoices(part->voices, part->state);
+        signalVoices(part->others, part->pending);
+    }
+    SndxPart00f0b5d0 *const part = &player->part;
+    const u32 count = part->state;
+    for (u32 i = 0; i < count; ++i)
+        takeVoice(part->voices[i], part);
+    const u32 others = part->pending;
+    for (u32 i = 0; i < others; ++i)
+        takeVoice(part->others[i], part);
+}
 
 /* derived name: a part started: -1 with no pool, -7 for a start without a
  * count or ids; the part stopped first when it is playing, a voice asked of
@@ -105,7 +193,7 @@ int FUN_00ec8cf0(Player00ec8cf0 *player, const Start00ec8cf0 *start) /* derived 
     FUN_00f0b830(&request);
     Ngs2StartParam00ec8cf0 parameter;
     Ngs2Handle00ecc780 *handle;
-    sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack, player->part.voice->index, &handle);
+    sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack, player->part.voices[0]->index, &handle);
     parameter.header.size = sizeof(parameter);
     parameter.header.next = 0;
     parameter.header.id = 0x20000000;
@@ -116,7 +204,7 @@ int FUN_00ec8cf0(Player00ec8cf0 *player, const Start00ec8cf0 *start) /* derived 
     switch (player->part.state) {
     case 1:
         if (slot < 127) {
-            if (SndxVoice00f0b5d0 *voice = player->part.voice) {
+            if (SndxVoice00f0b5d0 *voice = player->part.voices[0]) {
                 SndxVoice00f0b5d0 **head = &D_5a8dfa0->lists[slot].head;
                 voice->slot = slot;
                 voice->next = *head;

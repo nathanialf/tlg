@@ -2,4 +2,4 @@
 #include "tlg_hk_reflect.h"
 
 /* An empty library: no motion properties, no slots on its signals. */
-hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary() {}
+hknpMotionPropertiesLibrary::hknpMotionPropertiesLibrary(int initialCapacity) {}

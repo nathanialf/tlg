@@ -2,36 +2,10 @@
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_math.h"
 
-/* derived names: the path's walk along its points from the current one
- * (FUN_0051b980: the point moved along, 1 from the tail, the point's index
- * and the direction, returns the length walked, 0 at the end), the turn
- * (FUN_00517010) and the step towards another path (FUN_00521d20, as below
- * with the walk from that path's +0x270) */
-float FUN_0051b980(Object016ab1d8 *path, Float4 *point, int fromTail, int *index, Float4 *direction,
-                   int flag);
-int FUN_00517010(Object016ab1d8 *path, float distance, int flag);
-int FUN_00521d20(Object016ab1d8 *path, Object016ab1d8 *other, int *index, float distance);
-
 /* derived name: value held between low and high, low when it is below */
 template <class T> static inline T clamp(T value, T low, T high)
 {
     return value < low ? low : (value < high ? value : high);
-}
-
-/* derived name: the path walked along its points from the tail by
- * `distance` (as FUN_00521d20 walks it); 0 when the points end first */
-static inline int walkFromTail(Object016ab1d8 *path, float distance)
-{
-    int index = 0;
-    Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4 at = path->point2d0;
-    while (distance > 0.0f) {
-        const float walked = FUN_0051b980(path, &at, 1, &index, &direction, 0);
-        distance -= walked;
-        if (walked == 0.0f)
-            return 0;
-    }
-    return 1;
 }
 
 /* derived names: the path stepped towards the other path's length by at

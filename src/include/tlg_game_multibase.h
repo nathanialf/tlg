@@ -102,6 +102,12 @@ class Object016cc450 /* derived name */
     virtual void FUN_0137ba70(int bits) = 0; /* derived name */
 
   protected:
+    Object016cc450() {}
+
+    /* the creator FUN_009240a0 hands its own object (`mov [r14+0x18], rbx`
+     * and the count raised behind the null test) */
+    explicit Object016cc450(Object016b9108 *owner) : unknown8(owner) {}
+
     Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
 };
 

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_sound00e7d320.h"
 #include "tlg_hks_string.h"
 
 /* derived names: the script C function "SoundGetParams" (FUN_00e7d5a0's
@@ -19,43 +20,7 @@
  * the number slot 27 answers for the first argument's string, 0 without
  * one. "SoundSetVariable" (FUN_00e7d120, lea at 0xe7d9b4) passes the
  * first argument's string and the second's number to slot 24.
- * The classes are not traced. */
-class Sound00e7d320 /* derived name */
-{
-  public:
-    virtual void slot0();                                       /* derived name; not traced */
-    virtual void slot1();                                       /* derived name; not traced */
-    virtual void slot2();                                       /* derived name; not traced */
-    virtual void slot3();                                       /* derived name; not traced */
-    virtual void slot4();                                       /* derived name; not traced */
-    virtual void slot5();                                       /* derived name; not traced */
-    virtual void slot6();                                       /* derived name; not traced */
-    virtual void setCategoryVolume(int category, float volume); /* derived name */
-    virtual float categoryVolume(int category);                 /* derived name */
-    virtual void slot9();                                       /* derived name; not traced */
-    virtual void slot10();                                      /* derived name; not traced */
-    virtual void slot11();                                      /* derived name; not traced */
-    virtual void slot12();                                      /* derived name; not traced */
-    virtual void slot13();                                      /* derived name; not traced */
-    virtual void slot14();                                      /* derived name; not traced */
-    virtual void slot15();                                      /* derived name; not traced */
-    virtual void slot16();                                      /* derived name; not traced */
-    virtual void slot17();                                      /* derived name; not traced */
-    virtual void slot18();                                      /* derived name; not traced */
-    virtual void slot19();                                      /* derived name; not traced */
-    virtual void slot20();                                      /* derived name; not traced */
-    virtual void slot21();                                      /* derived name; not traced */
-    virtual void slot22();                                      /* derived name; not traced */
-    virtual void slot23();                                      /* derived name; not traced */
-    virtual void setVariable(const char *name, float value);    /* derived name */
-    virtual const char *slot25(const char *first, const char *second); /* derived name */
-    virtual void setSlowDisabled(int disabled);                        /* derived name */
-    virtual int soundFxCount(const char *name);                        /* derived name */
-    virtual const char *slot28(const char *first, int second);         /* derived name */
-    virtual void slot29();             /* derived name; not traced */
-    virtual int activeInstanceCount(); /* derived name */
-};
-
+ * The classes are not traced (the sound object: tlg_game_sound00e7d320.h). */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x100];
     Sound00e7d320 *unknown100; /* +0x100 */
@@ -170,25 +135,23 @@ int FUN_00e7d3d0(lua_State *state) /* derived name */
     return 1;
 }
 
-/* derived names: a sound played by its name (FUN_00d62fe0, its body not
- * written) on the sound object, with a second name (the empty one for none)
- * and a volume; the number it answers */
-int FUN_00d62fe0(Sound00e7d320 *sound, const Name *name, const Name *other, float volume);
-
 /* derived name: the script C function "SoundPlay" (FUN_00e7d5a0's
  * registration): the sound the first argument names played (FUN_00d62fe0)
  * with the second argument's name and the third's volume (1 without one),
  * the number it answers pushed; -1 for no name. Returns 1. */
-// NONMATCHING: 581 bytes for 517 (round 1256B, 1 compile): the second name's assignment: the base
-// knows the name it assigns to is still the empty one (only `test r15d, r15d` before the raise, no
-// release of the old index, the index kept in r14 for the end: 0xe7cd3a to 0xe7cd6e); the build
-// reloads it and keeps Name::operator='s whole test and release. Lead: the store of 0 is not
-// forwarded across the argument's calls because &other escapes later at FUN_00d62fe0 on a path
-// those calls do not dominate (MemoryDependence's callCapturesBefore); the base's form keeps it.
+// NONMATCHING: single unit 581 bytes for 517 (round 1256B): the second name's assignment, the store of
+// 0 not forwarded across the argument's calls while FUN_00d62fe0's body is unseen (&other escapes).
+// In a module with leaf_00d62fe0.cpp (round 1297D) 118/131, 517 bytes, the two hashed strings sharing one slot.
+// Round 1302D: the first string a local of the function's scope (alive across the second, so two slots):
+// 116/131, 517 bytes, frame 0x38 as the base; left the slot order: here string2 -0x40, string1 -0x50,
+// name -0x58, other -0x60 (string2 an inlined alloca, spliced to the entry's front); the base has name
+// -0x38, string1 -0x48, other -0x50, string2 -0x60, i.e. allocas in the order name, string1, other, string2
 int FUN_00e7cc70(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
-    Name name = nameArgument(state, 1);
+    HashedString string;
+    FUN_00e81bd0(&string, state, 1);
+    Name name(string);
     if (name.index != 0) {
         Name other;
         float volume = 1.0f;

@@ -1,42 +1,29 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016cf9f8.h"
 
-/* derived names: slot 8 of the vtable at 0x16cfb98 (its pointer at 0x16cfbe8):
- * when the int at +0x60 is nonzero, dispatches on the unsigned int at +0x94
- * (0 to 3; any other value does nothing) to FUN_00b425b0, FUN_00b427d0,
- * FUN_00b429f0 or FUN_00b42c10, a tail call with the object, the float argument
- * and that argument times 30 (frames at 30 per second). The callees' other
- * parameters are not traced. Class and method unknown. */
-struct Object0139a080 /* derived name */
+/* derived names: slot 8 of the vtable at 0x16cfb98 (its pointer at 0x16cfbe8),
+ * the override of the one slot of the base at +0x48 (its thunk 0x1397eb0 holds
+ * this body inlined): while the object is active, one step of its bodies by
+ * the kind at +0x94 (0 to 3; any other value does nothing: FUN_00b425b0,
+ * FUN_00b427d0, FUN_00b429f0 or FUN_00b42c10), a tail call with the time and the time
+ * in frames at 30 per second. */
+void Object016cfb98::simulate(float dt)
 {
-    u8 unknown0[0x60];
-    int unknown60; /* +0x60 */
-    u8 unknown64[0x30];
-    unsigned unknown94; /* +0x94: the mode */
-};
-
-void FUN_00b425b0(Object0139a080 *self, float time, float frames); /* derived name */
-void FUN_00b427d0(Object0139a080 *self, float time, float frames); /* derived name */
-void FUN_00b429f0(Object0139a080 *self, float time, float frames); /* derived name */
-void FUN_00b42c10(Object0139a080 *self, float time, float frames); /* derived name */
-
-void FUN_0139a080(Object0139a080 *self, float time) /* derived name */
-{
-    if (!self->unknown60)
+    if (!active)
         return;
-    float frames = time * 30.0f;
-    switch (self->unknown94) {
+    float frames = dt * 30.0f;
+    switch (kind) {
     case 0:
-        FUN_00b425b0(self, time, frames);
+        step<0>(dt, frames);
         break;
     case 1:
-        FUN_00b427d0(self, time, frames);
+        step<1>(dt, frames);
         break;
     case 2:
-        FUN_00b429f0(self, time, frames);
+        step<2>(dt, frames);
         break;
     case 3:
-        FUN_00b42c10(self, time, frames);
+        step<3>(dt, frames);
         break;
     }
 }

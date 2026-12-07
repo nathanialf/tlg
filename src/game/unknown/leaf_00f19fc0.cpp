@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_memory.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndxs_file.h"
@@ -14,7 +15,36 @@ struct Request00f19fc0 { /* derived name */
     u64 size; /* +0x38 */
 };
 
-int FUN_00f19dd0(u32 handle); /* derived name */
+/* derived name: the file of `handle` closed: -9 when the handle names no open file, -7 when it
+ * is closing already; else marked closing, its event set until its other users have left, the
+ * event deleted and cleared, the file no longer open and put first on the free files' list */
+// NONMATCHING: 545 bytes against 495 (2 compiles): everything up to the event's clearing is the
+// base's; the base keeps the free list's lock loop unrotated (one `lock cmpxchg`, entered by a jump,
+// the count of tries raised at the loop's top), the build rotates it (a second exchange before the
+// loop), which costs a register (r13) and the list's stores take other bases: the class of
+// FUN_00ee7a90 (leaf_00ee7a90.cpp), a global lock word
+int FUN_00f19dd0(u32 handle) /* derived name */
+{
+    SndxsFile00f199e0 *file = FUN_00f199e0(handle, 0);
+    if (!file)
+        return -9;
+    const bool closing = file->markClosing();
+    file->release();
+    if (!closing)
+        return -7;
+    while (file->currentUsers() & 0x7fffffff) {
+        sceKernelSetEventFlag(file->event, 1);
+        sceKernelUsleep(1000);
+    }
+    sceKernelDeleteEventFlag(file->event);
+    clearMemory(&file->event, sizeof(file->event));
+    file->open = 0;
+    sndxSpinLock(&D_5ace4a0);
+    file->link.remove();
+    file->link.insertAfter(&D_5ace4c0);
+    sndxSpinUnlock(&D_5ace4a0);
+    return 0;
+}
 
 /* derived name: a request of `file` ended with `result`: the file held for the time, one
  * request less, a failure's code kept, a read's bytes moved from pending to done, the file's

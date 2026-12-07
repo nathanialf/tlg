@@ -13431,8 +13431,11 @@ struct hknpMotionPropertiesFreeListArrayOperations {
  * type info's finish callback 0x38c10 and called by the reflection
  * initializer at 0x38cc0; the signals start empty. */
 struct hknpMotionPropertiesLibrary : public hkReferencedObject {
-    /* 0x36d90: no entries, the signals empty. */
-    hknpMotionPropertiesLibrary();
+    /* 0x36d90: no entries, the signals empty. Both callers (the world's
+     * constructor at 0x49237, FUN_00ea4f80 at 0xea5066) pass 16 in esi,
+     * as they do for hknpMaterialLibrary's initial capacity; the body
+     * does not read it. */
+    hknpMotionPropertiesLibrary(int initialCapacity);
 
     hknpMotionPropertiesLibrary(hkFinishLoadedObjectFlag flag);
 

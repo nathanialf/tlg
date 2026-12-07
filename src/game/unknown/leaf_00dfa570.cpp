@@ -28,8 +28,9 @@ struct Image00dfa570 { /* derived name */
 extern const u32 D_179ec90[16];
 
 /* derived name: the image an asset with none points at; its size is the
- * renderer's default texture's once an asset falls back to it */
-static Image00dfa570 D_57ac878 = {D_179ec90, 0x40, 0x10, 4, 4};
+ * renderer's default texture's once an asset falls back to it; also the
+ * level FUN_00e981c0 (leaf_00e980d0.cpp) compares before freeing */
+Image00dfa570 D_57ac878 = {D_179ec90, 0x40, 0x10, 4, 4};
 
 /* derived names: the renderer (the object at 0x5835fb0): its default
  * texture at +0x87a0 */

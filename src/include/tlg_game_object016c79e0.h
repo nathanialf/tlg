@@ -45,7 +45,8 @@ class Object016c79e0 : public Object016b85e0 /* derived name */
     AtomicRef0045c470<Made00925490> made268;                          /* +0x268 */
     Name name270;      /* +0x270: the key of the registry's list the node is in */
     unsigned flags274; /* +0x274 */
-    u8 unknown278[0x8];
+    unsigned flags278; /* +0x278: bit 0 tested by FUN_0092ac70 */
+    u8 unknown27c[0x4];
     int unknown280; /* +0x280: bit 0 tested by slot 20 */
     int unknown284; /* +0x284: cleared first by the destructor */
     int unknown288; /* +0x288 */
@@ -64,7 +65,8 @@ class Object016c79e0 : public Object016b85e0 /* derived name */
     AtomicRef0045c470<Object016b9108> reference308; /* +0x308 */
     AtomicRef0045c470<Object016b9108> reference310; /* +0x310 */
     Object0134f620 references318;                   /* +0x318 */
-    u8 unknown330[0x8];
+    u8 unknown330[0x4];
+    int unknown334;                                 /* +0x334: tested by FUN_0092ac70 */
     AtomicRef0045c470<Object016b9108> reference338; /* +0x338 */
     u8 unknown340[0x154];
     int unknown494; /* +0x494: 1 once slot 27 has run */

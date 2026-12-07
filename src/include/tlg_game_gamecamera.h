@@ -31,8 +31,15 @@ class Item016abfe8_21a8 : public Object016b9108 /* derived name */
 {
 };
 
+/* derived names: a notice: its name at +0x13c, its state at +0x144 (set to
+ * 2 by FUN_00655080 for the current notice not yet shown) */
 class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 {
+  public:
+    u8 unknown24[0x118];
+    Name name13c; /* +0x13c */
+    u8 unknown140[0x4];
+    int state144; /* +0x144 */
 };
 
 /* derived names: two vectors cleared and 1 after them, 0x30 bytes: two of

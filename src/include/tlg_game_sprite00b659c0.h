@@ -142,7 +142,10 @@ struct Sprite00b659c0 : Transform0139c660 { /* derived name */
      * (leaf_00b65b10.cpp) */
     void play(int which, float playRate, bool loop); /* derived name */
 
-    u8 unknown68[0x50];
+    /* +0x68: the rows a point of the sprite is placed by (FUN_0139c970:
+     * x times the first row plus y times the second plus the third) */
+    Matrix0139c660 placement; /* derived name */
+    u8 unknown8c[0x2c];
     float left;   /* +0xb8 */
     float top;    /* +0xbc */
     float right;  /* +0xc0 */

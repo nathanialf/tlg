@@ -9,18 +9,32 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_multibase.h"
 
-/* The primary base: slots 0 to 2 of 0x16cc6c0 (the destructors, 0x69a0);
- * 0x10 bytes (the base after it at +0x10), its field not traced; an empty
- * destructor (0x137be20 stores no vptr of its own at
- * +0x0 after its members'). */
-class Base016cc6c0_0 /* derived name */
+/* The primary base, the class whose vtable is at 0x16cccc0
+ * (config/vtables.derived.base.txt; its slots 0 to 2 the empty complete
+ * destructor 0x1af750, the deleting one, 0x69a0): 0x10 bytes (the base
+ * after it at +0x10), an int at +0x8 the creators clear (FUN_009240a0: `mov
+ * dword [r14+8], 0` after this vptr); an empty destructor (0x137be20 stores
+ * no vptr of its own at +0x0 after its members'). */
+class Object016cccc0 /* derived name */
 {
   public:
-    virtual ~Base016cc6c0_0() {}
+    Object016cccc0() : unknown8(0) {}
+
+    virtual ~Object016cccc0() {}
 
     virtual void slot2(); /* derived name; 0x69a0, not traced */
 
-    u8 unknown8[0x8];
+    int unknown8; /* +0x8 */
+    u8 padding0c[0x4];
+};
+
+/* derived names: what a creator hands the new object beside its owner
+ * (FUN_009240a0's second argument): a counted object for +0x20, read when
+ * that member is made (after the bases' vptrs: `mov rax, [r15]` at
+ * 0x924108), and an object for a derived class */
+struct Request016cc6c0 {    /* derived name */
+    Counted00c14bc0 *held;  /* +0x0 */
+    Object016b9108 *target; /* +0x8 */
 };
 
 /* 0x28 bytes: the base at +0x10 is Object016cc450 (its vptr 0x16cc460
@@ -28,10 +42,17 @@ class Base016cc6c0_0 /* derived name */
  * counted reference at +0x20. Its destructor is 0x137be20 (its row named for
  * it, D15); slot 0 of the vtable (0x137bf60) runs it as a tail call. */
 class Object016cc6c0 /* derived name */
-    : public Base016cc6c0_0,
+    : public Object016cccc0,
       public Object016cc450
 {
   public:
+    /* the creators' order (FUN_009240a0): the bases, then the reference
+     * at +0x20 */
+    Object016cc6c0(Object016b9108 *owner, const Request016cc6c0 &request)
+        : Object016cc450(owner), unknown20(request.held)
+    {
+    }
+
     virtual ~Object016cc6c0();
 
   protected:
@@ -61,12 +82,20 @@ class Object016cc938 /* derived name */
       public Base016cc938_28
 {
   public:
+    Object016cc938(Object016b9108 *owner, const Request016cc6c0 &request)
+        : Object016cc6c0(owner, request)
+    {
+    }
+
     virtual ~Object016cc938();
     virtual void slot3() = 0; /* derived name; not traced */
 
-  private:
+  protected:
     u8 unknown30[0x8];
-    Ref00503fb0<Object016b9108> unknown38; /* +0x38 */
+    /* +0x38: set by compare-and-swap by the creator FUN_009240a0 (after
+     * the vptrs of the class it makes), cleared and released by the
+     * destructor */
+    AtomicRef0045c470<Object016b9108> unknown38;
 };
 
 /* The bases at +0x28 and +0x30 of the class at 0x16cd290: one slot each,

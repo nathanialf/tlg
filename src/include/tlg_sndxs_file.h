@@ -8,6 +8,33 @@
 #include "tlg_sndx_lock.h"
 #include "tlg_types.h"
 
+/* derived names: a link of the files' lists: the next and previous links */
+struct SndxsFileLink {   /* derived name */
+    SndxsFileLink *next; /* +0x0 */
+    SndxsFileLink *prev; /* +0x8 */
+
+    /* taken out of its list, left linked to itself */
+    void remove() /* derived name */
+    {
+        SndxsFileLink *following = next;
+        if (following != this) {
+            following->prev = prev;
+            prev->next = following;
+            prev = this;
+            next = this;
+        }
+    }
+
+    /* put first in the list of `head` */
+    void insertAfter(SndxsFileLink *head) /* derived name */
+    {
+        next = head->next;
+        prev = head;
+        next->prev = this;
+        prev->next = this;
+    }
+};
+
 /* derived names: an open sound file: 0x4d0 bytes, its handle first, a count of users at +0xc
  * whose top bit marks it closing, and a byte at +0x448 set while it is open */
 struct SndxsFile00f199e0 { /* derived name */
@@ -15,8 +42,9 @@ struct SndxsFile00f199e0 { /* derived name */
      * the value is read once into a register after the place is taken (0xf19a79) */
     volatile u32 handle;
     u8 unknown4[0x8];
-    s32 users; /* +0xc */
-    u8 unknown10[0x18];
+    s32 users;          /* +0xc */
+    SndxsFileLink link; /* +0x10: on the free files' list once closed (FUN_00f19dd0) */
+    u8 unknown20[0x8];
     s32 lock; /* +0x28: a spin lock over the byte counts at +0x4a0 */
     u8 unknown2c[0x41c];
     u8 open; /* +0x448 */
@@ -44,6 +72,31 @@ struct SndxsFile00f199e0 { /* derived name */
             if (count < 0)
                 return false;
             next = current + 1;
+        } while (sndxCompareAndSwap(&users, current, next) != current);
+        return true;
+    }
+
+    /* the count of users as it is now: read again each time, the program waiting on the other
+     * threads to lower it (0xf19eb4) */
+    s32 currentUsers() const /* derived name */
+    {
+        /* volatile: other threads change the count while the closer waits on it */
+        return *static_cast<const volatile s32 *>(&users);
+    }
+
+    /* the closing bit set, unless it was already (the count negative) */
+    bool markClosing() /* derived name */
+    {
+        /* volatile: the count other threads change, as read (tlg_sndx_lock.h) */
+        volatile s32 current;
+        /* volatile: the value to exchange it for (tlg_sndx_lock.h) */
+        volatile s32 next;
+        do {
+            const s32 count = users;
+            current = count;
+            if (count < 0)
+                return false;
+            next = current | 0x80000000;
         } while (sndxCompareAndSwap(&users, current, next) != current);
         return true;
     }
@@ -84,6 +137,10 @@ struct SndxsFiles05ace490 { /* derived name */
 };
 
 extern SndxsFiles05ace490 D_5ace490; /* derived name */
+
+/* derived names: the lock word over the free files' list, and the list */
+extern s32 D_5ace4a0;           /* derived name */
+extern SndxsFileLink D_5ace4c0; /* derived name */
 
 SndxsFile00f199e0 *FUN_00f199e0(u32 handle, const char *function); /* derived name */
 

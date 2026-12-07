@@ -108,7 +108,7 @@ class ObjectsByType008192d0 /* derived name */
 };
 
 /* derived names: the primary base: slots 0 to 2 of 0x16ae890 (the
- * destructors, 0x69a0, as Base016cc6c0_0's in tlg_game_object016cc6c0.h),
+ * destructors, 0x69a0, as Object016cccc0's in tlg_game_object016cc6c0.h),
  * its int at +0x8 zeroed before the derived class's vptr is stored (the
  * creator: `mov dword [rbx+8], 0` first); an empty destructor (0x8192d0
  * stores no vptr of its own after its members') */

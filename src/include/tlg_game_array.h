@@ -97,6 +97,25 @@ template <class T> class Array05943280 /* derived name */
         data[0] = value;
     }
 
+    /* the same with the first slot, raw after the move, copy-constructed
+     * (FUN_002db5f0, 0x2db5f0: the record's copy constructor's lane-by-lane
+     * form after the memmove, where pushFront's assignment of a trivially
+     * assigned record is one memcpy; the scalar users, FUN_006e0240 and
+     * FUN_00c14a80, read the value in pushFront's order) */
+    void pushFrontConstructed(const T &value) /* derived name */
+    {
+        if (count == 0) {
+            push(value);
+            return;
+        }
+        const unsigned size = count * unsigned(sizeof(T));
+        ++count;
+        if (count > capacity)
+            grow(count);
+        memmove(&data[1], &data[0], size);
+        new (&data[0]) T(value);
+    }
+
     /* the count raised and the block grown when it is full, the new last
      * slot returned unconstructed for the caller's placement new (0x8e848a
      * to 0x8e8578: `lea eax, [rbx+1]; mov [r12+0xa0], eax; cmp eax,

@@ -46,23 +46,40 @@ class Array01368c90 /* derived name */
     u32 allocator;        /* +0x10 */
 };
 
+/* derived names: a cell of the grid below: a block it owns at +0x0 (the
+ * rest not traced) */
+struct Cell0021f190 /* derived name */
+{
+    OwnedBlock05943280 block; /* +0x0 */
+};
+
 /* derived names: a member whose destructor is out of line (0x21e350, its
  * row named for it, D15; six callers; leaf_0021e350.cpp): it empties
  * itself (FUN_0021f190), then empties its array at +0x8 and gives the block
  * back (clear(), then the array's destructor). 0x60 bytes are its room in
- * both classes. FUN_0021f190 tests the pointer at +0x0 and walks a grid of
- * blocks at +0x20 whose three sizes are at +0x50, +0x54 and +0x58. */
+ * both classes. */
 class Object0021e350 /* derived name */
 {
   public:
     ~Object0021e350();
 
+    /* derived name: the grid emptied (leaf_0021f190.cpp): each cell
+     * destroyed and its block given back, then the grid's; with a heap at
+     * +0x0 both go to the heap that owns them, else the cells are deleted
+     * and the grid released */
+    void FUN_0021f190();
+
   private:
-    void *unknown0; /* +0x0 */
+    void *heap0; /* +0x0: the cells' heap, when they come from one (tested only) */
     /* +0x8: elements of 16 bytes aligned to 16 (the reallocation's
      * alignment, `mov ecx, 0x10` at 0x21e395); not traced */
     Array05943280<Float4A> unknown8;
-    u8 unknown20[0x40];
+    Cell0021f190 **cells; /* +0x20: sizeX * sizeY * sizeZ of them */
+    u8 unknown28[0x28];
+    u32 sizeX; /* +0x50 */
+    u32 sizeY; /* +0x54 */
+    u32 sizeZ; /* +0x58 */
+    u8 unknown5c[0x4];
 };
 
 #endif

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hk_reflect.h"
+#include "tlg_lib_unknown.h"
 #include "tlg_game_name.h"
 #include "tlg_game_referenced.h"
 
@@ -65,6 +66,16 @@ class Object016ca040 : public hknpExternMeshShape /* derived name */
 {
   public:
     virtual ~Object016ca040();
+
+    /* the reference-counted classes' delete: FUN_00eb2aa0, slot 1, frees at
+     * the recorded size or 0x80 */
+    // NONMATCHING: FUN_00eb2aa0 (75 bytes as the base's, 12/22): leaf_013cca40.cpp's list-ilp
+    // order: the base keeps only rbx across the thread-local's call and reads the size after it;
+    // the build keeps r14 and rbx.
+    static void operator delete(void *object, unsigned long numBytes)
+    {
+        freeReferencedObject(object, numBytes);
+    }
 
   private:
     Referenced00eaaec0 *reference70; /* +0x70: released by the destructor, with no null test */

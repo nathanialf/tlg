@@ -17,7 +17,10 @@ struct Thread05a8e0f8 {
 
     pthread_t thread; /* +0x0 */
     u8 unknown8[0x38];
-    u8 quit;      /* +0x40 */
+    /* +0x40. volatile: the thread polls it while another thread sets it to
+     * stop it (the shutdowns' first store of it stays before the flag's
+     * read, 0xec610d) */
+    volatile u8 quit;
     bool running; /* +0x41 */
     u8 unknown42[0x6];
     Thread05a8e0f8 *next; /* +0x48 */

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00b40050.h"
 
 /* derived names: the complete destructor of a class derived from the one
  * whose destructor is 0xb42e30, its own body empty, so the base destructor
@@ -9,14 +10,8 @@
  * listed), slot 1 (0x139b3b0) the deleting destructor calling 0xb42e30 before
  * operator delete. One body for the 6 vtables. The class form: Object0139b3a0
  * derives from Object00b42e30, whose destructor is the one at 0xb42e30 (its
- * row named for it, D15), and its own destructor is defined empty out of
+ * row named for it, D15; tlg_game_object00b40050.h), and its own destructor is defined empty out of
  * line. */
-class Object00b42e30 /* derived name */
-{
-  public:
-    virtual ~Object00b42e30();
-};
-
 class Object0139b3a0 : public Object00b42e30 /* derived name */
 {
   public:

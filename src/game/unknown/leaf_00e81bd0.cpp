@@ -21,8 +21,8 @@ void FUN_00e81bd0(HashedString *string, lua_State *state, int argument)
         case 3: {
             char text[256];
             const size_t size = FUN_00d95b60(text, sizeof(text), "%0.8g", value->value.number);
-            found = static_cast<HksString *>(FUN_00dd06f0(&state->global->strings, state, 0, text,
-                                                          size, hashString(text, size)));
+            found =
+                FUN_00dd06f0(&state->global->strings, state, 0, text, size, hashString(text, size));
             value->value.pointer = found;
             value->type = 4;
             break;

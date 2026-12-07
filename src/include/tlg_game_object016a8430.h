@@ -33,7 +33,7 @@ class Part00331f60 : public Counted00c14bc0 /* derived name */
  * copies its word at +0x8 to a path's +0x33c */
 struct Record0031de50 { /* derived name */
     u8 unknown0[0x8];
-    u32 unknown8; /* +0x8 */
+    float unknown8; /* +0x8: a float: copied with no conversion to the path's float at +0x33c */
 };
 
 /* derived names: a counted object: FUN_0031de50 copies the condor's

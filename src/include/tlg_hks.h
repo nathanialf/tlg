@@ -305,10 +305,11 @@ struct HksString {
     }
 };
 
-/* derived name: a string made in the VM's table of strings (FUN_00dd06f0,
- * its body not written), found there when it is in it already */
-void *FUN_00dd06f0(HksGlobal::HksStringTable *strings, lua_State *state, int unknown,
-                   const char *text, size_t length, u32 hash);
+/* derived name: the string of a text in the VM's table of strings
+ * (FUN_00dd06f0, leaf_00dd06f0.cpp): found there when it is in it already,
+ * else the string given (made from the text when null) put in */
+HksString *FUN_00dd06f0(HksGlobal::HksStringTable *strings, lua_State *state, HksString *made,
+                        const char *text, size_t length, u32 hash);
 
 /* A table and a structure as FUN_00db84e0 reads them: the metatable each
  * must lack for a raw store (+0x10 of a table, +0x20 of a structure; the

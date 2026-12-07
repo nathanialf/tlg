@@ -4,6 +4,7 @@
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c79e0.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
 
 /* derived names: the component at +0x258 of the class below, as its slots
@@ -14,7 +15,7 @@ class Member009250f0 : public Object01343880 /* derived name */
 {
   public:
     virtual void slot9();           /* derived name; not traced */
-    virtual void slot10();          /* derived name; not traced */
+    virtual int slot10();           /* derived name; not traced */
     virtual void slot11();          /* derived name; not traced */
     virtual void slot12();          /* derived name; not traced */
     virtual void slot13();          /* derived name; not traced */
@@ -27,7 +28,7 @@ class Member009250f0 : public Object01343880 /* derived name */
     virtual void slot20();          /* derived name; not traced */
     virtual void slot21();          /* derived name; not traced */
     virtual void slot22();          /* derived name; not traced */
-    virtual void slot23();          /* derived name; not traced */
+    virtual int slot23();           /* derived name; not traced */
     virtual void slot24();          /* derived name; not traced */
     virtual void slot25(int value); /* derived name; not traced */
     virtual unsigned slot26();      /* derived name; bits, not traced */
@@ -49,6 +50,9 @@ class Source00925490 : public Object016b9108 /* derived name */
     virtual void slot9();                                       /* derived name; not traced */
     virtual bool slot10();                                      /* derived name; not traced */
     virtual Member009250f0 *slot11(class Object016b0d90 *node); /* derived name; not traced */
+
+    u8 unknown24[0x44];
+    int unknown68; /* +0x68: clears bit 4 of the node's +0x24 when set (FUN_0092ac70) */
 };
 
 /* derived names: the object made for +0x268 (FUN_00925490): flag 1 set at
@@ -68,7 +72,6 @@ extern Type00503fb0 *D_598a008;       /* derived name */
 class Object016b0d90;
 void FUN_0092ae10(Object016b0d90 *self); /* derived name */
 void FUN_0092c480(Object016b0d90 *self); /* derived name */
-int FUN_0092ac70(Object016b0d90 *self);  /* derived name */
 void FUN_0092bdf0(Object016b0d90 *self); /* derived name */
 
 /* derived names: the three names posted to the dispatcher of the record at
@@ -114,6 +117,12 @@ class Object016b0d90 : public Object016c79e0 /* derived name */
     virtual void slot25();          /* derived name; FUN_009253a0 */
     virtual void slot26();          /* FUN_009253e0 */
     virtual int slot27();           /* FUN_00925490 */
+
+    int FUN_0092ac70(); /* derived name */
+
+  private:
+    u8 unknown4a4[0x1c];
+    int unknown4c0; /* +0x4c0: 1 while FUN_0092ac70 sets neither flag of the registry */
 };
 
 /* derived names: slot 20 of the vtable at 0x16b0d90: after FUN_0092ae10 and
@@ -125,7 +134,7 @@ void Object016b0d90::slot20()
 {
     FUN_0092ae10(this);
     FUN_0092c480(this);
-    if (FUN_0092ac70(this) && (flags274 & 1) && unknown288) {
+    if (FUN_0092ac70() && (flags274 & 1) && unknown288) {
         unknown284 = unknown288;
         flags274 = (flags274 & 0xf0000000) | 3;
         FUN_0092bdf0(this);
@@ -226,5 +235,53 @@ int Object016b0d90::slot27()
     unknown258.set(source260.get()->slot11(this));
     flags274 = (flags274 & 0xf0000000) | 1;
     unknown494 = 1;
+    return 1;
+}
+
+/* derived names: the registry at +0xa8 of the object at 0x57c9390, as far
+ * as FUN_0092ac70 sets its two flags */
+struct Member057c9390_a8 { /* derived name */
+    u8 unknown0[0x21b0];
+    int unknown21b0; /* +0x21b0 */
+    int unknown21b4; /* +0x21b4 */
+};
+
+struct Object057c9390 { /* derived name: the object, seen from here */
+    u8 unknown0[0xa8];
+    Member057c9390_a8 *unknowna8; /* +0xa8 */
+};
+
+extern Object057c9390 *D_57c9390;
+
+/* derived names: called by slot 20: the node at +0x258 attached to this one
+ * (slot 5, under the world's write lock) when it is not this one's already;
+ * then, with a parent, the value at +0x288 and the node's slot 10 saying so,
+ * bit 4 of +0x24 follows the source's +0x68 (cleared when set), +0x4c0 is
+ * set unless +0x334 or bit 0 of +0x278 sets the registry's first flag, and
+ * the node's slot 23 may set its second (+0x4c0 cleared again); returns 1
+ * past the slot 10 test, else 0 */
+int Object016b0d90::FUN_0092ac70()
+{
+    Member009250f0 *node = unknown258.get();
+    if (node->unknown28 != this) {
+        D_5938c40->world->lockWrite();
+        addChild(node);
+        D_5938c40->world->unlockWrite();
+    }
+    if (!parent || !unknown288 || !unknown258.get()->slot10())
+        return 0;
+    if (source260.get()->unknown68)
+        unknown24 &= ~0x10;
+    else
+        unknown24 |= 0x10;
+    unknown4c0 = 1;
+    if (unknown334 || (flags278 & 1)) {
+        D_57c9390->unknowna8->unknown21b0 = 1;
+        unknown4c0 = 0;
+    }
+    if (unknown258.get()->slot23()) {
+        D_57c9390->unknowna8->unknown21b4 = 1;
+        unknown4c0 = 0;
+    }
     return 1;
 }

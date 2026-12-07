@@ -14,6 +14,8 @@
 #include "tlg_libc.h"
 #include "tlg_game_ranges013989c0.h"
 
+class Counted00c14bc0;
+
 /* One of the 64-byte records the object at +0x20 keeps: the index lists of
  * its variants, the one at the holder's +0x10 chosen (FUN_01399e90: `lea
  * r8, [rcx+rcx*2]; mov ecx, [rdi+r8*8+8]`); how many and the rest not
@@ -79,7 +81,12 @@ struct Entry0137c090 /* derived name */
     u8 unknown2ec[4];
     Vec4 unknown2f0; /* +0x2f0 */
     float unknown300;
-    u8 unknown304[0x5c];
+    u8 unknown304[0x20];
+    /* +0x324: scales the acceleration of the body of the same index
+     * (FUN_00b420f0 and its copies: `imul rax, rax, 0x360; vmulss
+     * 0x324(%r15,%rax)`) */
+    float accelerationScale;
+    u8 unknown328[0x38];
 };
 
 /* The object at +0x18 of the records. */
@@ -187,7 +194,10 @@ class Base016cf9f8_40 /* derived name */
 class Base016cf9f8_48 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01398040, not traced */
+    /* Overridden by slot 8 of the primary vtables of Object016cf9f8 and
+     * Object016cfb98 (FUN_013999c0, FUN_0139a080), whose thunks 0x1398040
+     * and 0x1397eb0 hold the bodies inlined. */
+    virtual void simulate(float dt); /* derived name */
 };
 
 class Base016cf9f8_50 /* derived name */
@@ -227,16 +237,31 @@ class Object016cf9f8 /* derived name */
     void FUN_01398150(Output016cf9f8 *output, int, int record);
     /* Slot 16 of the primary vtable (its pointer at 0x16cfa88). */
     void FUN_013981d0(float *buffer, int, int record);
+    /* Slot 8 of the primary vtable (its pointer at 0x16cfa48). */
+    void simulate(float dt); /* derived name */
+    /* One step of the bodies of one point by the kind at +0x94
+     * (FUN_00b420f0, FUN_00b42220, FUN_00b42350, FUN_00b42480). */
+    template <int Kind> void step(float dt, float steps); /* derived name */
     /* Slot 14 of the primary vtable (its pointer at 0x16cfa78). */
     void scatter(); /* derived name */
 
   private:
-    u8 unknown60[4];
+    int active;      /* +0x60: simulate does nothing while it is zero */
     unsigned offset; /* +0x64: where the records FUN_013981d0 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */
-    u8 unknown6c[0x48];
-    Range013989c0 first;  /* +0xb4: the range of the entries' first point (FUN_01399c60) */
-    Range013989c0 second; /* +0xc4: the range of their second point */
+    u8 unknown6c[0x28];
+    unsigned kind; /* +0x94: which copy of step simulate calls (0 to 3) */
+    u8 unknown98[8];
+    /* +0xa0: a counted reference, stored and raised by FUN_01398280 */
+    Counted00c14bc0 *unknowna0;
+    u8 unknowna8[0xc];
+    Range013989c0 first; /* +0xb4: the range of the entries' first point (FUN_01399c60) */
+    /* +0xc4: the range of their second point, the velocity; its centre is
+     * the direction of the acceleration step adds */
+    Range013989c0 second;
+    u8 unknownd4[8];
+    float damping;      /* +0xdc: the velocity's factor per frame */
+    float acceleration; /* +0xe0: the strength along the second range's centre */
 };
 
 /* derived names: slot 9 of the vtable at 0x16cf9f8: when the table has its
@@ -296,8 +321,8 @@ struct Entry016cfb98 { /* derived name */
 
 struct Table016cfb98 { /* derived name */
     u8 unknown0[0x10];
-    const Entry016cfb98 *source; /* +0x10 */
-    Entry016cfb98 *entries;      /* +0x18 */
+    Entry016cfb98 *source;  /* +0x10: the entries step moves */
+    Entry016cfb98 *entries; /* +0x18 */
 };
 
 struct Vertex0139af80 { /* derived name */
@@ -364,11 +389,38 @@ class Object016cfb98 /* derived name */
     void FUN_0139af80(Output0139af80 *output, int, int record);
     /* Slot 16 of the primary vtable (its pointer at 0x16cfc28). */
     void FUN_0139b070(float *buffer, int, int record);
+    /* Slot 8 of the primary vtable (its pointer at 0x16cfbe8). */
+    void simulate(float dt); /* derived name */
+    /* One step of the bodies of two points and a third velocity by the kind
+     * at +0x94 (FUN_00b425b0, FUN_00b427d0, FUN_00b429f0, FUN_00b42c10). */
+    template <int Kind> void step(float dt, float steps); /* derived name */
 
   private:
-    u8 unknown60[4];
+    int active;      /* +0x60: simulate does nothing while it is zero */
     unsigned offset; /* +0x64: where the records FUN_0139b070 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */
+    u8 unknown6c[0x28];
+    unsigned kind; /* +0x94: which copy of step simulate calls (0 to 3) */
+    u8 unknown98[8];
+    /* +0xa0: a counted reference, stored and raised by FUN_01398280 */
+    Counted00c14bc0 *unknowna0;
+    u8 unknowna8[0xc];
+    Range013989c0 first; /* +0xb4 */
+    /* +0xc4: the range of the first point's velocity; its centre is the
+     * direction of that point's acceleration */
+    Range013989c0 second;
+    u8 unknownd4[8];
+    float damping;      /* +0xdc: the first point's velocity factor per frame */
+    float acceleration; /* +0xe0: its strength along the second range's centre */
+    u8 unknowne4[4];
+    Range013989c0 third;  /* +0xe8 */
+    Range013989c0 fourth; /* +0xf8: as the second, for the second point */
+    u8 unknown108[8];
+    float damping2;      /* +0x110 */
+    float acceleration2; /* +0x114: along the fourth range's centre */
+    Range013989c0 fifth; /* +0x118 */
+    Range013989c0 sixth; /* +0x128 */
+    float damping3;      /* +0x138: the third velocity's factor per frame */
 };
 
 #endif

@@ -19,7 +19,12 @@ struct Socket0139c910 {          /* derived name */
     Node0139c910 *other;         /* +0x10 */
     int otherIndex;              /* +0x18 */
     bool joined;                 /* +0x1c */
-    u8 unknown1d[0x23];          /* not traced */
+    u8 unknown1d[0x3];           /* not traced */
+    float unknown20;             /* +0x20: 2 once parted */
+    float unknown24;             /* +0x24: 1 once parted */
+    Point0139c660 previous;      /* +0x28: the point at +0x38 kept when the socket parts */
+    u8 unknown30[0x8];           /* not traced */
+    Point0139c660 current;       /* +0x38: the origin once parted */
     Point0139c660 position;      /* +0x40 */
 };
 
@@ -27,7 +32,7 @@ struct Socket0139c910 {          /* derived name */
  * state first): state 1 made 3 when the socket joins, 2 once joined */
 struct End0139c910 {        /* derived name */
     int state;              /* +0x0 */
-    u8 unknown4[0x4];       /* not traced */
+    int socket;             /* +0x4: its index, set when it is given back */
     Point0139c660 position; /* +0x8 */
     int unknown10;          /* +0x10 */
 };
@@ -56,16 +61,18 @@ struct Node0139c910 : Sprite00b659c0 { /* derived name */
         --unknowne0;
     }
 
-    bool joined;   /* +0xde */
-    int unknowne0; /* +0xe0: 0 once parted from all */
-    int linkCount; /* +0xe4 */
-    int endCount;  /* +0xe8 */
-    u8 unknownec[0x4];
-    float radius; /* +0xf0 */
+    bool joined;     /* +0xde */
+    int unknowne0;   /* +0xe0: 0 once parted from all */
+    int linkCount;   /* +0xe4 */
+    int endCount;    /* +0xe8 */
+    float unknownec; /* +0xec: 2 when a socket parts */
+    float radius;    /* +0xf0 */
     u8 unknownf4[0x4];
     Socket0139c910 sockets[8]; /* +0xf8 */
     End0139c910 ends[8];       /* +0x338 */
-    u8 unknown3d8[0x10];
+    u8 unknown3d8[0x8];
+    unsigned shape; /* +0x3e0: the row of D_5834fe0 its ends are placed from */
+    u8 unknown3e4[0x4];
     Socket0139c910 *linkedSockets[4]; /* +0x3e8 */
     Node0139c910 *linkedNodes[4];     /* +0x408 */
     End0139c910 *joinedEnds[5];       /* +0x428 */
@@ -77,9 +84,12 @@ struct Node0139c910 : Sprite00b659c0 { /* derived name */
     int unknown470; /* +0x470 */
 };
 
-/* the socket parted (FUN_0139c970: its end's state read first); not
- * traced */
-void FUN_0139c970(Node0139c910 *node, int socket); /* derived name */
+/* derived name: the points of the ends of each shape of node, eight to a
+ * row, before the node's placement (FUN_0139c970) */
+extern Point0139c660 D_5834fe0[][8];
+
+/* the socket parted and its end given back (leaf_0139c970.cpp) */
+void FUN_0139c970(Node0139c910 *node, int index); /* derived name */
 
 /* the int at +0x450 set to value in the node and below it (leaf_0139c910.cpp) */
 void FUN_0139c910(Node0139c910 *node, int value); /* derived name */

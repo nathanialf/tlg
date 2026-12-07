@@ -926,7 +926,7 @@
 0x00036a10 0x26d FUN_00036a10
 0x00036c80 0x6c _ZN27hknpMotionPropertiesLibraryD1Ev
 0x00036cf0 0xa0 _ZN27hknpMotionPropertiesLibraryD0Ev
-0x00036d90 0x45 _ZN27hknpMotionPropertiesLibraryC1Ev
+0x00036d90 0x45 _ZN27hknpMotionPropertiesLibraryC1Ei
 0x00036de0 0x27 _ZN27hknpMotionPropertiesLibraryC1E24hkFinishLoadedObjectFlag
 0x00036e10 0x214 FUN_00036e10
 0x00037030 0x257 FUN_00037030

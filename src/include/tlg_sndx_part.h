@@ -8,13 +8,14 @@
 
 struct SndxVoice00f0b5d0; /* derived name */
 
-/* derived names: its voice, its state (0 for stopped) at +0x100 and a flag
- * at +0x101 (0xef6570 stops it when either is set) */
+/* derived names: its voices, two arrays of 16 at +0x0 and +0x80, and their
+ * counts at +0x100 and +0x101 (0 for stopped; 0xef6570 stops it when
+ * either is set, 0xf0b830 walks both arrays by them) */
 struct SndxPart00f0b5d0 { /* derived name */
-    SndxVoice00f0b5d0 *voice;
-    u8 unknown8[0xf8];
-    u8 state;     /* +0x100 */
-    bool pending; /* +0x101 */
+    SndxVoice00f0b5d0 *voices[16];
+    SndxVoice00f0b5d0 *others[16]; /* +0x80 */
+    u8 state;                      /* +0x100: the count of voices */
+    u8 pending;                    /* +0x101: the count of others */
 };
 
 void FUN_00f0b5d0(SndxPart00f0b5d0 *part, int unknown1); /* derived name; not traced */

@@ -9,11 +9,55 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 #include "tlg_game_object016c7d80.h"
+#include "tlg_game_holder009530f0.h"
+
+/* derived names: an entry of the pool's tables: two keys, the session's
+ * counted reference, the next entry of its bucket or of the free list
+ * (leaf_00953730.cpp reads the same entries) */
+struct Entry00952eb0 {                    /* derived name */
+    const void *key0;                     /* +0x0 */
+    const void *key8;                     /* +0x8 */
+    Ref00503fb0<Counted00c14bc0> session; /* +0x10 */
+    Entry00952eb0 *next;                  /* +0x18 */
+};
+
+/* derived names: a group of the pool, 0x40 bytes: two buffers of record
+ * indexes (each element an index of a 0x360-byte record, 0x137ada0), each
+ * with an int beside it, chosen by the pool's +0x10 (0x137ac9d to 0x137acd7
+ * clear the other buffer: `xor r10, 1`, its count at `[rdx + rdi*8 + 8]`
+ * with rdi = 3 * r10, its int at `[rdx + r10*4 + 0x30]`), and a cursor into
+ * a buffer (0x13776c6: `cmp ebx, edi; jae` against a buffer's count) */
+struct Group00952eb0 { /* derived name */
+
+    /* the counts and the ints cleared, the blocks kept (FUN_00952eb0's
+     * first loop over the groups) */
+    void reset() /* derived name */
+    {
+        buffers[0].removeAll();
+        buffers[1].removeAll();
+        cursor = 0;
+        unknown30[1] = 0;
+        unknown30[0] = 0;
+    }
+
+    Array05943280<u32> buffers[2]; /* +0x0 */
+    int unknown30[2];              /* +0x30 */
+    unsigned cursor;               /* +0x38 */
+    u8 unknown3c[0x4];
+};
 
 /* derived names: the counted object at +0x20 (Object016cc6c0's) that
- * FUN_00b3d280 hands to FUN_00952eb0 (the counted references of its lists
- * from +0x38 released, their nodes put on the free list at +0x2040) */
-struct Object00952eb0 : Counted00c14bc0 { /* derived name */
+ * FUN_00b3d280 hands to FUN_00952eb0: its groups at +0x20, 1024 buckets of
+ * entries from +0x38 (leaf_00953730.cpp's Sessions00953730 finds an entry
+ * by the low 10 bits of its first key) and the free list of entries at
+ * +0x2040; it holds a session at +0x18 (FUN_009530f0) */
+struct Object00952eb0 : Holder009530f0 { /* derived name */
+    Array05943280<Group00952eb0> groups; /* +0x20 */
+    Entry00952eb0 *buckets[1024];        /* +0x38 */
+    u8 unknown2038[0x8];
+    Entry00952eb0 *freeList; /* +0x2040 */
+    u8 unknown2048[0x8];
+    int unknown2050; /* +0x2050 */
 };
 
 void FUN_00952eb0(Object00952eb0 *pool);

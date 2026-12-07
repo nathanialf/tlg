@@ -37,7 +37,7 @@ int FUN_00ee63b0(Object00ee63b0 *self) /* derived name */
     if (part->state) {
         switch (part->state) {
         case 1:
-            if (SndxVoice00f0b5d0 *voice = part->voice) {
+            if (SndxVoice00f0b5d0 *voice = part->voices[0]) {
                 if (voice->slot) {
                     SndxVoice00f0b5d0 **link = &D_5a8dfa0->lists[voice->slot].head;
                     while (SndxVoice00f0b5d0 *entry = *link) {

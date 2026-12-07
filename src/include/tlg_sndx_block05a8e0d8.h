@@ -59,7 +59,12 @@ struct Object00efb0a0 { /* derived name */
     s32 readers; /* +0x18: sndxReadLock's */
     u8 unknown1c[0x4];
     s64 base; /* +0x20: what a place in the resource is counted from */
-    u8 unknown28[0x28];
+    u8 unknown28[0x18];
+    /* its requests' names (in the order of their hashes, as a group's; FUN_00efb180
+     * finds a request's place by name) */
+    void *requestNames;   /* +0x40 */
+    u32 requestNameCount; /* +0x48 */
+    u8 unknown4c[0x4];
     s32 *requests;    /* +0x50: each request's place, an offset from its own slot (0: none) */
     u32 requestCount; /* +0x58 */
     u8 unknown5c[0x54];

@@ -8,6 +8,7 @@
 #ifndef TLG_GAME_GNM_H
 #define TLG_GAME_GNM_H
 
+#include "tlg_game_format012fd300.h"
 #include "tlg_types.h"
 
 void FUN_012fbca0(
@@ -189,6 +190,9 @@ u8 FUN_012fc1e0(const RenderTarget0149a070 *target);
  * (leaf_012fbf10.cpp): its low byte the kind */
 int FUN_012fd020(u32 format, u32 channelType, u32 channelOrder); /* derived name */
 
+/* derived name: the render target's data format, compiled once (leaf_012fbf10.cpp) */
+int FUN_012fbf10(const RenderTarget0149a070 *target);
+
 struct RenderTarget0149a070 { /* derived name, from the header's file name */
 
     void setBaseAddress(void *baseAddr)
@@ -227,6 +231,15 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
     int dataFormat() const
     {
         return FUN_012fd020((colorInfo >> 2) & 0x1f, (colorInfo >> 8) & 7, (colorInfo >> 11) & 3);
+    }
+
+    /* derived name: the bytes of an element of the data format (the format
+     * word in a local of its own, the one FUN_001a6890's kind reuses) */
+    u32 bytesPerElement() const
+    {
+        Format012fd300 format;
+        format.asInt = FUN_012fbf10(this);
+        return FUN_012fd390(&format);
     }
 
     /* derived names: the bits of an address in 256-byte blocks that the
@@ -334,7 +347,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
     u32 baseAddress256; /* +0x0 */
     u32 pitch;          /* +0x4: the pitch's tile count in bits 0 to 10, the fmask's in 20 to 30 */
     u32 slice;          /* +0x8: the slice's tile count in bits 0 to 21 */
-    u8 unknownc[0x4];
+    u32 view;           /* +0xc: the first slice in bits 0 to 10, the last in 13 to 23 */
     u32 colorInfo; /* +0x10: format in bits 2 to 6, channel type 8 to 10, order 11 and 12, fast clear 13, compression 14, the alternate swizzle in 31 */
     u32 attributes; /* +0x14: tile mode in bits 0 to 4, the fmask's 5 to 9, fmask samples 12 to 14, the fragments' log2 15 and 16 */
     u8 unknown18[0x4];
