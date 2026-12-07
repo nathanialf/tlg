@@ -29,10 +29,8 @@ struct Voice00ee6340 { /* derived name */
     u8 unknown503; /* +0x503 */
 };
 
-// NONMATCHING: the four bytes' stores: the base keeps the first in each arm and stores the other
-// three after the join from the bytes read together (`mov cl, [rax+1]; mov dl, [rax+2]; mov al,
-// [rax+3]`, zeros in the other arm); here only the last is sunk (each byte read and stored in
-// turn; if/else and four conditional expressions give the same)
+/* the request's first byte is stored, then the other three are read together and stored after
+ * (the base's then-arm order: one load, its store, three loads) */
 int FUN_00ee6340(Voice00ee6340 *voice, const Request00ee6340 *request) /* derived name */
 {
     const u8 *values = request->unknown18;
@@ -44,9 +42,12 @@ int FUN_00ee6340(Voice00ee6340 *voice, const Request00ee6340 *request) /* derive
     voice->unknown3f3 = request->unknown2c;
     if (values) {
         voice->unknown3f8[0] = values[0];
-        voice->unknown3f8[1] = values[1];
-        voice->unknown3f8[2] = values[2];
-        voice->unknown3f8[3] = values[3];
+        u8 value1 = values[1];
+        u8 value2 = values[2];
+        u8 value3 = values[3];
+        voice->unknown3f8[1] = value1;
+        voice->unknown3f8[2] = value2;
+        voice->unknown3f8[3] = value3;
     } else {
         voice->unknown3f8[0] = 0;
         voice->unknown3f8[1] = 0;

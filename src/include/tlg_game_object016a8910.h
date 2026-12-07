@@ -24,9 +24,12 @@ class Object016a8910 : public Object016aea40 /* derived name */
 
     virtual ~Object016a8910();
 
+    /* slot 13 (0x16a8978): FUN_0035b4e0 (leaf_0035b4e0.cpp) */
+    void FUN_0035b4e0(); /* derived name */
+
   private:
     float unknown248; /* +0x248: 2.0 from the constructor */
-    int unknown24c;   /* +0x24c: 0 from the constructor */
+    float unknown24c; /* +0x24c: 0 from the constructor; compared with 0.0 by slot 13 */
     int unknown250;   /* +0x250: 0 from the constructor */
 };
 

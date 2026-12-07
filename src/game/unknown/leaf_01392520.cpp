@@ -6,9 +6,9 @@
  * runs as a tail call; slot 0 of the vtable at 0x16b4d58 (stored by
  * FUN_00b14040 0x1392530), slot 1 (0x1392600) the deleting destructor calling
  * 0x1392530 before operator delete. The class form: Object01392520 derives
- * from Object01392530, whose destructor is the one at 0x1392530 (its row
+ * from Object016b4d58, whose destructor is the one at 0x1392530 (its row
  * named for it, D15), and its own destructor is defined empty out of line. */
-class Object01392520 : public Object01392530 /* derived name */
+class Object01392520 : public Object016b4d58 /* derived name */
 {
   public:
     virtual ~Object01392520();

@@ -175,6 +175,13 @@ template <class P> class PoolRef01343090 /* derived name */
         pool.clear();
     }
 
+    /* the reference emptied by compare-and-swap, the pool left open
+     * (Entry00a925e0's constructor: 0xa91e84, no close) */
+    void clear() /* derived name */
+    {
+        pool.clear();
+    }
+
     P *get() const
     {
         return pool.get();
@@ -313,20 +320,6 @@ struct Owned00f71430 { /* derived name */
     Object0134f620 array20; /* +0x20 */
     u8 unknown38[0x28];
     OwnedBlock05943280 block60; /* +0x60 */
-};
-
-/* derived names: the object at +0x2a0 of the class whose destructor is
- * 0x1048190, deleted while that object is active (`call 0x1052d30; mov rdi,
- * rbx; call 0x14b0248`: the complete destructor, then the storage). Not
- * polymorphic. Its destructor is not written; it releases what it holds up
- * to +0x4c0. */
-class Object01052d30 /* derived name */
-{
-  public:
-    ~Object01052d30();
-
-  private:
-    u8 unknown0[0x4c8];
 };
 
 #endif

@@ -26,8 +26,6 @@ class Object016b85e0;
  * holds: from +0x1a0 a reference per camera index, set to the camera by its
  * constructor and emptied by its destructor (both by compare-and-swap); as
  * many as there are indices, not traced */
-/* derived name: what FUN_00c57c10 moves to a point; not traced */
-struct Target00c57c10;
 
 struct Cameras057c9390 { /* derived name */
 
@@ -49,7 +47,7 @@ struct Cameras057c9390 { /* derived name */
      * 0); slot 0's components are searched by func_00640dc0.cpp */
     Object016b85e0 *objects1e8[3];
     u8 unknown200[0x10];
-    Target00c57c10 *target210; /* +0x210: the target a FixCamera follows (FUN_0061bd60) */
+    Object016b85e0 *target210; /* +0x210: the node a FixCamera follows (FUN_0061bd60) */
     u8 unknown218[0xff8];
     Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
 };

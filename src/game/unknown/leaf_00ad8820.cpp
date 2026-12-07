@@ -96,8 +96,6 @@ void FUN_00ad8820(Object00ad8820 *self) /* derived name */
 extern Type00503fb0 *D_57d6660; /* derived name: the type of the parent named by 0x57d6b8c */
 extern const Name D_57d6b8c;    /* derived name: the name of the node's parent */
 
-void FUN_00c57c10(Object016b85e0 *node, const Float4A *position); /* derived name */
-
 /* derived name: the node held at +0x80 and, when there is one, marked (bit 1
  * at +0x24), put under the node 0x57d6b8c names (of the type D_57d6660
  * points to) at the position at +0x40; then, under the world's reader lock,

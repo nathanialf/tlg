@@ -5,6 +5,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
+#include "tlg_game_quaternion.h"
 
 /* derived names: FUN_00315310 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -34,12 +35,6 @@ Name D_57cd0cc(D_15a5ce3, false);
 Name D_57cd0f0(D_15c6d3c, false);
 Name D_57cd0f4(D_15c6d42, false);
 Name D_57cd0d0(D_15646bf, false);
-
-/* derived names: a rotation as a quaternion, x, y, z and w (leaf_00616e70.cpp
- * also gives it 16-byte alignment; read here lane by lane only) */
-struct Quaternion { /* derived name */
-    float x, y, z, w;
-};
 
 /* derived name: FUN_0134b910, the z axis the rotation turns this file's
  * VECTOR_Z into: twice the rotation's terms added to VECTOR_Z's x, y and z

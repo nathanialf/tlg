@@ -42,10 +42,9 @@ class Object016aea40 : public Object016b85e0 /* derived name */
 
   protected:
     int unknown238; /* +0x238: not set by the constructor; Object016a8748's sets it (0x3442a0) */
-
-  private:
     u8 unknown23c[0x4];
-    PoolRef01343090<Pool00822250> pool240; /* +0x240 */
+    PoolRef01343090<Pool00822250>
+        pool240; /* +0x240: Object016a8910's slot 13 resets its word at +0x48 */
 };
 
 extern Type00503fb0 *D_581b928; /* derived name: the type of Object016aea40 */

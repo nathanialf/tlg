@@ -10,6 +10,8 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_array01343a80.h"
 
+class Object016b85e0;
+
 /* derived names: the class whose vtable is at 0x16ae7e0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00818b00 and
  * its complete destructor 0x818d10, its row named for it, D15), derived from
@@ -28,11 +30,28 @@ class Object016ae7e0 : public Object016b9108 /* derived name */
     virtual ~Object016ae7e0(); /* 0x818d10 */
 
   private:
-    u8 unknown24[0x14];
+    u8 unknown24[0x4];
+
+  public:
+    /* +0x28: the node whose components slot 7 of 0x16b0658 scans
+     * (FUN_008eed30: its reader count at +0x30, `lock dec`) */
+    Object016b85e0 *node;
+    u8 unknown30[0x4];
+    /* +0x34: 0 from the creator (its 16-byte store at +0x30 from
+     * 0x1537fd0), set to 1 when slot 7 (FUN_00818e60) first runs */
+    int unknown34;
+
+  private:
     Name name38; /* +0x38: released by the destructor, last of its names */
     u8 unknown3c[0x18];
     Name name54; /* +0x54 */
-    Name name58; /* +0x58: the first name released */
+
+  public:
+    /* +0x58: the first name released; slot 7 of 0x16b0658 looks it up when
+     * it is not the empty one (FUN_008eed30) */
+    Name name58;
+
+  private:
     u8 unknown5c[0xc];
     Array01343a80<Ref00503fb0<Object016b9108>> held68; /* +0x68: released after +0x80 */
     Array01343a80<Ref00503fb0<Object016b9108>> held80; /* +0x80: the first member released */

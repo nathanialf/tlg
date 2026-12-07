@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object013d35e0.h"
+#include "tlg_game_object01052d30.h"
 
 /* derived names: the class whose vtable is at 0x16c0f78
  * (config/vtables.derived.base.txt, stored by FUN_01047db0 FUN_01048190),

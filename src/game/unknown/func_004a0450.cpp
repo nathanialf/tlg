@@ -2,6 +2,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object00431030.h"
 
 /* derived names: FUN_004a0450 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies, then
@@ -314,25 +315,13 @@ void FUN_0048fc20(Object016b85e0 *entity) /* derived name */
     while (++i < 5 && !found);
 }
 
-/* derived names: the soldier's component (leaf_00431030.cpp's object, as
- * leaf_00469060.cpp reads it) */
-struct Object00431030 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2d4];
-    Object016b9108 *weapon; /* +0x360 */
-    int unknown368;         /* +0x368 */
-    int unknown36c;         /* +0x36c */
-    u8 unknown370[0x1b0];
-    int unknown520; /* +0x520 */
-};
-
 extern const Name D_57d549c; /* derived name */
 extern const Name D_57d52a0; /* derived name: the key of the weapon's kind record */
 extern const Name D_57d6d38; /* derived name: the key looked up (leaf_00accd20.cpp) */
 extern const Name D_57d6d1c; /* derived name */
 extern const Name D_57d6b88; /* derived name (leaf_004af420.cpp) */
 
-void FUN_004a6bf0(const Name &first, const Name &second, const Name &third);   /* derived name */
-void FUN_00431100(Object00431030 *self, Object016b9108 *weapon, int unknown2); /* derived name */
+void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 
 /* derived names: the soldier's component takes up a weapon ("Soldier_
  * PickupWeapon", leaf_00468ed0.cpp): with one held already, whether it is

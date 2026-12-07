@@ -3,16 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_subtitlesystem00b753d0.h"
 
-extern const Type00503fb0 *D_5828438; /* derived name: the type of a subtitle's lines */
-
 void FUN_00b753d0(SubtitleSystem00b753d0 *self); /* leaf_00b753d0.cpp */
-
-/* derived names: the line as one of the type at 0x5828438, null when it is
- * not one */
-static inline Line00b75130 *asLine(Object016b9108 *object) /* derived name */
-{
-    return object && object->isKindOf(D_5828438) ? static_cast<Line00b75130 *>(object) : 0;
-}
 
 /* derived names: a subtitle started (FUN_00b72f70 and FUN_00b73e10 call it):
  * the system holds it, and with no lines ends at once (FUN_00b753d0);

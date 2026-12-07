@@ -2,12 +2,8 @@
 #include "tlg_libc.h"
 #include "tlg_game_object00c14000.h"
 
-/* sets the reference at +0x10 of the object (a compare-and-swap loop) and
- * more with the third argument; not traced */
-void FUN_00c13de0(Object00c14000 *object, void *value, void *third); /* derived name */
-
 /* derived names: FUN_00c13b80 hands its second argument to FUN_00c13de0
- * with a null value; then, unless the last argument is set, copies the
+ * as the entries' parents, with no heap; then, unless the last argument is set, copies the
  * object's count of entries into the table of the mode (2: +0x40, the
  * second pass marked done, every entry marked 1 and the first pass to run;
  * 1: +0x38, the first pass done, every entry marked 2 and the second pass to
@@ -16,7 +12,7 @@ void FUN_00c13de0(Object00c14000 *object, void *value, void *third); /* derived 
 void FUN_00c13b80(Object00c14000 *object, void *value, int mode, const Entry00c14000 *entries,
                   int keep)
 {
-    FUN_00c13de0(object, 0, value);
+    FUN_00c13de0(object, 0, static_cast<const Array05943280<unsigned> *>(value));
     if (keep)
         return;
     if (mode == 1) {

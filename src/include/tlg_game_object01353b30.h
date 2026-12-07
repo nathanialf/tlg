@@ -26,6 +26,13 @@
  * (`vmovups [r14+0x88], ymm1` between the integer zeros at +0x84 and +0xa8) */
 struct Block016cae48 { /* derived name */
 
+    /* made as it is put back: Object016cae48's constructor stores each
+     * block's fields in line (0x1353524 to 0x1353598) */
+    Block016cae48()
+    {
+        reset();
+    }
+
     /* derived name: the block put back */
     void reset()
     {

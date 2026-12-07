@@ -12,9 +12,11 @@
 struct lua_State; /* tlg_hks.h */
 
 /* derived names: a fade of a value from one end to the other, 24 bytes:
- * started on a difference, it runs 0.3 from the start (time 0); with none
- * it stands finished (time and length 1). Stored in that order (0xb168ed to
- * 0xb16919). */
+ * started on a difference over a duration above zero (0.3 unless given), it
+ * runs that long from the start (time 0); with neither it stands finished
+ * (time and length 1). Stored in that order (0xb168ed to 0xb16919; with a
+ * duration FUN_00b1aad0: `vucomiss xmm0, 0; seta` and the alpha's `test al,
+ * al; setne` joined by `and`). */
 struct Fade016b4ce0 /* derived name */
 {
     bool active;    /* +0x0 */
@@ -24,12 +26,12 @@ struct Fade016b4ce0 /* derived name */
     float from;     /* +0x10 */
     float to;       /* +0x14 */
 
-    void start(float start, float end)
+    void start(float start, float end, float duration = 0.3f)
     {
         const float difference = end - start;
-        const bool moving = difference != 0.0f;
+        const bool moving = difference != 0.0f && duration > 0.0f;
         const float begun = moving ? 0.0f : 1.0f;
-        const float span = moving ? 0.3f : 1.0f;
+        const float span = moving ? duration : 1.0f;
         const float covered = moving ? difference : 0.0f;
         active = moving;
         time = begun;
@@ -66,7 +68,11 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     Handler016b4ce0 handler18;            /* +0x18 */
     void (Handler016b4ce0::*onEnter38)(); /* +0x38 */
     void (Handler016b4ce0::*onExit48)();  /* +0x48 */
-    u8 unknown58[0x2a];
+    u8 unknown58[0x10];
+    /* +0x68: run on the object at +0x18 when the entry fades out, with
+     * whether it changed (+0xd1) and the fade's length (FUN_00b1aad0) */
+    void (Handler016b4ce0::*onFade68)(bool changed, float length);
+    u8 unknown78[0xa];
     bool callEnter82; /* +0x82: "GuideSystem.CallEnter" called when shown */
     bool callExit83;  /* +0x83: "GuideSystem.CallExit" called when hidden */
     u8 unknown84[0x4];
@@ -86,7 +92,19 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     int limitDC; /* +0xdc */
     u8 unknownE0[0xf];
     u8 alphaEF; /* +0xef */
-    u8 unknownF0[0x220];
+    /* derived names: five more alphas cleared with it by a fade out of no
+     * time (FUN_00b1aad0) */
+    u8 unknownF0[0x4f];
+    u8 alpha13F; /* +0x13f */
+    u8 unknown140[0x4f];
+    u8 alpha18F; /* +0x18f */
+    u8 unknown190[0x4f];
+    u8 alpha1DF; /* +0x1df */
+    u8 unknown1E0[0x57];
+    u8 alpha237; /* +0x237 */
+    u8 unknown238[0x4f];
+    u8 alpha287; /* +0x287 */
+    u8 unknown288[0x88];
     unsigned name310; /* +0x310: the index of the entry's name */
 
     /* an entry as the arrays hold it */
@@ -288,7 +306,7 @@ void FUN_00b16110(Object016b4ce0 *self, lua_State *state);
 void FUN_00b16380(Object016b4ce0 *self, lua_State *state);
 void FUN_00b16940(Object016b4ce0 *self, lua_State *state);
 
-/* derived names: an entry faded out over the time (not written) */
+/* derived names: an entry faded out over the time (leaf_00b1aad0.cpp) */
 void FUN_00b1aad0(Entry016b4ce0 *entry, bool out, float time);
 
 /* the tests and the fade of countDown() (leaf_00b16780.cpp), written in

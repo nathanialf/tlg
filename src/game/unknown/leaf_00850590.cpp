@@ -37,10 +37,8 @@ extern Name D_581d1d8;                /* derived name */
 extern Name D_581d1dc;                /* derived name */
 extern const Type00503fb0 *D_581d718; /* derived name: the named object's type */
 
-// NONMATCHING: single-unit 270 bytes against 292 (round 1218D): with indexOf (the elements indexed unsigned,
-// cookbook 1166) both searches are the base's (`inc rdx; cmp edx, eax; jb`, then `test edx, edx; js`); left: the
-// state in ebx where the base has r14d (its zero for the second search before the loop, here inside it), and
-// single-unit the type walk is a call to isKindOf (func_00503fb0.cpp's, inlined by the link: the base's loop)
+/* the two searches index the names unsigned (indexOf: `inc rdx; cmp edx, eax; jb`, then
+ * `test edx, edx; js` on the answer) */
 void FUN_00850590() /* derived name */
 {
     int state = 0;

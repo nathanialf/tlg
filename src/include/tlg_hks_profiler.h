@@ -64,11 +64,15 @@ struct Buffer00dcaee0 { /* derived name */
     }
 };
 
-/* derived names: the writer: the time of its last record (the time stamp
- * counter) at +0x18, its buffer at +0x28, and from +0x30 a count of the
- * records of each tag (the tags reach 0x31; their number is not traced) */
+/* derived names: the writer: the state its records were last made for at
+ * +0x8 (a record of tag 6 precedes those of another state), the time of its
+ * last record (the time stamp counter) at +0x18, its buffer at +0x28, and
+ * from +0x30 a count of the records of each tag (the tags reach 0x31; their
+ * number is not traced) */
 struct Writer00dcaee0 { /* derived name */
-    u8 unknown0[0x18];
+    u8 unknown0[0x8];
+    lua_State *state; /* +0x8 */
+    u8 unknown10[0x8];
     u64 time; /* +0x18 */
     u8 unknown20[0x8];
     Buffer00dcaee0 *buffer; /* +0x28 */
@@ -77,6 +81,18 @@ struct Writer00dcaee0 { /* derived name */
 
 void FUN_013bcc20(Writer00dcaee0 *writer, unsigned tag); /* derived name */
 void FUN_00dca5c0(Writer00dcaee0 *writer, int unknown);  /* derived name */
+
+/* derived name: a record of tag 6 with the state (its address,
+ * big-endian) when the writer's last records were another state's; the
+ * state kept as the writer's (FUN_00dca840, FUN_00dcad50) */
+inline void writeState(Writer00dcaee0 *writer, lua_State *s)
+{
+    if (writer->state == s)
+        return;
+    FUN_013bcc20(writer, 6);
+    writer->buffer->write(reinterpret_cast<u64>(s));
+    writer->state = s;
+}
 
 /* derived name: a record of a user event's begin (tag 0x30) or end (0x31):
  * FUN_013bcc20 starts it, then the event's index as a byte; a buffer that

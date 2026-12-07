@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
@@ -51,8 +52,9 @@ class Interest00ab1a60 : public Object016b9108 /* derived name */
     Target00ab1a60 *unknown28; /* +0x28 */
 };
 
-/* derived name: an object of D_5829dd0's type: a locator */
-class Locator00ab1a60 : public Object016b9108 /* derived name */
+/* derived name: an object of D_5829dd0's type: a locator, a scene node
+ * (FUN_00c57c10 moves it to a point) */
+class Locator00ab1a60 : public Object016b85e0 /* derived name */
 {
 };
 
@@ -64,7 +66,6 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 void FUN_00a9a240(Locator00ab1a60 *locator, Target00ab1a60 *target, Float4A *position,
                   Float4 *rotation);                                  /* derived name */
 void FUN_00a9a090(Locator00ab1a60 *locator, Locator00ab1a60 *parent); /* derived name */
-void FUN_00c57c10(Locator00ab1a60 *locator, const Float4A *position); /* derived name */
 void FUN_00c57f00(Locator00ab1a60 *locator, const Float4 *rotation);  /* derived name */
 
 /* derived names: the script C function "Ai2UpdateInterestLocator": its

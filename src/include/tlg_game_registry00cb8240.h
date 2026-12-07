@@ -37,8 +37,11 @@ class ScopedLock05945a38 /* derived name */
 
 struct Registry00cb8240 { /* derived name */
 
+    /* the key is the name's index, with a reference to the name beside it
+     * (FUN_00cbc0d0 lets it go when the entry is taken out) */
     struct Entry {
-        u8 unknown0[0x8];
+        unsigned key;           /* +0x0 */
+        Name name;              /* +0x4 */
         Object016b9108 *object; /* +0x8 */
         Entry *next;            /* +0x10 */
     };
@@ -82,12 +85,23 @@ struct Registry00cb8240 { /* derived name */
         unsigned bucket;
     };
 
-    u8 unknown0[0x20];
+    /* the table of a type (the type's view: the registry's fields are the
+     * type's from +0x60, tlg_game_type.h), as FUN_00cbc0d0 and
+     * FUN_00e76610 reach it from the type */
+    static Registry00cb8240 *of(const Type00503fb0 *type) /* derived name */
+    {
+        return reinterpret_cast<Registry00cb8240 *>(const_cast<Type00503fb0 *>(type));
+    }
+
+    Registry00cb8240 *parent; /* +0x0: the parent type's table (the type's chain) */
+    u8 unknown8[0x18];
     int id; /* +0x20 */
     u8 unknown24[0x3c];
     Entry **buckets;      /* +0x60 */
     unsigned bucketCount; /* +0x68 */
-    u8 unknown6c[0x1c];
+    u8 unknown6c[0xc];
+    Entry *freeEntries; /* +0x78: the entries taken out, chained by their next */
+    u8 unknown80[0x8];
     unsigned count; /* +0x88 */
     u8 unknown8c[0x4];
     RecursiveLock05945a38 lock; /* +0x90 */

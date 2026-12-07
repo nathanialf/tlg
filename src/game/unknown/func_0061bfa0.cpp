@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_fixcamera.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_0061bfa0 is this file's static initializer. It builds
@@ -16,10 +17,10 @@ Name D_580f554(D_15cb5e6, false);
 
 /* derived names: the rows FUN_0134ab60 makes of a rotation (its angles;
  * leaf_0061ae60.cpp), a point turned by a rotation
- * (tlg_game_mover0059d4e0.h), and the target moved to a point */
+ * (tlg_game_mover0059d4e0.h); the target is moved to a point by
+ * FUN_00c57c10 (tlg_game_object016b85e0.h) */
 Float4A FUN_0134ab60(const Float4A &value);
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);
-void FUN_00c57c10(Target00c57c10 *target, const Float4A &point);
 
 /* derived names: slot 10 of FixCamera's vtable (its pointer at 0x16abf58),
  * written as a free function as the others (leaf_0061ae60.cpp): the camera
@@ -55,9 +56,9 @@ void FUN_0061bd60(FixCamera *self, const Source0061aeb0 *source)
         const Float4A offset(-(z.x * back), -(z.y * back), -(z.z * back), z.w);
         FUN_01343bb0(&turned, offset, source->rotation);
         const float height = self->unknown94;
-        FUN_00c57c10(self->target,
-                     Float4A(y.x * height + turned.x + self->unknown60.x,
-                             y.y * height + turned.y + self->unknown60.y,
-                             y.z * height + turned.z + self->unknown60.z, self->unknown60.w));
+        const Float4A point(y.x * height + turned.x + self->unknown60.x,
+                            y.y * height + turned.y + self->unknown60.y,
+                            y.z * height + turned.z + self->unknown60.z, self->unknown60.w);
+        FUN_00c57c10(self->target, &point);
     }
 }

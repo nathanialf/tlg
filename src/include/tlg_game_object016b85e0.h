@@ -157,7 +157,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         return findComponent(type, next);
     }
 
-    int unknown24; /* +0x24: the index of the object's handler in a visitor's table (FUN_00589590) */
+    /* +0x24: the index of the object's handler in a visitor's table
+     * (FUN_00589590); also read and written as flags: bit 1 tested by
+     * FUN_00c57c10, 0x200 set and cleared by FUN_004ef5c0 */
+    int unknown24;
     u8 unknown28[0x8];
     /* +0x30: the reader count (FUN_01331c10 takes it, an atomic decrement
      * drops it); a writer holds 0x10000 (slots 5 and 6, the destructor) */
@@ -224,5 +227,13 @@ class Object016b85e0 : public Object016b9108 /* derived name */
  * returned from `mov r12, [rcx + rsi*8]`). The one declaration of it. */
 Object016b85e0 *FUN_00c57870(Object016b85e0 *node, const Type00503fb0 *type, int *cursor);
 void FUN_00c55dd0(Object016b85e0 *node, Object016b85e0 *parent, int flags); /* derived name */
+/* derived name: the node moved to a point (0xc57c10, not written: its body
+ * holds the creation lock's wait loop, `pushfq`): the point taken into the
+ * frame of the node its +0x228 names or else of its parent (+0x38, when bit
+ * 1 of +0x24 is clear) through that node's transform at +0xb0, stored in
+ * +0xf0 with w 1, or copied as given (`vmovaps [rsi]`) with neither; bit 0
+ * of +0x20 set. Its callers pass the node in rdi and a point on their stack
+ * in rsi (0x233210, 0x34f9a7). The one declaration of it. */
+void FUN_00c57c10(Object016b85e0 *node, const Float4A *point);
 
 #endif

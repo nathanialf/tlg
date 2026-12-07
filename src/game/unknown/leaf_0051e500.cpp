@@ -3,6 +3,7 @@
 
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_math.h"
+#include "tlg_simd.h"
 
 static const float EPSILON = 1e-5f; /* derived name */
 
@@ -11,12 +12,11 @@ static const float EPSILON = 1e-5f; /* derived name */
  * while the position projects past its end, the projection onto the
  * segment where it falls within it; 0 for no point or none after it, and
  * the walk ends where the position projects before a segment's start */
-// NONMATCHING: 7/103, 455 bytes for 444: the divisor's choice of 1 or the length is a scalar select here
-// (`vcmpltss; vandnps; vandps; vorps`, then the splat) where the base chooses between the vector of
-// ones and the splat length with a branch (`vmovaps xmm12, ones; jb; vpermilps xmm12`: a select of
-// vectors); the dividing written in an `if` keeps a branch around the division (446 bytes); a
-// Float4A of ones or the length folds back to the scalar select. Then the previous point's
-// registers and the projection's operand order.
+// NONMATCHING: 8/103, 430 bytes for 444: the divisor chosen as a vector (ones or the splat length) gives
+// the base's branch (`vmovaps ones; jb; vpermilps`) and its `vrcpps` step; left: the compare made twice
+// (the base's pointer select reuses the branch's flags), the axis lanes read as `or rdi, 4` (the base
+// `[rdi + 4]`: its axis not known 16-aligned), the next point's w read in the insert (the base loads it
+// with the others), the previous point's x spilled in the base, the arguments' slots.
 float FUN_0051e500(const PathPoint0051b980 *point, float x, float y, float z)
 {
     float distance = 0.0f;
@@ -30,11 +30,12 @@ float FUN_0051e500(const PathPoint0051b980 *point, float x, float y, float z)
         const float dy = next->point.y - fromY;
         const float dz = next->point.z - fromZ;
         const float length = sqrtf(dx * dx + dy * dy + dz * dz);
-        const float scale = length < EPSILON ? 1.0f : length;
-        const Float4A direction(dx / scale, dy / scale, dz / scale, next->point.w / scale);
-        const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
-        const Float4A &axis = length < EPSILON ? zero : direction;
-        const float along = (x - fromX) * axis.x + (y - fromY) * axis.y + (z - fromZ) * axis.z;
+        const Vec4 divisor = length < EPSILON ? _mm_set1_ps(1.0f) : _mm_set1_ps(length);
+        const Vec4 direction = _mm_setr_ps(dx, dy, dz, next->point.w) / divisor;
+        const Vec4 zero = _mm_setzero_ps();
+        const Vec4 &axis = length < EPSILON ? zero : direction;
+        const float along =
+            (x - fromX) * lane(axis, 0) + (y - fromY) * lane(axis, 1) + (z - fromZ) * lane(axis, 2);
         if (along <= 0.0f)
             break;
         if (along <= length) {

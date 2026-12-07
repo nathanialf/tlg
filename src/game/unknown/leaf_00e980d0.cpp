@@ -9,17 +9,14 @@ void FUN_00d6e9b0(Object00d6eeb0 *self); /* derived name */
 /* the first word of each level cleared, last first (the level count at
  * +0x58 times the count at +0x60); the class's layout is
  * tlg_game_object016be3a8.h's (round 1210B: the levels and their counts are
- * Object00d6eeb0's own fields) */
+ * Object00d6eeb0's own fields); the base inlines ~Object00d6eeb0 after the
+ * layers' array (leaf_00d6eeb0.cpp, in the same module) */
 Object016be3a8::~Object016be3a8()
 {
     Level00d6eeb0 *all = levels;
     for (int i = unknown60 * levelCount - 1; i >= 0; --i)
         all[i].data = 0;
 }
-
-/* derived name: the 4 by 4 level the images share before they have their own
- * (leaf_00dfa570.cpp's object, defined there) */
-extern Level00d6eeb0 D_57ac878;
 
 /* slot 7: when the object is marked, the mark cleared, the object at +0x38
  * handed back, and the levels made again: the first layer's level count,

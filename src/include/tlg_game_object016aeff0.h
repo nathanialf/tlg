@@ -6,6 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
 
 /* derived names: the class whose vtable is at 0x16aeff0
@@ -20,6 +21,13 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
   public:
     virtual ~Object016aeff0();
 
+    /* FUN_00849e00: the node offered for the reference at +0xd8, called for
+     * each element of the array at +0x98 by FUN_0084a0a0 (0x84acb2); see
+     * leaf_00849e00.cpp */
+    int
+    offer(Object016b85e0 *
+              node); /* derived name: 1 when the node was taken (`test eax, eax` after each call) */
+
   private:
     /* called first by the destructor with the object (0x849637); not traced */
     void FUN_00849a60(); /* derived name */
@@ -30,7 +38,7 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
     Ref00503fb0<Object016b9108> heldc8; /* +0xc8 */
     Ref00503fb0<Object016b9108> heldd0; /* +0xd0 */
-    Ref00503fb0<Object016b9108> heldd8; /* +0xd8 */
+    Ref00503fb0<Object016b85e0> heldd8; /* +0xd8: a scene node (FUN_00849e00) */
     u8 unknowne0[0x10];
     float unknownf0; /* +0xf0: 30 from the creator; not traced */
     u8 unknownf4[0x4];

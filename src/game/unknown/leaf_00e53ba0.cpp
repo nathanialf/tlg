@@ -3,22 +3,18 @@
 #include "tlg_types.h"
 
 /* derived names: where one value of an object's block of values lies: its
- * byte offset into the block (+0x4), and in the flag word whether it is an
- * array (bit 9) and, in its third byte, how many four-byte entries the array
- * holds (the base tests bit 9 of the 32-bit word, then reads the count back
- * as the byte at +0x2). The other bits are not traced. */
+ * byte offset into the block (+0x4), whether it is an array (bit 9 of the
+ * flag bits in the first two bytes) and how many four-byte entries the array
+ * holds (the byte at +0x2). The flag bits are a 16-bit run of a u32 bit-field
+ * (an i16 load aligned to 4, which GVN widens to the word to give the count's
+ * first read: the base's `mov eax, [r15]; test ah, 2; shr eax, 0x10`). The
+ * other bits are not traced. */
 struct ValueSlot00e53ba0 { /* derived name */
-
-    union {
-        u32 flags; /* +0x0: bit 9, an array */
-
-        struct {
-            u8 unknown0[2];
-            u8 count; /* +0x2 */
-            u8 unknown3;
-        };
-    };
-
+    u32 unknown0 : 9;
+    u32 isArray : 1; /* bit 9 */
+    u32 unknown10 : 6;
+    u8 count; /* +0x2 */
+    u8 unknown3;
     u32 offset; /* +0x4 */
 };
 
@@ -39,15 +35,11 @@ struct Object00e53ba0 { /* derived name */
 /* derived name: releases the name, or each name of the array, that the slot
  * places in the owner's block; a slot past the block's end is left alone.
  * FUN_00e10280 calls it three times. */
-// NONMATCHING: the entry: the base reads the flag word once (`mov eax, [r15]; test ah, 2`) and
-// takes the array's count from it (`shr eax, 0x10; test al, al`), the build tests the byte at +0x1
-// and loads the count's byte at +0x2 (MemoryDependence finds no load of the same address to
-// forward from); the loop is equal
 void FUN_00e53ba0(Object00e53ba0 *owner, const ValueSlot00e53ba0 *slot)
 {
     if (slot->offset >= owner->blockSize)
         return;
-    if (!(slot->flags & 0x200)) {
+    if (!slot->isArray) {
         owner->nameAt(slot->offset)->release();
         return;
     }

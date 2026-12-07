@@ -37,6 +37,17 @@ class Object0134a810 : public Base0134a810 /* derived name */
      * of 8 (clear(8) in line) */
     Object0134a810(const Float4A &first, const Float4A &second, void *pointer);
 
+    /* the same with the points and the pointer zero, in line in its
+     * holders' constructors (FUN_00a7b670 at +0xf0: `mov dword [rbx+0xf8],
+     * 1`, the vptr, the zeros from +0x100 to +0x12f in two 32-byte stores,
+     * then the array's clear(8)) */
+    Object0134a810()
+        : unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0), unknown3c(0),
+          unknown40(1), unknown44(0), unknown50(0), unknown58(0), unknown60(0), unknown80(0)
+    {
+        vectors.clear(8);
+    }
+
     virtual ~Object0134a810();
 
     /* the int at +0x44 (FUN_00441580: `cmp dword [rbp-0x6c], 0` after
@@ -60,6 +71,42 @@ class Object0134a810 : public Base0134a810 /* derived name */
     int unknown60;               /* +0x60 */
     Array01343a80<Vec4> vectors; /* +0x68: its block released by the destructor */
     int unknown80;               /* +0x80 */
+};
+
+/* derived names: the sibling whose vtable is at 0x16c7368
+ * (config/vtables.derived.base.txt), 0xa0 bytes (+0x180 of the 0x220-byte
+ * Object016b2430, +0x310 of the 0x3b0-byte Object016a7be0): its two slots
+ * the folded empty destructors 0x1af750 and 0x21a00, so the destructor is
+ * empty and in line and its holders' destructors store nothing for it. Its
+ * constructor is in line in every creator: the base's int 2, the vptr, then
+ * zeros from +0x10 to +0x3b, from +0x50 to +0x73 and at +0x90 (FUN_00a7b670:
+ * `mov dword [rbx+0x188], 2` and the stores up to +0x210). The rest is not
+ * traced. */
+class Object016c7368 : public Base0134a810 /* derived name */
+{
+  public:
+    Object016c7368()
+        : Base0134a810(2), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0),
+          unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
+    {
+    }
+
+    virtual ~Object016c7368() {}
+
+  private:
+    Float4A unknown10;  /* +0x10 */
+    Float4A unknown20;  /* +0x20 */
+    void *unknown30;    /* +0x30 */
+    int unknown38;      /* +0x38 */
+    u8 unknown3c[0x14]; /* +0x3c: not traced */
+    void *unknown50;    /* +0x50 */
+    void *unknown58;    /* +0x58 */
+    void *unknown60;    /* +0x60 */
+    void *unknown68;    /* +0x68 */
+    int unknown70;      /* +0x70 */
+    u8 unknown74[0x1c]; /* +0x74: not traced */
+    int unknown90;      /* +0x90 */
+    u8 unknown94[0xc];  /* +0x94: not traced */
 };
 
 #endif

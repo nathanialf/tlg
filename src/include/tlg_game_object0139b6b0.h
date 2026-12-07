@@ -75,10 +75,20 @@ struct Entry013e9b40 /* derived name */
 typedef Array05943280<Entry013e9b40> Object013e9b40; /* derived name */
 
 /* 80 bytes, the reference at +0x48 (0x13e9a00: `lea rcx, [rcx+rcx*4]; shl
- * rcx, 4; mov r15, [rax+rcx+0x48]`) */
+ * rcx, 4; mov r15, [rax+rcx+0x48]`). The array at +0x8 of Object013e99e0
+ * and Object0147fb20 (leaf_013e99e0.cpp, leaf_0147fb20.cpp), which
+ * FUN_013e96f0 empties through FUN_01005130 (clear) and fills through
+ * FUN_01005270 (push), so those two and the copy FUN_010053b0 are this
+ * record's array's members (leaf_01005130.cpp, leaf_01005270.cpp): a kind at
+ * +0x0 (1 for a triangle FUN_013e96f0 takes from a mesh, 0 for one it
+ * passes over), three 16-byte aligned points (w 1; a passed-over
+ * triangle's three are (1e9, 1e9, 1e9, 1)), an int at +0x40 (0 there) and
+ * a counted reference at +0x48, empty there. */
 struct Entry013e9a00 /* derived name */
 {
-    u8 unknown0[0x48];
+    int kind;                              /* +0x0 (derived name) */
+    Float4A points[3];                     /* +0x10 (derived name) */
+    int unknown40;                         /* +0x40 */
     Ref00503fb0<Object016b9108> unknown48; /* +0x48 */
 };
 

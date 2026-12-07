@@ -51,7 +51,7 @@ class FixCamera : public Object016c7d08
     u8 unknown84[0x10];
     float unknown94;        /* +0x94: the height the target is raised by along y */
     float unknown98;        /* +0x98: the distance the target is set back by along z */
-    Target00c57c10 *target; /* +0xa0: the record's +0x210 while bit 0 of +0xc8 is set */
+    Object016b85e0 *target; /* +0xa0: the record's +0x210 while bit 0 of +0xc8 is set */
     u8 unknowna8[0x20];
     u8 flags; /* +0xc8: bit 0: the target is followed */
     u8 unknownc9[0x17];

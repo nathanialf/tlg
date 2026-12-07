@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
@@ -51,10 +52,18 @@ struct RampLink00eddac0 {   /* derived name */
     Ramp00eddac0 *ramp;     /* +0x10 */
 };
 
+/* derived names: a link of a player (the same three words as a ramp's): the
+ * next and previous links and the player that holds it */
+struct PlayerLink00edc860 {   /* derived name */
+    PlayerLink00edc860 *next; /* +0x0 */
+    PlayerLink00edc860 *prev; /* +0x8 */
+    Player00edd500 *player;   /* +0x10 */
+};
+
 /* derived name: the link taken out of its list, left linked to itself */
-static inline void linkRemove(RampLink00eddac0 *link) /* derived name */
+template <class Link> static inline void linkRemove(Link *link) /* derived name */
 {
-    RampLink00eddac0 *next = link->next;
+    Link *next = link->next;
     if (next != link) {
         next->prev = link->prev;
         link->prev->next = next;
@@ -64,7 +73,7 @@ static inline void linkRemove(RampLink00eddac0 *link) /* derived name */
 }
 
 /* derived name: the link put first in the list of `head` */
-static inline void linkInsert(RampLink00eddac0 *head, RampLink00eddac0 *link) /* derived name */
+template <class Link> static inline void linkInsert(Link *head, Link *link) /* derived name */
 {
     link->next = head->next;
     link->prev = head;
@@ -73,7 +82,7 @@ static inline void linkInsert(RampLink00eddac0 *head, RampLink00eddac0 *link) /*
 }
 
 /* derived name: the link moved into the list of `head`, first */
-static inline void linkMove(RampLink00eddac0 *head, RampLink00eddac0 *link) /* derived name */
+template <class Link> static inline void linkMove(Link *head, Link *link) /* derived name */
 {
     linkRemove(link);
     linkInsert(head, link);
@@ -113,7 +122,8 @@ struct Owner00edd500 { /* derived name */
 /* derived names: a player's functions; only the one FUN_00edd500 calls is
  * traced */
 struct PlayerOps00edd500 { /* derived name */
-    u8 unknown0[0x28];
+    u8 unknown0[0x20];
+    void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
     void (*setParameter)(Player00edd500 *player, u32 id, f32 value); /* +0x28: may be null */
     f32 (*getParameter)(Player00edd500 *player, u32 id);             /* +0x30: may be null */
 };
@@ -132,18 +142,33 @@ struct Slot00edd500 { /* derived name */
     u32 unknown14;
 };
 
+/* derived names: the players' pool (a player's +0x88): the free players
+ * and the count of those in use */
+struct PlayerPool00edc860 { /* derived name */
+    u8 unknown0[0x20];
+    PlayerLink00edc860 free; /* +0x20 */
+    s32 used;                /* +0x38 */
+};
+
 /* derived names: a player (sndx_player.c, named by the file's report
  * FUN_00edcfe0) as FUN_00edd500 reads it; leaf_00edcf70.cpp and
  * leaf_00edd740.cpp hold other views of it */
-struct Player00edd500 {     /* derived name */
-    Owner00edd500 *owner;   /* +0x0 */
-    Player00edd500 *parent; /* +0x8: the player whose id names its resource, when there is one */
-    u8 unknown10[0x48];
-    RampLink00eddac0 ramps; /* +0x58: its parameters' ramps */
-    u8 unknown70[0x20];
+struct Player00edd500 {      /* derived name */
+    Owner00edd500 *owner;    /* +0x0 */
+    Player00edd500 *parent;  /* +0x8: the player whose id names its resource, when there is one */
+    PlayerLink00edc860 link; /* +0x10: on its pool's list of free players once stopped */
+    PlayerLink00edc860 sibling;  /* +0x28: on its parent's list of children */
+    PlayerLink00edc860 children; /* +0x40 */
+    RampLink00eddac0 ramps;      /* +0x58: its parameters' ramps */
+    u8 unknown70[0x18];
+    PlayerPool00edc860 *pool;     /* +0x88 */
     const PlayerOps00edd500 *ops; /* +0x90 */
     u32 id;                       /* +0x98 */
-    u8 unknown9c[0x20];
+    u8 unknown9c[0x4];
+    Object00efb0a0 *object; /* +0xa0: the object of the resource it plays, one user of it */
+    u8 unknowna8[0xc];
+    u16 unknownb4; /* +0xb4: cleared when it stops */
+    u8 unknownb6[0x6];
     Parameters00edb7d0 parameters; /* +0xbc */
     u8 unknowne4[0x164];
     u32 slotsSet;          /* +0x248: one bit per slot that has its first values */
@@ -399,5 +424,42 @@ int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
     ramp->rate = 1.0f / time;
     linkInsert(&player->ramps, &ramp->link);
     ++pool->active;
+    return 0;
+}
+
+/* derived name: a player stopped: its children first (the last one each
+ * time, each taking itself off the list), its own function at +0x20 of its
+ * functions, its object let go, its ramps ended at their last values and
+ * given back (the last first), the crossfaders that are set let go, then the
+ * player itself put on its pool's free list and off its parent's */
+// NONMATCHING: equal with an external constant count (cookbook 13540), held: user question
+int FUN_00edc860(Player00edd500 *player) /* derived name */
+{
+    while (Player00edd500 *child = player->children.prev->player)
+        FUN_00edc860(child);
+    if (player->ops->stop)
+        player->ops->stop(player);
+    if (player->object) {
+        sndxObjectRelease(player->object);
+        player->object = 0;
+    }
+    while (Ramp00eddac0 *ramp = player->ramps.prev->ramp) {
+        if (ramp->player)
+            FUN_00edd500(ramp->player, ramp->id, ramp->to);
+        RampPool00eddac0 *pool = D_5a8e010;
+        linkMove(&pool->free, &ramp->link);
+        --pool->active;
+    }
+    const u8 xfadersSet = player->xfadersSet;
+    if (xfadersSet) {
+        for (int i = 0; i < 8; ++i)
+            if (xfadersSet & (1ull << i))
+                FUN_00f0d330(&player->xfaders[i]);
+    }
+    player->unknownb4 = 0;
+    PlayerPool00edc860 *pool = player->pool;
+    linkMove(&pool->free, &player->link);
+    linkRemove(&player->sibling);
+    --pool->used;
     return 0;
 }

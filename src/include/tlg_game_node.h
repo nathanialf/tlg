@@ -49,9 +49,10 @@ struct Component00503fb0 : public Object016b9108 { /* derived name */
      * (FUN_0046f770, FUN_0046f980) */
     Name name58;
     /* +0x5c: flags; a component with bit 1 set is passed over by FUN_01003640
-     * and FUN_0126eb60 */
-    u8 flags5c;
-    u8 unknown5d[0x1f];
+     * and FUN_0126eb60; a dword (FUN_008eed30 stores 1 and 0 with
+     * `mov dword ptr [rax + 0x5c]`, its readers' `test byte` narrowed) */
+    unsigned flags5c;
+    u8 unknown60[0x1c];
     /* +0x7c: tested non-zero for the component of the type the pointer at
      * 0x5823930 holds by the script function PhysicsIsAttachedProjectile
      * (FUN_00a148f0) */

@@ -165,6 +165,7 @@ static inline bool isClimbing(int kind) /* derived name */
  * FUN_004590c0. The kinds 9 and 10 are the else of the others (the compare
  * kept `cmp 2; jae`: the arm laid out after them, cookbook 31580). The
  * parts' type tests are the link's inline walk (func_00503fb0.cpp). */
+// NONMATCHING: waits on D_57d5340's linkage (gate proof of the array destructor)
 State00abf750 *Object00abf490::FUN_00abf840()
 {
     Soldier00abf840 *soldier = static_cast<Soldier00abf840 *>(owner);

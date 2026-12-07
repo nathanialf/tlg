@@ -10,13 +10,18 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
+extern const Type00503fb0 *D_5828438; /* derived name: the type of a subtitle's lines */
+
 /* derived names: a line of a subtitle, an object of the type at 0x5828438:
- * its name at +0x2c (an empty one marks a line FUN_00b75130 passes over
- * when it looks for the last), a float at +0x30 tested for more than zero,
- * an int at +0x34 and the floats from +0x3c the state takes; their meaning
- * is not traced */
+ * a name at +0x24 the system is handed (FUN_00b75570), its name at +0x2c
+ * (an empty one marks a line FUN_00b75130 passes over when it looks for
+ * the last; with the int at +0x4c the script function
+ * "SubtitleSystem.CB_SetSound" is given it), a float at +0x30 tested for
+ * more than zero, an int at +0x34 and the floats from +0x3c the state
+ * takes; their meaning is not traced */
 struct Line00b75130 : Object016b9108 { /* derived name */
-    u8 unknown24[0x8];
+    Name name24;                       /* +0x24 */
+    u8 unknown28[0x4];
     Name name2c;     /* +0x2c */
     float unknown30; /* +0x30 */
     int unknown34;   /* +0x34 */
@@ -25,7 +30,15 @@ struct Line00b75130 : Object016b9108 { /* derived name */
     float unknown40; /* +0x40 */
     float unknown44; /* +0x44 */
     float unknown48; /* +0x48 */
+    int unknown4c;   /* +0x4c */
 };
+
+/* derived names: the line as one of the type at 0x5828438, null when it is
+ * not one */
+inline Line00b75130 *asLine(Object016b9108 *object) /* derived name */
+{
+    return object && object->isKindOf(D_5828438) ? static_cast<Line00b75130 *>(object) : 0;
+}
 
 /* derived names: a subtitle: an int at +0x24 and its lines at +0x28 */
 struct Subtitle00b75130 : Object016b9108 {            /* derived name */
@@ -46,10 +59,11 @@ struct SubtitleSystem00b753d0 { /* derived name */
     int unknownc;               /* +0xc */
     int unknown10;              /* +0x10 */
     int unknown14;              /* +0x14 */
-    u8 unknown18[0x8];
+    float unknown18;            /* +0x18: the line's float at +0x30 when it is above zero */
+    u8 unknown1c[0x4];
     AtomicRef0045c470<Object016b9108> unknown20; /* +0x20: the subtitle shown */
     Line00b75130 *unknown28;                     /* +0x28: its first line */
-    AtomicRef0045c470<Object016b9108> unknown30; /* +0x30 */
+    AtomicRef0045c470<Object016b9108> unknown30; /* +0x30: what FUN_00b75570 holds */
     /* +0x38: four bytes made 0xff together (`mov dword [r14+0x38], -1`),
      * the last cleared again for a line whose float at +0x30 is above zero
      * (0xb752d8) */

@@ -19,9 +19,18 @@ class Object016b4c08 : public Object01343880 /* derived name */
     Object016b4c08(const Name &name);
     virtual ~Object016b4c08();
 
+    /* +0x44: Object016aeff0's offer of a node takes the node whose
+     * component of this class holds the greater one (FUN_00849e00: `mov
+     * eax, [rdx+0x44]; cmp eax, [r15+0x44]; jge`) */
+    int priority() const /* derived name */
+    {
+        return priority44;
+    }
+
   private:
     AtomicRef0045c470<Object016b9108> held38; /* +0x38 */
-    void *unknown40;                          /* +0x40: null from the constructor; not traced */
+    int unknown40;                            /* +0x40: zero from the constructor; not traced */
+    int priority44;                           /* +0x44: zero from the constructor (derived name) */
 };
 
 /* derived name: the complete destructor FUN_00b0e650: the body is empty; the

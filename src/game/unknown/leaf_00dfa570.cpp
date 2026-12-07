@@ -5,32 +5,14 @@
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_asset00dfa570.h"
-
-/* derived names: an image the asset is made from: its pixels, their bytes,
- * a row's pitch, the width and the height */
-struct Image00dfa570 { /* derived name */
-
-    void setSize(u32 newWidth, u32 newHeight) /* derived name */
-    {
-        width = newWidth;
-        height = newHeight;
-    }
-
-    const void *pixels; /* +0x0 */
-    u32 size;           /* +0x8 */
-    u32 pitch;          /* +0xc */
-    u32 width;          /* +0x10 */
-    u32 height;         /* +0x14 */
-    u8 unknown18[0x8];
-};
+#include "tlg_game_object00d6eeb0.h"
 
 /* the default image's 4x4 pixels (64 bytes; not typed, D18) */
 extern const u32 D_179ec90[16];
 
-/* derived name: the image an asset with none points at; its size is the
- * renderer's default texture's once an asset falls back to it; also the
- * level FUN_00e981c0 (leaf_00e980d0.cpp) compares before freeing */
-Image00dfa570 D_57ac878 = {D_179ec90, 0x40, 0x10, 4, 4};
+/* the level an asset with none points at (tlg_game_object00d6eeb0.h); the
+ * pixels are not its own (depth 0) */
+Level00d6eeb0 D_57ac878 = {(u8 *)D_179ec90, 0x40, 0x10, 4, 4};
 
 /* derived names: the renderer (the object at 0x5835fb0): its default
  * texture at +0x87a0 */
@@ -59,7 +41,7 @@ Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset) /* 
     if (asset->flags)
         asset->slot5();
     if (!texture) {
-        if (asset->image == &D_57ac878 && !asset->data) {
+        if (asset->levels == &D_57ac878 && !asset->data) {
             asset->texture = renderer->defaultTexture;
             D_57ac878.setSize(renderer->defaultTexture->width, renderer->defaultTexture->height);
             asset->format = 0x57;
@@ -94,7 +76,7 @@ JsUnknown *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
     if (asset->flags)
         asset->slot5();
     if (!texture) {
-        if (asset->image == &D_57ac878 && !asset->data) {
+        if (asset->levels == &D_57ac878 && !asset->data) {
             texture = D_5835fb0->defaultTexture;
             asset->texture = texture;
             D_57ac878.setSize(texture->width, texture->height);

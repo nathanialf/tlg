@@ -2,6 +2,7 @@
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object00431030.h"
 
 /* derived names: the script C function "Soldier_DropOrPutbackWeapon"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x223102): reads
@@ -29,23 +30,11 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-/* derived names: the soldier's component (leaf_00431030.cpp's object), as
- * far as this function reads it */
-struct Object00431030 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2d4];
-    Object016b9108 *weapon; /* +0x360: FUN_00431100 compares it with its weapon */
-    int unknown368;         /* +0x368 */
-    int unknown36c;         /* +0x36c */
-    u8 unknown370[0x1b0];
-    int unknown520; /* +0x520 */
-};
-
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);    /* derived name */
-void FUN_00431100(Object00431030 *self, Object016b9108 *weapon, int unknown2); /* derived name */
-void FUN_0045c670(Object00431030 *self, bool nil);                             /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_0045c670(Object00431030 *self, bool nil);                          /* derived name */
 
 /* derived name: whether an argument is nil (tag 0): false past the frame's
  * top (`test byte [rax], 0xf; sete` at 0x4691ab) */

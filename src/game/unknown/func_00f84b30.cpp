@@ -1,10 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3d88.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_libc.h"
 
 /* derived names: FUN_00f84b30 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -125,4 +127,115 @@ void FUN_013d8550(Object016d3e30 *self) /* derived name */
         FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
+}
+
+/* derived names: the two points FUN_00f7b920 orders (its one caller,
+ * FUN_00f7baf0, passes the record from its stack) */
+struct Segment00f7b920 { /* derived name */
+    u8 unknown0[0x10];
+    Float4A start; /* +0x10 */
+    Float4A end;   /* +0x20 */
+};
+
+/* derived names: FUN_00f7baf0's object: a skeleton at +0x40 (its poses at
+ * +0x140) and the index of the bone whose pose is read at +0x2a0 */
+struct Object00f7baf0 { /* derived name */
+    u8 unknown0[0x40];
+    FadeSkeleton013ce2d0 skeleton; /* +0x40 */
+    u8 unknown148[0x2a0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+    const int *boneIndex; /* +0x2a0 */
+};
+
+/* derived name: the segment's direction normalized and crossed with the y
+ * axis; the bone's pose taken (from the origin and no rotation) and its x
+ * axis; where the cross product points along that axis, the two points
+ * swapped */
+// NONMATCHING: 2 compiles, 454-460 bytes for 463: the y axis's lanes are read in the base as integers
+// (`mov rax, [VECTOR_Y]; mov edx, [VECTOR_Y+8]; shr rcx, 0x20; vmovd`), here as float loads (a Vec4
+// copy gives a vector load and shuffles); the swap goes through a stack temporary shared with the axis
+// (`vmovaps [rbp-0x40]`), here through integer registers; the dot product's three loads come first in
+// the base
+void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived name */
+{
+    const float dx = segment->end.x - segment->start.x;
+    const float dy = segment->end.y - segment->start.y;
+    const float dz = segment->end.z - segment->start.z;
+    const float dw = segment->end.w;
+    const float lengthSquared = dx * dx + dy * dy + dz * dz + dw * dw;
+    float inverse = 0.0f;
+    if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
+        inverse = 1.0f / sqrtf(lengthSquared);
+    const float nx = dx * inverse;
+    const float ny = dy * inverse;
+    const float nz = dz * inverse;
+    const Vec4 &up = VECTOR_Y.v;
+    const float cx = ny * lane(up, 2) - nz * lane(up, 1);
+    const float cy = nz * lane(up, 0) - nx * lane(up, 2);
+    const float cz = nx * lane(up, 1) - ny * lane(up, 0);
+    Float4 axis;
+    Vec4 rotation = VECTOR_W.v;
+    Vec4 position = _mm_setzero_ps();
+    const int index = *self->boneIndex;
+    FUN_013ce2d0(&self->skeleton, &position, index, self->skeleton.poses);
+    FUN_013ce660(&self->skeleton, &rotation, index, self->skeleton.poses);
+    FUN_01353470(&axis, reinterpret_cast<const Float4A &>(rotation));
+    if (cx * axis.x + cy * axis.y + cz * axis.z > 0.0f) {
+        const Float4A first = segment->end;
+        segment->end = segment->start;
+        segment->start = first;
+    }
+}
+
+/* derived names: the target entry of a joint, its position (+0x50) and
+ * rotation (+0x60) computed from the model's pose on first use, the entry's
+ * int at +0x90 set (joint() of func_00fba4b0.cpp, for this unit's fade) */
+static inline FadeTargetEntry013d2490 &joint(Object016d3d88 *fade, int i) /* derived name */
+{
+    FadeTarget013d2490 *target = fade->owner->target;
+    FadeTargetEntry013d2490 &entry = target->entries[i];
+    if (!entry.unknown90) {
+        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        const int index = target->unknown28[i];
+        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        entry.unknown90 = 1;
+    }
+    return entry;
+}
+
+/* derived names: where an edge is held: the edge's position moved 0.02
+ * along the y axis of the rotation, and that rotation (FUN_00f846e0 reads
+ * both) */
+struct EdgeFrame00f844f0 { /* derived name */
+    Float4Data position;   /* +0x0 */
+    Vec4 rotation;         /* +0x10 */
+};
+
+/* derived name: the rotation turned toward the side's edge from the root
+ * joint's position; its body is not written */
+void FUN_00f7ca60(FadeModel013d4610 *model, Vec4 *rotation, const Vec4 *root,
+                  int side); /* derived name */
+
+/* derived names: the frame of the side's edge for a joint: the joint's
+ * rotation turned by FUN_00f7ca60 from the root joint's position, and the
+ * edge's position moved a little along its y axis */
+// NONMATCHING: 2 compiles, 499 bytes for 489: one class left, the root joint's position: GVN's
+// scalar PRE turns `&root.unknown50` after the second joint() into a phi of the computed path's
+// `lea rsi, [rbx+0x50]` and an `add rbx, 0x50` on the skip path (that address spilled across the
+// two calls, the frame 0x58 for 0x48); the base adds 0x50 once after the join (no phi: either no
+// PRE, or InstCombine's FoldPHIArgGEPIntoPHI, which needs the computed path's GEP to have one use)
+void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
+                  int side) /* derived name */
+{
+    const FadeTargetEntry013d2490 &entry = joint(fade, index);
+    const FadeTargetEntry013d2490 &root = joint(fade, 0);
+    Vec4 rotation = entry.unknown60;
+    FUN_00f7ca60(fade->model, &rotation, &root.unknown50, side);
+    Float4Data position = fade->model->edges[side].position;
+    const AxisValue01353470 axis = axisY(reinterpret_cast<const Float4A &>(rotation));
+    position.x += 0.02f * axis.f[0];
+    position.y += 0.02f * axis.f[1];
+    position.z += 0.02f * axis.f[2];
+    out->position = position;
+    out->rotation = rotation;
 }

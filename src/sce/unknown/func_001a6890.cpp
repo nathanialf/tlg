@@ -17,10 +17,9 @@ int FUN_001a7120(u32 *out, u32 format); /* derived name */
  * by FUN_001a72f0's bits for the tile mode, the format's bits and the
  * fragments. 0x80d30000 without a target or for a tile mode whose kind
  * FUN_001a7040 refuses, a reader's status otherwise. */
-// NONMATCHING: 75/117, 413 bytes as the base, every slot and call the base's: the alignment's shift is
-// made where FUN_001a72f0's bits are read (`mov cl, [rbp-0x4c]; shl` before FUN_001a7060) where the base
-// reads them there whole (`mov r13d, [rbp-0x4c]`) and shifts at the end (`mov cl, r13b; shl edx, cl`
-// after FUN_001a7000), which leaves the end's registers; written at the end the read moves there too.
+// NONMATCHING: 106/117, 413 bytes as the base: the bits kept as read and the alignment's shift made after
+// FUN_001a7000 gives the base's end; left: the size pointer in rdi (base rsi), the shift before the
+// blocks' `shr` (base after), and the product's destination (`imul rsi, rax`, base `imul rax, rcx`).
 int FUN_001a6890(u64 *size, u32 *align, const RenderTarget0149a070 *target) /* derived name */
 {
     if (!target)
@@ -52,12 +51,13 @@ int FUN_001a6890(u64 *size, u32 *align, const RenderTarget0149a070 *target) /* d
     status = FUN_001a72f0(&bankBits, tileMode, bitsPerElement, fragments);
     if (status != 0)
         return status;
-    const u32 alignment = 0x2000u << bankBits;
+    const u32 bits = bankBits;
     u32 mode;
     status = FUN_001a7060(&mode, tileMode);
     if (status != 0)
         return status;
     FUN_001a7000(kind);
+    const u32 alignment = 0x2000u << bits;
     const u64 blocks = (sliceBytes + 0xff) >> 8;
     if (size)
         *size = slices * ((blocks & (alignment - 1)) == 0 ? blocks : (blocks + 0xfff) & ~0xfffull);

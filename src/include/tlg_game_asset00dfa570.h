@@ -9,12 +9,12 @@
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object016b9108.h"
 
-struct Image00dfa570; /* derived name (leaf_00dfa570.cpp) */
+struct Level00d6eeb0; /* derived name (tlg_game_object00d6eeb0.h) */
 
 /* derived names: a texture asset: the flag 2 at +0x16 set once it is
  * released to this thread (FUN_00cbd050), its flags at +0x20 (slot 5 run
  * for any), the texture made from it at +0x38, its data at +0x40, a format
- * at +0x50 and its image at +0x68 */
+ * at +0x50 and its levels at +0x68, Object00d6eeb0's */
 class Asset00dfa570 : public Object016b9108 /* derived name */
 {
   public:
@@ -26,7 +26,7 @@ class Asset00dfa570 : public Object016b9108 /* derived name */
     u8 unknown48[0x8];
     int format; /* +0x50 */
     u8 unknown54[0x68 - 0x54];
-    Image00dfa570 *image; /* +0x68 */
+    Level00d6eeb0 *levels; /* +0x68 */
 };
 
 #endif

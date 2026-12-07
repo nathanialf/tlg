@@ -6,10 +6,10 @@
  * runs as a tail call; slot 0 of the vtable at 0x16bab08 (stored by
  * FUN_00b7d020 FUN_00d70ae0 FUN_00d88310 0x139d760), slot 1 (0x13bb7a0) the
  * deleting destructor calling 0x139d760 before operator delete. The class
- * form: Object013bb790 derives from Object0139d760, whose destructor is the
+ * form: Object013bb790 derives from Object016bab08 (tlg_game_object0139d760.h), whose destructor is the
  * one at 0x139d760 (its row named for it, D15), and its own destructor is
  * defined empty out of line. */
-class Object013bb790 : public Object0139d760 /* derived name */
+class Object013bb790 : public Object016bab08 /* derived name */
 {
   public:
     virtual ~Object013bb790();

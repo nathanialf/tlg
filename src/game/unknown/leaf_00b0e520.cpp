@@ -16,7 +16,7 @@ struct Value00b0e520 : Object016b9108 {};
  * set to it. The empty name is not released: the module knows the callee
  * only reads it, and the name's scope ends before the exchange (an atomic
  * operation between the two would keep the release). */
-Object016b4c08::Object016b4c08(const Name &name) : Object01343880(name), unknown40(0)
+Object016b4c08::Object016b4c08(const Name &name) : Object01343880(name), unknown40(0), priority44(0)
 {
     Value00b0e520 *made =
         static_cast<Value00b0e520 *>(FUN_00cbc5a0(D_5945a38, D_5831930, Name(), 0));

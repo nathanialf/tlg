@@ -16,14 +16,26 @@
 
 /* derived names: one level of the image (0x20 bytes) */
 struct Level00d6eeb0 { /* derived name */
-    u8 *data;          /* +0x0 */
-    unsigned size;     /* +0x8: pitch times height */
-    unsigned pitch;    /* +0xc */
-    unsigned width;    /* +0x10 */
-    unsigned height;   /* +0x14 */
-    int depth;         /* +0x18: 1 */
+
+    void setSize(unsigned newWidth, unsigned newHeight) /* derived name */
+    {
+        width = newWidth;
+        height = newHeight;
+    }
+
+    u8 *data;        /* +0x0 */
+    unsigned size;   /* +0x8: pitch times height */
+    unsigned pitch;  /* +0xc */
+    unsigned width;  /* +0x10 */
+    unsigned height; /* +0x14 */
+    int depth;       /* +0x18: 1 */
     u8 unknown1c[0x4];
 };
+
+/* derived name: the 4 by 4 level the images share before they have their
+ * own (defined in leaf_00dfa570.cpp; its size the renderer's default
+ * texture's once an asset falls back to it, FUN_00dfa570) */
+extern Level00d6eeb0 D_57ac878;
 
 class Object00d6eeb0 : public Object016ba268 /* derived name */
 {

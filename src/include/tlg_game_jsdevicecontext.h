@@ -174,6 +174,18 @@ struct Target01499350 {
     const CsShader0132bd70 *shader; /* +0x120 */
 };
 
+/* derived names: a viewport as the context keeps it (+0x44ec, 24 bytes
+ * each, sixteen up to the changed byte at +0x466c): FUN_00bb4080 sets
+ * one of (0, 0, width, height, 0, 1) */
+struct JsViewport { /* derived name */
+    float x;
+    float y;
+    float width;
+    float height;
+    float minDepth;
+    float maxDepth;
+};
+
 class JsDeviceContext : public Object0130acb0
 {
   public:
@@ -338,6 +350,54 @@ class JsDeviceContext : public Object0130acb0
         changed46a0 |= 1;
     }
 
+    /* derived names: the render targets (eight at +0x4488, the ones past
+     * the count cleared) and the depth target, each marked changed by its
+     * byte (FUN_00bb0f30 with one view, FUN_00bb4080 with none) */
+    void setRenderTargets(u32 count, void *const *targets, void *depth)
+    {
+        renderTargetCount = count;
+        for (u32 i = 0; i < 8; ++i)
+            renderTargets[i] = i < count ? targets[i] : 0;
+        renderTargetsChanged = true;
+        depthTarget = depth;
+        depthTargetChanged = true;
+    }
+
+    /* derived name: the viewports copied, marked changed by +0x466c */
+    void setViewports(u32 count, const JsViewport *viewports)
+    {
+        viewportCount = count;
+        for (u32 i = 0; i < count; ++i)
+            this->viewports[i] = viewports[i];
+        viewportsChanged = true;
+    }
+
+    /* derived name: the state at +0x46c8, marked changed by +0x46d8 when
+     * it is another one (FUN_00bb0f30, FUN_00bb4080) */
+    void setState46c8(void *state)
+    {
+        if (state46c8 == state)
+            return;
+        state46c8 = state;
+        state46c8Changed = true;
+    }
+
+    /* derived name: the state at +0x46e0 with its word, marked changed by
+     * +0x46ec (FUN_00bb0f30 with 0x80, FUN_00bb4080 with 0) */
+    void setState46e0(void *state, u32 value)
+    {
+        state46e0 = state;
+        value46e8 = value;
+        state46e0Changed = true;
+    }
+
+    /* derived name: the first two pointers at +0x980 (FUN_00bb0f30) */
+    void setUnknown980(void *first, void *second)
+    {
+        unknown980[0] = first;
+        unknown980[1] = second;
+    }
+
     void setUnknown4690(JsUnknown *value)
     {
         if (unknown4690 == value)
@@ -382,14 +442,34 @@ class JsDeviceContext : public Object0130acb0
     u8 changed447c; /* +0x447c (derived name) */
     u8 unknown447d[3];
     u32 topology; /* +0x4480 (derived name) */
-    u8 unknown4484[0x4670 - 0x4484];
+    /* derived names: the targets of setRenderTargets and the viewports of
+     * setViewports */
+    u32 renderTargetCount;     /* +0x4484 */
+    void *renderTargets[8];    /* +0x4488 */
+    bool renderTargetsChanged; /* +0x44c8 */
+    u8 padding44c9[7];
+    void *depthTarget;       /* +0x44d0 */
+    bool depthTargetChanged; /* +0x44d8 */
+    u8 unknown44d9[0x44e8 - 0x44d9];
+    u32 viewportCount;        /* +0x44e8 */
+    JsViewport viewports[16]; /* +0x44ec */
+    bool viewportsChanged;    /* +0x466c */
+    u8 padding466d[3];
     Target01499350 *m_pCurrentComputeShader; /* +0x4670: stored by slot 7 */
     u8 unknown4678[0x4690 - 0x4678];
     /* derived names: references the destructor drops (+0x4698 first) */
     JsUnknown *unknown4690; /* +0x4690 */
     JsUnknown *unknown4698; /* +0x4698 */
     u8 changed46a0;         /* +0x46a0 (derived name) */
-    u8 unknown46a1[0x46f0 - 0x46a1];
+    u8 unknown46a1[0x46c8 - 0x46a1];
+    void *state46c8; /* +0x46c8 (derived name) */
+    u8 unknown46d0[0x8];
+    bool state46c8Changed; /* +0x46d8 (derived name) */
+    u8 padding46d9[7];
+    void *state46e0;       /* +0x46e0 (derived name) */
+    u32 value46e8;         /* +0x46e8 (derived name) */
+    bool state46e0Changed; /* +0x46ec (derived name) */
+    u8 padding46ed[3];
     JsUnknown *blendState;  /* +0x46f0 (derived name) */
     float blendFactor[4];   /* +0x46f8 (derived name) */
     u32 sampleMask;         /* +0x4708 (derived name) */

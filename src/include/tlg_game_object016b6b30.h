@@ -31,6 +31,11 @@ class Object016b6b30 /* derived name */
      * hidden, "SpellSystem" faded out, the name let go (leaf_00b61f90.cpp) */
     void finishGuide(); /* derived name */
 
+    /* 0xb62150: the guide's entry the held object at +0x48e10 names (its
+     * name at +0x94) shown when it has a count, the name kept at +0x48e00
+     * and "SpellSystem" taken out of the guide's fade (leaf_00b62150.cpp) */
+    void startGuide(); /* derived name */
+
   private:
     u8 unknown8[0x78];
     Array01343a80<u32> values80;         /* +0x80 */

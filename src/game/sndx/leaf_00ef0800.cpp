@@ -49,10 +49,12 @@ static bool FUN_00ef0800_next(const Group00ef0800 *group, u32 *cursor, int *slot
 }
 
 /* derived name: one group's bit in every slot of its ranges set or cleared */
-// NONMATCHING: 234 bytes for 233, the loop's structure equal and the group's bit now the base's 64-bit `shl r10, cl` (a 64-bit one shifted, kept to 32 bits); left: the base selects the set value (`cmovne r9d`) at entry before the first range test and saves rbx/rbp only, this build selects it after the cursor setup and saves r14 too (the set value as a local computed first is the lead)
+// The set value is chosen once at entry (`cmovne` before the first range
+// test): written before the walk it stays in the entry block.
 void FUN_00ef0800(Player00ef0800 *player, u32 group, bool set) /* derived name */
 {
     const u32 bit = u64(1) << group;
+    const u32 value = set ? bit : 0;
     const Group00ef0800 *ranges = &player->groups[group];
     u32 cursor = 0;
     int slot;
@@ -63,7 +65,7 @@ void FUN_00ef0800(Player00ef0800 *player, u32 group, bool set) /* derived name *
         u32 &word = player->slotGroups[index >> 3];
         const u32 shift = (index & 7) * 4;
         u32 groups = (word >> shift) & 0xf;
-        groups = (groups & ~bit) | (set ? bit : 0);
+        groups = (groups & ~bit) | value;
         word = (word & ~(0xfu << shift)) | ((groups & 0xf) << shift);
     } while (FUN_00ef0800_next(ranges, &cursor, &slot));
 }

@@ -1,26 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_libc.h"
-
-/* derived names: a position, four floats 16-byte aligned, copied whole */
-struct alignas(16) Position004ef5c0 { /* derived name */
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
-/* derived names: the body the object at 0x16aa7d8's class holds at +0x28:
- * a flag word at +0x24 (0x200 set while the state is FISH_boot's) and its
- * position at +0x120, set through FUN_00c57c10 */
-struct Body004ef5c0 { /* derived name */
-    u8 unknown0[0x24];
-    int flags; /* +0x24 */
-    u8 unknown28[0xf8];
-    Position004ef5c0 position; /* +0x120 */
-};
-
-void FUN_00c57c10(Body004ef5c0 *body, const Position004ef5c0 *position); /* derived name */
 
 /* the name "FISH_boot" (func_004f3010.cpp) */
 extern Name D_57d9924;
@@ -63,7 +44,7 @@ class Object004ef5c0 /* derived name */
     virtual void slot29(float step); /* derived name; not traced */
 
     u8 unknown8[0x20];
-    Body004ef5c0 *body; /* +0x28 */
+    Object016b85e0 *body; /* +0x28: a scene node */
     u8 unknown30[0xe8];
     Name state; /* +0x118 (derived name) */
 };
@@ -75,12 +56,13 @@ class Object004ef5c0 /* derived name */
 void Object004ef5c0::slot26(float step)
 {
     if (state == D_57d9924) {
-        body->flags |= 0x200;
-        Position004ef5c0 position = body->position;
+        body->unknown24 |= 0x200;
+        Float4A position;
+        position = body->unknown120; /* assigned whole, one 16-byte move (as leaf_007a88e0.cpp) */
         position.y = position.y + (0.3f - 0.6f * (rand() / (float)RAND_MAX));
         FUN_00c57c10(body, &position);
     } else {
-        body->flags &= ~0x200;
+        body->unknown24 &= ~0x200;
     }
     slot29(step);
 }

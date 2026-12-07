@@ -81,6 +81,7 @@ struct Xfader00f0d330 {     /* derived name */
 };
 
 void FUN_00f0d330(Xfader00f0d330 *xfader); /* derived name */
+
 int FUN_00f0d120(Xfader00f0d330 *xfader, u32 id, u32 group, u32 key,
                  const char *name); /* derived name */
 

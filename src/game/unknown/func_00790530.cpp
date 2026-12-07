@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_quaternion.h"
 
 /* derived names: FUN_00790530 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -18,12 +19,7 @@ Name D_5818340(D_15955a4, false);
 Name D_5818344(D_15955b1, false);
 Name D_5818480(D_15955b9, false);
 
-/* derived names: a rotation as leaf_013435f0.cpp's types: four floats, and a
- * 4x4 matrix whose rows are the axes */
-struct Quaternion { /* derived name */
-    float x, y, z, w;
-};
-
+/* derived names: a 4x4 matrix whose rows are the axes, as leaf_013435f0.cpp's */
 struct Matrix44 { /* derived name */
     Float4A rows[4];
 };

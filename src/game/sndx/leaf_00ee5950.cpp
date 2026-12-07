@@ -33,23 +33,41 @@ int FUN_00efb300(Object00efb0a0 *object, const SoundKey00ee5950 *key,
 
 static const u32 kRequestKind = 0xff; /* derived name */
 
+/* derived name: the state set on every node of the runtime that plays
+ * `sound` among the nodes of `node`'s owner; the count of nodes set, or the
+ * first failure (inline in FUN_00ee5950: its change is the frame's first slot,
+ * shared with the read unlock's count, rbp-0x38) */
+static int setSoundState(SndxNode00edd740 *node, u32 sound, int state) /* derived name */
+{
+    SndxStateChange00ede020 change;
+    change.state = state;
+    int count = 0;
+    for (SndxNode00edd740 *other = D_5a8e010->nodes->next; other; other = other->next->next) {
+        if (other->sound == sound && other->owner == node->owner) {
+            const int result = FUN_00edd740(other, &change.state, 0x2000000);
+            if (result < 0) {
+                count = result;
+                break;
+            }
+            count++;
+        }
+    }
+    return count;
+}
+
 /* derived name: the state set on every node of the runtime that plays the
  * sound the node's object holds under the key, among the nodes of the same
  * owner; the count of nodes set, or the first failure */
-// NONMATCHING: 404 bytes for 388, all before the node walk equal but for the frame slots (the base: key at rbp-0x50, the
-// read unlock's pair and the state change sharing rbp-0x38/-0x3c; here key at -0x40, the pair at -0x50/-0x34); the walk's
-// failure exit: the base keeps the count in r12, copies it to eax each pass and leaves on `js` with the result in eax,
-// this build predicates the count (`cmovs`, `shr 31; xor 1; add`). Lead: the loop's return through one variable.
 // In leaf_00edd740.cpp's unit the result test is folded away (FUN_00edd740 returns 0 there), so this is its own unit.
 int FUN_00ee5950(SndxNode00edd740 *node, u16 first, u16 second, int state) /* derived name */
 {
+    const SoundRecord00ee5950 *record;
     SoundKey00ee5950 key;
     key.unknown0 = 1;
     key.first = first;
     key.second = second;
     key.unknown6 = 0x4000;
     FUN_00efb0a0(node->object);
-    const SoundRecord00ee5950 *record;
     u32 sound = 0;
     if (FUN_00efb300(node->object, &key, &record, 1)) {
         if (record->kind != kRequestKind) {
@@ -68,16 +86,5 @@ int FUN_00ee5950(SndxNode00edd740 *node, u16 first, u16 second, int state) /* de
         }
     }
     sndxObjectReadUnlock(node->object);
-    SndxStateChange00ede020 change;
-    change.state = state;
-    int count = 0;
-    for (SndxNode00edd740 *other = D_5a8e010->nodes->next; other; other = other->next->next) {
-        if (other->sound == sound && other->owner == node->owner) {
-            const int result = FUN_00edd740(other, &change.state, 0x2000000);
-            if (result < 0)
-                return result;
-            count++;
-        }
-    }
-    return count;
+    return setSoundState(node, sound, state);
 }

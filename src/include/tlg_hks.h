@@ -1257,7 +1257,7 @@ inline void hksi_lua_remove(lua_State *s, int index)
 }
 
 /* derived name: the debugger's print of the stack's values
- * (FUN_00d91230, its body not written) */
+ * (leaf_00d91230.cpp) */
 void FUN_00d91230(void *user, HksDebugger *debugger, int count);
 
 /* hksi_hks_debugprint (the name from its assertion message), inlined: the
