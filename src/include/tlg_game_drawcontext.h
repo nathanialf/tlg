@@ -7,29 +7,12 @@
 
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_gnm.h"
+#include "tlg_game_member01313f00.h"
 
 #define BASE_GFX_CONTEXT_HEADER /* derived name */                                                 \
     "..\\..\\..\\external\\ps4\\include_common\\gnmx/basegfxcontext.h"
 #define DEVICE_CONTEXT_FILE /* derived name */                                                     \
     "D:\\trico\\engine\\anzu\\engine_src\\render\\ps4\\JsDeviceContext.cpp"
-
-/* derived names: the second command buffer's holder at +0x4aa8, its
- * preparation before a draw (FUN_0132e330, not written) and the two-word
- * marker packet written into its buffer when there is room */
-struct CommandBufferHolder0132e330 {
-    CommandBuffer01496a80 *commands; /* +0x0 */
-
-    void writeMarker()
-    {
-        CommandBuffer01496a80 *buffer = commands;
-        if (buffer->remaining() < 2 && !buffer->reserve(buffer, 2, buffer->userData))
-            return;
-        u32 *packet = buffer->cursor;
-        packet[0] = 0xc0008500;
-        packet[1] = 0;
-        buffer->cursor += 2;
-    }
-};
 
 /* the graphics library's import (config/imports.base.txt), declared here
  * until tlg_sce_gnm.h takes it: writes a draw of indexCount indices from
@@ -40,6 +23,73 @@ extern "C" int sceGnmDrawIndexOffset(unsigned *commands, unsigned dwords, unsign
 /* likewise: a draw of indexCount generated indices into `dwords` words */
 extern "C" int sceGnmDrawIndexAuto(unsigned *commands, unsigned dwords, unsigned indexCount,
                                    unsigned flags);
+
+/* the graphics library's import (config/imports.base.txt), declared here
+ * until tlg_sce_gnm.h takes it: writes the choice of one of the library's
+ * own vertex shaders into `dwords` words of a command buffer; zero when
+ * written. The parameter names are derived, read from this call. */
+extern "C" int sceGnmSetEmbeddedVsShader(unsigned *commands, unsigned dwords, int shaderId,
+                                         unsigned modifier);
+
+/* derived names: a command buffer with the word after it whose bit 0 goes
+ * with each draw (the pair at +0x47c0 and +0x47e8 of the draw context,
+ * tlg_game_drawcontext.h), and the four packets FUN_01330140 writes into
+ * it, each when there is room for it; the shader state at +0x2e8 (the
+ * context's +0x4aa8, ClearDepthStencil). */
+struct DrawCommands01330140 /* derived name */
+{
+    CommandBuffer01496a80 commands; /* +0x0 */
+    u32 unknown28;                  /* +0x28: bit 0 goes with each draw */
+    u8 padding2c[0x2e8 - 0x2c];
+    Member01313f00 member; /* +0x2e8 */
+
+    /* the library's vertex shader, 29 words, kept only when it succeeds */
+    void setEmbeddedVsShader(int shaderId, u32 modifier)
+    {
+        if (commands.remaining() < 29 && !commands.reserve(&commands, 29, commands.userData))
+            return;
+        if (sceGnmSetEmbeddedVsShader(commands.cursor, 29, shaderId, modifier) == 0)
+            commands.cursor += 29;
+    }
+
+    /* the three-word packet 0xc0017900 setting the register 0x242, which
+     * carries the bit 0x10000000 in the console's Neo mode */
+    void setRegister242(u32 value)
+    {
+        if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
+            return;
+        const int neoMode = FUN_012fcfd0();
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0017900;
+        packet[1] = neoMode == 1 ? 0x10000242 : 0x242;
+        packet[2] = value;
+        commands.cursor = packet + 3;
+    }
+
+    /* the two-word packet 0xc0002a00 */
+    void writePacket2a(u32 value)
+    {
+        if (commands.remaining() < 2 && !commands.reserve(&commands, 2, commands.userData))
+            return;
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0002a00;
+        packet[1] = value;
+        commands.cursor += 2;
+    }
+
+    /* the auto-index draw, seven words, kept only when it succeeds */
+    void drawIndexAuto(u32 indexCount)
+    {
+        if (commands.remaining() < 7 && !commands.reserve(&commands, 7, commands.userData))
+            return;
+        if (sceGnmDrawIndexAuto(commands.cursor, 7, indexCount, unknown28 & 1) == 0)
+            commands.cursor += 7;
+    }
+};
+
+/* derived name: a draw of three generated indices with the library's
+ * vertex shader 0 (leaf_01330140.cpp) */
+void FUN_01330140(DrawCommands01330140 *self);
 
 /* the vertex shader as Draw's check reads it (JsVertexShader.cpp): the
  * compute-and-vertex part's shader, which a plain draw must not have */
@@ -52,8 +102,6 @@ struct JsVertexShader {
 };
 
 struct DrawContext01314290; /* derived name */
-
-void FUN_0132e330(CommandBufferHolder0132e330 *holder); /* derived name: the holder's preparation */
 
 /* derived names: the state a draw needs written before it (false: the
  * draw is dropped; the arguments are not traced; not written) */
@@ -82,10 +130,7 @@ struct DrawContext01314290 { /* derived name */
     u8 unknown47ec[0xf2];
     u8 dispatchDrawOpen : 1; /* +0x48de, bit 0 */
     u8 unknown48df[0x1c9];
-    CommandBufferHolder0132e330 secondCommands; /* +0x4aa8 */
-    u8 unknown4ab0[0xe555];
-    u8 markerFlags;  /* +0x13005: bit 0, a marker packet is owed */
-    u8 unknown13006; /* +0x13006 */
+    Member01313f00 secondCommands; /* +0x4aa8 */
 
     void Draw(u32 VertexCount, u32 StartVertexLocation);
     void DrawIndexedCommon(u32 indexCount, u32 indexOffset, u32 value479c, bool indexed);

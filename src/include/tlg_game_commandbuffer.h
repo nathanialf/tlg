@@ -127,7 +127,7 @@ struct CommandBuffer01496a80 /* derived name */
      * (JsComputeContext's slot 27 and UpdateSubresource) */
     void *allocateFromCommandBuffer(u32 sizeInBytes, u32 alignment)
     {
-        const u64 dwords = (sizeInBytes + 3ul) / 4;
+        const u32 dwords = (sizeInBytes + 3ul) / 4;
         /* the data and the NOP's two words */
         const u64 packetDwords = dwords + 2;
         const int alignBytes = 1 << alignment;

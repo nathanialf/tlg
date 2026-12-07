@@ -8,14 +8,18 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 
-/* derived name: the hash, the name, 8 bytes not traced, the next. The
+template <class T> class Array05943280;
+struct Link00c1a320;
+
+/* derived name: the hash, the name, the links filed under the name (an
+ * array held by pointer, FUN_00c1a320: `mov r14, [r14+8]`), the next. The
  * destructor releases the name only; 0x18 bytes (the table's entry size,
  * `mov dword [0x5937fdc], 0x18` at 0xc1af58). */
-struct Entry013a2360 { /* derived name */
-    u32 hash;          /* +0x0 */
-    Name name;         /* +0x4 */
-    u8 unknown8[0x8];
-    Entry013a2360 *next; /* +0x10 */
+struct Entry013a2360 {                    /* derived name */
+    u32 hash;                             /* +0x0 */
+    Name name;                            /* +0x4 */
+    Array05943280<Link00c1a320 *> *links; /* +0x8 */
+    Entry013a2360 *next;                  /* +0x10 */
 };
 
 #endif

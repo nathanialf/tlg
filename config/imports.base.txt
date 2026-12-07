@@ -360,7 +360,7 @@ R9lA82OraNs T U func sceAppContentInitialize
 2sWzhYqFH4E V V obj _Stdout
 3+UPM-9E6xY V V func modff
 3GPpjQdAMTw V V func __cxa_guard_acquire
-5Xa2ACNECdo V V func ?
+5Xa2ACNECdo V V func strcpy_s
 6sJWiWSRuqk V V func strncpy
 7pNKcscKrf8 V V func ?
 88Vv-AzHVj8 V V func fmodf

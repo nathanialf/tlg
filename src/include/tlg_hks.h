@@ -1412,7 +1412,9 @@ inline void luaL_pushresult(luaL_Buffer *b)
 /* hksi_lua_insert (the name from its assertion message), inlined: the
  * stack's top value moved down to an index, the ones from there up moved
  * up one: the frame's size read once, the index made an offset back from
- * the top (a negative index negated: `lea eax, [rcx+1]` tested against the
+ * the top (a positive index as size + (1 - index), tested `index > 0`:
+ * FUN_00dd30b0 computes `1 - index`, adds the size and takes it with
+ * `cmovg`; a negative one negated: `lea eax, [rcx+1]` tested against the
  * size in FUN_00decd20), the moves counted up from 1 to it (`dec; jne` on
  * the offset less one, FUN_00de7e90, FUN_00decd20), the slot reached back
  * from the top; the top
@@ -1422,7 +1424,7 @@ inline void luaL_pushresult(luaL_Buffer *b)
 inline void hksi_lua_insert(lua_State *s, int index)
 {
     const int size = argumentCount(s);
-    const int offset = index < 0 ? -index : size - index + 1;
+    const int offset = index > 0 ? size + (1 - index) : -index;
     if (!(offset > 0 && offset <= size)) {
         printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
                "%s() : \"%s\"\n\tat %s(%d)\n",

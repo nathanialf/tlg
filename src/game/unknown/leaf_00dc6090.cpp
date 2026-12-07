@@ -1,21 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_hks.h"
-#include "tlg_hks_profiler.h"
-
-/* derived names: the VM's memory manager, the head of the global state as
- * an allocation reads it (tlg_hks.h's HksGlobal has the function, its user
- * data and the peak; the fields join it when the shared header is next
- * opened): the bytes allocated at +0x18, their peak at +0x20 and a thread
- * at +0x50, whose global's profiler is told of each block */
-struct HksMemory00dc6090 { /* derived name */
-    void *(*allocate)(void *user, void *block, size_t oldSize, size_t newSize);
-    void *user;
-    u8 unknown10[0x8];
-    size_t used; /* +0x18 */
-    size_t peak; /* +0x20 */
-    u8 unknown28[0x28];
-    lua_State *state; /* +0x50 */
-};
+#include "tlg_hks_memory.h"
 
 /* derived names: the collector (leaf_00dc4c50.cpp's HksMarker, tlg_hks.h's
  * HksCollector) as its two stacks read it: the thread it raises an error on
@@ -36,37 +20,13 @@ struct HksGray00dc6090 { /* derived name */
     size_t tableCount;    /* +0xa0 */
 };
 
-/* derived names: the profiler's records of a block allocated and of a block
- * freed (leaf_00dcb060.cpp, leaf_00dcaee0.cpp) and the error raised with
- * the value at the stack's top (its body not written) */
-void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second);
-void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second);
+/* derived name: the error raised with the value at the stack's top (its
+ * body not written) */
 int FUN_00db3c80(lua_State *state, int code);
-
-/* externalAllocate (the name from its assertion message, MemoryManager.h of
- * the VM, line 59): the allocator's function on a block, its old size and
- * its new one, whose answer must be 8-byte aligned */
-static inline void *externalAllocate(HksMemory00dc6090 *memory, void *block, size_t oldSize,
-                                     size_t newSize)
-{
-    void *allocation = memory->allocate(memory->user, block, oldSize, newSize);
-    if (!(((size_t)allocation & 0x7) == 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xab100901, "((hksSize)allocation & 0x7) == 0", "externalAllocate",
-               "Havok Script requires allocations to be at least 8-byte aligned",
-               "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../"
-               "source/Debugger/../Platform/String/../../virtualMachine/String/../Memory/"
-               "MemoryManager.h",
-               59);
-        __builtin_trap();
-    }
-    return allocation;
-}
 
 /* derived name: a block of a kind from the memory manager, null when there
  * is none: the profiler told, the bytes counted and their peak kept */
-static inline void *allocateBlock(HksMemory00dc6090 *memory, size_t size, u8 kind)
+static inline void *allocateBlock(HksMemory00dc6090 *memory, size_t size, int kind)
 {
     void *block = externalAllocate(memory, 0, 0, size);
     if (block) {
@@ -79,14 +39,9 @@ static inline void *allocateBlock(HksMemory00dc6090 *memory, size_t size, u8 kin
 }
 
 /* derived name: a block given back to a thread's memory manager */
-static inline void freeBlock(lua_State *s, void *block, size_t size, u8 kind)
+static inline void freeBlock(lua_State *s, void *block, size_t size, int kind)
 {
-    HksMemory00dc6090 *memory = reinterpret_cast<HksMemory00dc6090 *>(s->global);
-    if (memory->state)
-        if (Writer00dcaee0 *profiler = memory->state->global->profiler)
-            FUN_00dcaee0(profiler, reinterpret_cast<u64>(block), kind, size);
-    memory->used -= size;
-    externalAllocate(memory, block, size, 0);
+    freeBlock(reinterpret_cast<HksMemory00dc6090 *>(s->global), block, size, kind);
 }
 
 /* derived name: the memory error raised on a thread (code -200) with the

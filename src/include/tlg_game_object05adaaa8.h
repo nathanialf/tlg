@@ -32,6 +32,8 @@ class Object016c3b40;  /* tlg_game_object01499f30.h */
 struct QueryDesc01499f30;
 class Object016d7fd0; /* tlg_game_jsrasterizerstate.h */
 struct JsRasterizerDesc;
+struct JsShader0131c920; /* JsDeviceContext.cpp */
+struct PsShader0132bad0; /* tlg_game_member01313f00.h */
 
 /* derived name: an entry of the device's private data (16 bytes: CreateDevice
  * chains them at that stride), the next free one at +0x4. An owner's
@@ -64,6 +66,11 @@ class JsDevice
                                Object016d7fd0 **ppRasterizerState);
     /* leaf_0130a930.cpp: 0, or -2 for no description or an unknown kind */
     int CreateQuery(const QueryDesc01499f30 *pDesc, Object016c3b40 **ppQuery); /* derived name */
+
+    /* the library's shader a shader object holds, as ClearDepthStencil's
+     * check names the call (JsDeviceContext.cpp:207); defined where it is
+     * used */
+    static const PsShader0132bad0 *GetNativeShader(const JsShader0131c920 *shader);
 
     /* the objects whose last reference went, deleted later (0x130af40) */
     static const int kDeleteObjectMax = 0x4000;

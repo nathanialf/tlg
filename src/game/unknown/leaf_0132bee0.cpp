@@ -25,38 +25,38 @@ void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader, Member
 {
     member->csShader = shader;
     if (!shader) {
-        member->csRegister = 0;
-        member->csUserData = nullptr;
-        member->csUserDataCount = 0;
+        member->stageTables[0].firstRegister = 0;
+        member->stageTables[0].userData = nullptr;
+        member->stageTables[0].userDataCount = 0;
         member->shadersSet &= ~0x1;
         member->csBits = 0;
         return;
     }
     member->shadersDirty |= 0x1;
     member->shadersSet |= 0x1;
-    member->csRegister = shader->registers[0];
-    member->csSize = shader->header & 0x7fffff;
+    member->stageTables[0].firstRegister = shader->registers[0];
+    member->stageTables[0].size = shader->header & 0x7fffff;
     member->csBits = shader->unknown24 & 3;
     CommandBuffer01496a80 *commands = member->commands;
     if (commands->remaining() >= 25 || commands->reserve(commands, 25, commands->userData)) {
         if (sceGnmSetCsShaderWithModifier(commands->cursor, 25, shader->registers, 0) == 0)
             commands->cursor += 25;
     }
-    member->csUserData = shader->userData();
-    member->csUserDataCount = shader->header >> 24;
-    member->csState = state;
+    member->stageTables[0].userData = shader->userData();
+    member->stageTables[0].userDataCount = shader->header >> 24;
+    member->stageTables[0].state = state;
     member->slotsDirty &= ~0x1;
     member->slotsDirty |= (shader->header >> 23) & 0x1;
     member->slotsSet |= 0x1;
     u32 end = 0;
-    const u32 count = member->csUserDataCount;
+    const u32 count = member->stageTables[0].userDataCount;
     if (count) {
-        const u32 slot = member->csUserData[count - 1];
+        const u32 slot = member->stageTables[0].userData[count - 1];
         const u32 reg = (slot >> 16) & 0xff;
         if (reg >= 16)
             end = D_1525710[slot & 0xff] + reg - 16;
     }
-    member->csUserDataEnd = end;
+    member->stageTables[0].userDataEnd = end;
 }
 
 /* derived names: the export shader set in the member at +0x4aa8 of the
@@ -82,16 +82,16 @@ void FUN_0132bee0(Member01313f00 *member, const EsShader0132bee0 *shader, u32 mo
 {
     member->esShader = shader;
     if (!shader) {
-        member->esRegister = 0;
-        member->esUserData = nullptr;
-        member->esUserDataCount = 0;
+        member->stageTables[4].firstRegister = 0;
+        member->stageTables[4].userData = nullptr;
+        member->stageTables[4].userDataCount = 0;
         member->shadersSet &= ~0x10;
         return;
     }
     member->shadersDirty |= 0x10;
     member->shadersSet |= 0x10;
-    member->esRegister = shader->registers[0];
-    member->esSize = shader->header & 0x7fffff;
+    member->stageTables[4].firstRegister = shader->registers[0];
+    member->stageTables[4].size = shader->header & 0x7fffff;
     CommandBuffer01496a80 *commands = member->commands;
     if (commands->remaining() >= 20 || commands->reserve(commands, 20, commands->userData)) {
         if (sceGnmSetEsShader(commands->cursor, 20, shader->registers, modifier) == 0)
@@ -108,19 +108,19 @@ void FUN_0132bee0(Member01313f00 *member, const EsShader0132bee0 *shader, u32 mo
             commands->cursor += 4;
         }
     }
-    member->esUserData = shader->userData();
-    member->esUserDataCount = shader->header >> 24;
-    member->esState = state;
+    member->stageTables[4].userData = shader->userData();
+    member->stageTables[4].userDataCount = shader->header >> 24;
+    member->stageTables[4].state = state;
     member->slotsDirty &= ~0x10;
     member->slotsDirty |= (shader->header >> 19) & 0x10;
     member->slotsSet |= 0x10;
     u32 end = 0;
-    const u32 count = member->esUserDataCount;
+    const u32 count = member->stageTables[4].userDataCount;
     if (count) {
-        const u32 slot = member->esUserData[count - 1];
+        const u32 slot = member->stageTables[4].userData[count - 1];
         const u32 reg = (slot >> 16) & 0xff;
         if (reg >= 16)
             end = D_1525710[slot & 0xff] + reg - 16;
     }
-    member->esUserDataEnd = end;
+    member->stageTables[4].userDataEnd = end;
 }

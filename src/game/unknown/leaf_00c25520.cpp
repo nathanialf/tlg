@@ -29,7 +29,7 @@ struct Object059386f8 { /* derived name */
     float scale170;                  /* +0x170 */
     float scale174;                  /* +0x174 */
     int unknown178;                  /* +0x178 */
-    int unknown17c = 0;              /* +0x17c */
+    Lock059458a4 lock;               /* +0x17c: taken in FUN_00c25e70 (lock cmpxchg at 0xc25e9b) */
     Array01343a80<void *> arrays[7]; /* +0x180 */
     void *unknown228[5];             /* +0x228 */
     float ratio;                     /* +0x250 */
@@ -41,13 +41,7 @@ extern Object059386f8 *D_59386f8;
 /* derived name: the fields before the arrays made in declaration order, the
  * arrays, then the body: the words at the start and at +0x228 cleared, the
  * scales, the index and the singleton's pointer set */
-// NONMATCHING: 629 bytes as the base, 108/112 in a mini with leaf_0139e0d0.cpp (currentHeapIndex()
-// in line): the build makes one 16-byte store of +0x17c and the first array's block and count
-// (a memset MemCpyOpt formed of the four zero stores) and stores the capacity alone after the
-// thread pointer's read; the base stores +0x17c alone and the array's three fields in one 16-byte
-// store, so +0x17c is not next to the array's stores in its IR (a float there gives the same
-// bytes). Next (not compiled, the round's three spent): +0x17c a Lock059458a4
-// (tlg_game_creation.h: its volatile store is never merged, the 0x995609 shape).
+/* equal in a module with leaf_0139e0d0.cpp (currentHeapIndex() in line) */
 Object059386f8::Object059386f8()
 {
     reset();

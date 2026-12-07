@@ -98,12 +98,11 @@ struct Holder00a92990 { /* derived name */
  * FUN_00a927d0 finds it; else the vector in the column `index` of the row
  * of `key`'s link (-1 when the list has no such key) of the holder's record
  * of `name`; the zero vector when nothing is found */
-// NONMATCHING: 621 bytes for 661 in a mini with func_00503fb0.cpp + func_00cbb000.cpp (round 1352C, 2
-// compiles; the record found in the loop or after it the same): the unrolled record search keeps an
-// index (`xor r8d, r8d`, the record's address formed after) where the base steps the record's address
-// itself (`add r9, 0x10`, `add r9, 0x5f0`, ... each case jumping to one row search at 0xa92ba7). Next:
-// the search walking a record pointer over the ten (`for (Record00a92990 *r = records; r != end; ++r)`);
-// the index < 0 path carries FUN_00a927d0's thread-flag shape
+// NONMATCHING: 642 bytes for 661 in a mini with func_00503fb0.cpp + func_00cbb000.cpp (round 1357C:
+// the record pointer walk gives the base's stepped record search, `add r9, 0x10` ... one row search).
+// Left: the thread flag D_16dc098 read through __tls_get_addr where the base adds fs:0 to a GOT offset
+// (FUN_00a927d0's shape); the row's index widened by the loop (`lea rdx, [r8+r8*4]`) where the base
+// sign-extends the found int at the use (`movsxd rcx, r8d`); the node-position cmov's registers
 const Vector4 *FUN_00a92990(const Holder00a92990 *holder, const Name &name,
                             const Name &key, /* derived name */
                             int index)
@@ -125,14 +124,12 @@ const Vector4 *FUN_00a92990(const Holder00a92990 *holder, const Name &name,
         return node ? reinterpret_cast<const Vector4 *>(&node->position) : &D_5829700;
     }
     Records00a92990 *records = holder->records38;
-    Record00a92990 *record = 0;
-    for (int r = 0; r < 10; ++r) {
-        if (records->records[r].name == name) {
-            record = &records->records[r];
+    Record00a92990 *record = records->records;
+    for (; record != records->records + 10; ++record) {
+        if (record->name == name)
             break;
-        }
     }
-    if (!record)
+    if (record == records->records + 10)
         return &D_5829700;
     int row = -1;
     Links00a927d0 *links = D_57c9390->world38->links8e8;

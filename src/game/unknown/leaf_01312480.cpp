@@ -24,10 +24,10 @@ void DrawContext01314290::Draw(u32 VertexCount, u32 StartVertexLocation)
                    "drawIndexAuto can't be called between beginDispatchDraw and endDispatchDraw");
     FUN_0132e330(&secondCommands);
     drawIndexAuto(VertexCount);
-    if (markerFlags & 1) {
+    if (secondCommands.flagse55d & 1) {
         secondCommands.writeMarker();
-        markerFlags = 0;
-        unknown13006 = 1;
+        secondCommands.flagse55d = 0;
+        secondCommands.unknowne55e = true;
     }
     ++drawCount;
     indexTotal += VertexCount;

@@ -69,7 +69,8 @@ static inline void giveBack(int top) /* derived name */
  * called under the script functions' lock with `count` arguments, its int
  * result through `result` (FUN_00a2f370 gives the lock back); a name that
  * does not lead to a function leaves the stack as it was and gives 0 */
-// NONMATCHING: 604 bytes for 615 single-unit (rounds 1342C, 1347C, 1352C; 4 compiles): equal to the
+// NONMATCHING: 604 bytes for 615 single-unit (rounds 1342C to 1357C; 5 compiles; 1357C: the nil test as
+// its own early `giveBack(top); return 0;` ahead of the switch gave two tails, 688 bytes): equal to the
 // getfield's call (0xa2f0f2); the switch on the kind gives the base's one failure tail (0xa2f183, the
 // return's 0 set at its top). Left: (1) the base tests the kind for 0 before 5 (`test eax, eax; je`), here
 // the nil case is folded into the default (same block) and only 5 is tested; (2) the 9/10 to 6 mapping is

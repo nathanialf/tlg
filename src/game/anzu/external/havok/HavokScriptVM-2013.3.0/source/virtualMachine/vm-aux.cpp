@@ -13,12 +13,14 @@ extern const char D_15b8c98[44]; /* the state parameter's message */
  * the stack's top added to the buffer; what fits is copied at once and the
  * value popped; else the value is put below the buffer's pieces, the buffer
  * flushed, the rest of the string added and the value removed */
-// NONMATCHING: 937/921: the value's index (frame size less lvl less 1) folds
-// into the insert's offset here (lvl + 2); the base keeps size + (1 - index)
-// unfolded and tests index > 0 (cmovg), so its index is not seen as the same
-// frame size at Reassociate. Next: the insert's sign test (`index > 0 ?
-// size - index + 1 : -index`, tlg_hks.h has `index < 0`) and where the index
-// is computed; the remove's copy loop follows.
+// NONMATCHING: 921/921, 65/225 (round 1354E): the index is size + ~lvl as the
+// base's; the insert's two offsets fold into one here (select(index > 0,
+// size + 1, 0) - index, then the moves count from it), the base keeps
+// size + (1 - index) and -index apart under `cmovg` (InstCombine's
+// select-of-subs fold, which needs both arms a sub of index: the base's
+// positive arm reached it as an add). Next: what form the insert's body had
+// when it was inlined here (its own optimised body inlined late keeps the
+// add); the remove's copy loop follows.
 void FUN_00dd30b0(luaL_Buffer *buffer)
 {
     if (!(buffer != 0)) {
@@ -49,7 +51,7 @@ void FUN_00dd30b0(luaL_Buffer *buffer)
                0x3238a, D_15b8c8e, D_15b9124, D_15b8c98, HKS_LUA_IMPL_FILE, 898);
         __builtin_trap();
     }
-    const int index = argumentCount(L) - buffer->lvl - 1;
+    const int index = argumentCount(L) - (buffer->lvl + 1);
     hksi_lua_insert(L, index);
     FUN_00ddb460(buffer);
     hksi_luaL_addlstring(buffer, s, len);

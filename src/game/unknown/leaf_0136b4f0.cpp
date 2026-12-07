@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object0136b4f0.h"
 
 /* derived names: the fields of the component of the type D_5826b50 holds,
  * "RBAttributeExt" (func_00a06650.cpp registers them at these offsets:
@@ -24,63 +25,14 @@ struct RBAttributeExt0136b4f0 { /* derived name */
 
 extern Type00503fb0 *D_5826b50; /* derived name */
 
-/* derived names: the object at +0x68 of a side's target: a kind at +0x80
- * and a state at +0xb0 (6: no attribute read) */
-struct Shape0136b4f0 { /* derived name */
-    u8 unknown0[0x80];
-    int kind; /* +0x80 */
-    u8 unknown84[0x2c];
-    int stateb0; /* +0xb0 */
-};
-
-/* derived names: what a side points at: its node at +0x28, an int at +0x30
- * tested non-zero, the shape at +0x68 */
-struct Target0136b4f0 { /* derived name */
-    u8 unknown0[0x28];
-    Object016b85e0 *node; /* +0x28 */
-    int unknown30;        /* +0x30 */
-    u8 unknown34[0x34];
-    Shape0136b4f0 *shape; /* +0x68 */
-};
-
-/* derived names: one of the two 0xb0-byte sides: a weight at +0x10 in
- * [0, 1], flags at +0x70 used when the int at +0x74 is not negative, the
- * target at +0x78 */
-struct Side0136b4f0 { /* derived name */
-    u8 unknown0[0x10];
-    float weight; /* +0x10 */
-    u8 unknown14[0x5c];
-    int flags;              /* +0x70 */
-    int unknown74;          /* +0x74 */
-    Target0136b4f0 *target; /* +0x78 */
-    u8 unknown80[0x30];
-
-    /* the weight inside [0, 1] */
-    bool weighted() const /* derived name */
-    {
-        return weight >= 0.0f && weight <= 1.0f;
-    }
-
-    bool active() const /* derived name */
-    {
-        return weighted() && target && target->unknown30 != 0;
-    }
-};
-
-/* derived names: the object at +0x5c70 of the callers' (FUN_00773aa0 and
- * three others), its sides at +0x50 */
-struct Object0136b4f0 { /* derived name */
-    u8 unknown0[0x50];
-    Side0136b4f0 sides[2]; /* +0x50 */
-};
-
 /* derived name: the flags of the first active side: its own, or packed
  * from its target's attribute component, or by the shape's kind */
 // NONMATCHING: 499 bytes as the base in a probe with func_00503fb0.cpp (isKindOf in line):
 // left: side 1's weight test, which the base branches on its failures (`vucomiss xmm0(0), x;
 // ja; vucomiss x, [1.0]; ja`, the single-expression active()) while side 0's is the kept and of
 // the two passes (setae/setbe/and, cmp 1: weighted() apart); here both take one form, and the
-// registers after it
+// registers after it. Round 1357C: active() is now the branching form FUN_00773aa0 proves for both
+// sides (tlg_game_object0136b4f0.h), so side 0 is the one left (still 499 bytes in the probe)
 int FUN_0136b4f0(const Object0136b4f0 *self) /* derived name */
 {
     if (!self->sides[0].active() && !self->sides[1].active())

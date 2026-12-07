@@ -1,82 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_hks.h"
+#include "tlg_hks_marker.h"
 
-/* derived names: the collector as its marking functions read it. It is the
- * object tlg_hks.h calls HksCollector (the global state from +0x58: +0x20
- * is the weights' markObject); the fields join that struct when the shared
- * header is next opened. The work left in the step at +0x4 and the bound it
- * may not fall under at +0x0; a thread marked after the running one at
- * +0x50; the list of the marked threads at +0xd0 (first) and +0xd8 (last) */
-struct HksMarker { /* derived name */
-    int limit;
-    int remaining; /* +0x4 */
-    u8 unknown8[0x18];
-    int markObject; /* +0x20 */
-    u8 unknown24[0x2c];
-    lua_State *unknown50; /* +0x50 */
-    u8 unknown58[0x78];
-    lua_State *firstThread; /* +0xd0 */
-    lua_State *lastThread;  /* +0xd8 */
-};
-
-/* derived names: the record of an object being traversed, one per level,
- * linked to the level above: the object's type tag, the object and how far
- * its traversal went (what FUN_00dc2de0 is handed when the step's work
- * runs out or the levels run deep) */
-struct HksMarkFrame { /* derived name */
-    HksMarkFrame *parent;
-    int type;
-    void *object; /* +0x10 */
-
-    union {
-        int state;           /* +0x18 */
-        unsigned arrayIndex; /* +0x18, a table's */
-    };
-
-    unsigned nodeIndex; /* +0x1c, a table's */
-};
-
-/* derived name: a weak table's record, the table's weakness at +0x20 (1
- * weak values, 2 weak keys) */
-struct HksMarkTableFrame : HksMarkFrame { /* derived name */
-    unsigned mode;
-};
-
-/* derived name: a thread's record, the open upvalue reached at +0x20 */
-struct HksMarkThreadFrame : HksMarkFrame { /* derived name */
-    HksUpvalue *upvalue;
-};
-
-/* derived names: the traversal of a table, of a value in a slot, of a value
- * and of a structure, and the step's suspension (their bodies not written) */
-void FUN_00dc4d60(HksMarker *marker, HksTable *table, HksMarkFrame *frame, size_t depth);
-void FUN_00dc50f0(HksMarker *marker, HksObject *value, HksMarkFrame *frame, size_t depth);
-void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *frame, size_t depth);
-void FUN_00dc5930(HksMarker *marker, HksStruct *structure, HksMarkFrame *frame, size_t depth);
-void FUN_00dc2de0(HksMarker *marker, HksMarkFrame *frame);
-int FUN_00dc57d0(HksProto *proto);
-
-void FUN_00dc54b0(HksMarker *marker, lua_State *thread, HksMarkThreadFrame *frame, size_t depth);
-
-/* derived name: the collector's mark, the low bit of an object's head */
-static inline u64 &markOf(void *object)
-{
-    return reinterpret_cast<HksGcObject *>(object)->flags;
-}
-
-/* derived name: a string marked unless it is fixed (leaf_00dc57d0.cpp) */
-static inline void markString(HksString *string)
-{
-    if (static_cast<s64>(string->lengthAndFlags) >= 0)
-        markOf(string) |= 1;
-}
-
-/* derived name: the next thread in the collector's list of marked threads,
- * the word at +0xb8 of the state (tlg_hks.h has no field for it yet) */
-static inline lua_State *&nextMarkedThread(lua_State *thread)
-{
-    return *reinterpret_cast<lua_State **>(&thread->unknownb0[8]);
-}
+extern const char D_15bc6f7[38];  /* "newNumElements <= currentNumAllocated" */
+extern const char D_15bc6e9[14];  /* "pushWeakTable" */
+extern const char D_15bc71d[79];  /* the weak stack's message */
+extern const char D_15bc492[118]; /* GarbageCollector.cpp's path */
 
 /* FUN_00dc4c50: a thread marked and traversed: its name marked, the thread
  * linked last in the collector's list of marked threads, then its contents
@@ -185,6 +113,66 @@ void FUN_00dc5600(HksMarker *marker, void *metatable, HksMarkFrame *parent, size
     markStructureMetatable(marker, metatable, parent, depth);
 }
 
+/* pushWeakTable (the name from its assertion message), inlined: a weak
+ * table and its weakness pushed on the collector's stack of weak tables:
+ * the count and the room read, the count raised, then checked against the
+ * room */
+static inline void pushWeakTable(HksMarker *marker, HksTable *table, unsigned mode)
+{
+    const int count = marker->weakTableCount;
+    const int capacity = marker->weakTableCapacity;
+    marker->weakTableCount = count + 1;
+    if (!(count + 1 <= capacity)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x31ba78ea, D_15bc6f7, D_15bc6e9, D_15bc71d, D_15bc492, 1169);
+        __builtin_trap();
+    }
+    HksWeakTableEntry &entry = marker->weakTables[count];
+    entry.table = table;
+    entry.mode = mode;
+}
+
+/* FUN_00dc4d60: a table marked and traversed under a record of type 5 that
+ * carries its weakness: a weak table pushed on the collector's stack, the
+ * table marked, its metatable traversed (FUN_00dc5600's body), the step
+ * suspended when its work runs out or the levels run deep, then its
+ * contents (FUN_00dc5ca0 for a weak one, FUN_00dc5f70). derived name */
+void FUN_00dc4d60(HksMarker *marker, HksTable *table, HksMarkFrame *parent, size_t depth)
+{
+    if (markOf(table) & 1)
+        return;
+    const unsigned mode = getTableWeakness(marker->state, table);
+    HksMarkTableFrame record;
+    HksMarkFrame &frame = record.frame;
+    frame.parent = parent;
+    frame.type = 5;
+    frame.object = table;
+    frame.arrayIndex = 0;
+    frame.nodeIndex = 0;
+    record.mode = mode;
+    if (mode)
+        pushWeakTable(marker, table, mode);
+    markOf(table) |= 1;
+    if (void *metatable = table->metatable) {
+        if (!(reinterpret_cast<u64>(metatable) & 1))
+            FUN_00dc4d60(marker, static_cast<HksTable *>(metatable), &frame, depth - 1);
+        else
+            markStructureMetatable(marker, metatable, &frame, depth);
+    }
+    const int remaining = marker->remaining - marker->markObject;
+    if (remaining < marker->limit)
+        FUN_00dc2de0(marker, &frame);
+    else
+        marker->remaining = remaining;
+    if (depth >= 301)
+        FUN_00dc2de0(marker, &frame);
+    if (mode)
+        FUN_00dc5ca0(marker, table, &record, depth - 1);
+    else
+        FUN_00dc5f70(marker, table, &frame, depth);
+}
+
 /* derived name: the type tag byte of a structure's word, as it is stored
  * (the byte of its block's first word; tlg_hks.h's structureWord) */
 static inline u8 structureTag(const HksStruct *structure, size_t index)
@@ -236,15 +224,6 @@ void FUN_00dc5930(HksMarker *marker, HksStruct *structure, HksMarkFrame *frame, 
  * record stopped: its environment (-2), then its upvalues from the last
  * (the record counts them down) and its code with the code's strings
  * (FUN_00dc57d0). derived name */
-// NONMATCHING: 223 bytes for 223, 49/68 single-unit (round 911E, 4 compiles): the two states, the calls and
-// the code's marking are the base's. Residual, the upvalues' loop: the base's counter is the index itself
-// (`dec ebx` before the loop, stored as it is, `dec ebx; cmp ebx, -1; jne` at 0xdc579e: an equality exit) and
-// its slot pointer starts from the sign-extended count (`movsxd rax, ebx; lea r15, [rcx+rax*8+0x30]`); this
-// build counts index + 1 (`lea eax, [rbx-1]` stored, `dec ebx; jg`) and extends index. Measured: indexing
-// `upvalues[i]` with either loop form widens the counter to 64 bits (213 bytes); `slot = upvalues + count`
-// with `i > 0; --i; --slot` at the top gives the base's pointer and `cmp ebx, 1; jg` (226 bytes). Lead: the
-// loop's exit as IndVarSimplify can count it (the base's `!= -1` is its rewritten exit test), with the slot
-// from the count.
 void FUN_00dc56f0(HksMarker *marker, HksClosure *closure, HksMarkFrame *frame, size_t depth)
 {
     switch (frame->state) {
@@ -255,10 +234,11 @@ void FUN_00dc56f0(HksMarker *marker, HksClosure *closure, HksMarkFrame *frame, s
     case -1:
         frame->state = closure->proto->upvalueCount;
     }
-    int i = frame->state - 1;
-    for (HksUpvalue **slot = &closure->upvalues[i]; i >= 0; --i, --slot) {
-        frame->state = i;
-        if (HksUpvalue *upvalue = *slot) {
+    const int count = frame->state;
+    HksUpvalue **slot = &closure->upvalues[count];
+    for (int n = 0; n < count; ++n) {
+        frame->state = count - 1 - n;
+        if (HksUpvalue *upvalue = *--slot) {
             markOf(upvalue) |= 1;
             marker->remaining -= marker->markObject;
             FUN_00dc50f0(marker, upvalue->value, frame, depth - 2);
@@ -304,9 +284,10 @@ void FUN_00dc5f70(HksMarker *marker, HksTable *table, HksMarkFrame *frame, size_
 // unfolded (the and used past its block); this build leaves the weak-values test inside the plain-keys copy
 // (96 bytes short) and folds the test (`test dl, 2`). Lead: what makes LoopUnswitch's size quota admit the
 // fourth copy (the loop body's IR size, or the weak-values test on the hash part as its own value).
-void FUN_00dc5ca0(HksMarker *marker, HksTable *table, HksMarkTableFrame *frame, size_t depth)
+void FUN_00dc5ca0(HksMarker *marker, HksTable *table, HksMarkTableFrame *record, size_t depth)
 {
-    const unsigned mode = frame->mode;
+    HksMarkFrame *frame = &record->frame;
+    const unsigned mode = record->mode;
     const int weakValues = mode & 1;
     const unsigned arraySize = table->arraySize;
     for (unsigned i = frame->arrayIndex; i < arraySize; ++i) {

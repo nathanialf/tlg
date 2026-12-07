@@ -8,6 +8,14 @@
  * emits the vtable. */
 Object016c7208::~Object016c7208() {}
 
+/* derived name: FUN_0021c020, the constructor: the root's, then the arrays,
+ * the name and the list made empty, the words at +0x44 and +0x48 cleared
+ * (the list's vptr, its words and count and first name in one 16-byte
+ * store, then the other 63 names) */
+Object016c71d0::Object016c71d0(const Name &name) : Object016b9108(name), unknown44(0), unknown48(0)
+{
+}
+
 /* derived name: FUN_01346cc0, the base-object destructor (D2) of the class
  * that holds one at +0x68, whose vtable is at 0x16c71d0: the body is empty;
  * the list's destructor above is in line (both vptrs stored first), which

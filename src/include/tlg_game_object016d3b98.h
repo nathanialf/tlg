@@ -35,7 +35,8 @@ class Object016d3b98 : public Head013d6840 /* derived name */
  * (config/vtables.derived.base.txt), 0x240 bytes: the head of
  * Object013d6840's shape, five Object016d3b98 and an Object013d6840 (slot 2,
  * FUN_013d3b20 in leaf_013d3b20.cpp, resets each). Its destructor
- * (FUN_013d35e0, reached from slot 0's 0x13d68f0) is not written. */
+ * (FUN_013d35e0, the base object destructor, reached from slot 0's 0x13d68f0)
+ * is in leaf_013d66e0.cpp. */
 class Object016d3b48 : public Head013d6840 /* derived name */
 {
   public:

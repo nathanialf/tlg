@@ -11,6 +11,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_object004ac9b0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_nametable.h"
 #include "tlg_math.h"
@@ -70,9 +71,10 @@ class Object016a9fe8 : public Object01343880 /* derived name */
     virtual void slot8();
 
     int unknown34; /* +0x34: not traced */
-    /* +0x38: a counted reference and its name at +0x40, given up by
-     * FUN_004ab640 (leaf_004ab640.cpp) */
-    AtomicRef0045c470<Object016b9108> reference;
+    /* +0x38: a counted reference to an object of links and its name at
+     * +0x40, given up by FUN_004ab640 (leaf_004ab640.cpp), which hands it
+     * to FUN_00c63970 */
+    AtomicRef0045c470<Object016bdb18> reference;
     Name name;                                 /* +0x40 */
     NameTable<Entry016a9fe8_48, 16> table48;   /* +0x48 */
     Ref00503fb0<Object016b9108> fires[4];      /* +0xe8 */

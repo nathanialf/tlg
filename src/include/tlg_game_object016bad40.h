@@ -11,8 +11,8 @@
 /* derived names: the class whose vtable is at 0x16bad40
  * (config/vtables.derived.base.txt, stored by FUN_00d85060 FUN_013bbb30
  * FUN_013bbc00), derived from Object01343880: slots 7 and 8 override
- * the base's (FUN_00d85230, FUN_00d85500; declared, their bodies are not
- * members yet). 0x70 bytes (`mov edi,
+ * the base's (FUN_00d85230, defined in leaf_00d85230.cpp; FUN_00d85500,
+ * whose body is not a member yet). 0x70 bytes (`mov edi,
  * 0x70` before operator new in the creator). Its own fields are traced
  * where its creator FUN_00d85060 sets them and its destructor FUN_013bbb30
  * tears them down. */
@@ -26,8 +26,8 @@ class Object016bad40 : public Object01343880 /* derived name */
     Object016bad40(const Name &name) : Object01343880(name), unknown68(0) {}
 
     virtual ~Object016bad40();
-    /* slot 7, FUN_00d85230: named as the base's slot is (an override
-     * carries the base's name); not traced */
+    /* slot 7, FUN_00d85230 (leaf_00d85230.cpp): named as the base's slot
+     * is (an override carries the base's name) */
     virtual void FUN_001af750();
     /* slot 8, FUN_00d85500: named as the base's slot is (an override
      * carries the base's name); not traced */

@@ -1,0 +1,235 @@
+/* src/include/tlg_game_member01313f00.h: the shader state the render's
+ * device context keeps at +0x4aa8 (the graphics library context's constant
+ * update engine, as far as its setters read it; game region,
+ * docs/TARGETS.md). One object: the stage tables of the resource setters
+ * (leaf_0132a670.cpp, 0x450 bytes each from +0x20) hold the shader setters'
+ * slots at their +0x428 (FUN_0132bd70 the compute stage's, 0, at +0x448;
+ * FUN_0132bee0 the export stage's, 4, at +0x1588: the library's stage
+ * numbering). Every name here is derived. */
+#ifndef TLG_GAME_MEMBER01313F00_H
+#define TLG_GAME_MEMBER01313F00_H
+
+#include "tlg_types.h"
+
+#include "tlg_game_commandbuffer.h"
+#include "tlg_game_group0132a670.h"
+
+/* derived names: a shader stage's state in the member at +0x4aa8, 0x1828
+ * bytes apart: the compute stage's at the context's +0x6d50, then +0x8578,
+ * +0x9da0, +0xb5c8 and the export stage's at +0xcdf0 (FUN_013143e0 hands
+ * each to FUN_0132c860 with the shader set for its stage); the contents not
+ * traced */
+struct Member0132c860 {
+    u8 unknown0[0x1828];
+};
+
+/* derived names: what FUN_0131cdb0 reads of the compute shader's resource
+ * usage at +0x30 (a mask of 16 bits at +0xb0); the rest not traced */
+struct Usage0131cdb0 {
+    u8 unknown0[0xb0];
+    u32 unknownb0; /* +0xb0 */
+};
+
+/* derived names: the shader code the compute shader holds at +0x120: a word
+ * with its size in bits 0 to 22, a flag in bit 23 and the count of its user
+ * data slots in bits 24 to 31 (the byte at +0x3 also handed to FUN_0132c860
+ * as the kind), the registers handed to the library at +0x8 (the first word
+ * kept by the member, FUN_0132bd70), a byte at +0x24 whose low two bits the
+ * member keeps, and the user data slots at +0x28, whose address is also the
+ * code's handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e) */
+struct CsShader0132bd70 {
+    u32 header;
+    u8 unknown4[4];
+    u32 registers[7]; /* +0x8 */
+    u8 unknown24;     /* +0x24 */
+    u8 unknown25[3];
+    u8 code28; /* +0x28: the code's first byte; its address is handed on */
+
+    /* the user data slots, header >> 24 of them */
+    const u32 *userData() const
+    {
+        return reinterpret_cast<const u32 *>(&code28);
+    }
+};
+
+/* derived name: the export shader as FUN_0132bee0 reads it: a word with its
+ * size in bits 0 to 22, a flag in bit 23 and the count of its user data
+ * slots in bits 24 to 31, the registers handed to the library at +0x8 (the
+ * first word kept by the member) and the user data slots at +0x20, one word
+ * each (a type in bits 0 to 7, a size in bits 8 to 15, a register in bits
+ * 16 to 23) */
+struct EsShader0132bee0 { /* derived name */
+    u32 header;
+    u8 unknown4[4];
+    u32 registers[6]; /* +0x8 */
+
+    /* the user data slots after the shader (+0x20), header >> 24 of them */
+    const u32 *userData() const
+    {
+        return reinterpret_cast<const u32 *>(this + 1);
+    }
+};
+
+/* derived name: the pixel shader as ClearDepthStencil hands it on: the
+ * header word (its byte at +0x3 the kind given to FUN_0132c860) and the
+ * code from +0x3c; the rest not traced */
+struct PsShader0132bad0 {
+    u32 header;
+    u8 unknown4[0x3c - 0x4];
+    u8 code3c; /* +0x3c: the code's first byte; its address is handed on */
+};
+
+/* derived name: a buffer's descriptor as the library builds it (four
+ * words; a constant buffer's: its address's low word, its bits 32 to 43
+ * with the stride 16 at bit 20, the count of 16-byte elements and the word
+ * 0x20077fac) */
+struct Buffer0132acd0 {
+    u32 regs[4];
+
+    void initAsConstantBuffer(void *baseAddr, u32 size)
+    {
+        const u64 address = reinterpret_cast<u64>(baseAddr);
+        regs[0] = static_cast<u32>(address);
+        regs[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
+        regs[2] = size / 16;
+        regs[3] = 0x20077fac;
+    }
+};
+
+/* derived names throughout: a stage's table of shader resources (the
+ * resource setters, leaf_0132a670.cpp): a table is kept in groups of eight
+ * slots, each group's words in a block of the constant engine's command
+ * buffer; the masks say which slots are set; then the shader's slots as
+ * the shader setters keep them */
+struct Stage0132a670 {
+    u8 pad0[0x8];
+    Group0132a670<Resource0132a670> resources[16]; /* +0x8 */
+    u8 pad188[0x30];
+    Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b8 */
+    u8 pad200[0x60];
+    Group0132a670<Descriptor0132a670> unordered[2]; /* +0x260 */
+    u8 pad290[0xf8];
+    u64 resourceMask[2];  /* +0x388 */
+    u64 resourceBound[2]; /* +0x398 */
+    u8 pad3a8[0x10];
+    u64 constantBufferMask;  /* +0x3b8 */
+    u64 constantBufferBound; /* +0x3c0 */
+    u64 unorderedMask;       /* +0x3c8 */
+    u64 unorderedBound;      /* +0x3d0 */
+    u8 padding3d8[0x428 - 0x3d8];
+    Member0132c860 *state; /* +0x428: the state given with the shader */
+    const u32 *userData;   /* +0x430 */
+    u8 padding438[0x440 - 0x438];
+    u32 firstRegister; /* +0x440: the shader's first register word */
+    u32 size;          /* +0x444: bits 0 to 22 of its header */
+    u16 userDataCount; /* +0x448 */
+    u16 userDataEnd;   /* +0x44a: the register after its last slot, 0 for none */
+    u8 padding44c[3];
+    u8 changes; /* +0x44f */
+};
+
+/* a stage's words in the constant engine's memory */
+static const u32 kStageWords0132a670 = 0x590; /* derived name */
+
+/* derived names: the member at +0x4aa8, its command buffer first and the
+ * constant engine's at +0x8, the stage tables at +0x20, the stages' states
+ * at +0x22a8, the shaders last set at +0xe400 (the vertex shader's,
+ * FUN_0132b850), +0xe408 (the pixel shader's, FUN_0132bad0), +0xe410 (the
+ * compute shader's, FUN_0132bd70) and +0xe428 (the export shader's,
+ * FUN_0132bee0), and each stage's bit in the bytes at +0xe564 to +0xe567
+ * (compute 0x1, pixel 0x2, vertex 0x4, export 0x10); the rest not traced */
+struct Member01313f00 {
+    CommandBuffer01496a80 *commands;  /* +0x0 */
+    CommandBuffer01496a80 *constants; /* +0x8 */
+    u8 padding10[0x20 - 0x10];
+    Stage0132a670 stageTables[8]; /* +0x20 */
+    u8 padding22a0[0x22a8 - 0x22a0];
+    Member0132c860 stages[5]; /* +0x22a8: the hull and local stages' not traced */
+    u8 unknown9b70[0xe408 - 0x9b70];
+    const PsShader0132bad0 *psShader; /* +0xe408 */
+    const CsShader0132bd70 *csShader; /* +0xe410 */
+    u8 unknowne418[0xe428 - 0xe418];
+    const EsShader0132bee0 *esShader; /* +0xe428 */
+    u8 unknowne430[0xe554 - 0xe430];
+    u32 unknowne554; /* +0xe554: bit 1 read by the pixel shader's setter */
+    u8 unknowne558[0xe55d - 0xe558];
+    u8 flagse55d;     /* +0xe55d (the context's +0x13005): bit 0, a marker packet is owed */
+    bool unknowne55e; /* +0xe55e */
+    u8 unknowne55f[0xe564 - 0xe55f];
+    u8 slotsDirty;   /* +0xe564: the export shader's header bit 23 in bit 4 */
+    u8 slotsSet;     /* +0xe565: a bit per stage, also a bound slot changed */
+    u8 shadersDirty; /* +0xe566: a bit per stage changed */
+    u8 shadersSet;   /* +0xe567: cleared for a null shader */
+    u8 unknowne568[0xe581 - 0xe568];
+    /* +0xe581 (the context's +0x13029): the compute shader's two bits at
+     * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
+    u8 csBits;
+
+    /* the two-word marker packet written into the buffer when there is
+     * room */
+    void writeMarker()
+    {
+        CommandBuffer01496a80 *buffer = commands;
+        if (buffer->remaining() < 2 && !buffer->reserve(buffer, 2, buffer->userData))
+            return;
+        u32 *packet = buffer->cursor;
+        packet[0] = 0xc0008500;
+        packet[1] = 0;
+        buffer->cursor += 2;
+    }
+
+    /* a group of eight resource slots: 64 words */
+    Resource0132a670 *allocateResources(u32 stage, u32 group)
+    {
+        return reinterpret_cast<Resource0132a670 *>(
+            constants->allocateConstants((stage * kStageWords0132a670 + group * 64) * 4, 64));
+    }
+
+    /* a group of eight constant buffer slots, four in the third: 32 or 16
+     * words */
+    Descriptor0132a670 *allocateConstantBuffers(u32 stage, u32 group)
+    {
+        u32 words = group == 2 ? 16 : 32;
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(
+            (stage * kStageWords0132a670 + 0x540 + group * 32) * 4, words));
+    }
+
+    /* a group of eight unordered slots of the first stage, two descriptors each */
+    Descriptor0132a670 *allocateUnordered(u32 group)
+    {
+        return reinterpret_cast<Descriptor0132a670 *>(
+            constants->allocateConstants((0x400 + group * 64) * 4, 64));
+    }
+};
+
+void FUN_0132c860(Member0132c860 *member, const u8 *code, u32 kind); /* derived name */
+void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
+                  Member0132c860 *state); /* derived name */
+void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader,
+                  Member0132c860 *state); /* derived name */
+/* derived name: the member's preparation before a draw (not written) */
+void FUN_0132e330(Member01313f00 *member);
+/* derived name: a constant buffer set in a stage's slot (leaf_0132a670.cpp) */
+void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const Buffer0132acd0 *buffer);
+
+/* derived name: a compute shader's code set: given to the state first when
+ * it is not the one the member last set (PrepareDispatch, and 0x131d4b0 with the code at 0x5adaa90's
+ * +0x120 and other members) */
+inline void setShader0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
+                              Member0132c860 *state)
+{
+    if (shader && member->csShader != shader)
+        FUN_0132c860(state, &shader->code28, shader->header >> 24);
+    FUN_0132bd70(member, shader, state);
+}
+
+/* derived name: a pixel shader's code set likewise (ClearDepthStencil) */
+inline void setShader0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader,
+                              Member0132c860 *state)
+{
+    if (shader && member->psShader != shader)
+        FUN_0132c860(state, &shader->code3c, shader->header >> 24);
+    FUN_0132bad0(member, shader, state);
+}
+
+#endif

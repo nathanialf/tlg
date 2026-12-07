@@ -10,10 +10,10 @@
 // swaps' operations, the hoisted 0xff000000 and the second swap's two masks are the base's; the order is
 // not: the base makes the four copies of the value, then the four shifts, the three masks and the ors,
 // each as a group (0xdcb0d9 to 0xdcb124), this build each term in turn (shift, mask, or).
-void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second) /* derived name */
+void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, int kind, u64 second) /* derived name */
 {
     FUN_013bcc20(writer, 8);
-    writer->buffer->write(kind);
+    writer->buffer->write(static_cast<u8>(kind));
     writer->buffer->write(first);
     writer->buffer->write(second);
     if (writer->buffer->full)

@@ -1152,6 +1152,35 @@ void FUN_008ebf40(const char *name) /* derived name */
     endCall(D_581f740);
 }
 
+/* derived names: the script's global function "MSCore_L_CallStageEx"
+ * called with the event, the name (nil for either when it is none) and the
+ * flag's truth */
+// NONMATCHING: 770 bytes as the base single-unit and in a mini with func_00503fb0.cpp and
+// leaf_00c831d0.cpp (round 1357C, 1 compile): FUN_008ebf40's residual three times: on each nil
+// argument's path the base keeps the pointer at 0x5938c40 from the push's own read for the next push
+// (`mov rcx, [rax+0x40]` at 0x8ec30b and 0x8ec364, reloaded only after a string's calls), this module
+// reads it again after the push's stores
+void FUN_008ec1d0(const char *name, const char *event, int flag) /* derived name */
+{
+    Object016b0448 *object = D_581f740;
+    D_5938c40->functions->mutex.lock();
+    lua_State *state = D_5938c40->functions->state();
+    object->callTop = argumentCount(state);
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    const HksObject globals = state->globalTable;
+    pushString(state, "MSCore_L_CallStageEx");
+    const HksObject found = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = found;
+    state->top = slot + 1;
+    pushArgument(D_581f740, event);
+    pushArgument(D_581f740, name);
+    pushArgument(D_581f740, flag != 0);
+    call(D_581f740);
+    endCall(D_581f740);
+}
+
 /* derived name: the game's kind of a script value by its type (the base's
  * lookup table at 0x151e510, the compiler's from this switch: nil 0,
  * boolean 1, light userdata 6, number 2, string 3, table 4, function 5,

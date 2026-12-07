@@ -14,6 +14,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_simd.h"
+#include "tlg_game_object0136b4f0.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds
@@ -267,6 +268,13 @@ struct Source00774b50 { /* derived name */
     float unknown104; /* +0x104 */
 };
 
+/* derived names: a group of the body's (+0x5c18): its members and their
+ * count (FUN_00773aa0, FUN_00773e40) */
+struct Group00773aa0 {        /* derived name */
+    Object016b9108 **members; /* +0x0 */
+    int count;                /* +0x8 */
+};
+
 struct Body0077bac0 { /* derived name */
 
     /* the rotation turned by another (the other's address formed before
@@ -328,7 +336,36 @@ struct Body0077bac0 { /* derived name */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x58fc - 0x5240];
     int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
-    u8 unknown5900[0x62d0 - 0x5900];
+    u8 unknown5900[0x5bf2 - 0x5900];
+    u8 flags5bf2; /* +0x5bf2: bit 0x10 makes FUN_00773aa0 ask the object at +0x5c70 */
+    u8 unknown5bf3[0x25];
+    /* +0x5c18: the groups Object016accb0's int at +0x10c picks among
+     * (FUN_00773aa0, FUN_00773e40), their count at +0x5c20 */
+    Group00773aa0 **groups5c18;
+    unsigned groupCount5c20;
+    u8 unknown5c24[0x4c];
+    Object0136b4f0 unknown5c70; /* +0x5c70: read by FUN_0136b4f0 */
+    u8 unknown5e20[0x38];
+    /* +0x5e58 to +0x5ea8: set from Object016accb0's fields by its slot 17
+     * (FUN_00773aa0) */
+    int first5e58; /* +0x5e58: whether the member picked is the group's first */
+    int last5e5c;  /* +0x5e5c: whether it is the group's last */
+    int unknown5e60;
+    float unknown5e64;
+    float unknown5e68;
+    float unknown5e6c;
+    u8 unknown5e70[0x14];
+    Name name5e84;
+    Name name5e88;
+    u8 unknown5e8c[0x4];
+    /* +0x5e90: the member picked, a counted reference another thread may
+     * replace */
+    AtomicRef0045c470<Object016b9108> member5e90;
+    u8 unknown5e98[0x8];
+    int unknown5ea0; /* +0x5ea0: 1, or whether a side of +0x5c70 is active when bit 0x10 of +0x5bf2 is set */
+    int unknown5ea4; /* +0x5ea4: FUN_0136b4f0's flags of +0x5c70 */
+    float unknown5ea8;
+    u8 unknown5eac[0x62d0 - 0x5eac];
     /* +0x62d0: the int at +0x3e0 of the component Object016ac990's slot 17
      * finds (FUN_00765280) */
     int unknown62d0;

@@ -1,40 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_hks.h"
-
-static inline int getTableWeakness(lua_State *s, const HksTable *table)
-{
-    const u64 metatable = reinterpret_cast<u64>(table->metatable);
-    if (!metatable)
-        return 0;
-    HksObject mode;
-    if (metatable & 1)
-        mode = FUN_00dc74e0(s->global, reinterpret_cast<const HksStruct *>(metatable & ~1ull), 0);
-    else
-        mode = getKey(reinterpret_cast<const HksTable *>(metatable), s->global->unknown208[0]);
-    if ((mode.type & 0xf) != 4)
-        return 0;
-    const HksString *string = static_cast<const HksString *>(mode.value.pointer);
-    int weakness = 0;
-    for (size_t i = 0; i < string->length(); ++i) {
-        const char c = string->data[i];
-        if (c == 'k') {
-            weakness |= 2;
-        } else if (c == 'v') {
-            if (isUsedForReffing(table, s)) {
-                printf(
-                    "Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-                    "%s() : \"%s\"\n\tat %s(%d)\n",
-                    0x251b78aa, "!table->isUsedForReffing(s)", "getTableWeakness",
-                    "It is not safe to have weak values in a table which has been used by "
-                    "luaL_ref.",
-                    HKS_METATABLE_FILE, 393);
-                __builtin_trap();
-            }
-            weakness |= 1;
-        }
-    }
-    return weakness;
-}
+#include "tlg_hks_metatable.h"
 
 /* assertCanUseForReffing (the name from its assertion messages): a table
  * handed to luaL_ref must not have weak values, and unless it is prepared

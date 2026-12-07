@@ -4,7 +4,10 @@
 #include "tlg_types.h"
 
 #include "tlg_game_commandbuffer.h"
+#include "tlg_game_drawcontext.h"
 #include "tlg_game_gnm.h"
+#include "tlg_game_member01313f00.h"
+#include "tlg_game_object05adaaa8.h"
 #include "tlg_libc.h"
 
 /* The file as its checks name it (0x15ccaa1). */
@@ -15,6 +18,34 @@
  * library's are (tlg_game_gnm.h) */
 #define JS_ASSERT_MSG(line, condition, ...)                                                        \
     GNM_ASSERT_MSG(JS_DEVICE_CONTEXT_CPP, line, condition, __VA_ARGS__)
+
+/* derived name: a check of this file reported with the text of its
+ * expression, the library's way ("Assertion '%s' failed.", 0x15cd86f) */
+#define JS_ASSERT(line, condition, text)                                                           \
+    JS_ASSERT_MSG(line, condition, "Assertion '%s' failed.", text)
+
+/* derived names: a shader object of the render as far as the clear reads
+ * it: the library's shader at +0x120 */
+struct JsShader0131c920 {
+    u8 unknown0[0x120];
+    const PsShader0132bad0 *nativeShader; /* +0x120 */
+};
+
+/* the pixel shader the clear draws with: g_pClearPs, as the check at
+ * JsDeviceContext.cpp:207 names it */
+extern JsShader0131c920 *D_5ada928;
+
+inline const PsShader0132bad0 *JsDevice::GetNativeShader(const JsShader0131c920 *shader)
+{
+    return shader->nativeShader;
+}
+
+/* leaf_012fb9c0.cpp */
+void FUN_012fb9c0(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target);
+/* derived name: the viewport from the corner and the extent given, with
+ * the depth's scale and offset (not written) */
+void FUN_0132f5c0(DrawCommands01330140 *context, u32 left, u32 top, u32 width, u32 height,
+                  float zScale, float zOffset);
 
 /* derived names: a depth target's hierarchical tile word: the depth range in
  * 14-bit steps (bits 4 to 17 and 18 to 31) when the target's stencil tiles
@@ -71,4 +102,42 @@ void FUN_0131cc50(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280
         htile.hiZhiS.maxZ = static_cast<u32>(floorf(depth * kMaximumZValue));
     }
     FUN_0131d690(buffer, target, htile);
+}
+
+/* the depth target cleared by a draw: the colour targets masked off, the
+ * target set, the clear's pixel shader set with a constant buffer of 16
+ * zero bytes in the command buffer (the pixel stage's slot 0), the
+ * viewport the target's size (its word at +0x30, the width in the low
+ * half), the draw of three indices; then the colour mask and the render
+ * control register restored */
+// NONMATCHING: 85/194, 802 bytes of 804, every instruction before the embedded data's tail equal
+// (the NOP's header too, round 1353S): the base keeps the data's address in rcx and the cursor in
+// rdx (`lea edx, [rcx + 6]`, the data's `lea` before the marker's store), this build the
+// reverse (`mov rdx, rcx; add ecx, 6`, both `lea`s after); then the descriptor's two constant
+// words, which the base stores before its second word's `and`/`or`, here after the `lea` of the
+// local. 5 compiles.
+void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget01499280 *target)
+{
+    JS_ASSERT(207, JsDevice::GetNativeShader(D_5ada928), "JsDevice::GetNativeShader( g_pClearPs )");
+    context->commands.setContextRegister(0x8e, 0);
+    FUN_012fb9c0(&context->commands, target);
+    Member01313f00 &member = context->member;
+    setShader0132bad0(&member, JsDevice::GetNativeShader(D_5ada928), &member.stages[1]);
+    void *constants = context->commands.allocateFromCommandBuffer(16, 2);
+    memset(constants, 0, 16);
+    Buffer0132acd0 buffer;
+    buffer.initAsConstantBuffer(constants, 16);
+    FUN_0132acd0(&member, 1, 0, &buffer);
+    FUN_0132f5c0(context, 0, 0, target->word30 & 0xffff, target->word30 >> 16, kMaximumZValue,
+                 kMaximumZValue);
+    FUN_0132e330(&member);
+    FUN_01330140(context);
+    if (member.flagse55d & 1) {
+        member.writeMarker();
+        member.flagse55d = 0;
+        member.unknowne55e = true;
+    }
+    member.unknowne554 = 0;
+    context->commands.setContextRegister(0x8e, 0xf);
+    context->commands.setContextRegister(0, 0);
 }

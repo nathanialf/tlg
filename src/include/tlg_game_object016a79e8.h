@@ -31,9 +31,9 @@ class Object016a79e8 : public Object016c7cb8 /* derived name */
     void slot8(Object003319f0 *object, void *argument,
                Object016a7ea8 *volume); /* FUN_00296460, not written */
     void slot9(Object003319f0 *object, void *argument, Object016a7ea8 *volume);
-    /* slot 10, FUN_00296790 (738 bytes, not written): called by slot 6 while
+    /* slot 10, FUN_00296790 (leaf_00296790.cpp): called by slot 6 while
      * the int at +0x6c is set */
-    virtual void slot10(void *argument); /* derived name */
+    virtual void slot10(Object016b9108 *argument); /* derived name */
 
   private:
     /* +0x60, +0x64, +0x68: names, empty from the constructor, released by

@@ -46,7 +46,7 @@ struct HksMemory00dc6ea0 { /* derived name */
 /* derived names: a userdata's finalize (leaf_00dc6470.cpp) and the
  * profiler's record of a block freed (leaf_00dcaee0.cpp) */
 int FUN_00dc6470(HksCollector *collector, lua_State *s, HksUserdata *userdata);
-void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second);
+void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, int kind, u64 second);
 
 /* externalAllocate (the name from its assertion message, MemoryManager.h of
  * the VM, line 59): the allocator's function on a block, its old size and
@@ -70,7 +70,7 @@ static inline void *externalAllocate(HksMemory00dc6ea0 *memory, void *block, siz
 }
 
 /* derived name: a block given back to a thread's memory manager */
-static inline void freeBlock(lua_State *s, void *block, size_t size, u8 kind)
+static inline void freeBlock(lua_State *s, void *block, size_t size, int kind)
 {
     HksMemory00dc6ea0 *memory = reinterpret_cast<HksMemory00dc6ea0 *>(s->global);
     if (memory->state)

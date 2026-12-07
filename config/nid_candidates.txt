@@ -47,6 +47,7 @@ strncmp
 strcpy
 strncpy
 strlcpy
+strcpy_s
 strcat
 strncat
 strchr

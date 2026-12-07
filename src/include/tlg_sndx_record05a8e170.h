@@ -29,20 +29,87 @@ struct Mutex05a8e170 { /* derived name */
         clearMemory(this, sizeof(*this));
     }
 
+    /* makes the recursive (type 2) mutex under the name: 0 when it was made,
+     * else the attribute's release's result (FUN_00f05610) */
+    int create(const char *name)
+    {
+        created = 0;
+        pthread_mutexattr_t attr;
+        scePthreadMutexattrInit(&attr);
+        scePthreadMutexattrSettype(&attr, 2);
+        const int result = scePthreadMutexInit(&mutex, &attr, name);
+        const int released = scePthreadMutexattrDestroy(&attr);
+        if (result < 0)
+            return released;
+        created = 1;
+        return 0;
+    }
+
     pthread_mutex_t mutex;
-    u8 unknown8[0x8];
+    u8 created; /* +0x8 */
+    u8 padding9[0x7];
+};
+
+/* derived names: a ring's head with its count (both made empty by
+ * FUN_00f05610: the head pointing at itself) */
+struct Ring05a8e170 { /* derived name */
+
+    void init()
+    {
+        next = this;
+        prev = this;
+        count = 0;
+    }
+
+    Ring05a8e170 *next;
+    Ring05a8e170 *prev; /* +0x8 */
+    u64 count;          /* +0x10 */
+};
+
+/* derived names: a random generator's slot, 32 bytes, the slots linked in a
+ * ring by their indices, slot 0 the head (FUN_00f05610) */
+struct Generator05a8e170 { /* derived name */
+    u16 prev;
+    u16 next; /* +0x2 */
+    u8 unknown4[0x1c];
 };
 
 /* derived names: the 0x1858-byte record the pointer at 0x5a8e170 holds,
  * with three mutexes at +0x0, +0x18 and +0x28 */
-struct Record05a8e170 {  /* derived name */
-    Mutex05a8e170 lock0; /* +0x0 */
-    u8 unknown10[0x8];
-    Mutex05a8e170 lock18; /* +0x18 */
-    Mutex05a8e170 lock28; /* +0x28 */
-    u8 unknown38[0x1788];
+struct Record05a8e170 { /* derived name */
+
+    /* the random generators' slots and their count (FUN_00f05610) */
+    void setGenerators(Generator05a8e170 *slots, u32 count)
+    {
+        generators = slots;
+        generatorCount = count;
+    }
+
+    Mutex05a8e170 lock0; /* +0x0: "sce_sndx_update" */
+    int unknown10;       /* +0x10: -1 when made */
+    u8 padding14[0x4];
+    Mutex05a8e170 lock18; /* +0x18: "sce_sndx_flush" */
+    Mutex05a8e170 lock28; /* +0x28: "sce_sndx_render" */
+    Ring05a8e170 ring38;  /* +0x38 */
+    Ring05a8e170 ring50;  /* +0x50 */
+    u8 unknown68[0x8];
+    u32 unknown70;
+    u32 targetMode; /* +0x74: the setting "targetMode" */
+    u8 unknown78[0x1748];
     u64 unknown17c0; /* +0x17c0: copied into a part stopped with mode 1 (FUN_00f0b5d0) */
-    u8 unknown17c8[0x58];
+    u8 unknown17c8[0x4];
+    u32 unknown17cc;
+    /* volatile: a count other threads change with `lock cmpxchg` (FUN_00ecbf40
+     * at 0xecc2d4) */
+    volatile s32 unknown17d0;
+    u32 unknown17d4;
+    s32 unknown17d8; /* +0x17d8: only the setup's zero store (0xf05739) touches it */
+    u32 unknown17dc; /* +0x17dc: a lock (`lock cmpxchg` at 0xefee64) */
+    u8 unknown17e0[0x20];
+    Generator05a8e170 *generators; /* +0x1800 */
+    u32 generatorCount;            /* +0x1808: the setting "maxRandomGenerators" */
+    u32 isUpdateSyncRender;        /* +0x180c: the setting "isUpdateSyncRender" */
+    u8 unknown1810[0x10];
     u32 now; /* +0x1820: the runtime's running sample count (FUN_00ef8a70 reads it) */
     u8 unknown1824[0x34];
 };

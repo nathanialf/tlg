@@ -30,8 +30,8 @@ struct HksMemory00dd06f0 { /* derived name */
     u32 sweptSlots; /* +0x18c */
 };
 
-void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second);
-void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second);
+void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, int kind, u64 second);
+void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, int kind, u64 second);
 void *FUN_013bd0a0(lua_State *state, size_t size, int kind);
 
 /* externalAllocate (the name from its assertion message, MemoryManager.h of
@@ -56,7 +56,7 @@ static inline void *externalAllocate(HksMemory00dd06f0 *memory, void *block, siz
 
 /* derived name: a block of a kind from the memory manager: the profiler
  * told, the bytes counted and their peak kept */
-static inline void *allocateBlock(HksMemory00dd06f0 *memory, size_t size, u8 kind)
+static inline void *allocateBlock(HksMemory00dd06f0 *memory, size_t size, int kind)
 {
     void *block = externalAllocate(memory, 0, 0, size);
     if (block) {
@@ -69,7 +69,7 @@ static inline void *allocateBlock(HksMemory00dd06f0 *memory, size_t size, u8 kin
 }
 
 /* derived name: a block given back to the memory manager */
-static inline void freeBlock(HksMemory00dd06f0 *memory, void *block, size_t size, u8 kind)
+static inline void freeBlock(HksMemory00dd06f0 *memory, void *block, size_t size, int kind)
 {
     if (memory->state)
         if (Writer00dcaee0 *profiler = memory->state->global->profiler)

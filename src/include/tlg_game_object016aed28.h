@@ -85,7 +85,10 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
      * written to `volume` (the script's "JudgeVolume", FUN_008448f0,
      * pushes it, 0 when nothing is written) */
     virtual void slot13(Object016b85e0 *node, float *volume); /* derived name */
-    virtual void slot14(); /* derived name; FUN_00840aa0, not traced */
+    /* slot 14, FUN_00840aa0 (not traced): the objects it holds appended to
+     * the array, nonzero when it gave any (FUN_00296790: `call [rax+0x70]`
+     * with the array, `test eax, eax`) */
+    virtual int slot14(Array05943280<Object016b9108 *> *objects); /* derived name */
     /* slots 15 to 24: the addresses of fields */
     virtual Name *slot15();          /* derived name; FUN_0134a3b0 */
     virtual Name *slot16();          /* derived name; FUN_0134a3c0 */
@@ -181,9 +184,14 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     int unknown57c;   /* +0x57c: zero from the constructor */
 };
 
-/* the world whose list at +0x60 slot 8 hands the object to */
+class Object016a78c8; /* tlg_game_object016a78c8.h */
+
+/* the world whose list at +0x60 slot 8 hands the object to; the object at
+ * +0x38 holds the arrays FUN_00296790 searches */
 struct World057c9390 { /* derived name */
-    u8 unknown0[0x60];
+    u8 unknown0[0x38];
+    Object016a78c8 *unknown38; /* +0x38 */
+    u8 unknown40[0x20];
     void *list60; /* +0x60 */
 };
 

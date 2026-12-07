@@ -13,10 +13,10 @@
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 0 rowed callers where the base calls it (round 513D: not measured;
  * the declared parameters cannot be cast to the definition's, so the link's call stays indirect) */
-void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, u8 kind, u64 second) /* derived name */
+void FUN_00dcaee0(Writer00dcaee0 *writer, u64 first, int kind, u64 second) /* derived name */
 {
     FUN_013bcc20(writer, 9);
-    writer->buffer->write(kind);
+    writer->buffer->write(static_cast<u8>(kind));
     writer->buffer->write(first);
     writer->buffer->write(second);
     if (writer->buffer->full)
