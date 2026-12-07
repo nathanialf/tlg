@@ -26,14 +26,14 @@ Object016b6260::Object016b6260()
  * compare-and-swap; then the members go, last first. FUN_00b492c0, slot 1,
  * is the deleting one. The destructor is the class's key function, so this
  * file emits the vtable. */
-// NONMATCHING: the two empty names: the base drops no reference after either call (the
-// callee's readonly arguments, inferable once FUN_00c63970's body is in the module, as
-// func_00c633b0.cpp's FUN_00c633b0 serves the constructor); here each local's release is emitted (frame 0x28, base 0x18)
+// NONMATCHING: in a mini with func_00c633b0.cpp (FUN_00c63970's body, round 1351B) the empty
+// names' releases are gone as in the base; left: the frame (`sub rsp, 0x28` for 0x18) and the
+// vptr store's registers (the base keeps `this` in r14 from the first instruction)
 Object016b6260::~Object016b6260()
 {
     Name none;
-    FUN_00c63970(D_59396d0, &D_5826494, &none, &held28);
+    FUN_00c63970(D_59396d0, D_5826494, none, held28);
     Name none2;
-    FUN_00c63970(D_59396d0, &D_5826498, &none2, &held28);
+    FUN_00c63970(D_59396d0, D_5826498, none2, held28);
     held28.clear();
 }

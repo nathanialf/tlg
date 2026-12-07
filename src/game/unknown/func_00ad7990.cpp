@@ -78,16 +78,16 @@ void Object016b3a88::FUN_00ad6b20()
 {
     if (!unknown288.get())
         return;
-    FUN_00c63970(D_5938c40->links, &D_583561c, &name, &unknown288);
+    FUN_00c63970(D_5938c40->links, D_583561c, name, unknown288);
     const int count = unknown238.size();
     for (int i = 0; i < count; ++i) {
         Object016b85e0 *entry = static_cast<Object016b85e0 *>(unknown238[i].get());
         if (!entry)
             continue;
         if (entry->isKindOf(D_581cb60)) {
-            FUN_00c63970(D_5938c40->links, &D_582d0ec, &entry->name, &unknown288);
+            FUN_00c63970(D_5938c40->links, D_582d0ec, entry->name, unknown288);
         } else if (Object016b9108 *found = entry->component(D_5945fa0)) {
-            FUN_00c63970(D_5938c40->links, &D_582d0ec, &found->name, &unknown288);
+            FUN_00c63970(D_5938c40->links, D_582d0ec, found->name, unknown288);
         }
     }
     unknown288.clear();

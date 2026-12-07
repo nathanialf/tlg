@@ -217,8 +217,7 @@ class JsDeviceContext : public Object0130acb0
     /* not virtual (0x1313d40, called by FUN_00b9ced0): slot 11's dispatch
      * with its groups read from the buffer at the offset: the buffer's
      * memory set as the arguments' base address first (leaf_01313d40.cpp) */
-    void DispatchIndirect(JsBuffer *pBufferForArgs,
-                          u32 AlignedByteOffsetForArgs); /* derived name */
+    void DispatchIndirect(JsBuffer *pBufferForArgs, u32 offset); /* derived name */
     /* not virtual (0x1313b00, named by its check): the compute state
      * written before a dispatch (slots 10 and 11, DispatchIndirect;
      * leaf_01313b00.cpp) */

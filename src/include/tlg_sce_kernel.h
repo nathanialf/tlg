@@ -108,27 +108,39 @@ int pthread_attr_setstacksize(pthread_attr_t *attr, unsigned long stackSize);
 /* FreeBSD's pthread_create with the new thread's name. */
 int pthread_create_name_np(pthread_t *thread, const pthread_attr_t *attr,
                            void *(*startRoutine)(void *), void *arg, const char *name);
-int sceKernelCreateSema(SceKernelSema *sema, const char *name, unsigned int attr, int initCount,
-                        int maxCount, const void *option);
+/* A semaphore made: the game's one caller (FUN_00d006b0) passes the
+ * handle's address, "sema", attributes 0, an initial count 0, a maximum
+ * 0x7fffffff and no option. */
+int sceKernelCreateSema(SceKernelSema *sema, const char *name, unsigned int attributes, int initial,
+                        int maximum, const void *option);
 int sceKernelDeleteSema(SceKernelSema sema);
-int sceKernelDeleteEventFlag(SceKernelEventFlag ef);
-/* Sets bits of an event flag (FUN_00f16450 sets bit 0). */
-int sceKernelSetEventFlag(SceKernelEventFlag ef, unsigned long bitPattern);
-/* Waits for bits of an event flag (FUN_00ecc810 passes bit 0 and the mode 0x11). */
-int sceKernelWaitEventFlag(SceKernelEventFlag ef, unsigned long bitPattern, unsigned int waitMode,
-                           unsigned long *resultPattern, unsigned int *timeout);
+int sceKernelDeleteEventFlag(SceKernelEventFlag flag);
+/* Sets bits of an event flag (FUN_00f16450 sets bit 0: every caller passes
+ * the handle and 1). */
+int sceKernelSetEventFlag(SceKernelEventFlag flag, unsigned long bits);
+/* Waits for bits of an event flag (FUN_00ecc810 passes bit 0 and the mode
+ * 0x11, FUN_009f4750 the mode 0x21 or 1; every caller passes null for the
+ * bits seen and for the timeout). */
+int sceKernelWaitEventFlag(SceKernelEventFlag flag, unsigned long bits, unsigned int mode,
+                           unsigned long *result, unsigned int *timeout);
 /* A direct-memory range given back: its start (an offset, not an address)
  * and its length (0xcffd45). */
 int sceKernelReleaseDirectMemory(long start, unsigned long len);
 /* A flexible-memory range given back: its address and its length (the NID
  * verified as "sceKernelReleaseFlexibleMemory"; FUN_001b0020). */
 int sceKernelReleaseFlexibleMemory(void *addr, unsigned long len);
-int sceKernelAddHRTimerEvent(SceKernelEqueue eq, int id, SceKernelTimespec *ts, void *udata);
-int sceKernelWaitEqueue(SceKernelEqueue eq, SceKernelEvent *ev, int num, int *out,
+/* A timer event on a queue and the wait for it: the callers (FUN_00d687e0,
+ * FUN_01331c10) pass the thread's queue, id 0, the time and null, then the
+ * queue, one event record, the count 1, the count received and the
+ * timeout. */
+int sceKernelAddHRTimerEvent(SceKernelEqueue queue, int id, SceKernelTimespec *time, void *data);
+int sceKernelWaitEqueue(SceKernelEqueue queue, SceKernelEvent *events, int size, int *count,
                         SceKernelUseconds *timeout);
 int sceKernelUsleep(SceKernelUseconds microseconds);
-int sceKernelWaitSema(SceKernelSema sema, int needCount, unsigned int *timeout);
-int sceKernelSignalSema(SceKernelSema sema, int signalCount);
+/* Every game caller (FUN_00d006b0, FUN_00d6bdd0, FUN_009f4750) waits for
+ * and signals a count of 1, the wait with no timeout. */
+int sceKernelWaitSema(SceKernelSema sema, int count, unsigned int *timeout);
+int sceKernelSignalSema(SceKernelSema sema, int count);
 int scePthreadMutexDestroy(pthread_mutex_t *mutex);
 int scePthreadMutexInit(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr, const char *name);
 int scePthreadMutexattrInit(pthread_mutexattr_t *attr);
@@ -169,8 +181,8 @@ unsigned long sceKernelGetProcessTime(void); /* microseconds since the process b
 pthread_t scePthreadSelf(void); /* the calling thread (0x69d42f compares it with a lock's owner) */
 /* A thread's event queue made and destroyed, and the calling thread ended
  * (FUN_00d6db10, the entry of the game's threads). */
-int sceKernelCreateEqueue(SceKernelEqueue *eq, const char *name);
-int sceKernelDeleteEqueue(SceKernelEqueue eq);
+int sceKernelCreateEqueue(SceKernelEqueue *queue, const char *name);
+int sceKernelDeleteEqueue(SceKernelEqueue queue);
 [[noreturn]] void scePthreadExit(void *value);
 }
 

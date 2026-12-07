@@ -296,6 +296,46 @@ void FUN_008ac480(Clear008ac480 *closure, Name a, Name b) /* derived name */
     (*closure->setText)(b, D_581e81c);
 }
 
+/* derived names: the component of the type at 0x581b040 (Object016ae478,
+ * tlg_game_object016ae478.h) as FUN_008ace60 reads it, as leaf_003672f0.cpp
+ * does: the counted reference at +0x58; and the object that holds, as far
+ * as it is read: a counted reference at +0x50 */
+struct Held008ace60 : public Object016b9108 { /* derived name */
+    u8 unknown24[0x2c];
+    AtomicRef0045c470<Object016b9108> held50; /* +0x50 */
+};
+
+struct Source008ace60 { /* derived name */
+    u8 unknown0[0x58];
+    AtomicRef0045c470<Held008ace60> held58; /* +0x58 */
+};
+
+extern const Type00503fb0 *D_581b040; /* derived name: the component's type */
+
+/* derived name: the entry whose id is `id` (looked for without a bound: the
+ * caller knows it is there) has its panel's component of the type at
+ * 0x581b040 hold `value` in the reference at +0x50 of what the component
+ * holds at +0x58; the panel and that object each held by a reference of
+ * their own meanwhile. The reference is the caller's copy (0x89a9d4) */
+/* the component's holder is taken whether or not the component was found
+ * (null when it was not), so both misses reach the panel's release through
+ * one null test (0x8ad056); equal in a module with func_00503fb0.cpp, which
+ * defines the isKindOf the search inlines */
+void FUN_008ace60(Entry008ab9e0 *entries, unsigned id, /* derived name */
+                  AtomicRef0045c470<Object016b9108> value)
+{
+    unsigned i = 0;
+    while (entries[i].item->id != id)
+        ++i;
+    const int index = i;
+    AtomicRef0045c470<Object016b85e0> panel(
+        reinterpret_cast<Object016b85e0 *>(entries[index].panel));
+    Source008ace60 *source = reinterpret_cast<Source008ace60 *>(panel.get()->component(D_581b040));
+    AtomicRef0045c470<Held008ace60> holder(source ? source->held58.get() : 0);
+    if (holder.get())
+        holder.get()->held50.set(value.get());
+}
+
 extern Name D_581ee20; /* derived name: the text those entries are cleared to */
 
 /* an element of two of the lists (0x581eb28, 0x581ecf8): 8 bytes, the name

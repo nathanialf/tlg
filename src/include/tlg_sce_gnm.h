@@ -12,9 +12,10 @@ int sceGnmDispatchDirect(unsigned *commands, unsigned dwords, unsigned groupsX, 
                          unsigned groupsZ, unsigned modifier);
 /* writes an indirect dispatch, its groups read at the offset from the
  * arguments' base address, into `dwords` words of a command buffer; zero
- * when it was written (FUN_01313d40) */
-int sceGnmDispatchIndirect(unsigned *commands, unsigned dwords, unsigned dataOffsetInBytes,
-                           unsigned modifier);
+ * when it was written. The one caller (FUN_01313d40) passes the cursor, 7,
+ * its own second argument (a byte offset into the arguments' buffer) and
+ * the shader's bits shifted by 3 with bit 0 of +0x47e8 */
+int sceGnmDispatchIndirect(unsigned *commands, unsigned dwords, unsigned offset, unsigned modifier);
 /* writes the compute queue's default state into a command buffer of the
  * given room; the words written (FUN_01302bb0) */
 unsigned sceGnmDispatchInitDefaultHardwareState(unsigned *commands, unsigned long dwords);

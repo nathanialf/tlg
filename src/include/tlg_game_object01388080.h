@@ -330,9 +330,10 @@ struct lua_State;
 
 /* derived names: the script functions' registry at +0x40 of the object the
  * pointer at 0x5938c40 holds: a C function registered under its name with
- * its description, or none (null: FUN_00a27090's nine) */
-void FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name,
-                  int (*function)(lua_State *), const char *description); /* derived name */
+ * its description, or none (null: FUN_00a27090's nine); returns 1
+ * (leaf_00c87e30.cpp) */
+int FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name, int (*function)(lua_State *),
+                 const char *description); /* derived name */
 
 /* derived name: a script global cleared in the registry: nil stored under
  * its name once there is a script thread (leaf_00c89a10.cpp) */
@@ -447,6 +448,13 @@ struct Object05938c40_38 { /* derived name */
     Object05938c40_38_50 *unknown50; /* +0x50 */
 };
 
+/* derived name: the object at +0xf70 of the game object: its string at
+ * +0x8 is the directory word FUN_002034c0 puts lower-cased after "game_" */
+struct Object05938c40_f70 { /* derived name */
+    u8 unknown0[0x8];
+    const char *string8; /* +0x8 */
+};
+
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x28];
     FileSystem05938c40 *fileSystem; /* +0x28 */
@@ -472,7 +480,9 @@ struct Object05938c40 { /* derived name */
     Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
     u8 unknownf38[0x20];
     Chunks05938c40 *chunks; /* +0xf58 */
-    u8 unknownf60[0x20];
+    u8 unknownf60[0x10];
+    Object05938c40_f70 *unknownf70; /* +0xf70 */
+    u8 unknownf78[0x8];
     int unknownf80; /* +0xf80: set to 1 by FUN_00afcf70 */
 };
 

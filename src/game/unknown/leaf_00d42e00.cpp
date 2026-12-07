@@ -24,10 +24,8 @@ static void makeTexture(AtomicRef0045c470<Object016b9108> &texture, Object05945a
 /* derived name: the object's mode, sizes and reference set; unless the mode
  * is 4, the texture node named after the object made (mode 1: a new one
  * when the name is taken) and set up over it */
-// NONMATCHING: 719 of 731 bytes single-unit, the structure the base's: the name's index is read
-// again from the frame for its release after FUN_00cbc5a0 (`mov eax, [rbp-0x1040]`), where the
-// base keeps it in r14d: the base's link knew FUN_00cbc5a0 (not written) does not write the name;
-// the register names follow. Next: FUN_00cbc5a0 written, or this unit in the gate's module.
+/* in the module: the link knows FUN_00cbc5a0 only reads the name, so its
+ * index stays in a register across the call */
 void FUN_00d42e00(Value00c36880 *value, int mode, int width, int height, int unknown54,
                   AtomicRef0045c470<Object016b9108> reference)
 {

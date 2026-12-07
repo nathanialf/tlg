@@ -19,7 +19,9 @@ struct Ngs2EventParam00ecc780 { /* derived name */
     u32 event;
 };
 
-extern "C" int sceNgs2RackGetVoiceHandle(Ngs2Handle00ecc780 *rack, u32 voiceIndex,
+/* the callers (FUN_00eccf50) pass a rack, a voice's or mixer's index in it
+ * (0 for a one-voice rack) and the address the handle is written to */
+extern "C" int sceNgs2RackGetVoiceHandle(Ngs2Handle00ecc780 *rack, u32 index,
                                          Ngs2Handle00ecc780 **voice);
 extern "C" int sceNgs2VoiceControl(Ngs2Handle00ecc780 *voice,
                                    const Ngs2ParamHead00ecc780 *parameters);

@@ -16,7 +16,7 @@
  * +0x13005 is set), the dispatches counted. The byte at +0x13029 is read
  * before the room is made and the word at +0x47e8 after it, the byte's
  * shift written last (the `or` tied to the shifted byte, 0x1313e86). */
-void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByteOffsetForArgs)
+void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 offset)
 {
     PrepareDispatch();
     const u64 address = reinterpret_cast<u64>(pBufferForArgs->entry30);
@@ -38,8 +38,7 @@ void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 AlignedByte
     const u32 mode = member4aa8.csBits;
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
         const u32 low = unknown47e8 & 1;
-        if (sceGnmDispatchIndirect(commands.cursor, 7, AlignedByteOffsetForArgs,
-                                   (mode << 3) | low) == 0)
+        if (sceGnmDispatchIndirect(commands.cursor, 7, offset, (mode << 3) | low) == 0)
             commands.cursor += 7;
     }
     if (member4aa8.flagse55d & 1) {

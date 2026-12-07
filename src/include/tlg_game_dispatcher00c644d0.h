@@ -107,6 +107,29 @@ class Dispatcher00c644d0 /* derived name */
         return route;
     }
 
+    /* the route of a key taken out of its bucket (the bucket searched again
+     * from its head with the route before it), its receivers destroyed and
+     * the route put back at the head of the free routes, then uncounted
+     * (0xc63b11 to 0xc63b76) */
+    void removeRoute(u64 key) /* derived name */
+    {
+        Route00c644d0 *previous = 0;
+        for (Route00c644d0 *route = routes[key & 0xff]; route; route = route->next) {
+            if (route->key == key) {
+                if (previous)
+                    previous->next = route->next;
+                else
+                    routes[key & 0xff] = route->next;
+                route->~Route00c644d0();
+                route->next = freeRoutes;
+                freeRoutes = route;
+                --routeCount;
+                return;
+            }
+            previous = route;
+        }
+    }
+
     /* the handler of a name replaced, the one it had returned (null for
      * none): a new name entered with a handler (FUN_004acf60), a null
      * handler taking the name's entry out (callers at 0x1f41f7, 0x225e15,

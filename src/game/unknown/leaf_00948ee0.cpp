@@ -143,7 +143,7 @@ Object016b0f48::~Object016b0f48()
             for (int i = linked->links.size() - 1; i >= 0; --i) {
                 const Link00c63970 &link = linked88.get()->links.at(i);
                 for (unsigned n = link.count; n != 0; --n)
-                    FUN_00c63970(links, &link.first, &link.second, &linked88);
+                    FUN_00c63970(links, link.first, link.second, linked88);
             }
         }
         linked88.clear();

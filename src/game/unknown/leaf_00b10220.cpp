@@ -14,15 +14,6 @@
  * The pointers 0x58325c0 and 0x58325d8 are read by many functions of the
  * region (FUN_00b0fcb0 sets 0x58325c0 with cmpxchg) and are declared. The
  * objects' other fields are not traced. */
-struct Object058325c0 { /* derived name */
-    u8 unknown0[0x54c];
-    int unknown54c;
-    u8 unknown550[0xb8];
-    int unknown608;
-};
-
-extern Object058325c0 *D_58325c0;
-
 static bool D_58325eb;
 
 bool FUN_00b10220() /* derived name */

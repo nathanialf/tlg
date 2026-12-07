@@ -13,7 +13,7 @@ void FUN_007b2c00(Object016adf60 *self)
             for (int i = linked->links.size() - 1; i >= 0; --i) {
                 const Link00c63970 &link = self->unknowne8.get()->links.at(i);
                 for (unsigned n = link.count; n != 0; --n)
-                    FUN_00c63970(links, &link.first, &link.second, &self->unknowne8);
+                    FUN_00c63970(links, link.first, link.second, self->unknowne8);
             }
         }
         self->unknowne8.clear();

@@ -11,8 +11,8 @@
 Object016aa320::~Object016aa320()
 {
     if (linked5c8.get()) {
-        FUN_00c63970(D_5938c40->links, &D_57d84f4, &D_57d84f8, &linked5c8);
-        FUN_00c63970(D_5938c40->links, &D_57d84fc, &D_57d84f8, &linked5c8);
+        FUN_00c63970(D_5938c40->links, D_57d84f4, D_57d84f8, linked5c8);
+        FUN_00c63970(D_5938c40->links, D_57d84fc, D_57d84f8, linked5c8);
         linked5c8.clear();
     }
 }

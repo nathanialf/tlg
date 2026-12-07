@@ -27,6 +27,6 @@ void Object016c7cb8::slot5()
         FUN_00c633b0(D_5938c40->links, D_59396f0, names30.at(i), held28);
     }
     for (unsigned i = 0; i < names48.size(); ++i)
-        FUN_00c63970(D_5938c40->links, &D_59396f0, &names48.at(i), &held28);
+        FUN_00c63970(D_5938c40->links, D_59396f0, names48.at(i), held28);
     names48 = names30;
 }

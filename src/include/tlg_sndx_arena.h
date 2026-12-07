@@ -13,7 +13,7 @@
  * with no memory only adds up the size, the second hands out blocks from
  * the cursor (each 8-byte aligned, zeroed) */
 struct SndxArena { /* derived name */
-    u8 unknown0[0x8];
+    u64 memory;    /* +0x0: 0 while only measuring (FUN_00f05610 tests it) */
     u64 cursor;    /* +0x8: 0 while only measuring */
     u64 size;      /* +0x10 */
     u64 alignment; /* +0x18 */

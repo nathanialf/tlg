@@ -13,7 +13,7 @@ void Object016acbe8::slot15()
             for (int i = linked->links.size() - 1; i >= 0; --i) {
                 const Link00c63970 &link = held210.get()->links.at(i);
                 for (unsigned n = link.count; n != 0; --n)
-                    FUN_00c63970(links, &link.first, &link.second, &held210);
+                    FUN_00c63970(links, link.first, link.second, held210);
             }
         }
         held210.clear();

@@ -145,17 +145,13 @@ void FUN_00dc54b0(HksMarker *marker, lua_State *thread, HksMarkThreadFrame *fram
     }
 }
 
-/* FUN_00dc5600: a metatable marked and traversed: a table's (FUN_00dc4d60),
- * or with the word's low bit set a structure's, under a record of type 12.
- * derived name */
-void FUN_00dc5600(HksMarker *marker, void *metatable, HksMarkFrame *parent, size_t depth)
+/* derived name: a metatable that is a structure (the word's low bit set)
+ * marked and traversed one level down under a record of type 12
+ * (FUN_00dc5930), unless it is marked already; the step suspended when its
+ * work runs out or the levels run deep (FUN_00dc5600's and FUN_00dc5930's) */
+static inline void markStructureMetatable(HksMarker *marker, void *metatable, HksMarkFrame *parent,
+                                          size_t depth)
 {
-    if (!metatable)
-        return;
-    if (!(reinterpret_cast<u64>(metatable) & 1)) {
-        FUN_00dc4d60(marker, static_cast<HksTable *>(metatable), parent, depth - 1);
-        return;
-    }
     HksStruct *structure = reinterpret_cast<HksStruct *>(reinterpret_cast<u64>(metatable) & ~1ul);
     if (markOf(structure) & 1)
         return;
@@ -174,6 +170,66 @@ void FUN_00dc5600(HksMarker *marker, void *metatable, HksMarkFrame *parent, size
     if (depth >= 301)
         FUN_00dc2de0(marker, &frame);
     FUN_00dc5930(marker, structure, &frame, depth);
+}
+
+/* FUN_00dc5600: a metatable marked and traversed: a table's (FUN_00dc4d60),
+ * or with the word's low bit set a structure's. derived name */
+void FUN_00dc5600(HksMarker *marker, void *metatable, HksMarkFrame *parent, size_t depth)
+{
+    if (!metatable)
+        return;
+    if (!(reinterpret_cast<u64>(metatable) & 1)) {
+        FUN_00dc4d60(marker, static_cast<HksTable *>(metatable), parent, depth - 1);
+        return;
+    }
+    markStructureMetatable(marker, metatable, parent, depth);
+}
+
+/* derived name: the type tag byte of a structure's word, as it is stored
+ * (the byte of its block's first word; tlg_hks.h's structureWord) */
+static inline u8 structureTag(const HksStruct *structure, size_t index)
+{
+    return reinterpret_cast<const u8 *>(structure->words)[index / 8 * 64 + index % 8];
+}
+
+/* FUN_00dc5930: a structure's named slots traversed from where its record
+ * stopped, each by its kind (the slot's word at +0xc): a value with its
+ * type tag (0, marked unless the tag byte is 0), the metatable (1,
+ * FUN_00dc5600), a table (2, unless null). derived name */
+void FUN_00dc5930(HksMarker *marker, HksStruct *structure, HksMarkFrame *frame, size_t depth)
+{
+    const HksStructType *type = structure->type;
+    const size_t count = type->slotCount;
+    for (unsigned i = frame->arrayIndex; i < count; ++i) {
+        const HksStructSlot &slot = type->slots[i];
+        switch (slot.unknownC) {
+        case 0: {
+            const size_t index = slot.index;
+            if (const u8 tag = structureTag(structure, index)) {
+                HksObject value;
+                value.type = tag & 0xf;
+                value.value.pointer = reinterpret_cast<void *>(structure->words[index]);
+                FUN_00dc48c0(marker, value, frame, depth - 1);
+            }
+            break;
+        }
+        case 1: {
+            void *metatable = structure->metatable;
+            if (!metatable)
+                break;
+            if (!(reinterpret_cast<u64>(metatable) & 1))
+                FUN_00dc4d60(marker, static_cast<HksTable *>(metatable), frame, depth - 1);
+            else
+                markStructureMetatable(marker, metatable, frame, depth);
+            break;
+        }
+        case 2:
+            if (HksTable *table = reinterpret_cast<HksTable *>(structure->words[slot.index]))
+                FUN_00dc4d60(marker, table, frame, depth - 1);
+            break;
+        }
+        frame->arrayIndex = i + 1;
+    }
 }
 
 /* FUN_00dc56f0: a script function's contents traversed from where its

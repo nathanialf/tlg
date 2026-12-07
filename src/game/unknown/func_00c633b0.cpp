@@ -50,3 +50,57 @@ int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &secon
     links->linked.push(reference);
     return 1;
 }
+
+/* derived names: one link of the pair taken out of the object the reference
+ * holds, under the dispatcher's lock: the object's count of links read
+ * before the lock and the search bounded by it (`mov r12d, [rax+0x30]` at
+ * 0xc639c1, `cmp r15d, r12d; jb`); the pair's count lowered at each link of
+ * the pair, and when it reaches zero the reference leaves the receivers of
+ * the key's route, the route (once empty) goes back to the free routes and
+ * the reference leaves the dispatcher's linked references, then the link
+ * itself is replaced by the object's last (0xc63a40 to 0xc63d7a). */
+// NONMATCHING: draft (round 1351B): the base calls FUN_00c64690 for both removals, a void
+// unordered removal (Array0081aaf0's removeUnordered, not yet a member of the growable array);
+// written as the array's removeSwap
+void FUN_00c63970(Dispatcher00c644d0 *links, const Name &first, const Name &second,
+                  AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
+{
+    if (!reference.get())
+        return;
+    u64 key = 0;
+    if (first.index)
+        key = u64(second.index) << 32 | first.index;
+    else if (second.index)
+        key = u64(second.index) | 0x8000000000000000ull;
+    if (!key)
+        return;
+    const unsigned count = reference.get()->links.size();
+    if (count == 0)
+        return;
+
+    MutexLock013847e0 lock(links->mutex);
+    Name a = first;
+    Name b = second;
+    for (unsigned i = 0; i < count; ++i) {
+        Link00c63970 &link = reference.get()->links.at(i);
+        if (link.first == a && link.second == b) {
+            --link.count;
+            if (reference.get()->links.at(i).count == 0) {
+                if (Route00c644d0 *route = links->findRoute(key)) {
+                    int index = route->receivers.indexOf(reference);
+                    if (index >= 0) {
+                        route->receivers.removeSwap(index);
+                        if (route->receivers.size() == 0) {
+                            links->removeRoute(key);
+                            index = links->linked.indexOf(reference);
+                            if (index >= 0)
+                                links->linked.removeSwap(index);
+                        }
+                    }
+                }
+                reference.get()->links.removeSwap(i);
+                break;
+            }
+        }
+    }
+}

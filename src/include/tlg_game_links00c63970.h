@@ -16,9 +16,12 @@
  * count at +0x30 first; a draft in round 769B, with the removals written as
  * the array's removeSwap, made that instantiation a call and broke
  * FUN_00d68cf0's row, and left the destructor FUN_00b48ef0 unequal: the base
- * calls FUN_00c64690, Array0081aaf0's removeUnordered, for both removals) */
-void FUN_00c63970(Dispatcher00c644d0 *links, const Name *first, const Name *second,
-                  AtomicRef0045c470<Object016bdb18> *reference);
+ * calls FUN_00c64690, Array0081aaf0's removeUnordered, for both removals);
+ * the names and the reference are references: the body reads each through
+ * its register with no null test (`mov rax, [rcx]`, `mov edx, [rsi]`,
+ * `mov r14d, [rdx]` from 0xc63981), as FUN_00c633b0's */
+void FUN_00c63970(Dispatcher00c644d0 *links, const Name &first, const Name &second,
+                  AtomicRef0045c470<Object016bdb18> &reference);
 
 /* derived name: puts one link of the pair in the object the reference
  * holds and the reference in the route of the pair's key; true when it is
@@ -52,7 +55,7 @@ inline void unlinkAll(AtomicRef0045c470<Object016bdb18> &reference) /* derived n
         for (int i = linked->links.size() - 1; i >= 0; --i) {
             const Link00c63970 &link = reference.get()->links.at(i);
             for (unsigned n = link.count; n != 0; --n)
-                FUN_00c63970(links, &link.first, &link.second, &reference);
+                FUN_00c63970(links, link.first, link.second, reference);
         }
     }
 }

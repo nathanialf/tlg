@@ -44,45 +44,38 @@ static inline void getField(lua_State *state, HksObject table, const char *key) 
     state->top = slot + 1;
 }
 
-/* derived name: the kind of a script value as the game counts them (0
- * none, 5 a function) */
-static inline int scriptKind(int type) /* derived name */
+/* derived name: Lua's type of each of the VM's tags 0 to 8 (nil 0, boolean
+ * 1, light userdata 6, number 2, string 3, table 4, function 5, userdata 7,
+ * thread 8; leaf_0047cbc0.cpp) */
+extern const int D_151e510[9];
+
+/* derived name: Lua's lua_type of a VM type, -1 for none */
+static inline int luaType(int type) /* derived name */
 {
-    switch (type) {
-    case 0:
-        return 0;
-    case 1:
-        return 1;
-    case 2:
-        return 6;
-    case 3:
-        return 2;
-    case 4:
-        return 3;
-    case 5:
-        return 4;
-    case 6:
-        return 5;
-    case 7:
-        return 7;
-    case 8:
-        return 8;
-    default:
-        return 0;
-    }
+    return (unsigned)type <= 8 ? D_151e510[type] : -1;
+}
+
+/* derived name: the stack put back to `top` and the script functions'
+ * lock given back */
+static inline void giveBack(int top) /* derived name */
+{
+    Object05938c40 *game = D_5938c40;
+    lua_State *current = game->functions->thread->state;
+    pop(current, argumentCount(current) - top);
+    game->functions->mutex.unlock();
 }
 
 /* derived names: the script function a dotted name gives ("Ai2.CallPrepareTick")
  * called under the script functions' lock with `count` arguments, its int
  * result through `result` (FUN_00a2f370 gives the lock back); a name that
  * does not lead to a function leaves the stack as it was and gives 0 */
-// NONMATCHING: 596 bytes for 615 single-unit (round 1342C, 1 compile): equal to the getfield's call
-// (0xa2f0f2); left: (1) the base keeps the kind as a lookup of the table at 0x151e510 (hks type to the
-// game's kind: 0, 1, 6, 2, 3, 4, 5, 7, 8) tested for 0 and then for 5 (0xa2f148 to 0xa2f15b), where
-// `kind == 5` folds to the type test and a cmov here: the zero test is its own branch in the
-// source; (2) on failure the base reads D_5938c40 once for the state and the unlock (rax kept across the
-// top's store, [rax+0x40] read again), here twice. Next: the source of the zero test (a branch of its own
-// that the base's tail merging joins to the failure), then the failure path's one read of the game
+// NONMATCHING: 604 bytes for 615 single-unit (rounds 1342C, 1347C, 1352C; 4 compiles): equal to the
+// getfield's call (0xa2f0f2); the switch on the kind gives the base's one failure tail (0xa2f183, the
+// return's 0 set at its top). Left: (1) the base tests the kind for 0 before 5 (`test eax, eax; je`), here
+// the nil case is folded into the default (same block) and only 5 is tested; (2) the 9/10 to 6 mapping is
+// a cmov here where the base branches straight to the lookup (0xa2f127) and tests the tag against 9
+// before the dot, the -1 of an unknown tag threaded to the failure. Next: what keeps the nil case its own
+// edge until the switch is lowered (a case 0 whose body differs from the default's in the IR)
 int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *arguments, int *result)
 {
     D_5938c40->functions->mutex.lock();
@@ -106,11 +99,14 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
             break;
         part = dot + 1;
     }
-    const int kind = scriptKind(type);
-    if (kind == 5)
+    switch (luaType(type)) {
+    case 0: /* nothing under the name */
+        break;
+    case 5: /* a function */
         return FUN_00a2f370(count, arguments, result, 0, top);
-    lua_State *current = D_5938c40->functions->thread->state;
-    pop(current, argumentCount(current) - top);
-    D_5938c40->functions->mutex.unlock();
+    default: /* something that is not a function */
+        break;
+    }
+    giveBack(top);
     return 0;
 }

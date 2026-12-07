@@ -7,6 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_slots0136efa0.h"
 
 /* derived name: the counted object the arrays of references at
  * +0x2b0 of the class below refer to; nothing of it is traced but
@@ -36,6 +37,10 @@ class Entry016ae1c0 : public Object016b9108 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown68; /* +0x68 */
 };
 
+/* derived name: what the pointer at +0x260 points to (FUN_007fa080 stores
+ * it; leaf_008043f0.cpp traces what FUN_008043f0 reads of it) */
+struct Table016ae1c0; /* derived name */
+
 /* derived names: the objects the array at +0x298 holds: the counted
  * reference at +0x80, emptied by FUN_00804c70; the rest is not traced (held
  * as the root class's references too) */
@@ -47,17 +52,21 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
         return static_cast<Slot016ae1c0 *>(object);
     }
 
+    /* the node at +0x80 let go: its components of two types first lose
+     * their names, unless the table's list holds the first (the table may
+     * be null), then the reference is emptied; the slots at +0xa0 cleared
+     * in any case (FUN_007f1290, FUN_007f9b40; leaf_008043f0.cpp) */
+    void FUN_007f4cd0(Table016ae1c0 *table); /* derived name */
+
     u8 unknown24[0x5c];
     AtomicRef0045c470<Object016b9108> unknown80; /* +0x80 */
+    u8 unknown88[0x18];
+    Slots0136efa0 slotsa0; /* +0xa0 */
 };
 
 /* derived names: what the pointers at +0x320 and +0x328 point to; not
  * traced (FUN_007fa080 reads them) */
 struct Target016ae1c0; /* derived name */
-
-/* derived name: what the pointer at +0x260 points to (FUN_007fa080 stores
- * it; leaf_008043f0.cpp traces what FUN_008043f0 reads of it) */
-struct Table016ae1c0; /* derived name */
 
 /* derived names: the class whose vtable is at 0x16ae1c0
  * (config/vtables.derived.base.txt, stored by FUN_007f8f10 FUN_007f9370), 0x440 bytes

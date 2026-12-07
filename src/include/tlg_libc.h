@@ -297,14 +297,16 @@ size_t sceLibcMspaceMallocUsableSize(void *ptr);
 typedef void *SceLibcMspace;
 void *sceLibcMspaceMalloc(SceLibcMspace space, size_t size);
 void *sceLibcMspaceCalloc(SceLibcMspace space, size_t count, size_t size);
-void *sceLibcMspaceMemalign(SceLibcMspace space, size_t boundary, size_t size);
+/* the one caller (user_malloc.cpp) passes a space and its own alignment
+ * and size */
+void *sceLibcMspaceMemalign(SceLibcMspace space, size_t alignment, size_t size);
 /* Sony's C library spaces: a block returned to the space it came from (the
  * NID verified as "sceLibcMspaceFree"). */
 void sceLibcMspaceFree(SceLibcMspace space, void *ptr);
 /* An aligned block by posix_memalign's contract (the NID verified as
  * "sceLibcMspacePosixMemalign"); a space destroyed (verified as
  * "sceLibcMspaceDestroy"). */
-int sceLibcMspacePosixMemalign(SceLibcMspace space, void **ptr, size_t boundary, size_t size);
+int sceLibcMspacePosixMemalign(SceLibcMspace space, void **ptr, size_t alignment, size_t size);
 int sceLibcMspaceDestroy(SceLibcMspace space);
 /* Sony's C library spaces: the statistics of one space (the NIDs verified as
  * "sceLibcMspaceMallocStats" and "sceLibcMspaceMallocStatsFast"); the record
