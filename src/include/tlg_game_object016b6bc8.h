@@ -52,14 +52,41 @@ class Object016b6bc8 /* derived name */
      * (func_00b74520.cpp) */
     static void FUN_00b74790(void *answer, void *argument, const Name &name); /* derived name */
 
+    /* the texture at +0x40 drawn into the current GUI in states 4 to 6
+     * (leaf_00b738b0.cpp) */
+    void FUN_00b738b0(); /* derived name */
+
+    /* starts a subtitle through FUN_00b75130 (leaf_00b75130.cpp); run
+     * before the draw when the int at +0x1bc of the object at 0x5938c40 is clear
+     * (leaf_00a646f0.cpp) */
+    void FUN_00b72f70(); /* derived name */
+
+    /* +0x8: set once FUN_00b73b40 has made a subtitle; the owner's update
+     * (leaf_00a646f0.cpp) runs only then */
+    bool loaded() const
+    {
+        return loaded8;
+    } /* derived name */
+
   private:
     bool
         loaded8; /* +0x8: set after FUN_00b73b40 (`mov byte [rbx+8], 1` at 0xb73b05). derived name */
-    u8 unknown9[0x27];
+    u8 unknown9[0x7];
+    /* +0x10: the subtitle's state; drawn in states 4 to 6 (FUN_00b738b0) */
+    int state10;
+    u8 unknown14[0x1c];
     Ref00503fb0<Object016b9108> held30; /* +0x30 */
     u8 unknown38[0x8];
-    Ref00503fb0<Object016b9108> held40; /* +0x40 */
-    u8 unknown48[0x30];
+    Ref00503fb0<Object016b9108> held40; /* +0x40: the texture FUN_00b738b0 draws */
+    /* +0x48: the colour and the rectangle FUN_00b738b0 draws the texture in,
+     * on a screen of 1920 by 1080 */
+    unsigned colour48;
+    u8 unknown4c[0x4];
+    float x50;      /* +0x50 */
+    float y54;      /* +0x54 */
+    float width58;  /* +0x58 */
+    float height5c; /* +0x5c */
+    u8 unknown60[0x18];
     Ref00503fb0<Object016b9108> held78; /* +0x78 */
     u8 unknown80[0x8];
     /* +0x88: the subtitles made (FUN_00b73b40). The array's destructor over

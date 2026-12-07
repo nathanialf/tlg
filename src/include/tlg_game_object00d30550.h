@@ -21,6 +21,7 @@
  * resources. Value00d48670 (tlg_game_object016ba510.h) is a second view of
  * it, made from the same type. */
 class Object016ba268;
+class Object016b7670; /* tlg_game_object016b7670.h */
 
 /* derived name: the first object of the list the objects below are kept in */
 extern Object016ba268 *D_5948898;
@@ -44,6 +45,19 @@ class Object016ba268 : public Object016b9108 /* derived name */
 
     virtual ~Object016ba268();
 
+    /* the object kept for it at +0x38: what each class over it keeps there
+     * is over Object016b7670 (a StreamBuffer's Object016b7108, a Texture's
+     * Object016b7840); its own accessor casts down to it */
+    Object016b7670 *getObject() const /* derived name */
+    {
+        return unknown38;
+    }
+
+    void setObject(Object016b7670 *object) /* derived name */
+    {
+        unknown38 = object;
+    }
+
   protected:
     /* the object taken out of its list: the next one's link pointed at
      * this one's, the link that pointed at this one at the next, both
@@ -58,9 +72,9 @@ class Object016ba268 : public Object016b9108 /* derived name */
         next = 0;
     }
 
-    Object016ba268 **pprev; /* +0x28: the link that points at this object */
-    Object016ba268 *next;   /* +0x30: the next object of the list */
-    void *unknown38;        /* +0x38: handed back to FUN_0139d9f0 */
+    Object016ba268 **pprev;    /* +0x28: the link that points at this object */
+    Object016ba268 *next;      /* +0x30: the next object of the list */
+    Object016b7670 *unknown38; /* +0x38: handed back to FUN_0139d9f0 */
 };
 
 #endif

@@ -568,11 +568,22 @@ struct EaseValue583950 {
 };
 
 /* A node of kind 19, FlowNormalize by its message (FUN_00c65ff0), with a
- * list of children at +0x30 (FUN_00c65a70, FUN_00c655f0). derived name */
+ * list of children at +0x30 (FUN_00c65a70, FUN_00c655f0). The executable
+ * registers "FlowNormalize" (type record 0x5a8caf8, 0x58 bytes, parent
+ * BhvNode): debugFlags at +0x28, the FlowPlug references at +0x30 and a
+ * BhvNode reference at +0x48. derived name */
 struct ParentNode583950Kind19 {
-    u8 unknown0[0x30];
+    u8 unknown0[0xc];
+    Name name; /* +0xc */
+    u8 unknown10[0x18];
+    unsigned debugFlags; /* +0x28: bit 0 writes the message */
+    u8 unknown2c[4];
     Node583950 **children; /* +0x30 */
     unsigned count;        /* +0x38 */
+    u8 unknown3c[0xc];
+    /* +0x48: the node whose value the input is divided by (dispatched with
+     * an 'XAQL' owner, FUN_00c65ff0). derived name */
+    Node583950 *divisor;
 };
 
 /* A node of kind 31 with a list of children at +0x50 (FUN_00594920, FUN_00594a80)
@@ -906,5 +917,39 @@ inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handl
     unknown120 = builder.unknown180;
     unknown128 = builder.unknown1b0;
 }
+
+/* The owner FUN_00c65ff0 builds on its stack ('XAQL', 0x4c514158 at
+ * 0xc66074) from an 'XFIT' one, the builder's list, +0x18 and +0x28 and no
+ * parent code, whose table holds FUN_00e03100 at kind 39 and FUN_00e034e0
+ * at kind 40 (0xc66040): a stack of sixteen floats at +0xf0, the index of
+ * its top at +0x130 (-1 when empty, 0xc660e2). A pop of an empty stack
+ * gives 0; a push past the sixteenth is dropped. derived names */
+struct QlOwner00e03100 : Owner583950 {
+    QlOwner00e03100(const ValueOwner583950 &builder, Handler583950 *table)
+        : Owner583950(fourCharCode('X', 'A', 'Q', 'L'), 0, builder.cursor.list, builder.unknown18,
+                      table, builder.unknown28),
+          top(-1)
+    {
+    }
+
+    float pop()
+    {
+        float value = 0.0f;
+        if (top >= 0) {
+            value = values[top];
+            --top;
+        }
+        return value;
+    }
+
+    void push(float value)
+    {
+        if (top < 15)
+            values[++top] = value;
+    }
+
+    float values[16]; /* +0xf0 */
+    int top;          /* +0x130 */
+};
 
 #endif

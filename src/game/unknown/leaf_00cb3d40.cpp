@@ -33,8 +33,7 @@ int Object016b9048::slot13(Target016b8db8 *const *target)
     char *data = FUN_00d66530(owner.get()->vertices48.get(), count);
     const Object016baa48 *vertices = current->vertices48.get();
     memcpy(data,
-           static_cast<const char *>(vertices->data().block) +
-               (*target)->unknown50 * vertices->stride,
+           static_cast<const char *>(vertices->data()) + (*target)->unknown50 * vertices->stride,
            count * vertices->stride);
     held48.set(owner.get());
     unknown38 = *target;

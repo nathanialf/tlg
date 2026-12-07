@@ -46,11 +46,11 @@ float FUN_0063ef30(GameCamera *camera) /* derived name */
     const float least = settings->angle2c * RADIANS;
     float angle = camera->unknown31c0[0];
     if (settings->flags0 & 2) {
-        const float *offset = &camera->unknown2490[8];
+        const float *offset = &camera->unknown24a0[4];
         const float length =
             sqrtf(offset[0] * offset[0] + offset[1] * offset[1] + offset[2] * offset[2]);
         if (length > camera->reference60.get()->unknowne4) {
-            const float *direction = &camera->unknown2490[12];
+            const float *direction = &camera->unknown24a0[8];
             const float pitch = asinf(std::max(-1.0f, std::min(-direction[1], 1.0f)));
             float heading = atan2f(direction[0], direction[2]) - camera->frame2240.unknown0.y;
             if (isNaN(heading)) {

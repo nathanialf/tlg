@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_asset00dfa570.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -59,7 +59,7 @@ struct Object05835fb0 { /* derived name */
 extern Object05835fb0 *D_5835fb0;
 
 /* derived name: the renderer's texture for the asset (leaf_00dfa570.cpp) */
-Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset);
+Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Object00d6eeb0 *asset);
 /* derived name: the context's draw of `count` vertices from `start`
  * (leaf_00e5ab20.cpp) */
 void FUN_01312480(JsDeviceContext *self, u32 count, u32 start);
@@ -77,7 +77,7 @@ class Object016b84f0 : public Object016b85e0 /* derived name */
     Ref00503fb0<Vertices00c2cef0> held250; /* +0x250 */
     Ref00503fb0<Object016b9108> held258;   /* +0x258 */
     Ref00503fb0<Object016b9108> held260;   /* +0x260 */
-    Ref00503fb0<Asset00dfa570> held268;    /* +0x268: its texture drawn with */
+    Ref00503fb0<Object00d6eeb0> held268;   /* +0x268: its texture drawn with */
     u8 unknown270[0xf0];
     Owned00c2cef0 *owned360; /* +0x360 */
 };

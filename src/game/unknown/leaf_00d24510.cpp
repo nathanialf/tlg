@@ -74,7 +74,7 @@ void FUN_00d24510(Handler00d24510 *, Object016ba190 *self) /* derived name */
         }
     }
     Object016baa48 *buffer = static_cast<Source00d24510 *>(self->held80.get())->buffer;
-    if (!buffer->unknown78 && !buffer->data().block) {
+    if (!buffer->unknown78 && !buffer->data()) {
         self->flags16 |= 1;
         self->renderableFlags |= 1;
         return;

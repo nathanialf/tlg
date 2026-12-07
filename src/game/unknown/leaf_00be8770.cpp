@@ -10,25 +10,34 @@
 extern Type00503fb0 *D_59453d8;
 extern Type00503fb0 *D_5948b00;
 
+/* derived name: the node when it is a model, else null */
+static inline Object016b85e0 *asModel(Object016b85e0 *node)
+{
+    return isA(node, D_59453d8) ? node : 0;
+}
+
 /* derived name: the transforms of the component's node, under the world's
  * reader lock: a model's are its skeleton's; a scene root's are made from
  * the heap at +0x180, one for each child, from the child's position,
  * rotation and scale with its asset name's index; null for any other node.
  * FUN_005269a0 keeps them at +0x4db0 of its CharacterAnimationExt */
-// NONMATCHING: 16/105 in a mini with func_00503fb0.cpp, 377 bytes for 393 (round 1564C, 4 compiles):
-// the scene root's test is the base's (::isKindOf's walk from the type itself, a flag and a
-// cmove after it); the model's is not: the base walks the parents only after comparing the type
-// (isA's shape, the equal edge straight to the node) and keeps the answer as a pointer (`cmove
-// rdi, r15`, tested after the second walk), where here it stays a flag tested after it. Lead:
-// isA(node, D_59453d8) for the model with ::isKindOf for the root, not compiled (kindOf for
-// both: two object walks; isA for both: the model's a flag tested late, the root's an object
-// walk; the node null-tested inside each test: two object walks).
+// NONMATCHING: 21/105 in a mini with func_00503fb0.cpp, 393 bytes for 393 (round 1573C; was 377): the model
+// test is now an inline helper over isA (`asModel`), the type's own compare's equal edge straight to the
+// node as in the base, and the scene root's ::isKindOf walk is the base's; left: the model's parent
+// walk ends in two pointer arms (`mov rdi, r15` on the hit) where the base keeps the walk's flag and
+// makes the choice after it (`xor edi, edi; test sil, sil; cmove rdi, r15`), and rax/rcx swapped in
+// the first walk. Lead: the helper returns a pointer of the model's own class (a static_cast to a
+// class over Object016b85e0), so the cast's bitcast sits in the select's block and InstCombine keeps
+// the select (cookbook 16860, 16862): compiled in round 1577C, 377 bytes, 17/105: the model's select is gone
+// (its walk's found flag kept and tested after the root's walk, `test al, al`); the same helper over
+// node->isKindOf: 377, 16/105, the same class. isA for both / kindOf both / the null test inside each were
+// measured in round 1564C (two object walks, a flag tested late).
 Transforms00beee10 *FUN_00be8770(AnimationExt *self) /* derived name */
 {
     D_5938c40->world->lockRead();
     Transforms00beee10 *transforms = 0;
     if (Object016b85e0 *node = self->node) {
-        Object016b85e0 *model = isKindOf(node->type, D_59453d8) ? node : 0;
+        Object016b85e0 *model = asModel(node);
         Object016b85e0 *root = isKindOf(node->type, D_5948b00) ? node : 0;
         if (model) {
             if (Model0148a5e0 *skeleton = FUN_00ca2f80(model))

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_object00d30550.h"
+#include "tlg_game_object016b7670.h"
 #include "tlg_game_string01331840.h"
 
 /* derived names: the device at +0x2c8 of the renderer, as far as the bytes
@@ -37,8 +38,8 @@ struct Desc00e941d0 { /* derived name */
 };
 
 /* derived names: a texture as far as its description and its size in bytes */
-struct Texture00e941d0 { /* derived name */
-    u8 unknown0[0x40];
+struct Texture00e941d0 : Object016b7670 { /* derived name */
+    u8 unknown20[0x40 - 0x20];
     Desc00e941d0 *desc; /* +0x40 */
     u8 unknown48[0x10];
     u32 size; /* +0x58 */
@@ -55,12 +56,12 @@ class Texture016ba268 : public Object016ba268 /* derived name */
   public:
     Texture00e941d0 *texture() const /* derived name */
     {
-        return static_cast<Texture00e941d0 *>(unknown38);
+        return static_cast<Texture00e941d0 *>(getObject());
     }
 
     void setTexture(Texture00e941d0 *texture) /* derived name */
     {
-        unknown38 = texture;
+        setObject(texture);
     }
 };
 

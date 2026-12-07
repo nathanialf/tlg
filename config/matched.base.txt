@@ -6777,7 +6777,7 @@ FUN_00cba350 src/game/unknown/leaf_00cba350.cpp _Z12FUN_00cba350P12Node00cba350P
 FUN_00da7a00 src/game/unknown/leaf_00dacb80.cpp _Z12FUN_00da7a00P14Object016bb0c0
 FUN_013d90d0 src/game/unknown/leaf_013d9130.cpp _Z12FUN_013d90d0P14Object013d9130
 FUN_0058d6f0 src/game/unknown/leaf_0058d6f0.cpp _Z12FUN_0058d6f0P17DeviceOwner583950Pv
-FUN_00df2f80 src/game/unknown/leaf_00df2f80.cpp _Z12FUN_00df2f80P14Object00df2f80PPvS2_S2_P13Asset00dfa570
+FUN_00df2f80 src/game/unknown/leaf_00df2f80.cpp _Z12FUN_00df2f80P14Object00df2f80PPvS2_S2_P14Object00d6eeb0
 FUN_00968e90 src/game/unknown/leaf_00968e90.cpp _Z12FUN_00968e90P14Object00968e90
 FUN_001b3a20 src/game/unknown/leaf_001b3a20.cpp _Z12FUN_001b3a20P9lua_State
 FUN_00ff5e60 src/game/unknown/leaf_00ff5e60.cpp _Z12FUN_00ff5e60P14Object00ff18f0PK14Source00ff5e60PvP14Target00ff5e60
@@ -12468,7 +12468,7 @@ _ZN14Member0135c800C1Ev src/game/unknown/leaf_0135c800.cpp
 FUN_0059ae50 src/game/unknown/leaf_0059ae50.cpp _Z12FUN_0059ae50PvPK19CallArguments583950
 FUN_00cf2540 src/game/unknown/object016b9a08.cpp _ZN14Object016b9a0815serviceRequestsEv
 FUN_00ca7660 src/game/unknown/leaf_00ca7660.cpp _ZN14Object00ca7660D1Ev
-FUN_00bafb90 src/game/unknown/leaf_00dfa570.cpp _Z12FUN_00bafb90P14Object05835fb0P13Asset00dfa570
+FUN_00bafb90 src/game/unknown/leaf_00dfa570.cpp _Z12FUN_00bafb90P14Object05835fb0P14Object00d6eeb0
 FUN_00c0a830 src/game/unknown/leaf_00c0ab80.cpp _Z12FUN_00c0a830P14Target00c0ab80P13Array05943280IjE
 FUN_00cff710 src/game/unknown/leaf_00cff710.cpp _Z12FUN_00cff710v
 FUN_00be60f0 src/game/unknown/leaf_00be60f0.cpp
@@ -12911,3 +12911,13 @@ FUN_013cc950 src/game/unknown/leaf_013cc900.cpp _ZN14Object013cc900D0Ev
 FUN_00eb0180 src/game/unknown/leaf_00eb2f70.cpp _ZN14Object016c9f40D0Ev
 FUN_002a49d0 src/game/unknown/leaf_002a49d0.cpp
 FUN_013cbfc0 src/game/unknown/leaf_013cbfb0.cpp _ZN11Pool16d3380D0Ev
+FUN_00588200 src/game/unknown/leaf_00588200.cpp _Z12FUN_00588200P16FrameOwner583950Pv
+FUN_00c65ff0 src/game/unknown/leaf_00c65ff0.cpp _Z12FUN_00c65ff0P16ValueOwner583950Pv
+FUN_00cb27a0 src/game/unknown/leaf_00cb27a0.cpp
+FUN_00b738b0 src/game/unknown/leaf_00b738b0.cpp _ZN14Object016b6bc812FUN_00b738b0Ev
+FUN_00f66cb0 src/game/unknown/leaf_00f66e00.cpp _ZNK14Object016ca14812FUN_00f66cb0Ev
+FUN_003156d0 src/game/unknown/func_003073c0.cpp __cxx_global_array_dtor
+FUN_0098cbd0 src/game/unknown/func_00301ea0.cpp __cxx_global_array_dtor
+FUN_00d459f0 src/game/unknown/func_00c32940.cpp __cxx_global_array_dtor
+FUN_00502bc0 src/game/unknown/leaf_00502bc0.cpp _ZN14Object016aaa406slot27Ev
+FUN_012f58a0 src/game/unknown/func_012f51e0.cpp __cxx_global_array_dtor

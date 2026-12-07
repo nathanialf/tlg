@@ -23,6 +23,12 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
 {
   public:
     virtual ~Object016aeff0();
+    virtual void slot5(); /* derived name; FUN_0084a0a0, not traced */
+    /* FUN_0084cda0: with both arguments zero, AutoExposure set to 1 and
+     * 0.0f stored at 0x581d040 (func_008503c0.cpp's vector, then not const);
+     * 1 always. Not written: the store stays only while slot 5 reads that
+     * vector (0x84b12d to 0x84b1a6), else GlobalOpt drops it */
+    virtual int slot6(int first, int second); /* derived name */
 
     /* FUN_00849e00: the node offered for the reference at +0xd8, called for
      * each element of the array at +0x98 by FUN_0084a0a0 (0x84acb2); see
@@ -73,7 +79,10 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     u8 unknownf4[0x4];
     Ref00503fb0<Object016b9108> heldf8;  /* +0xf8 */
     Ref00503fb0<Object016b9108> held100; /* +0x100 */
-    u8 unknown108[0x8];
+    /* the registered fields of EnvironmentManager (type record 0x581d028,
+     * 0x110 bytes, FUN_0084cdc0), both kind 0 */
+    int DisableInterpolate; /* +0x108 */
+    int AutoExposure;       /* +0x10c */
 };
 
 #endif

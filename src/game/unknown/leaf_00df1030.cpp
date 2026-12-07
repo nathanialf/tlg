@@ -6,7 +6,7 @@
  * two sets of six side by side) */
 void Object016bd3b0::releaseResources()
 {
-    sharedc0.reset();
+    constants70.buffer.reset();
     shared30.reset();
     shared60.reset();
     for (int i = 0; i < 16; ++i) {

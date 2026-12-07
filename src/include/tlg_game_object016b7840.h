@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_object016b7670.h"
+#include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_shared.h"
 
 /* derived names: the class whose vtable is at 0x16b7840
@@ -34,9 +35,9 @@ class Object016b7840 : public Object016b7670 /* derived name */
     u32 height;    /* +0x30 */
     u32 unknown34;
     u8 unknown38[0x8];
-    JsUnknown *shared40; /* +0x40 */
-    JsUnknown *shared48; /* +0x48: what leaf_00dfa570.cpp hands back */
-    JsUnknown *shared50; /* +0x50 */
+    JsUnknown *shared40;            /* +0x40 */
+    JsShaderResourceView *shared48; /* +0x48: its view, what leaf_00dfa570.cpp hands back */
+    JsUnknown *shared50;            /* +0x50 */
     u64 unknown58;
 };
 

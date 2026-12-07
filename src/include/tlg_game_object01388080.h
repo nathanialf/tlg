@@ -538,7 +538,8 @@ struct Object05938c40_38 { /* derived name */
     u8 unknown28[0x8];
     Object00c68570 *unknown30;       /* +0x30 */
     Object05938c40_38_38 *unknown38; /* +0x38 */
-    u8 unknown40[0x10];
+    Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
+    u8 unknown48[0x8];
     Object05938c40_38_50 *unknown50; /* +0x50 */
 };
 

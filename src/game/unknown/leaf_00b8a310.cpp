@@ -26,13 +26,12 @@ void Object016b7108::FUN_00b89d00(JsContext *context, const Object016baa48 *sour
     if (size == 0)
         return;
     JsMappedSubresource mapped;
-    if (context->Map(static_cast<Object016c3be0 *>(shared20), 0, 4, unknown3 != 0, size, &mapped) >=
-        0) {
-        const u32 *from = static_cast<const u32 *>(source->data().block);
+    if (context->Map(buffer, 0, 4, unknown3 != 0, size, &mapped) >= 0) {
+        const u32 *from = static_cast<const u32 *>(source->data());
         u32 *to = static_cast<u32 *>(mapped.pData);
         for (u32 i = 0; i < size / 4; ++i)
             to[i] = from[i];
-        context->slot25(static_cast<Object016c3be0 *>(shared20), 0);
+        context->slot25(buffer, 0);
     }
     unknown38 = stamp;
 }

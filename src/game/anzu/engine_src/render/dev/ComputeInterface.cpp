@@ -5,7 +5,10 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_jsbuffer.h"
+#include "tlg_game_array.h"
 #include "tlg_game_jsdesc.h"
+#include "tlg_game_object00d6eeb0.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b7148.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object016bd3b0.h"
@@ -33,17 +36,26 @@ struct Object05835fb0 { /* derived name */
     Device012ff2f0 *device; /* +0x2c8 */
     u8 unknown2d0[8];
     JsDeviceContext *context; /* +0x2d8 */
-    u8 unknown2e0[0x1788 - 0x2e0];
+    u8 unknown2e0[0x13d8 - 0x2e0];
+    /* the compute shaders of FUN_00df21c0's copy and blend passes */
+    JsComputeShader *shader13d8; /* +0x13d8 */
+    u8 unknown13e0[0x8];
+    JsComputeShader *shader13e8; /* +0x13e8 */
+    u8 unknown13f0[0x1788 - 0x13f0];
     /* the compute shaders of FUN_00df3670's two dispatches */
     JsComputeShader *shader1788; /* +0x1788 */
     u8 unknown1790[0x8];
     JsComputeShader *shader1798; /* +0x1798 */
-    u8 unknown17a0[0x3dc8 - 0x17a0];
+    u8 unknown17a0[0x3b88 - 0x17a0];
+    JsSamplerState *sampler3b88; /* +0x3b88: FUN_00df21c0's passes bind it */
+    u8 unknown3b90[0x3dc8 - 0x3b90];
     /* three resources read back by FUN_00df32f0 (their type not traced) */
     void *readback3dc8; /* +0x3dc8 */
     void *readback3dd0; /* +0x3dd0 */
     void *readback3dd8; /* +0x3dd8 */
-    u8 unknown3de0[0x8818 - 0x3de0];
+    u8 unknown3de0[0x87a0 - 0x3de0];
+    Object016b7840 *defaultTexture; /* +0x87a0 (as leaf_00dfa570.cpp's) */
+    u8 unknown87a8[0x8818 - 0x87a8];
     JsShaderResourceView *views8818[2]; /* +0x8818: FUN_00df3670's second dispatch reads them */
     u8 unknown8828[0x8848 - 0x8828];
     u32 width8848;  /* +0x8848 */
@@ -92,7 +104,7 @@ static void createBuffer(Device012ff2f0 *device, JsUnknown **buffer, unsigned by
 inline void Object016bd3b0::createResources()
 {
     Device012ff2f0 *device = D_5835fb0->device;
-    createBuffer(device, &sharedc0, 0x50, 0, kBindConstantBuffer, 0);
+    createBuffer(device, &constants70.buffer, 0x50, 0, kBindConstantBuffer, 0);
     createBuffer(device, &shared30, 0x20, 0, kBindConstantBuffer, 0);
     createBuffer(device, &shared60, 0x20, 0, kBindConstantBuffer, 0);
     for (int i = 0; i < 5; ++i)
@@ -440,5 +452,260 @@ int Object016bd3b0::FUN_00df3670(u32 value, void *out)
     Mapped00df3010 mapped;
     if (FUN_0131a010(context, shared610, 0, (void *)1, 0, 0, &mapped) >= 0)
         memcpy(out, mapped.data, 0x80000);
+    return 1;
+}
+
+/* the registered material classes this pass reads (regs.txt: MaterialDesc
+ * 0x593ab08, 0x50 bytes, five Texture fields from +0x28; MaterialCompositeLayer
+ * 0x593ab10, 0x50 bytes, a MaterialDesc at +0x28, a Texture at +0x30 and
+ * texTilePan at +0x40; MaterialComposite 0x593ab18, 0x40 bytes, its layers
+ * at +0x28). The field names but texTilePan are derived. */
+class MaterialDesc : public Object016b9108
+{
+  public:
+    Object00d6eeb0 *texture28; /* derived name */
+    Object00d6eeb0 *texture30; /* derived name */
+    Object00d6eeb0 *texture38; /* derived name */
+    Object00d6eeb0 *texture40; /* derived name */
+    Object00d6eeb0 *texture48; /* derived name */
+};
+
+class MaterialCompositeLayer : public Object016b9108
+{
+  public:
+    MaterialDesc *desc;      /* +0x28 (derived name) */
+    Object00d6eeb0 *texture; /* +0x30 (derived name) */
+    u8 unknown38[0x8];
+    Vec4 texTilePan; /* +0x40 */
+};
+
+class MaterialComposite : public Object016b9108
+{
+  public:
+    Array05943280<MaterialCompositeLayer *> layers; /* +0x28 (derived name) */
+};
+
+/* derived name: the renderer's texture for an asset (leaf_00dfa570.cpp) */
+Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Object00d6eeb0 *asset);
+
+/* derived name: an asset given a texture of the renderer's in place of its
+ * own, unless it is one of the game's default textures (+0x30, +0x50,
+ * +0x40, +0x38 of the game's +0x38): its level given the texture's size,
+ * format 0x57 (as FUN_00bafb90 does with the renderer's default texture) */
+static inline void useTexture(Object00d6eeb0 *asset, Object016b7840 *texture) /* derived name */
+{
+    const Object05938c40_38 *defaults = D_5938c40->unknown38;
+    const Object016b9108 *object = asset;
+    if (object == defaults->unknown30 || object == defaults->unknown50 ||
+        object == defaults->unknown40 || object == defaults->unknown38)
+        return;
+    asset->setObject(texture);
+    asset->levels->setSize(texture->width, texture->height);
+    asset->format = 0x57;
+}
+
+/* derived name: a texture's size in pixels */
+struct Size00df21c0 { /* derived name */
+    u32 width;
+    u32 height;
+
+    /* the larger of this size and a texture's, in each dimension */
+    void grow(const Object00d6eeb0 *asset) /* derived name */
+    {
+        const u32 assetWidth = asset->pixelWidth();
+        const u32 assetHeight = asset->pixelHeight();
+        width = width > assetWidth ? width : assetWidth;
+        height = height > assetHeight ? height : assetHeight;
+    }
+};
+
+/* derived names: slot 3 (0xdf21c0): a material composite's layers blended
+ * into the five sets' textures by compute passes, the asset textures given
+ * the first two sets' textures; for no layers the five given the renderer's
+ * default texture and 0. Each set's texture is made at the largest size of
+ * its asset over the layers. One layer: each set filled from that layer's
+ * asset (shader +0x13d8). More: each layer blended over the one before into
+ * two kept textures in turn (shader +0x13e8: the previous result, or the
+ * first layer's asset, the layer's asset and its mask), the last result
+ * then copied into the set (shader +0x13d8). Every pass: the constants
+ * sent, the renderer's sampler, the constant buffer, the view and the
+ * shader bound, a group per 16 by 16 dispatched and waited for, the
+ * bindings cleared. */
+// NONMATCHING: 3490 bytes for 3510, 726 instructions for 731, 323 in place by an aligned diff in a mini with
+// the compute stage's setters (round 1570E, 6 compiles): the three passes, the outputs and the default path are
+// the base's. Left: the first loop, where the base keeps the fifth size's width and height packed in one 64-bit
+// register (`shl rbx, 0x20; or rbx, rax` at its latch) and indexes the layers by a sign-extended int with the
+// array spilled, here five separate pairs and the layer pointer strength-reduced (as struct copies: worse, 3561
+// bytes; as a member update: the same). DispatchAndWait (0x1313790) is not a row, so the function cannot be one
+int Object016bd3b0::FUN_00df21c0(MaterialComposite *composite, Object00d6eeb0 **textures)
+{
+    if (!composite->layers.size()) {
+        Object016b7840 *texture = D_5835fb0->defaultTexture;
+        for (int k = 0; k < 5; ++k)
+            useTexture(textures[k], texture);
+        return 0;
+    }
+
+    Size00df21c0 sizes[5] = {};
+    for (int i = 0; i < composite->layers.size(); ++i) {
+        MaterialDesc *desc = composite->layers.at(i)->desc;
+        sizes[0].grow(desc->texture28);
+        sizes[1].grow(desc->texture30);
+        sizes[2].grow(desc->texture38);
+        sizes[3].grow(desc->texture40);
+        sizes[4].grow(desc->texture48);
+    }
+    for (int k = 0; k < 5; ++k)
+        makeSetTexture(k, sizes[k].width, sizes[k].height);
+
+    Constants00df21c0 &constants = constants70.data;
+    if (composite->layers.size() == 1) {
+        MaterialDesc *desc = composite->layers.at(0)->desc;
+        Object016b7840 *made[5];
+        Object00d6eeb0 *assets[5] = {desc->texture28, desc->texture30, desc->texture38,
+                                     desc->texture40, desc->texture48};
+        for (int k = 0; k < 5; ++k)
+            made[k] = FUN_00bafb90(D_5835fb0, assets[k]);
+        JsDeviceContext *context = D_5835fb0->context;
+        Set016bd3b0 *set = sets;
+        for (int k = 0; k < 5; ++k, ++set) {
+            const float assetWidth = assets[k]->pixelWidth();
+            const u32 width = set->texture->width;
+            constants.size0[0] = assetWidth;
+            constants.size0[1] = assetWidth;
+            constants.size1[0] = 0;
+            constants.size1[1] = 0;
+            constants.size2[0] = 0;
+            constants.size2[1] = 0;
+            constants.target[0] = width;
+            constants.target[1] = width;
+            constants.unknown20[0] = 1;
+            constants.unknown20[1] = 1;
+            constants.unknown20[2] = 1;
+            constants.unknown20[3] = 1;
+            constants.pan0 = _mm_setzero_ps();
+            constants.pan1 = _mm_setzero_ps();
+            constants70.update(context);
+            Object05835fb0 *renderer = D_5835fb0;
+            context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &renderer->sampler3b88);
+            JsBuffer *const buffer = constants70.getBuffer();
+            context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &buffer);
+            context->CSSetUnorderedAccessViews(0, 1, &set->access8, nullptr);
+            context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 1, &made[k]->shared48);
+            context->setComputeShader(renderer->shader13d8, nullptr, 0);
+            context->DispatchAndWait((width + 15) / 16, (width + 15) / 16, 1);
+            JsUnorderedAccessView *const noView = nullptr;
+            JsShaderResourceView *const noResource = nullptr;
+            JsBuffer *const noBuffer = nullptr;
+            JsSamplerState *const noSampler = nullptr;
+            context->CSSetUnorderedAccessViews(0, 1, &noView, nullptr);
+            context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 1, &noResource);
+            context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &noBuffer);
+            context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &noSampler);
+        }
+        useTexture(textures[0], sets[0].texture);
+        useTexture(textures[1], sets[1].texture);
+        return 1;
+    } else {
+        JsDeviceContext *context = D_5835fb0->context;
+        for (int k = 0; k < 5; ++k) {
+            Set016bd3b0 &set = sets[k];
+            Texture01307080 *texture = static_cast<Texture01307080 *>(set.texture->shared40);
+            const u32 width = texture->desc.Width;
+            const u32 height = texture->desc.Height;
+            const u32 format = texture->desc.Format;
+            Target00df1e80 *results[2] = {findTarget(format, width, height),
+                                          findTarget(format, width, height)};
+            int current = 0;
+            for (int i = 1; i < composite->layers.size(); ++i) {
+                MaterialCompositeLayer *previous = composite->layers.at(i - 1);
+                MaterialCompositeLayer *layer = composite->layers.at(i);
+                MaterialDesc *previousDesc = previous->desc;
+                MaterialDesc *desc = layer->desc;
+                Object00d6eeb0 *assets[5];
+                Object00d6eeb0 *previousAssets[5] = {
+                    previousDesc->texture28, previousDesc->texture30, previousDesc->texture38,
+                    previousDesc->texture40, previousDesc->texture48};
+                assets[0] = desc->texture28;
+                assets[1] = desc->texture30;
+                assets[2] = desc->texture38;
+                assets[3] = desc->texture40;
+                assets[4] = desc->texture48;
+                Object016b7840 *under = FUN_00bafb90(D_5835fb0, previousAssets[k]);
+                Object016b7840 *over = FUN_00bafb90(D_5835fb0, assets[k]);
+                Object016b7840 *mask = FUN_00bafb90(D_5835fb0, layer->texture);
+                constants.size0[0] = under->width;
+                constants.size0[1] = under->width;
+                constants.size1[0] = over->width;
+                constants.size1[1] = over->width;
+                constants.size2[0] = mask->width;
+                constants.size2[1] = mask->height;
+                constants.target[0] = width;
+                constants.target[1] = height;
+                constants.unknown20[0] = 1;
+                constants.unknown20[1] = 1;
+                constants.unknown20[2] = 1;
+                constants.unknown20[3] = 1;
+                constants.pan0 = previous->texTilePan;
+                constants.pan1 = layer->texTilePan;
+                constants70.update(context);
+                Object05835fb0 *renderer = D_5835fb0;
+                context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &renderer->sampler3b88);
+                JsBuffer *const buffer = constants70.getBuffer();
+                context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &buffer);
+                context->CSSetUnorderedAccessViews(0, 1, &results[current]->access, nullptr);
+                JsShaderResourceView *const resources[3] = {i < 2 ? under->shared48
+                                                                  : results[current ^ 1]->view,
+                                                            over->shared48, mask->shared48};
+                context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 3, resources);
+                context->setComputeShader(renderer->shader13e8, nullptr, 0);
+                context->DispatchAndWait((width + 15) / 16, (height + 15) / 16, 1);
+                JsUnorderedAccessView *const noView = nullptr;
+                JsShaderResourceView *const noResources[3] = {};
+                JsBuffer *const noBuffer = nullptr;
+                JsSamplerState *const noSampler = nullptr;
+                context->CSSetUnorderedAccessViews(0, 1, &noView, nullptr);
+                context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &noBuffer);
+                context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 3, noResources);
+                context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &noSampler);
+                current ^= 1;
+            }
+
+            Target00df1e80 *result = results[current ^ 1];
+            constants.size0[0] = result->width;
+            constants.size0[1] = result->height;
+            constants.size1[0] = 0;
+            constants.size1[1] = 0;
+            constants.size2[0] = 0;
+            constants.size2[1] = 0;
+            constants.target[0] = width;
+            constants.target[1] = height;
+            constants.unknown20[0] = 1;
+            constants.unknown20[1] = 1;
+            constants.unknown20[2] = 1;
+            constants.unknown20[3] = 1;
+            constants.pan0 = _mm_setzero_ps();
+            constants.pan1 = _mm_setzero_ps();
+            constants70.update(context);
+            Object05835fb0 *renderer = D_5835fb0;
+            context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &renderer->sampler3b88);
+            JsBuffer *const buffer = constants70.getBuffer();
+            context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &buffer);
+            context->CSSetUnorderedAccessViews(0, 1, &set.access8, nullptr);
+            context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 1, &result->view);
+            context->setComputeShader(renderer->shader13d8, nullptr, 0);
+            context->DispatchAndWait((width + 15) / 16, (height + 15) / 16, 1);
+            JsUnorderedAccessView *const noView = nullptr;
+            JsShaderResourceView *const noResource = nullptr;
+            JsBuffer *const noBuffer = nullptr;
+            JsSamplerState *const noSampler = nullptr;
+            context->CSSetUnorderedAccessViews(0, 1, &noView, nullptr);
+            context->SetShaderResources(JS_SHADER_STAGE_CS, 0, 1, &noResource);
+            context->SetConstantBuffers(JS_SHADER_STAGE_CS, 0, 1, &noBuffer);
+            context->SetSamplers(JS_SHADER_STAGE_CS, 0, 1, &noSampler);
+        }
+    }
+    useTexture(textures[0], sets[0].texture);
+    useTexture(textures[1], sets[1].texture);
     return 1;
 }

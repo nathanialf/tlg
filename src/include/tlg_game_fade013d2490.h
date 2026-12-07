@@ -144,7 +144,11 @@ class FadeHold00f6b880 /* derived name */
 class FadeSource00f6b880 : public FadeSourceBase00f6b880, public FadeHold00f6b880 /* derived name */
 {
   public:
-    u8 unknown198[0x388];
+    u8 unknown198[0xe8];
+    float unknown280; /* +0x280: read by FUN_00f66cb0 */
+    u8 unknown284[0x34];
+    float unknown2b8; /* +0x2b8: read by FUN_00f66cb0 */
+    u8 unknown2bc[0x264];
     float unknown520; /* +0x520 */
     u8 unknown524[0x34];
     float unknown558; /* +0x558 */
@@ -152,6 +156,8 @@ class FadeSource00f6b880 : public FadeSourceBase00f6b880, public FadeHold00f6b88
     float unknown5c8; /* +0x5c8: handed to slot 7 by FUN_00f6b4a0 */
     u8 unknown5cc[0x114];
     int unknown6e0; /* +0x6e0: handed to slot 7 by FUN_00f6b4a0 */
+    u8 unknown6e4[0x1618];
+    int unknown1cfc; /* +0x1cfc: nonzero, FUN_00f66cb0's weight is 1 */
 };
 
 /* derived names: a listener of the model, told of a fading state through

@@ -8,21 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_buffer00d650e0.h"
 #include "tlg_game_object00d30550.h"
-
-class Object016b7108; /* tlg_game_object016b7108.h */
-
-/* derived name: the object at +0x38 of a buffer object that keeps its data
- * elsewhere: the holder at +0x20, whose buffer at +0x30 holds the data
- * (FUN_00d85530) */
-struct Holder00d85530 { /* derived name */
-    u8 unknown0[0x30];
-    Buffer00d650e0 buffer; /* +0x30 */
-};
-
-struct Source00d85530 { /* derived name */
-    u8 unknown0[0x20];
-    Holder00d85530 *holder; /* +0x20 */
-};
+#include "tlg_game_object016b7108.h"
 
 /* derived names: a buffer object made by FUN_00d64f10, registered as
  * "StreamBuffer" (the type at 0x5949608, FUN_00e10cd0 at 0xe235d7: 0x88
@@ -40,22 +26,19 @@ class Object016baa48 : public Object016ba268 /* derived name */
   public:
     virtual ~Object016baa48();
 
-    const Buffer00d650e0 &data() const /* derived name */
+    /* the data: the memory of the object's buffer (Object016b7108) for a
+     * kind other than 1 and 2, else the buffer of its own */
+    const void *data() const /* derived name */
     {
         if (unknown38 && type != 1 && type != 2)
-            return static_cast<Source00d85530 *>(unknown38)->holder->buffer;
-        return buffer;
+            return object()->memory();
+        return buffer.block;
     }
 
     /* the object made for it at +0x38 (FUN_00b8a230, FUN_00b8a310) */
     Object016b7108 *object() const /* derived name */
     {
-        return static_cast<Object016b7108 *>(unknown38);
-    }
-
-    void setObject(Object016b7108 *value) /* derived name */
-    {
-        unknown38 = value;
+        return static_cast<Object016b7108 *>(getObject());
     }
 
     /* the next `n` elements, taken from the buffer of its own */

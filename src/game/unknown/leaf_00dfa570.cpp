@@ -4,7 +4,6 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object05945a38.h"
-#include "tlg_game_asset00dfa570.h"
 #include "tlg_game_object00d6eeb0.h"
 
 /* the default image's 4x4 pixels (64 bytes; not typed, D18) */
@@ -26,23 +25,23 @@ extern Object05835fb0 *D_5835fb0;
 void FUN_00cbd050(Object05945a38 *self); /* derived name (leaf_00cbd050.cpp) */
 /* derived names: the texture loaded from the asset (JsTex.cpp; zero on
  * failure), then registered for it */
-int FUN_00bd8dd0(Object016b7840 *texture, Asset00dfa570 *asset);  /* derived name */
-void FUN_00bdae10(Object016b7840 *texture, Asset00dfa570 *asset); /* derived name */
+int FUN_00bd8dd0(Object016b7840 *texture, Object00d6eeb0 *asset);  /* derived name */
+void FUN_00bdae10(Object016b7840 *texture, Object00d6eeb0 *asset); /* derived name */
 
 /* derived name: the renderer's texture for the asset, null for no asset or
  * a failed load: FUN_00dfa570's making of it without the wait (its caller
  * holds the asset released), the renderer's default texture read again
  * after each store (called by FUN_00df2f80 and FUN_00c2ec20) */
-Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset) /* derived name */
+Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Object00d6eeb0 *asset) /* derived name */
 {
     if (!asset)
         return 0;
-    Object016b7840 *texture = asset->texture;
-    if (asset->flags)
+    Object016b7840 *texture = asset->texture();
+    if (asset->Object016b9108::flags)
         asset->slot5();
     if (!texture) {
         if (asset->levels == &D_57ac878 && !asset->data) {
-            asset->texture = renderer->defaultTexture;
+            asset->setObject(renderer->defaultTexture);
             D_57ac878.setSize(renderer->defaultTexture->width, renderer->defaultTexture->height);
             asset->format = 0x57;
             return renderer->defaultTexture;
@@ -52,7 +51,7 @@ Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset) /* 
             delete texture;
             return 0;
         }
-        asset->texture = texture;
+        asset->setObject(texture);
         FUN_00bdae10(texture, asset);
     }
     return texture;
@@ -64,7 +63,7 @@ Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Asset00dfa570 *asset) /* 
  * the default image and no data takes the renderer's default texture
  * (format 0x57) and gives the default image its size; any other is loaded
  * into a new texture (called by FUN_00df9f50) */
-JsUnknown *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
+JsUnknown *FUN_00dfa570(Object00d6eeb0 *asset) /* derived name */
 {
     if (!asset)
         return 0;
@@ -72,13 +71,13 @@ JsUnknown *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
         FUN_00cbd050(D_5945a38);
         sceKernelUsleep(1000);
     }
-    Object016b7840 *texture = asset->texture;
-    if (asset->flags)
+    Object016b7840 *texture = asset->texture();
+    if (asset->Object016b9108::flags)
         asset->slot5();
     if (!texture) {
         if (asset->levels == &D_57ac878 && !asset->data) {
             texture = D_5835fb0->defaultTexture;
-            asset->texture = texture;
+            asset->setObject(texture);
             D_57ac878.setSize(texture->width, texture->height);
             asset->format = 0x57;
             return texture->shared48;
@@ -88,7 +87,7 @@ JsUnknown *FUN_00dfa570(Asset00dfa570 *asset) /* derived name */
             delete texture;
             return 0;
         }
-        asset->texture = texture;
+        asset->setObject(texture);
         FUN_00bdae10(texture, asset);
     }
     return texture->shared48;

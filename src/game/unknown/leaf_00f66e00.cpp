@@ -1,5 +1,40 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_object016d3ad0.h"
+
+using namespace fade013e7030;
+
+/* derived names: FUN_00f66cb0 (called twice by FUN_00f67000): the weight the
+ * mode at +0x78 picks from the model's source (the value at +0x2b8, the one
+ * at +0x280, or 0.7 of the one and 0.3 of the other; 1 when the source's
+ * +0x1cfc is set), times the eased time: the sine fade's in and out halves
+ * (tlg_game_fade013e7030.h, as FUN_013e7030), the sine the import _FSin.
+ * Both values are read before the mode's tests (the base loads +0x280 at the
+ * entry and +0x2b8 only past the test for 2: the load sunk to the block that
+ * dominates its uses); the tests run 2, 1, then the last arm a select
+ * (`vxorps; test; jne; vmovaps`), round 1578D. */
+float Object016ca148::FUN_00f66cb0() const
+{
+    const FadeSource00f6b880 *source = model->source;
+    const float first = source->unknown280;
+    const float second = source->unknown2b8;
+    float weight;
+    if (mode78 == 2)
+        weight = first;
+    else if (mode78 == 1)
+        weight = first * 0.7f + second * 0.3f;
+    else
+        weight = mode78 != 0 ? 0.0f : second;
+    if (source->unknown1cfc != 0)
+        weight = 1.0f;
+    const float t = timer80->unknown18 * timer80->unknown1c;
+    float eased;
+    if (t < 0.5f)
+        eased = easeInSine(t * 2.0f) * 0.5f;
+    else
+        eased = easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
+    return eased * weight;
+}
 
 /* FUN_00f66fd0: slot 2, the key function: the base's slot 2, then the
  * vector at +0x110 and the int at +0x124 cleared. FUN_00f66e00 (D1) and

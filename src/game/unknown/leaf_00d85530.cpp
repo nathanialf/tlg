@@ -48,8 +48,7 @@ void FUN_00d85530(Object016bad08 *self, Owner00d85530 *owner) /* derived name */
         if (buffer->stride != sizeof(Element00d85530))
             continue;
         unsigned count = buffer->num;
-        const Element00d85530 *elements =
-            static_cast<const Element00d85530 *>(buffer->data().block);
+        const Element00d85530 *elements = static_cast<const Element00d85530 *>(buffer->data());
         for (unsigned j = 0; j < count; ++j) {
             const Packed00d85530 entry = {elements[j].unknown70, elements[j].unknown5c,
                                           elements[j].unknown7c};

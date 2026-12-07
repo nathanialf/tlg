@@ -7,12 +7,18 @@
  * origin's fourth word; out is left as it was when origin and target lie
  * within 1e-15 of each other or the line runs along the plane (|cos| at most
  * 1e-10). One caller, FUN_010ddf10 (its own neighbourhood). */
-// NONMATCHING: 266 bytes for 271 (4 compiles, round 1575D): every block and the rsqrt step are the
-// base's; left (1) the numerator's association: the base forms -(ox*nx) - oy*ny - oz*nz (a `vxorps`
-// of the first product) and adds the point's dot last; the build forms the point's dot first and
-// subtracts the three products (written as one sum with the point's terms: Reassociate factors the
-// normal out, (px - ox) * nx); (2) the prologue's registers and order: the base loads origin x, y, z
-// into xmm13/14/8 and subtracts in place into the target's registers, the length's sum (y + x) + z.
+// NONMATCHING: 266 bytes for 271 (4 compiles, round 1575D): every block and the rsqrt step are the base's;
+// left (1) the numerator's association: the base forms -(ox*nx) - oy*ny - oz*nz (a `vxorps` of the first
+// product) and adds the point's dot last; the build forms the point's dot first and subtracts the three
+// products (written as one sum with the point's terms: Reassociate factors the normal out, (px - ox) * nx).
+// Round 1578D, one compile: `(-(o . n) - distance) / cosine` joins the two sums into one tree too
+// (BreakUpSubtract's NegateValue returns the dot under the negation), factored again. The base's two
+// separate sums, (py*ny + px*nx) + pz*nz and -(ox*nx) - oy*ny - oz*nz, with no factoring, say they were
+// never one tree at stage 1 (the reading, not compiled: one of them is a value from a function of another
+// unit, joined at the link (no Reassociate there, cookbook 36944)); no out-of-line helper of that body
+// exists in the base (scan of game functions under 0x50 bytes); (2) the prologue's registers and order: the
+// base loads origin x, y, z into xmm13/14/8 and subtracts in place into the target's registers, the
+// length's sum (y + x) + z.
 void FUN_010efce0(Float4 &out, const Float4 &normal, const Float4 &origin, float px, float py,
                   float pz, float tx, float ty, float tz) /* derived name */
 {

@@ -10,7 +10,7 @@ Object016b7108::~Object016b7108()
     unknown40 = 0;
     releaseAndClear(shaderResourceView);
     releaseAndClear(unorderedAccessView);
-    releaseAndClear(shared20);
+    releaseAndClear(buffer);
 }
 
 Object016b7840::~Object016b7840()

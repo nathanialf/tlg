@@ -19,7 +19,7 @@ class Object016b8e48 : public Object01343880 /* derived name */
     /* inlined in the creator: the base built from the name, the vptr, `mov
      * dword [r15+0x34], 1`, 25.0 twice from +0x38, `mov qword [r15+0x40], 0` */
     Object016b8e48(const Name &name)
-        : Object01343880(name), unknown34(1), unknown38(25.0f), unknown3c(25.0f)
+        : Object01343880(name), useFlags(1), simFadeLength(25.0f), simFadeDemoLength(25.0f)
     {
     }
 
@@ -29,13 +29,16 @@ class Object016b8e48 : public Object01343880 /* derived name */
      * carries the base's name) */
     virtual void FUN_001af750();
 
-  private:
-    int unknown34;   /* +0x34: 1 from the constructor; not traced */
-    float unknown38; /* +0x38: 25.0 from the constructor; not traced */
-    float unknown3c; /* +0x3c: 25.0 from the constructor; not traced */
-    /* +0x40: a counted reference, empty from the constructor, released by
-     * the destructor */
-    Ref00503fb0<Object016b9108> held40;
+    /* the field records of the type registered as "VertexClusterSimFade"
+     * (FUN_00cab230 at 0xcabc91, size 0x48, parent EntityExt): the class
+     * this vtable belongs to. FUN_00cb27a0 hands them to every
+     * VertexCluster of the node and its children */
+    unsigned useFlags;       /* +0x34: bit 0 the two lengths, bit 1 the parameters */
+    float simFadeLength;     /* +0x38 */
+    float simFadeDemoLength; /* +0x3c */
+    /* +0x40: the record "VertexClusterParam": a counted reference, empty
+     * from the constructor, released by the destructor */
+    Ref00503fb0<Object016b9108> param;
 };
 
 /* derived name: the complete destructor FUN_013ad180: the body is empty; the
@@ -44,5 +47,12 @@ class Object016b8e48 : public Object01343880 /* derived name */
  * Defined here, so the unit that creates the object (leaf_00cab0b0.cpp)
  * emits the vtable and both destructors. */
 inline Object016b8e48::~Object016b8e48() {}
+
+class Object016b85e0;
+
+/* derived name: the settings handed to every VertexCluster of the node and
+ * its children (leaf_00cb27a0.cpp; slot 7 passes the node it is a component
+ * of, leaf_00cabe40.cpp) */
+void FUN_00cb27a0(Object016b85e0 *node, Object016b8e48 *self);
 
 #endif

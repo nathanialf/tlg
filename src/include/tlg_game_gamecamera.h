@@ -164,7 +164,9 @@ class GameCamera : public Object016c7d08
     Ref00503fb0<Object016b85e0> reference22e0; /* +0x22e0: the node FUN_0067ed00 follows */
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */
-    u8 unknown2310[0x24];
+    u8 unknown2310[0x10];
+    Float4A rotation2320; /* +0x2320: the rotation whose z axis FUN_0067efd0 keeps at +0x2490 */
+    u8 unknown2330[0x4];
     int unknown2334;         /* +0x2334: set once FUN_0067ed00 has read the joint */
     float approachHeadRatio; /* +0x2338: registered */
     u8 unknown233c[0x4];
@@ -210,7 +212,8 @@ class GameCamera : public Object016c7d08
     int unknown2484;       /* +0x2484 */
     int unknown2488;       /* +0x2488 */
     float unknown248c;     /* +0x248c: 1 */
-    float unknown2490[32]; /* +0x2490 */
+    Float4 forward2490;    /* +0x2490: the z axis of +0x2320, w 1 (FUN_0067efd0) */
+    float unknown24a0[28]; /* +0x24a0 */
     u8 unknown2510[0x10];
     int unknown2520;   /* +0x2520 */
     int unknown2524;   /* +0x2524 */

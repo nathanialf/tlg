@@ -21,11 +21,9 @@ int FUN_00c059a0(ValueOwner583950 *self, void *node);    /* derived name */
  * walk, and each node at +0x60 is walked by FUN_00c059a0 with an 'XFIT'
  * owner built from this 'XAIT' one (the handlers at +0x158, else the
  * default table FUN_00525530 also gives the table at +0x42a0); then the node
- * at +0x28 is dispatched. Returns 0. Handler unknown. */
-// NONMATCHING: 214/216 by --module, the same size: the default table's four handlers no file
-// defines yet (FUN_00c65c00, FUN_00c65ce0, FUN_00c65ff0, FUN_00c05e90, another band's) are
-// taken from the GOT (`mov rax, [rip+...]`) where the base has `lea`; every other instruction
-// is the base's. Claimable once the four are in the module.
+ * at +0x28 is dispatched. Returns 0. Handler unknown. The state of the node
+ * at +0x28 is cleared by Owner583950::clearState: the current index is put
+ * back only when the node is found (the base's `je` past the restore). */
 int FUN_00588200(FrameOwner583950 *self, void *arg) /* derived name */
 {
     ListNode588200 *node = static_cast<ListNode588200 *>(arg);
@@ -41,10 +39,7 @@ int FUN_00588200(FrameOwner583950 *self, void *arg) /* derived name */
     switch (*state) {
     case 0: {
         *state = 1;
-        const unsigned saved = self->cursor.current;
-        if (self->cursor.select(child))
-            self->cursor.list->states[self->cursor.current] = 0;
-        self->cursor.current = saved;
+        self->clearState(child);
     }
     case 1: {
         FUN_00c0c640(node, self->unknown100);

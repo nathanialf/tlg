@@ -15,15 +15,11 @@ class Object013cc900 : public hkReferencedObject /* derived name */
     virtual ~Object013cc900();
 
     /* the reference-counted classes' delete: FUN_013cc950, slot 1, frees
-     * at the recorded size or 0x28; Havok's class allocator macro spelled
-     * out: the thread's router (the heap's object expression) is read before
-     * the size argument */
+     * at the recorded size or 0x28 (freeReferencedObject: the thread's
+     * router read before the size) */
     static void operator delete(void *object, unsigned long numBytes)
     {
-        const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
-        D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
-                                                 ? int(numBytes)
-                                                 : int(referenced->memSizeAndRefCount >> 16));
+        freeReferencedObject(object, numBytes);
     }
 
   private:

@@ -13,31 +13,7 @@ struct Position00e03100 {
     int second; /* +0x8 */
 };
 
-/* derived names: the owner FUN_00c65ff0 builds on its stack ('XAQL', 0x4c514158
- * at 0xc66074), whose table holds FUN_00e03100 at kind 39 and FUN_00e034e0 at
- * kind 40 (0xc66040): a stack of sixteen floats at +0xf0, the index of its top
- * at +0x130 (-1 when empty, 0xc660e2). A pop of an empty stack gives 0; a push
- * past the sixteenth is dropped. */
-struct QlOwner00e03100 : Owner583950 {
-    float pop()
-    {
-        float value = 0.0f;
-        if (top >= 0) {
-            value = values[top];
-            --top;
-        }
-        return value;
-    }
-
-    void push(float value)
-    {
-        if (top < 15)
-            values[++top] = value;
-    }
-
-    float values[16]; /* +0xf0 */
-    int top;          /* +0x130 */
-};
+/* The owner is QlOwner00e03100 (tlg_device_thunk.h), built by FUN_00c65ff0. */
 
 /* derived name: a ratio kept in [0, 1] (cookbook 11800: its own helper) */
 static inline float clampUnit(float value)

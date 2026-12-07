@@ -94,17 +94,14 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
     virtual void slot7();    /* derived name; 0xeb0840, not traced */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20, not traced */
 
-    /* Havok's class allocator macro spelled out: the thread's router (the
-     * heap's object expression) is read before the size argument. */
+    /* the reference-counted classes' delete (freeReferencedObject: the
+     * thread's router read before the size). */
     // NONMATCHING: FUN_00eb0280 (the deleting destructor's thunk): it takes the deleting destructor's
     // body (252 bytes) where the base's jumps to it (9 bytes): its inline cost is under the hinted
     // threshold here and over it in the base (FUN_00eb0180 itself equal, round 1566D).
     static void operator delete(void *object, unsigned long numBytes)
     {
-        const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
-        D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
-                                                 ? int(numBytes)
-                                                 : int(referenced->memSizeAndRefCount >> 16));
+        freeReferencedObject(object, numBytes);
     }
 
   private:

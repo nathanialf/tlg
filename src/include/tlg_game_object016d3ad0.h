@@ -91,6 +91,14 @@ struct Entry00f691a0 { /* derived name */
     u8 unknown40[0x30];
 };
 
+/* derived names: what +0x80 of Object016ca148 points to: two floats whose
+ * product is a time between 0 and 1 (FUN_00f66cb0) */
+struct Timer00f66cb0 { /* derived name */
+    u8 unknown0[0x18];
+    float unknown18; /* +0x18 */
+    float unknown1c; /* +0x1c */
+};
+
 /* derived names: the class of the vtable at 0x16ca148
  * (config/vtables.derived.base.txt; made by FUN_00f59e00): a vector at
  * +0x110, an int at +0x124 and a table at +0x128 (its block released by
@@ -108,6 +116,10 @@ class Object016ca148 : public Object016d3ad0 /* derived name */
      * each class derived from this one gives its own */
     virtual void slot4() = 0;
 
+    /* FUN_00f66cb0: the source's value the mode picks, 1 while the source
+     * holds it at +0x1cfc, times the eased time (leaf_00f66e00.cpp) */
+    float FUN_00f66cb0() const; /* derived name */
+
   protected:
     /* the record of a kind from the table, or the static record when the
      * table has none (one object for every override: 0x5ace970, its guard
@@ -122,7 +134,11 @@ class Object016ca148 : public Object016d3ad0 /* derived name */
         return D_5ace970;
     }
 
-    u8 unknown70[0xa0];
+    u8 unknown70[0x8];
+    int mode78; /* +0x78: which of the source's values weighs the eased time (FUN_00f66cb0) */
+    u8 unknown7c[0x4];
+    const Timer00f66cb0 *timer80; /* +0x80: the time, its +0x1c times its +0x18 */
+    u8 unknown88[0x88];
     Vec4 unknown110; /* +0x110: cleared by slot 2 */
     u8 unknown120[4];
     int unknown124;                          /* +0x124: cleared by slot 2 */

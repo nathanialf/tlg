@@ -8,6 +8,7 @@
 #include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_shared.h"
+#include "tlg_simd.h"
 
 /* derived names: a render texture of the class below and its sixteen
  * unordered access views (0x88 bytes, five at +0xd0): the texture made by
@@ -61,8 +62,24 @@ struct Constants00df3670 { /* derived name */
     u32 unknownc;
 };
 
-struct Request00df3010; /* ComputeInterface.cpp */
-struct Image00df3010;   /* ComputeInterface.cpp */
+/* derived names: the constants of FUN_00df21c0's passes (0x50 bytes at
+ * +0x70, sent through the buffer at +0xc0): three source sizes, the
+ * target's size, four words of 1 and two tile pans (the layers'
+ * texTilePan, stored aligned: `vmovaps [rsi], xmm0` at 0xdf2a17) */
+struct Constants00df21c0 { /* derived name */
+    float size0[2];        /* +0x0 */
+    float size1[2];        /* +0x8 */
+    float size2[2];        /* +0x10 */
+    float target[2];       /* +0x18 */
+    u32 unknown20[4];      /* +0x20: 1 in every pass */
+    Vec4 pan0;             /* +0x30 */
+    Vec4 pan1;             /* +0x40 */
+};
+
+class MaterialComposite; /* ComputeInterface.cpp */
+class Object00d6eeb0;    /* tlg_game_object00d6eeb0.h */
+struct Request00df3010;  /* ComputeInterface.cpp */
+struct Image00df3010;    /* ComputeInterface.cpp */
 
 /* derived names: the class whose vtable is at 0x16bd3b0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00b981a0
@@ -83,7 +100,7 @@ class Object016bd3b0 /* derived name */
      * references at +0x608 to +0x618 its creator makes and +0x638 to
      * +0x648 (+0xd0 to +0x608 by one memset) */
     Object016bd3b0()
-        : unknown10(), unknown40(), unknown70(), sets(), targets(), targetCount(0), nextTarget(0),
+        : unknown10(), unknown40(), constants70(), sets(), targets(), targetCount(0), nextTarget(0),
           readback(0), constants620(), unknown648(0), shared650(0), shared658(0), sharedA(),
           sharedB()
     {
@@ -105,6 +122,8 @@ class Object016bd3b0 /* derived name */
     int readBackRenderer(Request00df3010 *request, Image00df3010 *first, Image00df3010 *second,
                          Image00df3010 *third); /* derived name: FUN_00df32f0 */
     int FUN_00df3670(u32 value, void *out);
+    /* slot 3 (0xdf21c0) */
+    int FUN_00df21c0(MaterialComposite *composite, Object00d6eeb0 **textures); /* derived name */
 
   private:
     u8 unknown8[0x8];
@@ -114,9 +133,9 @@ class Object016bd3b0 /* derived name */
     u64 unknown40[4];
     SharedRef00901550<JsUnknown> shared60; /* +0x60: 0x20 bytes of constants */
     u8 unknown68[0x8];
-    u64 unknown70[10];
-    SharedRef00901550<JsUnknown> sharedc0; /* +0xc0: 0x50 bytes of constants */
-    u8 unknownc8[0x8];
+    /* +0x70: FUN_00df21c0's constants, their buffer at +0xc0 (0x50 bytes);
+     * +0xc8 is the padding the constructor leaves */
+    JsConstants<Constants00df21c0> constants70;
     Set016bd3b0 sets[5];              /* +0xd0 */
     Target00df1e80 targets[16];       /* +0x378 */
     u32 targetCount;                  /* +0x5f8: the targets in use */
