@@ -81,7 +81,7 @@ static inline float headHeight(Cameras057c9390 *cameras)
     float y = reinterpret_cast<const Float4Data &>(VECTOR_W).y;
     Joint0148a5e0 *joint = FUN_00613520(cameras, 0, &head);
     if (joint)
-        y = joint->point1c0.y;
+        y = joint->point1c0().y;
     return y;
 }
 

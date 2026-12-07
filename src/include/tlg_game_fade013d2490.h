@@ -214,7 +214,12 @@ struct FadeModel013d4610 { /* derived name */
 
     u8 unknown0[0x40];
     FadeSkeleton013ce2d0 skeleton; /* +0x40 */
-    u8 unknown148[0x1e4 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+    u8 unknown148[0x1c4 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+    /* +0x1c4: the word of the fading states of func_01025ef0.cpp and
+     * func_012766f0.cpp, its address kept at the state's +0x50 (FUN_013f18d0,
+     * FUN_014836d0) */
+    u32 unknown1c4;
+    u8 unknown1c8[0x1c];
     /* +0x1e4: one word per fading state of func_01000ba0.cpp, each keeping
      * its word's address at its +0x50 (0xff688c: +0x1e4, 0xff879c: +0x1e8,
      * 0xffde8f: +0x1ec) */

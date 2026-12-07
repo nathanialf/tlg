@@ -138,3 +138,50 @@ Object016c2ce0::Object016c2ce0(const Name &name)
     unknown1f8 = 0;
     unknown200 = 0;
 }
+
+/* derived name: the name the state is made under (23 characters) */
+extern const char D_15c9f3b[24];
+
+/* derived names: the class of the vtable at 0x16c2d60
+ * (config/vtables.derived.base.txt, stored by FUN_014836d0): it defines slot
+ * 4 (FUN_01275770) and stores 2 at +0x70, which slot 4 reads */
+class Object016c2d60 : public Object016d78b8 /* derived name */
+{
+  public:
+    Object016c2d60(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50)
+        : Object016d78b8(model, owner, name, unknown50), unknown70(2)
+    {
+    }
+
+    virtual void slot4(); /* derived name: FUN_01275770, not written */
+
+    int unknown70; /* +0x70: 2 from the constructor; slot 4 compares it with 1 */
+};
+
+/* derived names: the class of the vtable at 0x16d7900
+ * (config/vtables.derived.base.txt, stored by FUN_014836d0), over
+ * Object016c2d60; its slot 4 is FUN_01485050 (leaf_01485050.cpp), a tail call
+ * to FUN_01275770. The maker allocates 0x80 bytes. */
+class Object016d7900 : public Object016c2d60 /* derived name */
+{
+  public:
+    Object016d7900(FadeModel013d4610 *model, FadeOwner013d2490 *owner)
+        : Object016c2d60(model, owner, Name(D_15c9f3b), &model->unknown1c4)
+    {
+    }
+
+    virtual void slot4(); /* derived name: FUN_01485050 */
+
+  private:
+    u8 unknown78[0x8]; /* +0x78: not traced */
+};
+
+/* FUN_014836d0: the maker of this unit's fading state: made with the
+ * owner's model, appended to the owner's array at +0x28 and returned */
+Object016d7900 *FUN_014836d0(FadeOwner013d2490 *owner) /* derived name */
+{
+    Object016d7900 *state = new Object016d7900(owner->model, owner);
+    owner->made28.push(state);
+    return state;
+}

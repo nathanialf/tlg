@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_object016ca768.h"
+#include "tlg_game_object016ca608.h"
 #include "tlg_game_object016d6b08.h"
 #include "tlg_math.h"
 
@@ -63,3 +64,8 @@ Object016caa48::~Object016caa48()
 {
     pool.shutdown();
 }
+
+/* the destructor of Object016caa98 (tlg_game_object016ca608.h, FUN_0147ec30),
+ * its key function: the blocks of its eight arrays given back last first,
+ * then its base's destructor, inlined (this unit defines it) */
+Object016caa98::~Object016caa98() {}

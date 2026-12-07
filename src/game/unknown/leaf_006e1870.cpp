@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_types.h"
@@ -63,6 +64,23 @@ void FUN_007b2350(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /
         owner->second.removeLast(1);
         entry->index3c = -1;
     }
+}
+
+/* derived names: the entry put in its owner's lists: the first when its
+ * parent has bit 0 of its flags set, else the second, its place kept
+ * (+0x38, +0x3c); the parent held by a reference meanwhile (called by the
+ * entry classes' constructors, FUN_004233f0 and FUN_006d2bf0) */
+void FUN_007b2080(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /* derived name */
+{
+    if (!entry->parent28) {
+        entry->index3c = owner->second.add(entry);
+        return;
+    }
+    Ref00503fb0<Object016c78d0> parent(entry->parent28);
+    if (parent.get()->flags24 & 1)
+        entry->index38 = owner->first.add(entry);
+    else
+        entry->index3c = owner->second.add(entry);
 }
 
 /* derived names: the object the pointer at 0x57c9390 holds, as the

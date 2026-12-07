@@ -18,7 +18,8 @@
  * leaf_002bc5b0.cpp: each puts the fields back to empty (reset(), the
  * array given room for 10 by the constructor and none by the destructor,
  * which first hands the object to FUN_002bc7f0). */
-class Node002bca80; /* leaf_002bc5b0.cpp: the node FUN_002bca80 hands the sensor */
+class Node002bca80;     /* leaf_002bc5b0.cpp: the node FUN_002bca80 hands the sensor */
+struct Sensors002dab30; /* tlg_game_sensors002dab30.h */
 
 class Object016a7ff8 : public Object016b9108 /* derived name */
 {
@@ -36,6 +37,9 @@ class Object016a7ff8 : public Object016b9108 /* derived name */
     /* set up over `target` for `object` (leaf_002bc5b0.cpp) */
     friend void FUN_002bca80(Object016a7ff8 *sensor, Object016b9108 *object, Object016b9108 *target,
                              float unknown1, float unknown2, const Name *name1, const Name *name2);
+
+    /* its objects at +0x30 handed to the sensors' pool (leaf_002d9fd0.cpp) */
+    friend void FUN_002d9fd0(Sensors002dab30 *sensors, Object016a7ff8 *sensor);
 
   private:
     /* the ints at +0x24 to +0x2c cleared, the array emptied to `capacity`,

@@ -29,6 +29,20 @@ struct FadeEntry01025ef0 : FadeEntry013d2490 { /* derived name */
 class Object016d5328 /* derived name */
 {
   public:
+    /* inlined into the constructors of the classes over it (FUN_013f18d0):
+     * the four ones at +0x40 and the level, the one after it and the two
+     * lengths of a half are stored as two vectors; the entries sized
+     * through the owner their block's header names (`movzx edx, byte
+     * [rsi-0x10]; xor edi, edi; cmp edx, 0xa` at 0x13f19ea) */
+    Object016d5328(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                   void *unknown50)
+        : model(model), owner(owner), unknown30(name), unknown40(1.0f), unknown44(1.0f),
+          unknown48(1.0f), unknown4c(1.0f), unknown50(unknown50), state(2), level(1.0f),
+          unknown60(1.0f), fadeIn(0.5f), fadeOut(0.5f)
+    {
+        entries.resizeOwned(owner->target->count);
+    }
+
     virtual ~Object016d5328();
     virtual void slot2();     /* derived name: FUN_013f2ea0 (func_01025ef0.cpp) */
     virtual void slot3();     /* derived name: FUN_001af750, not traced */
@@ -44,14 +58,18 @@ class Object016d5328 /* derived name */
     FadeOwner013d2490 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry01025ef0> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */
-    u8 unknown34[0x1c];
+    u8 unknown34[0xc];
+    float unknown40; /* +0x40: 1.0f from the constructor */
+    float unknown44; /* +0x44: 1.0f from the constructor */
+    float unknown48; /* +0x48: 1.0f from the constructor */
+    float unknown4c; /* +0x4c: 1.0f from the constructor */
     void *unknown50; /* +0x50: the model's address plus 0x1c4 (the constructor) */
     int state;       /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
     float level;     /* +0x5c */
-    u32 unknown60;
-    float fadeIn;  /* +0x64: the fade-in's length */
-    float fadeOut; /* +0x68: the fade-out's length */
-    int unknown6c; /* +0x6c: cleared by the update */
+    float unknown60; /* +0x60: 1.0f from the constructor */
+    float fadeIn;    /* +0x64: the fade-in's length */
+    float fadeOut;   /* +0x68: the fade-out's length */
+    int unknown6c;   /* +0x6c: cleared by the update */
 };
 
 #endif

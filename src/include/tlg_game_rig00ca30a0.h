@@ -13,8 +13,14 @@
 struct Rig00ca30a0 { /* derived name */
     u8 unknown0[0x240];
     Object016b85e0 **nodes; /* +0x240 */
-    u8 unknown248[0x270];
+    unsigned nodeCount;     /* +0x248: searched unsigned (FUN_01225d40) */
+    u8 unknown24c[0x26c];
     IndexTable00d10a20 indices; /* +0x4b8 */
+
+    Object016b85e0 *nodeAt(int index) const /* derived name */
+    {
+        return nodes[index];
+    }
 
     /* the node a name names, null for none */
     Object016b85e0 *node(const Name &name) const

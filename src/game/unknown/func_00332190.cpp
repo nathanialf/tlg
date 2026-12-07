@@ -227,17 +227,17 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
         reach = 0.0f;
         break;
     }
-    const float x = joint->rotation.x;
-    const float y = joint->rotation.y;
-    const float z = joint->rotation.z;
-    const float w = joint->rotation.w;
+    const float x = joint->rotation().x;
+    const float y = joint->rotation().y;
+    const float z = joint->rotation().z;
+    const float w = joint->rotation().w;
     const float scale = 1.0f / (x * x + y * y + z * z + w * w);
     const float forwardX = (x * x - y * y - z * z + w * w) * scale;
     const float forwardZ = 2.0f * (z * x - w * y) * scale;
     const float lengthSquared = forwardX * forwardX + forwardZ * forwardZ;
     const float unit =
         lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    const Float4 &position = joint->position;
+    const Float4 &position = joint->position();
     unknownA0.set(position.x + unit * forwardX * reach, position.y,
                   position.z + unit * forwardZ * reach, position.w);
 }

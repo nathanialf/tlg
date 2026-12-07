@@ -3,6 +3,7 @@
 #include "tlg_sce_audio3d.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_ngs2.h"
+#include "tlg_sndx_part.h"
 #include "tlg_types.h"
 
 /* derived names: a voice of the runtime's submixer rack */
@@ -130,26 +131,13 @@ void FUN_00ed1880(Node00eccf50 *node, int self) /* derived name */
 
 extern const char D_15c263d[]; /* "Invalid Patch Count (%d) instanceHandle=%d bussId=%d\n" */
 
-/* derived names: what holds nodes in eight places */
-struct Source00ecc880 { /* derived name */
-    u32 id;             /* +0x0: the report's "instanceHandle" */
-};
-
-struct Owner00ecc880 { /* derived name */
-    u8 unknown0[0x128];
-    Source00ecc880 *source; /* +0x128: named in the report, -7 when there is none */
-    void *unknown130;       /* +0x130: the trace's "$%p" */
-    u8 unknown138[0x8];
-    u8 held[8]; /* +0x140: set while the place holds a node */
-};
-
 static const u32 kOwnerPlaces = 8; /* derived name */
 static const u32 kNodes = 128;     /* derived name */
 
 /* derived name: the owner's place gives its node back: one user less of the
  * node (a count gone negative reported and set back to 0), one reference
  * less on every node below it, the place free */
-void FUN_00ecc880(Owner00ecc880 *owner, u32 place, u32 index) /* derived name */
+void FUN_00ecc880(SndxPart00f0b5d0 *owner, u32 place, u32 index) /* derived name */
 {
     if (place < kOwnerPlaces && index >= 1 && index < kNodes) {
         sndxReadUnlock(const_cast<s32 *>(&D_5a8dfa0->nodes[index].users));
@@ -225,9 +213,9 @@ static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* deriv
 }
 
 /* derived names: a voice of the runtime's voice rack */
-struct Voice00ecc640 {    /* derived name */
-    Owner00ecc880 *owner; /* +0x0 */
-    u16 index;            /* +0x8: its place in the rack */
+struct Voice00ecc640 {       /* derived name */
+    SndxPart00f0b5d0 *owner; /* +0x0 */
+    u16 index;               /* +0x8: its place in the rack */
     u8 unknowna[0x96];
     s32 object; /* +0xa0: its 3D audio object, -1 when it has none */
 };

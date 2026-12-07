@@ -14,7 +14,7 @@ s16 Skeleton0148a5e0::jointIndex(const Name &name) const
         return -1;
     }
     for (unsigned i = 0; i < joints->joints.size(); ++i)
-        if (joints->joints.at(i)->name210 == name.index)
+        if (joints->joints.at(i)->name210 == name)
             return i;
     return -1;
 }

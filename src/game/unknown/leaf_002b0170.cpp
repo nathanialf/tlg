@@ -23,3 +23,28 @@ void Object016a7ea8::linkMarker(AtomicRef0045c470<Object016bdb18> &reference)
     FUN_00c633b0(D_5938c40->links, Name(leave), Name(), reference);
     name2a0 = name29c;
 }
+
+/* FUN_002b03c0: with a reference and a name kept at +0x2a0, the events
+ * "Marker.<name>.enter" and "Marker.<name>.leave" taken out of the
+ * reference's links, then the name emptied */
+// NONMATCHING: single-unit 27/152, 702 bytes against 580: the base releases each event's name right
+// after its call, before the next is made (temporaries: FUN_00c63970 taking `const Name &`
+// would give it, a signature change over its 13 callers), keeps each index in ebx across the
+// call and drops no reference for the empty second names (readonly arguments, inferable once
+// FUN_00c63970's body is in the module, as leaf_00b48ef0.cpp); here the locals live to the end
+void Object016a7ea8::unlinkMarker(AtomicRef0045c470<Object016bdb18> &reference)
+{
+    if (!reference.get() || !name2a0.index)
+        return;
+    String01331840 enter;
+    FUN_01331840(&enter, "Marker.%s.enter", name2a0.string());
+    String01331840 leave;
+    FUN_01331840(&leave, "Marker.%s.leave", name2a0.string());
+    Name enterEvent(enter);
+    Name none;
+    FUN_00c63970(D_5938c40->links, &enterEvent, &none, &reference);
+    Name leaveEvent(leave);
+    Name none2;
+    FUN_00c63970(D_5938c40->links, &leaveEvent, &none2, &reference);
+    name2a0 = Name();
+}

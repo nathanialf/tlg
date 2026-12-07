@@ -111,21 +111,41 @@ class Object016ca608 : public Object016d3ef8 /* derived name */
     Array01343a80<u8> array538; /* +0x538 */
 };
 
-/* derived names: the same form over Object016d6b08: the class whose
- * destructor is FUN_0147ec30 (its row named for it, D15), the one that
- * stores the vtable at 0x16caa98, the same bytes as FUN_013e4200's but for
- * the addresses; slot 2 FUN_0147d7c0 (leaf_0147d7c0.cpp) */
-class Object0147ec30 : public Object016d6b08 /* derived name */
+/* derived names: the same form over Object016d6b08: the class that stores
+ * the vtable at 0x16caa98 (config/vtables.derived.base.txt: FUN_0122be10
+ * and its destructor FUN_0147ec30, whose row is named for it, D15), the
+ * same bytes as FUN_013e4200's but for the addresses: the blocks of the
+ * same eight arrays given back, then the base's destructor; slot 2
+ * FUN_0147d7c0 (leaf_0147d7c0.cpp) */
+class Object016caa98 : public Object016d6b08 /* derived name */
 {
   public:
-    virtual ~Object0147ec30();
+    virtual ~Object016caa98();
     virtual void slot2(); /* derived name */
 
   protected:
-    u8 unknown70[0x3f0];
+    u8 unknown70[0x8];
+    Array01343a80<u8> array78; /* +0x78: the elements not traced */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x10];
+    Element016ca608 elements[4]; /* +0xd0 */
+    int count410;                /* +0x410 */
+    u8 unknown414[0x1c];
+    u8 unknown430[0x30];
     Owned013e4200 *unknown460; /* +0x460: deleted by the derived classes' destructors */
-    u8 unknown468[0xa8];
-    Vec4 unknown510; /* +0x510: cleared by slot 2 */
+    u8 unknown468[0x8];
+    Array01343a80<u8> array470; /* +0x470 */
+    Array01343a80<u8> array488; /* +0x488 */
+    Array01343a80<u8> array4a0; /* +0x4a0 */
+    u8 unknown4b8[0x38];
+    int count4f0; /* +0x4f0 */
+    u8 unknown4f4[0x4];
+    Object016c0010 member4f8; /* +0x4f8 */
+    u8 unknown508[0x8];
+    Vec4 unknown510;            /* +0x510: cleared by slot 2 */
+    Array01343a80<u8> array520; /* +0x520 */
+    Array01343a80<u8> array538; /* +0x538 */
 };
 
 #endif

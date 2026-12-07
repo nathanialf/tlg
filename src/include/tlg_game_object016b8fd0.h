@@ -109,14 +109,26 @@ void FUN_00c822d0(Registry0593a938 *registry, Object016b8828 *object); /* derive
 class Object016b8828 : public Object016b85e0 /* derived name */
 {
   public:
+    /* FUN_00c81f90 (leaf_00cb32e0.cpp) */
+    explicit Object016b8828(const Name &name);
     virtual ~Object016b8828();
 
   private:
     friend void FUN_00c822d0(Registry0593a938 *registry, Object016b8828 *object);
 
-    u8 unknown238[0x48];
+    u8 unknown238[0x8];
+    Float4A unknown240; /* +0x240: (5, 10, 3, 1) from the constructor */
+    float unknown250;   /* +0x250: 2 from the constructor */
+    u8 unknown254[0xc];
+    Float4A unknown260;                     /* +0x260: (0, 0, 0, 1) from the constructor */
+    Float4A unknown270;                     /* +0x270: zero from the constructor */
     Ref00503fb0<Object016b9108> unknown280; /* +0x280 */
-    u8 unknown288[0x48];
+    Float4 unknown288;                      /* +0x288: (10, 1, 0, 0) from the constructor */
+    int unknown298;                         /* +0x298: -1 from the constructor */
+    float unknown29c;                       /* +0x29c: 1 from the constructor */
+    int unknown2a0;                         /* +0x2a0: 0 from the constructor */
+    u8 unknown2a4[0xc];
+    void *unknown2b0[4]; /* +0x2b0: null from the constructor */
     /* +0x2d0: its place in the registry's list that holds it, -1 when in
      * none (FUN_00c822d0) */
     int slot;

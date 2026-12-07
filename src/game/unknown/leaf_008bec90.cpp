@@ -9,7 +9,7 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
 
 /* derived name: the list a record's path names read in (not traced;
  * leaf_008e08e0.cpp) */
-void FUN_008d8ed0(const char *path, Object016b02e0::List *list);
+void FUN_008d8ed0(char *path, Object016b02e0::List *list);
 
 /* derived name: an object the rigid-body record lists, as this function
  * reaches it: a row of four floats at +0x130 (`vmovaps xmmword ptr [r15 +

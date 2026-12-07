@@ -6,7 +6,7 @@
 
 /* derived name: the list a record's path names read in (not traced;
  * leaf_008e08e0.cpp) */
-void FUN_008d8ed0(const char *path, Object016b02e0::List *list);
+void FUN_008d8ed0(char *path, Object016b02e0::List *list);
 
 /* the script C function "MSC_EG_Tick2" (FUN_001db8b0 registers it): the
  * objects of the group "G_EG", read in (FUN_008d8ed0), pushed as a new table

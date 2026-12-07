@@ -36,6 +36,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * the owner's reference at +0x28) */
     void linkMarker(AtomicRef0045c470<Object016bdb18> &reference); /* derived name */
 
+    /* the same events taken out again for the name kept at +0x2a0
+     * (FUN_00c63970), the name emptied (FUN_002b03c0, called by FUN_002c4710
+     * and FUN_002c5b40) */
+    void unlinkMarker(AtomicRef0045c470<Object016bdb18> &reference); /* derived name */
+
     /* derived name: an entry of the array at +0x268, 16 bytes aligned to 8
      * (the block reallocated with alignment 8): two Names, released second
      * first (`[r12+rbx+4]` then `[r12+rbx]`), then a field no function

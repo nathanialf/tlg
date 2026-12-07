@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016C1640_H
 #define TLG_GAME_OBJECT016C1640_H
 
+#include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -323,9 +324,23 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     int unknown1a8[8];      /* +0x1a8: cleared */
 };
 
-/* derived names: the member at +0x1ac0 of Object016c1640, whose destructor
- * FUN_0112a9b0 (not written) the class's calls: it passes the name
- * "BirdHead_Command" to FUN_00c89a10 and releases what it holds. */
+/* derived names: the object at +0x458 of the command's owner, whose counted
+ * reference at +0x1e0 the command's destructor empties (FUN_0112a9b0) */
+struct Holder0112a9b0 { /* derived name */
+    u8 unknown0[0x1e0];
+    AtomicRef0045c470<Object016b9108> ref1e0; /* +0x1e0 */
+};
+
+struct Owner0112a9b0 { /* derived name */
+    u8 unknown0[0x458];
+    Holder0112a9b0 *holder; /* +0x458 */
+};
+
+/* derived names: the member at +0x1ac0 of Object016c1640 (0x1920 bytes),
+ * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
+ * FUN_00c89a10, empties the owner's reference and then releases its
+ * members: five arrays and a counted reference. Their elements and the rest
+ * are not traced. */
 class Command016c1640 /* derived name */
 {
   public:
@@ -333,7 +348,16 @@ class Command016c1640 /* derived name */
     ~Command016c1640();
 
   private:
-    void *unknown0; /* +0x0: not traced */
+    Owner0112a9b0 *owner; /* +0x0 */
+    u8 unknown8[0x14b0];
+    Array05943280<int> array14b8; /* +0x14b8: elements not traced */
+    Array05943280<int> array14d0; /* +0x14d0: elements not traced */
+    u8 unknown14e8[0x18];
+    Array05943280<int> array1500; /* +0x1500: elements not traced */
+    u8 unknown1518[0x3d0];
+    Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
+    Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
+    Array05943280<int> array1908;        /* +0x1908: elements not traced */
 };
 
 /* derived names: the members at +0x1540 and +0x1670 of Object016c1640: a

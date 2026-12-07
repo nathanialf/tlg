@@ -3,7 +3,7 @@
 #include "tlg_libc.h"
 
 /* derived name: the list a record's path names read in (not traced) */
-void FUN_008d8ed0(const char *path, Object016b02e0::List *list);
+void FUN_008d8ed0(char *path, Object016b02e0::List *list);
 
 /* derived names: the check list's list for a name: one the set before held
  * under that name is carried into the set in use, else the list of the

@@ -55,6 +55,10 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
  * traced (FUN_007fa080 reads them) */
 struct Target016ae1c0; /* derived name */
 
+/* derived name: what the pointer at +0x260 points to (FUN_007fa080 stores
+ * it; leaf_008043f0.cpp traces what FUN_008043f0 reads of it) */
+struct Table016ae1c0; /* derived name */
+
 /* derived names: the class whose vtable is at 0x16ae1c0
  * (config/vtables.derived.base.txt, stored by FUN_007f8f10 FUN_007f9370), 0x440 bytes
  * (`mov edi, 0x440` before operator new in its creator FUN_007f4f70),
@@ -89,12 +93,17 @@ class Object016ae1c0 : public Object016b85e0 /* derived name */
      * emptied (the same three callers) */
     void FUN_00804c70(); /* derived name */
 
+    /* the reference at `index` of the array at +0x348 taken out; first its
+     * slot's node's component loses its entry in the table at +0x260
+     * (FUN_007fa080 calls it) */
+    void FUN_008043f0(int index); /* derived name */
+
     u8 unknown238[0x10];
     Array01343a80<Ref00503fb0<Object016b9108>> references248; /* +0x248 */
-    u8 unknown260[0x8];
-    Name name268; /* +0x268 */
-    Name name26c; /* +0x26c */
-    Name name270; /* +0x270 */
+    Table016ae1c0 *table260;                                  /* +0x260 */
+    Name name268;                                             /* +0x268 */
+    Name name26c;                                             /* +0x26c */
+    Name name270;                                             /* +0x270 */
     u8 unknown274[0xc];
     /* +0x280 and +0x298: references to the root class whose objects are
      * Entry016ae1c0 and Slot016ae1c0 (the arrays' destructor is the one

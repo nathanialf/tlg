@@ -2,8 +2,9 @@
 #include "tlg_hks.h"
 
 /* derived name: the call of the function below the frame's top nargs
- * values (FUN_00dd60c0, its body not written) */
-void FUN_00dd60c0(lua_State *state, s64 nargs, int nresults, int unknown);
+ * values (FUN_00dd60c0, its body not written); pc as FUN_00dbc140 hands it
+ * on (leaf_00dbc140.cpp) */
+void FUN_00dd60c0(lua_State *state, s64 nargs, int nresults, const void *pc);
 
 /* vm_call (the name from its assertion message), inlined: the function and
  * its arguments must be in the frame */

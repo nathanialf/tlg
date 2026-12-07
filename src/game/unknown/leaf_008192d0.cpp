@@ -62,26 +62,67 @@ class ObjectsByType008192d0 /* derived name */
 
     inline ~ObjectsByType008192d0()
     {
-        if (count) {
-            for (size_t i = 0; i < 256; ++i) {
-                ObjectsByType008192d0Entry *entry = buckets[i];
-                while (entry) {
-                    ObjectsByType008192d0Entry *next = entry->next;
-                    entry->~ObjectsByType008192d0Entry();
-                    entry->next = freeList;
-                    freeList = entry;
-                    entry = next;
-                }
-                buckets[i] = 0;
-            }
-            count = 0;
-        }
+        if (count)
+            clear();
         while (blocks) {
             ObjectsByType008192d0Block *block = blocks;
             blocks = block->next;
             free(block);
         }
     }
+
+    /* every entry let go (its objects' array deleted, its name released)
+     * and put on the free list, the buckets emptied and the count cleared
+     * (the end of FUN_008193f0, with no test of the count) */
+    void clear() /* derived name */
+    {
+        for (size_t i = 0; i < 256; ++i) {
+            ObjectsByType008192d0Entry *entry = buckets[i];
+            while (entry) {
+                ObjectsByType008192d0Entry *next = entry->next;
+                entry->~ObjectsByType008192d0Entry();
+                entry->next = freeList;
+                freeList = entry;
+                entry = next;
+            }
+            buckets[i] = 0;
+        }
+        count = 0;
+    }
+
+    /* derived names: a walk over every entry, bucket by bucket from the
+     * first, as NameTable's (tlg_game_nametable.h): next() answers the entry
+     * it stands on, null at the end, and moves on first (FUN_008193f0) */
+    class Iterator
+    {
+      public:
+        explicit Iterator(const ObjectsByType008192d0 &table) : table(table), bucket(0), entry(0)
+        {
+            nextBucket();
+        }
+
+        ObjectsByType008192d0Entry *next()
+        {
+            ObjectsByType008192d0Entry *current = entry;
+            if (current) {
+                entry = current->next;
+                if (!entry)
+                    nextBucket();
+            }
+            return current;
+        }
+
+      private:
+        void nextBucket()
+        {
+            while (!entry && bucket < 256)
+                entry = table.buckets[bucket++];
+        }
+
+        const ObjectsByType008192d0 &table;
+        unsigned bucket;
+        ObjectsByType008192d0Entry *entry;
+    };
 
     /* the array of a type's objects, null for none: the entry's hash is
      * the name's index, compared before the name (`cmp [rcx], eax; jne;
@@ -149,6 +190,34 @@ class Object016ae890 : public Base016ae890 /* derived name */
 Object016ae890::~Object016ae890()
 {
     FUN_008193f0();
+}
+
+/* derived name: an object taken out of the table (0x3d1 bytes, not
+ * written) */
+void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object);
+
+/* derived names: the two script functions unregistered (the second
+ * registered first), the held references released and their block let go,
+ * every object only the table still holds taken out (each type's objects
+ * from the last), then the table emptied */
+// NONMATCHING: 732 bytes against 716 single-unit (round 1337C, 1 compile): FUN_008edad0's residual
+// (leaf_008edad0.cpp): the first search of the buckets walks them with a pointer in the base (`lea rax,
+// [r15+0x28]`, `mov r14, [rax]; add rax, 8`, the entry's 0 set before it and tested after it), the build
+// indexes the table and threads the end; the release loop, the block's reallocation, the second search,
+// the objects' loop and the table's clear are the base's
+void Object016ae890::FUN_008193f0()
+{
+    FUN_00c89a10(D_5938c40->functions, "GetNumGameObject");
+    FUN_00c89a10(D_5938c40->functions, "FindGameObject");
+    held10.clear();
+    ObjectsByType008192d0::Iterator it(types);
+    while (ObjectsByType008192d0Entry *entry = it.next()) {
+        Array05943280<Ref00503fb0<Object016b9108>> *objects = entry->objects;
+        for (int i = objects->size() - 1; i >= 0; --i)
+            if (objects->at(i).get()->references == 1)
+                FUN_00819d60(this, objects->at(i).get());
+    }
+    types.clear();
 }
 
 int FUN_008196e0(lua_State *state); /* derived name: "FindGameObject" */

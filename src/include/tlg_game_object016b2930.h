@@ -213,10 +213,10 @@ class Object016b2930 : public Object016a9990 /* derived name */
     int onDemoEnd;  /* +0x1b4: "onDemoEnd": slot 24: +0x1b0 was set and is no longer */
     int unknown1b8; /* +0x1b8: slot 24: the first entry of kind 1 */
     u8 unknown1bc[0x4];
-    Float4 aiLclDemoPos;                               /* +0x1c0: "aiLclDemoPos" */
-    Float4 aiLclDemoDir;                               /* +0x1d0: "aiLclDemoDir" */
-    Float4 reqAiLclDemoPos;                            /* +0x1e0: "reqAiLclDemoPos" */
-    Float4 reqAiLclDemoDir;                            /* +0x1f0: "reqAiLclDemoDir" */
+    Float4A aiLclDemoPos;                              /* +0x1c0: "aiLclDemoPos" */
+    Float4A aiLclDemoDir;                              /* +0x1d0: "aiLclDemoDir" */
+    Float4A reqAiLclDemoPos;                           /* +0x1e0: "reqAiLclDemoPos" */
+    Float4A reqAiLclDemoDir;                           /* +0x1f0: "reqAiLclDemoDir" */
     int isReqAiLclDemo;                                /* +0x200: "isReqAiLclDemo" */
     int reqUpdatePosture;                              /* +0x204: "reqUpdatePosture" */
     int updateNavmeshValid;                            /* +0x208: "UpdateNavmeshValid" */

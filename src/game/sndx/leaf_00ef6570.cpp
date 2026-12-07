@@ -21,7 +21,6 @@ struct Object00ef6570 { /* derived name */
     Owner00ef6570 *owner;
     u8 unknown8[0x3e8];
     SndxPart00f0b5d0 part; /* +0x3f0 */
-    u8 unknown4f8[0x40];
     ListNode00ef6570 node; /* +0x538 */
     u8 unknown548[8];
     u32 state; /* +0x550 */

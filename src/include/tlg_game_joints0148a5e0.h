@@ -8,27 +8,21 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-class Object016b85e0;
-
-/* derived names: a joint of a model, a counted object (FUN_002d4140 pushes
- * one through FUN_00c89360), its position at +0x120 (copied by
- * FUN_0045e2c0), its rotation at +0x140 and its name's index at +0x210 (as leaf_001b5840.cpp's
- * nodes) */
-class Joint0148a5e0 : public Object016b9108 /* derived name */
+/* derived names: a joint of a model, a scene node (it derives from
+ * Object016b85e0: the base searches a joint's components under the node's
+ * reader lock at +0x30, +0x58 and +0x60 (FUN_0043c190, FUN_00456f30), and
+ * FUN_00c139d0 takes a joint's parent of the joint type D_5948eb8 points to
+ * as a joint, its name at the node's +0x210), a counted object (FUN_002d4140
+ * pushes one through FUN_00c89360), its position at +0x120 (copied by
+ * FUN_0045e2c0), its rotation at +0x140 and a point at +0x1c0, read through
+ * the node's rows not yet named there */
+class Joint0148a5e0 : public Object016b85e0 /* derived name */
 {
   public:
-    u8 unknown24[0x14];
-    /* +0x38: the joint's parent, a scene node (tlg_game_object016b85e0.h's
-     * parent; FUN_00c139d0 looks its name up among the model's joints) */
-    Object016b85e0 *parent;
-    /* +0x40, +0x48: the joint's children and their count, the scene node's
-     * layout (tlg_game_object016b85e0.h; FUN_0045b950 walks them) */
-    Ref00503fb0<Object016b85e0> *children;
-    unsigned childCount;
-
     /* the reference to the child at a signed index, as the scene node's
      * childAt (`movsxd` under an unsigned counter at 0x48df55) */
     const Ref00503fb0<Object016b85e0> &child(int index) const /* derived name */
@@ -36,14 +30,23 @@ class Joint0148a5e0 : public Object016b9108 /* derived name */
         return children[index];
     }
 
-    u8 unknown4c[0xd4];
-    Float4 position; /* +0x120 */
-    u8 unknown130[0x10];
-    Float4 rotation; /* +0x140: a quaternion (x, y, z, w), FUN_00331ba0 */
-    u8 unknown150[0x70];
-    Float4 point1c0; /* +0x1c0: the point FUN_0063ec80 measures from */
-    u8 unknown1d0[0x40];
-    u32 name210; /* +0x210 */
+    /* +0x120 */
+    const Float4 &position() const /* derived name */
+    {
+        return reinterpret_cast<const Float4 &>(unknown120);
+    }
+
+    /* +0x140: a quaternion (x, y, z, w), FUN_00331ba0 */
+    const Float4 &rotation() const /* derived name */
+    {
+        return reinterpret_cast<const Float4 &>(unknown140);
+    }
+
+    /* +0x1c0: the point FUN_0063ec80 measures from */
+    const Float4 &point1c0() const /* derived name */
+    {
+        return reinterpret_cast<const Float4 &>(unknown150[0x70]);
+    }
 };
 
 /* derived names: an entry of a model's joint table: the name's index twice
@@ -56,10 +59,12 @@ struct JointEntry0148a5e0 { /* derived name */
     JointEntry0148a5e0 *next10; /* +0x10 */
 };
 
-/* derived names: a model's joints (+0x238) and, when +0x478 is set, the
- * table of 64 buckets that finds them by name (+0x260) */
-struct Model0148a5e0 { /* derived name */
-    u8 unknown0[0x238];
+/* derived names: a model, a scene node (FUN_00ca2f80 finds it among an
+ * object's children), its joints (+0x238, in the node's tail) and, when
+ * +0x478 is set, the table of 64 buckets that finds them by name (+0x260) */
+class Model0148a5e0 : public Object016b85e0 /* derived name */
+{
+  public:
     Array05943280<Joint0148a5e0 *> joints; /* +0x238 */
     u8 unknown250[0x10];
     JointEntry0148a5e0 *buckets[64]; /* +0x260 */

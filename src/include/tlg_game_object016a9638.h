@@ -7,6 +7,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
+struct Context003f60c0; /* leaf_003f60c0.cpp */
+
 /* derived names: the class whose vtable is at 0x16a9638
  * (config/vtables.derived.base.txt, stored by FUN_003f45f0 FUN_003f49a0), derived from
  * Object016b9108: its slots 2 to 4 are the base's, slots 5 to 9 its own (declared; their bodies are not written here). Its own fields
@@ -23,7 +25,8 @@ class Object016a9638 : public Object016b9108 /* derived name */
     virtual void slot6(); /* derived name; FUN_003f4c00, not traced */
     virtual void slot7(); /* derived name; FUN_003f4c10, not traced */
     virtual void slot8(); /* derived name; FUN_000058a0, not traced */
-    virtual void slot9(); /* derived name; FUN_003f60c0, not traced */
+    virtual void
+    slot9(const Context003f60c0 *context); /* derived name; FUN_003f60c0 (leaf_003f60c0.cpp) */
 
   private:
     u8 unknown24[0x4];

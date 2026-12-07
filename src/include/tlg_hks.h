@@ -1297,10 +1297,10 @@ struct luaL_Buffer {
     char buffer[0x200];
 };
 
-/* derived names: the buffer's text flushed onto the stack (FUN_00ddb460,
- * Lua's luaL_prepbuffer by its argument) and Lua's lua_concat
- * (FUN_00d94bc0); their bodies not written */
-char *FUN_00ddb460(luaL_Buffer *b);
+/* hksi_bufferToStack (FUN_00ddb460, the name from its assertion message:
+ * the buffer's text flushed onto the stack, nothing returned) and, derived
+ * name, Lua's lua_concat (FUN_00d94bc0, its body not written) */
+void FUN_00ddb460(luaL_Buffer *b);
 void FUN_00d94bc0(lua_State *state, int n);
 
 /* hksi_luaL_buffinit (the name from its assertion message), inlined */

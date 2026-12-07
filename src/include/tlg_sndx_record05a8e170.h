@@ -40,7 +40,9 @@ struct Record05a8e170 {  /* derived name */
     u8 unknown10[0x8];
     Mutex05a8e170 lock18; /* +0x18 */
     Mutex05a8e170 lock28; /* +0x28 */
-    u8 unknown38[0x17e8];
+    u8 unknown38[0x1788];
+    u64 unknown17c0; /* +0x17c0: copied into a part stopped with mode 1 (FUN_00f0b5d0) */
+    u8 unknown17c8[0x58];
     u32 now; /* +0x1820: the runtime's running sample count (FUN_00ef8a70 reads it) */
     u8 unknown1824[0x34];
 };

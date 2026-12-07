@@ -27,14 +27,17 @@ namespace sce
 namespace Gnmx
 {
 /* The Gnmx library's compute queue, as Submit's check names it
- * (0x15cc1f1, "state == sce::Gnmx::ComputeQueue::kSubmitOK"): only the
- * submission's answer and the call Submit makes are traced; 0x58 bytes at
- * most in the context (+0x1c80 to +0x1cd8). */
+ * (0x15cc1f1, "state == sce::Gnmx::ComputeQueue::kSubmitOK"): 0x58 bytes at
+ * most in the context (+0x1c80 to +0x1cd8). The fields are traced where
+ * FUN_0132a410 reads them: the queue's id at +0x8 (sceGnmDingDong's first
+ * argument), the GPU's read offset in words through +0x10, the ring of
+ * indirect-buffer packets at +0x18 and its size in words at +0x50. */
 class ComputeQueue
 {
   public:
     enum SubmissionStatus {                /* derived name; the enumerator is the string's */
                             kSubmitOK = 0, /* `test eax, eax` after the call (0x130305d) */
+                            kSubmitFailQueueIsFull = 0x80000001, /* derived name */
     };
 
     /* derived names: the command buffers given by their addresses and their
@@ -42,7 +45,29 @@ class ComputeQueue
     SubmissionStatus FUN_0132a410(u32 count, void **addresses, u32 *sizes);
 
   private:
-    u8 unknown0[0x58]; /* not traced */
+    /* derived name: the four-word INDIRECT_BUFFER packet (0xc0023f02) for
+     * the buffer at `address` of `dwords` words, when there is room for it */
+    void callBuffer(void *address, u32 dwords)
+    {
+        if (ring.remaining() < 4 && !ring.reserve(&ring, 4, ring.userData))
+            return;
+        const u64 a = reinterpret_cast<u64>(address);
+        u32 *packet = ring.cursor;
+        packet[0] = 0xc0023f02;
+        packet[1] = static_cast<u32>(a);
+        packet[2] = static_cast<u32>(a >> 32) & 0xffff;
+        packet[3] = (dwords & 0xfffff) | 0x1800000;
+        ring.cursor += 4;
+    }
+
+    u8 unknown0[0x8];           /* not traced */
+    u32 queue;                  /* +0x8 (derived name) */
+    u8 unknownc[0x4];           /* not traced */
+    const u32 *readOffset;      /* +0x10 (derived name) */
+    CommandBuffer01496a80 ring; /* +0x18 (derived name) */
+    u8 unknown40[0x10];         /* not traced */
+    u32 ringSize;               /* +0x50 (derived name): in words */
+    u8 unknown54[0x4];          /* not traced */
 };
 } // namespace Gnmx
 } // namespace sce

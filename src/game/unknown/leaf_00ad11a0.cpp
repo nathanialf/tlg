@@ -1291,7 +1291,7 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                         Float4 point;
                         FUN_004553c0(&point, component, 1);
                         Float4 nearest;
-                        if (FUN_002a4840(&point, &hand->position, &arm->position, &nearest) <=
+                        if (FUN_002a4840(&point, &hand->position(), &arm->position(), &nearest) <=
                                 0.2f &&
                             !FUN_004ba970(holder) && component->unknown494 &&
                             !D_57c9390->unknown38->unknown900->unknown175 &&

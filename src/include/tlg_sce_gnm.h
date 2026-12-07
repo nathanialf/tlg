@@ -26,6 +26,10 @@ int sceGnmSetEsShader(unsigned *commands, unsigned dwords, const unsigned *regis
 /* the same for the compute shader (FUN_0132bd70, the modifier 0) */
 int sceGnmSetCsShaderWithModifier(unsigned *commands, unsigned dwords, const unsigned *registers,
                                   unsigned modifier);
+/* tells the compute queue its ring has words up to the count given; the
+ * one caller (FUN_0132a410) passes the queue's id from +0x8 and the ring's
+ * write cursor less its start, a count of 32-bit words */
+int sceGnmDingDong(unsigned queue, unsigned words);
 }
 
 #endif

@@ -9,7 +9,7 @@
  * tail call. FUN_0147f0c0, slot 1, is the deleting one. The owned object
  * (Owned013e4200) is the base's member (tlg_game_object016ca608.h). The destructor is the class's
  * key function, so this file emits the vtable. */
-class Object0147f080 : public Object0147ec30 /* derived name */
+class Object0147f080 : public Object016caa98 /* derived name */
 {
   public:
     virtual ~Object0147f080();

@@ -38,10 +38,6 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
  * 2 of "debugSuspend" set, "reqCtrlCmds" emptied instead; unless a demo is
  * playing, the demo's position and direction taken from the request when
  * there is one, else from the object's; the request cleared */
-// NONMATCHING: 83/90, same size: the four vector copies are aligned in the base (`vmovaps` from
-// +0x1e0, +0x1f0, +0x50, +0x70 to +0x1c0, +0x1d0, 0xa8e3ae on), unaligned here: the fields are
-// Float4 (Object016a9990's "pos" and "dirXZ", Object016b2930's demo vectors); Float4A on both
-// sides is the lead, not tried (the constructors that store them are module-only rows)
 void FUN_00a8e280(Object016a96d0 *self, float step)
 {
     if (self->flags44c & 1)

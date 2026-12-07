@@ -62,7 +62,7 @@ static Vec3063ec80 pointOf(Object059453d8 *object, const Name &name) /* derived 
 {
     Vec3063ec80 point = D_580f920;
     if (const Joint0148a5e0 *joint = FUN_00613440(object, &name)) {
-        const Vec3063ec80 at = {joint->point1c0.x, joint->point1c0.y, joint->point1c0.z};
+        const Vec3063ec80 at = {joint->point1c0().x, joint->point1c0().y, joint->point1c0().z};
         point = at;
     }
     return point;

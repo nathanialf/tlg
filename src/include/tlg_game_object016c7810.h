@@ -35,8 +35,16 @@ class Object016c78d0 : public Object016b9108 /* derived name */
   public:
     virtual ~Object016c78d0();
 
+    /* +0x24: flags; an entry whose parent has bit 0 set goes in its
+     * owner's first list (FUN_007b2080: `test byte [r15+0x24], 1`) */
+    u32 flags24;
+    /* +0x28: the parent entry, null from the constructor (FUN_004233f0:
+     * `mov qword [rbx+0x28], 0`), held by a counted reference while the
+     * entry is added (FUN_007b2080) */
+    Object016c78d0 *parent28;
+
   private:
-    u8 unknown24[0x10];
+    u8 unknown30[0x4];
     Name name34; /* +0x34 */
 
   public:

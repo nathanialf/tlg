@@ -22,6 +22,10 @@ struct Sensors002dab30 /* derived name */
     Array05943280<AtomicRef0045c470<Object016a7ff8>> sensors; /* +0x140 */
     u8 unknown158[0x1d0];
     Array05943280<AtomicRef0045c470<Object016a7ff8>> removed328; /* +0x328 */
+    /* +0x340: the objects a sensor held at its +0x30, kept once each when
+     * the sensor is taken out (FUN_002d9fd0: the elements compared, then
+     * the block grown through the owner its header names, 0x2da0ae) */
+    Array05943280<Ref00503fb0<Object016b9108>> pool340; /* derived name */
 
     /* whether one of the sensors is over `target` (the loop at 0x2da5f0:
      * the array read at the object's own +0x140 and +0x148, its address
@@ -43,9 +47,10 @@ struct Sensors002dab30 /* derived name */
 /* derived name: the type of a sensor (`mov rsi, [0x57cb838]` at 0x2da709) */
 extern Type00503fb0 *D_57cb838;
 
-void FUN_002d9fd0(Sensors002dab30 *sensors, Object016a7ff8 *sensor); /* derived name; not traced */
-void FUN_002bc7f0(Object016a7ff8 *object);                           /* derived name; not traced */
-void FUN_002da210(Sensors002dab30 *sensors, int index);              /* derived name */
+void FUN_002d9fd0(Sensors002dab30 *sensors,
+                  Object016a7ff8 *sensor);              /* derived name; leaf_002d9fd0.cpp */
+void FUN_002bc7f0(Object016a7ff8 *object);              /* derived name; not traced */
+void FUN_002da210(Sensors002dab30 *sensors, int index); /* derived name */
 
 /* derived name: sets the sensor up over `target` for `object` (it stops it
  * first, 0x2bcaaa; the names are read through their addresses, `cmp dword

@@ -39,11 +39,10 @@ done:
 }
 
 /* the model of an object: its child of the model's type (the model is a
- * node, its class over Object016b85e0 not written: Model0148a5e0 holds only
- * its fields from +0x238) */
+ * node, Model0148a5e0) */
 Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object) /* derived name */
 {
-    return reinterpret_cast<Model0148a5e0 *>(
+    return static_cast<Model0148a5e0 *>(
         findChildOfType<&D_5948ec8>(static_cast<Object016b85e0 *>(object)));
 }
 
