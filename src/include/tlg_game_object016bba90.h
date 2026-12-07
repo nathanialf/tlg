@@ -14,7 +14,7 @@
 class Object016bba90 : public Object013c8500 /* derived name */
 {
   public:
-    /* 0xdd2650 (the body is not written): opens the file the name gives
+    /* 0xdd2650 (leaf_00dd2820.cpp): opens the file the name gives
      * ("/hostapp/" before a relative one), writes the opening tag and walks
      * the state's heap (FUN_013bf510); the message "Error opening %s in
      * HeapVisualizer" when the file does not open */

@@ -13,9 +13,9 @@ struct IndexedExpression00da88a0 { /* derived name */
 };
 
 /* derived name: the declared type of a structure's slot of a name: 0 when
- * the structure declares it (its body not written) */
+ * the structure declares it (leaf_00db1200.cpp) */
 int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
-                 TypeResult016bb0c0 *result);
+                 TypeResult016bb0c0 &result);
 
 /* derived names: an expression indexed by a key (Lua's luaK_indexed): the
  * key made a register or constant and the expression an indexed value
@@ -40,7 +40,7 @@ void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
             indexed->structure = top->structure;
             if ((constant.type & 0xf) == 4) {
                 TypeResult016bb0c0 result;
-                if (!FUN_00db1200(self, top->structure, constant.object, &result) && result.valid) {
+                if (!FUN_00db1200(self, top->structure, constant.object, result) && result.valid) {
                     top->type = result.type;
                     top->structure = result.structure;
                     return;

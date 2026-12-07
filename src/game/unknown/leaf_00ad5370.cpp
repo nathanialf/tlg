@@ -36,19 +36,18 @@ struct Machines00ad5370 { /* derived name */
     bool unknown14; /* +0x14 */
 };
 
-// NONMATCHING: 68/71 at the base's 205 bytes: the mode-2 test's two conditions in the
-// other order (the base tests the byte at +0x14 first, then the mode; stage 1 folds them
-// into `and (mode == 2), (byte == 0)` with the goal's phi, and selection splits the `and`
-// in that order); everything else equal
-// Tried (666C): the flag a u8 compared with 0 (unchanged, 68/71); the mode tested first
-// in source (4/71, the byte no longer loaded early).
+/* the byte at +0x14 read before the mode: the two tests of mode 2 are
+ * folded into one `and` at stage 1, whose operands Reassociate orders by
+ * rank (cookbook 36944), the earlier load first, so the byte is tested
+ * first (`test cl, cl; jne` then `cmp eax, 2`) */
 /* FUN_00ad5370: true while the second machine moves. In mode 2 the goal is
  * state 2 itself; the row of the codes is the goal's, but for a step out of
  * states 1 and 2, the target's */
 bool Machines00ad5370::step(Component0043c0c0 *component)
 {
+    const bool held = unknown14; /* derived name */
     int goal = target8;
-    if (!unknown14 && goal == 2) {
+    if (!held && goal == 2) {
         goal = 2;
         int first = current != -1 ? current : target;
         if (first != 0 && (unsigned)currentc >= 2)

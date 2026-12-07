@@ -9,47 +9,6 @@
 extern Type00503fb0 *D_5832e28; /* derived name: the checker's type */
 extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (leaf_003e7120.cpp) */
 
-/* derived names: the costs of the 64 areas of a navigation mesh, 1 each,
- * and a mask of the first 16 (one 16-byte store of (0xffff, 0) at 0xb36a9e,
- * the costs eight 32-byte stores of 1.0f) */
-struct Filter00b36600 { /* derived name */
-
-    Filter00b36600() : mask(0xffff), unknown108(0)
-    {
-        for (int i = 0; i < 64; ++i)
-            costs[i] = 1.0f;
-    }
-
-    float costs[64]; /* +0x0 */
-    u64 mask;        /* +0x100 */
-    u64 unknown108;  /* +0x108 */
-};
-
-/* derived names: the query of kind 3, the vtable at 0x16c7458
- * (config/vtables.derived.base.txt), whose two slots are the shared empty
- * destructor and the shared deleting one: a point, a radius and the area
- * costs, the rest zero (0xb36ae0 to 0xb36b3d) */
-class Object016c7458 : public Request00912740 /* derived name */
-{
-  public:
-    Object016c7458(const Float4A &point, float radius, const Filter00b36600 *filter)
-        : Request00912740(3), point(point), radius(radius), filter(filter), unknown30(0),
-          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0)
-    {
-    }
-
-    virtual ~Object016c7458() {}
-
-    Float4A point;                /* +0x10 */
-    float radius;                 /* +0x20 */
-    const Filter00b36600 *filter; /* +0x28 */
-    int unknown30;                /* +0x30 */
-    int unknown34;                /* +0x34 */
-    int unknown38;                /* +0x38 */
-    Float4A unknown40;            /* +0x40 */
-    void *unknown50;              /* +0x50 */
-};
-
 /* derived names: the query of kind 13, the vtable at 0x16cee80 (named by
  * neither vtable file: its two slots are the shared empty destructor 0x1af750
  * and the shared deleting one 0x21a00; FUN_00b36600 stores it at 0xb368bf):

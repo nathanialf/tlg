@@ -86,7 +86,7 @@ static inline void defineStructure(lua_State *s, const HksStructurePrototype *de
  * hstructure, its end): when structures are on, the structure defined (an
  * empty one an error) is checked against one of its name already defined,
  * which it must equal (the messages are facts), else made a new type */
-// NONMATCHING: 106/280 in a mini with leaf_00d95b60.cpp (1157 bytes, base 1161; single-unit 98/281, 1173 bytes, with
+// NONMATCHING: 106/280 in a mini with leaf_00dd2820.cpp (1157 bytes, base 1161; single-unit 98/281, 1173 bytes, with
 // d95b60's size passed): the pushes are the base's (tag first, value read before the tag's store: pushObject).
 // Left: (1) the base reloads the global and its count after the compiler's own count check on both paths
 // (`mov rax, [r12+0x10]; movzx r15d, [rax+0x1e0]`); here GVN reuses the check's load (PRE, a reload only after

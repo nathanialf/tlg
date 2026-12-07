@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_part0134af20.h"
+#include "tlg_game_state0134b090.h"
 #include "tlg_game_readlock.h"
 
 /* derived names: an object built in place by its 79 callers (on their
@@ -49,6 +50,9 @@ class Scene05938c40 /* derived name */
     virtual void slot14();                     /* not traced */
     virtual void slot15();                     /* not traced */
     virtual void query(Object01345900 *query); /* slot 16; its result not traced */
+    /* slot 17 (`call [rax+0x88]`, FUN_00502860): a query of the kind the
+     * state's int names */
+    virtual void query(State0134b090 *state); /* derived name */
 
     u8 unknown8[0x358];
     ReadLock01331c10 readers; /* +0x360 */

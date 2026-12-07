@@ -3,7 +3,7 @@
 #include "tlg_hks_string.h"
 
 /* derived names: sprintf with its buffer's size (FUN_00d95b60,
- * leaf_00d95b60.cpp) and the VM's default allocation function
+ * leaf_00dd2820.cpp) and the VM's default allocation function
  * (FUN_00d95b00, leaf_00d95b00.cpp) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 void *FUN_00d95b00(void *, void *block, size_t oldSize, size_t newSize);

@@ -5,7 +5,7 @@
  * (leaf_00db3710.cpp's) */
 extern const char *const D_16bc020[];
 
-/* derived names: the script compiler's formatter (leaf_00d95b60.cpp),
+/* derived names: the script compiler's formatter (leaf_00dd2820.cpp),
  * hksi_luaL_where (leaf_00dd41f0.cpp), hksi_lua_pushvfstring (its body not
  * written), Lua's lua_concat (FUN_00d94bc0), the error raised with a status
  * (FUN_00db3c80) and the stack traceback of a thread pushed (FUN_00d96830,

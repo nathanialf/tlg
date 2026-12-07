@@ -84,7 +84,7 @@ static inline void declareSlot(HksStructurePrototype *structure, HksString *name
  * structures or the one being defined itself), or a built-in type, of
  * which "struct" and "ui64" are refused */
 // NONMATCHING: 56/178, 639 bytes against 693 single-unit (634 in a mini with
-// leaf_00d95b60.cpp; 3 compiles): the built-in type
+// leaf_00dd2820.cpp; 3 compiles): the built-in type
 // is tested here -2, 12, -1, 11 (the base -2, -1, 12, 11, the default's
 // `mov edx, eax` after the test of 12), and the two definitions share their
 // tail from the place's byte on (the base reads the count once, before the

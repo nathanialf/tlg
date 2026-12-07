@@ -50,26 +50,37 @@ struct Part00430580 { /* derived name */
     u32 flags; /* +0x5c */
 };
 
-/* derived names: a target's model (+0x50): when it answers slot 5 and holds
- * a part (+0x30) that is hidden (its byte at +0x3c, or the part's bit 0),
- * the target is not shown; its position at +0x40 (FUN_00430580) */
-class Model00430580 /* derived name */
+/* derived names: a target's model (+0x50), the type registered as
+ * "SoldierTarget" (FUN_00490100 at 0x4969bf, over the root object: its type
+ * at +0x18 walked by FUN_004560f0): when it answers slot 5 and holds a part
+ * (+0x30) that is hidden (its byte at +0x3c, or the part's bit 0), the
+ * target is not shown; its position at +0x40 (FUN_00430580) */
+class Model00430580 : public Object016b9108 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
     virtual bool slot5(); /* derived name */
 
-    u8 unknown8[0x28];
+    u8 unknown24[0xc];
     Part00430580 *part; /* +0x30 */
     u8 unknown38[0x4];
     bool hidden; /* +0x3c */
     u8 unknown3d[0x3];
     Float4A position; /* +0x40 */
 };
+
+/* the player as a soldier's target, registered as "SoldierTargetPlayer"
+ * (0x5f0 bytes, FUN_00490100 at 0x496d95, derived from "SoldierTarget"):
+ * two points at +0x70 and +0x80, the upper and the lower by their y
+ * (FUN_004560f0 places the soldier's height between them) */
+class SoldierTargetPlayer : public Model00430580
+{
+  public:
+    u8 unknown50[0x20];
+    Float4A upper; /* +0x70 (derived name) */
+    Float4A lower; /* +0x80 (derived name) */
+};
+
+extern const Type00503fb0 *D_57d84e0; /* SoldierTargetPlayer's type */
 
 /* derived names: a target of the record at +0x350, the type registered as
  * "SoldierTargetInfo" (0x90 bytes, FUN_00490100 at 0x49866f: its fields
@@ -88,6 +99,8 @@ struct Target0043c0c0 { /* derived name */
     /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
     unsigned recognitionFlags;
     u32 aiRecognitionFlags; /* +0x5c */
+    u8 unknown60[0x27];
+    bool unknown87; /* +0x87: set for FUN_004560f0 to place the soldier by the player's points */
 
     bool shown() const
     {
@@ -123,7 +136,9 @@ struct Component0043c0c0 : Component00503fb0 { /* derived name */
      * last entry of the history at +0x9b0 from it, or it from itself when
      * the history is empty (`lea rax, [rbx+0x50]`) */
     Float4A pos;
-    u8 unknown60[0x60];
+    Float4A lastPos; /* +0x60: "lastPos" (the same registration) */
+    Float4A dirXZ;   /* +0x70: "dirXZ" (the same registration) */
+    u8 unknown80[0x40];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
     u8 unknownc8[0x1b8];       /* not traced */
     /* +0x280: the position FUN_00430580 keeps: its target's (+0x40 of the

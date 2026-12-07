@@ -16,9 +16,8 @@ class State0134b090 /* derived name */
   public:
     State0134b090(); /* FUN_0134b090 */
 
-  private:
-    int unknown0;        /* +0x0 */
-    void *unknown8;      /* +0x8 */
+    int unknown0;        /* +0x0: 2 for FUN_00502860's query */
+    void *unknown8;      /* +0x8: a pointer FUN_00502860 is handed by reference */
     Part0134af20 part10; /* +0x10 */
 };
 

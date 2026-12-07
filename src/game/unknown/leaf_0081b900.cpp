@@ -54,10 +54,11 @@ class TypeListener016ae8b8 : public TypeListener00cbc5a0 /* derived name */
     void slot1(Object016b9108 *object);
 };
 
-// NONMATCHING: 44/47 single-unit, 168 bytes as the base: the flag's select computes `and` first and
-// takes `or` by `cmovb` (0x81b978: the base `or` first, `and` second, `cmovae` taking the `and`); written
-// `i >= 28 ? ... & ~1u : ... | 1` InstCombine makes the compare `ugt 27` (`cmp ecx, 0x1b; cmova`), and an
-// if/else branches (round 1136C, 4 compiles)
+/* the flag's select: the hidden value defined first and the shown one
+ * assigned under `i < 28` keeps the compare `ult 28` with the shown value
+ * the cmov's destination (`or eax, 1; and edx, -2; cmovae eax, edx`,
+ * cookbook 36946); a ternary either way round or an if/else does not
+ * (round 1136C) */
 /* derived name: slot 1, FUN_0081b900: the model's three parts and its
  * first 28 parts shown, the rest hidden; then the parent type's listener
  * told the same */
@@ -74,8 +75,12 @@ void TypeListener016ae8b8::slot1(Object016b9108 *object)
         if (model->part58)
             model->part58->flags |= 1;
         for (unsigned i = 0; i < model->parts.count; ++i) {
-            if (Part0081b900 *part = model->parts[i])
-                part->flags = i < 28 ? part->flags | 1 : part->flags & ~1u;
+            if (Part0081b900 *part = model->parts[i]) {
+                unsigned flags = part->flags & ~1u;
+                if (i < 28)
+                    flags = part->flags | 1;
+                part->flags = flags;
+            }
         }
     }
     D_5948180->listener->slot1(object);

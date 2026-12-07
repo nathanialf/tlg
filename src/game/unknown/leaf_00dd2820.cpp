@@ -4,6 +4,7 @@
 #include "tlg_game_object016bba90.h"
 #include "tlg_hks_load.h"
 #include "tlg_hks_metatable.h"
+#include "tlg_hks_string.h"
 
 extern const char D_15bccf7[35]; /* an object's opening tag: its address and type */
 extern const char D_15bcdf1[12]; /* its closing tag */
@@ -31,6 +32,22 @@ extern const char D_15bcea6[11]; /* its closing tag */
 extern const char D_15bcdbe[10]; /* "lua_State" */
 extern const char D_15bcddb[9];  /* "Registry" */
 extern const char D_15bcde4[13]; /* "Global Table" */
+
+/* derived names: the script compiler's formatter of its messages into a
+ * buffer: vsprintf over the arguments after the format; the buffer's size
+ * its callers pass is not used (they do not set it: the link drops it).
+ * Defined in the writer's unit: the constructor's path buffer is handed to
+ * it, and the base's constructor ends in two sibling calls, which the unit's
+ * optimiser marks only when it sees this body keep no copy of the buffer
+ * (cookbook 13781) */
+int FUN_00d95b60(char *buffer, size_t size, const char *format, ...) /* derived name */
+{
+    va_list args;
+    va_start(args, format);
+    int length = vsprintf(buffer, format, args);
+    va_end(args);
+    return length;
+}
 
 /* Lua's luaH_next (leaf_00db98e0.cpp): the entry after a key */
 HksObject FUN_00db98e0(HksTable *table, HksObject *key);
@@ -76,12 +93,10 @@ void Object016bba90::FUN_00dd2590(const char *format, ...)
  * function, the opening tag written and the state's thread walked
  * (FUN_013bf510); without the file the handle is null and the error "Error
  * opening %s in HeapVisualizer" is raised. The walker's state and this
- * class's are the lua_State under the types their slots read. */
-// NONMATCHING: the base checks the canary before its two last calls and makes them sibling
-// calls; here they are not marked `tail` at stage 1 (openFile's path buffer escapes into
-// FUN_00d95b60, defined in another unit), so the canary is held in a register across them.
-// Out of line (link-inlined) openFile gives the base's tail calls but not its loop (round 786D,
-// d786/notes.md): the lead is FUN_00d95b60's buffer nocapture in this unit (enterMethod's lead)
+ * class's are the lua_State under the types their slots read. The two last
+ * calls are sibling calls with the canary checked first: the path buffer
+ * goes only to FUN_00d95b60 (defined above) and fopen, neither of which
+ * keeps it. */
 Object016bba90::Object016bba90(lua_State *s, const char *name) : Object013c8500(s), thread(s)
 {
     void *user;
@@ -302,4 +317,73 @@ void Object016bba90::enterMethod(const Record00dd1510 *method)
     for (u32 i = 0; i < method->items.count; ++i)
         FUN_00dd2590(D_15bcd1a, i + 3, method->items.items[i], D_14b31f3);
     FUN_00dd2590(D_15bcdf1);
+}
+
+/* derived names: lua_newuserdata (FUN_00dba890), luaL_getmetatable
+ * (leaf_00dd4020.cpp), luaL_checkudata (leaf_00dd3dd0.cpp) and
+ * lua_pushfstring (FUN_00d97520) by their arguments, as leaf_00de8760.cpp
+ * declares them */
+void *FUN_00dba890(lua_State *state, unsigned long size);
+void FUN_00dd4020(lua_State *s, const char *name);
+void *FUN_00dd3dd0(lua_State *s, const char *name);
+const char *FUN_00d97520(lua_State *state, const char *format, ...);
+
+/* derived names: the io library's default file of a kind (Lua's g_iofile:
+ * io.input passes 1 and "r", FUN_00de8550; io.output 2 and "w",
+ * FUN_00de8570), kept in the running function's environment under the
+ * kind. With an argument, a file name (a string or a number) is opened in
+ * the mode as io.open opens it (FUN_00de8760) and its box made the default,
+ * or a file's box already on the stack is; the error is raised when the
+ * file does not open or the argument is neither. Without one the default
+ * is pushed. The caller returns the one value left on the stack. In the
+ * formatter's unit (FUN_00d95b60 above): the base's two error calls are
+ * sibling calls after openFile's path buffer went to it (cookbook 13781). */
+/* equal in the whole module (round 1597E): the default pushed first, its
+ * early return before the argument's paths, keeps the failed allocation's
+ * trap (openFile's store through a null handle) a block of its own at the
+ * end (0xde8e2c); with the default last BranchFolding merged it into the
+ * assertion's traps. */
+void FUN_00de89f0(lua_State *s, int which, const char *mode)
+{
+    if (argumentCount(s) == 0) {
+        hksi_lua_rawgeti(s, LUA_ENVIRONINDEX, which);
+        return;
+    }
+    const HksObject *argument = s->base;
+    const int type = argument < s->top ? argument->type & 0xf : -1;
+    if (type == 3 || type == 4) {
+        void *user;
+        void *(*allocate)(void *, void *, size_t, size_t) = hksi_lua_getallocf(s, &user);
+        const char *filename = toLString(s, 1, 0);
+        FileHandle00de9a50 *handle = openFile(allocate, user, filename, mode);
+        if (!handle) {
+            const int error = errno;
+            const char *message = strerror(error);
+            if (filename)
+                FUN_00d97520(s, "%s: %s", filename, message);
+            else
+                pushString(s, message);
+            pushInteger(s, error);
+            FUN_00dbe320(s, toLString(s, -2, 0));
+            return;
+        }
+        setTop(s, 0);
+        FileBox00de9a00 *box =
+            static_cast<FileBox00de9a00 *>(FUN_00dba890(s, sizeof(FileBox00de9a00)));
+        box->handle = handle;
+        box->kind = 0;
+        FUN_00dd4020(s, "FILE*");
+        hksi_lua_setmetatable(s, -2);
+        hksi_lua_pushvalue(s, -1);
+        hksi_lua_rawseti(s, LUA_ENVIRONINDEX, which);
+    } else {
+        if (!FUN_00dd3dd0(s, "FILE*")) {
+            setTop(s, 0);
+            FUN_00dbe320(s, "wrong # 1 argument (file handle or filename");
+            return;
+        }
+        hksi_lua_pushvalue(s, -1);
+        hksi_lua_rawseti(s, LUA_ENVIRONINDEX, which);
+        setTop(s, 1);
+    }
 }

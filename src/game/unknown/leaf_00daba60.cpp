@@ -16,7 +16,7 @@ static inline u16 registerLocal(Object016bb0c0 *self, HksString *name)
  * locals' declared types grown by one when the index is past them, then
  * the local recorded and its declared type kept (the structure only for
  * type 12, -1 for none) */
-// NONMATCHING: 1063/1032 in a mini with leaf_00d95b60.cpp: the declared type's branches are the base's, but the base
+// NONMATCHING: 1063/1032 in a mini with leaf_00dd2820.cpp: the declared type's branches are the base's, but the base
 // keeps a phi of the type (-1 set again on the untyped path, `mov r14d, -1`) and the type in r14d throughout; the build
 // spills it. A default slot of -1 with the type set on the typed path folds all three into selects (3 phis allowed).
 void FUN_00daba60(Object016bb0c0 *self, HksString *name, int index, int type,

@@ -1400,11 +1400,15 @@ inline void hksi_luaL_checktype(lua_State *s, int argument, int type, const char
 }
 
 /* derived name: Lua's lua_settop for a count of arguments: nil pushed up to
- * the frame's base plus `count`, which becomes the top */
+ * the frame's base plus `count`, which becomes the top (the top read before
+ * the base, as Lua's `while (L->top < L->base + idx)`: g_iofile's two
+ * branches both begin with it and the base reads it once before them,
+ * 0xde8bf2) */
 inline void setTop(lua_State *state, int count)
 {
+    HksObject *top = state->top;
     HksObject *newTop = state->base + count;
-    for (HksObject *top = state->top; top < newTop; ++top)
+    for (; top < newTop; ++top)
         top->type = 0;
     state->top = newTop;
 }
@@ -2278,6 +2282,15 @@ struct LoadReaderRefs {
  * library's load passes FUN_00deff10 with its LoadReaderRefs, the buffer
  * loaders FUN_00dde6d0 with their buffer) */
 typedef const char *(*lua_Reader)(lua_State *s, void *data, size_t *size);
+
+/* derived names: Lua's LoadS, the record a buffer loader hands its reader
+ * (FUN_00dde6d0, "bufferReader"): the text and the bytes not yet answered
+ * (FUN_00dd4dd0 builds it on its frame) */
+struct HksBuffer /* derived name */
+{
+    const char *string; /* +0x0 */
+    size_t size;        /* +0x8 */
+};
 
 /* derived names: Lua's lua_load under the compiler's settings: a chunk
  * compiled from the pieces the reader answers, named by the chunk name */

@@ -14,7 +14,7 @@ void Object0021e350::FUN_0021f190()
     if (!cells)
         return;
     if (heap0) {
-        for (u32 i = 0; i < sizeX * sizeY * sizeZ; ++i) {
+        for (u32 i = 0; i < size[0] * size[1] * size[2]; ++i) {
             if (cells[i]) {
                 cells[i]->~Cell0021f190();
                 releaseToOwner(cells[i]);
@@ -22,7 +22,7 @@ void Object0021e350::FUN_0021f190()
         }
         releaseToOwner(cells);
     } else {
-        for (u32 i = 0; i < sizeX * sizeY * sizeZ; ++i) {
+        for (u32 i = 0; i < size[0] * size[1] * size[2]; ++i) {
             Cell0021f190 *cell = cells[i];
             if (cell)
                 delete cell;

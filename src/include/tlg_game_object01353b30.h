@@ -9,6 +9,12 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c70d0.h"
 
+/* derived name: zero, defined with tlg_math.h's constants
+ * (float4_points.cpp): FUN_01353730 sets the first point's x, y and z from
+ * it (integer stores at stage 1, which the float run after them does not
+ * take in; the link folds the value) */
+extern const float FLOAT_ZERO;
+
 /* derived name: the class whose vtable is at 0x16cae48
  * (config/vtables.derived.base.txt, stored by FUN_013534f0 and
  * FUN_01353b30): three slots, the destructors and hkReferencedObject's
@@ -77,10 +83,14 @@ class Object016cae48 : public Counted00c14bc0 /* derived name */
     void reset();
 
   private:
-    bool flagc;                                /* +0xc */
-    u32 words10[3];                            /* +0x10: 0 when reset */
-    float matrix1c[3][3];                      /* +0x1c: the identity when reset */
-    Float4A vector40;                          /* +0x40: (0,0,0,1) when reset */
+    bool flagc; /* +0xc */
+    /* four points, (0,0,0,1) when reset: FUN_004d1bc0 copies a position to
+     * the first and sets the second, FUN_013325c0 reads them as aligned
+     * vectors (`vmovaps [r14+0x30]`) */
+    Float4A vector10;                          /* +0x10 */
+    Float4A vector20;                          /* +0x20 */
+    Float4A vector30;                          /* +0x30 */
+    Float4A vector40;                          /* +0x40 */
     u32 word50;                                /* +0x50 */
     bool flag54;                               /* +0x54 */
     Block016cae48 block60;                     /* +0x60 */

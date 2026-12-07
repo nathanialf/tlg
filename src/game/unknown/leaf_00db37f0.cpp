@@ -33,7 +33,7 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
  * control character, else the character; a reserved word its name, at most
  * 128 bytes of it copied and the 128th cleared. The buffer is 144 bytes (the
  * frame's 0x90 from rbp-0xc0 to the guard); the formatter's size argument is
- * dropped by the link (leaf_00d95b60.cpp) */
+ * dropped by the link (leaf_00dd2820.cpp) */
 void FUN_00db37f0(Lexer00db37f0 *lexer, const int *token) /* derived name */
 {
     switch (*token) {

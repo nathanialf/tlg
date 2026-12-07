@@ -15,6 +15,23 @@ struct Block00503860 { /* derived name */
     Float4 rows[4];
 };
 
+/* derived names: two bytes and one more, 4 bytes whole: FUN_00502600 clears
+ * the three (`mov byte [r15+2], 0; mov word [r15], 0`) and copies them
+ * whole from a hit (`mov eax, [rbp-0x50]; mov [r15], eax`) */
+struct Surface00502600 { /* derived name */
+    u16 unknown0;        /* +0x0 */
+    u8 unknown2;         /* +0x2 */
+};
+
+/* derived names: the 16 bytes of a record from +0x68, moved unaligned:
+ * 8 bytes not traced, the surface and an index (FUN_00502600 takes the
+ * surface only when the index is not negative) */
+struct Hit00503860 {         /* derived name */
+    u8 unknown0[0x8];        /* +0x0 */
+    Surface00502600 surface; /* +0x8 */
+    int index;               /* +0xc */
+};
+
 /* derived names: a 16-byte aligned vector, a float (-1 from
  * Member013455b0's reset) and an int (-1 from it), a 64-byte block and a
  * 16-byte one moved unaligned, a pointer between them (0 from the reset),
@@ -30,7 +47,7 @@ struct Record00503860 {                          /* derived name */
     u8 unknown18[0x8];
     Block00503860 unknown20;                     /* +0x20 */
     void *unknown60;                             /* +0x60 */
-    Float4 unknown68;                            /* +0x68 */
+    Hit00503860 unknown68;                       /* +0x68 */
     AtomicRef0045c470<Object016b9108> unknown78; /* +0x78 */
 };
 

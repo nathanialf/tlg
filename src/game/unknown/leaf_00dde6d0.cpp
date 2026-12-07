@@ -7,13 +7,7 @@
  * message, vm-aux.cpp line 768), the reader FUN_00dd4dd0 passes to the
  * loader (lea at 0xdd5020): Lua's getS. The first call answers the whole
  * buffer and its size and empties the record; a later one answers null. The
- * state must not be null. */
-struct HksBuffer /* derived name */
-{
-    const char *string; /* +0x0 */
-    size_t size;        /* +0x8 */
-};
-
+ * state must not be null. The record is HksBuffer (tlg_hks.h). */
 const char *FUN_00dde6d0(lua_State *s, void *ud, size_t *size) /* derived name */
 {
     if (!(s != 0)) {

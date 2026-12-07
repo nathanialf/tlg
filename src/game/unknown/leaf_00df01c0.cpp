@@ -94,7 +94,7 @@ static inline void readFirstToken(LexState00d9eb40 *lex)
  * up to the end of the input, its function made a closure over the
  * globals' table and pushed */
 // NONMATCHING: 476/478 in a mini with leaf_00db37f0.cpp (the token names, so "<eof>" folds) and
-// leaf_00d95b60.cpp (the size argument dropped, as the matched parser rows), 1936 bytes as the base; 397/491
+// leaf_00dd2820.cpp (the size argument dropped, as the matched parser rows), 1936 bytes as the base; 397/491
 // single-unit (round 1394E, 4 compiles). One branch: after FF, the base tests the second byte with `je`
 // to the token's store and `jmp` to the invalid start, here `jne`/`jmp` (the other way round, as the
 // base's own EF and 00 cases are); the cases' order (FF before or after FE) does not move it, nor the

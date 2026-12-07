@@ -1,27 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01353b30.h"
 
-/* derived name: FUN_01353730, every field put back, the float stores
- * merging only with float stores (the integer words at +0x10 three stores,
- * the matrix and the vector after it one run from +0x1c: `vmovups
- * [r14+0x1c], ymm0`); the constructor (FUN_013534f0) ends in a jump to it */
+/* derived name: FUN_01353730, every field put back; the constructor
+ * (FUN_013534f0) ends in a jump to it. The first point's x, y and z are
+ * three integer stores (`mov dword [r14+0x10], 0`): copies of FLOAT_ZERO,
+ * which the unit's InstCombine makes integer moves (a load only stored) and
+ * the link folds; the float run from its w on is one SLP chain (`vmovups
+ * [r14+0x1c], ymm0`, SLPVectorizer.cpp 3.7.1 isConsecutiveAccess needs one
+ * pointer type, so the integer stores are not taken in) */
 void Object016cae48::reset()
 {
     flagc = false;
-    words10[0] = 0;
-    words10[1] = 0;
-    words10[2] = 0;
+    vector10.set(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f);
     flag54 = false;
     word50 = 0;
-    matrix1c[0][0] = 1.0f;
-    matrix1c[0][1] = 0.0f;
-    matrix1c[0][2] = 0.0f;
-    matrix1c[1][0] = 0.0f;
-    matrix1c[1][1] = 1.0f;
-    matrix1c[1][2] = 0.0f;
-    matrix1c[2][0] = 0.0f;
-    matrix1c[2][1] = 0.0f;
-    matrix1c[2][2] = 1.0f;
+    vector20.set(0.0f, 0.0f, 0.0f, 1.0f);
+    vector30.set(0.0f, 0.0f, 0.0f, 1.0f);
     vector40.set(0.0f, 0.0f, 0.0f, 1.0f);
     vectors100[0].set(0.0f, 0.0f, 0.0f, 1.0f);
     vectors100[1].set(0.0f, 0.0f, 0.0f, 1.0f);

@@ -9,7 +9,7 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
-/* derived names: snprintf as the VM's library has it (leaf_00d95b60.cpp;
+/* derived names: snprintf as the VM's library has it (leaf_00dd2820.cpp;
  * the size its callers pass is not used) and the VM's default allocation
  * function (leaf_00d95b00.cpp) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);

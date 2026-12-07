@@ -131,6 +131,15 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
      * contacts cleared */
     virtual void slot47(int keep); /* derived name */
 
+    /* derived name: a point less the falloff's offset at +0x530, its fourth
+     * word kept (slot 43: the point taken by value, its four words read
+     * first in each of slot 43's cases, then the scales) */
+    Float4A offsetFrom(Float4A point) const
+    {
+        return Float4A(point.x - lane(unknown530, 0), point.y - lane(unknown530, 1),
+                       point.z - lane(unknown530, 2), point.w);
+    }
+
     /* the contacts zeroed: 64 bytes at +0x250 (two 32-byte stores, the
      * upper first, 0x83de3d) */
     void clearContacts() /* derived name */

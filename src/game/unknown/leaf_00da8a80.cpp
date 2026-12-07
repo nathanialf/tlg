@@ -58,7 +58,7 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
  * object declared a structure and a string name are coded by the slot's
  * records, else SELF (8);
  * the expression is then the function's register */
-// NONMATCHING: 257/278, 1206/1206 bytes in a mini with leaf_00daf320.cpp, leaf_00d95b60.cpp (stringConstant
+// NONMATCHING: 257/278, 1206/1206 bytes in a mini with leaf_00daf320.cpp, leaf_00dd2820.cpp (stringConstant
 // inlined there): the one-record arm's slot read first stops the hoist of e->info << 17 above the records'
 // count test; residual: registers only (SELF's word: e->info in ecx and func's byte in eax here, swapped in
 // the base; the 0x57 arm's count / 3 widened in place here, through eax in the base)

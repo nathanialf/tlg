@@ -6,7 +6,7 @@
  * is an error; the slot (the structure's second, FUN_00db2540) takes the
  * type named: any for "object", a table, or a structure, the one of that
  * name among the state's structures or the one being defined itself */
-// NONMATCHING: 472 bytes for 472, 99/124 in a mini with leaf_00d95b60.cpp (round 938E, 4 compiles):
+// NONMATCHING: 472 bytes for 472, 99/124 in a mini with leaf_00dd2820.cpp (round 938E, 4 compiles):
 // one class, the two arguments' registers: the base keeps self in r15 and the type's name in r14, this
 // build self in r14 and the name in r15; every other instruction is the base's. Landed on the way: the
 // type an int set from the built-in type BEFORE the test against 5 (the base's `mov al, 5` ahead of

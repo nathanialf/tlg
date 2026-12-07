@@ -1,6 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_links002e1b30.h"
 
+Link002e1b30 *linkNamed(unsigned index) /* derived name */
+{
+    Object016a79b0 *object = D_57c9390->world38->object8b8;
+    if (!object)
+        return 0;
+    LinkEntry002e1b30 *entry = object->links.find(index);
+    if (!entry)
+        return 0;
+    return entry->value;
+}
+
 /* derived name: the length of up to six links of the chain, the first named
  * by the walk's link for its value, each named by the one before it, the
  * names collected when asked; the walk ends at a name the table does not

@@ -10,6 +10,32 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00503860.h"
 
+/* derived names: what a query of the scene's slot 17 fills in, 0x40 bytes:
+ * two vectors, the fraction along the ray (-1 from the reset), an int, the
+ * hit's surface and index (Hit00503860) and a counted reference (emptied by
+ * the reset). Copied member by member in line (FUN_00502860: the vectors
+ * aligned, the 16 bytes from +0x28 unaligned, the reference by exchange). */
+struct Result0134af20 { /* derived name */
+
+    Result0134af20 &operator=(const Result0134af20 &other)
+    {
+        unknown0 = other.unknown0;
+        unknown10 = other.unknown10;
+        fraction = other.fraction;
+        unknown24 = other.unknown24;
+        hit = other.hit;
+        held = other.held;
+        return *this;
+    }
+
+    Float4A unknown0;                       /* +0x0 */
+    Float4A unknown10;                      /* +0x10 */
+    float fraction;                         /* +0x20 */
+    int unknown24;                          /* +0x24 */
+    Hit00503860 hit;                        /* +0x28 */
+    AtomicRef0045c470<Object016b9108> held; /* +0x38 */
+};
+
 /* derived names: the base of Part0134af20: a float at +0x50 and a counted
  * reference at +0x68, exchanged for none by its reset. Its constructor
  * resets it after the reference's own null (`mov qword [r14+0x68], 0`
@@ -24,8 +50,8 @@ class PartBase0134af20 /* derived name */
 
     void reset() /* derived name */
     {
-        unknown50 = -1.0f;
-        held68.clear();
+        result30.fraction = -1.0f;
+        result30.held.clear();
     }
 
     /* +0x0 to +0x30: two rotations made (0, 0, 0, 1) and a position set to
@@ -35,17 +61,9 @@ class PartBase0134af20 /* derived name */
     Float4A rotation10; /* +0x10 (derived name) */
     Float4A position20; /* +0x20 (derived name) */
 
-  private:
-    u8 unknown30[0x20];
-
-  protected:
-    float unknown50; /* +0x50 */
-
-  private:
-    u8 unknown54[0x14];
-
-  protected:
-    AtomicRef0045c470<Object016b9108> held68; /* +0x68 */
+    /* +0x30: what a query fills in (FUN_00502860 reads the fraction, the
+     * surface and its index, and copies the whole) */
+    Result0134af20 result30;
 };
 
 /* derived names: 0x80 bytes (`mov edi, 0x80` before operator new and the

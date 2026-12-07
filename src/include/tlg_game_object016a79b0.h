@@ -104,7 +104,10 @@ class Link002e1b30 /* derived name */
         return next;
     }
 
-    u8 unknown8[0x8];
+    u8 unknown8[0x4];
+    /* +0xc: what a link after the first adds to the chain's length
+     * (FUN_003bd570 sums the first link's length and the others' +0xc) */
+    float unknownc;
     float length; /* +0x10 */
     int kind;     /* +0x14 */
     u8 unknown18[0x4];

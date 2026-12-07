@@ -14,7 +14,7 @@ extern const char D_15251ec[1];   /* "" */
 extern const char D_14b4210[3];   /* "..", the concatenation's operator */
 extern const char D_15c1086[6];   /* "%0.8g", a number's text */
 
-/* derived names: sprintf with its buffer's size (leaf_00d95b60.cpp) and a
+/* derived names: sprintf with its buffer's size (leaf_00dd2820.cpp) and a
  * new collected object of a size and a kind (FUN_013bd0a0, its body not
  * written) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);

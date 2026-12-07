@@ -46,4 +46,11 @@ struct Walk002e1b30 {   /* derived name */
  * link, the names passed collected when asked (leaf_002e1b30.cpp) */
 float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names); /* derived name */
 
+/* derived name: the link a name's index names in the world's table, null
+ * without the world's object or the name's entry. Out of line in
+ * leaf_002e1b30.cpp; the base has no copy of it: the link inlines it
+ * (FUN_003bd570's seven lookups, each the whole search, the object read
+ * and tested once) */
+Link002e1b30 *linkNamed(unsigned index);
+
 #endif

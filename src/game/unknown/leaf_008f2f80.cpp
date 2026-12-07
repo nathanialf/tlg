@@ -34,11 +34,9 @@ static inline bool isNotANumber(float value)
  * layer's applyForce) is about zero; the phase a random 0 to 255, the
  * inverse 20 over the size (at most 40, 0 under 0.1), the width and height
  * 0.4 and 0.5 of the size (at most 0.5 and 1) */
-// NONMATCHING: 87/91 single-unit, 426 bytes as the base's (round 1595C, 5 compiles): the not-a-number
-// test comes out inverted (`setne; sete; or cl, al; je` where the base has `sete; setne; and al, cl;
-// jne`): FoldBranchToCommonDest merges the layer's null test with the test's negation (`and i1
-// %notnull, %.not`); with the layer's test written first the null test folds into the game's +0x19c
-// test instead (round 1595C)
+// the layer's test is written `layer == nullptr` so both tests of the condition branch to the return
+// on true and SimplifyCFG folds them into one `or` (the base's `sete; setne; and al, cl; jne`); written
+// `!layer` the null test branches the other way and the fold inverts the not-a-number test
 void FUN_008f2f80(Object016b9108 *node, Target00848c20 *target, float amount, float size,
                   float scale) /* derived name */
 {
@@ -51,7 +49,7 @@ void FUN_008f2f80(Object016b9108 *node, Target00848c20 *target, float amount, fl
     if (fabsf(D_5938c40->unknown19c) < 1e-5f)
         return;
     CustomWaterInteractionLayer *layer = static_cast<CustomWaterInteractionLayer *>(node);
-    if (isNotANumber(amount) || !layer)
+    if (isNotANumber(amount) || layer == nullptr)
         return;
     if (!layer->active || !layer->unknown30 || !layer->unknown54 || !layer->unknown58)
         return;

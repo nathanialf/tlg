@@ -10379,7 +10379,7 @@ FUN_00daa6f0 src/game/unknown/leaf_00daa6f0.cpp _Z12FUN_00daa6f0P14Object016bb0c
 FUN_00daa5b0 src/game/unknown/leaf_00daa5b0.cpp _Z12FUN_00daa5b0P14Object016bb0c0
 FUN_00dabee0 src/game/unknown/leaf_00dabee0.cpp _Z12FUN_00dabee0P14Object016bb0c0
 FUN_00daf100 src/game/unknown/leaf_00daf100.cpp _Z12FUN_00daf100P14Object016bb0c0i
-FUN_00d95b60 src/game/unknown/leaf_00d95b60.cpp _Z12FUN_00d95b60PcmPKcz
+FUN_00d95b60 src/game/unknown/leaf_00dd2820.cpp _Z12FUN_00d95b60PcmPKcz
 FUN_00da9020 src/game/unknown/leaf_00da9020.cpp _Z12FUN_00da9020P14Object016bb0c0mi
 FUN_00da6eb0 src/game/unknown/leaf_00da6eb0.cpp _Z12FUN_00da6eb0P14Object016bb0c0
 FUN_00dac7b0 src/game/unknown/leaf_00dac7b0.cpp _Z12FUN_00dac7b0P14Object016bb0c0
@@ -12948,3 +12948,12 @@ FUN_00851f90 src/game/unknown/func_008506c0.cpp __cxx_global_array_dtor
 FUN_00ac7b90 src/game/unknown/func_00ac7420.cpp __cxx_global_array_dtor
 FUN_00502410 src/game/unknown/leaf_00502410.cpp _ZN14Object016aaa406slot22EPvP7Float4AS2_
 FUN_00307100 src/game/unknown/leaf_00307100.cpp _ZN14Object016a84306slot20Ef
+FUN_008f2f80 src/game/unknown/leaf_008f2f80.cpp _Z12FUN_008f2f80P14Object016b9108P14Target00848c20fff
+FUN_0081b900 src/game/unknown/leaf_0081b900.cpp _ZN20TypeListener016ae8b85slot1EP14Object016b9108
+FUN_00ad5370 src/game/unknown/leaf_00ad5370.cpp _ZN16Machines00ad53704stepEP17Component0043c0c0
+FUN_003bd570 src/game/unknown/leaf_003bd570.cpp _Z12FUN_003bd570j
+FUN_00220d00 src/game/unknown/leaf_00220d00.cpp _Z12FUN_00220d00P13Array05943280IjEPKjPP12Cell0021f190ffffff
+FUN_00502600 src/game/unknown/leaf_00502600.cpp _Z12FUN_00502600P14Record00503860P15Surface00502600iPK7Float4AS5_
+FUN_00dd2650 src/game/unknown/leaf_00dd2820.cpp _ZN14Object016bba90C2EP9lua_StatePKc
+FUN_00de89f0 src/game/unknown/leaf_00dd2820.cpp _Z12FUN_00de89f0P9lua_StateiPKc
+FUN_00de4790 src/game/unknown/leaf_00de4790.cpp

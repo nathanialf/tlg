@@ -46,11 +46,12 @@ class Array01368c90 /* derived name */
     u32 allocator;        /* +0x10 */
 };
 
-/* derived names: a cell of the grid below: a block it owns at +0x0 (the
- * rest not traced) */
+/* derived names: a cell of the grid below: the ids of what lies in it, an
+ * array of 32-bit values (FUN_00220d00 reads the block at +0x0 and the
+ * count at +0x8; the destructor gives the block back, FUN_0021f190) */
 struct Cell0021f190 /* derived name */
 {
-    OwnedBlock05943280 block; /* +0x0 */
+    Array05943280<u32> ids; /* +0x0 */
 };
 
 /* derived names: a member whose destructor is out of line (0x21e350, its
@@ -74,12 +75,17 @@ class Object0021e350 /* derived name */
     /* +0x8: elements of 16 bytes aligned to 16 (the reallocation's
      * alignment, `mov ecx, 0x10` at 0x21e395); not traced */
     Array05943280<Float4A> unknown8;
-    Cell0021f190 **cells; /* +0x20: sizeX * sizeY * sizeZ of them */
+    Cell0021f190 **cells; /* +0x20: size[0] * size[1] * size[2] of them */
     u8 unknown28[0x28];
-    u32 sizeX; /* +0x50 */
-    u32 sizeY; /* +0x54 */
-    u32 sizeZ; /* +0x58 */
+    u32 size[3]; /* +0x50: the cells along x, y and z */
     u8 unknown5c[0x4];
 };
+
+/* derived name: the ids of the cells a box overlaps (its corners measured
+ * from the grid's origin, cells of 0.2), each id added once
+ * (leaf_00220d00.cpp; FUN_0021f8b0 and FUN_0021ffe0 pass the grid's size
+ * and cells) */
+void FUN_00220d00(Array05943280<u32> *ids, const u32 size[3], Cell0021f190 **cells, float x0,
+                  float y0, float z0, float x1, float y1, float z1);
 
 #endif
