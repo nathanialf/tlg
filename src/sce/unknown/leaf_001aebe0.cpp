@@ -31,14 +31,6 @@ int FUN_001aebe0(u64 *total, u64 *size, const DepthRenderTarget01499280 *surface
     return 0;
 }
 
-struct Surface001aeb10 { /* derived name */
-    u8 unknown0[0xc];
-    u32 unknownc; /* +0xc: the last level in bits 13 to 23 */
-};
-
-int FUN_001add40(SurfaceParams001aebe0 *params, const Surface001aeb10 *surface,
-                 u32 level); /* derived name */
-
 int FUN_001aecb0(u64 *total, u64 *size, const DepthRenderTarget01499280 *surface,
                  u32 level) /* derived name */
 {
@@ -58,7 +50,7 @@ int FUN_001aecb0(u64 *total, u64 *size, const DepthRenderTarget01499280 *surface
     return 0;
 }
 
-int FUN_001aeb10(u64 *total, u64 *size, const Surface001aeb10 *surface,
+int FUN_001aeb10(u64 *total, u64 *size, const RenderTarget0149a070 *surface,
                  u32 level) /* derived name */
 {
     if (!surface)
@@ -66,7 +58,7 @@ int FUN_001aeb10(u64 *total, u64 *size, const Surface001aeb10 *surface,
     SurfaceParams001aebe0 params;
     FUN_001add40(&params, surface, level);
     SurfaceInfo001aebe0 info = {};
-    if (level >= ((surface->unknownc >> 13) & 0x7ff) + 1)
+    if (level >= ((surface->view >> 13) & 0x7ff) + 1)
         return 0x80d30000;
     FUN_001a44e0(&info, &params);
     u64 levelSize = info.size;

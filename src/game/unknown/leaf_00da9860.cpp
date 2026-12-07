@@ -13,7 +13,7 @@ extern const char *const D_16bc020[];
  * an error */
 // NONMATCHING: the value's type tests: this build folds `== -1` and `== 0` into a switch whose lowering
 // tests 0 first (and swaps r12/r13); the base tests -1 first on the sign-extended type, then 0
-void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
+void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
 {
     Pending016bb0c0 *pending = self->functions.top->pending.top;
     if (!pending->unknowna8)

@@ -11,7 +11,7 @@
  * points and the registers above the function's given back */
 // NONMATCHING: instruction order only: the base loads the function's pointer at +0x7dc8 before the
 // line's reload from its spill slot, the build after
-void FUN_00dac2d0(CodeGen016bb0c0 *self, int line) /* derived name */
+void FUN_00dac2d0(Object016bb0c0 *self, int line) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *args = fs->expressions.top;

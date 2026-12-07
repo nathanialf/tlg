@@ -6,7 +6,7 @@
  * its info, kind 10 by its info or its key) is made to use the next free
  * register instead, and when one did the local is copied there (MOVE,
  * opcode 7) and the register taken */
-static inline void checkConflict(CodeGen016bb0c0 *self, Expression016bb0c0 *v)
+static inline void checkConflict(Object016bb0c0 *self, Expression016bb0c0 *v)
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     if (!fs->targets.top)
@@ -54,7 +54,7 @@ static inline void checkConflict(CodeGen016bb0c0 *self, Expression016bb0c0 *v)
 // function on top in a register for the path that skips the walk (the reload after the walk is a single
 // block, GVN's load PRE), and its walk is rotated, the step back duplicated before the body with the
 // `mov edx, 0x150` in both copies (as FUN_00db1c80's walk); ours reloads on every path and tests at the top
-void FUN_00da6c10(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da6c10(Object016bb0c0 *self) /* derived name */
 {
     Expression016bb0c0 *v = self->functions.top->expressions.top;
     if (v->kind == 6)

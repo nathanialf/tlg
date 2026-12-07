@@ -6,7 +6,7 @@
  * the expression on top, an error unless it is a variable, copied to the
  * stack of variables at +0x1138 and an expression pushed for the next; for
  * the others the variable on top of that stack is checked */
-void FUN_00da5cb0(CodeGen016bb0c0 *self, int first) /* derived name */
+void FUN_00da5cb0(Object016bb0c0 *self, int first) /* derived name */
 {
     if (first == 1) {
         if (!isVariable(self->functions.top->expressions.top))

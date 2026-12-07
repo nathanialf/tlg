@@ -6,7 +6,7 @@
  * with no jumps pending (its two lists equal) its variables discharged
  * (FUN_00da7fc0), else put in a register (FUN_00da8700), as a tail call.
  * Method unknown. */
-void FUN_00daaac0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daaac0(Object016bb0c0 *self) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
     if (e->trueJumps == e->falseJumps) {

@@ -4,7 +4,7 @@
 /* derived names: slot 37 of the vtable at 0x16bb0c0 (its pointer at 0x16bb1f8):
  * the generic for's hidden locals declared (Lua's forlist; the names
  * are facts), counted by the loop record from 1 */
-void FUN_00daece0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daece0(Object016bb0c0 *self) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.top;
     loop->hidden = 1;

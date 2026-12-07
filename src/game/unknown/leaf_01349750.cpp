@@ -7,7 +7,8 @@
  * the index, 1 inserts the value at the index, 2 appends it, 3 appends it
  * unless an element equals it. An index outside the array changes nothing.
  * FUN_013487c0 and FUN_013a6f60 call it. */
-// NONMATCHING: FUN_01349750: 1073 bytes against 965 (1 compile), the cases' order and jump table as the base. The count
+// NONMATCHING: FUN_01349750: 937 bytes against 965 (measured round 1360S; 1073 when this note was
+// first written), the cases' order and jump table as the base. The count
 // lives in two registers here (the 32-bit load in eax and its zero extension for the 64-bit search loops, `mov ebx,
 // eax` in the entry), where the base loads it once into ebx and uses it both ways; from that the append's index is
 // copied (`mov r12d, eax`) and the two appends (case 2, and case 3 after its search) no longer tail-merge: the base's

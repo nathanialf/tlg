@@ -5,7 +5,7 @@
  * luaK_exp2anyreg): a value already in a register stays there (its jumps
  * resolved into it when it is not a local's), else it goes to the next free
  * register */
-int FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
+int FUN_00da8700(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
 {
     FUN_00da7fc0(self, e);
     if (e->kind == 13) {

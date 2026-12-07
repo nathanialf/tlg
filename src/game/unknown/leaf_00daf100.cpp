@@ -6,7 +6,7 @@
  * jump at +0x14, the free register's low word, the line given at +0x4,
  * 1 at +0x10), then its three hidden locals declared as numbers (type 3;
  * the names are facts) */
-void FUN_00daf100(CodeGen016bb0c0 *self, int line) /* derived name */
+void FUN_00daf100(Object016bb0c0 *self, int line) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.push();
     loop->kind = 0;

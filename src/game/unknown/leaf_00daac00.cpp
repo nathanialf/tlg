@@ -5,7 +5,7 @@
  * (Lua's recfield before its '='): one more hash item, the key kept as a
  * register or constant and as an expression, checked against the
  * constructor's structure, and the key's expression cleared */
-void FUN_00daac00(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daac00(Object016bb0c0 *self) /* derived name */
 {
     ++self->constructors.top->hashItems;
     self->constructors.top->keyRK = FUN_00daadc0(self, self->functions.top->expressions.top);

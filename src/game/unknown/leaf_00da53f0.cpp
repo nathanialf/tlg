@@ -1,35 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_parser.h"
 
-/* derived names: the jump-list code of leaf_00dacb80.cpp (Lua's luaK_concat,
- * luaK_goiftrue and jumponcond), written there over the same class as
- * Compiler00dacb80 */
-void FUN_00dacb80(CodeGen016bb0c0 *self, int *list, int jump);                 /* derived name */
-void FUN_00da7a60(CodeGen016bb0c0 *self, Expression016bb0c0 *e);               /* derived name */
-int FUN_00db1f70(CodeGen016bb0c0 *self, Expression016bb0c0 *e, int condition); /* derived name */
-
 /* derived name: a number constant with no jumps pending (Lua's isnumeral) */
 static inline bool isNumeral(const Expression016bb0c0 *e)
 {
     return e->kind == 5 && e->trueJumps == -1 && e->falseJumps == -1;
 }
 
-/* derived name: codes a jump with the pending jump list joined to it (Lua's
- * luaK_jump) */
-static inline int codeJump(CodeGen016bb0c0 *self)
-{
-    ScriptFunction016bb0c0 *fs = self->functions.top;
-    int pending = fs->pendingJumps;
-    fs->pendingJumps = -1;
-    int jump = code(self, 0x38fffe00);
-    FUN_00dacb80(self, &jump, pending);
-    return jump;
-}
-
 /* derived name: jumps when the expression is false (Lua's luaK_goiffalse:
  * nil (1) and false (3) never jump, true (2) always, a comparison (11) by
  * its own jump), the jumps when true patched here */
-static inline void goIfFalse(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
+static inline void goIfFalse(Object016bb0c0 *self, Expression016bb0c0 *e)
 {
     FUN_00da7fc0(self, e);
     int jump;
@@ -63,7 +44,7 @@ static inline void goIfFalse(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
  * made a register or constant and its declared type dropped (an arithmetic
  * operand keeps a number's, 3); then the second operand's expression is
  * pushed */
-void FUN_00da53f0(CodeGen016bb0c0 *self, int op) /* derived name */
+void FUN_00da53f0(Object016bb0c0 *self, int op) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
     switch (op) {

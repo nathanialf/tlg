@@ -31,7 +31,7 @@ static inline StructureSlot016bb0c0 *addSlot(Structure016bb0c0 *structure,
  * slots: the words' types, the 'meta' slot and the 'proxytable' slot (a
  * table); FUN_00db28a0 and FUN_00db2870 then take the last two's
  * definitions and FUN_00db2a80 the declared slots */
-void FUN_00db2540(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00db2540(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
 {
     if (!self->structures)
         return;
@@ -91,7 +91,7 @@ static inline void declareSlot(Structure016bb0c0 *structure, ScriptString016bb0c
 // tail from the place's byte on (the base reads the count once, before the
 // slot's stores, in each); the write of the type before the test of 12 gave
 // the same bytes as the test chain.
-void FUN_00db2a80(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name,
+void FUN_00db2a80(Object016bb0c0 *self, ScriptString016bb0c0 *name,
                   ScriptString016bb0c0 *typeName) /* derived name */
 {
     if (!self->structures)

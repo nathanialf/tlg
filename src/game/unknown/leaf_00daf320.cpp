@@ -7,7 +7,7 @@
  * loop's hidden variables counted from 1 */
 /* derived name: the constant set with its value before its type, as Lua's
  * setnvalue */
-int numberConstant(CodeGen016bb0c0 *self, float number)
+int numberConstant(Object016bb0c0 *self, float number)
 {
     Constant016bb0c0 constant;
     constant.number = number;
@@ -16,7 +16,7 @@ int numberConstant(CodeGen016bb0c0 *self, float number)
 }
 
 /* derived name: as setsvalue */
-int stringConstant(CodeGen016bb0c0 *self, void *string)
+int stringConstant(Object016bb0c0 *self, void *string)
 {
     Constant016bb0c0 constant;
     constant.object = string;
@@ -24,7 +24,7 @@ int stringConstant(CodeGen016bb0c0 *self, void *string)
     return FUN_00da9130(self, &constant);
 }
 
-void FUN_00daf320(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daf320(Object016bb0c0 *self) /* derived name */
 {
     codeABx(self, 0x19, self->functions.top->freeRegister, numberConstant(self, 1.0f));
     reserveRegisters(self, 1);

@@ -14,7 +14,7 @@
 // NONMATCHING: the upvalues' walk (95/159, 676 bytes for 694): the base compares a second copy of the next
 // element with the next free one (`mov rax, r14; cmp rax, [r13+0xf48]`, the walk of FUN_00da4250 and
 // FUN_00db4280) and keeps the A of 1 or 2 as two `or`s on a branch, where this build selects it
-void FUN_00dac4d0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dac4d0(Object016bb0c0 *self) /* derived name */
 {
     FUN_00da47f0(self);
     ScriptFunction016bb0c0 *fs = self->functions.top;

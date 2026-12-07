@@ -56,9 +56,10 @@ class JsDevice
     /* leaf_01306470.cpp: the label (6 for a query's block, 0x130ab59; 5 from
      * 0x13255c9) is not read */
     void *AllocateOnionMemory(u32 size, u32 alignment, u32 label);
-    /* derived name: a block of the video memory heap (its report "vram
-     * allocation failed!"), the code of a shader in JsVertexShader.cpp
-     * (256-byte aligned, label 5) */
+    /* AllocateGarlicMemory (its check's function name, 0x15cc76c; named so
+     * when its row lands): a block of the video memory heap (its report "vram
+     * allocation failed!"; leaf_01306470.cpp), the code of a shader in
+     * JsVertexShader.cpp (256-byte aligned, label 5) */
     void *FUN_01305e90(u32 size, u32 alignment, u32 label);
     void DeallocatePrivateData(PrivateData01306250 *ptr); /* leaf_01306250.cpp */
     /* leaf_0131f450.cpp */
@@ -113,7 +114,9 @@ class JsDevice
     /* +0x10090: decremented atomically (`lock dec qword`) by the destructor
      * 0x130acb0 after it hands back its private data */
     long unknown10090;
-    u8 unknown10098[0x100a0 - 0x10098];
+    /* +0x10098: incremented atomically (`lock inc qword`) after each block
+     * FUN_01305e90 takes (0x13061fb) */
+    long garlicAllocations; /* derived name */
     /* +0x100a0: incremented atomically (`lock inc qword`) after each entry
      * FUN_0131e770 hands to FUN_0131e2d0 */
     long unknown100a0;
@@ -125,7 +128,11 @@ class JsDevice
     Target0131e2d0 *unknown100b8; /* +0x100b8: FUN_0131e2d0's first argument (FUN_0131e770) */
     u8 unknown100c0[0x100e8 - 0x100c0];
     Target0131e2d0 *unknown100e8; /* +0x100e8: FUN_0131e2d0's first argument (FUN_013224a0) */
-    u8 unknown100f0[0x10238 - 0x100f0];
+    u8 unknown100f0[0x10234 - 0x100f0];
+    /* +0x10234: set while FUN_01305e90 waits for the heap with the
+     * mutex let go (0x1305f05, cleared at 0x130612d) */
+    bool garlicWaiting; /* derived name */
+    u8 unknown10235[0x10238 - 0x10235];
     /* +0x10238: the volatile memory the contexts allocate from
      * (JsDeviceContext's slots 21 and 27) */
     JsVolatileMemory *volatileMemory; /* derived name */

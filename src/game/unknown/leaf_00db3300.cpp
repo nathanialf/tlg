@@ -12,7 +12,7 @@
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 0 rowed callers where the base calls it (round 513D: cost 280 at the
  * link, over its threshold of 175: one signature changes no row) */
-void FUN_00db3300(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
+void FUN_00db3300(Object016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
                   Structure016bb0c0 **structure) /* derived name */
 {
     int builtIn = FUN_00db26b0(name);

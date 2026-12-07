@@ -65,6 +65,11 @@ struct CommandBuffer01496a80 /* derived name */
      * (command_buffer.cpp), inlined by the link: its copy loop stays a loop
      * at FUN_01302700 (0x1302b50) */
     void writeData(u64 address, const u32 *data, u32 dwords);
+    /* derived name: the same packet with the destination selector 2 and the
+     * confirmation bit (0x100200) where writeData has 0x4100500; out of line
+     * likewise: its 48-word copy stays a loop, vectorized, in FUN_0132eb10
+     * (0x132ecdc) */
+    void writeDataL2(u64 address, const u32 *data, u32 dwords);
     /* derived name: the DMA_DATA packet (0xc0055000, seven words) copying
      * the bytes (at most 0x1fffff) from the source address to the
      * destination's under the control word, when there is room for it; out

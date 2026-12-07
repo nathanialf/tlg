@@ -6,7 +6,7 @@
  * of kind 2 pushed with no exits, the current pc marked as a jump's target
  * and kept as the loop's start, then the loop's block (breakable) and the
  * scope's block begun (FUN_00dae680 ends them) */
-void FUN_00dae3a0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dae3a0(Object016bb0c0 *self) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.push();
     loop->kind = 2;

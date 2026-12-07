@@ -57,7 +57,7 @@ void JsDeviceContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSub
         u64 offset;
         u64 size;
         FUN_001ae8e0(&offset, &size, texture, mip, (texture[3] >> 28) == 11 ? slice : 0);
-        Surface001af030 surface;
+        SurfaceParams001aebe0 surface;
         FUN_001af030(
             reinterpret_cast<void *>(
                 static_cast<u64>(FUN_012fcd90(reinterpret_cast<const Texture01499fa0 *>(texture)))

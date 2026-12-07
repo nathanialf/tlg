@@ -9,7 +9,7 @@
  * top) is stored into the target on top (FUN_00da61c0) and that slot
  * popped; then the target is popped and, when asked (1), the pending
  * records on top are destroyed and popped */
-void FUN_00da5ee0(CodeGen016bb0c0 *self, int popPending) /* derived name */
+void FUN_00da5ee0(Object016bb0c0 *self, int popPending) /* derived name */
 {
     if (!self->unknown7de0) {
         ScriptFunction016bb0c0 *fs = self->functions.top;

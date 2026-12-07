@@ -22,8 +22,9 @@ struct Start00774760 { /* derived name */
     float length; /* +0x8 */
     u8 unknownc[0x4c];
     Mode00785d40 *unknown58; /* +0x58 */
-    u8 unknown60[0x80];
-    Float4A unknowne0; /* +0xe0: a point, copied by FUN_00799ae0 */
+    u8 unknown60[0x70];
+    Float4A rotationd0; /* +0xd0: a rotation (FUN_00778370) */
+    Float4A unknowne0;  /* +0xe0: a point, copied by FUN_00799ae0 */
 };
 
 /* derived names: the body at +0x68 as the overrides of slot 6 read it */
@@ -90,7 +91,8 @@ struct Object00774760 { /* derived name */
     u8 unknown98[0x8];
     Float4A rotation;  /* +0xa0 */
     Float4A unknownb0; /* +0xb0 */
-    u8 unknownc0[0x34];
+    Float4A unknownc0; /* +0xc0 */
+    u8 unknownd0[0x24];
     int unknownf4;   /* +0xf4 */
     float unknownf8; /* +0xf8 */
 };

@@ -6,7 +6,7 @@
  * registers, the loop's three hidden variables taken off its count, then
  * the expression and the record of the stack at +0x17c0 popped, the record
  * destroyed (its destructor FUN_013be1a0) */
-void FUN_00daf030(CodeGen016bb0c0 *self, int count) /* derived name */
+void FUN_00daf030(Object016bb0c0 *self, int count) /* derived name */
 {
     FUN_00da7410(self, 3, count);
     checkStack(self, 3);

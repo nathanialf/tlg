@@ -6,7 +6,7 @@
  * instruction before when it is a LOADNIL (opcode 26) the range joins and no
  * jump lands here (its B widened, the width of B by the opcode's mode), else
  * by a new LOADNIL */
-void FUN_00db0cc0(CodeGen016bb0c0 *self, u32 from, int n) /* derived name */
+void FUN_00db0cc0(Object016bb0c0 *self, u32 from, int n) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     int pc = fs->code.count;

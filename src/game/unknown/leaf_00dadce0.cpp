@@ -5,7 +5,7 @@
  * the end of a local function (Lua's localfunc): the expression on
  * top popped and handed to FUN_00da61c0 with the one under it, the last
  * active local live from the current pc, the expression under it popped */
-void FUN_00dadce0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dadce0(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *popped = fs->expressions.top;

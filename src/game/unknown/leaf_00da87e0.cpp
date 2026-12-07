@@ -5,7 +5,7 @@
  * the expression on top popped and set to the string constant of the
  * argument (kind 4, type 4; Lua's codestring), handed to FUN_00da88a0 with
  * the one under it */
-void FUN_00da87e0(CodeGen016bb0c0 *self, void *string) /* derived name */
+void FUN_00da87e0(Object016bb0c0 *self, void *string) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *e = fs->expressions.top;

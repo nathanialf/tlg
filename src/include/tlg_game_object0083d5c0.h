@@ -18,8 +18,9 @@ struct Object0083d5c0 { /* derived name */
      * elements compared first with the count read once, then the append
      * (FUN_0083d2d0: `mov r13d, [r15+0x58]` before the search, `lea ecx,
      * [r13+1]; mov [r15+0x58], ecx` after it) */
-    void add(Ref00503fb0<Object016b85e0> node) /* derived name */
+    void add(Object016b85e0 *found) /* derived name */
     {
+        Ref00503fb0<Object016b85e0> node(found);
         if (!nodes.contains(node))
             nodes.push(node);
     }

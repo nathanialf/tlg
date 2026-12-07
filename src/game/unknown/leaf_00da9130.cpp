@@ -10,7 +10,7 @@
 // meet (`lea eax, [rbx + 1]`, the index the old count); here each push keeps its increment and the
 // index is a phi less one (the found type's 32-bit test is the base's since the lookup is declared
 // with its definition's HksObject, round 1232D)
-int FUN_00da9130(CodeGen016bb0c0 *self, const Constant016bb0c0 *constant) /* derived name */
+int FUN_00da9130(Object016bb0c0 *self, const Constant016bb0c0 *constant) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     HksObject found = FUN_00d9bf30(static_cast<HksTable *>(fs->unknown10),

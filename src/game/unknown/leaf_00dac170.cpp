@@ -9,7 +9,7 @@
 // NONMATCHING: the loop's registers: the base keeps the slot in r13, the chunk in r12, the register in
 // r14 and builds each instruction over the type's register (rbx), the step's slot apart (rax) with a block
 // of its own for the end of the chunks; this build allocates them otherwise and tail-merges the two codes
-void FUN_00dac170(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dac170(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     if (fs->parameterTypes.top) {

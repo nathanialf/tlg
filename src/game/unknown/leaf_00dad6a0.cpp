@@ -6,7 +6,7 @@
  * among the active ones), after FUN_00da7410; then pops the expression on
  * top, empties the slots and, when the int at +0x7de4 is set, destroys and
  * pops the pending records on top */
-void FUN_00dad6a0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dad6a0(Object016bb0c0 *self) /* derived name */
 {
     FUN_00da7410(self, self->functions.top->unknown17b0, self->unknown7de4);
     activateLocals(self, self->functions.top->unknown17b0);

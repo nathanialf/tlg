@@ -275,6 +275,19 @@ struct Group00773aa0 {        /* derived name */
     int count;                /* +0x8 */
 };
 
+/* derived names: what Body0077bac0 holds at +0x5f50, handed to FUN_007595d0
+ * with the body; not traced */
+struct Part007595d0 { /* derived name */
+    u8 unknown0[0x90];
+};
+
+/* derived names: an item of the body's array at +0x5fe0: a counted object
+ * with a Name at +0x14 (FUN_0079d640 looks the scene node it names up) */
+struct Item0079d640 : public Counted00c14bc0 { /* derived name */
+    u8 unknownc[0x8];
+    Name name14; /* +0x14 */
+};
+
 struct Body0077bac0 { /* derived name */
 
     /* the rotation turned by another (the other's address formed before
@@ -365,7 +378,13 @@ struct Body0077bac0 { /* derived name */
     int unknown5ea0; /* +0x5ea0: 1, or whether a side of +0x5c70 is active when bit 0x10 of +0x5bf2 is set */
     int unknown5ea4; /* +0x5ea4: FUN_0136b4f0's flags of +0x5c70 */
     float unknown5ea8;
-    u8 unknown5eac[0x62d0 - 0x5eac];
+    u8 unknown5eac[0x5f50 - 0x5eac];
+    Part007595d0 part5f50; /* +0x5f50: handed to FUN_007595d0 by Object016ad9f8's slot 17 */
+    /* +0x5fe0: counted items, each with a Name at +0x14; +0x5ff8 the one
+     * picked, -1 for none (Object016ad9f8's slot 17, FUN_0079d640) */
+    Array05943280<AtomicRef0045c470<Item0079d640>> items5fe0;
+    int current5ff8;
+    u8 unknown5ffc[0x62d0 - 0x5ffc];
     /* +0x62d0: the int at +0x3e0 of the component Object016ac990's slot 17
      * finds (FUN_00765280) */
     int unknown62d0;
@@ -431,8 +450,10 @@ struct Pose0077bac0 { /* derived name */
  * (FUN_00773d80); the meaning of the fields is not traced */
 struct Object0136b6f0 { /* derived name */
     float unknown0;     /* +0x0: 1.0 from the reset */
-    int unknown4[12];   /* +0x4: zero from the reset (two overlapping 32-byte stores) */
-    int unknown34;      /* +0x34: -1 from the reset */
+    /* +0x4: zero from the reset (two overlapping 32-byte stores); 0.01 and
+     * 0.4 in the first two from FUN_00778370 */
+    float unknown4[12];
+    int unknown34; /* +0x34: -1 from the reset */
     u8 unknown38[0x38];
     int unknown70; /* +0x70: -1 from the reset */
     int unknown74; /* +0x74: 0 from the reset */

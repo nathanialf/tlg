@@ -6,7 +6,7 @@
  * name into a type (-1 when it finds none) and a structure (null), and
  * FUN_00daba60 declares the target local at the function's parameter count,
  * which is raised after (a typed parameter). Method unknown. */
-void FUN_00db3490(CodeGen016bb0c0 *self, Name016bb0c0 *target,
+void FUN_00db3490(Object016bb0c0 *self, Name016bb0c0 *target,
                   ScriptString016bb0c0 *name) /* derived name */
 {
     int type = -1;

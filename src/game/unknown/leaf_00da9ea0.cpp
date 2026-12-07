@@ -5,7 +5,7 @@
  * closes a list item of the table constructor (Lua's
  * closelistfield): the item put in the next register and cleared, the
  * pending items stored by FUN_00da9f90 when there are 50 of them */
-void FUN_00da9ea0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da9ea0(Object016bb0c0 *self) /* derived name */
 {
     Constructor016bb0c0 *cc = self->constructors.top;
     if (cc->item.kind == 0)

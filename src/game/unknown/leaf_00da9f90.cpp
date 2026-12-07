@@ -5,7 +5,7 @@
  * luaK_setlist): SETLIST (opcode 64) with the count of flushes of 50 in C,
  * or in an extra instruction (opcode 76) when C cannot hold it; the free
  * register is then the one after the table */
-void FUN_00da9f90(CodeGen016bb0c0 *self, int base, u32 items, int toStore) /* derived name */
+void FUN_00da9f90(Object016bb0c0 *self, int base, u32 items, int toStore) /* derived name */
 {
     u32 c = (items - 1) / 50 + 1;
     int b = toStore == -1 ? 0 : toStore;

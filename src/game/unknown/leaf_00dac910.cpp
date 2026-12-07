@@ -6,7 +6,7 @@
  * expression on top of the function compiled on top made to keep all its
  * results (FUN_00daa450), then the pending record on top popped and
  * destroyed (FUN_013be1a0, a tail call), as FUN_00daf030 ends */
-void FUN_00dac910(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dac910(Object016bb0c0 *self) /* derived name */
 {
     FUN_00daa450(self, self->functions.top->expressions.top);
     ScriptFunction016bb0c0 *fs = self->functions.top;

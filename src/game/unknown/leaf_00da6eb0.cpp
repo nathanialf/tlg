@@ -4,7 +4,7 @@
 
 /* derived names: slot 127 of the vtable at 0x16bb0c0 (its pointer at 0x16bb4c8):
  * pushes an empty record on the stack at +0x17c0 */
-void FUN_00da6eb0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da6eb0(Object016bb0c0 *self) /* derived name */
 {
     new (self->functions.top->pending.push()) Pending016bb0c0(self->state);
 }

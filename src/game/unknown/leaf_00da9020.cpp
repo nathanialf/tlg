@@ -7,7 +7,7 @@
  * then a constant of type 2; 0x400021 a 60-bit literal, an error always;
  * the expression on top set to the constant (kind 4), nil for the
  * others */
-void FUN_00da9020(CodeGen016bb0c0 *self, u64 value, int token) /* derived name */
+void FUN_00da9020(Object016bb0c0 *self, u64 value, int token) /* derived name */
 {
     Constant016bb0c0 constant;
     constant.type = 0;

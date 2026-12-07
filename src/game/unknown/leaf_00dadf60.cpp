@@ -5,7 +5,7 @@
  * pops the expression on top, hands it to FUN_00da61c0 with the one
  * under it, stores the argument where the pointer at +0xc20 points and pops
  * again */
-void FUN_00dadf60(CodeGen016bb0c0 *self, int value) /* derived name */
+void FUN_00dadf60(Object016bb0c0 *self, int value) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Expression016bb0c0 *popped = fs->expressions.top;

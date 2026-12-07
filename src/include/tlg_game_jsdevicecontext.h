@@ -364,7 +364,7 @@ class JsDeviceContext : public Object0130acb0
     u32 unknown47e8;                /* +0x47e8: bit 0 cleared by slot 32, read by slots 10 and 11 */
     u8 unknown47ec[0x4aa8 - 0x47ec];
     Member01313f00 member4aa8; /* +0x4aa8 (derived name) */
-    u8 unknown13030[0x13090 - 0x13030];
+    u8 unknown13038[0x13090 - 0x13038];
     /* derived names: entries the destructor hands back to the object
      * 0x5adaaa8 points at, +0x13098 and +0x130a0 to its list at +0x100b8,
      * the others to the one at +0x100e8 */

@@ -6,7 +6,7 @@
  * register, handed to FUN_00da9860, then its declared type pushed on the
  * first stack of the record on top of +0x17c0 (none for -1, a structure's
  * with the structure for 12) */
-void FUN_00da9600(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da9600(Object016bb0c0 *self) /* derived name */
 {
     toNextRegister(self, self->functions.top->expressions.top);
     FUN_00da9860(self, self->functions.top->expressions.top);

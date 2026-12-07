@@ -10,7 +10,7 @@
  * value's expression popped */
 // NONMATCHING: 132/139 591 = 591 in a mini with leaf_013bdca0.cpp (the pop out of line, as the module keeps it;
 // single-unit inlines it): only the table store's block, where the base loads keyRK after `or ebx, eax`
-void FUN_00dab140(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dab140(Object016bb0c0 *self) /* derived name */
 {
     Constructor016bb0c0 *cc = self->constructors.top;
     int value = FUN_00daadc0(self, self->functions.top->expressions.top);

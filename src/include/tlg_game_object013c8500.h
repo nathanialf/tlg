@@ -110,6 +110,7 @@ struct HksDebugLink00d9e3b0 {
 };
 
 struct NameTable016bb0c0; /* derived name: tlg_game_scriptcode.h */
+struct Structure016bb0c0; /* derived name: tlg_game_scriptcode.h */
 
 /* derived names: also the script compiler's view of it (the slots of
  * 0x16bb0c0): the table names are made in at +0x1a8, the table of
@@ -123,7 +124,10 @@ struct HksAllocator00dd1740 {
     HksDebugLink00d9e3b0 *debugLink; /* +0x50 */
     u8 unknown58[0x150];
     NameTable016bb0c0 *names; /* +0x1a8: its address is passed */
-    u8 unknown1b0[0x38];
+    u8 unknown1b0[0x28];
+    Structure016bb0c0 *
+        *structuresById; /* +0x1d8: the structures by id, the first id 1 (FUN_00daaed0) */
+    u8 unknown1e0[0x8];
     HksTable *structures; /* +0x1e8 */
 };
 

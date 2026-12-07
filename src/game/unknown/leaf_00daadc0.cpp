@@ -3,7 +3,7 @@
 
 /* derived name: the index of the nil constant, keyed by the function's
  * table (Lua's nilK, as sethvalue) */
-static int nilConstant(CodeGen016bb0c0 *self)
+static int nilConstant(Object016bb0c0 *self)
 {
     Constant016bb0c0 constant;
     constant.object = self->functions.top->unknown10;
@@ -12,7 +12,7 @@ static int nilConstant(CodeGen016bb0c0 *self)
 }
 
 /* derived name: the index of a boolean constant (Lua's boolK, as setbvalue) */
-static int boolConstant(CodeGen016bb0c0 *self, int b)
+static int boolConstant(Object016bb0c0 *self, int b)
 {
     Constant016bb0c0 constant;
     constant.boolean = b;
@@ -24,7 +24,7 @@ static int boolConstant(CodeGen016bb0c0 *self, int b)
  * true, false and numbers made constants while there are 256 or fewer, a
  * constant of an index that fits kept as one (the index with 0x100), else
  * the expression put in a register */
-int FUN_00daadc0(CodeGen016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
+int FUN_00daadc0(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
 {
     if (e->trueJumps != e->falseJumps)
         FUN_00da8700(self, e);

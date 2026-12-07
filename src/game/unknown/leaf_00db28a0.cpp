@@ -14,7 +14,7 @@
 // the test also keeps the test out of the switch on -2 and -1). Lead: what makes the name's range the
 // first of the two that greedy assigns (r14 is taken before r15): FUN_00db2a80 (not written) has the
 // same lookup with self in r14.
-void FUN_00db28a0(CodeGen016bb0c0 *self, ScriptString016bb0c0 *typeName) /* derived name */
+void FUN_00db28a0(Object016bb0c0 *self, ScriptString016bb0c0 *typeName) /* derived name */
 {
     if (!self->structures)
         return;

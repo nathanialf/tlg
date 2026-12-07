@@ -25,6 +25,22 @@ void CommandBuffer01496a80::writeData(u64 address, const u32 *data, u32 dwords)
     cursor = payload;
 }
 
+void CommandBuffer01496a80::writeDataL2(u64 address, const u32 *data, u32 dwords)
+{
+    if (remaining() < dwords + 4 && !reserve(this, dwords + 4, userData))
+        return;
+    u32 *packet = cursor;
+    packet[0] = 0xc0003700 | (dwords + 2) << 16;
+    packet[1] = 0x100200;
+    packet[2] = static_cast<u32>(address) & 0xfffffffc;
+    packet[3] = static_cast<u32>(address >> 32);
+    cursor += 4;
+    u32 *payload = cursor;
+    for (u32 i = 0; i < dwords; ++i)
+        *payload++ = *data++;
+    cursor = payload;
+}
+
 void CommandBuffer01496a80::dmaData(u64 dstAddress, u64 srcAddress, u32 bytes, u32 control)
 {
     if (remaining() < 7 && !reserve(this, 7, userData))

@@ -7,7 +7,7 @@
  * string found or added in the function's constants (FUN_00da9130, the
  * value stored before the type, as setsvalue) and the expression set to
  * kind 4 with the constant's index and type 4. Method unknown. */
-void FUN_00da8f90(CodeGen016bb0c0 *self, ScriptString016bb0c0 *string) /* derived name */
+void FUN_00da8f90(Object016bb0c0 *self, ScriptString016bb0c0 *string) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
     Constant016bb0c0 constant;

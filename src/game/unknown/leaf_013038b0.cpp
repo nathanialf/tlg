@@ -25,7 +25,7 @@ void JsComputeContext::AsyncMap(Object016c3be0 *resource, JsMappedSubresource *m
         u64 offset;
         u64 size;
         FUN_001ae8e0(&offset, &size, resource->textureRegs70, 0, 0);
-        Surface001af030 surface;
+        SurfaceParams001aebe0 surface;
         FUN_001ada10(&surface, resource->textureRegs70, 0, 0);
         mapped->pData = reinterpret_cast<void *>(reinterpret_cast<u64>(resource->entry30) + offset);
         mapped->RowPitch = surface.width;

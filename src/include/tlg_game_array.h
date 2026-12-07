@@ -260,10 +260,11 @@ template <class T> class Array05943280 /* derived name */
         }
         if (index < 0)
             return;
+        const unsigned bytes = moved * unsigned(sizeof(T));
         ++count;
         if (count > capacity)
             grow(count);
-        memmove(&data[unsigned(index)] + 1, &data[unsigned(index)], moved * unsigned(sizeof(T)));
+        memmove(&data[unsigned(index)] + 1, &data[unsigned(index)], bytes);
         new (&data[unsigned(index)]) T(value);
     }
 

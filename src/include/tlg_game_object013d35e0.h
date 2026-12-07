@@ -1,6 +1,7 @@
 /* src/include/tlg_game_object013d35e0.h: members of the classes over
  * Object00c1b7f0 whose destructors those classes call out of line (game
- * region; docs/TARGETS.md). Every name here is derived. */
+ * region; docs/TARGETS.md). Every name here is derived. The member whose
+ * destructor is 0x13d35e0 is Object016d3b48 (tlg_game_object016d3b98.h). */
 #ifndef TLG_GAME_OBJECT013D35E0_H
 #define TLG_GAME_OBJECT013D35E0_H
 
@@ -10,20 +11,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
-
-/* derived names: the member whose complete destructor is 0x13d35e0 (its row
- * named for it, D15): at +0x540 of the class whose destructor is 0x1216120
- * and at +0x690 of the one whose destructor is 0xf59820, the last member
- * of each (`lea rdi, [r14+0x540]; call 0x13d35e0`). Polymorphic; its
- * destructor is not written, and its fields are not traced. */
-class Object013d35e0 /* derived name */
-{
-  public:
-    virtual ~Object013d35e0();
-
-  private:
-    u8 unknown8[0x228];
-};
+#include "tlg_game_object016d3b98.h"
 
 /* derived names: an entry of the table below: a singly linked list from
  * each of its 0x80 buckets (`mov rbx, [rbx+0x18]` the next one); the

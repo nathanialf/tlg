@@ -6,7 +6,7 @@
  * the expression on top of the function's stack is popped as the key and
  * the one under it indexed by it (FUN_00da88a0, Lua's luaK_indexed), a
  * tail call */
-void FUN_00daabb0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daabb0(Object016bb0c0 *self) /* derived name */
 {
     Expression016bb0c0 *key = self->functions.top->expressions.top;
     self->functions.top->expressions.pop();

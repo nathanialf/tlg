@@ -6,7 +6,7 @@
  * (FUN_00da47f0), what it left at +0x8 kept at +0x7de8, the table it pushed
  * popped from the script state, then the function popped from the stack
  * and its state destroyed */
-void FUN_00da4750(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da4750(Object016bb0c0 *self) /* derived name */
 {
     FUN_00da47f0(self);
     self->unknown7de8 = self->functions.top->unknown8;

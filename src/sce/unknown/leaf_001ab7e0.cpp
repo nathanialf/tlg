@@ -8,77 +8,84 @@
  * others 1: `mov ecx, 0xa688; bt ecx, r9d` and `mov ecx, 0x4100`). Each
  * bit of the index is one low bit of x, y or z; the display order differs
  * by the element size, the thick order too; 0 for a mode or size it does
- * not know (FUN_001ab6b0 is its caller). */
-static u32 thickness001ab7e0(u32 arrayMode) /* derived name */
+ * not know (FUN_001ab6b0 is its caller). The slice count is a switch on
+ * the array mode in each branch that needs it (each is its own pair of bit
+ * tests in the base). */
+static u32 bit001ab7e0(u32 value, u32 n) /* derived name: bit n of a coordinate */
 {
-    switch (arrayMode) {
-    case 3:
-    case 7:
-    case 9:
-    case 10:
-    case 13:
-    case 15:
-        return 4;
-    case 8:
-    case 14:
-        return 8;
-    default:
-        return 1;
-    }
+    return (value >> n) & 1;
 }
 
-// NONMATCHING: FUN_001ab7e0 (586 of 677 bytes, 0/203): the low bits of x, y and z are taken once at the entry and
-// held across every branch (five pushes, `mov eax, 0x101`); the base has no frame and takes each bit in its
-// branch (`lea eax, [rdi + rdi]; and eax, 4` per case, the thickness's bit tests inside the thin and thick
-// branches). Next: each bit written where it is used, per case, from x, y and z.
 u32 FUN_001ab7e0(u32 x, u32 y, u32 z, u32 bits, u32 microTileMode, u32 arrayMode) /* derived name */
 {
-    const u32 x0 = x & 1;
-    const u32 x1 = (x >> 1) & 1;
-    const u32 x2 = (x >> 2) & 1;
-    const u32 y0 = y & 1;
-    const u32 y1 = (y >> 1) & 1;
-    const u32 y2 = (y >> 2) & 1;
-    const u32 z0 = z & 1;
-    const u32 z1 = (z >> 1) & 1;
-    const u32 z2 = (z >> 2) & 1;
     if (microTileMode == 0) {
         switch (bits) {
         case 8:
-            return x0 | x1 << 1 | x2 << 2 | y1 << 3 | y0 << 4 | y2 << 5;
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(x, 2) << 2 |
+                   bit001ab7e0(y, 1) << 3 | bit001ab7e0(y, 0) << 4 | bit001ab7e0(y, 2) << 5;
         case 16:
-            return x0 | x1 << 1 | x2 << 2 | y0 << 3 | y1 << 4 | y2 << 5;
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(x, 2) << 2 |
+                   bit001ab7e0(y, 0) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
         case 32:
-            return x0 | x1 << 1 | y0 << 2 | x2 << 3 | y1 << 4 | y2 << 5;
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(y, 0) << 2 |
+                   bit001ab7e0(x, 2) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
         case 64:
-            return x0 | y0 << 1 | x1 << 2 | x2 << 3 | y1 << 4 | y2 << 5;
+            return bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(x, 2) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
         default:
             return 0;
         }
     } else if (microTileMode == 1 || microTileMode == 2) {
-        u32 index = x0 | y0 << 1 | x1 << 2 | y1 << 3 | x2 << 4 | y2 << 5;
-        const u32 thickness = thickness001ab7e0(arrayMode);
-        if (thickness > 1)
-            index |= z0 << 6 | z1 << 7;
-        if (thickness == 8)
-            index |= z2 << 8;
+        u32 index = bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                    bit001ab7e0(y, 1) << 3 | bit001ab7e0(x, 2) << 4 | bit001ab7e0(y, 2) << 5;
+        switch (arrayMode) {
+        case 8:
+        case 14: /* 8 slices */
+            index |= bit001ab7e0(z, 2) << 8;
+            /* fall through */
+        case 3:
+        case 7:
+        case 9:
+        case 10:
+        case 13:
+        case 15: /* 4 slices */
+            index |= bit001ab7e0(z, 0) << 6 | bit001ab7e0(z, 1) << 7;
+            break;
+        }
         return index;
     } else if (microTileMode == 4) {
-        const u32 thickness = thickness001ab7e0(arrayMode);
-        u32 index = 0;
-        if (thickness == 8)
-            index = z2 << 8;
-        else if (thickness != 4)
+        u32 index;
+        switch (arrayMode) {
+        case 3:
+        case 7:
+        case 9:
+        case 10:
+        case 13:
+        case 15: /* 4 slices */
+            index = 0;
+            break;
+        case 8:
+        case 14: /* 8 slices */
+            index = bit001ab7e0(z, 2) << 8;
+            break;
+        default:
             return 0;
+        }
         switch (bits) {
         case 8:
         case 16:
-            return index | x0 | y0 << 1 | x1 << 2 | y1 << 3 | z0 << 4 | z1 << 5 | x2 << 6 | y2 << 7;
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(y, 1) << 3 | bit001ab7e0(z, 0) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
         case 32:
-            return index | x0 | y0 << 1 | x1 << 2 | z0 << 3 | y1 << 4 | z1 << 5 | x2 << 6 | y2 << 7;
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(z, 0) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
         case 64:
         case 128:
-            return index | x0 | y0 << 1 | z0 << 2 | x1 << 3 | y1 << 4 | z1 << 5 | x2 << 6 | y2 << 7;
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(z, 0) << 2 |
+                   bit001ab7e0(x, 1) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
         default:
             return index;
         }

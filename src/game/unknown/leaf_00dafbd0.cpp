@@ -3,7 +3,7 @@
 
 /* derived names: slot 17 of the vtable at 0x16bb0c0 (its pointer at 0x16bb158):
  * begins a block that can be broken out of */
-void FUN_00dafbd0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dafbd0(Object016bb0c0 *self) /* derived name */
 {
     enterBlock(self, 1);
 }

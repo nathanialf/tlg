@@ -3,7 +3,7 @@
 
 /* derived names: slot 52 of the vtable at 0x16bb0c0 (its pointer at 0x16bb270):
  * FUN_00dae0a0's body with the entry's kind 2 */
-void FUN_00dae220(CodeGen016bb0c0 *self, void *name) /* derived name */
+void FUN_00dae220(Object016bb0c0 *self, void *name) /* derived name */
 {
     Entry016bb0c0 *entry = self->entries.push();
     entry->value = name;

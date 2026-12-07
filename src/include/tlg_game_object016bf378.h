@@ -57,7 +57,7 @@ class Object016bf378 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown668[0x10];
     OwnedBlock05943280 block678; /* +0x678: a block released by the destructor */
     u8 unknown680[0x10];
-    Object013d35e0 part690; /* +0x690: a member destroyed by FUN_013d35e0 */
+    Object016d3b48 part690; /* +0x690: a member destroyed by FUN_013d35e0 */
 };
 
 #endif

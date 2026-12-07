@@ -56,7 +56,7 @@ class Object016c2098 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown300[0x40];
     Object016d6a50 part340; /* +0x340: a member destroyed by FUN_014785c0 */
     u8 unknown4b0[0x90];
-    Object013d35e0 part540; /* +0x540: a member destroyed by FUN_013d35e0 */
+    Object016d3b48 part540; /* +0x540: a member destroyed by FUN_013d35e0 */
 };
 
 #endif

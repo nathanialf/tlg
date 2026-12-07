@@ -7,7 +7,7 @@
  * name "arg" made in the state's table of names, declared at the parameter
  * count with type -1, the count raised and the vararg byte set to 7 (Lua's
  * VARARG_HASARG | VARARG_NEEDSARG | VARARG_ISVARARG). */
-void FUN_00dabe70(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dabe70(Object016bb0c0 *self) /* derived name */
 {
     declareLocal(self, "arg", 3, self->functions.top->parameterCount, -1);
     ++self->functions.top->parameterCount;

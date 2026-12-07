@@ -350,7 +350,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
     u32 view;           /* +0xc: the first slice in bits 0 to 10, the last in 13 to 23 */
     u32 colorInfo; /* +0x10: format in bits 2 to 6, channel type 8 to 10, order 11 and 12, fast clear 13, compression 14, the alternate swizzle in 31 */
     u32 attributes; /* +0x14: tile mode in bits 0 to 4, the fmask's 5 to 9, fmask samples 12 to 14, the fragments' log2 15 and 16 */
-    u8 unknown18[0x4];
+    u32 word18;     /* +0x18: bits 5, 6 and 9 tested by FUN_001add40 */
     u32 cmaskAddress; /* +0x1c: the cmask address in 256-byte blocks */
     u8 unknown20[0x4];
     u32 fmaskAddress256; /* +0x24 */

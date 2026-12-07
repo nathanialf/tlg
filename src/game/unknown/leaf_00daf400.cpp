@@ -7,7 +7,7 @@
  * loops' pop, the instantiation the link folded with the declared types' pop
  * at 0x13bde50 (D15's round 57 addendum: the call is placed where the base's
  * field points, the callee's code compared there) */
-void FUN_00daf400(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daf400(Object016bb0c0 *self) /* derived name */
 {
     self->functions.top->loops.pop();
 }

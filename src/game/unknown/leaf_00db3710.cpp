@@ -9,7 +9,7 @@ extern const char *const D_16bc020[];
  * 0x16bb510): the numeric for's variable declared with a type (the message
  * is a fact): the type name resolved by FUN_00db3300, an error unless it
  * is none, nil or a number, then the local declared at index 3 */
-void FUN_00db3710(CodeGen016bb0c0 *self, Name016bb0c0 *name,
+void FUN_00db3710(Object016bb0c0 *self, Name016bb0c0 *name,
                   ScriptString016bb0c0 *typeName) /* derived name */
 {
     int type = -1;

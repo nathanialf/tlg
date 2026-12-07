@@ -3,7 +3,7 @@
 
 /* derived names: slot 111 of the vtable at 0x16bb0c0 (its pointer at 0x16bb448):
  * the expression on top put in the next free register, then popped */
-void FUN_00da9540(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da9540(Object016bb0c0 *self) /* derived name */
 {
     toNextRegister(self, self->functions.top->expressions.top);
     self->functions.top->expressions.pop();

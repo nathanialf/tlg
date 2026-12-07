@@ -64,7 +64,7 @@ static inline bool constFolding(int op, Expression016bb0c0 *e1, Expression016bb0
 // NONMATCHING: 114/179, 667 vs 663: only the arithmetic cases' type test: the base compares e2's type with
 // e1's loaded value (`cmp eax, [r14 + 0x60]`), this build with 3 (GVN's equality from `e1->type == 3`), and
 // its -1 store then shares the return instead of a duplicated epilogue
-void FUN_00db0df0(CodeGen016bb0c0 *self, int op, Expression016bb0c0 *e1,
+void FUN_00db0df0(Object016bb0c0 *self, int op, Expression016bb0c0 *e1,
                   Expression016bb0c0 *e2) /* derived name */
 {
     if (constFolding(op, e1, e2))

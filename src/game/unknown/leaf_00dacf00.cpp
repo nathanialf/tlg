@@ -11,7 +11,7 @@
 // NONMATCHING: module-only (pops out of line with a second caller of each in the module); mini
 // 91/151, 638 vs 651 bytes: RETURN's opcode is or'ed after the merge, the base folds it into each
 // path's B (the B phi's constants at the first InstCombine)
-void FUN_00dacf00(CodeGen016bb0c0 *self, int count) /* derived name */
+void FUN_00dacf00(Object016bb0c0 *self, int count) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
     int first;

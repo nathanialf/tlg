@@ -34,12 +34,12 @@ inline void vm_call(lua_State *s, int nargs, int nresults, const void *pc)
  * object and the key for one result (Lua's callTMres); any other method is
  * read in turn, its own metamethod followed when the read is nil, with one
  * step fewer left ("loop in gettable" when none is). derived name */
-// NONMATCHING: 574 bytes for 589, 9/166 single-unit (round 1363E, 3 compiles): every block the base's but
-// two classes. (1) The tags' order: this build tests 5 first and falls into the table's arm; the base tests
-// 12 first (cookbook 31460: the first-written arm is tested last, so the table's arm written first is the
-// next compile). (2) Registers: the base keeps the method's type in ebx from the entry, the key's pointer in
-// rcx and the pc in r8 (moved to r12 only around the calls), the key's words in esi/rdi spilled over
-// FUN_00dbb2e0; this build spills the pc at the entry and keeps the key's pointer and words in r12/r13.
+// NONMATCHING: 589 bytes for 589, 65/167 single-unit (round 1366E, 3 compiles: the table's arm written first
+// (cookbook 31460) and the method taken as the object read next (Lua's `t = tm`) settled the tests and the
+// one load of the method's word): two register classes left. (1) The push of the method: the base loads its
+// word before storing its type (a whole-object `top[0] = method` copies through two quadwords, measured).
+// (2) Over the "loop in gettable" call the base keeps the pc in r14 and rematerialises the method's address
+// after it; this build keeps the address in r14 and spills the pc.
 HksObject FUN_00dc7750(lua_State *s, HksObject object, const HksObject *key, void *unknown,
                        HksObject method, int depth)
 {
@@ -67,17 +67,18 @@ HksObject FUN_00dc7750(lua_State *s, HksObject object, const HksObject *key, voi
     if (depth == 0)
         FUN_00d9cfb0(s, "loop in gettable");
     --depth;
-    if (tag == 12) {
-        const HksObject value = structureGet(method.value.structure, key);
-        if (value.type & 0xf)
-            return value;
-        return FUN_00dbc620(s, method, key, unknown, depth);
-    }
+    object = method; /* Lua: t = tm, the read repeated on the method */
     if (tag == 5) {
-        const HksObject value = FUN_00d9bf30(method.value.table, key);
+        const HksObject value = FUN_00d9bf30(object.value.table, key);
         if (value.type & 0xf)
             return value;
-        return FUN_00dc75e0(s, method, key, unknown, depth);
+        return FUN_00dc75e0(s, object, key, unknown, depth);
     }
-    return FUN_00dc79a0(s, method, key, unknown, depth);
+    if (tag == 12) {
+        const HksObject value = structureGet(object.value.structure, key);
+        if (value.type & 0xf)
+            return value;
+        return FUN_00dbc620(s, object, key, unknown, depth);
+    }
+    return FUN_00dc79a0(s, object, key, unknown, depth);
 }

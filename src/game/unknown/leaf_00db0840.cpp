@@ -20,7 +20,7 @@ struct StructureValue00db0840 { /* derived name */
  * a constant's own type with the structure of an instance) or the one the
  * expression carries */
 // NONMATCHING: equal in a mini; the layout refuses it (land949): the string literal read at +0x130 is not a string of the base.
-int FUN_00db0840(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name, Expression016bb0c0 *value,
+int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Expression016bb0c0 *value,
                  TypeResult016bb0c0 *expected) /* derived name */
 {
     if (!expected->valid)

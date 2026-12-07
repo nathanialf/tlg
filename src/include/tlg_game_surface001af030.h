@@ -7,31 +7,20 @@
 #define TLG_GAME_SURFACE001AF030_H
 
 #include "tlg_types.h"
+#include "tlg_sce_surface.h"
 
-/* its words are words, not bytes: the slots 18 and 19 of the compute
- * context hold the record below their scalars, as a record with no array in
- * it lies under the stack protector (leaf_013025c0.cpp) */
-struct Surface001af030 { /* derived name */
-    u32 unknown0;
-    u32 unknown4;
-    u32 width;  /* +0x8 */
-    u32 height; /* +0xc */
-    u32 depth;  /* +0x10 */
-    u32 unknown14;
-    u32 unknown18;
-    u32 unknown1c;
-    u32 unknown20;
-    u32 unknown24;
-    int bitsPerElement; /* +0x28 */
-    bool compressed;    /* +0x2c */
-};
+/* the record is the SDK objects' surface parameter block,
+ * SurfaceParams001aebe0 (tlg_sce_surface.h): its words are words, not bytes:
+ * the slots 18 and 19 of the compute context hold the record below their
+ * scalars, as a record with no array in it lies under the stack protector
+ * (leaf_013025c0.cpp) */
 
 /* derived names: a texture descriptor's surface at a mip level and slice:
  * its offset and size (FUN_001ae8e0), its record (FUN_001ada10) */
 void FUN_001ae8e0(u64 *offset, u64 *size, const u32 *texture, u32 mip, u32 slice);
-int FUN_001ada10(Surface001af030 *surface, const u32 *texture, u32 mip, u32 slice);
+int FUN_001ada10(SurfaceParams001aebe0 *surface, const u32 *texture, u32 mip, u32 slice);
 
 /* derived name: a copy of a whole surface (leaf_001af030.cpp) */
-int FUN_001af030(void *destination, const void *source, const Surface001af030 *surface);
+int FUN_001af030(void *destination, const void *source, const SurfaceParams001aebe0 *surface);
 
 #endif

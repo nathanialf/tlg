@@ -12,7 +12,7 @@
 // the write's, the base keeps the read's merge (the chunk, its start and the element after the merge) and
 // tests again. Lead: ChunkStack::at with one return (the chunk chosen, then its element) makes that block
 // too costly to duplicate (JumpThreading's threshold of 6); a shared-header change, measured region-wide
-void FUN_00db0a00(CodeGen016bb0c0 *self, Expression016bb0c0 *e, int results) /* derived name */
+void FUN_00db0a00(Object016bb0c0 *self, Expression016bb0c0 *e, int results) /* derived name */
 {
     if (e->kind == 14) {
         SCRIPT_CODE(self->functions.top, e) =

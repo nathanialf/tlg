@@ -5,7 +5,7 @@
  * with structures enabled, an error when the table constructor
  * builds an instance of a structure whose instances take no other keys (the message is
  * a fact); then an expression is pushed */
-void FUN_00daa5b0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daa5b0(Object016bb0c0 *self) /* derived name */
 {
     Structure016bb0c0 *structure = self->constructors.top->structure;
     if (self->structures && structure && !structure->open) {

@@ -3,7 +3,7 @@
 
 /* derived names: slot 4 of the vtable at 0x16bb0c0 (its pointer at 0x16bb0f0):
  * begins a block, breakable as the argument says */
-void FUN_00db1990(CodeGen016bb0c0 *self, int breakable) /* derived name */
+void FUN_00db1990(Object016bb0c0 *self, int breakable) /* derived name */
 {
     enterBlock(self, breakable);
 }

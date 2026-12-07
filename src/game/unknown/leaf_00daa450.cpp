@@ -7,7 +7,7 @@
  * (the low byte of its C cleared), a vararg (kind 15) made to give all its
  * values (its B cleared, the width of B by the opcode's mode) into the next
  * free register, which it takes */
-void FUN_00daa450(CodeGen016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
+void FUN_00daa450(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
 {
     if (e->kind == 14) {
         SCRIPT_CODE(self->functions.top, e) &= 0xffff00ff;

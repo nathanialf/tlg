@@ -7,7 +7,7 @@
  * "(main chunk)", made vararg (2), a table pushed on its script state and
  * its object kept at +0x10, then the instruction 0x12020000 when +0x34 is
  * set */
-void FUN_00da4550(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da4550(Object016bb0c0 *self) /* derived name */
 {
     Name016bb0c0 *name =
         FUN_00dd0a60(&self->state->allocator->names, self->state, "(main chunk)", 12);

@@ -6,7 +6,7 @@
  * fact): an error outside a vararg function, then the expression on top
  * becomes kind 15 over the instruction coded (opcode 0x43, B 1) and the
  * flag for the implicit "arg" is cleared */
-void FUN_00da93e0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00da93e0(Object016bb0c0 *self) /* derived name */
 {
     if (!self->functions.top->vararg)
         self->lexer->error("cannot use '...' outside a vararg function");

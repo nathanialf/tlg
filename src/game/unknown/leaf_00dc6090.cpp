@@ -20,42 +20,6 @@ struct HksGray00dc6090 { /* derived name */
     size_t tableCount;    /* +0xa0 */
 };
 
-/* derived name: the error raised with the value at the stack's top (its
- * body not written) */
-int FUN_00db3c80(lua_State *state, int code);
-
-/* derived name: a block of a kind from the memory manager, null when there
- * is none: the profiler told, the bytes counted and their peak kept */
-static inline void *allocateBlock(HksMemory00dc6090 *memory, size_t size, int kind)
-{
-    void *block = externalAllocate(memory, 0, 0, size);
-    if (block) {
-        if (Writer00dcaee0 *profiler = memory->state->global->profiler)
-            FUN_00dcb060(profiler, reinterpret_cast<u64>(block), kind, size);
-        memory->used += size;
-        memory->peak = memory->peak > memory->used ? memory->peak : memory->used;
-    }
-    return block;
-}
-
-/* derived name: a block given back to a thread's memory manager */
-static inline void freeBlock(lua_State *s, void *block, size_t size, int kind)
-{
-    freeBlock(reinterpret_cast<HksMemory00dc6090 *>(s->global), block, size, kind);
-}
-
-/* derived name: the memory error raised on a thread (code -200) with the
- * global's message for it (the value at +0x358, index 21 of the values from
- * +0x208) pushed; the word at +0x140 of the global cleared first */
-static inline void raiseMemoryError(lua_State *s)
-{
-    *reinterpret_cast<int *>(reinterpret_cast<u8 *>(s->global) + 0x140) = 0;
-    HksObject *top = s->top;
-    *top = s->global->unknown208[21];
-    s->top = top + 1;
-    FUN_00db3c80(s, -200);
-}
-
 /* FUN_00dc6090: a value pushed on the collector's stack of values to
  * traverse, the stack's room doubled (32 values at first) when it is full:
  * a new block (kind 25) asked for until there is one, the memory error

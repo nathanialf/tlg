@@ -12,7 +12,7 @@
 // threaded), so the function's state is dead there and three registers do (rbx the record, r14 the chunk,
 // r15 the slot; `push rax`); this build threads the null slot to the end, sinks the chunk's read into the
 // test and keeps the state live (r12 pushed). The forward walk's step blocks sit before its test in the base.
-void FUN_00dad350(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dad350(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     new (fs->pending.push()) Pending016bb0c0(self->state);

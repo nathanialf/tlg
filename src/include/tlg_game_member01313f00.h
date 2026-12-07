@@ -102,7 +102,8 @@ struct Buffer0132acd0 {
  * buffer; the masks say which slots are set; then the shader's slots as
  * the shader setters keep them */
 struct Stage0132a670 {
-    u8 pad0[0x8];
+    u32 unknown0; /* +0x0: the first stage's, shifted right 2 into FUN_0132eb10's first packet */
+    u8 pad4[0x8 - 0x4];
     Group0132a670<Resource0132a670> resources[16]; /* +0x8 */
     u8 pad188[0x30];
     Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b8 */
@@ -138,9 +139,16 @@ static const u32 kStageWords0132a670 = 0x590; /* derived name */
  * compute shader's, FUN_0132bd70) and +0xe428 (the export shader's,
  * FUN_0132bee0), and each stage's bit in the bytes at +0xe564 to +0xe567
  * (compute 0x1, pixel 0x2, vertex 0x4, export 0x10); the rest not traced */
+/* derived name: the constant engine's command buffer the member keeps at
+ * +0x8: the buffer and 0x18 bytes not traced (FUN_0132eb10 copies all 0x40
+ * bytes, two 32-byte moves) */
+struct ConstantBuffer0132eb10 : CommandBuffer01496a80 {
+    u8 unknown28[0x40 - 0x28];
+};
+
 struct Member01313f00 {
-    CommandBuffer01496a80 *commands;  /* +0x0 */
-    CommandBuffer01496a80 *constants; /* +0x8 */
+    CommandBuffer01496a80 *commands;   /* +0x0 */
+    ConstantBuffer0132eb10 *constants; /* +0x8 */
     u8 padding10[0x20 - 0x10];
     Stage0132a670 stageTables[8]; /* +0x20 */
     u8 padding22a0[0x22a8 - 0x22a0];
@@ -150,9 +158,14 @@ struct Member01313f00 {
     const CsShader0132bd70 *csShader; /* +0xe410 */
     u8 unknowne418[0xe428 - 0xe418];
     const EsShader0132bee0 *esShader; /* +0xe428 */
-    u8 unknowne430[0xe554 - 0xe430];
+    u8 unknowne430[0xe488 - 0xe430];
+    u64 unknowne488;       /* +0xe488: where FUN_0132eb10 has the words at +0xe490 written */
+    u32 unknowne490[0x30]; /* +0xe490 */
+    u8 unknowne550;        /* +0xe550: bit 0, the words at +0xe490 are owed */
+    u8 unknowne551[0xe554 - 0xe551];
     u32 unknowne554; /* +0xe554: bit 1 read by the pixel shader's setter */
-    u8 unknowne558[0xe55d - 0xe558];
+    u8 unknowne558[0xe55c - 0xe558];
+    u8 unknowne55c;   /* +0xe55c: bit 0 read, the byte cleared by FUN_0132eb10 */
     u8 flagse55d;     /* +0xe55d (the context's +0x13005): bit 0, a marker packet is owed */
     bool unknowne55e; /* +0xe55e */
     u8 unknowne55f[0xe564 - 0xe55f];
@@ -164,6 +177,8 @@ struct Member01313f00 {
     /* +0xe581 (the context's +0x13029): the compute shader's two bits at
      * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
     u8 csBits;
+    u8 unknowne582[0xe588 - 0xe582];
+    u8 unknowne588; /* +0xe588: bit 0, FUN_0132eb10's copy of the compute stage's registers wanted */
 
     /* the two-word marker packet written into the buffer when there is
      * room */

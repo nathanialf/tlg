@@ -6,7 +6,7 @@
  * count of list items checked against its limit, the expression on top
  * copied as the last item and popped, the counts of list items and items
  * to store raised */
-void FUN_00daa6f0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00daa6f0(Object016bb0c0 *self) /* derived name */
 {
     Constructor016bb0c0 *cc = self->constructors.top;
     checkLimit(self, cc->listItems, 0x7fffffff, "array items in a table constructor.");

@@ -6,7 +6,7 @@
  * expression on top handed to FUN_00da8700, then a string constant key
  * for the name handed to FUN_00da88a0 with it (as Lua's field, checkname
  * and luaK_indexed) */
-void FUN_00dae0a0(CodeGen016bb0c0 *self, void *name) /* derived name */
+void FUN_00dae0a0(Object016bb0c0 *self, void *name) /* derived name */
 {
     Entry016bb0c0 *entry = self->entries.push();
     entry->value = name;

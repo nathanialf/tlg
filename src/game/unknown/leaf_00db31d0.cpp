@@ -15,7 +15,7 @@
 // without its explicit padding, does not change it. The structure is the userdata's payload past
 // its block, through the block's type (cookbook 11801's bitcast form): the select is tested
 // (`cmove rbx, rax; test rbx, rbx`, the base's) where the field's address was taken as never null
-void FUN_00db31d0(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00db31d0(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
 {
     if (!self->structures)
         return;

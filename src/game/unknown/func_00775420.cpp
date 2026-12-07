@@ -3,6 +3,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00774760.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -191,6 +192,67 @@ void FUN_00777fb0(Object00777fb0 *self, const Start00774760 *start) /* derived n
     FUN_00774760(self, start);
     if (self->unknown120)
         self->unknown24.unknown2c = 1;
+}
+
+/* derived names: Object016acfd0's own float at +0xfc and direction at +0x100 */
+struct Object00778370 : public Object00774760 { /* derived name */
+    float unknownfc;                            /* +0xfc */
+    Float4A unknown100;                         /* +0x100 */
+};
+
+/* FUN_00778370: slot 6 of the vtable at 0x16acfd0: after the body's reset,
+ * flags and the object at +0x70 set, the direction at +0x100 set back to
+ * (0, 1, 0, 0) and turned back by the argument's rotation; the rotation from
+ * the direction to the turned one, taken through the argument's rotation,
+ * is the one at +0xc0, after the identity at +0xb0 */
+// NONMATCHING: 825 bytes for 828 single-unit (round 1365C, 3 compiles): the frame is the base's but
+// for two slots (the arc at -0x70 and its copy at -0x80, the base the copy at -0x70 and the arc at
+// -0x80: the arc a temporary inside the copy's initializer, as a FUN_00208b90 that returned the
+// rotation through the hidden pointer would give), and the four 1s at +0x44 are four stores where
+// the base has one `vmovups` of a constant (DAGCombiner's merge stops at the store to +0x28, not
+// consecutive with +0x30: the base had no 1s stored at +0x28 to +0x38 in the same run, or a load
+// between). The temporaries for the turned direction's call (+0x50, +0x60) are the base's.
+// Round 1373C (2 compiles): FUN_00208b90 is not a result through a hidden pointer (it tail-calls
+// FUN_0020d4b0, which returns the stack guard's word in rax, not rdi: 0x20d729). The 1s: the unit's
+// SLP makes the vector store (stage-1 IR `store <4 x i32>` when the four are written before the
+// three at +0x28; it then lands before them, where the base has it after, 0x778460): the SLP takes
+// a block's stores to one object 16 at a time (SLPVectorizer.cpp:4028), and in this order the four
+// straddle that boundary. Also left, hidden under the first: the arc's copy into `turn` is one
+// `vmovaps` here, two 64-bit loads and four 32-bit stores in the base (0x778570), the class
+// func_007253f0.cpp's note names; `Float4A turn(Float4Data(arc.rotation))` compiles the same
+void FUN_00778370(Object00778370 *self, const Start00774760 *start) /* derived name */
+{
+    FUN_00774760(self, start);
+    self->unknown24.unknown4 = 1;
+    self->unknown24.unknownc = 1;
+    self->unknown24.unknown14 = 1;
+    self->unknown24.unknown20 = 1;
+    self->unknown24.unknown24 = 1;
+    self->unknown24.unknown28 = 1;
+    self->unknown24.unknown2c = 1;
+    self->unknown70->unknownc8 = 0;
+    self->unknown70->unknown0 = 0.4f;
+    self->unknown70->unknown4[0] = 0.01f;
+    self->unknown70->unknown4[1] = 0.4f;
+    self->unknown68->unknownc00->setUnknown60(self->unknown68->unknownb08);
+    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    self->unknown100 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
+    const Float4A &rotation = start->rotationd0;
+    const Float4A local = FUN_01343bb0(Float4A(0.0f, 1.0f, 0.0f, 0.0f),
+                                       Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    Object0020d4b0 arc;
+    FUN_00208b90(&arc, 0.0f, 1.0f, 0.0f, local.x, local.y, local.z);
+    const Float4A turn(arc.rotation);
+    Float4A turned;
+    FUN_013439c0(&turned, &rotation, &turn);
+    self->unknownb0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    Float4A result, relative;
+    const Float4A inverse(-turned.x, -turned.y, -turned.z, turned.w);
+    FUN_013439c0(&relative, &inverse, &rotation);
+    const Float4A &identity = self->unknownb0;
+    const Float4A identityBack(-identity.x, -identity.y, -identity.z, identity.w);
+    FUN_013439c0(&result, &relative, &identityBack);
+    self->unknownc0 = result;
 }
 
 /* FUN_00778f70: slot 6 of the vtable at 0x16ad098 */

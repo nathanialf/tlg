@@ -14,7 +14,7 @@ struct IndexedExpression00da88a0 { /* derived name */
 
 /* derived name: the declared type of a structure's slot of a name: 0 when
  * the structure declares it (its body not written) */
-int FUN_00db1200(CodeGen016bb0c0 *self, Structure016bb0c0 *structure, void *name,
+int FUN_00db1200(Object016bb0c0 *self, Structure016bb0c0 *structure, void *name,
                  TypeResult016bb0c0 *result);
 
 /* derived names: an expression indexed by a key (Lua's luaK_indexed): the
@@ -23,7 +23,7 @@ int FUN_00db1200(CodeGen016bb0c0 *self, Structure016bb0c0 *structure, void *name
  * indexed by a constant key is a slot (kind 9) that keeps the structure
  * and the key's constant, and takes the declared type of the slot a string
  * key names; any other loses its declared type */
-void FUN_00da88a0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
+void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped) /* derived name */
 {
     IndexedExpression00da88a0 *indexed = reinterpret_cast<IndexedExpression00da88a0 *>(top);

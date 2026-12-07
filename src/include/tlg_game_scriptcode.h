@@ -142,7 +142,7 @@ struct Name016bb0c0; /* derived name */
 struct LocalVariable016bb0c0 { /* derived name */
     Name016bb0c0 *name;        /* +0x0 (FUN_00db1c80) */
     int startPc;               /* +0x8 */
-    u8 unknownc[4];
+    int endPc;                 /* +0xc: set when its block is left (FUN_00dae7e0) */
 };
 
 /* derived names: the 24-byte records of the stack at +0x1708 (the blocks of
@@ -288,9 +288,16 @@ struct Structure016bb0c0 { /* derived name */
     StructureSlot016bb0c0 slots[1]; /* +0x20: slotCount of them */
 };
 
+/* derived name: a structure by its id, the first id 1, from the table of
+ * the state's allocator (FUN_00daaed0, FUN_00db0520) */
+static inline Structure016bb0c0 *structureById(HksState00dd1740 *state, u32 id)
+{
+    return state->allocator->structuresById[id - 1];
+}
+
 /* derived name: resolves a type declaration's name (leaf_00db3300.cpp) */
-struct CodeGen016bb0c0;
-void FUN_00db3300(CodeGen016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
+class Object016bb0c0;
+void FUN_00db3300(Object016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
                   Structure016bb0c0 **structure);
 
 /* derived name: whether a structure declares a slot of the name */
@@ -343,18 +350,20 @@ struct Constructor016bb0c0 {   /* derived name */
     int keyRK;        /* +0x88: a record field's key as a register or constant (FUN_00daac00) */
     u8 unknown8c[4];
     Expression016bb0c0 key; /* +0x90: a record field's key */
-    u8 unknown100[8];
+    int pc; /* +0x100: its table's instruction, sized when it closes (FUN_00daa080) */
+    u8 unknown104[4];
     Structure016bb0c0 *structure; /* +0x108 */
 };
 
 /* derived names: up to 15 records of 24 bytes kept inline as an
  * expression's characters are: a pointer to the first and one to the last
  * (the record before the first when empty) */
-struct TypeRecord016bb0c0 { /* derived name */
-    u8 unknown0[0x8];
-    StructureSlot016bb0c0 *slot; /* +0x8: the slot the record names (its word at +0x11 read by
-                                    FUN_00dab140) */
-    u8 unknown10[0x8];
+struct TypeRecord016bb0c0 {       /* derived name */
+    Structure016bb0c0 *structure; /* +0x0: the structure the slot is looked up in */
+    StructureSlot016bb0c0 *slot;  /* +0x8: the slot the record names (its word at +0x11 read by
+                                     FUN_00dab140); 0 for the structure itself (FUN_00db0520) */
+    int isSlot;                   /* +0x10: 1 for a slot's record (FUN_00daaed0, FUN_00db0520) */
+    u8 unknown14[4];
 };
 
 struct TypeRecords016bb0c0 {       /* derived name */
@@ -363,6 +372,33 @@ struct TypeRecords016bb0c0 {       /* derived name */
     TypeRecord016bb0c0 *last;      /* +0x170 */
 
     TypeRecords016bb0c0() : start(buffer), last(buffer - 1) {}
+
+    /* derived name: the records held */
+    u32 size() const
+    {
+        return last - start + 1;
+    }
+
+    /* derived name: whether all 15 are held (the last at index 14) */
+    bool full() const
+    {
+        return last >= start && (u32)(last - start) >= 14;
+    }
+
+    /* derived name: a record added after the last */
+    void push(Structure016bb0c0 *structure, StructureSlot016bb0c0 *slot, int isSlot)
+    {
+        TypeRecord016bb0c0 *record = ++last;
+        record->structure = structure;
+        record->slot = slot;
+        record->isSlot = isSlot;
+    }
+
+    /* derived name: the last record dropped */
+    void pop()
+    {
+        --last;
+    }
 };
 
 /* derived names: the declared type a check of a value against a structure
@@ -383,15 +419,173 @@ struct Entry016bb0c0 { /* derived name */
     int unknown8;      /* +0x8 */
 };
 
-/* derived names: the compiler, the class whose vtable is at 0x16bb0c0 as its
- * code generation slots read it: the script state at +0x8, the reporter at +0x18,
+/* derived names: the code generator, the class whose vtable is at 0x16bb0c0
+ * (its row in config/vtables.derived.base.txt names it; stored by FUN_00da4250
+ * and FUN_00ddbb60): the parser calls it through its 149 slots
+ * (tlg_hks_parser.h), each slot a FUN_ row taking the object as its first
+ * argument; the script state at +0x8, the reporter at +0x18,
  * whether structures are enabled at +0x20, the options at +0x3c (bit 0 int
  * literals, bit 1 60-bit ones), the stacks of table constructors, of
  * entries and of the functions being compiled (one inside another) at +0x558 */
-struct CodeGen016bb0c0 { /* derived name */
-    u8 unknown0[8];
+class Object016bb0c0 /* derived name */
+{
+  public:
+    virtual ~Object016bb0c0();              /* slots 0 and 1: FUN_00da4250, FUN_00da4530 */
+    virtual void slot2();                   /* derived name; not traced */
+    virtual void slot3();                   /* derived name; not traced */
+    virtual void enterBlock(int loop);      /* derived name: FUN_00db1990 */
+    virtual void leaveBlock();              /* derived name: FUN_00db1a90 */
+    virtual void beginTestThen();           /* derived name: FUN_00daff00 */
+    virtual void beginThen();               /* derived name: FUN_00daff10 */
+    virtual void endTestThen();             /* derived name: FUN_00daff30 */
+    virtual void beginIf();                 /* derived name */
+    virtual void elseIf();                  /* derived name */
+    virtual void beginElse();               /* derived name */
+    virtual void endElse();                 /* derived name */
+    virtual void noElse();                  /* derived name */
+    virtual void beginWhile();              /* derived name */
+    virtual void endWhile();                /* derived name */
+    virtual void beginWhileCondition();     /* derived name */
+    virtual void endWhileCondition();       /* derived name */
+    virtual void beginWhileBody();          /* derived name: before "do" */
+    virtual void endWhileBody();            /* derived name */
+    virtual void beginFor();                /* derived name */
+    virtual void endFor();                  /* derived name */
+    virtual void beginForBody();            /* derived name: before the for loop's "do" */
+    virtual void prepareForBody();          /* derived name: after the for loop's "do" */
+    virtual void endForBody();              /* derived name */
+    virtual void beginNumericFor(int line); /* derived name */
+    virtual void endNumericFor();           /* derived name */
+    virtual void forVariable(ScriptString016bb0c0 *name);       /* derived name */
+    virtual void beginForStart();                               /* derived name */
+    virtual void endForStart();                                 /* derived name */
+    virtual void beginForLimit();                               /* derived name */
+    virtual void endForLimit();                                 /* derived name */
+    virtual void beginForStep();                                /* derived name */
+    virtual void endForStep();                                  /* derived name */
+    virtual void defaultForStep();                              /* derived name: no step given */
+    virtual void beginGenericFor();                             /* derived name */
+    virtual void endGenericFor();                               /* derived name */
+    virtual void beginListVariables();                          /* derived name */
+    virtual void endListVariables();                            /* derived name */
+    virtual void listVariable(ScriptString016bb0c0 *name);      /* derived name */
+    virtual void beginListValues();                             /* derived name */
+    virtual void endListValues(int count);                      /* derived name */
+    virtual void beginRepeat();                                 /* derived name */
+    virtual void endRepeat();                                   /* derived name */
+    virtual void beginRepeatBody();                             /* derived name */
+    virtual void endRepeatBody();                               /* derived name */
+    virtual void beginUntil();                                  /* derived name */
+    virtual void endUntil();                                    /* derived name */
+    virtual void beginFunctionStatement();                      /* derived name */
+    virtual void endFunctionStatement(int line);                /* derived name */
+    virtual void functionName(ScriptString016bb0c0 *name);      /* derived name */
+    virtual void functionField(ScriptString016bb0c0 *name);     /* derived name */
+    virtual void functionMethod(ScriptString016bb0c0 *name);    /* derived name */
+    virtual void beginParameters();                             /* derived name */
+    virtual void endParameters();                               /* derived name */
+    virtual void parameter(ScriptString016bb0c0 *name);         /* derived name */
+    virtual void varargParameter();                             /* derived name */
+    virtual void noParameters();                                /* derived name */
+    virtual void beginFunctionBlock();                          /* derived name */
+    virtual void endFunctionBlock();                            /* derived name */
+    virtual void beginCall();                                   /* derived name */
+    virtual void beginLocalFunction();                          /* derived name */
+    virtual void localFunctionName(ScriptString016bb0c0 *name); /* derived name */
+    virtual void endLocalFunction();                            /* derived name */
+    virtual void beginLocal();                                  /* derived name */
+    virtual void endLocal();                                    /* derived name */
+    virtual void localVariable(ScriptString016bb0c0 *name);     /* derived name */
+    virtual void beginLocalValues();                            /* derived name */
+    virtual void endLocalValues(int count);                     /* derived name */
+    virtual void noLocalValues();                               /* derived name */
+    virtual void returnNothing();                               /* derived name */
+    virtual void beginReturn();                                 /* derived name */
+    virtual void endReturn(int count);                          /* derived name */
+    virtual void breakStatement();                              /* derived name */
+    virtual void beginParenthesized();                          /* derived name */
+    virtual void endParenthesized();                            /* derived name */
+    virtual void variable(ScriptString016bb0c0 *name);          /* derived name */
+    virtual void beginField();                                  /* derived name */
+    virtual void fieldName(ScriptString016bb0c0 *name);         /* derived name */
+    virtual void beginIndex();                                  /* derived name: FUN_00daaab0 */
+    virtual void endIndex();                                    /* derived name: FUN_00daaac0 */
+    virtual void beginArguments();                              /* derived name: FUN_00dab940 */
+    virtual void endArguments(int line);                        /* derived name: FUN_00dac2d0 */
+    virtual void noArguments();                                 /* derived name: FUN_00dac790 */
+    virtual void tableArgument();                               /* derived name: FUN_00dac0d0 */
+    virtual void stringArgument(ScriptString016bb0c0 *string);  /* derived name: FUN_00dac0e0 */
+    virtual void beginArgumentList();                           /* derived name: FUN_00dac7b0 */
+    virtual void endArgumentList();                             /* derived name: FUN_00dac910 */
+    virtual void beginFunctionBody(int self, int line);         /* derived name: FUN_00dab390 */
+    virtual void endFunctionBody();                             /* derived name */
+    virtual void beginFunctionValue(); /* derived name: a function statement's, before its body */
+    virtual void beginConstructor();   /* derived name: FUN_00da9a30 */
+    virtual void endConstructor();     /* derived name: FUN_00daa080 */
+    virtual void closeListField();     /* derived name: FUN_00da9ea0 */
+    virtual void beginListField();     /* derived name: FUN_00daa5b0 */
+    virtual void endListField();       /* derived name: FUN_00daa6f0 */
+    virtual void beginRecordField();   /* derived name: FUN_00daa830 */
+    virtual void endRecordField();     /* derived name: FUN_00dab140 */
+    virtual void nameKey(ScriptString016bb0c0 *name);          /* derived name: FUN_00daa910 */
+    virtual void beginFieldValue();                            /* derived name: FUN_00daac00 */
+    virtual void beginExpression();                            /* derived name: FUN_00da4fc0 */
+    virtual void endExpression();                              /* derived name: FUN_00da4fd0 */
+    virtual void numberConstant(float value);                  /* derived name: FUN_00da8f40 */
+    virtual void stringConstant(ScriptString016bb0c0 *string); /* derived name: FUN_00da8f90 */
+    virtual void integerConstant(u64 value, int token);        /* derived name: FUN_00da9020 */
+    virtual void nilConstant();                                /* derived name: FUN_00da92f0 */
+    virtual void trueConstant();                               /* derived name: FUN_00da9340 */
+    virtual void falseConstant();                              /* derived name: FUN_00da9390 */
+    virtual void varargs();                                    /* derived name: FUN_00da93e0 */
+    virtual void toNextRegister();                             /* derived name: FUN_00da9600 */
+    virtual void beginExp1();                                  /* derived name: Lua's exp1 */
+    virtual void endExp1();                                    /* derived name */
+    virtual void beginSubexpression();                         /* derived name: FUN_00da4fe0 */
+    virtual void beginUnary(int op);                           /* derived name: FUN_00da4ff0 */
+    virtual void endUnary(int op);                             /* derived name: FUN_00da5000 */
+    virtual void infix(int op);                                /* derived name: FUN_00da53f0 */
+    virtual void posfix(int op);                               /* derived name: FUN_00da56c0 */
+    virtual void endSubexpression();                           /* derived name: FUN_00da5b10 */
+    virtual void beginIndexed();                               /* derived name */
+    virtual void endIndexed();                                 /* derived name */
+    virtual void beginPrimary();                               /* derived name */
+    virtual void endPrimary();                                 /* derived name */
+    virtual void methodName(ScriptString016bb0c0 *name);       /* derived name */
+    virtual void beginAssignment(int variables);               /* derived name: FUN_00da5cb0 */
+    virtual void endAssignment(int variables);                 /* derived name: FUN_00da5ee0 */
+    virtual void beginTarget();                                /* derived name: FUN_00da6b50 */
+    virtual void endTarget();                                  /* derived name: FUN_00da6c10 */
+    virtual void beginValues();                                /* derived name: FUN_00da6eb0 */
+    virtual void endValues(int count);                         /* derived name: FUN_00da7010 */
+    virtual void beginStatement();                             /* derived name */
+    virtual void endStatement();                               /* derived name */
+    virtual void beginExpressionStatement();                   /* derived name */
+    virtual void endExpressionStatement();                     /* derived name */
+    virtual void callStatement();  /* derived name: the expression statement a call */
+    virtual void beginCondition(); /* derived name: FUN_00da7940 */
+    virtual void endCondition();   /* derived name: FUN_00da7a00 */
+    virtual void typedForVariable(ScriptString016bb0c0 *name,
+                                  ScriptString016bb0c0 *type); /* derived name */
+    virtual void typedListVariable(ScriptString016bb0c0 *name,
+                                   ScriptString016bb0c0 *type); /* derived name */
+    virtual void typedParameter(ScriptString016bb0c0 *name,
+                                ScriptString016bb0c0 *type); /* derived name */
+    virtual void typedLocalVariable(ScriptString016bb0c0 *name,
+                                    ScriptString016bb0c0 *type); /* derived name */
+    virtual void
+    beginStructure(ScriptString016bb0c0 *name);    /* derived name: Havok Script's hstructure */
+    virtual void proxyTable();                     /* derived name */
+    virtual void meta(ScriptString016bb0c0 *name); /* derived name */
+    virtual void member(ScriptString016bb0c0 *name, ScriptString016bb0c0 *type); /* derived name */
+    virtual void endStructure();                                                 /* derived name */
+    virtual void beginMake(ScriptString016bb0c0 *name); /* derived name: FUN_00db31d0 */
+    virtual void endMake();                             /* derived name: FUN_00db32f0 */
+    virtual void slot147();                             /* derived name; not traced */
+    virtual void slot148();                             /* derived name; not traced */
+
     HksState00dd1740 *state; /* +0x8 */
-    u8 unknown10[8];
+    void *saved; /* +0x10: given back to the state's global when it is destroyed (FUN_00da4250) */
     Lexer016bb0c0 *lexer; /* +0x18 */
     int structures;       /* +0x20 */
     u8 unknown24[0x10];
@@ -413,31 +607,34 @@ struct CodeGen016bb0c0 { /* derived name */
 
 /* derived names: the callees, not written */
 void FUN_00da3790(ScriptFunction016bb0c0 *fs); /* derived name: destroys a function's state */
-void FUN_00da47f0(CodeGen016bb0c0 *self);      /* derived name: ends the function on top */
-void FUN_00da3370(ScriptFunction016bb0c0 *fs, HksState00dd1740 *state, CodeGen016bb0c0 *self,
+void FUN_00da47f0(Object016bb0c0 *self);       /* derived name: ends the function on top */
+void FUN_00da3370(ScriptFunction016bb0c0 *fs, HksState00dd1740 *state, Object016bb0c0 *self,
                   Name016bb0c0 *name); /* derived name: makes a function's state */
-int FUN_00db1aa0(CodeGen016bb0c0 *self, u32 instruction, int line);        /* derived name: codes */
-void FUN_00da7fc0(CodeGen016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
-void FUN_00db01b0(CodeGen016bb0c0 *self, Expression016bb0c0 *e, int reg);  /* derived name */
-int FUN_00da9130(CodeGen016bb0c0 *self, const Constant016bb0c0 *constant); /* derived name */
-void FUN_00daa450(CodeGen016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
-void FUN_00da61c0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
+int FUN_00db1aa0(Object016bb0c0 *self, u32 instruction, int line); /* derived name: codes */
+void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e);    /* derived name */
+void FUN_00da77f0(Object016bb0c0 *self,
+                  Expression016bb0c0 *e); /* derived name: Lua's luaK_setoneret */
+void FUN_00db01b0(Object016bb0c0 *self, Expression016bb0c0 *e, int reg);  /* derived name */
+int FUN_00da9130(Object016bb0c0 *self, const Constant016bb0c0 *constant); /* derived name */
+void FUN_00daa450(Object016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
+void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped); /* derived name */
-void FUN_00da88a0(CodeGen016bb0c0 *self, Expression016bb0c0 *top,
-                  Expression016bb0c0 *popped);                              /* derived name */
-void FUN_00da7410(CodeGen016bb0c0 *self, int unknown, int count);           /* derived name */
-void FUN_00da9f90(CodeGen016bb0c0 *self, int base, u32 items, int toStore); /* derived name */
+void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
+                  Expression016bb0c0 *popped); /* derived name */
+int FUN_00da7410(
+    Object016bb0c0 *self, int unknown,
+    int count); /* derived name: returns the count of values beyond the variables (FUN_00da7010) */
+void FUN_00da9f90(Object016bb0c0 *self, int base, u32 items, int toStore); /* derived name */
 Name016bb0c0 *FUN_00dd0a60(NameTable016bb0c0 **names, HksState00dd1740 *state, const char *name,
                            size_t length); /* derived name */
-void FUN_00daba60(CodeGen016bb0c0 *self, Name016bb0c0 *name, int index, int type,
+void FUN_00daba60(Object016bb0c0 *self, Name016bb0c0 *name, int index, int type,
                   void *structure);           /* derived name: declares a local */
 int FUN_00db26b0(ScriptString016bb0c0 *name); /* derived name: the built-in type of a name */
-int FUN_00da8700(CodeGen016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
-int FUN_00daadc0(CodeGen016bb0c0 *self,
-                 Expression016bb0c0 *e); /* derived name: Lua's luaK_exp2RK */
-int FUN_00daaed0(CodeGen016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,
+int FUN_00da8700(Object016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
+int FUN_00daadc0(Object016bb0c0 *self, Expression016bb0c0 *e); /* derived name: Lua's luaK_exp2RK */
+int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,
                  const Expression016bb0c0 &value, TypeResult016bb0c0 *result); /* derived name */
-void FUN_00da9860(CodeGen016bb0c0 *self, Expression016bb0c0 *e);               /* derived name */
+void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e);                /* derived name */
 /* derived name: formats into a buffer (vsprintf: the size is not used) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 
@@ -455,7 +652,7 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 
 /* derived name: checks there is room for n more registers, the high mark
  * raised (an error reported at 200); returns the registers then in use */
-static inline u32 checkStack(CodeGen016bb0c0 *self, u32 n)
+static inline u32 checkStack(Object016bb0c0 *self, u32 n)
 {
     u32 needed = self->functions.top->freeRegister + n;
     if (needed > self->functions.top->maxStack) {
@@ -467,7 +664,7 @@ static inline u32 checkStack(CodeGen016bb0c0 *self, u32 n)
 }
 
 /* derived name: takes n more registers; returns the first of them */
-static inline u32 reserveRegisters(CodeGen016bb0c0 *self, u32 n)
+static inline u32 reserveRegisters(Object016bb0c0 *self, u32 n)
 {
     u32 needed = checkStack(self, n);
     self->functions.top->freeRegister = needed;
@@ -475,7 +672,7 @@ static inline u32 reserveRegisters(CodeGen016bb0c0 *self, u32 n)
 }
 
 /* derived name: gives back the register a temporary value is in */
-static inline void freeExpression(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
+static inline void freeExpression(Object016bb0c0 *self, Expression016bb0c0 *e)
 {
     if (e->kind == 13 && !(e->info & 0x100) && self->functions.top->activeCount <= (u32)e->info)
         --self->functions.top->freeRegister;
@@ -483,7 +680,7 @@ static inline void freeExpression(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
 
 /* derived name: puts an expression in the next free register (Lua's
  * luaK_exp2nextreg) */
-static inline void toNextRegister(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
+static inline void toNextRegister(Object016bb0c0 *self, Expression016bb0c0 *e)
 {
     FUN_00da7fc0(self, e);
     freeExpression(self, e);
@@ -492,13 +689,62 @@ static inline void toNextRegister(CodeGen016bb0c0 *self, Expression016bb0c0 *e)
 }
 
 /* derived name: codes an instruction at the reporter's line */
-static inline int code(CodeGen016bb0c0 *self, u32 instruction)
+static inline int code(Object016bb0c0 *self, u32 instruction)
 {
     return FUN_00db1aa0(self, instruction, self->lexer->line());
 }
 
+/* derived names: the jump-list code of leaf_00dacb80.cpp: a jump joined to a
+ * list (Lua's luaK_concat), jumps when an expression is true (luaK_goiftrue)
+ * and a jump on an expression's value (jumponcond) */
+void FUN_00dacb80(Object016bb0c0 *self, int *list, int jump);                 /* derived name */
+void FUN_00da7a60(Object016bb0c0 *self, Expression016bb0c0 *e);               /* derived name */
+int FUN_00db1f70(Object016bb0c0 *self, Expression016bb0c0 *e, int condition); /* derived name */
+void FUN_00dae7e0(
+    Object016bb0c0 *self); /* derived name: leaves the block on top (Lua's leaveblock) */
+/* derived names: puts an expression in a register (Lua's discharge2reg); a
+ * list of jumps patched, those that test a value sent to one target with
+ * the value's register, the others to the default target (patchlistaux);
+ * the instruction that decides the jump at pc, its first byte the A that
+ * invertjump flips (getjumpcontrol) */
+void FUN_00db1580(Object016bb0c0 *self, Expression016bb0c0 *e, int reg); /* derived name */
+void FUN_00db1710(Object016bb0c0 *self, int list, int target, int reg,
+                  int defaultTarget);           /* derived name */
+u8 *FUN_00db1e60(Object016bb0c0 *self, u32 pc); /* derived name */
+
+/* derived name: the target of the jump at pc, -1 at the end of a list
+ * (Lua's getjump) */
+static inline int jumpTarget(ScriptFunction016bb0c0 *fs, int pc)
+{
+    int offset = (int)((fs->code.at(pc) >> 8) & 0x1ffff) - 0xffff;
+    if (offset == -1)
+        return -1;
+    return pc + 1 + offset;
+}
+
+/* derived name: codes a jump with the pending jump list joined to it (Lua's
+ * luaK_jump) */
+static inline int codeJump(Object016bb0c0 *self)
+{
+    ScriptFunction016bb0c0 *fs = self->functions.top;
+    int pending = fs->pendingJumps;
+    fs->pendingJumps = -1;
+    int jump = code(self, 0x38fffe00);
+    FUN_00dacb80(self, &jump, pending);
+    return jump;
+}
+
+/* derived name: patches a jump list to the current pc, the pending list
+ * (Lua's luaK_patchtohere) */
+static inline void patchToHere(Object016bb0c0 *self, int list)
+{
+    ScriptFunction016bb0c0 *fs = self->functions.top;
+    fs->lastTarget = fs->code.count;
+    FUN_00dacb80(self, &self->functions.top->pendingJumps, list);
+}
+
 /* derived name: codes an instruction of A and a wide argument */
-static inline int codeABx(CodeGen016bb0c0 *self, int op, int a, int bx)
+static inline int codeABx(Object016bb0c0 *self, int op, int a, int bx)
 {
     return code(self, SCRIPT_ABX(op, a, bx));
 }
@@ -507,8 +753,8 @@ static inline int codeABx(CodeGen016bb0c0 *self, int op, int a, int bx)
  * (Lua's luaK_numberK and luaK_stringK, defined once in leaf_00daf320.cpp:
  * the link inlines them, after each caller's unit has marked its own calls
  * tail calls, as 0xda87e0's `jmp` to FUN_00da88a0 shows) */
-int numberConstant(CodeGen016bb0c0 *self, float number);
-int stringConstant(CodeGen016bb0c0 *self, void *string);
+int numberConstant(Object016bb0c0 *self, float number);
+int stringConstant(Object016bb0c0 *self, void *string);
 
 /* derived name: the local variable of an active index */
 static inline LocalVariable016bb0c0 &localVariable(ScriptFunction016bb0c0 *fs, u32 i)
@@ -518,7 +764,7 @@ static inline LocalVariable016bb0c0 &localVariable(ScriptFunction016bb0c0 *fs, u
 
 /* derived name: makes n declared locals active from the current pc (Lua's
  * adjustlocalvars) */
-static inline void activateLocals(CodeGen016bb0c0 *self, u32 n)
+static inline void activateLocals(Object016bb0c0 *self, u32 n)
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     int pc = fs->code.count;
@@ -528,14 +774,14 @@ static inline void activateLocals(CodeGen016bb0c0 *self, u32 n)
 }
 
 /* derived name: begins a block (Lua's enterblock) */
-static inline void enterBlock(CodeGen016bb0c0 *self, int breakable)
+static inline void enterBlock(Object016bb0c0 *self, int breakable)
 {
     *self->functions.top->scopes.push() =
         BlockScope016bb0c0(breakable, self->functions.top->activeCount);
 }
 
 /* derived name: declares a local of a name given with its length */
-static inline void declareLocal(CodeGen016bb0c0 *self, const char *name, size_t length, int index,
+static inline void declareLocal(Object016bb0c0 *self, const char *name, size_t length, int index,
                                 int type)
 {
     FUN_00daba60(self, FUN_00dd0a60(&self->state->allocator->names, self->state, name, length),
@@ -544,7 +790,7 @@ static inline void declareLocal(CodeGen016bb0c0 *self, const char *name, size_t 
 
 /* derived name: reports a count over its limit (Lua's luaY_checklimit and
  * errorlimit) */
-static inline void checkLimit(CodeGen016bb0c0 *self, u32 value, u32 limit, const char *what)
+static inline void checkLimit(Object016bb0c0 *self, u32 value, u32 limit, const char *what)
 {
     if (value > limit) {
         char message[0x100];

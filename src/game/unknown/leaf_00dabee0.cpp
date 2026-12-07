@@ -4,7 +4,7 @@
 /* derived names: slot 54 of the vtable at 0x16bb0c0 (its pointer at 0x16bb280):
  * the end of a parameter list (Lua's parlist): the parameters made
  * active, their count less an "arg" parameter, their registers taken */
-void FUN_00dabee0(CodeGen016bb0c0 *self) /* derived name */
+void FUN_00dabee0(Object016bb0c0 *self) /* derived name */
 {
     activateLocals(self, self->functions.top->parameterCount);
     self->functions.top->parameterCount =

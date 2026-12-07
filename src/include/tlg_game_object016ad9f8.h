@@ -17,7 +17,8 @@ class Object016ad9f8 : public Object00774560 /* derived name */
   public:
     Object016ad9f8(const Name &name); /* FUN_0079c900 */
     virtual ~Object016ad9f8();
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_0079d4a0 */
+    virtual void slot14(Pose0077bac0 *pose);       /* FUN_0079d4a0 */
+    virtual void slot17(Context0079c700 *context); /* FUN_0079d640 */
 
   private:
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
