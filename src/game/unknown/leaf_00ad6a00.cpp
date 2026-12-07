@@ -4,16 +4,10 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_counted007262a0.h"
 
-void FUN_00c57220(Object016b9108 *object); /* derived name; not traced */
-
+/* the key function (tlg_game_object016b3a88.h): emptied, then the members */
 Object016b3a88::~Object016b3a88()
 {
-    FUN_00ad6b20();
-    const int count = unknown238.size();
-    for (int i = 0; i < count; ++i)
-        if (unknown238[i].get())
-            FUN_00c57220(unknown238[i].get());
-    unknown238.clear(0);
+    emptyEntries();
 }
 
 extern const Type00503fb0 *D_581cb60; /* derived name: the entries' flagged type */

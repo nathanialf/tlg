@@ -55,11 +55,11 @@ struct Thresholds00a285e0 { /* derived name */
     int pulseDefeats; /* +0x40, derived name */
 };
 
-struct Member05938c40_f68; /* derived name */
+struct Trophies00cb5f90; /* derived name */
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0xf68];
-    Member05938c40_f68 *unknownf68;
+    Trophies00cb5f90 *unknownf68;
 };
 
 extern Object057c9390 *D_57c9390;
@@ -69,7 +69,7 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 Thresholds00a285e0 *FUN_00a285e0();                                         /* derived name */
-void FUN_00cb5f90(Member05938c40_f68 *member, const char *name);            /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name);              /* derived name */
 void FUN_00a1cd10(const char *name, int progress);                          /* derived name */
 void FUN_00a26130(Member057c9390_108 *member);                              /* derived name */
 

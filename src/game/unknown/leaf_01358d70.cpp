@@ -8,13 +8,16 @@
  * with leaf_00ebf3f0.cpp, leaf_00cb65f0.cpp and leaf_0134f620.cpp (the
  * plain arrays' release, the root's destructor and the reference array's
  * are calls single-unit). */
-// NONMATCHING: in the probe module both 2158 bytes and every instruction the base's but four and the paddings after them (listings aligned by hand; match_check counts 43/533 by position): the works' array's clear() at 0x1358e31 keeps the owner lookup's null arm (`movzx ecx, byte [rsi-0x10]; xor edi, edi; cmp ecx, 0xa; jne`: the open split of tlg_game_block.h's reallocateBlock, round 324E) where the build folds it; the reference array's clear() in the same function (0x135905c) is folded in both
+// NONMATCHING: in the probe module 2174 bytes against 2158, the difference the padding below; the works'
+// array emptied with clearOwned now gives the base's owner lookup at 0x1358e31 and every instruction to 0x13593a8
+// is equal. Left: the nested loop over the arrays at +0x58 (0x13593a8 to 0x1359403) takes the counter in r15d and
+// the cursor in r12 where the base has r12d and r15, and pads its inner loop's head with one more nop (the 16 bytes).
 Object016cb108::~Object016cb108()
 {
     const int works = array170.size();
     for (int i = 0; i < works; ++i)
         delete array170[i];
-    array170.clear();
+    array170.clearOwned();
 
     const int references = arrayc0.size();
     for (int i = 0; i < references; ++i)

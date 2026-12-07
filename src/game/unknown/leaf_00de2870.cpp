@@ -8,12 +8,15 @@
  * userdata with room for them; the next match's captures (or the whole
  * match) pushed and the position moved past it (one past an empty match),
  * nil when there is none */
-// NONMATCHING: 118/175 single-unit (149 aligned); every block the base's. Left: the base
-// reads the match's start and end once at the join (in registers across the
-// whole-match push, reloaded after the capture loop), as GVN forwards them
-// when FUN_00dc2730 is known not to capture them (its body in the module:
-// FunctionAttrs nocapture, BasicAA then clears the push's call); its body
-// (0x4dd bytes, a jump-table matcher) is not written. Model-derived, not compiled.
+// NONMATCHING: 118/175 single-unit and in a module with FUN_00dc2730's body (149 aligned);
+// every block the base's. Left: the base reads the match's start and end once (after the
+// capture loop, before the whole-match push) and keeps them in registers to the join. In
+// the module the matcher's start and end are nocapture (FunctionAttrs, measured in the
+// link stage's IR), so the push no longer clobbers them, but the join's loads are not
+// PRE'd: they are unavailable on the capture branch's three exits (count not positive,
+// after the stack grows, the loop's end) and GVN's load PRE takes one. The base's
+// capture branch reaches the join through one block (0xde29fb): what makes it one is
+// the next lead.
 int FUN_00de2870(lua_State *s) /* derived name */
 {
     size_t length = 0;

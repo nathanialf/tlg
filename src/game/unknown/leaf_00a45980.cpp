@@ -39,7 +39,10 @@ struct Object05827b50 { /* derived name */
 extern Object05938c40 *D_5938c40;
 extern Object05827b50 *D_5827b50;
 
-// NONMATCHING: the strings' growth looks the old block's owner up with a null default (`movzx ecx, byte [rsi-0x10]; mov edi, 0; cmp ecx, 0xa; jne`, the open split of tlg_game_block.h's reallocateOwnedBlock), the build folds the null arm; and the two counters are zeroed in the other order before the character loop.
+// The strings appended through pushOwned(): their growth looks the old block's owner up with a
+// null default (`movzx ecx, byte [rsi-0x10]; mov edi, 0; cmp ecx, 0xa; jne`). The character
+// index is declared before the length: the base zeroes it first (`xor edx, edx; xor ecx, ecx`
+// at 0xa459fd), the loop's phis in reverse declaration order (cookbook 17941).
 int FUN_00a45980(lua_State *state) /* derived name */
 {
     const char *path = state->base < state->top ? FUN_00db6b20(state, state->base, 0) : 0;
@@ -48,8 +51,9 @@ int FUN_00a45980(lua_State *state) /* derived name */
     list->text = static_cast<char *>(D_5938c40->files->slot2(path, &list->size));
     if (list->text) {
         list->cursor = list->text;
+        unsigned i = 0;
         int length = 0;
-        for (unsigned i = 0; i < list->size; ++i) {
+        for (; i < list->size; ++i) {
             unsigned char c = list->cursor[i];
             if (c == '\n')
                 continue;
@@ -73,7 +77,7 @@ int FUN_00a45980(lua_State *state) /* derived name */
                     ++start;
                 if (start != 0)
                     strcpy(line, line + start);
-                list->strings.push(line);
+                list->strings.pushOwned(line);
                 list->cursor = 0;
             }
         }

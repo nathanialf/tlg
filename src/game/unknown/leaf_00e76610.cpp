@@ -12,15 +12,13 @@
  * leaf_00e9a930.cpp's) and pushed as a new table of their names (the
  * strings, from 1); nil is pushed for any other count or a name of no type.
  * Returns 1. */
-// NONMATCHING: 535 bytes for 644, 27/171 single-unit (round 1263B, 2 compiles; the list's data read
-// once before the loop, as the base's `mov rsi, [rbp-0x60]` at 0xe76719). Left: (1) the list's
-// constructor (its heap from the thread's record, 0xe766c8) and destructor (0xe76827) are calls
-// single-unit, inlined in the base. Round 1267B, a mini with currentHeapIndex's home
-// (leaf_0139e0d0.cpp) and func_00503fb0.cpp: 26/171, 567 bytes: the heap index is read inline
-// there (a TLS access) but the destructor (the base's free path, 0xe76827 to 0xe76889, its tail
-// after the return) stays a call; (2) the base keeps
-// the counter 32-bit with a `movsxd` per element and the count in a stack int (`cmp [rbp-0x64],
-// r15d`), the build widens the counter to 64 bits.
+// NONMATCHING: 54/171, 604 bytes for 644, in a mini with leaf_00cb8240.cpp (the list's filler:
+// the list nocapture there), leaf_0139e0d0.cpp (currentHeapIndex), leaf_00ebf3f0.cpp and
+// func_00503fb0.cpp (round 1289B). The loop is the base's: an unsigned counter with at(int) and
+// pushInteger gives `lea r15d, [rcx+1]; movsxd` and the count in a stack int, the list's data read
+// once before it. Left: the list's destructor (its free path) sits on the return path here, chosen
+// by a flag (`mov r12b, 1` ... `test r12b, r12b`); the base frees after the guard's test, the path
+// once at the function's tail (0xe76823 to 0xe76889). Single-unit 23/171, 533 bytes.
 int FUN_00e76610(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -31,10 +29,9 @@ int FUN_00e76610(lua_State *state) /* derived name */
             FUN_00cb8240(reinterpret_cast<Registry00cb8240 *>(type), &objects);
             const unsigned size = objects.size();
             FUN_00d91880(state, size, size);
-            Object016b9108 *const *items = objects.begin();
-            for (int i = 0; i < size; ++i) {
+            for (unsigned i = 0; i < size; ++i) {
                 pushInteger(state, i + 1);
-                pushString(state, items[i]->name.string());
+                pushString(state, objects.at(i)->name.string());
                 setTable(state);
             }
             return 1;

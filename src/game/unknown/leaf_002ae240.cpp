@@ -22,12 +22,11 @@ class Handler016a7e60 /* derived name */
 /* derived name: empties the object's arrays: the int at +0x288 cleared,
  * the Names emptied (clear(0), a call) and the entries emptied and their
  * block given back (clear(), in line) */
-// NONMATCHING: 62/91 single-file, 359 bytes against 370 (round 803E): the base keeps the
-// reallocation's owner lookup with its null arm (`movzx ecx, byte [rsi-0x10]; xor edi, edi; cmp
-// ecx, 0xa; jne`), the open split of docs/NOTES.md round 334C; everything before it is equal.
+/* The entries' block goes through the owner its header names (`movzx ecx, byte [rsi-0x10]; xor
+ * edi, edi; cmp ecx, 0xa; jne`: clearOwned). */
 void Handler016a7e60::FUN_002ae240(void *, Object016a7ea8 *object)
 {
     object->flags288 = 0;
     object->names250.clear(0);
-    object->entries268.clear();
+    object->entries268.clearOwned();
 }

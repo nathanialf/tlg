@@ -8,11 +8,10 @@
  * given (tlg_game_element013af390.h). The object is not read. */
 struct Object013af280; /* derived name */
 
-// NONMATCHING: 18/80: the base looks the block's owner up with a null default (`xor edi, edi;
-// cmp edx, 0xa; jne`, the split of reallocateOwnedBlock in tlg_game_block.h) and copies each
-// element word by word (ten 32-bit moves), where the copy here is one 32-byte and one 8-byte move
+/* assignOwned gives the base's owner lookup with its null arm (0x13af2cc) and the element's own copy
+ * constructor the word-by-word loop */
 void FUN_013af280(Object013af280 *, Array05943280<Element013af390> *array,
                   const Array05943280<Element013af390> *other) /* derived name */
 {
-    *array = *other;
+    array->assignOwned(*other);
 }

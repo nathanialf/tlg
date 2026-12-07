@@ -36,13 +36,15 @@ struct Target0069d410 { /* derived name */
     int unknown194; /* +0x194 */
 };
 
+class Node00c56950; /* derived name: leaf_00c56950.cpp */
+
 struct Arg0069d410 { /* derived name */
     u8 unknown0[8];
     Target0069d410 *unknown8; /* +0x8 */
-    void *unknown10;          /* +0x10 */
+    Node00c56950 *unknown10;  /* +0x10 */
 };
 
-void FUN_00c56950(void *record);          /* derived name */
+int FUN_00c56950(Node00c56950 *node);     /* derived name */
 void FUN_00d501d0(Target0069d410 *, int); /* derived name */
 
 /* the 0x50-byte object (its vtable's row in config/vtables.derived.base.txt
@@ -71,7 +73,7 @@ Object013606c0::~Object013606c0() {}
 void FUN_0069cb70(Object013606c0 *task) /* derived name */
 {
     task->callback = std::function<void(Arg0069d410 &)>([](Arg0069d410 &arg) {
-        void *record = arg.unknown10;
+        Node00c56950 *record = arg.unknown10;
         Lock0069d410 *lock = D_5938c40->unknown108;
         if (scePthreadSelf() != lock->owner)
             FUN_01331c10(&lock->readers);

@@ -307,12 +307,9 @@ void FUN_00f3bc70(Ref00503fb0<Node011f7800> *target, Object016beeb0 *owner,
  * entries and the elements; then the counters, and the frame at +0x680 made
  * the identity. The class's key function: this file emits its vtable and its
  * destructors (FUN_013d1d50, FUN_013d1d60, FUN_013d2440). */
-// NONMATCHING: FUN_00f3dc40, 175/220: all but the emptying of the elements
-// at +0x130, where the base looks the block's owner up with a null default
-// (`movzx eax, byte [rsi-0x10]; xor edi, edi; cmp eax, 0xa; jne` at
-// 0xf3df8b) and the five emptyings before it do not: the kept null arm of
-// tlg_game_block.h's reallocateOwnedBlock, open. Equal with that lookup in
-// this array's clear() (compiled as a diagnostic, not kept).
+/* The elements at +0x130 are emptied through the owner their block's header
+ * names (`movzx eax, byte [rsi-0x10]; xor edi, edi; cmp eax, 0xa; jne` at
+ * 0xf3df8b), the five emptyings before them through the array's own. */
 void Object016bf260::clear()
 {
     for (int i = 0; i < 4; ++i) {
@@ -324,7 +321,7 @@ void Object016bf260::clear()
         arrays3f8[i].clear();
     }
     entries118.clear();
-    elements130.clear();
+    elements130.clearOwned();
     unknown2a0 = 1;
     unknown148 = 0;
     unknown2a4 = 0.0f;

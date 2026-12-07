@@ -26,6 +26,13 @@ class Object016aff88 : public Object016b9108 /* derived name */
     Object016aff88(const Name &name); /* 0x8b5220, its row named after it (D15) */
     virtual ~Object016aff88();
 
+    /* the object held at +0x70, as a reference of its own (FUN_008bfc30
+     * raises it, reads the name at +0x2c and drops it) */
+    Ref00503fb0<Object016b9108> held() const /* derived name */
+    {
+        return held70;
+    }
+
   private:
     /* slot 8, called first by the destructor with the object (0x8b54f8;
      * leaf_008b6370.cpp): the objects at +0xa8 handed to FUN_00c57220 and

@@ -296,9 +296,9 @@ const char *FUN_00ebeda0(Object00ebeda0 *self, const char *name, int index) /* d
     return info.name;
 }
 
-/* derived name: the index of an entry of a handle by its name (not
- * written); negative when there is none */
-int FUN_00efc7a0(int handle, const char *name, int unknown2); /* derived name */
+/* derived name: the index of an entry of a handle by its name
+ * (leaf_00efa740.cpp); negative when there is none */
+int FUN_00efc7a0(u32 id, const char *name, u32 *resource); /* derived name */
 
 /* derived name: slot 25 of the vtable at 0x16be9a8 (Object00eb3c90's) */
 struct Object00ebe480; /* derived name */
@@ -306,6 +306,9 @@ struct Object00ebe480; /* derived name */
 /* derived names: the +0x10 of the entry of a key of the sound a name names
  * (FUN_00efc7a0's index, FUN_00efc9f0's record), 0 when there is no such
  * sound, it has no handle or no such entry */
+// NONMATCHING: 158/159 in a mini with func_00503fb0.cpp and leaf_00efa740.cpp, 582 bytes as the
+// base: FUN_00ebeda0's residual (the bound entry's path jumps past the entry's null test, `jmp`
+// 0x1e5 where the base's goes to 0xebe65d)
 u64 FUN_00ebe480(Object00ebe480 *self, const char *name, const char *key) /* derived name */
 {
     Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);

@@ -32,9 +32,10 @@ struct Owner0045f700 { /* derived name */
     Array05943280<Entry004620a0> entries; /* +0x1820 */
 };
 
-// NONMATCHING: 444 bytes vs 487: the base's growth looks the block's owner up with a null default
-// (`movzx edx, byte [rsi-0x10]; cmp edx, 0xa`, the reallocateOwnedBlock split, round 981B), the live
-// values spilled in each arm; with that lookup (a probe of grow()) 508 bytes, registers differ
+// NONMATCHING: 35/139, 508 bytes vs 487 (round 1274C): the append is pushOwned(), its growth looking
+// the block's owner up with the base's null default (`movzx edx, byte [rsi-0x10]; cmp edx, 0xa`);
+// left is register choice from the entry's name raise on (the base `mov rbx, rdi; xor edi, edi`,
+// the build `xor r15d, r15d`) and the live values spilled in each arm of the growth
 /* FUN_0045f700: an entry of the kind, the name and the two points made
  * and appended to the object's entries */
 void FUN_0045f700(Owner0045f700 *owner, int kind, const Name &name, const Float4A &a,
@@ -45,5 +46,5 @@ void FUN_0045f700(Owner0045f700 *owner, int kind, const Name &name, const Float4
     entry.name = name;
     entry.unknown10 = a;
     entry.unknown20 = b;
-    owner->entries.push(entry);
+    owner->entries.pushOwned(entry);
 }

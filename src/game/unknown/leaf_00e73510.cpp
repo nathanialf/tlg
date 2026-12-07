@@ -104,11 +104,12 @@ int FUN_00e73670(lua_State *state)
  * the object's name is pushed (nil for none), or for an array of them a
  * table of their names under 1 to the count; nil for anything else.
  * Returns 1. */
-// NONMATCHING: 576 bytes for 600 (round 1256B, 2 compiles): every block is the base's; the array's
-// loop differs: the base keeps the counter in 32 bits (`lea r12d, [rcx+1]; movsxd rdx, ecx`), shares
-// r12 between it and the result flag and hoists the name table's address into r13 (the guard's
-// rbx reloaded after the loop, 0xe73969); the build widens the counter to 64 bits (IndVarSimplify)
-// and takes the table's address in each pass. Lead: what keeps the counter from being widened.
+// NONMATCHING: 50/153, 576 bytes for 600 (round 1289B, 1 compile): the counter is the base's now (an
+// unsigned counter, the element by at(int) and the key by pushInteger: `lea r12d, [rcx+1]; movsxd rdx,
+// ecx; vcvtsi2ss xmm0, xmm0, r12d` and `jb`, as round 1286B measured for FUN_00e73d90). Left: the base
+// gives the counter and the result flag one register (r12) and hoists the name table's address into
+// r13 before the loop (0xe738c1), the guard's rbx reloaded after it (0xe73969); here the flag shares
+// rbx with the name's string and the table's address is taken in each pass.
 int FUN_00e737d0(lua_State *state)
 {
     if (argumentCount(state) == 1) {
@@ -124,9 +125,9 @@ int FUN_00e737d0(lua_State *state)
                     const Array05943280<Object016b9108 *> *objects =
                         static_cast<const Array05943280<Object016b9108 *> *>(value);
                     FUN_00d91880(state, objects->size(), objects->size());
-                    for (int i = 0; i < objects->size(); ++i) {
-                        pushNumber(state, i + 1);
-                        pushString(state, objects->begin()[i]->name.string());
+                    for (unsigned i = 0; i < objects->size(); ++i) {
+                        pushInteger(state, i + 1);
+                        pushString(state, objects->at(i)->name.string());
                         setTable(state);
                     }
                 }

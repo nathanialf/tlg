@@ -12,14 +12,14 @@ struct Object05938c40 { /* derived name */
     float unknown19c; /* +0x19c */
 };
 
-struct List0581c720;  /* derived name */
-struct Entry0082fbe0; /* derived name: the callback's object */
+struct List0581c720;   /* derived name */
+struct Object0082fbe0; /* derived name: the callback's object */
 
 extern Object05938c40 *D_5938c40;
 extern List0581c720 *D_581c720;
 
-int FUN_0082fbe0(Entry0082fbe0 *entry, const float *value); /* derived name */
-void FUN_00cb8490(List0581c720 *list, int (*callback)(Entry0082fbe0 *entry, const float *value),
+int FUN_0082fbe0(Object0082fbe0 *entry, const float *value); /* derived name */
+void FUN_00cb8490(List0581c720 *list, int (*callback)(Object0082fbe0 *entry, const float *value),
                   const float *value); /* derived name */
 
 // NONMATCHING: frame layout: the value whose address is passed sits at [rbp-0x28] in the base, a

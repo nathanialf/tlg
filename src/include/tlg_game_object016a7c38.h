@@ -20,23 +20,34 @@ class Object016a7c38 : public Object01343880 /* derived name */
     Object016a7c38(const Name &name); /* FUN_002a2460, its row named after it (D15) */
     virtual ~Object016a7c38();
 
-  private:
+    /* the base's int at +0x30: FUN_00314a60 goes on only when it is 1 */
+    int state() const /* derived name */
+    {
+        return unknown30;
+    }
+
     Name name34; /* +0x34: released by the destructor (`mov eax, [rbx+0x34]; shl 5`) */
     /* +0x38: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
+     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped); FUN_00314a60
+     * sets it to a node */
     Ref00503fb0<Object016b9108> held38;
-    Name name40; /* +0x40: released by the destructor (`mov eax, [rbx+0x40]; shl 5`) */
-    Name name44; /* +0x44: released by the destructor (`mov eax, [rbx+0x44]; shl 5`) */
+    /* +0x40 and +0x44: released by the destructor (`mov eax, [rbx+0x40]; shl
+     * 5`); FUN_00314a60 assigns them its two names */
+    Name name40;
+    Name name44;
     u8 unknown48[0x18];
     Name name60; /* +0x60: released by the destructor (`mov eax, [rbx+0x60]; shl 5`) */
     u8 unknown64[0x4];
     /* +0x68: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held68;
-    u8 unknown70[0x8];
+    float unknown70; /* +0x70: the number FUN_00314a60 is given */
+    u8 unknown74[0x4];
     /* +0x78: an owned block, released by the destructor (`mov rax, [rbx+0x78]; ... cmp ecx, 0xa`) */
     OwnedBlock05943280 block78;
-    u8 unknown80[0x80];
+    u8 unknown80[0x54];
+    int unknownd4; /* +0xd4: cleared by FUN_00314a60 */
+    u8 unknownd8[0x28];
     /* +0x100: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held100;

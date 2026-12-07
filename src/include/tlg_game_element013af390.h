@@ -17,6 +17,16 @@ struct Element013af390 { /* derived name */
     {
     }
 
+    /* copied word by word, the copy a constructor of its own (FUN_013af280's
+     * loop: ten `mov edi, [rax+rdx+n]; mov [rsi+rdx+n], edi` pairs) */
+    Element013af390(const Element013af390 &other)
+        : unknown0(other.unknown0), unknown4(other.unknown4), unknown8(other.unknown8),
+          unknownc(other.unknownc), unknown10(other.unknown10), unknown14(other.unknown14),
+          unknown18(other.unknown18), unknown1c(other.unknown1c), unknown20(other.unknown20),
+          unknown24(other.unknown24)
+    {
+    }
+
     u32 unknown0;
     u32 unknown4;
     u32 unknown8;

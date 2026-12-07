@@ -83,19 +83,20 @@ void Object016b6bc8::FUN_00b739c0(const Name &name)
     D_58354b4.unlock();
 }
 
-// NONMATCHING: module (with func_00c14bc0.cpp and leaf_00b746b0.cpp) 178 instructions for 183: push's growth,
-// called at stage 1 and inlined at the link as the base's, looks the block's owner up without the tag test
-// (the base: `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne` at 0xb73ceb, tlg_game_block.h's
-// open split of reallocateOwnedBlock), and the registers differ around it (the base keeps the array's
-// address in r12, the name's pointer spilled after the first reference's release). The value
-// initialization (the vptr's slot cleared), the name's assignment with its compare folded against the
-// cleared index, both references and the request are the base's (round 969B).
+// NONMATCHING: module (with func_00c14bc0.cpp and leaf_00b746b0.cpp) 183 instructions for 183, 732 bytes
+// against 714 (round 1284D): with the append through pushOwned the growth's owner lookup is the base's
+// (`movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne`, then slot 5). Left: register assignment
+// only: the base keeps the name in r14, the object in r13 and its count's address in rbx, the build the
+// name in rbx, the object in r14 and the count's address in r13, and spills the name to [rbp-0x40] on both
+// paths of the first reference where the base spills it once after the release. The value initialization
+// (the vptr's slot cleared), the name's assignment with its compare folded against the cleared index, both
+// references and the request are the base's (round 969B).
 Object016d0130 *Object016b6bc8::FUN_00b73b40(const Name &name)
 {
     Object016d0130 *subtitle = new Object016d0130();
     subtitle->name = name;
     FUN_00b746b0(Ref00503fb0<Object0139d500>(subtitle));
-    array88.push(Ref00503fb0<Object016d0130>(subtitle));
+    array88.pushOwned(Ref00503fb0<Object016d0130>(subtitle));
     subtitle->unknown10 = request(name, FUN_00b74cf0, subtitle);
     return subtitle;
 }

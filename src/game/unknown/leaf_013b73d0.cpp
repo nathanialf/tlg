@@ -14,14 +14,13 @@ struct Object013b73d0 : Object016b9108 { /* derived name */
  * append in line: its only call) when bit 0 of its flags at +0x24 is set
  * and bit 1 of those at +0x238 is not; returns 1. Its callers are not
  * traced. */
-// NONMATCHING: 36/96 in the whole module (round 617C): the append's growth looks the block's
-// owner up through the header's tag with a null default (`movzx edx, byte [rsi-0x10]; xor edi,
-// edi; cmp edx, 0xa; jne`) where this build reads the owner at once (tlg_game_block.h's
-// reallocateBlock against reallocateOwnedBlock: the open split); the rest of the shape is the base's.
+// module-only (round 1274C): equal in a mini with func_00c14bc0.cpp (raiseReference, which the
+// link inlines): the append is pushOwned(), its growth looking the block's owner up through the
+// header's tag with a null default (`movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne`)
 int FUN_013b73d0(Object013b73d0 *object,
                  Array05943280<Ref00503fb0<Object013b73d0>> *objects) /* derived name */
 {
     if ((object->flags24 & 1) && !(object->flags238 & 2))
-        objects->push(Ref00503fb0<Object013b73d0>(object));
+        objects->pushOwned(Ref00503fb0<Object013b73d0>(object));
     return 1;
 }

@@ -7,11 +7,8 @@
  * FUN_00c1b7f0 runs as a tail call. FUN_00f71ba0, slot 1, is the deleting one.
  * The destructor is the class's key function, so this file emits the
  * vtable. */
-// NONMATCHING: the complete destructor (1889 bytes, as the base): the array's emptying in the loop reallocates
-// through an owner looked up from the block's tag with a null default (`mov edi, 0; cmp eax, 0xa; jne`), where
-// reallocateBlock() indexes the table directly. With the lookup written in reallocateBlock() the function is equal
-// (464 instructions), but 143 claimed rows (the appends, clear() and constructors over counted references) lose the
-// direct form. The deleting destructor is equal and claimed
+/* The array at +0x690 is emptied through the owner its block's header names
+ * (`mov edi, 0; cmp eax, 0xa; jne`: clearOwned). */
 Object016bfba8::~Object016bfba8()
 {
     if (registry)
@@ -34,7 +31,7 @@ Object016bfba8::~Object016bfba8()
          * read before it). */
         for (Holder00f71430 *holder : array690) {
             delete holder;
-            array690.clear();
+            array690.clearOwned();
         }
         active234 = 0;
     }

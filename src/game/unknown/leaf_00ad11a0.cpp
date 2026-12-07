@@ -430,7 +430,7 @@ struct Thresholds00a285e0 { /* derived name */
     int tricoDefeats; /* +0x44, derived name */
 };
 
-struct Member05938c40_f68; /* derived name */
+struct Trophies00cb5f90; /* derived name */
 
 /* the script VM's thread the game's functions run on: its state at +0x8
  * (FUN_00ad4580) */
@@ -483,16 +483,16 @@ struct Object05938c40 { /* derived name */
     u8 unknown48[0xc0];
     World00ad2770 *world; /* +0x108 */
     u8 unknown110[0xe58];
-    Member05938c40_f68 *unknownf68; /* +0xf68 */
+    Trophies00cb5f90 *unknownf68; /* +0xf68 */
 };
 
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
-Thresholds00a285e0 *FUN_00a285e0();                              /* derived name */
-void FUN_00cb5f90(Member05938c40_f68 *member, const char *name); /* derived name */
-void FUN_00a1cd10(const char *name, int progress);               /* derived name */
-void FUN_00a26130(Member057c9390_108 *member);                   /* derived name */
+Thresholds00a285e0 *FUN_00a285e0();                            /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name); /* derived name */
+void FUN_00a1cd10(const char *name, int progress);             /* derived name */
+void FUN_00a26130(Member057c9390_108 *member);                 /* derived name */
 
 void FUN_00ad2cf0(MarkerEvent00ad3090 *) /* derived name */
 {

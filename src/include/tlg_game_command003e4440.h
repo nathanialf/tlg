@@ -87,6 +87,7 @@ void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector); /* derived n
 void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);     /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);    /* derived name */
 void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);      /* derived name */
+void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name);      /* derived name */
 
 /* derived names: the names of an enumeration's values as FUN_00c8c570 reads
  * them: slot 6 the value of a name (the tables of tlg_game_name.h hold
@@ -127,6 +128,17 @@ class Command003e4440 : public Counted00c14bc0 /* derived name */
     int unknown10;     /* +0x10 */
 };
 
+/* derived names: the commands of the holder below: counted references,
+ * appended by add() (FUN_003e4440), which takes its reference by value:
+ * each maker passes a temporary it destroys after the call (`lea rsi,
+ * [rbp-0xc8]` at 0x3e14b7, the release after it reading the count at the
+ * command, `cmp dword [r14+8], 0xdeadc0de` at 0x3e14c6) */
+class Commands003e4440 : public Array05943280<Ref00503fb0<Command003e4440>> /* derived name */
+{
+  public:
+    void add(Ref00503fb0<Command003e4440> command); /* derived name */
+};
+
 /* derived names: the object a command is appended to, of the type the
  * pointer at 0x5829020 holds: its commands at +0x450; two pairs of lists of
  * names at +0x248 to +0x290, the animation states and their user data
@@ -141,7 +153,7 @@ class Holder003e4440 : public Object016b9108 /* derived name */
     Array05943280<Name> animUserData278; /* +0x278 */
     Array05943280<Name> animUserData290; /* +0x290 */
     u8 unknown2a8[0x1a8];
-    Array05943280<Ref00503fb0<Command003e4440>> commands; /* +0x450 */
+    Commands003e4440 commands; /* +0x450 */
 };
 
 /* derived names: the object the pointer at 0x5938c40 holds, as the makers
@@ -200,5 +212,170 @@ class Object016a8fb8 : public Command003e4440 /* derived name */
     Float4A unknown30; /* +0x30 */
     float unknown40;   /* +0x40 */
 };
+
+/* the class of the vtable at 0x16a9048 (FUN_003e2210, "Ai2DrawSphere",
+ * makes it): a vector and a float, cleared by the constructor (`mov dword
+ * [r14+0x30], 0` at 0x3e2322) */
+class Object016a9048 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a9048() : unknown30(0.0f) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+};
+
+/* the class of the vtable at 0x16a9078 (FUN_003e24c0, "Ai2DrawCircle"): a
+ * vector, a float and an int, the two cleared (`mov qword [r14+0x30], 0` at
+ * 0x3e25d2) */
+class Object016a9078 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a9078() : unknown30(0.0f), unknown34(0) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+    int unknown34;     /* +0x34 */
+};
+
+/* the class of the vtable at 0x16a90a8 (FUN_003e27d0, "Ai2DrawFan"): two
+ * vectors, two floats and an int, the last three cleared (0x3e28e2) */
+class Object016a90a8 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a90a8() : unknown40(0.0f), unknown44(0.0f), unknown48(0) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    float unknown40;   /* +0x40 */
+    float unknown44;   /* +0x44 */
+    int unknown48;     /* +0x48 */
+};
+
+/* the class of the vtable at 0x16a90d8 (FUN_003e2b80, "Ai2DrawArc"): a
+ * vector, a rotation and three floats, the floats cleared (0x3e2c92;
+ * the base merges the clears of +0x54 and +0x58, this build +0x50 and
+ * +0x54) */
+class Object016a90d8 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a90d8() : unknown50(0.0f), unknown54(0.0f), unknown58(0.0f) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    u8 unknown30[0x10];
+    Float4A rotation40; /* +0x40: from the z axis to the second argument's vector */
+    float unknown50;    /* +0x50 */
+    float unknown54;    /* +0x54 */
+    float unknown58;    /* +0x58 */
+};
+
+/* the classes of the vtables at 0x16a9108 and 0x16a9138 (FUN_003e2f70,
+ * "Ai2DrawEye", and FUN_003e3270, "Ai2DrawSandglass"): a vector and two
+ * floats, cleared (`mov qword [r14+0x30], 0` at 0x3e3082) */
+class Object016a9108 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a9108() : unknown30(0.0f), unknown34(0.0f) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+    float unknown34;   /* +0x34 */
+};
+
+class Object016a9138 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a9138() : unknown30(0.0f), unknown34(0.0f) {}
+
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+    float unknown34;   /* +0x34 */
+};
+
+/* derived names: the class whose vtable is at 0x16a9018
+ * (config/vtables.derived.base.txt; FUN_003e1f00, "Ai2DispString2D", makes
+ * it): its complete destructor 0x134f430 stores the vtable and destroys the
+ * Name at +0x14 (the reference released, the index cleared); the deleting
+ * one 0x134f480 is the compiler's (the cleared index is a dead store before
+ * operator delete there). The destructor is the class's key function, so
+ * leaf_0134f430.cpp emits the vtable. Slot 3 (FUN_003e3d70) draws the
+ * name's string as debug text at the two floats from +0x18, in the colour
+ * the two words at +0xc and +0x10 make together. The constructor clears the
+ * name and the floats, then sets the word at +0xc opaque (`mov dword
+ * [r14+0xc], 0xff000000` at 0x3e2022, after the floats' clears: the
+ * command's own 0x80000000 a dead store). */
+class Object0134f430 : public Command003e4440 /* derived name */
+{
+  public:
+    Object0134f430() : unknown18(0.0f), unknown1c(0.0f)
+    {
+        unknownc = 0xff000000;
+    }
+
+    virtual ~Object0134f430();
+    virtual void slot3(); /* derived name; FUN_003e3d70 */
+
+    Name unknown14;  /* +0x14 */
+    float unknown18; /* +0x18 */
+    float unknown1c; /* +0x1c */
+};
+
+/* derived names: the class whose vtable is at 0x16a9198
+ * (config/vtables.derived.base.txt; FUN_003e38e0, "Ai2DispNote", makes it):
+ * its complete destructor 0x134f580 stores the vtable and destroys the Name
+ * at +0x34 (the reference released, the index cleared); the deleting one
+ * 0x134f5d0 is the compiler's. The destructor is the class's key function,
+ * so leaf_0134f580.cpp emits the vtable. A vector, a float and the name, the
+ * last two cleared (`mov qword [r14+0x30], 0` at 0x3e39f2). */
+class Object0134f580 : public Command003e4440 /* derived name */
+{
+  public:
+    Object0134f580() : unknown30(0.0f) {}
+
+    virtual ~Object0134f580();
+    virtual void slot3(); /* derived name */
+
+    Float4A unknown20; /* +0x20 */
+    float unknown30;   /* +0x30 */
+    Name unknown34;    /* +0x34 */
+};
+
+/* derived names: the class whose vtable is at 0x16a9168
+ * (config/vtables.derived.base.txt; FUN_003e3570, "Ai2DrawPolygon", makes
+ * it): its complete destructor 0x134f4d0 stores the vtable and gives the
+ * points' block back (an array of vectors: no element destructor); the
+ * deleting one 0x134f520 is the compiler's. The destructor is the class's
+ * key function, so leaf_0134f4d0.cpp emits the vtable. The points (read as
+ * vectors by FUN_0134be00; the array's own int at +0x2c cleared), and
+ * whether the third argument was not 1 (`setne al; movzx eax, al; mov
+ * [r15+0x30], eax` at 0x3e377b). Slot 3 (FUN_003e3e60) takes the count of
+ * points up to 32. */
+class Object0134f4d0 : public Command003e4440 /* derived name */
+{
+  public:
+    Object0134f4d0() : unknown30(0) {}
+
+    virtual ~Object0134f4d0();
+    virtual void slot3(); /* derived name; FUN_003e3e60 */
+
+    Array002e2940<Float4A> points; /* +0x18, its int at +0x2c cleared */
+    int unknown30;                 /* +0x30 */
+};
+
+/* derived name: reads the reader's argument as an int as FUN_00c8c570 does,
+ * the makers passing no value names (`xor edx, edx` at 0x3e3180) */
+void FUN_00c8cb60(ArgumentReader00c8c290 *reader, int *value, ValueNames00c8c570 *names);
 
 #endif

@@ -15,12 +15,9 @@ extern Record00cf8120 *D_5938c40;
  * handed to the global record's collector (FUN_00ce2470); FUN_00a05e80
  * passes each object it makes. The collector is read before the reference
  * is made (`mov rdi, [rax + 0xb0]` at 0xcf8148, the count raised after). */
-// NONMATCHING: a MODULE-ONLY shape, not measured in the module. Single-unit (220 bytes for 231) the reference is
-// read again after the call; the base keeps the object in r15 across it and gives the null object a call of its
-// own (0xcf81da): the link knows FUN_00ce2470 does not write its argument. In a probe unit with that function's
-// body (265 bytes) the start is the base's to the call; the unit stage there also learns the argument is not
-// kept, so the two last calls become tail calls and the count is tested through rbx, where the base has plain
-// calls and `cmp dword [r15 + 8]` (0xcf817b): what a unit that sees only the declaration should give.
+/* The object is kept in a register across the call and the null object given a
+ * call of its own (0xcf81da) because the link sees FUN_00ce2470's body and knows
+ * it does not write the reference: equal in a module with leaf_00ce2470.cpp. */
 void FUN_00cf8120(Object016b9108 *object) /* derived name */
 {
     FUN_00ce2470(D_5938c40->collector,

@@ -13,7 +13,7 @@ namespace std
 /* derived names: a string of the C++ library's kind (the base's bytes:
  * sixteen bytes in place, a pointer when the capacity at +0x20 is 16 or
  * more, the length at +0x18, a word at +0x0 before them, not traced) */
-struct String00a282d0 { /* derived name */
+struct String004cda20 { /* derived name */
 
     /* the characters: in place below a capacity of 16 */
     char *data()
@@ -37,7 +37,7 @@ struct String00a282d0 { /* derived name */
     }
 
     /* count characters of another string from a position */
-    void append(String00a282d0 &other, size_t offset, size_t count);
+    void append(String004cda20 &other, size_t offset, size_t count);
 
     void *unknown0; /* +0x0: not traced */
 
@@ -52,10 +52,10 @@ struct String00a282d0 { /* derived name */
 
 /* derived names: room for a length made (false: nothing to copy; not
  * written) and the length error (leaf_004cdc70.cpp) */
-bool FUN_004cda20(String00a282d0 *self, size_t newLength);
+bool FUN_004cda20(String004cda20 *self, size_t newLength);
 void FUN_004cdc70();
 
-inline void String00a282d0::append(String00a282d0 &other, size_t offset, size_t count)
+inline void String004cda20::append(String004cda20 &other, size_t offset, size_t count)
 {
     if (other.length < offset)
         std::_Xout_of_range("invalid string position");
@@ -78,7 +78,7 @@ inline void String00a282d0::append(String00a282d0 &other, size_t offset, size_t 
 // registers: the length read by inside() lives in r12 and is joined with the new length (`add r12, r14`),
 // the base keeps it in rax and forms the new length by `lea r12, [rax + r14]`; capacity and pointer swap
 // rcx and rax in the first test.
-void FUN_00a282d0(String00a282d0 *self, const char *text, size_t count) /* derived name */
+void FUN_00a282d0(String004cda20 *self, const char *text, size_t count) /* derived name */
 {
     if (self->inside(text)) {
         self->append(*self, text - self->data(), count);

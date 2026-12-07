@@ -49,6 +49,7 @@ struct Soldier0046b140 { /* derived name */
 // before the state test, and reads [r13], [r13+8] in the distance and the store; this build folds
 // +0x50/+0x58 into the distance's loads and forms the address in the store's block. Next lead: what
 // keeps that address a value of its own in the first block (CodeGenPrepare does not sink it there)
+// (round 1273E: a pointer to the position in place of the reference is the same IR: 138/162, one compile)
 int FUN_0046b140(lua_State *state) /* derived name */
 {
     int requested = 0;

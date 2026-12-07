@@ -43,10 +43,10 @@ void FUN_00cb5ce0(Pool00cb5ce0 *pool, Entry00cb5ce0 *entry); /* derived name: no
 // NONMATCHING: 1405 bytes in a probe module against 1421 (round 1038C): (a) the stop request's
 // wait: the base tests it before the loop (`movzx eax, byte; and eax, 1; cmp eax, 1; jne`) and
 // again in it (`mov al, byte; and al, 1; jne`), the build enters the loop at one `cmp byte, 0`; an
-// atomic load in a scratch unit gives `mov al; test al, 1`, closer; (b) the global array's clear
-// looks the block's owner up with the null default (`xor edi, edi; cmp ecx, 0xa`), the parked
-// split of tlg_game_block.h (rounds 315E to 334C); (c) the entries' loop widens the index to 64
-// bits (`inc rbx`) where the base sign-extends it each turn.
+// atomic load in a scratch unit gives `mov al; test al, 1`, closer; (b) the entries' loop widens
+// the index to 64 bits (`inc rbx`) where the base sign-extends it each turn. The global array's
+// clear looks the block's owner up with the null default as the base does at 0x9c2f14 (clearOwned,
+// round 1278C); single-unit the release at 0x9c318f is a call.
 Object016b1778::~Object016b1778()
 {
     D_5823546 = true;
@@ -68,7 +68,7 @@ Object016b1778::~Object016b1778()
     D_5823570.destroy();
     D_5823588.destroy();
     D_58235a0.clear();
-    D_58222d8.clear();
+    D_58222d8.clearOwned();
     D_58222d0->destroy();
     delete D_58222d0;
 

@@ -340,7 +340,8 @@ inline void Object016b4ce0::fadeOut(const Name &name, float time)
 
 /* the flag cleared after the entries' loop and set again after the two
  * arrays are emptied (`mov dword [r13+0xb8], 0` at 0x875c2d, `1` at
- * 0x875c55); the name appended in line (push) */
+ * 0x875c55); the name appended in line, the growth through the owner the
+ * block's header names (pushOwned: `cmp edx, 0xa` at 0x875ce8) */
 inline void Object016b4ce0::restartFade()
 {
     if (fadeB8.active == 0) {
@@ -351,7 +352,7 @@ inline void Object016b4ce0::restartFade()
     fadeB8.names.clear(0);
     fadeB8.ignored.clear(0);
     fadeB8.active = 1;
-    fadeB8.names.push(Name("Restart"));
+    fadeB8.names.pushOwned(Name("Restart"));
 }
 
 /* derived name: the guide emptied (leaf_00b127e0.cpp), with true by stop()

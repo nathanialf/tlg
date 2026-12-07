@@ -22,7 +22,7 @@ class Object00d417d0 /* derived name */
     Array05943280<u32> values; /* +0x28 */
 };
 
-// NONMATCHING: two registers in the growth (single file, the module not measured yet): the base
+// NONMATCHING: two registers in the growth (single file and a mini with func_00503fb0.cpp alike, round 1284D): the base
 // keeps the byte count in r9d (`lea r9d, [r14*4]`) and the owner's vtable in rax, where the
 // build has them the other way round, as FUN_00cfa640 (equal) has in the base.
 int FUN_00d417d0(Object00d417d0 *self) /* derived name */

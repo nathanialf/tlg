@@ -158,9 +158,48 @@ inline void pushLiteral(lua_State *s, const char *text, size_t length, u32 hash)
  * anchored, and memory to build it in, null for a new block; its body not
  * written), the count of its captures at +0x20 (the gmatch iterator
  * FUN_00de2870 and gmatch FUN_00de2460 read it) */
+struct HksPatternNode;
+
 struct HksPattern {
-    u8 unknown0[0x20];
+    u8 unknown0[4];
+    int flags; /* 1 anchored at the start ('^'), 2 at the end ('$') */
+    u8 unknown8[8];
+    HksPatternNode *root;
+    u8 unknown18[8];
     int captureCount;
+};
+
+/* derived names: a node of a compiled pattern (0x28 bytes, FUN_00dc1c70
+ * builds them): a character to match or one of the kinds below; a
+ * repetition's count of items taken, or a capture's number from 1; a
+ * class's bitmap of 256 bits or a balance's two characters (each widened
+ * from a signed char); the node that follows, and the repeated item or the
+ * other choice */
+enum {
+    HKS_PATTERN_ANY = 0x100,
+    HKS_PATTERN_CLASS = 0x115,
+    HKS_PATTERN_BALANCE = 0x116,
+    HKS_PATTERN_END = 0x117,
+    HKS_PATTERN_STAR = 0x119,
+    HKS_PATTERN_PLUS = 0x11a,
+    HKS_PATTERN_LAZY = 0x11b,
+    HKS_PATTERN_OPTIONAL = 0x11c,
+    HKS_PATTERN_BACKREFERENCE = 0x11d,
+    HKS_PATTERN_CAPTURE_OPEN = 0x11e,
+    HKS_PATTERN_CAPTURE_CLOSE = 0x11f
+};
+
+struct HksPatternNode {
+    int type;
+    int count;
+
+    union {
+        const u32 *set;
+        const int *balance;
+    };
+
+    HksPatternNode *next;
+    HksPatternNode *alt;
 };
 
 HksPattern *FUN_00dc1c70(lua_State *state, const char *pattern, size_t length, int anchored,
@@ -169,8 +208,7 @@ HksPattern *FUN_00dc1c70(lua_State *state, const char *pattern, size_t length, i
 /* derived names: a capture of a match: its start in the string and its end,
  * -1 for a position capture; and the match of a compiled pattern in a
  * string from an index: whether it matched, the match's first and last
- * positions and its captures written (FUN_00dc2730, its body not written;
- * str_find_aux FUN_00de2b10 and the gmatch iterator FUN_00de2870 call it) */
+ * positions and its captures written (FUN_00dc2730; str_find_aux FUN_00de2b10 and the gmatch iterator FUN_00de2870 call it) */
 struct HksCapture {
     int start;
     int end;

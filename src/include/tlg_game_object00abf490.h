@@ -29,7 +29,10 @@ class Object00abf490 /* derived name */
     Object00abf490(Object016a9a38 *owner); /* FUN_00abf490 */
     ~Object00abf490();
 
-  private:
+    /* the state the owner is in now, chosen from the owner's fields and the
+     * game's (leaf_00abf750.cpp); the states' slot 2 ask it */
+    State00abf750 *FUN_00abf840();
+
     void *owner;              /* +0x0: the second argument of FUN_00abf490; not traced */
     State00abf750 *unknown8;  /* +0x8 */
     State00abf750 *unknown10; /* +0x10 */
@@ -46,9 +49,10 @@ class Object00abf490 /* derived name */
     State00abf750 *unknown68; /* +0x68 */
     State00abf750 *unknown70; /* +0x70 */
     u8 unknown78[0x8];
-
-  public:
     u8 flag80; /* +0x80: set to 1 by FUN_0042dd90 once the object is built */
+    /* +0x81: set by FUN_00abf840 when it takes the state at +0x10 for the
+     * owner's state at +0x390, cleared when it leaves it */
+    u8 unknown81;
 };
 
 #endif

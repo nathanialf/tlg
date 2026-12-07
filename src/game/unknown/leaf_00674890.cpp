@@ -1,10 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016cb520.h"
 
-// NONMATCHING: _ZN14Object016cb520C1ERK4Name (0x6743e0): the two arrays' emptying keeps the owner
-// lookup's null arm (`movzx ecx, byte [rsi-0x10]; xor edi, edi; cmp ecx, 0xa; jne` at 0x67472c and
-// its twin) where the build folds it: the parked reallocation class (docs/NOTES.md, rounds 315E to
-// 334C). The members and the rest are equal in the single-unit build.
+// NONMATCHING: _ZN14Object016cb520C1ERK4Name (0x6743e0): 20/264 single-unit, 1150 bytes against 1198.
+// The two arrays' emptying is clearOwned() in the base's constructor (the owner lookup's null arm at
+// 0x67472c and its twin, slot 4 through rax with no bytes; round 1285C, 1139 bytes before). Left: the
+// first difference is at instruction 11, the base clears xmm0 and ebx right after the vtable's lea
+// where the build forms the address +0x258 first; not worked further.
 /* derived names: the constructor (FUN_006743e0, called by the creator
  * FUN_006706e0): the two bases' constructors inlined, the members set and
  * the folder named */

@@ -30,11 +30,12 @@ struct Thresholds001b3560 { /* derived name */
     int tailRescues; /* +0x4c, derived name */
 };
 
-struct Member05938c40_f68; /* derived name */
+struct
+    Trophies00cb5f90; /* derived name: what the object at 0x5938c40 holds at +0xf68 (leaf_00cb5f90.cpp) */
 
 struct Object05938c40 { /* derived name: the object, seen from here */
     u8 unknown0[0xf68];
-    Member05938c40_f68 *unknownf68; /* +0xf68 */
+    Trophies00cb5f90 *unknownf68; /* +0xf68 */
 };
 
 /* the two statistics' names and the two trophies' */
@@ -47,7 +48,7 @@ extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
 Thresholds001b3560 *FUN_00a285e0();                              /* derived name */
-void FUN_00cb5f90(Member05938c40_f68 *member, const char *name); /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);               /* derived name */
 void FUN_00a26130(Member057c9390_108 *member);                   /* derived name */
 

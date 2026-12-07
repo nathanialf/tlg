@@ -66,6 +66,17 @@ template <class T> class Array05943280 /* derived name */
     /* appends a copy of the value, growing the block first when it is full */
     void push(const T &value);
 
+    /* appends a copy of the value, the block grown through the owner its
+     * header names when it is full (FUN_008ed120: push() with the growth's
+     * reallocation looking the owner up with a null default) */
+    void pushOwned(const T &value) /* derived name */
+    {
+        unsigned index = count++;
+        if (count > capacity)
+            growOwned(count);
+        new (&data[index]) T(value);
+    }
+
     /* puts a copy of the value before the first element: an empty array
      * appends it, else the count is raised, the block grown when it is full
      * and the elements moved up one (FUN_006e0240, over floats: the bytes
@@ -96,6 +107,17 @@ template <class T> class Array05943280 /* derived name */
         unsigned index = count++;
         if (count > capacity)
             grow(count);
+        return &data[index];
+    }
+
+    /* append() with the block grown through the owner its header names
+     * (FUN_00c67c10: `movzx edx, byte [rsi-0x10]; xor edi, edi; ... cmp
+     * edx, 0xa; jne` at 0xc67c7f, then the owner's slot 5) */
+    T *appendOwned() /* derived name */
+    {
+        unsigned index = count++;
+        if (count > capacity)
+            growOwned(count);
         return &data[index];
     }
 
@@ -258,6 +280,27 @@ template <class T> class Array05943280 /* derived name */
         }
     }
 
+    /* operator=() with the emptying going through the owner the block's
+     * header names (FUN_013af280: `movzx edx, byte [rsi-0x10]; xor edi,
+     * edi; cmp edx, 0xa; jne` at 0x13af2cc, then the owner's slot 5) */
+    void assignOwned(const Array05943280 &other) /* derived name */
+    {
+        if (this == &other)
+            return;
+        unsigned size = other.count;
+        clearOwned(size);
+        if (size) {
+            count = size;
+            const T *values = other.data;
+            if (__has_trivial_copy(T)) {
+                memcpy(data, values, size * unsigned(sizeof(T)));
+                return;
+            }
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) T(values[i]);
+        }
+    }
+
     /* sets the count: the array is emptied (its elements destroyed first
      * to last, as clear(size) does: FUN_013e71b0's lists each give their
      * block back in line before `mov [r15+8], 0`), the capacity made the
@@ -282,6 +325,27 @@ template <class T> class Array05943280 /* derived name */
             const unsigned bytes = size * sizeof(T);
             Owner05943280 *first = D_5943280[allocator];
             data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
+        }
+        if (size) {
+            count = size;
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) T;
+        }
+    }
+
+    /* resize() with the block reallocated through the owner its header
+     * names (FUN_008757a0: `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp
+     * edx, 0xa; jne` at 0x8758a3, then the owner's slot 5) */
+    void resizeOwned(unsigned size) /* derived name */
+    {
+        for (unsigned i = 0; i < count; ++i)
+            data[i].~T();
+        count = 0;
+        if (capacity != size) {
+            capacity = size;
+            const unsigned bytes = size * sizeof(T);
+            Owner05943280 *first = D_5943280[allocator];
+            data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
         }
         if (size) {
             count = size;
@@ -323,6 +387,10 @@ template <class T> class Array05943280 /* derived name */
      * FUN_00f2b550, called with no size by seven table functions
      * (FUN_00f27820). */
     void clear(unsigned size);
+
+    /* clear(size) with the block reallocated through the owner its header
+     * names (the emptying of assignOwned, 0x13af2cc) */
+    void clearOwned(unsigned size); /* derived name */
 
     T &operator[](unsigned index)
     {
@@ -366,6 +434,22 @@ template <class T> class Array05943280 /* derived name */
         if (capacity != 0) {
             capacity = 0;
             data = static_cast<T *>(reallocateBlock(data, 0, alignof(T), D_5943280[allocator]));
+        }
+    }
+
+    /* clear() with the release going through the owner the block's header
+     * names (FUN_00f3dc40, the elements at +0x130: `movzx eax, byte
+     * [rsi-0x10]; xor edi, edi; cmp eax, 0xa; jne` at 0xf3df8b, then the
+     * owner's slot 5 with no bytes) */
+    inline void clearOwned() /* derived name */
+    {
+        for (unsigned i = 0; i < count; ++i)
+            data[i].~T();
+        count = 0;
+        if (capacity != 0) {
+            capacity = 0;
+            data =
+                static_cast<T *>(reallocateOwnedBlock(data, 0, alignof(T), D_5943280[allocator]));
         }
     }
 
@@ -590,7 +674,7 @@ template <class T> class Array05943280 /* derived name */
     }
 
     /* grow() through reallocateOwnedBlock (provisional: see its comment;
-     * pushUnique, FUN_00ce22e0, is its only user) */
+     * pushUnique, FUN_00ce22e0, and pushOwned, FUN_008ed120, are its users) */
     void growOwned(unsigned size) /* derived name */
     {
         unsigned step = size / 2 + 1;
@@ -645,6 +729,19 @@ template <class T> void Array05943280<T>::clear(unsigned size)
         const unsigned bytes = size * sizeof(T);
         Owner05943280 *first = D_5943280[allocator];
         data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
+    }
+}
+
+template <class T> void Array05943280<T>::clearOwned(unsigned size)
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~T();
+    count = 0;
+    if (capacity != size) {
+        capacity = size;
+        const unsigned bytes = size * sizeof(T);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
     }
 }
 

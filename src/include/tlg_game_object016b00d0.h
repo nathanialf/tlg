@@ -30,6 +30,18 @@ class Object016b00d0 : public Object016b9108 /* derived name */
      * holds the complete one's body, as the base's does (Object016cc2d0's
      * form). */
 
+    /* the counted references at +0x28 (FUN_008bfc30 walks them) */
+    const Array01343a80<Ref00503fb0<Object016b9108>> &records() const /* derived name */
+    {
+        return record28;
+    }
+
+    /* the names at +0x40: none, or the names FUN_008bfc30 accepts */
+    const Array01343a80<Name> &names() const /* derived name */
+    {
+        return names40;
+    }
+
   private:
     int unknown24; /* +0x24: zero from the constructor; not traced */
     Array01343a80<Ref00503fb0<Object016b9108>> record28; /* +0x28: an array of counted references */

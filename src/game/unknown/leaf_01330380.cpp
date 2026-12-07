@@ -35,7 +35,7 @@ struct Object01330380 /* derived name */
     /* a new entry of the two sets, each taken by value */
     void addEntry(Ints01330380 first, Ints01330380 second)
     {
-        Entry01330380 *entry = entries.append();
+        Entry01330380 *entry = entries.appendOwned();
         entry->first.unknown0 = first.unknown0;
         entry->first.unknown4 = first.unknown4;
         entry->first.unknown8 = first.unknown8;
@@ -51,12 +51,10 @@ static const unsigned kMaxEntries = 16; /* derived name */
 
 /* derived names: an entry of the two sets of ints appended, unless the
  * array holds 16 already. */
-// NONMATCHING: 265 bytes against 368, two residuals: the base looks the old
-// block's owner up with a null default (`movzx edx, byte [rsi-0x10]; xor edi,
-// edi; cmp edx, 0xa`, tlg_game_block.h's provisional reallocateOwnedBlock,
-// the open split of round 324E) where append() indexes the table directly; and
-// the base splits the four words' high halves (`shr`) before the growth and
-// keeps all eight across the call, where the unit splits each at its store.
+// NONMATCHING: 280 bytes against 368 (265 before the growth went through appendOwned, which now gives
+// the base's owner lookup with its null arm, `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa`).
+// Left: the base splits the four words' high halves (`shr`) before the growth and keeps all eight across
+// the call (a 0x28-byte frame), where the unit keeps the four 64-bit words and splits each at its store.
 void FUN_01330380(Object01330380 *self, const Ints01330380 &first,
                   const Ints01330380 &second) /* derived name */
 {

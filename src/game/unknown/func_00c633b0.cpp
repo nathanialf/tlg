@@ -10,10 +10,10 @@
  * new route when the key has none) and, once, to the dispatcher's linked
  * references. The names are copied under the lock and released before it is
  * given back (0xc6342c to 0xc63455, 0xc638e8 to 0xc63953). */
-// NONMATCHING: draft; the appends to the object's links and to the route's receivers grow
-// through the owner the block's header names with a null default (`cmp edx, 0xa; jne` at
-// 0xc6366f and 0xc6375e, reallocateOwnedBlock's form), the linked references' through the
-// header's owner (0xc6387b); the draft grows all three the second way
+// NONMATCHING: draft, 17/377, 1389 bytes against 1465 single-unit (round 1274C): the appends to
+// the object's links and to the route's receivers now pushOwned() (the base's `cmp edx, 0xa; jne`
+// at 0xc6366f and 0xc6375e), the linked references' through push() (0xc6387b); the frame is
+// already smaller (`sub rsp, 0x28` for 0x38): the body's locals are not the base's yet
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
                  AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
 {
@@ -43,8 +43,8 @@ int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &secon
         if (!route)
             return 0;
     }
-    reference.get()->links.push(link);
-    route->receivers.push(reference);
+    reference.get()->links.pushOwned(link);
+    route->receivers.pushOwned(reference);
     if (links->linked.contains(reference))
         return 1;
     links->linked.push(reference);

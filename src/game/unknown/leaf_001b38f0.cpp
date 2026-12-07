@@ -10,16 +10,17 @@
  * of the object the pointer at 0x5938c40 holds, and returns 0 (no results).
  * FUN_00db6b20 is taken to read the value as a string. The C function's own
  * name is unknown. */
-struct Member05938c40_f68; /* derived name */
+struct
+    Trophies00cb5f90; /* derived name: what the object at 0x5938c40 holds at +0xf68 (leaf_00cb5f90.cpp) */
 
 struct Object05938c40 { /* derived name */
     u8 unknown0[0xf68];
-    Member05938c40_f68 *unknownf68;
+    Trophies00cb5f90 *unknownf68;
 };
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00cb5f90(Member05938c40_f68 *member, const char *name); /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
 
 int FUN_001b38f0(lua_State *state) /* derived name */
 {

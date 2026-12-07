@@ -59,11 +59,10 @@ void FUN_01349750(Array05943280<float> *values, const float &value, int operatio
  * any other value is read as one float, starting from the element at
  * `element` for the operation 0 (else 0), and the array changed by the
  * operation with it (FUN_01349750) */
-// NONMATCHING: 1 compile (round 1244C), module-only near form: in a mini with leaf_00c91140.cpp
-// 216 of the first instructions equal, 1120 bytes against 1136. Left: the inlined add()'s growth
-// looks the block's owner up with the null default (`movzx ecx, byte [rsi-0x10]; mov edi, 0; cmp
-// ecx, 0xa; jne` at 0x1348ad7), where reallocateBlock folds it (the open split of
-// tlg_game_block.h's reallocateOwnedBlock).
+/* module-only (round 1274C): equal in a mini with leaf_00c91140.cpp, leaf_013bcf40.cpp,
+ * leaf_01344a20.cpp and leaf_013493e0.cpp: each value appended through pushOwned(), the
+ * growth looking the block's owner up with the null default (`movzx ecx, byte [rsi-0x10];
+ * mov edi, 0; cmp ecx, 0xa; jne` at 0x1348ad7) */
 void FUN_013487c0(ArgumentReader00c8c290 *reader, lua_State *state, Array05943280<float> *values,
                   int index, int operation, int element)
 {
@@ -79,7 +78,7 @@ void FUN_013487c0(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
                 float value;
                 FUN_00c8d380(reader, &value);
                 reader->index = saved;
-                values->add(value);
+                values->pushOwned(value);
             }
             pop(reader->state, 1);
         }

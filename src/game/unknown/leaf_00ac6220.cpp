@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object00abf490.h"
 
 /* derived names: slot 2 of a soldier AI mode, slot 2 of the vtable at
  * 0x16b3730 (its pointer at 0x16b3750), the vtable stored by FUN_00abf490
@@ -15,12 +15,6 @@ struct Record00ac6220 { /* derived name */
     int unknown90;
     u8 unknown94[0x480 - 0x94];
     int unknown480;
-};
-
-struct Owner00ac6220 { /* derived name */
-    Record00ac6220 *unknown0;
-    u8 unknown8[0x70 - 0x8];
-    void *unknown70;
 };
 
 struct Member057c9390_38_900 { /* derived name */
@@ -42,25 +36,26 @@ extern Object057c9390 *D_57c9390;
 
 struct Mode00ac6220 { /* derived name */
     u8 unknown0[0x8];
-    Owner00ac6220 *unknown8;
+    Object00abf490 *unknown8;
     u8 unknown10[0x24 - 0x10];
     int unknown24;
 };
 
-void *FUN_00abf840(Owner00ac6220 *owner); /* derived name */
-
 // NONMATCHING: the base reloads the owner's record pointer before the +0x90 test and calls
 // FUN_00abf840 and returns (a frame) where this tail-calls with one load: no call is marked
-// tail in stage 1 (cookbook 2126's class), the stage-1 form not found
-void *FUN_00ac6220(Mode00ac6220 *self) /* derived name */
+// tail in stage 1 (cookbook 2126's class), the stage-1 form not found. Round 1290D: with
+// FUN_00abf840's body in the link (mini with leaf_00abf750.cpp and func_00503fb0.cpp) the same
+// 78 bytes against 87: the body is not what it waits on; the escaped alloca of stage 1 is.
+State00abf750 *FUN_00ac6220(Mode00ac6220 *self) /* derived name */
 {
-    Owner00ac6220 *owner = self->unknown8;
-    if (owner->unknown0->unknown480 != 0) {
+    Object00abf490 *owner = self->unknown8;
+    Record00ac6220 *record = static_cast<Record00ac6220 *>(owner->owner);
+    if (record->unknown480 != 0) {
         return owner->unknown70;
     }
-    if (owner->unknown0->unknown90 != 0 || D_57c9390->unknown38->unknown900->unknown1e6 ||
+    if (record->unknown90 != 0 || D_57c9390->unknown38->unknown900->unknown1e6 ||
         self->unknown24 != 4) {
         return 0;
     }
-    return FUN_00abf840(owner);
+    return owner->FUN_00abf840();
 }

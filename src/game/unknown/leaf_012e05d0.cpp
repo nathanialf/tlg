@@ -23,7 +23,7 @@ struct Part012e05d0 /* derived name */
 /* derived names: the context a job works on, as far as this job touches
  * it: an array of items at +0x8, two words, two vectors and an array of
  * parts at +0x60 */
-struct Context012e05d0 /* derived name */
+struct Object0098dc40 /* derived name */
 {
     u8 unknown0[8];
     Array05943280<Item012e05d0> items; /* +0x8 */
@@ -54,14 +54,14 @@ struct Result012e05d0 /* derived name */
 struct Job012e05d0 /* derived name */
 {
     u8 unknown0[0x10];
-    Context012e05d0 *context; /* +0x10 */
-    Result012e05d0 *result;   /* +0x18 */
-    Vector4 unknown20;        /* +0x20 */
-    Vector4 unknown30;        /* +0x30 */
+    Object0098dc40 *context; /* +0x10 */
+    Result012e05d0 *result;  /* +0x18 */
+    Vector4 unknown20;       /* +0x20 */
+    Vector4 unknown30;       /* +0x30 */
 };
 
-void FUN_0098dc40(Context012e05d0 *context, int); /* derived name */
-void FUN_01382430(Context012e05d0 *context);      /* derived name */
+void FUN_0098dc40(Object0098dc40 *object, void *unknown1); /* derived name */
+void FUN_01382430(Object0098dc40 *context);                /* derived name */
 
 /* derived names: a job's function (no direct caller), the twin of
  * leaf_010d4760.cpp's FUN_010d4760: with the count at
@@ -73,7 +73,7 @@ void FUN_01382430(Context012e05d0 *context);      /* derived name */
 void FUN_012e05d0(Job012e05d0 *job) /* derived name */
 {
     __sync_fetch_and_add(&D_5823544, 1);
-    Context012e05d0 *context = job->context;
+    Object0098dc40 *context = job->context;
     Result012e05d0 *result = job->result;
     context->unknown38 = 0;
     context->unknown3c = 0;

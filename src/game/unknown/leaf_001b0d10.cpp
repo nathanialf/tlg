@@ -18,8 +18,11 @@ void FUN_00cba3b0(const Type00503fb0 *type, Array002e2940<const Property00e78f90
 // single-unit 41/148, the block's release and the heap index are inlined at the link): the
 // loop only. The base keeps the index 32-bit (`movsxd r12, r12d` at each element) and loads the
 // block after the count's test (and again on the empty path), as if the array were not
-// escaping: FUN_00cba3b0's body (not written) may give the link a nocapture argument; here the
-// index is widened and the block cached before the test.
+// escaping: FUN_00cba3b0's body may give the link a nocapture argument; here the index is
+// widened and the block cached before the test. Round 1279D: with FUN_00cba3b0 written
+// (leaf_00cba3b0.cpp, a draft) in the mini, the link marks the array nocapture and the type
+// readonly, and this is 116/148 at 581 bytes: the same residual, so the array's escape alone
+// is not what the base's link knew.
 int FUN_001b0d10(lua_State *state) /* derived name */
 {
     Name name = nameArgument(state, 1);

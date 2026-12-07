@@ -583,13 +583,16 @@ int FUN_008e6800(lua_State *state) /* derived name */
  * raise, then the record's block read again); a record with no such list
  * first appends a new one of that name (its int at +0x4 zero; the list
  * copied by FUN_008edca0), then appends to it by the same search.
- * NONMATCHING: 1556 bytes for 1573, 110/406, in a mini with
- * leaf_0139e0d0.cpp and leaf_008edca0.cpp (5 compiles, round 1266C): the
- * new list's append grows the record's block through the owner its header
- * names, a null owner unless the header's kind byte is 0xa (`movzx ecx,
- * byte [rsi-0x10]; cmp ecx, 0xa` at 0x8ed40c, as growOwned()), where push()
- * through grow() reads the owner at [rsi-0xe] straight away; the rest is
- * register choice (the sub-state's reference in r12 for r9) */
+ * The new list is appended through pushOwned(): the record's block grows
+ * through the owner its header names, a null owner unless the header's kind
+ * byte is 0xa (`movzx ecx, byte [rsi-0x10]; cmp ecx, 0xa` at 0x8ed40c).
+ * NONMATCHING: 366/407, 1573 bytes as the base, in a mini with
+ * leaf_0139e0d0.cpp and leaf_008edca0.cpp (round 1274C): one block-layout
+ * class at the local list's names-block release: the build keeps the copy
+ * back `mov r8, rbx` after each of the two release calls (slot 6 and free),
+ * the base has one shared copy at 0x8ed6d0 that both calls reach (`call
+ * [rax+0x30]; jmp 0x8ed6d0`) and the null block's branch skips (`je
+ * 0x8ed6d3`); offsets after it */
 void FUN_008ed120(Object016b0448 *object, const Name &stage, const Name &state,
                   const Name &subState)
 {
@@ -609,7 +612,7 @@ void FUN_008ed120(Object016b0448 *object, const Name &stage, const Name &state,
         Element01373de0 element;
         element.name = state;
         element.unknown4 = 0;
-        object->records.at(i).elements.push(element);
+        object->records.at(i).elements.pushOwned(element);
         for (unsigned j = 0; j < object->records.at(i).elements.size(); ++j) {
             if (object->records.at(i).elements.at(j).name == state) {
                 Entry008edca0 entry(subState);
@@ -859,10 +862,12 @@ int FUN_008e81d0(lua_State *state) /* derived name */
  * argument's truth as its repeat flag, and a timer with the three is added
  * to the object's timers whether one was found or not; pushes true and
  * returns 1 (one result). The C function's own name is unknown. */
-// NONMATCHING: 87/183 single-file: (1) the third argument's truth is widened to an int where it is
-// made (`setne cl` ... `movzx r13d, cl`), the build widens it at each store (`movzx ecx, r13b`);
-// (2) the growth's reallocation keeps the owner lookup's null arm (`movzx edx, byte [rsi-0x10];
-// xor edi, edi; cmp edx, 0xa; jne`), the build drops it (the parked reallocation class; round 352B)
+// NONMATCHING: 181/183 single-file, 723 bytes as the base (round 1291C): the third argument's truth is
+// one logical expression made an int once (`setne cl` ... `movzx r13d, cl` at 0x8e8433: the i1 phi of
+// && and || zero-extended in its own block, where an if chain over a bool or an int local keeps a byte or
+// an int phi). Left: after the growth the base copies the name's index (`mov ecx, r15d`, 0x8e8555)
+// before the slot's (`mov esi, ebx`), the build the other way. The growth through appendOwned is the
+// base's (round 1285C).
 int FUN_008e8310(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -876,12 +881,7 @@ int FUN_008e8310(lua_State *state) /* derived name */
     const HksObject *third = state->base + 2;
     const HksObject *value = third < state->top ? third : 0;
     int type = third < state->top ? value->type & 0xf : 0;
-    bool loop = false;
-    if (type != 0) {
-        loop = true;
-        if (type == 1)
-            loop = value->value.boolean != 0;
-    }
+    int loop = type != 0 && (type != 1 || value->value.boolean != 0);
     Object016b0448 *object = D_581f740;
     for (unsigned i = 0; i < object->timers.size(); ++i) {
         if (object->timers.at(i).name == name) {
@@ -890,7 +890,7 @@ int FUN_008e8310(lua_State *state) /* derived name */
             break;
         }
     }
-    new (object->timers.append()) Timer0581f740(name, time, loop);
+    new (object->timers.appendOwned()) Timer0581f740(name, time, loop);
     pushBoolean(state, true);
     return 1;
 }

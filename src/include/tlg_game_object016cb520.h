@@ -24,8 +24,8 @@ class Object016cb520 : public Object016c7948 /* derived name */
   public:
     Object016cb520(const Name &name) : Object016c7948(name), unknown298(1)
     {
-        PathNode.clear();
-        PathEdge.clear();
+        PathNode.clearOwned();
+        PathEdge.clearOwned();
         nodeType = D_5812c70;
         edgeType = D_5812c78;
     }

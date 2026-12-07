@@ -35,17 +35,16 @@ extern Guide008757a0 *D_581e3a8;
 extern const char D_15abd27[15];
 extern const Type00503fb0 *D_5833b80; /* derived name: the progress object's type */
 
-// NONMATCHING: the reallocation's owner: the base looks it up with a null default (`movzx edx, byte
-// [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne`), the open split of tlg_game_block.h's
-// reallocateOwnedBlock (rounds 315E to 324E); resize() reallocates through reallocateBlock
+/* the growth through resizeOwned keeps the owner lookup's null arm (0x8758a3); the entries are read by a
+ * signed index as the base's 64-bit loop does */
 int FUN_008757a0(lua_State *) /* derived name */
 {
     Guide008757a0 *guide = D_581e3a8;
     if (guide->count != 0) {
         Progress008757a0 *progress = findNamedOf<Progress008757a0>(Name(D_15abd27), D_5833b80);
-        progress->values28.resize(guide->count);
+        progress->values28.resizeOwned(guide->count);
         for (int i = 0; i < guide->count; i++)
-            progress->values28[i] = guide->entries[i]->unknownc8;
+            progress->values28.at(i) = guide->entries[i]->unknownc8;
         progress->unknown24 = guide->unknown114;
     }
     return 0;

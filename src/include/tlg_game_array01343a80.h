@@ -48,6 +48,33 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         }
     }
 
+    /* the copy with the block reallocated through the owner its header
+     * names, null for a header not tagged 10 (FUN_003e4090: `movzx edx,
+     * byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne` at 0x3e41b4, then
+     * slot 5). The plain copy above is the base's at every other site that
+     * instantiates it (round 1291C: the rows 0x4cdb70, 0x8e36c0, 0x8e3910,
+     * 0x8edca0, 0xc59f20, 0xf52870, 0x10053b0, 0x1047b50, 0x12708d0,
+     * 0x1354830 and 0x13dfcb0 differ with the owned lookup) */
+    struct Owned { /* derived name */
+    };
+
+    Array01343a80(const Array01343a80 &other, Owned) : Array05943280<T>(other)
+    {
+        if (this->count) {
+            const unsigned bytes = this->capacity * sizeof(T);
+            Owner05943280 *first = D_5943280[this->allocator];
+            this->data =
+                static_cast<T *>(reallocateOwnedBlock(this->data, bytes, alignof(T), first));
+            if (__has_trivial_copy(T)) {
+                memcpy(this->data, other.data, this->count * unsigned(sizeof(T)));
+                return;
+            }
+            const T *values = other.data;
+            for (unsigned i = 0; i < this->count; ++i)
+                new (&this->data[i]) T(values[i]);
+        }
+    }
+
     /* an empty array with room for `size` elements: the fields, the lock
      * made free, then the block made at once, the byte count and the owner
      * worked out before the block is read, as the copy does (FUN_00abb6d0's

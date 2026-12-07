@@ -178,18 +178,23 @@ inline void *reallocateBlock(void *block, unsigned size, unsigned alignment,
  * the compiler folds at 1,955 sites and keeps at 1,215: rounds 315E and
  * 321E); what splits the two is open (round 324E). Kept only so that
  * FUN_00ce22e0's row holds; to be removed when the split is explained, and
- * no other function uses it. */
+ * no other function uses it. The first block is tested for first: at every
+ * owned site whose byte size is not a power of two (0x8758dd, 0x13af306,
+ * 0xc67cda, 0x8e853e) the base calls slot 4 through r8 (`mov r8, [rdi];
+ * call [r8+0x20]`) with rax free, and slot 5 through rax; written with
+ * the found block first the build calls slot 4 through rax (round 1285C:
+ * FUN_008757a0 and FUN_013af280 equal, every other function of the 26
+ * users' units unchanged). */
 inline void *reallocateOwnedBlock(void *block, unsigned size, unsigned alignment,
                                   Owner05943280 *first) /* derived name */
 {
-    if (block) {
-        const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
-        Owner05943280 *owner = 0;
-        if (header->tag == 10)
-            owner = D_5943280[header->owner];
-        return owner->slot5(block, size, alignment, 1);
-    }
-    return first->slot4(size, alignment, 1);
+    if (!block)
+        return first->slot4(size, alignment, 1);
+    const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
+    Owner05943280 *owner = 0;
+    if (header->tag == 10)
+        owner = D_5943280[header->owner];
+    return owner->slot5(block, size, alignment, 1);
 }
 
 /* derived name: the release as a function of its own, the copy the
