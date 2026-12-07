@@ -36,7 +36,9 @@ typedef int (*Handler583950)(Owner583950 *self, void *arg);
  * table (0 is none); the handlers FUN_0057fc70 and its siblings dispatch the
  * node held at +0x28, +0x30, +0x38 or +0x58. derived names. */
 struct Node583950 {
-    u8 unknown0[0x24];
+    u8 unknown0[0xc];
+    Name name; /* +0xc: FUN_00c10330 appends it to the walker's names */
+    u8 unknown10[0x14];
     int kind;            /* +0x24 */
     Node583950 *child;   /* +0x28 */
     Node583950 *child30; /* +0x30 */
@@ -291,7 +293,10 @@ struct WalkRing583950 {
     Node583950 *nodes[16];     /* +0x0 */
     void *values[16];          /* +0x80, derived name: what FUN_00c10210 stores beside each node */
     NodeList583950 *lists[16]; /* +0x100 */
-    u8 unknown180[0x40];
+    /* +0x180, derived name: a float of each entry FUN_00c10330 clears as it
+     * enters it (its store is not ordered against the int at +0x1cc: the
+     * read of +0x1cc is taken above it, 0xc1067d) */
+    float unknown180[16];
     unsigned first; /* +0x1c0 */
     unsigned last;  /* +0x1c4 */
     /* +0x1c8 and +0x1cc, derived names: the lesser of the last index plus
@@ -403,6 +408,22 @@ struct Owner583950 {
             Handler583950 handler = table[node->kind];
             if (handler)
                 handler(this, node);
+        }
+    }
+
+    /* hands a node to the handler of its kind, as dispatch() does, the
+     * current index kept across the handler; the table is read after the
+     * kind (FUN_00c10330: `mov rcx, [rbp-0x578]` after the kind's test, the
+     * index read and stored back around the call). derived name */
+    void dispatchKeepingCursor(Node583950 *node)
+    {
+        if (node && node->kind) {
+            Handler583950 handler = handlers[node->kind];
+            if (handler) {
+                const unsigned current = cursor.current;
+                handler(this, node);
+                cursor.current = current;
+            }
         }
     }
 
@@ -802,7 +823,7 @@ struct FrameOwnerBase583950 : Owner583950 {
     CallFrame583950 *frame; /* +0x110 */
     /* +0x118: the table FUN_00c09c50 adds a walked node's name to */
     Table0135b360 *table118;
-    void *unknown120; /* +0x120 */
+    Array05943280<Name> *unknown120; /* +0x120: the names FUN_00c10330 appends a walked node's to */
     void *unknown128;
     void *unknown130;
     void *unknown138;

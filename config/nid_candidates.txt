@@ -52,6 +52,7 @@ strcat
 strncat
 strchr
 strrchr
+strcspn
 strstr
 strtok
 strdup

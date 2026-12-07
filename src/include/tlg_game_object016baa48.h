@@ -52,6 +52,14 @@ class Object016baa48 : public Object016ba268 /* derived name */
         unknown38 = value;
     }
 
+    /* the next `n` elements, taken from the buffer of its own */
+    char *take(unsigned n) /* derived name */
+    {
+        char *result = static_cast<char *>(buffer.block) + count * stride;
+        count += n;
+        return result;
+    }
+
     int kind;              /* +0x40 */
     unsigned stride;       /* +0x44 */
     unsigned count;        /* +0x48 */
@@ -66,5 +74,7 @@ class Object016baa48 : public Object016ba268 /* derived name */
 /* derived name: the data set from count elements of stride bytes */
 void FUN_00d662a0(Object016baa48 *self, int kind, unsigned count, unsigned stride, const void *data,
                   int unknown5, int unknown6, int unknown7); /* derived name */
+/* derived name: room for `n` more elements (leaf_00d66530.cpp) */
+char *FUN_00d66530(Object016baa48 *self, unsigned n); /* derived name */
 
 #endif

@@ -27,8 +27,7 @@ int FUN_00da9130(Object016bb0c0 *self, const Constant016bb0c0 *constant) /* deri
     Constant016bb0c0 value;
     value.type = 3;
     value.integer = (u32)index;
-    FUN_00d9c0e0(static_cast<HksTable *>(self->functions.top->unknown10),
-                 reinterpret_cast<lua_State *>(self->state),
+    FUN_00d9c0e0(static_cast<HksTable *>(self->functions.top->unknown10), self->state,
                  reinterpret_cast<const HksObject *>(constant),
                  reinterpret_cast<const HksObject *>(&value));
     return index;

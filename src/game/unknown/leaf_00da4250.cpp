@@ -3,15 +3,6 @@
 #include "tlg_game_scriptcode.h"
 #include "tlg_types.h"
 
-/* derived names: the pointer at +0x150 of the state's allocator, which the
- * code generator sets back when it is destroyed (a field of
- * HksAllocator00dd1740 of tlg_game_object013c8500.h, not written there: that
- * header is included by some three hundred units) */
-struct Allocator00da4250 {
-    u8 unknown0[0x150];
-    void *unknown150; /* +0x150 */
-};
-
 /* derived names: the destructor of the code generator (Object016bb0c0 of
  * tlg_game_scriptcode.h, the class whose vtable is at 0x16bb0c0): the
  * pointer it saved given back to the state's allocator, then the stacks of
@@ -25,5 +16,5 @@ struct Allocator00da4250 {
 // this build inlines the function states' member stacks; the deleting destructor FUN_00da4530 is equal
 Object016bb0c0::~Object016bb0c0()
 {
-    reinterpret_cast<Allocator00da4250 *>(state->allocator)->unknown150 = saved;
+    state->global->unknown150 = saved;
 }

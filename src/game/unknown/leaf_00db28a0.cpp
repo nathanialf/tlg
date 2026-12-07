@@ -14,21 +14,21 @@
 // the test also keeps the test out of the switch on -2 and -1). Lead: what makes the name's range the
 // first of the two that greedy assigns (r14 is taken before r15): FUN_00db2a80 (not written) has the
 // same lookup with self in r14.
-void FUN_00db28a0(Object016bb0c0 *self, ScriptString016bb0c0 *typeName) /* derived name */
+void FUN_00db28a0(Object016bb0c0 *self, HksString *typeName) /* derived name */
 {
     if (!self->structures)
         return;
     if (self->defining.meta)
         self->lexer->error("Duplicate 'meta' slot definition.");
     const int builtIn = FUN_00db26b0(typeName);
-    StructureSlot016bb0c0 *slot = self->defining.slots + 1;
+    HksStructSlot *slot = self->defining.slots + 1;
     int type;
     if (builtIn == -2) {
         type = 0;
     } else if (builtIn == -1) {
         HksObject value;
-        findString(self->state->allocator->structures, typeName, value);
-        Structure016bb0c0 *structure;
+        findString(self->state->global->structureTypes, typeName, value);
+        HksStructurePrototype *structure;
         if ((value.type & 0xf) == 7) {
             structure = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
         } else if (self->defining.name == typeName) {
@@ -36,7 +36,7 @@ void FUN_00db28a0(Object016bb0c0 *self, ScriptString016bb0c0 *typeName) /* deriv
         } else {
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),
-                         "Undefined structure type '%s' in slot definition.", typeName->chars);
+                         "Undefined structure type '%s' in slot definition.", typeName->data);
             self->lexer->error(message);
             structure = 0;
         }
@@ -50,7 +50,7 @@ void FUN_00db28a0(Object016bb0c0 *self, ScriptString016bb0c0 *typeName) /* deriv
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),
                          "Invalid type name '%s' for meta slot. Must be a object/table/structure",
-                         typeName->chars);
+                         typeName->data);
             self->lexer->error(message);
         }
     }

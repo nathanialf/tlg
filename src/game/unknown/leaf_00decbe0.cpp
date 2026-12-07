@@ -11,7 +11,9 @@ lua_State *FUN_00dc6a30(lua_State *state);
  * argument moved onto its stack; the thread the one result */
 // NONMATCHING: one compare: the base tests "not a function" (`cmp eax, 1; jbe`, an icmp ugt of the tag
 // less 9), the build "a function" (`cmp eax, 2; jb`); the C-function test first is the base's order
-// (Lua's order, the function test first, put the range test first)
+// (Lua's order, the function test first, put the range test first). Round 1408E: the two tests
+// joined as a value (`bad = isCFunction || !isFunction`, either order) give the base's
+// `cmp 1; ja` but with the range test before the C test; the two `!=` spelled out, the build's again
 int FUN_00decbe0(lua_State *state) /* derived name */
 {
     const HksObject *function = state->base;

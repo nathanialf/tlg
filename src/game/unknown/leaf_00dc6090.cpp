@@ -10,7 +10,7 @@ struct HksGray00dc6090 { /* derived name */
     u8 unknown0[0x48];
     lua_State *state; /* +0x48 */
     u8 unknown50[0x8];
-    HksMemory00dc6090 *memory; /* +0x58 */
+    HksGlobal *memory; /* +0x58, the global state's head */
     u8 unknown60[0x18];
     HksObject *values;    /* +0x78 */
     size_t valueCount;    /* +0x80 */

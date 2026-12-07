@@ -7,7 +7,7 @@ extern const char D_15ba83d[64];
 extern const char D_15ba87d[20];
 extern const char D_15ba891[87];
 
-int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Expression016bb0c0 *value,
+int FUN_00db0840(Object016bb0c0 *self, HksString *name, const Expression016bb0c0 *value,
                  TypeResult016bb0c0 *expected); /* derived name */
 
 /* derived names: checks a key of a table constructor against the structure
@@ -16,7 +16,7 @@ int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Express
  * after an error for a key that cannot name a slot; for a string constant
  * the structure declares, the slot's declared type and a record of it go in
  * the result, and the value is checked against it (FUN_00db0840) */
-int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,
+int FUN_00daaed0(Object016bb0c0 *self, HksStructurePrototype *structure, Expression016bb0c0 *key,
                  const Expression016bb0c0 &value, TypeResult016bb0c0 *result) /* derived name */
 {
     int structures = self->structures;
@@ -29,10 +29,10 @@ int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression0
     case 2:
     case 3:
     case 5: {
-        if (structure->open)
+        if (structure->allowsBackingTable)
             return 4;
         char message[0x400];
-        FUN_00d95b60(message, sizeof(message), D_15ba759, structure->name->chars);
+        FUN_00d95b60(message, sizeof(message), D_15ba759, structure->name->data);
         self->lexer->error(message);
         return 3;
     }
@@ -40,9 +40,9 @@ int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression0
         const Constant016bb0c0 &constant = self->functions.top->constants.at(key->info);
         if ((constant.type & 0xf) != 4)
             break;
-        ScriptString016bb0c0 *name = static_cast<ScriptString016bb0c0 *>(constant.object);
+        HksString *name = static_cast<HksString *>(constant.object);
         for (u64 i = 0; i < structure->slotCount; ++i) {
-            StructureSlot016bb0c0 *slot = &structure->slots[i];
+            HksStructSlot *slot = &structure->slots[i];
             if (slot->name == name) {
                 result->valid = 1;
                 int type = slot->type ? slot->type : -1;
@@ -53,10 +53,10 @@ int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression0
                 return FUN_00db0840(self, name, &value, result);
             }
         }
-        if (structure->open)
+        if (structure->allowsBackingTable)
             return 4;
         char message[0x400];
-        FUN_00d95b60(message, sizeof(message), D_15ba83d, name->chars, structure->name->chars);
+        FUN_00d95b60(message, sizeof(message), D_15ba83d, name->data, structure->name->data);
         self->lexer->error(message);
         return 3;
     }
@@ -68,10 +68,10 @@ int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression0
     default:
         return 3;
     }
-    if (structure->open)
+    if (structure->allowsBackingTable)
         return 4;
     char message[0x400];
-    FUN_00d95b60(message, sizeof(message), D_15ba891, structure->name->chars);
+    FUN_00d95b60(message, sizeof(message), D_15ba891, structure->name->data);
     self->lexer->error(message);
     return 3;
 }

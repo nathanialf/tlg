@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016a8b58.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_0036a1b0 is this file's static initializer. It builds
@@ -74,3 +75,21 @@ static Name D_57cf870[] = {
     Name(D_156a487), Name(D_156a492), Name(D_156a49d), Name(D_156a4a8), Name(D_156a4b3),
     Name(D_156a4be), Name(D_156a4c9), Name(D_156a4d4), Name(D_156a4df), Name(D_156a4ea),
     Name(D_156a4f5), Name(D_156a500), Name(D_156a50b), Name(D_156a516), Name(D_156a521)};
+
+/* derived name: FUN_00368a80, the constructor (here with the two lists it
+ * reads): the root's, 2 at +0x24, the first Name the last of the first
+ * list and the second the last of the second, then each array emptied to
+ * room for its list and the list's Names added in order (FUN_01344d90,
+ * FUN_01344a20; the last add tail-called) */
+Object016a8b58::Object016a8b58(const Name &name)
+    : Object016b9108(name), unknown24(2), name28(D_57cf800[25]), name48(D_57cf870[24])
+{
+    const unsigned count30 = sizeof(D_57cf800) / sizeof(D_57cf800[0]);
+    names30.clear(count30);
+    for (unsigned i = 0; i < count30; ++i)
+        names30.add(D_57cf800[i]);
+    const unsigned count50 = sizeof(D_57cf870) / sizeof(D_57cf870[0]);
+    names50.clear(count50);
+    for (unsigned i = 0; i < count50; ++i)
+        names50.add(D_57cf870[i]);
+}

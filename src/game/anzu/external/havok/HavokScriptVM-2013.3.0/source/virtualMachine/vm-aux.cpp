@@ -8,6 +8,11 @@ extern const char D_15b96ea[55]; /* the buffer parameter's message */
 extern const char D_15b8c8e[10]; /* "s != NULL" */
 extern const char D_15b9124[16]; /* "hksi_lua_insert" */
 extern const char D_15b8c98[44]; /* the state parameter's message */
+extern const char D_15be7df[27]; /* "too many results to unpack" */
+
+/* derived name: an optional integer argument, the default when it is
+ * absent (FUN_00dc0440, leaf_00dc0440.cpp) */
+int FUN_00dc0440(lua_State *s, int argument, int def);
 
 /* hksi_luaL_addvalue (the name from its assertion message): the string on
  * the stack's top added to the buffer; what fits is copied at once and the
@@ -56,4 +61,34 @@ void FUN_00dd30b0(luaL_Buffer *buffer)
     FUN_00ddb460(buffer);
     hksi_luaL_addlstring(buffer, s, len);
     hksi_lua_remove(buffer->L, index);
+}
+
+/* derived name: Lua's luaB_unpack, the base library's "unpack": the values
+ * of a table (or a structure) from the second argument (1 when absent) to
+ * the third (the table's length when absent) pushed, their count returned;
+ * an empty range pushes none, a count past an int's range is the error */
+// NONMATCHING: 359 bytes for 359, 85/103 single-unit (round 1403E, 2 compiles; the loop as Lua's
+// lua_rawgeti calls or with the top kept in a local: the same). Left: hksi_hksL_checktable's two tests
+// come out as one `or` of the 5 and 12 compares before one test of 9 and 10, the base keeps each compare
+// beside the 9/10 test in its own branch (`test dl, al; jne`, `and cl, al; jne`); and the stack's top is
+// read once before the room test and again only after the growth call in the base (load PRE), read in
+// the test (`add rax, [r14+0x48]`) and again after the merge here. Lead for the second: whether the
+// helper's `n > 0` test is still standing when GVN runs (a third predecessor without the load stops PRE)
+int FUN_00dedbc0(lua_State *s)
+{
+    hksi_hksL_checktable(s, 1);
+    int i = FUN_00dc0440(s, 2, 1);
+    const int e = FUN_00dc0440(s, 3, hksi_lua_objlen(s, 1));
+    if (i > e)
+        return 0;
+    const int n = e - i + 1;
+    if (n <= 0) {
+        FUN_00dbe320(s, D_15be7df);
+    } else {
+        hksi_lua_checkstack(s, n);
+        do
+            hksi_lua_rawgeti(s, 1, i);
+        while (i++ < e);
+    }
+    return n;
 }

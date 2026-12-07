@@ -90,6 +90,23 @@ struct Slot013cd320 { /* derived name */
 };
 
 class Owner00f707b0;
+struct Body0059d4e0;   /* tlg_game_mover0059d4e0.h */
+struct Limits0059d4e0; /* tlg_game_mover0059d4e0.h */
+struct Second0059d4e0; /* tlg_game_mover0059d4e0.h */
+struct Model0148a5e0;  /* tlg_game_joints0148a5e0.h */
+struct Rig00ca30a0;    /* tlg_game_rig00ca30a0.h */
+struct Target0059d4e0; /* tlg_game_mover0059d4e0.h */
+struct Float4A;        /* tlg_math.h */
+
+/* derived names: the first records of a target, null for none, set from a
+ * reference held for the reads (FUN_013cd810: the pair's address formed
+ * before the reference is copied, both cleared in one store after) */
+struct Records013cd810 {    /* derived name */
+    Limits0059d4e0 *limits; /* +0x0 */
+    Second0059d4e0 *second; /* +0x8 */
+
+    void read(Ref00503fb0<Target0059d4e0> target); /* derived name: leaf_013cd810.cpp */
+};
 struct Context016b4560; /* tlg_game_base016b4560.h */
 struct Component00503fb0;
 
@@ -125,8 +142,8 @@ class Object013cd320 /* derived name */
 
     void FUN_013cd5c0(); /* derived name: called first by the destructor; not traced */
     /* derived names: called by FUN_010e9860 with the context, the owner, a
-     * Name and whether the pass is not 2; not traced */
-    void FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name, bool flag);
+     * Name and whether the pass is not 2 (an int: `test r14d, r14d`) */
+    void FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name, int flag);
     void FUN_013cdc40(Element013cd320 *element); /* derived name: not traced */
 
     /* the slots made for the count at +0x10 (FUN_010e9860 at 0x10ea297: the
@@ -135,7 +152,7 @@ class Object013cd320 /* derived name */
      * for that count (0x10ea383: `mov rdx, r15`, the count not read again) */
     void makeSlots() /* derived name */
     {
-        unknown120 = unknown0;
+        unknown120 = model0;
         count128 = count10;
         const int count = count10;
         array130 = new Slot013cd320[count];
@@ -152,11 +169,14 @@ class Object013cd320 /* derived name */
     }
 
   public:
-    void *unknown0; /* +0x0: copied to +0x120 when the slots are made */
-    u8 unknown8[0x8];
-    int count10; /* +0x10: the count of slots */
-    u8 unknown14[0x14];
-    Owner00f707b0 *owner28; /* +0x28: its rates read by FUN_010e9860 */
+    Model0148a5e0 *
+        model0; /* +0x0: the node's model (FUN_013cd810); copied to +0x120 when the slots are made */
+    Rig00ca30a0 *rig8; /* +0x8: the node's rig (FUN_013cd810) */
+    int count10;       /* +0x10: the count of slots, from the transform at the context's top */
+    u8 unknown14[0x4];
+    Context016b4560 *context18; /* +0x18: the context FUN_013cd810 is given */
+    Body0059d4e0 *body20;       /* +0x20: the context's body */
+    Owner00f707b0 *owner28;     /* +0x28: its rates read by FUN_010e9860 */
 
   private:
     Name name30; /* +0x30 */
@@ -177,7 +197,11 @@ class Object013cd320 /* derived name */
     Component00503fb0 *componentc8;
     Component00503fb0 *componentd0;
     Component00503fb0 *componentd8;
-    u8 unknowne0[0x28];
+    /* +0xe0 to +0x100: set by FUN_013cd810 from the context */
+    Records013cd810 recordse0; /* +0xe0: the first records of the body's target */
+    Body0059d4e0 *bodyf0;      /* +0xf0: the context's body again */
+    void *unknownf8;           /* +0xf8: the context's +0x18 */
+    Float4A *position100;      /* +0x100: the position of the transform at the context's top */
     Array01343a80<Element013cd320> array108; /* +0x108 */
 
   private:

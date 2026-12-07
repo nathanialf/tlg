@@ -57,3 +57,32 @@ void FUN_00dcb2e0(Writer00dcaee0 *writer, lua_State *state) /* derived name */
     if (writer->buffer->full)
         FUN_00dca5c0(writer, 0);
 }
+
+/* derived names: a record of tag 0xc: FUN_013bcc20 starts it, then the
+ * function's address as a 64-bit value, its source's name, its own name
+ * ("(anonymous)" without one) and the line it is defined on; a stripped
+ * function's names are "(*stripped)" and its line -1. A buffer that came
+ * out full is handed to FUN_00dca5c0. */
+// NONMATCHING: 247/269, 1415 bytes as the base (round 1394E, 1 compile): the 64-bit swap's schedule only
+// (FUN_00dcaee0's class, as FUN_00dcaba0: the base copies the value four times, shifts and masks each as
+// a group and ors into the bit-56 term's register); every block, string and store is the base's.
+void FUN_00dcb620(Writer00dcaee0 *writer, HksProto *proto) /* derived name */
+{
+    FUN_013bcc20(writer, 0xc);
+    writer->buffer->write(reinterpret_cast<u64>(proto));
+    if (proto->debugInfo) {
+        writeString(writer->buffer, proto->debugInfo->source->data,
+                    proto->debugInfo->source->length());
+        if (HksString *name = proto->debugInfo->name)
+            writeString(writer->buffer, name->data, strlen(name->data));
+        else
+            writeString(writer->buffer, "(anonymous)", 11);
+        writer->buffer->write(u32(proto->debugInfo->lineDefined));
+    } else {
+        writeString(writer->buffer, "(*stripped)", 11);
+        writeString(writer->buffer, "(*stripped)", 11);
+        writer->buffer->write(u32(-1));
+    }
+    if (writer->buffer->full)
+        FUN_00dca5c0(writer, 0);
+}

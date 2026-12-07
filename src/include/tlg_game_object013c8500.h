@@ -6,6 +6,7 @@
 #define TLG_GAME_OBJECT013C8500_H
 
 #include "tlg_hks.h"
+#include "tlg_hks_memory.h"
 #include "tlg_types.h"
 
 /* derived names: the values a walk visits from `first` up to `last`
@@ -95,49 +96,6 @@ struct Array00dd2500 {
     Element00dd2500 *elements; /* +0x8 */
 };
 
-/* derived names: the allocator of the state at +0x10 of the walker (a
- * block, its old size and its new one; 0 and 0 to allocate), the bytes it
- * holds at +0x18 and the debugger's link at +0x50 (FUN_00d9e3b0 reports a
- * freed block to the object at +0x4a0 of the record at +0x10 of it) */
-struct HksDebugger00d9e3b0 {
-    u8 unknown0[0x4a0];
-    void *memoryHook; /* +0x4a0: told of a freed block (FUN_00dcaee0) */
-};
-
-struct HksDebugLink00d9e3b0 {
-    u8 unknown0[0x10];
-    HksDebugger00d9e3b0 *debugger; /* +0x10 */
-};
-
-struct NameTable016bb0c0; /* derived name: tlg_game_scriptcode.h */
-struct Structure016bb0c0; /* derived name: tlg_game_scriptcode.h */
-
-/* derived names: also the script compiler's view of it (the slots of
- * 0x16bb0c0): the table names are made in at +0x1a8, the table of
- * structures by name at +0x1e8 */
-struct HksAllocator00dd1740 {
-    void *(*allocate)(void *user, void *block, size_t oldSize, size_t newSize); /* +0x0 */
-    void *user;                                                                 /* +0x8 */
-    u8 unknown10[0x8];
-    size_t used; /* +0x18: the bytes the blocks it gave hold */
-    u8 unknown20[0x30];
-    HksDebugLink00d9e3b0 *debugLink; /* +0x50 */
-    u8 unknown58[0x150];
-    NameTable016bb0c0 *names; /* +0x1a8: its address is passed */
-    u8 unknown1b0[0x28];
-    Structure016bb0c0 *
-        *structuresById;   /* +0x1d8: the structures by id, the first id 1 (FUN_00daaed0) */
-    u16 structureCount;    /* +0x1e0: the structures by id (FUN_00db2d40 adds one) */
-    u16 structureCapacity; /* +0x1e2: their room, doubled when full (FUN_00db2d40) */
-    u8 padding1e4[0x4];
-    HksTable *structures; /* +0x1e8 */
-};
-
-struct HksState00dd1740 {
-    u8 unknown0[0x10];
-    HksAllocator00dd1740 *allocator; /* +0x10 */
-};
-
 /* derived names: a node of the walker's tree of the objects it has walked,
  * ordered by address */
 struct VisitedNode00dd1740 {
@@ -146,39 +104,16 @@ struct VisitedNode00dd1740 {
     VisitedNode00dd1740 *right; /* +0x10 */
 };
 
-/* externalAllocate (the name from its assertion message, MemoryManager.h of
- * the VM, line 59): the allocator's function on a block, its old size and
- * its new one (0 and 0 to allocate, a new size of 0 to free), whose answer
- * must be 8-byte aligned */
-inline void *externalAllocate(HksAllocator00dd1740 *allocator, void *block, size_t oldSize,
-                              size_t newSize)
+/* a block from the state's allocator (its global state; externalAllocate
+ * on the global is tlg_hks_memory.h's) */
+inline void *externalAllocate(lua_State *state, size_t size)
 {
-    void *allocation = allocator->allocate(allocator->user, block, oldSize, newSize);
-    if (!(((size_t)allocation & 0x7) == 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xab100901, "((hksSize)allocation & 0x7) == 0", "externalAllocate",
-               "Havok Script requires allocations to be at least 8-byte aligned",
-               "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../"
-               "source/Debugger/../Platform/String/../../virtualMachine/String/../Memory/"
-               "MemoryManager.h",
-               59);
-        __builtin_trap();
-    }
-    return allocation;
+    return externalAllocate(state->global, 0, 0, size);
 }
-
-/* a block from the state's allocator */
-inline void *externalAllocate(HksState00dd1740 *state, size_t size)
-{
-    return externalAllocate(state->allocator, 0, 0, size);
-}
-
-void FUN_00dcaee0(void *hook, void *block, int tag, size_t size); /* derived name; not traced */
 
 /* derived name: a tree of visited nodes given back to the state's
  * allocator, each subtree first (its link cleared after), then the node */
-inline void FUN_013bf660(VisitedNode00dd1740 *node, HksState00dd1740 *state)
+inline void FUN_013bf660(VisitedNode00dd1740 *node, lua_State *state)
 {
     if (node->left) {
         FUN_013bf660(node->left, state);
@@ -188,21 +123,21 @@ inline void FUN_013bf660(VisitedNode00dd1740 *node, HksState00dd1740 *state)
         FUN_013bf660(node->right, state);
         node->right = 0;
     }
-    externalAllocate(state->allocator, node, sizeof(VisitedNode00dd1740), 0);
+    externalAllocate(state->global, node, sizeof(VisitedNode00dd1740), 0);
 }
 
 /* derived name: a block of `size` bytes given back to the state's
- * allocator: the debugger's hook told first when there is one, the
- * allocator's count of bytes lowered (FUN_00d9e3b0: `sub [r14+0x18], r13`
- * before the call) */
-inline void externalFree(HksState00dd1740 *state, void *block, size_t size, int tag)
+ * allocator: the profiler of the memory thread's global told first when
+ * there is one, the global's count of bytes lowered (FUN_00d9e3b0: `sub
+ * [r14+0x18], r13` before the call) */
+inline void externalFree(lua_State *state, void *block, size_t size, int tag)
 {
-    HksAllocator00dd1740 *allocator = state->allocator;
-    if (HksDebugLink00d9e3b0 *link = allocator->debugLink)
-        if (void *hook = link->debugger->memoryHook)
-            FUN_00dcaee0(hook, block, tag, size);
-    allocator->used -= size;
-    externalAllocate(allocator, block, size, 0);
+    HksGlobal *global = state->global;
+    if (lua_State *thread = global->memoryThread)
+        if (Writer00dcaee0 *profiler = thread->global->profiler)
+            FUN_00dcaee0(profiler, reinterpret_cast<u64>(block), tag, size);
+    global->used -= size;
+    externalAllocate(global, block, size, 0);
 }
 
 /* derived names: slot 12's array: 16-byte elements and their signed count */
@@ -292,12 +227,6 @@ struct Record00dd1950 {
     void *unknown588; /* +0x588: to FUN_013bfee0 */
 };
 
-/* derived names: a string of the VM, its characters from +0x14 */
-struct String00dd2f70 {
-    u8 unknown0[0x14];
-    char chars[1]; /* +0x14 */
-};
-
 struct Record00dd1950;
 
 /* derived names: slot 3's record (the thread: its global state at +0x10,
@@ -353,8 +282,8 @@ struct Record00dd2190 {
     u8 unknown0[0x8];
     Block00dd2190 block8;          /* +0x8 */
     PointerArray00dd2190 pointers; /* +0x18 */
-    String00dd2f70 *source;        /* +0x28: to FUN_013bf850 */
-    String00dd2f70 *name;          /* +0x30 */
+    HksString *source;             /* +0x28: to FUN_013bf850 */
+    HksString *name;               /* +0x30 */
     Array00dd2500 array38;         /* +0x38 */
 };
 
@@ -363,38 +292,14 @@ struct Record00dd2190 {
  * kinds of the group's values (value i's kind in its low four bits at byte
  * i % 8 of group i / 8: `and edx, 0x7c0; or rax, rdx`), value i the pointer
  * at +0x10 + 8 * i; the first group holds the layout at +0x18 (value 1) and
- * the environment at +0x28 (value 3). The layout: the count of its slots
- * at +0x0, two flags at +0x8 and +0xc, the slots from +0x20, 24 bytes each
- * (a name, an int at +0xc that keeps a slot from being walked, the index
- * of its value at +0x11). */
-struct Slot00dd11d0 {
-    void *name; /* +0x0: walked as a value of kind 4 */
-    u8 unknown8[0x4];
-    int unknownC; /* +0xc: a slot with it set is not walked */
-    u8 unknown10;
-    u8 index; /* +0x11: of the slot's value in its record */
-    u8 unknown12[0x6];
-};
-
-struct Layout00dd11d0 {
-    u64 count;    /* +0x0: of the slots */
-    int unknown8; /* +0x8: slot 1's value is walked when it is set */
-    int unknownC; /* +0xc: the record's environment is walked when it is set */
-    u8 unknown10[0x10];
-    Slot00dd11d0 slots[2]; /* +0x20 */
-
-    /* the slot at an 8-bit index (`movzx ecx, r15b` over the walk's
-     * 64-bit counter) */
-    const Slot00dd11d0 &slot(u8 index) const /* derived name */
-    {
-        return slots[index];
-    }
-};
-
+ * the environment at +0x28 (value 3). The layout is the structure's
+ * prototype (tlg_hks.h's HksStructurePrototype: its meta flag says slot 1's
+ * value is walked, allowsBackingTable the environment; a slot marked
+ * internal is not walked). */
 struct Record00dd11d0 {
     u8 unknown0[0x10];
-    u8 kinds[8];            /* +0x10: the kinds of the first group's values */
-    Layout00dd11d0 *layout; /* +0x18 */
+    u8 kinds[8];                   /* +0x10: the kinds of the first group's values */
+    HksStructurePrototype *layout; /* +0x18 */
     void *unknown20;
     void *environment; /* +0x28: to FUN_013bfaf0 */
 
@@ -423,7 +328,7 @@ class Object013c8500 /* derived name */
   public:
     /* derived name: inlined in the writer's constructor (0xdd2650): no
      * object walked yet, the state */
-    explicit Object013c8500(HksState00dd1740 *state) : visited(0), state(state) {}
+    explicit Object013c8500(lua_State *state) : visited(0), state(state) {}
 
     virtual void release() /* derived name */
     {
@@ -441,7 +346,7 @@ class Object013c8500 /* derived name */
      * element: three hooks 39 slots apart around the element's own mark */
     virtual void visit00dd0ce0(const Record00dd0ce0 *record);    /* 0xdd0ce0 */
     virtual void markUpvalue(const Upvalue00dd2e60 *upvalue);    /* 0xdd0f20 */
-    virtual void markString(const String00dd2f70 *string);       /* 0xdd0f80 */
+    virtual void markString(const HksString *string);            /* 0xdd0f80 */
     virtual void visit00dd0f90(const Table00dd0f90 *table);      /* 0xdd0f90 */
     virtual void markUserData(const UserData00dd2cf0 *userData); /* 0xdd1380 */
     virtual void visit00dd13d0(const Record00dd13d0 *record);    /* 0xdd13d0 */
@@ -480,7 +385,7 @@ class Object013c8500 /* derived name */
     virtual void visit00dd22f0(const Block00dd1950 *block); /* 0xdd22f0 */
     virtual void beforeThread(const Record00dd0ce0 *thread);
     virtual void beforeUpvalue(const Upvalue00dd2e60 *upvalue);
-    virtual void beforeString(const String00dd2f70 *string);
+    virtual void beforeString(const HksString *string);
     virtual void beforeTable00dd0f90(const Table00dd0f90 *table);
     virtual void beforeRecord00dd11d0(const Record00dd11d0 *record);
     virtual void beforeUserData(const UserData00dd2cf0 *userData);
@@ -519,7 +424,7 @@ class Object013c8500 /* derived name */
     virtual void beforeBlock1d8(const Block00dd1950 *block);
     virtual void enterThread(const Record00dd0ce0 *thread);
     virtual void enterUpvalue(const Upvalue00dd2e60 *upvalue);
-    virtual void enterString(const String00dd2f70 *string);
+    virtual void enterString(const HksString *string);
     virtual void enterTable00dd0f90(const Table00dd0f90 *table);
     virtual void enterRecord00dd11d0(const Record00dd11d0 *record);
     virtual void enterUserData(const UserData00dd2cf0 *userData);
@@ -558,7 +463,7 @@ class Object013c8500 /* derived name */
     virtual void enterBlock1d8(const Block00dd1950 *block);
     virtual void afterThread(const Record00dd0ce0 *thread);
     virtual void afterUpvalue(const Upvalue00dd2e60 *upvalue);
-    virtual void afterString(const String00dd2f70 *string);
+    virtual void afterString(const HksString *string);
     virtual void afterTable00dd0f90(const Table00dd0f90 *table);
     virtual void afterRecord00dd11d0(const Record00dd11d0 *record);
     virtual void afterUserData(const UserData00dd2cf0 *userData);
@@ -742,7 +647,7 @@ class Object013c8500 /* derived name */
      * (FUN_013c0180, kind 10), a closure (FUN_013c0030, kind 9) and a
      * thread (FUN_013bf510, kind 8) */
     void visit(const Upvalue00dd2e60 *upvalue);
-    void visit(const String00dd2f70 *string);
+    void visit(const HksString *string);
     void visit(const Table00dd0f90 *table);
     void visit(const Record00dd11d0 *record);
     void visit(const Record00dd1510 *method);
@@ -864,7 +769,7 @@ class Object013c8500 /* derived name */
 
   private:
     VisitedNode00dd1740 *visited; /* +0x8: the objects already walked */
-    HksState00dd1740 *state;      /* +0x10 */
+    lua_State *state;             /* +0x10 */
 };
 
 #endif

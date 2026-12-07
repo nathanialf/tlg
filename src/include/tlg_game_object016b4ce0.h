@@ -59,7 +59,9 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     int state10; /* +0x10: 2 and up shown, 4 faded, 5 fading, 7 not changed */
     u8 shown14;  /* +0x14: 1 while the entry is in its list (`movzx eax, byte [r14+0x14];
                      cmp eax, 1` at 0x1390cd7) */
-    u8 unknown15;
+    /* +0x15: cleared, with "GuideSystem.CallOutOfView" when +0x85 is
+     * set, as the guide's entries are hidden (FUN_00b12fd0) */
+    u8 outOfView15;
     u8 waiting16; /* +0x16: set where the state is not 4 */
     bool full17;  /* +0x17: the fade goes to 255 whatever the count */
     /* the object the handlers run on and the handlers run when the entry is
@@ -75,7 +77,9 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     u8 unknown78[0xa];
     bool callEnter82; /* +0x82: "GuideSystem.CallEnter" called when shown */
     bool callExit83;  /* +0x83: "GuideSystem.CallExit" called when hidden */
-    u8 unknown84[0x4];
+    u8 unknown84;
+    bool callOutOfView85; /* +0x85: "GuideSystem.CallOutOfView" called when the guide hides it */
+    u8 unknown86[0x2];
     int unknown88;       /* +0x88: cleared when shown or hidden */
     int id8C;            /* +0x8c: the argument of the two script calls (type 3) */
     Fade016b4ce0 fade90; /* +0x90 */
@@ -236,6 +240,10 @@ class Object016b4ce0 /* derived name */
      * emptied (leaf_00b127e0.cpp) */
     friend void FUN_00b127e0(Object016b4ce0 *self, bool stopping);
 
+    /* 0xb12fd0: the entries of the three lists hidden unless stopping, the
+     * lists and the held changes released (leaf_013907f0.cpp) */
+    friend void FUN_00b12fd0(Object016b4ce0 *self, bool stopping);
+
     /* 0x13907f0: an entry shown or hidden (leaf_013907f0.cpp) */
     friend void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
 
@@ -377,9 +385,9 @@ inline void Object016b4ce0::restartFade()
  * and false by the constructor */
 void FUN_00b127e0(Object016b4ce0 *self, bool stopping);
 
-/* derived name: the guide's entries hidden (not written; `test r14b, r14b`
- * on its flag at 0xb13094); Guide_Reset (leaf_00875d70.cpp) calls it with
- * false */
+/* derived name: the guide's entries hidden (leaf_013907f0.cpp; `test r14b,
+ * r14b` on its flag at 0xb13094); Guide_Reset (leaf_00875d70.cpp) calls it
+ * with false */
 void FUN_00b12fd0(Object016b4ce0 *self, bool stopping);
 
 /* derived name: a counted reference another thread may replace, emptied by

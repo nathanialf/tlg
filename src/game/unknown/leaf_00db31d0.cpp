@@ -15,20 +15,20 @@
 // without its explicit padding, does not change it. The structure is the userdata's payload past
 // its block, through the block's type (cookbook 11801's bitcast form): the select is tested
 // (`cmove rbx, rax; test rbx, rbx`, the base's) where the field's address was taken as never null
-void FUN_00db31d0(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00db31d0(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     if (!self->structures)
         return;
     HksObject value;
-    findString(self->state->allocator->structures, name, value);
-    Structure016bb0c0 *structure = (value.type & 0xf) == 7
-                                       ? reinterpret_cast<Structure016bb0c0 *>(
-                                             static_cast<HksUserdata *>(value.value.pointer) + 1)
-                                       : 0;
+    findString(self->state->global->structureTypes, name, value);
+    HksStructurePrototype *structure =
+        (value.type & 0xf) == 7 ? reinterpret_cast<HksStructurePrototype *>(
+                                      static_cast<HksUserdata *>(value.value.pointer) + 1)
+                                : 0;
     if (!structure) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message), "Attempt to reference an undefined structure '%s'.",
-                     name->chars);
+                     name->data);
         self->lexer->error(message);
     }
     self->structure = structure;

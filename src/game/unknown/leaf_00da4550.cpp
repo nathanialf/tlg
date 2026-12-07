@@ -9,8 +9,7 @@
  * set */
 void FUN_00da4550(Object016bb0c0 *self) /* derived name */
 {
-    Name016bb0c0 *name =
-        FUN_00dd0a60(&self->state->allocator->names, self->state, "(main chunk)", 12);
+    HksString *name = FUN_00dd0a60(&self->state->global->strings, self->state, "(main chunk)", 12);
     FUN_00da3370(self->functions.push(), self->state, self, name);
     self->functions.top->vararg = 2;
     ScriptFunction016bb0c0 *fs = self->functions.top;

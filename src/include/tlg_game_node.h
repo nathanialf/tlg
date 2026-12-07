@@ -52,7 +52,13 @@ struct Component00503fb0 : public Object016b9108 { /* derived name */
      * and FUN_0126eb60; a dword (FUN_008eed30 stores 1 and 0 with
      * `mov dword ptr [rax + 0x5c]`, its readers' `test byte` narrowed) */
     unsigned flags5c;
-    u8 unknown60[0x1c];
+    u8 unknown60[0x4];
+    /* +0x64: flags of the component of the type the pointer at 0x5946a58
+     * holds; bit 28 is set by FUN_00abb6d0 and cleared by FUN_00abbbe0, each
+     * time with flag 4 of `flags` at +0x20 (`and ecx, 0xefffffff; cmp edx,
+     * ecx; je` at 0xabbc7a) */
+    unsigned flags64;
+    u8 unknown68[0x14];
     /* +0x7c: tested non-zero for the component of the type the pointer at
      * 0x5823930 holds by the script function PhysicsIsAttachedProjectile
      * (FUN_00a148f0) */

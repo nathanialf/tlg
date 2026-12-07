@@ -3,6 +3,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016ca768.h"
 #include "tlg_game_object016d6b08.h"
+#include "tlg_game_object016c23e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -20,6 +21,7 @@ extern const char D_15c9a05[17];
 extern const char D_15c9a16[39];
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
+extern const char D_15c9793[20];
 
 Name D_5ad7ae0(D_15cb5dd, false);
 Name D_5ad7ae4(D_15cb5e6, false);
@@ -220,4 +222,27 @@ Object016cab48::Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owne
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
     pool.get()->unknown100 &= ~2u;
+}
+
+/* FUN_01227740: the constructor (the form of Object016c1300's, FUN_0108d910
+ * in func_0109d7d0.cpp): the members in the list, the part at +0x2d0 with
+ * its own (tlg_game_object016c23e0.h), then the body's clears, the -1 pair,
+ * the name from its string, the registry and the two pointers.
+ * Object00c1b7f0's constructor (leaf_00c1b7f0.cpp) and the heap index
+ * (leaf_0139e0d0.cpp) are inlined by the link. */
+Object016c23e0::Object016c23e0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1d4(1.0f, 1.0f, 1.0f, 1.0f), unknown1e4(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1f4(1.0f, 1.0f, 1.0f, 1.0f), unknown204(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown220(0.0f, 0.0f, 0.0f, 0.0f), unknown230(-1.0f), unknown234(0)
+{
+    active248 = 0;
+    unknown24c = 0;
+    unknown23c = false;
+    unknown240 = -1;
+    unknown244 = -1;
+    name238 = Name(D_15c9793, false);
+    registry = 0;
+    unknown268 = 0;
+    unknown270 = 0;
 }

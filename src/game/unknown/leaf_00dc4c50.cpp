@@ -186,11 +186,11 @@ static inline u8 structureTag(const HksStruct *structure, size_t index)
  * FUN_00dc5600), a table (2, unless null). derived name */
 void FUN_00dc5930(HksMarker *marker, HksStruct *structure, HksMarkFrame *frame, size_t depth)
 {
-    const HksStructType *type = structure->type;
+    const HksStructurePrototype *type = structure->type;
     const size_t count = type->slotCount;
     for (unsigned i = frame->arrayIndex; i < count; ++i) {
         const HksStructSlot &slot = type->slots[i];
-        switch (slot.unknownC) {
+        switch (slot.internal) {
         case 0: {
             const size_t index = slot.index;
             if (const u8 tag = structureTag(structure, index)) {

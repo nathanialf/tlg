@@ -84,6 +84,8 @@ struct StepOwner01245b60 : StepOwnerBase00fb5c50 {
     StepContext00fb5c50 context; /* +0x2d0 */
 };
 
+struct StepModel01246b00; /* derived name: leaf_01246b00.cpp */
+
 class Stepper00fb5c50
 {
   public:
@@ -119,7 +121,8 @@ class Stepper00fb5c50
     }
 
     StepOwnerBase00fb5c50 *owner; /* +0x8 */
-    u8 unknown10[0x48];
+    StepModel01246b00 *model10;   /* +0x10: the model whose vertex map FUN_01246b00 reads */
+    u8 unknown18[0x40];
     int state; /* +0x58 */
     u8 unknown5c[4];
     float unknown60; /* +0x60: the level at the last step */

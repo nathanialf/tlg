@@ -7,16 +7,17 @@
  * when the structure the constructor builds declares no slot of the name
  * given and its instances take no other keys (the message is a fact); the
  * expression on top set to the name's string constant */
-void FUN_00daa910(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00daa910(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     checkLimit(self, self->constructors.top->hashItems, 0x7fffffff,
                "hash items in a table constructor.");
-    Structure016bb0c0 *structure = self->constructors.top->structure;
-    if (self->structures && structure && !hasSlot(structure, name) && !structure->open) {
+    HksStructurePrototype *structure = self->constructors.top->structure;
+    if (self->structures && structure && !hasSlot(structure, name) &&
+        !structure->allowsBackingTable) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message),
-                     "Attempt to assign slot '%s' on instances of '%s is not allowed.", name->chars,
-                     structure->name->chars);
+                     "Attempt to assign slot '%s' on instances of '%s is not allowed.", name->data,
+                     structure->name->data);
         self->lexer->error(message);
     }
     Expression016bb0c0 *e = self->functions.top->expressions.top;

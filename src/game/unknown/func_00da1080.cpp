@@ -43,10 +43,10 @@ void FUN_00d9f400(Parser00d9f400 *parser, int who, int what, int where) /* deriv
 }
 
 /* derived name: Lua's str_checkname */
-static inline ScriptString016bb0c0 *checkName(Parser00d9f400 *parser)
+static inline HksString *checkName(Parser00d9f400 *parser)
 {
     check(parser, 0x400022);
-    ScriptString016bb0c0 *const name = parser->lex->currentToken().string;
+    HksString *const name = parser->lex->currentToken().string;
     nextToken(parser->lex);
     return name;
 }
@@ -129,7 +129,7 @@ void FUN_00da22b0(Parser00d9f400 *parser) /* derived name */
 {
     nextToken(parser->lex);
     check(parser, 0x400022);
-    ScriptString016bb0c0 *const name = parser->lex->currentToken().string;
+    HksString *const name = parser->lex->currentToken().string;
     parser->code->beginMake(name);
     nextToken(parser->lex);
     FUN_00da2410(parser);
@@ -151,7 +151,7 @@ void FUN_00da1b80(Parser00d9f400 *parser, int self, int line) /* derived name */
             const int token = parser->lex->currentToken().token;
             if (token == 0x400022) {
                 LexState00d9eb40 *const lex = parser->lex;
-                ScriptString016bb0c0 *const name = lex->currentToken().string;
+                HksString *const name = lex->currentToken().string;
                 lookAhead(lex);
                 if (lex->lookahead.token == ':') {
                     nextToken(parser->lex);
@@ -286,7 +286,7 @@ void FUN_00da29b0(Parser00d9f400 *parser, int *call) /* derived name */
         case ':': {
             nextToken(parser->lex);
             check(parser, 0x400022);
-            ScriptString016bb0c0 *const name = parser->lex->currentToken().string;
+            HksString *const name = parser->lex->currentToken().string;
             nextToken(parser->lex);
             parser->code->methodName(name);
             FUN_00da2600(parser);
@@ -519,7 +519,7 @@ static void repeatStatement(Parser00d9f400 *parser, int line)
 /* derived name: Lua's fornum: the loop variable (with its type when one was
  * given), "=", the start and the limit, a step when a comma follows (the
  * default one otherwise), then the body */
-void FUN_00da1080(Parser00d9f400 *parser, ScriptString016bb0c0 *name, ScriptString016bb0c0 *type,
+void FUN_00da1080(Parser00d9f400 *parser, HksString *name, HksString *type,
                   int line) /* derived name */
 {
     parser->code->beginNumericFor(line);
@@ -549,8 +549,7 @@ void FUN_00da1080(Parser00d9f400 *parser, ScriptString016bb0c0 *name, ScriptStri
 /* derived name: Lua's forlist: the first variable (its type given by the
  * caller), the others after commas, each a name with a type when a colon
  * follows it, "in" and the values, then the body */
-void FUN_00da14c0(Parser00d9f400 *parser, ScriptString016bb0c0 *name,
-                  ScriptString016bb0c0 *type) /* derived name */
+void FUN_00da14c0(Parser00d9f400 *parser, HksString *name, HksString *type) /* derived name */
 {
     parser->code->beginGenericFor();
     parser->code->beginListVariables();
@@ -561,7 +560,7 @@ void FUN_00da14c0(Parser00d9f400 *parser, ScriptString016bb0c0 *name,
     while (testNext(parser, ',')) {
         check(parser, 0x400022);
         LexState00d9eb40 *const lex = parser->lex;
-        ScriptString016bb0c0 *const variable = lex->currentToken().string;
+        HksString *const variable = lex->currentToken().string;
         lookAhead(lex);
         if (lex->lookahead.token == ':') {
             nextToken(parser->lex);
@@ -587,8 +586,8 @@ static void forStatement(Parser00d9f400 *parser, int line)
 {
     parser->code->beginFor();
     nextToken(parser->lex);
-    ScriptString016bb0c0 *const name = checkName(parser);
-    ScriptString016bb0c0 *type = 0;
+    HksString *const name = checkName(parser);
+    HksString *type = 0;
     if (testNext(parser, ':'))
         type = checkName(parser);
     switch (parser->lex->currentToken().token) {
@@ -661,7 +660,7 @@ static void localStatement(Parser00d9f400 *parser)
     do {
         check(parser, 0x400022);
         LexState00d9eb40 *const lex = parser->lex;
-        ScriptString016bb0c0 *const variable = lex->currentToken().string;
+        HksString *const variable = lex->currentToken().string;
         lookAhead(lex);
         if (lex->lookahead.token == ':') {
             nextToken(parser->lex);
@@ -750,13 +749,13 @@ static void structureStatement(Parser00d9f400 *parser)
     nextToken(parser->lex);
     int members = 0;
     while (parser->lex->currentToken().token != 0x400006) {
-        ScriptString016bb0c0 *const name = checkName(parser);
-        if (strcmp(name->chars, "proxytable") == 0) {
+        HksString *const name = checkName(parser);
+        if (strcmp(name->data, "proxytable") == 0) {
             if (members)
                 parser->reporter->error(
                     "proxytable/meta definition must be at the start of the struct.");
             parser->code->proxyTable();
-        } else if (strcmp(name->chars, "meta") == 0) {
+        } else if (strcmp(name->data, "meta") == 0) {
             if (members)
                 parser->reporter->error(
                     "proxytable/meta definition must be at the start of the struct.");

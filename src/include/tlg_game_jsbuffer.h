@@ -59,6 +59,13 @@ class JsBuffer : public Object016c3be0
         return (desc.CPUAccessFlags & JS_CPU_ACCESS_READ) == 0;
     }
 
+    /* the buffer's memory (+0x30; FUN_00d44b30 reads a file's bytes into
+     * it) */
+    void *memory() const /* derived name */
+    {
+        return entry30;
+    }
+
   private:
     /* CopyResource compares the sizes; both contexts' UpdateSubresource
      * replace a constant buffer's memory */

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object01388080.h"
 
 /* derived names: with a nonzero first value, returns 1 at once; else by kind
  * (0 to 3, the jump table 0x1559c68): kinds 0 to 2 pass the class the pointer
@@ -20,40 +20,13 @@ struct Instance00cb8490; /* derived name */
 
 typedef int (*Visitor00cb8490)(Instance00cb8490 *object); /* derived name */
 
-class Item00d8f280 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
-    virtual void slot9(); /* derived name; not traced */
-};
-
-struct Member05938c40_b0 { /* derived name */
-    u8 unknown0[0x3c8];
-    Item00d8f280 **unknown3c8;
-    u32 unknown3d0;
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0xb0];
-    Member05938c40_b0 *unknownb0;
-};
-
-extern Object05938c40 *D_5938c40;
 extern Class00cb8490 *D_5939080;
 extern Class00cb8490 *D_5946600;
 extern Class00cb8490 *D_5948b00;
 
 void FUN_00cb8490(Class00cb8490 *type, Visitor00cb8490 visit, int flags); /* derived name */
 void FUN_00d8d490(Object00d8f280 *self);                                  /* derived name */
-void FUN_00ce1fd0(Member05938c40_b0 *member);                             /* derived name */
+void FUN_00ce1fd0(CommandQueue05938c40 *queue);                           /* derived name */
 int FUN_00d8ff10(Object00d8ff10 *self);                                   /* derived name */
 int FUN_00d8ff30(Object00d8ff30 *self);                                   /* derived name */
 int FUN_00d8ff50(Object00d8ff50 *self);                                   /* derived name */
@@ -78,11 +51,11 @@ int FUN_00d8f280(Object00d8f280 *self, int busy, int kind) /* derived name */
         return 0;
     case 3: {
         FUN_00d8d490(self);
-        FUN_00ce1fd0(D_5938c40->unknownb0);
-        Member05938c40_b0 *member = D_5938c40->unknownb0;
-        Item00d8f280 **end = member->unknown3c8 + member->unknown3d0;
-        for (Item00d8f280 **item = member->unknown3c8; item != end; ++item)
-            (*item)->slot9();
+        FUN_00ce1fd0(D_5938c40->queue);
+        CommandQueue05938c40 *queue = D_5938c40->queue;
+        Entry05938c40 **end = queue->entries + queue->count;
+        for (Entry05938c40 **entry = queue->entries; entry != end; ++entry)
+            (*entry)->slot9();
         return 1;
     }
     default:

@@ -90,3 +90,67 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown) /* der
         }
     }
 }
+
+/* derived names: the guide's entries hidden: its flags at +0x8 cleared and
+ * the reference at +0x18 emptied; unless stopping, each entry of the list at
+ * +0x80 faded out at once (FUN_00b1aad0 with 0) and, when it was out of
+ * view, "GuideSystem.CallOutOfView" called with its id, and each entry of
+ * the lists at +0x50 and +0x68 marked hidden as FUN_013907f0 does (its
+ * handler at +0x48, "GuideSystem.CallExit"); then the three lists and the
+ * held changes released */
+void FUN_00b12fd0(Object016b4ce0 *self, bool stopping)
+{
+    self->unknown8 = 0;
+    self->unknown9 = 0;
+    self->held18.clear();
+    if (!stopping) {
+        for (Ref00503fb0<Object016b9108> &held : self->array80) {
+            Entry016b4ce0 *entry = Entry016b4ce0::of(held.get());
+            FUN_00b1aad0(entry, true, 0.0f);
+            if (entry->outOfView15) {
+                entry->outOfView15 = 0;
+                entry->unknown88 = 0;
+                if (entry->callOutOfView85) {
+                    ScriptArgument00a2efa0 argument;
+                    argument.set(3, entry->id8C);
+                    FUN_00a2efa0("GuideSystem.CallOutOfView", 1, &argument, 0);
+                }
+            }
+        }
+        for (Ref00503fb0<Object016b9108> &held : self->array50) {
+            Entry016b4ce0 *entry = Entry016b4ce0::of(held.get());
+            entry->changedD1 = 0;
+            if (entry->shown14) {
+                entry->shown14 = 0;
+                entry->unknown88 = 0;
+                if (entry->onExit48)
+                    (entry->handler18.*entry->onExit48)();
+                if (entry->callExit83) {
+                    ScriptArgument00a2efa0 argument;
+                    argument.set(3, entry->id8C);
+                    FUN_00a2efa0("GuideSystem.CallExit", 1, &argument, 0);
+                }
+            }
+        }
+        for (Ref00503fb0<Object016b9108> &held : self->array68) {
+            Entry016b4ce0 *entry = Entry016b4ce0::of(held.get());
+            entry->changedD1 = 0;
+            if (entry->shown14) {
+                entry->shown14 = 0;
+                entry->unknown88 = 0;
+                if (entry->onExit48)
+                    (entry->handler18.*entry->onExit48)();
+                if (entry->callExit83) {
+                    ScriptArgument00a2efa0 argument;
+                    argument.set(3, entry->id8C);
+                    FUN_00a2efa0("GuideSystem.CallExit", 1, &argument, 0);
+                }
+            }
+        }
+    }
+    self->array50.release();
+    self->array68.release();
+    self->array80.release();
+    self->changesF8.freeBlock();
+    self->holdingF0 = false;
+}

@@ -23,7 +23,7 @@ void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name *
     int type = slot->type;
     if (type == -1 || type == 0)
         return;
-    Structure016bb0c0 *structure = slot->structure;
+    HksStructurePrototype *structure = slot->structure;
     if (e->type == -1) {
         if (type == 12)
             codeABx(self, 0x53, e->info, structure->id);
@@ -38,8 +38,8 @@ void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name *
     char message[0x400];
     FUN_00d95b60(
         message, sizeof(message), "Attempting to set local variable of type '%s%s' to type '%s%s'",
-        type == 12 ? "struct " : D_16bc020[type + 2], type == 12 ? structure->name->chars : "",
+        type == 12 ? "struct " : D_16bc020[type + 2], type == 12 ? structure->name->data : "",
         e->type == 12 ? "struct " : D_16bc020[e->type + 2],
-        e->type == 12 ? e->structure->name->chars : "");
+        e->type == 12 ? e->structure->name->data : "");
     self->lexer->error(message);
 }

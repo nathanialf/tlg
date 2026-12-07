@@ -26,10 +26,10 @@ void FUN_00dba3a0(HksStruct *structure, HksObject *iterator, HksObject *key,
     size_t i = reinterpret_cast<size_t>(iterator->value.pointer);
     const size_t place = (iterator->type & 0xf) ? i : 0x40000000;
     if (place >> 30 == 1) {
-        const HksStructType *type = structure->type;
+        const HksStructurePrototype *type = structure->type;
         for (size_t n = (place & 0xbfffffff) + 1; n < type->slotCount; ++n) {
             const HksStructSlot &slot = type->slots[static_cast<u32>(n)];
-            if (slot.unknownC == 0 && structureTag(structure, slot.index)) {
+            if (slot.internal == 0 && structureTag(structure, slot.index)) {
                 iterator->value.pointer = reinterpret_cast<void *>(n | 0x40000000);
                 iterator->type = 2;
                 key->value.pointer = slot.name;

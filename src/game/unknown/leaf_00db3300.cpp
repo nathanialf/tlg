@@ -12,14 +12,14 @@
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 0 rowed callers where the base calls it (round 513D: cost 280 at the
  * link, over its threshold of 175: one signature changes no row) */
-void FUN_00db3300(Object016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
-                  Structure016bb0c0 **structure) /* derived name */
+void FUN_00db3300(Object016bb0c0 *self, HksString *name, int *type,
+                  HksStructurePrototype **structure) /* derived name */
 {
     int builtIn = FUN_00db26b0(name);
     *structure = 0;
     if (builtIn == -1) {
         HksObject value;
-        findString(self->state->allocator->structures, name, value);
+        findString(self->state->global->structureTypes, name, value);
         if ((value.type & 0xf) == 7) {
             *type = 12;
             *structure = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
@@ -27,7 +27,7 @@ void FUN_00db3300(Object016bb0c0 *self, ScriptString016bb0c0 *name, int *type,
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),
                          "Type declaration '%s' does not match any built-in type or structure.",
-                         name->chars);
+                         name->data);
             self->lexer->error(message);
         }
     } else if (builtIn == -2) {

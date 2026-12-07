@@ -267,6 +267,6 @@ void Object016a8650::release(Object003319f0 *holder)
         unknown2720.set(0.0f, 0.0f, 0.0f, 0.0f);
         unknown2730.set(0.0f, 0.0f, 0.0f, 0.0f);
     }
-    unknown40 = 0;
+    unknown40 = 0.0f;
     reset();
 }

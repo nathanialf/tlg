@@ -4,17 +4,17 @@
 /* derived name: the declared type of a structure's slot of a name: 0 when
  * the structure declares it, 2 when its instances cannot be indexed with
  * it (leaf_00da88a0.cpp) */
-int FUN_00db1200(Object016bb0c0 *self, Structure016bb0c0 *structure, void *name,
+int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 *result);
 
 /* derived name: reports a name the instances of a structure cannot be
  * indexed with */
-static inline void indexError(Object016bb0c0 *self, Structure016bb0c0 *structure,
-                              ScriptString016bb0c0 *name)
+static inline void indexError(Object016bb0c0 *self, HksStructurePrototype *structure,
+                              HksString *name)
 {
     char message[0x400];
     FUN_00d95b60(message, sizeof(message), "Cannot index instances of '%s' with '%s'",
-                 structure->name->chars, name->chars);
+                 structure->name->data, name->data);
     self->lexer->error(message);
 }
 
@@ -24,20 +24,20 @@ static inline void indexError(Object016bb0c0 *self, Structure016bb0c0 *structure
  * threes and a 0x4c for each three and for the last); returns whether
  * it is done with (coded, or an error reported) */
 static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e, u32 func,
-                                     ScriptString016bb0c0 *name)
+                                     HksString *name)
 {
     TypeResult016bb0c0 result;
     int check = FUN_00db1200(self, e->structure, name, &result);
     if (check == 0) {
         if (result.records.size() == 1) {
-            StructureSlot016bb0c0 *slot = result.records.start->slot;
+            HksStructSlot *slot = result.records.start->slot;
             code(self, SCRIPT_ABC(0x56, func, e->info, slot->index));
         } else {
             code(self, (0x57u << 25) | (func & 0xff) | (((u32)e->info << 17) & 0x1fe0000) |
                            ((result.records.size() / 3 << 8) & 0x1ff00));
             for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
                 u32 last = result.records.start[i + 2].slot->index;
-                StructureSlot016bb0c0 *first = result.records.start[i].slot;
+                HksStructSlot *first = result.records.start[i].slot;
                 code(self, SCRIPT_ABC(0x4c, first ? first->index : 0, 0, last));
             }
             code(self, SCRIPT_ABC(0x4c, result.records.start[result.records.size() - 1].slot->index,
@@ -62,7 +62,7 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
 // inlined there): the one-record arm's slot read first stops the hoist of e->info << 17 above the records'
 // count test; residual: registers only (SELF's word: e->info in ecx and func's byte in eax here, swapped in
 // the base; the 0x57 arm's count / 3 widened in place here, through eax in the base)
-void FUN_00da8a80(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00da8a80(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     Expression016bb0c0 key;
     initExpression(&key, 4, stringConstant(self, name), 4);
@@ -74,8 +74,8 @@ void FUN_00da8a80(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived n
     bool coded = false;
     if (rk >= 0x100 && e->type == 12 &&
         (self->functions.top->constants.at(rk & ~0x100).type & 0xf) == 4) {
-        ScriptString016bb0c0 *string = static_cast<ScriptString016bb0c0 *>(
-            self->functions.top->constants.at(rk & ~0x100).object);
+        HksString *string =
+            static_cast<HksString *>(self->functions.top->constants.at(rk & ~0x100).object);
         coded = codeStructureSelf(self, e, func, string);
     }
     if (!coded)

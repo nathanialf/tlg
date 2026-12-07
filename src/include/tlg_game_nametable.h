@@ -75,6 +75,17 @@ template <class E, size_t N> class NameTable /* derived name */
         return 0;
     }
 
+    /* the address of the value of a name whose hash is its index, compared
+     * as find() does, formed where the search finds it (FUN_004070b0: `add
+     * rax, 8` in the loop's found exit); null for none */
+    template <class T = E> decltype(T::value) *findValue(unsigned index) const /* derived name */
+    {
+        for (E *entry = buckets[index % N]; entry; entry = entry->next)
+            if (entry->hash == index && entry->name.index == index)
+                return &entry->value;
+        return 0;
+    }
+
     /* whether a name whose hash is its index has an entry, compared as
      * find() does: 1 or 0, an int (the answer an int of the search (0x72bd8d: `mov edx, 1`
      * in the loop, `xor edx, edx` past its end, then `test edx, edx`)) */

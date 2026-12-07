@@ -14,9 +14,9 @@ extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up (leaf_
  * (0x50a bytes, not written); the node handed to the object at +0x138
  * with a name (0x154 bytes, not written) */
 int FUN_00abb480(Object003319f0 *object, const Name *name);
-void FUN_00abb6d0(Object003319f0 *object, Object016b85e0 *target, State003f4010 *state);
-void FUN_00aaac60(void *owner, Object016b85e0 *node, const Name *name, int unknown3,
-                  float unknown4);
+void FUN_00abb6d0(Object003319f0 *owner, Object016b85e0 *node, State003f4010 *holder);
+int FUN_00aaac60(Links00aabe40 *links, Object016b85e0 *node, const Name *name, int level,
+                 float value);
 
 // NONMATCHING: 8/251 in the module, 924 bytes against 978: the base reads the type D_5939080
 // before the argument's fields, keeps `this` in r13, and has the holder's test and the call of

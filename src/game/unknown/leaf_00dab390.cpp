@@ -18,7 +18,7 @@ void FUN_00dab390(Object016bb0c0 *self, int method, int line) /* derived name */
     char buffer[0x200];
     size_t length = 0;
     ScriptFunction016bb0c0 *room = self->functions.free;
-    HksState00dd1740 *state = self->state;
+    lua_State *state = self->state;
     if (self->entries.top) {
         ChunkStack<Entry016bb0c0, 4>::Chunk *chunk = self->entries.first;
         Entry016bb0c0 *entry = chunk->start;
@@ -27,11 +27,11 @@ void FUN_00dab390(Object016bb0c0 *self, int method, int line) /* derived name */
                 buffer[length++] = '.';
             else if (entry->unknown8 == 2)
                 buffer[length++] = ':';
-            const ScriptString016bb0c0 *string = static_cast<ScriptString016bb0c0 *>(entry->value);
+            const HksString *string = static_cast<HksString *>(entry->value);
             size_t available = sizeof(buffer) - length;
-            size_t count = string->length & 0x3fffffffffffffff;
+            size_t count = string->length();
             count = count < available ? count : available;
-            memcpy(buffer + length, string->chars, count);
+            memcpy(buffer + length, string->data, count);
             length += count;
             if (entry == chunk->start + 3) {
                 chunk = chunk->next;
@@ -46,9 +46,9 @@ void FUN_00dab390(Object016bb0c0 *self, int method, int line) /* derived name */
     }
     self->entries.clear();
     buffer[length < sizeof(buffer) - 1 ? length : sizeof(buffer) - 1] = 0;
-    Name016bb0c0 *name = 0;
+    HksString *name = 0;
     if (length)
-        name = FUN_00dd0a60(&self->state->allocator->names, self->state, buffer, length);
+        name = FUN_00dd0a60(&self->state->global->strings, self->state, buffer, length);
     FUN_00da3370(room, state, self, name);
     self->functions.push();
     self->functions.top->lineDefined = line;

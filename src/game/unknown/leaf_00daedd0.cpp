@@ -6,7 +6,7 @@
  * top of the function's loops (FUN_00daba60 with the loop's hidden count,
  * the 16-bit count at +0xe, taken then raised, type -1 and no structure),
  * as a tail call. Method unknown. */
-void FUN_00daedd0(Object016bb0c0 *self, Name016bb0c0 *name) /* derived name */
+void FUN_00daedd0(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.top;
     FUN_00daba60(self, name, loop->hidden++, -1, 0);

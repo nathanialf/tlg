@@ -59,10 +59,10 @@ void Object013c8500::visit00dd18c0(const ValueArray00dd18c0 *array)
 // ahead of them, and the kind's byte index is formed in other registers (rsi and rdx swapped)
 void Object013c8500::visit00dd11d0(const Record00dd11d0 *record)
 {
-    const Layout00dd11d0 *layout = record->layout;
-    for (u64 i = 0; i < layout->count; ++i) {
-        const Slot00dd11d0 &slot = layout->slot(i);
-        if (slot.unknownC == 0) {
+    const HksStructurePrototype *layout = record->layout;
+    for (u64 i = 0; i < layout->slotCount; ++i) {
+        const HksStructSlot &slot = layout->slot(i);
+        if (slot.internal == 0) {
             const u64 index = slot.index;
             void *const pointer = record->value(index);
             const int type = record->kind(index);
@@ -70,7 +70,7 @@ void Object013c8500::visit00dd11d0(const Record00dd11d0 *record)
             value.type = type;
             value.value.pointer = pointer;
             if (type != 0) {
-                void *const name = slot.name;
+                HksString *const name = slot.name;
                 HksObject key;
                 key.value.pointer = name;
                 key.type = 4;
@@ -79,9 +79,9 @@ void Object013c8500::visit00dd11d0(const Record00dd11d0 *record)
             }
         }
     }
-    if (layout->unknownC && record->environment)
+    if (layout->allowsBackingTable && record->environment)
         FUN_013bfaf0(this, record->environment);
-    if (layout->unknown8) {
+    if (layout->meta) {
         void *value = record->value(layout->slots[1].index);
         if (value) {
             if (reinterpret_cast<u64>(value) & 1)

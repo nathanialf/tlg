@@ -6,11 +6,10 @@
  * name into a type (-1 when it finds none) and a structure (null), and
  * FUN_00daba60 declares the target local at the function's parameter count,
  * which is raised after (a typed parameter). Method unknown. */
-void FUN_00db3490(Object016bb0c0 *self, Name016bb0c0 *target,
-                  ScriptString016bb0c0 *name) /* derived name */
+void FUN_00db3490(Object016bb0c0 *self, HksString *target, HksString *name) /* derived name */
 {
     int type = -1;
-    Structure016bb0c0 *structure = 0;
+    HksStructurePrototype *structure = 0;
     FUN_00db3300(self, name, &type, &structure);
     FUN_00daba60(self, target, self->functions.top->parameterCount, type, structure);
     self->functions.top->parameterCount++;

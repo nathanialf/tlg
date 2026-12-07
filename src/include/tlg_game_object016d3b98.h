@@ -13,7 +13,7 @@
  * the member's destructor, inlined from leaf_013d6840.cpp, then releases the
  * block of the values at +0x18, and calls no base; the deleting one 0x13d6790
  * is the compiler's. The other members are not traced. */
-class Object016d3b98 : public Head013d6840 /* derived name */
+class Object016d3b98 : public Head013d6840<u32> /* derived name */
 {
   public:
     /* inlined into FUN_013d31a0: the shape of Object013d6840's, then the
@@ -37,7 +37,7 @@ class Object016d3b98 : public Head013d6840 /* derived name */
  * FUN_013d3b20 in leaf_013d3b20.cpp, resets each). Its destructor
  * (FUN_013d35e0, the base object destructor, reached from slot 0's 0x13d68f0)
  * is in leaf_013d66e0.cpp. */
-class Object016d3b48 : public Head013d6840 /* derived name */
+class Object016d3b48 : public Head013d6840<u32> /* derived name */
 {
   public:
     /* FUN_013d31a0 (called by FUN_00f58fd0 and FUN_01215b10): the members

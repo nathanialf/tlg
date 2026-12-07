@@ -9,11 +9,10 @@
  * index raised */
 /* the slot written whole in each arm, as FUN_00da9600 pushes it: 12 kept as the
  * type in the structure's arm (`mov r14d, 0xc` before the join at 0xdb3627) */
-void FUN_00db3520(Object016bb0c0 *self, Name016bb0c0 *name,
-                  ScriptString016bb0c0 *typeName) /* derived name */
+void FUN_00db3520(Object016bb0c0 *self, HksString *name, HksString *typeName) /* derived name */
 {
     int type = -1;
-    Structure016bb0c0 *structure;
+    HksStructurePrototype *structure;
     FUN_00db3300(self, typeName, &type, &structure);
     FUN_00daba60(self, name, self->functions.top->unknown17b0, type, structure);
     Slot016bb0c0 *slot = self->functions.top->slots.push();

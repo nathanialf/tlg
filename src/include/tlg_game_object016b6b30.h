@@ -6,8 +6,22 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node0139c910.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+
+/* derived names: a piece, the owner of a node at +0x128 (FUN_00a5ede0
+ * restarts it with FUN_00b66bf0): 0x5b8 bytes, the stride of the 200 the
+ * spells keep from +0x5d8 (FUN_00b619d0) */
+struct Piece00b66bf0 { /* derived name */
+    int state;         /* +0x0 */
+    u8 unknown4[0x8];
+    float unknownc;         /* +0xc */
+    Point0139c660 position; /* +0x10 */
+    u8 unknown18[0x110];
+    Node0139c910 node; /* +0x128 */
+    u8 unknown5a0[0x18];
+};
 
 /* derived names: the spells' class, whose vtable is at 0x16b6b30
  * (config/vtables.derived.base.txt: the constructor 0xa5d530 builds the
@@ -36,39 +50,39 @@ class Object016b6b30 /* derived name */
      * and "SpellSystem" taken out of the guide's fade (leaf_00b62150.cpp) */
     void startGuide(); /* derived name */
 
+    /* 0xb619d0: every piece of the lists parted (FUN_00b65b10) and the
+     * lists emptied, the other lists emptied, the 200 pieces put back in
+     * the free list and the fields from +0x8 given their first values
+     * (leaf_00b65b10.cpp) */
+    void reset(); /* derived name */
+
   private:
-    u8 unknown8[0x78];
-    Array01343a80<u32> values80;         /* +0x80 */
-    Array01343a80<u32> values98;         /* +0x98 */
-    Array01343a80<u32> valuesb0;         /* +0xb0 */
-    Array01343a80<u32> valuesc8;         /* +0xc8 */
-    Array01343a80<u32> valuese0;         /* +0xe0 */
-    Array01343a80<u32> valuesf8;         /* +0xf8 */
-    Array01343a80<u32> values110;        /* +0x110 */
-    Array01343a80<u32> values128;        /* +0x128 */
-    Array01343a80<u32> values140;        /* +0x140 */
-    Array01343a80<u32> values158;        /* +0x158 */
-    Array01343a80<u32> values170;        /* +0x170 */
-    Array01343a80<u32> values188;        /* +0x188 */
-    Array01343a80<u32> values1a0;        /* +0x1a0 */
+    /* +0x8 to +0x74: the first values reset() gives them */
+    bool unknown8; /* +0x8 */
+    u8 unknown9;
+    bool unknowna; /* +0xa */
+    u8 unknownb;
+    int unknownc; /* +0xc */
+    u8 unknown10[0x8];
+    int unknown18; /* +0x18: -1 */
+    u8 unknown1c[0x1c];
+    int unknown38[4]; /* +0x38 */
+    int unknown48;    /* +0x48: 200, the pieces' count */
+    int unknown4c;    /* +0x4c */
+    u8 unknown50[0x1c];
+    int unknown6c; /* +0x6c */
+    int unknown70; /* +0x70 */
+    u8 unknown74[0xc];
+    Array01343a80<Piece00b66bf0 *> freePieces80; /* +0x80: the pieces not in a list */
+    /* +0x98: twelve lists of pieces (reset() walks them in one loop,
+     * 0xb61a10 to 0xb61ae2) */
+    Array01343a80<Piece00b66bf0 *> pieces98[12];
     Ref00503fb0<Object016b9108> held1b8; /* +0x1b8 */
-    Array01343a80<u32> values1c0;        /* +0x1c0 */
-    Array01343a80<u32> values1d8;        /* +0x1d8 */
-    Array01343a80<u32> values1f0;        /* +0x1f0 */
-    Array01343a80<u32> values208;        /* +0x208 */
-    Array01343a80<u32> values220;        /* +0x220 */
-    Array01343a80<u32> values238;        /* +0x238 */
-    Array01343a80<u32> values250;        /* +0x250 */
-    Array01343a80<u32> values268;        /* +0x268 */
-    Array01343a80<u32> values280;        /* +0x280 */
-    Array01343a80<u32> values298;        /* +0x298 */
-    Array01343a80<u32> values2b0;        /* +0x2b0 */
-    Array01343a80<u32> values2c8;        /* +0x2c8 */
-    Array01343a80<u32> values2e0;        /* +0x2e0 */
-    Array01343a80<u32> values2f8;        /* +0x2f8 */
-    Array01343a80<u32> values310;        /* +0x310 */
-    Array01343a80<u32> values328;        /* +0x328 */
-    u8 unknown340[0x48aa0];
+    /* +0x1c0: sixteen arrays reset() empties one after the other */
+    Array01343a80<u32> values1c0[16];
+    u8 unknown340[0x298];
+    Piece00b66bf0 pieces[200]; /* +0x5d8 */
+    u8 unknown47d98[0x1048];
     Ref00503fb0<Object016b9108> held48de0; /* +0x48de0 */
     Ref00503fb0<Object016b9108> held48de8; /* +0x48de8 */
     Ref00503fb0<Object016b9108> held48df0; /* +0x48df0 */

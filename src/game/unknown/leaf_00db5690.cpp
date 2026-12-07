@@ -6,7 +6,7 @@
 /* derived names: the callees, not written: what the log's events make of
  * it (0 when it is complete, 2 when it is dropped) and the pass of the log
  * on top to the listener (or into the log below it) */
-int FUN_00db47a0(int *state, EventLog016bb578 *log, Name016bb0c0 **strings, u64 stringCount);
+int FUN_00db47a0(int *state, EventLog016bb578 *log, HksString **strings, u64 stringCount);
 void FUN_00db4b00(Object016bb578 *self);
 
 // NONMATCHING: after an event that is not 0x80 the base, on a judgement of 0, tests the result again for 1

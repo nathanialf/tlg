@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016A7EA8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -13,6 +14,26 @@
 #include "tlg_game_object016b85e0.h"
 
 class Object016bdb18; /* tlg_game_object016bdb18.h */
+
+/* derived names: the holder an event points to at +0x20, its object at
+ * +0x28 (FUN_002afe60) */
+struct Holder002afe60 { /* derived name */
+    u8 unknown0[0x28];
+    Object016b9108 *object; /* +0x28 */
+};
+
+/* derived names: the event the owner's slot 7 passes on (FUN_002d4390: its
+ * kind at +0xc compared with the owner's names, the int at +0x18 read; the
+ * name at +0x14 and the holder at +0x20 read by FUN_002afe60) */
+struct Event002afe60 { /* derived name */
+    u8 unknown0[0xc];
+    Name kind;     /* +0xc */
+    Name name10;   /* +0x10 */
+    Name name14;   /* +0x14 */
+    int unknown18; /* +0x18 */
+    u8 unknown1c[0x4];
+    Holder002afe60 *holder; /* +0x20 */
+};
 
 /* derived names: the class whose vtable is at 0x16a7ea8
  * (config/vtables.derived.base.txt, stored by FUN_002ae3c0 FUN_002aec50),
@@ -46,10 +67,19 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * first (`[r12+rbx+4]` then `[r12+rbx]`), then a field no function
      * here touches */
     struct Entry {
-        Name first;     /* +0x0 */
-        Name second;    /* +0x4 */
-        void *unknown8; /* +0x8: not traced */
+        Name first;             /* +0x0 */
+        Name second;            /* +0x4 */
+        Object016b9108 *object; /* +0x8: the object whose name is `second` (FUN_002afe60) */
     };
+
+    /* FUN_002afe60: the entry of the object an event names taken out
+     * (slot 7 of the owner, FUN_002d4390, ends in a jump to it); when no
+     * other entry is the object's, FUN_002af640 is told of it under the
+     * name at +0x2b0 */
+    void FUN_002afe60(const Event002afe60 *event); /* derived name */
+
+    /* FUN_002af640 (not written): an entry told under a name */
+    void FUN_002af640(const Name &name, const Entry *entry); /* derived name */
 
   private:
     Name name238; /* +0x238 */
@@ -61,7 +91,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
   public:
     Array05943280<Name> names250;    /* +0x250 */
     Array05943280<Entry> entries268; /* +0x268 */
-    u8 unknown280[0x8];
+    /* +0x280: how an event's object is found: 1 by the event's name at
+     * +0x14 (an object of D_5939080's type), 0 and 3 through the event's
+     * holder (FUN_002afe60, FUN_002af640) */
+    int mode280;
+    u8 unknown284[0x4];
     /* +0x288: state bits, cleared with the arrays (FUN_002ae240): 2 and 4
      * ask the owner's slots 8 and 9 for the volume, 8 and 0x10 ask for them
      * on the next pass, 0x200 set by slot 8 under the owner's int at +0x60
@@ -137,8 +171,11 @@ class Object016a7f18 : public Object016a7ea8 /* derived name */
     virtual ~Object016a7f18();
 
   private:
-    Array05943280<Name> names420; /* +0x420 */
-    Array05943280<Name> names438; /* +0x438 */
+    /* the arrays' lock words are cleared by the constructor (FUN_002b4bf0:
+     * +0x434, +0x44c, +0x494, +0x4b4, +0x54c, +0x564); the fields between
+     * are typed from its stores */
+    Array01343a80<Name> names420; /* +0x420 */
+    Array01343a80<Name> names438; /* +0x438 */
 
   public:
     /* +0x450, +0x498, +0x4a0: read by the free function FUN_002b5510 (the
@@ -146,19 +183,44 @@ class Object016a7f18 : public Object016a7ea8 /* derived name */
     AtomicRef0045c470<Object016b85e0> held450; /* +0x450: a scene node (its +0x140 read) */
 
   private:
-    u8 unknown458[0x28];
-    Array05943280<AtomicRef0045c470<Node002b5080>> refs480; /* +0x480 */
+    float unknown458;                                       /* +0x458 */
+    float unknown45c;                                       /* +0x45c */
+    float unknown460;                                       /* +0x460 */
+    float unknown464;                                       /* +0x464 */
+    float unknown468;                                       /* +0x468: 0.5 */
+    float unknown46c;                                       /* +0x46c */
+    float unknown470;                                       /* +0x470: 25 */
+    float unknown474;                                       /* +0x474: 3 */
+    float unknown478;                                       /* +0x478: 3 */
+    float unknown47c;                                       /* +0x47c: 0.35 */
+    Array01343a80<AtomicRef0045c470<Node002b5080>> refs480; /* +0x480 */
 
   public:
     AtomicRef0045c470<Paths002b5510> held498; /* +0x498 */
-    Object0134f620 refs4a0; /* +0x4a0: the first a scene node (its position read) */
+    /* +0x4a0: the first a scene node (its position read); emptied by
+     * FUN_0134f620 */
+    Array01343a80<Ref00503fb0<Object016b9108>> refs4a0;
 
   private:
-    u8 unknown4b8[0x80];
-    OwnedBlock05943280 block538; /* +0x538 */
-    u8 unknown540[0x10];
-    OwnedBlock05943280 block550; /* +0x550 */
-    u8 unknown558[0x18];         /* to the 0x570 bytes its creator FUN_002b1070 allocates */
+    u8 padding4b8[0x8];
+    float unknown4c0[0x10]; /* +0x4c0 */
+    float unknown500;       /* +0x500: 0.25 */
+    float unknown504;       /* +0x504 */
+    float unknown508;       /* +0x508 */
+    float unknown50c;       /* +0x50c: 25 */
+    int unknown510;         /* +0x510 */
+    int unknown514;         /* +0x514 */
+    int unknown518;         /* +0x518 */
+    u8 padding51c[0x4];
+    Float4A vector520; /* +0x520: (0.5, 4, 0.5, 1) */
+    int unknown530;    /* +0x530 */
+    int unknown534;    /* +0x534 */
+    /* +0x538, +0x550: arrays of 8-byte elements (their blocks reallocated
+     * with an alignment of 8), emptied by the constructor */
+    Array01343a80<void *> block538;
+    Array01343a80<void *> block550;
+    int unknown568;   /* +0x568: 0x4000000 */
+    float unknown56c; /* +0x56c: 4 */
 };
 
 #endif

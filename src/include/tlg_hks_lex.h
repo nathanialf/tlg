@@ -10,11 +10,11 @@
 /* derived names: a growable byte buffer of the script VM: its state at
  * +0x0, the bytes at +0x8, their capacity at +0x10 and the count at
  * +0x18 */
-struct Buffer00d9e3b0 {      /* derived name */
-    HksState00dd1740 *state; /* +0x0 */
-    char *data;              /* +0x8 */
-    size_t capacity;         /* +0x10 */
-    size_t size;             /* +0x18 */
+struct Buffer00d9e3b0 { /* derived name */
+    lua_State *state;   /* +0x0 */
+    char *data;         /* +0x8 */
+    size_t capacity;    /* +0x10 */
+    size_t size;        /* +0x18 */
 };
 
 /* derived names: a token of the lexer as Lua's Token: its code (a
@@ -23,7 +23,7 @@ struct Buffer00d9e3b0 {      /* derived name */
  * string's text, a number), 16 bytes; FUN_00d9d470 returns one in rax:rdx
  * (the word after the code is padding: `mov [rbx+0x60], eax`). The lexer's
  * reporter takes one with a message (0x400024 for the line count's) */
-struct ScriptString016bb0c0;
+struct HksString;
 
 struct Token00d9eb40 { /* derived name */
 
@@ -32,9 +32,9 @@ struct Token00d9eb40 { /* derived name */
     int token;
 
     union {
-        float number;                 /* +0x8 */
-        ScriptString016bb0c0 *string; /* +0x8 */
-        u64 integer;                  /* +0x8: an integer literal's (FUN_00da2eb0) */
+        float number;      /* +0x8 */
+        HksString *string; /* +0x8 */
+        u64 integer;       /* +0x8: an integer literal's (FUN_00da2eb0) */
     };
 };
 

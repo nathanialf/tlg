@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_log.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b7f00.h"
 #include "tlg_types.h"
 
 /* derived name: the calling thread's preload mode, not zero for a full
@@ -13,14 +14,12 @@ extern __thread int D_16dc060;
  * and the field at +0x40 from the name */
 struct Preload013a2260 { /* derived name */
     u8 unknown0[0x28];
-    u32 flags28;             /* +0x28 */
-    Name wanted; /* +0x2c */ /* derived name */
-    Name loaded; /* +0x30 */ /* derived name */
-    void *unknown38;         /* +0x38 */
-    void *unknown40;         /* +0x40 */
+    u32 flags28;                                 /* +0x28 */
+    Name wanted; /* +0x2c */                     /* derived name */
+    Name loaded; /* +0x30 */                     /* derived name */
+    AtomicRef0045c470<Object016b9108> unknown38; /* +0x38 */
+    Ref00503fb0<Object016b9108> unknown40;       /* +0x40 */
 };
-
-void FUN_00c1d590(const Name *name, void **reference, void **unknown); /* derived name */
 
 /* derived names: the class of the vtable at 0x16d05a0
  * (config/vtables.derived.base.txt), of which this is slot 16; the object

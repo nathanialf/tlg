@@ -3,8 +3,11 @@
 #ifndef TLG_GAME_OBJECT016B7148_H
 #define TLG_GAME_OBJECT016B7148_H
 
+#include "tlg_game_jsrender.h"
 #include "tlg_game_object016d01a8.h"
 #include "tlg_game_shared.h"
+
+class Object016bd3b0; /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b7148
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00b8c400
@@ -14,7 +17,7 @@
  * The destructor releases (FUN_00bc1a50 called at 0xb8eedb with the object
  * itself, and by FUN_00b91750 at 0xb91ad6; FUN_00bc15b0 at 0xb8ec08, and by
  * FUN_00b997d0 at 0xb99dcf) ten references to shared objects at +0x3b70 to
- * +0x3bb8, three sets of four at +0x4118, +0x4138 and +0x4158 and nine more
+ * +0x3bb8 (the sampler states FUN_00bc0830 makes), three sets of four at +0x4118, +0x4138 and +0x4158 and nine more
  * at +0x4178 to +0x41b8, the objects' class not traced. The other fields
  * are not traced. */
 class Object016b7148 : public Object016d01a8 /* derived name */
@@ -24,6 +27,11 @@ class Object016b7148 : public Object016d01a8 /* derived name */
 
     void releaseShared();     /* derived name */
     void releaseSharedSets(); /* derived name */
+    /* FUN_00bc0830 (leaf_00bc0830.cpp): the ten sampler states made */
+    void createSamplers(); /* derived name */
+    /* FUN_00b981a0 (ComputeInterface.cpp), slot 12: the compute interface
+     * at +0x87a8, made on first use */
+    Object016bd3b0 *getComputeInterface(); /* derived name */
 
   private:
     u8 unknown298[0x38d8];
@@ -50,6 +58,8 @@ class Object016b7148 : public Object016d01a8 /* derived name */
     SharedRef00901550<JsUnknown> shared41a8; /* +0x41a8 */
     SharedRef00901550<JsUnknown> shared41b0; /* +0x41b0 */
     SharedRef00901550<JsUnknown> shared41b8; /* +0x41b8 */
+    u8 unknown41c0[0x87a8 - 0x41c0];
+    Object016bd3b0 *computeInterface; /* +0x87a8 */
 };
 
 #endif

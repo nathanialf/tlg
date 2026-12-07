@@ -5,7 +5,7 @@
 /* derived name: the declared type of a structure's slot of a name: 0 when
  * the structure declares it, 2 when its instances cannot be indexed with
  * it (leaf_00da88a0.cpp) */
-int FUN_00db1200(Object016bb0c0 *self, Structure016bb0c0 *structure, void *name,
+int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 *result);
 
 /* derived name: gives back a register an expression's value or key is in
@@ -90,19 +90,19 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
             freeRegister(self, e->aux);
         }
         if (kind == 9 && (e->keyConstant.type & 0xf) == 4) {
-            ScriptString016bb0c0 *name = static_cast<ScriptString016bb0c0 *>(e->keyConstant.object);
+            HksString *name = static_cast<HksString *>(e->keyConstant.object);
             TypeResult016bb0c0 result;
             int check = FUN_00db1200(self, e->keyStructure, name, &result);
             if (check == 0) {
                 if (result.records.size() == 1) {
-                    StructureSlot016bb0c0 *slot = result.records.start->slot;
+                    HksStructSlot *slot = result.records.start->slot;
                     e->info = code(self, SCRIPT_ABC(0x54, 0, e->info, slot->index));
                 } else {
                     e->info = code(self, (0x55u << 25) | (((u32)e->info << 17) & 0x1fe0000) |
                                              ((result.records.size() / 3 << 8) & 0x1ff00));
                     for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
                         u32 last = result.records.start[i + 2].slot->index;
-                        StructureSlot016bb0c0 *first = result.records.start[i].slot;
+                        HksStructSlot *first = result.records.start[i].slot;
                         code(self, SCRIPT_ABC(0x4c, first ? first->index : 0, 0, last));
                     }
                     code(self,
@@ -116,7 +116,7 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
             if (check == 2) {
                 char message[0x400];
                 FUN_00d95b60(message, sizeof(message), "Cannot index instances of '%s' with '%s'",
-                             e->keyStructure->name->chars, name->chars);
+                             e->keyStructure->name->data, name->data);
                 self->lexer->error(message);
                 e->kind = 12;
                 break;

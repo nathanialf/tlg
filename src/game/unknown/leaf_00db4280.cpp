@@ -6,7 +6,7 @@
 
 /* FUN_00db4100: the replay source made from the source, then the names of the list
  * counted and each interned in the state's table of names */
-Object016bb578::Object016bb578(HksState00dd1740 *state_, Listener016bb0c0 *listener_,
+Object016bb578::Object016bb578(lua_State *state_, Listener016bb0c0 *listener_,
                                const NameList00db4100 *list, Source016bb0c0 *source_)
     : state(state_), source(source_), listener(listener_), replaySource(state_, source_),
       strings(0), stringCount(0), replaying(0), logs(state_)
@@ -18,11 +18,11 @@ Object016bb578::Object016bb578(HksState00dd1740 *state_, Listener016bb0c0 *liste
             ++count;
     stringCount = count;
     if (count) {
-        strings = static_cast<Name016bb0c0 **>(FUN_013bd790(state_, count * sizeof(void *), 0x23));
+        strings = static_cast<HksString **>(FUN_013bd790(state_, count * sizeof(void *), 0x23));
         for (size_t i = 0; i < count; ++i) {
             const char *name = list->names[i];
             size_t length = strlen(name);
-            strings[i] = FUN_00dd0a60(&state_->allocator->names, state_, name, length);
+            strings[i] = FUN_00dd0a60(&state_->global->strings, state_, name, length);
         }
     }
 }

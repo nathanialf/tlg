@@ -79,3 +79,229 @@ const char *FUN_00ddb700(lua_State *s, const lua_Debug *ar, int n)
                 s->callInfos[level].unknown12 - 1;
     return *frameBaseSlot(s, level) + (n - 1) < limit ? "(*temporary)" : 0;
 }
+
+extern const char D_15251ec[1];  /* "" */
+extern const char D_15bd4b0[6];  /* "local" */
+extern const char D_15b8d68[12]; /* "(*stripped)" */
+extern const char D_15bea63[11]; /* "metamethod" */
+extern const char D_15c0be0[8];  /* "__index" */
+extern const char D_15c0c02[11]; /* "__newindex" */
+extern const char D_15c07f5[5];  /* "__eq" */
+extern const char D_15c0f2a[6];  /* "__add" */
+extern const char D_15c0f30[6];  /* "__sub" */
+extern const char D_15c0f36[6];  /* "__mul" */
+extern const char D_15c0f3c[6];  /* "__div" */
+extern const char D_15bea6e[6];  /* "__mod" */
+extern const char D_15bea74[6];  /* "__pow" */
+extern const char D_15bea7a[6];  /* "__unm" */
+extern const char D_15bea87[6];  /* "field" */
+extern const char D_15b97c6[2];  /* "?" */
+extern const char D_15bea80[7];  /* "global" */
+extern const char D_15bce84[8];  /* "upvalue" */
+extern const char D_15bce7d[7];  /* "method" */
+
+/* derived name: a string constant's text, "?" for any other constant */
+inline const char *constantName(const HksProto *proto, u32 index)
+{
+    const HksObject *k = &proto->constants[index];
+    return (k->type & 0xf) == 4 ? static_cast<const HksString *>(k->value.pointer)->data
+                                : D_15b97c6;
+}
+
+/* derived names: Lua's getobjname: the instructions before pc walked back
+ * for the one that set a register (a MOVE from a register at or past the
+ * frame's locals followed to that register): a local variable's name, a
+ * global's, a field's or a method's constant key, an upvalue's name; a
+ * call or the end of the code ends the walk with none */
+inline void objectName(lua_Debug *ar, const HksProto *proto, const u32 *pc, u32 reg)
+{
+    const u32 *code = proto->code;
+    for (;;) {
+        --pc;
+        if (pc < code || pc >= code + proto->codeSize)
+            return;
+        const u32 i = *pc;
+        const u32 op = i >> 25;
+        if (op == 76 || (i & 0xff) != reg)
+            continue;
+        switch (op) {
+        case 7: {
+            const u32 b = i >> 17 & 0xff;
+            if (b >= proto->unknown12) {
+                reg = b;
+                continue;
+            }
+            ar->namewhat = D_15bd4b0;
+            const HksDebugInfo *debugInfo = proto->debugInfo;
+            if (debugInfo && debugInfo->localVariableCount)
+                ar->name = localName(proto, b + 1, pc + 1 - code);
+            else
+                ar->name = D_15b8d68;
+            return;
+        }
+        case 6:
+        case 91: {
+            const u32 bx = i >> 8 & 0x1ffff;
+            if ((proto->constants[bx].type & 0xf) == 4) {
+                ar->namewhat = D_15bea80;
+                ar->name = static_cast<const HksString *>(proto->constants[bx].value.pointer)->data;
+            }
+            return;
+        }
+        case 0:
+        case 73:
+            ar->namewhat = D_15bea87;
+            ar->name = constantName(proto, i >> 8 & 0xff);
+            return;
+        case 10:
+        case 12: {
+            ar->namewhat = D_15bea87;
+            const u32 c = i >> 8 & 0x1ff;
+            if (c >= 0x100)
+                ar->name = constantName(proto, c & 0xff);
+            return;
+        }
+        case 8: {
+            ar->namewhat = D_15bce7d;
+            const u32 c = i >> 8 & 0x1ff;
+            if (c >= 0x100)
+                ar->name =
+                    static_cast<const HksString *>(proto->constants[c & 0xff].value.pointer)->data;
+            return;
+        }
+        case 38: {
+            const HksDebugInfo *debugInfo = proto->debugInfo;
+            if (!debugInfo) {
+                ar->name = D_15b8d68;
+                ar->namewhat = D_15bce84;
+                return;
+            }
+            ar->namewhat = D_15bce84;
+            const u32 b = i >> 17 & 0xff;
+            if (static_cast<int>(b) < debugInfo->upvalueNameCount)
+                ar->name = debugInfo->upvalueNames[b]->data;
+            return;
+        }
+        case 2:
+        case 3:
+        case 29:
+        case 30:
+        case 69:
+            return;
+        default:
+            continue;
+        }
+    }
+}
+
+/* derived names: Lua's getfuncname for the call ar describes: none
+ * (a null name, an empty kind) for the first call, a tail call or a call
+ * from a function that is not a script's; else the calling instruction (past
+ * any opcode 76) read: a call's function named by getobjname, an operator's
+ * metamethod named by its event */
+// NONMATCHING: 1189 bytes for 1136, 7/285 single-unit (round 1399E, 2 compiles, written only): the walk,
+// both jump tables' groups and every string are the base's. Left: the base forms each operator's pair of
+// names in its case and stores them in one shared block (an SLP pair, its values phis); here each case
+// stores its own (1189 bytes) and one shared variable is one pair for all (1065); the base computes the pc
+// before testing the record's tail calls, then the pc, then the function's tag again; the constants'
+// address is loaded before the walk.
+void FUN_00ddacb0(lua_State *s, lua_Debug *ar) /* derived name */
+{
+    ar->name = 0;
+    ar->namewhat = D_15251ec;
+    const int level = ar->i_ci;
+    if (level <= 0 || ar->unknown244)
+        return;
+    const u32 *pc = callPc(s, level - 1);
+    if (s->callInfos[level].tailcalls || !pc || !isScriptCall(s, level - 1))
+        return;
+    const HksProto *proto =
+        static_cast<HksClosure *>((*frameBaseSlot(s, level - 1))[-1].value.pointer)->proto;
+    for (;;) {
+        const u32 i = *pc;
+        switch (i >> 25) {
+        case 76:
+            if (pc <= proto->code)
+                return;
+            --pc;
+            continue;
+        case 2:
+        case 3:
+        case 22:
+        case 23:
+        case 24:
+        case 29:
+        case 30:
+        case 37:
+        case 68:
+        case 69:
+            objectName(ar, proto, pc, i & 0xff);
+            return;
+        case 0:
+        case 6:
+        case 8:
+        case 10:
+        case 11:
+        case 12:
+        case 73:
+        case 88:
+        case 91:
+            ar->name = D_15c0be0;
+            ar->namewhat = D_15bea63;
+            return;
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 27:
+        case 74:
+            ar->name = D_15c0c02;
+            ar->namewhat = D_15bea63;
+            return;
+        case 4:
+        case 5:
+            ar->name = D_15c07f5;
+            ar->namewhat = D_15bea63;
+            return;
+        case 40:
+        case 41:
+            ar->name = D_15c0f2a;
+            ar->namewhat = D_15bea63;
+            return;
+        case 42:
+        case 43:
+            ar->name = D_15c0f30;
+            ar->namewhat = D_15bea63;
+            return;
+        case 44:
+        case 45:
+            ar->name = D_15c0f36;
+            ar->namewhat = D_15bea63;
+            return;
+        case 46:
+        case 47:
+            ar->name = D_15c0f3c;
+            ar->namewhat = D_15bea63;
+            return;
+        case 48:
+        case 49:
+            ar->name = D_15bea6e;
+            ar->namewhat = D_15bea63;
+            return;
+        case 50:
+        case 51:
+            ar->name = D_15bea74;
+            ar->namewhat = D_15bea63;
+            return;
+        case 53:
+            ar->name = D_15bea7a;
+            ar->namewhat = D_15bea63;
+            return;
+        default:
+            return;
+        }
+    }
+}

@@ -34,11 +34,11 @@ void FUN_00dcf1c0(ChunkDumper00dcef50 *dumper);
 /* derived names: the bytes a dump collects: the block at +0x0, its capacity
  * at +0x8, the count at +0x10 and the state whose allocator gives the block
  * at +0x18 */
-struct DumpBuffer013c8890 {  /* derived name */
-    char *data;              /* +0x0 */
-    size_t capacity;         /* +0x8 */
-    size_t size;             /* +0x10 */
-    HksState00dd1740 *state; /* +0x18 */
+struct DumpBuffer013c8890 { /* derived name */
+    char *data;             /* +0x0 */
+    size_t capacity;        /* +0x8 */
+    size_t size;            /* +0x10 */
+    lua_State *state;       /* +0x18 */
 
     /* appends a byte; a full buffer first doubles its capacity (a new
      * block from FUN_013bd790 with the tag 21, the bytes copied, the old

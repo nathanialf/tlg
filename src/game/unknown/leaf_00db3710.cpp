@@ -9,11 +9,10 @@ extern const char *const D_16bc020[];
  * 0x16bb510): the numeric for's variable declared with a type (the message
  * is a fact): the type name resolved by FUN_00db3300, an error unless it
  * is none, nil or a number, then the local declared at index 3 */
-void FUN_00db3710(Object016bb0c0 *self, Name016bb0c0 *name,
-                  ScriptString016bb0c0 *typeName) /* derived name */
+void FUN_00db3710(Object016bb0c0 *self, HksString *name, HksString *typeName) /* derived name */
 {
     int type = -1;
-    Structure016bb0c0 *structure;
+    HksStructurePrototype *structure;
     FUN_00db3300(self, typeName, &type, &structure);
     if (type != -1 && type != 0 && type != 3) {
         char message[0x400];

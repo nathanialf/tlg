@@ -9,6 +9,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
 
+class Object016bdb18; /* tlg_game_object016bdb18.h */
+
 /* derived names: the class whose vtable is at 0x16aeff0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00848f80 and
  * its destructor FUN_00849620), derived from Object016c81c0 (the destructor
@@ -29,7 +31,8 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
               node); /* derived name: 1 when the node was taken (`test eax, eax` after each call) */
 
   private:
-    /* called first by the destructor with the object (0x849637); not traced */
+    /* called first by the destructor with the object (0x849637); see
+     * leaf_00849a60.cpp */
     void FUN_00849a60(); /* derived name */
 
     Object0134f620 refs98;              /* +0x98 */
@@ -39,8 +42,9 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> heldc8; /* +0xc8 */
     Ref00503fb0<Object016b9108> heldd0; /* +0xd0 */
     Ref00503fb0<Object016b85e0> heldd8; /* +0xd8: a scene node (FUN_00849e00) */
-    u8 unknowne0[0x10];
-    float unknownf0; /* +0xf0: 30 from the creator; not traced */
+    Object016bdb18 *linkede0; /* +0xe0: its links taken out, then cleared, by FUN_00849a60 */
+    void *unknowne8;          /* +0xe8: cleared by FUN_00849a60; not traced */
+    float unknownf0;          /* +0xf0: 30 from the creator; not traced */
     u8 unknownf4[0x4];
     Ref00503fb0<Object016b9108> heldf8;  /* +0xf8 */
     Ref00503fb0<Object016b9108> held100; /* +0x100 */

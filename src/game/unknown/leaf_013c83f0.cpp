@@ -1,15 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_compiler00da5b20.h"
 
-/* derived names: a virtual method that passes its arguments on to FUN_00db3930
- * as a tail call; slot 2 of the vtable at 0x16bc108 (stored by FUN_00db4100).
- * FUN_00db3930 takes two more 64-bit arguments (rsi and rdx, kept in r15 and
- * r14 at entry), their types not traced. The record is the one FUN_00db3930
- * works on; the return type is not traced. */
-struct Object00db3930; /* derived name */
+/* Lua's luaX_lexerror (leaf_00db3930.cpp) */
+void FUN_00db3930(Lookup00db4090 *self, const char *message, const Token016bb0c0 *token);
 
-void FUN_00db3930(Object00db3930 *self, void *a, void *b); /* derived name */
-
-void FUN_013c83f0(Object00db3930 *self, void *a, void *b) /* derived name */
+/* derived names: slot 2 of the vtable at 0x16bc108 (stored by
+ * FUN_00db4100): a syntax error at a token, passed on to FUN_00db3930 as a
+ * tail call */
+void FUN_013c83f0(Lookup00db4090 *self, const char *message,
+                  const Token016bb0c0 *token) /* derived name */
 {
-    FUN_00db3930(self, a, b);
+    FUN_00db3930(self, message, token);
 }

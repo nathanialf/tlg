@@ -11,13 +11,6 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
-/* derived names: the object at +0x20 of the writer, whose pointer at +0x78
- * is the environment a link is not written for */
-struct State00dd2cf0 {
-    u8 unknown0[0x78];
-    const void *environment; /* +0x78 */
-};
-
 class Object016bba90 : public Object013c8500 /* derived name */
 {
   public:
@@ -37,7 +30,9 @@ class Object016bba90 : public Object013c8500 /* derived name */
 
   private:
     FileHandle00de9a50 *handle18; /* +0x18 */
-    State00dd2cf0 *state;         /* +0x20 */
+    /* +0x20, derived name: the state again, whose globals' table (its
+     * pointer at +0x78) is the environment a link is not written for */
+    lua_State *thread;
 };
 
 #endif

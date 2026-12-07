@@ -29,3 +29,14 @@ void FUN_00c69e10(Owner00c69e10 *self, int index, Object016baa48 *object) /* der
             self->slots[i].get() != D_5938c40->unknown38->unknown20)
             self->mask78 |= 1 << i;
 }
+
+Object016baa48 *Owner00c69e10::slot(int index) const /* derived name */
+{
+    if (unsigned(index) >= slots.size())
+        return 0;
+    const Object05938c40_38 *defaults = D_5938c40->unknown38;
+    Object016baa48 *object = static_cast<Object016baa48 *>(slots.at(index).get());
+    if (object == defaults->unknown20)
+        return 0;
+    return object;
+}

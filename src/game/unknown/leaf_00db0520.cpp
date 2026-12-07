@@ -3,11 +3,10 @@
 
 /* derived name: the name of the slot a structure's meta structure is looked
  * up through (compared by address, as the names are made once) */
-extern ScriptString016bb0c0 D_598bc00;
+extern HksString D_598bc00;
 
 /* derived name: the slot of a name a structure declares, 0 when none */
-static inline StructureSlot016bb0c0 *findSlot(Structure016bb0c0 *structure,
-                                              const ScriptString016bb0c0 *name)
+static inline HksStructSlot *findSlot(HksStructurePrototype *structure, const HksString *name)
 {
     for (u64 i = 0; i < structure->slotCount; ++i)
         if (structure->slots[i].name == name)
@@ -26,16 +25,16 @@ static inline StructureSlot016bb0c0 *findSlot(Structure016bb0c0 *structure,
 // NONMATCHING: the records put back: the base keeps the size before the meta push in 64 bits (sar/imul r64,
 // shared with the full test) and pops umax(zext(size) - zext(count), 1) after a 32-bit != test (here the count in
 // 32 bits); next the recursive call's answer, `cmp 2; ja` in the base for `cmp 3; jae`
-int FUN_00db0520(Object016bb0c0 *self, Structure016bb0c0 *structure, ScriptString016bb0c0 *name,
+int FUN_00db0520(Object016bb0c0 *self, HksStructurePrototype *structure, HksString *name,
                  TypeResult016bb0c0 *result) /* derived name */
 {
     int status;
-    if (StructureSlot016bb0c0 *slot = findSlot(structure, name)) {
+    if (HksStructSlot *slot = findSlot(structure, name)) {
         if (result->records.full())
             return 1;
         result->records.push(structure, slot, 0);
         int type = slot->type ? slot->type : -1;
-        Structure016bb0c0 *declared = 0;
+        HksStructurePrototype *declared = 0;
         if (type == 12)
             declared = structureById(self->state, slot->structure);
         if (result->type != -1 && (result->type != type || result->structure != declared))
@@ -44,7 +43,7 @@ int FUN_00db0520(Object016bb0c0 *self, Structure016bb0c0 *structure, ScriptStrin
         result->structure = declared;
         status = 0;
     } else {
-        if (structure->open)
+        if (structure->allowsBackingTable)
             return 1;
         if (!structure->meta)
             return 2;
@@ -55,16 +54,16 @@ int FUN_00db0520(Object016bb0c0 *self, Structure016bb0c0 *structure, ScriptStrin
         return status;
     int valid = result->valid;
     int type = result->type;
-    Structure016bb0c0 *declared = result->structure;
+    HksStructurePrototype *declared = result->structure;
     u32 count = result->records.size();
     if (result->records.full())
         return 1;
-    StructureSlot016bb0c0 *metaSlot = &structure->slots[1];
+    HksStructSlot *metaSlot = &structure->slots[1];
     result->records.push(structure, metaSlot, 1);
     if (metaSlot->type != 12)
         return 1;
-    Structure016bb0c0 *meta = structureById(self->state, metaSlot->structure);
-    if (StructureSlot016bb0c0 *slot = findSlot(meta, &D_598bc00)) {
+    HksStructurePrototype *meta = structureById(self->state, metaSlot->structure);
+    if (HksStructSlot *slot = findSlot(meta, &D_598bc00)) {
         if (result->records.full())
             return 1;
         result->records.push(meta, slot, 1);
@@ -79,7 +78,7 @@ int FUN_00db0520(Object016bb0c0 *self, Structure016bb0c0 *structure, ScriptStrin
         }
         return status;
     }
-    if (meta->open)
+    if (meta->allowsBackingTable)
         return 1;
     u32 pushed = result->records.size() - count;
     for (u32 i = 0; i < pushed; ++i)

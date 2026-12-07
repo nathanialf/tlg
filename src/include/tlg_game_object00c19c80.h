@@ -20,7 +20,10 @@ class HookMap00c1b410; /* derived name */
  * around a step from the map at +0x50 its phase at +0x8 selects, none for
  * a negative phase (FUN_00c1b410, FUN_00c1b520); not traced further */
 struct Holder00c19e60 { /* derived name */
-    u8 unknown0[0x8];
+    /* +0x0: a holder marked 0x464c4358 runs no child (FUN_00c1d170: `cmp
+     * dword [r14], 0x464c4358`) */
+    u32 mark0;
+    u8 unknown4[0x4];
     int phase; /* +0x8: `movsxd rax, [rdi+8]; test rax, rax; js` (0xc1b43e) */
     u8 unknownC[0xc];
     Owner05943280 *heap; /* +0x18 */

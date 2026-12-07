@@ -6,7 +6,9 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 #include "tlg_game_object05945a38.h"
 
 /* derived names: the types FUN_00cbc5a0 makes a value and a group of under
@@ -16,13 +18,32 @@
 extern Type00503fb0 *D_57cb368;
 extern Type00503fb0 *D_57cb370;
 
-/* derived names: the referenced class, an int at +0x30 cleared when it is
- * added; the rest is not traced */
+/* derived names: the array of a value's points, which makes room
+ * for a count by emptying itself only when its capacity is smaller
+ * (FUN_002b6530: `cmp [rbx+0x34], r13d; jae`, then the count cleared and
+ * the block reallocated to the count) */
+template <class T> class Array002d9ae0 : public Array01343a80<T> /* derived name */
+{
+  public:
+    void makeRoom(unsigned size) /* derived name */
+    {
+        if (this->capacity < size)
+            this->clear(size);
+    }
+};
+
+/* derived names: the referenced class: an array of four-float points at
+ * +0x28 emptied when it is added, a four-float value at +0x40 and a float
+ * at +0x50 copied whole when two are blended (FUN_002b6530). The layout is
+ * Object016a7d48's (tlg_game_object016a7d48.h), whose type record
+ * FUN_00cbc5a0 is given here (not merged) */
 class Value002d9ae0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0xc]; /* +0x24: in the root's tail padding; not traced */
-    int unknown30;     /* +0x30 */
+    u8 unknown24[0x4];               /* +0x24: in the root's tail padding; not traced */
+    Array002d9ae0<Float4A> points28; /* +0x28 */
+    Float4A unknown40;               /* +0x40 */
+    float unknown50;                 /* +0x50 */
 
     /* a new one, the making as its own inline function: the name's
      * temporary ends inside it (as Value00d7ee10's) */
@@ -52,21 +73,24 @@ struct Owner002d9ae0 {                                      /* derived name */
     void addGroup(const Ref00503fb0<Group002c5420> &group); /* derived name; FUN_002c5420 */
     inline Ref00503fb0<Group002c5420> takeGroup();          /* derived name; FUN_002d9830 */
     inline Ref00503fb0<Value002d9ae0> takeValue();          /* derived name; FUN_002d9c00 */
+    Ref00503fb0<Value002d9ae0> blend(const Value002d9ae0 *from, const Value002d9ae0 *to,
+                                     float t); /* derived name; FUN_002b6530 */
 
     u8 unknown0[0x2b0];
     Array05943280<Ref00503fb0<Group002c5420>> groups; /* +0x2b0 */
     Array05943280<Ref00503fb0<Value002d9ae0>> values; /* +0x2c8 */
 };
 
-/* NONMATCHING FUN_002d9830 (waits on its caller): a group to use: the
- * first of the ones kept, which leaves the array (its reference assigned,
- * then the element released and the rest moved down), else a new one.
- * Inline, as Sensors002dab30::take is: the base returns nothing in rax (the
- * link made the copy local and dropped the unread return), so it is
- * emitted only once its callers FUN_002b67a0 (three calls) and FUN_002b6530
- * are written. Round 1385B, a probe caller with leaf_00cbc5a0.cpp,
- * func_00cbb000.cpp and func_00503fb0.cpp: both copies equal but for the
- * probe's TLS form. */
+/* FUN_002d9830: a group to use: the first of the ones kept, which leaves
+ * the array (its reference assigned, then the element released and the
+ * rest moved down), else a new one. Inline, as Sensors002dab30::take is:
+ * the base returns nothing in rax (the link made the copy local and
+ * dropped the unread return), so it is emitted only once its callers
+ * FUN_002b67a0 (three calls) and FUN_002b6530 are written out of line
+ * with it. Equal in a mini with leaf_00cbc5a0.cpp, func_00cbb000.cpp and
+ * func_00503fb0.cpp while FUN_002b67a0's draft was in leaf_002d9ae0.cpp
+ * (round 1390B); with that draft set aside (round 1406B) it is not
+ * emitted: it waits on FUN_002b67a0 */
 inline Ref00503fb0<Group002c5420> Owner002d9ae0::takeGroup()
 {
     Ref00503fb0<Group002c5420> group;
@@ -79,8 +103,9 @@ inline Ref00503fb0<Group002c5420> Owner002d9ae0::takeGroup()
     return group;
 }
 
-/* NONMATCHING FUN_002d9c00 (waits on its caller, FUN_002b67a0): a value
- * to use, the same way from the values */
+/* FUN_002d9c00: a value to use, the same way from the values (with
+ * FUN_002b6530's draft its only caller it is inlined there and not
+ * emitted: it waits on FUN_002b67a0, as FUN_002d9830 does) */
 inline Ref00503fb0<Value002d9ae0> Owner002d9ae0::takeValue()
 {
     Ref00503fb0<Value002d9ae0> value;

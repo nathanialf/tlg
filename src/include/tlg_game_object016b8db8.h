@@ -14,8 +14,13 @@
 struct Target016b8db8 /* derived name */
 {
     u8 unknown0[0x50];
-    int unknown50; /* +0x50 */
-    u8 unknown54[0x80 - 0x54];
+    int unknown50; /* +0x50: the first element Object016b9048's slot 13 copies */
+    u8 unknown54[0x58 - 0x54];
+    unsigned count58; /* +0x58: the elements Object016b9048's slot 13 copies */
+    u8 unknown5c[0x68 - 0x5c];
+    /* +0x68: its address returned by Object016b8db8's slot 8; type and size
+     * not traced */
+    u8 unknown68[0x80 - 0x68];
     void *unknown80; /* +0x80 */
     void *unknown88; /* +0x88 */
 
@@ -29,24 +34,29 @@ struct Target016b8db8 /* derived name */
 /* derived names: the class whose vtable is at 0x16b8db8
  * (config/vtables.derived.base.txt, stored by FUN_00ca3e70), derived from
  * Object016b9108: its slots 2 to 4 are the base's, slots 5 to 15 its own
- * (declared; their bodies are not written here). Slots 6 and 7 are typed as
+ * (slots 5, 8, 13 and 15 written in their own units, the others declared). Slots 6 and 7 are typed as
  * the class at 0x16b9048 overrides them (a pointer and an int, both const).
  * Its own fields from +0x24 (the root's tail) to +0x38 are not traced. */
 class Object016b8db8 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object016b8db8();
-    virtual void slot5();        /* derived name; FUN_00ca41a0, not traced */
-    virtual void *slot6() const; /* derived name; FUN_008f08d0 */
-    virtual int slot7() const;   /* derived name; FUN_008f08f0 */
-    virtual void slot8();        /* derived name; FUN_01373fc0, not traced */
-    virtual void slot9();        /* derived name; FUN_013abfd0, not traced */
-    virtual void slot10();       /* derived name; FUN_000042d0, not traced */
-    virtual void slot11();       /* derived name; FUN_000042d0, not traced */
-    virtual void slot12();       /* derived name; FUN_001af750, not traced */
-    virtual void slot13();       /* derived name; FUN_00ca41b0, not traced */
-    virtual void slot14();       /* derived name; FUN_001af750, not traced */
-    virtual void slot15();       /* derived name; FUN_01373fd0, not traced */
+    /* derived name; FUN_00ca41a0 (leaf_00ca41a0.cpp): the record stored, 1 */
+    virtual int slot5(Target016b8db8 *const *target); /* derived name */
+    virtual void *slot6() const;                      /* derived name; FUN_008f08d0 */
+    virtual int slot7() const;                        /* derived name; FUN_008f08f0 */
+    /* derived name; FUN_01373fc0 (leaf_01373fc0.cpp): the address of the
+     * record's field at +0x68 */
+    virtual u8 *slot8() const; /* derived name */
+    virtual void slot9();      /* derived name; FUN_013abfd0, not traced */
+    virtual void slot10();     /* derived name; FUN_000042d0, not traced */
+    virtual void slot11();     /* derived name; FUN_000042d0, not traced */
+    virtual void slot12();     /* derived name; FUN_001af750, not traced */
+    /* derived name; FUN_00ca41b0 (leaf_00ca41b0.cpp): the record stored, 1 */
+    virtual int slot13(Target016b8db8 *const *target); /* derived name */
+    virtual void slot14();                             /* derived name; FUN_001af750, not traced */
+    /* derived name; FUN_01373fd0 (leaf_01373fd0.cpp): the record cleared */
+    virtual void slot15(); /* derived name */
 
   private:
     u8 unknown24[0x38 - 0x24];
@@ -89,8 +99,10 @@ class Object016b9048 : public Object016b8db8 /* derived name */
      * int at +0x50 of the record at +0x38 */
     virtual int slot7() const;
 
-    virtual void slot13(); /* derived name; FUN_00cb3d40, not traced */
-    virtual void slot14(); /* derived name; FUN_00cb4080, not traced */
+    /* slot 13, FUN_00cb3d40 (leaf_00cb3d40.cpp): the elements of another
+     * record copied into a buffer object of its own */
+    virtual int slot13(Target016b8db8 *const *target); /* derived name */
+    virtual void slot14();                             /* derived name; FUN_00cb4080, not traced */
 
   private:
     /* whether the object at +0x40 is there with its ints at +0x50 and +0x30

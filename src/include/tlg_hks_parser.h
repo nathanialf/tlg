@@ -65,10 +65,10 @@ void FUN_00da1b80(Parser00d9f400 *parser, int self, int line); /* derived name: 
 void FUN_00da2600(Parser00d9f400 *parser);                     /* derived name: Lua's funcargs */
 void FUN_00d9f6f0(Parser00d9f400 *parser);                     /* derived name: Lua's chunk */
 void FUN_00da0ee0(Parser00d9f400 *parser); /* derived name: Lua's test_then_block */
-void FUN_00da1080(Parser00d9f400 *parser, ScriptString016bb0c0 *name, ScriptString016bb0c0 *type,
+void FUN_00da1080(Parser00d9f400 *parser, HksString *name, HksString *type,
                   int line); /* derived name: Lua's fornum */
-void FUN_00da14c0(Parser00d9f400 *parser, ScriptString016bb0c0 *name,
-                  ScriptString016bb0c0 *type); /* derived name: Lua's forlist */
+void FUN_00da14c0(Parser00d9f400 *parser, HksString *name,
+                  HksString *type); /* derived name: Lua's forlist */
 void FUN_00da22b0(
     Parser00d9f400 *parser); /* derived name: the expression of reserved word 0x400017 */
 

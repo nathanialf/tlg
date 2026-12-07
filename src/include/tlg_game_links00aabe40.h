@@ -45,6 +45,58 @@ struct Linked00aabe40 { /* derived name */
     Name name40; /* +0x40 */
 };
 
+/* the target at +0x30 of the links (Object003319f0's record at +0x138):
+ * its item at +0x28 (FUN_00aba610 compares it with its own) */
+struct Target003319f0 { /* derived name */
+    u8 unknown0[0x28];
+    Object016b9108 *item; /* +0x28 */
+};
+
+/* what an instruction holds (+0x8 of it, 0x28 bytes, cleared whole when
+ * made: `vmovups [r14+8], ymm0; mov qword [r14+0x28], 0` at 0xaaabf2): four
+ * values FUN_00aaa750 is given, two it clears with them (stored apart as
+ * floats, never merged with each other as two ints are), a value at +0x18
+ * (FUN_00aaac60 sets it; -1 when new), an int at +0x1c and one at +0x20
+ * that keeps the value and +0x1c cleared when set (FUN_00aaadc0); offsets
+ * from the instruction's own */
+struct InstructionData00aaadc0 { /* derived name */
+    float unknown8;              /* +0x8 */
+    float unknownc;              /* +0xc */
+    int unknown10;               /* +0x10 */
+    float unknown14;             /* +0x14 */
+    float unknown18;             /* +0x18 */
+    float unknown1c;             /* +0x1c */
+    float value;                 /* +0x20 */
+    int unknown24;               /* +0x24 */
+    int unknown28;               /* +0x28 */
+    int unknown2c;               /* +0x2c */
+};
+
+/* an instruction of an interest (16 buckets of 0x38-byte entries, its next
+ * at +0x30) */
+struct Instruction00aaadc0 {      /* derived name */
+    u32 hash;                     /* +0x0 */
+    Name name;                    /* +0x4 */
+    InstructionData00aaadc0 data; /* +0x8 */
+    Instruction00aaadc0 *next;    /* +0x30 */
+};
+
+/* an entry of a level's table of interests (64 buckets): the name of an
+ * object and the table of its instructions */
+struct Interest00aaadc0 {                             /* derived name */
+    u32 hash;                                         /* +0x0 */
+    Name name;                                        /* +0x4 */
+    NameTable<Instruction00aaadc0, 16> *instructions; /* +0x8 */
+    Interest00aaadc0 *next;                           /* +0x10 */
+};
+
+typedef NameTable<Interest00aaadc0, 64> Interests00aaadc0; /* derived name */
+
+/* also the interest system: the same pointer at +0x138 of a holder of
+ * D_5829020's type goes to FUN_00aaadc0 (FUN_00aae230) and to FUN_00aaac60
+ * (FUN_00aad580; Object016a9518's slot 7 hands it Object003319f0's +0x138),
+ * which reads the buckets at +0x120 and the tables at +0x1988/+0x1ba8
+ * through one register (0xaaac92, 0xaaad44) */
 struct Links00aabe40 { /* derived name */
 
     const Link00aabe40 *find(const Name &key) const
@@ -58,7 +110,8 @@ struct Links00aabe40 { /* derived name */
 
     u8 unknown0[0x28];
     const Linked00aabe40 *unknown28; /* +0x28 */
-    u8 unknown30[0x78];
+    Target003319f0 *target;          /* +0x30: the target (FUN_00aba610) */
+    u8 unknown38[0x70];
     unsigned unknowna8; /* +0xa8: room enough for any list's objects (FUN_00aac0d0) */
     u8 unknownac[0x3c];
     int unknowne8; /* +0xe8: tested by FUN_0032f230 */
@@ -68,6 +121,9 @@ struct Links00aabe40 { /* derived name */
     ListLink00aa9b10 *listBuckets[256]; /* +0x940 */
     u8 unknown1140[0x20];
     NameTable<Entry00ab2b50, 256> table1160; /* +0x1160: a third table, set by FUN_00aace90 */
+    u8 unknown1980[0x8];
+    Interests00aaadc0 level0; /* +0x1988: the interests of level 0 */
+    Interests00aaadc0 level1; /* +0x1ba8: and of level 1 */
 };
 
 /* the holder (of D_5829020's type) and its links at +0x138 */

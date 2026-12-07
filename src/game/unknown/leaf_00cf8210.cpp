@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object01388080.h"
 
 /* derived names: calls slot 18 of the object the pointer at +0x370 of the
  * record at +0xb0 of the object the pointer at 0x5938c40 holds, a tail call,
@@ -10,7 +10,7 @@
  * type are not traced. */
 struct Object00cf8210; /* derived name */
 
-class Member05938c40_b0_370 /* derived name */
+class Target00cf8210 /* derived name */
 {
   public:
     virtual void slot0();                /* derived name; not traced */
@@ -34,19 +34,7 @@ class Member05938c40_b0_370 /* derived name */
     virtual void slot18(void *argument); /* derived name; not traced */
 };
 
-struct Member05938c40_b0 { /* derived name */
-    u8 unknown0[0x370];
-    Member05938c40_b0_370 *unknown370;
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0xb0];
-    Member05938c40_b0 *unknownb0;
-};
-
-extern Object05938c40 *D_5938c40;
-
 void FUN_00cf8210(Object00cf8210 *, void *argument) /* derived name */
 {
-    D_5938c40->unknownb0->unknown370->slot18(argument);
+    D_5938c40->queue->unknown370->slot18(argument);
 }

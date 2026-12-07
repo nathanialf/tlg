@@ -20,10 +20,9 @@ void *FUN_00d98ac0(lua_State *s, size_t size, unsigned type)
         return 0;
     HksGlobal *const global = s->global;
     checkCollector(s, global, 1);
-    HksMemory00dc6090 *memory = reinterpret_cast<HksMemory00dc6090 *>(global);
     void *block;
     for (int tries = 2;; --tries) {
-        block = allocateBlock(memory, size, type);
+        block = allocateBlock(global, size, type);
         if (block)
             break;
         if (tries == 0) {
@@ -33,8 +32,8 @@ void *FUN_00d98ac0(lua_State *s, size_t size, unsigned type)
         collectForMemory(s);
     }
     HksGcHead *object = static_cast<HksGcHead *>(block);
-    object->flags = size << 10 | static_cast<u64>(type) << 2 | static_cast<s64>(memory->white);
-    object->next = memory->objects;
-    memory->objects = object;
+    object->flags = size << 10 | static_cast<u64>(type) << 2 | static_cast<s64>(global->white);
+    object->next = global->objects;
+    global->objects = object;
     return object;
 }

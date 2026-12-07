@@ -7,14 +7,39 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 
+struct Pass00ce9460; /* tlg_game_task00ce9460.h */
+
+/* derived names: what the component at +0x48 of Held00b772a0 is: slot 8
+ * told of a pass with the int at +0x30 (Object016b6c98's slot 11) */
+class Listener00b78ae0 /* derived name */
+{
+  public:
+    virtual void slot0();                   /* derived name; not traced */
+    virtual void slot1();                   /* derived name; not traced */
+    virtual void slot2();                   /* derived name; not traced */
+    virtual void slot3();                   /* derived name; not traced */
+    virtual void slot4();                   /* derived name; not traced */
+    virtual void slot5();                   /* derived name; not traced */
+    virtual void slot6();                   /* derived name; not traced */
+    virtual void slot7();                   /* derived name; not traced */
+    virtual void slot8(Pass00ce9460 *pass); /* derived name */
+
+    u8 unknown8[0x28];
+    int unknown30; /* +0x30 */
+};
+
 /* derived name: what slot 12 finds and tests, and Object016b6c98's slot 10
- * switches off: its ints at +0x58 and +0xb0 */
+ * switches off: its ints at +0x58 and +0xb0; Object016b6c98's slot 11 tells
+ * the listener at +0x48 when the int at +0xac is 1 or 3 */
 class Held00b772a0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0x34];
+    u8 unknown24[0x24];
+    Listener00b78ae0 *listener; /* +0x48 */
+    u8 unknown50[0x8];
     int unknown58; /* +0x58 */
-    u8 unknown5c[0x54];
+    u8 unknown5c[0x50];
+    int unknownac; /* +0xac */
     int unknownb0; /* +0xb0 */
 
     /* the int at +0x58, its change marked in bit 0 of the object's flags
@@ -58,7 +83,10 @@ class Object016b6c20 : public Object01343880 /* derived name */
     virtual void slot8();
     virtual void slot9();  /* derived name; FUN_00b77040, not traced */
     virtual void slot10(); /* derived name; FUN_00b77050, not traced */
-    virtual void slot11(); /* derived name; FUN_00b77080, not traced */
+    /* slot 11, FUN_00b77080: returns whether the component held at +0x60
+     * has its ints at +0x58 and +0xb0 and the node is there (`mov eax,
+     * r12d`, 0 or 1); not traced */
+    virtual int slot11(); /* derived name */
     /* slot 12, FUN_00b772a0: the component FUN_009f5540 finds in the node
      * into +0x60, then, when it holds its ints at +0x58 and +0xb0, the two
      * rows at +0x40 and +0x50 and the node's at +0x120 and +0x140 handed to

@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_IDHOLDER00ABBFD0_H
 #define TLG_GAME_IDHOLDER00ABBFD0_H
 
+#include "tlg_game_array.h"
 #include "tlg_game_name.h"
 
 /* derived names: an object holding a stack of ids (+0x5428, its depth at
@@ -46,7 +47,12 @@ struct State003f4010 /* derived name */
     Name name24;
     Name target28; /* +0x28: the name of slot 7's target (Object016a9518) */
     int value2c;   /* +0x2c: copied with the target's name to the object's +0x5bc */
-    u8 unknown30[0x64];
+    /* +0x30: set by FUN_00abb6d0 with the names of the nodes whose
+     * components it flags (+0x38), both cleared by FUN_00abbbe0 */
+    int marked;
+    u8 unknown34[0x4];
+    Array05943280<Name> names; /* +0x38 */
+    u8 unknown50[0x44];
     int unknown94; /* +0x94: cleared by Object016a9518's slot 7 when it acts */
     u8 unknown98[0x38];
     int held[4]; /* +0xd0: a flag for each of Object016a95d8's checks */

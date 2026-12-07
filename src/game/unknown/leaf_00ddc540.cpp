@@ -30,17 +30,18 @@ void FUN_00ddc540(lua_State *s, int expectedType, const void *expected, int actu
     char buffer[512];
     int length;
     if (expectedType == 12)
-        length = FUN_00d95b60(
-            buffer, sizeof buffer, " (expected instance of '%s'",
-            static_cast<const HksString *>(static_cast<const HksStructType *>(expected)->name)
-                ->data);
+        length = FUN_00d95b60(buffer, sizeof buffer, " (expected instance of '%s'",
+                              static_cast<const HksString *>(
+                                  static_cast<const HksStructurePrototype *>(expected)->name)
+                                  ->data);
     else
         length =
             FUN_00d95b60(buffer, sizeof buffer, " (expected '%s'", D_16bc020[expectedType + 2]);
     if (actualType == 12)
         FUN_00d95b60(
             buffer + length, sizeof buffer - length, ", but got instance of '%s')",
-            static_cast<const HksString *>(static_cast<const HksStructType *>(actual)->name)->data);
+            static_cast<const HksString *>(static_cast<const HksStructurePrototype *>(actual)->name)
+                ->data);
     else
         FUN_00d95b60(buffer + length, sizeof buffer - length, ", but got '%s')",
                      D_16bc020[actualType + 2]);

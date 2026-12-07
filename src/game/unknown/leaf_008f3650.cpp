@@ -2,31 +2,10 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_renderable008f3650.h"
 #include "tlg_hks.h"
 
 extern Type00503fb0 *D_581fa40; /* derived name: the water target's class (leaf_008f3510.cpp) */
-extern Type00503fb0 *D_5948180; /* derived name: the renderable's class */
-
-class Renderable008f3650; /* derived name */
-
-/* derived names: the water target as its script functions see it: slot 5
- * takes the renderable it draws with, by a counted reference passed by
- * value (the caller makes and releases the copy: `lea rsi, [rbp-0x80];
- * call [rax+0x28]` at 0x8f377f) */
-class WaterTarget008f3650 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void setRenderable(Ref00503fb0<Renderable008f3650> renderable); /* derived name */
-};
-
-/* derived names: the renderable: the water target it belongs to held at
- * +0x98 by an atomic reference (the exchange at 0x8f3810) */
-class Renderable008f3650 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x74];
-    AtomicRef0045c470<WaterTarget008f3650> waterTarget; /* +0x98 */
-};
 
 /* the script C function "CustomWaterTarget_SetupRenderable" (registered at
  * 0x9007c1 with its usage "CustomWaterTarget_SetupRenderable(waterTarget,

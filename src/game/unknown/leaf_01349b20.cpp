@@ -13,7 +13,7 @@
 // laid out apart (the base duplicates the append's two-instruction copy into each growth path and loads insert's value
 // before the block after the memmove, `mov eax, [r14]; mov rcx, [r12]`). 0x13b4150's code is the same, byte for byte, over
 // another element type: one source serves both.
-void FUN_01349b20(Array05943280<u64> *values, const u64 &value, int operation,
+void FUN_01349b20(Array05943280<long> *values, const long &value, int operation,
                   int index) /* derived name */
 {
     const int count = values->size();

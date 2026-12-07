@@ -26,7 +26,7 @@ int FUN_00de3030(lua_State *state)
     luaL_checkany(state, 2);
     setTop(state, 2);
     DumpBuffer013c8890 buffer;
-    buffer.state = reinterpret_cast<HksState00dd1740 *>(state);
+    buffer.state = state;
     buffer.data = static_cast<char *>(FUN_013bd790(state, 1024, 21));
     buffer.capacity = 1024;
     buffer.size = 0;

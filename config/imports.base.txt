@@ -473,7 +473,7 @@ ozMAr28BwSY V V func _ZSt14_Xout_of_rangePKc
 pDBDcY6uLSA V V func vfprintf
 pXvbDfchu6k V V func strncasecmp
 q+9E0X3aWpU V V func ?
-q0F6yS-rCms V V func ?
+q0F6yS-rCms V V func strcspn
 qWESlyXMI3E V V func sceLibcMspacePosixMemalign
 rQFVBXp-Cxg V V func fseek
 rcQCUr0EaRU V V func _Getptoupper

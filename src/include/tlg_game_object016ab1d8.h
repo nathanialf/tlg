@@ -6,10 +6,12 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016ba190.h"
 #include "tlg_game_object05945a38.h"
 
 /* derived names: an element of the array at +0x238, 0x50 bytes: a block at
@@ -26,7 +28,8 @@ struct Entry00515fc0 { /* derived name */
  * (`mov edi, 0x430` before operator new in its creator FUN_00511380), a
  * scene node: its constructor FUN_00515850 first calls Object016b85e0's
  * (0xc55320), makes the arrays (each one's heap index read from the thread)
- * and stores -1 at +0x420; it is not written. FUN_00516350 resets it: values
+ * and stores -1 at +0x420; it is written beside the destructor
+ * (leaf_00516350.cpp). FUN_00516350 resets it: values
  * at +0x270, +0x278, +0x2a0, +0x348 and +0x34c cleared and the child at
  * +0x290, read before the lock is taken (`mov r14, [rbx+0x290]` before `call
  * 0xd8f040`), taken out through slot 6 (`call [rax+0x30]`). Its complete
@@ -58,38 +61,74 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     Object016ab1d8(const Name &name); /* FUN_00515850 */
     virtual ~Object016ab1d8();
 
-    Array05943280<Entry00515fc0> entries238; /* +0x238 */
-    u8 unknown250[0x20];
+    /* the fields below are typed from the constructor's stores
+     * (FUN_00515850): the arrays' lock words cleared (+0x24c, +0x364,
+     * +0x37c, +0x41c), 16-byte aligned stores at +0x390, +0x3c0 and +0x3e0 */
+    Array01343a80<Entry00515fc0> entries238; /* +0x238 */
+    float unknown250;                        /* +0x250: -1 */
+    u8 padding254[0x4];
+    void *unknown258; /* +0x258: read as a quadword (FUN_0051b980, 0x51c5b6) */
+    void *unknown260; /* +0x260: and this (0x51c5ca) */
+    int unknown268;   /* +0x268 */
+    u8 padding26c[0x4];
     PathPoint0051b980
         *unknown270; /* +0x270: the current point (FUN_0051b380 walks from it each way) */
     int unknown278;  /* +0x278 */
-    u8 unknown27c[0x4];
-    PathPoint0051b980 *head280;           /* +0x280 */
-    PathPoint0051b980 *tail288;           /* +0x288 */
-    Ref00503fb0<Object016b9108> child290; /* +0x290 */
-    u8 unknown298[0x8];
+    u8 padding27c[0x4];
+    PathPoint0051b980 *head280; /* +0x280 */
+    PathPoint0051b980 *tail288; /* +0x288 */
+    /* +0x290: the path's "DebugGeometry" (the type at 0x57c9b08), made by
+     * the constructor, its bit 4 of +0x38 set */
+    Ref00503fb0<Object016ba190> child290;
+    int unknown298; /* +0x298: 1 */
+    u8 padding29c[0x4];
     void *unknown2a0; /* +0x2a0 */
-    u8 unknown2a8[0x28];
-    Float4 point2d0; /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
-    u8 unknown2e0[0x50];
+    u32 flags2a8;     /* +0x2a8: bit 0 tested (FUN_0051b980, 0x51bccb) */
+    u32 flags2ac;     /* +0x2ac: bit 1 tested (0x51c688) */
+    Float4 vector2b0; /* +0x2b0: 0 */
+    Float4 vector2c0; /* +0x2c0: (0, 0, 1, 0) */
+    Float4 point2d0;  /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
+    Float4 vector2e0; /* +0x2e0: (-1, -0, -0, 0) */
+    Float4 vector2f0; /* +0x2f0: 0 */
+    Float4 vector300; /* +0x300: 0 */
+    Float4A colour310; /* +0x310: (5, 5, 5, 1), read aligned (0x51bdc3) */
+    Float4A colour320; /* +0x320: (5, 5, 5, 1), read aligned (0x51c586) */
     /* +0x330 to +0x33c: four floats, 6, 2, 0.2 and 1.5 from the constructor
      * (one 16-byte store of a float constant, 0x515a3b), each raised to at
      * least 0.01 by FUN_00521d20 (vmaxss) and added by FUN_0051b380 (vaddss) */
-    float unknown330; /* +0x330: raised by a step while it is walked (FUN_003b0f80) */
-    float unknown334; /* +0x334: FUN_0031de50 sets it with +0x330 from a holder */
-    float unknown338; /* +0x338: FUN_0031de50 copies it from the condor's part */
-    float unknown33c; /* +0x33c: FUN_0031de50 copies it from the holder's record */
-    u8 unknown340[0x8];
+    float unknown330;            /* +0x330: raised by a step while it is walked (FUN_003b0f80) */
+    float unknown334;            /* +0x334: FUN_0031de50 sets it with +0x330 from a holder */
+    float unknown338;            /* +0x338: FUN_0031de50 copies it from the condor's part */
+    float unknown33c;            /* +0x33c: FUN_0031de50 copies it from the holder's record */
+    float unknown340;            /* +0x340: 0.2 */
+    float unknown344;            /* +0x344: 0.5 */
     float length348;             /* +0x348: the length the path is kept to ahead (FUN_0051b380) */
     float length34c;             /* +0x34c: and behind */
-    Array05943280<int> array350; /* +0x350 */
-    Array05943280<int> array368; /* +0x368 */
-    u8 unknown380[0x20];
-    u32 unknown3a0; /* +0x3a0: FUN_0031de50 copies it from the condor's part */
-    u8 unknown3a4[0x5c];
-    Ref00503fb0<Object016b9108> reference400; /* +0x400 */
-    Array05943280<int> array408;              /* +0x408 */
-    u8 unknown420[0x10];
+    Array01343a80<int> array350; /* +0x350 */
+    Array01343a80<int> array368; /* +0x368 */
+    float unknown380;            /* +0x380: FUN_00517010 adds to it (vmovss) */
+    float unknown384;            /* +0x384: and to this */
+    u8 padding388[0x8];
+    Float4A vector390; /* +0x390: 0 */
+    float unknown3a0;  /* +0x3a0: 1.5; FUN_0031de50 copies it from the condor's part */
+    float unknown3a4;  /* +0x3a4: 1 */
+    int unknown3a8;    /* +0x3a8: 6 */
+    float unknown3ac;  /* +0x3ac: 1 */
+    float unknown3b0;  /* +0x3b0: 1 */
+    int unknown3b4;    /* +0x3b4 */
+    u8 padding3b8[0x8];
+    Float4A vector3c0; /* +0x3c0: 0 */
+    int unknown3d0;    /* +0x3d0 */
+    u8 padding3d4[0xc];
+    Float4A vector3e0;                        /* +0x3e0: (6, 0.1, 0.8, 0) */
+    int unknown3f0;                           /* +0x3f0: 1 */
+    int unknown3f4;                           /* +0x3f4 */
+    float unknown3f8;                         /* +0x3f8: 0.05 */
+    int unknown3fc;                           /* +0x3fc */
+    Ref00503fb0<Object016b9108> reference400; /* +0x400: emptied by the constructor */
+    Array01343a80<int> array408;              /* +0x408 */
+    int unknown420;                           /* +0x420: -1 */
+    u8 padding424[0xc];
 
     /* derived name: a point taken out of the list (as Object005154c0::remove) */
     void removePoint(PathPoint0051b980 *point)

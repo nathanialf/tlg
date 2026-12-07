@@ -68,7 +68,7 @@ class HksDebugHandler00dc7100
  * function's instructions, constants, inner functions and debug
  * information (the debugger told first), a table's hash and array parts;
  * then the object's own block. derived name */
-void FUN_00dc7100(HksMemory00dc6090 *memory, HksGcObject *object)
+void FUN_00dc7100(HksGlobal *memory, HksGcObject *object)
 {
     const u64 head = object->flags;
     const unsigned kind = objectKind(head);
@@ -100,7 +100,7 @@ void FUN_00dc7100(HksMemory00dc6090 *memory, HksGcObject *object)
     }
     case 5: {
         HksProto00dc7100 *proto = reinterpret_cast<HksProto00dc7100 *>(object);
-        if (lua_State *s = memory->state)
+        if (lua_State *s = memory->memoryThread)
             if (HksDebugger *debugger = s->global->debugger) {
                 ++debugger->depth;
                 static_cast<HksDebugHandler00dc7100 *>(debugger->user)

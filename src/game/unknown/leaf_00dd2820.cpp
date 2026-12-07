@@ -82,20 +82,17 @@ void Object016bba90::FUN_00dd2590(const char *format, ...)
 // FUN_00d95b60, defined in another unit), so the canary is held in a register across them.
 // Out of line (link-inlined) openFile gives the base's tail calls but not its loop (round 786D,
 // d786/notes.md): the lead is FUN_00d95b60's buffer nocapture in this unit (enterMethod's lead)
-Object016bba90::Object016bba90(lua_State *s, const char *name)
-    : Object013c8500(reinterpret_cast<HksState00dd1740 *>(s)),
-      state(reinterpret_cast<State00dd2cf0 *>(s))
+Object016bba90::Object016bba90(lua_State *s, const char *name) : Object013c8500(s), thread(s)
 {
     void *user;
     void *(*allocate)(void *, void *, size_t, size_t) = hksi_lua_getallocf(s, &user);
     handle18 = openFile(allocate, user, name, "w");
     if (!handle18) {
-        FUN_00d9cfb0(reinterpret_cast<lua_State *>(state), "Error opening %s in HeapVisualizer",
-                     name);
+        FUN_00d9cfb0(thread, "Error opening %s in HeapVisualizer", name);
         return;
     }
     FUN_00dd2590("<havokscriptheap>\n");
-    visit(reinterpret_cast<const Record00dd0ce0 *>(state));
+    visit(reinterpret_cast<const Record00dd0ce0 *>(thread));
 }
 
 /* derived names: the complete destructor of the class whose vtable is at
@@ -167,7 +164,7 @@ void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
         FUN_00dd2590(D_15bcd4c, hash->metatable, D_15bce07);
     HksObject key;
     key.type = 0;
-    const int weakness = getTableWeakness(reinterpret_cast<lua_State *>(state), hash);
+    const int weakness = getTableWeakness(thread, hash);
     const char *weakValues = weakness & 1 ? D_14b31ee : D_14b31f3;
     const char *weakKeys = weakness & 2 ? D_14b31ee : D_14b31f3;
     int field = 1;
@@ -192,7 +189,7 @@ void Object016bba90::enterUserData(const UserData00dd2cf0 *userData)
 {
     FUN_00dd2590(D_15bccf7, userData, D_15bce13);
     FUN_00dd2590(D_15bce1c, (userData->header >> 10) - 0x20);
-    if (userData->environment != state->environment)
+    if (userData->environment != thread->globalTable.value.pointer)
         FUN_00dd2590(D_15bcd4c, userData->environment, D_15b94f0);
     FUN_00dd2590(D_15bcdf1);
 }
@@ -228,7 +225,7 @@ void Object016bba90::enterCFunction(const Record00dd13d0 *function)
             break;
         }
     }
-    if (function->environment != state->environment)
+    if (function->environment != thread->globalTable.value.pointer)
         FUN_00dd2590(D_15bcd4c, function->environment, D_15b94f0);
     FUN_00dd2590(D_15bcdf1);
 }
@@ -257,7 +254,7 @@ void Object016bba90::enterClosure(const Record00dd1460 *closure)
             break;
         }
     }
-    if (closure->environment != state->environment)
+    if (closure->environment != thread->globalTable.value.pointer)
         FUN_00dd2590(D_15bcd4c, closure->environment, D_15b94f0);
     FUN_00dd2590(D_15bcdf1);
 }
@@ -290,8 +287,8 @@ void Object016bba90::enterMethod(const Record00dd1510 *method)
     const char *source;
     const char *name;
     if (const Record00dd2190 *debug = method->debug) {
-        name = debug->name->chars;
-        source = debug->source->chars;
+        name = debug->name->data;
+        source = debug->source->data;
     } else {
         name = D_15bce93;
         source = D_14b3105;

@@ -15,7 +15,7 @@ HksObject FUN_00dc7fd0(lua_State *s, HksObject object, HksObject key, void *unkn
 static inline HksObject structureGetKey(const HksStruct *structure, const HksObject key)
 {
     HksObject value;
-    const HksStructType *type = structure->type;
+    const HksStructurePrototype *type = structure->type;
     for (size_t i = 0; i < type->slotCount; ++i) {
         if (type->slots[i].name == key.value.pointer) {
             structureWord(structure, type->slots[i].index, value);

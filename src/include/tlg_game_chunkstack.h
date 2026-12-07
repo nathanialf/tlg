@@ -32,8 +32,8 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
         Chunk() : start(reinterpret_cast<T *>(elements)), next(0), prev(0) {}
     };
 
-    HksState00dd1740 *heap; /* +0x0 */
-    Chunk chunk0;           /* +0x8 */
+    lua_State *heap; /* +0x0 */
+    Chunk chunk0;    /* +0x8 */
     Chunk *first;
     Chunk *current;
     T *top;
@@ -44,7 +44,7 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
     /* derived name: an empty stack over a heap: every field cleared in
      * order, then the first chunk made the one in use (FUN_00db4100 is an
      * instance kept out of line) */
-    explicit ChunkStack(HksState00dd1740 *heap)
+    explicit ChunkStack(lua_State *heap)
         : heap(heap), first(0), current(0), top(0), free(0), count(0), capacity(0)
     {
         first = &chunk0;

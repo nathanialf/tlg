@@ -12,3 +12,29 @@
  * deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object016a8710::~Object016a8710() {}
+
+/* derived name: FUN_00343430, the constructor: the root's, the members made
+ * empty (the pairs -1 and 1.0); in the body the pairs set again one by one,
+ * the words cleared and 8.5 stored, the references at +0x88, +0x90, +0x78
+ * and +0x80 emptied in that order, 0.2 stored and the names emptied with
+ * no room kept (FUN_01344d90, tail-called) */
+Object016a8710::Object016a8710(const Name &name) : Object016b9108(name)
+{
+    for (unsigned i = 0; i < 6; ++i) {
+        pairs24[i].index = -1;
+        pairs24[i].weight = 1.0f;
+    }
+    unknown54 = 0;
+    unknown5c = 0;
+    unknown60 = 0;
+    unknown64 = 0;
+    unknown68 = 8.5f;
+    unknown6c = 0;
+    unknown70 = 0;
+    held88.clear();
+    held90.clear();
+    held78.clear();
+    held80.clear();
+    unknown58 = 0.2f;
+    names98.clear(0);
+}

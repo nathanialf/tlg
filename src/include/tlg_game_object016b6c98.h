@@ -28,7 +28,9 @@ class Object016b6c98 : public Object016b6c20 /* derived name */
     /* slot 10, FUN_00b78a00: the node's two rows taken, and the held
      * component switched off for a replaced locRM_ node (leaf_00b78a00.cpp) */
     virtual void slot10(); /* derived name */
-    virtual void slot11(); /* derived name; FUN_00b78ae0, not traced */
+    /* slot 11, FUN_00b78ae0: returns 1 (`mov eax, 1`), as the base's slot
+     * returns an int; not traced */
+    virtual int slot11(); /* derived name */
 
   private:
     int unknown6c; /* +0x6c: zero from the constructor; not traced */

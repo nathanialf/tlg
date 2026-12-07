@@ -2,7 +2,9 @@
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3ef8.h"
+#include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
+#include "tlg_game_object016bfea0.h"
 #include "tlg_game_plane00fbb4b0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
@@ -288,4 +290,41 @@ Object016ca768::Object016ca768(FadeModel013d4610 *model, FadeOwner013d2490 *owne
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
     pool.get()->unknown100 &= ~2u;
+}
+
+/* FUN_013e2990: the base's fields, the three arrays, the four elements,
+ * the count, the owned object null, three arrays, the count, the part at
+ * +0x4f8 with the model, the vector at +0x510 and two arrays */
+Object016ca608::Object016ca608(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+                               void *unknown50)
+    : Object016d3ef8(model, owner, name, unknown50), count410(4), unknown430(), unknown460(0),
+      count4f0(4), member4f8(model), unknown510(_mm_setzero_ps())
+{
+}
+
+/* the name Object016bfea0's constructor sets */
+extern const char D_15c58b9[16];
+
+/* FUN_00f96270: the constructor, the form of Object016c23e0's
+ * (FUN_01227740, func_01249ca0.cpp) with this class's offsets: the members
+ * in the list, the part at +0x2f0 with its own (tlg_game_object016bfea0.h),
+ * then the body's clears, the -1 pair, the name from its string, the
+ * registry and the two pointers. */
+Object016bfea0::Object016bfea0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1d4(1.0f, 1.0f, 1.0f, 1.0f), unknown1e4(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1f4(1.0f, 1.0f, 1.0f, 1.0f), unknown204(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown214(1.0f, 1.0f, 1.0f, 1.0f), unknown224(1.0f, 1.0f, 1.0f, 1.0f), unknown234(1.0f),
+      unknown240(0.0f, 0.0f, 0.0f, 0.0f), unknown250(-1.0f), unknown254(0),
+      unknownbe0(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    active268 = 0;
+    unknown26c = 0;
+    unknown25c = false;
+    unknown260 = -1;
+    unknown264 = -1;
+    name258 = Name(D_15c58b9, false);
+    registry = 0;
+    unknown288 = 0;
+    unknown290 = 0;
 }

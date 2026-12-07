@@ -17,10 +17,15 @@
  * 0x16cb448: `mov dword [rbx+0x2bb4], 1` at 0x63407d), which splits the
  * clear before it (0x60 bytes and the word at +0x70) from the word at +0x78
  * after it. +0x8 is not stored. */
-class Object016cb3e8 /* derived name */
+/* derived name: the fields of those objects, their first base and not
+ * polymorphic (it lies after the vptr, at +0x10 with its alignment, so +0x8
+ * is padding): its constructor clears them before the class's vptr is
+ * stored, so each object's vptr store follows its clear in the base
+ * (`mov [rbx+0x90], rdi` after the four stores of +0xa0 to +0x10b at
+ * 0x690a82, PointingCamera's constructor) */
+struct Part016cb3e8 /* derived name */
 {
-  public:
-    explicit Object016cb3e8(int kind = 0)
+    explicit Part016cb3e8(int kind)
         : unknown10(0.0f, 0.0f, 0.0f, 0.0f), unknown20(0.0f, 0.0f, 0.0f, 0.0f),
           unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(0.0f, 0.0f, 0.0f, 0.0f),
           unknown50(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0),
@@ -28,11 +33,7 @@ class Object016cb3e8 /* derived name */
     {
     }
 
-    virtual ~Object016cb3e8() {}
-
-  private:
-    u8 unknown8[0x8];
-    Float4A unknown10; /* +0x10 */
+    Float4A unknown10; /* +0x10 of the object */
     Float4A unknown20; /* +0x20 */
     Float4A unknown30; /* +0x30 */
     Float4A unknown40; /* +0x40 */
@@ -41,6 +42,14 @@ class Object016cb3e8 /* derived name */
     int unknown70;     /* +0x70 */
     int kind74;        /* +0x74 */
     int unknown78;     /* +0x78 */
+};
+
+class Object016cb3e8 : public Part016cb3e8 /* derived name */
+{
+  public:
+    explicit Object016cb3e8(int kind = 0) : Part016cb3e8(kind) {}
+
+    virtual ~Object016cb3e8() {}
 };
 
 class Object016cb408 : public Object016cb3e8 /* derived name */

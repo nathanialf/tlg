@@ -12,7 +12,7 @@
  * local (kind 6, its index, the type of its declaration) and, unless asked
  * for the base level, the block the local belongs to is marked as having an
  * upvalue (Lua's markupval); returns 6, or 0 when not found */
-int FUN_00db1c80(ScriptFunction016bb0c0 *fs, Name016bb0c0 *name, Expression016bb0c0 *var,
+int FUN_00db1c80(ScriptFunction016bb0c0 *fs, HksString *name, Expression016bb0c0 *var,
                  int base) /* derived name */
 {
     for (int i = fs->activeCount - 1; i >= 0; --i) {
@@ -20,7 +20,7 @@ int FUN_00db1c80(ScriptFunction016bb0c0 *fs, Name016bb0c0 *name, Expression016bb
             continue;
         const Slot016bb0c0 &declared = fs->parameterTypes.at(i);
         int type = declared.type;
-        Structure016bb0c0 *structure = declared.structure;
+        HksStructurePrototype *structure = declared.structure;
         new (var) Expression016bb0c0(6, i, type);
         var->structure = structure;
         if (base || !fs->scopes.top)

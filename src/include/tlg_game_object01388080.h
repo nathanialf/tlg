@@ -11,6 +11,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_mutex.h"
+#include "tlg_game_task00ce9460.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_types.h"
 
@@ -200,11 +202,61 @@ class Object0134a7c0 : public Object016c7068 /* derived name */
     Pair unknown24;  /* +0x24 */
 };
 
-/* derived names: the queue the commands are built in, under the recursive
- * lock at +0x348: the block at +0x388, the bytes used at +0x390 and the
- * block's size at +0x394; each command takes its size rounded up to 16
- * bytes, and one that does not fit is dropped. */
+class Owner05943280;  /* tlg_game_block.h */
+class Target00cf8210; /* leaf_00cf8210.cpp */
+
+/* derived names: an entry of the queue's array at +0x3c8: slot 9 called on
+ * each by FUN_00d8f280, slot 12 with the float at +0x39c by FUN_013a5580 */
+class Entry05938c40 /* derived name */
+{
+  public:
+    virtual void slot0();             /* derived name; not traced */
+    virtual void slot1();             /* derived name; not traced */
+    virtual void slot2();             /* derived name; not traced */
+    virtual void slot3();             /* derived name; not traced */
+    virtual void slot4();             /* derived name; not traced */
+    virtual void slot5();             /* derived name; not traced */
+    virtual void slot6();             /* derived name; not traced */
+    virtual void slot7();             /* derived name; not traced */
+    virtual void slot8();             /* derived name; not traced */
+    virtual void slot9();             /* derived name; not traced */
+    virtual void slot10();            /* derived name; not traced */
+    virtual void slot11();            /* derived name; not traced */
+    virtual void slot12(float value); /* derived name */
+};
+
+/* derived names: the member at +0xb0 of the object at 0x5938c40: the queue
+ * the commands are built in, under the recursive lock at +0x348: the block
+ * at +0x388, the bytes used at +0x390 and the block's size at +0x394; each
+ * command takes its size rounded up to 16 bytes, and one that does not fit
+ * is dropped. Also (leaf_013a5560.cpp) its own heap at +0x368, a mutex at
+ * +0x330, slot 12 and the callback at +0x20 given an event built from
+ * +0x39c, +0x3b8 and +0x3bc while it has something at +0x268, two lists at
+ * +0x270 and +0x288; a reader count at +0x360 (FUN_01331c10, FUN_00b78ae0);
+ * the object at +0x370 (FUN_00cf8210) and the entries at +0x3c8, their
+ * count at +0x3d0 (FUN_00d8f280, FUN_013a5580) */
 struct CommandQueue05938c40 { /* derived name */
+
+    virtual void slot0();                     /* derived name; not traced */
+    virtual void slot1();                     /* derived name; not traced */
+    virtual void slot2();                     /* derived name; not traced */
+    virtual void slot3();                     /* derived name; not traced */
+    virtual void slot4();                     /* derived name; not traced */
+    virtual void slot5();                     /* derived name; not traced */
+    virtual void slot6();                     /* derived name; not traced */
+    virtual void slot7();                     /* derived name; not traced */
+    virtual void slot8();                     /* derived name; not traced */
+    virtual void slot9();                     /* derived name; not traced */
+    virtual void slot10();                    /* derived name; not traced */
+    virtual void slot11();                    /* derived name; not traced */
+    virtual void slot12(Pass00ce9460 *event); /* derived name */
+    virtual void slot13();                    /* derived name; not traced */
+    virtual void slot14();                    /* derived name; not traced */
+    virtual void slot15();                    /* derived name; not traced */
+
+    /* leaf_013a5560.cpp */
+    void passLists(Pass00ce9460 *pass);                 /* derived name */
+    void passListsWithMember(const Pass00ce9460 &pass); /* derived name */
 
     /* a command of class T built from the name at the end of the block
      * when it fits, the bytes used raised after it */
@@ -244,12 +296,35 @@ struct CommandQueue05938c40 { /* derived name */
         lock.unlock();
     }
 
-    u8 unknown0[0x348];
+    u8 unknown8[0x18];
+    void (*callback)(Pass00ce9460 *event); /* +0x20 */
+    u8 unknown28[0x240];
+    void *unknown268;     /* +0x268 */
+    List00ce9460 list270; /* +0x270 */
+    u8 unknown280[0x8];
+    List00ce9460 list288; /* +0x288 */
+    u8 unknown298[0x98];
+    Mutex013847e0 mutex;        /* +0x330 */
     RecursiveLock05945a38 lock; /* +0x348 */
-    u8 unknown360[0x28];
+    /* +0x360: taken as a reader (FUN_01331c10), taken back to 0 by
+     * compare-and-swap (0xce1674) */
+    ReadLock01331c10 readers;
+    u8 unknown364[0x4];
+    Owner05943280 *heap;        /* +0x368 */
+    Target00cf8210 *unknown370; /* +0x370: slot 18 called by FUN_00cf8210 */
+    u8 unknown378[0x10];
     u8 *block;    /* +0x388 */
     u32 used;     /* +0x390 */
     u32 capacity; /* +0x394 */
+    u8 unknown398[0x4];
+    float unknown39c; /* +0x39c */
+    u8 unknown3a0[0x14];
+    int unknown3b4; /* +0x3b4 */
+    int unknown3b8; /* +0x3b8 */
+    int unknown3bc; /* +0x3bc */
+    u8 unknown3c0[0x8];
+    Entry05938c40 **entries; /* +0x3c8 */
+    u32 count;               /* +0x3d0 */
 };
 
 /* derived names: the object at +0x108 of the one below, as far as the lock

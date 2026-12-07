@@ -5,7 +5,7 @@
  * FUN_00dabe70 at 0x16bb290): declares the name an untyped parameter
  * (FUN_00daba60 with the function's parameter count, type -1 and no
  * structure), the count raised after. Method unknown. */
-void FUN_00daba20(Object016bb0c0 *self, Name016bb0c0 *name) /* derived name */
+void FUN_00daba20(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     FUN_00daba60(self, name, self->functions.top->parameterCount, -1, 0);
     ++self->functions.top->parameterCount;

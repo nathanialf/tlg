@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016aaa40.h"
 #include "tlg_simd.h"
+#include "tlg_game_frame.h"
 
 /* derived names: the class whose vtable is at 0x16aa5d8
  * (config/vtables.derived.base.txt, stored by its constructor FUN_004e1910 and its
@@ -18,6 +19,23 @@
  * reference, arrays of names, arrays of values with no destructor (their
  * elements not traced) and names. The destructor is the class's key function
  * (leaf_004e1d20.cpp), so that unit emits the vtable and the destructors. */
+
+/* derived names: the part at +0x90 of the member below, 0x30 bytes: made
+ * with its array and the unit's VECTOR_W, then set back by its own reset
+ * (the constructor stores +0xb0 at 0x4e1afc before the two ints and the
+ * array's emptying, and again after them, 0x4e1ba5), which the member's
+ * reset repeats in the same order (FUN_01353c60). Both are defined in
+ * func_004e7580.cpp, the unit whose VECTOR_W they read. */
+struct Part016aa5d8_2f0 { /* derived name */
+    Part016aa5d8_2f0();
+    void reset();
+
+    int unknown0;                /* +0x0 */
+    int unknown4;                /* +0x4 */
+    Array01343a80<Vec4> values8; /* +0x8: emptied to no capacity by the reset */
+    Vec4 unknown20;              /* +0x20: VECTOR_W */
+};
+
 /* derived names: the member at +0x260 of the class below, 0x108 bytes:
  * its reset (FUN_01353c60, func_004e7580.cpp, the unit whose VECTOR_W it
  * reads) is called by the constructor (0x4e1bfa) and by slot 30
@@ -26,6 +44,7 @@
  * reset's reallocation passes 0x10); the other fields are named by offset,
  * their meaning not traced. */
 struct Member016aa5d8_260 { /* derived name */
+    Member016aa5d8_260();
     void reset();
 
     Vec4 unknown0; /* +0x0: (0, 0, 1, 1) from the reset */
@@ -35,23 +54,31 @@ struct Member016aa5d8_260 { /* derived name */
     Vec4 unknown30; /* +0x30: VECTOR_W from the reset */
     int unknown40;  /* +0x40 */
     u8 unknown44[0x4];
-    u64 unknown48[3];             /* +0x48 */
-    Vec4 unknown60[3];            /* +0x60 */
-    int unknown90;                /* +0x90 */
-    int unknown94;                /* +0x94 */
-    Array01343a80<Vec4> values98; /* +0x98: emptied to no capacity by the reset */
-    Vec4 unknownb0;               /* +0xb0: VECTOR_W from the reset */
-    Vec4 unknownc0[4];            /* +0xc0 */
-    int unknown100;               /* +0x100 */
+    u64 unknown48[3];        /* +0x48 */
+    Vec4 unknown60[3];       /* +0x60 */
+    Part016aa5d8_2f0 part90; /* +0x90 */
+    Vec4 unknownc0[4];       /* +0xc0 */
+    int unknown100;          /* +0x100 */
     /* +0x108: elements not traced; the class's destructor releases its
      * block before the one at +0x98 (0x4e1df7, 0x4e1e38) */
     Array01343a80<u32> values108;
 };
 
+/* derived names: the two frames at +0x380 of the class below, made and
+ * then set to the same values again (the constructor's eight stores from
+ * 0x4e1c0e to 0x4e1c66, before the fields after them; func_004e7580.cpp) */
+struct Frames016aa5d8_380 { /* derived name */
+    Frames016aa5d8_380();
+
+    Frame016c1128 frame0;  /* +0x0 */
+    Frame016c1128 frame20; /* +0x20: (0, 0, 0, 1) and VECTOR_W from slot 29 */
+};
+
 class Object016aa5d8 : public Object016aaa40 /* derived name */
 {
   public:
-    Object016aa5d8(const Name &name); /* FUN_004e1910, not written */
+    /* FUN_004e1910, func_004e7580.cpp */
+    Object016aa5d8(const Name &name);
     virtual ~Object016aa5d8();
     /* slot 8 (its pointer at 0x16aa628): FUN_004e2790 (leaf_004e2790.cpp) */
     virtual void slot8(); /* derived name */
@@ -69,15 +96,27 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     Array01343a80<Entry016aaa40> entries208; /* +0x208 */
     Name name220;                            /* +0x220 */
     Name name224;                            /* +0x224 */
-    u8 unknown228[0x38];
+    u8 unknown228[0x8];
+    u8 unknown230[0x20];          /* +0x230: cleared by the constructor */
+    u8 unknown250;                /* +0x250: zero from the constructor */
     Member016aa5d8_260 member260; /* +0x260 */
-    u8 unknown380[0x20];
-    Vec4 unknown3a0; /* +0x3a0: (0, 0, 0, 1) from FUN_004e31c0 */
-    Vec4 unknown3b0; /* +0x3b0: the unit's VECTOR_W from FUN_004e31c0 */
-    u8 unknown3c0[0x64];
-    Name name424; /* +0x424 */
-    Name name428; /* +0x428 */
-    Name name42c; /* +0x42c */
+    Frames016aa5d8_380 frames380; /* +0x380 */
+    int unknown3c0;               /* +0x3c0 */
+    int unknown3c4;               /* +0x3c4 */
+    u8 unknown3c8;                /* +0x3c8 */
+    Vec4 unknown3d0;              /* +0x3d0 */
+    u64 unknown3e0;               /* +0x3e0 */
+    u8 unknown3e8[0x8];
+    int unknown3f0;      /* +0x3f0 */
+    float unknown3f4[4]; /* +0x3f4: (1, 1, 1, 4) */
+    float unknown404;    /* +0x404: 0.1 */
+    int unknown408;      /* +0x408 */
+    float unknown40c[4]; /* +0x40c: (10, 40, 10, 30) */
+    float unknown41c;    /* +0x41c: 1.7 */
+    float unknown420;    /* +0x420: 5 */
+    Name name424;        /* +0x424 */
+    Name name428;        /* +0x428 */
+    Name name42c;        /* +0x42c */
 };
 
 #endif

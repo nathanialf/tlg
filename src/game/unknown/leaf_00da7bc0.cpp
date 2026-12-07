@@ -7,7 +7,7 @@ typedef ChunkStack<ScriptFunction016bb0c0, 4, 4>::Chunk FunctionChunk016bb0c0; /
  * (a local or an upvalue of the function around it, and its index there)
  * looked up among the upvalues it has and added after them when it is not
  * one of them (Lua's indexupvalue) */
-static inline int indexUpvalue(ScriptFunction016bb0c0 *fs, Name016bb0c0 *name,
+static inline int indexUpvalue(ScriptFunction016bb0c0 *fs, HksString *name,
                                const Expression016bb0c0 *var)
 {
     int kind = var->kind;
@@ -53,7 +53,7 @@ static inline int indexUpvalue(ScriptFunction016bb0c0 *fs, Name016bb0c0 *name,
 // zeroing only the element there was compiled in round 1388D: 199 for 213, the base zeroes both with two cmoves
 // after the chunk's step, so the copy comes from the chunk step's own compare, not from the zeroing), the name
 // kept on the stack in the base ([rbp-0x48]) and the expression moved to r10 for the upvalues' walk
-void FUN_00da7bc0(Object016bb0c0 *self, Name016bb0c0 *name, Expression016bb0c0 *var)
+void FUN_00da7bc0(Object016bb0c0 *self, HksString *name, Expression016bb0c0 *var)
 {
     var->unknown28 = 0;
     FunctionChunk016bb0c0 *chunk = 0;

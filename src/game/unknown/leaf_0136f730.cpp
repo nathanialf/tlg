@@ -9,12 +9,12 @@
 struct Context0136f730 /* derived name */
 {
     u8 unknown0[0x28];
-    void *unknown28; /* +0x28 */
+    Object016b85e0 *node28; /* +0x28 */
 };
 
 void FUN_0136f730(void *, const Object0136f730 *object,
                   const Context0136f730 *context) /* derived name */
 {
     for (int i = 0; i < 4; i++)
-        FUN_008113a0(context->unknown28, object->first58[i].get(), object->second78[i].get());
+        FUN_008113a0(context->node28, object->copy58[i].get(), object->kept78[i].get());
 }

@@ -42,11 +42,12 @@ static inline void makeObject(Object016baa48 *element, int kind)
  * its array but the game's default one (with 8); then bit 30 of the flags:
  * set on the first two parts unless the array's twelfth element is there,
  * set on the third, and on every element but the twelfth */
-// NONMATCHING: 104/228, 809/804 bytes single-unit (4 compiles): the parts and the first loop are the base's
-// but for the default's read, taken above the bound check here (below it in the base, 0xb8a098); left: the
-// twelfth element's test is computed after the join with the element preset to 0 here, in the in-range arm
-// with `xor ebx, ebx` in the other in the base (0xb8a13e); the last loop tests null before the default
-// here, after it in the base (0xb8a1ea)
+// NONMATCHING: 153/228, 809/804 bytes single-unit (5 compiles): the parts, the first loop but for the
+// default's read (above the bound check here, below it in the base, 0xb8a098), and the twelfth's test in
+// the in-range arm are the base's; left: the twelfth's range test is `count < 12` into its own false block
+// in the base (`cmp eax, 0xc; jb`, 0xb8a13e) and its two compares not short-circuited (the default read
+// before the null test, `setne; setne; and`); the last loop reads the default before the null test
+// (0xb8a1d4)
 void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
 {
     unknown20 = source;
@@ -62,9 +63,13 @@ void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
         if (element != defaultSlot && element && !element->object())
             makeObject(element, 8);
     }
-    const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
-    Object016baa48 *twelfth = source->element(11);
-    const bool hasTwelfth = twelfth && twelfth != defaultSlot;
+    bool hasTwelfth;
+    if (11 < source->unknown60.size()) {
+        Object016baa48 *twelfth = source->unknown60.at(11);
+        hasTwelfth = twelfth && twelfth != D_5938c40->unknown38->unknown20;
+    } else {
+        hasTwelfth = false;
+    }
     if (source->unknown48)
         source->unknown48->flags = (source->unknown48->flags & ~0x40000000u) | unsigned(!hasTwelfth)
                                                                                    << 30;

@@ -36,12 +36,14 @@ struct Entry013480b0 /* derived name */
 };
 
 /* derived names: an entry of the inner tables of 24 buckets, 0x18 bytes:
- * the hash, the name, 8 bytes not traced, the next */
+ * the hash, the name, a float value (FUN_004070b0 hands it on and copies
+ * it), 4 bytes not traced, the next */
 struct InnerEntry013481a0 /* derived name */
 {
-    u32 hash;  /* +0x0 */
-    Name name; /* +0x4 */
-    u8 unknown8[0x8];
+    u32 hash;    /* +0x0 */
+    Name name;   /* +0x4 */
+    float value; /* +0x8 */
+    u8 paddingc[0x4];
     InnerEntry013481a0 *next; /* +0x10 */
 };
 
@@ -53,12 +55,12 @@ struct Entry013481a0 /* derived name */
 {
     ~Entry013481a0()
     {
-        delete table;
+        delete value;
     }
 
     u32 hash;                                 /* +0x0 */
     Name name;                                /* +0x4 */
-    NameTable<InnerEntry013481a0, 24> *table; /* +0x8 */
+    NameTable<InnerEntry013481a0, 24> *value; /* +0x8: the name's value, a table */
     Entry013481a0 *next;                      /* +0x10 */
 };
 
@@ -167,6 +169,32 @@ class Object016a79b0 : public Object016b9108 /* derived name */
         Array01343a80<Name> **place = lists2a40.insert(name, name.index);
         *place = new Array01343a80<Name>;
         return *place;
+    }
+
+    /* the table of a kind, null for another (FUN_004070b0: a jump table on
+     * kind - 1, 4 and 5 sharing one) */
+    NameTable<Entry013481a0, 256> *tablesOf(int kind) /* derived name */
+    {
+        NameTable<Entry013481a0, 256> *tables = 0;
+        switch (kind) {
+        case 4:
+        case 5:
+            tables = &tables848;
+            break;
+        case 1:
+            tables = &tables1068;
+            break;
+        case 2:
+            tables = &tables28;
+            break;
+        case 3:
+            tables = &tables1888;
+            break;
+        case 6:
+            tables = &tables20a8;
+            break;
+        }
+        return tables;
     }
 
   private:

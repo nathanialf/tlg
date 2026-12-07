@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016aa3c8.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -114,37 +115,6 @@ void FUN_013533f0(Float4 *axis, const Float4A &rotation) /* derived name */
                    lane(VECTOR_Y.v, 2) + 2.0f * (yz + wx), lane(VECTOR_Y.v, 3));
 }
 
-/* derived names: a record of the class whose vtable FUN_004bf730 stores, at
- * its +0x260 (that constructor builds the members, then calls reset); 0x140
- * bytes. Its fields' meanings are not traced. */
-struct Record01353240 { /* derived name */
-    void reset();       /* derived name */
-
-    Frame016c1128 frame0;  /* +0x0 */
-    Frame016c1128 frame20; /* +0x20 */
-    Frame016c1128 frame40; /* +0x40 */
-    float unknown60;       /* +0x60 */
-    float unknown64;       /* +0x64 */
-    float unknown68;       /* +0x68 */
-    float unknown6c;       /* +0x6c */
-    float unknown70;       /* +0x70 */
-    float unknown74;       /* +0x74 */
-    float unknown78;       /* +0x78 */
-    float unknown7c;       /* +0x7c: 90 from reset */
-    Name name80;           /* +0x80 */
-    Name name84;           /* +0x84 */
-    u8 unknown88[0x8];
-    float unknown90; /* +0x90: a float or an int: the base stores it apart from +0x94 */
-    int unknown94;   /* +0x94 */
-    Array05943280<Vector4> vectors98; /* +0x98 */
-    Vector4 unknownb0;                /* +0xb0: VECTOR_W from reset */
-    Vector4 unknownc0[4];             /* +0xc0 */
-    int unknown100;                   /* +0x100 */
-    Vector4 unknown110;               /* +0x110: VECTOR_W from reset */
-    Vector4 unknown120;               /* +0x120 */
-    bool unknown130;                  /* +0x130 */
-};
-
 /* FUN_01353240: every field back to its first value (the frames as their
  * constructor makes them, 90 at +0x7c, the names released and the vectors
  * given back) */
@@ -154,8 +124,8 @@ void Record01353240::reset()
     frame40.reset();
     frame20.reset();
     unknown7c = 90.0f;
-    unknown90 = 0.0f;
-    unknown94 = 0;
+    part90.unknown0 = 0.0f;
+    part90.unknown4 = 0;
     unknown60 = 0.0f;
     unknown64 = 0.0f;
     unknown68 = 0.0f;
@@ -163,8 +133,8 @@ void Record01353240::reset()
     unknown70 = 0.0f;
     unknown74 = 0.0f;
     unknown78 = 0.0f;
-    vectors98.clear();
-    unknownb0 = VECTOR_W;
+    part90.vectors8.clear();
+    part90.unknown20 = VECTOR_W;
     name80.release();
     name84.release();
     for (int i = 0; i < 4; ++i)
@@ -173,4 +143,48 @@ void Record01353240::reset()
     unknown110 = VECTOR_W;
     unknown120 = Vector4();
     unknown130 = false;
+}
+
+/* derived names: the record's part made with its array and VECTOR_W, then
+ * set back */
+inline Part01353240_90::Part01353240_90() : unknown20(VECTOR_W)
+{
+    unknown0 = 0.0f;
+    unknown4 = 0;
+    vectors8.clearOwned();
+    unknown20 = VECTOR_W;
+}
+
+/* derived names: the record made (its frames, its names, its part, its
+ * vectors cleared and +0x110 VECTOR_W), then set back by its reset
+ * (called, 0x4bfa2b) */
+inline Record01353240::Record01353240() : unknown110(VECTOR_W)
+{
+    reset();
+}
+
+/* derived names: both frames made, then set back */
+inline Frames016aa3c8_3a0::Frames016aa3c8_3a0()
+{
+    frame0.reset();
+    frame20.reset();
+}
+
+/* FUN_004bf730: the base's constructor, the fields made (the arrays each
+ * read the thread's heap for their owner's index, the record reset by its
+ * call), the kind of character set (12), then slot 9 (reset()) called */
+// NONMATCHING: in a mini with leaf_0139e0d0.cpp (the heap index inlined)
+// every store is in the base's order but the two names at +0x220: the
+// base merges them into one qword store before +0x230 and the record's
+// first store (+0x260) after +0x250; here they stay two dword stores and
+// +0x260 is stored before +0x230. Mini 67/178, object 1054, base 1045.
+Object016aa3c8::Object016aa3c8(const Name &name)
+    : Object016aaa40(name), unknown230(), unknown250(0), unknown3e0(0), unknown3e4(0),
+      unknown3e8(0), unknown3f0(_mm_setzero_ps()), unknown400(0), unknown408(0),
+      unknown410(_mm_setzero_ps()), unknown420(0), unknown424{1.0f, 1.0f, 1.0f, 4.0f},
+      unknown434(0.1f), unknown438(0), unknown43c{10.0f, 40.0f, 10.0f, 30.0f}, unknown44c(1.7f),
+      unknown450(5.0f)
+{
+    charaType = 0xc;
+    reset();
 }

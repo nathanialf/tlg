@@ -93,6 +93,7 @@ size_t strlen(const char *s);
 char *strchr(const char *s, int c);
 char *strrchr(const char *s, int c);
 char *strstr(const char *s, const char *find);
+size_t strcspn(const char *s, const char *set);
 char *strtok(char *s, const char *separators);
 time_t time(time_t *t);
 

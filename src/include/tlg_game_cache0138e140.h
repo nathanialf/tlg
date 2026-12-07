@@ -56,6 +56,16 @@ class Cache0138e140 /* derived name */
         return static_cast<Item0138e140 *>(objects.at(index).get());
     }
 
+    /* derived name: the object of a name's index that the map is known to
+     * hold, with no test (FUN_00c193c0, after the child has run) */
+    Item0138e140 *known(unsigned key)
+    {
+        MapNode0138e140 *node = map.chains[key & 0xff];
+        while (node->key != key)
+            node = node->next;
+        return static_cast<Item0138e140 *>(objects.at(node->index).get());
+    }
+
   private:
     u8 unknown0[0x28];
     Object0134f620 objects; /* +0x28 (derived name) */

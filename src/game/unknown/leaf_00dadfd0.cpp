@@ -5,7 +5,7 @@
  * name: an entry pushed for the name (its int cleared), then the name
  * resolved into the expression on top (FUN_00da7bc0, Lua's singlevar), as a
  * tail call */
-void FUN_00dadfd0(Object016bb0c0 *self, Name016bb0c0 *name) /* derived name */
+void FUN_00dadfd0(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     Entry016bb0c0 *entry = self->entries.push();
     entry->value = name;

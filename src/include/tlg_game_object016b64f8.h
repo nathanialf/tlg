@@ -30,7 +30,10 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
     int unknown184; /* +0x184 */
     u8 unknown188[0x8];
     PoolRef01343090<Pool016b64f8> pool; /* +0x190 */
-    u8 unknown198[0x8];
+    u8 unknown198[0x4];
+    /* +0x19c: a state FUN_00b4b9b0 steps: below a release threshold 0 to 1
+     * and 2 to 3, at a play threshold 1 to 2 */
+    int state19c;
     Name name1a0; /* +0x1a0 */
     Name name1a4; /* +0x1a4 */
     Name name1a8; /* +0x1a8 */
@@ -41,5 +44,13 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
 
 /* slot 8 (leaf_00b4b950.cpp) */
 void FUN_00b4b950(Object016b64f8 *self); /* derived name */
+
+/* derived names: what slot 14 is given: two speeds */
+struct Motion00b4b9b0 { /* derived name */
+    u8 unknown0[0x20];
+    float velocity; /* +0x20 */
+    u8 unknown24[0x1c];
+    float angularVelocity; /* +0x40 */
+};
 
 #endif

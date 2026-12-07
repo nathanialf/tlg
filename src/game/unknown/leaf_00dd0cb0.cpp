@@ -8,7 +8,7 @@
 struct Object00dd0cb0 { /* derived name */
     u8 unknown0[8];
     VisitedNode00dd1740 *unknown8;
-    HksState00dd1740 *unknown10;
+    lua_State *unknown10;
 };
 
 void FUN_00dd0cb0(Object00dd0cb0 *self) /* derived name */

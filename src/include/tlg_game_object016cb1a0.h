@@ -206,8 +206,16 @@ class Object016abb00 : public Object016cb108,
     int unknown1cd0;      /* +0x1cd0 */
     Name name1cd4;        /* +0x1cd4 */
     u8 unknown1cd8[0x8];
-    u64 unknown1ce0[0x6]; /* +0x1ce0 */
-    float unknown1d10;    /* +0x1d10: 3 */
+    u64 unknown1ce0[0x4]; /* +0x1ce0 */
+    u32 unknown1d00;      /* +0x1d00 */
+
+  public:
+    int state1d04;   /* +0x1d04: 1 when FUN_004070b0 sets the value */
+    float value1d08; /* +0x1d08: a value of the world's tables (FUN_004070b0) */
+
+  private:
+    u32 unknown1d0c;   /* +0x1d0c */
+    float unknown1d10; /* +0x1d10: 3 */
     u8 unknown1d14[0x4];
     /* +0x1d18 to +0x1d50: eight counted references, released last first */
     Ref00503fb0<Object016b9108> reference1d18; /* +0x1d18 */

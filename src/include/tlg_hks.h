@@ -40,11 +40,26 @@ struct HksGlobal {
      * a file handle made through them) */
     void *(*allocate)(void *user, void *block, size_t size, size_t newSize);
     void *allocateUser;
-    u8 unknown10[0x10];
+    /* +0x10, derived name: the collector's current white, the head of
+     * each new object takes it (FUN_00dbdce0, FUN_00d98ac0) */
+    int white;
+    u8 unknown14[0x4];
+    /* +0x18, derived name: the bytes the blocks it gave hold, lowered as
+     * each is given back (FUN_00d9e3b0: `sub [r14+0x18], r13` before the
+     * call) */
+    size_t used;
     /* +0x20, derived name: the most memory ever allocated, in bytes
      * (hksi_hks_dumpstats prints it in kilobytes: FUN_00dd5f90) */
     u64 peakMemory;
-    u8 unknown28[0x30];
+    u8 unknown28[0x8];
+    /* +0x30, derived name: the collected objects, each new one linked
+     * first (FUN_00dbdce0, FUN_00d98ac0) */
+    struct HksGcHead *objects;
+    u8 unknown38[0x18];
+    /* +0x50, derived name: a thread whose global's profiler is told of a
+     * block given back (FUN_00d9e3b0: its +0x10, then that one's +0x4a0,
+     * handed to FUN_00dcaee0) */
+    lua_State *memoryThread;
     /* +0x58, derived name: what the collector marks a value into
      * (FUN_00dc6090 takes its address: FUN_00db9c70) */
     u8 gray[0xc];
@@ -76,7 +91,16 @@ struct HksGlobal {
     /* +0xb8, derived name: the collector's phase, 1 while it marks
      * (FUN_00db9c70) */
     int gcState;
-    u8 unknownbc[0xdc];
+    u8 unknownbc[0x94];
+    /* +0x150, derived name: a pointer the code generator saves and sets
+     * back when it is destroyed (FUN_00da4250) */
+    void *unknown150;
+    u8 unknown158[0x34];
+    /* +0x18c, derived name: how many slots of the old table of strings the
+     * collector's sweep has passed, cleared when the table grows
+     * (FUN_00dd06f0) */
+    u32 sweptSlots;
+    u8 unknown190[0x8];
     /* +0x198, derived name: an object whose +0x8 is compared with a new
      * userdata, which then takes its place (FUN_00dba890) */
     struct HksUserdata *unknown198;
@@ -85,7 +109,9 @@ struct HksGlobal {
     /* +0x1a8, derived name: the table of the VM's strings FUN_00db9de0
      * makes a string in (FUN_00dd06f0) */
     struct HksStringTable {
-        u8 unknown0[0x8];
+        /* +0x0, derived name: the slots, a power of two of them, each a
+         * string or null (FUN_00dd06f0) */
+        struct HksString **slots;
         /* +0x8 and +0xc, derived names: the strings in it and the mask of
          * its slots' count (hksi_hks_dumpstats prints the count of slots,
          * the mask plus one: FUN_00dd5f90) */
@@ -97,7 +123,15 @@ struct HksGlobal {
     /* +0x1c8, derived name: the registry, its table linked as "Registry"
      * (FUN_00dd2900), the value debug.getregistry pushes (FUN_00deb2b0) */
     HksObject registry;
-    u8 unknown1d8[0x10];
+    /* +0x1d8, derived name: the structure types by id, the first id 1
+     * (FUN_00daaed0, FUN_00dba2b0) */
+    struct HksStructurePrototype **structuresById;
+    /* +0x1e0 and +0x1e2, derived names: the count of structure types
+     * defined and the room of the array by id, doubled when full; a new
+     * one's id is the count plus one, below 0x400 (FUN_00db2d40) */
+    u16 structureCount;
+    u16 structureCapacity;
+    u8 unknown1e4[0x4];
     /* +0x1e8, derived name: the structure types by name (their
      * prototypes, userdata, under the names' strings), the table the
      * structure library's "isdefined" looks a name up in (FUN_00de02e0) */
@@ -321,9 +355,9 @@ struct HksTable {
     /* derived name: the collected object's head, its low bit the
      * collector's mark (FUN_00dba130) */
     u64 flags;
-    u8 unknown8[0x8];
+    void *next;      /* +0x8, derived name: the next collected object (FUN_00db9340) */
     void *metatable; /* +0x10, derived name: null without one (FUN_00d96dd0) */
-    u8 unknown18[0x4];
+    int seed;        /* +0x18, derived name: of its hash, the global's next (FUN_00db9340) */
     /* +0x1c to +0x30, derived names: the hash part (its nodes, null
      * without one, and the mask of their count) and the array part (its
      * values and their count; FUN_00db9130) */
@@ -331,6 +365,7 @@ struct HksTable {
     HksNode *nodes;
     HksObject *array;
     u32 arraySize;
+    HksNode *lastFree; /* +0x38, derived name: the hash part's last free node (FUN_00db9340) */
 };
 
 /* derived names: a node of a table's hash part, its key and value; the
@@ -376,23 +411,45 @@ inline bool isUsedForReffing(const HksTable *table, lua_State *s)
            (table->array[0].type & 0xf) == 4;
 }
 
-/* derived names: a structure's type: its name (a string object, at +0x18;
- * FUN_00de0a90) and its named slots from +0x20, their count first: each
- * slot's name and its index among the structure's words (FUN_00db8650) */
+/* derived names: a structure prototype (the VM's messages: "Conflict when
+ * loading structure prototype '%s'", "Attempt to create a struct instance
+ * with a backing table, which isn't enabled in the prototype."): its count
+ * of slots, the meta slot's flag at +0x8, whether its instances may have a
+ * backing table (the proxytable option, other keys than its slots) at +0xc,
+ * its id at +0x14 (coded in a typed register's check, the index plus one in
+ * HksGlobal::structuresById), its name (a string, at +0x18; FUN_00de0a90)
+ * and its slots from +0x20, 24 bytes each, their count first: each slot's
+ * name, for a slot of type 12 the id of the structure it holds, the type it
+ * holds (0 any), whether it is one of the three every prototype starts with
+ * (3, 1 and 2; 0 a declared slot), its own place among the slots and its
+ * index among the structure's words (FUN_00db8650, FUN_00db99b0) */
 struct HksStructSlot {
     HksString *name;
-    u8 unknown8[0x4];
-    int unknownC; /* +0xc, derived name: the slot is skipped by next unless 0 (FUN_00db99b0) */
-    u8 position;  /* +0x10, derived name: its own place among the slots (FUN_00db99b0) */
+    u16 structure; /* +0x8 */
+    u8 type;       /* +0xa */
+    u8 unknownb;
+    int internal; /* +0xc, the slot is skipped by next unless 0 (FUN_00db99b0) */
+    u8 position;  /* +0x10 */
     u8 index;     /* +0x11 */
     u8 unknown12[0x6];
 };
 
-struct HksStructType {
+struct HksStructurePrototype {
     size_t slotCount;
-    u8 unknown8[0x10];
-    void *name; /* +0x18 */
-    HksStructSlot slots[1];
+    int meta;               /* +0x8, set by a 'meta' slot's definition (FUN_00db28a0) */
+    int allowsBackingTable; /* +0xc */
+    int unknown10;          /* +0x10 */
+    u16 id;                 /* +0x14 */
+    u8 unknown16[0x2];
+    HksString *name;        /* +0x18 */
+    HksStructSlot slots[1]; /* +0x20, slotCount of them */
+
+    /* derived name: the slot at an 8-bit index (FUN_00dd13d0's walk:
+     * `movzx ecx, r15b` over its 64-bit counter) */
+    const HksStructSlot &slot(u8 index) const
+    {
+        return slots[index];
+    }
 };
 
 /* derived names: the structure, its type at +0x18; its words from +0x10 in
@@ -403,9 +460,9 @@ struct HksStruct {
     /* +0x10: the words run on past it (the type, the metatable and the
      * table are words 1 to 3) */
     u64 words[1];
-    HksStructType *type; /* +0x18 */
-    void *metatable;     /* +0x20, derived name: null without one (FUN_00d96dd0) */
-    HksTable *table;     /* +0x28, derived name: its table, null without one (FUN_00d96ff0) */
+    HksStructurePrototype *type; /* +0x18 */
+    void *metatable;             /* +0x20, derived name: null without one (FUN_00d96dd0) */
+    HksTable *table; /* +0x28, derived name: its table, null without one (FUN_00d96ff0) */
 };
 
 /* derived names: a table's or a structure's raw store of a value under a
@@ -437,7 +494,7 @@ inline HksObject structureGet(const HksStruct *structure, const HksObject *key)
 {
     HksObject value;
     if ((key->type & 0xf) == 4) {
-        const HksStructType *type = structure->type;
+        const HksStructurePrototype *type = structure->type;
         for (size_t i = 0; i < type->slotCount; ++i) {
             if (type->slots[i].name == key->value.pointer) {
                 structureWord(structure, type->slots[i].index, value);
@@ -851,7 +908,16 @@ struct HksClosure {
     u8 unknown0[0x10];
     struct HksProto *proto; /* +0x10, derived name: the function's code (FUN_00ddb700) */
     void *environment;      /* derived name */
-    u8 unknown20[0x18];
+    u8 unknown20[0x10];
+    /* +0x30, derived names: what a call reads of the function's code
+     * (FUN_00dbb6b0): the values its frame needs (+0x31), its flags (+0x33:
+     * 2 takes varargs, 4 wants them in a table) and its fixed parameters
+     * (+0x34) */
+    u8 unknown30;
+    u32 maxStack : 16;
+    u8 flags;
+    u8 numParams;
+    u8 unknown35[0x3];
     /* +0x38, derived name: its upvalues, as many as its code's count
      * (FUN_00d96220) */
     struct HksUpvalue *upvalues[1];
@@ -877,7 +943,8 @@ struct HksLocalVariable {
 };
 
 struct HksDebugInfo {
-    u8 unknown0[0x18];
+    int lineDefined; /* +0x0, derived name: the line the function is defined on (FUN_00dcb620) */
+    u8 unknown4[0x14];
     /* +0x18 and +0x20, derived names: the count of its upvalues' names
      * and the names (FUN_00d96220) */
     int upvalueNameCount;
@@ -891,7 +958,12 @@ struct HksDebugInfo {
 struct HksProto {
     u8 unknown0[0x10];
     u16 upvalueCount; /* +0x10, derived name (FUN_00d96220) */
-    u8 unknown12[0xe];
+    /* +0x12, derived name: below it a register named by a MOVE (opcode 7)
+     * is a local variable (FUN_00ddacb0) */
+    u16 unknown12;
+    u8 unknown14[0x4];
+    u32 codeSize; /* +0x18, derived name: the count of its instructions (FUN_00df0950, FUN_00ddacb0) */
+    u8 unknown1c[0x4];
     const u32 *code;
     /* +0x28 to +0x40, derived names: its constants (16-byte values) and the
      * functions defined in it, each count first (FUN_00dc57d0) */

@@ -59,11 +59,21 @@ struct CodeBlock00da77f0 { /* derived name */
  * a tail call only when it is zero) and the operands' mode at +0xc
  * (FUN_00da77f0) */
 struct OpInfo00da77f0 { /* derived name */
-    u8 unknown0[0x4];
+    /* +0x0, derived name: the opcode an entry stands for, what FUN_00df0950
+     * sets an instruction to when it specialises it */
+    int opcode;
     int unknown4; /* +0x4 */
     u8 unknown8[0x4];
     int mode; /* +0xc */
-    u8 unknown10[0x20];
+    u8 unknown10[0x10];
+    /* +0x20 to +0x28, derived names (FUN_00df0950): non-zero when the
+     * instruction's result may be read by the next one in place, how the
+     * specialised form's operand must match the one before (1 its A, 2 its
+     * B) and the entry of the specialised form (92 for none) */
+    int unknown20;
+    int unknown24;
+    u32 unknown28;
+    u8 unknown2c[0x4];
 };
 
 extern OpInfo00da77f0 D_598aa20[];
@@ -114,10 +124,15 @@ struct Token016bb0c0 {        /* derived name */
  * below starts from; not traced */
 struct Record00db4100; /* derived name */
 
+struct HksString;
+
 /* derived names: the compiler's source at +0x10: slots 4 and 6 return the
- * ints the events record, slot 8 the current token, slot 9 the record the
- * recorder's replay source starts from (FUN_00db4100); the other slots and
- * the class are not traced */
+ * ints the events record (slot 4 the line a syntax error names,
+ * FUN_00db3930), slot 5 the chunk's name as a VM string (FUN_013c8440: the
+ * record's name interned on first use), slot 8 the current token, slot 9
+ * the record the recorder's replay source starts from (FUN_00db4100), slot
+ * 10 pushes a token's text (FUN_00db4540); the other slots and the class
+ * are not traced */
 class Source016bb0c0 /* derived name */
 {
   public:
@@ -126,11 +141,12 @@ class Source016bb0c0 /* derived name */
     virtual void slot2();
     virtual void slot3();
     virtual int slot4();
-    virtual void slot5();
+    virtual const HksString *chunkName(); /* derived name: slot 5 */
     virtual int slot6();
     virtual void slot7();
     virtual const Token016bb0c0 *slot8();
-    virtual Record00db4100 *record(); /* derived name: slot 9 */
+    virtual Record00db4100 *record();                       /* derived name: slot 9 */
+    virtual void pushTokenText(const Token016bb0c0 *token); /* derived name: slot 10 */
 };
 
 /* derived names: the compiler's listener at +0x18: slot 153 + k of
@@ -392,7 +408,7 @@ struct EventLog016bb578 {                 /* derived name */
     int state;                            /* +0x650 */
 
     /* derived name: a log opened with its first event (FUN_00db5690) */
-    EventLog016bb578(HksState00dd1740 *heap, const Event016bb0c0 &first)
+    EventLog016bb578(lua_State *heap, const Event016bb0c0 &first)
         : events(heap), pending(0), state(0)
     {
         events.push(first);
@@ -407,7 +423,6 @@ struct NameList00db4100 { /* derived name */
 };
 
 class Object016bb578; /* derived name */
-struct Name016bb0c0;  /* derived name */
 
 /* derived names: the base of the sources whose vtables are at 0x16bc0a0 and
  * 0x16bc108 (FUN_00db4090's object; both tables keep the source's eleven
@@ -417,13 +432,13 @@ struct Name016bb0c0;  /* derived name */
 class Lookup00db4090 : public Source016bb0c0 /* derived name */
 {
   public:
-    explicit Lookup00db4090(HksState00dd1740 *state_) : state(state_), record(0), entry(0) {}
+    explicit Lookup00db4090(lua_State *state_) : state(state_), record(0), entry(0) {}
 
     virtual void slot0(); /* derived name; not traced */
 
-    HksState00dd1740 *state; /* +0x8 */
-    Record00db4100 *record;  /* +0x10 */
-    void *entry;             /* +0x18 */
+    lua_State *state;       /* +0x8 */
+    Record00db4100 *record; /* +0x10 */
+    void *entry;            /* +0x18 */
 };
 
 /* derived names: the class whose vtable is at 0x16bc108 (slot 2
@@ -435,7 +450,7 @@ class Lookup00db4090 : public Source016bb0c0 /* derived name */
 class Object016bc108 : public Lookup00db4090 /* derived name */
 {
   public:
-    Object016bc108(HksState00dd1740 *state_, Source016bb0c0 *source) : Lookup00db4090(state_)
+    Object016bc108(lua_State *state_, Source016bb0c0 *source) : Lookup00db4090(state_)
     {
         record = source->record();
     }
@@ -457,15 +472,15 @@ class Object016bc108 : public Lookup00db4090 /* derived name */
 class Object016bb578 /* derived name */
 {
   public:
-    Object016bb578(HksState00dd1740 *state, Listener016bb0c0 *listener,
-                   const NameList00db4100 *list, Source016bb0c0 *source);
+    Object016bb578(lua_State *state, Listener016bb0c0 *listener, const NameList00db4100 *list,
+                   Source016bb0c0 *source);
     virtual ~Object016bb578();
 
-    HksState00dd1740 *state;                 /* +0x8 */
+    lua_State *state;                        /* +0x8 */
     Source016bb0c0 *source;                  /* +0x10 */
     Listener016bb0c0 *listener;              /* +0x18 */
     Object016bc108 replaySource;             /* +0x20 */
-    Name016bb0c0 **strings;                  /* +0x48 */
+    HksString **strings;                     /* +0x48 */
     u64 stringCount;                         /* +0x50 */
     Event016bb0c0 *replaying;                /* +0x58 */
     ChunkStack<EventLog016bb578, 4, 1> logs; /* +0x60 */

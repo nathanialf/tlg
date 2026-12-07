@@ -20,24 +20,23 @@ void FUN_00dbdce0(lua_State *s, size_t hashBytes, size_t arrayBytes, void **bloc
 {
     HksGlobal *const global = s->global;
     checkCollector(s, global, 3);
-    HksMemory00dc6090 *memory = reinterpret_cast<HksMemory00dc6090 *>(global);
     for (;;) {
         for (int attempt = 0; attempt < 3; ++attempt) {
             HksGcHead *table = 0;
-            if (void *block = allocateBlock(memory, 0x40, 0)) {
+            if (void *block = allocateBlock(global, 0x40, 0)) {
                 table = static_cast<HksGcHead *>(block);
-                table->flags = static_cast<s64>(memory->white) | 0x40 << 10;
-                table->next = memory->objects;
-                memory->objects = table;
+                table->flags = static_cast<s64>(global->white) | 0x40 << 10;
+                table->next = global->objects;
+                global->objects = table;
             }
             blocks[0] = table;
             int complete = table != 0;
             if (hashBytes) {
-                blocks[1] = allocateBlock(memory, hashBytes, 1);
+                blocks[1] = allocateBlock(global, hashBytes, 1);
                 complete &= blocks[1] != 0;
             }
             if (arrayBytes) {
-                blocks[2] = allocateBlock(memory, arrayBytes, 2);
+                blocks[2] = allocateBlock(global, arrayBytes, 2);
                 complete &= blocks[2] != 0;
             }
             if (complete)

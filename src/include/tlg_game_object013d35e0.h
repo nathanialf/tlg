@@ -232,32 +232,6 @@ class Object016d39f0 /* derived name */
     PoolRef01343090<Pool016d39f0> pool; /* +0x168 */
 };
 
-/* derived names: the polymorphic members whose complete destructors are
- * 0x147a620 (at +0x2d0 of the class whose destructor is 0x1227c70) and
- * 0x13dc6c0 (at +0x2f0 of the one whose destructor is 0xf96800), their rows
- * named for them (D15); the holder gives up the pool the reference at
- * +0x8d0 holds while it is active (inlined at 0x1227d41 and 0xf968d1). The
- * destructors are not written; the rest is not traced. */
-class Object0147a620 /* derived name */
-{
-  public:
-    virtual ~Object0147a620();
-
-    u8 unknown8[0x8c8];
-    PoolRef01343090<Pool0147a620> pool; /* +0x8d0 */
-    u8 unknown8d8[0x18];
-};
-
-class Object013dc6c0 /* derived name */
-{
-  public:
-    virtual ~Object013dc6c0();
-
-    u8 unknown8[0x8c8];
-    PoolRef01343090<Pool013dc6c0> pool; /* +0x8d0 */
-    u8 unknown8d8[0x18];
-};
-
 struct Owned00f71430;
 
 /* derived names: the object the references of the member below hold; the

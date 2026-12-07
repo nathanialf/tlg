@@ -22,9 +22,9 @@ extern const char D_14cb9c9[]; /* "struct" */
 /* derived names: the built-in type of a name (FUN_00db3300 and three more
  * call it): -2 for "object", the type's number for the names of the types
  * from "no value" (-1) to "struct" (12), -1 for any other name */
-int FUN_00db26b0(ScriptString016bb0c0 *name)
+int FUN_00db26b0(HksString *name)
 {
-    const char *chars = name->chars;
+    const char *chars = name->data;
     if (!strcmp(D_14b3a40, chars))
         return -2;
     if (!strcmp(D_15bd63d, chars))

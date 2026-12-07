@@ -1,18 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_named008eba90.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_hks_string.h"
-
-/* derived names: an entry of the two tables of numbers by name at +0x29a0
- * and +0x2ac0 of the object FUN_008eba90 reads (0x18 bytes) */
-struct Entry008edad0 {   /* derived name */
-    unsigned hash;       /* +0x0 */
-    Name name;           /* +0x4 */
-    float value;         /* +0x8 */
-    Entry008edad0 *next; /* +0x10 */
-};
-
-typedef NameTable<Entry008edad0, 32> Table008edad0; /* derived name */
 
 /* derived names: pushes a table of the numbers by their names: made with
  * room for the count, then for each entry its name's string (nil for none)
@@ -38,15 +28,6 @@ void FUN_008edad0(lua_State *state, const Table008edad0 *table) /* derived name 
     }
 }
 
-/* derived names: the object FUN_008eba90 reads: its two tables of numbers by
- * name at +0x29a0 and +0x2ac0 (0x120 bytes apart) */
-struct Named008eba90 : Object016b9108 { /* derived name */
-    u8 unknown24[0x29a0 - 0x24];
-    Table008edad0 table29a0; /* +0x29a0 */
-    u8 unknown29a0[0x2ac0 - 0x29a0 - sizeof(Table008edad0)];
-    Table008edad0 table2ac0; /* +0x2ac0 */
-};
-
 /* an entry of 8 bytes, the name first: the initializer stores the name only,
  * the destructor (0x8eda10) releases the name only (the second word not
  * traced), as func_00421aa0.cpp's Entry00421aa0 */
@@ -61,7 +42,6 @@ struct Entry008eba90 { /* derived name */
 extern const char D_15aba40[18];
 extern const char D_15a2b57[18];
 extern const char D_159d2a6[17];
-extern const Type00503fb0 *D_5814678;
 
 /* derived names: pushes the two tables of the object one of three names
  * names (of the type the pointer at 0x5814678 holds, usable by this

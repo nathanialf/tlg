@@ -7,14 +7,14 @@
  * 9), the structure at +0x10 and the key's constant at +0x18 */
 struct IndexedExpression00da88a0 { /* derived name */
     u8 unknown0[0xc];
-    int key;                      /* +0xc */
-    Structure016bb0c0 *structure; /* +0x10 */
-    Constant016bb0c0 constant;    /* +0x18 */
+    int key;                          /* +0xc */
+    HksStructurePrototype *structure; /* +0x10 */
+    Constant016bb0c0 constant;        /* +0x18 */
 };
 
 /* derived name: the declared type of a structure's slot of a name: 0 when
  * the structure declares it (its body not written) */
-int FUN_00db1200(Object016bb0c0 *self, Structure016bb0c0 *structure, void *name,
+int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 *result);
 
 /* derived names: an expression indexed by a key (Lua's luaK_indexed): the

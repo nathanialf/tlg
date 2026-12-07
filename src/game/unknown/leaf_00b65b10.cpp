@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node0139c910.h"
+#include "tlg_game_object016b6b30.h"
 
 /* derived names: the last group number handed out; read and written by
  * direct address here */
@@ -78,6 +79,44 @@ void FUN_00b65b10(Node0139c910 *node) /* derived name */
     node->id = -1;
 }
 
+/* derived names: the spells reset: the free list emptied; every piece of
+ * the twelve lists parted (state 0, FUN_00b65b10 inlined) and each list
+ * emptied; the sixteen other arrays emptied; the 200 pieces put back in
+ * the free list; then the fields from +0x8 given their first values. In
+ * this file for the group number (D_58352e0, this file's own) the parting
+ * hands out. */
+// NONMATCHING: 128/139, 739/747 bytes single-unit (2 compiles): the lists' walk, the inlined parting, the
+// emptying and the free list's appends are the base's; left: the stores at +0x48 (200) and +0x4c (0) are
+// merged into one 8-byte store here, two 4-byte stores in the base (0xb61c94), as +0x6c and +0x70 are
+// merged in both
+void Object016b6b30::reset()
+{
+    freePieces80.removeAll();
+    for (Array01343a80<Piece00b66bf0 *> &list : pieces98) {
+        for (Piece00b66bf0 *piece : list) {
+            piece->state = 0;
+            FUN_00b65b10(&piece->node);
+        }
+        list.removeAll();
+    }
+    for (Array01343a80<u32> &values : values1c0)
+        values.removeAll();
+    for (unsigned i = 0; i < 200; ++i)
+        freePieces80.push(&pieces[i]);
+    unknownc = 0;
+    unknown8 = false;
+    unknowna = false;
+    unknown18 = -1;
+    unknown38[0] = 0;
+    unknown38[1] = 0;
+    unknown38[2] = 0;
+    unknown38[3] = 0;
+    unknown48 = 200;
+    unknown4c = 0;
+    unknown6c = 0;
+    unknown70 = 0;
+}
+
 /* derived names: the end `index` of the node joined to the socket
  * `otherIndex` of the other node when it lies within the node's radius
  * (and not on it): both sockets joined, the end counted, and a new group
@@ -114,17 +153,6 @@ bool FUN_00b66730(Node0139c910 *node, int index, Node0139c910 *other,
     return true;
 }
 
-/* derived names: the owner of a node at +0x128 (FUN_00a5ede0 restarts it
- * with FUN_00b66bf0) */
-struct Owner00b66bf0 { /* derived name */
-    int state;         /* +0x0 */
-    u8 unknown4[0x8];
-    float unknownc;         /* +0xc */
-    Point0139c660 position; /* +0x10 */
-    u8 unknown18[0x110];
-    Node0139c910 node; /* +0x128 */
-};
-
 /* derived names: the owner in state 1 or 2 restarted (state 3): its node
  * parted from all, the node's third animation played at twice the rate
  * once, its scale doubled from +0x45c, and a record at the owner's
@@ -133,7 +161,7 @@ struct Owner00b66bf0 { /* derived name */
 // copies the byte (mov cl, al) for the row and masks the column in eax, the
 // build copies the dword for the column; the table is extern while a draft
 // (a GOT load where the base has its lea)
-bool FUN_00b66bf0(Owner00b66bf0 *owner) /* derived name */
+bool FUN_00b66bf0(Piece00b66bf0 *owner) /* derived name */
 {
     if (owner->state != 1 && owner->state != 2)
         return false;

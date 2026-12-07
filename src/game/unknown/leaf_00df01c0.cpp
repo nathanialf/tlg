@@ -64,9 +64,10 @@ static inline int readEncoding(LexState00d9eb40 *lex)
     return ENCODING_INVALID;
 }
 
-/* derived name: the input's first token: the end of the input, a byte
- * order mark's token when it begins with one of a mark's first bytes,
- * else the token read */
+/* derived name: the lexer's read of the input's first token (where Lua's
+ * luaY_parser calls luaX_next): the end of the input, a byte order mark's
+ * token when the character the lookahead (peek) shows is one of a mark's
+ * first bytes, else the token the lexer reads */
 static inline void readFirstToken(LexState00d9eb40 *lex)
 {
     lex->buffer.size = 0;
@@ -96,7 +97,9 @@ static inline void readFirstToken(LexState00d9eb40 *lex)
 // leaf_00d95b60.cpp (the size argument dropped, as the matched parser rows), 1936 bytes as the base; 397/491
 // single-unit (round 1394E, 4 compiles). One branch: after FF, the base tests the second byte with `je`
 // to the token's store and `jmp` to the invalid start, here `jne`/`jmp` (the other way round, as the
-// base's own EF and 00 cases are); the cases' order (FF before or after FE) does not move it. Next:
+// base's own EF and 00 cases are); the cases' order (FF before or after FE) does not move it, nor the
+// test's sense (round 1399E: `!= 0xFE` then break gives the same bytes: InstCombine turns a branch on
+// icmp ne into icmp eq with the successors swapped, InstructionCombining.cpp:2089-2100). Next:
 // which block follows the FF case's compare in the IR order at instruction selection (SelectionDAGBuilder
 // inverts a branch whose true successor is the next block).
 void FUN_00df01c0(lua_State *s, Compile00df01c0 *compile) /* derived name */

@@ -3,18 +3,18 @@
 
 /* derived names: the names of the three slots every structure starts with
  * (string objects of the VM, made at its start by FUN_00dd8ba0) */
-extern ScriptString016bb0c0 D_598c108; /* derived name: the slot of the words' types */
-extern ScriptString016bb0c0 D_598c098; /* derived name: the 'meta' slot */
-extern ScriptString016bb0c0 D_598c0d0; /* derived name: the 'proxytable' slot */
+extern HksString D_598c108; /* derived name: the slot of the words' types */
+extern HksString D_598c098; /* derived name: the 'meta' slot */
+extern HksString D_598c0d0; /* derived name: the 'proxytable' slot */
 
 /* derived name: adds a slot to a structure: its name, the type it holds
  * and that type's structure, its place and its word in an instance (seven
  * words to a block of eight, after the block's word of types), as
  * FUN_00db2a80 adds a declared one */
-static inline StructureSlot016bb0c0 *addSlot(Structure016bb0c0 *structure,
-                                             ScriptString016bb0c0 *name, int type, u16 id)
+static inline HksStructSlot *addSlot(HksStructurePrototype *structure, HksString *name, int type,
+                                     u16 id)
 {
-    StructureSlot016bb0c0 *slot = &structure->slots[structure->slotCount];
+    HksStructSlot *slot = &structure->slots[structure->slotCount];
     slot->name = name;
     slot->structure = id;
     slot->type = type;
@@ -31,24 +31,24 @@ static inline StructureSlot016bb0c0 *addSlot(Structure016bb0c0 *structure,
  * slots: the words' types, the 'meta' slot and the 'proxytable' slot (a
  * table); FUN_00db28a0 and FUN_00db2870 then take the last two's
  * definitions and FUN_00db2a80 the declared slots */
-void FUN_00db2540(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived name */
+void FUN_00db2540(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     if (!self->structures)
         return;
     if (FUN_00db26b0(name) != -1) {
         char message[0x400];
-        FUN_00d95b60(message, sizeof(message), "Cannot use '%s' as a structure name.", name->chars);
+        FUN_00d95b60(message, sizeof(message), "Cannot use '%s' as a structure name.", name->data);
         self->lexer->error(message);
     }
-    Structure016bb0c0 *structure = &self->defining;
+    HksStructurePrototype *structure = &self->defining;
     structure->slotCount = 0;
     structure->meta = 0;
-    structure->open = 0;
+    structure->allowsBackingTable = 0;
     structure->unknown10 = 0;
     structure->id = 0x3ff;
     structure->name = name;
 
-    StructureSlot016bb0c0 *types = &structure->slots[0];
+    HksStructSlot *types = &structure->slots[0];
     memset(types, 0, sizeof(*types));
     types->internal = 3;
     types->index = 0;
@@ -58,17 +58,16 @@ void FUN_00db2540(Object016bb0c0 *self, ScriptString016bb0c0 *name) /* derived n
     addSlot(structure, &D_598c098, 0, 0)->internal = 1;
     addSlot(structure, &D_598c0d0, 5, 0xffff)->internal = 2;
     structure->meta = 0;
-    structure->open = 0;
+    structure->allowsBackingTable = 0;
 }
 
 /* derived name: adds a declared slot as addSlot does, the count read once
  * before the slot is written (the place taken from it: `movzx eax, sil`
  * at 0xdb2bf2, no read after the type's byte) */
-static inline void declareSlot(Structure016bb0c0 *structure, ScriptString016bb0c0 *name, int type,
-                               u16 id)
+static inline void declareSlot(HksStructurePrototype *structure, HksString *name, int type, u16 id)
 {
     const u64 count = structure->slotCount;
-    StructureSlot016bb0c0 *slot = &structure->slots[count];
+    HksStructSlot *slot = &structure->slots[count];
     slot->name = name;
     slot->structure = id;
     slot->type = type;
@@ -91,12 +90,11 @@ static inline void declareSlot(Structure016bb0c0 *structure, ScriptString016bb0c
 // tail from the place's byte on (the base reads the count once, before the
 // slot's stores, in each); the write of the type before the test of 12 gave
 // the same bytes as the test chain.
-void FUN_00db2a80(Object016bb0c0 *self, ScriptString016bb0c0 *name,
-                  ScriptString016bb0c0 *typeName) /* derived name */
+void FUN_00db2a80(Object016bb0c0 *self, HksString *name, HksString *typeName) /* derived name */
 {
     if (!self->structures)
         return;
-    Structure016bb0c0 *structure = &self->defining;
+    HksStructurePrototype *structure = &self->defining;
     if (hasSlot(structure, name))
         self->lexer->error("Duplicate slot name.");
     if (structure->slotCount >= 224)
@@ -107,8 +105,8 @@ void FUN_00db2a80(Object016bb0c0 *self, ScriptString016bb0c0 *name,
         type = 0;
     } else if (builtIn == -1) {
         HksObject value;
-        findString(self->state->allocator->structures, typeName, value);
-        Structure016bb0c0 *held;
+        findString(self->state->global->structureTypes, typeName, value);
+        HksStructurePrototype *held;
         if ((value.type & 0xf) == 7) {
             held = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
         } else if (structure->name == typeName) {
@@ -116,7 +114,7 @@ void FUN_00db2a80(Object016bb0c0 *self, ScriptString016bb0c0 *name,
         } else {
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),
-                         "Undefined structure type '%s' in slot definition.", typeName->chars);
+                         "Undefined structure type '%s' in slot definition.", typeName->data);
             self->lexer->error(message);
             held = 0;
         }

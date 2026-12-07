@@ -50,6 +50,10 @@ class Object016b2468 : public Object016b9108 /* derived name */
     /* FUN_00a82c70 (leaf_00a7e620.cpp), called twice by FUN_00a7eaa0 */
     void FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int reset); /* derived name */
 
+    /* FUN_00a82880 (leaf_00a7e620.cpp), tail-called by FUN_00a7eaa0 and
+     * called by FUN_003073c0 */
+    void FUN_00a82880(Holder00a82c70 *holder); /* derived name */
+
   private:
     Name name24;        /* +0x24: zero from the constructor */
     int unknown28;      /* +0x28: 1 from FUN_00a82c70 */

@@ -7,12 +7,39 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object016d7eb0.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
+#include "tlg_game_frame.h"
+#include "tlg_game_frames013fb310.h"
+#include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 struct FadeModel013d4610; /* tlg_game_fade013d2490.h */
+
+/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
+ * zero and one set to the including unit's VECTOR_W, then a pointer cleared, by the
+ * default constructor (Element0140d5c0 of func_010ef520.cpp, over its
+ * unit's VECTOR_W); the elements of Object016d5eb8's array at +0xc8, sized by
+ * FUN_01439d50 (func_0114ccd0.cpp); not traced further. */
+struct Element01439d50 { /* derived name */
+
+    Element01439d50()
+        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
+          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
+    {
+    }
+
+    Vec4 unknown0;   /* +0x0 */
+    Vec4 unknown10;  /* +0x10 */
+    Vec4 unknown20;  /* +0x20 */
+    Vec4 unknown30;  /* +0x30 */
+    Vec4 unknown40;  /* +0x40 */
+    Vec4 unknown50;  /* +0x50 */
+    void *unknown60; /* +0x60 */
+};
 
 /* derived names: the class whose vtable is at 0x16d5e90 (three slots; the
  * row of config/vtables.derived.base.txt names it), the part of
@@ -27,19 +54,40 @@ struct FadeModel013d4610; /* tlg_game_fade013d2490.h */
 class Object016d5e90 /* derived name */
 {
   public:
+    /* in line in FUN_014397e0 with five keys: Object016d52c8's constructor
+     * (FUN_013ef390, tlg_game_object016d7a28.h) with the 4-byte arrays and
+     * the frames reallocated through the owner their header names (`movzx
+     * ecx, byte [rsi-0x10]; cmp ecx, 0xa`); each frame's first vector
+     * cleared by a memset (the base's second induction variable for the
+     * frames, `add rax, 0x20`, as Object016d7eb0's: cookbook 36020) */
+    explicit Object016d5e90(unsigned count) : model(0), count(count)
+    {
+        values10.resizeOwned(count);
+        sets28.resize(count);
+        frames40.resizeOwned(count);
+        values80.resizeOwned(count);
+        for (u8 key = 0; key < count; ++key) {
+            values10[key] = 0;
+            values80[key] = 0;
+            memset(&frames40[key].unknown0, 0, sizeof(Vec4));
+            frames40[key].resetSecond();
+        }
+    }
+
     virtual void slot0(); /* derived name; not traced */
     virtual void slot1(); /* derived name; not traced */
     virtual void slot2(); /* derived name; not traced */
 
-  private:
-    u8 unknown8[0x8];
-    Array05943280<u32>
+  protected:
+    FadeModel013d4610 *model; /* +0x8: null from the constructor */
+    Array01343a80<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
-    Array05943280<List013e72e0<Pair014715d0>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
-    Array05943280<Pair014715d0> pairs40;               /* +0x40: made one for each key */
-    u8 unknown58[0x28];
-    Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
-    u8 unknown98[0x8];
+    Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
+    Array01343a80<Frame016c1128> frames40;  /* +0x40: made one for each key */
+    u8 unknown58[0x8];
+    Frame016c1128 frame60;       /* +0x60 */
+    Array01343a80<u32> values80; /* +0x80: 4-byte values, made one for each key */
+    unsigned count;              /* +0x98: the number of keys */
 };
 
 /* derived names: the class whose vtable is at 0x16d5eb8 (eight slots), over
@@ -52,6 +100,9 @@ class Object016d5e90 /* derived name */
 class Object016d5eb8 : public Object016d5e90 /* derived name */
 {
   public:
+    /* FUN_014397e0 (func_0114ccd0.cpp, the unit of the VECTOR_W it reads) */
+    Object016d5eb8();
+
     ~Object016d5eb8();
 
     virtual void slot3(); /* derived name; not traced */
@@ -61,11 +112,21 @@ class Object016d5eb8 : public Object016d5e90 /* derived name */
     virtual void slot7(); /* derived name; not traced */
 
   private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];
+    int unknown9c;   /* +0x9c: in the base's tail padding; 0 from the constructor */
+    int unknowna0;   /* +0xa0: 0 from the constructor */
+    int unknowna4;   /* +0xa4: 0 from the constructor */
+    int unknowna8;   /* +0xa8: 0 from the constructor */
+    int unknownac;   /* +0xac: 0 from the constructor */
+    Vec4 unknownb0;  /* +0xb0: VECTOR_W from the constructor */
+    void *unknownc0; /* +0xc0: null from the constructor */
+    Array01343a80<Element01439d50> elementsc8; /* +0xc8: two from the constructor */
+    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
+    int unknowne8;                             /* +0xe8: 1 from the constructor */
+    u8 unknownec[0x4];
+    Array01343a80<int> arrayf0; /* +0xf0: five zeros from the constructor */
+    void *unknown108;           /* +0x108: null from the constructor */
+    Float4 unknown110;          /* +0x110 */
+    u8 unknown120[0x30];
 };
 
 /* derived names: the class whose vtable is at 0x16d7dc0 (three slots; the

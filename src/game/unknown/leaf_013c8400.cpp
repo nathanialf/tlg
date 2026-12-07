@@ -1,26 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_compiler00da5b20.h"
+
+/* Lua's luaX_lexerror (leaf_00db3930.cpp) */
+void FUN_00db3930(Lookup00db4090 *self, const char *message, const Token016bb0c0 *token);
 
 /* derived names: slot 3 of the vtable at 0x16bc108 (its pointer at
- * 0x16bc130): passes the object, its argument and what the object's slot 8
- * returns to FUN_00db3930, as a tail call. Class and method unknown. */
-class Object013c8400 /* derived name */
+ * 0x16bc130): a syntax error at the current token (slot 8), passed on to
+ * FUN_00db3930 as a tail call (Lua's luaX_syntaxerror) */
+void FUN_013c8400(Lookup00db4090 *self, const char *message) /* derived name */
 {
-  public:
-    virtual void slot0();  /* derived name; not traced */
-    virtual void slot1();  /* derived name; not traced */
-    virtual void slot2();  /* derived name; not traced */
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void *slot8(); /* derived name */
-};
-
-void FUN_00db3930(Object013c8400 *self, void *argument, void *value); /* derived name */
-
-void FUN_013c8400(Object013c8400 *self, void *argument) /* derived name */
-{
-    FUN_00db3930(self, argument, self->slot8());
+    FUN_00db3930(self, message, self->slot8());
 }

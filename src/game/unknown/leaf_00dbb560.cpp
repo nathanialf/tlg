@@ -25,7 +25,7 @@ struct Array00dbb560 {      /* derived name */
  * first) */
 // NONMATCHING: instruction order only: the old size's spill (`mov [rbp-0x30], rcx`) is placed before the doubled
 // count (`lea ecx, [r12+r12]`) and the limit's store, where the base forms the count first (scheduling)
-void FUN_00dbb560(Array00dbb560 *array, HksState00dd1740 *state) /* derived name */
+void FUN_00dbb560(Array00dbb560 *array, lua_State *state) /* derived name */
 {
     const int count = array->end - array->data;
     const int size = count + 1;

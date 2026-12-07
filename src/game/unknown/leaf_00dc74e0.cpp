@@ -17,7 +17,7 @@ extern const HksObject D_1557370;
 HksObject FUN_00dc74e0(HksGlobal *global, const HksStruct *structure, int event) /* derived name */
 {
     const HksObject key = global->unknown208[event];
-    const HksStructType *type = structure->type;
+    const HksStructurePrototype *type = structure->type;
     for (size_t i = 0; i < type->slotCount; ++i) {
         if (type->slots[i].name == key.value.pointer) {
             HksObject value;

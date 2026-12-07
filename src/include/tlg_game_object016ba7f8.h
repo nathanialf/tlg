@@ -9,11 +9,16 @@
 #include "tlg_game_object016b9108.h"
 
 /* derived name: the objects the array at +0xa0 holds (counted, derived
- * from the root class); not traced. The array's destructor over them is
- * this unit's alone and has one caller, so the link inlines it in the
- * destructor below, as the base shows (no call to 0x134f620) */
+ * from the root class): a named value (Object016b64f8's slot 14 looks its
+ * thresholds up by name). The array's destructor over them is this unit's
+ * alone and has one caller, so the link inlines it in the destructor below,
+ * as the base shows (no call to 0x134f620) */
 class ElementA0016ba7f8 : public Object016b9108
 {
+  public:
+    u8 unknown24[0x4];
+    Name name;   /* +0x28 */
+    float value; /* +0x2c */
 };
 
 class Object016ba7f8;
@@ -50,11 +55,21 @@ class Object016ba7f8 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown84[0x1c];
-    Array05943280<Ref00503fb0<ElementA0016ba7f8>> arrayA0; /* +0xa0 */
-    Ref00503fb0<Object016b9108> heldB8;                    /* +0xb8 */
-    Ref00503fb0<Object016b9108> heldC0;                    /* +0xc0 */
-    Ref00503fb0<Object016b9108> heldC8;                    /* +0xc8 */
-    u8 unknownD0[0xa0];
+
+  public:
+    /* +0xa0: named values (FUN_00b4b9b0) */
+    Array05943280<Ref00503fb0<ElementA0016ba7f8>> arrayA0;
+
+  private:
+    Ref00503fb0<Object016b9108> heldB8; /* +0xb8 */
+    Ref00503fb0<Object016b9108> heldC0; /* +0xc0 */
+    Ref00503fb0<Object016b9108> heldC8; /* +0xc8 */
+
+  public:
+    int unknownD0; /* +0xd0: set with the state at +0x19c by FUN_00b4b9b0 */
+
+  private:
+    u8 unknownD4[0x9c];
     Name name170; /* +0x170 */
 };
 

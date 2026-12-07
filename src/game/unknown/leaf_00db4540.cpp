@@ -25,7 +25,7 @@ void FUN_00db4540(Lexer00db4540 *lexer, const Token00d9eb40 *token) /* derived n
     switch (token->token) {
     case 0x400022:
     case 0x400023:
-        FUN_013aacc0(lexer->state, token->string->chars, strlen(token->string->chars));
+        FUN_013aacc0(lexer->state, token->string->data, strlen(token->string->data));
         return;
     case 0x40001f:
         pushNumber(lexer->state, token->number);

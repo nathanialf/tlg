@@ -20,7 +20,7 @@ static inline u8 structureTag(const HksStruct *structure, size_t index)
 // mov edx, 0`), this build the value (the join's phis come value first); the rest is the base's
 HksObject FUN_00db99b0(HksStruct *structure, HksObject *key) /* derived name */
 {
-    const HksStructType *type = structure->type;
+    const HksStructurePrototype *type = structure->type;
     size_t i;
     if ((key->type & 0xf) == 4) {
         for (size_t n = 0; n < type->slotCount; ++n) {
@@ -38,7 +38,7 @@ HksObject FUN_00db99b0(HksStruct *structure, HksObject *key) /* derived name */
     slots:
     for (; i < type->slotCount; ++i) {
         const HksStructSlot &slot = type->slots[static_cast<u8>(i)];
-        if (slot.unknownC == 0 && structureTag(structure, slot.index)) {
+        if (slot.internal == 0 && structureTag(structure, slot.index)) {
             key->value.pointer = slot.name;
             key->type = 4;
             HksObject value;

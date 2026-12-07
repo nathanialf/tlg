@@ -7,6 +7,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_math.h"
+#include "tlg_simd.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
@@ -25,6 +26,9 @@ class Object016b2388 : public Object016b9108 /* derived name */
     /* the approach data FUN_00a7a570 ("Ai2CopyApproachData") copies from
      * another object of the class: the ints from +0x70 (not +0x88) first,
      * then the four rows from +0x30 */
+    /* FUN_00a77750 (leaf_00a77570.cpp; called by FUN_00301ea0) */
+    Object016b2388 &operator=(const Object016b2388 &other);
+
     void copyApproach(const Object016b2388 &other) /* derived name */
     {
         unknown70 = other.unknown70;
@@ -75,20 +79,17 @@ class Object016b2388 : public Object016b9108 /* derived name */
     Float4A unknownd0; /* +0xd0: zero from the constructor (one aligned store); not traced */
     int unknowne0;     /* +0xe0: zero from the constructor; not traced */
     u8 unknowne4[0xc];
-    int unknownf0;  /* +0xf0: zero from the constructor; not traced */
-    int unknownf4;  /* +0xf4: zero from the constructor; not traced */
-    int unknownf8;  /* +0xf8: zero from the constructor; not traced */
-    int unknownfc;  /* +0xfc: zero from the constructor; not traced */
-    int unknown100; /* +0x100: zero from the constructor; not traced */
-    int unknown104; /* +0x104: zero from the constructor; not traced */
-    int unknown108; /* +0x108: zero from the constructor; not traced */
-    int unknown10c; /* +0x10c: zero from the constructor; not traced */
-    /* +0x110: an array whose elements need no destructor, with its lock
-     * (the word at +0x124): the destructor releases only its block (`mov
-     * rax, [rbx+0x110]; ... cmp ecx, 0xa`) */
-    Array01343a80<u32> array110;
+    /* +0xf0 and +0x100: zero from the constructor; each copied whole by
+     * operator= (`vmovaps` at 0xa7799f and 0xa779b0); not traced */
+    Float4A unknownf0;
+    Float4A unknown100;
+    /* +0x110: an array of vectors (operator='s block
+     * asked with alignment 16 and the byte count `shl r15d, 4`), which need
+     * no destructor, with its lock (the word at +0x124): the destructor
+     * releases only its block (`mov rax, [rbx+0x110]; ... cmp ecx, 0xa`) */
+    Array01343a80<Vec4> array110;
     /* +0x128: the same kind of array (its lock at +0x13c) */
-    Array01343a80<u32> array128;
+    Array01343a80<Vec4> array128;
 };
 
 #endif

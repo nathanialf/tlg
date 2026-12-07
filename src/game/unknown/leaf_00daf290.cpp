@@ -5,7 +5,7 @@
  * 3, type -1 and no structure), as a tail call; slot 27 of the vtable at
  * 0x16bb0c0 (its pointer at 0x16bb1a8), the vtable stored by FUN_00da4250
  * FUN_00ddbb60 | home BytecodeReader.cpp. Method unknown. */
-void FUN_00daf290(Object016bb0c0 *self, Name016bb0c0 *name) /* derived name */
+void FUN_00daf290(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     FUN_00daba60(self, name, 3, -1, 0);
 }

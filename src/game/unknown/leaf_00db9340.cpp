@@ -26,31 +26,6 @@ struct HksTableCounts00db9340 { /* derived name */
     int tableCount; /* +0x508 */
 };
 
-/* derived names: a table's whole object as its making writes it (0x40
- * bytes; tlg_hks.h's HksTable has the fields the reads use): the seed at
- * +0x18 and the hash part's last free node at +0x38 */
-struct HksTableObject00db9340 { /* derived name */
-    u64 flags;
-    void *next;
-    void *metatable;
-    int seed; /* +0x18 */
-    u32 mask;
-    HksNode *nodes;
-    HksObject *array;
-    u32 arraySize;
-    HksNode *lastFree; /* +0x38 */
-};
-
-/* derived name: a structure's type as the backing table's test reads it,
- * whether its instances may have a table (+0xc) and its name (+0x18) */
-struct HksStructType00db9340 { /* derived name */
-    size_t slotCount;
-    u8 unknown8[0x4];
-    int allowsBackingTable; /* +0xc */
-    u8 unknown10[0x8];
-    HksString *name; /* +0x18 */
-};
-
 /* FUN_00db8f50 (leaf_00db8f50.cpp): a table's value under an integer key set */
 void FUN_00db8f50(HksTable *table, lua_State *s, int n, const HksObject *value);
 
@@ -69,7 +44,7 @@ static inline HksTable *newTable(lua_State *s)
     ++reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableCount;
     void *blocks[3] = {0, 0, 0};
     FUN_00dbdce0(s, 0, 0, blocks);
-    HksTableObject00db9340 *table = static_cast<HksTableObject00db9340 *>(blocks[0]);
+    HksTable *table = static_cast<HksTable *>(blocks[0]);
     memset(reinterpret_cast<u8 *>(table) + 0x10, 0, 0x30);
     reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableSeed += 2;
     table->seed = reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableSeed << 4;
@@ -81,7 +56,7 @@ static inline HksTable *newTable(lua_State *s)
     table->lastFree = table->nodes;
     table->array = static_cast<HksObject *>(blocks[2]);
     table->arraySize = 0;
-    return reinterpret_cast<HksTable *>(table);
+    return table;
 }
 
 /* hks_obj_rawset_array (the name from its assertion message): a value
@@ -117,8 +92,7 @@ void FUN_00db9340(lua_State *s, const HksObject *objectToSet, int index, const H
         HksStruct *structure = objectToSet->value.structure;
         HksTable *table = structure->table;
         if (!table) {
-            const HksStructType00db9340 *type =
-                reinterpret_cast<const HksStructType00db9340 *>(structure->type);
+            const HksStructurePrototype *type = structure->type;
             if (!type->allowsBackingTable)
                 FUN_00d9cfb0(s, D_15bb42a, index, type->name->data);
             table = newTable(s);
@@ -149,8 +123,7 @@ void FUN_00db8c70(lua_State *s, const HksObject *tbl, int n, HksObject *value)
         HksStruct *structure = tbl->value.structure;
         HksTable *table = structure->table;
         if (!table) {
-            const HksStructType00db9340 *type =
-                reinterpret_cast<const HksStructType00db9340 *>(structure->type);
+            const HksStructurePrototype *type = structure->type;
             if (!type->allowsBackingTable)
                 FUN_00d9cfb0(s, D_15bb42a, n, type->name->data);
             table = newTable(s);

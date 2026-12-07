@@ -91,7 +91,7 @@ void FUN_00da56c0(Object016bb0c0 *self, int op) /* derived name */
         break;
     case OPR_AND: {
         int type = -1;
-        Structure016bb0c0 *structure = 0;
+        HksStructurePrototype *structure = 0;
         if (e1->type == e2->type && (e1->type != 12 || e1->structure == e2->structure)) {
             type = e1->type;
             structure = e1->structure;
@@ -105,7 +105,7 @@ void FUN_00da56c0(Object016bb0c0 *self, int op) /* derived name */
     }
     case OPR_OR: {
         int type = -1;
-        Structure016bb0c0 *structure = 0;
+        HksStructurePrototype *structure = 0;
         if (e1->type == e2->type && (e1->type != 12 || e1->structure == e2->structure)) {
             type = e1->type;
             structure = e1->structure;

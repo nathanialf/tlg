@@ -22,14 +22,19 @@ class Owned013e4200 /* derived name */
 };
 
 /* derived names: one of the four elements at +0xd0 of the class below,
- * 0xd0 bytes, as its constructor leaves them; not traced */
+ * 0xd0 bytes, as its constructor leaves them (FUN_013e2990): the int at
+ * +0x8c is stored before the 32 bytes at +0x60 are cleared, then the
+ * vectors from +0xa0 (each reads the unit's VECTOR_W again); not traced */
 struct Element016ca608 { /* derived name */
 
     Element016ca608()
         : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown40(_mm_setzero_ps()),
-          unknown50(0), unknown54(1.0f), unknown58(1), unknown60(), unknown8c(0),
-          unknowna0(VECTOR_W.v), unknownb0(VECTOR_W.v), unknownc0(1.0f)
+          unknown50(0), unknown54(1.0f), unknown58(1), unknown8c(0)
     {
+        memset(unknown60, 0, sizeof(unknown60));
+        unknowna0 = VECTOR_W.v;
+        unknownb0 = VECTOR_W.v;
+        unknownc0 = 1.0f;
     }
 
     Vec4 unknown0;  /* +0x0 */

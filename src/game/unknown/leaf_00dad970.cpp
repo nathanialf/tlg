@@ -8,7 +8,7 @@
  * name declared a local of type 9 (a function), an expression of the local
  * (kind 6) in the next free register pushed and the register reserved, the
  * local made active, then an expression pushed for the body */
-void FUN_00dad970(Object016bb0c0 *self, Name016bb0c0 *name) /* derived name */
+void FUN_00dad970(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     Entry016bb0c0 *entry = self->entries.push();
     entry->value = name;

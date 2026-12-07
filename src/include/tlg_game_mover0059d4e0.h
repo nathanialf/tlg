@@ -16,6 +16,8 @@
 #include "tlg_game_stacks00c09610.h"
 #include "tlg_math.h"
 
+struct Second0059d4e0; /* derived name: what a target's array at +0xf0 holds; not traced */
+
 /* derived names: the first record of a target's limits (+0x48 FUN_005a4e70,
  * +0x58 FUN_005a5b90, +0x68 and +0x6c FUN_0059d4e0, +0x74 FUN_005a4b00) */
 struct Limits0059d4e0 {
@@ -36,11 +38,20 @@ struct Target0059d4e0 : Object016b9108 {
     u8 unknown24[0x84];
     Limits0059d4e0 **limits; /* +0xa8 */
     unsigned limitCount;     /* +0xb0 */
+    u8 unknownb4[0x3c];
+    Second0059d4e0 **seconds; /* +0xf0 */
+    unsigned secondCount;     /* +0xf8 */
 
     /* the first record, null when there is none */
     Limits0059d4e0 *firstLimits() const
     {
         return limitCount ? limits[0] : 0;
+    }
+
+    /* the first of the second array, null when there is none (FUN_013cd810) */
+    Second0059d4e0 *firstSecond() const
+    {
+        return secondCount ? seconds[0] : 0;
     }
 };
 
@@ -54,7 +65,9 @@ struct Slot0059d4e0 {
  * with their count after them, a rotation at +0x460 and a position at
  * +0x470 */
 struct Body0059d4e0 {
-    u8 unknown0[0x390];
+    u8 unknown0[0x380];
+    Ref00503fb0<Target0059d4e0> target380; /* +0x380: its records read by FUN_013cd810 */
+    u8 unknown388[0x8];
     Slot0059d4e0 *slots; /* +0x390 */
     unsigned slotCount;  /* +0x398 */
     u8 unknown39c[0xc4];

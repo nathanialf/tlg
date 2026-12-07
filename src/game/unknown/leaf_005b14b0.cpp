@@ -16,8 +16,9 @@ extern int D_57fd4a0;
 // Object016cb1a0 keeps them different. With the vtables identical (a throwaway probe) 411/515, first residual Object016abc58's:
 // `lea rdi, [rbx+0x720]` before the `vpxor` after the call of 0x135c800 (round 1138B)
 Object016abb00::Object016abb00(const Name &name)
-    : Object016cb108(name), unknown1cb0(), unknown1cd0(0), unknown1ce0(), unknown1d10(3),
-      unknown1d60(), unknown1e0c(), unknown1e30()
+    : Object016cb108(name), unknown1cb0(), unknown1cd0(0), unknown1ce0(), unknown1d00(),
+      state1d04(), value1d08(), unknown1d0c(), unknown1d10(3), unknown1d60(), unknown1e0c(),
+      unknown1e30()
 {
     attachParameters(0, D_17a8330, 41, D_17a85c0, 103, &D_57fd4a0);
 }

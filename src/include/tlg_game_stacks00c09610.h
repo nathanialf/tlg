@@ -18,7 +18,8 @@ struct Body0059d4e0;  /* tlg_game_mover0059d4e0.h */
  * (released through FUN_00ebf3f0) with a position at +0x10 and a rotation at
  * +0x20 */
 struct Transform00c09610 {
-    u8 unknown0[0x10];
+    int unknown0; /* +0x0: a count (FUN_013cd810) */
+    u8 unknown4[0xc];
     Float4A position; /* +0x10 */
     Float4A rotation; /* +0x20 */
 };
@@ -136,7 +137,9 @@ struct Stacks00c09610 {
     int mode4; /* +0x4: 2 runs the arrays at +0x48 and +0x60 of a group, else the one at +0x78 */
     u8 unknown8[0x4];
     float step; /* +0xc: the time a call's step takes (FUN_0059d4e0 and its siblings) */
-    u8 unknown10[0x18];
+    u8 unknown10[0x8];
+    void *unknown18; /* +0x18: copied by FUN_013cd810; not traced */
+    u8 unknown20[0x8];
     Object016b85e0 *node; /* +0x28: the node the machine runs for */
     u8 unknown30[0xc0];
     Reference00c09610 *reference; /* +0xf0 */

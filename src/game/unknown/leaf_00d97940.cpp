@@ -30,7 +30,7 @@ typedef const u8 *(*ReadFunction00d97940)(void *owner, void *data, size_t *size)
 
 struct Reader00d97940 {        /* derived name */
     Stream00d97940 *stream;    /* +0x0 */
-    HksState00dd1740 *owner;   /* +0x8: the script state, whose heap gives the buffer */
+    lua_State *owner;          /* +0x8: the script state, whose heap gives the buffer */
     ReadFunction00d97940 read; /* +0x10 */
     void *data;                /* +0x18 */
     size_t available;          /* +0x20: the bytes left of the block */
@@ -147,7 +147,7 @@ int FUN_00d97940(Reader00d97940 *self, u8 *data, size_t bytes, size_t size) /* d
  * size) into the reader's buffer, grown to the size and 16 more (the old
  * one given back, tag 12), and made a string of the state; a size of 0 is
  * a null string. 0 when a read fails */
-int FUN_00d97a60(Reader00d97940 *self, Name016bb0c0 **string) /* derived name */
+int FUN_00d97a60(Reader00d97940 *self, HksString **string) /* derived name */
 {
     size_t size;
     int ok;
@@ -173,6 +173,6 @@ int FUN_00d97a60(Reader00d97940 *self, Name016bb0c0 **string) /* derived name */
     }
     if (!ok || !FUN_013bd670(self, reinterpret_cast<u8 *>(self->buffer), size))
         return 0;
-    *string = FUN_00dd0a60(&self->owner->allocator->names, self->owner, self->buffer, size - 1);
+    *string = FUN_00dd0a60(&self->owner->global->strings, self->owner, self->buffer, size - 1);
     return 1;
 }

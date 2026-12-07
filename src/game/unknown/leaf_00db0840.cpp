@@ -9,7 +9,7 @@ extern const char *const D_16bc020[];
  * function reads it: its structure at +0x18 */
 struct StructureValue00db0840 { /* derived name */
     u8 unknown0[0x18];
-    Structure016bb0c0 *structure; /* +0x18 */
+    HksStructurePrototype *structure; /* +0x18 */
 };
 
 /* derived names: checks the value assigned to a slot against the slot's
@@ -20,13 +20,13 @@ struct StructureValue00db0840 { /* derived name */
  * a constant's own type with the structure of an instance) or the one the
  * expression carries */
 // NONMATCHING: equal in a mini; the layout refuses it (land949): the string literal read at +0x130 is not a string of the base.
-int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Expression016bb0c0 *value,
+int FUN_00db0840(Object016bb0c0 *self, HksString *name, const Expression016bb0c0 *value,
                  TypeResult016bb0c0 *expected) /* derived name */
 {
     if (!expected->valid)
         return 2;
     int type;
-    Structure016bb0c0 *structure = 0;
+    HksStructurePrototype *structure = 0;
     switch (value->kind) {
     case 1:
         type = 0;
@@ -60,14 +60,14 @@ int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Express
         char message[0x400];
         FUN_00d95b60(message, sizeof(message),
                      "Attempt to assign a value of invalid type to slot '%s' (expected '%s').",
-                     name->chars, D_16bc020[expected->type + 2]);
+                     name->data, D_16bc020[expected->type + 2]);
         self->lexer->error(message);
     }
     if (structure != expected->structure) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message),
                      "Attempt to assign an instance of '%s' to slot '%s' (expected '%s').",
-                     structure->name->chars, name->chars, expected->structure->name->chars);
+                     structure->name->data, name->data, expected->structure->name->data);
         self->lexer->error(message);
     }
     return 1;

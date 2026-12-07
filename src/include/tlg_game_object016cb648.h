@@ -7,23 +7,10 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d25a10.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: the object of 0x31f00 bytes the class below makes and
- * holds at +0x28: its constructor 0xd25a10 builds its members in place (a
- * call to 0xd24b20 for each of the blocks from +0x5d0, 0xa60 bytes apart),
- * and FUN_00d273a0 is handed it with 0x4000 after it is built (0x69c178);
- * nothing else of it is traced here */
-class Object00d25a10 /* derived name */
-{
-  public:
-    Object00d25a10(); /* 0xd25a10, its row named after it (D15) */
-
-  private:
-    u8 unknown0[0x31f00];
-};
-
-void FUN_00d273a0(Object00d25a10 *object, unsigned size); /* derived name */
+/* the object at +0x28: tlg_game_object00d25a10.h */
 
 /* derived name: the counted objects the array at +0x70 of the class below
  * refers to: its destructor is held in line by the class's destructor (the

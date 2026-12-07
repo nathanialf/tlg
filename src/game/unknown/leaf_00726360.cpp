@@ -15,17 +15,15 @@ struct NamedObject00726360 { /* derived name */
 
 /* derived names: FUN_00726360: the flag that `value` names in each
  * object's property of the flags kind (an enumeration of the kind 1) set
- * or cleared, up to the first object whose property names it: the return
+ * or cleared, up to the first object whose property names it: the break
  * leaves through the property's cleanup (`mov ebx, 2`, then `test ebx,
  * ebx; jne` after the names' releases). The loop is unswitched on `set` at
  * the unit stage, where the search is a call; the link inlines it in both */
-// NONMATCHING: 874 bytes for 842 in a mini with enumeration00e78f90.cpp (5 compiles, round 1390B):
-// the loop is unswitched on `set` as in the base and the search is inlined in both copies, but
-// (1) the search's -1 stays tested (`test ecx, ecx; js`): next, a search that answers found with
-// the index through a reference (the found arm then a constant); (2) the base reads the property's
-// offset before the search (`mov eax, [rbp-0x48]` first): the flags' address worked out before the
-// search; (3) the base's cleanup destination is 2, this return's 1: `break` out of the loop (the
-// for's exit is the function's second jump destination, after the return block)
+// NONMATCHING: 874 bytes for 842 in a mini with enumeration00e78f90.cpp (7 compiles, rounds 1390B
+// and 1397B): with the flags' address worked out before the kind test and a `break` out of the
+// loop, the streams are equal but for the search's -1, still tested after the inlined search
+// (`test ecx, ecx; js`, twice, one per unswitched copy) and the alignment nop after it: next, a
+// search whose found arm is control flow (the base leaves the inlined loop straight into the store)
 void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const int &value, int set)
 {
     for (const NamedObject00726360 *entry = entries, *end = entries + count; entry != end;
@@ -34,17 +32,17 @@ void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const int 
         const char *name = entry->name;
         Property00e78f90 property;
         if (FUN_00cb7d00(object->type, Name(Name::intern(name)).index, &property)) {
+            unsigned *flags =
+                reinterpret_cast<unsigned *>(reinterpret_cast<char *>(object) + property.offset);
             const Enumeration00e78f90 *enumeration = property.enumeration;
             if (enumeration && enumeration->kind == 1) {
                 const int bit = enumeration->indexOf(value);
                 if (bit >= 0) {
-                    unsigned *flags = reinterpret_cast<unsigned *>(
-                        reinterpret_cast<char *>(object) + property.offset);
                     if (set)
                         *flags |= 1u << bit;
                     else
                         *flags &= ~(1u << bit);
-                    return;
+                    break;
                 }
             }
         }

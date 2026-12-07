@@ -37,7 +37,8 @@ Object016b2468::~Object016b2468()
 // order the base's (2 compiles). Left: the count's minimum: the base compares with 3 (`cmp ecx, 3;
 // cmovle ecx, r8d`, the select `x > 3 ? x : 4` that InstCombine's min/max adjustment
 // (InstCombineSelect.cpp:430) leaves only when the compare has another use); std::max gives `cmp ecx,
-// 4; cmovl`. Then registers: the float at +0x34 in r8d and 4 in r9d where the base has eax and r8d.
+// 4; cmovl`, and so does `count <= 3 ? 4 : count` (round 1400C, the same IR). Then registers: the
+// float at +0x34 in r8d and 4 in r9d where the base has eax and r8d.
 void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int reset)
 {
     unknown17c = 0;
@@ -62,4 +63,42 @@ void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int res
         unknown150 = 0;
         unknown160.set(0, 0, 0, 0);
     }
+}
+
+/* derived names: the eight objects of the arrays at +0x78 and +0x90 set up
+ * from the start: +0x28 cleared, four times the count at +0x2c (4 at
+ * least) at +0x30, the point at +0x50 zero with its y at +0x38 and +0x3c
+ * (one 8-byte store of zero), the holder's point at +0x60; each object as
+ * FUN_00a82c70 sets the four at +0x78 up, the third of each four given the
+ * holder's point (`vmovaps xmm0, [rsi+0x50]`) */
+// NONMATCHING: single-unit 1021 bytes for 1003, 67/250 (round 1413C, 1 compile). The stores and the
+// walk are the base's; left: FUN_00a82c70's count minimum (`cmp ecx, 3; cmovle` against `cmp ecx, 4;
+// cmovl`, its note) and the registers: the base, a leaf with no frame, keeps the float at +0x34 in ebp
+// and the points in r9, r10, r14, r15 (r13 unused); this build takes r13 for ebp and r9d for the float,
+// and loads the count before the float from the second object on in the base (`mov edx, [rdi+0x30]`
+// at 0xa82957), after it here
+void Object016b2468::FUN_00a82880(Holder00a82c70 *holder)
+{
+    unknown28 = 0;
+    unknown30 = std::max(unknown2c * 4, 4);
+    unknown50.set(0, 0, 0, 0);
+    unknown60 = holder->unknown50;
+    unknown38 = unknown50.y;
+    unknown3c = unknown50.y;
+    static_cast<Object016b2430 *>(references78[0].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references78[1].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references78[2].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    static_cast<Object016b2430 *>(references78[3].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    static_cast<Object016b2430 *>(references90[0].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references90[1].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    static_cast<Object016b2430 *>(references90[2].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    static_cast<Object016b2430 *>(references90[3].get())
+        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
 }

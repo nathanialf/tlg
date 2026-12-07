@@ -315,6 +315,52 @@ void FUN_0048fc20(Object016b85e0 *entity) /* derived name */
     while (++i < 5 && !found);
 }
 
+extern Type00503fb0 *D_57db090; /* derived name: the component's type (leaf_0045e3a0.cpp) */
+
+/* the name of the part FUN_0048f8f0 looks for: one of this file's objects
+ * (the initializer builds it at 0x4a1a91, between the lists D_57d6ed8 and
+ * D_57d6df0, from a string of 25 characters), not written here with the
+ * initializer's other objects: a definition here would renumber the lists'
+ * destructors the rows name */
+extern const Name D_57d6fe4; /* derived name */
+
+/* derived names: the component of the type D_57db090 points to, as far as
+ * FUN_0048f8f0 reads and writes it: a name at +0x88 (Component008043f0's,
+ * leaf_008043f0.cpp) and an array of named parts at +0x47d8 */
+struct Component0048f8f0 : public Object016b9108 { /* derived name */
+    u8 unknown24[0x64];
+    Name name88; /* +0x88 */
+    u8 unknown8c[0x474c];
+    Array05943280<Object016b9108 *> parts; /* +0x47d8 */
+};
+
+/* derived names: the node of a name of D_57d6dd0 in the entity's tree, the
+ * names tried in order until one is found (tlg_game_findnode.h); its
+ * parent's component of the type D_57db090 points to, when one of its parts
+ * is named D_57d6fe4, has the name at +0x88 set to the fourth entry's of
+ * D_57d6df0. Called by FUN_004315b0. */
+void FUN_0048f8f0(Object016b85e0 *entity) /* derived name */
+{
+    Object016b85e0 *found = 0;
+    for (int i = 0; i < 5; ++i) {
+        found = findNode(D_57d6dd0[i], entity);
+        if (found)
+            break;
+    }
+    if (!found)
+        return;
+    Component0048f8f0 *component = static_cast<Component0048f8f0 *>(
+        static_cast<Object016b9108 *>(found->parent->component(D_57db090)));
+    if (!component)
+        return;
+    for (unsigned j = 0; j < component->parts.size(); ++j) {
+        if (component->parts.at(j)->name == D_57d6fe4) {
+            component->name88 = D_57d6df0[3].name;
+            return;
+        }
+    }
+}
+
 extern const Name D_57d549c; /* derived name */
 extern const Name D_57d52a0; /* derived name: the key of the weapon's kind record */
 extern const Name D_57d6d38; /* derived name: the key looked up (leaf_00accd20.cpp) */

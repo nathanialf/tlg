@@ -15,11 +15,22 @@
  * that its destructor's body empties by compare-and-swap, and counted
  * references at +0x40 and +0x48, the members then destroyed last to first
  * before the base's destructor runs. FUN_00c193a0, slot 1, is the deleting
- * destructor. The other fields are not traced. */
+ * destructor; slot 5 runs the node (FUN_00c193c0), slot 6 is
+ * FUN_00c1b350. The other fields are not traced. */
+struct Holder00c19e60; /* derived name */
+
+/* derived name: fills the reference and the one beside it from the name
+ * (its second argument emptied by compare-and-swap, 0xc1d680); called with
+ * the class's names and references and with its state's (FUN_00c193c0) */
+void FUN_00c1d590(const Name *name, AtomicRef0045c470<Object016b9108> *held,
+                  Ref00503fb0<Object016b9108> *unknown);
+
 class Object016b7f00 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object016b7f00();
+    virtual void slot5(Holder00c19e60 *holder); /* derived name: FUN_00c193c0 */
+    virtual void slot6();                       /* derived name; FUN_00c1b350, not traced */
 
   private:
     u8 unknown24[0x8];

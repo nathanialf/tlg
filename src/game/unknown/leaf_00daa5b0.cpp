@@ -7,13 +7,13 @@
  * a fact); then an expression is pushed */
 void FUN_00daa5b0(Object016bb0c0 *self) /* derived name */
 {
-    Structure016bb0c0 *structure = self->constructors.top->structure;
-    if (self->structures && structure && !structure->open) {
+    HksStructurePrototype *structure = self->constructors.top->structure;
+    if (self->structures && structure && !structure->allowsBackingTable) {
         char message[0x400];
         FUN_00d95b60(message, sizeof(message),
                      "Attempt to assign to number indexes on instances of structure '%s' is not "
                      "allowed.",
-                     structure->name->chars);
+                     structure->name->data);
         self->lexer->error(message);
     }
     self->functions.top->expressions.push();

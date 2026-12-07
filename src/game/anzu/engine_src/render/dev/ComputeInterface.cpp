@@ -5,7 +5,9 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_jsdesc.h"
+#include "tlg_game_object016b7148.h"
 #include "tlg_game_object016b7840.h"
+#include "tlg_game_object016bd3b0.h"
 #include "tlg_game_string01331840.h"
 
 /* derived name: a failed DirectX call reported: the file, the line and the
@@ -38,6 +40,77 @@ struct Object05835fb0 { /* derived name */
 };
 
 extern Object05835fb0 *D_5835fb0;
+
+/* derived names: the device's CreateBuffer (as leaf_00df9930.cpp declares
+ * it): the description laid out as D3D11's buffer description */
+struct BufferDesc012ff2f0 {       /* derived name */
+    unsigned ByteWidth;           /* +0x0 */
+    unsigned Usage;               /* +0x4 */
+    unsigned BindFlags;           /* +0x8 */
+    unsigned CPUAccessFlags;      /* +0xc */
+    unsigned MiscFlags;           /* +0x10 */
+    unsigned StructureByteStride; /* +0x14 */
+};
+
+void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
+                  JsUnknown **buffer); /* derived name */
+
+static const unsigned kBindConstantBuffer = 4;     /* derived name: D3D11_BIND_CONSTANT_BUFFER */
+static const unsigned kBindUnorderedAccess = 0x80; /* derived name: D3D11_BIND_UNORDERED_ACCESS */
+static const unsigned kUsageStaging = 3;           /* derived name: D3D11_USAGE_STAGING */
+static const unsigned kCpuReadWrite = 0x30000;     /* derived name: D3D11_CPU_ACCESS_READ | WRITE */
+
+/* derived name: a buffer made from its size, usage, bindings and CPU
+ * access */
+static void createBuffer(Device012ff2f0 *device, JsUnknown **buffer, unsigned byteWidth,
+                         unsigned usage, unsigned bindFlags, unsigned cpuAccessFlags)
+{
+    BufferDesc012ff2f0 desc;
+    desc.ByteWidth = byteWidth;
+    desc.Usage = usage;
+    desc.BindFlags = bindFlags;
+    desc.CPUAccessFlags = cpuAccessFlags;
+    desc.MiscFlags = 0;
+    desc.StructureByteStride = 0;
+    FUN_012ff2f0(device, &desc, 0, buffer);
+}
+
+/* derived name: the interface's constant buffers, the five sets' textures
+ * and a buffer of 0x80000 bytes with its staging copy and its unordered
+ * access view (R32_TYPELESS over 0x20000 elements) */
+inline void Object016bd3b0::createResources()
+{
+    Device012ff2f0 *device = D_5835fb0->device;
+    createBuffer(device, &sharedc0, 0x50, 0, kBindConstantBuffer, 0);
+    createBuffer(device, &shared30, 0x20, 0, kBindConstantBuffer, 0);
+    createBuffer(device, &shared60, 0x20, 0, kBindConstantBuffer, 0);
+    for (int i = 0; i < 5; ++i)
+        sets[i].counted = new Object016b7840();
+    createBuffer(device, &shared608, 0x80000, 0, kBindUnorderedAccess, 0);
+    createBuffer(device, &shared610, 0x80000, kUsageStaging, 0, kCpuReadWrite);
+    AccessViewDesc01324860 accessDesc;
+    accessDesc.Format = 0x2a;      /* R32_TYPELESS */
+    accessDesc.ViewDimension = 1;  /* a buffer */
+    accessDesc.MipSlice = 0;       /* the first element */
+    accessDesc.unknownc = 0x20000; /* the count of elements */
+    accessDesc.unknown10 = 0;      /* the flags */
+    DX_CHECK(79, FUN_01324860(static_cast<Texture01307080 *>(shared608), &accessDesc, &shared618));
+    createBuffer(device, &shared630, 0x10, 0, kBindConstantBuffer, 0);
+}
+
+// NONMATCHING: 999 bytes for 995, every instruction the base's but the place of one: the call of memset that
+// clears +0xd0 to +0x608 comes after the other fields' stores in the base, between +0xc8 and +0x620 here (the
+// merged ranges laid out by offset); the constructor's form that leaves it last not found (4 compiles)
+/* derived name: the compute interface, made with its resources on first
+ * use */
+Object016bd3b0 *Object016b7148::getComputeInterface()
+{
+    if (!computeInterface) {
+        computeInterface = new Object016bd3b0();
+        computeInterface->createResources();
+    }
+    return computeInterface;
+}
 
 /* derived name: a texture made from a size and its pixels, as
  * leaf_00df3a10.cpp declares it: the format (0x1c) first of the arguments

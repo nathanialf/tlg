@@ -60,6 +60,17 @@ void FUN_00b74cf0(void *answer, void *argument, const Name &name);
 extern Object016b6bc8 *D_58354b8;
 extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type */
 
+/* derived name: the subtitles stopped (Object016b22e0's destructor, 0xa64370,
+ * before it takes the class down): the subtitles made and those waiting at
+ * 0x58354c0 released and their blocks given back, then the subtitle at +0xa0
+ * emptied by compare-and-swap */
+void Object016b6bc8::FUN_00b728c0()
+{
+    array88.clear();
+    D_58354c0.clear();
+    heldA0.clear();
+}
+
 // NONMATCHING: 380 bytes for 384: the lock's wait loop (Lock059458a4::lock) without the base's
 // flags copy after each exchange (`pushfq; pop rax; push rax; popfq` at 0xb73a3c and 0xb73ae9,
 // docs/DECISIONS.md D88), and the two saved arguments stored after `mov r12d, 1; xor eax, eax`

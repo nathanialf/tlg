@@ -31,9 +31,12 @@ struct Buffer00d650e0 { /* derived name */
     }
 
     void *block;    /* +0x0 */
-    int count;      /* +0x8 */
-    unsigned flags; /* +0xc */
+    int count;      /* +0x8: bytes, FUN_00c24e60 */
+    unsigned flags; /* +0xc: bit 1, the block comes from the member at +0x48 of 0x5938c40 */
     int unknown10;  /* +0x10 */
 };
+
+/* derived name: the block resized to `size` bytes (leaf_00c24e60.cpp) */
+void FUN_00c24e60(Buffer00d650e0 *buffer, unsigned size); /* derived name */
 
 #endif

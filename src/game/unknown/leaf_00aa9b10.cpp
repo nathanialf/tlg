@@ -1,6 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include <xmmintrin.h>
-
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_links00aabe40.h"
@@ -9,6 +7,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
+#include "tlg_libc.h"
 
 /* FUN_00aa9b10 and the four script functions that call it (0xaabe40, 0xaac0d0, 0xaaf170,
  * 0xab06d0), all five in 0xaa9b10 to 0xab0a7b, kept in one unit: the callers know at the unit stage
@@ -138,6 +137,52 @@ int FUN_00aaf170(lua_State *state)
     return 0;
 }
 
+/* derived name: the name "Soldier" for FUN_00aaf3e0, made on first use as a
+ * copy: its own static (0x582a8a8, guard 0x582a8a0), apart from
+ * FUN_00ab06d0's at 0x582a8f8 below; read in the call after the holder's
+ * links, which the base reads again after the list's reallocation and keeps
+ * across the static's guard */
+static inline const Name &heightSoldierName() /* derived name */
+{
+    static Name D_582a8a8("Soldier", false);
+    return D_582a8a8;
+}
+
+/* derived name: a script C function: of the objects the holder its first
+ * argument names links from the name "Soldier" (FUN_00aa9b10, none
+ * excluded but those without bit 0), each whose height differs from the
+ * holder's by more than the second argument has its name put in a list
+ * (a table made at the first, from 1); 1 result when any was, else 0. Each
+ * object is read from the list again for its name. */
+int FUN_00aaf3e0(lua_State *state)
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_5829020))
+        return 0;
+    Holder00aabe40 *holder = static_cast<Holder00aabe40 *>(object);
+    float range = 0.0f;
+    ArgumentReader00c8c290 second(state, 1);
+    FUN_00c8d380(&second, &range);
+    Array01343a80<Object016b9108 *> objects;
+    objects.clear(holder->links->unknowna8);
+    FUN_00aa9b10(holder->links, &objects, heightSoldierName().index, 0, 0);
+    int found = 0;
+    for (unsigned i = 0; i < objects.size(); ++i) {
+        const float height = holder->y - static_cast<Object00aabe40 *>(objects.at(i))->y;
+        if ((height > 0.0f ? height : -height) > range) {
+            if (found++ == 0)
+                FUN_00d91880(state, 0, 0);
+            pushInteger(state, found);
+            const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+            FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
+            setTable(state);
+        }
+    }
+    return found != 0;
+}
+
 /* derived name: the name "Soldier", made on first use as a copy (the
  * static at 0x582a8f8); read in FUN_00ab06d0's call after the holder's
  * links, which the base keeps across the static's guard */
@@ -152,11 +197,11 @@ static inline const Name &soldierName()
  * excluded but those without bit 0), the nearest one's name pushed as a
  * string (the distance by one Newton step over the hardware's estimate);
  * 1 result, 0 for no holder or none found */
-// NONMATCHING: 46 of 230 instructions against 234, 920 bytes against 940 (round 622D; 77 of 227 before): the
-// holder's links are now the base's (read before the static's guard, kept across it, read again only after a
-// reallocation: `soldierName()` in the call's arguments); left: the square put in a vector (`vmovss` zeroing, where
-// the base hands rsqrtss the register as it is), the guard's __dso_handle a GOT load where the base has `lea`,
-// and the registers that follow (the links in rbx here, r15 in the base)
+// NONMATCHING: 928 bytes for 940 in a mini with func_00503fb0.cpp, leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp and
+// the argument readers' units (c1430/p9b10.sh; round 1430C): the distance is now sqrtf (cookbook 3380: the
+// base's estimate, step and zero mask, its constants in the base's order); left the registers: the state
+// spilled to [rbp-0x88] at the object's check here, in the base just before the static's guard, and the
+// links, the string and the counters in other registers from there (r15/rbx/r14 against rbx/r15/r14)
 int FUN_00ab06d0(lua_State *state)
 {
     Object016b9108 *object = 0;
@@ -175,17 +220,7 @@ int FUN_00ab06d0(lua_State *state)
         const float dx = other->x - holder->x;
         const float dy = other->y - holder->y;
         const float dz = other->z - holder->z;
-        /* the length as the vector code takes it: one Newton step over the
-         * estimate of the reciprocal square root, times the square, masked
-         * to 0 where the square is 0 (`vcmpeqss; vandnps`, no branch) */
-        const __m128 lengthSquared = _mm_set_ss(dx * dx + dy * dy + dz * dz);
-        const __m128 estimate = _mm_rsqrt_ss(lengthSquared);
-        const __m128 refined =
-            _mm_mul_ss(_mm_add_ss(_mm_mul_ss(estimate, _mm_mul_ss(estimate, lengthSquared)),
-                                  _mm_set_ss(-3.0f)),
-                       _mm_mul_ss(_mm_mul_ss(estimate, _mm_set_ss(-0.5f)), lengthSquared));
-        const float distance =
-            _mm_cvtss_f32(_mm_andnot_ps(_mm_cmpeq_ss(lengthSquared, _mm_setzero_ps()), refined));
+        const float distance = sqrtf(dx * dx + dy * dy + dz * dz);
         if (distance < best) {
             best = distance;
             nearest = other->name38;
