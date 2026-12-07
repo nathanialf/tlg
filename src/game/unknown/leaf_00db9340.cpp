@@ -14,7 +14,7 @@ extern const char D_15bb41a[16];  /* "hks_obj_rawseti" */
 /* derived name: Lua's luaG_runerror by its arguments */
 void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
-/* FUN_00db8f50 (leaf_00db8f50.cpp): a table's value under an integer key set */
+/* FUN_00db8f50 (leaf_00dbca50.cpp): a table's value under an integer key set */
 void FUN_00db8f50(HksTable *table, lua_State *s, int n, const HksObject *value);
 
 /* derived name: a value stored in a slot of a table's array part, the value

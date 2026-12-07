@@ -15,6 +15,7 @@
 #ifndef TLG_GAME_VECTOR_H
 #define TLG_GAME_VECTOR_H
 
+#include "tlg_libc.h"
 #include "tlg_simd.h"
 
 /* derived name: four floats in one 16-byte register, set lane by lane from
@@ -68,5 +69,44 @@ static const Vector4 VECTOR_MASK_X(~0u, 0u, 0u, 0u);   /* derived name */
 static const Vector4 VECTOR_MASK_XY(~0u, ~0u, 0u, 0u); /* derived name */
 static const Vector4 VECTOR_MASK_XZ(~0u, 0u, ~0u, 0u); /* derived name */
 static const Vector4 VECTOR_MASK_XW(~0u, 0u, 0u, ~0u); /* derived name */
+
+/* derived name: lane by lane, a's lane where x's is under limit's, else
+ * b's; each lane an lvalue of one vector or the other, read through the
+ * address chosen (`cmovb` of the two addresses, then the load) */
+static inline Vec4 selectLess(const Vec4 &x, const Vec4 &limit, const Vec4 &a, const Vec4 &b)
+{
+    Vec4 result;
+    for (int i = 0; i < 4; ++i)
+        lane(result, i) = lane(x, i) < lane(limit, i) ? lane(a, i) : lane(b, i);
+    return result;
+}
+
+/* derived name: v (lanes 0 to 3, read by index) made of unit length over
+ * the including file's constants, lane by lane: the length of its first
+ * three lanes held in every lane of a vector, each lane divided by that
+ * vector's lane, or by VECTOR_ONE's where the length is under
+ * VECTOR_EPSILON's lane; then zero where the length is under it. The shape
+ * of the base's normalize family (FUN_002a4ed0): `vrsqrtss`, `vpermilps 0`
+ * stored to the stack, then per lane a `cmovb` of two addresses (the
+ * constant's lane or the stack vector's) and the load through it, lane 0 a
+ * `vblendvps` (its address is the vector's own, so the load of the select
+ * folds into a select of values); the zero vector stored after the
+ * quotient's lanes. */
+template <class V> static inline Vec4 normalized(const V &v) /* derived name */
+{
+    const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    const Vector4 lengths(length, length, length, length);
+    const Vec4 divisor = selectLess(lengths.v, VECTOR_EPSILON.v, VECTOR_ONE.v, lengths.v);
+    const float x = v[0] / lane(divisor, 0);
+    const float y = v[1] / lane(divisor, 1);
+    const float z = v[2] / lane(divisor, 2);
+    const float w = v[3] / lane(divisor, 3);
+    Vec4 quotient;
+    lane(quotient, 0) = x;
+    lane(quotient, 1) = y;
+    lane(quotient, 2) = z;
+    lane(quotient, 3) = w;
+    return selectLess(lengths.v, VECTOR_EPSILON.v, Vector4().v, quotient);
+}
 
 #endif

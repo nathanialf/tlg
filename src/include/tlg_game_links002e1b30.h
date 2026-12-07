@@ -53,4 +53,25 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names); /* der
  * and tested once) */
 Link002e1b30 *linkNamed(unsigned index);
 
+/* derived names: a route along the chain of links: from the link at +0x0
+ * and the name at +0x8, toward the side at +0xc (the end of each link
+ * read at that index; the walk stops at a link whose kind is the side),
+ * the names passed collected at +0x30 when +0x14 is set; the link reached,
+ * its signed length and its name are kept at +0x18, +0x20 and +0x28 */
+struct Route002e24a0 {         /* derived name */
+    Link002e1b30 *link;        /* +0x0 */
+    Name name;                 /* +0x8 */
+    int side;                  /* +0xc */
+    int negate;                /* +0x10: read as a float added to the last length */
+    int collect;               /* +0x14 */
+    float length;              /* +0x18 */
+    Link002e1b30 *reached;     /* +0x20 */
+    Name reachedName;          /* +0x28 */
+    Array05943280<Name> names; /* +0x30 */
+};
+
+/* derived name: the walk of a route over at most four links
+ * (leaf_002e24a0.cpp): 1 when it reached a link of its side */
+int FUN_002e24a0(Route002e24a0 *route);
+
 #endif

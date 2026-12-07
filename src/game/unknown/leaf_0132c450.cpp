@@ -1,9 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_group0132a670.h"
+#include "tlg_libc.h"
 #include "tlg_types.h"
 
 /* derived names: six entries of the table of function pointers at 0x16c5590
- * (entries 56, 100, 102, 108, 112 and 148; 58 is FUN_0132c500 and 110
+ * (entries 44, 56, 100, 102, 108, 112 and 148; 58 is FUN_0132c500 and 110
  * FUN_0132c680): each writes one value of a shader's user data, selected by
  * the 4-byte slot entry its second argument indexes in the record's array at
  * +0x0 (the register at its byte +0x2). The entries that write a packet put
@@ -17,6 +18,12 @@
  * position at +0x10, the function at +0x18 that makes room). */
 
 extern const u16 D_15cf6f0[]; /* the first user-data register of each stage */
+
+struct Slot0132c450 { /* derived name */
+    u8 unknown0[2];
+    u8 startRegister; /* +0x2 */
+    u8 sizeLessOne;   /* +0x3: the dwords of a region less one (entry 44); derived name */
+};
 
 struct CommandBuffer0132c450 { /* derived name */
 
@@ -57,6 +64,24 @@ struct CommandBuffer0132c450 { /* derived name */
         }
     }
 
+    /* derived name: a run of user-data registers set from memory, behind
+     * a two-word NOP hint (0xc0001000, the marker 0x6875000d) */
+    void setUserDataRegion(u32 stage, u32 slot, const u32 *values, u32 dwords)
+    {
+        if (reserve(dwords + 4)) {
+            u32 first = D_15cf6f0[stage];
+            u32 *packet = cmd;
+            packet[0] = 0xc0001000;
+            packet[1] = 0x6875000d;
+            cmd = packet + 2;
+            packet = cmd;
+            packet[0] = 0xc0007600 | dwords << 16 | (stage == 0) << 1;
+            packet[1] = slot + first - 0x2c00;
+            memcpy(packet + 2, values, dwords * sizeof(u32));
+            cmd += dwords + 2;
+        }
+    }
+
     u32 *begin; /* +0x0: not read here */
     u32 *end;   /* +0x8 */
     u32 *cmd;   /* +0x10 */
@@ -64,17 +89,18 @@ struct CommandBuffer0132c450 { /* derived name */
     void *userData;                                                              /* +0x20 */
 };
 
-struct Slot0132c450 { /* derived name */
-    u8 unknown0[2];
-    u8 startRegister; /* +0x2 */
-    u8 unknown3;
+/* derived name: what the record's +0x10 points at: entry 44's dwords at +0x3dc */
+struct Source0132c370 {
+    u8 unknown0[0x3dc];
+    u32 unknown3dc[16]; /* +0x3dc */
 };
 
 struct Record0132c450 {        /* derived name */
     const Slot0132c450 *slots; /* +0x0 */
     u32 stage;                 /* +0x8 */
-    u8 unknownc[0xc];
-    u32 *userData; /* +0x18 */
+    u8 unknownc[4];
+    const Source0132c370 *unknown10; /* +0x10 */
+    u32 *userData;                   /* +0x18 */
 };
 
 struct Object0132c450 {              /* derived name */
@@ -96,6 +122,20 @@ struct Object0132c450 {              /* derived name */
 // Reassociate ranks the table's load in the packet's block above the slot's load in
 // the entry, so the slot pairs with the constant; written as either sum, a bit field
 // or the table read before the reservation, the same.
+/* entry 44: a region of user data, the slot's size of dwords from the record's
+ * source (slot 44 of the vtable 0x16c5590: its address at 0x16c5700) */
+// NONMATCHING: 209 bytes as the base, 46/63 single-unit (round 1610E, 3 compiles): every instruction the
+// base's to the packet block; there the base reads the table before `lea rdx, [r15 + 1]` and tests the stage
+// before the NOP's stores (the table read first in the packet block moves it up; read in the entry it stays
+// there: MachineSink does not take it) and forms the register as the siblings' wall (`lea ecx,
+// [r12 + rcx - 0x2c00]`, here `[rsi + r12 - 0x2c00]`).
+void FUN_0132c370(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+{
+    const Slot0132c450 &slot = record->slots[index];
+    self->commands->setUserDataRegion(record->stage, slot.startRegister,
+                                      record->unknown10->unknown3dc, slot.sizeLessOne + 1);
+}
+
 /* entry 56: four times the product of the 16-bit values at +0xe560 and +0xe562 */
 void FUN_0132c450(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
 {

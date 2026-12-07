@@ -22,7 +22,7 @@ bool FUN_00508410(const Float4Data *point, float radius); /* derived name */
  * sees it: the holder at +0xc8 */
 struct Game004f4b80 { /* derived name */
     u8 unknown0[0xc8];
-    Holder057c9390 *holderc8; /* +0xc8 */
+    Object016aad50 *holderc8; /* +0xc8 */
 };
 
 extern Game004f4b80 *D_57c9390;

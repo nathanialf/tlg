@@ -26,7 +26,7 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
             FUN_00cbc2d0(owner, named, Name());
         }
     }
-    ScopedLock05945a38 lock(&owner->lock201028);
+    MutexLock013847e0 lock(owner->lock201028);
     Object016b9108 *object = 0;
     Object016b9108 *(*create)(Type00503fb0 *type, const Name *name) = type->create;
     if (create) {

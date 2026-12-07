@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_customwater.h"
+#include "tlg_game_object016b54b8.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_libc.h"
 
@@ -48,10 +48,10 @@ void FUN_008f2f80(Object016b9108 *node, Target00848c20 *target, float amount, fl
     const float width = size * 0.4f < 0.5f ? size * 0.4f : 0.5f;
     if (fabsf(D_5938c40->unknown19c) < 1e-5f)
         return;
-    CustomWaterInteractionLayer *layer = static_cast<CustomWaterInteractionLayer *>(node);
+    Object016b0788 *layer = static_cast<Object016b0788 *>(node);
     if (isNotANumber(amount) || layer == nullptr)
         return;
-    if (!layer->active || !layer->unknown30 || !layer->unknown54 || !layer->unknown58)
+    if (!layer->canRipple())
         return;
     const float force = amount * (1.0f / 30.0f) * layer->applyForce;
     if (fabsf(force) < 1e-5f)

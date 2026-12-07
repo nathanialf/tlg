@@ -47,7 +47,7 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names) /* deri
         total += length;
         if (link->kind >= -1 && link->kind <= 1)
             break;
-        name = link->next;
+        name = link->ends[1];
     }
     return total;
 }

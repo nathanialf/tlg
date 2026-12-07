@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016aaa40.h"
+#include "tlg_game_object016aad50.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016ab1d8.h"
@@ -18,7 +19,7 @@ Object016aaa40::Object016aaa40(const Name &name)
 {
     path.set(FUN_00cbc5a0(D_5945a38, D_57dad78, Name(), 0));
     reset();
-    if (D_57c9390->managerc8->mode184 == 1) {
+    if (D_57c9390->managerc8->smallAnimalDebugDisp == 1) {
         FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool190), 0, 0);
         pool190.get()->flags &= ~2;
         FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool198), 0, 0);

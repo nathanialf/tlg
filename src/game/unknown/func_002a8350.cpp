@@ -70,17 +70,27 @@ int FUN_002a4cd0(lua_State *state) /* derived name */
 
 /* the script C function "Ai2GetNormalizeXZ" (FUN_002212a0 registers it): as
  * Ai2GetNormalize3 with y taken as zero */
-// NONMATCHING: 21/107, 462 bytes for 456 (one compile): Ai2GetNormalize3's residual (the
-// second select's tests lowered `cmova` on swapped operands), and w is read before the length
-// here, just before its division in the base; the zero vector stored ahead of the quotient.
+// NONMATCHING: 71/106, 456 bytes as the base (round 1615S, tlg_game_vector.h's normalized, six
+// compiles; was 21/107): every instruction class, the frame, both selects' `cmovb` and the sum's
+// order are the base's. Left: the constants' loads scheduled in another order (the base loads
+// VECTOR_ONE.x first, into xmm6, and VECTOR_EPSILON.y last; here .y first and .x after the
+// length) and with it x and z in xmm0/xmm1 for the base's xmm1/xmm2. Round 1618S: the order is
+// made after allocation (the post-RA top-down list scheduler hoists the load whose register is
+// free early; the IR and the MachineScheduler keep the IR's order, measured on FUN_003cc8f0):
+// the class is the registers', inverted the same way in FUN_003cc8f0 and FUN_002a4cd0.
 int FUN_002a4ed0(lua_State *state) /* derived name */
 {
     Float4A vector;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8edb0(&reader, &vector);
-    const Vector4 difference(vector.x, 0.0f, vector.z, vector.w);
-    const float length =
-        normalize(vector, difference, sqrtf(vector.x * vector.x + vector.z * vector.z));
+    vector.y = 0.0f;
+    const Vec4 unit = normalized(vector);
+    const float length = sqrtf(vector.x * vector.x + vector.z * vector.z);
+    vector.x = lane(unit, 0);
+    vector.y = lane(unit, 1);
+    vector.z = lane(unit, 2);
+    if (length == 0.0f)
+        vector = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     FUN_00c8aa70(state, &vector);
     pushNumber(state, length);
     return 2;

@@ -4,10 +4,13 @@
 #ifndef TLG_GAME_OBJECT016AAD50_H
 #define TLG_GAME_OBJECT016AAD50_H
 
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_object016cae70.h"
+
+class Object016aa4d0; /* tlg_game_object016aa4d0.h */
 
 /* derived names: the class whose vtable is at 0x16aad50
  * (config/vtables.derived.base.txt, stored by FUN_005073e0 FUN_005077d0), 0x190 bytes
@@ -19,37 +22,44 @@
  * +0x184). The destructor (0x5077d0, not written) releases the arrays at
  * +0x98, +0x118, +0x138 and +0x150 with 0x134f620, the references of the
  * one at +0xb0 in line, frees the blocks of +0xd8, +0xf8 and +0x168 with no
- * pass over them, and drops the references at +0x110 and +0x188. */
+ * pass over them, and drops the references at +0x110 and +0x188. It is the
+ * object at +0xc8 of the game's record (the pointer at 0x57c9390): its
+ * smallAnimalDebugDisp at +0x184 is read there by Object016aaa40's
+ * constructor (0x500940), and the array at +0x138, under the lock at +0x130
+ * (`lock cmpxchg dword [r15+0x130]`, 0x508301), takes the counted
+ * references FUN_005082d0 appends (FUN_004d1bc0, FUN_004f4b80,
+ * FUN_013325c0). */
 class Object016aad50 : public Object016c81c0 /* derived name */
 {
   public:
     Object016aad50(const Name &name); /* 0x5073e0, its row named after it (D15) */
     virtual ~Object016aad50();
 
-  private:
     Array01343a80<Ref00503fb0<Object016b9108>> SmallAnimalNaviPoint; /* +0x98 */
     Array01343a80<Ref00503fb0<Object016b9108>> refsb0;               /* +0xb0 */
     int unknownc8;              /* +0xc8: 0 from the constructor */
     float condorInterrestRange; /* +0xcc: 4 from the constructor */
     int unknownd0;              /* +0xd0: 0 from the constructor */
     u8 unknownd4[0x4];
-    /* +0xd8, +0xf8, +0x168: element types not traced (32-bit here) */
+    /* +0xd8, +0x168: element types not traced (32-bit here) */
     Array01343a80<u32> arrayd8;
     int unknownf0; /* +0xf0: 0 from the constructor */
     u8 unknownf4[0x4];
-    Array01343a80<u32> arrayf8;
+    /* +0xf8: the objects of Object016aa4d0's class, each taken out by its
+     * slot 8 (FUN_004d1480) */
+    Array01343a80<Object016aa4d0 *> objectsf8;
     /* +0x110: made by the constructor, set by compare-and-swap (`lock
      * cmpxchg [r14]` with r14 at +0x110) */
     AtomicRef0045c470<Object016cae70> unknown110;
     Array01343a80<Ref00503fb0<Object016b9108>> refs118; /* +0x118 */
-    int unknown130;                                     /* +0x130: 0 from the constructor */
+    Lock059458a4 lock130;                               /* +0x130: free from the constructor */
     u8 unknown134[0x4];
-    Array01343a80<Ref00503fb0<Object016b9108>> refs138; /* +0x138 */
-    Array01343a80<Ref00503fb0<Object016b9108>> refs150; /* +0x150 */
-    Array01343a80<u32> array168;                        /* +0x168 */
-    int unknown180;                                     /* +0x180: 0 from the constructor */
-    int smallAnimalDebugDisp;                           /* +0x184: 0 from the constructor */
-    Ref00503fb0<Object016b9108> unknown188;             /* +0x188 */
+    Array01343a80<Ref00503fb0<Counted00c14bc0>> held138; /* +0x138 */
+    Array01343a80<Ref00503fb0<Object016b9108>> refs150;  /* +0x150 */
+    Array01343a80<u32> array168;                         /* +0x168 */
+    int unknown180;                                      /* +0x180: 0 from the constructor */
+    int smallAnimalDebugDisp;                            /* +0x184: 0 from the constructor */
+    Ref00503fb0<Object016b9108> unknown188;              /* +0x188 */
 };
 
 #endif

@@ -6,7 +6,10 @@
 #ifndef TLG_GAME_OBJECT05945A38_H
 #define TLG_GAME_OBJECT05945A38_H
 
+#include <stdlib.h>
+
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_mutex.h"
 #include "tlg_game_node.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_types.h"
@@ -62,7 +65,66 @@ struct TypeEntry05945a38 { /* derived name */
     TypeEntry05945a38 *next; /* +0x10 */
 };
 
-struct Object05945a38 { /* derived name */
+/* derived name: a block of entries the table made, chained by the pointer
+ * at +0x8 and given back with free() when the table goes (FUN_00cbad60) */
+struct TypeBlock05945a38 { /* derived name */
+    u8 unknown0[0x8];
+    TypeBlock05945a38 *next; /* +0x8 */
+};
+
+/* derived names: the types by name: 512 chains by the name's index's low
+ * nine bits, the blocks the entries are made in, the entries taken out and
+ * the count of entries in use. Emptied, every entry is destroyed in place
+ * (its type deleted, its name's reference dropped) and put on the free
+ * entries, each chain cleared and the count with them; destroyed, it is
+ * emptied while it holds entries, then its blocks are freed (FUN_00cbad60,
+ * the registry's destructor: the emptying in its body, then both again as
+ * this base's destructor after the members') */
+struct TypeTable05945a38 { /* derived name */
+
+    ~TypeTable05945a38()
+    {
+        if (entryCount)
+            clear();
+        while (blocks) {
+            TypeBlock05945a38 *block = blocks;
+            blocks = block->next;
+            free(block);
+        }
+    }
+
+    void clear() /* derived name */
+    {
+        for (int i = 0; i < 0x200; ++i) {
+            TypeEntry05945a38 *entry = types[i];
+            while (entry) {
+                TypeEntry05945a38 *next = entry->next;
+                entry->~TypeEntry05945a38();
+                entry->next = freeEntries;
+                freeEntries = entry;
+                entry = next;
+            }
+            types[i] = 0;
+        }
+        entryCount = 0;
+    }
+
+    TypeEntry05945a38 *types[0x200]; /* +0x0 */
+    TypeBlock05945a38 *blocks;       /* +0x1000 */
+    /* +0x1008: the entries taken out, chained by their next, for reuse, and
+     * +0x1018 the count of entries in use (FUN_00cbb8d0) */
+    TypeEntry05945a38 *freeEntries; /* derived name */
+    u8 unknown1010[0x8];
+    int entryCount; /* derived name */
+    u8 unknown101c[0x4];
+};
+
+struct Object05945a38 : TypeTable05945a38 { /* derived name */
+
+    /* the table emptied under the lock and the lock's mutex destroyed; the
+     * members' destructors and the table's follow (FUN_00cbad60, called by
+     * FUN_00c4fdb0 before operator delete) */
+    ~Object05945a38();
 
     /* the type of a name, null for none: the chain of the name's index's low
      * nine bits walked to the entry of the index (FUN_00e73bb0) */
@@ -74,14 +136,6 @@ struct Object05945a38 { /* derived name */
         return 0;
     }
 
-    TypeEntry05945a38 *types[0x200]; /* +0x0 */
-    u8 unknown1000[0x8];
-    /* +0x1008: the entries taken out, chained by their next, for reuse, and
-     * +0x1018 the count of entries in use (FUN_00cbb8d0) */
-    TypeEntry05945a38 *freeEntries; /* derived name */
-    u8 unknown1010[0x8];
-    int entryCount; /* derived name */
-    u8 unknown101c[0x4];
     int count; /* +0x1020: the objects of every type (the script's "Count", FUN_00e76460) */
     /* +0x1024: while set, every object made is also kept by a list of
      * references: the calling thread's (D_16dc0a0, FUN_00cbd1a0) on a thread
@@ -92,12 +146,18 @@ struct Object05945a38 { /* derived name */
      * 0x200000 entries), tested before the entry's object is read
      * (FUN_00cbce00: `cmp byte [r15+rbx+0x1028], 0`) */
     bool named1028[0x200000];
-    RecursiveLock05945a38 lock201028; /* +0x201028 */
+    /* +0x201028: the registry's lock, a Mutex013847e0 (tlg_game_mutex.h):
+     * its made flag at +0x14 tested and the mutex destroyed in the
+     * destructor's body and again as the member's (FUN_00cbad60) */
+    Mutex013847e0 lock201028;
     /* +0x201040: the objects whose last reference was dropped on a thread
      * that does not destroy them, appended under the list's lock while the
      * word at +0x1024 is set (0xcb643f, FUN_00cb6310); FUN_00cbd050 marks
      * each with the flag 2 at +0x16 and empties it */
     Array01343a80<Ref00503fb0<Object016b9108>> released;
+    /* +0x201058: a second array of counted references, torn down before
+     * `released` (FUN_00cbad60; not traced further) */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown201058;
 
     /* the object of a type under a name, made when there is none
      * (FUN_00cbc5a0 with mode 0); the name is made before the type is read

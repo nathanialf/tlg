@@ -2,23 +2,6 @@
 #include "tlg_hks_table.h"
 #include "tlg_libc.h"
 
-/* derived name: the floor of the base-2 logarithm of the bytes 0 to 255,
- * plus one (Lua 5.1's log_2 of luaO_log2) */
-extern const u8 D_151f0a0[256];
-
-/* derived name: the smallest power-of-two exponent at least x's (Lua's
- * ceillog2 over luaO_log2) */
-static inline int ceilLog2(unsigned x)
-{
-    x -= 1;
-    int l = 0;
-    while (x >= 256) {
-        l += 8;
-        x >>= 8;
-    }
-    return l + D_151f0a0[x];
-}
-
 /* derived names: a new table with room for its array and hash parts (Lua's
  * luaH_new): the hash part a power of two of nodes (none for no hash
  * count), each node with its link before the nodes (FUN_00db9130), the

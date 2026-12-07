@@ -206,6 +206,43 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
             tail288 = point->previous8;
     }
 
+    /* derived name: the point `distance` from the current one (+0x270, at
+     * +0x278 along it) by the points' lengths, `offset` where on its
+     * length; past the tail 0 with `offset` measured from the tail's start,
+     * before the head 0 with `offset` what is left (FUN_0051b500,
+     * FUN_003787b0) */
+    PathPoint0051b980 *pointAtLength(float distance, float &offset)
+    {
+        PathPoint0051b980 *point = unknown270;
+        offset = 0.0f;
+        if (!point)
+            return 0;
+        float along = distance + unknown278;
+        if (along == 0.0f)
+            return point;
+        if (along > 0.0f) {
+            for (; point; point = point->next0) {
+                if (!(along > point->length10)) {
+                    offset = along;
+                    return point;
+                }
+                along -= point->length10;
+            }
+            offset = along + tail288->length10;
+            return 0;
+        }
+        along = -along;
+        for (point = point->previous8; point; point = point->previous8) {
+            if (!(along > point->length10)) {
+                offset = point->length10 - along;
+                return point;
+            }
+            along -= point->length10;
+        }
+        offset = along;
+        return 0;
+    }
+
     /* derived name: a point put at the end of the list */
     void appendPoint(PathPoint0051b980 *point)
     {
@@ -243,6 +280,42 @@ static_assert(__builtin_offsetof(Object016ab1d8, ClimbHeight) == 0x250 &&
                   __builtin_offsetof(Object016ab1d8, PointsSerializeBaseIndex) == 0x420 &&
                   sizeof(Object016ab1d8) == 0x430,
               "DetailPath's registered offsets and size");
+
+/* derived names: the pose's position, a vector with an assignment of its
+ * own: a pose assigned over another copies its fields up to +0x18 as one
+ * run (16 bytes and 8, `mov rax, [rbp-0xa0]`), the position by itself and
+ * the direction, never the padding at +0x18 (FUN_003787b0, 0x37891f): the
+ * compiler's assignment of the pose groups its trivially copied fields
+ * around a member whose own assignment it calls (cookbook 85) */
+struct alignas(16) PathVector0051e210 { /* derived name */
+
+    PathVector0051e210 &operator=(const PathVector0051e210 &other)
+    {
+        value = other.value;
+        return *this;
+    }
+
+    Float4A value;
+};
+
+/* derived names: where the path is at a point and an offset along it, as
+ * FUN_0051e210 returns it (64 bytes through the hidden pointer): a vector
+ * at +0x0 (an unaligned store), a float at +0x10 (FUN_003787b0 tests it
+ * below 0) and a word at +0x14, the position at +0x20 (an aligned store)
+ * and the direction at +0x30 ((0, 0, 1, 0) without a point); +0x18 is
+ * padding */
+struct PathPose0051e210 { /* derived name */
+    Float4 unknown0;
+    float unknown10;
+    int unknown14;
+    PathVector0051e210 position;
+    Float4 direction;
+};
+
+/* derived name: the pose at `offset` along `point` (0x2e6 bytes, not
+ * written; `ahead` when the distance it stands for is not negative) */
+PathPose0051e210 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
+                              int ahead);
 
 /* derived names: the path's walk along its points from the current one
  * (FUN_0051b980: the point moved along, 1 from the tail, the point's index
@@ -286,6 +359,11 @@ void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags); /* derived name:
 /* derived name: the relaxation of the points from the tail over a distance
  * (the script's "Ai2RelaxPath", FUN_00ab7dc0); the point it ended at */
 PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance, float strength);
+
+/* derived name: the path turned by a rotation and moved by an offset (the
+ * script's "Ai2TransformPath", leaf_00ab82c0.cpp; FUN_003a7c40 moves it up
+ * or down to the navigation mesh with the identity) */
+void FUN_00519da0(Object016ab1d8 *path, const Float4A &rotation, float x, float y, float z);
 
 extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 

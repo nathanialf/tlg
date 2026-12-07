@@ -8,8 +8,8 @@
  * emits the vtable. */
 Object016b54b8::~Object016b54b8()
 {
-    if (owned108 != 0) {
-        delete owned108;
-        owned108 = 0;
+    if (simulation != 0) {
+        delete simulation;
+        simulation = 0;
     }
 }

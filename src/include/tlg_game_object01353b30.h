@@ -82,6 +82,17 @@ class Object016cae48 : public Counted00c14bc0 /* derived name */
      * FUN_01345750 and the reference at +0x130 emptied */
     void reset();
 
+    /* derived names: the first two points set (FUN_004d1bc0) */
+    void setPoint10(const Float4A &point)
+    {
+        vector10 = point;
+    }
+
+    void setPoint20(float x, float y, float z, float w)
+    {
+        vector20.set(x, y, z, w);
+    }
+
   private:
     bool flagc; /* +0xc */
     /* four points, (0,0,0,1) when reset: FUN_004d1bc0 copies a position to

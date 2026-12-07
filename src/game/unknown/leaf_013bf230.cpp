@@ -8,7 +8,7 @@
 void FUN_00dba2b0(lua_State *s, const HksStructSlot *slot, const HksObject *value,
                   const char *format, ...);
 void *FUN_00d9c340(lua_State *state, int arrayCount, int hashCount);
-void FUN_00dbca50(Table00dbca50 *table, lua_State *s, HksString *key, const HksObject *value);
+void FUN_00dbca50(HksTable *table, lua_State *s, HksString *key, const HksObject *value);
 
 /* FUN_013bf230: a structure's raw store of a value under a string key: the
  * named slot's word and type tag when its type has one (the value checked
@@ -48,5 +48,5 @@ void FUN_013bf230(HksStruct *structure, lua_State *s, HksString *key, const HksO
         object.type = 5;
         gcBarrier(s, reinterpret_cast<HksGcObject *>(structure), &object);
     }
-    FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(table), s, key, value);
+    FUN_00dbca50(table, s, key, value);
 }

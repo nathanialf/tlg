@@ -3,7 +3,7 @@
  * names): the head of the global state (tlg_hks.h's HksGlobal: its
  * allocator, the bytes it counts and their peak, the collector's white, the
  * list of objects and the thread the profiler is reached through), and the inlined externalAllocate and free of a block
- * (leaf_00dc6090.cpp, leaf_00dc7100.cpp), a block asked for, given back on a
+ * (leaf_00dbca50.cpp, leaf_00dc7100.cpp), a block asked for, given back on a
  * thread, and the memory error. */
 #ifndef TLG_HKS_MEMORY_H
 #define TLG_HKS_MEMORY_H
@@ -58,6 +58,10 @@ static inline void freeBlock(HksGlobal *memory, void *block, size_t size, int ki
 /* derived name: the error raised with the value at the stack's top (its
  * body not written) */
 int FUN_00db3c80(lua_State *state, int code);
+
+/* derived name: a block of a kind for a thread, the memory error raised
+ * when there is none (its body not written) */
+void *FUN_013bd790(void *heap, size_t size, int tag);
 
 /* derived name: a block of a kind from the memory manager, null when there
  * is none: the profiler told, the bytes counted and their peak kept */

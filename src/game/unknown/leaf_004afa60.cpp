@@ -11,9 +11,9 @@ static inline bool isActive(const Source004afdb0 *source) /* derived name */
 // this form returns from each arm; `&`, `&=` and a flag variable were measured (round 484D) and do not give it
 bool Object016aa0d0::slot5() const
 {
-    const Value004afdb0 *value = held28.get();
-    if (!value || (value->flags24 & 0x81) != 1 ||
-        ((value->flags24 & 0x40) && value->unknown48 == 0))
+    const Object016b85e0 *node = held28.get();
+    if (!node || (node->unknown24 & 0x81) != 1 ||
+        ((node->unknown24 & 0x40) && node->childCount == 0))
         return false;
     const Source004afdb0 *source = held30.get();
     return source && isActive(source);

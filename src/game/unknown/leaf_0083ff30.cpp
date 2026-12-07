@@ -7,16 +7,6 @@
  * (0x2edbe6fe, tlg_game_vector.h's VECTOR_EPSILON_SQ_VALUE) */
 static const float VOLUME_EPSILON = 1e-5f;
 
-/* derived names: a float and its bits, the sign flipped as a word (slot 43
- * takes the offset on the point's side so: the offset loaded as an integer,
- * `xor eax, 0x80000000` behind the point's test, 0x840268) */
-union FloatBits {
-    float f;
-    u32 bits;
-};
-
-static const u32 SIGN_BIT = 0x80000000; /* derived name */
-
 /* derived names: the bounds slot 43 clamps each axis's ratio to, referenced
  * by address (the clamp's `lea` of each lane: 0x15572e0, 0x15572e4,
  * 0x15572e8 and 0x15574d0, 0x15574d4, 0x15574d8) */
@@ -33,15 +23,16 @@ static const Float4Data D_15574d0 = {1.0f, 1.0f, 1.0f, 1.0f};
  * unit face over the gap to the falloff's face (the offset taken on the
  * point's side, clamped to 0 and 1), the others one less the distance past
  * the unit sphere over the gap along x */
-// NONMATCHING: 83/201 single-unit, 958 bytes for 936 (round 1601C, 6 compiles). Equal through 0x840247:
+// NONMATCHING: 80/198 single-unit, 963 bytes for 936 (round 1608C). Equal through the first slot 44 test:
 // the entry, both slot 44 calls, the frame (0x38: the ratios a Float4A, SROA's slice of x keeps its 16-byte
 // alignment at -0x40), the three cases (the point taken by value into offsetFrom, so its four words are
 // read first; the scales after the offsets, so Reassociate's ranks put the scale first in each product;
-// the local's stores merged at the join), and the three clamps' `lea`/`cmovae` and the product. Left:
-// the flips: the base branches round each `xor` of the offset's word (`vucomiss 0, p; jbe`), the build
-// makes `cmovbe` (FoldTwoEntryPHINode, SimplifyCFG.cpp: it gives up past three phis in the merge block,
-// and SpeculativelyExecuteBB never takes an fcmp branch: the base's merge carried more), and with them
-// the gaps' adds: the base (o - 1) + e, the build (e - 1) + o (Reassociate's ranks of the selects)
+// the local's stores merged at the join). Left: the offset's flips. The base reads the three words of
+// +0x530 as integers and branches round each `xor eax, 0x80000000` (`vucomiss 0, p; jbe`), then `vmovd`s
+// them over; the registration types +0x530 as four floats ("FalloffPosition", kind 7), so the offset is
+// negated as a float here and the build selects (`vcmpltss; vblendvps`). A float/word union gave the
+// integer words (83/201) and is not kept: it is a second view of one value. Reading the x lane before
+// the second switch (36952's order) scores 77/198.
 float Object016aed28::slot43(const Float4A &point)
 {
     const int where = slot44(point, 1);
@@ -75,19 +66,18 @@ float Object016aed28::slot43(const Float4A &point)
     switch (unknown4f4) {
     case 0:
     case 3: {
-        FloatBits ox, oy, oz;
-        ox.f = lane(unknown530, 0);
-        oy.f = lane(unknown530, 1);
-        oz.f = lane(unknown530, 2);
+        float ox = lane(unknown530, 0);
+        float oy = lane(unknown530, 1);
+        float oz = lane(unknown530, 2);
         if (point.x < 0.0f)
-            ox.bits ^= SIGN_BIT;
+            ox = -ox;
         if (point.y < 0.0f)
-            oy.bits ^= SIGN_BIT;
+            oy = -oy;
         if (point.z < 0.0f)
-            oz.bits ^= SIGN_BIT;
-        const float gx = ox.f - 1.0f + lane(unknown520, 0);
-        const float gy = oy.f - 1.0f + lane(unknown520, 1);
-        const float gz = oz.f - 1.0f + lane(unknown520, 2);
+            oz = -oz;
+        const float gx = ox - 1.0f + lane(unknown520, 0);
+        const float gy = oy - 1.0f + lane(unknown520, 1);
+        const float gz = oz - 1.0f + lane(unknown520, 2);
         Float4A ratio;
         ratio.x = (fabsf(point.x) - 1.0f) / (gx < VOLUME_EPSILON ? VOLUME_EPSILON : gx);
         ratio.y = (fabsf(point.y) - 1.0f) / (gy < VOLUME_EPSILON ? VOLUME_EPSILON : gy);
@@ -98,12 +88,11 @@ float Object016aed28::slot43(const Float4A &point)
         return (1.0f - rx) * (1.0f - ry) * (1.0f - rz);
     }
     default: {
-        FloatBits ox;
-        ox.f = lane(unknown530, 0);
+        float ox = lane(unknown530, 0);
         if (point.x < 0.0f)
-            ox.bits ^= SIGN_BIT;
+            ox = -ox;
         const float length = sqrtf(point.x * point.x + point.y * point.y + point.z * point.z);
-        const float gx = ox.f - 1.0f + lane(unknown520, 0);
+        const float gx = ox - 1.0f + lane(unknown520, 0);
         return 1.0f - (length - 1.0f) / (gx < VOLUME_EPSILON ? VOLUME_EPSILON : gx);
     }
     }

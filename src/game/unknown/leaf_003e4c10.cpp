@@ -11,15 +11,17 @@
 // query's x, y and z after its radius, w after its zeros); written after the query is built they come
 // last before the call, written before it (or between the filter and the query) they come first. The
 // two queries in one scope give the base's frame (two slots each, 0x308); in a block of its own the
-// first query's slots are shared with the second's (0x198).
+// first query's slots are shared with the second's (0x198). Round 1609S (1 compile): the result
+// assigned before the query's +0x30 flag gives 105/127, the flag last as the base has it; the four
+// result stores still sit together after the query's zeros (the base spreads them among the query's).
 void FUN_003e4c10(Float4 *result, Mesh00912740 *mesh, const Float4 &point, float radius,
                   float depth, float up) /* derived name */
 {
     Float4 at(point.x, point.y + up, point.z, point.w);
     Filter00b36600 filter;
     Object016c7458 query(at, radius, &filter);
-    query.unknown30 = 1;
     *result = at;
+    query.unknown30 = 1;
     FUN_00912740(mesh, &query);
     if (query.unknown38) {
         *result =

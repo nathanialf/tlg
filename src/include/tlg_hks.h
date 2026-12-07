@@ -104,7 +104,11 @@ struct HksCollector { /* derived name */
     int weakTableCount;
     int weakTableCapacity;
     int finalizingAll; /* +0xb8, set while every userdata is finalized */
-    u8 unknownbc[0x14];
+    u8 unknownbc[0x4];
+    /* +0xc0, derived name: the value a new key will hold, kept alive while
+     * the table grows for the key (FUN_00dbccb0: set unless the collector
+     * has an error jump, its type cleared after) */
+    HksObject storedValue;
     /* +0xd0 and +0xd8: the list of the marked threads, first and last
      * (linked through lua_State::nextThread), and +0xe0 a thread of it the
      * list is split after when the finalizers fail (FUN_00dc6590: the part
@@ -245,7 +249,7 @@ struct HksGlobal {
     int apiCalls2; /* +0x4ec */
     u8 unknown4f0[0x8];
     int userdataCount; /* +0x4f8, derived name: counted up for each new userdata (FUN_00dba890) */
-    u8 unknown4fc[0x4];
+    int rehashCount; /* +0x4fc, derived name: counted up for each table grown for a new key (FUN_00dbccb0) */
     int unknown500; /* +0x500, derived name: counted up for each string FUN_00db9de0 makes */
     u8 unknown504[0x4];
     int tableCount; /* +0x508, derived name: counted up for each new table (FUN_00db9340) */
@@ -471,7 +475,11 @@ struct HksTable {
     u64 flags;
     void *next;      /* +0x8, derived name: the next collected object (FUN_00db9340) */
     void *metatable; /* +0x10, derived name: null without one (FUN_00d96dd0) */
-    int seed;        /* +0x18, derived name: of its hash, the global's next (FUN_00db9340) */
+    /* +0x18, derived name: the global's next seed of a table's hash
+     * (FUN_00db9340), shifted up four: the low four bits the metamethods'
+     * cache (cleared by a store, as Lua's `flags = 0`), the 28 above a
+     * shift register stepped with it (stepCacheAndSeed, tlg_hks_table.h) */
+    int seed;
     /* +0x1c to +0x30, derived names: the hash part (its nodes, null
      * without one, and the mask of their count) and the array part (its
      * values and their count; FUN_00db9130) */

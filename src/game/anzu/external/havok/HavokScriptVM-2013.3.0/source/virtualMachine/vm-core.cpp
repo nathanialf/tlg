@@ -185,7 +185,7 @@ extern const char *const D_16bbfa0[14];
 /* derived names: a structure's (FUN_013bf230) and a table's (FUN_00dbca50,
  * leaf_00dbca50.cpp) raw store of a value under a string key */
 void FUN_013bf230(HksStruct *structure, lua_State *s, HksString *key, const HksObject *value);
-void FUN_00dbca50(Table00dbca50 *table, lua_State *s, HksString *key, const HksObject *value);
+void FUN_00dbca50(HksTable *table, lua_State *s, HksString *key, const HksObject *value);
 
 /* derived name: the call of the function below the frame's top nargs values
  * (leaf_00dc7750.cpp) */
@@ -294,12 +294,12 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
         if (type == 5) {
             HksTable *table = object.value.table;
             if (getString(table, key)->type & 0xf) {
-                FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(table), s, key, value);
+                FUN_00dbca50(table, s, key, value);
                 return;
             }
             method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
             if (!(method.type & 0xf)) {
-                FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(table), s, key, value);
+                FUN_00dbca50(table, s, key, value);
                 return;
             }
         } else if (type == 12) {
@@ -365,7 +365,7 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
         --depth;
         object = method; /* Lua: t = tm, the store repeated on the method */
         if (tag == 5 && !object.value.table->metatable) {
-            FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(object.value.table), s, key, value);
+            FUN_00dbca50(object.value.table, s, key, value);
             return;
         }
         if (tag == 12 && !object.value.structure->metatable) {

@@ -122,9 +122,21 @@ class Object016a8430 : public Object016b2930 /* derived name */
         return part738;
     }
 
+    /* the path at +0x570, a reference of the caller's own: FUN_00373310
+     * and FUN_003787b0 raise the count and drop it again before they use
+     * the path (0x3787f9 to 0x37885e) */
+    Ref00503fb0<Object016ab1d8> path570() const /* derived name */
+    {
+        return part570;
+    }
+
     /* stops every part the object holds (leaf_003013c0.cpp), the base's
      * part at +0x120 first */
     friend void FUN_003013c0(Object016a8430 *self);
+
+    /* the path generator's fit of the path to the navigation mesh
+     * (FUN_003a7c40) reads the mesh, the paths and the perform level */
+    friend class Object016a8e30;
 
   private:
     /* what the constructor ends with, a tail call on the object (19,627
@@ -222,7 +234,8 @@ class Object016a8430 : public Object016b2930 /* derived name */
     void *unknown780;                    /* +0x780: null from the constructor; not traced */
     u8 unknown788[0x8];
     void *unknown790; /* +0x790: null from the constructor; not traced */
-    u8 unknown798[0x30];
+    u8 unknown798[0x2c];
+    int performLevel;    /* +0x7c4: registered; FUN_003a7c40 leaves the path alone at 1 */
     u8 block7c8[0x1010]; /* +0x7c8: cleared by the constructor (memset); not traced */
     int unknown17d8;     /* +0x17d8: 0x200 from the constructor; not traced */
     int unknown17dc;     /* +0x17dc: 0x18 from the constructor; not traced */

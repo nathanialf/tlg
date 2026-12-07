@@ -28,7 +28,7 @@ int FUN_00cbc2d0(Object05945a38 *owner, Object016b9108 *object, const Name &name
         return 1;
     if (strchr(name.string(), ' '))
         return 0;
-    ScopedLock05945a38 lock(&owner->lock201028);
+    MutexLock013847e0 lock(owner->lock201028);
     if (usableNamed(name))
         return 0;
     Name previous(object->name);

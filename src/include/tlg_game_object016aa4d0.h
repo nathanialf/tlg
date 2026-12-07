@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016aaa40.h"
+#include "tlg_game_object01353b30.h"
 
 /* derived names: the sensor the reference at +0x1a0 of Object016aa4d0
  * holds, over the root (the classes between not traced): slot 26 sets its
@@ -81,6 +82,11 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
     /* slot 26, FUN_004d1f80 (func_004dc9e0.cpp): the sensor set from the
      * fields, slots 29 and 30 run, then the components of the type
      * D_581b510 points to on the two nodes marked by the animation state */
+    /* slot 21, FUN_004d1bc0 (leaf_004d1bc0.cpp): near the Condor and in
+     * one of nine animation states, the held object's first point set 5
+     * above the node's position and its second (0,-20,0,1), then handed to
+     * the game's +0xc8 object; else the held object reset */
+    virtual void slot21();           /* derived name */
     virtual void slot26(float step); /* derived name */
     virtual void slot27();           /* derived name; FUN_004dc310, not traced */
     virtual void slot29();           /* derived name; FUN_004d2260, not traced */
@@ -95,8 +101,10 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
     Name name208;                            /* +0x208 */
     Name name20c;                            /* +0x20c */
     u8 unknown210[0x50];
-    /* +0x260: emptied by the destructor's body, after FUN_00502f90 */
-    AtomicRef0045c470<Object016b9108> held260;
+    /* +0x260: emptied by the destructor's body, after FUN_00502f90; set
+     * again (reset()) or filled and handed to the game's +0xc8 object by
+     * slot 21 */
+    AtomicRef0045c470<Object016cae48> held260;
     u8 unknown268[0xd0];
     Name name338; /* +0x338 */
     u8 unknown33c[0x4];

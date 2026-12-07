@@ -9,6 +9,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00415bb0.h"
 
+class Object016a8430; /* tlg_game_object016a8430.h: the condor ("CondorAi2Ext") */
+
 /* derived names: the 0xb0-byte elements of the array at +0x3b10 of
  * Object016a8e30: four arrays of plain values, released the last first */
 struct Element016a8e30_3b10 /* derived name */
@@ -76,6 +78,10 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     Object016a8e30(const Name &name); /* FUN_00396440 */
     virtual ~Object016a8e30();
 
+    /* derived name: FUN_003a7c40 (func_003bd310.cpp), the condor's path
+     * moved up or down to the navigation mesh when dynamicFitPath is set */
+    void fitPath(Object016a8430 *condor);
+
   private:
     u8 unknown24[0x14];
     Array05943280<u32> values38; /* +0x38 */
@@ -109,7 +115,9 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     Array05943280<u32> values558; /* +0x558 */
     Array05943280<u32> values570; /* +0x570 */
     Array05943280<u32> values588; /* +0x588 */
-    u8 unknown5a0[0x98];
+    u8 unknown5a0[0x10];
+    int dynamicFitPath; /* +0x5b0: registered */
+    u8 unknown5b4[0x84];
     Ref00503fb0<Object016b9108> reference638; /* +0x638 */
     Ref00503fb0<Object016b9108> reference640; /* +0x640 */
     u8 unknown648[0x78];

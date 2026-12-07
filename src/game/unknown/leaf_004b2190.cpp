@@ -7,7 +7,7 @@
 class Value004b2190 : public Object016b9108 /* derived name */
 {
   public:
-    Value004afdb0 *unknown28; /* +0x28 */
+    Object016b85e0 *unknown28; /* +0x28 */
 };
 
 /* derived names: its owner, an Object016aa0d0: the counted reference at

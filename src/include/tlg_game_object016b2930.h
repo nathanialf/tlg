@@ -10,6 +10,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_mesh00912740.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
@@ -169,7 +170,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     /* +0x110: the object's own heap of 1 MiB (the heap at 0x16b8bb0 over a
      * block of the world's heap), the thread's heap while a slot runs */
     AtomicRef0045c470<Owner05943280> heap;
-    AtomicRef0045c470<Object016b9108> navmesh; /* +0x118: "Navmesh" */
+    AtomicRef0045c470<Mesh00912740> navmesh; /* +0x118: "Navmesh" */
     /* +0x120: "DetailPath": stopped (FUN_00516350), handed to FUN_00c57220
      * and emptied by the destructor of the class at 0x16a9ba8 (0x471847) */
     AtomicRef0045c470<Object016ab1d8> held120;

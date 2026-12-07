@@ -24,16 +24,15 @@ static inline int valueOfKind(int kind)
     return -1;
 }
 
-void Object016aa0d0::setNode(Value004afdb0 *node)
+void Object016aa0d0::setNode(Object016b85e0 *node)
 {
     held28.set(node);
     held30.clear();
     unknown38 = -1;
     if (!node)
         return;
-    Object016b85e0 *scene = static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(node));
     unsigned next = 0;
-    while (Component00503fb0 *found = scene->findComponent(D_581b510, next)) {
+    while (Component00503fb0 *found = node->findComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (component->name == D_57d788c) {
             Source004afdb0 *source =

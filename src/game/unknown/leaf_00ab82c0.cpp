@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 #include "tlg_math.h"
@@ -29,18 +30,9 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-/* derived name: an object of D_57dad78's type, a path (leaf_0031d9a0.cpp) */
-class Path00ab82c0 : public Object016b9108 /* derived name */
-{
-};
-
-extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
-
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */
 void FUN_0020c3b0(Float4A *rotation, float x, float y, float z);            /* derived name */
-void FUN_00519da0(Path00ab82c0 *path, const Float4A *rotation, float x, float y,
-                  float z); /* derived name */
 
 int FUN_00ab82c0(lua_State *state) /* derived name */
 {
@@ -48,7 +40,7 @@ int FUN_00ab82c0(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_57dad78)) {
-        Path00ab82c0 *path = static_cast<Path00ab82c0 *>(object);
+        Object016ab1d8 *path = static_cast<Object016ab1d8 *>(object);
         Float4A angles;
         ArgumentReader00c8c290 second(state, 1);
         FUN_00c8edb0(&second, &angles);
@@ -57,7 +49,7 @@ int FUN_00ab82c0(lua_State *state) /* derived name */
         Float4A offset;
         ArgumentReader00c8c290 third(state, 2);
         FUN_00c8edb0(&third, &offset);
-        FUN_00519da0(path, &rotation, offset.x, offset.y, offset.z);
+        FUN_00519da0(path, rotation, offset.x, offset.y, offset.z);
     }
     return 0;
 }

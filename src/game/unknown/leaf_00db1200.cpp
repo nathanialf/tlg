@@ -14,13 +14,15 @@ static HksString D_598bbc8;
  * there, and when the parent does not declare it either (2) the records and
  * the type are put back as they were. 1 also when the records are full or
  * a slot on the way is not a structure. */
-// NONMATCHING: 151/222 single-unit, 913 bytes for 892 (round 1597E, 4 compiles; the result by reference:
-// its loads are dereferenceable, 27/223 by pointer). Left: (1) the base computes the still-valid flag
-// without branches (`sete; setne; and; sete; and`), here the && chain branches (the same with the type
-// tested first, or in a helper taking the result by reference); (2) the records' size at the meta step
-// is 32-bit in the base (`shr 3; imul ecx, 0xaaaaaaab; lea r12d, [rcx+1]`, zero-extended) and the pops
-// are one subtraction (`zext(size now) - zext(size)`, umax 1); here a u32 counter gives a 32-bit trip
-// count (a size_t counter the 64-bit one but no umax; `size() > size` keeps the loop).
+// NONMATCHING: 213/222 single-unit, 891 bytes for 892 (round 1616E). The records' pops are a counted
+// loop over the size now less the saved size, the saved size a size_t holding the u32 size() (the base's
+// zero-extended `sub; je` then umax(n, 1): a rotated `i < n` loop; 151 -> 200). The still-valid flag is
+// branch-free with the comparison of type and structure in a bool local first (SimplifyCFG's
+// FoldTwoEntryPHINode refuses an i1 phi whose condition is already an `and`, SimplifyCFG.cpp:1849; 200
+// -> 213). Left: (1) the base's and-tree is ((type, valid), structure), here ((type, structure),
+// valid): the base's structure compare joins last, as a then-block of one instruction
+// (SpeculativelyExecuteBB, SimplifyCFG.cpp:1517), so its load is available before the valid test (not
+// found); (2) one `mov eax, r15d` more at the end (the result's register).
 int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 &result)
 {
@@ -41,8 +43,10 @@ int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *n
         const int type = slot->type ? slot->type : -1;
         HksStructurePrototype *typeStructure =
             type == 12 ? structureById(self->state, slot->structure) : 0;
-        if (result.type != -1)
-            result.valid = result.valid && result.type == type && result.structure == typeStructure;
+        if (result.type != -1) {
+            const bool same = result.type == type && result.structure == typeStructure;
+            result.valid = result.valid && same;
+        }
         result.type = type;
         result.structure = typeStructure;
         found = 0;
@@ -63,7 +67,7 @@ int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *n
     const int valid = result.valid;
     const int type = result.type;
     HksStructurePrototype *typeStructure = result.structure;
-    const u32 size = result.records.size();
+    const size_t size = result.records.size();
     if (result.records.full()) {
         result.type = -1;
         return 1;
@@ -96,7 +100,7 @@ int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *n
             return 1;
         if (parent != 2)
             return found;
-        for (u32 n = result.records.size(); n != size; --n)
+        for (size_t i = 0, n = result.records.size() - size; i < n; ++i)
             result.records.pop();
         result.valid = valid;
         result.structure = typeStructure;
@@ -107,7 +111,7 @@ int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *n
         result.type = -1;
         return 1;
     }
-    for (u32 n = result.records.size(); n != size; --n)
+    for (size_t i = 0, n = result.records.size() - size; i < n; ++i)
         result.records.pop();
     result.valid = valid;
     result.structure = typeStructure;

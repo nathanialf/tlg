@@ -24,6 +24,11 @@ class Object016aa140 : public Object016aa0d0 /* derived name */
 
     virtual ~Object016aa140();
 
+    /* derived name: FUN_004b1030 (func_004b1380.cpp), the component of the
+     * type D_57db090 points to on the first node named D_57d79cc among the
+     * children of the children of the node's grandparent, kept at +0x80 */
+    Component00503fb0 *linked();
+
   private:
     int unknown60;  /* +0x60: zero from the constructor; not traced */
     bool unknown64; /* +0x64: false from the constructor; not traced */
@@ -36,9 +41,10 @@ class Object016aa140 : public Object016aa0d0 /* derived name */
     /* +0x78: a counted reference, empty from the constructor, released by
      * the destructor */
     Ref00503fb0<Object016b9108> held78;
-    /* +0x80: a counted reference, empty from the constructor, released by
-     * the destructor */
-    Ref00503fb0<Object016b9108> held80;
+    /* +0x80: the component FUN_004b1030 finds, kept while its int at
+     * +0x30 is set; emptied and set by compare-and-swap (0x4b1066,
+     * 0x4b12c6), released by the destructor */
+    AtomicRef0045c470<Component00503fb0> held80;
     u8 unknown88[0x8];
 };
 

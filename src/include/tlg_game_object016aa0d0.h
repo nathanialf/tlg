@@ -63,16 +63,16 @@ class Object016aa0d0 : public Object016b9108 /* derived name */
      * at +0x30 is its first component of the type D_581b510 points to whose
      * name is D_57d788c, and +0x38 the table's value for its kind (-1
      * without one) */
-    void setNode(Value004afdb0 *node); /* derived name */
-    virtual void slot9();              /* derived name; FUN_004aff80, not traced */
-    virtual void slot10();             /* derived name; FUN_004affa0, empty */
-    virtual void slot11();             /* derived name; FUN_004affb0, not traced */
+    void setNode(Object016b85e0 *node); /* derived name */
+    virtual void slot9();               /* derived name; FUN_004aff80, not traced */
+    virtual void slot10();              /* derived name; FUN_004affa0, empty */
+    virtual void slot11();              /* derived name; FUN_004affb0, not traced */
 
   protected:
     u8 unknown24[0x4];
     /* +0x28: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Value004afdb0> held28;
+    Ref00503fb0<Object016b85e0> held28;
     /* +0x30: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Source004afdb0> held30;

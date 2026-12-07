@@ -9,7 +9,7 @@
  * FUN_004d1bc0 and FUN_013325c0 twice each, FUN_004f4b80 once. */
 // NONMATCHING: the lock's wait loop: the base copies the exchange's flags across `pushfq; pop rax;
 // push rax; popfq` (tlg_game_node.h's compareAndSwap, OPEN); the rest not compared
-void FUN_005082d0(Holder057c9390 *holder, const Ref00503fb0<Counted00c14bc0> &value)
+void FUN_005082d0(Object016aad50 *holder, const Ref00503fb0<Counted00c14bc0> &value)
 {
     holder->lock130.lock();
     FUN_00509d60(&holder->held138, value);

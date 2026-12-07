@@ -1,61 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ab1d8.h"
 
-/* derived names: where the path is at a point and an offset along it, as
- * FUN_0051e210 returns it (64 bytes through the hidden pointer): a vector
- * at +0x0 (an unaligned store), two words at +0x10 and +0x14, the position
- * at +0x20 (an aligned store) and the direction at +0x30 ((0, 0, 1, 0)
- * without a point) */
-struct PathPose0051e210 { /* derived name */
-    Float4 unknown0;
-    int unknown10;
-    int unknown14;
-    u8 unknown18[0x8];
-    Float4A position;
-    Float4 direction;
-};
-
-/* derived name: the pose at `offset` along `point` (0x2e6 bytes, not
- * written; `ahead` when the distance it stands for is not negative) */
-PathPose0051e210 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
-                              int ahead);
-
-/* derived name: the point `distance` from the path's current one (+0x270,
- * at +0x278 along it) by the points' lengths, `offset` where on its length;
- * past the tail 0 with `offset` measured from the tail's start, before the
- * head 0 with `offset` what is left */
-static PathPoint0051b980 *pointAtLength(Object016ab1d8 *path, float distance, float &offset)
-{
-    PathPoint0051b980 *point = path->unknown270;
-    offset = 0.0f;
-    if (!point)
-        return 0;
-    float along = distance + path->unknown278;
-    if (along == 0.0f)
-        return point;
-    if (along > 0.0f) {
-        for (; point; point = point->next0) {
-            if (!(along > point->length10)) {
-                offset = along;
-                return point;
-            }
-            along -= point->length10;
-        }
-        offset = along + path->tail288->length10;
-        return 0;
-    }
-    along = -along;
-    for (point = point->previous8; point; point = point->previous8) {
-        if (!(along > point->length10)) {
-            offset = point->length10 - along;
-            return point;
-        }
-        along -= point->length10;
-    }
-    offset = along;
-    return 0;
-}
-
 /* derived name: the same by the points' steps (+0x14), the offset scaled to
  * the point's length; 0 and an offset of 0 when the points end first */
 static PathPoint0051b980 *pointAtStep(Object016ab1d8 *path, float distance, float &offset)
@@ -109,12 +54,12 @@ void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags)
     if (!(path->DebugDraw & 1))
         return;
     float offset;
-    PathPoint0051b980 *point = pointAtLength(path, -path->BackRest, offset);
+    PathPoint0051b980 *point = path->pointAtLength(-path->BackRest, offset);
     const PathPose0051e210 behind = FUN_0051e210(path, point, offset, -path->BackRest >= 0.0f);
-    point = pointAtLength(path, path->FrontRest, offset);
+    point = path->pointAtLength(path->FrontRest, offset);
     const PathPose0051e210 ahead = FUN_0051e210(path, point, offset, path->FrontRest >= 0.0f);
     for (float distance = 2.0f; distance <= path->FrontLen; distance += 2.0f) {
-        point = pointAtLength(path, distance, offset);
+        point = path->pointAtLength(distance, offset);
         const PathPose0051e210 byLength = FUN_0051e210(path, point, offset, distance >= 0.0f);
         point = pointAtStep(path, distance, offset);
         const PathPose0051e210 byStep = FUN_0051e210(path, point, offset, distance >= 0.0f);

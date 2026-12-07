@@ -77,7 +77,7 @@ struct Range002e1b30 { /* derived name */
 };
 
 /* derived names: a link of a chain: its length at +0x10, its kind at +0x14
- * (-1, 0 or 1 end the chain), the name of the link after it at +0x1c and
+ * (-1, 0 or 1 end the chain), the names of its two ends at +0x18 and
  * its ranges at +0x40, the first two of which are not searched. Its entry
  * in the table at +0x29c8 of Object016a79b0 deletes it through its virtual
  * destructor (slot 1, `call [rax+8]`, in that class's destructor). */
@@ -101,7 +101,7 @@ class Link002e1b30 /* derived name */
                 break;
             }
         }
-        return next;
+        return ends[1];
     }
 
     u8 unknown8[0x4];
@@ -110,8 +110,10 @@ class Link002e1b30 /* derived name */
     float unknownc;
     float length; /* +0x10 */
     int kind;     /* +0x14 */
-    u8 unknown18[0x4];
-    Name next; /* +0x1c */
+    /* +0x18: the names at its two ends, read at a side's index
+     * (FUN_002e24a0: `mov eax, [r15+r12*4+0x18]`); the second, at +0x1c,
+     * the link after it */
+    Name ends[2];
     u8 unknown20[0x20];
     Array05943280<Range002e1b30> ranges; /* +0x40 */
 };

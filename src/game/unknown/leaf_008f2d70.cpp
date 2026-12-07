@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object008f3130.h"
+#include "tlg_game_object016b54b8.h"
 #include "tlg_libc.h"
 
 /* derived names: lays the grid over the position: the size is the cell
@@ -13,37 +13,37 @@
 // base loads the 1.0 for the inverses right after +0x68 and the origin's z before the position's z,
 // the x path in xmm6; this build loads the 1.0 after the two products (source order with the
 // inverse cell size first moves it up but grows the function to 332)
-void FUN_008f2d70(Object008f3130 *self, const float *position) /* derived name */
+void Object016b0788::FUN_008f2d70(const Float4A *position)
 {
     float width, height;
-    if (self && self->unknown50 && self->unknown30 && self->columns54 && self->rows58) {
-        width = float(self->columns54);
-        height = float(self->rows58);
+    if (hasGrid(this)) {
+        width = float(unknown54);
+        height = float(unknown58);
     } else {
-        width = self->width60 < 1.0f ? 1.0f : self->width60;
-        height = self->height64 < 1.0f ? 1.0f : self->height64;
+        width = tessellation[0] < 1.0f ? 1.0f : tessellation[0];
+        height = tessellation[1] < 1.0f ? 1.0f : tessellation[1];
     }
-    float cellSize = self->cellSize68 > 0.001f ? self->cellSize68 : 0.001f;
+    float cellSize = gridSpace > 0.001f ? gridSpace : 0.001f;
     width *= cellSize;
     height *= cellSize;
     float inverseWidth = 1.0f / width;
     float inverseHeight = 1.0f / height;
     float inverseCellSize = 1.0f / cellSize;
-    float column = floorf((position[0] - self->origin110[0]) * inverseCellSize);
-    float row = floorf((position[2] - self->origin110[2]) * inverseCellSize);
-    self->origin110[0] += column * cellSize;
-    self->origin110[1] = 0.0f;
-    self->origin110[2] += row * cellSize;
-    self->inverseSize120[0] = inverseWidth;
-    self->inverseSize120[1] = 1.0f;
-    self->inverseSize120[2] = inverseHeight;
-    self->inverseSize120[3] = inverseCellSize;
-    self->width130 = width;
-    self->height134 = height;
-    self->widtha8 = width;
-    self->heightac = height;
-    self->centreXb0 = width * 0.5f - self->origin110[0];
-    self->centreZb4 = height * 0.5f - self->origin110[2];
-    self->columnb8 = int(column);
-    self->rowbc = int(row);
+    float column = floorf((position->x - areaPosition.x) * inverseCellSize);
+    float row = floorf((position->z - areaPosition.z) * inverseCellSize);
+    areaPosition.x += column * cellSize;
+    areaPosition.y = 0.0f;
+    areaPosition.z += row * cellSize;
+    inverseSize120[0] = inverseWidth;
+    inverseSize120[1] = 1.0f;
+    inverseSize120[2] = inverseHeight;
+    inverseSize120[3] = inverseCellSize;
+    areaSize[0] = width;
+    areaSize[1] = height;
+    widtha8 = width;
+    heightac = height;
+    centreXb0 = width * 0.5f - areaPosition.x;
+    centreZb4 = height * 0.5f - areaPosition.z;
+    columnb8 = int(column);
+    rowbc = int(row);
 }

@@ -14,7 +14,7 @@ float FUN_003bd570(unsigned index) /* derived name */
         return 0.0f;
     float total = link->length;
     for (int step = 0; step < 6; ++step) {
-        link = linkNamed(link->next.index);
+        link = linkNamed(link->ends[1].index);
         if (!link || link->kind == 1)
             break;
         total += link->unknownc;

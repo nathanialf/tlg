@@ -1,18 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_string01331840.h"
-
-/* derived names: the object the pointer at 0x5938c40 holds
- * (tlg_game_object01388080.h), as far as this function reads it: an int at
- * +0x15c and a name at +0x160 */
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x15c];
-    int unknown15c;  /* +0x15c */
-    Name unknown160; /* +0x160 */
-};
-
-extern Object05938c40 *D_5938c40;
 
 /* derived name: where a text first holds another, -1 when it does not */
 static inline int find(const String01331840 &text, const char *other)

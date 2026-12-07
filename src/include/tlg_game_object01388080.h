@@ -572,7 +572,13 @@ struct Object05938c40 { /* derived name */
     Table00ca41c0 *objects; /* +0xf8: the counted objects by name (derived name) */
     u8 unknown100[0x8];
     World05938c40 *world; /* +0x108 */
-    u8 unknown110[0x7c];
+    u8 unknown110[0x4c];
+    /* +0x15c and +0x160: a number and a name the unique names of objects
+     * are made with (FUN_00cbabf0: "%d%s%d%p" of a number, the name's
+     * string, the number and the object) */
+    int unknown15c;
+    Name unknown160;
+    u8 unknown164[0x28];
     float
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
     u8 unknown190[0xc];

@@ -7,37 +7,41 @@
 
 #include "tlg_hks.h"
 
-/* derived names: a table as its store under a string reads it (tlg_hks.h's
- * HksTable; +0x18 joins it when the shared header is next opened): at +0x18
- * the metamethods' cache in the low four bits (cleared by a store, as Lua's
- * `flags = 0`) and a 28-bit shift register stepped with it, the mask of the
- * hash part (-1 without one) and its nodes */
-struct Table00dbca50 { /* derived name */
-    u64 flags;
-    u8 unknown8[0x10];
-    u32 cacheAndSeed; /* +0x18 */
-    u32 mask;         /* +0x1c */
-    HksNode *nodes;   /* +0x20 */
-};
-
 /* derived name: a store's step of the table's word at +0x18: the
  * metamethods' cache (the low four bits) cleared and the register above it
  * shifted down one, its new top bit the first and third bits' parity */
-static inline void stepCacheAndSeed(Table00dbca50 *table)
+static inline void stepCacheAndSeed(HksTable *table)
 {
-    const u32 word = table->cacheAndSeed;
-    table->cacheAndSeed = (word >> 1 & 0x7ffffff0) | (word >> 4 ^ word >> 6) << 31;
+    const u32 word = table->seed;
+    table->seed = (word >> 1 & 0x7ffffff0) | (word >> 4 ^ word >> 6) << 31;
+}
+
+/* derived name: the floor of the base-2 logarithm of the bytes 0 to 255,
+ * plus one (Lua 5.1's log_2 of luaO_log2) */
+extern const u8 D_151f0a0[256];
+
+/* derived name: the smallest power-of-two exponent at least x's (Lua's
+ * ceillog2 over luaO_log2; FUN_00d9c340, FUN_00dbccb0) */
+static inline unsigned ceilLog2(unsigned x)
+{
+    x -= 1;
+    unsigned l = 0;
+    while (x >= 256) {
+        l += 8;
+        x >>= 8;
+    }
+    return l + D_151f0a0[x];
 }
 
 /* derived name: the node of a key in a table's hash part, null when there
- * is none (leaf_00dbd610.cpp) */
+ * is none (leaf_00dbca50.cpp) */
 HksNode *FUN_00dbd610(HksTable *table, const HksObject *key);
 
 /* derived name: a new key's node in a table, the value given; null when
  * the key is an integer of the array part, its index then written to the
- * last argument (its body not written) */
-HksNode *FUN_00dbccb0(Table00dbca50 *table, lua_State *s, const HksObject *key,
-                      const HksObject *value, int *unknown);
+ * last argument (leaf_00dbca50.cpp) */
+HksNode *FUN_00dbccb0(HksTable *table, lua_State *s, const HksObject *key, const HksObject *value,
+                      int *index);
 
 /* derived name: a table's value under any key set (Lua's luaH_set by its
  * arguments, leaf_00dbca50.cpp) */
