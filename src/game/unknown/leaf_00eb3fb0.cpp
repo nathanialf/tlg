@@ -13,3 +13,17 @@ Object00eb3c90::~Object00eb3c90()
         FUN_00d5fb70();
     reference168.clear();
 }
+
+/* the constructor (_ZN14Object00eb3c90C1Ev): the base's (FUN_00d5f7d0, a
+ * call), then the members in their order (0xeb3cb4 to 0xeb3d65); the
+ * references emptied and their block let go, then a new heap named
+ * "sndxmanager" set into the base's reference at +0x168 by
+ * compare-and-swap (0xeb3ea2 to 0xeb3ef2) */
+Object00eb3c90::Object00eb3c90()
+    : unknown298(), unknown2b8(-1), finished2bc(false), unknown2e0(0), doppler2e8(1.0f),
+      unknown2ec(1.0f), unknown2f0(1.0f), unknown2f4(0.0f), unknown2f8(99999.0f), unknown300(-1),
+      unknown304{-1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f}
+{
+    references2c8.clear();
+    reference168.set(new Object016b8c00("sndxmanager"));
+}

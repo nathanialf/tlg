@@ -14,6 +14,7 @@
 #include "tlg_game_object016a9990.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_value004af700.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -103,12 +104,14 @@ struct Part016a9a38_388 { /* derived name */
 };
 
 /* derived names: an element of the array at +0x1820 of Object016a9a38, 0x30
- * bytes (`lea rsi, [rcx+rcx*2]; shl rsi, 4`), its name at +0x4 released
- * by the array's teardown; the rest is not traced */
+ * bytes (`lea rsi, [rcx+rcx*2]; shl rsi, 4`): an int, its name at +0x4
+ * released by the array's teardown, and two 16-byte aligned points
+ * (FUN_0045f700 makes one; FUN_004620a0 empties the array) */
 struct Entry016a9a38_1820 { /* derived name */
-    u32 unknown0;
-    Name name4; /* +0x4 */
-    u8 unknown8[0x28];
+    int unknown0;           /* +0x0 */
+    Name name4;             /* +0x4 */
+    Float4A unknown10;      /* +0x10 */
+    Float4A unknown20;      /* +0x20 */
 };
 
 /* derived names: the class whose vtable is at 0x16a9a38
@@ -125,6 +128,10 @@ class Object016a9a38 : public Object016a9990 /* derived name */
   public:
     Object016a9a38(const Name &name); /* FUN_0042dd90 */
     virtual ~Object016a9a38();
+
+    /* FUN_004303d0 (leaf_004303d0.cpp): the two names, the value at
+     * +0x17e0 and the value at +0x1810 put back, the two arrays emptied */
+    void clearTargets(); /* derived name */
 
   private:
     Weights016b2930 weights110; /* +0x110: as Object016b2930's at +0x320 */
@@ -191,12 +198,16 @@ class Object016a9a38 : public Object016a9990 /* derived name */
     Ref00503fb0<Object016b9108> reference1600; /* +0x1600 */
     Name name1608;                             /* +0x1608 */
     Name name160c;                             /* +0x160c */
-    u8 unknown1610[0x1d4];
-    Name name17e4; /* +0x17e4 */
-    Name name17e8; /* +0x17e8 */
+    u8 unknown1610[0x1d0];
+    float unknown17e0; /* +0x17e0: -infinity when reset, then the game's value */
+    Name name17e4;     /* +0x17e4 */
+    Name name17e8;     /* +0x17e8 */
     u8 unknown17ec[0x4];
-    Array01343a80<int> array17f0; /* +0x17f0: elements not traced */
-    u8 unknown1808[0x18];
+    /* +0x17f0: 16-byte aligned elements (the block given back with
+     * alignment 0x10 at 0x430510), not traced further */
+    Array01343a80<Float4A> array17f0;
+    u8 unknown1808[0x8];
+    Value004af700 value1810;                       /* +0x1810 */
     Array01343a80<Entry016a9a38_1820> entries1820; /* +0x1820 */
     u8 unknown1838[0x8];
 };

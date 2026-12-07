@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_trophies057c9390.h"
 
 #include "tlg_hks.h"
 
@@ -12,19 +13,9 @@
  * and again (the frame read anew) to FUN_00a190f0 with the barrels at +0x88
  * of the record at +0x38 and the empty string; returns 0 (no results). As
  * FUN_001b3120. The C function's own name is unknown. */
-struct Tracker057c9390_108_30_e8 /* derived name */
-{
-    u8 unknown0[1]; /* its size is not traced */
-};
-
 struct Barrels057c9390_108_38_88 /* derived name */
 {
     u8 unknown0[1]; /* its size is not traced */
-};
-
-struct Record057c9390_108_30 { /* derived name */
-    u8 unknown0[0xe8];
-    Tracker057c9390_108_30_e8 unknowne8; /* +0xe8 */
 };
 
 struct Record057c9390_108_38 { /* derived name */
@@ -34,7 +25,7 @@ struct Record057c9390_108_38 { /* derived name */
 
 struct Member057c9390_108 { /* derived name */
     u8 unknown0[0x30];
-    Record057c9390_108_30 *unknown30;
+    Trophies057c9390 *unknown30;
     Record057c9390_108_38 *unknown38;
 };
 
@@ -46,8 +37,6 @@ struct Object057c9390 { /* derived name */
 extern Object057c9390 *D_57c9390;
 
 float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
-void FUN_00a1cb50(Tracker057c9390_108_30_e8 *tracker, int value,
-                  const char *name); /* derived name */
 void FUN_00a190f0(Barrels057c9390_108_38_88 *barrels, int value,
                   const char *name); /* derived name */
 
@@ -58,7 +47,7 @@ int FUN_001b3220(lua_State *state) /* derived name */
         int value = 0;
         if (state->base < state->top)
             value = FUN_00db6f40(state, state->base);
-        FUN_00a1cb50(&D_57c9390->unknown108->unknown30->unknowne8, value - 1,
+        FUN_00a1cb50(&D_57c9390->unknown108->unknown30->barrels, value - 1,
                      "TROPHY_All_Barrels_Eaten");
     }
     count = state->top - state->base;

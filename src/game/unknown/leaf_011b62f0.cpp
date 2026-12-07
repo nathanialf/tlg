@@ -51,3 +51,57 @@ int FUN_011b62f0(Points011b62f0 *self) /* derived name */
     delete[] items;
     return result;
 }
+
+/* derived names: the points' heights (their y) classified along their
+ * order, each step `unknown / last` apart: 8 when a rise of more than 1
+ * between two used points is steeper than 60 degrees, 16 when such a fall
+ * is, else by the first pair of used points more than cos(30 degrees)
+ * apart: 2 when it rises more steeply than 30 degrees, 4 when it falls so,
+ * 1 otherwise (and when there are no points). From each used point the
+ * points after it are compared until one is further than the larger of
+ * 1 / tan(60 degrees) and cos(30 degrees). */
+// NONMATCHING: 465 bytes for 465, 62/113 single-unit (round 1511E, 3 compiles): blocks and float code the
+// base's (sin and cos by their float overloads: sinf and cosf fold as builtins). Left: the indices in other
+// registers (i in rsi, j in rdx; the base rdx, rdi), the first point's y addressed as point +4 in the base
+// (`lea r8, [item+0x10]`, here +0x14), and the first-pair test's order (the base `result == 1` first, this
+// build the flag first, either way the source is written).
+int FUN_011b86b0(Item011b62f0 *items, int last, float unknown) /* derived name */
+{
+    const float steep = tanf(1.04719758f);
+    const float cosLimit = cos(0.52359879f);
+    const float sinLimit = sin(0.52359879f);
+    int result = 1;
+    if (last < 0)
+        return result;
+    const float step = 1.0f / last * unknown;
+    const float slopeLimit = sinLimit / cosLimit;
+    const float reach = 1.0f / steep > cosLimit ? 1.0f / steep : cosLimit;
+    for (int i = 0; i <= last; ++i) {
+        if (!items[i].used)
+            continue;
+        bool compared = false;
+        for (int j = i + 1; j <= last; ++j) {
+            if (!items[j].used)
+                continue;
+            const float rise = items[j].point.y - items[i].point.y;
+            const float run = step * (j - i);
+            const float slope = rise / run;
+            if ((rise > 0.0f ? rise : -rise) > 1.0f) {
+                if (slope > steep)
+                    return 8;
+                if (slope < -steep)
+                    return 16;
+            }
+            if (result == 1 && !compared && run > cosLimit) {
+                compared = true;
+                if (slope > slopeLimit)
+                    result = 2;
+                else if (slope < -slopeLimit)
+                    result = 4;
+            }
+            if (run > reach)
+                break;
+        }
+    }
+    return result;
+}

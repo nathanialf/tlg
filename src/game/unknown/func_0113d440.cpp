@@ -1,11 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c1640.h"
+#include "tlg_game_rotation.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -234,6 +236,40 @@ inline void Element016d5cb0::reset()
     unknown160 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
     unknown110 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
     unknown120 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+}
+
+/* FUN_01435930: the element's frame moved along its own x axis by the
+ * element's reach (the w kept) and turned by one of the element's two
+ * turns, then given back to the element */
+// NONMATCHING: 15/77 single-unit (270 bytes, base 294), 2 compiles: VECTOR_W's lane copy is the
+// base's; the base copies the element's frame as two 16-byte moves (here one 32-byte move), computes
+// the three lanes before storing any, makes the two products in two calls with their own
+// temporaries (here one call after a pick of the operand), and reads the element's frame pointer
+// once for the two stores back (here again before the second).
+Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
+{
+    reinterpret_cast<Float4A &>(rotation) =
+        Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    const Frame01435930 from = *element.frame;
+    const Float4A &fromRotation = reinterpret_cast<const Float4A &>(from.rotation);
+    Float4 axis;
+    FUN_01353470(&axis, fromRotation);
+    const float reach = element.reach94;
+    lane(position, 0) = reach * axis.x + lane(from.position, 0);
+    lane(position, 1) = reach * axis.y + lane(from.position, 1);
+    lane(position, 2) = reach * axis.z + lane(from.position, 2);
+    lane(position, 3) = lane(from.position, 3);
+    if (turned) {
+        Float4A product;
+        FUN_013439c0(&product, &fromRotation, &element.unknown120);
+        reinterpret_cast<Float4A &>(rotation) = product;
+    } else {
+        Float4A product;
+        FUN_013439c0(&product, &fromRotation, &element.unknown70);
+        reinterpret_cast<Float4A &>(rotation) = product;
+    }
+    element.frame->position = position;
+    element.frame->rotation = rotation;
 }
 
 /* FUN_0141ea00: the axes set again from this file's VECTOR_W and VECTOR_X,

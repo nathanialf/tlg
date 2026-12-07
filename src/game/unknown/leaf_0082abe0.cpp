@@ -1,13 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
-
-/* derived name: a node's 4x4 transform, four rows of four floats (+0x70 of
- * Object016b85e0, read by FUN_0082abe0 as one: its copy is two 32-byte
- * moves, `vmovups ymm0, [r12+0x70]` and `[r12+0x90]` at 0x82b1c1) */
-struct Matrix0082abe0 { /* derived name */
-    float m[4][4];
-};
+#include "tlg_game_transform00c587f0.h"
 
 /* derived name: one element of a * b: row i of a carried through column j
  * of b */
@@ -42,28 +36,7 @@ static inline Matrix0082abe0 operator*(const Matrix0082abe0 &a, const Matrix0082
 
 #undef MATRIX0082ABE0_ELEMENT
 
-/* the node's transform at +0x70 (Object016b85e0's header names only its
- * first row there) */
-static inline const Matrix0082abe0 &localTransform(const Object016b85e0 *node) /* derived name */
-{
-    return *reinterpret_cast<const Matrix0082abe0 *>(&node->unknown70);
-}
-
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
-
-void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
-/* derived name: the node's transform set from the one given (flags 0
- * here); not traced */
-void FUN_00c587f0(Object016b85e0 *node, const Matrix0082abe0 *transform, int flags);
-
-/* the node and its parents brought up to date (FUN_00c59ef0) under the
- * world's reader lock (as leaf_00e6d420.cpp's) */
-static inline void updateTransform(Object016b85e0 *node) /* derived name */
-{
-    D_5938c40->world->lockRead();
-    FUN_00c59ef0(node);
-    D_5938c40->world->unlockRead();
-}
 
 /* derived names: the offset applied to a node (the script C function
  * FUN_008d6df0, "ApplyOffsetLua", and the regions' FUN_0082f340 with each

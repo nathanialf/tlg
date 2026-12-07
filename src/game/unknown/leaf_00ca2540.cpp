@@ -3,7 +3,7 @@
 #include "tlg_libc.h"
 
 /* derived names: the allocation of the heap whose vtable is at 0x16b8c00
- * (slot 4, its pointer at 0x16b8c30; Object00ca24c0 of leaf_00ca24c0.cpp,
+ * (slot 4, its pointer at 0x16b8c30; Object016b8c00 of leaf_00ca24c0.cpp,
  * Owner05943280's slot4): nothing for a size of 0; else the size rounded up
  * to the alignment (at least 32) and a 16-byte header before it, from the C
  * library's memalign for an alignment over 32 and from malloc otherwise; the

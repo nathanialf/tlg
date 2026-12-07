@@ -753,26 +753,93 @@ class Track016d6468 : public Object016d6468 /* derived name */
     Vec4 unknown160;    /* +0x160: VECTOR_W */
 };
 
+/* derived names: an entry of Object016d64d8's array at +0xc8, 0x70 bytes:
+ * three frames and a pointer cleared after them; the array's resize is
+ * FUN_011b06a0 (func_011af640.cpp), its count 2 from both calls (FUN_01458a70's) */
+struct FrameTriple011b06a0 { /* derived name */
+
+    FrameTriple011b06a0() : unknown60(0) {}
+
+    Frame016c1128 frames[3]; /* +0x0 */
+    void *unknown60;         /* +0x60 */
+};
+
 /* derived names: the class whose vtable is at 0x16d64d8 (the row of
  * config/vtables.derived.base.txt names it), over Object016d6408, laid out as
  * Object016d5eb8; its destructor FUN_01459400 is not virtual */
 class Object016d64d8 : public Object016d6408 /* derived name */
 {
   public:
+    /* held in line by FUN_01458a70 (Track016d64d8's): five keys, the fields
+     * cleared, the frame at +0x60 made anew, the five values cleared, the
+     * two entries (FUN_011b06a0), the four floats, then slot 6 (Object016d6468's
+     * constructor's form) */
+    Object016d64d8()
+        : Object016d6408(5), unknown9c(0), unknowna0(0), unknowna4(0), unknowna8(0), unknownac(0),
+          unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108(0)
+    {
+        reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+        arrayf0.resizeOwned(5);
+        for (int i = 0; i < 5; ++i)
+            arrayf0[i] = 0;
+        unknowne8 = 1;
+        unknowne0 = 2;
+        entriesc8.resize(2);
+        unknown110 = 0.98f;
+        unknown114 = 0.992f;
+        unknown118 = 0.25f;
+        unknown11c = 0.35f;
+        slot6();
+    }
+
     ~Object016d64d8();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_011af640.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; not traced */
     virtual void slot7(); /* derived name; not traced */
 
+  protected:
+    int unknown9c;                                /* +0x9c: in the part's tail padding */
+    int unknowna0;                                /* +0xa0 */
+    int unknowna4;                                /* +0xa4 */
+    int unknowna8;                                /* +0xa8 */
+    int unknownac;                                /* +0xac */
+    Vec4 unknownb0;                               /* +0xb0: VECTOR_W from the constructor */
+    int unknownc0;                                /* +0xc0 */
+    int unknownc4;                                /* +0xc4 */
+    Array01343a80<FrameTriple011b06a0> entriesc8; /* +0xc8: two (FUN_011b06a0) */
+    u64 unknowne0;                                /* +0xe0: 2 from the constructor */
+    int unknowne8;                                /* +0xe8: 1 from the constructor */
+    Array01343a80<int> arrayf0;                   /* +0xf0: five, cleared */
+    void *unknown108;                             /* +0x108: null from the constructor */
+    float unknown110;                             /* +0x110: 0.98 from the constructor */
+    float unknown114;                             /* +0x114: 0.992 from the constructor */
+    float unknown118;                             /* +0x118: 0.25 from the constructor */
+    float unknown11c;                             /* +0x11c: 0.35 from the constructor */
+};
+
+static_assert(sizeof(Object016d64d8) == 0x120, "Object016d64d8");
+
+/* derived names: the two members FUN_011965f0 builds with FUN_01458a70
+ * (0x119744f, 0x119745b): a class over Object016d64d8 that adds no slot
+ * (its vtable 0x16d64d8's constant stored again after the part's slot 6),
+ * Track016d6468's form: every frame set three frames long, the two entries
+ * again */
+class Track016d64d8 : public Object016d64d8 /* derived name */
+{
+  public:
+    Track016d64d8();
+
   private:
-    u8 unknowna0[0x28];
-    OwnedBlock05943280 blockc8; /* +0xc8 */
-    u8 unknownd0[0x20];
-    Array05943280<int> arrayf0; /* +0xf0 */
-    u8 unknown108[0x48];
+    u8 unknown120[0x10];
+    void *unknown130; /* +0x130: null from the constructor */
+    u8 unknown138[0x8];
+    Vec4 unknown140; /* +0x140: zero from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d65f0 (the row of

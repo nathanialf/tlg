@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013b9d70.h"
+#include "tlg_game_object016b8c00.h"
 
 /* derived names: the class built by its constructor FUN_00eb3c90
  * (config/vtables.derived.base.txt names it from that constructor's vtable
@@ -35,17 +36,30 @@ class Object00eb3c90 /* derived name */ : public Object016ba8e0
     virtual void FUN_00ebe2a0(const char *name, float value); /* derived name; slot 24 */
 
   private:
-    u8 unknown298[0x24];
+    /* the fields below are typed from the constructor's stores (0xeb3cb4 to
+     * 0xeb3d65): 32 bytes cleared at +0x298, -1 at +0x2b8, the array, a
+     * cleared word, four floats 1, 1, 1 and 0 from one constant, 99999 at
+     * +0x2f8, the name, -1 at +0x300 and eight floats -1 from another */
+    u8 unknown298[0x20];
+    int unknown2b8; /* +0x2b8: -1 from the constructor */
     /* +0x2bc: false from the constructor, set at the end of slot 3; the
      * destructor runs slot 3 while it is clear */
     bool finished2bc;
     u8 unknown2bd[0xb];
     Array01343a80<Ref00503fb0<Object016b9108>> references2c8; /* +0x2c8 */
-    u8 unknown2e0[0x8];
-    float doppler2e8; /* +0x2e8: the "DopplerValue" FUN_00ebe2a0 is given */
-    u8 unknown2ec[0x10];
-    Name name2fc; /* +0x2fc */
-    u8 unknown300[0x28];
+    void *unknown2e0;                                         /* +0x2e0 */
+    float doppler2e8;    /* +0x2e8: the "DopplerValue" FUN_00ebe2a0 is given */
+    float unknown2ec;    /* +0x2ec: 1.0f from the constructor */
+    float unknown2f0;    /* +0x2f0: 1.0f from the constructor */
+    float unknown2f4;    /* +0x2f4 */
+    float unknown2f8;    /* +0x2f8: 99999.0f from the constructor */
+    Name name2fc;        /* +0x2fc */
+    int unknown300;      /* +0x300: -1 from the constructor */
+    float unknown304[8]; /* +0x304: -1.0f each from the constructor */
+    u8 unknown324[0x4];
 };
+
+/* 0x328 bytes (FUN_00eb3c60's operator new) */
+static_assert(sizeof(Object00eb3c90) == 0x328, "Object00eb3c90");
 
 #endif

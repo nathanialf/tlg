@@ -252,7 +252,7 @@ struct Rows0134b9f0 { /* derived name */
 };
 
 /* derived name: the rotation of a quaternion as four rows (not written) */
-Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
+void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
 
 /* the origin and no turn */
 inline Pose016c1520::Pose016c1520() : position(0.0f, 0.0f, 0.0f, 0.0f)
@@ -330,9 +330,12 @@ inline Object016d59e0::Object016d59e0()
     const Float4Data y = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y));
     Object0020d4b0 turn;
     FUN_00208b90(&turn, -y.x, -y.y, -y.z, unknown140.x, unknown140.y, unknown140.z);
-    turn1a0.set(FUN_0134b9f0(turn.rotation));
+    Rows0134b9f0 rows;
+    FUN_0134b9f0(&rows, turn.rotation);
+    turn1a0.set(rows);
     Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z, turn.rotation.w};
-    turn160.set(FUN_0134b9f0(inverse));
+    FUN_0134b9f0(&rows, inverse);
+    turn160.set(rows);
     unknown130 = 0;
 }
 

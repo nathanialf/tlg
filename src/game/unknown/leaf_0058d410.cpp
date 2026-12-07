@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
 #include "tlg_game_block.h"
+#include "tlg_game_propertytable0139e980.h"
 
 int FUN_00c06050(Owner583950 *self, void *arg);
 int FUN_00c060d0(Owner583950 *self, void *arg);
@@ -18,10 +19,6 @@ int FUN_00c65750(NodesOwner583950 *self, ParentNode583950Kind17 *node);
 int FUN_00c658e0(NodesOwner583950 *self, ParentNode583950Kind18 *node);
 int FUN_00c65a70(NodesOwner583950 *self, ParentNode583950Kind19 *node);
 
-struct Member00c03260; /* derived name; leaf_00c03260.cpp */
-
-void FUN_00bebb40(Member00c03260 *self); /* derived name: its teardown before the release */
-
 /* derived names: what FUN_0058d410 walks and then lets go of: the node to
  * walk at +0x10, the list it walks over at +0x20 (a block released after
  * the walk) and an object at +0x28 torn down and released, both cleared
@@ -30,8 +27,8 @@ struct Walk0058d410 { /* derived name */
     u8 unknown0[0x10];
     Node583950 *node; /* +0x10 */
     u8 unknown18[8];
-    NodeList583950 *list;   /* +0x20 */
-    Member00c03260 *member; /* +0x28 */
+    NodeList583950 *list;          /* +0x20 */
+    PropertyTable0139e980 *member; /* +0x28 */
 };
 
 /* derived names: the object whose handler tables FUN_0058d410 uses, each
@@ -107,7 +104,7 @@ void FUN_0058d410(Walker0058d410 *walker, Walk0058d410 *walk) /* derived name */
     RootOwner0058d410 owner(walk->list, handlers, valueHandlers);
     owner.dispatch(walk->node);
     FUN_00ebf3f0(walk->list);
-    if (Member00c03260 *member = walk->member) {
+    if (PropertyTable0139e980 *member = walk->member) {
         FUN_00bebb40(member);
         FUN_00ebf3f0(member);
     }

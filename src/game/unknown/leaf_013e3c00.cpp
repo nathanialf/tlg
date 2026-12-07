@@ -69,6 +69,36 @@ class Object016c00a0 : public Object016d3ef8 /* derived name */
 
 Object016c00a0::~Object016c00a0() {}
 
+/* derived names: the class whose vtable is at 0x16ca5b8
+ * (config/vtables.derived.base.txt; made by FUN_00fba720), derived from
+ * Object016d3ef8 and abstract as it is (slot 4 is pure): slot 2 is its own
+ * (the base's alone, folded with FUN_013e1b20), slot 7 its own (FUN_00fb1d70,
+ * not traced). The classes of 0x16d48f0 and 0x16d4948 derive from it
+ * (leaf_013e4a90.cpp, leaf_013e49b0.cpp). Its
+ * destructor 0x13e1ea0 (the row named for it, D15) gives back the blocks
+ * of four arrays last first (+0xd8, +0xa8, +0x90, +0x78; nothing at +0xc0
+ * to give back), then runs the base's, inlined (this unit defines it); its
+ * complete destructor is the call to it, folded with Object013e4a90's
+ * (slot 0, 0x13e4a90). The destructor is the class's key function, so this
+ * file emits the vtable. The other members are not traced. */
+class Object016ca5b8 : public Object016d3ef8 /* derived name */
+{
+  public:
+    virtual ~Object016ca5b8();
+    virtual void slot2(); /* derived name */
+    virtual void slot7(); /* derived name: FUN_00fb1d70, not traced */
+
+  private:
+    u8 unknown70[0x8];
+    Array01343a80<u8> array78; /* +0x78: the elements not traced */
+    Array01343a80<u8> array90; /* +0x90 */
+    Array01343a80<u8> arraya8; /* +0xa8 */
+    u8 unknownc0[0x18];
+    Array01343a80<u8> arrayd8; /* +0xd8 */
+};
+
+Object016ca5b8::~Object016ca5b8() {}
+
 /* the destructor of Object016ca768 (tlg_game_object016ca768.h), its key function: in
  * the unit of its base's, which it inlines as the base's other derived
  * classes do */

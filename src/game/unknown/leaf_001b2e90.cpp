@@ -8,16 +8,16 @@
  * function's own name is unknown. */
 struct lua_State;
 
-struct Member057c9390_108; /* derived name */
+struct TreasureHolder057c9390; /* derived name */
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    TreasureHolder057c9390 *unknown108;
 };
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00a26540(Member057c9390_108 *member); /* derived name */
+void FUN_00a26540(TreasureHolder057c9390 *member); /* derived name */
 
 int FUN_001b2e90(lua_State *state) /* derived name */
 {

@@ -43,7 +43,7 @@ class Object0134a810 : public Base0134a810 /* derived name */
      * then the array's clear(8)) */
     Object0134a810()
         : unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0), unknown3c(0),
-          unknown40(1), unknown44(0), unknown50(0), unknown58(0), unknown60(0), unknown80(0)
+          unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0), unknown80(0)
     {
         vectors.clear(8);
     }
@@ -57,17 +57,21 @@ class Object0134a810 : public Base0134a810 /* derived name */
         return unknown44;
     }
 
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    void *unknown30;   /* +0x30 */
+    /* +0x38: 1 set after the construction by FUN_00b36600 (0xb36977) */
+    int unknown38;
+    float unknown3c;   /* +0x3c */
+    int unknown40;     /* +0x40: 1 from the constructor */
+    int unknown44;     /* +0x44: compared as an int (FUN_00441580) */
+    u8 unknown48[0x8]; /* +0x48: not traced */
+    /* +0x50: the point found, read whole by FUN_00b36600 when +0x44 is set
+     * (`vmovaps xmm0, [rbp-0x100]` at 0xb36993); zero from the constructor,
+     * one 16-byte store with the array's (0x134b551) */
+    Float4 hit;
+
   private:
-    Float4A unknown10;           /* +0x10 */
-    Float4A unknown20;           /* +0x20 */
-    void *unknown30;             /* +0x30 */
-    int unknown38;               /* +0x38 */
-    float unknown3c;             /* +0x3c */
-    int unknown40;               /* +0x40: 1 from the constructor */
-    int unknown44;               /* +0x44: compared as an int (FUN_00441580) */
-    u8 unknown48[0x8];           /* +0x48: not traced */
-    void *unknown50;             /* +0x50 */
-    void *unknown58;             /* +0x58 */
     int unknown60;               /* +0x60 */
     Array01343a80<Vec4> vectors; /* +0x68: its block released by the destructor */
     int unknown80;               /* +0x80 */
@@ -87,6 +91,14 @@ class Object016c7368 : public Base0134a810 /* derived name */
   public:
     Object016c7368()
         : Base0134a810(2), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0),
+          unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
+    {
+    }
+
+    /* the same with its two points given (FUN_00b36600: the points stored
+     * after the vptr, then the zeros, 0xb369df) */
+    Object016c7368(const Float4A &first, const Float4A &second)
+        : Base0134a810(2), unknown10(first), unknown20(second), unknown30(0), unknown38(0),
           unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
     {
     }

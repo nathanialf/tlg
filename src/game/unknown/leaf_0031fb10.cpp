@@ -3,11 +3,11 @@
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_hks_string.h"
 
-/* derived name: the path's curvature checked (its body not written): two
+/* derived name: the path's curvature checked (leaf_0051f880.cpp): two
  * results through the pointers, a count returned; the three floats of the
  * script arrive in xmm0 to xmm2 (0x51f898) */
-int FUN_0051f880(Object016ab1d8 *path, float *distance, float *radius, int unknown1, int unknown2,
-                 float value0, float value1, float value2); /* derived name */
+int FUN_0051f880(Object016ab1d8 *path, float *distance, float *radius, int average, int flat,
+                 float from, float to, float limit); /* derived name */
 
 /* the script C function "Ai2CheckPathCurvature" (FUN_002212a0 registers
  * it): the first argument an object of the type D_5829020 points to, the

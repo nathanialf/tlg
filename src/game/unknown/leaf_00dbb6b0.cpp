@@ -4,8 +4,8 @@
 #include "tlg_hks.h"
 
 /* derived name: the table of a call's varargs made below its fixed
- * parameters (FUN_00dbb020, its body not written) */
-void FUN_00dbb020(HksCallInfo **callInfos, lua_State *s, HksObject *arg);
+ * parameters (FUN_00dbb020, leaf_00dbb020.cpp) */
+void FUN_00dbb020(HksCallInfo **callInfos, lua_State *s, HksObject *arg, const HksObject *values);
 
 /* derived name: the n values from a reversed in place */
 static inline void reverse(HksObject *a, int n)
@@ -74,7 +74,7 @@ void FUN_00dbb6b0(HksCallInfo **callInfos, lua_State *s, HksObject *func,
             newBase += extra;
         }
         if (closure->flags & 4)
-            FUN_00dbb020(callInfos, s, newBase + numParams);
+            FUN_00dbb020(callInfos, s, newBase + numParams, to);
         else
             newBase[numParams].type = 0;
     }

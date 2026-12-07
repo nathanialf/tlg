@@ -372,7 +372,7 @@ struct Counts00ad2df0 { /* derived name */
     int unknown54; /* +0x54: raised by FUN_00ad2df0 */
 };
 
-struct Member057c9390_108 { /* derived name */
+struct TreasureHolder057c9390 { /* derived name */
     u8 unknown0[0x30];
     Counts00ad2cf0 *counts;    /* +0x30, derived name */
     Counts00ad2df0 *unknown38; /* +0x38 */
@@ -419,7 +419,7 @@ struct Object057c9390 { /* derived name */
     u8 unknown0[0x38];
     Member057c9390_38 *unknown38; /* +0x38 */
     u8 unknown40[0xc8];
-    Member057c9390_108 *unknown108;
+    TreasureHolder057c9390 *unknown108;
 };
 
 struct Thresholds00a285e0 { /* derived name */
@@ -492,7 +492,7 @@ extern Object05938c40 *D_5938c40;
 Thresholds00a285e0 *FUN_00a285e0();                            /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);             /* derived name */
-void FUN_00a26130(Member057c9390_108 *member);                 /* derived name */
+void FUN_00a26130(TreasureHolder057c9390 *member);             /* derived name */
 
 void FUN_00ad2cf0(MarkerEvent00ad3090 *) /* derived name */
 {

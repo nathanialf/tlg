@@ -1,6 +1,7 @@
 /* Havok Script's auxiliary library (vm-aux.cpp, the file its assertions name:
  * HKS_VM_AUX_FILE). */
 #include "tlg_hks.h"
+#include "tlg_hks_memory.h"
 #include "tlg_hks_string.h"
 
 extern const char D_15b97bf[7];  /* "buffer" */
@@ -172,4 +173,37 @@ void FUN_00d96830(lua_State *targetstate, lua_State *tracedstate, int level)
             FUN_00d94bc0(targetstate, argumentCount(targetstate) - top);
         }
     }
+}
+
+extern const char D_15ba1ff[16]; /* "hksi_luaL_error" */
+extern const char D_14b3b19[2];  /* "\n" */
+
+/* hksi_luaL_where and hksi_lua_pushvfstring (leaf_00dd41f0.cpp,
+ * leaf_00dd44b0.cpp) */
+void FUN_00dd41f0(lua_State *s, int level);
+const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
+
+/* hksi_luaL_error (the name from its assertion message), Lua's luaL_error
+ * with the traceback: where the running call is, the message formatted, a
+ * newline and the state's own traceback joined and raised as a runtime
+ * error (-100); timed as an API call */
+// NONMATCHING: 618 bytes for 611, register assignment only (round 1506E, 1 compile): COOKBOOK 16463's class, the
+// family of FUN_00d96630 and FUN_00d97520: the base keeps the timer's mark in r13d and reads the stack guard's
+// address again at the end; here the guard's address stays in r13 and the mark is spilled
+void FUN_00d9cfb0(lua_State *s, const char *format, ...)
+{
+    if (!(s != 0)) {
+        printf(D_15bea8d, 0x1f092402, D_15b8c8e, D_15ba1ff, D_15b8c98, D_15b8ee2, 501);
+        __builtin_trap();
+    }
+    HksApiTimer timer(s);
+    va_list arguments;
+    va_start(arguments, format);
+    FUN_00dd41f0(s, 0);
+    FUN_00dd44b0(s, format, arguments);
+    va_end(arguments);
+    pushLiteral(s, D_14b3b19, 1, 0x6b36abba);
+    FUN_00d96830(s, s, 0);
+    FUN_00d94bc0(s, 4);
+    FUN_00db3c80(s, -100);
 }

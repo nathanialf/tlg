@@ -6,10 +6,13 @@
  * names cleared and the vector set, then each joint's name taken from a
  * name made once (a function-local static, the table copying the string)
  * with its factor after it. */
-Object016d1608::Object016d1608(const Name &name)
-    : Object016b9108(name), unknown24(1), unknown28(0.6f), unknown2c(1.0f), unknown30(0),
-      unknown40(_mm_set_ss(0.5f))
+Object016d1608::Object016d1608(const Name &name) : Object016b9108(name)
 {
+    unknown40 = _mm_set_ss(0.5f);
+    unknown24 = 1;
+    unknown28 = 0.6f;
+    unknown2c = 1.0f;
+    unknown30 = 0;
     static Name D_593a8f8("jt_Spine2", false);
     joints[0] = D_593a8f8;
     factors[0] = 1.3f;

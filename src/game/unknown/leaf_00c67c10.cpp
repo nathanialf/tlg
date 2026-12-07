@@ -2,15 +2,20 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: an element of a layer's arrays; FUN_00c67ff0 appends
- * 64-byte ones to the array at +0x18 (`shl eax, 6`, the step 0x10000);
- * what they hold is not traced here */
-struct Quad00c67c10 { /* derived name */
-    u8 unknown0[0x40];
+/* derived names: an element of a layer's arrays, a rectangle drawn: the
+ * four corners (the top left, the top right, the bottom right and the
+ * bottom left, x then y), the texture's coordinates and the colour;
+ * FUN_00c67ff0 appends 64-byte ones to the array at +0x18 (`shl eax, 6`,
+ * the step 0x10000), aligned to 16 bytes (the block's alignment 0x10) */
+struct Quad00c67c10 {   /* derived name */
+    Float4A corners[2]; /* +0x0 */
+    Float4A uv;         /* +0x20: the top left's u and v, then the bottom right's */
+    unsigned colour;    /* +0x30 */
 };
 
 /* derived names: one layer of a GUI's frame (0x90 bytes, aligned as its
@@ -39,6 +44,8 @@ class Gui00c67ff0 /* derived name */
   public:
     Array05943280<Layer00c67c10> layers; /* +0x0 */
     Layer00c67c10 *current;              /* +0x18 */
+    u8 unknown20[0x4];
+    int quadCount; /* +0x24: raised for each rectangle drawn, derived name */
 };
 
 /* derived names: a layer appended to the GUI and made the current one: its
@@ -60,4 +67,38 @@ void FUN_00c67c10(Gui00c67ff0 *gui, const Name &name, Object016b9108 *first, Obj
     layer->quads.removeAll();
     layer->unknown30.removeAll();
     gui->current = layer;
+}
+
+/* derived names: a rectangle drawn into the current layer, if there is one:
+ * a width or a height that is not 0 or more (`vucomiss xmm2, xmm8; jae`)
+ * is the first object's image's (Object00d6eeb0::pixelWidth(), converted
+ * from unsigned), then the rectangle appended to the layer's array at +0x18
+ * (the plain growth) and the GUI's count raised */
+void FUN_00c67ff0(Gui00c67ff0 *gui, unsigned colour, float x, float y, float width, float height,
+                  float u0, float v0, float u1, float v1) /* derived name */
+{
+    Layer00c67c10 *layer = gui->current;
+    if (!layer)
+        return;
+    if (!(width >= 0.0f))
+        width = static_cast<Object00d6eeb0 *>(layer->objects[0].get())->pixelWidth();
+    if (!(height >= 0.0f))
+        height = static_cast<Object00d6eeb0 *>(layer->objects[0].get())->pixelHeight();
+    Quad00c67c10 *quad = layer->quads.append();
+    const float right = x + width;
+    const float bottom = y + height;
+    quad->corners[0].x = x;
+    quad->corners[0].y = y;
+    quad->corners[0].z = right;
+    quad->corners[0].w = y;
+    quad->corners[1].x = right;
+    quad->corners[1].y = bottom;
+    quad->corners[1].z = x;
+    quad->corners[1].w = bottom;
+    quad->uv.x = u0;
+    quad->uv.y = v0;
+    quad->uv.z = u1;
+    quad->uv.w = v1;
+    quad->colour = colour;
+    ++gui->quadCount;
 }

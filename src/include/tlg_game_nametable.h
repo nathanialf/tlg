@@ -187,6 +187,15 @@ template <class E, size_t N> class NameTable /* derived name */
         ++count;
     }
 
+    /* the value of a name set as set() does, a new entry tested (none to
+     * take leaves the table as it is: `test r15, r15` after allocate()'s
+     * construction) and its value made a copy of the one given, where an
+     * entry found has it assigned (FUN_00642070: a plain store and the raise
+     * for the new entry, the exchange for the found one). Defined outside
+     * the class, as insert() is, so a table that names its instantiation
+     * declares it extern and calls it. */
+    template <class V> void setCopy(const Name &name, unsigned hash, V value); /* derived name */
+
     /* a new entry of a name and its hash put at the head of its bucket and
      * counted, its value left to the caller (FUN_00a162b0: the hash and the
      * name stored, the bucket's head read after the name's raise, the count
@@ -316,6 +325,26 @@ template <class T>
 decltype(T::value) *NameTable<E, N>::insert(const Name &name, unsigned hash)
 {
     return &add(name, hash)->value;
+}
+
+template <class E, size_t N>
+template <class V>
+void NameTable<E, N>::setCopy(const Name &name, unsigned hash, V value)
+{
+    for (E *entry = buckets[hash % N]; entry; entry = entry->next)
+        if (entry->hash == hash && entry->name.index == name.index) {
+            entry->value = value;
+            return;
+        }
+    E *entry = allocate();
+    if (!entry)
+        return;
+    entry->hash = hash;
+    entry->name = name;
+    new (&entry->value) decltype(entry->value)(value);
+    entry->next = buckets[hash % N];
+    buckets[hash % N] = entry;
+    ++count;
 }
 
 #endif

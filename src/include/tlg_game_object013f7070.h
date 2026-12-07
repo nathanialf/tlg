@@ -33,8 +33,7 @@ class Object013f7070
 
   private:
     u8 unknown0[0x58];
-    Object016d5528 member58; /* +0x58 */
-    u8 unknown68[0x10];
+    Object016d5528 member58;            /* +0x58: 0x20 bytes, its list from +0x60 */
     Ref00503fb0<Linked013f7070> linked; /* +0x78 */
     u8 unknown80[0x124];
     Name name1a4; /* +0x1a4 */

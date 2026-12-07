@@ -20,11 +20,15 @@ class Object00cbdb30 : public Object016b85e0 /* derived name */
   public:
     virtual ~Object00cbdb30();
 
-  private:
     /* +0x238: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held238;
-    u8 unknown240[0x8];
+     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped); exchanged
+     * by FUN_00cbdeb0 (`lock cmpxchg`). FUN_00cbd9b0 reads it as a component:
+     * flag 1 of its +0x38 set and its node at +0x28 copied from */
+    AtomicRef0045c470<Object016b9108> held238;
+    int unknown240; /* +0x240: cleared by FUN_00cbd9b0 */
+
+  private:
+    u8 unknown244[0x4];
     /* +0x248: an owned block, released by the destructor (`mov rax, [rbx+0x248]; ... cmp ecx, 0xa`) */
     OwnedBlock05943280 block248;
     u8 unknown250[0x10];
@@ -37,5 +41,12 @@ class Object00cbdb30 : public Object016b85e0 /* derived name */
     /* +0x290: an owned block, released by the destructor (`mov rax, [rbx+0x290]; ... cmp ecx, 0xa`) */
     OwnedBlock05943280 block290;
 };
+
+/* derived name: the node's position, rotation and the row at +0x100 taken
+ * from the node of the component the reference holds, each only when it
+ * differs (bit 0 of the flags set then), the rows at +0x150 and +0x160
+ * copied and bit 2 set; nothing when the reference is empty
+ * (FUN_00cbdeb0, FUN_00cbdb10, FUN_00cbd9a0 call it) */
+void FUN_00cbd9b0(Object00cbdb30 *object);
 
 #endif

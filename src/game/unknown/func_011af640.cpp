@@ -54,6 +54,15 @@ void Object016d6468::FUN_014328e0(FadeModel013d4610 *model, int value)
     unknown9c = value;
 }
 
+/* derived name: slot 3 of Object016d64d8, its key function, as
+ * Object016d6468's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d64d8 */
+void Object016d64d8::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
 /* slot 6: the current record's second frame turned from the direction to
  * its third frame toward the direction to the target's position (FUN_01401f60,
  * then the rotation multiplied by it), then its third frame the target and
@@ -90,20 +99,23 @@ Track016d6468::Track016d6468()
     recordsc8.resize(3);
 }
 
-/* derived names: an entry of the array FUN_011b06a0 fills, 0x70 bytes: three
- * frames and a pointer cleared after them */
-struct FrameTriple011b06a0 { /* derived name */
-
-    FrameTriple011b06a0() : unknown60(0) {}
-
-    Frame016c1128 frames[3]; /* +0x0 */
-    void *unknown60;         /* +0x60 */
-};
-
-/* derived name: the array made two entries, the frames built from this
+/* FUN_011b06a0: the array made two entries, the frames built from this
  * file's VECTOR_W; the block is reallocated to exactly two when the capacity
- * differs. Its callers are FUN_01458a70's two calls. */
-void FUN_011b06a0(Array05943280<FrameTriple011b06a0> *entries) /* derived name */
+ * differs. Its two calls (FUN_01458a70's) pass 2, which the link carries into it. */
+template void Array05943280<FrameTriple011b06a0>::resize(unsigned);
+
+/* FUN_01458a70: the part's constructor in line, the fields, every frame set
+ * made three frames long, the two entries again (Track016d6468's form). The
+ * entries' resize, called here and in the part's constructor, is FUN_011b06a0
+ * above: the link carries the count 2 of both calls into it (`cmp dword
+ * [rbx+0xc], 2`, 0xe0 bytes) and keeps it out of line. */
+Track016d64d8::Track016d64d8() : unknown130(0), unknown140(_mm_setzero_ps())
 {
-    entries->resize(2);
+    unknownc0 = 0;
+    unknownc4 = 2;
+    for (unsigned i = 0; i < count; ++i)
+        sets28.at(i).frames.resize(3);
+    unknowne8 = 1;
+    unknowne0 = 2;
+    entriesc8.resize(2);
 }

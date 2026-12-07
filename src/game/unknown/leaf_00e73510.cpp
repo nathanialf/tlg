@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_property00e78f90.h"
+#include "tlg_game_propertytext00d48080.h"
 #include "tlg_hks.h"
 
 /* derived names: the object and the property a dotted path names
@@ -35,17 +36,6 @@ static inline void pushProperty(lua_State *state, Object016b9108 *object,
     FUN_013513b0(property, object, &pusher);
 }
 
-/* derived names: what FUN_013a6f60 reads a property's value from: a text
- * and the property (FUN_00d48080 makes one: it stores the two and cuts a
- * copy of the text at its spaces; not written). 0x18 bytes. */
-struct PropertyText00d48080 {         /* derived name */
-    const char *text;                 /* +0x0 */
-    const Property00e78f90 *property; /* +0x8 */
-    u64 unknown10;                    /* +0x10 */
-};
-
-void FUN_00d48080(PropertyText00d48080 *made, const char *text,
-                  const Property00e78f90 *property); /* derived name */
 void FUN_013a6f60(const Property00e78f90 *property, Object016b9108 *object,
                   PropertyText00d48080 *text, int mode); /* derived name */
 

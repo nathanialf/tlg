@@ -1,48 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_device_thunk.h"
-
-/* derived names: a table of properties: their count at +0x4, the key of
- * each at +0x18, the offset of each from the second on at +0x30 (the first
- * is at offset 0) and their data at +0x40 */
-struct PropertyTable0139e980 { /* derived name */
-    u32 unknown0;
-    u32 count; /* +0x4 */
-    u8 unknown8[0x10];
-    const u32 *keys; /* +0x18 */
-    u8 unknown20[0x10];
-    const int *offsets; /* +0x30 */
-    u8 unknown38[8];
-    u8 *data; /* +0x40 */
-};
-
-/* derived names: a cursor over a property table: the index reached and the
- * table, set by FUN_0139e980 (which also sorts the table's keys once) */
-struct PropertyCursor0139e980 {   /* derived name */
-    unsigned index;               /* +0x0 */
-    PropertyTable0139e980 *table; /* +0x8 */
-
-    bool find(u32 key) /* derived name */
-    {
-        for (unsigned i = index; i < table->count; ++i) {
-            if (table->keys[i] == key) {
-                index = i;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    void set(u32 value) /* derived name */
-    {
-        int offset = 0;
-        if (index)
-            offset = table->offsets[index - 1];
-        *reinterpret_cast<u32 *>(table->data + offset) = value;
-    }
-};
-
-void FUN_0139e980(PropertyCursor0139e980 *cursor, PropertyTable0139e980 *table); /* derived name */
+#include "tlg_game_propertytable0139e980.h"
 
 /* derived names: two property keys (named slots read by FUN_00c11cf0) */
 extern u32 D_594996c;

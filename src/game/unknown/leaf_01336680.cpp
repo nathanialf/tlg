@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object00c20c00.h"
+#include "tlg_game_view01336680.h"
 
 /* derived names: slot 5 of the vtable at 0x16c6418 (its pointer at
  * 0x16c6450), one of the vtables whose slot 0 is the destructor of
@@ -13,58 +13,6 @@
  * and the record. The object itself is not read. */
 class Object013a6a50; /* derived name */
 
-struct View01336680 { /* derived name */
-    u8 unknown0[0x31e30];
-    Object00c20c00 holder31e30; /* +0x31e30: handed by address to FUN_00c20c00 */
-};
-
-struct Record01336680 : Counted00c238c0 { /* derived name */
-    u8 unknownc[0x2c];
-    int unknown38; /* +0x38 */
-};
-
-struct Entry01336680 { /* derived name */
-    u8 unknown0[8];
-    int unknown8; /* +0x8 */
-    u8 unknownc[0x114];
-    Record01336680 *record; /* +0x120 */
-};
-
-struct List01336680 { /* derived name */
-
-    /* the entry at a signed index (`movsxd` under the unsigned counter) */
-    Entry01336680 *at(int index) const /* derived name */
-    {
-        return entries[index];
-    }
-
-    u8 unknown0[0x10];
-    Entry01336680 **entries; /* +0x10 */
-    u32 count;               /* +0x18 */
-};
-
-struct Owner01336680 { /* derived name */
-    u8 unknown0[0x28];
-    View01336680 *view; /* +0x28 */
-    u8 unknown30[0x104];
-    u32 flags; /* +0x134 */
-};
-
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0x90];
-    List01336680 *list90;   /* +0x90 */
-    Owner01336680 *owner98; /* +0x98 */
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x58];
-    View01336680 *views[6]; /* +0x58: how many not traced */
-    u32 current;            /* +0x88 */
-};
-
-extern Object057c9390 *D_57c9390;
-extern Object05938c40 *D_5938c40;
-
 void FUN_01336680(Object013a6a50 *) /* derived name */
 {
     List01336680 *list = D_57c9390->list90;
@@ -73,11 +21,8 @@ void FUN_01336680(Object013a6a50 *) /* derived name */
         if (entry->unknown8 == 0)
             continue;
         Record01336680 *record = entry->record;
-        if (record->unknown38 == 0)
+        if (record->records30.size() == 0)
             continue;
-        Owner01336680 *owner = D_57c9390->owner98;
-        View01336680 *view =
-            (owner->flags & 1) ? D_5938c40->views[D_5938c40->current] : owner->view;
-        FUN_00c20c00(&view->holder31e30, record);
+        FUN_00c20c00(&currentView01336680()->holder31e30, record);
     }
 }

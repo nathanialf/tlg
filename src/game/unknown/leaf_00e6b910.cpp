@@ -16,7 +16,7 @@ struct Rows0134b9f0 { /* derived name */
 };
 
 /* derived name: the rotation of a quaternion as four rows (not written) */
-Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
+void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
 
 /* derived name: a node's position moved by three distances, the node marked
  * changed (bit 0 of its flags) when it moves */
@@ -65,8 +65,8 @@ int FUN_00e6b910(lua_State *state) /* derived name */
         return 0;
     if (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080)) {
         if (local && node->isKindOf(D_5947380)) {
-            const Rows0134b9f0 axes =
-                FUN_0134b9f0(reinterpret_cast<const Float4Data &>(node->rotation));
+            Rows0134b9f0 axes;
+            FUN_0134b9f0(&axes, reinterpret_cast<const Float4Data &>(node->rotation));
             moveBy(node, axes.rows[0].x * x + axes.rows[1].x * y + axes.rows[2].x * z,
                    axes.rows[0].y * x + axes.rows[1].y * y + axes.rows[2].y * z,
                    axes.rows[0].z * x + axes.rows[1].z * y + axes.rows[2].z * z);

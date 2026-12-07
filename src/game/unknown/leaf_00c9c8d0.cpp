@@ -1,15 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_math.h"
-
-/* derived names: the object FUN_00c9c8d0 is called on (by FUN_00301810,
- * FUN_00364a10, FUN_0036ba10, FUN_008380b0 and FUN_00b1fa70, which read the
- * array's count at +0x180 and its vectors before the call); its class is
- * not traced */
-struct Object00c9c8d0 { /* derived name */
-    u8 unknown0[0x178];
-    Array05943280<Float4A> values; /* +0x178 */
-};
+#include "tlg_game_object00c9c8d0.h"
 
 /* derived names: sets the vector at an index, the array made long enough
  * first: the value appended at the end, stored over an element below the

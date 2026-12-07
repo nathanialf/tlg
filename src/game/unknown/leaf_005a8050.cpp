@@ -31,7 +31,7 @@ struct Rows0134b9f0 { /* derived name */
 /* derived names: the product of two rotations (tlg_game_object00774560.h)
  * and a rotation as four rows (func_010ef520.cpp); neither written */
 void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
-Rows0134b9f0 FUN_0134b9f0(const Float4Data &q);
+void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
 
 /* derived names: a joint's pose made whole from its parent's (called by
  * FUN_0054de60 and FUN_00aec5d0): the parent first when it is not done
@@ -56,7 +56,8 @@ void FUN_005a8050(Pose005a8050 *poses, const Skeleton005a8050 *skeleton, int ind
         Float4A product;
         FUN_013439c0(&product, &from.rotation, &pose.rotation);
         pose.rotation = product;
-        Rows0134b9f0 m = FUN_0134b9f0(reinterpret_cast<const Float4Data &>(from.rotation));
+        Rows0134b9f0 m;
+        FUN_0134b9f0(&m, reinterpret_cast<const Float4Data &>(from.rotation));
         const float tx = from.position.x + m.rows[3].x;
         const float ty = from.position.y + m.rows[3].y;
         const float tz = from.position.z + m.rows[3].z;

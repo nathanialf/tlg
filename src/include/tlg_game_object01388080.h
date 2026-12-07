@@ -544,6 +544,9 @@ struct Object05938c40_38 { /* derived name */
 
 /* derived name: the object at +0xf70 of the game object: its string at
  * +0x8 is the directory word FUN_002034c0 puts lower-cased after "game_" */
+struct Trophies00cb5f90; /* derived name: what the game object holds at +0xf68 */
+struct Pool00cb5ce0;     /* tlg_game_module00cb57e0.h */
+
 struct Object05938c40_f70 { /* derived name */
     u8 unknown0[0x8];
     const char *string8; /* +0x8 */
@@ -561,7 +564,10 @@ struct Object05938c40 { /* derived name */
     CommandQueue05938c40 *queue; /* +0xb0 */
     u8 unknownb8[0x18];
     Dispatcher00c644d0 *links; /* +0xd0 */
-    u8 unknownd8[0x20];
+    /* +0xd8: the open script modules, from which FUN_00c1a0c0 takes a
+     * behaviour's module (FUN_00cb58b0; tlg_game_module00cb57e0.h) */
+    Pool00cb5ce0 *modules;
+    u8 unknowne0[0x18];
     Table00ca41c0 *objects; /* +0xf8: the counted objects by name (derived name) */
     u8 unknown100[0x8];
     World05938c40 *world; /* +0x108 */
@@ -575,11 +581,21 @@ struct Object05938c40 { /* derived name */
     Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
     u8 unknownf38[0x20];
     Chunks05938c40 *chunks; /* +0xf58 */
-    u8 unknownf60[0x10];
+    u8 unknownf60[0x8];
+    /* +0xf68: the trophies, handed with a trophy's name to FUN_00cb5f90
+     * (leaf_001b3410.cpp, leaf_00ad11a0.cpp: `mov rdi, [rax+0xf68]`) */
+    Trophies00cb5f90 *trophies;
     Object05938c40_f70 *unknownf70; /* +0xf70 */
     u8 unknownf78[0x8];
     int unknownf80; /* +0xf80: set to 1 by FUN_00afcf70 */
 };
+
+static_assert(offsetof(Object05938c40, modules) == 0xd8 &&
+                  offsetof(Object05938c40, objects) == 0xf8,
+              "Object05938c40::modules");
+static_assert(offsetof(Object05938c40, trophies) == 0xf68 &&
+                  offsetof(Object05938c40, unknownf70) == 0xf70,
+              "Object05938c40::trophies");
 
 extern Object05938c40 *D_5938c40;
 

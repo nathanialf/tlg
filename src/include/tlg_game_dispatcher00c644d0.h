@@ -69,6 +69,19 @@ class Dispatcher00c644d0 /* derived name */
             delete message;
     }
 
+    /* a message the caller made handed on as a copy on the heap, the copy
+     * destroyed when no receiver kept it: the copy's own vptr store is the
+     * only one left even where the call sits in a loop (0xccacfe, the walk
+     * of FUN_00ccabc0), the copy being made, handed on and dropped in a
+     * body of its own before that body is inlined */
+    template <class T> void sendCopy(const T &message) /* derived name */
+    {
+        T *copy = new T(message);
+        FUN_00c644d0(this, copy);
+        if (copy->references == 0 || copy->references == RELEASED)
+            delete copy;
+    }
+
     /* under the lock, the message handed to the receivers of the key's
      * route, the bucket the key's low byte */
     void deliver(u64 key, Object016a7620 *message) /* derived name */

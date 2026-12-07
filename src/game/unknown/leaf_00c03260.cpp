@@ -3,11 +3,8 @@
 
 #include "tlg_device_thunk.h"
 #include "tlg_game_block.h"
+#include "tlg_game_propertytable0139e980.h"
 #include "tlg_game_object016d05f8.h"
-
-struct Member00c03260; /* derived name */
-
-void FUN_00bebb40(Member00c03260 *self); /* derived name: its teardown before the release */
 
 /* derived names: the class whose vtable is at 0x16d05d8
  * (config/vtables.derived.base.txt); its destructor 0x13a2180 (the key
@@ -22,7 +19,7 @@ class Object00c03260 : public Object016d05f8 /* derived name */
     virtual ~Object00c03260();
 
   private:
-    Member00c03260 *unknown28; /* +0x28 */
+    PropertyTable0139e980 *unknown28; /* +0x28 */
 };
 
 /* derived names: a handler whose address the handler tables take (as
@@ -39,7 +36,7 @@ int FUN_00c03260(DeviceOwner583950 *self, void *arg) /* derived name */
 
 Object00c03260::~Object00c03260()
 {
-    if (Member00c03260 *member = unknown28) {
+    if (PropertyTable0139e980 *member = unknown28) {
         FUN_00bebb40(member);
         FUN_00ebf3f0(member);
     }

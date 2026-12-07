@@ -19,8 +19,9 @@ struct Line0029dd30 /* derived name */
         return points.begin()[index];
     }
 
-    void pointAt(Float4A &point, float distance) const;        /* derived name */
-    int directionAt(Float4A &direction, float distance) const; /* derived name */
+    void pointAt(Float4A &point, float distance) const;           /* derived name */
+    int directionAt(Float4A &direction, float distance) const;    /* derived name */
+    void distanceTo(const Float4A &point, float &distance) const; /* derived name */
 };
 
 /* derived name: FUN_0029dd30: the point a distance along the line (kept to
@@ -114,4 +115,37 @@ int Line0029dd30::directionAt(Float4A &direction, float distance) const
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     direction = Float4A(x * scale, y * scale, z * scale, to.w);
     return 1;
+}
+
+/* derived name: FUN_0029deb0: how far along the line its point nearest to
+ * `point` lies (the sum of the segments' lengths up to it); 0 for a line of
+ * fewer than two points or when the first point is the nearest */
+void Line0029dd30::distanceTo(const Float4A &point, float &distance) const
+{
+    unsigned i;
+    const unsigned count = points.size();
+    const float firstX = point.x - vertex(0).x;
+    const float firstY = point.y - vertex(0).y;
+    const float firstZ = point.z - vertex(0).z;
+    distance = 0.0f;
+    if (count < 2)
+        return;
+    float nearestLength = sqrtf(firstX * firstX + firstY * firstY + firstZ * firstZ);
+    unsigned nearest = 0;
+    for (i = 1; i < count; ++i) {
+        const float x = vertex(i).x - point.x;
+        const float y = vertex(i).y - point.y;
+        const float z = vertex(i).z - point.z;
+        const float length = sqrtf(x * x + y * y + z * z);
+        if (nearestLength > length) {
+            nearestLength = length;
+            nearest = i;
+        }
+    }
+    for (i = 1; i < nearest; ++i) {
+        const float x = vertex(i).x - vertex(i - 1).x;
+        const float y = vertex(i).y - vertex(i - 1).y;
+        const float z = vertex(i).z - vertex(i - 1).z;
+        distance += sqrtf(x * x + y * y + z * z);
+    }
 }

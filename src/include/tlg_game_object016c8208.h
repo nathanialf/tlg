@@ -215,11 +215,18 @@ class Object016c8208 : public Object016b9108 /* derived name */
     int unknown108;
     int unknown10c;
     /* +0x110: read once by collectFinished() (0xd6bda1) and once by reapJobs()
-     * (0xd6bff8) before each waits on the semaphore at +0x1b0 */
-    int waits;
-    /* +0x114: the count of the worker threads started, raised atomically */
-    int workers;
-    int stopping; /* +0x118: set to 1 by slot 6 (0xd6a9c2) before the wait for the workers */
+     * (0xd6bff8) before each waits on the semaphore at +0x1b0; volatile: its
+     * own lock-prefixed update in the worker's run (0xd6d244: `lock inc dword
+     * [r12+0x110]`) */
+    volatile int waits;
+    /* +0x114: the count of the worker threads running, read by startWorker()
+     * (0xd003df) and by slot 6's wait (0xd6a9cd, 0xd6aa7e); volatile: its own
+     * lock-prefixed update when a worker ends (0xd6dae9: `lock dec dword
+     * [r12+0x114]`) */
+    volatile int workers;
+    /* +0x118: set to 1 by slot 6 (0xd6a9c2) before the wait for the workers,
+     * read once per pass of the worker's loop (0xd6da44) */
+    int stopping;
     void *unknown120;
     /* +0x128: the count the semaphore at +0x1a8 is signalled for, one by
      * one (0xd6a970), returned by slot 9 (0x13b3a90) */

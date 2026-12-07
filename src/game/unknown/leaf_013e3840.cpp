@@ -75,3 +75,19 @@ void FUN_013e3840(Object013e3840 *self) /* derived name */
     Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
     FUN_013439c0(&product, &inverse, &second);
 }
+
+/* derived names: slot 2 of the vtable at 0x16d4528, FUN_013e3840's sibling
+ * over the second pair of indices */
+// NONMATCHING: 33/47, 186 bytes as the base's (round 1516E): FUN_013e3840's list-ilp order (the third argument's address
+// and w's register)
+void FUN_013e3930(Object013e3840 *self) /* derived name */
+{
+    FUN_013dfda0(self);
+    const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
+    const Rotation013e3840 &target = entries[D_5acef60[1].unknown8].unknown20;
+    const Rotation013e3840 &first = entries[D_5acef60[1].unknown4].unknown20;
+    Rotation013e3840 second = target;
+    Rotation013e3840 product;
+    Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
+    FUN_013439c0(&product, &inverse, &second);
+}

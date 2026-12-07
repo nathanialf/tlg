@@ -33,10 +33,10 @@ class Object016ba058 : public Object01343880 /* derived name */
 
     virtual void FUN_00d15960() {}
 
-  private:
     /* +0x34 to +0x47: the constructor's words (0, 1, 0, 0 from one constant
      * at +0x34, 0 at +0x44; a derived creator sets +0x40 to 3, 0x7a70c1);
-     * no reader traced, so their types are not known */
+     * +0x34 is tested for zero by Object016ba0e8's slots 10 and 11
+     * (FUN_00d1f5a0, FUN_00d1f5d0); the others' readers not traced */
     int unknown34;
     int unknown38;
     int unknown3c;

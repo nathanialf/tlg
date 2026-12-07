@@ -177,8 +177,11 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 // leaf_00c7aac0.cpp and leaf_00b16e40.cpp, FUN_00b16e40 is a 5-byte jump (base 192 bytes) and this body 106/382,
 // 1311 bytes for 1509 (without leaf_00b16e40.cpp it was 382/382). Round 1500D: with leaf_00b16e40.cpp as push's
 // explicit instantiation and leaf_013907f0.cpp calling it, FUN_00b16e40 is equal at 192 and this body is still
-// 106/382, 1311 bytes (push called). Next lead, not compiled: case 3 as addUnique() (in-class, its own append)
-// instead of contains() and push()
+// 106/382, 1311 bytes (push called). Round 1504D: case 3 as addUnique() (its own append, no push call) in the
+// same mini is 64/384, 1517 bytes: the count is then not held in r13 from the entry (sunk into the dispatch,
+// eax), so contains() and push() inlined (382/382 with push's only user) stays the base's source; what makes
+// the base inline push here and keep FUN_00b16e40's calls elsewhere (no last-call bonus: 3.7.1's
+// InlineCost.cpp:1114 gives it to local functions only) is the open question
 void FUN_013ab5f0(Object0134f620 *values, const Ref00503fb0<Object016b9108> &value, int operation,
                   int index)
 {

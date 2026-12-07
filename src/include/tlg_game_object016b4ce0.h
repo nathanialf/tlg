@@ -243,6 +243,11 @@ class Object016b4ce0 /* derived name */
      * argument's number as its count (leaf_00b16110.cpp) */
     friend void FUN_00b16110(Object016b4ce0 *self, lua_State *state);
 
+    /* 0xb15480: Guide_SetGuideNum(size): the guide emptied, room made for
+     * the first argument's number of entries and the arrays at +0x38 made
+     * that many (leaf_00b15480.cpp) */
+    friend void FUN_00b15480(Object016b4ce0 *self, lua_State *state);
+
     /* 0xb16380: the entry the script's string names counted again from its
      * total (leaf_00b16380.cpp) */
     friend void FUN_00b16380(Object016b4ce0 *self, lua_State *state);
@@ -297,15 +302,17 @@ class Object016b4ce0 /* derived name */
     u8 unknown8; /* +0x8: cleared by the constructor */
     u8 unknown9; /* +0x9: cleared by the constructor */
     u8 unknownA[0x6];
-    AtomicRef0045c470<Object016b9108> found10;                          /* +0x10 */
-    Ref00503fb0<Object016b9108> held18;                                 /* +0x18 */
-    Array01343a80<Ref00503fb0<Object016b9108>> entries;                 /* +0x20 */
-    Array01343a80<Array05943280<Ref00503fb0<Object016b9108>>> arrays38; /* +0x38 */
-    Array01343a80<Ref00503fb0<Object016b9108>> array50;                 /* +0x50 */
-    Array01343a80<Ref00503fb0<Object016b9108>> array68;                 /* +0x68 */
-    Array01343a80<Ref00503fb0<Object016b9108>> array80;                 /* +0x80 */
-    AtomicRef0045c470<Object016b9108> held98;                           /* +0x98 */
-    Array01343a80<RecordA0016b4ce0> recordsA0;                          /* +0xa0 */
+    AtomicRef0045c470<Object016b9108> found10;          /* +0x10 */
+    Ref00503fb0<Object016b9108> held18;                 /* +0x18 */
+    Array01343a80<Ref00503fb0<Object016b9108>> entries; /* +0x20 */
+    /* +0x38: arrays with their own lock, each made free when Guide_SetGuideNum
+     * builds them (`mov dword [r14+r12*8+0x14], 0` at 0xb1561d) */
+    Array01343a80<Array01343a80<Ref00503fb0<Object016b9108>>> arrays38;
+    Array01343a80<Ref00503fb0<Object016b9108>> array50; /* +0x50 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array68; /* +0x68 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array80; /* +0x80 */
+    AtomicRef0045c470<Object016b9108> held98;           /* +0x98 */
+    Array01343a80<RecordA0016b4ce0> recordsA0;          /* +0xa0 */
     FadeNames016b4ce0 fadeB8; /* +0xb8: value-initialised (zeroed whole, then its arrays built) */
     bool holdingF0;           /* +0xf0: the changes are held in the array at +0xf8 */
     u8 unknownF1[0x7];

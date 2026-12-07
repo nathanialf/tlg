@@ -7,12 +7,12 @@
  * arguments; slot 5 of the vtable at 0x16d3488 (its pointer at 0x16d34c0; no
  * constructor stores it). The first two arguments are not read; the types
  * beyond the widths are not traced. */
-struct Object013cc260;        /* derived name */
-struct Member05a8dbc0_268_38; /* derived name */
+struct Object013cc260; /* derived name */
+struct hknpWorld;
 
 struct Member05a8dbc0_268 { /* derived name */
     u8 unknown0[0x38];
-    Member05a8dbc0_268_38 *unknown38;
+    hknpWorld *unknown38; /* +0x38: as Record00eb2af0's world */
 };
 
 struct Object05a8dbc0 { /* derived name */
@@ -22,7 +22,7 @@ struct Object05a8dbc0 { /* derived name */
 
 extern Object05a8dbc0 *D_5a8dbc0;
 
-int FUN_00eadcb0(Member05a8dbc0_268_38 *member, int first, int second); /* derived name */
+int FUN_00eadcb0(hknpWorld *world, int first, int second); /* derived name */
 
 bool FUN_013cc260(Object013cc260 *, void *, int first, int second) /* derived name */
 {

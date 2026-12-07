@@ -2,36 +2,9 @@
 #include <algorithm>
 
 #include "tlg_game_object003319f0.h"
+#include "tlg_game_record002db4b0.h"
 #include "tlg_game_record057cb848.h"
-
-/* derived names: a point of a path (FUN_002d6fc0 reads its position at +0x0
- * and a second vector at +0x10) and a point of what it makes of one (0x50
- * bytes, 16-byte aligned); neither is traced further here */
-struct PathPoint002d6fc0 /* derived name */
-{
-    Float4A position;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-};
-
-struct Waypoint002d6fc0 /* derived name */
-{
-    Float4A position;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    u64 unknown40;     /* +0x40 */
-    int unknown48;     /* +0x48 */
-};
-
-/* derived names: the set of numbered names at +0x100 of the owner: a mask of
- * the numbers in use at +0x18 and the name they are made from at +0x20;
- * FUN_00370c20 takes the first free number and gives back its name */
-struct Slots00370c20 /* derived name */
-{
-    u8 unknown0[0x18];
-    u64 used;  /* +0x18 */
-    Name base; /* +0x20 */
-};
+#include "tlg_game_slots00370c20.h"
 
 struct Owner00370e40 /* derived name */
 {
@@ -46,12 +19,11 @@ struct Made002d8aa0 /* derived name */
     u8 flags; /* +0x289 */
 };
 
-Name *FUN_00370c20(Slots00370c20 *slots); /* derived name (0x21e bytes, not written) */
-void FUN_002d6fc0(const Array05943280<PathPoint002d6fc0> *path,
-                  Array05943280<Waypoint002d6fc0> *points, int start); /* derived name */
+void FUN_002d6fc0(const Array05943280<Float4A> *path, Array05943280<Record002db4b0> *points,
+                  int start); /* derived name (leaf_002d6fc0.cpp) */
 Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object003319f0 *object,
-                           Array05943280<Waypoint002d6fc0> *forward,
-                           Array05943280<Waypoint002d6fc0> *backward, int mode); /* derived name */
+                           Array05943280<Record002db4b0> *forward,
+                           Array05943280<Record002db4b0> *backward, int mode); /* derived name */
 
 /* derived names: takes a numbered name from the owner's set (0 when none
  * is free); when that name has a string and the object a node holding a
@@ -69,9 +41,9 @@ Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object003319f0 *o
 // so nothing in the minimum's own block proves the start's address loadable; and the registers from the
 // entry on (forwardPath in a stack slot here, the object in r13 for r12). Next: the minimum's block.
 int FUN_00370e40(Owner00370e40 *self, Object003319f0 *object,
-                 const Array05943280<PathPoint002d6fc0> *forwardPath,
-                 const Array05943280<PathPoint002d6fc0> *backwardPath, Name *out, int mode,
-                 const Name &kind, int mark) /* derived name */
+                 const Array05943280<Float4A> *forwardPath,
+                 const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
+                 int mark) /* derived name */
 {
     Name *name = FUN_00370c20(&self->slots);
     if (!name)
@@ -84,13 +56,13 @@ int FUN_00370e40(Owner00370e40 *self, Object003319f0 *object,
             static_cast<Record057cb848 *>(FUN_00c57870(object->unknown28, D_57cb848, 0));
         if (record) {
             Entry057cb848 *entry = record->entry(Name(Name::intern(wanted)));
-            Array05943280<Waypoint002d6fc0> forward;
+            Array05943280<Record002db4b0> forward;
             int last = forwardPath->size() - 1;
             int start = 0;
             if (entry->start >= 0)
                 start = std::min(last, entry->start);
             FUN_002d6fc0(forwardPath, &forward, start);
-            Array05943280<Waypoint002d6fc0> backward;
+            Array05943280<Record002db4b0> backward;
             FUN_002d6fc0(backwardPath, &backward, start);
             made = FUN_002d8aa0(string, wanted, object, &forward, &backward, mode);
         }

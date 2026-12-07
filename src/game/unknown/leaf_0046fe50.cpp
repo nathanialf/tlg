@@ -40,14 +40,14 @@ struct Counts0046fe50 { /* derived name */
     int pulseDefeats; /* +0xb8, derived name */
 };
 
-struct Member057c9390_108 { /* derived name */
+struct TreasureHolder057c9390 { /* derived name */
     u8 unknown0[0x30];
     Counts0046fe50 *counts; /* +0x30, derived name */
 };
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108; /* +0x108 */
+    TreasureHolder057c9390 *unknown108; /* +0x108 */
 };
 
 struct Thresholds00a285e0 { /* derived name */
@@ -71,7 +71,7 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 Thresholds00a285e0 *FUN_00a285e0();                                         /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name);              /* derived name */
 void FUN_00a1cd10(const char *name, int progress);                          /* derived name */
-void FUN_00a26130(Member057c9390_108 *member);                              /* derived name */
+void FUN_00a26130(TreasureHolder057c9390 *member);                          /* derived name */
 
 int FUN_0046fe50(lua_State *state) /* derived name */
 {

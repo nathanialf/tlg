@@ -53,8 +53,10 @@ class Object016be130 : public Object016b85e0 /* derived name */
      * bit 2 */
     void stop(int immediately); /* derived name */
 
-  private:
-    u8 unknown238[0x70];
+    /* +0x238: the next of a chain of them, the first held at +0x28 of the
+     * record at +0xf0 of the game (FUN_00ccabc0's walk: `mov rbx, [rbx+0x238]`) */
+    Object016be130 *next; /* derived name */
+    u8 unknown240[0x68];
     Array05943280<Ref00503fb0<Object016b9108>> objects2a8; /* +0x2a8 */
     Array05943280<Ref00503fb0<Object016b9108>> objects2c0; /* +0x2c0 */
     OwnedBlock05943280 block2d8;                           /* +0x2d8 */
@@ -69,5 +71,20 @@ class Object016be130 : public Object016b85e0 /* derived name */
     u8 unknown328[0x4];
     u32 state32c; /* +0x32c */
 };
+
+static_assert(__builtin_offsetof(Object016be130, next) == 0x238, "Object016be130::next");
+static_assert(__builtin_offsetof(Object016be130, objects2a8) == 0x2a8,
+              "Object016be130::objects2a8");
+
+/* derived names: the record the game's +0xf0 holds at +0x0
+ * (leaf_00ccabc0.cpp) */
+struct Member05938c40_f0_0;
+
+/* the chain from `first` stepped while the time is not zero: each node
+ * whose state has bit 1, whose own flags bit 0 and whose reference at
+ * +0x308 is held exactly when `held` is, and whose target FUN_00e88da0
+ * accepts, posted and stopped (leaf_00ccabc0.cpp) */
+void FUN_00ccabc0(Member05938c40_f0_0 *record, Object016be130 *first, int held,
+                  float time); /* derived name */
 
 #endif

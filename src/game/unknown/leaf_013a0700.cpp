@@ -51,9 +51,54 @@ class ReadScope01331c10 /* derived name */
     ReadLock01331c10 *lock;
 };
 
-/* derived name: the value between a key and the next at a time */
+/* derived names: the value between a key and the next at a time: a cubic
+ * Hermite blend of the two values and the tangents between them (kind 2:
+ * the key's outgoing tangent, the next one's incoming, whose w the result
+ * keeps), a straight blend of the values (kind 1: the key's w kept), or the
+ * key's value as it is */
+// NONMATCHING: 433 bytes for 429 (round 1521E, 4 compiles): the arms' order (the straight blend written
+// first, cookbook 15100), the value's index read before the test and every product and sum of the Hermite
+// arm are the base's. Left: the schedule of the Hermite arm's loads (the base reads the values' and
+// tangents' blocks and the next value's index before the next key's time, and each tangent's index at its
+// first product; here the times first and the indices together) and with it the registers, and the z and w
+// stores the base shares between the two blends (tail-merged).
 void FUN_013a0850(Float4 *out, const Track013a0700 *track, const Key013a0700 *key,
-                  const Key013a0700 *next, float t);
+                  const Key013a0700 *next, float t) /* derived name */
+{
+    const unsigned from = key->value;
+    const unsigned kind = key->kind;
+    if (kind == 1) {
+        const float s = (t - key->time) / (next->time - key->time);
+        const Float4 &p0 = track->values[from];
+        const Float4 &p1 = track->values[next->value];
+        out->x = (p1.x - p0.x) * s + p0.x;
+        out->y = (p1.y - p0.y) * s + p0.y;
+        out->z = (p1.z - p0.z) * s + p0.z;
+        out->w = p0.w;
+    } else if (kind == 2) {
+        const Float4 *values = track->values;
+        const Float4 *tangents = track->tangents;
+        const Float4 &p0 = values[from];
+        const Float4 &p1 = values[next->value];
+        const float dt = t - key->time;
+        const float inverse = 1.0f / (next->time - key->time);
+        const float s = dt * inverse;
+        const float s2 = s * s;
+        const float a = s2 - s;
+        const float h01 = (dt * (2.0f * inverse) - s2 - a) * s;
+        const float h10 = (a - s) * s + s;
+        const float h11 = a * s;
+        const float h00 = 1.0f - h01;
+        const Float4 &t0 = tangents[key->tangentOut];
+        const Float4 &t1 = tangents[next->tangentIn];
+        out->x = (h10 * t0.x + h01 * p1.x) + (h00 * p0.x + h11 * t1.x);
+        out->y = (h10 * t0.y + h01 * p1.y) + (h00 * p0.y + h11 * t1.y);
+        out->z = (h10 * t0.z + h01 * p1.z) + (h00 * p0.z + h11 * t1.z);
+        out->w = t1.w;
+    } else {
+        *out = track->values[from];
+    }
+}
 
 /* derived names: the track's value at a time: the identity (w 1) when it
  * holds none; by frame when it has no keys (the length set from the frame

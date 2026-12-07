@@ -79,9 +79,7 @@ struct Generator05a8e170 { /* derived name */
  * a pan at its front takes and the one at its back (FUN_00f0c470) */
 struct Output05a8e170 {     /* derived name */
     Speakers00f0cdd0 front; /* +0x0 */
-    u8 unknowna4[0x14];
-    Speakers00f0cdd0 back; /* +0xb8 */
-    u8 unknown15c[0x14];
+    Speakers00f0cdd0 back;  /* +0xb8 */
 };
 
 /* derived names: the 0x1858-byte record the pointer at 0x5a8e170 holds,

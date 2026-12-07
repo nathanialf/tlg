@@ -3,6 +3,7 @@
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
+#include "tlg_game_object016d5528.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016c0f78.h"
 #include "tlg_game_rotation.h"
@@ -265,4 +266,21 @@ Object013f9340 *FUN_013f7910(Array05943280<Object013f9340 *> *list) /* derived n
     Object013f9340 *entry = new Object013f9340;
     *list->append() = entry;
     return entry;
+}
+
+/* derived names: every entry of the list deleted and its slot cleared, then
+ * the list emptied and its block given back. Each entry is destroyed and
+ * its memory given back apart: the qualified destructor call is direct, the
+ * complete destructor in line (0x13f72d5 to 0x13f72fe, FUN_013f9340's
+ * bytes), then operator delete, not slot 1 */
+void Object016d5528::FUN_013f7290()
+{
+    for (unsigned i = 0; i < entries.size(); ++i) {
+        if (Object013f9340 *entry = entries.at(i)) {
+            entry->Object013f9340::~Object013f9340();
+            operator delete(entry);
+        }
+        entries.at(i) = 0;
+    }
+    entries.clear();
 }

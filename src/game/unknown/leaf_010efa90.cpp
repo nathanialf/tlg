@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_quaternion.h"
 
 /* derived names: a 32-byte pose, a position then a rotation (FUN_013e7a70
  * copies one whole and rotates by its second half) */
@@ -76,8 +77,41 @@ struct Chain010efa90 { /* derived name */
     Segments01431450 segments; /* +0x1a8 */
 };
 
-/* derived name: poses the chain from a root, from the given segment on */
-void FUN_013e7a70(Chain010efa90 *chain, const Pose010efa90 *root, int first);
+/* derived names: a point turned in place by a rotation (leaf_0134b990.cpp)
+ * and a rotation multiplied on the right by another in place
+ * (leaf_00616e70.cpp) */
+Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point); /* derived name */
+void FUN_00616e70(Quaternion *q, const Quaternion *r);         /* derived name */
+
+/* derived name: a local pose placed under its parent: the local position
+ * turned by the parent's rotation and added to the parent's position, the
+ * rotations multiplied */
+static inline Pose010efa90 place(Pose010efa90 parent, const Pose010efa90 &local) /* derived name */
+{
+    Pose010efa90 placed = parent;
+    Float4A offset = local.position;
+    FUN_0134b990(reinterpret_cast<const Float4 *>(&placed.rotation), &offset);
+    placed.position.x = parent.position.x + offset.x;
+    placed.position.y = parent.position.y + offset.y;
+    placed.position.z = parent.position.z + offset.z;
+    FUN_00616e70(reinterpret_cast<Quaternion *>(&placed.rotation),
+                 reinterpret_cast<const Quaternion *>(&local.rotation));
+    return placed;
+}
+
+/* derived names: poses the chain from a root: each segment's pose (the
+ * given pose of its list) placed under the one before it, the first under
+ * the root, into the poses at +0x40 */
+// NONMATCHING: 686 bytes for 638, 11/147 single-unit (round 1521E, 2 compiles): the base copies the parent
+// whole (one ymm load, stored to the placed pose and spilled; the position's lanes then extracted from it) and
+// writes each pose out lane by lane (four qword loads, eight dword stores); here the parent is copied lane by
+// lane and the pose written out whole. Both locals as trivially assigned copies made the parent scalar (8/147).
+void FUN_013e7a70(Chain010efa90 *chain, const Pose010efa90 *root, int pose) /* derived name */
+{
+    chain->restPoses[0] = place(*root, chain->lists[0].first[pose]);
+    for (int i = 1; i < chain->count; ++i)
+        chain->restPoses[i] = place(chain->restPoses[i - 1], chain->lists[i].first[pose]);
+}
 
 /* derived names: measures the chain: every segment's length, the chain posed
  * from its root, then each of the first seven lengths over its rest length

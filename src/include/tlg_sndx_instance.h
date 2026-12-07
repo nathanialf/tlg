@@ -19,6 +19,8 @@ struct Scope00f0ab60 { /* derived name */
  * each (FUN_00ed88e0's `imul 0x568`; "instance" from its message
  * "sceSndxInstance%s() unknown handle (%d)" at 0x15c2dc6, in
  * sndx_instance.c by the file name at 0x15c2def) */
+struct InstanceLink05a8e008; /* derived name; below */
+
 struct SndxInstance05a8e008 { /* derived name */
     u32 handle;               /* +0x0: the handle it is found by */
     u8 unknown4[0x8];
@@ -26,23 +28,31 @@ struct SndxInstance05a8e008 { /* derived name */
      * a place while the count is not negative; sndxInstanceRelease gives it
      * back) */
     s32 users;
-    u8 unknown10[0x1c];
+    u8 unknown10[0x8];
+    InstanceLink05a8e008 *next; /* +0x18: the block's next instance (FUN_00ed8280) */
+    u8 unknown20[0xc];
     s32 state; /* +0x2c: 3 where FUN_00ed6610 hands its value down */
     s32 unknown30;
-    u8 unknown34[0x4];
+    s32 unknown34;          /* +0x34: what FUN_00ed8280's filter compares with its +0x4 */
     Object00efb0a0 *object; /* +0x38: its resource's object (FUN_00ed7b50) */
-    /* +0x40: where its setting's data (FUN_00ed8a80) lies in the resource,
-     * counted from the object's base; +0x48 the same for a record of kind 9 */
+    /* +0x40: an offset from the object's base: its name (0: no name;
+     * FUN_00ed8280), where its setting's data lies in the resource
+     * (FUN_00ed8a80); +0x48 the same for a record of kind 9 */
     s64 unknown40;
     s64 unknown48;
-    u8 unknown50[0x81];
-    u8 unknownD1; /* +0xd1: bit 0x10 from bit 3 of the setting's flags */
-    u8 unknownD2[0xe];
+    u8 unknown50[0x80];
+    /* +0xd0: flags; bit 15 tested by FUN_00ed8280's filter (narrowed to
+     * `test byte ptr [r15+0xd1], 0x80`: a byte's bit 7 would be a sign test);
+     * bit 12 set from bit 3 of the setting's flags (FUN_00ed8a80) */
+    u32 unknownD0;
+    u8 unknownD4[0xc];
     List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
     u8 unknownE8[0x8];
     u16 unknownF0;
     u8 unknownF2;
-    u8 unknownF3; /* +0xf3: the setting's byte at +0x4 */
+    /* +0xf3: the setting's byte at +0x4; what FUN_00ed8280's filter compares
+     * with its +0x14 */
+    u8 unknownF3;
     u8 unknownF4[0x2];
     u8 unknownF6;
     u8 unknownF7;
@@ -51,7 +61,9 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknownFA; /* +0xfa: set by bit 2 */
     u8 unknownFB;
     u8 unknownFC; /* +0xfc: set by bit 4 */
-    u8 unknownFD[0xf];
+    u8 unknownFD[0x3];
+    s32 unknown100; /* +0x100: what FUN_00ed8280's filter compares with its +0x18 */
+    u8 unknown104[0x8];
     s32 lock10c; /* +0x10c: taken by sndxSpinLock around +0x428 */
     /* +0x110: its parameters (FUN_00ed8a80 sets them by FUN_00edb7d0);
      * FUN_00ed88e0 refuses an instance whose byte at their +0x28 has bit 0x40 */
@@ -88,9 +100,25 @@ struct SndxInstance05a8e008 { /* derived name */
 static_assert(offsetof(SndxInstance05a8e008, parameters) == 0x110, "parameters");
 static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the parameters");
 static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
+static_assert(offsetof(SndxInstance05a8e008, next) == 0x18, "the next instance");
+static_assert(offsetof(SndxInstance05a8e008, unknown40) == 0x40, "the name");
+static_assert(offsetof(SndxInstance05a8e008, unknownD0) == 0xd0, "the filter's bit 15");
+static_assert(offsetof(SndxInstance05a8e008, unknownF3) == 0xf3, "the filter's +0x14");
+static_assert(offsetof(SndxInstance05a8e008, unknown100) == 0x100, "the filter's +0x18");
+static_assert(offsetof(SndxInstance05a8e008, lock10c) == 0x10c, "the spin lock");
+
+/* derived names: a place in the block's chain of instances: the instance at
+ * +0x10 (the block's first at its +0x10, each instance's next at its +0x18) */
+struct InstanceLink05a8e008 { /* derived name */
+    u8 unknown0[0x10];
+    SndxInstance05a8e008 *instance; /* +0x10 */
+};
 
 struct Block05a8e008 { /* derived name */
-    u8 unknown0[0x38];
+    s32 readers;       /* +0x0: sndxReadLock's around the chain of instances (FUN_00ed8280) */
+    u8 unknown4[0xc];
+    InstanceLink05a8e008 *first; /* +0x10 */
+    u8 unknown18[0x20];
     SndxInstance05a8e008 *instances; /* +0x38 */
     u32 instanceCount; /* +0x40: derived name; FUN_00ed52a0 sizes its list of instances by it */
     u32 firstIndex;    /* +0x44: the index of instances[0] */
@@ -111,21 +139,28 @@ extern Block05a8e008 *D_5a8e008;
  * function's name for its message */
 int FUN_00ed88e0(u32 handle, bool unknown1, const char *caller, SndxInstance05a8e008 **instance);
 
-/* derived names: what FUN_00ed8280 selects instances by: flags at +0x0 (bit
- * 4 tested at 0xed8387), a pointer at +0x8 read when it is set; 32 bytes
+/* derived names: what FUN_00ed8280 selects instances by: flags at +0x0
+ * (bit 0 every instance; bit 2 a name pattern at +0x8, matched by
+ * FUN_00ed1fc0; bit 1 the instance's +0x34 equal to +0x4; bit 3 a category
+ * in common with +0x10; bit 31 the instance's bit 7 at +0xd1; bit 4 its
+ * +0x34, +0xf3 and +0x100 equal to +0x4, +0x14 and +0x18); 32 bytes
  * (FUN_00ed52a0's frame holds one, at rbp-0x40 below the guard at rbp-0x20,
  * with only the flags stored) */
 struct Filter00ed8280 { /* derived name */
     u32 flags;
-    void *unknown8;
-    u8 unknown10[0x10];
+    s32 unknown4;
+    const char *pattern; /* +0x8 */
+    u32 categories;      /* +0x10 */
+    s32 unknown14;
+    s32 unknown18;
+    u8 unknown1c[0x4];
 };
 
 /* derived names: lists up to `capacity` instances that pass the filter into
  * `instances` and returns how many (0xed8280); FUN_00ed8520 acts on one
  * instance, its flag argument tested first. Not traced further. */
 u32 FUN_00ed8280(SndxInstance05a8e008 **instances, u32 capacity, Filter00ed8280 *filter,
-                 int unknown3);
+                 bool skipHeld);
 void FUN_00ed8520(SndxInstance05a8e008 *instance, bool unknown1);
 
 /* one user more of `instance`, false when it is let go (the count

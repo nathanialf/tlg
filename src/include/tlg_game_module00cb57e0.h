@@ -57,6 +57,11 @@ struct Pool00cb5ce0 {                            /* derived name */
     Array05943280<ModuleHandle00cb57e0 *> freed; /* +0x30 */
 };
 
+/* derived names: the open module of the name taken from the pool, or
+ * opened (FUN_00cb57e0) and entered in it; the int is 1 at FUN_00c1a0c0's
+ * call and not traced */
+ModuleHandle00cb57e0 *FUN_00cb58b0(Pool00cb5ce0 *pool, const char *name, int unknown);
+
 /* derived name: a module opened by FUN_00cb57e0 closed: its function named
  * "ModuleRelease" called when it has one, then the handle deleted
  * (inlined four times in 0xcff810) */

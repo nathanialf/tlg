@@ -1,17 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a9a38.h"
 #include "tlg_math.h"
 
-/* derived names: a 48-byte entry, an int, a Name at +0x4 and two 16-byte
- * aligned points; only the Name has a destructor. FUN_004303d0 empties the
- * array at +0x1820 of its object through it (a tail call at its end) */
-struct Entry004620a0 { /* derived name */
-    int unknown0;      /* +0x0 */
-    Name name;         /* +0x4 */
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-};
+/* the entries of the array at +0x1820 of Object016a9a38 (its header):
+ * FUN_004303d0 (Object016a9a38::clearTargets) empties the array through
+ * this body (a tail call at its end) */
 
 // NONMATCHING: register assignment only: the base holds the block in rdx and the entry's
 // Name index in rcx inside the loop, the build the other way round (same instructions and
@@ -24,12 +19,12 @@ struct Entry004620a0 { /* derived name */
  * Name released (the array and the count read again at each one), the
  * count cleared, then a capacity that is not zero cleared and the block
  * reallocated to no bytes */
-template void Array05943280<Entry004620a0>::clear();
+template void Array05943280<Entry016a9a38_1820>::clear();
 
 /* derived names: the object FUN_0072e720 fills, its entries at +0x1820 */
 struct Owner0045f700 { /* derived name */
     u8 unknown0[0x1820];
-    Array05943280<Entry004620a0> entries; /* +0x1820 */
+    Array05943280<Entry016a9a38_1820> entries; /* +0x1820 */
 };
 
 // NONMATCHING: 35/139, 508 bytes vs 487 (round 1274C): the append is pushOwned(), its growth looking
@@ -41,9 +36,9 @@ struct Owner0045f700 { /* derived name */
 void FUN_0045f700(Owner0045f700 *owner, int kind, const Name &name, const Float4A &a,
                   const Float4A &b)
 {
-    Entry004620a0 entry;
+    Entry016a9a38_1820 entry;
     entry.unknown0 = kind;
-    entry.name = name;
+    entry.name4 = name;
     entry.unknown10 = a;
     entry.unknown20 = b;
     owner->entries.pushOwned(entry);

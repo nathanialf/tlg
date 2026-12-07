@@ -5,9 +5,12 @@
  * the name "_tasks" (its temporary released before the vtable's store), the
  * members in their order, then the flag 8 at +0x100 set (0xd693ab: `or byte
  * [rbx+0x100], 8`, after the members' stores) */
-// NONMATCHING: the clear of +0xe8 on: the base ends the range at +0x110 (ymm at +0xe8, qword at +0x108,
-// 0xd6924a and 0xd69256, then dwords at +0x110, +0x114, +0x118 in place); here it runs to +0x11b as two
-// overlapping ymm stores at +0xe8 and +0xfc after +0x128, module probe 92/146; what ends it at +0x110 is not found
+// NONMATCHING: not shown equal: the clear of +0xe8 ends at +0x110 as the base's (+0x110 and +0x114 volatile,
+// each from its lock-prefixed update; +0x118 plain, round 1518D: ymm at +0xe8, qword at +0x108, then the dwords
+// in place, every store from the vptr to +0x1b8 as the base in a mini with leaf_0139e0d0.cpp); the mini differs
+// only before and around them:
+// the name's temporary reloaded from its slot where the base keeps it in r14, and the thread's heap read through
+// __tls_get_addr (the mini's form; the module's is initial-exec); the whole module not measured this round
 Object016c8208::Object016c8208()
     : Object016b9108(Name("_tasks")), unknowne8(), flags(0), unknown101(), unknown104(0),
       unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0), unknown120(0), signals(0),

@@ -20,7 +20,14 @@ struct Speaker00f0cdd0 { /* derived name */
 struct Speakers00f0cdd0 {         /* derived name */
     Speaker00f0cdd0 speakers[20]; /* +0x0: in the order of their angles */
     u32 count;                    /* +0xa0 */
+    /* +0xa4: each of the eight channels' angle (0x2000 a turn), added to a
+     * sound's own by FUN_00f0c9f0 (0xf0cb95: `movsx eax, word [rdi+rdx*2+0xa4]`) */
+    s16 offsets[8];
+    u8 unknownb4[0x4];
 };
+
+/* 0xb8 bytes: an output holds two at +0x0 and +0xb8 (tlg_sndx_record05a8e170.h) */
+static_assert(sizeof(Speakers00f0cdd0) == 0xb8, "a layout is 0xb8 bytes");
 
 /* the first quarter of a sine: 256 steps and its end */
 extern const float D_1522a70[];

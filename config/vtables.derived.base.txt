@@ -914,7 +914,7 @@ _ZTV14Object016ba788 0x16ba788 Object016ba788 derived ctor FUN_00d52160 # stored
 _ZTV14Object016ba7c0 0x16ba7c0 Object016ba7c0 derived ctor FUN_00d56c70 # stored by FUN_00d56c70 FUN_00d56d80
 _ZTV14Object016ba7f8 0x16ba7f8 Object016ba7f8 derived ctor FUN_00d5bd60 # stored by FUN_00d5bd60 FUN_00d5c340
 _ZTV14Object016ba888 0x16ba888 Object016ba888 derived ctor FUN_00d5f430 # stored by FUN_00d5f430 FUN_00d5f5c0 FUN_00d5f690
-_ZTV14Object016ba8e0 0x16ba8e0 Object016ba8e0 derived ctor FUN_00d5f7d0 # stored by FUN_00d5f7d0 FUN_013b9d70
+_ZTV14Object016ba8e0 0x16ba8e0 Object016ba8e0 derived ctor _ZN14Object016ba8e0C2Ev # stored by FUN_00d5f7d0 (0xd5f7d0) FUN_013b9d70
 _ZTV14Object016baba8 0x16baba8 Object016baba8 derived ctor FUN_00d7dd00 # stored by FUN_00d7dd00 FUN_00d7e240
 _ZTV14Object016bac50 0x16bac50 Object016bac50 derived ctor FUN_00d81800 # stored by FUN_00d81800 FUN_00d81bf0
 _ZTV14Object016bad40 0x16bad40 Object016bad40 derived ctor FUN_00d85060 # stored by FUN_00d85060 FUN_013bbb30 FUN_013bbc00

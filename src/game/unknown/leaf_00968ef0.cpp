@@ -1,73 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_object016b9108.h"
-#include "tlg_types.h"
-
-/* derived names: slots 27 and 28 of the vtable at 0x16b1208 (its pointers
- * at 0x16b12f0 and 0x16b12f8), Object016b1208's (leaf_00967d40.cpp), written
- * over the fields they read: each 0x100-byte entry of the array at +0x50
- * (its count at +0x58 read again after each entry) holds an array of
- * objects at +0x48, each with a polymorphic second base at +0x10 (its slot 1 told
- * by slot 27, its slot 2 by slot 28 with the argument), the count read once
- * per entry; slot 27 then tells the entry's object at +0x40 (its slot 11).
- * What the calls mean is not traced. */
-class Part00968ef0 /* derived name */
-{
-  public:
-    virtual void slot0();          /* derived name; not traced */
-    virtual void slot1();          /* derived name; not traced */
-    virtual void slot2(int value); /* derived name; not traced */
-};
-
-/* derived names: the object's first base, polymorphic, 0x10 bytes */
-class Head00968ef0 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-
-  private:
-    u8 unknown8[0x8];
-};
-
-/* derived names: an object of an entry's array, its part the second base */
-class Item00968ef0 : public Head00968ef0, public Part00968ef0 /* derived name */
-{
-};
-
-class Target00968ef0 /* derived name */
-{
-  public:
-    virtual void slot0();  /* derived name; not traced */
-    virtual void slot1();  /* derived name; not traced */
-    virtual void slot2();  /* derived name; not traced */
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-};
-
-struct Entry00968ef0 { /* derived name */
-    u8 unknown0[0x40];
-    Target00968ef0 *target;              /* +0x40 */
-    Array05943280<Item00968ef0 *> items; /* +0x48 */
-    u8 unknown60[0x84];
-    u8 flagse4; /* +0xe4: bit 0 has slot 19 hand the entry to FUN_0092d7e0 */
-    u8 unknowne5[0x1b];
-};
-
-/* derived names: the object at +0x28, of the root class: an int at +0x4c8
- * cleared by slot 19 */
-class Node00968ef0 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4a4];
-    int unknown4c8; /* +0x4c8 */
-};
+#include "tlg_game_entry00968ef0.h"
 
 struct Object00968ef0 { /* derived name */
     u8 unknown0[0x28];
@@ -100,9 +32,6 @@ void FUN_00968f90(Object00968ef0 *self, int value) /* derived name */
 }
 
 extern const Type00503fb0 *D_58208d8; /* derived name: the node's type */
-
-void FUN_0092d7e0(Entry00968ef0 *entry, Node00968ef0 *node,
-                  float value); /* derived name: not traced */
 
 /* derived names: slot 19 (its pointer at 0x16b12b0): when the node at +0x28
  * is of the type D_58208d8 points to, its int at +0x4c8 is cleared and,

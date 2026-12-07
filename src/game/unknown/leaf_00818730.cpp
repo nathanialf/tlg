@@ -5,11 +5,6 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object016ae740.h"
 
-/* derived name: the record of the class's type, left for Object016b9108's
- * constructor (`mov rax, [0x581b3d0]; mov [0x59458a8], rax` before the
- * constructor's call) */
-extern Type059458a8 *D_581b3d0;
-
 /* derived name: the creator of Object016ae740, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x70 bytes
  * are allocated, the creation lock taken, the type's record left for

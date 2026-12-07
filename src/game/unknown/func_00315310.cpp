@@ -104,7 +104,45 @@ struct Rows00315840 { /* derived name */
     Vec4 rows[4];
 };
 
-Rows00315840 FUN_0134b9f0(const Float4Data &q); /* derived name */
+/* derived name: the rotation of a quaternion as four rows written to
+ * `rows` (no return value: the base leaves rax alone), the quaternion's
+ * squared length divided out, the last row this file's VECTOR_W (its
+ * out-of-line copy reads this unit's copy at 0x57cd070) */
+// NONMATCHING: 292 bytes for 296 (round 1516E, 2 compiles): every operation and its operands'
+// order the base's; the schedule: the base forms w*z and w*x after the division and loads 1.0
+// before the squares (x in xmm6 there); with the products written inline in the rows (301 bytes)
+// w*z, x*z and w*y came first and x*y, y*z, w*x after the stores began
+void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived name */
+{
+    const float x = q.x;
+    const float y = q.y;
+    const float z = q.z;
+    const float w = q.w;
+    const float xx = x * x;
+    const float yy = y * y;
+    const float zz = z * z;
+    const float ww = w * w;
+    const float xy = x * y;
+    const float xz = x * z;
+    const float yz = y * z;
+    const float wx = w * x;
+    const float wy = w * y;
+    const float wz = w * z;
+    const float s = 1.0f / (xx + yy + zz + ww);
+    lane(rows->rows[0], 0) = (xx - yy - zz + ww) * s;
+    lane(rows->rows[0], 1) = 2.0f * (xy + wz) * s;
+    lane(rows->rows[0], 2) = 2.0f * (xz - wy) * s;
+    lane(rows->rows[0], 3) = 0.0f;
+    lane(rows->rows[1], 0) = 2.0f * (xy - wz) * s;
+    lane(rows->rows[1], 1) = (-xx + yy - zz + ww) * s;
+    lane(rows->rows[1], 2) = 2.0f * (yz + wx) * s;
+    lane(rows->rows[1], 3) = 0.0f;
+    lane(rows->rows[2], 0) = 2.0f * (xz + wy) * s;
+    lane(rows->rows[2], 1) = 2.0f * (yz - wx) * s;
+    lane(rows->rows[2], 2) = (-xx - yy + zz + ww) * s;
+    lane(rows->rows[2], 3) = 0.0f;
+    rows->rows[3] = VECTOR_W.v;
+}
 
 /* derived names: the turn that brings this file's VECTOR_Z onto the
  * direction (x, y, z), then, where the point seen through its inverse lies
@@ -124,7 +162,8 @@ Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* deri
     const Float4A rotation(turn.rotation);
     const Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z,
                                 turn.rotation.w};
-    const Rows00315840 m = FUN_0134b9f0(inverse);
+    Rows00315840 m;
+    FUN_0134b9f0(&m, inverse);
     const Vec4 local = _mm_set1_ps(point.x) * m.rows[0] + _mm_set1_ps(point.y) * m.rows[1] +
                        _mm_set1_ps(point.z) * m.rows[2];
     const Vec4 squares = local * local;

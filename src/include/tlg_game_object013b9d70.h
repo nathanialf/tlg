@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_block.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_name.h"
@@ -41,6 +42,10 @@ struct Named013b9d70 {                        /* derived name */
 class Object016ba8e0 /* derived name */
 {
   public:
+    /* FUN_00d5f7d0 (not written): the members in their order, then the
+     * mutex at +0x170 made under the name "mutex"; the derived classes'
+     * constructors call it (0xeb3ca1) */
+    Object016ba8e0();
     virtual ~Object016ba8e0();
     virtual void FUN_00d5fad0(); /* derived name; slot 2, not traced */
     virtual void FUN_00d5fb70(); /* derived name; slot 3, not traced */
@@ -92,10 +97,12 @@ class Object016ba8e0 /* derived name */
     u8 unknown128[0x40];
 
   protected:
-    /* +0x168: a counted reference another thread may replace; released by
-     * the destructor 0x13b9d70 (`mov r14, [r12+0x168]; mov qword
-     * [r12+0x168], 0`), emptied first by Object00eb3c90's */
-    AtomicRef0045c470<Object016b9108> reference168;
+    /* +0x168: a counted reference to a heap of the table, another thread
+     * may replace it; released by the destructor 0x13b9d70 (`mov r14,
+     * [r12+0x168]; mov qword [r12+0x168], 0`), set to a new heap by
+     * Object00eb3c90's constructor (0xeb3ee6: `lock cmpxchg qword [r14],
+     * r15`) and emptied first by its destructor */
+    AtomicRef0045c470<Owner05943280> reference168;
 
   private:
     Mutex013847e0 mutex170; /* +0x170 */

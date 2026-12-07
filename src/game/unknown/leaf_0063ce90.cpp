@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_cameraparams00642070.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object05945a38.h"
@@ -9,16 +10,6 @@ extern int D_5945a14; /* derived name: a counter of the objects made (leaf_008a9
 Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b9108 *source,
                              int serial); /* derived name */
 
-/* derived names: the camera parameters by name at +0xb8 of the camera, as
- * FUN_00642070 enters them: the name, its index as the hash and a
- * reference to the parameters' object, taken by value. Not traced. */
-struct Params0063ce90 { /* derived name */
-    u8 unknown0[0x8];
-};
-
-void FUN_00642070(Params0063ce90 *params, const Name &name, unsigned hash,
-                  Ref00503fb0<Object016b9108> object); /* derived name */
-
 /* derived names: the game camera FUN_0063b710 and FUN_0063fe70 drive (as
  * leaf_0063d130.cpp's): the object at +0x88 its parameters are copied
  * from, and the parameters it overwrites at +0xb8 */
@@ -26,7 +17,7 @@ struct Camera0063ce90 { /* derived name */
     u8 unknown0[0x88];
     Object016b9108 *defaults88; /* +0x88 */
     u8 unknown90[0x28];
-    Params0063ce90 overwrites; /* +0xb8 */
+    CameraParams00642070 overwrites; /* +0xb8 */
 };
 
 /* derived names: a script call's argument, 16 bytes: a 32-bit type code at
@@ -95,6 +86,6 @@ Object016b9108 *FUN_0063ce90(Camera0063ce90 *camera, const Name &name) /* derive
     FUN_00a2efa0("GameCamera.OverwriteParam", 3, arguments, &result);
     if (!result)
         return 0;
-    FUN_00642070(&camera->overwrites, name, name.index, Ref00503fb0<Object016b9108>(copy));
+    camera->overwrites.setCopy(name, name.index, Ref00503fb0<Object016b9108>(copy));
     return copy;
 }

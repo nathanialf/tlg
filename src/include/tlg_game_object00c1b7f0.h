@@ -56,8 +56,12 @@ struct Entry013cd320 { /* derived name */
     /* 16-byte aligned: new[]'s cookie before the elements is 16 bytes
      * (`lea rcx, [r14-0x10]` handed to operator delete[]); which of its
      * fields are vectors is not traced */
-    Vec4 unknown0; /* +0x0: not traced */
-    u8 unknown10[0x88];
+    Vec4 unknown0; /* +0x0: a point (FUN_013cdc40 copies it whole and reads its lanes) */
+    float x10;     /* +0x10: a second point's x, y and z (FUN_013cdc40) */
+    float y14;     /* +0x14 */
+    float z18;     /* +0x18 */
+    int id1c;      /* +0x1c: copied by FUN_013cdc40 */
+    u8 unknown20[0x78];
     AtomicRef0045c470<Object016b9108> ref98; /* +0x98 */
     u8 unknowna0[0x10];
 };
@@ -144,7 +148,7 @@ class Object013cd320 /* derived name */
     /* derived names: called by FUN_010e9860 with the context, the owner, a
      * Name and whether the pass is not 2 (an int: `test r14d, r14d`) */
     void FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name, int flag);
-    void FUN_013cdc40(Element013cd320 *element); /* derived name: not traced */
+    void FUN_013cdc40(Element013cd320 *element); /* derived name: leaf_013cdc40.cpp */
 
     /* the slots made for the count at +0x10 (FUN_010e9860 at 0x10ea297: the
      * pointer at +0x0 and the count copied to +0x120 and +0x128, then the

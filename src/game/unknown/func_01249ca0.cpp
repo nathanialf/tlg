@@ -100,6 +100,68 @@ void FUN_0147cc20(Object016d6de0 *self) /* derived name */
     }
 }
 
+/* derived names: the blend a fade's step reads at +0xf0 of its owner
+ * (FUN_01247070) and at other offsets (FUN_01239790, FUN_01243810,
+ * FUN_01245b60): a target rotation at +0x60 (read unaligned), an offset at
+ * +0x70 and the fraction at +0x80; the rest not traced */
+struct Blend0147b1d0 { /* derived name */
+    u8 unknown0[0x60];
+    Float4 target;  /* +0x60 */
+    Float4A offset; /* +0x70 */
+    float t;        /* +0x80 */
+};
+
+/* derived names: the rotation followed by the blend's offset (FUN_013439c0),
+ * interpolated toward the blend's target by its fraction, the target taken on
+ * the product's side: a spherical interpolation while the cosine is under 0.95
+ * (the arc cosine clamped to [-1, 1], the sines over sqrt(1 - c * c)), else a
+ * linear one with the target's side taken again from the dot product,
+ * normalised, VECTOR_W when its squared length is 1e-10 or less (the form of
+ * leaf_00785910.cpp) */
+// NONMATCHING: 135/147 single-unit, 665 bytes for 665 (four compiles; the third form). Every block,
+// the frame and the spills are the base's; left are operand order and scheduling: the base loads the
+// fraction before the product's copy, extracts the product's y and z lanes before the target's in the
+// first dot product, adds from*a first in the spherical sum (`vaddps xmm0, xmm1, xmm0`), and in the
+// linear branch's dot product sums (z + x) and (w + y). Measured (fourth compile, 129/147, three
+// changes at once: the fraction declared before the copy, the sum written to*b + from*a, the second
+// dot product to*from): the load order became the base's, the first dot's multiplies turned around
+// and the spill slots of the product and the target swapped.
+void FUN_0147b1d0(Float4A *out, const Blend0147b1d0 *blend,
+                  const Float4A *rotation) /* derived name */
+{
+    Float4A product;
+    FUN_013439c0(&product, rotation, &blend->offset);
+    const Float4A from = product;
+    Float4 to = blend->target;
+    const float t = blend->t;
+    const float dot = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w;
+    if (dot < 0.0f)
+        to = Float4(-to.x, -to.y, -to.z, -to.w);
+    const float cosine = fabsf(dot);
+    Float4A result;
+    if (cosine < 0.95f) {
+        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
+        const float inverse = 1.0f / sqrtf(1.0f - cosine * cosine);
+        const float a = sinf((1.0f - t) * angle) * inverse;
+        const float b = sinf(t * angle) * inverse;
+        result = Float4A(from.x * a + to.x * b, from.y * a + to.y * b, from.z * a + to.z * b,
+                         from.w * a + to.w * b);
+    } else {
+        if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f)
+            to = Float4(-to.x, -to.y, -to.z, -to.w);
+        const Float4 lerp(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
+                          from.z + (to.z - from.z) * t, from.w + (to.w - from.w) * t);
+        const float length = lerp.x * lerp.x + lerp.y * lerp.y + lerp.z * lerp.z + lerp.w * lerp.w;
+        if (length > 1e-10f) {
+            const float scale = 1.0f / sqrtf(length);
+            result = Float4A(lerp.x * scale, lerp.y * scale, lerp.z * scale, lerp.w * scale);
+        } else {
+            result = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        }
+    }
+    *out = result;
+}
+
 /* derived names: this file's 32-byte tree node, as TreeNode013dfc20
  * (func_00fba4b0.cpp): the index of its joint in the fade's target and its
  * children, an array of nodes at +0x8 */

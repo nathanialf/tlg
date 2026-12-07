@@ -4,7 +4,9 @@
 #define TLG_GAME_OBJECT016CE240_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_entry01388db0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -19,6 +21,45 @@ struct Entry016ce240 {
     Name name8; /* +0x8 */
     u8 unknownc[0x4];
     Entry016ce240 *next; /* +0x10 */
+};
+
+/* derived names: the objects Object016ce240 holds by counted reference,
+ * as FUN_00a17930 resets them: at +0x60 an array of ints at +0x28 (its
+ * block refitted to its count, tlg_game_array.h's resize); at +0x68 a table
+ * of 32 buckets at +0x28 (FUN_01388db0 empties it) and the ints at +0x148
+ * and +0x158 and the seven words at +0x168 cleared; at +0xa0 an array of
+ * counted references at +0x28 (FUN_00a18dc0 empties it) handed to
+ * FUN_00a174c0 with two names. */
+class Value00a18dc0; /* leaf_00a18dc0.cpp */
+
+class Ints016ce240 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4];
+    Array05943280<int> values; /* +0x28 */
+};
+
+class Table016ce240 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4];
+    NameTable<Entry01388db0, 32> table; /* +0x28 */
+    int unknown148;                     /* +0x148 */
+    u8 unknown14c[0xc];
+    int unknown158; /* +0x158 */
+    u8 unknown15c[0xc];
+    int unknown168[7]; /* +0x168 */
+};
+
+static_assert(__builtin_offsetof(Table016ce240, unknown148) == 0x148 &&
+                  __builtin_offsetof(Table016ce240, unknown168) == 0x168,
+              "Table016ce240's words");
+
+class Values016ce240 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4];
+    Array05943280<Ref00503fb0<Value00a18dc0>> values; /* +0x28 */
 };
 
 /* derived names: the class whose vtable is at 0x16ce240
@@ -46,7 +87,11 @@ class Object016ce240 : public Object016b9108 /* derived name */
         FUN_00a17930();
     }
 
-    void FUN_00a17930(); /* derived name; not traced */
+    /* the object back to its first state: the two names emptied (each
+     * assigned the empty name), FUN_00a17bb0, then the three objects it
+     * holds reset (leaf_00a17930.cpp) */
+    void FUN_00a17930(); /* derived name */
+    void FUN_00a17bb0(); /* derived name; not traced */
 
   private:
     Name name24; /* +0x24 */
@@ -54,11 +99,11 @@ class Object016ce240 : public Object016b9108 /* derived name */
     u8 unknown2c[0xc];
     Array01343a80<int> unknown38; /* +0x38: the element not traced */
     u8 unknown50[0x10];
-    Ref00503fb0<Object016b9108> unknown60; /* +0x60 */
-    Ref00503fb0<Object016b9108> unknown68; /* +0x68 */
+    Ref00503fb0<Ints016ce240> unknown60;   /* +0x60 */
+    Ref00503fb0<Table016ce240> unknown68;  /* +0x68 */
     Array01343a80<int> unknown70;          /* +0x70: the element not traced */
     Array01343a80<int> unknown88;          /* +0x88: the element not traced */
-    Ref00503fb0<Object016b9108> unknowna0; /* +0xa0 */
+    Ref00503fb0<Values016ce240> unknowna0; /* +0xa0 */
     NameTable<Entry016ce240, 64> tablea8;  /* +0xa8 */
     Name name2c8;                          /* +0x2c8 */
     Name name2cc;                          /* +0x2cc */

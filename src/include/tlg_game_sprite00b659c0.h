@@ -64,6 +64,18 @@ struct Matrix0139c660 { /* derived name */
         return D_5835300;
     }
 
+    /* derived name: the product of two placements of two dimensions,
+     * a's rows times b's upper two by two (the third column 0, 0, 1) */
+    void setProduct(const Matrix0139c660 &a, const Matrix0139c660 &b)
+    {
+        for (int i = 0; i < 3; ++i) {
+            m[i][0] = a.m[i][0] * b.m[0][0] + a.m[i][1] * b.m[1][0];
+            m[i][1] = a.m[i][0] * b.m[0][1] + a.m[i][1] * b.m[1][1];
+            m[i][2] = 0.0f;
+        }
+        m[2][2] = 1.0f;
+    }
+
     float m[3][3];
 };
 
@@ -102,8 +114,12 @@ struct Transform0139c660 { /* derived name */
     float angle;            /* +0x14 */
     float scale;            /* +0x18 */
     unsigned changed;       /* +0x1c */
-    u8 unknown20[0x24];
-    Matrix0139c660 matrix; /* +0x44 */
+    Matrix0139c660 scaling; /* +0x20: the scale on the diagonal (bit 0) */
+    Matrix0139c660 matrix;  /* +0x44: the rotation by the angle (bit 1) */
+    /* +0x68: the scaling times the rotation, the position in its third
+     * row: the rows a point of the sprite is placed by (FUN_0139c970: x
+     * times the first row plus y times the second plus the third) */
+    Matrix0139c660 placement; /* derived name */
 };
 
 /* derived names: an animation of a sheet: its first cell (the row in the
@@ -142,9 +158,6 @@ struct Sprite00b659c0 : Transform0139c660 { /* derived name */
      * (leaf_00b65b10.cpp) */
     void play(int which, float playRate, bool loop); /* derived name */
 
-    /* +0x68: the rows a point of the sprite is placed by (FUN_0139c970:
-     * x times the first row plus y times the second plus the third) */
-    Matrix0139c660 placement; /* derived name */
     u8 unknown8c[0x2c];
     float left;   /* +0xb8 */
     float top;    /* +0xbc */

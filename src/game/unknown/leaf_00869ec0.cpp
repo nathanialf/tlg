@@ -27,21 +27,6 @@ class Child00869ec0 : public Object016b9108 /* derived name */
     int unknown48; /* +0x48 */
 };
 
-/* derived names: the class whose vtable is at 0x16af078
- * (config/vtables.derived.base.txt, stored by FUN_0085e360, FUN_0085e950
- * and its complete destructor FUN_01370f10): an Object016cc130 with a
- * locked array of counted references at +0x58 (its destructor runs
- * FUN_0134f620 on it), each an Object016cc130. */
-class Object016af078 : public Object016cc130 /* derived name */
-{
-  public:
-    virtual ~Object016af078();
-    virtual int slot5(Argument016cc130 *argument);
-
-  private:
-    Array01343a80<Ref00503fb0<Object016b9108>> children58; /* +0x58 */
-};
-
 /* slot 5: for each child, its children's slot 5 run with the int at +0x1a8
  * of the object at 0x5938c40 and the argument's first quad, noting whether
  * any of them is on (the int at +0x48) and whether any is off; a child

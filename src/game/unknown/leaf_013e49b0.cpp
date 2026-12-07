@@ -6,16 +6,16 @@
  * 0x16d4948 (config/vtables.derived.base.txt, stored by its constructor
  * FUN_00fba720): it stores the vtable, releases the heap block it owns at
  * +0x110 (tlg_game_block.h), then tail-calls its base's destructor
- * (0x13e1ea0). FUN_013e4a20, slot 1, is the deleting one. The destructor is the
+ * (0x13e1ea0, Object016ca5b8's, leaf_013e3c00.cpp). FUN_013e4a20, slot 1, is the deleting one. The destructor is the
  * class's key function, so this file emits the vtable. The other members are
  * not traced. */
-class Object013e1ea0 /* derived name */
+class Object016ca5b8 /* derived name */
 {
   public:
-    virtual ~Object013e1ea0();
+    virtual ~Object016ca5b8();
 };
 
-class Object016d4948 : public Object013e1ea0 /* derived name */
+class Object016d4948 : public Object016ca5b8 /* derived name */
 {
   public:
     virtual ~Object016d4948();

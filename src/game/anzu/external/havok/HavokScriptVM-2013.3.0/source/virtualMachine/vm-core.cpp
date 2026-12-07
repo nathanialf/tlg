@@ -548,8 +548,8 @@ extern const char D_15bd289[57];  /* the results' count message */
 HksObject *FUN_00dbb9f0(lua_State *s, HksObject *function, HksObject *top);
 struct Array00dbb560;
 void FUN_00dbb560(Array00dbb560 *array, lua_State *state);
-void FUN_00dbb020(HksCallInfo **callInfos, lua_State *s, HksObject *arg);
-void FUN_00dcad50(Writer00dcaee0 *writer, lua_State *s);
+void FUN_00dbb020(HksCallInfo **callInfos, lua_State *s, HksObject *arg, const HksObject *values);
+void FUN_00dcad50(Writer00dcaee0 *writer, lua_State *s, HksClosure *closure);
 struct CClosure00dca9c0;
 void FUN_00dca840(Writer00dcaee0 *writer, lua_State *s, CClosure00dca9c0 *function);
 int FUN_0149ada0(lua_State *s, const u32 *pc, int depth);
@@ -700,7 +700,7 @@ void FUN_00dd7f90(lua_State *s, s64 nargs)
             HksClosure *closure = static_cast<HksClosure *>(func->value.pointer);
             pc = closureCode(closure);
             if (Writer00dcaee0 *writer = s->global->profiler)
-                FUN_00dcad50(writer, s);
+                FUN_00dcad50(writer, s, closure);
             top = s->top;
             pushCallInfo(s);
             closure = static_cast<HksClosure *>(func->value.pointer);
@@ -730,7 +730,7 @@ void FUN_00dd7f90(lua_State *s, s64 nargs)
                     base += extra;
                 }
                 if (closure->flags & 4)
-                    FUN_00dbb020(&s->callInfos, s, base + numParams);
+                    FUN_00dbb020(&s->callInfos, s, base + numParams, func);
                 else
                     base[numParams].type = 0;
             }

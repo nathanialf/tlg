@@ -4,7 +4,7 @@
 /* derived names: the complete destructor of the class whose vtable is at
  * 0x16d5528 (config/vtables.derived.base.txt, stored by its constructor
  * FUN_01051e50): it stores the vtable, runs the class's FUN_013f7290 on the object,
- * then releases the heap block it owns at +0x8 (tlg_game_block.h). It has no
+ * then its list's destructor releases the list's block (tlg_game_array.h). It has no
  * base. FUN_013f93e0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. The other members are not
  * traced. */
@@ -12,5 +12,4 @@
 Object016d5528::~Object016d5528()
 {
     FUN_013f7290();
-    FUN_00ebf3f0(block8);
 }

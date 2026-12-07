@@ -79,8 +79,8 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     int unknown268;   /* +0x268 */
     u8 padding26c[0x4];
     PathPoint0051b980
-        *unknown270; /* +0x270: the current point (FUN_0051b380 walks from it each way) */
-    int unknown278;  /* +0x278 */
+        *unknown270;  /* +0x270: the current point (FUN_0051b380 walks from it each way) */
+    float unknown278; /* +0x278: taken off the length ahead (FUN_0051f880, vsubss) */
     u8 padding27c[0x4];
     PathPoint0051b980 *head280; /* +0x280 */
     PathPoint0051b980 *tail288; /* +0x288 */
@@ -203,5 +203,13 @@ inline Object016ab1d8 *makePath(Object05945a38 *objects, const Name &name)
  * (0x31dc4f) */
 extern template void
 Array05943280<Ref00503fb0<Object016ab1d8>>::push(const Ref00503fb0<Object016ab1d8> &);
+
+/* derived name: the path's curvature from its current point along `first`
+ * to `second` (forward when `second` is not negative, back along the points
+ * otherwise): the least and the mean radius of the points FUN_0051f6a0
+ * answers for, 1 when there was one (leaf_00ab2e00.cpp; "Ai2EvalPathCurv",
+ * leaf_00ab87b0.cpp) */
+int FUN_00ab2e00(Object016ab1d8 *path, float first, float second, float *minRadius,
+                 float *averageRadius);
 
 #endif

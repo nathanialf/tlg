@@ -72,16 +72,19 @@ class Object0134b370 : public Base0134a810 /* derived name */
     static void search(Mesh00912740 *mesh, Object0134b370 *query, const Float4A &from,
                        const Float4A &to); /* derived name */
 
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    void *unknown30;   /* +0x30 */
+    /* +0x38: a mask of 64 bits, one 8-byte store; FUN_00b36600 sets the bit
+     * of an area in it (`or qword [rbp-0x118], rax` at 0xb36cad) */
+    u64 unknown38;
+    int unknown40;     /* +0x40 */
+    int unknown44;     /* +0x44: 1 from the constructors */
+    u8 unknown48[0x8]; /* +0x48: not traced */
+    Float4A unknown50; /* +0x50: (5, 5, 5, 1) */
+    Float4A unknown60; /* +0x60: (5, 5, 5, 1) */
+
   private:
-    Float4A unknown10;           /* +0x10 */
-    Float4A unknown20;           /* +0x20 */
-    void *unknown30;             /* +0x30 */
-    void *unknown38;             /* +0x38: one 8-byte store */
-    int unknown40;               /* +0x40 */
-    int unknown44;               /* +0x44: 1 from the constructors */
-    u8 unknown48[0x8];           /* +0x48: not traced */
-    Float4A unknown50;           /* +0x50: (5, 5, 5, 1) */
-    Float4A unknown60;           /* +0x60: (5, 5, 5, 1) */
     float unknown70;             /* +0x70: 0.2f stored by FUN_003e4f00 */
     int unknown74;               /* +0x74: zero from the constructors (one store with +0x70) */
     void *unknown78;             /* +0x78 */

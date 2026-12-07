@@ -164,4 +164,22 @@ class Object016af178 : public Object016cc130 /* derived name */
     u8 unknownCc[0x4];
 };
 
+/* derived names: the class whose vtable is at 0x16af078
+ * (config/vtables.derived.base.txt, stored by FUN_0085e360, FUN_0085e950
+ * and its destructor FUN_01370f10): an Object016cc130 with a locked array
+ * of counted references at +0x58 (its destructor runs FUN_0134f620 on it),
+ * each an Object016cc130. The destructor at 0x1370f10 holds the array's
+ * release and then the base's destructor inlined; Object016af038
+ * (leaf_01370eb0.cpp) and Object01371570 (leaf_01371570.cpp) end in a tail
+ * call of it. Slot 5, FUN_00869ec0, is its own. */
+class Object016af078 : public Object016cc130 /* derived name */
+{
+  public:
+    virtual ~Object016af078();
+    virtual int slot5(Argument016cc130 *argument);
+
+  private:
+    Array01343a80<Ref00503fb0<Object016b9108>> children58; /* +0x58 */
+};
+
 #endif

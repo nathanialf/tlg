@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_massdescription00eaaf80.h"
 #include "tlg_lib_unknown.h"
 
 /* derived names: a shape's mass properties set from a description (called
@@ -21,14 +22,6 @@ inline MassConfig00168340 massConfigForDensity(float density, float inertiaFacto
     config.massOrNegativeDensity = -(density > 1e-05f ? density : 1e-05f);
     return config;
 }
-
-struct MassDescription00eaaf80 { /* derived name */
-    u8 unknown0[0x64];
-    float density;       /* +0x64 */
-    float inertiaFactor; /* +0x68 */
-    u8 unknown6c[0x70 - 0x6c];
-    float centerOfMassOffset[3]; /* +0x70 */
-};
 
 // NONMATCHING: loadXYZ_0's zero upper lane only (the zero's vxorps before the double's vunpcklpd; 106 of 109 equal); equal with r248784's demanded-elements change for bitcasts (the probe -tlg-bitcast-demanded at both stages, round 388D), as leaf_00ea0b80.cpp
 void FUN_00eaaf80(hknpShape *shape, const MassDescription00eaaf80 *description) /* derived name */

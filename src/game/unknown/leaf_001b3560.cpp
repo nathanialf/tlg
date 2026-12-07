@@ -13,14 +13,14 @@ struct Counts001b3560 { /* derived name */
     int cacheEats;   /* +0xc4, derived name */
 };
 
-struct Member057c9390_108 { /* derived name */
+struct TreasureHolder057c9390 { /* derived name */
     u8 unknown0[0x30];
     Counts001b3560 *counts; /* +0x30, derived name */
 };
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    TreasureHolder057c9390 *unknown108;
 };
 
 /* the thresholds of the trophies (leaf_00ad11a0.cpp's) */
@@ -50,7 +50,7 @@ extern Object05938c40 *D_5938c40;
 Thresholds001b3560 *FUN_00a285e0();                              /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);               /* derived name */
-void FUN_00a26130(Member057c9390_108 *member);                   /* derived name */
+void FUN_00a26130(TreasureHolder057c9390 *member);               /* derived name */
 
 /* the script C function "Trophy_StatIncrement" (FUN_001bd010 registers it):
  * with exactly one argument, the name of a statistic: the condor's cache

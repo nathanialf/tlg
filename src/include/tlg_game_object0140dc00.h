@@ -6,6 +6,8 @@
 #ifndef TLG_GAME_OBJECT0140DC00_H
 #define TLG_GAME_OBJECT0140DC00_H
 
+#include <stddef.h>
+
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
@@ -774,6 +776,22 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
     float unknown178[7];                   /* +0x178 */
 };
 
+struct Element016d5cb0;
+
+/* derived names: a position and a rotation (32 bytes) built from an
+ * element of Object016d5cb0's array by FUN_01435930 (func_0113d440.cpp;
+ * called six times by FUN_01114f30 over the array, each result copied into
+ * its own array as a whole; the element's frame copied as two vectors):
+ * the rotation starts as the unit's VECTOR_W, copied lane by lane (two
+ * 64-bit loads, four 32-bit stores at 0x1435980), and the element's own
+ * frame is given the result, its position, then its rotation */
+struct Frame01435930 { /* derived name */
+    Frame01435930(const Element016d5cb0 &element, int turned);
+
+    Vec4 position; /* +0x0 */
+    Vec4 rotation; /* +0x10 */
+};
+
 /* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180
  * bytes, 16-byte aligned (FUN_0113e450, the array made 7 long, builds each
  * one and then sets it as reset() does). Only the members reset() sets are
@@ -784,7 +802,13 @@ struct Element016d5cb0 { /* derived name */
      * that unit's VECTOR_X and VECTOR_W) */
     void reset(); /* derived name */
 
-    u8 unknown0[0x110];
+    u8 unknown0[0x10];
+    Frame01435930 *frame; /* +0x10: placed again by FUN_01435930 */
+    u8 unknown18[0x58];
+    Float4A unknown70; /* +0x70: the turn FUN_01435930 takes without its flag */
+    u8 unknown80[0x14];
+    float reach94; /* +0x94: how far FUN_01435930 moves the frame along its x axis */
+    u8 unknown98[0x78];
     Float4A unknown110; /* +0x110 */
     Float4A unknown120; /* +0x120 */
     u8 unknown130[0x10];
@@ -793,6 +817,13 @@ struct Element016d5cb0 { /* derived name */
     Float4A unknown160; /* +0x160 */
     u8 unknown170[0x10];
 };
+
+static_assert(offsetof(Element016d5cb0, frame) == 0x10 &&
+                  offsetof(Element016d5cb0, unknown70) == 0x70 &&
+                  offsetof(Element016d5cb0, reach94) == 0x94 &&
+                  offsetof(Element016d5cb0, unknown110) == 0x110 &&
+                  sizeof(Element016d5cb0) == 0x180,
+              "Element016d5cb0");
 
 /* derived names: the class whose vtable is at 0x16d5cb0 (four slots, slot 3
  * 0x1431a70 its own; stored by FUN_0110cc00), over Part016d5ce0: the member at

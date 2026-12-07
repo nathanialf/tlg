@@ -18,7 +18,7 @@ struct Counts001b2ff0 { /* derived name */
     u64 unknown28; /* +0x28 */
 };
 
-struct Member057c9390_108 { /* derived name */
+struct TreasureHolder057c9390 { /* derived name */
     u8 unknown0[0x30];
     Counts001b2ff0 *counts; /* +0x30, derived name */
     void *unknown38;        /* +0x38 */
@@ -27,7 +27,7 @@ struct Member057c9390_108 { /* derived name */
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    TreasureHolder057c9390 *unknown108;
 };
 
 extern Object057c9390 *D_57c9390;
@@ -39,13 +39,13 @@ struct Object05827190 { /* derived name */
 
 extern Object05827190 *D_5827190;
 
-void FUN_00a17bb0(void *record);               /* derived name */
-void FUN_00a26540(Member057c9390_108 *member); /* derived name */
-void FUN_00a26130(Member057c9390_108 *member); /* derived name */
+void FUN_00a17bb0(void *record);                   /* derived name */
+void FUN_00a26540(TreasureHolder057c9390 *member); /* derived name */
+void FUN_00a26130(TreasureHolder057c9390 *member); /* derived name */
 
 int FUN_001b2ff0(lua_State *) /* derived name */
 {
-    Member057c9390_108 *data = D_57c9390->unknown108;
+    TreasureHolder057c9390 *data = D_57c9390->unknown108;
     FUN_00a17bb0(data->unknown38);
     Counts001b2ff0 *counts = data->counts;
     if (counts->unknown24 == 0)
