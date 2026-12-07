@@ -7,28 +7,14 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b9108_inline.h"
 
-/* derived names: a node those classes hold four counted references to
- * (from +0x268); while the holder is active its destructor clears the
- * node's pointer at +0xa0 before it empties the reference (0x11f79f1: `mov
- * qword [rax+0xa0], 0`). A counted object of the root class, made with the
- * type at 0x58222f8 (FUN_00f3bc70: Object016cd3f8's, whose fields these
- * are); the rest is not traced. */
-class Node011f7800 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x8];
-    int unknown2c; /* +0x2c: set to 1 by FUN_00f7c7a0 */
-    int unknown30; /* +0x30: set to 1 by its makers FUN_00f3bc70 and FUN_00f7c7a0 */
-    u8 unknown34[0x4];
-    float unknown38; /* +0x38: set to 1.0 by FUN_00f7c7a0 */
-    u8 unknown3c[0x8];
-    int unknown44; /* +0x44: cleared by FUN_00f7c7a0 */
-    u8 unknown48[0x2c];
-    int unknown74; /* +0x74: cleared each time FUN_00f3bc70 hands it out */
-    u8 unknown78[0x28];
-    void *unknowna0; /* +0xa0 */
-};
+/* The classes hold four counted references (from +0x268) to objects of
+ * the type at 0x58222f8, "HomingHandTarget" in the executable's type
+ * registration: Object016cd3f8 (tlg_game_object016b9108_inline.h; made by
+ * FUN_00f3bc70 and FUN_00f7c7a0). While the holder is active its destructor
+ * clears the object's pointer at +0xa0 before it empties the reference
+ * (0x11f79f1: `mov qword [rax+0xa0], 0`). */
 
 /* derived names: an object deleted through slot 1 of its vtable; not
  * traced */

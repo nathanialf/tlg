@@ -8,5 +8,5 @@
 void FUN_0136f790(Owner00c69e10 *self, Object016baa48 *vertices)
 {
     self->vertices48.set(vertices);
-    self->flags44 = (self->flags44 & ~1u) | (vertices->kind == 1 || vertices->kind == 2);
+    self->flags44 = (self->flags44 & ~1u) | (vertices->type == 1 || vertices->type == 2);
 }

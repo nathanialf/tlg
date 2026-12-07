@@ -40,12 +40,8 @@ Object016b5608::~Object016b5608()
 
 void FUN_009066d0(Object009066d0 *object); /* derived name */
 
-// NONMATCHING: not shown equal yet: a single unit leaves the release guard's three calls
-// unresolved (58/95; the link inlines them), with the entries' offset zeroed above the
-// loop's guard on the count as the base has it (`xor ebx, ebx; test eax, eax; jle`). With
-// the guard written out here every instruction was the base's but that zero, below the
-// guard (92/95). FUN_00b337e0's cache loop has the same shape with the guard out of line
-// and is equal in the whole module, which is where this form is judged.
+/* derived name: the objects and the table given back (the release guard,
+ * leaf_00b25420.cpp's, is in line at the link) */
 void Object016b5608::FUN_00b342b0()
 {
     for (int i = 0; i < 9; ++i) {

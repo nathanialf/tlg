@@ -195,7 +195,7 @@ struct FadeListenerEntry013d4610 { /* derived name */
 struct FadeState013e8d20; /* derived name (tlg_game_foot013e8d20.h) */
 struct FadeFrame0140ef50; /* derived name (leaf_0140ef50.cpp) */
 
-class Node011f7800; /* derived name (tlg_game_object011f7800.h) */
+class Object016cd3f8; /* derived name (tlg_game_object016b9108_inline.h): "HomingHandTarget" */
 
 /* derived names: an edge of the model, 0xe0 bytes: its position first (FUN_00f844f0
  * reads x, y and z and copies w), a counted reference to its target at +0x88, made
@@ -203,7 +203,7 @@ class Node011f7800; /* derived name (tlg_game_object011f7800.h) */
 struct Edge00f7c7a0 {    /* derived name */
     Float4Data position; /* +0x0 */
     u8 unknown10[0x78];
-    AtomicRef0045c470<Node011f7800> target; /* +0x88 */
+    AtomicRef0045c470<Object016cd3f8> target; /* +0x88 */
     u8 unknown90[0x50];
 };
 

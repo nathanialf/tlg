@@ -14,7 +14,12 @@
  * one at 0x5938c40 (FUN_0139d9f0, as FUN_00d66530 does). The classes derived
  * from it tail-call its destructor from their own (the files that include
  * this header); the destructor is defined in leaf_00d30550.cpp, which emits
- * the vtable. 0x40 bytes. */
+ * the vtable. 0x40 bytes: the registered "RenderResource" (the type at
+ * 0x5948890, FUN_00e10cd0 at 0xe1eadf: 0x40 bytes, parent the root, no
+ * fields of its own), the list's head 0x5948898 beside it; the registered
+ * parent of "StreamBuffer" (Object016baa48), "Texture" and the other render
+ * resources. Value00d48670 (tlg_game_object016ba510.h) is a second view of
+ * it, made from the same type. */
 class Object016ba268;
 
 /* derived name: the first object of the list the objects below are kept in */

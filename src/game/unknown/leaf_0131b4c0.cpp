@@ -5,8 +5,8 @@
 
 /* derived name: the first counter's address written, then the register 1
  * set to 0x11000102 */
-void JsDeviceContext::slot29(u64 *counters)
+void JsDeviceContext::BeginOcclusion(void *block)
 {
-    commands.writeCounterAddress(counters, 0);
+    commands.writeCounterAddress(static_cast<const u64 *>(block), 0);
     commands.setRegister1(0x11000102);
 }

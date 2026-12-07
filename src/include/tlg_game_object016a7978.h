@@ -3,7 +3,10 @@
 #ifndef TLG_GAME_OBJECT016A7978_H
 #define TLG_GAME_OBJECT016A7978_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
@@ -45,20 +48,41 @@ class Object016a7978 : public Object016b9108 /* derived name */
     virtual ~Object016a7978();        /* FUN_0022fd60 */
 
     Name name24; /* +0x24 */
-    Name name28; /* +0x28 */
-    Name name2c; /* +0x2c */
-    u8 unknown30[0xa8];
+    /* +0x28: the name of the SimpleAi2Ext object FUN_002307d0 hands
+     * FUN_00230ed0 */
+    Name name28;
+    Name name2c;     /* +0x2c */
+    int unknown30;   /* +0x30: 0 from FUN_002307d0 */
+    float unknown34; /* +0x34: -1 from FUN_002307d0 */
+    int unknown38;   /* +0x38: 0 from FUN_002307d0 */
+    int unknown3c;   /* +0x3c: 0 from FUN_002307d0 */
+    u8 unknown40[0x30];
+    float unknown70; /* +0x70: -1 from FUN_002307d0 */
+    int unknown74;   /* +0x74: -1 from FUN_002307d0 */
+    u8 unknown78[0x48];
+    void *unknownc0; /* +0xc0: null from FUN_002307d0 (a quadword store) */
+    u8 unknownc8[0x10];
     Ref00503fb0<Object016b9108> heldd8; /* +0xd8 */
-    u8 unknowne0[0x10];
-    Ref00503fb0<Object016b9108> heldf0; /* +0xf0 */
-    u8 unknownf8[0x8];
+    void *unknowne0;                    /* +0xe0: null from FUN_002307d0 (a quadword store) */
+    u8 unknowne8[0x8];
+    /* +0xf0: a node whose Light child, and that child's, FUN_002307d0
+     * switches off */
+    Ref00503fb0<Object016b85e0> heldf0;
+    int unknownf8; /* +0xf8: 0 from FUN_002307d0 when +0xf0 holds a node */
+    u8 unknownfc[0x4];
     Ref00503fb0<Object016b9108> held100; /* +0x100 */
-    Ref00503fb0<Object016b9108> held108; /* +0x108 */
-    u8 unknown110[0x420];
+    /* +0x108: a component; FUN_002307d0 sets bit 0 of its flags at +0x5c */
+    Ref00503fb0<GameObjectExt> held108;
+    int unknown110; /* +0x110: 0 from FUN_002307d0 */
+    u8 unknown114[0x40c];
+    void *unknown520; /* +0x520: null from FUN_002307d0 (a quadword store) */
+    u8 unknown528[0x4];
+    int unknown52c;                      /* +0x52c: set by FUN_002359b0, cleared by FUN_00230ed0 */
     Ref00503fb0<Object016b9108> held530; /* +0x530 */
     Ref00503fb0<Object016b9108> held538; /* +0x538 */
     Ref00503fb0<Object016b9108> held540; /* +0x540 */
-    u8 unknown548[0x10];
+    u8 unknown548[0xc];
+    int unknown554;                       /* +0x554: 0 from FUN_002307d0 */
     Array05943280<Entry00231020> entries; /* +0x558 */
     u8 unknown570[0x8];
     Ref00503fb0<Object016b9108> held578; /* +0x578 */
@@ -73,5 +97,24 @@ class Object016a7978 : public Object016b9108 /* derived name */
     PoolRef01343090<Pool016a7978> pool660; /* +0x660 */
     u8 unknown668[0x8];
 };
+
+static_assert(offsetof(Object016a7978, unknown70) == 0x70 &&
+                  offsetof(Object016a7978, unknownc0) == 0xc0 &&
+                  offsetof(Object016a7978, heldf0) == 0xf0 &&
+                  offsetof(Object016a7978, unknown110) == 0x110 &&
+                  offsetof(Object016a7978, unknown520) == 0x520 &&
+                  offsetof(Object016a7978, unknown52c) == 0x52c &&
+                  offsetof(Object016a7978, unknown554) == 0x554 &&
+                  offsetof(Object016a7978, entries) == 0x558,
+              "Object016a7978");
+
+class Object002359b0; /* tlg_game_object002359b0.h */
+
+/* derived names: the owner's state reset (leaf_002307d0.cpp) and the two
+ * functions it calls: FUN_00230b40 (not written) and FUN_00230ed0
+ * (leaf_002359b0.cpp) */
+void FUN_002307d0(Object016a7978 *self);                          /* derived name */
+void FUN_00230b40(Object016a7978 *self);                          /* derived name */
+void FUN_00230ed0(Object016a7978 *owner, Object002359b0 *object); /* derived name */
 
 #endif

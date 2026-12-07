@@ -17,9 +17,7 @@ struct Object00b5cf90 { /* derived name */
 extern const char D_15adfac[22];
 
 /* FUN_00b5cf90: the function's static name, the object's two names posted,
- * then the flag set (derived name)
- * NONMATCHING (round 609C): one instruction: the string D_15adfac is
- * loaded from the GOT where the base forms its address (`lea rdx`). */
+ * then the flag set (derived name) */
 void FUN_00b5cf90(Object00b5cf90 *self) /* derived name */
 {
     static Name D_5834408(D_15adfac, false);

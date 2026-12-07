@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -26,17 +27,8 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-/* derived name: an object of D_57dad78's type, a path (leaf_0031d9a0.cpp) */
-class Path00ab7dc0 : public Object016b9108 /* derived name */
-{
-  public:
-};
-
-extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
-
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
-void FUN_0051de70(Path00ab7dc0 *path, float first, float second);           /* derived name */
 
 int FUN_00ab7dc0(lua_State *state) /* derived name */
 {
@@ -44,7 +36,7 @@ int FUN_00ab7dc0(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_57dad78)) {
-        Path00ab7dc0 *path = static_cast<Path00ab7dc0 *>(object);
+        Object016ab1d8 *path = static_cast<Object016ab1d8 *>(object);
         float first;
         ArgumentReader00c8c290 second(state, 1);
         FUN_00c8d380(&second, &first);

@@ -5732,11 +5732,18 @@ inline void QueryProcessor0010b090::operator delete(void *object, unsigned long 
  * class's own size when none was recorded (0xffff). It has no null test:
  * the deleting destructors that inline it free unconditionally (one body per
  * class size, folded by the linker: 0x4060 for 16 bytes, 0xd990 for 32,
- * cited by every vtable of an empty destructor of that size). */
+ * cited by every vtable of an empty destructor of that size). Written as
+ * Havok's class allocator macro expands, the size read inside the call's
+ * argument: the heap's object expression (the thread's router) is read
+ * first, which the game's deleting destructors keep (0x13cbfc0, cookbook
+ * 36950); the library's 540 rows over the 213 units that use it compile to
+ * the same bytes either way (round 1575D). */
 inline void freeReferencedObject(void *object, unsigned long numBytes) /* derived name */
 {
-    const u32 memSize = static_cast<hkReferencedObject *>(object)->memSizeAndRefCount >> 16;
-    D_16dc070->temp58->blockFree(object, memSize == 0xffff ? int(numBytes) : int(memSize));
+    const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
+    D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
+                                             ? int(numBytes)
+                                             : int(referenced->memSizeAndRefCount >> 16));
 }
 
 inline void hkCriticalSection::operator delete(void *object, unsigned long numBytes)

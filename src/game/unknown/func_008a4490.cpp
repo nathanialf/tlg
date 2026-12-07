@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_characteranimationext.h"
 
 /* derived names: FUN_008a4490 (0x3e57 bytes) builds seventeen names from
  * strings (interned as a copy) and hands eight of the lists it makes of
@@ -10,16 +11,6 @@
  * 0x8adb90, 0x8adc10, 0x8adc60, 0x8adce0, 0x8add30, registered with
  * __cxa_atexit in that order, the guard 8 bytes below each list as
  * cookbook 1194). */
-extern Type00503fb0 *D_57db090; /* derived name: the type of a label */
-
-/* derived names: the component of the type D_57db090 points to as this unit
- * reads it: the name it shows at +0x88 */
-struct Label008a4490 : Object016b9108 /* derived name */
-{
-    u8 unknown24[0x64];
-    Name text; /* +0x88 */
-};
-
 struct Item008a4490 { /* derived name */
     u8 unknown0[0x28];
     unsigned id; /* +0x28 */
@@ -38,7 +29,7 @@ struct Entry008a4490 { /* derived name */
     {
         if (node) {
             if (Component00503fb0 *label = node->component(D_57db090))
-                static_cast<Label008a4490 *>(static_cast<Object016b9108 *>(label))->text = text;
+                static_cast<CharacterAnimationExt *>(label)->userdata = text;
         }
     }
 };
@@ -142,6 +133,26 @@ void FUN_008a4490(Owner008a4490 *self, int unknown) /* derived name */
     // setter's inlining and costs FUN_008ac480 its match; not kept there.
     auto clear = [&setText](const Name &id) { setText(id, D_581e80c); };
     auto clear2 = [&setText](const Name &id) { setText(id, D_581e81c); };
+    /* the closure at rbp-0x60 (FUN_008ae400, called at 0x8a59eb and
+     * 0x8a5e30): each entry of a list cleared to D_581e81c */
+    // NONMATCHING: FUN_008ae400 (565 bytes) is this closure with setText,
+    // the entry's setter and its component search inlined, kept out of line
+    // (round 1564C, 3 unit compiles with -Rpass-analysis=inline): here the
+    // entry's setter stays out of line (cost 260 against 225, a linkonce
+    // function with ::isKindOf a call) and the closure goes into this
+    // function (a lambda's call operator carries the inline hint: threshold
+    // 325). With the entry and its item in an anonymous namespace the setter
+    // goes into setText (the last call to a local function) but setText then
+    // costs 420 and stays out of line, where the base has it in each of its
+    // five closures (0x8addb0, 0x8adfa0, 0x8ae210, 0x8ae400, 0x8ae640) and
+    // those out of line. Lead: the five closures' common shape (FUN_008ac480
+    // in func_0088b4e0.cpp is the same question).
+    auto clearList = [&setText](const Name *ids, unsigned count) {
+        for (unsigned i = 0; i < count; i++)
+            setText(ids[i], D_581e81c);
+    };
+    clearList(D_581ee68, 2);
+    clearList(D_581ee40, 4);
     clear2(D_581ee30[0]);
     clear2(D_581ee40[0]);
     clear(D_581ee30[0]);

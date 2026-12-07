@@ -67,11 +67,11 @@ static inline bool wasDumped(HksTable *dumped, u16 id) /* derived name */
 static inline void markDumped(lua_State *state, HksTable *dumped, u16 id) /* derived name */
 {
     HksObject key;
-    key.value.pointer = reinterpret_cast<void *>(static_cast<size_t>(id));
-    key.type = 2;
     HksObject value;
-    value.type = 1;
+    key.value.pointer = reinterpret_cast<void *>(static_cast<size_t>(id));
     value.value.boolean = 1;
+    key.type = 2;
+    value.type = 1;
     FUN_00d9c0e0(dumped, state, &key, &value);
 }
 
@@ -79,9 +79,6 @@ static inline void markDumped(lua_State *state, HksTable *dumped, u16 id) /* der
  * it allows a backing table and its slots, each slot's name, structure,
  * type, whether internal and its index; then every structure type a slot
  * of type 12 holds, by its id (lua_dump, FUN_00dd70f0) */
-// NONMATCHING: 784 bytes for 784, 216/218 (round 1544E, 5 compiles): structureById gives the base's unsigned
-// index (`dec eax`); left is the order of markDumped's three stores before FUN_00d9c0e0, the base writing
-// [rbp-0x48] = 1, [rbp-0x40] = 2, [rbp-0x50] = 1 and this build -0x50, -0x40, -0x48
 void FUN_00dba580(lua_State *state, HksTable *dumped, HksDumpState *dump,
                   const HksStructurePrototype *type) /* derived name */
 {

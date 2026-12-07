@@ -13,6 +13,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_commandbuffer.h"
+#include "tlg_game_jscontext.h"
 #include "tlg_game_jsrender.h"
 #include "tlg_game_object016c3be0.h"
 
@@ -72,29 +73,12 @@ class ComputeQueue
 } // namespace Gnmx
 } // namespace sce
 
-/* derived names: a mapped resource's memory and pitches (16 bytes; AsyncMap
- * fills it) */
-struct JsMappedSubresource {
-    void *pData;
-    u32 RowPitch;
-    u32 DepthPitch;
-};
-
 /* derived names: the dimensions AsyncMap tells apart; the check names the
  * first */
 enum JsResourceDimension {
     JS_RESOURCE_DIMENSION_UNKNOWN = 0,
     JS_RESOURCE_DIMENSION_BUFFER = 1, /* derived name */
 };
-
-/* derived names: the targets slots 4, 12 and 13 forward to (their own
- * slots 3, 4 and 5), the pointers slots 7 and 35 store, the member slot 11
- * hands to FUN_0132f9a0 */
-class Target01303c60;
-class Target01303c80;
-class Target01303ca0;
-struct Target013007d0;
-struct Target01496ad0;
 
 /* derived names: the compute shader FUN_013032d0 sets (the object at
  * 0x5adaa90's +0x120): two bits of its byte at +0x24 kept at the context's
@@ -153,7 +137,7 @@ struct Buffer013032d0 {
 void FUN_0132fee0(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
 void FUN_01330010(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
 
-class JsComputeContext : public Object0130acb0
+class JsComputeContext : public JsContext
 {
   public:
     /* slots 0 and 1 (0x13001f0, 0x13002e0; the deleting one inlines it) */
@@ -162,18 +146,16 @@ class JsComputeContext : public Object0130acb0
     /* slot 3 (0x1302bb0): the command buffer started again from its start,
      * the state cleared and the default compute state written */
     virtual void Reset(); /* derived name */
-    /* slot 4 (0x1303c60): the target's slot 3 called with the context */
-    virtual void Begin(Target01303c60 *target); /* derived name */
+    /* slot 4 (0x1303c60): the query's slot 3 called with the context */
+    virtual void Begin(Object01499f30 *pAsync); /* derived name */
     /* slot 5 (0x16c3840) */
     virtual void CSSetConstantBuffers(u32 StartSlot, u32 NumBuffers,
                                       JsBuffer *const *ppConstantBuffers);
     /* slot 6 (0x16c3848) */
     virtual void CSSetSamplers(u32 StartSlot, u32 NumSamplers, JsSamplerState *const *ppSamplers);
-    /* slot 7 (0x13007d0): called with a shader and two zeros
-     * (FUN_00bd7a00: `xor edx, edx; xor ecx, ecx`), CSSetShader's shape;
-     * only the first is stored */
-    virtual void setUnknown1d10(Target013007d0 *value, void *const *instances,
-                                u32 instanceCount); /* derived names */
+    /* slot 7 (0x13007d0): only the shader is stored */
+    virtual void setComputeShader(JsComputeShader *shader, void *const *instances,
+                                  u32 instanceCount); /* derived names */
     /* slot 8 (0x16c3858) */
     virtual void CSSetShaderResources(u32 StartSlot, u32 NumViews,
                                       JsShaderResourceView *const *ppShaderResourceViews);
@@ -186,11 +168,13 @@ class JsComputeContext : public Object0130acb0
     virtual void DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
     /* slot 11 (0x1302150): a dispatch of the groups, counted */
     virtual void Dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
-    /* slot 12 (0x1303c80): the target's slot 4 */
-    virtual void End(Target01303c80 *target); /* derived name */
-    /* slot 13 (0x1303ca0): the target's slot 5, -2 without one */
-    virtual int GetData(Target01303ca0 *target, void *first, void *second,
-                        void *third); /* derived name */
+    /* slot 12 (0x1303c80): the query's slot 4 */
+    virtual void End(Object01499f30 *pAsync); /* derived name */
+    /* slot 13 (0x1303ca0): the query's slot 5, -2 without one */
+    virtual int GetData(Object01499f30 *pAsync, void *pData, u32 DataSize,
+                        u32 GetDataFlags); /* derived name */
+    /* slot 14 (0x1af750, folded with other empty functions) */
+    virtual void setPredication(Object016c3b40 *pPredicate, bool PredicateValue); /* derived name */
     /* slot 15 (0x1301f00): a label of eight bytes set to 0x11, the
      * end-of-shader event that writes 0x10 to it, a wait for it and the
      * WRITE_DATA of 0x10 (as DispatchAndWait ends; leaf_01301f00.cpp) */
@@ -200,40 +184,50 @@ class JsComputeContext : public Object0130acb0
     virtual void CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByteOffset,
                                     JsUnorderedAccessView *pSrcView); /* derived name */
     /* slot 17 (0x13026f0): FUN_01302700 (AsyncCopyResource) with its two resources */
-    virtual void slot17(Object016c3be0 *pDstResource,
-                        Object016c3be0 *pSrcResource); /* derived name */
+    virtual void CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
     /* slots 18 and 19 (0x13025c0, 0x13024a0): a subresource mapped as
      * AsyncMap maps it (leaf_013025c0.cpp, leaf_013024a0.cpp) */
     virtual int slot18(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
                        JsMappedSubresource *mapped); /* derived name */
-    virtual int slot19(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
-                       void *unused, JsMappedSubresource *mapped); /* derived name */
+    virtual int Map(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags, u32 size,
+                    JsMappedSubresource *mapped);
     /* slot 20 (0x1303cc0): every shader resource unbound */
     virtual void clearShaderResources(); /* derived name */
+    /* slot 21 (0x1303a20): a label in the command buffer (leaf_01303a20.cpp) */
+    virtual u64 *writeEndOfPipeLabel(); /* derived name */
+    /* slot 22 (0x1303b30): a seven-word packet (leaf_01303b30.cpp) */
+    virtual void slot22(u64 value); /* derived name */
     /* slot 23 (0x1303bd0): the packet setting register 0x215 */
     virtual void setRegister215(u32 low, u32 middle, u32 high); /* derived name */
+    /* slot 24 (0x42d0, folded: false) */
+    virtual bool slot24(); /* derived name */
     /* slot 25 (0x13026e0): empty */
-    virtual void slot25(); /* derived name */
-    /* slot 26 (0x1303570), named by its checks; the box is not read */
+    virtual void slot25(Object016c3be0 *resource, u32 subresource); /* derived name */
+    /* slot 26 (0x1303570), named by its checks; the box and the pitches are
+     * not read */
     virtual void UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource,
-                                   const void *pDstBox, const void *pSrcData);
+                                   const void *pDstBox, const void *pSrcData, u32 SrcRowPitch,
+                                   u32 SrcDepthPitch);
     /* slot 27 (0x1496920): room for data in the command buffer behind a NOP
      * packet, aligned to 1 << alignment bytes; null when there is none */
-    virtual void *allocateEmbedded(u32 sizeInBytes, u32 alignment); /* derived name */
-    /* slot 28 (0x1303ce0): a seven-word packet carrying a 64-bit value */
-    virtual void slot28(u64 value); /* derived name */
+    virtual u64 allocateVolatile(u32 sizeInBytes, u32 alignment); /* derived name */
+    /* slot 28 (0x1303ce0): a seven-word packet carrying the label's address */
+    virtual void writeEvent(void *label); /* derived name */
     /* slot 29 (0x16c3900): occlusion queries are not supported here; the
      * check fails unconditionally (JsComputeContext.cpp:754) */
-    virtual void BeginOcclusion();
+    virtual void BeginOcclusion(void *block);
     /* slot 30 (0x16c3908): likewise (JsComputeContext.cpp:761) */
-    virtual void EndOcclusion();
+    virtual void EndOcclusion(void *block);
+    /* slots 31 and 32 (0x1af750, folded with other empty functions) */
+    virtual void slot31(bool flag, void *block); /* derived name */
+    virtual void slot32();                       /* derived name */
     /* slot 33 (0x1496a00): a push marker */
     virtual void PushMarker(const char *marker); /* derived name */
     /* slot 34 (0x1496a80): the marker closed */
     virtual void PopMarker(); /* derived name */
     /* slots 35 and 36 (0x1496ad0, 0x1496ae0) */
-    virtual void setUnknown2318(Target01496ad0 *value); /* derived name */
-    virtual Target01496ad0 *getUnknown2318() const;     /* derived name */
+    virtual void setUnknown130d0(Target01499f10 *value); /* derived name: at +0x2318 here */
+    virtual Target01499f10 *getUnknown130d0() const;     /* derived name */
 
     /* a GPU label yielded on until it reads 0x10 (called directly) */
     static void StallUntilSignaled(volatile u64 *handle);
@@ -291,10 +285,6 @@ class JsComputeContext : public Object0130acb0
         }
     }
 
-    u32 unknown30;
-    int dispatches; /* +0x34 (derived name) */
-    u32 unknown38;
-    u32 groups;    /* +0x3c: the groups dispatched (derived name) */
     u64 unknown40; /* +0x40 */
     u32 unknown48; /* +0x48: 1 after the reset */
     u8 unknown4c[0x60 - 0x4c];
@@ -321,10 +311,10 @@ class JsComputeContext : public Object0130acb0
     u32 *commandStart; /* +0x1ce0: the start of the last reset (derived name) */
     void *entry1ce8;   /* +0x1ce8 */
     u8 unknown1cf0[8];
-    void *entry1cf8;             /* +0x1cf8 */
-    void *entry1d00;             /* +0x1d00 */
-    void *entry1d08;             /* +0x1d08 */
-    Target013007d0 *unknown1d10; /* +0x1d10: stored by slot 7 */
+    void *entry1cf8;              /* +0x1cf8 */
+    void *entry1d00;              /* +0x1d00 */
+    void *entry1d08;              /* +0x1d08 */
+    JsComputeShader *unknown1d10; /* +0x1d10: stored by slot 7 */
     /* derived names, each array from the method that fills it */
     JsShaderResourceView
         *m_shaderResources[JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT];           /* +0x1d18 */
@@ -342,7 +332,7 @@ class JsComputeContext : public Object0130acb0
      * the command buffer when not (derived name) */
     bool useVolatileMemory;
     u8 unknown2311[0x2318 - 0x2311];
-    Target01496ad0 *unknown2318; /* +0x2318: stored by slot 35, returned by slot 36 */
+    Target01499f10 *unknown2318; /* +0x2318: stored by slot 35, returned by slot 36 */
 };
 
 #endif

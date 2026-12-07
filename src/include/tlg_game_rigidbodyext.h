@@ -11,9 +11,14 @@
 
 /* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
  * "PhysicsExt", the parent "EntityExt", the size 0x60) with the field
- * records "physicsType" at +0x50, "phase" +0x54 and "active" +0x58 */
+ * records named in quotes below (each of record kind 0, an int); the
+ * derived classes put their first fields at +0x5c, in this one's tail
+ * padding */
 struct PhysicsExt : Component00503fb0 {
-    u8 unknown34[0x28];
+    u8 unknown34[0x1c];
+    int physicsType; /* +0x50: "physicsType" */
+    int phase;       /* +0x54: "phase" */
+    int active;      /* +0x58: "active" */
 };
 
 /* FUN_00cebf60 registers it (FUN_00cbb0e0 at 0xced3c4: the name
@@ -37,7 +42,8 @@ struct RigidBodyExt : VolumeExt {
     u8 unknownac[0xb4];
 };
 
-static_assert(sizeof(PhysicsExt) == 0x60 && offsetof(VolumeExt, flags64) == 0x64 &&
+static_assert(offsetof(PhysicsExt, physicsType) == 0x50 && offsetof(PhysicsExt, active) == 0x58 &&
+                  sizeof(PhysicsExt) == 0x60 && offsetof(VolumeExt, flags64) == 0x64 &&
                   sizeof(VolumeExt) == 0xb0 && sizeof(RigidBodyExt) == 0x160,
               "RigidBodyExt");
 

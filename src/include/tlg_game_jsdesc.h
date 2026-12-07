@@ -9,6 +9,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_jsshaderresourceview.h"
+#include "tlg_game_jsunorderedaccessview.h"
 #include "tlg_game_jsunknown.h"
 
 /* derived names: the renderer's device (+0x2c8 of the object at 0x5835fb0,
@@ -39,12 +40,6 @@ class Texture01307080 : public JsUnknown
     u8 unknown1c[0x180 - 0x1c]; /* from JsUnknown's tail (its kind at +0x18) */
     Texture2DDesc01307080 desc; /* +0x180 */
 }; /* derived name */
-
-/* released through JsUnknown (ComputeInterface.cpp's 0xdf1e80: `lock xadd
- * qword [rdi+8]`, slot 2) */
-class View01324860 : public JsUnknown
-{
-}; /* derived name: an unordered access view */
 
 class View0131f910 : public JsUnknown
 {
@@ -79,14 +74,19 @@ int FUN_01307080(Device012ff2f0 *device, const Texture2DDesc01307080 *desc, cons
  * buffer (render/dev/LightBuffer.cpp's 0xdf9380) */
 int FUN_013217d0(JsUnknown *resource, const ResourceViewDesc013217d0 *desc,
                  JsShaderResourceView **view);
-int FUN_01324860(Texture01307080 *texture, const AccessViewDesc01324860 *desc, View01324860 **view);
+/* the unordered access view's maker takes any resource as well: a texture
+ * or a buffer (ComputeInterface.cpp's createResources passes its buffer at
+ * +0x608) */
+int FUN_01324860(JsUnknown *resource, const AccessViewDesc01324860 *desc,
+                 JsUnorderedAccessView **view);
 int FUN_0131f910(Texture01307080 *texture, const void *desc, View0131f910 **view);
 
 class JsDeviceContext;
 
 /* derived names: a texture's subresource copied into another's on the
- * device context (the destination first; leaf_00df3550.cpp, 0xdf3010) */
-void FUN_01312910(JsDeviceContext *self, Texture01307080 *destination, u32 destinationIndex,
-                  Texture01307080 *source, u32 sourceIndex);
+ * device context (the destination first; leaf_00df3550.cpp, 0xdf3010, and
+ * CopyResource with its resources, leaf_01312690.cpp) */
+void FUN_01312910(JsDeviceContext *self, JsUnknown *destination, u32 destinationIndex,
+                  JsUnknown *source, u32 sourceIndex);
 
 #endif

@@ -5,8 +5,9 @@
 
 /* derived name: the event packet for the register 0x528 when the mode at
  * +0x278 is 0x8000, else for 0x514 */
-void JsDeviceContext::writeEvent(u64 address)
+void JsDeviceContext::writeEvent(void *label)
 {
+    const u64 address = reinterpret_cast<u64>(label);
     if (mode == 0x8000)
         commands.writeEvent(0x528, address);
     else

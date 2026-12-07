@@ -5,7 +5,7 @@
 
 /* derived name: stores its pointer argument at +0x1d10. The pointer's target
  * is not traced; the other two arguments are not read. */
-void JsComputeContext::setUnknown1d10(Target013007d0 *value, void *const *, u32)
+void JsComputeContext::setComputeShader(JsComputeShader *value, void *const *, u32)
 {
     unknown1d10 = value;
 }

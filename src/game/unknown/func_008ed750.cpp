@@ -1150,7 +1150,12 @@ void FUN_008ebf40(const char *name) /* derived name */
 // leaf_00c831d0.cpp (round 1357C, 1 compile): FUN_008ebf40's residual three times: on each nil
 // argument's path the base keeps the pointer at 0x5938c40 from the push's own read for the next push
 // (`mov rcx, [rax+0x40]` at 0x8ec30b and 0x8ec364, reloaded only after a string's calls), this module
-// reads it again after the push's stores
+// reads it again after the push's stores. With the D_5938c40 row (local_data, untaken) 191/199 in the
+// whole module (round 1529S): left the flag's push, the base `setne bl; movzx esi, bl; xor ebx, ebx`
+// with the slot in rdx, here `setne dl; xor ebx, ebx; movzx edx, dl` with the slot in rsi (rbx is
+// call()'s state, null when the holder is). Round 1546S, two compiles in the module: the flag as a
+// bool local at the top, unchanged (191/199); the push written out with the state read before the
+// comparison, 754 bytes (87/199)
 void FUN_008ec1d0(const char *name, const char *event, int flag) /* derived name */
 {
     Object016b0448 *object = D_581f740;

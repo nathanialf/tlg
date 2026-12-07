@@ -19,22 +19,22 @@ int FUN_003b0f80(Object016ab1d8 *self, Object016ab1d8 *other, int toOther, Float
                  float minimum, float maximum)
 {
     int result = 1;
-    const float saved = self->unknown330;
-    const float step = clamp(other->length348 - self->length348, 0.0f, maximum);
+    const float saved = self->FrontLen;
+    const float step = clamp(other->FrontRest - self->FrontRest, 0.0f, maximum);
     if (step > minimum) {
-        self->unknown330 = saved + step;
+        self->FrontLen = saved + step;
         if (toOther) {
             result = FUN_00521d20(self, other, 0, step);
         } else {
             result = walkFromTail(self, step);
-            if (!(self->unknown330 > self->length348))
+            if (!(self->FrontLen > self->FrontRest))
                 result = result ? FUN_00517010(self, 0.0f, 0) : 0;
         }
         if (!result) {
             const Float4 &tail = self->tail288->point;
             point->set(tail.x, tail.y, tail.z, tail.w);
         }
-        self->unknown330 = saved;
+        self->FrontLen = saved;
         FUN_0051b380(self);
     }
     return result;

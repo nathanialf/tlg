@@ -14,6 +14,6 @@ void FUN_00bd7a00(JsComputeContext *context, Object00b8a230 *set, unsigned count
     views[0] = object->unknown20->unknown50->object()->getShaderResourceView();
     views[1] = object->unknown20->unknown48->object()->getShaderResourceView();
     context->CSSetShaderResources(0, 2, views);
-    context->setUnknown1d10(D_5835fb0->shader1428, 0, 0);
+    context->setComputeShader(D_5835fb0->shader1428, 0, 0);
     context->DispatchAndWait((count / 3 + 63) / 64, 1, 1);
 }

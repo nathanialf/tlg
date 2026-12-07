@@ -24,7 +24,7 @@ Object016beeb0::~Object016beeb0()
             delete array290.at(i).object8;
         array290.clear();
         for (int i = 0; i < 4; ++i) {
-            if (Node011f7800 *node = refs268[i].get()) {
+            if (Object016cd3f8 *node = refs268[i].get()) {
                 node->unknowna0 = 0;
                 refs268[i].clear();
             }

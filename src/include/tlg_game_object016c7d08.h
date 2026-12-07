@@ -48,7 +48,9 @@ struct Cameras057c9390 { /* derived name */
     Object016b85e0 *objects1e8[3];
     u8 unknown200[0x10];
     Object016b85e0 *target210; /* +0x210: the node a FixCamera follows (FUN_0061bd60) */
-    u8 unknown218[0xff8];
+    u8 unknown218[0xf19];
+    u8 flags1131; /* +0x1131: bit 2 keeps the node's view (AnimationCamera's slot 11, 0xafcefa) */
+    u8 unknown1132[0xde];
     Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
 };
 

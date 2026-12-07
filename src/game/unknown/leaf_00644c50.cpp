@@ -36,12 +36,6 @@ extern const char D_15a8fba[5]; /* "Fall" */
  * or its object; true when the object's name is the one "Fall" looks up
  * (interned as a copy: `xor ecx, ecx`), else when its flag is clear and the
  * pointer at +0x230 is null or not the one at +0x1f0 */
-// NONMATCHING: the last compare: the base branches to its own false block (`cmp rcx, [rbx+0x1f0];
-// je`, then `mov bl, 1` shared with the other true edges), the build forms `setne` (181 bytes, base
-// 178); written with early returns the two false arms merge into one block
-// Tried (672C): the name a named local and `if (...) return true; return false;`: the last compare branches as the base (no `setne`), but the 1 is set before the name's test (`mov r14b, 1`) where the base keeps a true block of its own (`mov bl, 1; jmp`).
-// Round 679C: each test an if with its own return (the name local kept): the same bytes (54 of 57); the base's
-// four constants are split critical edges into the release block (the result in rbx, the record's register).
 bool FUN_00644c50() /* derived name */
 {
     Member057c9390_40 *record = D_57c9390->unknown40;
@@ -51,9 +45,10 @@ bool FUN_00644c50() /* derived name */
     if (!object)
         return false;
     const Name name(D_15a8fba, false);
+    bool result = false;
     if (object->unknown68 == name ||
         (!object->unknown2441_1 &&
          !(record->unknown230 && record->unknown230 == record->unknown1f0)))
-        return true;
-    return false;
+        result = true;
+    return result;
 }

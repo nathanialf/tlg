@@ -237,7 +237,12 @@ class Object016cc1f0 : public Object016b9108 /* derived name */
 
 /* derived names: the class whose vtable is at 0x16cd3f8
  * (config/vtables.derived.base.txt, stored by FUN_00991bf0): its slots 2 to
- * 4 are the base's. 0xb0 bytes (`mov edi, 0xb0` before operator new in its creator). Its fields are traced only where the creator sets them. */
+ * 4 are the base's. 0xb0 bytes (`mov edi, 0xb0` before operator new in its
+ * creator). The executable registers it as "HomingHandTarget" (type record
+ * 0x58222f8, size 0xb0, registered in FUN_009c42e0): the field names from
+ * +0x24 to +0x70 are the registration's, with its kinds (int, unsigned at
+ * +0x44, float, a 16-byte vector at +0x50 and +0x60); +0x74 and +0xa0 are not
+ * registered. */
 class Object016cd3f8 : public Object016b9108 /* derived name */
 {
   public:
@@ -245,20 +250,20 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
      * the body: the fields in their order, the value at +0x60 copied member by member from D_58224c0, then bit 0 of the flags at +0x16 set */
     Object016cd3f8(const Name &name) : Object016b9108(name)
     {
-        unknown24 = 1;
-        unknown28 = 0;
-        unknown2c = 1;
-        unknown30 = 0;
-        unknown34 = 0;
-        unknown38 = 0;
-        unknown3c = 1.0f;
-        unknown40 = 0;
-        unknown44 = 2;
-        unknown48 = 1.0f;
-        unknown4c = 2.0f;
-        unknown50 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown60.set(D_58224c0);
-        unknown70 = 1.0f;
+        enableDistanceCheck = 1;
+        enableCoordinateCorrection = 0;
+        isWristPos = 1;
+        allowPAOverwrite = 0;
+        enableLimit = 0;
+        absoluteRatio = 0.0f;
+        ikBlend = 1.0f;
+        aliveTime = 0.0f;
+        wristModifyAxis = 2;
+        wristModifyInfluence = 1.0f;
+        maxDistance = 2.0f;
+        pivot = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+        detachMask.set(D_58224c0);
+        influence = 1.0f;
         unknown74 = 0;
         unknowna0 = 0;
         flags16 |= 1;
@@ -267,21 +272,21 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
     virtual ~Object016cd3f8() {}
 
     /* public: FUN_00f8c790 sets five of them on the object it makes */
-    int unknown24;           /* +0x24: 1 from the constructor */
-    int unknown28;           /* +0x28: 0 from the constructor */
-    int unknown2c;           /* +0x2c: 1 from the constructor */
-    int unknown30;           /* +0x30: 0 from the constructor */
-    int unknown34;           /* +0x34: 0 from the constructor */
-    int unknown38;           /* +0x38: 0 from the constructor */
-    float unknown3c;         /* +0x3c: 1.0 from the constructor */
-    int unknown40;           /* +0x40: 0 from the constructor */
-    int unknown44;           /* +0x44: 2 from the constructor */
-    float unknown48;         /* +0x48: 1.0 from the constructor */
-    float unknown4c;         /* +0x4c: 2.0 from the constructor */
-    Float4 unknown50;        /* +0x50: zero from the constructor; not traced */
-    Value004af700 unknown60; /* +0x60: D_58224c0 from the constructor */
-    float unknown70;         /* +0x70: 1.0 from the constructor */
-    int unknown74;           /* +0x74: 0 from the constructor */
+    int enableDistanceCheck;        /* +0x24: 1 from the constructor */
+    int enableCoordinateCorrection; /* +0x28: 0 from the constructor */
+    int isWristPos;                 /* +0x2c: 1 from the constructor */
+    int allowPAOverwrite;           /* +0x30: 0 from the constructor */
+    int enableLimit;                /* +0x34: 0 from the constructor */
+    float absoluteRatio;            /* +0x38: 0.0 from the constructor */
+    float ikBlend;                  /* +0x3c: 1.0 from the constructor */
+    float aliveTime;                /* +0x40: 0.0 from the constructor */
+    unsigned wristModifyAxis;       /* +0x44: 2 from the constructor */
+    float wristModifyInfluence;     /* +0x48: 1.0 from the constructor */
+    float maxDistance;              /* +0x4c: 2.0 from the constructor */
+    Float4 pivot;                   /* +0x50: zero from the constructor (an unaligned store) */
+    Value004af700 detachMask;       /* +0x60: D_58224c0 from the constructor, member by member */
+    float influence;                /* +0x70: 1.0 from the constructor */
+    int unknown74;                  /* +0x74: 0 from the constructor */
     u8 unknown78[0x28];
     void *unknowna0; /* +0xa0: null from the constructor */
     u8 unknowna8[0x8];

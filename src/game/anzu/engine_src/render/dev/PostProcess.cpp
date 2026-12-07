@@ -34,7 +34,7 @@ struct Target00dfa680 {             /* derived name */
     unsigned format;                /* +0x0 */
     Texture01307080 *texture;       /* +0x8 */
     JsShaderResourceView *resource; /* +0x10 */
-    View01324860 *access;           /* +0x18 */
+    JsUnorderedAccessView *access;  /* +0x18 */
     View0131f910 *target;           /* +0x20 */
 };
 
@@ -80,7 +80,7 @@ void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsig
 struct Readback00dfb510 {           /* derived name */
     Texture01307080 *texture;       /* +0x0 */
     JsShaderResourceView *resource; /* +0x8 */
-    View01324860 *access;           /* +0x10 */
+    JsUnorderedAccessView *access;  /* +0x10 */
     Texture01307080 *staging;       /* +0x18 */
 };
 

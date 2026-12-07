@@ -2,26 +2,14 @@
 #include "tlg_types.h"
 
 #include "tlg_game_jscomputecontext.h"
+#include "tlg_game_object01499f30.h"
 
-/* derived names: -2 without a target, else what slot 5 of the target returns
- * for the context and the three further arguments, passed on, as a tail call
- * (their types are not traced). */
-class Target01303ca0 /* derived name */
+/* slot 13: -2 without a query, else what the query's slot 5 returns for
+ * the context and the three further arguments, passed on, as a tail call. */
+int JsComputeContext::GetData(Object01499f30 *pAsync, void *pData, u32 DataSize, u32 GetDataFlags)
 {
-  public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual int slot5(JsComputeContext *context, void *first, void *second,
-                      void *third); /* derived name */
-};
-
-int JsComputeContext::GetData(Target01303ca0 *target, void *first, void *second, void *third)
-{
-    if (target) {
-        return target->slot5(this, first, second, third);
+    if (pAsync) {
+        return pAsync->FUN_0131f300(this, pData, DataSize, GetDataFlags);
     }
     return -2;
 }

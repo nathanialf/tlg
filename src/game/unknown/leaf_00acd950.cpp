@@ -2,6 +2,7 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 #include "tlg_game_component0043c0c0.h"
+#include "tlg_game_mode00ac1020.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -11,10 +12,6 @@
  * the owner's state at +0x380, or -1 when it equals the state's int at +0x0,
  * then points the owner's field at +0x430 to the object at 0x14f0820. Class
  * and method unknown; the types beyond their widths are not traced. */
-struct Handle00acd950 {       /* derived name */
-    Component0043c0c0 *owner; /* +0x0 */
-};
-
 struct Object00acd950 {       /* derived name */
     u8 unknown0[8];           /* +0x0: the vtable pointer */
     Handle00acd950 *unknown8; /* +0x8 */
@@ -148,8 +145,7 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
 }
 
 /* derived names: slot 6 of the vtable at 0x16b35a0, the soldier AI mode
- * whose slot 5 is FUN_00ac0fe0 (leaf_00ac0fe0.cpp, Mode00ac0fe0: the same
- * class, its fields read there as an int and a float). The owner's time
+ * whose slot 5 is FUN_00ac0fe0 (leaf_00ac0fe0.cpp). The owner's time
  * noted at +0x1c while its flag at +0x48b is clear; a target at +0x40 of its
  * record at +0x350 with bit 7 of +0x58 set marks +0x19 with the time at
  * +0x20, a mark half a second old is cleared; while +0x18 is clear and the
@@ -160,18 +156,9 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
  * FUN_00acd950's, a 6 from FUN_00abfac0 taken as 0 unless +0x18 is set,
  * the object at 0x14f09d8 into +0x430, 10 into +0x53c, and code 0x38 to
  * the owner when the target at +0x50 is there without bit 7, the world's
- * two flags are clear, +0x18 is set and the same records' test holds */
-struct Mode00ac1020 {         /* derived name */
-    u8 unknown0[8];           /* +0x0: the vtable pointer */
-    Handle00acd950 *unknown8; /* +0x8 */
-    u8 unknown10[0x8];
-    bool ready;  /* +0x18 */
-    bool marked; /* +0x19 */
-    u8 unknown1a[0x2];
-    float start;    /* +0x1c */
-    float markedAt; /* +0x20 */
-};
-
+ * two flags are clear, +0x18 is set and the same records' test holds.
+ * The mode is tlg_game_mode00ac1020.h's Mode00ac1020: +0x18 `ready`, +0x19
+ * `marked`, +0x1c `start`, +0x20 `markedAt` */
 extern const u8 D_14f09d8[]; /* the type is not traced */
 
 void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
@@ -181,7 +168,7 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
     if (!owner->unknown48b)
         self->start = time;
     Target0043c0c0 *target = owner->targetInfo->target40;
-    if (target && (target->flags58 & 0x80)) {
+    if (target && (target->recognitionFlags & 0x80)) {
         self->marked = true;
         self->markedAt = time;
     }
@@ -207,7 +194,7 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
     owner->unknown430 = D_14f09d8;
     owner->unknown53c = 10;
     Target0043c0c0 *other = owner->targetInfo->target50;
-    if (other && !(other->flags58 & 0x80)) {
+    if (other && !(other->recognitionFlags & 0x80)) {
         Member00acd5b0_900 *world = D_57c9390->unknown38->unknown900;
         if (!world->unknown13c && !world->unknown13f && self->ready &&
             (owner->unknown348->unknown58 != 0 || owner->unknown48f))

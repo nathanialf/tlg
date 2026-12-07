@@ -20,9 +20,9 @@ Object016aaa40::Object016aaa40(const Name &name)
     reset();
     if (D_57c9390->managerc8->mode184 == 1) {
         FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool190), 0, 0);
-        pool190.get()->unknown100 &= ~2;
+        pool190.get()->flags &= ~2;
         FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool198), 0, 0);
-        pool198.get()->unknown100 &= ~2;
+        pool198.get()->flags &= ~2;
     }
     RequestControlCommands.clear(0);
 }

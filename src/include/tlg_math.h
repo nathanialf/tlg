@@ -79,6 +79,10 @@ struct alignas(16) Float4A { /* derived name */
 
     Float4A(const Float4Data &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
+    /* from a four-byte aligned Float4, lane by lane: FUN_00339780 copies a
+     * joint's position so, each lane a 4-byte load and store in turn */
+    Float4A(const Float4 &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+
     Float4A &operator=(const Float4Data &o)
     {
         x = o.x;
@@ -94,6 +98,12 @@ struct alignas(16) Float4A { /* derived name */
         y = y_;
         z = z_;
         w = w_;
+    }
+
+    /* lane `index` of the four (FUN_002a49d0 reads them at a signed index) */
+    float operator[](int index) const
+    {
+        return (&x)[index];
     }
 };
 

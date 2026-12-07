@@ -82,9 +82,31 @@ struct Joint0145a690 {
     u8 unknown30[0x10];
 };
 
+/* derived names: a pose of a rig's layer, its joints from +0x10 (their
+ * count not traced) */
+struct LayerPose0145a690 { /* derived name */
+    u8 unknown0[0x10];
+    Joint0145a690 joints[1]; /* +0x10 */
+};
+
+/* derived names: a layer of a rig, 0xa8 bytes (the fifth at +0x2a0) */
+struct RigLayer0145a690 {    /* derived name */
+    LayerPose0145a690 *pose; /* +0x0 */
+    u8 unknown8[0xa0];
+};
+
 struct Rig0145a690 {
     u8 unknown0[0xf0];
-    Joint0145a690 *joints; /* +0xf0 */
+    Joint0145a690 *joints;    /* +0xf0 */
+    RigLayer0145a690 *layers; /* +0xf8 */
+    u32 layerCount;           /* +0x100 */
+
+    /* the joints of a layer's pose, none past the last layer (FUN_013fd770
+     * reads the fifth's: `cmp dword [rig+0x100], 5; jb`) */
+    Joint0145a690 *layerJoints(u32 index) const /* derived name */
+    {
+        return index < layerCount ? layers[index].pose->joints : 0;
+    }
 };
 
 struct Owner0145a690 {

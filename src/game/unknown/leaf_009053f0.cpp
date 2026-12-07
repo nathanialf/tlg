@@ -30,7 +30,7 @@ Owner00c69e10 *Owner00c69e10::FUN_009053f0(const char *name, unsigned count)
     Owner00c69e10 *copy = /* derived name */
         static_cast<Owner00c69e10 *>(objects->object(Name(copyName), D_593a510));
     if (!count)
-        count = vertices48.get()->count;
+        count = vertices48.get()->num;
     copy->flags16 |= 1;
     Object016baa48 *vertices = vertices48.get(); /* derived name */
     Object016baa48 *source = source50.get();     /* derived name */
@@ -40,7 +40,7 @@ Owner00c69e10 *Owner00c69e10::FUN_009053f0(const char *name, unsigned count)
     copy->vertices48.set(vertices);
     copy->source50.set(source);
     copy->format40 = 1;
-    const int kind = copy->vertices48.get()->kind;
+    const int kind = copy->vertices48.get()->type;
     copy->flags44 = kind == 1 || kind == 2;
     copy->unknown58.set(unknown58.get());
     for (unsigned i = 0; i < slots.size(); ++i)

@@ -19,6 +19,7 @@ extern Type00503fb0 *D_5949608;
 // read again from the frame). Left: registers around the interning: the base keeps the registry in
 // r15 and the source in r14 and takes the name table's address again (`lea r13` before
 // FUN_013baad0), this build copies r13, r14, r15 round and spills the registry (frame 0x1038).
+// Round 1557D, against the registered StreamBuffer: single-unit 27/98, 393 bytes, unchanged.
 void Owner00c69e10::FUN_00d51e60(const Source00d51e60 *source)
 {
     Object05945a38 *objects = D_5945a38;

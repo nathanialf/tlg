@@ -32,7 +32,7 @@ int FUN_00ab8500(lua_State *state) /* derived name */
     FUN_00c8d380(&third, &maxRadius);
     int found = 0;
     if (PathPoint0051b980 *point = path->unknown270) {
-        const float limit = path->unknown338 * -6.0f + length;
+        const float limit = path->Interval * -6.0f + length;
         float walked = 0.0f;
         unsigned bends = 0;
         unsigned straight = 0;

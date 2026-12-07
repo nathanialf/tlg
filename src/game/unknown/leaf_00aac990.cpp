@@ -37,7 +37,7 @@ int FUN_00aac990(lua_State *state)
     if (!link)
         return 0;
     Object00aabe40 *target = findNamed<Object00aabe40>(link->target, D_582a300);
-    if (!target || !(target->unknownac & 1))
+    if (!target || !(target->recognitionFlags & 1))
         return 0;
     if (Interest00aaadc0 *interest = holder->links->level0.find(target->name.index)) {
         NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);

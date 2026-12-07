@@ -4,14 +4,8 @@
 /* hksi_lua_setlocal (the name from its assertion messages): the n-th local
  * variable of the call ar describes set to the value popped from the
  * stack's top, its name returned (null and nothing popped without one or
- * with an empty frame); the call timed */
-// NONMATCHING: the base loads the popped value's type and value before it stores the new top; the
-// build stores the top first
-// Round 560C, link-stage IR cut and compiled alone: with the popped value's type and value loaded
-// before the top's store and the slot's two stores after it, the function is equal (127/127, the
-// entry's registers too). Compiled in the module, `const HksObject value = s->top[-1]; --s->top;
-// *slot = value;` keeps the copy on the stack (a canary and a 0x38 frame; 135 instructions):
-// reverted.
+ * with an empty frame); the call timed. The popped value is read whole
+ * before the top is stored (cookbook 34780). */
 const char *FUN_00db5b50(lua_State *s, const lua_Debug *ar, int n)
 {
     if (!(s != 0)) {
@@ -34,9 +28,12 @@ const char *FUN_00db5b50(lua_State *s, const lua_Debug *ar, int n)
         name = FUN_00ddb700(s, ar, n);
         if (name) {
             HksObject *slot = &(*frameBaseSlot(s, ar->i_ci))[n - 1];
-            const HksObject *value = --s->top;
-            slot->type = value->type;
-            slot->value = value->value;
+            HksObject *top = s->top - 1;
+            const int type = top->type;
+            void *const pointer = top->value.pointer;
+            s->top = top;
+            slot->type = type;
+            slot->value.pointer = pointer;
         }
     }
     return name;

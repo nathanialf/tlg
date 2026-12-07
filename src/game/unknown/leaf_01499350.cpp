@@ -4,8 +4,9 @@
 #include "tlg_game_jsdevicecontext.h"
 
 /* derived name: stores its pointer argument at +0x4670, the compute shader
- * PrepareDispatch reads (m_pCurrentComputeShader). */
-void JsDeviceContext::setUnknown4670(Target01499350 *value)
+ * PrepareDispatch reads (m_pCurrentComputeShader); the other two arguments
+ * are not read. */
+void JsDeviceContext::setComputeShader(JsComputeShader *value, void *const *, u32)
 {
     m_pCurrentComputeShader = value;
 }

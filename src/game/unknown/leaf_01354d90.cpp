@@ -53,7 +53,13 @@ struct Owner01354d90 { /* derived name */
 // +0x34, then +0x10 (`mov edx, [rbx+0x20]; mov esi, [rbx+0x24]; mov edi, [rbx+0x28]` before the
 // first store); field by field each word is read after the store before it. A record built in a
 // local and copied reads all six first. The groups are sub-objects copied through values (a
-// three-word type whose copy is not a memcpy, 12 bytes lowering to a qword and a dword).
+// three-word type whose copy is not a memcpy, 12 bytes lowering to a qword and a dword). Round
+// 1566D (2 compiles, reverted; scratch d1566/leaf_01354d90.probe2.cpp): each group assigned from a
+// temporary made by a value constructor (Triple(a, b, c), Group(word, pair)) gives the base's second
+// group exactly (`mov edx, [+0x30]; mov rsi, [+0x34]` then both stores: SROA slices the temporary at
+// its fields); the first group's two leading words are then merged into one qword load and store
+// (327 bytes): the base keeps three dwords. A by-value getter returning the group gives {i64, i32}
+// slices (the return's coercion) instead.
 void FUN_01354d90(void *, Owner01354d90 *owner) /* derived name */
 {
     unsigned index = 0;

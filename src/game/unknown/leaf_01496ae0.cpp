@@ -4,7 +4,7 @@
 #include "tlg_game_jscomputecontext.h"
 
 /* derived name: returns the pointer slot 35 stores at +0x2318. */
-Target01496ad0 *JsComputeContext::getUnknown2318() const
+Target01499f10 *JsComputeContext::getUnknown130d0() const
 {
     return unknown2318;
 }

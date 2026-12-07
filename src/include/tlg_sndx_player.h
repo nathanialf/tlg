@@ -29,7 +29,8 @@ struct Parameters00edb7d0 { /* derived name */
     f32 unknown6c; /* +0x6c: parameter 17 */
     u8 unknown70[0x8];
     f32 unknown78; /* +0x78: parameter 20 */
-    u8 unknown7c[0xa8];
+    f32 unknown7c; /* +0x7c: parameter 21, the rate a player's time runs at (FUN_00ede120) */
+    u8 unknown80[0xa4];
     s8 places[8]; /* +0x124: parameters 75 to 82, a byte each (kind 0) */
     u8 unknown12c[0x60];
 

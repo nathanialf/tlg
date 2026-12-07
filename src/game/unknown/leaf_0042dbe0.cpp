@@ -27,7 +27,14 @@ void FUN_0042dbe0(Object0042dbe0 *self) /* derived name */
 // position and the style temporaries of the call, cookbook 14980): the inlined FUN_0042dbe0's
 // re-test of the slot is threaded here (`jne` past it, the null reload's `je` to the exit) where
 // the base re-tests it at 0x4eb01d on both paths. The module build (where FUN_002054d0 is
-// defined) not measured this round. Round 847B
+// defined) not measured this round. Round 847B. Round 1569S (1 compile): in a mini with leaf_002054d0.cpp the same
+// 53/55. With FUN_004eafd0 in a unit of its own (FUN_0042dbe0 inlined only by the link) the re-test is the base's on
+// every path (no threading), but the slot's address is made in the call's block (`lea r14` before the call, the
+// tests `cmp [rbx+0x108]`; the exit block's GEP is a new one the link's GVN does not merge), 203 bytes: taken back.
+// The base has both: one address in r14 from the entry and the re-test kept, which fits the re-test reading the
+// slot through another type than FUN_0042dbe0's reads (tlg_game_node.h's AtomicRef0045c470 note: a read of the
+// same type is taken as the tested null); the slot's real type (+0x108 is what FUN_002054d0 exchanges into) is the
+// lead, not measured.
 void FUN_004eafd0(Object0042dbe0 *self) /* derived name */
 {
     FUN_0042dbe0(self);

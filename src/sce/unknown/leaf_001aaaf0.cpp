@@ -73,11 +73,15 @@ int FUN_001aaaf0(Object001aaaf0 *self, const SurfaceParams001aebe0 *params) /* d
  * pitch times the bits per element) and z slices (a row times the height at
  * +0x1c), the bit sum shifted down by 3, and returns 0; returns 0x80d30000
  * without an output, as the format table's readers in leaf_001a72a0.cpp do. */
-// NONMATCHING: 11/18, 58 bytes both: only the z term's two-address choice differs: the base zero-extends z into a
+// NONMATCHING: 12/18, 58 bytes both: the z term's two-address choice differed: the base zero-extends z into a
 // free register and ties it (`mov edi, r8d; imul rdi, rax`, then `add rdx, rdi`), this build ties the slice
 // (`mov ecx, r8d; imul rax, rcx`). Round 1372B: the slice written inline (its height read after the y term)
 // gave the base's folded `imul eax, [rdi + 0x1c]` and order; the y term first gave the base's `add rdx, rcx`.
-// Next: the z product's operand order (the def order TwoAddress compares when it commutes).
+// Round 1565S (1 compile): the slice written first in the z product (`(u64)(row * height) * z`) ties z as the
+// base does (`imul rcx, rax`, 12/18); left: z's widening `mov` comes after the y and x terms' add here (into the
+// freed rcx), before it in the base (into edi), and the last add then accumulates into rcx, not rdx.
+// Round 1567B: the z term written first in the outer sum reads the height before the products (60 bytes,
+// 4/19): reverted.
 int FUN_001aac10(const Object001aaaf0 *self, u64 *out, u32 x, u32 y, u32 z) /* derived name */
 {
     if (!out) {
@@ -85,7 +89,7 @@ int FUN_001aac10(const Object001aaaf0 *self, u64 *out, u32 x, u32 y, u32 z) /* d
     }
     u32 bits = self->bits;
     u32 row = self->pitch * bits;
-    *out = ((u64)y * row + (u64)(x * bits) + (u64)z * (row * self->height1c)) >> 3;
+    *out = ((u64)y * row + (u64)(x * bits) + (u64)(row * self->height1c) * z) >> 3;
     return 0;
 }
 

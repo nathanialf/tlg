@@ -16,23 +16,23 @@
  * (the loop at 0xdf11a0) */
 struct Set016bd3b0 /* derived name */
 {
-    Object016b7840 *texture; /* +0x0 */
-    View01324860 *access8;   /* +0x8 */
-    View01324860 *access10;  /* +0x10 */
-    View01324860 *access18;  /* +0x18 */
-    View01324860 *access20;  /* +0x20 */
-    View01324860 *access28;  /* +0x28 */
-    View01324860 *access30;  /* +0x30 */
-    View01324860 *access38;  /* +0x38 */
-    View01324860 *access40;  /* +0x40 */
-    View01324860 *access48;  /* +0x48 */
-    View01324860 *access50;  /* +0x50 */
-    View01324860 *access58;  /* +0x58 */
-    View01324860 *access60;  /* +0x60 */
-    View01324860 *access68;  /* +0x68 */
-    View01324860 *access70;  /* +0x70 */
-    View01324860 *access78;  /* +0x78 */
-    View01324860 *access80;  /* +0x80 */
+    Object016b7840 *texture;         /* +0x0 */
+    JsUnorderedAccessView *access8;  /* +0x8 */
+    JsUnorderedAccessView *access10; /* +0x10 */
+    JsUnorderedAccessView *access18; /* +0x18 */
+    JsUnorderedAccessView *access20; /* +0x20 */
+    JsUnorderedAccessView *access28; /* +0x28 */
+    JsUnorderedAccessView *access30; /* +0x30 */
+    JsUnorderedAccessView *access38; /* +0x38 */
+    JsUnorderedAccessView *access40; /* +0x40 */
+    JsUnorderedAccessView *access48; /* +0x48 */
+    JsUnorderedAccessView *access50; /* +0x50 */
+    JsUnorderedAccessView *access58; /* +0x58 */
+    JsUnorderedAccessView *access60; /* +0x60 */
+    JsUnorderedAccessView *access68; /* +0x68 */
+    JsUnorderedAccessView *access70; /* +0x70 */
+    JsUnorderedAccessView *access78; /* +0x78 */
+    JsUnorderedAccessView *access80; /* +0x80 */
 };
 
 static_assert(sizeof(Set016bd3b0) == 0x88, "Set016bd3b0: five from +0xd0 to +0x378");
@@ -41,13 +41,13 @@ static_assert(sizeof(Set016bd3b0) == 0x88, "Set016bd3b0: five from +0xd0 to +0x3
  * with its shader resource view and its unordered access view (0x28 bytes,
  * sixteen from +0x378; findTarget, FUN_00df1e80); the three references
  * plain pointers dropped by FUN_00df1030 (the loop at 0xdf10e0) */
-struct Target00df1e80 {         /* derived name */
-    u32 width;                  /* +0x0 */
-    u32 height;                 /* +0x4 */
-    u32 format;                 /* +0x8 */
-    Texture01307080 *texture;   /* +0x10 */
-    JsShaderResourceView *view; /* +0x18 */
-    View01324860 *access;       /* +0x20 */
+struct Target00df1e80 {            /* derived name */
+    u32 width;                     /* +0x0 */
+    u32 height;                    /* +0x4 */
+    u32 format;                    /* +0x8 */
+    Texture01307080 *texture;      /* +0x10 */
+    JsShaderResourceView *view;    /* +0x18 */
+    JsUnorderedAccessView *access; /* +0x20 */
 };
 
 static_assert(sizeof(Target00df1e80) == 0x28, "Target00df1e80: sixteen from +0x378 to +0x5f8");
@@ -117,14 +117,14 @@ class Object016bd3b0 /* derived name */
     u64 unknown70[10];
     SharedRef00901550<JsUnknown> sharedc0; /* +0xc0: 0x50 bytes of constants */
     u8 unknownc8[0x8];
-    Set016bd3b0 sets[5];        /* +0xd0 */
-    Target00df1e80 targets[16]; /* +0x378 */
-    u32 targetCount;            /* +0x5f8: the targets in use */
-    u32 nextTarget;             /* +0x5fc: the one made again when all are */
-    Texture01307080 *readback;  /* +0x600: CPU-readable, made by readBack */
-    JsUnknown *shared608;       /* +0x608: a buffer of 0x80000 bytes for unordered access */
-    JsUnknown *shared610;       /* +0x610: its staging copy, read and written by the CPU */
-    View01324860 *shared618;    /* +0x618: the buffer's unordered access view */
+    Set016bd3b0 sets[5];              /* +0xd0 */
+    Target00df1e80 targets[16];       /* +0x378 */
+    u32 targetCount;                  /* +0x5f8: the targets in use */
+    u32 nextTarget;                   /* +0x5fc: the one made again when all are */
+    Texture01307080 *readback;        /* +0x600: CPU-readable, made by readBack */
+    JsUnknown *shared608;             /* +0x608: a buffer of 0x80000 bytes for unordered access */
+    JsUnknown *shared610;             /* +0x610: its staging copy, read and written by the CPU */
+    JsUnorderedAccessView *shared618; /* +0x618: the buffer's unordered access view */
     JsConstants<Constants00df3670> constants620; /* +0x620: its buffer at +0x630 */
     u8 unknown638[0x10];
     u64 unknown648;

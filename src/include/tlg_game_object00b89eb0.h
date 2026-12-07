@@ -16,7 +16,7 @@
 class JsDeviceContext;
 class JsUnknown;
 class Object00b89eb0;
-struct Target013007d0;
+struct JsComputeShader;
 
 /* derived names: the renderer (the object at 0x5835fb0), as far as the
  * set's users read it: its device context at +0x2d8 (handed to
@@ -34,9 +34,9 @@ struct Object05835fb0 { /* derived name */
     u8 unknown840[0xe48 - 0x840];
     JsUnknown *targete48; /* +0xe48 */
     u8 unknowne50[0x1428 - 0xe50];
-    Target013007d0 *shader1428; /* +0x1428 */
+    JsComputeShader *shader1428; /* +0x1428 */
     u8 unknown1430[0x8];
-    Target013007d0 *shader1438; /* +0x1438 */
+    JsComputeShader *shader1438; /* +0x1438 */
     u8 unknown1440[0x3bc8 - 0x1440];
     void *state3bc8; /* +0x3bc8 */
     u8 unknown3bd0[0x3bf0 - 0x3bd0];

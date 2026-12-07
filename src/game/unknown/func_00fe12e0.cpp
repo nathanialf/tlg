@@ -73,3 +73,69 @@ void FUN_013e9220(Float4 *out, float cosine) /* derived name */
     out->z = sqrtf(component<2>(squares));
     out->w = sqrtf(component<3>(squares));
 }
+
+#include "tlg_game_aim010c25d0.h"
+#include "tlg_game_object014068b0.h"
+
+/* derived names: the two joints a bend reads: the one it turns (+0x0) and
+ * the one whose rotation it reads (+0x8) */
+struct Joints00fe1740 { /* derived name */
+    int target;         /* +0x0 */
+    int unknown4;       /* +0x4: not read here */
+    int source;         /* +0x8 */
+};
+
+/* derived names: a bend of one joint toward another's x axis, 0x28 bytes
+ * (FUN_00fdf160 runs four of them, from +0x290 of its object) */
+struct Bend00fe1740 {       /* derived name */
+    Model014068b0 *model;   /* +0x0 */
+    Joints00fe1740 *joints; /* +0x8 */
+    u8 unknown10[0x20 - 0x10];
+    float amount; /* +0x20: the bend's scale */
+};
+
+/* derived name: the source joint's x axis, seen from the inverse of its
+ * rotation (w not negative), added to this file's VECTOR_X and made unit
+ * length (VECTOR_X when too short); its cross product with VECTOR_Z scaled
+ * by the amount is a turn about z of VECTOR_W, which, made unit length, is
+ * the target joint's rotation */
+// NONMATCHING: 77/188, 827 bytes against 805 (round 1551D, four compiles): the rotation's read, the
+// pick of its w-positive half and the inverse in place are the base's. Left: (1) the frame: the base
+// gives the axis its own slot (-0x50, live across the pick: it does not share the negation's slot)
+// and the turn the negation's (-0x30); here the axis takes the negation's slot (declared before the
+// rotation it gets its own slot, but its VECTOR_X stores then come first: compile 4, taken back);
+// (2) following from it, the order of the sums and their stores. Lead: the rotation's read and
+// inverse as an inlined helper returning by value, whose allocas come before the caller's in the
+// stack colouring's order
+void FUN_00fe1740(Bend00fe1740 *self) /* derived name */
+{
+    Float4A rotation;
+    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    rotation = self->model->poses[self->joints->source].rotation;
+    makeWPositive(rotation);
+    rotation = Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+    Float4A axis(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    FUN_0134b990(&rotation, &axis);
+    const Float4Data x = reinterpret_cast<const Float4Data &>(VECTOR_X);
+    axis.x = x.x + axis.x;
+    axis.y = x.y + axis.y;
+    axis.z = x.z + axis.z;
+    const float lengthSquared = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (fabsf(lengthSquared) > 1e-10f) {
+        const float scale = lengthSquared >= 1e-30f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        axis.x *= scale;
+        axis.y *= scale;
+        axis.z *= scale;
+    } else {
+        axis = x;
+    }
+    const Float4Data &z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    Turn00fbd0c0 turn;
+    turn.x = (axis.y * z.z - axis.z * z.y) * self->amount;
+    turn.y = (axis.z * z.x - axis.x * z.z) * self->amount;
+    turn.sine = 0.0f;
+    turn.cosine = 1.0f;
+    Float4A bent(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    FUN_00fbd0c0(&bent, 2, &turn);
+    self->model->poses[self->joints->target].rotation = normalizedRotation(bent);
+}

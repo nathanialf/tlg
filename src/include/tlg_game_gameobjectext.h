@@ -18,7 +18,8 @@
  * "Attributes" +0x68, "References" +0x80 and "AliveTime" +0x98. A node's
  * record of a key (FUN_002a45c0) is one of these, found by its "Type" */
 struct GameObjectExt : Component00503fb0 {
-    u8 unknown34[0x20]; /* +0x50: "AliveTimeCount" */
+    u8 unknown34[0x1c];
+    float aliveTimeCount; /* +0x50: "AliveTimeCount", a float (record kind 4) */
     /* +0x54: "Type", the name FUN_002a45c0 finds the record by */
     Name name;
     /* +0x58: "SubType", which the scripts
@@ -29,17 +30,28 @@ struct GameObjectExt : Component00503fb0 {
      * and FUN_0126eb60; a dword (FUN_008eed30 stores 1 and 0 with `mov dword
      * ptr [rax + 0x5c]`, its readers' `test byte` narrowed) */
     unsigned flags5c;
-    u8 unknown60[0x8]; /* +0x60: "Flags_Temp" */
+    unsigned flagsTemp; /* +0x60: "Flags_Temp", flags (record kind 1) */
+    u8 unknown64[0x4];
     /* +0x68: "Attributes", the objects of the record (FUN_0075e950 returns
      * the first one of the class of the type D_5826740 points to: the block
      * at +0x68, the count at +0x70) */
     Array05943280<Object016b9108 *> attributes;
-    u8 unknown80[0x20]; /* +0x80: "References"; +0x98: "AliveTime" */
+    /* +0x80: "References", an array of references (record kind 0xc with
+     * the array bit, as "Attributes") */
+    Array05943280<Object016b9108 *> references;
+    /* +0x98: "AliveTime", a float (record kind 4); +0x9c to 0xa0 is the
+     * tail padding, where IndicatorGOExt registers "ExtraAttributes" */
+    float aliveTime;
 };
 
-static_assert(offsetof(GameObjectExt, name) == 0x54 && offsetof(GameObjectExt, name58) == 0x58 &&
+static_assert(offsetof(GameObjectExt, aliveTimeCount) == 0x50 &&
+                  offsetof(GameObjectExt, name) == 0x54 &&
+                  offsetof(GameObjectExt, name58) == 0x58 &&
                   offsetof(GameObjectExt, flags5c) == 0x5c &&
-                  offsetof(GameObjectExt, attributes) == 0x68 && sizeof(GameObjectExt) == 0xa0,
+                  offsetof(GameObjectExt, flagsTemp) == 0x60 &&
+                  offsetof(GameObjectExt, attributes) == 0x68 &&
+                  offsetof(GameObjectExt, references) == 0x80 &&
+                  offsetof(GameObjectExt, aliveTime) == 0x98 && sizeof(GameObjectExt) == 0xa0,
               "GameObjectExt");
 
 #endif

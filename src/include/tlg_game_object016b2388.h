@@ -12,7 +12,10 @@
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the class whose vtable is at 0x16b2388
- * (config/vtables.derived.base.txt, stored by FUN_00a773b0 FUN_00a77570), derived from
+ * (config/vtables.derived.base.txt, stored by FUN_00a773b0 FUN_00a77570): the
+ * type FUN_00a74150 registers as "Ai2ApproachData" (FUN_00cbb0e0 at
+ * 0xa77207, the size 0x140, the type at D_5828c68), whose field records name
+ * its fields (the names in quotes below; kinds: regs.py), derived from
  * Object016b9108: its slots 2 to 4 are the base's. Its own fields from +0x24
  * are traced where its constructor FUN_00a773b0 sets them and its destructor
  * FUN_00a77570 tears them down (the Names at +0x9c, +0x98, +0x94, the arrays
@@ -24,72 +27,73 @@ class Object016b2388 : public Object016b9108 /* derived name */
     virtual ~Object016b2388();
 
     /* the approach data FUN_00a7a570 ("Ai2CopyApproachData") copies from
-     * another object of the class: the ints from +0x70 (not +0x88) first,
+     * another object of the class: the values from +0x70 (not +0x88) first,
      * then the four rows from +0x30 */
     /* FUN_00a77750 (leaf_00a77570.cpp; called by FUN_00301ea0) */
     Object016b2388 &operator=(const Object016b2388 &other);
 
     void copyApproach(const Object016b2388 &other) /* derived name */
     {
-        unknown70 = other.unknown70;
-        unknown74 = other.unknown74;
-        unknown78 = other.unknown78;
-        unknown7c = other.unknown7c;
-        unknown80 = other.unknown80;
-        unknown84 = other.unknown84;
-        unknown8c = other.unknown8c;
-        unknown90 = other.unknown90;
-        unknown30 = other.unknown30;
-        unknown40 = other.unknown40;
-        unknown50 = other.unknown50;
-        unknown60 = other.unknown60;
+        radius = other.radius;
+        minRadius = other.minRadius;
+        maxRadius = other.maxRadius;
+        centerAngle = other.centerAngle;
+        outMinRadius = other.outMinRadius;
+        outMaxRadius = other.outMaxRadius;
+        reachedAngle = other.reachedAngle;
+        partitionNum = other.partitionNum;
+        destination = other.destination;
+        destinationDir = other.destinationDir;
+        pos = other.pos;
+        dir = other.dir;
     }
 
   private:
     u8 unknown24[0xc];
-    /* +0x30 to +0x93: four rows and nine ints, cleared together by the
-     * constructor (its stores of zero made one memset, `vmovups ymm` at
-     * +0x70, +0x50, +0x30 and `mov dword [+0x90], 0`) */
-    Float4A unknown30; /* +0x30 */
-    Float4A unknown40; /* +0x40 */
-    Float4A unknown50; /* +0x50 */
-    Float4A unknown60; /* +0x60 */
-    int unknown70;     /* +0x70 */
-    int unknown74;     /* +0x74 */
-    int unknown78;     /* +0x78 */
-    int unknown7c;     /* +0x7c */
-    int unknown80;     /* +0x80 */
-    int unknown84;     /* +0x84 */
-    int unknown88;     /* +0x88: not copied by copyApproach */
-    int unknown8c;     /* +0x8c */
-    int unknown90;     /* +0x90 */
-    Name name94;       /* +0x94: released by the destructor (`mov eax, [rbx+0x94]; shl 5`) */
-    Name name98;       /* +0x98: released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */
-    Name name9c;       /* +0x9c: released by the destructor (`mov eax, [rbx+0x9c]; shl 5`) */
-    int unknowna0;     /* +0xa0: zero from the constructor; not traced */
-    int unknowna4;     /* +0xa4: zero from the constructor; not traced */
-    int unknowna8;     /* +0xa8: zero from the constructor; not traced */
-    int unknownac;     /* +0xac: zero from the constructor; not traced */
-    int unknownb0;     /* +0xb0: zero from the constructor; not traced */
-    int unknownb4;     /* +0xb4: zero from the constructor; not traced */
-    int unknownb8;     /* +0xb8: zero from the constructor; not traced */
-    int unknownbc;     /* +0xbc: zero from the constructor; not traced */
-    int unknownc0;     /* +0xc0: zero from the constructor; not traced */
+    /* +0x30 to +0x93: four vectors, eight floats and a count, cleared
+     * together by the constructor (its stores of zero made one memset,
+     * `vmovups ymm` at +0x70, +0x50, +0x30 and `mov dword [+0x90], 0`) */
+    Float4A destination;    /* +0x30 */
+    Float4A destinationDir; /* +0x40 */
+    Float4A pos;            /* +0x50 */
+    Float4A dir;            /* +0x60 */
+    float radius;           /* +0x70 */
+    float minRadius;        /* +0x74 */
+    float maxRadius;        /* +0x78 */
+    float centerAngle;      /* +0x7c */
+    float outMinRadius;     /* +0x80 */
+    float outMaxRadius;     /* +0x84 */
+    float outCenterAngle;   /* +0x88: not copied by copyApproach */
+    float reachedAngle;     /* +0x8c */
+    unsigned partitionNum;  /* +0x90 */
+    Name name94; /* +0x94: "name"; released by the destructor (`mov eax, [rbx+0x94]; shl 5`) */
+    Name
+        name98; /* +0x98: "intrActName"; released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */
+    Name name9c; /* +0x9c: "spActName"; released by the destructor (`mov eax, [rbx+0x9c]; shl 5`) */
+    int isProxy; /* +0xa0: zero from the constructor */
+    int unknowna4; /* +0xa4: zero from the constructor; not traced */
+    int unknowna8; /* +0xa8: zero from the constructor; not traced */
+    int unknownac; /* +0xac: zero from the constructor; not traced */
+    int unknownb0; /* +0xb0: zero from the constructor; not traced */
+    int unknownb4; /* +0xb4: zero from the constructor; not traced */
+    int unknownb8; /* +0xb8: zero from the constructor; not traced */
+    int unknownbc; /* +0xbc: zero from the constructor; not traced */
+    int unknownc0; /* +0xc0: zero from the constructor; not traced */
     u8 unknownc4[0xc];
     Float4A unknownd0; /* +0xd0: zero from the constructor (one aligned store); not traced */
-    int unknowne0;     /* +0xe0: zero from the constructor; not traced */
+    float guideRadius; /* +0xe0: zero from the constructor */
     u8 unknowne4[0xc];
     /* +0xf0 and +0x100: zero from the constructor; each copied whole by
-     * operator= (`vmovaps` at 0xa7799f and 0xa779b0); not traced */
-    Float4A unknownf0;
-    Float4A unknown100;
+     * operator= (`vmovaps` at 0xa7799f and 0xa779b0) */
+    Float4A guideCirclePos;
+    Float4A guideTangentPos;
     /* +0x110: an array of vectors (operator='s block
      * asked with alignment 16 and the byte count `shl r15d, 4`), which need
      * no destructor, with its lock (the word at +0x124): the destructor
      * releases only its block (`mov rax, [rbx+0x110]; ... cmp ecx, 0xa`) */
-    Array01343a80<Vec4> array110;
+    Array01343a80<Vec4> localPositions;
     /* +0x128: the same kind of array (its lock at +0x13c) */
-    Array01343a80<Vec4> array128;
+    Array01343a80<Vec4> localDirs;
 };
 
 #endif

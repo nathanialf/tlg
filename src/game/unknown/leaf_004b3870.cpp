@@ -29,10 +29,10 @@ extern const unsigned D_14effd0[5]; /* derived name: the entry of each pick */
  * the five: from a random pick on, the first not yet used (its bit set in
  * the mask, which is cleared once all five are), the entry the table at
  * 0x14effd0 gives for it */
-// NONMATCHING: 286 bytes as the base, 76/86 (single unit), the loop unrolled as the base's: the
-// two selects after it in the other order (the bit's `cmove esi` before the pick's `cmovne eax`,
-// the base the pick's first and the table's `lea` between, 0x4b3959) and the zero in edi for edx.
-// Lead: the pick's table entry read before the mask is updated.
+// NONMATCHING: 286 bytes as the base, 83/86 (single unit; round 1566D, 2 compiles: the table's entry
+// read into a local before the mask is updated, the entry's address formed at the return, puts the two
+// selects and the table's `lea` and load in the base's order and the address after the mask's store).
+// Left: registers only, the shared zero of the two `cmove esi` in edi where the base has edx (0x4b3954).
 Entry004b3870 *FUN_004b3870(Object004b3870 *self) /* derived name */
 {
     if (!self->shuffled)
@@ -54,11 +54,12 @@ Entry004b3870 *FUN_004b3870(Object004b3870 *self) /* derived name */
         pick = first;
         bit = 0;
     }
+    const unsigned index = D_14effd0[pick];
     used |= bit;
     if (used == 31)
         used = 0;
     self->used = used;
-    return &self->entries[D_14effd0[pick]];
+    return &self->entries[index];
 }
 
 /* derived names: the point at +0x40, or, with the byte at +0x68 set, a point

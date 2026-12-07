@@ -28,6 +28,7 @@ extern const unsigned D_151e4e0[5];
 // read; and the base releases the name after the exchange at +0x48 (a temporary of that statement).
 // Next: what puts the element's address in the formatting's block while the load stays after the
 // interning (an address or reference taken early, read inside the statement)
+// Round 1557D, against the registered StreamBuffer: single-unit 28/199, 795 bytes, unchanged.
 void Owner00c69e10::FUN_00c69af0(int format, int kind, unsigned count, Object016baa48 *source,
                                  int unknown7)
 {
@@ -42,5 +43,5 @@ void Owner00c69e10::FUN_00c69af0(int format, int kind, unsigned count, Object016
     FUN_00d662a0(vertices48.get(), kind, count, size, 0, 0, 0, unknown7);
     source50.set(source);
     format40 = format;
-    flags44 = vertices48.get()->kind == 1 || vertices48.get()->kind == 2;
+    flags44 = vertices48.get()->type == 1 || vertices48.get()->type == 2;
 }

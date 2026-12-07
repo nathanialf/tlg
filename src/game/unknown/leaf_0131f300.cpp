@@ -28,7 +28,7 @@ struct Disjoint01499f30 { /* derived name */
 // the switch (ConstantFoldTerminator, Local.cpp, removes a case whose successor is the default) and
 // the table is 1 to 5. Then: the sum's subtractions come before each pair's add (Reassociate's ranks:
 // the begin loaded first), the Neo select's polarity, and the kind 5's two stores kept apart.
-int Object01499f30::FUN_0131f300(Context01499f30 *context, void *data, u32 size, u32 flags)
+int Object01499f30::FUN_0131f300(JsContext *context, void *data, u32 size, u32 flags)
 {
     switch (desc.Query) {
     case 1: {

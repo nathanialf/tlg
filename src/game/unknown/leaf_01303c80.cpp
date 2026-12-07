@@ -2,22 +2,13 @@
 #include "tlg_types.h"
 
 #include "tlg_game_jscomputecontext.h"
+#include "tlg_game_object01499f30.h"
 
-/* derived names: the target's slot 4 called with the context, null skipped,
- * as a tail call. The target's class and the return type are not traced. */
-class Target01303c80 /* derived name */
+/* slot 12: the query's slot 4 called with the context, null skipped, as a
+ * tail call. */
+void JsComputeContext::End(Object01499f30 *pAsync)
 {
-  public:
-    virtual void slot0();                          /* derived name; not traced */
-    virtual void slot1();                          /* derived name; not traced */
-    virtual void slot2();                          /* derived name; not traced */
-    virtual void slot3();                          /* derived name; not traced */
-    virtual void slot4(JsComputeContext *context); /* derived name; not traced */
-};
-
-void JsComputeContext::End(Target01303c80 *target)
-{
-    if (target) {
-        target->slot4(this);
+    if (pAsync) {
+        pAsync->End(this);
     }
 }

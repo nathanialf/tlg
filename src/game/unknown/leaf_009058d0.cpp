@@ -53,7 +53,7 @@ Object016baa48 *FUN_009058d0(Owner00c69e10 *self, unsigned flags) /* derived nam
         FUN_01331840(&paintName, "%s_paintbuf", self->name.string());
         Object016baa48 *paint = /* derived name */
             static_cast<Object016baa48 *>(objects->object(Name(paintName), D_5949608));
-        FUN_00d662a0(paint, 0, source->count, 4, 0, 0, 7, 0);
+        FUN_00d662a0(paint, 0, source->num, 4, 0, 0, 7, 0);
         paint->buffer.flags |= 0xc;
         paint->buffer.unknown10 = 0x81;
         paint->unknown80 |= 1;
@@ -63,7 +63,7 @@ Object016baa48 *FUN_009058d0(Owner00c69e10 *self, unsigned flags) /* derived nam
         String01331840 stagingName; /* derived name */
         FUN_01331840(&stagingName, "%s_stagingbuf", self->name.string());
         staging = static_cast<Object016baa48 *>(objects->object(Name(stagingName), D_5949608));
-        FUN_00d662a0(staging, 0, source->count, 4, 0, 0, 0, 0);
+        FUN_00d662a0(staging, 0, source->num, 4, 0, 0, 0, 0);
         staging->buffer.flags |= 0x20;
         staging->unknown80 |= 1;
         makeObject(staging);

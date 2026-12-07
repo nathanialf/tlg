@@ -39,6 +39,20 @@ struct Entry00c14000 {           /* derived name */
     int unknown34;               /* +0x34 */
 };
 
+/* derived names: a block of transforms as FUN_00beee10 makes it: their
+ * count, then one entry per transform from +0x10 (leaf_00d49260.cpp,
+ * leaf_01002610.cpp) */
+struct Transforms00beee10 { /* derived name */
+    u32 count;
+    Entry00c14000 entries[1]; /* +0x10 */
+};
+
+static_assert(__builtin_offsetof(Transforms00beee10, entries) == 0x10, "the entries");
+
+/* derived name: a block of count transforms from the heap given (the
+ * thread's with none), each set to the identity */
+Transforms00beee10 *FUN_00beee10(Owner05943280 *heap, int count, int flags);
+
 /* derived names: an object with a byte of marks per entry (the bytes at
  * +0x48, their count at +0x30) and two passes over the marked entries, each
  * run once (its done flag at +0x50 and +0x54). Called directly. Class and

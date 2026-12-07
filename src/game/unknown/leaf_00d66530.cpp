@@ -10,9 +10,9 @@
 char *FUN_00d66530(Object016baa48 *self, unsigned n)
 {
     const unsigned capacity = self->buffer.count / self->stride;
-    if (self->count + n <= capacity)
+    if (self->num + n <= capacity)
         return self->take(n);
-    if (self->kind == 2) {
+    if (self->type == 2) {
         FUN_00c24e60(&self->buffer, (capacity + n) * self->stride);
         if (self->object() && D_5938c40->unknown48)
             FUN_0139d9f0(D_5938c40->unknown48, self->object());

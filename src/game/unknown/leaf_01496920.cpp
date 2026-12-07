@@ -8,7 +8,7 @@
  * the alignment's words and a two-word NOP packet reserved; the NOP's body
  * pads the data to its alignment (the marker 0x6875 with the alignment in
  * bits 12 to 15, as FUN_01303a20's label) and the data's address is returned */
-void *JsComputeContext::allocateEmbedded(u32 sizeInBytes, u32 alignment)
+u64 JsComputeContext::allocateVolatile(u32 sizeInBytes, u32 alignment)
 {
-    return commands.allocateFromCommandBuffer(sizeInBytes, alignment);
+    return reinterpret_cast<u64>(commands.allocateFromCommandBuffer(sizeInBytes, alignment));
 }

@@ -29,7 +29,14 @@
  * +0x218, the vector (0, 0, -1, 1) at 0xc55484). The classes derived from it tail-call
  * the destructor from their own (leaf_0080b1e0.cpp and the files that
  * include this header). The destructor is not written, so nothing here
- * emits the vtable. */
+ * emits the vtable. The executable registers it as "Entity" (type record
+ * 0x5939080, 0x240 bytes: its assetName Name at +0x210, entityFlags at
+ * +0x24, the parent reference at +0x38, the arrays of children at +0x40 and
+ * of components ("EntityExt") at +0x58, the vectors from +0xf0, the
+ * BoundingBoxCalculator reference at +0x230); the fields named here by it
+ * are the registration's. The two arrays are 0x18-byte array records
+ * (Array05943280's layout: data, count, capacity, allocator), written here
+ * as their data and count with the rest left open. */
 class Object016b85e0 : public Object016b9108 /* derived name */
 {
   public:
@@ -202,20 +209,23 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     /* +0xb0: a 4x4 transform, rows of x, y, z and the translation, that
      * slot 45 of Object016aed28 takes a point through (FUN_0083ff30) */
     Float4A transformB0[4];
-    Float4A position; /* +0xf0 (derived name) */
-    u8 unknown100[0x10];
+    Float4A position;   /* +0xf0 (derived name) */
+    Float4A scale;      /* +0x100: registered "scale", a vector; not traced */
     Float4A rotation;   /* +0x110 (derived name) */
     Float4A unknown120; /* +0x120 */
-    u8 unknown130[0x10];
+    Float4A worldScale; /* +0x130: registered "worldScale", a vector; not traced */
     Float4A unknown140; /* +0x140 */
-    u8 unknown150[0x20];
+    Float4A localMin;   /* +0x150: registered "localMin", a vector; not traced */
+    Float4A localMax;   /* +0x160: registered "localMax", a vector; not traced */
     /* +0x170 and +0x180: the bounds in the world; its type registers as
      * "Entity" (FUN_00c52960, FUN_00cbb0e0 at 0xc54e20) with the field
      * records "worldMin" and "worldMax" there (FUN_00906400 grows a box by
      * them) */
     Float4A worldMin;
     Float4A worldMax;
-    u8 unknown190[0x80];
+    u8 unknown190[0x30];
+    Float4A unknown1c0; /* +0x1c0: the point Joint0148a5e0's point1c0 reads */
+    u8 unknown1d0[0x40];
     Name name210; /* +0x210: empty from the constructor */
     u8 unknown214[0x4];
     int index;      /* +0x218: the node's place in its parent's children, -1 from the constructor */

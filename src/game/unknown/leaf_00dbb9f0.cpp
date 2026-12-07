@@ -26,8 +26,12 @@ static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
 // shift and both lookups are the base's. Left: the base tests the type 12, 7, then 5 with the type in edi
 // and the value in rax; this build tests 5, 7, 12 (the same with the source in either order: the chain is
 // a switch whose cases the lowering orders by their weights, ascending when equal) with eax and rcx. The
-// same three tests come out 12, 7, 5 in FUN_00d96dd0's and FUN_00dc8830's units. Next: the branch weights
+// same three tests come out 12, 7, 5 in FUN_00d96dd0's and FUN_00dc8830's units. Round 1568E, 1 compile: the
+// 5 arm written first (cookbook 36942's rule) gives 5, 7, 12 as well. Next: the branch weights
 // the switch's cases carry there and here (-print-after=simplifycfg, -debug-only=branch-prob).
+// Round 1566D (1 compile): cookbook 36942's rule (5's arm written first gives 12, 7, 5) did not
+// hold: the chain written 5, 7, 12 still compares 5, 7, 12 (the arm laid out after the switch is
+// not the one written first once SimplifyCFG has folded the chain; reverted).
 HksObject *FUN_00dbb9f0(lua_State *s, HksObject *function, HksObject *top)
 {
     if (s->last < top + 1) {

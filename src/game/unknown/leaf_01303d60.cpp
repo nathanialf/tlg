@@ -6,7 +6,7 @@
 
 /* BeginOcclusion (the report's name for the function): ASSERT(0), nothing
  * else. */
-void JsComputeContext::BeginOcclusion()
+void JsComputeContext::BeginOcclusion(void *)
 {
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 754, 0);
 }

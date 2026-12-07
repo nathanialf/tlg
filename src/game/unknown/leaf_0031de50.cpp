@@ -28,11 +28,11 @@ int FUN_0031de50(lua_State *state)
     Object016ab1d8 *path = FUN_0031db80(condor, &index);
     Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->holder6d0).get();
     Object016ab1d8 *part = condor->part120.get();
-    path->unknown338 = part->unknown338;
-    path->unknown33c = holder->unknownb0->unknown8;
-    path->unknown3a0 = part->unknown3a0;
-    path->unknown330 = holder->unknown8c;
-    path->unknown334 = holder->unknown90;
+    path->Interval = part->Interval;
+    path->TurnRadius = holder->unknownb0->unknown8;
+    path->WallSensorRadiusMul = part->WallSensorRadiusMul;
+    path->FrontLen = holder->unknown8c;
+    path->BackLen = holder->unknown90;
     if (!path)
         return 0;
     FUN_013aacc0(state, path->name.string(), path->name.length());

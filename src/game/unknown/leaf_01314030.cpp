@@ -35,7 +35,7 @@ void JsDeviceContext::waitForCompute()
 // dispatch's modifier `or` is tied to the masked word in r9d where the base ties it to the shifted byte
 // in r13d and copies it to r9d (slot 11's residual, leaf_01313f00.cpp), and the buffer's address
 // (`lea rax, [rbx + 0x47c0]`, spilled) is computed after FUN_0132eb10's call where the base has it before.
-void JsDeviceContext::dispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
+void JsDeviceContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;

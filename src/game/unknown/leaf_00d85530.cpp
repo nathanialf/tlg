@@ -37,8 +37,8 @@ void FUN_00d85530(Object016bad08 *self, Owner00d85530 *owner) /* derived name */
     unsigned largest = 0;
     for (unsigned i = 0; i < owner->buffers.size(); ++i) {
         const Object016baa48 *buffer = owner->buffers.at(i);
-        if (buffer->stride == sizeof(Element00d85530) && largest < buffer->count)
-            largest = buffer->count;
+        if (buffer->stride == sizeof(Element00d85530) && largest < buffer->num)
+            largest = buffer->num;
     }
     if (!largest)
         return;
@@ -47,7 +47,7 @@ void FUN_00d85530(Object016bad08 *self, Owner00d85530 *owner) /* derived name */
         Object016baa48 *buffer = owner->buffers.at(i);
         if (buffer->stride != sizeof(Element00d85530))
             continue;
-        unsigned count = buffer->count;
+        unsigned count = buffer->num;
         const Element00d85530 *elements =
             static_cast<const Element00d85530 *>(buffer->data().block);
         for (unsigned j = 0; j < count; ++j) {

@@ -31,9 +31,14 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown10[0x8];
     InstanceLink05a8e008 *next; /* +0x18: the block's next instance (FUN_00ed8280) */
     u8 unknown20[0xc];
-    s32 state; /* +0x2c: 3 where FUN_00ed6610 hands its value down */
-    s32 unknown30;
-    s32 unknown34;          /* +0x34: what FUN_00ed8280's filter compares with its +0x4 */
+    /* +0x2c: 3 where FUN_00ed6610 hands its value down; set to 5 by
+     * FUN_00ed6740 under the instance's lock. volatile: the runtime's threads
+     * change it, and both readers read it without the lock, each read a load
+     * of its own before the compare (0xed6684, 0xed67b8: `mov eax, [r+0x2c];
+     * cmp eax, 3`, never folded into the compare) */
+    volatile s32 state;
+    s32 unknown30; /* +0x30: negative marks the instance in bit 9 of +0xf0 (FUN_00ed6740) */
+    s32 unknown34; /* +0x34: what FUN_00ed8280's filter compares with its +0x4 */
     Object00efb0a0 *object; /* +0x38: its resource's object (FUN_00ed7b50) */
     /* +0x40: an offset from the object's base: its name (0: no name;
      * FUN_00ed8280), where its setting's data lies in the resource
@@ -48,6 +53,8 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknownD4[0xc];
     List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
     u8 unknownE8[0x8];
+    /* +0xf0: bit 8 set and bit 2 cleared, bit 9 set, under the lock at
+     * +0x10c (FUN_00ed6740) */
     u16 unknownF0;
     u8 unknownF2;
     /* +0xf3: the setting's byte at +0x4; what FUN_00ed8280's filter compares
@@ -68,9 +75,13 @@ struct SndxInstance05a8e008 { /* derived name */
     /* +0x110: its parameters (FUN_00ed8a80 sets them by FUN_00edb7d0);
      * FUN_00ed88e0 refuses an instance whose byte at their +0x28 has bit 0x40 */
     Parameters00edb7d0 parameters;
-    u8 unknown29c[0x20];
+    u8 unknown29c[0x10];
+    u8 unknown2ac[0x10]; /* +0x2ac: cleared by the instance's reset (FUN_00ed6740) */
     s32 unknown2bc;
-    u8 unknown2c0[0x168];
+    u8 unknown2c0[0x4];
+    u8 unknown2c4; /* +0x2c4: bit 6 tested by FUN_00ed6740, which copies it to +0x2c5 */
+    u8 unknown2c5;
+    u8 unknown2c6[0x428 - 0x2c6];
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
     f32 unknown42c;    /* +0x42c: the setting's u16 at +0x6, 1.0 as 16384 */
     f32 unknown430;    /* +0x430: a factor of its gain (FUN_00ed8520) */
@@ -94,7 +105,9 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown532;
     u8 unknown533[0x5];
     Xfader00f0d330 *xfaders; /* +0x538: D_179ef94 of them (FUN_00ed7e60) */
-    u8 unknown540[0x18];
+    u8 unknown540[0x10];
+    s32 unknown550; /* +0x550: a count FUN_00ed6740 takes one from while it is positive; -1 too keeps the instance */
+    u8 unknown554[0x4];
     f32 unknown558; /* +0x558: 1 over a record of kind 0x42's positive value */
     u32 unknown55c; /* +0x55c: a record of kind 0x43's value */
     u8 unknown560[0x8];
@@ -109,6 +122,10 @@ static_assert(offsetof(SndxInstance05a8e008, unknownD0) == 0xd0, "the filter's b
 static_assert(offsetof(SndxInstance05a8e008, unknownF3) == 0xf3, "the filter's +0x14");
 static_assert(offsetof(SndxInstance05a8e008, unknown100) == 0x100, "the filter's +0x18");
 static_assert(offsetof(SndxInstance05a8e008, lock10c) == 0x10c, "the spin lock");
+static_assert(offsetof(SndxInstance05a8e008, unknown2ac) == 0x2ac, "the reset's block");
+static_assert(offsetof(SndxInstance05a8e008, unknown2c4) == 0x2c4, "the reset's byte");
+static_assert(offsetof(SndxInstance05a8e008, categoryFlags) == 0x428, "the category flags");
+static_assert(offsetof(SndxInstance05a8e008, unknown550) == 0x550, "the kept count");
 
 /* derived names: a place in the block's chain of instances: the instance at
  * +0x10 (the block's first at its +0x10, each instance's next at its +0x18) */

@@ -1,6 +1,9 @@
 /* src/include/tlg_game_object016ab1d8.h: the class whose vtable is at 0x16ab1d8
- * (game region; docs/TARGETS.md), the scene node FUN_00516350 resets. Every
- * name here is derived. */
+ * (game region; docs/TARGETS.md), the scene node FUN_00516350 resets: the
+ * executable's registered type "DetailPath" (FUN_005114e0 registers it at
+ * 0x51530c: the global D_57dad78, 0x430 bytes, parent "Entity"). The
+ * members named in quotes below are that registration's field names, facts;
+ * every other name here is derived. */
 #ifndef TLG_GAME_OBJECT016AB1D8_H
 #define TLG_GAME_OBJECT016AB1D8_H
 
@@ -23,7 +26,7 @@ struct Entry00515fc0 { /* derived name */
     u8 unknown38[0x18];
 };
 
-/* derived names: the class whose vtable is at 0x16ab1d8
+/* derived names: "DetailPath" (above), the class whose vtable is at 0x16ab1d8
  * (config/vtables.derived.base.txt, stored by FUN_00515850 FUN_00515fc0), 0x430 bytes
  * (`mov edi, 0x430` before operator new in its creator FUN_00511380), a
  * scene node: its constructor FUN_00515850 first calls Object016b85e0's
@@ -36,13 +39,26 @@ struct Entry00515fc0 { /* derived name */
  * destructor FUN_00515fc0 is the reset, then the members' destructors, last
  * first, and the base's as a tail call; FUN_00516440, slot 1, is the
  * deleting one. The destructor is the class's key function, so its file
- * (leaf_00516350.cpp, with the reset) emits the vtable. */
+ * (leaf_00516350.cpp, with the reset) emits the vtable. The condor
+ * ("CondorAi2Ext", Object016a8430, 0x1a90 bytes) holds paths of this class
+ * in its registered "DetailPath" references (+0x560 to +0x650) and its
+ * parent "Ai2Ext"'s at +0x120 (Condor0031e070::part120); it is not this
+ * class. The fields of the parent "Entity" (Object016b85e0's view) are that
+ * header's. */
 /* derived names: a point of the path's list (its head at +0x280, its tail
  * at +0x288): the neighbours on each side at +0x0 and +0x8 (the walk from
  * the tail goes by +0x8, FUN_0051f880), the length at +0x10, the point at
  * +0x20 (FUN_0051b980, FUN_003b0f80 and FUN_0051f6a0 read it there); the
  * rest not traced */
-struct PathPoint0051b980 {        /* derived name */
+struct PathPoint0051b980 { /* derived name */
+
+    /* made unlinked, singly or as one block (FUN_00516460) */
+    PathPoint0051b980()
+    {
+        next0 = 0;
+        previous8 = 0;
+    }
+
     PathPoint0051b980 *next0;     /* +0x0 */
     PathPoint0051b980 *previous8; /* +0x8 */
     float length10;               /* +0x10 */
@@ -51,10 +67,14 @@ struct PathPoint0051b980 {        /* derived name */
     float step14;
     u8 unknown18[0x8];
     Float4 point; /* +0x20 */
+    /* +0x30: the unit direction to the point at +0x0 (its w the
+     * difference's), stored with the length by FUN_0051de70 */
+    Float4 direction30;
 };
 
 static_assert(__builtin_offsetof(PathPoint0051b980, step14) == 0x14 &&
-                  __builtin_offsetof(PathPoint0051b980, point) == 0x20,
+                  __builtin_offsetof(PathPoint0051b980, point) == 0x20 &&
+                  __builtin_offsetof(PathPoint0051b980, direction30) == 0x30,
               "PathPoint0051b980::step14");
 
 /* derived name: the radius of the circle through the point and its two
@@ -72,11 +92,13 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
      * (FUN_00515850): the arrays' lock words cleared (+0x24c, +0x364,
      * +0x37c, +0x41c), 16-byte aligned stores at +0x390, +0x3c0 and +0x3e0 */
     Array01343a80<Entry00515fc0> entries238; /* +0x238 */
-    float unknown250;                        /* +0x250: -1 */
+    float ClimbHeight;                       /* +0x250: registered "ClimbHeight"; -1 */
     u8 padding254[0x4];
     void *unknown258; /* +0x258: read as a quadword (FUN_0051b980, 0x51c5b6) */
     void *unknown260; /* +0x260: and this (0x51c5ca) */
-    int unknown268;   /* +0x268 */
+    /* +0x268: 1 while the points are one block made by new[], 0 while each
+     * is its own (FUN_00516460, FUN_005154c0) */
+    int pointsMode; /* derived name */
     u8 padding26c[0x4];
     PathPoint0051b980
         *unknown270;  /* +0x270: the current point (FUN_0051b380 walks from it each way) */
@@ -90,58 +112,88 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     int unknown298; /* +0x298: 1 */
     u8 padding29c[0x4];
     void *unknown2a0; /* +0x2a0 */
-    u32 flags2a8;     /* +0x2a8: bit 0 tested (FUN_0051b980, 0x51bccb) */
-    u32 flags2ac;     /* +0x2ac: bit 1 tested (0x51c688) */
-    Float4 vector2b0; /* +0x2b0: 0 */
-    Float4 vector2c0; /* +0x2c0: (0, 0, 1, 0) */
+    u32 BehaviorFlag; /* +0x2a8: registered; bit 0 tested (FUN_0051b980, 0x51bccb) */
+    u32 DebugDraw;    /* +0x2ac: registered; bit 1 tested (0x51c688) */
+    Float4 BasePos;   /* +0x2b0: registered (a vector); 0 */
+    Float4 BaseDir;   /* +0x2c0: registered (a vector); (0, 0, 1, 0) */
     /* +0x2d0 to +0x30f: copied from one path to another with aligned vector
      * moves (FUN_00ab7f20, `vmovaps` at 0xab81cc); FUN_003b0f80 and
      * FUN_00521d20 read the point with an unaligned one (0x3b102a, 0x521deb),
-     * which these types do not give (their drafts' residual) */
-    Float4A point2d0; /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
-    Float4A vector2e0; /* +0x2e0: (-1, -0, -0, 0) */
-    Float4A vector2f0; /* +0x2f0: 0 */
-    Float4A vector300; /* +0x300: 0 */
-    Float4A colour310; /* +0x310: (5, 5, 5, 1), read aligned (0x51bdc3) */
-    Float4A colour320; /* +0x320: (5, 5, 5, 1), read aligned (0x51c586) */
+     * which these types do not give (their drafts' residual); the
+     * registration's kind (a 16-byte vector) does not settle it. +0x2d0,
+     * registered "FrontGoal": where the walk from the tail starts
+     * (FUN_003b0f80, FUN_00521d20) */
+    Float4A FrontGoal;
+    Float4A BackGoal;               /* +0x2e0: registered; (-1, -0, -0, 0) */
+    Float4A FrontGoalTransitOffset; /* +0x2f0: registered; 0 */
+    Float4A BackGoalTransitOffset;  /* +0x300: registered; 0 */
+    Float4A PathQuerySExtents;      /* +0x310: registered; (5, 5, 5, 1), read aligned (0x51bdc3) */
+    Float4A PathQueryGExtents;      /* +0x320: registered; (5, 5, 5, 1), read aligned (0x51c586) */
     /* +0x330 to +0x33c: four floats, 6, 2, 0.2 and 1.5 from the constructor
      * (one 16-byte store of a float constant, 0x515a3b), each raised to at
      * least 0.01 by FUN_00521d20 (vmaxss) and added by FUN_0051b380 (vaddss) */
-    float unknown330;            /* +0x330: raised by a step while it is walked (FUN_003b0f80) */
-    float unknown334;            /* +0x334: FUN_0031de50 sets it with +0x330 from a holder */
-    float unknown338;            /* +0x338: FUN_0031de50 copies it from the condor's part */
-    float unknown33c;            /* +0x33c: FUN_0031de50 copies it from the holder's record */
-    float unknown340;            /* +0x340: 0.2 */
-    float unknown344;            /* +0x344: 0.5 */
-    float length348;             /* +0x348: the length the path is kept to ahead (FUN_0051b380) */
-    float length34c;             /* +0x34c: and behind */
-    Array01343a80<int> array350; /* +0x350 */
-    Array01343a80<int> array368; /* +0x368 */
-    float unknown380;            /* +0x380: FUN_00517010 adds to it (vmovss) */
-    float unknown384;            /* +0x384: and to this */
+    float FrontLen;   /* +0x330: registered; raised by a step while it is walked (FUN_003b0f80) */
+    float BackLen;    /* +0x334: registered; FUN_0031de50 sets it with +0x330 from a holder */
+    float Interval;   /* +0x338: registered; FUN_0031de50 copies it from the condor's part */
+    float TurnRadius; /* +0x33c: registered; FUN_0031de50 copies it from the holder's record */
+    float HeadLength; /* +0x340: registered; 0.2 */
+    float BodySize;   /* +0x344: registered; 0.5 */
+    /* +0x348: registered "FrontRest": the length the path is kept to ahead
+     * (FUN_0051b380) */
+    float FrontRest;
+    float BackRest; /* +0x34c: registered: and behind */
+    /* +0x350, +0x368: registered "LastFrontPath" and "LastBackPath", arrays
+     * of vectors; their elements not read yet */
+    Array01343a80<Float4A> LastFrontPath;
+    Array01343a80<Float4A> LastBackPath;
+    /* +0x380: registered "RestLineDistanceToFrontGoal": FUN_00517010 adds
+     * to it (vmovss) */
+    float RestLineDistanceToFrontGoal;
+    float RestLineDistanceToBackGoal; /* +0x384: registered: and to this */
     u8 padding388[0x8];
-    Float4A vector390; /* +0x390: 0 */
-    float unknown3a0;  /* +0x3a0: 1.5; FUN_0031de50 copies it from the condor's part */
-    float unknown3a4;  /* +0x3a4: 1 */
-    int unknown3a8;    /* +0x3a8: 6 */
-    float unknown3ac;  /* +0x3ac: 1 */
-    float unknown3b0;  /* +0x3b0: 1 */
-    int unknown3b4;    /* +0x3b4 */
+    Float4A NextTarget; /* +0x390: registered; 0 */
+    /* +0x3a0: registered "WallSensorRadiusMul"; 1.5; FUN_0031de50 copies it
+     * from the condor's part */
+    float WallSensorRadiusMul;
+    float WallSensorOffsetMul; /* +0x3a4: registered; 1 */
+    int WallSensorDivision;    /* +0x3a8: registered; 6 */
+    float WallSeparationForce; /* +0x3ac: registered; 1 */
+    float WallBreakThreshold;  /* +0x3b0: registered; 1 */
+    int unknown3b4;            /* +0x3b4 */
     u8 padding3b8[0x8];
     Float4A vector3c0; /* +0x3c0: 0 */
     int unknown3d0;    /* +0x3d0 */
     u8 padding3d4[0xc];
-    Float4A vector3e0;                        /* +0x3e0: (6, 0.1, 0.8, 0) */
-    int unknown3f0;                           /* +0x3f0: 1 */
-    int unknown3f4;                           /* +0x3f4 */
-    float unknown3f8;                         /* +0x3f8: 0.05 */
-    int unknown3fc;                           /* +0x3fc */
-    Ref00503fb0<Object016b9108> reference400; /* +0x400: emptied by the constructor */
-    Array01343a80<int> array408;              /* +0x408 */
-    int unknown420;                           /* +0x420: -1 */
+    Float4A YParam;                      /* +0x3e0: registered; (6, 0.1, 0.8, 0) */
+    int unknown3f0;                      /* +0x3f0: 1 */
+    int FlatMode;                        /* +0x3f4: registered */
+    float TestMoveSpeed;                 /* +0x3f8: registered; 0.05 */
+    int TestReset;                       /* +0x3fc: registered */
+    Ref00503fb0<Object016b9108> Navmesh; /* +0x400: registered; emptied by the constructor */
+    /* +0x408: registered "PointsSerialize" (kind 14), elements not read yet */
+    Array01343a80<int> PointsSerialize;
+    int PointsSerializeBaseIndex; /* +0x420: registered; -1 */
     u8 padding424[0xc];
 
-    /* derived name: a point taken out of the list (as Object005154c0::remove) */
+    /* the pair at +0x258, pointed at a mover's record and cleared again
+     * around FUN_0051afa0 (FUN_00ab6db0, "Ai2MovePath") */
+    void setTarget(void *first, void *second) /* derived name */
+    {
+        unknown258 = first;
+        unknown260 = second;
+    }
+
+    /* derived name: TurnRadius and Interval held at 0.01 or more, FrontLen
+     * and BackLen at Interval or more (FUN_0051afa0, FUN_00521d20) */
+    void holdLengths()
+    {
+        TurnRadius = 0.01f > TurnRadius ? 0.01f : TurnRadius;
+        Interval = 0.01f > Interval ? 0.01f : Interval;
+        FrontLen = Interval > FrontLen ? Interval : FrontLen;
+        BackLen = Interval > BackLen ? Interval : BackLen;
+    }
+
+    /* derived name: a point taken out of the list */
     void removePoint(PathPoint0051b980 *point)
     {
         if (point->previous8)
@@ -153,10 +205,44 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
         else
             tail288 = point->previous8;
     }
+
+    /* derived name: a point put at the end of the list */
+    void appendPoint(PathPoint0051b980 *point)
+    {
+        if (head280) {
+            tail288->next0 = point;
+            point->previous8 = tail288;
+            point->next0 = 0;
+            tail288 = point;
+        } else {
+            head280 = point;
+            tail288 = point;
+            point->next0 = 0;
+            point->previous8 = 0;
+        }
+    }
 };
 
-static_assert(__builtin_offsetof(Object016ab1d8, point2d0) == 0x2d0, "the start's offset");
-static_assert(__builtin_offsetof(Object016ab1d8, unknown330) == 0x330, "the four vectors' size");
+static_assert(__builtin_offsetof(Object016ab1d8, ClimbHeight) == 0x250 &&
+                  __builtin_offsetof(Object016ab1d8, BehaviorFlag) == 0x2a8 &&
+                  __builtin_offsetof(Object016ab1d8, BasePos) == 0x2b0 &&
+                  __builtin_offsetof(Object016ab1d8, FrontGoal) == 0x2d0 &&
+                  __builtin_offsetof(Object016ab1d8, PathQueryGExtents) == 0x320 &&
+                  __builtin_offsetof(Object016ab1d8, FrontLen) == 0x330 &&
+                  __builtin_offsetof(Object016ab1d8, FrontRest) == 0x348 &&
+                  __builtin_offsetof(Object016ab1d8, LastFrontPath) == 0x350 &&
+                  __builtin_offsetof(Object016ab1d8, LastBackPath) == 0x368 &&
+                  __builtin_offsetof(Object016ab1d8, RestLineDistanceToFrontGoal) == 0x380 &&
+                  __builtin_offsetof(Object016ab1d8, NextTarget) == 0x390 &&
+                  __builtin_offsetof(Object016ab1d8, WallSensorRadiusMul) == 0x3a0 &&
+                  __builtin_offsetof(Object016ab1d8, WallBreakThreshold) == 0x3b0 &&
+                  __builtin_offsetof(Object016ab1d8, YParam) == 0x3e0 &&
+                  __builtin_offsetof(Object016ab1d8, FlatMode) == 0x3f4 &&
+                  __builtin_offsetof(Object016ab1d8, Navmesh) == 0x400 &&
+                  __builtin_offsetof(Object016ab1d8, PointsSerialize) == 0x408 &&
+                  __builtin_offsetof(Object016ab1d8, PointsSerializeBaseIndex) == 0x420 &&
+                  sizeof(Object016ab1d8) == 0x430,
+              "DetailPath's registered offsets and size");
 
 /* derived names: the path's walk along its points from the current one
  * (FUN_0051b980: the point moved along, 1 from the tail, the point's index
@@ -174,7 +260,7 @@ inline int walkFromTail(Object016ab1d8 *path, float distance)
 {
     int index = 0;
     Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4 at(path->point2d0.x, path->point2d0.y, path->point2d0.z, path->point2d0.w);
+    Float4 at(path->FrontGoal.x, path->FrontGoal.y, path->FrontGoal.z, path->FrontGoal.w);
     while (distance > 0.0f) {
         const float walked = FUN_0051b980(path, &at, 1, &index, &direction, 0);
         distance -= walked;
@@ -185,7 +271,21 @@ inline int walkFromTail(Object016ab1d8 *path, float distance)
 }
 
 void FUN_00516350(Object016ab1d8 *part); /* derived name: the reset */
+/* derived name: the path made again from its goals ("Ai2MakePath",
+ * FUN_0031d9a0; "Ai2MovePath", FUN_00ab6db0); returns an int, 0 or 1 (`and
+ * ebx, 1` before 0x51b36e); two base callers read it (0x3ad0eb, 0x3ad496) */
+int FUN_0051afa0(Object016ab1d8 *path, int unknown1, int unknown2, float value);
 void FUN_0051b380(Object016ab1d8 *path); /* derived name: the cut to its lengths */
+void FUN_005154c0(Object016ab1d8 *path); /* derived name: the points emptied */
+/* derived name: `count` points made and put on the list, as one block when
+ * `mode` is 1 */
+void FUN_00516460(Object016ab1d8 *path, unsigned count, const int &mode);
+void FUN_00516610(Object016ab1d8 *path); /* derived name */
+int FUN_00515cd0(Object016ab1d8 *path);  /* derived name: the path made again */
+void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags); /* derived name: drawn */
+/* derived name: the relaxation of the points from the tail over a distance
+ * (the script's "Ai2RelaxPath", FUN_00ab7dc0); the point it ended at */
+PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance, float strength);
 
 extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 

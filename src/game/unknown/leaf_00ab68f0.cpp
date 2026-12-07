@@ -12,12 +12,6 @@ void FUN_00ab5110(Object016ab1d8 *path, const u8 *record);
 
 /* derived name: the record and the pointer a path reads while it is walked
  * for a holder (+0x258, +0x260) */
-static inline void setSource(Object016ab1d8 *path, void *record, void *pointer)
-{
-    path->unknown258 = record;
-    path->unknown260 = pointer;
-}
-
 /* derived name: the path walked along its points by `distance`, from the
  * tail from a copy of its start at +0x2d0 when `fromTail` is set, else from
  * a copy of +0x2e0, the flag handed to each step; 0 when the points end
@@ -26,7 +20,7 @@ static inline int walkFrom(Object016ab1d8 *path, float distance, int fromTail, i
 {
     int index = 0;
     Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4A &start = fromTail ? path->point2d0 : path->vector2e0;
+    const Float4A &start = fromTail ? path->FrontGoal : path->BackGoal;
     Float4 at(start.x, start.y, start.z, start.w);
     while (distance > 0.0f) {
         const float walked = FUN_0051b980(path, &at, fromTail, &index, &direction, flag);
@@ -65,7 +59,7 @@ int FUN_00ab68f0(lua_State *state) /* derived name */
         return 0;
     Holder00aabe40 *holder = static_cast<Holder00aabe40 *>(first);
     Object016ab1d8 *path = static_cast<Object016ab1d8 *>(second);
-    setSource(path, holder->record320, holder->unknown430);
+    path->setTarget(holder->record320, holder->unknown430);
     float distance = 0.0f;
     ArgumentReader00c8c290 distanceReader(state, 2);
     FUN_00c8d380(&distanceReader, &distance);
@@ -81,19 +75,18 @@ int FUN_00ab68f0(lua_State *state) /* derived name */
     }
     path->unknown3f0 = 1;
     if (mode == 1) {
-        if (walkFrom(path, distance, 1, flag) && !(path->unknown330 > path->length348))
+        if (walkFrom(path, distance, 1, flag) && !(path->FrontLen > path->FrontRest))
             FUN_00517010(path, 0.0f, 0);
     } else if (walkFrom(path, distance, 0, flag)) {
         FUN_00517010(path, 0.0f, 0);
     }
     path->unknown3f0 = 0;
-    setSource(path, 0, 0);
+    path->setTarget(0, 0);
     FUN_00ab5110(path, holder->record70);
     FUN_00d91880(state, 0, 0);
     FUN_013aacc0(state, D_15a77d9, 10);
-    pushNumber(state, path->unknown330 > path->length348 || path->length34c < path->unknown334
-                          ? 1.0f
-                          : 0.0f);
+    pushNumber(state,
+               path->FrontLen > path->FrontRest || path->BackRest < path->BackLen ? 1.0f : 0.0f);
     setTable(state);
     return 1;
 }

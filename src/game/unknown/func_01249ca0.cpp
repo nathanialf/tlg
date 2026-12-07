@@ -271,7 +271,7 @@ Object016caa48::Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owne
       unknown240(_mm_setzero_ps()), unknown250(_mm_setzero_ps())
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
-    pool.get()->unknown100 &= ~2u;
+    pool.get()->flags &= ~2u;
 }
 
 /* FUN_0147e1f0: this file's copy of FUN_013e34f0 (func_00fba4b0.cpp): the
@@ -283,7 +283,7 @@ Object016cab48::Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owne
     : Object016d6b08(model, owner, name, unknown50), part200(model), values230(3)
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
-    pool.get()->unknown100 &= ~2u;
+    pool.get()->flags &= ~2u;
 }
 
 /* FUN_01227740: the constructor (the form of Object016c1300's, FUN_0108d910

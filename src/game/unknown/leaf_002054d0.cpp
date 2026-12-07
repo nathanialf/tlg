@@ -36,7 +36,7 @@ int FUN_002054d0(AtomicRef0045c470<Object016b9108> *slot, Object016b9108 *parent
             addLocked(D_57c9c80.get(), made);
         D_5945a38->lock201028.unlock();
         if (!flag)
-            made->flags38 |= 0x10;
+            made->renderableFlags |= 0x10;
     }
     slot->set(made);
     return made != 0;

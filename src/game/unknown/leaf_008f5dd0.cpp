@@ -12,6 +12,7 @@
 // index stays in the loop only when it is in line at the link). Left: the copied references' count
 // is addressed from the copy in the base (`mov [r14+0x88], ecx`, `cmp ecx, [r14+0x88]`), from the
 // array in this build (`[r12+8]`), and the nop's length that follows
+// Round 1557D, against the registered StreamBuffer (type/num/dataFormat): single-unit 18/219, 864 bytes; the residual is not a field.
 Owner00c69e10 *Owner00c69e10::FUN_008f5dd0(Object016baa48 *vertices)
 {
     Owner00c69e10 *copy =

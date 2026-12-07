@@ -26,7 +26,7 @@ int FUN_0051f880(Object016ab1d8 *path, float *distance, float *radius, int avera
     PathPoint0051b980 *point = tail->previous8;
     if (!point)
         return safe;
-    float along = path->length348 - tail->length10 - path->unknown278;
+    float along = path->FrontRest - tail->length10 - path->unknown278;
     float curve;
     if (average) {
         float before = 0.0f;

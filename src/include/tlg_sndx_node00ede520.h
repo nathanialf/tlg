@@ -37,14 +37,20 @@ struct Node00ede520 { /* derived name */
     List00ede520 *children; /* +0x48 */
     u8 unknown50[0x90 - 0x50];
     Methods00ede520 *methods; /* +0x90 */
-    u8 unknown98[0xdc - 0x98];
+    u8 unknown98[0xcc - 0x98];
+    u8 unknownCC[0x10]; /* +0xcc: cleared by FUN_00edcf70 */
     int unknownDC;
-    u8 unknownE0[0x248 - 0xe0];
+    u8 unknownE0[0x4];
+    u8 unknownE4; /* +0xe4: copied to +0xe5 by FUN_00edcf70 */
+    u8 unknownE5;
+    u8 unknownE6[0x248 - 0xe6];
     int unknown248;
     u8 unknown24C[0x2ad - 0x24c];
     u8 unknown2AD;
 };
 
 void FUN_00ede520(Node00ede520 *node, bool flag, float value);
+/* derived name: the node reset with every node under it (leaf_00edcf70.cpp) */
+void FUN_00edcf70(Node00ede520 *node); /* derived name */
 
 #endif

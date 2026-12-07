@@ -1,7 +1,10 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_instance.h"
+#include "tlg_sndx_lock.h"
 #include "tlg_sndx_player.h"
+#include "tlg_sndx_record05a8e170.h"
 #include "tlg_types.h"
 
 extern u32 D_179efa0; /* the log mask */
@@ -117,6 +120,9 @@ extern RampPool00eddac0 *D_5a8e010; /* derived name */
 struct Owner00edd500 { /* derived name */
     u8 unknown0[0xd0];
     u8 flags; /* +0xd0: 0x20: its players' crossfaders are left alone */
+    u8 unknownd1[0x4f0 - 0xd1];
+    Scope00f0ab60
+        scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
 };
 
 /* derived names: a player's functions; only the one FUN_00edd500 calls is
@@ -138,8 +144,10 @@ struct Slot00edd500 { /* derived name */
     f32 unknown8;  /* parameter 0x100c */
     f32 unknownc;  /* parameter 0x1010; 1 at first */
     u16 unknown10; /* parameter 0x1014; 1000 at first */
+    /* +0x12: a random value drawn when the phase turns (kinds 5 and 6;
+     * FUN_00ede120) */
     u16 unknown12;
-    u32 unknown14;
+    f32 phase; /* +0x14: derived name: turns of [0, 1) (FUN_00ede120) */
 };
 
 /* derived names: the players' pool (a player's +0x88): the free players
@@ -193,7 +201,7 @@ static inline void slotReset(Slot00edd500 *slot) /* derived name */
     slot->unknownc = 1.0f;
     slot->unknown10 = 1000;
     slot->unknown12 = 0;
-    slot->unknown14 = 0;
+    slot->phase = 0.0f;
 }
 
 /* derived name: a parameter of a player set: one of the 107 of its table
@@ -450,6 +458,105 @@ int FUN_00edc860(Player00edd500 *player) /* derived name */
     linkRemove(&player->sibling);
     --pool->used;
     return 0;
+}
+
+int FUN_00f0d490(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, float seconds); /* derived name */
+
+/* derived name: the runtime's next random number: its seed stepped
+ * (x * 1664525 + 1) by an exchange loop. The value read and the one written
+ * are volatile as in sndxStepCallers: the seed is stepped by every thread
+ * that draws, and each site keeps both in the frame (0xede3f2, 0xede3fe) */
+static inline u32 sndxRandom() /* derived name */
+{
+    s32 *seed = &D_5a8e170->seed;
+    /* volatile: the seed other threads step, as read (see above) */
+    volatile s32 current;
+    /* volatile: the value to exchange it for (see above) */
+    volatile s32 next;
+    do {
+        current = *seed;
+        next = current * 1664525 + 1;
+    } while (sndxCompareAndSwap(seed, current, next) != current);
+    return next;
+}
+
+/* derived name: the part of `value` past its whole turns, in [0, 1) */
+static inline f32 turnFraction(f32 value) /* derived name */
+{
+    const f32 fraction = value - static_cast<int>(value);
+    return value >= 0.0f ? fraction : fraction + 1.0f;
+}
+
+/* derived name: a player advanced by `seconds` (times its rate, parameter
+ * 21, and its +0x2d0): its ramps moved on (each one done ended at its last
+ * value and given back), its crossfaders that are set moved (one still
+ * moving marks +0x2ad), its slots' phases turned (kind 6 by a random speed
+ * redrawn as the phase passes a half or a whole turn, kind 5 a random value
+ * redrawn at each whole turn), then its children with the same time */
+// NONMATCHING: 1272 bytes for 1017 (round 1561D, one compile): the crossfaders' loop of 8 is unrolled
+// by the unit's LoopUnroll, the base keeps it rolled (`inc r12; add rbx, 0x20; cmp r12, 8; jne`):
+// FUN_00edc860's held class (a constant count; the bytes show no object holding 8)
+void FUN_00ede120(Player00edd500 *player, f32 seconds) /* derived name */
+{
+    const f32 rate = player->parameters.isSet(21) ? player->parameters.unknown7c : 1.0f;
+    const f32 step = rate * seconds * player->unknown2d0;
+    for (Ramp00eddac0 *ramp = player->ramps.prev->ramp; ramp;) {
+        const f32 fade = ramp->fade + step;
+        ramp->fade = fade < ramp->time ? fade : ramp->time;
+        FUN_00edd500(player, ramp->id,
+                     ramp->from + ramp->fade * (ramp->to - ramp->from) * ramp->rate);
+        Ramp00eddac0 *next = ramp->link.prev->ramp;
+        if (ramp->fade >= ramp->time) {
+            if (ramp->player)
+                FUN_00edd500(ramp->player, ramp->id, ramp->to);
+            RampPool00eddac0 *pool = D_5a8e010;
+            linkMove(&pool->free, &ramp->link);
+            --pool->active;
+        }
+        ramp = next;
+    }
+    const u8 xfadersSet = player->xfadersSet;
+    if (xfadersSet) {
+        int result = 0;
+        for (int i = 0; i < 8; ++i) {
+            if (xfadersSet & (1ull << i)) {
+                if (FUN_00f0d490(&player->xfaders[i], &player->owner->scope, step) == 1)
+                    result = 1;
+            }
+        }
+        if (result == 1)
+            player->unknown2ad = 1;
+    }
+    if (player->slotsSet) {
+        for (int i = 0; i < 4; ++i) {
+            if (!(player->slotsSet & (1 << i)))
+                continue;
+            Slot00edd500 *slot = &player->slots[i];
+            if (slot->unknown8 == 0.0f)
+                continue;
+            f32 turn = step * slot->unknownc * (1000.0f / slot->unknown10);
+            if (player->unknown2af & (1ull << i))
+                turn *= player->unknown2c0[i];
+            if (slot->unknown1 == 6) {
+                const f32 last = slot->phase;
+                slot->phase = last + turn * ((slot->unknown12 >> 8) * 0.5f / 256.0f + 0.75f);
+                if (slot->phase > 1.0f || (last < 0.5f && slot->phase >= 0.5f))
+                    slot->unknown12 = (sndxRandom() >> 12) & 0x7fff;
+            } else {
+                slot->phase += turn;
+            }
+            if (slot->phase >= 1.0f) {
+                if (slot->unknown1 == 5)
+                    slot->unknown12 = (sndxRandom() >> 12) & 0x3fff;
+                slot->phase = turnFraction(slot->phase);
+            }
+        }
+    }
+    for (Player00edd500 *child = player->children.prev->player; child;) {
+        Player00edd500 *next = child->link.prev->player;
+        FUN_00ede120(child, step);
+        child = next;
+    }
 }
 
 /* derived names: what a control change carries: the control at +0x4 */

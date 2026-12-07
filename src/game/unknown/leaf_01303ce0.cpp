@@ -5,8 +5,9 @@
 
 /* derived name: writes a packet of seven words carrying a 64-bit value (its
  * low word, then its high word), when there is room for it */
-void JsComputeContext::slot28(u64 value)
+void JsComputeContext::writeEvent(void *label)
 {
+    const u64 value = reinterpret_cast<u64>(label);
     CommandBuffer01496a80 &commands = this->commands;
     if (commands.remaining() < 7 && !commands.reserve(&commands, 7, commands.userData))
         return;

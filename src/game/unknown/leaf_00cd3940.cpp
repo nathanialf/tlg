@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00cd3940: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it, the build merges the stores at +0xe0 and +0xf0 into one 32-byte store and those at +0x104 and +0x108 into one 8-byte store, where the base stores +0xf0 to +0x108 apart and before them: their order in the source is not traced. */
+/* NONMATCHING FUN_00cd3940: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). With the members the registration names (round 1555C: ConstraintRagdoll's, tlg_game_object016d1b90.h) the module's body is 481 bytes for 485, the four bytes the flags' copy; left the stores' order and widths: the base stores the limits at +0xf0 (16 bytes), +0x100 to +0x108 apart, then +0xac (16), +0xbc (4), +0xc0 (32) and +0xe0 (vmovaps), the build +0xac (16), +0xbc (32), +0xdc (16), +0xec (4), the three at +0x100 and +0xf0 last. */
 #include <new>
 
 #include "tlg_game_creation.h"

@@ -94,14 +94,17 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
     virtual void slot7();    /* derived name; 0xeb0840, not traced */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20, not traced */
 
-    // NONMATCHING: FUN_00eb0180 (the deleting destructor, 254 bytes against 252) and FUN_00eb0280 (its
-    // thunk): leaf_013cca40.cpp's order: the base keeps only rbx across the thread-local's call and reads
-    // the size into ecx after it; the build keeps r14 and rbx. The thunk then takes the deleting
-    // destructor's body (254 bytes) where the base's jumps to it (9 bytes): its inline cost is under the
-    // hinted threshold here and over it in the base, so the delete's form at the unit stage is larger there.
+    /* Havok's class allocator macro spelled out: the thread's router (the
+     * heap's object expression) is read before the size argument. */
+    // NONMATCHING: FUN_00eb0280 (the deleting destructor's thunk): it takes the deleting destructor's
+    // body (252 bytes) where the base's jumps to it (9 bytes): its inline cost is under the hinted
+    // threshold here and over it in the base (FUN_00eb0180 itself equal, round 1566D).
     static void operator delete(void *object, unsigned long numBytes)
     {
-        freeReferencedObject(object, numBytes);
+        const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
+        D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
+                                                 ? int(numBytes)
+                                                 : int(referenced->memSizeAndRefCount >> 16));
     }
 
   private:

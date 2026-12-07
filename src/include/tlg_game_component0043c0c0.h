@@ -43,12 +43,69 @@ struct Part0043c0c0_348 { /* derived name */
     int unknown58; /* +0x58 */
 };
 
-/* derived names: a target of the record at +0x350, bit 7 of its byte at
- * +0x58 tested (FUN_00ac1020) */
+/* derived names: the part a target's model holds at +0x30, hidden by bit 0
+ * of its flags at +0x5c (FUN_00430580) */
+struct Part00430580 { /* derived name */
+    u8 unknown0[0x5c];
+    u32 flags; /* +0x5c */
+};
+
+/* derived names: a target's model (+0x50): when it answers slot 5 and holds
+ * a part (+0x30) that is hidden (its byte at +0x3c, or the part's bit 0),
+ * the target is not shown; its position at +0x40 (FUN_00430580) */
+class Model00430580 /* derived name */
+{
+  public:
+    virtual void slot0(); /* derived name; not traced */
+    virtual void slot1(); /* derived name; not traced */
+    virtual void slot2(); /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual bool slot5(); /* derived name */
+
+    u8 unknown8[0x28];
+    Part00430580 *part; /* +0x30 */
+    u8 unknown38[0x4];
+    bool hidden; /* +0x3c */
+    u8 unknown3d[0x3];
+    Float4A position; /* +0x40 */
+};
+
+/* derived names: a target of the record at +0x350, the type registered as
+ * "SoldierTargetInfo" (0x90 bytes, FUN_00490100 at 0x49866f: its fields
+ * "recognitionFlags" +0x58, "aiRecognitionFlags" +0x5c and "SoldierTarget"
+ * +0x50), bit 7 of its recognitionFlags tested (FUN_00ac1020).
+ * FUN_00430580 reads the one at +0x40: shown by bit 0 of recognitionFlags
+ * when bit 3 of aiRecognitionFlags is set, otherwise bit 0 with neither bit
+ * 8 of it nor bits 0 and 1 of aiRecognitionFlags (and not when its model
+ * hides it); its position its own at +0x30 when bit 7 of recognitionFlags
+ * is set, its model's otherwise */
 struct Target0043c0c0 { /* derived name */
-    u8 unknown0[0x58];
-    unsigned
-        flags58; /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
+    u8 unknown0[0x30];
+    Float4A position; /* +0x30 */
+    u8 unknown40[0x10];
+    Model00430580 *model; /* +0x50: "SoldierTarget" */
+    /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
+    unsigned recognitionFlags;
+    u32 aiRecognitionFlags; /* +0x5c */
+
+    bool shown() const
+    {
+        Model00430580 *shown = model;
+        if (shown->slot5() && shown->part && (shown->hidden || (shown->part->flags & 1)))
+            return false;
+        bool enabled = recognitionFlags & 1;
+        if (aiRecognitionFlags & 8)
+            return enabled;
+        return enabled && !(recognitionFlags & 0x100) && !(aiRecognitionFlags & 3);
+    }
+
+    const Float4A &worldPosition() const
+    {
+        if (recognitionFlags & 0x80)
+            return position;
+        return model->position;
+    }
 };
 
 /* derived names: the record at +0x350 and its two targets at +0x40 and +0x50 */
@@ -67,8 +124,12 @@ struct Component0043c0c0 : Component00503fb0 { /* derived name */
      * the history is empty (`lea rax, [rbx+0x50]`) */
     Float4A pos;
     u8 unknown60[0x60];
-    Skeleton0148a5e0 skeleton;    /* +0xc0 */
-    u8 unknownc8[0x278];          /* not traced */
+    Skeleton0148a5e0 skeleton; /* +0xc0 */
+    u8 unknownc8[0x1b8];       /* not traced */
+    /* +0x280: the position FUN_00430580 keeps: its target's (+0x40 of the
+     * record at +0x350) while that is shown, its own (+0x50) otherwise */
+    Float4A shownPosition;
+    u8 unknown290[0xb0];
     Motion0043c0c0 *motion340;    /* +0x340 */
     Part0043c0c0_348 *unknown348; /* +0x348 */
     /* +0x350: "SoldierTargetInfoManager" (the soldier type's field record at
@@ -92,8 +153,13 @@ struct Component0043c0c0 : Component00503fb0 { /* derived name */
     Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
 };
 
+static_assert(offsetof(Target0043c0c0, model) == 0x50 &&
+                  offsetof(Target0043c0c0, aiRecognitionFlags) == 0x5c,
+              "Target0043c0c0");
 static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, skeleton) == 0xc0 &&
+                  offsetof(Component0043c0c0, shownPosition) == 0x280 &&
+                  offsetof(Component0043c0c0, motion340) == 0x340 &&
                   offsetof(Component0043c0c0, targetInfo) == 0x350 &&
                   offsetof(Component0043c0c0, codes) == 0x400 &&
                   offsetof(Component0043c0c0, time520) == 0x520 &&
@@ -101,6 +167,9 @@ static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
               "Component0043c0c0");
 
 void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+
+/* derived name: the soldier's shownPosition refreshed (leaf_00430580.cpp) */
+void FUN_00430580(Component0043c0c0 *soldier);
 
 /* derived name: a count for the soldier (FUN_00abec10 acts on 0,
  * FUN_00ac0fa0 on more than 2); 1609 bytes from 0x4593b0, not written: it

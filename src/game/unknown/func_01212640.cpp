@@ -239,23 +239,23 @@ extern const char *D_16c2ae0[4];
 
 /* derived names: FUN_00f3bc70's body (func_00f509e0.cpp, where it is
  * described) for this class, the name read from the object at +0x248 */
-void FUN_01206150(Ref00503fb0<Node011f7800> *target, Object016c1cd0 *owner,
+void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
                   int kind) /* derived name */
 {
     String01331840 text;
-    AtomicRef0045c470<Node011f7800> &slot = owner->refs268[kind];
+    AtomicRef0045c470<Object016cd3f8> &slot = owner->refs268[kind];
     if (!slot.get()) {
         Object05945a38 *objects = D_5945a38;
         FUN_01331840(&text, "ChoiceTarget%s%s", owner->unknown248->name.string(),
                      (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
-        Ref00503fb0<Node011f7800> made(
-            static_cast<Node011f7800 *>(objects->object(Name(text), D_58222f8)));
+        Ref00503fb0<Object016cd3f8> made(
+            static_cast<Object016cd3f8 *>(objects->object(Name(text), D_58222f8)));
         made.get()->unknowna0 = D_5938c40->world;
-        made.get()->unknown30 = 1;
+        made.get()->allowPAOverwrite = 1;
         slot.set(made.get());
     }
     slot.get()->unknown74 = 0;
-    new (target) Ref00503fb0<Node011f7800>(slot.get());
+    new (target) Ref00503fb0<Object016cd3f8>(slot.get());
 }
 
 /* derived names: a two-bone limb as FUN_01475a20 solves it (its other

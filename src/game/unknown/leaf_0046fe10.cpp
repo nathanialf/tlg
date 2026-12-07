@@ -33,7 +33,9 @@ extern Object057c9390 *D_57c9390;
 // ordered is one (ScheduleDAGInstrs' BarrierChain, MachineInstr::hasOrderedMemoryRef); a
 // volatile read still folds into the `cmp`, an atomic one does not. Not written: this is the
 // field's only read in the executable, so nothing but this order says the program treats it as
-// volatile (a ruling)
+// volatile (a ruling). Round 1565S (2 compiles): cookbook 1781's form (the pointer read into a local,
+// the push written out with `!= 0` at the store, as 0x1b1790) gives the base's order (cmp, then the
+// top's load) but the top in rax and the byte in cl (5/13); reading the top first is the same.
 int FUN_0046fe10(lua_State *state) /* derived name */
 {
     pushBoolean(state, D_57c9390->unknown38->unknown900->unknown148 != 0);

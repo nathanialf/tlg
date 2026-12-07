@@ -76,6 +76,20 @@ void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix); /* derived n
  * sine and cosine */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
 
+/* derived names: a turn given as a direction in a plane; the direction's
+ * sine and cosine are taken, the rotation turned by them about the axis,
+ * and the direction left as its length along x. A direction too short
+ * leaves the rotation as it is, the turn none (FUN_00fbd0c0; FUN_00fe1740
+ * passes a direction with no turn yet, sine 0 and cosine 1) */
+struct Turn00fbd0c0 { /* derived name */
+    float x;          /* +0x0 */
+    float y;          /* +0x4 */
+    float sine;       /* +0x8 */
+    float cosine;     /* +0xc */
+};
+
+void FUN_00fbd0c0(Float4A *rotation, int axis, Turn00fbd0c0 *turn); /* derived name */
+
 inline void Matrix010c25d0::getRotation(Float4A &rotation) const
 {
     Float4A q;

@@ -88,6 +88,7 @@ class Object016cee80 : public Request00912740 /* derived name */
 // query" without a copy, has the arrays' release (FUN_00ebf3f0) in line and reads +0x70 of
 // the kind-1 query after the hit's text (`mov eax, [rbp-0xe0]; test eax, eax` at 0xb369d2,
 // its result unused). Round 1524D, 2 compiles
+// Round 1557D, against the registered DebugGeometry (Object016a76f8): single-unit 22/386, 2132 bytes; unchanged.
 int FUN_00b36600(lua_State *state) /* derived name */
 {
     Name name;
@@ -99,9 +100,9 @@ int FUN_00b36600(lua_State *state) /* derived name */
         if (!checker->pool.get()) {
             FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&checker->pool),
                          checker, 0);
-            checker->pool.get()->unknown100 &= ~2;
+            checker->pool.get()->flags &= ~2;
         }
-        checker->pool.get()->resetUnknown48();
+        checker->pool.get()->resetLayer();
         if (checker->pool.get() && checker->start.get()) {
             const Float4A &at = checker->start.get()->unknown120;
             FUN_00205720(Float4(at.x, at.y, at.z, at.w), TextStyle00205810(0x70ff0000, 1.0f), 0,

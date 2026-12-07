@@ -12,8 +12,9 @@
  * the rest. Neither declares a destructor: their complete destructors are
  * the base's vptr store and a jump to 0x130acb0 (0x1499f30, 0x1499f40 in the
  * stretch of inline functions), the derived class's folded onto the base's.
- * The context's slots 3, 4 and 5 forward to slots 3, 4 and 5 here
- * (JsDeviceContext's Begin, End and GetData, tlg_game_jsdevicecontext.h). */
+ * The contexts' slots 4, 12 and 13 forward to slots 3, 4 and 5 here
+ * (JsContext's Begin, End and GetData, tlg_game_jscontext.h): this is the
+ * query those take. */
 #ifndef TLG_GAME_OBJECT01499F30_H
 #define TLG_GAME_OBJECT01499F30_H
 
@@ -30,49 +31,9 @@ struct QueryDesc01499f30 {
     u32 MiscFlags; /* +0x4: not read */
 };
 
-/* derived name: the context the slots call (JsDeviceContext's slots 28 to
- * 32 by its vtable; not traced as that class, whose methods the tree
- * declares as plain members) */
-class Context01499f30
-{
-  public:
-    virtual void slot0();  /* derived name; not traced */
-    virtual void slot1();  /* derived name; not traced */
-    virtual void slot2();  /* derived name; not traced */
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-    virtual void slot12(); /* derived name; not traced */
-    virtual void slot13(); /* derived name; not traced */
-    virtual void slot14(); /* derived name; not traced */
-    virtual void slot15(); /* derived name; not traced */
-    virtual void slot16(); /* derived name; not traced */
-    virtual void slot17(); /* derived name; not traced */
-    virtual void slot18(); /* derived name; not traced */
-    virtual void slot19(); /* derived name; not traced */
-    virtual void slot20(); /* derived name; not traced */
-    virtual void slot21(); /* derived name; not traced */
-    virtual void slot22(); /* derived name; not traced */
-    virtual void slot23(); /* derived name; not traced */
-    virtual void slot24(); /* derived name; not traced */
-    virtual void slot25(); /* derived name; not traced */
-    virtual void slot26(); /* derived name; not traced */
-    virtual void slot27(); /* derived name; not traced */
-    /* slot 28: JsDeviceContext's end-of-pipe event (writeEvent) */
-    virtual void slot28(void *block); /* derived name */
-    /* slots 29 and 30: JsDeviceContext's counters written for the first
-     * and the second of the two */
-    virtual void slot29(void *block);                        /* derived name */
-    virtual void slot30(void *block);                        /* derived name */
-    virtual void slot31(bool flag, void *block, bool again); /* derived name */
-    virtual void slot32();                                   /* derived name */
-};
+/* the context the slots call: JsContext's slots 28 to 32
+ * (tlg_game_jscontext.h) */
+class JsContext;
 
 class Object01499f30 : public Object0130acb0 /* derived name */
 {
@@ -85,18 +46,18 @@ class Object01499f30 : public Object0130acb0 /* derived name */
 
     /* slot 3 (0x131f290): the context's slot 29 with the block for the
      * kinds 1 and 5 */
-    virtual void Begin(Context01499f30 *context); /* derived name */
+    virtual void Begin(JsContext *context); /* derived name */
     /* slot 4 (0x131f2c0): the context's slot 30 for the kinds 1 and 5, its
      * slot 28 for the kind 2, with the block */
-    virtual void End(Context01499f30 *context); /* derived name */
+    virtual void End(JsContext *context); /* derived name */
     /* slot 5 (0x131f300): the result read from the block by the kind, -2
      * for an unknown one; not written */
-    virtual int FUN_0131f300(Context01499f30 *context, void *data, u32 size, u32 flags);
+    virtual int FUN_0131f300(JsContext *context, void *data, u32 size, u32 flags);
 
     /* slots 6 and 7: empty here (0x1af750), Object016c3b40's */
-    virtual void slot6(Context01499f30 *context, bool flag) /* derived name */ {}
+    virtual void slot6(JsContext *context, bool flag) /* derived name */ {}
 
-    virtual void slot7(Context01499f30 *context) /* derived name */ {}
+    virtual void slot7(JsContext *context) /* derived name */ {}
 
   protected:
     u32 unknown30;          /* +0x30: not written by the creator */
@@ -141,9 +102,21 @@ class Object016c3b40 : public Object01499f30 /* derived name */
 
     /* slot 6 (0x131f240): the context's slot 31 with the flag and the block
      * when +0x48 is 5 */
-    void slot6(Context01499f30 *context, bool flag); /* derived name */
+    void slot6(JsContext *context, bool flag); /* derived name */
     /* slot 7 (0x131f270): the context's slot 32 when +0x48 is 5 */
-    void slot7(Context01499f30 *context); /* derived name */
+    void slot7(JsContext *context); /* derived name */
+
+    /* derived names: the kind at +0x48 and the block, as the device
+     * context's slot 14 reads them (JsDeviceContextBase::setPredication) */
+    int getUnknown48() const
+    {
+        return unknown48;
+    }
+
+    void *getBlock() const
+    {
+        return block;
+    }
 
   private:
     int unknown48; /* +0x48 */

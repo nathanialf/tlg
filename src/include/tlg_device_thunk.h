@@ -276,7 +276,8 @@ inline unsigned fourCharCode(char a, char b, char c, char d)
  * node to walk at +0x10, the list it walks over at +0x20 and the owner's
  * +0x100 at +0x28, each the owner's own where null (FUN_00c020e0,
  * FUN_0058c560; FUN_0057f430 searches the list of each node of the type at
- * 0x58b6258). derived names */
+ * 0x58b6258, registered as "AnimationBhvExtern", 0x50 bytes: this is the
+ * node's value in the list's storage, not the node). derived names */
 struct WalkValue583950 {
     u8 unknown0[0x10];
     Node583950 *node; /* +0x10 */
@@ -288,7 +289,15 @@ struct WalkValue583950 {
 /* The value of a node that keeps a ring of 16 nodes to walk and the lists
  * each walks over (the owner's own where null), the first and the last
  * index taken and the last index walked (FUN_00c01cc0; FUN_0057f430
- * searches the lists of each node of the type at 0x58b6e80). derived names */
+ * searches the lists of each node of the type at 0x58b6e80). derived names
+ * The node is an "AnimationStateMachine" (the executable's type
+ * registration: type record 0x58b6e80, 0x70 bytes, parent BhvNode, its
+ * fields debugFlags at +0x28, the AnimationState references from +0x30 and
+ * two floats at +0x68 and +0x6c); this is not that object but the value the
+ * node keeps in the walked list's storage (NodeList583950::valueAt, the
+ * cursor's value()), 0x1d8 bytes by its own reads (+0x1d4); the nodes of
+ * the ring are "AnimationState" nodes (0x58b6970, whose registered "flags"
+ * is Node583950's +0x84, FUN_005f2910). */
 struct WalkRing583950 {
     Node583950 *nodes[16];     /* +0x0 */
     void *values[16];          /* +0x80, derived name: what FUN_00c10210 stores beside each node */

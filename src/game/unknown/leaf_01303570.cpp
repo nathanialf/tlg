@@ -17,7 +17,7 @@
  * count in 16-byte elements), with the device's serial. Anything else
  * traps. */
 void JsComputeContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource,
-                                         const void *pDstBox, const void *pSrcData)
+                                         const void *pDstBox, const void *pSrcData, u32, u32)
 {
     // clang-format off: the report spells the condition with no space before the operator
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 604, pDstResource!= nullptr);

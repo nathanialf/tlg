@@ -17,17 +17,17 @@
 // first changes nothing
 void Object016b7108::FUN_00b89d00(JsContext *context, const Object016baa48 *source, int unknown3)
 {
-    if (source->kind != 1 && source->kind != 2)
+    if (source->type != 1 && source->type != 2)
         return;
     void *stamp = D_5835fb0->frame3c0;
     if (stamp == unknown38)
         return;
-    const u32 size = source->count * source->stride;
+    const u32 size = source->num * source->stride;
     if (size == 0)
         return;
     JsMappedSubresource mapped;
-    if (context->slot19(static_cast<Object016c3be0 *>(shared20), 0, 4, unknown3 != 0, size,
-                        &mapped) >= 0) {
+    if (context->Map(static_cast<Object016c3be0 *>(shared20), 0, 4, unknown3 != 0, size, &mapped) >=
+        0) {
         const u32 *from = static_cast<const u32 *>(source->data().block);
         u32 *to = static_cast<u32 *>(mapped.pData);
         for (u32 i = 0; i < size / 4; ++i)

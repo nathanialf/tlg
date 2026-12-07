@@ -2273,9 +2273,21 @@ struct LoadReaderRefs {
     int functionRef;
 };
 
+/* derived name: Lua's lua_Reader: the loader calls it through the pointer
+ * for the next piece of a chunk with the data its caller gave (the base
+ * library's load passes FUN_00deff10 with its LoadReaderRefs, the buffer
+ * loaders FUN_00dde6d0 with their buffer) */
+typedef const char *(*lua_Reader)(lua_State *s, void *data, size_t *size);
+
+/* derived names: Lua's lua_load under the compiler's settings: a chunk
+ * compiled from the pieces the reader answers, named by the chunk name */
+int FUN_00dcdf60(lua_State *s, HksGlobal::HksCompilerSettings *settings, lua_Reader reader,
+                 void *data, const char *chunkname);
+
 /* derived name: Lua's generic_reader (lbaselib's load): the next piece of a
- * chunk from the reader function (leaf_00deff10.cpp) */
-const char *FUN_00deff10(lua_State *s, LoadReaderRefs *refs, size_t *size);
+ * chunk from the reader function (leaf_00deff10.cpp); the data is the load's
+ * LoadReaderRefs */
+const char *FUN_00deff10(lua_State *s, void *data, size_t *size);
 
 /* hksi_lua_getallocf (the name from its assertion message, vm-core.cpp line
  * 1513), inlined: the VM's allocation function, its user data through `user`

@@ -68,13 +68,15 @@ class Object016ca040 : public hknpExternMeshShape /* derived name */
     virtual ~Object016ca040();
 
     /* the reference-counted classes' delete: FUN_00eb2aa0, slot 1, frees at
-     * the recorded size or 0x80 */
-    // NONMATCHING: FUN_00eb2aa0 (75 bytes as the base's, 12/22): leaf_013cca40.cpp's list-ilp
-    // order: the base keeps only rbx across the thread-local's call and reads the size after it;
-    // the build keeps r14 and rbx.
+     * the recorded size or 0x80. Havok's class allocator macro spelled out:
+     * the heap's object expression (the thread's router) is evaluated before
+     * the size argument, so the thread-local is read before the size */
     static void operator delete(void *object, unsigned long numBytes)
     {
-        freeReferencedObject(object, numBytes);
+        const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
+        D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
+                                                 ? int(numBytes)
+                                                 : int(referenced->memSizeAndRefCount >> 16));
     }
 
   private:

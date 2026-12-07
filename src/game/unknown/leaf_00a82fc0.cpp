@@ -45,19 +45,20 @@ void FUN_00a82fc0(const Holder00a82fc0 *source, Holder00a82fc0 *target) /* deriv
     }
     for (unsigned i = 0; i < count; ++i) {
         target->objects.at(i).get()->reset();
-        target->objects.at(i).get()->unknown28 = source->objects.at(i).get()->unknown28;
-        target->objects.at(i).get()->unknown2c = source->objects.at(i).get()->unknown2c;
-        target->objects.at(i).get()->unknown30 = source->objects.at(i).get()->unknown30;
-        target->objects.at(i).get()->unknown34 = source->objects.at(i).get()->unknown34;
-        target->objects.at(i).get()->unknown38 = source->objects.at(i).get()->unknown38;
-        target->objects.at(i).get()->unknown3c = source->objects.at(i).get()->unknown3c;
-        target->objects.at(i).get()->unknown50 = source->objects.at(i).get()->unknown50;
-        target->objects.at(i).get()->unknown60 = source->objects.at(i).get()->unknown60;
-        target->objects.at(i).get()->unknown70 = source->objects.at(i).get()->unknown70;
-        target->objects.at(i).get()->unknown80 = source->objects.at(i).get()->unknown80;
-        target->objects.at(i).get()->unknown90 = source->objects.at(i).get()->unknown90;
+        target->objects.at(i).get()->range = source->objects.at(i).get()->range;
+        target->objects.at(i).get()->distance = source->objects.at(i).get()->distance;
+        target->objects.at(i).get()->average = source->objects.at(i).get()->average;
+        target->objects.at(i).get()->length = source->objects.at(i).get()->length;
+        target->objects.at(i).get()->intLength = source->objects.at(i).get()->intLength;
+        target->objects.at(i).get()->angle = source->objects.at(i).get()->angle;
+        target->objects.at(i).get()->start = source->objects.at(i).get()->start;
+        target->objects.at(i).get()->end = source->objects.at(i).get()->end;
+        target->objects.at(i).get()->direction = source->objects.at(i).get()->direction;
+        target->objects.at(i).get()->naviMeshRayLength =
+            source->objects.at(i).get()->naviMeshRayLength;
+        target->objects.at(i).get()->isHit = source->objects.at(i).get()->isHit;
         target->objects.at(i).get()->unknown94 = source->objects.at(i).get()->unknown94;
-        target->objects.at(i).get()->unknown9c = source->objects.at(i).get()->unknown9c;
+        target->objects.at(i).get()->isHitNaviMesh = source->objects.at(i).get()->isHitNaviMesh;
         target->objects.at(i).get()->unknown84 = source->objects.at(i).get()->unknown84;
         target->objects.at(i).get()->unknown88 = source->objects.at(i).get()->unknown88;
         target->objects.at(i).get()->unknowna0 = source->objects.at(i).get()->unknowna0;

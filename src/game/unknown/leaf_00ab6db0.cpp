@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -38,30 +39,10 @@ class Object00ab6db0 : public Object016b9108 /* derived name */
     void *unknown430;     /* +0x430 */
 };
 
-/* derived name: an object of D_57dad78's type, a path (leaf_0031d9a0.cpp) */
-class Path00ab6db0 : public Object016b9108 /* derived name */
-{
-  public:
-    /* the pair at +0x258, cleared again after the call */
-    void setTarget(void *first, void *second) /* derived name */
-    {
-        unknown258 = first;
-        unknown260 = second;
-    }
-
-    u8 unknown24[0x234];
-    void *unknown258; /* +0x258 */
-    void *unknown260; /* +0x260 */
-};
-
 extern Type00503fb0 *D_5829020; /* derived name: the object's type */
-extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
-/* returns an int, 0 or 1 (`and ebx, 1` before 0x51b36e); two base callers
- * read it (0x3ad0eb, 0x3ad496), this one does not */
-int FUN_0051afa0(Path00ab6db0 *path, int unknown1, int unknown2, float value); /* derived name */
 
 int FUN_00ab6db0(lua_State *state) /* derived name */
 {
@@ -73,7 +54,7 @@ int FUN_00ab6db0(lua_State *state) /* derived name */
     FUN_00c8c290(&second, &other);
     if (object && object->isKindOf(D_5829020) && other && other->isKindOf(D_57dad78)) {
         Object00ab6db0 *mover = static_cast<Object00ab6db0 *>(object);
-        Path00ab6db0 *path = static_cast<Path00ab6db0 *>(other);
+        Object016ab1d8 *path = static_cast<Object016ab1d8 *>(other);
         float value;
         FUN_00c8d380(&second, &value);
         path->setTarget(mover->unknown320, mover->unknown430);

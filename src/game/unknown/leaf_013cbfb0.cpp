@@ -15,8 +15,6 @@ class Pool16d3380 : public Pool00007880 /* derived name */
 };
 
 /* FUN_013cbfc0, slot 1, is the deleting destructor the compiler writes here. */
-// NONMATCHING: FUN_013cbfc0, 12/22, size equal (round 1498E, one compile): registers. The base reads the
-// thread's router first and the size word after it (`mov ecx, [rbx+8]` after the `fs` add, `this` the
-// one saved register); freeReferencedObject (tlg_lib_unknown.h) reads the size first, so it lives across
-// the thread-local access's call and takes rbx, `this` r14. The library rows share that helper.
+// Its free reads the thread's router before the size word (freeReferencedObject, tlg_lib_unknown.h,
+// written as Havok's class allocator macro expands: the heap's object expression first; round 1575D).
 Pool16d3380::~Pool16d3380() {}

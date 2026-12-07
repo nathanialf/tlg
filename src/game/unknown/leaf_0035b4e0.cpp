@@ -42,7 +42,7 @@ extern Object057c9390 *D_57c9390;
 void Object016a8910::FUN_0035b4e0()
 {
     if (Pool00822250 *pool = pool240.get())
-        pool->resetUnknown48();
+        pool->resetLayer();
     Holder0035b4e0 *holder = D_57c9390->unknown68;
     Named0035b4e0 *named = holder->unknownc8;
     if (named && named->name.index != 0) {

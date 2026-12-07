@@ -90,9 +90,10 @@ extern const Type00503fb0 *D_5946a58; /* derived name */
 // NONMATCHING: 205/216, 933 bytes for 933, in a mini with func_00503fb0.cpp and func_00cbb000.cpp
 // (round 1423C: the part's name read once before the child loop, the children walked by pointer,
 // the parts counted by a size_t from the histories' sizeof; the base's `shl 0x20; sar 0x1d` is
-// at(int) over a 64-bit counter). Left: the node in r14 for the base's r13 (the counter's register),
-// and the name's load ahead of the children's pointer (the base loads the pointer first). Next:
-// the name read after `end`, and what gives the node and the counter the base's registers
+// at(int) over a 64-bit counter; round 1566D, 1 compile: 210/216, the children's pointer and `end`
+// taken before the part's name, the base's load order). Left: registers only, the node in r14 (the
+// part's register) for the base's r13 (the counter's register). Next: what gives the node and the
+// counter one register
 void Tracker00a92230::FUN_00a92230(unsigned name)
 {
     Slot00a92230 *slot = slotOf(name);
@@ -121,9 +122,10 @@ void Tracker00a92230::FUN_00a92230(unsigned name)
         Part00a92230 *part = parts->parts.at(k);
         D_5938c40->world->lockRead();
         Object016b85e0 *found = 0;
+        const Ref00503fb0<Object016b85e0> *c = body->children;
+        const Ref00503fb0<Object016b85e0> *end = c + body->childCount;
         const unsigned key = part->name.index;
-        const Ref00503fb0<Object016b85e0> *end = body->children + body->childCount;
-        for (const Ref00503fb0<Object016b85e0> *c = body->children; c != end; ++c) {
+        for (; c != end; ++c) {
             Object016b85e0 *child = c->get();
             if (child && child->name210.index == key) {
                 found = child;

@@ -15,7 +15,7 @@
  * at +0x34 raised and the groups' product added to the total at +0x3c. The
  * byte is read before the room is made and the word after it, the byte's
  * shift written last (the `or` tied to the shifted byte). */
-void JsDeviceContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
+void JsDeviceContext::Dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;

@@ -27,11 +27,6 @@ class Condor00339780 : public Object016b9108 /* derived name */
  * for a condor (first argument), pushes a table of the positions of its
  * trunk's joints by their number from 1, each at the height of the condor's
  * scene node; returns 1, or 0 without a condor */
-// NONMATCHING: 135/139 at the base's 539 bytes in a mini with func_00503fb0.cpp, joints.cpp and
-// leaf_00c8a940.cpp (FUN_00c8aa70's body: the point's address does not escape, so the joint's y is
-// a dead store; single-unit it stays): the base copies the joint's x, z and w a load and a store
-// each (a lane-by-lane copy, Float4A's copy constructor's order), the build loads the three then
-// stores them (the four-float constructor's arguments). Round 1257E, 3 compiles.
 int FUN_00339780(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -46,8 +41,7 @@ int FUN_00339780(lua_State *state) /* derived name */
     const unsigned count = condor->trunk.size();
     for (unsigned i = 0; i < count;) {
         Joint0148a5e0 *joint = skeleton.model->joints.at(skeleton.jointIndex(condor->trunk.at(i)));
-        const Float4 &position = joint->position();
-        Float4A point(position.x, position.y, position.z, position.w);
+        Float4A point = joint->position();
         point.y = node->unknown120.y;
         i++;
         pushInteger(state, i);

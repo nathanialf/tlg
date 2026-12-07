@@ -12,6 +12,7 @@
 #include "tlg_game_object004ba970.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
+#include "tlg_game_value00acfd10.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
@@ -524,21 +525,6 @@ struct
     int unknown44;
 };
 
-/* the component of the type D_5945fa0 points to: an int at +0x58 whose
- * change is marked in bit 0 of the flags at +0x20 */
-struct Value00acfd10 { /* derived name */
-    u8 unknown0[0x20];
-    int flags; /* +0x20 */
-    u8 unknown24[0x34];
-    int unknown58; /* +0x58 */
-
-    void set58(int value) /* derived name */
-    {
-        unknown58 = value;
-        flags |= 1;
-    }
-};
-
 extern Type00503fb0 *D_57d5968; /* derived name */
 extern Type00503fb0 *D_5945fa0; /* derived name */
 extern const Name D_57d6b9c;    /* derived name */
@@ -586,7 +572,10 @@ void FUN_00ad1960(MarkerEvent00ad3090 *event) /* derived name */
 }
 
 // NONMATCHING: the second search's registers: the base finds into rcx with the counter in edx
-// (0xacfe3c), this build rdx and ecx; casting before the null test changes nothing (round 573D)
+// (0xacfe3c), this build rdx and ecx; casting before the null test changes nothing (round 573D). The
+// cast folded into the search's phi (a static inline helper returning the typed component, cookbook
+// 10301) moves the found component to rsi and the array to rdx, the counter still ecx: not the base's
+// (round 1562S, one compile, taken back)
 void FUN_00acfd10(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {

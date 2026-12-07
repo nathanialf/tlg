@@ -1,18 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_string.h"
 
-typedef const char *(*LoadReader00dee8f0)(lua_State *s, LoadReaderRefs *refs,
-                                          size_t *size); /* derived name */
-
 /* derived names: Lua's luaL_optlstring (FUN_00dd50c0), luaL_ref and
- * luaL_unref in the registry (FUN_00d919f0, FUN_00d92240), lua_load under
- * the compiler's settings (FUN_00dcdf60) and the reader (FUN_00deff10,
- * leaf_00deff10.cpp) */
+ * luaL_unref in the registry (FUN_00d919f0, FUN_00d92240); lua_load
+ * (FUN_00dcdf60) and the reader (FUN_00deff10) are tlg_hks.h's */
 const char *FUN_00dd50c0(lua_State *state, int argument, const char *def, size_t *length);
 int FUN_00d919f0(lua_State *s, int table);
 void FUN_00d92240(lua_State *s, int ref);
-int FUN_00dcdf60(lua_State *s, HksGlobal::HksCompilerSettings *settings, LoadReader00dee8f0 reader,
-                 LoadReaderRefs *refs, const char *chunkname);
 
 /* derived name: Lua's luaB_load, the base library's "load" (its entry in
  * the table at 0x16bc760): a chunk compiled from the pieces the function

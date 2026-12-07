@@ -30,11 +30,11 @@ struct Bone00beef20 {   /* derived name */
  * by the shorter way, lerped and normalised (the identity when they cancel);
  * the bone keeps both poses' flags. Called by FUN_0059e8d0, FUN_00c07990
  * and FUN_00c07eb0. */
-// NONMATCHING: 111/134, 576 bytes as the base (round 1187D, three compiles: copies of the parts,
-// the flags read into locals, the first rotation a copy too): left is schedule only, the
-// translation's y lane computed with x and z before the stores in the base (here after the store
-// of x), the scale's lanes in xmm5 where here xmm1, and the pointers stepped out, second, first,
-// rest in the base
+// NONMATCHING: 131/134, 576 bytes as the base (round 1187D, three compiles: copies of the parts,
+// the flags read into locals, the first rotation a copy too; round 1566D, two compiles: the
+// translation and the scale assigned whole from a four-float Float4, every lane computed before its
+// stores, cookbook 36947's constructor order). Left: the latch's pointer steps, the base out (rdi),
+// first (rcx), second (rdx), rest (r8); here second, first, rest, out
 void FUN_00beef20(Bone00beef20 *out, int count, const Key00beef20 *first, const Key00beef20 *second,
                   const Key00beef20 *rest, float weight) /* derived name */
 {
@@ -47,10 +47,8 @@ void FUN_00beef20(Bone00beef20 *out, int count, const Key00beef20 *first, const 
         if (flags & 1) {
             const Float4 a = firstFlags & 1 ? first->translation : rest->translation;
             const Float4 b = secondFlags & 1 ? second->translation : rest->translation;
-            out->translation.x = (b.x - a.x) * t + a.x;
-            out->translation.y = (b.y - a.y) * t + a.y;
-            out->translation.z = (b.z - a.z) * t + a.z;
-            out->translation.w = a.w;
+            out->translation =
+                Float4((b.x - a.x) * t + a.x, (b.y - a.y) * t + a.y, (b.z - a.z) * t + a.z, a.w);
         }
         if (flags & 2) {
             const Float4 a = firstFlags & 2 ? first->rotation : rest->rotation;
@@ -75,10 +73,8 @@ void FUN_00beef20(Bone00beef20 *out, int count, const Key00beef20 *first, const 
         if (flags & 4) {
             const Float4 a = firstFlags & 4 ? first->scale : rest->scale;
             const Float4 b = secondFlags & 4 ? second->scale : rest->scale;
-            out->scale.x = (b.x - a.x) * t + a.x;
-            out->scale.y = (b.y - a.y) * t + a.y;
-            out->scale.z = (b.z - a.z) * t + a.z;
-            out->scale.w = a.w;
+            out->scale =
+                Float4((b.x - a.x) * t + a.x, (b.y - a.y) * t + a.y, (b.z - a.z) * t + a.z, a.w);
         }
         out->flags = flags;
     }

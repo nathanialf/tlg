@@ -70,7 +70,7 @@ static void FUN_01214c00(FadeModel013d4610 *model,
 {
     Object016b9108 *current = (model->unknown260->*get)()->get();
     if (current &&
-        (!isA(current, D_58222f8) || static_cast<Object016cd3f8 *>(current)->unknown30 == 0))
+        (!isA(current, D_58222f8) || static_cast<Object016cd3f8 *>(current)->allowPAOverwrite == 0))
         return;
     (model->unknown260->*set)(reference);
 }

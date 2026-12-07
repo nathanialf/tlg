@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_OBJECT016A7EA8_H
 #define TLG_GAME_OBJECT016A7EA8_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
@@ -95,7 +97,10 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * +0x14 (an object of D_5939080's type), 0 and 3 through the event's
      * holder (FUN_002afe60, FUN_002af640) */
     int mode280;
-    u8 unknown284[0x4];
+    /* +0x284: flags read by the owner's slot 8 (FUN_002c4300): 0x10 lets
+     * the volume through when the owner's int at +0x60 is set, 0x40 takes
+     * the rows below from the object's component */
+    unsigned flags284;
     /* +0x288: state bits, cleared with the arrays (FUN_002ae240): 2 and 4
      * ask the owner's slots 8 and 9 for the volume, 8 and 0x10 ask for them
      * on the next pass, 0x200 set by slot 8 under the owner's int at +0x60
@@ -118,7 +123,16 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     u8 unknown2a8[0x4];
     Name name2ac; /* +0x2ac */
     Name name2b0; /* +0x2b0 */
-    u8 unknown2b4[0x3c];
+    u8 unknown2b4[0x1c];
+
+  public:
+    /* +0x2d0, +0x2e0: two rows copied in by the owner's slot 8 (FUN_002c4300)
+     * from the rows at +0x2b0 of what the object's component reaches, bit
+     * 0x100 of +0x288 set with them */
+    Float4A row2d0;
+    Float4A row2e0;
+
+  private:
     Array05943280<Name> names2f0; /* +0x2f0 */
     Object0134f620 references308; /* +0x308 */
     Name name320;                 /* +0x320 */
@@ -130,6 +144,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     u8 unknown380[0x10];
     Object0134a810 shape390; /* +0x390 (vptr 0x16c7338) */
 };
+
+static_assert(offsetof(Object016a7ea8, flags284) == 0x284 &&
+                  offsetof(Object016a7ea8, row2d0) == 0x2d0 &&
+                  offsetof(Object016a7ea8, row2e0) == 0x2e0,
+              "Object016a7ea8");
 
 /* derived name: the counted object the array of references of the class
  * below refers to; nothing of it is traced but its base. */

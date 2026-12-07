@@ -3,11 +3,14 @@
 #ifndef TLG_GAME_OBJECT016AB5D0_H
 #define TLG_GAME_OBJECT016AB5D0_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016cb108.h"
+#include "tlg_math.h"
 
 /* derived names: the block the pointer at +0x188 of Object016ab5d0 owns
  * (deleted by its destructor, `call 0x14b0248`): only its array at +0x7170
@@ -22,6 +25,25 @@ struct Holder016ab5d0_188 { /* derived name */
  * that array down in line, an instantiation of its own */
 class Item016ab5d0_270 : public Object016b9108 /* derived name */
 {
+};
+
+/* derived names: what the reference at +0x4d8 of Object016ab5d0 reaches
+ * at its +0x1b8: two rows at +0x2b0 and +0x2c0, copied by the owner's slot
+ * 8 of Object016a8110 (FUN_002c4300); the rest is not traced */
+struct Rows016ab5d0 { /* derived name */
+    u8 unknown0[0x2b0];
+    Float4A row2b0; /* +0x2b0 */
+    Float4A row2c0; /* +0x2c0 */
+};
+
+/* derived name: the object the reference at +0x4d8 of Object016ab5d0
+ * holds, over the root: its pointer at +0x1b8 (FUN_002c4300); the rest is
+ * not traced */
+class Part016ab5d0_4d8 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x194];
+    Rows016ab5d0 *rows1b8; /* +0x1b8 */
 };
 
 /* derived names: the class whose vtable is at 0x16ab5d0
@@ -81,8 +103,13 @@ class Object016ab5d0 : public Object016cb108 /* derived name */
     u8 unknown490[0x24];
     Name name4b4; /* +0x4b4 */
     u8 unknown4b8[0x8];
-    Array05943280<Name> names4c0;        /* +0x4c0 */
-    Ref00503fb0<Object016b9108> held4d8; /* +0x4d8 */
+    Array05943280<Name> names4c0; /* +0x4c0 */
+
+  public:
+    /* +0x4d8: read by FUN_002c4300 for the rows at its +0x1b8 */
+    Ref00503fb0<Part016ab5d0_4d8> held4d8;
+
+  private:
     Ref00503fb0<Object016b9108> held4e0; /* +0x4e0 */
     u8 unknown4e8[0x4];
     Name name4ec; /* +0x4ec */
@@ -92,5 +119,10 @@ class Object016ab5d0 : public Object016cb108 /* derived name */
     Array05943280<u32> values588; /* +0x588: elements not traced */
     u8 unknown5a0[0x50];
 };
+
+static_assert(offsetof(Rows016ab5d0, row2b0) == 0x2b0 &&
+                  offsetof(Part016ab5d0_4d8, rows1b8) == 0x1b8 &&
+                  offsetof(Object016ab5d0, held4d8) == 0x4d8,
+              "Object016ab5d0");
 
 #endif

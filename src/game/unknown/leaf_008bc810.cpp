@@ -86,7 +86,15 @@ void FUN_008bfc30(const char *name, bool set, Ref00503fb0<Object016b9108> object
 // where the base forms it again (`cmp [r15+8]`, 0x8bc874; FUN_00c29c80 has this build's form), in both
 // arms, and the thread flag's address (a call in the mini, `fs:` in the base: a mini fact). Round 1290D
 // (one compile): FUN_008bfc30 reading the parameter's member at each use instead of a local taken first
-// leaves it at 101/111 (the caller's release is forwarded r15 either way; reverted).
+// leaves it at 101/111 (the caller's release is forwarded r15 either way; reverted). Round 1566D (one
+// compile, cookbook 6481): FUN_008bfc30 in a unit of its own (only declared here; mini with it,
+// func_00503fb0.cpp, func_00c14bc0.cpp, func_00cbb000.cpp) gives the base's `cmp [r15+8]` in both arms
+// (the reload is forwarded at the link, after FunctionAttrs there) but loses both tail calls (the
+// release's `jmp [rax+0x10]` and `jmp FUN_00c14bc0`: TailCallElim runs only at stage 1 and sees the
+// temporary escape into a declared callee). So the base's stage 1 knew the parameter nocapture (tails)
+// but not readonly (no forwarding there); its stage 1 IR here is `nocapture readonly` (m.bc). Lead: what
+// in the stage-1 body, as FunctionAttrs sees it after the inliner and before the SCC's simplification,
+// blocks readonly (determinePointerReadAttrs, FunctionAttrs.cpp 413) without capturing. Reverted.
 void FUN_008bc810(Object008bc810 *self, const char *name, bool set, int value) /* derived name */
 {
     if (set) {

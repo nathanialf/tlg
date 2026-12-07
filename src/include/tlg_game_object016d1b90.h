@@ -23,40 +23,56 @@
  * of the base's destructor FUN_00ccfd00), and the deleting one,
  * FUN_013af080, calls it: its cost is over the inline limit of 325 (the
  * inline hint). The class has no key function, so the creator's unit
- * emits the vtable with them. */
+ * emits the vtable with them. Its type is D_5945de0 (the creator leaves it
+ * for the root's constructor), which FUN_00cd3b40 registers (FUN_00cbb0e0
+ * at 0xcd51d5: the name "ConstraintRagdoll", the parent "ConstraintPivot",
+ * the size 0x110): the names in quotes below are its field records'; the
+ * constructor's values above fall on them as the motor angle (0, 0, 0, 1),
+ * the plane axes (0, 0, 1, 0), the twist axes (0, 1, 0, 0) and the two
+ * pairs of limits (-90, 90). */
 class Object016d1b90 : public Object00ccfd00 /* derived name */
 {
   public:
     Object016d1b90(const Name &name)
-        : Object00ccfd00(name, 6), unknown60(0.0f, 0.0f, 0.0f, 1.0f),
-          unknown70(0.0f, 0.0f, 0.0f, 1.0f), unknowna0(0), unknowna8(0),
-          unknownac(1.0f, 0.0f, 0.0f, 1.0f), unknownbc(0), unknownc0(0.0f, 0.0f, 1.0f, 0.0f),
-          unknownd0(0.0f, 1.0f, 0.0f, 0.0f), unknowne0(0.0f, 1.0f, 0.0f, 0.0f),
-          unknownf0(-90.0f, 90.0f, -90.0f, 90.0f), unknown100(30.0f), unknown104(0),
-          unknown108(0.8f)
+        : Object00ccfd00(name, 6), pivot0(0.0f, 0.0f, 0.0f, 1.0f), pivot1(0.0f, 0.0f, 0.0f, 1.0f),
+          motorAngle(0.0f, 0.0f, 0.0f, 1.0f), planeAxis0(0.0f, 0.0f, 1.0f, 0.0f),
+          planeAxis1(0.0f, 0.0f, 1.0f, 0.0f), twistAxis0(0.0f, 1.0f, 0.0f, 0.0f),
+          twistAxis1(0.0f, 1.0f, 0.0f, 0.0f), coneHalfAngle(30.0f), maxFrictionTorque(0.0f),
+          angularLimitsTauFactor(0.8f)
     {
+        planeAngleLimits[0] = -90.0f;
+        planeAngleLimits[1] = 90.0f;
+        twistAngleLimits[0] = -90.0f;
+        twistAngleLimits[1] = 90.0f;
     }
 
-  private:
     u8 unknown58[0x8];
-    Float4 unknown60;                      /* +0x60: (0, 0, 0, 1) from the constructor */
-    Float4 unknown70;                      /* +0x70: (0, 0, 0, 1) from the constructor */
-    Ref00503fb0<Object016b9108> unknown80; /* +0x80 */
-    Ref00503fb0<Object016b9108> unknown88; /* +0x88 */
-    Ref00503fb0<Object016b9108> unknown90; /* +0x90 */
+    Float4 pivot0;                         /* +0x60: "pivot0" */
+    Float4 pivot1;                         /* +0x70: "pivot1" */
+    Ref00503fb0<Object016b9108> unknown80; /* +0x80: "ConstraintMotor" */
+    Ref00503fb0<Object016b9108> unknown88; /* +0x88: "ConstraintMotor" */
+    Ref00503fb0<Object016b9108> unknown90; /* +0x90: "ConstraintMotor" */
     u8 unknown98[0x8];
-    void *unknowna0;   /* +0xa0: null from the constructor */
-    int unknowna8;     /* +0xa8: 0 from the constructor */
-    Float4 unknownac;  /* +0xac: (1, 0, 0, 1) from the constructor */
-    int unknownbc;     /* +0xbc: 0 from the constructor */
-    Float4 unknownc0;  /* +0xc0: (0, 0, 1, 0) from the constructor */
-    Float4 unknownd0;  /* +0xd0: (0, 1, 0, 0) from the constructor */
-    Float4A unknowne0; /* +0xe0: (0, 1, 0, 0) from the constructor */
-    Float4 unknownf0;  /* +0xf0: (-90, 90, -90, 90) from the constructor */
-    float unknown100;  /* +0x100: 30 from the constructor */
-    int unknown104;    /* +0x104: 0 from the constructor */
-    float unknown108;  /* +0x108: 0.8 from the constructor */
-    u8 unknown10c[0x4];
+    Float4 motorAngle;            /* +0xa0: "motorAngle" */
+    Float4A planeAxis0;           /* +0xb0: "planeAxis0" (FUN_01225d40 reads it with vmovaps) */
+    Float4 planeAxis1;            /* +0xc0: "planeAxis1" */
+    Float4 twistAxis0;            /* +0xd0: "twistAxis0" */
+    Float4A twistAxis1;           /* +0xe0: "twistAxis1" (an aligned store) */
+    float planeAngleLimits[2];    /* +0xf0: "planeAngleLimits" (record kind 5) */
+    float twistAngleLimits[2];    /* +0xf8: "twistAngleLimits" (record kind 5) */
+    float coneHalfAngle;          /* +0x100: "coneHalfAngle" */
+    float maxFrictionTorque;      /* +0x104: "maxFrictionTorque" */
+    float angularLimitsTauFactor; /* +0x108: "angularLimitsTauFactor" */
 };
+
+static_assert(__builtin_offsetof(Object016d1b90, pivot0) == 0x60 &&
+                  __builtin_offsetof(Object016d1b90, motorAngle) == 0xa0 &&
+                  __builtin_offsetof(Object016d1b90, planeAxis0) == 0xb0 &&
+                  __builtin_offsetof(Object016d1b90, twistAxis1) == 0xe0 &&
+                  __builtin_offsetof(Object016d1b90, planeAngleLimits) == 0xf0 &&
+                  __builtin_offsetof(Object016d1b90, coneHalfAngle) == 0x100 &&
+                  __builtin_offsetof(Object016d1b90, angularLimitsTauFactor) == 0x108 &&
+                  sizeof(Object016d1b90) == 0x110,
+              "ConstraintRagdoll");
 
 #endif

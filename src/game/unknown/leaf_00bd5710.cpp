@@ -45,6 +45,7 @@ struct State00bd5710 { /* derived name */
 // test: the base tests the index (`dec ecx; js` on entry, `test eax, eax;
 // jns` at the latch), this build a counter from `count` (`test eax, eax;
 // jle`).
+// Round 1557D, against the registered StreamBuffer: single-unit 37/88, 316 bytes, unchanged.
 void FUN_00bd5710(State00bd5710 *self, Source00bd5710 *source) /* derived name */
 {
     void *value = source->unknown68->unknown130;

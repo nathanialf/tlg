@@ -12,8 +12,8 @@
  * slice the quotient) at the memory plus its surface's offset, with that
  * surface's width and depth. The map type and flags are not read. */
 // NONMATCHING: register assignment: the base keeps the texture's descriptor address in r15 across both surface queries and reads the output pointer from its stack argument again after them (an 0x48-byte frame); here the output pointer stays in r15 and the descriptor address is spilled (0x58); slot 18, its sibling with the output in a register, is equal
-int JsComputeContext::slot19(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
-                             void *unused, JsMappedSubresource *mapped)
+int JsComputeContext::Map(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
+                          u32 size, JsMappedSubresource *mapped)
 {
     int result = -2;
     int dim = resource->state124;

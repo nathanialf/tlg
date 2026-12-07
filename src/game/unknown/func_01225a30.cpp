@@ -7,6 +7,8 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_rig00ca30a0.h"
+#include "tlg_game_constraint.h"
+#include "tlg_game_object016d1b90.h"
 
 /* derived names: FUN_01225a30 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -179,35 +181,11 @@ void Object016c22a8::slot4()
     unknown6c = 1;
 }
 
-/* derived names: the object the component of D_5945c18's type holds at
- * +0x60 (leaf_00757f20.cpp), as FUN_01225d40 reads it: a point at +0xb0 the
- * look's up is taken toward, the point at +0xd0 it looks at, two pairs of
- * floats and an int */
-struct Look01225d40 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x8c];
-    Float4A up; /* +0xb0 */
-    u8 unknownc0[0x10];
-    float targetX; /* +0xd0 */
-    float targetY; /* +0xd4 */
-    float targetZ; /* +0xd8 */
-    u8 unknowndc[0x14];
-    float unknownf0; /* +0xf0 */
-    float unknownf4; /* +0xf4 */
-    float unknownf8; /* +0xf8 */
-    float unknownfc; /* +0xfc */
-    int unknown100;  /* +0x100 */
-};
-
-/* derived names: the component of the type D_5945c18 points to */
-struct Component01225d40 { /* derived name */
-    u8 unknown0[0x60];
-    Look01225d40 *look; /* +0x60 */
-};
-
-extern Type00503fb0 *D_5945c18; /* derived name: the type of Component01225d40 */
+extern Type00503fb0 *D_5945c18; /* the type of Constraint (tlg_game_constraint.h) */
 
 /* derived names: what FUN_01225d40 fills: a rotation at +0x30, two pairs
- * of floats each made a point (z 0, w 1) at +0x50 and +0x70, an int at +0x84 */
+ * of floats each made a point (z 0, w 1) at +0x50 and +0x70, a float at
+ * +0x84 */
 struct Look01216580 { /* derived name */
     u8 unknown0[0x30];
     Float4A rotation; /* +0x30 */
@@ -216,20 +194,22 @@ struct Look01216580 { /* derived name */
     u8 unknown60[0x10];
     Float4A unknown70; /* +0x70 */
     u8 unknown80[0x4];
-    int unknown84; /* +0x84 */
+    float unknown84; /* +0x84 */
 };
 
-/* FUN_01225d40: the rig node of the object named `name`, its component of
- * D_5945c18's type and that component's look: the rotation looking from the
- * origin to the look's point with its up toward the look's up point (w 1 when
- * they are too close), the two pairs and the int copied out */
+/* FUN_01225d40: the rig node of the object named `name`, its Constraint
+ * (D_5945c18's type) and that constraint's data, a ConstraintRagdoll: the
+ * rotation looking from the origin to the twist axis with its up toward the
+ * first plane axis (w 1 when they are too close), the two pairs of limits
+ * and the cone's half angle copied out */
 // NONMATCHING: 698 against 684 bytes in a probe with func_00503fb0.cpp (3 compiles): the node search, the
 // component search and the look's reads are the base's. Left: the rotation. The base's then-arm keeps the
 // picked lanes stored into the quaternion FUN_013cee80 wrote (at -0x90, the up's copy at -0xa0) and both arms
 // meet with the four lanes in registers stored to +0x30 as dwords (the else-arm VECTOR_W's two qwords split, no
 // stack store); here the rotation is one local copied whole (vmovaps). Lead: each arm assigns out->rotation
 // itself (getRotation's quaternion passed to FUN_013cee80, the copy lane by lane). Also +0x78/+0x7c: the base
-// stores 0 and 1.0f apart, here one qword
+// stores 0 and 1.0f apart, here one qword. Round 1555C: the same bytes read through Constraint and
+// ConstraintRagdoll's registered fields (planeAxis0, twistAxis0, the two limits, coneHalfAngle)
 void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /* derived name */
 {
     Rig00ca30a0 *rig = FUN_00ca30a0(object);
@@ -242,20 +222,20 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     }
     if (!node)
         return;
-    Component01225d40 *component =
-        reinterpret_cast<Component01225d40 *>(node->component(D_5945c18));
-    if (!component)
+    Constraint *constraint = static_cast<Constraint *>(node->component(D_5945c18));
+    if (!constraint)
         return;
-    Look01225d40 *look = component->look;
-    if (!look)
+    Object016d1b90 *ragdoll =
+        static_cast<Object016d1b90 *>(static_cast<Object016b9108 *>(constraint->data));
+    if (!ragdoll)
         return;
     Float4A up;
-    up = look->up;
-    const float x = look->targetX;
-    const float y = look->targetY;
-    const float z = look->targetZ;
-    const Float4A second(look->unknownf0, look->unknownf4, 0.0f, 1.0f);
-    const Float4A first(look->unknownf8, look->unknownfc, 0.0f, 1.0f);
+    up = ragdoll->planeAxis0;
+    const float x = ragdoll->twistAxis0.x;
+    const float y = ragdoll->twistAxis0.y;
+    const float z = ragdoll->twistAxis0.z;
+    const Float4A second(ragdoll->planeAngleLimits[0], ragdoll->planeAngleLimits[1], 0.0f, 1.0f);
+    const Float4A first(ragdoll->twistAngleLimits[0], ragdoll->twistAngleLimits[1], 0.0f, 1.0f);
     Matrix010c25d0 matrix;
     Float4A rotation;
     if (FUN_00f52470(&matrix, &up, 2, 0.0f, 0.0f, 0.0f, x, y, z)) {
@@ -267,5 +247,5 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     out->rotation = rotation;
     out->unknown50 = first;
     out->unknown70 = second;
-    out->unknown84 = look->unknown100;
+    out->unknown84 = ragdoll->coneHalfAngle;
 }

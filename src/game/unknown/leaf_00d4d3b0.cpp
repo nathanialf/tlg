@@ -10,7 +10,7 @@ Object016ba730::Object016ba730(const Name &name)
       unknown1f0(0)
 {
     unknown34 = 1;
-    flags38 |= 0x20000;
+    renderableFlags |= 0x20000;
     for (int i = 0; i < 4; ++i)
         for (int j = 0; j < 4; ++j)
             matrix110[i][j] = i == j ? 1.0f : 0.0f;

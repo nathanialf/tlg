@@ -29,9 +29,9 @@ void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, 
                 Object00aabe40 *object = findNamed<Object00aabe40>(link->targets->at(i), D_582a300);
                 if (!object)
                     continue;
-                if (!all && !(object->unknownac & 1))
+                if (!all && !(object->recognitionFlags & 1))
                     continue;
-                if (unknown && (object->unknownac & 0x400))
+                if (unknown && (object->recognitionFlags & 0x400))
                     continue;
                 found->push(object);
             }
@@ -66,7 +66,7 @@ int FUN_00aabe40(lua_State *state)
     if (!link)
         return 0;
     Object00aabe40 *target = findNamed<Object00aabe40>(link->target, D_582a300);
-    if (!target || (!any && !(target->unknownac & 1)))
+    if (!target || (!any && !(target->recognitionFlags & 1)))
         return 0;
     FUN_00c89360(state, target);
     return 1;
@@ -133,7 +133,7 @@ int FUN_00aaf170(lua_State *state)
             objects.clear(holder->links->unknowna8);
             FUN_00aa9b10(holder->links, &objects, name.index, 0, 1);
             for (unsigned i = 0; i < objects.size(); ++i)
-                static_cast<Object00aabe40 *>(objects.at(i))->unknownbc = 1;
+                static_cast<Object00aabe40 *>(objects.at(i))->requestRemove = 1;
         }
     }
     return 0;
@@ -172,12 +172,12 @@ int FUN_00aaf3e0(lua_State *state)
     FUN_00aa9b10(holder->links, &objects, heightSoldierName().index, 0, 0);
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
-        const float height = holder->y - static_cast<Object00aabe40 *>(objects.at(i))->y;
+        const float height = holder->y - static_cast<Object00aabe40 *>(objects.at(i))->pos.y;
         if ((height > 0.0f ? height : -height) > range) {
             if (found++ == 0)
                 FUN_00d91880(state, 0, 0);
             pushInteger(state, found);
-            const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+            const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->sensorEntityName;
             FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
             setTable(state);
         }
@@ -232,16 +232,16 @@ int FUN_00aaf7a0(lua_State *state)
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
         Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
-        const float dx = other->x - first->x;
-        const float dy = other->y - first->y;
-        const float dz = other->z - first->z;
+        const float dx = other->pos.x - first->x;
+        const float dy = other->pos.y - first->y;
+        const float dz = other->pos.z - first->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < range) {
-            const float rise = first->y - other->y;
+            const float rise = first->y - other->pos.y;
             if ((rise > 0.0f ? rise : -rise) < height) {
                 if (found++ == 0)
                     FUN_00d91880(state, 0, 0);
                 pushInteger(state, found);
-                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->sensorEntityName;
                 FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
                 setTable(state);
             }
@@ -288,9 +288,9 @@ int FUN_00ab0250(lua_State *state)
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
         Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
-        const float dx = other->x - holder->x;
-        const float dy = other->y - holder->y;
-        const float dz = other->z - holder->z;
+        const float dx = other->pos.x - holder->x;
+        const float dy = other->pos.y - holder->y;
+        const float dz = other->pos.z - holder->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < range) {
             const Component00469b70 *component =
                 static_cast<Component00469b70 *>(other->node28->component(D_57d4a68));
@@ -298,7 +298,7 @@ int FUN_00ab0250(lua_State *state)
                 if (found++ == 0)
                     FUN_00d91880(state, 0, 0);
                 pushInteger(state, found);
-                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->sensorEntityName;
                 FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
                 setTable(state);
             }
@@ -341,13 +341,13 @@ int FUN_00ab06d0(lua_State *state)
     float best = 3.4028235e38f;
     for (unsigned i = 0; i < objects.size(); ++i) {
         Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
-        const float dx = other->x - holder->x;
-        const float dy = other->y - holder->y;
-        const float dz = other->z - holder->z;
+        const float dx = other->pos.x - holder->x;
+        const float dy = other->pos.y - holder->y;
+        const float dz = other->pos.z - holder->z;
         const float distance = sqrtf(dx * dx + dy * dy + dz * dz);
         if (distance < best) {
             best = distance;
-            nearest = other->name38;
+            nearest = other->sensorEntityName;
         }
     }
     if (!nearest.index)

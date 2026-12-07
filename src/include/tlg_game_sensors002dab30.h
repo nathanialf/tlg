@@ -40,7 +40,12 @@ class Sensors002dab30 /* derived name */
      * qword [rax+0x50]`); not traced */
     virtual void slot10(Object016b9108 *object, Record057cb848 *record); /* derived name */
 
-    u8 unknown8[0x114];
+    u8 unknown8[0x28];
+    /* +0x30: names (Object016c7cb8's names30 in the other model); the
+     * owner's slot 8 (FUN_002c4300) adds a volume's component's name to it
+     * through the record, unless it is there */
+    Array05943280<Name> names30;
+    u8 unknown48[0xd4];
     /* +0x11c to +0x128: set by "Ai2VolumePrepareRestart" (FUN_002c40a0):
      * 1 at +0x120, 10 at +0x128, +0x11c to whether its second argument is
      * not 0 (0 without one) */
@@ -74,7 +79,8 @@ class Sensors002dab30 /* derived name */
                     const Name &name1, const Name &name2); /* derived name */
 };
 
-static_assert(offsetof(Sensors002dab30, unknown11c) == 0x11c &&
+static_assert(offsetof(Sensors002dab30, names30) == 0x30 &&
+                  offsetof(Sensors002dab30, unknown11c) == 0x11c &&
                   offsetof(Sensors002dab30, unknown128) == 0x128 &&
                   offsetof(Sensors002dab30, sensors) == 0x140 &&
                   offsetof(Sensors002dab30, removed328) == 0x328,

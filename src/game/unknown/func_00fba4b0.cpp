@@ -326,7 +326,7 @@ Object016ca568::Object016ca568(FadeModel013d4610 *model, FadeOwner013d2490 *owne
       unknown240(_mm_setzero_ps()), unknown250(_mm_setzero_ps())
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
-    pool.get()->unknown100 &= ~2u;
+    pool.get()->flags &= ~2u;
 }
 
 /* FUN_013e34f0: the base's fields, the three arrays, the limits and the
@@ -337,7 +337,7 @@ Object016ca768::Object016ca768(FadeModel013d4610 *model, FadeOwner013d2490 *owne
     : Object016d3ef8(model, owner, name, unknown50), part200(model), values230(3)
 {
     FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
-    pool.get()->unknown100 &= ~2u;
+    pool.get()->flags &= ~2u;
 }
 
 /* FUN_013e2990: the base's fields, the three arrays, the four elements,

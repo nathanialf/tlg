@@ -24,22 +24,22 @@ extern const char *D_16c2ae0[4];
 // skips the making, threads past the null test, and the slot's address is never formed in a
 // register (model and offset kept, the out-pointer spilled). FUN_00f3bc70 escapes it through its
 // store at +0x74 between; what keeps the entry's load from counting as available here is open.
-void FUN_00f7c7a0(Ref00503fb0<Node011f7800> *target, FadeModel013d4610 *model,
+void FUN_00f7c7a0(Ref00503fb0<Object016cd3f8> *target, FadeModel013d4610 *model,
                   int kind) /* derived name */
 {
     String01331840 text;
-    AtomicRef0045c470<Node011f7800> &slot = model->edges[kind].target;
+    AtomicRef0045c470<Object016cd3f8> &slot = model->edges[kind].target;
     if (!slot.get()) {
         Object05945a38 *objects = D_5945a38;
         FUN_01331840(&text, "HangEdgeTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
-        Ref00503fb0<Node011f7800> made(
-            static_cast<Node011f7800 *>(objects->object(Name(text), D_58222f8)));
+        Ref00503fb0<Object016cd3f8> made(
+            static_cast<Object016cd3f8 *>(objects->object(Name(text), D_58222f8)));
         made.get()->unknowna0 = D_5938c40->world;
-        made.get()->unknown30 = 1;
-        made.get()->unknown2c = 1;
-        made.get()->unknown38 = 1.0f;
-        made.get()->unknown44 = 0;
+        made.get()->allowPAOverwrite = 1;
+        made.get()->isWristPos = 1;
+        made.get()->absoluteRatio = 1.0f;
+        made.get()->wristModifyAxis = 0;
         slot.set(made.get());
     }
-    new (target) Ref00503fb0<Node011f7800>(slot.get());
+    new (target) Ref00503fb0<Object016cd3f8>(slot.get());
 }

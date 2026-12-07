@@ -42,6 +42,10 @@ void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4Data *from, const 
 // base loads the four copied vectors whole (`vmovdqu`) and takes their lanes through integer
 // registers (`vmovd`/`vpextrd`), where this reads them as floats from the copies and the fields
 // (the copies' SROA form: a whole-vector use of each copy not found)
+// Round 1569S (read, not compiled): the base's lanes are `vmovd`/`vpextrd` of the loaded register after it is
+// stored whole into the copy's slot, the shape of GVN forwarding a lane load from a 16-byte vector store
+// (getStoreValueForLoad's integer coercion, then InstCombine's extract); a memcpy copy is never forwarded. Lead: each
+// copy a whole vector value stored into the local (an unaligned load: `vmovdqu`), its lanes read from the local.
 void FUN_01405660(Path01405660 *path, Float4A *value, Float4 *point, Float4 *offset,
                   Float4 *direction, float t) /* derived name */
 {

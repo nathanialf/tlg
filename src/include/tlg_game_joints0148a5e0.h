@@ -12,6 +12,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
+struct Transforms00beee10; /* tlg_game_object00c14000.h */
+
 /* derived names: a joint of a model, a scene node (it derives from
  * Object016b85e0: the base searches a joint's components under the node's
  * reader lock at +0x30, +0x58 and +0x60 (FUN_0043c190, FUN_00456f30), and
@@ -19,7 +21,9 @@
  * as a joint, its name at the node's +0x210), a counted object (FUN_002d4140
  * pushes one through FUN_00c89360), its position at +0x120 (copied by
  * FUN_0045e2c0), its rotation at +0x140 and a point at +0x1c0, read through
- * the node's rows not yet named there */
+ * the node's rows not yet named there. The executable registers it as
+ * "Bone" (type record 0x5948eb8, 0x280 bytes, parent "Entity", which is
+ * Object016b85e0): its own fields are the three vectors from +0x240. */
 class Joint0148a5e0 : public Object016b85e0 /* derived name */
 {
   public:
@@ -45,8 +49,13 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
     /* +0x1c0: the point FUN_0063ec80 measures from */
     const Float4 &point1c0() const /* derived name */
     {
-        return reinterpret_cast<const Float4 &>(unknown150[0x70]);
+        return reinterpret_cast<const Float4 &>(unknown1c0);
     }
+
+    Float4A rootRotation; /* +0x240: registered "rootRotation", a vector; not traced */
+    Float4A rootPosition; /* +0x250: registered "rootPosition", a vector; not traced */
+    Float4A rootScale;    /* +0x260: registered "rootScale", a vector; not traced */
+    u8 unknown270[0x10];
 };
 
 /* derived names: an entry of a model's joint table: the name's index twice
@@ -61,12 +70,17 @@ struct JointEntry0148a5e0 { /* derived name */
 
 /* derived names: a model, a scene node (FUN_00ca2f80 finds it among an
  * object's children), its joints (+0x238, in the node's tail) and, when
- * +0x478 is set, the table of 64 buckets that finds them by name (+0x260) */
+ * +0x478 is set, the table of 64 buckets that finds them by name (+0x260).
+ * Its type registers as "Skeleton" (FUN_00e10cd0, 0xe48e54: D_5948ec8, size
+ * 0x490, parent "Entity"; "Bone" at +0x238, "charaScale" at +0x258) */
 class Model0148a5e0 : public Object016b85e0 /* derived name */
 {
   public:
     Array05943280<Joint0148a5e0 *> joints; /* +0x238 */
-    u8 unknown250[0x10];
+    /* +0x250: its transforms, one per joint (FUN_00be8770 hands them out) */
+    Transforms00beee10 *transforms; /* derived name */
+    float charaScale;               /* +0x258 */
+    u8 unknown25c[0x4];
     JointEntry0148a5e0 *buckets[64]; /* +0x260 */
     u8 unknown460[0x18];
     int hashed; /* +0x478 */

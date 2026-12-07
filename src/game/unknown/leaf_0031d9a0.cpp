@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -7,7 +8,7 @@
  * through FUN_00c8c290 and, when it is of the type D_57cc6c8 points to (or
  * one derived from it: Object016a8430's, leaf_002ef8b0.cpp), its second into
  * the same variable; when that is of the type D_57dad78 points to
- * (Object016ab1d8's, leaf_00511380.cpp), reads the third and then the fourth
+ * ("DetailPath", Object016ab1d8, leaf_00511380.cpp), reads the third and then the fourth
  * argument as numbers (FUN_00c8d380) into one float and hands the path to
  * FUN_0051afa0 with 0, 0 and that float (the fourth argument's). Returns 0. */
 struct ArgumentReader00c8c290 { /* derived name */
@@ -28,19 +29,10 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-/* derived name: an object of D_57dad78's type, a path */
-class Path0031d9a0 : public Object016b9108 /* derived name */
-{
-};
-
 extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
-extern Type00503fb0 *D_57dad78; /* derived name: the path's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
-/* returns an int, 0 or 1 (`and ebx, 1` before 0x51b36e); two base callers
- * read it (0x3ad0eb, 0x3ad496), this one does not */
-int FUN_0051afa0(Path0031d9a0 *path, int unknown1, int unknown2, float value); /* derived name */
 
 int FUN_0031d9a0(lua_State *state) /* derived name */
 {
@@ -51,7 +43,7 @@ int FUN_0031d9a0(lua_State *state) /* derived name */
         ArgumentReader00c8c290 second(state, 1);
         FUN_00c8c290(&second, &object);
         if (object && object->isKindOf(D_57dad78)) {
-            Path0031d9a0 *path = static_cast<Path0031d9a0 *>(object);
+            Object016ab1d8 *path = static_cast<Object016ab1d8 *>(object);
             float value = 0.0f;
             ArgumentReader00c8c290 third(state, 2);
             FUN_00c8d380(&third, &value);

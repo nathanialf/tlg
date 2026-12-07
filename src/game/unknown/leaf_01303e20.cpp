@@ -6,7 +6,7 @@
 
 /* EndOcclusion (the report's name for the function): ASSERT(0), nothing
  * else. */
-void JsComputeContext::EndOcclusion()
+void JsComputeContext::EndOcclusion(void *)
 {
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 761, 0);
 }

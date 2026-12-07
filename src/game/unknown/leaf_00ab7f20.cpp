@@ -40,18 +40,18 @@ int FUN_00ab7f20(lua_State *state) /* derived name */
         FUN_00c8d080(&valueReader, &value);
     }
     FUN_00517c40(path, from, to, 0.0f, 0.0f, 0.0f, distance, 0.0f, -1.0f, -1.0f, 8, 0, (int)value);
-    path->point2d0 = to->point2d0;
-    path->vector2e0 = to->vector2e0;
-    path->vector2f0 = to->vector2f0;
-    path->vector300 = to->vector300;
-    path->unknown330 = to->unknown330;
-    path->unknown334 = to->unknown334;
-    path->unknown33c = to->unknown33c;
-    path->unknown338 = to->unknown338;
-    path->unknown3a8 = to->unknown3a8;
-    path->unknown3a4 = to->unknown3a4;
-    path->unknown3a0 = to->unknown3a0;
-    path->unknown3ac = to->unknown3ac;
+    path->FrontGoal = to->FrontGoal;
+    path->BackGoal = to->BackGoal;
+    path->FrontGoalTransitOffset = to->FrontGoalTransitOffset;
+    path->BackGoalTransitOffset = to->BackGoalTransitOffset;
+    path->FrontLen = to->FrontLen;
+    path->BackLen = to->BackLen;
+    path->TurnRadius = to->TurnRadius;
+    path->Interval = to->Interval;
+    path->WallSensorDivision = to->WallSensorDivision;
+    path->WallSensorOffsetMul = to->WallSensorOffsetMul;
+    path->WallSensorRadiusMul = to->WallSensorRadiusMul;
+    path->WallSeparationForce = to->WallSeparationForce;
     FUN_0051b380(path);
     return 0;
 }

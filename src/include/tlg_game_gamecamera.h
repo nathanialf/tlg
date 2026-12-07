@@ -89,7 +89,12 @@ struct Frame0063399a { /* derived name */
  * "GameCamera(%s)::Term\n" (the string at 0x158aad5) with the object's
  * name. The member names are derived. The fields are traced where that destructor tears them
  * down, the last first, after FUN_00635fb0 and the log; the rest is not
- * traced. FUN_006355f0, slot 1, is the deleting destructor. */
+ * traced. FUN_006355f0, slot 1, is the deleting destructor. The executable
+ * registers the type "GameCamera" (FUN_006286c0 at 0x6337eb: the global
+ * D_580f6b8, 0x5040 bytes, parent "BaseCamera" of 0x60); the members named
+ * in quotes are that registration's fields, facts. Its "rayDispFlags_0" and
+ * "rayDispFlags_1" (+0x38, +0x3c, unsigned) fall in Object016c7d08's view
+ * (its `unknown38`), which is that header's. */
 class GameCamera : public Object016c7d08
 {
   public:
@@ -160,8 +165,8 @@ class GameCamera : public Object016c7d08
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */
     u8 unknown2310[0x24];
-    int unknown2334; /* +0x2334: set once FUN_0067ed00 has read the joint */
-    int unknown2338; /* +0x2338 */
+    int unknown2334;         /* +0x2334: set once FUN_0067ed00 has read the joint */
+    float approachHeadRatio; /* +0x2338: registered */
     u8 unknown233c[0x4];
     float unknown2340[20]; /* +0x2340 */
     Float4 unknown2390;    /* +0x2390: VECTOR_W */
@@ -172,17 +177,35 @@ class GameCamera : public Object016c7d08
     u8 unknown23e0[0x20];
     Float4 unknown2400; /* +0x2400: VECTOR_W */
     float fov2410;      /* +0x2410: 70 */
-    Float4 unknown2414; /* +0x2414: zero block, written member by member (the base's
-                            * memset of it follows +0x2488: MemCpyOpt built it from
-                            * scalar stores) */
-    Float4 unknown2424; /* +0x2424 */
-    Float4 unknown2434; /* +0x2434 */
-    Float4 unknown2444; /* +0x2444 */
-    Float4 unknown2454; /* +0x2454 */
-    float unknown2464;  /* +0x2464 */
-    float unknown2468;  /* +0x2468 */
-    float unknown246c;  /* +0x246c */
-    u8 unknown2470[0x10];
+    /* +0x2414 to +0x2473: a zero block, written member by member (the
+     * base's memset of it follows +0x2488: MemCpyOpt built it from scalar
+     * stores); from +0x241c the registered fields, each "status" word with
+     * its "Last" and "Full" */
+    float unknown2414;      /* +0x2414 */
+    float unknown2418;      /* +0x2418 */
+    float inputDeniedTimer; /* +0x241c: registered */
+    u32 status;             /* +0x2420: registered */
+    u32 statusLast;         /* +0x2424: registered */
+    u32 statusFull;         /* +0x2428: registered */
+    u32 unknown242c;        /* +0x242c */
+    u32 statusRod;          /* +0x2430: registered */
+    u32 statusRodLast;      /* +0x2434: registered */
+    u32 statusRodFull;      /* +0x2438: registered */
+    u32 unknown243c;        /* +0x243c */
+    u32 statusHit;          /* +0x2440: registered */
+    u32 statusHitLast;      /* +0x2444: registered */
+    u32 statusHitFull;      /* +0x2448: registered */
+    u32 unknown244c;        /* +0x244c */
+    u32 statusWipe;         /* +0x2450: registered */
+    u32 statusWipeLast;     /* +0x2454: registered */
+    u32 statusWipeFull;     /* +0x2458: registered */
+    u32 unknown245c;        /* +0x245c */
+    u32 statusExt;          /* +0x2460: registered */
+    u32 statusExtLast;      /* +0x2464: registered */
+    u32 statusExtFull;      /* +0x2468: registered */
+    u32 unknown246c;        /* +0x246c */
+    u32 error;              /* +0x2470: registered */
+    u8 unknown2474[0xc];
     int unknown2480;       /* +0x2480 */
     int unknown2484;       /* +0x2484 */
     int unknown2488;       /* +0x2488 */
@@ -304,13 +327,30 @@ class GameCamera : public Object016c7d08
     int unknown31d8;                /* +0x31d8 */
     Object016cb358 objects31e0[15]; /* +0x31e0 */
     Name name4ef0;                  /* +0x4ef0 */
-    u8 unknown4ef4[0x24];
+    u8 unknown4ef4[0x8];
+    float rodEulerDeg[2]; /* +0x4efc: registered (two floats) */
+    float rodLength;      /* +0x4f04: registered */
+    u8 unknown4f08[0x10];
     Array01343a80<u32> values4f18; /* +0x4f18 */
     u8 unknown4f30[0x10];
     Float4 unknown4f40[15]; /* +0x4f40: VECTOR_W each */
-    u8 unknown5030[0x8];
+    u8 unknown5030[0x4];
+    float dbgF32;    /* +0x5034: registered */
     int unknown5038; /* +0x5038: FUN_00645010 sets it with +0x503c */
     int unknown503c; /* +0x503c */
 };
+
+static_assert(__builtin_offsetof(GameCamera, approachHeadRatio) == 0x2338 &&
+                  __builtin_offsetof(GameCamera, inputDeniedTimer) == 0x241c &&
+                  __builtin_offsetof(GameCamera, status) == 0x2420 &&
+                  __builtin_offsetof(GameCamera, statusRod) == 0x2430 &&
+                  __builtin_offsetof(GameCamera, statusExtFull) == 0x2468 &&
+                  __builtin_offsetof(GameCamera, error) == 0x2470 &&
+                  __builtin_offsetof(GameCamera, unknown2480) == 0x2480 &&
+                  __builtin_offsetof(GameCamera, rodEulerDeg) == 0x4efc &&
+                  __builtin_offsetof(GameCamera, rodLength) == 0x4f04 &&
+                  __builtin_offsetof(GameCamera, values4f18) == 0x4f18 &&
+                  __builtin_offsetof(GameCamera, dbgF32) == 0x5034 && sizeof(GameCamera) == 0x5040,
+              "GameCamera's registered offsets and size");
 
 #endif

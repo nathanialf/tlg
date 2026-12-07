@@ -72,7 +72,7 @@ class Object016c1cd0 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown258[0x10];
 
   public:
-    AtomicRef0045c470<Node011f7800> refs268
+    AtomicRef0045c470<Object016cd3f8> refs268
         [4]; /* +0x268: four counted references, each node's pointer at +0xa0 cleared and the reference emptied while the object is active */
 
   private:

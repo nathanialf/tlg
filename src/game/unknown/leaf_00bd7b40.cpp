@@ -31,6 +31,6 @@ void FUN_00bd7b40(Owner00bd7b40 *self, JsComputeContext *context, Object00b8a230
     context->CSSetShaderResources(0, 2, views);
     uav = object->unknown20->unknown48->object()->getUnorderedAccessView();
     context->CSSetUnorderedAccessViews(0, 1, &uav, 0);
-    context->setUnknown1d10(D_5835fb0->shader1438, 0, 0);
+    context->setComputeShader(D_5835fb0->shader1438, 0, 0);
     context->DispatchAndWait((count + 63) / 64, 1, 1);
 }

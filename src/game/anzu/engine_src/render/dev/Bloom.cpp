@@ -33,9 +33,9 @@ struct Bloom {                      /* derived name */
     Texture01307080 *texture;       /* +0x0 */
     JsShaderResourceView *resource; /* +0x8 */
     u8 unknown10[0x38 - 0x10];
-    View01324860 *accessViews[5]; /* +0x38 */
-    u32 width;                    /* +0x60 */
-    u32 height;                   /* +0x64 */
+    JsUnorderedAccessView *accessViews[5]; /* +0x38 */
+    u32 width;                             /* +0x60 */
+    u32 height;                            /* +0x64 */
 };
 
 /* derived name: the bloom's targets made at a size (called at 0xdfa850): an

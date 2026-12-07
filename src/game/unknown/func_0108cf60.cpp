@@ -53,6 +53,27 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
     }
 }
 
+/* derived names: slot 6 of the vtable at 0x16d5668 (Object016d6130::FUN_01448aa0's shape,
+ * func_01174d00.cpp): the frame `frame` of each of the five poses' frame sets made the one
+ * between its frames `from` and `to` at the fraction, and the vector `frame` of its vector set
+ * the same mix of the two */
+// NONMATCHING: 805 bytes for 801, single-unit (round 1546S, 1 compile): FUN_01448aa0's residual: the
+// base sign-extends the three indices and shifts `frame` by 5 at the entry (`movsxd r12, esi;
+// mov [rbp-0x78], r12; shl r12, 5`), keeping it in r12 and the first frames block in r14 across the
+// first call; this build shifts `frame` after the call (r14) with the block in r12
+void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
+                  float fraction) /* derived name */
+{
+    const Vec4 toWeight = _mm_set1_ps(fraction);
+    const Vec4 fromWeight = _mm_set1_ps(1.0f - fraction);
+    for (int i = 0; i < 5; ++i) {
+        Array01343a80<Frame016c1128> &frames = self->sets.at(i).frames;
+        setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));
+        Array01343a80<Vector4> &vectors = self->vectorSets.at(i).vectors;
+        vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
+    }
+}
+
 /* derived names: a frame as FUN_013fc8f0 keeps one: the position four
  * floats made zero, the rotation a vector copied whole from this file's
  * VECTOR_W, both copied whole (no typed access, so the frame stays in the

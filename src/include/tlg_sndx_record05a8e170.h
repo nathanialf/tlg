@@ -100,7 +100,8 @@ struct Record05a8e170 { /* derived name */
     Mutex05a8e170 lock28; /* +0x28: "sce_sndx_render" */
     Ring05a8e170 ring38;  /* +0x38 */
     Ring05a8e170 ring50;  /* +0x50 */
-    u8 unknown68[0x4];
+    /* +0x68: the runtime's random seed, stepped by an exchange loop (FUN_00ede120) */
+    s32 seed;
     u32 currentOutput; /* +0x6c: the index into outputMap a pan of no output of its own takes */
     u32 unknown70;
     u32 targetMode;             /* +0x74: the setting "targetMode" */

@@ -286,23 +286,23 @@ extern const char *D_16c2ae0[4];
  * set, put in the kind's reference; then its +0x74 cleared and a reference
  * to it handed back. The table of objects is read before the name is
  * formatted. */
-void FUN_00f3bc70(Ref00503fb0<Node011f7800> *target, Object016beeb0 *owner,
+void FUN_00f3bc70(Ref00503fb0<Object016cd3f8> *target, Object016beeb0 *owner,
                   int kind) /* derived name */
 {
     String01331840 text;
-    AtomicRef0045c470<Node011f7800> &slot = owner->refs268[kind];
+    AtomicRef0045c470<Object016cd3f8> &slot = owner->refs268[kind];
     if (!slot.get()) {
         Object05945a38 *objects = D_5945a38;
         FUN_01331840(&text, "ChoiceTarget%s%s", owner->unknown240->name.string(),
                      (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
-        Ref00503fb0<Node011f7800> made(
-            static_cast<Node011f7800 *>(objects->object(Name(text), D_58222f8)));
+        Ref00503fb0<Object016cd3f8> made(
+            static_cast<Object016cd3f8 *>(objects->object(Name(text), D_58222f8)));
         made.get()->unknowna0 = D_5938c40->world;
-        made.get()->unknown30 = 1;
+        made.get()->allowPAOverwrite = 1;
         slot.set(made.get());
     }
     slot.get()->unknown74 = 0;
-    new (target) Ref00503fb0<Node011f7800>(slot.get());
+    new (target) Ref00503fb0<Object016cd3f8>(slot.get());
 }
 
 /* derived names: what slot 3 of Object016bf188 reads: its frames under

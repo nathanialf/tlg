@@ -9,8 +9,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 
 class Object016b85e0;
+struct GameObjectExt; /* tlg_game_gameobjectext.h */
 
 /* a link from a name to another, one entry of a table of 256 buckets (the
  * key's index is its hash, its low byte the bucket) */
@@ -147,25 +149,64 @@ static_assert(__builtin_offsetof(Holder00aabe40, record320) == 0x320, "the recor
 static_assert(__builtin_offsetof(Holder00aabe40, unknown430) == 0x430, "the pointer's offset");
 
 /* the object a link names, of D_582a300's type (as leaf_00aac4b0.cpp's):
- * its flags at +0xac */
+ * FUN_00a9af80 registers the type (FUN_00cbb0e0 at 0xa9e818: the name
+ * "Ai2InterestObject", the root as parent, the size 0xd0) with the field
+ * records named in quotes below; the other names are derived */
 class Object00aabe40 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[0x4];
-    /* +0x28: the node whose component FUN_00ab0250 looks up (0xab0528) */
+    /* +0x28: "Entity", the node whose component FUN_00ab0250 looks up
+     * (0xab0528) */
     Object016b85e0 *node28;
-    u8 unknown30[0x8];
-    Name name38; /* +0x38: the name FUN_00ab06d0 pushes */
-    u8 unknown3c[0x14];
-    float x, y, z; /* +0x50: its position */
-    u8 unknown5c[0x50];
-    u32 unknownac; /* +0xac: flags */
-    u8 unknownb0[0xc];
-    int unknownbc; /* +0xbc: set to 1 by FUN_00aaf170 */
+    GameObjectExt *gameObjectExt; /* +0x30: "GameObjectExt", a reference */
+    /* +0x38: "sensorEntityName", the name FUN_00ab06d0 pushes */
+    Name sensorEntityName;
+    Name gameObjectName; /* +0x3c: "gameObjectName" */
+    Name type;           /* +0x40: "type" */
+    Name instEntityName; /* +0x44: "instEntityName" */
+    u8 unknown48[0x8];
+    Float4 pos;             /* +0x50: "pos", its position (record kind 7) */
+    Float4 rotation;        /* +0x60: "rotation" (record kind 7) */
+    float distance;         /* +0x70: "distance" */
+    Name levelParam;        /* +0x74: "levelParam" */
+    float level;            /* +0x78: "level" */
+    float baseLevel;        /* +0x7c: "baseLevel" */
+    float eventLevel;       /* +0x80: "eventLevel" */
+    float distanceLevel;    /* +0x84: "distanceLevel" */
+    float inflateLevel;     /* +0x88: "inflateLevel" */
+    int levelState;         /* +0x8c: "levelState" */
+    float stateElapsedTime; /* +0x90: "stateElapsedTime" */
+    u8 unknown94[0x4];
+    /* +0x98: "Ai2InstabilityEvaluator", a reference */
+    Object016b9108 *instabilityEvaluator;
+    float gazeLevel;            /* +0xa0: "gazeLevel" */
+    float gazeEventLevel;       /* +0xa4: "gazeEventLevel" */
+    float gazeInflateLevel;     /* +0xa8: "gazeInflateLevel" */
+    u32 recognitionFlags;       /* +0xac: "recognitionFlags" */
+    u32 recognitionCauseFlags;  /* +0xb0: "recognitionCauseFlags" */
+    float unsenseElapsedTime;   /* +0xb4: "unsenseElapsedTime" */
+    float lostStateElapsedTime; /* +0xb8: "lostStateElapsedTime" */
+    int requestRemove;          /* +0xbc: "requestRemove", set to 1 by FUN_00aaf170 */
+    float debugLevel;           /* +0xc0: "debugLevel" */
+    float debugGazeLevel;       /* +0xc4: "debugGazeLevel" */
+    u8 unknownc8[0x8];
 };
 
-static_assert(__builtin_offsetof(Object00aabe40, node28) == 0x28, "the node's offset");
-static_assert(__builtin_offsetof(Object00aabe40, name38) == 0x38, "the name's offset");
+static_assert(__builtin_offsetof(Object00aabe40, node28) == 0x28 &&
+                  __builtin_offsetof(Object00aabe40, gameObjectExt) == 0x30 &&
+                  __builtin_offsetof(Object00aabe40, sensorEntityName) == 0x38 &&
+                  __builtin_offsetof(Object00aabe40, instEntityName) == 0x44 &&
+                  __builtin_offsetof(Object00aabe40, pos) == 0x50 &&
+                  __builtin_offsetof(Object00aabe40, rotation) == 0x60 &&
+                  __builtin_offsetof(Object00aabe40, levelParam) == 0x74 &&
+                  __builtin_offsetof(Object00aabe40, stateElapsedTime) == 0x90 &&
+                  __builtin_offsetof(Object00aabe40, instabilityEvaluator) == 0x98 &&
+                  __builtin_offsetof(Object00aabe40, recognitionFlags) == 0xac &&
+                  __builtin_offsetof(Object00aabe40, requestRemove) == 0xbc &&
+                  __builtin_offsetof(Object00aabe40, debugGazeLevel) == 0xc4 &&
+                  sizeof(Object00aabe40) == 0xd0,
+              "Ai2InterestObject");
 
 extern Type00503fb0 *D_582a300; /* the class asked for */
 

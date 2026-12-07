@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_object016ae1c0.h"
 
 extern Type00503fb0 *D_57db090; /* derived name: the component's type (leaf_0045e3a0.cpp) */
@@ -19,14 +20,7 @@ struct Component008043f0 : public Object016b9108 { /* derived name */
     Name name88; /* +0x88: emptied by FUN_007f4cd0 */
 };
 
-extern const Type00503fb0 *D_58143e0; /* derived name: a second component type */
-
-/* derived names: the component of the type D_58143e0 points to, as far as
- * FUN_007f4cd0 writes it */
-struct Component007f4cd0 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x84];
-    Name namea8; /* +0xa8 */
-};
+extern const Type00503fb0 *D_58143e0; /* the type of CharacterControllerExt */
 
 /* derived name: whether a slot of `slots` is named `name`; the first such
  * slot is left in `slot` */
@@ -93,11 +87,10 @@ void Slot016ae1c0::FUN_007f4cd0(Table016ae1c0 *table)
             if (table->entries550.find(component) == -1) {
                 if (component)
                     component->name88 = Name();
-                Component007f4cd0 *other =
-                    static_cast<Component007f4cd0 *>(static_cast<Object016b9108 *>(
-                        static_cast<Object016b85e0 *>(unknown80.get())->component(D_58143e0)));
+                CharacterControllerExt *other = static_cast<CharacterControllerExt *>(
+                    static_cast<Object016b85e0 *>(unknown80.get())->component(D_58143e0));
                 if (other)
-                    other->namea8 = Name();
+                    other->demoGraphName = Name();
             }
         }
         unknown80.clear();

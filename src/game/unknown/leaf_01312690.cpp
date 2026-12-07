@@ -9,13 +9,6 @@
 
 void FUN_00f1a460(const char *format, ...);
 
-/* the subresources are copied by FUN_01312910, which takes them as the
- * texture class of tlg_game_jsdesc.h (the same objects) */
-static inline Texture01307080 *asTexture(Object016c3be0 *resource) /* derived name */
-{
-    return reinterpret_cast<Texture01307080 *>(resource);
-}
-
 /* The reports name the method and its parameters. A buffer is copied
  * whole; a texture's subresources one by one, the index of a mip level of
  * an array slice the level plus the slice times the levels. */
@@ -43,7 +36,7 @@ void JsDeviceContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 
             FUN_00f1a460("JsDeviceContext::CopyResource Error. ByteWidth is not same.\n");
             return;
         }
-        FUN_01312910(this, asTexture(pDstResource), 0, asTexture(pSrcResource), 0);
+        FUN_01312910(this, pDstResource, 0, pSrcResource, 0);
         break;
     }
     case JS_RESOURCE_DIMENSION_TEXTURE1D: {
@@ -58,7 +51,7 @@ void JsDeviceContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 
         for (u32 slice = 0; slice < arraySize; ++slice) {
             for (u32 level = 0; level < mipLevels; ++level) {
                 u32 index = level + slice * mipLevels;
-                FUN_01312910(this, asTexture(pDstResource), index, asTexture(pSrcResource), index);
+                FUN_01312910(this, pDstResource, index, pSrcResource, index);
             }
         }
         break;
@@ -76,7 +69,7 @@ void JsDeviceContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 
         for (u32 slice = 0; slice < arraySize; ++slice) {
             for (u32 level = 0; level < mipLevels; ++level) {
                 u32 index = level + slice * mipLevels;
-                FUN_01312910(this, asTexture(pDstResource), index, asTexture(pSrcResource), index);
+                FUN_01312910(this, pDstResource, index, pSrcResource, index);
             }
         }
         break;
@@ -91,7 +84,7 @@ void JsDeviceContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 
             return;
         }
         for (u32 level = 0; level < mipLevels; ++level)
-            FUN_01312910(this, asTexture(pDstResource), level, asTexture(pSrcResource), level);
+            FUN_01312910(this, pDstResource, level, pSrcResource, level);
         break;
     }
     }

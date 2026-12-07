@@ -35,9 +35,9 @@ struct Object05835fb0 { /* derived name */
     JsDeviceContext *context; /* +0x2d8 */
     u8 unknown2e0[0x1788 - 0x2e0];
     /* the compute shaders of FUN_00df3670's two dispatches */
-    Target01499350 *shader1788; /* +0x1788 */
+    JsComputeShader *shader1788; /* +0x1788 */
     u8 unknown1790[0x8];
-    Target01499350 *shader1798; /* +0x1798 */
+    JsComputeShader *shader1798; /* +0x1798 */
     u8 unknown17a0[0x3dc8 - 0x17a0];
     /* three resources read back by FUN_00df32f0 (their type not traced) */
     void *readback3dc8; /* +0x3dc8 */
@@ -105,7 +105,7 @@ inline void Object016bd3b0::createResources()
     accessDesc.MipSlice = 0;       /* the first element */
     accessDesc.unknownc = 0x20000; /* the count of elements */
     accessDesc.unknown10 = 0;      /* the flags */
-    DX_CHECK(79, FUN_01324860(static_cast<Texture01307080 *>(shared608), &accessDesc, &shared618));
+    DX_CHECK(79, FUN_01324860(shared608, &accessDesc, &shared618));
     createBuffer(device, &constants620.buffer, 0x10, 0, kBindConstantBuffer, 0);
 }
 
@@ -238,8 +238,7 @@ void Object016bd3b0::makeSetTexture(int index, u32 width, u32 height)
     accessDesc.Format = 0x1c;
     accessDesc.ViewDimension = 4; /* a 2D texture */
     accessDesc.MipSlice = 0;
-    DX_CHECK(302, FUN_01324860(static_cast<Texture01307080 *>(object->shared40), &accessDesc,
-                               &set.access8));
+    DX_CHECK(302, FUN_01324860(object->shared40, &accessDesc, &set.access8));
 }
 
 /* derived name: the kept texture of a size and format: the one made
@@ -400,5 +399,46 @@ int Object016bd3b0::readBackRenderer(Request00df3010 *request, Image00df3010 *fi
         copyRows(mapped, second);
     if (FUN_0131a010(context, renderer->readback3dd0, 0, (void *)1, 0, 0, &mapped) >= 0)
         copyRows(mapped, third);
+    return 1;
+}
+
+/* derived names: the buffer of 0x80000 bytes filled by two dispatches
+ * and read back: the first clears it (0x200 groups) with the view bound,
+ * then the constants (the value, three zeros) sent and bound, the
+ * renderer's two resources at +0x8818 bound with the second shader, a
+ * group per 16 by 16 of the renderer's size; the bindings cleared after
+ * each, the buffer copied into its staging copy, which is mapped for
+ * reading and copied out; 1 */
+int Object016bd3b0::FUN_00df3670(u32 value, void *out)
+{
+    JsDeviceContext *context = D_5835fb0->context;
+    JsUnorderedAccessView *const noView = nullptr;
+    context->CSSetUnorderedAccessViews(0, 1, &shared618, nullptr);
+    context->setComputeShader(D_5835fb0->shader1798, nullptr, 0);
+    context->DispatchAndWait(0x200, 1, 1);
+    context->CSSetUnorderedAccessViews(0, 1, &noView, nullptr);
+
+    constants620.data.value = value;
+    constants620.data.unknown4 = 0;
+    constants620.data.unknown8 = 0;
+    constants620.data.unknownc = 0;
+    constants620.update(context);
+    JsBuffer *const buffer = constants620.getBuffer();
+    context->CSSetConstantBuffers(0, 1, &buffer);
+    context->CSSetUnorderedAccessViews(0, 1, &shared618, nullptr);
+    context->CSSetShaderResources(0, 2, D_5835fb0->views8818);
+    context->setComputeShader(D_5835fb0->shader1788, nullptr, 0);
+    context->DispatchAndWait((D_5835fb0->width8848 + 15) / 16, (D_5835fb0->height884c + 15) / 16,
+                             1);
+    JsShaderResourceView *const noViews[2] = {};
+    JsBuffer *const noBuffer = nullptr;
+    context->CSSetUnorderedAccessViews(0, 1, &noView, nullptr);
+    context->CSSetConstantBuffers(0, 1, &noBuffer);
+    context->CSSetShaderResources(0, 2, noViews);
+
+    context->CopyResource(static_cast<JsBuffer *>(shared610), static_cast<JsBuffer *>(shared608));
+    Mapped00df3010 mapped;
+    if (FUN_0131a010(context, shared610, 0, (void *)1, 0, 0, &mapped) >= 0)
+        memcpy(out, mapped.data, 0x80000);
     return 1;
 }

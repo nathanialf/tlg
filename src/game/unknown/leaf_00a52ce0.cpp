@@ -70,5 +70,5 @@ void Object016b2060::slot11()
     Mode00a52ec0 *mode = D_57c9390->unknown78;
     if (!mode || !mode->unknown9c)
         return;
-    held->resetUnknown48();
+    held->resetLayer();
 }

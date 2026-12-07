@@ -32,7 +32,12 @@ extern Type00503fb0 *D_58143c8;  /* derived name: the objects' type */
 // NONMATCHING: mini with func_00503fb0.cpp and leaf_002a45c0.cpp (FUN_002a45c0's draft body, round
 // 1253E) 62/80, 271 bytes for 271: the key's index now stays in r14 across the call as the base's;
 // left: the base reads the type at 0x58143c8 once before the loop (`mov rcx, [rip+...]` at
-// 0x48f877), the build reads it in each pass before the walk.
+// 0x48f877), the build reads it in each pass before the walk. Round 1566D: that is D102's untaken
+// pointer (GlobalsModRef over a local, never address-taken D_58143c8; cookbook 16380): in a mini with
+// D_58143c8 as an untaken row (scratch d1566/mini_untaken.py, no config change) the load is hoisted as
+// the base's, 73/80, left registers only (the type in rdx, the index in ecx; the base rcx and edx). The
+// row is refused by tools/module_boundary.py's untaken_proof: the base keeps the value across the
+// loop's store by hoisting it, which the proof (a value kept across a store in one pass) does not see.
 void FUN_0048f7e0(Object016b85e0 *node) /* derived name */
 {
     Name key(D_1594000, false);

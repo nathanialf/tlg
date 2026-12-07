@@ -17,26 +17,35 @@
 void FUN_002049f0(int kind, bool flag, void *first, void *second); /* derived name; not traced */
 
 /* derived names: the class whose vtable is at 0x16b83f0
- * (config/vtables.derived.base.txt), derived from Object016ba190: its
- * complete destructor FUN_00c254e0 stores its vptr and tail-calls the
- * base's, its body empty (leaf_00c254e0.cpp); FUN_00c254f0, slot 1, is the
- * deleting one. 0x100 bytes (the base ends at +0xf8,
- * tlg_game_object016ba190.h): its creator FUN_00c25350 allocates 0x100 (`mov
- * edi, 0x100`) and writes +0xf8 = 0 and +0xfc = 1.0f (0xc2547e, 0xc25489);
- * the word at +0x100 is Object016a76f8's. */
+ * (config/vtables.derived.base.txt), derived from Object016ba190, the
+ * registered "DebugMesh" (the type at 0x59385b8: 0x100 bytes, parent
+ * "RenderExt", its field "id" at +0xf8): its complete destructor
+ * FUN_00c254e0 stores its vptr and tail-calls the base's, its body empty
+ * (leaf_00c254e0.cpp); FUN_00c254f0, slot 1, is the deleting one. 0x100
+ * bytes (the base's data end at +0xf8, tlg_game_object016ba190.h): its
+ * creator FUN_00c25350 allocates 0x100 (`mov edi, 0x100`) and writes +0xf8
+ * = 0 and +0xfc = 1.0f (0xc2547e, 0xc25489); the word at +0x100 is
+ * Object016a76f8's. */
 class Object00c254e0 : public Object016ba190 /* derived name */
 {
   public:
     virtual ~Object00c254e0();
 
-    u8 unknownf8[0x8];
+    unsigned id;     /* +0xf8: zero from the creator */
+    float unknownfc; /* +0xfc: 1.0f from the creator */
 };
 
+static_assert(sizeof(Object00c254e0) == 0x100 && __builtin_offsetof(Object00c254e0, id) == 0xf8,
+              "Object00c254e0: the registered DebugMesh");
+
 /* derived names: the class whose vtable is at 0x16a76f8
- * (config/vtables.derived.base.txt), a counted object holding that table at
- * +0x108, its own word at +0x100 after its bases' 0x100 bytes: a component of a node (its
- * creator FUN_00204080 allocates 0x540 bytes and builds the root with `call
- * 0xd23490`; slot 6 the root's 0x1343880). Its complete destructor
+ * (config/vtables.derived.base.txt), the registered "DebugGeometry" (the
+ * type at 0x57c9b08: 0x540 bytes, parent "DebugMesh", its field "flags" at
+ * +0x100), the object FUN_002054d0 makes from that type: a counted object
+ * holding that table at +0x108, its flags at +0x100 after its bases' 0x100
+ * bytes: a component of a node (its creator FUN_00204080 allocates 0x540
+ * bytes and builds the root with `call 0xd23490`; slot 6 the root's
+ * 0x1343880). Its complete destructor
  * FUN_00204320 (leaf_00204320.cpp) runs the entries out and empties the
  * table, the table's own destructor empties it again and releases its
  * blocks, and Object00c254e0's destructor follows inline (`mov [r15],
@@ -46,12 +55,12 @@ class Object016a76f8 : public Object00c254e0 /* derived name */
   public:
     virtual ~Object016a76f8();
 
-    /* derived name: the base's +0x48 made 16 less bit 1 of +0x100
+    /* derived name: the layer made 16 less bit 1 of the flags
      * (FUN_00f3dc10, FUN_00344450 and the pool holders' destructors,
      * 0x325f0f: `bextr ecx, [rax+0x100], 0x101; sub edx, ecx`) */
-    void resetUnknown48()
+    void resetLayer()
     {
-        unknown48 = 16 - ((unknown100 >> 1) & 1);
+        layer = 16 - ((flags >> 1) & 1);
     }
 
     /* every entry of the table handed to FUN_002049f0, the table passed to
@@ -66,11 +75,16 @@ class Object016a76f8 : public Object00c254e0 /* derived name */
         FUN_00c5a160(this);
     }
 
-    unsigned unknown100; /* +0x100: set to 3 by the creators (0x204217 `mov
-                          * dword [rbx+0x100], 3`) */
+    unsigned flags; /* +0x100: set to 3 by the creators (0x204217 `mov
+                     * dword [rbx+0x100], 3`) */
     u8 unknown104[0x4];
     Table01343090 table; /* +0x108 */
+    /* +0x528: to the registered size, the creator's allocation (0x540) */
+    u8 unknown528[0x18];
 };
+
+static_assert(sizeof(Object016a76f8) == 0x540 && __builtin_offsetof(Object016a76f8, flags) == 0x100,
+              "Object016a76f8: the registered DebugGeometry");
 
 /* derived names: a counted reference to such an object, given up by
  * shutdown(): every entry of the table handed to FUN_002049f0, the table
@@ -100,7 +114,7 @@ template <class P> class PoolRef01343090 /* derived name */
     void resetAndShutdown() /* derived name */
     {
         if (pool.get()) {
-            pool.get()->resetUnknown48();
+            pool.get()->resetLayer();
             close(pool.get());
         }
     }

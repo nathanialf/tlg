@@ -15,13 +15,15 @@ class Object013cc900 : public hkReferencedObject /* derived name */
     virtual ~Object013cc900();
 
     /* the reference-counted classes' delete: FUN_013cc950, slot 1, frees
-     * at the recorded size or 0x28 */
-    // NONMATCHING: FUN_013cc950 (the deleting destructor, 142 bytes as the base's): leaf_013cca40.cpp's
-    // list-ilp order: the base keeps only rbx across the thread-local's call and reads the size into
-    // ecx after it; the build keeps r14 and rbx (the size in ebx).
+     * at the recorded size or 0x28; Havok's class allocator macro spelled
+     * out: the thread's router (the heap's object expression) is read before
+     * the size argument */
     static void operator delete(void *object, unsigned long numBytes)
     {
-        freeReferencedObject(object, numBytes);
+        const hkReferencedObject *referenced = static_cast<hkReferencedObject *>(object);
+        D_16dc070->temp58->blockFree(object, (referenced->memSizeAndRefCount >> 16) == 0xffff
+                                                 ? int(numBytes)
+                                                 : int(referenced->memSizeAndRefCount >> 16));
     }
 
   private:
