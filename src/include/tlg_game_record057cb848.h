@@ -20,7 +20,11 @@ struct Entry057cb848 /* derived name */
 {
     u8 unknown0[0x24];
     Name name; /* +0x24 */
-    u8 unknown28[0x3c];
+    u8 unknown28[0x28];
+    /* +0x50: the "turn" entry's: set while a surface's width ahead is
+     * under 5.4 (FUN_00307100) */
+    int blocked; /* derived name */
+    u8 unknown54[0x10];
     int start; /* +0x64 */
 };
 
@@ -48,5 +52,13 @@ static_assert(offsetof(Record057cb848, sensors) == 0x238 &&
               "Record057cb848");
 
 extern const Type00503fb0 *D_57cb848; /* derived name: the record's type (leaf_002c4210.cpp) */
+
+/* derived name: the record a node holds, the search's cursor its own
+ * (cleared after the node is read: 0x307182, 0x3017a4) */
+inline Record057cb848 *recordOf(Object016b85e0 *node) /* derived name */
+{
+    int cursor = 0;
+    return static_cast<Record057cb848 *>(FUN_00c57870(node, D_57cb848, &cursor));
+}
 
 #endif

@@ -109,7 +109,8 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     virtual void slot17();                      /* derived name; not traced */
     virtual void slot18();                      /* derived name; not traced */
     virtual void beforeInterestTick();          /* derived name: slot 19 */
-    /* slot 20, FUN_00402080: the base class's slot 20 (FUN_00a8e280) run
+    /* slot 20, FUN_00402080: the base class's slot 20 (FUN_00a8e280,
+     * Object016b2930::slot20) run
      * with the object's heap as the thread's */
     virtual void slot20(float step);  /* derived name */
     virtual void slot21(float value); /* derived name: FUN_00402f20 */

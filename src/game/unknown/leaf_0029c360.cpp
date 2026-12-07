@@ -9,7 +9,7 @@
  * Object016b9108's body. FUN_0029ce60, slot 1, is the deleting one. */
 Object016a7be0::~Object016a7be0()
 {
-    reference238.clear();
+    Ai2SurfaceAbstractExt.clear();
     vectors118.clear();
     values148.clear();
     values160.clear();

@@ -10,10 +10,9 @@
 #define TLG_GAME_CHARACTERANIMATIONEXT_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-
-class Owner05943280; /* tlg_game_block.h */
 
 /* the type "CharacterAnimationExt" registers (0x52537e) */
 extern Type00503fb0 *D_57db090;
@@ -24,9 +23,25 @@ struct AnimationExt : Component00503fb0 {
     Name userdata; /* +0x88 */
     u8 unknown8c[0xf4];
     /* +0x180: the heap FUN_00be8770 takes its block of transforms from */
-    Owner05943280 *heap; /* derived name */
+    Owner05943280 *heap;   /* derived name */
+    u8 unknown188[0x3918]; /* +0x188 to the registered size: not traced */
 };
 
-struct CharacterAnimationExt : AnimationExt {};
+static_assert(sizeof(AnimationExt) == 0x3aa0, "AnimationExt's registered size");
+
+struct CharacterAnimationExt : AnimationExt {
+    u8 unknown3aa0[0xd38]; /* not traced */
+    /* +0x47d8: the named parts (animation states) played, the last the
+     * one playing (FUN_00502410, FUN_0050a0e0 read its name) */
+    Array05943280<Object016b9108 *> parts; /* derived name */
+    u8 unknown47f0[0x610];
+    int isSoundMarkerOff; /* +0x4e00: set while the focus is over 30 away (FUN_00502410) */
+    u8 unknown4e04[0x3c]; /* from +0x4e0c the registered scalars, not traced */
+};
+
+static_assert(sizeof(CharacterAnimationExt) == 0x4e40 &&
+                  __builtin_offsetof(CharacterAnimationExt, parts) == 0x47d8 &&
+                  __builtin_offsetof(CharacterAnimationExt, isSoundMarkerOff) == 0x4e00,
+              "CharacterAnimationExt's registered layout");
 
 #endif

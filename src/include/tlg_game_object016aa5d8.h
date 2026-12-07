@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016aaa40.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_game_frame.h"
 
@@ -50,9 +51,13 @@ struct Member016aa5d8_260 { /* derived name */
     Vec4 unknown0; /* +0x0: (0, 0, 1, 1) from the reset */
     int unknown10; /* +0x10 */
     u8 unknown14[0xc];
-    Vec4 unknown20; /* +0x20 */
-    Vec4 unknown30; /* +0x30: VECTOR_W from the reset */
-    int unknown40;  /* +0x40 */
+    /* +0x20: added to the position by slot 22 in the flying states (read
+     * lane by lane, its w copied), cleared by the reset */
+    Float4A offset; /* derived name */
+    /* +0x30: VECTOR_W from the reset; slot 22 turns the rotation by it
+     * (FUN_013439c0) */
+    Float4A rotation; /* derived name */
+    int unknown40;    /* +0x40 */
     u8 unknown44[0x4];
     u64 unknown48[3];        /* +0x48 */
     Vec4 unknown60[3];       /* +0x60 */
@@ -82,6 +87,8 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     virtual ~Object016aa5d8();
     /* slot 8 (its pointer at 0x16aa628): FUN_004e2790 (leaf_004e2790.cpp) */
     virtual void slot8(); /* derived name */
+    /* slot 22 (FUN_004e6d40, leaf_004e6d40.cpp) */
+    virtual void slot22(void *argument, Float4A *position, Float4A *rotation); /* derived name */
     /* slot 29 (0x16aa6d0): func_004e7580.cpp */
     virtual void FUN_004e31c0();
     /* slot 30 (0x16aa6d8): not written */

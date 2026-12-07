@@ -147,7 +147,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     virtual void slot17();                      /* derived name; FUN_00a8e7c0, not traced */
     virtual void slot18();                      /* derived name; 0x3df6b0, not traced */
     virtual void beforeInterestTick();          /* derived name: slot 19, FUN_00a8e010 */
-    virtual void slot20(float step);            /* derived name; FUN_00a8e280, not traced */
+    virtual void slot20(float step);            /* derived name; FUN_00a8e280 */
     virtual void slot21(float step);            /* derived name; FUN_00a8e580, not traced */
     virtual void slot22();                      /* derived name; FUN_00a8fdd0, not traced */
 
@@ -155,9 +155,6 @@ class Object016b2930 : public Object016a9990 /* derived name */
      * (leaf_00a8e440.cpp), called directly by slot 11 of the class at
      * 0x16a9ba8 */
     friend void FUN_00a8e440(Object016a9ba8 *self);
-    /* slot 20, FUN_00a8e280 (leaf_00a8e280.cpp), called directly by the
-     * override of the class at 0x16a96d0 */
-    friend void FUN_00a8e280(Object016a96d0 *self, float step);
     /* slot 10, FUN_00a8e090 (leaf_00a8e090.cpp), tail-called with a
      * component's view of the object (FUN_00471930) */
     friend void FUN_00a8e090(Component00503fb0 *component, float step);

@@ -113,19 +113,19 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual void slot33(const Name &name);           /* derived name; FUN_0134a5f0 */
     /* slots 34 to 41: the bits at +0x4f8 (marked as above) and at +0x550
      * read, stored, set and cleared */
-    virtual u32 slot34() const;                           /* derived name; FUN_0134a660 */
-    virtual void slot35(u32 bits);                        /* derived name; FUN_0134a670 */
-    virtual void slot36(u32 bits);                        /* derived name; FUN_0134a680 */
-    virtual void slot37(u32 bits);                        /* derived name; FUN_0134a690 */
-    virtual u32 slot38() const;                           /* derived name; FUN_0134a6a0 */
-    virtual void slot39(u32 bits);                        /* derived name; FUN_0134a6b0 */
-    virtual void slot40(u32 bits);                        /* derived name; FUN_0134a6c0 */
-    virtual void slot41(u32 bits);                        /* derived name; FUN_0134a6d0 */
-    virtual float slot42() const;                         /* derived name; FUN_0134a6e0 */
-    virtual float slot43(const Float4A &point);           /* derived name; FUN_008400b0 */
-    virtual int slot44(const Float4A &point, int radius); /* derived name; FUN_00840460 */
-    virtual float slot45(const Float4A &point);           /* derived name; FUN_0083ff30 */
-    virtual void slot46(); /* derived name; FUN_0083e370, not traced */
+    virtual u32 slot34() const;                         /* derived name; FUN_0134a660 */
+    virtual void slot35(u32 bits);                      /* derived name; FUN_0134a670 */
+    virtual void slot36(u32 bits);                      /* derived name; FUN_0134a680 */
+    virtual void slot37(u32 bits);                      /* derived name; FUN_0134a690 */
+    virtual u32 slot38() const;                         /* derived name; FUN_0134a6a0 */
+    virtual void slot39(u32 bits);                      /* derived name; FUN_0134a6b0 */
+    virtual void slot40(u32 bits);                      /* derived name; FUN_0134a6c0 */
+    virtual void slot41(u32 bits);                      /* derived name; FUN_0134a6d0 */
+    virtual float slot42() const;                       /* derived name; FUN_0134a6e0 */
+    virtual float slot43(const Float4A &point);         /* derived name; FUN_008400b0 */
+    virtual int slot44(const Float4A &point, int clip); /* derived name; FUN_00840460 */
+    virtual float slot45(const Float4A &point);         /* derived name; FUN_0083ff30 */
+    virtual void slot46();                              /* derived name; FUN_0083e370, not traced */
     /* slot 47, FUN_0083ea20: with 0 and entries in the table, each entry
      * handled under the lock at +0x4f0 and the table emptied; then the
      * contacts cleared */

@@ -122,8 +122,8 @@ inline void Part016aa5d8_2f0::reset() /* derived name */
 /* derived names: the member made with its vectors cleared and VECTOR_W,
  * then set back by its reset (called, 0x4e1bfa) */
 inline Member016aa5d8_260::Member016aa5d8_260()
-    : unknown0(_mm_setzero_ps()), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v), unknown60(),
-      unknownc0()
+    : unknown0(_mm_setzero_ps()), offset(0.0f, 0.0f, 0.0f, 0.0f),
+      rotation(reinterpret_cast<const Float4A &>(VECTOR_W)), unknown60(), unknownc0()
 {
     reset();
 }
@@ -134,8 +134,8 @@ void Member016aa5d8_260::reset() /* derived name */
 {
     unknown0 = _mm_setr_ps(0.0f, 0.0f, 1.0f, 1.0f);
     unknown10 = 0;
-    unknown20 = _mm_setzero_ps();
-    unknown30 = VECTOR_W.v;
+    offset = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
     unknown40 = 0;
     unknown48[0] = 0;
     unknown48[1] = 0;

@@ -111,6 +111,8 @@ class Object016a8430 : public Object016b2930 /* derived name */
     virtual void slot17();             /* derived name; not traced */
     virtual void slot18();             /* derived name; not traced */
     virtual void beforeInterestTick(); /* derived name: slot 19 */
+    /* slot 20, FUN_00307100 (leaf_00307100.cpp) */
+    virtual void slot20(float step); /* derived name */
 
     /* the part at +0x738, a reference of the caller's own: FUN_00331f60
      * raises the count and drops it again before it writes the part

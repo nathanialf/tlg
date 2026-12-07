@@ -15,8 +15,9 @@ struct VertexClusterParam : Object016b9108 {};
 /* "Modifier" (FUN_00ca4420 at 0xca4e13, size 0x58, parent EntityExt) */
 struct Modifier : Component00503fb0 {
     u8 unknown34[0x14];
-    unsigned flags;    /* +0x48 */
-    u8 unknown4c[0x8]; /* +0x4c "command", +0x50 "active": types not traced */
+    unsigned flags; /* +0x48 */
+    int command;    /* +0x4c (kind 0) */
+    int active;     /* +0x50 (its kind not read): tested as a dword (FUN_008f2f80) */
 };
 
 /* "VertexCluster" (FUN_00cac080 at 0xcadbc3, size 0x140, parent Modifier) */

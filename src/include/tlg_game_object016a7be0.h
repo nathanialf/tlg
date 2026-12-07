@@ -26,7 +26,10 @@ struct Entry016a7be0_220 { /* derived name */
  * (`mov edi, 0x3b0` before operator new in its creator FUN_00297ae0),
  * derived from Object016b9108 (its constructor FUN_0029b9c0 first calls
  * 0xcb6310, that class's constructor; the destructor FUN_0029c360 ends in
- * that class's body, its vptr and the names at +0x10 and +0xc). The
+ * that class's body, its vptr and the names at +0x10 and +0xc) through the
+ * component class: the executable registers it as "Ai2SurfaceAbstractExt"
+ * (type record 0x57caf68, 0x3b0 bytes, parent "EntityExt"), and its users
+ * find it among a node's components (FUN_00307100). The
  * constructor also makes three members of the Object0134a810 family in
  * line: at +0x240 Object0134a810 itself (vtable 0x16c7328, kind 1, the one
  * the destructor tears down), at +0x2d0 the class of 0x16c7348 (kind 0xc)
@@ -45,15 +48,15 @@ class Object016a7be0;
 int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> *levels, float *minimum,
                  float *maximum, int mode, float from, float to, float step); /* derived name */
 
-class Object016a7be0 : public Object016b9108 /* derived name */
+class Object016a7be0 : public Component00503fb0 /* derived name */
 {
   public:
     Object016a7be0(const Name &name); /* FUN_0029b9c0 */
     virtual ~Object016a7be0();
 
+    Name assetName; /* +0x34: "assetName" */
+
   private:
-    u8 unknown24[0x10];
-    Name name34; /* +0x34 */
     Name name38; /* +0x38 */
     Name name3c; /* +0x3c */
     u8 unknown40[0x30];
@@ -135,9 +138,22 @@ class Object016a7be0 : public Object016b9108 /* derived name */
     u8 unknown200[0x8];
     Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
     Array01343a80<Entry016a7be0_220 *> entries220;            /* +0x220 */
-    Ref00503fb0<Object016b9108> reference238;                 /* +0x238 */
-    Object0134a810 member240;                                 /* +0x240 */
+
+  public:
+    /* +0x238: "Ai2SurfaceAbstractExt", a reference to another surface,
+     * whose first track and length FUN_00307100 reads */
+    Ref00503fb0<Object016a7be0> Ai2SurfaceAbstractExt;
+
+  private:
+    Object0134a810 member240; /* +0x240 */
     u8 unknown2d0[0xe0];
 };
+
+static_assert(sizeof(Object016a7be0) == 0x3b0 &&
+                  __builtin_offsetof(Object016a7be0, assetName) == 0x34 &&
+                  __builtin_offsetof(Object016a7be0, levels1c0) == 0x1c0 &&
+                  __builtin_offsetof(Object016a7be0, length1f0) == 0x1f0 &&
+                  __builtin_offsetof(Object016a7be0, Ai2SurfaceAbstractExt) == 0x238,
+              "Ai2SurfaceAbstractExt's registered layout");
 
 #endif

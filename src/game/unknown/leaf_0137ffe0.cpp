@@ -13,7 +13,11 @@ class Object016ccf60 : public Class137ba70 /* derived name */
     virtual ~Object016ccf60();
 
   private:
-    Ref00503fb0<Object016b9108> unknown40[5]; /* +0x40 */
+    Ref00503fb0<Object016b9108> unknown40; /* +0x40 */
+    Ref00503fb0<Object016b9108> unknown48; /* +0x48 */
+    Ref00503fb0<Object016b9108> unknown50; /* +0x50 */
+    Ref00503fb0<Object016b9108> unknown58; /* +0x58 */
+    Ref00503fb0<Object016b9108> unknown60; /* +0x60 */
 };
 
 /* derived name: FUN_01380010, the base-object destructor (D2): the body is
