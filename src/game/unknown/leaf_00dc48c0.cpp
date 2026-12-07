@@ -8,7 +8,7 @@
  * (10: its upvalues from the last, its name and its environment) and a
  * structure (12, FUN_00dc5930); the step suspended when its work runs out
  * or the levels run deep. derived name */
-void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *parent, size_t depth)
+void FUN_00dc48c0(HksCollector *marker, HksObject value, HksMarkFrame *parent, size_t depth)
 {
     switch (value.type & 0xf) {
     case 4: {
@@ -19,8 +19,8 @@ void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *parent, size
         markOf(string) = flags | 1;
         if (flags & 1)
             break;
-        const int remaining = marker->remaining - marker->markObject;
-        if (remaining < marker->limit)
+        const int remaining = marker->remaining - marker->weights.markObject;
+        if (remaining < marker->floor)
             FUN_00dc2de0(marker, parent);
         else
             marker->remaining = remaining;
@@ -38,10 +38,10 @@ void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *parent, size
         frame.type = 7;
         frame.object = userdata;
         markOf(userdata) |= 1;
-        marker->remaining -= marker->markObject;
+        marker->remaining -= marker->weights.markObject;
         if (userdata->environment)
             FUN_00dc4d60(marker, static_cast<HksTable *>(userdata->environment), &frame, depth - 1);
-        if (marker->remaining < marker->limit)
+        if (marker->remaining < marker->floor)
             FUN_00dc2de0(marker, &frame);
         if (depth >= 301)
             FUN_00dc2de0(marker, &frame);
@@ -61,8 +61,8 @@ void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *parent, size
         frame.object = closure;
         frame.state = -2;
         markOf(closure) |= 1;
-        const int remaining = marker->remaining - marker->markObject;
-        if (remaining < marker->limit)
+        const int remaining = marker->remaining - marker->weights.markObject;
+        if (remaining < marker->floor)
             FUN_00dc2de0(marker, &frame);
         else
             marker->remaining = remaining;
@@ -84,8 +84,8 @@ void FUN_00dc48c0(HksMarker *marker, HksObject value, HksMarkFrame *parent, size
         frame.object = structure;
         frame.state = 0;
         markOf(structure) |= 1;
-        const int remaining = marker->remaining - marker->markObject;
-        if (remaining < marker->limit)
+        const int remaining = marker->remaining - marker->weights.markObject;
+        if (remaining < marker->floor)
             FUN_00dc2de0(marker, &frame);
         else
             marker->remaining = remaining;

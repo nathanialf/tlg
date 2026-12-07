@@ -1,8 +1,7 @@
 /* src/include/tlg_hks_gc.h: the script VM's collector as its finalizers
  * and its API read it (leaf_00dc6590.cpp, vm-core.cpp's hksi_lua_gc): a
- * thread's state as the finalizers' context swap reads it, the collector's
- * part of the global state from +0x58, and its thread for finalizers made
- * when first needed. */
+ * thread's state as the finalizers' context swap reads it, and the
+ * collector's thread for finalizers, made when first needed. */
 #ifndef TLG_HKS_GC_H
 #define TLG_HKS_GC_H
 
@@ -46,34 +45,6 @@ struct HksThread00dc6590 { /* derived name */
     HksString *name; /* +0xa8 */
 };
 
-/* derived names: an object of the collector's list at +0xd0, linked at
- * +0xb8 */
-struct HksListed00dc6590 { /* derived name */
-    u8 unknown0[0xb8];
-    HksListed00dc6590 *next; /* +0xb8 */
-};
-
-/* derived names: the collector (the global state from +0x58, tlg_hks.h's
- * HksCollector): the error's jump at +0x40, the thread it calls on
- * (+0x48) and the one it runs the finalizers on (+0x50), made when first
- * needed, set while every userdata is finalized (+0xb8), a list's head,
- * tail and pending part at +0xd0 to +0xe0, and the next userdata to
- * finalize at +0x148 */
-struct GarbageCollector00dc6590 { /* derived name */
-    u8 unknown0[0x40];
-    jmp_buf *errorJump;   /* +0x40 */
-    lua_State *state;     /* +0x48 */
-    lua_State *finalizer; /* +0x50 */
-    u8 unknown58[0x60];
-    int finalizing; /* +0xb8 */
-    u8 unknownbc[0x14];
-    HksListed00dc6590 *head;    /* +0xd0 */
-    HksListed00dc6590 *tail;    /* +0xd8 */
-    HksListed00dc6590 *pending; /* +0xe0 */
-    u8 unknowne8[0x60];
-    HksUserdata *pendingUserdata; /* +0x148 */
-};
-
 class GarbageCollector
 {
   public:
@@ -108,7 +79,7 @@ static inline void hksi_hks_pushnamedcclosure(lua_State *s, int (*function)(lua_
  * needed (FUN_00dc6590, and hksi_lua_gc's restart): a new thread of the
  * collector's state, named, with the finalizers' wrapper pushed on it, and
  * popped from the state it was made on */
-static inline void makeFinalizerThread(GarbageCollector00dc6590 *collector)
+static inline void makeFinalizerThread(HksCollector *collector)
 {
     if (!collector->finalizer) {
         collector->finalizer = FUN_00dc6a30(collector->state);

@@ -88,9 +88,8 @@ class Object016abd48 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> reference2c0; /* +0x2c0 */
     u8 unknown2c8[0x28];
     Table01343090 table2f0; /* +0x2f0 */
-    u8 unknown708[0x8];
-    Name name710; /* +0x710 */
-    Name name714; /* +0x714 */
+    Name name710;           /* +0x710 */
+    Name name714;           /* +0x714 */
     u8 unknown718[0x20];
     Record0135e8c0 record738; /* +0x738 */
     u8 unknown7c0[0x8];

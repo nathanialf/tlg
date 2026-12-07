@@ -16,5 +16,5 @@
 // this build inlines the function states' member stacks; the deleting destructor FUN_00da4530 is equal
 Object016bb0c0::~Object016bb0c0()
 {
-    state->global->unknown150 = saved;
+    state->global->collector.unknownf8 = saved;
 }

@@ -59,8 +59,8 @@ void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, Object016b85e0 *node);
  * (config/vtables.derived.base.txt, stored by FUN_00b766d0 FUN_00b76da0
  * FUN_00b76ec0), derived from Object01343880: slots 5, 7 and 8 override
  * the base's (FUN_00b76fd0, FUN_00b77320, FUN_00b77340), slots 9 to 12 are
- * its own (FUN_00b77040, FUN_00b77050, FUN_00b77080, FUN_00b772a0; declared,
- * their bodies are not members yet). 0x70 bytes (`mov edi,
+ * its own (FUN_00b77040, FUN_00b77050, FUN_00b77080, FUN_00b772a0; the
+ * last two written in leaf_00b772a0.cpp). 0x70 bytes (`mov edi,
  * 0x70` before operator new in the creator). Its own fields are traced
  * where its creator FUN_00b766d0 sets them and its destructor FUN_00b76da0
  * tears them down. */
@@ -83,9 +83,10 @@ class Object016b6c20 : public Object01343880 /* derived name */
     virtual void slot8();
     virtual void slot9();  /* derived name; FUN_00b77040, not traced */
     virtual void slot10(); /* derived name; FUN_00b77050, not traced */
-    /* slot 11, FUN_00b77080: returns whether the component held at +0x60
-     * has its ints at +0x58 and +0xb0 and the node is there (`mov eax,
-     * r12d`, 0 or 1); not traced */
+    /* slot 11, FUN_00b77080 (leaf_00b772a0.cpp): whether the component
+     * held at +0x60 has its ints at +0x58 and +0xb0 (`mov eax, r12d`, 0 or
+     * 1), the node's parents' components told as Object016b6c98's slot 11
+     * tells them */
     virtual int slot11(); /* derived name */
     /* slot 12, FUN_00b772a0: the component FUN_009f5540 finds in the node
      * into +0x60, then, when it holds its ints at +0x58 and +0xb0, the two

@@ -10,7 +10,7 @@
 /* hksGcWeightMembers (the name from the assertion's text): the weights as
  * members, in their order (D_151f030, also read by FUN_00dea130 as the
  * members' offsets) */
-extern int HksGlobal::HksGcWeights::*const D_151f030[12];
+extern int HksCollector::HksGcWeights::*const D_151f030[12];
 
 /* How many weights the table holds (12), defined with the table's other
  * users (leaf_00dea130.cpp). derived name. */
@@ -27,7 +27,7 @@ extern const int hksGcWeightCount;
  * defined in another unit, so it is a load when this unit is optimised and unrolled, and
  * becomes 12 only at the link, which unrolls nothing; the assertion's exit keeps the link's
  * IndVarSimplify from rewriting the test to `jne` (cookbook 13540). */
-int HksGlobal::HksGcWeights::calculateScale() const
+int HksCollector::HksGcWeights::calculateScale() const
 {
     for (int i = 0; i < hksGcWeightCount; ++i) {
         if (!(this->*D_151f030[i] >= 0)) {

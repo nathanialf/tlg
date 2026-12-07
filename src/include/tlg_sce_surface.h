@@ -90,19 +90,50 @@ struct Object001ab450 { /* derived name: FUN_001ab470's stores */
     u64 size;  /* +0x50: the measure's size, its low word */
 };
 
+/* derived names: the second object's fields as FUN_001ac870 stores them and
+ * FUN_001accb0 reads them. Its surface is cut into blocks of 8 by 8 tiles;
+ * a byte offset is spread over memory as: the low interleave bits, then a
+ * channel number (FUN_001accb0's choice by +0x10 from bits of x and y),
+ * then a group number (by +0x40, from bits of x and y past +0x38 and +0x3c),
+ * then the rest of the offset. */
 struct Object001ac870 { /* derived name */
-    u8 unknown0[0x18];
-    u32 width;  /* +0x18 */
-    u32 height; /* +0x1c */
-    u32 depth;  /* +0x20 */
-    u32 bits;   /* +0x24: the block's */
-    u8 unknown28[0xc];
-    u32 fragments; /* +0x34: the block's */
-    u8 unknown38[0x18];
-    u64 unknown50; /* +0x50 */
-    u64 size;      /* +0x58 */
-    u8 unknown60[0x30];
+    u32 unknown0;       /* +0x0: the block's +0x4 */
+    u32 tileMode;       /* +0x4: derived name */
+    u32 layout; /* +0x8: derived name: the measure's +0x18; picks +0x64 (FUN_001ac870) and the rotations by slice (FUN_001accb0) */
+    u32 kind;   /* +0xc: derived name: the tile mode's kind (FUN_001a7060) */
+    u32 channelMode; /* +0x10: derived name: FUN_001a72a0's or FUN_001a70c0's field of the tile mode; FUN_001accb0 switches on 10, 12 and 18 */
+    u32 slice;       /* +0x14: derived name: the block's +0x20 */
+    u32 width;       /* +0x18: derived name */
+    u32 height;      /* +0x1c: derived name */
+    u32 depth;       /* +0x20: derived name */
+    u32 bits;        /* +0x24: derived name: the block's */
+    u32 pitch;       /* +0x28: derived name: the measure's */
+    u32 height2c;    /* +0x2c: derived name: the measure's */
+    u32 unknown30;   /* +0x30: the measure's +0x8 */
+    u32 fragments;   /* +0x34: derived name: the block's */
+    u32 groupWidth;  /* +0x38: derived name: 1 << FUN_001a7360's or FUN_001a71f0's first output */
+    u32 groupHeight; /* +0x3c: derived name: 1 << the second */
+    u32 groups; /* +0x40: derived name: 2 << the fourth; the count FUN_001accb0 switches on (2, 4, 8, 16) */
+    u32 aspect;     /* +0x44: derived name: 1 << the third; widens +0x68 and narrows +0x6c */
+    u32 splitBytes; /* +0x48: derived name: 256 to 1024; a larger tile of one slice is cut across slices (FUN_001accb0) */
+    u32 unknown4c;
+    u64 bytes;      /* +0x50: derived name: the elements' bytes packed */
+    u64 size;       /* +0x58: derived name: the measure's size */
+    u32 channels;   /* +0x60: derived name: FUN_001a6f50 of +0x10 */
+    u32 thickness;  /* +0x64: derived name: the slices in a tile by +0x8 (1, 4 or 8) */
+    u32 blockWidth; /* +0x68: derived name: +0x38 * +0x60 * +0x44 * 8; the pitch a multiple of it */
+    u32 blockHeight; /* +0x6c: derived name: +0x3c * +0x40 * 8 / +0x44; +0x2c a multiple of it */
+    u32 interleaveBytes; /* +0x70: derived name: 256 */
+    u32 interleaveShift; /* +0x74: derived name: its log2 */
+    u32 interleaveMask;  /* +0x78: derived name: the offset's bits below it */
+    u32 channelShift;    /* +0x7c: derived name: log2 of +0x60 */
+    u32 groupShift;      /* +0x80: derived name: log2 of +0x40 */
+    u32 channelMask;     /* +0x84: derived name: (+0x60 - 1) << +0x74 */
+    u32 groupOffset;     /* +0x88: derived name: the block's +0x2d, added to the group's rotation */
+    u32 channelOffset;   /* +0x8c: derived name: 0, added to the channel's rotation */
 };
+
+static_assert(sizeof(Object001ac870) == 0x90, "Object001ac870 is 0x90 bytes");
 
 int FUN_001ab470(Object001ab450 *self, const SurfaceParams001aebe0 *params);  /* derived name */
 int FUN_001ac870(Object001ac870 *self, const SurfaceParams001aebe0 *params);  /* derived name */
@@ -116,10 +147,9 @@ int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
                  u32 fragment); /* derived name */
 
 /* derived names: the index of an element inside its 8 by 8 tile from its
- * coordinates, the bits of an element, the micro tile mode and the array mode
- * (leaf_001ab7e0.cpp) */
-u32 FUN_001ab7e0(u32 x, u32 y, u32 z, u32 bits, u32 microTileMode,
-                 u32 arrayMode); /* derived name */
+ * coordinates, the bits of an element, the tile mode's kind and the
+ * measure's +0x18 (leaf_001aaaf0.cpp) */
+u32 FUN_001ab7e0(u32 x, u32 y, u32 z, u32 bits, u32 kind, u32 layout); /* derived name */
 
 /* derived names: the part of a surface a copy covers, in elements (or
  * blocks), its ends past the last (FUN_001aace0 refuses an end below its

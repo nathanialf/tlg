@@ -4,7 +4,9 @@
 /* derived names: FUN_001a3e00 with a null first argument and its own six after
  * it, its result returned (the sixth goes on the stack). No direct caller or
  * pointer to it is found. The types are not traced. */
-int FUN_001a3e00(void *context, void *a, u32 b, u32 c, u32 d, u32 e, u32 f); /* derived name */
+int FUN_001a3e00(
+    int first, void *a, u32 b, u32 c, u32 d, u32 e,
+    u32 f); /* derived name: the first a 32-bit int (FUN_001a3e00 stores edi as a dword; FUN_001a4130 passes its own int in it) */
 
 int FUN_001a4100(void *a, u32 b, u32 c, u32 d, u32 e, u32 f) /* derived name */
 {

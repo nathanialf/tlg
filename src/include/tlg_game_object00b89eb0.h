@@ -14,20 +14,33 @@
 #include "tlg_game_object016baa48.h"
 
 class JsDeviceContext;
+class JsUnknown;
 class Object00b89eb0;
 struct Target013007d0;
 
 /* derived names: the renderer (the object at 0x5835fb0), as far as the
  * set's users read it: its device context at +0x2d8 (handed to
  * FUN_00b8a310 by the makers below) and two compute shaders at +0x1428
- * (FUN_00bd7a00) and +0x1438 (FUN_00bd7b40) */
+ * (FUN_00bd7a00) and +0x1438 (FUN_00bd7b40); the two references, the two
+ * states and the blend states FUN_00bc4740 sets on a context (the states and
+ * the first blend state as FUN_00bb4080 sets them) */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2d8];
     JsDeviceContext *context; /* +0x2d8 */
-    u8 unknown2e0[0x1428 - 0x2e0];
+    u8 unknown2e0[0x838 - 0x2e0];
+    JsUnknown *target838; /* +0x838 */
+    u8 unknown840[0xe48 - 0x840];
+    JsUnknown *targete48; /* +0xe48 */
+    u8 unknowne50[0x1428 - 0xe50];
     Target013007d0 *shader1428; /* +0x1428 */
     u8 unknown1430[0x8];
     Target013007d0 *shader1438; /* +0x1438 */
+    u8 unknown1440[0x3bc8 - 0x1440];
+    void *state3bc8; /* +0x3bc8 */
+    u8 unknown3bd0[0x3bf0 - 0x3bd0];
+    void *state3bf0; /* +0x3bf0 */
+    u8 unknown3bf8[0x3c78 - 0x3bf8];
+    JsUnknown *blendStates[24]; /* +0x3c78 */
 };
 
 extern Object05835fb0 *D_5835fb0;

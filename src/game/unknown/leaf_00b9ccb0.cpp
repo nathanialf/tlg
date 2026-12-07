@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_environment00b9ccb0.h"
 #include "tlg_game_node.h"
 
 /* derived names: one of the renderer's five environment slots (0x60 bytes
@@ -42,20 +43,6 @@ struct Object05938c40 { /* derived name */
 };
 
 extern Object05938c40 *D_5938c40;
-
-/* derived names: the default environment, found by its name: the flags at
- * +0x2ec of what it holds at +0x2b0 */
-struct Settings00b9ccb0 { /* derived name */
-    u8 unknown0[0x2ec];
-    u32 flags; /* +0x2ec */
-};
-
-struct Environment00b9ccb0 : Object016b9108 { /* derived name */
-    u8 unknown24[0x2b0 - 0x24];
-    Settings00b9ccb0 *settings; /* +0x2b0 */
-};
-
-extern const Type00503fb0 *D_59391e8; /* derived name: the environment's type */
 
 void FUN_00dfca70(Info00b9ccb0 *slot, int width, int height, unsigned flags); /* derived name */
 

@@ -33,7 +33,7 @@ static inline bool isConstant(u32 rk)
  * predecessor (past any opcode 76) leaves its result where the instruction
  * reads it, is given the entry's fused form when the operands agree (its A
  * or its B the predecessor's A) */
-// NONMATCHING: 1173 bytes as the base, 12/314 single-unit (round 1399E, 2 compiles, written only): every
+// NONMATCHING: 1173 bytes as the base, 12/314 single-unit and in a mini (round 1399E, 2 compiles, written only; 1431E): every
 // pass, block and constant is the base's. Left: the count's test (n > 0) is threaded once at the entry in
 // the base, the n <= 0 path an allocation straight into the free; here the marks' clearing and loops test
 // it again after the allocation; the second pass walks the code by index (`[r15 + r14*4]`, the jump's

@@ -27,8 +27,8 @@ int FUN_00dc6470(HksCollector *collector, lua_State *s, HksUserdata *userdata) /
             top[1].value.pointer = userdata;
             s->top = top + 2;
             FUN_00d95e60(s, 1, 0);
-            return collector->finalizeUserdataGcMM;
+            return collector->weights.finalizeUserdataGcMM;
         }
     }
-    return collector->finalizeUserdataNoMM;
+    return collector->weights.finalizeUserdataNoMM;
 }

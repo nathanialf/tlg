@@ -10,32 +10,32 @@ void Object016bd3b0::releaseResources()
     shared30.reset();
     shared60.reset();
     for (int i = 0; i < 16; ++i) {
-        Entry016bd3b0 &entry = entries[i];
-        releaseAndClear(entry.shared8);
-        releaseAndClear(entry.shared10);
-        releaseAndClear(entry.shared18);
+        Target00df1e80 &target = targets[i];
+        releaseAndClear(target.texture);
+        releaseAndClear(target.view);
+        releaseAndClear(target.access);
     }
     for (int i = 0; i < 5; ++i) {
         Set016bd3b0 &set = sets[i];
-        releaseAndClear(set.counted);
-        releaseAndClear(set.shared8);
-        releaseAndClear(set.shared10);
-        releaseAndClear(set.shared18);
-        releaseAndClear(set.shared20);
-        releaseAndClear(set.shared28);
-        releaseAndClear(set.shared30);
-        releaseAndClear(set.shared38);
-        releaseAndClear(set.shared40);
-        releaseAndClear(set.shared48);
-        releaseAndClear(set.shared50);
-        releaseAndClear(set.shared58);
-        releaseAndClear(set.shared60);
-        releaseAndClear(set.shared68);
-        releaseAndClear(set.shared70);
-        releaseAndClear(set.shared78);
-        releaseAndClear(set.shared80);
+        releaseAndClear(set.texture);
+        releaseAndClear(set.access8);
+        releaseAndClear(set.access10);
+        releaseAndClear(set.access18);
+        releaseAndClear(set.access20);
+        releaseAndClear(set.access28);
+        releaseAndClear(set.access30);
+        releaseAndClear(set.access38);
+        releaseAndClear(set.access40);
+        releaseAndClear(set.access48);
+        releaseAndClear(set.access50);
+        releaseAndClear(set.access58);
+        releaseAndClear(set.access60);
+        releaseAndClear(set.access68);
+        releaseAndClear(set.access70);
+        releaseAndClear(set.access78);
+        releaseAndClear(set.access80);
     }
-    releaseAndClear(shared600);
+    releaseAndClear(readback);
     releaseAndClear(shared618);
     releaseAndClear(shared608);
     releaseAndClear(shared610);

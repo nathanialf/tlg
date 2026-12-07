@@ -41,7 +41,7 @@ HksUpvalue *FUN_00dce980(Source00dce910 *source, HksClosure *closure, int index,
         upvalue->body.closed.type = 0;
         upvalue->body.value = &upvalue->body.closed;
         upvalue->body.next = 0;
-        if (source->state->global->gcState == 1)
+        if (source->state->global->collector.gcState == 1)
             upvalue->marked |= 1;
         HksUpvalue *result = reinterpret_cast<HksUpvalue *>(upvalue);
         if (closure)

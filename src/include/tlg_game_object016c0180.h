@@ -9,6 +9,7 @@
 
 class Base016b4560;     /* tlg_game_base016b4560.h */
 struct Context016b4560; /* tlg_game_base016b4560.h */
+struct Record00fc6b30;  /* leaf_00fc6b30.cpp */
 
 /* derived names: the class whose vtable is at 0x16c0180
  * (config/vtables.derived.base.txt, stored by FUN_00fbde90 FUN_00fbe380),
@@ -55,6 +56,10 @@ class Object016c0180 : public Object00c1b7f0, public Object013cd320 /* derived n
      * 0xfc59f5, also on an object it found); not traced */
     void FUN_00fbecb0(Context016b4560 *context); /* derived name */
 
+    /* FUN_00fc6b30 (leaf_00fc6b30.cpp): 21 weights of the record from one
+     * of the four float arrays from +0x2a0, scaled */
+    void FUN_00fc6b30(Record00fc6b30 *record, int kind, float scale); /* derived name */
+
   private:
     void *unknown1f0; /* +0x1f0: null from the constructor; not traced */
     void *unknown1f8; /* +0x1f8: null from the constructor; not traced */
@@ -71,14 +76,14 @@ class Object016c0180 : public Object00c1b7f0, public Object013cd320 /* derived n
         array270; /* +0x270: an array emptied and its block let go while the object is active; the element is not traced */
     Array01343a80<int>
         array288; /* +0x288: an array emptied and its block let go while the object is active; the element is not traced */
-    Array01343a80<int>
-        array2a0; /* +0x2a0: an array emptied and its block let go while the object is active; the element is not traced */
-    Array01343a80<int>
-        array2b8; /* +0x2b8: an array emptied and its block let go while the object is active; the element is not traced */
-    Array01343a80<int>
-        array2d0; /* +0x2d0: an array emptied and its block let go while the object is active; the element is not traced */
-    Array01343a80<int>
-        array2e8; /* +0x2e8: an array emptied and its block let go while the object is active; the element is not traced */
+    Array01343a80<float>
+        array2a0; /* +0x2a0: an array of floats emptied and its block let go while the object is active; FUN_00fc6b30 scales 21 of them */
+    Array01343a80<float>
+        array2b8; /* +0x2b8: an array of floats emptied and its block let go while the object is active; FUN_00fc6b30 scales 21 of them */
+    Array01343a80<float>
+        array2d0; /* +0x2d0: an array of floats emptied and its block let go while the object is active; FUN_00fc6b30 scales 21 of them */
+    Array01343a80<float>
+        array2e8; /* +0x2e8: an array of floats emptied and its block let go while the object is active; FUN_00fc6b30 scales 21 of them */
 };
 
 #endif

@@ -12,8 +12,8 @@ void FUN_00dbb1c0(HksTable *table, lua_State *s, int first, int last, const HksO
         if (table->arraySize < size) {
             FUN_00dbd7a0(table, s, size, table->mask + 1);
             HksGlobal *global = s->global;
-            if (global->gcState == 1 && (table->flags & 1))
-                FUN_00dc6280(global->gray, table);
+            if (global->collector.gcState == 1 && (table->flags & 1))
+                FUN_00dc6280(&global->collector, table);
         }
     }
     u32 index = first - 1;

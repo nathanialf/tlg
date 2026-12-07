@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -28,10 +29,8 @@ struct ArgumentReader00c8c290 { /* derived name */
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00c59ef0(Node00c59ef0 *node);                                      /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node);                                    /* derived name */
 
 /* derived name: the object the frame's first argument holds, read through
  * FUN_00c8c290 (as leaf_0046fb90.cpp's) */
@@ -49,7 +48,7 @@ int FUN_00e6d420(lua_State *state) /* derived name */
         Object016b9108 *object = objectArgument(state);
         if (object && object->isKindOf(D_5939080)) {
             D_5938c40->world->lockRead();
-            FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(object));
+            FUN_00c59ef0(static_cast<Object016b85e0 *>(object));
             D_5938c40->world->unlockRead();
         }
     }

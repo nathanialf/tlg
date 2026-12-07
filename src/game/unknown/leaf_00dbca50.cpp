@@ -7,7 +7,7 @@
  * table is marked (a fixed string, its length's top bit set, left alone) */
 static inline void markKey(lua_State *s, Table00dbca50 *table, HksString *key)
 {
-    if (s->global->gcState == 1 && (table->flags & 1) &&
+    if (s->global->collector.gcState == 1 && (table->flags & 1) &&
         static_cast<s64>(key->lengthAndFlags) >= 0) {
         HksGcObject *object = reinterpret_cast<HksGcObject *>(key);
         if (!(object->flags & 1))
@@ -81,7 +81,7 @@ static inline void setValue(HksObject *to, const HksObject from)
  * and its register stepped; else in a new node, the key marked; else in
  * the array slot the new key's index names. No barrier for the value (its
  * callers make it). derived name */
-// NONMATCHING: 699 bytes for 699, 181/183 single-unit (round 1384E, 4 compiles): every block is the base's
+// NONMATCHING: 699 bytes for 699, 181/183 single-unit and in a mini (round 1384E, 4 compiles; 1431E): every block is the base's
 // but the register step's last `or`: the base keeps the result in the masked half's register (`or ecx, eax;
 // mov [r12+0x18], ecx`), this build in the shifted bit's (`or eax, ecx`). The or's operands written in the
 // other order (measured) moves the schedule elsewhere (163/183). Next: the two-address pass's commute choice

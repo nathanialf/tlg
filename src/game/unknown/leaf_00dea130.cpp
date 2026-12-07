@@ -3,7 +3,7 @@
 
 /* derived names: the weights' names, a null last (the table setgcweights
  * checks its option against, FUN_00de9ef0), and each weight's offset in
- * HksGlobal::HksGcWeights, in the same order */
+ * HksCollector::HksGcWeights, in the same order */
 extern const char *const D_16bba30[13];
 extern const size_t D_151f030[12];
 
@@ -18,7 +18,7 @@ extern const int hksGcWeightCount = 12;
 int FUN_00dea130(lua_State *state)
 {
     FUN_00d91880(state, 0, 12);
-    const HksGlobal::HksGcWeights weights = state->global->gcWeights;
+    const HksCollector::HksGcWeights weights = state->global->collector.weights;
     for (int i = 0; i < 12; ++i) {
         const char *name = D_16bba30[i];
         FUN_013aacc0(state, name, strlen(name));

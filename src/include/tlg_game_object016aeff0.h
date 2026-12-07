@@ -8,6 +8,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
+#include "tlg_game_environment00b9ccb0.h"
 
 class Object016bdb18; /* tlg_game_object016bdb18.h */
 
@@ -30,18 +31,42 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     offer(Object016b85e0 *
               node); /* derived name: 1 when the node was taken (`test eax, eax` after each call) */
 
-  private:
     /* called first by the destructor with the object (0x849637); see
      * leaf_00849a60.cpp */
     void FUN_00849a60(); /* derived name */
 
-    Object0134f620 refs98;              /* +0x98 */
-    Ref00503fb0<Object016b9108> heldb0; /* +0xb0 */
-    Ref00503fb0<Object016b9108> heldb8; /* +0xb8 */
-    Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
-    Ref00503fb0<Object016b9108> heldc8; /* +0xc8 */
-    Ref00503fb0<Object016b9108> heldd0; /* +0xd0 */
-    Ref00503fb0<Object016b85e0> heldd8; /* +0xd8: a scene node (FUN_00849e00) */
+    /* every setting of the environment copied into the block of the object
+     * at +0xd0, in the block's order, the settings read once and the object
+     * read again for each (FUN_00849160 from 0x849497, and three times in
+     * FUN_0084a0a0 from 0x84a3d6) */
+    void copySettings(const Environment00b9ccb0 *environment) /* derived name */
+    {
+        const Settings00b9ccb0 *settings = environment->settings;
+        heldd0.get()->parameters->unknown24 = settings->unknown50;
+        heldd0.get()->parameters->unknown28 = settings->unknown54;
+        heldd0.get()->parameters->unknown30 = settings->unknown90;
+        heldd0.get()->parameters->unknown40 = settings->unknownf4;
+        heldd0.get()->parameters->unknown44 = settings->unknownf8;
+        heldd0.get()->parameters->unknown48 = settings->unknown268;
+        heldd0.get()->parameters->unknown50 = settings->unknown1a0;
+        heldd0.get()->parameters->unknown60 = settings->unknown1e0;
+        heldd0.get()->parameters->unknown70 = settings->unknown150;
+        heldd0.get()->parameters->unknown80 = settings->unknown160;
+        heldd0.get()->parameters->unknown90 = settings->unknown170;
+        heldd0.get()->parameters->unknown98 = settings->unknown178;
+        heldd0.get()->parameters->unknowna0 = settings->unknown180;
+        heldd0.get()->parameters->unknowna8 = settings->unknown188;
+        heldd0.get()->parameters->unknownac = settings->unknown18c;
+        heldd0.get()->parameters->unknownb0 = settings->unknown190;
+    }
+
+    Object0134f620 refs98;                   /* +0x98 */
+    Ref00503fb0<Environment00b9ccb0> heldb0; /* +0xb0: an environment (FUN_00849160) */
+    Ref00503fb0<Object016b9108> heldb8;      /* +0xb8 */
+    Ref00503fb0<Environment00b9ccb0> heldc0; /* +0xc0: an environment (FUN_00849160) */
+    Ref00503fb0<Holder00849160> heldc8;      /* +0xc8 */
+    Ref00503fb0<Holder00849160> heldd0;      /* +0xd0 */
+    Ref00503fb0<Object016b85e0> heldd8;      /* +0xd8: a scene node (FUN_00849e00) */
     Object016bdb18 *linkede0; /* +0xe0: its links taken out, then cleared, by FUN_00849a60 */
     void *unknowne8;          /* +0xe8: cleared by FUN_00849a60; not traced */
     float unknownf0;          /* +0xf0: 30 from the creator; not traced */

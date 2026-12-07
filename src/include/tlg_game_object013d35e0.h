@@ -12,57 +12,9 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object016d3b98.h"
-
-/* derived names: an entry of the table below: a singly linked list from
- * each of its 0x80 buckets (`mov rbx, [rbx+0x18]` the next one); the
- * pointers at +0x0 and +0x10 are handed to FUN_002049f0 (`mov rdx, [rbx];
- * mov rcx, [rbx+0x10]; mov edi, 2; xor esi, esi`, 0x1478610). The rest is
- * not traced. */
-struct Entry01343090 { /* derived name */
-    void *unknown0;    /* +0x0 */
-    u8 unknown8[0x8];
-    void *unknown10;     /* +0x10 */
-    Entry01343090 *next; /* +0x18 */
-};
+#include "tlg_game_table01343090.h"
 
 void FUN_002049f0(int kind, bool flag, void *first, void *second); /* derived name; not traced */
-
-/* derived names: a block of the chain at +0x410 of the table below, the next
- * one at +0x1008 (as Chunk01350030) */
-struct Chunk01343090 { /* derived name */
-    u8 unknown0[0x1008];
-    Chunk01343090 *next; /* +0x1008 */
-};
-
-/* derived names: the table at +0x108 of the object below: a lock word at
- * +0x0 and 0x80 buckets from +0x8 (FUN_01343090 tests the count at +0x408
- * and takes the lock with `lock cmpxchg [rdi], r15d`), and a chain of
- * blocks at +0x410. Its destructor empties it again and releases the
- * blocks first to last through FUN_00ebf3f0, the head stored after each,
- * as Object016cabc8's does (0x20438f, inlined in the pool's destructor:
- * the release's own null test kept, the release a call at the unit stage). */
-class Table01343090 /* derived name */
-{
-  public:
-    ~Table01343090()
-    {
-        FUN_01343090();
-        while (chunks) {
-            Chunk01343090 *next = chunks->next;
-            FUN_00ebf3f0(chunks);
-            chunks = next;
-        }
-    }
-
-    void FUN_01343090(); /* derived name: not traced */
-
-    int lock; /* +0x0 */
-    u8 unknown4[0x4];
-    Entry01343090 *buckets[0x80]; /* +0x8 */
-    unsigned count;               /* +0x408 */
-    u8 unknown40c[0x4];
-    Chunk01343090 *chunks; /* +0x410 */
-};
 
 /* derived names: the class whose vtable is at 0x16b83f0
  * (config/vtables.derived.base.txt), derived from Object016ba190: its

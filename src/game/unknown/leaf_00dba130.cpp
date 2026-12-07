@@ -15,8 +15,8 @@ int FUN_00dba130(HksTable *table, lua_State *s)
     if (table->arraySize < 4) {
         FUN_00dbd7a0(table, s, 4, table->mask + 1);
         HksGlobal *global = s->global;
-        if (global->gcState == 1 && (table->flags & 1))
-            FUN_00dc6280(global->gray, table);
+        if (global->collector.gcState == 1 && (table->flags & 1))
+            FUN_00dc6280(&global->collector, table);
     }
     HksObject *array = table->array;
     if (!(array[0].value.pointer == &D_598c450 || (array[0].type & 0xf) == 4)) {

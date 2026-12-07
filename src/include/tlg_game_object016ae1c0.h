@@ -35,6 +35,12 @@ class Entry016ae1c0 : public Object016b9108 /* derived name */
  * as FUN_008043f0 writes it (leaf_008043f0.cpp) */
 struct Component008043f0; /* derived name */
 
+class Object016ae1c0;
+
+/* derived names: what the references of the array at +0x348 point to
+ * (leaf_008043f0.cpp) */
+struct Reference008043f0; /* derived name */
+
 /* derived names: an entry of 24 bytes of the table's list at +0x550,
  * found by its component */
 struct Entry008043f0 { /* derived name */
@@ -45,7 +51,8 @@ struct Entry008043f0 { /* derived name */
     }
 
     Component008043f0 *component; /* +0x0 */
-    u8 unknown8[0x10];
+    Object016ae1c0 *sequence;     /* +0x8: the sequence that put it there (FUN_00803ed0) */
+    Object016b9108 *reference;    /* +0x10: the reference it was put there for */
 };
 
 /* derived names: what the pointer at +0x260 points to (FUN_007fa080 stores
@@ -62,9 +69,11 @@ struct Table016ae1c0 { /* derived name */
     u32 flags2e94; /* +0x2e94 */
 };
 
-/* derived names: the objects the array at +0x298 holds: the counted
- * reference at +0x80, emptied by FUN_00804c70; the rest is not traced (held
- * as the root class's references too) */
+/* derived names: the objects the array at +0x298 holds: the two names at
+ * +0x2c and +0x30 (FUN_00804df0 gathers both), the links at +0x70
+ * (tlg_game_step00802be0.h), the counted reference at +0x80, emptied by
+ * FUN_00804c70; the rest is not traced (held as the root class's references
+ * too) */
 class Slot016ae1c0 : public Object016b9108 /* derived name */
 {
   public:
@@ -79,7 +88,12 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
      * in any case (FUN_007f1290, FUN_007f9b40; leaf_008043f0.cpp) */
     void FUN_007f4cd0(Table016ae1c0 *table); /* derived name */
 
-    u8 unknown24[0x5c];
+    u8 unknown24[0x8];
+    Name name2c; /* +0x2c */
+    Name name30; /* +0x30 */
+    u8 unknown34[0x3c];
+    Links00804df0 *links70; /* +0x70 */
+    u8 unknown78[0x8];
     AtomicRef0045c470<Object016b9108> unknown80; /* +0x80 */
     u8 unknown88[0x18];
     Slots0136efa0 slotsa0; /* +0xa0 */
@@ -136,6 +150,16 @@ class Object016ae1c0 : public Object016b85e0 /* derived name */
      * (FUN_007fa080 calls it) */
     void FUN_008043f0(int index); /* derived name */
 
+    /* the reference put at the end of the array at +0x348 in place of one
+     * with its slot's name, unless its bit 0 at +0x3c is set; first its
+     * slot's node's component gets the table's entry for it (FUN_007ff7e0
+     * calls it; leaf_008043f0.cpp) */
+    void FUN_00803ed0(Reference008043f0 *reference); /* derived name */
+
+    /* the fields are read and written by the handlers of the vtable at
+     * 0x16ae178 too (FUN_00804df0, FUN_00805320), which are handed the
+     * object */
+  public:
     u8 unknown238[0x10];
     Array01343a80<Ref00503fb0<Object016b9108>> references248; /* +0x248 */
     Table016ae1c0 *table260;                                  /* +0x260 */
@@ -172,8 +196,12 @@ class Object016ae1c0 : public Object016b85e0 /* derived name */
     Array01343a80<Name> names3d8; /* +0x3d8 */
     Array01343a80<Name> names3f0; /* +0x3f0 */
     int unknown408;               /* +0x408: 1 after FUN_007ff680 */
-    u8 unknown40c[0xc];
-    Name name418; /* +0x418 */
+    /* +0x40c: 1 when FUN_00804df0 empties a slot's or a cue's links, 0
+     * from FUN_00805320 */
+    int unknown40c;
+    u8 unknown410[0x4];
+    int unknown414; /* +0x414: 1 from FUN_00804df0 */
+    Name name418;   /* +0x418 */
     u8 unknown41c[0xc];
     Ref00503fb0<Object016b9108> held428; /* +0x428 */
     u8 unknown430[0x10];

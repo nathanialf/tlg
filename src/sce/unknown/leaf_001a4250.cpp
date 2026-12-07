@@ -2,7 +2,9 @@
 #include "tlg_types.h"
 
 /* derived names (leaf_001a4100.cpp) */
-int FUN_001a3e00(void *context, void *a, u32 b, u32 c, u32 d, u32 e, u32 f); /* derived name */
+int FUN_001a3e00(
+    int first, void *a, u32 b, u32 c, u32 d, u32 e,
+    u32 f); /* derived name: the first a 32-bit int (FUN_001a3e00 stores edi as a dword; FUN_001a4130 passes its own int in it) */
 
 /* derived names: the three values FUN_001a4250 hands FUN_001a3e00 for a
  * kind from 1 to 12, each through an out parameter with a status (0, or

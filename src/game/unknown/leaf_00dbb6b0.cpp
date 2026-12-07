@@ -27,7 +27,7 @@ static inline void reverse(HksObject *a, int n)
  * there), their count kept in the record, the base moved past them, and the
  * slot after the fixed parameters given the varargs' table (flag 4) or nil;
  * the missing parameters set to nil and the top set to the frame's end */
-// NONMATCHING: 862 bytes for 828, 10/232 single-unit (round 1399E, 2 compiles, written only): every block
+// NONMATCHING: 862 bytes for 828, 10/232 single-unit and in a mini (round 1399E, 2 compiles, written only; 1431E): every block
 // and the three reversals with their memory temporary (the stack guard) are the base's. Left: the base reads
 // the running record again for the varargs' count (callInfos[2] after the growth call) and counts the values
 // as end - to (its pre-growth registers: the offsets cancel), here ci, func and top stay live over the call;

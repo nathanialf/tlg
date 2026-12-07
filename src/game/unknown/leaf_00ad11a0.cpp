@@ -1231,9 +1231,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
-void FUN_00c59ef0(Node00c59ef0 *node); /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
 /* derived name: a point of the component (three floats of it summed with
  * the vector at 0x57d5240; not traced further) */
 void FUN_004553c0(Float4 *point, Component057d4a68 *component, int unknown);
@@ -1281,10 +1279,10 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                 Joint0148a5e0 *arm = jointNamed(component->skeleton, D_582c7b0);
                 if (hand && arm) {
                     D_5938c40->world->lockRead();
-                    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(hand));
+                    FUN_00c59ef0(hand);
                     D_5938c40->world->unlockRead();
                     D_5938c40->world->lockRead();
-                    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(arm));
+                    FUN_00c59ef0(arm);
                     D_5938c40->world->unlockRead();
                     if (Object004ba970 *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {

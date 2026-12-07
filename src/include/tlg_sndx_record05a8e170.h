@@ -8,6 +8,7 @@
 
 #include "tlg_game_memory.h"
 #include "tlg_sce_kernel.h"
+#include "tlg_sndx_speakers00f0cdd0.h"
 
 /* derived names: a mutex of the sound runtime in 16 bytes; destroying it
  * destroys the kernel's and zeroes the record */
@@ -74,6 +75,15 @@ struct Generator05a8e170 { /* derived name */
     u8 unknown4[0x1c];
 };
 
+/* derived names: an output of the record: its two speaker layouts, the one
+ * a pan at its front takes and the one at its back (FUN_00f0c470) */
+struct Output05a8e170 {     /* derived name */
+    Speakers00f0cdd0 front; /* +0x0 */
+    u8 unknowna4[0x14];
+    Speakers00f0cdd0 back; /* +0xb8 */
+    u8 unknown15c[0x14];
+};
+
 /* derived names: the 0x1858-byte record the pointer at 0x5a8e170 holds,
  * with three mutexes at +0x0, +0x18 and +0x28 */
 struct Record05a8e170 { /* derived name */
@@ -92,10 +102,13 @@ struct Record05a8e170 { /* derived name */
     Mutex05a8e170 lock28; /* +0x28: "sce_sndx_render" */
     Ring05a8e170 ring38;  /* +0x38 */
     Ring05a8e170 ring50;  /* +0x50 */
-    u8 unknown68[0x8];
+    u8 unknown68[0x4];
+    u32 currentOutput; /* +0x6c: the index into outputMap a pan of no output of its own takes */
     u32 unknown70;
-    u32 targetMode; /* +0x74: the setting "targetMode" */
-    u8 unknown78[0x1748];
+    u32 targetMode;             /* +0x74: the setting "targetMode" */
+    s32 outputMap[11];          /* +0x78: an output's index (FUN_00f0c470) */
+    Output05a8e170 outputs[16]; /* +0xa4 */
+    u8 unknown17a4[0x1c];
     u64 unknown17c0; /* +0x17c0: copied into a part stopped with mode 1 (FUN_00f0b5d0) */
     u8 unknown17c8[0x4];
     u32 unknown17cc;
@@ -113,6 +126,10 @@ struct Record05a8e170 { /* derived name */
     u32 now; /* +0x1820: the runtime's running sample count (FUN_00ef8a70 reads it) */
     u8 unknown1824[0x34];
 };
+
+static_assert(sizeof(Output05a8e170) == 0x170, "an output is 0x170 bytes");
+static_assert(__builtin_offsetof(Record05a8e170, outputs) == 0xa4, "the outputs at +0xa4");
+static_assert(sizeof(Record05a8e170) == 0x1858, "the record is 0x1858 bytes");
 
 extern Record05a8e170 *D_5a8e170;
 

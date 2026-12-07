@@ -1,25 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_memory.h"
 
-/* derived names: the collector (leaf_00dc4c50.cpp's HksMarker, tlg_hks.h's
- * HksCollector) as its two stacks read it: the thread it raises an error on
- * at +0x48, the memory manager at +0x58, the stack of values to traverse
- * from +0x78 (values, count, room) and the stack of tables from +0x90
- * (tables, room, count) */
-struct HksGray00dc6090 { /* derived name */
-    u8 unknown0[0x48];
-    lua_State *state; /* +0x48 */
-    u8 unknown50[0x8];
-    HksGlobal *memory; /* +0x58, the global state's head */
-    u8 unknown60[0x18];
-    HksObject *values;    /* +0x78 */
-    size_t valueCount;    /* +0x80 */
-    size_t valueCapacity; /* +0x88 */
-    HksTable **tables;    /* +0x90 */
-    size_t tableCapacity; /* +0x98 */
-    size_t tableCount;    /* +0xa0 */
-};
-
 /* FUN_00dc6090: a value pushed on the collector's stack of values to
  * traverse, the stack's room doubled (32 values at first) when it is full:
  * a new block (kind 25) asked for until there is one, the memory error
@@ -36,24 +17,23 @@ struct HksGray00dc6090 { /* derived name */
 // the loop is not rotated and that block is the base's instruction for instruction. Lead: what keeps the
 // header from being an exiting block in the unit's stage (cookbook 17980; every site of the memory error,
 // sixteen functions, has the base's unrotated form).
-void FUN_00dc6090(void *gray, const HksObject *value)
+void FUN_00dc6090(HksCollector *collector, const HksObject *value)
 {
-    HksGray00dc6090 *g = static_cast<HksGray00dc6090 *>(gray);
-    const size_t room = g->valueCapacity;
-    if (g->valueCount == room) {
+    const size_t room = collector->valueCapacity;
+    if (collector->valueCount == room) {
         const size_t capacity = room ? room * 2 : 32;
-        HksObject *old = g->values;
-        while (!(g->values = static_cast<HksObject *>(
-                     allocateBlock(g->memory, capacity * sizeof(HksObject), 25))))
-            raiseMemoryError(g->state);
+        HksObject *old = collector->values;
+        while (!(collector->values = static_cast<HksObject *>(
+                     allocateBlock(collector->memory, capacity * sizeof(HksObject), 25))))
+            raiseMemoryError(collector->state);
         if (old) {
-            memcpy(g->values, old, g->valueCount * sizeof(HksObject));
-            freeBlock(g->state, old, g->valueCapacity * sizeof(HksObject), 25);
+            memcpy(collector->values, old, collector->valueCount * sizeof(HksObject));
+            freeBlock(collector->state, old, collector->valueCapacity * sizeof(HksObject), 25);
         }
-        g->valueCapacity = capacity;
+        collector->valueCapacity = capacity;
     }
-    g->values[g->valueCount] = *value;
-    ++g->valueCount;
+    collector->values[collector->valueCount] = *value;
+    ++collector->valueCount;
 }
 
 /* FUN_00dc6280: a table pushed on the collector's stack of tables, the
@@ -62,22 +42,21 @@ void FUN_00dc6090(void *gray, const HksObject *value)
 // NONMATCHING: 487 bytes for 487, 3 lines of 119 differ single-unit by an aligned diff (match_check's count
 // by position 17/119; round 926E, 4 compiles): FUN_00dc6090's residual, the
 // retry loop rotated in this build and not in the base (cookbook 17980).
-void FUN_00dc6280(void *gray, HksTable *table)
+void FUN_00dc6280(HksCollector *collector, HksTable *table)
 {
-    HksGray00dc6090 *g = static_cast<HksGray00dc6090 *>(gray);
-    const size_t room = g->tableCapacity;
-    if (g->tableCount == room) {
+    const size_t room = collector->tableCapacity;
+    if (collector->tableCount == room) {
         const size_t capacity = room ? room * 2 : 8;
-        HksTable **old = g->tables;
-        while (!(g->tables = static_cast<HksTable **>(
-                     allocateBlock(g->memory, capacity * sizeof(HksTable *), 26))))
-            raiseMemoryError(g->state);
+        HksTable **old = collector->tables;
+        while (!(collector->tables = static_cast<HksTable **>(
+                     allocateBlock(collector->memory, capacity * sizeof(HksTable *), 26))))
+            raiseMemoryError(collector->state);
         if (old) {
-            memcpy(g->tables, old, g->tableCount * sizeof(HksTable *));
-            freeBlock(g->state, old, g->tableCapacity * sizeof(HksTable *), 26);
+            memcpy(collector->tables, old, collector->tableCount * sizeof(HksTable *));
+            freeBlock(collector->state, old, collector->tableCapacity * sizeof(HksTable *), 26);
         }
-        g->tableCapacity = capacity;
+        collector->tableCapacity = capacity;
     }
-    g->tables[g->tableCount] = table;
-    ++g->tableCount;
+    collector->tables[collector->tableCount] = table;
+    ++collector->tableCount;
 }

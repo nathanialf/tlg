@@ -45,9 +45,9 @@ static inline void swapContext(lua_State *a, lua_State *b)
 // with the test at the bottom gives the same output (SimplifyCFG threads it first). Lead: the hoisted
 // field addresses (the overlay's GEP at +0x48 shared with the loop's top loads) and the reference to
 // luaWrapper_finalizeUserdata, a GOT load single-unit (`lea` in a mini with leaf_00dc6ea0.cpp).
-void FUN_00dc6590(GarbageCollector00dc6590 *collector, lua_State *s)
+void FUN_00dc6590(HksCollector *collector, lua_State *s)
 {
-    collector->finalizing = 1;
+    collector->finalizingAll = 1;
     makeFinalizerThread(collector);
     swapContext(s, collector->finalizer);
     hksi_lua_pushvalue(s, -1);
@@ -65,17 +65,17 @@ void FUN_00dc6590(GarbageCollector00dc6590 *collector, lua_State *s)
     setTop(s, 1);
     swapContext(s, collector->finalizer);
     s->global->debugger = debugger;
-    collector->finalizing = 0;
+    collector->finalizingAll = 0;
     if (!done) {
-        if (HksListed00dc6590 *pending = collector->pending) {
-            if (pending != collector->tail) {
-                HksListed00dc6590 *head = collector->head;
-                collector->head = pending->next;
-                pending->next = 0;
-                collector->tail->next = head;
-                collector->tail = collector->pending;
+        if (lua_State *split = collector->splitThread) {
+            if (split != collector->lastThread) {
+                lua_State *first = collector->firstThread;
+                collector->firstThread = split->nextThread;
+                split->nextThread = 0;
+                collector->lastThread->nextThread = first;
+                collector->lastThread = collector->splitThread;
             }
-            collector->pending = 0;
+            collector->splitThread = 0;
         }
         longjmp(*collector->errorJump, 1);
     }

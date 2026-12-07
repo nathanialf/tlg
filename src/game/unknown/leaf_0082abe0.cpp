@@ -51,9 +51,7 @@ static inline const Matrix0082abe0 &localTransform(const Object016b85e0 *node) /
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
-void FUN_00c59ef0(Node00c59ef0 *node); /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
 /* derived name: the node's transform set from the one given (flags 0
  * here); not traced */
 void FUN_00c587f0(Object016b85e0 *node, const Matrix0082abe0 *transform, int flags);
@@ -63,7 +61,7 @@ void FUN_00c587f0(Object016b85e0 *node, const Matrix0082abe0 *transform, int fla
 static inline void updateTransform(Object016b85e0 *node) /* derived name */
 {
     D_5938c40->world->lockRead();
-    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(node));
+    FUN_00c59ef0(node);
     D_5938c40->world->unlockRead();
 }
 

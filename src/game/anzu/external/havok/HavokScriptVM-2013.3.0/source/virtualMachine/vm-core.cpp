@@ -49,19 +49,13 @@ void FUN_00dd0320(lua_State *s, const char *name)
         FUN_00dcb2e0(profiler, s);
 }
 
-/* derived name: the collector's part of a state's global state */
-static inline HksGcStep00dbdce0 *collectorState(lua_State *s)
-{
-    return reinterpret_cast<HksGcStep00dbdce0 *>(s->global);
-}
-
 /* hksi_lua_gc (the name from its assertion message), Lua's lua_gc: stop,
  * restart (the collector's thread for finalizers made when first needed),
  * a full collection, the bytes in use in kilobytes and the rest in bytes,
  * a step of the collector with the budget given (non-zero when it ended a
  * cycle), and the pause and the step multiplier set (their old values
  * returned); -1 for an option it does not know; timed as an API call */
-// NONMATCHING: 1064 bytes for 1062 (round 1380E, 3 compiles; the finalizers' wrapper a GOT load single-unit,
+// NONMATCHING: 1064 bytes for 1062, 72/239 single-unit and in a mini with leaf_00dc6ea0.cpp (round 1380E, 3 compiles; 1431E; the finalizers' wrapper a GOT load single-unit,
 // its `lea` in a mini with leaf_00dc6ea0.cpp): every block the base's, every case's instructions the base's.
 // Left: the timer's saved second counter (spilled at [rbp-0x30]) is reloaded at the start of the restart's
 // last block and before the step's mode is put back; the base reloads it last in both, after `mov r9d, ebx`
@@ -80,22 +74,21 @@ int FUN_00dd5b60(lua_State *s, int what, int data)
     int result = 0;
     switch (what) {
     case 0: /* LUA_GCSTOP */
-        collectorState(s)->stopped = true;
+        s->global->collector.stopped = true;
         break;
     case 1: { /* LUA_GCRESTART */
-        HksGcStep00dbdce0 *g = collectorState(s);
-        g->stopped = false;
-        makeFinalizerThread(reinterpret_cast<GarbageCollector00dc6590 *>(&g->collector));
+        HksCollector *collector = &s->global->collector;
+        collector->stopped = false;
+        makeFinalizerThread(collector);
         break;
     }
     case 2: { /* LUA_GCCOLLECT */
-        HksGcStep00dbdce0 *g = collectorState(s);
-        HksGcStep00dbdce0::Collector *collector = &g->collector;
-        if (!(g->beforeCollect && g->beforeCollect(g->beforeCollectUser))) {
-            const int mode = collector->mode;
-            collector->mode = 0x80000000;
+        HksCollector *collector = &s->global->collector;
+        if (!(collector->beforeCollect && collector->beforeCollect(collector->state))) {
+            const int floor = collector->floor;
+            collector->floor = 0x80000000;
             FUN_00dc31a0(collector, s, 1, -1);
-            collector->mode = mode;
+            collector->floor = floor;
         }
         break;
     }
@@ -106,42 +99,41 @@ int FUN_00dd5b60(lua_State *s, int what, int data)
         result = static_cast<int>(s->global->used) % 1024;
         break;
     case 5: { /* LUA_GCSTEP */
-        HksGcStep00dbdce0 *g = collectorState(s);
-        HksGcStep00dbdce0::Collector *collector = &g->collector;
-        if (!(g->beforeCollect && g->beforeCollect(g->beforeCollectUser))) {
+        HksCollector *collector = &s->global->collector;
+        if (!(collector->beforeCollect && collector->beforeCollect(collector->state))) {
             if (data)
-                g->stepBudget = g->stepFactor * data;
-            collector->budget = g->stepBudget;
-            const int mode = collector->mode;
-            collector->mode = 1;
+                collector->stepBudget = collector->stepFactor * data;
+            collector->remaining = collector->stepBudget;
+            const int floor = collector->floor;
+            collector->floor = 1;
             result = FUN_00dc31a0(collector, s, 1, data);
-            collector->mode = mode;
+            collector->floor = floor;
         }
         break;
     }
     case 6: { /* LUA_GCSETPAUSE */
-        HksGcStep00dbdce0 *g = collectorState(s);
-        result = g->pause;
-        g->pause = data;
+        HksCollector *collector = &s->global->collector;
+        result = collector->pause;
+        collector->pause = data;
         break;
     }
     case 7: { /* LUA_GCSETSTEPMUL */
-        HksGcStep00dbdce0 *g = collectorState(s);
-        result = g->stepScale;
+        HksCollector *collector = &s->global->collector;
+        result = collector->stepScale;
         int budget;
         int mode;
         if (data > 0) {
-            g->stepScale = data;
-            budget = g->stepFactor * data;
+            collector->stepScale = data;
+            budget = collector->stepFactor * data;
             mode = 1;
         } else {
-            g->stepScale = 1;
-            budget = g->stepFactor;
+            collector->stepScale = 1;
+            budget = collector->stepFactor;
             mode = 0x80000000;
         }
-        g->stepBudget = budget;
-        g->collector.budget = budget;
-        g->collector.mode = mode;
+        collector->stepBudget = budget;
+        collector->remaining = budget;
+        collector->floor = mode;
         break;
     }
     default:
@@ -250,7 +242,7 @@ static inline int structureTag(const HksStruct *structure, const HksString *key)
     return 0;
 }
 
-// NONMATCHING: 1977 bytes as the base, 15/491 single-unit (round 1399E, 2 compiles, written only): the
+// NONMATCHING: 1977 bytes as the base, 15/491 single-unit and in a mini (round 1399E, 2 compiles, written only; 1431E): the
 // type tests come out 5, 7, 12 (SelectionDAGBuilder's switch lowering, equal case weights keep the
 // values' order, SelectionDAGBuilder.cpp:7930-7948) where the base tests 12, 7, 5; the order 5, 7, 12
 // in the source with the userdata's arm apart is 1536 bytes (worse). Then register assignment (the
@@ -350,4 +342,457 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
             return;
         }
     }
+}
+
+extern const char D_15bbe24[99]; /* the error for no backing table, a number key */
+
+/* derived name: a table's raw store of a value under a number key
+ * (its body not written) */
+void FUN_00dbd3b0(HksTable *table, lua_State *s, const HksObject *value, float key);
+
+/* derived name (Lua's luaH_getnum): the value under a number key in a
+ * table, its array part's slot when the key is an index into it, else its
+ * hash part's, the nil object when there is none */
+static inline const HksObject *getNumber(const HksTable *table, float key)
+{
+    if (const HksObject *array = table->array) {
+        const int index = static_cast<int>(key);
+        if (static_cast<float>(index) == key && static_cast<u32>(index - 1) < table->arraySize)
+            return &array[static_cast<u32>(index - 1)];
+    }
+    if (const HksNode *nodes = table->nodes) {
+        const HksNode *node = &nodes[static_cast<u32>(static_cast<int>(key) & table->mask)];
+        do {
+            if ((node->key.type & 0xf) == 3 && node->key.value.number == key)
+                return &node->value;
+            node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
+        } while (node);
+    }
+    return &D_1557370;
+}
+
+/* derived name: a structure's backing table, made when it has none (an
+ * error when its type allows none) */
+static inline HksTable *backingTable(lua_State *s, HksStruct *structure, float key)
+{
+    HksTable *table = structure->table;
+    if (!table) {
+        const HksStructurePrototype *type = structure->type;
+        if (!type->allowsBackingTable)
+            FUN_00d9cfb0(s, D_15bbe24, key, type->name->data);
+        table = newTable(s);
+        structure->table = table;
+        HksObject object;
+        object.value.table = table;
+        object.type = 5;
+        gcBarrier(s, reinterpret_cast<HksGcObject *>(structure), &object);
+    }
+    return table;
+}
+
+// NONMATCHING: 2949 bytes for 2951, 35/732 single-unit (400 of 720 by an aligned diff; round 1431E, 2
+// compiles, written only): every block and string the base's, the dispatch 12, 7, 5 (the table's arm written
+// first, cookbook 36860). Left: the base keeps the self call (`jmp 0xdc9a30` with the depth less one) and
+// tail-calls FUN_00dbd3b0 after each backing table's creation (one shared `jmp`); here the link stage makes
+// the recursion a loop and the three calls after the creation stay calls (TailCallElim's markTails: the
+// blocks and the barrier's object escape before them; at stage 1 (-O2 -S of the unit) the self call is
+// kept and these three are not `tail`). Next: what keeps those three `tail` in the base though the escapes
+// precede them (a call marked tail before the escapes were inlined keeps its mark: InlineFunction.cpp:1124).
+/* derived names: Lua's luaV_settable for a number key (FUN_00dc9270's for a
+ * string): a structure's backing table's or a table's store when the key is
+ * there or the metatable has no method of event 2 (newindex); a function
+ * method called with the object, the key and the value (no result); any
+ * other method stored into in turn, the depth left counted down ("loop in
+ * settable" at 0); a value of another type has its metatable from its own
+ * (a userdata's) or the registry's for its type, and "attempt to index a %s
+ * value" without one or without a method */
+void FUN_00dc9a30(lua_State *s, HksObject object, float key, const HksObject *value, const void *pc,
+                  int depth) /* derived name */
+{
+    const int type = object.type & 0xf;
+    HksObject method;
+    if (type == 5) {
+        HksTable *table = object.value.table;
+        if (getNumber(table, key)->type & 0xf) {
+            FUN_00dbd3b0(table, s, value, key);
+            return;
+        }
+        method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
+        if (!(method.type & 0xf)) {
+            FUN_00dbd3b0(table, s, value, key);
+            return;
+        }
+    } else if (type == 12) {
+        HksStruct *structure = object.value.structure;
+        const HksTable *table = structure->table;
+        if ((table ? getNumber(table, key) : &D_1557370)->type & 0xf) {
+            FUN_00dbd3b0(backingTable(s, structure, key), s, value, key);
+            return;
+        }
+        method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
+        if (!(method.type & 0xf)) {
+            FUN_00dbd3b0(backingTable(s, structure, key), s, value, key);
+            return;
+        }
+    } else {
+        u64 metatable;
+        if (type == 7) {
+            metatable =
+                reinterpret_cast<u64>(static_cast<HksUserdata *>(object.value.pointer)->metatable);
+        } else {
+            HksGlobal *global = s->global;
+            const HksObject found =
+                getKey(global->registry.value.table, global->unknown208[type + 27]);
+            switch (found.type & 0xf) {
+            case 0:
+                metatable = 0;
+                break;
+            case 12:
+                metatable = reinterpret_cast<u64>(found.value.structure) | 1;
+                break;
+            default:
+                metatable = reinterpret_cast<u64>(found.value.table);
+                break;
+            }
+        }
+        if (!metatable)
+            FUN_00d9cfb0(s, D_15bc7ae, hksi_lua_typename(s, type));
+        method = metamethod(s, metatable, 2);
+        if (!(method.type & 0xf))
+            FUN_00d9cfb0(s, D_15bc7ae, hksi_lua_typename(s, type));
+    }
+    const int tag = method.type & 0xf;
+    if (tag == 9 || tag == 10) {
+        HksObject v;
+        v.type = value->type;
+        v.value = value->value;
+        if (s->top + 4 > s->last)
+            FUN_00dbb2e0(&s->callInfos, s, 4);
+        HksObject *top = s->top;
+        top[0].type = method.type;
+        top[0].value = method.value;
+        top[1].type = object.type;
+        top[1].value = object.value;
+        top[2].type = 3;
+        top[2].value.number = key;
+        top[3].type = v.type;
+        top[3].value = v.value;
+        s->top = top + 4;
+        vm_call(s, 3, 0, pc);
+        return;
+    }
+    if (depth == 0)
+        FUN_00d9cfb0(s, D_15bc7ca);
+    if (tag == 12 && !method.value.structure->metatable) {
+        FUN_00dbd3b0(backingTable(s, method.value.structure, key), s, value, key);
+        return;
+    }
+    if (tag == 5 && !method.value.table->metatable) {
+        FUN_00dbd3b0(method.value.table, s, value, key);
+        return;
+    }
+    FUN_00dc9a30(s, method, key, value, pc, depth - 1);
+}
+
+extern const char D_15bbe87[58];  /* the C stack's overflow message */
+extern const char D_15bd2c2[27];  /* "Attempt to call a %s value" */
+extern const char D_15bd347[31];  /* "s->m_callStack.isCurrentLua(s)" */
+extern const char D_15bd33d[10];  /* "vm_resume" */
+extern const char D_15bd366[63];  /* the coroutine's message */
+extern const char D_15bbf3d[57];  /* the C function's results' bound */
+extern const char D_15bbf2f[14];  /* "callCFunction" */
+extern const char D_15bbf76[49];  /* the too-few-values message */
+extern const char D_15bbec1[110]; /* utils.h's path */
+extern const char D_15bd271[24];  /* "numObjectsReturned >= 0" */
+extern const char D_15bd289[57];  /* the results' count message */
+
+/* derived names: a call made with the function's object to call when it
+ * is not one (its __call metamethod; leaf_00dbb9f0.cpp), the call stack's
+ * growth by one record (leaf_00dbb560.cpp), the table of the varargs
+ * (FUN_00dbb020), the profiler told of a script function's call (its body
+ * not written) and of a C function's (leaf_00dca840.cpp), and the VM's
+ * three loops (by the global's choice at +0x1c0), each running the
+ * function at the state's running record from an instruction until it
+ * returns or yields */
+HksObject *FUN_00dbb9f0(lua_State *s, HksObject *function, HksObject *top);
+struct Array00dbb560;
+void FUN_00dbb560(Array00dbb560 *array, lua_State *state);
+void FUN_00dbb020(HksCallInfo **callInfos, lua_State *s, HksObject *arg);
+void FUN_00dcad50(Writer00dcaee0 *writer, lua_State *s);
+struct CClosure00dca9c0;
+void FUN_00dca840(Writer00dcaee0 *writer, lua_State *s, CClosure00dca9c0 *function);
+int FUN_0149ada0(lua_State *s, const u32 *pc, int depth);
+int FUN_014a29e0(lua_State *s, const u32 *pc, int depth);
+int FUN_014a8fa0(lua_State *s, const u32 *pc, int depth);
+
+/* derived name: a script function's instructions (stored unaligned) */
+static inline const u32 *closureCode(const HksClosure *closure)
+{
+    const u32 *code;
+    memcpy(&code, closure->code, sizeof code);
+    return code;
+}
+
+/* derived name: what a coroutine's yield returns (lua_yield's result) */
+static const int HKS_YIELD = -234837;
+
+/* derived name: a record of the profiler's of a tag, a buffer that came
+ * out full handed to FUN_00dca5c0 */
+static inline void profile(lua_State *s, unsigned tag)
+{
+    if (Writer00dcaee0 *writer = s->global->profiler) {
+        FUN_013bcc20(writer, tag);
+        if (writer->buffer->full)
+            FUN_00dca5c0(writer, 0);
+    }
+}
+
+/* derived name: a new call's record pushed (the stack of records grown
+ * when full): the caller's base kept, no tail call, no varargs, all
+ * results wanted */
+static inline void pushCallInfo(lua_State *s)
+{
+    if (s->callInfo + 1 == s->callInfoLimit)
+        FUN_00dbb560(reinterpret_cast<Array00dbb560 *>(&s->callInfos), s);
+    HksCallInfo *ci = ++s->callInfo;
+    ci->base = s->base;
+    ci->tailcalls = 0;
+    ci->unknown12 = 0;
+    ci->wantedResults = -1;
+    ci->savedPc = 0;
+}
+
+/* derived name: the n values from a reversed in place */
+static inline void reverse(HksObject *a, int n)
+{
+    for (int i = 0; i < n / 2; ++i) {
+        const HksObject t = a[i];
+        a[i] = a[n - 1 - i];
+        a[n - 1 - i] = t;
+    }
+}
+
+/* derived name: a call's n results moved to res, as many as the caller
+ * wants (nil for those missing), the caller's base, top and record put
+ * back */
+static inline void returnValues(lua_State *s, HksObject *res, int n)
+{
+    HksCallInfo *ci = s->callInfo;
+    const unsigned wanted = ci->wantedResults;
+    const unsigned count = static_cast<unsigned>(n) < wanted ? n : wanted;
+    const HksObject *from = s->top - n;
+    for (unsigned i = 0; i < count; ++i)
+        res[i] = from[i];
+    HksObject *top = res + count;
+    if (wanted != static_cast<unsigned>(-1)) {
+        HksObject *end = res + wanted;
+        for (; top < end; ++top)
+            top->type = 0;
+    }
+    s->base = ci->base;
+    s->top = top;
+    s->callInfo = ci - 1;
+}
+
+/* callCFunction (the name from its assertion message, utils.h line 138),
+ * inlined: a C function called, timed as an API call; unless its flag says
+ * otherwise its own time counted apart (the API counter cleared through
+ * the call, the second counter lowered) */
+static inline int callCFunction(lua_State *s, HksCClosure *closure)
+{
+    const s64 counter = s->global->apiCounter;
+    HksApiTimer timer(s);
+    int (*function)(lua_State *) = closure->function;
+    if (s->unknown98++ >= 128)
+        FUN_00d9cfb0(s, D_15bbe87, 128);
+    if (!(closure->flags & 1)) {
+        HksGlobal *global = s->global;
+        global->apiCounter = 0;
+        --global->apiCounter2;
+        const u64 now = hksReadTimeStampCounter();
+        global->apiCycles += now - global->apiLastCycle;
+        ++global->apiCalls;
+        global->apiLastCycle = now;
+    }
+    const int numReturns = function(s);
+    if (!(closure->flags & 1)) {
+        HksGlobal *global = s->global;
+        const u64 now = hksReadTimeStampCounter();
+        global->apiCycles2 += now - global->apiLastCycle;
+        ++global->apiCalls2;
+        global->apiLastCycle = now;
+        global->apiCounter = counter - 1;
+        ++global->apiCounter2;
+    }
+    if (!(numReturns < 0 || numReturns <= argumentCount(s))) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xdbc71810, D_15bbf3d, D_15bbf2f, D_15bbf76, D_15bbec1, 138);
+        __builtin_trap();
+    }
+    --s->unknown98;
+    return numReturns;
+}
+
+/* vm_resume (the name from its assertion messages): a coroutine run. A
+ * new one (status 1) calls the function below its nargs arguments (its
+ * __call metamethod's for another value): a C function is called at once,
+ * its results returned; a script function gets its frame (its varargs
+ * rotated below it as a call's) and runs from its first instruction. A
+ * yielded one gets the values passed to it as its yield's results and runs
+ * on from the instruction it left. Running is status 2, a yield leaves 3,
+ * a return 1 */
+// NONMATCHING: 3196 bytes for 3078, 309 of 757 instructions in an aligned diff (round 1437E, 2 compiles,
+// written only). Every block, call and assertion of the base is here (the precall of a script function
+// with dbb6b0's three reversals, callCFunction's timer and its pause, the three VM loops, the postcalls).
+// Left, first: the base tests the type 9, then 10, before the __call lookup and again after it (the
+// chain threaded into both); this build folds `type != 9 && type != 10` into one range test
+// (`add -9; cmp 2`), the chain shared, and the blocks laid out in another order from there (the same
+// with the two tests in inline helpers). Next: where the fold happens (-print-after-all on this unit:
+// InstCombine's or-of-icmps or SimplifyCFG's FoldBranchToCommonDest) and what source keeps it apart.
+void FUN_00dd7f90(lua_State *s, s64 nargs)
+{
+    const int status = s->status;
+    s->status = 2;
+    const u32 *pc;
+    if (status == 1) {
+        HksObject *top = s->top;
+        HksObject *func = top - (nargs + 1);
+        int type = func->type & 0xf;
+        if (type != 9 && type != 10) {
+            const ptrdiff_t offset = func - s->stack;
+            s->top = FUN_00dbb9f0(s, func, top);
+            func = s->stack + offset;
+            type = func->type & 0xf;
+        }
+        if (type == 9) {
+            HksClosure *closure = static_cast<HksClosure *>(func->value.pointer);
+            pc = closureCode(closure);
+            if (Writer00dcaee0 *writer = s->global->profiler)
+                FUN_00dcad50(writer, s);
+            top = s->top;
+            pushCallInfo(s);
+            closure = static_cast<HksClosure *>(func->value.pointer);
+            const int maxStack = closure->maxStack;
+            const int numParams = closure->numParams;
+            if (top + maxStack + 1 > s->last) {
+                const ptrdiff_t funcOffset =
+                    reinterpret_cast<char *>(func) - reinterpret_cast<char *>(s->stack);
+                const ptrdiff_t topOffset =
+                    reinterpret_cast<char *>(top) - reinterpret_cast<char *>(s->stack);
+                FUN_00dbb2e0(&s->callInfos, s, top + maxStack + 1 - s->top);
+                func =
+                    reinterpret_cast<HksObject *>(reinterpret_cast<char *>(s->stack) + funcOffset);
+                top = reinterpret_cast<HksObject *>(reinterpret_cast<char *>(s->stack) + topOffset);
+            }
+            HksObject *base = func + 1;
+            if (closure->flags & 2) {
+                int extra = top - (base + numParams);
+                if (extra < 0)
+                    extra = 0;
+                if (extra > 0) {
+                    const int count = top - func;
+                    s->callInfo->unknown12 = extra;
+                    reverse(func, count - extra);
+                    reverse(func + (count - extra), extra);
+                    reverse(func, count);
+                    base += extra;
+                }
+                if (closure->flags & 4)
+                    FUN_00dbb020(&s->callInfos, s, base + numParams);
+                else
+                    base[numParams].type = 0;
+            }
+            s->base = base;
+            for (; top < base + numParams; ++top)
+                top->type = 0;
+            s->top = base + maxStack;
+        } else if (type == 10) {
+            HksCClosure *closure = static_cast<HksCClosure *>(func->value.pointer);
+            pushCallInfo(s);
+            s->base = func + 1;
+            s->top = top;
+            if (s->last - s->top < 20)
+                FUN_00dbb2e0(&s->callInfos, s, 20);
+            if (Writer00dcaee0 *writer = s->global->profiler)
+                FUN_00dca840(writer, s, reinterpret_cast<CClosure00dca9c0 *>(closure));
+            const int n = callCFunction(s, closure);
+            if (n == HKS_YIELD) {
+                s->status = 3;
+                profile(s, 7);
+                return;
+            }
+            profile(s, 1);
+            if (!(n >= 0)) {
+                printf(
+                    "Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+                    "%s() : \"%s\"\n\tat %s(%d)\n",
+                    0xebc17521, D_15bd271, D_15bd33d, D_15bd289, HKS_VM_CORE_FILE, 1596);
+                __builtin_trap();
+            }
+            returnValues(s, s->base - 1, n);
+            s->status = 1;
+            return;
+        } else {
+            FUN_00d9cfb0(s, D_15bd2c2, hksi_lua_typename(s, type));
+            return;
+        }
+    } else {
+        HksCallInfo *ci = s->callInfo;
+        const HksObject *from = s->base;
+        const unsigned n = s->top - s->base;
+        const unsigned wanted = ci->wantedResults;
+        const unsigned count = n < wanted ? n : wanted;
+        HksObject *res = s->base - ci->unknown12 - 1;
+        for (unsigned i = 0; i < count; ++i)
+            res[i] = from[i];
+        HksObject *top = res + count;
+        if (wanted != static_cast<unsigned>(-1)) {
+            const HksClosure *caller = static_cast<const HksClosure *>(ci->base[-1].value.pointer);
+            HksObject *end = ci->base + ci->unknown12 + caller->maxStack;
+            for (; top < end; ++top)
+                top->type = 0;
+        }
+        pc = ci->savedPc;
+        s->base = ci->base;
+        s->top = top;
+        s->callInfo = ci - 1;
+        if (Writer00dcaee0 *writer = s->global->profiler) {
+            writer->state = s;
+            FUN_013bcc20(writer, 6);
+            writer->buffer->write(reinterpret_cast<u64>(s));
+            if (writer->buffer->full)
+                FUN_00dca5c0(writer, 0);
+        }
+    }
+
+    if (!((s->base[-1].type & 0xf) == 9)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0xdbcdbc71, D_15bd347, D_15bd33d, D_15bd366, HKS_VM_CORE_FILE, 1638);
+        __builtin_trap();
+    }
+    const int depth = callDepth(s);
+    int n;
+    switch (s->global->vmLoop) {
+    case 0:
+        n = FUN_0149ada0(s, pc, depth);
+        break;
+    case 1:
+        n = FUN_014a29e0(s, pc, depth);
+        break;
+    case 2:
+        n = FUN_014a8fa0(s, pc, depth);
+        break;
+    default:
+        n = 0;
+    }
+    if (n == HKS_YIELD) {
+        s->status = 3;
+        profile(s, 7);
+        return;
+    }
+    returnValues(s, s->base - s->callInfo->unknown12 - 1, n);
+    profile(s, 3);
+    s->status = 1;
 }

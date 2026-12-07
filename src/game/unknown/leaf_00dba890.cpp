@@ -45,7 +45,7 @@ void *FUN_00dba890(lua_State *s, size_t size)
     s->top = top + 1;
     global = s->global;
     userdata->flags &= ~1ull;
-    if (global->unknown198->next == userdata)
-        global->unknown198 = userdata;
+    if (global->collector.keptUserdata->next == userdata)
+        global->collector.keptUserdata = userdata;
     return userdata + 1;
 }

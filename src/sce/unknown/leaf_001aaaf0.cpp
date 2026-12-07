@@ -1,4 +1,6 @@
 /* src/sce/unknown/: functions of the Sony SDK objects linked at the head of the game region (0x1a3a70 to 0x1afa60, one CIE each in .eh_frame), built by the game compiler and outside the game module, matched before their library is known. */
+#include <emmintrin.h>
+
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_format_table.h"
@@ -6,6 +8,33 @@
 #include "tlg_sce_surface.h"
 
 bool FUN_001a6f10(unsigned value); /* derived name: a power of two (leaf_001a6f10.cpp) */
+
+/* derived names: the tile copy loops FUN_001abaf0 and FUN_001ac1d0 choose
+ * (src/sce/unknown/leaf_001a7410.cpp to leaf_001aa350.cpp, one each) */
+void FUN_001a7410(__m128i *out, const u8 *src, u32 pitch);           /* derived name */
+void FUN_001a74a0(__m128i *out, const u8 *src, u32 pitch);           /* derived name */
+void FUN_001a7530(__m128i *out, const u8 *src, u32 pitch);           /* derived name */
+void FUN_001a7670(__m128i *out, const u8 *src, u32 pitch);           /* derived name */
+void FUN_001a7840(__m128 *dst, const u8 *src, u32 pitch);            /* derived name */
+void FUN_001a7bd0(__m128i *out, const u8 *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a7d50(__m128i *out, const u8 *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a82f0(__m128 *dst, const u8 *src, u32 pitch, u32 step);  /* derived name */
+void FUN_001a87d0(__m128 *dst, const u8 *src, u32 pitch, u32 step);  /* derived name */
+void FUN_001a8f50(u8 *dst, const __m128i *src, u32 pitch);           /* derived name */
+void FUN_001a8ff0(u8 *dst, const __m128i *src, u32 pitch);           /* derived name */
+void FUN_001a9090(u8 *dst, const __m128i *src, u32 pitch);           /* derived name */
+void FUN_001a91d0(u8 *dst, const __m128i *src, u32 pitch);           /* derived name */
+void FUN_001a93a0(u8 *dst, const __m128 *src, u32 pitch);            /* derived name */
+void FUN_001a9730(u8 *dst, const __m128i *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a98e0(u8 *dst, const __m128i *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a9ad0(u8 *dst, const __m128i *src, u32 pitch, u32 step); /* derived name */
+void FUN_001a9e10(u8 *dst, const __m128 *src, u32 pitch, u32 step);  /* derived name */
+void FUN_001aa350(u8 *dst, const __m128 *src, u32 pitch, u32 step);  /* derived name */
+
+/* derived name: one tile's copy, called with the row and slice pitches (the
+ * one-slice loops take only the first) */
+typedef void (*TileCopy001abaf0)(void *dst, const void *src, u32 rowPitch, u32 slicePitch);
 
 /* derived names: the block measured (FUN_001a44e0) and its words, the
  * measure's and the packed bytes kept in `self` (tlg_sce_surface.h) */
@@ -323,6 +352,100 @@ void FUN_001ab450(Object001ab450 *self, const SurfaceParams001aebe0 *params) /* 
     FUN_001ab470(self, params);
 }
 
+/* derived names: the index of the element at (x, y, z) inside its 8 by 8
+ * tile, from the bits per element, the tile mode's kind (0, 1, 2 and 4 are
+ * read) and the measure's +0x18 (3, 7, 9, 10, 13 and 15 give 4 slices to a
+ * tile, 8 and 14 give 8, the others 1: `mov ecx, 0xa688; bt ecx, r9d` and
+ * `mov ecx, 0x4100`). Each bit of the index is one low bit of x, y or z; kind
+ * 0 orders them by the element size, kind 4 by the element size and the
+ * slices; 0 for a kind or size it does not know. The slice count is a switch
+ * on +0x18 in each branch that needs it (each is its own pair of bit tests
+ * in the base). Defined here beside its callers (moved from leaf_001ab7e0.cpp
+ * in round 1446B): FUN_001abaf0's base keeps the bits it read before the call
+ * in a register after it, so the call is known not to write memory, which
+ * the compiler learns only from a body in the same file. */
+static u32 bit001ab7e0(u32 value, u32 n) /* derived name: bit n of a coordinate */
+{
+    return (value >> n) & 1;
+}
+
+u32 FUN_001ab7e0(u32 x, u32 y, u32 z, u32 bits, u32 kind, u32 layout) /* derived name */
+{
+    if (kind == 0) {
+        switch (bits) {
+        case 8:
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(x, 2) << 2 |
+                   bit001ab7e0(y, 1) << 3 | bit001ab7e0(y, 0) << 4 | bit001ab7e0(y, 2) << 5;
+        case 16:
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(x, 2) << 2 |
+                   bit001ab7e0(y, 0) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
+        case 32:
+            return bit001ab7e0(x, 0) | bit001ab7e0(x, 1) << 1 | bit001ab7e0(y, 0) << 2 |
+                   bit001ab7e0(x, 2) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
+        case 64:
+            return bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(x, 2) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(y, 2) << 5;
+        default:
+            return 0;
+        }
+    } else if (kind == 1 || kind == 2) {
+        u32 index = bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                    bit001ab7e0(y, 1) << 3 | bit001ab7e0(x, 2) << 4 | bit001ab7e0(y, 2) << 5;
+        switch (layout) {
+        case 8:
+        case 14: /* 8 slices */
+            index |= bit001ab7e0(z, 2) << 8;
+            /* fall through */
+        case 3:
+        case 7:
+        case 9:
+        case 10:
+        case 13:
+        case 15: /* 4 slices */
+            index |= bit001ab7e0(z, 0) << 6 | bit001ab7e0(z, 1) << 7;
+            break;
+        }
+        return index;
+    } else if (kind == 4) {
+        u32 index;
+        switch (layout) {
+        case 3:
+        case 7:
+        case 9:
+        case 10:
+        case 13:
+        case 15: /* 4 slices */
+            index = 0;
+            break;
+        case 8:
+        case 14: /* 8 slices */
+            index = bit001ab7e0(z, 2) << 8;
+            break;
+        default:
+            return 0;
+        }
+        switch (bits) {
+        case 8:
+        case 16:
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(y, 1) << 3 | bit001ab7e0(z, 0) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
+        case 32:
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(x, 1) << 2 |
+                   bit001ab7e0(z, 0) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
+        case 64:
+        case 128:
+            return index | bit001ab7e0(x, 0) | bit001ab7e0(y, 0) << 1 | bit001ab7e0(z, 0) << 2 |
+                   bit001ab7e0(x, 1) << 3 | bit001ab7e0(y, 1) << 4 | bit001ab7e0(z, 1) << 5 |
+                   bit001ab7e0(x, 2) << 6 | bit001ab7e0(y, 2) << 7;
+        default:
+            return index;
+        }
+    }
+    return 0;
+}
+
 /* derived names: FUN_001aac10's kin for the second object's surface: stores
  * the byte offset of the element at (x, y, z): the element's index inside
  * its 8 by 8 tile (FUN_001ab7e0) times the bits per element, plus the tile's
@@ -344,6 +467,289 @@ int FUN_001ab6b0(const Object001ab450 *self, u64 *out, u32 x, u32 y, u32 z) /* d
     const u32 slice = z / self->thickness * self->tilesPerSlice * self->tileBytes;
     const u64 tile = ((x >> 3) + (y >> 3) * (u64)self->tilesAcross) * self->tileBytes + slice;
     *out = (element * bits + tile * 8) >> 3;
+    return 0;
+}
+
+/* derived names: the copies of FUN_001aace0 and FUN_001ab100 for the first
+ * of the other two objects; the surface is the second argument in both,
+ * the linear buffer the third (FUN_001abaf0 copies into the surface,
+ * FUN_001ac1d0 out of it, into the third argument). A box of whole 8 by 8
+ * tiles and whole slices of tiles, on a surface 16-byte aligned, of 8 to
+ * 128-bit elements and the tile kind 1 or 4, is copied a tile at a time by
+ * the tile copy for its element size; any other element by element. */
+// NONMATCHING: 1684 bytes for 1660 (4 compiles for the pair): the head is FUN_001aace0's residual (the base jumps
+// out to a block per 0x80d30000, keeps the result in r12 and spills both buffers; it tests right == left and fuses
+// only the height's and depth's subtractions); the base tests the tile kind 4 before 1 (this build makes the two
+// tests one switch, 1 first); in the tile path the base keeps the y and x loop guards inside the z loop (this build
+// unswitches the y guard). The element path is the base's but for registers: FUN_001ab7e0 moved into this file
+// (the base keeps the bits across its call), y and z u32 and x u32 widened. Next: what keeps the kind tests apart.
+int FUN_001abaf0(const Object001ab450 *surface, void *destination, const void *source,
+                 const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
+{
+    if (!destination || !source || !box)
+        return 0x80d30000;
+    const u32 left = box->left;
+    const u32 right = box->right;
+    if (right < left)
+        return 0x80d30000;
+    const u32 top = box->top;
+    const u32 bottom = box->bottom;
+    if (bottom < top)
+        return 0x80d30000;
+    const u32 front = box->front;
+    const u32 back = box->back;
+    if (back < front)
+        return 0x80d30000;
+    const u32 width = right - left;
+    const u32 height = bottom - top;
+    const u32 depth = back - front;
+    if (width == 0 || height == 0 || depth == 0)
+        return 0;
+    if (right > surface->width || bottom > surface->height || back > surface->depth)
+        return 0x80d30000;
+    if (width > rowPitch || width * height > slicePitch)
+        return 0x80d30000;
+    TileCopy001abaf0 copy = 0;
+    if (surface->kind == 4) {
+        switch (surface->bits) {
+        case 8:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7bd0);
+            break;
+        case 16:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7d50);
+            break;
+        case 32:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7fb0);
+            break;
+        case 64:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a82f0);
+            break;
+        case 128:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a87d0);
+            break;
+        }
+    } else if (surface->kind == 1) {
+        switch (surface->bits) {
+        case 8:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7410);
+            break;
+        case 16:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a74a0);
+            break;
+        case 32:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7530);
+            break;
+        case 64:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7670);
+            break;
+        case 128:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a7840);
+            break;
+        }
+    }
+    if (copy && (reinterpret_cast<u64>(destination) & 0xf) == 0 &&
+        ((left | top | right | bottom) & 7) == 0 && front % surface->thickness == 0 &&
+        back % surface->thickness == 0) {
+        const u32 thickness = surface->thickness;
+        const u32 tileLeft = left / 8;
+        const u32 tileTop = top / 8;
+        const u32 tileFront = front / thickness;
+        const u32 tileRight = right / 8;
+        const u32 tileBottom = bottom / 8;
+        const u32 tileBack = back / thickness;
+        const u64 bits = surface->bits;
+        const u32 element = FUN_001ab7e0(tileLeft * 8, tileTop * 8, tileFront * thickness,
+                                         surface->bits, surface->kind, surface->unknown8);
+        const u32 slice = tileFront * surface->tilesPerSlice * surface->tileBytes;
+        const u64 tile =
+            (tileLeft + tileTop * (u64)surface->tilesAcross) * surface->tileBytes + slice;
+        u8 *const start = static_cast<u8 *>(destination) + ((element * bits + tile * 8) >> 3);
+        for (u32 z = 0; z < tileBack - tileFront; ++z) {
+            for (u32 y = 0; y < tileBottom - tileTop; ++y) {
+                u8 *to = start + (z * surface->tilesPerSlice + y * surface->tilesAcross) *
+                                     surface->tileBytes;
+                const u8 *from =
+                    static_cast<const u8 *>(source) +
+                    (y * 8 * rowPitch + z * slicePitch * surface->thickness) * surface->bits / 8;
+                for (u32 x = 0; x < tileRight - tileLeft; ++x) {
+                    copy(to, from, rowPitch, slicePitch);
+                    to += surface->tileBytes;
+                    from += 8 * surface->bits / 8;
+                }
+            }
+        }
+        return 0;
+    }
+    const u64 bytes = surface->bits / 8;
+    u64 sourceOffset = 0;
+    for (u32 z = 0; z < depth; ++z) {
+        for (u32 y = 0; y < height; ++y) {
+            for (u32 x = 0; x < width; ++x) {
+                u64 offset;
+                FUN_001ab6b0(surface, &offset, left + x, top + y, front + z);
+                FUN_001ab020(&sourceOffset, x, y, z, 0, rowPitch, slicePitch, surface->bits, 1);
+                if (offset + bytes > surface->size)
+                    return 0x80d30001;
+                u8 *to = static_cast<u8 *>(destination) + offset;
+                const u8 *from = static_cast<const u8 *>(source) + sourceOffset;
+                switch (bytes) {
+                case 1:
+                    *to = *from;
+                    break;
+                case 2:
+                    *reinterpret_cast<u16 *>(to) = *reinterpret_cast<const u16 *>(from);
+                    break;
+                case 4:
+                    *reinterpret_cast<u32 *>(to) = *reinterpret_cast<const u32 *>(from);
+                    break;
+                case 8:
+                    *reinterpret_cast<u64 *>(to) = *reinterpret_cast<const u64 *>(from);
+                    break;
+                case 16:
+                    reinterpret_cast<u64 *>(to)[0] = reinterpret_cast<const u64 *>(from)[0];
+                    reinterpret_cast<u64 *>(to)[1] = reinterpret_cast<const u64 *>(from)[1];
+                    break;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// NONMATCHING: FUN_001abaf0's twin (the copy out of the surface), 1676 bytes for 1660, the same residual; the base
+// also writes the copy through its third argument here (the slow path's store and the tile copy's first argument)
+int FUN_001ac1d0(const Object001ab450 *surface, void *destination, const void *source,
+                 const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
+{
+    if (!destination || !source || !box)
+        return 0x80d30000;
+    const u32 left = box->left;
+    const u32 right = box->right;
+    if (right < left)
+        return 0x80d30000;
+    const u32 top = box->top;
+    const u32 bottom = box->bottom;
+    if (bottom < top)
+        return 0x80d30000;
+    const u32 front = box->front;
+    const u32 back = box->back;
+    if (back < front)
+        return 0x80d30000;
+    const u32 width = right - left;
+    const u32 height = bottom - top;
+    const u32 depth = back - front;
+    if (width == 0 || height == 0 || depth == 0)
+        return 0;
+    if (right > surface->width || bottom > surface->height || back > surface->depth)
+        return 0x80d30000;
+    if (width > rowPitch || width * height > slicePitch)
+        return 0x80d30000;
+    /* the copy goes into the third argument, the surface being the second */
+    u8 *const linear = static_cast<u8 *>(const_cast<void *>(source));
+    TileCopy001abaf0 copy = 0;
+    if (surface->kind == 4) {
+        switch (surface->bits) {
+        case 8:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a9730);
+            break;
+        case 16:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a98e0);
+            break;
+        case 32:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a9ad0);
+            break;
+        case 64:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a9e10);
+            break;
+        case 128:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001aa350);
+            break;
+        }
+    } else if (surface->kind == 1) {
+        switch (surface->bits) {
+        case 8:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a8f50);
+            break;
+        case 16:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a8ff0);
+            break;
+        case 32:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a9090);
+            break;
+        case 64:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a91d0);
+            break;
+        case 128:
+            copy = reinterpret_cast<TileCopy001abaf0>(FUN_001a93a0);
+            break;
+        }
+    }
+    if (copy && (reinterpret_cast<u64>(destination) & 0xf) == 0 &&
+        ((left | top | right | bottom) & 7) == 0 && front % surface->thickness == 0 &&
+        back % surface->thickness == 0) {
+        const u32 thickness = surface->thickness;
+        const u32 tileLeft = left / 8;
+        const u32 tileTop = top / 8;
+        const u32 tileFront = front / thickness;
+        const u32 tileRight = right / 8;
+        const u32 tileBottom = bottom / 8;
+        const u32 tileBack = back / thickness;
+        const u64 bits = surface->bits;
+        const u32 element = FUN_001ab7e0(tileLeft * 8, tileTop * 8, tileFront * thickness,
+                                         surface->bits, surface->kind, surface->unknown8);
+        const u32 slice = tileFront * surface->tilesPerSlice * surface->tileBytes;
+        const u64 tile =
+            (tileLeft + tileTop * (u64)surface->tilesAcross) * surface->tileBytes + slice;
+        const u8 *const start =
+            static_cast<const u8 *>(destination) + ((element * bits + tile * 8) >> 3);
+        for (u32 z = 0; z < tileBack - tileFront; ++z) {
+            for (u32 y = 0; y < tileBottom - tileTop; ++y) {
+                u8 *to = linear + (y * 8 * rowPitch + z * slicePitch * surface->thickness) *
+                                      surface->bits / 8;
+                const u8 *from = start + (z * surface->tilesPerSlice + y * surface->tilesAcross) *
+                                             surface->tileBytes;
+                for (u32 x = 0; x < tileRight - tileLeft; ++x) {
+                    copy(to, from, rowPitch, slicePitch);
+                    to += 8 * surface->bits / 8;
+                    from += surface->tileBytes;
+                }
+            }
+        }
+        return 0;
+    }
+    const u64 bytes = surface->bits / 8;
+    u64 sourceOffset = 0;
+    for (u32 z = 0; z < depth; ++z) {
+        for (u32 y = 0; y < height; ++y) {
+            for (u32 x = 0; x < width; ++x) {
+                u64 offset;
+                FUN_001ab6b0(surface, &offset, left + x, top + y, front + z);
+                FUN_001ab020(&sourceOffset, x, y, z, 0, rowPitch, slicePitch, surface->bits, 1);
+                if (offset + bytes > surface->size)
+                    return 0x80d30001;
+                u8 *to = linear + sourceOffset;
+                const u8 *from = static_cast<const u8 *>(destination) + offset;
+                switch (bytes) {
+                case 1:
+                    *to = *from;
+                    break;
+                case 2:
+                    *reinterpret_cast<u16 *>(to) = *reinterpret_cast<const u16 *>(from);
+                    break;
+                case 4:
+                    *reinterpret_cast<u32 *>(to) = *reinterpret_cast<const u32 *>(from);
+                    break;
+                case 8:
+                    *reinterpret_cast<u64 *>(to) = *reinterpret_cast<const u64 *>(from);
+                    break;
+                case 16:
+                    reinterpret_cast<u64 *>(to)[0] = reinterpret_cast<const u64 *>(from)[0];
+                    reinterpret_cast<u64 *>(to)[1] = reinterpret_cast<const u64 *>(from)[1];
+                    break;
+                }
+            }
+        }
+    }
     return 0;
 }
 

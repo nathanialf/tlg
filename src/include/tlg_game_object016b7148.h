@@ -7,6 +7,7 @@
 #include "tlg_game_object016d01a8.h"
 #include "tlg_game_shared.h"
 
+class Object00d24340; /* tlg_game_object00d24340.h */
 class Object016bd3b0; /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b7148
@@ -32,6 +33,8 @@ class Object016b7148 : public Object016d01a8 /* derived name */
     /* FUN_00b981a0 (ComputeInterface.cpp), slot 12: the compute interface
      * at +0x87a8, made on first use */
     Object016bd3b0 *getComputeInterface(); /* derived name */
+    /* FUN_00bc2d20 (leaf_00bc2d20.cpp), slot 8 */
+    void prepare(Object00d24340 *object); /* derived name */
 
   private:
     u8 unknown298[0x38d8];

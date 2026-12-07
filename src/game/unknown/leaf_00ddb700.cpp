@@ -199,7 +199,7 @@ inline void objectName(lua_Debug *ar, const HksProto *proto, const u32 *pc, u32 
  * from a function that is not a script's; else the calling instruction (past
  * any opcode 76) read: a call's function named by getobjname, an operator's
  * metamethod named by its event */
-// NONMATCHING: 1189 bytes for 1136, 7/285 single-unit (round 1399E, 2 compiles, written only): the walk,
+// NONMATCHING: 1189 bytes for 1136, 7/285 single-unit and in a mini (round 1399E, 2 compiles, written only; 1431E): the walk,
 // both jump tables' groups and every string are the base's. Left: the base forms each operator's pair of
 // names in its case and stores them in one shared block (an SLP pair, its values phis); here each case
 // stores its own (1189 bytes) and one shared variable is one pair for all (1065); the base computes the pc

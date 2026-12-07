@@ -63,7 +63,7 @@ void FUN_00dcb2e0(Writer00dcaee0 *writer, lua_State *state) /* derived name */
  * ("(anonymous)" without one) and the line it is defined on; a stripped
  * function's names are "(*stripped)" and its line -1. A buffer that came
  * out full is handed to FUN_00dca5c0. */
-// NONMATCHING: 247/269, 1415 bytes as the base (round 1394E, 1 compile): the 64-bit swap's schedule only
+// NONMATCHING: 247/269 single-unit and in a mini, 1415 bytes as the base (round 1394E, 1 compile; 1431E): the 64-bit swap's schedule only
 // (FUN_00dcaee0's class, as FUN_00dcaba0: the base copies the value four times, shifts and masks each as
 // a group and ors into the bit-56 term's register); every block, string and store is the base's.
 void FUN_00dcb620(Writer00dcaee0 *writer, HksProto *proto) /* derived name */

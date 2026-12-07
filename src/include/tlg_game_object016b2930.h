@@ -14,6 +14,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
 #include "tlg_game_object016ab1d8.h"
+#include "tlg_game_table01343090.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -81,34 +82,17 @@ class Entry00c1c2a0 /* derived name */
 
 /* derived names: the class of the two objects at +0x158 and +0x160, which
  * the destructor deletes and slot 22 makes again (FUN_00a8fdd0,
- * leaf_00311c20.cpp): 0x420 bytes, entries under types in 128 buckets; its
- * destructor FUN_00c1c0e0 (not written; its row named after it, D15) empties
- * chains of counted references from the buckets. Made with its four words
- * cleared first and its buckets after them (`mov dword [rbx], 0` to `mov
- * dword [rbx+0x418], 0`, then memset at 0xa8fe41): the locks' volatile
- * words keep the buckets' memset from taking the count in, and keep the
- * owner's store of null before the allocation (0xa8fdfe) */
-class Table00c1c0e0 /* derived name */
+ * leaf_00311c20.cpp): 0x420 bytes, entries under types in 128 buckets, the
+ * table of tlg_game_table01343090.h whose entries hold arrays of counted
+ * references at +0x10 (Entry01343090's second pointer). Its destructor
+ * FUN_00c1c0e0 (leaf_00c1c0e0.cpp, its row named after it, D15) empties
+ * and deletes those arrays and empties the table, then the table's own
+ * destructor empties it again and gives its blocks back: the base calls
+ * FUN_01343090 twice on the table (0xc1c20b, 0xc1c213) */
+class Table00c1c0e0 : public Table01343090 /* derived name */
 {
   public:
-    Table00c1c0e0() : count(0), blocks(0)
-    {
-        memset(buckets, 0, sizeof(buckets));
-    }
-
     ~Table00c1c0e0();
-
-  private:
-    /* +0x0: taken by the add around the buckets (FUN_00c1c2a0: `lock
-     * cmpxchg [rbx], ecx` at 0xc1c50f and 0xc1c834, the table in rbx) */
-    Lock059458a4 lock;
-    void *buckets[128]; /* +0x8 */
-    int count;          /* +0x408: raised by the add (0xc1c90e) */
-    /* +0x410: the entries' blocks of 0x1010 bytes, chained at +0x1008
-     * (0xc1c73e to 0xc1c7cf); not traced further */
-    void *blocks;
-    /* +0x418: taken by the add around the blocks (0xc1c668) */
-    Lock059458a4 blocksLock;
 };
 
 /* the table's add: the entry under the type (leaf_00311c20.cpp) */

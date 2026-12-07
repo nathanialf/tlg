@@ -85,7 +85,7 @@ inline void Object016bd3b0::createResources()
     createBuffer(device, &shared30, 0x20, 0, kBindConstantBuffer, 0);
     createBuffer(device, &shared60, 0x20, 0, kBindConstantBuffer, 0);
     for (int i = 0; i < 5; ++i)
-        sets[i].counted = new Object016b7840();
+        sets[i].texture = new Object016b7840();
     createBuffer(device, &shared608, 0x80000, 0, kBindUnorderedAccess, 0);
     createBuffer(device, &shared610, 0x80000, kUsageStaging, 0, kCpuReadWrite);
     AccessViewDesc01324860 accessDesc;
@@ -100,7 +100,11 @@ inline void Object016bd3b0::createResources()
 
 // NONMATCHING: 999 bytes for 995, every instruction the base's but the place of one: the call of memset that
 // clears +0xd0 to +0x608 comes after the other fields' stores in the base, between +0xc8 and +0x620 here (the
-// merged ranges laid out by offset); the constructor's form that leaves it last not found (4 compiles)
+// merged ranges laid out by offset); the constructor's form that leaves it last not found (5 compiles). Round
+// 1439D: the sets and targets typed in the class change nothing; a constructor on the set (an array-constructor
+// loop that LoopIdiom makes a memset in the entry block) neither: GVN merges the blocks before MemCpyOpt, whose one
+// scan sorts the ranges. The order follows if the constructor's own scan stops after the sets and the caller's
+// merges sets and targets (the caller leaves single ranges in place and puts a merged one last)
 /* derived name: the compute interface, made with its resources on first
  * use */
 Object016bd3b0 *Object016b7148::getComputeInterface()
@@ -183,62 +187,6 @@ struct Image00df3010 { /* derived name */
     u32 pitch;         /* +0x10 */
 };
 
-/* derived names: a texture the interface keeps for a size and format, with
- * its shader resource view and its unordered access view (40 bytes) */
-struct Target00df1e80 {         /* derived name */
-    u32 width;                  /* +0x0 */
-    u32 height;                 /* +0x4 */
-    u32 format;                 /* +0x8 */
-    Texture01307080 *texture;   /* +0x10 */
-    JsShaderResourceView *view; /* +0x18 */
-    View01324860 *access;       /* +0x20 */
-};
-
-/* derived names: the interface's object (the vtable at 0x16bd3b0's class,
- * leaf_00df2fe0.cpp): sixteen kept textures from +0x378, the count in use
- * at +0x5f8 and the next one to make again when all are, a CPU-readable
- * texture at +0x600 */
-/* derived names: a render texture of the interface and its sixteen
- * unordered access views (0x88 bytes; the five at +0xd0 that
- * leaf_00df1030.cpp's Set016bd3b0 releases one by one) */
-struct TextureSet00df1960 {  /* derived name */
-    Object016b7840 *texture; /* +0x0 */
-    View01324860 *access8;   /* +0x8 */
-    View01324860 *access10;  /* +0x10 */
-    View01324860 *access18;  /* +0x18 */
-    View01324860 *access20;  /* +0x20 */
-    View01324860 *access28;  /* +0x28 */
-    View01324860 *access30;  /* +0x30 */
-    View01324860 *access38;  /* +0x38 */
-    View01324860 *access40;  /* +0x40 */
-    View01324860 *access48;  /* +0x48 */
-    View01324860 *access50;  /* +0x50 */
-    View01324860 *access58;  /* +0x58 */
-    View01324860 *access60;  /* +0x60 */
-    View01324860 *access68;  /* +0x68 */
-    View01324860 *access70;  /* +0x70 */
-    View01324860 *access78;  /* +0x78 */
-    View01324860 *access80;  /* +0x80 */
-};
-
-struct ComputeInterface016bd3b0 { /* derived name */
-    u8 unknown0[0xd0];
-    TextureSet00df1960 sets[5]; /* +0xd0 */
-    Target00df1e80 targets[16]; /* +0x378 */
-    u32 targetCount;            /* +0x5f8 */
-    u32 nextTarget;             /* +0x5fc */
-    Texture01307080 *readback;  /* +0x600 */
-};
-
-/* derived name: a reference dropped and the pointer cleared */
-template <class T> static inline void releaseTo0(T *&object) /* derived name */
-{
-    if (object) {
-        object->Release();
-        object = 0;
-    }
-}
-
 /* derived name: a set's texture made again at a size (format 0x1c,
  * R8G8B8A8) unless it already has it: its views released, the texture made
  * and its first view made again, a DirectX failure reported */
@@ -249,31 +197,30 @@ template <class T> static inline void releaseTo0(T *&object) /* derived name */
 // stays in r15d, the offset in r14 and the address is spilled at once (65 of 282 lines differ, nearly all
 // the offset's register in the releases' addresses). Next: what makes the height's interval the cheaper
 // to spill in the base (its uses: the found test and the call's edx).
-void FUN_00df1960(ComputeInterface016bd3b0 *self, int index, u32 width,
-                  u32 height) /* derived name */
+void Object016bd3b0::makeSetTexture(int index, u32 width, u32 height)
 {
-    TextureSet00df1960 &set = self->sets[index];
+    Set016bd3b0 &set = sets[index];
     Object016b7840 *object = set.texture;
     Texture01307080 *texture = static_cast<Texture01307080 *>(object->shared40);
     if (texture && texture->desc.Width == width && texture->desc.Height == height &&
         texture->desc.Format == 0x1c)
         return;
-    releaseTo0(set.access8);
-    releaseTo0(set.access10);
-    releaseTo0(set.access18);
-    releaseTo0(set.access20);
-    releaseTo0(set.access28);
-    releaseTo0(set.access30);
-    releaseTo0(set.access38);
-    releaseTo0(set.access40);
-    releaseTo0(set.access48);
-    releaseTo0(set.access50);
-    releaseTo0(set.access58);
-    releaseTo0(set.access60);
-    releaseTo0(set.access68);
-    releaseTo0(set.access70);
-    releaseTo0(set.access78);
-    releaseTo0(set.access80);
+    releaseAndClear(set.access8);
+    releaseAndClear(set.access10);
+    releaseAndClear(set.access18);
+    releaseAndClear(set.access20);
+    releaseAndClear(set.access28);
+    releaseAndClear(set.access30);
+    releaseAndClear(set.access38);
+    releaseAndClear(set.access40);
+    releaseAndClear(set.access48);
+    releaseAndClear(set.access50);
+    releaseAndClear(set.access58);
+    releaseAndClear(set.access60);
+    releaseAndClear(set.access68);
+    releaseAndClear(set.access70);
+    releaseAndClear(set.access78);
+    releaseAndClear(set.access80);
     FUN_00bd86d0(object, width, height, 0, 1, 0x80, 0x1c, 0, 0, 1, 1, 0, 0);
 
     AccessViewDesc01324860 accessDesc;
@@ -294,24 +241,23 @@ void FUN_00df1960(ComputeInterface016bd3b0 *self, int index, u32 width,
 // of indices (%.pn, FoldPHIArgGEPIntoPHI, InstCombinePHI.cpp:149-173: each GEP one use, no constant
 // index), the index*5 lives to the end and the sizes are spilled around the releases. Next: the source
 // property that leaves one of the two GEPs a second use or a constant index at stage 1.
-Target00df1e80 *FUN_00df1e80(ComputeInterface016bd3b0 *self, u32 format, u32 width,
-                             u32 height) /* derived name */
+Target00df1e80 *Object016bd3b0::findTarget(u32 format, u32 width, u32 height)
 {
-    for (size_t i = 0; i < self->targetCount; i++) {
-        Target00df1e80 *target = &self->targets[i];
+    for (size_t i = 0; i < targetCount; i++) {
+        Target00df1e80 *target = &targets[i];
         if (target->texture && target->width == width && target->height == height &&
             target->format == format)
             return target;
     }
     Target00df1e80 *target;
-    if (self->targetCount < 16) {
-        target = &self->targets[self->targetCount++];
+    if (targetCount < 16) {
+        target = &targets[targetCount++];
     } else {
-        target = &self->targets[self->nextTarget];
-        self->nextTarget = (self->nextTarget + 1) & 15;
-        releaseTo0(target->texture);
-        releaseTo0(target->view);
-        releaseTo0(target->access);
+        target = &targets[nextTarget];
+        nextTarget = (nextTarget + 1) & 15;
+        releaseAndClear(target->texture);
+        releaseAndClear(target->view);
+        releaseAndClear(target->access);
     }
 
     Texture2DDesc01307080 desc;
@@ -353,8 +299,7 @@ Target00df1e80 *FUN_00df1e80(ComputeInterface016bd3b0 *self, u32 format, u32 wid
  * kept at +0x600 and made again when the size changes, the subresource
  * copied into it, mapped and copied out pixel by pixel. Returns 1. */
 // NONMATCHING: 162/163, same size: in the pixel loop the source pixel's address is `lea rsi, [rsi + rax]` (row pointer first) in the base, `[rax + rsi]` here (the add's operand order)
-int FUN_00df3010(ComputeInterface016bd3b0 *self, Request00df3010 *request, u32 index,
-                 Image00df3010 *image) /* derived name */
+int Object016bd3b0::readBack(Request00df3010 *request, u32 index, Image00df3010 *image)
 {
     Record00df2fe0_60 *record = request->record;
     if (!record->unknown38)
@@ -363,14 +308,14 @@ int FUN_00df3010(ComputeInterface016bd3b0 *self, Request00df3010 *request, u32 i
     if (!info)
         return 1;
 
-    if (self->readback) {
-        if (self->readback->desc.Width != info->size->width ||
-            self->readback->desc.Height != info->size->height) {
-            self->readback->Release();
-            self->readback = 0;
+    if (readback) {
+        if (readback->desc.Width != info->size->width ||
+            readback->desc.Height != info->size->height) {
+            readback->Release();
+            readback = 0;
         }
     }
-    if (!self->readback) {
+    if (!readback) {
         Device012ff2f0 *device = D_5835fb0->device;
         Texture2DDesc01307080 desc;
         desc.Width = info->size->width;
@@ -384,7 +329,7 @@ int FUN_00df3010(ComputeInterface016bd3b0 *self, Request00df3010 *request, u32 i
         desc.BindFlags = 0;
         desc.CPUAccessFlags = 0x30000;
         desc.MiscFlags = 0;
-        DX_CHECK(772, FUN_01307080(device, &desc, 0, &self->readback));
+        DX_CHECK(772, FUN_01307080(device, &desc, 0, &readback));
     }
 
     /* the source's subresource: the index for an array (the flag's second
@@ -394,9 +339,9 @@ int FUN_00df3010(ComputeInterface016bd3b0 *self, Request00df3010 *request, u32 i
         subresource = 0;
     Texture01307080 *source = info->source->unknown20->texture;
     JsDeviceContext *context = D_5835fb0->context;
-    FUN_01312910(context, self->readback, 0, source, subresource);
+    FUN_01312910(context, readback, 0, source, subresource);
     Mapped00df3010 mapped;
-    if (FUN_0131a010(context, self->readback, 0, (void *)1, 0, 0, &mapped) < 0)
+    if (FUN_0131a010(context, readback, 0, (void *)1, 0, 0, &mapped) < 0)
         return 1;
 
     u32 width = info->size->width;
@@ -430,8 +375,8 @@ static inline void copyRows(const Mapped00df3010 &mapped, Image00df3010 *image) 
  * renderer's three readback resources mapped and copied into the three
  * images (+0x3dc8, +0x3dd8, +0x3dd0, in that order); 1, else 0 */
 // NONMATCHING: 32/160, 557 bytes against 587, the control flow and every load equal: the base defines the result 1 (r12d) before the third Map call and keeps it in r12 to the end, the renderer in r12 and the second image in r13 before it; here eax = 1 in the merge block, the renderer in r13 and the second image in r12 (the rest of the size is loop alignment)
-int FUN_00df32f0(ComputeInterface016bd3b0 *self, Request00df3010 *request, Image00df3010 *first,
-                 Image00df3010 *second, Image00df3010 *third) /* derived name */
+int Object016bd3b0::readBackRenderer(Request00df3010 *request, Image00df3010 *first,
+                                     Image00df3010 *second, Image00df3010 *third)
 {
     if (request->record->unknown38 != 0x1b0)
         return 0;

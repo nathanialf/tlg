@@ -1,10 +1,12 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_record05a8e170.h"
 #include "tlg_sndx_speakers00f0cdd0.h"
 #include "tlg_types.h"
 
 /* where a sound stands among the speakers */
 struct Pan00f0c7f0 { /* derived name */
-    u8 unknown0[0x28];
+    u32 output;      /* +0x0: the record's output it plays on; 16 and over the current one */
+    u8 unknown4[0x24];
     u32 flags;         /* +0x28: bit 0 the depth panned apart from the width */
     float depthAngle;  /* +0x2c: a turn is 2 */
     float depthSpread; /* +0x30 */
@@ -12,6 +14,8 @@ struct Pan00f0c7f0 { /* derived name */
     float spread;      /* +0x38 */
     u8 unknown3c[0xc];
     float spreadScale; /* +0x48 */
+    u8 unknown4c[0x4];
+    float front; /* +0x50: 1 all at the output's front, 0 all at its back */
 };
 
 static const u32 kPanSplit = 1;     /* derived name */
@@ -82,5 +86,45 @@ void FUN_00f0c7f0(Pan00f0c7f0 *pan, u32 index, Speakers00f0cdd0 *layout,
             if (i != kSpeakerLow)
                 levels[i] = depth[i] * levels[i];
         }
+    }
+}
+
+/* derived name: the index of the record's output a pan plays on */
+static inline s32 outputIndex(const Pan00f0c7f0 *pan,
+                              const Record05a8e170 *record) /* derived name */
+{
+    return pan->output < 16 ? pan->output : record->outputMap[record->currentOutput];
+}
+
+/* derived name: the output of the record a pan plays on */
+static inline Output05a8e170 *panOutput(const Pan00f0c7f0 *pan) /* derived name */
+{
+    const s32 index = outputIndex(pan, D_5a8e170);
+    return &D_5a8e170->outputs[index];
+}
+
+/* derived name: the levels of the eight speakers for the sound `index` of
+ * `pan`: through the front layout of its output, the back one, or both,
+ * mixed by the pan's share at the front */
+// NONMATCHING: 42/96, 363 bytes for 371 (3 compiles): the blocks, the mixed branch (the record
+// held across both calls, the output's index read again) and the blend are the base's; the
+// build hoists the mixed branch's first loads (the record, the pan's output) above the
+// `front == 0` compare (`mov r13, [rip]; mov eax, [rbx]` before `vucomiss`), the base keeps
+// each branch's loads after it (0xf0c4e4, 0xf0c537). Lead: which pass hoists (SimplifyCFG's
+// HoistThenElseCodeToIf on identical leading loads or GVN's PRE), dumped on this unit.
+void FUN_00f0c470(Pan00f0c7f0 *pan, u32 index, float *levels) /* derived name */
+{
+    if (pan->front == 1.0f) {
+        FUN_00f0c7f0(pan, index, &panOutput(pan)->front, levels);
+    } else if (pan->front == 0.0f) {
+        FUN_00f0c7f0(pan, index, &panOutput(pan)->back, levels);
+    } else {
+        Record05a8e170 *const record = D_5a8e170;
+        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].front, levels);
+        float back[kSpeakerCount];
+        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].back, back);
+        const float front = pan->front;
+        for (u32 i = 0; i < kSpeakerCount; ++i)
+            levels[i] = front * levels[i] + (1.0f - front) * back[i];
     }
 }

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_hks.h"
+#include "tlg_hks_table.h"
 
 /* the assertion's and the error's strings (docs/LEGAL.md) */
 extern const char D_15bea8d[99];  /* the assertion's format */
@@ -14,18 +14,6 @@ extern const char D_15bb41a[16];  /* "hks_obj_rawseti" */
 /* derived name: Lua's luaG_runerror by its arguments */
 void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
-/* derived name: the three blocks of a new table (leaf_00dbdce0.cpp) */
-void FUN_00dbdce0(lua_State *s, size_t hashBytes, size_t arrayBytes, void **blocks);
-
-/* derived names: the global state's count of tables made (+0x508) and the
- * seed of the next one's hash (+0x1c4, two added for each) */
-struct HksTableCounts00db9340 { /* derived name */
-    u8 unknown0[0x1c4];
-    int tableSeed; /* +0x1c4 */
-    u8 unknown1c8[0x340];
-    int tableCount; /* +0x508 */
-};
-
 /* FUN_00db8f50 (leaf_00db8f50.cpp): a table's value under an integer key set */
 void FUN_00db8f50(HksTable *table, lua_State *s, int n, const HksObject *value);
 
@@ -34,29 +22,6 @@ void FUN_00db8f50(HksTable *table, lua_State *s, int n, const HksObject *value);
 static inline void setArray(HksTable *table, u32 index, const HksObject value)
 {
     table->array[index] = value;
-}
-
-/* derived name: a new empty table, its object, hash part and array part
- * from FUN_00dbdce0, the object cleared past its head and given the next
- * seed */
-static inline HksTable *newTable(lua_State *s)
-{
-    ++reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableCount;
-    void *blocks[3] = {0, 0, 0};
-    FUN_00dbdce0(s, 0, 0, blocks);
-    HksTable *table = static_cast<HksTable *>(blocks[0]);
-    memset(reinterpret_cast<u8 *>(table) + 0x10, 0, 0x30);
-    reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableSeed += 2;
-    table->seed = reinterpret_cast<HksTableCounts00db9340 *>(s->global)->tableSeed << 4;
-    table->mask = -1;
-    if (blocks[1])
-        table->nodes = static_cast<HksNode *>(blocks[1]);
-    else
-        table->nodes = 0;
-    table->lastFree = table->nodes;
-    table->array = static_cast<HksObject *>(blocks[2]);
-    table->arraySize = 0;
-    return table;
 }
 
 /* hks_obj_rawset_array (the name from its assertion message): a value
@@ -83,8 +48,8 @@ void FUN_00db9340(lua_State *s, const HksObject *objectToSet, int index, const H
         if (table->arraySize < static_cast<u32>(index)) {
             FUN_00dbd7a0(table, s, index, table->mask + 1);
             HksGlobal *global = s->global;
-            if (global->gcState == 1 && (table->flags & 1))
-                FUN_00dc6280(global->gray, table);
+            if (global->collector.gcState == 1 && (table->flags & 1))
+                FUN_00dc6280(&global->collector, table);
         }
         setArray(table, slot, *value);
         gcBarrier(s, reinterpret_cast<HksGcObject *>(table), value);

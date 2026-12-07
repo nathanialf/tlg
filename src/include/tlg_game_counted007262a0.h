@@ -26,26 +26,27 @@ struct Counted007262a0 : Object016b9108 { /* derived name */
     virtual void slot13();                /* derived name; not traced */
     virtual void slot14();                /* derived name; not traced */
     virtual void slot15();                /* derived name; not traced */
-    virtual void slot16();                /* derived name; not traced */
-    virtual void slot17();                /* derived name; not traced */
-    virtual void slot18();                /* derived name; not traced */
-    virtual void slot19();                /* derived name; not traced */
-    virtual void slot20();                /* derived name; not traced */
-    virtual void slot21();                /* derived name; not traced */
-    virtual void slot22();                /* derived name; not traced */
-    virtual void slot23();                /* derived name; not traced */
-    virtual void slot24();                /* derived name; not traced */
-    virtual void slot25();                /* derived name; not traced */
-    virtual void slot26();                /* derived name; not traced */
-    virtual void slot27();                /* derived name; not traced */
-    virtual void slot28();                /* derived name; not traced */
-    virtual void slot29();                /* derived name; not traced */
-    virtual void slot30();                /* derived name; not traced */
-    virtual void slot31();                /* derived name; not traced */
-    virtual void slot32();                /* derived name; not traced */
-    virtual void slot33();                /* derived name; not traced */
-    virtual u32 flags();                  /* derived name; slot 34 */
-    virtual void setFlags(u32 flags);     /* derived name; slot 35 */
+    /* slot 16: the name of the object's kind (FUN_004e82e0 compares it) */
+    virtual const Name &slot16();     /* derived name */
+    virtual void slot17();            /* derived name; not traced */
+    virtual void slot18();            /* derived name; not traced */
+    virtual void slot19();            /* derived name; not traced */
+    virtual void slot20();            /* derived name; not traced */
+    virtual void slot21();            /* derived name; not traced */
+    virtual void slot22();            /* derived name; not traced */
+    virtual void slot23();            /* derived name; not traced */
+    virtual void slot24();            /* derived name; not traced */
+    virtual void slot25();            /* derived name; not traced */
+    virtual void slot26();            /* derived name; not traced */
+    virtual void slot27();            /* derived name; not traced */
+    virtual void slot28();            /* derived name; not traced */
+    virtual void slot29();            /* derived name; not traced */
+    virtual void slot30();            /* derived name; not traced */
+    virtual void slot31();            /* derived name; not traced */
+    virtual void slot32();            /* derived name; not traced */
+    virtual void slot33();            /* derived name; not traced */
+    virtual u32 flags();              /* derived name; slot 34 */
+    virtual void setFlags(u32 flags); /* derived name; slot 35 */
 };
 
 typedef Array05943280<Ref00503fb0<Counted007262a0>> Array007262a0; /* derived name */

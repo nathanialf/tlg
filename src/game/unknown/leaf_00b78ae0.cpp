@@ -3,9 +3,7 @@
 #include "tlg_game_object016b6c98.h"
 #include "tlg_game_object016b85e0.h"
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
-void FUN_00c59ef0(Node00c59ef0 *node); /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
 
 extern const Type00503fb0 *D_5946a58; /* derived name */
 
@@ -53,7 +51,7 @@ int Object016b6c98::slot11()
     }
     if (told) {
         D_5938c40->world->lockRead();
-        FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(node));
+        FUN_00c59ef0(node);
         D_5938c40->world->unlockRead();
     }
     told = 0;
@@ -78,7 +76,7 @@ int Object016b6c98::slot11()
     }
     if (told) {
         D_5938c40->world->lockRead();
-        FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(other));
+        FUN_00c59ef0(other);
         D_5938c40->world->unlockRead();
     }
     FUN_00b78360(this);

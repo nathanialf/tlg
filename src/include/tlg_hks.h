@@ -3,6 +3,9 @@
 #ifndef TLG_HKS_H
 #define TLG_HKS_H
 
+#include <setjmp.h>
+#include <stddef.h>
+
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -28,6 +31,114 @@ struct HksObject {
  * function's frame, its first argument (the count of arguments is top - base:
  * FUN_008f38f0, FUN_00e7d500; FUN_00845520 reads the first). */
 struct lua_State;
+struct HksGlobal;
+struct HksTable;
+
+/* derived names: a weak table met while marking, its weakness (1 weak
+ * values, 2 weak keys) and the table */
+struct HksWeakTableEntry { /* derived name */
+    unsigned mode;
+    HksTable *table; /* +0x8 */
+};
+
+/* derived names: the collector, the part of the global state from +0x58
+ * (HksGlobal::collector; FUN_00dc6090, FUN_00dc6470, FUN_00dc31a0 and
+ * FUN_00dc6590 take its address), as its step, its marking, its stacks and
+ * its finalizers read it */
+struct HksCollector { /* derived name */
+    /* +0x0 and +0x4: the bound the work left may not fall under (saved and
+     * set to 0x80000000 around a full collection) and the work left in the
+     * running step, each object's weight taken from it */
+    int floor;
+    int remaining;
+    int stepBudget; /* +0x8, a step's budget, the factor times the multiplier (hksi_lua_gc) */
+
+    /* +0xc: the collector's weights, twelve ints that getgcweights copies
+     * out (FUN_00dea130) and setgcweights copies back (FUN_00de9ef0); their
+     * names are the strings of the table at 0x16bba30, in the same order */
+    struct HksGcWeights {
+        int removeString;
+        int finalizeUserdataNoMM;
+        int finalizeUserdataGcMM;
+        int cleanCoroutine;
+        int removeWeak;
+        int markObject;
+        int traverseString;
+        int traverseUserdata;
+        int traverseCoroutine;
+        int traverseWeakTable;
+        int freeChunk;
+        int sweepTraverse;
+
+        /* calculateScale (the name from its assertion message;
+         * leaf_00dc30b0.cpp) */
+        int calculateScale() const;
+    } weights;
+
+    int stepFactor; /* +0x3c */
+    /* +0x40: the jump an error of the collector takes (FUN_00dc6590, when
+     * the finalizers stop before the list is done), -1 while the state is
+     * closed (FUN_00dc6ea0) */
+    jmp_buf *errorJump;
+    /* +0x48: the thread the collector runs on, the user data of the
+     * function asked before a collection */
+    lua_State *state;
+    /* +0x50: the thread the finalizers run on, made when first needed
+     * (FUN_00dc6590), marked after the running one */
+    lua_State *finalizer;
+    HksGlobal *memory; /* +0x58, the global state's head, its memory manager */
+    /* +0x60: the collector's phase, 1 while it marks (FUN_00db9c70) */
+    int gcState;
+    u8 unknown64[0x14];
+    /* +0x78 and +0x90: the stack of values to traverse (values, count,
+     * room) and the stack of tables (tables, room, count) */
+    HksObject *values;
+    size_t valueCount;
+    size_t valueCapacity;
+    HksTable **tables;
+    size_t tableCapacity;
+    size_t tableCount;
+    /* +0xa8: the stack of the weak tables met (its entries, count and
+     * room) */
+    HksWeakTableEntry *weakTables;
+    int weakTableCount;
+    int weakTableCapacity;
+    int finalizingAll; /* +0xb8, set while every userdata is finalized */
+    u8 unknownbc[0x14];
+    /* +0xd0 and +0xd8: the list of the marked threads, first and last
+     * (linked through lua_State::nextThread), and +0xe0 a thread of it the
+     * list is split after when the finalizers fail (FUN_00dc6590: the part
+     * after it moved to the front, it the last) */
+    lua_State *firstThread;
+    lua_State *lastThread;
+    lua_State *splitThread;
+    /* +0xe8: a value the collector keeps alive while the object that will
+     * hold it is allocated (FUN_00dbac50: a structure's backing table),
+     * its type cleared after, and by the memory error */
+    HksObject keptValue;
+    /* +0xf8: a pointer the code generator saves and sets back when it is
+     * destroyed (FUN_00da4250) */
+    void *unknownf8;
+    u8 unknown100[0x10];
+    int pause;     /* +0x110, the collector's pause (hksi_lua_gc's setpause) */
+    int stepScale; /* +0x114, the step multiplier (hksi_lua_gc's setstepmul) */
+    bool stopped;  /* +0x118 */
+    u8 unknown119[0x7];
+    /* +0x120: the function asked before a collection, given the thread at
+     * +0x48 (non-zero when it freed memory itself) */
+    int (*beforeCollect)(lua_State *state);
+    size_t threshold; /* +0x128, the memory in use a step waits for */
+    int debt;         /* +0x130, counted down by each allocation's cost */
+    /* +0x134: how many slots of the old table of strings the sweep has
+     * passed, cleared when the table grows (FUN_00dd06f0) */
+    u32 sweptSlots;
+    u8 unknown138[0x8];
+    /* +0x140 and +0x148: the last userdata the finalizer kept, its place
+     * taken by a new userdata linked after it (FUN_00dba890), and the next
+     * userdata to finalize (FUN_00dc6ea0, FUN_00dc6590) */
+    struct HksUserdata *keptUserdata;
+    struct HksUserdata *pendingUserdata;
+};
 
 /* The state the VM's threads share, as far as the bytes read it: the main
  * thread at +0x200 (FUN_00deceb0 compares the running thread with it) and an
@@ -60,51 +171,8 @@ struct HksGlobal {
      * block given back (FUN_00d9e3b0: its +0x10, then that one's +0x4a0,
      * handed to FUN_00dcaee0) */
     lua_State *memoryThread;
-    /* +0x58, derived name: what the collector marks a value into
-     * (FUN_00dc6090 takes its address: FUN_00db9c70) */
-    u8 gray[0xc];
-
-    /* +0x64, derived name: the collector's weights, twelve ints that
-     * getgcweights copies out (FUN_00dea130) and setgcweights copies back
-     * (FUN_00de9ef0); their names are the strings of the table at
-     * 0x16bba30, in the same order */
-    struct HksGcWeights {
-        int removeString;
-        int finalizeUserdataNoMM;
-        int finalizeUserdataGcMM;
-        int cleanCoroutine;
-        int removeWeak;
-        int markObject;
-        int traverseString;
-        int traverseUserdata;
-        int traverseCoroutine;
-        int traverseWeakTable;
-        int freeChunk;
-        int sweepTraverse;
-
-        /* calculateScale (the name from its assertion message;
-         * leaf_00dc30b0.cpp) */
-        int calculateScale() const;
-    } gcWeights;
-
-    u8 unknown94[0x24];
-    /* +0xb8, derived name: the collector's phase, 1 while it marks
-     * (FUN_00db9c70) */
-    int gcState;
-    u8 unknownbc[0x94];
-    /* +0x150, derived name: a pointer the code generator saves and sets
-     * back when it is destroyed (FUN_00da4250) */
-    void *unknown150;
-    u8 unknown158[0x34];
-    /* +0x18c, derived name: how many slots of the old table of strings the
-     * collector's sweep has passed, cleared when the table grows
-     * (FUN_00dd06f0) */
-    u32 sweptSlots;
-    u8 unknown190[0x8];
-    /* +0x198, derived name: an object whose +0x8 is compared with a new
-     * userdata, which then takes its place (FUN_00dba890) */
-    struct HksUserdata *unknown198;
-    u8 unknown1a0[0x8];
+    /* +0x58, derived name: the collector (HksCollector above) */
+    HksCollector collector;
 
     /* +0x1a8, derived name: the table of the VM's strings FUN_00db9de0
      * makes a string in (FUN_00dd06f0) */
@@ -117,8 +185,16 @@ struct HksGlobal {
          * the mask plus one: FUN_00dd5f90) */
         int count;
         u32 mask;
-        u8 unknown10[0x10];
     } strings;
+
+    u8 unknown1b8[0x8];
+    /* +0x1c0, derived name: which of the VM's three loops runs a script
+     * function (vm_resume: FUN_00dd7f90 switches on it to FUN_0149ada0,
+     * FUN_014a29e0 or FUN_014a8fa0) */
+    int vmLoop;
+    /* +0x1c4, derived name: the seed of the next table's hash, two added
+     * for each new table (FUN_00db9340) */
+    int tableSeed;
 
     /* +0x1c8, derived name: the registry, its table linked as "Registry"
      * (FUN_00dd2900), the value debug.getregistry pushes (FUN_00deb2b0) */
@@ -136,7 +212,9 @@ struct HksGlobal {
      * prototypes, userdata, under the names' strings), the table the
      * structure library's "isdefined" looks a name up in (FUN_00de02e0) */
     struct HksTable *structureTypes;
-    u8 unknown1f0[0x8];
+    /* +0x1f0, derived name: the place whose +0x8 is the list of
+     * userdata, the list's head as a userdata (FUN_00dc6ea0) */
+    u8 userdataHead[0x8];
     /* +0x1f8, derived name: the list of userdata, each new one linked first
      * (FUN_00dba890) */
     struct HksUserdata *userdata;
@@ -169,7 +247,9 @@ struct HksGlobal {
     int userdataCount; /* +0x4f8, derived name: counted up for each new userdata (FUN_00dba890) */
     u8 unknown4fc[0x4];
     int unknown500; /* +0x500, derived name: counted up for each string FUN_00db9de0 makes */
-    u8 unknown504[0x54];
+    u8 unknown504[0x4];
+    int tableCount; /* +0x508, derived name: counted up for each new table (FUN_00db9340) */
+    u8 unknown50c[0x4c];
 
     /* +0x558, derived name: the compiler's settings loadstring hands to
      * the loader (FUN_00dbe6c0); compilerSettings sets +0x558 and +0x568
@@ -187,16 +267,23 @@ struct HksGlobal {
     PrintFunction print;
 };
 
+static_assert(offsetof(HksGlobal, vmLoop) == 0x1c0, "HksGlobal::vmLoop");
+
 /* derived names: the debugger as print reaches it: the state it is
  * printing for (+0x8, set for the outermost print), its user data (+0x18,
- * handed to FUN_00d91230 first) and the depth of nested prints (+0x20) */
+ * handed to FUN_00d91230 first), the depth of nested prints (+0x20) and
+ * the line the running function stopped at (+0x38, FUN_00d91040) */
 struct HksDebugger {
     u8 unknown0[0x8];
     lua_State *state; /* +0x8 */
     u8 unknown10[0x8];
     void *user; /* +0x18 */
     int depth;  /* +0x20 */
+    u8 unknown24[0x14];
+    int line; /* +0x38 */
 };
+
+static_assert(offsetof(HksDebugger, line) == 0x38, "HksDebugger::line");
 
 /* A call's record as the state keeps them (0x18 bytes, from +0x18 of the
  * state): the frame's base first (FUN_00db5b50). derived name. */
@@ -208,8 +295,14 @@ struct HksCallInfo {
     short tailcalls;
     short
         unknown12; /* +0x12, derived name: counted back from the next record's base with the function's slot (FUN_00ddb700) */
-    u8 unknown14[0x4];
+    /* +0x14, derived name: the results the caller wants, -1 for all of
+     * them (vm_resume: FUN_00dd7f90 moves as many and fills the rest with
+     * nil) */
+    int wantedResults;
 };
+
+static_assert(offsetof(HksCallInfo, wantedResults) == 0x14 && sizeof(HksCallInfo) == 0x18,
+              "HksCallInfo::wantedResults");
 
 struct lua_State {
     u8 unknown0[0x10];
@@ -249,7 +342,10 @@ struct lua_State {
     u8 unknown9c[0xc];
     struct HksString
         *name; /* +0xa8, derived name: the state's name (hksi_hks_getname, FUN_00d964f0) */
-    u8 unknownb0[0x10];
+    u8 unknownb0[0x8];
+    /* +0xb8, derived name: the next thread in the collector's list of
+     * marked threads (HksCollector::firstThread) */
+    lua_State *nextThread;
     /* +0xc0, derived name: the thread's state as coroutine.status reads it
      * (FUN_00decef0): 1 suspended unless its frame is empty, 2 normal, 3
      * suspended, 4 dead */
@@ -401,7 +497,7 @@ extern HksString D_598c450;
  * sizes and the collector's barrier that makes a marked table gray again
  * (their bodies not written; FUN_00dba130, FUN_00dbb1c0) */
 void FUN_00dbd7a0(HksTable *table, lua_State *s, int arraySize, int hashSize);
-void FUN_00dc6280(void *gray, HksTable *table);
+void FUN_00dc6280(HksCollector *collector, HksTable *table);
 
 /* isUsedForReffing (the name from its assertions' text), inlined: whether
  * the table was prepared for luaL_ref, the marker in its first slot */
@@ -540,19 +636,6 @@ static inline HksObject getKey(const HksTable *table, const HksObject key)
  * 'v', weak values, 2 for a 'k', weak keys), the metatable a table's (the
  * first event's name looked up in it) or a structure's (FUN_00dc74e0);
  * weak values are not allowed in a table used by luaL_ref */
-/* derived names: the collector, the part of the global state from +0x58
- * (FUN_00dc6090 and FUN_00dc6470 take its address): the weights of
- * finalizing a userdata without and with a __gc metamethod (HksGlobal's
- * finalizeUserdataNoMM and finalizeUserdataGcMM) and the thread it runs
- * finalizers on at +0x48 */
-struct HksCollector { /* derived name */
-    u8 unknown0[0x10];
-    int finalizeUserdataNoMM; /* +0x10 */
-    int finalizeUserdataGcMM; /* +0x14 */
-    u8 unknown18[0x30];
-    lua_State *state; /* +0x48 */
-};
-
 /* derived names: a structure's metamethod for an event (FUN_00dc74e0, the
  * named slot's word, else its table's value under the global's key) and
  * Lua's luaT_gettmbyobj, an object's metamethod (FUN_00ddc390) */
@@ -908,12 +991,15 @@ struct HksClosure {
     u8 unknown0[0x10];
     struct HksProto *proto; /* +0x10, derived name: the function's code (FUN_00ddb700) */
     void *environment;      /* derived name */
-    u8 unknown20[0x10];
-    /* +0x30, derived names: what a call reads of the function's code
+    u8 unknown20[0x9];
+    /* +0x29, derived name: its instructions, a pointer stored unaligned
+     * up to +0x30 (vm_resume: FUN_00dd7f90 starts a coroutine's function
+     * from it) */
+    u8 code[0x8];
+    /* +0x31, derived names: what a call reads of the function's code
      * (FUN_00dbb6b0): the values its frame needs (+0x31), its flags (+0x33:
      * 2 takes varargs, 4 wants them in a table) and its fixed parameters
      * (+0x34) */
-    u8 unknown30;
     u32 maxStack : 16;
     u8 flags;
     u8 numParams;
@@ -922,6 +1008,10 @@ struct HksClosure {
      * (FUN_00d96220) */
     struct HksUpvalue *upvalues[1];
 };
+
+static_assert(offsetof(HksClosure, code) == 0x29 && offsetof(HksClosure, flags) == 0x33 &&
+                  offsetof(HksClosure, upvalues) == 0x38,
+              "HksClosure::code");
 
 /* derived name: an upvalue of a script function: the value it reaches at
  * +0x20 (FUN_00d96220) */
@@ -964,7 +1054,7 @@ struct HksProto {
     u8 unknown14[0x4];
     u32 codeSize; /* +0x18, derived name: the count of its instructions (FUN_00df0950, FUN_00ddacb0) */
     u8 unknown1c[0x4];
-    const u32 *code;
+    u32 *code;
     /* +0x28 to +0x40, derived names: its constants (16-byte values) and the
      * functions defined in it, each count first (FUN_00dc57d0) */
     int constantCount;
@@ -1043,14 +1133,24 @@ inline int hksi_lua_getstack(lua_State *s, int level, lua_Debug *ar)
 int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar);
 
 struct HksCClosure {
-    u8 unknown0[0x18];
+    u8 unknown0[0x10];
+    /* +0x10, derived name: the C function called (callCFunction, inlined
+     * in vm_resume: FUN_00dd7f90) */
+    int (*function)(lua_State *s);
     void *environment;  /* derived name */
     short upvalueCount; /* +0x20, derived name (FUN_00d96220) */
-    u8 unknown22[0x6];
+    /* +0x22, derived name: bit 0 set, its time not counted apart from the
+     * API call's (callCFunction, inlined in vm_resume: FUN_00dd7f90) */
+    u8 flags;
+    u8 unknown23[0x5];
     HksString *name; /* +0x28, derived name: what hksi_hks_setfname sets (FUN_00db6800) */
     HksObject
         upvalues[1]; /* +0x30, derived name: the pseudo-indices below LUA_GLOBALSINDEX reach them */
 };
+
+static_assert(offsetof(HksCClosure, function) == 0x10 && offsetof(HksCClosure, flags) == 0x22 &&
+                  offsetof(HksCClosure, upvalues) == 0x30,
+              "HksCClosure::function");
 
 /* derived name: Lua's lua_isuserdata: whether an argument holds a full
  * (tag 7) or a light (tag 2) userdata (false past the frame's top) */
@@ -1979,7 +2079,7 @@ struct HksGcObject {
     u64 flags;
 };
 
-void FUN_00dc6090(void *gray, const HksObject *value);
+void FUN_00dc6090(HksCollector *collector, const HksObject *value);
 
 /* derived name: the collector's barrier as a call (leaf_00db9c70.cpp) */
 void FUN_00db9c70(lua_State *s, HksGcObject *parent, const HksObject *value);
@@ -2013,7 +2113,7 @@ inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
 {
     HksGlobal *global = s->global;
     const int type = value->type & 0xf;
-    if (global->gcState == 1) {
+    if (global->collector.gcState == 1) {
         switch (type) {
         case 4: /* a string, table, function, userdata, thread or structure */
         case 5:
@@ -2036,7 +2136,7 @@ inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
             if (!(object->flags & 1)) {
                 object->flags |= 1;
                 if (type != 4)
-                    FUN_00dc6090(global->gray, value);
+                    FUN_00dc6090(&global->collector, value);
             }
         }
     }

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -29,10 +30,8 @@ struct ArgumentReader00c8c290 { /* derived name */
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00c59ef0(Node00c59ef0 *node);                                      /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node);                                    /* derived name */
 
 namespace LuaBindings
 {
@@ -50,7 +49,7 @@ int UpdateTransform(lua_State *state)
     }
     bool updated = false;
     if (object && object->isKindOf(D_5939080)) {
-        Node00c59ef0 *node = reinterpret_cast<Node00c59ef0 *>(object);
+        Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         D_5938c40->world->lockRead();
         FUN_00c59ef0(node);
         D_5938c40->world->unlockRead();

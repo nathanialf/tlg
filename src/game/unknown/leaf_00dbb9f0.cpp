@@ -22,7 +22,7 @@ static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
  * of event 16 (__call) when there is one (a table's, a userdata's or a
  * structure's own metatable, else the one the registry keeps for the
  * value's type); the new top returned. derived name */
-// NONMATCHING: 530 bytes for 530, 137/152 single-unit (round 1380E, 3 compiles): the stack's growth, the
+// NONMATCHING: 530 bytes for 530, 137/152 single-unit and in a mini (round 1380E, 3 compiles; re-measured 1431E): the stack's growth, the
 // shift and both lookups are the base's. Left: the base tests the type 12, 7, then 5 with the type in edi
 // and the value in rax; this build tests 5, 7, 12 (the same with the source in either order: the chain is
 // a switch whose cases the lowering orders by their weights, ascending when equal) with eax and rcx. The

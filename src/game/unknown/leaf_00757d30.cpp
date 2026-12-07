@@ -11,9 +11,7 @@ struct Chain00757d30 {      /* derived name */
     unsigned count;         /* +0x8 */
 };
 
-class Node00c59ef0; /* leaf_00c59ef0.cpp */
-
-void FUN_00c59ef0(Node00c59ef0 *node);                                 /* derived name */
+void FUN_00c59ef0(Object016b85e0 *node);                               /* derived name */
 void FUN_00757f20(Float4 *place, Object016b85e0 *node, unsigned slot); /* derived name */
 
 /* the node and its parents brought up to date under the world's reader
@@ -21,7 +19,7 @@ void FUN_00757f20(Float4 *place, Object016b85e0 *node, unsigned slot); /* derive
 static inline void updateTransform(Object016b85e0 *node) /* derived name */
 {
     D_5938c40->world->lockRead();
-    FUN_00c59ef0(reinterpret_cast<Node00c59ef0 *>(node));
+    FUN_00c59ef0(node);
     D_5938c40->world->unlockRead();
 }
 

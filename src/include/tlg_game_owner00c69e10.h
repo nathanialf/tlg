@@ -39,6 +39,9 @@ class Owner00c69e10 : public Object016ba268 /* derived name */
     /* the vertices made again (leaf_00c69af0.cpp) */
     void FUN_00c69af0(int format, int kind, unsigned count, Object016baa48 *source, int unknown7);
 
+    /* the wet copy of the owner (leaf_009053f0.cpp) */
+    Owner00c69e10 *FUN_009053f0(const char *name, unsigned count);
+
     int format40; /* +0x40: the vertex format FUN_00c69af0 is given, copied by FUN_008f5dd0 */
     /* +0x44: bit 0, whether the buffer object at +0x48 keeps its data
      * itself (kind 1 or 2): the whole word stored by FUN_00c69af0
@@ -51,7 +54,7 @@ class Owner00c69e10 : public Object016ba268 /* derived name */
      * argument); the copy FUN_008f5dd0 makes sets bit 2 of its buffer's
      * flags (`or dword ptr [rax + 0x5c], 0x4` at 0x8f5f02) */
     AtomicRef0045c470<Object016baa48> source50;
-    u8 padding58[0x8];
+    AtomicRef0045c470<Object016b9108> unknown58;            /* +0x58: copied by FUN_009053f0 */
     Array05943280<AtomicRef0045c470<Object016b9108>> slots; /* +0x60 */
     unsigned mask78;                                        /* +0x78 */
     u32 padding7c;

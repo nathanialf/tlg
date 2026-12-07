@@ -43,7 +43,7 @@ static inline NewUpvalue00df0050 *newUpvalue(lua_State *s) /* derived name */
     NewUpvalue00df0050 *upvalue =
         static_cast<NewUpvalue00df0050 *>(FUN_00d98ac0(s, sizeof(NewUpvalue00df0050), 0x12));
     memset(&upvalue->body, 0, sizeof(upvalue->body));
-    if (s->global->gcState == 1)
+    if (s->global->collector.gcState == 1)
         upvalue->marked |= 1;
     return upvalue;
 }

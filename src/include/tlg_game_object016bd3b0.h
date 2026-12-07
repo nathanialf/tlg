@@ -4,45 +4,55 @@
 #define TLG_GAME_OBJECT016BD3B0_H
 
 #include "tlg_game_jsdesc.h"
+#include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_shared.h"
 
-/* derived names: a set of references at +0xd0 of the class below, five of
- * 0x88 bytes: one to a texture and sixteen to shared objects, plain
- * pointers dropped by FUN_00df1030 (the loop at 0xdf11a0) */
+/* derived names: a render texture of the class below and its sixteen
+ * unordered access views (0x88 bytes, five at +0xd0): the texture made by
+ * the creator (FUN_00b981a0), made again at a size with its first view by
+ * makeSetTexture (FUN_00df1960); plain pointers dropped by FUN_00df1030
+ * (the loop at 0xdf11a0) */
 struct Set016bd3b0 /* derived name */
 {
-    Object016b7840 *counted; /* +0x0: made by the constructor's creator (FUN_00b981a0) */
-    JsUnknown *shared8;      /* +0x8 */
-    JsUnknown *shared10;     /* +0x10 */
-    JsUnknown *shared18;     /* +0x18 */
-    JsUnknown *shared20;     /* +0x20 */
-    JsUnknown *shared28;     /* +0x28 */
-    JsUnknown *shared30;     /* +0x30 */
-    JsUnknown *shared38;     /* +0x38 */
-    JsUnknown *shared40;     /* +0x40 */
-    JsUnknown *shared48;     /* +0x48 */
-    JsUnknown *shared50;     /* +0x50 */
-    JsUnknown *shared58;     /* +0x58 */
-    JsUnknown *shared60;     /* +0x60 */
-    JsUnknown *shared68;     /* +0x68 */
-    JsUnknown *shared70;     /* +0x70 */
-    JsUnknown *shared78;     /* +0x78 */
-    JsUnknown *shared80;     /* +0x80 */
+    Object016b7840 *texture; /* +0x0 */
+    View01324860 *access8;   /* +0x8 */
+    View01324860 *access10;  /* +0x10 */
+    View01324860 *access18;  /* +0x18 */
+    View01324860 *access20;  /* +0x20 */
+    View01324860 *access28;  /* +0x28 */
+    View01324860 *access30;  /* +0x30 */
+    View01324860 *access38;  /* +0x38 */
+    View01324860 *access40;  /* +0x40 */
+    View01324860 *access48;  /* +0x48 */
+    View01324860 *access50;  /* +0x50 */
+    View01324860 *access58;  /* +0x58 */
+    View01324860 *access60;  /* +0x60 */
+    View01324860 *access68;  /* +0x68 */
+    View01324860 *access70;  /* +0x70 */
+    View01324860 *access78;  /* +0x78 */
+    View01324860 *access80;  /* +0x80 */
 };
 
-/* derived names: an entry at +0x380 of the class below, sixteen of 0x28
- * bytes with references to shared objects at +0x8 to +0x18, plain pointers
- * dropped by FUN_00df1030 (the loop at 0xdf10e0); the other fields are not
- * traced */
-struct Entry016bd3b0 /* derived name */
-{
-    u8 unknown0[0x8];
-    JsUnknown *shared8;  /* +0x8 */
-    JsUnknown *shared10; /* +0x10 */
-    JsUnknown *shared18; /* +0x18 */
-    u8 unknown20[0x8];
+static_assert(sizeof(Set016bd3b0) == 0x88, "Set016bd3b0: five from +0xd0 to +0x378");
+
+/* derived names: a texture the class below keeps for a size and format,
+ * with its shader resource view and its unordered access view (0x28 bytes,
+ * sixteen from +0x378; findTarget, FUN_00df1e80); the three references
+ * plain pointers dropped by FUN_00df1030 (the loop at 0xdf10e0) */
+struct Target00df1e80 {         /* derived name */
+    u32 width;                  /* +0x0 */
+    u32 height;                 /* +0x4 */
+    u32 format;                 /* +0x8 */
+    Texture01307080 *texture;   /* +0x10 */
+    JsShaderResourceView *view; /* +0x18 */
+    View01324860 *access;       /* +0x20 */
 };
+
+static_assert(sizeof(Target00df1e80) == 0x28, "Target00df1e80: sixteen from +0x378 to +0x5f8");
+
+struct Request00df3010; /* ComputeInterface.cpp */
+struct Image00df3010;   /* ComputeInterface.cpp */
 
 /* derived names: the class whose vtable is at 0x16bd3b0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00b981a0
@@ -51,7 +61,7 @@ struct Entry016bd3b0 /* derived name */
  * +0xc0 and +0x630, dropped by the destructor last first after it hands
  * the object to releaseResources (FUN_00df1030, also called by
  * FUN_00b8e610 at 0xb8e949), which drops those and the references the
- * object holds by plain pointers: the sets at +0xd0, the entries at +0x380,
+ * object holds by plain pointers: the sets at +0xd0, the targets at +0x378,
  * four at +0x600 to +0x618, two of six at +0x660 and +0x690 and two at
  * +0x650 and +0x658. FUN_00df1930, slot 1, is the deleting destructor. The
  * other members are not traced. */
@@ -63,8 +73,8 @@ class Object016bd3b0 /* derived name */
      * references at +0x608 to +0x618 its creator makes and +0x638 to
      * +0x648 (+0xd0 to +0x608 by one memset) */
     Object016bd3b0()
-        : unknown10(), unknown40(), unknown70(), sets(), unknown378(0), entries(), shared600(0),
-          unknown620(), unknown648(0), shared650(0), shared658(0), sharedA(), sharedB()
+        : unknown10(), unknown40(), unknown70(), sets(), targets(), targetCount(0), nextTarget(0),
+          readback(0), unknown620(), unknown648(0), shared650(0), shared658(0), sharedA(), sharedB()
     {
     }
 
@@ -75,6 +85,14 @@ class Object016bd3b0 /* derived name */
     /* FUN_00b981a0 (ComputeInterface.cpp): the buffers, the sets' textures
      * and the view made after construction */
     void createResources(); /* derived name */
+
+    /* the compute functions of ComputeInterface.cpp */
+    void makeSetTexture(int index, u32 width, u32 height);         /* derived name: FUN_00df1960 */
+    Target00df1e80 *findTarget(u32 format, u32 width, u32 height); /* derived name: FUN_00df1e80 */
+    int readBack(Request00df3010 *request, u32 index,
+                 Image00df3010 *image); /* derived name: FUN_00df3010 */
+    int readBackRenderer(Request00df3010 *request, Image00df3010 *first, Image00df3010 *second,
+                         Image00df3010 *third); /* derived name: FUN_00df32f0 */
 
   private:
     u8 unknown8[0x8];
@@ -87,13 +105,14 @@ class Object016bd3b0 /* derived name */
     u64 unknown70[10];
     SharedRef00901550<JsUnknown> sharedc0; /* +0xc0: 0x50 bytes of constants */
     u8 unknownc8[0x8];
-    Set016bd3b0 sets[5]; /* +0xd0 */
-    u64 unknown378;
-    Entry016bd3b0 entries[16]; /* +0x380 */
-    JsUnknown *shared600;      /* +0x600 */
-    JsUnknown *shared608;      /* +0x608: a buffer of 0x80000 bytes for unordered access */
-    JsUnknown *shared610;      /* +0x610: its staging copy, read and written by the CPU */
-    View01324860 *shared618;   /* +0x618: the buffer's unordered access view */
+    Set016bd3b0 sets[5];        /* +0xd0 */
+    Target00df1e80 targets[16]; /* +0x378 */
+    u32 targetCount;            /* +0x5f8: the targets in use */
+    u32 nextTarget;             /* +0x5fc: the one made again when all are */
+    Texture01307080 *readback;  /* +0x600: CPU-readable, made by readBack */
+    JsUnknown *shared608;       /* +0x608: a buffer of 0x80000 bytes for unordered access */
+    JsUnknown *shared610;       /* +0x610: its staging copy, read and written by the CPU */
+    View01324860 *shared618;    /* +0x618: the buffer's unordered access view */
     u64 unknown620[2];
     SharedRef00901550<JsUnknown> shared630; /* +0x630: 0x10 bytes of constants */
     u8 unknown638[0x10];

@@ -40,7 +40,7 @@ static inline HksString *find(lua_State *state, HksString **slots, u32 mask, con
             return 0;
         if (string->hash == hash && string->length() == length && sameText(string, text, length)) {
             if (!isFixed(string)) {
-                int phase = state->global->gcState;
+                int phase = state->global->collector.gcState;
                 if (phase >= 2 && phase <= 4)
                     string->unknown0[0] |= 1;
             }
@@ -80,12 +80,12 @@ HksString *FUN_00dd06f0(HksGlobal::HksStringTable *table, lua_State *state, HksS
         table->slots = newSlots;
         memset(newSlots, 0, bytes);
         table->mask = newSize - 1;
-        for (u32 i = 0; i < state->global->sweptSlots; i++) {
+        for (u32 i = 0; i < state->global->collector.sweptSlots; i++) {
             HksString *string = slots[i];
             if (string && !isFixed(string))
                 string->unknown0[0] |= 1;
         }
-        state->global->sweptSlots = 0;
+        state->global->collector.sweptSlots = 0;
         for (u32 i = 0; i < size; i++) {
             if (HksString *string = slots[i])
                 insert(table, string);

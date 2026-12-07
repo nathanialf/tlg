@@ -82,4 +82,30 @@ static inline void setArray(HksTable *table, lua_State *s, u32 index, const HksO
     table->array[index] = value;
 }
 
+/* derived name: the three blocks of a new table (leaf_00dbdce0.cpp) */
+void FUN_00dbdce0(lua_State *s, size_t hashBytes, size_t arrayBytes, void **blocks);
+
+/* derived name: a new empty table, its object, hash part and array part
+ * from FUN_00dbdce0, the object cleared past its head and given the next
+ * seed */
+static inline HksTable *newTable(lua_State *s)
+{
+    ++s->global->tableCount;
+    void *blocks[3] = {0, 0, 0};
+    FUN_00dbdce0(s, 0, 0, blocks);
+    HksTable *table = static_cast<HksTable *>(blocks[0]);
+    memset(reinterpret_cast<u8 *>(table) + 0x10, 0, 0x30);
+    s->global->tableSeed += 2;
+    table->seed = s->global->tableSeed << 4;
+    table->mask = -1;
+    if (blocks[1])
+        table->nodes = static_cast<HksNode *>(blocks[1]);
+    else
+        table->nodes = 0;
+    table->lastFree = table->nodes;
+    table->array = static_cast<HksObject *>(blocks[2]);
+    table->arraySize = 0;
+    return table;
+}
+
 #endif
