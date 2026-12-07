@@ -70,8 +70,8 @@ int FUN_00489d60(Soldiers0046a360 *soldiers, bool first, bool second, bool *foun
 // pushes and the name's three assignments are the base's; left: (1) `found || first` is merged into
 // an `or` of the two (`setne; or; cmp eax, 1`) where the base branches on each (`cmp byte [rbp-0x31],
 // 0; jne; xor bl, 1; jne`, 0x46a44a); (2) the soldiers' loop counts up a 32-bit index where the base
-// runs down the byte count (`shl rdx, 3; add rsi, 8; add rdx, -8`); (3) the mode is tested for 0
-// first where the base tests 1 first (0x46a4a0); (4) the state and the guard swap r13 and r14.
+// runs down the byte count (`shl rdx, 3; add rsi, 8; add rdx, -8`); (3) the state and the guard swap
+// r13 and r14. (Round 1462E: mode 0 written first gives the base's test of 1 first, 0x46a4a0.)
 int FUN_0046a360(lua_State *state) /* derived name */
 {
     const bool first = toBoolean(state, 1);
@@ -90,10 +90,10 @@ int FUN_0046a360(lua_State *state) /* derived name */
     Soldiers0046a360 *list = D_57c9390->unknown38->unknown900;
     if ((found || first) && list->unknowne8 && !list->anyBusy()) {
         Name name;
-        if (list->mode == 1)
-            name = D_57d57e8;
-        else if (list->mode == 0)
+        if (list->mode == 0)
             name = D_57d57e4;
+        else if (list->mode == 1)
+            name = D_57d57e8;
         else
             name = D_57d57ec;
         FUN_013aacc0(state, name.string(), name.length());

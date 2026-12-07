@@ -20,12 +20,11 @@ struct LuaVectorUserdata { /* derived name */
 void FUN_00c8aa70(lua_State *state, const Float4A *vector);
 void FUN_00c8ab10(lua_State *state, const Float4A *rotation);
 
-/* derived names: Lua's lua_newuserdata (FUN_00dba890), the value a table
- * passed by value holds at a key (FUN_00db7fd0) and Lua's lua_setmetatable
- * by its arguments (FUN_00d971b0) */
+/* derived names: Lua's lua_newuserdata (FUN_00dba890) and the value a
+ * table passed by value holds at a key (FUN_00db7fd0); Lua's
+ * lua_setmetatable by its arguments is tlg_hks.h's FUN_00d971b0 */
 void *FUN_00dba890(lua_State *state, unsigned long size);
 HksObject FUN_00db7fd0(lua_State *state, int type, void *table, const HksObject *key);
-void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table);
 
 /* derived name: the value of a table under a key, both passed by value
  * (FUN_00db8210, its body not written) */

@@ -272,18 +272,30 @@ static_assert(offsetof(HksGlobal, vmLoop) == 0x1c0, "HksGlobal::vmLoop");
 /* derived names: the debugger as print reaches it: the state it is
  * printing for (+0x8, set for the outermost print), its user data (+0x18,
  * handed to FUN_00d91230 first), the depth of nested prints (+0x20) and
- * the line the running function stopped at (+0x38, FUN_00d91040) */
+ * the line the running function stopped at (+0x38, FUN_00d91040). A stop
+ * in the VM's loop (FUN_00d92e50) keeps the state's marked call (its
+ * level at +0x24, -2 for none, and its instruction at +0x30) and whether
+ * it set the state's flag (+0x28), the instruction it stopped at (+0x48),
+ * and frees the registry reference at +0x0 (-2 after) */
 struct HksDebugger {
-    u8 unknown0[0x8];
+    int reference; /* +0x0 */
+    u8 unknown4[0x4];
     lua_State *state; /* +0x8 */
     u8 unknown10[0x8];
-    void *user; /* +0x18 */
-    int depth;  /* +0x20 */
-    u8 unknown24[0x14];
-    int line; /* +0x38 */
+    void *user;        /* +0x18 */
+    int depth;         /* +0x20 */
+    int savedLevel;    /* +0x24 */
+    bool setDebugging; /* +0x28 */
+    u8 unknown29[0x7];
+    const u32 *savedPc; /* +0x30 */
+    int line;           /* +0x38 */
+    u8 unknown3c[0xc];
+    const u32 *stopPc; /* +0x48 */
 };
 
-static_assert(offsetof(HksDebugger, line) == 0x38, "HksDebugger::line");
+static_assert(offsetof(HksDebugger, line) == 0x38 && offsetof(HksDebugger, savedPc) == 0x30 &&
+                  offsetof(HksDebugger, stopPc) == 0x48,
+              "HksDebugger::line");
 
 /* A call's record as the state keeps them (0x18 bytes, from +0x18 of the
  * state): the frame's base first (FUN_00db5b50). derived name. */
@@ -353,7 +365,13 @@ struct lua_State {
     /* +0xc4, derived name: the API timer's mark (HksApiTimer below): 0
      * through a timed call, put back at its end unless it reads -500 then */
     int apiTimerMark;
+    u8 unknownc8[0x14];
+    /* +0xdc, derived name: set while the debugger has the state stopped
+     * (FUN_00d92e50, FUN_00d92a10) */
+    bool debugging;
 };
+
+static_assert(offsetof(lua_State, debugging) == 0xdc, "lua_State::debugging");
 
 /* The time-stamp counter, read through inline assembly as the script VM's
  * API timer reads it (the base joins the halves as `mov eax, eax; shl rdx,
@@ -1034,7 +1052,11 @@ struct HksLocalVariable {
 
 struct HksDebugInfo {
     int lineDefined; /* +0x0, derived name: the line the function is defined on (FUN_00dcb620) */
-    u8 unknown4[0x14];
+    /* +0x4 to +0x10, derived names: the last line, the count of the line
+     * numbers and the numbers, one for each instruction (FUN_00d97c30) */
+    int lastLineDefined;
+    u32 lineInfoCount;
+    int *lineInfo;
     /* +0x18 and +0x20, derived names: the count of its upvalues' names
      * and the names (FUN_00d96220) */
     int upvalueNameCount;
@@ -1051,7 +1073,11 @@ struct HksProto {
     /* +0x12, derived name: below it a register named by a MOVE (opcode 7)
      * is a local variable (FUN_00ddacb0) */
     u16 unknown12;
-    u8 unknown14[0x4];
+    /* +0x14 and +0x15, derived names: its fixed parameters and its flags
+     * (FUN_00d97c30) */
+    u8 numParams;
+    u8 flags;
+    u8 unknown16[0x2];
     u32 codeSize; /* +0x18, derived name: the count of its instructions (FUN_00df0950, FUN_00ddacb0) */
     u8 unknown1c[0x4];
     u32 *code;
@@ -1063,6 +1089,11 @@ struct HksProto {
     HksProto **protos;
     HksDebugInfo *debugInfo;
 };
+
+static_assert(offsetof(HksProto, flags) == 0x15 && offsetof(HksProto, codeSize) == 0x18 &&
+                  offsetof(HksDebugInfo, lineInfo) == 0x10 &&
+                  offsetof(HksDebugInfo, upvalueNameCount) == 0x18,
+              "HksProto::flags");
 
 /* Lua's lua_Debug as far as the bytes read it: the depth of the call it
  * describes at +0x240, and +0x244, which must be 0 to reach its locals
@@ -2203,9 +2234,10 @@ inline void hksi_lua_getfenv(lua_State *s, int index)
  * type read twice (the base stores the environment's slot once for each) */
 #define lua_isnoneornil(s, n) (typeAt(s, n) == -1 || typeAt(s, n) == 0)
 
-/* derived name: an object's metatable set to a table (FUN_00d971b0, its
- * body not written; tlg_lua_bindings.h's signature) */
-void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table);
+/* derived name: Lua's lua_setmetatable by its arguments, an object's
+ * metatable set to a table (leaf_00d971b0.cpp); returns 0 (the base's
+ * `xor eax, eax` before its ret; no caller reads it) */
+int FUN_00d971b0(lua_State *state, const HksObject *object, const HksObject *metatable);
 
 /* hksi_lua_setmetatable (the name from its assertion message; its home
  * lua_impl.inl, out of line at FUN_00ddb270), inlined: the value at an index

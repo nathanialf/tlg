@@ -5,21 +5,47 @@
 #ifndef TLG_SNDX_PLAYER_H
 #define TLG_SNDX_PLAYER_H
 
+#include <stddef.h>
+
 #include "tlg_types.h"
 
 struct Object00efb0a0;
 
 /* derived names: the parameters' marks: one bit per parameter in two sets
  * (+0x0 and +0x10) and one per group in two words (+0x20, +0x24); the
- * values follow at the offsets the table gives */
+ * values follow at the offsets the table gives (the last ends at +0x18c, a
+ * player's slots follow it at its +0x248). FUN_00edca40 fills a copy of a
+ * sound's on the stack (FUN_00f0b5d0) */
 struct Parameters00edb7d0 { /* derived name */
     u32 dirty[4];
     u32 changed[4];    /* +0x10 */
     u32 dirtyGroups;   /* +0x20 */
     u32 changedGroups; /* +0x24 */
+    u8 unknown28[0x44];
+    f32 unknown6c; /* +0x6c: parameter 17 */
+    u8 unknown70[0x8];
+    f32 unknown78; /* +0x78: parameter 20 */
+    u8 unknown7c[0xa8];
+    s8 places[8]; /* +0x124: parameters 75 to 82, a byte each (kind 0) */
+    u8 unknown12c[0x60];
+
+    /* derived name: whether parameter `id` has been set */
+    bool isSet(u32 id) const
+    {
+        return dirty[id >> 5] & (1u << (id & 31));
+    }
+
+    f32 value(u32 id) const; /* derived name */
 };
 
+static_assert(offsetof(Parameters00edb7d0, unknown78) == 0x78, "parameter 20");
+static_assert(offsetof(Parameters00edb7d0, places) == 0x124, "parameters 75 to 82");
+
+struct Sound00edca40; /* derived name */
+
 void FUN_00edb7d0(Parameters00edb7d0 *self, u32 id, f32 value); /* derived name */
+/* derived name: a sound's parameters as they stand */
+void FUN_00edca40(Sound00edca40 *sound, Parameters00edb7d0 *parameters); /* derived name */
 
 /* derived names: how one of the 107 parameters is stored (the table at
  * 0x1520fb0, 16 bytes each): its kind (0 a byte, 1 to 3 a float kept in
@@ -35,6 +61,29 @@ struct ParameterInfo00edb7d0 { /* derived name */
 };
 
 extern const ParameterInfo00edb7d0 D_1520fb0[];
+
+/* derived name: parameter `id` (at most 106) as it is set, or the table's
+ * default until it is first set */
+inline f32 Parameters00edb7d0::value(u32 id) const
+{
+    const ParameterInfo00edb7d0 *info = &D_1520fb0[id];
+    if (!isSet(id))
+        return info->initial;
+    const u8 *field = reinterpret_cast<const u8 *>(this) + info->offset;
+    f32 value = 0.0f;
+    switch (info->kind) {
+    case 0:
+        value = *reinterpret_cast<const s8 *>(field);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        value = *reinterpret_cast<const f32 *>(field);
+        break;
+    }
+    return value;
+}
 
 /* derived name: the value kept in [min, max] */
 static inline f32 clampValue(f32 value, f32 min, f32 max) /* derived name */

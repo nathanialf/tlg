@@ -57,15 +57,15 @@ static inline bool remapPrototype(HksTable *map, u32 *instruction)
 }
 
 /* derived names: a loaded function's instructions that name a structure
- * prototype (the opcodes 0x50 and 0x59 in their own operand, 0x4b and 0x51
- * of the kind 0xc in the next instruction's) given the ids of this VM, then
- * its functions' the same; false, with the error pushed, when an id is not
- * in the table or the operand's instruction is past the end */
-// NONMATCHING: 830 bytes for 850, 153 of 226 instructions in an aligned diff (round 1444E, 2 compiles,
-// written only). The lookup of the table, the two remaps (each its own copy, as the base's), the errors
-// and the recursion are the base's; left first: the base lowers the opcode's switch as a jump table over
-// 0x50 to 0x59 (0x4b tested before it, `lea esi, [rdx-0x50]; cmp esi, 9`), this build as a compare chain;
-// the registers follow from there.
+ * prototype (the opcodes 0x53 and 0x59 in their own operand, 0x4b and 0x50,
+ * and 0x51 of the kind 0xc, in the next instruction's) given the ids of this
+ * VM, then its functions' the same; false, with the error pushed, when an id
+ * is not in the table or the operand's instruction is past the end */
+// NONMATCHING: 878 bytes for 850 (round 1453E, 3 compiles in all). The base's jump table over 0x50 to
+// 0x59 (0x50 to the next instruction's operand, 0x51 the kind test, 0x53 and 0x59 the own operand, the
+// rest past) is this build's too, 0x4b tested before it. Left: register allocation from the prologue
+// (the base keeps the loader in a stack slot at rbp-0x48 and the code's base in r12, this build the
+// loader in r14 and the table in the slot).
 int FUN_00d9bbd0(Loader00d9bbd0 *loader, HksProto *proto)
 {
     HksTable *map = static_cast<HksTable *>(toPointerAt(loader->state, loader->prototypeMap));
@@ -73,7 +73,7 @@ int FUN_00d9bbd0(Loader00d9bbd0 *loader, HksProto *proto)
     for (u32 *pc = proto->code; pc < proto->code + proto->codeSize; ++pc) {
         bool remapped = true;
         switch (*pc >> 25) {
-        case 0x50:
+        case 0x53:
         case 0x59:
             remapped = remapPrototype(map, pc);
             break;
@@ -82,6 +82,7 @@ int FUN_00d9bbd0(Loader00d9bbd0 *loader, HksProto *proto)
                 break;
             /* fall through */
         case 0x4b:
+        case 0x50:
             if (!(pc + 1 < proto->code + proto->codeSize)) {
                 FUN_013aacc0(loader->state, "Malformed bytecode stream", 25);
                 ok = 0;

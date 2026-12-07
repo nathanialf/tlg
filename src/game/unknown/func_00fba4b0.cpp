@@ -205,6 +205,51 @@ void FUN_00faab20(Object016d3ef8 *fade, Array01343a80<Record00fbd1d0> &segments,
         FUN_00faab20(fade, segments, node.children.at(i), node);
 }
 
+/* derived names: the box of the bones under node (FUN_00faab20's segments
+ * from a node of no joint): its centre, and the smaller of the scales of two
+ * of its axes (200 over the box's size along each, the axes picked by index) */
+// NONMATCHING: 13/145 single-unit, 498 bytes against 592 (1 compile): FUN_00fab090's residual,
+// the module-only inlining of the heap index and of the block's release (94 bytes here, 98 there),
+// and the frame's order (the base: the scales nearest the guard, the segments at -0x60, the parent
+// node at -0x80)
+Float4A FUN_00faae40(Object016d3ef8 *fade, const TreeNode013dfc20 &node, int first,
+                     int second) /* derived name */
+{
+    Array01343a80<Record00fbd1d0> segments;
+    FUN_00faab20(fade, segments, node, TreeNode013dfc20());
+    float minX = 1e9f;
+    float minY = 1e9f;
+    float minZ = 1e9f;
+    float maxX = -1e9f;
+    float maxY = -1e9f;
+    float maxZ = -1e9f;
+    for (unsigned i = 0; i < segments.size(); ++i) {
+        const Record00fbd1d0 &segment = segments.at(i);
+        minX = minX < segment.from.x ? minX : segment.from.x;
+        maxX = maxX > segment.from.x ? maxX : segment.from.x;
+        minY = minY < segment.from.y ? minY : segment.from.y;
+        maxY = maxY > segment.from.y ? maxY : segment.from.y;
+        minZ = minZ < segment.from.z ? minZ : segment.from.z;
+        maxZ = maxZ > segment.from.z ? maxZ : segment.from.z;
+        minX = minX < segment.to.x ? minX : segment.to.x;
+        maxX = maxX > segment.to.x ? maxX : segment.to.x;
+        minY = minY < segment.to.y ? minY : segment.to.y;
+        maxY = maxY > segment.to.y ? maxY : segment.to.y;
+        minZ = minZ < segment.to.z ? minZ : segment.to.z;
+        maxZ = maxZ > segment.to.z ? maxZ : segment.to.z;
+    }
+    Float4A result;
+    result.x = (maxX + minX) * 0.5f;
+    result.y = (maxY + minY) * 0.5f;
+    result.z = (maxZ + minZ) * 0.5f;
+    float scales[3];
+    scales[0] = 200.0f / (maxX - minX);
+    scales[1] = 200.0f / (maxY - minY);
+    scales[2] = 200.0f / (maxZ - minZ);
+    result.w = scales[first] < scales[second] ? scales[first] : scales[second];
+    return result;
+}
+
 /* derived name: the point moved onto the plane through (ox, oy, oz) whose
  * normal is (nx, ny, nz), in place (its definition is not written; the six
  * floats are what the base's link left of two vectors taken by reference) */

@@ -8,11 +8,11 @@
  * cleared; the rig's records cleared and chained into one free list, its
  * groups' lists emptied; the pair let go and one entry of the pool pushed
  * for each pose of the rig */
-// NONMATCHING: 358 bytes for the base's 340 (round 1145D, 2 compiles): the groups' loop is strength-reduced here (offset
-// from 0x38, count down) where the base indexes each turn (`movsxd rcx, ecx; shl rsi, 6`) and keeps the five
-// stores apart (+0x34 and +0x30 merged here); the pool's loop reloads the index after each push where the
-// base keeps it in ebx (FUN_0137ab90's body unwritten: the link sees it leave the int alone); the thunk
-// 0xb3d480 is a 9-byte jump single-unit
+// NONMATCHING: 358 bytes for the base's 340 (round 1468D): the groups' loop indexes each turn as the base
+// (`movsxd`, `shl rsi, 6`: an unsigned counter through Rig016cf260::group(int), cookbook 36900); left: +0x34 and
+// +0x30 stored as one qword here (apart in the base); the pool's loop reloads the index after each push where the
+// base keeps it in ebx and ends on `jne` (FUN_0137ab90's body unwritten: the link sees it leave the int alone);
+// the thunk 0xb3d480 is a 9-byte jump single-unit
 void Object016c7d80::reset()
 {
     unknown48 = 0;
@@ -30,8 +30,8 @@ void Object016c7d80::reset()
         records[last].next = -1;
         rig->freeRecord = 0;
         const unsigned groupCount = rig->groupCount;
-        for (int i = 0; i < groupCount; ++i) {
-            Group016cf260 &group = rig->groups[i];
+        for (unsigned i = 0; i < groupCount; ++i) {
+            Group016cf260 &group = rig->group(i);
             group.lists[0].removeAll();
             group.lists[1].removeAll();
             group.unknown38 = 0;

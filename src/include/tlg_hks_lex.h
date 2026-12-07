@@ -72,7 +72,11 @@ struct LexState00d9eb40 { /* derived name */
     Token00d9eb40 lookahead; /* +0x70: 0x400024 when none */
     u8 unknown80[0x8];
     Reporter00d9eb40 *reporter; /* +0x88 */
-    u8 unknown90[0x4];
+    /* +0x90, derived name: the decimal point a numeral's '.' is replaced
+     * by before it is converted, the locale's tried when the conversion
+     * fails (FUN_00d9ec30) */
+    char decpoint;
+    u8 unknown91[0x3];
     int utf8; /* +0x94: set when the input began with UTF-8's byte order mark (FUN_00df01c0) */
 
     /* derived name: the current token */
@@ -81,6 +85,10 @@ struct LexState00d9eb40 { /* derived name */
         return token;
     }
 };
+
+static_assert(offsetof(LexState00d9eb40, decpoint) == 0x90 &&
+                  offsetof(LexState00d9eb40, utf8) == 0x94,
+              "LexState00d9eb40::decpoint");
 
 /* derived name: appends a character to the buffer (leaf_00d9e3b0.cpp) */
 int FUN_00d9e3b0(Buffer00d9e3b0 *buffer, char c);

@@ -49,6 +49,34 @@ void FUN_00dd0320(lua_State *s, const char *name)
         FUN_00dcb2e0(profiler, s);
 }
 
+extern const char D_15bea8d[99];  /* the assertion's format */
+extern const char D_15b9abf[16];  /* "lua_pushfstring" */
+extern const char D_15b906b[102]; /* this file's name, as its assertions pass it */
+
+/* hksi_lua_pushvfstring (the name from its assertion message, FUN_00dd44b0,
+ * its body not written) */
+const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
+
+/* lua_pushfstring (the name from its assertion message): the text formatted
+ * and pushed (hksi_lua_pushvfstring); timed as an API call. The public
+ * entry beside hksi_lua_pushfstring (FUN_00d96630), the same body. */
+// NONMATCHING: 518 bytes for 511, register assignment only (round 1469E, 1 compile): FUN_00d96630's
+// residual: the base keeps the saved mark in r12d and reads the stack guard's address again at the end;
+// here the guard's address stays in r12 and the mark is spilled
+const char *FUN_00d97520(lua_State *s, const char *format, ...)
+{
+    if (!(s != 0)) {
+        printf(D_15bea8d, 0x1a01a376, D_15b8c8e, D_15b9abf, D_15b8c98, D_15b906b, 1188);
+        __builtin_trap();
+    }
+    HksApiTimer timer(s);
+    va_list arguments;
+    va_start(arguments, format);
+    const char *text = FUN_00dd44b0(s, format, arguments);
+    va_end(arguments);
+    return text;
+}
+
 /* hksi_lua_gc (the name from its assertion message), Lua's lua_gc: stop,
  * restart (the collector's thread for finalizers made when first needed),
  * a full collection, the bytes in use in kilobytes and the rest in bytes,
@@ -234,7 +262,8 @@ static inline int structureTag(const HksStruct *structure, const HksString *key)
     for (size_t i = 0; i < type->slotCount; ++i) {
         if (type->slots[i].name == key) {
             const size_t index = type->slots[i].index;
-            return reinterpret_cast<const u8 *>(structure->words)[index / 8 * 64 + index % 8] & 0xf;
+            return reinterpret_cast<const u8 *>(structure->words)[(index >> 3 << 6) + (index & 7)] &
+                   0xf;
         }
     }
     if (const HksTable *table = structure->table)
@@ -242,11 +271,13 @@ static inline int structureTag(const HksStruct *structure, const HksString *key)
     return 0;
 }
 
-// NONMATCHING: 1977 bytes as the base, 15/491 single-unit and in a mini (round 1399E, 2 compiles, written only; 1431E): the
-// type tests come out 5, 7, 12 (SelectionDAGBuilder's switch lowering, equal case weights keep the
-// values' order, SelectionDAGBuilder.cpp:7930-7948) where the base tests 12, 7, 5; the order 5, 7, 12
-// in the source with the userdata's arm apart is 1536 bytes (worse). Then register assignment (the
-// object's word in r9 in the base, r10 here). Next: what gives the base's case weights.
+// NONMATCHING: 1961 bytes for 1977, 19/487 single-unit (351 of 484 by an aligned diff; round 1469E): the
+// type tests 12, 7, 5 as the base (the table's arm written first, and the loop end's table test before the
+// structure's, cookbook 36860) and the slot byte's index the base's `(i << 3) & 0x7c0` (a shift, not a
+// division: InstCombine narrows `udiv (zext i8)` to i8, visitUDiv). Left: register assignment (the
+// object's type stays in esi and is spilled at the loop top in the base, copied to r11d here; its word in
+// r9, r10 here) and the blocks after the metatable lookups (the base shares one `test byte [rcx], 0xf`
+// tail per arm; here two pointer loads), 16 bytes.
 /* derived names: Lua's luaV_settable for a string key: a structure's or a
  * table's store when the key is there or the metatable has no method of
  * event 2 (newindex); a function method called with the object, the key and
@@ -260,18 +291,7 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
     for (int depth = 32;;) {
         const int type = object.type & 0xf;
         HksObject method;
-        if (type == 12) {
-            HksStruct *structure = object.value.structure;
-            if (structureTag(structure, key)) {
-                FUN_013bf230(structure, s, key, value);
-                return;
-            }
-            method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
-            if (!(method.type & 0xf)) {
-                FUN_013bf230(structure, s, key, value);
-                return;
-            }
-        } else if (type == 5) {
+        if (type == 5) {
             HksTable *table = object.value.table;
             if (getString(table, key)->type & 0xf) {
                 FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(table), s, key, value);
@@ -280,6 +300,17 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
             method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
             if (!(method.type & 0xf)) {
                 FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(table), s, key, value);
+                return;
+            }
+        } else if (type == 12) {
+            HksStruct *structure = object.value.structure;
+            if (structureTag(structure, key)) {
+                FUN_013bf230(structure, s, key, value);
+                return;
+            }
+            method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
+            if (!(method.type & 0xf)) {
+                FUN_013bf230(structure, s, key, value);
                 return;
             }
         } else {
@@ -333,12 +364,12 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
             FUN_00d9cfb0(s, D_15bc7ca);
         --depth;
         object = method; /* Lua: t = tm, the store repeated on the method */
-        if (tag == 12 && !object.value.structure->metatable) {
-            FUN_013bf230(object.value.structure, s, key, value);
-            return;
-        }
         if (tag == 5 && !object.value.table->metatable) {
             FUN_00dbca50(reinterpret_cast<Table00dbca50 *>(object.value.table), s, key, value);
+            return;
+        }
+        if (tag == 12 && !object.value.structure->metatable) {
+            FUN_013bf230(object.value.structure, s, key, value);
             return;
         }
     }
@@ -795,4 +826,95 @@ void FUN_00dd7f90(lua_State *s, s64 nargs)
     returnValues(s, s->base - s->callInfo->unknown12 - 1, n);
     profile(s, 3);
     s->status = 1;
+}
+
+extern const char D_15b941b[15]; /* "hksi_lua_pcall" */
+extern const char D_15b944e[46]; /* the arguments' message */
+
+/* derived names: the protected call of a function of the stack (FUN_013bd2d0,
+ * its body not written: its status, 0 when nothing was raised) and the
+ * profiler told of a return to a state at a depth (leaf_00dcb1e0.cpp) */
+int FUN_013bd2d0(lua_State *s, void (*function)(lua_State *, s64, int, const void *), s64 nargs,
+                 int nresults);
+void FUN_00dcb1e0(Writer00dcaee0 *writer, u64 first, u32 second);
+
+/* hksi_lua_pcall (the name from its assertion messages), Lua's lua_pcall:
+ * the function below the top nargs values called in protected mode; on an
+ * error the handler at errfunc (0 for none) is called on the message in
+ * protected mode too (-300 when it fails or is not a function), the yield
+ * count, the open upvalues above the function, the call record, the frame
+ * and the debugger's stop put back, the message left in the function's
+ * place and the profiler told; timed as an API call */
+// NONMATCHING: 1275 bytes for 1274, 155 of 305 by an aligned diff single-unit (round 1474E, 3 compiles): every
+// block the base's; the state in r14 (base r13), so registers differ throughout. Left besides: the
+// upvalue's next is loaded once before the head test here (SimplifyCFG hoists both arms' loads), the base
+// loads it in each arm; the handler's status a `cmove` of the old status (base `cmovne` of -300); the
+// protected call's function a GOT load single-unit (FUN_00dd60c0 not defined in the unit).
+int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc)
+{
+    if (!(s != 0)) {
+        printf(D_15bea8d, 0x990abc6, D_15b8c8e, D_15b941b, D_15b8c98, D_15b906b, 835);
+        __builtin_trap();
+    }
+    HksApiTimer timer(s);
+    if (!(argumentCount(s) >= nargs + 1)) {
+        printf(D_15bea8d, 0xab091106, D_15b942a, D_15b941b, D_15b944e, D_15b906b, 841);
+        __builtin_trap();
+    }
+    const int yieldCount = s->unknown98;
+    const int depth = callDepth(s);
+    const int top = s->top - s->stack;
+    const int base = s->base - s->stack;
+    const bool debugging = s->debugging;
+    int status = FUN_013bd2d0(s, FUN_00dd60c0, nargs, nresults);
+    if (status != 0) {
+        if (errfunc != 0) {
+            HksObject *handler = &s->stack[(errfunc < 0 ? top : base - 1) + errfunc];
+            const int type = handler->type & 0xf;
+            if (type == 9 || type == 10) {
+                HksObject *pushed = s->top;
+                *pushed = *handler;
+                s->top = pushed + 1;
+                hksi_lua_insert(s, -2);
+                if (FUN_013bd2d0(s, FUN_00dd60c0, 1, 1) != 0)
+                    status = -300;
+            } else {
+                status = -300;
+            }
+        }
+        s->unknown98 = yieldCount;
+        HksObject *level = s->stack + top - nargs;
+        HksUpvalue *previous = s->openUpvalues;
+        for (HksUpvalue *upvalue = previous; upvalue; upvalue = upvalue->next) {
+            if (upvalue->value < level) {
+                previous = upvalue;
+                continue;
+            }
+            NewUpvalue00df0050::Body &body = reinterpret_cast<NewUpvalue00df0050 *>(upvalue)->body;
+            body.closed = *body.value;
+            body.value = &body.closed;
+            gcBarrier(s, reinterpret_cast<HksGcObject *>(upvalue), &body.closed);
+            if (upvalue == s->openUpvalues) {
+                s->openUpvalues = upvalue->next;
+                previous = s->openUpvalues;
+            } else {
+                previous->next = upvalue->next;
+            }
+        }
+        HksObject *function = s->stack + top - (nargs + 1);
+        s->callInfo = s->callInfos + depth;
+        HksObject *message = s->top - 1;
+        s->base = s->stack + base;
+        s->top = function;
+        *function = *message;
+        s->top = function + 1;
+        if (!debugging && s->debugging) {
+            s->unknown38 = 0;
+            s->unknown40 = -2;
+            s->debugging = false;
+        }
+        if (Writer00dcaee0 *profiler = s->global->profiler)
+            FUN_00dcb1e0(profiler, reinterpret_cast<u64>(s), callDepth(s));
+    }
+    return status;
 }

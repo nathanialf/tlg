@@ -293,6 +293,14 @@ class JsDeviceContext : public Object0130acb0
         changed46a0 |= 2;
     }
 
+    /* derived name: bits 16 to 21 of the word at +0x46a8, marked changed
+     * (FUN_00bc2620: 8 around its draw, then 0) */
+    void setUnknown46a8(u32 value)
+    {
+        unknown46a8 = (unknown46a8 & ~0x3f0000u) | value << 16;
+        changed46a4 = true;
+    }
+
   private:
     u8 unknown30[4];
     int dispatches; /* +0x34: raised by slots 10 and 11 (derived name) */
@@ -344,7 +352,13 @@ class JsDeviceContext : public Object0130acb0
     JsUnknown *unknown4690; /* +0x4690 */
     JsUnknown *unknown4698; /* +0x4698 */
     u8 changed46a0;         /* +0x46a0 (derived name) */
-    u8 unknown46a1[0x46c8 - 0x46a1];
+    u8 unknown46a1[3];
+    /* derived names: the word at +0x46a8 whose bits 16 to 21
+     * setUnknown46a8 sets, marked changed by +0x46a4 */
+    bool changed46a4; /* +0x46a4 */
+    u8 padding46a5[3];
+    u32 unknown46a8; /* +0x46a8 */
+    u8 unknown46ac[0x46c8 - 0x46ac];
     void *state46c8; /* +0x46c8 (derived name) */
     u8 unknown46d0[0x8];
     bool state46c8Changed; /* +0x46d8 (derived name) */
@@ -379,5 +393,7 @@ class JsDeviceContext : public Object0130acb0
     u8 unknown130bc[0x130d0 - 0x130bc];
     Target01499f10 *unknown130d0; /* +0x130d0: stored by slot 35, returned by slot 36 */
 };
+
+static_assert(sizeof(JsDeviceContext) == 0x130d8, "JsDeviceContext: +0x130d0 last");
 
 #endif

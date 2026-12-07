@@ -57,9 +57,13 @@ struct Component00469b70 : Component00503fb0 { /* derived name */
     Part00469b70 *part; /* +0x378 */
     u8 unknown380[0x10];
     Record00469b70 *unknown390; /* +0x390 */
-    u8 unknown398[0xa78 - 0x398];
+    u8 unknown398[0x47c - 0x398];
+    int unknown47c; /* +0x47c: the soldiers FUN_00ab0250 lists have it 0 (0xab058e) */
+    u8 unknown480[0xa78 - 0x480];
     Name holderName; /* +0xa78 */
 };
+
+static_assert(__builtin_offsetof(Component00469b70, unknown47c) == 0x47c, "the field's offset");
 
 /* the object FUN_0045c470 sets the component's reference to: a class of its
  * own over the counted one (the pointer is converted before the exchange:

@@ -23,6 +23,7 @@ Object016b2430::Object016b2430(const Name &name) : Object016b9108(name)
     unknownd0 = 0;
     unknownd8 = 0;
     unknowne0 = 0;
+    unknowne4 = 0;
     unknowne8 = 0;
 }
 

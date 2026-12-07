@@ -481,7 +481,8 @@ int FUN_001ab6b0(const Object001ab450 *self, u64 *out, u32 x, u32 y, u32 z) /* d
 // out to a block per 0x80d30000, keeps the result in r12 and spills both buffers; it tests right == left and fuses
 // only the height's and depth's subtractions); the base tests the tile kind 4 before 1 (this build makes the two
 // tests one switch, 1 first); in the tile path the base keeps the y and x loop guards inside the z loop (this build
-// unswitches the y guard). The element path is the base's but for registers: FUN_001ab7e0 moved into this file
+// unswitches the y guard; round 1460S: kind 1's arm written first gives the same 1-then-4 order, so
+// neither arm's block is the one after the switch). The element path is the base's but for registers: FUN_001ab7e0 moved into this file
 // (the base keeps the bits across its call), y and z u32 and x u32 widened. Next: what keeps the kind tests apart.
 int FUN_001abaf0(const Object001ab450 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
@@ -618,7 +619,7 @@ int FUN_001abaf0(const Object001ab450 *surface, void *destination, const void *s
 
 // NONMATCHING: FUN_001abaf0's twin (the copy out of the surface), 1676 bytes for 1660, the same residual; the base
 // also writes the copy through its third argument here (the slow path's store and the tile copy's first argument)
-int FUN_001ac1d0(const Object001ab450 *surface, void *destination, const void *source,
+int FUN_001ac1d0(const Object001ab450 *surface, void *destination, void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !box)
@@ -645,7 +646,7 @@ int FUN_001ac1d0(const Object001ab450 *surface, void *destination, const void *s
     if (width > rowPitch || width * height > slicePitch)
         return 0x80d30000;
     /* the copy goes into the third argument, the surface being the second */
-    u8 *const linear = static_cast<u8 *>(const_cast<void *>(source));
+    u8 *const linear = static_cast<u8 *>(source);
     TileCopy001abaf0 copy = 0;
     if (surface->kind == 4) {
         switch (surface->bits) {
@@ -985,7 +986,7 @@ int FUN_001aed80(void *destination, const void *source, const SurfaceParams001ae
     }
 }
 
-int FUN_001af110(void *destination, const void *source, const SurfaceParams001aebe0 *params,
+int FUN_001af110(void *destination, void *source, const SurfaceParams001aebe0 *params,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !params || !box)

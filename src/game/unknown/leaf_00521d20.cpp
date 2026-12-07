@@ -18,10 +18,13 @@ template <class T> static inline T maximum(T a, T b)
  * the other path made (FUN_005206b0) and what it leaves walked from the
  * tail, then the turn (FUN_00517010) when that ends within the path's
  * length. Returns 1 when the step was made. */
-// NONMATCHING: 42/88, 367 bytes for 372: the walk's result is tested before the length compare (the base
-// compares +0x330 with +0x348 first and tests the result after, as in FUN_003b0f80's draft; written
-// `result && ...` the result's constants are threaded through: 16/88); the distance's spill and the
-// 0.01's load scheduled after the call's argument moves.
+// NONMATCHING: 69/88 single-unit, 372 bytes as the base's (round 1467S: the turn's result
+// taken only when the walk ends, `result ? ... : 0`, keeps the two tests apart in the base's
+// order: the 0 is the phi's constant, so SimplifyCFG cannot fold them into one `and`, which
+// Reassociate's rank had put result first). Left: (1) the base loads the 0.01 first and stores
+// the distance for the call after the four clamps (the build stores it at the entry); (2) the
+// distance's test `vucomiss d, 0; jbe` in the base, `vucomiss 0, d; jae` here (an early
+// `if (!(distance > 0.0f)) return 1;` gives the same).
 int FUN_00521d20(Object016ab1d8 *path, Object016ab1d8 *other, int *index, float distance)
 {
     path->unknown33c = maximum(0.01f, path->unknown33c);
@@ -33,8 +36,8 @@ int FUN_00521d20(Object016ab1d8 *path, Object016ab1d8 *other, int *index, float 
     int result = 1;
     if (distance > 0.0f) {
         result = walkFromTail(path, distance);
-        if (!(path->unknown330 > path->length348) && result)
-            result = FUN_00517010(path, 0.0f, 0);
+        if (!(path->unknown330 > path->length348))
+            result = result ? FUN_00517010(path, 0.0f, 0) : 0;
     }
     return result;
 }

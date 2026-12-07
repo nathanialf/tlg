@@ -53,7 +53,7 @@ int FUN_001af030(void *destination, const void *source,
                         region.right * region.bottom);
 }
 
-int FUN_001af3c0(void *destination, const void *source,
+int FUN_001af3c0(void *destination, void *source,
                  const SurfaceParams001aebe0 *surface) /* derived name */
 {
     if (!surface)

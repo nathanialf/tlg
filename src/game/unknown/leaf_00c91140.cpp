@@ -1,26 +1,33 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_object0134f620.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_hks.h"
 
 /* derived names: a reader of one argument of the frame (as
  * leaf_003e7260.cpp's): the state, a null pointer, the argument as an index
- * from the top and two ints cleared. 0x20 bytes. */
+ * from the top and two ints cleared. 0x20 bytes. For a property's value
+ * (FUN_013ca090 hands FUN_00c8bd40 its reader) the pointer is the property
+ * stored to (its class name read at +0x18: `mov rcx, [r13+8]; mov ecx,
+ * [rcx+0x18]`) and the ints the operation and the element, as
+ * tlg_game_property00e78f90.h's ArgumentReader00c91760 holds them. */
 struct ArgumentReader00c8c290 { /* derived name */
 
     explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
+        : state(state_), property(0), operation(0), element(0)
     {
         index =
             -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
     }
 
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
+    lua_State *state;                 /* +0x0 */
+    const Property00e78f90 *property; /* +0x8 */
+    int index;                        /* +0x10 */
+    int operation;                    /* +0x14 */
+    int element;                      /* +0x18 */
 };
 
 /* derived names: reads the reader's argument as a Name into `name`: nil
@@ -149,4 +156,56 @@ int nextEntryAt(lua_State *s, int index)
         return 0;
     }
     return 1;
+}
+
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+
+/* derived names: FUN_0134ea50's operation over an array of counted
+ * references (-3 to 3; its body not written). FUN_00c8bd40 and FUN_013a6f60
+ * call it. */
+void FUN_013ab5f0(Object0134f620 *values, const Ref00503fb0<Object016b9108> &value, int operation,
+                  int index);
+
+/* derived names: reads the reader's argument into the property's array of
+ * counted references (the reader holding the operation and the element): an
+ * object, read starting from the element at `element` for the operation 0,
+ * of the property's class or one derived from it, changes the array by the
+ * operation (FUN_013ab5f0); with no object, a table read with an operation
+ * above 0 appends each value under a number key that is an object of that
+ * class. In this unit: nextEntryAt is inlined at the unit stage (its loop
+ * is not rotated, the lookup at its head once, 0xc8c049) and the table's
+ * type is compared with 5 itself (`cmp eax, 5` before the 9 and 10 test,
+ * no scriptKind range check) */
+// NONMATCHING: module-only, one instruction (round 1471D). In a mini with func_00503fb0.cpp, func_00c14bc0.cpp,
+// leaf_0138e360.cpp, leaf_00c7aac0.cpp and leaf_013ab5f0.cpp: 1360 bytes for 1360, every instruction the base's but
+// the release after FUN_013ab5f0, whose dead-mark test reads `[r15+8]` where the base reads `[rbx]` (the address
+// formed before the call; the loop's release after add() has it). FUN_013ab5f0's body must be in the module: with
+// it the release reads no second copy of the temporary (its parameter read only), without it 1377 bytes
+void FUN_00c8bd40(ArgumentReader00c8c290 *reader, Object0134f620 *values)
+{
+    Object016b9108 *object =
+        reader->operation == 0 && reader->element >= 0 && reader->element < (int)values->size()
+            ? Ref00503fb0<Object016b9108>(values->at(reader->element)).get()
+            : 0;
+    FUN_00c8c290(reader, &object);
+    if (object) {
+        if (object->isKindOf(D_5945a38->type(reader->property->className)))
+            FUN_013ab5f0(values, Ref00503fb0<Object016b9108>(object), reader->operation,
+                         reader->element);
+        return;
+    }
+    if (typeAtUnchecked(reader->state, reader->index) != 5 || reader->operation <= 0)
+        return;
+    pushNil(reader->state);
+    while (nextEntryAt(reader->state, reader->index - 1)) {
+        HksObject *key;
+        if (!indexToHksObjectUnchecked(reader->state, -2, &key) &&
+            FUN_00db70c0(reader->state, key)) {
+            Object016b9108 *read = 0;
+            FUN_00c8c290(reader, &read);
+            if (read && read->isKindOf(D_5945a38->type(reader->property->className)))
+                values->add(Ref00503fb0<Object016b9108>(read));
+        }
+        pop(reader->state, 1);
+    }
 }

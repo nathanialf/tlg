@@ -172,7 +172,7 @@ int FUN_001ab100(const Object001aaaf0 *surface, void *destination, const void *s
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
 int FUN_001abaf0(const Object001ab450 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
-int FUN_001ac1d0(const Object001ab450 *surface, void *destination, const void *source,
+int FUN_001ac1d0(const Object001ab450 *surface, void *destination, void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
 int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
@@ -184,7 +184,7 @@ int FUN_001ad690(const Object001ac870 *surface, void *destination, const void *s
  * (leaf_001aaaf0.cpp) */
 int FUN_001aed80(void *destination, const void *source, const SurfaceParams001aebe0 *params,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
-int FUN_001af110(void *destination, const void *source, const SurfaceParams001aebe0 *params,
+int FUN_001af110(void *destination, void *source, const SurfaceParams001aebe0 *params,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch); /* derived name */
 
 /* derived name: the byte offset of an element's fragment in a surface its

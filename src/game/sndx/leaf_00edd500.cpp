@@ -170,12 +170,16 @@ struct Player00edd500 {      /* derived name */
     u16 unknownb4; /* +0xb4: cleared when it stops */
     u8 unknownb6[0x6];
     Parameters00edb7d0 parameters; /* +0xbc */
-    u8 unknowne4[0x164];
-    u32 slotsSet;          /* +0x248: one bit per slot that has its first values */
-    Slot00edd500 slots[4]; /* +0x24c */
-    u8 xfadersSet;         /* +0x2ac: one bit per crossfader that is set */
-    u8 unknown2ad;         /* +0x2ad: FUN_00edcf70 clears it */
-    u8 unknown2ae[0x32];
+    u32 slotsSet;                  /* +0x248: one bit per slot that has its first values */
+    Slot00edd500 slots[4];         /* +0x24c */
+    u8 xfadersSet;                 /* +0x2ac: one bit per crossfader that is set */
+    u8 unknown2ad;                 /* +0x2ad: FUN_00edcf70 clears it */
+    u8 unknown2ae; /* +0x2ae: one bit per value at +0x2b0 that is set (controls 0x100c to 0x100f) */
+    u8 unknown2af; /* +0x2af: one bit per value at +0x2c0 (controls 0x1010 to 0x1013) */
+    f32 unknown2b0[4]; /* +0x2b0 */
+    f32 unknown2c0[4]; /* +0x2c0 */
+    f32 unknown2d0;    /* +0x2d0: control 21 */
+    u8 unknown2d4[0xc];
     Xfader00f0d330 xfaders[8]; /* +0x2e0 */
 };
 
@@ -283,24 +287,8 @@ static void rampFinish(Player00edd500 *player, u32 id) /* derived name */
 static f32 parameterValue(Player00edd500 *player, u32 id) /* derived name */
 {
     f32 value = 0.0f;
-    if (id <= 106) {
-        const ParameterInfo00edb7d0 *info = &D_1520fb0[id];
-        if (!(player->parameters.dirty[id >> 5] & (1u << (id & 31))))
-            return info->initial;
-        const u8 *field = reinterpret_cast<const u8 *>(&player->parameters) + info->offset;
-        switch (info->kind) {
-        case 0:
-            value = *reinterpret_cast<const s8 *>(field);
-            break;
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-            value = *reinterpret_cast<const f32 *>(field);
-            break;
-        }
-        return value;
-    }
+    if (id <= 106)
+        return player->parameters.value(id);
     if (id - 0x1000 <= 0x17) {
         const u32 index = id & 3;
         Slot00edd500 *slot = &player->slots[index];
@@ -461,5 +449,163 @@ int FUN_00edc860(Player00edd500 *player) /* derived name */
     linkMove(&pool->free, &player->link);
     linkRemove(&player->sibling);
     --pool->used;
+    return 0;
+}
+
+/* derived names: what a control change carries: the control at +0x4 */
+struct Event00ede5c0 { /* derived name */
+    u8 unknown0[0x4];
+    u32 control; /* +0x4 */
+};
+
+/* derived names: the object whose parameters a control falls back on when
+ * there is no player */
+struct Sound00ede5c0 { /* derived name */
+    u8 unknown0[0x29c];
+    Parameters00edb7d0 parameters; /* +0x29c */
+};
+
+/* derived names: where a control change goes: the sound, its player when it
+ * has one, and the parameters the change is made to */
+struct Context00ede5c0 {            /* derived name */
+    Sound00ede5c0 *sound;           /* +0x0 */
+    Player00edd500 *player;         /* +0x8 */
+    Parameters00edb7d0 *parameters; /* +0x10 */
+};
+
+extern const s16 D_1521660[160]; /* derived name: each control's parameter, -1 for none */
+
+/* derived name: a control's value applied to the parameter it is mapped to:
+ * scaled, averaged with, added to or set over the current value as the
+ * parameter wants; control 20 moves parameter 17 by a step the other
+ * parameters give; the four values at +0x2b0 and at +0x2c0 and the one at
+ * +0x2d0 go to the player; -15 for a control with no parameter */
+// NONMATCHING: 145/147 single-unit, 583 bytes as the base (round 1463S, 3 compiles): one swap in the
+// entry: the base forms the id's compare (`movzx ecx, si`) before the current value's 0
+// (`vxorps xmm1`), this build the other way round (the range test inside value() gives the same)
+int FUN_00ede5c0(const Event00ede5c0 *event, Context00ede5c0 *context, f32 value) /* derived name */
+{
+    const u32 control = event->control;
+    if (control >= 160)
+        return -15;
+    u32 id = D_1521660[control];
+    if (static_cast<s32>(id) < 0)
+        return -15;
+    Parameters00edb7d0 *parameters = context->parameters;
+    f32 current = 0.0f;
+    if (id <= 106)
+        current = parameters->value(id);
+    switch (id) {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 11:
+    case 12:
+    case 13:
+    case 16:
+    case 22:
+    case 23:
+    case 67:
+    case 68:
+    case 69:
+    case 70:
+    case 71:
+    case 72:
+    case 73:
+    case 74:
+    case 83:
+    case 84:
+    case 85:
+    case 86:
+    case 87:
+    case 88:
+    case 89:
+    case 90:
+        if (parameters->isSet(id))
+            value = current * value;
+        break;
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 61:
+    case 62:
+    case 63:
+    case 64:
+    case 65:
+    case 66:
+        if (parameters->isSet(id))
+            value = (current + value) * 0.5f;
+        break;
+    case 10:
+    case 17:
+        value = current + value;
+        break;
+    case 20: {
+        const Parameters00edb7d0 *steps =
+            context->player ? &context->player->parameters : &context->sound->parameters;
+        const f32 base = parameters->isSet(17) ? parameters->unknown6c : 0.0f;
+        const f32 step = steps->value(value < 0.0f ? 18 : 19);
+        value = static_cast<int>(step * value) + base;
+        id = 17;
+        break;
+    }
+    case 21:
+        if (context->player)
+            context->player->unknown2d0 = value;
+        return 0;
+    case 91:
+    case 92:
+    case 93:
+    case 94:
+    case 95:
+    case 96:
+    case 97:
+    case 98:
+    case 99:
+    case 100:
+    case 101:
+    case 102:
+    case 103:
+    case 104:
+    case 105:
+    case 106:
+        break;
+    case 0x100c:
+    case 0x100d:
+    case 0x100e:
+    case 0x100f: {
+        Player00edd500 *player = context->player;
+        if (player) {
+            const u32 index = id - 0x100c;
+            player->unknown2ae |= 1ul << index;
+            player->unknown2b0[index] = value;
+        }
+        return 0;
+    }
+    case 0x1010:
+    case 0x1011:
+    case 0x1012:
+    case 0x1013: {
+        Player00edd500 *player = context->player;
+        if (player) {
+            const u32 index = id - 0x1010;
+            player->unknown2af |= 1ul << index;
+            player->unknown2c0[index] = value;
+        }
+        return 0;
+    }
+    default:
+        return 0;
+    }
+    FUN_00edb7d0(parameters, id, value);
     return 0;
 }

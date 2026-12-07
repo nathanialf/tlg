@@ -23,6 +23,9 @@ struct SequenceNode00c1dbe0 { /* derived name */
 // the switch tests 1 before 0 (the base 0 first, then `cmp ecx, 1; jne` to the store), the clear
 // loop's index is widened to 64 bits with the children's pointer read once (the base keeps `inc ecx`
 // with `movsxd rax, ecx` and reads +0x28 in each pass), and the answer lives in rbx, not r13
+// (round 1460S: the two-if form `if (status == 0) {...; status = 1;} if (status == 1)` gives the base's
+// 0-then-1 test but 589 bytes; the inner cases 0 and 3 store the loaded value through one phi, where
+// the base gives 3 its own constant and tests 0 in the default's block: clusters 3, 2, 0)
 int FUN_00c1dbe0(Owner583950 *self, void *arg) /* derived name */
 {
     SequenceNode00c1dbe0 *node = static_cast<SequenceNode00c1dbe0 *>(arg);

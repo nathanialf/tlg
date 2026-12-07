@@ -15,23 +15,20 @@ template <class T> static inline T clamp(T value, T low, T high)
  * +0x2d0 and turned by FUN_00517010 when it ends within the path's length;
  * when it fails, the tail's point is handed out; then the path is cut
  * (FUN_0051b380). Returns 1 when the step was made or not needed. */
-// NONMATCHING: 29/100, 387 for 394 bytes: the walk's result is tested before the length compare (the base
-// compares +0x330 with +0x348 first and tests the result in each arm, as FUN_00521d20 does); the step's add
-// operands swapped.
 int FUN_003b0f80(Object016ab1d8 *self, Object016ab1d8 *other, int toOther, Float4A *point,
                  float minimum, float maximum)
 {
     int result = 1;
+    const float saved = self->unknown330;
     const float step = clamp(other->length348 - self->length348, 0.0f, maximum);
     if (step > minimum) {
-        const float saved = self->unknown330;
         self->unknown330 = saved + step;
         if (toOther) {
             result = FUN_00521d20(self, other, 0, step);
         } else {
             result = walkFromTail(self, step);
-            if (!(self->unknown330 > self->length348) && result)
-                result = FUN_00517010(self, 0.0f, 0);
+            if (!(self->unknown330 > self->length348))
+                result = result ? FUN_00517010(self, 0.0f, 0) : 0;
         }
         if (!result) {
             const Float4 &tail = self->tail288->point;

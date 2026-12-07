@@ -62,12 +62,14 @@ strtol
 strtoul
 strtoll
 strtoull
+strtoumax
 _Stoul
 _Stod
 _Getpctype
 _Stof
 strtod
 strtof
+localeconv
 atoi
 atol
 atof

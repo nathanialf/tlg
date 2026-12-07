@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_record057cb848.h"
 #include "tlg_game_sensors002dab30.h"
 #include "tlg_hks.h"
 
@@ -31,11 +32,6 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Record002dab30 : Object016b85e0 /* derived name */
-{
-    Sensors002dab30 *sensors; /* +0x238 */
-};
-
 class Object002dab30 : public Object016b9108 /* derived name */
 {
   public:
@@ -49,9 +45,8 @@ class Soldier002dab30 : public Object016b9108 /* derived name */
 {
 };
 
-extern Type00503fb0 *D_5829020;       /* derived name: the first object's type */
-extern Type00503fb0 *D_5939080;       /* derived name: the second object's type */
-extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
+extern Type00503fb0 *D_5829020; /* derived name: the first object's type */
+extern Type00503fb0 *D_5939080; /* derived name: the second object's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
@@ -78,8 +73,8 @@ int FUN_002da330(lua_State *state) /* derived name */
         Soldier002dab30 *soldier = static_cast<Soldier002dab30 *>(target);
         Object016b85e0 *owner = holder->unknown28;
         if (owner) {
-            if (Record002dab30 *record =
-                    static_cast<Record002dab30 *>(FUN_00c57870(owner, D_57cb848, 0))) {
+            if (Record057cb848 *record =
+                    static_cast<Record057cb848 *>(FUN_00c57870(owner, D_57cb848, 0))) {
                 float unknown1 = 0.0f;
                 float unknown2 = 0.0f;
                 Name name1;

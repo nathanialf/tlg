@@ -511,8 +511,8 @@ static inline Ngs2Handle00ecc780 *sndxRackVoice(Ngs2Handle00ecc780 *rack,
 // table (`jbe`), with the level's spill in each arm, and builds the patch block in each of four
 // predecessors (target 0, a node's voice, a call's, the default's) with only +0xc stored in the
 // shared tail; the build lays the table out first. An if-chain does not form the switch.
-void FUN_00ecd060(Ngs2Handle00ecc780 *voice, u32 port, u32 index, int unknown,
-                  float level) /* derived name */
+void FUN_00ecd060(Ngs2Handle00ecc780 *voice, u32 port, u32 index, float level,
+                  int unknown) /* derived name */
 {
     if (index >= kNodes)
         return;

@@ -11,6 +11,7 @@
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_part0134af20.h"
 
 /* derived names: the class whose vtable is at 0x16b2430
  * (config/vtables.derived.base.txt, stored by FUN_00a7b670 and its two
@@ -40,6 +41,9 @@ class Object016b2430 : public Object016b9108 /* derived name */
         unknown50 = third;
     }
 
+    /* the rays set into the members (FUN_00a7bc00) */
+    void setRays(Member013455b0 *members); /* derived name */
+
   private:
     float unknown24;    /* +0x24: 10 from the constructor */
     unsigned unknown28; /* +0x28: 4 from the constructor (one 8-byte store with +0x24) */
@@ -60,8 +64,11 @@ class Object016b2430 : public Object016b9108 /* derived name */
     void *unknownc8; /* +0xc8 */
     void *unknownd0; /* +0xd0 */
     void *unknownd8; /* +0xd8 */
-    void *unknowne0; /* +0xe0 */
-    int unknowne8;   /* +0xe8 */
+    int unknowne0;   /* +0xe0 */
+    /* +0xe4, +0xe8: 1 once FUN_00a7bc00 has set the rays (one 8-byte
+     * store) */
+    int unknowne4;
+    int unknowne8;
     /* +0xf0: destroyed first (`lea rax, [0x16c7338]; mov [rbx+0xf0], rax`, its block at +0x158 released) */
     Object0134a810 memberf0;
     /* +0x180: its destructor empty (no store in the destructors) */

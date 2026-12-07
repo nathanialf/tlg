@@ -41,6 +41,11 @@ struct Rig016cf260 : Counted00c14bc0 {
         return groups[group].lists[current];
     }
 
+    Group016cf260 &group(int index)
+    {
+        return groups[index];
+    }
+
     unsigned count;           /* +0xc: the poses of a set */
     unsigned current;         /* +0x10: the list of each group in use */
     unsigned freeRecord;      /* +0x14: the first free record */

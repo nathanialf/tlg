@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_record057cb848.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Ai2VolumeRefreshSensors"
@@ -28,32 +29,6 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Record002c4210; /* derived name */
-
-/* derived names: the object at +0x238 of the record: slot 10 is given the
- * object and the record, the others are not traced */
-class Sensors002c4210 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
-    virtual void slot9(); /* derived name; not traced */
-    virtual void slot10(Object016b9108 *object,
-                        Record002c4210 *record); /* derived name; not traced */
-};
-
-struct Record002c4210 : Object016b85e0 /* derived name */
-{
-    Sensors002c4210 *sensors; /* +0x238 */
-};
-
 class Object002c4210 : public Object016b9108 /* derived name */
 {
   public:
@@ -61,8 +36,7 @@ class Object002c4210 : public Object016b9108 /* derived name */
     Object016b85e0 *unknown28; /* +0x28: the node that holds it */
 };
 
-extern Type00503fb0 *D_5829020;       /* derived name: the object's type */
-extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
+extern Type00503fb0 *D_5829020; /* derived name: the object's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
@@ -74,8 +48,8 @@ int FUN_002c4210(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5829020)) {
         Object002c4210 *volume = static_cast<Object002c4210 *>(object);
         if (volume->unknown28) {
-            if (Record002c4210 *record =
-                    static_cast<Record002c4210 *>(FUN_00c57870(volume->unknown28, D_57cb848, 0))) {
+            if (Record057cb848 *record =
+                    static_cast<Record057cb848 *>(FUN_00c57870(volume->unknown28, D_57cb848, 0))) {
                 record->sensors->slot10(volume, record);
                 return 1;
             }

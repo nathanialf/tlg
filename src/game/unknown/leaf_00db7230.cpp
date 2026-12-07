@@ -16,9 +16,12 @@ void FUN_00d95e60(lua_State *s, int nargs, int nresults);
  * metamethod (called with both and its result read as a condition); 0 for
  * values of two types or two nils. Called from FUN_0047cbc0 and
  * FUN_00ddfa00. */
-// NONMATCHING: 49/151, 587 bytes against 596: the switch tests 3 before 4 (the base 4, its string
-// call in line and the number's compare falling into the timer's end); the type test before the
-// switch and the switch's nil case are as the base.
+// NONMATCHING: 61/151 single-unit (577 bytes); 127/151, 585 bytes against 596 in a mini with
+// leaf_00db7490.cpp (round 1469E): there the timer's end is the base's (l_strcmp known not to write
+// memory, the stored 0 at +0xc4 reaches the end on every path but the metamethod's, and its test is
+// threaded away; single-unit the call may write it). Left: the metamethod's result: the base reads the
+// popped value's both words before the tests (`mov rax, [rcx-8]`) and keeps the truth in a byte
+// (`mov cl, 1; ...; setne cl` and `movzx ecx, cl` at the end); here the word is read under the test.
 int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right)
 {
     HksApiTimer timer(s);
@@ -26,14 +29,14 @@ int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right)
     const int type = left->type & 0xf;
     if (type == (right->type & 0xf)) {
         switch (type) {
+        case 3:
+            result = left->value.number < right->value.number;
+            break;
         case 0:
             break;
         case 4:
             result = FUN_00db7490(static_cast<const HksString *>(left->value.pointer),
                                   static_cast<const HksString *>(right->value.pointer)) < 0;
-            break;
-        case 3:
-            result = left->value.number < right->value.number;
             break;
         default: {
             const HksObject method = FUN_00db75c0(s, left, right);
@@ -49,7 +52,11 @@ int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right)
             FUN_00d95e60(s, 2, 1);
             const HksObject value = *--s->top;
             const int tag = value.type & 0xf;
-            result = tag != 0 && (tag != 1 || value.value.boolean != 0);
+            if (tag != 0) {
+                result = 1;
+                if (tag == 1)
+                    result = value.value.boolean != 0;
+            }
             break;
         }
         }

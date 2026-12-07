@@ -27,26 +27,26 @@ static inline void moveBy(Float4A &position, float x, float y, float z) /* deriv
     position.z += z;
 }
 
-// NONMATCHING: 47/139 in a module with func_00503fb0.cpp and func_00c14bc0.cpp
+// NONMATCHING: 48/139 in a module with func_00503fb0.cpp and func_00c14bc0.cpp
 // (single-unit isKindOf and the reference's raise stay calls), 593 bytes for
-// 561 (3 compiles): the base tests the mode 3 first, then 2, then 1 (this
-// build 1 first, a switch either way), and adds all three lanes before any
+// 561: the mode's tests are the base's 3, 2, 1 with mode 1 written first
+// (cookbook 1720; round 1460S). Left: the base adds all three lanes before any
 // store, the z add and the three stores shared by the three ways; here each
 // lane is stored after its add. The source of the three sums before the
 // stores (a vector sum assigned whole without w) is the lead.
 void Object016c7880::move(float time, const Offset016c7880 *offset)
 {
     position60 = node38.get()->unknown120;
-    if (mode == 3) {
-        moveBy(position60, offset->x, offset->y, offset->z);
+    if (mode == 1) {
+        Mover007a88e0 *mover = moverOf(node38.get());
+        moveBy(position60, mover->velocity.x * time, mover->velocity.y * time,
+               mover->velocity.z * time);
     } else if (mode == 2) {
         Object016b85e0 *followed = leader40.get()->first().get();
         Mover007a88e0 *mover = moverOf(followed);
         moveBy(position60, mover->velocity.x * time, mover->velocity.y * time,
                mover->velocity.z * time);
-    } else if (mode == 1) {
-        Mover007a88e0 *mover = moverOf(node38.get());
-        moveBy(position60, mover->velocity.x * time, mover->velocity.y * time,
-               mover->velocity.z * time);
+    } else if (mode == 3) {
+        moveBy(position60, offset->x, offset->y, offset->z);
     }
 }

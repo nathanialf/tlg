@@ -49,11 +49,6 @@ void FUN_00f02010(Slot00f02010 *slot) /* derived name */
  * every queued request in turn through the runtime's callback for its kind
  * (a slot of kind 1 given back after its callback; -65 without a callback
  * of kind 2), each request's place given back by an exchange loop */
-// NONMATCHING: single-unit 90/123, 494 bytes against 510: every block is the base's but the kind's dispatch: the
-// base tests 2 (je), then 1 (jne, case 1 falling through), then 0 last (`test ecx, ecx; jne`), the build 0, 1, 2
-// (the if chain becomes one switch; SelectionDAGBuilder lowerWorkItem orders three clusters by weight, equal
-// here, so by value); the case bodies' places and the padding follow (round 1138B)
-// a switch with its cases written 2, 1, 0 compiles to the same 90/123 (round 1144B)
 int FUN_00f01e00(Thread05a8e0f8 *thread) /* derived name */
 {
     /* volatile: the count FUN_00f02560 raises, as read (tlg_sndx_lock.h) */
@@ -65,14 +60,12 @@ int FUN_00f01e00(Thread05a8e0f8 *thread) /* derived name */
         while (D_5a8e0e0->requestCount != 0) {
             const Request00f02560 &request = D_5a8e0e0->requests[D_5a8e0e0->currentRequest];
             Slot00f02010 *slot = static_cast<Slot00f02010 *>(request.target);
-            if (request.kind == 2) {
-                if (D_5a8e0e0->request2) {
+            if (request.kind == 0) {
+                if (D_5a8e0e0->request0) {
                     const int id = slot->holder ? slot->holder->owner->id : -1;
-                    slot->result =
-                        D_5a8e0e0->request2(id, slot->unknown28, slot->unknown30, request.unknown10,
-                                            request.unknown18, request.unknown20);
+                    slot->result = D_5a8e0e0->request0(id, slot->unknown28, &slot->unknown30);
                 } else {
-                    slot->result = -65;
+                    slot->result = 0;
                 }
             } else if (request.kind == 1) {
                 if (D_5a8e0e0->request1) {
@@ -80,12 +73,14 @@ int FUN_00f01e00(Thread05a8e0f8 *thread) /* derived name */
                     D_5a8e0e0->request1(id, slot->unknown28, slot->unknown30);
                 }
                 FUN_00f02010(slot);
-            } else if (request.kind == 0) {
-                if (D_5a8e0e0->request0) {
+            } else if (request.kind == 2) {
+                if (D_5a8e0e0->request2) {
                     const int id = slot->holder ? slot->holder->owner->id : -1;
-                    slot->result = D_5a8e0e0->request0(id, slot->unknown28, &slot->unknown30);
+                    slot->result =
+                        D_5a8e0e0->request2(id, slot->unknown28, slot->unknown30, request.unknown10,
+                                            request.unknown18, request.unknown20);
                 } else {
-                    slot->result = 0;
+                    slot->result = -65;
                 }
             }
             Settings05a8e0e0 *settings = D_5a8e0e0;

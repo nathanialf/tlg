@@ -351,7 +351,7 @@ R9lA82OraNs T U func sceAppContentInitialize
 -LFO7jhD5CE V V func ?
 -VVn74ZyhEs V V func difftime
 -hn1tcVHq5Q V V func sceLibcMspaceCreate
-0hlfW1O4Aa4 V V func ?
+0hlfW1O4Aa4 V V func localeconv
 1D0H2KNjshE V V func powf
 1Pk0qZQGeWo V V func sscanf
 1TDo-ImqkJc V V obj _Stdin
@@ -411,7 +411,7 @@ Q2V+iqvjgC0 V V func vsnprintf
 Q3VBxCXhUHs V V func memcpy
 QI-x0SL8jhw V V func acosf
 QMFyLoqNxIg V V func setvbuf
-QNyUWGXmXNc V V func ?
+QNyUWGXmXNc V V func strtoumax
 QZP6I9ZZxpE V V func clock
 Qazy8LmXTvw V V func ftell
 RIa6GnWp+iU V V func strerror

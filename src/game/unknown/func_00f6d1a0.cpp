@@ -131,36 +131,114 @@ class Object016bf670 : public Object016ca148 /* derived name */
     virtual void slot4();
 };
 
+/* derived names: three more of them, the vtables at 0x16bf710, 0x16bf760
+ * and 0x16bf7b0, whose slot 4 is the same body for kinds 8, 12 and 16 */
+class Object016bf710 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+class Object016bf760 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+class Object016bf7b0 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
 /* FUN_00f691a0 */
-// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles): the loop is the base's (an
-// unsigned counter through at(int): the index sign-extended and scaled each pass, no pointer induction);
-// left: (1) the static's three zero words stored one by one in the base, the first two merged into a
-// qword here (MergeConsecutiveStores takes a run of one memory type: are the three ints of different
-// types?); (2) the record's copy: the base moves +0x0 and +0x10 with `vmovaps` and the last 12 bytes as a
-// dword and a qword (a member-wise copy whose second group of 0x1c bytes is one memcpy: the member at
-// +0x0 a type with a user copy constructor, the rotation and the ints trivially copied), here the
-// rotation goes as four dwords (Float4A's user copy constructor)
+// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
+// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
+// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
+// static's three zero ints stored one by one in the base, the first two merged into a qword here;
+// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
+// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
+// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
+// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
 void Object016bf670::slot4()
 {
     FUN_00f67000(this, 0, 4);
-    const Record00f691a0 *found = 0;
-    for (unsigned i = 0; i < entries128.size(); ++i) {
-        if (entries128.at(i).kind == 4) {
-            found = &entries128.at(i).record;
-            break;
-        }
-    }
-    if (!found) {
-        static const Record00f691a0 D_5ace970;
-        found = &D_5ace970;
-    }
-    const Record00f691a0 record = *found;
+    const Record00f691a0 record = recordOf(4);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[4].parent);
+    Float4A rotation;
     const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
                           -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
-    Float4A rotation;
     FUN_013439c0(&rotation, &inverse, &record.rotation);
     reinterpret_cast<Float4A &>(entries.at(4).unknown20.unknown10) = rotation;
     entries.at(4).unknown40 |= 4;
+    unknown6c = 1;
+}
+
+/* FUN_00f69920 */
+// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
+// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
+// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
+// static's three zero ints stored one by one in the base, the first two merged into a qword here;
+// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
+// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
+// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
+// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+void Object016bf710::slot4()
+{
+    FUN_00f67000(this, 0, 7);
+    const Record00f691a0 record = recordOf(8);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[8].parent);
+    Float4A rotation;
+    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
+                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    reinterpret_cast<Float4A &>(entries.at(8).unknown20.unknown10) = rotation;
+    entries.at(8).unknown40 |= 4;
+    unknown6c = 1;
+}
+
+/* FUN_00f69b60 */
+// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
+// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
+// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
+// static's three zero ints stored one by one in the base, the first two merged into a qword here;
+// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
+// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
+// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
+// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+void Object016bf760::slot4()
+{
+    FUN_00f67000(this, 0, 7);
+    const Record00f691a0 record = recordOf(12);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[12].parent);
+    Float4A rotation;
+    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
+                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    reinterpret_cast<Float4A &>(entries.at(12).unknown20.unknown10) = rotation;
+    entries.at(12).unknown40 |= 4;
+    unknown6c = 1;
+}
+
+/* FUN_00f69da0 */
+// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
+// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
+// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
+// static's three zero ints stored one by one in the base, the first two merged into a qword here;
+// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
+// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
+// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
+// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+void Object016bf7b0::slot4()
+{
+    FUN_00f67000(this, 0, 16);
+    const Record00f691a0 record = recordOf(16);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[16].parent);
+    Float4A rotation;
+    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
+                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    reinterpret_cast<Float4A &>(entries.at(16).unknown20.unknown10) = rotation;
+    entries.at(16).unknown40 |= 4;
     unknown6c = 1;
 }

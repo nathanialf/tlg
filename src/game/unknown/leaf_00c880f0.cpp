@@ -22,11 +22,10 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-void *FUN_00dba890(lua_State *state, unsigned long size);                 /* derived name */
-void FUN_00dd4020(lua_State *state, const char *name);                    /* derived name */
-void FUN_00d971b0(lua_State *state, HksObject *object, HksObject *table); /* derived name */
-void *FUN_00dd3dd0(lua_State *state, const char *type);                   /* derived name */
-int FUN_00dbf960(lua_State *state, int argument);                         /* derived name */
+void *FUN_00dba890(lua_State *state, unsigned long size); /* derived name */
+void FUN_00dd4020(lua_State *state, const char *name);    /* derived name */
+void *FUN_00dd3dd0(lua_State *state, const char *type);   /* derived name */
+int FUN_00dbf960(lua_State *state, int argument);         /* derived name */
 
 /* derived name: whether an argument is nil (tag 0 in the low four bits);
  * one past the frame's top is not */

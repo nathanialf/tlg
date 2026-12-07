@@ -29,7 +29,9 @@ struct Stream00f17110 {           /* derived name */
 // each arm (`test eax, eax; js` to the return of the result, `xor eax, eax`
 // otherwise), the wait held in r13; this build gives the result's minimum
 // with 0 (`sar; and`) after the loop and keeps the result over it (the wait
-// spilled); 163 bytes against 162.
+// spilled); 163 bytes against 162. Round 1460S: the returns as branches (`return 0` after the loop,
+// `if (result < 0) return result; return 0;`) put every return into one phi: 185 bytes, the -1 kept
+// in r12d across the call.
 int FUN_00f17110(Stream00f17110 *stream, u32 offset, void *buffer, void *size,
                  void **bufferOut) /* derived name */
 {

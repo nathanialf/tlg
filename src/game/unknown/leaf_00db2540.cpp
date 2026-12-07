@@ -90,6 +90,9 @@ static inline void declareSlot(HksStructurePrototype *structure, HksString *name
 // tail from the place's byte on (the base reads the count once, before the
 // slot's stores, in each); the write of the type before the test of 12 gave
 // the same bytes as the test chain.
+// (Round 1460S: a switch on -1 first, -2, then a default holding the 12 and 11 tests gives the same
+// bytes: the 12 test is folded with -2's compare either way; the base keeps -2, -1 as one compare pair
+// and 12, 11 as a chain after it.)
 void FUN_00db2a80(Object016bb0c0 *self, HksString *name, HksString *typeName) /* derived name */
 {
     if (!self->structures)

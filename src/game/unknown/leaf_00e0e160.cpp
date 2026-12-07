@@ -48,15 +48,13 @@ Object016bd6d8::~Object016bd6d8()
  * with a child, the child runs: a child that ended (2 or 3) is put back to 0
  * and runs again, one at 1 or 0 gives the node its state and stops the
  * rounds, any other state runs it again. FUN_00c1b520 ends the run. */
-// NONMATCHING: 429 bytes for 428 single-unit (round 1205B, 3 compiles). Everything to the rounds' loop is
-// the base's but r12/r13 swapped. The base tests the child's state as a switch lowers it: 2 and 3 as one
-// range (`lea edi, [rsi-2]; cmp edi, 2; jae`), then 1, then 0 (`test esi, esi`), each of 1 and 0 with its
-// own store into the node's state before the shared tail call, and the loop's latch after the range arm.
-// This if chain gives InstCombine's `and edi, -2; cmp edi, 2` (`>= 2 && <= 3` folds the same) and puts
-// the returns inside the loop's layout. Measured: a switch (case 2, 3: put back, continue; case 1, 0: the
-// store, break; default: continue) gives the range test but SimplifyCFG merges the two stores into one of
-// the switch's value (402 bytes). Lead: a switch whose 1 and 0 arms end in their own tail call
-// (FUN_00c1b520 and return), which the branch folder then merges.
+// NONMATCHING: 110/132 single-unit, 436 bytes for 428 (round 1460S; was 46/131 at 429 as an if chain):
+// the switch with case 0 written first gives the base's tests (2 and 3 as one range, then 1, then 0:
+// the range's weight sorts it first and case 0, the next block, is swapped behind 1) and the base's
+// registers through the loop. Left: the base's 1 and 0 arms store and join ONE tail call with the
+// loop's end (case 1 falling into it, case 0 a `jmp`); here each arm ends in its own call and the
+// branch folder leaves case 1's tail duplicated (8 bytes). A `continue`/`break` switch (one call after
+// the loop) merges the two stores into one of the switch's value instead (402 bytes, 91/129).
 void Object016bd6d8::slot5(Holder00c19e60 *holder)
 {
     Cache0138e140 *cache = holder->cache;
@@ -78,15 +76,19 @@ void Object016bd6d8::slot5(Holder00c19e60 *holder)
         for (unsigned i = 0; i < 11; ++i) {
             /* a node of the machine (slot 5 runs it) */
             static_cast<Object016bd6d8 *>(held30.get())->slot5(holder);
-            const int childState = cache->find(held30.get()->name.index)->state;
-            if (childState >= 2 && childState <= 3) {
+            switch (cache->find(held30.get()->name.index)->state) {
+            case 0:
+                state->state = 0;
+                FUN_00c1b520(holder, this, state);
+                return;
+            case 1:
+                state->state = 1;
+                FUN_00c1b520(holder, this, state);
+                return;
+            case 2:
+            case 3:
                 if (Item0138e140 *child = cache->find(held30.get()->name.index))
                     child->state = 0;
-            } else if (childState == 1) {
-                state->state = 1;
-                break;
-            } else if (childState == 0) {
-                state->state = 0;
                 break;
             }
         }

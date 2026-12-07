@@ -1,20 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
-
-/* derived names: what the debugger does next once it has stopped, as
- * FUN_00d91450 keeps it (it calls the object's slot 7 with the debugger,
- * the source and the line, and hands the answer to FUN_00d91040): the
- * mode at +0x10, a depth at +0x14 and the state it applies to at +0x18 */
-class Stepper00d91040 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-
-    u8 unknown8[0x8];
-    int mode;         /* +0x10 */
-    int depth;        /* +0x14 */
-    lua_State *state; /* +0x18 */
-};
+#include "tlg_hks_debugger.h"
 
 /* derived name: the debugger's answer applied: 0 runs on, 1 stops at the
  * next line of any state, 2 runs until the state returns from the running

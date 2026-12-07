@@ -104,7 +104,15 @@ class Object016ad480 : public Object00774560 /* derived name */
      * exchange with 0 at 0x7847ea), then released again as a member */
     AtomicRef0045c470<Object016b9108> held100;
     Name name108; /* +0x108 */
-    u8 unknown10c[0x54];
+    u8 unknown10c[0x18];
+
+  public:
+    float unknown124; /* +0x124: the fraction FUN_00785910 turns by */
+    u8 unknown128[0x8];
+    Float4 unknown130; /* +0x130: a rotation, read by FUN_00785910 */
+
+  private:
+    u8 unknown140[0x20];
     /* +0x160: rotations, the identity appended by the constructor
      * (`shl r15, 4` and the 16-byte store at 0x7840db) */
     Array01343a80<Float4A> rotations160;
@@ -125,5 +133,14 @@ class Object016ad480 : public Object00774560 /* derived name */
     u8 unknown658[0x78];
     Object0134f620 objects6d0; /* +0x6d0 */
 };
+
+static_assert(__builtin_offsetof(Object016ad480, unknown124) == 0x124,
+              "Object016ad480::unknown124");
+static_assert(__builtin_offsetof(Object016ad480, unknown130) == 0x130,
+              "Object016ad480::unknown130");
+
+/* the rotation at +0x130 (four-byte aligned, `vmovups`) taken toward the
+ * identity by the fraction at +0x124, into `out` (leaf_00785910.cpp) */
+void FUN_00785910(Float4 *out, const Object016ad480 *self); /* derived name */
 
 #endif

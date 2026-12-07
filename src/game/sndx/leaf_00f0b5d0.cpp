@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_part.h"
+#include "tlg_sndx_player.h"
 #include "tlg_sndx_record05a8e170.h"
 #include "tlg_types.h"
 
@@ -20,20 +21,9 @@ struct SndxVoice00f0b5d0 {   /* derived name */
     u8 unknown20; /* +0x20 */
 };
 
-/* derived names: the 0x190 bytes FUN_00edca40 fills: bit 11 + i of the
- * flags at +0x8 set when place i has its node's index in the bytes at +0x124 */
-struct Settings00edca40 { /* derived name */
-    u8 unknown0[0x8];
-    u32 flags; /* +0x8 */
-    u8 unknownc[0x118];
-    s8 places[8]; /* +0x124 */
-    u8 unknown12c[0x64];
-};
-
-void FUN_00edca40(Sound00edca40 *sound, Settings00edca40 *settings); /* derived name */
-
 static const u32 kPartPlaces = 8;    /* derived name */
-static const u32 kPlaceFlag = 0x800; /* derived name */
+static const u32 kPlaceWord = 2;     /* derived name: parameter 75's word of the marks */
+static const u32 kPlaceFlag = 0x800; /* derived name: its bit */
 static const int kStopKeepsTime = 1; /* derived name */
 
 /* derived name: each voice given the stop's mode when its flag's bit 1 is
@@ -68,12 +58,12 @@ void FUN_00f0b5d0(SndxPart00f0b5d0 *part, int mode) /* derived name */
     if (mode == kStopKeepsTime)
         part->stopped = D_5a8e170->unknown17c0;
     if (part->pending) {
-        Settings00edca40 settings;
-        FUN_00edca40(part->others[0]->owner->unknown130, &settings);
+        Parameters00edb7d0 parameters;
+        FUN_00edca40(part->others[0]->owner->unknown130, &parameters);
         for (u32 place = 0; place < kPartPlaces; ++place) {
             int index = place == 0 ? 0 : -1;
-            if (settings.flags & (kPlaceFlag << place))
-                index = settings.places[place];
+            if (parameters.dirty[kPlaceWord] & (kPlaceFlag << place))
+                index = parameters.places[place];
             FUN_00ecc880(part, place, index);
         }
     }

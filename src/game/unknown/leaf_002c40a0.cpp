@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_record057cb848.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "Ai2VolumePrepareRestart"
@@ -30,20 +31,6 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
-struct Restart002c40a0 /* derived name */
-{
-    u8 unknown0[0x11c];
-    int unknown11c; /* +0x11c */
-    int unknown120; /* +0x120 */
-    u8 unknown124[4];
-    int unknown128; /* +0x128 */
-};
-
-struct Record002c40a0 : Object016b85e0 /* derived name */
-{
-    Restart002c40a0 *sensors; /* +0x238 */
-};
-
 class Object002c40a0 : public Object016b9108 /* derived name */
 {
   public:
@@ -51,8 +38,7 @@ class Object002c40a0 : public Object016b9108 /* derived name */
     Object016b85e0 *unknown28; /* +0x28: the node that holds it */
 };
 
-extern Type00503fb0 *D_5829020;       /* derived name: the object's type */
-extern const Type00503fb0 *D_57cb848; /* derived name: the type looked up */
+extern Type00503fb0 *D_5829020; /* derived name: the object's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d080(ArgumentReader00c8c290 *reader, long *value);             /* derived name */
@@ -65,8 +51,8 @@ int FUN_002c40a0(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5829020)) {
         Object002c40a0 *volume = static_cast<Object002c40a0 *>(object);
         if (volume->unknown28) {
-            if (Record002c40a0 *record =
-                    static_cast<Record002c40a0 *>(FUN_00c57870(volume->unknown28, D_57cb848, 0))) {
+            if (Record057cb848 *record =
+                    static_cast<Record057cb848 *>(FUN_00c57870(volume->unknown28, D_57cb848, 0))) {
                 record->sensors->unknown120 = 1;
                 record->sensors->unknown128 = 10;
                 record->sensors->unknown11c = 0;

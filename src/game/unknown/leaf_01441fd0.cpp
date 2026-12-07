@@ -35,7 +35,11 @@ class Follower01441fd0 /* derived name */
 // xmm7, [k]; vucomiss xmm7, xmm4; jae`), and adds the step's growth as `vaddss xmm1, xmm4,
 // xmm1`; here the speed test comes first, the constant folded (`vucomiss xmm4, [k]; jbe`),
 // and the add's operands swapped, whatever the source order of either (both orders
-// compiled; Reassociate's ranks are the lead)
+// compiled; Reassociate's ranks are the lead). Round 1470S (1 compile): `weight = blend` read at
+// the entry puts the weight test first (its rank below the speed test's) but loses the base's
+// `vmovss xmm7, [k]; vucomiss xmm7, xmm4; jae`: that form is TranslateX86CC's flip of a compare
+// whose left side is a load in the same block (X86ISelLowering.cpp 3853), so the base loads blend
+// in the test's block and still tests it first: the `and` is formed after stage 1's Reassociate.
 void Follower01441fd0::FUN_01441fd0(float target, float step)
 {
     const float current = value;

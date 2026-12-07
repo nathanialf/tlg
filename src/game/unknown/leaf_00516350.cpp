@@ -24,10 +24,10 @@ Object016ab1d8::Object016ab1d8(const Name &name) : Object016b85e0(name), head280
     flags2ac = 0;
     vector2b0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
     vector2c0 = Float4(0.0f, 0.0f, 1.0f, 0.0f);
-    point2d0 = Float4(1.0f, 0.0f, 0.0f, 0.0f);
-    vector2e0 = Float4(-1.0f, -0.0f, -0.0f, 0.0f);
-    vector2f0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-    vector300 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+    point2d0 = Float4A(1.0f, 0.0f, 0.0f, 0.0f);
+    vector2e0 = Float4A(-1.0f, -0.0f, -0.0f, 0.0f);
+    vector2f0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    vector300 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     colour310 = Float4A(5.0f, 5.0f, 5.0f, 1.0f);
     colour320 = Float4A(5.0f, 5.0f, 5.0f, 1.0f);
     unknown330 = 6.0f;

@@ -1,6 +1,7 @@
 /* Havok Script's auxiliary library (vm-aux.cpp, the file its assertions name:
  * HKS_VM_AUX_FILE). */
 #include "tlg_hks.h"
+#include "tlg_hks_string.h"
 
 extern const char D_15b97bf[7];  /* "buffer" */
 extern const char D_15bcf10[19]; /* "hksi_luaL_addvalue" */
@@ -91,4 +92,84 @@ int FUN_00dedbc0(lua_State *s)
         while (i++ < e);
     }
     return n;
+}
+
+extern const char D_15bea8d[99];  /* the assertion's format */
+extern const char D_15b986c[20];  /* "targetstate != NULL" */
+extern const char D_15b9859[19];  /* "hksi_hks_traceback" */
+extern const char D_15b9880[54];  /* the target state parameter's message */
+extern const char D_15b98b6[20];  /* "tracedstate != NULL" */
+extern const char D_15b98ca[54];  /* the traced state parameter's message */
+extern const char D_15b8ee2[101]; /* this file's name, as its assertions pass it */
+extern const char D_15b9900[18];  /* "stack traceback:\n" */
+extern const char D_15b9912[17];  /* "stack traceback:" */
+extern const char D_15b9923[4];   /* "nSl" */
+extern const char D_15b9927[6];   /* "\n\t%s:" */
+extern const char D_15b992d[4];   /* "%d:" */
+extern const char D_15b9931[18];  /* " in function '%s'" */
+extern const char D_15b9943[15];  /* " in main chunk" */
+extern const char D_15b9952[3];   /* " ?" */
+extern const char D_15b9955[21];  /* " in function <%s:%d>" */
+
+/* derived name: hksi_lua_pushfstring (FUN_00d96630, its body not written) */
+const char *FUN_00d96630(lua_State *s, const char *format, ...);
+
+/* hksi_hks_traceback (the name from its assertion messages): the traced
+ * state's calls from a level, at most ten levels deep, each a line pushed
+ * on the target state after "stack traceback:" and joined; only the
+ * heading with its newline for a negative level or a thread that died of
+ * an error other than a runtime one (-100) or a yield (-2); timed as an API
+ * call */
+void FUN_00d96830(lua_State *targetstate, lua_State *tracedstate, int level)
+{
+    if (!(targetstate != 0)) {
+        printf(D_15bea8d, 0x1a1ad182, D_15b986c, D_15b9859, D_15b9880, D_15b8ee2, 1268);
+        __builtin_trap();
+    }
+    if (!(tracedstate != 0)) {
+        printf(D_15bea8d, 0x1a1ad902, D_15b98b6, D_15b9859, D_15b98ca, D_15b8ee2, 1269);
+        __builtin_trap();
+    }
+    HksApiTimer timer(targetstate);
+    int status = 0;
+    switch (tracedstate->status) {
+    case 3: /* suspended: a yield */
+        status = -2;
+        break;
+    case 4: /* dead: the error it died of, if any */
+        status = tracedstate->apiTimerMark;
+        break;
+    }
+    if (level < 0 || !(status == 0 || status == -2 || status == -100)) {
+        pushLiteral(targetstate, D_15b9900, 17, 0xa296c90b);
+    } else {
+        const int top = argumentCount(targetstate);
+        hksi_lua_checkstack(targetstate, 4);
+        pushLiteral(targetstate, D_15b9912, 16, 0xd64851c1);
+        for (; level < 10; ++level) {
+            lua_Debug ar;
+            if (!hksi_lua_getstack(tracedstate, level, &ar) ||
+                !FUN_00d908f0(tracedstate, D_15b9923, &ar))
+                break;
+            FUN_00d96630(targetstate, D_15b9927, ar.short_src);
+            if (ar.currentline > 0)
+                FUN_00d96630(targetstate, D_15b992d, ar.currentline);
+            if (ar.name && *ar.name)
+                FUN_00d96630(targetstate, D_15b9931, ar.name);
+            else
+                switch (*ar.what) {
+                case 'm':
+                    pushLiteral(targetstate, D_15b9943, 14, 0x99625d6c);
+                    break;
+                case 'C':
+                case 't':
+                    pushLiteral(targetstate, D_15b9952, 2, 0xc1773eed);
+                    break;
+                default:
+                    FUN_00d96630(targetstate, D_15b9955, ar.short_src, ar.unknown38);
+                    break;
+                }
+            FUN_00d94bc0(targetstate, argumentCount(targetstate) - top);
+        }
+    }
 }

@@ -840,14 +840,35 @@ struct FrameOwnerBase583950 : Owner583950 {
     u8 unknown174[4];
     void *unknown178;
     void *unknown180; /* +0x180 */
-    u8 unknown188[8];
+    /* +0x188: the list of the second cursor's nodes, which a node's ring is
+     * copied into (FUN_00aeffb0: read, kept across the replay of the ring's
+     * entries and stored back; each owner of the replay has its own here,
+     * the list FUN_00c0e890 made for its entry, the one its cursor190 goes
+     * over). Not set by the constructor. derived name */
+    NodeList583950 *secondList;
 };
 
-struct FrameOwner583950 : FrameOwnerBase583950 {
+/* An owner like the builder with a second cursor: 0x1a0 bytes on
+ * FUN_00aeffb0's stack (the owner at -0x350, the array the loop before
+ * fills at -0x1b0), the handlers that copy a node from the first list to
+ * the second given one (FUN_00c03ee0). derived name */
+struct SecondCursorOwner583950 : FrameOwnerBase583950 {
+    /* an owner like the builder over another list, with a second list and
+     * the cursor at +0x190 over it (FUN_00aeffb0's replay). derived name */
+    SecondCursorOwner583950(const FrameOwnerBase583950 &builder, NodeList583950 *list,
+                            NodeList583950 *second)
+        : FrameOwnerBase583950(builder, list, 0), cursor190(second)
+    {
+        secondList = second;
+    }
+
     /* +0x190: a second list of the same nodes with its own current index,
      * whose state byte FUN_00af09d0 and its three copies set from the
      * first's. derived name */
     NodeCursor583950 cursor190;
+};
+
+struct FrameOwner583950 : SecondCursorOwner583950 {
     u8 unknown1a0[0x10];
     void *unknown1b0; /* +0x1b0 */
     u8 unknown1b8[0x20];
@@ -856,6 +877,13 @@ struct FrameOwner583950 : FrameOwnerBase583950 {
     int unknown1d8;
     int unknown1dc; /* +0x1dc */
 };
+
+static_assert(__builtin_offsetof(FrameOwnerBase583950, secondList) == 0x188,
+              "FrameOwnerBase583950: FUN_00aeffb0's second list");
+static_assert(sizeof(FrameOwnerBase583950) == 0x190,
+              "FrameOwnerBase583950: 0x190 bytes on the walk handlers' stacks");
+static_assert(sizeof(SecondCursorOwner583950) == 0x1a0,
+              "SecondCursorOwner583950: 0x1a0 bytes on FUN_00aeffb0's stack");
 
 inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table,
                                           int depth_)

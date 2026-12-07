@@ -61,9 +61,11 @@ class Object016d3ad0 /* derived name */
 /* derived names: a record of the table at +0x128 of Object016ca148, 0x2c
  * bytes of data: a position, a rotation and three ints, made zero, the
  * unit's VECTOR_W (copied lane by lane: two 64-bit loads and four 32-bit
- * stores) and zeros (the static fallback of FUN_00f691a0). The rotation's
- * copy constructor is user-provided, so a copy is made member by member:
- * the two vectors with `vmovaps`, then the three ints as one 12-byte copy */
+ * stores) and zeros (the static fallback of the slot-4 overrides,
+ * FUN_00f691a0 and its siblings). The rotation's copy constructor is
+ * user-provided, so a copy is made member by member: the position with
+ * `vmovaps`, then the three ints as one 12-byte copy (the base moves the
+ * rotation with `vmovaps` too, this gives four dword moves) */
 struct Record00f691a0 { /* derived name */
 
     Record00f691a0()
@@ -107,6 +109,19 @@ class Object016ca148 : public Object016d3ad0 /* derived name */
     virtual void slot4() = 0;
 
   protected:
+    /* the record of a kind from the table, or the static record when the
+     * table has none (one object for every override: 0x5ace970, its guard
+     * 0x5ace960) */
+    const Record00f691a0 &recordOf(int kind) const /* derived name */
+    {
+        for (unsigned i = 0; i < entries128.size(); ++i) {
+            if (entries128.at(i).kind == kind)
+                return entries128.at(i).record;
+        }
+        static const Record00f691a0 D_5ace970;
+        return D_5ace970;
+    }
+
     u8 unknown70[0xa0];
     Vec4 unknown110; /* +0x110: cleared by slot 2 */
     u8 unknown120[4];

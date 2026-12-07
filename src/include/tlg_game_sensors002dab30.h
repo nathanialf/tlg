@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_SENSORS002DAB30_H
 #define TLG_GAME_SENSORS002DAB30_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7ff8.h"
@@ -16,9 +18,37 @@
  * element released at 0x2da284); the ones taken out are kept, once each, in
  * the array at +0x328 (FUN_002db990 at 0x2da26c). The fields between are
  * not traced. */
-struct Sensors002dab30 /* derived name */
+struct Record057cb848; /* derived name; tlg_game_record057cb848.h */
+
+/* the same object is the class at 0x16a8110 (tlg_game_object016a8110.h:
+ * slot 10 its own, arrays at +0x140, +0x328 and +0x340, FUN_002c1f50 its
+ * own); the two models are not merged yet (notes, round 1455B) */
+class Sensors002dab30 /* derived name */
 {
-    u8 unknown0[0x140];
+  public:
+    virtual void slot0(); /* derived name; not traced */
+    virtual void slot1(); /* derived name; not traced */
+    virtual void slot2(); /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    virtual void slot9(); /* derived name; not traced */
+    /* given an object and the record that holds this (FUN_002c4210, `call
+     * qword [rax+0x50]`); not traced */
+    virtual void slot10(Object016b9108 *object, Record057cb848 *record); /* derived name */
+
+    u8 unknown8[0x114];
+    /* +0x11c to +0x128: set by "Ai2VolumePrepareRestart" (FUN_002c40a0):
+     * 1 at +0x120, 10 at +0x128, +0x11c to whether its second argument is
+     * not 0 (0 without one) */
+    int unknown11c; /* +0x11c */
+    int unknown120; /* +0x120 */
+    u8 unknown124[4];
+    int unknown128; /* +0x128 */
+    u8 unknown12c[0x14];
     Array05943280<AtomicRef0045c470<Object016a7ff8>> sensors; /* +0x140 */
     u8 unknown158[0x1d0];
     Array05943280<AtomicRef0045c470<Object016a7ff8>> removed328; /* +0x328 */
@@ -43,6 +73,12 @@ struct Sensors002dab30 /* derived name */
     inline void add(Object016b9108 *object, Object016b9108 *target, float unknown1, float unknown2,
                     const Name &name1, const Name &name2); /* derived name */
 };
+
+static_assert(offsetof(Sensors002dab30, unknown11c) == 0x11c &&
+                  offsetof(Sensors002dab30, unknown128) == 0x128 &&
+                  offsetof(Sensors002dab30, sensors) == 0x140 &&
+                  offsetof(Sensors002dab30, removed328) == 0x328,
+              "Sensors002dab30");
 
 /* derived name: the type of a sensor (`mov rsi, [0x57cb838]` at 0x2da709) */
 extern Type00503fb0 *D_57cb838;

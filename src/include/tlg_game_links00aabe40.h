@@ -10,6 +10,8 @@
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
 
+class Object016b85e0;
+
 /* a link from a name to another, one entry of a table of 256 buckets (the
  * key's index is its hash, its low byte the bucket) */
 struct Link00aabe40 {   /* derived name */
@@ -132,16 +134,27 @@ class Holder00aabe40 : public Object016b9108 /* derived name */
   public:
     u8 unknown24[0x2c];
     float x, y, z; /* +0x50: its position */
-    u8 unknown5c[0xdc];
+    u8 unknown5c[0x14];
+    u8 record70[0xc8];    /* +0x70: handed to FUN_00ab5110 with a path (FUN_00ab68f0); not traced */
     Links00aabe40 *links; /* +0x138 */
+    u8 unknown140[0x1e0];
+    u8 record320[0x110]; /* +0x320: its address put in a path's +0x258 (FUN_00ab68f0) */
+    void *unknown430;    /* +0x430: put in the path's +0x260 (FUN_00ab68f0) */
 };
+
+static_assert(__builtin_offsetof(Holder00aabe40, links) == 0x138, "the links' offset");
+static_assert(__builtin_offsetof(Holder00aabe40, record320) == 0x320, "the record's offset");
+static_assert(__builtin_offsetof(Holder00aabe40, unknown430) == 0x430, "the pointer's offset");
 
 /* the object a link names, of D_582a300's type (as leaf_00aac4b0.cpp's):
  * its flags at +0xac */
 class Object00aabe40 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown24[0x14];
+    u8 unknown24[0x4];
+    /* +0x28: the node whose component FUN_00ab0250 looks up (0xab0528) */
+    Object016b85e0 *node28;
+    u8 unknown30[0x8];
     Name name38; /* +0x38: the name FUN_00ab06d0 pushes */
     u8 unknown3c[0x14];
     float x, y, z; /* +0x50: its position */
@@ -150,6 +163,9 @@ class Object00aabe40 : public Object016b9108 /* derived name */
     u8 unknownb0[0xc];
     int unknownbc; /* +0xbc: set to 1 by FUN_00aaf170 */
 };
+
+static_assert(__builtin_offsetof(Object00aabe40, node28) == 0x28, "the node's offset");
+static_assert(__builtin_offsetof(Object00aabe40, name38) == 0x38, "the name's offset");
 
 extern Type00503fb0 *D_582a300; /* the class asked for */
 

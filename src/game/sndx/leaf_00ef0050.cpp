@@ -100,9 +100,6 @@ extern Bus05a8e0a8 *D_5a8e0a8;
  * id, 4 one of the player's eight levels, 5 one of the 32 levels of the
  * object at 0x5a8e0a8, else a variable of the player's object in its
  * owner's scope), 'R' and 'S' the id's bit raised when the value is 0 */
-// NONMATCHING: 414 bytes for 416, all arms equal but the order of the third byte's tests: the
-// base tests 2 first (`mov ecx, edx; and ecx, 0xff0000; cmp ecx, 0x20000; je`, then 4, then 5), the
-// build 5, 4, then 2 with the id's own register; an if chain gives the same
 void FUN_00ef0050(Player00ef0050 *player, int kind, u32 id, float value) /* derived name */
 {
     switch (kind) {
@@ -121,18 +118,19 @@ void FUN_00ef0050(Player00ef0050 *player, int kind, u32 id, float value) /* deri
         break;
     case 'P':
     case 'Q': {
+        const u32 place = id & 0xff0000;
         const u32 index = id & 0xffff;
-        switch (id & 0xff0000) {
+        switch (place) {
+        case 0x50000:
+            if (index < 32)
+                D_5a8e0a8->levels[index] = value;
+            break;
         case 0x20000:
             FUN_00f0a6f0(index, 0, 0, value);
             break;
         case 0x40000:
             if (index < 8)
                 player->levels[index] = value;
-            break;
-        case 0x50000:
-            if (index < 32)
-                D_5a8e0a8->levels[index] = value;
             break;
         default:
             FUN_00f0a310(&player->owner->scope, player->object, index, 0, value);

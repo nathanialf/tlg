@@ -1,11 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
-
-/* derived name: whether the call at a depth runs a script function (tag 9) */
-inline bool isScriptCall(lua_State *s, int level)
-{
-    return ((*frameBaseSlot(s, level))[-1].type & 0xf) == 9;
-}
+#include "tlg_hks_debugger.h"
 
 /* derived name: the next instruction of the call at a depth: null unless
  * it runs a script function, the instruction before it for a call below

@@ -46,9 +46,16 @@ struct PathPoint0051b980 {        /* derived name */
     PathPoint0051b980 *next0;     /* +0x0 */
     PathPoint0051b980 *previous8; /* +0x8 */
     float length10;               /* +0x10 */
-    u8 unknown14[0xc];
+    /* +0x14: the step to the next point, added up along the list by
+     * FUN_00ab8500 (vaddss [rbx+0x14]) */
+    float step14;
+    u8 unknown18[0x8];
     Float4 point; /* +0x20 */
 };
+
+static_assert(__builtin_offsetof(PathPoint0051b980, step14) == 0x14 &&
+                  __builtin_offsetof(PathPoint0051b980, point) == 0x20,
+              "PathPoint0051b980::step14");
 
 /* derived name: the radius of the circle through the point and its two
  * neighbours (written to `radius`, FLT_MAX when they are in a line), in the
@@ -87,10 +94,14 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     u32 flags2ac;     /* +0x2ac: bit 1 tested (0x51c688) */
     Float4 vector2b0; /* +0x2b0: 0 */
     Float4 vector2c0; /* +0x2c0: (0, 0, 1, 0) */
-    Float4 point2d0;  /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
-    Float4 vector2e0; /* +0x2e0: (-1, -0, -0, 0) */
-    Float4 vector2f0; /* +0x2f0: 0 */
-    Float4 vector300; /* +0x300: 0 */
+    /* +0x2d0 to +0x30f: copied from one path to another with aligned vector
+     * moves (FUN_00ab7f20, `vmovaps` at 0xab81cc); FUN_003b0f80 and
+     * FUN_00521d20 read the point with an unaligned one (0x3b102a, 0x521deb),
+     * which these types do not give (their drafts' residual) */
+    Float4A point2d0; /* +0x2d0: where the walk from the tail starts (FUN_003b0f80, FUN_00521d20) */
+    Float4A vector2e0; /* +0x2e0: (-1, -0, -0, 0) */
+    Float4A vector2f0; /* +0x2f0: 0 */
+    Float4A vector300; /* +0x300: 0 */
     Float4A colour310; /* +0x310: (5, 5, 5, 1), read aligned (0x51bdc3) */
     Float4A colour320; /* +0x320: (5, 5, 5, 1), read aligned (0x51c586) */
     /* +0x330 to +0x33c: four floats, 6, 2, 0.2 and 1.5 from the constructor
@@ -144,6 +155,9 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     }
 };
 
+static_assert(__builtin_offsetof(Object016ab1d8, point2d0) == 0x2d0, "the start's offset");
+static_assert(__builtin_offsetof(Object016ab1d8, unknown330) == 0x330, "the four vectors' size");
+
 /* derived names: the path's walk along its points from the current one
  * (FUN_0051b980: the point moved along, 1 from the tail, the point's index
  * and the direction, returns the length walked, 0 at the end), the turn
@@ -160,7 +174,7 @@ inline int walkFromTail(Object016ab1d8 *path, float distance)
 {
     int index = 0;
     Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4 at = path->point2d0;
+    Float4 at(path->point2d0.x, path->point2d0.y, path->point2d0.z, path->point2d0.w);
     while (distance > 0.0f) {
         const float walked = FUN_0051b980(path, &at, 1, &index, &direction, 0);
         distance -= walked;

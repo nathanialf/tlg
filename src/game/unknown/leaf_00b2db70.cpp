@@ -19,11 +19,12 @@ static int countVertices(const unsigned short *polygon) /* derived name */
     return kMaxVertices;
 }
 
-// NONMATCHING: the second copy loop's induction (79/108, 400 against 402 bytes): the base
-// counts it from 1 (`mov ebx, 1; lea eax, [rcx + rbx]`, the exit `cmp r10d, ebx; jne`) with
-// its own destination pointer (`add r8, 2`), the build from 0 with edgeB + 1 hoisted, the
-// destination indexed and the exit `jl` against countB - 1 (LoopStrengthReduce's formula; four
-// registers in the base, five here). Everything before it is equal.
+// NONMATCHING: the second copy loop's induction (84/108, 403 against 402 bytes, round 1468D: the loop
+// written from 1 to countB as the base counts it): the base keeps i in ebx from 1 (`mov ebx, 1; lea eax,
+// [rcx + rbx]`, the exit `cmp r10d, ebx; jne`) with its own destination pointer (`add r8, 2`); the build
+// still rebases it to 0 with edgeB + 1 hoisted (`inc ecx`), the destination indexed by the widened count
+// and the exit `jl` on i + 1 (LoopStrengthReduce's formula; four registers in the base, five here).
+// Everything before it is equal.
 void FUN_00b2db70(unsigned short *first, unsigned short *second, int edgeA,
                   int edgeB) /* derived name */
 {
@@ -36,8 +37,8 @@ void FUN_00b2db70(unsigned short *first, unsigned short *second, int edgeA,
     int count = 0;
     for (int i = 0; i < countA - 1; ++i)
         merged[count++] = first[(edgeA + 1 + i) % countA];
-    for (int i = 0; i < countB - 1; ++i)
-        merged[count++] = second[(edgeB + 1 + i) % countB];
+    for (int i = 1; i < countB; ++i)
+        merged[count++] = second[(edgeB + i) % countB];
 
     memcpy(first, merged, sizeof(unsigned short) * kMaxVertices);
 }

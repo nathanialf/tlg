@@ -155,13 +155,19 @@ struct Chooser0079c700 { /* derived name */
 };
 
 struct Context0079c700 { /* derived name */
-    u8 unknown0[0x58];
+    u8 unknown0[0x4];
+    float unknown4; /* +0x4: times the part's rate in Object016ad868's slot 17 */
+    u8 unknown8[0x28];
+    Object016b85e0 *node30; /* +0x30: its part of D_5946a58's type read by that slot 17 */
+    u8 unknown38[0x20];
     Chooser0079c700 *unknown58; /* +0x58 */
     u8 unknown60[0x70];
     /* +0xd0, +0xe0: a rotation and a point, turned and moved by the body's
      * in Object016ad7a0's slot 17 (FUN_00799560), as a pose's */
     Float4A rotationd0;
     Float4A pointe0;
+    u8 unknownf0[0x90];
+    Float4A position180; /* +0x180: taken off a point by Object016ad868's slot 17 (FUN_0079a690) */
 };
 
 /* derived names: the body's tracker at +0x4fe0, the int at +0x68 set by
@@ -344,7 +350,24 @@ struct Body0077bac0 { /* derived name */
     /* +0x1c18: 39, 40 or 41 choose where Object016accb0's slot 7 takes the
      * rotation from (FUN_007701b0) */
     int unknown1c18;
-    u8 unknown1c1c[0x774];
+    u8 unknown1c1c[0x4c4];
+    /* +0x20e0: while it is set, Object016ad868's slot 17 turns its direction
+     * toward +0x2100 and copies it to +0x2110 (FUN_0079a690) */
+    int unknown20e0;
+    u8 unknown20e4[0x4];
+    /* +0x20e8: while it is set, slot 17 stores an offset at +0x2130
+     * (FUN_0079a690, FUN_00762bd0) */
+    int unknown20e8;
+    u8 unknown20ec[0x14];
+    Float4A unknown2100; /* +0x2100 */
+    Float4A unknown2110; /* +0x2110 */
+    u8 unknown2120[0x10];
+    Float4A offset2130; /* +0x2130: a point less the context's position */
+    u8 unknown2140[0x188];
+    /* +0x22c8: a total that starts from zero again when a step of the other
+     * sign is added (FUN_0079a690, FUN_007790f0) */
+    float total22c8;
+    u8 unknown22cc[0xc4];
     Vector0077bac0
         unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
     u8 unknown239c[0x2be4];
@@ -634,5 +657,15 @@ class Object00774560 : public Object016b9108 /* derived name */
     int unknownf4;
     float unknownf8;
 };
+
+static_assert(__builtin_offsetof(Body0077bac0, unknown20e0) == 0x20e0 &&
+                  __builtin_offsetof(Body0077bac0, offset2130) == 0x2130 &&
+                  __builtin_offsetof(Body0077bac0, total22c8) == 0x22c8 &&
+                  __builtin_offsetof(Body0077bac0, unknown2390) == 0x2390,
+              "Body0077bac0");
+static_assert(__builtin_offsetof(Context0079c700, node30) == 0x30 &&
+                  __builtin_offsetof(Context0079c700, unknown58) == 0x58 &&
+                  __builtin_offsetof(Context0079c700, position180) == 0x180,
+              "Context0079c700");
 
 #endif

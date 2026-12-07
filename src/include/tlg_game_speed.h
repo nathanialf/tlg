@@ -16,12 +16,16 @@ template <class T> inline const T &clampTo(const T &value, const T &low, const T
     return value < low ? low : value < high ? value : high;
 }
 
-/* derived names: the object whose speed at +0x1b8 the four make; the rest
- * is not traced */
+/* derived names: the object whose speed at +0x1b8 the four make, and its
+ * rate at +0x19c (FUN_00c51940 reads it); the rest is not traced */
 struct Object05938c40 { /* derived name */
-    u8 unknown0[0x1b8];
+    u8 unknown0[0x19c];
+    float rate19c; /* +0x19c */
+    u8 unknown1a0[0x1b8 - 0x1a0];
     float speed; /* +0x1b8 */
 };
+
+static_assert(sizeof(Object05938c40) == 0x1bc, "Object05938c40: the speed at +0x1b8 last");
 
 extern Object05938c40 *D_5938c40;
 

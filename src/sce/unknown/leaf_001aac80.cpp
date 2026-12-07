@@ -45,8 +45,7 @@ int FUN_001aba90(const Object001ab450 *surface, void *destination,
                         surface->width * surface->height);
 }
 
-int FUN_001ac170(const Object001ab450 *surface, void *destination,
-                 const void *source) /* derived name */
+int FUN_001ac170(const Object001ab450 *surface, void *destination, void *source) /* derived name */
 {
     Box001aac80 box;
     box.left = box.top = box.front = 0;

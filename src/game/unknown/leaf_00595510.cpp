@@ -36,15 +36,40 @@ template <class T> static inline T minimum(T a, T b)
  * child of the filter is handed on by the kind of the node it holds at
  * +0x38 (Owner583950::dispatchHeld); then, with bit 0 of the filter's +0x28,
  * the message. Returns 0. Handler unknown. */
-// NONMATCHING: 13/279 in the module: the value type's tests, 0 then 7 then 4 in the
-// base, 7 then 4 in the build (FUN_0058fc10's class); then the three searches' counters raised
-// in each arm of the first-range test (the class of FUN_00595c80 and FUN_005960b0)
+// NONMATCHING: 27/282 single-unit, 1140 bytes for 1138 (round 1463S): the value type's tests are
+// the base's (0, 7, 4: case 4 written first, its block the switch's next one, cookbook 36942, as
+// FUN_0058fc10). Left: case 7's vector read as four ints (`mov r12d, [r13+0xf0]`, r12 spilled) where
+// this build reads it as two quadwords; then the three searches' counters raised in each arm of the
+// first-range test (the class of FUN_00595c80 and FUN_005960b0)
 int FUN_00595510(ValueOwner583950 *self, Node583950 *arg) /* derived name */
 {
     FlowMagnitudeFilter *node = reinterpret_cast<FlowMagnitudeFilter *>(arg->child38);
     const unsigned count =
         minimum(minimum(node->lower.size(), node->upper.size()), node->values.size());
     switch (self->valueType) {
+    case 4: {
+        const float in = self->floatValue;
+        float out = in;
+        for (unsigned i = 0; i < count; ++i) {
+            const float lower = node->lower.at(i);
+            const float upper = node->upper.at(i);
+            if ((i == 0 ? lower <= in : lower < in) && in <= upper) {
+                out = node->values.at(i);
+                break;
+            }
+        }
+        Node583950 *const *end = node->children.end();
+        for (Node583950 *const *it = node->children.begin(); it != end; ++it) {
+            Node583950 *child = *it;
+            self->valueType = 4;
+            self->floatValue = out;
+            self->dispatchHeld(child);
+        }
+        if (node->debugFlags & 1)
+            FUN_00c831d0(0, "FlowMagnitudeFilter(%s) : (in_value_f => out) : %f => %f\n",
+                         D_17ac870[node->name.index].string0, in, out);
+        break;
+    }
     case 0: {
         const int in = self->intValue;
         int out = in;
@@ -95,29 +120,6 @@ int FUN_00595510(ValueOwner583950 *self, Node583950 *arg) /* derived name */
         }
         if (node->debugFlags & 1)
             FUN_00c831d0(0, "FlowMagnitudeFilter(%s) : ", D_17ac870[node->name.index].string0);
-        break;
-    }
-    case 4: {
-        const float in = self->floatValue;
-        float out = in;
-        for (unsigned i = 0; i < count; ++i) {
-            const float lower = node->lower.at(i);
-            const float upper = node->upper.at(i);
-            if ((i == 0 ? lower <= in : lower < in) && in <= upper) {
-                out = node->values.at(i);
-                break;
-            }
-        }
-        Node583950 *const *end = node->children.end();
-        for (Node583950 *const *it = node->children.begin(); it != end; ++it) {
-            Node583950 *child = *it;
-            self->valueType = 4;
-            self->floatValue = out;
-            self->dispatchHeld(child);
-        }
-        if (node->debugFlags & 1)
-            FUN_00c831d0(0, "FlowMagnitudeFilter(%s) : (in_value_f => out) : %f => %f\n",
-                         D_17ac870[node->name.index].string0, in, out);
         break;
     }
     }

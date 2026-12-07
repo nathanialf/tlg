@@ -51,6 +51,9 @@ static int sizeOf(u32 kind, u32 *size) /* derived name */
     case 12:
         *size = 0x10;
         return 0;
+    case 6:
+        *size = 0x40;
+        return 0;
     default:
         return 0x80d30000;
     }
@@ -63,6 +66,7 @@ static int modeOf(u32 kind, u32 *mode) /* derived name */
         *mode = 0;
         return 0;
     case 2:
+    case 6:
     case 7:
     case 9:
     case 10:
@@ -78,7 +82,7 @@ static int modeOf(u32 kind, u32 *mode) /* derived name */
     }
 }
 
-/* derived names: kinds 4 to 6 have their own size and mode */
+/* derived names: kinds 4 and 5 have their own size and mode */
 static int layoutOf(u32 kind, u32 *size, u32 *mode) /* derived name */
 {
     switch (kind) {
@@ -89,10 +93,6 @@ static int layoutOf(u32 kind, u32 *size, u32 *mode) /* derived name */
     case 5:
         *size = 4;
         *mode = 2;
-        return 0;
-    case 6:
-        *size = 0x40;
-        *mode = 1;
         return 0;
     default: {
         int result = sizeOf(kind, size);
@@ -106,12 +106,11 @@ static int layoutOf(u32 kind, u32 *size, u32 *mode) /* derived name */
 /* derived names: FUN_001a3e00 with a null first argument, the first
  * argument, the three values of the kind and the last two arguments; no
  * caller traced */
-// NONMATCHING: 244 bytes against 250; the bytes switch, the size's jump table (4 and 5 threaded
-// to the call, 3 to the error) and the mode's bit tests (0x1684, 0x900, 1) are the base's. Kind
-// 6 differs: the base sends it into the mode-1 block with its size in a phi (`mov r14d, r10d` at
-// 0x1a42f4, entered at 0x1a42f7 with r14 0x40, so r14 and rbx are pushed), where here it has its
-// own block (`mov r11d, 1; mov ecx, 0x40`). Separate complete size and mode switches thread 4
-// to 6 but leave them in the mode switch as a jump table (226 bytes). Round 847B
+// NONMATCHING: 70/73, 250 bytes as the base: one order in the size switch's block, the copies for
+// its successors' phis `xor r10d, r10d` (kinds 1 and 2's size) before `mov r11d, 2` (kinds 4 and
+// 5's mode) where the base has the mode's first (0x1a42c0). Kind 6 in the size and mode switches
+// (not in layoutOf) is the base's: jump threading sends it to the mode-1 block with its size in a
+// phi (`mov r14d, 0x40` hoisted). The locals declared `mode, size` change nothing. Round 1473B
 int FUN_001a4250(void *a, u32 kind, u32 c, u32 count) /* derived name */
 {
     u32 bytes;

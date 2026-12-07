@@ -1,6 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_component00469b70.h"
+#include "tlg_game_links002e1b30.h"
 #include "tlg_game_links00aabe40.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -178,6 +180,128 @@ int FUN_00aaf3e0(lua_State *state)
             const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
             FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
             setTable(state);
+        }
+    }
+    return found != 0;
+}
+
+/* derived name: the name "Soldier" for FUN_00aaf7a0, made on first use as a
+ * copy: its own static (0x582a8b8, guard 0x582a8b0) */
+static inline const Name &closeSoldierName() /* derived name */
+{
+    static Name D_582a8b8("Soldier", false);
+    return D_582a8b8;
+}
+
+extern Type00503fb0 *D_57d35a8; /* derived name: the type of the world's first holder */
+
+/* derived name: a script C function: of the objects the holder its first
+ * argument names links from the name "Soldier" (FUN_00aa9b10, none
+ * excluded but those without bit 0), each nearer to the world's first
+ * holder (when of D_57d35a8's type) than the second argument and whose
+ * height differs from that holder's by less than the third has its name
+ * put in a list (a table made at the first, from 1); 1 result when any
+ * was, else 0. Each object is read from the list again for its name. */
+// NONMATCHING: 142/287 in the mini p9b10.sh (round 1466C, 1 mini compile): every block and every load,
+// store and call in the base's order; left the registers only: the state in r14 for r12, the holder in r12
+// for r14, the links in rbx for r15, and in the loop the index in r12d for ebx (its 0 set after the empty
+// test, the base's before the call of FUN_00aa9b10, as FUN_00ab0250's residual) and the count in ecx for edx
+int FUN_00aaf7a0(lua_State *state)
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_5829020))
+        return 0;
+    Holder00aabe40 *holder = static_cast<Holder00aabe40 *>(object);
+    float range = 0.0f;
+    ArgumentReader00c8c290 second(state, 1);
+    FUN_00c8d380(&second, &range);
+    float height = 0.0f;
+    ArgumentReader00c8c290 third(state, 2);
+    FUN_00c8d380(&third, &height);
+    World057c9390 *world = D_57c9390->world38;
+    if (world->count860 == 0)
+        return 0;
+    Holder00aabe40 *first = static_cast<Holder00aabe40 *>(kindOf(world->entries858[0], D_57d35a8));
+    if (!first)
+        return 0;
+    Array01343a80<Object016b9108 *> objects;
+    objects.clear(holder->links->unknowna8);
+    FUN_00aa9b10(holder->links, &objects, closeSoldierName().index, 0, 0);
+    int found = 0;
+    for (unsigned i = 0; i < objects.size(); ++i) {
+        Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
+        const float dx = other->x - first->x;
+        const float dy = other->y - first->y;
+        const float dz = other->z - first->z;
+        if (sqrtf(dx * dx + dy * dy + dz * dz) < range) {
+            const float rise = first->y - other->y;
+            if ((rise > 0.0f ? rise : -rise) < height) {
+                if (found++ == 0)
+                    FUN_00d91880(state, 0, 0);
+                pushInteger(state, found);
+                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+                FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
+                setTable(state);
+            }
+        }
+    }
+    return found != 0;
+}
+
+/* derived name: the name "Soldier" for FUN_00ab0250, made on first use as a
+ * copy: its own static (0x582a8e8, guard 0x582a8e0) */
+static inline const Name &nearSoldierName() /* derived name */
+{
+    static Name D_582a8e8("Soldier", false);
+    return D_582a8e8;
+}
+
+extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
+
+/* derived name: a script C function: of the objects the holder its first
+ * argument names links from the name "Soldier" (FUN_00aa9b10, none
+ * excluded but those without bit 0), each nearer to the holder than the
+ * second argument whose node has a component of D_57d4a68's type with its
+ * +0x47c clear has its name put in a list (a table made at the first, from
+ * 1); 1 result when any was, else 0. Each object is read from the list
+ * again for its name. */
+// NONMATCHING: 1140 bytes for 1142 in the mini p9b10.sh (c1461; round 1461C, 2 compiles): only the zeros
+// of the loop are placed otherwise: the base sets the index's 0 (`xor r12d, r12d`) before the call of
+// FUN_00aa9b10 and the count's 0 in each of the two ways after its empty test (0xab048b, 0xab0664); this
+// sets the index's after the test and one count 0 before it
+int FUN_00ab0250(lua_State *state)
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_5829020))
+        return 0;
+    Holder00aabe40 *holder = static_cast<Holder00aabe40 *>(object);
+    float range = 0.0f;
+    ArgumentReader00c8c290 second(state, 1);
+    FUN_00c8d380(&second, &range);
+    Array01343a80<Object016b9108 *> objects;
+    objects.clear(holder->links->unknowna8);
+    FUN_00aa9b10(holder->links, &objects, nearSoldierName().index, 0, 0);
+    int found = 0;
+    for (unsigned i = 0; i < objects.size(); ++i) {
+        Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
+        const float dx = other->x - holder->x;
+        const float dy = other->y - holder->y;
+        const float dz = other->z - holder->z;
+        if (sqrtf(dx * dx + dy * dy + dz * dz) < range) {
+            const Component00469b70 *component =
+                static_cast<Component00469b70 *>(other->node28->component(D_57d4a68));
+            if (component && component->unknown47c == 0) {
+                if (found++ == 0)
+                    FUN_00d91880(state, 0, 0);
+                pushInteger(state, found);
+                const Name &name = static_cast<Object00aabe40 *>(objects.at(i))->name38;
+                FUN_013aacc0(state, name.string(), D_17ac870[name.index].length14);
+                setTable(state);
+            }
         }
     }
     return found != 0;

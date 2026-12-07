@@ -101,7 +101,10 @@ struct Object0140ecd0 { /* derived name */
 // eax`), as from `held && state == 0` folded to one condition with the
 // state's load ahead of the held test; written that way the state's load
 // stays under the test and the tail is threaded on held, written
-// `state == 0 && held` the two selects come in the other order.
+// `state == 0 && held` the two selects come in the other order. Round 1470S
+// (1 compile): the state read into a bool after the restart's store, then
+// `held && idle`: moved away (642 bytes, 110/145; the held tests threaded
+// into the true edges, no r9b select).
 void FUN_0140ecd0(Object0140ecd0 *self) /* derived name */
 {
     self->stepPulse(0, self->owner->part->unknown7188 && self->record->requests[0].requested);
