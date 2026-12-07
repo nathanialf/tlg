@@ -28,7 +28,10 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
     u8 unknown174[0xc];
     int unknown180; /* +0x180 */
     int unknown184; /* +0x184 */
-    u8 unknown188[0x8];
+    u8 unknown188[0x4];
+    /* +0x18c: the updates counted up to 300, then the end marker posted
+     * once (FUN_00b4b3d0); cleared while the node is marked */
+    unsigned ticks18c;
     PoolRef01343090<Pool016b64f8> pool; /* +0x190 */
     u8 unknown198[0x4];
     /* +0x19c: a state FUN_00b4b9b0 steps: below a release threshold 0 to 1
@@ -41,6 +44,10 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
     Name name1b0; /* +0x1b0 */
     u8 unknown1b4[0xc];
 };
+
+static_assert(offsetof(Object016b64f8, ticks18c) == 0x18c &&
+                  offsetof(Object016b64f8, pool) == 0x190,
+              "Object016b64f8");
 
 /* slot 8 (leaf_00b4b950.cpp) */
 void FUN_00b4b950(Object016b64f8 *self); /* derived name */

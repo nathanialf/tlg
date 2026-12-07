@@ -9,6 +9,9 @@
 #include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_shared.h"
 
+class JsContext;
+class Object016baa48;
+
 /* derived names: the class whose vtable is at 0x16b7108
  * (config/vtables.derived.base.txt; built by FUN_008f4020 and others), over
  * Object016b7670, holding three render objects (+0x20, +0x28, +0x30). Its
@@ -37,6 +40,10 @@ class Object016b7108 : public Object016b7670 /* derived name */
     {
         return unorderedAccessView;
     }
+
+    /* derived name: the source's data copied into the resource at +0x20
+     * through the context, once per renderer stamp (leaf_00b8a310.cpp) */
+    void FUN_00b89d00(JsContext *context, const Object016baa48 *source, int unknown3);
 
   private:
     JsUnknown *shared20; /* +0x20 */

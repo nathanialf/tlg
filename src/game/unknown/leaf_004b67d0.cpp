@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_component002a45c0.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object004b63a0.h"
@@ -15,7 +16,7 @@ extern Name D_57d826c; /* derived name: the key (func_004b6900.cpp) */
  * that record's flag 0x1 at +0x5c is clear and it is live */
 bool FUN_004b67d0(Object004b63a0 *self)
 {
-    Component00503fb0 *record = self->record78.get();
+    GameObjectExt *record = static_cast<GameObjectExt *>(self->record78.get());
     Object016b85e0 *target = self->target;
     if (!record || !record->unknown30 || record->node != target) {
         if (!target || !(target->unknown24 & 1))

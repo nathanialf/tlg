@@ -24,7 +24,7 @@ struct Part0046ab20 { /* derived name */
 };
 
 struct Component0046ab20 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2b4];
+    u8 unknown34[0x30c];
     Part0046ab20 *part340; /* +0x340 */
 };
 

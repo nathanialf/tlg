@@ -1063,9 +1063,6 @@ static inline void endCall(Object016b0448 *object)
  * else in the one at +0x38, then calls the script's global function
  * "MSCore_CondorRestart" with that truth; returns 0 (no results). The C
  * function's own name is unknown. */
-// NONMATCHING: 95/186 single-unit (round 1260C, 2 compiles), equal to the push: FUN_008ebf40's residual:
-// the base keeps the pointer at 0x5938c40 from the push's own read for the call (`mov rcx, [rax+0x40]`
-// at 0x8e6696, rax kept), this build reads it again after the push's stores
 int FUN_008e6520(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -1126,12 +1123,6 @@ void FUN_008ebd40() /* derived name */
 /* derived names: the script's global function "MSCore_L_CallStage" called
  * with the string "onSetupNamedObject" and the given name, nil for none
  * (FUN_008e6d10 calls this twice) */
-// NONMATCHING: 150/164, 646 bytes as the base, in a mini with func_00503fb0.cpp and leaf_00c831d0.cpp:
-// on the nil argument's path the base keeps the pointer at 0x5938c40 from the push's own read for the
-// call (`mov rax, [rax+0x40]` at 0x8ec0aa, reloaded only after the string's calls), this module reads
-// it again after the push's stores; the pointer at 0x581f740 (this unit's static) is kept that way here
-// too. Lead: the base's link knew no store reaches 0x5938c40 (local to the optimiser, GlobalsModRef);
-// here it is a protected stand-in (round 1075D)
 void FUN_008ebf40(const char *name) /* derived name */
 {
     Object016b0448 *object = D_581f740;

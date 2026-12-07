@@ -27,7 +27,7 @@ class Listener00e64950 : public Counted00c14bc0 /* derived name */
 /* derived names: the component of the renderable's class the group's tree
  * holds (FUN_00e64be0), the listener held at +0xa0 */
 struct Component00e64950 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x14];
+    u8 unknown34[0x6c];
     AtomicRef0045c470<Listener00e64950> listener; /* +0xa0 */
 };
 

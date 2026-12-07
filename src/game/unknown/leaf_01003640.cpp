@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -18,12 +19,14 @@ extern Name D_5ad7e78;          /* derived name */
 /* derived name: the next component from `next` on of the type D_581b510
  * points to that is active: bit 1 of its flags (+0x5c) clear and its int at
  * +0x30 non-zero (the test of leaf_004afa60.cpp's isActive); 0 when none is */
-static inline Component00503fb0 *findActive(Object016b85e0 *node, unsigned &next) /* derived name */
+static inline GameObjectExt *findActive(Object016b85e0 *node, unsigned &next) /* derived name */
 {
-    for (Component00503fb0 *component = node->findComponent(D_581b510, next); component;
-         component = node->findComponent(D_581b510, next))
+    for (Component00503fb0 *found = node->findComponent(D_581b510, next); found;
+         found = node->findComponent(D_581b510, next)) {
+        GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (!(component->flags5c & 1) && component->unknown30 != 0)
             return component;
+    }
     return 0;
 }
 
@@ -36,7 +39,7 @@ Object016b85e0 *FUN_01003640(Object016b85e0 *node) /* derived name */
     if (!node)
         return 0;
     unsigned next = 0;
-    while (Component00503fb0 *component = findActive(node, next))
+    while (GameObjectExt *component = findActive(node, next))
         if (component->name == D_5acf954)
             return node;
     Object016b85e0 *found = 0;
@@ -54,7 +57,7 @@ Object016b85e0 *FUN_0126eb60(Object016b85e0 *node) /* derived name */
     if (!node)
         return 0;
     unsigned next = 0;
-    while (Component00503fb0 *component = findActive(node, next))
+    while (GameObjectExt *component = findActive(node, next))
         if (component->name == D_5ad7e78)
             return node;
     Object016b85e0 *found = 0;

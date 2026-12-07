@@ -2,20 +2,10 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
+#include "tlg_game_mesh00912740.h"
 
-/* derived names: the request FUN_00912740 works on, told apart by its kind
- * (as leaf_011b66e0.cpp's): the kind stored before the vptr of the request
- * made (`mov dword [rbp-0xc8], 5` then `mov [rbp-0xd0], rax` at 0x3e6f3e) */
-class Request00912740 /* derived name */
-{
-  public:
-    explicit Request00912740(int kind) : kind(kind) {}
-
-    virtual ~Request00912740() {}
-
-    int kind; /* +0x8 */
-};
-
+/* derived names: the kind stored before the vptr of the request made (`mov
+ * dword [rbp-0xc8], 5` then `mov [rbp-0xd0], rax` at 0x3e6f3e) */
 static const int kKind5 = 5; /* derived name */
 
 /* derived names: the request of kind 5, the vtable at 0x16c7478
@@ -52,8 +42,6 @@ class Object016c7478 : public Request00912740 /* derived name */
 
 extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (leaf_003e7120.cpp) */
 
-void FUN_00912740(Object016b9108 *navmesh, Request00912740 *request); /* derived name */
-
 /* derived names: "Ai2GetNearestWall": on a navigation mesh (the first
  * argument), the nearest wall within the radius (the third) of the point
  * (the second): a table of its distance, the point hit and its normal,
@@ -69,7 +57,7 @@ int FUN_003e6e20(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_581fe00))
         return 0;
-    Object016b9108 *navmesh = object;
+    Mesh00912740 *navmesh = static_cast<Mesh00912740 *>(object);
     Float4A point;
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8edb0(&second, &point);

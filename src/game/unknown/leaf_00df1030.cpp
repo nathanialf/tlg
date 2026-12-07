@@ -39,7 +39,7 @@ void Object016bd3b0::releaseResources()
     releaseAndClear(shared618);
     releaseAndClear(shared608);
     releaseAndClear(shared610);
-    shared630.reset();
+    constants620.buffer.reset();
     releaseAndClear(sharedA[0]);
     releaseAndClear(sharedB[0]);
     releaseAndClear(sharedA[1]);

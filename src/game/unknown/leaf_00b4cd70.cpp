@@ -16,7 +16,7 @@ extern const Type00503fb0 *D_5946a58; /* derived name */
 /* derived names: the component of the type the pointer at 0x5946a58 holds,
  * read for its vector at +0x130 (as leaf_007a88e0.cpp's) */
 struct Mover00b4cfc0 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0xa4];
+    u8 unknown34[0xfc];
     Float4A unknown130; /* +0x130 */
 };
 

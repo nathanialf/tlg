@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
@@ -59,11 +60,10 @@ void Object016b1d98::slot8()
         return;
     unsigned next = 0;
     while (Component00503fb0 *component = nextComponent(D_581b510, next)) {
-        if (component->name == D_582790c)
+        if (static_cast<GameObjectExt *>(component)->name == D_582790c)
             return;
     }
-    Component00503fb0 *made =
-        static_cast<Component00503fb0 *>(D_5945a38->object(Name(), D_581b510));
+    GameObjectExt *made = static_cast<GameObjectExt *>(D_5945a38->object(Name(), D_581b510));
     made->name = D_582790c;
     D_5938c40->world->lockWrite();
     addChild(made);

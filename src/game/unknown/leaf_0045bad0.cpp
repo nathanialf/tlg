@@ -24,7 +24,7 @@ Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier) /* derived name */
                 for (ChildIterator0045b950<Joint0148a5e0> child(joint); !child.done();
                      child.next()) {
                     Object016b85e0 *node = child.get();
-                    const Component00503fb0 *record = FUN_002a45c0(node, &D_57d52a0, 0);
+                    const GameObjectExt *record = FUN_002a45c0(node, &D_57d52a0, 0);
                     if (record && record->name58 == D_57d5494)
                         return node;
                 }

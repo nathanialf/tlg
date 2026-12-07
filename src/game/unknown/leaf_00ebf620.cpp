@@ -3,8 +3,11 @@
 
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
+#include "tlg_sndx_busnode00eccf50.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_player.h"
+#include "tlg_sndx_racks00ebf6b0.h"
 #include "tlg_sndx_record05a8e170.h"
 #include "tlg_sndx_trace.h"
 
@@ -19,63 +22,16 @@ struct Arena00ebf620 { /* derived name */
     unsigned long alignment; /* +0x18 */
 };
 
-struct Ngs2Handle00ecc780; /* derived name: opaque (leaf_00ecc780.cpp's) */
-
-/* derived names: what sceNgs2RackDestroy reports of the rack's memory, 0x40
- * bytes: the buffer it was given and its size */
-struct Ngs2BufferInfo00ebf6b0 { /* derived name */
-    void *buffer;               /* +0x0 */
-    unsigned long size;         /* +0x8 */
-    u8 unknown10[0x30];
-};
-
-extern "C" int sceNgs2RackDestroy(Ngs2Handle00ecc780 *rack, Ngs2BufferInfo00ebf6b0 *info);
-
-/* derived names: a rack of the sound runtime, 0x250 bytes, its handle first */
-struct Rack00ebf6b0 {           /* derived name */
-    Ngs2Handle00ecc780 *handle; /* +0x0 */
-    u8 unknown8[0x248];
-};
-
-/* derived names: an entry of the racks' table of buss FX names, 0x28 bytes:
- * the rack it belongs to at +0x8 (FUN_00ec0170) */
-struct RackEntry00ec0170 { /* derived name */
-    u8 unknown0[0x8];
-    u32 rack; /* +0x8 */
-    u8 unknownc[0x1c];
-};
-
-/* derived names: the racks of one kind and their count, and the table of
- * entries the buss FX names index, each scope's first entry at +0x1c */
-struct Racks00ebf6b0 {   /* derived name */
-    Rack00ebf6b0 *racks; /* +0x0 */
-    unsigned count;      /* +0x8 */
-    u8 unknownc[0x4];
-    RackEntry00ec0170 *entries; /* +0x10 */
-    u32 entryCount;             /* +0x18 */
-    u32 firstEntries[3];        /* +0x1c: by scope */
-
-    /* derived name: every rack destroyed and its memory zeroed */
-    void destroy()
-    {
-        for (unsigned i = 0; i < count; ++i) {
-            Ngs2BufferInfo00ebf6b0 info;
-            if (sceNgs2RackDestroy(racks[i].handle, &info) >= 0)
-                clearMemory(info.buffer, info.size);
-        }
-    }
-};
-
 /* derived names: a buss FX slot of the record, 0xb0 bytes: two names of 64
  * characters, each emptied by its first and its last byte (FUN_00ebff80's
  * stores at +0x0, +0x3f, +0x70, +0xaf) */
-struct BussFxSlot00ebff80 { /* derived name */
-    char name0[0x40];       /* derived name */
-    const char **rackNames; /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
-    u32 unknown48;          /* +0x48 */
-    u32 rackNameCount;      /* +0x4c */
-    u8 unknown50[0x8];
-    int unknown58; /* +0x58: set when the scope's variables are kept (FUN_00ec0170) */
+struct BussFxSlot00ebff80 {  /* derived name */
+    char name0[0x40];        /* derived name */
+    const char **rackNames;  /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
+    u32 unknown48;           /* +0x48 */
+    u32 rackNameCount;       /* +0x4c */
+    Xfader00f0d330 *xfaders; /* +0x50: the scope's variables (FUN_00ec09f0 lets each go) */
+    u32 xfaderCount;         /* +0x58: set when the scope's variables are kept (FUN_00ec0170) */
     u8 unknown5c[0xc];
     int unknown68;     /* +0x68 */
     int unknown6c;     /* +0x6c */
@@ -105,7 +61,7 @@ struct BussFxSlot00ebff80 { /* derived name */
         rackNames = 0;
         unknown48 = 0;
         rackNameCount = 0;
-        unknown58 = 0;
+        xfaderCount = 0;
         unknown68 = 0;
         unknown6c = 0;
     }
@@ -186,7 +142,10 @@ int FUN_00ebf620(Arena00ebf620 *arena) /* derived name */
 /* derived names: the sound runtime's state, the object the pointer at
  * 0x5a8dfa0 holds, as far as this unit reads it */
 struct Runtime00ebf6b0 { /* derived name */
-    u8 unknown0[0x4ce8];
+    u8 unknown0[0xa8];
+    Node00eccf50 nodes[128]; /* +0xa8 */
+    Racks00ebf6b0 *group;    /* +0x4ca8: the first slot's racks (FUN_00ecccc0) */
+    u8 unknown4cb0[0x38];
     void (*hook4ce8)(); /* +0x4ce8: FUN_00ec3870 or none */
 };
 
@@ -231,8 +190,8 @@ static const u32 kTraceBussFx = 0x2000; /* derived name */
 /* volatile: no code of the executable stores to it (as leaf_00ed7980.cpp's D_5a8e0c4) */
 extern volatile s32 D_5a8e0c8; /* derived name */
 
-int FUN_00ec09f0(int unknown0, u32 slot); /* derived name */
-void FUN_00ec3870();                      /* derived name: not traced */
+int FUN_00ec09f0(u32 half, u32 slot); /* derived name */
+void FUN_00ec3870();                  /* derived name: not traced */
 extern "C" u64 sceKernelReadTsc();
 
 /* derived name: the half whose racks are live (the first's before the second's)
@@ -253,6 +212,61 @@ static inline void sndxChooseHalf() /* derived name */
     RecordHalf05a8df90 &half = record->halves[index];
     half.chosen = sceKernelReadTsc();
     D_5a8dfa0->hook4ce8 = half.hooked && half.racks ? FUN_00ec3870 : 0;
+}
+
+int FUN_00ec1170(int code, int, int line, const char *format, ...); /* derived name */
+void FUN_00ed1140();                                                /* derived name */
+
+static const u32 kNodes = 128;   /* derived name */
+static const u32 kSlots = 2;     /* derived name */
+static const int kBadStage = -7; /* derived name */
+extern const char D_15c1bf3[];   /* "Invalid Buss/FX stage (%d)\n" */
+
+/* derived name: the buss FX of slot `slot` of half `half` taken off: its
+ * variables let go, the record's racks of the half given back their voices
+ * of that kind (for the first slot after every node of the runtime is
+ * emptied and before the runtime's racks are forgotten), then a half chosen
+ * again; an error report for a slot other than 0 and 1, -3 without a record */
+// NONMATCHING: 568 bytes for 623, two compiles; every block in the base's order. Left: (1) the
+// nodes' loop: the base loads D_5a8dfa0 once before it and again after each node's references
+// store (the volatile store the only clobber: the pointer is not aliased by the stores through it,
+// GlobalsAA on a variable local to the link, as FUN_00ebf860's note), and stores the levels as one
+// ymm and children 4 to 7 as qwords; here one load per node and the levels as two xmm. (2)
+// sndxChooseHalf's class (FUN_00ebf860's (c)): the base loads the chosen half's racks through a
+// pointer (`lea r15, [rbx + 0x8]` or `+ 0x1b0`) before the hooked test and selects twice; `racks &&
+// hooked` tests racks first (compiled). (3) Module-only: FUN_00ec1170's dead second argument, the
+// hook's address by `lea`, the half's zero-extension copy before its `imul`
+int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
+{
+    Record05a8df90 *record = D_5a8df90;
+    if (!record)
+        return -3;
+    if (slot >= kSlots)
+        return FUN_00ec1170(kBadStage, 0, 1104, D_15c1bf3, slot);
+    D_5a8e170->lock28.lock();
+    BussFxSlot00ebff80 &fx = record->halves[half].slots[slot];
+    const u32 count = fx.xfaderCount;
+    Xfader00f0d330 *xfaders = fx.xfaders;
+    for (u32 i = 0; i < count; ++i)
+        FUN_00f0d330(&xfaders[i]);
+    fx.xfaderCount = 0;
+    fx.unknown68 = 0;
+    if (Racks00ebf6b0 *racks = record->halves[half].racks) {
+        if (slot != 0) {
+            FUN_00ed1140();
+            FUN_00ed1740(racks, slot);
+        } else {
+            for (u32 i = 0; i < kNodes; ++i)
+                D_5a8dfa0->nodes[i].reset();
+            FUN_00ed1140();
+            FUN_00ed1740(racks, 0);
+            D_5a8dfa0->group = 0;
+        }
+    }
+    fx.rackNameCount = 0;
+    sndxChooseHalf();
+    D_5a8e170->lock28.unlock();
+    return 0;
 }
 
 extern const char D_15c1a86[]; /* "sceSndxBussFxCleanup" */
@@ -459,7 +473,6 @@ void FUN_00ebff80(u32 slot) /* derived name */
 /* derived name: the runtime's tokenizer (leaf_00ec3c00.cpp) */
 const char *FUN_00ed2db0(const char *string, char *token, size_t size, const char *delimiters,
                          const char *whitespace);
-int FUN_00ec1170(int code, int, int line, const char *format, ...); /* derived name */
 /* derived name: the variable `name` of the scope's buss FX `index` set to `value` */
 int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name,
                  f32 value);                                           /* derived name */
@@ -581,7 +594,7 @@ static inline int sndxBussFxConfigureLocked(const char *settings) /* derived nam
             char value[0x20];
             p = FUN_00ed2db0(p, name, sizeof(name), D_14ccdc0, 0);
             FUN_00ed2db0(p, value, sizeof(value), D_15251ec, 0);
-            if (record->halves[1].slots[scope].unknown58 &&
+            if (record->halves[1].slots[scope].xfaderCount &&
                 FUN_00ec1250(&record->halves[1], scope, index, name, sndxParseFloat(value)) >= 0)
                 continue;
             Racks00ebf6b0 *racks = record->halves[1].racks;

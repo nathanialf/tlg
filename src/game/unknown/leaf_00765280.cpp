@@ -5,7 +5,7 @@
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * slot 17 of Object016ac990 reads it: an int at +0x3e0 */
 struct Component00765280 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x354];
+    u8 unknown34[0x3ac];
     int unknown3e0; /* +0x3e0 */
 };
 

@@ -73,9 +73,12 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknown2c0[0x168];
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
     f32 unknown42c;    /* +0x42c: the setting's u16 at +0x6, 1.0 as 16384 */
-    u8 unknown430[0x10];
+    f32 unknown430;    /* +0x430: a factor of its gain (FUN_00ed8520) */
+    u8 unknown434[0xc];
     u8 unknown440; /* +0x440: not zero refused by FUN_00ed88e0 */
-    u8 unknown441[0xf];
+    u8 unknown441[0x3];
+    f32 unknown444; /* +0x444: the gain's last factor (FUN_00ed8520) */
+    u8 unknown448[0x8];
     f32 unknown450;
     f32 unknown454;
     u8 unknown458[0x10];
@@ -114,6 +117,13 @@ struct InstanceLink05a8e008 { /* derived name */
     SndxInstance05a8e008 *instance; /* +0x10 */
 };
 
+/* derived names: a category's fade, 20 bytes: the value it is at, at +0x8 */
+struct SndxFade05a8e008 { /* derived name */
+    u8 unknown0[0x8];
+    f32 current; /* +0x8 */
+    u8 unknownc[0x8];
+};
+
 struct Block05a8e008 { /* derived name */
     s32 readers;       /* +0x0: sndxReadLock's around the chain of instances (FUN_00ed8280) */
     u8 unknown4[0xc];
@@ -124,13 +134,26 @@ struct Block05a8e008 { /* derived name */
     u32 firstIndex;    /* +0x44: the index of instances[0] */
     u32 lastIndex;     /* +0x48 */
     u32 indexMask;     /* +0x4c: a handle's bits that are its index */
-    u8 unknown50[0x8];
+    u8 unknown50[0x4];
+    s32 volume; /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520) */
     /* +0x58: the categories' volumes, 1.0 as 16384 (FUN_00ebdeb0 exchanges one) */
     s32 categoryVolumes[32]; /* derived name */
-    u8 unknownd8[0x80];
-    u32 unknown158; /* +0x158: an instance's handle */
-    u8 unknown15c[0x32c];
+    /* +0xd8: the categories' levels, 1.0 as 16384; bit 16 set: the low 16
+     * bits replace the volume and the fade. volatile: FUN_00ed8520 reads the
+     * word again for its value after testing the bit (0xed8687, 0xed86b1) */
+    volatile s32 categoryLevels[32]; /* derived name */
+    u32 unknown158; /* +0x158: an instance's handle; -1 for none, else only it is heard */
+    u8 unknown15c[0x90];
+    SndxFade05a8e008 categoryFades[32]; /* +0x1ec: derived name (FUN_00ed5340 runs them) */
+    s32 unknown46c;                     /* +0x46c */
+    u8 unknown470[0x18];
 };
+
+static_assert(offsetof(Block05a8e008, categoryLevels) == 0xd8, "the categories' levels");
+static_assert(offsetof(Block05a8e008, categoryFades) == 0x1ec, "the categories' fades");
+static_assert(offsetof(Block05a8e008, unknown46c) == 0x46c, "after the fades");
+static_assert(sizeof(Block05a8e008) == 0x488, "the block");
+static_assert(offsetof(SndxInstance05a8e008, unknown444) == 0x444, "the gain's last factor");
 
 extern Block05a8e008 *D_5a8e008;
 

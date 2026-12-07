@@ -8,7 +8,7 @@
  * the object its second argument holds when that is of the type D_581b510
  * points to (or one derived from it). Returns 0. */
 struct Component00467a20 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x9ec];
+    u8 unknown34[0xa44];
     Name unknowna78; /* +0xa78 */
 };
 

@@ -8,7 +8,7 @@ extern Type00503fb0 *D_5948180; /* derived name: the component's type */
 /* derived name: a component of the type at 0x5948180 and the object at
  * +0xa0 it refers to */
 struct Component00d85ad0 : public Component00503fb0 { /* derived name */
-    u8 unknown90[0x10];
+    u8 unknown34[0x68];
     Object016b9108 *object; /* +0xa0 */
 };
 

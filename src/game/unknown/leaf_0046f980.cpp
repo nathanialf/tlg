@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
@@ -45,8 +46,9 @@ int FUN_0046f980(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5939080)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         unsigned next = 0;
-        for (Component00503fb0 *component = node->findComponent(D_581b510, next); component;
-             component = node->findComponent(D_581b510, next)) {
+        for (Component00503fb0 *found = node->findComponent(D_581b510, next); found;
+             found = node->findComponent(D_581b510, next)) {
+            GameObjectExt *component = static_cast<GameObjectExt *>(found);
             if (component->name == D_57d5838)
                 component->name58 = D_57d5840;
         }

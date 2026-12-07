@@ -37,21 +37,21 @@ struct JsTexture3DDesc { /* derived name: D3D11_TEXTURE3D_DESC's first fields */
 class JsTexture1D : public Object016c3be0 /* derived name */
 {
   public:
-    u8 unknown128[0x180 - 0x128];
+    u8 unknown168[0x180 - 0x168];
     JsTexture1DDesc desc; /* +0x180 */
 };
 
 class JsTexture2D : public Object016c3be0 /* derived name */
 {
   public:
-    u8 unknown128[0x180 - 0x128];
+    u8 unknown168[0x180 - 0x168];
     Texture2DDesc01307080 desc; /* +0x180 */
 };
 
 class JsTexture3D : public Object016c3be0 /* derived name */
 {
   public:
-    u8 unknown128[0x180 - 0x128];
+    u8 unknown168[0x180 - 0x168];
     JsTexture3DDesc desc; /* +0x180 */
 };
 

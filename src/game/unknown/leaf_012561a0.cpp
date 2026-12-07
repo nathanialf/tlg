@@ -2,6 +2,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedslot016c2a90.h"
+#include "tlg_game_object016d7840.h"
 
 /* derived name: the five names of the lift's goals, each with its slot
  * (leaf_00fe9ad0.cpp) */
@@ -15,16 +16,6 @@ static inline Name nameOf(const char *string)
     name.index = string[0] ? FUN_013baad0(string, FUN_013bad90(string), strlen(string), false) : 0;
     return name;
 }
-
-/* derived names: the goals' names of the class whose vtable is at 0x16c28c8
- * (its constructor FUN_01264e10 makes it with new, 0x18 bytes, and keeps it
- * at +0x78), the same table and body as GoalNames00fe9ad0
- * (tlg_game_object016d5140.h) in this class's own file */
-class GoalNames012561a0 : public Array01343a80<Name> /* derived name */
-{
-  public:
-    GoalNames012561a0();
-};
 
 GoalNames012561a0::GoalNames012561a0()
 {

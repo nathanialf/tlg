@@ -10,7 +10,7 @@
  * Value004af700::set copies) and the int at +0xc30 cleared; then the
  * component and the float are handed on to FUN_00a8e090 (a tail call). */
 struct Component00471930 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0xb74];
+    u8 unknown34[0xbcc];
     void *unknownc00; /* +0xc00 */
     u8 unknownc08[0x8];
     Value004af700 unknownc10; /* +0xc10 */

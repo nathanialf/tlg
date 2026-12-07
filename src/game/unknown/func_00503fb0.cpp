@@ -1,9 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include <functional>
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_smallanimalgeneratorext.h"
 
 /* derived names: FUN_00503fb0 (0x1440 bytes) searches a tree of nodes with
  * one of two recursive lambdas, each held by a std::function on its frame
@@ -52,7 +54,7 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
             [&find](Object016b85e0 *node) -> Object016b85e0 * {
             unsigned next = 0;
             while (Component00503fb0 *component = node->findComponent(D_581b510, next)) {
-                if (component->name == Name("barrelBox", false))
+                if (static_cast<GameObjectExt *>(component)->name == Name("barrelBox", false))
                     return node;
             }
             Object016b85e0 *found = 0;
@@ -70,8 +72,9 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
     } else {
         std::function<Component00503fb0 *(Object016b85e0 *)> find =
             [&find](Object016b85e0 *node) -> Component00503fb0 * {
-            Component00503fb0 *component = node->component(D_57d9e90);
-            if (component && component->kind == 3)
+            SmallAnimalGeneratorExt *component =
+                static_cast<SmallAnimalGeneratorExt *>(node->component(D_57d9e90));
+            if (component && component->specialType == 3)
                 return component;
             if (Object016b85e0 *parent = node->parent)
                 return find(parent);

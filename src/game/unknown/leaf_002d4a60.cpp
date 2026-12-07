@@ -2,18 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_simd.h"
-
-/* derived names: the request FUN_00912740 works on, told apart by its kind
- * (as leaf_011b66e0.cpp's) */
-class Request00912740 /* derived name */
-{
-  public:
-    explicit Request00912740(int kind) : kind(kind) {}
-
-    virtual ~Request00912740() {}
-
-    int kind; /* +0x8 */
-};
+#include "tlg_game_mesh00912740.h"
 
 /* derived names: the request FUN_002d4a60 is handed (made by its caller,
  * FUN_002ca480): the two ends of a line, and the answer, whether it holds
@@ -29,8 +18,6 @@ class Query002d4a60 : public Request00912740 /* derived name */
 };
 
 extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (leaf_003e7120.cpp) */
-
-void FUN_00912740(Object016b9108 *navmesh, Request00912740 *request); /* derived name */
 
 /* derived names: on the navigation mesh named "condor_nm" (a name made once,
  * the function's own), when there is one and this thread may use it, held
@@ -52,7 +39,7 @@ void FUN_002d4a60(const Vec4 &from, const Vec4 &to, int *result,
         query->to = to;
         query->found = 0;
         query->value = 0;
-        FUN_00912740(navmesh.get(), query);
+        FUN_00912740(static_cast<Mesh00912740 *>(navmesh.get()), query);
         if (query->found == 1)
             *result = query->value;
     }

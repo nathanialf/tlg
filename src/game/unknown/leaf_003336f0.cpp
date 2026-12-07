@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -51,7 +52,8 @@ int FUN_003336f0(const Holder003336f0 *holder, Target003336f0 **out) /* derived 
     if (!node)
         return 0;
     unsigned next = 0;
-    while (Component00503fb0 *found = node->findComponent(D_581b510, next)) {
+    while (Component00503fb0 *component = node->findComponent(D_581b510, next)) {
+        GameObjectExt *found = static_cast<GameObjectExt *>(component);
         if (found->name == D_57ce058) {
             Target003336f0 *target = findNamed<Target003336f0>(found->name58, D_57ce900);
             if (!target)

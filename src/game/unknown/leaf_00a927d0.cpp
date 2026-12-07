@@ -38,7 +38,7 @@ extern Game00a927d0 *D_57c9390;
 class Component00a927d0 : public Component00503fb0 /* derived name */
 {
   public:
-    u8 unknown_[0x130 - sizeof(Component00503fb0)];
+    u8 unknown34[0xf8];
     Vector4 vector130; /* +0x130 */
 };
 

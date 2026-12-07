@@ -16,6 +16,7 @@ struct Entry00d5ccb0 { /* derived name: one point as FUN_00d5ccb0 copies it */
 
 /* the component FUN_00d5ccb0 sets the points of */
 struct Object00d5ccb0 : public Component00503fb0 { /* derived name */
+    u8 unknown34[0x58];
 };
 
 void FUN_00d5ccb0(Object00d5ccb0 *self, u32 count, const Entry00d5ccb0 *entries); /* derived name */

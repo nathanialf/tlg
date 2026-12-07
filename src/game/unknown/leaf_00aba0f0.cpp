@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_attachingprojectileext.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -20,12 +22,11 @@ struct Owner00aba0f0 { /* derived name */
 
 struct Item00aba0f0 { /* derived name */
     u8 unknown0[0x28];
-    Object016b85e0 *node;        /* +0x28 */
-    Component00503fb0 *source30; /* +0x30: its name at +0x58 read */
+    Object016b85e0 *node;    /* +0x28 */
+    GameObjectExt *source30; /* +0x30: its name at +0x58 read */
 };
 
-Component00503fb0 *FUN_002a45c0(Object016b85e0 *node, const Name *key,
-                                int unknown2); /* derived name */
+GameObjectExt *FUN_002a45c0(Object016b85e0 *node, const Name *key, int unknown2); /* derived name */
 
 extern const Type00503fb0 *D_5823930; /* derived name: the attachment's type */
 extern Name D_57d3430[6];             /* derived name: func_003f6c20.cpp */
@@ -38,10 +39,11 @@ extern Name D_57d3430[6];             /* derived name: func_003f6c20.cpp */
 bool FUN_00aba0f0(Owner00aba0f0 *owner, Item00aba0f0 *item) /* derived name */
 {
     Object016b85e0 *node = item->node;
-    Component00503fb0 *record = FUN_002a45c0(node, &owner->key620, 1);
+    GameObjectExt *record = FUN_002a45c0(node, &owner->key620, 1);
     bool usable = record && !(record->flags5c & 1) && record->unknown30 != 0 &&
                   !owner->names628.contains(record->name58);
-    Component00503fb0 *attachment = node->component(D_5823930);
+    AttachingProjectileExt *attachment =
+        static_cast<AttachingProjectileExt *>(node->component(D_5823930));
     bool attached = attachment && attachment->attached7c;
     bool listed = false;
     for (int i = 0; i < 6; ++i)

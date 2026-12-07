@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_OBJECT00431030_H
 #define TLG_GAME_OBJECT00431030_H
 
+#include <stddef.h>
+
 #include "tlg_types.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -38,10 +40,27 @@ struct State00431030 { /* derived name */
     bool unknown37; /* +0x37 */
 };
 
+/* derived names: a group of soldiers by name (FUN_00481c10 makes one of
+ * 0x10 bytes): the name, how many soldiers of it have a name of their own
+ * at +0x3e4, and their bits (the low five bits of +0x3a0) */
+struct Record00458fe0 { /* derived name */
+
+    explicit Record00458fe0(const Name &name) : name(name), count4(0), mask8(0) {}
+
+    Name name;  /* +0x0 */
+    int count4; /* +0x4 */
+    u64 mask8;  /* +0x8 */
+};
+
 /* derived names: the soldier's component, as FUN_00431030, FUN_0045c530
- * (func_004a0450.cpp), FUN_00469060 and FUN_00481ec0 read it */
+ * (func_004a0450.cpp), FUN_00469060, FUN_00481ec0, FUN_00481c10 and
+ * FUN_00458fe0 read it */
 struct Object00431030 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2d4];
+    /* the group (FUN_00458fe0): its name copied to +0x3e4, the name at
+     * 0x57d4f60 without one */
+    void setRecord(Record00458fe0 *record);
+
+    u8 unknown34[0x32c];
     Object016b9108 *weapon;     /* +0x360: FUN_00431100 compares it with its weapon */
     int unknown368;             /* +0x368 */
     int unknown36c;             /* +0x36c */
@@ -50,11 +69,20 @@ struct Object00431030 : Component00503fb0 { /* derived name */
     State00431030 *unknown390; /* +0x390: FUN_00481ec0 reads its flag at +0x37 */
     u8 unknown398[0x8];
     int number3a0; /* +0x3a0: its low five bits its slot's bit (FUN_00481ec0) */
-    u8 unknown3a4[0xf4];
+    u8 unknown3a4[0x4];
+    Record00458fe0 *record; /* +0x3a8 */
+    u8 unknown3b0[0x34];
+    Name name3e4; /* +0x3e4 */
+    u8 unknown3e8[0xb0];
     bool unknown498; /* +0x498 */
     u8 unknown499[0x87];
     int unknown520; /* +0x520 */
 };
+
+static_assert(offsetof(Object00431030, record) == 0x3a8 &&
+                  offsetof(Object00431030, name3e4) == 0x3e4 &&
+                  offsetof(Object00431030, unknown498) == 0x498,
+              "Object00431030");
 
 /* the weapon held at +0x360 replaced (FUN_0045c530 passes the one picked up) */
 void FUN_00431100(Object00431030 *self, Object016b9108 *weapon, int unknown2); /* derived name */

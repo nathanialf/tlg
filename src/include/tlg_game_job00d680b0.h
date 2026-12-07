@@ -52,6 +52,10 @@ class JobTask00d680b0 /* derived name */
   public:
     JobTask00d680b0() : group(0) {}
 
+    /* a copy belongs to no group until attach() (FUN_00e9a380's copies of
+     * its task: the zero at +0x8 stored before the copy's vptr, 0xe9a4c8) */
+    JobTask00d680b0(const JobTask00d680b0 &) : group(0) {}
+
     virtual ~JobTask00d680b0() {}
 
     u64 group; /* +0x8: the group's +0x1c (high half) and +0x20 */

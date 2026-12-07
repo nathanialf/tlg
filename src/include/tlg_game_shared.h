@@ -29,6 +29,11 @@ template <class T> class SharedRef00901550 /* derived name */
         return &object;
     }
 
+    T *get() const /* derived name */
+    {
+        return object;
+    }
+
     void reset() /* derived name */
     {
         if (object) {

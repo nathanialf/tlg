@@ -3,6 +3,8 @@
 #ifndef TLG_GAME_OBJECT016BA7F8_H
 #define TLG_GAME_OBJECT016BA7F8_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -22,6 +24,7 @@ class ElementA0016ba7f8 : public Object016b9108
 };
 
 class Object016ba7f8;
+class Object016b85e0; /* tlg_game_object016b85e0.h */
 
 /* derived name: called first by the destructor below and by
  * FUN_00d636f0 (leaf_00d636f0.cpp); not traced */
@@ -39,7 +42,15 @@ class Object016ba7f8 : public Object016b9108 /* derived name */
     virtual ~Object016ba7f8();
 
   private:
-    u8 unknown24[0x2c];
+    u8 unknown24[0x4];
+
+  public:
+    /* +0x28: the node that holds the object (FUN_00b4b3d0 reads its name and
+     * bit 0 of its +0x24) */
+    Object016b85e0 *node;
+
+  private:
+    u8 unknown30[0x20];
     Ref00503fb0<Object016b9108> held50; /* +0x50 */
     u8 unknown58[0x8];
     Name name60; /* +0x60 */
@@ -53,8 +64,17 @@ class Object016ba7f8 : public Object016b9108 /* derived name */
      * object on (FUN_00b4b950) */
     int unknown80;
 
+    u8 unknown84[0x4];
+    /* +0x88 to +0x98: two levels, each stepped toward its target by
+     * FUN_00b4b3d0 (Object016b64f8's slot 9) */
+    float target88; /* +0x88 */
+    float level8c;  /* +0x8c */
+    u8 unknown90[0x4];
+    float target94; /* +0x94 */
+    float level98;  /* +0x98 */
+
   private:
-    u8 unknown84[0x1c];
+    u8 unknown9c[0x4];
 
   public:
     /* +0xa0: named values (FUN_00b4b9b0) */
@@ -72,5 +92,11 @@ class Object016ba7f8 : public Object016b9108 /* derived name */
     u8 unknownD4[0x9c];
     Name name170; /* +0x170 */
 };
+
+static_assert(offsetof(Object016ba7f8, node) == 0x28 &&
+                  offsetof(Object016ba7f8, target88) == 0x88 &&
+                  offsetof(Object016ba7f8, level98) == 0x98 &&
+                  offsetof(Object016ba7f8, arrayA0) == 0xa0,
+              "Object016ba7f8");
 
 #endif

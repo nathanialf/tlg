@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_windsendext.h"
 
 /* derived names: an object with a skeleton at +0xc0 (as
  * leaf_0043c190.cpp's holder); its one caller is FUN_00ac2ea0 */
@@ -28,5 +29,5 @@ void FUN_00456f30(Holder00456f30 *holder) /* derived name */
     if (!found)
         return;
     Ref00503fb0<Component00503fb0> component(found);
-    component.get()->unknown40 |= 0x800;
+    static_cast<WindSendExt *>(component.get())->showDebug |= 0x800;
 }

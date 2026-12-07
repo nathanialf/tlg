@@ -16,9 +16,7 @@
  * releases the block of its array at +0xa8; the deleting one is the
  * compiler's. The base's int at +0x8 is 4. The layout to +0x40 is the
  * sibling's: two points, a pointer. */
-struct Mesh00912740; /* derived name: the navigation mesh FUN_00912740 searches */
-
-class Object0134b370 : public Base0134a810 /* derived name */
+class Object0134b370 : public Request00912740 /* derived name */
 {
   public:
     /* FUN_0134b220 (4 callers): everything to +0x44 zero, the two

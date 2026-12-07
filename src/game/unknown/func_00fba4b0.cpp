@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_frames00f3bf40.h"
+#include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_record00f51f20.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
@@ -372,4 +375,67 @@ Object016bfea0::Object016bfea0(const Name &name)
     registry = 0;
     unknown288 = 0;
     unknown290 = 0;
+}
+
+/* derived names: what slot 3 of Object016bffb0 reads: its frames under
+ * names and the name of the one it takes (+0x3b0), handed on with the point */
+struct Source00fb33a0 : Frames00f3bf40 { /* derived name */
+    u8 unknown20[0x390];
+    Name name3b0; /* +0x3b0 */
+};
+
+/* derived name: a point of the source (FUN_00fb2500, not traced; the float
+ * is 0 here) */
+void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float unknown);
+
+/* derived name: the point turned by the rotation, in place (leaf_013cd810.cpp) */
+const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);
+
+/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
+extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
+
+/* derived names: the class whose vtable is at 0x16bffb0
+ * (config/vtables.derived.base.txt, stored by FUN_00f9ab50); its joint at
+ * +0x8 */
+class Object016bffb0 /* derived name */
+{
+  public:
+    virtual ~Object016bffb0();
+    virtual void slot2(); /* derived name */
+    virtual void slot3(Array05943280<Record00f51f20> *records,
+                       const Source00fb33a0 *source); /* derived name */
+
+  private:
+    Joint013eb0a0 *joint8; /* +0x8 */
+};
+
+/* derived names: FUN_00fb33a0, slot 3: the source's point (FUN_00fb2500)
+ * taken relative to the frame of the name at +0x3b0, turned back by the
+ * joint's rotation (FUN_0135b050), its x dropped, turned again
+ * (FUN_0134b990) and put back at the frame's position; appended with the
+ * name (FUN_00f3bf40's form) */
+// NONMATCHING: 779 bytes for 769 single-unit (round 1540D, 3 compiles): every block is the base's
+// (jointFrame, the shared search, the two turns). Left: one register spill more (the records
+// pointer, `mov [rbp-0xa8], r14` around the search's guard) and the stack slots in another order
+// (the base: the frame lowest at rbp-0x90, the point at -0x70, the relative point and the flat one
+// sharing -0x60); the search's array loaded before its name as in FUN_00f3bf40. Writing
+// `name == frames.at(i).name` reverses the compare instead (tried, reverted)
+void Object016bffb0::slot3(Array05943280<Record00f51f20> *records, const Source00fb33a0 *source)
+{
+    JointFrame013eb0a0 frame = jointFrame(joint8);
+    const Float4A position = source->frame(source->name3b0).position;
+    Float4A point;
+    FUN_00fb2500(&point, source, 0.0f);
+    Float4A relative(point.x - position.x, point.y - position.y, point.z - position.z, point.w);
+    const Float4 *back = FUN_0135b050(&frame.rotation, &relative);
+    Float4A flat(0.0f, back->y, back->z, back->w);
+    const Float4A *turned = FUN_0134b990(&frame.rotation, &flat);
+    point.x = position.x + turned->x;
+    point.y = position.y + turned->y;
+    point.z = position.z + turned->z;
+    point.w = position.w;
+    Record00f51f20 record;
+    record.unknown0 = source->name3b0.index;
+    record.unknown10 = point;
+    records->push(record);
 }

@@ -11,7 +11,7 @@
  * Pushes a table with each name as a key to true and returns 1; returns 0
  * without an object, a node, a component or a name. */
 struct Component00a916f0 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x27c4];
+    u8 unknown34[0x281c];
     Array05943280<Name> names; /* +0x2850 */
 };
 

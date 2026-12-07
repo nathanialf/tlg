@@ -12,6 +12,19 @@
  * 0x130e020. */
 JsDeviceContext::~JsDeviceContext()
 {
+    /* the bindings' layout: every offset the methods and the draws read */
+    static_assert(
+        __builtin_offsetof(JsDeviceContext, mode) == 0x278 &&
+            __builtin_offsetof(JsDeviceContext, m_constantBuffers[0][2]) == 0x290 &&
+            __builtin_offsetof(JsDeviceContext, m_constantBuffers[1][2]) == 0x310 &&
+            __builtin_offsetof(JsDeviceContext, m_constantBuffers[JS_SHADER_STAGE_CS]) == 0x500 &&
+            __builtin_offsetof(JsDeviceContext, m_shaderResources[1]) == 0x980 &&
+            __builtin_offsetof(JsDeviceContext, m_shaderResources[JS_SHADER_STAGE_CS]) == 0x1980 &&
+            __builtin_offsetof(JsDeviceContext, m_samplers[JS_SHADER_STAGE_CS]) == 0x2000 &&
+            __builtin_offsetof(JsDeviceContext, m_dirtySamplers) == 0x2094 &&
+            __builtin_offsetof(JsDeviceContext, m_unorderedAccessViews) == 0x2098 &&
+            __builtin_offsetof(JsDeviceContext, m_initialCounts) == 0x20d8,
+        "JsDeviceContext: the bindings");
     returnEntryE8(entry13090);
     returnEntry(entry13098);
     returnEntry(entry130a0);

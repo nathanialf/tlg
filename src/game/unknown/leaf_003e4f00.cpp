@@ -1,17 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_mesh00912740.h"
 #include "tlg_game_object0134b370.h"
-
-/* derived names: the navigation mesh FUN_00912740 searches, as FUN_003e4f00
- * reads it: its extent at +0x100 (w an int-sized lane copied whole) and its
- * centre at +0x120 */
-struct Mesh00912740 { /* derived name */
-    u8 unknown0[0x100];
-    Float4A extent; /* +0x100 */
-    u8 unknown110[0x10];
-    Float4A center; /* +0x120 */
-};
-
-void FUN_00912740(Mesh00912740 *mesh, Object0134b370 *query); /* derived name */
 
 static inline float distanceOf(float a, float b) /* derived name */
 {

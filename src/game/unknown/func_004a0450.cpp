@@ -393,9 +393,9 @@ bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* deriv
     if (!weapon)
         return true;
     Object016b85e0 *node = static_cast<Object016b85e0 *>(weapon);
-    if (Component00503fb0 *record = FUN_002a45c0(node, &D_57d549c, 0))
+    if (GameObjectExt *record = FUN_002a45c0(node, &D_57d549c, 0))
         record->flags5c |= 1;
-    Component00503fb0 *record = FUN_002a45c0(node, &D_57d52a0, 0);
+    GameObjectExt *record = FUN_002a45c0(node, &D_57d52a0, 0);
     if (!record)
         return false;
     int kind = -1;
@@ -408,7 +408,7 @@ bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* deriv
     switch (kind) {
     case 8:
         if (self->node) {
-            if (Component00503fb0 *owner = FUN_002a45c0(self->node, &D_57d6d38, 1))
+            if (GameObjectExt *owner = FUN_002a45c0(self->node, &D_57d6d38, 1))
                 FUN_004a6bf0(D_57d6d1c, D_57d6b88, owner->name58);
         }
         /* fall through */

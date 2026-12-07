@@ -11,7 +11,7 @@ extern Type00503fb0 *D_59453d8;
  * classes over Object013cd320 find on their node (FUN_010e9860, +0xc0): a
  * point at +0x160 and a rotation at +0x170 (FUN_013cd810) */
 struct Part013cd810 : public Component00503fb0 { /* derived name */
-    u8 unknown98[0xc8];
+    u8 unknown34[0x120];
     Float4A point;    /* +0x160 */
     Float4A rotation; /* +0x170 */
 };

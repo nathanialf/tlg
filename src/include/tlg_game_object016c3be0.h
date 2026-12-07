@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016C3BE0_H
 
 #include "tlg_types.h"
+#include "tlg_game_gnm.h"
 #include "tlg_game_object05adaaa8.h"
 #include "tlg_game_object0130acb0.h"
 
@@ -40,6 +41,8 @@ inline void returnEntryE8(void *entry) /* derived name */
  * at +0x124 is 1 or 3 (`or eax, 2; cmp eax, 3; je`), then runs the base's.
  * The classes over it (leaf_01324580.cpp) hand them back themselves. The
  * other fields are not traced. */
+struct Object01499f70;
+
 class Object016c3be0 : public Object0130acb0 /* derived name */
 {
   public:
@@ -50,6 +53,10 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
      * descriptors and the dimension */
     friend class JsDeviceContext;
     friend class JsComputeContext;
+    /* a render target view reads the target, the clear word and the
+     * serial (tlg_game_object01499f70.h) */
+    friend void FUN_0131f630(Object01499f70 *view);
+    friend long FUN_01499f70(Object01499f70 *self);
 
     void *entry30; /* +0x30: the memory of a texture (AsyncMap adds the surface's offset) */
     u8 unknown38[0x8];
@@ -73,10 +80,26 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
     /* +0x70: a texture's descriptor, passed to the surface queries
      * FUN_001ae8e0 and FUN_001ada10 by AsyncMap */
     u32 textureRegs70[8];
-    u8 unknown90[0x124 - 0x90];
+    u8 unknown90[0x20];
+    /* +0xb0: a texture's render target, read whole by FUN_0131fea0 and
+     * copied by FUN_0131f630 for a multisampled view */
+    RenderTarget0149a070 target;
+    u8 unknownf0[0x124 - 0xf0];
     /* +0x124: the resource's dimension (AsyncMap's check names the
      * unknown one: `dim != JS_RESOURCE_DIMENSION_UNKNOWN`) */
     int state124;
+    u8 unknown128[0x10];
+    /* +0x138: an entry Object016c3c30's destructor hands back */
+    void *entry138;
+    u8 unknown140[0x10];
+    /* +0x150: the word a render target view puts in both clear words
+     * (FUN_0131f630, `mov eax, [rsi+0x150]` at 0x131f655) */
+    u32 clearWord150;
+    u8 unknown154[0xc];
+    /* +0x160: the device's serial when the memory was last replaced (the
+     * buffer's UpdateSubresource); a view over the resource is made again
+     * when its own differs (FUN_01499f70, read for any dimension) */
+    long serial;
 };
 
 #endif

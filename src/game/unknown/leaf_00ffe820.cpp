@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_math.h"
 #include "tlg_types.h"
+#include "tlg_game_record00f51f20.h"
 
 /* derived names: two slots of the class whose vtable is at 0x16c05d8
  * (Object00ff18f0, config/vtables.derived.base.txt), slot 104 (0xffe820) and
@@ -25,7 +26,8 @@ struct Object00f52000Key { /* derived name */
 class Object00ff18f0; /* derived name */
 
 void FUN_00f52000(void *target, const Object00f52000Key *key); /* derived name */
-void FUN_00f51f20(void *target, const Object00f52000Key *key); /* derived name */
+/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
+extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
 
 void FUN_00ffe820(Object00ff18f0 *, void *target,
                   const Object00ffe820Source *source) /* derived name */
@@ -36,11 +38,11 @@ void FUN_00ffe820(Object00ff18f0 *, void *target,
     FUN_00f52000(target, &key);
 }
 
-void FUN_00ffe870(Object00ff18f0 *, void *target,
+void FUN_00ffe870(Object00ff18f0 *, Array05943280<Record00f51f20> *target,
                   const Object00ffe820Source *source) /* derived name */
 {
-    Object00f52000Key key;
-    key.unknown0 = source->unknown58;
-    key.unknown10 = source->unknown60;
-    FUN_00f51f20(target, &key);
+    Record00f51f20 record;
+    record.unknown0 = source->unknown58;
+    record.unknown10 = source->unknown60;
+    target->push(record);
 }

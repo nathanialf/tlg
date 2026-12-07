@@ -25,7 +25,6 @@ class Object016b93f8 /* derived name */
     Object016b93f8(); /* 0xcd7ee0, not written; its row named after it (D15) */
     virtual ~Object016b93f8();
 
-  private:
     u8 unknown8[0x40];
     OwnedBlock05943280 block48; /* +0x48 */
     u8 unknown50[0x30];
@@ -48,7 +47,7 @@ class Object016b93f8 /* derived name */
     OwnedBlock05943280 block240; /* +0x240 */
     u8 unknown248[0x18];
     Ref00503fb0<Object016b9108> held260; /* +0x260 */
-    u8 unknown268[0x8];
+    void *unknown268; /* +0x268: tested by FUN_00e9a360 and FUN_00ea2bb0; type not traced */
     Array05943280<u32> array270; /* +0x270 */
     Array05943280<u32> array288; /* +0x288 */
     Array05943280<u32> array2a0; /* +0x2a0 */

@@ -5,7 +5,7 @@
 /* derived names: a component with a skeleton at +0xc0 (as
  * leaf_002d4140.cpp's holder) */
 struct Holder0048dec0 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x34];
+    u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
 };
 

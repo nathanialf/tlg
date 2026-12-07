@@ -8,5 +8,5 @@
  * cleared with memset, as a tail call. */
 void JsDeviceContext::clearShaderResources()
 {
-    memset(m_shaderResources, 0, sizeof(m_shaderResources));
+    memset(m_shaderResources[JS_SHADER_STAGE_CS], 0, sizeof(m_shaderResources[JS_SHADER_STAGE_CS]));
 }

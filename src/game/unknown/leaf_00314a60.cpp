@@ -66,7 +66,7 @@ void FUN_00314a60(float value, Object016b85e0 *node, const Name &first,
     Component00503fb0 *found = 0;
     for (Object016b85e0 *child = FUN_00c57870(owner, D_5939080, &cursor); child;
          child = FUN_00c57870(owner, D_5939080, &cursor)) {
-        Component00503fb0 *body = FUN_002a45c0(child, &D_57cd100, 0);
+        GameObjectExt *body = FUN_002a45c0(child, &D_57cd100, 0);
         if (body) {
             found = body->node->component(D_5946a58);
             if (found)

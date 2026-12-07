@@ -9,7 +9,7 @@
  * from here: a mode at +0xac and a weight at +0xbc, each change marked in
  * the object's flags (0x10 and 2) */
 struct Component00ac5030 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x20];
+    u8 unknown34[0x78];
     int mode; /* +0xac */
     u8 unknownb0[0xc];
     float weight; /* +0xbc */

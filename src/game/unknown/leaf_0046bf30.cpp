@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object0046bf30.h"
 #include "tlg_hks.h"
 
 /* derived names: a reader of one argument of the frame (as
@@ -37,60 +38,6 @@ static inline Object016b9108 *objectArgument(lua_State *state)
     return object;
 }
 
-/* derived names: the object at +0x70 of the found object: slot 37 takes a
- * value (not traced) */
-class Object0046bf30_70 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5();           /* derived name; not traced */
-    virtual void slot6();           /* derived name; not traced */
-    virtual void slot7();           /* derived name; not traced */
-    virtual void slot8();           /* derived name; not traced */
-    virtual void slot9();           /* derived name; not traced */
-    virtual void slot10();          /* derived name; not traced */
-    virtual void slot11();          /* derived name; not traced */
-    virtual void slot12();          /* derived name; not traced */
-    virtual void slot13();          /* derived name; not traced */
-    virtual void slot14();          /* derived name; not traced */
-    virtual void slot15();          /* derived name; not traced */
-    virtual void slot16();          /* derived name; not traced */
-    virtual void slot17();          /* derived name; not traced */
-    virtual void slot18();          /* derived name; not traced */
-    virtual void slot19();          /* derived name; not traced */
-    virtual void slot20();          /* derived name; not traced */
-    virtual void slot21();          /* derived name; not traced */
-    virtual void slot22();          /* derived name; not traced */
-    virtual void slot23();          /* derived name; not traced */
-    virtual void slot24();          /* derived name; not traced */
-    virtual void slot25();          /* derived name; not traced */
-    virtual void slot26();          /* derived name; not traced */
-    virtual void slot27();          /* derived name; not traced */
-    virtual void slot28();          /* derived name; not traced */
-    virtual void slot29();          /* derived name; not traced */
-    virtual void slot30();          /* derived name; not traced */
-    virtual void slot31();          /* derived name; not traced */
-    virtual void slot32();          /* derived name; not traced */
-    virtual void slot33();          /* derived name; not traced */
-    virtual void slot34();          /* derived name; not traced */
-    virtual void slot35();          /* derived name; not traced */
-    virtual void slot36();          /* derived name; not traced */
-    virtual void slot37(int value); /* derived name; not traced */
-};
-
-/* derived names: an object of the type D_57d79c0 points to (or of one
- * derived from it): a node at +0x28, a mode at +0x60, and the object at
- * +0x70 when +0x68 is set */
-class Object0046bf30 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4];
-    Object016b85e0 *node28; /* +0x28 */
-    u8 unknown30[0x30];
-    int mode60;                   /* +0x60 */
-    void *unknown68;              /* +0x68 */
-    Object0046bf30_70 *unknown70; /* +0x70 */
-};
-
 /* the record at +0x50 of the record at +0x900 (not traced) */
 struct Record0046bf30_900_50; /* derived name */
 
@@ -122,7 +69,6 @@ extern Name D_57d580c;          /* derived name: mode 2 */
 /* the object of a record (not traced) */
 Object016b9108 *FUN_004b7700(Record0046bf30_900_50 *self, Component00503fb0 *record,
                              int unknown2); /* derived name */
-void FUN_004b0d60(Object0046bf30 *object);  /* derived name; not traced */
 /* returns 1, or 2 when the id it settles on is D_57d6b98's (0x4828e3); one
  * base caller tests it against 1 (0x4a3ef3), this one does not read it */
 int FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived name; not traced */
@@ -140,7 +86,7 @@ static inline Component00503fb0 *grandchildRecord(const Object016b85e0 *node)
         for (const Ref00503fb0<Object016b85e0> *it = parent->children,
                                                *last = it + parent->childCount;
              it != last; ++it) {
-            Component00503fb0 *record = FUN_002a45c0(it->get(), &D_57cb0d8, 1);
+            GameObjectExt *record = FUN_002a45c0(it->get(), &D_57cb0d8, 1);
             if (record && record->name58 == D_57d79c8) {
                 D_5938c40->world->unlockRead();
                 return record;
@@ -179,8 +125,8 @@ int FUN_0046bf30(lua_State *state) /* derived name */
     Name name = nameArgument(state, 2);
     if (name == D_57d5800) {
         FUN_004b0d60(object);
-        if (object->unknown68)
-            object->unknown70->slot37(1);
+        if (object->part68.get())
+            object->part70.get()->slot37(1);
     } else {
         int mode = -1;
         if (name == D_57d5804)

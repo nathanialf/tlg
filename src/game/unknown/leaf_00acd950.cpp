@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_libc.h"
 #include "tlg_types.h"
 #include "tlg_game_component0043c0c0.h"
 #include "tlg_game_name.h"
@@ -51,6 +52,10 @@ struct Member00acd5b0_900 { /* derived name */
     float time44; /* +0x44 */
     u8 unknown48[0x8];
     Member00acd5b0_50 *unknown50; /* +0x50 */
+    u8 unknown58[0xe4];
+    bool unknown13c; /* +0x13c: FUN_00ac1020 sends no code while it is set */
+    u8 unknown13d[0x2];
+    bool unknown13f; /* +0x13f: the same */
 };
 
 struct Member00acd5b0_38 { /* derived name */
@@ -139,5 +144,73 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
         if (D_57c9390->unknown38->unknown900->time44 - self->time1c > 0.25f)
             self->step = 4;
         break;
+    }
+}
+
+/* derived names: slot 6 of the vtable at 0x16b35a0, the soldier AI mode
+ * whose slot 5 is FUN_00ac0fe0 (leaf_00ac0fe0.cpp, Mode00ac0fe0: the same
+ * class, its fields read there as an int and a float). The owner's time
+ * noted at +0x1c while its flag at +0x48b is clear; a target at +0x40 of its
+ * record at +0x350 with bit 7 of +0x58 set marks +0x19 with the time at
+ * +0x20, a mark half a second old is cleared; while +0x18 is clear and the
+ * owner's record at +0x348 has its int at +0x58 or the flag at +0x48f is
+ * set, +0x18 is set once the time since +0x1c passes the distance across x
+ * and z from the last point of the owner's history to its position plus 1
+ * (below half a unit) or half of it plus 1.5. Then the state refreshed as
+ * FUN_00acd950's, a 6 from FUN_00abfac0 taken as 0 unless +0x18 is set,
+ * the object at 0x14f09d8 into +0x430, 10 into +0x53c, and code 0x38 to
+ * the owner when the target at +0x50 is there without bit 7, the world's
+ * two flags are clear, +0x18 is set and the same records' test holds */
+struct Mode00ac1020 {         /* derived name */
+    u8 unknown0[8];           /* +0x0: the vtable pointer */
+    Handle00acd950 *unknown8; /* +0x8 */
+    u8 unknown10[0x8];
+    bool ready;  /* +0x18 */
+    bool marked; /* +0x19 */
+    u8 unknown1a[0x2];
+    float start;    /* +0x1c */
+    float markedAt; /* +0x20 */
+};
+
+extern const u8 D_14f09d8[]; /* the type is not traced */
+
+void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
+{
+    Component0043c0c0 *owner = self->unknown8->owner;
+    const float time = owner->time520;
+    if (!owner->unknown48b)
+        self->start = time;
+    Target0043c0c0 *target = owner->targetInfo->target40;
+    if (target && (target->flags58 & 0x80)) {
+        self->marked = true;
+        self->markedAt = time;
+    }
+    if (self->marked && self->markedAt + 0.5f < time)
+        self->marked = false;
+    if (!self->ready && (owner->unknown348->unknown58 != 0 || owner->unknown48f)) {
+        const float elapsed = time - self->start;
+        const unsigned count = owner->history.size();
+        const Float4A &last = count ? owner->history.at(count - 1) : owner->pos;
+        const float dx = owner->pos.x - last.x;
+        const float dz = owner->pos.z - last.z;
+        const float distance = sqrtf(dx * dx + dz * dz);
+        if (distance < 0.5f)
+            self->ready = elapsed > distance + 1.0f;
+        else if (elapsed > distance * 0.5f + 1.5f)
+            self->ready = true;
+    }
+    int value = FUN_00abfac0(self->unknown8);
+    if (value == 6 && !self->ready)
+        value = 0;
+    State00acd950 *state = owner->unknown380;
+    state->unknown4 = state->unknown0 == value ? -1 : value;
+    owner->unknown430 = D_14f09d8;
+    owner->unknown53c = 10;
+    Target0043c0c0 *other = owner->targetInfo->target50;
+    if (other && !(other->flags58 & 0x80)) {
+        Member00acd5b0_900 *world = D_57c9390->unknown38->unknown900;
+        if (!world->unknown13c && !world->unknown13f && self->ready &&
+            (owner->unknown348->unknown58 != 0 || owner->unknown48f))
+            FUN_0043c0c0(self->unknown8->owner, 0x38);
     }
 }

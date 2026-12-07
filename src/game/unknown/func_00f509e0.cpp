@@ -2,6 +2,9 @@
 #include <new>
 
 #include "tlg_game_array.h"
+#include "tlg_game_component00469b70.h"
+#include "tlg_game_frames00f3bf40.h"
+#include "tlg_game_record00f51f20.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3908.h"
 #include "tlg_game_name.h"
@@ -300,6 +303,108 @@ void FUN_00f3bc70(Ref00503fb0<Node011f7800> *target, Object016beeb0 *owner,
     }
     slot.get()->unknown74 = 0;
     new (target) Ref00503fb0<Node011f7800>(slot.get());
+}
+
+/* derived names: what slot 3 of Object016bf188 reads: its frames under
+ * names, the names of the two it takes, the int and the point it hands on
+ * (the point read unaligned, `vmovups` at 0xf3c1af) */
+struct Source00f3bf40 : Frames00f3bf40 { /* derived name */
+    u8 unknown20[0x38];
+    Name name58;   /* +0x58: the frame whose position is set */
+    Name name5c;   /* +0x5c: the frame the point is placed by */
+    int unknown60; /* +0x60: handed on with the point */
+    u8 unknown64[0xc];
+    Float4 point70; /* +0x70 */
+};
+
+/* derived names: the object at +0x8 of Object016bf188: a position at +0x1f0 */
+struct Target00f3bf40 { /* derived name */
+    u8 unknown0[0x1f0];
+    Float4A position; /* +0x1f0 */
+};
+
+/* derived names: the object at +0x10 of Object016bf188: its node at +0x240 */
+struct Owner00f3bf40 { /* derived name */
+    u8 unknown0[0x240];
+    Object016b85e0 *node; /* +0x240 */
+};
+
+/* derived names: the byte at +0x208 of the record at +0x900 of the world at
+ * +0x38 of the object the pointer at 0x57c9390 holds */
+struct Record00f3bf40 { /* derived name */
+    u8 unknown0[0x208];
+    u8 unknown208; /* +0x208 */
+};
+
+struct World00f3bf40 { /* derived name */
+    u8 unknown0[0x900];
+    Record00f3bf40 *unknown900; /* +0x900 */
+};
+
+struct Game00f3bf40 { /* derived name */
+    u8 unknown0[0x38];
+    World00f3bf40 *world; /* +0x38 */
+};
+
+extern Game00f3bf40 *D_57c9390;
+extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
+
+/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
+extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
+
+/* derived name: the point turned by the rotation, in place (leaf_013cd810.cpp) */
+const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);
+
+/* derived names: the class whose vtable is at 0x16bf188
+ * (config/vtables.derived.base.txt, stored by FUN_00f2c5d0): slots 0 and 2
+ * are the shared empty function 0x1af750, slot 1 the shared deleting
+ * destructor 0x21a00 */
+class Object016bf188 /* derived name */
+{
+  public:
+    virtual ~Object016bf188();
+    virtual void slot2(); /* derived name */
+    virtual void slot3(Array05943280<Record00f51f20> *records,
+                       const Source00f3bf40 *source); /* derived name */
+
+  private:
+    Target00f3bf40 *target8; /* +0x8 */
+    Owner00f3bf40 *owner10;  /* +0x10 */
+};
+
+/* derived names: FUN_00f3bf40, slot 3: the target's position set from the
+ * source's first frame; then, when the owner's node has a component of the
+ * type D_57d4a68 points to, the game's flag is set and the component's
+ * current slot is not 4 or 5, the source's point placed by its second frame
+ * (turned by the rotation, moved by the position) is appended with its int */
+// NONMATCHING: 764 bytes for 755 in a mini with func_00503fb0.cpp (isKindOf, inlined by the link),
+// leaf_00f51f20.cpp and leaf_00ffe820.cpp (the append's two typed callers keep it out of line),
+// round 1540D, 4 compiles. Every block is the base's, both searches too (the unsigned index read as
+// an int). Left: registers (the records pointer spilled where the base keeps it in r14 and `this` in
+// rbx), the source's array loaded before its name (the base the other way) and the stack slots of
+// the frame and the point swapped (the base has the frame lower, at rbp-0x80)
+void Object016bf188::slot3(Array05943280<Record00f51f20> *records, const Source00f3bf40 *source)
+{
+    const JointFrame013eb0a0 &first = source->frame(source->name58);
+    target8->position = first.position;
+    Component00469b70 *component =
+        static_cast<Component00469b70 *>(owner10->node->findComponent(D_57d4a68));
+    if (!component || !D_57c9390->world->unknown900->unknown208)
+        return;
+    const int index = component->part->currentIndex();
+    if (index == 4 || index == 5)
+        return;
+    const JointFrame013eb0a0 &second = source->frame(source->name5c);
+    JointFrame013eb0a0 frame(second.position, second.rotation);
+    Float4A point(source->point70.x, source->point70.y, source->point70.z, source->point70.w);
+    FUN_0134b990(&frame.rotation, &point);
+    point.x = frame.position.x + point.x;
+    point.y = frame.position.y + point.y;
+    point.z = frame.position.z + point.z;
+    Record00f51f20 record;
+    record.unknown0 = source->unknown60;
+    record.unknown10 = point;
+    records->push(record);
 }
 
 /* FUN_00f3dc40, slot 2 of Object016bf260: everything the object gathered

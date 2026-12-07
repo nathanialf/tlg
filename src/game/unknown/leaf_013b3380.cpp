@@ -2,6 +2,7 @@
 #include "tlg_game_object016cb7d0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_renderable008f3650.h"
 
 /* derived names: the class whose vtable is at 0x16b9a30
  * (config/vtables.derived.base.txt, stored by FUN_00cf2bb0 FUN_013b3380 FUN_013b3430), derived from
@@ -9,12 +10,6 @@
  * so the bytes below the first member here are the base's or this class's.
  * Its own fields are traced only where its destructor FUN_013b3380 tears them
  * down (the counted reference at +0x100); the rest are not traced. */
-/* derived names: the component of the type the pointer at 0x5948180 holds,
- * as slot 8 below reads it: the component's flag byte at +0x3a and its int
- * at +0x40 */
-struct Component05948180 : Component00503fb0 /* derived name */
-{};
-
 extern Type00503fb0 *D_5948180;
 
 class Object016b9a30 : public Object016cb7d0 /* derived name */
@@ -102,7 +97,7 @@ void Object016b9a30::slot8()
         }
     }
     if (found) {
-        Component05948180 *component = static_cast<Component05948180 *>(found);
+        Renderable008f3650 *component = static_cast<Renderable008f3650 *>(found);
         component->flags3a &= ~2;
         if (component->unknown40 == 0)
             component->unknown40 = 1;

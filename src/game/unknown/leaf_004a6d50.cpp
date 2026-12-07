@@ -32,7 +32,7 @@ void FUN_00489c30(const char *part, Object016b85e0 *owner) /* derived name */
 {
     if (!owner)
         return;
-    Component00503fb0 *record = FUN_002a45c0(owner, &D_57d6d38, 1);
+    GameObjectExt *record = FUN_002a45c0(owner, &D_57d6d38, 1);
     if (!record)
         return;
     Text004a6d50 text;

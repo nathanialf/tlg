@@ -98,7 +98,7 @@ int FUN_0046b9f0(lua_State *state) /* derived name */
     const int mode = toBoolean(state, 3) ? 3 : 4;
     bool done = false;
     if (component && node && component->unknown30) {
-        if (Component00503fb0 *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
+        if (GameObjectExt *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
             const int value = valueOfKind(record->name58.index);
             if (value >= 0) {
                 Object016b9108 *to = node;

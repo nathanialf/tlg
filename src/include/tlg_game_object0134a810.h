@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_request00912740.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 
@@ -14,21 +15,7 @@
  * (leaf_0134a810.cpp, the key function's file) stores the vtable and
  * releases the block the pointer at +0x68 holds (tlg_game_block.h); the
  * deleting one is the compiler's. The other members are not traced. */
-/* derived names: the non-polymorphic base at +0x8 of Object0134a810: its
- * int is set to 1 before the derived vptr is stored (`mov dword [rbx+8], 1;
- * mov [rbx], rax` at 0x134b4f4), the base's constructor running first */
-struct Base0134a810 { /* derived name */
-
-    Base0134a810() : unknown8(1) {}
-
-    /* the sibling at 0x16c7438 (tlg_game_object0134b370.h) stores 4 the
-     * same way (`mov dword [rbx+8], 4; mov [rbx], rax` at 0x134b234) */
-    explicit Base0134a810(int kind) : unknown8(kind) {}
-
-    int unknown8; /* +0x8 */
-};
-
-class Object0134a810 : public Base0134a810 /* derived name */
+class Object0134a810 : public Request00912740 /* derived name */
 {
   public:
     /* FUN_0134b4e0 (27 callers): two points copied lane by lane, a
@@ -42,8 +29,9 @@ class Object0134a810 : public Base0134a810 /* derived name */
      * 1`, the vptr, the zeros from +0x100 to +0x12f in two 32-byte stores,
      * then the array's clear(8)) */
     Object0134a810()
-        : unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0), unknown3c(0),
-          unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0), unknown80(0)
+        : Request00912740(1), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0),
+          unknown38(0), unknown3c(0), unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown60(0), unknown80(0)
     {
         vectors.clear(8);
     }
@@ -86,19 +74,20 @@ class Object0134a810 : public Base0134a810 /* derived name */
  * zeros from +0x10 to +0x3b, from +0x50 to +0x73 and at +0x90 (FUN_00a7b670:
  * `mov dword [rbx+0x188], 2` and the stores up to +0x210). The rest is not
  * traced. */
-class Object016c7368 : public Base0134a810 /* derived name */
+class Object016c7368 : public Request00912740 /* derived name */
 {
   public:
     Object016c7368()
-        : Base0134a810(2), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0), unknown38(0),
-          unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
+        : Request00912740(2), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0),
+          unknown38(0), unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0),
+          unknown90(0)
     {
     }
 
     /* the same with its two points given (FUN_00b36600: the points stored
      * after the vptr, then the zeros, 0xb369df) */
     Object016c7368(const Float4A &first, const Float4A &second)
-        : Base0134a810(2), unknown10(first), unknown20(second), unknown30(0), unknown38(0),
+        : Request00912740(2), unknown10(first), unknown20(second), unknown30(0), unknown38(0),
           unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
     {
     }

@@ -83,7 +83,7 @@ struct Waiter010e9860 { /* derived name */
 class Owner00f707b0 : public Component00503fb0 /* derived name */
 {
   private:
-    u8 unknown8c[0x24];
+    u8 unknown34[0x7c];
 
   public:
     int unknownb0; /* +0xb0: tested by FUN_010e9860 */

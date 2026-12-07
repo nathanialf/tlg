@@ -1,22 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_math.h"
 #include "tlg_types.h"
-
-/* derived names: the request FUN_00912740 works on, as leaf_011b66e0.cpp
- * has it: a vtable and its kind at +0x8 */
-class Request00912740 /* derived name */
-{
-  public:
-    explicit Request00912740(int kind) : kind(kind) {}
-
-    virtual ~Request00912740() {}
-
-    int kind; /* +0x8 */
-};
-
-struct Target00912740; /* derived name */
-
-void FUN_00912740(Target00912740 *target, Request00912740 *request); /* derived name */
+#include "tlg_game_request00912740.h"
 
 /* derived names: a request cast down from a point by an offset, 0x90 bytes:
  * what it hit comes back in +0x44 (1 for a hit) and the point at +0x50 */
@@ -73,7 +58,7 @@ struct Segment00a7beb0 { /* derived name */
 /* derived names: the world the requests go to, at +0x118 */
 struct World00a7beb0 { /* derived name */
     u8 unknown0[0x118];
-    Target00912740 *target; /* +0x118 */
+    Mesh00912740 *target; /* +0x118 */
 };
 
 struct Object00a7beb0 { /* derived name */
@@ -107,7 +92,7 @@ void FUN_00a7beb0(Object00a7beb0 *self, const Segment00a7beb0 *segments, float *
     if (!segments || !weights || !world || self->state != 1)
         return;
     self->grounded = 0;
-    Target00912740 *target = world->target;
+    Mesh00912740 *target = world->target;
     if (target) {
         DownRay00a7beb0 &down = self->down;
         down.from = self->position;

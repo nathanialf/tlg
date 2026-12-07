@@ -51,7 +51,7 @@ void JsDeviceContext::PrepareDispatch()
 
     for (unsigned __int128 slots = m_pCurrentComputeShader->resourceSlots; slots != 0;) {
         const u32 slot = lowestBit128(slots);
-        if (JsShaderResourceView *view = m_shaderResources[slot])
+        if (JsShaderResourceView *view = m_shaderResources[JS_SHADER_STAGE_CS][slot])
             FUN_01496c10(view->resource);
         slots -= static_cast<unsigned __int128>(1) << slot;
     }

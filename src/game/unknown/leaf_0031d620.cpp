@@ -2,12 +2,6 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object0134b370.h"
 
-/* derived names: the navigation mesh FUN_00912740 searches (leaf_00441580.cpp
- * names it with the other query class) */
-struct Mesh00912740; /* derived name */
-
-void FUN_00912740(Mesh00912740 *mesh, Object0134b370 *query); /* derived name */
-
 /* derived names: the object at +0x128 of the holder, a point at +0x30 */
 struct Target0031d620 { /* derived name */
     u8 unknown0[0x30];

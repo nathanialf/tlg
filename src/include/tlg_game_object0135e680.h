@@ -6,6 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0139b6b0.h"
+#include "tlg_game_state0134b090.h"
 
 /* derived name: the class whose vtable is at 0x16cb318
  * (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
@@ -18,16 +19,18 @@
  * where the destructor (leaf_0135f4d0.cpp) tears them down, the last
  * first: three counted references at +0x1e0, +0x1c8 and +0x1a8, an array
  * of 64-byte entries at +0xe0 (its destructor FUN_0135f4e0 out of line)
- * and a counted reference at +0x88. The rest is not traced. */
+ * and the state at +0x10 (tlg_game_state0134b090.h; its part's counted
+ * reference at +0x88), built by FUN_00615670's call of its constructor.
+ * The rest is not traced. */
 class Object016cb318 /* derived name */
 {
   public:
     virtual ~Object016cb318();
 
   private:
-    u8 unknown8[0x80];
-    Ref00503fb0<Object016b9108> held88; /* +0x88 */
-    u8 unknown90[0x50];
+    u8 unknown8[0x8];
+    State0134b090 state10; /* +0x10: its part's reference at +0x88 */
+    u8 unknowna0[0x40];
     Object0135f4e0 entriese0; /* +0xe0 */
     u8 unknownf8[0xb0];
     Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
@@ -37,6 +40,8 @@ class Object016cb318 /* derived name */
     Ref00503fb0<Object016b9108> held1e0; /* +0x1e0 */
     u8 unknown1e8[0x8];
 };
+
+static_assert(sizeof(Object016cb318) == 0x1f0, "Object016cb318");
 
 /* derived name: the class whose vtable is at 0x16cb358, over
  * Object016cb318: its constructor FUN_00615670 builds the base (storing

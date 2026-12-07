@@ -434,6 +434,14 @@ template <class T> class Array05943280 /* derived name */
         return count;
     }
 
+    /* the capacity at +0xc (the grid of FUN_00912740 reads it to decide a
+     * resize: `mov eax, [rbx+0x54]; cmp r15d, eax; jbe`); named apart from
+     * the field it returns */
+    unsigned reserved() const
+    {
+        return capacity;
+    }
+
     /* empties the array and gives its block back: the elements destroyed
      * first to last, the array and the count read again at each one, the
      * count cleared, then a capacity that is not zero cleared and the block

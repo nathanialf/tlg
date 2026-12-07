@@ -2,43 +2,11 @@
 #include "tlg_libc.h"
 #include "tlg_sce_audio3d.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_busnode00eccf50.h"
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
+#include "tlg_sndx_racks00ebf6b0.h"
 #include "tlg_types.h"
-
-/* derived names: a voice of the runtime's submixer rack */
-struct Mixer00ec8e90 { /* derived name */
-    u8 unknown0[0x8];
-    u16 index; /* +0x8: its place in the rack */
-    u8 unknowna[0x12];
-    u32 flags; /* +0x1c */
-};
-
-/* derived names: a node of a tree of eight children, counted at +0x4c */
-struct Node00eccf50 { /* derived name */
-    u32 id;           /* +0x0: the report's "bussId" */
-    u8 unknown4[0x4];
-    Ngs2Handle00ecc780 *voice; /* +0x8: the voice FUN_00ecd060 patches to, when it has one */
-    Ngs2Handle00ecc780 *rack;  /* +0x10: a rack whose voice 0 FUN_00ecccc0 gives the levels */
-    u8 unknown18;              /* +0x18: set once the group's voices were sent event 0 */
-    u8 unknown19;              /* +0x19 */
-    u8 unknown1a;
-    u8 levelCount; /* +0x1b: the levels at +0x28 */
-    u8 unknown1c[0x8];
-    u32 unknown24;   /* +0x24: cleared by FUN_00ecccc0 */
-    float levels[8]; /* +0x28: each sent to the rack's voice 0 as the block of id 2 */
-    /* +0x48; volatile: the count of its users, which other threads change
-     * (FUN_00ecc880 reads it again for its report after the test: 0xecc908,
-     * 0xecc920) */
-    volatile s32 users;
-    /* +0x4c; volatile: the count other threads change (FUN_00ed1880 reads
-     * it again for its report after the test: 0xed1971, 0xed1976) */
-    volatile s32 references;
-    Node00eccf50 *children[8]; /* +0x50 */
-    Mixer00ec8e90 *mixer;      /* +0x90: its submixer, when it has one */
-};
-
-struct Group00ed1740; /* derived name: below */
 
 /* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
  * at +0xa8 */
@@ -53,7 +21,7 @@ struct Runtime00ecc880 { /* derived name */
     u32 count94; /* +0x94: the second group, after the first */
     u8 unknown98[0x10];
     Node00eccf50 nodes[128]; /* +0xa8: node 0 is not given out */
-    Group00ed1740 *group;    /* +0x4ca8: FUN_00ecccc0's group of voices */
+    Racks00ebf6b0 *group;    /* +0x4ca8: FUN_00ecccc0's racks and entries */
 };
 
 extern Runtime00ecc880 *D_5a8dfa0; /* derived name */
@@ -332,32 +300,6 @@ struct Ngs2PatchParam00ed1740 { /* derived name */
     Ngs2Handle00ecc780 *voice; /* +0x10 */
 };
 
-/* derived names: one of the racks of a group, 0x250 bytes */
-struct GroupRack00ed1740 {    /* derived name */
-    Ngs2Handle00ecc780 *rack; /* +0x0 */
-    u8 unknown8[0x248];
-};
-
-/* derived names: one of the voices of a group, 40 bytes: its rack's place
- * and the node it belongs to */
-struct GroupVoice00ed1740 { /* derived name */
-    u8 unknown0[0x8];
-    u32 rack; /* +0x8 */
-    u32 node; /* +0xc: FUN_00ecccc0 */
-    u8 unknown10[0x18];
-};
-
-/* derived names: a group of voices of two kinds: the first voice and the
- * count of each kind */
-struct Group00ed1740 {        /* derived name */
-    GroupRack00ed1740 *racks; /* +0x0 */
-    u8 unknown8[0x8];
-    GroupVoice00ed1740 *voices; /* +0x10 */
-    u8 unknown18[0x4];
-    u32 first[2]; /* +0x1c */
-    u32 count[2]; /* +0x24 */
-};
-
 /* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
 struct Ngs2LevelParam00ecd060 { /* derived name */
     Ngs2ParamHead00ecc780 header;
@@ -384,13 +326,13 @@ static inline void sndxVoiceLevel(Ngs2Handle00ecc780 *voice, u32 port,
 static inline void sndxNodeStartVoices(u32 id) /* derived name */
 {
     if (id && D_5a8dfa0->nodes[id].unknown19 && !(id < kNodes && D_5a8dfa0->nodes[id].unknown18)) {
-        if (Group00ed1740 *group = D_5a8dfa0->group) {
+        if (Racks00ebf6b0 *group = D_5a8dfa0->group) {
             if (id < kNodes) {
                 int sent = 0;
-                for (u32 i = 0; i < group->count[0]; ++i) {
-                    if (group->voices[i].node == id) {
+                for (u32 i = 0; i < group->entryCounts[0]; ++i) {
+                    if (group->entries[i].node == id) {
                         Ngs2Handle00ecc780 *handle;
-                        sceNgs2RackGetVoiceHandle(group->racks[group->voices[i].rack].rack, 0,
+                        sceNgs2RackGetVoiceHandle(group->racks[group->entries[i].rack].handle, 0,
                                                   &handle);
                         sndxVoiceEvent(handle, 0);
                         ++sent;
@@ -449,14 +391,14 @@ void FUN_00ed13a0(float unknown0);
 // the same. Lead, not compiled: one block variable of the function for both calls (a union of
 // the parameter blocks, or one 24-byte block), declared first, with no inline helper in the
 // loop: it gives (1) whole and changes the chain of stores (2) is decided on
-void FUN_00ed1740(Group00ed1740 *group, u32 kind) /* derived name */
+void FUN_00ed1740(Racks00ebf6b0 *group, u32 kind) /* derived name */
 {
     Ngs2Handle00ecc780 *handle;
     if (kind > 1)
         return;
-    const u32 first = group->first[kind];
-    for (u32 i = 0; i < group->count[kind]; ++i) {
-        sceNgs2RackGetVoiceHandle(group->racks[group->voices[first + i].rack].rack, 0, &handle);
+    const u32 first = group->firstEntries[kind];
+    for (u32 i = 0; i < group->entryCounts[kind]; ++i) {
+        sceNgs2RackGetVoiceHandle(group->racks[group->entries[first + i].rack].handle, 0, &handle);
         sndxVoiceEvent(handle, 1);
     }
     if (kind == 1) {

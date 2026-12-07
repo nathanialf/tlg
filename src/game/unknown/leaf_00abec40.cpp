@@ -25,7 +25,7 @@ void FUN_00abec40(const Object00abec40 *self) /* derived name */
 {
     if (!self->unknown28)
         return;
-    Component00503fb0 *record = FUN_002a45c0(self->unknown28, &D_57d6d38, 1);
+    GameObjectExt *record = FUN_002a45c0(self->unknown28, &D_57d6d38, 1);
     if (record)
         FUN_004a6bf0(D_57d6cf4, D_57d6b88, record->name58);
 }

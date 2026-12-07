@@ -1,13 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object0134a810.h"
 
-/* derived names: the object FUN_00912740 is given first (a navigation
- * mesh's, leaf_00906a30.cpp) and FUN_00441580's own object: a point at
- * +0x110 and that object at +0x228 */
-struct Mesh00912740; /* derived name */
-
-void FUN_00912740(Mesh00912740 *mesh, Object0134a810 *query); /* derived name */
-
+/* derived names: FUN_00441580's own object: a point at +0x110 and the
+ * navigation mesh FUN_00912740 searches at +0x228 */
 struct Owner00441580 { /* derived name */
     u8 unknown0[0x110];
     Float4A point110; /* +0x110 */

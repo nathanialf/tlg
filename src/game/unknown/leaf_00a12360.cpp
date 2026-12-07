@@ -17,7 +17,7 @@ struct MarkerEvent00a104a0 { /* derived name */
 
 struct Component057db090 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x4d88];
+    u8 unknown34[0x4de0];
     int updateBones; /* derived name: +0x4e14 */
 };
 

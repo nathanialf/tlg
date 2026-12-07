@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_RENDERABLE008F3650_H
 #define TLG_GAME_RENDERABLE008F3650_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0136f730.h"
@@ -40,16 +42,36 @@ class Part008113a0 : public Object016b9108 /* derived name */
     AtomicRef0045c470<Node00811730> node38; /* +0x38 */
 };
 
-/* derived names: the renderable: its parts at +0x68 (FUN_008113a0) and the
- * water target it belongs to held at +0x98 by an atomic reference (the
- * exchange at 0x8f3810) */
-class Renderable008f3650 : public Object016b9108 /* derived name */
+/* derived names: the renderable, the class of the type D_5948180 points
+ * to: FUN_00d1ffc0 registers it (FUN_00cbb0e0 at 0xd232e5: the name
+ * "RenderExt", the parent "EntityExt", the size 0x100) with the field
+ * records "renderableFlags" at +0x38, "decalId" +0x40, "category" +0x44,
+ * "layer" +0x48, "baseVertexIndex" +0x50, "baseElemIndex" +0x54, "numVerts"
+ * +0x58, "numElems" +0x5c, "shapeIndex" +0x60, "shadowBiasCanceller" +0x64,
+ * "RenderBatch" +0x68 and more from +0x80. Its parts at +0x68
+ * (FUN_008113a0) and the water target it belongs to held at +0x98 by an
+ * atomic reference (the exchange at 0x8f3810) */
+class Renderable008f3650 : public Component00503fb0 /* derived name */
 {
   public:
-    u8 unknown24[0x44];
+    int unknown34; /* +0x34: at most 1 for the shapes FUN_00e7c590 makes */
+    /* +0x38: "renderableFlags": FUN_00906400 passes over a renderable with
+     * bit 0 or 8 set (`movzx ecx, word [rax+0x38]; test cx, 0x101`) */
+    u16 flags38;
+    /* +0x3a: flags; FUN_00cf56b0 clears flag 2 */
+    u8 flags3a;
+    u8 unknown3b[0x5];
+    int unknown40; /* +0x40: "decalId"; set to 1 where it is 0 by FUN_00cf56b0 */
+    u8 unknown44[0x24];
     Array05943280<AtomicRef0045c470<Part008113a0>> parts; /* +0x68 */
     u8 unknown80[0x18];
     AtomicRef0045c470<WaterTarget008f3650> waterTarget; /* +0x98 */
 };
+
+static_assert(offsetof(Renderable008f3650, flags38) == 0x38 &&
+                  offsetof(Renderable008f3650, unknown40) == 0x40 &&
+                  offsetof(Renderable008f3650, parts) == 0x68 &&
+                  offsetof(Renderable008f3650, waterTarget) == 0x98,
+              "Renderable008f3650");
 
 #endif

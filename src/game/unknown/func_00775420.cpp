@@ -307,7 +307,7 @@ void FUN_00799ae0(Object00799ae0 *self, const Start00774760 *start) /* derived n
 extern const Type00503fb0 *D_5946a58; /* derived name */
 
 struct Mover0079cbe0 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0xa4];
+    u8 unknown34[0xfc];
     Float4A velocity; /* +0x130 */
 };
 

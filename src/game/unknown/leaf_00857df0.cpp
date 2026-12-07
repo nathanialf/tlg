@@ -9,7 +9,7 @@
  * handlers of leaf_00858390.cpp). The classes are not traced. */
 struct Counted00857df0 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x54];
+    u8 unknown34[0xac];
     int counte0; /* +0xe0 */
 };
 

@@ -8,7 +8,7 @@
 /* derived names: the component of the type D_57d49c0 points to, as far as
  * FUN_00468890 reads it: the skeleton at +0xc0 (as Holder002d4140's) */
 struct Component00468890 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x34];
+    u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
 };
 

@@ -16,55 +16,33 @@
 
 /* a component as a node's components array holds it: an object of
  * Object01343880's family (a node's slot 5 calls its slots 5 and 6 before it
- * appends it, 0xc573f2 and 0xc574ce), seen here through the fields the type
- * tests read; its type at +0x18, its count at +0x8 (a counted reference
- * holds one: FUN_0083c7f0). The fields from +0x3a on are its derived
- * classes', not traced to a class of their own */
+ * appends it, 0xc573f2 and 0xc574ce), its type at +0x18, its count at +0x8
+ * (a counted reference holds one: FUN_0083c7f0). Its type registers as
+ * "EntityExt" (FUN_00e10cd0, FUN_00cbb0e0 at 0xe1710f: the size 0x38 and
+ * one field record, "Entity" at +0x28), the parent 82 component types
+ * register (GameObjectExt, RenderExt, AttachingProjectileExt and the rest).
+ * Its own fields end at +0x34, where its derived classes put their first
+ * member: the type AttachingProjectileExt registers its "flag" at +0x34,
+ * Ai2SurfaceAbstractExt its "assetName"; of the 113 constructors inlined
+ * after the root's (0xcb6310) that clear +0x28 and +0x30, none stores a
+ * member of its own below +0x34 (the root's flags at +0x16 aside), 23
+ * store one at +0x34; and a component of 0x38 bytes has no member of its
+ * own (FUN_00a84ed0 makes one of the vtable 0x16b2870).
+ * The fields after +0x34 are its derived classes': tlg_game_gameobjectext.h,
+ * tlg_game_attachingprojectileext.h, tlg_game_renderable008f3650.h (the
+ * class of RenderExt), tlg_game_windsendext.h,
+ * tlg_game_charactercontrollerext.h, tlg_game_rigidbodyext.h and
+ * tlg_game_smallanimalgeneratorext.h; the other classes derived from it
+ * put 0x58 bytes not traced at +0x34 */
 class Object016b85e0; /* tlg_game_object016b85e0.h */
 
 struct Component00503fb0 : public Object016b9108 { /* derived name */
     u8 unknown24[0x4];
-    /* +0x28: the node that holds it (slot 6 of Object01343880's family
-     * stores it; the marker events read it: FUN_00ad1960, FUN_00ace7a0) */
+    /* +0x28: "Entity", the node that holds it (slot 6 of Object01343880's
+     * family stores it; the marker events read it: FUN_00ad1960,
+     * FUN_00ace7a0) */
     Object016b85e0 *node;
     int unknown30; /* +0x30: tested non-zero by FUN_01003640 and FUN_0126eb60 */
-    /* +0x34: flags of the component of the type the pointer at 0x5823930
-     * holds; the script functions PhysicsSetAPFlag_* set or clear one bit
-     * each (FUN_00a14a60: 0x10) */
-    unsigned flags34;
-    u8 unknown38[0x2];
-    /* +0x3a: flags; FUN_00cf56b0 clears flag 2 of the component of the
-     * type the pointer at 0x5948180 holds */
-    u8 flags3a;
-    u8 unknown3b[5];
-    int unknown40; /* +0x40: set to 1 where it is 0 by FUN_00cf56b0 */
-    u8 unknown44[0x8];
-    /* +0x4c: the index of a name in the class of the type the pointer at
-     * 0x58143e0 holds (FUN_00645500 compares it with a name's) */
-    unsigned nameIndex4c;
-    u8 unknown50[0x4];
-    Name name; /* +0x54 */
-    /* +0x58: a second name, which the scripts
-     * Soldier_SoldierHelmet_TractionInvalidArea_Enter and _Leave assign
-     * (FUN_0046f770, FUN_0046f980) */
-    Name name58;
-    /* +0x5c: flags; a component with bit 1 set is passed over by FUN_01003640
-     * and FUN_0126eb60; a dword (FUN_008eed30 stores 1 and 0 with
-     * `mov dword ptr [rax + 0x5c]`, its readers' `test byte` narrowed) */
-    unsigned flags5c;
-    u8 unknown60[0x4];
-    /* +0x64: flags of the component of the type the pointer at 0x5946a58
-     * holds; bit 28 is set by FUN_00abb6d0 and cleared by FUN_00abbbe0, each
-     * time with flag 4 of `flags` at +0x20 (`and ecx, 0xefffffff; cmp edx,
-     * ecx; je` at 0xabbc7a) */
-    unsigned flags64;
-    u8 unknown68[0x14];
-    /* +0x7c: tested non-zero for the component of the type the pointer at
-     * 0x5823930 holds by the script function PhysicsIsAttachedProjectile
-     * (FUN_00a148f0) */
-    u8 attached7c;
-    u8 unknown7d[0xb];
-    int kind; /* +0x88 */
 };
 
 /* the released mark of a counted object: set when its last reference is

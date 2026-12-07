@@ -16,5 +16,6 @@ void JsDeviceContext::SetConstantBuffers(u32 StartSlot, u32 NumBuffers,
                 StartSlot < JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT);
     ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 399,
                 StartSlot + NumBuffers <= JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT);
-    memcpy(&m_constantBuffers[StartSlot], ppConstantBuffers, NumBuffers * sizeof(JsBuffer *));
+    memcpy(&m_constantBuffers[JS_SHADER_STAGE_CS][StartSlot], ppConstantBuffers,
+           NumBuffers * sizeof(JsBuffer *));
 }

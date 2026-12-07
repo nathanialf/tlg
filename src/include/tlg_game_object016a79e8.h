@@ -27,7 +27,7 @@ class Object016a79e8 : public Object016c7cb8 /* derived name */
      * and 5, which they tail-call, have rows (a call to a member with no row
      * has no address for the layout) */
     void slot6(void *argument);
-    void slot7(void *argument, Object016b9108 *item); /* FUN_00296a80, not written */
+    void slot7(void *argument, Object016b9108 *item); /* FUN_00296a80, leaf_00296a80.cpp */
     /* slot 8, FUN_00296460 (leaf_002962e0.cpp): an override of
      * Object016c7cb8's pure slot 8, so virtual without the word */
     void slot8(Object003319f0 *object, void *argument, Object016a7ea8 *volume);

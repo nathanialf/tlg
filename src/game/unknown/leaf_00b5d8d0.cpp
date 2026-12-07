@@ -12,16 +12,13 @@ extern Type00503fb0 *D_5820840; /* derived name: Object0092cba0's type */
 
 /* derived names: the object FUN_00b5db20 hands to FUN_00b5d170 and
  * FUN_00b5d8d0 (the class of the vtable at 0x16b6ac8 by its neighbours; not
- * traced), a component of a node: the node that holds it at +0x28 (as
- * tlg_game_node.h's Component00503fb0 reads it), a name at +0x70 (a field of
- * this class: the component of AreaFx's type holds a list's count at its
- * +0x70, FUN_0075e950), two ints tested, the name of the parent at +0x120,
+ * traced), a component of a node (Component00503fb0: the node that holds
+ * it at +0x28), a name at +0x70 (a field of this class: GameObjectExt
+ * holds its attributes' count there, FUN_0075e950), two ints tested, the name of the parent at +0x120,
  * the name of a node at +0x124 and an object at +0xc0 whose int at +0xd0 is
  * set */
-struct Object00b5d8d0 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x4];
-    Object016b85e0 *node; /* +0x28 */
-    u8 unknown30[0x40];
+struct Object00b5d8d0 : public Component00503fb0 { /* derived name */
+    u8 unknown34[0x3c];
     Name name70; /* +0x70 */
     u8 unknown74[0x18];
     int unknown8c; /* +0x8c */

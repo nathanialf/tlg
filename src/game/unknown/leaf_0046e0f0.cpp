@@ -14,7 +14,7 @@
  * pushed as an array of tables, each with its entry's two names, two floats
  * and three flags under seven keys; returns 1, else 0. */
 struct Component0046e0f0 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x350 - sizeof(Component00503fb0)];
+    u8 unknown34[0x318];
     Holder004b5760 *holder350; /* +0x350 */
 };
 

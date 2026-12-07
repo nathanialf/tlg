@@ -11,6 +11,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object004ba970.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object057d6660.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
@@ -114,7 +115,7 @@ struct Part057d4a68_388 { /* derived name */
 
 struct Component057d4a68 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x34];
+    u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0: the model whose joints FUN_00ad2770 finds by name */
     u8 unknownc8[0x10];
     Array05943280<Name> namesd8; /* +0xd8: 0xad06d0 adds the event's second name */
@@ -816,13 +817,6 @@ void FUN_00acec80(MarkerEvent00ad3090 *event) /* derived name */
         }
     }
 }
-
-/* the object the name at 0x57d6b8c names, of the type D_57d6660 points to:
- * its time at +0x254 */
-struct Object057d6660 : Object016b9108 { /* derived name */
-    u8 unknown24[0x230];
-    float unknown254; /* +0x254 */
-};
 
 struct Component0043c0c0; /* leaf_0043c0c0.cpp */
 

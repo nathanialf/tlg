@@ -30,7 +30,7 @@ struct ArgumentReader00c8c290 { /* derived name */
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * this function reads it: an int at +0x480 (FUN_00ace7a0 acts for 1 to 5) */
 struct Component0046fe50 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x3f4];
+    u8 unknown34[0x44c];
     int unknown480; /* +0x480 */
 };
 

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_gamecamera.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_name.h"
@@ -304,7 +305,7 @@ struct Groups0067ee80 { /* derived name */
 
 /* the component FUN_00644f70 finds: an int at +0x67c */
 struct Component00644f70 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x5f0];
+    u8 unknown34[0x648];
     int unknown67c; /* +0x67c */
 };
 
@@ -350,7 +351,8 @@ bool FUN_00645500() /* derived name */
     Object00645500 *first = static_cast<Object00645500 *>(kindOf(list->entries858[0], D_57d35a8));
     if (!first)
         return false;
-    Component00503fb0 *component = first->owner->findComponent(D_58143e0);
+    CharacterControllerExt *component =
+        static_cast<CharacterControllerExt *>(first->owner->findComponent(D_58143e0));
     if (!component)
         return false;
     if (component->nameIndex4c != Name(D_15a15d1, false).index)

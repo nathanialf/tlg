@@ -11,6 +11,71 @@
 
 struct lua_State; /* tlg_hks.h */
 
+struct Place016b4ce0 { /* derived name: a place on the screen */
+
+    /* assigned a coordinate at a time (FUN_00b1a810: two dword moves for
+     * each place it stores, where the implicit assignment moves 8 bytes) */
+    Place016b4ce0 &operator=(const Place016b4ce0 &other)
+    {
+        x = other.x;
+        y = other.y;
+        return *this;
+    }
+
+    Place016b4ce0 operator+(const Place016b4ce0 &other) const
+    {
+        const Place016b4ce0 sum = {x + other.x, y + other.y};
+        return sum;
+    }
+
+    float x; /* +0x0 */
+    float y; /* +0x4 */
+};
+
+/* derived names: a move of an entry's place from one place to another, 28
+ * bytes (+0xa8 of an entry, FUN_00b1a810): started on a difference, it runs
+ * a length of 1 from the start (time 0); with none it stands finished (time
+ * and length 1). Stored in that order; whether it moves is handed back */
+struct Move016b4ce0 /* derived name */
+{
+    bool active;        /* +0x0 */
+    float time;         /* +0x4 */
+    float length;       /* +0x8 */
+    Place016b4ce0 from; /* +0xc */
+    Place016b4ce0 to;   /* +0x14 */
+
+    bool start(const Place016b4ce0 &start, const Place016b4ce0 &end)
+    {
+        if (start.x != end.x || start.y != end.y) {
+            active = true;
+            time = 0.0f;
+        } else {
+            active = false;
+            time = 1.0f;
+        }
+        length = 1.0f;
+        from = start;
+        to = end;
+        return active;
+    }
+};
+
+/* derived names: a piece of an entry drawn at a place plus an offset of its
+ * own, 24 bytes: the place (+0x0), the offset (+0x8) and their sum (+0x10)
+ * (FUN_00b1a810; FUN_00b14040 sets the offsets) */
+struct Part016b4ce0 /* derived name */
+{
+    Place016b4ce0 place;  /* +0x0 */
+    Place016b4ce0 offset; /* +0x8 */
+    Place016b4ce0 world;  /* +0x10 */
+
+    void moveTo(const Place016b4ce0 &to)
+    {
+        place = to;
+        world = to + offset;
+    }
+};
+
 /* derived names: a fade of a value from one end to the other, 24 bytes:
  * started on a difference over a duration above zero (0.3 unless given), it
  * runs that long from the start (time 0); with neither it stands finished
@@ -83,13 +148,14 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     int unknown88;       /* +0x88: cleared when shown or hidden */
     int id8C;            /* +0x8c: the argument of the two script calls (type 3) */
     Fade016b4ce0 fade90; /* +0x90 */
-    u8 unknownA8[0x1c];
-    int listC4;   /* +0xc4: set for the entries of the list at +0x68 of the guide */
-    int countC8;  /* +0xc8 */
-    int totalCC;  /* +0xcc */
-    bool shownD0; /* +0xd0 */
-    u8 changedD1; /* +0xd1: cleared when the entry is shown or hidden */
-    u8 unknownD2[0x2];
+    Move016b4ce0 moveA8; /* +0xa8: the move to a new place (FUN_00b1a810) */
+    int listC4;          /* +0xc4: set for the entries of the list at +0x68 of the guide */
+    int countC8;         /* +0xc8 */
+    int totalCC;         /* +0xcc */
+    bool shownD0;        /* +0xd0 */
+    u8 changedD1;        /* +0xd1: cleared when the entry is shown or hidden */
+    u8 unknownD2;
+    bool snapD3; /* +0xd3: a shown entry's parts go to a new place at once (FUN_00b1a810) */
     int levelD4; /* +0xd4: the guide's level (+0x110) it is shown from (`cmp ecx, [rax+0xd4]; jl`
                      at 0x875360) */
     int levelD8; /* +0xd8 */
@@ -98,19 +164,31 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
     u8 alphaEF; /* +0xef */
     /* derived names: five more alphas cleared with it by a fade out of no
      * time (FUN_00b1aad0) */
-    u8 unknownF0[0x4f];
+    u8 unknownF0[0x4];
+    Place016b4ce0 placeF4; /* +0xf4: where the entry is */
+    u8 unknownFC[0x14];
+    Part016b4ce0 part110; /* +0x110 */
+    u8 unknown128[0x17];
     u8 alpha13F; /* +0x13f */
-    u8 unknown140[0x4f];
+    u8 unknown140[0x20];
+    Part016b4ce0 part160; /* +0x160 */
+    u8 unknown178[0x17];
     u8 alpha18F; /* +0x18f */
-    u8 unknown190[0x4f];
+    u8 unknown190[0x20];
+    Part016b4ce0 part1B0; /* +0x1b0 */
+    u8 unknown1C8[0x17];
     u8 alpha1DF; /* +0x1df */
     u8 unknown1E0[0x14];
     /* +0x1f4: the entry's height: the guide's arrange() steps down by it
      * (0xb13f5f) */
     float height1F4;
-    u8 unknown1F8[0x3f];
+    u8 unknown1F8[0x10];
+    Part016b4ce0 part208; /* +0x208 */
+    u8 unknown220[0x17];
     u8 alpha237; /* +0x237 */
-    u8 unknown238[0x4f];
+    u8 unknown238[0x20];
+    Part016b4ce0 part258; /* +0x258: placed at part208's sum */
+    u8 unknown270[0x17];
     u8 alpha287; /* +0x287 */
     u8 unknown288[0x88];
     unsigned name310; /* +0x310: the index of the entry's name */
@@ -129,7 +207,21 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
 };
 
 static_assert(__builtin_offsetof(Entry016b4ce0, height1F4) == 0x1f4 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha237) == 0x237,
+                  __builtin_offsetof(Entry016b4ce0, alpha237) == 0x237 &&
+                  __builtin_offsetof(Entry016b4ce0, moveA8) == 0xa8 &&
+                  __builtin_offsetof(Entry016b4ce0, listC4) == 0xc4 &&
+                  __builtin_offsetof(Entry016b4ce0, snapD3) == 0xd3 &&
+                  __builtin_offsetof(Entry016b4ce0, placeF4) == 0xf4 &&
+                  __builtin_offsetof(Entry016b4ce0, part110) == 0x110 &&
+                  __builtin_offsetof(Entry016b4ce0, alpha13F) == 0x13f &&
+                  __builtin_offsetof(Entry016b4ce0, part160) == 0x160 &&
+                  __builtin_offsetof(Entry016b4ce0, alpha18F) == 0x18f &&
+                  __builtin_offsetof(Entry016b4ce0, part1B0) == 0x1b0 &&
+                  __builtin_offsetof(Entry016b4ce0, alpha1DF) == 0x1df &&
+                  __builtin_offsetof(Entry016b4ce0, part208) == 0x208 &&
+                  __builtin_offsetof(Entry016b4ce0, part258) == 0x258 &&
+                  __builtin_offsetof(Entry016b4ce0, alpha287) == 0x287 &&
+                  __builtin_offsetof(Entry016b4ce0, name310) == 0x310,
               "Entry016b4ce0 layout");
 
 /* derived names: the object the guide holds at +0x98, where its entries go
@@ -137,11 +229,6 @@ static_assert(__builtin_offsetof(Entry016b4ce0, height1F4) == 0x1f4 &&
  * (+0x24, copied whole), the place the list starts at (+0x2c, +0x30), the part
  * of the first entry's height the list rises by (+0x3c) and the space
  * between the list's entries (+0x5c); not traced further */
-struct Place016b4ce0 { /* derived name: a place on the screen */
-    float x;           /* +0x0 */
-    float y;           /* +0x4 */
-};
-
 struct Layout016b4ce0 : Object016b9108 /* derived name */
 {
     Place016b4ce0 origin24; /* +0x24 */
@@ -338,8 +425,11 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
 /* derived names: the list at +0x80 sorted, its begin and end (not written) */
 void FUN_00b16f00(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108> *end);
 
-/* derived names: an entry moved to a place: a fade from where it is when
- * it is shown (state 4 to 6), not traced further */
+/* derived names: an entry moved to a place (func_00b1acf0.cpp): a faded
+ * entry (state 4) moves from where it is and is marked moving (6) when it
+ * moves; a shown one (2) either takes the place at once with its parts and
+ * moves from there, or comes in from across (the settings' +0x64) and is
+ * marked coming in (3) */
 void FUN_00b1a810(Entry016b4ce0 *entry, const Place016b4ce0 &place);
 
 /* derived names: the guide's list sorted, its begin and end (not written) */

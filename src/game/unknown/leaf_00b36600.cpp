@@ -1,16 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debugtext.h"
+#include "tlg_game_mesh00912740.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object0134b370.h"
 #include "tlg_game_object016b56c0.h"
 
 extern Type00503fb0 *D_5832e28; /* derived name: the checker's type */
 extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (leaf_003e7120.cpp) */
-
-/* derived name: the queries below are handed over by address, each its own
- * class over the kind at +0x8 (leaf_011b66e0.cpp) */
-void FUN_00912740(Object016b9108 *navmesh, void *request); /* derived name */
 
 /* derived names: the costs of the 64 areas of a navigation mesh, 1 each,
  * and a mask of the first 16 (one 16-byte store of (0xffff, 0) at 0xb36a9e,
@@ -32,12 +29,12 @@ struct Filter00b36600 { /* derived name */
  * (config/vtables.derived.base.txt), whose two slots are the shared empty
  * destructor and the shared deleting one: a point, a radius and the area
  * costs, the rest zero (0xb36ae0 to 0xb36b3d) */
-class Object016c7458 : public Base0134a810 /* derived name */
+class Object016c7458 : public Request00912740 /* derived name */
 {
   public:
     Object016c7458(const Float4A &point, float radius, const Filter00b36600 *filter)
-        : Base0134a810(3), point(point), radius(radius), filter(filter), unknown30(0), unknown34(0),
-          unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0)
+        : Request00912740(3), point(point), radius(radius), filter(filter), unknown30(0),
+          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0)
     {
     }
 
@@ -57,11 +54,11 @@ class Object016c7458 : public Base0134a810 /* derived name */
  * neither vtable file: its two slots are the shared empty destructor 0x1af750
  * and the shared deleting one 0x21a00; FUN_00b36600 stores it at 0xb368bf):
  * the geometry to draw into, a point and a mode, 0 to 3 */
-class Object016cee80 : public Base0134a810 /* derived name */
+class Object016cee80 : public Request00912740 /* derived name */
 {
   public:
     Object016cee80(Pool016b56c0 *pool, const Float4 &point)
-        : Base0134a810(13), pool(pool), point(point), mode(0)
+        : Request00912740(13), pool(pool), point(point), mode(0)
     {
     }
 
@@ -97,7 +94,8 @@ int FUN_00b36600(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &name);
     if (Object016b56c0 *checker = findNamed<Object016b56c0>(name, D_5832e28)) {
-        Object016b9108 *navmesh = findNamed<Object016b9108>(checker->navmesh, D_581fe00);
+        Mesh00912740 *navmesh =
+            static_cast<Mesh00912740 *>(findNamed<Object016b9108>(checker->navmesh, D_581fe00));
         if (!checker->pool.get()) {
             FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&checker->pool),
                          checker, 0);

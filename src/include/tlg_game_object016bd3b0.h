@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016BD3B0_H
 
 #include "tlg_game_jsdesc.h"
+#include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_jsshaderresourceview.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_shared.h"
@@ -51,6 +52,15 @@ struct Target00df1e80 {         /* derived name */
 
 static_assert(sizeof(Target00df1e80) == 0x28, "Target00df1e80: sixteen from +0x378 to +0x5f8");
 
+/* derived names: the constants FUN_00df3670 sends before its second
+ * dispatch: the value and three zeros */
+struct Constants00df3670 { /* derived name */
+    u32 value;
+    u32 unknown4;
+    u32 unknown8;
+    u32 unknownc;
+};
+
 struct Request00df3010; /* ComputeInterface.cpp */
 struct Image00df3010;   /* ComputeInterface.cpp */
 
@@ -74,7 +84,8 @@ class Object016bd3b0 /* derived name */
      * +0x648 (+0xd0 to +0x608 by one memset) */
     Object016bd3b0()
         : unknown10(), unknown40(), unknown70(), sets(), targets(), targetCount(0), nextTarget(0),
-          readback(0), unknown620(), unknown648(0), shared650(0), shared658(0), sharedA(), sharedB()
+          readback(0), constants620(), unknown648(0), shared650(0), shared658(0), sharedA(),
+          sharedB()
     {
     }
 
@@ -93,6 +104,7 @@ class Object016bd3b0 /* derived name */
                  Image00df3010 *image); /* derived name: FUN_00df3010 */
     int readBackRenderer(Request00df3010 *request, Image00df3010 *first, Image00df3010 *second,
                          Image00df3010 *third); /* derived name: FUN_00df32f0 */
+    int FUN_00df3670(u32 value, void *out);
 
   private:
     u8 unknown8[0x8];
@@ -113,8 +125,7 @@ class Object016bd3b0 /* derived name */
     JsUnknown *shared608;       /* +0x608: a buffer of 0x80000 bytes for unordered access */
     JsUnknown *shared610;       /* +0x610: its staging copy, read and written by the CPU */
     View01324860 *shared618;    /* +0x618: the buffer's unordered access view */
-    u64 unknown620[2];
-    SharedRef00901550<JsUnknown> shared630; /* +0x630: 0x10 bytes of constants */
+    JsConstants<Constants00df3670> constants620; /* +0x620: its buffer at +0x630 */
     u8 unknown638[0x10];
     u64 unknown648;
     JsUnknown *shared650;  /* +0x650 */

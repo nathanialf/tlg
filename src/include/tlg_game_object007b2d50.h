@@ -15,7 +15,7 @@
  * object's two (slot 13) */
 struct Source007b2d50 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0xd4];
+    u8 unknown34[0x12c];
     Float4 unknown160; /* +0x160 */
     Float4 unknown170; /* +0x170 */
 };

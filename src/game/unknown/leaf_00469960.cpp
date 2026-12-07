@@ -2,6 +2,7 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_component0045b950.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -35,7 +36,7 @@ int FUN_00469960(lua_State *state) /* derived name */
         return 0;
     Name name = nameArgument(state, 2);
     Object016b85e0 *node = toBoolean(state, 3) ? FUN_0045b950(component) : component->unknown360;
-    const Component00503fb0 *record;
+    const GameObjectExt *record;
     if (node && (name.index == 0 || !(record = FUN_002a45c0(node, &D_57d57b0, 0)) ||
                  record->name58 == name))
         FUN_00c89360(state, node);

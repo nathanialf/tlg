@@ -6,13 +6,17 @@
 /* derived names: FUN_01449ea0, called by FUN_01178600 and FUN_0117b3d0 (not
  * written): while the pointer at +0x88 of the object is null, the
  * components of the type D_57caf68 points to on the node reached through
- * +0x8, +0x218 and +0x28 are scanned, and the one whose word at +0x34 (the
- * component's flags34, for this type the index of a name) is "trunk" (the string at 0x15c83d7, a static of the function at 0x5ad5508,
+ * +0x8, +0x218 and +0x28 are scanned, and the one whose word at +0x34 (its
+ * "assetName", the index of a name) is "trunk" (the string at 0x15c83d7, a static of the function at 0x5ad5508,
  * interned once as a copy: the last argument of FUN_013baad0 0) gives its
  * pointer at +0x238 to +0x88. The scan does not stop at a match: the last
  * such component's is kept. The classes are not traced. */
 struct Trunk01449ea0 : Component00503fb0 { /* derived name */
-    u8 unknown90[0x1a8];
+    /* +0x34: "assetName" (its type, the one D_57caf68 points to, registers
+     * as "Ai2SurfaceAbstractExt" with that field record at +0x34: FUN_00297c40,
+     * FUN_00cbb0e0 at 0x29b809), the index of a name */
+    unsigned assetName;
+    u8 unknown38[0x1fc];
     void *unknown238; /* +0x238 */
 };
 
@@ -46,7 +50,7 @@ void FUN_01449ea0(Owner01449ea0 *self) /* derived name */
     for (Component00503fb0 *component = node->nextComponent(D_57caf68, next); component;
          component = node->nextComponent(D_57caf68, next)) {
         Trunk01449ea0 *trunk = static_cast<Trunk01449ea0 *>(component);
-        if (D_5ad5508.index == trunk->flags34)
+        if (D_5ad5508.index == trunk->assetName)
             self->trunk88 = trunk->unknown238;
     }
 }

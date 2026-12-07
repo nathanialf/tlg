@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016ae2c8.h"
@@ -13,8 +14,7 @@ extern Type00503fb0 *D_581b510; /* derived name: the "AreaFx" component's type *
  * 0x581af18) and added as a child under the world's write lock */
 Object016ae2c8::Object016ae2c8(const Name &name) : Object016b85e0(name), multiplier(1.0f)
 {
-    Component00503fb0 *component =
-        static_cast<Component00503fb0 *>(D_5945a38->object(Name(), D_581b510));
+    GameObjectExt *component = static_cast<GameObjectExt *>(D_5945a38->object(Name(), D_581b510));
     component->flags16 |= 1;
     static Name D_581af18("AreaFx", false);
     component->name = D_581af18;

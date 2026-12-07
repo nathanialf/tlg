@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016aa4d0.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -81,16 +82,17 @@ void Object016aa4d0::slot26(float step)
     bool cleared = playingAnimState == D_57d8e5c || playingAnimState == D_57d8e94 ||
                    playingAnimState == D_57d8e98 || playingAnimState == D_57d8e60;
     if (held480.get())
-        held480.get()->component(D_581b510)->flags5c |= 1;
+        static_cast<GameObjectExt *>(held480.get()->component(D_581b510))->flags5c |= 1;
     if (!held478.get())
         return;
     if (!held478.get()->parent)
         FUN_00c55dd0(held478.get(), static_cast<Object016b85e0 *>(unknown28), 0);
     if (cleared)
-        held478.get()->component(D_581b510)->flags5c &= ~1;
+        static_cast<GameObjectExt *>(held478.get()->component(D_581b510))->flags5c &= ~1;
     if (listed) {
         bool flag = unknown460;
-        Component00503fb0 *component = held478.get()->component(D_581b510);
+        GameObjectExt *component =
+            static_cast<GameObjectExt *>(held478.get()->component(D_581b510));
         if (flag)
             component->flags5c |= 1;
         else

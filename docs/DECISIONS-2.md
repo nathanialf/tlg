@@ -350,3 +350,13 @@ variable).
 **Trigger to revisit.** A matched row that changes when a row is added (measured: none for
 D_5835fb0); a unit taking the variable's address (the module refuses it); a contradiction site in a
 function written later (the proof reads the base, so only a change of the proof can add one).
+
+**Measured (round 1529S, 2026-12-07).** The proof is necessary, not sufficient. Of the five
+pointers it accepts, four were each added alone and the whole game module compared before
+and after, function by function: D_5ace488, D_5a8e010 and D_5938c40 leave every matched row
+unchanged (all 9,877 game rows for D_5938c40) and are rows; with D_5938c40 the drafts
+FUN_008ebf40 and FUN_008e6520 become equal. D_5a8e0e0 is NOT a row: with it the matched
+FUN_00f02560 falls from 57/57 to 15/57, because the base reads the global again at 0xf025ca
+after plain stores (0xf0259f to 0xf025c1) with no call between, which a local, untaken
+variable would not need. So a row of this kind also needs the module-wide measurement; the
+proof alone does not license it.

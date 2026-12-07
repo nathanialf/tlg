@@ -11,7 +11,7 @@
  * int (`movsxd; test; jle` at 0x469e73), the grandchildren unsigned
  * (`mov r13d, [rax+0x48]; test r13, r13; je` at 0x469f01). */
 struct Component00469d40 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2cc];
+    u8 unknown34[0x324];
     Object016b85e0 *unknown358; /* +0x358 */
 };
 

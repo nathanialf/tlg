@@ -53,14 +53,17 @@ class Pool016a9990 : public Object016a76f8 /* derived name */
  * blocks released, the pool closed and let go, then the members from the
  * last). The classes over it (Object016a8178, Object016aad98, Object016aaa40,
  * Object016b2930) begin at +0x110, call the constructor
- * (leaf_0042c8c0.cpp) first and tail-call its destructor from theirs. Slots
- * 7 and 8 are its own bodies (FUN_0042d100, FUN_0042d380), not declared
- * here. */
+ * (leaf_0042c8c0.cpp) first and tail-call its destructor from theirs. Slot 7
+ * is its own body (FUN_0042d100), not declared here; slot 8 is. */
 class Object016a9990 : public Pair0042c8c0 /* derived name */
 {
   public:
     Object016a9990(const Name &name); /* FUN_0042c8c0 */
     virtual ~Object016a9990();
+
+    /* slot 8 (FUN_0042d380, leaf_0042d380.cpp): the two counted
+     * references at +0xb8 and +0xc0 emptied */
+    virtual void slot8(); /* derived name */
 
     /* slot 9 (FUN_0042d4e0, matched on its view): the four vectors set
      * again and the command arrays emptied; the constructor tail-calls it */

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016aa0d0.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -32,7 +33,8 @@ void Object016aa0d0::setNode(Value004afdb0 *node)
         return;
     Object016b85e0 *scene = static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(node));
     unsigned next = 0;
-    while (Component00503fb0 *component = scene->findComponent(D_581b510, next)) {
+    while (Component00503fb0 *found = scene->findComponent(D_581b510, next)) {
+        GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (component->name == D_57d788c) {
             Source004afdb0 *source =
                 static_cast<Source004afdb0 *>(static_cast<Object016b9108 *>(component));

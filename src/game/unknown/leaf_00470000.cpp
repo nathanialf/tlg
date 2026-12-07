@@ -13,7 +13,7 @@
  * results). The C function's own name is unknown. The component of the type D_57d4a68 points to, as far as
  * this function reads it: a flag at +0x9dc */
 struct Component00470000 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x950];
+    u8 unknown34[0x9a8];
     bool unknown9dc; /* +0x9dc */
 };
 

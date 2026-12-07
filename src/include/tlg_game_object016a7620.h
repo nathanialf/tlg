@@ -42,6 +42,13 @@ class Object016a7620 : public Counted00c14bc0 /* derived name */
         return unknown10;
     }
 
+    /* the third name (Object016a79e8's slot 7 looks its node up by it,
+     * `mov eax, [r15+0x14]` at 0x296bf8) */
+    const Name &third() const /* derived name */
+    {
+        return unknown14;
+    }
+
   protected:
     Name unknownc;  /* +0xc */
     Name unknown10; /* +0x10 */

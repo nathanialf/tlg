@@ -65,7 +65,7 @@ struct Named013b9620 { /* derived name */
 /* the component slot 9 looks for (D_5948f08's type): a counted reference
  * at +0xf8 */
 struct Component013b9620 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x6c];
+    u8 unknown34[0xc4];
     AtomicRef0045c470<Object016b9108> referencef8; /* +0xf8 */
 };
 

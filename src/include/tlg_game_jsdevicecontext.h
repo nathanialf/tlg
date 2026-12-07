@@ -13,15 +13,20 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
+#include "tlg_game_assert.h"
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_jsrender.h"
 #include "tlg_game_member01313f00.h"
 #include "tlg_game_object0130acb0.h"
+#include "tlg_game_shared.h"
 
-/* The inline header's path as JsDeviceContext.cpp includes it (0x15cc949);
- * other units include it by other paths (0xdf4890's "dev/../ps4/"). */
+/* The inline header's path as JsDeviceContext.cpp includes it (0x15cc949),
+ * its checks' __FILE__; a unit that includes it by another path defines
+ * its own first (0xdf4890's "dev/../ps4/", leaf_00df4890.cpp). */
+#ifndef JS_DEVICE_CONTEXT_INLINE_H
 #define JS_DEVICE_CONTEXT_INLINE_H /* derived name */                                              \
     "D:\\trico\\engine\\anzu\\engine_src\\render\\ps4/JsDeviceContextInline.h"
+#endif
 
 /* derived name: the direct memory the destructor releases (0x20000 bytes
  * from this offset), then sets to 0 */
@@ -70,12 +75,91 @@ struct JsViewport { /* derived name */
     float maxDepth;
 };
 
-class JsDeviceContext : public Object0130acb0
+/* derived names: the shader stages the context keeps bindings for, six,
+ * compute the last: slots 5, 6 and 8 fill stage 5's (+0x500, +0x2000,
+ * +0x1980), the draws bind their textures in stage 1 (+0x980, FUN_00e5ab20)
+ * and FUN_00bb42e0 one constant buffer in stages 0 and 1 (+0x290, +0x310);
+ * which stages 0 to 4 are is not traced */
+enum {
+    JS_SHADER_STAGE_CS = 5,
+    JS_SHADER_STAGE_COUNT = 6,
+};
+
+/* derived name: the constant buffers a stage keeps, one more than the API
+ * binds (each stage 0x80 bytes: FUN_00bb42e0's +0x290 and +0x310 are slot 2
+ * of stages 0 and 1, slot 5's +0x500 slot 0 of stage 5) */
+enum { JS_CONSTANT_BUFFER_STAGE_SLOT_COUNT = 16 };
+
+/* derived names: the interface the render's contexts share, slots 3 to 36
+ * of their vtables (JsDeviceContext's 0x16c39b8 and JsComputeContext's
+ * 0x16c3808 have the same 37 slots: slot 23 sets the register 0x215 in both,
+ * 16 is CopyStructureCount, 26 UpdateSubresource, 33 and 34 the markers, 35
+ * and 36 a pointer's setter and getter). No type information names it and
+ * no constructor of it is left in the executable. Its slots are called
+ * through it where the caller holds the base: FUN_00b89d00 maps (19) and
+ * unmaps (25) a resource, the constant buffers of FUN_00bb42e0,
+ * FUN_00df3670, FUN_00df21c0 and FUN_00df4890 update theirs (26). The
+ * parameters are the device context's. */
+class JsContext : public Object0130acb0 /* derived name */
+{
+  public:
+    virtual void slot3() = 0;                       /* derived name */
+    virtual void Begin(Target01319850 *target) = 0; /* derived name */
+    virtual void SetConstantBuffers(u32 StartSlot, u32 NumBuffers,
+                                    JsBuffer *const *ppConstantBuffers) = 0;
+    virtual void SetSamplers(u32 StartSlot, u32 NumSamplers, JsSamplerState *const *ppSamplers) = 0;
+    virtual void setUnknown4670(Target01499350 *value) = 0; /* derived name */
+    virtual void SetShaderResources(u32 StartSlot, u32 NumViews,
+                                    JsShaderResourceView *const *ppShaderResourceViews) = 0;
+    virtual void CSSetUnorderedAccessViews(u32 StartSlot, u32 NumUAVs,
+                                           JsUnorderedAccessView *const *ppUnorderedAccessViews,
+                                           const u32 *pUAVInitialCounts) = 0;
+    virtual void dispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ) = 0; /* derived name */
+    virtual void dispatch(u32 groupsX, u32 groupsY, u32 groupsZ) = 0;        /* derived name */
+    virtual void End(Target01319870 *target) = 0;                            /* derived name */
+    virtual int GetData(Target01319890 *target, void *first, void *second,
+                        void *third) = 0;               /* derived name */
+    virtual void slot14(void *target, bool enable) = 0; /* derived name */
+    virtual void waitForCompute() = 0;                  /* derived name */
+    virtual void CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByteOffset,
+                                    JsUnorderedAccessView *pSrcView) = 0; /* derived name */
+    virtual void CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource) = 0;
+    virtual void slot18(void *a, void *b, void *c, void *d, void *f) = 0; /* derived name */
+    /* a subresource mapped: FUN_00b89d00 passes the type 4, its flag, the
+     * bytes it writes and where the mapping goes */
+    virtual int slot19(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags,
+                       u32 size, void *mapped) = 0;                 /* derived name */
+    virtual void clearShaderResources() = 0;                        /* derived name */
+    virtual u64 *writeEndOfPipeLabel() = 0;                         /* derived name */
+    virtual void slot22(u64 value) = 0;                             /* derived name */
+    virtual void setRegister215(u32 low, u32 middle, u32 high) = 0; /* derived name */
+    virtual bool slot24() = 0;                                      /* derived name */
+    /* the mapped subresource let go (FUN_00b89d00 after its copy) */
+    virtual void slot25(Object016c3be0 *resource, u32 subresource) = 0; /* derived name */
+    virtual void UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource,
+                                   const void *pDstBox, const void *pSrcData, u32 SrcRowPitch,
+                                   u32 SrcDepthPitch) = 0;
+    virtual u64 allocateVolatile(u32 size, unsigned alignment) = 0; /* derived name */
+    virtual void writeEvent(u64 address) = 0;                       /* derived name */
+    virtual void slot29(u64 *counters) = 0;                         /* derived name */
+    virtual void slot30(u64 *counters) = 0;                         /* derived name */
+    virtual void slot31(u32 first, u64 second) = 0;                 /* derived name */
+    virtual void slot32() = 0;                                      /* derived name */
+    virtual void PushMarker(const char *marker) = 0;                /* derived name */
+    virtual void PopMarker() = 0;                                   /* derived name */
+    virtual void setUnknown130d0(Target01499f10 *value) = 0;        /* derived name */
+    virtual Target01499f10 *getUnknown130d0() const = 0;            /* derived name */
+};
+
+/* final: its slots are called directly (FUN_0131b190 at 0x131b19f, FUN_00df3550 at 0xdf35c5) */
+class JsDeviceContext final : public JsContext
 {
   public:
     /* slots 0 and 1 (0x130dea0, 0x130e020) */
     virtual ~JsDeviceContext();
 
+    /* slot 3 (0x1af750, folded with other empty functions) */
+    void slot3(); /* derived name */
     /* slot 4 (0x1319850): the target's slot 3 called with the context, a
      * null target skipped (leaf_01319850.cpp) */
     void Begin(Target01319850 *target); /* derived name */
@@ -116,6 +200,9 @@ class JsDeviceContext : public Object0130acb0
     void End(Target01319870 *target); /* derived name */
     /* slot 13 (0x1319890): the target's slot 5, -2 without one */
     int GetData(Target01319890 *target, void *first, void *second, void *third); /* derived name */
+    /* slot 14 (0x1499d90, the row Object01499d90::setTarget: it calls
+     * slots 29 and 30 of its object virtually) */
+    void slot14(void *target, bool enable); /* derived name */
     /* slot 15 (0x1314030): an end-of-shader label waited for, then an
      * ACQUIRE_MEM packet (leaf_01314030.cpp) */
     void waitForCompute(); /* derived name */
@@ -128,20 +215,29 @@ class JsDeviceContext : public Object0130acb0
     /* slot 17 (0x1312690): every subresource of the source copied into the
      * destination's of the same index, after the checks its reports name */
     void CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
-    /* slot 26 (0x13121f0), named by its checks; the box is not read */
+    /* slot 26 (0x13121f0), named by its checks; the box and the pitches
+     * are not read (the virtual calls pass six: FUN_00df3670 at 0xdf3724) */
     void UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource, const void *pDstBox,
-                           const void *pSrcData);
+                           const void *pSrcData, u32 SrcRowPitch, u32 SrcDepthPitch);
     /* slot 18 (0x131b190): slot 19 (FUN_0131a010) with 0 inserted */
     void slot18(void *a, void *b, void *c, void *d, void *f); /* derived name */
+    /* slot 19 (0x131a010, FUN_0131a010 where it is called directly) */
+    int slot19(Object016c3be0 *resource, u32 subresource, u32 mapType, u32 mapFlags, u32 size,
+               void *mapped); /* derived name */
     /* slot 20 (0x1499e00): every shader resource unbound */
     void clearShaderResources(); /* derived name */
     /* slot 21 (0x131b1c0): a label of the volatile memory set to 0x11, the
      * end-of-pipe event that writes 0x10 to it */
     u64 *writeEndOfPipeLabel(); /* derived name */
+    /* slot 22 (0x131b280): a seven-word packet with the value's two halves */
+    void slot22(u64 value); /* derived name */
     /* slot 23 (0x131b330): the packet setting register 0x215 */
     void setRegister215(u32 low, u32 middle, u32 high); /* derived name */
-    /* slot 25 (0x131b1b0): empty */
-    void slot25(); /* derived name */
+    /* slot 24 (0x40b0, folded: true) */
+    bool slot24(); /* derived name */
+    /* slot 25 (0x131b1b0): empty; FUN_00b89d00 passes the mapped resource
+     * and its subresource */
+    void slot25(Object016c3be0 *resource, u32 subresource); /* derived name */
     /* slot 27 (0x1499360): the device's volatile memory allocated from, the
      * alignment from the table at 0x1525560 */
     u64 allocateVolatile(u32 size, unsigned alignment); /* derived name */
@@ -153,6 +249,8 @@ class JsDeviceContext : public Object0130acb0
      * 1 */
     void slot29(u64 *counters); /* derived name */
     void slot30(u64 *counters); /* derived name */
+    /* slot 31 (0x131b7a0): a three-word packet */
+    void slot31(u32 first, u64 second); /* derived name */
     /* slot 32 (0x131b840): a three-dword type-3 packet, bit 0 of +0x47e8
      * cleared */
     void slot32(); /* derived name */
@@ -193,6 +291,35 @@ class JsDeviceContext : public Object0130acb0
         unknown1f0 = second;
     }
 
+    /* derived name: the shaders at +0x70 and +0x78 with their words
+     * (+0x170, +0x174), the words at +0x1f0 and +0x1f4 cleared
+     * (FUN_00df4890) */
+    void setShaders70(void *first, void *second, u32 firstWord, u32 secondWord)
+    {
+        shader70 = first;
+        shader78 = second;
+        unknown170 = firstWord;
+        unknown174 = secondWord;
+        unknown1f0 = 0;
+        unknown1f4 = 0;
+    }
+
+    /* a stage's shader resources from a slot on: slot 8's checks for any
+     * stage (FUN_00df4890 binds stage 0's from slot 80 with them, the
+     * checks' function name the same, 0x15cd492) */
+    void SetShaderResources(u32 stage, u32 StartSlot, u32 NumViews,
+                            JsShaderResourceView *const *ppShaderResourceViews)
+    {
+        ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 658,
+                    StartSlot < JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT);
+        ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 659,
+                    StartSlot + NumViews <= JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT);
+        ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 660, ppShaderResourceViews != nullptr);
+        ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 661, NumViews > 0);
+        memcpy(&m_shaderResources[stage][StartSlot], ppShaderResourceViews,
+               NumViews * sizeof(JsShaderResourceView *));
+    }
+
     void setTopology(u32 value)
     {
         if (topology == value)
@@ -203,22 +330,22 @@ class JsDeviceContext : public Object0130acb0
 
     void setUnknown980(void *value)
     {
-        unknown980[0] = value;
+        m_shaderResources[1][0] = static_cast<JsShaderResourceView *>(value);
     }
 
     /* derived names: the first four pointers at +0x980 set and all of them
      * cleared (FUN_00bb24d0's draw: four stores, then a memset of 0x400) */
     void setUnknown980(void *first, void *second, void *third, void *fourth)
     {
-        unknown980[0] = first;
-        unknown980[1] = second;
-        unknown980[2] = third;
-        unknown980[3] = fourth;
+        m_shaderResources[1][0] = static_cast<JsShaderResourceView *>(first);
+        m_shaderResources[1][1] = static_cast<JsShaderResourceView *>(second);
+        m_shaderResources[1][2] = static_cast<JsShaderResourceView *>(third);
+        m_shaderResources[1][3] = static_cast<JsShaderResourceView *>(fourth);
     }
 
     void clearUnknown980()
     {
-        memset(unknown980, 0, sizeof(unknown980));
+        memset(m_shaderResources[1], 0, sizeof(m_shaderResources[1]));
     }
 
     void setUnknown4698(JsUnknown *value)
@@ -277,8 +404,8 @@ class JsDeviceContext : public Object0130acb0
     /* derived name: the first two pointers at +0x980 (FUN_00bb0f30) */
     void setUnknown980(void *first, void *second)
     {
-        unknown980[0] = first;
-        unknown980[1] = second;
+        m_shaderResources[1][0] = static_cast<JsShaderResourceView *>(first);
+        m_shaderResources[1][1] = static_cast<JsShaderResourceView *>(second);
     }
 
     void setUnknown4690(JsUnknown *value)
@@ -291,6 +418,13 @@ class JsDeviceContext : public Object0130acb0
         if (value)
             value->AddRef();
         changed46a0 |= 2;
+    }
+
+    /* derived name: one constant buffer of a stage bound (FUN_00bb42e0:
+     * slot 2 of stages 0 and 1) */
+    void setConstantBuffer(u32 stage, u32 slot, JsBuffer *buffer)
+    {
+        m_constantBuffers[stage][slot] = buffer;
     }
 
     /* derived name: bits 16 to 21 of the word at +0x46a8, marked changed
@@ -309,22 +443,25 @@ class JsDeviceContext : public Object0130acb0
     u8 unknown40[0x68 - 0x40];
     void *shader68; /* +0x68 (derived name) */
     void *shader70; /* +0x70 (derived name) */
-    u8 unknown78[0x170 - 0x78];
+    void *shader78; /* +0x78 (derived name) */
+    u8 unknown80[0x170 - 0x80];
     u32 unknown170; /* +0x170 */
-    u8 unknown174[0x1f0 - 0x174];
+    u32 unknown174; /* +0x174 */
+    u8 unknown178[0x1f0 - 0x178];
     u32 unknown1f0; /* +0x1f0 */
-    u8 unknown1f4[0x278 - 0x1f4];
+    u32 unknown1f4; /* +0x1f4 */
+    u8 unknown1f8[0x278 - 0x1f8];
     u32 mode; /* +0x278: 0x8000 picks the register 0x528 (slot 28) */
-    u8 unknown27c[0x500 - 0x27c];
-    /* derived names, each array from the method that fills it */
-    JsBuffer *m_constantBuffers[JS_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT]; /* +0x500 */
-    u8 unknown578[0x980 - 0x578];
-    void *unknown980[0x80]; /* +0x980 */
-    u8 unknownd80[0x1980 - 0xd80];
-    JsShaderResourceView
-        *m_shaderResources[JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x1980 */
-    u8 unknown1d80[0x2000 - 0x1d80];
-    JsSamplerState *m_samplers[JS_COMMONSHADER_SAMPLER_SLOT_COUNT]; /* +0x2000 */
+    u8 unknown27c[0x280 - 0x27c];
+    /* derived names, the arrays from the methods that fill stage 5's: each
+     * stage's bindings, a stage after another (the layout checked in
+     * leaf_0130dea0.cpp) */
+    JsBuffer
+        *m_constantBuffers[JS_SHADER_STAGE_COUNT][JS_CONSTANT_BUFFER_STAGE_SLOT_COUNT]; /* +0x280 */
+    JsShaderResourceView *m_shaderResources[JS_SHADER_STAGE_COUNT]
+                                           [JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x580 */
+    JsSamplerState
+        *m_samplers[JS_SHADER_STAGE_COUNT][JS_COMMONSHADER_SAMPLER_SLOT_COUNT]; /* +0x1d80 */
     u8 unknown2080[0x14];
     u32 m_dirtySamplers; /* +0x2094: a bit for each sampler slot changed */
     JsUnorderedAccessView *m_unorderedAccessViews[JS_PS_CS_UAV_REGISTER_COUNT]; /* +0x2098 */
@@ -395,5 +532,27 @@ class JsDeviceContext : public Object0130acb0
 };
 
 static_assert(sizeof(JsDeviceContext) == 0x130d8, "JsDeviceContext: +0x130d0 last");
+
+/* derived names: a constant buffer kept with a copy of its constants, the
+ * copy sent through a context before the buffer is bound: the renderer's
+ * at +0x4560 (FUN_00bb42e0), the compute interface's at +0x620
+ * (FUN_00df3670). The context is taken as the base, so the update is a
+ * virtual call of slot 26 where the caller's own calls on the device
+ * context are direct. The buffer is a JsBuffer (tlg_game_jsbuffer.h),
+ * held by one reference (the compute interface's destructor drops it). */
+template <class T> struct JsConstants {
+    T data;
+    SharedRef00901550<JsUnknown> buffer;
+
+    JsBuffer *getBuffer() const
+    {
+        return static_cast<JsBuffer *>(buffer.get());
+    }
+
+    void update(JsContext *context)
+    {
+        context->UpdateSubresource(getBuffer(), 0, nullptr, &data, 0, 0);
+    }
+};
 
 #endif

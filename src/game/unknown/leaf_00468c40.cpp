@@ -33,7 +33,7 @@ struct Game00468c40 { /* derived name */
 };
 
 struct Component00468c40 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2274];
+    u8 unknown34[0x22cc];
     Record006df470 unknown2300; /* +0x2300 */
 };
 

@@ -13,7 +13,7 @@
  * at +0x58 of the record FUN_002a45c0 finds for the key at 0x57d5304 in its
  * node, else the name at 0x57d4f60. */
 struct Soldier0046d290 : Component00503fb0 { /* derived name: leaf_0046d150.cpp's Soldier0046d150 */
-    u8 unknown8c[0x310];
+    u8 unknown34[0x368];
     Name subtype; /* +0x39c */
 };
 
@@ -28,7 +28,7 @@ static inline unsigned subtypeOf(const Soldier0046d290 *soldier)
 {
     unsigned index = soldier->subtype.index;
     if (index == 0) {
-        const Component00503fb0 *record = FUN_002a45c0(soldier->node, &D_57d5304, 1);
+        const GameObjectExt *record = FUN_002a45c0(soldier->node, &D_57d5304, 1);
         index = (record ? record->name58 : D_57d4f60).index;
     }
     return index;

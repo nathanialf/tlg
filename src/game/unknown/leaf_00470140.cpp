@@ -32,7 +32,7 @@ struct Part00470140_370 { /* derived name */
 };
 
 struct Component00470140 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x340 - sizeof(Component00503fb0)];
+    u8 unknown34[0x308];
     Part00470140_340 *part340; /* +0x340 */
     u8 unknown348[0x28];
     Part00470140_370 *part370; /* +0x370 */

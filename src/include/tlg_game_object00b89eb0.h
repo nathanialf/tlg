@@ -27,7 +27,9 @@ struct Target013007d0;
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2d8];
     JsDeviceContext *context; /* +0x2d8 */
-    u8 unknown2e0[0x838 - 0x2e0];
+    u8 unknown2e0[0x3c0 - 0x2e0];
+    void *frame3c0; /* +0x3c0: a stamp FUN_00b89d00 keeps per object (derived name) */
+    u8 unknown3c8[0x838 - 0x3c8];
     JsUnknown *target838; /* +0x838 */
     u8 unknown840[0xe48 - 0x840];
     JsUnknown *targete48; /* +0xe48 */

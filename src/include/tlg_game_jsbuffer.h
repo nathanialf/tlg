@@ -72,10 +72,6 @@ class JsBuffer : public Object016c3be0
     friend class JsDeviceContext;
     friend class JsComputeContext;
 
-    u8 unknown128[0x160 - 0x128];
-    /* +0x160: the device's serial when the memory was last replaced
-     * (UpdateSubresource) */
-    long serial; /* derived name */
     u8 unknown168[0x180 - 0x168];
     JsBufferDesc desc; /* +0x180 */
 };

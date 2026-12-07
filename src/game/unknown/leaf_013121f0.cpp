@@ -24,9 +24,10 @@
  * types from 14 on; its slice the quotient, for a cube only) is tiled from
  * the data into the texture's memory. The surface's offset and size are
  * asked and not used, and the tiling parameters are handed over as they
- * are. */
+ * are. The box and the pitches are not read. */
 void JsDeviceContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSubresource,
-                                        const void *pDstBox, const void *pSrcData)
+                                        const void *pDstBox, const void *pSrcData, u32 SrcRowPitch,
+                                        u32 SrcDepthPitch)
 {
     // clang-format off: the report spells the condition with no space before the operator
     ANZU_ASSERT(JS_DEVICE_CONTEXT_CPP, 3123, pDstResource!= nullptr);

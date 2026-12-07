@@ -4,6 +4,7 @@
  * is derived. */
 #include "tlg_types.h"
 #include "tlg_libc.h"
+#include "tlg_game_jsbuffer.h"
 #include "tlg_game_jsdesc.h"
 #include "tlg_game_object016b7148.h"
 #include "tlg_game_object016b7840.h"
@@ -32,11 +33,21 @@ struct Object05835fb0 { /* derived name */
     Device012ff2f0 *device; /* +0x2c8 */
     u8 unknown2d0[8];
     JsDeviceContext *context; /* +0x2d8 */
-    u8 unknown2e0[0x3dc8 - 0x2e0];
+    u8 unknown2e0[0x1788 - 0x2e0];
+    /* the compute shaders of FUN_00df3670's two dispatches */
+    Target01499350 *shader1788; /* +0x1788 */
+    u8 unknown1790[0x8];
+    Target01499350 *shader1798; /* +0x1798 */
+    u8 unknown17a0[0x3dc8 - 0x17a0];
     /* three resources read back by FUN_00df32f0 (their type not traced) */
     void *readback3dc8; /* +0x3dc8 */
     void *readback3dd0; /* +0x3dd0 */
     void *readback3dd8; /* +0x3dd8 */
+    u8 unknown3de0[0x8818 - 0x3de0];
+    JsShaderResourceView *views8818[2]; /* +0x8818: FUN_00df3670's second dispatch reads them */
+    u8 unknown8828[0x8848 - 0x8828];
+    u32 width8848;  /* +0x8848 */
+    u32 height884c; /* +0x884c */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -95,7 +106,7 @@ inline void Object016bd3b0::createResources()
     accessDesc.unknownc = 0x20000; /* the count of elements */
     accessDesc.unknown10 = 0;      /* the flags */
     DX_CHECK(79, FUN_01324860(static_cast<Texture01307080 *>(shared608), &accessDesc, &shared618));
-    createBuffer(device, &shared630, 0x10, 0, kBindConstantBuffer, 0);
+    createBuffer(device, &constants620.buffer, 0x10, 0, kBindConstantBuffer, 0);
 }
 
 // NONMATCHING: 999 bytes for 995, every instruction the base's but the place of one: the call of memset that

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ae7e0.h"
@@ -46,12 +47,14 @@ void FUN_008eed30(Object016ae7e0 *self)
     if (Object00a1c420 *map = D_57c9390->unknown108->unknown30)
         matched = FUN_00a1c590(map, self->name58) == D_581f904;
     unsigned next = 0;
-    for (Component00503fb0 *component = self->node->nextComponent(D_581b510, next); component;
-         component = self->node->nextComponent(D_581b510, next))
+    for (Component00503fb0 *found = self->node->nextComponent(D_581b510, next); found;
+         found = self->node->nextComponent(D_581b510, next)) {
+        GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (component->name == D_581f908) {
             if (matched)
                 component->flags5c = 1;
             else
                 component->flags5c = 0;
         }
+    }
 }

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_attachingprojectileext.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -31,7 +32,7 @@ int FUN_00a148f0(lua_State *state) /* derived name */
             component = static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(object))
                             ->findComponent(D_5823930);
         if (component)
-            attached = component->attached7c != 0;
+            attached = static_cast<AttachingProjectileExt *>(component)->attached7c != 0;
     }
     pushBoolean(state, attached);
     return 1;

@@ -13,9 +13,9 @@ extern Type00503fb0 *D_59459e8; /* derived name: the type of the entity's target
 
 /* derived name: the soldier component, as far as its volume entity at
  * +0xd68 */
-struct Component004673d0 : Component00503fb0 {       /* derived name */
-    u8 unknown8c[0xd68 - sizeof(Component00503fb0)]; /* not traced */
-    Object016b3a88 *volume;                          /* +0xd68 */
+struct Component004673d0 : Component00503fb0 { /* derived name */
+    u8 unknown34[0xd30];                       /* not traced */
+    Object016b3a88 *volume;                    /* +0xd68 */
 };
 
 /* derived name: the object an argument of the frame holds when it is of the

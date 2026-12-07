@@ -13,9 +13,7 @@ class Object016c3c30 : public Object016c3be0 /* derived name */
     virtual ~Object016c3c30();
 
   private:
-    u8 unknown128[0x10];
-    void *entry138; /* +0x138 */
-    u8 unknown140[0x5c];
+    u8 unknown168[0x34];
     int state19c; /* +0x19c */
 };
 

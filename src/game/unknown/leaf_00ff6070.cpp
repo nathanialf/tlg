@@ -23,7 +23,7 @@ struct Ground00ff6070 { /* derived name */
 
 /* derived name: the component of the character's type */
 struct Character00ff6070 : Component00503fb0 { /* derived name */
-    u8 unknownbody[0x57e0 - sizeof(Component00503fb0)];
+    u8 unknown34[0x57a8];
     Ground00ff6070 ground; /* +0x57e0 */
 };
 

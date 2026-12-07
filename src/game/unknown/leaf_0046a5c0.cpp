@@ -45,7 +45,7 @@ int FUN_0046a5c0(lua_State *state) /* derived name */
                          component->owner28);
         }
         if (Object016b85e0 *owner = component->owner28) {
-            if (Component00503fb0 *record = FUN_002a45c0(owner, &D_57d6d38, 1))
+            if (GameObjectExt *record = FUN_002a45c0(owner, &D_57d6d38, 1))
                 FUN_004a6bf0(D_57d6ce4, D_57d6b88, record->name58);
         }
     }

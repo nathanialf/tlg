@@ -421,6 +421,65 @@ static inline HksTable *backingTable(lua_State *s, HksStruct *structure, float k
     return table;
 }
 
+extern const char D_15bbfea[17]; /* "loop in gettable" */
+
+/* derived names: a table's (FUN_00dc8300), a structure's (FUN_00dc8710)
+ * and any other value's (FUN_00dc8830) read of a number key through its
+ * metatable's method of event 1 (index; leaf_00dc8300.cpp) */
+HksObject FUN_00dc8300(lua_State *s, HksObject object, void *unknown, int depth, float key);
+HksObject FUN_00dc8710(lua_State *s, HksObject object, void *unknown, int depth, float key);
+HksObject FUN_00dc8830(lua_State *s, HksObject object, void *unknown, int depth, float key);
+
+/* derived names: Lua's luaV_gettable's step for a number key through the
+ * method of event 1 (index) the object's metatable gave: a function method
+ * called with the object and the key (one result, popped); else, the depth
+ * left counted down ("loop in gettable" at 0), a structure's backing table's
+ * or a table's value under the key, or the method's own metatable's method
+ * when there is none; any other method read through its metatable */
+// NONMATCHING: 61/207, 698 bytes for 752 single-unit (round 1538E, 2 compiles): the call's arm and the
+// dispatch (12, 5, other: the table's arm written first, cookbook 36860) are the base's. Left: the base
+// keeps the found value as two addresses (`lea rax, [rdx+rsi]; lea rbx, [rdx+rsi+8]`, the nil object's
+// pair set before the structure's table test), here one; the depth in r10 reloaded from its argument slot
+// after the error's call where this build keeps it in r13 and spills the method's tag.
+HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject method, int depth,
+                       float key)
+{
+    const int tag = method.type & 0xf;
+    if (tag == 9 || tag == 10) {
+        if (s->top + 3 > s->last)
+            FUN_00dbb2e0(&s->callInfos, s, 3);
+        HksObject *top = s->top;
+        top[0].type = method.type;
+        top[0].value = method.value;
+        top[1].type = object.type;
+        top[1].value = object.value;
+        top[2].type = 3;
+        top[2].value.number = key;
+        s->top = top + 3;
+        vm_call(s, 2, 1, unknown);
+        const HksObject result = s->top[-1];
+        --s->top;
+        return result;
+    }
+    if (depth == 0)
+        FUN_00d9cfb0(s, D_15bbfea);
+    --depth;
+    if (tag == 5) {
+        const HksObject *value = getNumber(method.value.table, key);
+        if (value->type & 0xf)
+            return *value;
+        return FUN_00dc8300(s, method, unknown, depth, key);
+    }
+    if (tag == 12) {
+        const HksTable *table = method.value.structure->table;
+        const HksObject *value = table ? getNumber(table, key) : &D_1557370;
+        if (value->type & 0xf)
+            return *value;
+        return FUN_00dc8710(s, method, unknown, depth, key);
+    }
+    return FUN_00dc8830(s, method, unknown, depth, key);
+}
+
 // NONMATCHING: 2949 bytes for 2951, 35/732 single-unit (400 of 720 by an aligned diff; round 1431E, 2
 // compiles, written only): every block and string the base's, the dispatch 12, 7, 5 (the table's arm written
 // first, cookbook 36860). Left: the base keeps the self call (`jmp 0xdc9a30` with the depth less one) and

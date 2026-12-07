@@ -168,7 +168,7 @@ static inline const Name &subtypeOf(const Soldier00accf60 *soldier)
 {
     if (soldier->subtype.index != 0)
         return soldier->subtype;
-    const Component00503fb0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
+    const GameObjectExt *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
     return record ? record->name58 : D_57d4f60;
 }
 
@@ -262,7 +262,7 @@ void FUN_00accde0(Mode00accf60 *self) /* derived name */
     }
     if (self->unknown4d) {
         if (Entity00accf60 *entity = (*self->unknown8)->entity) {
-            if (Component00503fb0 *record = FUN_002a45c0(entity, &D_57d6d38, 1))
+            if (GameObjectExt *record = FUN_002a45c0(entity, &D_57d6d38, 1))
                 FUN_004a6bf0(D_57d6d4c, record->name58, D_57d6b70);
         }
         self->unknown4d = false;

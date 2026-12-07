@@ -16,6 +16,6 @@ void JsDeviceContext::SetShaderResources(u32 StartSlot, u32 NumViews,
                 StartSlot + NumViews <= JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT);
     ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 660, ppShaderResourceViews != nullptr);
     ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 661, NumViews > 0);
-    memcpy(&m_shaderResources[StartSlot], ppShaderResourceViews,
+    memcpy(&m_shaderResources[JS_SHADER_STAGE_CS][StartSlot], ppShaderResourceViews,
            NumViews * sizeof(JsShaderResourceView *));
 }

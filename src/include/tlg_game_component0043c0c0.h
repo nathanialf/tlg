@@ -4,9 +4,12 @@
 #ifndef TLG_GAME_COMPONENT0043C0C0_H
 #define TLG_GAME_COMPONENT0043C0C0_H
 
+#include <stddef.h>
+
 #include "tlg_game_array.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 
 /* derived names: a component (FUN_0046a860 hands one found by its type,
  * FUN_00abec10 its own object, FUN_004702d0 the soldiers of the list at
@@ -34,18 +37,68 @@ struct State00acd950 { /* derived name */
     int unknown4;      /* +0x4 */
 };
 
-struct Component0043c0c0 : Component00503fb0 {      /* derived name */
-    u8 unknown8c[0xc0 - sizeof(Component00503fb0)]; /* not traced */
-    Skeleton0148a5e0 skeleton;                      /* +0xc0 */
-    u8 unknownc8[0x278];                            /* not traced */
-    Motion0043c0c0 *motion340;                      /* +0x340 */
-    u8 unknown348[0x38];
+/* derived names: the record at +0x348: its int at +0x58 (FUN_00ac1020) */
+struct Part0043c0c0_348 { /* derived name */
+    u8 unknown0[0x58];
+    int unknown58; /* +0x58 */
+};
+
+/* derived names: a target of the record at +0x350, bit 7 of its byte at
+ * +0x58 tested (FUN_00ac1020) */
+struct Target0043c0c0 { /* derived name */
+    u8 unknown0[0x58];
+    unsigned
+        flags58; /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
+};
+
+/* derived names: the record at +0x350 and its two targets at +0x40 and +0x50 */
+struct TargetInfo0043c0c0 { /* derived name */
+    u8 unknown0[0x40];
+    Target0043c0c0 *target40; /* +0x40 */
+    u8 unknown48[0x8];
+    Target0043c0c0 *target50; /* +0x50 */
+};
+
+struct Component0043c0c0 : Component00503fb0 { /* derived name */
+    u8 unknown34[0x1c];
+    /* +0x50: "pos", a field of the soldier's parent type (SimpleAi2Ext:
+     * FUN_002370b0, FUN_00cbb0e0 at 0x238cce); FUN_00ac1020 measures the
+     * last entry of the history at +0x9b0 from it, or it from itself when
+     * the history is empty (`lea rax, [rbx+0x50]`) */
+    Float4A pos;
+    u8 unknown60[0x60];
+    Skeleton0148a5e0 skeleton;    /* +0xc0 */
+    u8 unknownc8[0x278];          /* not traced */
+    Motion0043c0c0 *motion340;    /* +0x340 */
+    Part0043c0c0_348 *unknown348; /* +0x348 */
+    /* +0x350: "SoldierTargetInfoManager" (the soldier type's field record at
+     * 0x494977's registration) */
+    TargetInfo0043c0c0 *targetInfo;
+    u8 unknown358[0x28];
     State00acd950 *unknown380; /* +0x380 */
     u8 unknown388[0x78];
     Array05943280<u32> codes; /* +0x400 */
     u8 unknown418[0x18];
     const void *unknown430; /* +0x430; the object's type is not traced */
+    u8 unknown438[0x53];
+    bool unknown48b; /* +0x48b */
+    u8 unknown48c[0x3];
+    bool unknown48f; /* +0x48f */
+    u8 unknown490[0x90];
+    float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
+    u8 unknown524[0x18];
+    int unknown53c; /* +0x53c */
+    u8 unknown540[0x470];
+    Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
 };
+
+static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
+                  offsetof(Component0043c0c0, skeleton) == 0xc0 &&
+                  offsetof(Component0043c0c0, targetInfo) == 0x350 &&
+                  offsetof(Component0043c0c0, codes) == 0x400 &&
+                  offsetof(Component0043c0c0, time520) == 0x520 &&
+                  offsetof(Component0043c0c0, history) == 0x9b0,
+              "Component0043c0c0");
 
 void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
 

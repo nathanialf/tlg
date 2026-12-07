@@ -21,7 +21,7 @@ struct Record0046bd20 { /* derived name */
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * FUN_0046bd20 reads it */
 struct Component0046bd20 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x2dc];
+    u8 unknown34[0x334];
     int kind368; /* +0x368 */
     u8 unknown36c[0x4];
     Part0046bd20 *part370; /* +0x370 */

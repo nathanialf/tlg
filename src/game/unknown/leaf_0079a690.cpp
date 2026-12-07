@@ -12,7 +12,7 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the part's type */
  * D_5946a58 points to, as far as slot 17 reads it: a rate at +0x134 */
 struct Part0079a690 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0xa8];
+    u8 unknown34[0x100];
     float rate134; /* +0x134 */
 };
 

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_simd.h"
+#include "tlg_game_request00912740.h"
 
 /* derived names: the request FUN_00912740 works on, told apart by its kind
  * (`mov eax, [rdx + 8]; dec eax; cmp eax, 0xc` at 0x912788), and the
@@ -12,16 +13,6 @@
  * (config/vtables.derived.base.txt), whose two slots are the shared empty
  * destructor and the shared deleting one, so the destructors are inline and
  * empty and this file emits the vtable. */
-class Request00912740 /* derived name */
-{
-  public:
-    explicit Request00912740(int kind) : kind(kind) {}
-
-    virtual ~Request00912740() {}
-
-    int kind; /* +0x8 */
-};
-
 struct Block016d6528 /* derived name */
 {
     Vec4 unknown0;  /* +0x0 */
@@ -67,15 +58,12 @@ struct Object011b66e0 /* derived name */
     Block016d6528 block; /* +0x90 */
 };
 
-struct Target00912740; /* derived name */
-
 /* FUN_014665e0 reads three floats and an int of its second argument, three
  * floats of its third and fourth, and five floats handed over in registers
  * (the first four put together into one vector at 0x1466605) */
 void FUN_014665e0(Object011b66e0 *self, const void *unknown1, const float *unknown2,
                   const float *unknown3, float x, float y, float z, float w,
-                  float unknown8);                                   /* derived name */
-void FUN_00912740(Target00912740 *target, Request00912740 *request); /* derived name */
+                  float unknown8); /* derived name */
 
 /* derived names: FUN_014665e0 on the object with the arguments after the
  * target, then a request of kind 8 filled from the object and handed to
@@ -84,7 +72,7 @@ void FUN_00912740(Target00912740 *target, Request00912740 *request); /* derived 
 // base's order, but the build holds the word of +0x3c in r9d and the next four in ecx, edx,
 // esi, edi where the base holds the first four in ecx, edx, esi, edi and the word of +0x54 in
 // r9d (the same IR order of loads and stores as the schedule; the allocation order differs).
-void FUN_011b66e0(Object011b66e0 *self, Target00912740 *target, const void *unknown1,
+void FUN_011b66e0(Object011b66e0 *self, Mesh00912740 *target, const void *unknown1,
                   const float *unknown2, const float *unknown3, float x, float y, float z, float w,
                   float unknown8) /* derived name */
 {

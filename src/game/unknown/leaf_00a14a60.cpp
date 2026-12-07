@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_attachingprojectileext.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -35,8 +36,10 @@ int FUN_00a14a60(lua_State *state) /* derived name */
             }
             if (component) {
                 const bool on = toBoolean(state, 2);
-                const unsigned flags = component->flags34;
-                component->flags34 = on ? flags | 0x10 : flags & ~0x10u;
+                AttachingProjectileExt *attachment =
+                    static_cast<AttachingProjectileExt *>(component);
+                const unsigned flags = attachment->flags34;
+                attachment->flags34 = on ? flags | 0x10 : flags & ~0x10u;
             }
         }
     }

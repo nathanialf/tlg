@@ -9,23 +9,7 @@
 #include "tlg_game_object00b32f80.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
-
-class Object016b0b80;
-
-/* derived names: the record at +0x18 of the game record at 0x57c9390 (this
- * file's view of it), whose array at +0x98 lists the objects of
- * Object016b0b80's class; the destructor takes its own out */
-struct Objects057c9390 { /* derived name */
-    u8 unknown0[0x98];
-    Array05943280<Object016b0b80 *> objects98; /* +0x98 */
-};
-
-struct Game057c9390_18 { /* derived name */
-    u8 unknown0[0x18];
-    Objects057c9390 *unknown18; /* +0x18 */
-};
-
-extern Game057c9390_18 *D_57c9390;
+#include "tlg_game_objects057c9390.h"
 
 /* derived names: the class whose vtable is at 0x16b0b80
  * (config/vtables.derived.base.txt, stored by FUN_00908970 FUN_00908b80),

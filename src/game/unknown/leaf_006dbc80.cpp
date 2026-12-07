@@ -9,7 +9,7 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
  * +0x5af0 and +0x5b68) */
 struct Character006dbc80 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x5a0c];
+    u8 unknown34[0x5a64];
     Record006df470 unknown5a98; /* +0x5a98 */
     u8 unknown5ab0[0x40];
     Record006df5e0 unknown5af0; /* +0x5af0 */

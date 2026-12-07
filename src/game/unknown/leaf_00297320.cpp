@@ -57,8 +57,7 @@ void FUN_00297590(Object016a7a50 *sensor, Object016b9108 *target)
         return;
     const unsigned excludes = sensor->names5a8.size();
     const unsigned exclusives = sensor->names5c0.size();
-    Component00503fb0 *component =
-        FUN_002a45c0(static_cast<Object016b85e0 *>(target), &D_57cae24, 1);
+    GameObjectExt *component = FUN_002a45c0(static_cast<Object016b85e0 *>(target), &D_57cae24, 1);
     if (!component)
         return;
     bool add;

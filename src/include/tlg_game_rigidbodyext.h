@@ -1,0 +1,44 @@
+/* src/include/tlg_game_rigidbodyext.h: the component classes whose types
+ * register as "PhysicsExt", "VolumeExt" and "RigidBodyExt" (game region;
+ * docs/TARGETS.md). The class and field names in quotes are the
+ * registrations' strings; every other name here is derived. */
+#ifndef TLG_GAME_RIGIDBODYEXT_H
+#define TLG_GAME_RIGIDBODYEXT_H
+
+#include <stddef.h>
+
+#include "tlg_game_node.h"
+
+/* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
+ * "PhysicsExt", the parent "EntityExt", the size 0x60) with the field
+ * records "physicsType" at +0x50, "phase" +0x54 and "active" +0x58 */
+struct PhysicsExt : Component00503fb0 {
+    u8 unknown34[0x28];
+};
+
+/* FUN_00cebf60 registers it (FUN_00cbb0e0 at 0xced3c4: the name
+ * "VolumeExt", the parent "PhysicsExt", the size 0xb0) with the field
+ * records "selfFilter" at +0x5c, "targetFilter" +0x60, "nonContactGroup"
+ * +0x64, "PhysicsShape" +0x68, "centerOfMass" +0x80, "invInertiaTensor"
+ * +0x90, "volumeFlags" +0xa0, "impulseFlags" +0xa4 and "userFlags" +0xa8 */
+struct VolumeExt : PhysicsExt {
+    u8 unknown5c[0x8];
+    /* +0x64: "nonContactGroup"; bit 28 is set by FUN_00abb6d0 and cleared
+     * by FUN_00abbbe0, each time with flag 4 of `flags` at +0x20 (`and ecx,
+     * 0xefffffff; cmp edx, ecx; je` at 0xabbc7a) */
+    unsigned flags64;
+    u8 unknown68[0x44];
+};
+
+/* the class of the type D_5946a58 points to: FUN_00cf2ea0 registers it
+ * (FUN_00cbb0e0 at 0xcf52ff: the name "RigidBodyExt", the parent
+ * "VolumeExt", the size 0x160), its own field records from +0xac */
+struct RigidBodyExt : VolumeExt {
+    u8 unknownac[0xb4];
+};
+
+static_assert(sizeof(PhysicsExt) == 0x60 && offsetof(VolumeExt, flags64) == 0x64 &&
+                  sizeof(VolumeExt) == 0xb0 && sizeof(RigidBodyExt) == 0x160,
+              "RigidBodyExt");
+
+#endif

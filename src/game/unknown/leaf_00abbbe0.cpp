@@ -4,13 +4,14 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rigidbodyext.h"
 
 extern const Type00503fb0 *D_5946a58; /* derived name */
 extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
 
 /* bit 28 of the component's word at +0x64 cleared where it is set, flag 4
  * of its flags with it (`and ecx, 0xefffffff; cmp edx, ecx; je`) */
-static inline void unflag(Component00503fb0 *component) /* derived name */
+static inline void unflag(RigidBodyExt *component) /* derived name */
 {
     const unsigned flags = component->flags64 & ~0x10000000u;
     if (component->flags64 != flags) {
@@ -30,7 +31,7 @@ static inline void unflag(Component00503fb0 *component) /* derived name */
 // it to r14 around the growth. Next: what orders the found node's value before the object's
 void FUN_00abbbe0(Object016b85e0 *node, State003f4010 *holder)
 {
-    Component00503fb0 *component = node->component(D_5946a58);
+    RigidBodyExt *component = static_cast<RigidBodyExt *>(node->component(D_5946a58));
     if (!component || !holder->marked)
         return;
     unflag(component);
@@ -40,7 +41,7 @@ void FUN_00abbbe0(Object016b85e0 *node, State003f4010 *holder)
         nodes.push(findNamed<Object016b85e0>(holder->names.at(i), D_5939080));
     for (unsigned i = 0; i < nodes.size(); ++i) {
         if (Object016b85e0 *other = nodes.at(i)) {
-            if (Component00503fb0 *found = other->component(D_5946a58))
+            if (RigidBodyExt *found = static_cast<RigidBodyExt *>(other->component(D_5946a58)))
                 unflag(found);
         }
     }

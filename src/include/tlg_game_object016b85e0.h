@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_OBJECT016B85E0_H
 #define TLG_GAME_OBJECT016B85E0_H
 
+#include <stddef.h>
+
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -206,16 +208,29 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     Float4A unknown120; /* +0x120 */
     u8 unknown130[0x10];
     Float4A unknown140; /* +0x140 */
-    u8 unknown150[0xc0];
+    u8 unknown150[0x20];
+    /* +0x170 and +0x180: the bounds in the world; its type registers as
+     * "Entity" (FUN_00c52960, FUN_00cbb0e0 at 0xc54e20) with the field
+     * records "worldMin" and "worldMax" there (FUN_00906400 grows a box by
+     * them) */
+    Float4A worldMin;
+    Float4A worldMax;
+    u8 unknown190[0x80];
     Name name210; /* +0x210: empty from the constructor */
     u8 unknown214[0x4];
-    int index; /* +0x218: the node's place in its parent's children, -1 from the constructor */
-    u8 unknown21c[0x10];
+    int index;      /* +0x218: the node's place in its parent's children, -1 from the constructor */
+    int unknown21c; /* +0x21c: a node whose int here is 0 is passed over by FUN_00906400 */
+    u8 unknown220[0xc];
     /* +0x22c: a second reader count, taken by slot 3 (FUN_01331c10) and
      * dropped by slot 4 (an atomic decrement) */
     ReadLock01331c10 readers22c;
     u8 unknown230[0x8];
 };
+
+static_assert(offsetof(Object016b85e0, worldMin) == 0x170 &&
+                  offsetof(Object016b85e0, unknown21c) == 0x21c &&
+                  offsetof(Object016b85e0, readers22c) == 0x22c,
+              "Object016b85e0");
 
 /* derived name: the node's next child whose type is `type` or derives from
  * it, from the cursor's index on, null at the end; the cursor, when one is

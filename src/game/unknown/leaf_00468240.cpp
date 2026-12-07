@@ -40,7 +40,7 @@ struct Record00468240 { /* derived name */
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * this function reads it: the record at +0x390 */
 struct Component00468240 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x304];
+    u8 unknown34[0x35c];
     Record00468240 *unknown390; /* +0x390 */
 };
 

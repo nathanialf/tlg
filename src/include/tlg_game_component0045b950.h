@@ -13,7 +13,7 @@
  * such component of a node): the skeleton of a model at +0xc0 (the model
  * read at +0xc0 as by leaf_0045e2c0.cpp's object) */
 struct Component0045b950 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0xc0 - sizeof(Component00503fb0)];
+    u8 unknown34[0x88];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
 };
 

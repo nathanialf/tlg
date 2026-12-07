@@ -72,7 +72,7 @@ void FUN_00accd20(Object00accd20 *self) /* derived name */
         return;
     if (self->unknown4d) {
         if (Object016b85e0 *owner = (*self->unknown8)->unknown28) {
-            if (Component00503fb0 *record = FUN_002a45c0(owner, &D_57d6d38, 1))
+            if (GameObjectExt *record = FUN_002a45c0(owner, &D_57d6d38, 1))
                 FUN_004a6bf0(D_57d6d4c, record->name58, D_57d6b70);
         }
         self->unknown4d = false;

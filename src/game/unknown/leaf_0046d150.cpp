@@ -43,7 +43,7 @@ static inline const Name &subtypeOf(const Soldier0046d150 *soldier)
 {
     if (soldier->subtype.index != 0)
         return soldier->subtype;
-    const Component00503fb0 *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
+    const GameObjectExt *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
     return record ? record->name58 : D_57d4f60;
 }
 

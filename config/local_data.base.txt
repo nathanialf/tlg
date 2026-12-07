@@ -27,3 +27,6 @@ sndxTraceMasks folded src/game/sndx/leaf_00ef9ba0.cpp
 # tools/game_module.py refuses the module unless its units only load and store it, and gives
 # its stand-in a writer storing its argument until a file defines it.
 D_5835fb0 untaken
+D_5938c40 untaken
+D_5a8e010 untaken
+D_5ace488 untaken

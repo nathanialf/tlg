@@ -9,7 +9,7 @@ void FUN_00d4d100(Array05943280<Component00503fb0 *> *found,
 /* derived names: a component of the type at 0x5948f08 (the ones
  * FUN_00d4d100 collects): a value at +0x19c */
 struct Target00d41770 : public Component00503fb0 { /* derived name */
-    u8 unknown8c[0x110];
+    u8 unknown34[0x168];
     int unknown19c; /* +0x19c */
 };
 

@@ -5,6 +5,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object003319f0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* derived names throughout: FUN_00abb6d0, called by slot 7 of the classes
  * at 0x16a9518 and 0x16a9638 (0x3f1ae5, 0x3f588f) with an owner, a node and
@@ -24,7 +25,7 @@ void FUN_0075f7e0(Object016b85e0 *node, const Array01343a80<Name> &names,
 
 /* bit 28 of the component's word at +0x64 set where it is not, bit 2 of
  * its flags with it (`or ecx, 0x10000000; cmp edx, ecx; je`) */
-static inline void flag(Component00503fb0 *component) /* derived name */
+static inline void flag(RigidBodyExt *component) /* derived name */
 {
     const unsigned flags = component->flags64 | 0x10000000;
     if (component->flags64 != flags) {
@@ -42,7 +43,7 @@ static inline void flag(Component00503fb0 *component) /* derived name */
 // own body is the next lead.
 void FUN_00abb6d0(Object003319f0 *owner, Object016b85e0 *node, State003f4010 *holder)
 {
-    Component00503fb0 *component = node->component(D_5946a58);
+    RigidBodyExt *component = static_cast<RigidBodyExt *>(node->component(D_5946a58));
     if (!component)
         return;
     holder->marked = 1;
@@ -56,7 +57,7 @@ void FUN_00abb6d0(Object003319f0 *owner, Object016b85e0 *node, State003f4010 *ho
 
     holder->names.removeAll();
     for (unsigned i = 0; i < found.size(); ++i) {
-        if (Component00503fb0 *other = found.at(i)->component(D_5946a58)) {
+        if (RigidBodyExt *other = static_cast<RigidBodyExt *>(found.at(i)->component(D_5946a58))) {
             holder->names.add(found.at(i)->name);
             flag(other);
         }

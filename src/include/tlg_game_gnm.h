@@ -227,6 +227,14 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
 
     void setAddresses(void *baseAddr, void *cmaskAddr, void *fmaskAddr); /* derived name */
 
+    /* the first and last slice of the view (bits 0 to 10 and 13 to 23 of
+     * the view word; FUN_0131f630's `and eax, 0xff001800` for 0 and 0) */
+    void setArrayView(u32 baseArraySliceIndex, u32 lastArraySliceIndex)
+    {
+        view = (view & 0xff001800) | (baseArraySliceIndex & 0x7ff) |
+               (lastArraySliceIndex & 0x7ff) << 13;
+    }
+
     /* derived names: the data format of the format word, FUN_012fbf10's */
     int dataFormat() const
     {
@@ -355,7 +363,11 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
     u8 unknown20[0x4];
     u32 fmaskAddress256; /* +0x24 */
     u32 fmaskSlice;      /* +0x28: the fmask's slice tile count in bits 0 to 21 */
-    u8 unknown2c[0x10];
+    /* +0x2c, +0x30: the clear color's two words (the registers after the
+     * fmask slice; FUN_0131f630 sets both) */
+    u32 clearWord0;
+    u32 clearWord1;
+    u8 unknown34[0x8];
     /* +0x3c: the word FUN_012fb8d0 writes in a nop packet after the fourteen
      * registers */
     u32 word3c;

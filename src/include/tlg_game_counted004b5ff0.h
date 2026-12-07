@@ -5,6 +5,7 @@
 #define TLG_GAME_COUNTED004B5FF0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object05945a38.h"
 
@@ -17,8 +18,8 @@ struct Source004b5760 : Object016b9108 { /* derived name */
     virtual bool slot5();                /* derived name; not traced */
 
     u8 unknown24[0x4];
-    Object016b9108 *object28;       /* +0x28 */
-    Component00503fb0 *component30; /* +0x30 */
+    Object016b9108 *object28;   /* +0x28 */
+    GameObjectExt *component30; /* +0x30 */
     u8 unknown38[0x4];
     bool flag3c; /* +0x3c */
 };

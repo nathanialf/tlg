@@ -7,7 +7,7 @@ extern const Type00503fb0
 
 /* derived names: the mover's mark at +0xf0, as this function reads it */
 struct Mover00b0ac30 : Component00503fb0 { /* derived name */
-    u8 unknown8c[0x64];
+    u8 unknown34[0xbc];
     Mark00b0a9f0 unknownf0; /* +0xf0 */
 };
 

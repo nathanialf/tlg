@@ -36,7 +36,7 @@ struct Component00228980 : Component00503fb0 { /* derived name */
     virtual void slot17();                     /* derived name; not traced */
     virtual void slot18(float time);           /* derived name */
 
-    u8 unknown8c[0x7c];
+    u8 unknown34[0xd4];
     Part00228980_108 *part108; /* +0x108 */
 };
 

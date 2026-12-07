@@ -15,8 +15,8 @@ void JsDeviceContext::SetSamplers(u32 StartSlot, u32 NumSamplers, JsSamplerState
     ANZU_ASSERT(JS_DEVICE_CONTEXT_INLINE_H, 482, ppSamplers != nullptr);
     for (u32 i = 0; i < NumSamplers; ++i) {
         u32 slot = StartSlot + i;
-        if (m_samplers[slot] != ppSamplers[i]) {
-            m_samplers[slot] = ppSamplers[i];
+        if (m_samplers[JS_SHADER_STAGE_CS][slot] != ppSamplers[i]) {
+            m_samplers[JS_SHADER_STAGE_CS][slot] = ppSamplers[i];
             m_dirtySamplers |= 1 << slot;
         }
     }

@@ -38,7 +38,7 @@ void FUN_004215c0(const Holder004215c0 *holder, const Name &name) /* derived nam
     Object016b85e0 *owner = 0;
     for (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080); node;
          node = node->parent) {
-        if (Component00503fb0 *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
+        if (GameObjectExt *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
             owner = record->node;
             break;
         }

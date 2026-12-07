@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_renderable008f3650.h"
 
 /* derived names: FUN_00905ee0 and FUN_009060e0 (called by FUN_00903c90
  * at 0x904179 and 0x90447b, each with an empty array on its frame)
@@ -48,4 +49,51 @@ void FUN_009060e0(Array05943280<Component00503fb0 *> *found,
         Ref00503fb0<Object016b85e0> held(*child);
         FUN_009060e0(found, held.get());
     }
+}
+
+/* derived names: FUN_00906400 (called by FUN_00904bb0 and by itself) grows
+ * a box, depth first from a node, by the world bounds of every node that
+ * shows: the node's renderables (the components of D_5948180's type) are
+ * scanned under its reader count, and each one that is not of the type
+ * D_59385b8 points to, whose flags at +0x38 have neither bit 0 nor bit 8
+ * set, and whose own node is there with its int at +0x21c set, takes the
+ * box's minimum and maximum to that node's "worldMin" and "worldMax"; then
+ * each child (its count read again after each call) */
+extern const Type00503fb0 *D_59385b8; /* derived name */
+
+struct Box00906400 { /* derived name */
+    Float4A min;     /* +0x0 */
+    Float4A max;     /* +0x10 */
+};
+
+void FUN_00906400(Object016b85e0 *node, Box00906400 *box) /* derived name */
+{
+    if (!node)
+        return;
+    unsigned next = 0;
+    for (Component00503fb0 *found = node->nextComponent(D_5948180, next); found;
+         found = node->nextComponent(D_5948180, next)) {
+        Renderable008f3650 *renderable = static_cast<Renderable008f3650 *>(found);
+        if (renderable->type == D_59385b8 || (renderable->flags38 & 0x101))
+            continue;
+        Object016b85e0 *shown = renderable->node;
+        if (!shown || !shown->unknown21c)
+            continue;
+        const Float4A &low = shown->worldMin;
+        const float minX = box->min.x < low.x ? box->min.x : low.x;
+        const float minY = box->min.y < low.y ? box->min.y : low.y;
+        const float minZ = box->min.z < low.z ? box->min.z : low.z;
+        box->min.x = minX;
+        box->min.y = minY;
+        box->min.z = minZ;
+        const Float4A &high = shown->worldMax;
+        const float maxX = box->max.x > high.x ? box->max.x : high.x;
+        const float maxY = box->max.y > high.y ? box->max.y : high.y;
+        const float maxZ = box->max.z > high.z ? box->max.z : high.z;
+        box->max.x = maxX;
+        box->max.y = maxY;
+        box->max.z = maxZ;
+    }
+    for (unsigned i = 0; i < node->childCount; ++i)
+        FUN_00906400(node->childAt(i), box);
 }

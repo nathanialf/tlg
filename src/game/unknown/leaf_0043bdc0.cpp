@@ -15,7 +15,7 @@ extern Type00503fb0 *D_5820840; /* derived name: the child's type */
  * FUN_0043bdc0 keeps at +0x49d */
 struct Component0043bdc0 : Component00503fb0 /* derived name */
 {
-    u8 unknown8c[0x34];
+    u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
     u8 unknownc8[0x3d5];
     bool unknown49d; /* +0x49d */
