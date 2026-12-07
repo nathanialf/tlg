@@ -4,9 +4,11 @@
 #define TLG_GAME_RECORD0134E060_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 
 /* derived names: the 0x40-byte element of the array at +0x80 below: an
  * array of values with no destructor and a name at +0x34; the rest not
@@ -20,22 +22,29 @@ struct Entry0134e060 /* derived name */
 };
 
 /* derived names: a record FUN_0037e960 and FUN_003806f0 destroy (the
- * member at +0x170 of Object016a8dd8, tlg_game_object016a8dd8.h): an array
- * of values with no destructor at +0x38, three counted references and the
- * array of entries above; the words before +0x38 not traced. 0x98 bytes.
- * Its destructor FUN_0134e060 is out of line (leaf_0134e060.cpp). */
+ * member at +0x170 of Object016a8dd8, tlg_game_object016a8dd8.h) and
+ * FUN_0037e6a0 and FUN_003806f0 build: an int, an array of 16-byte vectors
+ * with its lock, three counted references and an int (their stores made
+ * one 28-byte clear, two overlapping 16-byte stores at +0x60 and +0x6c,
+ * placed after the second array's fields) and the array of entries above
+ * with its lock; the words before +0x30 not traced. 0x98 bytes. Its
+ * constructor FUN_00385b30 empties the first array with room for 16
+ * vectors (leaf_00385b30.cpp); its destructor FUN_0134e060 is out of line
+ * (leaf_0134e060.cpp). */
 struct Record0134e060 /* derived name */
 {
+    Record0134e060();
     ~Record0134e060();
 
-    u8 unknown0[0x38];
-    Array05943280<u32> unknown38; /* +0x38 */
-    u8 unknown50[0x10];
-    Ref00503fb0<Object016b9108> held60; /* +0x60 */
-    Ref00503fb0<Object016b9108> held68; /* +0x68 */
-    Ref00503fb0<Object016b9108> held70; /* +0x70 */
-    u8 unknown78[0x8];
-    Array05943280<Entry0134e060> entries80; /* +0x80 */
+    u8 unknown0[0x30];                      /* not traced */
+    int unknown30;                          /* +0x30 */
+    Array01343a80<Float4A> vectors;         /* +0x38 */
+    u8 unknown50[0x10];                     /* not traced */
+    Ref00503fb0<Object016b9108> held60;     /* +0x60 */
+    Ref00503fb0<Object016b9108> held68;     /* +0x68 */
+    Ref00503fb0<Object016b9108> held70;     /* +0x70 */
+    int unknown78;                          /* +0x78 */
+    Array01343a80<Entry0134e060> entries80; /* +0x80 */
 };
 
 #endif

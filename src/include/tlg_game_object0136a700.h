@@ -45,10 +45,67 @@ struct Record01364660 { /* derived name */
     void reset(); /* derived name: FUN_01364660 (leaf_01364660.cpp) */
 };
 
+/* derived name: two floats set together (one 8-byte store of the pair) */
+struct Range01364830 { /* derived name */
+
+    Range01364830(float low, float high) : low(low), high(high) {}
+
+    float low;  /* +0x0 */
+    float high; /* +0x4 */
+};
+
 /* derived names: a record FUN_01360fd0, FUN_01364e80 and FUN_0136a700
- * reset by FUN_01364830 (not written; its fields not traced) */
-struct Record01364830 { /* derived name */
-    u8 unknown0[0x220];
+ * reset by FUN_01364830 (leaf_01364830.cpp); every field below is one that
+ * reset stores, typed from its store's width and constant */
+struct Record01364830 {    /* derived name */
+    void *unknown0;        /* +0x0 */
+    Range01364830 range8;  /* +0x8 */
+    Value004af700 point10; /* +0x10 */
+    Value004af700 point20; /* +0x20 */
+    Value004af700 point30; /* +0x30 */
+    u8 unknown40[0x20];
+    u8 cleared60[0x10];                       /* +0x60 */
+    AtomicRef0045c470<Object016b9108> held70; /* +0x70 */
+    AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
+    Pair01364660 pair80;                      /* +0x80 */
+    u8 unknown88[0x8];
+    u8 cleared90[0x20]; /* +0x90 */
+    int unknownB0;      /* +0xb0 */
+    int indexB4;        /* +0xb4 */
+    u8 unknownB8[0x38];
+    int indexF0;   /* +0xf0 */
+    int unknownF4; /* +0xf4 */
+    int unknownF8; /* +0xf8 */
+    u8 unknownFC[0x8];
+    int unknown104;   /* +0x104 */
+    void *unknown108; /* +0x108 */
+    u8 unknown110[0x4];
+    u8 cleared114[0x10]; /* +0x114 */
+    int unknown124;      /* +0x124 */
+    int index128;        /* +0x128 */
+    u8 unknown12c[0x4];
+    Value004af700 point130;                    /* +0x130 */
+    Value004af700 point140;                    /* +0x140 */
+    AtomicRef0045c470<Object016b9108> held150; /* +0x150 */
+    u8 unknown158[0x8];
+    u8 cleared160[0x20]; /* +0x160 */
+    int unknown180;      /* +0x180 */
+    int index184;        /* +0x184 */
+    u8 unknown188[0x38];
+    int index1c0;   /* +0x1c0 */
+    int unknown1c4; /* +0x1c4 */
+    int unknown1c8; /* +0x1c8 */
+    u8 unknown1cc[0x4];
+    u8 cleared1d0[0x10]; /* +0x1d0 */
+    int unknown1e0;      /* +0x1e0 */
+    float best1e4;       /* +0x1e4 */
+    u8 unknown1e8[0x4];
+    float unknown1ec; /* +0x1ec */
+    int unknown1f0;   /* +0x1f0 */
+    u8 unknown1f4[0x4];
+    u8 cleared1f8[0x10]; /* +0x1f8 */
+    u8 unknown208[0x4];
+    int unknown20c[4]; /* +0x20c */
 
     void reset(); /* derived name: FUN_01364830 */
 };

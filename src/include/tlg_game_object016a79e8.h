@@ -28,8 +28,9 @@ class Object016a79e8 : public Object016c7cb8 /* derived name */
      * has no address for the layout) */
     void slot6(void *argument);
     void slot7(void *argument, Object016b9108 *item); /* FUN_00296a80, not written */
-    void slot8(Object003319f0 *object, void *argument,
-               Object016a7ea8 *volume); /* FUN_00296460, not written */
+    /* slot 8, FUN_00296460 (leaf_002962e0.cpp): an override of
+     * Object016c7cb8's pure slot 8, so virtual without the word */
+    void slot8(Object003319f0 *object, void *argument, Object016a7ea8 *volume);
     void slot9(Object003319f0 *object, void *argument, Object016a7ea8 *volume);
     /* slot 10, FUN_00296790 (leaf_00296790.cpp): called by slot 6 while
      * the int at +0x6c is set */

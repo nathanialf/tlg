@@ -15,6 +15,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_simd.h"
 #include "tlg_game_object0136b4f0.h"
+#include "tlg_game_record0136a480.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds
@@ -331,13 +332,22 @@ struct Body0077bac0 { /* derived name */
     Float4A unknown13f0;
     u8 unknown1400[0x40];
     Vector0077bac0 unknown1440; /* +0x1440: taken off the pose's position by FUN_00799350 */
-    u8 unknown144c[0x6c0];
+    u8 unknown144c[0x8c];
+    int unknown14d8; /* +0x14d8: while it is zero slot 20 queues nothing (FUN_00774950) */
+    u8 unknown14dc[0x2c];
+    /* +0x1508: a node whose parent's mover takes slot 20's requests, its
+     * point at +0x120 their base (FUN_00774950) */
+    Object016b85e0 *node1508;
+    u8 unknown1510[0x5fc];
     int unknown1b0c; /* +0x1b0c: copied to +0x3c of the object by FUN_007950a0 */
     u8 unknown1b10[0x108];
     /* +0x1c18: 39, 40 or 41 choose where Object016accb0's slot 7 takes the
      * rotation from (FUN_007701b0) */
     int unknown1c18;
-    u8 unknown1c1c[0x3364];
+    u8 unknown1c1c[0x774];
+    Vector0077bac0
+        unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
+    u8 unknown239c[0x2be4];
     Part00799560 part4f80;     /* +0x4f80 */
     TrackerC00799560 trackerC; /* +0x4fe0 */
     u8 unknown5050[0x10];
@@ -461,9 +471,11 @@ struct Object0136b6f0 { /* derived name */
     u8 unknown7c[0x4];
     int unknown80; /* +0x80: 0 from the reset */
     u8 unknown84[0xc];
-    Float4A unknown90;           /* +0x90: VECTOR_W from the reset */
-    Float4A unknowna0;           /* +0xa0: VECTOR_W from the reset */
-    Array05943280<Vec4> arrayb0; /* +0xb0: emptied, its block released, by the reset */
+    Float4A unknown90; /* +0x90: VECTOR_W from the reset */
+    Float4A unknowna0; /* +0xa0: VECTOR_W from the reset */
+    /* +0xb0: the requests slot 20 queues (FUN_00774950); emptied, its
+     * block released, by the reset */
+    Array05943280<Record0136a480> arrayb0;
     int unknownc8; /* +0xc8: cleared by Object016ad480's slot 6 (FUN_00785d40) and the reset */
     u8 unknowncc[0x4];
     Float4A unknownd0; /* +0xd0: VECTOR_W from the reset */
@@ -508,15 +520,19 @@ class Object00774560 : public Object016b9108 /* derived name */
     virtual void slot17(Context0079c700 *context); /* derived name; FUN_00774920, not traced */
     virtual void slot18();                         /* derived name; FUN_00774930, not traced */
     virtual void slot19(Pose0077bac0 *pose);       /* derived name; FUN_00774940, empty */
-    /* FUN_00774950, not written: given a rotation, the third argument of
-     * slot 21, an offset and two ints (slot 21 passes 1 and its own) */
-    virtual int slot20(const Float4A &rotation, void *target, const Float4A &offset, int unknown,
-                       int flag); /* derived name */
+    /* FUN_00774950 (func_00775420.cpp): a request of a rotation, the
+     * node's point at +0x120 moved by `point`, an offset and two ints
+     * (slot 21 passes 1 and its own) queued at +0xb0 of the object at +0x70
+     * for the mover of the body's node's parent, the offset added up in the
+     * body at +0x2390; 1 when queued */
+    virtual int slot20(const Float4A &rotation, const Vector0077bac0 &point, const Float4A &offset,
+                       int unknown, int flag); /* derived name */
     /* FUN_00774b50 (func_00775420.cpp): slot 20 with this file's VECTOR_W
      * and an offset up by the source's lift (+0x94, when below zero, and
      * +0x104) times the body's scale at +0xd0, slot 20's answer returned
      * (rax kept over the stack check) */
-    virtual int slot21(const Source00774b50 *source, void *target, int flag); /* derived name */
+    virtual int slot21(const Source00774b50 *source, const Vector0077bac0 &point,
+                       int flag); /* derived name */
     /* FUN_000058a0 returns 1; tested `test eax, eax` before slot 14's work
      * (FUN_00777b10) */
     virtual int slot22(); /* derived name */
@@ -568,7 +584,10 @@ class Object00774560 : public Object016b9108 /* derived name */
      * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */
     int unknown3c;
     int unknown40;
-    u8 unknown44[0x20]; /* +0x44: zero from the constructor */
+    /* +0x44: zero from the constructor; 1 when slot 20 queued a request
+     * (FUN_00774950; FUN_00762d20 sets and clears it) */
+    int requested;
+    u8 unknown48[0x1c]; /* +0x48: zero from the constructor */
     u8 unknown64[0x4];
     Body0077bac0 *unknown68;   /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */

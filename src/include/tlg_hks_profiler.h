@@ -44,12 +44,35 @@ inline u64 swapBytes(u64 v) /* derived name */
     return SWAP32(v >> 32) | (u64(SWAP32(u32(v))) << 32);
 }
 
-/* derived names: an output buffer of 0x3fe00 bytes: its bytes at +0xc10,
+/* derived names: the connection a full buffer is sent on (FUN_00dca5c0):
+ * its state at +0x10, 4 when it is open, and slot 3 sending the bytes */
+class Connection00dca5c0 /* derived name */
+{
+  public:
+    virtual void slot0();                        /* derived name; not traced */
+    virtual void slot1();                        /* derived name; not traced */
+    virtual void slot2();                        /* derived name; not traced */
+    virtual void send(u64 size, const u8 *data); /* derived name: slot 3 */
+
+    u8 unknown8[0x8];
+    int state; /* +0x10 */
+};
+
+/* derived names: what a buffer belongs to, its connection at +0x570 */
+struct Owner00dca5c0 { /* derived name */
+    u8 unknown0[0x570];
+    Connection00dca5c0 *connection; /* +0x570 */
+};
+
+/* derived names: an output buffer of 0x3fe00 bytes: what it belongs to at
+ * +0x8, its bytes at +0xc10 (a header of 0x18 bytes first, FUN_00dca5c0),
  * the count written at +0xc20 and at +0xc28 a flag set once a write would
  * pass the end (each write still made); values are written big-endian,
  * their bytes swapped after the test */
 struct Buffer00dcaee0 { /* derived name */
-    u8 unknown0[0xc10];
+    u8 unknown0[0x8];
+    Owner00dca5c0 *owner; /* +0x8 */
+    u8 unknown10[0xc00];
     u8 *data; /* +0xc10 */
     u8 unknownc18[0x8];
     u64 size; /* +0xc20 */
@@ -72,15 +95,17 @@ struct Buffer00dcaee0 { /* derived name */
 struct Writer00dcaee0 { /* derived name */
     u8 unknown0[0x8];
     lua_State *state; /* +0x8 */
-    u8 unknown10[0x8];
-    u64 time; /* +0x18 */
-    u8 unknown20[0x8];
+    lua_State
+        *mainState;   /* +0x10, the state a flush is timed on without one given (FUN_00dca5c0) */
+    u64 time;         /* +0x18 */
+    int flushedCount; /* +0x20, counts[0x28] as it was at the last flush (FUN_00dca5c0) */
+    u8 unknown24[0x4];
     Buffer00dcaee0 *buffer; /* +0x28 */
     int counts[0x32]; /* +0x30: indexed by the tag, zero-extended (`mov eax, r14d` at 0x13bcd33) */
 };
 
 void FUN_013bcc20(Writer00dcaee0 *writer, unsigned tag); /* derived name */
-void FUN_00dca5c0(Writer00dcaee0 *writer, int unknown);  /* derived name */
+void FUN_00dca5c0(Writer00dcaee0 *writer, lua_State *s); /* derived name */
 
 /* derived name: a record of tag 6 with the state (its address,
  * big-endian) when the writer's last records were another state's; the

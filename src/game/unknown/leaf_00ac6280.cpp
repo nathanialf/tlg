@@ -1,0 +1,140 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_object016b3730.h"
+
+/* derived names: what the object at 0x57c9390 holds at +0x38, +0x900 and
+ * +0x50 (leaf_00ad1c10.cpp's chain): two objects at +0x18 and +0x20, each
+ * with the object the mode's start posts to at +0x28 */
+struct Target00ac6280 { /* derived name */
+    u8 unknown0[0x28];
+    Object016b9108 *object28; /* +0x28 */
+};
+
+struct Member057c9390_38_900_50_ac6280 { /* derived name */
+    u8 unknown0[0x18];
+    Target00ac6280 *unknown18; /* +0x18 */
+    Target00ac6280 *unknown20; /* +0x20 */
+};
+
+struct Member057c9390_38_900_ac6280 { /* derived name */
+    u8 unknown0[0x50];
+    Member057c9390_38_900_50_ac6280 *unknown50; /* +0x50 */
+};
+
+struct Member057c9390_38_ac6280 { /* derived name */
+    u8 unknown0[0x900];
+    Member057c9390_38_900_ac6280 *unknown900; /* +0x900 */
+};
+
+struct Object057c9390_ac6280 { /* derived name */
+    u8 unknown0[0x38];
+    Member057c9390_38_ac6280 *unknown38; /* +0x38 */
+};
+
+extern Object057c9390_ac6280 *D_57c9390;
+
+/* derived names: the component of the type at 0x581b040 (Object016ae478,
+ * tlg_game_object016ae478.h) as func_0088b4e0.cpp reads it: the object its
+ * reference at +0x60 holds, three floats of which the mode's start sets */
+struct Held0581b040_60 { /* derived name */
+    u8 unknown0[0xbc];
+    float unknownbc; /* +0xbc */
+    u8 unknownc0[0x4];
+    float unknownc4; /* +0xc4 */
+    float unknownc8; /* +0xc8 */
+};
+
+struct Component0581b040 { /* derived name */
+    u8 unknown0[0x60];
+    Held0581b040_60 *held60; /* +0x60 */
+};
+
+extern const Type00503fb0 *D_581b040;   /* derived name: the component's type */
+extern const Name D_57d6c4c;            /* derived name */
+extern const Name D_57d6b8c;            /* derived name */
+extern const Entry0582ba10 D_582ba10[]; /* derived name */
+
+Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier);                    /* derived name */
+void FUN_0045bc50(Component0043c0c0 *soldier);                               /* derived name */
+void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
+void FUN_0048af30(Object016b9108 *object, bool on, int unknown);             /* derived name */
+void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
+void FUN_00ad7ec0(const Object016b9108 *from, const Object016b9108 *to,
+                  int value); /* derived name */
+
+/* derived names: slot 5 of the mode at 0x16b3730, its start: the soldier's
+ * position and direction kept, the mode's fields reset, the soldier's
+ * order (+0x390) named in a message, the node's camera component settled,
+ * the node switched on or off by the order's flag at +0x34, the mode's
+ * entry looked up by the order's key (or its kind's) unless the two flags
+ * differ, and the two targets of the world told of the soldier */
+// NONMATCHING: 80 of 188, 684 bytes for 739 (with func_00503fb0.cpp): the base keeps the two
+// flags' difference in r13b and spills the order (`mov [rbp-0x30], r12`) where this build keeps
+// the order and spills the difference; the base then runs the node's switch-on call and
+// FUN_0048fc20 twice, once per side of the difference, the flag at +0x34 tested in each (`test al,
+// al; je; xor esi, esi`), where this build has one copy and `sete`: the two calls written in both
+// arms are hoisted back to one by SimplifyCFG (compiled, round 1383C)
+void FUN_00ac6280(Mode016b3730 *self) /* derived name */
+{
+    Soldier016b3730 *soldier = self->soldier();
+    Component0043c0c0 *component = static_cast<Component0043c0c0 *>(self->owner->owner);
+    soldier->part348->set(soldier->pos, soldier->unknown520);
+    soldier->unknown260 = soldier->pos;
+    soldier->unknown270 = soldier->dirXZ;
+    self->unknown24 = 0;
+    self->unknown20 = -1.0f;
+    self->entry = 0;
+    self->unknown28 = false;
+    if (FUN_0045bad0(component))
+        FUN_0045bc50(component);
+    Order016b3730 *order = soldier->order;
+    if (!order)
+        return;
+    FUN_004a6bf0(D_57d6c4c, D_57d6b8c, soldier->node->name);
+    const bool differ = (order->unknown2e != 0) != (soldier->unknown9dc != 0);
+    if (Object016b85e0 *node = FUN_0045bad0(component)) {
+        Component0581b040 *camera =
+            reinterpret_cast<Component0581b040 *>(node->component(D_581b040));
+        if (camera) {
+            if (Held0581b040_60 *held = camera->held60) {
+                held->unknownbc = 0.001f;
+                held->unknownc4 = 0.0f;
+                held->unknownc8 = 0.0f;
+            }
+        }
+    }
+    FUN_0048af30(soldier->node, !order->unknown34, 0);
+    FUN_0048fc20(self->soldier()->node);
+    if (!differ) {
+        int key = order->key;
+        if (key < 0) {
+            if (!self->soldier()->unknown358)
+                key = -1;
+            else if (order->kind == 10)
+                key = 100;
+            else if (order->kind == 9)
+                key = 101;
+        }
+        if (key >= 0) {
+            for (const Entry0582ba10 *entry = D_582ba10; entry->key != -1; ++entry) {
+                if (entry->key == key) {
+                    self->entry = entry;
+                    break;
+                }
+            }
+        }
+    }
+    if (self->entry)
+        self->unknown24 = self->entry->value;
+    soldier->unknown48c = true;
+    if (order->unknown32) {
+        Target00ac6280 *target = D_57c9390->unknown38->unknown900->unknown50->unknown18;
+        if (target && target->object28)
+            FUN_00ad7ec0(soldier->unknownd68, target->object28, 4);
+    }
+    if (order->unknown33) {
+        Target00ac6280 *target = D_57c9390->unknown38->unknown900->unknown50->unknown20;
+        if (target && target->object28)
+            FUN_00ad7ec0(soldier->unknownd68, target->object28, 4);
+    }
+}

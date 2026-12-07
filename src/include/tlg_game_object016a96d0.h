@@ -8,7 +8,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_names0134f760.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object01343880.h"
+#include "tlg_game_object016a9838.h"
 #include "tlg_game_object016b2930.h"
+#include "tlg_math.h"
 
 /* derived names: an item of FUN_00402f30's list, its kind at +0x28 */
 struct Item00402f30 {
@@ -35,6 +38,45 @@ struct Source00402f30 {
     List00402f30 *list; /* +0x10 */
 };
 
+/* derived names: the object at +0x578 of Object016a96d0 (made of the type
+ * at 0x57d4298); slot 9 sets the three fields */
+class Value016a96d0_578 : public Object016b9108 /* derived name */
+{
+  public:
+    float unknown24; /* +0x24: 1.0 from slot 9 */
+    int unknown28;   /* +0x28 */
+    u8 unknown2c[0x8];
+    int unknown34; /* +0x34 */
+};
+
+/* derived names: the object at +0x580 (made of the type at 0x57d4660);
+ * slot 9 clears it, the name released and the vector (0, 1, 1, 1) */
+class Value016a96d0_580 : public Object016b9108 /* derived name */
+{
+  public:
+    int unknown24;   /* +0x24 */
+    int unknown28;   /* +0x28 */
+    Name name2c;     /* +0x2c */
+    Float4 vector30; /* +0x30: stored unaligned (`vmovups`) */
+};
+
+/* derived names: the object at +0x590 (made of the type at 0x57d3790):
+ * slot 9 empties its two references and sets the value at +0x110 to 50 */
+class Value016a96d0_590 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x4c];
+    int unknown70; /* +0x70 */
+    u8 unknown74[0x54];
+    AtomicRef0045c470<Object016b9108> heldc8; /* +0xc8 */
+    u8 unknownd0[0x30];
+    int unknown100;                            /* +0x100 */
+    AtomicRef0045c470<Object016b9108> held108; /* +0x108 */
+    float unknown110;                          /* +0x110: 50 from slot 9 */
+    int unknown114;                            /* +0x114 */
+    int unknown118;                            /* +0x118 */
+};
+
 /* derived names: the class whose vtable is at 0x16a96d0
  * (config/vtables.derived.base.txt, stored by FUN_003fbc60 and
  * FUN_003fc620), derived from Object016b2930 (its constructor calls
@@ -54,7 +96,7 @@ class Object016a96d0 : public Object016b2930 /* derived name */
      * name of the slot it overrides */
     virtual void FUN_001af750(); /* slot 7; not traced */
     virtual void slot8();        /* not traced */
-    virtual void reset();        /* slot 9; not traced */
+    virtual void reset();        /* slot 9, FUN_003fcc60 (leaf_003fc620.cpp) */
     virtual void slot10();       /* derived name; not traced */
     virtual void slot11();       /* derived name; not traced */
     virtual void slot12();       /* derived name; not traced */
@@ -83,25 +125,30 @@ class Object016a96d0 : public Object016b2930 /* derived name */
 
   private:
     Array01343a80<Name> names530; /* +0x530 */
-    u8 unknown548[0x14];
-    Name name55c; /* +0x55c */
-    u8 unknown560[0x10];
+    u64 unknown548;               /* +0x548 */
+    u64 unknown550;               /* +0x550 */
+    int unknown558;               /* +0x558 */
+    Name name55c;                 /* +0x55c */
+    u64 unknown560;               /* +0x560 */
+    int unknown568;               /* +0x568 */
+    u8 unknown56c[0x4];
     /* +0x570 to +0x5a0: references the constructor sets by compare-and-swap
      * (`lock cmpxchg [r15], rcx` at 0x3fbdf6), six of them made, the one at
      * +0x598 taken from the world */
-    AtomicRef0045c470<Object016b9108> instruction570; /* +0x570: "PlayerAI_instruction" */
-    AtomicRef0045c470<Object016b9108> held578;        /* +0x578 */
-    AtomicRef0045c470<Object016b9108> held580;        /* +0x580 */
+    AtomicRef0045c470<Object016a9838> instruction570; /* +0x570: "PlayerAI_instruction" */
+    AtomicRef0045c470<Value016a96d0_578> held578;     /* +0x578 */
+    AtomicRef0045c470<Value016a96d0_580> held580;     /* +0x580 */
     AtomicRef0045c470<Object016b9108> held588;        /* +0x588 */
-    AtomicRef0045c470<Object016b9108> held590;        /* +0x590 */
-    AtomicRef0045c470<Object016b9108> held598;        /* +0x598 */
+    AtomicRef0045c470<Value016a96d0_590> held590;     /* +0x590 */
+    AtomicRef0045c470<Object01343880> held598;        /* +0x598 */
     AtomicRef0045c470<Object016b9108> held5a0;        /* +0x5a0 */
     Names0134f760 names5a8;                           /* +0x5a8 */
     Name name620;                                     /* +0x620 */
     Name name624;                                     /* +0x624 */
     Array01343a80<Name> names628;                     /* +0x628 */
-    u8 unknown640[0x8];
-    Name name648; /* +0x648 */
+    int unknown640;                                   /* +0x640 */
+    int unknown644;                                   /* +0x644 */
+    Name name648;                                     /* +0x648 */
 };
 
 #endif

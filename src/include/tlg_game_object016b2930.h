@@ -152,6 +152,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     Object016b2930(const Name &name); /* FUN_00a8b610 */
     virtual ~Object016b2930();        /* FUN_00a8c1d0 */
 
+    virtual void reset();                       /* slot 9; FUN_00a8d960, not traced */
     virtual void slot10();                      /* derived name; FUN_00a8e090, not traced */
     virtual void slot11();                      /* derived name; FUN_00a8e410, not traced */
     virtual void slot12();                      /* derived name; FUN_00a8e420, not traced */

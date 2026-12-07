@@ -5,23 +5,6 @@
 #include "tlg_game_object016d68e8.h"
 #include "tlg_game_vector.h"
 
-/* derived name: the fade's target entry of a joint, its position (+0x50)
- * and rotation (+0x60) computed from the model's pose on first use (joint()
- * of func_00fba4b0.cpp over this unit's fading state) */
-static inline FadeTargetEntry013d2490 &joint(Object016d68e8 *fade, const int &i) /* derived name */
-{
-    FadeTarget013d2490 *target = fade->owner->target;
-    FadeTargetEntry013d2490 &entry = target->entries[i];
-    if (!entry.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
-        const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
-        entry.unknown90 = 1;
-    }
-    return entry;
-}
-
 static inline float length(const Float4 &v) /* derived name */
 {
     return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);

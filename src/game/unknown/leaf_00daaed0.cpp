@@ -16,13 +16,11 @@ int FUN_00db0840(Object016bb0c0 *self, ScriptString016bb0c0 *name, const Express
  * after an error for a key that cannot name a slot; for a string constant
  * the structure declares, the slot's declared type and a record of it go in
  * the result, and the value is checked against it (FUN_00db0840) */
-// NONMATCHING: 609 = 609 in a mini with leaf_00d95b60.cpp (single-unit passes the unused size): the base reads
-// self->structures into edi and tests it (the load not folded into the cmp: a second use or a block boundary),
-// next the structure index's registers (rdx/rdi swapped)
 int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,
                  const Expression016bb0c0 &value, TypeResult016bb0c0 *result) /* derived name */
 {
-    if (!structure || !self->structures)
+    int structures = self->structures;
+    if (!structure || !structures)
         return 4;
     switch (key->kind) {
     case 1:

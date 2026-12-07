@@ -55,6 +55,20 @@ struct ExpressionText016bb0c0 { /* derived name */
     }
 };
 
+/* derived names: a constant handed to FUN_00da9130 to be found or added in
+ * the function's constants: its type (3 a number, 4 a string) and value */
+struct Constant016bb0c0 { /* derived name */
+    int type;             /* +0x0 */
+    u8 unknown4[4];
+
+    union {
+        float number; /* +0x8 */
+        int boolean;  /* +0x8 */
+        void *object; /* +0x8 */
+        u64 integer;  /* +0x8 */
+    };
+};
+
 struct Structure016bb0c0;
 
 /* derived names: an expression of 0x70 bytes: its kind (13 a value in a
@@ -70,8 +84,11 @@ struct Expression016bb0c0 { /* derived name */
         float number; /* +0x8: of a number (kind 5) */
     };
 
-    int aux; /* +0xc: the key of an indexed value (kind 10, FUN_00da6c10) */
-    u8 unknown10[0x28];
+    int aux;                         /* +0xc: the key of an indexed value (kind 10, FUN_00da6c10) */
+    Structure016bb0c0 *keyStructure; /* +0x10: of a structure's slot (kind 9), the structure */
+    Constant016bb0c0 keyConstant;    /* +0x18: of kind 9, the key's constant (FUN_00da88a0) */
+    int unknown28;                   /* +0x28: cleared when a name is resolved (FUN_00da7bc0) */
+    u8 unknown2c[0xc];
     int trueJumps;               /* +0x38 */
     int falseJumps;              /* +0x3c */
     ExpressionText016bb0c0 text; /* +0x40 */
@@ -82,10 +99,11 @@ struct Expression016bb0c0 { /* derived name */
     Expression016bb0c0() {}
 
     /* derived name: an expression of a kind, its info and its type with no
-     * jumps pending (the info, in the union, set in the body: FUN_00daac00's
-     * stores in this order) */
-    Expression016bb0c0(int kind_, int info_, int type_)
-        : kind(kind_), trueJumps(-1), falseJumps(-1), type(type_), structure(0)
+     * jumps pending, the structure of type 12 given (the info, in the union,
+     * set in the body: FUN_00daac00's stores in this order, FUN_00da9a30's
+     * table of a structure) */
+    Expression016bb0c0(int kind_, int info_, int type_, Structure016bb0c0 *structure_ = 0)
+        : kind(kind_), trueJumps(-1), falseJumps(-1), type(type_), structure(structure_)
     {
         info = info_;
     }
@@ -104,20 +122,6 @@ static inline void initExpression(Expression016bb0c0 *e, int kind, int info, int
     e->type = type;
     e->info = info;
 }
-
-/* derived names: a constant handed to FUN_00da9130 to be found or added in
- * the function's constants: its type (3 a number, 4 a string) and value */
-struct Constant016bb0c0 { /* derived name */
-    int type;             /* +0x0 */
-    u8 unknown4[4];
-
-    union {
-        float number; /* +0x8 */
-        int boolean;  /* +0x8 */
-        void *object; /* +0x8 */
-        u64 integer;  /* +0x8 */
-    };
-};
 
 /* derived names: the record of a block being compiled (Lua's BlockCnt):
  * its list of breaks, its upvalue flag, whether it can be broken out of
@@ -195,9 +199,9 @@ struct Pending016bb0c0 {                /* derived name */
  * an upvalue of it) and its index there; coded after the function's
  * closure as A 1 or 2 with the index (FUN_00dac4d0) */
 struct Upvalue016bb0c0 { /* derived name */
-    u8 unknown0[8];
-    int index; /* +0x8 */
-    int local; /* +0xc */
+    Name016bb0c0 *name;  /* +0x0: FUN_00da7bc0 */
+    int index;           /* +0x8 */
+    int local;           /* +0xc */
 };
 
 /* derived names: the function being compiled (0x1e10 bytes, as Lua's
@@ -215,9 +219,8 @@ struct ScriptFunction016bb0c0 { /* derived name */
     ChunkStack<Constant016bb0c0, 32> constants; /* +0x18: its count Lua's nk (FUN_00da9130) */
     ChunkStack<BlockScope016bb0c0, 16> scopes;  /* +0x260 */
     ChunkStack<u32, 256> code;                  /* +0x3a8: its count the pc */
-    u8 unknown7f0[0x430];
-    int *unknownc20; /* +0xc20 */
-    u8 unknownc28[0x18];
+    ChunkStack<int, 256> lines; /* +0x7f0: the line of each instruction (FUN_00db1aa0) */
+    u8 unknownc38[8];
     int pendingJumps; /* +0xc40 */
     u32 freeRegister; /* +0xc44 */
     u32 maxStack;     /* +0xc48 */
@@ -262,7 +265,9 @@ struct Name016bb0c0;      /* derived name */
  * indexes, slots it does not declare) at +0xc, its name at +0x18 and its
  * slots from +0x20, 24 bytes each with the slot's name first */
 struct ScriptString016bb0c0 { /* derived name */
-    u8 unknown0[0x14];
+    u8 unknown0[8];
+    u64 length; /* +0x8: the low 62 bits (FUN_00dab390) */
+    u8 unknown10[4];
     char chars[4]; /* +0x14 */
 };
 
@@ -413,7 +418,9 @@ struct TypeResult016bb0c0 {       /* derived name */
     TypeResult016bb0c0() : valid(1), type(-1), structure(0) {}
 };
 
-/* derived names: the 16-byte entries of the compiler's stack at +0x4d0 */
+/* derived names: the 16-byte entries of the compiler's stack at +0x4d0:
+ * the names a function statement's name is made of (a string, FUN_00dab390),
+ * each with the separator before it at +0x8 (1 '.', 2 ':') */
 struct Entry016bb0c0 { /* derived name */
     void *value;       /* +0x0 */
     int unknown8;      /* +0x8 */
@@ -588,7 +595,8 @@ class Object016bb0c0 /* derived name */
     void *saved; /* +0x10: given back to the state's global when it is destroyed (FUN_00da4250) */
     Lexer016bb0c0 *lexer; /* +0x18 */
     int structures;       /* +0x20 */
-    u8 unknown24[0x10];
+    u8 unknown24[0xc];
+    int unknown30; /* +0x30: when set, a global is read with opcode 0x5b (FUN_00da7fc0) */
     int unknown34; /* +0x34: when set, a function's start and its typed parameters code 0x12020000 */
     u8 unknown38[4];
     u8 options; /* +0x3c */
@@ -621,15 +629,24 @@ void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped); /* derived name */
 void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped); /* derived name */
-int FUN_00da7410(
-    Object016bb0c0 *self, int unknown,
-    int count); /* derived name: returns the count of values beyond the variables (FUN_00da7010) */
+/* derived name: adjusts the values of an assignment to its variables (Lua's
+ * adjust_assign, leaf_00da7410.cpp); returns whether registers were filled with nil */
+int FUN_00da7410(Object016bb0c0 *self, int variables, int values);
+/* derived names: Lua's luaK_setreturns and luaK_nil (leaf_00db0a00.cpp, leaf_00db0cc0.cpp) */
+void FUN_00db0a00(Object016bb0c0 *self, Expression016bb0c0 *e, int results);
+void FUN_00db0cc0(Object016bb0c0 *self, u32 from, int n);
 void FUN_00da9f90(Object016bb0c0 *self, int base, u32 items, int toStore); /* derived name */
 Name016bb0c0 *FUN_00dd0a60(NameTable016bb0c0 **names, HksState00dd1740 *state, const char *name,
                            size_t length); /* derived name */
 void FUN_00daba60(Object016bb0c0 *self, Name016bb0c0 *name, int index, int type,
                   void *structure);           /* derived name: declares a local */
 int FUN_00db26b0(ScriptString016bb0c0 *name); /* derived name: the built-in type of a name */
+/* derived name: finds a name among a function's active locals (Lua's
+ * searchvar, leaf_00db1c80.cpp) */
+int FUN_00db1c80(ScriptFunction016bb0c0 *fs, Name016bb0c0 *name, Expression016bb0c0 *var, int base);
+/* derived name: resolves a name into a variable (Lua's singlevar,
+ * leaf_00da7bc0.cpp) */
+void FUN_00da7bc0(Object016bb0c0 *self, Name016bb0c0 *name, Expression016bb0c0 *var);
 int FUN_00da8700(Object016bb0c0 *self, Expression016bb0c0 *e); /* derived name */
 int FUN_00daadc0(Object016bb0c0 *self, Expression016bb0c0 *e); /* derived name: Lua's luaK_exp2RK */
 int FUN_00daaed0(Object016bb0c0 *self, Structure016bb0c0 *structure, Expression016bb0c0 *key,

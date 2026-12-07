@@ -45,27 +45,27 @@ class Object016aaa40 : public Object016a9990 /* derived name */
     virtual ~Object016aaa40();        /* FUN_00500bf0 */
     /* slots 5 and 6 are Object01343880's (0x58a0, 0x1343880); 7 to 9 are
      * this class's, each declared under the name of the slot it overrides */
-    virtual void FUN_001af750(); /* slot 7; FUN_00501450 */
-    virtual void slot8();        /* FUN_005016d0 */
-    virtual void reset();        /* slot 9; FUN_00501440 */
-    virtual void slot10();       /* derived name; FUN_00501a50 */
-    virtual void slot11();       /* derived name; FUN_005023c0 */
-    virtual void slot12();       /* derived name; FUN_005023d0 */
-    virtual void slot13();       /* derived name; FUN_005023e0 */
-    virtual void slot14();       /* derived name; 0x1af750 */
-    virtual void slot15();       /* derived name; 0x1af750 */
-    virtual void slot16();       /* derived name; FUN_0042d660 */
-    virtual void slot17();       /* derived name; FUN_0042da30 */
-    virtual void slot18();       /* derived name; FUN_00503310 */
-    virtual void slot19();       /* derived name; FUN_00501a60 */
-    virtual void slot20();       /* derived name; FUN_005023f0 */
-    virtual void slot21();       /* derived name; FUN_00502400 */
-    virtual void slot22();       /* derived name; FUN_00502410 */
-    virtual void slot23();       /* derived name; FUN_005025e0 */
-    virtual void slot24();       /* derived name; FUN_005025f0 */
-    virtual void slot25();       /* derived name; 0x1af750 */
-    virtual void slot26();       /* derived name; 0x1af750 */
-    virtual void slot27();       /* derived name; FUN_00502bc0 */
+    virtual void FUN_001af750();     /* slot 7; FUN_00501450 */
+    virtual void slot8();            /* FUN_005016d0 */
+    virtual void reset();            /* slot 9; FUN_00501440 */
+    virtual void slot10();           /* derived name; FUN_00501a50 */
+    virtual void slot11();           /* derived name; FUN_005023c0 */
+    virtual void slot12();           /* derived name; FUN_005023d0 */
+    virtual void slot13();           /* derived name; FUN_005023e0 */
+    virtual void slot14();           /* derived name; 0x1af750 */
+    virtual void slot15();           /* derived name; 0x1af750 */
+    virtual void slot16();           /* derived name; FUN_0042d660 */
+    virtual void slot17();           /* derived name; FUN_0042da30 */
+    virtual void slot18();           /* derived name; FUN_00503310 */
+    virtual void slot19();           /* derived name; FUN_00501a60 */
+    virtual void slot20();           /* derived name; FUN_005023f0 */
+    virtual void slot21();           /* derived name; FUN_00502400 */
+    virtual void slot22();           /* derived name; FUN_00502410 */
+    virtual void slot23();           /* derived name; FUN_005025e0 */
+    virtual void slot24();           /* derived name; FUN_005025f0 */
+    virtual void slot25();           /* derived name; 0x1af750 */
+    virtual void slot26(float step); /* derived name; 0x1af750 */
+    virtual void slot27();           /* derived name; FUN_00502bc0 */
 
   protected:
     /* slot 28: called first with the object by the destructors of the

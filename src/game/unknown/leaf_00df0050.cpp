@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_hks.h"
+#include "tlg_hks_load.h"
 
 /* derived names: the record FUN_00ddbb60 hands the protected call with
  * FUN_00df0050 (its frame at rbp-0xc0): the loader at +0x0, whose function's
@@ -16,24 +17,10 @@ struct Load00df0050 {           /* derived name */
     void *unknown8;             /* +0x8 */
 };
 
-/* derived names: an upvalue as it is made, closed: its header's mark bit at
- * +0x0, its own value at +0x10, which the pointer at +0x20 reaches, and the
- * link at +0x28 (tlg_hks.h's HksUpvalue, the fields this file writes) */
-struct NewUpvalue00df0050 { /* derived name */
-    u8 marked;              /* derived name */
-    u8 unknown1[0xf];
-
-    struct Body {         /* derived name */
-        HksObject closed; /* +0x10 */
-        HksObject *value; /* +0x20 */
-        HksUpvalue *next; /* +0x28 */
-    } body;
-};
-
 int FUN_00d98d00(LoadSource00df0050 *source, void *unknown); /* derived name: nonzero when loaded */
 int FUN_00db3c80(lua_State *state, int code);                /* derived name */
 HksClosure *FUN_00dbc360(lua_State *s, HksProto *proto, void *environment); /* derived name */
-void *FUN_00d98ac0(lua_State *s, size_t size, int type); /* derived name: a collected object */
+void *FUN_00d98ac0(lua_State *s, size_t size, unsigned type); /* derived name: a collected object */
 
 /* hksi_lua_error (the name from its assertion message, vm-core.cpp line
  * 1424), inlined: the error at the stack's top raised with the code -100 */

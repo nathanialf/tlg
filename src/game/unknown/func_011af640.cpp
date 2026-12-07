@@ -15,11 +15,6 @@ extern const char D_15cb5e6[13];
 Name D_5ad6150(D_15cb5dd, false);
 Name D_5ad6154(D_15cb5e6, false);
 
-/* derived name: this file's frame entry (tlg_game_frames013fb310.h): one
- * element type per file, as the base holds one resize of them per file */
-struct FrameEntry011af640 : FrameEntry013fb310 { /* derived name */
-};
-
 /* FUN_014613c0 */
 template void Array05943280<FrameEntry011af640>::resize(unsigned);
 
@@ -47,6 +42,31 @@ Object016d6408::Object016d6408(unsigned count) : model(0), count(count)
         frames40[key].unknown0 = _mm_setzero_ps();
         frames40[key].resetSecond();
     }
+}
+
+/* derived name: slot 3 of Object016d6468, its key function: the base holds
+ * one body for it and 18 other slots (FUN_014328e0, leaf_014328e0.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d6468 */
+void Object016d6468::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
+/* FUN_01458df0: the part's constructor in line, the fields, every frame set
+ * made three frames long, three records */
+Track016d6468::Track016d6468()
+    : unknown128(), unknown140(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown150(unknown140), unknown160(VECTOR_W.v)
+{
+    unknownc0 = 0;
+    unknownc4 = 2;
+    for (unsigned i = 0; i < count; ++i)
+        sets28.at(i).frames.resize(3);
+    unknowne8 = 2;
+    unknowne0 = 3;
+    recordsc8.resize(3);
 }
 
 /* derived names: an entry of the array FUN_011b06a0 fills, 0x70 bytes: three

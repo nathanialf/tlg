@@ -34,6 +34,6 @@ void FUN_00dac2d0(Object016bb0c0 *self, int line) /* derived name */
     else
         pc = code(self, SCRIPT_ABC(0x1e, base, count + 1, 2));
     initExpression(f, 14, pc, -1);
-    *self->functions.top->unknownc20 = line;
+    *self->functions.top->lines.top = line;
     self->functions.top->freeRegister = base + 1;
 }

@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <functional>
 #include <new>
 
 #include "tlg_game_array.h"
+#include "tlg_game_element01225c30.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d68e8.h"
 #include "tlg_game_name.h"
@@ -254,4 +256,84 @@ void FUN_01206150(Ref00503fb0<Node011f7800> *target, Object016c1cd0 *owner,
     }
     slot.get()->unknown74 = 0;
     new (target) Ref00503fb0<Node011f7800>(slot.get());
+}
+
+/* derived names: a two-bone limb as FUN_01475a20 solves it (its other
+ * maker is FUN_01202a80): the point the end is to reach, the root's and the
+ * middle joint's positions and rotations, the bones' lengths, an axis, an
+ * optional pole and a callback FUN_01475a20 calls when it is set (slot 2,
+ * given the limb and a point, `call [rax+0x10]` at 0x1475cd7) */
+struct Limb012140b0 { /* derived name */
+
+    Limb012140b0()
+        : rootRotation(VECTOR_W), endRotation(VECTOR_W), lengths(0.0f, 0.0f, 0.0f, 0.0f),
+          axis(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Z))), pole(0)
+    {
+    }
+
+    Vector4 point;        /* +0x0 */
+    Vector4 rootPosition; /* +0x10 */
+    Vector4 rootRotation; /* +0x20 */
+    Vector4 endPosition;  /* +0x30 */
+    Vector4 endRotation;  /* +0x40 */
+    Float4A lengths;      /* +0x50: FUN_01213150's */
+    Vector4 unknown60;    /* +0x60 */
+    Float4 axis;          /* +0x70 */
+    const Vector4 *pole;  /* +0x80: read when not null */
+    u8 unknown88[0x8];
+    std::function<Float4A(const Limb012140b0 &, const Float4A &)> adjust; /* +0x90 */
+};
+
+/* derived names: the two rotations FUN_01475a20 gives, the root's and the
+ * middle joint's, the unit's VECTOR_W until it does */
+struct LimbRotations012140b0 { /* derived name */
+
+    LimbRotations012140b0() : root(VECTOR_W), middle(VECTOR_W) {}
+
+    Vector4 root;   /* +0x0 */
+    Vector4 middle; /* +0x10 */
+};
+
+/* derived name: solves the limb, nonzero when the rotations were found */
+int FUN_01475a20(LimbRotations012140b0 *rotations, const Limb012140b0 *limb);
+
+// NONMATCHING: 1020 bytes for 1004, every store, call and copy the base's (round 1381S, 1 compile).
+// Left: (1) after each joint() the base reads the position (+0x50) through the entries' address and
+// index (`[rbx+r12+0x50]`, its address formed in the slow path only) and the rotation (+0x60) through
+// a kept address (r13, set on both paths); here both addresses are kept (GVN's PRE of both field GEPs
+// into the merge); (2) the base copies VECTOR_W to the rotations' first, the lengths, then VECTOR_W to
+// the second; here both VECTOR_W copies come first.
+/* derived name: bends the limb root, middle, end so that the end reaches its
+ * target entry's point (+0x10), giving the fade entries of the root and the
+ * middle joint the rotations found and the end its target entry's rotation
+ * (+0x20); each entry's flag 1 and the fade's word at +0x6c set after it */
+void FUN_012140b0(Object016d68e8 *fade, int end, int root, int middle) /* derived name */
+{
+    const Vector4 point =
+        reinterpret_cast<const Vector4 &>(fade->owner->target->entries[end].unknown10);
+    Limb012140b0 limb;
+    limb.point = point;
+    const FadeTargetEntry013d2490 &rootEntry = joint(fade, root);
+    limb.rootPosition = reinterpret_cast<const Vector4 &>(rootEntry.unknown50);
+    limb.rootRotation = reinterpret_cast<const Vector4 &>(rootEntry.unknown60);
+    const FadeTargetEntry013d2490 &endEntry = joint(fade, end);
+    limb.endPosition = reinterpret_cast<const Vector4 &>(endEntry.unknown50);
+    limb.endRotation = reinterpret_cast<const Vector4 &>(endEntry.unknown60);
+    Float4A lengths;
+    FUN_01213150(lengths, reinterpret_cast<const Float4 &>(point), end, middle, root, fade);
+    LimbRotations012140b0 rotations;
+    limb.lengths = lengths;
+    if (FUN_01475a20(&rotations, &limb)) {
+        reinterpret_cast<Vector4 &>(fade->entries.at(root).unknown0.unknown10) = rotations.root;
+        fade->entries.at(root).unknown40 |= 1;
+        fade->unknown6c = 1;
+        reinterpret_cast<Vector4 &>(fade->entries.at(middle).unknown0.unknown10) = rotations.middle;
+        fade->entries.at(middle).unknown40 |= 1;
+        fade->unknown6c = 1;
+    }
+    const Rotation01225c30 rotation =
+        reinterpret_cast<const Rotation01225c30 &>(fade->owner->target->entries[end].unknown20);
+    reinterpret_cast<Rotation01225c30 &>(fade->entries.at(end).unknown0.unknown10) = rotation;
+    fade->entries.at(end).unknown40 |= 1;
+    fade->unknown6c = 1;
 }

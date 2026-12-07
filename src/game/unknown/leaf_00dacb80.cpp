@@ -184,7 +184,7 @@ void FUN_00dafcd0(Object016bb0c0 *self) /* derived name */
 {
     int jump = codeJump(self);
     patchList(self, jump, self->functions.top->loops.top->start);
-    *self->functions.top->unknownc20 = self->functions.top->loops.top->unknown4;
+    *self->functions.top->lines.top = self->functions.top->loops.top->unknown4;
 }
 
 /* derived name: slot 43 of the vtable at 0x16bb0c0 (its pointer at
@@ -272,7 +272,7 @@ void FUN_00daf910(Object016bb0c0 *self) /* derived name */
     else
         FUN_00db1aa0(self, 0x1c000000 | ((loop->hidden << 8) & 0x1ff00) | (loop->unknownc & 0xff),
                      self->lexer->line());
-    *self->functions.top->unknownc20 = loop->unknown4;
+    *self->functions.top->lines.top = loop->unknown4;
     patchList(self, loop->unknown10 ? end : codeJump(self), loop->start + 1);
 }
 
@@ -325,6 +325,36 @@ u8 *FUN_00db1e60(Object016bb0c0 *self, u32 pc)
     if (pc >= 1 && testMode(*instructionAt(self, pc - 1) >> 25))
         return reinterpret_cast<u8 *>(instructionAt(self, pc - 1));
     return reinterpret_cast<u8 *>(instructionAt(self, pc));
+}
+
+/* derived name: Lua's patchtestreg: a test that sets a register (opcode
+ * 0x3d) made to set reg, or, with no register or the one it tests, made a
+ * plain test (opcode 1) of that register; false for any other instruction */
+static inline bool patchTestRegister(Object016bb0c0 *self, int node, int reg)
+{
+    u32 *i = reinterpret_cast<u32 *>(FUN_00db1e60(self, node));
+    if (*i >> 25 != 0x3d)
+        return false;
+    u32 b = (*i >> 17) & 0xff;
+    if (reg != 0xff && reg != (int)b)
+        *i = (*i & 0xffffff00) | (reg & 0xff);
+    else
+        *i = SCRIPT_ABC(1, b, 0, (*i >> 8) & 0xff);
+    return true;
+}
+
+/* derived name: Lua's patchlistaux: each jump of a list pointed to target
+ * when its test could set reg, else to defaultTarget */
+void FUN_00db1710(Object016bb0c0 *self, int list, int target, int reg, int defaultTarget)
+{
+    while (list != -1) {
+        int next = jumpTarget(self->functions.top, list);
+        if (patchTestRegister(self, list, reg))
+            fixJump(self, self->functions.top, list, target);
+        else
+            fixJump(self, self->functions.top, list, defaultTarget);
+        list = next;
+    }
 }
 
 /* derived names: a comparison coded (Lua's codecomp): both operands made

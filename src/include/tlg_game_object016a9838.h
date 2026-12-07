@@ -63,6 +63,22 @@ class Object016a9838 : public Object016b9108 /* derived name */
     /* 0x415d50 (called by FUN_003fcc60, FUN_00412a80 and FUN_0041c7c0) */
     void clear(); /* derived name */
 
+    /* the counters cleared, the value at +0x6e0 copied to +0x6e4, then
+     * clear() (inlined in Object016a96d0's slot 9, FUN_003fcc60, in this
+     * order: `mov dword [rdi+0x28c], 0` to `call 0x415d50`) */
+    void restart() /* derived name */
+    {
+        unknown28c = 0;
+        unknown728 = 0;
+        unknown638 = 0;
+        unknown734 = 0;
+        unknown6e4 = unknown6e0;
+        unknown72c = 0;
+        unknown374 = 0;
+        unknown35c = 0;
+        clear();
+    }
+
   private:
     u8 unknown24[0xc];
     Ref00503fb0<Object016b9108> reference30; /* +0x30 */
@@ -72,17 +88,21 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Name name158; /* +0x158 */
     u8 unknown15c[0xac];
     Ref00503fb0<Object016b9108> reference208; /* +0x208 */
-    u8 unknown210[0x90];
+    u8 unknown210[0x7c];
+    int unknown28c; /* +0x28c */
+    u8 unknown290[0x10];
     Ref00503fb0<Object016b85e0> node2a0; /* +0x2a0 */
     Ref00503fb0<Object016b85e0> node2a8; /* +0x2a8 */
     u8 unknown2b0[0x8];
     Ref00503fb0<Object016b85e0> node2b8; /* +0x2b8 */
     u8 unknown2c0[0x80];
     Ref00503fb0<Object016b85e0> node340; /* +0x340 */
-    u8 unknown348[0x18];
+    u8 unknown348[0x14];
+    int unknown35c;                      /* +0x35c */
     Ref00503fb0<Object016b85e0> node360; /* +0x360 */
     Ref00503fb0<Object016b85e0> node368; /* +0x368 */
-    u8 unknown370[0x8];
+    u8 unknown370[0x4];
+    int unknown374;                      /* +0x374 */
     Ref00503fb0<Object016b85e0> node378; /* +0x378 */
     u8 unknown380[0x18];
     Ref00503fb0<Object016b9108> reference398; /* +0x398 */
@@ -91,7 +111,8 @@ class Object016a9838 : public Object016b9108 /* derived name */
     u8 unknown3ac[0x64];
     NameTable<Entry016a9838_410, 64> table410; /* +0x410 */
     Ref00503fb0<Object016b9108> reference630;  /* +0x630 */
-    u8 unknown638[0x38];
+    int unknown638;                            /* +0x638 */
+    u8 unknown63c[0x34];
     Name name670;                         /* +0x670 */
     Array05943280<Name> names678;         /* +0x678 */
     Array05943280<Name> names690;         /* +0x690 */
@@ -99,7 +120,13 @@ class Object016a9838 : public Object016b9108 /* derived name */
     int unknown6c0;                       /* +0x6c0 */
     int unknown6c4;                       /* +0x6c4 */
     Array05943280<Entry00415bb0> entries; /* +0x6c8 */
-    u8 unknown6e0[0x58];
+    int unknown6e0;                       /* +0x6e0 */
+    int unknown6e4;                       /* +0x6e4: +0x6e0's value, set by restart() */
+    u8 unknown6e8[0x40];
+    int unknown728; /* +0x728 */
+    int unknown72c; /* +0x72c */
+    u8 unknown730[0x4];
+    int unknown734;                           /* +0x734 */
     Ref00503fb0<Object016b9108> reference738; /* +0x738 */
     Ref00503fb0<Object016b9108> reference740; /* +0x740 */
     Ref00503fb0<Object016b9108> reference748; /* +0x748 */

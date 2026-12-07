@@ -38,3 +38,42 @@ Object016a96d0::Object016a96d0(const Name &name) : Object016b2930(name), names5a
  * FUN_003fcc20 is the deleting one. The destructor is the class's key
  * function, so this file emits the vtable. */
 Object016a96d0::~Object016a96d0() {}
+
+/* derived name: slot 9 (FUN_003fcc60): the base's reset, then the fields
+ * and the names cleared, the instruction restarted, the made objects'
+ * fields set back and their references emptied, and the world's object's
+ * slot 5 run (a tail call) */
+void Object016a96d0::reset()
+{
+    Object016b2930::reset();
+    unknown520 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    names530.clear(0);
+    unknown548 = 0;
+    unknown550 = 0;
+    unknown558 = 0;
+    name55c = Name();
+    unknown560 = 0;
+    unknown568 = 0;
+    unknown640 = 0;
+    unknown644 = 0;
+    name648.release();
+    instruction570.get()->restart();
+    Value016a96d0_578 *value578 = held578.get();
+    value578->unknown24 = 1.0f;
+    value578->unknown28 = 0;
+    value578->unknown34 = 0;
+    Value016a96d0_580 *value580 = held580.get();
+    value580->unknown24 = 0;
+    value580->unknown28 = 0;
+    value580->name2c.release();
+    value580->vector30 = Float4(0.0f, 1.0f, 1.0f, 1.0f);
+    Value016a96d0_590 *value590 = held590.get();
+    value590->unknown70 = 0;
+    value590->heldc8.clear();
+    value590->unknown100 = 0;
+    value590->held108.clear();
+    value590->unknown110 = 50.0f;
+    value590->unknown114 = 0;
+    value590->unknown118 = 0;
+    held598.get()->FUN_000058a0();
+}

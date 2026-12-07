@@ -11,6 +11,6 @@ void FUN_00dadf60(Object016bb0c0 *self, int value) /* derived name */
     Expression016bb0c0 *popped = fs->expressions.top;
     fs->expressions.pop();
     FUN_00da61c0(self, self->functions.top->expressions.top, popped);
-    *self->functions.top->unknownc20 = value;
+    *self->functions.top->lines.top = value;
     self->functions.top->expressions.pop();
 }

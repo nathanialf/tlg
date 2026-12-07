@@ -4,6 +4,10 @@
 #define TLG_GAME_OBJECT013B9D70_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
+#include "tlg_game_mutex.h"
+#include "tlg_game_mutex00bed400.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
 /* derived names: the class whose destructor is the one at 0x13b9d70 (its
@@ -26,10 +30,18 @@ struct Entry013b9d70 { /* derived name */
     Sound013b9d70 *sound; /* +0x50 */
 };
 
-class Object013b9d70 /* derived name */
+/* derived names: an element of the array at +0xf8, 32 bytes: a counted
+ * reference and a name, destroyed name first (0x13b9f12 to 0x13b9fbd) */
+struct Named013b9d70 {                        /* derived name */
+    AtomicRef0045c470<Object016b9108> object; /* +0x0 */
+    Name name;                                /* +0x8 */
+    u8 unknownc[0x14];
+};
+
+class Object016ba8e0 /* derived name */
 {
   public:
-    virtual ~Object013b9d70();
+    virtual ~Object016ba8e0();
     virtual void FUN_00d5fad0(); /* derived name; slot 2, not traced */
     virtual void FUN_00d5fb70(); /* derived name; slot 3, not traced */
     /* slots 4 to 24 (vtable 0x16ba8e0), named by their implementation in this
@@ -59,14 +71,25 @@ class Object013b9d70 /* derived name */
     virtual void FUN_00ebe2a0(const char *name, float value);    /* derived name; slot 24 */
 
   private:
-    u8 unknown8[0x90];
+    Mutex00bed400 mutex8; /* +0x8 */
+    u8 unknown18[0x18];
+    Array05943280<u32> values30; /* +0x30 */
+    u8 unknown48[0x20];
+    Array05943280<u32> values68; /* +0x68 */
+    u8 unknown80[0x18];
 
   protected:
     /* +0x98: the sounds Object00eb3c90's slot 24 walks, linked through +0x28 */
     Entry013b9d70 *entries98;
 
   private:
-    u8 unknowna0[0xc8];
+    Array05943280<u32> valuesA0; /* +0xa0 */
+    u8 unknownb8[0x20];
+    Array05943280<u32> valuesD8; /* +0xd8 */
+    u8 unknownf0[0x8];
+    Array05943280<Named013b9d70> namedF8; /* +0xf8 */
+    Array05943280<Name> names110;         /* +0x110 */
+    u8 unknown128[0x40];
 
   protected:
     /* +0x168: a counted reference another thread may replace; released by
@@ -75,7 +98,8 @@ class Object013b9d70 /* derived name */
     AtomicRef0045c470<Object016b9108> reference168;
 
   private:
-    u8 unknown170[0x128];
+    Mutex013847e0 mutex170; /* +0x170 */
+    u8 unknown188[0x110];
 };
 
 #endif

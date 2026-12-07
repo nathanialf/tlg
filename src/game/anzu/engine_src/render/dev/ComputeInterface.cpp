@@ -102,12 +102,100 @@ struct Image00df3010 { /* derived name */
     u32 pitch;         /* +0x10 */
 };
 
-/* derived names: the interface's object (the vtable at 0x16bd3b0's class,
- * leaf_00df2fe0.cpp): a CPU-readable texture at +0x600 */
-struct ComputeInterface016bd3b0 { /* derived name */
-    u8 unknown0[0x600];
-    Texture01307080 *readback; /* +0x600 */
+/* derived names: a texture the interface keeps for a size and format, with
+ * its shader resource view and its unordered access view (40 bytes) */
+struct Target00df1e80 {         /* derived name */
+    u32 width;                  /* +0x0 */
+    u32 height;                 /* +0x4 */
+    u32 format;                 /* +0x8 */
+    Texture01307080 *texture;   /* +0x10 */
+    JsShaderResourceView *view; /* +0x18 */
+    View01324860 *access;       /* +0x20 */
 };
+
+/* derived names: the interface's object (the vtable at 0x16bd3b0's class,
+ * leaf_00df2fe0.cpp): sixteen kept textures from +0x378, the count in use
+ * at +0x5f8 and the next one to make again when all are, a CPU-readable
+ * texture at +0x600 */
+struct ComputeInterface016bd3b0 { /* derived name */
+    u8 unknown0[0x378];
+    Target00df1e80 targets[16]; /* +0x378 */
+    u32 targetCount;            /* +0x5f8 */
+    u32 nextTarget;             /* +0x5fc */
+    Texture01307080 *readback;  /* +0x600 */
+};
+
+/* derived name: a reference dropped and the pointer cleared */
+template <class T> static inline void releaseTo0(T *&object) /* derived name */
+{
+    if (object) {
+        object->Release();
+        object = 0;
+    }
+}
+
+/* derived name: the kept texture of a size and format: the one made
+ * before, else a new one (the oldest made again once all sixteen are in
+ * use) with its two views, every DirectX failure reported */
+// NONMATCHING: 889 bytes for 820, 1 compile (round 1392E); the control flow, the descriptions and the
+// three releases are the base's. One class: the base keeps the target as a pointer (rbx, formed in the
+// count's block and after the third release, a phi of two pointers) and the three sizes in r12d/r15d/r14d
+// from the entry; here stage 1's InstCombine folds the phi of the two `&targets[i]` into one GEP of a phi
+// of indices (%.pn, FoldPHIArgGEPIntoPHI, InstCombinePHI.cpp:149-173: each GEP one use, no constant
+// index), the index*5 lives to the end and the sizes are spilled around the releases. Next: the source
+// property that leaves one of the two GEPs a second use or a constant index at stage 1.
+Target00df1e80 *FUN_00df1e80(ComputeInterface016bd3b0 *self, u32 format, u32 width,
+                             u32 height) /* derived name */
+{
+    for (size_t i = 0; i < self->targetCount; i++) {
+        Target00df1e80 *target = &self->targets[i];
+        if (target->texture && target->width == width && target->height == height &&
+            target->format == format)
+            return target;
+    }
+    Target00df1e80 *target;
+    if (self->targetCount < 16) {
+        target = &self->targets[self->targetCount++];
+    } else {
+        target = &self->targets[self->nextTarget];
+        self->nextTarget = (self->nextTarget + 1) & 15;
+        releaseTo0(target->texture);
+        releaseTo0(target->view);
+        releaseTo0(target->access);
+    }
+
+    Texture2DDesc01307080 desc;
+    desc.Width = width;
+    desc.Height = height;
+    desc.MipLevels = 1;
+    desc.ArraySize = 1;
+    desc.Format = format;
+    desc.SampleCount = 1;
+    desc.SampleQuality = 0;
+    desc.Usage = 0;
+    desc.BindFlags = 0x88; /* shader resource and unordered access */
+    desc.CPUAccessFlags = 0;
+    desc.MiscFlags = 0;
+    DX_CHECK(347, FUN_01307080(D_5835fb0->device, &desc, 0, &target->texture));
+
+    ResourceViewDesc013217d0 viewDesc;
+    viewDesc.Format = format;
+    viewDesc.ViewDimension = 4; /* a 2D texture */
+    viewDesc.MipLevels = 1;
+    viewDesc.MostDetailedMip = 0;
+    DX_CHECK(356, FUN_013217d0(target->texture, &viewDesc, &target->view));
+
+    AccessViewDesc01324860 accessDesc;
+    accessDesc.ViewDimension = 4;
+    accessDesc.MipSlice = 0;
+    accessDesc.Format = format;
+    DX_CHECK(364, FUN_01324860(target->texture, &accessDesc, &target->access));
+
+    target->width = width;
+    target->height = height;
+    target->format = format;
+    return target;
+}
 
 /* derived name: the texture FUN_00b9ccb0 finds for the request's record read
  * back into the caller's image, bottom row first: a staging texture of its

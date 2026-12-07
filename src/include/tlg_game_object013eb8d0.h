@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_OBJECT013EB8D0_H
 #define TLG_GAME_OBJECT013EB8D0_H
 
+#include "tlg_game_object00fe9c50.h"
+
 struct Axes01000aa0; /* tlg_game_axes01000aa0.h */
 
 /* derived names: the complete destructor of a class derived from the one
@@ -12,15 +14,10 @@ struct Axes01000aa0; /* tlg_game_axes01000aa0.h */
  * FUN_00fe2710); 0x16d4de8 (stored by FUN_00fe2710 0x13eb8e0), slot 1
  * (0x13ebcd0) the deleting destructor calling 0x13eb8e0 before operator
  * delete. One body for the 2 vtables. The class form: Object013eb8d0 derives
- * from Object013eb8e0, whose destructor is the one at 0x13eb8e0 (its row
- * named for it, D15), and its own destructor is defined empty out of line. */
-class Object013eb8e0 /* derived name */
-{
-  public:
-    virtual ~Object013eb8e0();
-};
-
-class Object013eb8d0 : public Object013eb8e0 /* derived name */
+ * from Object016d4de8 (tlg_game_object00fe9c50.h), whose destructor is the one
+ * at 0x13eb8e0 (it stores 0x16d4de8, slot 0's jump target), and its own
+ * destructor is defined empty out of line. */
+class Object013eb8d0 : public Object016d4de8 /* derived name */
 {
   public:
     virtual ~Object013eb8d0();

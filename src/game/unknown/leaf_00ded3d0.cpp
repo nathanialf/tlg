@@ -2,7 +2,7 @@
 #include "tlg_hks.h"
 
 /* derived name: names a thread (FUN_00dd0320, its body not written) */
-void FUN_00dd0320(lua_State *thread, const char *name);
+void FUN_00dd0320(lua_State *s, const char *name);
 
 /* derived name: the coroutine library's "setname" (its entry in the table
  * at 0x16bc890): the thread given first, which is taken off the stack, or

@@ -77,3 +77,64 @@ int FUN_00d6fa40(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
     self->flags = (self->flags & 0xe1) | (unknown8 & 1) << 4 | (unknown7 & 1) << 3 | 6;
     return 1;
 }
+
+/* derived name: the bytes of a 4 by 4 block of a block format, 0 for any
+ * other */
+static inline unsigned blockBytes(int format)
+{
+    return format >= 70 && format < 100 ? D_151edc0[format - 70] : 0;
+}
+
+/* derived name: the image made an array of `count` images of one level of
+ * the given size and format, their pixels in one block copied from those
+ * given, the first image's level owning it: what it held let go
+ * (FUN_00d6e9b0) first; a level of a block format is counted in 4 by 4
+ * blocks, any other's in pixels of the format word's width. Returns 1. */
+// NONMATCHING: 67/219, 756/758 bytes in a mini with leaf_012fd390.cpp (2 compiles): the block test, the
+// stores, the block loop (the level taken after its size and pitch) are the base's; residual: the other
+// loop: the base reads the format word's kind from D_5adab00 at each level (`movzx esi, byte [r9+4*r11]`
+// in the loop), this build hoists it above the loop; then registers (rax/rcx swapped in the block loop)
+int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned height, unsigned count,
+                 int format, const void *pixels) /* derived name */
+{
+    FUN_00d6e9b0(self);
+    const unsigned components = format >= 0 && format < 100 ? D_151ec30[format] : 0;
+    const bool block = blockBytes(format) != 0;
+    self->unknown48 = flags;
+    self->unknown4c = 2;
+    self->format = format;
+    self->bytesPerPixel = components;
+    self->levelCount = 1;
+    self->unknown60 = count;
+    self->levels = new Level00d6eeb0[count];
+    unsigned size;
+    if (block)
+        size = (height + 3) / 4 * ((width + 3) / 4) * blockBytes(format);
+    else
+        size = height * width * FUN_012fd390(&D_5adab00[static_cast<u32>(format)]);
+    const unsigned total = size * count;
+    u8 *data = new u8[total];
+    memcpy(data, pixels, total);
+    self->size = total;
+    for (unsigned i = 0; i < count; ++i) {
+        unsigned levelSize;
+        unsigned pitch;
+        if (block) {
+            levelSize = (height + 3) / 4 * ((width + 3) / 4) * blockBytes(format);
+            pitch = (width + 3) / 4 * blockBytes(format);
+        } else {
+            const unsigned bytes = FUN_012fd390(&D_5adab00[static_cast<u32>(format)]);
+            levelSize = height * width * bytes;
+            pitch = bytes * width;
+        }
+        Level00d6eeb0 &level = self->levels[self->levelCount * i];
+        level.size = levelSize;
+        level.pitch = pitch;
+        level.width = width;
+        level.height = height;
+        level.data = data + levelSize * i;
+        level.depth = i == 0;
+    }
+    self->flags |= 6;
+    return 1;
+}

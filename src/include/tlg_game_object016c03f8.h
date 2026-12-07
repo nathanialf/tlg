@@ -101,7 +101,7 @@ class Object016c03f8 : public Object00c1b7f0, public Object013cd320 /* derived n
         *object2b8; /* +0x2b8: released through its slot 3 while the object is active */
     Released0101ece0
         *object2c0; /* +0x2c0: released through its slot 3 while the object is active */
-    Object00fe9c50
+    Object016d4de8
         *object2c8; /* +0x2c8: given up by FUN_00fe9c50 and deleted while the object is active */
 };
 

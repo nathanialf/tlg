@@ -6,12 +6,18 @@
 
 #include "tlg_types.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016d4b78.h"
 
-/* derived names: what FUN_00fe9c50 is given: an object whose references at
- * +0x1d0 and +0x1d8 it empties and whose objects at +0x1e8 and +0x228 and
- * block at +0x220 it deletes. Polymorphic: the holder at +0x2c8 of the
- * class whose destructor is 0xfe2200 deletes it through slot 1 after the
- * call. The classes are not traced. */
+/* derived names: what FUN_00fe9c50 is given: the class whose vtable is at
+ * 0x16d4de8 (config/vtables.derived.base.txt, stored by its constructor
+ * FUN_00fe2710 and its destructor 0x13eb8e0, leaf_013eb8d0.cpp), whose
+ * references at +0x1d0 and +0x1d8 FUN_00fe9c50 empties and whose objects at
+ * +0x1e8 and +0x228 and block at +0x220 it deletes. The holder at +0x2c8 of
+ * the class whose destructor is 0xfe2200 deletes it through slot 1 after the
+ * call. The destructor deletes the three, calls FUN_00fe9c50, then destroys
+ * the members last first: the Object016d4b78 at +0x238 (its destructor in
+ * line) and the references at +0x230, +0x1f8, +0x1f0, +0x1d8, +0x1d0 and +0x8.
+ * The classes are not traced. */
 class Target00fe9c50 : public Object016b9108 /* derived name */
 {
 };
@@ -26,28 +32,35 @@ class Part00fe9c50 /* derived name */
 struct Block00fe9c50 { /* derived name */
 };
 
-class Object00fe9c50 /* derived name */
+class Object016d4de8 /* derived name */
 {
   public:
-    virtual ~Object00fe9c50();
+    virtual ~Object016d4de8();
 
-    u8 unknown8[0x1c8];
+    AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
+    u8 unknown10[0x1c0];
     AtomicRef0045c470<Target00fe9c50> first;  /* +0x1d0 */
     AtomicRef0045c470<Target00fe9c50> second; /* +0x1d8 */
     u8 unknown1e0[0x8];
-    Part00fe9c50 *part1e8; /* +0x1e8 */
-    u8 unknown1f0[0x30];
-    Block00fe9c50 *block220; /* +0x220 */
-    Part00fe9c50 *part228;   /* +0x228 */
+    Part00fe9c50 *part1e8;                     /* +0x1e8 */
+    AtomicRef0045c470<Object016b9108> held1f0; /* +0x1f0 */
+    AtomicRef0045c470<Object016b9108> held1f8; /* +0x1f8 */
+    u8 unknown200[0x20];
+    Block00fe9c50 *block220;                   /* +0x220 */
+    Part00fe9c50 *part228;                     /* +0x228 */
+    AtomicRef0045c470<Object016b9108> held230; /* +0x230 */
+    Object016d4b78 unknown238;                 /* +0x238 */
 };
 
-void FUN_00fe9c50(Object00fe9c50 *self); /* derived name */
+void FUN_00fe9c50(Object016d4de8 *self); /* derived name */
 
-/* derived names: what FUN_01256320 is given: an object whose references at
- * +0x1d0 and +0x1d8 it empties and whose objects at +0x1e8 and +0x228 and
- * block at +0x220 it deletes. Polymorphic: the holder at +0x2c8 of the
- * class whose destructor is 0x124eb70 deletes it through slot 1 after the
- * call. The classes are not traced. */
+/* derived names: what FUN_01256320 is given: the class whose vtable is at
+ * 0x16d74e8 (config/vtables.derived.base.txt, stored by its constructor
+ * FUN_0124f080 and its destructor 0x1481660, leaf_01481650.cpp), the same
+ * shape as Object016d4de8 above: the holder at +0x2c8 of the class whose
+ * destructor is 0x124eb70 deletes it through slot 1 after the call, and its
+ * destructor is Object016d4de8's with FUN_01256320 for FUN_00fe9c50. The
+ * classes are not traced. */
 class Target01256320 : public Object016b9108 /* derived name */
 {
 };
@@ -62,21 +75,26 @@ class Part01256320 /* derived name */
 struct Block01256320 { /* derived name */
 };
 
-class Object01256320 /* derived name */
+class Object016d74e8 /* derived name */
 {
   public:
-    virtual ~Object01256320();
+    virtual ~Object016d74e8();
 
-    u8 unknown8[0x1c8];
+    AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
+    u8 unknown10[0x1c0];
     AtomicRef0045c470<Target01256320> first;  /* +0x1d0 */
     AtomicRef0045c470<Target01256320> second; /* +0x1d8 */
     u8 unknown1e0[0x8];
-    Part01256320 *part1e8; /* +0x1e8 */
-    u8 unknown1f0[0x30];
-    Block01256320 *block220; /* +0x220 */
-    Part01256320 *part228;   /* +0x228 */
+    Part01256320 *part1e8;                     /* +0x1e8 */
+    AtomicRef0045c470<Object016b9108> held1f0; /* +0x1f0 */
+    AtomicRef0045c470<Object016b9108> held1f8; /* +0x1f8 */
+    u8 unknown200[0x20];
+    Block01256320 *block220;                   /* +0x220 */
+    Part01256320 *part228;                     /* +0x228 */
+    AtomicRef0045c470<Object016b9108> held230; /* +0x230 */
+    Object016d4b78 unknown238;                 /* +0x238 */
 };
 
-void FUN_01256320(Object01256320 *self); /* derived name */
+void FUN_01256320(Object016d74e8 *self); /* derived name */
 
 #endif

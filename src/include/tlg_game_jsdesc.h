@@ -40,7 +40,11 @@ class Texture01307080 : public JsUnknown
     Texture2DDesc01307080 desc; /* +0x180 */
 }; /* derived name */
 
-struct View01324860; /* derived name: an unordered access view */
+/* released through JsUnknown (ComputeInterface.cpp's 0xdf1e80: `lock xadd
+ * qword [rdi+8]`, slot 2) */
+class View01324860 : public JsUnknown
+{
+}; /* derived name: an unordered access view */
 
 class View0131f910 : public JsUnknown
 {

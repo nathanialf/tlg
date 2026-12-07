@@ -8,6 +8,8 @@ extern const char D_15bb4ed[21];  /* "hks_obj_rawset_array" */
 extern const char D_15b9262[39];  /* the assertion's message */
 extern const char D_15b918d[104]; /* HKS_OBJECT_FILE */
 extern const char D_15bb42a[96];  /* the error for a structure without a backing table */
+extern const char D_15bb38b[66];  /* hks_obj_rawseti's assertion's text */
+extern const char D_15bb41a[16];  /* "hks_obj_rawseti" */
 
 /* derived name: Lua's luaG_runerror by its arguments */
 void FUN_00d9cfb0(lua_State *s, const char *format, ...);
@@ -127,5 +129,37 @@ void FUN_00db9340(lua_State *s, const HksObject *objectToSet, int index, const H
             gcBarrier(s, reinterpret_cast<HksGcObject *>(structure), &object);
         }
         FUN_00db8f50(table, s, index, value);
+    }
+}
+
+/* hks_obj_rawseti (the name from its assertion message): a value stored
+ * under an integer key of a table or a structure: in a table by
+ * FUN_00db8f50; in a structure's backing table, made when it has none (an
+ * error when its type allows none), the same way; the call timed */
+void FUN_00db8c70(lua_State *s, const HksObject *tbl, int n, HksObject *value)
+{
+    HksApiTimer timer(s);
+    if (!((tbl->type & 0xf) == 5 || (tbl->type & 0xf) == 12)) {
+        printf(D_15bea8d, 0x7821eb8e, D_15bb38b, D_15bb41a, D_15b9262, D_15b918d, 390);
+        __builtin_trap();
+    }
+    if ((tbl->type & 0xf) == 5) {
+        FUN_00db8f50(tbl->value.table, s, n, value);
+    } else {
+        HksStruct *structure = tbl->value.structure;
+        HksTable *table = structure->table;
+        if (!table) {
+            const HksStructType00db9340 *type =
+                reinterpret_cast<const HksStructType00db9340 *>(structure->type);
+            if (!type->allowsBackingTable)
+                FUN_00d9cfb0(s, D_15bb42a, n, type->name->data);
+            table = newTable(s);
+            structure->table = table;
+            HksObject object;
+            object.value.table = table;
+            object.type = 5;
+            gcBarrier(s, reinterpret_cast<HksGcObject *>(structure), &object);
+        }
+        FUN_00db8f50(table, s, n, value);
     }
 }

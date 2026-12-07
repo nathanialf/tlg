@@ -16,10 +16,25 @@ struct Source00dce910 { /* derived name */
     const char *(*reader)(lua_State *state, void *argument, size_t *size); /* +0x8 */
     u8 unknown10[8];
     void *argument; /* +0x18 */
-    u8 unknown20[0x10];
+    u8 unknown20[0x8];
+    u64 keptCount; /* +0x28, the count of values kept (each in the table at the frame's second slot under its count, FUN_00dcde90) */
     const char *buffer; /* +0x30 */
     size_t size;        /* +0x38 */
     size_t position;    /* +0x40 */
+};
+
+/* derived names: an upvalue as it is made, closed: its header's mark bit at
+ * +0x0, its own value at +0x10, which the pointer at +0x20 reaches, and the
+ * link at +0x28 (tlg_hks.h's HksUpvalue, the fields its makers write: FUN_00df0050, FUN_00dce980) */
+struct NewUpvalue00df0050 { /* derived name */
+    u8 marked;              /* derived name */
+    u8 unknown1[0xf];
+
+    struct Body {         /* derived name */
+        HksObject closed; /* +0x10 */
+        HksObject *value; /* +0x20 */
+        HksUpvalue *next; /* +0x28 */
+    } body;
 };
 
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */

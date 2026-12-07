@@ -126,8 +126,10 @@ struct HksAllocator00dd1740 {
     NameTable016bb0c0 *names; /* +0x1a8: its address is passed */
     u8 unknown1b0[0x28];
     Structure016bb0c0 *
-        *structuresById; /* +0x1d8: the structures by id, the first id 1 (FUN_00daaed0) */
-    u8 unknown1e0[0x8];
+        *structuresById;   /* +0x1d8: the structures by id, the first id 1 (FUN_00daaed0) */
+    u16 structureCount;    /* +0x1e0: the structures by id (FUN_00db2d40 adds one) */
+    u16 structureCapacity; /* +0x1e2: their room, doubled when full (FUN_00db2d40) */
+    u8 padding1e4[0x4];
     HksTable *structures; /* +0x1e8 */
 };
 

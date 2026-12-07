@@ -5,7 +5,7 @@
 /* derived name: gives up what the owner holds: the two references at +0x1d0
  * and +0x1d8 emptied, then the object at +0x1e8, the block at +0x220 and the
  * object at +0x228 deleted, each pointer cleared behind its own test */
-void FUN_01256320(Object01256320 *self)
+void FUN_01256320(Object016d74e8 *self)
 {
     self->first.clear();
     self->second.clear();

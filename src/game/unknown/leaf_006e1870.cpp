@@ -66,6 +66,22 @@ void FUN_007b2350(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /
     }
 }
 
+/* derived names: the entry put in its owner's lists as FUN_007b2080 puts
+ * the other class's, its places at +0x3c and +0x40 (called by the entry's
+ * constructor FUN_0069b4c0) */
+void FUN_006e15a0(Owner006e1870<Object016c7810> *owner, Object016c7810 *entry) /* derived name */
+{
+    if (!entry->parent28) {
+        entry->index40 = owner->second.add(entry);
+        return;
+    }
+    Ref00503fb0<Object016c7810> parent(entry->parent28);
+    if (parent.get()->flags24 & 1)
+        entry->index3c = owner->first.add(entry);
+    else
+        entry->index40 = owner->second.add(entry);
+}
+
 /* derived names: the entry put in its owner's lists: the first when its
  * parent has bit 0 of its flags set, else the second, its place kept
  * (+0x38, +0x3c); the parent held by a reference meanwhile (called by the

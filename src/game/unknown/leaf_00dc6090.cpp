@@ -25,7 +25,9 @@ struct HksGray00dc6090 { /* derived name */
  * a new block (kind 25) asked for until there is one, the memory error
  * raised each time there is none, the values copied and the old block
  * freed. derived name */
-// NONMATCHING: 487 bytes for 487, 119/122 single-unit (round 926E, 4 compiles): one class, the retry loop's
+// NONMATCHING: 487 bytes for 487, 3 lines of 122 differ single-unit by an aligned diff (match_check counts
+// 17/122: its count is by position and the build's extra load is at instruction 16; round 926E, 4
+// compiles; the object is the same at every commit since, round 1392E): one class, the retry loop's
 // rotation. The base's allocation block is the loop's header, entered by a jump, with its own schedule (the
 // manager's load, the two zeros, the size, the user data's load, the call); this build rotates the loop on the
 // header's exit to the assertion (LoopRotation.cpp: the header is an exiting block), the two copies of the
@@ -57,7 +59,8 @@ void FUN_00dc6090(void *gray, const HksObject *value)
 /* FUN_00dc6280: a table pushed on the collector's stack of tables, the
  * stack's room doubled (8 tables at first) when it is full, as the stack of
  * values (kind 26). derived name */
-// NONMATCHING: 487 bytes for 487, 116/119 single-unit (round 926E, 4 compiles): FUN_00dc6090's residual, the
+// NONMATCHING: 487 bytes for 487, 3 lines of 119 differ single-unit by an aligned diff (match_check's count
+// by position 17/119; round 926E, 4 compiles): FUN_00dc6090's residual, the
 // retry loop rotated in this build and not in the base (cookbook 17980).
 void FUN_00dc6280(void *gray, HksTable *table)
 {

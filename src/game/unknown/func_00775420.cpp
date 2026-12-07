@@ -29,7 +29,8 @@ Name D_5817a34(D_1594cad, false);
 // The derived classes' constructors with rows still call it in a mini (probe: 0x7796c0, 0x76e4a0, 0x794290,
 // 0x776130 equal).
 Object00774560::Object00774560(const Name &name)
-    : Object016b9108(name), unknown24(), unknown28(), unknown3c(0), unknown40(0), unknown44()
+    : Object016b9108(name), unknown24(), unknown28(), unknown3c(0), unknown40(0), requested(0),
+      unknown48()
 {
     unknown78 = 0;
     unknown7c = 0.0f;
@@ -301,6 +302,80 @@ void FUN_00799ae0(Object00799ae0 *self, const Start00774760 *start) /* derived n
         self->unknown110 = start->unknowne0;
 }
 
+/* derived names: the movers' type (leaf_007a88e0.cpp); a mover's velocity
+ * at +0x130 */
+extern const Type00503fb0 *D_5946a58; /* derived name */
+
+struct Mover0079cbe0 : Component00503fb0 { /* derived name */
+    u8 unknown8c[0xa4];
+    Float4A velocity; /* +0x130 */
+};
+
+/* derived names: Object016ad9f8's own fields its slot 6 sets: a scale at
+ * +0x100, a velocity at +0x110, the length again at +0x144 and the four
+ * ints after it, the fixed scale at +0x160 (below zero: the argument's
+ * object's two) */
+struct Object0079cbe0 : public Object00774760 { /* derived name */
+    u8 unknownfc[0x4];
+    Float4A scale100;   /* +0x100 */
+    Float4A unknown110; /* +0x110 */
+    u8 unknown120[0x24];
+    float unknown144; /* +0x144 */
+    int unknown148;   /* +0x148 */
+    int unknown14c;   /* +0x14c */
+    int unknown150;   /* +0x150 */
+    int unknown154;   /* +0x154 */
+    u8 unknown158[0x8];
+    float unknown160; /* +0x160 */
+};
+
+/* FUN_0079cbe0: slot 6 of the vtable at 0x16ad9f8: after the body's reset
+ * and flags, the scale from the fixed one at +0x160 or, below zero, the
+ * argument's object's two (1 without one), none below zero; the velocity
+ * the argument's at +0x100, or, in the body's modes 42 to 45 with its kind
+ * 2, 3 or 24, the argument's node's mover's scaled */
+void FUN_0079cbe0(Object0079cbe0 *self, const Start00774760 *start) /* derived name */
+{
+    FUN_00774760(self, start);
+    self->unknown144 = self->length;
+    self->unknown148 = 0;
+    self->unknown14c = 0;
+    self->unknown150 = 0;
+    self->unknown154 = 0;
+    self->unknown24.unknown0 = 1;
+    self->unknown24.unknownc = 1;
+    self->unknown24.unknown28 = 1;
+    self->unknown24.unknown2c = 1;
+    const int value = self->unknown68->unknownb08;
+    self->unknown68->unknownc00->setUnknown60(value);
+    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    float high = 1.0f;
+    float low = 1.0f;
+    if (const Mode00785d40 *mode = start->unknown58) {
+        low = mode->unknown140;
+        high = mode->unknown144;
+    }
+    const float fixed = self->unknown160;
+    if (!(fixed < 0.0f)) {
+        low = fixed;
+        high = fixed;
+    }
+    low = low > 0.0f ? low : 0.0f;
+    high = high > 0.0f ? high : 0.0f;
+    self->scale100 = Float4A(low, high, low, 1.0f);
+    self->unknown110 = start->unknown100;
+    const int mode = self->unknown68->unknown1c18;
+    const int kind = self->unknown68->unknown678;
+    if (mode >= 42 && mode <= 45 && (kind == 2 || kind == 3 || kind == 24) && start->node30) {
+        if (const Mover0079cbe0 *mover =
+                static_cast<const Mover0079cbe0 *>(start->node30->component(D_5946a58))) {
+            self->unknown110 =
+                Float4A(self->scale100.x * mover->velocity.x, self->scale100.y * mover->velocity.y,
+                        self->scale100.z * mover->velocity.z, mover->velocity.w);
+        }
+    }
+}
+
 /* FUN_007a09d0: slot 6 of the vtable at 0x16adc50 */
 void FUN_007a09d0(Object00774760 *self, const Start00774760 *start) /* derived name */
 {
@@ -322,11 +397,11 @@ void FUN_007a09d0(Object00774760 *self, const Start00774760 *start) /* derived n
 // loads VECTOR_W+8 into rsi early (0x774b8c, among the offset's arithmetic)
 // and forms the temporary's address last; the build forms the address early
 // and loads both halves after the vtable's slot (37/43, same size)
-int Object00774560::slot21(const Source00774b50 *source, void *target, int flag)
+int Object00774560::slot21(const Source00774b50 *source, const Vector0077bac0 &point, int flag)
 {
     const float below = 0.0f < source->unknown94 ? 0.0f : source->unknown94;
     const Float4A offset(0.0f, (below + source->unknown104) * unknown68->unknownd0, 0.0f, 1.0f);
-    return slot20(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)), target, offset, 1, flag);
+    return slot20(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)), point, offset, 1, flag);
 }
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp); the

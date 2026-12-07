@@ -8,32 +8,33 @@
 #include "tlg_game_node.h"
 
 class Object016a9a38;
+struct SlotKind00abc3b0; /* leaf_00abcc10.cpp */
 
 /* derived names: a 0x28-byte member of Object00abc3b0, twice: an index (-1
- * when empty), a word, a counted reference another thread may replace, two
- * ints, a flag and an int; reset() empties it, the reference by an
- * exchange after the first ints (0xabc41c to 0xabc4da). Not traced
- * further. */
+ * when empty), what it runs (its kind), a counted reference another thread
+ * may replace, a time, an int, a flag and its state (1 while it runs, 2
+ * once it may end: FUN_00abcc10); reset() empties it, the reference by an
+ * exchange after the first fields (0xabc41c to 0xabc4da). */
 struct Slot00abc3b0 /* derived name */
 {
     void reset() /* derived name */
     {
         index = -1;
-        unknown8 = 0;
-        unknown18 = 0;
+        kind = 0;
+        time18 = 0;
         held10.clear();
         unknown1c = 0;
         unknown20 = 0;
-        unknown24 = 0;
+        state24 = 0;
     }
 
-    int index; /* +0x0: -1 when empty (derived name) */
-    u64 unknown8;
+    int index;                                /* +0x0: -1 when empty (derived name) */
+    const SlotKind00abc3b0 *kind;             /* +0x8 (derived name) */
     AtomicRef0045c470<Object016b9108> held10; /* +0x10 */
-    int unknown18;
+    float time18;                             /* +0x18: a float (`vmovss` at 0xabcdae) */
     int unknown1c;
-    bool unknown20;
-    int unknown24;
+    bool unknown20; /* +0x20: set once the kind's start test fails */
+    int state24;    /* +0x24 (derived name) */
 };
 
 /* derived names: an object of 0xb0 bytes Object016a9a38's constructor

@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_object016bba90.h"
 #include "tlg_hks_load.h"
+#include "tlg_hks_metatable.h"
 
 extern const char D_15bccf7[35]; /* an object's opening tag: its address and type */
 extern const char D_15bcdf1[12]; /* its closing tag */
@@ -18,6 +19,9 @@ extern const char D_15b94f0[12]; /* "environment" */
 extern const char D_15bce7d[7];  /* "method" */
 extern const char D_15bce84[8];  /* "upvalue" */
 extern const char D_14b31f3[6];  /* "false" */
+extern const char D_14b31ee[5];  /* "true" */
+extern const char D_15bcdfd[10]; /* "HashTable" */
+extern const char D_15bce07[12]; /* "(metatable)" */
 extern const char D_15bce8c[7];  /* "Method" */
 extern const char D_15bce93[8];  /* "unnamed" */
 extern const char D_14b3105[8];  /* "unknown" */
@@ -27,6 +31,27 @@ extern const char D_15bcea6[11]; /* its closing tag */
 extern const char D_15bcdbe[10]; /* "lua_State" */
 extern const char D_15bcddb[9];  /* "Registry" */
 extern const char D_15bcde4[13]; /* "Global Table" */
+
+/* Lua's luaH_next (leaf_00db98e0.cpp): the entry after a key */
+HksObject FUN_00db98e0(HksTable *table, HksObject *key);
+
+/* derived name: whether a value's tag is of a collected kind (a string, a
+ * table, a function, a userdata, a thread or a structure) */
+static inline bool isCollected(int type)
+{
+    switch (type & 0xf) {
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 12:
+        return true;
+    }
+    return false;
+}
 
 /* derived name: a thread's name (the body is not written) */
 const char *FUN_00d964f0(const lua_State *state);
@@ -116,6 +141,46 @@ void Object016bba90::enterThread(const lua_State *state)
             FUN_00dd2590(D_15bcd1a, field, value->value.pointer, D_14b31f3);
             ++field;
             break;
+        }
+    }
+    FUN_00dd2590(D_15bcdf1);
+}
+
+/* derived names: slot 86, 0xdd2a10: a table's tag, the link to its
+ * metatable, then for each entry (Lua's next) whose key or value is of a
+ * collected kind a link to each such one, numbered from 1, weak by the
+ * metatable's mode ('k' the keys, 'v' the values), the closing tag */
+// NONMATCHING: 765 bytes for 732, 30/209 single-unit (round 1384E, 3 compiles): the prints, the weakness
+// (getTableWeakness inlined, tlg_hks_metatable.h) and the loop on FUN_00db98e0 are the base's in order. Left:
+// the collected-kind tests. The base has four switches lowered as bit tests from 0 (`cmp eax, 0xc; ja; bt
+// r15d, eax` with 0x17f0 held in r15d), the key's and the value's tested again inside the `||` (no value
+// carried); a bool helper's switch becomes a lookup bitmap in the helper before it is inlined (`sub 4`,
+// 383), and a chain of `==` is merged in pairs by InstCombine (`and 14; cmp 8`). Next: the source form
+// whose tests reach the code generator as switches branching to the prints (gcBarrier's form: the cases
+// leave to code, not to a returned constant), and then the metatable's reload (base `mov esi, 0` on the
+// skip path).
+void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
+{
+    HksTable *hash = reinterpret_cast<HksTable *>(const_cast<Table00dd0f90 *>(table));
+    FUN_00dd2590(D_15bccf7, table, D_15bcdfd);
+    if (hash->metatable)
+        FUN_00dd2590(D_15bcd4c, hash->metatable, D_15bce07);
+    HksObject key;
+    key.type = 0;
+    const int weakness = getTableWeakness(reinterpret_cast<lua_State *>(state), hash);
+    const char *weakValues = weakness & 1 ? D_14b31ee : D_14b31f3;
+    const char *weakKeys = weakness & 2 ? D_14b31ee : D_14b31f3;
+    int field = 1;
+    for (;;) {
+        const HksObject value = FUN_00db98e0(hash, &key);
+        if (!(value.type & 0xf))
+            break;
+        if (isCollected(key.type) || isCollected(value.type)) {
+            if (isCollected(key.type))
+                FUN_00dd2590(D_15bcd1a, field, key.value.pointer, weakKeys);
+            if (isCollected(value.type))
+                FUN_00dd2590(D_15bcd1a, field, value.value.pointer, weakValues);
+            ++field;
         }
     }
     FUN_00dd2590(D_15bcdf1);

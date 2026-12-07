@@ -11,13 +11,13 @@
 
 /* derived names: the class built by its constructor FUN_00eb3c90
  * (config/vtables.derived.base.txt names it from that constructor's vtable
- * store), over Object013b9d70 (the constructor first calls that class's,
+ * store), over Object016ba8e0 (the constructor first calls that class's,
  * FUN_00d5f7d0). 0x328 bytes (FUN_00eb3c60's operator new). Slot 2
  * (FUN_00eb45d0) and slot 3 (FUN_00eb40d0) override the base's; slot 3 calls
  * the base's first and sets +0x2bc at its end. The destructor is the class's
  * key function (leaf_00eb3fb0.cpp), so that unit emits the vtable and the
  * destructors. */
-class Object00eb3c90 /* derived name */ : public Object013b9d70
+class Object00eb3c90 /* derived name */ : public Object016ba8e0
 {
   public:
     Object00eb3c90();

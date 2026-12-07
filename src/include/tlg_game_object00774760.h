@@ -15,16 +15,24 @@
 struct Mode00785d40 { /* derived name */
     u8 unknown0[0x13c];
     int unknown13c; /* +0x13c */
+    /* +0x140, +0x144: the two scales Object016ad9f8's slot 6 takes when its
+     * own is below zero (FUN_0079cbe0) */
+    float unknown140;
+    float unknown144;
 };
 
 struct Start00774760 { /* derived name */
     u8 unknown0[0x8];
     float length; /* +0x8 */
-    u8 unknownc[0x4c];
+    u8 unknownc[0x24];
+    Object016b85e0 *node30; /* +0x30: its mover read by FUN_0079cbe0 */
+    u8 unknown38[0x20];
     Mode00785d40 *unknown58; /* +0x58 */
     u8 unknown60[0x70];
     Float4A rotationd0; /* +0xd0: a rotation (FUN_00778370) */
     Float4A unknowne0;  /* +0xe0: a point, copied by FUN_00799ae0 */
+    u8 unknownf0[0x10];
+    Float4A unknown100; /* +0x100: a velocity, copied by FUN_0079cbe0 */
 };
 
 /* derived names: the body at +0x68 as the overrides of slot 6 read it */
