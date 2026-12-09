@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_math.h"
 
-Float4A FUN_00315a10(const Float4 &rotation, float x, float y, float z); /* derived name */
+Float4A FUN_00315a10(const Float4A &rotation, float x, float y, float z); /* derived name */
 
 /* derived names: a point turned in place by the inverse of the rotation at
  * the first argument (its x, y and z negated into a temporary of the
@@ -16,7 +16,7 @@ Float4A FUN_00315a10(const Float4 &rotation, float x, float y, float z); /* deri
  * module every row holds) */
 Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point) /* derived name */
 {
-    *point = FUN_00315a10(Float4(-rotation->x, -rotation->y, -rotation->z, rotation->w), point->x,
+    *point = FUN_00315a10(Float4A(-rotation->x, -rotation->y, -rotation->z, rotation->w), point->x,
                           point->y, point->z);
     return point;
 }

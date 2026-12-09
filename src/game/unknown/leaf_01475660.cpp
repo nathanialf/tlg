@@ -8,6 +8,16 @@
 // base's 0 only when an indexed offset-0 GEP precedes the clip's in the loop header with
 // three GEPs (round 948S notes); then registers, the before arm's branch order, and the
 // after arm's `+ begin`, which InstCombine cancels here and the base keeps.
+// Round 1681E (the base's arms read, 1 compile): in each arm the base keeps the
+// cycles as a select in the arm's first block (`vmovss xmm4, 1.0; test esi, esi;
+// je; vdivss xmm4`: the select's diamond with the quotient sunk into it) and then
+// a BRANCH on the same flag around floorf (`test esi, esi; je` at 0x1475754 and
+// 0x147579b): the floor is conditional in the IR, the quotient's choice is not,
+// and `after` has two users (so the `+ begin` is not cancelled: a leaf for
+// Reassociate). Excluded: `if (loops) time = ...floorf(cycles)...; else time =
+// begin;` under the same ternary for cycles (19/120: the choice folds into the
+// branch and the 1.0 goes). Open: what keeps the choice out of the branch at the
+// unit stage (two values of the flag that meet only at the link).
 /* derived name: FUN_013fa6f0's copy over leaf_01474cc0.cpp's applier: each clip of
  * the list at its time, the time brought into the clip's span (wrapped when
  * it loops, else held at its ends), handed to the applier with the weight; a

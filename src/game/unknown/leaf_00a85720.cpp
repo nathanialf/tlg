@@ -76,6 +76,17 @@ static inline void setTopAt(lua_State *state, int index)
 // the unlock, this build moves the negative arm's value into the positive's register and stores once at
 // the join: FUN_00b75960's residual (leaf_00b75960.cpp). The top read in each arm instead of before the
 // test gives the same bytes.
+// Round 1684E (1 compile, taken back): the settop as a member of the call record in Lua's own form
+// (`while (state->top < state->base + index) (state->top++)->type = 0;`, the state read through the
+// record in each arm) keeps a store in each arm, as the base, but the loop then reloads the record's
+// state after every nil (a pointer store may alias it): 65/119 at 455 bytes. Reading for the next
+// attempt: the base's negative arm is `add rcx, rdx; mov [rax+0x48], rcx`, not the folded
+// `add [rax+0x48], rcx` of func_008ed750.cpp's form, so at selection the top's LOAD stood before the
+// branch while the two stores still had two addresses (two GEPs neither dominating the other; one
+// GEP and InstCombine merges the stores, as here). So the state and the top were read in each arm in
+// the unit's IR and hoisted late (SimplifyCFG's HoistThenElseCodeToIf needs both arms with a single
+// predecessor: not while the positive arm begins at an unrotated loop's header), after the last
+// InstCombine that could merge. The source that delays that hoist is not found.
 int FUN_00a85560(void *unknown, Sender00b75960 *sender, Owner00b75960 *owner,
                  Event00b75960 *event) /* derived name */
 {

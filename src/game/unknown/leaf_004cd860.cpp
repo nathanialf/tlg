@@ -58,7 +58,6 @@ void Path004bcc80::addCurve(const Point004cd860 &start, const Point004cd860 &con
  * far into the segment, its w the segment end's; end set when the last
  * point is reached (that point answered), and a path of no points answers
  * the origin with w 1 */
-// NONMATCHING: 94/100, 425 bytes as the base: the loop's length and remaining share swap xmm6 and xmm7 (the base allocates the remaining share first)
 void Path004bcc80::advance(Point004cd860 &point, bool &end, float step)
 {
     if (points.size() == 0) {
@@ -81,9 +80,9 @@ void Path004bcc80::advance(Point004cd860 &point, bool &end, float step)
             distance += step / length;
             break;
         }
-        step -= left;
         distance = 0.0f;
         ++index;
+        step -= left;
     }
     end = index >= last;
     if (end) {

@@ -50,7 +50,6 @@ static void bindContext(Object013cd320 *self) /* derived name */
 }
 
 void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
-const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);       /* derived name */
 
 /* derived names: the product of two rotations, the inverse of one, and a
  * point turned by one, each returned (temporaries of the statement: each in
@@ -67,7 +66,7 @@ inline Vec4 toVec4(const Float4A &value) /* derived name */
     return _mm_load_ps(&value.x);
 }
 
-inline const Float4A &turned(const Float4A &rotation, const Float4A &point) /* derived name */
+inline Float4A turned(const Float4A &rotation, Float4A point) /* derived name */
 {
     return *FUN_0134b990(&rotation, &point);
 }

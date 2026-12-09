@@ -7,6 +7,7 @@
 #include "tlg_lib_unknown.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_listslot.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* derived names: the physics record the object below holds at +0x28: its
  * world at +0x38 and the lock at +0x70 taken around a change to it */
@@ -20,7 +21,8 @@ struct Record00eb2af0 { /* derived name */
 /* derived name: what slots 6 and 8 of the class below are given: the index
  * of a world at +0xc */
 struct Argument00eb2af0 { /* derived name */
-    u8 unknown0[0xc];
+    u8 unknown0[0x8];
+    int unknown8;   /* +0x8: slot 8 at 0xeb3aa0 answers 1 at once when it is set */
     unsigned index; /* +0xc */
 };
 
@@ -32,7 +34,8 @@ class Object00cef230 /* derived name */
     virtual ~Object00cef230();
 
     ListSlot slot; /* +0x8 */
-    u8 unknown18[0x10];
+    u8 unknown18[0x8];
+    PhysicsExt *ext20; /* +0x20: the component whose body this is (slot 8 at 0xeb3aa0 reads it) */
     Record00eb2af0 *record28; /* +0x28 */
     u32 unknown30;
 };
@@ -66,6 +69,18 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
      * (leaf_00eb2f70.cpp's slots index it); the destructor removes the first */
     hknpBodyId bodyIds[2];
     bool unknown3c; /* +0x3c: the flag slot 6 stores (leaf_00eb2f70.cpp) */
+};
+
+/* derived names: the class whose vtable is at 0x16be950 (stored by
+ * FUN_00ea8520 only): the body of a component with a velocity and an angular
+ * velocity. Its destructor is leaf_013cc9e0.cpp's shared body; slots 4, 7
+ * and 8 (0xeb34d0, 0xeb3760, 0xeb3aa0) override the base's. */
+class Object016be950 : public Object00eb2af0 /* derived name */
+{
+  public:
+    virtual void slot4(); /* derived name; 0xeb34d0, not traced */
+    virtual void slot7(); /* derived name; 0xeb3760, not traced */
+    virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb3aa0 */
 };
 
 #endif

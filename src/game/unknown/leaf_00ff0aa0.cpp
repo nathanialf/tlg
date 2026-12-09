@@ -2,19 +2,23 @@
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
-#include "tlg_simd.h"
 
 Object016b85e0 *FUN_01003640(Object016b85e0 *node);             /* derived name */
 Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
 
-/* derived names: a position and a rotation, copied vector by vector (two
- * aligned 16-byte moves at 0xff0bdb) */
+/* derived names: a position and a rotation, copied whole (two aligned
+ * 16-byte moves at 0xff0bdb); the position's lanes are read from the copy
+ * (0xff0c22), the rotation handed on by its address */
 struct Frame00ff0b30 { /* derived name */
 
-    Frame00ff0b30(const Frame00ff0b30 &o) : position(o.position), rotation(o.rotation) {}
+    Frame00ff0b30(const Frame00ff0b30 &other)
+    {
+        position = other.position;
+        rotation = other.rotation;
+    }
 
-    Vec4 position; /* +0x0 */
-    Vec4 rotation; /* +0x10 */
+    Float4A position; /* +0x0 */
+    Float4A rotation; /* +0x10 */
 };
 
 /* derived names: what the owner's lookup at +0x1e8 answers through its slot
@@ -90,10 +94,19 @@ int FUN_00ff0aa0(Object00fef930 *self, void *a, void *b, int c, void *d, void *e
  * x axis of its rotation at +0x140, taken relative to the owner's frame
  * (its w the point's), then the owner's lookup's answer for the node
  * handed to slot 6; -1 when FUN_00fef930 or the search finds nothing */
-// NONMATCHING: 9/114, 470 bytes against 442 (single unit, round 1489D): the base keeps the
-// self, the entries and the index in rbx, r12 and r15d and reloads the stack guard's address
-// after the calls; the build holds the guard's address in r15 and spills the three; the frame's
-// position is promoted to a register here where the base subtracts it from its stack copy
+// NONMATCHING: 10/111, 444 bytes against 442 (single unit; round 1681E, 5 compiles; 9/114 at 470 before).
+// The body from the search to the entry's copy is the base's in kind and order: the frame's copy
+// (two 16-byte moves, its position's lanes read from the copy), the entry's position taken by
+// reference before the frame (the index widened and scaled ahead of the calls, 0xff0bc8), the
+// point made in two steps (the sums with the fourth word, then the frame's position taken off:
+// the fourth word's store stands before the differences). Left, allocation only: the base keeps
+// self, the entries, the index in rbx, r12, r15d over every call, reads the node from its
+// argument slot each time and loads the stack guard's address again after the calls; the build
+// gives the guard's address and the node registers (r15, r12) over FUN_00fef930 and spills self,
+// the entries and then the index. Excluded: the position as Float4Data (an unaligned move and the
+// rotation word by word, 458 bytes); the entry by reference instead of its position (the scaling
+// stays at the stores). 0x125d200 holds a copy of these bytes (over FUN_0125c000 and
+// FUN_0126eb60) and waits on this.
 int FUN_00ff0b30(Object00fef930 *self, Entry00ff0b30 *entries, void *b, int index, void *d, void *e,
                  Object016b85e0 *node, void *g) /* derived name */
 {
@@ -105,15 +118,17 @@ int FUN_00ff0b30(Object00fef930 *self, Entry00ff0b30 *entries, void *b, int inde
     Object016b85e0 *found = FUN_01003640(node);
     if (!found)
         return -1;
+    Float4 &position = entries[index].position;
     Float4A point;
     Frame00ff0b30 frame = self->owner->frame;
     FUN_01353470(reinterpret_cast<Float4 *>(&point), found->unknown140);
-    point.x = found->unknown120.x + point.x * 0.1f - lane(frame.position, 0);
-    point.y = found->unknown120.y + point.y * 0.1f - lane(frame.position, 1);
-    point.z = found->unknown120.z + point.z * 0.1f - lane(frame.position, 2);
-    point.w = found->unknown120.w;
-    FUN_0135b050(reinterpret_cast<const Float4A *>(&frame.rotation), &point);
-    entries[index].position = Float4(point.x, point.y, point.z, point.w);
+    point.set(found->unknown120.x + point.x * 0.1f, found->unknown120.y + point.y * 0.1f,
+              found->unknown120.z + point.z * 0.1f, found->unknown120.w);
+    point.x -= frame.position.x;
+    point.y -= frame.position.y;
+    point.z -= frame.position.z;
+    FUN_0135b050(&frame.rotation, &point);
+    position = Float4(point.x, point.y, point.z, point.w);
     Owner00ff0b30 *owner = self->owner;
     if (owner->lookup) {
         if (void *answer = owner->lookup->find(node, owner->unknown1c, owner->unknown20))

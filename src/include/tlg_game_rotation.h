@@ -12,6 +12,10 @@
  * argument (1,442 calls) */
 void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
 
+/* derived name: a point turned in place by a rotation and returned
+ * (leaf_0134b990.cpp; 1,111 calls, never inlined in the base) */
+Float4A *FUN_0134b990(const Float4A *rotation, Float4A *point); /* derived name */
+
 /* derived name: a rotation followed by another in place: the product made in
  * a local of the helper's own and copied back (FUN_00c09610: the inlined
  * local's slot is the frame's first, `lea rdi, [rbp-0x30]` above the

@@ -3,13 +3,12 @@
 #include "tlg_math.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rotation.h"
 
 extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
 
-/* derived names: the point turned in place by the rotation (leaf_0134b990.cpp)
- * and the nearest point of a segment (the copy of FUN_00f51880's body this
- * family calls out of line) */
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);
+/* derived name: the nearest point of a segment (the copy of FUN_00f51880's
+ * body this family calls out of line) */
 float FUN_01002940(Float4A &point, const Float4A &start, float ex, float ey,
                    float ez); /* derived name */
 
@@ -53,7 +52,7 @@ struct Segment00ff6070 { /* derived name */
 
 struct Frame00ff6070 { /* derived name */
     Float4 position;   /* +0x0 */
-    Float4 rotation;   /* +0x10 */
+    Float4A rotation;  /* +0x10 */
 };
 
 /* derived name: whether the point of the segment, placed by the frame,

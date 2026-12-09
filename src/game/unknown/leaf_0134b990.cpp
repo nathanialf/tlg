@@ -3,19 +3,24 @@
 
 /* derived name: the library region's point turned by a rotation, returned by
  * value through the hidden pointer (a 16-byte aligned result) */
-Float4A FUN_00315a10(const Float4 &rotation, float x, float y, float z); /* derived name */
+Float4A FUN_00315a10(const Float4A &rotation, float x, float y, float z); /* derived name */
 
 /* derived names: a point turned in place by the rotation at the first
  * argument, through FUN_00315a10 (the result's slot on the stack copied
  * back whole), and returned. Called and never inlined in the base: defined
  * over its own parameter types, leaf_00ff5e60.cpp's declaration is of
  * another name. */
-/* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
- * the link inlines it into 4 rowed callers where the base calls it, and 1 draft (round 513D:
- * cause not found; not its address range, its callers' count, its cost or its unit: a single
- * block, cost 25 under the link's threshold of 262 with its bonuses, and with it outside the
- * module every row holds) */
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point) /* derived name */
+/* OPEN (FINISHING rule 6): declared once in tlg_game_rotation.h since round 1683E (the rotation a
+ * Float4A, as FUN_0135b050's). Four rowed units still declare it under another name
+ * (leaf_00ff5e60.cpp, leaf_01262530.cpp and tlg_game_fadeslot00ff5c30.h's leaf_00ff5c30.cpp and
+ * leaf_01262300.cpp): with the header's declaration the link inlines it into their six rows where
+ * the base calls it (a module of the unit and this one: FUN_00315a10 called from the caller, 110
+ * bytes for 83); FUN_010efa90 keeps the call under the same declaration. Cause not found (round
+ * 513D: not its address range, its callers' count, its cost or its unit: a single block, cost 25
+ * under the link's threshold of 262 with its bonuses). The base calls it at 1,111 sites and
+ * inlines it at none. FUN_00ff5c30 reads the result as an unaligned vector (`vmovups xmm0, [rax]`
+ * at 0xff5ce2), this body stores it aligned through `point`. */
+Float4A *FUN_0134b990(const Float4A *rotation, Float4A *point) /* derived name */
 {
     *point = FUN_00315a10(*rotation, point->x, point->y, point->z);
     return point;

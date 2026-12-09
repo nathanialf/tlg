@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 
 /* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
  * "PhysicsExt", the parent "EntityExt", the size 0x60) with the field
@@ -44,6 +45,21 @@ struct VolumeExt : PhysicsExt {
 struct RigidBodyExt : VolumeExt {
     u8 unknownac[0xb4];
 };
+
+/* the class of the type D_5a8d750 points to: FUN_00e8efc0 registers it
+ * (FUN_00cbb0e0 at 0xe90187: the name "CharacterBodyExt", the parent
+ * "VolumeExt", the size 0xf0) with the field records "velocity" at +0xb0,
+ * "angularVelocity" +0xc0 and "mass" +0xd0 */
+struct CharacterBodyExt : VolumeExt {
+    Float4A velocity;        /* +0xb0: "velocity" */
+    Float4A angularVelocity; /* +0xc0: "angularVelocity" */
+    float mass;              /* +0xd0: "mass" */
+    u8 unknownd4[0x1c];
+};
+
+static_assert(offsetof(CharacterBodyExt, velocity) == 0xb0 &&
+                  offsetof(CharacterBodyExt, mass) == 0xd0 && sizeof(CharacterBodyExt) == 0xf0,
+              "CharacterBodyExt");
 
 static_assert(offsetof(PhysicsExt, body) == 0x48 && offsetof(PhysicsExt, physicsType) == 0x50 &&
                   offsetof(PhysicsExt, active) == 0x58 && sizeof(PhysicsExt) == 0x60 &&

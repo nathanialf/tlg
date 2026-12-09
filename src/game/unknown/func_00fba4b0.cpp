@@ -388,9 +388,6 @@ struct Source00fb33a0 : Frames00f3bf40 { /* derived name */
  * is 0 here) */
 void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float unknown);
 
-/* derived name: the point turned by the rotation, in place (leaf_013cd810.cpp) */
-const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);
-
 /* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
 extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
 

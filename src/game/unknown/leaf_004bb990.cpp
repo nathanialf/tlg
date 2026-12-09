@@ -28,6 +28,14 @@ struct MarkerEntry004bb990 {   /* derived name */
     MarkerEntry004bb990 *next; /* +0x10 */
 };
 
+/* derived names: an element of the array at +0xb8: its own index, a name
+ * and one bit for each of the name's markers (the bit of a marker's index) */
+struct MarkerSet004bbcf0 { /* derived name */
+    int index;             /* +0x0 */
+    Name name;             /* +0x4 */
+    u64 bits;              /* +0x8 */
+};
+
 /* derived names: what FUN_00464e90 adds to (0x4655a9): a table of 16
  * buckets at +0x0 from each name to its element, the elements at +0xa0 */
 class Markers004bb990 /* derived name */
@@ -35,10 +43,12 @@ class Markers004bb990 /* derived name */
   public:
     void FUN_004bb990(const Name &name, const Name &name8, const Float4A &vector10,
                       const Float4A &vector20);
+    void FUN_004bbcf0(const Name &name, unsigned hash);
 
   private:
     NameTable<MarkerEntry004bb990, 16> table; /* +0x0 */
     Array05943280<Marker004bb990> markers;    /* +0xa0 */
+    Array05943280<MarkerSet004bbcf0> sets;    /* +0xb8 */
 };
 
 /* derived name: an element appended (its index the count less one, read
@@ -59,4 +69,36 @@ void Markers004bb990::FUN_004bb990(const Name &name, const Name &name8, const Fl
     marker->vector20 = vector20;
     marker->flag30 = false;
     table.add(name, name.index)->value = marker->index;
+}
+
+/* derived name: the marker of a hash added to a name's set: the bit of the
+ * marker's index (none when the table has no entry of the hash) set in the
+ * element of that name, or a new element appended with its index, the name
+ * and the bit */
+// NONMATCHING: 124/126 at 448 bytes of 448 single-unit (round 1684E, 4 compiles): one pair in the other
+// order after the growth: the base has `shl rsi, 4` (the new slot's offset) before `mov rdi, rcx` (the
+// copy the name's raise shifts), this build the copy first (0x4bbe66). Before the post-RA scheduler the
+// order is the base's (pa.sh: the shift, the index's store, the widening, the copy, its shift); the
+// scheduler lifts the copy, an input of the `lock inc`: the post-RA tie class of the proposed
+// llvm-3.7.1-lockinc-01 patch (a compiler question, region-wide; not a source order).
+void Markers004bb990::FUN_004bbcf0(const Name &name, unsigned hash)
+{
+    u64 bit = 0;
+    if (const MarkerEntry004bb990 *entry = table.findByHash(hash)) {
+        const Marker004bb990 *marker = markers.begin() + entry->value;
+        if (marker)
+            bit = u64(1) << marker->index;
+    }
+    const unsigned index = name.index;
+    for (MarkerSet004bbcf0 *set = sets.begin(); set != sets.end(); ++set) {
+        if (set->name.index == index) {
+            set->bits |= bit;
+            return;
+        }
+    }
+    MarkerSet004bbcf0 set;
+    set.name = name;
+    set.index = sets.size();
+    set.bits = bit;
+    sets.pushOwned(set);
 }

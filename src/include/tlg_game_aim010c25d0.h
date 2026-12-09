@@ -64,8 +64,6 @@ struct Aim010c25d0 {  /* derived name */
     float angle;      /* +0x50: degrees about the bone's x axis */
 };
 
-/* derived names: a point rotated in place (the result its argument) */
-const Float4 *FUN_0134b990(void *field, const Float4A *point); /* derived name */
 /* derived name: a rotation looking from a point toward another, its up
  * toward a third, as four rows; 0 when the points are too close */
 int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,

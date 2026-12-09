@@ -43,7 +43,14 @@ void FUN_013fae50(FramePoser013fccf0 *self, int count)
 // NONMATCHING: register assignment and order only (59/97, every instruction the base's
 // operation): the base keeps the counter in rax and the sets' block in rsi where this has
 // rcx and rax, and stores the stack guard before the frame's offsets; an int or unsigned
-// counter and the index read before the frame change nothing
+// counter and the index read before the frame change nothing. Round 1681E (no source compile; 13
+// orders of the link-stage IR through the code generator alone): the six first loads of the loop
+// in eleven orders (the base's final order among them) and the frame's widening first or last in
+// the entry block leave the entry as it is: the loop's load order is not the cause. The entry
+// block is: the base widens the frame AFTER the guard's store, in rax, scales it there, stores
+// it to its slot and then clears rax for the counter (0x1404689..0x140469d); the build has the
+// widening in rdx ahead of the guard's store and the counter in rcx, and every register of the
+// loop follows from those two.
 void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
 {
     for (int i = 0; i < 5; ++i) {
@@ -60,7 +67,17 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
 // NONMATCHING: 805 bytes for 801, single-unit (round 1546S, 1 compile): FUN_01448aa0's residual: the
 // base sign-extends the three indices and shifts `frame` by 5 at the entry (`movsxd r12, esi;
 // mov [rbp-0x78], r12; shl r12, 5`), keeping it in r12 and the first frames block in r14 across the
-// first call; this build shifts `frame` after the call (r14) with the block in r12
+// first call; this build shifts `frame` after the call (r14) with the block in r12.
+// Round 1681E (one diagnostic of the link-stage IR through the code generator, no source
+// compile): with the target frame's address made BEFORE the first call and its first vector
+// stored through a cast of that address (not through a member address remade at the store) the
+// differing lines fall from 162 to 77 and the shift stands at the entry as the base's. This
+// build's IR remakes both member addresses after the call (InstCombine merges the element's
+// address into them). A 16-byte copy of a struct-typed first member (a Float4A: a memcpy whose
+// destination is a cast of the element's address) keeps the early address; a Vec4 load and store
+// through member 0 does not: evidence for the frame as two Float4A (the 664 family's model
+// question). Left after it: the stack address of the result kept in r15 where the base remakes
+// it before each call (FUN_00ff0b30's and FUN_0102fae0's picture).
 void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
                   float fraction) /* derived name */
 {

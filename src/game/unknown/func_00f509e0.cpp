@@ -353,9 +353,6 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 /* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
 extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
 
-/* derived name: the point turned by the rotation, in place (leaf_013cd810.cpp) */
-const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);
-
 /* derived names: the class whose vtable is at 0x16bf188
  * (config/vtables.derived.base.txt, stored by FUN_00f2c5d0): slots 0 and 2
  * are the shared empty function 0x1af750, slot 1 the shared deleting
