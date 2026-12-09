@@ -23,6 +23,20 @@ static inline Character00724ca0 *castCharacter(Object016b9108 *object) /* derive
 // inline function (cookbook 16862) the walk keeps the "not found" flag as the base. Left: the base
 // keeps the flag in r13b over FUN_00c91140 and selects after it (`test r13b, r13b; cmovne r14, rax` at
 // 0x7d75a9, the name's index spilled to -0x88); this build selects before the call (flag in dl).
+// Round 1661E's finding (recipe 1661E-1): the flag is made before the name is read (the second walk at
+// 0x7d7530, r13b) and the choice is evaluated after the name's string is loaded (`mov rsi, [r12+rax]`,
+// then `test r13b, r13b; cmovne r14, rax` at 0x7d75a9): the link-stage IR with the select moved by hand
+// below that load is the base under code generation alone. A unit-local struct {object, isCharacter}
+// with a forwarding findKept was equal (395 bytes) and is refused (a wrapper for one call site). Plain
+// forms excluded by bytes (round 1662E, same mini): (1) `bool isCharacter = isA(argument, D_5814e08);`
+// here and `(isCharacter ? static_cast<Character00724ca0 *>(argument) : 0)->findKept(name.string())`:
+// 47/104, 378 bytes, the flag where the base has it but the select before the string's load (the
+// receiver is evaluated before the argument); (2) the same with the string read into a local first:
+// 52/104, 384 bytes, the select after the load as the base, but the argument is reread from its slot
+// (`cmove rdi, [rbp-0x78]`) where the base keeps the pointer loaded for the first test in r14; (3)
+// (2) with the pointer copied to a Character00724ca0 local before the flag: 23/104, 374 bytes, the
+// choice folds into the walk and the flag is gone. What remains: a form that holds the pointer's
+// first load across FUN_00c91140 and still keeps the flag a flag at the link (the struct's member did).
 int FUN_007d7490(lua_State *state)
 {
     Object016b9108 *argument = 0;

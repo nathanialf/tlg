@@ -124,6 +124,13 @@ void FUN_00cf1190(Object00cf14d0 *snooper, Object016b85e0 *node, int unknown); /
 // rcx; test dl, dl; ...`): the select was in the call's block in the base's IR (a CMOV reading
 // EFLAGS is not sunk by MachineSink). Lead (not compiled): the entry's exact call form
 // `object ? castSnooper(object) : 0`, a phi in the caller's join.
+// Round 1662E, recipe 1661E-1 in plain form, two compiles, both excluded by bytes: (1) `bool
+// isSnooper = isA(object, D_5946918); bool isNode = isA(node, D_5939080);` inside the test and the
+// two choices written in the call: 63/108, 390 bytes: the snooper's select moves below the node's
+// walk with the shared zero, as the base, but the node's choice folds into its walk (a pointer
+// phi, no `mov dl, 1`); (2) the snooper's bool with castNode(node) kept: 45/108, 387 bytes, both
+// flags gone. So the snooper's side is a flag read in the call (form 1) and the node's side is not
+// a bool local next to it; the node's form that keeps `dl` beside form 1's snooper is what remains.
 int FUN_00cf2610(lua_State *state) /* derived name: RBSnooper_Regist */
 {
     Object016b9108 *object = 0;

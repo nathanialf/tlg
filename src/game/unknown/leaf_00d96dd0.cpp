@@ -33,6 +33,14 @@ inline void findObject(const HksTable *table, const HksObject key, HksObject &va
 // NONMATCHING: the nil value's two addresses are set value word first in the base (`lea r11, D+8;
 // lea r14, D`) and the key's tag test is `and ebx, 0xf; je` (the build: D first, `test bl, 0xf`), the
 // shape of about 80 sites of the base's script VM, none of them matched yet
+// Round 1659E, read with the IR (no compile): one class with FUN_00db9130 (leaf_00db9130.cpp): a value copied at a join through
+// two address phis. InstCombine's FoldPHIArgLoadIntoPHI turns each of the two value phis (type and
+// value, made by mem2reg from the object's two SROA slices, the later slice's phi first) into an
+// address phi and a load put at the block's first insertion point, so the loads end in the REVERSE
+// of the order the phis are visited: the build visits [value, type] and loads the type first; the
+// base's order needs the type's phi visited first (the slices promoted value first, or phis not
+// made by one mem2reg). No source form found: a field-wise copy, value first, does not change the
+// slices' order (not compiled).
 int FUN_00d96dd0(lua_State *state, const HksObject *object, HksObject *metatable)
 {
     HksApiTimer timer(state);

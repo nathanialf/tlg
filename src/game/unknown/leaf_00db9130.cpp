@@ -45,6 +45,14 @@ inline HksObject elementOf(const HksStruct *structure, int index)
  * value without a table); the call timed */
 // NONMATCHING: at the structure's join the base loads the value's pointer word before its type
 // (`mov r8, [rax]; mov esi, [r11]`); the build loads the type first
+// Round 1659E, read with the IR (no compile): one class with FUN_00d96dd0 (leaf_00d96dd0.cpp): a value copied at a join through
+// two address phis. InstCombine's FoldPHIArgLoadIntoPHI turns each of the two value phis (type and
+// value, made by mem2reg from the object's two SROA slices, the later slice's phi first) into an
+// address phi and a load put at the block's first insertion point, so the loads end in the REVERSE
+// of the order the phis are visited: the build visits [value, type] and loads the type first; the
+// base's order needs the type's phi visited first (the slices promoted value first, or phis not
+// made by one mem2reg). No source form found: a field-wise copy, value first, does not change the
+// slices' order (not compiled).
 HksObject FUN_00db9130(lua_State *s, const HksObject *objectToGet, int index)
 {
     HksApiTimer timer(s);

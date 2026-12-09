@@ -76,6 +76,9 @@ static inline void pushBooleanInt(lua_State *state, int b)
 // number (tag 3). Lua's own lua_pushboolean takes an int; a row needs the push the tree's other
 // functions use with the int from this function's own variable, which means that form of
 // pushBoolean in tlg_hks.h (465 units include it, so it is not changed in a round).
+// Round 1662E (1 compile): the out-of-line lua_pushboolean(state, result) of hks_lua_pushboolean.cpp
+// (its `b != 0` made by the link) is 61/142, 513 bytes: the arms' values fold to one bool widened
+// once at the join and the second lookup's loop is laid out before the first's exit; excluded.
 int FUN_0046bd20(lua_State *state) /* derived name */
 {
     int result = 0;

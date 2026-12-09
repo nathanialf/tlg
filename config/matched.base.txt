@@ -13024,3 +13024,4 @@ FUN_00e6f120 src/game/unknown/leaf_00e6f120.cpp
 FUN_00e75c20 src/game/unknown/leaf_00e75c20.cpp
 FUN_00e6ed60 src/game/unknown/leaf_00e6ed60.cpp
 FUN_00336530 src/game/unknown/leaf_00336530.cpp
+FUN_0046b820 src/game/unknown/leaf_0046b820.cpp
