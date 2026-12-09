@@ -15,6 +15,12 @@ extern const Name D_57d5494; /* derived name: the record's name looked for */
 // `test r15d, r15d; cmovne rax, rbx`: the number of an enclosing scope's exit, 0 or the loop's),
 // where this build returns the child on the loop's number alone (`cmp r15d, 2; jne; xor ebx, ebx;
 // mov rax, rbx`) and so counts in r15 and keeps the key's address in r14
+// Measured at the unit stage (round 1702E, IR after every pass, FUN_0045f4e0's body): a scope
+// around the whole body that holds a local (its end falling out to the `return 0`) forms the
+// second number as the base has it (phi [0: the scope's end and the null test], [the first
+// number]) at the first SROA; the unit's first Value Propagation then knows the first number is
+// 1 where it is not 2 and InstCombine folds the select. A destructor call in the loop's body
+// does not keep it. What keeps the range from that pass in the base is not found.
 Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier) /* derived name */
 {
     if (soldier->skeleton.model) {

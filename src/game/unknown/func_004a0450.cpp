@@ -377,13 +377,15 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
  * weapon handed to FUN_00431100 with its kind (8 first posting the record of
  * the owner's node under D_57d6d38 through FUN_004a6bf0, 8 and 9 marking
  * the kind's record). Whether it was taken. */
-// NONMATCHING: the answer's merge (303 bytes of 305, same blocks and calls): the base computes the
-// held weapon's compare before its null test (`cmp rax, r13; sete bl` at 0x45c54b, the flag the
-// way out reads) and answers `and r12b, bl` of two flags, the record found (r12, set before the
-// list's walk) and the kind's outcome (bl, the entry's compare on the null record's way), where
-// this build branches to the compare and answers one flag; an inline helper for the kind's part
-// with `record && taken` compiles the same. Lead: a source where the outcome is undefined on the
-// null record's way (two phis joined by InstCombine's select-to-and) (round 1137E)
+// NONMATCHING: 308 bytes of 305, single-unit, the blocks, calls and the answer's `and` of two
+// flags the base's (round 1702E: the second record as the if statement's own variable, the
+// returns inside it and `return false;` after it: the statement's exit number is the base's
+// r12b, set behind the null test, the returned value its bl). Left: on the null record's way the
+// base's bl still holds the held weapon's compare (`cmp rax, r13; sete bl` at 0x45c54b in the
+// entry block, live across the calls; here that way's value is undefined, the compare stands in
+// the held arm and the flags are bl and al), and the kind is in ebx where this build has r13d.
+// A local for the compare before the held test changes nothing (InstCombine sinks it). An inline
+// helper for the kind's part with `record && taken` gives one flag (round 1137E).
 bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* derived name */
 {
     Object00431030 *self = static_cast<Object00431030 *>(component);
@@ -395,30 +397,30 @@ bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* deriv
     Object016b85e0 *node = static_cast<Object016b85e0 *>(weapon);
     if (GameObjectExt *record = FUN_002a45c0(node, &D_57d549c, 0))
         record->flags5c |= 1;
-    GameObjectExt *record = FUN_002a45c0(node, &D_57d52a0, 0);
-    if (!record)
-        return false;
-    int kind = -1;
-    for (const Valued004a0450 *entry = D_57d6b00; entry->name.index; ++entry) {
-        if (entry->name == record->name58) {
-            kind = entry->value;
-            break;
+    if (GameObjectExt *record = FUN_002a45c0(node, &D_57d52a0, 0)) {
+        int kind = -1;
+        for (const Valued004a0450 *entry = D_57d6b00; entry->name.index; ++entry) {
+            if (entry->name == record->name58) {
+                kind = entry->value;
+                break;
+            }
+        }
+        switch (kind) {
+        case 8:
+            if (self->node) {
+                if (GameObjectExt *owner = FUN_002a45c0(self->node, &D_57d6d38, 1))
+                    FUN_004a6bf0(D_57d6d1c, D_57d6b88, owner->name58);
+            }
+            /* fall through */
+        case 9:
+            record->flags5c |= 1;
+            /* fall through */
+        case 10:
+            FUN_00431100(self, weapon, kind);
+            return true;
+        default:
+            return false;
         }
     }
-    switch (kind) {
-    case 8:
-        if (self->node) {
-            if (GameObjectExt *owner = FUN_002a45c0(self->node, &D_57d6d38, 1))
-                FUN_004a6bf0(D_57d6d1c, D_57d6b88, owner->name58);
-        }
-        /* fall through */
-    case 9:
-        record->flags5c |= 1;
-        /* fall through */
-    case 10:
-        FUN_00431100(self, weapon, kind);
-        return true;
-    default:
-        return false;
-    }
+    return false;
 }
