@@ -122,6 +122,12 @@ int Object01381810::FUN_01380570()
 // aligned move after the unaligned load (the copy here is one memcpy of alignment 4), and after the vectors
 // copies +0x10 onto itself (`vmovaps xmm0, [rax+0x10]; vmovaps [rax+0x10], xmm0`); the thunk 0x13805c0 waits
 // on this body. A lane-by-lane Float4A from Float4Data gave four integer moves (round 1296S)
+// Round 1664E, read, no compile: the copy of +0x10 onto itself is the LAST vector move, an aligned load
+// straight after the other stores and its store with nothing between. A store of a load from the same
+// address is dropped by InstCombine (visitStoreInst) and by dead store elimination only when the stored
+// value IS the load; one that reaches the store through a cast (the record's vector read as one type and
+// written as another, e.g. through an inline function of a second vector class) survives both. So the
+// source ends with the record's colour passed through something that returns it unchanged in this build.
 int Object01381810::FUN_01380900(Argument01380900 *argument)
 {
     Constants01380900 *constants = argument->holder->constants;

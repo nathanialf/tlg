@@ -98,27 +98,31 @@ int Object0137c110::FUN_0137bf90()
  * +0x2e0, +0x2e4, +0x2e8 and +0x300 of the entry it names into the output's
  * elements, one element per index. Its slot 4 overrides the base's slot 0, so
  * the base's slot 4 in this file stays declared. */
-// NONMATCHING: LSR's offset of the elements' pointer: the base keeps it at the element
-// (`vmovaps [rdx]`, the words at +0x10 to +0x1c), the build moves it to the last word
-// (`add rdx, 0x1c` before the loop, the vector at -0x1c); the same in the thunk 0x137c010.
-// The elements walked by a pointer give the base's offset but load the output's array after
-// the indices (the registers of the two swapped); the vector stored last, the same.
+// NONMATCHING: 8/31, 128 bytes both (round 1664E; 12/32 and 144 bytes before): the loop is the base's
+// instruction for instruction (elements and indices walked by pointers, the count run down, the
+// entries' address loaded once before it); what differs is the registers of the whole function (the
+// records in rdi for rdx) and one order before the loop: the base loads table, elements, indices,
+// entries; the build table, indices, elements, entries. Excluded by bytes: the entries read through
+// the table inside the loop (the base's order and registers up to there, 14/31, but the load stays
+// in the loop: nothing hoists it, also with the vector copied lane by lane as floats); the indices
+// declared before the elements (9/31, the list's address in rcx). The thunk 0x137c010 waits on this.
 void Object0137c110::FUN_0137c010(Output0137c090 *output, int, int record)
 {
     const Array05943280<unsigned> &list = records->records.at(record).list(records->variant);
     unsigned count = list.size();
     if (!count)
         return;
-    Entry0137c090 *entries = records->table->entries;
-    Element0137c090 *elements = output->elements;
-    const unsigned *indices = list.begin();
-    for (unsigned i = 0; i < count; ++i) {
-        const Entry0137c090 &entry = entries[indices[i]];
-        Element0137c090 &element = elements[i];
-        element.unknown0 = entry.unknown2f0;
-        element.unknown10 = entry.unknown2e0;
-        element.unknown14 = entry.unknown2e4;
-        element.unknown18 = entry.unknown2e8;
-        element.unknown1c = entry.unknown300;
-    }
+    Table0137c090 *table = records->table;
+    Element0137c090 *element = output->elements;
+    const unsigned *index = list.begin();
+    Entry0137c090 *entries = table->entries;
+    do {
+        const Entry0137c090 &entry = entries[*index++];
+        element->unknown0 = entry.unknown2f0;
+        element->unknown10 = entry.unknown2e0;
+        element->unknown14 = entry.unknown2e4;
+        element->unknown18 = entry.unknown2e8;
+        element->unknown1c = entry.unknown300;
+        ++element;
+    } while (--count);
 }

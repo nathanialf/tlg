@@ -70,10 +70,10 @@ Name D_58298c0[] = {Name(D_15a668d, false), Name(D_15a66a8, false), Name(D_15a66
                     Name(D_15a6751, false), Name(D_15a675d, false), Name(D_15a6772, false),
                     Name(D_15a6782, false), Name(D_15a6798, false), Name(D_15a67a8, false),
                     Name(D_15a67bd, false), Name(D_15a67cd, false), Name(D_15a67e3, false)};
-// NONMATCHING: this list's array destructor (FUN_00a96710) is a loop over its 11 names in
-// the base, where the build unrolls it (655 bytes; the 9-name lists of func_00abd0f0.cpp
-// are unrolled in both); the initializer (FUN_00a95bd0) differs in register assignment
-// only (r14 and r15 exchanged around two of the lists' strings).
+// NONMATCHING: FUN_00a95bd0 (this file's static initializer): 617/627, 2758 bytes both: register
+// assignment only (r14 and r15 exchanged around two of the lists' strings). The three lists'
+// array destructors (FUN_00a966a0, FUN_00a96710, FUN_00a96780: a loop each) are equal since the
+// compiler of round 1636 (D103); the round-old line about an unrolled 11-name loop is gone.
 Name D_58299a0[] = {Name(D_15a67f3, false), Name(D_15a680b, false), Name(D_15a6825, false),
                     Name(D_15a683c, false), Name(D_15a6853, false), Name(D_15a6869, false),
                     Name(D_15a6881, false), Name(D_15a6896, false), Name(D_15a68b6, false),

@@ -17,6 +17,14 @@ namespace LuaBindings
 // source's order has it).
 // Round 552C, module dump: as VectorMin3's (leaf_00e7f030.cpp): w is a's last use before
 // allocation and takes rax; the base's edx needs a live past it.
+// Round 1664E, 3 compiles, excluded by bytes: the first vector copied by value (`const Float4 a =`:
+// the same 58/60, the copy leaves the same loads); `a.x < b.x ? b.x : a.x` (the second vector's floats
+// in the registers and the first's folded: 52/60); `b.x < a.x ? a.x : b.x` (58/60, the same one
+// register). The spelling of the comparison does not move the fourth float's load.
+// Round 1664E, DIAGNOSTIC (not kept: a local made only to order two loads): with `const float w = a.w;`
+// before the constructor's arguments the function is EQUAL (60 instructions, 195 bytes). The base's IR
+// loads the fourth float before the three compared ones (leaf_013e3840.cpp's note: the same line in
+// four functions there). Open: the source that reads w first by itself.
 int VectorMax3(lua_State *state)
 {
     int count = state->top - state->base;

@@ -13025,3 +13025,4 @@ FUN_00e75c20 src/game/unknown/leaf_00e75c20.cpp
 FUN_00e6ed60 src/game/unknown/leaf_00e6ed60.cpp
 FUN_00336530 src/game/unknown/leaf_00336530.cpp
 FUN_0046b820 src/game/unknown/leaf_0046b820.cpp
+FUN_003e3e60 src/game/unknown/leaf_0134f4d0.cpp _ZN14Object0134f4d05slot3Ev

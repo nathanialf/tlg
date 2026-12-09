@@ -19,6 +19,8 @@ namespace LuaBindings
 // load is a's last use and takes rax; the base's edx needs a still live at w's definition (w
 // loaded before one of a's floats before allocation; the post-RA scheduler gives x, y, z, w in
 // both). The DAG's order of independent loads.
+// Round 1664E: see VectorMax3's note (leaf_00e7f100.cpp): equal there with the fourth float read into a
+// local first (a diagnostic, not kept); the same is expected here (not compiled).
 int VectorMin3(lua_State *state)
 {
     int count = state->top - state->base;

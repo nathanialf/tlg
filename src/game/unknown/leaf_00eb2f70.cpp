@@ -99,6 +99,13 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
     // NONMATCHING: FUN_00eb0280 (the deleting destructor's thunk): it takes the deleting destructor's
     // body (252 bytes) where the base's jumps to it (9 bytes): its inline cost is under the hinted
     // threshold here and over it in the base (FUN_00eb0180 itself equal, round 1566D).
+    // Round 1664E, one compile: the destructor defined in the class body without the keyword (no
+    // inline hint: clang's CodeGenFunction.cpp line 633 gives the hint to a declaration that says
+    // inline) inlines nothing (D1 5 bytes, D0 75, both thunks calls): excluded, so the hint is the
+    // base's. The unit's own bitcode has the thunk inlined at the unit stage (linkonce_odr, no
+    // single-use bonus). The base inlines the complete destructor into its thunk (0xeb00b0) and not
+    // the deleting one: its limit lies between the two costs, which differ only by the delete's part
+    // (four loads, the size's shift, compare and select, one indirect call).
     static void operator delete(void *object, unsigned long numBytes)
     {
         freeReferencedObject(object, numBytes);
