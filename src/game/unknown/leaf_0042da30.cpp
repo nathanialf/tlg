@@ -4,6 +4,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_counted00474a20.h"
+#include "tlg_game_front0042da30.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
@@ -62,27 +63,22 @@ void Object016a9990::FUN_0042d660()
  * the node (+0x120) and the heading made the direction its rotation (+0x140)
  * turns the z axis to, flattened to the ground plane and of unit length
  * (w 1). */
-// NONMATCHING: 25/51, the same size (also in a mini with func_00503fb0.cpp): the base loads
-// the division's 1.0 from the pool right after the first copy's load (`vmovss xmm2, [0x14d4e60]`
-// at 0x42da42); the build loads it next to the division; the operations the same. lastPos and
-// lastDirXZ retyped Float4A in the class (as Float4 the copies were vmovups). Round 1645B.
+/* The direction is rotationFront's (rotation_front.cpp: a function of another
+ * unit, in line here by the link; with tlg_game_front0042da30.h's note), read
+ * as FUN_004b64e0 reads its turned x axis: the flat copy, its squared length
+ * over the two lanes, the w carried through. */
 void Object016a9990::FUN_0042da30()
 {
     if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28)) {
         lastPos = pos;
         lastDirXZ = dirXZ;
         pos = node->unknown120;
-        const float x = node->unknown140.x;
-        const float y = node->unknown140.y;
-        const float z = node->unknown140.z;
-        const float w = node->unknown140.w;
-        const float inverse = 1.0f / (x * x + y * y + z * z + w * w);
-        const float hx = 2.0f * (x * z + y * w) * inverse;
-        const float hz = (w * w + z * z - x * x - y * y) * inverse;
-        const float lengthSquared = hx * hx + hz * hz;
+        const Float4A front = rotationFront(node->unknown140);
+        const Float4A flat(front.x, 0.0f, front.z, front.w);
+        const float lengthSquared = flat.x * flat.x + flat.z * flat.z;
         float scale = 0.0f;
         if (lengthSquared - EPSILON * EPSILON > 0.0f)
             scale = 1.0f / sqrtf(lengthSquared);
-        dirXZ.set(hx * scale, 0.0f, hz * scale, 1.0f);
+        dirXZ.set(flat.x * scale, 0.0f, flat.z * scale, flat.w);
     }
 }
