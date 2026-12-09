@@ -241,7 +241,15 @@ template <class T> class Array05943280 /* derived name */
         unsigned index = count++;
         if (count > capacity)
             grow(count);
-        new (&data[index]) T(value);
+        /* a trivially copied element (a pointer, an int) is assigned, the
+         * value read before the slot is addressed (FUN_00228880 and
+         * FUN_00c149a0: `mov rcx, [r14]; mov edx, r15d; mov [rax+rdx*8],
+         * rcx`, the value in the first register); one with a copy
+         * constructor is constructed in place (FUN_002db990) */
+        if (__has_trivial_copy(T))
+            data[index] = value;
+        else
+            new (&data[index]) T(value);
     }
 
     /* a copy of the value put at `index`, the elements from there on moved

@@ -7,10 +7,14 @@ struct Frustum00d0c4f0 { /* derived name */
     Float4A planes[6];
 };
 
-/* derived name: a plane scaled to a normal of unit length */
+/* derived name: a plane scaled to a normal of unit length. The length is
+ * taken over the lanes by index, reads with a float's alignment: the planes
+ * read back from the volume come in with `vmovupd` (0xd0c62a, 0xd0c6a5,
+ * 0xd0c6f0), the scaled lanes go back with `vmovaps`. */
 static inline void normalize(Float4A &plane) /* derived name */
 {
-    const float scale = 1.0f / sqrtf(plane.x * plane.x + plane.y * plane.y + plane.z * plane.z);
+    const float scale =
+        1.0f / sqrtf(plane[0] * plane[0] + plane[1] * plane[1] + plane[2] * plane[2]);
     plane.x *= scale;
     plane.y *= scale;
     plane.z *= scale;
@@ -19,7 +23,6 @@ static inline void normalize(Float4A &plane) /* derived name */
 
 /* derived name: the planes of the volume a projection matrix maps to the
  * unit box (near, far, left, right, bottom, top), each normalized */
-// NONMATCHING: 157/160: the first three planes, reloaded after their stores (past GVN's scan), are read with `vmovapd` where the base reads them with `vmovupd` (a load the base's IR knows only 4- or 8-byte aligned; the stores are aligned in both); a float pointer for the reads loses the loop's shape (1/161)
 void FUN_00d0c4f0(Frustum00d0c4f0 *frustum, const Matrix01343890 *matrix)
 {
     const Float4A *m = matrix->rows;

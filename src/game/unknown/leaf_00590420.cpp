@@ -37,6 +37,13 @@ struct SpringValue590420 { /* derived name */
 // differs from the base only in the last product's operand order (`vmulss xmm0, xmm0, xmm4` against
 // the base's xmm4, xmm0): the base's IR has kt first, so its ranks differ (Reassociate) and its
 // combiner did not fire. Not compiled.
+// Round 1653E, read against Reassociate.cpp (no compile): the base's outer product has kt as its
+// LEFT operand and the inner product on the right. A rewrite of three leaves (kt, stiffness, d) never
+// gives that: RewriteExprTree keeps the subtree in operand 0. So in the base's unit the inner product
+// stiffness * d was a LEAF of the outer one when Reassociate ran (a second use then, or a value that
+// only became a product after it: the result of a function of another unit inlined at the link), and
+// canonicalizeOperands left kt first (the lower or equal rank). Next: a caller-side form in which the
+// spring's force is a value of its own with a second reader.
 int FUN_00590420(ValueOwner583950 *self, void *arg) /* derived name */
 {
     SpringNode590420 *node =

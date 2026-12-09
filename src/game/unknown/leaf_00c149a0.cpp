@@ -9,9 +9,7 @@
  * needed: with one caller in the module the link inlines the member into it
  * and deletes it (round 559D: FUN_00c14850 written alone held it inlined;
  * with a second caller it was equal). */
-// NONMATCHING: the registers of the last store: the base loads the value first (`mov ecx, [r14];
-// mov edx, r15d`), the build takes the slot's index first (ecx) and the value second. Both are local
-// to the block and allocated in order; the IR forms the index before the value's load (the
-// placement's address first). Over counted references the value is used after the store (the
-// count's raise), a range of its own allocated first, and FUN_002db990 is equal.
+// NONMATCHING: equal as a single unit since round 1653E (69 instructions, 220 bytes: the template
+// assigns a trivially copied element); no row until FUN_00d4a7a0, the second caller, is written:
+// with FUN_00c14850 alone in the module the link inlines the member and deletes it (round 559D).
 template void Array05943280<int>::addUnique(const int &);

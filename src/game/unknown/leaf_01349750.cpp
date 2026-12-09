@@ -15,6 +15,10 @@
 // case 2 jumps into case 3's growth (`ja 0x1349947`), this build keeps a second growth. removeAt's range check is a
 // `sub` here, a `cmp` in the base, from the same register split. Next: the source of the second register (an
 // unsigned count, or the size() read in each case) with an IR dump.
+// Round 1653E: addUnique assigns a trivially copied element now (FUN_00228880's order), add() still
+// constructs it in place, so the two appends differ in the IR and the unit is 1083 bytes; with the same
+// assignment in add() (measured, not kept: add() is inlined all over the game and needs a module build to
+// rule on) it is 974 bytes, 36/249: nearer the base's 965 than either other state.
 void FUN_01349750(Array05943280<float> *values, const float &value, int operation,
                   int index) /* derived name */
 {

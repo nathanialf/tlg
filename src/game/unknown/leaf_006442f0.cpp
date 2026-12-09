@@ -31,6 +31,13 @@ extern const int D_14f01b0[5];
 // table's load came from another block and MachineSink moved it in (MachineSink.cpp 3.7.1 ~720:
 // only along an edge whose target has one predecessor). In-module (a probe with
 // func_00503fb0.cpp) the compare is the only difference, 83 instructions each.
+// Round 1653E, two minis with func_00503fb0.cpp: the table's entry read into a local after the
+// lookup and before the object's test is sunk by InstCombine into the compare's block and folded
+// again (79/83); the test as an inline helper taking the entry by value reads it at the loop's top
+// and keeps it on the stack across the lookup's calls (313 bytes): MachineSink does not carry it
+// down. So the entry's load stood in the block of `test r13, r13` at selection AND InstCombine
+// could not sink it: the compare's block had a second predecessor then, or the entry had a second
+// reader. FUN_00644430 and FUN_00644570 (func_00640dc0.cpp) wait on the same answer.
 bool FUN_006442f0() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {

@@ -32,17 +32,17 @@ class Object016beae0 : public Object00f0e560 /* derived name */
     SoundHandle other28;  /* +0x28 */
     u8 unknown2c[0x8];
     s8 unknown34;    /* +0x34 */
-    s8 unknown35[3]; /* +0x35 */
+    s8 unknown35[2]; /* +0x35 */
+    s8 unknown37;    /* +0x37 */
 };
 
-// NONMATCHING: the four bytes at +0x34: the base stores them as a byte, a 16-bit word and a byte in
-// that order (also 0xeb6e4d, 0xeb7095, 0xebd6a7), but as four bytes in the constructor (0xeb6d81);
-// four byte stores here become one 32-bit store, and this memset puts the byte at +0x37 before the
-// word. The deleting destructor FUN_00ebf580 differs at the same place only.
-// Round 599C, link-stage IR compiled alone: the memset and a single i24 store give the same
-// (byte first, also with -pre-RA-sched=source): the two stores of one TokenFactor; 0xebd6a7 has
-// an unrelated store between the base's word and byte, so the base is that form too. Chained
-// i16 then i8 stores give the base's order. Decided in SelectionDAG, after the IR.
+/* The four bytes at +0x34: a byte, a pair and a byte. The pair is set in one
+ * 16-bit store (a two-byte memset), which the byte stores on either side do
+ * not join: `mov byte [rbx+0x34], 0xfe; mov word [rbx+0x35], 0xffff; mov byte
+ * [rbx+0x37], 0xff`, the same three stores at 0xeb6e4d, 0xeb7095 and 0xebd6a7
+ * (there with another store between the word and the last byte). A
+ * three-byte memset puts the last byte before the word (its two stores are
+ * unordered); four byte stores become one 32-bit store. */
 Object016beae0::~Object016beae0()
 {
     if (sound.id >= 0) {
@@ -55,6 +55,7 @@ Object016beae0::~Object016beae0()
         sound.id = -1;
         unknown34 = -2;
         memset(unknown35, -1, sizeof(unknown35));
+        unknown37 = -1;
     }
     owner->count84--;
 }

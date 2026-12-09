@@ -13013,3 +13013,7 @@ FUN_01340310 src/game/unknown/leaf_01340310.cpp
 FUN_01342d50 src/game/unknown/leaf_01342d50.cpp
 FUN_01331f60 src/game/unknown/leaf_01331f60.cpp
 FUN_00ea20b0 src/game/unknown/leaf_00ea20b0.cpp _Z12FUN_00ea20b0P14Object00ea20b0PK16Argument00ea20b0
+_ZN13Array05943280IP14Object00228880E9addUniqueERKS1_ src/game/unknown/leaf_00228880.cpp
+FUN_00ebf4d0 src/game/unknown/leaf_00ebf4d0.cpp _ZN14Object016beae0D1Ev
+FUN_00ebf580 src/game/unknown/leaf_00ebf4d0.cpp _ZN14Object016beae0D0Ev
+FUN_00d0c4f0 src/game/unknown/leaf_00d0c4f0.cpp
