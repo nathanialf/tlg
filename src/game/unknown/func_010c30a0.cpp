@@ -119,21 +119,22 @@ Object014068b0::Object014068b0(int size) : owner(0), count(size)
  * epsilon) and the first as the pose's vector with w 1. The vector is
  * copied through a named local, kept in the frame (the stack guard), as
  * FUN_0145a690's position is. */
-// NONMATCHING: 372 bytes against 356, one register copy: the frame's offset is
-// `mov rdx, rax; shl rdx, 5` where the base shifts the extended counter in place
-// (`shl rax, 5`, rbx + rax for the lanes); the rest is the base's code (the lanes,
-// the squares, the estimate, the integer join of the rotation, the guarded copy),
-// the 16 bytes being that copy and the alignment before the VECTOR_W arm.
-// Round 1016C, four compiles; not traced: what keeps the extended counter live
-// across the shift (a coalescing question for the next round).
+// NONMATCHING: 79/86 at 356 bytes of 356 (round 1677E, 2 compiles; 20/87 at 372 before): the rotation
+// copied to a local BEFORE the pose's index is read (found on the link-stage IR under the code generator
+// alone, e1677/var_1408960.py: with the index's load after the four lanes' the counter's extension is
+// shifted in place and x, y take the base's xmm5, xmm4). Left: z and w in each other's register (the base
+// z in xmm2, w in xmm3): the four lanes' ranges are the same length, so the order is the allocator's
+// tie; 14 further IR orders (the lanes' load order, the squares', the products', the index among the
+// lanes) and one search run do not give it. FUN_0148d930 (func_012cef10.cpp's copy, slot 2 of
+// Object0148c070, 356 bytes) is this body with that unit's VECTOR_W and waits on it.
 void Object014068b0::FUN_01408960()
 {
     for (unsigned i = 0; i < count; i++) {
         Model014068b0 *model = owner->model;
-        const int index = indices.at(i);
         const Frame016c1128 &frame = frames30.at(i);
-        model->poses[index].rotation =
-            normalizedRotation(reinterpret_cast<const Float4A &>(frame.unknown10));
+        const Float4A rotation = reinterpret_cast<const Float4A &>(frame.unknown10);
+        const int index = indices.at(i);
+        model->poses[index].rotation = normalizedRotation(rotation);
         Float4A position;
         position = reinterpret_cast<const Float4A &>(frame.unknown0);
         Pose014068b0 &target = model->poses[index];

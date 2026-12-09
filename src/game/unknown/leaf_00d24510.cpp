@@ -57,7 +57,16 @@ struct Handler00d24510; /* derived name */
 // of +0x80 (rax) for the paths that skip the element and reads it again only where the element's paths join
 // (0xd245c6), GVN's load PRE with one unavailable predecessor (GVN.cpp:1598 of 3.7.1); this build's element paths
 // reach the outer join apart, so +0x80 is read again there on every path and the first read is a `cmp` (1 compile,
-// round 1105D)
+// round 1105D). Round 1677E (2 diagnostics, source unchanged): FUN_00d243e0 (296 bytes, the function before
+// this one) is this body with the object in rdi, the same reload at its join (0xd24496); it waits on this
+// residual. Reading of the base's shape: ALL the element's paths (null, has an object, made, deleted) meet
+// in ONE block that holds only the reload, and the two skipping edges bring the first read: GVN's load PRE
+// needs exactly one unavailable predecessor and does not make such a block, JumpThreading's
+// SimplifyPartiallyRedundantLoad does (it splits every unavailable predecessor into one block and loads
+// there), and it runs only on a load that feeds the join's own conditional branch. So when JumpThreading
+// ran the second read of +0x80 was TESTED at the join (a test later proved away). Two forms that fold
+// before JumpThreading, excluded by bytes: `held80 ? cast(held80) : 0` before the buffer's read; the held
+// pointer as a non-primary base of the source (a null-checked downcast): both 290 bytes, as before.
 void FUN_00d24510(Handler00d24510 *, Object016ba190 *self) /* derived name */
 {
     if (!self->held80.get())

@@ -56,6 +56,14 @@ struct Object01397f30 { /* derived name */
 // (stack guard; zeroed by vxorps at -0x20 and a qword at -0x10), stores 0 at +0x1d8 and copies the
 // local's last 16 bytes to +0x1e0; here the local is promoted (the loop's memset survives stage 1,
 // the module's SROA removes it). The construct that keeps such a local through SROA is not found.
+// Reading added in round 1677E (no compile; FUN_013984e0, slot 7 of 0x16cf9f8 and 0x16cfd08, is this body
+// over the fields 0x38 further and waits on it): the local is zeroed WHOLE (16 bytes at -0x20, 8 at -0x10:
+// a 24-byte memset's two stores), its first 8 bytes reach the record as a constant (`mov qword [rax+0x1d8],
+// 0`) and its last 16 as one block read from local+8. A 24-byte memcpy lowers as 16 then 8, so the copy is
+// not one: it is an 8-byte value (forwarded) and a 16-byte block copy from offset 8, which MemCpyOpt does
+// not turn into a memset (its source is not the memset's pointer). And SROA never split the local (the
+// first 8 bytes are still zeroed though nothing reads them): one use of it covers all 24 bytes and cannot
+// be split. So the tail is a member of its own type {8 bytes; 16-byte aggregate}, not `int rest[6]`.
 int FUN_01397f30(Object01397f30 *self, Argument01397f30 *argument) /* derived name */
 {
     Holder01397f30 *holder = argument->unknown10;

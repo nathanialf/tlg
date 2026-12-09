@@ -28,7 +28,15 @@ static inline float copySign00f6ebc0(float value, float sign)
 // the order of the basis's operations after Reassociate (the base: h10's `s + -2` first, then 3 - 2s,
 // the sum h11 + h01 + h00 then h10). The factored basis (s^2 (s - 2) + s ...) is further off.
 // Two return statements (an early one inside `if (size >= start)` and one at the end) give the same
-// bytes as this form (round 1299E).
+// bytes as this form (round 1299E). Round 1677E (1 compile, not kept): the matched sibling's basis text
+// (leaf_010160e0.cpp: `points = (2 s3 - 3 s2 + 1) p0 + s2 (3 - 2 s) p1; tangents = (s3 - 2 s2 + s) m0 +
+// (s3 - s2) m1`), whose base bytes hold the same operations, gives 20/72 here: so the sibling's text is not
+// what orders this body. Read from the base's operand orders (Reassociate writes the higher rank first and
+// multiplies the two lowest first): `p1 * (3 - 2s)` then `s2 * that`; `m1 * (s2 - s)` then `s * that`;
+// but `h00 * p0` and `h10 * m0`: p1 and m1 outrank the polynomials they scale, p0 and m0 do not, and s2
+// and s outrank p1 and m1. The build has every segment constant at one rank (four phis of the block). The
+// five other copies (0x1015f70, 0x1215490, 0x1227330, 0x124bbe0, 0xfbd880; FUN_01015bd0's callback) are
+// not written: they wait on this one.
 float FUN_00f6ebc0(float value, float end, float start) /* derived name */
 {
     if (value < start)

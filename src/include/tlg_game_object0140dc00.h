@@ -788,8 +788,23 @@ struct Element016d5cb0;
 struct Frame01435930 { /* derived name */
     Frame01435930(const Element016d5cb0 &element, int turned);
 
-    Vec4 position; /* +0x0 */
-    Vec4 rotation; /* +0x10 */
+    /* a copy is the two vectors one after the other (two 16-byte moves at
+     * 0x1435972 and at 0x1435a25, the other frame's address read once) */
+    Frame01435930(const Frame01435930 &other)
+    {
+        position = other.position;
+        rotation = other.rotation;
+    }
+
+    Frame01435930 &operator=(const Frame01435930 &other)
+    {
+        position = other.position;
+        rotation = other.rotation;
+        return *this;
+    }
+
+    Float4A position; /* +0x0 */
+    Float4A rotation; /* +0x10 */
 };
 
 /* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180

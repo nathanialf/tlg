@@ -204,6 +204,17 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         }
     }
 
+    /* the scale set the same way, its three floats compared (FUN_00cbd9b0:
+     * `vucomiss; jne` three times over +0x100, the value's address formed
+     * before the node's, `vmovaps`) */
+    void setScale(const Float4A &value) /* derived name */
+    {
+        if (scale.x != value.x || scale.y != value.y || scale.z != value.z) {
+            scale = value;
+            flags |= 1;
+        }
+    }
+
     Float4A unknown70; /* +0x70: the first of the rows; not traced */
     u8 unknown80[0x30];
     /* +0xb0: a 4x4 transform, rows of x, y, z and the translation, that

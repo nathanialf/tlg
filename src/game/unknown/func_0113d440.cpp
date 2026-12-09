@@ -241,35 +241,36 @@ inline void Element016d5cb0::reset()
 /* FUN_01435930: the element's frame moved along its own x axis by the
  * element's reach (the w kept) and turned by one of the element's two
  * turns, then given back to the element */
-// NONMATCHING: 15/77 single-unit (270 bytes, base 294), 2 compiles: VECTOR_W's lane copy is the
-// base's; the base copies the element's frame as two 16-byte moves (here one 32-byte move), computes
-// the three lanes before storing any, makes the two products in two calls with their own
-// temporaries (here one call after a pick of the operand), and reads the element's frame pointer
-// once for the two stores back (here again before the second).
+// NONMATCHING: 42/77 single-unit, 277 bytes of 294 (round 1677E, 4 compiles; 15/77 at 270 before, with casts
+// between Vec4 and Float4A that are gone: the frame's vectors are Float4A now). The base's are: the frame
+// copied in and out as two 16-byte moves with its address read once (the frame's own copy, member by
+// member: tlg_game_object0140dc00.h), the copy before the identity's lanes, the axis in the header helper's
+// local (tlg_game_axis01353470.h's axisX: the inlined local is the frame's first slot, -0x40, above the
+// copy at -0x60), the three lanes computed before any store (set()). LEFT, one thing: the two products. The
+// base makes each in a temporary of its own (-0x70 and -0x80, never shared with the axis's slot: no
+// lifetime ends, so two calls and a shared store of the result); here each `product` local has a lifetime,
+// stack colouring puts both in the axis's slot and the two calls merge into one behind a pick of the
+// operand. That is a product handed back BY VALUE (`rotation = product(from.rotation, element.unknown120)`
+// in each arm: the call's temporary has no lifetime markers); no such helper exists over FUN_013439c0
+// (tlg_game_rotation.h has the in-place rotateBy only) and one is not made for this function alone.
 Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
 {
-    reinterpret_cast<Float4A &>(rotation) =
-        Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
     const Frame01435930 from = *element.frame;
-    const Float4A &fromRotation = reinterpret_cast<const Float4A &>(from.rotation);
-    Float4 axis;
-    FUN_01353470(&axis, fromRotation);
+    rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    const AxisValue01353470 axis = axisX(from.rotation);
     const float reach = element.reach94;
-    lane(position, 0) = reach * axis.x + lane(from.position, 0);
-    lane(position, 1) = reach * axis.y + lane(from.position, 1);
-    lane(position, 2) = reach * axis.z + lane(from.position, 2);
-    lane(position, 3) = lane(from.position, 3);
+    position.set(reach * axis.f[0] + from.position.x, reach * axis.f[1] + from.position.y,
+                 reach * axis.f[2] + from.position.z, from.position.w);
     if (turned) {
         Float4A product;
-        FUN_013439c0(&product, &fromRotation, &element.unknown120);
-        reinterpret_cast<Float4A &>(rotation) = product;
+        FUN_013439c0(&product, &from.rotation, &element.unknown120);
+        rotation = product;
     } else {
         Float4A product;
-        FUN_013439c0(&product, &fromRotation, &element.unknown70);
-        reinterpret_cast<Float4A &>(rotation) = product;
+        FUN_013439c0(&product, &from.rotation, &element.unknown70);
+        rotation = product;
     }
-    element.frame->position = position;
-    element.frame->rotation = rotation;
+    *element.frame = *this;
 }
 
 /* FUN_0141ea00: the axes set again from this file's VECTOR_W and VECTOR_X,

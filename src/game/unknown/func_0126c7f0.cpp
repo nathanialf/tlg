@@ -254,9 +254,6 @@ void FUN_01482a60(Object016d7888 *self) /* derived name */
 }
 
 /* FUN_0126c6f0: slot 2 of the class, with this file's axes */
-// NONMATCHING: 17/60 at the base's 60 instructions: the same stores in order, the axes' halves
-// in other registers (the base loads x into rax and rdx and y's second half after the clearing,
-// here all four halves before it)
 Axes01000aa0 Object01481650::slot2() const
 {
     return Axes01000aa0::make();
