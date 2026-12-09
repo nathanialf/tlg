@@ -45,9 +45,10 @@ int FUN_00dc0440(lua_State *s, int argument, int def);
 /* derived name: the table library's "concat" (Lua's tconcat): the values
  * of the table argument from the third argument (1) to the fourth (the
  * table's length) joined by the second (an empty separator) */
-// NONMATCHING: 726 bytes for 726, 143/163 single-unit (round 1384E, 1 compile): (1) hksi_hksL_checktable's
-// type test, FUN_00deda10's open class (the base branches on 5 and 12 each beside the 9-or-10 test; the
-// build joins them in one `or`); (2) the buffer's characters' address kept in r15 from buffinit to the loop,
+// NONMATCHING: 705 bytes for 726, 63/163 single-unit (round 1693E; 726 and 143/163 in round 1384E):
+// (1) hksi_hksL_checktable's type test, FUN_00deda10's open class (the base branches on 5 and 12 each
+// beside the 9-or-10 test; the build joins them in one `or`; the base's under the general reader of
+// leaf_00deda10.cpp's note, 77/163 then); (2) the buffer's characters' address kept in r15 from buffinit to the loop,
 // where the base adds 0x200 to it for the end (`add r15, 0x200`) and the build forms the end afresh
 // (`lea r15, [rbp-0x30]`) and holds the start in rcx. The loop is the base's (the value first, the
 // separator before each next one, rotated).

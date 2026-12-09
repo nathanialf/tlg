@@ -64,7 +64,17 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
  * func_01174d00.cpp): the frame `frame` of each of the five poses' frame sets made the one
  * between its frames `from` and `to` at the fraction, and the vector `frame` of its vector set
  * the same mix of the two */
-// NONMATCHING: 805 bytes for 801, single-unit (round 1546S, 1 compile): FUN_01448aa0's residual: the
+// NONMATCHING: 104/167 at 805 bytes for 801 (round 1693E; 95/167 since the compiler of round 1691E,
+// remat-01; 26/169 before it). Round 1693E (4 compiles, 2 of them diagnostics): (1) the remainder taken
+// before the two splats gives the base's vector half of the entry (1.0 loaded first, the fraction kept in
+// xmm0 and saved in xmm2 across the second splat): kept. (2) DIAGNOSTIC, not in the tree (it casts over the
+// frame's fields; e1693/func_0108cf60.cpp.diag_float4a): the frame copied as two 16-byte aligned structs
+// through a reference bound before the call = 126/167 at 810 bytes: `frame` << 5 in r12 at the entry, the
+// block in r14, every line from the second call on the base's but six spill slots. HELD on the frame's
+// model: Frame016c1128 as two Float4A (tlg_game_frame.h, 41 units; the 664 family's question). Left after
+// it (9 bytes): the base keeps `from` in rbx and `to` in r15 over the first call (five callee-saved
+// registers in the first pass), this build `from` in r15 and `to` spilled (rbx idle until the second
+// pass). 805 bytes for 801, single-unit (round 1546S, 1 compile): FUN_01448aa0's residual: the
 // base sign-extends the three indices and shifts `frame` by 5 at the entry (`movsxd r12, esi;
 // mov [rbp-0x78], r12; shl r12, 5`), keeping it in r12 and the first frames block in r14 across the
 // first call; this build shifts `frame` after the call (r14) with the block in r12.
@@ -76,13 +86,13 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
 // address into them). A 16-byte copy of a struct-typed first member (a Float4A: a memcpy whose
 // destination is a cast of the element's address) keeps the early address; a Vec4 load and store
 // through member 0 does not: evidence for the frame as two Float4A (the 664 family's model
-// question). Left after it: the stack address of the result kept in r15 where the base remakes
-// it before each call (FUN_00ff0b30's and FUN_0102fae0's picture).
+// question). The stack address of the result kept in r15 (left then) is the base's since remat-01.
 void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
                   float fraction) /* derived name */
 {
+    const float rest = 1.0f - fraction;
     const Vec4 toWeight = _mm_set1_ps(fraction);
-    const Vec4 fromWeight = _mm_set1_ps(1.0f - fraction);
+    const Vec4 fromWeight = _mm_set1_ps(rest);
     for (int i = 0; i < 5; ++i) {
         Array01343a80<Frame016c1128> &frames = self->sets.at(i).frames;
         setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));

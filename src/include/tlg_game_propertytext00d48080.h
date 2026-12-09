@@ -20,4 +20,11 @@ struct PropertyText00d48080 {         /* derived name */
 void FUN_00d48080(PropertyText00d48080 *made, const char *text,
                   const Property00e78f90 *property); /* derived name */
 
+/* derived name: an object's property set from the text; what it returns
+ * starts as 0 (`xor eax, eax` at 0x13a6f8c, before the first test's way
+ * out) and FUN_013ae630 hands it on (`mov ebx, eax` at 0x13ae7b2). Its
+ * body is not written. */
+int FUN_013a6f60(const Property00e78f90 *property, Object016b9108 *object,
+                 PropertyText00d48080 *text, int mode); /* derived name */
+
 #endif

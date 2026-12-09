@@ -97,20 +97,21 @@ size_t strcspn(const char *s, const char *set);
 char *strtok(char *s, const char *separators);
 time_t time(time_t *t);
 
-/* the C library's broken-down time (FreeBSD's layout: os.time's frame keeps
- * tm_isdst 0x20 bytes into it) */
+/* the C library's broken-down time: os.time's frame (FUN_00de65e0) keeps
+ * tm_isdst 0x20 bytes into it and the whole of it in the 40 bytes between
+ * rbp-0x58 and the guard at rbp-0x30, so nothing 8 bytes wide follows the
+ * nine fields. 0x28 bytes. */
 struct tm {
-    int tm_sec;
-    int tm_min;
-    int tm_hour;
-    int tm_mday;
-    int tm_mon;
-    int tm_year;
-    int tm_wday;
-    int tm_yday;
-    int tm_isdst;
-    long tm_gmtoff;
-    char *tm_zone;
+    int tm_sec;    /* +0x0 */
+    int tm_min;    /* +0x4 */
+    int tm_hour;   /* +0x8 */
+    int tm_mday;   /* +0xc */
+    int tm_mon;    /* +0x10 */
+    int tm_year;   /* +0x14 */
+    int tm_wday;   /* +0x18 */
+    int tm_yday;   /* +0x1c */
+    int tm_isdst;  /* +0x20 */
+    int unknown24; /* +0x24 */
 };
 
 time_t mktime(struct tm *tm); /* NID verified as "mktime" */

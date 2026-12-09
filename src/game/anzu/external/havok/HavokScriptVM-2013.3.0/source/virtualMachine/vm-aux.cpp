@@ -74,8 +74,15 @@ void FUN_00dd30b0(luaL_Buffer *buffer)
 // come out as one `or` of the 5 and 12 compares before one test of 9 and 10, the base keeps each compare
 // beside the 9/10 test in its own branch (`test dl, al; jne`, `and cl, al; jne`); and the stack's top is
 // read once before the room test and again only after the growth call in the base (load PRE), read in
-// the test (`add rax, [r14+0x48]`) and again after the merge here. Lead for the second: whether the
-// helper's `n > 0` test is still standing when GVN runs (a third predecessor without the load stops PRE)
+// the test (`add rax, [r14+0x48]`) and again after the merge here (that second residual goes with the
+// first: under the general reader the whole function is the base's)
+// Round 1693E (finding 1690E-2 / 1691E): the two shapes are two inlining histories of ONE check. With
+// hksi_hksL_checktable reading the type through hksi_lua_type twice (the general reader, any index) this
+// function is equal single-unit (103 instructions, 359 bytes), but the row FUN_00dee3a0 and the drafts FUN_00ddf100 and FUN_00ddedd0
+// (the base's three factored sites, `or dl, dil`) then lose their test; a `static inline` forwarder at
+// those three sites kept both shapes and was REFUSED (it emits nothing, works only by its linkage through
+// the inliner's deferral, Inliner.cpp:351-399). Open: what gives rawset, table.insert and table.maxn the
+// check's body run through the unit's passes with the index unknown, under the general reader.
 int FUN_00dedbc0(lua_State *s)
 {
     hksi_hksL_checktable(s, 1);

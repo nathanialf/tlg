@@ -87,14 +87,16 @@ void Object016d6130::FUN_01447300(int frame)
 /* slot 6: the frame `frame` of each of the five poses' frame sets made the
  * one between its frames `from` and `to` at the fraction, and the vector
  * `frame` of its vector set the same mix of the two */
-// NONMATCHING: 805 bytes for 801, three compiles (round 1497S): the five unrolled calls, the frame
-// copies, the weights' splats (the fraction's first) and each mix's add (the fraction's product
-// first) are the base's; left is register allocation and scheduling (the base keeps `to` in r15 and
-// `frame` << 5 in r12 from the entry, here in rcx and r14 shifted after the first call)
+// NONMATCHING: 104/167 at 805 bytes for 801 (round 1693E, 1 compile; 95/167 before): the five unrolled
+// calls, the frame copies, the weights' splats (the fraction's first) and each mix's add (the fraction's
+// product first) are the base's, and the entry's vector half since the remainder is taken before the
+// splats (the base loads 1.0 before it splats the fraction, 0x1448ac6). Left: FUN_014047f0's residual
+// (func_0108cf60.cpp's note: the frame's model, then `from` and `to` in rbx and r15).
 void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
 {
+    const float rest = 1.0f - fraction;
     const Vec4 toWeight = _mm_set1_ps(fraction);
-    const Vec4 fromWeight = _mm_set1_ps(1.0f - fraction);
+    const Vec4 fromWeight = _mm_set1_ps(rest);
     for (int i = 0; i < 5; ++i) {
         Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
         setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));

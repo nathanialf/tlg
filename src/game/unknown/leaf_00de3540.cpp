@@ -20,7 +20,7 @@ struct SaveHeader00de3540 { /* derived name */
  * out from under the result */
 // NONMATCHING: 710 bytes for 787 single-unit (round 1626E, 3 compiles). The frame (the source at
 // rbp-0x80 with no char array in it, the header at rbp-0x38 next to the guard) and the read loop
-// (readBytes into the header, no fast path) are the base's. Left: (1) hksi_hksL_checktable's type test
+// (readBytes into the header, no fast path) are the base's. Left: (1; the base's only under the general reader of leaf_00deda10.cpp's note) hksi_hksL_checktable's type test
 // (FUN_00deda10's open class: the base's `test dl, al; jne; and cl, al; jne`); (2) the tag's tests: the
 // base tests K, O, R, E in turn from one 64-bit load of the header (the version its high half), the
 // error's bytes from a dword and a byte load: separate branches whose byte loads GVN widened; here the

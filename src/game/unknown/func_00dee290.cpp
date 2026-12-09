@@ -3,8 +3,13 @@
 
 /* derived name: the base library's "rawget" (its entry in the table at
  * 0x16bc680): the table argument's value under the second argument, raw */
-// NONMATCHING: hksi_hksL_checktable's test (the base's `seta`/`sete` pair form, the class of FUN_00de65e0) and
-// setTop's end (the base stores the top before it reads the base again, FUN_00deb930's residual).
+// NONMATCHING: 15/72, 270 bytes for 261 (round 1693E): hksi_hksL_checktable's type test, leaf_00deda10.cpp's
+// residual (41/72 at 268 under the general reader its note describes). Left beside it: setTop's
+// end, FUN_00deb930's residual: the base stores the top on both ways out of the loop and reads the base again
+// after the store on the loop's way (0xdee32f, 0xdee339). Measured, round 1691E, under the general reader: with hksi_lua_rawget defined
+// in another unit and inlined by the link this function is equal in a mini (72 instructions, 261 bytes: the
+// link's JumpThreading clones the store before its GVN makes the reload). Not applied: the row FUN_00dbaac0
+// holds the same hksi_lua_rawget in line where the link leaves it a call (119 bytes in a mini for 391).
 int FUN_00dee290(lua_State *s)
 {
     hksi_hksL_checktable(s, 1);

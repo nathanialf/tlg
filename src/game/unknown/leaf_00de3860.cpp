@@ -18,8 +18,9 @@ struct DumpHeader00de3860 {
  * light userdata, read before the second is popped), the dumper's reference
  * table made under it at the frame's second slot, the header written first;
  * the buffer's bytes pushed as a string; one result. derived name */
-// NONMATCHING: 44/137 single-unit, 519 bytes against 520 (round 1093D, 1 compile): the first 32 instructions
-// are the base's. Then hksi_hksL_checktable's type test, FUN_00deda10's noted class (the base branches on
+// NONMATCHING: 43/137 single-unit, 508 bytes against 520 (round 1693E; 57/137 under the general reader of
+// leaf_00deda10.cpp's note; 44/137 at 519 in round 1093D, 1 compile): the first 32 instructions
+// are the base's. Then hksi_hksL_checktable's type test, FUN_00deda10's class (the base branches on
 // (not 9 or 10) and 5, then (not 9 or 10) and 12; here 5 and 12 joined in one `or`). Then the insert: the
 // base holds 1 - index as -1 in ebx from before the table's creation (`mov ebx, 0xffffffff`, `lea rcx,
 // [rdx+rbx]`) and keeps both bound tests; here the index is folded (one test against 0x80000000).

@@ -22,15 +22,14 @@ extern int HksCollector::HksGcWeights::*const D_151f030[12];
  * that is not a weight's, a value that is no number or a negative one is
  * an error, as is an empty table. The collector's scale follows from the
  * new weights. No result. derived name. */
-// NONMATCHING: 584 bytes for 576 in a mini with leaf_00c91140.cpp (round 1690E, 3 compiles), measured
-// with hksi_hksL_checktable reading its type through hksi_lua_type (any index; scratch e1690's
-// tlg_hks_checktable_general.patch): then the type test (`test dl, al; jne; and cl, al; jne`), the
-// weights' defaults (the two constants), the option, the number's three reads, the member store and
-// the copy to the collector are the base's. Two things are left. (1) The header's checktable reads
-// its type through typeOf, an ARGUMENT's reader: with it the -1 here is read as a slot below the
-// frame's base (wrong) where the base tests `top - 1 >= base` (0xde9f21); the general reader is
-// cookbook 29780's question (it makes seven checktable drafts equal single-unit and breaks the row
-// FUN_00dee3a0, whose base holds the factored test). (2) Both lua_next sites: the base stores the
+// NONMATCHING: 584 bytes for 576, 49/151 in a mini with leaf_00c91140.cpp (round 1690E, 3 compiles;
+// measured again in round 1691E UNDER THE GENERAL READER (hksi_hksL_checktable through hksi_lua_type,
+// any index; not the header's form: leaf_00deda10.cpp's note says why; the header's typeOf reads
+// arguments only, so this body's -1 is WRONG until the reader is general):
+// the -1 here is read from the top now, `top - 1 >= base` as the base tests at 0xde9f21): the type test
+// (`test dl, al; jne; and cl, al; jne`), the weights' defaults (the two constants), the option, the
+// number's three reads, the member store and the copy to the collector are the base's. One thing is
+// left. Both lua_next sites: the base stores the
 // top past the value, tests the key's tag and stores the popped top in the block that follows (the
 // error's block 0xde9fbb, the loop's exit 0xdea0a8); nextEntryAt comes with the pop speculated
 // (`cmove` before one store, 4 bytes each): leaf_00ddf100.cpp's residual, the library's own

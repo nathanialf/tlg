@@ -15,6 +15,7 @@ D_583260c
 # hold that one store, in <unit>): `<symbol> once <function> <unit>`.
 D_5ace510 once FUN_00b8a480 src/game/unknown/func_00b8a480.cpp
 D_5a8df98
+D_16dc0c8
 # A folded variable (docs/DECISIONS-2.md D101): the base holds no bytes of it; never written,
 # local when the base was built, every read folded away. tools/game_module.py refuses the
 # row unless <unit> alone defines it (zero, external linkage), no unit stores it and the

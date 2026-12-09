@@ -13,9 +13,11 @@ extern const char D_15be737[28]; /* "cannot change the metatable" */
  * struct, given the second (nil, a table or a struct) as its metatable,
  * refused when its metatable has a __metatable field; the first argument
  * returned */
-// NONMATCHING: hksi_hksL_checktable's type test only, leaf_00deda10.cpp's residual (the base branches
-// twice on (not 9 or 10) and 5, then on (not 9 or 10) and 12; the build joins 5 and 12 in one `or`);
-// same size (332), the rest the base's
+// NONMATCHING: 71/92, 332 bytes both (round 1693E): hksi_hksL_checktable's type test, leaf_00deda10.cpp's
+// residual (90/92 under the general reader its note describes). Left beside it: setTop's
+// end only, FUN_00deb930's residual (the base stores the top before it reads the base again, `mov [rbx+0x48],
+// rax; mov rsi, [rbx+0x50]` at 0xdef61f; here the reload first): func_00dee290.cpp's note has the measured
+// mechanism (the API function after setTop inlined by the link, here hksi_lua_setmetatable).
 int FUN_00def540(lua_State *state) /* derived name */
 {
     hksi_hksL_checktable(state, 1);

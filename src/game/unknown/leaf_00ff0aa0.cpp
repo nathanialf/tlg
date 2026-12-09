@@ -94,7 +94,12 @@ int FUN_00ff0aa0(Object00fef930 *self, void *a, void *b, int c, void *d, void *e
  * x axis of its rotation at +0x140, taken relative to the owner's frame
  * (its w the point's), then the owner's lookup's answer for the node
  * handed to slot 6; -1 when FUN_00fef930 or the search finds nothing */
-// NONMATCHING: 10/111, 444 bytes against 442 (single unit; round 1681E, 5 compiles; 9/114 at 470 before).
+// NONMATCHING: 107/109, 442 bytes both since the compiler of round 1691E (remat-01), no edit: the allocation
+// below is the base's now. Left: two instructions, the second call's argument addresses made in the other
+// order after the first call (base `lea rsi, [rbp-0x40]; lea rdi, [rbp-0x50]` at 0xff0c09). Both are
+// rematerialised at the argument copies before FUN_0135b050 (rdi then rsi, e1691/pa_leaf_00ff0aa0.txt) and
+// lifted by the scheduler after allocation: its tie (the class of leaf_005817c0.cpp's note), not source order.
+// Before that compiler: 10/111, 444 bytes against 442 (single unit; round 1681E, 5 compiles; 9/114 at 470 before).
 // The body from the search to the entry's copy is the base's in kind and order: the frame's copy
 // (two 16-byte moves, its position's lanes read from the copy), the entry's position taken by
 // reference before the frame (the index widened and scaled ahead of the calls, 0xff0bc8), the

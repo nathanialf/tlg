@@ -36,9 +36,6 @@ static inline void pushProperty(lua_State *state, Object016b9108 *object,
     FUN_013513b0(property, object, &pusher);
 }
 
-void FUN_013a6f60(const Property00e78f90 *property, Object016b9108 *object,
-                  PropertyText00d48080 *text, int mode); /* derived name */
-
 /* derived name: an argument's string, null past the frame's top (no call
  * made for it: `xor r14d, r14d; cmp rsi, rax; jae` at 0xe736ac) */
 static inline const char *stringOrNull(lua_State *state, int argument)
