@@ -26,6 +26,8 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     int slot7() const;             /* FUN_004b3bd0: four points */
     Float4 slot8(int index) const; /* FUN_004b3be0 */
     void slot10();                 /* FUN_004b32b0, empty */
+    /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
+    bool chainsApart(const Float4 *point, float reach, float unused) const; /* derived name */
 
   private:
     /* the points slot 8 hands back: 32-byte entries from +0x2d0, the first
@@ -45,9 +47,12 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     };
 
     Ref00503fb0<Object016b9108> held60; /* +0x60 */
-    u8 unknown68[0x2d0 - 0x68];
-    Entry004b3be0 entries[0x10]; /* +0x2d0; how many is not traced */
-    u8 unknown4d0[0x60];
+    bool unknown68; /* +0x68: FUN_004b3630 answers false without it; not traced */
+    u8 unknown69[0x7];
+    /* +0x70 and +0x2d0: two runs of nineteen entries (the second ends where
+     * +0x530 begins; FUN_004b3630 reads the entries 2, 14, 15 and 16 of each) */
+    Entry004b3be0 entries70[19];
+    Entry004b3be0 entries[19]; /* +0x2d0 */
     Object0134f620 objects530; /* +0x530 */
     u8 unknown548[0xc8];
     /* +0x610: six nodes, each handed to FUN_00c57220 and emptied by the

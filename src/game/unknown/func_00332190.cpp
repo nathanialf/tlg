@@ -6,6 +6,7 @@
 #include "tlg_game_object003319f0.h"
 #include "tlg_game_object016a8650.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_side00331ba0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00332190 is this file's static initializer. It builds
@@ -196,26 +197,24 @@ extern Game00331ba0 *D_57c9390;
  * forward axis (its rotation's x axis) flattened to the ground and made a
  * unit vector, times the reach of the stage, added to the joint's position
  * at +0xa0; nothing without the joint */
-// NONMATCHING: 15/111 in the module, 502 bytes against 521 (round 667B). (1) The joints' count for the bound test:
-// the base loads it once in the table's found path (`mov r9d, [r8+0x240]` before the index's `movzx`) and compares
-// the register (GVN's PRE of the load the linear search already holds), the build compares the memory again. (2)
-// The products: the base multiplies (unit * forwardX) * reach with the stage's switch before the rotation's math;
-// this order gives (forwardX * reach) * unit (Reassociate ranks the reach's phi lowest), the math written first
-// gives the base's products but puts the switch after it.
-// Round 1687E (read, no compile): Reassociate builds ((lowest * next) * highest); the base's (unit * forwardX) * reach
-// with the reach's phi made BEFORE the math is not one reassociated product: unit * forwardX was already a value when
-// the unit's Reassociate ran (a normalized direction returned by a function that is a call at the unit stage and
-// in line after the link, as rotationFront is for the z axis: tlg_game_front0042da30.h). Here the direction is the
-// rotation's X axis flattened (x*x - y*y - z*z + w*w and 2 * (z*x - w*y), over the squared length). Next: scan the
-// base for a second site of this body (e1687/scan_zaxis.py's method); two sites allow the out-of-line form.
+/* The direction is rotationSide's (rotation_side.cpp: a function of another
+ * unit, in line here by the link, the flattening and the unit length inside
+ * it: the base multiplies (unit * forwardX) * reach, a product made before
+ * this unit's Reassociate saw the reach). The model and the joints' count
+ * are read into locals: the count's load then stands with the two tests in
+ * the block the lookup's paths join in (six instructions: the link's
+ * JumpThreading sends the lookup's misses past it, and GVN puts the load on
+ * the table's found path, `mov r9d, [r8 + 0x240]` at 0x331be6). */
 void Object016a8650::placeAhead(const Object003319f0 *holder)
 {
-    if (!holder->skeleton.model)
+    const Model0148a5e0 *model = holder->skeleton.model;
+    if (!model)
         return;
     const s16 index = holder->skeleton.jointIndex(D_57cdd08);
-    if (index < 0 || index >= (int)holder->skeleton.model->joints.size())
+    const int count = model->joints.size();
+    if (index < 0 || index >= count)
         return;
-    const Joint0148a5e0 *joint = holder->skeleton.model->joints.at(index);
+    const Joint0148a5e0 *joint = model->joints.at(index);
     if (!joint)
         return;
     float reach;
@@ -233,19 +232,9 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
         reach = 0.0f;
         break;
     }
-    const float x = joint->rotation().x;
-    const float y = joint->rotation().y;
-    const float z = joint->rotation().z;
-    const float w = joint->rotation().w;
-    const float scale = 1.0f / (x * x + y * y + z * z + w * w);
-    const float forwardX = (x * x - y * y - z * z + w * w) * scale;
-    const float forwardZ = 2.0f * (z * x - w * y) * scale;
-    const float lengthSquared = forwardX * forwardX + forwardZ * forwardZ;
-    const float unit =
-        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4A side = rotationSide(joint->unknown140);
     const Float4 &position = joint->position();
-    unknownA0.set(position.x + unit * forwardX * reach, position.y,
-                  position.z + unit * forwardZ * reach, position.w);
+    unknownA0.set(side.x * reach + position.x, position.y, side.z * reach + position.z, position.w);
 }
 
 void FUN_002307d0(Object016a7978 *self); /* derived name */

@@ -88,6 +88,12 @@ struct Record013cc540 { /* derived name */
 // Round 679C: the answer a switch, case 1 written first and -1 last: compared -1, 0, 1 as the base (single file
 // 93 of 94); left: the base's 0 set before the -1 test (`xor eax, eax`) with the default's own `xor eax, eax; jmp`,
 // and the 1 shared with the inner switch's tail; a fall-through from case 1 into case 0 gives the same bytes.
+// Round 1699E (no compile; the listing read): under today's compiler 66/94 at 355 bytes for 357. The
+// three compares are the base's (-1, 0, 1). Left as round 679C found: the base makes the 0 before
+// the -1 test (0x13cc621) and gives the default a block of its own (`xor eax, eax; jmp`,
+// 0x13cc67c): two blocks answer 0, so the -1 case and the default do not reach the return the
+// same way in its IR; and the inner flag's 1 arm jumps to the shared `mov eax, 1` (0x13cc688)
+// where the build puts that constant before the arms and holds the flag in rcx.
 int FUN_013cc540(void *self, const Source013cc540 *source,
                  Record013cc540 *record) /* derived name */
 {

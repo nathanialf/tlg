@@ -119,7 +119,18 @@ void Object00c51ba0::update()
  * rate at +0xb0 smoothed toward the game's, snapped to 1/30 when near it,
  * and the drift corrected by the rate made */
 // NONMATCHING: 96/105 single-unit, the same 604 bytes: all but the load of +0x1c0, which
-// the base schedules before the clamp's last cmov (here after it, before its test)
+// the base schedules before the clamp's last cmov (here after it, before its test).
+// Round 1700E (4 compiles, 1 machine dump): the order is made before register allocation (the
+// word is in edx in the base because the two addresses of the choice hold rax and rcx when it is
+// loaded; block-local ranges are assigned in the order they start). Measured: the word read into
+// a local before the clamp's statement gives the base's tail (`test` before `vminss`, the store
+// after it) but loads it before the addresses (eax; the addresses rcx, rdx), at the top of the
+// function or after the two stores alike; with the three operands as named locals and the read
+// after them the load stands exactly where the base has it (after the three stores of the
+// operands, before the first cmov), but named locals bring the stack check (lifetime markers).
+// So the base reads +0x1c0 AFTER the clamp's three temporaries are stored and BEFORE the clamp's
+// body: in C++ that is a further argument evaluated with them (the clamp and the paused word
+// handed to one inline function), not a statement. That function is not identified.
 void Object00c51ba0::setFrameTimes(float time, float step)
 {
     time18c = time;

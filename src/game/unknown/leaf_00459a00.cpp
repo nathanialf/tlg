@@ -1,40 +1,43 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00459a00.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: the record at +0x430 (leaf_00acdb40.cpp's Source00acdb40
- * read from its start): a kind first, a reach at +0x10, a value at +0x24
- * the target's +0x8c takes */
-struct Source00459a00 { /* derived name */
-    int kind;           /* +0x0 */
-    u8 unknown4[0xc];
-    float reach; /* +0x10 */
-    u8 unknown14[0x10];
-    int unknown24; /* +0x24 */
-};
-
-/* derived names: the record at +0x438 (leaf_00acdb40.cpp's Target00acdb40) */
-struct Target00459a00 { /* derived name */
-    u8 unknown0[0x8c];
-    int unknown8c; /* +0x8c */
-};
-
-/* derived names: the object FUN_0044f9e0 works on, as FUN_00459a00 sees it */
-struct Object00459a00 { /* derived name */
-    u8 unknown0[0x260];
-    Float4 position;        /* +0x260 */
-    u8 unknown270[0x1c0];   /* +0x270: handed to FUN_0044e770 */
-    Source00459a00 *source; /* +0x430 */
-    Target00459a00 *target; /* +0x438 */
-};
-
-/* derived names: FUN_0044e520 (584 bytes) sets the target from the object;
- * FUN_0044e770 (4714 bytes) works out the point the object goes to from
- * its position; neither written */
-void FUN_0044e520(Object00459a00 *self);
+/* derived names: FUN_0044e770 (4714 bytes) works out the point the object
+ * goes to from its position; not written */
 Float4 FUN_0044e770(Object00459a00 *self, const Float4 &position, u8 *unknown270,
                     Source00459a00 *source);
+
+/* derived name: the target set from the object where it stands: the nine
+ * values' defaults, the object's position and direction (and the opposite
+ * direction), no names, and whether the mesh finds the position
+ * (FUN_00441580, in line in the base). */
+void FUN_0044e520(Object00459a00 *self) /* derived name */
+{
+    Target00459a00 *target = self->target;
+    target->unknown70 = 0.0f;
+    target->unknown74 = 0.0f;
+    target->unknown78 = 0.1f;
+    target->unknown7c = 360.0f;
+    target->unknown80 = 0.0f;
+    target->unknown84 = 0.1f;
+    target->unknown88 = 360.0f;
+    target->unknown8c = 180.0f;
+    target->unknown90 = 1;
+    target->position50 = self->position50;
+    target->opposite60.set(-self->direction70.x, -self->direction70.y, -self->direction70.z,
+                           self->direction70.w);
+    target->position30 = self->position50;
+    target->direction40 = self->direction70;
+    target->name94.release();
+    target->name98.release();
+    target->name9c.release();
+    target->unknowna0 = 0;
+    target->founda4 = FUN_00441580(self, self->position50);
+    target->unknowna8 = 0;
+    target->unknownac = 0;
+}
 
 /* derived names: whether the object has arrived (called twice by
  * FUN_0044f9e0): a source of kind 0x14 sets the target at once; otherwise

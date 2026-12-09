@@ -23,6 +23,10 @@ static inline bool multiplyNumbers(HksObject left, HksObject right, HksObject *r
 // NONMATCHING: 24/92 (single file), 316 bytes against 317: the second operand's tags are tested 4 then 3
 // here (`cmp ebx, 4; jne`, the number's block the switch's next) where the base tests 3 then 4 (`cmp r14d, 3; je;
 // cmp r14d, 4; jne`); the first operand's tests, the slots and the slow path are the base's, the registers follow
+// Round 1699E, one diagnostic: the operands taken as Lua's own tonumber gives them (a pointer to the
+// operand or to the room, null for neither): 344 bytes, 10/98: both operands stay in the frame behind
+// their addresses. Not the base. See leaf_013beab0.cpp's note for the second operand's order (the block
+// after the switch is the join here, the string arm in the base).
 HksObject FUN_013bebf0(lua_State *s, HksObject left, HksObject right, const void *pc)
 {
     HksObject result;

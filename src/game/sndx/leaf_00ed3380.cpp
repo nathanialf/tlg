@@ -95,6 +95,16 @@ static inline int readNumber(const char *value) /* derived name */
 // dl before `value`); here SimplifyCFG folds them into one (`setne dl`). Lead: what keeps
 // FoldBranchToCommonDest from merging the digit block (its bonus instructions; the step before the
 // test in the base).
+// Round 1697E (three minis with a throwaway second unit, none kept): (a) the digit test a function
+// of another unit, this loop: the two tests apart and the end's test kept (`test dl, dl; sete`), but
+// the loop rotated (the NUL test at its foot), 503 bytes; (b) the same with the loop as `do { c =
+// *value; if (!c) break; ++value; } while (digit(c)); return !c;`: the base's loop (the load and the
+// NUL test at the head, `inc rsi` and the digit test the latch), but the end's `test dl, dl; jne`
+// (0xed3065) is threaded away, 455 bytes; (c) isDecimal whole in the other unit with (b)'s loop and
+// the digit test in line: the same 455 bytes (the link's jump threading threads the end). So the
+// base's loop is the latch-exiting form (not rotated) AND its end tests the character again without
+// threading; no form found with both. The 3.3 line's compiler on this unit is far from the base
+// (classifier only, e1697/log/c33_FUN_00ed2fa0.txt).
 /* derived name: an int setting by key, counted as read: the default when
  * the list has none, left as it is when the value is not a decimal number */
 void FUN_00ed2fa0(void *config, const char *key, int fallback, int *value) /* derived name */

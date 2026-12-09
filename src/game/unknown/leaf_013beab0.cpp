@@ -23,6 +23,12 @@ static inline bool subtractNumbers(HksObject left, HksObject right, HksObject *r
 // NONMATCHING: 24/92 (single file), 316 bytes against 317: the second operand's tags are tested 4 then 3
 // here (`cmp ebx, 4; jne`, the number's block the switch's next) where the base tests 3 then 4 (`cmp r14d, 3; je;
 // cmp r14d, 4; jne`); the first operand's tests, the slots and the slow path are the base's, the registers follow
+// Round 1699E, one diagnostic: operandNumber out of line in a second unit of a mini (inlined by the
+// link): the same 24/92 at 316 bytes, the second operand still 4 then 3. Read from the build: its
+// string arm does follow the tests (`cmp ebx, 4; jne; <string>; jmp; cmp ebx, 3; jne`), so the
+// block after the switch in the IR is the join (the subtraction), where the base's is the string
+// arm (cookbook 1720: the next block's case is compared last). The order is made where the two
+// calls are joined in subtractNumbers, not in operandNumber.
 HksObject FUN_013beab0(lua_State *s, HksObject left, HksObject right, const void *pc)
 {
     HksObject result;

@@ -11,6 +11,11 @@
 // (the switch formation of round 388D's notes; with state 3 its own arm all four become one switch)
 // Tried (672C): the 1 arm first: the switch compares 2 then 1 as the base (168 bytes, 28/54), state 3 still
 // joined to the default; the byte read once into a local: state 3 threaded but folded (`or 8`), 152 bytes.
+// Round 1699E, one diagnostic: the three arms as a function of a throwaway second unit of a mini
+// (inlined by the link): 184 bytes, 9/57, state 3's arm folded (`or byte [rdi + 0xe4], 8`). Not the
+// base. Reading: the base's state-3 path holds its own UNFOLDED copy of the last arm (`shl edx, cl`
+// with cl 3, 0xedd76d): the copy was made after the last pass that knows the state is 3 there
+// (GVN), so by a late JumpThreading; every form that lets an earlier one thread it folds the shift.
 int FUN_00edd740(SndxNode00edd740 *node, const int *state, int unknown)
 {
     const int s = *state;

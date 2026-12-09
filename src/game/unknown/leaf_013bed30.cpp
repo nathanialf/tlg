@@ -23,6 +23,9 @@ static inline bool divideNumbers(HksObject left, HksObject right, HksObject *res
 // NONMATCHING: 24/92 (single file), 316 bytes against 317: the second operand's tags are tested 4 then 3
 // here (`cmp ebx, 4; jne`, the number's block the switch's next) where the base tests 3 then 4 (`cmp r14d, 3; je;
 // cmp r14d, 4; jne`); the first operand's tests, the slots and the slow path are the base's, the registers follow
+// Round 1699E: no diagnostic of its own: leaf_013beab0.cpp's (the operand helper out of line in a
+// second unit: no change) and leaf_013bebf0.cpp's (a pointer-returning helper: 344 bytes) speak for
+// this copy: the order is made where the two calls are joined.
 HksObject FUN_013bed30(lua_State *s, HksObject left, HksObject right, const void *pc)
 {
     HksObject result;

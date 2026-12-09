@@ -396,15 +396,23 @@ static inline void copyRows(const Mapped00df3010 &mapped, Image00df3010 *image) 
 /* derived name: for a request whose record's +0x38 is 0x1b0, the
  * renderer's three readback resources mapped and copied into the three
  * images (+0x3dc8, +0x3dd8, +0x3dd0, in that order); 1, else 0 */
-// NONMATCHING: 32/160, 557 bytes against 587, the control flow and every load equal: the base defines the result 1 (r12d) before the third Map call and keeps it in r12 to the end, the renderer in r12 and the second image in r13 before it; here eax = 1 in the merge block, the renderer in r13 and the second image in r12 (the rest of the size is loop alignment)
+// NONMATCHING: 79/163, 597 bytes against 587 (round 1699E, 1 compile: the mapped record declared
+// before the record's test: its lifetime then ends in the return's block, the three ways out of the
+// third copy go straight to it and the result 1 is made once, before the third Map call, in a
+// register the calls keep: 32/160 before). Left: registers. The base keeps the guard's address in
+// rcx and reads it again at the end (0xdf351a), the second image in r13 from the first instruction,
+// the result and the renderer in r12 one after the other (`xor r12d, r12d` at the top, the
+// renderer's load, `mov r12d, 1` at 0xdf348c) and the context in the frame over the first copy
+// (-0x48, back into r14 at 0xdf33d5); the build keeps the guard's address in r13 until the
+// renderer takes it, the second image in r12 and the result in r14 from the top.
 int Object016bd3b0::readBackRenderer(Request00df3010 *request, Image00df3010 *first,
                                      Image00df3010 *second, Image00df3010 *third)
 {
+    Mapped00df3010 mapped;
     if (request->record->unknown38 != 0x1b0)
         return 0;
     Object05835fb0 *renderer = D_5835fb0;
     JsDeviceContext *context = renderer->context;
-    Mapped00df3010 mapped;
     if (FUN_0131a010(context, renderer->readback3dc8, 0, (void *)1, 0, 0, &mapped) >= 0)
         copyRows(mapped, first);
     if (FUN_0131a010(context, renderer->readback3dd8, 0, (void *)1, 0, 0, &mapped) >= 0)

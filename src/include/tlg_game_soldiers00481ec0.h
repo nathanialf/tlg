@@ -38,7 +38,8 @@ struct Object00481ec0 { /* derived name */
     Array05943280<Ref00503fb0<Object00431030>> soldiers; /* +0x18 */
     int count30;                                         /* +0x30 */
     int next34;                                          /* +0x34 */
-    u8 unknown38[0x18];
+    u8 unknown38[0x14];
+    float unknown4c; /* +0x4c: a length FUN_004b3630 halves; nothing below 0 counts; not traced */
     Object00481ec0_50 *unknown50; /* +0x50 */
     u8 unknown58[0x30];
     Manager004ae010 *unknown88; /* +0x88 */

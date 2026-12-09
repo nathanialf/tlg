@@ -5,16 +5,6 @@
 #include "tlg_sndxs_file.h"
 #include "tlg_types.h"
 
-/* derived names: a request of a sound file (sndxs_file_request.c): its kind first, a flag
- * byte at +0x15 and the bytes it moves at +0x38 */
-struct Request00f19fc0 { /* derived name */
-    u8 kind;             /* +0x0: 3 a read; 1 and 8 end the file when flagged */
-    u8 unknown1[0x14];
-    u8 flags; /* +0x15: bit 0, the file ends with it */
-    u8 unknown16[0x22];
-    u64 size; /* +0x38 */
-};
-
 /* derived name: the file of `handle` closed: -9 when the handle names no open file, -7 when it
  * is closing already; else marked closing, its event set until its other users have left, the
  * event deleted and cleared, the file no longer open and put first on the free files' list */
@@ -73,7 +63,7 @@ void FUN_00f19fc0(SndxsFile00f199e0 *file, const Request00f19fc0 *request,
         sndxSpinUnlock(&file->lock);
     }
     sceKernelSetEventFlag(file->event, 1);
-    if ((request->flags & 1) && (request->kind == 8 || request->kind == 1)) {
+    if ((request->flags & 0x100) && (request->kind == 8 || request->kind == 1)) {
         file->release();
         FUN_00f19dd0(handle);
     } else {

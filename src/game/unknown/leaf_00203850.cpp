@@ -38,6 +38,15 @@ void FUN_00c57940(Object016b85e0 *self, int value); /* derived name */
 // behind the test); std::max(std::min(fps, 240), 1) (two cmov, no branch); the clamp by value as a
 // function; fade013e7030::clamp; and nine further forms in e1696/log/diag_1696e_minfps.cpp
 // (log/diag_minfps.txt). Not found: the second use.
+// Round 1697E's finding (the macro was taken back in 1699E: a macro for one call site): a per-site
+// static name macro in the third operand (a statement expression holding `static Name`, or a lambda
+// called at once) gives the "fixhier" block of the base exactly, 2073 bytes for 2063 and all of the
+// rest (2); the sentence above on ten functions is wrong: read from the base, the guarded "_world"
+// inside an expression is at this one site (FUN_008db620 has it at statement level, the other
+// references are temporaries or file statics). "minfps" measured (e1697/log/d1_203850.ll through the
+// code generator alone): a second use of the compare `fps < 1` that emits no code (an llvm.assume)
+// keeps the select whole at CodeGenPrepare and the block is the base's instruction for instruction;
+// the source of that use is not found.
 // Needs config (not mine): "malloc_stats_fast" in config/nid_candidates.txt (NID KuOuD58hqn4, the
 // import at 0x14b0358; tools/nid_names.py --name).
 /* derived name: a debug command of the game (FUN_013a2ee0's kind: the line
