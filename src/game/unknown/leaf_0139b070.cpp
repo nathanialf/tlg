@@ -21,11 +21,9 @@ struct Record0139b070 {
  * buffer at the offset, one stride apart, cleared over its first four words
  * and given the entry's floats from +0xc, +0x10, +0x1c and +0x20, then at
  * +0x18 two sines of the element's phase plus the entry's phases, each
- * scaled by its rate and weighted by its amplitude. */
-// NONMATCHING: 83 of 91 single-file, size equal: the base loads the first amplitude (+0x2c) after both
-// phase sums and multiplies the first sine's argument before the second's (DAG order around the first
-// _FSin call); here the amplitude is loaded first and the second argument multiplied first. The thunk
-// 0x1397f20 (equal) waits on it.
+ * scaled by its rate and weighted by its amplitude: both phases are summed
+ * before either is scaled (the two `vaddss` at 0x139b156 before the two
+ * `vmulss`, the second product kept over the first sine's call). */
 void Object016cfb98::FUN_0139b070(float *buffer, int, int record)
 {
     Entry016cfb98 *entries = table->entries;
@@ -51,8 +49,10 @@ void Object016cfb98::FUN_0139b070(float *buffer, int, int record)
         values->unknown10 = entry.unknown1c;
         values->unknown14 = entry.unknown20;
         float phase = elements[index].phase30;
-        float second = (phase + entry.unknown38) * entry.unknown40;
-        float first = (phase + entry.unknown34) * entry.unknown3c;
+        float first = phase + entry.unknown34;
+        float second = phase + entry.unknown38;
+        first *= entry.unknown3c;
+        second *= entry.unknown40;
         values->unknown18 = entry.unknown2c * sinf(first) + entry.unknown30 * sinf(second);
     }
 }

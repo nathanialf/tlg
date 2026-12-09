@@ -23,6 +23,17 @@ inline void rotateBy(Float4A &rotation, const Float4A &by)
     rotation = product;
 }
 
+/* derived name: the product of two rotations handed back by value: the
+ * call's temporary is a slot of its own with no lifetime end, so two calls
+ * in the arms of a choice stay two calls with two slots (FUN_01435930:
+ * -0x70 and -0x80 beside the axis at -0x40) */
+inline Float4A product(const Float4A &first, const Float4A &second) /* derived name */
+{
+    Float4A result;
+    FUN_013439c0(&result, &first, &second);
+    return result;
+}
+
 /* derived name: the rotation turned to the half where w is not negative,
  * lane by lane against the including unit's VECTOR_ZERO: the lanes read
  * once into a plain copy (one unaligned vector load, w its lane 3 by

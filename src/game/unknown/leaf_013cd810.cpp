@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_rotation.h"
 #include "tlg_game_base016b4560.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
@@ -54,13 +55,6 @@ const Float4A *FUN_0134b990(const Float4A *rotation, const Float4A *point);     
 /* derived names: the product of two rotations, the inverse of one, and a
  * point turned by one, each returned (temporaries of the statement: each in
  * a frame slot of its own, -0x40 to -0xc0) */
-inline Float4A product(const Float4A &first, const Float4A &second) /* derived name */
-{
-    Float4A made;
-    FUN_013439c0(&made, &first, &second);
-    return made;
-}
-
 inline Float4A inverse(const Float4A &rotation) /* derived name */
 {
     return Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);

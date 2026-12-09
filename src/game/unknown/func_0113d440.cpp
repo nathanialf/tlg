@@ -241,18 +241,17 @@ inline void Element016d5cb0::reset()
 /* FUN_01435930: the element's frame moved along its own x axis by the
  * element's reach (the w kept) and turned by one of the element's two
  * turns, then given back to the element */
-// NONMATCHING: 42/77 single-unit, 277 bytes of 294 (round 1677E, 4 compiles; 15/77 at 270 before, with casts
-// between Vec4 and Float4A that are gone: the frame's vectors are Float4A now). The base's are: the frame
-// copied in and out as two 16-byte moves with its address read once (the frame's own copy, member by
-// member: tlg_game_object0140dc00.h), the copy before the identity's lanes, the axis in the header helper's
-// local (tlg_game_axis01353470.h's axisX: the inlined local is the frame's first slot, -0x40, above the
-// copy at -0x60), the three lanes computed before any store (set()). LEFT, one thing: the two products. The
-// base makes each in a temporary of its own (-0x70 and -0x80, never shared with the axis's slot: no
-// lifetime ends, so two calls and a shared store of the result); here each `product` local has a lifetime,
-// stack colouring puts both in the axis's slot and the two calls merge into one behind a pick of the
-// operand. That is a product handed back BY VALUE (`rotation = product(from.rotation, element.unknown120)`
-// in each arm: the call's temporary has no lifetime markers); no such helper exists over FUN_013439c0
-// (tlg_game_rotation.h has the in-place rotateBy only) and one is not made for this function alone.
+// NONMATCHING: 74/77 single-unit, 294 bytes of 294 (round 1680E; 42/77 at 277 before). The two products are
+// tlg_game_rotation.h's by-value product() now (the call's temporary has no lifetime end: two calls, two
+// slots, -0x70 and -0x80, as the base). LEFT, one thing (three lines, 0x1435987..0x143598e): the copy's
+// rotation is stored to -0x50 AFTER the identity's first lane is stored to +0x10 (and before the second),
+// its load still before. Measured on the link-stage IR through the code generator alone: the copy's second
+// 16-byte move as a vector load in place and its store put after the identity's first store is the base, 77/77
+// (e1680/v2_1435930.ll); the same load and store side by side is this build; the whole move after the first
+// store is one other line off. So in the base's IR the rotation's read and its write to the copy were two
+// instructions with the identity's first store between them. Excluded by bytes: the frame's copy as an
+// initialiser list (Float4A's lane-wise copy: 322 bytes, 16/89). Not found: the source that reads the
+// frame's rotation before the identity is begun and writes the copy after its first lane.
 Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
 {
     const Frame01435930 from = *element.frame;
@@ -261,15 +260,10 @@ Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
     const float reach = element.reach94;
     position.set(reach * axis.f[0] + from.position.x, reach * axis.f[1] + from.position.y,
                  reach * axis.f[2] + from.position.z, from.position.w);
-    if (turned) {
-        Float4A product;
-        FUN_013439c0(&product, &from.rotation, &element.unknown120);
-        rotation = product;
-    } else {
-        Float4A product;
-        FUN_013439c0(&product, &from.rotation, &element.unknown70);
-        rotation = product;
-    }
+    if (turned)
+        rotation = product(from.rotation, element.unknown120);
+    else
+        rotation = product(from.rotation, element.unknown70);
     *element.frame = *this;
 }
 

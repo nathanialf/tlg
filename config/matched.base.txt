@@ -13053,3 +13053,4 @@ FUN_01000aa0 src/game/unknown/func_01000ba0.cpp _ZNK14Object013eb8d05slot2Ev
 FUN_0126c6f0 src/game/unknown/func_0126c7f0.cpp _ZNK14Object014816505slot2Ev
 FUN_0020d740 src/game/unknown/leaf_0020d740.cpp
 FUN_00cbd9b0 src/game/unknown/leaf_00cbd9b0.cpp
+FUN_0139b070 src/game/unknown/leaf_0139b070.cpp _ZN14Object016cfb9812FUN_0139b070EPfii

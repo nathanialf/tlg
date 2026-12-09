@@ -31,14 +31,6 @@ static inline Float4A conjugate(const Float4A &q) /* derived name */
     return Float4A(-q.x, -q.y, -q.z, q.w);
 }
 
-/* derived name: the product of two rotations by value */
-static inline Float4A product(const Float4A &first, const Float4A &second) /* derived name */
-{
-    Float4A result;
-    FUN_013439c0(&result, &first, &second);
-    return result;
-}
-
 /* derived names: the joints' rotations of a pose made relative: each of
  * the last three the turn from the joint before it, the first the turn from
  * the owner's node (called by FUN_01027740) */
