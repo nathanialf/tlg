@@ -17,8 +17,9 @@ class Object016abd90 /* derived name */
 
     virtual ~Object016abd90();
 
-    /* whether a text has more than one word (derived name) */
-    virtual bool slot2(const char *text);
+    /* whether a text has more than one word, as an int (`movzx eax, al`
+     * at 0x616e4f, after the two ways join) (derived name) */
+    virtual int slot2(const char *text);
 };
 
 #endif

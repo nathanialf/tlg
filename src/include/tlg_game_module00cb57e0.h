@@ -57,10 +57,29 @@ struct Pool00cb5ce0 {                            /* derived name */
     Array05943280<ModuleHandle00cb57e0 *> freed; /* +0x30 */
 };
 
+/* derived name: where the open module of a name is in a list, or -1: the
+ * name's pointer compared before its text, the list indexed as find()
+ * indexes (three sites: 0xcb58f7 and 0xcb5955 in FUN_00cb58b0, 0x13ad95e
+ * in FUN_013ad7b0: `cmp rsi, r12; je`, strcmp, `inc; cmp; jb`, then `test;
+ * js` on the result) */
+inline int findModule(const Array05943280<ModuleHandle00cb57e0 *> &list, const char *name)
+{
+    for (unsigned i = 0; i < list.size(); ++i) {
+        const char *moduleName = list.at(i)->module->name;
+        if (moduleName == name || strcmp(name, moduleName) == 0)
+            return i;
+    }
+    return -1;
+}
+
 /* derived names: the open module of the name taken from the pool, or
  * opened (FUN_00cb57e0) and entered in it; the int is 1 at FUN_00c1a0c0's
  * call and not traced */
 ModuleHandle00cb57e0 *FUN_00cb58b0(Pool00cb5ce0 *pool, const char *name, int unknown);
+
+/* derived name: an open module given back to the pool by one user
+ * (leaf_00cb5ce0.cpp) */
+void FUN_00cb5ce0(Pool00cb5ce0 *pool, ModuleHandle00cb57e0 *item);
 
 /* derived name: a module opened by FUN_00cb57e0 closed: its function named
  * "ModuleRelease" called when it has one, then the handle deleted

@@ -5,11 +5,10 @@
 #define TLG_GAME_OBJECT016B1778_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_module00cb57e0.h"
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016c81c0.h"
-
-struct Entry00cb5ce0; /* derived name: an entry of a pool, counted at +0x8 */
 
 /* derived names: the class of the vtable 0x16b1778 (stored by its
  * constructor FUN_009c3230 and its destructor FUN_009c2c80), over
@@ -32,7 +31,7 @@ class Object016b1778 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> heldc8;                 /* +0xc8: its class not traced */
     Ref00503fb0<Object016b9108> heldd0;                 /* +0xd0: its class not traced */
     Array01343a80<Ref00503fb0<Object016b9108>> objects; /* +0xd8 */
-    Array01343a80<Entry00cb5ce0 *> entries;             /* +0xf0: taken from D_5938c40's pool */
+    Array01343a80<ModuleHandle00cb57e0 *> entries;      /* +0xf0: taken from D_5938c40's pool */
 };
 
 #endif

@@ -19,9 +19,7 @@ const void *FUN_00cbc910(const char *path, Property00e78f90 *property, Object016
  * fact), or when no such property is found. */
 int FUN_013ae630(void *self, const char *command) /* derived name */
 {
-    Words00c90d90 line;
-    if (command)
-        line.split(command);
+    Words00c90d90 line(command);
     if (line.count >= 3) {
         Object016b9108 *found;
         Property00e78f90 property;

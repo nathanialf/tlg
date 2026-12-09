@@ -4,14 +4,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7810.h"
+#include "tlg_game_owner006e1870.h"
 #include "tlg_types.h"
-
-/* derived names: the two lists, at +0x10 and +0x28 */
-template <class T> struct Owner006e1870 { /* derived name */
-    u8 unknown0[0x10];
-    Array05943280<T *> first;  /* +0x10 */
-    Array05943280<T *> second; /* +0x28 */
-};
 
 /* derived names: the entry taken out of each list it is in: the last entry
  * of the list told its new place (unless the list holds one entry, or the
@@ -98,17 +92,6 @@ void FUN_007b2080(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /
     else
         entry->index3c = owner->second.add(entry);
 }
-
-/* derived names: the object the pointer at 0x57c9390 holds, as the
- * destructors below read it: the owners of the two classes' lists at +0x20
- * and +0x28 */
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0x20];
-    Owner006e1870<Object016c78d0> *unknown20; /* +0x20 */
-    Owner006e1870<Object016c7810> *unknown28; /* +0x28 */
-};
-
-extern Object057c9390 *D_57c9390;
 
 /* derived names: the complete destructors: the entry taken out of its
  * owner's lists when there is an owner (the pointer at 0x57c9390 read once),

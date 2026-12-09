@@ -63,7 +63,6 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 void FUN_00a9a240(Locator00ab1a60 *locator, Target00ab1a60 *target, Float4A *position,
                   Float4 *rotation);                                  /* derived name */
 void FUN_00a9a090(Locator00ab1a60 *locator, Locator00ab1a60 *parent); /* derived name */
-void FUN_00c57f00(Locator00ab1a60 *locator, const Float4 *rotation);  /* derived name */
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);   /* derived name */
 
 /* derived names: the script C function "Ai2UpdateInterestLocator": its

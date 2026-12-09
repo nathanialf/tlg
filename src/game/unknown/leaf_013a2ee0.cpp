@@ -28,9 +28,7 @@ extern Engine05938c40 *D_5938c40;
  * address sits in a table. */
 int FUN_013a2ee0(void *self, const char *command) /* derived name */
 {
-    Words00c90d90 line;
-    if (command)
-        line.split(command);
+    Words00c90d90 line(command);
     if (strcmp("quit", line.items[0]) == 0) {
         int code = 0;
         if (line.count >= 2)

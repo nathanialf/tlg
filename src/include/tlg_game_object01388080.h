@@ -578,13 +578,20 @@ struct Object05938c40 { /* derived name */
      * string, the number and the object) */
     int unknown15c;
     Name unknown160;
-    u8 unknown164[0x28];
+    u8 unknown164[0x24];
+    /* +0x188: the longest step of a frame, in seconds: the debug command
+     * "minfps <n>" stores 1 / n here (FUN_00203850) */
+    float longestStep; /* derived name */
     float
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
     u8 unknown190[0xc];
     float
         unknown19c; /* +0x19c: a float (FUN_00a2a410 adds it, `vaddss xmm0, xmm0, [rdx+0x19c]`); FUN_007a9800 copies it whole into its two commands of kind 6, a load only stored that InstCombine makes an integer one */
-    u8 unknown1a0[0xd90];
+    u8 unknown1a0[0x20];
+    /* +0x1c0: 1 while the game is paused by the debug command "pause", 0
+     * again from "resume" (FUN_00203850) */
+    int paused; /* derived name */
+    u8 unknown1c4[0xd6c];
     Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
     u8 unknownf38[0x20];
     Chunks05938c40 *chunks; /* +0xf58 */

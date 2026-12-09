@@ -296,4 +296,9 @@ void FUN_00c55dd0(Object016b85e0 *node, Object016b85e0 *parent, int flags); /* d
  * in rsi (0x233210, 0x34f9a7). The one declaration of it. */
 void FUN_00c57c10(Object016b85e0 *node, const Float4A *point);
 
+/* derived name: the node turned to a rotation (0xc57f00, not written);
+ * its callers pass the node in rdi and a rotation on their stack in rsi
+ * (0xab1ccb, 0xe6d3b9). The one declaration of it. */
+void FUN_00c57f00(Object016b85e0 *node, const Float4 *rotation);
+
 #endif

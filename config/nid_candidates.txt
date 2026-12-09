@@ -141,6 +141,7 @@ fmodf
 floor
 floorf
 ldexp
+malloc_stats_fast
 ceil
 ceilf
 round

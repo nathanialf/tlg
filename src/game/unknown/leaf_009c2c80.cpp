@@ -25,16 +25,12 @@ extern Array05943280<Ref00503fb0<Object016b9108>> D_58222d8;
 /* derived names: the game's object whose pool at +0xd8 takes the entries
  * back (FUN_00cb5ce0: under the pool's mutex, the entry's count at +0x8
  * lowered, the last removed from the pool's array at +0x18) */
-struct Pool00cb5ce0; /* derived name */
-
 struct Game009c2c80 { /* derived name */
     u8 unknown0[0xd8];
     Pool00cb5ce0 *poold8; /* +0xd8 */
 };
 
 extern Game009c2c80 *D_5938c40;
-
-void FUN_00cb5ce0(Pool00cb5ce0 *pool, Entry00cb5ce0 *entry); /* derived name: not traced */
 
 /* FUN_009c2c80, the complete destructor. Each entry is read at a signed
  * index (`movsxd rbx, ebx`) against the unsigned count (`jb`), D_5938c40

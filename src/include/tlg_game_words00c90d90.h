@@ -21,7 +21,14 @@ bool isSpace00c90d90(char c); /* derived name */
  * matrix from one, FUN_00c61930 a colour) */
 struct Words00c90d90 { /* derived name */
 
-    Words00c90d90() : items(), count(0) {}
+    /* derived name: made from a text: its words, none without a text
+     * (the words cleared before the text's test at every site, and in
+     * FUN_00e6cea0 once on each way to it: 0xe6cf6e and 0xe6d0f8) */
+    Words00c90d90(const char *text) : items(), count(0)
+    {
+        if (text)
+            split(text);
+    }
 
     /* derived name: the text copied and cut into its words: every space
      * written over, a word's start kept until there are 32. The pointer
@@ -45,6 +52,20 @@ struct Words00c90d90 { /* derived name */
                 break;
         }
         *p = '\0';
+    }
+
+    /* derived name: the count of words as the engine's arrays give
+     * theirs, unsigned (`cmp eax, 2; jb` at 0xd4821a) */
+    unsigned size() const
+    {
+        return count;
+    }
+
+    /* derived name: a word by an int index (`lea ecx, [rax-1]; movsxd
+     * rcx, ecx` at 0xd48196: the unsigned count less one, then widened) */
+    char *operator[](int index) const
+    {
+        return items[index];
     }
 
     char line[0x400];

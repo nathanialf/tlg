@@ -313,12 +313,26 @@ void sceLibcMspaceFree(SceLibcMspace space, void *ptr);
  * "sceLibcMspaceDestroy"). */
 int sceLibcMspacePosixMemalign(SceLibcMspace space, void **ptr, size_t alignment, size_t size);
 int sceLibcMspaceDestroy(SceLibcMspace space);
+
 /* Sony's C library spaces: the statistics of one space (the NIDs verified as
  * "sceLibcMspaceMallocStats" and "sceLibcMspaceMallocStatsFast"); the record
  * they fill is not read by the executable's callers traced so far. */
-struct SceLibcMallocManagedSize;
+struct SceLibcMallocManagedSize {
+    unsigned short size;    /* +0x0: the record's own size, 0x28 */
+    unsigned short version; /* +0x2: 1 */
+    unsigned reserved1;
+    size_t maxSystemSize;     /* +0x8 */
+    size_t currentSystemSize; /* +0x10 */
+    size_t maxInuseSize;      /* +0x18 */
+    size_t currentInuseSize;  /* +0x20 */
+};
+
 int sceLibcMspaceMallocStats(SceLibcMspace space, SceLibcMallocManagedSize *stats);
 int sceLibcMspaceMallocStatsFast(SceLibcMspace space, SceLibcMallocManagedSize *stats);
+/* the same of the process's own heap (the import of NID KuOuD58hqn4, which
+ * tools/nid_names.py --name gives for "malloc_stats_fast"; FUN_00203850
+ * prints the record's sizes in megabytes) */
+int malloc_stats_fast(SceLibcMallocManagedSize *stats);
 /* Dinkumware's case-mapping tables of the current locale, indexed by an
  * unsigned char (their NIDs verified as "_Getptolower" and "_Getptoupper";
  * the result is indexed directly, so the table itself, not a pointer to it). */

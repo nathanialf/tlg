@@ -9,10 +9,7 @@
  * there are words; nothing without a text */
 void FUN_00c61930(const char *text, Color00c8abb0 *colour) /* derived name */
 {
-    Words00c90d90 words;
-    if (!text)
-        return;
-    words.split(text);
+    Words00c90d90 words(text);
     if (words.count < 1)
         return;
     colour->r = _Stoul(words.items[0], 0, 10);
