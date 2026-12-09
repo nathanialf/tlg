@@ -10,7 +10,6 @@ extern Type00503fb0 *D_5939080; /* derived name: the scene node's type */
  * volume slot 13 writes for the scene node the second argument's name
  * names, of the object of the type at 0x581cb60 (or one derived from it)
  * the first argument's name names; 0 for either missing; one result. */
-// NONMATCHING: register assignment from the start (674 against 680 bytes): the stack guard's pointer in r13 in the base, r15 in the build, the rest shifted.
 int FUN_008448f0(lua_State *state) /* derived name */
 {
     Name objectName = nameArgument(state, 1);

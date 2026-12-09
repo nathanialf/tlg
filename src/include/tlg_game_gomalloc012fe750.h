@@ -87,6 +87,14 @@ struct Gomalloc012fe750 { /* derived name */
     }
 };
 
+/* derived name: set while the calling thread's requests are to come from the
+ * first list's end whatever their size (FUN_0131e0c0 reads it) */
+extern __thread bool D_16dc0c8;
+
+GomallocBlock012fe750 *FUN_012fe840(Gomalloc012fe750 *heap, GomallocBlock012fe750 *block, u64 size,
+                                    u64 alignment); /* derived name */
+GomallocBlock012fe750 *FUN_012fea80(Gomalloc012fe750 *heap, GomallocBlock012fe750 *block, u64 size,
+                                    u64 alignment);                             /* derived name */
 void FUN_012fdf60(Gomalloc012fe750 *heap, int value);                           /* derived name */
 void *FUN_0131e0c0(Gomalloc012fe750 *heap, u64 size, u64 alignment, u32 label); /* derived name */
 void FUN_0131e2d0(Gomalloc012fe750 *heap, void *address);                       /* derived name */

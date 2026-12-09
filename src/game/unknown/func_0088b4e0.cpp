@@ -69,8 +69,18 @@ inline void setEntryText(Object016cc378 *entry, Name text)
     }
 }
 
-struct Owner0088b4e0 { /* derived name */
-    u8 unknown0[0x110];
+/* derived names: the object the owner's first field points to, as the
+ * entries' builders read it: the buttons at +0xc5c (0x40 and 0x80 move a
+ * choice back and on, 0x8ac2af) */
+struct Input0088b4e0 { /* derived name */
+    u8 unknown0[0xc58];
+    u32 unknownc58; /* +0xc58: the same two bits, read by the sliders (0x8ac8b7) */
+    u32 buttons;    /* +0xc5c */
+};
+
+struct Owner0088b4e0 {    /* derived name */
+    Input0088b4e0 *input; /* +0x0 */
+    u8 unknown8[0x108];
     int unknown110; /* +0x110 */
     u8 unknown114[0x10];
     int unknown124; /* +0x124 */
@@ -130,29 +140,59 @@ void FUN_008ab9e0(Owner0088b4e0 *self, unsigned id, const Name &text) /* derived
     setEntryText(self->entry(self->indexOf(id)), text);
 }
 
+struct SetText008ac030;
+
+/* the creating function's closure at rbp-0xa18 the four builders of entries
+ * are called through: the owner, the setText closure at +0x10 (0x8ac300),
+ * each captured by reference; +0x8 is not read by FUN_008ac270 */
+struct Entries008abb70 { /* derived name */
+    Owner0088b4e0 **owner;
+    void *unknown8;
+    SetText008ac030 *setText; /* +0x10 */
+};
+
 /* the list builder the first callbacks go to: the base calls it through a
  * closure of the creating function (rbp-0xa18); its arguments here are the
  * ones the call sets (0x890903), the rest not traced */
-void FUN_008abb70(void *closure, Name *names, unsigned count, void *unknown, /* derived name */
+void FUN_008abb70(Entries008abb70 *closure, Name *names, unsigned count,
+                  void *unknown, /* derived name */
                   std::function<void(Name)> onDecide, std::function<void()> onCancel, int first,
                   int second);
 
+/* the creating function's closure FUN_008ac880 is called through
+ * (rbp-0xa78): the object (read for its input), the factor of a step and the
+ * owner, each captured by reference (0x8ac8ae, 0x8ac909, 0x8ac938) */
+struct Slider008ac880 {    /* derived name */
+    Owner0088b4e0 **self;  /* +0x0 */
+    float *factor;         /* +0x8 */
+    Owner0088b4e0 **owner; /* +0x10 */
+};
+
 /* a slider entry (0x8951e7 on): its label and help, the setter given a
  * step and returning the new percentage, the sound it plays, the step's
- * bounds; the closure as FUN_008abb70's */
-void FUN_008ac880(void *closure, Name label, Name help, /* derived name */
+ * bounds */
+void FUN_008ac880(Slider008ac880 *closure, Name label, Name help, /* derived name */
                   std::function<float(float)> change, Name sound, float step, float scale);
 
+/* the creating function's closure FUN_008ac610 is called through: the
+ * setText closure and the owner, each captured by reference (0x8ac63f,
+ * 0x8ac6dd) */
+struct Value008ac610 { /* derived name */
+    SetText008ac030 *setText;
+    Owner0088b4e0 **owner; /* +0x8 */
+};
+
 /* a value shown beside a slider (0x899f0f on): the getter returns the
- * percentage; the closure as FUN_008abb70's */
-void FUN_008ac610(void *closure, Name label, Name help,
+ * percentage */
+void FUN_008ac610(Value008ac610 *closure, Name label, Name help,
                   std::function<float()> value, /* derived name */
                   float step, float scale);
 
 /* a choice entry (0x8a058f on): its label, the getter of the current
  * choice and the step that moves it and returns the new one; the closure
  * as FUN_008abb70's */
-void FUN_008ac270(void *closure, const Name *label, std::function<int()> current, /* derived name */
+void FUN_008ac270(Entries008abb70 *closure, const Name *label,
+                  std::function<int()> current, /* derived name */
                   std::function<int(int)> step);
 
 extern Name D_581e80c; /* derived name: the text an entry is cleared to */
@@ -178,8 +218,10 @@ void FUN_0087a660(Object016cc378 *entry, const Vec2 *position); /* derived name 
 struct Record008acb00 { /* derived name */
     u8 unknown0[0x150];
     float unknown150; /* +0x150 */
-    u8 unknown154[0xc];
+    float unknown154; /* +0x154 */
+    u8 unknown158[0x8];
     float unknown160; /* +0x160 */
+    float unknown164; /* +0x164 */
 };
 
 extern const Type00503fb0 *D_59453d0; /* derived name: the type looked up */
@@ -264,6 +306,9 @@ void FUN_008ac480(Clear008ac480 *closure, Name a, Name b) /* derived name */
     (*closure->setText)(b, D_581e81c);
 }
 
+extern Name D_581e820; /* derived name: the text of the choice moved to */
+extern Name D_581e824; /* derived name: the text of the choice left */
+
 /* derived names: the component of the type at 0x581b040 (Object016ae478,
  * tlg_game_object016ae478.h) as FUN_008ace60 reads it, as leaf_003672f0.cpp
  * does: the counted reference at +0x58; and the object that holds, as far
@@ -342,7 +387,9 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
     Name title("");
     Name a1(""), b1(""), a2(""), b2(""), a3(""), b3(""), a4(""), b4(""), a5(""), a6(""), b6(""),
         a7("");
-    void *closure = 0;
+    Entries008abb70 *closure = 0;
+    Value008ac610 *values = 0;
+    Slider008ac880 *sliders = 0;
     void *unknown = 0;
     bool busy = false, done = false;
     Name yes(""), no("");
@@ -497,7 +544,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
         },
         1, 1);
     FUN_008ac880(
-        closure, label, help,
+        sliders, label, help,
         [&unknown970, &unknown968](float delta) -> float {
             Settings057c9390 *settings = D_57c9390->unknown100;
             float percent = settings->unknown48 * 50.0f + delta;
@@ -540,7 +587,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
         },
         1, 1);
     FUN_008ac880(
-        closure, label, help,
+        sliders, label, help,
         [&unknown980, &unknown968](float delta) -> float {
             Settings057c9390 *settings = D_57c9390->unknown100;
             float percent = settings->unknown58 * 100.0f + delta;
@@ -633,7 +680,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
     /* the camera speeds (+0x40, +0x44): the slider sets their size and
      * keeps each one's sign */
     FUN_008ac880(
-        closure, label, help,
+        sliders, label, help,
         [&unknown970, &unknown968](float delta) -> float {
             Settings057c9390 *settings = D_57c9390->unknown100;
             float percent = (fabsf(settings->unknown40) - 0.5f) * 100.0f + delta;
@@ -649,19 +696,19 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
 
     /* the values the sliders show */
     FUN_008ac610(
-        closure, label, help, []() -> float { return D_57c9390->unknown100->unknown48 * 50.0f; },
+        values, label, help, []() -> float { return D_57c9390->unknown100->unknown48 * 50.0f; },
         2.0f, 0.995f);
     FUN_008ac610(
-        closure, label, help, []() -> float { return D_57c9390->unknown100->unknown58 * 100.0f; },
+        values, label, help, []() -> float { return D_57c9390->unknown100->unknown58 * 100.0f; },
         2.0f, 0.995f);
     FUN_008ac610(
-        closure, label, help, []() -> float { return D_57c9390->unknown100->unknown50 * 100.0f; },
+        values, label, help, []() -> float { return D_57c9390->unknown100->unknown50 * 100.0f; },
         2.0f, 0.995f);
     FUN_008ac610(
-        closure, label, help, []() -> float { return D_57c9390->unknown100->unknown54 * 100.0f; },
+        values, label, help, []() -> float { return D_57c9390->unknown100->unknown54 * 100.0f; },
         2.0f, 0.995f);
     FUN_008ac610(
-        closure, label, help,
+        values, label, help,
         []() -> float { return (fabsf(D_57c9390->unknown100->unknown40) - 0.5f) * 100.0f; }, 2.0f,
         0.995f);
 
@@ -682,7 +729,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
             return menu->unknown140;
         });
     FUN_008ac880(
-        closure, label, help,
+        sliders, label, help,
         [&unknown988, &unknown968](float delta) -> float {
             Settings057c9390 *settings = D_57c9390->unknown100;
             float percent = settings->unknown50 * 100.0f + delta;
@@ -704,7 +751,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
             return choice;
         });
     FUN_008ac880(
-        closure, label, help,
+        sliders, label, help,
         [&unknown990, &unknown968](float delta) -> float {
             Settings057c9390 *settings = D_57c9390->unknown100;
             float percent = settings->unknown54 * 100.0f + delta;
@@ -746,4 +793,113 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
                 settings->unknown4c = ((int)(settings->unknown4c - 1) / 2 * 2 + (b ^ 1)) + 1;
             return b;
         });
+}
+
+/* a choice entry stepped by the buttons 0x40 (back) and 0x80 (on): the
+ * cursor's sound, then the label of the choice left and the label of the
+ * new one given their texts */
+// NONMATCHING: 42/138 at 497 of 515, the base's blocks and order; one allocation question. The base keeps the new choice in r12 across the first setText and REMAKES the name table's address (`lea rdi` 0x8ac304, `lea rdx` 0x8ac356 and 0x8ac387; in the second half `lea rsi` then `mov r15, rsi` once the labels' r15 is free); this build gives the table r15 for the whole function (the six selected leas are one after machine CSE), keeps the labels in r12 and spills the new choice (frame 0x28 for 0x18). Six values cross the first call for five registers: the base's allocator lets the rematerializable address lose, this one the call's result. The class of FUN_00c9e480 / FUN_00c9e680's lead (spill weight of a rematerializable value; region-wide compiler question), not a source order: step is called before the first setText in both.
+void FUN_008ac270(Entries008abb70 *closure, const Name *label,
+                  std::function<int()> current, /* derived name */
+                  std::function<int(int)> step)
+{
+    int direction = -1;
+    const u32 buttons = (*closure->owner)->input->buttons;
+    if (!(buttons & 0x40)) {
+        direction = 1;
+        if (!(buttons & 0x80))
+            return;
+    }
+    FUN_0088b2b0("cursol");
+    const int before = current();
+    const int after = step(direction);
+    (*closure->setText)(label[before], D_581e824);
+    (*closure->setText)(label[after], D_581e820);
+}
+
+/* the help's text cleared, then the help's entry placed beside the label's:
+ * past the label's position by the step and by the value's share of the
+ * label's width (the scale a hundredth of it), less half the width, and
+ * lower by the label's height */
+// NONMATCHING: 142/164 at 621 bytes of 621 (rounds 1689E and 1690E), the base's blocks, frame,
+// slots and the whole tail (0x8ac80a to 0x8ac84c). The last sum `((width * -0.5 + step) + x) +
+// fill` is a three-way tie of ranks at Reassociate (the fill, x's load and the halved width are
+// each one above the width's phi), ordered by the expression's own leaf order: x's load must
+// stand before the place's lifetime starts (inside the place's initialiser the marker is one
+// more ranked instruction and x outranks the fill), and the fill is computed first (its products
+// lead the block and the step outlives the scale: the base's slots). Left: (1) the first copies:
+// the base raises the cleared text's count right after the help's and spills the arguments after
+// it (0x8ac64d to 0x8ac66e), this build spills first: FUN_008acb00's note above, the post-RA tie
+// of a `lock inc`'s input; (2) the registers that follow from it (the closure r12 and the help
+// r15).
+void FUN_008ac610(Value008ac610 *closure, Name label, Name help,
+                  std::function<float()> value, /* derived name */
+                  float step, float scale)
+{
+    Vec2 position;
+    (*closure->setText)(help, D_581e80c);
+    Owner0088b4e0 *owner = *closure->owner;
+    Object016cc378 *first = owner->entry(owner->indexOf(label.index));
+    Object016cc378 *second = owner->entry(owner->indexOf(help.index));
+    const float current = value();
+    FUN_0087acf0(&position, first);
+    float width = 0.0f;
+    float height = 0.0f;
+    if (first->panel.get()) {
+        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
+                FUN_00c57870(first->panel.get(), D_59453d0, 0))) {
+            width = (record->unknown160 - record->unknown150) * 1000.0f;
+            height = (record->unknown164 - record->unknown154) * 1000.0f;
+        }
+    }
+    const float fill = scale * 0.01f * current * width;
+    const float x = step - width * 0.5f + position.x + fill;
+    const float y = position.y + height * 0.5f;
+    Vec2 place = {x, y};
+    FUN_0087a660(second, &place);
+}
+
+/* a slider stepped by the buttons 0x40 (down) and 0x80 (up): the setter is
+ * asked for the percentage as it is (a step of zero), then given the step;
+ * the help's entry is placed as FUN_008ac610 places it, and the sound
+ * played when the percentage changed */
+// NONMATCHING: 125/162 at 622 bytes of 626 (rounds 1689E and 1690E): the base's blocks and the
+// whole tail (the branch's sub, sub, mul, mul; the fill; `((step + width * -0.5) + x) + fill`;
+// the stores x then y, 0x8aca62 to 0x8aca98): FUN_008ac610's form above. Left, one allocation
+// question: the base keeps the sound in r14 and reads the stack guard's address again at the
+// end (frame 0x28); this build keeps the guard's address in r14 and spills the sound (frame
+// 0x38): the class of FUN_008ac270's note (the weight of a rematerializable value).
+void FUN_008ac880(Slider008ac880 *closure, Name label, Name help, /* derived name */
+                  std::function<float(float)> change, Name sound, float step, float scale)
+{
+    float direction = -29.999998f;
+    const u32 buttons = (*closure->self)->input->unknownc58;
+    if (!(buttons & 0x40)) {
+        direction = 29.999998f;
+        if (!(buttons & 0x80))
+            return;
+    }
+    const float before = change(0.0f);
+    const float after = change(direction * *closure->factor);
+    Owner0088b4e0 *owner = *closure->owner;
+    Object016cc378 *first = owner->entry(owner->indexOf(label.index));
+    Object016cc378 *second = owner->entry(owner->indexOf(help.index));
+    Vec2 position;
+    FUN_0087acf0(&position, first);
+    float width = 0.0f;
+    float height = 0.0f;
+    if (first->panel.get()) {
+        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
+                FUN_00c57870(first->panel.get(), D_59453d0, 0))) {
+            width = (record->unknown160 - record->unknown150) * 1000.0f;
+            height = (record->unknown164 - record->unknown154) * 1000.0f;
+        }
+    }
+    const float fill = scale * 0.01f * after * width;
+    const float x = step - width * 0.5f + position.x + fill;
+    const float y = position.y + height * 0.5f;
+    Vec2 place = {x, y};
+    FUN_0087a660(second, &place);
+    if (before != after)
+        FUN_0088b2b0(sound.string());
 }

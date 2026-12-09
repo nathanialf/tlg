@@ -1,0 +1,198 @@
+llvm-3.7.1 forward port: the spill weight of a live interval traces the
+copies a live-range split made when it asks whether the interval can be
+rematerialised
+(upstream state: the release 3.8.1 has it, tools/cc/llvm-3.8.1/include/llvm/
+CodeGen/CalcSpillWeights.h:23,55,63,75; the release 4.0.0's source is the
+text taken, llvm-4.0.0.src/lib/CodeGen/CalcSpillWeights.cpp:76-126 and
+include/llvm/CodeGen/CalcSpillWeights.h; 3.7.1 and 3.6.2 do not have it)
+
+THIS PATCH CHANGES THE SPILL WEIGHT OF SPLIT INTERVALS ONLY. 3.7.1's
+isRematerializable (CalcSpillWeights.cpp:75-93) looks at the instruction
+that defines each value; a value defined by the COPY a split put in is then
+never rematerialisable, and its interval keeps its whole weight. With the
+VirtRegMap in hand the copy is followed to the value it copies while both
+registers come from one original (VRM->getOriginal), and the weight is
+halved when that value's definition is trivially rematerialisable, which
+is what the inline spiller will do with it. Nothing else of 4.0.0's file is
+taken (not the register-mask test on zero-length intervals, :219-223).
+  CalcSpillWeights.h: VirtRegAuxInfo and calculateSpillWeightsAndHints take
+    the VirtRegMap.
+  CalcSpillWeights.cpp: isRematerializable traces the copies.
+  RegAllocGreedy.cpp, RegAllocBasic.cpp, LiveRangeEdit.cpp: pass their
+    VirtRegMap. RegAllocPBQP.cpp passes none (the allocator is not used).
+
+Evidence (docs/DECISIONS-2.md D104; scratch landing/tmp/xremat). The whole
+game module at ea191160 under this patch: every one of the 10,066 game rows
+equal (rows.py: bad 0); 28 drafts equal that were not (the census against
+the same tree under the installed compiler), none that was equal lost.
+Round 1657E's reading: FUN_00c9e480 and FUN_00c9e680 keep a mutex's result
+in r12d where the build spilled it and held a split remainder of a frame
+address there.
+
+--- a/include/llvm/CodeGen/CalcSpillWeights.h
++++ b/include/llvm/CodeGen/CalcSpillWeights.h
+@@ -20,6 +20,7 @@
+   class LiveIntervals;
+   class MachineBlockFrequencyInfo;
+   class MachineLoopInfo;
++  class VirtRegMap;
+ 
+   /// \brief Normalize the spill weight of a live interval
+   ///
+@@ -51,6 +52,7 @@
+   private:
+     MachineFunction &MF;
+     LiveIntervals &LIS;
++    VirtRegMap *VRM;
+     const MachineLoopInfo &Loops;
+     const MachineBlockFrequencyInfo &MBFI;
+     DenseMap<unsigned, float> Hint;
+@@ -58,10 +60,10 @@
+ 
+   public:
+     VirtRegAuxInfo(MachineFunction &mf, LiveIntervals &lis,
+-                   const MachineLoopInfo &loops,
++                   VirtRegMap *vrm, const MachineLoopInfo &loops,
+                    const MachineBlockFrequencyInfo &mbfi,
+                    NormalizingFn norm = normalizeSpillWeight)
+-        : MF(mf), LIS(lis), Loops(loops), MBFI(mbfi), normalize(norm) {}
++        : MF(mf), LIS(lis), VRM(vrm), Loops(loops), MBFI(mbfi), normalize(norm) {}
+ 
+     /// \brief (re)compute li's spill weight and allocation hint.
+     void calculateSpillWeightAndHint(LiveInterval &li);
+@@ -70,6 +72,7 @@
+   /// \brief Compute spill weights and allocation hints for all virtual register
+   /// live intervals.
+   void calculateSpillWeightsAndHints(LiveIntervals &LIS, MachineFunction &MF,
++                                     VirtRegMap *VRM,
+                                      const MachineLoopInfo &MLI,
+                                      const MachineBlockFrequencyInfo &MBFI,
+                                      VirtRegAuxInfo::NormalizingFn norm =
+--- a/lib/CodeGen/CalcSpillWeights.cpp
++++ b/lib/CodeGen/CalcSpillWeights.cpp
+@@ -7,6 +7,7 @@
+ //
+ //===----------------------------------------------------------------------===//
+ 
++#include "llvm/CodeGen/VirtRegMap.h"
+ #include "llvm/CodeGen/CalcSpillWeights.h"
+ #include "llvm/CodeGen/LiveIntervalAnalysis.h"
+ #include "llvm/CodeGen/MachineBlockFrequencyInfo.h"
+@@ -24,6 +25,7 @@
+ 
+ void llvm::calculateSpillWeightsAndHints(LiveIntervals &LIS,
+                            MachineFunction &MF,
++                           VirtRegMap *VRM,
+                            const MachineLoopInfo &MLI,
+                            const MachineBlockFrequencyInfo &MBFI,
+                            VirtRegAuxInfo::NormalizingFn norm) {
+@@ -31,7 +33,7 @@
+                << "********** Function: " << MF.getName() << '\n');
+ 
+   MachineRegisterInfo &MRI = MF.getRegInfo();
+-  VirtRegAuxInfo VRAI(MF, LIS, MLI, MBFI, norm);
++  VirtRegAuxInfo VRAI(MF, LIS, VRM, MLI, MBFI, norm);
+   for (unsigned i = 0, e = MRI.getNumVirtRegs(); i != e; ++i) {
+     unsigned Reg = TargetRegisterInfo::index2VirtReg(i);
+     if (MRI.reg_nodbg_empty(Reg))
+@@ -74,7 +76,10 @@
+ // Check if all values in LI are rematerializable
+ static bool isRematerializable(const LiveInterval &LI,
+                                const LiveIntervals &LIS,
++                               VirtRegMap *VRM,
+                                const TargetInstrInfo &TII) {
++  unsigned Reg = LI.reg;
++  unsigned Original = VRM ? VRM->getOriginal(Reg) : 0;
+   for (LiveInterval::const_vni_iterator I = LI.vni_begin(), E = LI.vni_end();
+        I != E; ++I) {
+     const VNInfo *VNI = *I;
+@@ -86,6 +91,36 @@
+     MachineInstr *MI = LIS.getInstructionFromIndex(VNI->def);
+     assert(MI && "Dead valno in interval");
+ 
++    // Trace copies introduced by live range splitting.  The inline
++    // spiller can rematerialize through these copies, so the spill
++    // weight must reflect this.
++    if (VRM) {
++      while (MI->isFullCopy()) {
++        // The copy destination must match the interval register.
++        if (MI->getOperand(0).getReg() != Reg)
++          return false;
++
++        // Get the source register.
++        Reg = MI->getOperand(1).getReg();
++
++        // If the original (pre-splitting) registers match this
++        // copy came from a split.
++        if (!TargetRegisterInfo::isVirtualRegister(Reg) ||
++            VRM->getOriginal(Reg) != Original)
++          return false;
++
++        // Follow the copy live-in value.
++        const LiveInterval &SrcLI = LIS.getInterval(Reg);
++        LiveQueryResult SrcQ = SrcLI.Query(VNI->def);
++        VNI = SrcQ.valueIn();
++        assert(VNI && "Copy from non-existing value");
++        if (VNI->isPHIDef())
++          return false;
++        MI = LIS.getInstructionFromIndex(VNI->def);
++        assert(MI && "Dead valno in interval");
++      }
++    }
++
+     if (!TII.isTriviallyReMaterializable(MI, LIS.getAliasAnalysis()))
+       return false;
+   }
+@@ -188,7 +223,7 @@
+   // it is a preferred candidate for spilling.
+   // FIXME: this gets much more complicated once we support non-trivial
+   // re-materialization.
+-  if (isRematerializable(li, LIS, *MF.getSubtarget().getInstrInfo()))
++  if (isRematerializable(li, LIS, VRM, *MF.getSubtarget().getInstrInfo()))
+     totalWeight *= 0.5F;
+ 
+   li.weight = normalize(totalWeight, li.getSize(), numInstr);
+--- a/lib/CodeGen/LiveRangeEdit.cpp
++++ b/lib/CodeGen/LiveRangeEdit.cpp
+@@ -411,7 +411,7 @@
+ LiveRangeEdit::calculateRegClassAndHint(MachineFunction &MF,
+                                         const MachineLoopInfo &Loops,
+                                         const MachineBlockFrequencyInfo &MBFI) {
+-  VirtRegAuxInfo VRAI(MF, LIS, Loops, MBFI);
++  VirtRegAuxInfo VRAI(MF, LIS, VRM, Loops, MBFI);
+   for (unsigned I = 0, Size = size(); I < Size; ++I) {
+     LiveInterval &LI = LIS.getInterval(get(I));
+     if (MRI.recomputeRegClass(LI.reg))
+--- a/lib/CodeGen/RegAllocBasic.cpp
++++ b/lib/CodeGen/RegAllocBasic.cpp
+@@ -276,7 +276,7 @@
+                      getAnalysis<LiveIntervals>(),
+                      getAnalysis<LiveRegMatrix>());
+ 
+-  calculateSpillWeightsAndHints(*LIS, *MF,
++  calculateSpillWeightsAndHints(*LIS, *MF, VRM,
+                                 getAnalysis<MachineLoopInfo>(),
+                                 getAnalysis<MachineBlockFrequencyInfo>());
+ 
+--- a/lib/CodeGen/RegAllocGreedy.cpp
++++ b/lib/CodeGen/RegAllocGreedy.cpp
+@@ -2555,7 +2555,7 @@
+ 
+   initializeCSRCost();
+ 
+-  calculateSpillWeightsAndHints(*LIS, mf, *Loops, *MBFI);
++  calculateSpillWeightsAndHints(*LIS, mf, VRM, *Loops, *MBFI);
+ 
+   DEBUG(LIS->dump());
+ 
+--- a/lib/CodeGen/RegAllocPBQP.cpp
++++ b/lib/CodeGen/RegAllocPBQP.cpp
+@@ -724,7 +724,7 @@
+   MachineBlockFrequencyInfo &MBFI =
+     getAnalysis<MachineBlockFrequencyInfo>();
+ 
+-  calculateSpillWeightsAndHints(LIS, MF, getAnalysis<MachineLoopInfo>(), MBFI,
++  calculateSpillWeightsAndHints(LIS, MF, nullptr, getAnalysis<MachineLoopInfo>(), MBFI,
+                                 normalizePBQPSpillWeight);
+ 
+   VirtRegMap &VRM = getAnalysis<VirtRegMap>();

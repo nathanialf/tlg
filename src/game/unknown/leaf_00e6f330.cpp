@@ -46,9 +46,6 @@ static inline const char *pathIn(String01331840 *path, const char *directory, co
     return path->text;
 }
 
-// NONMATCHING: register assignment only: the base forms the path's address in r12 (the stack
-// guard's address loaded again after the format) and keeps the slot in r13; the build forms the
-// path in r13 and spills the slot to the frame
 int FUN_00e6f330(lua_State *state) /* derived name */
 {
     const char *name = 0;

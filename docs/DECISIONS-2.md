@@ -450,3 +450,46 @@ the narrower form and gives the same unroll decisions.
 **Trigger to revisit.** A matched row with an atomic in a constant loop whose unrolled size (3.7.1's
 own count) lies in (150 - 3n, 150] for n atomics over the unrolled passes, and which the base unrolls:
 the rule rolls such a loop, so k = 3 would be too large there and the fit is reopened.
+
+## D104. The spill weight of a split interval follows the split's copies: remat-01, a forward port from 3.8 (2026-12-09)
+
+**The question.** FUN_00c9e480 and FUN_00c9e680 keep a mutex's result in r12d across the code that
+follows (`mov r12d, eax; test r12d, r12d`); the build spilled the result and kept in r12 the
+COPY-defined remainder of a frame address that greedy had split (round 1657E, scratch e1657: the
+allocator's dump). The same link bitcode through 4.0.0's code generator alone gives the base's
+registers at that point. What does the base's allocator weigh differently?
+
+**The mechanism (llvm-3.7.1 and llvm-4.0.0, read).** The weight of a live interval is halved when
+every value of it can be rematerialised (CalcSpillWeights.cpp, `totalWeight *= 0.5F`). 3.7.1's
+isRematerializable (CalcSpillWeights.cpp:75-93) asks the instruction that DEFINES each value; after a
+live-range split that instruction is the split's COPY, so the remainder of a rematerialisable value
+(a frame `lea`, a constant) keeps its whole weight and is not evicted for a value that cannot be
+remade. 4.0.0's (CalcSpillWeights.cpp:76-126) follows the copy to the value it copies while both
+registers come from one original register (VirtRegMap::getOriginal), "the inline spiller can
+rematerialize through these copies, so the spill weight must reflect this". The release 3.8.1 already
+has the VirtRegMap in VirtRegAuxInfo (tools/cc/llvm-3.8.1/include/llvm/CodeGen/CalcSpillWeights.h:23,
+55, 63, 75); 3.7.1's and 3.6.2's headers do not: the change is upstream's, made between 3.7 and 3.8.
+
+**The evidence (scratch landing/tmp/xremat; tree x at ea191160, the compiler of the tree plus this one
+patch).**
+- Every game row: `rows 10066 bad 0` (rows.py over every row of the game module: rows_all.txt).
+- The census of every function of the module that has no row, against the same tree's census under
+  the installed compiler (landing/tmp/a1685.txt): 28 functions equal that were not, none lost (27 are rows: FUN_00b4b3d0 waits on its static's address)
+  (new.txt): FUN_004d1d80, FUN_004eadf0, FUN_004fde80, FUN_008448f0, FUN_008d6160, FUN_008d6df0,
+  FUN_00ad0a80, FUN_00b4b3d0, FUN_00c9e480, FUN_00c9e680, FUN_00d48920, FUN_00d51e60, FUN_00d85980,
+  FUN_00d96630, FUN_00d97520, FUN_00d9cfb0, FUN_00db9340, FUN_00dbc620, FUN_00dc75e0, FUN_00dc7750,
+  FUN_00dc7cd0, FUN_00dc7e50, FUN_00dd41f0, FUN_00e5d580, FUN_00e5f730, FUN_00e6f330, FUN_0102fae0,
+  FUN_012adc80: ten of the script VM, the rest across the game. No source was changed for any of them.
+
+**The decision.** The game line's compiler takes one more patch,
+tools/patches/llvm-3.7.1-remat-01-spill-weight-traces-split-copies.patch: 4.0.0's isRematerializable
+and the VirtRegMap handed to it by the three allocators' callers and LiveRangeEdit, nothing else of
+4.0.0's file (the register-mask test on zero-length intervals is not taken). It is a forward port of
+an upstream change, the seventh of the line; it is narrower than any source form (no source form
+moves a split remainder's weight) and it is region-wide: one rule, 28 functions, no row lost.
+
+**What it does not explain.** The post-RA scheduler ties (lockinc-01's class), the anti-dependency
+breaker's rename of a `mov ecx, -1` (round 1674E), and the allocation question of round 1681E (a stack
+address remade before each call) are other mechanisms and stay open.
+
+**Trigger to revisit.** A matched row that needs a split remainder kept at its whole weight.

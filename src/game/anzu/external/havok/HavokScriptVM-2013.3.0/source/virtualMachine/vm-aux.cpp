@@ -187,9 +187,6 @@ const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
  * with the traceback: where the running call is, the message formatted, a
  * newline and the state's own traceback joined and raised as a runtime
  * error (-100); timed as an API call */
-// NONMATCHING: 618 bytes for 611, register assignment only (round 1506E, 1 compile): COOKBOOK 16463's class, the
-// family of FUN_00d96630 and FUN_00d97520: the base keeps the timer's mark in r13d and reads the stack guard's
-// address again at the end; here the guard's address stays in r13 and the mark is spilled
 void FUN_00d9cfb0(lua_State *s, const char *format, ...)
 {
     if (!(s != 0)) {

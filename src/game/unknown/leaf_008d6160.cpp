@@ -28,9 +28,6 @@ extern const Type00503fb0 *D_581f030; /* derived name: the object's type */
 
 void FUN_008b7080(Object008d6160 *object); /* derived name */
 
-// NONMATCHING: register allocation: the build holds the second argument's string slot in a register
-// and spills the first Name's index (frame 0x28, `mov [rbp-0x44], r14d`); the base keeps the
-// `bextr` mask in r15 and both indexes in registers (frame 0x18)
 int FUN_008d6160(lua_State *state) /* derived name */
 {
     Name name = argumentName(state, 1);
@@ -53,11 +50,6 @@ extern const Type00503fb0 *D_5939080; /* derived name: the object's type */
 
 int FUN_0082abe0(Object016b85e0 *node, const Name &name); /* derived name; leaf_0082abe0.cpp */
 
-// NONMATCHING: the stack guard's address: the base loads it again into r12 after the thread
-// flag's address (`mov r12, [rip+...]` at 0x8d6ec0, frame 0x28), the build keeps it in r14 across
-// that call and spills the first Name's index (`mov [rbp-0x4c], r14d`); 414 bytes for 398. The
-// second Name's index kept in r13d past FUN_0082abe0 is the base's once leaf_0082abe0.cpp is in
-// the module (probe of round 1266C)
 int FUN_008d6df0(lua_State *state) /* derived name */
 {
     Name name = argumentName(state, 1);

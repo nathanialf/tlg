@@ -35,13 +35,6 @@ static inline void lowerPath(char *path, int size)
  * game directory under the file system's directory overlaid by the
  * variant's ("game_" and the variant's name), its two paths kept lower-cased,
  * and the overlay and the variant kept when Fios adds it */
-// NONMATCHING: 763 of 763 bytes, every instruction but the registers of two
-// addresses (round 990D, one compile): the base keeps the name table's
-// address in r13 from the second snprintf and loads "data_trico" afresh for
-// each (`lea r8`), the build keeps "data_trico" in r13 from the first and
-// loads the table afresh. Lead: Greedy assigns single-block ranges in
-// instruction order, so the base's literal is not one value live from the
-// first call (four values, or the first call in a block of its own).
 void Object016bdc60::FUN_00e5f730(const Name &variant)
 {
     if (overlayA0) {

@@ -34,11 +34,6 @@ static inline Float4A conjugate(const Float4A &q) /* derived name */
 /* derived names: the joints' rotations of a pose made relative: each of
  * the last three the turn from the joint before it, the first the turn from
  * the owner's node (called by FUN_01027740) */
-// NONMATCHING: 8/117, 473 bytes against 458 (single unit, round 1489D, 2 compiles): the frame's
-// four slots and the order are the base's; register assignment only: the base keeps the
-// destination's data pointer in r15 across each call and remakes the conjugate's address (`lea
-// rsi, [rbp-0x50]`) each time, the build keeps that address in r12 and spills the data pointer
-// (a helper storing through a reference instead puts the last turn's slots on the loop's)
 void FUN_0102fae0(Object0102fae0 *self, Array05943280<Joint0102fae0> *relative,
                   int index) /* derived name */
 {

@@ -29,12 +29,6 @@ static inline void setArray(HksTable *table, u32 index, const HksObject value)
  * part grown to hold it (the table barriered after the resize), the store
  * barriered; a structure's backing table, made when it has none (an error
  * when its type allows none), the value set in it; the call timed */
-// NONMATCHING: 960 bytes for 954, 225 of 228 base lines in place (round 1370E, 4 compiles; the same in a mini
-// with leaf_00dbdce0.cpp and leaf_00db8f50.cpp): the structure's path, the backing table's making and
-// both barriers are the base's; around the array's resize the base keeps the slot in r14 and the value in r15
-// and reloads the stack guard's address from the GOT after each call, this build keeps the guard in r15
-// and the value in r14 and spills the slot. Lead: what weighs the slot over the guard (its uses, or the
-// resize's block frequency).
 void FUN_00db9340(lua_State *s, const HksObject *objectToSet, int index, const HksObject *value)
 {
     HksApiTimer timer(s);

@@ -34,10 +34,9 @@ static const Name &standalone() /* derived name */
  * is marked, which starts the count again), the count raised, and at the
  * 300th the end marker posted with the object's name and its node's (or
  * "standalone") */
-// NONMATCHING: 864 bytes as the base, 1 compile (also in a mini with func_00503fb0, leaf_00cbc5a0, leaf_00948040):
-// every block the base's; left the registers of the post: the base keeps the object's name index in r12d and
-// rebuilds the name table's address after the call (`lea rbx`), this build keeps the table in r12 and spills the
-// index (frame 0x28 against 0x18; FUN_00b5d170's register class)
+// NONMATCHING: equal in the module under remat-01 (D104, land1692), 864 bytes; not a row: the
+// layout cannot place the function's static `sndEnd` (no D_<hex> name: its address in the base
+// is not yet read from the guard's and the static's references).
 void FUN_00b4b3d0(Object016b64f8 *self, float time) /* derived name */
 {
     if (self->unknown80) {

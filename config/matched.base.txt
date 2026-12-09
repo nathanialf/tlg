@@ -13056,3 +13056,30 @@ FUN_00cbd9b0 src/game/unknown/leaf_00cbd9b0.cpp
 FUN_0139b070 src/game/unknown/leaf_0139b070.cpp _ZN14Object016cfb9812FUN_0139b070EPfii
 FUN_004bcde0 src/game/unknown/leaf_004cd860.cpp _ZN12Path004bcc807advanceER13Point004cd860Rbf
 FUN_0048f5e0 src/game/unknown/leaf_0048f5e0.cpp
+FUN_004eadf0 src/game/unknown/leaf_004eadf0.cpp
+FUN_004fde80 src/game/unknown/leaf_004fde80.cpp
+FUN_008448f0 src/game/unknown/leaf_008448f0.cpp
+FUN_008d6160 src/game/unknown/leaf_008d6160.cpp
+FUN_008d6df0 src/game/unknown/leaf_008d6160.cpp
+FUN_00ad0a80 src/game/unknown/leaf_00ad11a0.cpp
+FUN_00c9e480 src/game/unknown/leaf_00c9e480.cpp
+FUN_00c9e680 src/game/unknown/leaf_00c9e680.cpp
+FUN_00d48920 src/game/unknown/leaf_00d48920.cpp
+FUN_00d51e60 src/game/unknown/leaf_00d51e60.cpp _ZN13Owner00c69e1012FUN_00d51e60EPK14Source00d51e60
+FUN_00d85980 src/game/unknown/leaf_00d85980.cpp
+FUN_00d96630 src/game/unknown/leaf_00d96630.cpp
+FUN_00d97520 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-core.cpp
+FUN_00d9cfb0 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-aux.cpp
+FUN_00db9340 src/game/unknown/leaf_00db9340.cpp
+FUN_00dbc620 src/game/unknown/leaf_00dbc620.cpp
+FUN_00dc75e0 src/game/unknown/leaf_00dbc620.cpp
+FUN_00dc7750 src/game/unknown/leaf_00dc7750.cpp
+FUN_00dc7cd0 src/game/unknown/leaf_00dc7cd0.cpp
+FUN_00dc7e50 src/game/unknown/leaf_00dc7cd0.cpp
+FUN_00dd41f0 src/game/unknown/leaf_00dd41f0.cpp
+FUN_00e5d580 src/game/unknown/leaf_00e5d580.cpp _ZNK14Object016bdc6012FUN_00e5d580EPKcj
+FUN_00e5f730 src/game/unknown/leaf_00e5f730.cpp _ZN14Object016bdc6012FUN_00e5f730ERK4Name
+FUN_00e6f330 src/game/unknown/leaf_00e6f330.cpp
+FUN_0102fae0 src/game/unknown/leaf_0102fae0.cpp
+FUN_012adc80 src/game/unknown/leaf_012adc80.cpp
+FUN_004d1d80 src/game/unknown/leaf_004d1d80.cpp

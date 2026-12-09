@@ -28,8 +28,6 @@ extern const char D_156f66c[6];
  * The mover is found from the node's first component on (findComponent:
  * the reader count dropped through the call's address, `lock dec dword ptr
  * [r14]` at 0x4d1e88). */
-// NONMATCHING: 125/132 in the module (land1035 gate), 7 bytes: the node is in r13 where the base has r15 after
-// the thread-heap block (round 1024B saw the same in its probe).
 void FUN_004d1d80(Object004d1d80 *self) /* derived name */
 {
     self->sleeping490 = 0;

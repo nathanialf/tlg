@@ -9,9 +9,6 @@ void *FUN_00db9de0(lua_State *state, const char *text, size_t length, u32 hash);
 /* hksi_luaL_where (the name from its assertion message): "<source>:<line>: "
  * of the call `level` levels below the running one pushed, the empty
  * string (its hash precomputed) when it has no line; the call timed */
-// NONMATCHING: register assignment only: the base keeps the mark in r13d and reads the stack guard's
-// address again at the end; the build keeps the guard's address in r13 and spills the mark (the class
-// of FUN_00d96630)
 void FUN_00dd41f0(lua_State *s, int level)
 {
     if (!(s != 0)) {

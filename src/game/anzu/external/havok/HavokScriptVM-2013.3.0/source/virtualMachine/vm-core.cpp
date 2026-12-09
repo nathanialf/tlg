@@ -60,9 +60,6 @@ const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
 /* lua_pushfstring (the name from its assertion message): the text formatted
  * and pushed (hksi_lua_pushvfstring); timed as an API call. The public
  * entry beside hksi_lua_pushfstring (FUN_00d96630), the same body. */
-// NONMATCHING: 518 bytes for 511, register assignment only (round 1469E, 1 compile): FUN_00d96630's
-// residual: the base keeps the saved mark in r12d and reads the stack guard's address again at the end;
-// here the guard's address stays in r12 and the mark is spilled
 const char *FUN_00d97520(lua_State *s, const char *format, ...)
 {
     if (!(s != 0)) {

@@ -25,12 +25,6 @@ void FUN_00502bc0(Object004eadf0 *self); /* derived name */
  * 0x16aa7c8): the base's slot 27 (FUN_00502bc0), then the events
  * "GameObject.%s.enterVolume" and "GameObject.%s.leaveVolume" posted with
  * the class's name. Class and method unknown. */
-// NONMATCHING: 71 of 121 in the module, equal through the first event (FUN_00c633b0's body in
-// the module, round 769B, keeps the name's index in ebx across the call as the base does); in
-// the second the base rematerializes the stack guard's address after the text's name is made
-// (`mov r13, [D_16d80c0]` at +0x152) where the build keeps it and spills the reference's
-// address (frame 0x2038, base 0x2028). The two texts are locals of the function, the names
-// temporaries
 void FUN_004eadf0(Object004eadf0 *self) /* derived name */
 {
     FUN_00502bc0(self);

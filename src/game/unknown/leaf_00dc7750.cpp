@@ -34,12 +34,6 @@ inline void vm_call(lua_State *s, int nargs, int nresults, const void *pc)
  * object and the key for one result (Lua's callTMres); any other method is
  * read in turn, its own metamethod followed when the read is nil, with one
  * step fewer left ("loop in gettable" when none is). derived name */
-// NONMATCHING: 589 bytes for 589, 67/167 single-unit (round 1366E, 3 compiles: the table's arm written first
-// (cookbook 31460) and the method taken as the object read next (Lua's `t = tm`) settled the tests and the
-// one load of the method's word; round 1568E, 1 compile: the method's value read into a local before its
-// type is stored (cookbook 34780's form) gives the base's push, word loaded first). Left, one register class:
-// over the "loop in gettable" call the base keeps the pc in r14 and rematerialises the method's address
-// (`lea rdx, [rbp+0x10]`) after it; this build keeps the address in r14 and spills the pc.
 HksObject FUN_00dc7750(lua_State *s, HksObject object, const HksObject *key, void *unknown,
                        HksObject method, int depth)
 {

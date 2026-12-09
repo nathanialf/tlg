@@ -75,6 +75,17 @@ struct HksCollector { /* derived name */
         int freeChunk;
         int sweepTraverse;
 
+        /* the weights a collector starts from (setgcweights builds them
+         * before it reads its table, FUN_00de9ef0: the constants at
+         * 0x14e8c20 and 0x1547650) */
+        HksGcWeights()
+            : removeString(60), finalizeUserdataNoMM(84), finalizeUserdataGcMM(120),
+              cleanCoroutine(24), removeWeak(60), markObject(12), traverseString(3),
+              traverseUserdata(4), traverseCoroutine(4), traverseWeakTable(4), freeChunk(192),
+              sweepTraverse(12)
+        {
+        }
+
         /* calculateScale (the name from its assertion message;
          * leaf_00dc30b0.cpp) */
         int calculateScale() const;

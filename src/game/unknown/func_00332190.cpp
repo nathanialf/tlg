@@ -202,6 +202,12 @@ extern Game00331ba0 *D_57c9390;
 // The products: the base multiplies (unit * forwardX) * reach with the stage's switch before the rotation's math;
 // this order gives (forwardX * reach) * unit (Reassociate ranks the reach's phi lowest), the math written first
 // gives the base's products but puts the switch after it.
+// Round 1687E (read, no compile): Reassociate builds ((lowest * next) * highest); the base's (unit * forwardX) * reach
+// with the reach's phi made BEFORE the math is not one reassociated product: unit * forwardX was already a value when
+// the unit's Reassociate ran (a normalized direction returned by a function that is a call at the unit stage and
+// in line after the link, as rotationFront is for the z axis: tlg_game_front0042da30.h). Here the direction is the
+// rotation's X axis flattened (x*x - y*y - z*z + w*w and 2 * (z*x - w*y), over the squared length). Next: scan the
+// base for a second site of this body (e1687/scan_zaxis.py's method); two sites allow the out-of-line form.
 void Object016a8650::placeAhead(const Object003319f0 *holder)
 {
     if (!holder->skeleton.model)

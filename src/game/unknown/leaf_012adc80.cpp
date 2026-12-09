@@ -30,12 +30,6 @@ static Value00f2b550 *paObject(const Name &name) /* derived name */
  * +0x30, +0x60 and +0x78, each through a reference of its own; the slot's
  * object returned, null for no slot. FUN_012f97a0 is the same over its own
  * tables and name. */
-// NONMATCHING: 964 bytes against 948 in a module with leaf_00cbc5a0.cpp, leaf_00f2b690.cpp and func_00c14bc0.cpp
-// (3 compiles; single-unit 1028: the empty name's release stays until the link's FunctionAttrs makes FUN_00cbc5a0's
-// name read-only). Every call, store and branch the base's. Left, as FUN_00d51e60's draft: inside Name(text) the
-// base reuses r14 (the name table) for the hash and takes the table's address again (`lea r14` before FUN_013baad0),
-// this build keeps the table and rotates r13, r14, r15 through a spill (frame 0x1058 against 0x1048). The thread
-// flag's general-dynamic access in the probe (`call __tls_get_addr`) is the probe's stand-in, not the source's.
 Object012ada80 *FUN_012adc80(Object012ada80 **slot) /* derived name */
 {
     if (!slot)

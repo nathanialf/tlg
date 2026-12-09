@@ -20,13 +20,6 @@ void FUN_00d2fff0(Owner00d2fff0 *self, Counted00c23a40 *object);
  * between two over a length, the fraction raised by delta over the length
  * up to 1 and the object handed to the owner (FUN_00d2fff0); then +0x268
  * copied to +0x284 */
-// NONMATCHING: single-unit the array's constructor and destructor are calls
-// (their bodies are in leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp); in a mini
-// with those units and leaf_00cb8240.cpp every instruction of the loop is
-// the base's, but the stack guard's address is kept in r14 over the loop,
-// so self is spilled (frame 0x48, the base 0x38: it loads the guard again
-// after the loop and keeps self in r14); the thread's heap is read through
-// __tls_get_addr there, a call the base's initial-exec read does not have
 void FUN_00d48920(Owner00d2fff0 *self, float delta) /* derived name */
 {
     Array01343a80<Object016b9108 *> objects;
