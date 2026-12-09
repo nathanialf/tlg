@@ -98,24 +98,18 @@ int Object0137c110::FUN_0137bf90()
  * +0x2e0, +0x2e4, +0x2e8 and +0x300 of the entry it names into the output's
  * elements, one element per index. Its slot 4 overrides the base's slot 0, so
  * the base's slot 4 in this file stays declared. */
-// NONMATCHING: 8/31, 128 bytes both (round 1664E; 12/32 and 144 bytes before): the loop is the base's
-// instruction for instruction (elements and indices walked by pointers, the count run down, the
-// entries' address loaded once before it); what differs is the registers of the whole function (the
-// records in rdi for rdx) and one order before the loop: the base loads table, elements, indices,
-// entries; the build table, indices, elements, entries. Excluded by bytes: the entries read through
-// the table inside the loop (the base's order and registers up to there, 14/31, but the load stays
-// in the loop: nothing hoists it, also with the vector copied lane by lane as floats); the indices
-// declared before the elements (9/31, the list's address in rcx). The thunk 0x137c010 waits on this.
+/* The entries' address is read straight after the table, before the elements and the indices
+ * (the base keeps the entries in r9 and the elements in rdx: the table and the list's address
+ * were still live when they were loaded). */
 void Object0137c110::FUN_0137c010(Output0137c090 *output, int, int record)
 {
     const Array05943280<unsigned> &list = records->records.at(record).list(records->variant);
     unsigned count = list.size();
     if (!count)
         return;
-    Table0137c090 *table = records->table;
+    Entry0137c090 *entries = records->table->entries;
     Element0137c090 *element = output->elements;
     const unsigned *index = list.begin();
-    Entry0137c090 *entries = table->entries;
     do {
         const Entry0137c090 &entry = entries[*index++];
         element->unknown0 = entry.unknown2f0;

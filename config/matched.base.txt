@@ -6500,6 +6500,8 @@ FUN_01396750 src/game/unknown/leaf_01396750.cpp _ZN14Object01395de012FUN_01395bd
 FUN_01395bd0 src/game/unknown/leaf_01396750.cpp _ZThn16_N14Object01395de012FUN_01395bd0Ev
 FUN_0137c110 src/game/unknown/leaf_0137c110.cpp _ZN14Object0137c11012FUN_0137bf90Ev
 FUN_0137bf90 src/game/unknown/leaf_0137c110.cpp _ZThn16_N14Object0137c11012FUN_0137bf90Ev
+FUN_0137c090 src/game/unknown/leaf_0137c110.cpp _ZN14Object0137c11012FUN_0137c010EP14Output0137c090ii
+FUN_0137c010 src/game/unknown/leaf_0137c110.cpp _ZThn40_N14Object0137c11012FUN_0137c010EP14Output0137c090ii
 FUN_01381810 src/game/unknown/leaf_01381810.cpp _ZN14Object0138181012FUN_01380570Ev
 FUN_01380570 src/game/unknown/leaf_01381810.cpp _ZThn16_N14Object0138181012FUN_01380570Ev
 FUN_008ee300 src/game/unknown/leaf_008ee300.cpp
@@ -13033,6 +13035,7 @@ FUN_013e3b10 src/game/unknown/leaf_013e3840.cpp
 FUN_00e7f030 src/game/unknown/leaf_00e7f030.cpp _ZN11LuaBindings10VectorMin3EP9lua_State
 FUN_00e7f100 src/game/unknown/leaf_00e7f100.cpp _ZN11LuaBindings10VectorMax3EP9lua_State
 FUN_011b0490 src/game/unknown/leaf_011b0490.cpp
+FUN_011b8570 src/game/unknown/leaf_011b8570.cpp
 FUN_00fe1a70 src/game/unknown/leaf_00fe1a70.cpp
 FUN_01166900 src/game/unknown/leaf_01166900.cpp
 FUN_0108d650 src/game/unknown/leaf_0108d650.cpp

@@ -11,10 +11,24 @@
 // form of FUN_01343890 (the lanes read where each product is written). The size is the base's;
 // the registers are not: the base has scale xmm0, z xmm1, ww xmm2, the sum xmm3, xx xmm4, y xmm5,
 // x xmm6, w xmm7 (here z xmm7, w xmm3), with all sixteen in use, so greedy's evictions decide and
-// the pre-allocation order is not readable by hand. e1669/irsearch.py over this unit's link-stage
-// IR (d_134ad10_n.ll, best so far d_134ad10_n.ll.best.ll: 40 instructions aligned after 600
-// tries) has not found the order yet; it found the sibling's in 900. Next: more runs from the
-// saved best, then read the order it finds as source, as the sibling's was.
+// the pre-allocation order is not readable by hand.
+// Round 1671E, no source compile, about 4,500 orders of this unit's link-stage IR through the
+// code generator alone (e1671/atom_134ad10.py, irsearch2.py, perm_134ad10.py, scored by
+// regscore.py: the (value, register) pairs shared with the base):
+//  - the six products in every order, the rest as here (720 orders): no order is the base's
+//    (37 instructions aligned at best), so the difference is not the products' order alone;
+//  - best found (d_134ad10_a.ll.best2.ll): 43 of the base's 49 pairs, 42 instructions aligned.
+//    What it has that this source has not: yy + xx made BEFORE w is loaded (it then keeps a
+//    register of its own, the base's xmm10), and in the third row yz - wx made before wy + xz.
+//    What it still lacks: y and w exchanged (xmm7 / xmm5 for the base's xmm5 / xmm7), and
+//    yz, wy, xy, wx in xmm1, xmm10, xmm14, xmm15 for the base's xmm15, xmm14, xmm10, xmm1.
+//  - what the base's registers say: xy takes xmm10 after yy + xx has died (xy is made after the
+//    sum), wz takes the sum's xmm3 (after the division), wx takes z's xmm1 (after wz, z's last
+//    use); xz, yz and wy sit in xmm13..xmm15 with the long values, xy does not (in the sibling
+//    xy is the long one). Orders written by hand from that reading score far lower (9 to 30
+//    pairs): one moved line re-deals every register, so the reading is not yet a source form.
+// Next: the search with moves of whole source statements over the squares and the sum as well
+// (atom_134ad10.py's X Y Z W D13..D16 atoms, started from the best line order above).
 void FUN_0134ad10(Matrix01343890 *out, const Float4A &q, const Float4A &position,
                   float scale) /* derived name */
 {

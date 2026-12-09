@@ -32,28 +32,21 @@ struct Grid011b8570 {    /* derived name */
  * the level kept a hundredth of the range inside it, the distance taken as
  * a fraction of the range on its side of the level, -2048 a whole fraction
  * (a value below the level starts from -2048), the sample kept in 16 bits */
-// NONMATCHING: 47/67, 307 bytes as the base, two compiles (round 1657E). The loops are the base's
-// instruction for instruction. Left, in the entry: the base multiplies the range's pair by a
-// constant pair TWICE (`vmulps xmm2, {0.01, 0.99}` for the low bound, `vmulps xmm2, {0.99, 0.01}`
-// for the high one, each summed across its lanes); the build does so for the low bound only and
-// forms the high one from two scalar products (the registers after it follow). The pairs are
-// the SLP vectoriser's, seeded from each bound's compare (3.7.1 seeds a block from its stores,
-// phis and compares only). Reading, not yet checked against SLPVectorizer.cpp's numbers: the
-// second pair reuses the first's loaded vector and is refused at cost 0 because the minimum's
-// lane has a second user (`below`); the base's second pair was worth it, so there the minimum's
-// lane had one user when it was tried. Next: read getEntryCost's ExtractElement case and find
-// what gives `below` its minimum from elsewhere (one compile).
+/* Each bound is written with the minimum's term first, so the maximum (the lower address) is
+ * the later load and its product the sum's first operand: the two products of a bound are then
+ * a pair in address order (`vmulps` by {0.01, 0.99} and by {0.99, 0.01}). The step is converted
+ * before the sample is read, and the cell and the sample step with the column. */
 void FUN_011b8570(Grid011b8570 *self, float level) /* derived name */
 {
-    const float low = self->max * 0.01f + self->min * 0.99f;
-    const float high = self->max * 0.99f + self->min * 0.01f;
+    const float low = self->min * 0.99f + self->max * 0.01f;
+    const float high = self->min * 0.01f + self->max * 0.99f;
     level = level < low ? low : (level < high ? level : high);
     const float below = level - self->min;
     const float above = self->max - level;
     Cell011b8570 *cell = self->cells;
     s16 *sample = self->samples;
     for (int y = 0; y < self->height; ++y) {
-        for (int x = 0; x < self->width; ++x) {
+        for (int x = 0; x < self->width; ++x, ++cell, ++sample) {
             if (cell->set) {
                 float value = cell->value + self->offset;
                 if (value <= self->max && value >= self->min) {
@@ -62,12 +55,10 @@ void FUN_011b8570(Grid011b8570 *self, float level) /* derived name */
                     float step = fraction * -2048.0f;
                     if (fraction < 0.0f)
                         step = -2048.0f - step;
-                    const int moved = *sample + static_cast<int>(step);
+                    const int moved = static_cast<int>(step) + *sample;
                     *sample = moved < -0x8000 ? -0x8000 : (moved < 0x7fff ? moved : 0x7fff);
                 }
             }
-            ++cell;
-            ++sample;
         }
     }
 }
