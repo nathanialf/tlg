@@ -13042,3 +13042,5 @@ FUN_0113e080 src/game/unknown/leaf_0113e080.cpp
 FUN_011914d0 src/game/unknown/leaf_011914d0.cpp
 FUN_011b1710 src/game/unknown/leaf_011b1710.cpp
 FUN_011ca600 src/game/unknown/leaf_011ca600.cpp
+FUN_00f85580 src/game/unknown/leaf_00f85580.cpp
+FUN_01343890 src/game/unknown/leaf_01343890.cpp
