@@ -18,6 +18,8 @@ static inline u8 structureTag(const HksStruct *structure, size_t index)
  * follow; nil (both words 0) without a table */
 // NONMATCHING: the nil's two zeroes at the table's join: the base zeroes the type first (`xor eax, eax;
 // mov edx, 0`), this build the value (the join's phis come value first); the rest is the base's
+// Round 1651E (one compile): the nil's two stores in the other order: the same bytes (the phis'
+// order is not the stores').
 HksObject FUN_00db99b0(HksStruct *structure, HksObject *key) /* derived name */
 {
     const HksStructurePrototype *type = structure->type;

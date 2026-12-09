@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_event00a104a0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -6,12 +7,6 @@
 /* derived names: the handlers FUN_00a104a0 stores after their names' hashes
  * (`lea rax, [rip + ...]; mov [rip + ...], rax` from 0xa10685 on). The event
  * names the node at +0x10 and passes the name at +0x14 on. */
-struct Event00a104a0 { /* derived name */
-    u8 unknown0[0x10];
-    Name unknown10; /* +0x10: the node the event is about */
-    Name unknown14; /* +0x14 */
-};
-
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
 /* derived name: the node (null when the name names none this thread may use

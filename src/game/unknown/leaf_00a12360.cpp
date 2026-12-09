@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_event00a104a0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -10,11 +11,6 @@
  * (never null here: no test, unlike leaf_00ad11a0.cpp's) names the object at +0x10; when this thread may use it and it is a node
  * of the type D_5939080 points to, its first component of the type
  * D_57db090 points to has the int at +0x4e14 set to 1 or 0. */
-struct MarkerEvent00a104a0 { /* derived name */
-    u8 unknown0[0x10];
-    Name unknown10; /* +0x10: the object the event is about */
-};
-
 struct Component057db090 : Component00503fb0 /* derived name */
 {
     u8 unknown34[0x4de0];
@@ -25,7 +21,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57db090; /* derived name: the component's type */
 
 /* the component on the node the event names, or null */
-static inline Component00503fb0 *bonesComponent(MarkerEvent00a104a0 *event) /* derived name */
+static inline Component00503fb0 *bonesComponent(Event00a104a0 *event) /* derived name */
 {
     Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
     if (!node)
@@ -33,15 +29,13 @@ static inline Component00503fb0 *bonesComponent(MarkerEvent00a104a0 *event) /* d
     return node->findComponent(D_57db090);
 }
 
-void FUN_00a12360(
-    MarkerEvent00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_On.enter" */
+void FUN_00a12360(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_On.enter" */
 {
     if (Component00503fb0 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 1;
 }
 
-void FUN_00a12460(
-    MarkerEvent00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_Off.enter" */
+void FUN_00a12460(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_Off.enter" */
 {
     if (Component00503fb0 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 0;

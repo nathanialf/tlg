@@ -67,6 +67,21 @@ static const float kMinimumLengthSquared00522170 = 1e-5f * 1e-5f;
 /* the points from first up to end (all of them when end is negative) appended
  * to the path, the last node pointed at each new one */
 // NONMATCHING: 140/141, the new node's ground length adds the squares as `vaddss xmm1, xmm2, xmm1` (z first) where the base has `xmm1, xmm1, xmm2`; the last node's (from memory) is equal
+// Round 1651E (six compiles, the IR read from build/base/game/single/...lto.bc): the build's IR
+// is `fadd z2, x2`, fixed when the constructor is optimised alone (x then z LOADED through the
+// reference: Reassociate puts the later load first, docs/COOKBOOK.md 36945) and kept in the caller,
+// where the two squares tie. The base wants `fmul x; fmul z; fadd x2, z2` AFTER the direction's
+// stores, the step length loaded as a float (a second float use at the first InstCombine) and
+// loaded with the points' pointer BEFORE next and previous are zeroed (constructor arguments).
+// Excluded by bytes: the sum from the constructor's arguments (unchanged); the sum in the caller
+// times node->length or path->stepLength after a three-argument constructor (the order flips to
+// the base's, but the step length becomes an int load copied to the node: 86/142); the caller's
+// square root passed as a fourth argument (the squares are computed before the stores: 111/141);
+// a default constructor and the caller filling the node with a local step length (the order and
+// the float load are the base's, 132/141: the two loads come after the zeroing); the
+// constructor's sum written z first (132/141: the z square is multiplied first).
+// What remains: a form where x and z are values of equal rank (not two loads, not two arguments)
+// in the function that multiplies by the step length, after the constructor's stores.
 int FUN_00522170(Path00522170 *path, const Points00522170 *points, int first,
                  int end) /* derived name */
 {

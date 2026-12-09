@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_event00a104a0.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 
@@ -11,12 +12,6 @@
  * (removeSwap). An entry is a name, two floats and a byte, the three copied as
  * one block (`mov al, [r15+r12+0xc]` before the quad at +0x4); their
  * meanings are not traced. */
-struct Event00a104a0 { /* derived name */
-    u8 unknown0[0x10];
-    Name unknown10; /* +0x10: the node the event is about */
-    Name unknown14; /* +0x14 */
-};
-
 struct Entry00a12740 { /* derived name */
     Name name;         /* +0x0 */
     float unknown4;    /* +0x4: squared by FUN_00a12560, which appends the entries */

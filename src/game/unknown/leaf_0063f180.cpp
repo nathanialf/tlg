@@ -36,23 +36,31 @@ static inline const Name &pathName()
     return D_5810b00;
 }
 
+/* derived name: the cases that rule the answer out: the "Path" one and
+ * the bits 0x22000 at +0x2430 and bit 13 at +0x2420 */
+static inline bool isBarred(const Object0063f180 *self) /* derived name */
+{
+    if ((self->flags2420 & 0x10) && self->name68 == pathName())
+        return true;
+    if (self->flags2430 & 0x22000)
+        return true;
+    if (self->flags2420 & 0x2000)
+        return true;
+    return false;
+}
+
 /* derived names: whether the object may act: not while bit 4 of its flags
  * at +0x2420 is set and its name is "Path", nor with any of the bits
  * 0x22000 at +0x2430 or bit 13 at +0x2420; yes when its angle at +0x31d0
  * passes pi, its record's int at +0x3c is 0, bit 0 at +0x2200 is set or
  * any of the bits 0x400 at +0x2430, 0x4c000 at +0x2434 and 0x10000 at
  * +0x2420; else bit 23 of the word at +0x2424. Called by 0x676ec0. */
-// NONMATCHING: the last three bits' or only (single-file, 60/62): the base ors +0x2430's with
-// +0x2434's, then +0x2420's (`or ecx, esi; or edx, ecx`); this order ors +0x2420's with
-// +0x2430's, then +0x2434's. Four orders measured (round 657B): +0x2430 first keeps its test
-// apart from the others, +0x2420 first merges two of the three
+/* the barring tests are a function of their own: inlined, its result's join
+ * keeps the three last tests' loads from being shared with its own until
+ * after the ors are ordered (docs/COOKBOOK.md 1651E-1) */
 int FUN_0063f180(Object0063f180 *self) /* derived name */
 {
-    if ((self->flags2420 & 0x10) && self->name68 == pathName())
-        return 0;
-    if (self->flags2430 & 0x22000)
-        return 0;
-    if (self->flags2420 & 0x2000)
+    if (isBarred(self))
         return 0;
     if (self->unknown31d0 > 3.14159265f)
         return 1;

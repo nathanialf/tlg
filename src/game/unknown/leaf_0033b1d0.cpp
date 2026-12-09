@@ -97,6 +97,10 @@ struct Grid0033b1d0 {                  /* derived name */
 // the base's). A fast-math fadd is ordered by Reassociate's ranks (docs/COOKBOOK.md 36945): the
 // high y reloaded after the low y's store must outrank the offset, so one more load or call lies
 // between the centre's loads and that reload in the base. Written `offset + high` it is unchanged.
+// Round 1651E (one compile): the ranks in the block are low.y 1, high.y 2, position.y 3, the sum
+// 3, the product 4, the offset 5, the high y's reload 4: ONE more load or call between
+// position.y's load and the reload makes 5 against 5. Excluded by bytes: both ends moved by a
+// vector (0, offset, 0) lane by lane: the x, z and w lanes are stored back (38/139, 571 bytes).
 void FUN_0033b1d0(Grid0033b1d0 *self, Owner0033b1d0 *owner,
                   const Setup0033b1d0 *setup) /* derived name */
 {

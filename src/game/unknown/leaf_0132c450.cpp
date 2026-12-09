@@ -148,6 +148,11 @@ void FUN_0132c450(Object0132c450 *self, u32 index, Record0132c450 *record) /* de
 // Reassociate ranks the table's load in the packet's block above the slot's load in
 // the entry, so the slot pairs with the constant; written as either sum, a bit field
 // or the table read before the reservation, the same.
+// Round 1651E (IR read, no compile): the linked IR of the pointer entries is the SAME as
+// FUN_0132c450's, which is equal: `or slot, -11264` (the slot a byte) then `add first, %or`,
+// after the header's store. So the order is not Reassociate's: it is the address match and the
+// allocator (the header's ecx is dead at the lea here and taken; the base keeps edx, the table
+// value's own register, and the slot as the base register).
 /* entry 112: the record's own user-data array, when it has one */
 void FUN_0132c540(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
 {
