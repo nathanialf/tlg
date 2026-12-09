@@ -12,7 +12,7 @@ void FUN_00a8e440(Object016a9ba8 *self); /* derived name */
  * first when the state's +0x30 or +0x40 is clear) and its slots 9 and 6
  * given the object; otherwise the state made inactive. Then the base class's
  * slot 11. */
-void Object016a9ba8::slot11()
+void Object016a9ba8::slot11(float)
 {
     if (flags44c & 1)
         return;

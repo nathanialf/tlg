@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_command003e4440.h"
+#include "tlg_game_object016b2930.h"
 
 /* derived names: the script C function "Ai2DrawCircle" (its registration
  * string): as FUN_003e2210, for a command of the class at 0x16a9078, and a
@@ -10,7 +10,7 @@ int FUN_003e24c0(lua_State *state) /* derived name */
         Object016b9108 *object = 0;
         ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &object);
-        Holder003e4440 *holder = static_cast<Holder003e4440 *>(object);
+        Object016b2930 *holder = static_cast<Object016b2930 *>(object);
         if (holder && holder->isKindOf(D_5829020)) {
             Object016a9078 *command = new Object016a9078;
             ArgumentReader00c8c290 second(state, 1);

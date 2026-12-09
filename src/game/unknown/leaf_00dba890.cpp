@@ -3,7 +3,7 @@
 
 /* derived name: the VM's allocation of an object of a kind (0x1b for a
  * userdata; FUN_013bd0a0, its body not written) */
-void *FUN_013bd0a0(lua_State *state, size_t size, int kind);
+void *FUN_013bd0a0(lua_State *s, size_t size, unsigned type);
 
 /* hksi_lua_newuserdata (the name from its assertion message): a userdata of
  * `size` bytes pushed, its environment the running function's (the

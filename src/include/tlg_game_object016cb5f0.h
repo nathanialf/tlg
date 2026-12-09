@@ -41,8 +41,14 @@ class Object016cb5f0 : public Object016cb3e8 /* derived name */
     Float4A unknownC0; /* +0xc0 */
     float unknownD0;   /* +0xd0: 1.0 from the constructor */
     u8 paddingD4[0xc];
-    Float4 unknownE0;  /* +0xe0: `vmovups`, four-byte aligned */
-    Vec4 unknownF0[8]; /* +0xf0: each VECTOR_W, lane by lane */
+    Float4 unknownE0; /* +0xe0: `vmovups`, four-byte aligned */
+
+  public:
+    /* +0xf0: each VECTOR_W, lane by lane; the first the point PointingCamera's
+     * FUN_00691620 sets */
+    Vec4 unknownF0[8];
+
+  private:
     u8 unknown170[0x4];
     Float4 unknown174; /* +0x174: zero (`vmovups`, four-byte aligned) */
     u8 unknown184[0x1c];

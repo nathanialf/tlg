@@ -7,7 +7,7 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 
 /* derived names: a stack of elements in chunks of N, the first chunk inside
  * the stack and the others from its heap (tag 0x21), linked after it: each

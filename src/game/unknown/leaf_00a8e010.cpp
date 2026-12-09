@@ -25,7 +25,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
 /* derived names: slot 19 of the vtable at 0x16a9ba8 (and of 0x16b2930's):
  * unless the int at +0x90 is 1, the script function "Ai2.BeforeInterestTick"
  * with the object's name's string (type 2) */
-void Object016a9ba8::beforeInterestTick()
+void Object016b2930::beforeInterestTick()
 {
     if (suspend == 1)
         return;
@@ -44,7 +44,7 @@ void Object016a9ba8::beforeInterestTick()
 // the phi of the value (`xor edx, edx` first) and tests it at the end
 // (`test edx, edx; sete cl; test eax, eax; jne`); both spellings of the &&
 // compile the same
-void Object016a9ba8::slot24(const Source00a8fd10 *source)
+void Object016b2930::slot24(const Source00a8fd10 *source)
 {
     const int was = isDemoPlaying;
     isDemoPlaying = 0;
@@ -56,5 +56,5 @@ void Object016a9ba8::slot24(const Source00a8fd10 *source)
         unknown1b8 = entry && entry->kind == 1;
     }
     onDemoEnd = !isDemoPlaying && was;
-    slot28();
+    slot28(source);
 }

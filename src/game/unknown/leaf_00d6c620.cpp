@@ -19,7 +19,9 @@ static float D_5989d40;
  * and the report's time has run out (it starts again at 3 seconds). The
  * mode: 0 not visited, 1 being visited, 2 ordered */
 // NONMATCHING: one instruction's place (66/69, 294 bytes both): in the free list's join block the
-// base sets the result (`mov eax, 1`) before the tail and next stores, this build after them.
+// base sets the result (`mov eax, 1`) before the tail and next stores, this build after them. Round 1640D,
+// one compile: the result 0 at the top and set to 1 on each succeeding path (cookbook 36786's form) gives the
+// same code, 66/69: the phi mem2reg builds is the same either way.
 int Object016c8208::order(Object016c81c0 *task)
 {
     int result = 1;

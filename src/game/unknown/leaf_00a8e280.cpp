@@ -52,7 +52,7 @@ void Object016b2930::slot20(float step)
         FUN_00a2efa0("Ai2.CallPrepareTick", 3, arguments, &result);
     }
     if (!(flags44c & 4))
-        slot16();
+        FUN_0042d660();
     else
         reqCtrlCmds.removeAll();
     if (!isDemoPlaying) {

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object0135e680.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -17,23 +18,12 @@ extern const char D_15cb5e6[13];
 Name D_5816dd0(D_15cb5dd, false);
 Name D_5816dd4(D_15cb5e6, false);
 
-/* derived names: what the drawer's +0x1e0 points at: the radius at +0xc8 */
-struct Shape00725f00 { /* derived name */
-    u8 unknown0[0xc8];
-    float radius; /* +0xc8 */
-};
-
-/* derived names: one of two drawers in FUN_00719c40's object (+0x2700 and
- * +0x2900): its shape at +0x1e0 */
-struct Drawer00725f00 { /* derived name */
-    u8 unknown0[0x1e0];
-    Shape00725f00 *shape; /* +0x1e0 */
-};
-
 /* derived names: sets the drawer's segment, colour and kind (1418 bytes,
  * not written): the kind kept at +0x1c0, the counted object swapped into
- * +0x1c8 */
-void FUN_0135ead0(Drawer00725f00 *drawer, const Float4 &from, const Float4 &to,
+ * +0x1c8. The drawer is a camera's Object016cb318 (one of two in
+ * FUN_00719c40's object, +0x2700 and +0x2900), its sphere at +0x1e0
+ * (tlg_game_object0135e680.h) */
+void FUN_0135ead0(Object016cb318 *drawer, const Float4 &from, const Float4 &to,
                   const Float4 &colour, int kind, void *owner, int unknown,
                   int unknown2); /* derived name */
 
@@ -87,7 +77,7 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
 // (CodeGenPrepare.cpp 3.7.1:3857 sinkSelectOperand), so the divide stays a vdivss of the sqrt
 // estimate (363 bytes). Lead: a form that keeps the select (a compare or a divide with a second
 // use) so the rsqrt is made in the entry block and sunk by MachineSink; FUN_00ff5f20's open class.
-void FUN_00725f00(Drawer00725f00 *drawer, const Float4 *from, const Float4 *to, int kind,
+void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
                   void *owner) /* derived name */
 {
     const float dx = to->x - from->x;
@@ -97,7 +87,7 @@ void FUN_00725f00(Drawer00725f00 *drawer, const Float4 *from, const Float4 *to, 
     float scale = 0.0f;
     if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
         scale = 1.0f / sqrtf(lengthSquared);
-    const float radius = drawer->shape->radius;
+    const float radius = drawer->radius();
     const float ox = scale * dx * radius;
     const float oy = scale * dy * radius;
     const float oz = scale * dz * radius;

@@ -231,14 +231,14 @@ struct OriginTarget004c0160 { /* derived name */
  * "BAT_fly_end", the clip it plays (through its time modifiers) is bound to
  * the node, and the root joint's ("jt_Origin") position at the clip's end
  * is kept; the origins marked read either way */
-// NONMATCHING: 1030 bytes for 1011 in a mini with func_00503fb0.cpp and joints.cpp (7 compiles,
-// round 1629B); every block but two is the base's, registers included. Left: (1) the clip's type
-// walk: the base enters the walk's parents without the type's own compare again when the node is
-// neither type (`mov rsi, rdx; jmp` into the parent loop), its first parent compare peeled into the
-// head, and tests the found node once only on the parents' path (`test r14, r14` at 0x4c039e); the
-// build compares the type again and tests the found clip on both paths; (2) the origin's address
-// loaded before the pose (`mov rax, [rbp+r15-0x88]` before the `vmovaps`): an assignment of a class
-// with its left side first, where a Vec4 assignment evaluates the right side first
+// NONMATCHING: 1030 bytes for 1011 in a mini with func_00503fb0.cpp and joints.cpp (9 compiles,
+// rounds 1629B, 1633B); every block but one is the base's, registers included (the origin's address
+// now read before the pose: the origin named by reference first). Left: the clip's type walk: the
+// base enters the walk's parents without the type's own compare again when the node is neither type
+// (`mov rsi, rdx; jmp` into the parent loop), its first parent compare peeled into the head, and
+// tests the found node once only on the parents' path (`test r14, r14` at 0x4c039e); the build
+// compares the type again and tests the found clip on both paths. kindOf's loop written in line
+// (stage-1 visible) was worse (49/257, a flag in bl): the walk is the link's inlining of kindOf
 void Object016aa3c8::FUN_001af750()
 {
     Object016aaa40::FUN_001af750();
@@ -273,7 +273,8 @@ void Object016aa3c8::FUN_001af750()
                     FUN_00be3040(key, &animation->records, node);
                     Entry00be3040 *entry = animation->records.findByHash(key->name.index);
                     FUN_00be3290(key, &pose, entry ? entry->value : 0, root, clip->duration);
-                    *targets[j].origin = pose.translation;
+                    Vec4 &origin = *targets[j].origin;
+                    origin = pose.translation;
                 }
             }
         }

@@ -41,11 +41,11 @@ static const float RADIANS = 0.0174532925f;   /* derived name: radians in a degr
 // both tests by reference) are both promoted.
 float FUN_0063ef30(GameCamera *camera) /* derived name */
 {
-    const Settings0067eb60 *settings = camera->settings20e0;
+    const GameCameraParamRod *settings = camera->rod;
     const float limit = camera->unknown31c0[2];
-    const float least = settings->angle2c * RADIANS;
+    const float least = settings->pitchMinDeg * RADIANS;
     float angle = camera->unknown31c0[0];
-    if (settings->flags0 & 2) {
+    if (settings->flags & 2) {
         const float *offset = &camera->unknown24a0[4];
         const float length =
             sqrtf(offset[0] * offset[0] + offset[1] * offset[1] + offset[2] * offset[2]);

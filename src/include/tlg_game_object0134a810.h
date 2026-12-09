@@ -83,8 +83,8 @@ class Object016c7368 : public Request00912740 /* derived name */
   public:
     Object016c7368()
         : Request00912740(2), unknown10(0, 0, 0, 0), unknown20(0, 0, 0, 0), unknown30(0),
-          unknown38(0), unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0),
-          unknown90(0)
+          unknown38(0), unknown50(0), unknown54(0.0f), found(0), hitTime(0.0f),
+          hitNormal(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0), unknown90(0)
     {
     }
 
@@ -92,22 +92,25 @@ class Object016c7368 : public Request00912740 /* derived name */
      * after the vptr, then the zeros, 0xb369df) */
     Object016c7368(const Float4A &first, const Float4A &second)
         : Request00912740(2), unknown10(first), unknown20(second), unknown30(0), unknown38(0),
-          unknown50(0), unknown58(0), unknown60(0), unknown68(0), unknown70(0), unknown90(0)
+          unknown50(0), unknown54(0.0f), found(0), hitTime(0.0f), hitNormal(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown70(0), unknown90(0)
     {
     }
 
     virtual ~Object016c7368() {}
 
-  private:
     Float4A unknown10;  /* +0x10 */
     Float4A unknown20;  /* +0x20 */
     void *unknown30;    /* +0x30 */
     int unknown38;      /* +0x38 */
     u8 unknown3c[0x14]; /* +0x3c: not traced */
-    void *unknown50;    /* +0x50 */
-    void *unknown58;    /* +0x58 */
-    void *unknown60;    /* +0x60 */
-    void *unknown68;    /* +0x68 */
+    int unknown50;      /* +0x50 */
+    float unknown54;    /* +0x54: 0.2 from FUN_003e5440 before the search */
+    /* +0x58 to +0x6f: the search's answer as FUN_003e5440 pushes it ("hit",
+     * "hitTime", "hitNormal"; derived names) */
+    int found;          /* +0x58: set when something was found */
+    float hitTime;      /* +0x5c: where along the segment, 0 to 1 */
+    Float4A hitNormal;  /* +0x60 */
     int unknown70;      /* +0x70 */
     u8 unknown74[0x1c]; /* +0x74: not traced */
     int unknown90;      /* +0x90 */

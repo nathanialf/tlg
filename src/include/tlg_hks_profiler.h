@@ -159,17 +159,13 @@ inline void hks_fireuserevent(lua_State *s, int id)
     HksUserEvent *uec =
         static_cast<HksNetworkDebugger *>(s->global->debugger->user)->GetUserEvent(id);
     if (!(uec)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x341f3541, "uec", "hks_fireuserevent", "No such event", HKS_PROFILER_FILE, 814);
-        __builtin_trap();
+        hksAssertFailed(0x341f3541, "uec", "hks_fireuserevent", "No such event", HKS_PROFILER_FILE,
+                        814);
     }
     if (!(uec->m_type == 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521fac2, "uec->m_type == HKS_PROFILE_SINGLE_SHOT_EVT", "hks_fireuserevent",
-               "Event must be a single-shot event.", HKS_PROFILER_FILE, 815);
-        __builtin_trap();
+        hksAssertFailed(0x3521fac2, "uec->m_type == HKS_PROFILE_SINGLE_SHOT_EVT",
+                        "hks_fireuserevent", "Event must be a single-shot event.",
+                        HKS_PROFILER_FILE, 815);
     }
     if (Writer00dcaee0 *profiler = s->global->profiler)
         writeUserEvent(profiler, id, 0.0f);
@@ -183,17 +179,12 @@ inline void hks_fireuserevent(lua_State *s, int id, float value)
     HksUserEvent *uec =
         static_cast<HksNetworkDebugger *>(s->global->debugger->user)->GetUserEvent(id);
     if (!(uec)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x341f3543, "uec", "hks_fireuserevent", "No such event", HKS_PROFILER_FILE, 829);
-        __builtin_trap();
+        hksAssertFailed(0x341f3543, "uec", "hks_fireuserevent", "No such event", HKS_PROFILER_FILE,
+                        829);
     }
     if (!(uec->m_type == 1)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521fac4, "uec->m_type == HKS_PROFILE_VALUE_EVT", "hks_fireuserevent",
-               "Event has wrong type", HKS_PROFILER_FILE, 830);
-        __builtin_trap();
+        hksAssertFailed(0x3521fac4, "uec->m_type == HKS_PROFILE_VALUE_EVT", "hks_fireuserevent",
+                        "Event has wrong type", HKS_PROFILER_FILE, 830);
     }
     if (Writer00dcaee0 *profiler = s->global->profiler)
         writeUserEvent(profiler, id, value);
@@ -208,24 +199,16 @@ inline void hks_beginuserevent(lua_State *s, int id)
     HksUserEvent *uec =
         static_cast<HksNetworkDebugger *>(s->global->debugger->user)->GetUserEvent(id);
     if (!(uec)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x341f354b, "uec", "hks_beginuserevent", "No such event", HKS_PROFILER_FILE, 844);
-        __builtin_trap();
+        hksAssertFailed(0x341f354b, "uec", "hks_beginuserevent", "No such event", HKS_PROFILER_FILE,
+                        844);
     }
     if (!(uec->m_type == 2)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521faca, "uec->m_type == HKS_PROFILE_DURATION_EVT", "hks_beginuserevent",
-               "Event must be a duration event", HKS_PROFILER_FILE, 845);
-        __builtin_trap();
+        hksAssertFailed(0x3521faca, "uec->m_type == HKS_PROFILE_DURATION_EVT", "hks_beginuserevent",
+                        "Event must be a duration event", HKS_PROFILER_FILE, 845);
     }
     if (!(!uec->m_durationEventActive)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521facb, "!uec->m_durationEventActive", "hks_beginuserevent",
-               "The event is already active.", HKS_PROFILER_FILE, 846);
-        __builtin_trap();
+        hksAssertFailed(0x3521facb, "!uec->m_durationEventActive", "hks_beginuserevent",
+                        "The event is already active.", HKS_PROFILER_FILE, 846);
     }
     uec->m_durationEventActive = true;
     if (Writer00dcaee0 *profiler = s->global->profiler)
@@ -241,24 +224,16 @@ inline void hks_enduserevent(lua_State *s, int id)
     HksUserEvent *uec =
         static_cast<HksNetworkDebugger *>(s->global->debugger->user)->GetUserEvent(id);
     if (!(uec)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x341f354c, "uec", "hks_enduserevent", "No such event", HKS_PROFILER_FILE, 861);
-        __builtin_trap();
+        hksAssertFailed(0x341f354c, "uec", "hks_enduserevent", "No such event", HKS_PROFILER_FILE,
+                        861);
     }
     if (!(uec->m_type == 2)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521facd, "uec->m_type == HKS_PROFILE_DURATION_EVT", "hks_enduserevent",
-               "Event must be a duration event", HKS_PROFILER_FILE, 862);
-        __builtin_trap();
+        hksAssertFailed(0x3521facd, "uec->m_type == HKS_PROFILE_DURATION_EVT", "hks_enduserevent",
+                        "Event must be a duration event", HKS_PROFILER_FILE, 862);
     }
     if (!(uec->m_durationEventActive)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3521face, "uec->m_durationEventActive", "hks_enduserevent",
-               "The event is not active", HKS_PROFILER_FILE, 863);
-        __builtin_trap();
+        hksAssertFailed(0x3521face, "uec->m_durationEventActive", "hks_enduserevent",
+                        "The event is not active", HKS_PROFILER_FILE, 863);
     }
     uec->m_durationEventActive = false;
     if (Writer00dcaee0 *profiler = s->global->profiler)

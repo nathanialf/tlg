@@ -7,5 +7,5 @@
  * gives its block back (tlg_game_array.h's clear(unsigned)), out of line:
  * its two callers, the constructor and the destructor of Object016b2930
  * (func_00a8b610.cpp), pass 0, which the link folds in. Instantiated here
- * explicitly; the referenced class is tlg_game_object016b2930.h's. */
-template void Array05943280<Ref00503fb0<Value00a91b50>>::clear(unsigned size);
+ * explicitly; the referenced class is the commands' (tlg_game_command003e4440.h). */
+template void Array05943280<Ref00503fb0<Command003e4440>>::clear(unsigned size);

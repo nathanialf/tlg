@@ -43,13 +43,21 @@ struct CharacterAnimationExt : AnimationExt {
     /* +0x47d8: the named parts (animation states) played, the last the
      * one playing (FUN_00502410, FUN_0050a0e0 read its name) */
     Array05943280<Object016b9108 *> parts; /* derived name */
-    u8 unknown47f0[0x610];
+    u8 unknown47f0[0x48];
+    /* +0x4838: the base layer's states, the first the one playing
+     * (FUN_002dbfe0 reads its name) */
+    Array05943280<Object016b9108 *> baseParts; /* derived name */
+    u8 unknown4850[0x1d0];
+    Ref00503fb0<CustomAnimationClip> customAnimationClip; /* +0x4a20: "CustomAnimationClip" */
+    u8 unknown4a28[0x3d8];
     int isSoundMarkerOff; /* +0x4e00: set while the focus is over 30 away (FUN_00502410) */
     u8 unknown4e04[0x3c]; /* from +0x4e0c the registered scalars, not traced */
 };
 
 static_assert(sizeof(CharacterAnimationExt) == 0x4e40 &&
                   __builtin_offsetof(CharacterAnimationExt, parts) == 0x47d8 &&
+                  __builtin_offsetof(CharacterAnimationExt, baseParts) == 0x4838 &&
+                  __builtin_offsetof(CharacterAnimationExt, customAnimationClip) == 0x4a20 &&
                   __builtin_offsetof(CharacterAnimationExt, isSoundMarkerOff) == 0x4e00,
               "CharacterAnimationExt's registered layout");
 

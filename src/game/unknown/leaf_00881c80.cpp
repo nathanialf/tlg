@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016af2d8.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived names: slot 9 of the vtable at 0x16af2d8 (its pointer at
  * 0x16af330), the vtable stored by FUN_0087fe50 FUN_00880310: passes the
@@ -20,12 +21,8 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-class Object05989c08; /* derived name */
-
-extern Object05989c08 *D_5989c08;
-
 void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
-void FUN_00d6caf0(Object05989c08 *owner, Object016af2d8 *object);       /* derived name */
+void FUN_00d6caf0(Object016c8208 *owner, Object016af2d8 *object);       /* derived name */
 
 void FUN_00881c80(Object016af2d8 *self) /* derived name */
 {

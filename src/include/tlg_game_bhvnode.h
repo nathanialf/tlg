@@ -5,7 +5,9 @@
  * "AnimationState" (FUN_00bf1e30, 0xbf561e; 0x110), "AnimationGraph"
  * (FUN_00be8ef0, 0xbe9c7f; 0xa8), "CustomAnimationClip" (FUN_005ccd60,
  * 0x5cd99a; 0x138, parent AnimationClip, the global D_57fbe40) and
- * "DeltaTimeModifier" (FUN_005ccd60, 0x5d4091; 0x48, the global D_57fbeb8).
+ * "DeltaTimeModifier" (FUN_005ccd60, 0x5d4091; 0x48, the global D_57fbeb8),
+ * "BhvSwitch" (FUN_00e03660, 0xe05699; 0x48, the global D_59381b0); the
+ * global D_58b6970 holds AnimationState's type.
  * A field the registration calls by its type ("BhvNode") carries a derived
  * name; only the members a written function reads are laid out. */
 #ifndef TLG_GAME_BHVNODE_H
@@ -20,9 +22,12 @@
 
 class Object016b85e0;
 
-/* the types "CustomAnimationClip" and "DeltaTimeModifier" register */
+/* the types "CustomAnimationClip", "DeltaTimeModifier", "AnimationState"
+ * and "BhvSwitch" register */
 extern Type00503fb0 *D_57fbe40;
 extern Type00503fb0 *D_57fbeb8;
+extern Type00503fb0 *D_58b6970;
+extern Type00503fb0 *D_59381b0;
 
 class BhvNode : public Object016b9108
 {
@@ -59,11 +64,31 @@ class AnimationClip : public BhvNode
     u8 unknown68[0x38];
 };
 
+/* the registered "AnimationAssociationData" (FUN_00ad9d20, 0xae5919; 0x210):
+ * a clip's association, its proxy state read for the demo test
+ * (FUN_002dbfe0: 36 to 38) */
+class AnimationAssociationData : public Object016b9108
+{
+  public:
+    Name controlMode; /* +0x24: "ControlMode" */
+    int proxyState;   /* +0x28: "ProxyState" */
+    u8 unknown2c[0x210 - 0x2c];
+};
+
 class CustomAnimationClip : public AnimationClip
 {
   public:
-    u8 unknowna0[0x98];
+    u8 unknowna0[0x8];
+    /* +0xa8: "AnimationAssociationData" */
+    Array05943280<Ref00503fb0<AnimationAssociationData>> animationAssociationDatas;
+    u8 unknownc0[0x78];
 };
+
+static_assert(__builtin_offsetof(AnimationAssociationData, proxyState) == 0x28 &&
+                  sizeof(AnimationAssociationData) == 0x210 &&
+                  __builtin_offsetof(CustomAnimationClip, animationAssociationDatas) == 0xa8 &&
+                  sizeof(CustomAnimationClip) == 0x138,
+              "the registered layouts");
 
 class DeltaTimeModifier : public BhvNode
 {
@@ -87,6 +112,15 @@ class AnimationState : public BhvNode
     u8 unknown68[0xa8];
 };
 
+/* a switch among the nodes it holds ("BhvNode", +0x30) */
+class BhvSwitch : public BhvNode
+{
+  public:
+    u32 flags; /* +0x28 */
+    u8 unknown2c[0x4];
+    Array05943280<Ref00503fb0<BhvNode>> nodes; /* +0x30: "BhvNode"; derived name */
+};
+
 class AnimationGraph : public BhvNode
 {
   public:
@@ -98,6 +132,7 @@ class AnimationGraph : public BhvNode
 static_assert(sizeof(BhvNode) == 0x28 && sizeof(AnimationClip) == 0xa0 &&
                   sizeof(CustomAnimationClip) == 0x138 && sizeof(DeltaTimeModifier) == 0x48 &&
                   sizeof(AnimationState) == 0x110 && sizeof(AnimationGraph) == 0xa8 &&
+                  sizeof(BhvSwitch) == 0x48 &&
                   __builtin_offsetof(AnimationClip, duration) == 0x40 &&
                   __builtin_offsetof(AnimationGraph, nodes) == 0x48,
               "the animation nodes' registered layout");

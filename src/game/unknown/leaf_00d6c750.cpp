@@ -17,7 +17,11 @@
 // waiting test folds into `cmp qword [r13+0x58], 0`. `for (;;) { while (ready) run; if (!waiting) break;
 // collect; }`, `while (ready || waiting) { if (!ready) collect; else run; }` and an inner `while (waiting) {
 // collect; if (ready) break; }` compile to the same code: the CFG is canonical, the lead is in what the
-// loop's blocks hold (the pop's or the append's form), not in the loop's spelling.
+// loop's blocks hold (the pop's or the append's form), not in the loop's spelling. Round 1632D: `do {
+// collect; } while (!ready && waiting)` after the first waiting test apart is the same code again. What
+// the base shows: the waiting test's load in each block before the test (`mov rax, [r13+0x58]` at
+// 0xd6c8bd and 0xd6c8ec, the test at 0xd6c8d0 on their phi), as a load made partially redundant
+// (one predecessor holding the value) gives; here one block loads and compares (`cmp [r13+0x58], 0`).
 int Object016c8208::runTasks(int argument, int resume) /* derived name */
 {
     const unsigned count = references28.size();

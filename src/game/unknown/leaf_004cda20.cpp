@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include <functional>
+#include "tlg_game_lengtherror.h"
 #include "tlg_libc.h"
 
 /* derived names: a string of the C++ library's form (its basic_string of
@@ -71,11 +72,6 @@ struct String004cda20 { /* derived name */
         terminate(kept);
     }
 };
-
-/* derived name: "string too long" (leaf_004cdc70.cpp); it does not return,
- * so the call stays a call before `ud2` (InlineCost.cpp:1127 gives a call
- * followed by unreachable a threshold of 0) */
-[[noreturn]] void FUN_004cdc70();
 
 /* derived name: the string given room for `wanted` characters (the library
  * string's _Grow without trimming); emptied for 0; whether `wanted` is not

@@ -25,6 +25,8 @@ static HksString D_598bbc8;
 // `found` (0xdb1450) and the 1 straight to the return; here that edge carries `found` straight to the
 // return (the copy before `cmp ecx, 1`) and the 1 has a block. Writing the pops under `if (parent == 2)`
 // with one `return found` after them gives the same bytes (one IR).
+// Round 1635E: the 1 folded into found before one `return found` (`if (parent == 2) {pops} else if
+// (parent == 1) found = 1;`) tests 0, 1, 2 and joins through `mov r15d, 1`: 888 bytes, 171/221, taken back.
 int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 &result)
 {

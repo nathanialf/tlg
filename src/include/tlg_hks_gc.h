@@ -66,11 +66,8 @@ static inline void hksi_hks_pushnamedcclosure(lua_State *s, int (*function)(lua_
                                               const char *name)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1aa1ab76, "s != NULL", "hksi_hks_pushnamedcclosure",
-               "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1118);
-        __builtin_trap();
+        hksAssertFailed(0x1aa1ab76, "s != NULL", "hksi_hks_pushnamedcclosure",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1118);
     }
     FUN_00dd6ba0(s, function, 0, name, 0, 0);
 }

@@ -2,30 +2,12 @@
 #include "tlg_types.h"
 #include "tlg_game_object016cc130.h"
 
-/* derived names: the argument of slot 5 of Object016cc130's family: its
- * first quad handed on to the children (FUN_00869ec0). */
-struct Argument016cc130 { /* derived name */
-    u64 unknown0;         /* +0x0 */
-};
-
 struct Object05938c40 { /* derived name: the object, seen from here */
     u8 unknown0[0x1a8];
     int unknown1a8; /* +0x1a8 */
 };
 
 extern Object05938c40 *D_5938c40;
-
-/* derived names: the objects Object016cc130 holds counted references to,
- * seen from FUN_00869ec0: slot 5 takes an int and a quad, the int at
- * +0x48 is read after it. */
-class Child00869ec0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5(int value, u64 argument); /* derived name */
-
-    u8 unknown24[0x24];
-    int unknown48; /* +0x48 */
-};
 
 /* slot 5: for each child, its children's slot 5 run with the int at +0x1a8
  * of the object at 0x5938c40 and the argument's first quad, noting whether

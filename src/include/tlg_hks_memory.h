@@ -24,11 +24,6 @@ struct HksGcHead {
 void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, int kind, u64 second);
 void FUN_00dcaee0(Writer00dcaee0 *writer, u64 address, int kind, u64 size);
 
-/* derived name: the VM's report of a failed assertion and its trap, out of
- * line (hks_assert.cpp: the link inlines it) */
-void hksAssertFailed(unsigned id, const char *expression, const char *function, const char *message,
-                     const char *file, int line);
-
 /* externalAllocate (the name from its assertion message, MemoryManager.h of
  * the VM, line 59): the allocator's function on a block, its old size and
  * its new one, whose answer must be 8-byte aligned (the failure reported
@@ -62,9 +57,11 @@ static inline void freeBlock(HksGlobal *memory, void *block, size_t size, int ki
  * body not written) */
 int FUN_00db3c80(lua_State *state, int code);
 
-/* derived name: a block of a kind for a thread, the memory error raised
- * when there is none (its body not written) */
-void *FUN_013bd790(void *heap, size_t size, int tag);
+/* derived names: a block of a kind for a thread, and a collected object's
+ * block with its head written (a string's, a userdata's: not linked in the
+ * list of objects); null for size 0 (leaf_013bd790.cpp, leaf_013bd0a0.cpp) */
+void *FUN_013bd790(lua_State *s, size_t size, int kind);
+void *FUN_013bd0a0(lua_State *s, size_t size, unsigned type);
 
 /* derived name: a block of a kind from the memory manager, null when there
  * is none: the profiler told, the bytes counted and their peak kept */
@@ -138,11 +135,18 @@ int FUN_00dc31a0(void *collector, lua_State *s, int mode, int budget);
 
 /* derived name: the collector's step taken when an allocation's cost runs
  * the debt out and the memory in use is past the threshold, unless the
- * function asked first frees memory itself */
+ * function asked first frees memory itself. The debt and the threshold's
+ * test are read first, the test as an int flag (Lua's boolean): the first
+ * SimplifyCFG joins the two tests in one block (an int's `!= 0` is a
+ * compare; a bool's trunc is not), so selection splits them and the
+ * memory's loads come back as the base's `mov rcx, [+0x180]; cmp
+ * [rax+0x18], rcx` (every site of the check, 0xd98ac0 to 0x14a8fa0) */
 static inline void checkCollector(lua_State *s, HksGlobal *global, int cost)
 {
     HksGcStep00dbdce0 *g = reinterpret_cast<HksGcStep00dbdce0 *>(global);
-    if ((g->debt -= cost) <= 0 && g->memory->used > g->threshold && !g->stopped) {
+    const int debt = g->debt -= cost;
+    const int overThreshold = g->memory->used > g->threshold;
+    if (debt <= 0 && overThreshold && !g->stopped) {
         g->debt = 317;
         if (!(g->beforeCollect && g->beforeCollect(g->beforeCollectUser))) {
             g->collector.budget = g->stepScale * g->stepFactor * 317;
@@ -165,20 +169,18 @@ static inline void collectForMemory(lua_State *s)
     }
 }
 
-/* derived name: a collected object of a size and a kind: the collector's
- * step checked with a cost of 1, the block allocated, its head the size
- * above bit 10, the kind above bit 2 and the collector's white, linked
- * first in the memory manager's list of objects. A failed allocation asks
- * the collector for memory and tries again; the third failure in a row
- * raises the memory error first, and the tries start over (FUN_00d98ac0
- * out of line, FUN_00dbac50's structure with a table inline) */
-static inline void *allocateObject(lua_State *s, size_t size, unsigned type)
+/* derived name: a block of a size and a kind for a thread: the collector's
+ * step checked with a cost of 1, then the block asked for until there is
+ * one. A failed allocation asks the collector for memory and tries again;
+ * the third failure in a row raises the memory error first, and the tries
+ * start over (FUN_013bd790 out of line) */
+static inline void *allocateMemory(lua_State *s, size_t size, int kind)
 {
     HksGlobal *const global = s->global;
     checkCollector(s, global, 1);
     void *block;
     for (int tries = 2;; --tries) {
-        block = allocateBlock(global, size, type);
+        block = allocateBlock(global, size, kind);
         if (block)
             break;
         if (tries == 0) {
@@ -187,8 +189,29 @@ static inline void *allocateObject(lua_State *s, size_t size, unsigned type)
         }
         collectForMemory(s);
     }
-    HksGcHead *object = static_cast<HksGcHead *>(block);
-    object->flags = size << 10 | static_cast<u64>(type) << 2 | static_cast<s64>(global->white);
+    return block;
+}
+
+/* derived name: a collected object's block of a size and a kind, its head
+ * the size above bit 10, the kind above bit 2 and the collector's white
+ * (FUN_013bd0a0 out of line). The head's fields from the low bits up, as
+ * FUN_00dbdce0's table head (the white read first: the base's `or` keeps
+ * the size's register) */
+static inline HksGcHead *allocateHead(lua_State *s, size_t size, unsigned type)
+{
+    HksGlobal *const global = s->global;
+    HksGcHead *object = static_cast<HksGcHead *>(allocateMemory(s, size, type));
+    object->flags = static_cast<s64>(global->white) | static_cast<u64>(type) << 2 | size << 10;
+    return object;
+}
+
+/* derived name: a collected object of a size and a kind, linked first in
+ * the memory manager's list of objects (FUN_00d98ac0 out of line,
+ * FUN_00dbac50's structure with a table inline) */
+static inline void *allocateObject(lua_State *s, size_t size, unsigned type)
+{
+    HksGlobal *const global = s->global;
+    HksGcHead *object = allocateHead(s, size, type);
     object->next = global->objects;
     global->objects = object;
     return object;

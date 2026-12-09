@@ -16,6 +16,8 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016c81c0.h"
 
+class Job00d680b0; /* tlg_game_job00d680b0.h */
+
 /* derived names: what a game thread is started with (FUN_00d004f0 makes
  * it, FUN_00d6db10 runs it): a word cleared when it is made, the thread's
  * function and the argument it takes, and the word set when the function
@@ -144,12 +146,14 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * then the members in their order and the flag 8 at +0x100 set */
     Object016c8208();
     virtual ~Object016c8208();
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; 0xd6a950 */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; 0x13b3a90 */
-    virtual void slot10(); /* derived name; 0xd6a930 */
+    virtual void slot5(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; 0xd6a950 */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    virtual void slot9(); /* derived name; 0x13b3a90 */
+    /* slot 10 (0xd6a930): the calling thread's thread-local int at
+     * 0x16dc0b0 (FUN_00b34440 indexes with it) */
+    virtual int slot10();  /* derived name */
     virtual void slot11(); /* derived name; not traced */
     virtual void slot12(); /* derived name; 0x13b3aa0 */
     /* slot 13 (0xd004f0 in the vtable at 0x16b9d90): a detached thread of
@@ -158,9 +162,11 @@ class Object016c8208 : public Object016b9108 /* derived name */
     virtual pthread_t createThread(unsigned stackSize, void (*function)(void *argument),
                                    void *argument, int priority,
                                    const char *name) = 0; /* derived name */
-    virtual void slot14();                                /* derived name; not traced */
-    /* slot 15 (0xd6bce0): moves every finished batch from the pending list
-     * to the finished one; then waits on the semaphore at +0x1b0 when none
+    /* slot 14: a job whose last reference is dropped handed over to run
+     * (tlg_game_job00d680b0.h) */
+    virtual void submit(Job00d680b0 *job); /* derived name */
+    /* slot 15 (0xd6bce0): moves the first task of the pending list whose
+     * waits are done to the finished one (the walk stops there); then waits on the semaphore at +0x1b0 when none
      * is finished and the flag at +0x110 is set, else yields */
     virtual void collectFinished(); /* derived name */
     /* slot 16 (0xd6bdd0): takes every finished job out of the list at
@@ -174,6 +180,15 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * thread started on the worker, 1 when it is, 0 when its attributes
      * cannot be made */
     virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
+
+    /* the flags at +0x100 (the registered "flags"): bit 0 set, a job is
+     * handed to FUN_00d6b750 instead of slot 14 (tlg_game_job00d680b0.h);
+     * bit 1 and bit 2 keep a task of flag 8, or of no flag 0x10, from its
+     * slot 5 (FUN_00d6c040) */
+    u8 getFlags() const /* derived name */
+    {
+        return flags;
+    }
 
   protected:
     /* 0xd6c620 (leaf_00d6c620.cpp): the task put in order after the tasks
@@ -197,7 +212,17 @@ class Object016c8208 : public Object016b9108 /* derived name */
     Array01343a80<Entry00d693d0> entriesa0; /* +0xa0 */
     Queue00d693d0<u32> queueb8;             /* +0xb8 */
     Queue00d693d0<u32> queued0;             /* +0xd0 */
-    u8 unknowne8[0x18];
+    u8 unknowne8[0x8];
+
+  public:
+    /* +0xf0 and +0xf8: called, when set, by each game thread as it starts,
+     * with the thread and its thread-local int at 0x16dc0b0, and as it ends,
+     * with the thread (FUN_00d6db10); set by Object016be490's slot 4
+     * (FUN_00e99a40) */
+    void (*threadStarted)(pthread_t thread, int value); /* +0xf0 */
+    void (*threadEnded)(pthread_t thread);              /* +0xf8 */
+
+  protected:
     u8 flags; /* +0x100: 8 set by the constructor */
     u8 unknown101[0x3];
     int unknown104; /* +0x104: set to 1 by slot 12 (0x13b3aa0) */
@@ -230,5 +255,9 @@ class Object016c8208 : public Object016b9108 /* derived name */
     SceKernelSema sema;                           /* +0x1b0 */
     int unknown1b8;                               /* +0x1b8: cleared by the constructor */
 };
+
+/* the task manager (the registered "TaskManager", 0x1c0 bytes, its "flags"
+ * at +0x100: the type at 0x5989c00); FUN_00d6b0a0 clears the pointer */
+extern Object016c8208 *D_5989c08; /* derived name */
 
 #endif

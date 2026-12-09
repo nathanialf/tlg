@@ -32,14 +32,11 @@ static inline int getTableWeakness(lua_State *s, const HksTable *table)
             weakness |= 2;
         } else if (c == 'v') {
             if (isUsedForReffing(table, s)) {
-                printf(
-                    "Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-                    "%s() : \"%s\"\n\tat %s(%d)\n",
+                hksAssertFailed(
                     0x251b78aa, "!table->isUsedForReffing(s)", "getTableWeakness",
                     "It is not safe to have weak values in a table which has been used by "
                     "luaL_ref.",
                     HKS_METATABLE_FILE, 393);
-                __builtin_trap();
             }
             weakness |= 1;
         }

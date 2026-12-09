@@ -54,23 +54,18 @@ static inline void checkTableInsertValid(const HksTable *table, lua_State *s, u3
 {
     if (isUsedForReffing(table, s)) {
         if (!(index > 1)) {
-            printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-                   "%s() : \"%s\"\n\tat %s(%d)\n",
-                   0x2451abda, "index > 1", "checkTableInsertValid",
-                   "It is undefined to write integer keys to table used with luaL_ref",
-                   HKS_TABLE_FILE, 1774);
-            __builtin_trap();
+            hksAssertFailed(0x2451abda, "index > 1", "checkTableInsertValid",
+                            "It is undefined to write integer keys to table used with luaL_ref",
+                            HKS_TABLE_FILE, 1774);
         }
         if ((table->array[index].type & 0xf) == 2) {
             u32 freeListIndex = reinterpret_cast<size_t>(table->array[1].value.pointer);
             while (freeListIndex != 0) {
                 if (!(index != freeListIndex)) {
-                    printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) "
-                           "failed\n\tin %s() : \"%s\"\n\tat %s(%d)\n",
-                           0x2451abd9, "index != freeListIndex", "checkTableInsertValid",
-                           "It is undefined to write integer keys to table used with luaL_ref",
-                           HKS_TABLE_FILE, 1783);
-                    __builtin_trap();
+                    hksAssertFailed(
+                        0x2451abd9, "index != freeListIndex", "checkTableInsertValid",
+                        "It is undefined to write integer keys to table used with luaL_ref",
+                        HKS_TABLE_FILE, 1783);
                 }
                 freeListIndex = reinterpret_cast<size_t>(table->array[freeListIndex].value.pointer);
             }

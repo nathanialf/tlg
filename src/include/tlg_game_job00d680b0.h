@@ -25,7 +25,7 @@
 #define TLG_GAME_JOB00D680B0_H
 
 #include "new"
-#include "tlg_game_object05989c08.h"
+#include "tlg_game_object016c8208.h"
 #include "tlg_types.h"
 
 /* derived names: the group a job may belong to (+0x10 of the descriptor and
@@ -138,12 +138,12 @@ class Job00d680b0 /* derived name */
 Job00d680b0 *FUN_00d680b0(const JobDescriptor00d680b0 &descriptor); /* derived name */
 
 /* the scheduler's other way in, with -1 (0xd6b750, not written) */
-void FUN_00d6b750(Object05989c08 *scheduler, Job00d680b0 *job, int value); /* derived name */
+void FUN_00d6b750(Object016c8208 *scheduler, Job00d680b0 *job, int value); /* derived name */
 
 inline void Job00d680b0::submit(Job00d680b0 *job)
 {
-    Object05989c08 *scheduler = D_5989c08;
-    if (scheduler->flags100 & 1)
+    Object016c8208 *scheduler = D_5989c08;
+    if (scheduler->getFlags() & 1)
         FUN_00d6b750(scheduler, job, -1);
     else
         scheduler->submit(job);

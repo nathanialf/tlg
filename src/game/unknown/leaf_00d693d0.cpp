@@ -12,9 +12,9 @@
 // the name's temporary reloaded from its slot where the base keeps it in r14, and the thread's heap read through
 // __tls_get_addr (the mini's form; the module's is initial-exec); the whole module not measured this round
 Object016c8208::Object016c8208()
-    : Object016b9108(Name("_tasks")), unknowne8(), flags(0), unknown101(), unknown104(0),
-      unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0), unknown120(0), signals(0),
-      sema1a8(0), sema(0), unknown1b8(0)
+    : Object016b9108(Name("_tasks")), unknowne8(), threadStarted(0), threadEnded(0), flags(0),
+      unknown101(), unknown104(0), unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0),
+      unknown120(0), signals(0), sema1a8(0), sema(0), unknown1b8(0)
 {
     flags |= 8;
 }

@@ -10,7 +10,9 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object016ac060.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7d08.h"
@@ -19,11 +21,13 @@
 #include "tlg_math.h"
 
 /* derived names: the classes of the objects the arrays at +0x2190, +0x21a8
- * and +0x21d0 of GameCamera hold, over the root (not traced): the
+ * and +0x21d0 of GameCamera hold (the registration's "GcObjectVolume", a
+ * Volume and so an Entity, the scene node: FUN_00638080 reads its parent at
+ * +0x38; "GcPath"; "CameraNoticeParam"), over the root: the
  * destructor tears the three arrays down in line, each an instantiation of
  * its own, where the arrays of references to the root call theirs
  * (0x134f620) */
-class Item016abfe8_2190 : public Object016b9108 /* derived name */
+class Item016abfe8_2190 : public Object016b85e0 /* derived name */
 {
 };
 
@@ -45,27 +49,6 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
 /* derived names: two vectors cleared and 1 after them, 0x30 bytes: two of
  * them in a row at +0x2240 and at +0x29c0 of GameCamera (`vmovups [rbx+0x2240],
  * ymm3; mov dword [rbx+0x2260], 0x3f800000` at 0x633b5f) */
-/* derived names: the record GameCamera holds at +0x2100, of which only the
- * joint's name at +0x8 is traced (FUN_0067ed00, FUN_0067e7f0) */
-struct Target0067ed00 { /* derived name */
-    u8 unknown0[0x4];
-    int unknown4; /* +0x4: 0 for a target the camera is raised to (FUN_0067eb60) */
-    Name name8;   /* +0x8 */
-    u8 unknownc[0x14];
-    float height20; /* +0x20: the height the camera's point is raised by (FUN_0067eb60) */
-};
-
-/* derived names: the record GameCamera holds at +0x20e0: the distance at
- * +0x68 its point is set off by along z (FUN_0067eb60), the angle at +0x2c
- * in degrees and bit 1 of the flags (FUN_0063ef30); the rest not traced */
-struct Settings0067eb60 { /* derived name */
-    u32 flags0;           /* +0x0 */
-    u8 unknown4[0x28];
-    float angle2c; /* +0x2c: in degrees */
-    u8 unknown30[0x38];
-    float distance68; /* +0x68 */
-};
-
 struct Frame0063399a { /* derived name */
 
     Frame0063399a()
@@ -110,6 +93,27 @@ class GameCamera : public Object016c7d08
      * node, seven references emptied, the buckets cleared */
     void FUN_00635fb0();
 
+    /* FUN_00654580: the soldiers' share (func_00654910.cpp) */
+    void FUN_00654580();
+
+    /* FUN_00638080, slot 8: the update (leaf_00638080.cpp) */
+    void FUN_00638080();
+
+    /* the cameras' record's DebugGeometry of an index (0 or 1), none
+     * without a record: the record read once for it (cameras()) */
+    Object016a76f8 *debugGeometry(int index) const /* derived name */
+    {
+        Cameras057c9390 *record = cameras();
+        return record ? record->geometries1120[index].get() : 0;
+    }
+
+    /* the update's steps (FUN_00638080), not traced */
+    void FUN_00638470();
+    void FUN_00639070();
+    void FUN_00639490();
+    void FUN_0064a1f0();
+    void FUN_006551f0();
+
   public:
     Ref00503fb0<Object059453d8>
         reference60; /* +0x60: bit 0 of its flags asks for the head joint (FUN_0067eb60) */
@@ -117,20 +121,36 @@ class GameCamera : public Object016c7d08
     Name name6c;     /* +0x6c */
     Name name70;     /* +0x70 */
     Name name74;     /* +0x74 */
-    Ref00503fb0<Object016b9108> reference78; /* +0x78 */
-    Ref00503fb0<Object016b9108> reference80; /* +0x80 */
-    Ref00503fb0<Object016b9108> reference88; /* +0x88 */
-    Ref00503fb0<Object016b9108> reference90; /* +0x90 */
-    Ref00503fb0<Object016b9108> reference98; /* +0x98 */
-    Ref00503fb0<Object016b9108> referencea0; /* +0xa0 */
-    Ref00503fb0<Object016b9108> referencea8; /* +0xa8 */
+    Ref00503fb0<Object016ac060> reference78; /* +0x78: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> reference80; /* +0x80: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> reference88; /* +0x88: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> reference90; /* +0x90: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> reference98; /* +0x98: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> referencea0; /* +0xa0: a "GameCameraParam" */
+    Ref00503fb0<Object016ac060> referencea8; /* +0xa8: a "GameCameraParam" */
     u8 unknownb0[0x8];
     Table01352a50<1024> tableb8; /* +0xb8 */
-    u8 unknown20d8[0x8];
-    Settings0067eb60 *settings20e0; /* +0x20e0 */
-    u8 unknown20e8[0x18];
-    Target0067ed00 *target2100; /* +0x2100: its name at +0x8 names the joint FUN_0067ed00 follows */
-    u8 unknown2108[0x68];
+    /* +0x20d8 to +0x2168: the groups of the current parameters
+     * (FUN_00638080), one pointer each */
+    GameCameraParamBase *base;                               /* +0x20d8 */
+    GameCameraParamRod *rod;                                 /* +0x20e0 */
+    GameCameraParamTight *tight;                             /* +0x20e8 */
+    GameCameraParamGaze *gaze;                               /* +0x20f0 */
+    GameCameraParamKey *key;                                 /* +0x20f8 */
+    GameCameraParamTarget *target;                           /* +0x2100 */
+    GameCameraParamMoveVec *moveVec;                         /* +0x2108 */
+    GameCameraParamAutoAvoid *autoAvoid;                     /* +0x2110 */
+    GameCameraParamObjAvoid *objAvoid;                       /* +0x2118 */
+    GameCameraParamPreAvoid *preAvoid;                       /* +0x2120 */
+    GameCameraParamNarrowAvoid *narrowAvoid;                 /* +0x2128 */
+    GameCameraParamPreShorten *preShorten;                   /* +0x2130 */
+    GameCameraParamCamBackAway *camBackAway;                 /* +0x2138 */
+    GameCameraParamCamSurface *camSurface;                   /* +0x2140 */
+    GameCameraParamNotice *notice;                           /* +0x2148 */
+    GameCameraParamObjSensor *objSensor;                     /* +0x2150 */
+    GameCameraParamNearCondor *nearCondor;                   /* +0x2158 */
+    GameCameraParamNearSoldier *nearSoldier;                 /* +0x2160 */
+    GameCameraParamWipe *wipe;                               /* +0x2168 */
     Ref00503fb0<Object016b9108> reference2170;               /* +0x2170 */
     Name name2178;                                           /* +0x2178 */
     Name name217c;                                           /* +0x217c */
@@ -146,11 +166,11 @@ class GameCamera : public Object016c7d08
     Name name21e8;                                           /* +0x21e8 */
     u8 unknown21ec[0x4];
     Ref00503fb0<Object016b9108> reference21f0; /* +0x21f0 */
-    int unknown21f8;                           /* +0x21f8 */
-    int unknown21fc;                           /* +0x21fc: 231 */
-    int unknown2200;                           /* +0x2200 */
-    int unknown2204;                           /* +0x2204: 3 */
-    int unknown2208;                           /* +0x2208 */
+    int forceClip;                             /* +0x21f8: registered */
+    u32 funcFlags;                             /* +0x21fc: registered; 231 */
+    u32 cancelFlags;                           /* +0x2200: registered */
+    u32 dispFlags;                             /* +0x2204: registered; 3 */
+    u32 sphereDispFlags;                       /* +0x2208: registered */
     u8 unknown220c[0x24];
     int unknown2230; /* +0x2230 */
     int unknown2234; /* +0x2234 */
@@ -207,7 +227,8 @@ class GameCamera : public Object016c7d08
     u32 statusExtFull;      /* +0x2468: registered */
     u32 unknown246c;        /* +0x246c */
     u32 error;              /* +0x2470: registered */
-    u8 unknown2474[0xc];
+    u32 errorLast;          /* +0x2474: the error of the last update (FUN_00638080) */
+    u8 unknown2478[0x8];
     int unknown2480;       /* +0x2480 */
     int unknown2484;       /* +0x2484 */
     int unknown2488;       /* +0x2488 */
@@ -234,11 +255,17 @@ class GameCamera : public Object016c7d08
     int unknown25e0; /* +0x25e0 */
     int unknown25e4; /* +0x25e4 */
     u8 unknown25e8[0x8];
-    Float4 unknown25f0;   /* +0x25f0: (0, 0, 0, 1) */
-    float unknown2600[8]; /* +0x2600 */
-    int unknown2620;      /* +0x2620 */
-    u8 unknown2624[0x4];
-    float unknown2628[4]; /* +0x2628 */
+    Float4 unknown25f0; /* +0x25f0: (0, 0, 0, 1) */
+    /* +0x2600 to +0x2633: made VECTOR_W, VECTOR_W and zeros, then the
+     * soldiers' share added up and divided by their count (FUN_00654580) */
+    Float4 unknown2600; /* +0x2600 */
+    Float4 unknown2610; /* +0x2610 */
+    float unknown2620;  /* +0x2620: the soldiers' shares of the weight */
+    float unknown2624;  /* +0x2624 */
+    float unknown2628;  /* +0x2628 */
+    float angle262c;    /* +0x262c: in radians */
+    float angle2630;    /* +0x2630: in radians */
+    float unknown2634;  /* +0x2634 */
     u8 unknown2638[0x14];
     int unknown264c; /* +0x264c */
     int unknown2650; /* +0x2650 */
@@ -327,13 +354,15 @@ class GameCamera : public Object016c7d08
     float unknown31c0[4];          /* +0x31c0 */
     int unknown31d0;               /* +0x31d0 */
     u8 unknown31d4[0x4];
-    int unknown31d8;                /* +0x31d8 */
+    float unknown31d8;              /* +0x31d8: FUN_00654580 takes it off the weight */
     Object016cb358 objects31e0[15]; /* +0x31e0 */
     Name name4ef0;                  /* +0x4ef0 */
     u8 unknown4ef4[0x8];
     float rodEulerDeg[2]; /* +0x4efc: registered (two floats) */
     float rodLength;      /* +0x4f04: registered */
-    u8 unknown4f08[0x10];
+    /* +0x4f08, +0x4f10: the cameras' two "DebugGeometry" objects while bit 1
+     * of the registered "cmnFlags" (+0x34) is set (FUN_00638080) */
+    Object016a76f8 *geometries4f08[2];
     Array01343a80<u32> values4f18; /* +0x4f18 */
     u8 unknown4f30[0x10];
     Float4 unknown4f40[15]; /* +0x4f40: VECTOR_W each */

@@ -10,6 +10,26 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00503860.h"
 
+/* derived names: the object a part's result holds (+0x38 of the result,
+ * +0x68 of the part): an int at +0x30 that is set while the part's point
+ * holds (PointingCamera's FUN_00691620 tests it through the part of its
+ * third Object016cb358, 0x6917d0); not traced otherwise */
+class Holder0134af20 : public Object016b9108 /* derived name */
+{
+    u8 unknown24[0xc];
+
+  public:
+    int unknown30; /* +0x30 */
+};
+
+/* derived name: the point `t` of the way from one point to another, the
+ * first point's w kept (0x6917ed, 0x691862) */
+inline Float4 lerpPoint(const Float4A &from, const Float4A &to, float t)
+{
+    return Float4(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
+                  from.z + (to.z - from.z) * t, from.w);
+}
+
 /* derived names: what a query of the scene's slot 17 fills in, 0x40 bytes:
  * two vectors, the fraction along the ray (-1 from the reset), an int, the
  * hit's surface and index (Hit00503860) and a counted reference (emptied by
@@ -33,7 +53,7 @@ struct Result0134af20 { /* derived name */
     float fraction;                         /* +0x20 */
     int unknown24;                          /* +0x24 */
     Hit00503860 hit;                        /* +0x28 */
-    AtomicRef0045c470<Object016b9108> held; /* +0x38 */
+    AtomicRef0045c470<Holder0134af20> held; /* +0x38 */
 };
 
 /* derived names: the base of Part0134af20: a float at +0x50 and a counted
@@ -52,6 +72,24 @@ class PartBase0134af20 /* derived name */
     {
         result30.fraction = -1.0f;
         result30.held.clear();
+    }
+
+    /* derived names: whether the part holds a point: the result's fraction
+     * within [0, 1] (the reset makes it -1) and the object it holds with
+     * its int at +0x30 set (0x6917a6 to 0x6917d4) */
+    bool holdsPoint() const /* derived name */
+    {
+        if (result30.fraction < 0.0f || result30.fraction > 1.0f)
+            return false;
+        const Holder0134af20 *holder = result30.held.get();
+        return holder && holder->unknown30 != 0;
+    }
+
+    /* derived names: the point that far from the first row to the second
+     * (0x691862) */
+    Float4 point() const /* derived name */
+    {
+        return lerpPoint(rotation0, rotation10, result30.fraction);
     }
 
     /* +0x0 to +0x30: two rotations made (0, 0, 0, 1) and a position set to

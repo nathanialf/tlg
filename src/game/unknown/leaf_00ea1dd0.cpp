@@ -66,16 +66,6 @@ struct Box00ea1dd0 { /* derived name */
 
 struct Float3_00ea1dd0 { /* derived name */
     float x, y, z;
-
-    bool isNan() const
-    {
-        return ::isNan(x) || ::isNan(y) || ::isNan(z);
-    }
-
-    bool isInf() const
-    {
-        return ::isInf(x) || ::isInf(y) || ::isInf(z);
-    }
 };
 
 struct Query00ea1dd0Argument { /* derived name */
@@ -136,12 +126,13 @@ struct Object00ea1dd0 { /* derived name */
     Array05943280<BoxQuery00ea1dd0> boxQueries; /* +0x448 */
 };
 
-// NONMATCHING: the check of each corner: the base tests the z NaN last, after the three
-// infinities in z, y, x order (`and dl, sil; jne` last); the build tests it first and the
-// infinities in x, y, z order (an or chain built the other way); the growth looks the
-// block's owner up without the base's tag-10 test (tlg_game_block.h's open split);
-// stores and loads equal (round 1000D, three compiles: `|` in the infinity test splits the z NaN out, in
-// both tests it reads all three components first)
+/* Each corner's six tests are one condition: written in one `||` the inlined
+ * tests reach the stage-1 SimplifyCFG together, so their folded `or` chain
+ * passes Reassociate's operand ranking and comes out with the z infinity
+ * first and the z NaN last, as the base tests them (written as two inline
+ * member tests the chain is folded only by the last SimplifyCFG, after
+ * Reassociate, in source order). The growth goes through the owner its
+ * header names (appendOwned, the `cmp edx, 0xa` at 0xea1fa4). */
 void FUN_00ea1dd0(Object00ea1dd0 *self, const Query00ea1dd0Argument *argument) /* derived name */
 {
     if (self->unknown268 == 0) {
@@ -151,13 +142,17 @@ void FUN_00ea1dd0(Object00ea1dd0 *self, const Query00ea1dd0Argument *argument) /
     if (world == 0) {
         return;
     }
-    if (argument->min.isNan() || argument->min.isInf()) {
+    const Float3_00ea1dd0 &min = argument->min;
+    if (isNan(min.x) || isNan(min.y) || isNan(min.z) || isInf(min.x) || isInf(min.y) ||
+        isInf(min.z)) {
         return;
     }
-    if (argument->max.isNan() || argument->max.isInf()) {
+    const Float3_00ea1dd0 &max = argument->max;
+    if (isNan(max.x) || isNan(max.y) || isNan(max.z) || isInf(max.x) || isInf(max.y) ||
+        isInf(max.z)) {
         return;
     }
-    BoxQuery00ea1dd0 *query = new (self->boxQueries.append()) BoxQuery00ea1dd0;
+    BoxQuery00ea1dd0 *query = new (self->boxQueries.appendOwned()) BoxQuery00ea1dd0;
     query->box.min = loadXYZ_0(&argument->min.x);
     query->box.max = loadXYZ_0(&argument->max.x);
     query->stamp = world->unknown1b8->stamp;

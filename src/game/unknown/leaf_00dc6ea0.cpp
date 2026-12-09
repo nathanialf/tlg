@@ -16,7 +16,7 @@ class GarbageCollector
  * budget; one found marked again is kept (back in the list). Returns 1 with
  * true (1) pushed as a number once the list is done, false (0) when the
  * budget ran out first. While the state is closed every one is finalized. */
-// NONMATCHING: 608 bytes for 605, 39/143 (round 1263B, 2 compiles; the collector's address made
+// NONMATCHING: 604 bytes for 605, 39/142 in the whole module since round 1626E (608 before; round 1263B, 2 compiles; the collector's address made
 // before the closing test, as the base's `lea rax, [r14+0x58]` spilled at 0xdc6ec5). Left: (1) the
 // budget's floor is read through the collector's spilled address here (`cmp eax, [rcx]`), off the
 // global in the base (`cmp eax, [r14+0x58]`): the base's collector is not the same expression as

@@ -1,6 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_block.h"
-#include "tlg_game_object05989c08.h"
 #include "tlg_game_referenced.h"
 #include "tlg_lib_unknown.h"
 
@@ -30,6 +29,23 @@ struct Object00e99a40 /* derived name */
     hkJobQueue *jobQueue;                               /* +0x410 */
 };
 
+/* derived names: a view of Object016c8208 (tlg_game_object016c8208.h, the
+ * registered "TaskManager", the object the pointer at 0x5989c08 holds) as
+ * far as its two thread hooks at +0xf0 and +0xf8. This unit cannot include
+ * the class: its header brings tlg_game_array.h and with it the game's
+ * <new> (src/include/new: the global placement new, noexcept), and the
+ * Havok headers this unit needs for hkJobQueue (tlg_lib_unknown.h, then
+ * tlg_hk_reflect.h) define the same global placement new without the
+ * exception specification: a redefinition (round 1640D's compile). The
+ * view stays until one placement new serves both */
+struct TaskManager00e99a40 { /* derived name */
+    u8 unknown0[0xf0];
+    void (*threadStarted)(pthread_t thread, int value); /* +0xf0 */
+    void (*threadEnded)(pthread_t thread);              /* +0xf8 */
+};
+
+extern TaskManager00e99a40 *D_5989c08;
+
 /* Object016b93f8's slot 4, which slot 4 of the class over it calls first
  * (not written) */
 void FUN_00cd9230(Object00e99a40 *self); /* derived name */
@@ -42,7 +58,7 @@ void FUN_00cd9230(Object00e99a40 *self); /* derived name */
  * router, and the block at +0x3e0 released */
 void FUN_00e99a40(Object00e99a40 *self) /* derived name */
 {
-    Object05989c08 *threads = D_5989c08;
+    TaskManager00e99a40 *threads = D_5989c08;
     threads->threadStarted = self->threadStarted;
     threads->threadEnded = self->threadEnded;
     self->threadStarted = 0;

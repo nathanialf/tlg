@@ -17,6 +17,8 @@ struct Keeper057c9390 { /* derived name */
     Object016b9108 *unknown430; /* +0x430 */
 };
 
+struct Object00481ec0; /* tlg_game_soldiers00481ec0.h */
+
 struct World057c9390 { /* derived name */
     u8 unknown0[0x858];
     /* +0x858: the objects of the list FUN_00645500 reads, their count at +0x860 */
@@ -30,6 +32,8 @@ struct World057c9390 { /* derived name */
     Object016a79b0 *object8b8; /* +0x8b8: its links by name, its lists of names by name */
     u8 unknown8c0[0x30];
     Keeper057c9390 *keeper8f0; /* +0x8f0 */
+    u8 unknown8f8[0x8];
+    Object00481ec0 *soldiers900; /* +0x900: the soldiers (tlg_game_soldiers00481ec0.h) */
 };
 
 /* derived names: a walk along the chain of links from a link: whether the

@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
-#include "tlg_game_object05989c08.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived names: returns the pointer the array at +0x40 of the object holds at
  * one past the index slot 10 of the object the pointer at 0x5989c08 returns

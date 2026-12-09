@@ -9,6 +9,11 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
+/* derived name: the VM's report of a failed assertion and its trap, out of
+ * line (hks_assert.cpp: the link inlines it at every call; cookbook 17980) */
+void hksAssertFailed(unsigned id, const char *expression, const char *function, const char *message,
+                     const char *file, int line);
+
 /* A value on the VM's stack: a type tag, then the value (16 bytes). The tags
  * the bytes show: 0 nil, 1 a boolean, 3 a number (a float), 8 a thread.
  * derived name. */
@@ -772,11 +777,8 @@ inline int HksNetworkDebugger::CreateUserEvent(const char *name, int kind)
 {
     const int id = m_userEventCount++;
     if (!(m_userEventCount < MAX_NUM_USER_EVENTS)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x341f1331, "m_userEventCount < MAX_NUM_USER_EVENTS", "CreateUserEvent",
-               "Too many user events.", HKS_NETWORK_DEBUGGER_FILE, 2117);
-        __builtin_trap();
+        hksAssertFailed(0x341f1331, "m_userEventCount < MAX_NUM_USER_EVENTS", "CreateUserEvent",
+                        "Too many user events.", HKS_NETWORK_DEBUGGER_FILE, 2117);
     }
     HksUserEvent &event = userEvents[id];
     event.m_type = kind;
@@ -794,11 +796,8 @@ inline int HksNetworkDebugger::CreateUserEvent(const char *name, int kind)
 inline int hks_createuserevent(lua_State *s, const char *name, int kind)
 {
     if (!(name != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xfeafca69, "name != NULL", "hks_createuserevent",
-               "Events must have a non-null name", HKS_NETWORK_DEBUGGER_FILE, 2197);
-        __builtin_trap();
+        hksAssertFailed(0xfeafca69, "name != NULL", "hks_createuserevent",
+                        "Events must have a non-null name", HKS_NETWORK_DEBUGGER_FILE, 2197);
     }
     return static_cast<HksNetworkDebugger *>(s->global->debugger->user)
         ->CreateUserEvent(name, kind);
@@ -817,11 +816,8 @@ int hks_lookupusereventid(lua_State *s, const char *name);
 inline float luaL_checknumber(lua_State *s, int argument)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1a10f4a2, "s != NULL", "luaL_checknumber",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 343);
-        __builtin_trap();
+        hksAssertFailed(0x1a10f4a2, "s != NULL", "luaL_checknumber",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 343);
     }
     float number = toNumber(s, argument);
     if (number == 0 && !isNumber(s, argument))
@@ -848,11 +844,8 @@ void FUN_00dd3450(lua_State *state, int argument, const char *message);
 inline void luaL_checkany(lua_State *s, int argument)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x131123a2, "s != NULL", "luaL_checkany",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 301);
-        __builtin_trap();
+        hksAssertFailed(0x131123a2, "s != NULL", "luaL_checkany",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 301);
     }
     if (!(s->base + argument - 1 < s->top))
         FUN_00dd3450(s, argument, "value expected");
@@ -880,11 +873,8 @@ const char *FUN_00db6b20(lua_State *state, HksObject *value, size_t *length);
 inline const char *hksi_luaL_checklstring(lua_State *s, int argument, size_t *length)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1a10f3a2, "s != NULL", "hksi_luaL_checklstring",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 323);
-        __builtin_trap();
+        hksAssertFailed(0x1a10f3a2, "s != NULL", "hksi_luaL_checklstring",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 323);
     }
     HksObject *value = s->base + (argument - 1);
     const char *string = value < s->top ? FUN_00db6b20(s, value, length) : 0;
@@ -1017,7 +1007,10 @@ struct HksClosure {
     u8 unknown0[0x10];
     struct HksProto *proto; /* +0x10, derived name: the function's code (FUN_00ddb700) */
     void *environment;      /* derived name */
-    u8 unknown20[0x9];
+    u8 unknown20;           /* +0x20, cleared when the function is made (FUN_00dbc360) */
+    /* +0x21, derived name: its code's constants, a pointer stored
+     * unaligned (FUN_00dbc360 copies it from the code) */
+    u8 constants[0x8];
     /* +0x29, derived name: its instructions, a pointer stored unaligned
      * up to +0x30 (vm_resume: FUN_00dd7f90 starts a coroutine's function
      * from it) */
@@ -1283,11 +1276,8 @@ inline bool topIsCFunction(lua_State *state)
 inline void hksi_lua_pop(lua_State *s, int n)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xa238a, "s != NULL", "hksi_lua_pop", "Parameter 's' must be a valid state pointer",
-               HKS_LUA_IMPL_FILE, 822);
-        __builtin_trap();
+        hksAssertFailed(0xa238a, "s != NULL", "hksi_lua_pop",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 822);
     }
     s->top -= n;
 }
@@ -1298,28 +1288,19 @@ inline void hksi_lua_pop(lua_State *s, int n)
 inline void hksi_lua_xmove(lua_State *from, lua_State *to, int n)
 {
     if (!(to != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xc00f238f, "to != NULL", "hksi_lua_xmove",
-               "Parameter 'to' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1456);
-        __builtin_trap();
+        hksAssertFailed(0xc00f238f, "to != NULL", "hksi_lua_xmove",
+                        "Parameter 'to' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1456);
     }
     if (from == to)
         return;
     if (!(from->global == to->global)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xab090580, "from->m_global == to->m_global", "hksi_lua_xmove",
-               "Parameters 'from' and 'to' must be threads of the same global state",
-               HKS_LUA_IMPL_FILE, 1463);
-        __builtin_trap();
+        hksAssertFailed(0xab090580, "from->m_global == to->m_global", "hksi_lua_xmove",
+                        "Parameters 'from' and 'to' must be threads of the same global state",
+                        HKS_LUA_IMPL_FILE, 1463);
     }
     if (!(argumentCount(from) >= n)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xab090581, "hksi_lua_gettop(from) >= n", "hksi_lua_xmove",
-               "There must be at least 'n' items on the stack", HKS_LUA_IMPL_FILE, 1464);
-        __builtin_trap();
+        hksAssertFailed(0xab090581, "hksi_lua_gettop(from) >= n", "hksi_lua_xmove",
+                        "There must be at least 'n' items on the stack", HKS_LUA_IMPL_FILE, 1464);
     }
     for (int i = 0; i < n; ++i) {
         *to->top = from->top[i - n];
@@ -1337,11 +1318,8 @@ void FUN_00dbb2e0(HksCallInfo **callInfos, lua_State *state, int n);
 inline void hksi_lua_checkstack(lua_State *s, int n)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xc238a, "s != NULL", "hksi_lua_checkstack",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1124);
-        __builtin_trap();
+        hksAssertFailed(0xc238a, "s != NULL", "hksi_lua_checkstack",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1124);
     }
     if (n > 0 && s->top + n > s->last)
         FUN_00dbb2e0(&s->callInfos, s, n);
@@ -1379,11 +1357,8 @@ inline void *topPointer(lua_State *state)
 inline void hksi_lua_pushRegistry(lua_State *s) /* derived name */
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1238a, "s != NULL", "hksi_lua_pushvalue",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 837);
-        __builtin_trap();
+        hksAssertFailed(0x1238a, "s != NULL", "hksi_lua_pushvalue",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 837);
     }
     HksObject *top = s->top;
     *top = s->global->registry;
@@ -1397,11 +1372,8 @@ inline void hksi_lua_pushRegistry(lua_State *s) /* derived name */
 inline void hksi_luaL_checktype(lua_State *s, int argument, int type, const char *name)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1f9924a2, "s != NULL", "hksi_luaL_checktype",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 406);
-        __builtin_trap();
+        hksAssertFailed(0x1f9924a2, "s != NULL", "hksi_luaL_checktype",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 406);
     }
     if (typeOf(s, argument) != type)
         FUN_00dd38c0(s, argument, name);
@@ -1481,11 +1453,8 @@ void FUN_00d91230(void *user, HksDebugger *debugger, int count);
 inline void hksi_hks_debugprint(lua_State *s, int count)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x89716, "s != NULL", "hksi_hks_debugprint",
-               "Parameter 's' must be a valid state pointer", HKS_VM_DEBUG_FILE, 40);
-        __builtin_trap();
+        hksAssertFailed(0x89716, "s != NULL", "hksi_hks_debugprint",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_DEBUG_FILE, 40);
     }
     HksDebugger *debugger = s->global->debugger;
     if (debugger) {
@@ -1522,11 +1491,8 @@ void FUN_00d94bc0(lua_State *state, int n);
 inline void hksi_luaL_buffinit(lua_State *s, luaL_Buffer *b)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x12112382, "s != NULL", "hksi_luaL_buffinit",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 252);
-        __builtin_trap();
+        hksAssertFailed(0x12112382, "s != NULL", "hksi_luaL_buffinit",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 252);
     }
     b->L = s;
     b->lvl = 0;
@@ -1548,18 +1514,13 @@ inline void luaL_addchar(luaL_Buffer *b, char c)
 inline void hksi_luaL_addlstring(luaL_Buffer *buffer, const char *s, size_t len)
 {
     if (!(buffer != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xdbc82653, "buffer", "hksi_luaL_addlstring",
-               "Parameter 'buffer' must be a valid luaL_Buffer pointer", HKS_VM_AUX_FILE, 105);
-        __builtin_trap();
+        hksAssertFailed(0xdbc82653, "buffer", "hksi_luaL_addlstring",
+                        "Parameter 'buffer' must be a valid luaL_Buffer pointer", HKS_VM_AUX_FILE,
+                        105);
     }
     if (!(len == 0 || s)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xdbc82654, "len == 0 || s", "hksi_luaL_addlstring",
-               "Parameter 's' can not be NULL unless 'len' is 0", HKS_VM_AUX_FILE, 106);
-        __builtin_trap();
+        hksAssertFailed(0xdbc82654, "len == 0 || s", "hksi_luaL_addlstring",
+                        "Parameter 's' can not be NULL unless 'len' is 0", HKS_VM_AUX_FILE, 106);
     }
     while (len) {
         size_t n = buffer->buffer + sizeof buffer->buffer - buffer->p;
@@ -1585,11 +1546,8 @@ int FUN_00dd48d0(lua_State *state, HksGlobal::HksCompilerSettings *settings, con
 inline int luaL_loadfile(lua_State *s, const char *name)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1e633472, "s != NULL", "luaL_loadfile",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 756);
-        __builtin_trap();
+        hksAssertFailed(0x1e633472, "s != NULL", "luaL_loadfile",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 756);
     }
     return FUN_00dd48d0(s, &s->global->compilerSettings, name);
 }
@@ -1608,11 +1566,8 @@ inline char *luaL_prepbuffer(luaL_Buffer *b)
 inline void luaL_addsize(luaL_Buffer *b, size_t n)
 {
     if (!(n <= sizeof b->buffer)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xdbc82656, "n <= LUAL_BUFFERSIZE", "luaL_addsize",
-               "Parameter 'n' is greater than the max buffer size.", HKS_VM_AUX_FILE, 142);
-        __builtin_trap();
+        hksAssertFailed(0xdbc82656, "n <= LUAL_BUFFERSIZE", "luaL_addsize",
+                        "Parameter 'n' is greater than the max buffer size.", HKS_VM_AUX_FILE, 142);
     }
     b->p += n;
 }
@@ -1641,11 +1596,8 @@ inline void hksi_lua_insert(lua_State *s, int index)
     const int size = argumentCount(s);
     const int offset = index > 0 ? size + (1 - index) : -index;
     if (!(offset > 0 && offset <= size)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x211fff22, "offset > 0 && offset <= hks::S_API_STACK_FRAMESIZE(s)",
-               "hksi_lua_insert", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 912);
-        __builtin_trap();
+        hksAssertFailed(0x211fff22, "offset > 0 && offset <= hks::S_API_STACK_FRAMESIZE(s)",
+                        "hksi_lua_insert", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 912);
     }
     HksObject *top = s->top;
     HksObject *q = top - 1;
@@ -1718,13 +1670,9 @@ inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
         HksObject *base = s->base;
         if (index == LUA_ENVIRONINDEX) {
             if (!(base > s->stack)) {
-                printf(
-                    "Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-                    "%s() : \"%s\"\n\tat %s(%d)\n",
-                    0x47daca3b, "S_API_STACK_BASE(s) > S_API_STACK_BOTTOM(s)",
-                    "indexToHksObjectSafe", "No context for LUA_ENVIRONINDEX", HKS_LUA_IMPL_FILE,
-                    87);
-                __builtin_trap();
+                hksAssertFailed(0x47daca3b, "S_API_STACK_BASE(s) > S_API_STACK_BOTTOM(s)",
+                                "indexToHksObjectSafe", "No context for LUA_ENVIRONINDEX",
+                                HKS_LUA_IMPL_FILE, 87);
             }
             s->environment.value.pointer =
                 static_cast<HksCClosure *>(base[-1].value.pointer)->environment;
@@ -1743,11 +1691,8 @@ inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
 inline size_t hksi_lua_objlen(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xa00f238a, "s != NULL", "hksi_lua_objlen",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1398);
-        __builtin_trap();
+        hksAssertFailed(0xa00f238a, "s != NULL", "hksi_lua_objlen",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1398);
     }
     HksObject *value;
     return indexToHksObjectSafe(s, index, &value) ? 0 : FUN_00d96ff0(s, value);
@@ -1859,12 +1804,9 @@ inline HksObject *indexToHksObjectFast(lua_State *s, int index)
     HksObject *base = s->base;
     if (index == LUA_ENVIRONINDEX) {
         if (!(base > s->stack)) {
-            printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-                   "%s() : \"%s\"\n\tat %s(%d)\n",
-                   0x47daca3a, "S_API_STACK_BASE(s) > S_API_STACK_BOTTOM(s)",
-                   "indexToHksObjectFast", "No context for LUA_ENVIRONINDEX", HKS_LUA_IMPL_FILE,
-                   125);
-            __builtin_trap();
+            hksAssertFailed(0x47daca3a, "S_API_STACK_BASE(s) > S_API_STACK_BOTTOM(s)",
+                            "indexToHksObjectFast", "No context for LUA_ENVIRONINDEX",
+                            HKS_LUA_IMPL_FILE, 125);
         }
         s->environment.value.pointer =
             static_cast<HksCClosure *>(base[-1].value.pointer)->environment;
@@ -1880,11 +1822,8 @@ inline HksObject *indexToHksObjectFast(lua_State *s, int index)
 inline void hksi_lua_pushvalue(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1238a, "s != NULL", "hksi_lua_pushvalue",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 837);
-        __builtin_trap();
+        hksAssertFailed(0x1238a, "s != NULL", "hksi_lua_pushvalue",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 837);
     }
     const HksObject *value = indexToHksObjectFast(s, index);
     HksObject *top = s->top;
@@ -1902,11 +1841,8 @@ void FUN_00db8860(lua_State *state, const HksObject *table, int n, HksObject *va
 inline void hksi_lua_rawgeti(lua_State *s, int index, int n)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x600f238a, "s != NULL", "hksi_lua_rawgeti",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1291);
-        __builtin_trap();
+        hksAssertFailed(0x600f238a, "s != NULL", "hksi_lua_rawgeti",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1291);
     }
     const HksObject *table = indexToHksObjectFast(s, index);
     HksObject *top = s->top;
@@ -1925,11 +1861,8 @@ void FUN_00db8c70(lua_State *state, const HksObject *table, int n, HksObject *va
 inline void hksi_lua_rawseti(lua_State *s, int index, int n)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x800f238a, "s != NULL", "hksi_lua_rawseti",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1326);
-        __builtin_trap();
+        hksAssertFailed(0x800f238a, "s != NULL", "hksi_lua_rawseti",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1326);
     }
     const HksObject *table = indexToHksObjectFast(s, index);
     FUN_00db8c70(s, table, n, s->top - 1);
@@ -1941,11 +1874,8 @@ inline void hksi_lua_rawseti(lua_State *s, int index, int n)
 inline void hksi_luaL_checkstack(lua_State *s, int sz, const char *msg)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x1f99d4a2, "s != NULL", "hksi_luaL_checkstack",
-               "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 389);
-        __builtin_trap();
+        hksAssertFailed(0x1f99d4a2, "s != NULL", "hksi_luaL_checkstack",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 389);
     }
     hksi_lua_checkstack(s, sz);
 }
@@ -1970,11 +1900,8 @@ void FUN_00db8af0(lua_State *state, const HksObject *tbl, const HksObject *key,
 inline void hksi_lua_rawset(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x700f238a, "s != NULL", "hksi_lua_rawset",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1308);
-        __builtin_trap();
+        hksAssertFailed(0x700f238a, "s != NULL", "hksi_lua_rawset",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1308);
     }
     const HksObject *table = indexToHksObjectFast(s, index);
     HksObject *top = s->top;
@@ -2026,11 +1953,8 @@ inline void pushLightUserdata(lua_State *state, void *pointer)
 inline void hksi_lua_rawget(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x500f238a, "s != NULL", "hksi_lua_rawget",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1276);
-        __builtin_trap();
+        hksAssertFailed(0x500f238a, "s != NULL", "hksi_lua_rawget",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1276);
     }
     const HksObject *table = indexToHksObjectFast(s, index);
     HksObject *key = s->top - 1;
@@ -2065,11 +1989,8 @@ inline void *toPointer(lua_State *s, int index)
 inline void hksi_lua_settable(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x400f238a, "s != NULL", "hksi_lua_settable",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1258);
-        __builtin_trap();
+        hksAssertFailed(0x400f238a, "s != NULL", "hksi_lua_settable",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1258);
     }
     HksObject *table = indexToHksObjectFast(s, index);
     HksObject *top = s->top;
@@ -2134,11 +2055,8 @@ void FUN_00db9c70(lua_State *s, HksGcObject *parent, const HksObject *value);
 inline void hksi_lua_replace(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x4238a, "s != NULL", "hksi_lua_replace",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 949);
-        __builtin_trap();
+        hksAssertFailed(0x4238a, "s != NULL", "hksi_lua_replace",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 949);
     }
     HksObject *value = s->top - 1;
     HksObject *object = indexToHksObjectFast(s, index);
@@ -2227,11 +2145,8 @@ void FUN_00db7b30(lua_State *state, const HksObject *object, HksObject *environm
 inline void hksi_lua_getfenv(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x8238a, "s != NULL", "hksi_lua_getfenv",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1060);
-        __builtin_trap();
+        hksAssertFailed(0x8238a, "s != NULL", "hksi_lua_getfenv",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1060);
     }
     HksObject *top = s->top;
     HksObject *object;
@@ -2258,11 +2173,8 @@ int FUN_00d971b0(lua_State *state, const HksObject *object, const HksObject *met
 inline void hksi_lua_setmetatable(lua_State *s, int index)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x200f238a, "s != NULL", "hksi_lua_setmetatable",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1216);
-        __builtin_trap();
+        hksAssertFailed(0x200f238a, "s != NULL", "hksi_lua_setmetatable",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1216);
     }
     HksObject *object;
     if (indexToHksObjectSafe(s, index, &object))
@@ -2316,11 +2228,8 @@ const char *FUN_00deff10(lua_State *s, void *data, size_t *size);
 inline void *(*hksi_lua_getallocf(lua_State *s, void **user))(void *, void *, size_t, size_t)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xf201a986, "s != NULL", "hksi_lua_getallocf",
-               "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1513);
-        __builtin_trap();
+        hksAssertFailed(0xf201a986, "s != NULL", "hksi_lua_getallocf",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1513);
     }
     if (user)
         *user = s->global->allocateUser;

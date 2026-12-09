@@ -32,14 +32,11 @@ class Object016aad98 : public Object016a9990 /* derived name */
     Object016aad98(const Name &name); /* FUN_00509f80 */
     virtual ~Object016aad98();
     /* slots 5 to 9 are the bases' (slot 9, FUN_0050a220, is matched on its
-     * view); 10 on are declared here, each under the name of its slot */
-    virtual void slot10(); /* derived name; FUN_0050a300 */
-    virtual void slot11(); /* derived name; FUN_0050a660 */
-    virtual void slot12(); /* derived name; FUN_0042d640 */
-    virtual void slot13(); /* derived name; FUN_0042d650 */
-    virtual void slot14(); /* derived name; 0x1af750 */
-    virtual void slot15(); /* derived name; 0x1af750 */
-    virtual void slot16(); /* derived name; FUN_0042d660 */
+     * view); its overrides of Object016a9990's slots 10, 11 and 18 are
+     * declared here (12 to 17 are inherited) */
+    virtual void slot10(float step); /* FUN_0050a300 */
+    virtual void slot11(float step); /* FUN_0050a660 */
+    virtual void slot18(float step); /* FUN_0050b280 */
 
     /* +0x128: the object FUN_002359b0 sets, read without a reference */
     Target002359b0 *target() const /* derived name */

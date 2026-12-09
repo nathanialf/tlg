@@ -21,6 +21,7 @@ struct Settings006910d0 /* derived name */
 };
 
 class Object016b85e0;
+class Object016a76f8; /* tlg_game_object013d35e0.h: the registered "DebugGeometry" */
 
 /* derived names: the object at +0x40 of the one the pointer at 0x57c9390
  * holds: from +0x1a0 a reference per camera index, set to the camera by its
@@ -48,7 +49,13 @@ struct Cameras057c9390 { /* derived name */
     Object016b85e0 *objects1e8[3];
     u8 unknown200[0x10];
     Object016b85e0 *target210; /* +0x210: the node a FixCamera follows (FUN_0061bd60) */
-    u8 unknown218[0xf19];
+    u8 unknown218[0xf08];
+    /* +0x1120, +0x1128: the record is the registered "CameraManager"
+     * (FUN_005f3970 at 0x5faf72, 0x1230 bytes), whose fields here are two
+     * references to a "DebugGeometry" (tlg_game_object013d35e0.h's
+     * Object016a76f8; FUN_00638080) */
+    Ref00503fb0<Object016a76f8> geometries1120[2];
+    u8 unknown1130;
     u8 flags1131; /* +0x1131: bit 2 keeps the node's view (AnimationCamera's slot 11, 0xafcefa) */
     u8 unknown1132[0xde];
     Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
@@ -101,6 +108,18 @@ class Object016c7d08 : public Object016b9108 /* derived name */
     /* 0xafd410: the entries freed, then the camera's reference emptied
      * where the record is still there */
     virtual ~Object016c7d08();
+
+    /* the record, read with acquire order: it was put at +0x28 after the
+     * exchange that published the camera to other threads (the
+     * constructor). Two reads are never one: FUN_00638080 and FUN_0063a7c0
+     * read it again for the second DebugGeometry with nothing stored
+     * between (0x638308, 0x63a816), as GVN keeps an acquire load
+     * (MemoryDependenceAnalysis.cpp 3.7.1:470, GVN processes simple loads
+     * only) */
+    Cameras057c9390 *cameras() const /* derived name */
+    {
+        return __atomic_load_n(&cameras28, __ATOMIC_ACQUIRE);
+    }
 
   protected:
     /* FUN_00afd570: the two arrays deleted and their pointers cleared */

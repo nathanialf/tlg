@@ -6,6 +6,7 @@
 
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
@@ -99,34 +100,17 @@ class Command003e4440 : public Counted00c14bc0 /* derived name */
     int unknown10;     /* +0x10 */
 };
 
-/* derived names: the commands of the holder below: counted references,
- * appended by add() (FUN_003e4440), which takes its reference by value:
- * each maker passes a temporary it destroys after the call (`lea rsi,
+/* derived names: the commands of an Ai2Ext (tlg_game_object016b2930.h,
+ * +0x450; the object of the type the pointer at 0x5829020 holds): counted
+ * references, appended by add() (FUN_003e4440), which takes its reference by
+ * value: each maker passes a temporary it destroys after the call (`lea rsi,
  * [rbp-0xc8]` at 0x3e14b7, the release after it reading the count at the
- * command, `cmp dword [r14+8], 0xdeadc0de` at 0x3e14c6) */
-class Commands003e4440 : public Array05943280<Ref00503fb0<Command003e4440>> /* derived name */
+ * command, `cmp dword [r14+8], 0xdeadc0de` at 0x3e14c6); emptied out of line
+ * (FUN_00a91b50, leaf_00a91b50.cpp) */
+class Commands003e4440 : public Array01343a80<Ref00503fb0<Command003e4440>> /* derived name */
 {
   public:
     void add(Ref00503fb0<Command003e4440> command); /* derived name */
-};
-
-/* derived names: the object a command is appended to, of the type the
- * pointer at 0x5829020 holds: its commands at +0x450; two pairs of lists of
- * names at +0x248 to +0x290, the animation states and their user data
- * (FUN_00a8ff30, "Ai2GetAnimStateTable", reads +0x248 and +0x278 or +0x260
- * and +0x290) */
-class Holder003e4440 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0xf4];
-    Mesh00912740 *Navmesh; /* +0x118: registered "Navmesh" (Ai2Ext, D_5829020) */
-    u8 unknown120[0x128];
-    Array05943280<Name> animStates248;   /* +0x248 */
-    Array05943280<Name> animStates260;   /* +0x260 */
-    Array05943280<Name> animUserData278; /* +0x278 */
-    Array05943280<Name> animUserData290; /* +0x290 */
-    u8 unknown2a8[0x1a8];
-    Commands003e4440 commands; /* +0x450 */
 };
 
 /* derived names: the object the pointer at 0x5938c40 holds, as the makers
@@ -145,7 +129,7 @@ struct Game003e4440 { /* derived name */
 };
 
 extern Game003e4440 *D_5938c40;
-extern Type00503fb0 *D_5829020; /* derived name: the holder's type */
+extern Type00503fb0 *D_5829020; /* derived name: Ai2Ext's type (tlg_game_object016b2930.h) */
 
 /* the class of the vtable at 0x16a8f58 (FUN_003e12d0 makes it): two
  * vectors */

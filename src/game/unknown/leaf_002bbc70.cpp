@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING _ZN14Object016a7f88C1ERK4Name (0x2bbb10): 79/81, the base takes the owner table's address (`lea rax, [0x5943280]`) before the array's (`lea rbx, [r14+0x60]`) for clear(1)'s reallocation; the build the other way. */
 #include "tlg_game_object016a7f88.h"
 
 /* derived name: the constructor: the base built from the name, the Name

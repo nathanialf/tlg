@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_command003e4440.h"
 #include "tlg_game_object0134a810.h"
+#include "tlg_game_object016b2930.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
 
@@ -27,8 +27,8 @@ int FUN_003e5050(lua_State *state) /* derived name */
     Object016b9108 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
-    Holder003e4440 *holder = static_cast<Holder003e4440 *>(object);
-    if (!holder || !holder->isKindOf(D_5829020) || !holder->Navmesh)
+    Object016b2930 *ai = static_cast<Object016b2930 *>(object);
+    if (!ai || !ai->isKindOf(D_5829020) || !ai->navmesh.get())
         return 0;
     Float4A from(0.0f, 0.0f, 0.0f, 0.0f);
     Float4A to(0.0f, 0.0f, 0.0f, 0.0f);
@@ -50,7 +50,7 @@ int FUN_003e5050(lua_State *state) /* derived name */
     query.unknown38 = (int)area;
     query.unknown3c = 0.2f;
     query.unknown40 = (int)fifth;
-    FUN_00912740(holder->Navmesh, &query);
+    FUN_00912740(ai->navmesh.get(), &query);
     FUN_00d91880(state, 0, 0);
     pushString(state, "found");
     pushInteger(state, query.unknown44);

@@ -10,22 +10,38 @@
 
 /* derived names: the class whose vtable is at 0x16a8178
  * (config/vtables.derived.base.txt, stored by its constructor FUN_002dba90 and
- * its destructor FUN_002dbc50), derived from Object016a9990. Its fields are
- * traced where the destructor tears them down. The destructor is the
- * class's key function (leaf_002dbc50.cpp), so that unit emits the vtable
- * and the destructors. */
+ * its destructor FUN_002dbc50), the registered "CondorLightAi2Ext"
+ * (FUN_002370b0, 0x2722ef; 0x160 bytes, parent SimpleAi2Ext, which is
+ * Object016a9990). The field names are the registration's. The destructor
+ * is the class's key function (leaf_002dbc50.cpp), so that unit emits the
+ * vtable and the destructors. Slots 7 to 11 are its overrides of
+ * Object016a9990's (12 to 18 are inherited; slot 10 calls the base's slot
+ * 17, 0x42da30, directly); slot 19 is its own. */
 class Object016a8178 : public Object016a9990 /* derived name */
 {
   public:
     virtual ~Object016a8178();
 
+    virtual void FUN_001af750();      /* slot 7; FUN_002dbe10, not traced */
+    virtual void slot8();             /* FUN_002dbe20, not traced */
+    virtual void reset();             /* slot 9; FUN_002dbe30 */
+    virtual void slot10(float step);  /* FUN_002dbfe0 */
+    virtual void slot11(float value); /* FUN_002dc4d0 */
+    virtual void slot19(float value); /* derived name; FUN_002dc440 */
+
   private:
-    Name name110; /* +0x110 */
-    Name name114; /* +0x114 */
-    u8 unknown118[0x28];
-    Ref00503fb0<Object016b9108> held140; /* +0x140 */
-    Name name148;                        /* +0x148 */
-    Name name14c;                        /* +0x14c */
+    Name playingBaseAnimState;     /* +0x110: "playingBaseAnimState" */
+    Name lastPlayingBaseAnimState; /* +0x114: "lastPlayingBaseAnimState" */
+    int isDemoPlaying;             /* +0x118: "isDemoPlaying" */
+    u8 unknown11c[0x4];
+    Float4A aiLclDemoPos;                 /* +0x120: "aiLclDemoPos" */
+    Float4A aiLclDemoDir;                 /* +0x130: "aiLclDemoDir" */
+    Ref00503fb0<Object016b9108> animWork; /* +0x140: "animWork" */
+    Name interestEntityName;              /* +0x148: "interestEntityName" */
+    Name gazeEntityName;                  /* +0x14c: "gazeEntityName" */
+    float reqRotAngle;                    /* +0x150: "req_rot_angle" */
+    float lastReqRotAngle;                /* +0x154: derived name: +0x150 kept by slot 10 */
+    u8 unknown158[0x8];
 };
 
 #endif

@@ -25,15 +25,6 @@ Object016b9108 *FUN_00b0ea40(void *, const Name &name)
     return new (memory) Object016b4c60(name);
 }
 
-/* derived names: the argument of slot 5 of Object016cc130's family, seen
- * from here: its first quad handed on to the children (leaf_00869ec0.cpp),
- * a direction at +0x20 */
-struct Argument016cc130 { /* derived name */
-    u64 unknown0;         /* +0x0 */
-    u8 unknown8[0x18];
-    float directionX, directionY, directionZ; /* +0x20 */
-};
-
 struct Object05938c40 { /* derived name: the object, seen from here */
     u8 unknown0[0x1a8];
     int unknown1a8; /* +0x1a8 */

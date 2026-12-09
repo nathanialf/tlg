@@ -111,8 +111,10 @@ int FUN_001b0020() /* derived name */
  * puts, calls FUN_001b0570 and stops on a trap (llvm.trap, then the
  * unreachable after it: two ud2 under the target's TrapUnreachable); called
  * by FUN_001b00e0, FUN_001b0170 and the other allocation functions beside
- * it. */
-void FUN_001b00c0() /* derived name */
+ * it. It does not return: the base follows every call of 0x1b00c0 with ud2
+ * (0x1b013c in FUN_001b00e0, 0x1b050b and 0x1b0512 in FUN_001b03e0), and
+ * [[noreturn]] is the language's statement of that fact. */
+[[noreturn]] void FUN_001b00c0() /* derived name */
 {
     puts("user_malloc.c: Out of Memory!");
     FUN_001b0570();
@@ -130,7 +132,6 @@ void *FUN_001b00e0(size_t size) /* derived name */
             return block;
     }
     FUN_001b00c0();
-    return 0;
 }
 
 /* derived name: the fourth function of the table at 0x168c098: the block
@@ -148,7 +149,6 @@ void *FUN_001b0170(size_t count, size_t size) /* derived name */
             return block;
     }
     FUN_001b00c0();
-    return 0;
 }
 
 /* derived name: the sixth function of the table at 0x168c098: the
@@ -174,7 +174,6 @@ void *FUN_001b01e0(void *block, size_t size) /* derived name */
             return moved;
     }
     FUN_001b00c0();
-    return 0;
 }
 
 void *FUN_001b02f0(size_t boundary, size_t size) /* derived name */
@@ -185,7 +184,6 @@ void *FUN_001b02f0(size_t boundary, size_t size) /* derived name */
             return block;
     }
     FUN_001b00c0();
-    return 0;
 }
 
 /* derived name: the ninth function of the table at 0x168c098: an aligned
@@ -200,7 +198,6 @@ int FUN_001b0360(void **block, size_t boundary, size_t size) /* derived name */
             return result;
     }
     FUN_001b00c0();
-    return 0;
 }
 
 /* derived name: the eighth function of the table at 0x168c098: the

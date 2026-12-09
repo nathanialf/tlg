@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks_memory.h"
 
-void *FUN_013bd0a0(lua_State *state, size_t size, int kind);
+void *FUN_013bd0a0(lua_State *s, size_t size, unsigned type);
 
 /* derived names: whether a string is fixed (the length word's top bit) */
 static inline bool isFixed(const HksString *string)

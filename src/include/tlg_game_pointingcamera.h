@@ -10,6 +10,17 @@
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object016cb428.h"
 #include "tlg_game_object016cb5f0.h"
+#include "tlg_game_playerai2instruction.h"
+
+/* "PointingCameraParam" (FUN_00685ef0 registers it at 0x6903b3, the type
+ * D_5813f48, 0x2e0 bytes): "Common_collRadius" at +0x24, the first of its
+ * fields; the others are not traced. PointingCamera's Init makes one
+ * (leaf_006910d0.cpp). */
+class PointingCameraParam : public Object016b9108
+{
+  public:
+    float Common_collRadius; /* +0x24 */
+};
 
 /* PointingCamera (the class's name from its messages
  * "PointingCamera(%s)::Init" and "PointingCamera(%s)::Term"; derived names
@@ -29,7 +40,19 @@ class PointingCamera : public Object016c7d08
     virtual ~PointingCamera();
     virtual void Init(); /* slot 5: FUN_006910d0 */
 
-    AtomicRef0045c470<Object016b9108> held60; /* +0x60 */
+    /* derived names: the neck of the player's model (the cameras' slot 0)
+     * as the point the third object at +0x530 follows, its sphere set to
+     * the parameters' radius, and +0x280 of +0x190 the point it gives
+     * back (FUN_00691240 calls it after it has found +0x528) */
+    void FUN_00691620();
+
+    /* the parameters Init made, held by the root's reference */
+    PointingCameraParam *param() const /* derived name */
+    {
+        return static_cast<PointingCameraParam *>(held60.get());
+    }
+
+    AtomicRef0045c470<Object016b9108> held60; /* +0x60: "PointingCameraParam" */
     u8 unknown68[0x8];
     Ref00503fb0<Object016b9108> held70; /* +0x70 */
     Ref00503fb0<Object016b9108> held78; /* +0x78 */
@@ -47,8 +70,9 @@ class PointingCamera : public Object016c7d08
     Float4A unknown4f0;                  /* +0x4f0 */
     Float4A unknown500;                  /* +0x500 */
     u64 unknown510;                      /* +0x510 */
-    u8 unknown518[0x18];
-    Object016cb358 members530[3]; /* +0x530 */
+    u8 unknown518[0x10];
+    PlayerAi2Instruction *instruction528; /* +0x528: the player's (FUN_00691240) */
+    Object016cb358 members530[3];         /* +0x530 */
 };
 
 #endif

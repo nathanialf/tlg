@@ -13,31 +13,6 @@
 #include "tlg_game_object016b2930.h"
 #include "tlg_math.h"
 
-/* derived names: an item of FUN_00402f30's list, its kind at +0x28 */
-struct Item00402f30 {
-    u8 unknown0[0x28];
-    int kind; /* +0x28 */
-};
-
-/* derived names: what FUN_00402f30's argument holds at +0x10: a list of
- * items, the first one read (none when the count is zero) */
-struct List00402f30 {
-    Item00402f30 *first() const
-    {
-        return count ? items[0] : 0;
-    }
-
-    u8 unknown0[0xa8];
-    Item00402f30 **items; /* +0xa8 */
-    int count;            /* +0xb0 */
-};
-
-/* derived names: the argument of slot 24 of 0x16a96d0, its list at +0x10 */
-struct Source00402f30 {
-    u8 unknown0[0x10];
-    List00402f30 *list; /* +0x10 */
-};
-
 /* derived names: the object at +0x578 of Object016a96d0 (made of the type
  * at 0x57d4298); slot 9 sets the three fields */
 class Value016a96d0_578 : public Object016b9108 /* derived name */
@@ -81,7 +56,8 @@ class Value016a96d0_590 : public Object016b9108 /* derived name */
  * (config/vtables.derived.base.txt, stored by FUN_003fbc60 and
  * FUN_003fc620), derived from Object016b2930 (its constructor calls
  * FUN_00a8b610 first, its destructor ends `jmp 0xa8c1d0`); slot 19 (FUN_003fcfb0) is FUN_00301db0 of the class at 0x16a8430, byte for byte.
- * Slots 5 to 18 are not traced.
+ * Its overrides are declared below (slots 15, 16, 18, 22 and 25 to 28 are
+ * inherited).
  * The creator FUN_003f70d0 allocates 0x650 bytes (`mov edi, 0x650` before operator new).
  * Its own fields begin at +0x530, typed from the destructor (FUN_003fc620)
  * and the constructor's stores (the arrays' allocator index at +0x10 and the
@@ -94,35 +70,27 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     /* slots 5 and 6 are Object01343880's (0x58a0, 0x1343880); 7 to 9 are
      * this class's (0x3fcc40, 0x3fcc50, 0x3fcc60), each declared under the
      * name of the slot it overrides */
-    virtual void FUN_001af750(); /* slot 7; not traced */
-    virtual void slot8();        /* not traced */
-    virtual void reset();        /* slot 9, FUN_003fcc60 (leaf_003fc620.cpp) */
-    virtual void slot10();       /* derived name; not traced */
-    virtual void slot11();       /* derived name; not traced */
-    virtual void slot12();       /* derived name; not traced */
+    virtual void FUN_001af750();     /* slot 7; not traced */
+    virtual void slot8();            /* not traced */
+    virtual void reset();            /* slot 9, FUN_003fcc60 (leaf_003fc620.cpp) */
+    virtual void slot10(float step); /* FUN_003fd0a0, not written */
+    virtual void slot11(float step); /* FUN_004021a0, not written */
+    virtual void slot12(float step); /* FUN_00402fe0, not written */
     /* slot 13, FUN_00403530: the script function "Ai2.CallPhysicsBgTick"
      * with the pointer at +0x28, the object and the step */
-    virtual void callPhysicsBgTick(float step); /* derived name */
-    virtual void slot14();                      /* derived name; not traced */
-    virtual void slot15();                      /* derived name; not traced */
-    virtual void slot16();                      /* derived name; not traced */
-    virtual void slot17();                      /* derived name; not traced */
-    virtual void slot18();                      /* derived name; not traced */
-    virtual void beforeInterestTick();          /* derived name: slot 19 */
+    virtual void callPhysicsBgTick(float step);
+    virtual void slot14();             /* FUN_00402110 */
+    virtual void FUN_0042da30();       /* slot 17; FUN_00403630, not written */
+    virtual void beforeInterestTick(); /* slot 19; FUN_003fcfb0 */
     /* slot 20, FUN_00402080: the base class's slot 20 (FUN_00a8e280,
      * Object016b2930::slot20) run
      * with the object's heap as the thread's */
-    virtual void slot20(float step);  /* derived name */
-    virtual void slot21(float value); /* derived name: FUN_00402f20 */
-    virtual void slot22();            /* derived name; not traced */
-    virtual void slot23();            /* derived name; not traced */
+    virtual void slot20(float step);
+    virtual void slot21(float step);                         /* FUN_00402f20 */
+    virtual void slot23(void *a, void *b, void *c, void *d); /* FUN_00403620 */
     /* slot 24, FUN_00402f30: the three flags at +0x1b0 to +0x1b8 set from
-     * the first item of what the argument holds, then slot 28 */
-    virtual void slot24(Source00402f30 *source); /* derived name */
-    virtual void slot25();                       /* derived name; not traced */
-    virtual void slot26();                       /* derived name; not traced */
-    virtual void slot27();                       /* derived name; not traced */
-    virtual void slot28();                       /* derived name; an empty body (0x1af750) here */
+     * the first entry of what the argument holds, then slot 28 */
+    virtual void slot24(const Source00a8fd10 *source);
 
   private:
     Array01343a80<Name> names530; /* +0x530 */

@@ -89,14 +89,14 @@ struct FuncState00da5b20 { /* derived name */
     u8 unknown7ec[0x458];
     int unknownc44; /* +0xc44: FUN_00daa830 copies it, FUN_00daec00 its low word */
     u8 unknownc48[0x6f8];
-    void *heap; /* +0x1340 */
+    lua_State *heap; /* +0x1340 */
     u8 unknown1348[0x3a0];
     ExpressionChunk00da5b20 *chunk; /* +0x16e8 */
     u8 *top;                        /* +0x16f0 */
     u8 *free;                       /* +0x16f8 */
     u32 count;                      /* +0x1700 */
     u32 capacity;                   /* +0x1704 */
-    void *blockHeap;                /* +0x1708: the heap of the blocks' chunks */
+    lua_State *blockHeap;           /* +0x1708: the heap of the blocks' chunks */
     u8 unknown1710[0x80];
     BlockChunk00daec00 *blockChunk; /* +0x1790 */
     Block00daec00 *blockTop;        /* +0x1798 */
@@ -548,7 +548,7 @@ int recordEvent(Object016bb578 *self, int kind, int argument, int argument2);
 int recordEvent(Object016bb578 *self, int kind, u64 argument, int argument2);
 int recordEvent(Object016bb578 *self, int kind, u64 argument, u64 argument2);
 
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 
 /* derived name: pushes an expression of 0x70 bytes, the next free one
  * moving to the next chunk (allocated and linked after the one in use when

@@ -2,10 +2,10 @@
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b1e98.h"
-#include "tlg_game_object05989c08.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived name: the object handed to the object at 0x5989c08 (not traced) */
-void FUN_00d6c930(Object05989c08 *owner, Object016b9108 *object);
+void FUN_00d6c930(Object016c8208 *owner, Object016b9108 *object);
 
 /* the fourteen script functions (leaf_00a44df0.cpp and its neighbours) */
 int FUN_00a44df0(lua_State *state); /* derived name */

@@ -2,7 +2,7 @@
 #include "tlg_hks_lex.h"
 #include "tlg_libc.h"
 
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 
 /* derived names: appends a byte; a full buffer first doubles its capacity
  * (a new block from FUN_013bd790 with the tag 13, the bytes copied, the

@@ -10,17 +10,17 @@
 // across the list test (`xor edx, edx` before it, `test edx, edx; sete cl` after the merge,
 // then `test eax, eax; jne; xor ecx, ecx`); the build folds `!isDemoPlaying` into the phi as an
 // i1 (`mov cl, 1` first, `xor cl, 1` in the list arm: InstCombine's FoldOpIntoPhi) and ands it.
-void Object016a96d0::slot24(Source00402f30 *source)
+void Object016a96d0::slot24(const Source00a8fd10 *source)
 {
     const int was = isDemoPlaying;
     isDemoPlaying = 0;
     unknown1b8 = 0;
-    if (List00402f30 *list = source->list) {
-        Item00402f30 *item = list->first();
+    if (const Holder00a8fd10 *holder = source->holder) {
+        const Entry00a8fd10 *item = holder->first();
         isDemoPlaying = item && item->kind >= 0x24 && item->kind <= 0x26;
-        item = list->first();
+        item = holder->first();
         unknown1b8 = item && item->kind == 1;
     }
     onDemoEnd = was && !isDemoPlaying;
-    slot28();
+    slot28(source);
 }

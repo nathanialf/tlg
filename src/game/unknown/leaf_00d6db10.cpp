@@ -3,7 +3,6 @@
 #include "tlg_sce_kernel.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_object05989c08.h"
 #include "tlg_game_object016c8208.h"
 
 /* derived name: the thread-local int FUN_00d6a930 returns (tp -32) */
@@ -17,7 +16,7 @@ extern __thread int D_16dc0b0;
 void *FUN_00d6db10(ThreadStart00d6db10 *start) /* derived name */
 {
     sceKernelCreateEqueue(&D_16dc0a8, "ThreadSleep");
-    Object05989c08 *system = D_5989c08;
+    Object016c8208 *system = D_5989c08;
     D_16dc0b0 = -3;
     D_16dc090 = 0;
     if (system->threadStarted)

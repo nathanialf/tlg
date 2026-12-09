@@ -12,13 +12,6 @@ void *FUN_00d9c340(lua_State *state, int arrayCount, int hashCount);
  * table of those sizes, which the prototype must allow (an error
  * otherwise): the table is kept alive by the collector while the instance
  * is allocated (the allocation inline here) and stored in word 3 */
-// NONMATCHING: 779/779 bytes, 183/188 in a module with hks_assert.cpp (round 1626E, 4 compiles; the
-// word count a size_t, so the base's `shl r15, 3` is shared by the size and the clearing). Every block
-// and register is the base's but two classes shared with FUN_00d98ac0: (1) the threshold's load folded
-// into the compare (`cmp rax, [r14+0x180]`, the base `mov rcx, [r14+0x180]; cmp [rax+0x18], rcx`); (2)
-// the head's `or`: the base ors the size's shift with the white first (source order), here the white
-// with the shift (stage-1 Reassociate by rank); an allocateObject out of line in FUN_00d98ac0's unit is
-// not inlined at all (above the link's 175).
 HksStruct *FUN_00dbac50(lua_State *s, HksStructurePrototype *prototype, int arraySize, int hashSize)
 {
     if (arraySize == 0 && hashSize == 0) {

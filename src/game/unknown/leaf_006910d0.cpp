@@ -5,20 +5,19 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_pointingcamera.h"
 
-/* derived name: the type of the object Init makes (`mov rsi, [0x5813f48]`) */
+/* the type of the object Init makes (`mov rsi, [0x5813f48]`): the registered
+ * "PointingCameraParam" */
 extern Type00503fb0 *D_5813f48;
 
-/* derived name: the made object's class, one over the reference's (the new
- * pointer compared first after the exchange), with the making as its own
- * inline function: the name's temporary ends inside it, so its release is
- * gone once the call is known not to change it (as Value00d48670's,
- * tlg_game_object016ba510.h); not traced otherwise */
-struct Value006910d0 : Object016b9108 {
-    static Value006910d0 *make()
-    {
-        return static_cast<Value006910d0 *>(FUN_00cbc5a0(D_5945a38, D_5813f48, Name(), 0));
-    }
-};
+/* the parameters' making as its own inline function, the object one over
+ * the reference's class (the new pointer compared first after the
+ * exchange): the name's temporary ends inside it, so its release is gone
+ * once the call is known not to change it (as Value00d48670's,
+ * tlg_game_object016ba510.h) */
+static inline PointingCameraParam *makeParam() /* derived name */
+{
+    return static_cast<PointingCameraParam *>(FUN_00cbc5a0(D_5945a38, D_5813f48, Name(), 0));
+}
 
 extern const char D_158d664[]; /* "PointingCamera(%s)::Term\n" */
 extern const char D_158d67e[]; /* "PointingCamera(%s)::Init\n" */
@@ -31,7 +30,7 @@ void FUN_00afded0(PointingCamera *self, int unknown, int kind); /* derived name 
  * at +0x50 set to 0x400, then the Init message with the name's string */
 void PointingCamera::Init()
 {
-    held60.set(Value006910d0::make());
+    held60.set(makeParam());
     FUN_00afded0(this, 4, 2);
     unknown50->unknown4 = 0x400;
     FUN_00c831d0(this, D_158d67e, D_17ac870[name.index].string0);

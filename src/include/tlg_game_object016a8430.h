@@ -92,27 +92,32 @@ class Object016a8430 : public Object016b2930 /* derived name */
     /* FUN_002fed80, the complete destructor (leaf_002fed80.cpp).
      * FUN_00301720, slot 1, is the deleting one */
     virtual ~Object016a8430();
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-    virtual void slot12(); /* derived name; not traced */
-    virtual void slot13(); /* derived name; not traced */
-    virtual void slot14(); /* derived name; not traced */
+    /* its overrides (the vtable at 0x16a8440 holds Object016b2930's 29
+     * slots; slots 17, 26 and 27 are inherited) */
+    virtual void FUN_001af750();                /* slot 7; FUN_003017f0 */
+    virtual void slot8();                       /* FUN_00301800 */
+    virtual void reset();                       /* slot 9; FUN_00301810, not written */
+    virtual void slot10(float step);            /* FUN_00301ea0, not written */
+    virtual void slot11(float step);            /* FUN_003073c0, not written */
+    virtual void slot12(float step);            /* FUN_0030f370, not written */
+    virtual void callPhysicsBgTick(float step); /* slot 13; FUN_0030fe90, not written */
+    virtual void slot14();                      /* FUN_00307330 */
     /* slot 15, FUN_00301740: FUN_003013c0, the two parts of the holder at
      * +0x6d0 stopped (FUN_00516350), then the record +0x28 finds for the
      * key at 0x57cb848 (FUN_00c57870) handed to FUN_00c57220, its object at
      * +0x238 to FUN_002c1f50 first */
-    virtual void slot15();             /* derived name */
-    virtual void slot16();             /* derived name; not traced */
-    virtual void slot17();             /* derived name; not traced */
-    virtual void slot18();             /* derived name; not traced */
-    virtual void beforeInterestTick(); /* derived name: slot 19 */
+    virtual void slot15();
+    virtual void FUN_0042d660();       /* slot 16; FUN_00311c80, not written */
+    virtual void slot18(float step);   /* FUN_00315bf0, not written */
+    virtual void beforeInterestTick(); /* slot 19; FUN_00301db0 */
     /* slot 20, FUN_00307100 (leaf_00307100.cpp) */
-    virtual void slot20(float step); /* derived name */
+    virtual void slot20(float step);
+    virtual void slot21(float step);                         /* FUN_0030d480 */
+    virtual void slot22();                                   /* FUN_00311c20 */
+    virtual void slot23(void *a, void *b, void *c, void *d); /* FUN_00312520, not written */
+    virtual void slot24(const Source00a8fd10 *source);       /* FUN_0030d490, not written */
+    virtual void slot25(void *a, void *b, void *c, void *d); /* FUN_003128f0, not written */
+    virtual void slot28(const Source00a8fd10 *source);       /* FUN_0030d9f0, not written */
 
     /* the part at +0x738, a reference of the caller's own: FUN_00331f60
      * raises the count and drops it again before it writes the part

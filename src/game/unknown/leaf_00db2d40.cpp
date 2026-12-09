@@ -14,7 +14,7 @@ extern const char D_15bac45
 extern const char D_15b9fc2[29]; /* "Too many structures defined." */
 
 void *FUN_00dba890(lua_State *state, unsigned long size);
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
 /* derived name: two definitions of a structure alike: the name, the count

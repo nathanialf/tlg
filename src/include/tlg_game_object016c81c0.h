@@ -61,11 +61,14 @@ class Object016c81c0 : public Object016b9108 /* derived name */
         return mode == 3 ? waiter.count == 1 : waiter.count == 0;
     }
 
-    /* every task of the array at +0x40 (the ones this one waits for) done */
+    /* every task of the array at +0x40 (the ones this one waits for) done,
+     * walked from its first to its end (0xd6bd13: `shl rsi, 3`, then `add
+     * rcx, 8; add rsi, -8; jne`) */
     bool waitsFinished() const /* derived name */
     {
-        for (unsigned i = 0; i < array40.size(); ++i) {
-            if (!static_cast<const Object016c81c0 *>(array40.at(i).get())->finished())
+        for (const Ref00503fb0<Object016b9108> *wait = array40.begin(); wait != array40.end();
+             ++wait) {
+            if (!static_cast<const Object016c81c0 *>(wait->get())->finished())
                 return false;
         }
         return true;
@@ -86,7 +89,9 @@ class Object016c81c0 : public Object016b9108 /* derived name */
      * the compare, `mov eax, [rbx+0x80]; cmp eax, 3`, where a plain int is
      * compared in memory) */
     volatile int mode;
-    u32 flags84;      /* +0x84: cleared by the constructor; flag 2 read by enter() */
+    /* +0x84 (the registered "taskFlags"): cleared by the constructor; flag 2
+     * read by enter(), flags 1, 8 and 0x10 by FUN_00d6c040 */
+    u32 flags84;
     u32 unknown88[2]; /* +0x88: cleared by the constructor */
     /* +0x90: the next task of the manager's list it is on (0xd6c6df) */
     Object016c81c0 *next; /* derived name */

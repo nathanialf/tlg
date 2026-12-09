@@ -274,11 +274,8 @@ HksObject FUN_00db8210(lua_State *state, HksObject table, HksObject key);
 inline void hksi_lua_getfield(lua_State *s, int index, const char *k)
 {
     if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xb238a, "s != NULL", "hksi_lua_getfield",
-               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1104);
-        __builtin_trap();
+        hksAssertFailed(0xb238a, "s != NULL", "hksi_lua_getfield",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1104);
     }
     const HksObject table = *indexToHksObjectFast(s, index);
     pushString(s, k);

@@ -30,6 +30,14 @@ struct Trail00aab780 { /* derived name */
 // left the smoothing loop's operand order: the base has weight * dx, weight * dy, dz * weight and
 // (product + x), (y + product), (z + product), where the build puts the weight and the sums first
 // in all three (Reassociate's ranks: the order the lanes, the weight and the sums are loaded in)
+// Round 1643C (1 compile, dumps c1643/w/aab780_all.ll): with -ffast-math Reassociate puts the
+// operand of higher rank first, a tie kept in source order; a load's rank is its place among the
+// loop block's loads (Reassociate.cpp 3.7.1:298), an operation's 1 + its operands' highest. The
+// base's six orders need, at that pass: the weight loaded after x's and y's lanes and no later than
+// z's (z * weight on a tie), the smoothed x read before the weight, y and z read after it, and all
+// six lanes read before the first store (the base's loads come first). Writing z's difference
+// inside its statement after the x store gave all six orders (160/177: its lanes then load after
+// the stores). Lead: smoothed.x read before the lanes, the weight read right after z's lanes.
 void FUN_00aab780(Trail00aab780 *trail)
 {
     Object016b85e0 *node = findNamed<Object016b85e0>(trail->name, D_5939080);

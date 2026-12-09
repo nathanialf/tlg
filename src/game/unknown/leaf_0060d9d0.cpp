@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived names: passes the object to FUN_00609480, empties the counted
  * reference at +0x2d8 of the record at +0x108 of the object the pointer at
@@ -23,10 +24,6 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-class Object05989c08; /* derived name */
-
-extern Object05989c08 *D_5989c08;
-
 struct Object0060d9d0 { /* derived name */
     u8 unknown0[0xff8];
     Object016b9108 *unknownff8; /* +0xff8 */
@@ -34,7 +31,7 @@ struct Object0060d9d0 { /* derived name */
 
 void FUN_00609480(Object0060d9d0 *self);                          /* derived name */
 void FUN_00c51ca0(Member05938c40_f30 *member, const char *name);  /* derived name */
-void FUN_00d6caf0(Object05989c08 *owner, Object0060d9d0 *object); /* derived name */
+void FUN_00d6caf0(Object016c8208 *owner, Object0060d9d0 *object); /* derived name */
 
 void FUN_0060d9d0(Object0060d9d0 *self) /* derived name */
 {

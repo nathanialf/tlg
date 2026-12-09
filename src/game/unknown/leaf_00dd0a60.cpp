@@ -14,7 +14,7 @@ struct FixedChunk00dd0a60 {
 };
 
 struct FixedStrings00dd0a60 {
-    void *heap; /* +0x0 */
+    lua_State *heap; /* +0x0 */
     u8 unknown8[0x8];
     HksString **top;            /* +0x10 */
     FixedChunk00dd0a60 chunk18; /* +0x18 */

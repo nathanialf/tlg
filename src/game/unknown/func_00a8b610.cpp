@@ -42,7 +42,7 @@ inline void Object016b2930::setUp()
     debugDisp = 0;
     unknown484 = 0;
     debugDispLineOffset = 0;
-    values450.clear(0);
+    commands.clear(0);
     overwriteAprroach = 0;
     approachData500.set(FUN_00cbc5a0(D_5945a38, D_5828c68, Name(), 0));
     approachData500.get()->name94 = Name("debug");
@@ -77,7 +77,7 @@ inline void Object016b2930::tearDown()
     table158 = 0;
     delete table160;
     table160 = 0;
-    values450.clear(0);
+    commands.clear(0);
     heap.clear();
 }
 

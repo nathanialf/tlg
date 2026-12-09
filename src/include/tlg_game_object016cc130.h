@@ -46,7 +46,29 @@
  * That is a decision about the link stage, not about this header, so the
  * destructors stay declared here, each a key function (leaf_01370c30.cpp,
  * leaf_0138fd60.cpp), until it is taken. */
-struct Argument016cc130; /* derived name */
+/* derived names: the argument of slot 5 of the family: its first quad
+ * handed on to the children's slot 5 (FUN_00869ec0), a direction at +0x20
+ * (FUN_00b0ec20), a kind at +0x38 (FUN_0085e5b0 compares it with 0x20 and
+ * 8) */
+struct Argument016cc130 { /* derived name */
+    u64 unknown0;         /* +0x0 */
+    u8 unknown8[0x18];
+    float directionX, directionY, directionZ; /* +0x20 */
+    u8 unknown2c[0xc];
+    int kind38; /* +0x38 */
+};
+
+/* derived names: the objects Object016cc130 holds counted references to,
+ * seen from slot 5 (FUN_00869ec0): their slot 5 takes an int and a quad,
+ * the int at +0x48 is read after it. */
+class Child00869ec0 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual void slot5(int value, u64 argument); /* derived name */
+
+    u8 unknown24[0x24];
+    int unknown48; /* +0x48 */
+};
 
 class Object016cc130 : public Object016b9108 /* derived name */
 {
@@ -178,8 +200,28 @@ class Object016af078 : public Object016cc130 /* derived name */
     virtual ~Object016af078();
     virtual int slot5(Argument016cc130 *argument);
 
-  private:
+  protected:
     Array01343a80<Ref00503fb0<Object016b9108>> children58; /* +0x58 */
+};
+
+/* derived names: the class whose vtable is at 0x16af038
+ * (config/vtables.derived.base.txt, stored by its constructor
+ * FUN_0085e360). Its complete destructor (leaf_01370eb0.cpp) stores the
+ * vtable, runs 0x134f620 (the record's destructor) on its member at +0x78,
+ * releases its Name at +0x74, then tail-calls its base's destructor
+ * Object016af078's (0x1370f10); FUN_01371060, slot 1, is the deleting one.
+ * The destructor is the class's key function, so that file emits the
+ * vtable. Slot 5, FUN_0085e5b0 (leaf_0085e5b0.cpp), is its own. */
+class Object016af038 : public Object016af078 /* derived name */
+{
+  public:
+    virtual ~Object016af038();
+    virtual int slot5(Argument016cc130 *argument);
+
+  private:
+    int flags70;             /* +0x70: bits 0, 1, 2, 3, 4 and 6 read by slot 5 */
+    Name name74;             /* +0x74 */
+    Object0134f620 groups78; /* +0x78: groups of conditions, any one of which may hold */
 };
 
 #endif

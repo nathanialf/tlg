@@ -9,6 +9,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_command003e4440.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_mesh00912740.h"
 #include "tlg_game_name.h"
@@ -100,12 +101,6 @@ class Table00c1c0e0 : public Table01343090 /* derived name */
 void FUN_00c1c2a0(Table00c1c0e0 *table, const Type00503fb0 *type,
                   Entry00c1c2a0 *entry); /* derived name */
 
-/* derived names: what the array at +0x450 holds references to; its
- * emptying is out of line (FUN_00a91b50, leaf_00a91b50.cpp); not traced */
-class Value00a91b50 : public Object016b9108 /* derived name */
-{
-};
-
 /* derived names: 64 weights, each 1 from the constructor, and two words
  * after them, 0xffff and 0, set first (the 16-byte store at +0x420 before
  * the eight 32-byte stores of 1.0f from +0x320, 0xa8b903) */
@@ -122,15 +117,44 @@ struct Weights016b2930 { /* derived name */
     u64 unknown108; /* +0x108 */
 };
 
-/* derived names: the class whose vtable is at 0x16b2930
+/* derived names: what slot 24 reads (FUN_00a8fd10, moved from
+ * tlg_game_object016a9ba8.h): an entry's kind at
+ * +0x28, the entries of its holder at +0xa8 (the pointer and the count) and
+ * the holder at +0x10 of slot 24's argument */
+struct Entry00a8fd10 { /* derived name */
+    u8 unknown0[0x28];
+    int kind; /* +0x28 */
+};
+
+struct Holder00a8fd10 { /* derived name */
+    u8 unknown0[0xa8];
+    Entry00a8fd10 **entries; /* +0xa8 */
+    unsigned count;          /* +0xb0 */
+
+    /* the first entry, null for none or when there is no entry */
+    Entry00a8fd10 *first() const /* derived name */
+    {
+        return count && entries[0] ? entries[0] : 0;
+    }
+};
+
+struct Source00a8fd10 { /* derived name */
+    u8 unknown0[0x10];
+    Holder00a8fd10 *holder; /* +0x10 */
+};
+
+/* derived names: the class whose vtable is at 0x16b2930, the registered
+ * "Ai2Ext" (D_5829020's type, FUN_00a85d20: parent SimpleAi2Ext, "Navmesh"
+ * +0x118, "PlayingAnimStates" +0x248 ...; the script functions' commands at
+ * +0x450, tlg_game_command003e4440.h)
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00a8b610
  * and its destructor FUN_00a8c1d0, func_00a8b610.cpp), derived from
  * Object016a9990 (its destructor ends `jmp 0x42ca10`). The classes at
  * 0x16a9ba8, 0x16a96d0 and 0x16a8430 are over it: their constructors call
  * FUN_00a8b610 first and their destructors end `jmp 0xa8c1d0`. 0x530 bytes:
  * the class at 0x16a9ba8 is allocated with that size (FUN_004714c0) and adds
- * no field, the one at 0x16a96d0 begins at +0x530. The vtable has 29 slots;
- * those to 22 are declared (the constructor calls slot 22). */
+ * no field, the one at 0x16a96d0 begins at +0x530. The vtable has 29 slots,
+ * all declared (Object016a9990's 7 to 18, this class's 19 to 28). */
 class Object016b2930 : public Object016a9990 /* derived name */
 {
   public:
@@ -138,19 +162,29 @@ class Object016b2930 : public Object016a9990 /* derived name */
     virtual ~Object016b2930();        /* FUN_00a8c1d0 */
 
     virtual void reset();                       /* slot 9; FUN_00a8d960, not traced */
-    virtual void slot10();                      /* derived name; FUN_00a8e090, not traced */
-    virtual void slot11();                      /* derived name; FUN_00a8e410, not traced */
-    virtual void slot12();                      /* derived name; FUN_00a8e420, not traced */
-    virtual void callPhysicsBgTick(float step); /* derived name: slot 13, FUN_00a8e430 */
-    virtual void slot14();                      /* derived name; 0x1af750 */
-    virtual void slot15();                      /* derived name; 0x1af750 */
-    virtual void slot16();                      /* derived name; FUN_00a8fdc0, not traced */
-    virtual void slot17();                      /* derived name; FUN_00a8e7c0, not traced */
-    virtual void slot18();                      /* derived name; 0x3df6b0, not traced */
-    virtual void beforeInterestTick();          /* derived name: slot 19, FUN_00a8e010 */
-    virtual void slot20(float step);            /* derived name; FUN_00a8e280 */
-    virtual void slot21(float step);            /* derived name; FUN_00a8e580, not traced */
-    virtual void slot22();                      /* derived name; FUN_00a8fdd0, not traced */
+    virtual void slot10(float step);            /* FUN_00a8e090 */
+    virtual void slot11(float step);            /* FUN_00a8e410 */
+    virtual void slot12(float step);            /* FUN_00a8e420 */
+    virtual void callPhysicsBgTick(float step); /* slot 13, FUN_00a8e430 */
+    virtual void FUN_0042d660();                /* slot 16; FUN_00a8fdc0 */
+    virtual void FUN_0042da30();                /* slot 17; FUN_00a8e7c0 */
+    virtual void slot18(float step);            /* FUN_003df6b0, not traced */
+    /* slots 19 to 28 are this class's own, read from the overrides
+     * (round 1645B): 23 passes four pointers on to this body (FUN_00312520
+     * calls it without touching rsi, rdx, rcx or r8); 25's override reads
+     * the same four (FUN_003128f0); 24 tail-calls 28 with its argument
+     * still in rsi (0xa8fdb8) */
+    virtual void beforeInterestTick(); /* derived name: slot 19, FUN_00a8e010 */
+    virtual void slot20(float step);   /* derived name; FUN_00a8e280 */
+    virtual void slot21(float step);   /* derived name; FUN_00a8e580, not traced */
+    virtual void slot22();             /* derived name; FUN_00a8fdd0, not traced */
+    virtual void slot23(void *a, void *b, void *c,
+                        void *d);                      /* derived name; FUN_00a8eae0, not traced */
+    virtual void slot24(const Source00a8fd10 *source); /* derived name; FUN_00a8fd10 */
+    virtual void slot25(void *a, void *b, void *c, void *d); /* derived name; 0x1af750 */
+    virtual void slot26();                                   /* derived name; 0x1af750 */
+    virtual void slot27();                                   /* derived name; 0x1af750 */
+    virtual void slot28(const Source00a8fd10 *source);       /* derived name; 0x1af750 */
 
     /* the behaviour node at +0x150 brought up to the one at +0x148
      * (leaf_00a8e440.cpp), called directly by slot 11 of the class at
@@ -167,6 +201,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     void setUp();    /* derived name */
     void tearDown(); /* derived name */
 
+  public:
     /* +0x110: the object's own heap of 1 MiB (the heap at 0x16b8bb0 over a
      * block of the world's heap), the thread's heap while a slot runs */
     AtomicRef0045c470<Owner05943280> heap;
@@ -187,10 +222,10 @@ class Object016b2930 : public Object016a9990 /* derived name */
     Table00c1c0e0 *table158;
     Table00c1c0e0 *table160;
     u8 unknown168[0x8];
-    Float4 eyePos;       /* +0x170: "eyePos" */
-    Float4 eyeDir;       /* +0x180: "eyeDir" */
-    Float4 bodyFrontPos; /* +0x190: "bodyFrontPos" */
-    Float4 bodyFrontDir; /* +0x1a0: "bodyFrontDir" */
+    Float4A eyePos;       /* +0x170: "eyePos" */
+    Float4A eyeDir;       /* +0x180: "eyeDir" */
+    Float4A bodyFrontPos; /* +0x190: "bodyFrontPos" */
+    Float4A bodyFrontDir; /* +0x1a0: "bodyFrontDir" */
     /* +0x1b0: "isDemoPlaying": slot 24: the first entry of kind 36 to 38 */
     int isDemoPlaying;
     int onDemoEnd;  /* +0x1b4: "onDemoEnd": slot 24: +0x1b0 was set and is no longer */
@@ -231,8 +266,8 @@ class Object016b2930 : public Object016a9990 /* derived name */
      * slot 20 reads it whole and again after its script call (`mov eax,
      * [r15+0x44c]` at 0xa8e2a2 and 0xa8e30b), then tests bit 2 */
     unsigned flags44c;
-    Array01343a80<Ref00503fb0<Value00a91b50>> values450; /* +0x450 */
-    int debugDisp;                                       /* +0x468: "debugDisp" */
+    Commands003e4440 commands; /* +0x450: the script functions' commands */
+    int debugDisp;             /* +0x468: "debugDisp" */
     u8 unknown46c[0x4];
     Float4 debugDispPos;     /* +0x470: "debugDispPos" */
     int debugDispLineOffset; /* +0x480: "debugDispLineOffset" */

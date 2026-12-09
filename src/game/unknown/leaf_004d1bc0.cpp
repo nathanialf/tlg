@@ -9,34 +9,33 @@
 bool FUN_00508410(const Float4Data *point, float radius); /* derived name */
 
 /* derived names: the animation states slot 21 tests */
-extern Name D_5307210;
-extern Name D_5307248;
-extern Name D_530724c;
-extern Name D_5307250;
-extern Name D_5307254;
-extern Name D_5307258;
-extern Name D_530725c;
-extern Name D_5307260;
-extern Name D_5307264;
+extern Name D_57d8e60;
+extern Name D_57d8e90;
+extern Name D_57d8e8c;
+extern Name D_57d8e88;
+extern Name D_57d8e84;
+extern Name D_57d8e80;
+extern Name D_57d8e7c;
+extern Name D_57d8e78;
+extern Name D_57d8e74;
 
-// NONMATCHING: 494 bytes for 444 in a mini with leaf_005082d0.cpp, leaf_00509d60.cpp,
-// leaf_01353730.cpp, float4_points.cpp (2 compiles). The names' chain is the base's. Left: the
-// node's position at +0x120 is Object016b85e0's Float4A, read here lane by lane; the base copies
-// it as a four-byte aligned struct (`vmovups` at 0x4d1be6; x, y and zw at 0x4d1c6e, the zw one
-// 8-byte store), as FUN_004f4b80 does through its view's Float4Data; then the reset block placed
-// after the chain and the reference's raise and release as 4f4b80's
+// NONMATCHING: 462 bytes for 444 in a mini with leaf_005082d0.cpp, leaf_00509d60.cpp,
+// leaf_01353730.cpp, float4_points.cpp (round 1639B, 2 compiles). The position's two copies are the
+// base's (one unaligned move into the aligned slot; x, y and zw for the raised point). Left: the
+// reference's raise and release threaded the other way (here the null pointer's call is a copy of
+// its own that skips the release; the base copies the call on the dead-count path and skips only
+// the release's null test), and with it the reset block falls into the return where the base
+// jumps over the raised arm to it
 void Object016aa4d0::slot21()
 {
-    const Float4A &position = static_cast<Object016b85e0 *>(unknown28)->unknown120;
-    Float4Data point = {position.x, position.y, position.z, position.w};
+    Float4Data point = static_cast<Object016b85e0 *>(unknown28)->unknown120;
     if (FUN_00508410(&point, 4.0f) &&
-        (D_5307264 == playingAnimState || D_5307260 == playingAnimState ||
-         D_530725c == playingAnimState || D_5307258 == playingAnimState ||
-         D_5307254 == playingAnimState || playingAnimState == D_5307250 ||
-         playingAnimState == D_530724c || playingAnimState == D_5307248 ||
-         playingAnimState == D_5307210)) {
-        const Float4A &node = static_cast<Object016b85e0 *>(unknown28)->unknown120;
-        Float4A raised(node);
+        (D_57d8e74 == playingAnimState || D_57d8e78 == playingAnimState ||
+         D_57d8e7c == playingAnimState || D_57d8e80 == playingAnimState ||
+         D_57d8e84 == playingAnimState || playingAnimState == D_57d8e88 ||
+         playingAnimState == D_57d8e8c || playingAnimState == D_57d8e90 ||
+         playingAnimState == D_57d8e60)) {
+        Float4Data raised = static_cast<Object016b85e0 *>(unknown28)->unknown120;
         raised.y += 5.0f;
         held260.get()->setPoint10(raised);
         held260.get()->setPoint20(0.0f, -20.0f, 0.0f, 1.0f);

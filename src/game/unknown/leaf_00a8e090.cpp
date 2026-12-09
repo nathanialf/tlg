@@ -28,16 +28,16 @@ void FUN_00a8e090(Component00503fb0 *component, float step)
     self->unknown94 = suspended;
     if (suspended == 1) {
         if (changed || self->reqUpdatePosture)
-            self->slot17();
+            self->FUN_0042da30();
     } else {
         self->array4e0.removeAll();
-        self->values450.removeAll();
+        self->commands.removeAll();
         self->unknown490 = 0;
         if (self->flags44c & 1) {
             self->reqCtrlCmds.removeAll();
             return;
         }
-        self->slot17();
+        self->FUN_0042da30();
         FUN_00aa8750(self->interestSystem.get(), self, step);
     }
     self->reqUpdatePosture = 0;

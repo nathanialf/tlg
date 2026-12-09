@@ -1,10 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016c8208.h"
 
-// NONMATCHING: the loop's shape (whole module, 445 bytes against 226): the base keeps one walk of
-// the pending list, the previous task tested on each removal (`test r8, r8` at 0xd6bd4e) and the
-// waits walked by a pointer and a byte count (`shl rsi, 3; add rcx, 8; add rsi, -8`); this build
-// threads the first task apart (the walk duplicated for a null previous) and indexes the waits
+/* slot 15: the first task of the pending list whose waits are all done
+ * moved to the finished list (one a call: the walk stops there); then a
+ * wait on the semaphore when nothing is finished and waits are counted,
+ * else a yield */
 void Object016c8208::collectFinished()
 {
     Object016c81c0 *previous = 0;
@@ -14,9 +14,9 @@ void Object016c8208::collectFinished()
         if (task->waitsFinished()) {
             pending.remove(previous, task);
             finished.append(task);
-        } else {
-            previous = task;
+            break;
         }
+        previous = task;
         task = next;
     }
     if (!finished.first && waits)

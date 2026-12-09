@@ -20,7 +20,7 @@ static inline float distance(const Float4A &from, const Float4A &to)
  * last kept at +0x11c and its sound markers turned off while the world's
  * focus is more than 30 away from the node. The arguments are the
  * overrides' (FUN_004e6d40). */
-void Object016aaa40::slot22(void *argument, Float4A *position, Float4A *rotation)
+void Object016aaa40::slot22(void *argument, Float4A *position, Float4A *rotation, float)
 {
     if (Pool016aaa40 *pool = pool198.get())
         pool->resetLayer();

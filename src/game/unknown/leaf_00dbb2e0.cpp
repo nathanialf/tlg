@@ -3,7 +3,7 @@
 #include "tlg_hks.h"
 #include "tlg_libc.h"
 
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 
 /* derived names: grows the stack's room by n values (as Lua's
  * luaD_growstack and luaD_reallocstack): a new block of twice the room

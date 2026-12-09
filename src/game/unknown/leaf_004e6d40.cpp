@@ -16,9 +16,9 @@ void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second)
  * position and rotation, then, in any of the four flying states (the name
  * at +0x11c), the position moved by the member's offset (its w the
  * offset's) and the rotation turned by the member's. */
-void Object016aa5d8::slot22(void *argument, Float4A *position, Float4A *rotation)
+void Object016aa5d8::slot22(void *argument, Float4A *position, Float4A *rotation, float step)
 {
-    Object016aaa40::slot22(argument, position, rotation);
+    Object016aaa40::slot22(argument, position, rotation, step);
     if (unknown11c == D_57d92c0 || unknown11c == D_57d92f0 || unknown11c == D_57d92f4 ||
         unknown11c == D_57d92c4) {
         *position = Float4A(position->x + member260.offset.x, position->y + member260.offset.y,

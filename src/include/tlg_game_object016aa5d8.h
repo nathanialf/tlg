@@ -88,7 +88,8 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     /* slot 8 (its pointer at 0x16aa628): FUN_004e2790 (leaf_004e2790.cpp) */
     virtual void slot8(); /* derived name */
     /* slot 22 (FUN_004e6d40, leaf_004e6d40.cpp) */
-    virtual void slot22(void *argument, Float4A *position, Float4A *rotation); /* derived name */
+    virtual void slot22(void *argument, Float4A *position, Float4A *rotation,
+                        float step); /* derived name */
     /* slot 29 (0x16aa6d0): func_004e7580.cpp */
     virtual void FUN_004e31c0();
     /* slot 30 (0x16aa6d8): not written */

@@ -92,15 +92,28 @@ class Object016ab5d0 : public Object016cb108 /* derived name */
     Array05943280<u32> values390; /* +0x390: elements not traced */
     Array05943280<u32> values3a8; /* +0x3a8: elements not traced */
     u8 unknown3c0[0x54];
-    Name name414; /* +0x414 */
-    u8 unknown418[0x4];
-    Name name41c; /* +0x41c */
+
+  public:
+    Name actTargetName; /* +0x414: "ActTarget_Name" */
+    int actTargetType;  /* +0x418: "ActTarget_Type" */
+
+  private:
+    Name name41c; /* +0x41c: "ActTargetAreaInfo_Name" */
     Name name420; /* +0x420 */
     Name name424; /* +0x424 */
     u8 unknown428[0x60];
-    Name name488; /* +0x488 */
-    Name name48c; /* +0x48c */
-    u8 unknown490[0x24];
+
+  public:
+    Name gazeTargetName; /* +0x488: "GazeTarget_Name" */
+
+  private:
+    Name name48c; /* +0x48c: "GazeLastTarget_Name" */
+
+  public:
+    int gazeTargetType; /* +0x490: "GazeTarget_Type" */
+
+  private:
+    u8 unknown494[0x20];
     Name name4b4; /* +0x4b4 */
     u8 unknown4b8[0x8];
     Array05943280<Name> names4c0; /* +0x4c0 */
@@ -122,6 +135,8 @@ class Object016ab5d0 : public Object016cb108 /* derived name */
 
 static_assert(offsetof(Rows016ab5d0, row2b0) == 0x2b0 &&
                   offsetof(Part016ab5d0_4d8, rows1b8) == 0x1b8 &&
+                  offsetof(Object016ab5d0, actTargetType) == 0x418 &&
+                  offsetof(Object016ab5d0, gazeTargetType) == 0x490 &&
                   offsetof(Object016ab5d0, held4d8) == 0x4d8,
               "Object016ab5d0");
 

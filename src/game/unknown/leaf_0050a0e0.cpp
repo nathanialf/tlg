@@ -88,7 +88,7 @@ static Player0050a300 *player0050a300() /* derived name */
 // 858 bytes. this in r12 and the node in r15 (base: the other way); the pulse-state test is
 // inverted, the player chain falls through where the base branches to it below the early
 // return (two stores of 0 in the base, one here: the nested else arms fold to the same IR).
-void Object016aad98::slot10()
+void Object016aad98::slot10(float)
 {
     Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
     if (!node)
@@ -124,5 +124,5 @@ void Object016aad98::slot10()
         }
         isPulseAimComplete = light->aim1a0.complete;
     }
-    slot16();
+    FUN_0042d660();
 }

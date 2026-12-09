@@ -3,6 +3,8 @@
 
 #include "tlg_types.h"
 
+#include "tlg_game_lengtherror.h"
+
 namespace std
 {
 /* the C++ library's position error (the import _ZSt14_Xout_of_rangePKc, its
@@ -50,10 +52,9 @@ struct String004cda20 { /* derived name */
     size_t capacity; /* +0x20 */
 };
 
-/* derived names: room for a length made (false: nothing to copy; not
- * written) and the length error (leaf_004cdc70.cpp) */
+/* derived name: room for a length made (false: nothing to copy; not
+ * written) */
 bool FUN_004cda20(String004cda20 *self, size_t newLength);
-void FUN_004cdc70();
 
 inline void String004cda20::append(String004cda20 &other, size_t offset, size_t count)
 {
@@ -74,10 +75,6 @@ inline void String004cda20::append(String004cda20 &other, size_t offset, size_t 
 /* derived name: count characters appended; characters of the string itself
  * are appended as a part of it, by position (the position error when it is
  * past the end), the count cut to what is there */
-// NONMATCHING: 80/116 in a mini with leaf_004cdc70.cpp (its call noreturn there), 367 bytes against 361:
-// registers: the length read by inside() lives in r12 and is joined with the new length (`add r12, r14`),
-// the base keeps it in rax and forms the new length by `lea r12, [rax + r14]`; capacity and pointer swap
-// rcx and rax in the first test.
 void FUN_00a282d0(String004cda20 *self, const char *text, size_t count) /* derived name */
 {
     if (self->inside(text)) {

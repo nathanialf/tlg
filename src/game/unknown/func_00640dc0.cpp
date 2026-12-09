@@ -527,7 +527,7 @@ Body0067ee80 *FUN_0067ee80(const Seeker0067ee80 *self, const int *kind)
 // stores +0x26e4 as one ymm in the base; the stores from +0x2720 to +0x2830 in another order.
 GameCamera::GameCamera(const Name &name)
     : Object016c7d08(name, 0), name68("Default", false), unknown2184(0), unknown21c0(0),
-      unknown21f8(0), unknown21fc(231), unknown2200(0), unknown2204(3), unknown2208(0),
+      forceClip(0), funcFlags(231), cancelFlags(0), dispFlags(3), sphereDispFlags(0),
       unknown2230(0), unknown2234(0), unknown22a0(0), unknown22b0(), unknown22f0(),
       approachHeadRatio(0.0f), unknown2340(),
       unknown2390(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
@@ -545,19 +545,21 @@ GameCamera::GameCamera(const Name &name)
       unknown2520(0), unknown2524(0), unknown2528(0), unknown252c(0), unknown2530(231),
       unknown2534(0), unknown2538(3), unknown253c(1.0f), unknown2540(0), unknown2544(0),
       unknown2584(), unknown25b0(), unknown25d0(1.0f), unknown25e0(0), unknown25e4(0),
-      unknown25f0(0.0f, 0.0f, 0.0f, 1.0f), unknown2600(), unknown2620(0), unknown2628(),
-      unknown264c(0), unknown2650(0), unknown2654(0), unknown266c(), unknown2690(0), unknown2694(0),
-      unknown2698(0), unknown269c(1.0f), unknown26a0(0), unknown26b0(0.0f, 0.0f, 0.0f, 1.0f),
-      unknown26c0(0), unknown26d0(0.0f, 0.0f, 0.0f, 1.0f), unknown26e4(0.0f), unknown26e8(0.0f),
-      unknown26ec(5.0f), unknown26f0(0.0f), unknown26f4(0.0f), unknown26f8(0.0f), unknown26fc(1.0f),
-      unknown2700(0.0f), unknown2704(0), unknown270c(0), unknown2710(0), unknown2714(1),
-      unknown2720(), unknown2744(), unknown2758(0), unknown2768(0), unknown2780(),
-      unknown2800(0.0f, 0.0f, 0.0f, 0.0f), unknown28a0(0.0f, 5.0f, 1.0f, 1.0f), unknown28b0(0),
-      unknown28b4(-90.0f), unknown28b8(90.0f), unknown28bc(3), unknown28c0(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown28d0(0), unknown28d4(3), unknown28d8(), unknown28e8(0), unknown28f0(),
-      unknown2a20(0.0f, 0.0f, 0.0f, 1.0f), unknown2a30(), unknown2a4c(0.1f), unknown2a50(0.5f),
-      unknown2a54(0.25f), unknown2a60(), unknown2aa0(0), unknown31c0(), unknown31d0(0),
-      unknown31d8(0), unknown5038(0), unknown503c(0)
+      unknown25f0(0.0f, 0.0f, 0.0f, 1.0f), unknown2600(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown2610(0.0f, 0.0f, 0.0f, 0.0f), unknown2620(0.0f), unknown2628(0.0f), angle262c(0.0f),
+      angle2630(0.0f), unknown2634(0.0f), unknown264c(0), unknown2650(0), unknown2654(0),
+      unknown266c(), unknown2690(0), unknown2694(0), unknown2698(0), unknown269c(1.0f),
+      unknown26a0(0), unknown26b0(0.0f, 0.0f, 0.0f, 1.0f), unknown26c0(0),
+      unknown26d0(0.0f, 0.0f, 0.0f, 1.0f), unknown26e4(0.0f), unknown26e8(0.0f), unknown26ec(5.0f),
+      unknown26f0(0.0f), unknown26f4(0.0f), unknown26f8(0.0f), unknown26fc(1.0f), unknown2700(0.0f),
+      unknown2704(0), unknown270c(0), unknown2710(0), unknown2714(1), unknown2720(), unknown2744(),
+      unknown2758(0), unknown2768(0), unknown2780(), unknown2800(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown28a0(0.0f, 5.0f, 1.0f, 1.0f), unknown28b0(0), unknown28b4(-90.0f), unknown28b8(90.0f),
+      unknown28bc(3), unknown28c0(0.0f, 0.0f, 0.0f, 0.0f), unknown28d0(0), unknown28d4(3),
+      unknown28d8(), unknown28e8(0), unknown28f0(), unknown2a20(0.0f, 0.0f, 0.0f, 1.0f),
+      unknown2a30(), unknown2a4c(0.1f), unknown2a50(0.5f), unknown2a54(0.25f), unknown2a60(),
+      unknown2aa0(0), unknown31c0(), unknown31d0(0), unknown31d8(0.0f), unknown5038(0),
+      unknown503c(0)
 {
     for (int i = 0; i < 15; ++i)
         unknown4f40[i] = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));

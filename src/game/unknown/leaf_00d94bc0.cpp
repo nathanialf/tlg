@@ -18,7 +18,7 @@ extern const char D_15c1086[6];   /* "%0.8g", a number's text */
  * new collected object of a size and a kind (FUN_013bd0a0, its body not
  * written) */
 int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
-void *FUN_013bd0a0(lua_State *state, size_t size, int kind);
+void *FUN_013bd0a0(lua_State *s, size_t size, unsigned type);
 
 /* derived name: a value's string (Lua's tostring): a number (3) replaced
  * in its slot by the string of its text, a string (4) as it is; null for

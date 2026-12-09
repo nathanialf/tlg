@@ -9,7 +9,7 @@ struct Target0031d620 { /* derived name */
 };
 
 /* derived names: the holder of the type D_5829020 points to
- * (tlg_game_command003e4440.h's Holder003e4440) as FUN_0031d620 reads it:
+ * (the Ai2Ext of tlg_game_object016b2930.h) as FUN_0031d620 reads it:
  * its point at +0x50, the mesh at +0x118, the target at +0x128, the block
  * at +0x320 the query keeps, and its guide path at +0x688 */
 class Walker0031d620 : public Object016b9108 /* derived name */

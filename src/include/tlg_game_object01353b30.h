@@ -83,7 +83,7 @@ class Object016cae48 : public Counted00c14bc0 /* derived name */
     void reset();
 
     /* derived names: the first two points set (FUN_004d1bc0) */
-    void setPoint10(const Float4A &point)
+    void setPoint10(const Float4Data &point)
     {
         vector10 = point;
     }

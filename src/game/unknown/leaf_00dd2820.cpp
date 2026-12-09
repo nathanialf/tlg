@@ -387,3 +387,91 @@ void FUN_00de89f0(lua_State *s, int which, const char *mode)
         setTop(s, 1);
     }
 }
+
+/* derived names: Lua's getF (lauxlib), the file reader of hksL_loadfile
+ * (FUN_00dde610, not written): one newline first when the skipped first
+ * line was counted, then the file in pieces of 2048 bytes */
+struct LoadFile00dde610 {
+    int extraline;              /* +0x0 */
+    FileHandle00de9a50 *handle; /* +0x8 */
+    char buffer[0x800];         /* +0x10 */
+};
+
+const char *FUN_00dde610(lua_State *s, void *data, size_t *size);
+int getc(FILE *stream);
+
+/* hksL_loadfile (the name from its assertion messages, vm-aux.cpp lines 722
+ * and 727): a file compiled as a chunk under the compiler's settings, the
+ * call timed. The file opened as the VM's io opens it (a relative name under
+ * "/hostapp/"), the error "cannot open" pushed and -5 returned when it does
+ * not open. The chunk is named "@" and the file name, a "./" dropped and
+ * every other run of dots kept (hksi_hksL_loadbuffer's rule); a first line
+ * starting with "#" is skipped, its length counted for the reader, which
+ * gives a newline in its place; otherwise the file is read from its start.
+ * The name is taken off the stack after the load, the file closed and its
+ * handle freed. derived names below. */
+// NONMATCHING: 1302 bytes for 1279, 48/297 in a module with hks_assert.cpp, leaf_00d95b00.cpp and
+// leaf_00dbe120.cpp (round 1635E, 3 compiles; the frame 0x978 is the base's). With the default allocator
+// external (a GOT operand) the first 80 instructions and the size are the base's; with it defined (the
+// whole module's case) register allocation moves. Left: the chunk name's copy loop, hksi_hksL_loadbuffer's
+// open class (FUN_00dd4dd0): the base's loop is not rotated (the character tested, then `cmp r15d, 0x103;
+// je` on the post-incremented index), here rotated with the index tested in the latch; then registers.
+// getc (the import at 0x14b1be8) is not named by its NID in config/imports.base.txt.
+int FUN_00dd48d0(lua_State *s, HksGlobal::HksCompilerSettings *settings, const char *filename)
+{
+    if (!(s != 0)) {
+        hksAssertFailed(0x1e6734a2, "s != NULL", "hksL_loadfile",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 722);
+    }
+    HksApiTimer timer(s);
+    if (!(filename != 0)) {
+        hksAssertFailed(0xdbc0bd01, "filename != NULL", "hksL_loadfile",
+                        "Parameter 'filename' must not be NULL", HKS_VM_AUX_FILE, 727);
+    }
+    void *user;
+    void *(*allocate)(void *, void *, size_t, size_t) = hksi_lua_getallocf(s, &user);
+    FileHandle00de9a50 *handle = openFile(allocate, user, filename, "rb");
+    if (!handle) {
+        const int error = errno;
+        FUN_00d97520(s, "cannot open %s: %s", filename, strerror(error));
+        return -5;
+    }
+    char chunkname[260];
+    char *out = chunkname;
+    unsigned dots = 0;
+    for (unsigned i = 0; filename[i] != 0 && i != sizeof(chunkname) - 2; ++i) {
+        if (filename[i] == '.') {
+            ++dots;
+        } else if (dots == 1 && (filename[i] == '/' || filename[i] == '\\')) {
+            dots = 0;
+        } else {
+            for (; dots != 0; --dots)
+                *out++ = '.';
+            *out++ = filename[i];
+        }
+    }
+    *out = 0;
+    const char *source = FUN_00d97520(s, "@%s", chunkname);
+    const int nameIndex = argumentCount(s);
+    LoadFile00dde610 load;
+    load.handle = handle;
+    int extraline = 0;
+    int c = getc(handle->file);
+    if (c == '#') {
+        extraline = 1;
+        while (c != -1 && c != '\n') {
+            ++extraline;
+            c = static_cast<char>(getc(handle->file));
+        }
+    } else {
+        fpos_t position;
+        fgetpos(handle->file, &position);
+        fseek(handle->file, 0, SEEK_SET);
+    }
+    load.extraline = extraline;
+    const int status = FUN_00dcdf60(s, settings, FUN_00dde610, &load, source);
+    hksi_lua_remove(s, nameIndex);
+    fclose(handle->file);
+    handle->allocate(handle->user, handle, sizeof(FileHandle00de9a50), 0);
+    return status;
+}

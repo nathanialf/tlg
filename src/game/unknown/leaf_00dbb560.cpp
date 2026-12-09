@@ -2,7 +2,7 @@
 #include "tlg_game_object013c8500.h"
 #include "tlg_libc.h"
 
-void *FUN_013bd790(void *heap, size_t size, int tag); /* derived name */
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
 
 /* derived names: a 24-byte element (`imul` by the inverse of 3 over the
  * difference shifted by 3) of the array below; not traced */

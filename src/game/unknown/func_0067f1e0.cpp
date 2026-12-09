@@ -50,10 +50,10 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
     Object016b85e0 *node = camera->reference22e0.get();
     if (!node)
         return;
-    if (!(camera->unknown21fc & 8)) {
+    if (!(camera->funcFlags & 8)) {
         *rotation = node->unknown140;
     } else if (node->isKindOf(D_59453d8)) {
-        FUN_00613620(node, &camera->target2100->name8, 0, rotation);
+        FUN_00613620(node, &camera->target->jointName, 0, rotation);
         camera->unknown2334 = 1;
     }
     if (camera->unknown2334) {
@@ -99,16 +99,16 @@ static inline float headHeight(Cameras057c9390 *cameras)
 // the zero of the height is made at the top, where the base makes it in each arm.
 void FUN_0067eb60(Float4 *out, GameCamera *camera) /* derived name */
 {
-    const Target0067ed00 *target = camera->target2100;
+    const GameCameraParamTarget *target = camera->target;
     const float *point = camera->unknown22b0;
-    if ((camera->reference60.get()->flags24 & 1) && target->unknown4 == 0) {
+    if ((camera->reference60.get()->flags24 & 1) && target->targetType == 0) {
         const float y = headHeight(camera->cameras28);
         *out = Float4(point[0], y, point[2], point[3]);
         return;
     }
-    const float height = target->unknown4 == 0 ? target->height20 : 0.0f;
+    const float height = target->targetType == 0 ? target->headOfsY : 0.0f;
     Float4A turned;
-    FUN_01343bb0(&turned, Float4A(0.0f, height, camera->settings20e0->distance68, 1.0f),
+    FUN_01343bb0(&turned, Float4A(0.0f, height, camera->rod->rootOffset.z, 1.0f),
                  reinterpret_cast<const Float4A &>(camera->rotation22d0));
     *out = Float4(turned.x + point[0], turned.y + point[1], turned.z + point[2], point[3]);
 }
@@ -148,7 +148,7 @@ void FUN_0067efd0(GameCamera *camera) /* derived name */
     const float s = 1.0f / (xx + yy + zz + ww);
     const float s2 = 2.0f * s;
     const bool level = camera->reference22e0.get() == camera->cameras28->objects1e8[0] ||
-                       camera->target2100->unknown4 == 6;
+                       camera->target->targetType == 6;
     const float yz = y * z, wx = w * x; /* both axes use them */
     Float4 forward;
     if (level) {

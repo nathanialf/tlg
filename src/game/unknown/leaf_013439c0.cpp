@@ -14,7 +14,16 @@
  * the link inlines it into 13 rowed callers where the base calls it, and 2 drafts (round 513D:
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 135 to 175 under the link's threshold of 393 with its bonuses, and with it outside
- * the module every row holds) */
+ * the module every row holds). Measured round 1632D: the definition's type is Float4 (its store
+ * `vmovups [rdi]` at 0x1343a71; the callers' operands are aligned frame slots either way: Float4A
+ * copies by `vmovaps` at 0xc098aa, 4-byte lane stores at 0xd108de and 0xfd92f1). One signature
+ * through the module (the definition probed as Float4A, taken back) inlines it into 21 matched
+ * rows (FUN_004e6d40, FUN_00764ff0, FUN_00773d80, FUN_00777b10, FUN_00778c40, FUN_0077bac0,
+ * FUN_0077c5a0, FUN_00790150, FUN_007950a0, FUN_00799350, FUN_0079c560, FUN_0079d4a0, FUN_007a0710,
+ * FUN_007a96f0, FUN_00c09610, FUN_013eb0a0, FUN_013eb510, FUN_013eb6f0, FUN_01480ed0, FUN_01481320,
+ * FUN_01481470), each a `call 0x13439c0` in the base: a function the base keeps out of line (class
+ * K). The two callers declaring it Float4 (FUN_00d10760, FUN_00fd91a0) inline it in the module
+ * today (879 and 1666 bytes; 686 and 1534 out of line; the base 700 and 695). */
 void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second) /* derived name */
 {
     const Float4 &a = *first;
