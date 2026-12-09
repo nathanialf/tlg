@@ -24,9 +24,14 @@ void FUN_00cb4350(JobTask00d680b0 *task); /* derived name; not written */
 
 /* derived name: with the object's +0x50 set, a job (flags 0x20) that runs
  * FUN_00cb4350 on the object with the value */
-// NONMATCHING: 48/58, same size. Residual: the group's ids load +0x1c first (open, tlg_game_job00d680b0.h); the function's address is formed after the zero store (here a GOT
-// load before the float's spill: FUN_00cb4350 has no body; leaf_00ce5af0.cpp's equal form in a mini with its job
-// function's unit), and the release's -1: the base keeps ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx is the critical step) renames it to edx
+// NONMATCHING: 51/58, same size (48/58 before round 1674E made the group's ids volatile: the two loads are the
+// base's now, tlg_game_job00d680b0.h). Two residuals, neither a source question: (1) the function's address is
+// formed after the zero store (here a GOT load before the float's spill: FUN_00cb4350, 3.8 KB, has no body;
+// leaf_00ce5af0.cpp's equal form in a mini with its job function's unit); (2) the release's -1: the base keeps
+// ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the
+// store of rcx is the critical step) renames it to edx. Measured (round 1674E): the unit's link bitcode through
+// the code generator with -break-anti-dependencies=none has the base's three lines here (a classifier, not a
+// flag: FUN_00845780's base shows one rename taken, 0x84583d, and this one not, 0x845867)
 void FUN_00cb3c00(Object00cb3c00 *object, float value) /* derived name */
 {
     if (!object->unknown50)

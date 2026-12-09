@@ -16,7 +16,7 @@ struct State008f2900 { /* derived name */
  * FUN_008f3ab0 (flags 0x21) puts the grid's largest value in +0xc4 */
 // NONMATCHING: 67/76 in a mini with leaf_008f3ab0.cpp and leaf_008f3b40.cpp (single-unit the function's
 // address is loaded first): the descriptor's stores, flags then the 16-byte zero against the base's zero then
-// flags (0x8f297e); attach()'s loads, +0x1c first against +0x20 (0x8f29c4); the release's -1 in edx against
+// flags (0x8f297e); attach()'s loads were +0x1c first before round 1674E (the ids are volatile now: the base's order); the release's -1 in edx against
 // ecx (0x8f29d5).
 void Object016b06b0::slot14()
 {

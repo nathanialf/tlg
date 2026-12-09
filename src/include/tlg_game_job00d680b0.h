@@ -33,16 +33,24 @@
  * ids at +0x1c and +0x20 that a task keeps */
 struct Group00d680b0 { /* derived name */
     u8 unknown0[0x18];
-    int references; /* +0x18 */
-    u32 id1c;       /* +0x1c: 1 when the group's record is made (0xd69ec5) */
-    u32 id20;       /* +0x20: -1 when made, its index when taken (0xd6a7bc) */
+    int references;    /* +0x18 */
+    volatile u32 id1c; /* +0x1c: 1 when the group's record is made (0xd69ec5); volatile: below */
+    volatile u32 id20; /* +0x20: -1 when made, its index when taken (0xd6a7bc); volatile: below */
 };
 
-/* Open: the base reads +0x20 before +0x1c in every reader of the pair
- * (0xcb3c00's attach, 0xd67e42, 0xd6c4c3); built from attach() below the
- * code generator glues the two loads of one base in offset order (+0x1c
- * first). No reader re-reads an id (each is loaded once and used), so the
- * ids are not volatile and the order of the two loads is not yet found. */
+/* The ids are volatile (round 1674E). Evidence, the base's bytes: (1) the
+ * record's maker stores its four words one by one, `mov dword [+0x14], 0;
+ * mov dword [+0x18], 0; mov dword [+0x1c], 1; mov dword [+0x20], -1`
+ * (0xd69eb3 to 0xd69ece); four plain int fields written so come out as ONE
+ * 16-byte store of a constant vector (measured: a throwaway unit with the
+ * same record and the same statements, both ways); (2) every reader of the
+ * pair loads +0x20 then +0x1c, the order attach() below writes them in
+ * (0xcb3c7b, 0xd67e42, 0xd6c4c3, 0x845856, 0x8f29c4); two plain loads of
+ * one base on one chain are glued in offset order, +0x1c first
+ * (ScheduleDAGSDNodes.cpp ClusterNeighboringLoads), a volatile load has a
+ * chain of its own (SelectionDAGBuilder::visitLoad) and keeps its place.
+ * The words at +0x14 and +0x18 are written the same way and are not
+ * modelled here yet. */
 
 /* derived names: the base of the tasks a job holds at +0x30: a vptr (an
  * empty virtual destructor in every vtable seen) and the group's ids at +0x8,

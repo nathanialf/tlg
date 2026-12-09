@@ -29,13 +29,19 @@ static inline s64 nearest(float value) /* derived name */
 /* derived name: the square a point lies in (counted from the middle
  * square in its widths, -1 when beyond the nine) and the field of that
  * square, row times side plus column; 0 when there is none. */
-// NONMATCHING: 48/77, 334 bytes for 334 (four compiles): the integer half is the base's; in
-// the float half the base forms each reciprocal after the first difference it scales (`vdivss`
-// at 0x33dc2e after the z centre's product, at 0x33dcd0 after `point->x - minimum.x`), the
-// build before. Measured: both quotients written `/ width` put the first division late and
-// gave the base's `maximum.z + [minimum.z]` with the sum written minimum first, but the
-// second pair, in two blocks, then stays two divisions (330 bytes), so the second reciprocal
-// is the source's own. Lead: each difference computed before the `1.0f / ...` that scales it.
+// NONMATCHING: 53/77, 334 bytes for 334 (48/77 before round 1674E). The integer half is the
+// base's. Landed: the first pair of quotients written `/ width` (two divisions by one divisor
+// become one reciprocal in the code generator, made where the base has it, 0x33dc2e, with the
+// width in xmm2 and the 1.0 loaded after the x centre's product); the second reciprocal stays
+// the source's own (written as two divisions it stays two: 330 bytes, an earlier round).
+// Left, read on the link-stage IR through the code generator alone (e1674/hand.py):
+// (1) the base loads the 0.5 (xmm4) and the point's x (xmm5) BEFORE the x centre's sum, so the
+// maximum's register (xmm3) is free for the z maximum; here the sum comes first and the 0.5
+// takes xmm3: the constant's node is made earlier in the base's block (not found: moving the
+// point's loads in the IR changes nothing, 12 orders);
+// (2) the sums' operands: the base has maximum.x + minimum.x and value + bias in nearest();
+// swapped in the IR alone they do not bring (1) (24 to 27 lines differ against 25);
+// (3) 0x33dcc4: the point's x and its difference before the second reciprocal's division.
 int FUN_0033dbc0(Grid0033dbc0 *self, const Float4A *point, int *square,
                  int *field) /* derived name */
 {
@@ -44,9 +50,8 @@ int FUN_0033dbc0(Grid0033dbc0 *self, const Float4A *point, int *square,
     if (middle.used) {
         const float width = middle.maximum.x - middle.minimum.x;
         if (width != 0.0f) {
-            const float inverse = 1.0f / width;
-            const float x = (point->x - (middle.maximum.x + middle.minimum.x) * 0.5f) * inverse;
-            const float z = (point->z - (middle.maximum.z + middle.minimum.z) * 0.5f) * inverse;
+            const float x = (point->x - (middle.maximum.x + middle.minimum.x) * 0.5f) / width;
+            const float z = (point->z - (middle.maximum.z + middle.minimum.z) * 0.5f) / width;
             const int number = int(nearest(x)) + int(nearest(z)) * 3 + 4;
             *square = number > 8 ? -1 : number;
             if (*square >= 0) {

@@ -9,10 +9,20 @@
  * position (x and z floored), then the inverse sizes, the sizes, the centre
  * from the origin and the origin's cell stored. Called by FUN_008ef2f0,
  * FUN_008ef5c0 and FUN_008f3130. */
-// NONMATCHING: scheduling and registers only (329 bytes as the base, every store in its order): the
-// base loads the 1.0 for the inverses right after +0x68 and the origin's z before the position's z,
-// the x path in xmm6; this build loads the 1.0 after the two products (source order with the
-// inverse cell size first moves it up but grows the function to 332)
+// NONMATCHING: 45/65, 329 bytes as the base, every store in its order (31/65 before round 1674E).
+// Landed: the two half sizes made together before their differences. Reading: the sizes' products
+// are large local ranges, allocated by size before the short ones (RegAllocGreedy.cpp enqueue); with
+// the halves together the width's and the height's ranges are the same length and the width, the
+// lower virtual register, takes xmm0 in place as the base has it; the 1.0 then gets xmm4 and the
+// post-RA scheduler lifts its load to the base's place. Left (20 lines, registers of the x and z
+// paths): the base has the position's x in xmm6 with its floor in place and the floor of z in xmm10,
+// the origin's z in xmm7 and the position's z in xmm5; here x's floor is the one in xmm10. Also the
+// x sum is origin + product in the base (`vaddss xmm3, xmm3, xmm5`), product + origin here: by
+// Reassociate's ranks the origin's x was read again after the floor (a fresh load) when the unit's
+// Reassociate ran, as z's is (after x's store). Tried on the link-stage IR through the code generator
+// alone (e1674/hand.py, 30 orders): the inverse cell size first (26 lines differ, and the 1.0 is not
+// overwritten by its last quotient as the base's is), the halves before each group of stores (19 to
+// 22), the two conversions next to their floors or their products (19 to 22): none is the base.
 void Object016b0788::FUN_008f2d70(const Float4A *position)
 {
     float width, height;
@@ -42,8 +52,10 @@ void Object016b0788::FUN_008f2d70(const Float4A *position)
     areaSize[1] = height;
     widtha8 = width;
     heightac = height;
-    centreXb0 = width * 0.5f - areaPosition.x;
-    centreZb4 = height * 0.5f - areaPosition.z;
+    const float halfWidth = width * 0.5f;
+    const float halfHeight = height * 0.5f;
+    centreXb0 = halfWidth - areaPosition.x;
+    centreZb4 = halfHeight - areaPosition.z;
     columnb8 = int(column);
     rowbc = int(row);
 }

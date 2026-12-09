@@ -45,14 +45,9 @@ Record013e8590::Record013e8590()
  * FUN_0116ef40 and FUN_0141f490). The squares are made one vector and
  * kept from going below zero (`vmaxps`); the four roots of its lanes are
  * one vector root after SLP (`vrsqrtps` with its Newton step). */
-// NONMATCHING: schedule only (33/44, 234 bytes as the base's): the base
-// loads VECTOR_HALF's z lane with x and y before the products (xmm6) and
-// makes the three differences before the first insert; here the z lane is
-// loaded after the w lane's sum and its difference follows the first
-// insert. The products named before the sums give the base's products and
-// the w sum first. Lead: the selection DAG's order of the three loads (the
-// list scheduler's ties go by node order): which IR order of the lanes'
-// loads gives the z load its place without moving the w sum.
+/* Each lane's half product is followed by its difference from VECTOR_HALF's
+ * lane (the base's registers: x's lane is loaded while the fourth product's
+ * input is live, y's and z's after it). */
 void FUN_013e9220(Float4 *out, float cosine) /* derived name */
 {
     const Float4Data &low = reinterpret_cast<const Float4Data &>(VECTOR_MINUS_ONE);
@@ -63,11 +58,14 @@ void FUN_013e9220(Float4 *out, float cosine) /* derived name */
     const float z = cosine < low.z ? low.z : std::min(high.z, cosine);
     const float w = cosine < low.w ? low.w : std::min(high.w, cosine);
     const float hx = x * 0.5f;
+    const float sx = half.x - hx;
     const float hy = y * 0.5f;
+    const float sy = half.y - hy;
     const float hz = z * 0.5f;
+    const float sz = half.z - hz;
     const float hw = w * 0.5f;
-    const Vec4 squares = _mm_max_ps(_mm_setr_ps(half.x - hx, half.y - hy, half.z - hz, half.w + hw),
-                                    _mm_setzero_ps());
+    const float cw = half.w + hw;
+    const Vec4 squares = _mm_max_ps(_mm_setr_ps(sx, sy, sz, cw), _mm_setzero_ps());
     out->x = sqrtf(component<0>(squares));
     out->y = sqrtf(component<1>(squares));
     out->z = sqrtf(component<2>(squares));

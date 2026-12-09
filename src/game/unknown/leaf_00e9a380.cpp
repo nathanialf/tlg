@@ -8,11 +8,10 @@
  * handed a copy of the task, this thread's own part, a wait (a yield
  * between looks) until every part has counted itself finished, and the
  * counts cleared */
-// NONMATCHING: single-unit 98/133, in a mini with leaf_00ea2e70.cpp 102/133, 621 bytes as the base: the task's first stores (its zero, vptr and object, the
+// NONMATCHING: single-unit 101/133 (98 before the ids were volatile, round 1674E), in a mini with leaf_00ea2e70.cpp 102/133, 621 bytes as the base: the task's first stores (its zero, vptr and object, the
 // count of finished parts) scheduled after the job count's selects where the base has them between the clamp's
 // compare and its cmov (the task built before the count: worse, the counts reloaded); the jobs' function a GOT
-// load until leaf_00ea2e70.cpp is in the module; the group's ids loaded +0x1c first (open,
-// tlg_game_job00d680b0.h) and the release's -1 in edx (FUN_00ce5e60's residual)
+// load until leaf_00ea2e70.cpp is in the module; the release's -1 in edx (FUN_00ce5e60's residual)
 void FUN_00e9a380(Object016be490 *self, int parallel) /* derived name */
 {
     int count418 = self->array418.size();

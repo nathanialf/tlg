@@ -33,8 +33,8 @@ static inline void startSlot7(
  * the four ints: here when the list holds fewer than 20, else four fifths of it in
  * four jobs (FUN_00ce94d0) and the last fifth here, then a wait (a yield
  * between looks) until the four have counted themselves finished */
-// NONMATCHING: 201/236 single-unit (same size; the function's address is a GOT load hoisted to the block's
-// top; leaf_00ce5af0.cpp's mini form): the ids load +0x1c first (open, tlg_game_job00d680b0.h); left, four times, the release's -1: the base keeps ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx is the critical step) renames it to edx
+// NONMATCHING: 213/236 single-unit (same size; the function's address is a GOT load hoisted to the block's
+// top; leaf_00ce5af0.cpp's mini form): the ids' loads are the base's since round 1674E (volatile, tlg_game_job00d680b0.h); left, four times, the release's -1: the base keeps ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx is the critical step) renames it to edx
 void FUN_00ce5e60(Argument00ce9460 *argument, List00ce9460 *list) /* derived name */
 {
     volatile unsigned finished = 0; /* volatile: the parts' threads raise it while this one waits */
