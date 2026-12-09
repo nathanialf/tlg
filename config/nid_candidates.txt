@@ -140,6 +140,7 @@ fmod
 fmodf
 floor
 floorf
+ldexp
 ceil
 ceilf
 round

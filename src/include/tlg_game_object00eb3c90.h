@@ -29,7 +29,7 @@ class Object00eb3c90 /* derived name */ : public Object016ba8e0
     virtual void FUN_00d62ae0();                           /* derived name; slot 5, FUN_00ebdda0 */
     virtual void FUN_00eb52c0();                           /* derived name; slot 6 */
     virtual void FUN_00ebdeb0(u32 category, float volume); /* derived name; slot 7 */
-    virtual float FUN_0007fac0();                          /* derived name; slot 8, FUN_00ebe0a0 */
+    virtual float FUN_0007fac0(u32 category);              /* derived name; slot 8, FUN_00ebe0a0 */
     virtual void FUN_00ebe080(bool value);                 /* derived name; slot 9 */
     virtual void FUN_00ebe090(bool value);                 /* derived name; slot 10 */
     virtual void FUN_00eb6220() const;                     /* derived name; slot 19 */

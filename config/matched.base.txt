@@ -13055,3 +13055,4 @@ FUN_0020d740 src/game/unknown/leaf_0020d740.cpp
 FUN_00cbd9b0 src/game/unknown/leaf_00cbd9b0.cpp
 FUN_0139b070 src/game/unknown/leaf_0139b070.cpp _ZN14Object016cfb9812FUN_0139b070EPfii
 FUN_004bcde0 src/game/unknown/leaf_004cd860.cpp _ZN12Path004bcc807advanceER13Point004cd860Rbf
+FUN_0048f5e0 src/game/unknown/leaf_0048f5e0.cpp

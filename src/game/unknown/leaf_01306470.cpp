@@ -10,9 +10,9 @@
 
 /* the label is passed on (AllocateGarlicMemory: `mov ecx, [rbp-0x234]`;
  * AllocateOnionMemory leaves its own in ecx) */
-void *FUN_0131e0c0(Target0131e2d0 *heap, u64 size, u64 alignment, u32 label); /* derived name */
-void FUN_00f1a460(const char *format, ...);                                   /* derived name */
-void FUN_012fdf60(Target0131e2d0 *heap, int value);                           /* derived name */
+void *FUN_0131e0c0(Gomalloc012fe750 *heap, u64 size, u64 alignment, u32 label); /* derived name */
+void FUN_00f1a460(const char *format, ...);                                     /* derived name */
+void FUN_012fdf60(Gomalloc012fe750 *heap, int value);                           /* derived name */
 
 /* AllocateGarlicMemory (the report's name for the function, 0x15cc76c; the
  * method keeps its row's name until the row lands): a block of the

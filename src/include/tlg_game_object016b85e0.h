@@ -108,6 +108,30 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         return found;
     }
 
+    /* componentLocked and component over the walk in line (tlg_game_type.h's
+     * isKindOfInLine): the form of the units whose own passes see the walk
+     * (FUN_0048f5e0: the node's null test after the two searches is kept,
+     * the walk's loop standing between it and the node's loads) */
+    Component00503fb0 *componentLockedInLine(const Type00503fb0 *type) /* derived name */
+    {
+        Component00503fb0 *found = 0;
+        for (unsigned i = 0; i < componentCount; ++i) {
+            if (::isKindOfInLine(componentAt(i)->type, type)) {
+                found = componentAt(i);
+                break;
+            }
+        }
+        return found;
+    }
+
+    Component00503fb0 *componentInLine(const Type00503fb0 *type) /* derived name */
+    {
+        lockRead();
+        Component00503fb0 *found = componentLockedInLine(type);
+        unlockRead();
+        return found;
+    }
+
     /* whether the node has a component whose type is `type` or derives from
      * it, the answer taken under lockRead and unlockRead: a caller that
      * branches on it gets the release copied into each way out of the

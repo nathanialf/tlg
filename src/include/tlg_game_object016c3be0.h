@@ -9,7 +9,7 @@
 #include "tlg_game_object05adaaa8.h"
 #include "tlg_game_object0130acb0.h"
 
-void FUN_0131e2d0(Target0131e2d0 *target, void *entry); /* derived name */
+void FUN_0131e2d0(Gomalloc012fe750 *target, void *entry); /* derived name */
 
 /* an entry handed back to the object 0x5adaaa8 points at, nothing done for
  * none: FUN_0131e2d0 with its member at +0x100b8, then its count at

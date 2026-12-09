@@ -11,7 +11,7 @@
  * its base's destructor FUN_0130acb0 (its row named for it, D15) as a tail
  * call. FUN_0131e7e0, slot 1, is the deleting one. The destructor is the
  * class's key function, so this file emits the vtable. */
-void FUN_0131e2d0(Target0131e2d0 *target, void *entry); /* derived name */
+void FUN_0131e2d0(Gomalloc012fe750 *target, void *entry); /* derived name */
 
 inline void returnEntry(void *entry) /* derived name */
 {

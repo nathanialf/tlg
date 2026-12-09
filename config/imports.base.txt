@@ -385,7 +385,7 @@ GAUuLKGhsCw V V func ceilf
 GMpvxPFW924 V V func vprintf
 GZWjF-YIFFk V V func asinf
 H8AprKeZtNg V V obj _Stderr
-JrwFIMzKNr0 V V func ?
+JrwFIMzKNr0 V V func ldexp
 KdP-nULpuGw V V func fgets
 KuOuD58hqn4 V V func ?
 LSp+r7-JWwc V V func _FDclass

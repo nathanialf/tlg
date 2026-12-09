@@ -213,6 +213,9 @@ double pow(double x, double y);
  * FUN_00dbfe30). */
 float frexpf(float x, int *exponent);
 float ldexpf(float x, int exponent);
+/* The import of NID JrwFIMzKNr0 is the NID of "ldexp" (tools/nid_names.py
+ * --name ldexp; FUN_01329590 calls it with 1.0 and an int). */
+double ldexp(double x, int exponent);
 float modff(float x, float *whole);
 /* Dinkumware's kernels behind the hyperbolic functions and the logarithms
  * (their NIDs verified as "_FCosh", "_FSinh" and "_FLog"): the hyperbolic

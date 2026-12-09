@@ -160,7 +160,12 @@ struct Block05a8e008 { /* derived name */
      * word again for its value after testing the bit (0xed8687, 0xed86b1) */
     volatile s32 categoryLevels[32]; /* derived name */
     u32 unknown158; /* +0x158: an instance's handle; -1 for none, else only it is heard */
-    u8 unknown15c[0x90];
+    u8 unknown15c[0x84];
+    /* +0x1e0: read and dropped before a category's volume is taken
+     * (0xebe14f). volatile: the read stays with no use of its value */
+    volatile s32 unknown1e0;
+    s32 lock1e4; /* +0x1e4: derived name; sndxSpinLock's (0xebe176) */
+    u8 unknown1e8[0x4];
     SndxFade05a8e008 categoryFades[32]; /* +0x1ec: derived name (FUN_00ed5340 runs them) */
     s32 unknown46c;                     /* +0x46c */
     u8 unknown470[0x18];

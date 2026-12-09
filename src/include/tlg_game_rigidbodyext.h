@@ -31,7 +31,8 @@ struct PhysicsExt : Component00503fb0 {
  * +0x64, "PhysicsShape" +0x68, "centerOfMass" +0x80, "invInertiaTensor"
  * +0x90, "volumeFlags" +0xa0, "impulseFlags" +0xa4 and "userFlags" +0xa8 */
 struct VolumeExt : PhysicsExt {
-    u8 unknown5c[0x8];
+    int selfFilter;   /* +0x5c: "selfFilter" */
+    int targetFilter; /* +0x60: "targetFilter"; a change sets flag 4 of `flags` (0x48f788) */
     /* +0x64: "nonContactGroup"; bit 28 is set by FUN_00abb6d0 and cleared
      * by FUN_00abbbe0, each time with flag 4 of `flags` at +0x20 (`and ecx,
      * 0xefffffff; cmp edx, ecx; je` at 0xabbc7a) */
@@ -43,7 +44,12 @@ struct VolumeExt : PhysicsExt {
  * (FUN_00cbb0e0 at 0xcf52ff: the name "RigidBodyExt", the parent
  * "VolumeExt", the size 0x160), its own field records from +0xac */
 struct RigidBodyExt : VolumeExt {
-    u8 unknownac[0xb4];
+    /* +0xac: a field record with no name (an int); a change sets flag 0x10
+     * of `flags` (0x48f771, 0xac50c0) */
+    int unknownac;
+    u8 unknownb0[0xc];
+    float gravityFactor; /* +0xbc: "gravityFactor"; a change sets flag 2 of `flags` */
+    u8 unknownc0[0xa0];
 };
 
 /* the class of the type D_5a8d750 points to: FUN_00e8efc0 registers it

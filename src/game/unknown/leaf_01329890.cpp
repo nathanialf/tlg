@@ -4,7 +4,7 @@
 #include "tlg_game_object05adaaa8.h"
 #include "tlg_sce_gnm.h"
 
-void FUN_0131e2d0(Target0131e2d0 *target, void *entry); /* derived name */
+void FUN_0131e2d0(Gomalloc012fe750 *target, void *entry); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16c5590
  * (config/vtables.derived.base.txt; made by FUN_00b8a480) over the class

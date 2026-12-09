@@ -25,10 +25,10 @@
 #include "tlg_game_render_mutex.h"
 #include "tlg_game_render_misc.h"
 
-struct Target0131e2d0; /* derived name */
-class JsUnknown;       /* tlg_game_jsunknown.h */
-class Object0130acb0;  /* tlg_game_object0130acb0.h */
-class Object016c3b40;  /* tlg_game_object01499f30.h */
+struct Gomalloc012fe750; /* derived name */
+class JsUnknown;         /* tlg_game_jsunknown.h */
+class Object0130acb0;    /* tlg_game_object0130acb0.h */
+class Object016c3b40;    /* tlg_game_object01499f30.h */
 struct QueryDesc01499f30;
 class Object016d7fd0; /* tlg_game_jsrasterizerstate.h */
 struct JsRasterizerDesc;
@@ -125,9 +125,9 @@ class JsDevice
     long onionAllocations; /* derived name */
     long
         unknown100b0; /* +0x100b0: incremented as +0x100a0 is, after each entry FUN_013224a0 hands to +0x100e8 */
-    Target0131e2d0 *unknown100b8; /* +0x100b8: FUN_0131e2d0's first argument (FUN_0131e770) */
+    Gomalloc012fe750 *unknown100b8; /* +0x100b8: FUN_0131e2d0's first argument (FUN_0131e770) */
     u8 unknown100c0[0x100e8 - 0x100c0];
-    Target0131e2d0 *unknown100e8; /* +0x100e8: FUN_0131e2d0's first argument (FUN_013224a0) */
+    Gomalloc012fe750 *unknown100e8; /* +0x100e8: FUN_0131e2d0's first argument (FUN_013224a0) */
     u8 unknown100f0[0x10234 - 0x100f0];
     /* +0x10234: set while FUN_01305e90 waits for the heap with the
      * mutex let go (0x1305f05, cleared at 0x130612d) */

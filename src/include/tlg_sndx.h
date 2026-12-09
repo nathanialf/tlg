@@ -135,6 +135,54 @@ inline int sndxCategorySetVolumeLocked(u32 category, float volume) /* derived na
     return done;
 }
 
+/* derived name: a category's volume read under the API lock into `volume`, 16384 as 1.0 (-3 when
+ * the runtime is not running, or stopped while it ran); a bad category (line 2095) is reported.
+ * The block's lock is taken and let go after the volume is read, and the category's level is read
+ * twice after it, with no use of either here */
+inline int sndxCategoryGetVolumeLocked(u32 category, float *volume) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (category >= kCategoryCount) {
+        done = FUN_00ed8740(-7, 0, 2095, D_15c27e6, category);
+    } else {
+        Block05a8e008 *block = D_5a8e008;
+        block->unknown1e0;
+        /* volatile: the volume as read, kept in the frame across the lock as
+         * the API lock's slots are (tlg_sndx_lock.h; 0xebe169, 0xebe1f2) */
+        volatile float value = (float)block->categoryVolumes[category];
+        sndxSpinLock(&block->lock1e4);
+        *volume = value / kVolumeOne;
+        block = D_5a8e008;
+        sndxSpinUnlock(&block->lock1e4);
+        block->categoryLevels[category];
+        block->categoryLevels[category];
+        done = 0;
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* derived name: no address of its own: its one caller, FUN_00ebe0a0, holds it inlined, and it
+ * traces nothing. The volume of `category` (0 to 1), 0 when it could not be read */
+inline float sndxCategoryGetVolume(u32 category) /* derived name */
+{
+    /* volatile: the answer, kept in the frame as the API lock's slots are
+     * (tlg_sndx_lock.h): stored when the read succeeded and read back for
+     * the return (0xebe273, 0xebe281) */
+    volatile float volume = 0.0f;
+    float value = 0.0f;
+    if (sndxCategoryGetVolumeLocked(category, &value) >= 0)
+        volume = value;
+    return volume;
+}
+
 /* the name it traces; no address of its own: its one caller, FUN_00ebdeb0, holds it inlined. The
  * volume of `category` set to `volume` (0 to 1), the instances brought up to date when it changed;
  * a bad category (line 2045) or a NaN (line 2048) is reported */
