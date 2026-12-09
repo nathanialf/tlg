@@ -39,6 +39,14 @@ class Object016c81c0 : public Object016b9108 /* derived name */
     /* 0xd68470, its row named after it (D15) */
     Object016c81c0(const Name &name, u32 colour, int group, int id);
     virtual ~Object016c81c0(); /* 0xd687e0 */
+    /* slot 5: empty in 0x16c81c0 (a pure slot), each creator's class has its
+     * own (0x1331f60 in 0x16c5de8); called on the thread's current task by
+     * FUN_00d6c040 */
+    virtual void slot5(); /* derived name; not traced */
+    /* slot 6: the task's run, handed the manager's two arguments (0xd6c84f);
+     * nonzero when it is done (0x6d00, answering -1, in 0x16c81c0 and
+     * 0x16c5de8) */
+    virtual int run(int argument, int resume); /* derived name */
 
     /* 0xd6b600: made the calling thread's current one in mode 3; with flag
      * 2 of +0x84, a spin until one count is left while the mode stays 3,
@@ -46,8 +54,27 @@ class Object016c81c0 : public Object016b9108 /* derived name */
      * part) */
     void enter(); /* derived name */
 
-  private:
-    u8 unknown24[0x4];
+    /* done: the count at +0x78 down to zero, or to one in mode 3 (the mode
+     * read first, 0xd6bdd0) */
+    bool finished() const /* derived name */
+    {
+        return mode == 3 ? waiter.count == 1 : waiter.count == 0;
+    }
+
+    /* every task of the array at +0x40 (the ones this one waits for) done */
+    bool waitsFinished() const /* derived name */
+    {
+        for (unsigned i = 0; i < array40.size(); ++i) {
+            if (!static_cast<const Object016c81c0 *>(array40.at(i).get())->finished())
+                return false;
+        }
+        return true;
+    }
+
+    /* the fields below: the task manager (tlg_game_object016c8208.h)
+     * orders the tasks by them, runs them and links them through `next` */
+    /* +0x24: cleared before a run, set from the answer of slot 6 (0xd6c85d) */
+    int done; /* derived name */
     /* +0x28, +0x40: arrays of counted references with their locks (the
      * constructor makes each lock free at +0x14, 0xd684d3 and 0xd6850a;
      * the destructor releases each with 0x134f620) */
@@ -60,7 +87,9 @@ class Object016c81c0 : public Object016b9108 /* derived name */
      * compared in memory) */
     volatile int mode;
     u32 flags84;      /* +0x84: cleared by the constructor; flag 2 read by enter() */
-    u32 unknown88[4]; /* +0x88: cleared by the constructor */
+    u32 unknown88[2]; /* +0x88: cleared by the constructor */
+    /* +0x90: the next task of the manager's list it is on (0xd6c6df) */
+    Object016c81c0 *next; /* derived name */
 };
 
 /* derived names: the classes on Object016c81c0 that its creators build, each

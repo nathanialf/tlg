@@ -11,6 +11,8 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
@@ -18,16 +20,23 @@
 extern Type00503fb0 *D_57db090;
 
 struct AnimationExt : Component00503fb0 {
-    /* +0x34 to +0x88: not traced ("BhvNode" references at +0x60 and +0x68) */
-    u8 unknown34[0x54];
-    Name userdata; /* +0x88 */
+    u8 unknown34[0x2c];
+    /* +0x60: "BhvNode", the graph its states are found in (FUN_004c0160) */
+    Ref00503fb0<AnimationGraph> graph; /* derived name */
+    u8 unknown68[0x20];                /* +0x68: "BhvNode", not traced */
+    Name userdata;                     /* +0x88 */
     u8 unknown8c[0xf4];
     /* +0x180: the heap FUN_00be8770 takes its block of transforms from */
-    Owner05943280 *heap;   /* derived name */
-    u8 unknown188[0x3918]; /* +0x188 to the registered size: not traced */
+    Owner05943280 *heap; /* derived name */
+    u8 unknown188[0x2880];
+    /* +0x2a08: the records made for its clips' keys (FUN_00be3040) */
+    Map00be3040 records;                                   /* derived name */
+    u8 unknownrest[0x3aa0 - 0x2a08 - sizeof(Map00be3040)]; /* to the registered size: not traced */
 };
 
-static_assert(sizeof(AnimationExt) == 0x3aa0, "AnimationExt's registered size");
+static_assert(sizeof(AnimationExt) == 0x3aa0 && __builtin_offsetof(AnimationExt, graph) == 0x60 &&
+                  __builtin_offsetof(AnimationExt, records) == 0x2a08,
+              "AnimationExt's registered size");
 
 struct CharacterAnimationExt : AnimationExt {
     u8 unknown3aa0[0xd38]; /* not traced */

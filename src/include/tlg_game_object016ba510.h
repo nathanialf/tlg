@@ -7,6 +7,16 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
 
+/* the destructor of the five references at +0x240 is instantiated once,
+ * in leaf_01346b00.cpp (the base's copy, 0x1346b00): here it is a call
+ * when this unit is optimised, so the destructor's loop over the five is
+ * unrolled over five calls and the link inlines each (FUN_013b8f60's five
+ * releases in line); the reference at +0x288 is of the class whose
+ * destructor is inline, released in line before the link, which keeps the
+ * complete destructor too large for the deleting one (FUN_013b9290 calls
+ * it) */
+extern template AtomicRef0045c470<Object016b9108>::~AtomicRef0045c470();
+
 /* derived name: the type of the object the constructor makes and holds at
  * +0x288 (`mov rsi, [0x5948890]` before FUN_00cbc5a0) */
 extern Type00503fb0 *D_5948890;
@@ -56,8 +66,9 @@ class Object016ba510 : public Object016b85e0 /* derived name */
     u8 unknown23c[0x4];
     /* +0x240: five counted references, released by the destructor last
      * first (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the count
-     * dropped); FUN_00d48920 indexes them by +0x26c and +0x270 */
-    Ref00503fb0<Object016b9108> held[5];
+     * dropped); FUN_00d48920 indexes them by +0x26c and +0x270; of the
+     * reference class whose destructor is out of line (above) */
+    AtomicRef0045c470<Object016b9108> held[5];
     float unknown268; /* +0x268: copied to +0x284 by FUN_00d48920 */
     int current;      /* +0x26c: the index of the reference shown */
     int next;         /* +0x270: the index of the reference blended to */

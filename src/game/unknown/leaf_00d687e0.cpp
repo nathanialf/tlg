@@ -58,7 +58,7 @@ Object016c81c0::~Object016c81c0()
  * the callers lose the moves; what kept them in the developers' build is
  * open (cookbook 13401). */
 Object016c81c0::Object016c81c0(const Name &name, u32 colour, int group, int id)
-    : Object016b9108(name), mode(4), flags84(), unknown88()
+    : Object016b9108(name), mode(4), flags84(), unknown88(), next()
 {
     waiter.create();
 }

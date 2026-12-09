@@ -24,23 +24,26 @@ struct HksGcHead {
 void FUN_00dcb060(Writer00dcaee0 *writer, u64 first, int kind, u64 second);
 void FUN_00dcaee0(Writer00dcaee0 *writer, u64 address, int kind, u64 size);
 
+/* derived name: the VM's report of a failed assertion and its trap, out of
+ * line (hks_assert.cpp: the link inlines it) */
+void hksAssertFailed(unsigned id, const char *expression, const char *function, const char *message,
+                     const char *file, int line);
+
 /* externalAllocate (the name from its assertion message, MemoryManager.h of
  * the VM, line 59): the allocator's function on a block, its old size and
- * its new one, whose answer must be 8-byte aligned */
+ * its new one, whose answer must be 8-byte aligned (the failure reported
+ * out of line, hksAssertFailed) */
 static inline void *externalAllocate(HksGlobal *memory, void *block, size_t oldSize, size_t newSize)
 {
     void *allocation = memory->allocate(memory->allocateUser, block, oldSize, newSize);
-    if (!(((size_t)allocation & 0x7) == 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xab100901, "((hksSize)allocation & 0x7) == 0", "externalAllocate",
-               "Havok Script requires allocations to be at least 8-byte aligned",
-               "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../"
-               "source/Debugger/../Platform/String/../../virtualMachine/String/../Memory/"
-               "MemoryManager.h",
-               59);
-        __builtin_trap();
-    }
+    if (!(((size_t)allocation & 0x7) == 0))
+        hksAssertFailed(
+            0xab100901, "((hksSize)allocation & 0x7) == 0", "externalAllocate",
+            "Havok Script requires allocations to be at least 8-byte aligned",
+            "D:\\trico\\engine\\anzu\\external\\havok\\HavokScriptVM-2013.3.0\\build/../"
+            "source/Debugger/../Platform/String/../../virtualMachine/String/../Memory/"
+            "MemoryManager.h",
+            59);
     return allocation;
 }
 
@@ -160,6 +163,35 @@ static inline void collectForMemory(lua_State *s)
         FUN_00dc31a0(collector, s, 2, -1);
         collector->mode = mode;
     }
+}
+
+/* derived name: a collected object of a size and a kind: the collector's
+ * step checked with a cost of 1, the block allocated, its head the size
+ * above bit 10, the kind above bit 2 and the collector's white, linked
+ * first in the memory manager's list of objects. A failed allocation asks
+ * the collector for memory and tries again; the third failure in a row
+ * raises the memory error first, and the tries start over (FUN_00d98ac0
+ * out of line, FUN_00dbac50's structure with a table inline) */
+static inline void *allocateObject(lua_State *s, size_t size, unsigned type)
+{
+    HksGlobal *const global = s->global;
+    checkCollector(s, global, 1);
+    void *block;
+    for (int tries = 2;; --tries) {
+        block = allocateBlock(global, size, type);
+        if (block)
+            break;
+        if (tries == 0) {
+            raiseMemoryError(s);
+            tries = 3;
+        }
+        collectForMemory(s);
+    }
+    HksGcHead *object = static_cast<HksGcHead *>(block);
+    object->flags = size << 10 | static_cast<u64>(type) << 2 | static_cast<s64>(global->white);
+    object->next = global->objects;
+    global->objects = object;
+    return object;
 }
 
 #endif

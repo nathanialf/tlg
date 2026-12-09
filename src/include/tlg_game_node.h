@@ -437,14 +437,7 @@ template <class T> class AtomicRef0045c470 /* derived name */
      * without an exchange (`mov r12, [r15]; test; mov qword [r15], 0` at
      * 0xf1aa96, after the destructor's body emptied the same member by
      * compare-and-swap; the same at 0x4aca44) */
-    ~AtomicRef0045c470()
-    {
-        Counted00c14bc0 *released = object;
-        if (released) {
-            object = 0;
-            dropReference(released);
-        }
-    }
+    ~AtomicRef0045c470();
 
     void clear() /* derived name */
     {
@@ -494,6 +487,18 @@ template <class T> class AtomicRef0045c470 /* derived name */
 
     Counted00c14bc0 *object;
 };
+
+/* the destructor, defined outside the class: a unit that declares an
+ * instantiation external (extern template) calls it, the link inlines it
+ * (0x1346b00, the copy leaf_01346b00.cpp instantiates) */
+template <class T> AtomicRef0045c470<T>::~AtomicRef0045c470()
+{
+    Counted00c14bc0 *released = object;
+    if (released) {
+        object = 0;
+        dropReference(released);
+    }
+}
 
 /* a counted reference emptied, AtomicRef0045c470::clear's body defined out
  * of line (func_00c14bc0.cpp) as raiseReference is: the link inlines it at

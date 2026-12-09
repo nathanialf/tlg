@@ -360,3 +360,93 @@ FUN_00f02560 falls from 57/57 to 15/57, because the base reads the global again 
 after plain stores (0xf0259f to 0xf025c1) with no call between, which a local, untaken
 variable would not need. So a row of this kind also needs the module-wide measurement; the
 proof alone does not license it.
+
+## D103. The loop unroller counts an atomic read-modify-write as an expensive operation: unrollcost-01 (2026-12-07)
+
+**The question.** Over the constant loops of the game line no single threshold on 3.7.1's loop sizes
+separates the loops the base unrolls from those it keeps. Matched rows unroll at 149 (FUN_01367430,
+FUN_0136a950, no atomics), 126 (FUN_00bd5850) and 122 (FUN_0048f8f0), while the base keeps rolled the
+10- and 11-element array-destroy helpers (132, 145: one atomic per element, the name's reference count),
+NamedValueList<10>'s destructor (132), the five-member destroys (132, 147) and FUN_00ccd350's two-pass loop
+(140, ten atomics) (round 1586D, scratch d1586 and x1631/unroll.md, reading 1). D58's interval (119, 132]
+would roll FUN_01367430 and FUN_00bd5850, which are matched. What does the base's unroller count?
+
+**The mechanism (llvm-3.7.1, read).** Both unroll passes of the unit pipeline (SimpleLoopUnroll,
+PassManagerBuilder.cpp:260, and the late LoopUnroll, :385) size a loop with ApproximateLoopSize
+(LoopUnrollPass.cpp:545-570): CodeMetrics::analyzeBasicBlock's NumInsts (CodeMetrics.cpp:166), one
+TTI.getUserCost per instruction (TargetTransformInfoImpl.h:403-436), whose default, getOperationCost
+(:47-49), gives an atomicrmw or a cmpxchg TCC_Basic, 1; neither BasicTTIImpl nor the X86 target overrides
+it. A loop is unrolled fully when (LoopSize-2)*TripCount+2 (:795) is at most the threshold, 150 (:41).
+The dynamic-cost analysis is off (`unroll-max-iteration-count-to-analyze` 0, :477-480); partial and
+runtime unrolling are off on btver2 (no LoopMicroOpBufferSize, BasicTTIImpl.h:245-249); the link stage
+runs no unroll pass (addLTOOptimizationPasses). So the unit stage decides, by that one sum. No upstream
+release from 3.8.1 to 9.0.0 gives an atomic a cost of its own (the patch header).
+
+**The evidence.**
+- Round 1586D (x1631/unroll.md): 319 constant loops measured by bisecting `-unroll-threshold` per unit
+  (209 unrolled in the base, 110 rolled; 293 in matched rows). With size + k per atomic, one threshold
+  fits for k = 2 (T in [149, 151]) and k = 3 (T in [150, 151]); k = 0, 1 and 4 do not. The bounds:
+  the 10-element helpers (132 + 10k > 150, k >= 2), FUN_00bd5850 (126 + 8k <= 150, k <= 3), the
+  nine-element rows (119 + 9k <= 150), FUN_010ff0d0 (152, no atomics, rolled, T <= 151). A per-call
+  surcharge fails at FUN_0048f8f0 (20 calls unrolled force k <= 1).
+- Round 1591D (d1591/notes.md, Round 1591D; d1591/dump.tsv, x1631/dump.tsv): a scratch opt printing the
+  unroller's own LoopSize, trip and atomics for every constant loop of the stage 1 of all 6,902 matched
+  game units: 1,561 loop lines, 519 in matched functions. fit2.py: k = 3 gives T in [150, 151] (below:
+  FUN_0136a950 149, FUN_00bd5850 150; above: FUN_004066c0 and FUN_00daf420 152, no atomic) with one
+  matched row set aside, FUN_01380010. k = 4 fails (FUN_00bd5850 158, the nine-element rows 155,
+  FUN_014990c0 154). The stock 150 is inside the k = 3 interval, so the threshold is the build's own.
+- The scratch candidate (d1591, single-file modules, both stages): the twelve held array-destroy helpers
+  and the drafts FUN_0138fd60 and FUN_01350320 come out equal; every row at risk that was equal stays
+  equal (FUN_00bd5850, FUN_004622a0, FUN_00477650, FUN_008aae30, FUN_00a663f0, FUN_00abe270,
+  FUN_00abe490, FUN_0134c7d0, FUN_01367430, FUN_0136a950, FUN_010ff0d0); k = 2 and k = 3 agree on all.
+- The whole module under the candidate (tree x at f287021e, the supervisor's run of rows.py over every game row: scratch landing/tmp/x/rows_all.txt): `rows 9959 bad 1`. The one row:
+  FUN_013b8f60 (leaf_013b8f60.cpp), Object016ba510's complete destructor, five references at +0x240:
+  trip 5, size 31, 2 atomics, 147 stock, 177 under the rule; the base unrolls them (804 bytes), the
+  rule rolls them (336). The base keeps the very same loop rolled in FUN_0138fd60 and FUN_00a43ff0
+  (x1620/four.md, first table): no rule on these numbers alone can split the four, so the split is in
+  what each unit's stage 1 was given.
+- Round 1620X's compiles (x1620/four.md, second table): (1) Ref00503fb0's destructor out of line with an
+  extern template declaration: FUN_013b8f60 equal, but its deleting destructor FUN_013b9290 then inlines
+  the complete one (one block of seven calls, InlineCost.cpp:1075-1080), where the base calls it
+  (0x13b9299): refuted. (2) The five as AtomicRef0045c470<Object016b9108>, the reference class whose
+  destructor the base keeps one out-of-line copy of (0x1346b00, handed to atexit by 14 units, called
+  by none), its destructor defined outside the class and declared `extern template` beside the class,
+  the reference at +0x288 left of the inline class: FUN_013b8f60 202/202, FUN_013b9290 11/11, 0x1346b00
+  equal. (3) The same form on leaf_0137ffe0.cpp as an array: FUN_01380010 unrolled. Whole module:
+  FUN_013b8f60, FUN_013b9290, FUN_01380010 (235/235, as an array), FUN_0138fd60 (rolled) and
+  FUN_00a43ff0 (rolled) all equal: `rows 9959 bad 0` (x1620/rows_all.txt).
+- This round (x1631): with the eleven helpers and seven drafts as rows, the module rebuilt,
+  `rows 9977 bad 0` (x1631/rows_final.txt) and presize 0/0 (x1631/presize_final.txt). Where the
+  declaration stands is what the IR's other loops of the type allow: x1631/extern.md.
+
+**The decision.** The game line's compiler takes one more patch,
+tools/patches/llvm-3.7.1-unrollcost-01-atomic-loop-size.patch: in ApproximateLoopSize, after
+CodeMetrics' count, each atomicrmw and cmpxchg of the loop adds TCC_Expensive - TCC_Basic (3), so it
+counts 4, as an expensive operation (FDiv, SDiv) does in getOperationCost (TargetTransformInfoImpl.h:
+63-69). The source form that goes with it: a run of counted references the base unrolls although its
+release is in line elsewhere is a run of AtomicRef0045c470<T> whose destructor is defined outside the
+class template (tlg_game_node.h) and declared `extern template` beside the class that holds the run
+(tlg_game_object016ba510.h, leaf_0137ffe0.cpp), instantiated once (leaf_01346b00.cpp, the base's
+0x1346b00): the unit stage unrolls five calls and the link inlines them.
+NOT changed: the threshold (150) and the unrolled size's form; CodeMetrics and getUserCost, so
+LoopRotate's header size (LoopRotation.cpp:365-371), LoopUnswitch's loop size (LoopUnswitch.cpp:
+264-270), the inliner (InlineCost.cpp tests getUserCost only against TCC_Free: :444, :475, :492, :916),
+SimplifyCFG's (:228-232) and CodeGenPrepare's (:3862) speculation costs; fences and atomic loads and
+stores. The same count made in getUserCost would also move LoopRotate and LoopUnswitch: the patch is
+the narrower form and gives the same unroll decisions.
+
+**What it does not explain.**
+- FUN_00edc860 (74) and FUN_00ede120 (114), the eight crossfaders: rolled in the base at sizes no rule
+  of the pass rolls; their count is external at the unit stage (cookbook 13540; the notes in
+  leaf_00edd500.cpp).
+- FUN_00ed7b50 (34), four resources: rolled, and the bytes show no field the count comes from.
+- FUN_0069af80 (74): the base's stage-1 body is larger because a callee in another file used the
+  results (its note).
+- The helper FUN_00a96710 (func_00a95bd0.cpp, `__cxx_global_array_dtor.22`): equal by content
+  (`__cxx_global_array_dtor.22.3810`), but the gate cannot name it: its array D_58299a0 is external
+  (read from FUN_004315b0 at 0x437f32 and FUN_003fd0a0 at 0x3fde14, x1631/xref.py), so its IR body
+  reaches none of the unit's own named objects (match_check.compiler_local_aliases). It stays a draft.
+
+**Trigger to revisit.** A matched row with an atomic in a constant loop whose unrolled size (3.7.1's
+own count) lies in (150 - 3n, 150] for n atomics over the unrolled passes, and which the base unrolls:
+the rule rolls such a loop, so k = 3 would be too large there and the fit is reopened.

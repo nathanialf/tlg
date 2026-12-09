@@ -14,6 +14,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_object016c81c0.h"
 
 /* derived names: what a game thread is started with (FUN_00d004f0 makes
  * it, FUN_00d6db10 runs it): a word cleared when it is made, the thread's
@@ -39,42 +40,8 @@ struct Worker00d003b0 { /* derived name */
     int number;         /* +0x8 */
 };
 
-/* derived names: what a batch waits on: done when its state at +0x78 is 0,
- * or 1 for the kind 3 at +0x80 */
-struct Job00d6bce0 : public Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x6c];
-    int state; /* +0x78 */
-    u8 unknown7c[0x4];
-    int kind; /* +0x80 */
-    u8 unknown84[0xc];
-    Job00d6bce0 *next; /* +0x90: the next job of the object's list at +0x78 */
-
-    bool finished() const /* derived name */
-    {
-        return kind == 3 ? state == 1 : state == 0;
-    }
-};
-
-/* derived names: a batch of jobs, linked through +0x90 */
-struct Batch00d6bce0 { /* derived name */
-    u8 unknown0[0x40];
-    Job00d6bce0 **jobs; /* +0x40 */
-    u32 count;          /* +0x48 */
-    u8 unknown4c[0x44];
-    Batch00d6bce0 *next; /* +0x90 */
-
-    bool finished() const /* derived name */
-    {
-        for (u32 i = 0; i < count; ++i) {
-            if (!jobs[i]->finished())
-                return false;
-        }
-        return true;
-    }
-};
-
-/* derived names: a singly linked list of batches or jobs (linked through
- * their `next`) with its last; made empty by the owner's constructor
+/* derived names: a singly linked list of tasks (Object016c81c0, linked
+ * through their `next` at +0x90) with its last; made empty by the owner's constructor
  * (0xd69172 and 0xd6916d: the three lists at +0x58 to +0x88 cleared with
  * the next array's block by two 32-byte stores) */
 template <class T> struct List00d6bce0 { /* derived name */
@@ -94,6 +61,17 @@ template <class T> struct List00d6bce0 { /* derived name */
         if (last == batch)
             last = previous;
         batch->next = 0;
+    }
+
+    /* takes the first out (the list not empty) */
+    T *takeFirst() /* derived name */
+    {
+        T *taken = first;
+        first = taken->next;
+        taken->next = 0;
+        if (!first)
+            last = 0;
+        return taken;
     }
 
     void append(T *batch) /* derived name */
@@ -189,20 +167,32 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * +0x78, each held for a moment first; yields while jobs are left, then
      * waits on the semaphore at +0x1b0 when the flag at +0x110 is set */
     virtual void reapJobs(); /* derived name */
-    virtual void slot17();   /* derived name; not traced */
+    /* slot 17 (0xd6c750, leaf_00d6c750.cpp): every task at +0x28 put in
+     * order and run; 1 when every run answered nonzero */
+    virtual int runTasks(int argument, int resume); /* derived name */
     /* slot 18 (0xd003b0 in the vtable at 0x16b9d90): the next worker
      * thread started on the worker, 1 when it is, 0 when its attributes
      * cannot be made */
     virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
 
   protected:
+    /* 0xd6c620 (leaf_00d6c620.cpp): the task put in order after the tasks
+     * it waits for, depth first, and appended to `pending` or `finished`;
+     * 0 on a cycle */
+    int order(Object016c81c0 *task); /* derived name */
+    /* 0xd6ae00 (leaf_00d6ae00.cpp): the tasks at +0x40 taken out of the
+     * tasks at +0x28 */
+    void removeLeaving(); /* derived name */
+
     /* the arrays here hold a lock each: the constructor makes the word
      * after the owner's index free (+0x3c, +0x54, +0x9c, +0xb4, +0x144) */
     Array01343a80<Ref00503fb0<Object016b9108>> references28; /* +0x28 */
     Array01343a80<Ref00503fb0<Object016b9108>> references40; /* +0x40 */
-    List00d6bce0<Batch00d6bce0> pending;                     /* +0x58 */
-    List00d6bce0<Batch00d6bce0> finished;                    /* +0x68 */
-    List00d6bce0<Job00d6bce0> jobs;                          /* +0x78: walked by reapJobs() */
+    /* +0x58: the tasks that wait for others, +0x68: the tasks ready to run
+     * (FUN_00d6c620 appends each ordered task to one of them) */
+    List00d6bce0<Object016c81c0> pending;   /* +0x58 */
+    List00d6bce0<Object016c81c0> finished;  /* +0x68 */
+    List00d6bce0<Object016c81c0> jobs;      /* +0x78: the tasks run, walked by reapJobs() */
     Array01343a80<u32> values88;            /* +0x88: the element type is not traced */
     Array01343a80<Entry00d693d0> entriesa0; /* +0xa0 */
     Queue00d693d0<u32> queueb8;             /* +0xb8 */

@@ -1,28 +1,24 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_hks.h"
 
-/* derived names: when the pointer at +0x10 of its record is set, hands it to
- * the caller through the third argument, clears it and returns the record's
- * first word; returns 0 otherwise. Its address is stored by FUN_00de3540
- * beside its context in the record passed to FUN_00dd38c0's caller; the first
- * argument is unused. The pointee types are not traced. */
-struct Context013c8870; /* derived name */
-struct Item013c8870;    /* derived name */
-
-struct Record013c8870 { /* derived name */
-    void *unknown0;
+/* derived names: a saved buffer as its userdata holds it: the bytes and
+ * their count (+0x10), the count cleared once the bytes are handed out */
+struct SavedBuffer013c8870 { /* derived name */
+    const char *data;
     u8 unknown8[8];
-    Item013c8870 *unknown10;
+    size_t size; /* +0x10 */
 };
 
-void *FUN_013c8870(Context013c8870 *, Record013c8870 *record,
-                   Item013c8870 **item) /* derived name */
+/* derived name: a lua_Reader over a saved buffer (FUN_00de3540 stores it in
+ * its source with the buffer as the data): the whole buffer the first time,
+ * nothing after */
+const char *FUN_013c8870(lua_State *, void *data, size_t *size)
 {
-    Item013c8870 *taken = record->unknown10;
-    if (!taken) {
+    SavedBuffer013c8870 *buffer = static_cast<SavedBuffer013c8870 *>(data);
+    const size_t left = buffer->size;
+    if (!left)
         return 0;
-    }
-    *item = taken;
-    record->unknown10 = 0;
-    return record->unknown0;
+    *size = left;
+    buffer->size = 0;
+    return buffer->data;
 }

@@ -32,9 +32,6 @@ struct Element00b83b10 { /* derived name */
  * with no node), gives its body at +0x38 when it has one and flag 0 of
  * +0x34 is clear; else the node's component of D_5946a58's type
  * (FUN_009f5540 into +0x50) */
-// NONMATCHING: the flag's test is the base's (`mov ecx, [rcx+0x34]; and ecx, 1; je`, the bit held in
-// a local, round 1593B); in a mini with func_00c14bc0.cpp 543 bytes for 505 (541 before that change):
-// the component lookup's loop is a call in that mini (`call; test al, al`) where the base inlines it.
 Object016b9108 *FUN_00b83b10(Element00b83b10 *self) /* derived name */
 {
     Object016b85e0 *node = self->node;

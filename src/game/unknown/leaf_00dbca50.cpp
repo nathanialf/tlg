@@ -266,10 +266,10 @@ static inline void newSizes(const HksTable *table, const HksObject *key, u32 *ar
 
 /* derived name: whether a key is a whole number of the array part, its
  * index then written */
-static inline bool arrayKey(const HksTable *table, const HksObject *key, u32 *index)
+static inline bool arrayKey(const HksTable *table, const HksObject key, u32 *index)
 {
-    if ((key->type & 0xf) == 3) {
-        const float number = key->value.number;
+    if ((key.type & 0xf) == 3) {
+        const float number = key.value.number;
         const int k = static_cast<int>(number);
         if (k > 0 && static_cast<float>(k) == number && u32(k - 1) < table->arraySize) {
             *index = k - 1;
@@ -331,7 +331,7 @@ HksNode *FUN_00dbccb0(HksTable *table, lua_State *s, const HksObject *key, const
             if (!global->collector.errorJump)
                 global->collector.storedValue.type = 0;
             u32 slot;
-            if (arrayKey(table, key, &slot)) {
+            if (arrayKey(table, *key, &slot)) {
                 *index = slot;
                 return 0;
             }
@@ -392,12 +392,15 @@ static inline HksObject *newArray(HksTable *table, lua_State *s, u32 size, u32 c
  * again under their numbers; the old nodes' values placed again (in the
  * array part when their key is one of its numbers), and the old nodes
  * freed */
-// NONMATCHING: 1137 bytes for 1139 single-unit (round 1616E, 2 compiles; written beside its caller
+// NONMATCHING: 1127 bytes for 1139 single-unit (round 1626E, 4 compiles; written beside its caller
 // FUN_00dbccb0, which it calls back for each value placed again). Every block is the base's in its
-// order. Left: (1) the base stores the old node's key into the local only on the path that calls
-// FUN_00dbccb0 (its word loaded whole before the number's test), here the copy is stored before the
-// test; (2) the register and spill choices around the calls (the table and the state on the stack in
-// the base).
+// order. The old node's key is tested by value (arrayKey's key a copy: its type and its whole word
+// loaded before the number's test, the number `vmovd` from the word) and copied into the local only on
+// the path that calls FUN_00dbccb0, from those registers: the node loop's blocks are the base's but
+// for registers (1616E's copy before the test was 1137 bytes, the store and the float load the
+// base's not). Left: the register and spill choices around the calls (the base keeps the table and
+// the new array size on the stack, rbp-0x50 and rbp-0x64, and the state in r8 with a spill at
+// rbp-0x58: a frame of 0x68, here 0x58).
 void FUN_00dbd7a0(HksTable *table, lua_State *s, int arraySize, int hashSize)
 {
     const u32 oldSize = table->arraySize;
@@ -443,12 +446,12 @@ void FUN_00dbd7a0(HksTable *table, lua_State *s, int arraySize, int hashSize)
     for (int i = oldLast; i >= 0; --i) {
         const HksNode *old = &oldNodes[i];
         if (old->value.type & 0xf) {
-            HksObject key;
-            setObject(&key, &old->key);
             u32 slot;
-            if (arrayKey(table, &key, &slot)) {
+            if (arrayKey(table, old->key, &slot)) {
                 setObject(&table->array[slot], &old->value);
             } else {
+                HksObject key;
+                setObject(&key, &old->key);
                 int index;
                 HksNode *node = FUN_00dbccb0(table, s, &key, 0, &index);
                 setObject(&node->value, &old->value);

@@ -14,9 +14,9 @@
 struct Source00dce910 { /* derived name */
     lua_State *state;
     const char *(*reader)(lua_State *state, void *argument, size_t *size); /* +0x8 */
-    u8 unknown10[8];
+    u64 unknown10;  /* +0x10, cleared by FUN_00de3540's qword store */
     void *argument; /* +0x18 */
-    u8 unknown20[0x8];
+    u64 unknown20;  /* +0x20, cleared by FUN_00de3540 */
     u64 keptCount; /* +0x28, the count of values kept (each in the table at the frame's second slot under its count, FUN_00dcde90) */
     const char *buffer; /* +0x30 */
     size_t size;        /* +0x38 */
@@ -51,11 +51,27 @@ inline void refill(Source00dce910 *source)
         FUN_00d9cfb0(source->state, "Error reading from buffer");
 }
 
+/* derived name: bytes read from the source into their place, copied in
+ * pieces across the buffers (the piece's count grows by what is left of
+ * the buffer, at most the size, and is copied, stepped over and added to
+ * the copy's place whole) */
+inline void readBytes(Source00dce910 *source, void *place, size_t size)
+{
+    char *to = static_cast<char *>(place);
+    size_t count = 0;
+    do {
+        if (source->position == source->size)
+            refill(source);
+        const size_t left = source->size - source->position;
+        count += left > size ? size : left;
+        memcpy(to, source->buffer + source->position, count);
+        source->position += count;
+        to += count;
+    } while (count < size);
+}
+
 /* derived name: a value of type T read from the source: straight from the
- * buffer when it holds the whole value, else copied in pieces across the
- * buffers (the piece's count grows by what is left of the buffer, at most
- * the value's size, and is copied, stepped over and added to the copy's
- * place whole) */
+ * buffer when it holds the whole value, else read in pieces (readBytes) */
 template <typename T> inline T readValue(Source00dce910 *source)
 {
     if (source->position + sizeof(T) <= source->size) {
@@ -64,17 +80,7 @@ template <typename T> inline T readValue(Source00dce910 *source)
         return *reinterpret_cast<const T *>(source->buffer + position);
     }
     T value;
-    char *to = reinterpret_cast<char *>(&value);
-    size_t count = 0;
-    do {
-        if (source->position == source->size)
-            refill(source);
-        const size_t left = source->size - source->position;
-        count += left > sizeof(T) ? sizeof(T) : left;
-        memcpy(to, source->buffer + source->position, count);
-        source->position += count;
-        to += count;
-    } while (count < sizeof(T));
+    readBytes(source, &value, sizeof(T));
     return value;
 }
 

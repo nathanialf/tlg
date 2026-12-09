@@ -1,9 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016aa3c8.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -180,12 +186,97 @@ inline Frames016aa3c8_3a0::Frames016aa3c8_3a0()
 // first store (+0x260) after +0x250; here they stay two dword stores and
 // +0x260 is stored before +0x230. Mini 67/178, object 1054, base 1045.
 Object016aa3c8::Object016aa3c8(const Name &name)
-    : Object016aaa40(name), unknown230(), unknown250(0), unknown3e0(0), unknown3e4(0),
-      unknown3e8(0), unknown3f0(_mm_setzero_ps()), unknown400(0), unknown408(0),
-      unknown410(_mm_setzero_ps()), unknown420(0), unknown424{1.0f, 1.0f, 1.0f, 4.0f},
-      unknown434(0.1f), unknown438(0), unknown43c{10.0f, 40.0f, 10.0f, 30.0f}, unknown44c(1.7f),
-      unknown450(5.0f)
+    : Object016aaa40(name), flyStartOrigin(_mm_setzero_ps()), flyEndOrigin(_mm_setzero_ps()),
+      originsRead(false), unknown3e0(0), unknown3e4(0), unknown3e8(0), unknown3f0(_mm_setzero_ps()),
+      unknown400(0), unknown408(0), unknown410(_mm_setzero_ps()), unknown420(0),
+      unknown424{1.0f, 1.0f, 1.0f, 4.0f}, unknown434(0.1f), unknown438(0),
+      unknown43c{10.0f, 40.0f, 10.0f, 30.0f}, unknown44c(1.7f), unknown450(5.0f)
 {
     charaType = 0xc;
     reset();
+}
+
+/* derived names: a joint's pose FUN_00be3290 samples into: three vectors
+ * made from this file's VECTOR_W, each copied lane by lane from one copy of
+ * it (two 64-bit loads, twelve 32-bit stores), and a word cleared */
+struct Pose00be3290 { /* derived name */
+
+    Pose00be3290()
+    {
+        setLanes(translation, VECTOR_W);
+        setLanes(unknown10, VECTOR_W);
+        setLanes(unknown20, VECTOR_W);
+        unknown30 = 0;
+    }
+
+    Vec4 translation; /* +0x0 */
+    Vec4 unknown10;   /* +0x10 */
+    Vec4 unknown20;   /* +0x20 */
+    u64 unknown30;    /* +0x30 */
+};
+
+/* derived name: the pose of the joint at the index at the time, from the
+ * clip's key and its record (0xbe3290, not written) */
+void FUN_00be3290(Key00be3040 *key, Pose00be3290 *pose, Record00be3040 *record, int joint,
+                  float time);
+
+/* derived names: a state's name and the vector its clip's origin goes to */
+struct OriginTarget004c0160 { /* derived name */
+    const Name *state;
+    Vec4 *origin;
+};
+
+/* slot 7: the base's slot 7 first; then, when the object's node has a
+ * model, for each state of its animation graph named "BAT_fly_start" or
+ * "BAT_fly_end", the clip it plays (through its time modifiers) is bound to
+ * the node, and the root joint's ("jt_Origin") position at the clip's end
+ * is kept; the origins marked read either way */
+// NONMATCHING: 1030 bytes for 1011 in a mini with func_00503fb0.cpp and joints.cpp (7 compiles,
+// round 1629B); every block but two is the base's, registers included. Left: (1) the clip's type
+// walk: the base enters the walk's parents without the type's own compare again when the node is
+// neither type (`mov rsi, rdx; jmp` into the parent loop), its first parent compare peeled into the
+// head, and tests the found node once only on the parents' path (`test r14, r14` at 0x4c039e); the
+// build compares the type again and tests the found clip on both paths; (2) the origin's address
+// loaded before the pose (`mov rax, [rbp+r15-0x88]` before the `vmovaps`): an assignment of a class
+// with its left side first, where a Vec4 assignment evaluates the right side first
+void Object016aa3c8::FUN_001af750()
+{
+    Object016aaa40::FUN_001af750();
+    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    if (node && node->isKindOf(D_59453d8)) {
+        Skeleton0148a5e0 skeleton = {FUN_00ca2f80(node)};
+        if (skeleton.model) {
+            CharacterAnimationExt *animation =
+                static_cast<CharacterAnimationExt *>(node->component(D_57db090));
+            AnimationGraph *graph = animation->graph.get();
+            Pose00be3290 pose;
+            const OriginTarget004c0160 targets[2] = {{&D_57d8b20, &flyStartOrigin},
+                                                     {&D_57d8b24, &flyEndOrigin}};
+            for (unsigned i = 0; i < graph->nodes.size(); ++i) {
+                for (int j = 0; j < 2; ++j) {
+                    AnimationState *state = static_cast<AnimationState *>(graph->nodes.at(i).get());
+                    if (!(*targets[j].state == state->name))
+                        continue;
+                    CustomAnimationClip *clip = 0;
+                    for (BhvNode *played = state->node.get(); played;) {
+                        clip = static_cast<CustomAnimationClip *>(kindOf(played, D_57fbe40));
+                        if (clip)
+                            break;
+                        if (played->isKindOf(D_57fbeb8))
+                            played = static_cast<DeltaTimeModifier *>(played)->node.get();
+                    }
+                    if (!clip)
+                        continue;
+                    clip->slot9(node);
+                    const int root = skeleton.jointIndex(Name(D_15ca408));
+                    Key00be3040 *key = clip->key;
+                    FUN_00be3040(key, &animation->records, node);
+                    Entry00be3040 *entry = animation->records.findByHash(key->name.index);
+                    FUN_00be3290(key, &pose, entry ? entry->value : 0, root, clip->duration);
+                    *targets[j].origin = pose.translation;
+                }
+            }
+        }
+    }
+    originsRead = true;
 }
