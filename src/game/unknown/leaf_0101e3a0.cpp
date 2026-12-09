@@ -18,6 +18,12 @@
 // (taken by reference) and the link's ArgumentPromotion made it floats (cookbook 17023). With float
 // parameters the origin's products tie the point's at best; the function waits for its caller,
 // FUN_01017500 (0x3aed bytes), in the same unit with the origin passed by reference.
+// Round 1666E, 1 compile: the new point built whole and assigned (leaf_011b0490.cpp's equal form):
+// the three stores now follow the three sums as in the base (22/48, 223 bytes; the sums' order is
+// what remains, the promotion's class above). FUN_011b0490 and FUN_00fe1a70 are this body with the
+// normal and the origin by pointer, equal single-unit: the form to write here once the caller is in
+// the unit (the tests read the normal directly, the length is one expression over it, x, y and z
+// are then read times the scale).
 void FUN_0101e3a0(Float4 *point, float nx, float ny, float nz, float ox, float oy,
                   float oz) /* derived name */
 {
@@ -27,9 +33,8 @@ void FUN_0101e3a0(Float4 *point, float nx, float ny, float nz, float ox, float o
     nx *= scale;
     ny *= scale;
     nz *= scale;
-    const float distance =
-        -(point->x * nx + point->y * ny + point->z * nz) + (nx * ox + ny * oy + nz * oz);
-    point->x += distance * nx;
-    point->y += distance * ny;
-    point->z += distance * nz;
+    const float d = -(point->x * nx + point->y * ny + point->z * nz);
+    const float distance = (nx * ox + ny * oy + nz * oz) + d;
+    *point = Float4(point->x + distance * nx, point->y + distance * ny, point->z + distance * nz,
+                    point->w);
 }

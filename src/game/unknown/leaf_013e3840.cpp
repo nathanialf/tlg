@@ -59,18 +59,10 @@ void FUN_013dfda0(Object013e3840 *self); /* derived name */
 void FUN_013439c0(Rotation013e3840 *product, const Rotation013e3840 *first,
                   const Rotation013e3840 *second); /* derived name */
 
-// NONMATCHING: list-ilp order: the base forms the third argument's address
-// (`lea rdx, [rbp-0x30]`) last, after the inverse's stores, and loads w into
-// edx; the build forms it after the copy's index and loads w into eax (a
-// union with a vector copy constructor and float pointer parameters measured
-// the same; 33/47)
-// Round 1664E, DIAGNOSTIC (not kept: a local made only to order two loads): with the fourth float read
-// into a local before the constructor's arguments (`const float w = first.w;`) the function is EQUAL
-// (47 instructions, 186 bytes; measured on FUN_013e3b10). So in the base's IR w's load PRECEDES the
-// three negated floats' loads while its store stays last: before allocation both address registers
-// are then still live at w's load (edx), and the third argument's address is formed last. What is
-// open is the source that reads w first by itself (an argument order, a class whose constructor
-// takes w first); the four functions of this unit and LuaBindings::VectorMin3 / VectorMax3 wait on it.
+// The fourth float passes through unchanged and is read first (`const float w`): the base loads it
+// into edx while both address registers are still live and forms the third argument's address last.
+// Round 1666E: the copy-then-assign form (`inverse = first; inverse.x = -first.x; ...`) is excluded by
+// bytes (28/47, 190 bytes for 186).
 void FUN_013e3840(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
@@ -79,14 +71,13 @@ void FUN_013e3840(Object013e3840 *self) /* derived name */
     const Rotation013e3840 &first = entries[D_5acef60[0].unknown4].unknown20;
     Rotation013e3840 second = target;
     Rotation013e3840 product;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
+    const float w = first.w;
+    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d4528, FUN_013e3840's sibling
  * over the second pair of indices */
-// NONMATCHING: 33/47, 186 bytes as the base's (round 1516E): FUN_013e3840's list-ilp order (the third argument's address
-// and w's register)
 void FUN_013e3930(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
@@ -95,17 +86,13 @@ void FUN_013e3930(Object013e3840 *self) /* derived name */
     const Rotation013e3840 &first = entries[D_5acef60[1].unknown4].unknown20;
     Rotation013e3840 second = target;
     Rotation013e3840 product;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
+    const float w = first.w;
+    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d4478, the sibling over the
  * third pair of indices */
-// NONMATCHING: 33/47, 186 bytes as the base's (round 1664E): FUN_013e3840's order (the third
-// argument's address and w's register). The same line stands in LuaBindings::VectorMin3 and
-// VectorMax3 (leaf_00e7f030.cpp, leaf_00e7f100.cpp): three floats computed, the fourth passed
-// through as a word, the base holding that word in edx although both address registers end at
-// its load.
 void FUN_013e3a20(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
@@ -114,13 +101,13 @@ void FUN_013e3a20(Object013e3840 *self) /* derived name */
     const Rotation013e3840 &first = entries[D_5acef60[2].unknown4].unknown20;
     Rotation013e3840 second = target;
     Rotation013e3840 product;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
+    const float w = first.w;
+    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d43c8, the sibling over the
  * fourth pair of indices */
-// NONMATCHING: 33/47, 186 bytes as the base's (round 1664E): FUN_013e3840's order
 void FUN_013e3b10(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
@@ -129,6 +116,7 @@ void FUN_013e3b10(Object013e3840 *self) /* derived name */
     const Rotation013e3840 &first = entries[D_5acef60[3].unknown4].unknown20;
     Rotation013e3840 second = target;
     Rotation013e3840 product;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, first.w);
+    const float w = first.w;
+    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }

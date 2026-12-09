@@ -9,25 +9,17 @@
 namespace LuaBindings
 {
 
-// NONMATCHING: register assignment only: the base loads the fourth float into edx
-// (`mov edx, [rax + 0x2c]`), the build into eax; 58/60.
-// Round 507D: the fourth float's load (a local range) is defined at the first vector's last use
-// and so reuses rax; the base's edx means the first vector's pointer is still live there: in the
-// base's order the w load comes before a.z's (the DAG puts it after the third min here, as the
-// source's order has it).
-// Round 552C, module dump: the pre-RA order is a.x, a.y, min x, min y, a.z, min z, a.w, so the w
-// load is a's last use and takes rax; the base's edx needs a still live at w's definition (w
-// loaded before one of a's floats before allocation; the post-RA scheduler gives x, y, z, w in
-// both). The DAG's order of independent loads.
-// Round 1664E: see VectorMax3's note (leaf_00e7f100.cpp): equal there with the fourth float read into a
-// local first (a diagnostic, not kept); the same is expected here (not compiled).
+// The first vector's fourth float passes through unchanged and is read first (`const float w`): the
+// base loads it into edx while the first vector's pointer is still live (leaf_013e3840.cpp's four
+// functions have the same line).
 int VectorMin3(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
         const Float4 &a = userdataValue(state, 1);
         const Float4 &b = userdataValue(state, 2);
-        Float4A r(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, a.w);
+        const float w = a.w;
+        Float4A r(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, w);
         FUN_00c8aa70(state, &r);
         return 1;
     }

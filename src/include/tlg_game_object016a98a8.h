@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016A98A8_H
 #define TLG_GAME_OBJECT016A98A8_H
 
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_names0134f760.h"
 #include "tlg_game_object016c7810.h"
@@ -36,8 +37,15 @@ class Object016a98a8 : public Object016c78d0 /* derived name */
   public:
     virtual ~Object016a98a8();
 
+    virtual void slot9();  /* derived name; 0x427e80: not traced */
+    virtual void slot10(); /* derived name; 0x427fb0: not traced */
+    virtual void slot11(); /* derived name; 0x4282a0: not traced */
+    /* slot 12 (0x429090): waits until no thread holds the lock */
+    virtual void slot12(); /* derived name */
+
   private:
-    u8 unknown40[0x10];
+    u8 unknown40[0xc];
+    Lock059458a4 lock4c;       /* +0x4c: taken and given back by slot 12 (derived name) */
     Record00427cc0 records[2]; /* +0x50 */
 };
 
