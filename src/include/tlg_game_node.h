@@ -339,6 +339,21 @@ inline T *findNamed(const Name &name, const Type00503fb0 *type) /* derived name 
     return 0;
 }
 
+/* findNamed over kindOf's walk in line (tlg_game_object016b9108.h's
+ * kindOfInLine): the form of the units whose own passes see the walk
+ * (0x8eba90: each own-type match threaded past the test of the found
+ * object) */
+template <class T>
+inline T *findNamedInLine(const Name &name, const Type00503fb0 *type) /* derived name */
+{
+    if (type) {
+        T *object = static_cast<T *>(D_17ac870[name.index].record18);
+        if (object && ((object->flags16 & 4) || D_16dc098))
+            return static_cast<T *>(kindOfInLine(object, type));
+    }
+    return 0;
+}
+
 /* the same for an object whose type is `type` itself, its parents not
  * walked (`cmp [rbx+0x18], r15; je` at 0xa5ec82) */
 template <class T>

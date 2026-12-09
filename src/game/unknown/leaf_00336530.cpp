@@ -37,50 +37,52 @@ extern const char D_14ccd38[6]; /* derived name */
  * (+0x60). With the integer set, the target's position, rotation and its
  * three numbers are pushed and 5 is returned; else one table with them
  * under five keys, and 1.
- * NONMATCHING: mini (with func_00503fb0.cpp) 756 bytes against 745 (round 1125E, 3 compiles):
- * the object a value after its read (base: kept in rbx, not read again after the second
- * argument's call) and the two readers in slots of their own (with objectArgument() inlined the
- * slots are shared); left a second null test of the object after the walk and the result's
- * register (base: r14d through one exit, five callee-saved registers). Lead: the object copied to
- * the holder after an early `return 0` on the failed test, before the second reader. */
+ * The shape (round 1659E): the type's walk in line; the second reader and
+ * `separate` in the holder's scope, left by `return 0` on an invalid target
+ * (the unit's jump threading takes that edge past the scope's end, which
+ * leaves the scope's end to the two ways of pushing alone: their last stores
+ * of the stack's top merge there, 0x3367f4); the count in a variable. */
 int FUN_00336530(lua_State *state) /* derived name */
 {
+    int results = 0;
     Object016b9108 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     Holder00336530 *holder =
-        object && object->isKindOf(D_5829020) ? static_cast<Holder00336530 *>(object) : 0;
-    if (!holder)
-        return 0;
-    long separate = 0;
-    ArgumentReader00c8c290 second(state, 1);
-    FUN_00c8d080(&second, &separate);
-    Target00336530 *target = holder->target6b8;
-    if (!target->valid60)
-        return 0;
-    if (separate) {
-        FUN_00c8aa70(state, &target->position);
-        FUN_00c8ab10(state, &target->rotation);
-        pushNumber(state, target->value90);
-        pushNumber(state, target->value94);
-        pushNumber(state, target->value98);
-        return 5;
+        object && object->isKindOfInLine(D_5829020) ? static_cast<Holder00336530 *>(object) : 0;
+    if (holder) {
+        long separate = 0;
+        ArgumentReader00c8c290 second(state, 1);
+        FUN_00c8d080(&second, &separate);
+        Target00336530 *target = holder->target6b8;
+        if (!target->valid60)
+            return 0;
+        if (separate) {
+            FUN_00c8aa70(state, &target->position);
+            FUN_00c8ab10(state, &target->rotation);
+            pushNumber(state, target->value90);
+            pushNumber(state, target->value94);
+            pushNumber(state, target->value98);
+            results = 5;
+        } else {
+            FUN_00d91880(state, 0, 0);
+            FUN_013aacc0(state, D_14b26b3, sizeof D_14b26b3 - 1);
+            FUN_00c8aa70(state, &target->position);
+            setTable(state);
+            FUN_013aacc0(state, D_1565898, sizeof D_1565898 - 1);
+            FUN_00c8ab10(state, &target->rotation);
+            setTable(state);
+            FUN_013aacc0(state, D_156589d, sizeof D_156589d - 1);
+            pushNumber(state, target->value90);
+            setTable(state);
+            FUN_013aacc0(state, D_15658a6, sizeof D_15658a6 - 1);
+            pushNumber(state, target->value94);
+            setTable(state);
+            FUN_013aacc0(state, D_14ccd38, sizeof D_14ccd38 - 1);
+            pushNumber(state, target->value98);
+            setTable(state);
+            results = 1;
+        }
     }
-    FUN_00d91880(state, 0, 0);
-    FUN_013aacc0(state, D_14b26b3, sizeof D_14b26b3 - 1);
-    FUN_00c8aa70(state, &target->position);
-    setTable(state);
-    FUN_013aacc0(state, D_1565898, sizeof D_1565898 - 1);
-    FUN_00c8ab10(state, &target->rotation);
-    setTable(state);
-    FUN_013aacc0(state, D_156589d, sizeof D_156589d - 1);
-    pushNumber(state, target->value90);
-    setTable(state);
-    FUN_013aacc0(state, D_15658a6, sizeof D_15658a6 - 1);
-    pushNumber(state, target->value94);
-    setTable(state);
-    FUN_013aacc0(state, D_14ccd38, sizeof D_14ccd38 - 1);
-    pushNumber(state, target->value98);
-    setTable(state);
-    return 1;
+    return results;
 }

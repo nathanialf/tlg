@@ -81,6 +81,14 @@ class Object016b9108 : public Counted00c14bc0 /* derived name */
         return ::isKindOf(type, wanted);
     }
 
+    /* the same over the walk in line (tlg_game_type.h's isKindOfInLine): the
+     * form of the units whose own passes see the walk; the wanted type is
+     * read before the object's here too (0xe75c92, FUN_00e75c20) */
+    bool isKindOfInLine(const Type00503fb0 *wanted) const /* derived name */
+    {
+        return ::isKindOfInLine(type, wanted);
+    }
+
     Name name; /* +0xc: assigned from the constructor's argument */
     /* +0x10: zero in the constructor; the name FUN_00d47a90 gives its made
      * object when the first holds a '#' */
@@ -115,6 +123,26 @@ class Object016b9108 : public Counted00c14bc0 /* derived name */
  * after its loop (0x858390: `test r14, r14` at 0x8583ff; 0x6423c0: `mov
  * rbx, r12` before each compare), where isKindOf's bool is threaded away. */
 Object016b9108 *kindOf(Object016b9108 *object, const Type00503fb0 *type); /* derived name */
+
+/* kindOf's walk with its body in line: the form of the units whose own
+ * passes see the walk. Where several results meet in one test of the found
+ * object, the unit's jump threading sends each own-type match past that
+ * test and each walk's hit through it (0x8eba90: `je 0x8ebcf4` against `je
+ * 0x8ebcef`); with kindOf, inlined only by the link, each return has a join
+ * of its own and the found object is tested again (round 1657E). */
+inline Object016b9108 *kindOfInLine(Object016b9108 *object,
+                                    const Type00503fb0 *type) /* derived name */
+{
+    const Type00503fb0 *t = object->type;
+    if (t == type)
+        return object;
+    do {
+        t = t->parent;
+        if (t == type)
+            return object;
+    } while (t);
+    return 0;
+}
 
 /* whether the object is of the type: the object's own type is compared in
  * line and only its parents are walked by the call the link inlines
