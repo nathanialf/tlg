@@ -13034,3 +13034,11 @@ FUN_00e7f030 src/game/unknown/leaf_00e7f030.cpp _ZN11LuaBindings10VectorMin3EP9l
 FUN_00e7f100 src/game/unknown/leaf_00e7f100.cpp _ZN11LuaBindings10VectorMax3EP9lua_State
 FUN_011b0490 src/game/unknown/leaf_011b0490.cpp
 FUN_00fe1a70 src/game/unknown/leaf_00fe1a70.cpp
+FUN_01166900 src/game/unknown/leaf_01166900.cpp
+FUN_0108d650 src/game/unknown/leaf_0108d650.cpp
+FUN_010f2450 src/game/unknown/leaf_010f2450.cpp
+FUN_01100240 src/game/unknown/leaf_01100240.cpp
+FUN_0113e080 src/game/unknown/leaf_0113e080.cpp
+FUN_011914d0 src/game/unknown/leaf_011914d0.cpp
+FUN_011b1710 src/game/unknown/leaf_011b1710.cpp
+FUN_011ca600 src/game/unknown/leaf_011ca600.cpp
