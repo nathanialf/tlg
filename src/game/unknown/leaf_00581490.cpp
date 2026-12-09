@@ -124,6 +124,15 @@ int FUN_00581490(DeviceOwner583950 *self, Node583950 *node) /* derived name */
 // NONMATCHING: 261/263 in a probe with leaf_0139e0d0.cpp, 999 bytes for 999: before the loop
 // over the nine arrays the base spills the record (`mov [rbp-0x48], r13`) ahead of the name
 // table's `lea r15`; the build puts the lea first. Scheduling only, two compiles.
+// Round 1657E (machine dumps of the two-unit module, no source compile): the block is four
+// instructions and the allocation is the base's. Before the post-RA list scheduler the order
+// is `lea rax, [r13+0x20]`, the two spill stores, `lea r15`; the scheduler lifts the lea
+// (height 1: r15 is live into the loop) above both leaf stores (height 0). The base has the
+// record's store above that lea, which no order of the same four nodes gives under
+// latency_sort (height, nodes solely blocked, node number): the same answer for every
+// pre-scheduling order, so this is not a source-order question. Held with the post-RA
+// tie class (tools/patches/proposed/llvm-3.7.1-lockinc-01): a leaf spill store taken above a
+// live-out lea is a case that patch's two tests do not cover; it belongs in that decision.
 int FUN_005817c0(DeviceOwner583950 *self, Node583950 *node) /* derived name */
 {
     unsigned found;

@@ -282,6 +282,15 @@ struct Object00ebeda0; /* derived name */
 // base's goes to it (0xebef64 to 0xebef7b): here JumpThreading knows the new entry is not null on that edge (LVI's
 // InstructionDereferencesPointer in the call's block, LazyValueInfo.cpp:610 of 3.7.1), in the base it does not
 // (3 compiles, round 1105D)
+// Round 1657E (the unit's and the link's IR read, no source compile): the edge is threaded by the
+// UNIT's second jump threading, after GVN made the reload of entry48 a phi (made on the bound edge,
+// the reload after discard(), the first load when the entry was there). The base threads the third
+// (`jne 0xebef82` at 0xebeeb2: the entry that was there goes past the test) and not the first, so
+// at every jump threading after that phi existed no block between the allocation and the store
+// held a store through the new entry: the constructor's stores were not yet in line at the unit
+// stage. Not tried: the constructor out of line at the unit stage (another unit's, inlined by the
+// link); the link's own jump threading would then have to leave the edge, which the same rule
+// says it does not, so the form is not predicted to work as it stands. Unfinished.
 const char *FUN_00ebeda0(Object00ebeda0 *self, const char *name, int index) /* derived name */
 {
     Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);

@@ -508,8 +508,6 @@ void FUN_008db510(Object016b02e0 *object); /* derived name */
  * holds and, when it is set, hands the object at +0x8 to FUN_008db510 (as
  * the script "ResetCheckList" does its own, leaf_008d5e20.cpp); returns 0 (no
  * results). The C function's own name is unknown. */
-// NONMATCHING: instruction order: on the boolean's path the base reads the pointer at 0x581f740
-// after `setne al; movzx ecx, al` (0x8e6430), this build before `setne` (list-ilp); the rest equal
 int FUN_008e63a0(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -525,10 +523,9 @@ int FUN_008e63a0(lua_State *state) /* derived name */
         if (type == 1)
             gameover = value->value.boolean != 0;
     }
-    Object016b0448 *object = D_581f740;
-    object->flagGameover = gameover;
+    D_581f740->flagGameover = gameover;
     if (gameover)
-        FUN_008db510(object->unknown8);
+        FUN_008db510(D_581f740->unknown8);
     return 0;
 }
 
@@ -867,7 +864,11 @@ int FUN_008e81d0(lua_State *state) /* derived name */
 // && and || zero-extended in its own block, where an if chain over a bool or an int local keeps a byte or
 // an int phi). Left: after the growth the base copies the name's index (`mov ecx, r15d`, 0x8e8555)
 // before the slot's (`mov esi, ebx`), the build the other way. The growth through appendOwned is the
-// base's (round 1285C).
+// base's (round 1285C). Round 1656E (IR read, no compile): in the last block the IR has the slot's
+// widening (appendOwned's `&data[index]`) before the name's (the copy constructor's count), and the
+// build follows it; the base has the name's first, at the head of the block: the place CodeGenPrepare's
+// SinkCast puts a widening defined in an EARLIER block. Lead: a widening of the name's index that
+// dominates the growth (none in this source: the name is a phi of the assignment's two paths).
 int FUN_008e8310(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

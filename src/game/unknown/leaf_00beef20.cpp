@@ -35,6 +35,10 @@ struct Bone00beef20 {   /* derived name */
 // translation and the scale assigned whole from a four-float Float4, every lane computed before its
 // stores, cookbook 36947's constructor order). Left: the latch's pointer steps, the base out (rdi),
 // first (rcx), second (rdx), rest (r8); here second, first, rest, out
+// Round 1656E (IR and machine dumps, no compile): the latch's IR has the four steps in the base's
+// order (out, first, second, rest); loop strength reduction rewrites all four (out biased by 48) and
+// its new steps are already second, first, rest, out at instruction selection: the order is LSR's
+// (the order its fixups are rewritten in), not a scheduler's.
 void FUN_00beef20(Bone00beef20 *out, int count, const Key00beef20 *first, const Key00beef20 *second,
                   const Key00beef20 *rest, float weight) /* derived name */
 {

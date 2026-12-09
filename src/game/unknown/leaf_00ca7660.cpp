@@ -75,6 +75,17 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
 // the first list's tail and the second list's head one memset (the base: three dwords, then the head
 // and the block as one 32-byte store, the count and capacity as a qword); the game's pointer read once
 // into rbx for both calls as in the base (0xca7610; single-unit now 296 bytes)
+// Round 1656E (two minis, the IR read; source unchanged): here the unit's MemCpyOpt joins each list's
+// three trailing ints with the next list's head into one memset (52 bytes from +0x14c) and the first
+// list's head, block, count and capacity into one of 40; the base has head and block as one 32-byte
+// store and the count and capacity as a qword after the thread heap's address is formed, and every
+// group of three ints (+0x110, +0x14c, +0x184) as three dword stores. Reading (a hypothesis, one
+// source: DAGCombiner's MergeConsecutiveStores starts only from a store whose chain is not used by
+// exactly one store): in the base each group of three is followed in the chain by ONE store, so the
+// zeroing after it reached selection as a single 32-byte store, not a 40-byte memset (two stores on
+// one chain), and something that reads memory stood between the lists' ints and the next head when
+// MemCpyOpt ran (a call at the unit's stage: a member constructor that is not inline there).
+// Excluded by bytes: `found` declared before the game's pointer (the tail is still dword + qword).
 Object00ca7660::Object00ca7660()
 {
     Object05938c40 *game = D_5938c40;

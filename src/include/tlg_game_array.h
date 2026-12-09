@@ -736,7 +736,10 @@ template <class T> unsigned Array05943280<T>::add(const T &value)
     unsigned index = count++;
     if (count > capacity)
         grow(count);
-    new (&data[index]) T(value);
+    if (__has_trivial_copy(T))
+        data[index] = value;
+    else
+        new (&data[index]) T(value);
     return index;
 }
 

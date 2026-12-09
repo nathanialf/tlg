@@ -26,6 +26,12 @@ struct Graph008239d0 : Object016b9108 { /* derived name */
     Object016b9108 *unknown38; /* +0x38 */
     u8 unknown40[0x230];
     Array00351760 edges270; /* +0x270 */
+
+    /* how many edges the graph holds */
+    unsigned edgeCount() const /* derived name */
+    {
+        return edges270.size();
+    }
 };
 
 #endif

@@ -118,6 +118,9 @@ static inline float smoothStep(float t) /* derived name */
 // compiles): in the limit's choice the base negates the rotation (`vxorps xmm4, xmm4, [mask]`)
 // before the first lane's `vucomiss xmm5, [0x5ad0f90]`, this build after it (FUN_013fcfd0, the
 // same helper in a loop without a call, keeps the mask in a register and has the build's order)
+// Round 1657E (machine dumps): the order is the base's (negation, then compare) from selection
+// to the rewriter; the post-RA list scheduler lifts the compare, whose flags the block's branch
+// reads (the live-out edge's height). Not a source order: the post-RA tie class.
 void FUN_013fd770(Object013fcfd0 *self) /* derived name */
 {
     float blend = self->state->blend8c;

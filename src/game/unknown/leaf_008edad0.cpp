@@ -43,16 +43,46 @@ extern const char D_15aba40[18];
 extern const char D_15a2b57[18];
 extern const char D_159d2a6[17];
 
+/* kindOf's walk (tlg_game_object016b9108.h, func_00503fb0.cpp) with its body
+ * in this unit: the object when its type is `type` or derives from it, else
+ * null. FUN_008eba90 needs the walk in line before the unit's own passes run:
+ * its three cases meet in one test of the found object, and the base sends
+ * each case's own-type match past that test (`je 0x8ebcf4`) and each walk's
+ * hit through it (`je 0x8ebcef`). That is the unit's jump threading over one
+ * join holding the three returns; with the walk inlined by the link each
+ * return has a join of its own and no edge is threaded (round 1657E). */
+static inline Object016b9108 *kindOfInLine(Object016b9108 *object,
+                                           const Type00503fb0 *type) /* derived name */
+{
+    const Type00503fb0 *t = object->type;
+    if (t == type)
+        return object;
+    do {
+        t = t->parent;
+        if (t == type)
+            return object;
+    } while (t);
+    return 0;
+}
+
+/* findNamed (tlg_game_node.h) of the type D_5814678 points to, over the walk
+ * above */
+static inline Named008eba90 *findTables(const Name &name) /* derived name */
+{
+    const Type00503fb0 *type = D_5814678;
+    if (type) {
+        Named008eba90 *object = static_cast<Named008eba90 *>(D_17ac870[name.index].record18);
+        if (object && ((object->flags16 & 4) || D_16dc098))
+            return static_cast<Named008eba90 *>(kindOfInLine(object, type));
+    }
+    return 0;
+}
+
 /* derived names: pushes the two tables of the object one of three names
  * names (of the type the pointer at 0x5814678 holds, usable by this
  * thread), two empty tables when there is none; 0 for another index. The
  * names are a guarded static list, destroyed at exit by the array
  * destructor the compiler writes for it (0x8eda10) */
-// NONMATCHING: 161 of 164 instructions, the base's size, in the whole module: the base sends each
-// case's first type compare (`cmp rax, rbx; je`) straight to the tables' calls (0x8ebcf4), past the
-// found object's null test that the walk's hits go through (0x8ebcef); the build sends all to the
-// test. Round 682B: each case returning through a shared helper (the test in each) moved the
-// registers (r15 for r12) and is no closer.
 int FUN_008eba90(lua_State *state, int which) /* derived name */
 {
     static Entry008eba90 D_581f778[] = {Entry008eba90(D_15aba40), Entry008eba90(D_15a2b57),
@@ -60,13 +90,13 @@ int FUN_008eba90(lua_State *state, int which) /* derived name */
     Named008eba90 *object;
     switch (which) {
     case 0:
-        object = findNamed<Named008eba90>(D_581f778[0].name, D_5814678);
+        object = findTables(D_581f778[0].name);
         break;
     case 1:
-        object = findNamed<Named008eba90>(D_581f778[1].name, D_5814678);
+        object = findTables(D_581f778[1].name);
         break;
     case 2:
-        object = findNamed<Named008eba90>(D_581f778[2].name, D_5814678);
+        object = findTables(D_581f778[2].name);
         break;
     default:
         return 0;

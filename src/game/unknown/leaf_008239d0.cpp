@@ -11,12 +11,10 @@
  * edge and the graph's object are nodes (FUN_00c55dd0's one declaration,
  * tlg_game_object016b85e0.h); their classes are not yet written over the
  * node's. */
-// NONMATCHING: instruction order only (116 of 118): the base forms the edges' address
-// (`add r12, 0x270` at 0x823ac8) after the call of FUN_00c55dd0, the build before it.
 const char *FUN_008239d0(Graph008239d0 *graph, Counted00351760 *edge) /* derived name */
 {
     String01331840 text;
-    FUN_01331840(&text, "%s_Edge_%d", D_17ac870[graph->name.index].string0, graph->edges270.size());
+    FUN_01331840(&text, "%s_Edge_%d", D_17ac870[graph->name.index].string0, graph->edgeCount());
     FUN_00cbc2d0(D_5945a38, edge, Name(text));
     FUN_00c55dd0(static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(edge)),
                  static_cast<Object016b85e0 *>(graph->unknown38), 0);
