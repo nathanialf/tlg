@@ -39,7 +39,7 @@ Value00a18070 *FUN_00a18070(Object00a18070 *self, const int &id) /* derived name
     Value00a18070 *value = 0;
     Object016ce208 *table = self->table;
     for (unsigned i = 0; i < table->array28.size(); ++i) {
-        Record016ce208 *record = static_cast<Record016ce208 *>(table->array28.at(i).get());
+        Record016ce208 *record = table->array28.at(i);
         if (record->name.index == id) {
             value = reinterpret_cast<Value00a18070 *>(&record->states);
             break;
@@ -69,7 +69,7 @@ int FUN_00a184a0(Object00a18070 *self, const Name &value, const Name &status) /*
     int found = 0;
     Object016ce208 *table = self->table;
     for (unsigned i = 0; i < table->array28.size(); ++i) {
-        Record016ce208 *record = static_cast<Record016ce208 *>(table->array28.at(i).get());
+        Record016ce208 *record = table->array28.at(i);
         if (record->name == value && record->statuses.indexOf(status) >= 0) {
             found = 1;
             break;

@@ -47,17 +47,6 @@ struct Record016ce208 : Object016b9108 { /* derived name */
  * FUN_004cd930) and called by every user */
 extern template void Array05943280<Name>::addUnique(const Name &);
 
-/* derived name: the append of a reference to the array of records, a
- * function of its own (leaf_00a18d00.cpp), called by both adders. Its
- * element class is its own (Counted00a18d00, defined in that file): the
- * guide's FUN_00b16e40 is the same append over Ref00503fb0<Object016b9108>,
- * and the base holds the two as separate bodies (0xa18d00, 0xb16e40), so the
- * two element types differ; the adders hand it the array of records by a
- * cast */
-struct Counted00a18d00; /* derived name */
-void FUN_00a18d00(Array05943280<Ref00503fb0<Counted00a18d00>> *array,
-                  const Ref00503fb0<Counted00a18d00> &value); /* derived name */
-
 /* derived names: the class whose vtable is at 0x16ce208
  * (config/vtables.derived.base.txt, stored by FUN_00a17390 FUN_0138ae00 FUN_0138aea0), derived from
  * Object016b9108: its slots 2 to 4 are the base's. Its own fields
@@ -85,7 +74,7 @@ class Object016ce208 : public Object016b9108 /* derived name */
     {
         int found = 0;
         for (unsigned i = 0; i < array28.size(); ++i) {
-            Record016ce208 *record = static_cast<Record016ce208 *>(array28.at(i).get());
+            Record016ce208 *record = array28.at(i);
             if (record->name == name) {
                 record->statuses.addUnique(value);
                 found = 1;
@@ -94,11 +83,10 @@ class Object016ce208 : public Object016b9108 /* derived name */
         if (found)
             return;
         Record016ce208 *record = Record016ce208::makeStatus();
-        Ref00503fb0<Object016b9108> reference(record);
+        Ref00503fb0<Record016ce208> reference(record);
         record->name = name;
         record->statuses.addUnique(value);
-        FUN_00a18d00(reinterpret_cast<Array05943280<Ref00503fb0<Counted00a18d00>> *>(&array28),
-                     reinterpret_cast<const Ref00503fb0<Counted00a18d00> &>(reference));
+        array28.push(reference);
     }
 
   private:
@@ -106,9 +94,14 @@ class Object016ce208 : public Object016b9108 /* derived name */
 
   public:
     /* +0x28: an array of references with its lock (`mov dword [rbx+0x3c],
-     * 0` after the owner's index), torn down by the destructor (`lea rdi,
-     * [rbx+0x28]; call 0x134f620`); its elements are Record016ce208s */
-    Array01343a80<Ref00503fb0<Object016b9108>> array28;
+     * 0` after the owner's index), torn down by the shared destructor (`lea
+     * rdi, [rbx+0x28]; call 0x134f620`); the typed layer over the records
+     * (tlg_game_array01343a80.h): its clear() is FUN_00a18dc0
+     * (leaf_00a18dc0.cpp), its push() FUN_00a18d00 (leaf_00a18d00.cpp),
+     * both called on this array alone. Registered as
+     * "GameProgress_Breakable_Val" (the field's name and its element's
+     * type, 0x5826ea0) */
+    RefArray0134f620<Record016ce208> array28;
 };
 
 #endif

@@ -33,4 +33,11 @@ struct Entry01388db0 { /* derived name */
     Entry01388db0 *next;                      /* +0x10 */
 };
 
+/* the emptying of a table of these entries is compiled once, in its own
+ * unit (leaf_01388db0.cpp, FUN_01388db0), and called by every user: the
+ * base calls it from FUN_00a17930 (0xa17af0), FUN_00a17bb0 (0xa17ed7) and
+ * the destructor of the condor's state (FUN_01389ca0); in line it would
+ * cost under the unit stage's limit (205 to 209 against 225, measured) */
+extern template void NameTable<Entry01388db0, 32>::clear();
+
 #endif

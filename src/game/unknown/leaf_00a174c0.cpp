@@ -17,7 +17,7 @@ void Object016ce208::FUN_00a174c0(const Name &name, const Name &value)
 {
     int found = 0;
     for (unsigned i = 0; i < array28.size(); ++i) {
-        Record016ce208 *record = static_cast<Record016ce208 *>(array28.at(i).get());
+        Record016ce208 *record = array28.at(i);
         if (record->name == name) {
             record->states.addUnique(value);
             found = 1;
@@ -26,9 +26,8 @@ void Object016ce208::FUN_00a174c0(const Name &name, const Name &value)
     if (found)
         return;
     Record016ce208 *record = Record016ce208::makeState();
-    Ref00503fb0<Object016b9108> reference(record);
+    Ref00503fb0<Record016ce208> reference(record);
     record->name = name;
     record->states.addUnique(value);
-    FUN_00a18d00(reinterpret_cast<Array05943280<Ref00503fb0<Counted00a18d00>> *>(&array28),
-                 reinterpret_cast<const Ref00503fb0<Counted00a18d00> &>(reference));
+    array28.push(reference);
 }

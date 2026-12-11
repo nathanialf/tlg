@@ -101,4 +101,65 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     Lock059458a4 lock; /* +0x14 */
 };
 
+/* derived name: the typed layer over the locked array of counted
+ * references. The executable holds ONE destructor for every array of
+ * counted references (0x134f620: 683 references, 659 calls, 17 tail jumps,
+ * 7 addresses taken) while the emptying stands at 18 addresses (0xa18dc0's
+ * body) and the append at 103 (0xa18d00's body), each called only on the
+ * arrays of one class (.claude/handoff/scratch-archive/e1759/breakable.md,
+ * sections 2 and 3): the destructor is the shared array's, the emptying and
+ * the append are members of a layer that knows the referenced class and has
+ * no destructor of its own, so a holder's destructor calls the shared one.
+ * clear() and push() are Array05943280's clear() and push() over the shared
+ * element (tlg_game_array.h), not inline: their callers call them
+ * (0xa179fb, 0xa17de2, 0xa26dbb; 0xa175e1, 0xa183e6). The growth is
+ * written out in push(): the shared array's grow() is private to it; the
+ * reference is copied as the layer's own (the copy's raise out of line, as
+ * every append's, tlg_game_node.h) into the shared element's slot, one
+ * pointer either way. */
+template <class T>
+class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* derived name */
+{
+  public:
+    void clear();
+    void push(const Ref00503fb0<T> &value);
+
+    /* the referenced object at a signed index, as the class the layer
+     * knows (the shared array's at() and the reference's get()) */
+    T *at(int index) const
+    {
+        return static_cast<T *>(data[index].get());
+    }
+};
+
+template <class T> void RefArray0134f620<T>::clear()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Ref00503fb0();
+    count = 0;
+    if (capacity != 0) {
+        capacity = 0;
+        data = static_cast<Ref00503fb0<Object016b9108> *>(
+            reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+    }
+}
+
+template <class T> void RefArray0134f620<T>::push(const Ref00503fb0<T> &value)
+{
+    unsigned index = count++;
+    if (count > capacity) {
+        unsigned step = count / 2 + 1;
+        step = step < unsigned(0x400000 / sizeof(Ref00503fb0<Object016b9108>))
+                   ? step
+                   : unsigned(0x400000 / sizeof(Ref00503fb0<Object016b9108>));
+        unsigned target = count + step;
+        target = target < 0x1fffffffu ? target : 0x1fffffffu;
+        capacity = target;
+        data = static_cast<Ref00503fb0<Object016b9108> *>(
+            reallocateBlock(data, target * sizeof(Ref00503fb0<Object016b9108>),
+                            alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+    }
+    new (&data[index]) Ref00503fb0<T>(value);
+}
+
 #endif

@@ -28,10 +28,10 @@ struct Entry016ce240 {
  * as FUN_00a17930 resets them: at +0x60 an array of ints at +0x28 (its
  * block refitted to its count, tlg_game_array.h's resize); at +0x68 a table
  * of 32 buckets at +0x28 (FUN_01388db0 empties it) and the ints at +0x148
- * and +0x158 and the seven words at +0x168 cleared; at +0xa0 an array of
- * counted references at +0x28 (FUN_00a18dc0 empties it) handed to
- * FUN_00a174c0 with two names. */
-class Value00a18dc0; /* leaf_00a18dc0.cpp */
+ * and +0x158 and the seven words at +0x168 cleared; at +0xa0 the
+ * breakable's records (tlg_game_object016ce208.h: the array at +0x28
+ * emptied by FUN_00a18dc0, then FUN_00a174c0 with two names). */
+class Object016ce208; /* tlg_game_object016ce208.h */
 
 class Ints016ce240 : public Object016b9108 /* derived name */
 {
@@ -55,13 +55,6 @@ class Table016ce240 : public Object016b9108 /* derived name */
 static_assert(__builtin_offsetof(Table016ce240, unknown148) == 0x148 &&
                   __builtin_offsetof(Table016ce240, unknown168) == 0x168,
               "Table016ce240's words");
-
-class Values016ce240 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4];
-    Array05943280<Ref00503fb0<Value00a18dc0>> values; /* +0x28 */
-};
 
 /* derived names: the class whose vtable is at 0x16ce240
  * (config/vtables.derived.base.txt, stored by its creator FUN_00a17690,
@@ -92,7 +85,7 @@ class Object016ce240 : public Object016b9108 /* derived name */
      * assigned the empty name), FUN_00a17bb0, then the three objects it
      * holds reset (leaf_00a17930.cpp) */
     void FUN_00a17930(); /* derived name */
-    void FUN_00a17bb0(); /* derived name; not traced */
+    void FUN_00a17bb0(); /* derived name: leaf_00a17bb0.cpp */
 
     /* derived names: each makes one of the arrays of ints `count` zeros when
      * its count differs (the script functions "Trophy_SetupHungryEvent",
@@ -114,29 +107,49 @@ class Object016ce240 : public Object016b9108 /* derived name */
     Name Scene; /* +0x28 */
     unsigned
         playableSec; /* +0x2c: read as unsigned (0xa26cc2: `mov eax, [rbx+0x2c]; vcvtsi2ss xmm0, xmm0, rax`) */
-    u8 unknown30[0x8];
-    Array01343a80<int>
-        unknown38;           /* +0x38: registered as "tatooLevelStock"; the element not traced */
+    float playableSubSec; /* +0x30: kind 4 (a float) in the registration */
+    u8 unknown34[0x4];
+    /* +0x38: floats: FUN_00a17bb0 fills its 32 with a twentieth of the
+     * index (`vcvtsi2ss xmm1, xmm0, rcx; vmulss xmm1, xmm1, xmm0; vmovss
+     * [rdx+rax*4], xmm1` at 0xa17c77) */
+    Array01343a80<float> tatooLevelStock;
     float tatooLevel;        /* +0x50: read by FUN_008d8ea0 (`vmovss xmm0, [rax+0x50]`) */
     int soldierKillByCondor; /* +0x54: counted by FUN_0046ffe0 (`inc dword [rax+0x54]`) */
     float
         condorPainCounter; /* +0x58: compared with the trophy setting's "minimumPainCounter" (0xa26d72) */
     u8 unknown5c[0x4];
-    Ref00503fb0<Ints016ce240> unknown60;    /* +0x60: registered as "GuideProgress" */
-    Ref00503fb0<Table016ce240> CondorState; /* +0x68 */
-    Array01343a80<int> hungryEvent;         /* +0x70 */
-    Array01343a80<int> condorEatenBarrels;  /* +0x88 */
-    Ref00503fb0<Values016ce240> unknowna0;  /* +0xa0: registered as "GameProgress_Breakable" */
-    NameTable<Entry016ce240, 64> tablea8;   /* +0xa8 */
-    Name SkipNextStage;                     /* +0x2c8 */
-    Name SkipNextScene;                     /* +0x2cc */
-    u8 unknown2d0[0x4];
+    Ref00503fb0<Ints016ce240> unknown60;                /* +0x60: registered as "GuideProgress" */
+    Ref00503fb0<Table016ce240> CondorState;             /* +0x68 */
+    Array01343a80<int> hungryEvent;                     /* +0x70 */
+    Array01343a80<int> condorEatenBarrels;              /* +0x88 */
+    Ref00503fb0<Object016ce208> GameProgress_Breakable; /* +0xa0 */
+    NameTable<Entry016ce240, 64> tablea8;               /* +0xa8 */
+    Name SkipNextStage;                                 /* +0x2c8 */
+    Name SkipNextScene;                                 /* +0x2cc */
+    /* +0x2d0 to +0x30c: the fifteen registered ints FUN_00a17bb0 clears
+     * as one block of 60 bytes (`vmovups [r12+0x2ec], ymm0; vmovups
+     * [r12+0x2d0], ymm0` at 0xa17c92) */
+    int HaveTrigger;
     int HaveColorSpray; /* +0x2d4: tested by FUN_00b10d50 and FUN_00aba730 */
-    u8 unknown2d8[0x4];
+    int CondorNear;
     int BoyInCage; /* +0x2dc: the condition "IsBoy_InCage" (FUN_00644e90) compares it with 1 */
-    u8 unknown2e0[0x2c];
+    int BoyInCage_Force;
+    int BoyCannotDeath;
+    int CondorEatBarrelNum;
+    int CondorEatPotNum;
+    int CondorEatNum;
+    int CondorEatTotalNum;
+    int CondorToiletCount;
+    int TestParticle;
+    int AutoTrico;
+    int EnableGI;
+    int NightTime;                             /* +0x308 */
     int unknown30c;                            /* +0x30c: 0 from the constructor */
     Array01343a80<Name> objectStatesSerialize; /* +0x310 */
 };
+
+static_assert(__builtin_offsetof(Object016ce240, NightTime) == 0x308 &&
+                  __builtin_offsetof(Object016ce240, tatooLevel) == 0x50,
+              "Object016ce240's registered fields");
 
 #endif

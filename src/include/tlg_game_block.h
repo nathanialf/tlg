@@ -232,6 +232,13 @@ class OwnedBlock05943280
         FUN_00ebf3f0(block);
     }
 
+    /* the block, for a holder's reader (the save record's buffer at +0x40:
+     * `mov rdi, [rbx+0x40]; add rdi, 0x52000` at 0x1b3039) */
+    void *get() const /* derived name */
+    {
+        return block;
+    }
+
   private:
     void *block;
 };

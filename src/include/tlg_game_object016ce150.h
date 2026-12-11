@@ -20,11 +20,10 @@
  * FUN_01389c80 sit in the stretch of inline functions (from 0x1340000) and
  * the complete one, FUN_01389c70, is a jump to the D2; the class has no key
  * function and the unit that constructs it (leaf_00a16020.cpp) emits the
- * vtable with them.
- * NONMATCHING FUN_01389ca0 (the D2): the base calls the table's clear
- * (FUN_01388db0) out of line when the table holds entries; here the unit's
- * inliner takes clear's body into the destructor (992 bytes against 585),
- * the class of round 664E's draft 0x293bf0. */
+ * vtable with them. The D2, FUN_01389ca0, calls the table's clear
+ * (FUN_01388db0) out of line when the table holds entries: the clear is
+ * compiled once (tlg_game_entry01388db0.h's explicit instantiation
+ * declaration). */
 class Object016ce150 : public Object016b9108 /* derived name */
 {
   public:

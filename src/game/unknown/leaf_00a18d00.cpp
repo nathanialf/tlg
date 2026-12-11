@@ -1,16 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object016ce208.h"
 
-/* derived names: an object counted by the references an array holds (the
- * count at +0x8, tlg_game_node.h's Ref00503fb0); FUN_00a18d00 appends a
- * reference to the array (tlg_game_array.h's push; the growth is the
- * header's); the body is FUN_001b59d0's byte for byte. Called from 2 sites in 2 functions (FUN_00a174c0, FUN_00a181f0). */
-struct Counted00a18d00 : Counted00c14bc0 { /* derived name */
-};
-
-void FUN_00a18d00(Array05943280<Ref00503fb0<Counted00a18d00>> *array,
-                  const Ref00503fb0<Counted00a18d00> &value) /* derived name */
-{
-    array->push(value);
-}
+/* FUN_00a18d00 appends a reference to a record to the breakable's array:
+ * the typed layer's push() (tlg_game_array01343a80.h) over the records, out
+ * of line: called from 2 sites in 2 functions (0xa175e1 in FUN_00a174c0,
+ * 0xa183e6 in FUN_00a181f0); the body is FUN_001b59d0's byte for byte. */
+template void RefArray0134f620<Record016ce208>::push(const Ref00503fb0<Record016ce208> &);
