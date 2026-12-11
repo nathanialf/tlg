@@ -13,10 +13,6 @@ void *FUN_001b01e0(void *block, size_t size); /* derived name: user_malloc.cpp's
  * space its usable size belongs to (user_malloc.cpp: at most 0x480000 bytes
  * the small space, at or above D_57c9100) when it lies in the other one;
  * the block as it was when it is already there or the move fails. */
-// NONMATCHING: the result's register only (87 bytes against 89): the base gives the moved block's
-// select its own register (`lea rax, [rax+0x10]; cmove rax, rbx; jmp`) and copies the block for the
-// path that keeps it (`mov rax, rbx`); the build selects into the block's register (`cmovne rbx,
-// rax`) and copies once at the end
 void *FUN_00ca26c0(Owner05943280 *, void *block) /* derived name */
 {
     if (!block)
@@ -26,5 +22,7 @@ void *FUN_00ca26c0(Owner05943280 *, void *block) /* derived name */
     if ((used <= 0x480000) == (header >= D_57c9100))
         return block;
     BlockHeader05943280 *moved = static_cast<BlockHeader05943280 *>(FUN_001b01e0(header, used));
-    return moved ? moved + 1 : block;
+    if (!moved)
+        return block;
+    return moved + 1;
 }

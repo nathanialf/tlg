@@ -32,7 +32,13 @@ static inline u32 hashOf(const char *text, u32 length)
  * 32-bit FNV-1a hash of the number, the game's name at +0x160, its int at
  * +0x15c and the object's address written out. FUN_00cb8ac0 makes one on
  * its frame (0xcb8ae4) and reads it as a name. */
-// NONMATCHING: 95/96, 4 compiles: all equal but the result's address returned (`mov rax, r14` before the epilogue, which the base does not have: not a returned Name by its bytes). Taken as storage (`void (Name *, ...)` or a constructor, both measured) the name's address is spilled and the stack guard's address kept in r14 instead (frame 0x2028): the base keeps the name's address in r14 and loads the guard's address twice.
+// NONMATCHING: 95/96 single-unit: all equal but the result's address returned (`mov rax, r14` before the epilogue, which
+// the base does not have). Round 1713E (one diagnostic: the unit's linked IR with `sret` taken off the result and its
+// `noalias` kept, through the code generator alone: every instruction the base's): the base's function is a Name
+// returned by value whose `sret` the link replaced by `noalias` (ArgumentPromotion.cpp:248-261 of 3.7.1), which it
+// does only for a function with local linkage whose every use is a direct call (:209, :232): a `static` function of
+// the unit of its one caller, FUN_00cb8ac0 (0xcb8af5; 648 bytes, unwritten). Written `static` here alone it is
+// discarded (no caller). `void (Name *, ...)` and a constructor (no `noalias`) spill the name's address (frame 0x2028).
 Name FUN_00cbabf0(const Object016b9108 *object, int number) /* derived name */
 {
     String01331840 text;

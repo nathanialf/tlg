@@ -34,6 +34,8 @@ class Object016c2ed8 /* derived name */
     Float4 axis;          /* +0x30: the rotation's y axis */
 };
 
+// NONMATCHING: module only: equal single-unit (round 1711E); in the module the link inlines its
+// callees (262 bytes against 202, land1712): the never-inline class (class K).
 void FUN_0128cf70(Object016c2ed8 *self, const JointFrame &source, const Target0128cf70 *target,
                   int kind) /* derived name */
 {

@@ -22,9 +22,10 @@ class Object00d417d0 /* derived name */
     Array05943280<u32> values; /* +0x28 */
 };
 
-// NONMATCHING: two registers in the growth (single file and a mini with func_00503fb0.cpp alike, round 1284D): the base
-// keeps the byte count in r9d (`lea r9d, [r14*4]`) and the owner's vtable in rax, where the
-// build has them the other way round, as FUN_00cfa640 (equal) has in the base.
+// NONMATCHING: 51/57 at 196 bytes for 197, one register (round 1713E, the 3.7.1 line; the earlier r9d/rax exchange is
+// gone): in the growth's arm with no old block the base loads the allocator's vtable into r8 (`mov r8, [rdi]; call
+// [r8+0x20]`, 0xd41860) with rax free, the build into rax; the arm with a block has rax in both. The growth is
+// tlg_game_array.h's (FUN_00cfa640, equal, has rax there in the base): the allocator's choice, no source form found.
 int FUN_00d417d0(Object00d417d0 *self) /* derived name */
 {
     if (self->flags16 & 2)

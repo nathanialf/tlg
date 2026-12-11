@@ -9,11 +9,6 @@
  * past the end), a later span gives that child alone. Only the start: the
  * child after it (past the end the first when the span is not empty, else
  * the child itself). Only the span: that child. */
-// NONMATCHING: 81/93, the start-only tail: the base reads the node's span unconditionally
-// (`xor ebx, ebx; ...; jb; mov ebx, esi`) and then `cmp eax, r8d; cmovl ebx, eax` for the
-// next child; this form branches over the span's loads. The span-first select (`next = begin
-// < end ? 0 : started; if (started + 1 < count) next = started + 1;`) gives the select but
-// moves the first loop's `mov esi, -1` out of the loop (3 compiles, round 1229S)
 void FUN_00bde500(Node585ec0 *node, const void *value, int *first, int *second)
 {
     *first = -1;
@@ -52,10 +47,9 @@ void FUN_00bde500(Node585ec0 *node, const void *value, int *first, int *second)
             *second = started + 1 < count ? started + 1 : 0;
         }
     } else if (started >= 0) {
-        int next = started + 1;
-        if (next >= count)
-            next = node->begin < node->end ? 0 : started;
-        *first = next;
+        const int next = started + 1;
+        const int wrap = node->begin < node->end ? 0 : started;
+        *first = next < count ? next : wrap;
         *second = -1;
     } else if (during >= 0) {
         *first = during;

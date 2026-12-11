@@ -9,11 +9,15 @@
  * the height a's y plus u times the rise to c and v times the rise to b is
  * stored and the answer is true. Also called by FUN_00906d00 and
  * FUN_00912740. */
-// NONMATCHING: the products' operands: the build multiplies (c - a) by (b - a) (`vmulss
-// xmm1, xmm5, xmm10`, the difference to c first, whichever order the source gives, as
-// Reassociate ranks them by argument) where the base has (b - a) first (`vmulss xmm1,
-// xmm5, xmm9`), so b - a is not computed in place in bx's register; the returns, the
-// order of the differences and the arithmetic are the base's
+// NONMATCHING: the products' operands: the build multiplies (c - a) by (b - a) (`vmulss xmm1, xmm5, xmm10`) where the
+// base has (b - a) first (`vmulss xmm1, xmm5, xmm9`, 0xb25474), so b - a is not computed in place. Round 1713E (one
+// diagnostic, the unit's IR after Reassociate): with eleven float parameters Reassociate ranks a difference by its
+// parameter's position, so (c - a) always comes first; with the three corners taken by reference (`const Vector &a,
+// &b, &c`) and the differences in the order c - a, b - a, p - a, the loads' ranks give the base's operands (`fmul (b.x
+// - a.x), (c.x - a.x)`; z squared plus x squared). So the base's function took references at the unit stage and the
+// link's ArgumentPromotion (local linkage only, ArgumentPromotion.cpp:209 of 3.7.1) made them floats: a `static`
+// function (its three call sites: 0x90711e in FUN_00906d00, 0x91743b in FUN_00912740, 0xb26c9f in
+// Table016b5608::nearestPointOnFace); alone in a unit, with no caller, a static function is discarded.
 bool FUN_00b25440(float *height, float x, float z, float ax, float ay, float az, float bx, float by,
                   float bz, float cx, float cy, float cz) /* derived name */
 {

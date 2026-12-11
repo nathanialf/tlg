@@ -40,13 +40,11 @@ static inline const Name &subtypeOf(const Soldier00ac5eb0 *soldier)
     if (soldier->subtype.index != 0)
         return soldier->subtype;
     const GameObjectExt *record = FUN_002a45c0(soldier->entity, &D_57d5304, 1);
-    return record ? record->name58 : D_57d4f60;
+    if (!record)
+        return D_57d4f60;
+    return record->name58;
 }
 
-// NONMATCHING: the second subtype's select: the build keeps the fallback's
-// address in r14 and moves the record's name into it (`cmovne r14, rax; mov
-// edi, [r14]`), the base the other way (`cmove rax, r14; mov edi, [rax]`),
-// one byte shorter; everything before it equal
 void FUN_00ac5eb0(Mode00ac5eb0 *self, const Mode00ac5eb0 *next) /* derived name */
 {
     if (!next || next->unknown10 == 13)

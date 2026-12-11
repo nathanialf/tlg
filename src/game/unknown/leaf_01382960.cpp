@@ -27,7 +27,13 @@ static inline float absolute(float x) /* derived name */
 static const float TRIANGLE_EPSILON = 1e-4f; /* derived name */
 
 /* derived name: the triangle of three corners */
-// NONMATCHING: 127/149; equal through the normal; the first determinant's z product comes out `e1.z * az` and is added last (the base `az * e1.z`, added first: Reassociate's ranks), then the second edge's cross product and the rows' register assignment follow from it
+// NONMATCHING: 130/149, 706 bytes for 709 (round 1713E, 3 compiles): both determinants are the base's now (the
+// products' operand order and the sums' grouping: Reassociate's ranks, the IR fast-math): the second cross product is
+// worked out BEFORE the first determinant (its e1 lanes loaded z, y, x ahead of the dot product, so `az * e1.z` and
+// the z product added first, 0x1382adc; MachineSink puts it back behind the test, 0x1382afe), and the second
+// determinant is unconditional (`valid = |det1| > e && |det2| > e`: x + z then y, 0x1382b46). Left: allocation in the
+// second determinant's block: the base spills the cross product's y to the stack (`vmovss [rsp-0x2c], xmm4`,
+// 0x1382b35, multiplied from memory at 0x1382b83) and keeps its x in xmm15; the build copies both (xmm10, xmm15).
 void FUN_01382960(Triangle01382960 *triangle, const Float4A &corner0, const Float4A &corner1,
                   const Float4A &corner2)
 {
@@ -60,16 +66,12 @@ void FUN_01382960(Triangle01382960 *triangle, const Float4A &corner0, const Floa
     const float ax = ny * e2.z - nz * e2.y;
     const float ay = nz * e2.x - nx * e2.z;
     const float az = nx * e2.y - ny * e2.x;
+    const float bx = ny * e1.z - nz * e1.y;
+    const float by = nz * e1.x - nx * e1.z;
+    const float bz = nx * e1.y - ny * e1.x;
     const float det1 = e1.x * ax + e1.y * ay + e1.z * az;
-    bool valid = false;
-    float bx, by, bz, det2;
-    if (absolute(det1) > TRIANGLE_EPSILON) {
-        bx = ny * e1.z - nz * e1.y;
-        by = nz * e1.x - nx * e1.z;
-        bz = nx * e1.y - ny * e1.x;
-        det2 = e2.x * bx + e2.y * by + e2.z * bz;
-        valid = absolute(det2) > TRIANGLE_EPSILON;
-    }
+    const float det2 = e2.x * bx + e2.y * by + e2.z * bz;
+    const bool valid = absolute(det1) > TRIANGLE_EPSILON && absolute(det2) > TRIANGLE_EPSILON;
     triangle->valid = valid;
     if (valid) {
         const float inverse1 = 1.0f / det1;

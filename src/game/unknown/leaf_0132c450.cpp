@@ -3,9 +3,9 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
-/* derived names: six entries of the table of function pointers at 0x16c5590
- * (entries 44, 56, 100, 102, 108, 112 and 148; 58 is FUN_0132c500 and 110
- * FUN_0132c680): each writes one value of a shader's user data, selected by
+/* derived names: entries of the table of function pointers at 0x16c5590
+ * (entries 44, 56, 58, 100, 102, 108, 112 and 148; 110 is FUN_0132c680):
+ * each writes one value of a shader's user data, selected by
  * the 4-byte slot entry its second argument indexes in the record's array at
  * +0x0 (the register at its byte +0x2). The entries that write a packet put
  * it into the graphics command buffer at +0x0 of their first argument: a
@@ -208,4 +208,11 @@ void FUN_0132c800(Object0132c450 *self, u32 index, Record0132c450 *record) /* de
     FUN_0132b6d0(&self->blockE3e8, 1);
     *target = self->blockE3e8.current;
     self->unknownE55f = true;
+}
+
+/* entry 58: the two words at +0xe560 and +0xe562 multiplied, times four, stored in the record's array */
+void FUN_0132c500(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+{
+    u32 *target = &record->userData[record->slots[index].startRegister - 16u];
+    *target = self->unknownE560 * self->unknownE562 * 4;
 }
