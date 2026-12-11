@@ -66,9 +66,12 @@ class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Text
     u8 unknown64[0x4];
     Level00d6eeb0 *levels; /* +0x68 */
     u8 flags;              /* +0x70: bits 1 and 2 set by the makers */
-    u8 unknown71[0x13];
-    unsigned width;  /* +0x84: the image's own, for one without levels (FUN_00e981c0) */
-    unsigned height; /* +0x88 */
+    u8 unknown71[0x7];
+    const char *fileData; /* +0x78: the bytes of the GNF file it was loaded from (FUN_00d6ef10) */
+    u32 fileSize;         /* +0x80 */
+    unsigned width;       /* +0x84: the image's own, for one without levels (FUN_00e981c0) */
+    unsigned height;      /* +0x88 */
+    unsigned depth;       /* +0x8c: the file's (FUN_00d6ef10) */
 
     /* the width and the height in pixels: the first level's, else the
      * image's own (FUN_00e981c0 selects the address, then loads:

@@ -4,7 +4,8 @@
  * (0x1a68db: `mov dword [rbp - 0x40], eax; lea rdi, [rbp - 0x40]; call
  * 0x12fd300`), and the kind is compared as a 32-bit value after a one-byte
  * load (0x12fd303: `movzx ecx, byte [rdi]; cmp ecx, 0x3c`): a bit-field of the
- * word, not a byte of its own. The upper 24 bits are not traced. */
+ * word, not a byte of its own. The fields above
+ * the kind are FUN_00d6ef10's, which builds the word from a texture's registers. */
 #ifndef TLG_GAME_FORMAT012FD300_H
 #define TLG_GAME_FORMAT012FD300_H
 
@@ -14,8 +15,14 @@ struct Format012fd300 /* derived name */
 {
     union {
         struct {
-            u32 kind : 8; /* derived name */
-            u32 unknown8 : 24;
+            u32 kind : 8;        /* derived name */
+            u32 channelType : 4; /* derived name: bits 26 to 29 of a texture's second register */
+            u32 channelX : 3;    /* derived names: the four channels, three bits each of a
+                                  * texture's fourth register (FUN_00d6ef10) */
+            u32 channelY : 3;
+            u32 channelZ : 3;
+            u32 channelW : 3;
+            u32 unknown24 : 8;
         };
 
         u32 asInt; /* derived name: the whole word, as FUN_012fd1f0 builds it */

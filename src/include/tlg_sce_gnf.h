@@ -16,8 +16,18 @@ struct GnfTexture /* derived name */
 /* The container: an 8-byte header, then the texture descriptors. */
 struct GnfContents /* derived name */
 {
-    u8 unknown0[8];
+    u8 unknown0;
+    u8 textureCount; /* derived name: +0x1 (FUN_00d6ef10: none, nothing is loaded) */
+    u8 unknown2[6];
     GnfTexture textures[1]; /* derived name: as many as the header counts */
+};
+
+/* The file: the magic "GNF ", the contents' size, the contents. */
+struct GnfFile /* derived name */
+{
+    u32 magic;            /* derived name: 0x20464e47 */
+    u32 contentsSize;     /* derived name; not read by the game's loader */
+    GnfContents contents; /* derived name */
 };
 
 /* A size and an alignment, returned together in one register. */

@@ -23,7 +23,6 @@ class Object016be3a8 : public Object00d6eeb0 /* derived name */
      * marked (bit 0 of +0x20) */
     void FUN_00e981c0(); /* derived name */
 
-    u8 unknown8c[0x4];
     Array05943280<Ref00503fb0<Object00d6eeb0>> layers; /* +0x90 */
 };
 

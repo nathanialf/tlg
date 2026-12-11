@@ -50,55 +50,53 @@ extern const char D_15ab9d6[20];
  * always in state 21 and in 20 when the table at 0x58325d0 holds a value
  * that is not zero for its first static name in the scope of the second
  * (as FUN_00b108e0 asks it) */
-// NONMATCHING: 668 bytes for 653 single-unit (round 1347C, 2 compiles; a switch and the if chain give
-// the same): equal in the tests, the strstr calls and the value lookup; left the answer's form: the base
-// sends every no to one `xor eax, eax` block (0xb104f1) and sets yes with `mov al, 1` beside its branch
-// (0xb1034f, 0xb104ed `mov al, 1; jb`), this build makes the answer in place (setne, setb, `xor eax,
-// eax` ahead of each float compare), and tests state 5 after 15 and 19 where the base tests it first.
-// Round 1352C, 1 compile: every test as its own early return (the strstr pair and the six float
-// bounds each `return false;`, then `return true;`) gives 683 bytes, the same `xor eax, eax` ahead of
-// the tests: the returns' spelling is not the axis. Next: the IR of the false block (what keeps the
-// base's one `xor eax, eax` block a block: a predecessor that also reaches the return with 1)
+// NONMATCHING: 661 bytes for 653 single-unit, 92/145 (round 1703E, 1 compile; was 668, 72/151): every
+// no falls out of the tests to ONE last `return false;` and each yes is a `return true;` inside: the
+// base's one `xor eax, eax` block (0xb104f1) is this build's now, every failure jumps to it, and the
+// tests are in the base's order (state 5 first). Left: the yes. The base makes the 1 at each yes site
+// in al (`mov al, 1; jmp` in a block of its own at 0xb1034f that state 15 and the first strstr reach,
+// again after the second strstr, `mov al, 1` before state 21's compare, `mov al, 1; jb` at 0xb104ed);
+// here the 1 is made once before state 15's compare in bl and held across the strstr calls (the 1s
+// are inputs of one phi and MachineCSE joins them into the first, FUN_00deb490's residue), so the
+// guard's address moves to r15. Rounds 1347C and 1352C (3 compiles): a switch, the if chain and every
+// test as its own early return gave 668 and 683 bytes with `xor eax, eax` ahead of each compare.
 bool FUN_00b10280() /* derived name */
 {
     const Object058325c8 *object = D_58325c8;
-    if (object->unknown20a0 == 0 || (object->unknown20a4 & ~0xc7) != 0 || D_58325e8 ||
-        D_58325c0->unknown54c != 0)
-        return false;
-    if (object->unknown1050 != 0) {
-        const int state = D_58325d8->unknown67c;
-        if (state == 5)
-            return false;
-        if (state == 15)
-            return true;
-        if (state == 19) {
-            const char *name = D_58325c0->name20c.string();
-            if (strstr(name, D_15ab9c5) || strstr(name, D_15ab9cd))
+    if (object->unknown20a0 != 0 && (object->unknown20a4 & ~0xc7) == 0 && !D_58325e8 &&
+        D_58325c0->unknown54c == 0) {
+        if (object->unknown1050 != 0) {
+            const int state = D_58325d8->unknown67c;
+            if (state != 5) {
+                if (state == 15)
+                    return true;
+                if (state == 19) {
+                    const char *name = D_58325c0->name20c.string();
+                    if (strstr(name, D_15ab9c5) || strstr(name, D_15ab9cd))
+                        return true;
+                } else if (!D_58325e0->unknown1e00) {
+                    if (object->unknown20f8 > -0.1f && object->unknown20f8 < 1.0f &&
+                        object->unknown2100 > -0.1f && object->unknown2100 < 1.0f &&
+                        object->unknown2104 > -45.0f && object->unknown2104 < 45.0f)
+                        return true;
+                }
+            }
+        } else if (object->unknown2520 != 0) {
+            switch (D_58325d8->unknown67c) {
+            case 21:
                 return true;
-            return false;
+            case 20: {
+                const Values0052c500 *values = D_58325d0;
+                static Name D_58325f8(D_15ab9d6, false);
+                static Name D_5832608(D_15ab9ea, false);
+                int found, value;
+                FUN_0052c500(values, D_58325f8, D_5832608.index, &found, &value);
+                return found && value;
+            }
+            }
         }
-        if (D_58325e0->unknown1e00)
-            return false;
-        return object->unknown20f8 > -0.1f && object->unknown20f8 < 1.0f &&
-               object->unknown2100 > -0.1f && object->unknown2100 < 1.0f &&
-               object->unknown2104 > -45.0f && object->unknown2104 < 45.0f;
     }
-    if (object->unknown2520 == 0)
-        return false;
-    switch (D_58325d8->unknown67c) {
-    case 21:
-        return true;
-    case 20: {
-        const Values0052c500 *values = D_58325d0;
-        static Name D_58325f8(D_15ab9d6, false);
-        static Name D_5832608(D_15ab9ea, false);
-        int found, value;
-        FUN_0052c500(values, D_58325f8, D_5832608.index, &found, &value);
-        return found && value;
-    }
-    default:
-        return false;
-    }
+    return false;
 }
 
 /* derived names: a condition FUN_00b10ec0 registers: with the word at
