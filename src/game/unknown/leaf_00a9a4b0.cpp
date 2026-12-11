@@ -19,13 +19,13 @@ extern Slots00d0c810 *D_5829dc8; /* derived name: the slots the script names */
  * already, the list of Names its first argument holds (read with 2 in the
  * reader's word at +0x14) set slot by slot, each at its own index, flags 0
  * and value 0; returns 1 */
-// NONMATCHING: 5/110 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp (round
-// 1737E), 397 bytes against 396. The names are the array with the int at +0x14 (`mov dword [rbp-0x5c],
-// 0` at 0xa9a50c). Left: the reader's index and mode as one 8-byte load split in two (`mov rcx,
-// [rbp-0x40]; mov r8, rcx; shr r8, 0x20`; func_00368780.cpp's note: a nested struct returned by value
-// gives the load but moves four rows; lead: GVN's load widening over a constructor inlined at the
-// link); the base holds the array's block and count in r14 and r12 across the sets (the array not
-// captured) and counts ebx up to the count with `inc; cmp; jne`.
+// NONMATCHING: 4/111 in a mini with argumentreader00c8c290.cpp, func_00503fb0.cpp, leaf_0139e0d0.cpp
+// and leaf_00ebf3f0.cpp (round 1739E), 397 bytes against 396. The names are the array with the int
+// at +0x14 (`mov dword [rbp-0x5c], 0` at 0xa9a50c). The reader's index and mode reach the call as one
+// 8-byte load split in two, as the base's (the four-argument constructor a call in this unit, inlined
+// by the link). Left: the base holds the array's block and count in r14 and r12 across the sets (the
+// array not captured) and counts ebx up to the count with `inc; cmp; jne`; its frame is 8 bytes
+// larger with r13 saved.
 int FUN_00a9a4b0(lua_State *state) /* derived name */
 {
     if (D_5829dc8->size() == 0) {

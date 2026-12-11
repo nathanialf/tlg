@@ -16,14 +16,15 @@ extern Type00503fb0 *D_5946cf8; /* derived name: the shape's type */
  * with 2 in the reader's word at +0x14) given to the object its first
  * argument names when that is of D_5946cf8's type (FUN_00cfa640); no
  * results. derived name */
-// NONMATCHING: 35/94, 352 bytes as the base, in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp and
-// leaf_00ebf3f0.cpp (round 1737E). The frame is the base's (reader -0x38, second -0x58, object -0x60,
-// list -0x80): the list is the array with the int at +0x14 (`mov dword [rbp-0x6c], 0` at 0xe7c92d), an
-// address-taken local for the strong protector, placed after the object declared before it. Left: the
-// second reader's index and mode as one 8-byte load split in two (func_00368780.cpp's note: a nested
-// struct returned by value gives 91/94 here but moves four rows; lead: GVN's load widening over a
-// constructor inlined at the link), and the store at +0x14 after the reader's first two stores (the
-// scheduler after allocation).
+// NONMATCHING: module check: 91/94, 352 bytes as the base, in a mini with argumentreader00c8c290.cpp,
+// func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp (round 1739E; the same with
+// leaf_00c8c290.cpp and leaf_00cfa640.cpp added: both stay calls). The frame is the base's (reader
+// -0x38, second -0x58, object -0x60, list -0x80): the list is the array with the int at +0x14, an
+// address-taken local for the strong protector. The second reader's index and mode reach the call as
+// one 8-byte load split in two, as the base's: its four-argument constructor is a call in this unit
+// and inlined by the link (GVN widens the two adjacent int loads; the element is the constant 0).
+// The one difference left: `mov dword [rbp-0x6c], 0` (0xe7c92d) stands after the second reader's first
+// two stores here; the order at selection is the base's and the scheduler after allocation moves it.
 int FUN_00e7c8e0(lua_State *state)
 {
     Object016b9108 *object = 0;

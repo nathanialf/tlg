@@ -14,17 +14,15 @@ void FUN_0134be00(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * [rbp-0x5c], 2` at 0x3e36ac), the mode from the third, the value from the
  * fourth and, when the mode is 1, an alpha from the fifth into the top byte
  * of the word at +0xc. Returns 0. */
-// NONMATCHING: probe (with leaf_003e4440, func_00503fb0, func_00c14bc0, leaf_0139e0d0) 50/184, 870 bytes
-// as the base (round 1737E: the reader made with its words (2, 0); the 8-byte load's lead is in
-// func_00368780.cpp's note). (1) the second reader is made with kind 2 and 0 at +0x14 and +0x18 in one store
-// (`mov qword [rbp-0x5c], 2`: both from the constructor's member list, cookbook 4857) and its index
-// and kind reach FUN_0134be00 as one 8-byte load split (`mov rcx, [rbp-0x60]; mov r8, rcx; shr r8,
-// 0x20`: an 8-byte {index, kind} passed by value to an inline reader method, a layout question for
-// ArgumentReader00c8c290); this build stores 2 after the constructor and forwards both; (2) the mode
-// is loaded once into r12 after its read and tested twice from the register across the fourth read,
-// where this build tests memory twice (the local's address escaped; a helper that returns the value
-// colours the readers' slots together: frame 0x88 against 0xd8); (3) the TLS heap index is a general
-// dynamic call in the probe (`%fs:0` initial exec in the base).
+// NONMATCHING: 89/184, 870 bytes as the base, in a mini with argumentreader00c8c290.cpp,
+// leaf_003e4440.cpp, func_00503fb0.cpp, func_00c14bc0.cpp and leaf_0139e0d0.cpp (round 1739E). The
+// second reader's (2, 0) store and the 8-byte load of its index and kind split in two before
+// FUN_0134be00 (`mov rcx, [rbp-0x60]; mov r8, rcx; shr r8, 0x20`) are the base's: the four-argument
+// constructor is a call in this unit, inlined by the link. Left: (1) the mode is loaded once into
+// r12 after its read (0x3e3735) and tested twice from the register across the fourth read, where
+// this build tests memory twice (the local's address escaped); the command and the object swap r14
+// and r15 behind it; (2) the TLS heap index is a general dynamic call in the mini (`%fs:0` initial
+// exec in the base).
 int FUN_003e3570(lua_State *state) /* derived name */
 {
     if ((D_5938c40->unknowne8->flags6c & 8) && D_5938c40->unknown1f4 != 0) {

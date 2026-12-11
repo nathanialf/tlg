@@ -13149,3 +13149,4 @@ _ZN14Object016d4348D1Ev src/game/unknown/leaf_013e4510.cpp
 FUN_00bb2780 src/game/unknown/leaf_00bb2640.cpp _Z12FUN_00bb2780P14Object00bb2640
 FUN_01330140 src/game/unknown/leaf_01330140.cpp
 FUN_013299d0 src/game/unknown/leaf_013299d0.cpp
+FUN_003186c0 src/game/unknown/leaf_003186c0.cpp

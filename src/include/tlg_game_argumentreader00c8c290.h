@@ -20,13 +20,11 @@ struct ArgumentReader00c8c290 { /* derived name */
     }
 
     /* a reader made with its words at +0x14 and +0x18 (FUN_00a9a4b0: the
-     * (2, 0) qword stored before the index is worked out, 0xa9a51f) */
-    ArgumentReader00c8c290(lua_State *state_, int argument, int unknown14_, int unknown18_)
-        : state(state_), unknown8(0), unknown14(unknown14_), unknown18(unknown18_)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
+     * (2, 0) qword stored before the index is worked out, 0xa9a51f). Defined
+     * in argumentreader00c8c290.cpp: a call in the caller's unit, inlined by
+     * the link, which leaves the caller's reads of index and unknown14 as one
+     * 8-byte load split in two (FUN_00367eb0, 0x367f79) */
+    ArgumentReader00c8c290(lua_State *state_, int argument, int unknown14_, int unknown18_);
 
     lua_State *state; /* +0x0 */
     void *unknown8;   /* +0x8 */

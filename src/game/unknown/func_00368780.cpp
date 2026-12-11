@@ -34,19 +34,17 @@ void FUN_013487c0(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
 /* derived name: a script C function: its first argument an integer n, its
  * second a table of numbers; with n below 4 and seven numbers or more, the
  * first seven become record [n] of the table; no results.
- * NONMATCHING: 37/100, 371 bytes against 376, in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp
- * and leaf_00ebf3f0.cpp (round 1737E). The frame is the base's: the values are the array with the
- * int at +0x14 (`mov dword [rbp-0x6c], 0` at 0x367f3a), whose type has no tail padding, so the
- * strong protector places it after n as an address-taken local and not with the readers. Left:
- * (1) the second reader's index and mode reach the call as one 8-byte load split in two (`mov rcx,
- * [rbp-0x48]; mov r8, rcx; shr r8, 0x20`), the element as the constant 0. Measured: the three words
- * as a nested struct returned by value give it (78/100, 376 bytes) but lose the merged index and
- * mode store of FUN_00a14bf0 and its three siblings (rows), so the words stay flat. Lead, not
- * compiled: GVN's widening of two adjacent int loads (GVN.cpp GetLoadValueForLoad) where the
- * reader's constructor is a call in the unit and inlined at the link. (2) `cmp 6; ja` over the
- * short block where this has `cmp 7; jae`: the branch inverted at selection, its true block next in
- * the IR's order. (3) the store at +0x14 comes after the reader's first two stores: the scheduler
- * after allocation moves it (the order at selection is the base's). */
+ * NONMATCHING: 79/100, 376 bytes as the base, in a mini with argumentreader00c8c290.cpp,
+ * func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp (round 1739E). The frame is the base's:
+ * the values are the array with the int at +0x14 (`mov dword [rbp-0x6c], 0` at 0x367f3a), whose type
+ * has no tail padding, so the strong protector places it after n as an address-taken local and not
+ * with the readers. The second reader's index and mode reach the call as one 8-byte load split in
+ * two (`mov rcx, [rbp-0x48]; mov r8, rcx; shr r8, 0x20`) and the element as the constant 0, as the
+ * base's: the four-argument constructor is a call in this unit and inlined by the link, where GVN
+ * has widened the two adjacent int loads. Left: (1) `cmp 6; ja` over the short block where this has
+ * `cmp 7; jae`: the branch inverted at selection, its true block next in the IR's order; the copy
+ * loop's three registers follow it. (2) the store at +0x14 comes after the reader's first two
+ * stores: the scheduler after allocation moves it (the order at selection is the base's). */
 int FUN_00367eb0(lua_State *state) /* derived name */
 {
     long slot = 0;

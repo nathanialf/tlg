@@ -202,11 +202,17 @@ class Object016a8430 : public Object016b2930 /* derived name */
 
   private:
     Array01343a80<int> array688; /* +0x688: elements not traced */
-    Array01343a80<int> array6a0; /* +0x6a0: elements not traced */
-    void *unknown6b8;            /* +0x6b8: null from the constructor; not traced */
-    void *unknown6c0;            /* +0x6c0: null from the constructor; not traced */
-    void *unknown6c8;            /* +0x6c8: null from the constructor; not traced */
-    Holder00301740 *unknown6d0;  /* +0x6d0 */
+
+  public:
+    /* +0x6a0: "bodyBoneNames": emptied and read again from a script's list
+     * (FUN_003186c0) */
+    Array01343a80<Name> bodyBoneNames;
+
+  private:
+    void *unknown6b8;           /* +0x6b8: null from the constructor; not traced */
+    void *unknown6c0;           /* +0x6c0: null from the constructor; not traced */
+    void *unknown6c8;           /* +0x6c8: null from the constructor; not traced */
+    Holder00301740 *unknown6d0; /* +0x6d0 */
     u8 unknown6d8[0x20];
     void *unknown6f8; /* +0x6f8: null from the constructor; not traced */
     u8 unknown700[0x8];

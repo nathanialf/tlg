@@ -16,7 +16,8 @@ int FUN_0051f880(Object016ab1d8 *path, float *distance, float *radius, int avera
  * objects no results; else a table with "isSafe" (the count FUN_0051f880
  * returns), "distance" and "curvRadius" (its two results, the largest float
  * when it gives none). */
-// NONMATCHING: in a mini with func_00503fb0.cpp 179 of 180, at the base's 868 bytes: the result's
+// NONMATCHING: in a mini with func_00503fb0.cpp (and, since round 1739E, argumentreader00c8c290.cpp
+// for the third reader's constructor) one instruction over the base's 180, at its 868 bytes: the result's
 // zero, set once before the first object's test in the base (`xor r14d, r14d` at 0x31fb7b, kept
 // across the second reader's call), is set again after that call in this build. The path written
 // as a select of the object (leaf_00338660.cpp's form) keeps one zero but adds a second null test
