@@ -14,8 +14,9 @@ void FUN_0134be00(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * [rbp-0x5c], 2` at 0x3e36ac), the mode from the third, the value from the
  * fourth and, when the mode is 1, an alpha from the fifth into the top byte
  * of the word at +0xc. Returns 0. */
-// NONMATCHING: probe (with leaf_003e4440, func_00503fb0, func_00c14bc0, leaf_0139e0d0) 54/184, 886 bytes
-// against 870: (1) the second reader is made with kind 2 and 0 at +0x14 and +0x18 in one store
+// NONMATCHING: probe (with leaf_003e4440, func_00503fb0, func_00c14bc0, leaf_0139e0d0) 50/184, 870 bytes
+// as the base (round 1737E: the reader made with its words (2, 0); the 8-byte load's lead is in
+// func_00368780.cpp's note). (1) the second reader is made with kind 2 and 0 at +0x14 and +0x18 in one store
 // (`mov qword [rbp-0x5c], 2`: both from the constructor's member list, cookbook 4857) and its index
 // and kind reach FUN_0134be00 as one 8-byte load split (`mov rcx, [rbp-0x60]; mov r8, rcx; shr r8,
 // 0x20`: an 8-byte {index, kind} passed by value to an inline reader method, a layout question for
@@ -33,9 +34,9 @@ int FUN_003e3570(lua_State *state) /* derived name */
         Object016b2930 *holder = static_cast<Object016b2930 *>(object);
         if (holder && holder->isKindOf(D_5829020)) {
             Object0134f4d0 *command = new Object0134f4d0;
-            ArgumentReader00c8c290 second(state, 1);
-            second.unknown14 = 2;
-            FUN_0134be00(&second, state, &command->points, second.index, second.unknown14, 0);
+            ArgumentReader00c8c290 second(state, 1, 2, 0);
+            FUN_0134be00(&second, state, &command->points, second.index, second.unknown14,
+                         second.unknown18);
             long mode = 0;
             ArgumentReader00c8c290 third(state, 2);
             FUN_00c8d080(&third, &mode);

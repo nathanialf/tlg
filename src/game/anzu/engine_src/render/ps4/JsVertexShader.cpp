@@ -249,8 +249,8 @@ class JsVertexShader : public Object0130acb0 /* derived name */
  * the program's code, header, fetch control and SRT size; the program's
  * SRT flag must be the shader's. */
 // NONMATCHING: 127/171 in a mini with anzu_assert.cpp, leaf_00b8a440.cpp and func_00b8a480.cpp (scratch e983), equal up to the
-// check's branch: the base jumps over the report to the epilogue (`je`), the report falling into the guard's reload;
-// here the epilogue's guard load is duplicated into the predecessors (`jne` to the report, the guard address in rbx)
+// check's branch (the same under round 1737E's compiler). Not the source's (JsUnknown::~JsUnknown ends in the same macro and matches): two guard checks exist at selection (the return duplicated into the report's end); the base's two are equal (`mov rax, [GOT]; mov rax, [rax]`, the address made again at each use) and merged into one;
+// here the allocator splits the guard address's interval into rbx over the report's blocks (one address load before "Greedy Register Allocator", four after), so the two checks differ and stay
 void JsVertexShader::CreateVsVs(const void *binary, size_t size)
 {
     FUN_01321570(binary, size, &m_gnmShaderVsVs);
@@ -275,8 +275,8 @@ void JsVertexShader::CreateVsVs(const void *binary, size_t size)
 }
 
 // NONMATCHING: 121/165 in a mini with anzu_assert.cpp, leaf_00b8a440.cpp and func_00b8a480.cpp (scratch e983), equal up to the
-// check's branch: the base jumps over the report to the epilogue (`je`), the report falling into the guard's reload;
-// here the epilogue's guard load is duplicated into the predecessors (`jne` to the report, the guard address in rbx)
+// check's branch (the same under round 1737E's compiler). Not the source's (JsUnknown::~JsUnknown ends in the same macro and matches): two guard checks exist at selection (the return duplicated into the report's end); the base's two are equal (`mov rax, [GOT]; mov rax, [rax]`, the address made again at each use) and merged into one;
+// here the allocator splits the guard address's interval into rbx over the report's blocks (one address load before "Greedy Register Allocator", four after), so the two checks differ and stay
 void JsVertexShader::CreateVsEs(const void *binary, size_t size)
 {
     FUN_01321570(binary, size, &m_gnmShaderVsEs);
@@ -301,8 +301,8 @@ void JsVertexShader::CreateVsEs(const void *binary, size_t size)
 }
 
 // NONMATCHING: 121/165 in a mini with anzu_assert.cpp, leaf_00b8a440.cpp and func_00b8a480.cpp (scratch e983), equal up to the
-// check's branch: the base jumps over the report to the epilogue (`je`), the report falling into the guard's reload;
-// here the epilogue's guard load is duplicated into the predecessors (`jne` to the report, the guard address in rbx)
+// check's branch (the same under round 1737E's compiler). Not the source's (JsUnknown::~JsUnknown ends in the same macro and matches): two guard checks exist at selection (the return duplicated into the report's end); the base's two are equal (`mov rax, [GOT]; mov rax, [rax]`, the address made again at each use) and merged into one;
+// here the allocator splits the guard address's interval into rbx over the report's blocks (one address load before "Greedy Register Allocator", four after), so the two checks differ and stay
 void JsVertexShader::CreateVsLs(const void *binary, size_t size)
 {
     FUN_01321570(binary, size, &m_gnmShaderVsLs);

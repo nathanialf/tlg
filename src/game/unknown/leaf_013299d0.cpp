@@ -7,7 +7,6 @@
  * eight bytes in the buffer, cleared, that the GPU writes 0xddc0ddc0 to,
  * and on the second buffer the packet 0xc0013900 with the label's address
  * and a one-word packet 0x80000000; the bits of +0x11e reset. */
-// NONMATCHING: 186/236 at 868 of 870 in a module with leaf_012fcfd0.cpp (the mode's query in line). LEFT, in order: (1) the index address's halves: the base keeps +0xe4 in r15d and +0xe0 in r14d (0x1329a2b), swapped here; (2) the label's high word at 0x1329c55: the base copies the label first (`mov rdx, r14` before the packet's first stores, `shr rdx, 0x20` after them), here the copy stands at the shift; (3) at 0x1329cb1 the base copies the label again (`mov rcx, r14; ...; shr rcx, 0x20; movzx ecx, cx`) where this build shifts r14 in place (the two bytes). Settled by compiles: the second buffer's two packets are inline functions of their own (written flat, one `lea r14, [rbx + 0x40]` is kept for both reserve calls; the base has `lea rdi` at each); the mode's compare stands before the packet's first store (setRegister242).
 void FUN_013299d0(DrawCommands01330140 *self) /* derived name */
 {
     self->writePacket2a(0x410);

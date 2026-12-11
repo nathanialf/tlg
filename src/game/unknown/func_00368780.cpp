@@ -34,30 +34,32 @@ void FUN_013487c0(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
 /* derived name: a script C function: its first argument an integer n, its
  * second a table of numbers; with n below 4 and seven numbers or more, the
  * first seven become record [n] of the table; no results.
- * NONMATCHING: single-unit 20/100, 293 bytes against 376 (round 1233E, 2 compiles): the heap index and
- * the block's release are calls here (the link inlines them, as FUN_00e7c8e0). Two classes left,
- * both FUN_00e7c8e0's and about 60 script functions' (`mov rcx, [rbp-0x48]; mov r8, rcx; shr r8,
- * 0x20` before the reader call): (1) the frame: the base puts the readers first under the canary
- * (-0x38, -0x58), then n (-0x60), then the array (-0x80); here reader, array, second reader, n.
- * (2) the second reader's index and mode reach the call as one 8-byte load split in two, the
- * third word as the constant 0: a 12-byte {index, mode, word} passed by value through an inline
- * reader (clang coerces it to i64 + i32; a plain copy of an 8-byte member is split by SROA and
- * forwarded, measured). Lead: the readers' three words as one struct member, read through the
- * engine's shared reader template. */
+ * NONMATCHING: 37/100, 371 bytes against 376, in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp
+ * and leaf_00ebf3f0.cpp (round 1737E). The frame is the base's: the values are the array with the
+ * int at +0x14 (`mov dword [rbp-0x6c], 0` at 0x367f3a), whose type has no tail padding, so the
+ * strong protector places it after n as an address-taken local and not with the readers. Left:
+ * (1) the second reader's index and mode reach the call as one 8-byte load split in two (`mov rcx,
+ * [rbp-0x48]; mov r8, rcx; shr r8, 0x20`), the element as the constant 0. Measured: the three words
+ * as a nested struct returned by value give it (78/100, 376 bytes) but lose the merged index and
+ * mode store of FUN_00a14bf0 and its three siblings (rows), so the words stay flat. Lead, not
+ * compiled: GVN's widening of two adjacent int loads (GVN.cpp GetLoadValueForLoad) where the
+ * reader's constructor is a call in the unit and inlined at the link. (2) `cmp 6; ja` over the
+ * short block where this has `cmp 7; jae`: the branch inverted at selection, its true block next in
+ * the IR's order. (3) the store at +0x14 comes after the reader's first two stores: the scheduler
+ * after allocation moves it (the order at selection is the base's). */
 int FUN_00367eb0(lua_State *state) /* derived name */
 {
     long slot = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8d080(&reader, &slot);
     if ((unsigned long)slot < 4) {
-        Array05943280<float> values;
-        ArgumentReader00c8c290 second(state, 1);
-        second.unknown14 = 2;
+        Array002e2940<float> values;
+        ArgumentReader00c8c290 second(state, 1, 2, 0);
         FUN_013487c0(&second, state, &values, second.index, second.unknown14, second.unknown18);
-        if (values.size() >= 7) {
-            for (int i = 0; i < 7; ++i)
-                D_57cf650[slot].words[i] = values[i];
-        }
+        if (values.size() < 7)
+            return 0;
+        for (int i = 0; i < 7; ++i)
+            D_57cf650[slot].words[i] = values[i];
     }
     return 0;
 }

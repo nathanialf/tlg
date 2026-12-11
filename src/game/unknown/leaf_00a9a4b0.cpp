@@ -19,19 +19,17 @@ extern Slots00d0c810 *D_5829dc8; /* derived name: the slots the script names */
  * already, the list of Names its first argument holds (read with 2 in the
  * reader's word at +0x14) set slot by slot, each at its own index, flags 0
  * and value 0; returns 1 */
-// NONMATCHING: 4/108 in a mini with FUN_01348360's units (round 1249C), 365 bytes against 396. The
-// reader made with its words (2, 0) puts their qword store before the index as the base does
-// (0xa9a51f, then 0xa9a545), but the 2 is still forwarded (`mov r8d, 2`) where the base passes the
-// index and the word at +0x14 from ONE 8-byte load of +0x10, split (`mov rcx, [rbp-0x40]; mov r8,
-// rcx; shr r8, 0x20`), 0 in r9d. Measured (1244C): a pair getter from the flat fields is forwarded
-// the same; the three words as one 12-byte member ({int[3]}) give the load and the split and put
-// the reader under the canary as the base does, but break the matched FUN_00a14bf0 (17/115). Also
-// the base holds the array's block and count in r14 and r12 across the sets (needs the array not
-// captured), and reads the heap index (TLS) in line where the mini's object does not.
+// NONMATCHING: 5/110 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp (round
+// 1737E), 397 bytes against 396. The names are the array with the int at +0x14 (`mov dword [rbp-0x5c],
+// 0` at 0xa9a50c). Left: the reader's index and mode as one 8-byte load split in two (`mov rcx,
+// [rbp-0x40]; mov r8, rcx; shr r8, 0x20`; func_00368780.cpp's note: a nested struct returned by value
+// gives the load but moves four rows; lead: GVN's load widening over a constructor inlined at the
+// link); the base holds the array's block and count in r14 and r12 across the sets (the array not
+// captured) and counts ebx up to the count with `inc; cmp; jne`.
 int FUN_00a9a4b0(lua_State *state) /* derived name */
 {
     if (D_5829dc8->size() == 0) {
-        Array05943280<Name> names;
+        Array002e2940<Name> names;
         ArgumentReader00c8c290 reader(state, 0, 2, 0);
         FUN_01348360(&reader, state, &names, reader.index, reader.unknown14, reader.unknown18);
         for (int i = 0; i < (int)names.size(); ++i)

@@ -106,9 +106,11 @@ struct DrawCommands01330140 /* derived name */
         if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
             return;
         u32 *packet = commands.cursor;
+        const u32 low = addressLow & 0xfffffffe;
+        const u32 high = addressHigh & 0xff;
         packet[0] = 0xc0012600;
-        packet[1] = addressLow & 0xfffffffe;
-        packet[2] = addressHigh & 0xff;
+        packet[1] = low;
+        packet[2] = high;
         commands.cursor += 3;
     }
 
@@ -141,10 +143,12 @@ struct DrawCommands01330140 /* derived name */
             !commands.reserve(&commands, dwords + 4, commands.userData))
             return;
         u32 *packet = commands.cursor;
+        const u32 low = static_cast<u32>(address) & 0xfffffffc;
+        const u32 high = static_cast<u32>(address >> 32);
         packet[0] = 0xc0003700 | (dwords + 2) << 16;
         packet[1] = 0x4000500;
-        packet[2] = static_cast<u32>(address) & 0xfffffffc;
-        packet[3] = static_cast<u32>(address >> 32);
+        packet[2] = low;
+        packet[3] = high;
         commands.cursor += 4;
         u32 *payload = commands.cursor;
         for (u32 i = 0; i < dwords; ++i)
@@ -160,9 +164,11 @@ struct DrawCommands01330140 /* derived name */
             !constantCommands.reserve(&constantCommands, 3, constantCommands.userData))
             return;
         u32 *packet = constantCommands.cursor;
+        const u32 low = static_cast<u32>(address);
+        const u32 high = static_cast<u16>(address >> 32) | 0xe0100000;
         packet[0] = 0xc0013900;
-        packet[1] = static_cast<u32>(address);
-        packet[2] = static_cast<u16>(address >> 32) | 0xe0100000;
+        packet[1] = low;
+        packet[2] = high;
         constantCommands.cursor += 3;
     }
 
