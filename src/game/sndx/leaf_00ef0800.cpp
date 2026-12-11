@@ -1,29 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_player00ef0800.h"
 #include "tlg_types.h"
-
-/* derived names: a player's four groups (FUN_00eeaed0 passes a group of 0 to
- * 3), each a list of inclusive ranges of slots given as two ends in either
- * order; a slot's four group bits are a nibble of the table at +0x988, eight
- * to a word. FUN_00ef0800 sets or clears one group's bit in every slot its
- * ranges cover, walking them with an iterator of a range and a step. */
-struct Range00ef0800 { /* derived name */
-    s16 first;
-    s16 last;
-};
-
-struct Group00ef0800 { /* derived name */
-    u8 unknown0[0x8];
-    u32 rangeCount;           /* +0x8 */
-    Range00ef0800 ranges[11]; /* +0xc */
-    u8 unknown38[0x48 - 0x38];
-};
-
-struct Player00ef0800 { /* derived name */
-    u8 unknown0[0x740];
-    Group00ef0800 groups[4]; /* +0x740 */
-    u8 unknown860[0x988 - 0x860];
-    u32 slotGroups[1]; /* +0x988, a nibble per slot */
-};
 
 /* derived name: the next slot of a group's ranges, false past the last; the
  * cursor holds the range in its low half and the step into it in its high half */

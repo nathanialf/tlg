@@ -173,7 +173,7 @@ void FUN_00ea2e80(Object00ea2e80 *self, Entry00ea30f0 *entries,
         Result00eac420 result;
         FUN_00eac420(&result, &self->key, entry, description->unknown68);
         self->unknown14 = result.unknown10;
-        self->unknown60 = result.unknown8;
+        self->unknown60 = result.head.unknown8;
         if (result.unknown10 >= 0) {
             self->unknown20.set(result.unknown20);
             self->unknown30.set(result.unknown30);

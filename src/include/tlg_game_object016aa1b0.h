@@ -28,6 +28,15 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     void slot10();                 /* FUN_004b32b0, empty */
     /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
     bool chainsApart(const Float4A &point, float reach, float unused) const; /* derived name */
+    /* slot 11, FUN_004b32c0 (leaf_004b32c0.cpp): the two vectors of the
+     * object held at +0x60; the base's declaration does not carry the two
+     * parameters yet (its own slot 11, FUN_004affb0, is not traced) */
+    void slot11(Float4A *first, Float4A *second) const;
+    /* FUN_004b3870 and FUN_004b3990 (leaf_004b3870.cpp) */
+    const Float4A *pickPoint(); /* derived name */
+    /* the answer's address comes first and nothing is returned (no `mov
+     * rax` of it at 0x4b3bb6): not a member's hidden result */
+    static void pickPointOnSegment(Float4 *out, Object016aa1b0 *self); /* derived name */
 
   private:
     /* the points slot 8 hands back: 32-byte entries from +0x2d0, the first
@@ -48,8 +57,18 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
         Entry004b1df0 *next; /* +0x10 */
     };
 
-    Ref00503fb0<Object016b9108> held60; /* +0x60 */
-    bool unknown68; /* +0x68: FUN_004b3630 answers false without it; not traced */
+    /* derived name: what +0x60 holds, as slot 11 reads it: two vectors at
+     * +0x50 and +0x70; its class is not traced */
+    struct Held004b32c0 : Object016b9108 {
+        u8 unknown24[0x2c];
+        Float4A unknown50; /* +0x50 */
+        u8 unknown60[0x10];
+        Float4A unknown70; /* +0x70 */
+    };
+
+    Ref00503fb0<Held004b32c0> held60; /* +0x60 */
+    bool
+        unknown68; /* +0x68: FUN_004b3630 answers false without it; slot 11 and the picks read the entries with it */
     u8 unknown69[0x7];
     /* +0x70 and +0x2d0: two runs of nineteen entries (the second ends where
      * +0x530 begins; FUN_004b3630 reads the entries 2, 14, 15 and 16 of each) */
@@ -60,7 +79,8 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     /* +0x610: six nodes, each handed to FUN_00c57220 and emptied by the
      * destructor's body */
     AtomicRef0045c470<Object016b85e0> nodes610[6];
-    u8 unknown640[0x8];
+    unsigned used640; /* +0x640: a bit for each of the five picks made (FUN_004b3870) */
+    u8 unknown644[0x4];
     Ref00503fb0<Object016b9108> held648;   /* +0x648 */
     NameTable<Entry004b1df0, 16> table650; /* +0x650 */
     u8 unknown6f0[0x10];

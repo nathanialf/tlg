@@ -188,6 +188,22 @@ inline Name nameArgument(lua_State *state, int argument)
     return Name(string);
 }
 
+/* derived name: a function's own static name written where it is used, inside
+ * an expression: the guard is tested and the name built in that operand's
+ * arm only, and the expression's value is the static itself. Two sites of
+ * the base hold a guarded static name inside a conditional's operand:
+ * FUN_00203850 (`cmp ebx, 3; jb 0x203e20`: the guard at 0x57c9968 tested at
+ * 0x203e20, "_world" at 0x57c9970 copied in that arm, the one lookup at the
+ * join 0x203ea3) and FUN_00b4b3d0 (`test r15, r15; je 0xb4b568`: the guard
+ * at 0x5833c20 tested at 0xb4b568, "standalone" at 0x5833c28 taken by
+ * address in that arm, the join at 0xb4b5d8). The table copies the string
+ * (literal false, `xor ecx, ecx` at both). */
+#define STATIC_NAME(variable, string)                                                              \
+    (*({                                                                                           \
+        static Name variable(string, false);                                                       \
+        &variable;                                                                                 \
+    }))
+
 /* derived names: one value of a NamedValueTable: its name, a display colour
  * (three bytes) and the value. 12 bytes. */
 struct NamedValue /* derived name */

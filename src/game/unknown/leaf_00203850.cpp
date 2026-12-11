@@ -26,8 +26,8 @@ void FUN_00c57940(Object016b85e0 *self, int value); /* derived name */
 // unit-local `static const Name &world()` holding the static): that block equal instruction for
 // instruction. Not written: a helper for one call site; ten functions of the base hold their own
 // guarded "_world" (FUN_00534650 three), so it is not one shared inline function but a per-site form
-// (a macro). Here: the lookup written twice (2230 bytes for 2063; with the diagnostic 2073, all of it (2)). Remedy: a ruling on the per-site
-// static name form.
+// (a macro). Written so since round 1709E (STATIC_NAME, tlg_game_name.h: this site and FUN_00b4b3d0's
+// "standalone"): 2073 bytes for 2063, all of the rest (2).
 // (2) "minfps": the IR is the shape's (`select (fps < 1), 1.0, 1.0 / float(min)`; `cmp eax, 0xf1;
 // cmovl; test eax, eax; jle` as the base), but the base loads 1.0 ONCE before the test and divides it
 // in the arm (`vmovss xmm0; ...; jle; vcvtsi2ss xmm1; vdivss xmm0, xmm0, xmm1`, 0x203ac2), the build
@@ -38,7 +38,7 @@ void FUN_00c57940(Object016b85e0 *self, int value); /* derived name */
 // behind the test); std::max(std::min(fps, 240), 1) (two cmov, no branch); the clamp by value as a
 // function; fade013e7030::clamp; and nine further forms in e1696/log/diag_1696e_minfps.cpp
 // (log/diag_minfps.txt). Not found: the second use.
-// Round 1697E's finding (the macro was taken back in 1699E: a macro for one call site): a per-site
+// Round 1697E's finding: a per-site
 // static name macro in the third operand (a statement expression holding `static Name`, or a lambda
 // called at once) gives the "fixhier" block of the base exactly, 2073 bytes for 2063 and all of the
 // rest (2); the sentence above on ten functions is wrong: read from the base, the guarded "_world"
@@ -87,13 +87,10 @@ int FUN_00203850(void *self, const char *line) /* derived name */
             FUN_00c831d0(self, "%s : RefCount = %d\n", object->name.string(),
                          object->references == int(0xdeadc0de) ? 0 : object->references);
     } else if (strcasecmp(command, "fixhier") == 0) {
-        Object016b85e0 *node;
-        if (words.size() >= 3) {
-            node = findNamed<Object016b85e0>(Name(Name::intern(words[2])), D_5939080);
-        } else {
-            static Name D_57c9970("_world", false); /* derived name */
-            node = findNamed<Object016b85e0>(Name(D_57c9970), D_5939080);
-        }
+        Object016b85e0 *node =
+            findNamed<Object016b85e0>(words.size() >= 3 ? Name(Name::intern(words[2]))
+                                                        : Name(STATIC_NAME(D_57c9970, "_world")),
+                                      D_5939080);
         if (node)
             FUN_00c57940(node, 1);
     } else if (strcasecmp(command, "dumpgameobj") == 0) {

@@ -1,39 +1,25 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016aa1b0.h"
 
-#include "tlg_math.h"
-
-/* derived names: a vtable slot (its pointer at 0x16aa218, no row), written as
- * a free function: gives the two vectors of the record the pointer at +0x60
- * holds (at +0x50 and +0x70), the first replaced, while the flag at +0x68 is
- * set, by the object's own vector at +0x450 with the record's second
- * component. The vectors' meaning is not traced. */
-struct Record004b32c0 /* derived name */
+/* slot 11 of 0x16aa1b0 (its pointer at 0x16aa218): the two vectors of the
+ * object held at +0x60 (at its +0x50 and +0x70), the first replaced, while
+ * the flag at +0x68 is set, by the object's own thirteenth point with the
+ * held vector's second component. The vectors' meaning is not traced. */
+// NONMATCHING: 82 bytes for 75 (round 1708E, 1 compile + 1 IR dump): every instruction the
+// base's but the held object's address. The own point read through a Float4 (four-byte aligned
+// lanes) gives the base's three dword loads (read as the aligned Float4A, GVN widens z and w
+// into one 64-bit load) and keeps the held pointer's load in each arm. Left: this build forms
+// `this + 0x60` in each arm (`add rdi, 0x60`) and loads through it at the join where the base
+// loads `[rdi + 0x60]` three times: Ref00503fb0 holds the counted base, so get()'s cast
+// becomes a cast of the reference's address, which GVN's PRE turns into a phi at the join; a
+// plain pointer to the held class at +0x60 has no such cast.
+void Object016aa1b0::slot11(Float4A *first, Float4A *second) const
 {
-    u8 unknown0[0x50];
-    Float4A unknown50; /* +0x50 */
-    u8 unknown60[0x10];
-    Float4A unknown70; /* +0x70 */
-};
-
-struct Object004b32c0 /* derived name */
-{
-    u8 unknown0[0x60];
-    Record004b32c0 *unknown60; /* +0x60 */
-    bool unknown68;            /* +0x68 */
-    u8 unknown69[0x3e7];
-    Float4A unknown450; /* +0x450 */
-};
-
-// NONMATCHING: the record pointer at +0x60, loaded by both arms, is hoisted above the
-// flag's test (one load in the entry), where the base loads it in each arm; the
-// stores and the rest are the base's.
-void FUN_004b32c0(const Object004b32c0 *self, Float4A *first, Float4A *second) /* derived name */
-{
-    if (self->unknown68)
-        first->set(self->unknown450.x, self->unknown60->unknown50.y, self->unknown450.z,
-                   self->unknown450.w);
-    else
-        *first = self->unknown60->unknown50;
-    *second = self->unknown60->unknown70;
+    if (unknown68) {
+        const Float4 own(entries[12].point);
+        first->set(own.x, held60.get()->unknown50.y, own.z, own.w);
+    } else {
+        *first = held60.get()->unknown50;
+    }
+    *second = held60.get()->unknown70;
 }

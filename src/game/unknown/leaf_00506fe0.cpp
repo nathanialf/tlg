@@ -7,24 +7,29 @@
  * put back to one, and by the navi type the radius (types 1 to 4), the half
  * height (type 4) or the three half sizes (types 5 and 7) take the factor,
  * none below 0.01; types 0, 2, 3, 4 and 6 lose their rotation. */
-// NONMATCHING: 69/129, 642 bytes against 648 (round 1705E, 5 compiles, single-unit). Found: the scale's
-// lanes are loaded and stored as ints with the new lanes `cmovne` over the bits: the scale copied lane by
-// lane into a local by an inline constructor (its float load and store pairs become int ones in the
-// constructor alone, the unit's GVN then gives the float reads the int loads' bits), the local the
+// NONMATCHING: 74/129, 652 bytes against 648 (rounds 1705E and 1708E, 8 compiles, single-unit). Found: the
+// scale's lanes are loaded and stored as ints with the new lanes `cmovne` over the bits: the scale copied
+// lane by lane into a local by an inline constructor (its float load and store pairs become int ones in
+// the constructor alone, the unit's GVN then gives the float reads the int loads' bits), the local the
 // unaligned Float4 (with Float4A the x and y loads are widened to one 64-bit load: align 16), and the
-// three lanes compared and stored here (setScale's whole-vector store keeps a w store). Left: (1) the
-// three scale tests' order: the base tests x, y, z, the build z, x, y; (2) types 1 to 3: the base keeps
-// the branch on dy between `d = dy != 0 ? dy : 0` and `dz == 0 ? d : dz` (0x507099 to 0x5070ae), the
-// build folds both into blends; (3) type 4: the base's `dz == 0` is made before the dy branch (`sete al`,
-// 0x5071dd) and tested after `d = dz`, the build tests d there
+// three lanes compared and stored here (setScale's whole-vector store keeps a w store). The three lanes
+// are read from the copy: read from the scale itself, z alone is forwarded from the copy's int load
+// (InstCombine's six-instruction window), ranks below x and y, and Reassociate puts its test first; from
+// the copy the three rank in order and the tests come out x, y, z as the base's. Left: (1) types 1 to 3:
+// the base keeps the branch on dy between `d = dy != 0 ? dy : 0` and `dz == 0 ? d : dz` (0x507099 to
+// 0x5070ae), the build folds both into blends; (2) type 4: the base makes `dz == 0` before the dy branch
+// (`sete al`, 0x5071e1) and tests it after `d = dz`, then tests d again (0x5071f2): the z step has its
+// own test of dz (written here), but the base's is the negation of the shared `dz != 0` compare joined
+// to the dy branch by an `or` (a branch on a compare with other uses, folded late with its condition
+// inverted), where the build compares dz again in the second block (4 bytes: its own zero).
 void Object016aac80::slot10() /* derived name */
 {
     if (!(unknown24 & 1))
         return;
     Float4 unit(scale);
-    float x = scale.x;
-    float y = scale.y;
-    float z = scale.z;
+    float x = unit.x;
+    float y = unit.y;
+    float z = unit.z;
     float dx = x - 1.0f;
     float dy = y - 1.0f;
     float dz = z - 1.0f;
@@ -64,7 +69,7 @@ void Object016aac80::slot10() /* derived name */
         float d = 0.0f;
         if (dx != 0.0f)
             d = dx;
-        else if (dy == 0.0f)
+        else if (dy == 0.0f && dz != 0.0f)
             d = dz;
         if (d != 0.0f) {
             radius *= d + 1.0f;

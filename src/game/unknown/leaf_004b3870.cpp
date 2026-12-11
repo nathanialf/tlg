@@ -1,43 +1,25 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016aa1b0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: an entry of 32 bytes: a point first (FUN_004b3990 reads
- * it), the rest not traced */
-struct Entry004b3870 { /* derived name */
-    Float4 point;      /* +0x0 */
-    u8 unknown10[0x10];
-};
-
-/* derived names: an object with one entry at +0x40, five more at +0x2d0
- * picked in a random order, and the mask of the ones used at +0x640 */
-struct Object004b3870 { /* derived name */
-    u8 unknown0[0x40];
-    Entry004b3870 entry40; /* +0x40 */
-    u8 unknown60[0x8];
-    bool shuffled; /* +0x68 */
-    u8 unknown69[0x267];
-    Entry004b3870 entries[5]; /* +0x2d0 */
-    u8 unknown370[0x2d0];
-    unsigned used; /* +0x640 */
-};
-
 extern const unsigned D_14effd0[5]; /* derived name: the entry of each pick */
 
-/* derived names: the entry at +0x40, or, with the byte at +0x68 set, one of
- * the five: from a random pick on, the first not yet used (its bit set in
+/* derived names: the point at +0x40, or, with the byte at +0x68 set, one of
+ * the entries' five: from a random pick on, the first not yet used (its bit set in
  * the mask, which is cleared once all five are), the entry the table at
  * 0x14effd0 gives for it */
-// NONMATCHING: 286 bytes as the base, 83/86 (single unit; round 1566D, 2 compiles: the table's entry
+// NONMATCHING: 286 bytes as the base, 83/86 (single unit; round 1566D, 2 compiles; the same as a
+// member, round 1708E: the table's entry
 // read into a local before the mask is updated, the entry's address formed at the return, puts the two
 // selects and the table's `lea` and load in the base's order and the address after the mask's store).
 // Left: registers only, the shared zero of the two `cmove esi` in edi where the base has edx (0x4b3954).
-Entry004b3870 *FUN_004b3870(Object004b3870 *self) /* derived name */
+const Float4A *Object016aa1b0::pickPoint() /* derived name */
 {
-    if (!self->shuffled)
-        return &self->entry40;
-    unsigned used = self->used;
+    if (!unknown68)
+        return &unknown40;
+    unsigned used = used640;
     const unsigned first = (unsigned)rand() % 5;
     unsigned pick = 0;
     unsigned bit = 0;
@@ -58,8 +40,8 @@ Entry004b3870 *FUN_004b3870(Object004b3870 *self) /* derived name */
     used |= bit;
     if (used == 31)
         used = 0;
-    self->used = used;
-    return &self->entries[index];
+    used640 = used;
+    return &entries[index].point;
 }
 
 /* derived names: the point at +0x40, or, with the byte at +0x68 set, a point
@@ -73,14 +55,17 @@ Entry004b3870 *FUN_004b3870(Object004b3870 *self) /* derived name */
 // pairs each axis's two loads, all before the first subtraction, the second entry's z in xmm8),
 // the reciprocal's constant loaded at the top of the arm where the base loads it after the three
 // products (0x4b3b64), and the adds with the start first (`vaddss xmm2, xmm2, xmm3`), which by
-// Reassociate's ranks (cookbook 36945) wants the start ranked above the step.
-void FUN_004b3990(Float4 *out, Object004b3870 *self) /* derived name */
+// Reassociate's ranks (cookbook 36945) wants the start ranked above the step. Round 1708E (as a
+// static member: the answer's address is the first argument and is not returned): the point at
+// +0x40 goes through a Float4 (one 16-byte unaligned copy; assigned lane by lane it is four dword
+// pairs); each axis's start and difference read in turn (x, dx, y, dy, z, dz) scores 100/141.
+void Object016aa1b0::pickPointOnSegment(Float4 *out, Object016aa1b0 *self) /* derived name */
 {
-    if (!self->shuffled) {
-        *out = self->entry40.point;
+    if (!self->unknown68) {
+        *out = Float4(self->unknown40);
         return;
     }
-    unsigned used = self->used;
+    unsigned used = self->used640;
     const unsigned first = (unsigned)rand() % 5;
     unsigned pick = 0;
     unsigned bit = 0;
@@ -100,10 +85,10 @@ void FUN_004b3990(Float4 *out, Object004b3870 *self) /* derived name */
     used |= bit;
     if (used == 31)
         used = 0;
-    self->used = used;
+    self->used640 = used;
 
-    const Float4 &from = self->entries[1].point;
-    const Float4 &to = self->entries[2].point;
+    const Float4A &from = self->entries[1].point;
+    const Float4A &to = self->entries[2].point;
     const float x = from.x;
     const float y = from.y;
     const float z = from.z;

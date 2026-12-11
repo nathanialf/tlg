@@ -26,23 +26,22 @@ static inline Vec4 leafVertex(const hkTransform &t, const Vec4 &v)
  * stored and the convex shape's three vertices put in the world. The user
  * data is the convex shape's, else the leaf shape's, else the query
  * shape's. Callers FUN_00ea3310 and FUN_00eac420. */
-// NONMATCHING: 110/147 single-unit, 597 bytes for 597 (round 1706E, 2 compiles): every block, branch and
-// memory operand is the base's. Left: (1) the result's first sixteen bytes are cleared with an ALIGNED
-// store in the base (`vmovaps [r15], xmm0`, 0xeac1f2) and an unaligned one here: the two words are one
-// 16-byte aligned member there, cleared whole (two u64 fields are stored at their own alignment of 8);
-// Result00eac420's head is not remodelled on that alone. (2) In the three vertices' block the base has
-// the vertex and its lanes in xmm0 to xmm2 and the transform's columns in xmm3 (first), xmm4, xmm5 and
-// xmm6 (the translation); here the columns take xmm0 to xmm3 and the lanes xmm4 to xmm6: before the
-// allocation the base read the first vertex and made two of its lanes ahead of the four columns (the
-// order of Havok's transform of a position: lanes, columns, translation), and still read the columns
-// once: with the transform read through the leaf at each vertex (compile 1) the columns are read three
-// times from memory (67/147, 585 bytes), with the copy ahead of the vertices they are read first. The
-// form that reads them after the first vertex's lanes and keeps them is not found.
+// NONMATCHING: 111/147 single-unit, 597 bytes for 597 (rounds 1706E and 1709E, 4 compiles): every block,
+// branch and memory operand is the base's, and since 1709E the clear of the head (one aligned store).
+// Left, the three vertices' block: the base has the vertex and its lanes in xmm0 to xmm2 and the
+// transform's columns in xmm3 (first), xmm4, xmm5 and xmm6 (the translation); here the columns take xmm0
+// to xmm3 and the lanes xmm4 to xmm6. With the transform read through the leaf at each vertex the columns
+// are read three times from memory (67/147, 585 bytes): the stores to the result may alias the leaf.
+// Diagnostic (1709E, taken back; e1709/log/leaf_00eac1c0.cpp.diag_restrict): that form with the result
+// declared `Result00eac420 *__restrict out` (Havok's HK_RESTRICT) is 135/147 at 597 bytes: the columns
+// read once after the first vertex's lanes, the base's registers and order throughout; the twelve left
+// are the operands of the four commutative operations of each vertex (`vmulps xmm1, xmm3, xmm1` for
+// `vmulps xmm1, xmm1, xmm3`: Reassociate puts the higher rank first, and the lanes rank with the first
+// column's load here, below the others). Not written: a qualifier on the say of one diagnostic; a ruling.
 void FUN_00eac1c0(Result00eac420 *out, int *triangleOut, const hknpShape *shape,
                   const hknpShapeSlot22Output *leaf, u32 key) /* derived name */
 {
-    out->unknown0 = 0;
-    out->unknown8 = 0;
+    out->head = Head00eac420();
     out->unknown10 = -1;
     if (!leaf || leaf->value <= 0)
         return;
@@ -64,7 +63,7 @@ void FUN_00eac1c0(Result00eac420 *out, int *triangleOut, const hknpShape *shape,
             triangleOut[2] = record->unknown8;
             triangleOut[3] = record->unknown6;
         }
-        out->unknown0 = hkUlong(mesh);
+        out->head.unknown0 = hkUlong(mesh);
         out->unknown10 = key;
         const Vec4 *vertices = convex->vertices.beginBytes();
         const hkTransform transform = leaf->transform;
@@ -78,5 +77,5 @@ void FUN_00eac1c0(Result00eac420 *out, int *triangleOut, const hknpShape *shape,
         if (shape && !userData)
             userData = shape->userData;
     }
-    out->unknown8 = userData;
+    out->head.unknown8 = userData;
 }

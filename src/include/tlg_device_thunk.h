@@ -771,6 +771,15 @@ struct ValueOwner583950 : Owner583950 {
      * handlers (FUN_00588200, FUN_005890d0). derived name */
     inline ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table, int depth);
 
+    /* runs a node's conditions in the node's mode under an 'XAIT' owner
+     * built back from this one, which lives for the run only: the node's
+     * mode, conditions and their count are read after the owner is built
+     * (0x5939f1, 0x59403c), and FUN_005938b0 keeps the value it saves
+     * after the run in the owner's place on its stack (-0x210). Two
+     * sites, FUN_005938b0 and FUN_00593e30, whose nodes hold the three at
+     * different places. Defined below the 'XAIT' owner. derived name */
+    template <class Node> inline int runConditions(const Node *node) const;
+
     union {
         int intValue;
         float floatValue;
@@ -969,6 +978,12 @@ struct XaitOwner583950 : FrameOwnerBase583950 {
 
 static_assert(sizeof(XaitOwner583950) == 0x1e0,
               "XaitOwner583950: 0x1e0 bytes on FUN_005938b0's stack");
+
+template <class Node> inline int ValueOwner583950::runConditions(const Node *node) const
+{
+    XaitOwner583950 owner(*this);
+    return owner.runChildren(node->mode, node->conditions, node->conditionCount);
+}
 
 /* The owner FUN_00c65ff0 builds on its stack ('XAQL', 0x4c514158 at
  * 0xc66074) from an 'XFIT' one, the builder's list, +0x18 and +0x28 and no

@@ -396,14 +396,14 @@ extern Type00503fb0 *D_5826b50;
  * argument */
 static const Name &typeName() /* derived name */
 {
-    static Name name("RBAttributeExt", false);
-    return name;
+    static Name D_5826b60("RBAttributeExt", false); /* derived name */
+    return D_5826b60;
 }
 
 inline const Name &entityExtName() /* derived name */
 {
-    static Name name("EntityExt", false);
-    return name;
+    static Name D_57ca3b8("EntityExt", false); /* derived name */
+    return D_57ca3b8;
 }
 
 /* derived names: the registration of the class "RBAttributeExt" under

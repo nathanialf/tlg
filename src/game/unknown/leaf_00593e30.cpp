@@ -59,8 +59,7 @@ int FUN_00593e30(ValueOwner583950 *self, void *arg) /* derived name */
     SwitchValue593e30 *value =
         self->cursor.select(node) ? reinterpret_cast<SwitchValue593e30 *>(self->currentValue()) : 0;
     u8 *state = self->selectState(node);
-    XaitOwner583950 owner(*self);
-    const int answer = owner.runChildren(node->mode, node->conditions, node->conditionCount);
+    const int answer = self->runConditions(node);
     const float in = self->floatValue;
     float eased;
     switch (*state) {
