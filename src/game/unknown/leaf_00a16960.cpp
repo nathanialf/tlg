@@ -46,6 +46,9 @@ struct KeyEntry00a162b0 {       /* derived name */
     KeyEntry00a162b0 *next;     /* +0x10 */
 };
 
+/* the open second model: this object is the one registered as "CondorState"
+ * (the reference at +0x68 of Object016ce240, tlg_game_object016ce240.h), which
+ * that header models as Table016ce240; the two are not merged yet */
 struct Object00a16960 { /* derived name */
     u8 unknown0[0x28];
     NameTable<KeyEntry00a162b0, 32> keys; /* +0x28 */

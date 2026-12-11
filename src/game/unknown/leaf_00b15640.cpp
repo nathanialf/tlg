@@ -20,9 +20,16 @@
 // (Machine CSE merges the copy's with the string's, and GVN has made the release's address the
 // copy's) and the index stays in r14d. Read: the base's release address is formed in its own block
 // (`lock xadd [r14+rbx+0x10]`, folded), so it was not the copy's address in the IR: the copy
-// constructor's increment was not in the function when the release's address was numbered. Next
-// read: where the append is inlined (unit or link) for an array whose push is instantiated out of
-// the unit.
+// constructor's increment was not in the function when the release's address was numbered.
+// Round 1719E (1 diagnostic, no compile): the target IR is known. This build's linked IR with two
+// edits gives every instruction of the base (the qword spill included): (a) the copy's increment
+// indexes the table by `phi i64 [the string's zext, the edge that does not grow], [a second zext
+// of the index placed in the growth's exit block]`; (b) the release has its own address over the
+// string's zext. Machine CSE then folds the second zext and the release's `shl` into the
+// string's, and the copy's `shl` of the phi stays. Next read: what leaves a zext of the index
+// in the growth's exit (the predecessor of the append's last block) after the link's GVN: a zext
+// of the index there is the string's by value number and dominated by it, so it was made by or
+// after GVN's PRE step, or was not the index's zext when GVN ran.
 void FUN_00b15640(Object016b4ce0 *self, lua_State *state) /* derived name */
 {
     const char *string = 0;

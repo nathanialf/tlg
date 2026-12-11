@@ -5,6 +5,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00cef280.h"
 #include "tlg_game_object00ccfd00.h"
 #include "tlg_math.h"
 
@@ -49,9 +50,9 @@ class Object016d1b90 : public Object00ccfd00 /* derived name */
     u8 unknown58[0x8];
     Float4 pivot0;                         /* +0x60: "pivot0" */
     Float4 pivot1;                         /* +0x70: "pivot1" */
-    Ref00503fb0<Object016b9108> unknown80; /* +0x80: "ConstraintMotor" */
-    Ref00503fb0<Object016b9108> unknown88; /* +0x88: "ConstraintMotor" */
-    Ref00503fb0<Object016b9108> unknown90; /* +0x90: "ConstraintMotor" */
+    Ref00503fb0<Target00ea8480> unknown80; /* +0x80: "ConstraintMotor" */
+    Ref00503fb0<Target00ea8480> unknown88; /* +0x88: "ConstraintMotor" */
+    Ref00503fb0<Target00ea8480> unknown90; /* +0x90: "ConstraintMotor" */
     u8 unknown98[0x8];
     Float4 motorAngle;            /* +0xa0: "motorAngle" */
     Float4A planeAxis0;           /* +0xb0: "planeAxis0" (FUN_01225d40 reads it with vmovaps) */

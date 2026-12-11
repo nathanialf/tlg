@@ -44,13 +44,25 @@ class Object00ccfd00 : public Object016b9108, public Base016d2068 /* derived nam
     int kind; /* +0x38: the constructor's argument */
     u8 unknown3c[0x4];
     Peer00ccfd00 *peer40; /* +0x40: detached by the destructor */
-    /* 0x58 bytes: the class at 0x16d3248 has its counted reference at +0x58
+                          /* 0x58 bytes: the class at 0x16d3248 has its counted reference at +0x58
      * (FUN_00e93310 allocates 0x68 and clears +0x58 and +0x60 after this
      * constructor; its destructor 0x13cbe00 releases +0x58 before this
      * one's); the fields are not traced */
-    float unknown48; /* +0x48: 1e9 from the constructor */
-    float unknown4c; /* +0x4c: 1e9 from the constructor */
-    int unknown50;   /* +0x50: zero from the constructor */
+
+  public:
+    /* the type "ConstraintData" registers these three by name (FUN_00ccdee0,
+     * FUN_00cbb0e0 at 0xccec84) */
+    float maxLinearImpulse;  /* +0x48: 1e9 from the constructor */
+    float maxAngularImpulse; /* +0x4c: 1e9 from the constructor */
+
+  private:
+    /* +0x50: zero from the constructor. The registration's
+     * "inertiaStabilizationFactor", a float (FUN_00eb14f0 reads it with
+     * vmovss at 0xeb1545); kept an int because the constructor's row
+     * (FUN_00ccfbe0) stores the zero merged with +0x4c (`mov qword
+     * [rbx+0x4c], 0x4e6e6b28`), which the float gives as +0x48 with +0x4c
+     * (round 1723E). */
+    int unknown50;
     u8 unknown54[0x4];
 };
 

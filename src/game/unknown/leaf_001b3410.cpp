@@ -2,22 +2,11 @@
 #include "tlg_types.h"
 
 #include "tlg_hks.h"
-
-/* derived names: the record at +0x30 of the record at +0x108 of the object
- * at 0x57c9390: the stages stroked so far, a bit each, at +0xc8 */
-struct Record057c9390_108_30 { /* derived name */
-    u8 unknown0[0xc8];
-    unsigned stages; /* +0xc8 */
-};
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x30];
-    Record057c9390_108_30 *unknown30;
-};
+#include "tlg_game_object016b1c18.h"
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
@@ -49,12 +38,12 @@ int FUN_001b3410(lua_State *state) /* derived name */
         int value = 0;
         if (state->base < state->top)
             value = FUN_00db6f40(state, state->base);
-        Record057c9390_108_30 *record = D_57c9390->unknown108->unknown30;
+        Object016ce308 *record = D_57c9390->unknown108->PerpetualData.get();
         const int bit = 1 << value;
-        if (!(record->stages & bit)) {
-            record->stages |= bit;
+        if (!(record->condorStrokeStages & bit)) {
+            record->condorStrokeStages |= bit;
             FUN_00a1cd10("TROPHY_Pet_Trico_in_All_Stages", value);
-            if (record->stages == 0x3fffc)
+            if (record->condorStrokeStages == 0x3fffc)
                 FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Pet_Trico_in_All_Stages");
         }
     }

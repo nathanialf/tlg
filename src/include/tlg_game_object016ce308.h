@@ -55,7 +55,15 @@ class Object016ce308 : public Object016b9108 /* derived name */
     Array01343a80<Name> names68;  /* +0x68 */
     Array01343a80<Name> names80;  /* +0x80 */
     Array01343a80<int> unknown98; /* +0x98: the element not traced */
-    u8 unknownb0[0x20];
+    u8 unknownb0[0x18];
+
+  public:
+    /* +0xc8: registered as "condorStrokeStages" (the type at 0x58270c8,
+     * "PerpetualData"): a bit per stage, set by FUN_001b3410 */
+    unsigned condorStrokeStages;
+
+  private:
+    u8 unknowncc[0x4];
     Array01343a80<int> unknownd0;          /* +0xd0: the element not traced */
     Array01343a80<int> unknowne8;          /* +0xe8: the element not traced */
     Array01343a80<int> unknown100;         /* +0x100: the element not traced */

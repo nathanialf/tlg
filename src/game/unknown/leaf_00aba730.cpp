@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016b1c18.h"
 
 /* the names func_00abc0a0.cpp's static initializer makes ("Helmet" and
  * "B_bhv_SD_2F") */
@@ -11,21 +12,9 @@ extern Name D_582ab98;
 
 extern const Type00503fb0 *D_5814678;
 
-/* derived names: the record at +0x38 of the record at +0x108 of the object
- * at 0x57c9390: an int at +0x2d4 */
-struct Member057c9390_108_38 { /* derived name */
-    u8 unknown0[0x2d4];
-    int unknown2d4; /* +0x2d4 */
-};
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x38];
-    Member057c9390_108_38 *unknown38; /* +0x38 */
-};
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108; /* +0x108 */
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
@@ -72,7 +61,8 @@ int FUN_00aba730(Object00aba730 *self, Argument00aba730 *argument) /* derived na
 {
     if (!(argument->described->name == D_582ab94))
         return 0;
-    if (!self->unknown184 || D_57c9390->unknown108->unknown38->unknown2d4 || !self->unknown1b8)
+    if (!self->unknown184 || D_57c9390->unknown108->GameProgress.get()->HaveColorSpray ||
+        !self->unknown1b8)
         return 0;
     Object016b85e0 *node = self->node;
     if (!node)

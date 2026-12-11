@@ -5,6 +5,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00cef280.h"
 #include "tlg_math.h"
 #include "tlg_game_object00ccfd00.h"
 
@@ -44,7 +45,7 @@ class Object016d31d8 : public Object00ccfd00, public Base016d31d8 /* derived nam
      * integer moves until the link folds them) */
     Object016d31d8(const Name &name)
         : Object00ccfd00(name, 4), unknown88(0), unknownd0(-90.0f), unknownd4(90.0f),
-          unknownd8(0.0f)
+          maxFrictionTorque(0.0f)
     {
         unknown90 = FLOAT4_X;
         unknowna0 = 1.0f;
@@ -58,11 +59,21 @@ class Object016d31d8 : public Object00ccfd00, public Base016d31d8 /* derived nam
         unknowncc = 0.0f;
     }
 
+    /* The type "ConstraintLimitedHinge" (D_5a8d780, 0xe0 bytes, parent
+     * "ConstraintPivot") registers the fields named in quotes (FUN_00e90e90,
+     * FUN_00cbb0e0 at 0xe91d77). */
+    /* +0x80: "ConstraintMotor": a counted reference, released by the
+     * destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the
+     * count dropped); the motor's description (FUN_00eb14f0 reads its
+     * object at +0x48) */
+    Ref00503fb0<Target00ea8480> motor;
+
   private:
-    /* +0x80: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held80;
-    int unknown88; /* +0x88: zero from the constructor; not traced */
+    /* +0x88: zero from the constructor. The registration's "motorAngle", a
+     * float (FUN_00eb14f0 reads it); kept an int because the creator's zero
+     * store is the int's (round 1723E: 451 bytes with the int, 445 with the
+     * float, the base 456 with the lock's four) */
+    int unknown88;
     u8 unknown8c[0x4];
     /* +0x90: the x axis from the constructor, one aligned store
      * (`vmovaps [rbx+0x90]`); not traced */
@@ -78,7 +89,11 @@ class Object016d31d8 : public Object00ccfd00, public Base016d31d8 /* derived nam
     float unknowncc;  /* +0xcc: zero from the constructor; not traced */
     float unknownd0;  /* +0xd0: -90.0 from the constructor; not traced */
     float unknownd4;  /* +0xd4: 90.0 from the constructor; not traced */
-    float unknownd8;  /* +0xd8: zero from the constructor; not traced */
+
+  public:
+    float maxFrictionTorque; /* +0xd8: "maxFrictionTorque", zero from the constructor */
+
+  private:
     u8 unknowndc[0x4];
 };
 

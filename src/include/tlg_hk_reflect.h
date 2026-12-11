@@ -15681,8 +15681,11 @@ class hkpConstraintData : public hkReferencedObject
      * wrapped data's forwarder (FUN_00067c60) passes on with a jmp (a bool
      * would keep the call, cookbook 25). */
     virtual hkBool unknownVirtual7() const = 0;
-    virtual void unknownVirtual8();
-    virtual void unknownVirtual9();
+    /* Slots 8 and 9 take a float (the game's constraint object hands them its
+     * description's "maxLinearImpulse" and "maxAngularImpulse", 0xeb152d and
+     * 0xeb153e). */
+    virtual void unknownVirtual8(float maximumLinearImpulse);
+    virtual void unknownVirtual9(float maximumAngularImpulse);
     virtual void unknownVirtual10();
     virtual float FUN_00082b90() const; /* vtable slot 11; derived name */
     virtual float FUN_00082ba0() const; /* vtable slot 12; derived name */
@@ -15690,7 +15693,9 @@ class hkpConstraintData : public hkReferencedObject
     virtual void unknownVirtual14();
     virtual int unknownVirtual15() const;
     virtual void unknownVirtual16();
-    virtual void unknownVirtual17();
+    /* Slot 17 takes a float and returns a result (the ragdoll's 0x7e2f0;
+     * the game hands it "inertiaStabilizationFactor", 0xeb154f). */
+    virtual hkResult unknownVirtual17(float factor);
     virtual void unknownVirtual18();
 
     /* Slot 19's default, kept by most constraint data vtables (the copy at
@@ -17302,6 +17307,13 @@ class hkpRagdollConstraintData : public hkpConstraintData
 
     /* derived name: target_bRca = target * transformA's rotation. */
     void FUN_0007df80(const hkMatrix3 &target);
+
+    /* derived name: the angular friction atom's maximum torque set (the
+     * game hands it the description's "maxFrictionTorque" at 0xeb16e5):
+     * one float stored at +0x128, the bytes of the limited hinge's
+     * FUN_000790b0 (its ball-socket atom's breach impulse is at +0x128
+     * too), which the linker folded it onto. */
+    void FUN_000790b0(float newMaxFrictionTorque);
 
     Atoms atoms;
 };

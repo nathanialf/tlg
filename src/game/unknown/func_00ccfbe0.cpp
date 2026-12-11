@@ -21,7 +21,8 @@ void FUN_00ce2900(List00ce22e0 *list, AtomicRef0045c470<Object016b9108> object);
  * puts itself in its class's list (Object016d1e20's shape,
  * leaf_00ceae70.cpp); the derived classes' creators call it */
 Object00ccfd00::Object00ccfd00(const Name &name, int kind)
-    : Object016b9108(name), kind(kind), peer40(0), unknown48(1e9f), unknown4c(1e9f), unknown50(0)
+    : Object016b9108(name), kind(kind), peer40(0), maxLinearImpulse(1e9f), maxAngularImpulse(1e9f),
+      unknown50(0)
 {
     FUN_00ce2900(D_5938c40->unknownb0, AtomicRef0045c470<Object016b9108>(this));
 }

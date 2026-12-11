@@ -24,4 +24,27 @@ static inline Object016b85e0 *findNode(const Name &name, Object016b85e0 *root) /
     return found;
 }
 
+/* the child of `node` whose name at +0x210 is `name`, null when none,
+ * looked up under the world's reader lock: the name is formed before the
+ * lock is taken and the children walked by address, an empty reference
+ * passed over (FUN_00ac5be0: the name built at 0xac5cab, the lock at
+ * 0xac5cdc, `mov r15, [rcx]; test r15, r15` at 0xac5d10; the same walk
+ * written out at 0x45ccb0 and 0x43bdc0) */
+static inline Object016b85e0 *findChild(const Name &name,
+                                        const Object016b85e0 *node) /* derived name */
+{
+    D_5938c40->world->lockRead();
+    Object016b85e0 *found = 0;
+    for (Ref00503fb0<Object016b85e0> *child = node->children, *end = child + node->childCount;
+         child != end; ++child) {
+        Object016b85e0 *object = child->get();
+        if (object && object->name210 == name) {
+            found = object;
+            break;
+        }
+    }
+    D_5938c40->world->unlockRead();
+    return found;
+}
+
 #endif

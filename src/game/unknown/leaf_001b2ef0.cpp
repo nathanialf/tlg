@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b1c18.h"
 
 /* derived names: the script C function "LoadProgress" (FUN_001bd010 registers
  * it through FUN_00c87e30, lea at 0x1db4ca): passes the object the pointer at
@@ -9,19 +10,14 @@
  * callee's return type is not traced. */
 struct lua_State;
 
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x5c];
-    int unknown5c;
-};
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00a26970(Member057c9390_108 *member); /* derived name */
+void FUN_00a26970(Object016b1c18 *member); /* derived name */
 
 int FUN_001b2ef0(lua_State *) /* derived name */
 {

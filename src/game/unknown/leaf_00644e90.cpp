@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b1c18.h"
 
 /* derived names: a condition returning whether the int at +0x2dc of the record
  * at +0x38 of the record at +0x108 of the object the pointer at 0x57c9390
@@ -8,24 +9,14 @@
  * FUN_013baad0 for the string's FUN_013bad90 hash), as leaf_00645d70.cpp's
  * condition; the registered conditions take no parameters and return a bool in
  * al. */
-struct Member057c9390_108_38 { /* derived name */
-    u8 unknown0[0x2dc];
-    int unknown2dc;
-};
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x38];
-    Member057c9390_108_38 *unknown38;
-};
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
 
 bool FUN_00644e90() /* derived name */
 {
-    return D_57c9390->unknown108->unknown38->unknown2dc == 1;
+    return D_57c9390->unknown108->GameProgress.get()->BoyInCage == 1;
 }

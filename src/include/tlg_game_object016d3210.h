@@ -27,7 +27,8 @@ class Object016d3210 : public Object00ccfd00, public Base016d31d8 /* derived nam
      * after it (each assigned from the constant lane by lane: the copies are
      * integer moves until the link folds them) */
     Object016d3210(const Name &name)
-        : Object00ccfd00(name, 5), unknown88(0), unknownd0(-1e9f), unknownd4(1e9f), unknownd8(0.0f)
+        : Object00ccfd00(name, 5), unknown88(0), minLinearLimit(-1e9f), maxLinearLimit(1e9f),
+          maxFrictionForce(0.0f)
     {
         unknown90 = FLOAT4_X;
         unknowna0 = 1.0f;
@@ -41,11 +42,20 @@ class Object016d3210 : public Object00ccfd00, public Base016d31d8 /* derived nam
         unknowncc = 0.0f;
     }
 
+    /* The type "ConstraintPrismatic" (D_5a8d798, 0xe0 bytes, parent
+     * "ConstraintPivot") registers the fields named in quotes (FUN_00e92100,
+     * FUN_00cbb0e0 at 0xe93165). */
+    /* +0x80: "ConstraintMotor": a counted reference, released by the
+     * destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the
+     * count dropped); the motor's description */
+    Ref00503fb0<Target00ea8480> motor;
+
   private:
-    /* +0x80: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held80;
-    int unknown88; /* +0x88: zero from the constructor; not traced */
+    /* +0x88: zero from the constructor. The registration's "motorPosition", a
+     * float (FUN_00eb14f0 reads it); kept an int because the creator's zero
+     * store is the int's (round 1723E: 451 bytes with the int, 445 with the
+     * float, the base 456 with the lock's four) */
+    int unknown88;
     u8 unknown8c[0x4];
     /* +0x90: the x axis from the constructor, one aligned store
      * (`vmovaps [rbx+0x90]`); not traced */
@@ -59,9 +69,13 @@ class Object016d3210 : public Object00ccfd00, public Base016d31d8 /* derived nam
     float unknownc4;  /* +0xc4: 1.0 from the constructor; not traced */
     float unknownc8;  /* +0xc8: zero from the constructor; not traced */
     float unknowncc;  /* +0xcc: zero from the constructor; not traced */
-    float unknownd0;  /* +0xd0: -1e9 from the constructor; not traced */
-    float unknownd4;  /* +0xd4: 1e9 from the constructor; not traced */
-    float unknownd8;  /* +0xd8: zero from the constructor; not traced */
+
+  public:
+    float minLinearLimit;   /* +0xd0: "minLinearLimit", -1e9 from the constructor */
+    float maxLinearLimit;   /* +0xd4: "maxLinearLimit", 1e9 from the constructor */
+    float maxFrictionForce; /* +0xd8: "maxFrictionForce", zero from the constructor */
+
+  private:
     u8 unknowndc[0x4];
 };
 

@@ -98,7 +98,15 @@ class Object016ce240 : public Object016b9108 /* derived name */
     Name name28; /* +0x28 */
     u8 unknown2c[0xc];
     Array01343a80<int> unknown38; /* +0x38: the element not traced */
-    u8 unknown50[0x10];
+
+  public:
+    /* the fields below carry their registered names (the type at 0x5826eb0,
+     * "GameProgress": a float at +0x50, ints at +0x54, +0x2d4 and +0x2dc) */
+    float tatooLevel;        /* +0x50: read by FUN_008d8ea0 (`vmovss xmm0, [rax+0x50]`) */
+    int soldierKillByCondor; /* +0x54: counted by FUN_0046ffe0 (`inc dword [rax+0x54]`) */
+
+  private:
+    u8 unknown58[0x8];
     Ref00503fb0<Ints016ce240> unknown60;   /* +0x60 */
     Ref00503fb0<Table016ce240> unknown68;  /* +0x68 */
     Array01343a80<int> unknown70;          /* +0x70: the element not traced */
@@ -107,7 +115,19 @@ class Object016ce240 : public Object016b9108 /* derived name */
     NameTable<Entry016ce240, 64> tablea8;  /* +0xa8 */
     Name name2c8;                          /* +0x2c8 */
     Name name2cc;                          /* +0x2cc */
-    u8 unknown2d0[0x3c];
+    u8 unknown2d0[0x4];
+
+  public:
+    int HaveColorSpray; /* +0x2d4: tested by FUN_00b10d50 and FUN_00aba730 */
+
+  private:
+    u8 unknown2d8[0x4];
+
+  public:
+    int BoyInCage; /* +0x2dc: the condition "IsBoy_InCage" (FUN_00644e90) compares it with 1 */
+
+  private:
+    u8 unknown2e0[0x2c];
     int unknown30c;               /* +0x30c: 0 from the constructor */
     Array01343a80<Name> names310; /* +0x310 */
 };
