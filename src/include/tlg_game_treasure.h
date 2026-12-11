@@ -6,6 +6,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b1c18.h"
 
 struct lua_State;
 
@@ -42,33 +43,20 @@ struct TreasureTable05827190 /* derived name */
      * name at +0x14 is `name`, or null (FUN_00a27ad0) */
     inline Treasure05827190 *findEquipped(Name name); /* derived name */
 
-    u8 unknown0[0x38];
+    u8 unknown0[0x30];
+    int unknown30; /* +0x30: cleared by "SaveData_NewGame" (0x1b3032) and by FUN_00a26c10 (0xa26efd) */
+    u8 unknown34[0x4];
     Array05943280<Treasure05827190> treasures; /* +0x38 */
 };
 
 extern TreasureTable05827190 *D_5827190;
 
-/* derived names: the treasure state at +0x30 of the record at +0x108 of the
- * game record at 0x57c9390: the count of treasures at +0x30 and four arrays
- * of names from +0x38 (each cleared by FUN_00a27850) */
-struct TreasureState00a27400 /* derived name */
-{
-    u8 unknown0[0x30];
-    int unknown30;                 /* +0x30 */
-    Array05943280<Name> opened;    /* +0x38: derived name */
-    Array05943280<Name> unknown50; /* +0x50 */
-    Array05943280<Name> unknown68; /* +0x68 */
-    Array05943280<Name> unknown80; /* +0x80 */
-};
-
-struct TreasureHolder057c9390 { /* derived name */
-    u8 unknown0[0x30];
-    TreasureState00a27400 *treasure; /* +0x30: derived name */
-};
-
+/* the save record at +0x108 (tlg_game_object016b1c18.h): its perpetual
+ * data holds the count of treasures ("treasurePoint") and the four arrays
+ * of names from +0x38, each cleared by FUN_00a27850 */
 struct Treasures057c9390 { /* derived name: the game record's view here */
     u8 unknown0[0x108];
-    TreasureHolder057c9390 *unknown108; /* +0x108 */
+    Object016b1c18 *unknown108; /* +0x108 */
 };
 
 extern Treasures057c9390 *D_57c9390;
@@ -78,11 +66,11 @@ extern Treasures057c9390 *D_57c9390;
  * release before the answer is tested: 0x883263 to 0x8832c3) */
 inline bool isEquipped(Name name) /* derived name */
 {
-    return D_57c9390->unknown108->treasure->unknown50.indexOf(name) >= 0;
+    return D_57c9390->unknown108->PerpetualData.get()->equipTreasures.indexOf(name) >= 0;
 }
 
 /* the name handed to the treasure state (leaf_00a278a0.cpp) */
-void FUN_00a1c730(TreasureState00a27400 *state, unsigned name); /* derived name */
+void FUN_00a1c730(Object016ce308 *state, unsigned name); /* derived name */
 
 /* derived name: the same with the name taken by value: the copy's `lock
  * inc` before the state is read, its release after the call (0x8832cf,
@@ -95,7 +83,8 @@ void handTreasureName(Name name); /* derived name */
 
 inline Treasure05827190 *TreasureTable05827190::findEquipped(Name name)
 {
-    const Array05943280<Name> &equipped = D_57c9390->unknown108->treasure->unknown50;
+    const Array05943280<Name> &equipped =
+        D_57c9390->unknown108->PerpetualData.get()->equipTreasures;
     for (const Name *entry = equipped.begin(); entry != equipped.end(); ++entry) {
         Treasure05827190 *treasure = find(*entry);
         if (treasure->unknown14 == name)

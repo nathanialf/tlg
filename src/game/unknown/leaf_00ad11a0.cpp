@@ -10,9 +10,11 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object004ba970.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
 #include "tlg_game_segment002a4840.h"
+#include "tlg_game_trophysetting.h"
 #include "tlg_game_value00acfd10.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -355,31 +357,13 @@ void FUN_00acf090(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.
 }
 
 /* derived names: the trophy counters of the same table (lea at 0xad43c8 and
- * 0xad43fc): the count at +0xb4 or +0xb8 of the record at +0x30 of the
- * perpetual data (+0x108 of the object at 0x57c9390) is raised; at the
- * threshold the record FUN_00a285e0 returns holds (+0x34, +0x40) the trophy
- * is unlocked (FUN_00cb5f90, as the script's "UnlockTrophy" does); the
- * progress is reported (FUN_00a1cd10) and the data saved (FUN_00a26130, as
- * "SavePerpetual" does). */
-struct Counts00ad2cf0 { /* derived name */
-    u8 unknown0[0x2c];
-    int unknown2c; /* +0x2c: raised by FUN_00ad2bc0 */
-    u8 unknown30[0x84];
-    int helmetsPulledOff; /* +0xb4, derived name */
-    int pulseDefeats;     /* +0xb8, derived name */
-    int tricoDefeats;     /* +0xbc, derived name */
-};
-
-struct Counts00ad2df0 { /* derived name */
-    u8 unknown0[0x54];
-    int unknown54; /* +0x54: raised by FUN_00ad2df0 */
-};
-
-struct TreasureHolder057c9390 { /* derived name */
-    u8 unknown0[0x30];
-    Counts00ad2cf0 *counts;    /* +0x30, derived name */
-    Counts00ad2df0 *unknown38; /* +0x38 */
-};
+ * 0xad43fc): a count of the save record's perpetual data
+ * (tlg_game_object016b1c18.h: +0x108 of the object at 0x57c9390;
+ * "soldierKillByBoy" at +0xb4 or "soldierPulseKill" at +0xb8) is raised; at
+ * the threshold the trophy setting holds (tlg_game_trophysetting.h) the
+ * trophy is unlocked (FUN_00cb5f90, as the script's "UnlockTrophy" does);
+ * the progress is reported (FUN_00a1cd10) and the data saved (FUN_00a26130,
+ * as "SavePerpetual" does). */
 
 /* the record at +0x900 of the record at +0x38: the time at +0x44
  * (FUN_00ad0020, FUN_00ad0150) */
@@ -422,15 +406,7 @@ struct Object057c9390 { /* derived name */
     u8 unknown0[0x38];
     Member057c9390_38 *unknown38; /* +0x38 */
     u8 unknown40[0xc8];
-    TreasureHolder057c9390 *unknown108;
-};
-
-struct Thresholds00a285e0 { /* derived name */
-    u8 unknown0[0x34];
-    int helmetsPulledOff; /* +0x34, derived name */
-    u8 unknown38[0x8];
-    int pulseDefeats; /* +0x40, derived name */
-    int tricoDefeats; /* +0x44, derived name */
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 struct Trophies00cb5f90; /* derived name */
@@ -492,28 +468,27 @@ struct Object05938c40 { /* derived name */
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
-Thresholds00a285e0 *FUN_00a285e0();                            /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);             /* derived name */
-void FUN_00a26130(TreasureHolder057c9390 *member);             /* derived name */
+void FUN_00a26130(Object016b1c18 *member);                     /* derived name */
 
 void FUN_00ad2cf0(MarkerEvent00ad3090 *) /* derived name */
 {
-    Counts00ad2cf0 *counts = D_57c9390->unknown108->counts;
-    int count = ++counts->helmetsPulledOff;
-    if (count >= FUN_00a285e0()->helmetsPulledOff)
+    Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
+    int count = ++counts->soldierKillByBoy;
+    if (count >= FUN_00a285e0()->soldierHelmetDefeat)
         FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Pull_off_Soldier_Helmet");
-    FUN_00a1cd10("TROPHY_Pull_off_Soldier_Helmet", counts->helmetsPulledOff);
+    FUN_00a1cd10("TROPHY_Pull_off_Soldier_Helmet", counts->soldierKillByBoy);
     FUN_00a26130(D_57c9390->unknown108);
 }
 
 void FUN_00ad2d70(MarkerEvent00ad3090 *) /* derived name */
 {
-    Counts00ad2cf0 *counts = D_57c9390->unknown108->counts;
-    int count = ++counts->pulseDefeats;
-    if (count >= FUN_00a285e0()->pulseDefeats)
+    Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
+    int count = ++counts->soldierPulseKill;
+    if (count >= FUN_00a285e0()->soldierPulseKill)
         FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Pulse_Soldier_Defeat");
-    FUN_00a1cd10("TROPHY_Pulse_Soldier_Defeat", counts->pulseDefeats);
+    FUN_00a1cd10("TROPHY_Pulse_Soldier_Defeat", counts->soldierPulseKill);
     FUN_00a26130(D_57c9390->unknown108);
 }
 
@@ -913,7 +888,7 @@ void FUN_00ad2bc0(MarkerEvent00ad3090 *event) /* derived name */
     Component00503fb0 *component = markerComponent(event);
     if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3e) {
         Object057c9390 *data = D_57c9390;
-        ++data->unknown108->counts->unknown2c;
+        ++data->unknown108->PerpetualData.get()->numCaptured;
         FUN_00a26130(data->unknown108);
     }
 }
@@ -1113,11 +1088,11 @@ static inline void countTricoDefeat(MarkerEvent00ad3090 *event) /* derived name 
         if (D_57c9390->unknown38->unknown900->unknown44 -
                 static_cast<Component057d4a68 *>(component)->unknowna80 <
             0.25f) {
-            Counts00ad2cf0 *counts = D_57c9390->unknown108->counts;
-            int count = ++counts->tricoDefeats;
-            if (count >= FUN_00a285e0()->tricoDefeats)
+            Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
+            int count = ++counts->soldierRescueKill;
+            if (count >= FUN_00a285e0()->soldierRescueKill)
                 FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Trico_Soldier_Defeat");
-            FUN_00a1cd10("TROPHY_Trico_Soldier_Defeat", counts->tricoDefeats);
+            FUN_00a1cd10("TROPHY_Trico_Soldier_Defeat", counts->soldierRescueKill);
             FUN_00a26130(D_57c9390->unknown108);
         }
     }
@@ -1127,7 +1102,7 @@ void FUN_00ad2df0(MarkerEvent00ad3090 *event) /* derived name */
 {
     Component00503fb0 *component = markerComponent(event);
     if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3f) {
-        ++D_57c9390->unknown108->unknown38->unknown54;
+        ++D_57c9390->unknown108->GameProgress.get()->soldierKillByCondor;
         countTricoDefeat(event);
     }
 }

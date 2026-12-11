@@ -112,12 +112,16 @@ class Object016ce240 : public Object016b9108 /* derived name */
      * still called unknown<offset> has no reader in the tree yet */
     Name Stage; /* +0x24 */
     Name Scene; /* +0x28 */
-    u8 unknown2c[0xc];
+    unsigned
+        playableSec; /* +0x2c: read as unsigned (0xa26cc2: `mov eax, [rbx+0x2c]; vcvtsi2ss xmm0, xmm0, rax`) */
+    u8 unknown30[0x8];
     Array01343a80<int>
         unknown38;           /* +0x38: registered as "tatooLevelStock"; the element not traced */
     float tatooLevel;        /* +0x50: read by FUN_008d8ea0 (`vmovss xmm0, [rax+0x50]`) */
     int soldierKillByCondor; /* +0x54: counted by FUN_0046ffe0 (`inc dword [rax+0x54]`) */
-    u8 unknown58[0x8];
+    float
+        condorPainCounter; /* +0x58: compared with the trophy setting's "minimumPainCounter" (0xa26d72) */
+    u8 unknown5c[0x4];
     Ref00503fb0<Ints016ce240> unknown60;    /* +0x60: registered as "GuideProgress" */
     Ref00503fb0<Table016ce240> CondorState; /* +0x68 */
     Array01343a80<int> hungryEvent;         /* +0x70 */

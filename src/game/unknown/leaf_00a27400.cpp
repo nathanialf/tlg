@@ -6,10 +6,10 @@
  * then the boy's six treasure names and Trico's one are added to the opened
  * names unless already there (each searched in line, then FUN_004cd930,
  * which searches again). Returns 0. */
-static void open(TreasureState00a27400 *state, const Name &name) /* derived name */
+static void open(Object016ce308 *state, const Name &name) /* derived name */
 {
-    if (state->opened.indexOf(name) < 0)
-        state->opened.addUnique(name);
+    if (state->treasures.indexOf(name) < 0)
+        state->treasures.addUnique(name);
 }
 
 // NONMATCHING: 298/303 at 1099 bytes (single unit, round 798C): the base loads both globals first and walks the two
@@ -17,8 +17,8 @@ static void open(TreasureState00a27400 *state, const Name &name) /* derived name
 // build walks the state's chain whole first
 int FUN_00a27400(lua_State *) /* derived name */
 {
-    TreasureState00a27400 *state = D_57c9390->unknown108->treasure;
-    state->unknown30 = D_5827190->treasures.size();
+    Object016ce308 *state = D_57c9390->unknown108->PerpetualData.get();
+    state->treasurePoint = D_5827190->treasures.size();
     open(state, Name("treasureId_boy00"));
     open(state, Name("treasureId_boy01"));
     open(state, Name("treasureId_boy02"));

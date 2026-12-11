@@ -10,19 +10,19 @@
 int FUN_00a278a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 1) {
-        TreasureState00a27400 *treasure = D_57c9390->unknown108->treasure;
+        Object016ce308 *treasure = D_57c9390->unknown108->PerpetualData.get();
         Name name = nameArgument(state, 1);
-        const int opened = treasure->opened.indexOf(name);
+        const int opened = treasure->treasures.indexOf(name);
         if (opened >= 0)
-            treasure->opened.removeAt(opened);
+            treasure->treasures.removeAt(opened);
         FUN_00a1c730(treasure, name.index);
-        if (treasure->unknown68.indexOf(name) >= 0)
-            treasure->unknown68.removeAt(treasure->unknown68.indexOf(name));
+        if (treasure->useTreasures.indexOf(name) >= 0)
+            treasure->useTreasures.removeAt(treasure->useTreasures.indexOf(name));
     }
     return 0;
 }
 
 void handTreasureName(Name name)
 {
-    FUN_00a1c730(D_57c9390->unknown108->treasure, name.index);
+    FUN_00a1c730(D_57c9390->unknown108->PerpetualData.get(), name.index);
 }

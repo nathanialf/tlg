@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_trophysetting.h"
 
 /* derived names: the script C function "Soldier_TROPHY_IncCount_PulseDefeat"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x223590): reads
@@ -34,25 +36,9 @@ struct Component0046fe50 : Component00503fb0 { /* derived name */
     int unknown480; /* +0x480 */
 };
 
-/* derived names: the trophy counts (leaf_00ad11a0.cpp) */
-struct Counts0046fe50 { /* derived name */
-    u8 unknown0[0xb8];
-    int pulseDefeats; /* +0xb8, derived name */
-};
-
-struct TreasureHolder057c9390 { /* derived name */
-    u8 unknown0[0x30];
-    Counts0046fe50 *counts; /* +0x30, derived name */
-};
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    TreasureHolder057c9390 *unknown108; /* +0x108 */
-};
-
-struct Thresholds00a285e0 { /* derived name */
-    u8 unknown0[0x40];
-    int pulseDefeats; /* +0x40, derived name */
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 struct Trophies00cb5f90; /* derived name */
@@ -68,10 +54,9 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-Thresholds00a285e0 *FUN_00a285e0();                                         /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name);              /* derived name */
 void FUN_00a1cd10(const char *name, int progress);                          /* derived name */
-void FUN_00a26130(TreasureHolder057c9390 *member);                          /* derived name */
+void FUN_00a26130(Object016b1c18 *member);                                  /* derived name */
 
 int FUN_0046fe50(lua_State *state) /* derived name */
 {
@@ -84,11 +69,11 @@ int FUN_0046fe50(lua_State *state) /* derived name */
         if (component && component->unknown480 != 0)
             return 0;
     }
-    Counts0046fe50 *counts = D_57c9390->unknown108->counts;
-    int count = ++counts->pulseDefeats;
-    if (count >= FUN_00a285e0()->pulseDefeats)
+    Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
+    int count = ++counts->soldierPulseKill;
+    if (count >= FUN_00a285e0()->soldierPulseKill)
         FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Pulse_Soldier_Defeat");
-    FUN_00a1cd10("TROPHY_Pulse_Soldier_Defeat", counts->pulseDefeats);
+    FUN_00a1cd10("TROPHY_Pulse_Soldier_Defeat", counts->soldierPulseKill);
     FUN_00a26130(D_57c9390->unknown108);
     return 0;
 }

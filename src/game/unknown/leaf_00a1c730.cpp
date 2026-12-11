@@ -14,10 +14,10 @@ static inline bool operator==(const Name &name, unsigned index)
  * when they hold it (searched twice: the found test, then the removal's own
  * search), and FUN_00850590 run after it, as a tail call; nothing done when
  * it is not there */
-void FUN_00a1c730(TreasureState00a27400 *state, unsigned name)
+void FUN_00a1c730(Object016ce308 *state, unsigned name)
 {
-    if (state->unknown50.indexOf(name) >= 0) {
-        state->unknown50.removeAt(state->unknown50.indexOf(name));
+    if (state->equipTreasures.indexOf(name) >= 0) {
+        state->equipTreasures.removeAt(state->equipTreasures.indexOf(name));
         FUN_00850590();
     }
 }

@@ -60,14 +60,23 @@ class Object016ce308 : public Object016b9108 /* derived name */
     /* the fields below carry their registered names (the type at 0x58270c8,
      * "PerpetualData"), each with the type its readers read it with; a field
      * still called unknown<offset> has no reader in the tree yet */
-    u8 unknown24[0x14];
+    int lap;           /* +0x24 */
+    int numGameover;   /* +0x28 */
+    int numCaptured;   /* +0x2c */
+    int treasurePoint; /* +0x30 */
+    u8 unknown34[0x4];
     Array01343a80<Name> treasures;          /* +0x38 */
     Array01343a80<Name> equipTreasures;     /* +0x50 */
     Array01343a80<Name> useTreasures;       /* +0x68 */
     Array01343a80<Name> onceEquipTreasures; /* +0x80 */
     Array01343a80<int> shownHints;          /* +0x98 */
-    u8 unknownb0[0x18];
-    unsigned condorStrokeStages; /* +0xc8: a bit per stage, set by FUN_001b3410 */
+    int soldierItemHit;                     /* +0xb0 */
+    int soldierKillByBoy;                   /* +0xb4 */
+    int soldierPulseKill;                   /* +0xb8 */
+    int soldierRescueKill;                  /* +0xbc */
+    int condorTailRescueSuccess;            /* +0xc0 */
+    int condorCacheEatSuccess;              /* +0xc4 */
+    unsigned condorStrokeStages;            /* +0xc8: a bit per stage, set by FUN_001b3410 */
     u8 unknowncc[0x4];
     Array01343a80<int> condorUsedPeepHole; /* +0xd0 */
     Array01343a80<int> condorEatenBarrels; /* +0xe8 */

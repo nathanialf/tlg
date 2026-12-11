@@ -5,6 +5,7 @@
 #include "tlg_game_mode00ac1020.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_trophysetting.h"
 
 /* derived names: the function at 0x16b39a0 (a vtable slot; its vtable without
  * a row): through the pointer at +0x8 to the record whose first field points
@@ -65,13 +66,6 @@ struct Object057c9390 { /* derived name: the object, seen from here */
     Member00acd5b0_38 *unknown38; /* +0x38 */
 };
 
-/* the record FUN_00a285e0 returns: a time at +0x38 (leaf_00ad11a0.cpp
- * reads its trophy thresholds) */
-struct Thresholds00a285e0 { /* derived name */
-    u8 unknown0[0x38];
-    float unknown38; /* +0x38 */
-};
-
 struct Member05938c40_f68; /* derived name */
 
 struct Object05938c40 { /* derived name: the object, seen from here */
@@ -83,7 +77,6 @@ extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 extern Name D_582c380; /* "s_Cling_Start" (leaf_00acd760.cpp) */
 
-Thresholds00a285e0 *FUN_00a285e0();                              /* derived name */
 void FUN_00cb5f90(Member05938c40_f68 *member, const char *name); /* derived name */
 
 /* derived names: a soldier AI mode whose vtable is at 0x16b3910 (stored by
@@ -124,7 +117,7 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
         break;
     case 1: {
         float elapsed = D_57c9390->unknown38->unknown900->time44 - self->time20;
-        if (elapsed > FUN_00a285e0()->unknown38)
+        if (elapsed > FUN_00a285e0()->soldierClingTime)
             FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Hang_on_Soldier_Back");
         Holder00acd5b0 *holder = D_57c9390->unknown38->unknown900->unknown50->unknown18;
         Object016b85e0 *node;

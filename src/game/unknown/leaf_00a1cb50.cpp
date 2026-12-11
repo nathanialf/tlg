@@ -10,7 +10,7 @@
 extern const char D_15a3e94[94];
 
 void FUN_00a1cd10(const char *name, int progress);               /* derived name */
-void FUN_00a26130(TreasureHolder057c9390 *holder);               /* derived name */
+void FUN_00a26130(Object016b1c18 *member);                       /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
 
 /* derived names: the trophy's count of the part at `index` raised (the
