@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_segment002a4840.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -12,6 +13,9 @@
 // has (x * x + z * z) + y * y, a regrouping made after the IR (the same regrouping is the
 // base's own in the first dot product at 0x2a48dd and absent in the second in both), and
 // `product + start` for the base's `start + product` at 0x2a494b.
+// Round 1705E, measured: with unaligned Float4 pointees the two end copies are `vmovups` where the base
+// has `vmovaps xmm0, [rsi]; vmovaps [rcx], xmm0` (0x2a48fc, 0x2a4931): the pointees are 16-byte aligned
+// (46/91 with Float4). Round 1706E: one declaration, tlg_game_segment002a4840.h; 50/91 as before.
 float FUN_002a4840(const Float4A &point, const Float4A &start, const Float4A &end,
                    Float4A *nearest) /* derived name */
 {

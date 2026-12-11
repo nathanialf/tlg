@@ -11,6 +11,6 @@ extern const unsigned D_151f484[];
 Float4 Object016aa1b0::slot8(int index) const
 {
     if (index >= 0 && index < slot7() - 1)
-        return entries[D_151f484[index]].point;
+        return Float4(entries[D_151f484[index]].point);
     return Object016aa0d0::slot8(index);
 }

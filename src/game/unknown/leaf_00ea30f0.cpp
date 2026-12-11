@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_result00eac420.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
 
@@ -81,18 +82,6 @@ struct Description00ea30f0 { /* derived name */
     int entry; /* +0x60 */
     u8 unknown64[0x4];
     int unknown68;
-};
-
-/* derived names: what FUN_00eac420 writes, its two words at +0x8 and
- * +0x10 and three points from +0x20 (the base's 0xea2e80 copies them) */
-struct Result00eac420 { /* derived name */
-    u64 unknown0;
-    u64 unknown8;
-    int unknown10;
-    u8 unknown14[0xc];
-    Vec4 unknown20;
-    Vec4 unknown30;
-    Vec4 unknown40;
 };
 
 /* derived names: a point: x, y, z and a w of one */

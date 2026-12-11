@@ -16,6 +16,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016ba190.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_triple00d0da20.h"
 
 /* derived names: an element of the array at +0x238, 0x50 bytes: a block at
  * +0x30 released when the element is destroyed (0x516290's loop, `mov rax,
@@ -81,6 +82,16 @@ static_assert(__builtin_offsetof(PathPoint0051b980, step14) == 0x14 &&
  * neighbours (written to `radius`, FLT_MAX when they are in a line), in the
  * horizontal plane when `flat` is set; 0 when a neighbour is missing */
 int FUN_0051f6a0(float *radius, const PathPoint0051b980 *point, int flat);
+
+/* derived names: a point as the path saves it, 0x1c bytes (FUN_01354b10:
+ * `imul rax, rax, 0x1c`): where it is, the direction to the next and the
+ * length; the two triples are copied one float at a time (as integers,
+ * 0x1354b90 to 0x1354ba6), the length read as a float */
+struct SavedPoint01354b10 {   /* derived name */
+    Triple00d0da20 position;  /* +0x0 */
+    Triple00d0da20 direction; /* +0xc */
+    float length;             /* +0x18 */
+};
 
 class Object016ab1d8 : public Object016b85e0 /* derived name */
 {
@@ -170,8 +181,9 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     float TestMoveSpeed;                 /* +0x3f8: registered; 0.05 */
     int TestReset;                       /* +0x3fc: registered */
     Ref00503fb0<Object016b9108> Navmesh; /* +0x400: registered; emptied by the constructor */
-    /* +0x408: registered "PointsSerialize" (kind 14), elements not read yet */
-    Array01343a80<int> PointsSerialize;
+    /* +0x408: registered "PointsSerialize" (kind 14): the points as they
+     * are saved, made into the list again by FUN_01354b10 */
+    Array01343a80<SavedPoint01354b10> PointsSerialize;
     int PointsSerializeBaseIndex; /* +0x420: registered; -1 */
     u8 padding424[0xc];
 

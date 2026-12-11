@@ -3,55 +3,6 @@
 #include "tlg_game_log.h"
 #include "tlg_math.h"
 
-/* derived names: the 'XAIT' owner FUN_00593e30 builds back from an 'XFIT'
- * one on its stack (0x1c0 bytes): the codes, the builder's list and
- * handlers, -1.0f at +0xf0 and +0xf4 and -1 at +0xf8 as FUN_005269a0 makes
- * them, the four pointers the 'XFIT' owner keeps (ValueOwner583950's +0x108,
- * +0x110, +0x120 and +0x128) put back, two (0, 0, 0, 1) vectors at +0x190 */
-struct XaitOwner593e30 : Owner583950 { /* derived name */
-
-    explicit XaitOwner593e30(const ValueOwner583950 &builder)
-        : Owner583950(fourCharCode('X', 'A', 'I', 'T'), 0, builder.cursor.list, builder.unknown18,
-                      builder.handlers, builder.unknown28),
-          unknownf0(-1.0f), unknownf4(-1.0f), unknownf8(-1), unknown100(0), unknown108(0),
-          unknown118(0), unknown120(0), unknown128(0), unknown130(0), unknown138(0), unknown140(0),
-          unknown148(0), unknown150(0), unknown158(0), unknown160(0), unknown168(0), unknown170(0),
-          unknown178(0), unknown180(0), unknown190(0.0f, 0.0f, 0.0f, 1.0f),
-          unknown1a0(0.0f, 0.0f, 0.0f, 1.0f), unknown1b0(0)
-    {
-        unknown100 = builder.unknown108;
-        unknown120 = builder.unknown110;
-        unknown180 = builder.unknown120;
-        unknown1b0 = builder.unknown128;
-    }
-
-    float unknownf0; /* +0xf0 */
-    float unknownf4; /* +0xf4 */
-    int unknownf8;   /* +0xf8 */
-    u8 unknownfc[4];
-    void *unknown100; /* +0x100 */
-    void *unknown108;
-    u8 unknown110[8];
-    void *unknown118;
-    void *unknown120; /* +0x120 */
-    void *unknown128;
-    void *unknown130;
-    void *unknown138;
-    void *unknown140;
-    void *unknown148;
-    void *unknown150;
-    void *unknown158;
-    void *unknown160;
-    void *unknown168;
-    long unknown170; /* +0x170 */
-    void *unknown178;
-    void *unknown180; /* +0x180 */
-    u8 unknown188[8];
-    Float4A unknown190; /* +0x190 */
-    Float4A unknown1a0; /* +0x1a0 */
-    void *unknown1b0;   /* +0x1b0 */
-};
-
 /* derived names: the node FUN_00593e30 is given at +0x38 of its argument:
  * its children run in a mode (+0x3c, +0x40, +0x48) give an answer; the
  * answer turning on eases the value from where it is to +0x38 over the
@@ -92,11 +43,15 @@ extern const char D_158547f[71]; /* the message's format */
  * table that holds it): the node's conditions run under an 'XAIT' owner,
  * the value eased between the node's two values as the answer turns, the
  * owner's value scaled by it handed to each child. Returns 0. */
-// NONMATCHING: 1079 bytes for 1063, 85/251 single-unit (1 compile, round 1629B): the cursor
+// NONMATCHING: 1047 bytes for 1063, 96/251 single-unit (round 1706E, 1 compile, on the header's
+// XaitOwner583950: the frame is the base's 0x1f8 and the owner's vectors one 32-byte store): the cursor
 // searches, the condition run, the eases, the message and the children's dispatch are the base's in
-// kind. Left: the owner's frame is 0x20 short (base at -0x210, 0x1f8 frame) and its two (0, 0, 0, 1)
-// vectors are one 32-byte constant store in the base (`vmovups [rbp-0x80], ymm1` of 0x14e4440);
-// the state switch tests 1 before 0 here; the answer is kept in ecx and the last answer in edx
+// kind. Left: the owner's +0xc, +0x28 and +0x10 are stored after its +0x120 in the base (0x593f9d on;
+// the same in FUN_005938b0, see its note); the state switch tests 1 before 0 here; the base makes
+// `last == 0` and `answer == 0` values (`sete al`, `sete bl`, 0x5940a0 and 0x5940d9) and tests the
+// answer, then the last, then the reverse; it carries the durations it has just stored as integers
+// (`mov edx, [r15+0x2c]` .. `vmovd xmm1, edx`) and clamps the ratio without a branch (`vminss` with 1,
+// `vcmpltss` against 0, `vandnps`, 0x594147 on) where this build reloads and branches
 int FUN_00593e30(ValueOwner583950 *self, void *arg) /* derived name */
 {
     SwitchNode593e30 *node =
@@ -104,7 +59,7 @@ int FUN_00593e30(ValueOwner583950 *self, void *arg) /* derived name */
     SwitchValue593e30 *value =
         self->cursor.select(node) ? reinterpret_cast<SwitchValue593e30 *>(self->currentValue()) : 0;
     u8 *state = self->selectState(node);
-    XaitOwner593e30 owner(*self);
+    XaitOwner583950 owner(*self);
     const int answer = owner.runChildren(node->mode, node->conditions, node->conditionCount);
     const float in = self->floatValue;
     float eased;

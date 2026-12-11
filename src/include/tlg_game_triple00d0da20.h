@@ -3,6 +3,8 @@
 #ifndef TLG_GAME_TRIPLE00D0DA20_H
 #define TLG_GAME_TRIPLE00D0DA20_H
 
+#include "tlg_math.h"
+
 /* derived names: three 4-byte values copied one by one (FUN_013cb600
  * clears a local of it, the first by a 4-byte store and the other two by
  * one 8-byte store, has FUN_00c8e050 fill it and appends it at 0x13cb90e);
@@ -32,5 +34,15 @@ struct Triple00d0da20 { /* derived name */
         return x == o.x && y == o.y && z == o.z;
     }
 };
+
+/* derived name: the four floats made of a triple and a fourth, the three
+ * copied one by one (FUN_01354b10: the lanes go from the saved point to the
+ * list's point as integers, `mov [rax+0x30], r14d`, the fourth a constant).
+ * The engine's four-float constructor from three; it stands here because
+ * tlg_math.h does not know the triple. */
+inline Float4 withW(const Triple00d0da20 &v, float w) /* derived name */
+{
+    return Float4(v.x, v.y, v.z, w);
+}
 
 #endif

@@ -27,13 +27,15 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     Float4 slot8(int index) const; /* FUN_004b3be0 */
     void slot10();                 /* FUN_004b32b0, empty */
     /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
-    bool chainsApart(const Float4 *point, float reach, float unused) const; /* derived name */
+    bool chainsApart(const Float4A &point, float reach, float unused) const; /* derived name */
 
   private:
     /* the points slot 8 hands back: 32-byte entries from +0x2d0, the first
-     * 16 bytes the point (`vmovups`); the rest is not traced */
+     * 16 bytes the point (`vmovups` into slot 8's unaligned answer; handed
+     * to FUN_002a4840 as they lie, which copies them with aligned moves);
+     * the rest is not traced */
     struct Entry004b3be0 { /* derived name */
-        Float4 point;
+        Float4A point;
         u8 unknown10[0x10];
     };
 

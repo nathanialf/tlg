@@ -467,7 +467,11 @@ static inline bool isListed(Name name)
 // (round 606D, scratch d606/f20x.pa.txt): the link stage's late SimplifyCFG inserts the flag's phi
 // (SimplifyCondBranchToCondBranch, SimplifyCFG.cpp:2376) and FoldCondBranchOnPHI (:1710) threads it when the
 // push block, phi included, holds 11 instructions or fewer; the build's holds 10, so the base's held 12: two IR
-// instructions more there that emit nothing of their own
+// instructions more there that emit nothing of their own. Round 1705E, a diagnostic taken back: with the
+// push written in place and the top advanced in integers (`(HksObject *)((unsigned long)top + sizeof(HksObject))`:
+// ptrtoint, add, inttoptr for the one gep, the two instructions) the function is EQUAL 87/87 at 323 in a mini with
+// leaf_00c91140.cpp, so the count is the whole residue; the developers' form that adds two is not found
+// (pushBoolean's own form is the rows'; a second form for this site is not written)
 int FUN_00641f20(lua_State *state) /* derived name */
 {
     Name name;

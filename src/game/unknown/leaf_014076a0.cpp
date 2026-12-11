@@ -25,6 +25,9 @@ struct Track014076a0 { /* derived name */
 
 /* derived name: slot 1: the joint's pose read and its axes kept
  * (FUN_013e84b0), then the second joint's pose and its x axis */
+// NONMATCHING: module only: equal single-unit (87 instructions, 330 bytes; round 1705E); in a mini that
+// holds leaf_013e84b0.cpp and func_004cd040.cpp the link inlines FUN_013e84b0 (and what it inlines) where the
+// base calls it: class K (leaf_013e84b0.cpp's note; NOTES round 513D: what keeps them calls is open)
 void FUN_014076a0(Track014076a0 *self) /* derived name */
 {
     FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;

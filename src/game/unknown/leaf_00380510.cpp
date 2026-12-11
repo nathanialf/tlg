@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_segment002a4840.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -56,9 +57,6 @@ struct Query00380510 {          /* derived name */
     u8 unknown18[0x8];
     Float4A found; /* +0x20 */ /* derived name */
 };
-
-float FUN_002a4840(const Float4A &point, const Float4A &start, const Float4A &end,
-                   Float4A *nearest); /* derived name */
 
 /* derived name: the owner's active link nearest the query's point, null
  * where the nearest point's height is more than 4 from the point's.

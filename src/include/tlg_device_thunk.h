@@ -755,6 +755,13 @@ struct Record583950Kind40 {
     Float4 unknown30; /* +0x30 */
 };
 
+/* The owner's value as it lies: sixteen aligned bytes that a handler saves
+ * and gives back whole, each a copy through the handler's stack with
+ * aligned moves (FUN_005938b0, 0x593a3b and 0x593a8b). derived name */
+struct alignas(16) Value583950 {
+    float lanes[4];
+};
+
 /* An owner with a current value ('XFIT', built by FUN_00588200 from an
  * 'XAIT' owner's +0x158): the handlers of the tables at +0x42a0 and +0x44a0
  * of FUN_00525530's object (the value at +0xf0 read by its type at +0x100:
@@ -767,14 +774,15 @@ struct ValueOwner583950 : Owner583950 {
     union {
         int intValue;
         float floatValue;
-        Float4A vector; /* a copy of it is one aligned 16-byte move (FUN_0058fc10) */
+        Float4A vector;    /* a copy of it is one aligned 16-byte move (FUN_0058fc10) */
+        Value583950 value; /* the whole of it, whatever its type (derived name) */
     }; /* +0xf0 */
 
     int valueType; /* +0x100 */
     u8 unknown104[4];
-    void *unknown108; /* +0x108: the 'XAIT' builder's +0x100 */
-    void *unknown110; /* +0x110: the 'XAIT' builder's +0x120 */
-    int unknown118;   /* +0x118: 0 when built */
+    void *unknown108;                /* +0x108: the 'XAIT' builder's +0x100 */
+    Array05943280<Name> *unknown110; /* +0x110: the 'XAIT' builder's +0x120 */
+    int unknown118;                  /* +0x118: 0 when built */
     int depth;        /* +0x11c: the count the builder's node value keeps (derived name) */
     void *unknown120; /* +0x120: the 'XAIT' builder's +0x180 */
     void *unknown128; /* +0x128: the 'XAIT' builder's +0x1b0 */
@@ -833,6 +841,21 @@ struct FrameOwnerBase583950 : Owner583950 {
      * inlined by the link (derived name) */
     FrameOwnerBase583950(const FrameOwnerBase583950 &builder, NodeList583950 *list,
                          void *unknown100_);
+
+    /* an owner of the given codes over a list, with its handlers: -1.0f at
+     * +0xf0 and +0xf4 and -1 at +0xf8, the rest cleared up to +0x188 but
+     * for the frame at +0x110 and the four bytes at +0x174, which are left
+     * as they lie (FUN_005938b0: the stores at 0x59394e to 0x593990).
+     * derived name */
+    FrameOwnerBase583950(unsigned code_, unsigned parentCode_, NodeList583950 *list,
+                         void *unknown18_, Handler583950 *table, void *unknown28_)
+        : Owner583950(code_, parentCode_, list, unknown18_, table, unknown28_), unknownf0(-1.0f),
+          unknownf4(-1.0f), unknownf8(-1), unknown100(0), unknown108(0), table118(0), unknown120(0),
+          unknown128(0), unknown130(0), unknown138(0), unknown140(0), unknown148(0), unknown150(0),
+          valueHandlers(0), unknown160(0), unknown168(0), unknown170(0), unknown178(0),
+          unknown180(0)
+    {
+    }
 
     float unknownf0; /* +0xf0 */
     float unknownf4; /* +0xf4: -1 when FUN_0059ab60 is done */
@@ -917,6 +940,35 @@ inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handl
     unknown120 = builder.unknown180;
     unknown128 = builder.unknown1b0;
 }
+
+/* The 'XAIT' owner a handler of an 'XFIT' owner builds back on its stack to
+ * run a node's conditions (FUN_005938b0, FUN_00593e30: 0x1e0 bytes, the
+ * owner at -0x210 under the guard at -0x30): the builder's list, handlers,
+ * +0x18 and +0x28 and no parent code, the four pointers the 'XFIT' owner
+ * keeps put back, and two (0, 0, 0, 1) vectors at +0x190 (one 32-byte copy
+ * of the constant at 0x14e4420: the eight floats are the 17th to 24th
+ * stores of the owner, after the base's). Where FUN_00aeffb0's owner has
+ * its second cursor this one has the first vector. derived names */
+struct XaitOwner583950 : FrameOwnerBase583950 {
+    explicit XaitOwner583950(const ValueOwner583950 &builder)
+        : FrameOwnerBase583950(fourCharCode('X', 'A', 'I', 'T'), 0, builder.cursor.list,
+                               builder.unknown18, builder.handlers, builder.unknown28),
+          unknown190(0.0f, 0.0f, 0.0f, 1.0f), unknown1a0(0.0f, 0.0f, 0.0f, 1.0f),
+          unknown1b0(builder.unknown128)
+    {
+        unknown120 = builder.unknown110;
+        unknown100 = builder.unknown108;
+        unknown180 = builder.unknown120;
+    }
+
+    Float4A unknown190; /* +0x190 */
+    Float4A unknown1a0; /* +0x1a0 */
+    void *unknown1b0;   /* +0x1b0: the builder's +0x128 */
+    u8 unknown1b8[0x28];
+};
+
+static_assert(sizeof(XaitOwner583950) == 0x1e0,
+              "XaitOwner583950: 0x1e0 bytes on FUN_005938b0's stack");
 
 /* The owner FUN_00c65ff0 builds on its stack ('XAQL', 0x4c514158 at
  * 0xc66074) from an 'XFIT' one, the builder's list, +0x18 and +0x28 and no

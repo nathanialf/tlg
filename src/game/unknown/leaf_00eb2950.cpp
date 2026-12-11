@@ -1,8 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_hk_reflect.h"
-#include "tlg_lib_unknown.h"
+#include "tlg_game_object016ca040.h"
 #include "tlg_game_name.h"
-#include "tlg_game_referenced.h"
 
 /* derived names: the table of named shapes at +0x370 of the object the
  * pointer at 0x5a8dbc0 holds (Object016be610, tlg_game_object016be610.h:
@@ -55,31 +53,6 @@ struct Physics05a8dbc0 { /* derived name */
 
 extern Physics05a8dbc0 *D_5a8dbc0;
 
-/* derived names: the class whose vtable is at 0x16ca040
- * (config/vtables.derived.base.txt, stored by FUN_00ea53a0 FUN_00ea5be0 and
- * its complete destructor FUN_00eb2950), a mesh shape of Havok's
- * (hknpExternMeshShape, whose destructor 0x166180 ends it as a tail call)
- * with a referenced object and a name of its own after the shape's members;
- * the shape is entered under its name in the table at +0x370 of the object
- * 0x5a8dbc0 holds. The rest is not traced. */
-class Object016ca040 : public hknpExternMeshShape /* derived name */
-{
-  public:
-    virtual ~Object016ca040();
-
-    /* the reference-counted classes' delete: FUN_00eb2aa0, slot 1, frees at
-     * the recorded size or 0x80 (freeReferencedObject: the thread's router
-     * read before the size) */
-    static void operator delete(void *object, unsigned long numBytes)
-    {
-        freeReferencedObject(object, numBytes);
-    }
-
-  private:
-    Referenced00eaaec0 *reference70; /* +0x70: released by the destructor, with no null test */
-    Name name78;                     /* +0x78 */
-};
-
 /* FUN_00eb2950, the complete destructor: the shape's entry dropped from the
  * table by its name's hash (when the table's owner is there), the reference
  * let go, then the name and the shape go */
@@ -87,5 +60,5 @@ Object016ca040::~Object016ca040()
 {
     if (D_5a8dbc0)
         D_5a8dbc0->names370->removeByHash(name78.index);
-    reference70->removeReference();
+    source70->removeReference();
 }

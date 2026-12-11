@@ -12,6 +12,7 @@
 #include "tlg_game_object004ba970.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
+#include "tlg_game_segment002a4840.h"
 #include "tlg_game_value00acfd10.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -1217,10 +1218,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
 /* derived name: a point of the component (three floats of it summed with
  * the vector at 0x57d5240; not traced further) */
-void FUN_004553c0(Float4 *point, Component057d4a68 *component, int unknown);
-/* derived name: the distance from the point to the segment from `from` to
- * `to`, the nearest point of it written to `nearest` */
-float FUN_002a4840(const Float4 *point, const Float4 *from, const Float4 *to, Float4 *nearest);
+void FUN_004553c0(Float4A *point, Component057d4a68 *component, int unknown);
 
 /* the model's joint of the name, null without the model or the joint */
 static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
@@ -1250,7 +1248,8 @@ static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
 // it to 0xad296c) and reads the model's +0x478 again, where this build keeps +0x478 in r8d over both lookups and
 // has no second test: at the link the two lookups' loads were not merged before the last JumpThreading in the
 // base (lead: what stands between them at the unit stage, a helper of another shape or a member's own lookup);
-// (3) the two Float4 locals are the other way round in the frame (the point at -0x50, the nearest at -0x40).
+// (3) the two vector locals are the other way round in the frame (the point at -0x50, the nearest at -0x40;
+// not read again since round 1706E made them Float4A for FUN_002a4840's one declaration: 1087 bytes as before).
 void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event && !D_57c9390->unknown38->unknown900->unknown41) {
@@ -1269,10 +1268,10 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                     D_5938c40->world->unlockRead();
                     if (Object004ba970 *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {
-                        Float4 point;
+                        Float4A point;
                         FUN_004553c0(&point, component, 1);
-                        Float4 nearest;
-                        if (FUN_002a4840(&point, &hand->position(), &arm->position(), &nearest) <=
+                        Float4A nearest;
+                        if (FUN_002a4840(point, hand->unknown120, arm->unknown120, &nearest) <=
                                 0.2f &&
                             !FUN_004ba970(holder) && component->unknown494 &&
                             !D_57c9390->unknown38->unknown900->unknown175 &&

@@ -2,23 +2,20 @@
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aa1b0.h"
 #include "tlg_game_object016c7d08.h"
+#include "tlg_game_segment002a4840.h"
 #include "tlg_game_soldiers00481ec0.h"
 #include "tlg_math.h"
-
-/* derived name: the point of a segment nearest a point and its distance
- * (leaf_002a4840.cpp; declared as leaf_00ad11a0.cpp declares it) */
-float FUN_002a4840(const Float4 *point, const Float4 *from, const Float4 *to, Float4 *nearest);
 
 /* derived name: the point nearest `point` on a chain of three segments; the
  * distance returned is the nearer of the first two segments' (the third
  * replaces the point, not the distance). In line twice in FUN_004b3630, its
  * three points in the same three slots of the frame both times. */
-static inline float nearestOnChain(const Float4 *point, const Float4 *from, const Float4 *joint,
-                                   const Float4 *middle, const Float4 *to, Float4 *nearest)
+static inline float nearestOnChain(const Float4A &point, const Float4A &from, const Float4A &joint,
+                                   const Float4A &middle, const Float4A &to, Float4A *nearest)
 {
-    Float4 nearest0;
-    Float4 nearest1;
-    Float4 nearest2;
+    Float4A nearest0;
+    Float4A nearest1;
+    Float4A nearest2;
     const float first = FUN_002a4840(point, from, joint, &nearest0);
     const float second = FUN_002a4840(point, joint, middle, &nearest1);
     const float third = FUN_002a4840(point, middle, to, &nearest2);
@@ -55,16 +52,16 @@ static inline float nearestOnChain(const Float4 *point, const Float4 *from, cons
 // the sum of squares named before the half (else the half is multiplied before the sums). Not
 // tried: the reach's test as two nested ifs (two IR branches for the merged `or`: other block
 // frequencies for the split), and the second float argument read.
-bool Object016aa1b0::chainsApart(const Float4 *point, float reach, float unused) const
+bool Object016aa1b0::chainsApart(const Float4A &point, float reach, float unused) const
 {
     const float length = D_57c9390->world38->soldiers900->unknown4c;
     if (length > 0.0f && unknown68) {
-        Float4 a;
-        const float aDistance = nearestOnChain(point, &entries[2].point, &entries[14].point,
-                                               &entries[15].point, &entries[16].point, &a);
-        Float4 b;
-        const float bDistance = nearestOnChain(point, &entries70[2].point, &entries70[14].point,
-                                               &entries70[15].point, &entries70[16].point, &b);
+        Float4A a;
+        const float aDistance = nearestOnChain(point, entries[2].point, entries[14].point,
+                                               entries[15].point, entries[16].point, &a);
+        Float4A b;
+        const float bDistance = nearestOnChain(point, entries70[2].point, entries70[14].point,
+                                               entries70[15].point, entries70[16].point, &b);
         if (aDistance <= reach || bDistance <= reach) {
             const float x = a.x - b.x;
             const float y = a.y - b.y;

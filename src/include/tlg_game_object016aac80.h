@@ -35,7 +35,7 @@ class Object016aac80 : public Object016b85e0 /* derived name */
     virtual ~Object016aac80();
     virtual void slot8();           /* derived name; FUN_00506cb0, not traced */
     virtual void slot9();           /* derived name; FUN_00506eb0 */
-    virtual void slot10();          /* derived name; FUN_00506fe0, not traced */
+    virtual void slot10();          /* derived name; FUN_00506fe0 (leaf_00506fe0.cpp) */
     virtual void slot11();          /* derived name; FUN_00507270, not traced */
     virtual void slot12();          /* derived name; FUN_01354180 */
     virtual void slot13();          /* derived name; FUN_01354190 */
@@ -53,8 +53,17 @@ class Object016aac80 : public Object016b85e0 /* derived name */
   private:
     u8 unknown238[0x1c];
     Name name254; /* +0x254 */
-    u8 unknown258[0x20];
-    Name name278; /* +0x278: empty from the factory */
+    /* +0x258 to +0x274: the fields "SmallAnimalNaviPoint" registers (type
+     * 0x57da148, 0x290 bytes, parent "Entity"; FUN_002370b0 at 0x28bb82):
+     * NaviType, Flags, Color, Radius, HalfHeight, HalfWidth, HalfDepth */
+    int naviType;
+    int flags25c;
+    u8 color[8];
+    float radius;     /* +0x268 */
+    float halfHeight; /* +0x26c */
+    float halfWidth;  /* +0x270 */
+    float halfDepth;  /* +0x274 */
+    Name name278;     /* +0x278: empty from the factory */
     u8 unknown27c[0x14];
 };
 
