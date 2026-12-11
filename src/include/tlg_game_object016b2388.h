@@ -12,6 +12,7 @@
 #include "tlg_game_object016b9108.h"
 
 struct lua_State;
+class Object016b2930; /* tlg_game_object016b2930.h: "Ai2Ext" */
 
 /* derived names: the class whose vtable is at 0x16b2388
  * (config/vtables.derived.base.txt, stored by FUN_00a773b0 FUN_00a77570): the
@@ -52,6 +53,9 @@ class Object016b2388 : public Object016b9108 /* derived name */
 
     /* the script function "Ai2ResetApproachData"'s body (leaf_00a7a0b0.cpp) */
     friend int FUN_00a7a0b0(lua_State *state);
+    /* the constructor of "Ai2Ext" (func_00a8b610.cpp) names the two names
+     * of the one it makes "debug" */
+    friend class Object016b2930;
 
   private:
     u8 unknown24[0xc];

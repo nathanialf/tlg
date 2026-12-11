@@ -55,17 +55,6 @@ class Controller00471a40 : public Object016b9108 /* derived name */
 
 extern Type00503fb0 *D_5828c68; /* derived name: "Ai2ApproachData"'s type */
 
-/* derived names: the object at +0x500 ("Ai2ApproachData"), made by the
- * constructor (FUN_00cbc5a0 with the type at 0x5828c68), which names its
- * two names "debug"; not traced further */
-class Approach016b2930 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x70];
-    Name name94; /* +0x94 */
-    Name name98; /* +0x98 */
-};
-
 struct Type00503fb0;
 
 /* derived names: an entry of the tables at +0x158 and +0x160. Its int at
@@ -278,13 +267,15 @@ class Object016b2930 : public Object016a9990 /* derived name */
     u8 unknown494[0x2c];
     Array01343a80<int> array4c0; /* +0x4c0: elements not traced */
     u8 unknown4d8[0x8];
-    Array01343a80<int> array4e0;                         /* +0x4e0: elements not traced */
-    int overwriteAprroach;                               /* +0x4f8: "overwriteAprroach" (sic) */
-    AtomicRef0045c470<Approach016b2930> approachData500; /* +0x500: "Ai2ApproachData" */
-    int debugAnimParallel;                               /* +0x508: "debugAnimParallel" */
-    int debugCppPorting;                                 /* +0x50c: "debugCppPorting" */
-    int debugNewApproachGen;                             /* +0x510: "debugNewApproachGen" */
-    int isPS4Build;                                      /* +0x514: "isPS4Build" */
+    Array01343a80<int> array4e0; /* +0x4e0: elements not traced */
+    int overwriteAprroach;       /* +0x4f8: "overwriteAprroach" (sic) */
+    /* +0x500: "Ai2ApproachData", made by the constructor (FUN_00cbc5a0 with
+     * the type at 0x5828c68), which names its two names "debug" */
+    AtomicRef0045c470<Object016b2388> approachData500;
+    int debugAnimParallel;   /* +0x508: "debugAnimParallel" */
+    int debugCppPorting;     /* +0x50c: "debugCppPorting" */
+    int debugNewApproachGen; /* +0x510: "debugNewApproachGen" */
+    int isPS4Build;          /* +0x514: "isPS4Build" */
     u8 unknown518[0x8];
     /* +0x520: zeroed by the constructor of the class at 0x16a9ba8 with an
      * aligned store (0x471800: `vmovaps [r14+0x520], xmm0`) where every

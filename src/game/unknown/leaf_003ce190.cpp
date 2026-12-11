@@ -1,6 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
@@ -22,13 +21,13 @@ int FUN_003ce190(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
-    Condor0031e070 *condor = static_cast<Condor0031e070 *>(object);
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
     ArgumentReader00c8c290 secondReader(state, 1);
     FUN_00c8c290(&secondReader, &second);
     if (!second || !second->isKindOf(D_57dad78))
         return 0;
     Object016ab1d8 *path = static_cast<Object016ab1d8 *>(second);
-    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->holder6d0).get();
+    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->CondorPathGen).get();
     pushInteger(state, FUN_003ccba0(holder, path));
     return 1;
 }

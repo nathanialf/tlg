@@ -13,7 +13,7 @@ void FUN_00c57220(Object016b85e0 *node);     /* derived name; leaf_00c57120.cpp 
 void Object016a8430::slot15()
 {
     FUN_003013c0(this);
-    if (Holder00301740 *holder = unknown6d0) {
+    if (Holder00301740 *holder = CondorPathGen.get()) {
         if (holder->unknown638)
             FUN_00516350(holder->unknown638);
         if (holder->unknown640)

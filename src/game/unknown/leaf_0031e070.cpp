@@ -1,9 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016a8430.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
@@ -21,7 +21,7 @@ int FUN_0031e070(lua_State *state)
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_57cc6c8)) {
-        Condor0031e070 *condor = static_cast<Condor0031e070 *>(object);
+        Object016a8430 *condor = static_cast<Object016a8430 *>(object);
         Name name;
         ArgumentReader00c8c290 second(state, 1);
         FUN_00c91140(&second, &name);
@@ -33,8 +33,8 @@ int FUN_0031e070(lua_State *state)
                 FUN_00c8d080(&third, &bit);
                 condor->pathMask &= ~(1ull << bit);
             } else {
-                for (unsigned i = 0; i < condor->paths.size(); ++i) {
-                    if (condor->paths.at(i).get() == path)
+                for (unsigned i = 0; i < condor->parts628.size(); ++i) {
+                    if (condor->parts628.at(i).get() == path)
                         condor->pathMask &= ~(1ull << i);
                 }
             }

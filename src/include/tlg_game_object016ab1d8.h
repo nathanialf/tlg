@@ -43,7 +43,7 @@ struct Entry00515fc0 { /* derived name */
  * (leaf_00516350.cpp, with the reset) emits the vtable. The condor
  * ("CondorAi2Ext", Object016a8430, 0x1a90 bytes) holds paths of this class
  * in its registered "DetailPath" references (+0x560 to +0x650) and its
- * parent "Ai2Ext"'s at +0x120 (Condor0031e070::part120); it is not this
+ * parent "Ai2Ext"'s at +0x120 (Object016b2930::held120); it is not this
  * class. The fields of the parent "Entity" (Object016b85e0's view) are that
  * header's. */
 /* derived names: a point of the path's list (its head at +0x280, its tail

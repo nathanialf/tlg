@@ -1,9 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a8430.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 #include "tlg_lua_bindings.h"

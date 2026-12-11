@@ -1,7 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
@@ -23,17 +22,24 @@ void FUN_0134be00(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * form). */
 // NONMATCHING: 259/267, 1272 bytes against 1266, in a mini with argumentreader00c8c290.cpp,
 // func_00503fb0.cpp, func_00c14bc0.cpp, leaf_0139e0d0.cpp, leaf_00ebf3f0.cpp and
-// hksi_lua_gettop.cpp (round 1745E, four compiles). Left: the two null pointers of the first arm's
+// hksi_lua_gettop.cpp (rounds 1745E and 1747E). Left: the two null pointers of the first arm's
 // call without the flag: the base has `xor edx, edx; xor ecx, ecx` (0x3ce797), this build
-// `mov edx, 0; mov ecx, 0` (the form X86InstrInfo::reMaterialize gives a zero when it cannot
-// show the flags dead: the zeros here are rematerialised copies, the base's are the block's own);
-// the second arm's two are `xor` in both. Everything else is the base's: the count read first
-// (r13), the two objects declared between the count and the reader (their zero stores stand
-// between the reader's +0x14 and +0x18 stores, 0x3ce3cb), the points' array with the lock word
-// emptied with room for 16 (clear(16) in line), and both arms written out: the base forms the
-// generator's own line in each of the second arm's two paths (`add r15, 0x4f8` twice, 0x3ce632 and
-// 0x3ce663), where one inline function taking the line forms it once before the flag's test
-// (137/267). Lead: the machine dumps of the mini (pa.sh) for where the two zeros are copied from.
+// `mov edx, 0; mov ecx, 0`; the second arm's two are `xor` in both. Measured in round 1747E (the
+// mini's machine dumps): before allocation the block is `MOV32r0; SUBREG_TO_REG; LEA <points>;
+// RDI = COPY; RSI = COPY; RDX = COPY zero; RCX = COPY zero`: the coalescer rematerialises the zero
+// at the RDX copy, and X86InstrInfo::reMaterialize keeps `xor` only when isSafeToClobberEFLAGS
+// finds a dead flags definition within FOUR instructions back: here MOV32r0 is the fifth (the
+// frame address of the points stands between; the second arm's line is an `add` before the call
+// sequence, so its zero is the fourth). The base's block therefore has no instruction of its own
+// for the points' address between the zero and the copies: the address reaches the call in a
+// register made in an earlier block (not a cast of the local: CodeGenPrepare sinks a cast into
+// the call's block) or is formed before the zero. The source form that gives that is not found.
+// Everything else is the base's: the count read first (r13), the two objects declared between the
+// count and the reader (their zero stores stand between the reader's +0x14 and +0x18 stores,
+// 0x3ce3cb), the points' array with the lock word emptied with room for 16 (clear(16) in line),
+// and both arms written out: the base forms the generator's own line in each of the second arm's
+// two paths (`add r15, 0x4f8` twice, 0x3ce632 and 0x3ce663), where one inline function taking the
+// line forms it once before the flag's test (137/267).
 int FUN_003ce380(lua_State *state) /* derived name */
 {
     const int count = hksi_lua_gettop(state);
@@ -43,13 +49,13 @@ int FUN_003ce380(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
-    Condor0031e070 *condor = static_cast<Condor0031e070 *>(object);
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
     ArgumentReader00c8c290 secondReader(state, 1);
     FUN_00c8c290(&secondReader, &second);
     if (!second || !second->isKindOf(D_57dad78))
         return 0;
     Object016ab1d8 *path = static_cast<Object016ab1d8 *>(second);
-    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->holder6d0).get();
+    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->CondorPathGen).get();
     int built;
     if (count >= 3) {
         Array01343a80<Float4A> points;

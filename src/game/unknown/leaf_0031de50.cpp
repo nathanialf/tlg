@@ -1,6 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a8430.h"
@@ -23,11 +22,11 @@ int FUN_0031de50(lua_State *state)
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
-    Condor0031e070 *condor = static_cast<Condor0031e070 *>(object);
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
     unsigned long index = 0;
     Object016ab1d8 *path = FUN_0031db80(condor, &index);
-    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->holder6d0).get();
-    Object016ab1d8 *part = condor->part120.get();
+    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->CondorPathGen).get();
+    Object016ab1d8 *part = condor->held120.get();
     path->Interval = part->Interval;
     path->TurnRadius = holder->unknownb0->unknown8;
     path->WallSensorRadiusMul = part->WallSensorRadiusMul;

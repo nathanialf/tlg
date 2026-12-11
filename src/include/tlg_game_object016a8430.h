@@ -92,7 +92,13 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     float cutFrontLen; /* +0x94: "cutFrontLen" */
     u8 unknown98[0x18];
     Record0031de50 *unknownb0; /* +0xb0 */
-    u8 unknownb8[0x454 - 0xb8];
+    u8 unknownb8[0x10];
+    int suspendTick;        /* +0xc8: "suspendTick" */
+    int suspendReqMakePath; /* +0xcc: "suspendReqMakePath" */
+    int readyAp;            /* +0xd0: "readyAp" */
+    u8 unknownd4[0xfc - 0xd4];
+    int moveFront; /* +0xfc: "moveFront" */
+    u8 unknown100[0x454 - 0x100];
     float unknown454; /* +0x454: the length FUN_003ce380 builds to with no fourth argument */
     u8 unknown458[0x4f8 - 0x458];
     /* +0x4f8: the line FUN_003ce380 builds from with no third argument */
@@ -100,7 +106,19 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     u8 unknown510[0x638 - 0x510];
     Object016ab1d8 *unknown638; /* +0x638 */
     Object016ab1d8 *unknown640; /* +0x640 */
-    u8 unknown648[0x75c - 0x648];
+    u8 unknown648[0x10];
+    int isActionArea; /* +0x658: "isActionArea" */
+    int isSpApproach; /* +0x65c: "isSpApproach" */
+    u8 unknown660[0xc];
+    int isOnAwkeFromEscape; /* +0x66c: "isOnAwkeFromEscape" */
+    u8 unknown670[0x6e0 - 0x670];
+    /* +0x6e0: "freemovePredictAnims", +0x710: "freemovePredictCmds": emptied
+     * and filled again from a script's two lists (FUN_003cb570); the lock
+     * word of each is not read there */
+    Array01343a80<Name> freemovePredictAnims;
+    u8 unknown6f8[0x710 - 0x6f8];
+    Array01343a80<int> freemovePredictCmds;
+    u8 unknown728[0x75c - 0x728];
     float curAnimZProgress; /* +0x75c: "curAnimZProgress" */
     u8 unknown760[0x888 - 0x760];
     /* the check of space on the path (FUN_003c6b30): the points at +0x888,
@@ -129,6 +147,11 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     u8 unknown3aec[0x3c50 - 0x3aec];
 };
 
+static_assert(offsetof(Holder00301740, moveFront) == 0xfc, "Holder00301740::moveFront");
+static_assert(offsetof(Holder00301740, isOnAwkeFromEscape) == 0x66c,
+              "Holder00301740::isOnAwkeFromEscape");
+static_assert(offsetof(Holder00301740, freemovePredictCmds) == 0x710,
+              "Holder00301740::freemovePredictCmds");
 static_assert(offsetof(Holder00301740, curAnimZProgress) == 0x75c,
               "Holder00301740::curAnimZProgress");
 static_assert(offsetof(Holder00301740, kept) == 0x3500, "Holder00301740::kept");
@@ -266,14 +289,16 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Ref00503fb0<Object016ab1d8> part610; /* +0x610 */
     Ref00503fb0<Object016ab1d8> part618; /* +0x618 */
     Ref00503fb0<Object016ab1d8> part620; /* +0x620 */
-    /* +0x628: the paths, counted references (tlg_game_condor0031e070.h's
-     * view, whose FUN_0031db80 appends them through push's instance
-     * 0x2a8510) in an array with its lock: the constructor stores the
+    /* +0x628: the paths the condor was given, counted references
+     * (FUN_0031db80 appends them through push's instance 0x2a8510) in an
+     * array with its lock: the constructor stores the
      * owner's index at +0x638 and frees the lock at +0x63c (0x2f9954), the
      * destructor hands the array to the references' array destructor
      * 0x134f620 (0x3005da) after the reference at +0x620 is released */
     Array01343a80<Ref00503fb0<Object016ab1d8>> parts628;
-    u8 unknown640[0x8];
+    /* +0x640: a mask of the paths, bit i set for the path at i while it is
+     * in use (FUN_0031db80 sets it, FUN_0031e070 clears it) */
+    u64 pathMask;                        /* derived name */
     Ref00503fb0<Object016ab1d8> part648; /* +0x648 */
     Ref00503fb0<Object016ab1d8> part650; /* +0x650 */
     Ref00503fb0<Object016ab1d8> part658; /* +0x658 */
@@ -292,10 +317,16 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Array01343a80<Name> bodyBoneNames;
 
   private:
-    void *unknown6b8;           /* +0x6b8: null from the constructor; not traced */
-    void *unknown6c0;           /* +0x6c0: null from the constructor; not traced */
-    void *unknown6c8;           /* +0x6c8: null from the constructor; not traced */
-    Holder00301740 *unknown6d0; /* +0x6d0 */
+    void *unknown6b8; /* +0x6b8: null from the constructor; not traced */
+    void *unknown6c0; /* +0x6c0: null from the constructor; not traced */
+    void *unknown6c8; /* +0x6c8: null from the constructor; not traced */
+
+  public:
+    /* +0x6d0: "CondorPathGen", a counted reference: FUN_0031de50 copies it
+     * (the copy's raise, raiseReference, inlined at 0x31df25) */
+    Ref00503fb0<Holder00301740> CondorPathGen;
+
+  private:
     u8 unknown6d8[0x20];
     void *unknown6f8; /* +0x6f8: null from the constructor; not traced */
     u8 unknown700[0x8];
@@ -351,7 +382,13 @@ class Object016a8430 : public Object016b2930 /* derived name */
     int unknown17d8;     /* +0x17d8: 0x200 from the constructor; not traced */
     int unknown17dc;     /* +0x17dc: 0x18 from the constructor; not traced */
     int unknown17e0;     /* +0x17e0: zero from the constructor; not traced */
-    u8 unknown17e4[0xc];
+    u8 unknown17e4[0x4];
+    int isAutoGearChangeEnable; /* +0x17e8: "isAutoGearChangeEnable" */
+
+  public:
+    u32 approachFlags; /* +0x17ec: "approachFlags" */
+
+  private:
     Slot002f9860 slots17f0[8]; /* +0x17f0 */
     int unknown18f0;           /* +0x18f0: zero from the constructor; not traced */
     int unknown18f4;           /* +0x18f4: zero from the constructor; not traced */
@@ -370,5 +407,10 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Vec4 unknown1a70;    /* +0x1a70: the unit's VECTOR_W, set lane by lane */
     Float4 unknown1a80;  /* +0x1a80: zero from the constructor; not traced */
 };
+
+/* a path not in use, its index through `index`: the first whose bit is
+ * clear, else one made and appended while there are fewer than 64
+ * (leaf_0031db80.cpp) */
+Object016ab1d8 *FUN_0031db80(Object016a8430 *condor, unsigned long *index); /* derived name */
 
 #endif

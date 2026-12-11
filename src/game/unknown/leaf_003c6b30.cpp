@@ -1,6 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condor0031e070.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -41,8 +40,8 @@ int FUN_003c6b30(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
-    Condor0031e070 *condor = static_cast<Condor0031e070 *>(object);
-    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->holder6d0).get();
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
+    Holder00301740 *holder = Ref00503fb0<Holder00301740>(condor->CondorPathGen).get();
     int found = 0;
     float free = 0.0f; /* derived name */
     const int count = holder->points.size();

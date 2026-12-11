@@ -7,5 +7,5 @@
  * member instantiated here. The body is FUN_001b59d0's byte for byte.
  * Called from 3 sites in 3 functions (FUN_002f9ed0, FUN_0031db80,
  * FUN_00338370); a caller forms the array's address at +0x628 (the condor's
- * paths, tlg_game_condor0031e070.h) or +0x670 of its object. */
+ * paths, tlg_game_object016a8430.h) or +0x670 of its object. */
 template void Array05943280<Ref00503fb0<Object016ab1d8>>::push(const Ref00503fb0<Object016ab1d8> &);
