@@ -16,15 +16,15 @@ static inline float magnitude(float value) /* derived name */
 // (the red-zone slot, the select of the two addresses as `cmovae rax, rdx`); left: the reference's lanes are
 // broadcast (`vbroadcastss`) where the base inserts them one by one (`vinsertps`, the negation's `vxorps` after
 // the third lane), and the copy out is four integer moves where the base has one 16-byte `vmovups` pair
-void FUN_013e94f0(Float4 *result, const Float4 &reference,
-                  const Float4 &rotation) /* derived name */
+void FUN_013e94f0(Float4Data *result, const Float4Data &reference,
+                  const Float4Data &rotation) /* derived name */
 {
-    const Float4 &negated = Float4(-rotation.x, -rotation.y, -rotation.z, -rotation.w);
+    const Float4Data &negated = Float4Data{-rotation.x, -rotation.y, -rotation.z, -rotation.w};
     float same = magnitude(rotation.x + reference.x) + magnitude(rotation.y + reference.y) +
                  magnitude(rotation.z + reference.z) + magnitude(rotation.w + reference.w);
     float opposite = magnitude(reference.x - rotation.x) + magnitude(reference.y - rotation.y) +
                      magnitude(reference.z - rotation.z) + magnitude(reference.w - rotation.w);
-    const Float4 &chosen = same >= opposite ? rotation : negated;
+    const Float4Data &chosen = same >= opposite ? rotation : negated;
     result->x = chosen.x;
     result->y = chosen.y;
     result->z = chosen.z;

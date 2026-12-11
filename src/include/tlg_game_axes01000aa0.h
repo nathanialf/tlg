@@ -37,7 +37,11 @@ struct Axes01000aa0 { /* derived name */
         return axes;
     }
 
-    u8 unknown0[0x20];
+    /* +0x0, +0xc (FUN_00fea7e0): for each row of a matrix the bits of the
+     * directions it may take, and for each step the row it sets */
+    int allowed[3];
+    int rows[3];
+    u8 unknown18[0x8];
     Float4A directions[6]; /* +0x20 */
 };
 

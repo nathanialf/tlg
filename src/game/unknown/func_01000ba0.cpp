@@ -9,6 +9,10 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_axes01000aa0.h"
+#include "tlg_game_aim010c25d0.h"
+#include "tlg_game_object013e99e0.h"
+#include "tlg_game_rig00ca30a0.h"
+#include "tlg_game_slots00d0c810.h"
 #include "tlg_game_object013eb8d0.h"
 #include "tlg_game_object016d4e10.h"
 #include "tlg_game_fadeslot00ff5c30.h"
@@ -360,4 +364,135 @@ int FUN_00ff5f20(Object00ff5c30 *, const Span00ff5f20 *span, void *,
     const float cosine = (found.x * up.x + found.y * up.y + found.z * up.z) * inverse;
     static const float D_5acf840 = cos(0.7853982f);
     return fabsf(cosine) <= D_5acf840;
+}
+
+/* derived name: a quaternion's sign chosen against a reference
+ * (leaf_013e94f0.cpp) */
+void FUN_013e94f0(Float4Data *result, const Float4Data &reference, const Float4Data &rotation);
+
+/* FUN_00fea7e0: the rotation nearest a reference among those whose rows are
+ * the axes' directions: a row is set for each step in turn (the step's row
+ * from the table, each direction the row may take, any direction for the
+ * last row when `all` is set), and once the three are set and the matrix is
+ * right-handed its quaternion, w not negative and its sign the reference's,
+ * is kept when its dot with the reference is the greatest so far. */
+// NONMATCHING: 107/171 single-unit, 729 bytes for 713 (round 1725E, 2 compiles): the loop, the row's store, the
+// recursion, the determinant's operands and the w test are the base's. Left: (1) the base copies the chosen
+// quaternion back whole (`vmovaps` -0x40 to -0x50) and reads the dot's four lanes from memory (an aggregate copy
+// of one type, not forwarded); here the copy is Float4A's lane-wise assignment from Float4Data and the lanes are
+// extracted from the register (`vpextrd`). The base's form needs the result, the rotation and FUN_013e94f0's
+// parameters to be ONE four-float type whose copy is a plain 16-byte copy (the callee reads and writes them with
+// `vmovups`, the caller's slots are aligned): FUN_013cee80 / getRotation take Float4A today. (2) the slots: the
+// base has the helper's quaternion at -0x60 and the rotation at -0x50, here they are swapped (the result
+// declared first gives three more slots: excluded). (3) the determinant: the base subtracts the third
+// cross term before the first's product (one instruction's place).
+void FUN_00fea7e0(Float4A *best, Matrix010c25d0 *matrix, float *bestDot,
+                  const Float4Data *reference, int step, const Axes01000aa0 *axes, int all,
+                  int depth) /* derived name */
+{
+    const int row = axes->rows[step];
+    for (int i = 0; i < 6; ++i) {
+        if ((all && step == 2) || (axes->allowed[row] >> i & 1)) {
+            matrix->rows[row] = _mm_load_ps(&axes->directions[i].x);
+            lane(matrix->rows[row], 3) = 0.0f;
+            if (step < 2) {
+                FUN_00fea7e0(best, matrix, bestDot, reference, step + 1, axes, all, depth + 1);
+            } else {
+                const Vec4 &x = matrix->rows[0];
+                const Vec4 &y = matrix->rows[1];
+                const Vec4 &z = matrix->rows[2];
+                const float determinant =
+                    (lane(x, 1) * lane(y, 2) - lane(x, 2) * lane(y, 1)) * lane(z, 0) +
+                    (lane(x, 2) * lane(y, 0) - lane(x, 0) * lane(y, 2)) * lane(z, 1) +
+                    (lane(x, 0) * lane(y, 1) - lane(x, 1) * lane(y, 0)) * lane(z, 2);
+                if (determinant >= 1.0f) {
+                    Float4A rotation;
+                    matrix->getRotation(rotation);
+                    Float4Data chosen;
+                    FUN_013e94f0(&chosen, *reference, rotation);
+                    rotation = chosen;
+                    const float dot = rotation.x * reference->x + rotation.y * reference->y +
+                                      rotation.z * reference->z + rotation.w * reference->w;
+                    if (dot > *bestDot) {
+                        *bestDot = dot;
+                        *best = rotation;
+                    }
+                }
+            }
+        }
+    }
+}
+
+extern const Type00503fb0 *D_59453d0; /* derived name: the type of the child looked up */
+extern Slots00d0c810 *D_5945e00;      /* derived name: the slots' names (leaf_013668d0.cpp) */
+
+/* derived name: the mesh of a node's part when the part is on and the mesh
+ * has triangles, else none */
+static inline const Mesh05945e10 *meshOf(Object016b85e0 *node)
+{
+    const Part05945e10 *part = static_cast<const Part05945e10 *>(
+        static_cast<Object016b9108 *>(node->component(D_5945e10)));
+    if (part && part->state58) {
+        const Mesh05945e10 *mesh = part->mesh;
+        if (mesh && mesh->triangleCount && mesh->triangles)
+            return mesh;
+    }
+    return 0;
+}
+
+/* FUN_013e96f0: the array emptied and filled from the triangles of the
+ * node's mesh, or of its child's of the type D_59453d0 when the node has
+ * none: a triangle the filter's tester refuses is kept as a passed-over
+ * one (kind 0, its points far away), any other is taken (kind 1, its three
+ * corners as points) when it belongs to one of the slots named; whether
+ * anything was kept. derived names */
+// NONMATCHING: module only, and not equal: 1405 bytes for 746 in a mini with func_00503fb0.cpp (round 1725E, 2
+// compiles): the two searches, the child's lookup, the bits, the tester's call and both entries' stores are the
+// base's shapes. Left: (1) the base CALLS the array's clear() (FUN_01005130) where this build inlines it (the
+// inline hint's threshold, tlg_game_array.h); (2) the base has NO release of the local entry's reference after
+// push (FUN_01005270), here Ref00503fb0's destructor is inlined after each push: the local the base builds has
+// no destructor at +0x48 (the taken entry is cleared over 0x40 bytes from +0x10 before the pointer's own zero
+// store, the passed-over one is not): the local is another record than the array's element, or the element's
+// reference is released by the array's own members only. Entry013e9a00's model (tlg_game_object0139b6b0.h, the
+// rows FUN_01005130, FUN_01005270, FUN_010053b0, FUN_013e9a00) decides it; not changed here.
+bool Object013e99e0::fill(Object016b85e0 *node, const char *slots, const Filter013e96f0 *filter)
+{
+    unknown8.clear();
+    const Mesh05945e10 *mesh = meshOf(node);
+    if (!mesh) {
+        Object016b85e0 *child = FUN_00c57870(node, D_59453d0, 0);
+        if (!child)
+            return false;
+        mesh = meshOf(child);
+        if (!mesh)
+            return false;
+    }
+    const unsigned count = mesh->triangleCount;
+    const Triangle05945e10 *triangles = mesh->triangles;
+    const u32 bits = D_5945e00->bits(slots);
+    for (unsigned i = 0; i < count; ++i) {
+        const Triangle05945e10 &triangle = triangles[i];
+        if (Tester013e96f0 *tester = filter->tester) {
+            const int index = i;
+            if (!tester->test(&index)) {
+                Entry013e9a00 entry;
+                entry.kind = 0;
+                entry.points[0] = entry.points[1] = entry.points[2] =
+                    Float4A(1e9f, 1e9f, 1e9f, 1.0f);
+                entry.unknown40 = 0;
+                unknown8.push(entry);
+                continue;
+            }
+        }
+        if (triangle.slots & bits) {
+            Entry013e9a00 entry;
+            entry.kind = 1;
+            for (int k = 0; k < 3; ++k)
+                entry.points[k].set(triangle.corners[k][0], triangle.corners[k][1],
+                                    triangle.corners[k][2], 1.0f);
+            entry.unknown40 = 0;
+            unknown8.push(entry);
+        }
+    }
+    return unknown8.size() != 0;
 }

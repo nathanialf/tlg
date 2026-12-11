@@ -13,7 +13,8 @@ struct Request00ecd8d0 { /* derived name */
     unsigned unknown20;
 };
 
-void FUN_00f05e30(void *record);              /* derived name */
+struct Record00f05e30;                        /* derived name: leaf_00f05e30.cpp */
+void FUN_00f05e30(Record00f05e30 *record);    /* derived name */
 void FUN_00f06160(void *record, void *value); /* derived name */
 
 int FUN_00ecd8d0(Request00ecd8d0 *request) /* derived name */
@@ -22,7 +23,7 @@ int FUN_00ecd8d0(Request00ecd8d0 *request) /* derived name */
     if ((flags & 0xc) == 0) {
         void *record = request->unknown8;
         if (flags & 0x3) {
-            FUN_00f05e30(record);
+            FUN_00f05e30(static_cast<Record00f05e30 *>(record));
         }
         FUN_00f06160(record, request->unknown0);
     }
