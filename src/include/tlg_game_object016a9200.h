@@ -20,8 +20,8 @@ class Object016a9200 : public Object016b9108 /* derived name */
      * at +0x68 and +0x70, and the 48 bytes from +0x80 cleared */
     Object016a9200(const Name &name)
         : Object016b9108(name), unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(0),
-          unknown50(0.0f, 0.0f, 0.0f, 0.0f), unknown60(1.0f), unknown64(1.0f), unknown68(0),
-          unknown70(0), unknown80()
+          unknown50(0.0f, 0.0f, 0.0f, 0.0f), radius(1.0f), height(1.0f), unknown68(0), unknown70(0),
+          unknown80()
     {
     }
 
@@ -33,10 +33,17 @@ class Object016a9200 : public Object016b9108 /* derived name */
     int unknown40;    /* +0x40: 0 from the constructor */
     u8 unknown44[0xc];
     Float4 unknown50; /* +0x50: zero from the constructor; not traced */
-    float unknown60;  /* +0x60: 1.0 from the constructor */
-    float unknown64;  /* +0x64: 1.0 from the constructor */
-    void *unknown68;  /* +0x68: null from the constructor; not traced */
-    int unknown70;    /* +0x70: 0 from the constructor */
+
+  public:
+    /* +0x60: "radius" (the registration's name: the class is registered as
+     * "Ai2Obstacle", FUN_003e8650 at 0x3e92db); 1.0 from the constructor; a
+     * script sets it (FUN_003e7330) */
+    float radius;
+
+  private:
+    float height;    /* +0x64: "height"; 1.0 from the constructor */
+    void *unknown68; /* +0x68: null from the constructor; not traced */
+    int unknown70;   /* +0x70: 0 from the constructor */
     u8 unknown74[0xc];
     void *unknown80[6]; /* +0x80: null from the constructor; not traced */
 };

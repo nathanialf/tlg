@@ -75,6 +75,9 @@ void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
 // here +0x708 and +0x718 come first; (b) +0x17d8 and +0x17dc (0x200, 0x18) stay two dword stores in
 // the base, merged here into one qword (MergeConsecutiveStores reaches them from the end of the
 // store run; eight named slots in place of the array give the same).
+// Round 1741E (single unit, not the probe module): with +0x708 a reference of its own and the control
+// modes' array at +0x710 a member (tlg_game_object016a8430.h) the stores of (a) stand in the base's
+// order (`vmovups ymmword [rbx+0x6b8]` then `vmovups xmmword [rbx+0x708]`, 0x2f9a2b); (b) stands.
 Object016a8430::Object016a8430(const Name &name)
     : Object016b2930(name), unknown6b8(0), unknown6c0(0), unknown6c8(0), unknown6d0(0),
       unknown6f8(0), unknown728(0), unknown72c(0), unknown730(0), part738(), unknown740(0),

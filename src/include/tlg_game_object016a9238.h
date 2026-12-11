@@ -36,9 +36,15 @@ class Object016a9238 : public Object01343880 /* derived name */
 
   private:
     u8 unknown34[0x4];
-    /* +0x38: "Ai2Obstacle", an array of counted references; the lock word
-     * at +0x4c made free after the owner's index (0x3e7b95) */
+
+  public:
+    /* +0x38: "Ai2Obstacle", an array of counted references (to
+     * Object016a9200, the class registered under that name: FUN_003e7330
+     * writes each one's radius); the lock word at +0x4c made free after the
+     * owner's index (0x3e7b95) */
     Array01343a80<Ref00503fb0<Object016b9108>> Ai2Obstacle;
+
+  private:
     int valid;     /* +0x50: "valid" */
     int unknown54; /* +0x54: 1 from the constructor; not traced */
     u8 unknown58[0x8];

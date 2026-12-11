@@ -13,8 +13,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
-class Object016b85e0; /* tlg_game_object016b85e0.h: the scene node */
-class Target002359b0; /* tlg_game_target002359b0.h */
+class Object016b85e0;       /* tlg_game_object016b85e0.h: the scene node */
+class Target002359b0;       /* tlg_game_target002359b0.h */
+class CondorAi2ControlMode; /* tlg_game_condorai2controlmode.h */
 
 /* derived names: what FUN_00516350 stops (its slot 6 called), two of them
  * held by the object at +0x6d0 */
@@ -216,10 +217,27 @@ class Object016a8430 : public Object016b2930 /* derived name */
     u8 unknown6d8[0x20];
     void *unknown6f8; /* +0x6f8: null from the constructor; not traced */
     u8 unknown700[0x8];
-    Slot002f9860 slot708; /* +0x708 */
-    int unknown728;       /* +0x728: zero from the constructor; not traced */
-    int unknown72c;       /* +0x72c: zero from the constructor; not traced */
-    int unknown730;       /* +0x730: zero from the constructor; not traced */
+    /* +0x708: a counted reference: the destructor clears it and drops the
+     * count (0x2fff6d: `mov qword [r12+0x708], 0; cmp dword [r14+8],
+     * 0xdeadc0de`); its object is not traced */
+    Ref00503fb0<Object016b9108> held708;
+
+  public:
+    /* +0x710: "controlModes" is not registered: the modes a script adds
+     * (FUN_002ef2b0 appends a reference through FUN_002ef7f0); its lock
+     * made free by the constructor; the destructor releases each in
+     * line (0x2ffe65 to 0x2fff23) */
+    Array01343a80<Ref00503fb0<CondorAi2ControlMode>> controlModes; /* derived name */
+
+    /* a reference to the mode appended to the modes (FUN_002ef7f0); its body
+     * is tlg_game_condorai2controlmode.h's. FUN_002ef2b0's frame holds the
+     * reference's temporary before its own locals (-0xf8) */
+    inline void addControlMode(CondorAi2ControlMode *mode); /* derived name */
+
+  private:
+    int unknown728; /* +0x728: zero from the constructor; not traced */
+    int unknown72c; /* +0x72c: zero from the constructor; not traced */
+    int unknown730; /* +0x730: zero from the constructor; not traced */
     u8 unknown734[0x4];
     /* +0x738: a counted reference, emptied by compare-and-swap in the
      * destructor (`lock cmpxchg qword [rdx], rcx` at 0x2feff6) */
