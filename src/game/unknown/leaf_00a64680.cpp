@@ -13,6 +13,16 @@
 struct Pair05828450 { /* derived name */
     float first;
     float second;
+
+    /* its own assignment, float by float: the base holds the two numbers as
+     * integers to the store (`vmovd r15d, xmm0`, 0xa646ad; `mov [rax+0x70],
+     * r15d`), as a pair copied lane by lane gives */
+    Pair05828450 &operator=(const Pair05828450 &other)
+    {
+        first = other.first;
+        second = other.second;
+        return *this;
+    }
 };
 
 struct Object05828450 { /* derived name */
@@ -24,10 +34,6 @@ extern Object05828450 *D_5828450;
 
 float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
 
-// NONMATCHING: the base holds the two results across the second call as integers in callee-saved
-// registers (`vmovd r15d, xmm0`, `xor r15d, r15d` for the empty frame, two 32-bit stores), the build
-// as floats (a spill slot and `vmovss` stores): the pair's type at the store is not found (a zero
-// aggregate initializer gives the same floats)
 int FUN_00a64680(lua_State *state) /* derived name */
 {
     Pair05828450 parameters = {0.0f, 0.0f};

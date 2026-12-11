@@ -42,10 +42,6 @@ void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name
  * FUN_00a1cd10 with "TROPHY_Pet_Trico_in_All_Stages", and the trophy is
  * given (FUN_00cb5f90) once the stages 2 to 17 are all marked; returns 0
  * (no results). The C function's own name is unknown. */
-// NONMATCHING: 32/40, the same size: instruction order and assignment: the base loads the
-// record (`mov rax, [rax+0x108]; mov rbx, [rax+0x30]`) before the bit (`mov eax, 1; shl eax,
-// cl`) and tests the stages in edx; the build forms the bit first, in edx, and tests in eax
-// (the test written `(stages >> value) & 1` gives the same)
 int FUN_001b3410(lua_State *state) /* derived name */
 {
     int count = state->top - state->base;
@@ -54,8 +50,9 @@ int FUN_001b3410(lua_State *state) /* derived name */
         if (state->base < state->top)
             value = FUN_00db6f40(state, state->base);
         Record057c9390_108_30 *record = D_57c9390->unknown108->unknown30;
-        if (!(record->stages & (1 << value))) {
-            record->stages |= 1 << value;
+        const int bit = 1 << value;
+        if (!(record->stages & bit)) {
+            record->stages |= bit;
             FUN_00a1cd10("TROPHY_Pet_Trico_in_All_Stages", value);
             if (record->stages == 0x3fffc)
                 FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Pet_Trico_in_All_Stages");

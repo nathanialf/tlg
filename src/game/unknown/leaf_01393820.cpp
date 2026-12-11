@@ -92,6 +92,11 @@ struct Object01393820_58 { /* derived name */
 // target's +0x24 once as an int (`mov eax; vmovd xmm1, eax; mov [rdi+0x74], eax`) and keeps 1/x as its own divide before
 // `* 4 * inverse` (here a float load, and InstCombine folds (1/x)*4 to 4/x: InstCombineMulDivRem.cpp:497, one use), the
 // +0x48 pointer in rcx from it; the type of +0x24 (a copy as an integer, forwarded by GVN as a bitcast) is the next lead
+// Round 1711E (1 compile, mini): `unknown74 = source->unknown24; inverse = 1.0f / source->unknown24;` gives the copy as
+// ints (`mov edx, [rax+0x24]; mov [rdi+0x74], edx`) but a second float load in the divide (365 bytes): the store to +0x74
+// may alias the source, so GVN does not forward. The base's `vmovd xmm1, eax` is the stored member read back (forwarded with
+// a bitcast), which needs the copy already an int pair when the unit's EarlyCSE runs: a copy made in an inline callee
+// optimised alone (FINDING 1705E-1), not written here (no such member is known).
 int Object016cefb0::FUN_01393820()
 {
     int flags = unknown48->unknown348;

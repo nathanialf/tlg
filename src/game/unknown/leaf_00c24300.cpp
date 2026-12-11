@@ -26,16 +26,13 @@ struct Lists00c24300 { /* derived name */
  * 0x16b8350): the names of the objects of both lists joined one after
  * another into one name, whose 32-bit FNV-1a hash (each character signed)
  * is kept at +0x68 of the lists; the object itself is not read */
-// NONMATCHING: every instruction the base's but the frame (4 compiles): the base gives each loop's
-// text a slot of its own (0x2028 bytes, the first at -0x1038, the second at -0x2040, the lists at
-// -0x2048), this build shares one (0x1028). Both texts at function scope give two slots but other
-// registers (0x2038); only the second there still shares. Lead: what keeps the second loop's text
-// apart from the first's lifetime in the base (an inlined helper's slot without markers?)
+/* the first loop's text is the function's (its slot at -0x1038 is kept to
+ * the end), the second loop's its own (-0x2040): two slots, 0x2028 bytes */
 void FUN_00c24300(Object016b8300 *, Lists00c24300 *lists)
 {
     Name joined; /* derived name */
+    String01331840 text;
     for (unsigned i = 0; i < lists->first.size(); ++i) {
-        String01331840 text;
         FUN_01331840(&text, "%s%s", joined.string(), lists->first.at(i)->name24.string());
         joined = Name(text);
     }
@@ -44,10 +41,10 @@ void FUN_00c24300(Object016b8300 *, Lists00c24300 *lists)
         FUN_01331840(&text, "%s%s", joined.string(), lists->second.at(i)->name24.string());
         joined = Name(text);
     }
-    const char *text = joined.string();
+    const char *string = joined.string();
     u32 hash = 0x811c9dc5;
-    u32 length = strlen(text);
+    u32 length = strlen(string);
     for (u32 i = 0; i < length; ++i)
-        hash = (hash ^ text[i]) * 0x1000193;
+        hash = (hash ^ string[i]) * 0x1000193;
     lists->hash = hash;
 }

@@ -15,6 +15,9 @@ bool FUN_001a6f10(unsigned value); /* derived name */
 // count are the base's): the base multiplies slices by rows and then by pitch, the build slices by pitch and then
 // by rows (Reassociate ranks the rows above the pitch); and after the tile loop `shl ebx, 3` comes before
 // `shl r13d, 7`
+// Round 1711E (1 compile): `w` declared before `h` swaps the loop's two registers from the entry on
+// (18/86): the declarations' order as written is the base's. The base's product is `imul rdx, rcx`
+// (slices by rows, 0x1a6559) then `imul rdx, rax` (by pitch): the pitch ranked highest.
 int FUN_001a64a0(u64 *outBytes, u32 *outAlignment, u32 *outPitch, u32 *outRows, u32 width,
                  u32 height, u32 slices, bool square) /* derived name */
 {

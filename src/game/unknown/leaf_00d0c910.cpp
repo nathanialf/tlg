@@ -23,7 +23,7 @@ struct Text00d0c910 { /* derived name */
 // NONMATCHING: one jump (46/54 at the base's 210 bytes): after the '|' the base falls into the test of the
 // flags left (`test esi, esi` at 0xd0c9d0) where this build jumps past it to the next index; the path
 // with no room for the '|' skips the test in both; written with the test in the loop's condition or as
-// a break after the name, the same
+// a break after the name, the same; round 1711E: the no-room path as a `continue`, the same (one IR)
 void FUN_00d0c910(const FlagNames00d0c910 *names, unsigned flags,
                   Text00d0c910 *text) /* derived name */
 {

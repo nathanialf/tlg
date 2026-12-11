@@ -42,6 +42,14 @@ void FUN_00f0cca0(Speakers00f0cdd0 *layout, u32 angle, s32 spread, float *levels
 // products as written (`vaddss xmm1, xmm1, xmm3`) and multiplies it by the level second
 // (`vmulss xmm1, xmm1, xmm3`); the build swaps both (Reassociate's rank order: the chain from the
 // division is seven deep and outranks the table's loads). The second speaker's sine is equal.
+// Round 1711E (3 compiles), the unit's IR read: the first sine is `T * (part * 1/256)`, `p2 + p1`,
+// `level * sum` (rewritten by Reassociate, the table's loads ranked above the part); the second is
+// as written, `(part * 1/256) * T`, `p1 + p2`, `sum * level`, and the base has the as-written form
+// in both. Excluded by bytes: the level read before the sine (`(a->level * kLevelStep) *
+// quarterSine(...)`: the level's load moves above the table's, 38/107; the base loads it after,
+// 0xf0cea1); quarterSine's clamp as a conditional expression (the same IR). Open: what ranks the
+// first sine's part below its table loads here and not in the base (`0x4000 - along` is the
+// two calls' only difference).
 void FUN_00f0cdd0(Speakers00f0cdd0 *layout, u32 angle, float *levels, float *scales,
                   float gain) /* derived name */
 {

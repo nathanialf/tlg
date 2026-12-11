@@ -18,8 +18,11 @@ void FUN_013533f0(Float4 *axis, const Float4A &rotation); /* derived name: the r
  * the callers read the getter's temporary as two qwords and store four
  * dwords (`mov rax, [rbp-0x40]; mov [rbx+0x40], eax; shr rax, 0x20`,
  * 0x13e8519), which a struct of four floats (two vector halves) does not
- * give; the words' own use is not traced */
-union AxisValue01353470 { /* derived name */
+ * give; the words' own use is not traced. 16-aligned: the getter's
+ * temporary is at a multiple of 16 at every site that hands a stack slot
+ * to FUN_01353470 or FUN_013533f0 (604 sites; FUN_0128cf70's at
+ * [rbp-0x40], 8 bytes clear of the canary at -0x28, 0x128cfb4) */
+union alignas(16) AxisValue01353470 { /* derived name */
     float f[4];
     u32 u[4];
 };

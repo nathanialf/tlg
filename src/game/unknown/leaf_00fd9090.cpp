@@ -49,8 +49,8 @@ struct DebugPosition00fd9090 /* derived name */
 static inline void debugLine() /* derived name */
 {
     /* the debug build draws at it; the release build only constructs it */
-    static const DebugPosition00fd9090 position(704.0f, 74.0f,
-                                                DebugPosition00fd9090::Pair(0.0f, 1.0f));
+    static const DebugPosition00fd9090 D_5acf370(704.0f, 74.0f,
+                                                 DebugPosition00fd9090::Pair(0.0f, 1.0f));
 }
 
 /* derived names: with the owner's word set, the point handed to

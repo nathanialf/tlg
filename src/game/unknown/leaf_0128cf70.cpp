@@ -34,11 +34,6 @@ class Object016c2ed8 /* derived name */
     Float4 axis;          /* +0x30: the rotation's y axis */
 };
 
-// NONMATCHING: 51/56, same size (3 compiles): the axis temporary sits at [rbp-0x40] in the base (a
-// 16-byte aligned slot, 8 bytes below the canary at -0x28) and at -0x38 in the build
-// (AxisValue01353470 is 4-aligned); its two reads as qwords and four dword stores are the base's.
-// The frame is built by assignment (Float4A's trivial assignment, two `vmovaps`); a copy
-// construction copies it as integers.
 void FUN_0128cf70(Object016c2ed8 *self, const JointFrame &source, const Target0128cf70 *target,
                   int kind) /* derived name */
 {

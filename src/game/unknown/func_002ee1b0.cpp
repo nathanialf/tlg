@@ -35,18 +35,21 @@ static inline float clamp002ee610(float value, float low, float high)
 // first clamp stays three branches in the base (`ja` to 1, `jae` keeps the value, else -1) and
 // the second `vminss` then a select; here both fold into one max/select/min. Next: the type
 // the base copies the axis through (an integer copy before the arithmetic).
+// Round 1711E (1 compile): the axis copied at the top puts its two loads where the base has them
+// (after the point's, 0x2ee633), still as floats (14/92): InstCombine turns an int load whose one use
+// is the bitcast back into a float load, so the base's int loads have a second user in its IR.
 int FUN_002ee610(unsigned count, const Float4 *point, unsigned *sectors, float x, float,
                  float z) /* derived name */
 {
     if (count == 0)
         return 0;
+    const Float4 axis(reinterpret_cast<const Float4Data &>(VECTOR_X));
     float dx = point->x - x;
     float dz = point->z - z;
     const float lengthSquared = dx * dx + dz * dz;
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     dx = scale * dx;
     dz = scale * dz;
-    const Float4 axis(reinterpret_cast<const Float4Data &>(VECTOR_X));
     const float cosine = clamp002ee610(dx * axis.x + dz * axis.z, -1.0f, 1.0f);
     float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
     if (axis.z * dx - axis.x * dz < 0.0f)

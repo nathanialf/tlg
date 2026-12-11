@@ -36,8 +36,9 @@ void FUN_00bb4530(Float4A *points, const View00bb4530 *view) /* derived name */
         const float tz = x * m[0][2] + y * m[1][2] + z * m[2][2] + m[3][2];
         corners[i] = Float4A(tx / tw, ty / tw, tz / tw, 1.0f);
     }
-    static const int triangles[36] = {0, 1, 2, 1, 3, 2, 6, 5, 4, 7, 5, 6, 5, 3, 1, 3, 5, 7,
+    /* the 36 corner indices at 0x14f0f90 (`lea` at 0xbb4750) */
+    static const int D_14f0f90[36] = {0, 1, 2, 1, 3, 2, 6, 5, 4, 7, 5, 6, 5, 3, 1, 3, 5, 7,
                                       6, 4, 0, 6, 0, 2, 5, 1, 0, 0, 4, 5, 3, 7, 6, 6, 2, 3};
     for (int i = 0; i < 36; i++)
-        points[i] = corners[triangles[i]];
+        points[i] = corners[D_14f0f90[i]];
 }
