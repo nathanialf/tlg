@@ -23,7 +23,6 @@ inline MassConfig00168340 massConfigForDensity(float density, float inertiaFacto
     return config;
 }
 
-// NONMATCHING: loadXYZ_0's zero upper lane only (the zero's vxorps before the double's vunpcklpd; 106 of 109 equal); equal with r248784's demanded-elements change for bitcasts (the probe -tlg-bitcast-demanded at both stages, round 388D), as leaf_00ea0b80.cpp
 void FUN_00eaaf80(hknpShape *shape, const MassDescription00eaaf80 *description) /* derived name */
 {
     const MassConfig00168340 config =

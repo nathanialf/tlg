@@ -5,11 +5,11 @@
 static inline void clearAlphas(Entry016b4ce0 *entry) /* derived name */
 {
     entry->alphaEF = 0;
-    entry->alpha13F = 0;
-    entry->alpha1DF = 0;
-    entry->alpha237 = 0;
-    entry->alpha287 = 0;
-    entry->alpha18F = 0;
+    entry->piece100.alpha = 0;
+    entry->piece1A0.alpha = 0;
+    entry->piece1F8.alpha = 0;
+    entry->piece248.alpha = 0;
+    entry->piece150.alpha = 0;
 }
 
 /* derived names: the fade's handler run with the change and the length,

@@ -493,3 +493,33 @@ breaker's rename of a `mov ecx, -1` (round 1674E), and the allocation question o
 address remade before each call) are other mechanisms and stay open.
 
 **Trigger to revisit.** A matched row that needs a split remainder kept at its whole weight.
+
+## D105. Demanded vector elements pass through a bitcast: bcdemand-01, a forward port from 3.8 (2026-12-11)
+
+**The question.** Three floats loaded as a vector with a zero fourth lane (x and y as one double, z by
+`vmovss`, `vunpcklpd`, then `vblendps 8` with a zero register) appear at 145 sites of the game region, 144 of
+them in 0xe99000 to 0xeb3fff (round 380D's census, scratch d380/census2.py). Under 3.7.1 the build keeps an
+`insertelement <2 x double> %v, double 0.0, i32 1` under the bitcast to four floats, an extra zero of the
+double's upper lane the base does not have; the drafts FUN_00eaaf80 and FUN_00eb28a0 differed by it alone.
+
+**The mechanism (read; the patch header has the lines).** 3.7.1's SimplifyDemandedVectorElts stops at a bitcast
+between vectors whose element counts differ ("Untested so far. break;", InstCombineSimplifyDemanded.cpp:1093
+and 1105). Upstream r248784 (2015-09-29, D12935, "[InstCombine] Improve Vector Demanded Bits Through Bitcasts",
+first released in 3.8.0) looks through it. Bracketed with the prebuilt releases on a draft's bitcode
+(`opt -instcombine`): 3.7.1 keeps the insert; 3.8.1, 3.9.1 and 4.0.0 drop it (round 380D).
+
+**The evidence.**
+- Round 387D (docs/NOTES.md): five functions measured both ways: one equal only with it, none against; held
+  then at "ten for and none against", because two functions did not pay for a reinstall.
+- This round (scratch landing/tmp/xbcd; tree x at d3d767e1, the compiler of the tree plus this one patch): the
+  whole game module: `rows 10141 bad 0`; the census of every function with no row: four equal that were not
+  (FUN_00ea08e0, FUN_00ea0b80, FUN_00eaaf80, FUN_00eb28a0), none lost. Every function the tree has written
+  that holds the shape is for it; the other 39 of the 43 functions that hold it are unwritten.
+
+**The decision.** The game line's compiler takes tools/patches/llvm-3.7.1-bcdemand-01-vector-bitcast-demanded-
+elts.patch: the whole code change of upstream r248784 and nothing else. The bar of round 387D was a cost bar
+for a reinstall on two functions; the measurement it lacked was the whole module, which is now clean in both
+directions. It is a forward port of an upstream change of the same weeks as D104's, narrower than any source
+form (no source spelling removes the insert under 3.7.1: round 380D's forms), and region-wide: 145 sites.
+
+**Trigger to revisit.** A function that holds the double load and matches only with the insert kept.

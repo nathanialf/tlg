@@ -13,6 +13,14 @@
 // esi (the one byte is r8's REX prefix), and of the swap's four high terms the base forms bit 8's
 // in the half's own register (`and r8, 0xff`, 0x13bccc8) with the chain in bit 56's (rsi), here
 // bit 56's in place; the entry copies of the writer and the tag are in the other order.
+// Round 1717E (one diagnostic, the machine code after instruction selection): here the high half is the
+// counter's own half (the shift by 32 folds away), so its four terms are selected in the macro's order (bit
+// 56's `and 255; shl 24` first, bit 24's `shr 24` last) and the two-address pass leaves the LAST one in the
+// half's register (`shr rcx, 24`); the base's in-place term is bit 56's (`and r8, 0xff`, 0x13bccc8), so in
+// the base's selection order that term's `and` is the half's last use. The or chain's order is the base's
+// ((b24 | b8) | b40) | b56, then the low half. With the macro's terms the other way round (before round
+// 1715E) this function was 70/92 at the same 396 bytes, so neither order of the one macro is the base's
+// here: the next read is which expression gives the half's terms in the order b8, b40, b24, b56.
 void FUN_013bcc20(Writer00dcaee0 *writer, unsigned tag)
 {
     const u64 now = hksReadTimeStampCounter();

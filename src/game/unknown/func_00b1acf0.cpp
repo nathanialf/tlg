@@ -30,16 +30,6 @@ Record05832900 D_5832908(0, 255, 255, 255);
 AtomicRef0045c470<Object016b9108> D_5832910;
 Record05832900 D_5832918(255, 255, 255, 0);
 
-/* derived names: the object the reference at 0x5832910 holds (0x1db8b0
- * sets it from the object at +0x130 of its own; FUN_00b14040 reads the
- * offsets of an entry's parts from +0x34 on): how far across an entry comes
- * in from (+0x64); the rest is not traced */
-struct Settings05832910 : Object016b9108 /* derived name */
-{
-    u8 unknown24[0x40];
-    float enterX64; /* +0x64 */
-};
-
 /* derived names: FUN_00b1a810 (the declaration's comment in
  * tlg_game_object016b4ce0.h); here for the reference at 0x5832910, which it
  * reads straight from this file's copy. */
@@ -60,11 +50,11 @@ void FUN_00b1a810(Entry016b4ce0 *entry, const Place016b4ce0 &place)
     if (entry->state10 == 2) {
         if (entry->snapD3) {
             entry->placeF4 = place;
-            entry->part110.moveTo(place);
-            entry->part160.moveTo(place);
-            entry->part208.moveTo(place);
-            entry->part1B0.moveTo(place);
-            entry->part258.moveTo(entry->part208.world);
+            entry->piece100.part.moveTo(place);
+            entry->piece150.part.moveTo(place);
+            entry->piece1F8.part.moveTo(place);
+            entry->piece1A0.part.moveTo(place);
+            entry->piece248.part.moveTo(entry->piece1F8.part.world);
             entry->moveA8.start(entry->placeF4, place);
         } else {
             const Settings05832910 *settings =

@@ -6775,7 +6775,7 @@ FUN_013c8440 src/game/unknown/leaf_00db4090.cpp _Z12FUN_013c8440P14Object00db409
 FUN_00dafb70 src/game/unknown/leaf_00dacb80.cpp _Z12FUN_00dafb70P14Object016bb0c0
 FUN_009251b0 src/game/unknown/leaf_00925210.cpp _Z12FUN_009251b0P14Object00925210
 FUN_00d95b00 src/game/unknown/leaf_00d95b00.cpp _Z12FUN_00d95b00PvS_mm
-FUN_00cba350 src/game/unknown/leaf_00cba350.cpp _Z12FUN_00cba350P12Node00cba350PvS1_
+FUN_00cba350 src/game/unknown/leaf_00cba350.cpp _Z12FUN_00cba350P12Type00503fb0P14Object016b9108S2_
 FUN_00da7a00 src/game/unknown/leaf_00dacb80.cpp _Z12FUN_00da7a00P14Object016bb0c0
 FUN_013d90d0 src/game/unknown/leaf_013d9130.cpp _Z12FUN_013d90d0P14Object013d9130
 FUN_0058d6f0 src/game/unknown/leaf_0058d6f0.cpp _Z12FUN_0058d6f0P17DeviceOwner583950Pv
@@ -7999,7 +7999,7 @@ FUN_01372d20 src/game/unknown/leaf_01372d20.cpp _ZN14Record01372d205resetEv
 FUN_013621d0 src/game/unknown/leaf_013621d0.cpp _Z12FUN_013621d0P14Record013621d0
 FUN_004ab640 src/game/unknown/leaf_004ab640.cpp _Z12FUN_004ab640P14Object016a9fe8
 FUN_00d634e0 src/game/unknown/leaf_00d634e0.cpp _ZN14Record00d634e0aSERKS_
-FUN_00b1a200 src/game/unknown/leaf_00b1a200.cpp _Z12FUN_00b1a200P14Object00b1a200
+FUN_00b1a200 src/game/unknown/leaf_00b1a200.cpp _Z12FUN_00b1a200P13Piece016b4ce0
 _ZN13Array05943280I13Entry013e9a00ED1Ev src/game/unknown/leaf_013e9a00.cpp _ZN13Array05943280I13Entry013e9a00ED2Ev
 _ZN13Array05943280I13Entry01347230ED1Ev src/game/unknown/leaf_01347230.cpp _ZN13Array05943280I13Entry01347230ED2Ev
 _ZN14Object01367090D1Ev src/game/unknown/leaf_01367090.cpp
@@ -13130,3 +13130,10 @@ FUN_00ce3dc0 src/game/unknown/leaf_00ce3dc0.cpp
 FUN_00ce93e0 src/game/unknown/leaf_00ce93e0.cpp
 FUN_00ce4c90 src/game/unknown/leaf_00ce4c90.cpp
 FUN_00ce9460 src/game/unknown/leaf_00ce9460.cpp
+FUN_012f97a0 src/game/unknown/leaf_012f97a0.cpp
+FUN_00b15230 src/game/unknown/leaf_00b15230.cpp
+FUN_00ea08e0 src/game/unknown/leaf_00ea08e0.cpp
+FUN_00ea0b80 src/game/unknown/leaf_00ea0b80.cpp
+FUN_00eaaf80 src/game/unknown/leaf_00eaaf80.cpp
+FUN_00eb28a0 src/game/unknown/leaf_00eb28a0.cpp
+FUN_012801d0 src/game/unknown/leaf_012801d0.cpp

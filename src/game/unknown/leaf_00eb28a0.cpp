@@ -29,7 +29,6 @@ static inline Vec4 loadXYZ00eb28a0(const float *p) /* derived name */
                          _mm_load_ss(p + 2));
 }
 
-// NONMATCHING: register assignment from the first instruction (the triangle pointer in r9, the base's r8; 19 of 31 equal); equal with r248784's demanded-elements change for bitcasts (the probe -tlg-bitcast-demanded at both stages, round 387D): loadXYZ_0's zero upper lane, as leaf_00ea0b80.cpp
 void FUN_00eb28a0(const Object00eb28a0 *self, int i, Vec4 *corners) /* derived name */
 {
     const Triangle00eb28a0 &triangle = self->triangles[i];

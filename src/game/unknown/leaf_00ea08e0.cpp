@@ -44,7 +44,6 @@ struct Object00ea08e0 { /* derived name */
     Record00ea08e0 *unknown268;
 };
 
-// NONMATCHING: loadXYZ_0's zero upper lane only (the zero's vxorps scheduled before the stores; 77 of 107 equal); equal with r248784's demanded-elements change for bitcasts (the probe -tlg-bitcast-demanded at both stages, round 388D), as leaf_00ea0b80.cpp
 void FUN_00ea08e0(Object00ea08e0 *self, Argument00ea08e0 *argument, const Float4A &linearVelocity,
                   const Float4A &angularVelocity, int flags) /* derived name */
 {

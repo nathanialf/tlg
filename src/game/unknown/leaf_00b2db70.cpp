@@ -19,12 +19,23 @@ static int countVertices(const unsigned short *polygon) /* derived name */
     return kMaxVertices;
 }
 
-// NONMATCHING: the second copy loop's induction (84/108, 403 against 402 bytes, round 1468D: the loop
-// written from 1 to countB as the base counts it): the base keeps i in ebx from 1 (`mov ebx, 1; lea eax,
-// [rcx + rbx]`, the exit `cmp r10d, ebx; jne`) with its own destination pointer (`add r8, 2`); the build
-// still rebases it to 0 with edgeB + 1 hoisted (`inc ecx`), the destination indexed by the widened count
-// and the exit `jl` on i + 1 (LoopStrengthReduce's formula; four registers in the base, five here).
-// Everything before it is equal.
+// NONMATCHING: 79/108, 400 bytes for 402: the second copy loop's exit only. Round 1717E, one compile
+// and two diagnostics: with both loops in the one form below, the unit's linked IR with the second
+// loop's exit changed from `icmp slt i32 %i.next, %countB - 1` to `icmp ne` gives every instruction
+// of the base through the code generator alone (i from 1 in ebx, `lea eax, [rcx + rbx]`, the
+// destination's own pointer, `cmp r10d, ebx; jne`, 0xb2dcb2..0xb2dcdb): the base's second loop had
+// IndVars' exit rewrite and its first (`jl`, 0xb2dcaa) had not. The rewrite is refused here in both:
+// the trip count holds an smax (ScalarEvolution's HowManyLessThans, the guard `countB u> 1` does not
+// imply the signed `0 < countB - 1`; InstCombine makes the guard unsigned from the count's known sign
+// bit), which SCEVExpander::isHighCostExpansionHelper calls expensive. A guard still signed when
+// IndVars runs gives the rewrite (isImpliedCondOperandsViaRanges). Not found: what leaves the second
+// count's guard signed (or its trip count free of the smax) and not the first's. The loop written
+// from 1 (`for (int i = 1; i < countB; ++i) ... second[(edgeB + i) % countB]`, round 1468D) keeps
+// `jl` as well (84/108, 403 bytes) and is not the base's IR.
+// Second diagnostic compile (not kept): the second loop's test unsigned (`(unsigned)i < (unsigned)(countB - 1)`)
+// gives the rewrite and the base's whole loop, 105/107 at 402 bytes, with the guard `cmp r10d, 1; je` where the
+// base has `cmp r10d, 2; jb` (0xb2dcac): so the base's test is the signed one, rewritten under a guard that was
+// still the signed `countB > 1` when IndVars ran, and only the second loop's.
 void FUN_00b2db70(unsigned short *first, unsigned short *second, int edgeA,
                   int edgeB) /* derived name */
 {
@@ -37,8 +48,8 @@ void FUN_00b2db70(unsigned short *first, unsigned short *second, int edgeA,
     int count = 0;
     for (int i = 0; i < countA - 1; ++i)
         merged[count++] = first[(edgeA + 1 + i) % countA];
-    for (int i = 1; i < countB; ++i)
-        merged[count++] = second[(edgeB + i) % countB];
+    for (int i = 0; i < countB - 1; ++i)
+        merged[count++] = second[(edgeB + 1 + i) % countB];
 
     memcpy(first, merged, sizeof(unsigned short) * kMaxVertices);
 }

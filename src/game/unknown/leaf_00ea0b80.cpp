@@ -44,7 +44,6 @@ struct Object00ea0b80 { /* derived name */
     Record00ea0b80 *unknown268;
 };
 
-// NONMATCHING: the impulse's `vxorps` (the w lane's zero) is scheduled before the `lea` of the call's argument, the base has it after `vunpcklpd`: loadXYZ_0's double keeps its zero upper lane in LLVM 3.7.1 (tlg_hk_reflect.h)
 void FUN_00ea0b80(Object00ea0b80 *self, Argument00ea0b80 *argument,
                   const float *impulse) /* derived name */
 {

@@ -74,7 +74,35 @@ struct Part016b4ce0 /* derived name */
         place = to;
         world = to + offset;
     }
+
+    /* the offset set, the piece drawn where it then is (FUN_00b15230:
+     * 0xb15377 to 0xb153ab, the offset's lanes added to the place's) */
+    void setOffset(const Place016b4ce0 &by) /* derived name */
+    {
+        offset = by;
+        world = by + place;
+    }
 };
+
+/* derived names: a piece of an entry, 0x50 bytes (five of them from +0x100
+ * of an entry): the object named at +0x38 is looked up once into the
+ * counted reference at +0x48, the byte at +0xc then set (FUN_00b1a200); the
+ * piece's part at +0x10 and its alpha at +0x3f. The rest is not traced. */
+struct Piece016b4ce0 { /* derived name */
+    u8 unknown0[0xc];
+    bool resolved; /* +0xc */
+    u8 unknownD[0x3];
+    Part016b4ce0 part; /* +0x10 */
+    u8 unknown28[0x10];
+    Name name; /* +0x38: FUN_00b15230 gives the second piece its second argument */
+    u8 unknown3C[0x3];
+    u8 alpha; /* +0x3f */
+    u8 unknown40[0x8];
+    AtomicRef0045c470<Object016b9108> reference; /* +0x48 */
+};
+
+/* derived names: resolves a piece's name once (leaf_00b1a200.cpp) */
+void FUN_00b1a200(Piece016b4ce0 *self);
 
 /* derived names: a fade of a value from one end to the other, 24 bytes:
  * started on a difference over a duration above zero (0.3 unless given), it
@@ -166,31 +194,17 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
      * time (FUN_00b1aad0) */
     u8 unknownF0[0x4];
     Place016b4ce0 placeF4; /* +0xf4: where the entry is */
-    u8 unknownFC[0x14];
-    Part016b4ce0 part110; /* +0x110 */
-    u8 unknown128[0x17];
-    u8 alpha13F; /* +0x13f */
-    u8 unknown140[0x20];
-    Part016b4ce0 part160; /* +0x160 */
-    u8 unknown178[0x17];
-    u8 alpha18F; /* +0x18f */
-    u8 unknown190[0x20];
-    Part016b4ce0 part1B0; /* +0x1b0 */
-    u8 unknown1C8[0x17];
-    u8 alpha1DF; /* +0x1df */
-    u8 unknown1E0[0x14];
+    u8 unknownFC[0x4];
+    Piece016b4ce0 piece100; /* +0x100 */
+    Piece016b4ce0 piece150; /* +0x150 */
+    Piece016b4ce0 piece1A0; /* +0x1a0 */
+    u8 unknown1F0[0x4];
     /* +0x1f4: the entry's height: the guide's arrange() steps down by it
      * (0xb13f5f) */
     float height1F4;
-    u8 unknown1F8[0x10];
-    Part016b4ce0 part208; /* +0x208 */
-    u8 unknown220[0x17];
-    u8 alpha237; /* +0x237 */
-    u8 unknown238[0x20];
-    Part016b4ce0 part258; /* +0x258: placed at part208's sum */
-    u8 unknown270[0x17];
-    u8 alpha287; /* +0x287 */
-    u8 unknown288[0x88];
+    Piece016b4ce0 piece1F8; /* +0x1f8 */
+    Piece016b4ce0 piece248; /* +0x248: placed at piece1F8's sum */
+    u8 unknown298[0x78];
     unsigned name310; /* +0x310: the index of the entry's name */
 
     /* an entry as the arrays hold it */
@@ -207,20 +221,19 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
 };
 
 static_assert(__builtin_offsetof(Entry016b4ce0, height1F4) == 0x1f4 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha237) == 0x237 &&
+                  __builtin_offsetof(Entry016b4ce0, piece1F8.alpha) == 0x237 &&
                   __builtin_offsetof(Entry016b4ce0, moveA8) == 0xa8 &&
                   __builtin_offsetof(Entry016b4ce0, listC4) == 0xc4 &&
                   __builtin_offsetof(Entry016b4ce0, snapD3) == 0xd3 &&
                   __builtin_offsetof(Entry016b4ce0, placeF4) == 0xf4 &&
-                  __builtin_offsetof(Entry016b4ce0, part110) == 0x110 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha13F) == 0x13f &&
-                  __builtin_offsetof(Entry016b4ce0, part160) == 0x160 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha18F) == 0x18f &&
-                  __builtin_offsetof(Entry016b4ce0, part1B0) == 0x1b0 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha1DF) == 0x1df &&
-                  __builtin_offsetof(Entry016b4ce0, part208) == 0x208 &&
-                  __builtin_offsetof(Entry016b4ce0, part258) == 0x258 &&
-                  __builtin_offsetof(Entry016b4ce0, alpha287) == 0x287 &&
+                  __builtin_offsetof(Entry016b4ce0, piece100.part) == 0x110 &&
+                  __builtin_offsetof(Entry016b4ce0, piece100.alpha) == 0x13f &&
+                  __builtin_offsetof(Entry016b4ce0, piece150.part) == 0x160 &&
+                  __builtin_offsetof(Entry016b4ce0, piece150.name) == 0x188 &&
+                  __builtin_offsetof(Entry016b4ce0, piece1A0.alpha) == 0x1df &&
+                  __builtin_offsetof(Entry016b4ce0, piece1F8.part) == 0x208 &&
+                  __builtin_offsetof(Entry016b4ce0, piece248.part) == 0x258 &&
+                  __builtin_offsetof(Entry016b4ce0, piece248.alpha) == 0x287 &&
                   __builtin_offsetof(Entry016b4ce0, name310) == 0x310,
               "Entry016b4ce0 layout");
 
@@ -252,11 +265,16 @@ struct Change016b4ce0 {   /* derived name */
 };
 
 /* derived names: a record of the array at +0xa0, 40 bytes (`lea rsi,
- * [rcx + 4*rcx]` over the index, then `[rdx + 8*rsi]`), a name at +0x0
- * the only part with a destructor; the rest is not traced */
+ * [rcx + 4*rcx]` over the index, then `[rdx + 8*rsi]`): what the script's
+ * "Guide_SetButtonData(name,uv,uv,x,y)" hands over (FUN_00b15640): the
+ * button's name, two pairs of texture coordinates, a place and the name's
+ * string */
 struct RecordA0016b4ce0 { /* derived name */
     Name name;            /* +0x0 */
-    u8 unknown4[0x24];
+    Place016b4ce0 uv0;    /* +0x4 */
+    Place016b4ce0 uv1;    /* +0xc */
+    Place016b4ce0 place;  /* +0x14 */
+    const char *string;   /* +0x20: the name's string */
 };
 
 /* derived names: the names whose entries fade and the names kept out of
@@ -305,6 +323,10 @@ class Object016b4ce0 /* derived name */
      * returned as the arrays hold it (the callers cast it to the entry);
      * not written equal, so it keeps its address's name */
     friend Object016b9108 *FUN_01390e90(Object016b4ce0 *self, const Name &name);
+
+    /* 0xb15640: the body of the script's Guide_SetButtonData: a record
+     * appended to the array at +0xa0 (leaf_00b15640.cpp) */
+    friend void FUN_00b15640(Object016b4ce0 *self, lua_State *state);
 
     /* 0xb13e80: the list at +0x80 sorted (FUN_00b16f00) and its entries
      * moved to their places (leaf_00b13e80.cpp) */
@@ -538,5 +560,24 @@ void FUN_00b12fd0(Object016b4ce0 *self, bool stopping);
 /* derived name: a counted reference another thread may replace, emptied by
  * stop(); its readers are not traced */
 extern AtomicRef0045c470<Object016b9108> D_5832910;
+
+/* derived names: the object the reference at 0x5832910 holds (0x1db8b0
+ * sets it from the object at +0x130 of its own; FUN_00b14040 reads the
+ * offsets of an entry's parts from +0x34 on): the offset of an entry's
+ * first piece (+0x40 across, +0x48 down: FUN_00b15230, 0xb153c3), of its
+ * second (+0x54, +0x58), and how far across an entry comes in from (+0x64); the
+ * rest is not traced */
+struct Settings05832910 : Object016b9108 /* derived name */
+{
+    u8 unknown24[0x1c];
+    float offsetX40; /* +0x40 */
+    u8 unknown44[0x4];
+    float offsetY48; /* +0x48 */
+    u8 unknown4C[0x8];
+    float offsetX54; /* +0x54 */
+    float offsetY58; /* +0x58 */
+    u8 unknown5C[0x8];
+    float enterX64; /* +0x64 */
+};
 
 #endif

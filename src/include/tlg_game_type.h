@@ -28,6 +28,9 @@ class TypeListener00cbc5a0 /* derived name */
     virtual int mayName(Object016b9108 *object, const Name &name);    /* derived name */
     virtual Name defaultName(Object016b9108 *object);                 /* derived name */
     virtual void named(Object016b9108 *object, const Name &previous); /* derived name */
+    /* slot 6: told of an object made from another (FUN_00cba350: `call [rax+0x30]` at 0xcba399,
+     * the parent type's listener first) */
+    virtual void copied(Object016b9108 *source, Object016b9108 *made); /* derived name */
 };
 
 struct Type00503fb0 { /* derived name */

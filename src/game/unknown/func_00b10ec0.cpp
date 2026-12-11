@@ -130,6 +130,26 @@ static const Name &guideSetBasicPull() /* derived name */
     return D_5832804;
 }
 
+/* the sets' own statics of the three names the list above also holds: a static for each use
+ * (0x5832808, 0x583280c and 0x5832810, built at 0xb11ecc, 0xb11fb1 and 0xb12068) */
+static const Name &setBasicThrow() /* derived name */
+{
+    static const Name D_5832808("GuideSet_Basic_Throw", false);
+    return D_5832808;
+}
+
+static const Name &setBasicLet() /* derived name */
+{
+    static const Name D_583280c("GuideSet_Basic_Let", false);
+    return D_583280c;
+}
+
+static const Name &setBasicPut() /* derived name */
+{
+    static const Name D_5832810("GuideSet_Basic_Put", false);
+    return D_5832810;
+}
+
 static const Name &guideSetBasicReleaseLedge() /* derived name */
 {
     static const Name D_5832814("GuideSet_Basic_ReleaseLedge", false);
@@ -175,6 +195,7 @@ struct GuideSet00b10ec0 { /* derived name */
 // 23: the sets' Throw, Let and Put (entries 17 to 19) are their own statics at 0x5832808, 0x583280c
 // and 0x5832810 (guards 0x58328c0, 0x58328c8, 0x58328d0; built at 0xb11ecc, 0xb11fb1, 0xb12068),
 // apart from the list's three at 0x58327b8 to 0x58327c0: a static for each use, not for each name.
+// Round 1717E: the three are written (setBasicThrow, setBasicLet, setBasicPut): 26 statics.
 GuideSet00b10ec0 D_5831c40[] = {
     {guideSetOPMove()},
     {guideSetBasicMove()},
@@ -193,9 +214,9 @@ GuideSet00b10ec0 D_5831c40[] = {
     {guideSetBasicPullObj()},
     {guideSetBasicPushPull()},
     {guideSetBasicPull()},
-    {guideSetBasicThrow()},
-    {guideSetBasicLet()},
-    {guideSetBasicPut()},
+    {setBasicThrow()},
+    {setBasicLet()},
+    {setBasicPut()},
     {guideSetBasicReleaseLedge()},
     {guideSetBasicReleaseCondor()},
     {guideSetChangeSprayColor()},
