@@ -90,10 +90,14 @@ class Object016cf260 /* derived name */
     virtual ~Object016cf260();
     virtual void slot3(); /* derived name; 0x58a0, not traced */
     virtual void slot4(); /* derived name; 0x1395db0, not traced */
+    /* slot 5, FUN_01395de0 (leaf_01395de0.cpp), the overrider of
+     * RefHolder013974c0's first (its thunk 0x1395c20 in the vtable at
+     * 0x16cf318): the pointer kept at +0x60, then Object016c7ae8's */
+    void FUN_009531c0(Target01395de0 *value);
     /* slots 7 to 15 (0x1395df0, 0x1395e40, 0x1395e80, 0x1396060, 0x1396630,
      * 0x1af750, 0x1396750, 0x137c160, 0x137c170): its own, among them the
      * overriders the thunks of the bases' vtables reach; not traced but
-     * slots 9 and 11 */
+     * slots 7, 9, 11 and 13 */
     virtual void slot7(); /* derived name */
     virtual void slot8(); /* derived name */
     /* slot 9, FUN_01395e80 (leaf_01395e80.cpp): the items every entry of
@@ -107,9 +111,12 @@ class Object016cf260 /* derived name */
      * at +0x50's first (its thunk 0x1395c90 holds the body) */
     virtual void copyPoses(PoseTarget016cf260 *target, int unused, int group); /* derived name */
     virtual void slot12();                                                     /* derived name */
-    virtual void slot13();                                                     /* derived name */
-    virtual void slot14();                                                     /* derived name */
-    virtual void slot15();                                                     /* derived name */
+    /* slot 13, FUN_01396750 (leaf_01396750.cpp), the overrider of
+     * Object016cc450's first (its thunk 0x1395bd0 in the vtable of the base
+     * at +0x10) */
+    int FUN_0137ba60();
+    virtual void slot14(); /* derived name */
+    virtual void slot15(); /* derived name */
 
     /* FUN_00b3e370 (leaf_00b3e370.cpp): the levels taken from a swing set */
     void FUN_00b3e370(TricoParticleSwingSetNormal *set);
@@ -127,7 +134,8 @@ class Object016cf260 /* derived name */
 
     void visitLevel(Item01395e80 *items, Level01395e80 *level); /* derived name */
 
-    u8 unknown58[0x10];
+    u8 unknown58[0x8];
+    Target01395de0 *unknown60; /* +0x60: what slot 5 was last handed (FUN_01395de0) */
     int unknown68; /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one swing (FUN_00b3e370) */
     Level01395e80 level6c; /* +0x6c */
     int unknownc4;         /* +0xc4: the int at +0x88 of the swing set's owner (FUN_00b3e370) */

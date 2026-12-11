@@ -1,6 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_block05a8e0d8.h"
-#include "tlg_sndx_node.h"
+#include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
 /* derived names: the key FUN_00efb300 looks a sound up by in an object (its
@@ -19,10 +19,12 @@ struct SoundRecord00ee5950 { /* derived name */
     u16 index; /* +0x4 */
 };
 
-/* derived name: the runtime's state at D_5a8e010, its list of nodes at +0x20 */
+/* derived name: the runtime's state at D_5a8e010: the link at +0x20 that
+ * leads to the first of its players (each player's link at +0x28 to the
+ * next); the words around it are not read here */
 struct Runtime00ee5950 { /* derived name */
     u8 unknown0[0x20];
-    SndxLink00edd740 *nodes; /* +0x20 */
+    PlayerLink00edc860 *players; /* +0x20 */
 };
 
 extern Runtime00ee5950 *D_5a8e010; /* derived name */
@@ -33,17 +35,18 @@ int FUN_00efb300(Object00efb0a0 *object, const SoundKey00ee5950 *key,
 
 static const u32 kRequestKind = 0xff; /* derived name */
 
-/* derived name: the state set on every node of the runtime that plays
- * `sound` among the nodes of `node`'s owner; the count of nodes set, or the
+/* derived name: the state set on every player of the runtime that plays
+ * `sound` among those with `player`'s id; the count of players set, or the
  * first failure (inline in FUN_00ee5950: its change is the frame's first slot,
  * shared with the read unlock's count, rbp-0x38) */
-static int setSoundState(SndxNode00edd740 *node, u32 sound, int state) /* derived name */
+static int setSoundState(Player00edd500 *player, u32 sound, int state) /* derived name */
 {
     SndxStateChange00ede020 change;
     change.state = state;
     int count = 0;
-    for (SndxNode00edd740 *other = D_5a8e010->nodes->next; other; other = other->next->next) {
-        if (other->sound == sound && other->owner == node->owner) {
+    for (Player00edd500 *other = D_5a8e010->players->player; other;
+         other = other->sibling.prev->player) {
+        if (other->sound == sound && other->id == player->id) {
             const int result = FUN_00edd740(other, &change.state, 0x2000000);
             if (result < 0) {
                 count = result;
@@ -55,11 +58,11 @@ static int setSoundState(SndxNode00edd740 *node, u32 sound, int state) /* derive
     return count;
 }
 
-/* derived name: the state set on every node of the runtime that plays the
- * sound the node's object holds under the key, among the nodes of the same
- * owner; the count of nodes set, or the first failure */
+/* derived name: the state set on every player of the runtime that plays the
+ * sound the player's object holds under the key, among the players of the
+ * same id; the count of players set, or the first failure */
 // In leaf_00edd740.cpp's unit the result test is folded away (FUN_00edd740 returns 0 there), so this is its own unit.
-int FUN_00ee5950(SndxNode00edd740 *node, u16 first, u16 second, int state) /* derived name */
+int FUN_00ee5950(Player00edd500 *player, u16 first, u16 second, int state) /* derived name */
 {
     const SoundRecord00ee5950 *record;
     SoundKey00ee5950 key;
@@ -67,13 +70,13 @@ int FUN_00ee5950(SndxNode00edd740 *node, u16 first, u16 second, int state) /* de
     key.first = first;
     key.second = second;
     key.unknown6 = 0x4000;
-    FUN_00efb0a0(node->object);
+    FUN_00efb0a0(player->object);
     u32 sound = 0;
-    if (FUN_00efb300(node->object, &key, &record, 1)) {
+    if (FUN_00efb300(player->object, &key, &record, 1)) {
         if (record->kind != kRequestKind) {
             sound = record->kind << 24 | record->index;
         } else {
-            Object00efb0a0 *object = node->object;
+            Object00efb0a0 *object = player->object;
             if (object && object->requestCount > record->index) {
                 const s32 *slot = &object->requests[record->index];
                 if (*slot) {
@@ -85,6 +88,6 @@ int FUN_00ee5950(SndxNode00edd740 *node, u16 first, u16 second, int state) /* de
             }
         }
     }
-    sndxObjectReadUnlock(node->object);
-    return setSoundState(node, sound, state);
+    sndxObjectReadUnlock(player->object);
+    return setSoundState(player, sound, state);
 }

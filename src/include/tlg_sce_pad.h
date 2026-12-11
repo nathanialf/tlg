@@ -21,6 +21,7 @@ struct PadLightBar { /* derived name */
 };
 
 extern "C" {
+int scePadInit();                                                         /* FUN_00cff180 */
 int scePadClose(int handle);                                              /* FUN_00c66230 */
 int scePadResetLightBar(int handle);                                      /* FUN_00c87690 */
 int scePadResetOrientation(int handle);                                   /* FUN_00c87800 */

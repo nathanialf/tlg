@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_game_memory.h"
+#include "tlg_game_parameter00f0e220.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_lock.h"
@@ -812,4 +813,182 @@ void FUN_00efc440(int id, ResourceInfo00efc440 *info) /* derived name */
         }
         sndxLeave(current, next);
     }
+}
+
+extern const char D_15c3eee[]; /* "Invalid variable type (%d)\n" */
+
+static const u32 kItemHidden = 2;                    /* derived name */
+static const u32 kParameterSecondGroup = 0x80000000; /* derived name */
+
+/* derived name: 0 for a kind FUN_00efce70 knows, else the reported error */
+static inline int checkParameterKind(u32 kind) /* derived name */
+{
+    switch (kind) {
+    case kParametersShownFirst:
+    case kParametersShownSecond:
+    case kParametersShownBoth:
+    case kParametersAllFirst:
+    case kParametersAllSecond:
+    case kParametersAllBoth:
+        return 0;
+    }
+    return FUN_00eff5b0(-7, 0, 3128, D_15c3eee, kind);
+}
+
+/* derived name: how many items of the kind the object has */
+static inline u32 parameterCount(const Object00efb0a0 *object, u32 kind) /* derived name */
+{
+    switch (kind) {
+    case kParametersShownFirst:
+        return object->groupShownCount[0];
+    case kParametersShownSecond:
+        return object->groupShownCount[1];
+    case kParametersShownBoth:
+        return object->groupShownCount[0] + object->groupShownCount[1];
+    case kParametersAllFirst:
+        return object->groupItemCount[0];
+    case kParametersAllSecond:
+        return object->groupItemCount[1];
+    case kParametersAllBoth:
+        return object->groupItemCount[0] + object->groupItemCount[1];
+    }
+    return 0;
+}
+
+/* derived name: the group's shown item at `index` (the hidden ones not
+ * counted), null when it has fewer */
+static inline const Item00efac60 *shownItem(const Object00efb0a0 *object, u32 group,
+                                            u32 index) /* derived name */
+{
+    const u32 count = object->groupItemCount[group];
+    if (count == object->groupShownCount[group])
+        return &object->groupItems[group][index];
+    const Item00efac60 *item = object->groupItems[group];
+    u32 shown = 0;
+    for (u32 i = 0; i < count; ++i, ++item) {
+        if (item->flags & kItemHidden)
+            continue;
+        if (shown == index)
+            return item;
+        ++shown;
+    }
+    return 0;
+}
+
+/* derived name: the object's item of the kind at `index` and, through
+ * `group`, the group it is of; null for an unknown kind */
+static inline const Item00efac60 *parameterItem(const Object00efb0a0 *object, u32 kind, u32 index,
+                                                u32 *group) /* derived name */
+{
+    u32 of;
+    bool shown;
+    switch (kind) {
+    case kParametersShownFirst:
+    case kParametersShownSecond:
+        of = kind;
+        shown = true;
+        break;
+    case kParametersShownBoth: {
+        const u32 first = object->groupShownCount[0];
+        if (index < first) {
+            of = 0;
+        } else {
+            of = 1;
+            index -= first;
+        }
+        shown = true;
+        break;
+    }
+    case kParametersAllFirst:
+        of = 0;
+        shown = false;
+        break;
+    case kParametersAllSecond:
+        of = 1;
+        shown = false;
+        break;
+    case kParametersAllBoth: {
+        const u32 first = object->groupItemCount[0];
+        if (index < first) {
+            of = 0;
+        } else {
+            of = 1;
+            index -= first;
+        }
+        shown = false;
+        break;
+    }
+    default:
+        return 0;
+    }
+    *group = of;
+    return shown ? shownItem(object, of, index) : &object->groupItems[of][index];
+}
+
+/* derived name: a text of an item, placed by an offset from the offset's own
+ * field: "" when the offset is 0 */
+static inline const char *itemText(const s32 *offset) /* derived name */
+{
+    return *offset ? reinterpret_cast<const char *>(*offset + reinterpret_cast<s64>(offset))
+                   : D_15251ec;
+}
+
+/* the variables of a handle (tlg_game_parameter00f0e220.h) */
+// NONMATCHING: 12/294 by the counter (the first difference is instruction 8), 1095 B against
+// 1072; 133 differing lines in the aligned diff (1732E). The loop's tests are the base's now, the
+// guard (`parameters`; `total > index`; `count`) and the latch (the index, then `inc rdi` and the
+// record counter): the index is a local declared after the counter in the `for`, so its phi
+// comes first in the header and Reassociate keeps `index < total` first in the `and` that the
+// early SimplifyCFG makes of the two tests (with the parameter itself as the index the counter's
+// phi is first and the latch tests the counter first, for either order of the `&&`). What
+// remains, in the function's order: (1) from the entry on the base has the kind in r15
+// (`mov r15d, esi` at 0xefce81, one register for the whole function, moved to r9 inside the loop
+// while r15d holds the index in its group) and the canary's address in rsi; here the kind stays
+// in esi, is saved around each call (`mov r15, rsi`) and spilled to the frame over the loop,
+// where the base spills the widened count instead (`cmp rdi, [rbp-0x58]` against `cmp rdi, r9`);
+// (2) the split of the both-groups index: `cmova` before `setbe` in the base (0xefd125).
+int FUN_00efce70(int handle, u32 kind, int first, Parameter00f0e220 *parameters,
+                 u32 count) /* derived name */
+{
+    if (parameters)
+        clearMemory(parameters, count * sizeof(Parameter00f0e220));
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    int result = -3;
+    if (sndxEnter(current, next) == 0) {
+        int found = checkParameterKind(kind);
+        if (found >= 0) {
+            Object00efb0a0 *held;
+            found = FUN_00efab60(handle, &held);
+            if (found >= 0) {
+                FUN_00efb0a0(held);
+                const u32 total = parameterCount(held, kind);
+                if (parameters) {
+                    for (u32 i = 0, index = first; index < total && i < count; ++i, ++index) {
+                        u32 group;
+                        const Item00efac60 *item = parameterItem(held, kind, index, &group);
+                        Parameter00f0e220 *parameter = &parameters[i];
+                        const char *name = itemText(&item->nameOffset);
+                        const char *text = itemText(&item->unknowncOffset);
+                        parameter->handle = handle;
+                        parameter->name = name;
+                        parameter->unknown10 = text;
+                        parameter->flags = item->flags | (group == 1 ? kParameterSecondGroup : 0);
+                        parameter->value = item->key;
+                        parameter->unknown24 = parameter->unknown20 = item->unknown14;
+                        parameter->unknown28 = item->unknown18;
+                        parameter->unknown2c = item->unknown1c;
+                    }
+                }
+                sndxObjectReadUnlock(held);
+                sndxObjectRelease(held);
+                found = total;
+            }
+        }
+        if (sndxLeave(current, next) == 0)
+            result = found;
+    }
+    return result;
 }

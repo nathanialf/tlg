@@ -131,8 +131,17 @@ Object016c78d0::~Object016c78d0()
 // elements read through at(int) (`movsxd` with `jb`: an int counter is widened to 64 bits,
 // 14/216; operator[] zero-extends, 66/216); the first list's append through pushOwned with
 // the place read before it; the second's through add(). Excluded: the second loop's branches
-// in the other order (the same bytes). Next: the place the allocator's split puts the
-// counter's spill in that header (the machine code before allocation, loop 1 against loop 2).
+// in the other order (the same bytes). Where the order is made (1731E, the machine dumps of the
+// single unit, two diagnostics): the greedy allocator puts the spill BEFORE the MOVSX in both
+// loops' headers (`MOV32mr <fi>, %ESI; %RDI = MOVSX64rr32 %ESI` after the rewriter, and
+// `MOV64mr <fi>, %RDI; %R14 = MOVSX64rr32 %EDI` in loop 1); the post-RA scheduler then moves
+// the MOVSX up where it is free to (loop 1: it defines r14) and cannot here, because the
+// MOVSX defines rdi, which the store's esi is part of (an anti-dependence). So the base's
+// allocator left the spill AFTER the MOVSX in this header: the copy into the spilled interval
+// placed after the block's last use (SplitKit's leaveIntvAfter: the block live-in in the
+// register and live-out on the stack) where this build enters the spilled interval at the
+// block's start. Next: what makes the header a live-in-register block of the split's region
+// (the counter's interval over the two predecessors, 0x7b2575 and the latch at 0x7b26ce).
 void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner) /* derived name */
 {
     const float rate = D_5938c40->unknown19c;

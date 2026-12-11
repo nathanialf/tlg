@@ -72,10 +72,30 @@ inline int findModule(const Array05943280<ModuleHandle00cb57e0 *> &list, const c
     return -1;
 }
 
+/* derived name: a module of the list opened by its name (leaf_00cb57e0.cpp):
+ * a new handle with no user, after the module's "ModuleInitialize"; null
+ * for an empty name or a name no module has */
+ModuleHandle00cb57e0 *FUN_00cb57e0(const char *name);
+
+/* derived name: an open module's function of a name, null when it has
+ * none (in line four times in FUN_00cff180: 0xcff370, 0xcff4d0, 0xcff555,
+ * 0xcff637) */
+inline void (*moduleFunction(const ModuleHandle00cb57e0 *handle, const char *name))()
+{
+    const Module00cb57e0 *module = handle->module;
+    const ModuleFunction00cb57e0 *function = module->functions;
+    for (size_t i = 0; i < module->functionCount; i++, function++) {
+        if (strcmp(name, function->name) == 0)
+            return function->function;
+    }
+    return 0;
+}
+
 /* derived names: the open module of the name taken from the pool, or
- * opened (FUN_00cb57e0) and entered in it; the int is 1 at FUN_00c1a0c0's
- * call and not traced */
-ModuleHandle00cb57e0 *FUN_00cb58b0(Pool00cb5ce0 *pool, const char *name, int unknown);
+ * opened (FUN_00cb57e0) and entered in it: with `use` set the caller is one
+ * user of it (FUN_00c1a0c0), else it has none and waits among the
+ * given-back ones (FUN_013ad7b0's "load") */
+ModuleHandle00cb57e0 *FUN_00cb58b0(Pool00cb5ce0 *pool, const char *name, int use);
 
 /* derived name: an open module given back to the pool by one user
  * (leaf_00cb5ce0.cpp) */

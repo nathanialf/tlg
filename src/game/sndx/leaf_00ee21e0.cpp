@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
@@ -133,19 +134,7 @@ struct Return00ee5770 { /* derived name */
     u64 length;         /* +0x10 */
 };
 
-struct Data00ee5770 { /* derived name */
-    u8 unknown0[0x20];
-    s64 base; /* +0x20: what a sequence's start is counted from */
-    u8 unknown28[0x48];
-    s32 *sequences;    /* +0x70: self-relative offsets, 0 for none */
-    u32 sequenceCount; /* +0x78 */
-};
-
 static const s32 kReturns = 4; /* derived name */
-
-struct TrackSource00ee5650 { /* derived name */
-    u32 id;                  /* +0x0 */
-};
 
 /* derived names: a MIDI channel of a track */
 struct Channel00ee5650 { /* derived name */
@@ -155,13 +144,12 @@ struct Channel00ee5650 { /* derived name */
 
 static const u32 kChannels = 16; /* derived name */
 
-/* derived names: a track playing a sequence */
-struct Track00ee5770 {                 /* derived name */
-    const TrackSource00ee5650 *source; /* +0x0: named in the trace, -7 when there is none */
-    void *unknown8;                    /* +0x8: the trace's first "$%p" */
-    u8 unknown10[0x90];
-    const Data00ee5770 *data; /* +0xa0 */
-    u8 unknowna8[0x349];
+/* derived names: a track playing a sequence: a player (its owner named in
+ * the trace, -7 when there is none; its parent the trace's first "$%p"; its
+ * object the resource whose sequences it plays), then the track's own */
+struct Track00ee5770 {     /* derived name */
+    Player00edd500 player; /* +0x0 */
+    u8 unknown3e0[0x11];
     u8 ended; /* +0x3f1: set by the jump to -1 */
     u8 unknown3f2[0x2];
     u8 restarted; /* +0x3f4: set by the jump to -2 */
@@ -179,12 +167,12 @@ struct Track00ee5770 {                 /* derived name */
     Channel00ee5650 channels[kChannels]; /* +0x540 */
 };
 
-/* derived name: the sequence at an index of the data's table (findSequence
- * over the track's data) */
-static inline const Sequence00ee21e0 *findSequence(const Data00ee5770 *data, u32 index)
+/* derived name: the sequence at an index of the object's table (findSequence
+ * over the track's object) */
+static inline const Sequence00ee21e0 *findSequence(const Object00efb0a0 *object, u32 index)
 {
-    if (data && index < data->sequenceCount) {
-        s32 *slot = &data->sequences[index];
+    if (object && index < object->sequenceCount) {
+        s32 *slot = &object->sequences[index];
         if (*slot != 0)
             return reinterpret_cast<const Sequence00ee21e0 *>(*slot + reinterpret_cast<s64>(slot));
     }
@@ -232,7 +220,7 @@ int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived 
         return 0;
     case 2:
     case 3: {
-        const Sequence00ee21e0 *sequence = findSequence(track->data, target);
+        const Sequence00ee21e0 *sequence = findSequence(track->player.object, target);
         if (!sequence)
             return FUN_00ee0540(-7, 0, 887, D_15c308b, target);
         const void *start =
@@ -240,10 +228,10 @@ int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived 
                 ? reinterpret_cast<const void *>(sequence->unknown10 +
                                                  reinterpret_cast<s64>(&sequence->unknown10))
                 : 0;
-        track->start = start ? reinterpret_cast<s64>(start) - track->data->base : 0;
+        track->start = start ? reinterpret_cast<s64>(start) - track->player.object->base : 0;
         track->length = sequence->unknownc;
         track->position = 0;
-        track->address = track->start ? track->start + track->data->base : 0;
+        track->address = track->start ? track->start + track->player.object->base : 0;
         return 0;
     }
     }
@@ -257,14 +245,6 @@ struct ControlType00ee5c10 { /* derived name */
 };
 
 extern const ControlType00ee5c10 D_1521900[192]; /* derived name */
-
-struct Player00edd500; /* derived name */
-
-int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
-                 u32 flags); /* derived name */
-int FUN_00edd7f0(Track00ee5770 *track, u32 unknown,
-                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
-                 const Control00ee5c10 *control, u32 flags); /* derived name */
 
 static const u32 kControlTypes = 192; /* derived name */
 
@@ -286,10 +266,10 @@ int FUN_00ee5c10(Track00ee5770 *track, u32 unknown, u32 type, s32 value, u32 tim
         amount = float(value) * D_1521900[type].scale;
     if (track->fade > 0.0f) {
         const Control00ee5c10 control = {parameter, seconds, amount, track->fade};
-        FUN_00edd7f0(track, unknown, FUN_00eddac0, &control, flags);
+        FUN_00edd7f0(&track->player, unknown, FUN_00eddac0, &control, flags);
     } else {
         const Control00ee5c10 control = {parameter, seconds, amount, 0.0f};
-        FUN_00edd7f0(track, unknown, FUN_00eddac0, &control, flags);
+        FUN_00edd7f0(&track->player, unknown, FUN_00eddac0, &control, flags);
     }
     return 0;
 }
@@ -323,11 +303,12 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
     const u16 high = message[2];
     const u32 channel = status & 0xf;
     if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {
-        FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, D_15c31f1, track->source ? track->source->id : -7,
-                     track->unknown8, track, status, low, high);
+        FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, D_15c31f1,
+                     track->player.owner ? track->player.owner->id : -7, track->player.parent,
+                     track, status, low, high);
     }
     const s16 bend = midiPitchBend(low, high);
     track->channels[channel].pitchBend = bend;
     const Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
-    FUN_00edd7f0(track, channel, FUN_00eddac0, &control, 0x20000000);
+    FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, 0x20000000);
 }

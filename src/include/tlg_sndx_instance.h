@@ -9,12 +9,6 @@
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
-/* derived name (leaf_00f0a310.cpp): whose values a variable is read and
- * written in; its fields are not traced */
-struct Scope00f0ab60 { /* derived name */
-    u8 unknown0[0x8];
-};
-
 /* derived names: an instance of the table at +0x38 of the block, 0x568 bytes
  * each (FUN_00ed88e0's `imul 0x568`; "instance" from its message
  * "sceSndxInstance%s() unknown handle (%d)" at 0x15c2dc6, in

@@ -154,8 +154,11 @@ class Object016cd290 /* derived name */
 class RefHolder013974c0 /* derived name */
 {
   public:
-    virtual void slot0() = 0; /* derived name; not traced */
-    virtual void slot1() = 0; /* derived name; not traced */
+    /* the first function takes a pointer: Object016cf260's overrider keeps
+     * it at +0x60 before it goes on to Object016c7ae8's (FUN_01395de0: `mov
+     * [rdi+0x60], rsi; jmp 0x9531c0`); named after Object016c7ae8's body */
+    virtual void FUN_009531c0(Target01395de0 *value) = 0; /* derived name */
+    virtual void slot1() = 0;                             /* derived name; not traced */
 
   protected:
     ~RefHolder013974c0() {}
@@ -181,10 +184,10 @@ class Object016c7ae8 /* derived name */
 {
   public:
     virtual ~Object016c7ae8();
-    virtual void slot3() = 0; /* derived name; not traced */
-    virtual void slot4() = 0; /* derived name; not traced */
-    virtual void slot0();     /* derived name; 0x9531c0, not traced */
-    virtual void slot1();     /* derived name; 0x953730, not traced */
+    virtual void slot3() = 0;                         /* derived name; not traced */
+    virtual void slot4() = 0;                         /* derived name; not traced */
+    virtual void FUN_009531c0(Target01395de0 *value); /* derived name; not traced */
+    virtual void slot1();                             /* derived name; 0x953730, not traced */
 };
 
 #endif

@@ -44,152 +44,18 @@ static int FUN_00edee40(int code, int, int line, const char *format, ...) /* der
     return code;
 }
 
-struct Player00edd500;
-struct Ramp00eddac0;
-
-/* derived names: a link of the runtime's lists: the next and previous links
- * and the ramp that holds it (0 in a list's own head) */
-struct RampLink00eddac0 {   /* derived name */
-    RampLink00eddac0 *next; /* +0x0 */
-    RampLink00eddac0 *prev; /* +0x8 */
-    Ramp00eddac0 *ramp;     /* +0x10 */
-};
-
-/* derived names: a link of a player (the same three words as a ramp's): the
- * next and previous links and the player that holds it */
-struct PlayerLink00edc860 {   /* derived name */
-    PlayerLink00edc860 *next; /* +0x0 */
-    PlayerLink00edc860 *prev; /* +0x8 */
-    Player00edd500 *player;   /* +0x10 */
-};
-
-/* derived name: the link taken out of its list, left linked to itself */
-template <class Link> static inline void linkRemove(Link *link) /* derived name */
-{
-    Link *next = link->next;
-    if (next != link) {
-        next->prev = link->prev;
-        link->prev->next = next;
-        link->prev = link;
-        link->next = link;
-    }
-}
-
-/* derived name: the link put first in the list of `head` */
-template <class Link> static inline void linkInsert(Link *head, Link *link) /* derived name */
-{
-    link->next = head->next;
-    link->prev = head;
-    link->next->prev = link;
-    link->prev->next = link;
-}
-
-/* derived name: the link moved into the list of `head`, first */
-template <class Link> static inline void linkMove(Link *head, Link *link) /* derived name */
-{
-    linkRemove(link);
-    linkInsert(head, link);
-}
-
-/* derived names: a parameter of a player moving from one value to another
- * over a time (FUN_00eddac0) */
-struct Ramp00eddac0 {       /* derived name */
-    RampLink00eddac0 link;  /* +0x0 */
-    Player00edd500 *player; /* +0x18 */
-    u32 id;                 /* +0x20 */
-    f32 from;               /* +0x24 */
-    f32 to;                 /* +0x28 */
-    f32 fade;               /* +0x2c */
-    f32 time;               /* +0x30 */
-    f32 rate;               /* +0x34: 1 / time */
-};
-
 /* derived names: the runtime's state at D_5a8e010 (leaf_00ee5950.cpp,
  * leaf_00edbf60.cpp) as FUN_00eddac0 reads it: the ramps not in use and the
  * count of those in use */
 struct RampPool00eddac0 { /* derived name */
-    u8 unknown0[0x40];
+    u8 unknown0[0x18];
+    PlayerLink00edc860 players; /* +0x18: every player (FUN_00edd7f0; each one's link at +0x28) */
+    u8 unknown30[0x10];
     RampLink00eddac0 free; /* +0x40 */
     s32 active;            /* +0x58 */
 };
 
 extern RampPool00eddac0 *D_5a8e010; /* derived name */
-
-/* derived names: what a player's first pointer leads to, as FUN_00edd500
- * reads it */
-struct Owner00edd500 { /* derived name */
-    u8 unknown0[0xd0];
-    u8 flags; /* +0xd0: 0x20: its players' crossfaders are left alone */
-    u8 unknownd1[0x4f0 - 0xd1];
-    Scope00f0ab60
-        scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
-};
-
-/* derived names: a player's functions; only the one FUN_00edd500 calls is
- * traced */
-struct PlayerOps00edd500 { /* derived name */
-    u8 unknown0[0x20];
-    void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
-    void (*setParameter)(Player00edd500 *player, u32 id, f32 value); /* +0x28: may be null */
-    f32 (*getParameter)(Player00edd500 *player, u32 id);             /* +0x30: may be null */
-};
-
-/* derived names: one of a player's four slots set by the parameters 0x1000
- * to 0x1017; the fields' meanings are not traced */
-struct Slot00edd500 { /* derived name */
-    u8 unknown0;      /* parameter 0x1000 */
-    u8 unknown1;      /* parameter 0x1004 */
-    u8 unknown2[0x2];
-    f32 unknown4;  /* parameter 0x1008 */
-    f32 unknown8;  /* parameter 0x100c */
-    f32 unknownc;  /* parameter 0x1010; 1 at first */
-    u16 unknown10; /* parameter 0x1014; 1000 at first */
-    /* +0x12: a random value drawn when the phase turns (kinds 5 and 6;
-     * FUN_00ede120) */
-    u16 unknown12;
-    f32 phase; /* +0x14: derived name: turns of [0, 1) (FUN_00ede120) */
-};
-
-/* derived names: the players' pool (a player's +0x88): the free players
- * and the count of those in use */
-struct PlayerPool00edc860 { /* derived name */
-    u8 unknown0[0x20];
-    PlayerLink00edc860 free; /* +0x20 */
-    s32 used;                /* +0x38 */
-};
-
-/* derived names: a player (sndx_player.c, named by the file's report
- * FUN_00edcfe0) as FUN_00edd500 reads it; leaf_00edcf70.cpp and
- * leaf_00edd740.cpp hold other views of it */
-struct Player00edd500 {      /* derived name */
-    Owner00edd500 *owner;    /* +0x0 */
-    Player00edd500 *parent;  /* +0x8: the player whose id names its resource, when there is one */
-    PlayerLink00edc860 link; /* +0x10: on its pool's list of free players once stopped */
-    PlayerLink00edc860 sibling;  /* +0x28: on its parent's list of children */
-    PlayerLink00edc860 children; /* +0x40 */
-    RampLink00eddac0 ramps;      /* +0x58: its parameters' ramps */
-    u8 unknown70[0x18];
-    PlayerPool00edc860 *pool;     /* +0x88 */
-    const PlayerOps00edd500 *ops; /* +0x90 */
-    u32 id;                       /* +0x98 */
-    u8 unknown9c[0x4];
-    Object00efb0a0 *object; /* +0xa0: the object of the resource it plays, one user of it */
-    u8 unknowna8[0xc];
-    u16 unknownb4; /* +0xb4: cleared when it stops */
-    u8 unknownb6[0x6];
-    Parameters00edb7d0 parameters; /* +0xbc */
-    u32 slotsSet;                  /* +0x248: one bit per slot that has its first values */
-    Slot00edd500 slots[4];         /* +0x24c */
-    u8 xfadersSet;                 /* +0x2ac: one bit per crossfader that is set */
-    u8 unknown2ad;                 /* +0x2ad: FUN_00edcf70 clears it */
-    u8 unknown2ae; /* +0x2ae: one bit per value at +0x2b0 that is set (controls 0x100c to 0x100f) */
-    u8 unknown2af; /* +0x2af: one bit per value at +0x2c0 (controls 0x1010 to 0x1013) */
-    f32 unknown2b0[4]; /* +0x2b0 */
-    f32 unknown2c0[4]; /* +0x2c0 */
-    f32 unknown2d0;    /* +0x2d0: control 21 */
-    u8 unknown2d4[0xc];
-    Xfader00f0d330 xfaders[8]; /* +0x2e0 */
-};
 
 /* derived name: a slot's first values */
 static inline void slotReset(Slot00edd500 *slot) /* derived name */
@@ -715,4 +581,104 @@ int FUN_00ede5c0(const Event00ede5c0 *event, Context00ede5c0 *context, f32 value
     }
     FUN_00edb7d0(parameters, id, value);
     return 0;
+}
+
+/* derived name: a control change handed to the players a key and the flags
+ * choose, `apply` called on each one when there is one; the count of the
+ * players chosen (the first only with flag bit 1), or `apply`'s first
+ * failure. Flags 0x1000000 / 0x2000000: every player of the runtime with
+ * the caller's id whose +0xa8 (0x1000000) or sound is the key; 0x4000000:
+ * the tree from the caller's root, as 0x8000000; 0x8000000: the caller's
+ * children whose +0xa8 is the key and theirs in turn; 0x10000000: its
+ * children alone; 0x20000000: its children whose byte at +0xb0 is the key */
+// NONMATCHING: one class, the unit's LoopUnswitch: this build copies each loop on `apply` and on
+// `flags & 2` (D92's whole-invariant branches); the base keeps the four loops whole (715 B).
+// MEASURED (1732E, diagnostics: clang with -mllvm -loop-unswitch-threshold=N on this unit): at N
+// from 0 to 15 nothing is unswitched and the function is 715 B, the base's size, with the first
+// loop and the root walk equal and 38 lines of registers left in the three loops of children (the
+// base has the child in rbx in each; the key, `apply` and the flags saved around the call in
+// other registers); at 20 and above the copies appear (842, 943, 1119 B). So the base came to
+// this function with less than a loop's size of the pass's budget left (cookbook 830: one
+// budget for the whole unit, spent by the unswitches of the functions before it): NEXT: the
+// functions of sndx_player.c before 0xedd7f0 in the base's order in this unit, those with two
+// copies of a loop first. Landed: the key's field as a member pointer (`[r14 + r15]`, the offset
+// 0xa8 or 0xac chosen before the loop); the locals at the function's scope (declared in the
+// loops, a return leaves a select of the result behind: 742 B).
+int FUN_00edd7f0(Player00edd500 *player, u32 key,
+                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
+                 const Control00ee5c10 *control, u32 flags) /* derived name */
+{
+    Player00edd500 *other;
+    int count = 0;
+    int result;
+    if (flags & 0x3000000) {
+        u32 Player00edd500::*const field =
+            (flags & 0x1000000) ? &Player00edd500::unknowna8 : &Player00edd500::sound;
+        for (other = D_5a8e010->players.prev->player; other; other = other->sibling.prev->player) {
+            if (other->*field == key && other->id == player->id) {
+                if (apply) {
+                    result = apply(other, control, flags);
+                    if (result < 0)
+                        return result;
+                }
+                ++count;
+                if (flags & 2)
+                    return count;
+            }
+        }
+        return count;
+    }
+    if (flags & 0x4000000) {
+        while (player->parent)
+            player = player->parent;
+        flags = (flags & 0xffffff) | 0x8000000;
+    }
+    if (flags & 0x8000000) {
+        for (other = player->children.prev->player; other; other = other->link.prev->player) {
+            if (other->unknowna8 == key) {
+                if (apply) {
+                    result = apply(other, control, flags);
+                    if (result < 0)
+                        return result;
+                }
+                ++count;
+                if (flags & 2)
+                    return count;
+            }
+            result = 0;
+            if (other->children.prev->player) {
+                result = FUN_00edd7f0(other, key, apply, control, flags);
+                if (result < 0)
+                    return result;
+            }
+            count += result;
+        }
+    } else if (flags & 0x10000000) {
+        for (other = player->children.prev->player; other; other = other->link.prev->player) {
+            if (other->unknowna8 == key) {
+                if (apply) {
+                    result = apply(other, control, flags);
+                    if (result < 0)
+                        return result;
+                }
+                ++count;
+                if (flags & 2)
+                    return count;
+            }
+        }
+    } else if (flags & 0x20000000) {
+        for (other = player->children.prev->player; other; other = other->link.prev->player) {
+            if (other->unknownb0 == key) {
+                if (apply) {
+                    result = apply(other, control, flags);
+                    if (result < 0)
+                        return result;
+                }
+                ++count;
+                if (flags & 2)
+                    return count;
+            }
+        }
+    }
+    return count;
 }

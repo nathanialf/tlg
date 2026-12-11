@@ -13,10 +13,15 @@
 struct Entry05a8e0d8;
 
 /* an item of an object's group, 0x20 bytes */
-struct Item00efac60 { /* derived name */
-    u8 unknown0[0x4];
-    u32 key; /* +0x4: what FUN_00efac60 finds it by */
-    u8 unknown8[0x18];
+struct Item00efac60 {   /* derived name */
+    u32 flags;          /* +0x0: bit 1 (2) set on one FUN_00efce70 does not count among the shown */
+    u32 key;            /* +0x4: what FUN_00efac60 finds it by */
+    s32 nameOffset;     /* +0x8: its name, an offset from this field (0: no name) */
+    s32 unknowncOffset; /* +0xc: a second text, placed as the name */
+    u8 unknown10[0x4];
+    u32 unknown14; /* +0x14 */
+    u32 unknown18; /* +0x18 */
+    u32 unknown1c; /* +0x1c */
 };
 
 /* a request an object takes from another resource, 0x20 bytes */
@@ -67,7 +72,10 @@ struct Object00efb0a0 { /* derived name */
     u8 unknown4c[0x4];
     s32 *requests;    /* +0x50: each request's place, an offset from its own slot (0: none) */
     u32 requestCount; /* +0x58 */
-    u8 unknown5c[0x54];
+    u8 unknown5c[0x14];
+    s32 *sequences;    /* +0x70: each sequence's place, an offset from its own slot (0: none) */
+    u32 sequenceCount; /* +0x78 */
+    u8 unknown7c[0x34];
     Section00efb8e0 *section; /* +0xb0: named entries FUN_00efb8e0 finds by name */
     /* its items in two groups: each group's names (FUN_00eff460 finds an
      * item's place by name) and its items in the order of their keys */
@@ -75,7 +83,9 @@ struct Object00efb0a0 { /* derived name */
     u32 groupNameCount[2];       /* +0xc8 */
     Item00efac60 *groupItems[2]; /* +0xd0 */
     s32 groupItemCount[2];       /* +0xe0 */
-    u8 unknowne8[0x8];
+    /* +0xe8: how many of each group's items are shown (flag 2 clear: FUN_00efce70
+     * walks the group for the shown ones when the two counts differ, 0xefd07b) */
+    u32 groupShownCount[2];
     /* its crossfades in two groups, as its items: each group's names and its
      * crossfades' places in the order of their keys, each an offset from its
      * own slot (0: none) */

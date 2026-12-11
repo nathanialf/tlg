@@ -22,14 +22,17 @@ struct Parameters00edb7d0 { /* derived name */
     u32 dirtyGroups;   /* +0x20 */
     u32 changedGroups; /* +0x24 */
     /* +0x28: cleared by FUN_00edca40; an instance whose own has bit 0x40 is
-     * refused by FUN_00ed88e0 */
+     * refused by FUN_00ed88e0. A player's states (its +0xe4; FUN_00edd740):
+     * bit 1 or 2 one of two exclusive states, the others one bit per state */
     u8 unknown28;
     u8 unknown29; /* +0x29: cleared by FUN_00edca40 */
     u8 unknown2a[0x42];
     f32 unknown6c; /* +0x6c: parameter 17 */
     u8 unknown70[0x8];
     f32 unknown78; /* +0x78: parameter 20 */
-    f32 unknown7c; /* +0x7c: parameter 21, the rate a player's time runs at (FUN_00ede120) */
+    /* +0x7c: parameter 21, the rate a player's time runs at (FUN_00ede120)
+     * and the one its children's is scaled by (FUN_00ede020) */
+    f32 unknown7c;
     u8 unknown80[0xa4];
     s8 places[8]; /* +0x124: parameters 75 to 82, a byte each (kind 0) */
     u8 unknown12c[0x60];
@@ -138,5 +141,185 @@ void FUN_00f0d330(Xfader00f0d330 *xfader); /* derived name */
 
 int FUN_00f0d120(Xfader00f0d330 *xfader, u32 id, u32 group, u32 key,
                  const char *name); /* derived name */
+
+/* derived name (leaf_00f0a310.cpp): whose values a variable is read and
+ * written in; its fields are not traced */
+struct Scope00f0ab60 { /* derived name */
+    u8 unknown0[0x8];
+};
+
+/* The player itself (sndx_player.c), its links, ramps, slots and pool. */
+struct Player00edd500;
+struct Ramp00eddac0;
+
+/* derived names: a link of the runtime's lists: the next and previous links
+ * and the ramp that holds it (0 in a list's own head) */
+struct RampLink00eddac0 {   /* derived name */
+    RampLink00eddac0 *next; /* +0x0 */
+    RampLink00eddac0 *prev; /* +0x8 */
+    Ramp00eddac0 *ramp;     /* +0x10 */
+};
+
+/* derived names: a link of a player (the same three words as a ramp's): the
+ * next and previous links and the player that holds it */
+struct PlayerLink00edc860 {   /* derived name */
+    PlayerLink00edc860 *next; /* +0x0 */
+    PlayerLink00edc860 *prev; /* +0x8 */
+    Player00edd500 *player;   /* +0x10 */
+};
+
+/* derived name: the link taken out of its list, left linked to itself */
+template <class Link> static inline void linkRemove(Link *link) /* derived name */
+{
+    Link *next = link->next;
+    if (next != link) {
+        next->prev = link->prev;
+        link->prev->next = next;
+        link->prev = link;
+        link->next = link;
+    }
+}
+
+/* derived name: the link put first in the list of `head` */
+template <class Link> static inline void linkInsert(Link *head, Link *link) /* derived name */
+{
+    link->next = head->next;
+    link->prev = head;
+    link->next->prev = link;
+    link->prev->next = link;
+}
+
+/* derived name: the link moved into the list of `head`, first */
+template <class Link> static inline void linkMove(Link *head, Link *link) /* derived name */
+{
+    linkRemove(link);
+    linkInsert(head, link);
+}
+
+/* derived names: a parameter of a player moving from one value to another
+ * over a time (FUN_00eddac0) */
+struct Ramp00eddac0 {       /* derived name */
+    RampLink00eddac0 link;  /* +0x0 */
+    Player00edd500 *player; /* +0x18 */
+    u32 id;                 /* +0x20 */
+    f32 from;               /* +0x24 */
+    f32 to;                 /* +0x28 */
+    f32 fade;               /* +0x2c */
+    f32 time;               /* +0x30 */
+    f32 rate;               /* +0x34: 1 / time */
+};
+
+/* derived names: what a player's first pointer leads to, as FUN_00edd500
+ * reads it */
+struct Owner00edd500 { /* derived name */
+    u32 id;            /* +0x0: named in a track's trace (FUN_00ee5650) */
+    u8 unknown4[0xcc];
+    u8 flags; /* +0xd0: 0x20: its players' crossfaders are left alone */
+    u8 unknownd1[0x4f0 - 0xd1];
+    Scope00f0ab60
+        scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
+};
+
+/* derived names: a player's functions; only the one FUN_00edd500 calls is
+ * traced */
+struct PlayerOps00edd500 { /* derived name */
+    u8 unknown0[0x20];
+    void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
+    void (*setParameter)(Player00edd500 *player, u32 id, f32 value); /* +0x28: may be null */
+    f32 (*getParameter)(Player00edd500 *player, u32 id);             /* +0x30: may be null */
+    u8 unknown38[0x18];
+    /* +0x50: told the rate handed down the tree (FUN_00ede020); may be null */
+    void (*rateSet)(Player00edd500 *player, f32 rate);
+};
+
+/* derived names: one of a player's four slots set by the parameters 0x1000
+ * to 0x1017; the fields' meanings are not traced */
+struct Slot00edd500 { /* derived name */
+    u8 unknown0;      /* parameter 0x1000 */
+    u8 unknown1;      /* parameter 0x1004 */
+    u8 unknown2[0x2];
+    f32 unknown4;  /* parameter 0x1008 */
+    f32 unknown8;  /* parameter 0x100c */
+    f32 unknownc;  /* parameter 0x1010; 1 at first */
+    u16 unknown10; /* parameter 0x1014; 1000 at first */
+    /* +0x12: a random value drawn when the phase turns (kinds 5 and 6;
+     * FUN_00ede120) */
+    u16 unknown12;
+    f32 phase; /* +0x14: derived name: turns of [0, 1) (FUN_00ede120) */
+};
+
+/* derived names: the players' pool (a player's +0x88): the free players
+ * and the count of those in use */
+struct PlayerPool00edc860 { /* derived name */
+    u8 unknown0[0x20];
+    PlayerLink00edc860 free; /* +0x20 */
+    s32 used;                /* +0x38 */
+};
+
+/* derived names: a player (sndx_player.c, named by the file's report
+ * FUN_00edcfe0); leaf_00edcf70.cpp, leaf_00eddfb0.cpp and
+ * tlg_sndx_node00ede520.h hold other views of it, and Track00ee5770
+ * (leaf_00ee21e0.cpp) begins with one */
+struct Player00edd500 {     /* derived name */
+    Owner00edd500 *owner;   /* +0x0 */
+    Player00edd500 *parent; /* +0x8: the player whose id names its resource, when there is one */
+    /* +0x10: on its parent's list of children (FUN_00ede120 and FUN_00edd740
+     * step from a child by it); on its pool's list of free players once
+     * stopped (FUN_00edc860) */
+    PlayerLink00edc860 link;
+    /* +0x28: on the runtime's list of every player (FUN_00ee5950 walks
+     * D_5a8e010's by it); FUN_00edc860 takes it off */
+    PlayerLink00edc860 sibling;
+    PlayerLink00edc860 children; /* +0x40 */
+    RampLink00eddac0 ramps;      /* +0x58: its parameters' ramps */
+    u8 unknown70[0x18];
+    PlayerPool00edc860 *pool;     /* +0x88 */
+    const PlayerOps00edd500 *ops; /* +0x90 */
+    /* +0x98: FUN_00ee5950 sets the players of the caller's own id */
+    u32 id;
+    u8 unknown9c[0x4];
+    Object00efb0a0 *object; /* +0xa0: the object of the resource it plays, one user of it */
+    u32 unknowna8;          /* +0xa8: a key FUN_00edd7f0 chooses players by */
+    u32 sound;              /* +0xac: the kind and index of what it plays (FUN_00ee5950) */
+    u8 unknownb0; /* +0xb0: a track's channel as FUN_00ee5650 chooses by it (FUN_00edd7f0) */
+    u8 unknownb1[0x3];
+    u16 unknownb4; /* +0xb4: cleared when it stops */
+    u8 unknownb6[0x2];
+    /* +0xb8: bit 0: state 3 is not taken, bit 1: state 3 stops at it
+     * (FUN_00edd740) */
+    u32 flags;
+    Parameters00edb7d0 parameters; /* +0xbc */
+    u32 slotsSet;                  /* +0x248: one bit per slot that has its first values */
+    Slot00edd500 slots[4];         /* +0x24c */
+    u8 xfadersSet;                 /* +0x2ac: one bit per crossfader that is set */
+    u8 unknown2ad;                 /* +0x2ad: FUN_00edcf70 clears it */
+    u8 unknown2ae; /* +0x2ae: one bit per value at +0x2b0 that is set (controls 0x100c to 0x100f) */
+    u8 unknown2af; /* +0x2af: one bit per value at +0x2c0 (controls 0x1010 to 0x1013) */
+    f32 unknown2b0[4]; /* +0x2b0 */
+    f32 unknown2c0[4]; /* +0x2c0 */
+    f32 unknown2d0;    /* +0x2d0: control 21 */
+    u8 unknown2d4[0xc];
+    Xfader00f0d330 xfaders[8]; /* +0x2e0 */
+};
+
+static_assert(sizeof(Player00edd500) == 0x3e0, "a track's own fields follow the player");
+
+/* derived name: the state FUN_00ede020 sets: 8 bytes of its frame (the state
+ * at rbp-0x20 under the guard at rbp-0x18, the rate kept at rbp-0x24), of
+ * which the state alone is written; what the other four hold is not traced */
+struct SndxStateChange00ede020 { /* derived name */
+    int state;
+    int unknown4;
+};
+
+int FUN_00edd740(Player00edd500 *player, const int *state, int unknown); /* derived name */
+
+/* derived names (leaf_00edd500.cpp): a control change applied to a player,
+ * and one handed to the players a key and the flags choose */
+int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
+                 u32 flags); /* derived name */
+int FUN_00edd7f0(Player00edd500 *player, u32 key,
+                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
+                 const Control00ee5c10 *control, u32 flags); /* derived name */
 
 #endif

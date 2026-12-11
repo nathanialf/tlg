@@ -282,80 +282,21 @@ class Class16b5860 : public Class137ba70, public Links16b5860 /* derived name */
     int FUN_00004340(int mask) const;
 };
 
-/* The class whose vtable is at 0x16cf260 (stored by FUN_00b3de50,
- * FUN_01396a10 and FUN_01396b60): secondary vtables at 0x16cf2f0 (offset to
- * top -0x10), 0x16cf318 (-0x28; slot 0 the thunk 0x1395c20 of FUN_01395de0,
- * slot 1 FUN_00953820) and 0x16cf338 (-0x38). The bases' sizes between their
- * vptrs are those offsets; their other slots and fields are not traced. */
+/* derived name: what the first function of RefHolder013974c0
+ * (tlg_game_object016cc6c0.h) is handed; Object016cf260 keeps it at +0x60
+ * (FUN_01395de0). Not traced. */
 struct Target01395de0; /* derived name */
 
-class Base01395de0_0 /* derived name */
-{
-  public:
-    virtual ~Base01395de0_0();
-    /* Slots 2 to 4 of 0x16cf260: 0x69a0, 0x58a0, FUN_01395db0. */
-    virtual void slot2(); /* derived name; not traced */
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-
-    u8 unknown8[8];
-};
-
-/* The object at +0x8 of the base at +0x10 (+0x18 of the class): FUN_01396750
- * asks its slot 7, and FUN_01395df0 tests its type (the walk over the type
- * record at +0x18: an Object016b9108). */
+/* The object Object016cc450 holds (its reference at +0x8) as the overriders
+ * of its first function ask it: its slot 7 (FUN_01396750 in the class at
+ * 0x16cf260, FUN_0137ba00, FUN_0137e1e0); an Object016b9108 (FUN_01395df0
+ * tests its type). */
 class Member01395de0_18 : public Object016b9108 /* derived name */
 {
   public:
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; not traced */
     virtual int slot7();  /* derived name */
-};
-
-class Base01395de0_10 /* derived name */
-{
-  public:
-    /* Overridden by FUN_01396750 (its thunk 0x1395bd0). */
-    virtual int FUN_01395bd0() = 0; /* derived name, after its thunk */
-
-    Member01395de0_18 *member8; /* +0x8 */
-    u8 unknown10[8];
-};
-
-class Base01395de0_28 /* derived name */
-{
-  public:
-    virtual void FUN_01395de0(Target01395de0 *value) = 0; /* derived name */
-    virtual void FUN_00953820();                          /* derived name; parameters not traced */
-
-    u8 unknown8[8];
-};
-
-class Base01395de0_38 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; not traced */
-};
-
-class Object01395de0 /* derived name */
-    : public Base01395de0_0,
-      public Base01395de0_10,
-      public Base01395de0_28,
-      public Base01395de0_38
-{
-  public:
-    virtual ~Object01395de0();
-
-    /* Slot 5 of the primary vtable (its pointer at 0x16cf298). */
-    void FUN_01395de0(Target01395de0 *value);
-    /* Slots 6 and 7, FUN_00953730 and FUN_01395df0. */
-    virtual void FUN_00953730(); /* derived name; parameters not traced */
-    virtual void FUN_01395df0(); /* derived name; parameters not traced */
-    /* Slot 13 (its pointer at 0x16cf2d8), FUN_01396750. */
-    int FUN_01395bd0();
-
-    u8 unknown40[0x60 - 0x40];
-    Target01395de0 *unknown60;
 };
 
 /* The class whose vtable is at 0x16c7b78 (config/vtables.derived.base.txt;
