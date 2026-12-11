@@ -36,40 +36,29 @@ struct Object01222e60 { /* derived name */
     Timer01222e60 *timer; /* +0x80 */
 };
 
-/* derived name: the sine ease in over the first half and out over the second */
-static inline float easeInOutSine(float x)
-{
-    if (x < 0.5f)
-        return fade013e7030::easeInSine(x * 2.0f) * 0.5f;
-    return fade013e7030::easeOutSine((x - 0.5f) * 2.0f) * 0.5f + 0.5f;
-}
-
-// NONMATCHING: 330 against 324 bytes (3 compiles). The +0x260 read before the switch gives the base's entry and
-// compare order (2, then 1, then 0); the base also reads +0x298 once, after the test of 2 and before the test of 1,
-// for both case 1 and case 0 (`vmovaps xmm3, xmm0` in case 0), where this build reads it in each case. Both values
-// read before the switch (compile 2) lower the switch differently (0 tested first, +0x298 read first). The ease
-// itself and the timer's product are the base's.
+/* Both values are read before the mode's tests and the tests run 2, 1, then
+ * the last arm a select: the row FUN_00f66cb0's form (leaf_00f66e00.cpp),
+ * this function its twin over another model. */
 float FUN_01222e60(const Object01222e60 *self) /* derived name */
 {
     const Levels01222e60 *levels = self->owner->levels;
     const float first = levels->unknown260;
+    const float second = levels->unknown298;
     float level;
-    switch (self->mode) {
-    case 0:
-        level = levels->unknown298;
-        break;
-    case 1:
-        level = first * 0.7f + levels->unknown298 * 0.3f;
-        break;
-    case 2:
+    if (self->mode == 2)
         level = first;
-        break;
-    default:
-        level = 0.0f;
-        break;
-    }
-    if (levels->full)
+    else if (self->mode == 1)
+        level = first * 0.7f + second * 0.3f;
+    else
+        level = self->mode != 0 ? 0.0f : second;
+    if (levels->full != 0)
         level = 1.0f;
     const Timer01222e60 *timer = self->timer;
-    return easeInOutSine(timer->unknown18 * timer->unknown1c) * level;
+    const float t = timer->unknown18 * timer->unknown1c;
+    float eased;
+    if (t < 0.5f)
+        eased = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
+    else
+        eased = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
+    return eased * level;
 }

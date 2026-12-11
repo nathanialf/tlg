@@ -674,16 +674,6 @@ struct Effects00eff690 { /* derived name */
     u32 unknown14; /* +0x14 */
 };
 
-/* derived name: what FUN_00eff690 tells of a resource's data */
-struct Info00eff690 {     /* derived name */
-    const void *unknown0; /* +0x0: the data past its first 0x20 bytes */
-    u64 size;             /* +0x8 */
-    u64 unknown10;        /* +0x10: the data's +0xc */
-    u32 unknown18;        /* +0x18: the "REQD" chunk's +0x4, 0 with none */
-    u32 unknown1c;        /* +0x1c: the "BSFX" chunk's +0x14, 0 with none */
-    u32 unknown20;        /* +0x20: the "BSFX" chunk's +0x4, 0 with none */
-};
-
 static const u32 kDataMagic = 0x46445853;     /* "SXDF" */
 static const u32 kChunkRequests = 0x44514552; /* "REQD" */
 static const u32 kChunkEffects = 0x58465342;  /* "BSFX" */
@@ -754,5 +744,72 @@ void FUN_00eff690(const Data00eff690 *data, Info00eff690 *info) /* derived name 
     } else if (info) {
         info->unknown1c = 0;
         info->unknown20 = 0;
+    }
+}
+
+extern const char D_15c3ec6[]; /* "GetInfo" */
+
+static const u32 kSourceMask30 = 2; /* derived name */
+static const u32 kSourceMask70 = 4; /* derived name */
+static const u32 kSourceMask80 = 8; /* derived name */
+
+/* derived name (sceSndxResourceGetInfo by the name it reports under): what
+ * the resource of `id` is, through `info` (cleared first): its own object's
+ * data, name and users, where the data came from, and the resources of the
+ * object it holds; with no `info` the id is only looked up */
+void FUN_00efc440(int id, ResourceInfo00efc440 *info) /* derived name */
+{
+    Entry05a8e0d8 *entry;
+    if (info)
+        clearMemory(info, sizeof(ResourceInfo00efc440));
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) == 0) {
+        if (FUN_00eff2a0(id, false, D_15c3ec6, &entry) >= 0) {
+            if (info) {
+                Object00efb0a0 *own = &entry->own;
+                sndxObjectAcquire(own);
+                FUN_00efb0a0(own);
+                const char *name = D_15251ec;
+                u64 nameLength = 0;
+                if (own->nameState == 2) {
+                    name = own->name;
+                    nameLength = own->nameLength;
+                }
+                info->name = name;
+                info->nameLength = nameLength;
+                info->base = own->base;
+                const u32 flags = entry->flags;
+                info->flags = flags;
+                info->users = own->users;
+                info->unknown48 = entry->unknown70;
+                if (flags & kSourceMask30) {
+                    info->source = kSourceMask30;
+                    info->memory = entry->unknown30;
+                } else if (flags & kSourceMask70) {
+                    info->source = kSourceMask70;
+                    info->memory = entry->unknown70;
+                } else if (flags & kSourceMask80) {
+                    info->source = kSourceMask80;
+                    info->unknown80 = entry->unknown80;
+                }
+                FUN_00eff690(reinterpret_cast<const Data00eff690 *>(own->base), &info->data);
+                sndxObjectReadUnlock(own);
+                sndxObjectRelease(own);
+                Object00efb0a0 *object = entry->object;
+                if (object) {
+                    sndxObjectAcquire(object);
+                    FUN_00efb0a0(object);
+                    info->unknown50 = object->handle != entry ? object->handle->id : -1;
+                    info->unknown54 = object != &entry->own ? object->unknown0->id : -1;
+                    sndxObjectReadUnlock(object);
+                    sndxObjectRelease(object);
+                }
+            }
+            sndxResourceRelease(entry);
+        }
+        sndxLeave(current, next);
     }
 }

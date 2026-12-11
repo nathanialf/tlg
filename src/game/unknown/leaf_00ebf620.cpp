@@ -172,15 +172,6 @@ int FUN_00ebf6b0() /* derived name */
     return 0;
 }
 
-/* derived names: what FUN_00efc440 reads of a resource, 0x68 bytes (the
- * callers' frames: 0x88 below the frame pointer to the canary), -1 at +0x50
- * when it has no buss FX patch of its own */
-struct ResourceInfo00efc440 { /* derived name */
-    u8 unknown0[0x50];
-    s32 unknown50; /* +0x50 */
-    u8 unknown54[0x68 - 0x54];
-};
-
 void FUN_00efc440(int id, ResourceInfo00efc440 *info);       /* derived name */
 int FUN_00ec0c60(int unknown0, u32 patch, const char *name); /* derived name */
 int FUN_00ec0f00(u32 patch, const char *name);               /* derived name */

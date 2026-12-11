@@ -26,9 +26,12 @@ class Object016d7078 : public Object016d6b08 /* derived name */
  * D_5ad7934, inverted (x, y and z negated), times the rotation of the entry
  * D_5ad7938 (FUN_013439c0, called and not inlined); the product is kept
  * and not read (the base's frame holds it between the two operands). */
-// NONMATCHING: 33 of 47 single-file, size equal: the base materialises the rotation's address for the
-// call (`lea rdx, [rbp-0x30]`) last, after the inverse's four stores; here it comes right after the
-// rotation's aligned load. Its three siblings 0x147e630, 0x147e720, 0x147e810 have the same body.
+// The fourth float passes through unchanged and is read first (`const float w`): the row
+// FUN_013e3840's form (leaf_013e3840.cpp), this function its twin over another class.
+// NONMATCHING: module only: equal single-unit (47 instructions, 186 bytes); its callee
+// FUN_013439c0 is one the link decides on (class K). Its three siblings 0x147e630, 0x147e720,
+// 0x147e810 (slot 2 of the vtables at 0x16d6fc8, 0x16d6f18, 0x16d6e68) have the same body over
+// the index pairs at 0x5ad7948, 0x5ad795c, 0x5ad7970 (0x14 bytes apart).
 void Object016d7078::slot2()
 {
     Object016d6b08::slot2();
@@ -38,6 +41,7 @@ void Object016d7078::slot2()
     Float4A rotation;
     rotation = reinterpret_cast<const Float4A &>(to);
     Float4A turn;
-    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), lane(from, 3));
+    const float w = lane(from, 3);
+    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), w);
     FUN_013439c0(&turn, &inverse, &rotation);
 }

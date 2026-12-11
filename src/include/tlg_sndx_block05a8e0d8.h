@@ -86,6 +86,14 @@ struct Object00efb0a0 { /* derived name */
     u8 unknown120[0x8];
     External00efbf40 *externals; /* +0x128: the requests it takes from other resources */
     u32 externalCount;           /* +0x130 */
+    u8 unknown134[0x4];
+    /* its name: sceSndxResourceGetInfo (FUN_00efc440) tells the name and its
+     * length only while this is 2 (0xefc520), "" and 0 else */
+    s32 nameState; /* +0x138 */
+    u8 unknown13c[0x4];
+    char name[0x100]; /* +0x140 */
+    u64 nameLength;   /* +0x240 */
+    u8 unknown248[0x10];
 };
 
 /* a place in a ring of entries; the ring's own head has no entry */
@@ -104,11 +112,17 @@ struct Entry05a8e0d8 { /* derived name */
      * sndxResourceRelease gives it back) */
     s32 users;
     Link05a8e0d8 link; /* +0x10 */
-    u8 unknown28[0x4];
+    /* +0x28: where its data came from: bit 1 (2) the 0x40 bytes at +0x30,
+     * bit 2 (4) the record at +0x70, bit 3 (8) the int at +0x80
+     * (sceSndxResourceGetInfo, 0xefc562 to 0xefc5b3) */
+    u32 flags;
     s32 state; /* +0x2c: 1 once it is registered (FUN_00eff2a0's "unregistering handle") */
-    u8 unknown30[0x70];
+    u8 unknown30[0x40];
+    u8 unknown70[0x10];
+    s32 unknown80; /* +0x80 */
+    u8 unknown84[0x1c];
     Object00efb0a0 *object; /* +0xa0: what the resource holds once it is registered */
-    u8 unknowna8[0x258];
+    Object00efb0a0 own;     /* +0xa8: its own object (the one at +0xa0 may be another's) */
 };
 
 /* derived name: a resource's entry is being unregistered */
@@ -193,6 +207,49 @@ inline void sndxObjectRelease(Object00efb0a0 *object) /* derived name */
     if (object)
         sndxReadUnlock(&object->users);
 }
+
+/* derived name: what FUN_00eff690 tells of a resource's data */
+struct Info00eff690 {     /* derived name */
+    const void *unknown0; /* +0x0: the data past its first 0x20 bytes */
+    u64 size;             /* +0x8 */
+    u64 unknown10;        /* +0x10: the data's +0xc */
+    u32 unknown18;        /* +0x18: the "REQD" chunk's +0x4, 0 with none */
+    u32 unknown1c;        /* +0x1c: the "BSFX" chunk's +0x14, 0 with none */
+    u32 unknown20;        /* +0x20: the "BSFX" chunk's +0x4, 0 with none */
+};
+
+/* derived names: what sceSndxResourceGetInfo (FUN_00efc440; the name is the
+ * one it reports an invalid handle under, "GetInfo" at 0x15c3ec6) tells of a
+ * resource, 0x68 bytes (its callers' frames: 0x88 below the frame pointer to
+ * the canary; cleared whole at 0xefc46f) */
+struct ResourceInfo00efc440 { /* derived name */
+    s64 base;                 /* +0x0: the object's */
+    const char *name;         /* +0x8: "" when the object has none */
+    u64 nameLength;           /* +0x10 */
+    u32 flags;                /* +0x18: the entry's */
+    s32 users;                /* +0x1c: the object's, as read */
+    Info00eff690 data;        /* +0x20 */
+    const void *unknown48;    /* +0x48: the entry's record at +0x70 */
+    /* +0x50: the id of the resource that the held object belongs to, -1
+     * when that is this one (it has no buss FX patch of its own) */
+    s32 unknown50;
+    s32 unknown54; /* +0x54: the id of the held object's second resource, -1 for its own */
+    /* +0x58: which of the entry's sources its data came from (2, 4 or 8:
+     * the entry's flags), and at +0x60 that source: the bytes at the
+     * entry's +0x30, its record at +0x70, or the int at its +0x80 */
+    u32 source;
+    /* +0x5c: not read or written but by the clear. The record holds an
+     * array somewhere: its callers' frames keep it next to the canary, above
+     * their scalars (0xebfcfb: the lock's slots at -0x8c / -0x90 below the
+     * record at -0x88), the place of a local with an array under the stack
+     * protector; these unknown bytes are the only ones left for it */
+    u8 unknown5c[0x4];
+
+    union {
+        const void *memory; /* +0x60: sources 2 and 4 */
+        s32 unknown80;      /* +0x60: source 8 */
+    };
+};
 
 /* derived name: the item of the object's group with the key */
 static inline Item00efac60 *itemByKey(Object00efb0a0 *object, u32 group, u32 key) /* derived name */
