@@ -37,21 +37,103 @@ struct Record0031de50 { /* derived name */
     float unknown8; /* +0x8: a float: copied with no conversion to the path's float at +0x33c */
 };
 
+/* derived names: one point of the holder's path, 0x30 bytes: the float at
+ * +0x24 is what a free space reports */
+struct PathPoint003c6b30 {     /* derived name */
+    u8 unknown0[0x24];         /* not traced */
+    float unknown24;           /* +0x24 */
+    u8 unknown28[0x30 - 0x28]; /* not traced */
+};
+
+/* derived names: one space checked on the path, 0xb0 bytes: its value at
+ * +0x0, free from 0 up to 1 */
+struct Space003c6b30 {       /* derived name */
+    float value;             /* +0x0 */
+    u8 unknown4[0xb0 - 0x4]; /* not traced */
+};
+
+/* derived names: one sample of the holder's wall scan: two vectors, then a
+ * float and the distance the scan reached at it. 0x30 bytes. Its copy is
+ * written member by member (the vectors one aligned 16-byte move each, the
+ * two floats one 8-byte move at 0x3cc865, no 32-byte block move) */
+struct WallSample003cc680 { /* derived name */
+
+    WallSample003cc680 &operator=(const WallSample003cc680 &other)
+    {
+        position = other.position;
+        normal = other.normal;
+        unknown20 = other.unknown20;
+        reach = other.reach;
+        return *this;
+    }
+
+    Float4A position; /* +0x0 */
+    Float4A normal;   /* +0x10 */
+    float unknown20;  /* +0x20 */
+    float reach;      /* +0x24 */
+};
+
+/* derived name: builds a path from a line of points; its body is not
+ * written (0xab2fb0). The two pointers are the path generator's +0x3ad0 and
+ * +0x3ae8 or both null */
+int FUN_00ab2fb0(Array05943280<Float4A> *line, Object016ab1d8 *path, Array05943280<int> *out,
+                 int *index, float length, float cutFrontLen, float totalBackLen, float interval);
+
 /* derived names: a counted object: FUN_0031de50 copies the condor's
  * reference to it at +0x6d0 and drops the copy at once (the count at +0x8
  * raised unless released, then the release, its slot 2 called at the last
  * reference: 0x31df25 to 0x31df87), then reads +0x8c, +0x90 and the record
- * at +0xb0 */
+ * at +0xb0. The registered "CondorPathGen" (0x3c50 bytes; the quoted
+ * names are its registration's) */
 struct Holder00301740 : Counted00c14bc0 { /* derived name */
     u8 unknownc[0x80];
-    float unknown8c; /* +0x8c */
-    float unknown90; /* +0x90 */
-    u8 unknown94[0x1c];
+    float unknown8c;   /* +0x8c */
+    float unknown90;   /* +0x90 */
+    float cutFrontLen; /* +0x94: "cutFrontLen" */
+    u8 unknown98[0x18];
     Record0031de50 *unknownb0; /* +0xb0 */
-    u8 unknownb8[0x580];
+    u8 unknownb8[0x454 - 0xb8];
+    float unknown454; /* +0x454: the length FUN_003ce380 builds to with no fourth argument */
+    u8 unknown458[0x4f8 - 0x458];
+    /* +0x4f8: the line FUN_003ce380 builds from with no third argument */
+    Array05943280<Float4A> line4f8;
+    u8 unknown510[0x638 - 0x510];
     Object016ab1d8 *unknown638; /* +0x638 */
     Object016ab1d8 *unknown640; /* +0x640 */
+    u8 unknown648[0x75c - 0x648];
+    float curAnimZProgress; /* +0x75c: "curAnimZProgress" */
+    u8 unknown760[0x888 - 0x760];
+    /* the check of space on the path (FUN_003c6b30): the points at +0x888,
+     * the spaces from +0x8d0, a row of `spacesPerPoint` for each point */
+    Array05943280<PathPoint003c6b30> points; /* +0x888 */
+    u8 unknown8a0[0x8d0 - 0x8a0];
+    Space003c6b30 spaces[63]; /* +0x8d0 */
+    u8 unknown3420[0x34a4 - 0x3420];
+    unsigned spacesPerPoint; /* +0x34a4 */
+    u8 unknown34a8[0x34c0 - 0x34a8];
+    /* the wall scan (FUN_003cc680): the samples, the length of a step
+     * between two and the sample kept */
+    Array05943280<WallSample003cc680> samples; /* +0x34c0 */
+    u8 unknown34d8[0x34f4 - 0x34d8];
+    float step; /* +0x34f4: "scanWallStep" */
+    u8 unknown34f8[0x8];
+    WallSample003cc680 kept; /* +0x3500 */
+    u8 unknown3530[0x3a2c - 0x3530];
+    u32 flags; /* +0x3a2c: "dispFlags" */
+    u8 unknown3a30[0x3ad0 - 0x3a30];
+    /* +0x3ad0, +0x3ae8: emptied and set to -1 before FUN_00ab2fb0 is given
+     * both, while bit 7 of the flags is set (FUN_003ce380); elements not
+     * traced */
+    Array05943280<int> array3ad0;
+    int unknown3ae8;
+    u8 unknown3aec[0x3c50 - 0x3aec];
 };
+
+static_assert(offsetof(Holder00301740, curAnimZProgress) == 0x75c,
+              "Holder00301740::curAnimZProgress");
+static_assert(offsetof(Holder00301740, kept) == 0x3500, "Holder00301740::kept");
+static_assert(offsetof(Holder00301740, unknown3ae8) == 0x3ae8, "Holder00301740::unknown3ae8");
+static_assert(sizeof(Holder00301740) == 0x3c50, "Holder00301740");
 
 /* derived names: the class whose vtable is at 0x16a8430
  * (config/vtables.derived.base.txt, stored by FUN_002f9860 and

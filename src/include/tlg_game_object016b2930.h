@@ -16,6 +16,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
 #include "tlg_game_object016ab1d8.h"
+#include "tlg_game_object016b2388.h"
 #include "tlg_game_table01343090.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -209,7 +210,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     /* +0x120: "DetailPath": stopped (FUN_00516350), handed to FUN_00c57220
      * and emptied by the destructor of the class at 0x16a9ba8 (0x471847) */
     AtomicRef0045c470<Object016ab1d8> held120;
-    AtomicRef0045c470<Object016b9108> approachData128;    /* +0x128: "Ai2ApproachData" */
+    AtomicRef0045c470<Object016b2388> approachData128;    /* +0x128: "Ai2ApproachData" */
     AtomicRef0045c470<Object016b9108> reference130;       /* +0x130: not traced */
     AtomicRef0045c470<Object016b9108> interestSystem;     /* +0x138: "Ai2InterestSystem" */
     AtomicRef0045c470<Object016b9108> bhvNodeInstanceSet; /* +0x140: "BhvNodeInstanceSet" */

@@ -11,6 +11,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
+struct lua_State;
+
 /* derived names: the class whose vtable is at 0x16b2388
  * (config/vtables.derived.base.txt, stored by FUN_00a773b0 FUN_00a77570): the
  * type FUN_00a74150 registers as "Ai2ApproachData" (FUN_00cbb0e0 at
@@ -48,6 +50,9 @@ class Object016b2388 : public Object016b9108 /* derived name */
         dir = other.dir;
     }
 
+    /* the script function "Ai2ResetApproachData"'s body (leaf_00a7a0b0.cpp) */
+    friend int FUN_00a7a0b0(lua_State *state);
+
   private:
     u8 unknown24[0xc];
     /* +0x30 to +0x93: four vectors, eight floats and a count, cleared
@@ -70,18 +75,18 @@ class Object016b2388 : public Object016b9108 /* derived name */
     Name
         name98; /* +0x98: "intrActName"; released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */
     Name name9c; /* +0x9c: "spActName"; released by the destructor (`mov eax, [rbx+0x9c]; shl 5`) */
-    int isProxy; /* +0xa0: zero from the constructor */
-    int unknowna4; /* +0xa4: zero from the constructor; not traced */
-    int unknowna8; /* +0xa8: zero from the constructor; not traced */
-    int unknownac; /* +0xac: zero from the constructor; not traced */
-    int unknownb0; /* +0xb0: zero from the constructor; not traced */
-    int unknownb4; /* +0xb4: zero from the constructor; not traced */
-    int unknownb8; /* +0xb8: zero from the constructor; not traced */
-    int unknownbc; /* +0xbc: zero from the constructor; not traced */
-    int unknownc0; /* +0xc0: zero from the constructor; not traced */
+    int isProxy; /* +0xa0: "isProxy"; zero from the constructor */
+    int isOnNavmesh;     /* +0xa4: "isOnNavmesh"; zero from the constructor */
+    int isUnsafe;        /* +0xa8: "isUnsafe"; zero from the constructor */
+    int isRelay;         /* +0xac: "isRelay"; zero from the constructor */
+    int isOverwrite;     /* +0xb0: "isOverwrite"; zero from the constructor */
+    int isProxyOff;      /* +0xb4: "isProxyOff"; zero from the constructor */
+    int isPredictProxy;  /* +0xb8: "isPredictProxy"; zero from the constructor */
+    int isDetour;        /* +0xbc: "isDetour"; zero from the constructor */
+    int isExtBodyLength; /* +0xc0: "isExtBodyLength"; zero from the constructor */
     u8 unknownc4[0xc];
-    Float4A unknownd0; /* +0xd0: zero from the constructor (one aligned store); not traced */
-    float guideRadius; /* +0xe0: zero from the constructor */
+    Float4A spRelayGoal; /* +0xd0: "spRelayGoal"; zero from the constructor (one aligned store) */
+    float guideRadius;   /* +0xe0: zero from the constructor */
     u8 unknowne4[0xc];
     /* +0xf0 and +0x100: zero from the constructor; each copied whole by
      * operator= (`vmovaps` at 0xa7799f and 0xa779b0) */
