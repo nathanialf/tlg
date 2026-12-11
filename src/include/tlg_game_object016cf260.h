@@ -5,19 +5,16 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_object016cc6c0.h"
+#include "tlg_game_particleswing.h"
 
 /* derived names: what slot 9 (FUN_01395e80) walks. The description held at
  * +0x20 of the class names, in each entry, a list of indices chosen by its
  * selector at +0x10 (`xor 1`), read from the entry's start at +0x38; the
  * source held at +0x30 gives the block of items at +0x10; the levels are
- * the one at +0x6c and the array at +0xd0 (0x58 bytes each). The classes
- * are not traced. */
+ * the one at +0x6c and the array at +0xd0 (0x58 bytes each:
+ * tlg_game_particleswing.h's Level01395e80). The other classes are not traced. */
 struct Item01395e80 { /* derived name */
     u8 unknown0[0x50];
-};
-
-struct Level01395e80 { /* derived name */
-    u8 unknown0[0x58];
 };
 
 struct Entry01395e80 {                /* derived name */
@@ -114,6 +111,9 @@ class Object016cf260 /* derived name */
     virtual void slot14();                                                     /* derived name */
     virtual void slot15();                                                     /* derived name */
 
+    /* FUN_00b3e370 (leaf_00b3e370.cpp): the levels taken from a swing set */
+    void FUN_00b3e370(TricoParticleSwingSetNormal *set);
+
   private:
     Description01395e80 *description() const /* derived name */
     {
@@ -127,9 +127,11 @@ class Object016cf260 /* derived name */
 
     void visitLevel(Item01395e80 *items, Level01395e80 *level); /* derived name */
 
-    u8 unknown58[0x14];
+    u8 unknown58[0x10];
+    int unknown68; /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one swing (FUN_00b3e370) */
     Level01395e80 level6c; /* +0x6c */
-    u8 unknownc4[0xc];
+    int unknownc4;         /* +0xc4: the int at +0x88 of the swing set's owner (FUN_00b3e370) */
+    u8 unknownc8[0x8];
     /* +0xd0: an empty array after the constructor (FUN_00b3de50: +0xd0 to
      * +0xdf cleared in one store, the allocator's index at +0xe0, +0xe4
      * cleared); its elements 0x58 bytes (slot 9 steps through them from the

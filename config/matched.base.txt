@@ -8347,7 +8347,7 @@ FUN_0139e960 src/game/unknown/leaf_0139e960.cpp _Z12FUN_0139e960PKvS0_
 FUN_0139ecf0 src/game/unknown/leaf_0139ecf0.cpp _Z12FUN_0139ecf0P14Object0139ecf0P13Array0139ecf0iP14String01331840
 FUN_013af260 src/game/unknown/leaf_013af260.cpp _Z12FUN_013af260P14Object013af260P13Array013af260iP14String01331840
 FUN_013d02a0 src/game/unknown/leaf_013d02a0.cpp _Z12FUN_013d02a0PK14Object013d02a0i
-FUN_013d02c0 src/game/unknown/leaf_013d02c0.cpp _Z12FUN_013d02c0P14Object013d02c0PvPK12Pair013d02c0S1_S1_
+FUN_013d02c0 src/game/unknown/leaf_013d02c0.cpp _Z12FUN_013d02c0P14Object013d02c0PK6Float4PK12Pair013d02c0PiS7_
 FUN_013d02e0 src/game/unknown/leaf_013d02e0.cpp _Z12FUN_013d02e0P14Object013d02e0PKfPK14Record013d02e0
 FUN_013d0370 src/game/unknown/leaf_013d0370.cpp _Z12FUN_013d0370PK14Object013d0370
 FUN_013d1b30 src/game/unknown/leaf_013d1b30.cpp _Z12FUN_013d1b30PK14Object013d1b30i
@@ -11502,7 +11502,7 @@ FUN_00f47fa0 src/game/unknown/leaf_00f47fa0.cpp _ZN14Object016befa8D1Ev
 FUN_00f48130 src/game/unknown/leaf_00f47fa0.cpp _ZN14Object016befa8D0Ev
 FUN_013bf510 src/game/unknown/leaf_013bf510.cpp _ZN14Object013c85005visitEPK14Record00dd0ce0
 FUN_0147dd00 src/game/unknown/leaf_0147dd00.cpp _Z12FUN_0147dd00P15Stepper00fb5c50
-FUN_01395df0 src/game/unknown/leaf_01395df0.cpp _ZN14Object01395de012FUN_01395df0Ev
+FUN_01395df0 src/game/unknown/leaf_01395df0.cpp _ZN14Object016cf2605slot7Ev
 FUN_013d27e0 src/game/unknown/leaf_013d27e0.cpp _Z12FUN_013d27e0P14Object013d27e0i
 FUN_00c87540 src/game/unknown/leaf_00c87540.cpp _Z12FUN_00c87540P9lua_State
 FUN_00472510 src/game/unknown/leaf_00472250.cpp _ZN14Object016a9ce0D0Ev
@@ -13143,3 +13143,5 @@ FUN_00efc440 src/game/sndx/leaf_00efa740.cpp
 FUN_01047610 src/game/unknown/leaf_01047610.cpp
 FUN_01222e60 src/game/unknown/leaf_01222e60.cpp
 FUN_00edf840 src/game/sndx/leaf_00edf840.cpp
+FUN_00b3e370 src/game/unknown/leaf_00b3e370.cpp _ZN14Object016cf26012FUN_00b3e370EP27TricoParticleSwingSetNormal
+FUN_00da3370 src/game/unknown/leaf_00da3370.cpp _ZN22ScriptFunction016bb0c0C2EP9lua_StateP14Object016bb0c0P9HksString

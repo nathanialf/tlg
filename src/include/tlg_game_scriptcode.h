@@ -210,18 +210,24 @@ struct Upvalue016bb0c0 { /* derived name */
  * jump, the stacks of expressions, of loops and two more */
 struct lua_State;
 
+class Object016bb0c0;
+
 struct ScriptFunction016bb0c0 { /* derived name */
-    lua_State *state;           /* +0x0: the script state, a table pushed on it while compiling */
-    void *unknown8;             /* +0x8 */
-    void *unknown10;            /* +0x10: the table's object */
+    /* FUN_00da3370 (leaf_00da3370.cpp): an empty function of a compiler,
+     * with its name */
+    ScriptFunction016bb0c0(lua_State *s, Object016bb0c0 *self, HksString *functionName);
+
+    lua_State *state; /* +0x0: the script state, a table pushed on it while compiling */
+    void *unknown8;   /* +0x8 */
+    void *unknown10;  /* +0x10: the table's object */
     ChunkStack<Constant016bb0c0, 32> constants; /* +0x18: its count Lua's nk (FUN_00da9130) */
     ChunkStack<BlockScope016bb0c0, 16> scopes;  /* +0x260 */
     ChunkStack<u32, 256> code;                  /* +0x3a8: its count the pc */
     ChunkStack<int, 256> lines; /* +0x7f0: the line of each instruction (FUN_00db1aa0) */
-    u8 unknownc38[8];
-    int pendingJumps; /* +0xc40 */
-    u32 freeRegister; /* +0xc44 */
-    u32 maxStack;     /* +0xc48 */
+    HksString *name;            /* +0xc38: the function's name, null for none (FUN_00da3370) */
+    int pendingJumps;           /* +0xc40 */
+    u32 freeRegister;           /* +0xc44 */
+    u32 maxStack;               /* +0xc48 */
     u8 unknownc4c[4];
     ChunkStack<void *, 8>
         protos; /* +0xc50: the functions closed inside it (what each left at +0x8) */
@@ -234,14 +240,15 @@ struct ScriptFunction016bb0c0 { /* derived name */
     u8 unknownf59[3];
     int lineDefined;    /* +0xf5c: 0 for the main function */
     u32 parameterCount; /* +0xf60 */
-    u8 unknownf64[8];
-    int lastTarget;                                /* +0xf6c */
+    u32 unknownf64[2];  /* cleared with the two before them (one 16-byte store, 0xda34ea) */
+    int lastTarget;     /* +0xf6c */
     ChunkStack<Slot016bb0c0, 16> parameterTypes;   /* +0xf70 */
     ChunkStack<Expression016bb0c0, 4> targets;     /* +0x1138: an assignment's variables */
     ChunkStack<Expression016bb0c0, 8> expressions; /* +0x1340 */
     ChunkStack<Loop016bb0c0, 4> loops;             /* +0x1708 */
     int unknown17b0;                               /* +0x17b0 */
-    u8 unknown17b4[0xc];
+    u8 unknown17b4[0x4];
+    Object016bb0c0 *owner; /* +0x17b8: the compiler the function is made in (FUN_00da3370) */
     ChunkStack<Pending016bb0c0, 4> pending; /* +0x17c0 */
     ChunkStack<Slot016bb0c0, 4> slots;      /* +0x1d68 */
 };
@@ -574,8 +581,6 @@ class Object016bb0c0 /* derived name */
 /* derived names: the callees, not written */
 void FUN_00da3790(ScriptFunction016bb0c0 *fs); /* derived name: destroys a function's state */
 void FUN_00da47f0(Object016bb0c0 *self);       /* derived name: ends the function on top */
-void FUN_00da3370(ScriptFunction016bb0c0 *fs, lua_State *state, Object016bb0c0 *self,
-                  HksString *name); /* derived name: makes a function's state */
 int FUN_00db1aa0(Object016bb0c0 *self, u32 instruction, int line); /* derived name: codes */
 void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e);    /* derived name */
 void FUN_00da77f0(Object016bb0c0 *self,

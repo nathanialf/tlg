@@ -28,8 +28,7 @@ struct Record00427cc0 {  /* derived name */
  * its destructor FUN_00427cc0), derived from Object016c78d0 (the destructor
  * ends with a jump to that class's, FUN_007b1d50). 0x270 bytes (`mov edi,
  * 0x270` before operator new in the creator). Two records of 0x110 bytes
- * from +0x50, torn down by the destructor from the last; the bytes at +0x40
- * are not traced. The destructor is the class's key function
+ * from +0x50, torn down by the destructor from the last. The destructor is the class's key function
  * (leaf_00427cc0.cpp), so that unit emits the vtable and the
  * destructors. */
 class Object016a98a8 : public Object016c78d0 /* derived name */
@@ -37,14 +36,13 @@ class Object016a98a8 : public Object016c78d0 /* derived name */
   public:
     virtual ~Object016a98a8();
 
-    virtual void slot9();  /* derived name; 0x427e80: not traced */
-    virtual void slot10(); /* derived name; 0x427fb0: not traced */
-    virtual void slot11(); /* derived name; 0x4282a0: not traced */
+    virtual void slot9();            /* derived name; 0x427e80: not traced */
+    virtual void slot10();           /* derived name; 0x427fb0: not traced */
+    virtual void slot11(float rate); /* derived name; 0x4282a0: not traced */
     /* slot 12 (0x429090): waits until no thread holds the lock */
     virtual void slot12(); /* derived name */
 
   private:
-    u8 unknown40[0xc];
     Lock059458a4 lock4c;       /* +0x4c: taken and given back by slot 12 (derived name) */
     Record00427cc0 records[2]; /* +0x50 */
 };

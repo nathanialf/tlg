@@ -38,10 +38,25 @@ class Object016c7810 : public Object016b9108 /* derived name */
     int index40; /* +0x40 */
 };
 
+/* The class is the registered SensorExt (the type at 0x5819100: 0x50 bytes,
+ * parent EntityExt, its field at +0x34 "sensorName"; FUN_007b1760 registers
+ * it). Its vtable has twelve slots: 5 to 8 are 0x58a0, 0x1343880 and the
+ * empty body 0x1af750 twice; 9, 10 and 11 hold 0 in the file, pure, and the
+ * two derived classes (0x16a98a8, 0x16ac670) define them. The owner's tick
+ * (FUN_007b23f0) calls slot 11 with the game's rate on each entry of the
+ * first list whose flags at +0x48 have bit 1 clear. */
 class Object016c78d0 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object016c78d0();
+
+    virtual void slot5();                /* derived name; 0x58a0: not traced */
+    virtual void slot6();                /* derived name; 0x1343880: not traced */
+    virtual void slot7();                /* derived name; 0x1af750 */
+    virtual void slot8();                /* derived name; 0x1af750 */
+    virtual void slot9() = 0;            /* derived name */
+    virtual void slot10() = 0;           /* derived name */
+    virtual void slot11(float rate) = 0; /* derived name */
 
     /* +0x24: flags; an entry whose parent has bit 0 set goes in its
      * owner's first list (FUN_007b2080: `test byte [r15+0x24], 1`) */
@@ -58,6 +73,14 @@ class Object016c78d0 : public Object016b9108 /* derived name */
   public:
     int index38; /* +0x38 */
     int index3c; /* +0x3c */
+
+  private:
+    u8 unknown40[0x8];
+
+  public:
+    u32 flags48; /* +0x48: bit 1 set keeps the owner's tick from the entry (`test byte [r14+0x48], 2` at 0x7b26b0) */
 };
+
+static_assert(sizeof(Object016c78d0) == 0x50, "SensorExt is registered with 0x50 bytes");
 
 #endif

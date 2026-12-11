@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_game_owner006e1870.h"
@@ -112,5 +113,62 @@ Object016c78d0::~Object016c78d0()
     if (Object057c9390 *object = D_57c9390) {
         if (object->unknown20)
             FUN_007b2350(object->unknown20, this);
+    }
+}
+
+/* derived names: the owner's tick (called with the game's owner by
+ * FUN_013320a0). The entries of the second list whose parent has bit 0 of
+ * its flags set go to the first (its block grown through the owner the
+ * block's header names, 0x7b2494), then each entry of the first list whose
+ * parent is gone or has the bit clear goes back to the second, and every
+ * other one is ticked through slot 11 with the game's rate (read once,
+ * before the lists) unless bit 1 of its flags at +0x48 is set. */
+// NONMATCHING: 214/216, 759 bytes for 759 (single unit, round 1729E, 4 compiles): one pair of
+// instructions in the second loop's header is in the other order: the base widens the counter
+// before it spills it (`movsxd rdi, esi; mov [rbp-0x30], esi` at 0x7b2577), the build spills
+// first. The first loop's header is the base's (`movsxd r14, edi; mov [rbp-0x30], rdi`: a
+// 64-bit slot there, a 32-bit one here). Settled by bytes: the counters unsigned and the
+// elements read through at(int) (`movsxd` with `jb`: an int counter is widened to 64 bits,
+// 14/216; operator[] zero-extends, 66/216); the first list's append through pushOwned with
+// the place read before it; the second's through add(). Excluded: the second loop's branches
+// in the other order (the same bytes). Next: the place the allocator's split puts the
+// counter's spill in that header (the machine code before allocation, loop 1 against loop 2).
+void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner) /* derived name */
+{
+    const float rate = D_5938c40->unknown19c;
+    for (unsigned i = 0; i < owner->second.size();) {
+        Object016c78d0 *entry = owner->second.at(i);
+        if (entry->parent28 && (entry->parent28->flags24 & 1)) {
+            const unsigned index = owner->first.size();
+            owner->first.pushOwned(entry);
+            entry->index38 = index;
+            const int count = owner->second.size();
+            if (count > 1 && count != entry->index3c)
+                owner->second.at(count - 1)->index3c = entry->index3c;
+            const unsigned last = owner->second.size() - 1;
+            if (last > unsigned(entry->index3c))
+                owner->second[entry->index3c] = owner->second[last];
+            owner->second.removeLast(1);
+            entry->index3c = -1;
+        } else {
+            ++i;
+        }
+    }
+    for (unsigned i = 0; i < owner->first.size();) {
+        Object016c78d0 *entry = owner->first.at(i);
+        if (!entry->parent28 || !(entry->parent28->flags24 & 1)) {
+            entry->index3c = owner->second.add(entry);
+            if (entry->index38 >= 0) {
+                const int count = owner->first.size();
+                if (count > 1 && count != entry->index38)
+                    owner->first.at(count - 1)->index38 = entry->index38;
+                owner->first.removeSwap(entry->index38);
+                entry->index38 = -1;
+            }
+        } else {
+            if (!(entry->flags48 & 2))
+                entry->slot11(rate);
+            ++i;
+        }
     }
 }

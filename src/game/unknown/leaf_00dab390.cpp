@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_scriptcode.h"
 #include "tlg_hks.h"
 
@@ -49,7 +51,7 @@ void FUN_00dab390(Object016bb0c0 *self, int method, int line) /* derived name */
     HksString *name = 0;
     if (length)
         name = FUN_00dd0a60(&self->state->global->strings, self->state, buffer, length);
-    FUN_00da3370(room, state, self, name);
+    new (room) ScriptFunction016bb0c0(state, self, name);
     self->functions.push();
     self->functions.top->lineDefined = line;
     ScriptFunction016bb0c0 *fs = self->functions.top;

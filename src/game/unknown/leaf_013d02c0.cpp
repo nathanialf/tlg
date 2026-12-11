@@ -1,17 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_target013d02c0.h"
 #include "tlg_types.h"
 
-/* derived names: calls FUN_007a4c40 with the pointer at +0x8, its own first
- * argument, the pointer and the int of the pair its second argument points to,
- * and its third and fourth arguments, as a tail call; slot 6 of the vtable at
+/* derived names: calls FUN_007a4c40 with the target at +0x8, the point, the
+ * list and the count of the pair its second argument points to, and its
+ * third and fourth arguments, as a tail call; slot 6 of the vtable at
  * 0x16d3798 (its pointer at 0x16d37d8); slot 6 of the vtable at 0x16d3c08 (its
- * pointer at 0x16d3c48); and 1 more pointers. The types are not traced. Class
- * and method unknown. */
-struct Target013d02c0; /* derived name */
-
+ * pointer at 0x16d3c48); and 1 more pointers. Class and method unknown. */
 struct Pair013d02c0 { /* derived name */
-    void *unknown0;
-    int unknown8;
+    const int *skipped;
+    unsigned count; /* +0x8 */
 };
 
 struct Object013d02c0 { /* derived name */
@@ -19,11 +17,8 @@ struct Object013d02c0 { /* derived name */
     Target013d02c0 *unknown8;
 };
 
-void FUN_007a4c40(Target013d02c0 *target, void *a, void *pointer, int value, void *b,
-                  void *c); /* derived name */
-
-void FUN_013d02c0(Object013d02c0 *self, void *a, const Pair013d02c0 *pair, void *b,
-                  void *c) /* derived name */
+bool FUN_013d02c0(Object013d02c0 *self, const Float4 *point, const Pair013d02c0 *pair, int *index,
+                  int *end) /* derived name */
 {
-    FUN_007a4c40(self->unknown8, a, pair->unknown0, pair->unknown8, b, c);
+    return FUN_007a4c40(self->unknown8, point, pair->skipped, pair->count, index, end);
 }

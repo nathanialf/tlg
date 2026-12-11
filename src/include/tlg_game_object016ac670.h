@@ -54,8 +54,12 @@ class Object016ac670 : public Object016c78d0 /* derived name */
     Object016ac670(const Name &name); /* 0x6d2bf0, its row named after it (D15) */
     virtual ~Object016ac670();
 
+    virtual void slot9();            /* derived name; 0x6d5f00 */
+    virtual void slot10();           /* derived name; 0x6d62b0: not traced */
+    virtual void slot11(float rate); /* derived name; 0x6d9db0: not traced */
+
   private:
-    u8 unknown40[0x10];
+    u8 unknown4c[0x4];
     Member01362e30 member50; /* +0x50 */
     u8 unknown2970[0x8];
     PoolRef01343090<Pool016ac670> pool2978; /* +0x2978 */

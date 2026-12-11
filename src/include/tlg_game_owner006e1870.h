@@ -36,4 +36,7 @@ extern Type00503fb0 *D_5819100;
 void FUN_006e1870(Owner006e1870<Object016c7810> *owner, Object016c7810 *entry);
 void FUN_007b2350(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry);
 
+/* derived name: the owner's tick (leaf_006e1870.cpp) */
+void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner);
+
 #endif

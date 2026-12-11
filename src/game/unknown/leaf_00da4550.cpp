@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_scriptcode.h"
 
 /* derived names: slot 2 of the vtable at 0x16bb0c0 (its pointer at 0x16bb0e0):
@@ -10,7 +12,7 @@
 void FUN_00da4550(Object016bb0c0 *self) /* derived name */
 {
     HksString *name = FUN_00dd0a60(&self->state->global->strings, self->state, "(main chunk)", 12);
-    FUN_00da3370(self->functions.push(), self->state, self, name);
+    new (self->functions.push()) ScriptFunction016bb0c0(self->state, self, name);
     self->functions.top->vararg = 2;
     ScriptFunction016bb0c0 *fs = self->functions.top;
     hksi_lua_checkstack(fs->state, 1);
