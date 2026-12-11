@@ -9,12 +9,12 @@
  * unit's), which the link inlines into each copy (cookbook 13440). */
 float FUN_003bd570(unsigned index) /* derived name */
 {
-    Link002e1b30 *link = linkNamed(index);
+    Object016c72b8 *link = linkNamed(index);
     if (!link)
         return 0.0f;
     float total = link->length;
     for (int step = 0; step < 6; ++step) {
-        link = linkNamed(link->ends[1].index);
+        link = linkNamed(link->names[1].index);
         if (!link || link->kind == 1)
             break;
         total += link->unknownc;

@@ -12736,7 +12736,7 @@ _ZN14Object013cf780C1Ev src/game/unknown/leaf_013cf780.cpp
 FUN_0136a700 src/game/unknown/leaf_0136a700.cpp _ZN14Object0136a7005resetEv
 FUN_002db740 src/game/unknown/leaf_002db740.cpp _Z12FUN_002db740P13Array05943280I13Array01343a80I14Record002db4b0EERKS2_
 FUN_0035adf0 src/game/unknown/leaf_0035adf0.cpp _ZN15Entries0035adf06insertERK13Entry0035adf0j
-FUN_00371830 src/game/unknown/leaf_00371830.cpp _ZN13Owner003718303addE7Float4AS0_if
+FUN_00371830 src/game/unknown/leaf_00371830.cpp _ZN24CondorAi2SlideController3addERK7Float4AS2_if
 FUN_00a8e280 src/game/unknown/leaf_00a8e280.cpp _ZN14Object016b29306slot20Ef
 FUN_00dbf4d0 src/game/unknown/leaf_00dbf4d0.cpp
 _ZN15Command016c1640D1Ev src/game/unknown/leaf_0112a9b0.cpp

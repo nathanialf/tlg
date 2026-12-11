@@ -19,7 +19,7 @@ int FUN_002e24a0(Route002e24a0 *route)
     if (route->collect)
         route->names.clear(8);
     Name name = route->name;
-    Link002e1b30 *link = route->link;
+    Object016c72b8 *link = route->link;
     float length = 0.0f;
     for (unsigned step = 0; step < 4; ++step) {
         if (link->kind == route->side) {
@@ -28,7 +28,7 @@ int FUN_002e24a0(Route002e24a0 *route)
             route->reachedName = name;
             return 1;
         }
-        name = link->ends[route->side];
+        name = link->names[route->side];
         Object016a79b0 *object = D_57c9390->world38->object8b8;
         if (!object)
             return 0;

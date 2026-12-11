@@ -34,7 +34,7 @@ int FUN_002e14e0(lua_State *state)
         ArgumentReader00c8c290 fourth(state, 3);
         FUN_00c8c990(&fourth, &value);
     }
-    Link002e1b30 *link = 0;
+    Object016c72b8 *link = 0;
     if (Object016a79b0 *object = D_57c9390->world38->object8b8) {
         if (LinkEntry002e1b30 *entry = object->links.find(name.index))
             link = entry->value;

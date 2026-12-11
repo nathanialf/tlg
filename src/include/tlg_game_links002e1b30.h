@@ -39,11 +39,11 @@ struct World057c9390 { /* derived name */
 /* derived names: a walk along the chain of links from a link: whether the
  * names passed are collected, whether the lengths count negative, the value
  * the first name is chosen by, the link */
-struct Walk002e1b30 {   /* derived name */
-    int collect;        /* +0x0 */
-    int negate;         /* +0x4 */
-    int value;          /* +0x8 */
-    Link002e1b30 *link; /* +0x10 */
+struct Walk002e1b30 {     /* derived name */
+    int collect;          /* +0x0 */
+    int negate;           /* +0x4 */
+    int value;            /* +0x8 */
+    Object016c72b8 *link; /* +0x10 */
 };
 
 /* derived name: the length of up to six links of the chain from the walk's
@@ -55,7 +55,7 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names); /* der
  * leaf_002e1b30.cpp; the base has no copy of it: the link inlines it
  * (FUN_003bd570's seven lookups, each the whole search, the object read
  * and tested once) */
-Link002e1b30 *linkNamed(unsigned index);
+Object016c72b8 *linkNamed(unsigned index);
 
 /* derived names: a route along the chain of links: from the link at +0x0
  * and the name at +0x8, toward the side at +0xc (the end of each link
@@ -63,13 +63,13 @@ Link002e1b30 *linkNamed(unsigned index);
  * the names passed collected at +0x30 when +0x14 is set; the link reached,
  * its signed length and its name are kept at +0x18, +0x20 and +0x28 */
 struct Route002e24a0 {         /* derived name */
-    Link002e1b30 *link;        /* +0x0 */
+    Object016c72b8 *link;      /* +0x0 */
     Name name;                 /* +0x8 */
     int side;                  /* +0xc */
     int negate;                /* +0x10: read as a float added to the last length */
     int collect;               /* +0x14 */
     float length;              /* +0x18 */
-    Link002e1b30 *reached;     /* +0x20 */
+    Object016c72b8 *reached;   /* +0x20 */
     Name reachedName;          /* +0x28 */
     Array05943280<Name> names; /* +0x30 */
 };

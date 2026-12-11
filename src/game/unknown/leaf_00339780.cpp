@@ -9,23 +9,9 @@
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
-/* derived names: the condor as this function reads it: its scene node at
- * +0x28 (Object01343880's), the member that holds its model at +0xc0 and
- * the names of its trunk's joints at +0x6a0 */
-class Condor00339780 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4];
-    Object016b85e0 *node28; /* +0x28 */
-    u8 unknown30[0x90];
-    Skeleton0148a5e0 skeleton; /* +0xc0 */
-    u8 unknownc8[0x5d8];
-    Array05943280<Name> trunk; /* +0x6a0 */
-};
-
 /* the script C function "CondorGetTrunkPoints" (FUN_002212a0 registers it):
- * for a condor (first argument), pushes a table of the positions of its
- * trunk's joints by their number from 1, each at the height of the condor's
+ * for a condor (first argument), pushes a table of the positions of the
+ * joints its "bodyBoneNames" name, by their number from 1, each at the height of the condor's
  * scene node; returns 1, or 0 without a condor */
 int FUN_00339780(lua_State *state) /* derived name */
 {
@@ -34,13 +20,14 @@ int FUN_00339780(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
-    Condor00339780 *condor = static_cast<Condor00339780 *>(object);
-    Object016b85e0 *node = condor->node28;
-    const Skeleton0148a5e0 skeleton = condor->skeleton;
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
+    Object016b85e0 *node = static_cast<Object016b85e0 *>(condor->unknown28);
+    const Skeleton0148a5e0 skeleton = {condor->referencec0.get()};
     FUN_00d91880(state, 0, 0);
-    const unsigned count = condor->trunk.size();
+    const unsigned count = condor->bodyBoneNames.size();
     for (unsigned i = 0; i < count;) {
-        Joint0148a5e0 *joint = skeleton.model->joints.at(skeleton.jointIndex(condor->trunk.at(i)));
+        Joint0148a5e0 *joint =
+            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
         Float4A point = joint->position();
         point.y = node->unknown120.y;
         i++;

@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_links002e1b30.h"
 
-Link002e1b30 *linkNamed(unsigned index) /* derived name */
+Object016c72b8 *linkNamed(unsigned index) /* derived name */
 {
     Object016a79b0 *object = D_57c9390->world38->object8b8;
     if (!object)
@@ -36,7 +36,7 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names) /* deri
         LinkEntry002e1b30 *entry = object->links.find(name.index);
         if (!entry)
             break;
-        Link002e1b30 *link = entry->value;
+        Object016c72b8 *link = entry->value;
         if (!link)
             break;
         float length = link->length;
@@ -47,7 +47,7 @@ float FUN_002e1b30(const Walk002e1b30 *walk, Array05943280<Name> *names) /* deri
         total += length;
         if (link->kind >= -1 && link->kind <= 1)
             break;
-        name = link->ends[1];
+        name = link->names[1];
     }
     return total;
 }

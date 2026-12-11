@@ -6,6 +6,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_condorai2slidecontroller.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
@@ -244,6 +245,8 @@ class Object016a8430 : public Object016b2930 /* derived name */
     /* stops every part the object holds (leaf_003013c0.cpp), the base's
      * part at +0x120 first */
     friend void FUN_003013c0(Object016a8430 *self);
+    /* the script's "CondorGetTrunkPoints" reads the model (+0xc0) */
+    friend int FUN_00339780(lua_State *state);
 
     /* the path generator's fit of the path to the navigation mesh
      * (FUN_003a7c40) reads the mesh, the paths and the perform level */
@@ -318,7 +321,14 @@ class Object016a8430 : public Object016b2930 /* derived name */
 
   private:
     void *unknown6b8; /* +0x6b8: null from the constructor; not traced */
-    void *unknown6c0; /* +0x6c0: null from the constructor; not traced */
+
+  public:
+    /* +0x6c0: "CondorAi2SlideController", a counted reference: the script's
+     * "CondorSlideSpaceCheck" copies it for each call (FUN_00335e80: the
+     * raise at 0x336283, the drop after FUN_00371830) */
+    Ref00503fb0<class CondorAi2SlideController> CondorAi2SlideController;
+
+  private:
     void *unknown6c8; /* +0x6c8: null from the constructor; not traced */
 
   public:

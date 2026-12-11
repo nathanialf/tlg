@@ -76,15 +76,24 @@ struct Range002e1b30 { /* derived name */
     u8 unknown14[0x1c];
 };
 
-/* derived names: a link of a chain: its length at +0x10, its kind at +0x14
- * (-1, 0 or 1 end the chain), the names of its two ends at +0x18 and
- * its ranges at +0x40, the first two of which are not searched. Its entry
- * in the table at +0x29c8 of Object016a79b0 deletes it through its virtual
- * destructor (slot 1, `call [rax+8]`, in that class's destructor). */
-class Link002e1b30 /* derived name */
+/* derived names: a link of a chain, the class whose vtable is at 0x16c72b8
+ * (config/vtables.derived.base.txt: stored where the script's
+ * "Ai2RegisterCondorTransition", FUN_00295700, makes one, 0x58 bytes): its
+ * length at +0x10, its kind at +0x14 (-1, 0 or 1 end the chain), its nine
+ * names at +0x18 and its ranges at +0x40, the first two of which are not
+ * searched. Its entry in the table at +0x29c8 of Object016a79b0 deletes it
+ * through its virtual destructor (slot 1, `call [rax+8]`, in that class's
+ * destructor). A counted class of three
+ * slots (the vtable ends at 0x16c72e0). */
+class Object016c72b8 : public Counted00c14bc0 /* derived name */
 {
   public:
-    virtual ~Link002e1b30();
+    /* empty: the two floats, the kind and the nine names cleared after
+     * the counted class's count (`mov dword [rbx+8], 0` before the vptr's
+     * store, 0x295b0b), the ranges an empty array */
+    Object016c72b8() : unknownc(0.0f), length(0.0f), kind(0) {}
+
+    virtual ~Object016c72b8();
 
     /* the name a value starts from: the first range searched that holds
      * it gives its own name when it has one; else the link's. Returned by
@@ -101,21 +110,20 @@ class Link002e1b30 /* derived name */
                 break;
             }
         }
-        return ends[1];
+        return names[1];
     }
 
-    u8 unknown8[0x4];
     /* +0xc: what a link after the first adds to the chain's length
      * (FUN_003bd570 sums the first link's length and the others' +0xc) */
     float unknownc;
     float length; /* +0x10 */
     int kind;     /* +0x14 */
-    /* +0x18: the names at its two ends, read at a side's index
+    /* +0x18: its nine names (the script's list, FUN_00295700); the first
+     * two are the names at its two ends, read at a side's index
      * (FUN_002e24a0: `mov eax, [r15+r12*4+0x18]`); the second, at +0x1c,
      * the link after it */
-    Name ends[2];
-    u8 unknown20[0x20];
-    Array05943280<Range002e1b30> ranges; /* +0x40 */
+    Name names[9];
+    Array01343a80<Range002e1b30> ranges; /* +0x40: its lock at +0x54 */
 };
 
 /* derived names: an entry of the links' table by name (24 bytes), the
@@ -129,7 +137,7 @@ struct LinkEntry002e1b30 { /* derived name */
 
     unsigned hash;           /* +0x0 */
     Name name;               /* +0x4 */
-    Link002e1b30 *value;     /* +0x8 */
+    Object016c72b8 *value;   /* +0x8 */
     LinkEntry002e1b30 *next; /* +0x10 */
 };
 
@@ -215,10 +223,10 @@ class Object016a79b0 : public Object016b9108 /* derived name */
   public:
     NameTable<LinkEntry002e1b30, 10> links; /* +0x29c8: the links by name (FUN_002e14e0) */
 
-  private:
-    u8 unknown2a38[0x8];
+    /* +0x2a38: nonzero for the script's "Ai2RegisterCondorTransition" to
+     * register a link (FUN_00295700: `cmp dword [r15+0x2a38], 0`) */
+    int unknown2a38;
 
-  public:
     /* +0x2a40: lists of names by name (the script's
      * "Ai2RegisterPlayerGazeLocators", FUN_00295d50, fills them) */
     NameTable<Entry01347f20, 256> lists2a40;

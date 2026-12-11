@@ -31,13 +31,19 @@ void FUN_01348c30(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
 // this unit only declares). Measured: with leaf_01348360.cpp, leaf_01344a20.cpp, leaf_01344d90.cpp,
 // leaf_013493e0.cpp and leaf_013bcf40.cpp in the mini the reader's array parameter is inferred
 // nocapture at the link stage and the loop reads both once (300/324, 1393 bytes), but then with the
-// trip count known to the link's IndVarSimplify the test is `dec; jne` over a pointer. The base's
-// form (the counter widened, `jb` kept) is what the unit's own pipeline gives when the local is
-// known not to escape there: LICM hoists the count's load, IndVarSimplify cannot tie it to the
-// guard's load (GVN merges them later), so the test is not rewritten. That needs the body of the
-// list reader visible in this unit (FUN_01348360 and its siblings FUN_0134e5d0, FUN_01348c30,
-// FUN_013487c0, FUN_0134be00 have one signature over five element types: a template the header
-// would hold), which is a change of every unit of the family: not made here.
+// trip count known to the link's IndVarSimplify the test is `dec; jne` over a pointer.
+// Round 1749E (measured, the unit restored after): with the bodies of FUN_01348360 and
+// FUN_013493e0 visible in this unit (inline copies) the result is the same 300/324: the array
+// parameter is still captured for the unit's own pipeline, because Array05943280<Name>::add and
+// ::clear are declared only (tlg_game_array.h's extern templates: FUN_01344a20, FUN_01344d90);
+// with those two instantiated here as well the unit's inliner takes them in line (1855 bytes,
+// 62/420). So no visibility in the unit gives the base's loop, and the five list readers do not
+// make one template (the int one pops through its state parameter, the others through the
+// reader's; the Name one appends through FUN_01344a20; the vector one starts from VECTOR_W).
+// Lead: the row FUN_011e3df0 (leaf_011e3df0.cpp) has the same local list of Names, given to a
+// declared append, and the base's read-once loop (`inc rbx; cmp rbx, r14; jb` at 0x11e3fff): its
+// single-unit object reads count and block again at every name, so the form there comes from the
+// whole module's link, which a mini of fifteen units does not reproduce here.
 int FUN_003cb570(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
