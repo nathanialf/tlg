@@ -1,16 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
-#include "tlg_game_object003319f0.h"
+#include "tlg_game_condorai2controller.h"
+#include "tlg_game_object016a8430.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_record002db4b0.h"
 #include "tlg_game_record057cb848.h"
 #include "tlg_game_slots00370c20.h"
-
-struct Owner00370e40 /* derived name */
-{
-    u8 unknown0[0x100];
-    Slots00370c20 slots; /* +0x100 */
-};
 
 /* derived names: what FUN_002d8aa0 makes, its flags at +0x289 */
 struct Made002d8aa0 /* derived name */
@@ -21,7 +17,7 @@ struct Made002d8aa0 /* derived name */
 
 void FUN_002d6fc0(const Array05943280<Float4A> *path, Array05943280<Record002db4b0> *points,
                   int start); /* derived name (leaf_002d6fc0.cpp) */
-Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object003319f0 *object,
+Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object016a8430 *object,
                            Array05943280<Record002db4b0> *forward,
                            Array05943280<Record002db4b0> *backward, int mode); /* derived name */
 
@@ -40,7 +36,7 @@ Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object003319f0 *o
 // (`cmovle; test; cmovs`): the base's load of entry->start for the test is in the block before the minimum's,
 // so nothing in the minimum's own block proves the start's address loadable; and the registers from the
 // entry on (forwardPath in a stack slot here, the object in r13 for r12). Next: the minimum's block.
-int FUN_00370e40(Owner00370e40 *self, Object003319f0 *object,
+int FUN_00370e40(CondorAi2Controller *self, Object016a8430 *object,
                  const Array05943280<Float4A> *forwardPath,
                  const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
                  int mark) /* derived name */
@@ -52,8 +48,8 @@ int FUN_00370e40(Owner00370e40 *self, Object003319f0 *object,
     Made002d8aa0 *made = 0;
     const char *string = name->string();
     if (string && object && object->unknown28) {
-        Record057cb848 *record =
-            static_cast<Record057cb848 *>(FUN_00c57870(object->unknown28, D_57cb848, 0));
+        Record057cb848 *record = static_cast<Record057cb848 *>(
+            FUN_00c57870(static_cast<Object016b85e0 *>(object->unknown28), D_57cb848, 0));
         if (record) {
             Entry057cb848 *entry = record->entry(Name(Name::intern(wanted)));
             Array05943280<Record002db4b0> forward;

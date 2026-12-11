@@ -20,7 +20,18 @@ void FUN_01348c30(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * "freemovePredictAnims" and "freemovePredictCmds" emptied and filled again
  * from the two lists. No results. The generator is read through a copy of
  * the condor's reference to it, dropped at once (FUN_0031de50's form). */
-// NONMATCHING: 267/325, 1407 bytes against 1398, in a mini with argumentreader00c8c290.cpp,
+// NONMATCHING: 300/324, 1393 bytes against 1398, in the WHOLE MODULE (the supervisor's census of
+// round 1750: not equal there, so no row). What remains is the local names' destructor loop
+// (0x3cba20 to 0x3cba77) and the registers after it: the base keeps the unsigned test on a 64-bit
+// index (`mov eax, [r15 + rbx*4]` ... `inc rbx; cmp ebx, r14d; jb`), the module build steps a
+// pointer with a down counter (`dec; jne`). The loop is ~Array05943280's (tlg_game_array.h:
+// `for (unsigned i = 0; i < count; ++i) data[i].~T();`), shared by every array's rows. Read from
+// the base's bytes (round 1752E, `48 ff c3 44 39 f3 72`): the base has that `inc rbx; cmp ebx,
+// r14d; jb` at 18 sites in 17 functions (0x1b17f0, 0x293f30, 0x294950, 0x295010, 0x31fe80,
+// 0x358670, 0x359990, 0x359e50, 0x373310, 0x3cb570, 0x742080, 0x786cb0 twice, 0x7d7620, 0xaae2f0,
+// 0xabb6d0, 0xbd53d0, 0xd4a7a0) and NONE of the 17 has a row: no row shows how the loop is built.
+// The single-unit and mini measure was 267/325, 1407 bytes, in a mini with
+// argumentreader00c8c290.cpp,
 // func_00503fb0.cpp, leaf_00c91140.cpp, leaf_00d66e30.cpp, leaf_00cbc5a0.cpp, func_00c14bc0.cpp,
 // leaf_0139e0d0.cpp, leaf_00ebf3f0.cpp and hksi_lua_gettop.cpp (round 1747E, four compiles).
 // Everything is the base's but the release of the local names at the end (0x3cba20 to 0x3cba77):

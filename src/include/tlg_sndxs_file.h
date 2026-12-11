@@ -9,9 +9,14 @@
 #include "tlg_types.h"
 
 /* derived names: a link of the files' lists: the next and previous links */
+struct SndxsFile00f199e0;
+
 struct SndxsFileLink {   /* derived name */
     SndxsFileLink *next; /* +0x0 */
     SndxsFileLink *prev; /* +0x8 */
+    /* +0x10: the file the link is in, none for a list's own link (the walk of the open files
+     * ends on it, 0xf196a6) */
+    SndxsFile00f199e0 *file; /* derived name */
 
     /* taken out of its list, left linked to itself */
     void remove() /* derived name */
@@ -42,9 +47,8 @@ struct SndxsFile00f199e0 { /* derived name */
      * the value is read once into a register after the place is taken (0xf19a79) */
     volatile u32 handle;
     u8 unknown4[0x8];
-    s32 users;          /* +0xc */
-    SndxsFileLink link; /* +0x10: on the free files' list once closed (FUN_00f19dd0) */
-    u8 unknown20[0x8];
+    s32 users;           /* +0xc */
+    SndxsFileLink link;  /* +0x10: on the free files' list once closed (FUN_00f19dd0) */
     s32 lock;            /* +0x28: a spin lock over the byte counts at +0x4a0 */
     u8 unknown2c[0x404]; /* +0x2c: handed to the open request (FUN_00f19b50) */
     u8 unknown430[0x8];  /* +0x430: handed to the open request */
@@ -207,6 +211,11 @@ extern SndxsFiles05ace490 D_5ace490; /* derived name */
 /* derived names: the lock word over the free files' list, and the list */
 extern s32 D_5ace4a0;           /* derived name */
 extern SndxsFileLink D_5ace4c0; /* derived name */
+
+/* derived names: the open files' list (walked from its last link by FUN_00f195d0) and the
+ * count of files there can be */
+extern SndxsFileLink D_5ace4a8; /* derived name */
+extern u32 D_5ace4e0;           /* derived name */
 
 SndxsFile00f199e0 *FUN_00f199e0(u32 handle, const char *function); /* derived name */
 

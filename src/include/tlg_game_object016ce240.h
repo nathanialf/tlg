@@ -1,5 +1,6 @@
 /* src/include/tlg_game_object016ce240.h: the class whose vtable is at
- * 0x16ce240 (game region; docs/TARGETS.md). Every name here is derived. */
+ * 0x16ce240 (game region; docs/TARGETS.md), registered as "GameProgress".
+ * The registered field names are facts; every other name is derived. */
 #ifndef TLG_GAME_OBJECT016CE240_H
 #define TLG_GAME_OBJECT016CE240_H
 
@@ -93,43 +94,45 @@ class Object016ce240 : public Object016b9108 /* derived name */
     void FUN_00a17930(); /* derived name */
     void FUN_00a17bb0(); /* derived name; not traced */
 
-  private:
-    Name name24; /* +0x24 */
-    Name name28; /* +0x28 */
-    u8 unknown2c[0xc];
-    Array01343a80<int> unknown38; /* +0x38: the element not traced */
+    /* derived names: each makes one of the arrays of ints `count` zeros when
+     * its count differs (the script functions "Trophy_SetupHungryEvent",
+     * FUN_001b37c0, and "Trophy_SetupCondorEatenBarrels", FUN_001b3180) */
+    void FUN_00a189b0(unsigned count); /* hungryEvent */
+    void FUN_00a18a70(unsigned count); /* condorEatenBarrels */
 
-  public:
+    /* the scene's name, by value (FUN_006459b0: the copy's `lock inc` at
+     * 0x6459e4 before the name it is compared with is made) */
+    Name scene() const /* derived name */
+    {
+        return Scene;
+    }
+
     /* the fields below carry their registered names (the type at 0x5826eb0,
-     * "GameProgress": a float at +0x50, ints at +0x54, +0x2d4 and +0x2dc) */
+     * "GameProgress"), each with the type its readers read it with; a field
+     * still called unknown<offset> has no reader in the tree yet */
+    Name Stage; /* +0x24 */
+    Name Scene; /* +0x28 */
+    u8 unknown2c[0xc];
+    Array01343a80<int>
+        unknown38;           /* +0x38: registered as "tatooLevelStock"; the element not traced */
     float tatooLevel;        /* +0x50: read by FUN_008d8ea0 (`vmovss xmm0, [rax+0x50]`) */
     int soldierKillByCondor; /* +0x54: counted by FUN_0046ffe0 (`inc dword [rax+0x54]`) */
-
-  private:
     u8 unknown58[0x8];
-    Ref00503fb0<Ints016ce240> unknown60;   /* +0x60 */
-    Ref00503fb0<Table016ce240> unknown68;  /* +0x68 */
-    Array01343a80<int> unknown70;          /* +0x70: the element not traced */
-    Array01343a80<int> unknown88;          /* +0x88: the element not traced */
-    Ref00503fb0<Values016ce240> unknowna0; /* +0xa0 */
-    NameTable<Entry016ce240, 64> tablea8;  /* +0xa8 */
-    Name name2c8;                          /* +0x2c8 */
-    Name name2cc;                          /* +0x2cc */
+    Ref00503fb0<Ints016ce240> unknown60;    /* +0x60: registered as "GuideProgress" */
+    Ref00503fb0<Table016ce240> CondorState; /* +0x68 */
+    Array01343a80<int> hungryEvent;         /* +0x70 */
+    Array01343a80<int> condorEatenBarrels;  /* +0x88 */
+    Ref00503fb0<Values016ce240> unknowna0;  /* +0xa0: registered as "GameProgress_Breakable" */
+    NameTable<Entry016ce240, 64> tablea8;   /* +0xa8 */
+    Name SkipNextStage;                     /* +0x2c8 */
+    Name SkipNextScene;                     /* +0x2cc */
     u8 unknown2d0[0x4];
-
-  public:
     int HaveColorSpray; /* +0x2d4: tested by FUN_00b10d50 and FUN_00aba730 */
-
-  private:
     u8 unknown2d8[0x4];
-
-  public:
     int BoyInCage; /* +0x2dc: the condition "IsBoy_InCage" (FUN_00644e90) compares it with 1 */
-
-  private:
     u8 unknown2e0[0x2c];
-    int unknown30c;               /* +0x30c: 0 from the constructor */
-    Array01343a80<Name> names310; /* +0x310 */
+    int unknown30c;                            /* +0x30c: 0 from the constructor */
+    Array01343a80<Name> objectStatesSerialize; /* +0x310 */
 };
 
 #endif

@@ -1,5 +1,6 @@
 /* src/include/tlg_game_object016ce308.h: the class whose vtable is at
- * 0x16ce308 (game region; docs/TARGETS.md). Every name here is derived. */
+ * 0x16ce308 (game region; docs/TARGETS.md), registered as "PerpetualData".
+ * The registered field names are facts; every other name is derived. */
 #ifndef TLG_GAME_OBJECT016CE308_H
 #define TLG_GAME_OBJECT016CE308_H
 
@@ -40,41 +41,45 @@ class Object016ce308 : public Object016b9108 /* derived name */
 {
   public:
     Object016ce308(const Name &name)
-        : Object016b9108(name), unknown33c(-1), unknown340(1.0f), unknown348(0)
+        : Object016b9108(name), sprayColor(-1), unknown340(1.0f), unknown348(0)
     {
         FUN_00a1bdd0();
-        unknown338 = 1;
+        CameraRestart = 1;
     }
 
     void FUN_00a1bdd0(); /* derived name; not traced */
 
-  private:
+    /* derived names: each makes one of the arrays of ints `count` zeros when
+     * its count differs (the script functions "Trophy_Setup*": FUN_001b30d0,
+     * FUN_001b3180, FUN_001b3360 and FUN_001b34b0) */
+    void FUN_00a1c810(unsigned count); /* shownHints */
+    void FUN_00a1c8e0(unsigned count); /* condorEatenBarrels */
+    void FUN_00a1c9b0(unsigned count); /* condorUsedPeepHole */
+    void FUN_00a1ca80(unsigned count); /* condorTouched */
+
+    /* the fields below carry their registered names (the type at 0x58270c8,
+     * "PerpetualData"), each with the type its readers read it with; a field
+     * still called unknown<offset> has no reader in the tree yet */
     u8 unknown24[0x14];
-    Array01343a80<Name> names38;  /* +0x38 */
-    Array01343a80<Name> names50;  /* +0x50 */
-    Array01343a80<Name> names68;  /* +0x68 */
-    Array01343a80<Name> names80;  /* +0x80 */
-    Array01343a80<int> unknown98; /* +0x98: the element not traced */
+    Array01343a80<Name> treasures;          /* +0x38 */
+    Array01343a80<Name> equipTreasures;     /* +0x50 */
+    Array01343a80<Name> useTreasures;       /* +0x68 */
+    Array01343a80<Name> onceEquipTreasures; /* +0x80 */
+    Array01343a80<int> shownHints;          /* +0x98 */
     u8 unknownb0[0x18];
-
-  public:
-    /* +0xc8: registered as "condorStrokeStages" (the type at 0x58270c8,
-     * "PerpetualData"): a bit per stage, set by FUN_001b3410 */
-    unsigned condorStrokeStages;
-
-  private:
+    unsigned condorStrokeStages; /* +0xc8: a bit per stage, set by FUN_001b3410 */
     u8 unknowncc[0x4];
-    Array01343a80<int> unknownd0;          /* +0xd0: the element not traced */
-    Array01343a80<int> unknowne8;          /* +0xe8: the element not traced */
-    Array01343a80<int> unknown100;         /* +0x100: the element not traced */
+    Array01343a80<int> condorUsedPeepHole; /* +0xd0 */
+    Array01343a80<int> condorEatenBarrels; /* +0xe8 */
+    Array01343a80<int> condorTouched;      /* +0x100 */
     NameTable<Entry016ce308, 64> table118; /* +0x118 */
-    int unknown338;                        /* +0x338: 1 after FUN_00a1bdd0 in the constructor */
-    int unknown33c;                        /* +0x33c: -1 from the constructor */
+    int CameraRestart;                     /* +0x338: 1 after FUN_00a1bdd0 in the constructor */
+    int sprayColor;                        /* +0x33c: -1 from the constructor */
     float unknown340;                      /* +0x340: 1 from the constructor */
     u8 unknown344[0x4];
     int unknown348; /* +0x348: 0 from the constructor */
     u8 unknown34c[0x4];
-    Array01343a80<Name> names350; /* +0x350 */
+    Array01343a80<Name> objectStatesSerialize; /* +0x350 */
 };
 
 #endif

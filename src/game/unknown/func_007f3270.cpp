@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -15,29 +16,18 @@ extern const char D_15cb5e6[13];
 Name D_58199e0(D_15cb5dd, false);
 Name D_58199e4(D_15cb5e6, false);
 
-/* derived names: the stage the game record's member at +0x108 holds at
- * +0x38, as read here: its name at +0x24 */
-struct Stage057c9390 { /* derived name */
-    u8 unknown0[0x24];
-    Name name; /* +0x24 */
-};
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x38];
-    Stage057c9390 *stage; /* +0x38 */
-};
-
 struct Game057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108; /* +0x108 */
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Game057c9390 *D_57c9390;
 
-/* derived name: the name of the current stage, a copy */
+/* derived name: the name of the current stage (the game progress's "Stage",
+ * +0x24 of the record at +0x38 of the save record), a copy */
 static inline Name stageName() /* derived name */
 {
-    return D_57c9390->unknown108->stage->name;
+    return D_57c9390->unknown108->GameProgress.get()->Stage;
 }
 
 /* derived names: the object a name names here, of the type the pointer at

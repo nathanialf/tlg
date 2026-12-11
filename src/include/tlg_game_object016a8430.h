@@ -319,10 +319,11 @@ class Object016a8430 : public Object016b2930 /* derived name */
      * (FUN_003186c0) */
     Array01343a80<Name> bodyBoneNames;
 
-  private:
-    void *unknown6b8; /* +0x6b8: null from the constructor; not traced */
+    /* +0x6b8: "CondorAi2Controller", a counted reference: the script's
+     * "CondorRequestSpaceCheckByVectors" copies it for its call of
+     * FUN_00370e40 (FUN_00334c40: the raise at 0x3350a9) */
+    Ref00503fb0<class CondorAi2Controller> CondorAi2Controller;
 
-  public:
     /* +0x6c0: "CondorAi2SlideController", a counted reference: the script's
      * "CondorSlideSpaceCheck" copies it for each call (FUN_00335e80: the
      * raise at 0x336283, the drop after FUN_00371830) */

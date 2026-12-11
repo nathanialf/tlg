@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b1c18.h"
 
 #include "tlg_hks.h"
 
@@ -11,25 +12,14 @@
  * 0x57c9390, and again (the frame read anew) to FUN_00a18a70 with the
  * record at +0x38; returns 0 (no results). As FUN_001b37c0. The C
  * function's own name is unknown. */
-struct Record057c9390_108_30; /* derived name */
-struct Record057c9390_108_38; /* derived name */
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x30];
-    Record057c9390_108_30 *unknown30;
-    Record057c9390_108_38 *unknown38;
-};
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
 
-float FUN_00db6f40(lua_State *state, const HksObject *value);     /* derived name */
-void FUN_00a1c8e0(Record057c9390_108_30 *record, unsigned count); /* derived name */
-void FUN_00a18a70(Record057c9390_108_38 *record, unsigned count); /* derived name */
+float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
 
 int FUN_001b3180(lua_State *state) /* derived name */
 {
@@ -38,14 +28,14 @@ int FUN_001b3180(lua_State *state) /* derived name */
         int value = 0;
         if (state->base < state->top)
             value = FUN_00db6f40(state, state->base);
-        FUN_00a1c8e0(D_57c9390->unknown108->unknown30, value);
+        D_57c9390->unknown108->PerpetualData.get()->FUN_00a1c8e0(value);
     }
     count = state->top - state->base;
     if (count > 0) {
         int value = 0;
         if (state->base < state->top)
             value = FUN_00db6f40(state, state->base);
-        FUN_00a18a70(D_57c9390->unknown108->unknown38, value);
+        D_57c9390->unknown108->GameProgress.get()->FUN_00a18a70(value);
     }
     return 0;
 }

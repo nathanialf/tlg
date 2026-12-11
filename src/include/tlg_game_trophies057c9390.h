@@ -35,4 +35,10 @@ static_assert(offsetof(Trophies057c9390, holes) == 0xd0 &&
  * (FUN_00cb5f90) */
 void FUN_00a1cb50(Array05943280<int> *counts, int index, const char *trophy);
 
+/* derived name: the same over the game progress's counts (the count at
+ * `index` raised, `cmp edx, ecx; jbe` then `lea esi, [rax+1]` at 0xa19117;
+ * an index past the counts reported with the name through FUN_01331840 at
+ * 0xa191f6); not written yet */
+void FUN_00a190f0(Array05943280<int> *counts, int index, const char *trophy);
+
 #endif
