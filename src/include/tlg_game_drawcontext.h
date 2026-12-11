@@ -31,6 +31,12 @@ extern "C" int sceGnmDrawIndexAuto(unsigned *commands, unsigned dwords, unsigned
 extern "C" int sceGnmSetEmbeddedVsShader(unsigned *commands, unsigned dwords, int shaderId,
                                          unsigned modifier);
 
+/* likewise (config/imports.base.txt): writes the vertex grouper's control
+ * into `dwords` words of a command buffer; zero when written. The parameter
+ * names are derived, read from FUN_013299d0's call. */
+extern "C" int sceGnmSetVgtControl(unsigned *commands, unsigned dwords, unsigned primGroupSize,
+                                   unsigned partialVsWaveMode, unsigned switchOnEopMode);
+
 /* derived names: a command buffer with the word after it whose bit 0 goes
  * with each draw (the pair at +0x47c0 and +0x47e8 of the draw context,
  * tlg_game_drawcontext.h), and the four packets FUN_01330140 writes into
@@ -40,7 +46,14 @@ struct DrawCommands01330140 /* derived name */
 {
     CommandBuffer01496a80 commands; /* +0x0 */
     u32 unknown28;                  /* +0x28: bit 0 goes with each draw */
-    u8 padding2c[0x2e8 - 0x2c];
+    u8 padding2c[0x40 - 0x2c];
+    CommandBuffer01496a80 constantCommands; /* +0x40: a second buffer (FUN_013299d0) */
+    u8 unknown68[0xe0 - 0x68];
+    u32 indexAddressLow;  /* +0xe0 */
+    u32 indexAddressHigh; /* +0xe4 */
+    u8 unknowne8[0x11e - 0xe8];
+    u16 unknown11e; /* +0x11e */
+    u8 unknown120[0x2e8 - 0x120];
     Member01313f00 member; /* +0x2e8 */
 
     /* the library's vertex shader, 29 words, kept only when it succeeds */
@@ -58,10 +71,10 @@ struct DrawCommands01330140 /* derived name */
     {
         if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
             return;
-        const int neoMode = FUN_012fcfd0();
+        const bool neoMode = FUN_012fcfd0() == 1;
         u32 *packet = commands.cursor;
         packet[0] = 0xc0017900;
-        packet[1] = neoMode == 1 ? 0x10000242 : 0x242;
+        packet[1] = neoMode ? 0x10000242 : 0x242;
         packet[2] = value;
         commands.cursor = packet + 3;
     }
@@ -84,6 +97,84 @@ struct DrawCommands01330140 /* derived name */
             return;
         if (sceGnmDrawIndexAuto(commands.cursor, 7, indexCount, unknown28 & 1) == 0)
             commands.cursor += 7;
+    }
+
+    /* the three-word packet 0xc0012600: an index buffer's address without
+     * its bit 0, and the address's bits 32 to 39 */
+    void setIndexBuffer(u32 addressHigh, u32 addressLow)
+    {
+        if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
+            return;
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0012600;
+        packet[1] = addressLow & 0xfffffffe;
+        packet[2] = addressHigh & 0xff;
+        commands.cursor += 3;
+    }
+
+    /* the two-word packet 0xc0002f00 */
+    void writePacket2f(u32 value)
+    {
+        if (commands.remaining() < 2 && !commands.reserve(&commands, 2, commands.userData))
+            return;
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0002f00;
+        packet[1] = value;
+        commands.cursor += 2;
+    }
+
+    /* the vertex grouper's control, three words, kept only when it
+     * succeeds */
+    void setVgtControl(u32 primGroupSize)
+    {
+        if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
+            return;
+        if (sceGnmSetVgtControl(commands.cursor, 3, primGroupSize, 0, 0) == 0)
+            commands.cursor += 3;
+    }
+
+    /* the WRITE_DATA packet of CommandBuffer01496a80::writeData without the
+     * confirmation bit (0x4000500 where that one has 0x4100500) */
+    void writeDataUnconfirmed(u64 address, const u32 *data, u32 dwords)
+    {
+        if (commands.remaining() < dwords + 4 &&
+            !commands.reserve(&commands, dwords + 4, commands.userData))
+            return;
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0003700 | (dwords + 2) << 16;
+        packet[1] = 0x4000500;
+        packet[2] = static_cast<u32>(address) & 0xfffffffc;
+        packet[3] = static_cast<u32>(address >> 32);
+        commands.cursor += 4;
+        u32 *payload = commands.cursor;
+        for (u32 i = 0; i < dwords; ++i)
+            *payload++ = *data++;
+        commands.cursor = payload;
+    }
+
+    /* the three-word packet 0xc0013900 in the second buffer: an address's
+     * low word, and its bits 32 to 47 under 0xe0100000 */
+    void writeConstantPacket39(u64 address)
+    {
+        if (constantCommands.remaining() < 3 &&
+            !constantCommands.reserve(&constantCommands, 3, constantCommands.userData))
+            return;
+        u32 *packet = constantCommands.cursor;
+        packet[0] = 0xc0013900;
+        packet[1] = static_cast<u32>(address);
+        packet[2] = static_cast<u16>(address >> 32) | 0xe0100000;
+        constantCommands.cursor += 3;
+    }
+
+    /* the one-word packet 0x80000000 in the second buffer */
+    void writeConstantNop()
+    {
+        if (constantCommands.remaining() < 1 &&
+            !constantCommands.reserve(&constantCommands, 1, constantCommands.userData))
+            return;
+        u32 *packet = constantCommands.cursor;
+        packet[0] = 0x80000000;
+        constantCommands.cursor = packet + 1;
     }
 };
 

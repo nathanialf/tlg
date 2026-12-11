@@ -13147,3 +13147,4 @@ FUN_00b3e370 src/game/unknown/leaf_00b3e370.cpp _ZN14Object016cf26012FUN_00b3e37
 FUN_00da3370 src/game/unknown/leaf_00da3370.cpp _ZN22ScriptFunction016bb0c0C2EP9lua_StateP14Object016bb0c0P9HksString
 _ZN14Object016d4348D1Ev src/game/unknown/leaf_013e4510.cpp
 FUN_00bb2780 src/game/unknown/leaf_00bb2640.cpp _Z12FUN_00bb2780P14Object00bb2640
+FUN_01330140 src/game/unknown/leaf_01330140.cpp
