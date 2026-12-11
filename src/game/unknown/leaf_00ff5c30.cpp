@@ -28,7 +28,13 @@ int FUN_00ff5c30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
 // rotation read through the pose's second vector is the base's: an address formed apart from the
 // slow path's `&entry.unknown60` (not merged by GVN's PRE into the cached arm). Round 558C: the
 // link's IR with the three products before both sums, or the first sum after the third product,
-// keeps the rewrite (the base also folds the compare's constant)
+// keeps the rewrite (the base also folds the compare's constant).
+// Round 1715E (read, no compile): the rewrite here is exactly MC_REASSOC of (y + x) + z, the base's
+// final form, into y + (x + z); the combiner takes it only when the new root is STRICTLY earlier
+// (MachineCombiner.cpp improvesCriticalPathLen: `NewCycleCount < OldCycleCount` for equal instruction
+// counts), so in this build y's product is deeper in the trace than x's and z's, and in the base it
+// is not: the difference is made before the call, where the found vector's lanes are defined (their
+// depth in the trace), not at the sum.
 int FUN_00ff5d30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
                  Target00ff5c30 *target) /* derived name */
 {

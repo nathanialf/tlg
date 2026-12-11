@@ -13,13 +13,6 @@ static u64 D_598aa18;
  * sent when the connection is open, the buffer left with its header
  * alone; the count of records of tag 0x28 kept as the flush's. derived
  * name */
-// NONMATCHING: 637 bytes for 637, 113/137 single-unit (round 1380E, 2 compiles): every block and every store
-// the base's. Left: the header's swapped number: the base makes the three copies and the four shifts first,
-// then the masks, then one chain of `or` from the top byte (`or rdi, rsi`...), the bytes' address loaded
-// last; here the shifts, masks and `or`s interleave (the second byte's register the chain's), the address
-// loaded early. The high half written as a u32 (`SWAP32(u32(v >> 32))`) gives the same object. Next: the
-// pre-RA schedule of tlg_hks_profiler.h's swapBytes(u64) (-print-before=machine-scheduler), shared by the
-// profiler's drafts (FUN_00dcb060 holds the base's same chain).
 void FUN_00dca5c0(Writer00dcaee0 *writer, lua_State *s)
 {
     if (!s)
@@ -39,8 +32,11 @@ void FUN_00dca5c0(Writer00dcaee0 *writer, lua_State *s)
         *reinterpret_cast<u64 *>(buffer->data) = swapBytes(D_598aa18++);
         *reinterpret_cast<u64 *>(buffer->data + 8) = 0;
         Connection00dca5c0 *connection = buffer->owner->connection;
-        if (connection->state == 4)
-            connection->send(buffer->size, buffer->data);
+        if (connection->state == 4) {
+            const u8 *data = buffer->data;
+            const u64 size = buffer->size;
+            connection->send(size, data);
+        }
         buffer->size = 0x18;
         global = s->global;
         global->apiLastCycle = hksReadTimeStampCounter();

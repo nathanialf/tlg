@@ -29,15 +29,13 @@ struct Job00ce3dc0 { /* derived name */
     int *done;            /* derived name */
 };
 
-// NONMATCHING: the indices are the base's now (unsigned counters, the array's index an int:
-// `movsxd`). Left: the base ends the loop on the index after the prefetched one's (`lea edx,
-// [rax + 8]` ... `add edx, -7; cmp edx, r8d`), the build on its own counter (`cmp ecx, eax`)
 void FUN_00ce3dc0(Job00ce3dc0 *job) /* derived name */
 {
     u32 end = job->end;
-    for (u32 i = job->begin; i < end; ++i) {
-        if (i + 8 < end)
-            _mm_prefetch(reinterpret_cast<const char *>(job->array->at(i + 8)), _MM_HINT_NTA);
+    u32 ahead = job->begin + 8;
+    for (u32 i = job->begin; i < end; ++i, ++ahead) {
+        if (ahead < end)
+            _mm_prefetch(reinterpret_cast<const char *>(job->array->at(ahead)), _MM_HINT_NTA);
         Item00ce3dc0 *item = job->array->at(i);
         item->flags = (item->flags << 1) & 2;
     }

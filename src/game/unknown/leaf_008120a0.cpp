@@ -27,7 +27,14 @@ struct Target008120a0 { /* derived name */
 // NONMATCHING: address sinking (round 365B, single unit, 6/18, same size): the base forms the
 // argument's point once (`lea rcx, [rsi+0x50]` before the first compare) and reads y and the
 // copy through it (`[rcx+4]`, `[rcx]`), x and z folded from rsi; the build folds all three and
-// forms the copy's address in its own block (`add rsi, 0x50`); lane() over Vec4 is 72 bytes
+// forms the copy's address in its own block (`add rsi, 0x50`); lane() over Vec4 is 72 bytes.
+// Round 1715E (read, no compile): the 16-byte copy is still a memcpy call when CodeGenPrepare runs
+// (InstCombine turns only 1, 2, 4 and 8 bytes into a load and a store), so the point's address has
+// a use that cannot fold and stays a register; y's address hangs on it (`[rcx+4]`, 0x8120c4: not
+// profitable to fold past it), and both `lea`s are entry values MachineSink moves (the copy's
+// destination into the copy's block, 0x8120de). z is folded from rsi (0x8120d3), so in the base's
+// IR z's address is formed from the target itself and y's from the point's address: the two lanes
+// are not read through the same expression.
 void FUN_008120a0(Object008120a0 *, Target008120a0 *target) /* derived name */
 {
     if (Record008120a0 *record = target->record) {

@@ -70,6 +70,14 @@ struct Call00b75960 : ScriptCall00c89e80 { /* derived name */
 // the unlock's first three instructions stay in the positive arm (tail merged only from its `cmp`):
 // 61/95, 359 bytes. InstCombine's SimplifyStoreAtEndOfBlock merges the stores only into a join of exactly
 // two predecessors.
+// Round 1715E (read, no compile): the lead above is refuted for BranchFolder: its hoist goes BEFORE a
+// flag-setting instruction that precedes the branch (BranchFolding.cpp findHoistingInsertPosAndDeps,
+// :1638-1672), and the base has the load between the `test` and the `js` (0xb75a29), which is the
+// scheduler's order of an entry-block load. So the top's load is in the entry block in the IR and the
+// two stores are unmerged there: the link's last SimplifyCFG (PassManagerBuilder.cpp
+// addLateLTOOptimizationPasses) runs after the last InstCombine, so a load that both arms begin with
+// only at the link stage would be hoisted there with the stores left apart; no source form that keeps
+// the arms' first instructions different through the unit stage was found.
 int FUN_00b75960(void *unknown, Sender00b75960 *sender, Owner00b75960 *owner,
                  Event00b75960 *event) /* derived name */
 {

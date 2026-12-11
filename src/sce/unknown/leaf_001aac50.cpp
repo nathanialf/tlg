@@ -13,14 +13,17 @@ struct Object001aac50 { /* derived name */
     u32 elementSize; /* derived name */
 };
 
-// NONMATCHING: list-ilp order and greedy's assignment, the base zero-extends z into edi (self's
-// register, dead after the height load) before the first add, the compile into ecx after it;
-// the operand orders compile the same and 3.8.1 and 3.9.1 give this compile's form
+// NONMATCHING: 9/14, 44 bytes of 44 (round 1715E). The slice pitch written inside the sum (no
+// local) puts its product behind y's in the IR, so the row pitch dies at it and the height's
+// load stays folded (0x1aac65); each product's and sum's tied operand is the one defined later
+// before two-address (TwoAddressInstructionPass.cpp isProfitableToCommute: LastDefC > LastDefB),
+// which this operand order gives for `add rdx, rcx` (0x1aac6c) and for z (0x1aac6f). Left: the
+// base forms z's zero extension before the first sum and ties the last sum to the first
+// (`add rdx, rdi`, 0x1aac75): the first sum is defined after z's product in the selection order.
 int FUN_001aac50(const Object001aac50 *self, u64 *offset, u32 x, u32 y, u32 z) /* derived name */
 {
     u32 rowPitch = self->width * self->elementSize;
-    u32 slicePitch = rowPitch * self->height;
-    *offset =
-        x * self->elementSize + static_cast<u64>(y) * rowPitch + static_cast<u64>(z) * slicePitch;
+    *offset = static_cast<u64>(rowPitch) * y + self->elementSize * x +
+              static_cast<u64>(rowPitch * self->height) * z;
     return 0;
 }

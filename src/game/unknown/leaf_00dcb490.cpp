@@ -16,9 +16,6 @@ struct CClosure00dcb490 { /* derived name */
  * made (FUN_00dd6ba0, lua_pushcclosure's form, with a profiler): the
  * closure's address, its function and bit 2 of its flags as a 16-bit value
  * (big-endian); a buffer that came out full is handed to FUN_00dca5c0 */
-// NONMATCHING: 371 bytes for 388 (round 1263B, 1 compile): FUN_00dcaee0's residual (leaf_00dcb1e0.cpp):
-// the 64-bit swaps' schedule (the base copies the value four times, then shifts, masks and ors each
-// as a group, keeping the closure in r15 and the chain in rbx); the u16 `bextr` and `movbe` are the base's.
 void FUN_00dcb490(Writer00dcaee0 *writer, CClosure00dcb490 *closure) /* derived name */
 {
     FUN_013bcc20(writer, 0xe);

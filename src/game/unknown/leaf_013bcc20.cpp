@@ -7,9 +7,12 @@
  * ticks after it; then the tag counted and written as a byte, and the ticks
  * as a big-endian 16-bit value (the counter read as the VM's API timer
  * reads it: its halves kept apart for the swap, 0x13bcc33) */
-// NONMATCHING: 70/92, 396 bytes for 397, registers and order only: the entry copies of the writer and
-// the tag in the other order, and the counter's high half copied to esi where the base takes r8d
-// (0x13bcc33; the one byte is r8's REX prefix)
+// NONMATCHING: 64/92, 396 bytes for 397 (round 1715E, after SWAP32's terms were reordered: the nine
+// other users of the 64-bit swap are equal with it): the instructions are the base's; left: the
+// counter's high half is copied to r8d in the base (0x13bcc33) and its low half to ecx, here ecx and
+// esi (the one byte is r8's REX prefix), and of the swap's four high terms the base forms bit 8's
+// in the half's own register (`and r8, 0xff`, 0x13bccc8) with the chain in bit 56's (rsi), here
+// bit 56's in place; the entry copies of the writer and the tag are in the other order.
 void FUN_013bcc20(Writer00dcaee0 *writer, unsigned tag)
 {
     const u64 now = hksReadTimeStampCounter();

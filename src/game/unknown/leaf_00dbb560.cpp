@@ -24,7 +24,13 @@ struct Array00dbb560 {      /* derived name */
  * capacity's bytes, none for a null block; the limit set to the old block
  * first) */
 // NONMATCHING: instruction order only: the old size's spill (`mov [rbp-0x30], rcx`) is placed before the doubled
-// count (`lea ecx, [r12+r12]`) and the limit's store, where the base forms the count first (scheduling)
+// count (`lea ecx, [r12+r12]`) and the limit's store, where the base forms the count first (scheduling).
+// Round 1715E: measured in a mini with hks_assert.cpp (the base has hksAssertFailed's body here, 0xdbb66b;
+// single-unit the tail is a jump to it): 83/90, 325 bytes for 325. The one difference is where the old
+// size's register is given up at the join (0xdbb5a6): the base keeps it in rcx past the count (edx), the
+// limit's store and the state's copy and stores it beside the state's spill (0xdbb5b1); here it is stored
+// at the join's top and rcx takes the count. A split's boundary (a live-through value leaving its
+// register), not an order of the source's statements.
 void FUN_00dbb560(Array00dbb560 *array, lua_State *state) /* derived name */
 {
     const int count = array->end - array->data;

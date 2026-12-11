@@ -18,10 +18,15 @@
 /* derived names: four bytes of a value in the other order, in the type of
  * the value given, and a 64-bit value swapped as its two halves: the low
  * half as a u32 (a 32-bit `bswap` in the base), the high half as the
- * shifted 64-bit value (shifts and masks in the base) */
+ * shifted 64-bit value (shifts and masks in the base). The terms run from
+ * the lowest byte up (the left shifts first): the base's 64-bit swaps form
+ * their four high terms and then or them as a run (0xdcabe6 to 0xdcac32),
+ * which is Reassociate rewriting the or chain, and it rewrites only a chain
+ * written in another order than its ranks' (the left shifts of the shifted
+ * half rank above its right shifts) */
 #define SWAP32(v)                                                                                  \
-    ((((v) >> 24) & 0xff) | (((v) >> 8) & 0xff00) | (((v) << 8) & 0xff0000) |                      \
-     (((v) << 24) & 0xff000000))
+    ((((v) << 24) & 0xff000000) | (((v) << 8) & 0xff0000) | (((v) >> 8) & 0xff00) |                \
+     (((v) >> 24) & 0xff))
 
 inline u8 swapBytes(u8 v) /* derived name */
 {
