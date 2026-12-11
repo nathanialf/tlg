@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
@@ -39,9 +40,8 @@ struct Block00ee2250 { /* derived name */
 };
 
 struct Sequence00ee21e0 { /* derived name */
-    u8 flags;             /* +0x0: bit 0, the sequence has a chain of blocks */
-    u8 unknown1[0x3];
-    u8 unknown4; /* +0x4 */
+    u32 flags;   /* +0x0: bit 0, the sequence has a chain of blocks; bits 1 and 2 (FUN_00ee0d50) */
+    u8 unknown4; /* +0x4: what the sequence holds: 1 MIDI, 0 a stream */
     u8 unknown5;
     u16 unknown6; /* +0x6 */
     u8 unknown8[0x4];
@@ -136,23 +136,48 @@ struct Return00ee5770 { /* derived name */
 
 static const s32 kReturns = 4; /* derived name */
 
-/* derived names: a MIDI channel of a track */
+/* derived names: a MIDI channel of a track (FUN_00ee0d50 makes each one:
+ * `mov dword [rax-8], 0; mov byte [rax-4], 0x7f; mov byte [rax-3], 0x7f;
+ * mov byte [rax-2], 0; mov word [rax], 0` from 0x538 on, 12 bytes apart) */
 struct Channel00ee5650 { /* derived name */
-    s16 pitchBend;       /* +0x0: -0x4000 to 0x3ffe */
-    u8 unknown2[0xa];
+    u32 unknown0;        /* +0x0 */
+    u8 unknown4;         /* +0x4 */
+    u8 unknown5;         /* +0x5 */
+    u8 unknown6;         /* +0x6 */
+    s16 pitchBend;       /* +0x8: -0x4000 to 0x3ffe */
 };
 
 static const u32 kChannels = 16; /* derived name */
+
+/* derived names: what a track keeps of a MIDI sequence */
+struct Midi00ee0d50 {                    /* derived name */
+    u8 unknown0;                         /* +0x0 */
+    u16 division;                        /* +0x2: the sequence's ticks per beat */
+    float tick;                          /* +0x4: 500000 over the division */
+    u16 unknown8;                        /* +0x8: a bit per channel */
+    u16 unknowna;                        /* +0xa: a bit per channel */
+    Channel00ee5650 channels[kChannels]; /* +0xc */
+};
+
+/* derived names: what a track keeps of a stream; only what FUN_00ee0d50
+ * clears is traced */
+struct Stream00ee0d50 { /* derived name */
+    u8 unknown0[0x10];
+    u8 unknown10[0x20];
+    u32 unknown30; /* +0x30 */
+};
 
 /* derived names: a track playing a sequence: a player (its owner named in
  * the trace, -7 when there is none; its parent the trace's first "$%p"; its
  * object the resource whose sequences it plays), then the track's own */
 struct Track00ee5770 {     /* derived name */
     Player00edd500 player; /* +0x0 */
-    u8 unknown3e0[0x11];
-    u8 ended; /* +0x3f1: set by the jump to -1 */
-    u8 unknown3f2[0x2];
-    u8 restarted; /* +0x3f4: set by the jump to -2 */
+    u8 unknown3e0[0x10];
+    u8 kind;       /* +0x3f0: what it plays: 1 MIDI, 0 a stream, 0x80 nothing yet */
+    u8 ended;      /* +0x3f1: set by the jump to -1 */
+    u8 unknown3f2; /* +0x3f2: set for a sequence whose flags have bit 1 */
+    u8 unknown3f3; /* +0x3f3 */
+    u8 restarted;  /* +0x3f4: set by the jump to -2 */
     u8 unknown3f5[0x3];
     s64 start;      /* +0x3f8: the sequence's start from the data's base, 0 for none */
     u64 length;     /* +0x400 */
@@ -160,11 +185,19 @@ struct Track00ee5770 {     /* derived name */
     s64 address;    /* +0x410: the sequence's start as an address, 0 for none */
     float fade;     /* +0x418 */
     u32 unknown41c; /* +0x41c */
-    u8 unknown420[0xa8];
+    u8 unknown420[0xa0];
+    s32 unknown4c0;                   /* +0x4c0 */
     Return00ee5770 returns[kReturns]; /* +0x4c8 */
     s32 returnTop;                    /* +0x528: the last return in use */
-    u8 unknown52c[0x14];
-    Channel00ee5650 channels[kChannels]; /* +0x540 */
+
+    /* +0x52c: by `kind`: FUN_00ee0d50 writes the MIDI state's fields for
+     * kind 1 and 0x80, and for kind 0 clears 16 bytes and the word at +0x30
+     * through the one address (`lea rax, [rdi+0x52c]; vmovups [rax], xmm0;
+     * mov dword [rax+0x30], 0`) */
+    union {
+        Midi00ee0d50 midi;
+        Stream00ee0d50 stream;
+    };
 };
 
 /* derived name: the sequence at an index of the object's table (findSequence
@@ -308,7 +341,170 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
                      track, status, low, high);
     }
     const s16 bend = midiPitchBend(low, high);
-    track->channels[channel].pitchBend = bend;
+    track->midi.channels[channel].pitchBend = bend;
     const Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
     FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, 0x20000000);
+}
+
+extern const char D_15c386e[]; /* the report of a marker out of range */
+extern const char D_15c3890[]; /* the report of a range out of the sequence */
+
+/* derived names: a block of kind 4 of a sequence's chain: a table of
+ * markers at a self-relative offset */
+struct Marker00ee0d50 { /* derived name */
+    u32 position;       /* +0x0 */
+    u8 unknown4[0x8];
+};
+
+struct MarkerBlock00ee0d50 { /* derived name */
+    Block00ee2250 block;     /* +0x0 */
+    s32 count;               /* +0x4 */
+    s32 markers;             /* +0x8: a self-relative offset (0 for none) */
+};
+
+static const u32 kBlockMarkers = 4; /* derived name */
+
+/* derived names: the markers a track plays between (negative for the
+ * sequence's own end) */
+struct Range00ee0d50 { /* derived name */
+    s32 first;         /* +0x0 */
+    s32 last;          /* +0x4 */
+};
+
+/* derived names: what a track is started with */
+struct Start00ee0d50 { /* derived name */
+    u8 unknown0[0xc];
+    float fade; /* +0xc */
+    u8 unknown10[0x10];
+    const Range00ee0d50 *range; /* +0x20 */
+    s32 kind;                   /* +0x28: 0 a sequence of the object, 1 MIDI messages sent to it */
+    u32 index;                  /* +0x2c */
+};
+
+/* derived name: the track's channels made as a MIDI reset leaves them */
+static inline void resetChannels(Track00ee5770 *track)
+{
+    for (u32 i = 0; i < kChannels; ++i) {
+        const u16 mask = ~(1 << i);
+        track->midi.unknowna &= mask;
+        track->midi.unknown8 &= mask;
+        track->midi.channels[i].unknown0 = 0;
+        track->midi.channels[i].unknown4 = 0x7f;
+        track->midi.channels[i].unknown5 = 0x7f;
+        track->midi.channels[i].unknown6 = 0;
+        track->midi.channels[i].pitchBend = 0;
+    }
+}
+
+/* derived name: a track made ready for what it is started with: nothing of
+ * its own for MIDI messages sent to it, or the sequence at an index of its
+ * object: a MIDI sequence's division and tick, a stream's markers (lines
+ * 260 and 265 report a marker out of range and a range out of the
+ * sequence); line 216 reports a missing sequence */
+// NONMATCHING: 15/203, 903 bytes against 885 (four compiles); the blocks and tests are in the base's order. In the
+// base's order: (1) kind 1: the base stores the division (word), the tick (dword) and the two masks (one dword)
+// apart (0xee0db8); here the division, the tick and the first mask are one qword store; (2) the channel loop's mask
+// is in ebx in the base (rbx saved for it), here in a scratch register; (3) the stream's word at +0x30 is stored
+// through the cleared block's address in the base (`mov dword [rax+0x30], 0`, 0xee0fb4), here from the track;
+// (4) the base tests `range` inside the block loop on every pass (0xee0fe4); here the loop is copied on it
+// (LoopUnswitch: the unit's budget, cookbook 830; the functions of the file between 0xee0540 and here are not
+// written).
+int FUN_00ee0d50(Track00ee5770 *track, const Start00ee0d50 *start) /* derived name */
+{
+    const Range00ee0d50 *range = start->range;
+    track->ended = 0;
+    track->unknown3f2 = 0;
+    track->unknown3f3 = 1;
+    track->unknown41c = 0;
+    track->unknown4c0 = -1;
+    track->returnTop = -1;
+    track->fade = start->fade;
+    switch (start->kind) {
+    case 0: {
+        const u32 index = start->index;
+        const Sequence00ee21e0 *sequence = findSequence(track->player.object, index);
+        if (!sequence)
+            return FUN_00ee0540(-7, 0, 216, D_15c308b, index);
+        const u32 flags = sequence->flags;
+        if (flags & 2) {
+            track->player.flags |= 2;
+            track->unknown3f2 = 1;
+        }
+        if (flags & 4)
+            track->player.unknownb2 = 1;
+        track->player.sound = index | 0x1000000;
+        u64 position = 0;
+        u64 length = sequence->unknownc;
+        switch (sequence->unknown4) {
+        case 0:
+            track->kind = 0;
+            clearMemory(track->stream.unknown0, sizeof track->stream.unknown0);
+            track->stream.unknown30 = 0;
+            if (sequence->flags & 1) {
+                const Block00ee2250 *block = &sequence->chain;
+                while (block) {
+                    if (block->id == kBlockMarkers) {
+                        const MarkerBlock00ee0d50 *table =
+                            reinterpret_cast<const MarkerBlock00ee0d50 *>(block);
+                        const Marker00ee0d50 *markers =
+                            table->markers
+                                ? reinterpret_cast<const Marker00ee0d50 *>(
+                                      table->markers + reinterpret_cast<s64>(&table->markers))
+                                : 0;
+                        if (range) {
+                            const s32 first = range->first;
+                            const s32 last = range->last;
+                            if (table->count <= first || table->count <= last)
+                                return FUN_00ee0540(-7, 0, 260, D_15c386e, first, last);
+                            position = first >= 0 ? markers[first].position : 0;
+                            if (last >= 0)
+                                length = markers[last].position;
+                            if (length < position || sequence->unknownc < length)
+                                return FUN_00ee0540(-7, 0, 265, D_15c3890, position, length);
+                        }
+                    }
+                    block = block->next ? reinterpret_cast<const Block00ee2250 *>(
+                                              block->next + reinterpret_cast<s64>(&block->next))
+                                        : 0;
+                }
+            }
+            break;
+        case 1: {
+            track->kind = 1;
+            track->midi.unknown0 = 0;
+            const u16 division = sequence->unknown6;
+            track->midi.division = division;
+            track->midi.tick = 500000.0f / float(division);
+            track->midi.unknown8 = 0;
+            track->midi.unknowna = 0;
+            resetChannels(track);
+            break;
+        }
+        }
+        const void *begin =
+            sequence->unknown10
+                ? reinterpret_cast<const void *>(sequence->unknown10 +
+                                                 reinterpret_cast<s64>(&sequence->unknown10))
+                : 0;
+        track->start = begin ? reinterpret_cast<s64>(begin) - track->player.object->base : 0;
+        track->length = length;
+        track->position = position;
+        track->address = 0;
+        break;
+    }
+    case 1:
+        track->kind = 0x80;
+        track->midi.unknown0 = 0;
+        track->midi.division = 0;
+        track->midi.tick = 0.0f;
+        track->midi.unknown8 = 0;
+        track->midi.unknowna = 0;
+        resetChannels(track);
+        track->start = 0;
+        track->length = 0;
+        track->position = 0;
+        track->address = 0;
+        break;
+    }
+    return 0;
 }

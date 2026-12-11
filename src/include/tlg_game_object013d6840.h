@@ -50,9 +50,9 @@ class Object013d6840 : public Head013d6840<u32> /* derived name */
 /* derived names: the class of the vtable at 0x16d4348
  * (config/vtables.derived.base.txt), 0x210 bytes: the head and values of
  * Object013d6840's shape and ten Object013d6840. Its destructor 0x13e4510
- * (reached from slot 0's 0x13e44e0, leaf_013e44e0.cpp) and slot 2
- * (0x13dca50, called by FUN_013dc9a0 for the member at +0x30 of
- * Object016d4b78) are not written. */
+ * (leaf_013e4510.cpp; reached from slot 0's 0x13e44e0, leaf_013e44e0.cpp)
+ * is the class's key function; slot 2 (0x13dca50, called by FUN_013dc9a0
+ * for the member at +0x30 of Object016d4b78) is not written. */
 class Object016d4348 : public Head013d6840<u32> /* derived name */
 {
   public:

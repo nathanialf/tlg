@@ -282,7 +282,9 @@ struct Player00edd500 {     /* derived name */
     u32 unknowna8;          /* +0xa8: a key FUN_00edd7f0 chooses players by */
     u32 sound;              /* +0xac: the kind and index of what it plays (FUN_00ee5950) */
     u8 unknownb0; /* +0xb0: a track's channel as FUN_00ee5650 chooses by it (FUN_00edd7f0) */
-    u8 unknownb1[0x3];
+    u8 unknownb1;
+    u8 unknownb2; /* +0xb2: set for a sequence whose flags have bit 2 (FUN_00ee0d50) */
+    u8 unknownb3;
     u16 unknownb4; /* +0xb4: cleared when it stops */
     u8 unknownb6[0x2];
     /* +0xb8: bit 0: state 3 is not taken, bit 1: state 3 stops at it
