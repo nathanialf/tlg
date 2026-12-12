@@ -13,20 +13,20 @@ void Object016d5e60::slot1()
 {
     FadeSkeleton013ce2d0 &skeleton = model->skeleton;
     const int index = joint;
-    FUN_013ce2d0(&skeleton, reinterpret_cast<Vec4 *>(&position), index, skeleton.poses);
-    FUN_013ce660(&skeleton, reinterpret_cast<Vec4 *>(&rotation), index, skeleton.poses);
-    setAxis(axisX, ::axisX(rotation));
-    setAxis(axisY, ::axisY(rotation));
+    FUN_013ce2d0(&skeleton, &position, index, skeleton.poses);
+    FUN_013ce660(&skeleton, &rotation, index, skeleton.poses);
+    setAxis(axisX, ::axisX(reinterpret_cast<const Float4A &>(rotation)));
+    setAxis(axisY, ::axisY(reinterpret_cast<const Float4A &>(rotation)));
     FadeSkeleton013ce2d0 &second = model->skeleton;
     const int secondIndex = joint70;
-    FUN_013ce2d0(&second, reinterpret_cast<Vec4 *>(&position80), secondIndex, second.poses);
-    FUN_013ce660(&second, reinterpret_cast<Vec4 *>(&rotation90), secondIndex, second.poses);
-    unknown188 = 0;
-    unknown148 = 0;
-    unknown14c = 0;
-    unknown178 = 0;
-    unknown2a0[0] = -1;
-    unknown2a0[1] = -1;
-    unknown2a0[2] = 0;
-    unknown2a0[3] = 0;
+    FUN_013ce2d0(&second, &position80, secondIndex, second.poses);
+    FUN_013ce660(&second, &rotation90, secondIndex, second.poses);
+    pool110.count78 = 0;
+    pool110.pair38.unknown0 = 0;
+    pool110.pair38.unknown4 = 0;
+    pool110.array60.removeAll();
+    state2a0.unknown0[0] = -1;
+    state2a0.unknown0[1] = -1;
+    state2a0.unknown0[2] = 0;
+    state2a0.unknown0[3] = 0;
 }

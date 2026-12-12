@@ -71,7 +71,11 @@ int FUN_00e78c30(lua_State *state); /* derived name */
 /* defined in their units under the names the VM is given for them; they have
  * no row yet, so they are declared here by address (as leaf_00e796f0.cpp
  * declares the functions it registers that have no row) */
-int FUN_00e75d30(lua_State *state); /* derived name: "LuaBindings::IsConnectedToWorld" to the VM */
+/* FUN_00e75d30, by the name its unit defines it under (leaf_00e75d30.cpp) */
+namespace LuaBindings
+{
+int IsConnectedToWorld(lua_State *state);
+} // namespace LuaBindings
 
 namespace LuaBindings
 {
@@ -118,7 +122,7 @@ void FUN_00e77a00(lua_State *s) /* derived name */
     lua_register(s, "DeleteObject", FUN_00e76250);
     lua_register(s, "FindObject", FUN_00e75b70);
     lua_register(s, "FindObjectW", FUN_00e75c20);
-    lua_register(s, "IsConnectedToWorld", FUN_00e75d30);
+    lua_register(s, "IsConnectedToWorld", LuaBindings::IsConnectedToWorld);
     lua_register(s, "Count", FUN_00e76460);
     lua_register(s, "Class", FUN_00e76610);
     lua_register(s, "Clone", FUN_00e768a0);

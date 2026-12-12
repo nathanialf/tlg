@@ -1,17 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_joint01403320.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
-
-/* derived names: a joint of 32 bytes, its position and its rotation (a
- * quaternion, 16-byte aligned: FUN_013cf1d0 stores it with `vmovaps`) */
-struct Joint01403320 { /* derived name */
-    Float4 position;   /* +0x0 */
-    Float4A rotation;  /* +0x10 */
-};
-
-void FUN_01401f60(Float4 &out, const void *object, const Float4 &value); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name: the product, in place */
 
 /* derived name: turns a joint toward a point: the rotation's axis, the
  * direction to the point (its w the point's) made unit length where it is

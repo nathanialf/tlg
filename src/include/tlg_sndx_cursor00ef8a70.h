@@ -8,11 +8,20 @@
 #include "tlg_types.h"
 
 /* derived names: a marker of the voice's sample data, 12 bytes (FUN_00ef3e20:
- * `lea rax, [r12+2*r12]; mov edx, [r9+4*rax]`): the sample it is at; the rest
- * not traced */
+ * `lea rax, [r12+2*r12]; mov edx, [r9+4*rax]`): the sample it is at and where
+ * its name is, counted from the field itself, 0 for no name (FUN_00ef3880:
+ * `movsxd rcx, [r11+4*r8+8]; lea rdi, [rcx+rax+8]`); +0x4 not traced */
 struct Marker00ef3e20 { /* derived name */
     u32 position;       /* +0x0 */
-    u8 unknown4[0x8];
+    u8 unknown4[0x4];
+    s32 name; /* +0x8 */
+};
+
+/* derived names: a voice's sample data, reached through its bank
+ * (FUN_00ef8a70, FUN_00ef3880) */
+struct Bank00ef8a70 { /* derived name */
+    u8 unknown0[0x20];
+    u8 *data; /* +0x20 */
 };
 
 /* derived names: the cursor, 0x28 bytes (FUN_00ef3e20 copies it whole: a

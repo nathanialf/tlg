@@ -5,6 +5,7 @@
 #define TLG_SNDX_PLAYER00EF0800_H
 
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
 /* derived names: a player's four groups (FUN_00eeaed0 passes a group of 0 to
@@ -62,18 +63,159 @@ struct Evaluator00eeaed0 { /* derived name */
 void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3, f32 fallback);
 void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out, void **unknown4);
 
-struct Player00ef0800 { /* derived name */
-    u8 unknown0[0xa0];
+/* derived names (leaf_00f0a310.cpp): a variable of a resource written and
+ * read in a scope, and a global variable written and read by its id */
+int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, void *unknown, float value);
+int FUN_00f0a6f0(u32 id, const char *name, void *unknown, float value);
+void FUN_00f0a510(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, float *value);
+void FUN_00f0a840(u32 id, float *value);
+
+/* derived names: what a value is at first and how a new amount joins one
+ * that is set (FUN_00ef01f0), 24 bytes; the table at 0x1521f00 has one for
+ * each value. The other members are not traced. */
+struct Rule00ef01f0 { /* derived name */
+    u8 unknown0[4];
+    int kind;      /* +0x4: 0 multiplies, 1 adds, any other leaves the value */
+    float initial; /* +0x8: what a value that is not set reads as (FUN_00ef0280) */
+    float min;     /* +0xc */
+    float max;     /* +0x10 */
+    u8 unknown14[4];
+};
+
+extern const Rule00ef01f0 D_1521f00[];
+
+struct Bits00ef01f0 { /* derived name */
+
+    bool test(unsigned index) const
+    {
+        return (words[index >> 5] & (1 << (index & 31))) != 0;
+    }
+
+    void set(unsigned index, bool on)
+    {
+        words[index >> 5] =
+            (words[index >> 5] & ~(1 << (index & 31))) | ((unsigned)on << (index & 31));
+    }
+
+    unsigned words[2];
+};
+
+/* derived names: values written by index, each with its bit in two sets
+ * (one of them cleared where they are applied: not traced) */
+struct Object00ef01f0 {   /* derived name */
+    Bits00ef01f0 changed; /* +0x0 */
+    Bits00ef01f0 set;     /* +0x8 */
+    float values[1];      /* +0x10: one for each rule */
+
+    /* derived name: the value of `index` written and its bit raised in both
+     * sets (FUN_00ef0050) */
+    void write(unsigned index, float value)
+    {
+        values[index] = value;
+        const u32 word = index >> 5;
+        const u32 bit = index & 31;
+        changed.words[word] = (changed.words[word] & ~(1u << bit)) | (1u << bit);
+        set.words[word] = (set.words[word] & ~(1u << bit)) | (1u << bit);
+    }
+
+    /* derived name: the value of `index`, its rule's first value while it
+     * is not set (FUN_00ef0280) */
+    float read(unsigned index) const
+    {
+        return set.test(index) ? values[index] : D_1521f00[index].initial;
+    }
+};
+
+/* derived names: a track of the player, 0x130 bytes, its values at +0x1c */
+struct Track00ef0050 { /* derived name */
+    u8 unknown0[0x1c];
+    Object00ef01f0 values; /* +0x1c */
+    u8 unknown30[0x130 - 0x30];
+};
+
+struct Node00ef0050;
+
+/* derived names: a link of the player's list of nodes (the three words of
+ * the runtime's links, tlg_sndx_player.h): the node that holds it, 0 in
+ * the list's own head */
+struct NodeLink00ef0050 {   /* derived name */
+    NodeLink00ef0050 *next; /* +0x0 */
+    NodeLink00ef0050 *prev; /* +0x8 */
+    Node00ef0050 *node;     /* +0x10 */
+};
+
+/* derived names: a node of the player's list, its id at +0x42 and its
+ * values at +0x100 */
+struct Node00ef0050 {      /* derived name */
+    NodeLink00ef0050 link; /* +0x0 */
+    u8 unknown18[0x38 - 0x18];
+    u32 key; /* +0x38: what the low half of a ramp's id names it by (FUN_00ef0280) */
+    u8 unknown3c[0x42 - 0x3c];
+    u16 id; /* +0x42 */
+    u8 unknown44[0x100 - 0x44];
+    Object00ef01f0 values; /* +0x100 */
+};
+
+struct Ramp00ef0280;
+
+/* derived names: a link of a list of ramps: the ramp that holds it, 0 in a
+ * list's own head */
+struct RampLink00ef0280 {   /* derived name */
+    RampLink00ef0280 *next; /* +0x0 */
+    RampLink00ef0280 *prev; /* +0x8 */
+    Ramp00ef0280 *ramp;     /* +0x10 */
+};
+
+/* derived names: a parameter of the player on its way to a value
+ * (FUN_00ef0280); what the two times at +0x3c and +0x40 are is not traced */
+struct Ramp00ef0280 {          /* derived name */
+    RampLink00ef0280 link;     /* +0x0: on the player's list, a ramp's children or the free list */
+    RampLink00ef0280 children; /* +0x18: the ramps started on top of it */
+    u8 kind;                   /* +0x30: the parameter's letter */
+    u8 flag;                   /* +0x31 */
+    u8 unknown32[0x2];
+    u32 id;          /* +0x34 */
+    float elapsed;   /* +0x38: 0 at the start */
+    float unknown3c; /* +0x3c */
+    float unknown40; /* +0x40 */
+    float from;      /* +0x44: the parameter's value at the start */
+    float to;        /* +0x48 */
+};
+
+/* derived names: the object at 0x5a8e0a8: the ramps not in use at +0x18,
+ * 32 levels at +0x5c */
+struct Bus05a8e0a8 { /* derived name */
+    u8 unknown0[0x18];
+    RampLink00ef0280 freeRamps; /* +0x18 */
+    u8 unknown30[0x5c - 0x30];
+    float levels[32]; /* +0x5c */
+};
+
+extern Bus05a8e0a8 *D_5a8e0a8;
+
+/* derived names: the player whose parameters FUN_00ef0050 sets and
+ * FUN_00ef0280 ramps, and whose groups FUN_00eeaed0 steps. Its owner (the
+ * scope at +0x4f0) and its object at +0xa0 are where Player00edd500
+ * (tlg_sndx_player.h) has them; that it begins with one is not traced. */
+struct Player00ef0800 {   /* derived name */
+    Owner00edd500 *owner; /* +0x0 */
+    u8 unknown8[0xa0 - 0x8];
     Object00efb0a0 *object; /* +0xa0 */
     u8 unknownA8[0x410 - 0xa8];
     Evaluator00eeaed0 evaluator; /* +0x410 */
-    u8 unknown440[0x478 - 0x440];
+    u8 unknown440[0x458 - 0x440];
+    float levels[8];         /* +0x458 */
     Frame00eeaed0 frames[4]; /* +0x478 */
     u8 unknown4b8[0x4];
     u8 frame; /* +0x4bc: the frame in use */
-    u8 unknown4bd[0x740 - 0x4bd];
+    u8 unknown4bd[0x4c8 - 0x4bd];
+    NodeLink00ef0050 nodes; /* +0x4c8 */
+    RampLink00ef0280 ramps; /* +0x4e0: the ramps in progress */
+    Track00ef0050 *tracks;  /* +0x4f8 */
+    u8 unknown500[0x740 - 0x500];
     Group00ef0800 groups[4]; /* +0x740 */
-    u8 unknown860[0x988 - 0x860];
+    u8 unknown860[0x968 - 0x860];
+    u32 silent[8];     /* +0x968: a bit for each index whose value is 0 */
     u32 slotGroups[1]; /* +0x988, a nibble per slot */
 
     /* derived names: what a text evaluates to in the frame in use. Six
@@ -105,6 +247,7 @@ struct Player00ef0800 { /* derived name */
     }
 };
 
-void FUN_00ef0800(Player00ef0800 *player, u32 group, bool set); /* derived name */
+void FUN_00ef0800(Player00ef0800 *player, u32 group, bool set);           /* derived name */
+void FUN_00ef0050(Player00ef0800 *player, int kind, u32 id, float value); /* derived name */
 
 #endif

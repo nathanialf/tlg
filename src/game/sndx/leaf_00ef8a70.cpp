@@ -2,12 +2,7 @@
 #include "tlg_sndx_cursor00ef8a70.h"
 #include "tlg_sndx_record05a8e170.h"
 
-/* derived names: a voice's sample data, reached through its bank */
-struct Bank00ef8a70 { /* derived name */
-    u8 unknown0[0x20];
-    u8 *data; /* +0x20 */
-};
-
+/* derived names: a voice (its sample data reached through its bank) */
 struct Voice00ef8a70 { /* derived name */
     u8 unknown0[0xa0];
     Bank00ef8a70 *bank; /* +0xa0 */

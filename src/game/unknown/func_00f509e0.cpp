@@ -18,6 +18,7 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_matrix010c25d0.h"
 
 /* derived names: FUN_00f509e0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -484,4 +485,82 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
     second.set(-jointSine * axis.x, -jointSine * axis.y, -jointSine * axis.z,
                sqrtf(0.0f > jointPlus ? 0.0f : jointPlus));
     return 1;
+}
+
+/* derived name: the rotation that looks from a point toward another, its up
+ * toward a third. `axes` names the rows: the forward row in its high four
+ * bits, the up row in its low four, the side taking the row left over (and
+ * the other sign when the two are not in cyclic order). The identity and 0
+ * when the points are too close or in one line. */
+// NONMATCHING: 640 bytes for 640, 120 of 135 instructions (round 1768F, 3 compiles): every operation is
+// the base's. What remains is one scheduling tie and the registers that follow it: the side's three
+// products with its scale (0xf525f1) come x, z, y in the base and z, y, x here (the scheduler's queue
+// order for three nodes ready together), so the base's z sits in xmm6 from 0xf52586 and the normalized
+// x and z end in xmm5 and xmm3 where ours end in xmm3 and xmm5. Lead: an asymmetry between the three
+// products in the base's block (a use of the x product that ours lacks, or the y and z products ready
+// before it); the cross products around them and the sign change after are already in the base's order.
+int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,
+                 float fromZ, float toX, float toY, float toZ) /* derived name */
+{
+    float forwardX = toX - fromX;
+    float forwardY = toY - fromY;
+    float forwardZ = toZ - fromZ;
+    const float forwardSquared = lengthSquared(forwardX, forwardY, forwardZ);
+    if (fabsf(forwardSquared) > 1e-10f) {
+        const float forwardScale = forwardSquared >= 1e-30f ? 1.0f / sqrtf(forwardSquared) : 0.0f;
+        forwardX *= forwardScale;
+        forwardY *= forwardScale;
+        forwardZ *= forwardScale;
+        float upX = upPoint->x - fromX;
+        float upY = upPoint->y - fromY;
+        float upZ = upPoint->z - fromZ;
+        const float upSquared = lengthSquared(upX, upY, upZ);
+        if (fabsf(upSquared) > 1e-10f) {
+            const float upScale = upSquared >= 1e-30f ? 1.0f / sqrtf(upSquared) : 0.0f;
+            upX *= upScale;
+            upY *= upScale;
+            upZ *= upScale;
+            float sideX = upY * forwardZ - upZ * forwardY;
+            float sideY = upZ * forwardX - upX * forwardZ;
+            float sideZ = upX * forwardY - upY * forwardX;
+            const float sideSquared = lengthSquared(sideX, sideY, sideZ);
+            if (fabsf(sideSquared) > 1e-10f) {
+                const int upRow = axes & 0xf;
+                const int forwardRow = axes >> 4;
+                const int sideRow = 3 - upRow - forwardRow;
+                const float sideScale = sideSquared >= 1e-30f ? 1.0f / sqrtf(sideSquared) : 0.0f;
+                sideX *= sideScale;
+                sideY *= sideScale;
+                sideZ *= sideScale;
+                upX = sideZ * forwardY - sideY * forwardZ;
+                upY = sideX * forwardZ - sideZ * forwardX;
+                upZ = sideY * forwardX - sideX * forwardY;
+                const int order = upRow - forwardRow;
+                if (order == 1 || order == -2) {
+                    sideX = -sideX;
+                    sideY = -sideY;
+                    sideZ = -sideZ;
+                }
+                lane(out->rows[forwardRow], 0) = forwardX;
+                lane(out->rows[forwardRow], 1) = forwardY;
+                lane(out->rows[forwardRow], 2) = forwardZ;
+                lane(out->rows[forwardRow], 3) = 0.0f;
+                lane(out->rows[upRow], 0) = upX;
+                lane(out->rows[upRow], 1) = upY;
+                lane(out->rows[upRow], 2) = upZ;
+                lane(out->rows[upRow], 3) = 0.0f;
+                lane(out->rows[sideRow], 0) = sideX;
+                lane(out->rows[sideRow], 1) = sideY;
+                lane(out->rows[sideRow], 2) = sideZ;
+                lane(out->rows[sideRow], 3) = 0.0f;
+                out->rows[3] = VECTOR_W.v;
+                return 1;
+            }
+        }
+    }
+    out->rows[0] = VECTOR_X.v;
+    out->rows[1] = VECTOR_Y.v;
+    out->rows[2] = VECTOR_Z.v;
+    out->rows[3] = VECTOR_W.v;
+    return 0;
 }

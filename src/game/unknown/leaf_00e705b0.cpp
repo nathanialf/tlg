@@ -49,11 +49,6 @@ int FUN_00e70530(lua_State *state); /* "FlushResourceCache" */
 
 /* FUN_00e705b0: the file script functions registered as globals (the state's
  * null test made once, before the first). derived name */
-// NONMATCHING: module only: 260/266 and 1128 bytes of 1128 in a mini with the units of the four
-// registered functions that have one (round 1766D): the three sites of the functions with no unit
-// yet (FUN_00e6f430, FUN_00e6fc90, FUN_00e70120) load the function's address before the stack's
-// `add qword [rbx+0x48], -0x20` where the base has it after, as the row FUN_00e72800 does in a
-// mini that leaves a registered function out: equal once the three have units
 void FUN_00e705b0(lua_State *s)
 {
     lua_register(s, "FileExists", FUN_00e6f330);

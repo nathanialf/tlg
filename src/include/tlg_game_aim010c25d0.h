@@ -13,6 +13,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_speed.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_matrix010c25d0.h"
 
 /* derived names: a bone's position and rotation (FUN_010c1ce0 copies the
  * first, FUN_010c25d0 the second, FUN_010c2a50 the third, each with two
@@ -27,15 +28,6 @@ struct Bone010c25d0 { /* derived name */
 
 struct Pose010c25d0 { /* derived name */
     Bone010c25d0 bones[3];
-};
-
-/* derived name: four rows, as FUN_00f52470 writes them and FUN_013cee80
- * reads its diagonal (+0x0, +0x14, +0x28) */
-struct Matrix010c25d0 { /* derived name */
-    Vec4 rows[4];
-
-    /* derived name: the matrix's rotation as a quaternion, w not negative */
-    void getRotation(Float4A &rotation) const;
 };
 
 /* derived names: one bone's limits, three of them from +0xd8 of the
@@ -64,12 +56,6 @@ struct Aim010c25d0 {  /* derived name */
     float angle;      /* +0x50: degrees about the bone's x axis */
 };
 
-/* derived name: a rotation looking from a point toward another, its up
- * toward a third, as four rows; 0 when the points are too close */
-int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,
-                 float fromZ, float toX, float toY, float toZ); /* derived name */
-/* derived name: a rotation's quaternion from its matrix */
-void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix); /* derived name */
 /* derived name: a rotation turned about one axis by an angle given as its
  * sine and cosine */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
@@ -87,14 +73,6 @@ struct Turn00fbd0c0 { /* derived name */
 };
 
 void FUN_00fbd0c0(Float4A *rotation, int axis, Turn00fbd0c0 *turn); /* derived name */
-
-inline void Matrix010c25d0::getRotation(Float4A &rotation) const
-{
-    Float4A q;
-    FUN_013cee80(&q, this);
-    makeWPositive(q);
-    rotation = q;
-}
 
 inline Float4A Bone010c25d0::pointAt(float x, float y, float z)
 {

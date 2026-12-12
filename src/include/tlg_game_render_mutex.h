@@ -84,7 +84,7 @@ class ConditionVariable /* derived name, from the header's file name */
         Destory();
     }
 
-    void Create(const char *name)
+    inline void Create(const char *name)
     {
         pthread_condattr_t attr;
         int ret = scePthreadCondattrInit(&attr);

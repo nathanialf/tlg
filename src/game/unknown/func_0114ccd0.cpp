@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_object01439e30.h"
+#include "tlg_game_object016c16c0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 
@@ -18,3 +19,57 @@ Name D_5ad40c4(D_15cb5e6, false);
 /* FUN_01439d50: sets the count of an array of them (tlg_game_array.h's
  * resize). Called from 3 sites in 2 functions (FUN_01142c80, FUN_014397e0). */
 template void Array05943280<Element01439d50>::resize(unsigned);
+
+/* FUN_014397e0: five keys, the frame at +0x60 made anew, the five values
+ * cleared, two elements, four floats at +0x110, then slot 6 (Object016d6468's
+ * constructor's form, tlg_game_object0143e060.h) */
+// NONMATCHING: 1378 bytes for 1379, 126/293, in a mini with leaf_00c1b7f0.cpp, leaf_0139e0d0.cpp, leaf_013e71b0.cpp
+// and func_011af640.cpp (a second caller of the frame sets' resize FUN_013e71b0; without one the link inlines it:
+// 1685 bytes): the base forms both addresses of frame60's vectors before the frames' loop (0x1439a00: `lea rax,
+// [rbx+0x70]; lea r13, [rbx+0x60]`, the second kept at [rbp-0x48]) and stores through them at 0x1439c05, this
+// build only +0x70's. The assignment below goes through a cast between two models: not a row in this form.
+Object016d5eb8::Object016d5eb8()
+    : Object016d5e90(5), unknown9c(0), unknowna0(0), unknowna4(0), unknowna8(0), unknownac(0),
+      unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108(0)
+{
+    reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
+    arrayf0.resize(5);
+    for (int i = 0; i < 5; ++i)
+        arrayf0[i] = 0;
+    unknowne8 = 1;
+    unknowne0 = 2;
+    elementsc8.resize(2);
+    unknown110 = Float4(0.98f, 0.992f, 0.25f, 0.35f);
+    slot6();
+}
+
+/* derived name: the name the object is made under (22 characters) */
+extern const char D_15c7e88[23];
+
+/* FUN_01142c80: the complete constructor (called by the creator
+ * FUN_01142b20): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, the member at +0x240 and the two tracks
+ * (FUN_014397e0 each, then the track's own fields); then the name set and
+ * the pointers after it cleared (Object016c31a0's form, func_012a9c00.cpp) */
+// NONMATCHING: 1698 bytes for 2631 in the same mini: the two tracks' constructor (Track016d5eb8's, in line twice
+// in the base) stays two calls: its cost with the frames' resize(3) in it is over the inliner's threshold. With
+// the constructor forced in line by a throwaway form (two instantiations of the track, one call each: the last
+// call's bonus; the destructor's row refutes that form: it destroys an array) the function is 395/400, 2631 bytes,
+// every register the base's; left there: the first track's two floats at +0x880 are one 8-byte store before the
+// second FUN_014397e0 call where the base has two (0x1143455). Lead: the inliner's deferral (Inliner.cpp,
+// shouldInline: resize(3) kept a call in the track's constructor until that constructor is in the holder).
+Object016c16c0::Object016c16c0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1c0(), unknown1cc(45.0f), unknown1d0(90.0f),
+      unknown1d4(1.15f), unknown1d8(1.35f), unknown1dc(0.4f), unknown1e0(0.5f), unknown1e4(0.25f),
+      unknown1e8(10.0f), unknown1ec(20.0f)
+{
+    unknown1f4 = false;
+    unknown1f8 = -1;
+    unknown1fc = -1;
+    active200 = 0;
+    unknown204 = 0;
+    name1f0 = Name(D_15c7e88, false);
+    registry = 0;
+    unknown220 = 0;
+    unknown228 = 0;
+}
