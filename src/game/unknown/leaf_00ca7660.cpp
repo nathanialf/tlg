@@ -70,8 +70,8 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
                   Command05938c40 *command); /* derived name; not traced */
 
 /* derived name: empty, and the command "modifier" registered */
-// NONMATCHING: 3/73 single-unit, 21/73 in a mini with leaf_0139e0d0.cpp (currentHeapIndex), 357 bytes
-// for 395: the table's bucket count and entry size merged into one 8-byte store (the base: two dwords),
+// NONMATCHING: 3/73 single-unit, 22/73 in a mini with leaf_0139e0d0.cpp (currentHeapIndex), 360 bytes
+// for 395 (round 1786B, the arrays' locks stores of their own; 21/73, 357 bytes before): the table's bucket count and entry size merged into one 8-byte store (the base: two dwords),
 // the first list's tail and the second list's head one memset (the base: three dwords, then the head
 // and the block as one 32-byte store, the count and capacity as a qword); the game's pointer read once
 // into rbx for both calls as in the base (0xca7610; single-unit now 296 bytes)

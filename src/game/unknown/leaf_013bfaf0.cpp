@@ -4,7 +4,7 @@
 /* derived names: the walk of a table (kind 5 of a value; FUN_00dd1d60, FUN_00dd0f90, FUN_00dd1380 and eight more call it by address): slot 45, then, when
  * the pointer is set and the object is walked for the first time, slots
  * 84, 6 (its mark, 0xdd0f90) and 123 */
-void Object013c8500::visit(const Table00dd0f90 *table)
+void Object013c8500::visit(const HksTable *table)
 {
     beforeTable00dd0f90(table);
     if (table && firstVisit(table)) {

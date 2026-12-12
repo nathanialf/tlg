@@ -1,11 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
 #include "tlg_game_array.h"
+#include "tlg_game_machine005888f0.h"
 #include "tlg_game_name.h"
 
 /* derived names: a node of the kind FUN_00599be0 is given: its flags at
  * +0x28 (bit 0 keeps the state from the owner), the mode and the children
- * FUN_00c0f8b0 runs, and the Name at +0x48 added to the holder's names when
+ * FUN_00c0f8b0 runs, and the Name at +0x48 added to the machine's names when
  * they answer */
 struct NameNode599be0 { /* derived name */
     u8 unknown0[0x28];
@@ -18,25 +19,18 @@ struct NameNode599be0 { /* derived name */
     Name name; /* +0x48 */
 };
 
-/* derived names: the object the owner holds at +0x1b0, as far as this
- * handler reads it: an array of Names at +0x480, each kept once */
-struct Holder599be0 { /* derived name */
-    u8 unknown0[0x480];
-    Array05943280<Name> names; /* +0x480 */
-};
-
 /* derived names: a handler whose address FUN_00525530 takes: the node made
  * the current one and its state byte read (no check for a node not in the
  * list); a state of 0 becomes 1, and in either state, unless bit 0 of the
  * node's flags is set, FUN_00c0f8b0 is run with the node's values, the
- * node's Name (when it has one) added once to the holder's names when they
+ * node's Name (when it has one) added once to the machine's names when they
  * answer, and the state left at +0xd8. Returns 0. The Name is looked
  * for first and then appended (contains, push): the count is read once for
  * both (`mov r13d, [r15+0x488]; test r13, r13`, `lea eax, [r13+1]`), where
  * addUnique's own loop reads it again after the search. Handler unknown. */
 int FUN_00599be0(FrameOwner583950 *self, NameNode599be0 *node) /* derived name */
 {
-    Holder599be0 *holder = static_cast<Holder599be0 *>(self->unknown1b0);
+    Machine005888f0 *machine = self->unknown1b0;
     u8 *state = self->selectState(node);
     switch (*state) {
     case 0:
@@ -44,8 +38,8 @@ int FUN_00599be0(FrameOwner583950 *self, NameNode599be0 *node) /* derived name *
     case 1:
         if (!(node->flags & 1)) {
             if (self->runChildren(node->mode, node->children, node->count) && node->name.index) {
-                if (!holder->names.contains(node->name))
-                    holder->names.push(node->name);
+                if (!machine->names.contains(node->name))
+                    machine->names.push(node->name);
             }
             self->unknownd8 = *state;
         }

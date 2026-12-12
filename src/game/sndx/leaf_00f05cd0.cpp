@@ -14,10 +14,11 @@ static inline float smaller(float a, float b) /* derived name */
  * it stands between (each at most 4): FUN_00f0cdd0's body with no gain and
  * no scales (called twice by FUN_00ece910, the second time with the layout
  * at +0x4f4 of a global object) */
-// NONMATCHING: 71/90, 344 bytes for 340 (1 compile): FUN_00f0cdd0's residual exactly (its draft
-// in leaf_00f0cca0.cpp): the first speaker's sine. The base adds its two products as written and
-// multiplies the sum by the level second (`vaddss xmm0, xmm0, xmm2`, `vmulss xmm0, xmm0, xmm2`);
-// the build swaps both and keeps the table in rbp. The second speaker's sine is equal.
+// NONMATCHING: 73/90, 344 bytes for 340, in the mini with sndx_sine.cpp (round 1792C): both
+// sines' products are in the base's order now (FUN_00f0cdd0's change); the table's address only:
+// the base converts the second product's part (`vcvtsi2ss xmm2, xmm0, ebx`, 0xf05d80) before
+// the `lea` and reuses rbx for the table, the build converts it after the first product and
+// keeps the table in rbp (pre-RA schedule order). 0 compiles of its own.
 void FUN_00f05cd0(Speakers00f0cdd0 *layout, u32 angle, float *levels) /* derived name */
 {
     const s32 at = angle & 0x1fff;

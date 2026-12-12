@@ -2,6 +2,7 @@
 #include "tlg_game_files00e70120.h"
 #include "tlg_hks_gameapi.h"
 #include "tlg_hks_string.h"
+#include "tlg_game_array01343a80.h"
 
 static inline const char *patternIn(String01331840 *path, const char *directory)
 {
@@ -12,11 +13,11 @@ static inline const char *patternIn(String01331840 *path, const char *directory)
 /* FUN_00e70120: the script's "EnumerateDataFiles" (the name FUN_00e705b0
  * registers it under): a new table of the names of the files in the data
  * directory, stored from the index 1. derived name */
-// NONMATCHING: 197/240 in a mini with leaf_0139e0d0.cpp, the base's 1039 bytes. Two
-// residuals: (1) the game object's reload after the array's construction: the base has it
-// after the two stores of the array's tail and the path's and the format's addresses
-// (0xe701b8), this build before them; (2) registers only: the base holds the entries' count
-// in ecx and the stack's top in rax through the loop's two copies and the destructor's loop,
+// NONMATCHING: 203/240 in a mini with leaf_0139e0d0.cpp, the base's 1039 bytes and its order (round
+// 1786B: the array's lock a store of its own puts the game object's reload after the two stores of
+// the array's tail, as at 0xe701b8; 197/240 before; the mini's TLS reads are general-dynamic). One
+// residual, registers only: the base holds the entries' count in ecx and the stack's top in rax
+// through the loop's two copies and the destructor's loop,
 // this build the count in eax and the top in rcx. Excluded by bytes: `index++` in the call
 // (the next index made before the call), the path declared after the array (the same code).
 int FUN_00e70120(lua_State *state) /* derived name */

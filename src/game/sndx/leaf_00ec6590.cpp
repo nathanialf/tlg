@@ -1,24 +1,10 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
+#include "tlg_sndx_runtime.h"
 #include "tlg_sndx_trace.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
-
-/* derived names: a voice of the runtime, as far as the events read it: its
- * index in the voice rack and its flags (leaf_00ec8cf0.cpp) */
-struct SndxVoice00f0b5d0 {   /* derived name */
-    SndxPart00f0b5d0 *owner; /* +0x0 */
-    u16 index;               /* +0x8 */
-    u8 unknowna[0x12];
-    u32 flags; /* +0x1c: 2 playing, 0x20 paused, 0x80 released */
-};
-
-struct Runtime00ec6590 { /* derived name */
-    u8 unknown0[0x78];
-    Ngs2Handle00ecc780 *voiceRack; /* +0x78 */
-};
-
-extern Runtime00ec6590 *D_5a8dfa0; /* derived name */
 
 /* derived names: the NGS2 parameter of id 0x10000009 */
 struct Ngs2PeakParam00ec6590 { /* derived name */

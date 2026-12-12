@@ -98,8 +98,7 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
                     HksStructSlot *slot = result.records.start->slot;
                     e->info = code(self, SCRIPT_ABC(0x54, 0, e->info, slot->index));
                 } else {
-                    e->info = code(self, (0x55u << 25) | (((u32)e->info << 17) & 0x1fe0000) |
-                                             ((result.records.size() / 3 << 8) & 0x1ff00));
+                    e->info = codeABC(self, 0x55, 0, e->info, result.records.size() / 3);
                     for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
                         u32 last = result.records.start[i + 2].slot->index;
                         HksStructSlot *first = result.records.start[i].slot;

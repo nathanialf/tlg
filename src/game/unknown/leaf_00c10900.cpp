@@ -2,11 +2,8 @@
 #include "tlg_device_thunk.h"
 #include "tlg_types.h"
 
-struct Object00c08c00;   /* derived name: leaf_00e03630.cpp */
-struct Argument00c08c00; /* derived name: leaf_00e03630.cpp */
-
-int FUN_00e03630(Object00c08c00 *object, Argument00c08c00 *argument); /* derived name */
-int FUN_00c09610(void *vm, const CallArguments583950 *arguments);     /* derived name */
+int FUN_00e03630(void *vm, const CallArguments583950 *arguments); /* derived name */
+int FUN_00c09610(void *vm, const CallArguments583950 *arguments); /* derived name */
 
 /* derived names: the three bases of what is blended to (at +0x0, +0x28 and
  * +0x40) and the two of what it is blended from (+0x0 and +0x28, an int at
@@ -28,21 +25,6 @@ struct Target00c10900 : Part00c10900, View00c10900, Shape00c10900 { /* derived n
 
 struct Source00c10900 : Part00c10900, View00c10900 { /* derived name */
     int id;                                          /* +0x40 */
-};
-
-/* derived names: what FUN_00e03630 is queued with (the call's arguments
- * from +0x10): the weight, the target's and the source's parts, the count
- * and the node */
-struct Blend00c10900 {        /* derived name */
-    float weight;             /* +0x0 */
-    void *unknown8;           /* +0x8 */
-    Shape00c10900 *shape;     /* +0x10 */
-    View00c10900 *view;       /* +0x18 */
-    int sourceId;             /* +0x20 */
-    View00c10900 *sourceView; /* +0x28 */
-    int count;                /* +0x30 */
-    int unknown34;            /* +0x34 */
-    void *node;               /* +0x38 */
 };
 
 /* the value held between the bounds: the low bound below it, else the lesser
@@ -99,7 +81,7 @@ void FUN_00c10900(CallFrame583950 *frame, void *node, int depth, float duration,
         return;
     frame->depth = depth;
     if (duration > 0.0f) {
-        Blend00c10900 blend;
+        Blend583950 blend;
         blend.weight = blendWeight(share * duration, duration, mode);
         blend.unknown8 = 0;
         blend.shape = target;
@@ -109,14 +91,7 @@ void FUN_00c10900(CallFrame583950 *frame, void *node, int depth, float duration,
         blend.count = count;
         blend.unknown34 = 0;
         blend.node = node;
-        const unsigned size = frame->queue->size;
-        const unsigned next = size + 1;
-        if (next >= frame->queue->capacity)
-            return;
-        frame->queue->calls[size].function = reinterpret_cast<CallFunction583950>(FUN_00e03630);
-        *reinterpret_cast<Blend00c10900 *>(&frame->queue->calls[size].arguments) = blend;
-        frame->queue->size = next;
-        ++frame->depth;
+        frame->pushDeeper(FUN_00e03630, blend);
     } else {
         frame->pushDeeper(FUN_00c09610);
     }

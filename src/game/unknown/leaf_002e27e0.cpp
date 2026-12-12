@@ -23,10 +23,10 @@ Object016b9108 *FUN_002e27e0(void *, const Name &name)
     return new (memory) Object016a8228(name);
 }
 
-/* NONMATCHING FUN_002e2940: the base stores the int at +0x7c alone (`mov dword [rbx+0x7c], 0`) and clears +0x80 to +0x98 with one 16-byte and one 8-byte store; the build merges +0x7c to +0x98 into one 28-byte clear (two overlapping 16-byte stores). */
 /* FUN_002e2940: the fields set in order, the arrays at +0x68 and +0x88 then
  * emptied to a capacity of 16, out of line (FUN_002e6bd0, the arrays'
- * reset(): a call, then the second as a tail call) */
+ * reset(): a call, then the second as a tail call); each array's lock a
+ * store of its own (0x2e299a: `mov dword [rbx+0x7c], 0`, 0x2e29e9, 0x2e2a6f) */
 Object016a8228::Object016a8228(const Name &name)
     : Object016b9108(name), unknown24(0), unknown80(0), unknown418(0), unknown438(0)
 {

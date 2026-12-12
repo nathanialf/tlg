@@ -74,13 +74,6 @@ unsigned long FUN_00ed3e50(char *buffer, unsigned long at, unsigned long size, i
 /* derived name: `value` written in hexadecimal at `out` and terminated:
  * signed (flag 8) with '-' or, with flag 4, '+'; upper-case letters with
  * flag 0x10; "0" for zero */
-// NONMATCHING: 99/104, 421 bytes for 422: registers in the digit loop only.
-// The base defines letter + nibble before '0' + nibble and commutes the cmov
-// (`cmp eax, 0xa; cmovae ebx, ecx`), and the pointer's increment is the
-// three-address `lea r9, [r9+1]`; the build has `cmp eax, 9; cmova` (written
-// `nibble < 10 ? ...` it is `cmovb` with the operands the other way) and
-// `inc r9`. Everything else, the sixteen unrolled nibble tests included, is
-// the base's.
 void FUN_00ed4090(char *out, int flags, long value) /* derived name */
 {
     char *p = out;
@@ -99,7 +92,10 @@ void FUN_00ed4090(char *out, int flags, long value) /* derived name */
     const char letter = (flags & 0x10) ? 'A' : 'a';
     for (; digit >= 0; --digit) {
         const int nibble = (bits >> (digit * 4)) & 0xf;
-        *p++ = nibble >= 10 ? letter + nibble - 10 : '0' + nibble;
+        if (nibble < 10)
+            *p++ = '0' + nibble;
+        else
+            *p++ = letter + nibble - 10;
     }
     if (p == out)
         *p++ = '0';

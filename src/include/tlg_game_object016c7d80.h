@@ -9,6 +9,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_multibase.h"
 #include "tlg_game_object016cc6c0.h"
 

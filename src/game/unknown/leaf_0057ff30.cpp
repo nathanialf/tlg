@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
+#include "tlg_game_machine005888f0.h"
 
 /* derived names: the event at the head of the list FUN_0057ff30 reads:
  * its kind at +0x28 and a float at +0x2c */
@@ -9,16 +10,11 @@ struct Event0057ff30 { /* derived name */
     float unknown2c; /* +0x2c */
 };
 
-/* derived names: the object the owner's +0x1b0 holds at +0x380: a list of
- * events at +0xa8 */
+/* derived names: the list the owner's +0x1b0 holds at +0x380
+ * (tlg_game_machine005888f0.h): events at +0xa8 */
 struct Events0057ff30 { /* derived name */
     u8 unknown0[0xa8];
     Array05943280<Event0057ff30 *> events; /* +0xa8 */
-};
-
-struct Holder0057ff30 { /* derived name */
-    u8 unknown0[0x380];
-    Events0057ff30 *events; /* +0x380 */
 };
 
 /* derived names: the node FUN_0057ff30 is given: the node it walks at
@@ -67,7 +63,7 @@ int FUN_0057ff30(FrameOwner583950 *self, Node0057ff30 *node) /* derived name */
         *state = self->unknownd8;
         break;
     }
-    Events0057ff30 *events = static_cast<Holder0057ff30 *>(self->unknown1b0)->events;
+    Events0057ff30 *events = self->unknown1b0->events;
     Event0057ff30 *event;
     if (events && events->events.size() && (event = events->events[0])) {
         const bool started = event->kind == 0x23;

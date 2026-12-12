@@ -25,7 +25,6 @@ int FUN_00db1f70(Object016bb0c0 *self, Expression016bb0c0 *e, int condition) /* 
         FUN_00db1580(self, e, self->functions.top->freeRegister - 1);
     }
     freeExpression(self, e);
-    code(self, (0x3du << 25) | 0xff | (((u32)e->info << 17) & 0x1fe0000) |
-                   (((u32)condition << 8) & 0x1ff00));
+    codeABC(self, 0x3d, 0xff, e->info, condition);
     return codeJump(self);
 }

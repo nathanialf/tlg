@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016CF260_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_object016cc6c0.h"
 #include "tlg_game_particleswing.h"
 #include "tlg_simd.h"

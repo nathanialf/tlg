@@ -21,7 +21,7 @@ JsDeviceContext::~JsDeviceContext()
             __builtin_offsetof(JsDeviceContext, m_shaderResources[1]) == 0x980 &&
             __builtin_offsetof(JsDeviceContext, m_shaderResources[JS_SHADER_STAGE_CS]) == 0x1980 &&
             __builtin_offsetof(JsDeviceContext, m_samplers[JS_SHADER_STAGE_CS]) == 0x2000 &&
-            __builtin_offsetof(JsDeviceContext, m_dirtySamplers) == 0x2094 &&
+            __builtin_offsetof(JsDeviceContext, m_dirtySamplers[JS_SHADER_STAGE_CS]) == 0x2094 &&
             __builtin_offsetof(JsDeviceContext, m_unorderedAccessViews) == 0x2098 &&
             __builtin_offsetof(JsDeviceContext, m_initialCounts) == 0x20d8,
         "JsDeviceContext: the bindings");

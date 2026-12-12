@@ -25,8 +25,6 @@ static const u64 kSubmixerSize = 0x548; /* derived name */
  * configuration (none by default, then 1; at most 1024) and their block
  * from the arena; the block, the size of one and the count are given back
  * through the pointers that are not null; returns 0 */
-// NONMATCHING: the prologue's order: the base copies the fifth argument first and forms the
-// setting's name in r8 before the other copies (`mov r14, r8; lea r8, [name]`), the build last
 int FUN_00ee6220(Arena00ee6220 *arena, void *config, void **submixers, u64 *submixerSize,
                  u32 *submixerCount) /* derived name */
 {

@@ -54,9 +54,6 @@ void Object013c8500::visit00dd18c0(const ValueArray00dd18c0 *array)
  * value; then the environment when the layout's flag at +0xc says so, and
  * slot 1's value when the flag at +0x8 does (a pointer with bit 0 set goes
  * to FUN_013bf9a0 without it, else to FUN_013bfaf0) */
-// NONMATCHING: the slot's name is read through its address formed apart (`lea rax, [r13+rcx*8+0x20]`, then `mov
-// rax, [rax]` after the arguments are set) where the base folds it into the load (`mov rax, [r13+rcx*8+0x20]`)
-// ahead of them, and the kind's byte index is formed in other registers (rsi and rdx swapped)
 void Object013c8500::visit00dd11d0(const Record00dd11d0 *record)
 {
     const HksStructurePrototype *layout = record->layout;
@@ -64,13 +61,13 @@ void Object013c8500::visit00dd11d0(const Record00dd11d0 *record)
         const HksStructSlot &slot = layout->slot(i);
         if (slot.internal == 0) {
             const u64 index = slot.index;
-            void *const pointer = record->value(index);
             const int type = record->kind(index);
+            void *const pointer = record->value(index);
             HksObject value;
             value.type = type;
             value.value.pointer = pointer;
             if (type != 0) {
-                HksString *const name = slot.name;
+                HksString *const name = layout->slotName(i);
                 HksObject key;
                 key.value.pointer = name;
                 key.type = 4;
@@ -245,13 +242,13 @@ void Object013c8500::visit00dd1fc0(const Element00dd1f20 *element)
 }
 
 /* derived names: slot 6: each set value of the table's array with its key
- * (the number of its place from 1), each node with a set key (its value,
- * then its key), each as a copy through its four slots; then the pointer at
- * +0x10, when set, with its low bit cleared to FUN_013bf9a0 if that bit is
+ * (the number of its place from 1), each node with a set value (its key,
+ * then its value), each as a copy through its four slots; then the
+ * metatable, when set, with its low bit cleared to FUN_013bf9a0 if that bit is
  * set, else to FUN_013bfaf0 */
-void Object013c8500::visit00dd0f90(const Table00dd0f90 *table)
+void Object013c8500::visit00dd0f90(const HksTable *table)
 {
-    for (u32 i = 0; i < table->arrayCount; ++i) {
+    for (u32 i = 0; i < table->arraySize; ++i) {
         const HksObject *slot = &table->array[i];
         if (slot->type & 0xf) {
             HksObject key;
@@ -267,23 +264,23 @@ void Object013c8500::visit00dd0f90(const Table00dd0f90 *table)
         }
     }
     for (u32 i = 0; i < table->mask + 1; ++i) {
-        const Node00dd0f90 *node = &table->nodes[i];
-        if (node->key.type & 0xf) {
-            const int valueType = node->value.type;
-            void *const valuePointer = node->value.value.pointer;
-            HksObject value;
-            value.type = valueType;
-            value.value.pointer = valuePointer;
+        const HksNode *node = &table->nodes[i];
+        if (node->value.type & 0xf) {
             const int keyType = node->key.type;
             void *const keyPointer = node->key.value.pointer;
             HksObject key;
             key.type = keyType;
             key.value.pointer = keyPointer;
-            visit(&value);
+            const int valueType = node->value.type;
+            void *const valuePointer = node->value.value.pointer;
+            HksObject value;
+            value.type = valueType;
+            value.value.pointer = valuePointer;
             visit(&key);
+            visit(&value);
         }
     }
-    if (u64 pointer = table->unknown10) {
+    if (const u64 pointer = reinterpret_cast<u64>(table->metatable)) {
         if (pointer & 1)
             FUN_013bf9a0(this, reinterpret_cast<void *>(pointer & ~u64(1)));
         else

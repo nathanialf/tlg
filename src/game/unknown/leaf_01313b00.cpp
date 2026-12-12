@@ -11,17 +11,6 @@
 #define JS_DEVICE_CONTEXT_CPP /* derived name */                                                   \
     "D:\\trico\\engine\\anzu\\engine_src\\render\\ps4\\JsDeviceContext.cpp"
 
-/* derived name: the lowest set bit of a 128-bit mask (the low word's when it
- * has one, else 64 and the high word's) */
-static inline u32 lowestBit128(unsigned __int128 mask)
-{
-    const u64 high = static_cast<u64>(mask >> 64);
-    const u64 low = static_cast<u64>(mask);
-    const u32 highBit = static_cast<u32>(__tzcnt_u64(high));
-    const u32 lowBit = static_cast<u32>(__tzcnt_u64(low));
-    return low != 0 ? lowBit : highBit + 64;
-}
-
 /* PrepareDispatch, named by its check (JsDeviceContext.cpp:3052): with the
  * current compute shader, the resource of each bound unordered access view
  * and shader resource view in the shader's slots made ready, lowest slot
@@ -33,8 +22,10 @@ static inline u32 lowestBit128(unsigned __int128 mask)
 // 1126S). The two counts are now in the base's order (high word's tzcnt first, both before the +64, the test
 // apart: `tzcnt; tzcnt; add; test; cmov`; with the +64 on the high count before the low count's tzcnt the compare
 // folded into tzcnt's carry, `cmovb`). Left: the select's tie, `cmovne` into the high word's register (ebx) where
-// the base keeps the low word's count in ebx and moves the high one in on zero (`cmove ebx, eax`); `low != 0 ?
-// lowBit : highBit + 64` gives the same object as the `== 0` form. The two members' addresses are in r15/r12 for
+// the base keeps the low word's count in ebx and moves the high one in on zero (`cmove ebx, eax`); the counts
+// are lowestBit128's (tlg_game_jsdevicecontext.h since round 1784S: its `if (low == 0)` form gives the base's
+// `cmove` in FUN_0131cdb0's loops, here still `cmovne`; `low != 0 ? lowBit : highBit + 64` gave the same
+// object as the `== 0` form). The two members' addresses are in r15/r12 for
 // the base's r12/r15. The probe's TLS read of the report's handler is a call where the base reads fs:0.
 void JsDeviceContext::PrepareDispatch()
 {
@@ -42,14 +33,14 @@ void JsDeviceContext::PrepareDispatch()
     ANZU_ASSERT(JS_DEVICE_CONTEXT_CPP, 3052, m_pCurrentComputeShader !=nullptr);
     // clang-format on
 
-    for (u32 slots = m_pCurrentComputeShader->uavSlots; slots != 0;) {
+    for (u32 slots = m_pCurrentComputeShader->usage.uavSlots; slots != 0;) {
         const u32 slot = __builtin_ctz(slots);
         if (JsUnorderedAccessView *view = m_unorderedAccessViews[slot])
             FUN_01496c10(view->resource);
         slots -= 1u << slot;
     }
 
-    for (unsigned __int128 slots = m_pCurrentComputeShader->resourceSlots; slots != 0;) {
+    for (unsigned __int128 slots = m_pCurrentComputeShader->usage.resourceSlots; slots != 0;) {
         const u32 slot = lowestBit128(slots);
         if (JsShaderResourceView *view = m_shaderResources[JS_SHADER_STAGE_CS][slot])
             FUN_01496c10(view->resource);

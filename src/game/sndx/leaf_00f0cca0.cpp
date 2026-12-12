@@ -38,18 +38,11 @@ void FUN_00f0cca0(Speakers00f0cdd0 *layout, u32 angle, s32 spread, float *levels
 /* derived name: a sound at `angle` added to the levels of the two speakers
  * it stands between (each at most 4), their scales multiplied into
  * `scales` when it is given */
-// NONMATCHING: 100/106, the same size: the first speaker's sine only. The base adds its two
-// products as written (`vaddss xmm1, xmm1, xmm3`) and multiplies it by the level second
-// (`vmulss xmm1, xmm1, xmm3`); the build swaps both (Reassociate's rank order: the chain from the
-// division is seven deep and outranks the table's loads). The second speaker's sine is equal.
-// Round 1711E (3 compiles), the unit's IR read: the first sine is `T * (part * 1/256)`, `p2 + p1`,
-// `level * sum` (rewritten by Reassociate, the table's loads ranked above the part); the second is
-// as written, `(part * 1/256) * T`, `p1 + p2`, `sum * level`, and the base has the as-written form
-// in both. Excluded by bytes: the level read before the sine (`(a->level * kLevelStep) *
-// quarterSine(...)`: the level's load moves above the table's, 38/107; the base loads it after,
-// 0xf0cea1); quarterSine's clamp as a conditional expression (the same IR). Open: what ranks the
-// first sine's part below its table loads here and not in the base (`0x4000 - along` is the
-// two calls' only difference).
+// NONMATCHING: 102/106, the same size, in the mini with sndx_sine.cpp (single-unit quarterSine
+// stays a call): the limit's load only. Allocation gives it xmm3 after `vmulss xmm2, xmm2, xmm3`
+// as the base (0xf0cf06); the build's post-RA pass renames it xmm4 and loads it before that
+// multiply. Round 1792C: both sines equal with quarterSine out of line at the compile (the
+// caller's Reassociate no longer ranks its products below the division's chain), 1 compile.
 void FUN_00f0cdd0(Speakers00f0cdd0 *layout, u32 angle, float *levels, float *scales,
                   float gain) /* derived name */
 {

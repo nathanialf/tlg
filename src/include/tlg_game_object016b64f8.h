@@ -25,7 +25,6 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
   public:
     virtual ~Object016b64f8();
 
-    u8 unknown174[0xc];
     int unknown180; /* +0x180 */
     int unknown184; /* +0x184 */
     u8 unknown188[0x4];

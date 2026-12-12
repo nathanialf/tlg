@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_math.h"
 
 /* derived names: an edge of the walker's list at +0x2b0, 0x90 bytes (the
@@ -71,7 +72,8 @@ struct Walker00759270 { /* derived name */
 /* derived names: FUN_00758e20 with the same arguments, then the edge at
  * `index` walked from twice, once up and once down (the way from the edge's
  * own rise), each answer stored in the target */
-// NONMATCHING: 746 bytes for 858 in a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp (round
+// NONMATCHING: 53/197, 846 bytes for 858 since round 1786B made the array's lock a store of its
+// own (log b1786/759270_m1.txt; the paragraph below is from before, to be re-read). Before: 746 bytes for 858 in a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp (round
 // 1417C, 1 compile): the request's capacity is known zero from its constructor here, so reset()'s
 // `cmp dword [rbp-0x4c], 0x40` and the reallocation's branch fold to one allocation (already at
 // the unit stage, over the memset of data, count and capacity); the base keeps the compare, the

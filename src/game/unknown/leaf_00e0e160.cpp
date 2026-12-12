@@ -47,14 +47,9 @@ Object016bd6d8::~Object016bd6d8()
  * runs (1) and the child's state is put back to 0. FUN_00c1b410 runs, then,
  * with a child, the child runs: a child that ended (2 or 3) is put back to 0
  * and runs again, one at 1 or 0 gives the node its state and stops the
- * rounds, any other state runs it again. FUN_00c1b520 ends the run. */
-// NONMATCHING: 110/132 single-unit, 436 bytes for 428 (round 1460S; was 46/131 at 429 as an if chain):
-// the switch with case 0 written first gives the base's tests (2 and 3 as one range, then 1, then 0:
-// the range's weight sorts it first and case 0, the next block, is swapped behind 1) and the base's
-// registers through the loop. Left: the base's 1 and 0 arms store and join ONE tail call with the
-// loop's end (case 1 falling into it, case 0 a `jmp`); here each arm ends in its own call and the
-// branch folder leaves case 1's tail duplicated (8 bytes). A `continue`/`break` switch (one call after
-// the loop) merges the two stores into one of the switch's value instead (402 bytes, 91/129).
+ * rounds, any other state runs it again. FUN_00c1b520 ends the run, one
+ * call for every way out (the base's 0xe0e4af: the stopping states store and
+ * leave the loop to it). */
 void Object016bd6d8::slot5(Holder00c19e60 *holder)
 {
     Cache0138e140 *cache = holder->cache;
@@ -79,12 +74,10 @@ void Object016bd6d8::slot5(Holder00c19e60 *holder)
             switch (cache->find(held30.get()->name.index)->state) {
             case 0:
                 state->state = 0;
-                FUN_00c1b520(holder, this, state);
-                return;
+                goto finished;
             case 1:
                 state->state = 1;
-                FUN_00c1b520(holder, this, state);
-                return;
+                goto finished;
             case 2:
             case 3:
                 if (Item0138e140 *child = cache->find(held30.get()->name.index))
@@ -93,5 +86,6 @@ void Object016bd6d8::slot5(Holder00c19e60 *holder)
             }
         }
     }
+finished:
     FUN_00c1b520(holder, this, state);
 }

@@ -17,7 +17,7 @@ extern const char D_15ad93c[21];
 void FUN_00b4b9b0(Object016b64f8 *self, const Motion00b4b9b0 *motion) /* derived name */
 {
     for (unsigned i = 0; i < self->arrayA0.size(); ++i) {
-        ElementA0016ba7f8 *element = self->arrayA0.at(i).get();
+        Counted00d5d040 *element = self->arrayA0.at(i).get();
         static const Name D_5833c38(D_15ad8ff, false);
         if (element->name == D_5833c38) {
             if (motion->velocity < self->arrayA0.at(i).get()->value) {
@@ -33,7 +33,7 @@ void FUN_00b4b9b0(Object016b64f8 *self, const Motion00b4b9b0 *motion) /* derived
         }
     }
     for (unsigned i = 0; i < self->arrayA0.size(); ++i) {
-        ElementA0016ba7f8 *element = self->arrayA0.at(i).get();
+        Counted00d5d040 *element = self->arrayA0.at(i).get();
         static const Name D_5833c48(D_15ad913, false);
         if (element->name == D_5833c48) {
             if (motion->angularVelocity < self->arrayA0.at(i).get()->value) {
@@ -49,7 +49,7 @@ void FUN_00b4b9b0(Object016b64f8 *self, const Motion00b4b9b0 *motion) /* derived
         }
     }
     for (unsigned i = 0; i < self->arrayA0.size(); ++i) {
-        ElementA0016ba7f8 *element = self->arrayA0.at(i).get();
+        Counted00d5d040 *element = self->arrayA0.at(i).get();
         static const Name D_5833c58(D_15ad92b, false);
         if (element->name == D_5833c58) {
             if (self->state19c == 1 && motion->velocity >= self->arrayA0.at(i).get()->value) {
@@ -60,7 +60,7 @@ void FUN_00b4b9b0(Object016b64f8 *self, const Motion00b4b9b0 *motion) /* derived
         }
     }
     for (unsigned i = 0; i < self->arrayA0.size(); ++i) {
-        ElementA0016ba7f8 *element = self->arrayA0.at(i).get();
+        Counted00d5d040 *element = self->arrayA0.at(i).get();
         static const Name D_5833c68(D_15ad93c, false);
         if (element->name == D_5833c68) {
             if (self->state19c == 1 &&

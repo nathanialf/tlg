@@ -34,15 +34,8 @@ extern const float D_1522a70[];
 
 static const u32 kQuarter = 0x4000; /* derived name */
 
-/* the sine of `angle` (0x4000 a quarter turn), between the table's steps */
-inline float quarterSine(u32 angle) /* derived name */
-{
-    if (angle >= kQuarter - 1)
-        angle = kQuarter - 1;
-    const u8 part = angle;
-    const u32 step = angle >> 6;
-    return (0x100 - part) * (1.0f / 256.0f) * D_1522a70[step] +
-           part * (1.0f / 256.0f) * D_1522a70[step + 1];
-}
+/* the sine of `angle` (0x4000 a quarter turn), between the table's steps
+ * (src/game/sndx/sndx_sine.cpp: no address of its own, the link inlines it) */
+float quarterSine(u32 angle); /* derived name */
 
 #endif

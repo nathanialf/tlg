@@ -1,28 +1,18 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_ngs2.h"
+#include "tlg_sndx_runtime.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
 
-/* derived names: an event sent to the voice whose index a record holds at
- * +0x8 in the runtime's rack (D_5a8dfa0's +0x80): sceNgs2RackGetVoiceHandle,
- * then sceNgs2VoiceControl with one parameter of 12 bytes, id 6, carrying 1
- * for mode 2 and 3 otherwise (the two functions' NIDs verified). */
-struct Runtime00ecc780 { /* derived name */
-    u8 unknown0[0x80];
-    Ngs2Handle00ecc780 *rack; /* +0x80 */
-};
-
-extern Runtime00ecc780 *D_5a8dfa0; /* derived name */
-
-struct Voice00ecc780 { /* derived name */
-    u8 unknown0[0x8];
-    u16 index; /* +0x8 */
-};
-
-void FUN_00ecc780(const Voice00ecc780 *voice, int mode) /* derived name */
+/* derived names: an event sent to a voice of the runtime's submixer rack
+ * (D_5a8dfa0's +0x80) by its index: sceNgs2RackGetVoiceHandle, then
+ * sceNgs2VoiceControl with one parameter of 12 bytes, id 6, carrying 1 for
+ * mode 2 and 3 otherwise (the two functions' NIDs verified). */
+void FUN_00ecc780(const SndxVoice00f0b5d0 *voice, int mode) /* derived name */
 {
     Ngs2EventParam00ecc780 parameter;
     Ngs2Handle00ecc780 *handle;
-    sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack, voice->index, &handle);
+    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &handle);
     parameter.header.size = sizeof(parameter);
     parameter.header.next = 0;
     parameter.header.id = 6;

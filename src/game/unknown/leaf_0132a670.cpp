@@ -16,9 +16,11 @@
  * retired slots remain gets a new block too. The masks say which slots are
  * set; a slot set or cleared that the bound mask holds marks the stage. */
 
-// NONMATCHING: the slot shift is `xor ecx, 15` where the base has `mov ecx, 15; sub ecx, slot` (InstCombineAddSub.cpp:1578 folds 15 - (x & 7) when the 7 is known), and the register assignment that follows
-void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index,
-                  const Resource0132a670 *texture) /* derived name */
+// NONMATCHING: 192/200 (round 1786S). The slot shift is `xor ecx, 15` where the base has `mov ecx, 15; sub ecx, slot`
+// (InstCombineAddSub.cpp:1578 folds 15 - (x & 7); no form found: the base never shows the fold, see round 1786S's
+// scans) and the entry's order around it; the mask words' two cmovs are in the other order (`cmovb rax` first in the
+// base; declaring `high` first swaps the two shl instead)
+void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
@@ -27,15 +29,15 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index,
     u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Resource0132a670> &block = state.resources[group];
-    block.retire(bit);
+    retireGroup(state.resources, group, bit);
     if (texture) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
-        block.current[slot].first = texture->first;
-        block.current[slot].second = texture->second;
-        block.set(bit);
+        block.current[slot].first = reinterpret_cast<const Resource0132a670 *>(texture)->first;
+        block.current[slot].second = reinterpret_cast<const Resource0132a670 *>(texture)->second;
+        setSlot(state.resources, group, bit);
     } else {
-        if (block.keep(~bit) && !block.current)
+        if (keepSlots(state.resources, group, ~bit) && !block.current)
             block.current = self->allocateResources(stage, group);
     }
     u64 low = index < 64 ? 1ull << index : 0;
@@ -45,16 +47,15 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index,
     if (texture) {
         state.resourceMask[0] |= low;
         state.resourceMask[1] |= high;
-        state.changes |= 0x80;
+        state.changes |= 0x80000000;
     } else {
         state.resourceMask[0] &= ~low;
         state.resourceMask[1] &= ~high;
     }
 }
 
-// NONMATCHING: as FUN_0132a670 (`xor ecx, 15` for the base's `sub`), the assignment after it
-void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index,
-                  const Descriptor0132a670 *buffer) /* derived name */
+// NONMATCHING: as FUN_0132a670 (the shift's `xor`, the entry's order, the cmovs' order)
+void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
@@ -63,15 +64,15 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index,
     u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Resource0132a670> &block = state.resources[group];
-    block.retire(bit);
+    retireGroup(state.resources, group, bit);
     if (buffer) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
-        block.current[slot].first = *buffer;
+        block.current[slot].first = *reinterpret_cast<const Descriptor0132a670 *>(buffer);
         block.current[slot].second = 0;
-        block.set(bit);
+        setSlot(state.resources, group, bit);
     } else {
-        if (block.keep(~bit) && !block.current)
+        if (keepSlots(state.resources, group, ~bit) && !block.current)
             block.current = self->allocateResources(stage, group);
     }
     u64 low = index < 64 ? 1ull << index : 0;
@@ -81,16 +82,15 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index,
     if (buffer) {
         state.resourceMask[0] |= low;
         state.resourceMask[1] |= high;
-        state.changes |= 0x80;
+        state.changes |= 0x80000000;
     } else {
         state.resourceMask[0] &= ~low;
         state.resourceMask[1] &= ~high;
     }
 }
 
-// NONMATCHING: as FUN_0132a670 (`xor ecx, 15` for the base's `sub`), the assignment after it
-void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index,
-                  const Buffer0132acd0 *buffer) /* derived name */
+// NONMATCHING: as FUN_0132a670 (the shift's `xor`), and with it r12/r13 swapped (slot and group)
+void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
@@ -99,14 +99,14 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index,
     u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Descriptor0132a670> &block = state.constantBuffers[group];
-    block.retire(bit);
+    retireGroup(state.constantBuffers, group, bit);
     if (buffer) {
         if (!block.current)
             block.current = self->allocateConstantBuffers(stage, group);
-        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(buffer->regs);
-        block.set(bit);
+        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(buffer);
+        setSlot(state.constantBuffers, group, bit);
     } else {
-        if (block.keep(~bit) && !block.current)
+        if (keepSlots(state.constantBuffers, group, ~bit) && !block.current)
             block.current = self->allocateConstantBuffers(stage, group);
     }
     u32 mask = 1 << index;
@@ -114,15 +114,15 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index,
         self->slotsSet |= stageBit;
     if (buffer) {
         state.constantBufferMask |= mask;
-        state.changes |= 8;
+        state.changes |= 0x8000000;
     } else {
         state.constantBufferMask &= ~mask;
     }
 }
 
-// NONMATCHING: the group's registers from the entry on (the base forms the shift with `sub` as its siblings) and the tail's `movzx eax, ax` before the mask's or
-void FUN_0132b050(Member01313f00 *self, u32 index,
-                  const Descriptor0132a670 *view) /* derived name */
+// NONMATCHING: the shift's `xor` and the entry's order around it (as FUN_0132a670), and the tail: the base zero-extends
+// the mask again (`movzx eax, ax`) before the mask's or, this build reuses the test's
+void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
     u32 slot = index & 7;
@@ -130,15 +130,15 @@ void FUN_0132b050(Member01313f00 *self, u32 index,
     u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
     Group0132a670<Descriptor0132a670> &block = state.unordered[group];
-    block.retire(bit);
+    retireGroup(state.unordered, group, bit);
     if (view) {
         if (!block.current)
             block.current = self->allocateUnordered(group);
-        block.current[2 * slot] = view[0];
-        block.current[2 * slot + 1] = view[1];
-        block.set(bit);
+        block.current[2 * slot] = reinterpret_cast<const Descriptor0132a670 *>(view)[0];
+        block.current[2 * slot + 1] = reinterpret_cast<const Descriptor0132a670 *>(view)[1];
+        setSlot(state.unordered, group, bit);
     } else {
-        if (block.keep(~bit) && !block.current)
+        if (keepSlots(state.unordered, group, ~bit) && !block.current)
             block.current = self->allocateUnordered(group);
     }
     u16 mask = 1 << index;
@@ -146,15 +146,14 @@ void FUN_0132b050(Member01313f00 *self, u32 index,
         self->slotsSet |= 1;
     if (view) {
         state.unorderedMask |= mask;
-        state.changes |= 0x40;
+        state.changes |= 0x40000000;
     } else {
         state.unorderedMask &= ~u64(mask);
     }
 }
 
 // NONMATCHING: as FUN_0132b050
-void FUN_0132b310(Member01313f00 *self, u32 index,
-                  const Descriptor0132a670 *view) /* derived name */
+void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
     u32 slot = index & 7;
@@ -162,15 +161,15 @@ void FUN_0132b310(Member01313f00 *self, u32 index,
     u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
     Group0132a670<Descriptor0132a670> &block = state.unordered[group];
-    block.retire(bit);
+    retireGroup(state.unordered, group, bit);
     if (view) {
         if (!block.current)
             block.current = self->allocateUnordered(group);
-        block.current[2 * slot] = *view;
+        block.current[2 * slot] = *reinterpret_cast<const Descriptor0132a670 *>(view);
         block.current[2 * slot + 1] = 0;
-        block.set(bit);
+        setSlot(state.unordered, group, bit);
     } else {
-        if (block.keep(~bit) && !block.current)
+        if (keepSlots(state.unordered, group, ~bit) && !block.current)
             block.current = self->allocateUnordered(group);
     }
     u16 mask = 1 << index;
@@ -178,7 +177,7 @@ void FUN_0132b310(Member01313f00 *self, u32 index,
         self->slotsSet |= 1;
     if (view) {
         state.unorderedMask |= mask;
-        state.changes |= 0x40;
+        state.changes |= 0x40000000;
     } else {
         state.unorderedMask &= ~u64(mask);
     }

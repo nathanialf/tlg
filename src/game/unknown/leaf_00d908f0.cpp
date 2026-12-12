@@ -15,14 +15,19 @@ void FUN_00db3a90(char *buffer, const char *source);
  * or with a leading '>' the one on top of the stack, taken off it; 'f'
  * pushes the function, 'L' a table of its lines (nil for a C function or
  * a tail call); 0 for a letter it does not know */
-// NONMATCHING: 301/435 instructions in a mini with hks_assert.cpp, 1845 bytes for 1864 (round 1780S, 2 compiles,
-// the clock's bound). Left: (1) ar+0x34 is an int in the base (`mov dword ptr [r15 + 0x34], 0` 0xd90b80,
-// 0xd90ed5), the header's lua_Debug has u8 unknown34[4] there (retyping it reaches 861 rowed includers of
-// tlg_hks.h: not done); (2) both letter switches test 'l', 'u', then 'n' above 'k' in the base (0xd90b60,
-// 0xd90eb0), 'l', 'n', 'u' here (the case clusters' order by weight: something gives 'n' the lower weight);
-// (3) 'l': the base tests the depth before the marked level (0xd90c0e, 0xd90c39), callPc's order (the
-// marked level first) is what FUN_00ddacb0 has (0xddad24); (4) the tail call's loop: the two flags'
-// registers swapped (0xd9097f); (5) the Lua path's address spills (+0x18 / +0x50 of the state, 0xd90a87)
+// NONMATCHING: 1861 bytes for 1864 in a mini with hks_assert.cpp, 407 of 435 instructions aligned (rounds 1780S,
+// 1782S). Done: ar+0x34 an int (tlg_hks.h); case 'n' written first in both letter switches, so its block is next
+// at instruction selection and is moved to the last test: 'l', 'u', 'n' as the base (0xd90b60, 0xd90eb0;
+// cookbook 17900). Left: (1) 'f': the base stores pushFunction's 1 before the 'f' test (0xd90b99), here after
+// it in a block of its own; (2) 'l': the base tests the depth before the marked level (0xd90c0e, 0xd90c39),
+// callPc's order (the marked level first) is what FUN_00ddacb0 has (0xddad24); (3) the tail call's loop: the
+// two flags' registers swapped (0xd9097f); (4) the Lua path's address spills (+0x18 / +0x50 of the state,
+// 0xd90a87) and the C closure spilled by the base (0xd90eba) where it stays in r13 here. Round 1784S
+// (2 compiles, s1784/leaf_00d908f0.cpp.c5): the 'l' arm written with its own tests in place of callPc,
+// `if (marked == level || level == depth) pc = marked == level ? s->unknown38 : s->pc; else ...`, keeps
+// the order of the source's `||` (no reassociation: 412 aligned); with the depth first the two tests are
+// the base's order (0xd90c31, 0xd90c39) but the select's block becomes the second test's layout successor
+// where the base places the deeper call's path there (399 aligned, 1845 bytes). Not kept: callPc as before.
 int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar)
 {
     if (!(s != 0)) {
@@ -87,6 +92,15 @@ int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar)
         int lines = 0;
         for (; *what; ++what) {
             switch (*what) {
+            case 'n':
+                FUN_00ddacb0(s, ar);
+                if (!proto->debugInfo)
+                    ar->name = "(*stripped)";
+                else if (proto->debugInfo->name)
+                    ar->name = proto->debugInfo->name->data;
+                else if (!ar->name)
+                    ar->name = "(anonymous)";
+                break;
             case 'S':
                 if (proto->debugInfo) {
                     ar->what = proto->debugInfo->lineDefined == 0 ? "main" : "Lua";
@@ -116,16 +130,7 @@ int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar)
             case 'u':
                 ar->nups = proto->upvalueCount;
                 ar->linedefined = proto->numParams;
-                ar->unknown34[0] = 0;
-                break;
-            case 'n':
-                FUN_00ddacb0(s, ar);
-                if (!proto->debugInfo)
-                    ar->name = "(*stripped)";
-                else if (proto->debugInfo->name)
-                    ar->name = proto->debugInfo->name->data;
-                else if (!ar->name)
-                    ar->name = "(anonymous)";
+                ar->unknown34 = 0;
                 break;
             case 'L':
                 lines = 1;
@@ -161,6 +166,13 @@ int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar)
         int lines = 0;
         for (; *what; ++what) {
             switch (*what) {
+            case 'n':
+                FUN_00ddacb0(s, ar);
+                if (closure->name)
+                    ar->name = closure->name->data;
+                else if (!ar->name)
+                    ar->name = "(anonymous)";
+                break;
             case 'S':
                 ar->what = "C";
                 ar->source = "=[C]";
@@ -175,14 +187,7 @@ int FUN_00d908f0(lua_State *s, const char *what, lua_Debug *ar)
             case 'u':
                 ar->nups = closure->upvalueCount;
                 ar->linedefined = 0;
-                ar->unknown34[0] = closure->flags & 1;
-                break;
-            case 'n':
-                FUN_00ddacb0(s, ar);
-                if (closure->name)
-                    ar->name = closure->name->data;
-                else if (!ar->name)
-                    ar->name = "(anonymous)";
+                ar->unknown34 = closure->flags & 1;
                 break;
             case 'L':
                 lines = 1;

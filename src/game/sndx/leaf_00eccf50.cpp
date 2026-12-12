@@ -6,25 +6,9 @@
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
 #include "tlg_sndx_racks00ebf6b0.h"
+#include "tlg_sndx_runtime.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
-
-/* derived names: the engine's runtime (the pointer at 0x5a8dfa0), its nodes
- * at +0xa8 */
-struct Runtime00ecc880 { /* derived name */
-    u8 unknown0[0x68];
-    Ngs2Handle00ecc780 *rack68;       /* +0x68: a rack whose voice 0 FUN_00ed1740 patches in */
-    Ngs2Handle00ecc780 *rack70;       /* +0x70: the rack whose voice 0 takes it */
-    Ngs2Handle00ecc780 *voiceRack;    /* +0x78: the rack FUN_00ecc640's voices are in */
-    Ngs2Handle00ecc780 *submixerRack; /* +0x80: the rack FUN_00ec8e90's are in */
-    u8 unknown88[0x8];
-    u32 count90; /* +0x90: rack68's voices from 1 on, the first group */
-    u32 count94; /* +0x94: the second group, after the first */
-    u8 unknown98[0x10];
-    Node00eccf50 nodes[128]; /* +0xa8: node 0 is not given out */
-    Racks00ebf6b0 *group;    /* +0x4ca8: FUN_00ecccc0's racks and entries */
-};
-
-extern Runtime00ecc880 *D_5a8dfa0; /* derived name */
 
 /* derived name: one reference more on every node below a node, and on the
  * node itself when `self` is set (the children are always counted) */
@@ -180,17 +164,9 @@ static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* deriv
     sceNgs2VoiceControl(voice, &parameter.header);
 }
 
-/* derived names: a voice of the runtime's voice rack */
-struct Voice00ecc640 {       /* derived name */
-    SndxPart00f0b5d0 *owner; /* +0x0 */
-    u16 index;               /* +0x8: its place in the rack */
-    u8 unknowna[0x96];
-    s32 object; /* +0xa0: its 3D audio object, -1 when it has none */
-};
-
 /* derived name: a voice freed: the event of `mode` sent to it (1 for mode 2,
  * 3 otherwise), its 3D audio object given back (line 1336), the trace */
-void FUN_00ecc640(Voice00ecc640 *voice, int mode) /* derived name */
+void FUN_00ecc640(SndxVoice00f0b5d0 *voice, int mode) /* derived name */
 {
     Ngs2Handle00ecc780 *handle;
     sceNgs2RackGetVoiceHandle(D_5a8dfa0->voiceRack, voice->index, &handle);
@@ -198,7 +174,7 @@ void FUN_00ecc640(Voice00ecc640 *voice, int mode) /* derived name */
         sndxVoiceEvent(handle, 1);
     else
         sndxVoiceEvent(handle, 3);
-    if (D_5a8df98 && voice->object != -1) {
+    if (D_5a8df98 && voice->object != 0xffffffff) {
         const int result = sceAudio3dObjectUnreserve(D_179ef90, voice->object);
         if (result < 0)
             FUN_00ecc3c0(result, 0, 1336, D_15c269b, result);
@@ -214,8 +190,8 @@ void FUN_00ecc640(Voice00ecc640 *voice, int mode) /* derived name */
 extern const char D_15c21c2[]; /* "Unknown submixer event type (%d)\n" */
 
 /* derived names: what drives a submixer's voice */
-struct Submixer00ec8e90 { /* derived name */
-    Mixer00ec8e90 *mixer; /* +0x0 */
+struct Submixer00ec8e90 {     /* derived name */
+    SndxVoice00f0b5d0 *mixer; /* +0x0 */
     u8 unknown8[0xf8];
     u8 active; /* +0x100 */
 };
@@ -245,7 +221,7 @@ int FUN_00ec8e90(Submixer00ec8e90 *submixer, u32 type) /* derived name */
 {
     int result = -1;
     if (submixer->active) {
-        Mixer00ec8e90 *mixer = submixer->mixer;
+        SndxVoice00f0b5d0 *mixer = submixer->mixer;
         Ngs2Handle00ecc780 *handle;
         sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, mixer->index, &handle);
         result = 0;
@@ -282,7 +258,7 @@ int FUN_00ec8e90(Submixer00ec8e90 *submixer, u32 type) /* derived name */
 extern const char D_15c26e7[]; /* "$%x,$%p,%d:VOICE_FREE_DECODER %d\n" */
 
 /* derived name: the trace of a voice's decoder freed */
-void FUN_00ecc5d0(Voice00ecc640 *voice, int decoder) /* derived name */
+void FUN_00ecc5d0(SndxVoice00f0b5d0 *voice, int decoder) /* derived name */
 {
     if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0) {
         FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c26e7,
@@ -375,51 +351,6 @@ void FUN_00ecccc0(Node00eccf50 *node) /* derived name */
 
 void FUN_00ed13a0(float unknown0);
 
-/* derived name: the voices of one kind of a group started: event 1 to voice
- * 0 of each one's rack; for kind 1 voice 0 of the runtime's rack at +0x68
- * is then named to voice 0 of the one at +0x70 (the block of id 5), and
- * FUN_00ed13a0 runs with 0 */
-// NONMATCHING: 309 bytes for 315, 44/80, three compiles; the code up to the frame's slots is the
-// base's. Two places. (1) The slots: the base has the block at rbp-0x48 for both calls of
-// sceNgs2VoiceControl, then the handles at -0x50, -0x58 and, for the loop's, -0x60; the build
-// (the form here) puts the loop's handle first and the block last (-0x38, -0x40, -0x48, -0x60).
-// Measured: slots are given in the order of declaration, the first highest; with all four at the
-// function's top (block, two handles, the loop's handle) the order is the base's but the block
-// no longer shares the slot of sndxVoiceEvent's own (0x58 frame). (2) The block's stores: the base
-// keeps `mov dword [rbp-0x44], 5; mov dword [rbp-0x40], 0` apart (the build merges them into one
-// qword store of 5) and stores +0x10 before +0xc. A float at +0x8 was compiled and merges all
-// the same. Lead, not compiled: one block variable of the function for both calls (a union of
-// the parameter blocks, or one 24-byte block), declared first, with no inline helper in the
-// loop: it gives (1) whole and changes the chain of stores (2) is decided on
-void FUN_00ed1740(Racks00ebf6b0 *group, u32 kind) /* derived name */
-{
-    Ngs2Handle00ecc780 *handle;
-    if (kind > 1)
-        return;
-    const u32 first = group->firstEntries[kind];
-    for (u32 i = 0; i < group->entryCounts[kind]; ++i) {
-        sceNgs2RackGetVoiceHandle(group->racks[group->entries[first + i].rack].handle, 0, &handle);
-        sndxVoiceEvent(handle, 1);
-    }
-    if (kind == 1) {
-        Ngs2Handle00ecc780 *rack70 = D_5a8dfa0->rack70;
-        Ngs2Handle00ecc780 *rack68 = D_5a8dfa0->rack68;
-        Ngs2Handle00ecc780 *target;
-        Ngs2Handle00ecc780 *source;
-        sceNgs2RackGetVoiceHandle(rack70, 0, &target);
-        sceNgs2RackGetVoiceHandle(rack68, 0, &source);
-        Ngs2PatchParam00ed1740 parameter;
-        parameter.header.size = sizeof(parameter);
-        parameter.header.next = 0;
-        parameter.header.id = 5;
-        parameter.unknown8 = 0;
-        parameter.voice = source;
-        parameter.unknownc = 0;
-        sceNgs2VoiceControl(target, &parameter.header);
-    }
-    FUN_00ed13a0(0.0f);
-}
-
 /* derived name: a voice's port patched to `target` (the block of id 5) */
 static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
                                   Ngs2Handle00ecc780 *target) /* derived name */
@@ -432,6 +363,32 @@ static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
     parameter.voice = target;
     parameter.unknownc = 0;
     sceNgs2VoiceControl(voice, &parameter.header);
+}
+
+/* derived name: the voices of one kind of a group started: event 1 to voice
+ * 0 of each one's rack; for kind 1 voice 0 of the runtime's rack at +0x68
+ * is then named to voice 0 of the one at +0x70 (the block of id 5), and
+ * FUN_00ed13a0 runs with 0 (the handles declared at the top, as C of the
+ * runtime's sources: the base's slots, -0x50, -0x58, -0x60, follow that order) */
+void FUN_00ed1740(Racks00ebf6b0 *group, u32 kind) /* derived name */
+{
+    Ngs2Handle00ecc780 *target;
+    Ngs2Handle00ecc780 *source;
+    Ngs2Handle00ecc780 *handle;
+    if (kind > 1)
+        return;
+    const u32 first = group->firstEntries[kind];
+    for (u32 i = 0; i < group->entryCounts[kind]; ++i) {
+        sceNgs2RackGetVoiceHandle(group->racks[group->entries[first + i].rack].handle, 0, &handle);
+        sndxVoiceEvent(handle, 1);
+    }
+    if (kind == 1) {
+        Ngs2Handle00ecc780 *rack68 = D_5a8dfa0->rack68;
+        sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack70, 0, &target);
+        sceNgs2RackGetVoiceHandle(rack68, 0, &source);
+        sndxVoicePatch(target, 0, source);
+    }
+    FUN_00ed13a0(0.0f);
 }
 
 /* derived name: voice `place` of a rack */
@@ -502,7 +459,7 @@ void FUN_00ecd060(Ngs2Handle00ecc780 *voice, u32 port, u32 index, float level,
     default:
         if (index == 0) {
             target = D_5a8dfa0->rack70;
-        } else if (Mixer00ec8e90 *mixer = D_5a8dfa0->nodes[index].mixer) {
+        } else if (SndxVoice00f0b5d0 *mixer = D_5a8dfa0->nodes[index].voices) {
             Ngs2Handle00ecc780 *handle;
             if (sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, mixer->index, &handle) < 0)
                 patch = false;

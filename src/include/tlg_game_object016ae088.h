@@ -52,6 +52,8 @@ struct EntryBlock016ae088 {     /* derived name */
  * lock of their own */
 struct EntryPool016ae088 { /* derived name */
 
+    EntryPool016ae088() : blocks(0) {}
+
     /* the blocks given back first to last, the head stored after each
      * (0x7ec0b7 to 0x7ec123) */
     ~EntryPool016ae088()
@@ -88,6 +90,14 @@ struct EntryPool016ae088 { /* derived name */
 /* derived names: a table of 128 buckets under a lock, its entries from the
  * pool after it: emptied by the destructor when it holds any */
 struct Table016ae088 { /* derived name */
+
+    /* the lock, the count, the pool, then the buckets cleared (0x7ead57 to
+     * 0x7ead83: the memset of 0x400 bytes at +0x578 after the stores) */
+    Table016ae088() : count(0)
+    {
+        for (int i = 0; i < 128; ++i)
+            buckets[i] = 0;
+    }
 
     ~Table016ae088()
     {
@@ -154,16 +164,16 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     AtomicRef0045c470<Object016b9108> held120;               /* +0x120 */
     AtomicRef0045c470<Object016b9108> held128;               /* +0x128 */
     Table0134fb80 table130;                                  /* +0x130 */
-    u8 unknown548[0x8];
-    Array01343a80<u32> values550; /* +0x550: its block alone */
-    u8 unknown568[0x8];
-    Table016ae088 table570;       /* +0x570 */
-    Array01343a80<Name> names990; /* +0x990 */
-    Table0134fb80 table9a8;       /* +0x9a8 */
-    u8 unknowndc0[0x8];
+    Array01343a80<u32> values550;                            /* +0x550: its block alone */
+    u32 unknown568; /* +0x568: zero from the constructor; not traced */
+    u8 unknown56c[0x4];
+    Table016ae088 table570;               /* +0x570 */
+    Array01343a80<Name> names990;         /* +0x990 */
+    Table0134fb80 table9a8;               /* +0x9a8 */
     Array01343a80<Name> namesdc8;         /* +0xdc8 */
     NameTable<Entry007f2ba0, 1024> nodes; /* +0xde0 */
-    u8 unknown2e00[0x8];
+    u32 unknown2e00;                      /* +0x2e00: 1 from the constructor; not traced */
+    u32 unknown2e04;                      /* +0x2e04: zero from the constructor; not traced */
     /* +0x2e08: sixteen names, released last first (0x7eb632 to 0x7eba10) */
     Name name2e08; /* +0x2e08 */
     Name name2e0c; /* +0x2e0c */
@@ -183,8 +193,8 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     Name name2e44; /* +0x2e44 */
     u8 unknown2e48[0x28];
     AtomicRef0045c470<Object016b9108> held2e70; /* +0x2e70 */
-    u8 unknown2e78[0x20];
-    PoolRef01343090<Pool007ec5a0> pool2e98; /* +0x2e98 */
+    u64 unknown2e78[4];                         /* +0x2e78: zero from the constructor; not traced */
+    PoolRef01343090<Pool007ec5a0> pool2e98;     /* +0x2e98 */
 };
 
 /* derived name: the pool given up and the list emptied, the first step of

@@ -6,10 +6,16 @@
 
 #include "tlg_types.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 
 /* derived names: the member, 0x410 bytes, not traced */
 struct Member0134fb80 { /* derived name */
-    u8 unknown0[0x410];
+
+    Member0134fb80() : count(0) {}
+
+    Lock059458a4 lock;  /* +0x0 */
+    void *buckets[128]; /* +0x8 */
+    u32 count;          /* +0x408 */
 };
 
 void FUN_0134fb80(Member0134fb80 *member); /* derived name */
@@ -21,7 +27,7 @@ struct Chunk01350030 { /* derived name */
     Chunk01350030 *next; /* +0x1008 */
 };
 
-/* derived names: the member and its chain of blocks at +0x410, 0x418 bytes
+/* derived names: the member and its chain of blocks at +0x410 with its lock, 0x420 bytes
  * (at +0x978 of Object016abd48, its chain at +0xd88; at +0x10 of
  * Object016cabc8; at +0x130 and +0x9a8 of Object016ae088): the destructor
  * empties the member, then releases the blocks first to last, the head
@@ -40,8 +46,19 @@ struct Table0134fb80 { /* derived name */
         }
     }
 
+    /* the member's lock and count, the chain empty and its lock free, then
+     * the buckets cleared (Object016ae088's constructor: `mov dword
+     * [rbx+0x130], 0` to `mov dword [rbx+0x548], 0`, then memset of 0x400
+     * bytes at +0x138, 0x7eacd8 to 0x7ead01) */
+    Table0134fb80() : chunks(0)
+    {
+        for (int i = 0; i < 128; ++i)
+            member.buckets[i] = 0;
+    }
+
     Member0134fb80 member; /* +0x0 */
     Chunk01350030 *chunks; /* +0x410 */
+    Lock059458a4 lock;     /* +0x418: the chain's */
 };
 
 #endif

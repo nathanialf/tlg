@@ -9,8 +9,10 @@ void FUN_00d95e60(lua_State *s, int nargs, int nresults);
  * index from 1 to the table argument's length and the value there until it
  * returns a value other than nil, which is returned; no result when every
  * call returns nil. */
-// NONMATCHING: setTop's end, FUN_00deb930's class: the base stores the top before it reads the base
-// again; here the reload of the base comes first (118/120)
+// NONMATCHING: module only: equal (120 instructions, 438 bytes) in the mini with hks_assert.cpp and
+// leaf_00dd38c0.cpp (round 1780C); with hksObject.cpp (FUN_00db8860's draft body, called here out of line
+// as the base does) the loop's tail changes (the result's 1 set in its own blocks after the loop where the
+// base sets it before hksi_lua_call), 40/123, 471 bytes for 438
 int FUN_00dde930(lua_State *s) /* derived name */
 {
     hksi_luaL_checktype(s, 1, 5, "table");

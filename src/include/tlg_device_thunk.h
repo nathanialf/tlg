@@ -29,6 +29,9 @@ struct Vector583950 {
     float z;
 };
 
+struct
+    Machine005888f0; /* derived name: what the 'XAIT' owners hold at +0x1b0 (tlg_game_machine005888f0.h) */
+
 /* An entry of the handler tables FUN_00525530 fills: the owner and a node. */
 typedef int (*Handler583950)(Owner583950 *self, void *arg);
 
@@ -110,14 +113,38 @@ struct CallArguments583950 {
  * through the second argument); returns 0 (FUN_0059d280). derived name */
 typedef int (*CallFunction583950)(void *vm, const CallArguments583950 *arguments);
 
-/* An entry of the call queue: the function at +0x0, the node it is given at
- * +0x10 (FUN_0059d3f0 and its four copies) and 0x58 bytes after the
- * function. derived names */
+struct Shape00c10900; /* derived name (leaf_00c10900.cpp) */
+struct View00c10900;  /* derived name (leaf_00c10900.cpp) */
+
+/* What a blend of the machine's calls is given (FUN_005888f0 and
+ * FUN_00c10900 queue one; FUN_00c08630 reads the weight as a float,
+ * 0xc08656): the weight, a pointer FUN_005888f0 takes from its node, the
+ * target's and the source's parts, the count and the node. derived names */
+struct Blend583950 {
+    float weight;             /* +0x0 */
+    void *unknown8;           /* +0x8 */
+    Shape00c10900 *shape;     /* +0x10 */
+    View00c10900 *view;       /* +0x18 */
+    int sourceId;             /* +0x20 */
+    View00c10900 *sourceView; /* +0x28 */
+    int count;                /* +0x30 */
+    int unknown34;            /* +0x34 */
+    void *node;               /* +0x38 */
+};
+
+/* An entry of the call queue: the function at +0x0 and, from +0x10, what
+ * it is given: a node and its value (FUN_0059d3f0 and its four copies), or
+ * a blend (FUN_005888f0); 0x60 bytes. derived names */
 struct Call583950 {
     CallFunction583950 function;
     u8 unknown8[8];
-    CallArguments583950 arguments; /* +0x10 */
-    u8 unknown20[0x40];
+
+    union {
+        CallArguments583950 arguments; /* +0x10 */
+        Blend583950 blend;             /* +0x10 */
+    };
+
+    u8 unknown50[0x10];
 };
 
 /* A queue of calls: its capacity, its size and the entries from +0x8.
@@ -172,6 +199,22 @@ struct CallFrame583950 {
         queue->calls[size].arguments = arguments;
         queue->size = next;
         return true;
+    }
+
+    /* appends a call with a blend, the same way (FUN_005888f0's 0x588eb6:
+     * the slot's index read once, the queue read again before the blend's
+     * stores and the size's), one level deeper when there was room.
+     * derived name */
+    void pushDeeper(CallFunction583950 function, const Blend583950 &blend)
+    {
+        const unsigned size = queue->size;
+        const unsigned next = size + 1;
+        if (next >= queue->capacity)
+            return;
+        queue->calls[size].function = function;
+        queue->calls[size].blend = blend;
+        queue->size = next;
+        ++depth;
     }
 
     /* appends a call one level deeper (FUN_00c0bc10, FUN_00c0bcb0). derived
@@ -794,7 +837,7 @@ struct ValueOwner583950 : Owner583950 {
     int unknown118;                  /* +0x118: 0 when built */
     int depth;        /* +0x11c: the count the builder's node value keeps (derived name) */
     void *unknown120; /* +0x120: the 'XAIT' builder's +0x180 */
-    void *unknown128; /* +0x128: the 'XAIT' builder's +0x1b0 */
+    Machine005888f0 *unknown128; /* +0x128: the 'XAIT' builder's +0x1b0 */
 };
 
 /* The handlers of the default table of the 'XFIT' owners (FUN_00525530
@@ -922,7 +965,7 @@ struct SecondCursorOwner583950 : FrameOwnerBase583950 {
 
 struct FrameOwner583950 : SecondCursorOwner583950 {
     u8 unknown1a0[0x10];
-    void *unknown1b0; /* +0x1b0 */
+    Machine005888f0 *unknown1b0; /* +0x1b0 */
     u8 unknown1b8[0x20];
     /* +0x1d8: a flag the handler FUN_00589500 raises from its node's bit
      * while +0x1dc is set, then restores. derived names */
@@ -970,9 +1013,9 @@ struct XaitOwner583950 : FrameOwnerBase583950 {
         unknown180 = builder.unknown120;
     }
 
-    Float4A unknown190; /* +0x190 */
-    Float4A unknown1a0; /* +0x1a0 */
-    void *unknown1b0;   /* +0x1b0: the builder's +0x128 */
+    Float4A unknown190;          /* +0x190 */
+    Float4A unknown1a0;          /* +0x1a0 */
+    Machine005888f0 *unknown1b0; /* +0x1b0: the builder's +0x128 */
     u8 unknown1b8[0x28];
 };
 

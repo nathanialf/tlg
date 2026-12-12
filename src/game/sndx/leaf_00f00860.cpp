@@ -371,11 +371,6 @@ int FUN_00f00860(Object00f00860 *object) /* derived name */
  * its blocks given back to their pools, and the stream moved onto the
  * runtime's ring of streams under that ring's lock. Nothing without a
  * stream. */
-// NONMATCHING: 601 bytes for 601, 145/157 (round 1486S: the 32-byte zero of +0x80 to +0x9f a
-// memset of its own ahead of the +0x20 store, as the base orders them: MemCpyOpt leaves a range
-// of one memset in place; the four stores merged by its scan went where the scan stopped, past
-// +0x20). Left: the ring's address: the base forms `lea rax, [rcx+0x70]` before the unlink's
-// test (the ring's address taken before ringRemove), the build after it.
 void FUN_00f00600(Object00f00860 *object) /* derived name */
 {
     if (!object)
@@ -407,8 +402,9 @@ void FUN_00f00600(Object00f00860 *object) /* derived name */
     object->unknown20 = 0;
     sndxSpinLock(&D_5a8e0e0->streamLock);
     Settings05a8e0e0 *settings = D_5a8e0e0;
+    Link05a8e0e0 *ring = &settings->streamRing;
     ringRemove(&object->link);
-    ringInsert(&settings->streamRing, &object->link);
+    ringInsert(ring, &object->link);
     sndxSpinUnlock(&settings->streamLock);
 }
 

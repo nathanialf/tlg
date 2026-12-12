@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016B6FE8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"

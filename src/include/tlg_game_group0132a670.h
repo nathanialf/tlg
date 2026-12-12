@@ -38,19 +38,6 @@ template <class T> struct Group0132a670 { /* derived name */
     T *current;  /* +0x8 */
     T *previous; /* +0x10 */
 
-    void set(u16 bit)
-    {
-        bits |= bit;
-    }
-
-    /* keeps the slots of the mask; whether retired slots remain */
-    bool keep(u16 mask)
-    {
-        bits &= mask;
-        previousBits &= mask;
-        return previousBits != 0;
-    }
-
     /* copies the retired slots that were not set again into the new block,
      * the highest bit's first (the slot is the count of leading zeros), gives
      * up the retired block and takes its bits (FUN_0132b6d0, FUN_0132b780) */
@@ -66,17 +53,41 @@ template <class T> struct Group0132a670 { /* derived name */
             previous = 0;
         bits |= previousBits;
     }
-
-    void retire(u16 bit)
-    {
-        if (!previous && (bits & bit)) {
-            previousBits = bits;
-            previous = current;
-            current = 0;
-            bits = 0;
-        }
-    }
 };
+
+/* the slot operations on a group of an array, by the group's index (the
+ * library's FUN_0132b6d0 likewise takes the array) */
+
+/* marks a slot set */
+template <class T>
+inline void setSlot(Group0132a670<T> *groups, u32 group, u16 bit) /* derived name */
+{
+    groups[group].bits |= bit;
+}
+
+/* keeps the slots of the mask; whether retired slots remain */
+template <class T>
+inline bool keepSlots(Group0132a670<T> *groups, u32 group, u16 mask) /* derived name */
+{
+    Group0132a670<T> &block = groups[group];
+    block.bits &= mask;
+    block.previousBits &= mask;
+    return block.previousBits != 0;
+}
+
+/* a slot written again after its group's words were handed out: the group
+ * is retired to `previous` with its bits and starts a new block */
+template <class T>
+inline void retireGroup(Group0132a670<T> *groups, u32 group, u16 bit) /* derived name */
+{
+    Group0132a670<T> &block = groups[group];
+    if (!block.previous && (block.bits & bit)) {
+        block.previousBits = block.bits;
+        block.previous = block.current;
+        block.current = 0;
+        block.bits = 0;
+    }
+}
 
 /* the groups of an array brought forward, one after the other
  * (leaf_0132b6d0.cpp) */

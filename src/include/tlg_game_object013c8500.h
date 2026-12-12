@@ -246,24 +246,12 @@ struct Record00dd0ce0 {
     void *unknownB0; /* +0xb0: to FUN_013bf510 */
 };
 
-/* derived names: slot 6's table: a pointer at +0x10 (its low bit the kind,
- * as at +0x18 of slot 7's record), the mask of its nodes at +0x1c (all ones
- * when it has none), the nodes (a value, then its key; a node with a key of
- * kind 0 is empty) and the array of values with its count */
-struct Node00dd0f90 {
-    HksObject value; /* +0x0 */
-    HksObject key;   /* +0x10 */
-};
-
-struct Table00dd0f90 {
-    u8 unknown0[0x10];
-    u64 unknown10; /* +0x10 */
-    u8 unknown18[0x4];
-    u32 mask;            /* +0x1c */
-    Node00dd0f90 *nodes; /* +0x20 */
-    HksObject *array;    /* +0x28 */
-    u32 arrayCount;      /* +0x30 */
-};
+/* slot 6's table is the VM's table (tlg_hks.h's HksTable, the kind 5 of a
+ * value): 0xdd0f90 reads its metatable at +0x10 (the word's low bit set
+ * when it is a structure), the mask at +0x1c, the nodes at +0x20 (a node
+ * with a value of kind 0 is empty: `test byte [rcx+rdx+0x10], 0xf`) and the
+ * array part at +0x28 with its count at +0x30, as FUN_00db98e0 (Lua's
+ * luaH_next) does */
 
 /* derived names: slot 35's record: a 16-byte block (slot 36's kind, the
  * body there empty), an array of pointers (slot 37's kind: the unsigned
@@ -347,7 +335,7 @@ class Object013c8500 /* derived name */
     virtual void visit00dd0ce0(const Record00dd0ce0 *record);    /* 0xdd0ce0 */
     virtual void markUpvalue(const Upvalue00dd2e60 *upvalue);    /* 0xdd0f20 */
     virtual void markString(const HksString *string);            /* 0xdd0f80 */
-    virtual void visit00dd0f90(const Table00dd0f90 *table);      /* 0xdd0f90 */
+    virtual void visit00dd0f90(const HksTable *table);           /* 0xdd0f90 */
     virtual void markUserData(const UserData00dd2cf0 *userData); /* 0xdd1380 */
     virtual void visit00dd13d0(const Record00dd13d0 *record);    /* 0xdd13d0 */
     virtual void visit00dd1460(const Record00dd1460 *record);    /* 0xdd1460 */
@@ -386,7 +374,7 @@ class Object013c8500 /* derived name */
     virtual void beforeThread(const Record00dd0ce0 *thread);
     virtual void beforeUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void beforeString(const HksString *string);
-    virtual void beforeTable00dd0f90(const Table00dd0f90 *table);
+    virtual void beforeTable00dd0f90(const HksTable *table);
     virtual void beforeRecord00dd11d0(const Record00dd11d0 *record);
     virtual void beforeUserData(const UserData00dd2cf0 *userData);
     virtual void beforeCFunction(const Record00dd13d0 *function);
@@ -425,7 +413,7 @@ class Object013c8500 /* derived name */
     virtual void enterThread(const Record00dd0ce0 *thread);
     virtual void enterUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void enterString(const HksString *string);
-    virtual void enterTable00dd0f90(const Table00dd0f90 *table);
+    virtual void enterTable00dd0f90(const HksTable *table);
     virtual void enterRecord00dd11d0(const Record00dd11d0 *record);
     virtual void enterUserData(const UserData00dd2cf0 *userData);
     virtual void enterCFunction(const Record00dd13d0 *function);
@@ -464,7 +452,7 @@ class Object013c8500 /* derived name */
     virtual void afterThread(const Record00dd0ce0 *thread);
     virtual void afterUpvalue(const Upvalue00dd2e60 *upvalue);
     virtual void afterString(const HksString *string);
-    virtual void afterTable00dd0f90(const Table00dd0f90 *table);
+    virtual void afterTable00dd0f90(const HksTable *table);
     virtual void afterRecord00dd11d0(const Record00dd11d0 *record);
     virtual void afterUserData(const UserData00dd2cf0 *userData);
     virtual void afterCFunction(const Record00dd13d0 *function);
@@ -648,7 +636,7 @@ class Object013c8500 /* derived name */
      * thread (FUN_013bf510, kind 8) */
     void visit(const Upvalue00dd2e60 *upvalue);
     void visit(const HksString *string);
-    void visit(const Table00dd0f90 *table);
+    void visit(const HksTable *table);
     void visit(const Record00dd11d0 *record);
     void visit(const Record00dd1510 *method);
     void visit(const Record00dd1af0 *record);

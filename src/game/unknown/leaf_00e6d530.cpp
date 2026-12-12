@@ -22,7 +22,10 @@ void FUN_00e6ee00(Array002e2940<Object016b9108 *> *found, Object016b9108 *node,
  * their count, room made for 8 of them (64 with the third). Returns 1 with
  * the table pushed, else 0. */
 // NONMATCHING: 24/231 in a mini with leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp and func_00503fb0.cpp,
-// 801 bytes for 853 (round 1280B, 2 compiles): the blocks up to the array are the base's. Left,
+// 849 bytes for 853 (round 1786B: the array's lock a store of its own; the aligned diff,
+// scratch-archive/b1786/log/e6d530_full1.txt, now differs in registers (r12/r13 swapped from the
+// entry, ebx/r15 for the zero) and five instructions: (1) below looks resolved, to be re-read).
+// Before (round 1280B, 801 bytes): the blocks up to the array are the base's. Left,
 // two classes over the local array: (1) the base does not know it fresh at the room's making
 // (`cmp [rbp-0x64], eax; jae`, the block's null test and both reallocation arms, 0xe6d735 to
 // 0xe6d788), where here capacity and block fold to 0 and only slot 4 is called; (2) the loop

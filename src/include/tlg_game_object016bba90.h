@@ -22,7 +22,7 @@ class Object016bba90 : public Object013c8500 /* derived name */
     virtual ~Object016bba90();
     void FUN_00dd2590(const char *format, ...); /* derived name */
     virtual void enterThread(const lua_State *state);
-    virtual void enterTable00dd0f90(const Table00dd0f90 *table);
+    virtual void enterTable00dd0f90(const HksTable *table);
     virtual void enterUserData(const UserData00dd2cf0 *userData);
     virtual void enterCFunction(const Record00dd13d0 *function);
     virtual void enterClosure(const Record00dd1460 *closure);

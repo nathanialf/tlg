@@ -4,10 +4,12 @@
 #define TLG_GAME_OBJECT016A86D8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
+#include "tlg_simd.h"
 
 /* derived names: a 64-byte entry of Member0033a440's array, 16-byte
  * aligned (its block is asked for with alignment 16): an int and a byte,
@@ -15,22 +17,23 @@
  * (the loop at 0x33a530). Their meaning is not traced. */
 struct Entry0033a440 /* derived name */
 {
-    /* the second vector before the first (`vmovaps [rdx+rcx+0x30]` at
-     * 0x33a548, then +0x10 and the byte at +0x20) */
+    /* the second vector one store of its own, before the first and the
+     * byte after it (`vmovaps [rdx+rcx+0x30]` at 0x33a548, then +0x10
+     * and the byte at +0x20, cleared together) */
     Entry0033a440()
     {
         unknown0 = 0;
         unknown4 = 0;
-        unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         unknown10 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         unknown20 = 0;
+        unknown30 = _mm_setzero_ps();
     }
 
     int unknown0;      /* +0x0 */
     u8 unknown4;       /* +0x4 */
     Float4A unknown10; /* +0x10 */
     u8 unknown20;      /* +0x20 */
-    Float4A unknown30; /* +0x30 */
+    Vec4 unknown30;    /* +0x30 */
 };
 
 /* derived names: three words Member0033a440's constructor clears as one

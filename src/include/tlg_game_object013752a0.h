@@ -10,6 +10,7 @@
 #include "tlg_game_object0137bcf0.h"
 #include "tlg_game_object016c7d80.h"
 #include "tlg_game_holder009530f0.h"
+#include "tlg_game_array01343a80.h"
 
 /* derived names: an entry of the pool's tables: two keys, the session's
  * counted reference, the next entry of its bucket or of the free list

@@ -9,7 +9,8 @@
  * owner its header names). The value is constructed a second time after
  * the name's assignment (NameTable::findOrAdd: the base's stores at +0x8 to
  * +0x1c, the heap's index read again). */
-// NONMATCHING: 3 compiles (round 1483D). In a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp: 63/237, 937
+// NONMATCHING: 64/237, 902 bytes against 939, since round 1786B made the array's lock a store of
+// its own (log b1786/b85030_m1.txt; the text below is from before). 3 compiles (round 1483D). In a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp: 63/237, 937
 // bytes against 939, the clear loop and the append the base's. Left: (1) the base's allocation joins its two
 // paths before one construction, the new block's path storing the free list's head as the first entry and then
 // reading that entry's next (`mov [r13+0x180], r15; mov rax, [r15+0x20]; mov [r13+0x180], rax`): written that

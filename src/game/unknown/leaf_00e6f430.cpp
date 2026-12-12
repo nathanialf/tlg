@@ -3,19 +3,20 @@
 #include "tlg_game_text01342f30.h"
 #include "tlg_hks_gameapi.h"
 #include "tlg_hks_string.h"
+#include "tlg_game_array01343a80.h"
 
 /* FUN_00e6f430: the script's "EnumerateDirectory" (the name FUN_00e705b0
  * registers it under): two new tables for a directory of the data
  * directory: the names of its directories (kind 1), then the names of its
  * files (kind 0), a texture's ".dds" or ".tga" replaced by ".tex"; each
  * stored from the index 1. derived name */
-// NONMATCHING: the base's 2127 bytes and its 499 instructions but for two residuals, in a
-// mini with leaf_0139e0d0.cpp, leaf_013cba10.cpp and leaf_01342f30.cpp (2 compiles): (1) the
-// game object's load for the source (0xe6f4b0) is after the array's two tail stores and the
-// zero of the source's answer in the base, before them here (FUN_00e70120's first residual,
-// the same shape: no source lead); (2) module only: both copies of the ".tex" call hand
-// FUN_013cba10 its format here (`lea rsi`), the base hands none (0xe6f904, 0xe6fb1f): the link
-// propagates the only caller's constant into the callee (leaf_013cba10.cpp's note).
+// NONMATCHING: the base's 2127 bytes and its order but for one residual, module only, in a mini
+// with leaf_0139e0d0.cpp, leaf_013cba10.cpp and leaf_01342f30.cpp (round 1786B: the array's lock a
+// store of its own puts the game object's load for the source after the array's two tail stores,
+// as at 0xe6f4b0): both copies of the ".tex" call hand FUN_013cba10 its format here (`lea rsi`),
+// the base hands none (0xe6f904, 0xe6fb1f): the link propagates the only caller's constant into
+// the callee (leaf_013cba10.cpp's note). The mini's other differences are its general-dynamic TLS
+// reads and alignment padding.
 // Excluded by bytes: the search's last occurrence declared before its start (the two
 // initial values made in the other order at 0xe6f82c).
 // FORM TO REVIEW: the pattern formatted inside the listing's argument by a comma expression

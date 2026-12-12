@@ -22,6 +22,17 @@ class JsShaderResourceView : public Object0130acb0
     /* derived name; +0x30: the resource viewed (its state at +0x124 read
      * by FUN_01496c10, PrepareDispatch's call for each bound view) */
     Object016c3be0 *resource;
+    /* derived names, as FUN_0131cdb0 binds the view: a word kept by the
+     * context for each bound slot (+0x38), the view's kind (+0x44: 1 and
+     * 0xb are bound as a buffer, the others as a texture) and the
+     * library's descriptors, a texture's eight words at +0x58 and a
+     * buffer's four at +0x78 */
+    u64 unknown38;
+    u8 unknown40[0x44 - 0x40];
+    u32 kind;
+    u8 unknown48[0x58 - 0x48];
+    u32 texture[8];
+    u32 buffer[4];
 };
 
 #endif

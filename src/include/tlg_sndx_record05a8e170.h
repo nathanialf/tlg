@@ -82,6 +82,10 @@ struct Output05a8e170 {     /* derived name */
     Speakers00f0cdd0 back;  /* +0xb8 */
 };
 
+/* derived name: a function the update calls before (0) and after (1)
+ * itself, given its data, the phase and the step (FUN_00f02670) */
+typedef void (*UpdateHook05a8e170)(void *data, int phase, float step);
+
 /* derived names: the 0x1858-byte record the pointer at 0x5a8e170 holds,
  * with three mutexes at +0x0, +0x18 and +0x28 */
 struct Record05a8e170 { /* derived name */
@@ -107,7 +111,13 @@ struct Record05a8e170 { /* derived name */
     u32 targetMode;             /* +0x74: the setting "targetMode" */
     s32 outputMap[11];          /* +0x78: an output's index (FUN_00f0c470) */
     Output05a8e170 outputs[16]; /* +0xa4 */
-    u8 unknown17a4[0x1c];
+    /* +0x17a4: the step FUN_00f02670's update is at, 1 to 8, 0 outside it */
+    u32 stage;
+    u64 updates;    /* +0x17a8: the updates run */
+    f32 updateTime; /* +0x17b0: the last update's seconds, from its start to its end */
+    f32 mixTime;    /* +0x17b4: its seconds up to the end of FUN_00ed5340 */
+    f32 renderTime; /* +0x17b8: its seconds from there to its end */
+    u8 unknown17bc[0x4];
     u64 unknown17c0; /* +0x17c0: copied into a part stopped with mode 1 (FUN_00f0b5d0) */
     u8 unknown17c8[0x4];
     u32 unknown17cc;
@@ -121,9 +131,18 @@ struct Record05a8e170 { /* derived name */
     Generator05a8e170 *generators; /* +0x1800 */
     u32 generatorCount;            /* +0x1808: the setting "maxRandomGenerators" */
     u32 isUpdateSyncRender;        /* +0x180c: the setting "isUpdateSyncRender" */
-    u8 unknown1810[0x10];
-    u32 now; /* +0x1820: the runtime's running sample count (FUN_00ef8a70 reads it) */
-    u8 unknown1824[0x24];
+    /* +0x1810: the samples the output has played, which the update reads
+     * once into a volatile copy (0xf026e2) */
+    u64 samples;
+    u64 lastSamples; /* +0x1818: their count at the last update */
+    /* +0x1820: the samples played since the last update (FUN_00f02670), the
+     * runtime's running sample count (FUN_00ef8a70 reads it) */
+    u32 now;
+    u8 unknown1824[0x4];
+    UpdateHook05a8e170 beforeUpdate; /* +0x1828: called with 0 and the step */
+    UpdateHook05a8e170 afterUpdate;  /* +0x1830: called with 1 and the step */
+    void *beforeUpdateData;          /* +0x1838 */
+    void *afterUpdateData;           /* +0x1840 */
     /* +0x1848 and +0x1850: the user's filter callback and its argument: for
      * a filter type from 0x10 to 0x7f FUN_00ec9010 calls it with the type,
      * the order, the frequency, resonance and gain and the five coefficients
@@ -135,6 +154,9 @@ struct Record05a8e170 { /* derived name */
 
 static_assert(sizeof(Output05a8e170) == 0x170, "an output is 0x170 bytes");
 static_assert(__builtin_offsetof(Record05a8e170, outputs) == 0xa4, "the outputs at +0xa4");
+static_assert(__builtin_offsetof(Record05a8e170, stage) == 0x17a4, "the update's step at +0x17a4");
+static_assert(__builtin_offsetof(Record05a8e170, samples) == 0x1810, "the samples at +0x1810");
+static_assert(__builtin_offsetof(Record05a8e170, beforeUpdate) == 0x1828, "the hooks at +0x1828");
 static_assert(sizeof(Record05a8e170) == 0x1858, "the record is 0x1858 bytes");
 
 extern Record05a8e170 *D_5a8e170;

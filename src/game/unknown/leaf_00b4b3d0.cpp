@@ -34,14 +34,15 @@ void FUN_00b4b3d0(Object016b64f8 *self, float time) /* derived name */
         approach(self->level98, self->target94, time, 142.85f);
     }
     if (self->ticks18c < 300) {
-        if (self->node && (self->node->unknown24 & 1)) {
+        if (self->unknown28 && (static_cast<Object016b85e0 *>(self->unknown28)->unknown24 & 1)) {
             self->ticks18c = 0;
             return;
         }
         if (++self->ticks18c == 300) {
             static const Name D_5833c18("SoundMarker.SndEnd", false); /* derived name */
-            const Name &holder =
-                self->node ? self->node->name : STATIC_NAME(D_5833c28, "standalone");
+            const Name &holder = self->unknown28
+                                     ? static_cast<Object016b85e0 *>(self->unknown28)->name
+                                     : STATIC_NAME(D_5833c28, "standalone");
             Name a = D_5833c18;
             Name b = self->name;
             Name c = holder;

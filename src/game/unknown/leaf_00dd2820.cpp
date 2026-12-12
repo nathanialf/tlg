@@ -144,19 +144,12 @@ void Object016bba90::enterThread(const lua_State *state)
  * metatable, then for each entry (Lua's next) whose key or value is of a
  * collected kind a link to each such one, numbered from 1, weak by the
  * metatable's mode ('k' the keys, 'v' the values), the closing tag */
-// NONMATCHING: module only. Equal (197 instructions, 732 bytes) in a mini with hks_assert.cpp (round 1777E:
-// hksAssertFailed is in line in the base, its printf at 0xdd2ce3); single-unit the assertion is a call. Found:
-// the collected-kind tests are switches at the site like the siblings' (the base lowers four as bit tests of
-// 0x17f0 from 0), and the metatable is tested and printed as the visitor's own u64 member (the weakness's
-// reload then merges with a constant 0 on the skip path, base `mov esi, 0`). Not a row: the cast below
-// is between two models of one table (Table00dd0f90, the visitor's view, and HksTable): the visitor's
-// record merged into HksTable removes it.
-void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
+void Object016bba90::enterTable00dd0f90(const HksTable *table)
 {
-    HksTable *hash = reinterpret_cast<HksTable *>(const_cast<Table00dd0f90 *>(table));
+    HksTable *hash = const_cast<HksTable *>(table);
     FUN_00dd2590(D_15bccf7, table, D_15bcdfd);
-    if (table->unknown10)
-        FUN_00dd2590(D_15bcd4c, table->unknown10, D_15bce07);
+    if (hash->metatable)
+        FUN_00dd2590(D_15bcd4c, hash->metatable, D_15bce07);
     HksObject key;
     key.type = 0;
     const int weakness = getTableWeakness(thread, hash);
@@ -167,6 +160,9 @@ void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
         const HksObject value = FUN_00db98e0(hash, &key);
         if (!(value.type & 0xf))
             break;
+        /* an entry with neither its key nor its value of a collected kind
+         * (a string, a table, a function, a userdata, a thread or a
+         * structure) is skipped */
         switch (key.type & 0xf) {
         case 4:
         case 5:
@@ -236,20 +232,12 @@ void Object016bba90::enterUserData(const UserData00dd2cf0 *userData)
  * upvalues, a link (numbered from 1) to each upvalue of a collected kind
  * (4 to 10 and 12), the
  * link to its environment unless it is the state's, the closing tag */
-// NONMATCHING: 235 bytes for 236, 27/67 single-unit (round 911E, 2 compiles; three before). With a 64-bit
-// signed counter the pointer walk, the 64-bit compare with the sign-extended count and the field number as a
-// 32-bit add of its own are the base's. One residual: the base steps the counter in the loop's first block
-// (`mov rdx, r12; lea r12, [rdx+1]` at 0xdd2dd3, the old value kept for `inc edx` in the arm), this build in
-// the last (`lea edx, [r12+1]` in the arm, `inc r12` after the call). Measured: an int counter with `i + 1`
-// in the arm gives the increment in both arms (238 bytes); an int counter with a second int counted beside
-// it shares the 64-bit increment (`inc rbx` first, `mov edx, ebx`, 233 bytes). Lead: what puts the 64-bit
-// increment in the first block without the field number reading it.
 void Object016bba90::enterCFunction(const Record00dd13d0 *function)
 {
     FUN_00dd2590(D_15bccf7, function, D_15bce31);
     FUN_00dd2590(D_15bce3c, function->count);
-    for (s64 i = 0; i < function->count; ++i) {
-        const HksObject *value = &function->values[i];
+    for (s64 i = 0; i < function->count;) {
+        const HksObject *value = &function->values[i++];
         switch (value->type & 0xf) {
         case 4:
         case 5:
@@ -259,7 +247,7 @@ void Object016bba90::enterCFunction(const Record00dd13d0 *function)
         case 9:
         case 10:
         case 12:
-            FUN_00dd2590(D_15bcd1a, static_cast<int>(i) + 1, value->value.pointer, D_14b31f3);
+            FUN_00dd2590(D_15bcd1a, static_cast<int>(i), value->value.pointer, D_14b31f3);
             break;
         }
     }

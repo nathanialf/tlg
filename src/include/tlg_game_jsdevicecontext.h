@@ -37,6 +37,17 @@ class Object016c3be0;
 
 class JsDeviceContext;
 
+/* derived name: the lowest set bit of a 128-bit mask (the low word's when it
+ * has one, else 64 and the high word's; PrepareDispatch and FUN_0131cdb0) */
+static inline u32 lowestBit128(unsigned __int128 mask)
+{
+    const u64 low = static_cast<u64>(mask);
+    u32 bit = static_cast<u32>(__tzcnt_u64(low));
+    if (low == 0)
+        bit = static_cast<u32>(__tzcnt_u64(static_cast<u64>(mask >> 64))) + 64;
+    return bit;
+}
+
 /* derived name: the member's compute state written before a dispatch
  * (slots 10 and 11) */
 void FUN_0132eb10(Member01313f00 *member);
@@ -44,17 +55,14 @@ void FUN_0132eb10(Member01313f00 *member);
 /* derived names: the compute shader slot 7 stores at +0x4670 (the check of
  * PrepareDispatch names the member m_pCurrentComputeShader, 0x15ccfd6; the
  * compute context's slot 7 stores the same at +0x1d10):
- * the shader resource slots it reads in a 128-bit mask at +0xf0, the
- * unordered access slots in a 32-bit mask at +0x100, its code at +0x120;
- * the rest not traced */
+ * the slots it reads in its usage at +0x30 (the shader resources' 128-bit
+ * mask at +0xf0, the unordered access views' at +0x100), its code at
+ * +0x120; the rest not traced */
 struct JsComputeShader { /* derived name */
     u8 unknown0[0x2c];
     u32 unknown2c;       /* +0x2c: the context's +0x47ac, stored before a dispatch */
     Usage0131cdb0 usage; /* +0x30 */
-    u8 unknowne4[0xf0 - 0xe4];
-    unsigned __int128 resourceSlots; /* +0xf0 */
-    u32 uavSlots;                    /* +0x100 */
-    u8 unknown104[0x120 - 0x104];
+    u8 unknown110[0x120 - 0x110];
     const CsShader0132bd70 *shader; /* +0x120 */
 };
 
@@ -159,7 +167,7 @@ class JsDeviceContext final : public JsDeviceContextBase
      * bound (0x131cdb0) */
     void FUN_01496c10(Object016c3be0 *resource);
     void FUN_01498620(u32 flags);
-    void FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage);
+    bool FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage);
     /* slot 12 (0x1319870): the query's slot 4 (leaf_01319870.cpp) */
     void End(Object01499f30 *pAsync); /* derived name */
     /* slot 13 (0x1319890): the query's slot 5, -2 without one */
@@ -297,7 +305,7 @@ class JsDeviceContext final : public JsDeviceContextBase
             u32 slot = StartSlot + i;
             if (m_samplers[stage][slot] != ppSamplers[i]) {
                 m_samplers[stage][slot] = ppSamplers[i];
-                m_dirtySamplers |= 1 << slot;
+                m_dirtySamplers[stage] |= 1 << slot;
             }
         }
     }
@@ -449,11 +457,21 @@ class JsDeviceContext final : public JsDeviceContextBase
                                            [JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x580 */
     JsSamplerState
         *m_samplers[JS_SHADER_STAGE_COUNT][JS_COMMONSHADER_SAMPLER_SLOT_COUNT]; /* +0x1d80 */
-    u8 unknown2080[0x14];
-    u32 m_dirtySamplers; /* +0x2094: a bit for each sampler slot changed */
+    /* +0x2080: a bit for each sampler slot changed, per stage (FUN_0131cdb0
+     * binds the changed ones the shader reads and clears their bits) */
+    u32 m_dirtySamplers[JS_SHADER_STAGE_COUNT];
     JsUnorderedAccessView *m_unorderedAccessViews[JS_PS_CS_UAV_REGISTER_COUNT]; /* +0x2098 */
     u32 m_initialCounts[JS_PS_CS_UAV_REGISTER_COUNT];                           /* +0x20d8 */
-    u8 unknown20f8[0x447c - 0x20f8];
+    /* derived names: what FUN_0131cdb0 bound last, by the member's stage
+     * (seven; the context's own stage picks the bindings): each constant
+     * buffer's serial, each shader resource view's and unordered access
+     * view's word at +0x38 (the compute stage's views only) and each
+     * sampler */
+    long boundConstantBuffers[7][JS_CONSTANT_BUFFER_STAGE_SLOT_COUNT];      /* +0x20f8 */
+    u64 boundShaderResources[7][JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x2478 */
+    JsSamplerState *boundSamplers[7][JS_COMMONSHADER_SAMPLER_SLOT_COUNT];   /* +0x4078 */
+    u64 boundUnorderedAccessViews[JS_PS_CS_UAV_REGISTER_COUNT];             /* +0x43f8 */
+    u8 unknown4438[0x447c - 0x4438];
     u8 changed447c; /* +0x447c (derived name) */
     u8 unknown447d[3];
     u32 topology; /* +0x4480 (derived name) */

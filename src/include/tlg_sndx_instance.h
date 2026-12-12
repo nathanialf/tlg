@@ -121,6 +121,17 @@ static_assert(offsetof(SndxInstance05a8e008, unknown2c4) == 0x2c4, "the reset's 
 static_assert(offsetof(SndxInstance05a8e008, categoryFlags) == 0x428, "the category flags");
 static_assert(offsetof(SndxInstance05a8e008, unknown550) == 0x550, "the kept count");
 
+/* derived names: the instance's spin lock taken and given back */
+inline void sndxInstanceLock(SndxInstance05a8e008 *instance)
+{
+    SNDX_SPIN_LOCK(&instance->lock10c);
+}
+
+inline void sndxInstanceUnlock(SndxInstance05a8e008 *instance)
+{
+    sndxSpinUnlock(&instance->lock10c);
+}
+
 /* derived names: a place in the block's chain of instances: the instance at
  * +0x10 (the block's first at its +0x10, each instance's next at its +0x18) */
 struct InstanceLink05a8e008 { /* derived name */

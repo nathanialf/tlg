@@ -815,18 +815,6 @@ template <class T, unsigned Size> void Array0052d740<T, Size>::reset()
     }
 }
 
-/* derived name: such an array with an int of its own in the array's tail
- * padding at +0x14 (FUN_002e2940: `mov dword [rbx+0x7c], 0` after the
- * allocator's index at +0x78, the array at +0x68, the same at +0x9c and
- * +0x434; FUN_0033a440: `mov dword [rbx+0x5c], 0`, the array at +0x48) */
-template <class T, unsigned Size = 0>
-struct Array002e2940 : public Array0052d740<T, Size> { /* derived name */
-
-    Array002e2940() : unknown14(0) {}
-
-    int unknown14; /* +0x14 */
-};
-
 /* The arrays of Names: their append and their emptying are compiled once,
  * in their own units (FUN_01344a20, FUN_01344d90), and called everywhere
  * else: about 100 functions of the base call FUN_01344a20 and none holds

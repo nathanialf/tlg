@@ -22,7 +22,18 @@ class JsUnorderedAccessView : public Object0130acb0
     /* derived name; +0x30: the resource viewed (its state at +0x124 read
      * by FUN_01496c10, PrepareDispatch's call for each bound view) */
     Object016c3be0 *resource;
-    u8 unknown38[0x84 - 0x38];
+    /* derived names, as FUN_0131cdb0 binds the view: a word kept by the
+     * context for its slot (+0x38), the view's kind (+0x44: 1 is bound as
+     * a buffer, the others as a texture), its flags (+0x50: bit 1, the
+     * count set from the initial count) and the library's descriptors, a
+     * texture's eight words at +0x54 and a buffer's four at +0x74 */
+    u64 unknown38;
+    u8 unknown40[0x44 - 0x40];
+    u32 kind;
+    u8 unknown48[0x50 - 0x48];
+    u32 flags;
+    u32 texture[8];
+    u32 buffer[4];
     u32 counterSlot;  /* derived name; +0x84: the index of its count (JsDeviceContext's slot 16) */
     u32 initialCount; /* derived name; +0x88 */
 };

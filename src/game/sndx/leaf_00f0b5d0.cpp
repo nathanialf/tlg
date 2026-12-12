@@ -2,24 +2,8 @@
 #include "tlg_sndx_part.h"
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_record05a8e170.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
-
-/* derived names: what a voice's +0x10 points to: a function at +0x20 called
- * with the voice and the mode of a stop */
-struct VoiceOps00f0b830 { /* derived name */
-    u8 unknown0[0x20];
-    void (*unknown20)(SndxVoice00f0b5d0 *voice, int unknown1); /* +0x20 */
-};
-
-/* derived names: a voice of the runtime, as the stop reads and clears it */
-struct SndxVoice00f0b5d0 {   /* derived name */
-    SndxPart00f0b5d0 *owner; /* +0x0: the part that has it */
-    u8 unknown8[0x8];
-    const VoiceOps00f0b830 *ops; /* +0x10 */
-    u8 unknown18[0x4];
-    u32 flags;    /* +0x1c: bit 1 has its function at +0x20 of the ops called */
-    u8 unknown20; /* +0x20 */
-};
 
 static const u32 kPartPlaces = 8;    /* derived name */
 static const u32 kPlaceWord = 2;     /* derived name: parameter 75's word of the marks */
@@ -35,7 +19,7 @@ static inline void releaseVoices(SndxVoice00f0b5d0 *const *voices, u32 count,
         SndxVoice00f0b5d0 *voice = voices[i];
         if (voice->flags & 2)
             voice->ops->unknown20(voice, mode);
-        voice->unknown20 = 0;
+        voice->state = 0;
         voice->flags = 0;
         voice->owner = 0;
     }
@@ -53,6 +37,11 @@ static inline void releaseVoices(SndxVoice00f0b5d0 *const *voices, u32 count,
 // and the part take r15/r12 for the base's r12/r13. Next: what keeps the arm from SimplifyCFG's
 // FoldTwoEntryPHINode (load and sext at cost 2, PHINodeFoldingThreshold 2): an arm costing more, or a
 // read that is not dereferenceable (the place values reached through a pointer rather than the local)
+// Round 1788C (1 compile): the test as `parameters.isSet(75 + place)` leaves the loop rolled in both
+// stages (387 bytes, the arm a branch): the base's branchy copies need a loop the early full unroll
+// refuses and the late one (after the last CFGSimplification of stage 1) accepts. Region question
+// (round 1792C, no compile): which form shrinks the body between the two unrolls; the lead is
+// FUN_00ecd2a0's (sndx_string.cpp): a test out of line at the compile and inlined by the link
 void FUN_00f0b5d0(SndxPart00f0b5d0 *part, int mode) /* derived name */
 {
     if (mode == kStopKeepsTime)

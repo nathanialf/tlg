@@ -1,35 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_part.h"
+#include "tlg_sndx_runtime.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
 
-/* derived names: the sound runtime's state, the object the pointer at
- * 0x5a8dfa0 holds, as far as its voices */
-struct SndxVoice05a8dfa0;
-
-struct SndxVoiceOwner05a8dfa0 { /* derived name */
-    u8 unknown0[0x80];
-    SndxVoice05a8dfa0 *voice80; /* +0x80: the voice that plays for it */
-    u8 unknown88[0x79];
-    u8 unknown101; /* +0x101: the voice at +0x80 stands in */
-};
-
-struct SndxVoice05a8dfa0 {         /* derived name */
-    SndxVoiceOwner05a8dfa0 *owner; /* +0x0 */
-    u8 unknown8[0x14];
-    s32 unknown1c; /* +0x1c: not zero while the voice plays */
-    u8 unknown20[0x88];
-};
-
-struct SndxRuntime05a8dfa0 { /* derived name */
-    u8 unknown0[0x40];
-    SndxVoice05a8dfa0 *voices; /* +0x40: 0xa8 bytes each */
-    u32 voiceCount;            /* +0x48 */
-};
-
-extern SndxRuntime05a8dfa0 *D_5a8dfa0;
-
-/* derived name: the count of the voices that play (a voice whose owner's
- * flag at +0x101 is set counts by the owner's voice), -3 when the runtime is
+/* derived name: the count of the voices that play (a voice whose owner
+ * has others counts by its first other), -3 when the runtime is
  * not running */
 static int countPlayingVoices()
 {
@@ -40,12 +17,12 @@ static int countPlayingVoices()
     int result = -3;
     if (sndxEnter(current, next) == 0) {
         int count = 0;
-        SndxVoice05a8dfa0 *voice = D_5a8dfa0->voices;
-        for (u32 i = 0; i < D_5a8dfa0->voiceCount; ++i, ++voice) {
-            const SndxVoice05a8dfa0 *playing = voice;
-            if (voice->owner && voice->owner->unknown101)
-                playing = voice->owner->voice80;
-            if (playing->unknown1c)
+        SndxChannel05a8dfa0 *voice = D_5a8dfa0->channels;
+        for (u32 i = 0; i < D_5a8dfa0->channelVoices; ++i, ++voice) {
+            const SndxChannel05a8dfa0 *playing = voice;
+            if (voice->owner && voice->owner->pending)
+                playing = voice->owner->others[0];
+            if (playing->flags)
                 ++count;
         }
         if (sndxLeave(current, next) == 0)

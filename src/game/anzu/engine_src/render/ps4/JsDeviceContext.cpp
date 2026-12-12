@@ -127,7 +127,7 @@ void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget014
     memset(constants, 0, 16);
     Buffer0132acd0 buffer;
     buffer.initAsConstantBuffer(constants, 16);
-    FUN_0132acd0(&member, 1, 0, &buffer);
+    FUN_0132acd0(&member, 1, 0, buffer.regs);
     FUN_0132f5c0(context, 0, 0, target->word30 & 0xffff, target->word30 >> 16, kMaximumZValue,
                  kMaximumZValue);
     FUN_0132e330(&member);

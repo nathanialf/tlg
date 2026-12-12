@@ -23,11 +23,19 @@ struct Member0132c860 {
     u8 unknown0[0x1828];
 };
 
-/* derived names: what FUN_0131cdb0 reads of the compute shader's resource
- * usage at +0x30 (a mask of 16 bits at +0xb0); the rest not traced */
+/* derived names: what FUN_0131cdb0 reads of a shader's resource usage (the
+ * compute shader's at +0x30): the masks of the slots the shader reads, its
+ * constant buffers in the low 16 bits at +0xb0, its samplers at +0xb4, its
+ * shader resources in 128 bits at +0xc0 and its unordered access views at
+ * +0xd0 (PrepareDispatch reads the last two); the rest not traced */
 struct Usage0131cdb0 {
     u8 unknown0[0xb0];
-    u32 unknownb0; /* +0xb0 */
+    u32 constantBufferSlots; /* +0xb0 */
+    u32 samplerSlots;        /* +0xb4 */
+    u8 unknownb8[0xc0 - 0xb8];
+    unsigned __int128 resourceSlots; /* +0xc0 */
+    u32 uavSlots;                    /* +0xd0 */
+    u8 unknownd4[0xe0 - 0xd4];
 };
 
 /* derived names: the shader code the compute shader holds at +0x120: a word
@@ -104,15 +112,16 @@ struct Buffer0132acd0 {
 struct Stage0132a670 {
     u32 unknown0; /* +0x0: the first stage's, shifted right 2 into FUN_0132eb10's first packet */
     u8 pad4[0x8 - 0x4];
-    Group0132a670<Resource0132a670> resources[16]; /* +0x8 */
-    u8 pad188[0x30];
+    Group0132a670<Resource0132a670> resources[16];        /* +0x8 */
+    Group0132a670<Descriptor0132a670> samplers[2];        /* +0x188 */
     Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b8 */
     u8 pad200[0x60];
     Group0132a670<Descriptor0132a670> unordered[2]; /* +0x260 */
     u8 pad290[0xf8];
-    u64 resourceMask[2];  /* +0x388 */
-    u64 resourceBound[2]; /* +0x398 */
-    u8 pad3a8[0x10];
+    u64 resourceMask[2];     /* +0x388 */
+    u64 resourceBound[2];    /* +0x398 */
+    u64 samplerMask;         /* +0x3a8 */
+    u64 samplerBound;        /* +0x3b0 */
     u64 constantBufferMask;  /* +0x3b8 */
     u64 constantBufferBound; /* +0x3c0 */
     u64 unorderedMask;       /* +0x3c8 */
@@ -125,8 +134,10 @@ struct Stage0132a670 {
     u32 size;          /* +0x444: bits 0 to 22 of its header */
     u16 userDataCount; /* +0x448 */
     u16 userDataEnd;   /* +0x44a: the register after its last slot, 0 for none */
-    u8 padding44c[3];
-    u8 changes; /* +0x44f */
+    /* +0x44c: the kinds of slot changed in bits 24 to 31 (0x20000000 the
+     * samplers, written as a word: FUN_0131cdb0 keeps the word's address
+     * and sets its high byte, `or byte [rdx + 3], 0x20`) */
+    u32 changes;
 };
 
 /* a stage's words in the constant engine's memory */
@@ -209,6 +220,38 @@ struct Member01313f00 {
             (stage * kStageWords0132a670 + 0x540 + group * 32) * 4, words));
     }
 
+    /* a group of eight sampler slots: 32 words */
+    Descriptor0132a670 *allocateSamplers(u32 stage, u32 group)
+    {
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(
+            (stage * kStageWords0132a670 + 0x480 + group * 32) * 4, 32));
+    }
+
+    /* a sampler set in a stage's slot: its four words (the sampler state's
+     * at +0x64) copied into the group's block, the slot marked set; the
+     * stage marked when the slot is bound (FUN_0131cdb0's, inlined there:
+     * the setters of the other tables are out of line, leaf_0132a670.cpp) */
+    void setSampler(u32 stage, u32 index, const u32 *sampler)
+    {
+        u8 stageBit = 1 << stage;
+        shadersDirty |= stageBit;
+        u32 slot = index & 7;
+        u16 bit = 1 << (15 - slot);
+        u32 group = index >> 3;
+        Stage0132a670 &state = stageTables[stage];
+        Group0132a670<Descriptor0132a670> &block = state.samplers[group];
+        retireGroup(state.samplers, group, bit);
+        if (!block.current)
+            block.current = allocateSamplers(stage, group);
+        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
+        setSlot(state.samplers, group, bit);
+        u16 mask = 1 << index;
+        if (state.samplerBound & mask)
+            slotsSet |= stageBit;
+        state.samplerMask |= mask;
+        state.changes |= 0x20000000;
+    }
+
     /* a group of eight unordered slots of the first stage, two descriptors each */
     Descriptor0132a670 *allocateUnordered(u32 group)
     {
@@ -224,8 +267,15 @@ void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader,
                   Member0132c860 *state); /* derived name */
 /* derived name: the member's preparation before a draw (not written) */
 void FUN_0132e330(Member01313f00 *member);
-/* derived name: a constant buffer set in a stage's slot (leaf_0132a670.cpp) */
-void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const Buffer0132acd0 *buffer);
+/* derived names: the library's setters of a stage's slots (leaf_0132a670.cpp),
+ * each given the descriptor's words: a shader resource as a texture (eight
+ * words) or a buffer (four), a constant buffer, and the first stage's
+ * unordered access views likewise */
+void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture);
+void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer);
+void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer);
+void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view);
+void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view);
 
 /* derived name: a compute shader's code set: given to the state first when
  * it is not the one the member last set (PrepareDispatch, and 0x131d4b0 with the code at 0x5adaa90's

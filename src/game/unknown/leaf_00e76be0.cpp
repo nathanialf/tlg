@@ -13,7 +13,8 @@ void FUN_00cbce00(Object05945a38 *table, Array05943280<Name> *names, const char 
  * holds, sorted (FUN_00cbce00), those that hold the first argument's string
  * when one is given, only the flagged objects when the second argument is
  * true; the names are stored from the index 1. derived name */
-// NONMATCHING: 60/242 in a mini with leaf_00cbce00.cpp, leaf_0139e0d0.cpp, leaf_01344a20.cpp,
+// NONMATCHING: 66/242 (60/242 before the array's lock became a store of its own, round 1786B;
+// the same 902 bytes) in a mini with leaf_00cbce00.cpp, leaf_0139e0d0.cpp, leaf_01344a20.cpp,
 // leaf_01344d90.cpp and leaf_00cbd710.cpp (902 bytes, base 922); the entry, the two arguments,
 // the array's construction, the guard on the count read before the table's creation (the link
 // stage sees FUN_00cbce00 keep no pointer to the array), the loop's two copies and the release

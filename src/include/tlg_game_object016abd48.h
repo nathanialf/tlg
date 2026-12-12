@@ -97,10 +97,9 @@ class Object016abd48 : public Object016c81c0 /* derived name */
     u8 unknown850[0x8];
     Record0135e8c0 record858; /* +0x858 */
     u8 unknown8e0[0x8];
-    Record0135e8c0 record8e8;                 /* +0x8e8 */
-    Ref00503fb0<Object016b9108> reference970; /* +0x970 */
-    Table0134fb80 table978;                   /* +0x978 */
-    u8 unknownd90[0x8];
+    Record0135e8c0 record8e8;                                 /* +0x8e8 */
+    Ref00503fb0<Object016b9108> reference970;                 /* +0x970 */
+    Table0134fb80 table978;                                   /* +0x978 */
     Array05943280<Ref00503fb0<Object016b9108>> referencesd98; /* +0xd98 */
     Array05943280<Ref00503fb0<Object016b9108>> referencesdb0; /* +0xdb0 */
     u8 unknowndc8[0x38];

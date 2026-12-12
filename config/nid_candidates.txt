@@ -982,3 +982,4 @@ ungetc
 fscanf
 ferror
 strpbrk
+scePthreadGetthreadid

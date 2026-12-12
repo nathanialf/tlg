@@ -64,12 +64,6 @@ static inline s64 resourceOffset(const SndxInstance05a8e008 *instance, const s32
 /* derived name: the instance takes a setting: its flags and values, and when
  * bit 0 of the flags is set, its records' parameters under the instance's
  * lock */
-// NONMATCHING: 220/229 single-unit, 969 bytes both (round 1481S), placement only: the
-// tries' zero store before `mov r15d, 1` and the lock pointer's spill in the base (after
-// them here), and each of cases 2 and 3 zeroes its index (`xor r12d`/`xor ebx`) before
-// the count's `cmp ..., 0` in the base, after the `je` here (an edge block of its own:
-// PHIElimination's critical-edge split, the cause in the source not found); FUN_00edb7d0
-// stays defined and equal in a mini with its unit
 void FUN_00ed8a80(SndxInstance05a8e008 *instance, const Setting00ed8a80 *setting) /* derived name */
 {
     instance->unknown40 = resourceOffset(instance, &setting->offsetC);
@@ -86,12 +80,13 @@ void FUN_00ed8a80(SndxInstance05a8e008 *instance, const Setting00ed8a80 *setting
     instance->unknown42c = setting->volume * (1.0f / 16384);
     if (!(flags & 1))
         return;
-    sndxSpinLock(&instance->lock10c);
+    sndxInstanceLock(instance);
     for (const Record00ed8a80 *record = &setting->first; record; record = record->next()) {
         switch (record->kind) {
-        case 2:
+        case 2: {
+            const Send00ed8a80 *sends = record->sends;
             for (u32 i = 0; i < record->count; ++i) {
-                const Send00ed8a80 &send = record->sends[i];
+                const Send00ed8a80 &send = sends[i];
                 FUN_00edb7d0(&instance->parameters, 0x23 + i, send.unknown0);
                 FUN_00edb7d0(&instance->parameters, 0x2b + i, send.unknown1);
                 FUN_00edb7d0(&instance->parameters, 0x33 + i, send.unknown2);
@@ -99,14 +94,17 @@ void FUN_00ed8a80(SndxInstance05a8e008 *instance, const Setting00ed8a80 *setting
                 FUN_00edb7d0(&instance->parameters, 0x43 + i, send.unknown6 * (1.0f / 4096));
             }
             break;
-        case 3:
+        }
+        case 3: {
+            const Place00ed8a80 *places = record->places;
             for (u32 i = 0; i < record->count; ++i) {
-                const Place00ed8a80 &place = record->places[i];
+                const Place00ed8a80 &place = places[i];
                 FUN_00edb7d0(&instance->parameters, 0x4b + place.index, place.unknown1);
                 FUN_00edb7d0(&instance->parameters, 0x53 + place.index,
                              place.unknown2 * (1.0f / 16384));
             }
             break;
+        }
         case 7:
             FUN_00edb7d0(&instance->parameters, 0, record->byteValue);
             break;
@@ -125,5 +123,5 @@ void FUN_00ed8a80(SndxInstance05a8e008 *instance, const Setting00ed8a80 *setting
             break;
         }
     }
-    sndxSpinUnlock(&instance->lock10c);
+    sndxInstanceUnlock(instance);
 }

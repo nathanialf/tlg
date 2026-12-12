@@ -4,6 +4,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_busnode00eccf50.h"
+#include "tlg_sndx_runtime.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
@@ -139,17 +140,6 @@ int FUN_00ebf620(Arena00ebf620 *arena) /* derived name */
     return 0;
 }
 
-/* derived names: the sound runtime's state, the object the pointer at
- * 0x5a8dfa0 holds, as far as this unit reads it */
-struct Runtime00ebf6b0 { /* derived name */
-    u8 unknown0[0xa8];
-    Node00eccf50 nodes[128]; /* +0xa8 */
-    Racks00ebf6b0 *group;    /* +0x4ca8: the first slot's racks (FUN_00ecccc0) */
-    u8 unknown4cb0[0x38];
-    void (*hook4ce8)(); /* +0x4ce8: FUN_00ec3870 or none */
-};
-
-extern Runtime00ebf6b0 *D_5a8dfa0;
 extern void (*D_57ad998)(void *pointer);
 
 /* derived name: FUN_00ebf620's counterpart in the table at 0x57ada38: with a

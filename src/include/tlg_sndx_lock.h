@@ -71,15 +71,23 @@ inline void sndxBackOff(u32 count)
 /* derived names: a lock word, taken by exchanging 0 for 1; each failed try
  * backs off. The count of tries is volatile: the program waits on it, and
  * every site keeps it in the frame and reads it once a pass (0xed7a0b,
- * 0xebe16b, 0xefaf26) */
+ * 0xebe16b, 0xefaf26). The macro takes the word's address after the count
+ * is stored (0xed8b2b, the count, before 0xed8b38, the address's spill, in
+ * FUN_00ed8a80); a function over it takes it before (0xed7efb, the instance
+ * read, before 0xed7f02, the count, in FUN_00ed7e60) */
+#define SNDX_SPIN_LOCK(word) /* derived name */                                                    \
+    do {                                                                                           \
+        /* volatile: the count of tries, as read (see above) */                                    \
+        volatile u32 tries = 0;                                                                    \
+        while (sndxCompareAndSwap(word, 0, 1) != 0) {                                              \
+            sndxBackOff(tries);                                                                    \
+            ++tries;                                                                               \
+        }                                                                                          \
+    } while (0)
+
 inline void sndxSpinLock(s32 *lock)
 {
-    /* volatile: the count of tries, as read (see above) */
-    volatile u32 tries = 0;
-    while (sndxCompareAndSwap(lock, 0, 1) != 0) {
-        sndxBackOff(tries);
-        ++tries;
-    }
+    SNDX_SPIN_LOCK(lock);
 }
 
 /* the lock word given back: 1 exchanged for 0 */

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_hks.h"
@@ -30,7 +31,8 @@ static inline const char *stringOrNull(lua_State *state, int argument)
  * table of the descriptions of its type's properties under their names (the
  * properties with flag 9 left out; a property with no name's string under
  * nil). Nil for anything else. Returns 1. */
-// NONMATCHING: 84/217 in a mini with func_00cbb000.cpp, leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp,
+// NONMATCHING: 107/217 (84/217 before the array's lock became a store of its own, round 1786B;
+// registers and one copy left, scratch-archive/b1786/log/e73d90_full1.txt) in a mini with func_00cbb000.cpp, leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp,
 // leaf_00cba3b0.cpp and func_00503fb0.cpp, 827 bytes for 827 (round 1286B, 2 compiles; the TLS
 // reads are the mini's general-dynamic form). With FUN_00cba3b0's body in the module the loop
 // reads the array's block and count once, and the unsigned counter with the signed element

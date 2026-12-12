@@ -2,77 +2,10 @@
 #include "tlg_sce_audio3d.h"
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
+#include "tlg_sndx_runtime.h"
 #include "tlg_sndx_trace.h"
+#include "tlg_sndx_voice.h"
 #include "tlg_types.h"
-
-/* derived names: a voice of the runtime (its index in the voice rack at
- * +0x8; the list it is on at +0xa8, the next on that list at +0xb0, as
- * leaf_00ee63b0.cpp reads them) */
-struct VoiceOps00f0b830; /* derived name */
-
-struct SndxVoice00f0b5d0 {   /* derived name */
-    SndxPart00f0b5d0 *owner; /* +0x0: the part that has it, stopped when another takes it */
-    u16 index;               /* +0x8 */
-    u8 unknowna[0x6];
-    const VoiceOps00f0b830 *ops; /* +0x10 */
-    u8 unknown18[0x4];
-    u32 flags;    /* +0x1c: 1 when taken; bit 1 has its function at +0x20 of the ops called */
-    u8 unknown20; /* +0x20 */
-    u8 unknown21; /* +0x21: +0x22 when taken */
-    u8 unknown22; /* +0x22 */
-    u8 unknown23;
-    u16 unknown24; /* +0x24: +0x26 when taken */
-    u16 unknown26; /* +0x26 */
-    u32 unknown28; /* +0x28: +0x2c when taken */
-    u32 unknown2c; /* +0x2c */
-    u32 unknown30; /* +0x30 */
-    u8 unknown34[0x4];
-    float unknown38[4]; /* +0x38 */
-    u32 waveform;       /* +0x48: the start's waveform type (FUN_00ec62a0) */
-    u8 unknown4c[0x4c];
-    u32 unknown98; /* +0x98 */
-    u32 unknown9c; /* +0x9c */
-    u32 object;    /* +0xa0: the 3D audio object (sceAudio3dObjectReserve), -1 when taken */
-    u8 unknowna4[4];
-    u32 slot; /* +0xa8 */
-    u8 unknownac[4];
-    SndxVoice00f0b5d0 *next; /* +0xb0 */
-};
-
-/* derived names: the runtime's lists of voices, 0x98 bytes each from +0x138 */
-struct VoiceList00ec8cf0 { /* derived name */
-    SndxVoice00f0b5d0 *head;
-    u8 unknown8[0x90];
-};
-
-/* derived names: what a voice's +0x10 points to: a function at +0x20 called
- * with the voice and 2 */
-struct VoiceOps00f0b830 { /* derived name */
-    u8 unknown0[0x20];
-    void (*unknown20)(SndxVoice00f0b5d0 *voice, int unknown1); /* +0x20 */
-};
-
-struct Pool00ec8cf0; /* derived name: FUN_00f0ba00's pool of voices */
-
-struct Runtime00ec8cf0 { /* derived name */
-    u8 unknown0[0x20];
-    Pool00ec8cf0 *at9Pool; /* +0x20: the pool of the AT9 voices (FUN_00ec62a0) */
-    u8 unknown28[0x8];
-    u32 at9Voices; /* +0x30: its count */
-    u8 unknown34[0x4];
-    Pool00ec8cf0 *channelPool; /* +0x38: the pool of the channel voices (FUN_00ec62a0) */
-    u8 unknown40[0x8];
-    u32 channelVoices; /* +0x48: its count */
-    u8 unknown4c[0x4];
-    Pool00ec8cf0 *pool; /* +0x50 */
-    u32 voices;         /* +0x58: the pool's count */
-    u8 unknown5c[0x24];
-    Ngs2Handle00ecc780 *rack; /* +0x80: the voice rack */
-    u8 unknown88[0xb0];
-    VoiceList00ec8cf0 lists[1]; /* +0x138 */
-};
-
-extern Runtime00ec8cf0 *D_5a8dfa0; /* derived name */
 
 /* derived names: what a part is started with: 1 at +0x0 for an object of
  * the 3D audio port, the waveform type (+0x4), the slot at *ids (the list
@@ -126,17 +59,15 @@ static inline void takeVoice(SndxVoice00f0b5d0 *voice, SndxPart00f0b5d0 *part) /
         FUN_00f0b5d0(voice->owner, 1);
     voice->owner = part;
     voice->flags = 1;
-    voice->unknown20 = 0;
+    voice->state = 0;
     voice->unknown21 = voice->unknown22;
-    voice->unknown24 = voice->unknown26;
+    voice->priority = voice->unknown26;
     voice->unknown28 = voice->unknown2c;
-    voice->unknown30 = 0;
-    voice->unknown98 = 0;
-    voice->unknown9c = 0;
-    voice->unknown38[0] = 0.0f;
-    voice->unknown38[1] = 0.0f;
-    voice->unknown38[2] = 0.0f;
-    voice->unknown38[3] = 0.0f;
+    voice->age = 0;
+    voice->peak = 0.0f;
+    voice->envelope = 0.0f;
+    voice->decoded[0] = 0;
+    voice->decoded[1] = 0;
     voice->object = -1;
 }
 
@@ -192,7 +123,7 @@ int FUN_00ec8cf0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
     FUN_00f0b830(&request);
     Ngs2StartParam00ec8cf0 parameter;
     Ngs2Handle00ecc780 *handle;
-    sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack, part->voices[0]->index, &handle);
+    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, part->voices[0]->index, &handle);
     parameter.header.size = sizeof(parameter);
     parameter.header.next = 0;
     parameter.header.id = 0x20000000;
@@ -204,7 +135,7 @@ int FUN_00ec8cf0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
     case 1:
         if (slot < 127) {
             if (SndxVoice00f0b5d0 *voice = part->voices[0]) {
-                SndxVoice00f0b5d0 **head = &D_5a8dfa0->lists[slot].head;
+                SndxVoice00f0b5d0 **head = &D_5a8dfa0->nodes[slot].voices;
                 voice->slot = slot;
                 voice->next = *head;
                 *head = voice;

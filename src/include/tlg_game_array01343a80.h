@@ -101,6 +101,17 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     Lock059458a4 lock; /* +0x14 */
 };
 
+/* derived name: an array reset to its own capacity with the same lock in
+ * its tail at +0x14, a store of its own after the owner's index, never
+ * merged with the zero stores after it (FUN_002e2940: `mov dword [rbx+0x7c],
+ * 0` after the allocator's index at +0x78, the array at +0x68, the same at
+ * +0x9c and +0x434; FUN_0033a440: `mov dword [rbx+0x5c], 0`, the array at
+ * +0x48) */
+template <class T, unsigned Size = 0>
+struct Array002e2940 : public Array0052d740<T, Size> { /* derived name */
+    Lock059458a4 lock;                                 /* +0x14 */
+};
+
 /* derived name: the typed layer over the locked array of counted
  * references. The executable holds ONE destructor for every array of
  * counted references (0x134f620: 683 references, 659 calls, 17 tail jumps,

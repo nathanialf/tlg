@@ -9,13 +9,7 @@
 #include "tlg_sndx_ngs2.h"
 #include "tlg_types.h"
 
-/* derived names: a voice of the runtime's submixer rack */
-struct Mixer00ec8e90 { /* derived name */
-    u8 unknown0[0x8];
-    u16 index; /* +0x8: its place in the rack */
-    u8 unknowna[0x12];
-    u32 flags; /* +0x1c */
-};
+struct SndxVoice00f0b5d0; /* derived name */
 
 /* derived names: a node of a tree of eight children, counted at +0x4c */
 struct Node00eccf50 { /* derived name */
@@ -38,7 +32,10 @@ struct Node00eccf50 { /* derived name */
      * it again for its report after the test: 0xed1971, 0xed1976) */
     volatile s32 references;
     Node00eccf50 *children[8]; /* +0x50 */
-    Mixer00ec8e90 *mixer;      /* +0x90: its submixer, when it has one */
+    /* +0x90: the first of the voices on this buss, in the rack at the
+     * runtime's +0x80, each the next's link at its +0xb0 (FUN_00ec8cf0,
+     * FUN_00ee63b0); its submixer's voice (FUN_00eccf50) */
+    SndxVoice00f0b5d0 *voices;
 
     /* derived name: the node emptied when the first slot's buss FX are taken
      * off (FUN_00ec09f0): no voice, rack, references, levels or children,

@@ -2,10 +2,10 @@
 #include "tlg_game_memory.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_sndx_record05a8e170.h"
+#include "tlg_sndx_runtime.h"
 #include "tlg_sndx_thread.h"
 #include "tlg_types.h"
 
-struct Ngs2Handle00ecc780;     /* derived name: opaque (leaf_00ecc780.cpp's) */
 struct Ngs2BufferInfo00ebf6b0; /* derived name (leaf_00ebf620.cpp's) */
 
 extern "C" int sceNgs2RackDestroy(Ngs2Handle00ecc780 *rack, Ngs2BufferInfo00ebf6b0 *info);
@@ -13,23 +13,6 @@ extern "C" int sceNgs2SystemDestroy(Ngs2Handle00ecc780 *system, Ngs2BufferInfo00
 extern "C" int sceAudio3dPortClose(unsigned int port);
 extern "C" int sceAudio3dTerminate();
 int sceSysmoduleUnloadModule(u16 id);
-
-/* derived names: the runtime (the pointer at 0x5a8dfa0) as its shutdown
- * sees it: 0x4d00 bytes, a mutex at +0x10, the NGS2 system at +0x60 and its
- * racks at +0x68 to +0x80 (the last one only when made) */
-struct Runtime00ec6090 { /* derived name */
-    u8 unknown0[0x10];
-    Mutex05a8e170 mutex; /* +0x10 */
-    u8 unknown20[0x40];
-    Ngs2Handle00ecc780 *system; /* +0x60 */
-    Ngs2Handle00ecc780 *rack68; /* +0x68 */
-    Ngs2Handle00ecc780 *rack70; /* +0x70 */
-    Ngs2Handle00ecc780 *rack78; /* +0x78 */
-    Ngs2Handle00ecc780 *rack80; /* +0x80: the voice rack */
-    u8 unknown88[0x4d00 - 0x88];
-};
-
-extern Runtime00ec6090 *D_5a8dfa0; /* derived name */
 
 /* derived names: set while the 3D audio module is loaded and its port in
  * use (leaf_00eccf50.cpp), and while the NGS2 module is loaded */
@@ -55,12 +38,15 @@ void FUN_00ecc4a0(const char *format, ...); /* derived name */
 // NONMATCHING: 517 bytes against 525 (3 compiles), everything equal but the NGS2 module's flag test:
 // the base loads D_5a8df99 alone and tests it `and eax, 1; cmp eax, 1; jne` (as the two tests of
 // D_5a8df98), the build folds it to `cmp byte ptr [rip], 0; je`. The thread's quit flag volatile
-// put its first store before the event flag's read, as in the base
+// put its first store before the event flag's read, as in the base. D_5a8df99 was local to the
+// optimiser as D_5a8df98 (cookbook 17061): module_boundary.local_proof accepts it (3 sites, 1 masked,
+// one store of 0 and one of 1) and with its row in config/local_data.base.txt the function is equal
+// (525 bytes, round 1788C, a probe that adds the row in memory)
 int FUN_00ec6090() /* derived name */
 {
-    if (D_5a8dfa0->rack80)
-        sceNgs2RackDestroy(D_5a8dfa0->rack80, 0);
-    sceNgs2RackDestroy(D_5a8dfa0->rack78, 0);
+    if (D_5a8dfa0->submixerRack)
+        sceNgs2RackDestroy(D_5a8dfa0->submixerRack, 0);
+    sceNgs2RackDestroy(D_5a8dfa0->voiceRack, 0);
     sceNgs2RackDestroy(D_5a8dfa0->rack70, 0);
     sceNgs2RackDestroy(D_5a8dfa0->rack68, 0);
     sceNgs2SystemDestroy(D_5a8dfa0->system, 0);

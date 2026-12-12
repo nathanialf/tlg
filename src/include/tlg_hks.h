@@ -599,6 +599,13 @@ struct HksStructurePrototype {
     {
         return slots[index];
     }
+
+    /* derived name: the name of the slot at an 8-bit index, read from the
+     * prototype (0xdd126c: `mov rax, [r13+rcx*8+0x20]`) */
+    HksString *slotName(u8 index) const
+    {
+        return slots[index].name;
+    }
 };
 
 /* derived names: the structure, its type at +0x18; its words from +0x10 in
@@ -1133,7 +1140,7 @@ struct lua_Debug {
     int currentline;      /* +0x28 */
     int nups;             /* +0x2c */
     int linedefined;      /* +0x30 */
-    u8 unknown34[0x4];
+    int unknown34;        /* +0x34 */
     int unknown38;
     int unknown3c;
     char short_src[0x200]; /* +0x40 */
