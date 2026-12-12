@@ -30,7 +30,7 @@ void FUN_00a8e090(Component00503fb0 *component, float step)
         if (changed || self->reqUpdatePosture)
             self->FUN_0042da30();
     } else {
-        self->array4e0.removeAll();
+        self->debugSegments.removeAll();
         self->commands.removeAll();
         self->unknown490 = 0;
         if (self->flags44c & 1) {

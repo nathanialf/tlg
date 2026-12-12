@@ -11,12 +11,16 @@ extern template void ChunkStack<Slot016bb0c0, 4>::pop();
 static inline void checkValue(Object016bb0c0 *self, Pending016bb0c0 *pending, u32 reg)
 {
     Slot016bb0c0 *slot = pending->second.top;
-    int type = slot->type;
-    if (type != -1 && type != 0) {
-        if (type == 12)
-            codeABx(self, 0x53, reg, slot->structure->id);
-        else
-            codeABx(self, 0x52, reg, type);
+    switch (slot->type) {
+    case -1:
+    case 0:
+        break;
+    case 12:
+        codeABx(self, 0x53, reg, slot->structure->id);
+        break;
+    default:
+        codeABx(self, 0x52, reg, slot->type);
+        break;
     }
     pending->second.pop();
 }
@@ -28,12 +32,6 @@ static inline void checkValue(Object016bb0c0 *self, Pending016bb0c0 *pending, u3
  * top is active; else the last value put in the next register and checked
  * (FUN_00da9860), and the variables left over given registers set to nil
  * (FUN_00db0cc0); returns whether they were */
-// NONMATCHING: 223 instructions for 240 single-unit (3 compiles): the paths, the return in ebx and the
-// typed values' registers are the base's; residual: the base keeps a call of the reporter's line() in each
-// arm of a type check (the 0x53 word spilled as a dword, the 0x52 one as a qword, so the arms' tails differ
-// and only the FUN_00db1aa0 call is shared) where this build merges the arms from the line() call on; the
-// expression and the pending record are spilled ([rbp-0x38], [rbp-0x30]) with self moved between rbx, r14
-// and r12; next lead: what makes the 0x52 word a 64-bit value (its type read as a wider integer)
 int FUN_00da7410(Object016bb0c0 *self, int variables, int values)
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;

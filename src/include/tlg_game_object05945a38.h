@@ -164,6 +164,15 @@ struct Object05945a38 : TypeTable05945a38 { /* derived name */
      * (FUN_005fb120: `mov r14, [0x5945a38]`, the name, then `mov rsi,
      * [0x580dfe0]`). derived name */
     inline Object016b9108 *object(const Name &name, Type00503fb0 *type);
+
+    /* the object, under a name, of the type a name names: the chain of the
+     * type name's index walked as type() walks it and the object made with
+     * the found entry's type; null, and nothing made, when no entry has the
+     * name (FUN_00b5bc90: 0xb5bf64 to 0xb5bf8e; the same block at 0xa46697,
+     * 0xb4c2cc, 0xb51b1f and 0xe75a6e). The type's name comes first:
+     * FUN_00a46330 makes it (0xa46643) before the empty name's store
+     * (0xa4665d). derived name */
+    inline Object016b9108 *object(const Name &typeName, const Name &name);
 };
 
 extern Object05945a38 *D_5945a38;
@@ -193,6 +202,14 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
 inline Object016b9108 *Object05945a38::object(const Name &name, Type00503fb0 *type)
 {
     return FUN_00cbc5a0(this, type, name, 0);
+}
+
+inline Object016b9108 *Object05945a38::object(const Name &typeName, const Name &name)
+{
+    for (TypeEntry05945a38 *entry = types[typeName.index & 0x1ff]; entry; entry = entry->next)
+        if (entry->name == typeName.index)
+            return object(name, entry->type);
+    return 0;
 }
 
 /* gives the object the name; the result is not read where it is called */

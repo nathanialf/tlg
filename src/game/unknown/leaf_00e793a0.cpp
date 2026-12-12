@@ -20,6 +20,12 @@ void FUN_00c8af90(lua_State *state, const Property00e78f90 *property);
 // initialiser; nameArgument() (tlg_game_name.h) does not give it (an inlined callee's local is
 // placed before the caller's); the form that would is FUN_00e81bd0 as the string's constructor
 // from (state, argument), a change of its one declaration and its 28 call sites in 24 units: not made here.
+// Round 1778D (one compile, a measurement, taken back): the name initialised from a HashedString temporary
+// (`Name name = Name(<temporary filled by FUN_00e81bd0(this, state, 2)>)`) gives the base's slot order
+// (the name 16 bytes above the string; every slot then 8 below the base's only by the missing `push r13`).
+// The score stays 5/185 single-unit: left is the other class: the base keeps the handle's name in r12d
+// and the made name's index in a spill (`mov [rbp-0xac], eax` at the store, `mov ebx, [rbp-0xac]` before
+// each release), one more callee-saved register and 8 more bytes of frame.
 int FUN_00e793a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)

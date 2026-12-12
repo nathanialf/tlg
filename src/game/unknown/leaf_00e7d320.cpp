@@ -146,6 +146,10 @@ int FUN_00e7d3d0(lua_State *state) /* derived name */
 // 116/131, 517 bytes, frame 0x38 as the base; left the slot order: here string2 -0x40, string1 -0x50,
 // name -0x58, other -0x60 (string2 an inlined alloca, spliced to the entry's front); the base has name
 // -0x38, string1 -0x48, other -0x50, string2 -0x60, i.e. allocas in the order name, string1, other, string2
+// Round 1778D (one compile, a measurement, taken back): both names made from HashedString temporaries
+// filled by FUN_00e81bd0 (`Name name = Name(<temporary>(state, 1))`, `other = Name(<temporary>(state, 2))`)
+// are EQUAL (131/131, 517 bytes) in the mini with leaf_00d62fe0.cpp. The form needs FUN_00e81bd0 declared
+// as HashedString's constructor (the shared header, 28 call sites): not made here.
 int FUN_00e7cc70(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);

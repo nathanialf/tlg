@@ -64,7 +64,20 @@ class Object008f3ab0 : public Object016b9108 /* derived name */
     unsigned width;   /* +0x54 */
     unsigned height;  /* +0x58 */
     unsigned flags5c; /* +0x5c */
-    u8 unknown60[0x60];
+    /* +0x60, +0x64: the size asked for, used (at least 4, and rounded to a
+     * power of two) while the grid has none; +0x68 the size of a cell;
+     * +0xa8 to +0xbc what FUN_008efa50 leaves: the size in cells' units,
+     * the offsets, two zeros. derived names */
+    float askedWidth;  /* +0x60 */
+    float askedHeight; /* +0x64 */
+    float cell;        /* +0x68 */
+    u8 unknown6c[0x3c];
+    float extentX;       /* +0xa8 */
+    float extentZ;       /* +0xac */
+    float offsetX;       /* +0xb0 */
+    float offsetZ;       /* +0xb4 */
+    float unknownb8;     /* +0xb8 */
+    float unknownbc;     /* +0xbc */
     Part00b1fdb0 partc0; /* +0xc0 */
     Name name100;        /* +0x100 */
     u8 unknown104[0x4];

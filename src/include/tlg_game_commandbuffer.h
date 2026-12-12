@@ -76,6 +76,17 @@ struct CommandBuffer01496a80 /* derived name */
      * of line likewise: the room's test stays shared by the loop's exit and
      * the last packet at FUN_01302700 (0x13029fe) */
     void dmaData(u64 dstAddress, u64 srcAddress, u32 bytes, u32 control);
+    /* derived name: the seven-word ACQUIRE_MEM packet (0xc0055800) with the
+     * control word given (0x80400000 after a dispatch's wait, 0x131425e;
+     * 0xc40000 at 0x131c8d7; 0x88000000 at 0x132e9a6), then the words 1, 0,
+     * 0, 0 and 0xa, when there is room for it; out of line likewise: with
+     * the control word a parameter when the unit is compiled, only the four
+     * constant words after it become one vector store (`mov ecx, 1; vmovd
+     * xmm0, ecx; vmovups [rax + 8], xmm0` between two scalar stores, at the
+     * eleven sites of the base with that sequence; the four with the control
+     * word 0x8c40000, 0x12fff0d, 0x1300f32, 0x1302d23 and 0x1303497, have
+     * four zero words there, `vxorps`, another writer's) */
+    void acquireMem(u32 control);
 
     /* derived name: the six-word packet 0xc0044700 for a register, with an
      * address aligned to eight bytes (its low word, then bits 32 to 39 of
@@ -223,17 +234,7 @@ struct CommandBuffer01496a80 /* derived name */
             commands.cursor += 7;                                                                  \
         }                                                                                          \
                                                                                                    \
-        if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {      \
-            u32 *packet = commands.cursor;                                                         \
-            packet[0] = 0xc0055800;                                                                \
-            packet[1] = 0x80400000;                                                                \
-            packet[2] = 1;                                                                         \
-            packet[3] = 0;                                                                         \
-            packet[4] = 0;                                                                         \
-            packet[5] = 0;                                                                         \
-            packet[6] = 0xa;                                                                       \
-            commands.cursor += 7;                                                                  \
-        }                                                                                          \
+        commands.acquireMem(0x80400000);                                                           \
     }
 
 #endif

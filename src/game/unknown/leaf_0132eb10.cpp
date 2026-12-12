@@ -15,13 +15,14 @@ void FUN_0132cb90(Member01313f00 *member, u32 stage);
  * ACQUIRE_MEM packet after them; the counter packets of the two engines
  * when +0xe55d asks; and, unless +0xe55c is set, the kept copy rewound by
  * its first packet and a nop written there. */
-// NONMATCHING: 729 of 961 bytes in a probe with command_buffer.cpp (4 compiles): every block in the base's order
-// and form but two. (1) The WRITE_DATA of the 48 words (0x132ec73 to 0x132ed66) stays a call of writeDataL2: the
-// link's inliner prices it at 185 against 175 (-pass-remarks-analysis=inline on the probe's module); written in the
-// body, the unit's full unroller copies the 48 words one by one, where the base keeps the vectorized loop with its
-// alias test (so it was inlined at the link, as writeData is). (2) ACQUIRE_MEM's words 2 to 5 are one xmm store in
-// the base (`vmovd xmm0, ecx` of 1) with words 0 and 1 apart; seven u32 stores give words 0 to 3 in the xmm and 4, 5
-// in a qword (the same in 0x1302bb0 and 0x13032d0's drafts). Next: what makes writeDataL2 cheaper by 15 or more.
+// NONMATCHING: 737 of 961 bytes, 83/232 by position, in a mini with command_buffer.cpp (round 1778D): every block
+// in the base's order and form but one. The WRITE_DATA of the 48 words (0x132ec73 to 0x132ed66) stays a call of
+// writeDataL2: the link's inliner prices it at 185 against 175 (-pass-remarks-analysis=inline on the probe's module,
+// an earlier round's measure); written in the body, the unit's full unroller copies the 48 words one by one, where the
+// base keeps the vectorized loop with its alias test (32 words in four ymm, 16 by the scalar loop: it was inlined at
+// the link, as writeData is). The ACQUIRE_MEM packet is the base's since round 1778D (acquireMem(), out of line in
+// command_buffer.cpp: words 0 and 1 apart, `vmovd xmm0, ecx` of 1 for words 2 to 5). Next: what makes writeDataL2
+// cheaper by 10 or more at the link (two instructions of its body).
 void FUN_0132eb10(Member01313f00 *member)
 {
     member->flagse55d = 0;
@@ -59,18 +60,7 @@ void FUN_0132eb10(Member01313f00 *member)
 
     if (member->unknowne550 & 1) {
         member->commands->writeDataL2(member->unknowne488, member->unknowne490, 0x30);
-        CommandBuffer01496a80 *commands = member->commands;
-        if (commands->remaining() >= 7 || commands->reserve(commands, 7, commands->userData)) {
-            u32 *packet = commands->cursor;
-            packet[0] = 0xc0055800;
-            packet[1] = 0x88000000;
-            packet[2] = 1;
-            packet[3] = 0;
-            packet[4] = 0;
-            packet[5] = 0;
-            packet[6] = 0xa;
-            commands->cursor += 7;
-        }
+        member->commands->acquireMem(0x88000000);
         member->unknowne550 = 0;
     }
 

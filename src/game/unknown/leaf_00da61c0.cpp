@@ -57,17 +57,20 @@ static inline void reportMismatch(Object016bb0c0 *self, int type, HksStructurePr
  * (0x4d nil, 0x4e any value, 0x4f or 0x50 with the declared type or
  * structure coded after), one reached through meta structures by 0x51 with
  * the path coded after it, anything else as a table store */
-// NONMATCHING: 2398 bytes for 2442 in the mini with leaf_00dd2820.cpp (8 compiles; frame 0x5a8, self spilled at
-// [rbp-0x5c0] in the slot case, var r14, ex r15, the path loop and every block of the slot case as the base's).
-// Left, in the function's order: (1) self and the stack guard's address are r13 and r12 here, r12 and r13 in
-// the base; (2) the local case: the base loads the slot's word at +0x10 into ecx and tests it (0xda6458; here
-// `cmp dword [rcx+0x10], 0`) and makes the low byte of the register after the line's call (`movzx ecx, r14b`,
-// 0xda64a4: the register kept in r14d), where the `& 0xff` written at the two calls here is made before it:
-// the next compile passes var->info as it is; (3) the upvalue case: the base tests the type against -1 and
-// against 0 in two branches to the store (0xda6285, 0xda628f) and spills e ([rbp-0x5c0], rbx free for the
-// line's vtable); here the two are one range test (`lea eax, [r12+1]; cmp eax, 2`) and e is in ebx. Written
-// as `if (type != -1) { if (type != 0) {...} store; } else store;` the two tests are the base's but the
-// store is made twice (2436 bytes: log/mdis_da61c0_c7.txt); the base has one store block
+// NONMATCHING: 2405 bytes for 2442 in the mini with leaf_00dd2820.cpp (11 compiles over two rounds; frame 0x5a8,
+// self spilled at [rbp-0x5c0], var r14 and ex r15 are the base's). Round 1776S (3 compiles): the local
+// case's check is a three-way switch over the type (-1, 12, default) with var->info passed as it is: the
+// base's `cmp ebx, -1; je; cmp ebx, 0xc; jne` with the reporter loaded in each arm (0xda6475..0xda6490: a
+// switch is not a diamond, so MergedLoadStoreMotion does not hoist that load; the upvalue case's two arms
+// ARE a diamond in the base: `mov rdi, [r12 + 0x18]` before `cmp r13d, 0xc` at 0xda62aa: left as if/else).
+// Left: self/guard in r13/r12 for r12/r13 from the entry on; and the upvalue case's head: the base tests the
+// type -1 on the sign-extended load and 0 in the next block (`cmp r13, -1; je; test r13d, r13d; je` to one
+// target, 0xda6285), this build a range test. FOUND (c11, s1776/leaf_00da61c0.cpp.c11, NOT kept): with
+// `if (type != -1) { structure = var->structure; if (type != 0) {...} }` (the structure's load between the
+// two tests keeps SimplifyCFG from joining them into a switch) the head is the base's instruction for
+// instruction with its registers (0xda6281..0xda62aa) through a `mov r12, r13` before it, but the function
+// shrinks to 2378 bytes: where the 27 bytes go was not read (context); the next compile starts from that
+// file and reads the diff after 0xda62aa
 void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *var,
                   Expression016bb0c0 *ex) /* derived name */
 {
@@ -87,12 +90,16 @@ void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *var,
             if (valueType != type || (type == 12 && ex->structure != structure))
                 reportMismatch(self, type, structure, ex);
         } else {
-            if (type == -1)
-                return;
-            if (type == 12)
-                codeABx(self, 0x53, var->info & 0xff, structure->id);
-            else
-                codeABx(self, 0x52, var->info & 0xff, type);
+            switch (type) {
+            case -1:
+                break;
+            case 12:
+                codeABx(self, 0x53, var->info, structure->id);
+                break;
+            default:
+                codeABx(self, 0x52, var->info, type);
+                break;
+            }
         }
         return;
     }

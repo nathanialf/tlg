@@ -11,9 +11,13 @@
  * enclosing function, each upvalue coded after it (opcode 76, A 1 for a
  * local of the enclosing function, else 2, Bx its index), the table it
  * pushed popped from the script state and its state destroyed */
-// NONMATCHING: the upvalues' walk (95/159, 676 bytes for 694): the base compares a second copy of the next
-// element with the next free one (`mov rax, r14; cmp rax, [r13+0xf48]`, the walk of FUN_00da4250 and
-// FUN_00db4280) and keeps the A of 1 or 2 as two `or`s on a branch, where this build selects it
+// NONMATCHING: 698 bytes for 694 in the mini with leaf_013bdae0.cpp and leaf_00da4750.cpp (the pop a call
+// there; single-unit the pop is inlined). Round 1776S (1 compile): the upvalue's instruction coded in two
+// arms (A 1 or 2) gives the base's `or ebx, 0x98000001` / `or ebx, 0x98000002` on a branch with the shared
+// tail after it (0xdac6b0). Left: the upvalues' walk only, FUN_00dac170's class (its note has the
+// mechanism: a third phi at the join after the chunk's step, the next element in a second variable of
+// another pointer type compared with the next free one: `mov rax, r14` 0xdac713, the three zeros 0xdac71b),
+// and with it the function state kept in r13 and the chunk in r15 (here a copy of the state in r15)
 void FUN_00dac4d0(Object016bb0c0 *self) /* derived name */
 {
     FUN_00da47f0(self);
@@ -27,7 +31,10 @@ void FUN_00dac4d0(Object016bb0c0 *self) /* derived name */
         ChunkStack<Upvalue016bb0c0, 8>::Chunk *chunk = fs->upvalues.first;
         Upvalue016bb0c0 *upvalue = chunk->start;
         while (upvalue) {
-            codeABx(self, 76, upvalue->local ? 1 : 2, upvalue->index);
+            if (upvalue->local)
+                codeABx(self, 76, 1, upvalue->index);
+            else
+                codeABx(self, 76, 2, upvalue->index);
             if (upvalue == chunk->start + 7) {
                 chunk = chunk->next;
                 upvalue = chunk ? chunk->start : 0;

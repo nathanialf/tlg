@@ -133,6 +133,15 @@ struct Source00a8fd10 { /* derived name */
     Holder00a8fd10 *holder; /* +0x10 */
 };
 
+/* derived names: a segment test kept for the debug display (FUN_00a78120:
+ * 48 bytes, written a word at a time from 0xa785d4): the segment's end, the
+ * request's answer and the point reached. */
+struct DebugSegment00a78120 { /* derived name */
+    Float4A end;              /* +0x0 */
+    int found;                /* +0x10 */
+    Float4A position;         /* +0x20 */
+};
+
 /* derived names: the class whose vtable is at 0x16b2930, the registered
  * "Ai2Ext" (D_5829020's type, FUN_00a85d20: parent SimpleAi2Ext, "Navmesh"
  * +0x118, "PlayingAnimStates" +0x248 ...; the script functions' commands at
@@ -267,8 +276,10 @@ class Object016b2930 : public Object016a9990 /* derived name */
     u8 unknown494[0x2c];
     Array01343a80<int> array4c0; /* +0x4c0: elements not traced */
     u8 unknown4d8[0x8];
-    Array01343a80<int> array4e0; /* +0x4e0: elements not traced */
-    int overwriteAprroach;       /* +0x4f8: "overwriteAprroach" (sic) */
+    /* +0x4e0: the segments the script's segment test leaves to be drawn
+     * while debugDisp's bit 1 is set (FUN_00a78120, 0xa784a9) */
+    Array01343a80<DebugSegment00a78120> debugSegments; /* derived name */
+    int overwriteAprroach;                             /* +0x4f8: "overwriteAprroach" (sic) */
     /* +0x500: "Ai2ApproachData", made by the constructor (FUN_00cbc5a0 with
      * the type at 0x5828c68), which names its two names "debug" */
     AtomicRef0045c470<Object016b2388> approachData500;

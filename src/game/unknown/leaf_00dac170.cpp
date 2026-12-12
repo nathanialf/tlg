@@ -6,11 +6,24 @@
  * with the structure's id for a structure (type 12), else opcode 0x52 with
  * the type, A the parameter's register; then, with the flag at +0x34 set,
  * the instruction 0x12020000 */
-// NONMATCHING: 330 bytes for 340 single-unit; the two checks' arms are the base's (round 1774S: SCRIPT_ABX's
-// operand order). Left: the walk's step at the end of a chunk: the base loads the next chunk into r12 itself and
-// has a block of its own for no next chunk (0xdac1be: slot, chunk and the compared value zeroed, then the
-// count's step), with the slot in r13 and the register in r14d; this build loads the next chunk into rax and
-// zeroes slot and chunk before testing it (slot r14, chunk r13, register r12d)
+// NONMATCHING: 330 bytes for 340 single-unit; the two checks' arms are the base's. Left: the walk's step (the
+// class of FUN_00dac4d0, FUN_00da7bc0, FUN_00dab390, FUN_00da4250, FUN_00db4280). MECHANISM (round 1776S,
+// machine dumps of this unit): the base's join after the chunk's step (0xdac26c) has THREE phis with a zero on
+// the null-chunk edge: the slot (r13), the chunk (r12) and a second copy of the slot that is the value
+// compared with the next free one (rax); instruction selection makes one zero and a COPY for each further
+// phi, and machine sinking splits a critical edge at the second cheap instruction it meets for it
+// (MachineSink.cpp isWorthBreakingCriticalEdge), so three phis give the base's block of three zeros
+// (0xdac1be) and two phis (this build: slot and chunk) give none. The third phi survives the duplicate-phi
+// merge only when it differs from the slot's in the IR: its type. DIAGNOSTIC (not kept: a local declared for
+// its type): with `void *next` assigned beside the slot on each of the three paths and compared with the
+// next free one, and the slot declared before the chunk (the phis' order: `xor r13d` before `xor r12d`, the
+// slot's cmove first), the function is EQUAL (100 instructions, 340 bytes; the unit as compiled is
+// s1776/leaf_00dac170.cpp.c4diag). What is not known is the developers' form of it: the walk keeps the next
+// element in two variables of different pointer types (an iterator whose element and chunk are untyped
+// beside the stack's typed pointers, or a step that returns the element in another type than the iterator
+// holds): a ruling on the stack's model, then one compile for each of the family. Tried before it (2
+// compiles): the walk as members of the stack over a reference to a typed element-and-chunk pair (this
+// same code), and the step out of line in its own unit inlined by the link (310 bytes, no cmov: further)
 void FUN_00dac170(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;

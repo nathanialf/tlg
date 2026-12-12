@@ -30,20 +30,9 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * the search starting again from the first component after each; then a new
  * GameObjectExt (the type looked up by the name at 0x15aded9, a guarded
  * static at 0x58343d8) is made under the empty name, given that "Type",
- * added to the node, and bit 0 of its flags at +0x16 set. Called twice by
- * FUN_00b5db20 (0xb5df3e, 0xb5e72f). */
-// NONMATCHING: 172/269 in a mini with func_00503fb0.cpp and leaf_00cbc5a0.cpp (1122 bytes against
-// 1106; four compiles): the first 171 instructions are the base's. What remains is the new record's
-// type: the base walks the chain and, when no entry has the name, skips the call (0xb5bf78 `je
-// 0xb5c092`), and for an entry found passes its type untested (`mov rsi, [rcx+8]`, 0xb5bf82): the
-// call is made from the entry, not from type()'s result (here a null type is passed on and the
-// call always made; with `if (type)` the entry's type is tested too). The empty name's store
-// (0xb5bf5b) is before the walk as here. Lead: a registry member that takes the type's name and
-// the object's name, finds the entry and calls FUN_00cbc5a0 with the entry's type. r12 and r15
-// are exchanged from the first removal on, which may follow from it. The base has the same block
-// (the walk, `mov rsi, [entry+8]`, the call; no call without an entry) at four more sites:
-// 0xa46697 (FUN_00a46330), 0xb4c2cc (FUN_00b4c160), 0xb51b1f (FUN_00b51aa0) and 0xe75a6e
-// (FUN_00e758f0): one inline member of the registry (tlg_game_object05945a38.h) serves the five.
+ * added to the node, and bit 0 of its flags at +0x16 set; nothing is made
+ * when no type has the name (the registry's object() by a type's name).
+ * Called twice by FUN_00b5db20 (0xb5df3e, 0xb5e72f). */
 void Object016b6ac8::FUN_00b5bc90()
 {
     const Name name("_snd_buss");
@@ -61,8 +50,7 @@ void Object016b6ac8::FUN_00b5bc90()
     }
     Object05945a38 *registry = D_5945a38;
     static Name D_58343d8("GameObjectExt", false);
-    GameObjectExt *record =
-        static_cast<GameObjectExt *>(registry->object(Name(), registry->type(D_58343d8)));
+    GameObjectExt *record = static_cast<GameObjectExt *>(registry->object(D_58343d8, Name()));
     if (record) {
         record->name = name;
         addLocked(static_cast<Object016b85e0 *>(unknown28), record);

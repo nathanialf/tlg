@@ -28,13 +28,16 @@ static inline bool isString(lua_State *state, int argument)
  * string); a node is put in the world (FUN_00c55dd0) unless the third
  * argument is false; the object is pushed (FUN_00c89360) and its flag 2 at
  * +0x16 set. Returns 1 with the object, else 0 (no results). */
-// NONMATCHING: 581 bytes for 628, 49/173 single-unit (round 1263B, 3 compiles; the second name
-// made in each arm of the choice). Left: (1) the base still writes the empty string's two words to
-// the reader's slot (0xe759ec) before the shared intern call, its mark as `mov al, 1; movzx`; the
-// build passes constants only; (2) the third argument's flag lives in a stack int in the base
-// (`mov dword [rbp-0x5c], 1`, `setne; movzx; mov`), a byte register here; (3) ::isKindOf stays a
-// call single-unit (inlined at the link in the module: a mini with its home is the next check);
-// (4) the type table's chain walk entered by a jump in the base (as FUN_00e79160's note).
+// NONMATCHING: 596 bytes for 628 in a mini with func_00503fb0.cpp and leaf_00cbc5a0.cpp (round
+// 1775E, two compiles: the registry's object() by the type's name gives the base's walk and call,
+// 0xe75a3f to 0xe75a6e, and ::isKindOf is inline in the mini as in the base). Left, both untested
+// leads read from the base: (1) the second name's STRING is chosen, not the name: both arms write
+// a hashed string to the one slot the first argument's reader used ([rbp-0x58]: 0xe759ec the
+// empty string's two words, `movabs rax, 0x1000000000000`) and one intern call follows: the
+// choice is between two hashed strings and the Name is made from the chosen one; (2) the third
+// argument's flag is an int in a stack slot (`mov dword [rbp-0x5c], 1`; `setne al; movzx; mov
+// [rbp-0x5c], eax`; `cmp dword [rbp-0x5c], 0`): an int set to 1 and assigned under the type
+// test, not a bool chosen by ?:.
 int FUN_00e758f0(lua_State *state) /* derived name */
 {
     int result = 0;
@@ -44,7 +47,7 @@ int FUN_00e758f0(lua_State *state) /* derived name */
         const HashedString none = {"", 0, 0, 1};
         Name name = typeOf(state, 2) == 4 ? nameArgument(state, 2) : Name(none);
         const bool placed = typeOf(state, 3) == 1 ? toBoolean(state, 3) : true;
-        if (Object016b9108 *object = FUN_00cbc5a0(D_5945a38, D_5945a38->type(className), name, 0)) {
+        if (Object016b9108 *object = D_5945a38->object(className, name)) {
             if (placed && object->isKindOf(D_5939080))
                 FUN_00c55dd0(static_cast<Object016b85e0 *>(object),
                              reinterpret_cast<Object016b85e0 *>(D_5938c40->world), 0);

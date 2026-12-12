@@ -18,15 +18,6 @@ class Node00a46330 : public Object016b85e0 /* derived name */
     Name name26c; /* +0x26c */
 };
 
-/* derived name: a new object of the type a name gives, under the empty name
- * (FUN_00cbc5a0, mode 0), or null when the name gives no type (the call is
- * skipped: `je` past it at 0xa46672) */
-static inline Object016b9108 *makeOfType(Object05945a38 *registry, const Name &typeName)
-{
-    Type00503fb0 *type = registry->type(typeName);
-    return type ? FUN_00cbc5a0(registry, type, Name(), 0) : 0;
-}
-
 /* derived name: hands the node a second node (not traced) */
 void FUN_00b51aa0(Node00a46330 *node, Object016b85e0 *other);
 
@@ -42,8 +33,14 @@ extern const char D_15adb15[17];
  * when there are six arguments), handed the second and third nodes
  * (FUN_00b51aa0) and put under the first (FUN_00c55dd0); its name's string
  * is pushed, 1 result, else none. */
-// NONMATCHING: draft, not compiled against the base yet (written in round
-// 1015B so FUN_00a44ab0's probe has every handler defined)
+// NONMATCHING: 50/424 single-unit, 1620 bytes for 1600 (round 1775E, two compiles; the registry's
+// object() by the type's name, the type's name first: the base's walk, call and the empty name's
+// store after the type name is made). Left, read from the base and not tried: (1) the five names
+// live in registers and are copied to slots only before the first lookup (0xa46478, 0xa464a4:
+// `mov [rbp-0x4c], r13d; mov [rbp-0x44], r14d`), here each is stored at its making; (2) the
+// sixth argument's truth is kept as a byte (spilled whole at 0xa464b5) and `movzx; add eax, 3`
+// is at the store (0xa4670a), here the sum is formed in the choice's arms; (3) the state in r12
+// and the bextr mask in rbx (r14 / r15 here).
 int FUN_00a46330(lua_State *state) /* derived name */
 {
     Name first = nameArgument(state, 1);
@@ -56,7 +53,8 @@ int FUN_00a46330(lua_State *state) /* derived name */
     Object016b85e0 *a = findNamed<Object016b85e0>(second, D_5939080);
     Object016b85e0 *b = findNamed<Object016b85e0>(third, D_5939080);
     if (parent && a && b) {
-        Node00a46330 *node = static_cast<Node00a46330 *>(makeOfType(D_5945a38, Name(D_15adb15)));
+        Node00a46330 *node =
+            static_cast<Node00a46330 *>(D_5945a38->object(Name(D_15adb15), Name()));
         if (node) {
             node->flags16 |= 1;
             node->unknown24 |= 0x800;

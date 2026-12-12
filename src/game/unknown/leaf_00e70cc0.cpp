@@ -94,6 +94,11 @@ void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* d
 // this build the string at -0xb0 and the name at -0xb8) and the name's release reading the index
 // twice (`mov eax` then `mov edi`, the base once into edi). A cast helper (cookbook 16862) gives
 // the same bytes (one compile).
+// Round 1778D (one compile, a measurement, taken back): the name initialised from a HashedString temporary
+// filled by FUN_00e81bd0 gives the base's frame (string -0xb8, name -0xa8): 143/151 in the same mini,
+// 662 bytes for 659; left only the release at the end (instruction 127: the base `mov edi, [rbp-0xa8];
+// test rdi, rdi; mov rax, rdi; ... shl rax, 5`, the build `mov eax`, the shift, then `mov edi` again).
+// The form needs FUN_00e81bd0 declared as HashedString's constructor (the shared header): not made here.
 int FUN_00e70a20(lua_State *state) /* derived name */
 {
     HashedString string;

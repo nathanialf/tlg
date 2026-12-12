@@ -14,15 +14,8 @@
  * words are written twice, the second time from the cursor read again, as
  * at every site of that packet in the base (0x1313790, 0x131a010,
  * 0x131b8b0, ...). A packet with no room is dropped. */
-// NONMATCHING: 597 bytes against 604 (round 1081S, single unit), the ACQUIRE_MEM packet only. SLP
-// groups a block's stores by underlying object (SLPVectorizer.cpp:3313, collectStores) and chains
-// them from the head (:3222): here words 0 to 6 are one object, so words 0 to 3 become one vector
-// from the constant pool. In the base, words 2 to 6 are on a different underlying object than
-// words 0 and 1 (words 2 to 5 the vector <1,0,0,0>, `mov ecx, 1; vmovd`), at all fifteen
-// ACQUIRE_MEM sites. Round 1077S matched it by writing words 2 to 6 through the packet's integer
-// address + 8; that pointer laundered through an integer emits nothing and is there to move the
-// vectoriser's grouping, a crutch by the repository's rule, and was taken out. The developers'
-// form that separates the two is not found yet (round 1081S notes).
+/* Equal in a module with command_buffer.cpp (round 1778D): the ACQUIRE_MEM packet is the buffer's
+ * out-of-line acquireMem() (tlg_game_commandbuffer.h), inlined by the link. */
 void JsDeviceContext::waitForCompute()
 {
     COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands);
@@ -30,8 +23,8 @@ void JsDeviceContext::waitForCompute()
 
 /* derived name: slot 10: slot 11's dispatch (leaf_01313f00.cpp), then the
  * wait for it (slot 15) before the counts */
-// NONMATCHING: 869 bytes against 877 (round 1081S, single unit): slot 15's ACQUIRE_MEM residual
-// (above), and, from round 1077S (876 of 877 with it solved), registers and scheduling: the
+// NONMATCHING: 876 bytes against 877, 31/204 by position, in a module with command_buffer.cpp (round
+// 1778D; the ACQUIRE_MEM packet now the base's through acquireMem()). Left, registers and scheduling: the
 // dispatch's modifier `or` is tied to the masked word in r9d where the base ties it to the shifted byte
 // in r13d and copies it to r9d (slot 11's residual, leaf_01313f00.cpp), and the buffer's address
 // (`lea rax, [rbx + 0x47c0]`, spilled) is computed after FUN_0132eb10's call where the base has it before.

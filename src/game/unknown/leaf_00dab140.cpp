@@ -8,8 +8,16 @@
  * or 0x50 with the declared type or structure coded after), anything else
  * as a table store (Lua's OP_SETTABLE); the registers given back and the
  * value's expression popped */
-// NONMATCHING: 132/139 591 = 591 in a mini with leaf_013bdca0.cpp (the pop out of line, as the module keeps it;
-// single-unit inlines it): only the table store's block, where the base loads keyRK after `or ebx, eax`
+// NONMATCHING: 132/139, 591 = 591 in a mini with leaf_013bdca0.cpp and leaf_00da56c0.cpp (a second caller of
+// the pop, so the link keeps it a call as the module does; single-unit inlines it): only the table store's
+// block (0xdab305): the same eleven instructions in another order: the base shifts the value, loads A's
+// byte, then loads keyRK and makes `or ebx, eax` before keyRK's shift (the schedule picks keyRK's shift and
+// mask before the first `or`, as at the 0x4e site 0xdab21b, which is equal); this build loads keyRK first
+// and makes the two `or`s last. Round 1776S (1 compile): codeABC(...) for code(self, SCRIPT_ABC(...)) at
+// this site gives the same code (the IR there: table, info, keyRK loads, then the masks in the macro's
+// order a, b, c). Lead: the scheduler's tie between the first `or` and keyRK's mask (ScheduleDAGRRList's
+// BURRSort) at this site against the 0x4e site: what differs there in the IR is the B operand (an i32 load
+// with a mask here, a byte load there)
 void FUN_00dab140(Object016bb0c0 *self) /* derived name */
 {
     Constructor016bb0c0 *cc = self->constructors.top;
