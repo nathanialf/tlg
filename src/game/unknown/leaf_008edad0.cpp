@@ -14,6 +14,15 @@
 // [r14+rax*8]`) and keeps it in r14; the second search and the body are the base's shape. Round 574E:
 // the search as `if (entry) break` gives the same first search; a search inside next() made one
 // search for both (385 bytes)
+// Round 1809E (single unit, 11/127, 449 bytes): the bytes read (0x8edad0..0x8edc91): no pushfq; three
+// lock-prefixed counts (0x8edb8a, 0x8edba5, 0x8edc63, the name's). The class is the first search's
+// exit: the base leaves the walk's entry a value of the loop (`xor r14d, r14d` before FUN_00d91880,
+// the exhausted search reaching `test r14, r14; je` at 0x8edb13, the same block as a found entry);
+// here the link IR has no such value: GVN gives the search's latch the loaded entry's 0, the
+// header's value is 0 on both edges and folds, so the exhausted search goes straight to the return
+// (`ja` to the epilogue) and the found one past the test, the table then indexed (`mov r13, [r14 +
+// rax*8]`) where the base walks a pointer. The search's second copy (in next()) is the base's. Probe
+// (header restored): nextBucket's test as `bucket < N && !entry` is 465 bytes, worse.
 void FUN_008edad0(lua_State *state, const Table008edad0 *table) /* derived name */
 {
     FUN_00d91880(state, 0, table->size());

@@ -56,7 +56,7 @@ struct ShaderEntry00bd1e00 { /* derived name */
  * +0x2c8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *device; /* +0x2c8 */
+    JsDevice *device; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -64,7 +64,7 @@ extern Object05835fb0 *D_5835fb0;
 extern Object0139e050 *(*D_5adac90)(const char *name);
 
 /* derived name: the device makes a compute shader of the code */
-void FUN_01303ee0(Device012ff2f0 *device, const void *code, u64 size, JsUnknown **shader);
+void FUN_01303ee0(JsDevice *device, const void *code, u64 size, JsUnknown **shader);
 
 /* derived names: the compute shader of the entry read from the shader cache
  * ("data_trico/ps4_shader_cache/system/cs_<name>_<profile>_<hash>.sb") and
@@ -74,7 +74,7 @@ int FUN_00bd1e00(const char *name, const char *profile, ShaderSetup00bd1e00 *set
 {
     ShaderDefines00bd1e00 defines;
     setup->fill(&defines, setup->hash);
-    Device012ff2f0 *device = D_5835fb0->device;
+    JsDevice *device = D_5835fb0->device;
     char path[0x400];
     snprintf(path, sizeof(path) - 1, "%s/system/%s_%s_%s_%08x.sb", "data_trico/ps4_shader_cache",
              "cs", name, profile, setup->hash);

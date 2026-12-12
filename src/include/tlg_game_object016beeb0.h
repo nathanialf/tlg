@@ -10,6 +10,7 @@
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object011f7800.h"
 #include "tlg_game_owner00f707b0.h"
+#include "tlg_game_selector013d3ca0.h"
 
 class Object016beee8; /* leaf_00f33190.cpp */
 
@@ -44,20 +45,6 @@ class Boy00f320c0 : public Owner00f707b0 /* derived name */
 
   public:
     Speed00f320c0 speed288; /* +0x288 */
-};
-
-/* derived names: an entry of the array at +0x308, 12 bytes: the value for a
- * change from one level to another */
-struct Change00f320c0 { /* derived name */
-    int from;
-    int to;
-    float value;
-};
-
-/* derived names: an entry of the arrays at +0x320 and +0x338, 8 bytes */
-struct Value00f320c0 { /* derived name */
-    int level;
-    float value;
 };
 
 /* derived names: the class whose vtable is at 0x16beeb0
@@ -151,12 +138,9 @@ class Object016beeb0 : public Object00c1b7f0, public Object013cd320 /* derived n
         *object2f0; /* +0x2f0: released through its slot 3 while the object is active */
     Released0101ece0
         *object2f8; /* +0x2f8: released through its slot 3 while the object is active */
-    int unknown300; /* +0x300: 1 from the constructor; while set the level is applied again */
-    int unknown304; /* +0x304: zero from the constructor; the level last applied */
-    /* +0x308: the values for a change from one level to another */
-    Array01343a80<Change00f320c0> array308;
-    Array01343a80<Value00f320c0> array320; /* +0x320: the values for a level, looked in first */
-    Array01343a80<Value00f320c0> array338; /* +0x338: the values for a level, looked in second */
+    /* +0x300: the owner's speed by level: while its state is set the level
+     * is applied again */
+    Selector013d3ca0<float> selector300;
 };
 
 #endif

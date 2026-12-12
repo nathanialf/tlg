@@ -1,35 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsdesc.h"
 #include "tlg_game_array.h"
 #include "tlg_game_element013742e0.h"
 #include "tlg_game_object016cc398.h"
 #include "tlg_game_shared.h"
 
-/* derived names: the device at +0x2c8 of the object below: FUN_012ff2f0 is
- * its CreateBuffer (the name and JsBuffer.cpp from its assert strings),
- * taking the description of the buffer, no initial data and where to put
- * the buffer made */
-struct Device012ff2f0; /* derived name */
-
-/* derived names: the description CreateBuffer reads (its assert names
- * pDesc and pDesc->ByteWidth): the size first; the other fields as slot 5
- * sets them */
-struct BufferDesc012ff2f0 { /* derived name */
-    unsigned ByteWidth;     /* +0x0: from the assert string */
-    unsigned unknown4;      /* +0x4 */
-    unsigned unknown8;      /* +0x8 */
-    unsigned unknownc;      /* +0xc */
-    unsigned unknown10;     /* +0x10 */
-    unsigned unknown14;     /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 /* derived names: the object the pointer at 0x5835fb0 holds
  * (leaf_00df2f80.cpp): the device at +0x2c8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -92,14 +72,14 @@ Object016b0a98::~Object016b0a98()
 bool Object016b0a98::slot5()
 {
     if (D_5835fb0) {
-        Device012ff2f0 *device = D_5835fb0->unknown2c8;
-        BufferDesc012ff2f0 desc;
+        JsDevice *device = D_5835fb0->unknown2c8;
+        JsBufferDesc desc;
         desc.ByteWidth = 16;
-        desc.unknown4 = 0;
-        desc.unknown8 = 4;
-        desc.unknownc = 0;
-        desc.unknown10 = 0;
-        desc.unknown14 = 0;
+        desc.Usage = JS_USAGE_DEFAULT;
+        desc.BindFlags = 4;
+        desc.CPUAccessFlags = 0;
+        desc.MiscFlags = 0;
+        desc.StructureByteStride = 0;
         FUN_012ff2f0(device, &desc, 0, &shared90);
     }
     return true;

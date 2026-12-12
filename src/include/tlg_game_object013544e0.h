@@ -12,13 +12,15 @@
 #include "tlg_math.h"
 
 /* derived names: an entry of the first array (32 bytes, FUN_013cdc40): a
- * point, the way from it to a second point, and an id */
+ * point, the way from it to a second point, and that point's w (copied
+ * whole, 0x13cdd6d: the w of the end a query starts with, 1 from the pool,
+ * 0x2d9f94) */
 struct Segment013cdc40 { /* derived name */
     Float4A start;       /* +0x0 */
     float dx;            /* +0x10 */
     float dy;            /* +0x14 */
     float dz;            /* +0x18 */
-    int id;              /* +0x1c */
+    float w;             /* +0x1c */
 };
 
 /* derived names: a holder of three arrays emptied, FUN_01343a80's sibling

@@ -39,6 +39,35 @@
  * tlg_game_array01343a80.h (0x18 bytes each): the constructor stores each
  * one's block and count and capacity zero, the calling thread's heap index
  * and the free lock (0xc55320). */
+/* derived name: a row of the node's matrices, four floats as plain data
+ * aligned 16, with no constructor: the constructor copies each row from a
+ * constant (the identity's), and a copy from a constant initialiser is one
+ * 16-byte load of a merged read-only constant (0x15573a0, 0x1557390,
+ * 0x15573b0, 0x15573c0: `vmovaps` loads at 0xc553e8, 0xc5548c, 0xc5547c,
+ * 0xc553f0, the same four in FUN_00c1e120), where four floats or a vector
+ * constant would make the first a `vmovss` */
+struct alignas(16) Row016b85e0 { /* derived name */
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+/* derived name: the world scale's vector, one in x, y and z and the shared
+ * one (FLOAT_ONE) in w: the three floats stored with their neighbours (the
+ * 32-byte store at +0x11c), the copy of FLOAT_ONE an integer store of its
+ * own after them (`mov eax, 0x3f800000; vmovd` stored at +0x13c, 0xc55320) */
+struct UnitScale016b85e0 : Float4A { /* derived name */
+
+    UnitScale016b85e0()
+    {
+        x = 1.0f;
+        y = 1.0f;
+        z = 1.0f;
+        w = FLOAT_ONE;
+    }
+};
+
 class Object016b85e0 : public Object016b9108 /* derived name */
 {
   public:
@@ -196,7 +225,8 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * (FUN_00589590); also read and written as flags: bit 1 tested by
      * FUN_00c57c10, 0x200 set and cleared by FUN_004ef5c0 */
     int unknown24;
-    u8 unknown28[0x8];
+    int treeSize;  /* +0x28: registered "treeSize" */
+    int unknown2c; /* +0x2c: zero from the constructor */
     /* +0x30: the reader count (FUN_01331c10 takes it, an atomic decrement
      * drops it); a writer holds 0x10000 (slots 5 and 6, the destructor) */
     ReadLock01331c10 readers;
@@ -237,37 +267,51 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         }
     }
 
-    Float4A unknown70; /* +0x70: the first of the rows; not traced */
-    u8 unknown80[0x30];
+    /* +0x70: four rows, the identity from the constructor (0xc554bd); the
+     * first not traced */
+    Row016b85e0 unknown70;
+    Row016b85e0 unknown80;
+    Row016b85e0 unknown90;
+    Row016b85e0 unknowna0;
     /* +0xb0: a 4x4 transform, rows of x, y, z and the translation, that
      * slot 45 of Object016aed28 takes a point through (FUN_0083ff30) */
-    Float4A transformB0[4];
-    Float4A position;   /* +0xf0 (derived name) */
-    Float4A scale;      /* +0x100: registered "scale", a vector; not traced */
-    Float4A rotation;   /* +0x110 (derived name) */
-    Float4A unknown120; /* +0x120 */
-    Float4A worldScale; /* +0x130: registered "worldScale", a vector; not traced */
-    Float4A unknown140; /* +0x140 */
-    Float4A localMin;   /* +0x150: registered "localMin", a vector; not traced */
-    Float4A localMax;   /* +0x160: registered "localMax", a vector; not traced */
+    Row016b85e0 transformB0[4];
+    Float4A position;             /* +0xf0 (derived name) */
+    Float4A scale;                /* +0x100: registered "scale", a vector; not traced */
+    Float4A rotation;             /* +0x110 (derived name) */
+    Float4A unknown120;           /* +0x120 */
+    UnitScale016b85e0 worldScale; /* +0x130: registered "worldScale" */
+    Float4A unknown140;           /* +0x140 */
+    Float4A localMin;             /* +0x150: registered "localMin", a vector; not traced */
+    Float4A localMax;             /* +0x160: registered "localMax", a vector; not traced */
     /* +0x170 and +0x180: the bounds in the world; its type registers as
      * "Entity" (FUN_00c52960, FUN_00cbb0e0 at 0xc54e20) with the field
      * records "worldMin" and "worldMax" there (FUN_00906400 grows a box by
      * them) */
     Float4A worldMin;
     Float4A worldMax;
-    u8 unknown190[0x30];
-    Float4A unknown1c0; /* +0x1c0: the point Joint0148a5e0's point1c0 reads */
-    u8 unknown1d0[0x40];
-    Name name210; /* +0x210: empty from the constructor */
-    u8 unknown214[0x4];
+    /* +0x190 and +0x1d0: two more sets of four rows, the identity from the
+     * constructor */
+    Row016b85e0 unknown190;
+    Row016b85e0 unknown1a0;
+    Row016b85e0 unknown1b0;
+    Row016b85e0 unknown1c0; /* +0x1c0: the point Joint0148a5e0's point1c0 reads */
+    Row016b85e0 unknown1d0;
+    Row016b85e0 unknown1e0;
+    Row016b85e0 unknown1f0;
+    Row016b85e0 unknown200;
+    Name name210;      /* +0x210: registered "assetName", empty from the constructor */
+    Name remoteAttach; /* +0x214: registered "remoteAttach" */
     int index;      /* +0x218: the node's place in its parent's children, -1 from the constructor */
     int unknown21c; /* +0x21c: a node whose int here is 0 is passed over by FUN_00906400 */
-    u8 unknown220[0xc];
+    int unknown220; /* +0x220: -1 from the constructor */
+    int unknown224;
+    int unknown228;
     /* +0x22c: a second reader count, taken by slot 3 (FUN_01331c10) and
      * dropped by slot 4 (an atomic decrement) */
     ReadLock01331c10 readers22c;
-    u8 unknown230[0x8];
+    /* +0x230: registered "BoundingBoxCalculator", a reference */
+    Ref00503fb0<Object016b9108> boundingBoxCalculator;
 };
 
 static_assert(offsetof(Object016b85e0, children) == 0x40 &&

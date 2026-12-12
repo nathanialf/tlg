@@ -85,6 +85,8 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     /* FUN_004e1910, func_004e7580.cpp */
     Object016aa5d8(const Name &name);
     virtual ~Object016aa5d8();
+    /* slot 7 (its pointer at 0x16aa620): FUN_004e2330 (func_004e7580.cpp) */
+    virtual void FUN_001af750();
     /* slot 8 (its pointer at 0x16aa628): FUN_004e2790 (leaf_004e2790.cpp) */
     virtual void slot8(); /* derived name */
     /* slot 22 (FUN_004e6d40, leaf_004e6d40.cpp) */
@@ -105,8 +107,12 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     Name name220;                            /* +0x220 */
     Name name224;                            /* +0x224 */
     u8 unknown228[0x8];
-    u8 unknown230[0x20];          /* +0x230: cleared by the constructor */
-    u8 unknown250;                /* +0x250: zero from the constructor */
+    /* +0x230, +0x240: the root joint's ("jt_Origin") offset at the end of
+     * the clips of the states "BUTTERFLY_fly_start" and "BUTTERFLY_fly_end"
+     * (slot 7), cleared by the constructor */
+    Vec4 flyStartOrigin;          /* derived name */
+    Vec4 flyEndOrigin;            /* derived name */
+    bool originsRead;             /* +0x250: set by slot 7; derived name */
     Member016aa5d8_260 member260; /* +0x260 */
     Frames016aa5d8_380 frames380; /* +0x380 */
     int unknown3c0;               /* +0x3c0 */

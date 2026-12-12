@@ -32,7 +32,7 @@ void JsDeviceContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 
     case JS_RESOURCE_DIMENSION_BUFFER: {
         JsBuffer *dst = static_cast<JsBuffer *>(pDstResource);
         JsBuffer *src = static_cast<JsBuffer *>(pSrcResource);
-        if (dst->desc.ByteWidth != src->desc.ByteWidth) {
+        if (dst->m_desc.ByteWidth != src->m_desc.ByteWidth) {
             FUN_00f1a460("JsDeviceContext::CopyResource Error. ByteWidth is not same.\n");
             return;
         }

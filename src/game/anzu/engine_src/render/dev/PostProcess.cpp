@@ -8,7 +8,7 @@
 /* derived names: the object at 0x5835fb0: the device at +0x2c8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -44,7 +44,7 @@ struct Target00dfa680 {             /* derived name */
  * access view, which does not read them */
 void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsigned format)
 {
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
+    JsDevice *device = D_5835fb0->unknown2c8;
     target->format = format;
     Texture2DDesc01307080 desc;
     desc.Width = width;
@@ -88,7 +88,7 @@ struct Readback00dfb510 {           /* derived name */
  * 0xdfb48a and 0xdfb493) */
 void FUN_00dfb510(Readback00dfb510 *readback)
 {
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
+    JsDevice *device = D_5835fb0->unknown2c8;
     Texture2DDesc01307080 desc;
     desc.Width = 16;
     desc.Height = 16;

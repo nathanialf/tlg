@@ -37,13 +37,13 @@ void JsDeviceContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSub
     if (dim == JS_RESOURCE_DIMENSION_BUFFER) {
         ANZU_ASSERT(JS_DEVICE_CONTEXT_CPP, 3134, DstSubresource == 0);
         JsBuffer *buffer = static_cast<JsBuffer *>(pDstResource);
-        if (!(buffer->desc.BindFlags & JS_BIND_CONSTANT_BUFFER)) {
+        if (!(buffer->m_desc.BindFlags & JS_BIND_CONSTANT_BUFFER)) {
             __builtin_debugtrap();
             return;
         }
-        u64 address = D_5adaaa8->volatileMemory->AllocateInArc(buffer->desc.ByteWidth, 16);
-        memcpy(reinterpret_cast<void *>(address), pSrcData, buffer->desc.ByteWidth);
-        u32 elements = (buffer->desc.ByteWidth + 15) / 16;
+        u64 address = D_5adaaa8->volatileMemory->AllocateInArc(buffer->m_desc.ByteWidth, 16);
+        memcpy(reinterpret_cast<void *>(address), pSrcData, buffer->m_desc.ByteWidth);
+        u32 elements = (buffer->m_desc.ByteWidth + 15) / 16;
         buffer->descriptor[0] = static_cast<u32>(address);
         buffer->descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
         buffer->descriptor[3] = 0x20077fac;

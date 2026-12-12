@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object00c14000.h"
 
-void FUN_00c140b0(Object00c14000 *object, unsigned index); /* derived name; not traced */
+void FUN_00c140b0(Object016b7e70 *object, unsigned index); /* derived name; not traced */
 
 /* derived names: an entry of the second table set: the entry marked 4, and
  * each later entry whose parent is so marked marked 4 too (its mark 1 first
@@ -9,7 +9,7 @@ void FUN_00c140b0(Object00c14000 *object, unsigned index); /* derived name; not 
  * then each later entry marked 4 has the mark changed to 2, the entry's own
  * mark 4 is cleared, the value copied in, its mark made 1 and the first
  * pass to run again */
-void FUN_00c14720(Object00c14000 *object, unsigned index, const Entry00c14000 &value)
+void FUN_00c14720(Object016b7e70 *object, unsigned index, const Entry00c14000 &value)
 {
     object->marks[index] |= 4;
     for (unsigned i = index + 1; i < object->count; ++i) {

@@ -25,7 +25,7 @@
  * render target view and the shader resource view) */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *device; /* +0x2c8 */
+    JsDevice *device; /* +0x2c8 */
     u8 unknown2d0[0x4038 - 0x2d0];
     u32 targetWidth;                      /* +0x4038 */
     u32 targetHeight;                     /* +0x403c */

@@ -21,7 +21,7 @@
 /* derived name: the renderer (the object at 0x5835fb0), its device at +0x2c8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *device; /* +0x2c8 */
+    JsDevice *device; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;

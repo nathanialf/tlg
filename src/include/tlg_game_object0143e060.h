@@ -717,6 +717,11 @@ class Object016d6468 : public Object016d6408 /* derived name */
     virtual void FUN_014354b0();
     virtual void FUN_01463470(); /* slot 11, not written */
 
+    /* the side's frames taken from the skeleton's rest poses, the five
+     * lengths, the chain placed and the current record set from it
+     * (func_011af640.cpp; called by FUN_01198010 and FUN_01458a70) */
+    void FUN_01459de0(int side);
+
   protected:
     int unknown9c;         /* +0x9c: in the part's tail padding; set by slot 3 */
     Frame016c1128 framea0; /* +0xa0 */
@@ -759,14 +764,16 @@ class Track016d6468 : public Object016d6468 /* derived name */
 };
 
 /* derived names: an entry of Object016d64d8's array at +0xc8, 0x70 bytes:
- * three frames and a pointer cleared after them; the array's resize is
- * FUN_011b06a0 (func_011af640.cpp), its count 2 from both calls (FUN_01458a70's) */
+ * three frames and two floats cleared after them (one qword store); the
+ * array's resize is FUN_011b06a0 (func_011af640.cpp), its count 2 from both
+ * calls (FUN_01458a70's); the floats are the distances between the frames'
+ * positions (FUN_01459630: 0x1459d45, 0x1459da2) */
 struct FrameTriple011b06a0 { /* derived name */
 
-    FrameTriple011b06a0() : unknown60(0) {}
+    FrameTriple011b06a0() : distances() {}
 
     Frame016c1128 frames[3]; /* +0x0 */
-    void *unknown60;         /* +0x60 */
+    float distances[2];      /* +0x60 */
 };
 
 /* derived names: the class whose vtable is at 0x16d64d8 (the row of
@@ -781,14 +788,15 @@ class Object016d64d8 : public Object016d6408 /* derived name */
      * constructor's form) */
     Object016d64d8()
         : Object016d6408(5), unknown9c(0), unknowna0(0), unknowna4(0), unknowna8(0), unknownac(0),
-          unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108(0)
+          unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108()
     {
         reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
         arrayf0.resizeOwned(5);
         for (int i = 0; i < 5; ++i)
-            arrayf0[i] = 0;
+            arrayf0[i] = 0.0f;
         unknowne8 = 1;
         unknowne0 = 2;
+        unknowne4 = 0;
         entriesc8.resize(2);
         unknown110 = 0.98f;
         unknown114 = 0.992f;
@@ -808,6 +816,11 @@ class Object016d64d8 : public Object016d6408 /* derived name */
     virtual void slot6(); /* derived name; not traced */
     virtual void slot7(); /* derived name; not traced */
 
+    /* the side's frames taken from the skeleton's rest poses, the five
+     * lengths, the chain placed and the current entry set from it
+     * (func_011af640.cpp; called twice by FUN_01198010) */
+    void FUN_01459630(int side);
+
   protected:
     int unknown9c;                                /* +0x9c: in the part's tail padding */
     int unknowna0;                                /* +0xa0 */
@@ -818,14 +831,19 @@ class Object016d64d8 : public Object016d6408 /* derived name */
     int unknownc0;                                /* +0xc0 */
     int unknownc4;                                /* +0xc4 */
     Array01343a80<FrameTriple011b06a0> entriesc8; /* +0xc8: two (FUN_011b06a0) */
-    u64 unknowne0;                                /* +0xe0: 2 from the constructor */
-    int unknowne8;                                /* +0xe8: 1 from the constructor */
-    Array01343a80<int> arrayf0;                   /* +0xf0: five, cleared */
-    void *unknown108;                             /* +0x108: null from the constructor */
-    float unknown110;                             /* +0x110: 0.98 from the constructor */
-    float unknown114;                             /* +0x114: 0.992 from the constructor */
-    float unknown118;                             /* +0x118: 0.25 from the constructor */
-    float unknown11c;                             /* +0x11c: 0.35 from the constructor */
+    int unknowne0; /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4; /* +0xe4: 0 from the constructor; the current entry's index
+                    * (`movsxd rax, dword [r8+0xe4]` at 0x1459a96, FUN_01459630) */
+    int unknowne8; /* +0xe8: 1 from the constructor */
+    /* +0xf0: five, cleared; floats (the five lengths, FUN_01459630) */
+    Array01343a80<float> arrayf0;
+    /* +0x108: zeros from the constructor (one qword store, 0x1458b52); two
+     * sums of the lengths (FUN_01459630: 0x1459903, 0x1459916) */
+    float unknown108[2];
+    float unknown110; /* +0x110: 0.98 from the constructor */
+    float unknown114; /* +0x114: 0.992 from the constructor */
+    float unknown118; /* +0x118: 0.25 from the constructor */
+    float unknown11c; /* +0x11c: 0.35 from the constructor */
 };
 
 static_assert(sizeof(Object016d64d8) == 0x120, "Object016d64d8");

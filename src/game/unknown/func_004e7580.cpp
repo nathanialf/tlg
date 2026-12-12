@@ -1,6 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_characteranimationext.h"
+#include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016aa5d8.h"
+#include "tlg_game_object016b7c28.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_pose00be3290.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004e7580 is this file's static initializer. It builds
@@ -164,11 +171,74 @@ inline Frames016aa5d8_380::Frames016aa5d8_380()
 // the 245 more are the inlined reset. Every store before it is in the
 // base's order (r15/r14 swapped from 0x4e1a2b, the reset's live pointer).
 Object016aa5d8::Object016aa5d8(const Name &name)
-    : Object016aaa40(name), unknown230(), unknown250(0), unknown3c0(0), unknown3c4(0),
-      unknown3c8(0), unknown3d0(_mm_setzero_ps()), unknown3e0(0), unknown3f0(0),
-      unknown3f4{1.0f, 1.0f, 1.0f, 4.0f}, unknown404(0.1f), unknown408(0),
-      unknown40c{10.0f, 40.0f, 10.0f, 30.0f}, unknown41c(1.7f), unknown420(5.0f)
+    : Object016aaa40(name), flyStartOrigin(_mm_setzero_ps()), flyEndOrigin(_mm_setzero_ps()),
+      originsRead(false), unknown3c0(0), unknown3c4(0), unknown3c8(0), unknown3d0(_mm_setzero_ps()),
+      unknown3e0(0), unknown3f0(0), unknown3f4{1.0f, 1.0f, 1.0f, 4.0f}, unknown404(0.1f),
+      unknown408(0), unknown40c{10.0f, 40.0f, 10.0f, 30.0f}, unknown41c(1.7f), unknown420(5.0f)
 {
     charaType = 0xe;
     reset();
+}
+
+/* FUN_004e2330, slot 7: the base's slot 7 first; then, when the object's
+ * node has a model, for each state of its animation graph named
+ * "BUTTERFLY_fly_start" or "BUTTERFLY_fly_end", the clip it plays (through
+ * its time modifiers) is bound to the node under the mutex of the record at
+ * +0xb8 of the object at 0x5938c40 (read again for the unlock, 0x4e25b6),
+ * and the root joint's ("jt_Origin") position at the clip's end is kept;
+ * the origins marked read either way (Object016aa3c8's slot 7,
+ * func_004cd040.cpp, with the mutex added) */
+// NONMATCHING: 1126 bytes for 1107 in a mini with func_00503fb0.cpp and joints.cpp (round 1818D,
+// 2 compiles): every block is the base's but two. The clip's type walk, as FUN_004c0160's
+// (func_004cd040.cpp): the base re-enters the parents' loop without the type's own compare when the
+// node is neither type (0x4e254d `mov rsi, rdx` into 0x4e2550) and tests the found node only on the
+// parents' path (0x4e256e); the build compares the type again and tests on both paths. The walk as
+// `while (played && !played->isKindOf(clip type))` was 1107 bytes but tested on neither path (the
+// base's found value is kindOf's object, not known non-null on the parents' path). And the
+// component's spill (`mov [rbp-0xb0], rdi`, 0x4e2408) comes before the node's reload in the base,
+// after it here. The base class's slot 7 called first is FUN_00501450 (0x4e2355), which the
+// symbol Object016aaa40::FUN_001af750 names as 0x1af750 (no row for FUN_00501450)
+void Object016aa5d8::FUN_001af750()
+{
+    Object016aaa40::FUN_001af750();
+    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    if (node && node->isKindOf(D_59453d8)) {
+        Skeleton0148a5e0 skeleton = {FUN_00ca2f80(node)};
+        if (skeleton.model) {
+            CharacterAnimationExt *animation =
+                static_cast<CharacterAnimationExt *>(node->component(D_57db090));
+            AnimationGraph *graph = animation->graph.get();
+            Pose00be3290 pose;
+            const OriginTarget004c0160 targets[2] = {{&D_57d92c0, &flyStartOrigin},
+                                                     {&D_57d92c4, &flyEndOrigin}};
+            for (unsigned i = 0; i < graph->nodes.size(); ++i) {
+                for (int j = 0; j < 2; ++j) {
+                    AnimationState *state = static_cast<AnimationState *>(graph->nodes.at(i).get());
+                    if (!(*targets[j].state == state->name))
+                        continue;
+                    CustomAnimationClip *clip = 0;
+                    for (BhvNode *played = state->node.get(); played;) {
+                        clip = static_cast<CustomAnimationClip *>(kindOf(played, D_57fbe40));
+                        if (clip)
+                            break;
+                        if (played->isKindOf(D_57fbeb8))
+                            played = static_cast<DeltaTimeModifier *>(played)->node.get();
+                    }
+                    if (!clip)
+                        continue;
+                    D_5938c40->unknownb8->mutex18.lock();
+                    clip->slot9(node);
+                    D_5938c40->unknownb8->mutex18.unlock();
+                    const int root = skeleton.jointIndex(Name(D_15ca408));
+                    Key00be3040 *key = clip->key;
+                    FUN_00be3040(key, &animation->records, node);
+                    Entry00be3040 *entry = animation->records.findByHash(key->name.index);
+                    FUN_00be3290(key, &pose, entry ? entry->value : 0, root, clip->duration);
+                    Vec4 &origin = *targets[j].origin;
+                    origin = pose.translation;
+                }
+            }
+        }
+    }
+    originsRead = true;
 }

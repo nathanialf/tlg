@@ -261,8 +261,7 @@ Object016beeb0::Object016beeb0(const Name &name)
       unknown1c4(0), unknown1c8(0), unknown1cc(1.0f), unknown1d0(1.0f), unknown1d4(1),
       unknown1d8(1), unknown1dc(0.3f), unknown1e0(0.4f), unknown1e4(0.6f), unknown1e8(0.8f),
       unknown1ec(1.0f), unknown1f0(40.0f), unknown1f4(0), unknown1f8(0), unknown1fc(0),
-      unknown200(0), unknown204(0), unknown208(0), unknown20c(0), count288(4), unknown300(1),
-      unknown304(0)
+      unknown200(0), unknown204(0), unknown208(0), unknown20c(0), count288(4)
 {
     done214 = false;
     unknown218 = -1;

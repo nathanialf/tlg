@@ -1,28 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsdesc.h"
 #include "tlg_game_object00bc3b10.h"
 #include "tlg_game_shared.h"
 
-/* derived names: the device at +0x2c8 of the object at 0x5835fb0 and its
- * CreateBuffer (FUN_012ff2f0, as leaf_00901550.cpp declares them): the
- * description of the buffer, no initial data and where to put the buffer
- * made */
-struct Device012ff2f0; /* derived name */
-
-struct BufferDesc012ff2f0 { /* derived name */
-    unsigned ByteWidth;     /* +0x0: from the assert string */
-    unsigned unknown4;      /* +0x4 */
-    unsigned unknown8;      /* +0x8 */
-    unsigned unknownc;      /* +0xc */
-    unsigned unknown10;     /* +0x10 */
-    unsigned unknown14;     /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -56,14 +39,14 @@ void FUN_00df9930(Owner00df9930 *owner, u32 width, u32 height)
     delete owner->targets;
     owner->targets = new Object00bc3b10;
     owner->targets->FUN_00bc3da0(D_151f4b0, 2, width, height, 0, 0xa8);
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
-    BufferDesc012ff2f0 desc;
+    JsDevice *device = D_5835fb0->unknown2c8;
+    JsBufferDesc desc;
     desc.ByteWidth = 16;
-    desc.unknown4 = 0;
-    desc.unknown8 = 4;
-    desc.unknownc = 0;
-    desc.unknown10 = 0;
-    desc.unknown14 = 0;
+    desc.Usage = JS_USAGE_DEFAULT;
+    desc.BindFlags = 4;
+    desc.CPUAccessFlags = 0;
+    desc.MiscFlags = 0;
+    desc.StructureByteStride = 0;
     FUN_012ff2f0(device, &desc, 0, &owner->constants);
     const float width_f = static_cast<float>(owner->width);
     const float height_f = static_cast<float>(owner->height);

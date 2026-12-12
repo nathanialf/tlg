@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_ease01401530.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -49,45 +50,6 @@ struct Object01401530 { /* derived name */
     float softness; /* +0x11c */
 };
 
-/* derived name: a cubic Hermite ease of a distance in two pieces, up to 2.9
- * and from 2.9 to 10, 0.99999 beyond */
-static inline float ease01401530(float x)
-{
-    if (x >= 10.0f)
-        return 0.99999f;
-    float t, p0, p1, m0, m1;
-    if (x < 2.9f) {
-        t = x * 0.344828f;
-        p0 = 0.0f;
-        p1 = 0.76543f;
-        m0 = 1.414347f;
-        m1 = 0.3402686f;
-    } else {
-        t = (x - 2.9f) * 0.140845f;
-        p0 = 0.76543f;
-        p1 = 0.993262f;
-        m0 = 0.8330714f;
-        m1 = 0.0245305f;
-    }
-    const float t2 = t * t;
-    const float t3 = t2 * t;
-    return (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + (t3 - 2.0f * t2 + t) * m0 +
-           (3.0f * t2 - 2.0f * t3) * p1 + (t3 - t2) * m1;
-}
-
-static inline float copySign01401530(float value, float sign)
-{
-    union {
-        float f;
-        u32 i;
-    } v, s;
-
-    v.f = value;
-    s.f = sign;
-    v.i = (v.i & 0x7fffffffu) | (s.i >> 31) << 31;
-    return v.f;
-}
-
 /* derived names: slot 4 of Object016d56b0 (vtable 0x16d56b0, constructed at
  * +0x8e0 by FUN_01078df0): the current link pulled toward a length, the
  * excess eased by the softness, then held between the shortest and the
@@ -118,15 +80,7 @@ void FUN_01401530(Object01401530 *self, float length) /* derived name */
         direction = direction * (1.0f / distance);
     const float shortest = self->scale * self->shortest;
     const float longest = std::max(self->scale * self->longest, length);
-    float excess = distance - length;
-    const float size = excess > 0.0f ? excess : -excess;
-    if (size >= 0.0f && fabsf(size) > 1e-10f) {
-        const float softness = self->scale * self->softness;
-        float x = size;
-        if (fabsf(softness) > 1e-10f)
-            x /= softness;
-        excess = copySign01401530(ease01401530(x) * softness, excess);
-    }
+    const float excess = soften01401530(distance - length, self->scale * self->softness);
     float pulled = excess + length;
     Link01401530 &link = self->links[self->current];
     const Point01401530 middle = (link.first + link.second) * 0.5f;

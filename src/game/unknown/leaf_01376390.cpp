@@ -1,27 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsdesc.h"
 #include "tlg_game_jsunknown.h"
 #include "tlg_game_object013752a0.h"
 #include "tlg_libc.h"
 
-/* derived names: the renderer's device and its CreateBuffer (FUN_012ff2f0,
- * as leaf_00df9930.cpp declares them) */
-struct Device012ff2f0; /* derived name */
-
-struct BufferDesc012ff2f0 { /* derived name */
-    unsigned ByteWidth;     /* +0x0: from the assert string */
-    unsigned unknown4;      /* +0x4 */
-    unsigned unknown8;      /* +0x8 */
-    unsigned unknownc;      /* +0xc */
-    unsigned unknown10;     /* +0x10 */
-    unsigned unknown14;     /* +0x14 */
-};
-
-int FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                 JsUnknown **buffer); /* derived name */
-
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -89,15 +74,15 @@ struct Context01376390 { /* derived name */
 
 /* derived names: one constant buffer of `size` bytes made in `buffer` (the
  * description's first 16 bytes one constant, the last 8 cleared) */
-static void makeBuffer(Device012ff2f0 *device, unsigned size, JsUnknown **buffer) /* derived name */
+static void makeBuffer(JsDevice *device, unsigned size, JsUnknown **buffer) /* derived name */
 {
-    BufferDesc012ff2f0 desc;
+    JsBufferDesc desc;
     desc.ByteWidth = size;
-    desc.unknown4 = 0;
-    desc.unknown8 = 4;
-    desc.unknownc = 0;
-    desc.unknown10 = 0;
-    desc.unknown14 = 0;
+    desc.Usage = JS_USAGE_DEFAULT;
+    desc.BindFlags = 4;
+    desc.CPUAccessFlags = 0;
+    desc.MiscFlags = 0;
+    desc.StructureByteStride = 0;
     FUN_012ff2f0(device, &desc, 0, buffer);
 }
 
@@ -128,7 +113,7 @@ int Object016cc478::FUN_01376390(Context01376390 *context)
     }
     Buffers01376390 *buffers = context->view->buffers;
     buffers->flags = unknown404;
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
+    JsDevice *device = D_5835fb0->unknown2c8;
     if (!buffers->buffer70)
         makeBuffer(device, 96, &buffers->buffer70);
     if (!buffers->buffer110)

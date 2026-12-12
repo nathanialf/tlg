@@ -7,13 +7,18 @@
 #include "tlg_game_block.h"
 #include "tlg_game_node.h"
 
+struct Entry00c14000; /* tlg_game_object00c14000.h */
+
 /* derived names: the class whose vtable is at 0x16b7e70 (two slots: the
  * complete destructor 0xc13c70 and the deleting one 0xc13dc0), 0x58 bytes:
  * its objects live on their users' stacks (FUN_0059e8d0 at -0xe0 and -0x88)
- * and in other objects (FUN_0059d8f0). Its fields are traced only where the
- * destructor and the constructor touch them: flag 2 at +0x8 says the block
- * at +0x38 is its own; a counted reference at +0x10 and an array with its
- * lock at +0x18 its members. */
+ * and in other objects (FUN_0059d8f0). An object of entries with a mark
+ * byte each and two passes over the marked entries, each run once
+ * (FUN_00c13de0, FUN_00c14000, FUN_00c14720, FUN_00c13b80, called directly;
+ * the class's methods unknown): flag 2 at +0x8 says the block at +0x38 is
+ * its own (FUN_00c13de0 sets it with the block it makes for the two tables
+ * and the marks); the heap at +0x10 and the parents' array with its lock at
+ * +0x18 its members. */
 class Object016b7e70 /* derived name */
 {
   public:
@@ -21,38 +26,46 @@ class Object016b7e70 /* derived name */
      * and the reference with the array's block cleared, the array made
      * (its owner's index at +0x28, the lock word's own store at +0x2c), then
      * the count at +0x30 and the 32 bytes from +0x38 cleared */
-    Object016b7e70() : flags8(0), unknown30(0), block38(0), unknown40(0), unknown48(0), unknown50(0)
+    Object016b7e70()
+        : flags8(0), count(0), entries38(0), entries40(0), marks(0), first(0), second(0)
     {
     }
 
     virtual ~Object016b7e70();
 
     /* the fields emptied (0xc13c84 to 0xc13cee): the own block given back
-     * first, then the sizes, the flags and the three words from +0x40; the
+     * first, then the sizes, the flags and the words from +0x40; the
      * pair FUN_0059d8f0 destroys empties both of its objects first */
     void reset() /* derived name */
     {
-        if ((flags8 & 2) && block38) {
-            FUN_00ebf3f0(block38);
-            block38 = 0;
+        if ((flags8 & 2) && entries38) {
+            FUN_00ebf3f0(entries38);
+            entries38 = 0;
         }
-        layout18.removeAll();
-        unknown30 = 0;
+        parents.removeAll();
+        count = 0;
         flags8 = 0;
-        unknown40 = 0;
-        unknown48 = 0;
-        unknown50 = 0;
+        entries40 = 0;
+        marks = 0;
+        first = 0;
+        second = 0;
     }
 
-  private:
-    unsigned flags8;                    /* +0x8 */
-    Ref00503fb0<Object016b9108> held10; /* +0x10 */
-    Array01343a80<u32> layout18;        /* +0x18: its block given back by the destructor */
-    int unknown30;                      /* +0x30 */
-    void *block38;                      /* +0x38: released by reset() when flag 2 is set */
-    void *unknown40;                    /* +0x40 */
-    void *unknown48;                    /* +0x48 */
-    void *unknown50;                    /* +0x50 */
+    unsigned flags8; /* +0x8: 2 from FUN_00c13de0 */
+    /* +0x10: the heap the tables come from, the calling thread's when
+     * empty (FUN_00c13de0) */
+    AtomicRef0045c470<Owner05943280> heap10;
+    /* +0x18: each entry's parent, an earlier entry (FUN_00c14720 marks an
+     * entry after the given one when its parent is marked); its block given
+     * back by the destructor */
+    Array01343a80<unsigned> parents;
+    unsigned count; /* +0x30 */
+    Entry00c14000 *
+        entries38; /* +0x38: copied in by FUN_00c13b80 in mode 1; released by reset() when flag 2 is set */
+    Entry00c14000 *entries40; /* +0x40: copied in by FUN_00c13b80 in mode 2 */
+    u8 *marks;                /* +0x48 */
+    int first;                /* +0x50: the first pass is done */
+    int second;               /* +0x54: the second pass is done */
 };
 
 #endif

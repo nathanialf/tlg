@@ -33,7 +33,6 @@ void Object014068b0::FUN_0140b680()
         reinterpret_cast<Float4A &>(frame.unknown0) = (model->skeleton->poses + index)->rotation;
         Frame016c1128 &to = frames30.at(i);
         const Frame016c1128 &from = frames48.at(i);
-        to.unknown0 = from.unknown0;
-        to.unknown10 = from.unknown10;
+        to = from;
     }
 }

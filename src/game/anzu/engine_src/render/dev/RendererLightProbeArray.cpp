@@ -9,7 +9,7 @@
 /* derived names: the object at 0x5835fb0: the device at +0x2c8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -50,7 +50,7 @@ struct LightProbeArray00bc2fc0 {    /* derived name */
  * texture (misc 4), viewed as a cube array (dimension 10) of every mip */
 void FUN_00bc2fc0(LightProbeArray00bc2fc0 *array, u32 count, u32 size, u32 mipLevels)
 {
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
+    JsDevice *device = D_5835fb0->unknown2c8;
     Texture2DDesc01307080 desc;
     desc.Width = size;
     desc.Height = size;

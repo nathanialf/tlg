@@ -9,15 +9,17 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_frame.h"
 
-/* derived names: 0x90 bytes, four frames and an int cleared after them, in
+/* derived names: 0x90 bytes, four frames and a float cleared after them, in
  * member order (FUN_013fb310 and its seven copies, one per file: the
- * elements built from the file's own VECTOR_W) */
+ * elements built from the file's own VECTOR_W); the float is the distance
+ * from the second frame's position to the third's (FUN_01459de0: `vmovss
+ * [rax+rcx+0x80]` at 0x145a492) */
 struct FrameEntry013fb310 { /* derived name */
 
-    FrameEntry013fb310() : unknown80(0) {}
+    FrameEntry013fb310() : unknown80(0.0f) {}
 
     Frame016c1128 frames[4]; /* +0x0 */
-    int unknown80;           /* +0x80 */
+    float unknown80;         /* +0x80 */
 };
 
 /* derived names: a frame as the track constructors make one to assign it

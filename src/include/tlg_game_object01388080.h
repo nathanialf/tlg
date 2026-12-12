@@ -563,6 +563,8 @@ struct Object05938c40_f70 { /* derived name */
     const char *string8; /* +0x8 */
 };
 
+class Object016b7c28; /* tlg_game_object016b7c28.h */
+
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x28];
     FileSystem05938c40 *fileSystem; /* +0x28 */
@@ -573,7 +575,8 @@ struct Object05938c40 { /* derived name */
     Holder0139d9f0 *unknown48;          /* +0x48 */
     u8 unknown50[0x60];
     CommandQueue05938c40 *queue; /* +0xb0 */
-    u8 unknownb8[0x18];
+    Object016b7c28 *unknownb8;   /* +0xb8: tlg_game_object016b7c28.h */
+    u8 unknownc0[0x10];
     Dispatcher00c644d0 *links; /* +0xd0 */
     /* +0xd8: the open script modules, from which FUN_00c1a0c0 takes a
      * behaviour's module (FUN_00cb58b0; tlg_game_module00cb57e0.h) */

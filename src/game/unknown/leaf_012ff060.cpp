@@ -13,7 +13,7 @@
 // base and calls it here.
 JsBuffer::~JsBuffer()
 {
-    if (IsGarlic()) {
+    if (IsGarlic(m_desc)) {
         returnEntry(entry30);
     } else if (entry30) {
         JsDevice *owner = D_5adaaa8;
@@ -21,4 +21,96 @@ JsBuffer::~JsBuffer()
         __sync_fetch_and_add(&owner->unknown100b0, 1);
     }
     entry30 = 0;
+}
+
+/* JsBuffer.cpp:37 to 69: CreateBuffer's one call inlines it (0x12ff642 to
+ * 0x12ffaea); defined `inline` in its caller's file, as the link's single
+ * caller credit is not the module's (COOKBOOK 13701) */
+inline void JsBuffer::Initialize(const JsBufferDesc *pDesc, const JsSubresourceData *pInitialData)
+{
+    m_desc = *pDesc;
+    // clang-format off: the report spells the condition with these spaces
+    if (!(m_desc.MiscFlags & JS_RESOURCE_MISC_NO_INITIAL_DATA))
+        ANZU_ASSERT_MSG(JS_BUFFER_CPP, 37, (m_desc.Usage != JS_USAGE_IMMUTABLE ) || ( pInitialData != nullptr ),
+                        "immutableバッファは初期化時に値の設定が必要");
+    // clang-format on
+    const u32 size = (pDesc->ByteWidth + 3) & ~3u;
+    void *memory;
+    if (IsGarlic(*pDesc)) {
+        if (m_desc.MiscFlags & JS_RESOURCE_MISC_EXTERNAL_DMEM) {
+            memory = const_cast<void *>(pInitialData->pSysMem);
+            ANZU_ASSERT(JS_BUFFER_CPP, 50, size == pInitialData->SysMemSlicePitch);
+        } else {
+            memory = D_5adaaa8->FUN_01305e90(size, 0x40, 3);
+        }
+    } else {
+        ANZU_ASSERT(JS_BUFFER_CPP, 56, (m_desc.MiscFlags & JS_RESOURCE_MISC_EXTERNAL_DMEM) == 0);
+        memory = D_5adaaa8->AllocateOnionMemory(size, 0x20, 3);
+    }
+    if (pInitialData && pInitialData->pSysMem &&
+        !(m_desc.MiscFlags & JS_RESOURCE_MISC_EXTERNAL_DMEM))
+        memcpy(memory, pInitialData->pSysMem, pDesc->ByteWidth);
+    else if (m_desc.MiscFlags & JS_RESOURCE_MISC_CLEAR)
+        memset(memory, 0, pDesc->ByteWidth);
+    entry30 = memory;
+
+    if (pDesc->BindFlags & JS_BIND_CONSTANT_BUFFER) {
+        // clang-format off: the report spells the condition with these spaces
+        ANZU_ASSERT(JS_BUFFER_CPP, 69, ( pDesc->BindFlags & ( JS_BIND_VERTEX_BUFFER | JS_BIND_INDEX_BUFFER | JS_BIND_SHADER_RESOURCE | JS_BIND_STREAM_OUTPUT | JS_BIND_RENDER_TARGET | JS_BIND_DEPTH_STENCIL | JS_BIND_UNORDERED_ACCESS | JS_BIND_PS4_DISPLAY_OUTPUT) ) == 0);
+        // clang-format on
+        const u64 address = reinterpret_cast<u64>(entry30);
+        u32 elements = (pDesc->ByteWidth + 15) / 16;
+        descriptor[0] = static_cast<u32>(address);
+        descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
+        descriptor[3] = 0x20077fac;
+        descriptor[2] = elements;
+    } else if (pDesc->MiscFlags & JS_RESOURCE_MISC_BUFFER_STRUCTURED) {
+        const u64 address = reinterpret_cast<u64>(entry30);
+        const u32 stride = pDesc->StructureByteStride;
+        u32 elements = pDesc->ByteWidth / stride;
+        descriptor[0] = static_cast<u32>(address);
+        descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | ((stride << 16) & 0x3fff0000);
+        descriptor[3] = 0x20027204;
+        descriptor[2] = elements;
+    } else {
+        const u64 address = reinterpret_cast<u64>(entry30);
+        descriptor[0] = static_cast<u32>(address);
+        descriptor[1] = static_cast<u32>(address >> 32) & 0xfff;
+        descriptor[3] = 0x2000c004;
+        descriptor[2] = pDesc->ByteWidth;
+    }
+    if (pDesc->BindFlags & JS_BIND_UNORDERED_ACCESS) {
+        descriptor[3] = (descriptor[3] & ~0x38000000u) | 0x18000000;
+        descriptor[1] = (descriptor[1] & ~0xf000u) | 0x7000;
+    }
+    if (pDesc->Usage == JS_USAGE_IMMUTABLE) {
+        descriptor[3] = (descriptor[3] & ~0x38000000u) | 0x20000000;
+        descriptor[1] = descriptor[1] & ~0xf000u;
+    }
+}
+
+/* the device's CreateBuffer (JsBuffer.cpp:105): under the device's mutex,
+ * a new buffer initialised from the description and handed out */
+// NONMATCHING: 137/486, 2409 bytes against 2360, in a mini with src/game/anzu_assert.cpp, leaf_00b8a440.cpp and
+// func_00b8a480.cpp (the report's handler inlined as the base's). Two of the differences are the module's: the
+// constructor loads 0x5adaaa8 again for the buffer serial's `lock xadd` (the base keeps rsi from the count's `lock inc`,
+// 0x12ff59f; JsDevice::CreateQuery's note: the global is extern here, MayAlias for BasicAA), and the immutable check
+// passes its five arguments to AnzuAssertFailedMessage where the base passes only al = 0 (the link's IPSCCP and
+// DeadArgumentElimination over a local function; the module keeps it external). The third is IsGarlic's branch: the
+// base computes `MiscFlags & JS_RESOURCE_MISC_EXTERNAL_DMEM` once above both tests (`mov ecx, 0x80000; and ecx,
+// [r14+0x190]`, 0x12ff734), then `cmp eax, 3; jl` to the Garlic arm and the CPU's read access as a whole word (`and
+// eax, [r13+0xc]; je`); this build tests the flag in each arm and narrows the access test to `test byte [r13+0xe], 2`
+// (the destructor's difference too). Lead: the base's IsGarlic answer was an `or i1` (SimplifyCFG's two-entry phi fold)
+// whose arms' common load SimplifyCFG hoisted, the or split again by SelectionDAGBuilder; a hoisted local flag (tried)
+// moves the load above the immutable check instead. The registers of the device and ppBuffer (r12/r15) follow.
+void FUN_012ff2f0(JsDevice *device, const JsBufferDesc *pDesc,
+                  const JsSubresourceData *pInitialData, JsUnknown **ppBuffer)
+{
+    ANZU_ASSERT(JS_BUFFER_CPP, 105, pDesc != nullptr);
+    ANZU_ASSERT(JS_BUFFER_CPP, 106, pDesc->ByteWidth > 0);
+    device->m_mutex.Lock();
+    JsBuffer *buffer = new JsBuffer;
+    buffer->Initialize(pDesc, pInitialData);
+    *ppBuffer = buffer;
+    device->m_mutex.Unlock();
 }

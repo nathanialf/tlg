@@ -47,25 +47,9 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-/* derived names: the device's CreateBuffer (as leaf_00df9930.cpp declares
- * it) and the description of the buffer, laid out as D3D11's */
-struct Device012ff2f0; /* derived name */
-
-struct BufferDesc012ff2f0 {       /* derived name */
-    unsigned ByteWidth;           /* +0x0: from the assert string */
-    unsigned Usage;               /* +0x4 */
-    unsigned BindFlags;           /* +0x8 */
-    unsigned CPUAccessFlags;      /* +0xc */
-    unsigned MiscFlags;           /* +0x10 */
-    unsigned StructureByteStride; /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -104,9 +88,9 @@ static inline void makeBuffer(FileData00d44b30 *data, void *file, const DataHead
 {
     data->count = header.size;
     data->header = header;
-    BufferDesc012ff2f0 desc;
+    JsBufferDesc desc;
     desc.ByteWidth = header.size;
-    desc.Usage = header.flags & 3;
+    desc.Usage = static_cast<JsUsage>(header.flags & 3);
     desc.BindFlags = header.flags >> 2 & 0xff;
     desc.CPUAccessFlags = header.flags << 6 & 0x30000;
     desc.MiscFlags = (header.flags >> 12 & 0xfff) | 0x40000;

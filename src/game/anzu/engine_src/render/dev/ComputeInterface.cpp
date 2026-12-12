@@ -33,7 +33,7 @@
  * +0x2c8 and its device context at +0x2d8 */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *device; /* +0x2c8 */
+    JsDevice *device; /* +0x2c8 */
     u8 unknown2d0[8];
     JsDeviceContext *context; /* +0x2d8 */
     u8 unknown2e0[0x13d8 - 0x2e0];
@@ -64,31 +64,16 @@ struct Object05835fb0 { /* derived name */
 
 extern Object05835fb0 *D_5835fb0;
 
-/* derived names: the device's CreateBuffer (as leaf_00df9930.cpp declares
- * it): the description laid out as D3D11's buffer description */
-struct BufferDesc012ff2f0 {       /* derived name */
-    unsigned ByteWidth;           /* +0x0 */
-    unsigned Usage;               /* +0x4 */
-    unsigned BindFlags;           /* +0x8 */
-    unsigned CPUAccessFlags;      /* +0xc */
-    unsigned MiscFlags;           /* +0x10 */
-    unsigned StructureByteStride; /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 static const unsigned kBindConstantBuffer = 4;     /* derived name: D3D11_BIND_CONSTANT_BUFFER */
 static const unsigned kBindUnorderedAccess = 0x80; /* derived name: D3D11_BIND_UNORDERED_ACCESS */
-static const unsigned kUsageStaging = 3;           /* derived name: D3D11_USAGE_STAGING */
 static const unsigned kCpuReadWrite = 0x30000;     /* derived name: D3D11_CPU_ACCESS_READ | WRITE */
 
 /* derived name: a buffer made from its size, usage, bindings and CPU
  * access */
-static void createBuffer(Device012ff2f0 *device, JsUnknown **buffer, unsigned byteWidth,
-                         unsigned usage, unsigned bindFlags, unsigned cpuAccessFlags)
+static void createBuffer(JsDevice *device, JsUnknown **buffer, unsigned byteWidth, JsUsage usage,
+                         unsigned bindFlags, unsigned cpuAccessFlags)
 {
-    BufferDesc012ff2f0 desc;
+    JsBufferDesc desc;
     desc.ByteWidth = byteWidth;
     desc.Usage = usage;
     desc.BindFlags = bindFlags;
@@ -103,14 +88,14 @@ static void createBuffer(Device012ff2f0 *device, JsUnknown **buffer, unsigned by
  * access view (R32_TYPELESS over 0x20000 elements) */
 inline void Object016bd3b0::createResources()
 {
-    Device012ff2f0 *device = D_5835fb0->device;
-    createBuffer(device, &constants70.buffer, 0x50, 0, kBindConstantBuffer, 0);
-    createBuffer(device, &shared30, 0x20, 0, kBindConstantBuffer, 0);
-    createBuffer(device, &shared60, 0x20, 0, kBindConstantBuffer, 0);
+    JsDevice *device = D_5835fb0->device;
+    createBuffer(device, &constants70.buffer, 0x50, JS_USAGE_DEFAULT, kBindConstantBuffer, 0);
+    createBuffer(device, &shared30, 0x20, JS_USAGE_DEFAULT, kBindConstantBuffer, 0);
+    createBuffer(device, &shared60, 0x20, JS_USAGE_DEFAULT, kBindConstantBuffer, 0);
     for (int i = 0; i < 5; ++i)
         sets[i].texture = new Object016b7840();
-    createBuffer(device, &shared608, 0x80000, 0, kBindUnorderedAccess, 0);
-    createBuffer(device, &shared610, 0x80000, kUsageStaging, 0, kCpuReadWrite);
+    createBuffer(device, &shared608, 0x80000, JS_USAGE_DEFAULT, kBindUnorderedAccess, 0);
+    createBuffer(device, &shared610, 0x80000, JS_USAGE_STAGING, 0, kCpuReadWrite);
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = 0x2a;      /* R32_TYPELESS */
     accessDesc.ViewDimension = 1;  /* a buffer */
@@ -118,7 +103,7 @@ inline void Object016bd3b0::createResources()
     accessDesc.unknownc = 0x20000; /* the count of elements */
     accessDesc.unknown10 = 0;      /* the flags */
     DX_CHECK(79, FUN_01324860(shared608, &accessDesc, &shared618));
-    createBuffer(device, &constants620.buffer, 0x10, 0, kBindConstantBuffer, 0);
+    createBuffer(device, &constants620.buffer, 0x10, JS_USAGE_DEFAULT, kBindConstantBuffer, 0);
 }
 
 // NONMATCHING: 999 bytes for 995, every instruction the base's but the place of one: the call of memset that
@@ -338,7 +323,7 @@ int Object016bd3b0::readBack(Request00df3010 *request, u32 index, Image00df3010 
         }
     }
     if (!readback) {
-        Device012ff2f0 *device = D_5835fb0->device;
+        JsDevice *device = D_5835fb0->device;
         Texture2DDesc01307080 desc;
         desc.Width = info->size->width;
         desc.Height = info->size->height;

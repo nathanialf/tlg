@@ -9,6 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016aa3c8.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_pose00be3290.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
@@ -195,36 +196,6 @@ Object016aa3c8::Object016aa3c8(const Name &name)
     charaType = 0xc;
     reset();
 }
-
-/* derived names: a joint's pose FUN_00be3290 samples into: three vectors
- * made from this file's VECTOR_W, each copied lane by lane from one copy of
- * it (two 64-bit loads, twelve 32-bit stores), and a word cleared */
-struct Pose00be3290 { /* derived name */
-
-    Pose00be3290()
-    {
-        setLanes(translation, VECTOR_W);
-        setLanes(unknown10, VECTOR_W);
-        setLanes(unknown20, VECTOR_W);
-        unknown30 = 0;
-    }
-
-    Vec4 translation; /* +0x0 */
-    Vec4 unknown10;   /* +0x10 */
-    Vec4 unknown20;   /* +0x20 */
-    u64 unknown30;    /* +0x30 */
-};
-
-/* derived name: the pose of the joint at the index at the time, from the
- * clip's key and its record (0xbe3290, not written) */
-void FUN_00be3290(Key00be3040 *key, Pose00be3290 *pose, Record00be3040 *record, int joint,
-                  float time);
-
-/* derived names: a state's name and the vector its clip's origin goes to */
-struct OriginTarget004c0160 { /* derived name */
-    const Name *state;
-    Vec4 *origin;
-};
 
 /* slot 7: the base's slot 7 first; then, when the object's node has a
  * model, for each state of its animation graph named "BAT_fly_start" or

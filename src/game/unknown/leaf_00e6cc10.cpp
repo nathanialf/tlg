@@ -29,7 +29,7 @@ int FUN_00e6cc10(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_5939080))
         return 0;
-    const Float4A *m = &static_cast<Object016b85e0 *>(object)->unknown70;
+    const Row016b85e0 *m = &static_cast<Object016b85e0 *>(object)->unknown70;
     const unsigned points = count - 1;
     Float4A vectors[8];
     for (unsigned i = 0; i < points; ++i) {

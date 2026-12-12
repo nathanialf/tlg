@@ -28,6 +28,9 @@ template void Array05943280<Element01439d50>::resize(unsigned);
 // 1685 bytes): the base forms both addresses of frame60's vectors before the frames' loop (0x1439a00: `lea rax,
 // [rbx+0x70]; lea r13, [rbx+0x60]`, the second kept at [rbp-0x48]) and stores through them at 0x1439c05, this
 // build only +0x70's. The assignment below goes through a cast between two models: not a row in this form.
+// Round 1816F: since Frame016c1128's +0x10 is Float4A (its constructor's store through &unknown10.x) 122/293
+// at 1370 bytes: +0x70's address is no longer kept either. frame60.reset() and frame60 = Frame016c1128() in place
+// of the cast: 1305 bytes, 4/293 (the frame's member-constructor stores and the stack copy go): taken back.
 Object016d5eb8::Object016d5eb8()
     : Object016d5e90(5), unknown9c(0), unknowna0(0), unknowna4(0), unknowna8(0), unknownac(0),
       unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108(0)

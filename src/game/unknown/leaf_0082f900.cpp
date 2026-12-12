@@ -76,3 +76,10 @@ void Object0082f900::slot9(float step)
         break;
     }
 }
+
+/* derived name: the constructor (tlg_game_object0082f900.h); no copy of
+ * its own in the executable, every holder takes it in line at the link */
+Object0082f900::Object0082f900(const Name &name) : Object01343880(name), mode(0), time(1.0f)
+{
+    flags16 |= 1;
+}

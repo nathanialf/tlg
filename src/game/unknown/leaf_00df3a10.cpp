@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsdesc.h"
 #include "tlg_game_list0138c3b0.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_shared.h"
@@ -56,26 +57,9 @@ void FUN_00df3a10(Manager00df3a10 *manager)
     }
 }
 
-/* derived names: the renderer's device at +0x2c8 of the object at
- * 0x5835fb0 and its CreateBuffer (FUN_012ff2f0), as leaf_00df9d80.cpp
- * declares them */
-struct Device012ff2f0; /* derived name */
-
-struct BufferDesc012ff2f0 { /* derived name */
-    unsigned ByteWidth;     /* +0x0: from the assert string */
-    unsigned unknown4;      /* +0x4 */
-    unsigned unknown8;      /* +0x8 */
-    unsigned unknownc;      /* +0xc */
-    unsigned unknown10;     /* +0x10 */
-    unsigned unknown14;     /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
@@ -121,13 +105,13 @@ Manager00df3a10 *FUN_00df3b10()
             manager->unknownd0 = -1.0f;
             delete[] texels;
             manager->unknown10 = _mm_setzero_ps();
-            BufferDesc012ff2f0 desc;
+            JsBufferDesc desc;
             desc.ByteWidth = 112;
-            desc.unknown4 = 0;
-            desc.unknown8 = 4;
-            desc.unknownc = 0;
-            desc.unknown10 = 0;
-            desc.unknown14 = 0;
+            desc.Usage = JS_USAGE_DEFAULT;
+            desc.BindFlags = 4;
+            desc.CPUAccessFlags = 0;
+            desc.MiscFlags = 0;
+            desc.StructureByteStride = 0;
             FUN_012ff2f0(D_5835fb0->unknown2c8, &desc, 0, &manager->shared80);
         }
     }

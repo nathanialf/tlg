@@ -19,11 +19,13 @@ class Object0082f900 : public Object01343880 /* derived name */
   public:
     /* the mode 0, the time 1 and no reference, then the class's mark (bit 0
      * at +0x16) set (FUN_0082f780, which makes one, and Object016aecc8's
-     * constructor hold it in line: 0x82f89b to 0x82f8c6) */
-    Object0082f900(const Name &name) : Object01343880(name), mode(0), time(1.0f)
-    {
-        flags16 |= 1;
-    }
+     * constructor hold it in line: 0x82f89b to 0x82f8c6). Defined in
+     * leaf_0082f900.cpp, the class's own file: its holders take it in line
+     * only at the link, where the vptr store it leaves (dead under the
+     * holder's) still parts the zeros around it when MemCpyOpt runs, before
+     * DSE (Object016aec68's constructor 0x8373c0: +0x28, +0x30 and +0x34
+     * stored apart) */
+    Object0082f900(const Name &name);
 
     virtual ~Object0082f900();
     /* FUN_0082fb30 (leaf_0082f900.cpp): the time at +0x38 run down by the

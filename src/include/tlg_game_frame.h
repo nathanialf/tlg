@@ -20,6 +20,26 @@ struct Frame016c1128 { /* derived name */
         _mm_store_ps(&unknown10.x, VECTOR_W.v);
     }
 
+    /* copied and assigned member by member, each a whole aligned vector
+     * move: two 16-byte moves, never one 32-byte one (FUN_010f1150 copies a
+     * record's frame into an escaping local at 0x10f11a3 and the object's
+     * frame at 0x10f1270, and assigns FUN_00f861d0's result at 0x10f1718;
+     * FUN_01459de0 assigns at 0x145a0d5); a compiler's copy would be one
+     * 32-byte move (`vmovups ymm`), and the rotation's own copy constructor
+     * copies it lane by lane (FUN_01459de0 at 0x145a122) */
+    Frame016c1128(const Frame016c1128 &o)
+    {
+        unknown0 = o.unknown0;
+        unknown10 = o.unknown10;
+    }
+
+    Frame016c1128 &operator=(const Frame016c1128 &o)
+    {
+        unknown0 = o.unknown0;
+        unknown10 = o.unknown10;
+        return *this;
+    }
+
     /* back to what the constructor makes, stored in the same order, the
      * unit's VECTOR_W read after the zero is stored (FUN_01353240) */
     void reset() /* derived name */

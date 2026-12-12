@@ -348,7 +348,8 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
         weight = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
     else
         weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    _mm_store_ps(&self->entries.at(27).unknown0.unknown10.x, slerp(from.v, to, weight));
+    const Vec4 rotation = slerp(from.v, to, weight);
+    _mm_store_ps(&self->entries.at(27).unknown0.unknown10.x, rotation);
     self->entries.at(27).unknown40 |= 1;
     self->unknown6c = 1;
 }

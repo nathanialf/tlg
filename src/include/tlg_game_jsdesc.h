@@ -13,9 +13,45 @@
 #include "tlg_game_jsunknown.h"
 
 /* derived names: the renderer's device (+0x2c8 of the object at 0x5835fb0,
- * as leaf_00901550.cpp reads it), its textures and their views, counted
- * objects released through JsUnknown (RendererDev_Setup.cpp's 0xbc2400) */
-struct Device012ff2f0; /* derived name */
+ * as leaf_00901550.cpp reads it; JsDevice, tlg_game_object05adaaa8.h), its
+ * buffers, textures and their views, counted objects released through
+ * JsUnknown (RendererDev_Setup.cpp's 0xbc2400) */
+
+/* the usages, as IsGarlic's check names the first and the last (the check
+ * is `Usage < 4`, the test `Usage < 3`) */
+enum JsUsage /* derived name */
+{
+    JS_USAGE_DEFAULT = 0,
+    JS_USAGE_IMMUTABLE = 1, /* CreateBuffer's check names it (0x15cbc1c) */
+    JS_USAGE_DYNAMIC = 2,   /* derived name */
+    JS_USAGE_STAGING = 3,
+};
+
+/* the buffer's description (D3D11_BUFFER_DESC's layout, 24 bytes): the
+ * names ByteWidth, Usage, BindFlags and MiscFlags are CreateBuffer's and
+ * Initialize's checks' (0x15cbe88, 0x15cbcd6, 0x15cbd84, 0x15cbd4b) */
+struct JsBufferDesc {
+    u32 ByteWidth;           /* +0x0 */
+    JsUsage Usage;           /* +0x4 */
+    u32 BindFlags;           /* +0x8 */
+    u32 CPUAccessFlags;      /* +0xc (derived name) */
+    u32 MiscFlags;           /* +0x10 */
+    u32 StructureByteStride; /* +0x14: a structured buffer's element size (derived name) */
+};
+
+/* a resource's initial data (D3D11_SUBRESOURCE_DATA's layout; the names
+ * pInitialData and SysMemSlicePitch are Initialize's check's, 0x15cbd24) */
+struct JsSubresourceData {
+    const void *pSysMem;  /* +0x0 (derived name) */
+    u32 SysMemPitch;      /* +0x8 (derived name) */
+    u32 SysMemSlicePitch; /* +0xc */
+};
+
+/* the device's CreateBuffer (its reports' function name, JsBuffer.cpp
+ * 105 and 106; leaf_012ff060.cpp): a buffer made from the description
+ * and, unless it is given none, its initial data, stored in *ppBuffer */
+void FUN_012ff2f0(JsDevice *device, const JsBufferDesc *pDesc,
+                  const JsSubresourceData *pInitialData, JsUnknown **ppBuffer);
 
 struct Texture2DDesc01307080 { /* derived name: D3D11_TEXTURE2D_DESC */
     unsigned Width;
@@ -68,7 +104,7 @@ struct AccessViewDesc01324860 { /* derived name: D3D11_UNORDERED_ACCESS_VIEW_DES
 
 /* derived names: the device's CreateTexture2D and the texture's view
  * makers (negative on failure, as an HRESULT) */
-int FUN_01307080(Device012ff2f0 *device, const Texture2DDesc01307080 *desc, const void *initialData,
+int FUN_01307080(JsDevice *device, const Texture2DDesc01307080 *desc, const void *initialData,
                  Texture01307080 **texture);
 /* the shader resource view's maker takes any resource: a texture or a
  * buffer (render/dev/LightBuffer.cpp's 0xdf9380) */

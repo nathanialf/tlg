@@ -12,6 +12,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_joint01403320.h"
 #include "tlg_game_object016d7eb0.h"
 #include "tlg_libc.h"
 
@@ -50,22 +51,18 @@ class Object016d5a48 /* derived name */
  * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
  * default constructor; the elements of Object016d5a70's array at +0xc8,
  * their resize FUN_0140d5c0 instantiated in func_010ef520.cpp (whose
- * VECTOR_W it reads); not traced further. */
+ * VECTOR_W it reads). FUN_010f1150 hands the record's start to FUN_01411710
+ * as its joints (0x10f1759), its frame at +0x20 to FUN_00f861d0 and the
+ * frame's rotation to FUN_013533f0 (0x10f11aa); +0x40's lanes read as floats. */
 struct Element0140d5c0 { /* derived name */
 
-    Element0140d5c0()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
+    Element0140d5c0() : unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0) {}
 
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
+    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame20; /* +0x20 */
+    Vec4 unknown40;        /* +0x40 */
+    Vec4 unknown50;        /* +0x50 */
+    void *unknown60;       /* +0x60 */
 };
 
 /* derived name: func_010ef520.cpp's frame entry (tlg_game_frames013fb310.h):
@@ -103,6 +100,8 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
+
+    void FUN_010f1150(float weight); /* derived name */
 
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */

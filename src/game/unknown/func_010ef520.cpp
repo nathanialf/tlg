@@ -11,6 +11,11 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_device_thunk.h"
 #include "tlg_sce_kernel.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_matrix010c25d0.h"
+#include "tlg_game_rotation.h"
+#include "tlg_libc.h"
+#include "tlg_game_ease01401530.h"
 
 /* derived names: FUN_010ef520 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -412,4 +417,104 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
         setCross(joint->rows[1], up, first);
         setCross(joint->rows[2], last, up);
     }
+}
+
+/* derived names: a reach of three lengths toward a direction (leaf_010efc00.cpp) */
+float FUN_010efc00(float ax, float ay, float az, float bx, float by, float bz); /* derived name */
+/* derived name: a point turned back by a rotation in place (leaf_0135b050.cpp) */
+Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+/* derived name: a joint turned toward a point (leaf_01411710.cpp) */
+void FUN_01411710(Joint01403320 *joints, unsigned index, const Float4 &target); /* derived name */
+
+/* derived names: the current record's frame pulled toward a goal held at a
+ * fixed offset from the object's frame (the literal at 0x154f330 turned by
+ * its rotation): the record's distance from the goal eased toward the reach
+ * FUN_010efc00 gives for the direction turned back (the ease of
+ * leaf_01401530.cpp, softness 0.1), its rotation aimed from the tip six
+ * units along its y axis toward its +0x40 point, then blended with the frame
+ * it had by the weight below 0.99999 and its joint turned toward the result.
+ * Nothing when the weight is below 1e-5 or the goal is reached. */
+// NONMATCHING: 1660 bytes for 1602, first difference at instruction 7 (round 1822F; 18/297).
+// The two frame copies (the record's at 0x10f11a3, the object's at 0x10f1270) are the base's two
+// whole moves with Frame016c1128's own copy constructor, and the direction is turned back in a copy
+// of its own (`turned`): its lanes are kept in spills across FUN_0135b050 and read from there after
+// (0x10f13a1, -0x104..-0x10c), as the base does. Left, in order: (1) the stack (0xe8 in the base,
+// 0x118 here): the base gives the axis, the frame and the matrix one slot (-0x70) and the goal and
+// the turned copy another (-0x80), so each of the axis, the frame, the goal and the copy ends before
+// the next is made: all of them have lifetime markers here (the IR's llvm.lifetime.start on the
+// 16-byte goal) but end with the function's scope; a shared placing helper over Float4A
+// (round 1822F, placeUnder in tlg_game_rotation.h) cannot take this frame's Vec4 position by
+// reference, and its form with the position copied gave 1693 bytes; (2) the goal's literal is one
+// `vmovaps` from the pool (0x154f330) where Float4A's four-float constructor gives four float stores
+// in the IR and two `movabs` here; (3) FUN_0135b050's result read whole (`vmovdqu [rax]`, lanes by
+// vmovd/vpextrd, 0x10f13c1); `const Float4A back = *FUN_0135b050(...)` gives the same three float
+// loads as the pointer (round 1822F); (4) the rotation: FUN_013cee80 into a Float4A and
+// makeWPositive(Float4A &) (one `vxorps` negation, 0x10f1636), where the header's FUN_013cee80
+// takes a Vector4Loop (getRotation: four negations).
+void Object016d5a70::FUN_010f1150(float weight)
+{
+    if (weight < 1e-5f)
+        return;
+    const Frame016c1128 saved = recordsc8.at(unknowne8).frame20;
+    Float4 axis;
+    FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10);
+    const Element0140d5c0 &record = recordsc8.at(unknowne8);
+    const Float4A tip(lane(record.frame20.unknown0, 0) + 6.0f * axis.x,
+                      lane(record.frame20.unknown0, 1) + 6.0f * axis.y,
+                      lane(record.frame20.unknown0, 2) + 6.0f * axis.z,
+                      lane(record.frame20.unknown0, 3));
+    const Float4A position(lane(recordsc8.at(unknowne8).frame20.unknown0, 0),
+                           lane(recordsc8.at(unknowne8).frame20.unknown0, 1),
+                           lane(recordsc8.at(unknowne8).frame20.unknown0, 2),
+                           lane(recordsc8.at(unknowne8).frame20.unknown0, 3));
+    Frame016c1128 frame = frame60;
+    Float4A goal(0.529f, -0.509f, 0.0f, 1.0f);
+    FUN_0134b990(&frame.unknown10, &goal);
+    goal.x = lane(frame.unknown0, 0) + goal.x;
+    goal.y = lane(frame.unknown0, 1) + goal.y;
+    goal.z = lane(frame.unknown0, 2) + goal.z;
+    lane(frame.unknown0, 0) = goal.x;
+    lane(frame.unknown0, 1) = goal.y;
+    lane(frame.unknown0, 2) = goal.z;
+    lane(frame.unknown0, 3) = goal.w;
+    const float dx = position.x - goal.x;
+    const float dy = position.y - goal.y;
+    const float dz = position.z - goal.z;
+    const float length = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (length < 1e-10f)
+        return;
+    const float scale = 1.0f / length;
+    Float4A direction(scale * dx, scale * dy, scale * dz, position.w);
+    Float4A turned(direction);
+    const Float4A *back = FUN_0135b050(&frame.unknown10, &turned);
+    const float reach = FUN_010efc00(1.386f, 1.1f, 0.84f, back->x, back->y, back->z);
+    const float excess = soften01401530(length - reach, 0.1f);
+    const float pulled = excess + reach;
+    Element0140d5c0 &placed = recordsc8.at(unknowne8);
+    lane(placed.frame20.unknown0, 0) = goal.x + pulled * direction.x;
+    lane(placed.frame20.unknown0, 1) = goal.y + pulled * direction.y;
+    lane(placed.frame20.unknown0, 2) = goal.z + pulled * direction.z;
+    lane(placed.frame20.unknown0, 3) = goal.w;
+    Element0140d5c0 &aimed = recordsc8.at(unknowne8);
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &tip, 1, lane(aimed.frame20.unknown0, 0),
+                     lane(aimed.frame20.unknown0, 1), lane(aimed.frame20.unknown0, 2),
+                     lane(aimed.unknown40, 0), lane(aimed.unknown40, 1),
+                     lane(aimed.unknown40, 2))) {
+        Vector4Loop q;
+        matrix.getRotation(q);
+        aimed.frame20.unknown10.set(q.v[0], q.v[1], q.v[2], q.v[3]);
+    } else {
+        aimed.frame20.unknown10 = Float4A(VECTOR_W);
+    }
+    if (weight < 0.99999f) {
+        Element0140d5c0 &blended = recordsc8.at(unknowne8);
+        Frame016c1128 between;
+        FUN_00f861d0(between, saved, blended.frame20, weight);
+        blended.frame20 = between;
+    }
+    Element0140d5c0 &last = recordsc8.at(unknowne8);
+    const Float4 target(lane(last.frame20.unknown0, 0), lane(last.frame20.unknown0, 1),
+                        lane(last.frame20.unknown0, 2), lane(last.frame20.unknown0, 3));
+    FUN_01411710(&last.joint0, 0, target);
 }

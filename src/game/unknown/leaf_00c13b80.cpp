@@ -9,7 +9,7 @@
  * 1: +0x38, the first pass done, every entry marked 2 and the second pass to
  * run) and runs the passes (FUN_00c14000); any other mode copies nothing.
  * Called by FUN_00719c40. */
-void FUN_00c13b80(Object00c14000 *object, void *value, int mode, const Entry00c14000 *entries,
+void FUN_00c13b80(Object016b7e70 *object, void *value, int mode, const Entry00c14000 *entries,
                   int keep)
 {
     FUN_00c13de0(object, 0, static_cast<const Array05943280<unsigned> *>(value));

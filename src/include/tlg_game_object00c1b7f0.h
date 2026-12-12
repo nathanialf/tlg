@@ -42,33 +42,22 @@ class Object00c1b7f0 : public Object016b9108 /* derived name */
      * its own Names at +0x38 to +0x44 */
 };
 
+/* the 0xb0-byte element of the array at +0x0 of Element013cd320: a query's
+ * start, end and result (tlg_game_part0134af20.h), made with new[] (its
+ * count at -8) and its reference at +0x98 released when the element is
+ * destroyed (FUN_013cd5c0's delete[]: `mov rbx, [rax-0x18]; ...; mov qword
+ * [rax-0x18], 0` walking down from the end); FUN_013cdc40 reads its two
+ * points */
+class Member013455b0;
+
 /* derived names: the 0x28-byte element of the array at +0x108 of
  * Object013cd320: an array made with new[] at +0x0 (FUN_013cd5c0 reads its
  * count at -8 of the pointer) and a counted reference at +0x18, released
  * when the element is destroyed (0x13cd39a: `lea rcx, [rcx+rcx*4]; mov
  * r15, [rax+rcx*8+0x18]`). The rest is not traced. */
-/* derived names: the 0xb0-byte element of the array at +0x0 of
- * Element013cd320, made with new[] (its count at -8): a counted reference
- * at +0x98, released when the element is destroyed (FUN_013cd5c0's
- * delete[]: `mov rbx, [rax-0x18]; ...; mov qword [rax-0x18], 0` walking
- * down from the end). The rest is not traced. */
-struct Entry013cd320 { /* derived name */
-    /* 16-byte aligned: new[]'s cookie before the elements is 16 bytes
-     * (`lea rcx, [r14-0x10]` handed to operator delete[]); which of its
-     * fields are vectors is not traced */
-    Vec4 unknown0; /* +0x0: a point (FUN_013cdc40 copies it whole and reads its lanes) */
-    float x10;     /* +0x10: a second point's x, y and z (FUN_013cdc40) */
-    float y14;     /* +0x14 */
-    float z18;     /* +0x18 */
-    int id1c;      /* +0x1c: copied by FUN_013cdc40 */
-    u8 unknown20[0x78];
-    AtomicRef0045c470<Object016b9108> ref98; /* +0x98 */
-    u8 unknowna0[0x10];
-};
-
-struct Element013cd320 {     /* derived name */
-    Entry013cd320 *unknown0; /* +0x0: deleted and cleared by FUN_013cd5c0 */
-    int unknown8;            /* +0x8: tested before the element is handed on (0x10ea3fa) */
+struct Element013cd320 {      /* derived name */
+    Member013455b0 *unknown0; /* +0x0: deleted and cleared by FUN_013cd5c0 */
+    int unknown8;             /* +0x8: tested before the element is handed on (0x10ea3fa) */
     int unknownc; /* +0xc: cleared with +0x0 and +0x8 by FUN_013cd5c0 (one 16-byte store) */
     u8 unknown10[0x4];
     int unknown14;                     /* +0x14 */

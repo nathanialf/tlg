@@ -54,6 +54,11 @@ namespace LuaBindings
 // the call and in the arm with no argument) and both arms meet before one push of the value; here
 // the arm with no argument stores its false through the top it read for the count (with one push
 // after the arms meet, the 0 is kept in r15 across the reader's call: leaf_00e778e0.cpp's class)
+// Round 1809E (mini with hks_lua_pushboolean.cpp, func_00503fb0.cpp; this text 30/76, 269 bytes):
+// one lua_pushboolean(state, connected) after the arms meet gives the base's join (`mov rcx, [rbx +
+// 0x48]; test eax, eax; setne al`) but the 0 made at the entry and the no-argument arm jumping past
+// the join's load with the count's top (260 bytes): the base reloads the top through `add rbx, 0x48`
+// formed in each arm. The two pushes of this text as lua_pushboolean calls: this text's code.
 int IsConnectedToWorld(lua_State *state)
 {
     Object016b9108 *object = 0;

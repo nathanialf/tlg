@@ -4,6 +4,7 @@
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object013544e0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_part0134af20.h"
 
 /* derived names: a view and the objects that choose it, as FUN_01336680
  * reads them (leaf_01336680.cpp): the view at +0x28 of the record at +0x98
@@ -65,17 +66,17 @@ void Object013cd320::FUN_013cdc40(Element013cd320 *element)
     if (holder->unknown28.size() == 0)
         return;
     const int count = element->unknown8;
-    const Entry013cd320 *entries = element->unknown0;
+    const Member013455b0 *entries = element->unknown0;
     holder->segments.resize(count);
     for (int i = 0; i < count; ++i) {
-        const Entry013cd320 &entry = entries[i];
-        const Float4A &start = reinterpret_cast<const Float4A &>(entry.unknown0);
+        const Member013455b0 &entry = entries[i];
+        const Float4A &start = entry.rotation0;
         Segment013cdc40 segment;
         segment.start = start;
-        segment.dx = entry.x10 - start.x;
-        segment.dy = entry.y14 - start.y;
-        segment.dz = entry.z18 - start.z;
-        segment.id = entry.id1c;
+        segment.dx = entry.rotation10.x - start.x;
+        segment.dy = entry.rotation10.y - start.y;
+        segment.dz = entry.rotation10.z - start.z;
+        segment.w = entry.rotation10.w;
         holderOf(element)->segments.begin()[i] = segment;
     }
     Owner013cdc40 *owner = D_57c9390->owner98;

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object00c1b7f0.h"
+#include "tlg_game_part0134af20.h"
 
 /* derived names: the holder of three arrays the element's reference at
  * +0x18 points to, emptied by FUN_013544e0 (leaf_013544e0.cpp, where it is

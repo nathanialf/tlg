@@ -10,12 +10,12 @@
 // the registers (round 1316D, one compile): the object is r15 in the base, r12 here; the old heap's
 // count address and the parents' address share r12 in the base, rbx here; the size is ebx there,
 // r15d here (the thread-local reads are the link's general-dynamic form, as everywhere)
-void FUN_00c13de0(Object00c14000 *object, Owner05943280 *heap,
+void FUN_00c13de0(Object016b7e70 *object, Owner05943280 *heap,
                   const Array05943280<unsigned> *parents)
 {
-    object->state8 = 2;
+    object->flags8 = 2;
     object->heap10.set(heap);
-    object->parents = *parents;
+    object->parents.Array05943280<unsigned>::operator=(*parents);
     object->count = parents->size();
     object->first = 0;
     object->second = 0;

@@ -73,6 +73,9 @@ class Object016aec68 : public Object0082f900 /* derived name */
     float darkDomeHealSlowSpeed;         /* +0x148 */
     float darkDomeDamageSpeed;           /* +0x14c */
     float darkDomeIdlingSpeed;           /* +0x150 */
+    /* +0x154: FLOAT_ZERO's copy from the constructor (an integer store
+     * between the 16-byte stores at +0x144 and +0x158, 0x837501); not
+     * traced */
     float unknown154;
     float darkDomeScale; /* +0x158 */
     float unknown15c;
@@ -95,7 +98,10 @@ class Object016aec68 : public Object0082f900 /* derived name */
     int managerHeld;
     unsigned needlerFirstAttack; /* +0x1bc */
     unsigned needlerFirstMax;    /* +0x1c0 */
-    int unknown1c4;
+    /* +0x1c4: 0.0 from the constructor, a float: not one 16-byte store with
+     * the two ints before it (0x8374cd: `movabs rax, 0x600000005` stored at
+     * +0x1bc, then +0x1c4 and +0x1c8 one zero quadword); not traced */
+    float unknown1c4;
     int unknown1c8;
     float needlerHzAttack; /* +0x1cc */
     float needlerHzBreak;  /* +0x1d0 */
@@ -116,6 +122,8 @@ class Object016aec68 : public Object0082f900 /* derived name */
     float brainCoreDieEpsilon;           /* +0x234 */
     float unknown238;
     float brainCoreEndTime; /* +0x23c */
+    /* +0x240: FLOAT_ONE's copy from the constructor (an integer store, so
+     * +0x23c to +0x248 stay four stores from 0x8375ad); not traced */
     float unknown240;
     float brainCoreTriggerLight; /* +0x244 */
     float brainCoreBlink;        /* +0x248 */

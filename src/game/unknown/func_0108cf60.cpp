@@ -4,6 +4,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object016d4d28.h"
 #include "tlg_game_object016c1280.h"
+#include "tlg_game_restpose013fc8f0.h"
 
 /* derived names: FUN_0108cf60 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -107,26 +108,6 @@ void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
         vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
     }
 }
-
-/* derived names: a frame as FUN_013fc8f0 keeps one: the position four
- * floats made zero, the rotation a vector copied whole from this file's
- * VECTOR_W, both copied whole (no typed access, so the frame stays in the
- * stack frame and each copy reads it again: cookbook 16980) */
-struct RestFrame013fc8f0 { /* derived name */
-
-    RestFrame013fc8f0() : position(), rotation(VECTOR_W) {}
-
-    Float4Data position; /* +0x0 */
-    Vector4 rotation;    /* +0x10 */
-};
-
-/* derived names: a pose of the skeleton's data at rest, 0x40 bytes, its
- * frame at +0x10 copied whole by FUN_013fc8f0; the rest is not traced */
-struct RestPose013fc8f0 { /* derived name */
-    u8 unknown0[0x10];
-    RestFrame013fc8f0 frame; /* +0x10 */
-    u8 unknown30[0x10];
-};
 
 /* derived name: every frame of the five poses' frame sets back to the
  * pose's frame at rest and every vector of their vector sets to one, for

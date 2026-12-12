@@ -46,6 +46,34 @@ struct Object01499f70;
 class Object016c3be0 : public Object0130acb0 /* derived name */
 {
   public:
+    /* derived name: the constructor CreateBuffer inlines (0x12ff5c8 to
+     * 0x12ff638): the base's (the kind passed on), the dimension 0, the
+     * entries and the words from +0x12c to +0x148 cleared (two pairs of
+     * overlapping stores), the scale 1.0, then the device's buffer serial
+     * taken (`lock xadd`) */
+    explicit Object016c3be0(u32 kind) : Object0130acb0(kind)
+    {
+        state124 = 0;
+        unknown14c = 0;
+        clearWord150 = 0;
+        unknown154 = 0;
+        entry30 = nullptr;
+        unknown38 = 0;
+        entry40 = nullptr;
+        entry48 = nullptr;
+        unknown50 = 0;
+        entry58 = nullptr;
+        unknown12c = 0;
+        unknown130 = 0;
+        unknown134 = 0;
+        entry138 = nullptr;
+        unknown140 = 0;
+        unknown148 = false;
+        unknown158 = 1.0f;
+        unknown170 = 0;
+        serial = __sync_fetch_and_add(&D_5adaaa8->bufferSerial, 1);
+    }
+
     virtual ~Object016c3be0();
 
     /* the resource's render target for a mip level and a run of slices, by
@@ -64,10 +92,10 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
     friend long FUN_01499f70(Object01499f70 *self);
 
     void *entry30; /* +0x30: the memory of a texture (AsyncMap adds the surface's offset) */
-    u8 unknown38[0x8];
+    u64 unknown38; /* +0x38 */
     void *entry40; /* +0x40 */
     void *entry48; /* +0x48 */
-    u8 unknown50[0x8];
+    u64 unknown50; /* +0x50 */
     void *entry58; /* +0x58 */
     /* +0x60: the buffer's descriptor; its first word the base address's low
      * 32 bits, bits 0 to 11 of the second the high ones, the stride in bits
@@ -94,18 +122,27 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
     /* +0x124: the resource's dimension (AsyncMap's check names the
      * unknown one: `dim != JS_RESOURCE_DIMENSION_UNKNOWN`) */
     int state124;
-    u8 unknown128[0x10];
+    u8 unknown128[0x4];
+    u32 unknown12c; /* +0x12c */
+    u32 unknown130; /* +0x130 */
+    u32 unknown134; /* +0x134 */
     /* +0x138: an entry Object016c3c30's destructor hands back */
     void *entry138;
-    u8 unknown140[0x10];
+    u64 unknown140;  /* +0x140 */
+    bool unknown148; /* +0x148 */
+    u32 unknown14c;  /* +0x14c */
     /* +0x150: the word a render target view puts in both clear words
      * (FUN_0131f630, `mov eax, [rsi+0x150]` at 0x131f655) */
     u32 clearWord150;
-    u8 unknown154[0xc];
+    u32 unknown154;   /* +0x154 */
+    float unknown158; /* +0x158: 1.0 when made */
+    u8 unknown15c[0x4];
     /* +0x160: the device's serial when the memory was last replaced (the
      * buffer's UpdateSubresource); a view over the resource is made again
      * when its own differs (FUN_01499f70, read for any dimension) */
     long serial;
+    u8 unknown168[0x8];
+    u64 unknown170; /* +0x170 */
 };
 
 #endif

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
 #include <functional>
 #include <new>
 
@@ -261,6 +262,14 @@ void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
 /* derived name: a point turned back in place by the inverse of a rotation (leaf_0135b050.cpp) */
 Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
 
+/* derived name: a value kept between two bounds, the high one by std::min
+ * (cookbook 11800: the clamp its own inline, so the caller gets its select:
+ * `vminss`, then `vcmpltss; vandnps` on the share, 0x120211a) */
+static inline float clamp01201f40(float value, float low, float high)
+{
+    return value < low ? low : std::min(value, high);
+}
+
 /* derived names: the target point held off the body: taken into the frame
  * of the skeleton's root (its position, the skeleton's plus its data's, and
  * the product of their rotations turned to w not negative), its x kept to
@@ -269,14 +278,15 @@ Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name 
  * taken into the frame of the target's entry 7 and pushed out to 0.35 from
  * it when nearer; written to out after each step (called by FUN_01202480 and
  * FUN_01203d30) */
-// NONMATCHING: 1278 bytes for 1343, 21 of 282 (round 1810F, 2 compiles): the flow, the calls, both
+// NONMATCHING: 1264 bytes for 1343, 21 of 282 (rounds 1810F, 1822F): the flow, the calls, both
 // lazy joint(fade, 7) reads, the root frame's product and its turn to w not negative (the pointer
 // picks, 0x120204b) and the copies out are the base's. Left: (1) the base stores the frame's position
 // as a 16-byte zero (0x1201f80) before its lanes; here the zero lanes are dropped; (2) the base builds
 // each point (the turned-back target, the held one, the offset, the reach) as a NEW object in one slot
 // (-0x40), all four lanes stored each time, the old one read as two 64-bit loads (0x12020d0); here the
-// point is assigned in place (y and w not stored again) and the share is a branch, where the base
-// computes it whole (vminss, vcmpltss, vandnps at 0x120211a). Lead: the points as the by-value
+// point is assigned in place (y and w not stored again). The share is the base's select (vminss,
+// vcmpltss, vandnps at 0x120211a) since round 1822F through clamp01201f40 (cookbook 11800; written
+// in line with std::min the low test stays a branch, `vucomiss; ja`). Lead: the points as the by-value
 // parameters of two small inline helpers (turned back into a frame, turned out of it: each used twice),
 // whose temporaries end with their calls; the frame's zero as Frame016c1128's vector zero.
 // Round 1812F (2 compiles, both taken back): the two helpers' bodies are FUN_01206720's too (into the
@@ -315,7 +325,7 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
         if (point.x < VECTOR_EPSILON_VALUE)
             bound = VECTOR_EPSILON_VALUE;
     }
-    const float height = point.z < 0.2f ? 0.2f : (point.z > 0.4f ? 0.4f : point.z);
+    const float height = clamp01201f40(point.z, 0.2f, 0.4f);
     const float share = (height - 0.2f) * 5.0f;
     point = Float4A(bound + (point.x - bound) * share, point.y, point.z, point.w);
     FUN_0134b990(&frame.rotation, &point);

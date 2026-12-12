@@ -1,43 +1,26 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_jsdesc.h"
 #include "tlg_game_object016bd480.h"
 #include "tlg_libc.h"
 
-/* derived names: the device at +0x2c8 of the object at 0x5835fb0 and its
- * CreateBuffer (FUN_012ff2f0, as leaf_00901550.cpp declares them): the
- * description of the buffer, no initial data and where to put the buffer
- * made */
-struct Device012ff2f0; /* derived name */
-
-struct BufferDesc012ff2f0 { /* derived name */
-    unsigned ByteWidth;     /* +0x0: from the assert string */
-    unsigned unknown4;      /* +0x4 */
-    unsigned unknown8;      /* +0x8 */
-    unsigned unknownc;      /* +0xc */
-    unsigned unknown10;     /* +0x10 */
-    unsigned unknown14;     /* +0x14 */
-};
-
-void FUN_012ff2f0(Device012ff2f0 *device, const BufferDesc012ff2f0 *pDesc, const void *initialData,
-                  JsUnknown **buffer); /* derived name */
-
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c8];
-    Device012ff2f0 *unknown2c8; /* +0x2c8 */
+    JsDevice *unknown2c8; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
 
 /* derived name: a 160-byte buffer bound as constants (4) made into a
  * holder, its description set again for each */
-static inline void makeConstants00df9d80(Device012ff2f0 *device, JsUnknown **buffer)
+static inline void makeConstants00df9d80(JsDevice *device, JsUnknown **buffer)
 {
-    BufferDesc012ff2f0 desc;
+    JsBufferDesc desc;
     desc.ByteWidth = 160;
-    desc.unknown4 = 0;
-    desc.unknown8 = 4;
-    desc.unknownc = 0;
-    desc.unknown10 = 0;
-    desc.unknown14 = 0;
+    desc.Usage = JS_USAGE_DEFAULT;
+    desc.BindFlags = 4;
+    desc.CPUAccessFlags = 0;
+    desc.MiscFlags = 0;
+    desc.StructureByteStride = 0;
     FUN_012ff2f0(device, &desc, 0, buffer);
 }
 
@@ -47,7 +30,7 @@ static inline void makeConstants00df9d80(Device012ff2f0 *device, JsUnknown **buf
  * column, the second row's only when used; the block at +0x450 zeroed */
 void Object016bd480::FUN_00df9d80(const Source00df9d80 *source)
 {
-    Device012ff2f0 *device = D_5835fb0->unknown2c8;
+    JsDevice *device = D_5835fb0->unknown2c8;
     if (source->unknown40 && source->unknown40->unknown58)
         unknown444 = 1;
     else
