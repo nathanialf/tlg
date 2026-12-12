@@ -88,7 +88,7 @@ void Object016bdaa8::slot11()
     constants.data.position = position;
     constants.data.width = width;
     constants.data.height = height;
-    constants.data.aspect = static_cast<Projector *>(D_5938c40->world->focus2c8.get())->aspect;
+    constants.data.aspect = static_cast<Projector *>(D_5938c40->world->Camera.get())->aspect;
     constants.data.one = 1.0f;
     constants.data.color[0] = color[0];
     constants.data.color[1] = color[1];

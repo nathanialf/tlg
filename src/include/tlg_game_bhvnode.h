@@ -18,7 +18,9 @@
 #include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b7c98.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_readlock.h"
 
 class Object016b85e0;
 
@@ -49,19 +51,26 @@ class AnimationClip : public BhvNode
   public:
     Name animName; /* +0x28 */
     u8 unknown2c[0x4];
-    u32 flags; /* +0x30 */
-    u8 unknown34[0x4];
-    int startFrame; /* +0x38 */
-    int endFrame;   /* +0x3c */
-    float duration; /* +0x40 */
-    int durFrames;  /* +0x44 */
-    float speed;    /* +0x48 */
-    int rootIndex;  /* +0x4c */
-    u8 unknown50[0x10];
+    u32 flags; /* +0x30: bit 0, the clip loops (FUN_00586470) */
+    /* +0x34: not registered: seconds added to the time the clip is started
+     * at (FUN_00586470) */
+    float startOffset; /* derived name */
+    int startFrame;    /* +0x38 */
+    int endFrame;      /* +0x3c */
+    float duration;    /* +0x40 */
+    int durFrames;     /* +0x44 */
+    float speed;       /* +0x48 */
+    int rootIndex;     /* +0x4c */
+    /* +0x50: not registered: taken as a reader while the markers are read
+     * (FUN_00586470, FUN_00587d10) */
+    ReadLock01331c10 lock; /* derived name */
+    u8 unknown54[0xc];
     /* +0x60: not registered: the key FUN_00be3040 makes the clip's record
      * for (FUN_004c0160) */
     Key00be3040 *key; /* derived name */
-    u8 unknown68[0x38];
+    u8 unknown68[0x8];
+    Array05943280<Ref00503fb0<Object016b7c98>> AnimationMarker; /* +0x70 */
+    u8 unknown88[0x18];
 };
 
 /* the registered "AnimationAssociationData" (FUN_00ad9d20, 0xae5919; 0x210):

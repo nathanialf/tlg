@@ -64,15 +64,7 @@ struct VariableContext00ec15d0 { /* derived name */
     u32 variableCapacity; /* +0x18c */
 };
 
-/* derived name: the runtime's inline string compare */
-static inline int sndxStrCmp(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return static_cast<u8>(*a) - static_cast<u8>(*b);
-}
+int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp */
 
 /* derived name: finds the named variable in the scope, or adds it: its
  * first token (before the ".") names the group (the finalizer's, 2, or one

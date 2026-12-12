@@ -57,29 +57,25 @@ int FUN_00c569b0(Object016b85e0 *node, int value); /* derived name */
  * 0xd7e11e), then the node placed and scaled, its slot 7 run and the call
  * made under the world's reader lock.
  *
- * NONMATCHING: 258/270, 1341 bytes = base, in a module with
- * leaf_0139e0d0.cpp, leaf_00cbc5a0.cpp and func_00c14bc0.cpp (round 1788B).
  * The append is the array's push, its instance this file's (FUN_00d7f0e0,
  * not inlined: four calls at a cost of 225): with it in this unit the
- * stage before the link knows the push leaves the reference alone, so the
- * release after each append reads the count through the address the raise
- * formed (`cmp dword [r13], 0xdeadc0de` at 0xd7de50 and 0xd7df1e), as in
- * the base. Left: (1) the Names' and the references' frame slots in the
- * other order (the base: Name at -0x40, reference at -0x38; -0x50 and
- * -0x48 for the second). A reference made in the call's own full
- * expression gives the base's slot order but keeps the Name's release; a
- * named reference released by hand keeps two releases at the end; the
- * reference and the cast in the append's own full expression: 64/293,
- * 1479 bytes (round 1786B).
+ * stage before the link knows the push leaves the reference and the empty
+ * Name alone, so the release after each append reads the count through the
+ * address the raise formed (`cmp dword [r13], 0xdeadc0de` at 0xd7de50 and
+ * 0xd7df1e) and the Name's release folds away. Each type is made in the
+ * append's own full expression: the reference's temporary is made before
+ * the Name inside its initialiser, the frame's order (the reference at
+ * -0x38, the Name at -0x40; -0x48 and -0x50 for the second). Equal in a
+ * module with leaf_0139e0d0.cpp, leaf_00cbc5a0.cpp, func_00c14bc0.cpp and
+ * leaf_01331c10.cpp (round 1790B).
  */
 Object016baba8::Object016baba8(const Name &name)
     : Object016b85e0(name), flags(0), falloff(1.0f), unknown240(0), prio(20), debugShow(0)
 {
-    Counted00d7f0e0 *type =
-        static_cast<Counted00d7f0e0 *>(FUN_00cbc5a0(D_5945a38, D_598a050, Name(), 0));
-    WindType.push(Ref00503fb0<Counted00d7f0e0>(type));
-    type = static_cast<Counted00d7f0e0 *>(FUN_00cbc5a0(D_5945a38, D_598a050, Name(), 0));
-    WindType.push(Ref00503fb0<Counted00d7f0e0>(type));
+    WindType.push(Ref00503fb0<Counted00d7f0e0>(
+        static_cast<Counted00d7f0e0 *>(FUN_00cbc5a0(D_5945a38, D_598a050, Name(), 0))));
+    WindType.push(Ref00503fb0<Counted00d7f0e0>(
+        static_cast<Counted00d7f0e0 *>(FUN_00cbc5a0(D_5945a38, D_598a050, Name(), 0))));
     WindType[0].get()->intervalMin = 3.0f;
     WindType[0].get()->intervalMax = 4.0f;
     WindType[0].get()->intensity = 0.7f;

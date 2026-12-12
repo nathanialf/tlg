@@ -32,22 +32,22 @@ void FUN_00ed6740() /* derived name */
         u16 flags = instance->unknownF0;
         if (!(flags & 0x100) && !instance->nodes->first) {
             const bool kept = instance->unknown550 > 0 || instance->unknown550 == -1;
-            sndxSpinLock(&instance->lock10c);
+            sndxInstanceLock(instance);
             if (kept) {
                 instance->state = 5;
                 if (instance->unknown550 > 0)
                     --instance->unknown550;
-                sndxSpinUnlock(&instance->lock10c);
+                sndxInstanceUnlock(instance);
                 continue;
             }
             flags = (instance->unknownF0 & ~4) | 0x100;
             instance->unknownF0 = flags;
-            sndxSpinUnlock(&instance->lock10c);
+            sndxInstanceUnlock(instance);
         }
         if (!(flags & 0x200) && instance->unknown30 < 0) {
-            sndxSpinLock(&instance->lock10c);
+            sndxInstanceLock(instance);
             instance->unknownF0 |= 0x200;
-            sndxSpinUnlock(&instance->lock10c);
+            sndxInstanceUnlock(instance);
         }
         const bool held = !(instance->unknown2c4 & 0x40) && (instance->unknownD0 & 1);
         if (!held && !instance->nodes->first && !(instance->users & 0x7fffffff)) {

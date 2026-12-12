@@ -1,18 +1,23 @@
 /* src/include/tlg_game_object016aef90.h: the class whose vtable is at 0x16aef90 and
- * whose complete destructor is 0x847290, a base of other game classes (game
- * region; docs/TARGETS.md). Every name here is derived. */
+ * whose complete destructor is 0x847290, the registered WaterSampler
+ * (FUN_001bd010 0x1cc409: size 0x120, parent GameObjectExt) (game region;
+ * docs/TARGETS.md). The field names the registration gives are facts; every
+ * other name here is derived. */
 #ifndef TLG_GAME_OBJECT016AEF90_H
 #define TLG_GAME_OBJECT016AEF90_H
 
 #include "tlg_game_object016ae7e0.h"
 #include "tlg_game_node.h"
+#include "tlg_simd.h"
 
 /* derived names: the class whose vtable is at 0x16aef90
  * (config/vtables.derived.base.txt, stored by FUN_00846c90 FUN_00847290), derived from
- * Object016ae7e0 (tlg_game_object016ae7e0.h, 0x9c bytes of data), whose
- * fields from +0x9c are not traced.
- * Its own fields are traced only where its destructor FUN_00847290 tears them
- * down (the counted reference at +0xc0, the Names at +0x11c, +0x118, +0x110, +0x10c, +0x108, +0x104, +0x100, +0xa0); the rest are not traced. */
+ * Object016ae7e0 (tlg_game_object016ae7e0.h, 0x9c bytes of data). Its
+ * fields are laid out by the registration (flags +0x9c, tag +0xa0, depth,
+ * depthFlat, radius, forceMul, forceDelay, sinkTime, lastNormal +0xd0,
+ * sleepCount +0xe0, insideWater +0xe4, interactionTag +0x11c) and by its
+ * constructor 0x846c90 and destructor 0x847290 (the counted reference at
+ * +0xc0 and the Names it releases, last first). */
 class Object016aef90 : public Object016ae7e0 /* derived name */
 {
   public:
@@ -20,21 +25,32 @@ class Object016aef90 : public Object016ae7e0 /* derived name */
     virtual ~Object016aef90();
 
   private:
-    u8 unknown9c[0x4];
-    Name namea0; /* +0xa0: released by the destructor (`mov eax, [rbx+0xa0]; shl 5`) */
-    u8 unknowna4[0x1c];
+    unsigned flags;   /* +0x9c */
+    Name tag;         /* +0xa0 */
+    float depth;      /* +0xa4 */
+    float depthFlat;  /* +0xa8: not stored by the constructor */
+    float unknownac;  /* +0xac: -1e9 from the constructor */
+    float radius;     /* +0xb0 */
+    float forceMul;   /* +0xb4 */
+    float forceDelay; /* +0xb8 */
+    float sinkTime;   /* +0xbc */
     /* +0xc0: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> heldc0;
-    u8 unknownc8[0x38];
-    Name name100; /* +0x100: released by the destructor (`mov eax, [rbx+0x100]; shl 5`) */
-    Name name104; /* +0x104: released by the destructor (`mov eax, [rbx+0x104]; shl 5`) */
-    Name name108; /* +0x108: released by the destructor (`mov eax, [rbx+0x108]; shl 5`) */
-    Name name10c; /* +0x10c: released by the destructor (`mov eax, [rbx+0x10c]; shl 5`) */
-    Name name110; /* +0x110: released by the destructor (`mov eax, [rbx+0x110]; shl 5`) */
-    u8 unknown114[0x4];
-    Name name118; /* +0x118: released by the destructor (`mov eax, [rbx+0x118]; shl 5`) */
-    Name name11c; /* +0x11c: released by the destructor (`mov eax, [rbx+0x11c]; shl 5`) */
+    void *unknownc8; /* +0xc8: zero from the constructor, with +0xc0 */
+    Vec4 lastNormal; /* +0xd0: (0, 1, 0, 0) from the constructor (0x1538720) */
+    int sleepCount;  /* +0xe0 */
+    int insideWater; /* +0xe4 */
+    u8 unknowne8[0x8];
+    Vec4 unknownf0;      /* +0xf0: zero from the constructor */
+    Name name100;        /* +0x100 */
+    Name name104;        /* +0x104: "WaterSampler.touch" */
+    Name name108;        /* +0x108: "WaterSampler.move" */
+    Name name10c;        /* +0x10c: "WaterSampler.change" */
+    Name name110;        /* +0x110: "WaterSampler.leave" */
+    int unknown114;      /* +0x114 */
+    Name name118;        /* +0x118 */
+    Name interactionTag; /* +0x11c */
 };
 
 #endif

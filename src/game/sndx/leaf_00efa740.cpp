@@ -197,15 +197,7 @@ int FUN_00efb0a0(Object00efb0a0 *object); /* derived name */
 extern const char D_15251ec[]; /* "" */
 extern const char D_15c3dc4[]; /* "Resource name info. has broken (%s,%X)\n" */
 
-/* derived name: the runtime's inline string compare (leaf_00ec3c00.cpp's) */
-static inline int sndxStrCmp(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return static_cast<u8>(*a) - static_cast<u8>(*b);
-}
+int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp */
 
 /* derived names: a name of a resource's group, 12 bytes: where the name is
  * (an offset from this field, 0 for none), its hash and the place it names;

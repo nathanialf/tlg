@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_property00e78f90.h"
+#include "tlg_game_propertypusher013513b0.h"
 #include "tlg_game_propertytext00d48080.h"
 #include "tlg_hks.h"
 
@@ -10,29 +11,12 @@
  * what it returns is tested for zero only */
 const void *FUN_00cbc910(const char *path, Property00e78f90 *property, Object016b9108 **found);
 
-/* derived names: what FUN_013513b0 pushes a property's value with: the
- * state, the object, the property and an element (-1 for the whole value).
- * 0x20 bytes. */
-struct PropertyPusher013513b0 {       /* derived name */
-    lua_State *state;                 /* +0x0 */
-    Object016b9108 *object;           /* +0x8 */
-    const Property00e78f90 *property; /* +0x10 */
-    int element;                      /* +0x18 */
-};
-
-void FUN_013513b0(const Property00e78f90 *property, Object016b9108 *object,
-                  PropertyPusher013513b0 *pusher); /* derived name */
-
 /* derived name: the whole value of an object's property pushed on the
  * script's stack */
 static inline void pushProperty(lua_State *state, Object016b9108 *object,
                                 const Property00e78f90 *property)
 {
-    PropertyPusher013513b0 pusher;
-    pusher.state = state;
-    pusher.object = object;
-    pusher.property = property;
-    pusher.element = -1;
+    PropertyPusher013513b0 pusher(state, object, property);
     FUN_013513b0(property, object, &pusher);
 }
 

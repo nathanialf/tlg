@@ -41,8 +41,10 @@ void FUN_008eed30(Object016ae7e0 *self)
     if (Object016ce308 *data = D_57c9390->unknown108->PerpetualData.get())
         matched = data->FUN_00a1c590(self->name58) == D_581f904;
     unsigned next = 0;
-    for (Component00503fb0 *found = self->node->nextComponent(D_581b510, next); found;
-         found = self->node->nextComponent(D_581b510, next)) {
+    for (Component00503fb0 *found =
+             static_cast<Object016b85e0 *>(self->unknown28)->nextComponent(D_581b510, next);
+         found;
+         found = static_cast<Object016b85e0 *>(self->unknown28)->nextComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (component->name == D_581f908) {
             if (matched)

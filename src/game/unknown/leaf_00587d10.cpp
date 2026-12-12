@@ -4,7 +4,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
-#include "tlg_game_track00c12650.h"
+#include "tlg_game_bhvnode.h"
 
 /* derived names: the clip a query reads (its +0x24 picks the clip's entry in
  * FUN_00587130's table at +0x100), its last frame at +0x94 */
@@ -23,7 +23,7 @@ struct Query00587d10 { /* derived name */
     u8 unknownc[4];
     Clip00587d10 *clip; /* +0x10 */
     void *unknown18;
-    Track00c12650 *track; /* +0x20 */
+    AnimationClip *track; /* +0x20 */
     u32 flags;            /* +0x28 */
 };
 
@@ -71,7 +71,7 @@ void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, Query0058
     if (!query || !query->clip || (query->flags & 8))
         return;
     Clip00587d10 *clip = query->clip;
-    Track00c12650 *track = query->track;
+    AnimationClip *track = query->track;
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
     const float step = D_5938c40->unknown19c;
@@ -81,9 +81,9 @@ void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, Query0058
     from[1] = frameOf(query->from + step);
     to[1] = frameOf(query->to + step);
     const bool hidden = mode == 1 && current == 0;
-    Object016b7c98 **const end = track->keys + track->keyCount;
-    for (Object016b7c98 **k = track->keys; k != end; ++k) {
-        Object016b7c98 *marker = *k;
+    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *marker = k->get();
         if (!marker->marker.index || marker->marker == D_5949974)
             continue;
         if (hidden && (marker->flags & 2))

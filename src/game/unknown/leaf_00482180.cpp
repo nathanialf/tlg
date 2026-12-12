@@ -6,12 +6,12 @@
 #include "tlg_game_object057d6660.h"
 #include "tlg_game_objects057c9390.h"
 
-/* derived names: the items FUN_00482180 hands to its jobs: an object at
+/* derived names: the items FUN_00482180 hands to its jobs: a navmesh at
  * +0x228 that the first of them gives to the record at +0x18 of the game
  * record */
 struct Item00482180 { /* derived name */
     u8 unknown0[0x228];
-    Object016b9108 *unknown228; /* +0x228 */
+    Navmesh *navmesh; /* +0x228 (SimpleSoldierAi2Ext registers +0x228 as "Navmesh") */
 };
 
 /* derived names: the object FUN_00482180 steps: its items at +0x18, the
@@ -40,8 +40,8 @@ static_assert(__builtin_offsetof(Object00482180, unknown1f8) == 0x1f8, "the fiel
 extern const Name D_57d6b8c;          /* derived name */
 extern const Type00503fb0 *D_57d6660; /* derived name */
 
-void FUN_004a3870(Object016a9ef0 *task);                           /* derived name */
-void FUN_00911230(Objects057c9390 *owner, Object016b9108 *object); /* derived name */
+void FUN_004a3870(Object016a9ef0 *task);                     /* derived name */
+void FUN_00911230(Objects057c9390 *owner, Navmesh *navmesh); /* derived name */
 
 /* derived name: a job of FUN_004a3870 made for an item and the step */
 static inline void post(Item00482180 *item, float step)
@@ -88,8 +88,8 @@ void FUN_00482180(Object00482180 *self, float step) /* derived name */
     if (count != 0) {
         for (int i = 0; i < count; ++i)
             post(self->items[i], step);
-        if (Object016b9108 *object = self->items[0]->unknown228)
-            FUN_00911230(D_57c9390->unknown18, object);
+        if (Navmesh *navmesh = self->items[0]->navmesh)
+            FUN_00911230(D_57c9390->unknown18, navmesh);
     }
     post(0, step);
 }

@@ -46,16 +46,21 @@ struct Channel00f0bff0 { /* derived name */
     u32 word;            /* +0x14 */
 };
 
-// NONMATCHING: 69/290, 1197 bytes for 1142 (rounds 1779E and 1781E). Every block is the base's: the
+// NONMATCHING: 214/281, 1142 bytes for 1142 (rounds 1779E to 1785E). Every block is the base's: the
 // search, the copy's rest of the track walked from the found word (the base's guard, the found word's
 // bytes and channels added before the first load), the zero tail and the vectorised total of the
 // other formats. The configuration pointer is read once per track where the search loop starts
 // (0xf0c070, after the track's channels test) and reused by the copy's walk after the out stores (the
 // base's r14): the unit is built without strict aliasing, so a read of stream->config after the
 // stores is a reload. The walk's head test is the base's (0xf0c1e8: a `for (;;)` with the test once
-// loses it, round 1781E). Left, registers: the base rematerialises D_1557cd8's address inside the
-// search loop (0xf0c082) where this build keeps it in r14 from the start, and the registers shift
-// after it.
+// loses it, round 1781E). The search loop adds the word's bytes to the size before the offset (the
+// widened bytes and the bytes live together, 0xf0c0c6: one register more, so D_1557cd8's address is
+// rematerialised in the loop, 0xf0c082); the walk works out the bytes before the channels (its
+// hoisted bextr controls 0xb05 then 0x311, 0xf0c204). The offset is declared before the first
+// channel: the base zeroes it first at the search's start (0xf0c055). Left, registers: the size's zero
+// one instruction later than the base's (0xf0c077), the track's copies added into the offset's own
+// register (0xf0c0fc: here the product's, then a copy), the other formats' loop (0xf0c130..), the
+// walk's count load.
 /* derived name: an ATRAC9 stream's channel `channel` found in its
  * configuration words, track by track (a stream with no tracks has one of
  * `channels` channels); another format counts the channels of all tracks
@@ -75,8 +80,8 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
     }
     if (stream->format == 66) {
         u32 index = 0;
-        u32 first = 0;
         u32 offset = 0;
+        u32 first = 0;
         for (u32 track = 0; track < trackCount; ++track) {
             const u32 trackChannels = tracks[track].channels;
             size_t size = 0;
@@ -102,8 +107,8 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
                                 if (found >= trackChannels)
                                     break;
                                 const u32 next = config[++index];
-                                count = D_1557cd8[(next >> 17) & 7];
                                 bytes = (((next >> 5) & 0x7ff) + 1) << ((next >> 3) & 3);
+                                count = D_1557cd8[(next >> 17) & 7];
                             }
                             offset += size * copy;
                         }
@@ -112,10 +117,10 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
                     return;
                 }
                 found += count;
+                size += bytes;
                 offset += bytes;
                 ++index;
                 first += count;
-                size += bytes;
             }
             offset += (tracks[track].copies - 1) * size;
         }

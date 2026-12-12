@@ -31,7 +31,7 @@ void Object016aaa40::slot22(void *argument, Float4A *position, Float4A *rotation
             unknown11c = animation->parts.at(animation->parts.size() - 1)->name;
         /* from the node the world follows (+0x2c8 of the world) */
         if (distance(node->unknown120,
-                     static_cast<Object016b85e0 *>(D_5938c40->world->focus2c8.get())->unknown120) >
+                     static_cast<Object016b85e0 *>(D_5938c40->world->Camera.get())->unknown120) >
             30.0f)
             animation->isSoundMarkerOff = 1;
         else

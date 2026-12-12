@@ -36,7 +36,12 @@ void FUN_00f00600(
  * its part when active or pending; 0 */
 // NONMATCHING: the node's prev and the part's second flag addressed from self ([rbx+0x540],
 // [rbx+0x4f1]); the base reaches both through the member's pointer ([rax+8], [rdi+0x101]): GEPs
-// InstCombine did not merge into self (a node or part reached through another type: lead)
+// InstCombine did not merge into self (a node or part reached through another type: lead).
+// Round 1794C (1 compile): `&node->prev` and `&part->pending` taken once at the top and used in
+// the later blocks: unchanged (19/37; InstCombine merges them into self as before). In 3.7.1
+// shouldMergeGEPs refuses only an all-zero GEP over a GEP of several uses ([rax] for node->next
+// is that case); the base's [rax+8] and [rdi+0x101] want a GEP whose source is no GEP at the last
+// InstCombine of either stage
 int FUN_00ef6570(Object00ef6570 *self) /* derived name */
 {
     ListNode00ef6570 *node = &self->node;

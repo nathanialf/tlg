@@ -253,3 +253,4 @@ D_151edc0 unsigned 30 src/include/tlg_types.h
 D_15253d0 unsigned 61 src/include/tlg_types.h
 D_16bbfa0 char* 14 src/include/tlg_hks.h
 D_16bc020 char* 16 src/include/tlg_hks.h
+D_16beb00 FxType00ecd2a0 11 src/include/tlg_sndx_fxtype00ecd2a0.h

@@ -472,15 +472,7 @@ extern const char D_15c2269[6];  /* "%s=%s" */
 extern const char D_15c1b53[32]; /* "Invalid Buss/FX configure (%s)\n" */
 extern const char D_15c1ae4[23]; /* "sceSndxBussFxConfigure" */
 
-/* derived name: the runtime's inline string compare (as leaf_00ec3c00.cpp's) */
-static inline int sndxStrCmp(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return static_cast<u8>(*a) - static_cast<u8>(*b);
-}
+int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp */
 
 /* derived name: the number the text starts with (blanks skipped, a sign, digits and a fraction) */
 static inline f32 sndxParseFloat(const char *text) /* derived name */

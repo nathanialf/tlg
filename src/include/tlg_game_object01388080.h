@@ -363,7 +363,7 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
      * before the member's address, in each arm of its state test) */
     void setFocus(Object016b85e0 *node) /* derived name */
     {
-        focus2c8.set(node);
+        Camera.set(node);
     }
 
     /* the world's own level given back, the registry's lock kept */
@@ -403,8 +403,8 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
     u8 unknown250[0x78];
     /* +0x2c8: a node set by compare-and-swap when a state machine changes
      * state (FUN_00612db0) */
-    AtomicRef0045c470<Object016b9108> focus2c8;
-    u8 unknown2d0[0x8];
+    AtomicRef0045c470<Object016b9108> Camera;
+    u8 Light[0x8]; /* +0x2d0: not traced */
     /* +0x2d8: a counted reference emptied by compare-and-swap when it holds
      * the camera's node (FUN_0060d9d0, 0x60da10) */
     AtomicRef0045c470<Object016b9108> camera2d8;
@@ -414,13 +414,13 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
      * the world by 0x611fe0, 0xafc810, 0xbd5b70, 0xd27690, 0xd34e50 and
      * 0xebbba0 too, which read +0x2e8 to +0x2f8 as well: the object goes on
      * past this field; not traced */
-    World05938c40_2e0 *unknown2e0;
+    World05938c40_2e0 *Environment;
 };
 
 static_assert(offsetof(World05938c40, readers) == 0x23c &&
                   offsetof(World05938c40, camera2d8) == 0x2d8 &&
-                  offsetof(World05938c40, unknown2e0) == 0x2e0,
-              "World05938c40::unknown2e0");
+                  offsetof(World05938c40, Environment) == 0x2e0,
+              "World05938c40::Environment");
 
 /* derived name: the script C functions' registry (FUN_00c87e30 registers
  * one in it, FUN_008191e0) */

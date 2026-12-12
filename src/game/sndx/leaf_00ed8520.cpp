@@ -21,7 +21,7 @@ static const u32 kLevelOverride = 0x10000; /* derived name */
 void FUN_00ed8520(SndxInstance05a8e008 *instance, bool locked) /* derived name */
 {
     if (locked)
-        sndxSpinLock(&instance->lock10c);
+        sndxInstanceLock(instance);
     float gain = 0.0f;
     bool muted = false;
     if (instance->unknownFA) {
@@ -52,5 +52,5 @@ void FUN_00ed8520(SndxInstance05a8e008 *instance, bool locked) /* derived name *
     }
     FUN_00edb7d0(&instance->parameters, 3, gain);
     if (locked)
-        sndxSpinUnlock(&instance->lock10c);
+        sndxInstanceUnlock(instance);
 }

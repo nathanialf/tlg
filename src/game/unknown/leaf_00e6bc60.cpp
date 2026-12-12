@@ -84,6 +84,6 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     frame.m[3][2] = eye.z;
     frame.m[3][3] = 1.0f;
     const Matrix0082abe0 view = inverse(frame);
-    FUN_00c587f0(static_cast<Object016b85e0 *>(D_5938c40->world->focus2c8.get()), &view, 0);
+    FUN_00c587f0(static_cast<Object016b85e0 *>(D_5938c40->world->Camera.get()), &view, 0);
     return 0;
 }

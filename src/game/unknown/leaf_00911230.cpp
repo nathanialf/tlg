@@ -1,13 +1,22 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00911230: the append under the lock, written with contains() and push() it was 4/112 in the module and its out-of-line push() over Object016b9108 references took FUN_00b16e40's body (that row became a jump), so it stays on addUnique(); the residual is not worked. */
 #include "tlg_game_objects057c9390.h"
 
-/* derived name: the object added to the owner's list unless it is there
+// NONMATCHING: 78/119 single unit, 447 bytes as the base's (round 1787E, 2 compiles): the elements
+// typed Navmesh (tlg_game_objects057c9390.h), so contains() and push() are this list's own instances and
+// both are taken in line (addUnique() over them stays a call: two call sites in the object, +0x63 and
+// +0xce, so no last-call bonus; 268 bytes; what duplicates it not read). One divergence: the base drops the temporary
+// reference (0x911323, 0x911359..0x9113cd) BEFORE the unlock (0x9113d2), this local lives to the end
+// of the body, after it. Lead: the temporary inside the add's own full expression with its body in
+// line at the unit stage (the addUnique(Ref(navmesh)) form, whose cost keeps it out of line here).
+
+/* derived name: the navmesh added to the owner's list unless it is there
  * already, under the list's lock (a temporary counted reference held for the add;
  * the lock read again for the unlock, 0x9113d2) */
-void FUN_00911230(Objects057c9390 *owner, Object016b9108 *object) /* derived name */
+void FUN_00911230(Objects057c9390 *owner, Navmesh *navmesh) /* derived name */
 {
     owner->lock118->lock();
-    owner->objectsb0.addUnique(Ref00503fb0<Object016b9108>(object));
+    Ref00503fb0<Navmesh> held(navmesh);
+    if (!owner->objectsb0.contains(held))
+        owner->objectsb0.push(held);
     owner->lock118->unlock();
 }

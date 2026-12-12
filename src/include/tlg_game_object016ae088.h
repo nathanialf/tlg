@@ -28,11 +28,13 @@ struct Entry007f2ba0 {                      /* derived name */
 };
 
 /* derived names: an entry of the locked table at +0x570 of Object016ae088,
- * 0x18 bytes: a block given back with the entry, a name at +0xc, the next
- * entry of its bucket (0x7ebe70 to 0x7ec05a) */
-struct Entry016ae088 { /* derived name */
-    void *block;       /* +0x0 */
-    u8 unknown8[0x4];
+ * 0x18 bytes: its key, a copy of the string from the table's first heap
+ * given back with the entry, lookup3's hash of the key, a name at +0xc, the
+ * next entry of its bucket (0x7ebe70 to 0x7ec05a; FUN_007f3430 stores them,
+ * 0x7f395d to 0x7f39b8) */
+struct Entry016ae088 {   /* derived name */
+    char *key;           /* +0x0 */
+    u32 hash;            /* +0x8 */
     Name name;           /* +0xc */
     Entry016ae088 *next; /* +0x10 */
 };
@@ -63,6 +65,36 @@ struct EntryPool016ae088 { /* derived name */
             releaseBlock(blocks);
             blocks = next;
         }
+    }
+
+    /* an entry taken under the lock: from the first block with a free one,
+     * or from a new block of the table's first heap put at the head, each of
+     * its entries numbering the next, the last -1 (0x7f38b6 to 0x7f3924);
+     * the entry's name made empty before the lock is given back (0x7f3948) */
+    Entry016ae088 *allocate() /* derived name */
+    {
+        lock.lock();
+        EntryBlock016ae088 *block = blocks;
+        while (block && block->firstFree == 0xffffffff)
+            block = block->next;
+        if (!block) {
+            block = static_cast<EntryBlock016ae088 *>(
+                D_5943280[0]->slot4(sizeof(EntryBlock016ae088), 0x20, 1));
+            block->used = 0;
+            block->firstFree = 0;
+            for (u32 i = 0; i < 127; ++i)
+                *reinterpret_cast<u32 *>(&block->entries[i]) = i + 1;
+            *reinterpret_cast<u32 *>(&block->entries[127]) = 0xffffffff;
+            block->next = blocks;
+            blocks = block;
+        }
+        const u32 number = block->firstFree;
+        Entry016ae088 *entry = &block->entries[number];
+        block->firstFree = *reinterpret_cast<u32 *>(entry);
+        ++block->used;
+        new (entry) Entry016ae088;
+        lock.unlock();
+        return entry;
     }
 
     /* an entry given back under the lock: its block found by address, the
@@ -115,7 +147,7 @@ struct Table016ae088 { /* derived name */
             Entry016ae088 *entry = buckets[i];
             while (entry) {
                 Entry016ae088 *next = entry->next;
-                releaseBlock(entry->block);
+                releaseBlock(entry->key);
                 pool.free(entry);
                 entry = next;
             }

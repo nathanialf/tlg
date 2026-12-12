@@ -42,6 +42,12 @@ static inline void releaseVoices(SndxVoice00f0b5d0 *const *voices, u32 count,
 // refuses and the late one (after the last CFGSimplification of stage 1) accepts. Region question
 // (round 1792C, no compile): which form shrinks the body between the two unrolls; the lead is
 // FUN_00ecd2a0's (sndx_string.cpp): a test out of line at the compile and inlined by the link
+// Round 1794C (2 compiles): the defaults 0 and -1 are parameter 75's and 76..82's in D_1520fb0
+// (0x1521460 on, kind 0 at +0x124..+0x12b): the read is `(int)parameters.value(75 + place)`, as
+// FUN_00ed1140's. value() out of line with the table defined (a mini): unrolled at the compile,
+// the link speculates each arm into the select (627 B, the draft's code); value() inline with the
+// table in the unit: rolled in both stages (483 B). Lead: the base's arms survive the link's
+// CFGSimplification; tools/gen_data_inc.py stops on D_1520fb0's FLT_MAX (float_text, OverflowError)
 void FUN_00f0b5d0(SndxPart00f0b5d0 *part, int mode) /* derived name */
 {
     if (mode == kStopKeepsTime)

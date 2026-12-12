@@ -456,20 +456,19 @@ void FUN_00f00cf0(Object00f00860 *object, u64 count) /* derived name */
     sndxSpinUnlock(&object->lock);
 }
 
-void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00f170d0.cpp) */
+void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00ed1a40.cpp) */
 
 /* derived name: up to `count` bytes read out of the stream into
  * `destination` under its lock, a run at a time: the state at the bytes
  * read so far (FUN_00f01b30), its run copied and taken off what is queued
- * as FUN_00f00cf0 takes it; no run left ends it */
-// NONMATCHING: 434 bytes for 434, 108/114, scheduling only: the base clears the lock's count of
-// tries (`mov dword [rbp-0x70], 0`) before the lock's address and the two spills (object at
-// -0x88, the lock's address at -0x90), the build after them. Two compiles
+ * as FUN_00f00cf0 takes it; no run left ends it. The lock is the macro's:
+ * the count of tries cleared (0xf00e43) before the lock's address is taken
+ * (0xf00e4a) */
 void FUN_00f00e10(Object00f00860 *object, u8 *destination, u64 count) /* derived name */
 {
     if (!object)
         return;
-    sndxSpinLock(&object->lock);
+    SNDX_SPIN_LOCK(&object->lock);
     for (u32 done = 0; done < count;) {
         State00f00ae0 state;
         FUN_00f01b30(object, done, &state);

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_property00e78f90.h"
+#include "tlg_game_propertypusher013513b0.h"
 #include "tlg_libc.h"
 
 extern const char D_15c056f[13]; /* derived name: the key of the object's name */
@@ -8,18 +9,6 @@ extern const char D_15c057c[12]; /* derived name: the key of the class's name */
 extern const char D_15c0588[13]; /* derived name: the key of the object's address */
 extern const char D_15c0595[5];  /* derived name: the address's format */
 extern const char D_15c054e[7];  /* derived name: the root class's name */
-
-/* derived names: what FUN_013513b0 pushes a property's value with (as
- * leaf_00e73510.cpp's). 0x20 bytes. */
-struct PropertyPusher013513b0 {       /* derived name */
-    lua_State *state;                 /* +0x0 */
-    Object016b9108 *object;           /* +0x8 */
-    const Property00e78f90 *property; /* +0x10 */
-    int element;                      /* +0x18 */
-};
-
-void FUN_013513b0(const Property00e78f90 *property, Object016b9108 *object,
-                  PropertyPusher013513b0 *pusher); /* derived name */
 
 /* derived name: Lua's lua_remove as the game's script functions inline it:
  * the value at an index taken out and the ones above it moved down, with
@@ -102,11 +91,7 @@ int FUN_00e771a0(lua_State *state) /* derived name */
             }
             const Type00503fb0 *type = object->type;
             if (const Property00e78f90 *property = readableProperty(type, Name(key))) {
-                PropertyPusher013513b0 pusher;
-                pusher.state = state;
-                pusher.object = object;
-                pusher.property = property;
-                pusher.element = -1;
+                PropertyPusher013513b0 pusher(state, object, property);
                 FUN_013513b0(property, object, &pusher);
                 return 1;
             }

@@ -36,7 +36,8 @@ int FUN_00d62c90(List00d62e30 *list, AtomicRef0045c470<Object016b9108> object);
 /* the emitter's constructor (FUN_00d5bd60): the fields set in order, the
  * object put in the holder's list (FUN_00d62c90), three sound parameters
  * made under the empty name, each given one of this file's names
- * (0xd5c055, 0xd5c178, 0xd5c298), appended in order (FUN_00d5d040), then
+ * (0xd5c055, 0xd5c178, 0xd5c298), appended in order (the array's push,
+ * FUN_00d5d040, emitted here), then
  * bit 0 of the flags set. The array's lock word at +0xb4 is a store of its
  * own (0xd5be1c) before the 32-byte clear of +0xb8 to +0xd7. */
 Object016ba7f8::Object016ba7f8(const Name &name)
@@ -56,8 +57,8 @@ Object016ba7f8::Object016ba7f8(const Name &name)
     heldC0.get()->name = D_59493d4;
     heldC8.set(static_cast<Counted00d5d040 *>(FUN_00cbc5a0(D_5945a38, D_59490a8, Name(), 0)));
     heldC8.get()->name = D_59493d8;
-    FUN_00d5d040(&arrayA0, heldB8);
-    FUN_00d5d040(&arrayA0, heldC0);
-    FUN_00d5d040(&arrayA0, heldC8);
+    arrayA0.push(heldB8);
+    arrayA0.push(heldC0);
+    arrayA0.push(heldC8);
     flags16 |= 1;
 }

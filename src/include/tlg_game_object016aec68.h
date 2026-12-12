@@ -4,6 +4,8 @@
 #define TLG_GAME_OBJECT016AEC68_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_float2.h"
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0082f900.h"
@@ -17,8 +19,10 @@
  * mark at +0x16, and the destructor ends in a jump to 0x82f900). Its fields
  * are traced where the destructor FUN_00837640 (leaf_00837640.cpp) tears
  * them down: eighteen counted references, the manager's flag at +0x1b8 and
- * an array of counted references at +0x260 (0x134f620); the rest, floats
- * and ints from the constructor, are not traced. */
+ * an array of counted references at +0x260 (0x134f620). Its type registers
+ * as "BrainControlExt" (FUN_00830fb0 0x837214: the parent TimerExt, the
+ * size 0x280): the field names in the registration's records are facts,
+ * the floats and ints between them are set by the constructor 0x8373c0. */
 class Object016aec68 : public Object0082f900 /* derived name */
 {
   public:
@@ -30,27 +34,95 @@ class Object016aec68 : public Object0082f900 /* derived name */
     Ref00503fb0<Object016b9108> held50; /* +0x50 */
     Ref00503fb0<Object016b9108> held58; /* +0x58 */
     Ref00503fb0<Object016b9108> held60; /* +0x60 */
-    u8 unknown68[0xb0];
+    void *unknown68;
+    float hitWaveNear;  /* +0x70 */
+    float hitWaveFar;   /* +0x74 */
+    float hitWaveSpeed; /* +0x78 */
+    float hitWaveScale; /* +0x7c */
+    float unknown80[6];
+    float damageMax;    /* +0x98 */
+    float damageMin;    /* +0x9c */
+    float damageRate;   /* +0xa0 */
+    float spikeExp;     /* +0xa4 */
+    Float2 spikeWave;   /* +0xa8 */
+    Float2 spikeScroll; /* +0xb0 */
+    float pointAmount;  /* +0xb8 */
+    float pointSpeed;   /* +0xbc */
+    float pointLo;      /* +0xc0 */
+    float pointHi;      /* +0xc4 */
+    float pointExp;     /* +0xc8 */
+    u8 unknowncc[0x4];
+    float unknownd0[4];
+    float pointRate; /* +0xe0 */
+    float unknowne4;
+    float blobInterval; /* +0xe8 */
+    float blobRate;     /* +0xec */
+    float blobApply;    /* +0xf0 */
+    u8 unknownf4[0xc];
+    Float4 specDir;                      /* +0x100 */
+    float specExp;                       /* +0x110 */
+    float rimExp;                        /* +0x114 */
     Ref00503fb0<Object016b9108> held118; /* +0x118 */
     Ref00503fb0<Object016b9108> held120; /* +0x120 */
     Ref00503fb0<Object016b9108> held128; /* +0x128 */
-    u8 unknown130[0x70];
+    Float2 darkDomeSize;                 /* +0x130 */
+    float darkDomeWarnSize;              /* +0x138 */
+    float darkDomeAttackSize;            /* +0x13c */
+    float darkDomeTriggerStopTime;       /* +0x140 */
+    float darkDomeHealFastSpeed;         /* +0x144 */
+    float darkDomeHealSlowSpeed;         /* +0x148 */
+    float darkDomeDamageSpeed;           /* +0x14c */
+    float darkDomeIdlingSpeed;           /* +0x150 */
+    float unknown154;
+    float darkDomeScale; /* +0x158 */
+    float unknown15c;
+    float unknown160;
+    float darkDomeRotSpeed; /* +0x164 */
+    int darkDomeStatus;     /* +0x168 */
+    int darkDomeMode;       /* +0x16c */
+    float darkDomeTransMin; /* +0x170 */
+    float darkDomeTransMax; /* +0x174 */
+    float darkDomeTransExp; /* +0x178 */
+    int attackPhase;        /* +0x17c */
+    u8 unknown180[0x8];
+    float attackOutVelo; /* +0x188 */
+    u8 unknown18c[0x14];
     Ref00503fb0<Object016b9108> held1a0; /* +0x1a0 */
     Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
     Ref00503fb0<Object016b9108> held1b0; /* +0x1b0 */
     /* +0x1b8: set while the manager (tlg_game_target004ad600.h) holds a
      * count for the object; the destructor gives both counts back */
     int managerHeld;
-    u8 unknown1bc[0x1c];
-    Ref00503fb0<Object016b9108> held1d8; /* +0x1d8 */
-    Ref00503fb0<Object016b9108> held1e0; /* +0x1e0 */
+    unsigned needlerFirstAttack; /* +0x1bc */
+    unsigned needlerFirstMax;    /* +0x1c0 */
+    int unknown1c4;
+    int unknown1c8;
+    float needlerHzAttack; /* +0x1cc */
+    float needlerHzBreak;  /* +0x1d0 */
+    u8 unknown1d4[0x4];
+    Ref00503fb0<Object016b9108> held1d8; /* +0x1d8: "SoldierSpellBulletConfig" */
+    Ref00503fb0<Object016b9108> held1e0; /* +0x1e0: "SoldierSpellBulletConfig" */
     Ref00503fb0<Object016b9108> held1e8; /* +0x1e8 */
     Ref00503fb0<Object016b9108> held1f0; /* +0x1f0 */
     Ref00503fb0<Object016b9108> held1f8; /* +0x1f8 */
     Ref00503fb0<Object016b9108> held200; /* +0x200 */
     Ref00503fb0<Object016b9108> held208; /* +0x208 */
     Ref00503fb0<Object016b9108> held210; /* +0x210 */
-    u8 unknown218[0x48];
+    float brainCoreRot;                  /* +0x218 */
+    float brainCoreRotSpeed;             /* +0x21c */
+    float brainCoreScale;                /* +0x220 */
+    Float2 brainCoreDieScale;            /* +0x224 */
+    Float2 brainCoreDieSpeed;            /* +0x22c */
+    float brainCoreDieEpsilon;           /* +0x234 */
+    float unknown238;
+    float brainCoreEndTime; /* +0x23c */
+    float unknown240;
+    float brainCoreTriggerLight; /* +0x244 */
+    float brainCoreBlink;        /* +0x248 */
+    float unknown24c;
+    float brainCoreBlinkHz;      /* +0x250 */
+    Float2 brainCoreBlinkMinMax; /* +0x254 */
+    int unknown25c;
     Array01343a80<Ref00503fb0<Object016b9108>> references260; /* +0x260 */
     u8 unknown278[0x8];
 };

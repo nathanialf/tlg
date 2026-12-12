@@ -17,6 +17,10 @@
 struct Key00be3040 { /* derived name */
     u8 unknown0[0x24];
     Name name; /* +0x24 */
+    u8 unknown28[0x6c];
+    /* +0x94: the clip's frames, the last one this less one where the clip
+     * gives no end of its own (FUN_00586470) */
+    unsigned frames;
 };
 
 /* derived names: an array with a word of its own after it (stored 0 by the

@@ -35,7 +35,8 @@ class SoundSourceLiner : public Object016b85e0
     float distance;     /* +0x274 */
     float distanceBias; /* +0x278 */
     u8 unknown27c[0x4];
-    Array05943280<Ref00503fb0<Object016b9108>> elements; /* +0x280: the field SoundSourceElement */
+    Array05943280<Ref00503fb0<SoundSourceElement>>
+        elements; /* +0x280: the field SoundSourceElement */
     u8 unknown298[0x340 - 0x298];
 };
 

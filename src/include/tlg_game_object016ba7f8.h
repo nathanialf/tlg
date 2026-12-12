@@ -18,7 +18,8 @@
  * from the root class; the type registers as "SoundParam", the emitter's
  * field records of kind 0x0c at +0xa0 to +0xc8): a named value
  * (Object016b64f8's slot 14 looks its thresholds up by name). The class
- * keeps the name of the append's row, FUN_00d5d040 (leaf_00d5d040.cpp). The
+ * keeps the name of the append's row, FUN_00d5d040 (the array's push,
+ * emitted by the constructor's unit, func_00d5ce40.cpp). The
  * array's destructor over them is leaf_00d5c340.cpp's alone and has one
  * caller, so the link inlines it in the destructor, as the base shows (no
  * call to 0x134f620) */
@@ -29,11 +30,6 @@ class Counted00d5d040 : public Object016b9108
     Name name;   /* +0x28 */
     float value; /* +0x2c */
 };
-
-/* derived name: appends a reference to the array (tlg_game_array.h's push),
- * a function of its own in the executable (leaf_00d5d040.cpp) */
-void FUN_00d5d040(Array05943280<Ref00503fb0<Counted00d5d040>> *array,
-                  const Ref00503fb0<Counted00d5d040> &value); /* derived name */
 
 class Object016ba7f8;
 class Object016b85e0; /* tlg_game_object016b85e0.h */

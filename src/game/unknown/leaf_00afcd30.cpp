@@ -70,6 +70,6 @@ void FUN_00afcd30(AnimationCamera *self, const View00afcd30 *view) /* derived na
     self->held1a0.clear();
     self->held1a8.clear();
     setView(self->cameras28, view->state.unknown0, view->state.pair4, self->unknownc4);
-    D_5938c40->world->unknown2e0->setUnknown268(self->unknown198);
+    D_5938c40->world->Environment->setUnknown268(self->unknown198);
     self->unknown190 = 0;
 }

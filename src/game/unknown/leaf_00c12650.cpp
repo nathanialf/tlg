@@ -2,7 +2,7 @@
 #include <float.h>
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
-#include "tlg_game_track00c12650.h"
+#include "tlg_game_bhvnode.h"
 
 /* derived names: the object at +0x108 of FUN_00586470's object: three
  * marks (+0x0, +0x4, +0x8) and the share of the way from each to the next
@@ -19,14 +19,14 @@ struct Blend00c12650 { /* derived name */
     u8 unknown1c[0x33c - 0x1c];
     int unknown33c; /* +0x33c */
     u8 unknown340[0x3a0 - 0x340];
-    Track00c12650 *track; /* +0x3a0 */
+    AnimationClip *track; /* +0x3a0 */
 };
 
 /* derived name: the times of a track's marks "tm_0" to "tm_7" (frames at
  * 30 a second; the largest float for a mark it lacks), read under its lock;
  * each result the time between a mark and the next one at its share.
  * Nothing when the first share is negative; returns 0. */
-int FUN_00c12650(const Blend00c12650 *blend, Track00c12650 *track, float *time0,
+int FUN_00c12650(const Blend00c12650 *blend, AnimationClip *track, float *time0,
                  float *time1) /* derived name */
 {
     if (blend->share0 < 0.0f)
@@ -36,9 +36,9 @@ int FUN_00c12650(const Blend00c12650 *blend, Track00c12650 *track, float *time0,
                                   FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX};
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
-    Object016b7c98 **const end = track->keys + track->keyCount;
-    for (Object016b7c98 **k = track->keys; k != end; ++k) {
-        Object016b7c98 *key = *k;
+    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *key = k->get();
         const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8)
@@ -65,7 +65,7 @@ int FUN_00c12650(const Blend00c12650 *blend, Track00c12650 *track, float *time0,
 // NONMATCHING: 125/146, 557 bytes as the base (round 1187D, three compiles): the loops' two 64-bit
 // steps (1 << 32 and -1 << 32) in rdi and rcx here rsi and rcx, the next to last's `lea` placed
 // before them in the base, and the counter's `dec` after the step's `add` (scheduling)
-int FUN_00c127a0(Blend00c12650 *blend, Track00c12650 *track, const float *time,
+int FUN_00c127a0(Blend00c12650 *blend, AnimationClip *track, const float *time,
                  int find) /* derived name */
 {
     if (blend->share0 < 0.0f)
@@ -76,9 +76,9 @@ int FUN_00c127a0(Blend00c12650 *blend, Track00c12650 *track, const float *time,
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
     int count = 0;
-    Object016b7c98 **const end = track->keys + track->keyCount;
-    for (Object016b7c98 **k = track->keys; k != end; ++k) {
-        Object016b7c98 *key = *k;
+    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *key = k->get();
         const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8) {

@@ -52,15 +52,34 @@ struct Frame00eeaed0 { /* derived name */
 };
 
 /* derived names: what a text is evaluated for (the owner FUN_00f0f1a0 and
- * its kin take), the frame in use at +0x28 */
-struct Evaluator00eeaed0 { /* derived name */
-    u8 unknown0[0x28];
+ * its kin take), 72 bytes: the object and scope its names are read in, the
+ * function its calls go to (FUN_00f0fe30 calls it with `context`, 0xf10493),
+ * two tables of float variables and their counts (FUN_00f0fe30 reads +0x18
+ * below +0x30 and +0x20 below +0x34, 0xf10028 and 0xf100df), and the frame
+ * in use at +0x28. FUN_00ee0620 fills one on its stack. */
+struct Evaluator00eeaed0 {  /* derived name */
+    Object00efb0a0 *object; /* +0x0 */
+    Scope00f0ab60 *scope;   /* +0x8 */
+    /* +0x10: the context, the call's id, its name, its arguments and its
+     * result (the last two not traced) */
+    int (*function)(void *context, u32 id, const char *name, void *arguments, void *result);
+    f32 *globals;         /* +0x18 */
+    f32 *locals;          /* +0x20 */
     Frame00eeaed0 *frame; /* +0x28 */
+    u32 globalCount;      /* +0x30 */
+    u32 localCount;       /* +0x34 */
+    /* +0x38: not traced; not an array (FUN_00ee0620's result, whose address
+     * it passes, is the nearer of the two to the stack guard: an evaluator
+     * holding an array would be put there, 0xee0691) */
+    void *unknown38;
+    void *context; /* +0x40 */
 };
 
-/* derived names (leaf_00f0f040.cpp): the number, or the flag, a text
- * evaluates to; neither writes its result when the evaluation fails */
+/* derived names (leaf_00f0f040.cpp): the number, the whole number, or the
+ * flag, a text evaluates to; none writes its result when the evaluation
+ * fails */
 void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3, f32 fallback);
+void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out, void **unknown4);
 void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out, void **unknown4);
 
 /* derived names (leaf_00f0a310.cpp): a variable of a resource written and
@@ -203,9 +222,8 @@ struct Player00ef0800 {   /* derived name */
     Object00efb0a0 *object; /* +0xa0 */
     u8 unknownA8[0x410 - 0xa8];
     Evaluator00eeaed0 evaluator; /* +0x410 */
-    u8 unknown440[0x458 - 0x440];
-    float levels[8];         /* +0x458 */
-    Frame00eeaed0 frames[4]; /* +0x478 */
+    float levels[8];             /* +0x458 */
+    Frame00eeaed0 frames[4];     /* +0x478 */
     u8 unknown4b8[0x4];
     u8 frame; /* +0x4bc: the frame in use */
     u8 unknown4bd[0x4c8 - 0x4bd];

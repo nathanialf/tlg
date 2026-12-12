@@ -78,9 +78,9 @@ void FUN_00ed7980(u32 handle, u32 *flags) /* derived name */
         u32 value;
         const int result = FUN_00ed88e0(handle, true, D_15c2c25, &instance);
         if (result >= 0) {
-            sndxSpinLock(&instance->lock10c);
+            sndxInstanceLock(instance);
             value = instance->categoryFlags;
-            sndxSpinUnlock(&instance->lock10c);
+            sndxInstanceUnlock(instance);
             sndxInstanceRelease(instance);
         }
         if (flags && result >= 0)
@@ -783,12 +783,12 @@ static inline int sndxInstanceClearXfaderLocked(int handle, u32 xfader) /* deriv
     } else {
         done = FUN_00ed88e0(handle, true, D_15c2d20, &instance);
         if (done >= 0) {
-            sndxSpinLock(&instance->lock10c);
+            sndxInstanceLock(instance);
             if (instance->xfaderMask & (1ULL << xfader)) {
                 FUN_00f0d330(&instance->xfaders[xfader]);
                 instance->xfaderMask &= ~(1ULL << xfader);
             }
-            sndxSpinUnlock(&instance->lock10c);
+            sndxInstanceUnlock(instance);
             sndxInstanceRelease(instance);
         }
     }
