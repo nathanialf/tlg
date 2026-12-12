@@ -11,7 +11,7 @@ void FUN_00ace100(Object016b85e0 *node, bool on) /* derived name */
         static_cast<Object00ace100 *>(node)->setOn(on);
         return;
     }
-    int count = node->childCount;
+    int count = node->children.size();
     for (int i = 0; i < count; ++i)
-        FUN_00ace100(node->children[i].get(), on);
+        FUN_00ace100(node->children.at(i).get(), on);
 }

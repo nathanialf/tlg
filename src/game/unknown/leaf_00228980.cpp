@@ -25,7 +25,7 @@ void FUN_00228980(Task00228980 *task) /* derived name */
         Component00228980 *component = task->record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
-            (!(node->unknown24 & 0x40) || node->childCount)) {
+            (!(node->unknown24 & 0x40) || node->children.size())) {
             Holder00228980 *holder = component && component->isKindOf(D_5829020)
                                          ? static_cast<Holder00228980 *>(component)
                                          : 0;

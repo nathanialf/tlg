@@ -17,6 +17,6 @@ void FUN_00905d40(Array05943280<Ref00503fb0<Object016ae9a0>> *list, Object016b85
         return;
     if (Object016ae9a0 *found = static_cast<Object016ae9a0 *>(FUN_00c57870(node, D_581b788, 0)))
         list->pushOwned(Ref00503fb0<Object016ae9a0>(found));
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00905d40(list, node->childAt(i));
 }

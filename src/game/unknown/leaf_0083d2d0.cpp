@@ -35,7 +35,7 @@ void FUN_0083d2d0(Object0083d5c0 *self, Object016b85e0 *node)
 {
     if (!node)
         return;
-    for (unsigned i = 0; i < node->childCount; ++i) {
+    for (unsigned i = 0; i < node->children.size(); ++i) {
         Ref00503fb0<Object016b85e0> child(node->childAt(i));
         if (child.get()->isKindOfInLine(D_593a6c0))
             self->add(child.get());

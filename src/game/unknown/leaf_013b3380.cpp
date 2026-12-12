@@ -90,7 +90,7 @@ void Object016b9a30::slot8()
     Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
     const Type00503fb0 *type = D_5948180;
     Component00503fb0 *found = 0;
-    for (unsigned i = 0; i < node->componentCount; ++i) {
+    for (unsigned i = 0; i < node->components.size(); ++i) {
         if (::isKindOf(node->componentAt(i)->type, type)) {
             found = node->componentAt(i);
             break;

@@ -11,7 +11,7 @@ Object016b85e0 *FUN_00804380(Object016b85e0 *node, const int &key) /* derived na
 {
     if (node->name210.index == key)
         return node;
-    const unsigned count = node->childCount;
+    const unsigned count = node->children.size();
     for (unsigned i = 0; i < count; ++i)
         if (Object016b85e0 *found = FUN_00804380(node->childAt(i), key))
             return found;
@@ -29,7 +29,7 @@ Object016b85e0 *FUN_00804d70(Object016b85e0 *node) /* derived name */
         return 0;
     if (FUN_00c57870(node, D_59453d0, 0))
         return node;
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         if (FUN_00804d70(node->childAt(i)))
             return node->childAt(i);
     return 0;

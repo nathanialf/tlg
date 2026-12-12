@@ -29,13 +29,13 @@ extern Type00503fb0 *D_5946a58; /* derived name: the part's type */
  * read once each, the outer one's index not used) */
 void FUN_0048dec0(Holder0048dec0 *self, int state) /* derived name */
 {
-    const unsigned count = self->node->childCount;
+    const unsigned count = self->node->children.size();
     for (unsigned i = 0; i < count; ++i) {
         Model0148a5e0 *model = self->skeleton.model;
         const int jointCount = model->joints.size();
         for (int j = 0; j < jointCount; ++j) {
             Joint0148a5e0 *joint = model->joints.at(j);
-            const unsigned childCount = joint->childCount;
+            const unsigned childCount = joint->children.size();
             for (unsigned k = 0; k < childCount; ++k) {
                 Object016b85e0 *child = joint->child(k).get();
                 if (child && child->isKindOf(D_59453d0)) {

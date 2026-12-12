@@ -43,11 +43,11 @@ int FUN_00e7c590(lua_State *state)
     if (entity->findComponent(D_5948f08))
         return 0;
     unsigned counted = 0;
-    for (unsigned i = 0; i < entity->childCount; ++i)
+    for (unsigned i = 0; i < entity->children.size(); ++i)
         counted += ::isKindOf(entity->childAt(i)->type, D_59453d0);
     if (counted > 1)
         return 0;
-    for (unsigned i = 0; i < entity->childCount; ++i) {
+    for (unsigned i = 0; i < entity->children.size(); ++i) {
         Object016b85e0 *child = entity->childAt(i);
         if (!::isKindOf(child->type, D_59453d0))
             continue;

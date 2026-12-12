@@ -18,6 +18,6 @@ void FUN_0134cf50(Object016b85e0 *node,
         Ref00503fb0<Object016a87b8> reference(static_cast<Object016a87b8 *>(object));
         FUN_00351820(found, reference);
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0134cf50(node->childAt(i), found);
 }

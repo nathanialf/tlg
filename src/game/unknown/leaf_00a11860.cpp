@@ -53,7 +53,7 @@ void FUN_00a120e0(Event00a104a0 *event) /* derived name */
  * unsigned counter at 0xa12220) */
 static inline Object016b85e0 *childAt(const Object016b85e0 *node, int index)
 {
-    return node->children[index].get();
+    return node->children.at(index).get();
 }
 
 /* derived names: on the node the event names, sets flag 4 at +0x24 of the
@@ -64,7 +64,7 @@ void FUN_00a12180(Event00a104a0 *event) /* derived name */
     Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
     if (!node)
         return;
-    unsigned count = node->childCount;
+    unsigned count = node->children.size();
     if (count == 0)
         return;
     if (!event->unknown14.index) {
@@ -87,7 +87,7 @@ void FUN_00a12270(Event00a104a0 *event) /* derived name */
     Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
     if (!node)
         return;
-    unsigned count = node->childCount;
+    unsigned count = node->children.size();
     if (count == 0)
         return;
     if (!event->unknown14.index) {

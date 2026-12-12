@@ -83,7 +83,7 @@ void FUN_00ac5be0(Owner00ac5030 *self) /* derived name */
     Object016b85e0 *transit = findChild(Name("SoldierHelmet_ElectricityTransit", false), joint);
     if (!transit)
         return;
-    const unsigned count = transit->childCount;
+    const unsigned count = transit->children.size();
     for (unsigned i = 0; i < count; ++i) {
         Object016b85e0 *child = transit->childAt(i);
         if (child->name210 == D_582b830) {

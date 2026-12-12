@@ -16,6 +16,6 @@ void FUN_005c1550(Array05943280<Ref00503fb0<Object016b9108>> *array, Object016b8
         Ref00503fb0<Object016b9108> reference(found);
         array->pushOwned(reference);
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_005c1550(array, node->childAt(i));
 }

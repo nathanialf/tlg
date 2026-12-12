@@ -15,6 +15,6 @@ void FUN_01358440(Object016b85e0 *node, void (*visit)(Object016b85e0 *, void *),
     int index = 0;
     while (Object016b85e0 *child = FUN_00c57870(node, D_5948eb8, &index))
         visit(child, context);
-    for (index = 0; index < node->childCount; ++index)
+    for (index = 0; index < node->children.size(); ++index)
         FUN_01358440(node->childAt(index), visit, context);
 }

@@ -51,7 +51,7 @@ void FUN_00b5d8d0(Object00b5d8d0 *object)
     if (object->name124.index != 0) {
         Object016b85e0 *node = findNamed<Object016b85e0>(object->name124, D_5939080);
         if (node) {
-            for (unsigned i = 0; i < node->childCount; ++i) {
+            for (unsigned i = 0; i < node->children.size(); ++i) {
                 Object016b85e0 *child = node->childAt(i);
                 if (isA(child, D_5820840)) {
                     Ref00503fb0<Object0092cba0> held(static_cast<Object0092cba0 *>(child));

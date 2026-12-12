@@ -45,7 +45,8 @@ void FUN_0043bdc0(Component00503fb0 *component, bool t) /* derived name */
         return;
     D_5938c40->world->lockRead();
     Object016b85e0 *found = 0;
-    for (Ref00503fb0<Object016b85e0> *child = joint->children, *end = child + joint->childCount;
+    for (Ref00503fb0<Object016b85e0> *child = joint->children.begin(),
+                                     *end = child + joint->children.size();
          child != end; ++child) {
         Object016b85e0 *object = child->get();
         if (object && object->name210 == D_57d5230) {

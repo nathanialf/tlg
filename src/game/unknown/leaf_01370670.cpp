@@ -19,6 +19,6 @@ void FUN_01370670(Object016b85e0 *node, void (*visit)(Component00503fb0 *, void 
     for (Component00503fb0 *component = node->nextComponent(D_5948180, next); component;
          component = node->nextComponent(D_5948180, next))
         visit(component, context);
-    for (unsigned index = 0; index < node->childCount; ++index)
+    for (unsigned index = 0; index < node->children.size(); ++index)
         FUN_01370670(node->childAt(index), visit, context);
 }

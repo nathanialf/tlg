@@ -19,6 +19,6 @@ void FUN_00905270(Array00906610 *found, Object016b85e0 *node) /* derived name */
     if (Component00503fb0 *component = node->component(D_5948f08))
         found->push(Ref00503fb0<Counted00906610>(
             static_cast<Counted00906610 *>(static_cast<Object016b9108 *>(component))));
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00905270(found, node->childAt(i));
 }

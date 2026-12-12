@@ -80,11 +80,12 @@ int FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived nam
 static inline Component00503fb0 *grandchildRecord(const Object016b85e0 *node)
 {
     D_5938c40->world->lockRead();
-    for (const Ref00503fb0<Object016b85e0> *child = node->children, *end = child + node->childCount;
+    for (const Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+                                           *end = child + node->children.size();
          child != end; ++child) {
         const Object016b85e0 *parent = child->get();
-        for (const Ref00503fb0<Object016b85e0> *it = parent->children,
-                                               *last = it + parent->childCount;
+        for (const Ref00503fb0<Object016b85e0> *it = parent->children.begin(),
+                                               *last = it + parent->children.size();
              it != last; ++it) {
             GameObjectExt *record = FUN_002a45c0(it->get(), &D_57cb0d8, 1);
             if (record && record->name58 == D_57d79c8) {

@@ -16792,11 +16792,19 @@ class ConstraintData169ffe0 : public hkpConstraintData /* derived name */
 class hkpLimitedHingeConstraintData;
 
 /* Placement new, as the engine declares it for the finish callbacks: no
- * exception specification, so the storage is not tested for null. */
+ * exception specification, so the storage is not tested for null. It is
+ * the one declaration a unit holds: a unit that reads the game's arrays
+ * after this header (the physics units that read the scene node,
+ * FUN_00eadcb0 and FUN_00eb3aa0) does not declare the library's again
+ * (src/include/new's guard). */
+#ifndef TLG_NEW
+#define TLG_NEW
+
 inline void *operator new(unsigned long, void *where)
 {
     return where;
 }
+#endif
 
 /* A free instance built in place, then marked (defined after the placement
  * new it uses). */

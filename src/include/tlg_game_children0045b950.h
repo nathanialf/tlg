@@ -21,7 +21,7 @@ template <class Node> class ChildIterator0045b950 /* derived name */
     ChildIterator0045b950(const Node *node) : node(node), index(0)
     {
         D_5938c40->world->lockRead();
-        count = node->childCount;
+        count = node->children.size();
     }
 
     ~ChildIterator0045b950()
@@ -41,7 +41,7 @@ template <class Node> class ChildIterator0045b950 /* derived name */
 
     Object016b85e0 *get() const
     {
-        return node->children[index].get();
+        return node->children.at(index).get();
     }
 
   private:

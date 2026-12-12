@@ -33,6 +33,6 @@ void FUN_00d85d50(Object016b85e0 *node, Search00d85d50 *search) /* derived name 
         if (child->name210 == search->name)
             search->found = child->componentLocked(D_5948180);
     }
-    for (index = 0; index < node->childCount; ++index)
+    for (index = 0; index < node->children.size(); ++index)
         FUN_00d85d50(node->childAt(index), search);
 }

@@ -15,6 +15,6 @@ void FUN_00d4d100(Array05943280<Component00503fb0 *> *found,
         return;
     if (Component00503fb0 *component = node->component(D_5948f08))
         found->push(component);
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00d4d100(found, node->childAt(i));
 }

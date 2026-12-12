@@ -48,7 +48,7 @@ void FUN_0075d2f0(Object016b85e0 *node, const int &key,
         }
     }
     D_5938c40->world->lockRead();
-    const unsigned count = node->childCount;
+    const unsigned count = node->children.size();
     for (unsigned i = 0; i < count; ++i)
         FUN_0075d2f0(node->childAt(i), key, found);
     D_5938c40->world->unlockRead();

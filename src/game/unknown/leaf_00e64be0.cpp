@@ -14,7 +14,7 @@ extern Type00503fb0 *D_5948180; /* derived name */
 Component00503fb0 *FUN_00e64be0(Object016b85e0 *node) /* derived name */
 {
     Component00503fb0 *found = node->component(D_5948180);
-    for (unsigned i = 0; !found && i < node->childCount; ++i)
+    for (unsigned i = 0; !found && i < node->children.size(); ++i)
         found = FUN_00e64be0(node->childAt(i));
     return found;
 }

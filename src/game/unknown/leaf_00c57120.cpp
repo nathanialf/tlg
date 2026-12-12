@@ -13,8 +13,9 @@
  * is the scene node's (the parent at +0x38, the children at +0x40, the
  * index -1 from its constructor). */
 
-void FUN_00c56780(Object016b85e0 *node);                             /* derived name */
-int FUN_01351240(Ref00503fb0<Object016b85e0> **children, int index); /* derived name */
+void FUN_00c56780(Object016b85e0 *node); /* derived name */
+int FUN_01351240(Array05943280<Ref00503fb0<Object016b85e0>> *children,
+                 int index); /* derived name */
 
 void FUN_00c57120(Object016b85e0 *self) /* derived name */
 {
@@ -25,7 +26,7 @@ void FUN_00c57120(Object016b85e0 *self) /* derived name */
         parent->flags |= 2;
         int index = self->index;
         if (FUN_01351240(&parent->children, index))
-            parent->children[index].get()->index = index;
+            parent->children.at(index).get()->index = index;
         self->parent = 0;
         self->index = -1;
         dropReference(self);
@@ -50,7 +51,7 @@ void FUN_00c57220(Object016b85e0 *node) /* derived name */
  * node; the index is signed (`dec eax; js`, then `movsxd`) */
 void FUN_00c572d0(Object016b85e0 *self) /* derived name */
 {
-    for (int i = self->childCount - 1; i >= 0; --i)
+    for (int i = self->children.size() - 1; i >= 0; --i)
         FUN_00c572d0(self->childAt(i));
     WorldWriteLock05938c40 lock;
     FUN_00c57120(self);

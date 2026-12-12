@@ -22,7 +22,7 @@ extern Type00503fb0 *D_58208d8;
  * 0x951594) */
 static inline Object016b85e0 *childAt(const Object016b85e0 *node, int index)
 {
-    return node->children[index].get();
+    return node->children.at(index).get();
 }
 
 /* derived name: walks a scene node's tree, children first (recursively, from
@@ -33,7 +33,7 @@ void FUN_00951570(Object016b85e0 *node) /* derived name */
 {
     if (node == 0)
         return;
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00951570(childAt(node, i));
     if (node->isKindOf(D_58208d8))
         static_cast<Object058208d8 *>(node)->slot14(0);

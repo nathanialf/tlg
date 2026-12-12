@@ -22,9 +22,9 @@ extern const Type00503fb0 *D_5828e10; /* derived name: the type of its members *
 void FUN_0050c660(Array05943280<Name> *names, Object016b9108 *object, int kind) /* derived name */
 {
     Object016b85e0 *set = FUN_00c57870(static_cast<Object016b85e0 *>(object), D_5828e18, 0);
-    if (!set || !set->childCount)
+    if (!set || !set->children.size())
         return;
-    names->clear(set->childCount);
+    names->clear(set->children.size());
     int cursor = 0;
     Record0050c660 *member = static_cast<Record0050c660 *>(FUN_00c57870(set, D_5828e10, &cursor));
     if (!member)

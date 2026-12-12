@@ -13,7 +13,7 @@ bool Object016aa0d0::slot5() const
 {
     const Object016b85e0 *node = held28.get();
     if (!node || (node->unknown24 & 0x81) != 1 ||
-        ((node->unknown24 & 0x40) && node->childCount == 0))
+        ((node->unknown24 & 0x40) && node->children.size() == 0))
         return false;
     const Source004afdb0 *source = held30.get();
     return source && isActive(source);

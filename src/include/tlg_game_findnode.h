@@ -35,7 +35,8 @@ static inline Object016b85e0 *findChild(const Name &name,
 {
     D_5938c40->world->lockRead();
     Object016b85e0 *found = 0;
-    for (Ref00503fb0<Object016b85e0> *child = node->children, *end = child + node->childCount;
+    for (const Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+                                           *end = child + node->children.size();
          child != end; ++child) {
         Object016b85e0 *object = child->get();
         if (object && object->name210 == name) {

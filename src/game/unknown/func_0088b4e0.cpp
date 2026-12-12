@@ -50,9 +50,9 @@ inline Component00503fb0 *findComponent(Object016b85e0 *panel, const Type00503fb
 {
     FUN_01331c10(&panel->readers);
     Component00503fb0 *found = 0;
-    for (int i = 0; i < panel->componentCount; i++) {
-        if (isTypeOf(panel->components[i]->type, kind)) {
-            found = panel->components[i];
+    for (int i = 0; i < panel->components.size(); i++) {
+        if (isTypeOf(panel->components.at(i)->type, kind)) {
+            found = panel->components.at(i);
             break;
         }
     }

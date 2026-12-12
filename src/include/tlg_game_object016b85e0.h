@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "tlg_math.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -34,9 +35,10 @@
  * +0x24, the parent reference at +0x38, the arrays of children at +0x40 and
  * of components ("EntityExt") at +0x58, the vectors from +0xf0, the
  * BoundingBoxCalculator reference at +0x230); the fields named here by it
- * are the registration's. The two arrays are 0x18-byte array records
- * (Array05943280's layout: data, count, capacity, allocator), written here
- * as their data and count with the rest left open. */
+ * are the registration's. The two arrays are the locked arrays of
+ * tlg_game_array01343a80.h (0x18 bytes each): the constructor stores each
+ * one's block and count and capacity zero, the calling thread's heap index
+ * and the free lock (0xc55320). */
 class Object016b85e0 : public Object016b9108 /* derived name */
 {
   public:
@@ -62,14 +64,14 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * counter: 0x9f54b0, 0x5065f0) */
     Component00503fb0 *componentAt(int index) const /* derived name */
     {
-        return components[index];
+        return components.at(index);
     }
 
     /* the child at a signed index (`movsxd` under an unsigned counter at
      * 0x83c9c4), read without a reference of its own */
     Object016b85e0 *childAt(int index) const /* derived name */
     {
-        return children[index].get();
+        return children.at(index).get();
     }
 
     /* the reader lock taken and given back through the node: the drop
@@ -89,7 +91,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     Component00503fb0 *componentLocked(const Type00503fb0 *type) /* derived name */
     {
         Component00503fb0 *found = 0;
-        for (unsigned i = 0; i < componentCount; ++i) {
+        for (unsigned i = 0; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
                 break;
@@ -115,7 +117,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     Component00503fb0 *componentLockedInLine(const Type00503fb0 *type) /* derived name */
     {
         Component00503fb0 *found = 0;
-        for (unsigned i = 0; i < componentCount; ++i) {
+        for (unsigned i = 0; i < components.size(); ++i) {
             if (::isKindOfInLine(componentAt(i)->type, type)) {
                 found = componentAt(i);
                 break;
@@ -153,7 +155,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     {
         FUN_01331c10(&readers);
         Component00503fb0 *found = 0;
-        for (unsigned i = next; i < componentCount; ++i) {
+        for (unsigned i = next; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
                 next = i + 1;
@@ -172,7 +174,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     {
         lockRead();
         Component00503fb0 *found = 0;
-        for (unsigned i = next; i < componentCount; ++i) {
+        for (unsigned i = next; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
                 next = i + 1;
@@ -198,13 +200,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     /* +0x30: the reader count (FUN_01331c10 takes it, an atomic decrement
      * drops it); a writer holds 0x10000 (slots 5 and 6, the destructor) */
     ReadLock01331c10 readers;
-    Object016b85e0 *parent;                /* +0x38 */
-    Ref00503fb0<Object016b85e0> *children; /* +0x40 */
-    unsigned childCount;                   /* +0x48 */
-    u8 unknown4c[0xc];
-    Component00503fb0 **components; /* +0x58 */
-    unsigned componentCount;        /* +0x60 */
-    u8 unknown64[0xc];
+    Object016b85e0 *parent;                              /* +0x38 */
+    Array01343a80<Ref00503fb0<Object016b85e0>> children; /* +0x40 */
+    Array01343a80<Component00503fb0 *> components;       /* +0x58 */
 
     /* the position and the rotation set from a value that differs (the
      * three floats of the position, the four of the rotation, compared in
@@ -272,7 +270,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     u8 unknown230[0x8];
 };
 
-static_assert(offsetof(Object016b85e0, worldMin) == 0x170 &&
+static_assert(offsetof(Object016b85e0, children) == 0x40 &&
+                  offsetof(Object016b85e0, components) == 0x58 &&
+                  offsetof(Object016b85e0, worldMin) == 0x170 &&
                   offsetof(Object016b85e0, unknown21c) == 0x21c &&
                   offsetof(Object016b85e0, readers22c) == 0x22c,
               "Object016b85e0");

@@ -11,7 +11,7 @@ Object016b85e0 *FUN_00b4c4b0(const SoundGeneratorExt *self, int index, Object016
     const Name &name = self->strings.at(index);
     if (node->name210 == name)
         return node;
-    for (unsigned i = 0; i < node->childCount; i++) {
+    for (unsigned i = 0; i < node->children.size(); i++) {
         if (Object016b85e0 *found = FUN_00b4c4b0(self, index, node->childAt(i)))
             return found;
     }

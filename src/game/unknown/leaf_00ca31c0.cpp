@@ -15,8 +15,8 @@ void FUN_00ca31c0(Object016b85e0 *node,
 {
     if (Component00503fb0 *component = node->component(D_5948f08))
         found->push(component);
-    Ref00503fb0<Object016b85e0> *child = node->children;
-    for (Ref00503fb0<Object016b85e0> *end = child + node->childCount; child != end; ++child) {
+    Ref00503fb0<Object016b85e0> *child = node->children.begin();
+    for (Ref00503fb0<Object016b85e0> *end = child + node->children.size(); child != end; ++child) {
         if (child->get()->isKindOf(D_59453d0))
             FUN_00ca31c0(child->get(), found);
     }

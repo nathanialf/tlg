@@ -72,7 +72,8 @@ void FUN_00ad8820(Object00ad8820 *self) /* derived name */
     } else if (Object016b85e0 *node = self->node.get()) {
         D_5938c40->world->lockRead();
         int count = 0;
-        for (Ref00503fb0<Object016b85e0> *it = node->children, *last = it + node->childCount;
+        for (Ref00503fb0<Object016b85e0> *it = node->children.begin(),
+                                         *last = it + node->children.size();
              it != last; ++it) {
             Object016b85e0 *child = it->get();
             if (!child || !child->isKindOf(D_5820840))
@@ -110,7 +111,8 @@ void FUN_00ad8600(Object00ad8820 *self, Object016b85e0 *node) /* derived name */
     FUN_00c55dd0(node, findNamedOf<Object016b85e0>(D_57d6b8c, D_57d6660), 0);
     FUN_00c57c10(node, &self->position40);
     D_5938c40->world->lockRead();
-    for (Ref00503fb0<Object016b85e0> *it = node->children, *last = it + node->childCount;
+    for (Ref00503fb0<Object016b85e0> *it = node->children.begin(),
+                                     *last = it + node->children.size();
          it != last; ++it) {
         Object016b85e0 *child = it->get();
         if (!child || !child->isKindOf(D_5820840))

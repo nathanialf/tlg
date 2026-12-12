@@ -28,6 +28,6 @@ void FUN_00d85ad0(Object016b85e0 *node, Array05943280<Object016b9108 *> *objects
                 objects->push(object);
         }
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00d85ad0(node->childAt(i), objects, false);
 }

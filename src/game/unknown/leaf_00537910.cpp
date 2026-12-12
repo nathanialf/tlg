@@ -36,6 +36,6 @@ void FUN_00537910(Array05943280<AtomicRef0045c470<Component00537910>> *found, Ob
         if (!found->contains(reference))
             found->push(reference);
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00537910(found, node->childAt(i));
 }

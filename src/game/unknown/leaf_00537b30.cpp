@@ -16,6 +16,6 @@ void FUN_00537b30(Object016b85e0 *node, Component00503fb0 **found) /* derived na
     for (Component00503fb0 *component = node->nextComponent(D_57db358, next); component;
          component = node->nextComponent(D_57db358, next))
         *found = component;
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00537b30(node->childAt(i), found);
 }

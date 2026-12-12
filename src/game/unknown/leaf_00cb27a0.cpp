@@ -22,6 +22,6 @@ void FUN_00cb27a0(Object016b85e0 *node, Object016b8e48 *self)
         if (self->useFlags & 2)
             cluster->param.set(self->param.get());
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00cb27a0(node->childAt(i), self);
 }

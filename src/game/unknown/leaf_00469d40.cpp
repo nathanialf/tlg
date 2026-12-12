@@ -23,8 +23,8 @@ extern const Name D_57cb0d8;    /* derived name: the key of the node's record */
  * [rax+0x48]` before the loop at 0x469f20) */
 static inline Object016b85e0 *childWithRecord(const Object016b85e0 *node)
 {
-    const Ref00503fb0<Object016b85e0> *end = node->children + node->childCount;
-    for (const Ref00503fb0<Object016b85e0> *it = node->children; it != end; ++it) {
+    const Ref00503fb0<Object016b85e0> *end = node->children.begin() + node->children.size();
+    for (const Ref00503fb0<Object016b85e0> *it = node->children.begin(); it != end; ++it) {
         Object016b85e0 *child = it->get();
         if (FUN_002a45c0(child, &D_57cb0d8, 1))
             return child;
@@ -44,18 +44,18 @@ int FUN_00469d40(lua_State *state) /* derived name */
         if (component) {
             Object016b85e0 *parent = component->unknown358;
             if (parent && (parent->unknown24 & 1)) {
-                const int count = parent->childCount;
+                const int count = parent->children.size();
                 for (int i = 0; i < count; ++i) {
-                    Object016b85e0 *child = parent->children[i].get();
+                    Object016b85e0 *child = parent->children.at(i).get();
                     if (FUN_002a45c0(child, &D_57cb0d8, 1)) {
                         found = child;
                         break;
                     }
                 }
                 if (!found) {
-                    const int count = parent->childCount;
+                    const int count = parent->children.size();
                     for (int i = 0; i < count && !found; ++i)
-                        found = childWithRecord(parent->children[i].get());
+                        found = childWithRecord(parent->children.at(i).get());
                 }
             }
         }

@@ -27,8 +27,8 @@ int FUN_00e6d890(lua_State *state) /* derived name */
     Name name(Name::intern(string));
     FUN_01331c10(&node->readers);
     Object016b9108 *found = 0;
-    Component00503fb0 **end = node->components + node->componentCount;
-    for (Component00503fb0 **component = node->components; component != end; ++component) {
+    Component00503fb0 **end = node->components.begin() + node->components.size();
+    for (Component00503fb0 **component = node->components.begin(); component != end; ++component) {
         if ((*component)->Object016b9108::name == name) {
             found = *component;
             break;

@@ -22,6 +22,6 @@ void FUN_00503710(Object016b85e0 *node, Visit00503710 visit) /* derived name */
     for (Component00503fb0 *component = node->nextComponent(D_581b510, next); component;
          component = node->nextComponent(D_581b510, next))
         visit(component, 0);
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00503710(node->childAt(i), visit);
 }

@@ -15,7 +15,8 @@
 void FUN_00e6f120(Array05943280<Name> *names, Object016b85e0 *node, const Type00503fb0 *type,
                   int deep)
 {
-    for (Ref00503fb0<Object016b85e0> *it = node->children, *last = it + node->childCount;
+    for (Ref00503fb0<Object016b85e0> *it = node->children.begin(),
+                                     *last = it + node->children.size();
          it != last; ++it) {
         Ref00503fb0<Object016b85e0> child(it->get());
         if (deep)

@@ -24,6 +24,6 @@ void FUN_00d85c60(Object016b85e0 *node, Search00d85c60 *search) /* derived name 
         if (strstr(object->name.string(), search->name.string()))
             search->found = object;
     }
-    for (index = 0; unsigned(index) < node->childCount; ++index)
+    for (index = 0; unsigned(index) < node->children.size(); ++index)
         FUN_00d85c60(node->childAt(index), search);
 }

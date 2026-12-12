@@ -27,7 +27,7 @@ Object016b9108 *FUN_00a48580(Object016b85e0 *node, const Name *name) /* derived 
                 found = skeleton.model->joints.at(index);
         }
     } else {
-        for (unsigned i = 0; i < node->childCount; ++i) {
+        for (unsigned i = 0; i < node->children.size(); ++i) {
             if (node->childAt(i)->name210 == *name) {
                 found = node->childAt(i);
                 break;

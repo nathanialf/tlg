@@ -30,6 +30,6 @@ void FUN_00537730(Array05943280<AtomicRef0045c470<Object016b85e0>> *list,
         if (!list->contains(reference))
             list->push(reference);
     }
-    for (int i = 0; i < node->childCount; ++i)
+    for (int i = 0; i < node->children.size(); ++i)
         FUN_00537730(list, node->childAt(i));
 }

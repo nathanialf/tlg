@@ -35,15 +35,15 @@ Component00503fb0 *Object016aa140::linked()
             Object016b85e0 *root = node->parent->parent;
             if (root && (root->unknown24 & 1)) {
                 D_5938c40->world->lockRead();
-                const int count = root->childCount;
+                const int count = root->children.size();
                 for (int i = 0; i < count; ++i) {
                     Object016b85e0 *child = root->childAt(i);
                     if (!child)
                         continue;
                     D_5938c40->world->lockRead();
                     Object016b85e0 *named = 0;
-                    for (Ref00503fb0<Object016b85e0> *entry = child->children,
-                                                     *end = entry + child->childCount;
+                    for (Ref00503fb0<Object016b85e0> *entry = child->children.begin(),
+                                                     *end = entry + child->children.size();
                          entry != end; ++entry) {
                         Object016b85e0 *object = entry->get();
                         if (object && object->name210 == D_57d79cc) {

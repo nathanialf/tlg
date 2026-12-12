@@ -15,7 +15,7 @@ Object016b85e0 *FUN_00c57870(Object016b85e0 *node, const Type00503fb0 *type, int
 {
     D_5938c40->world->lockRead();
     Object016b85e0 *found = 0;
-    for (unsigned i = cursor ? *cursor : 0; i < node->childCount; ++i) {
+    for (unsigned i = cursor ? *cursor : 0; i < node->children.size(); ++i) {
         if (isKindOf(node->childAt(i)->type, type)) {
             if (cursor)
                 *cursor = i + 1;

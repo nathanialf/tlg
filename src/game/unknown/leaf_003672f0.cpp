@@ -56,7 +56,7 @@ int FUN_003672f0(Object003672f0 *self) /* derived name */
     if (!self->node || !self->held38)
         return 0;
     Component00503fb0 *found = 0;
-    for (unsigned i = 0; i < self->node->childCount; ++i) {
+    for (unsigned i = 0; i < self->node->children.size(); ++i) {
         Object016b85e0 *child = self->node->childAt(i);
         if (child && child->isKindOf(D_5948b00)) {
             found = child->component(D_581b040);

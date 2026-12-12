@@ -19,13 +19,13 @@ void FUN_008113a0(Object016b85e0 *node, Node00811730 *from, Node00811730 *to) /*
 {
     if (!node)
         return;
-    const unsigned childCount = node->childCount;
+    const unsigned childCount = node->children.size();
     for (unsigned i = 0; i < childCount; ++i) {
         Ref00503fb0<Object016b85e0> child(node->childAt(i));
         if (child.get()->isKindOf(D_5948b00))
             FUN_008113a0(child.get(), from, to);
     }
-    const unsigned componentCount = node->componentCount;
+    const unsigned componentCount = node->components.size();
     for (unsigned i = 0; i < componentCount; ++i) {
         Object016b9108 *component = node->componentAt(i);
         if (!component || !component->isKindOf(D_5948180))

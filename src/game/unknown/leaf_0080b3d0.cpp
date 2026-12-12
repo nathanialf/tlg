@@ -26,7 +26,7 @@ extern Name D_581af1c;
  * and the count kept */
 void FUN_0080b3d0(Node0080b3d0 *node)
 {
-    if (node->linkedCount == node->childCount)
+    if (node->linkedCount == node->children.size())
         return;
     if (!node->links240.get())
         node->links240.set(FUN_00c63220(0x40));
@@ -40,11 +40,11 @@ void FUN_0080b3d0(Node0080b3d0 *node)
                 FUN_00c63970(links, link.first, link.second, node->links240);
         }
     }
-    const unsigned count = node->childCount;
+    const unsigned count = node->children.size();
     for (unsigned i = 0; i < count; ++i) {
         Object016b85e0 *child = node->childAt(i);
         if (child && child->isKindOf(D_581abf0))
             FUN_00c633b0(D_59396d0, D_581af1c, child->name, node->links240);
     }
-    node->linkedCount = node->childCount;
+    node->linkedCount = node->children.size();
 }

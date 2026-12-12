@@ -14,8 +14,8 @@ Object016b85e0 *FUN_0048fe20(const Name &name, Object016b85e0 *node)
         return 0;
     if (node->name210 == name)
         return node;
-    for (int i = node->childCount; i > 0; --i) {
-        Object016b85e0 *child = node->children[i - 1].get();
+    for (int i = node->children.size(); i > 0; --i) {
+        Object016b85e0 *child = node->children.at(i - 1).get();
         if (child) {
             if (child->name210 == name)
                 return child;

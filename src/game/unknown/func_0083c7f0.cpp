@@ -27,7 +27,7 @@ void FUN_0083c7f0(Object016b85e0 *node,
     unsigned next = 0;
     while (Component00503fb0 *component = node->findComponent(D_58b70f8, next))
         found->set(component);
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c7f0(node->childAt(i), found);
 }
 
@@ -37,7 +37,7 @@ void FUN_0083c9f0(Object016b85e0 *node,
     unsigned next = 0;
     while (Component00503fb0 *component = node->findComponent(D_598a010, next))
         found->set(component);
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c9f0(node->childAt(i), found);
 }
 
@@ -47,6 +47,6 @@ void FUN_0083cc00(Object016b85e0 *node,
     unsigned next = 0;
     while (Component00503fb0 *component = node->findComponent(D_5946a58, next))
         found->set(component);
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083cc00(node->childAt(i), found);
 }

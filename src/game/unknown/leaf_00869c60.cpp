@@ -44,7 +44,7 @@ Object016b9108 *FUN_00869c60(Object016b85e0 *node, const Name &name, int up)
             found = skeleton.model->joints.at(index);
     } else {
         found = named ? named : node;
-        for (unsigned i = 0; i < scope->childCount; ++i) {
+        for (unsigned i = 0; i < scope->children.size(); ++i) {
             if (scope->childAt(i)->name210 == name) {
                 found = scope->childAt(i);
                 break;

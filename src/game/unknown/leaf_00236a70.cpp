@@ -27,7 +27,7 @@ struct Owner00236a70 { /* derived name */
 // the copy instead).
 void FUN_00236a70(Owner00236a70 *owner) /* derived name */
 {
-    if (owner->node->childCount == 0)
+    if (owner->node->children.size() == 0)
         return;
     int cursor = 0;
     for (Object016b85e0 *child = FUN_00c57870(owner->node, D_5820840, &cursor); child;

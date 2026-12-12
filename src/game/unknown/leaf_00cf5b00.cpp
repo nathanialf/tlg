@@ -29,7 +29,7 @@ static Object016b9108 *nextOfType(Object016b85e0 *node, const Type00503fb0 *type
                                   unsigned &next) /* derived name */
 {
     Object016b9108 *found = 0;
-    for (unsigned i = next; i < node->componentCount; ++i) {
+    for (unsigned i = next; i < node->components.size(); ++i) {
         if (::isKindOf(node->componentAt(i)->type, type)) {
             found = node->componentAt(i);
             next = i + 1;
@@ -56,6 +56,6 @@ void FUN_00cf5b00(Object016b85e0 *node, const Setting00cf5b00 *setting) /* deriv
         if (component->unknown40 == 0)
             component->unknown40 = 1;
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00cf5b00(node->childAt(i), setting);
 }

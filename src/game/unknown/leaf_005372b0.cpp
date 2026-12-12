@@ -25,6 +25,6 @@ void FUN_005372b0(Object016b85e0 *node, AtomicRef0045c470<Object016b9108> *found
         if (strstr(component->node->name.string(), "skinShape"))
             found->set(component);
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_005372b0(node->childAt(i), found);
 }

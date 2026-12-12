@@ -42,13 +42,13 @@ Object016ab0c8::Object016ab0c8(const Name &name) : Object016aeab0(name)
 Object016ab0c8::~Object016ab0c8()
 {
     if (Marked00822740 *object = held238.get())
-        for (int i = object->childCount - 1; i >= 0; --i) {
+        for (int i = object->children.size() - 1; i >= 0; --i) {
             Object016b85e0 *child = object->childAt(i);
             if (child && child->isKindOf(D_57cada0))
                 FUN_00c57220(child);
         }
     if (Marked00822740 *object = held240.get())
-        for (int i = object->childCount - 1; i >= 0; --i) {
+        for (int i = object->children.size() - 1; i >= 0; --i) {
             Object016b85e0 *child = object->childAt(i);
             if (child && child->isKindOf(D_57cada0))
                 FUN_00c57220(child);

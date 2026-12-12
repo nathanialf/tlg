@@ -17,6 +17,6 @@ void FUN_0139b3d0(Object016b85e0 *node,
         Ref00503fb0<Counted00b44410> reference(static_cast<Counted00b44410 *>(object));
         FUN_00b44410(found, reference);
     }
-    for (unsigned i = 0; i < node->childCount; ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0139b3d0(node->childAt(i), found);
 }

@@ -18,10 +18,10 @@ template <const Type00503fb0 *const *TYPE> Object016b85e0 *findChildOfType(Objec
 {
     D_5938c40->world->lockRead();
     Object016b85e0 *found = 0;
-    for (unsigned i = 0; i < node->childCount; ++i) {
+    for (unsigned i = 0; i < node->children.size(); ++i) {
         Object016b85e0 *child = node->childAt(i);
         if (child->isKindOf(D_5948b00)) {
-            for (unsigned j = 0; j < child->childCount; ++j) {
+            for (unsigned j = 0; j < child->children.size(); ++j) {
                 Object016b85e0 *grandchild = child->childAt(j);
                 if (grandchild->isKindOf(*TYPE)) {
                     found = grandchild;

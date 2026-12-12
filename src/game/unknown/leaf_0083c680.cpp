@@ -23,6 +23,6 @@ void FUN_0083c680(Object016b85e0 *node, AtomicRef0045c470<Object016b9108> *found
     while (Record0083c680 *record =
                static_cast<Record0083c680 *>(FUN_00c57870(node, D_59473c8, &i)))
         found->set(record);
-    for (i = 0; unsigned(i) < node->childCount; i++)
+    for (i = 0; unsigned(i) < node->children.size(); i++)
         FUN_0083c680(node->childAt(i), found);
 }

@@ -55,7 +55,7 @@ Transforms00beee10 *FUN_00be8770(AnimationExt *self) /* derived name */
             if (Model0148a5e0 *skeleton = FUN_00ca2f80(model))
                 transforms = skeleton->transforms;
         } else if (root) {
-            transforms = FUN_00beee10(self->heap, root->childCount, 0);
+            transforms = FUN_00beee10(self->heap, root->children.size(), 0);
             for (unsigned i = 0; i < transforms->count; i++) {
                 Object016b85e0 *child = root->childAt(i);
                 Entry00c14000 &entry = transforms->entries[i];

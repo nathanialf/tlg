@@ -28,7 +28,7 @@ int Object016aeb28::FUN_008293f0(const char *name)
     if (loaded) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         FUN_00c55dd0(node, D_5938c40->world108, 0);
-        for (unsigned i = 0; i < node->childCount; ++i) {
+        for (unsigned i = 0; i < node->children.size(); ++i) {
             found = node->childAt(i);
             if (::isKindOf(found->type, D_581b938)) {
                 heldb8.set(found);

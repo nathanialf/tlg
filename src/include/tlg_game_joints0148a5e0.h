@@ -31,7 +31,7 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
      * childAt (`movsxd` under an unsigned counter at 0x48df55) */
     const Ref00503fb0<Object016b85e0> &child(int index) const /* derived name */
     {
-        return children[index];
+        return children.at(index);
     }
 
     /* +0x120 */

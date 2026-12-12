@@ -212,7 +212,7 @@ void Object016b0d90::slot26()
 int Object016b0d90::slot27()
 {
     if (unknown238 != 10004) {
-        const unsigned count = componentCount;
+        const unsigned count = components.size();
         int index = 0;
         for (unsigned i = 0; i < count; ++i) {
             Object016b9108 *component = componentAt(index);
