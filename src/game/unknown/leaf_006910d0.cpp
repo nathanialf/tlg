@@ -22,8 +22,6 @@ static inline PointingCameraParam *makeParam() /* derived name */
 extern const char D_158d664[]; /* "PointingCamera(%s)::Term\n" */
 extern const char D_158d67e[]; /* "PointingCamera(%s)::Init\n" */
 
-void FUN_00afded0(PointingCamera *self, int unknown, int kind); /* derived name */
-
 /* slot 5 (its pointer at 0x16ac570): an object of the type at 0x5813f48 is
  * made under the empty name (FUN_00cbc5a0, mode 0) and the reference at +0x60
  * set to it, FUN_00afded0 called with 4 and 2, the int at +0x4 of the record
@@ -31,7 +29,7 @@ void FUN_00afded0(PointingCamera *self, int unknown, int kind); /* derived name 
 void PointingCamera::Init()
 {
     held60.set(makeParam());
-    FUN_00afded0(this, 4, 2);
+    initEntries(4, 2);
     unknown50->unknown4 = 0x400;
     FUN_00c831d0(this, D_158d67e, D_17ac870[name.index].string0);
 }

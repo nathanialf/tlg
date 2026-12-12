@@ -34,11 +34,9 @@ class FollowCamera : public Object016c7d08
 extern const char D_15898a8[]; /* "FollowCamera(%s)::Term\n" */
 extern const char D_1589864[]; /* "FollowCamera(%s)::Init\n" */
 
-void FUN_00afded0(FollowCamera *self, int unknown, int kind); /* derived name */
-
 void FUN_0061c420(FollowCamera *self) /* derived name */
 {
-    FUN_00afded0(self, 1, 2);
+    self->initEntries(1, 2);
     self->unknownA0 = 3.0f;
     self->unknownA4 = 0.5f;
     self->unknownA8 = 180.0f;

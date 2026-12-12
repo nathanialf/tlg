@@ -28,7 +28,8 @@ int FUN_00588fa0(void *vm, const CallArguments583950 *arguments); /* derived nam
  * queued for FUN_00588fa0 one level deeper. The state then follows the
  * first child's: 0 and 2 take the second's, 1 and 3 their own; left at
  * +0xd8. Returns 0. Handler unknown. */
-// NONMATCHING: 161/443 single-unit, 1649 bytes against 1712 (round 1786C, 3 compiles). The
+// NONMATCHING: 158/443 single-unit, 1706 bytes against 1712 (round 1793E, the machine's slots typed;
+// 161/443, 1649 bytes in round 1786C, 3 compiles). The
 // shape is the base's (the switch's tail shared with a state past 2: 0x588f85); left: (1) the
 // register allocation: the base keeps the depth in r8d and parks self at -0x38 around each
 // handler call, the build spills the depth at -0x34; (2) setMode(previous) at 0x588d5c: the base

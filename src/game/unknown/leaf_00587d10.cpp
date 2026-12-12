@@ -5,27 +5,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_bhvnode.h"
-
-/* derived names: the clip a query reads (its +0x24 picks the clip's entry in
- * FUN_00587130's table at +0x100), its last frame at +0x94 */
-struct Clip00587d10 { /* derived name */
-    u8 unknown0[0x94];
-    unsigned lastFrame; /* +0x94 */
-};
-
-/* derived names: the query FUN_00587130 hands on: two times (+0x0, +0x8),
- * the clip at +0x10, the track of its markers at +0x20, the flags at +0x28
- * (bit 3: nothing is collected) */
-struct Query00587d10 { /* derived name */
-    float from;        /* +0x0 */
-    u8 unknown4[4];
-    float to; /* +0x8 */
-    u8 unknownc[4];
-    Clip00587d10 *clip; /* +0x10 */
-    void *unknown18;
-    AnimationClip *track; /* +0x20 */
-    u32 flags;            /* +0x28 */
-};
+#include "tlg_game_play00587130.h"
 
 /* derived name: the frame of a time, at 30 frames a second */
 static inline unsigned frameOf(float time)
@@ -65,21 +45,21 @@ extern Name D_5949974;
 // to/stop in ecx/eax swapped, the wrapped case's or (A) zero-extended alone where the base joins it
 // with the forward case's and (one movzx), &references in r15 for the copy's raise here against
 // the release in the base, and the stack guard reloaded on each exit in the base
-void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, Query00587d10 *query,
+void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, const Play00587130 *query,
                   int mode, int current) /* derived name */
 {
-    if (!query || !query->clip || (query->flags & 8))
+    if (!query || !query->key || (query->flags & 8))
         return;
-    Clip00587d10 *clip = query->clip;
-    AnimationClip *track = query->track;
+    const Key00be3040 *key = query->key;
+    AnimationClip *track = query->clip;
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
     const float step = D_5938c40->unknown19c;
     unsigned from[2], to[2];
     from[0] = frameOf(query->from);
-    to[0] = frameOf(query->to);
+    to[0] = frameOf(query->time);
     from[1] = frameOf(query->from + step);
-    to[1] = frameOf(query->to + step);
+    to[1] = frameOf(query->time + step);
     const bool hidden = mode == 1 && current == 0;
     const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
     for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
@@ -93,7 +73,7 @@ void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, Query0058
         if (tag == 0x5f6d73 || tag == 0x5f6d74)
             continue;
         const unsigned side = (marker->flags >> 2) & 1;
-        const unsigned last = clip->lastFrame;
+        const unsigned last = key->frames;
         const unsigned final = to[side];
         const unsigned first = from[side];
         const unsigned start = marker->startFrame;

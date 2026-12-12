@@ -13,8 +13,6 @@ Float4A FUN_0134ab60(const Float4A &value); /* derived name; not traced */
 extern const char D_158983a[]; /* "FixCamera(%s)::Term\n" */
 extern const char D_158984f[]; /* "FixCamera(%s)::Init\n" */
 
-void FUN_00afded0(FixCamera *self, int unknown, int kind); /* derived name */
-
 FixCamera::~FixCamera()
 {
     FUN_00c831d0(this, D_158983a, D_17ac870[name.index].string0);
@@ -26,7 +24,7 @@ FixCamera::~FixCamera()
  * FUN_0061ab50. */
 void FUN_0061ae60(FixCamera *self) /* derived name */
 {
-    FUN_00afded0(self, 26, 2);
+    self->initEntries(26, 2);
     FUN_00c831d0(self, D_158984f, D_17ac870[self->name.index].string0);
 }
 

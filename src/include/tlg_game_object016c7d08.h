@@ -5,19 +5,23 @@
 #define TLG_GAME_OBJECT016C7D08_H
 
 #include "tlg_game_array.h"
-#include "tlg_game_entry00c8b0d0.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_part0134af20.h"
 
-/* derived names: the record the pointer at +0x50 of a camera names; only
- * the int at +0x4 is traced (0x400 from PointingCamera's Init). Its block
- * comes from operator new[] (no destructor: FUN_00afd570's delete[]). */
+/* derived names: the records the pointer at +0x50 of a camera names, 12
+ * bytes each (FUN_00afded0's operator new[] of the count times 12): the int
+ * at +0x4 set to the value FUN_00afded0 is given (0x400 from
+ * PointingCamera's Init for the first), the ints at +0x0 and +0x8 cleared.
+ * The block comes from operator new[] (no destructor: FUN_00afd570's
+ * delete[]). */
 struct Settings006910d0 /* derived name */
 {
-    u8 unknown0[0x4];
+    int unknown0; /* +0x0 */
     int unknown4; /* +0x4 */
+    int unknown8; /* +0x8 */
 };
 
 class Object016b85e0;
@@ -109,6 +113,12 @@ class Object016c7d08 : public Object016b9108 /* derived name */
      * where the record is still there */
     virtual ~Object016c7d08();
 
+    /* 0xafded0: where the count is positive, that many members (each
+     * constructed, then reset) and as many records, each record's int at
+     * +0x4 set to the value; the count kept at +0x58. The Init of FixCamera,
+     * FollowCamera and PointingCamera calls it first. */
+    void initEntries(int count, int value); /* derived name */
+
     /* the record, read with acquire order: it was put at +0x28 after the
      * exchange that published the camera to other threads (the
      * constructor). Two reads are never one: FUN_00638080 and FUN_0063a7c0
@@ -132,12 +142,13 @@ class Object016c7d08 : public Object016b9108 /* derived name */
     int unknown34;              /* +0x34: 2 from the constructor; not traced */
     void *unknown38;            /* +0x38: null from the constructor; not traced */
     u8 unknown40[0x8];
-    /* +0x48: 0xb0-byte entries from operator new[], each entry's reference
-     * at +0x98 dropped when the block is deleted */
-    Entry00c8b0d0 *entries48;
+    /* +0x48: 0xb0-byte members from operator new[] (FUN_00afded0 calls
+     * Member013455b0's constructor on each), each member's reference at
+     * +0x98 dropped when the block is deleted */
+    Member013455b0 *entries48;
     Settings006910d0 *unknown50; /* +0x50 */
-    int unknown58;               /* +0x58: -1 from the constructor; not traced */
-    int unknown5c;               /* +0x5c: 1 from the constructor; not traced */
+    int unknown58; /* +0x58: -1 from the constructor; the count of the arrays (FUN_00afded0) */
+    int unknown5c; /* +0x5c: 1 from the constructor; not traced */
 };
 
 #endif

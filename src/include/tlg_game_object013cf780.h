@@ -34,7 +34,8 @@ class Object013cf780 /* derived name */
         unknown20 = 0;
     }
 
-  protected:
+    /* public: FUN_013f5450 fills a local list's fields before it copies
+     * the list into its owner's array */
     Member013455b0 *items; /* +0x0 */ /* derived name */
     int count; /* +0x8 */             /* derived name */
     int capacity; /* +0xc */          /* derived name */

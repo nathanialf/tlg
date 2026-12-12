@@ -5,6 +5,7 @@
 #define TLG_GAME_MACHINE005888F0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_entry00588100.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_types.h"
@@ -19,6 +20,16 @@ struct Slot005888f0 { /* derived name: 0x18 bytes, not traced */
     u8 unknown0[0x18];
 };
 
+/* derived names: an element of the arrays of scopes at +0x2a0 and +0x2b8
+ * (16 bytes: `shl rcx, 4` at 0x586fc2): 8 bytes not traced, then the
+ * entries the last scope of each collects (FUN_00586470, 0x586fc6) and
+ * hands to the scope before it when it is dropped (FUN_005897a0, 0x58b45f
+ * to 0x58b46f) */
+struct Scope005888f0 { /* derived name */
+    u8 unknown0[8];
+    Array05943280<Entry00588100> *entries; /* +0x8 */
+};
+
 /* derived names: an entry of the stack at +0x288 (16 bytes: the array's
  * step is capped at 0x40000, FUN_005888f0's 0x588c24) */
 struct Entry005888f0 {
@@ -26,17 +37,13 @@ struct Entry005888f0 {
     void *pointer; /* +0x8 */
 };
 
-/* derived names: a mode and the slot it was given */
-struct ModeSlot005888f0 {
-    int mode;           /* +0x0 */
-    Slot005888f0 *slot; /* +0x8 */
-};
-
-/* derived names: an entry of the array at +0x390: eight bytes not traced
- * and a counted reference. 16 bytes. */
-struct Entry585cb0 { /* derived name */
-    u8 unknown0[8];
-    Ref00503fb0<Object016b9108> reference; /* +0x8 */
+/* derived names: a mode and the slot of one group it was given; the
+ * groups hold different elements (FUN_005897a0 grows the first's with
+ * 16-byte elements, 0x589b38, and adds to the second's through
+ * FUN_0058b620, 0x58ac7d; FUN_00586470 appends entries to the third's) */
+template <class T> struct ModeSlot005888f0 {
+    int mode; /* +0x0 */
+    T *slot;  /* +0x8 */
 };
 
 struct Events0057ff30; /* derived name: the list at +0x380 (leaf_0057ff30.cpp) */
@@ -57,8 +64,8 @@ struct Machine005888f0 { /* derived name */
             return;
         Slot005888f0 *first = 0;
         Slot005888f0 *second = 0;
-        Slot005888f0 *third = 0;
-        Slot005888f0 *last = 0;
+        Array05943280<Entry00588100> *third = 0;
+        Array05943280<Scope005888f0> *last = 0;
         switch (mode) {
         case 1:
             first = &slot270;
@@ -83,41 +90,51 @@ struct Machine005888f0 { /* derived name */
             break;
         }
         const bool dropped = flags & 1;
-        modes[0].mode = mode;
-        modes[0].slot = dropped ? 0 : first;
-        modes[1].mode = mode;
-        modes[1].slot = dropped ? 0 : second;
-        modes[2].mode = mode;
-        modes[2].slot = dropped && mode != 1 ? 0 : third;
+        firstMode.mode = mode;
+        firstMode.slot = dropped ? 0 : first;
+        secondMode.mode = mode;
+        secondMode.slot = dropped ? 0 : second;
+        thirdMode.mode = mode;
+        thirdMode.slot = dropped && mode != 1 ? 0 : third;
         current = last;
         this->mode = mode;
     }
 
     unsigned flags; /* +0x0: bit 0 tested by setMode */
     u8 unknown4[0xbc];
-    Slot005888f0 slotsC0[4]; /* +0xc0: modes 1, 2, 6 and 7 */
+    Array05943280<Entry00588100> slotsC0[4]; /* +0xc0: modes 1, 2, 6 and 7 */
     u8 unknown120[0x18];
     Slot005888f0 slots138[4]; /* +0x138: modes 1, 2, 6 and 7 */
     u8 unknown198[0x30];
-    u8 unknown1c8[0xa8];                /* +0x1c8: the pointer FUN_005888f0 pushes with kind 6 */
-    Slot005888f0 slot270;               /* +0x270: mode 1's */
-    Array05943280<Entry005888f0> stack; /* +0x288 */
-    u8 unknown2a0[0x18];
-    Slot005888f0 slots2b8[4];  /* +0x2b8: modes 1, 2, 6 and 7 */
-    Slot005888f0 *current;     /* +0x318 */
-    int mode;                  /* +0x320 */
-    ModeSlot005888f0 modes[3]; /* +0x328 */
-    u8 unknown358[0x28];
+    u8 unknown1c8[0xa8];                 /* +0x1c8: the pointer FUN_005888f0 pushes with kind 6 */
+    Slot005888f0 slot270;                /* +0x270: mode 1's */
+    Array05943280<Entry005888f0> stack;  /* +0x288 */
+    Array05943280<Scope005888f0> scopes; /* +0x2a0 */
+    Array05943280<Scope005888f0> slots2b8[4];                 /* +0x2b8: modes 1, 2, 6 and 7 */
+    Array05943280<Scope005888f0> *current;                    /* +0x318 */
+    int mode;                                                 /* +0x320 */
+    ModeSlot005888f0<Slot005888f0> firstMode;                 /* +0x328 */
+    ModeSlot005888f0<Slot005888f0> secondMode;                /* +0x338 */
+    ModeSlot005888f0<Array05943280<Entry00588100>> thirdMode; /* +0x348 */
+    u8 unknown358[0x8];
+    Array05943280<Entry00588100>
+        *entries360; /* +0x360: FUN_00586470 appends to it while bit 0 of +0x0 is clear */
+    u8 unknown368[0x18];
     Events0057ff30 *events; /* +0x380 */
     u8 unknown388[0x8];
-    Array05943280<Entry585cb0> entries; /* +0x390 */
+    Array05943280<Entry00588100>
+        entries; /* +0x390: appended to by FUN_00586470 (0x586d6c) in mode 1 */
     u8 unknown3a8[0xd8];
     Array05943280<Name> names; /* +0x480 */
 };
 
 static_assert(__builtin_offsetof(Machine005888f0, stack) == 0x288, "Machine005888f0: +0x288");
 static_assert(__builtin_offsetof(Machine005888f0, mode) == 0x320, "Machine005888f0: +0x320");
-static_assert(__builtin_offsetof(Machine005888f0, modes) == 0x328, "Machine005888f0: +0x328");
+static_assert(__builtin_offsetof(Machine005888f0, scopes) == 0x2a0, "Machine005888f0: +0x2a0");
+static_assert(__builtin_offsetof(Machine005888f0, current) == 0x318, "Machine005888f0: +0x318");
+static_assert(__builtin_offsetof(Machine005888f0, firstMode) == 0x328, "Machine005888f0: +0x328");
+static_assert(__builtin_offsetof(Machine005888f0, thirdMode) == 0x348, "Machine005888f0: +0x348");
+static_assert(__builtin_offsetof(Machine005888f0, entries360) == 0x360, "Machine005888f0: +0x360");
 static_assert(__builtin_offsetof(Machine005888f0, events) == 0x380, "Machine005888f0: +0x380");
 static_assert(__builtin_offsetof(Machine005888f0, entries) == 0x390, "Machine005888f0: +0x390");
 static_assert(__builtin_offsetof(Machine005888f0, names) == 0x480, "Machine005888f0: +0x480");
