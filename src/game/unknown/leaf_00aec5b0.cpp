@@ -21,7 +21,7 @@ struct Object00aec5b0 { /* derived name */
 
 void FUN_00aec5d0(Object00aec5b0 *self); /* derived name */
 
-void FUN_00aec5b0(Object00aec5b0 *self) /* derived name */
+NOINLINE void FUN_00aec5b0(Object00aec5b0 *self) /* derived name */
 {
     if (self->unknown1b0->unknown408->unknown30) {
         FUN_00aec5d0(self);

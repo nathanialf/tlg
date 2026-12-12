@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_game_object014068b0.h"
 
 /* derived names: the constructor of the class whose vtable is at 0x16d7c58
@@ -10,7 +11,7 @@
  * not a tail call). The vtable's first two slots are not destructors.
  * The fields' meaning is not traced. */
 
-Object0148c2f0::Object0148c2f0() : Object0148c070(6)
+NOINLINE Object0148c2f0::Object0148c2f0() : Object0148c070(6)
 {
     unknown64 = 0;
     for (int i = 0; i < 300; ++i) {

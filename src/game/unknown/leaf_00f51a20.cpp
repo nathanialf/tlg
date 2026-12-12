@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: v with its component along the unit normal (nx, ny, nz)
@@ -8,7 +9,8 @@
  * 0x11001f0, 0x113e920, 0x114d260, 0x11667b0, 0x11752b0, 0x1190b40, 0x11b0b50,
  * 0x11c9bd0, 0x11e50f0, 0x1213100, 0x124b6f0, 0x126ece0, 0x128ea60,
  * 0x12eb890), each called from its own neighbourhood: one helper per file. */
-void FUN_00f51a20(Float4 &out, const Float4 &v, float nx, float ny, float nz) /* derived name */
+NOINLINE void FUN_00f51a20(Float4 &out, const Float4 &v, float nx, float ny,
+                           float nz) /* derived name */
 {
     Float4 r(v);
     const float d = v.x * nx + v.y * ny + v.z * nz;

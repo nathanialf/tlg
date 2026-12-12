@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_quaternion.h"
@@ -52,7 +53,7 @@ void FUN_01343600(Quaternion *out, const Matrix44 *matrix) /* derived name */
  * quaternion of the rotation in a 4x4 float matrix (the trace from +0x0, +0x14
  * and +0x28) as a 16-byte store at its first argument. Called directly from 41
  * sites; no value returned. */
-void FUN_013435f0(Quaternion *out, const Matrix44 *matrix) /* derived name */
+NOINLINE void FUN_013435f0(Quaternion *out, const Matrix44 *matrix) /* derived name */
 {
     FUN_01343600(out, matrix);
 }

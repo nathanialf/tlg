@@ -7,8 +7,6 @@
  * its rotation's axes, as the tracks' slot 1 (FUN_013e84b0) takes them, then
  * the second joint's pose, and the state cleared. The skeleton is named before
  * each joint is read (cookbook 9952). */
-// NONMATCHING: equal single-unit, 5/90 in the module (land1035 gate): the body holds FUN_013e84b0's, where the
-// whole-module link inlines FUN_01353470 and FUN_013533f0 (class K).
 void Object016d5e60::slot1()
 {
     FadeSkeleton013ce2d0 &skeleton = model->skeleton;

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_bhvnode.h"
@@ -100,7 +101,7 @@ Name D_57d8cc4(D_1570079);
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 80 under the link's threshold of 262 with its bonuses, and with it outside the
  * module every row holds) */
-void FUN_01353470(Float4 *axis, const Float4A &rotation) /* derived name */
+NOINLINE void FUN_01353470(Float4 *axis, const Float4A &rotation) /* derived name */
 {
     const float x = rotation.x, y = rotation.y, w = rotation.w, z = rotation.z;
     const float xy = x * y, wy = w * y, yy = y * y;
@@ -114,7 +115,7 @@ void FUN_01353470(Float4 *axis, const Float4A &rotation) /* derived name */
  * the link inlines it into 6 rowed callers where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 80 under
  * the link's threshold of 262 with its bonuses, and with it outside the module every row holds) */
-void FUN_013533f0(Float4 *axis, const Float4A &rotation) /* derived name */
+NOINLINE void FUN_013533f0(Float4 *axis, const Float4A &rotation) /* derived name */
 {
     const float x = rotation.x, y = rotation.y, w = rotation.w, z = rotation.z;
     const float xy = x * y, wx = w * x, xx = x * x;

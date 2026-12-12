@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -6,7 +7,7 @@
  * degrees: twice the arc cosine of w, clamped to [-1, 1]; the axis is the
  * vector part over sqrt(1 - w * w), or the quaternion itself when that is
  * 1e-5 or less. Nineteen callers (FUN_003128f0 to the 0x1200000s). */
-float FUN_0134bb20(const Float4A &rotation, Float4A &axis) /* derived name */
+NOINLINE float FUN_0134bb20(const Float4A &rotation, Float4A &axis) /* derived name */
 {
     const float w = rotation.w;
     const float half = acosf(w < -1.0f ? -1.0f : (w < 1.0f ? w : 1.0f));

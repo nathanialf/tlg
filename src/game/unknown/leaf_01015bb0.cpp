@@ -12,7 +12,7 @@ float FUN_01016220(float, float, float); /* derived name */
 int FUN_01015bd0(Vector01015bd0 *vector, float (*function)(float, float, float), float,
                  float); /* derived name */
 
-int FUN_01015bb0(Vector01015bd0 *vector, float a) /* derived name */
+NOINLINE int FUN_01015bb0(Vector01015bd0 *vector, float a) /* derived name */
 {
     return FUN_01015bd0(vector, FUN_01016220, a, 0.0f);
 }

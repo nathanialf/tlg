@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include <xmmintrin.h>
@@ -18,7 +19,8 @@ static const float EPSILON = 1e-5f; /* derived name */
  * not its address range, its callers' count, its cost or its unit: a single block, cost 185
  * under the link's threshold of 306 with its bonuses, and with it outside the module every row
  * holds) */
-void FUN_00206a90(Float4A *rotation, float x, float y, float z, float degrees) /* derived name */
+NOINLINE void FUN_00206a90(Float4A *rotation, float x, float y, float z,
+                           float degrees) /* derived name */
 {
     float lengthSquared = x * x + y * y + z * z;
     float scale = 0.0f;

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 void FUN_00315a10(Float4A *out, const Float4A &rotation, float x, float y,
@@ -15,7 +16,7 @@ void FUN_00315a10(Float4A *out, const Float4A &rotation, float x, float y,
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 85 under the link's threshold of 262 with its bonuses, and with it outside the
  * module every row holds) */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point) /* derived name */
+NOINLINE Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point) /* derived name */
 {
     Float4A turned;
     FUN_00315a10(&turned, Float4A(-rotation->x, -rotation->y, -rotation->z, rotation->w), point->x,

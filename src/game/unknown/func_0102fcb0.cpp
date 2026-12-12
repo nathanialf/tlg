@@ -5,6 +5,8 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
+#include <algorithm>
+
 /* derived names: FUN_0102fcb0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then 2 names from strings, in this order,
@@ -26,7 +28,9 @@ Name D_5ad01b4(D_15cb5e6, false);
 // NONMATCHING: 2/102 single-unit (397 bytes, base 442): the same selects and stores, but the base
 // turns lane 0's pick into a value select (Z's lane loaded from the global, the copy's forwarded) and
 // keeps pointers for lanes 1 to 3, where this keeps pointers on all four (and pushes rbx); 3 compiles.
-void FUN_013f3b50(Float4 &out, const Vec4 &direction) /* derived name */
+/* kept out of line (NOINLINE): the base calls it at its only site (0x13f3a3a in FUN_013f3850) and
+ * holds no inlined copy of its body in any function (twin24.py: no host at 0.50 or more) */
+NOINLINE void FUN_013f3b50(Float4 &out, const Vec4 &direction) /* derived name */
 {
     const float x = lane(direction, 0);
     const float y = lane(direction, 1);
@@ -57,6 +61,57 @@ void FUN_013f3b50(Float4 &out, const Vec4 &direction) /* derived name */
     out = Float4(a0[0] * s, a1[1] * s, a2[2] * s, a3[3] * s);
 }
 
+/* derived names: a rotation's vector part given the length its w calls
+ * for, over this file's constants: the roots of VECTOR_ONE's lanes less
+ * w squared (not under zero) as the length; where x, y and z have a squared
+ * length above 1e-10 they are made unit length and scaled by it, w kept;
+ * else FUN_013f3b50's signed axis of the largest lane scaled by it, w kept
+ * (VECTOR_MASK_W's pick, read through the address chosen); then VECTOR_W's
+ * lane wherever w reaches VECTOR_ONE's. Its only base caller is
+ * FUN_013f3670 (0x13f382a). */
+// NONMATCHING: 32/166, 763 bytes for 760 (round 1826F, 4 compiles). The base's blocks, the four
+// roots (`vmaxss` with 0, the estimate and the zero test), the squared length's chain (y2 + x2, then
+// + z2, 0x13f395d), the unit's products (the inverse by the root, then by x read again after the
+// root's call, 0x13f39a5) and the last picks (`cmovae` of the two vectors' addresses, lane 0's
+// value select, 0x13f3adc on) are here. Left: (1) the roots: the base interleaves the three lanes
+// and loads VECTOR_ONE's x, z, y first (0x13f3886), here each lane in turn; (2) the pick by
+// VECTOR_MASK_W: the base copies the four lanes as integers into the picked vector (0x13f3ac5, the
+// select over Float4A of tlg_game_vector.h), here the select over Vec4 builds them with `vinsertps`
+// and stores once; the last picks need the picked vector and VECTOR_W of one type, which the
+// Float4A select does not give; (3) w kept in a spill (-0x54) from the first load, the registers.
+void FUN_013f3850(Vec4 &out, const Vec4 &rotation) /* derived name */
+{
+    const float w = lane(rotation, 3);
+    const float ww = w * w;
+    const Float4A length(sqrtf(std::max(0.0f, lane(VECTOR_ONE.v, 0) - ww)),
+                         sqrtf(std::max(0.0f, lane(VECTOR_ONE.v, 1) - ww)),
+                         sqrtf(std::max(0.0f, lane(VECTOR_ONE.v, 2) - ww)),
+                         sqrtf(std::max(0.0f, lane(VECTOR_ONE.v, 3) - ww)));
+    const float x = lane(rotation, 0);
+    const float y = lane(rotation, 1);
+    const float z = lane(rotation, 2);
+    const float squared = x * x + y * y + z * z;
+    Vec4 scaled;
+    if (fabsf(squared) > VECTOR_EPSILON_SQ_VALUE) {
+        const float inverse = 1.0f / sqrtf(std::max(0.0f, squared));
+        lane(scaled, 0) = length.x * (lane(rotation, 0) * inverse);
+        lane(scaled, 1) = length.y * (lane(rotation, 1) * inverse);
+        lane(scaled, 2) = length.z * (lane(rotation, 2) * inverse);
+        lane(scaled, 3) = w;
+    } else {
+        Float4 axis;
+        FUN_013f3b50(axis, rotation);
+        const Vector4 product(length.x * axis.x, length.y * axis.y, length.z * axis.z,
+                              length.w * axis.w);
+        scaled = select(product.v, rotation, VECTOR_MASK_W);
+    }
+    float result[4];
+    for (int i = 0; i < 4; ++i)
+        result[i] = lane(w >= lane(VECTOR_ONE.v, i) ? VECTOR_W.v : scaled, i);
+    for (int i = 0; i < 4; ++i)
+        lane(out, i) = result[i];
+}
+
 /* derived name: the axis of a direction's smallest lane, x, y or z: the
  * magnitudes of x and y compared, the smaller one's lane and its axis kept
  * (this file's VECTOR_X or VECTOR_Y), then against z's magnitude lane by
@@ -82,7 +137,11 @@ void FUN_013f3b50(Float4 &out, const Vec4 &direction) /* derived name */
 // address stays; with address expressions the branch form is canonicalised to `<` and the pick's
 // default flips). Inline cost into FUN_0102ff00 at stage 1: 210 against 337 (inlined; the base
 // calls it at 0x103014b).
-void FUN_013f3530(Float4 &out, const Float4 &direction) /* derived name */
+/* kept out of line (NOINLINE): the base calls it at all 8 sites (0x103014b, 0x10c3b1b, 0x113ebbb,
+ * 0x1165f8b, 0x11b1a7b, 0x11e0ed9, 0x128083b, 0x12cf98b) and holds no inlined copy of its body in any
+ * function (twin24.py: no host at 0.50 or more); this build inlined it into FUN_0102ff00 (cost 210
+ * against 337) */
+NOINLINE void FUN_013f3530(Float4 &out, const Float4 &direction) /* derived name */
 {
     const float x = direction.x;
     const float y = direction.y;
@@ -116,22 +175,21 @@ void FUN_013f3530(Float4 &out, const Float4 &direction) /* derived name */
  * same text is in six other files (FUN_010c38d0, FUN_0113e970,
  * FUN_01165d40, FUN_011b1830, FUN_012805f0, FUN_012cf740), each over its own
  * constants, all calling the one FUN_013f3530 of this file. */
-// NONMATCHING: rounds 1800F and 1802F, 11 compiles (measured on FUN_012805f0, where FUN_013f3530 is
-// only declared: 14/296, 1431 bytes for 1472): the blocks, calls, splats and stores are the base's.
-// The squares are summed in the order that gives the base's loads and association (MachineCombiner
-// leaves the last load's square outermost): the first direction's loads x, y, z with (x2 + y2) + z2
-// (0x1280615 to 0x1280635), the second's z, x, y with (x2 + z2) + y2 (0x1280647 to 0x128066a). The
-// perpendicular is declared before the `if` that may fill it: the base gives it and the turn two
-// slots (-0x40 at 0x1030144, -0x50 for the turn), both alive at once there. Left: (1) this file
-// inlines FUN_013f3530 (inline cost 210 against 337), the base calls it, and so does the module,
-// so the callee's true form must cost more; (2) after its call the base keeps the direction's lanes
-// in spills (it knew FUN_013f3530 leaves its argument alone), a single unit reloads them from the
-// local; (3) the registers from the first loads on (xmm5, xmm9, xmm14 in the base) and the base's
-// early spill of the second direction's z (-0x60, 0x1280661).
+// NONMATCHING: rounds 1800F, 1802F and 1826F, 13 compiles: with FUN_013f3530 kept out of line (as
+// the base, 0x103014b) 26/296, 1452 bytes for 1472; the blocks, calls, splats and stores are the
+// base's. The second direction's squares in the source order x, y, z give the base's chain (x2 + z2,
+// then y2 + that, 0x102ff65 on) but load x, z, y where the base loads z, x, y (0x102ff57); the first
+// direction's x, z, y give the base's loads x, y, z but sum (x2 + y2) then z2 + that, where the base
+// adds (y2, x2) then that + z2 (0x102ff41). The parallel blend is written s * from + t * to: the base
+// forms s * from first and adds t * to as the first operand (0x10300fb, 0x103010a). Left: the
+// registers from the first loads on (xmm5, xmm9, xmm14 in the base); t kept in xmm10 until the third
+// block and spilled there (0x102ffa8; here at entry), the second direction's z spilled at once
+// (0x102ff71); the final three stores shared by the parallel and the turned paths (0x1030495), which
+// needs the parallel path's scale in xmm0 to xmm2.
 void FUN_0102ff00(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
 {
     const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
-    const float toSq = to->z * to->z + to->y * to->y + to->x * to->x;
+    const float toSq = to->x * to->x + to->y * to->y + to->z * to->z;
     if (fromSq < 1e-30f || toSq < 1e-30f) {
         out->set(0.0f, 0.0f, 0.0f, 0.0f);
         return;
@@ -150,8 +208,8 @@ void FUN_0102ff00(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float crossSq = cx * cx + cy * cy + cz * cz;
     Float4 p;
     if (crossSq < 1e-30f) {
-        out->set(t * to->x + s * from->x, t * to->y + s * from->y, t * to->z + s * from->z,
-                 t * to->w + s * from->w);
+        out->set(s * from->x + t * to->x, s * from->y + t * to->y, s * from->z + t * to->z,
+                 s * from->w + t * to->w);
         float sq = out->x * out->x + out->y * out->y + out->z * out->z;
         if (sq < 1e-30f) {
             FUN_013f3530(p, a);

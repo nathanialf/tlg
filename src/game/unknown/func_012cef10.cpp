@@ -73,7 +73,7 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 void FUN_012cf740(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
 {
     const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
-    const float toSq = to->z * to->z + to->y * to->y + to->x * to->x;
+    const float toSq = to->x * to->x + to->y * to->y + to->z * to->z;
     if (fromSq < 1e-30f || toSq < 1e-30f) {
         out->set(0.0f, 0.0f, 0.0f, 0.0f);
         return;
@@ -92,8 +92,8 @@ void FUN_012cf740(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float crossSq = cx * cx + cy * cy + cz * cz;
     Float4 p;
     if (crossSq < 1e-30f) {
-        out->set(t * to->x + s * from->x, t * to->y + s * from->y, t * to->z + s * from->z,
-                 t * to->w + s * from->w);
+        out->set(s * from->x + t * to->x, s * from->y + t * to->y, s * from->z + t * to->z,
+                 s * from->w + t * to->w);
         float sq = out->x * out->x + out->y * out->y + out->z * out->z;
         if (sq < 1e-30f) {
             FUN_013f3530(p, a);

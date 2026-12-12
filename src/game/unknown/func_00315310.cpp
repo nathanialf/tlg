@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 #include "tlg_game_object016a8430.h"
@@ -115,7 +116,7 @@ struct Rows00315840 { /* derived name */
 // order the base's; the schedule: the base forms w*z and w*x after the division and loads 1.0
 // before the squares (x in xmm6 there); with the products written inline in the rows (301 bytes)
 // w*z, x*z and w*y came first and x*y, y*z, w*x after the stores began
-void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived name */
+NOINLINE void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived name */
 {
     const float x = q.x;
     const float y = q.y;

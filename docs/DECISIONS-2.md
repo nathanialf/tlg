@@ -523,3 +523,37 @@ directions. It is a forward port of an upstream change of the same weeks as D104
 form (no source spelling removes the insert under 3.7.1: round 380D's forms), and region-wide: 145 sites.
 
 **Trigger to revisit.** A function that holds the double load and matches only with the insert kept.
+
+## D106. The developers marked a class of functions never-inline: one `NOINLINE` macro on their definitions (2026-12-12)
+
+**The question.** 125 callees of the game region are called out of line at every site in the base although this
+build inlines them (class K). Round 1794F classed each by cause from the base's bytes
+(`.claude/handoff/scratch-archive/f1794/classk.md`, `classk_cause.tsv`): 71 have no cause but a property of their
+own definition.
+
+**The evidence.** For those 71: (1) their bodies are rows, byte-equal to the base's, and cost 0 to 175 against an
+inline threshold of 262 or 393 (`InlineCost.cpp`, LLVM 3.7.1), so a larger original body is excluded; (2) callers
+and callees are in one object (the game's seven CIEs are byte-identical: a separately built library is refuted);
+(3) none is recursive, address-taken or followed by `ud2`; (4) a marked constructor's complete-object form is a bare
+`jmp` to its base-object form (FUN_0020c3b0 to FUN_0020d740, FUN_00206950 to FUN_00206a90), which this compiler
+emits only when the base-object constructor cannot be inlined; without the mark neither form is emitted at all.
+In stock 3.7.1 only `NoInline` (or interposable linkage, excluded by (2)) refuses inlining at every site
+(`InlineCost.cpp:1384`). The functions are the vector and quaternion helpers, some constructors and thunks: what an
+engine team marks.
+
+**The decision.** One macro, `NOINLINE`, defined once in `src/include/tlg_types.h` and written on the definition of
+a function only where the base shows all of: every call site a call (xref), no inlined body twin in any caller
+(twin search), and this build inlining it though under the threshold. The definition line is the one exception in
+`tools/dev_native_allow.txt`; the checker still refuses the attribute anywhere else. This supersedes the earlier
+working rule "never write noinline" for functions with this evidence, by the maintainer's yardstick (what the
+developers wrote).
+
+**The measurement.** Round 1796F (taken back) and round 1824F (kept): 68 marks; 186 rowed units that define or
+reference a marked function hashed before and after: no rowed function's bytes moved. 25 functions become equal
+only with the mark (the eighteen 329-byte joint copies and seven others); rounds 1826F and 1828F add six marks on
+the same evidence (FUN_013f3530: 8 sites; FUN_013f3b50: 1; three constructor bodies; FUN_00fbd3b0: 88 sites in 58
+functions) and their rows. 519 unwritten functions call only marked callees of the class; 282 have every other
+callee ready.
+
+**Not covered.** The class's other causes stay as they were: recursion and noreturn sites (the compiler's own
+refusal), callers in another object (D91), late devirtualisation, and costs at the threshold.

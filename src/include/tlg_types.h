@@ -14,4 +14,14 @@ typedef unsigned long u64;
 typedef float f32;
 typedef double f64;
 
+/* Keeps a function out of line at every call (the compiler's never-inline
+ * attribute). The base shows the developers marked these: each marked body is
+ * byte-equal to the base's and far under the link's inline threshold (cost
+ * about 80 against 262 with its bonuses), the game is one object, yet the base
+ * calls each at every site and inlines it at none; and a marked constructor's
+ * complete-object form is a single `jmp` to its base-object form (FUN_0020c3b0
+ * -> FUN_0020d740, FUN_00206950 -> FUN_00206a90), where without the mark both
+ * forms are taken into the caller and neither is emitted. */
+#define NOINLINE __attribute__((noinline))
+
 #endif

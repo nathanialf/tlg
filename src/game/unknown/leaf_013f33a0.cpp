@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: passes its three arguments, a result pointer, a 16-byte
@@ -14,7 +15,7 @@ void FUN_013f3670(Float4A *result, const Float4 &value, float scale); /* derived
 // sibling call (`jmp`); the property of the call or of the callee's declaration that refuses the
 // sibling call is not found (a struct return refuses it but adds the result pointer's copy to rax,
 // which neither function has)
-void FUN_013f33a0(Float4A *result, const Float4 &value, float scale) /* derived name */
+NOINLINE void FUN_013f33a0(Float4A *result, const Float4 &value, float scale) /* derived name */
 {
     FUN_013f3670(result, value, scale);
 }

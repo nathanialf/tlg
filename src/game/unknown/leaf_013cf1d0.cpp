@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: a rotation turned in place by another before it: the
@@ -11,7 +12,7 @@
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 165 under the link's threshold of 393 with its bonuses, and with it outside the
  * module every row holds) */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn) /* derived name */
+NOINLINE Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn) /* derived name */
 {
     Float4A &rotation = *self;
     const Float4 &a = turn;

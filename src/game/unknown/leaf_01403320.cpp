@@ -9,9 +9,6 @@
  * not shorter than 1e-5, the turn between them, the rotation multiplied by
  * it. One of 18 byte-identical functions (0x1403320, 0x1405040, ...
  * 0x1495200), each called by its neighbours. */
-// NONMATCHING: module only: equal single-unit (84 instructions, 329 bytes); in a module that holds
-// func_004cd040.cpp, leaf_01401f60.cpp and leaf_013cf1d0.cpp the link inlines the three callees
-// (class K, NOTES round 513D: what keeps them calls in the base is open)
 void FUN_01403320(Joint01403320 *joints, unsigned index, const Float4 &target)
 {
     Joint01403320 &joint = joints[index];

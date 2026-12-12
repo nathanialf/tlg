@@ -16,8 +16,6 @@ struct Track014693f0 : Track013e84b0 { /* derived name */
 /* derived name: slot 1: the first joint's pose and axes as FUN_013e84b0
  * keeps them (in line in the base), then the four other joints' poses, the
  * last call a tail call */
-// NONMATCHING: module only: equal in a mini with leaf_013e84b0.cpp; FUN_013e84b0's own note:
-// in a module that holds func_004cd040.cpp the link inlines FUN_01353470 and FUN_013533f0 (class K)
 void FUN_014693f0(Track014693f0 *self) /* derived name */
 {
     FUN_013e84b0(self);

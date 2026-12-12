@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: replaces an aligned vector in place with the value
@@ -9,7 +10,7 @@
  * is not traced. */
 Float4A FUN_013d99f0(const Float4A &value); /* derived name */
 
-Float4A &FUN_013d99a0(Float4A &value) /* derived name */
+NOINLINE Float4A &FUN_013d99a0(Float4A &value) /* derived name */
 {
     value = FUN_013d99f0(value);
     return value;

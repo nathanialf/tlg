@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: the product of two rotations (x, y, z, then w), first then
@@ -24,7 +25,8 @@
  * FUN_01481470), each a `call 0x13439c0` in the base: a function the base keeps out of line (class
  * K). The two callers declaring it Float4 (FUN_00d10760, FUN_00fd91a0) inline it in the module
  * today (879 and 1666 bytes; 686 and 1534 out of line; the base 700 and 695). */
-void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second) /* derived name */
+NOINLINE void FUN_013439c0(Float4 *product, const Float4 *first,
+                           const Float4 *second) /* derived name */
 {
     const Float4 &a = *first;
     const Float4 &b = *second;

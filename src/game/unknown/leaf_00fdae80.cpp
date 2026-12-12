@@ -33,7 +33,7 @@ static inline float copySign00fdae80(float value, float sign)
 // sums and runs both estimates before the stores, the second's Newton step split around them; the
 // clamp (a helper: written inline the outer select stays a branch) and the sign by bits (movmskps;
 // shl 31) are the base's
-void FUN_00fdae80(Float4A &rotation, int axis, float sine, float cosine) /* derived name */
+NOINLINE void FUN_00fdae80(Float4A &rotation, int axis, float sine, float cosine) /* derived name */
 {
     const float half = clamp00fdae80(cosine, -1.0f, 1.0f) * 0.5f;
     const float w = 0.5f + half;

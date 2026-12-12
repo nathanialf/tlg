@@ -5,9 +5,6 @@
 /* derived name: slot 1: the joint's pose read and its axes kept. The skeleton
  * is named before the joint is read (cookbook 9952: the joint, defined later,
  * takes r15 and the skeleton r14). */
-// NONMATCHING: module only: equal single-unit (62 instructions, 210 bytes); in a module that holds
-// func_004cd040.cpp the link inlines FUN_01353470 and FUN_013533f0 (class K, NOTES round 513D:
-// what keeps them calls in the base is open)
 void FUN_013e84b0(Track013e84b0 *self) /* derived name */
 {
     FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;

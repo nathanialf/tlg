@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived names: copies into out the vector FUN_013d0100 computes into an
@@ -11,7 +12,7 @@
 const Float4 &FUN_013d0100(Float4A &result, const void *object,
                            const Float4 &value); /* derived name */
 
-void FUN_01401f60(Float4 &out, const void *object, const Float4 &value) /* derived name */
+NOINLINE void FUN_01401f60(Float4 &out, const void *object, const Float4 &value) /* derived name */
 {
     Float4A result;
     out = FUN_013d0100(result, object, value);

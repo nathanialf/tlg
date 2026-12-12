@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 
 /* derived name: the rotation multiplied on the right by another, in place
@@ -8,7 +9,7 @@
 /* The rotation is the math library's aligned four floats (Float4A, as FUN_013439c0's and
  * FUN_0134b990's): read lane by lane, written back whole (`vmovaps [rdi]` at 0x616f21); FUN_013d95f0
  * hands it the same slot it hands FUN_0134b990 (round 1804F, model.tsv) */
-void FUN_00616e70(Float4A *q, const Float4A *r) /* derived name */
+NOINLINE void FUN_00616e70(Float4A *q, const Float4A *r) /* derived name */
 {
     const float x = q->x * r->w + q->w * r->x - q->z * r->y + q->y * r->z;
     const float y = q->y * r->w + q->z * r->x + q->w * r->y - q->x * r->z;

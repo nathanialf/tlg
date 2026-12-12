@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 
 /* derived names: called from FUN_01249f10 at 0x124a9cc with a vector and two
  * floats, its int result kept. It calls FUN_0124b840 with the vector, the
@@ -13,7 +14,7 @@ float FUN_0124bbe0(float, float, float); /* derived name */
 int FUN_0124b840(Vector0124b840 *vector, float (*function)(float, float, float), float,
                  float); /* derived name */
 
-int FUN_0124b830(Vector0124b840 *vector, float a, float b) /* derived name */
+NOINLINE int FUN_0124b830(Vector0124b840 *vector, float a, float b) /* derived name */
 {
     return FUN_0124b840(vector, FUN_0124bbe0, a, b);
 }

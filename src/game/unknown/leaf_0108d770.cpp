@@ -7,7 +7,8 @@
  * velocity, scaled by 0.44f and added to the value; the old value becomes the
  * previous one. FUN_0108d770 and FUN_0109ddf0 differ in the scale (0.44 and
  * 0.24). The meaning of the constants is not traced. */
-void FUN_0108d770(float *value, float *previous, float target, float step) /* derived name */
+NOINLINE void FUN_0108d770(float *value, float *previous, float target,
+                           float step) /* derived name */
 {
     float current = *value;
     float velocity = current - *previous;

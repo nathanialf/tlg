@@ -7,8 +7,6 @@
 /* derived name: turns a joint toward a point: FUN_01403320's bytes at
  * another address (leaf_01403320.cpp has the reading), one of that
  * function's 18 copies. */
-// NONMATCHING: module only. Equal single-unit (84 instructions, 329 bytes); the module inlines
-// FUN_01353470, FUN_01401f60 and FUN_013cf1d0 (class K, classk_cause.tsv class f).
 void FUN_01471a20(Joint01403320 *joints, unsigned index, const Float4 &target)
 {
     Joint01403320 &joint = joints[index];

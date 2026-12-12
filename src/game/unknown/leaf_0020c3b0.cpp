@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 
 /* derived names: passes its arguments on to FUN_0020d740 as a tail call, the
  * only reference to that function, which follows it in the file at +0x1390;
@@ -21,7 +22,7 @@ void FUN_0020d740(Object0020d740 *self, float x, float y, float z); /* derived n
  * result back as two quadwords: d1086/rdi_scan.py); with this definition on Float4A * a mini of
  * it with leaf_00e7ff00.cpp, leaf_00e7fd90.cpp and leaf_00ab82c0.cpp gives all three equal bytes
  * calling FUN_0020d740 (inlined), so the type was not changed */
-void FUN_0020c3b0(Object0020d740 *self, float x, float y, float z) /* derived name */
+NOINLINE void FUN_0020c3b0(Object0020d740 *self, float x, float y, float z) /* derived name */
 {
     FUN_0020d740(self, x, y, z);
 }

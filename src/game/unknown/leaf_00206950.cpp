@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 
 /* derived names: passes its arguments on to FUN_00206a90 as a tail call, the
  * only reference to that function, which follows it in the file at +0x140; 148
@@ -14,7 +15,8 @@ struct Object00206a90; /* derived name */
 
 void FUN_00206a90(Object00206a90 *self, float x, float y, float z, float angle); /* derived name */
 
-void FUN_00206950(Object00206a90 *self, float x, float y, float z, float angle) /* derived name */
+NOINLINE void FUN_00206950(Object00206a90 *self, float x, float y, float z,
+                           float angle) /* derived name */
 {
     FUN_00206a90(self, x, y, z, angle);
 }
