@@ -92,11 +92,13 @@ void FUN_013fcfd0(Object013fcfd0 *self) /* derived name */
     }
 }
 
-/* derived name: the frame between two at a fraction (its body is not
- * written; tlg_game_frames013fb310.h declares it for Frame016c1128, whose
- * two vectors these are) */
-Frame013fcfd0 FUN_00f861d0(const Frame013fcfd0 &from, const Frame013fcfd0 &to,
-                           float fraction); /* derived name */
+/* derived name: the frame between two at a fraction, written into the
+ * frame given (func_00f84b30.cpp defines it and tlg_game_frames013fb310.h
+ * declares it for Frame016c1128, whose two vectors these are: this second
+ * declaration goes when this unit's frames are that type, a merge of
+ * Vector0145a690 and Frame016c1128's members) */
+void FUN_00f861d0(Frame013fcfd0 &frame, const Frame013fcfd0 &from, const Frame013fcfd0 &to,
+                  float fraction); /* derived name */
 
 /* derived name: 0 below 0, 1 above 1, else the cubic 3t^2 - 2t^3 */
 static inline float smoothStep(float t) /* derived name */
@@ -121,6 +123,11 @@ static inline float smoothStep(float t) /* derived name */
 // Round 1657E (machine dumps): the order is the base's (negation, then compare) from selection
 // to the rewriter; the post-RA list scheduler lifts the compare, whose flags the block's branch
 // reads (the live-out edge's height). Not a source order: the post-RA tie class.
+// Round 1772F: FUN_00f861d0 takes the frame as a parameter (its own bytes: nothing handed back at
+// 0xf8659f), so the frame between is a local here, and Frame016c1128's constructor (zero, VECTOR_W) now
+// runs in the loop: 753 bytes for 728, 7 of 169 single-unit (was 728, 160 of 162 with the result by value). The base does not construct it (no store to
+// the frame before the call, FUN_01431a70 at 0x1431aa2 to 0x1431ada): the type's default constructor
+// writes nothing at these sites = the model question of tlg_game_frame.h, not this unit's.
 void FUN_013fd770(Object013fcfd0 *self) /* derived name */
 {
     float blend = self->state->blend8c;
@@ -138,7 +145,9 @@ void FUN_013fd770(Object013fcfd0 *self) /* derived name */
         node->frames[1].rotation = aboveLimit(node->frames[1].rotation, D_5ad0f90);
         self->vectorLinks[i].vectors[1] = self->owner->rig->layerJoints(4)[self->joints[i]].vector;
         node = self->links[i].node;
-        node->setFrame(4, FUN_00f861d0(node->frames[3], node->frames[1], weight));
+        Frame013fcfd0 between;
+        FUN_00f861d0(between, node->frames[3], node->frames[1], weight);
+        node->setFrame(4, between);
         Vector0145a690 *vectors = self->vectorLinks[i].vectors;
         _mm_store_ps(&vectors[4].x,
                      _mm_add_ps(_mm_mul_ps(_mm_set1_ps(1.0f - weight), vectors[3].vector()),

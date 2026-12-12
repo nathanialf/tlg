@@ -17,6 +17,8 @@ struct Float4Data { /* derived name */
     float w;
 };
 
+class Vector4; /* derived name (tlg_game_vector.h) */
+
 struct Float4 {
     float x;
     float y;
@@ -30,6 +32,10 @@ struct Float4 {
     Float4(const Float4 &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
     Float4(const Float4Data &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+
+    /* from the game's vector, its four lanes in turn (defined with Vector4
+     * in tlg_game_vector.h): FUN_0036c540 copies VECTOR_W and VECTOR_Z so */
+    Float4(const Vector4 &o);
 
     Float4 &operator=(const Float4Data &o)
     {
@@ -82,6 +88,11 @@ struct alignas(16) Float4A { /* derived name */
     /* from a four-byte aligned Float4, lane by lane: FUN_00339780 copies a
      * joint's position so, each lane a 4-byte load and store in turn */
     Float4A(const Float4 &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+
+    /* from the game's vector, its four lanes in turn (defined with Vector4
+     * in tlg_game_vector.h): a copy of a unit constant into a Float4A, two
+     * 64-bit loads and four dword stores (FUN_002d8800 at 0x2d88f9) */
+    Float4A(const Vector4 &o);
 
     Float4A &operator=(const Float4Data &o)
     {

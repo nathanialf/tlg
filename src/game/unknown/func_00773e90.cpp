@@ -48,7 +48,7 @@ Object016accb0::Object016accb0(const Name &name) : Object00774560(name)
     unknown10c = -1;
     unknown110 = -1;
     unknown114 = 0;
-    unknown120 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown120 = Float4A(VECTOR_W);
     unknown130 = -1;
     unknown134[0] = 0.0f;
     unknown134[1] = 0.0f;
@@ -103,7 +103,7 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
         unknown68->rotation = rotation;
         break;
     case 41:
-        unknown68->rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown68->rotation = VECTOR_W;
         break;
     default:
         return;

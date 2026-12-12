@@ -40,6 +40,15 @@ struct Corner010d21a0 { /* derived name */
 // as three floats moved the stores (77/100) and not the loads; the x and y
 // read as a pair before z is the lead (a type whose first two floats travel
 // together).
+// Round 1776F: FUN_013cee80 takes the four-float vector (Vector4Loop) and getRotation holds one; its lanes
+// cross into this function's Float4A one by one, so the four picks are stored straight into the result where
+// the base stores them into the quaternion and copies it whole (`vmovaps` 0x10d230a, 0x10d2312): 46/100, 431 bytes. The copy
+// returns when this function's rotation is the same class (the four-float merge's later stage).
+// Round 1778F: getRotation takes the class; this function's rotation is a parameter still typed Float4A, so
+// the quaternion's lanes cross here. Measured with the parameter on the class (the whole copy 0x10d230a,
+// 0x10d2312 returns: 74/100 at the base's 450 bytes): not kept, because the whole assignment of the unit's
+// VECTOR_W before the call can then only be written as a cast between two four-float models; it waits for
+// the unit constants typed on the class.
 void FUN_010d21a0(Float4A &rotation, const Corner010d21a0 &corner) /* derived name */
 {
     const float x = corner.front.x - corner.origin.x;
@@ -53,9 +62,11 @@ void FUN_010d21a0(Float4A &rotation, const Corner010d21a0 &corner) /* derived na
     rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up, 1, 0.0f, 0.0f, 0.0f, x, y, z)) {
-        matrix.getRotation(rotation);
+        Vector4Loop q;
+        matrix.getRotation(q);
+        rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);
     } else {
-        rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        rotation = VECTOR_W;
     }
 }
 

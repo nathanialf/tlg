@@ -52,11 +52,11 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
     const Float4A inverse(-rotation->x, -rotation->y, -rotation->z, rotation->w);
     Float4A local;
     FUN_01343bb0(&local, up, inverse);
-    const Float4Data &y = reinterpret_cast<const Float4Data &>(VECTOR_Y);
-    if (y.x * local.x + y.y * local.y + y.z * local.z >= 1.0f)
+    const Vector4 &y = VECTOR_Y;
+    if (lane(y.v, 0) * local.x + lane(y.v, 1) * local.y + lane(y.v, 2) * local.z >= 1.0f)
         return;
     Object0020d4b0 arc;
-    FUN_00208b90(&arc, y.x, y.y, y.z, local.x, local.y, local.z);
+    FUN_00208b90(&arc, lane(y.v, 0), lane(y.v, 1), lane(y.v, 2), local.x, local.y, local.z);
     const Float4A turn(arc.rotation);
     Float4A axis;
     float angle = FUN_0134bb20(turn, axis) - limits->lean;

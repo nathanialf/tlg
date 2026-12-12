@@ -66,10 +66,10 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
     /* laid flat (y 0) and made of unit length lane by lane against
      * VECTOR_EPSILON: zero where the flat length is under it */
     const float length = sqrtf(local.x * local.x + local.z * local.z);
-    const Float4Data &epsilon = reinterpret_cast<const Float4Data &>(VECTOR_EPSILON);
+    const Vector4 &epsilon = VECTOR_EPSILON;
     bool small[4];
     for (int k = 0; k < 4; ++k)
-        small[k] = length < (&epsilon.x)[k];
+        small[k] = length < (&lane(epsilon.v, 0))[k];
     const Float4Data flat = {local.x, 0.0f, local.z, local.w};
     Float4Data unit;
     divideLanes(unit, flat, small, length);
@@ -79,9 +79,9 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
         (&local.x)[k] = (&(small[k] ? none : unit).x)[k];
     if (!(length > VECTOR_EPSILON_VALUE))
         return 0.0f;
-    const Float4Data &z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    const Vector4 &z = VECTOR_Z;
     Object0020d4b0 arc;
-    FUN_00208b90(&arc, z.x, z.y, z.z, local.x, local.y, local.z);
+    FUN_00208b90(&arc, lane(z.v, 0), lane(z.v, 1), lane(z.v, 2), local.x, local.y, local.z);
     const Float4A turn(arc.rotation.x, arc.rotation.y, arc.rotation.z, arc.rotation.w);
     Float4A angles;
     FUN_0134ab60(&angles, &turn);

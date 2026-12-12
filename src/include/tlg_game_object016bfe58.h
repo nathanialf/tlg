@@ -15,7 +15,7 @@
  * stored (0x13dc0fc: the two loads of VECTOR_W above the `vmovaps` of zero) */
 struct Pair013dc4f0 { /* derived name */
 
-    void set(const Vec4 &vector, const Float4Data &axis) /* derived name */
+    void set(const Vec4 &vector, const Float4 &axis) /* derived name */
     {
         unknown0 = vector;
         unknown10 = axis;

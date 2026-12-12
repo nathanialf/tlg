@@ -49,16 +49,18 @@ void FUN_0061bd60(FixCamera *self, const Source0061aeb0 *source)
     }
     self->target = self->cameras28->target210;
     if (self->target != 0) {
-        const Float4Data &z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
-        const Float4Data &y = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+        const Vector4 &z = VECTOR_Z;
+        const Vector4 &y = VECTOR_Y;
         const float back = self->unknown98;
         Float4A turned;
-        const Float4A offset(-(z.x * back), -(z.y * back), -(z.z * back), z.w);
+        const Float4A offset(-(lane(z.v, 0) * back), -(lane(z.v, 1) * back), -(lane(z.v, 2) * back),
+                             lane(z.v, 3));
         FUN_01343bb0(&turned, offset, source->rotation);
         const float height = self->unknown94;
-        const Float4A point(y.x * height + turned.x + self->unknown60.x,
-                            y.y * height + turned.y + self->unknown60.y,
-                            y.z * height + turned.z + self->unknown60.z, self->unknown60.w);
+        const Float4A point(lane(y.v, 0) * height + turned.x + self->unknown60.x,
+                            lane(y.v, 1) * height + turned.y + self->unknown60.y,
+                            lane(y.v, 2) * height + turned.z + self->unknown60.z,
+                            self->unknown60.w);
         FUN_00c57c10(self->target, &point);
     }
 }

@@ -42,9 +42,8 @@ void Object016d5570::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -202,8 +201,7 @@ void FUN_013f7390(Object013f7390 *self) /* derived name */
     self->slots[0].reset();
     self->slots[1].reset();
     self->unknown0 = _mm_setzero_ps();
-    reinterpret_cast<Float4A &>(self->unknown40) =
-        Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    reinterpret_cast<Float4A &>(self->unknown40) = VECTOR_W;
 }
 
 /* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,

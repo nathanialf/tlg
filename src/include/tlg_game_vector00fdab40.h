@@ -17,6 +17,28 @@ struct alignas(16) Vector4Loop { /* derived name */
 
     Vector4Loop() {}
 
+    /* from its four floats: the four values are made before the four
+     * stores (FUN_013cee80's negation, four `vxorps` at 0x13cf15b and then
+     * four `vmovss` into the 16-byte aligned slot at 0x13cf16b) */
+    Vector4Loop(float x, float y, float z, float w)
+    {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        v[3] = w;
+    }
+
+    /* its four floats set at once: the four values are made first and the
+     * four stores, each with a float's alignment, are one unaligned store
+     * (`vmovups [rdi]`, FUN_013cee80 at 0x13cf003) */
+    void set(float x, float y, float z, float w)
+    {
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
+        v[3] = w;
+    }
+
     Vector4Loop(const Vector4Loop &o)
     {
         for (int i = 0; i < 4; ++i)

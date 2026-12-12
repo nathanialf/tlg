@@ -7,6 +7,7 @@
 #include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_vector00fdab40.h"
 
 /* derived name: the product of two rotations, written to its first
  * argument (1,442 calls) */
@@ -87,11 +88,14 @@ inline void makeWPositiveRecord(Vec4 &q) /* derived name */
 }
 
 /* derived name: the same for a rotation held as four floats (Float4A): the
- * negation is a plain record of four floats, written whole (one aligned
- * vector store once the lanes are vectorised, which also gives the record
- * its vector type and leaves its address made once at the function's
- * entry), and each lane is read from the record picked, the negation or the
- * rotation (FUN_010c25d0, FUN_013eb0a0 and their copies) */
+ * negation is a rotation of its own built from the four negated lanes, the
+ * four negations before its four stores (one aligned vector store once the
+ * lanes are vectorised, which also gives it its vector type and leaves its
+ * address made once at the function's entry; four `vxorps` and then four
+ * `vmovss` into a 16-byte aligned slot where the lanes come from four
+ * registers: FUN_013cee80's tail at 0x13cf15b), and each lane is read from
+ * the one picked, the negation or the rotation (FUN_010c25d0, FUN_013eb0a0
+ * and their copies) */
 inline void makeWPositive(Float4A &q) /* derived name */
 {
     const Float4Data &value = q;
@@ -100,13 +104,32 @@ inline void makeWPositive(Float4A &q) /* derived name */
     bool below[4];
     for (int k = 0; k < 4; ++k)
         below[k] = w < lane(VECTOR_ZERO.v, k);
-    Float4Data neg;
-    for (int k = 0; k < 4; ++k)
-        (&neg.x)[k] = -(&v.x)[k];
+    Float4A neg(-v.x, -v.y, -v.z, -v.w);
     Float4Data r;
     for (int k = 0; k < 4; ++k)
-        (&r.x)[k] = (&(below[k] ? neg : value).x)[k];
+        (&r.x)[k] = (&(below[k] ? neg : q).x)[k];
     q = r;
+}
+
+/* derived name: the same for a rotation held as the four-float vector whose
+ * lanes carry a float's alignment (Vector4Loop): the rotation copied lane by
+ * lane, the negation a vector of its own built from the four negated lanes
+ * (four `vxorps`, then four `vmovss`: FUN_013cee80's tail at 0x13cf15b), each
+ * lane read from the one picked, the negation or the rotation (an address
+ * picked, then an integer load, 0x13cf17f), all four read before the four
+ * stores (0x13cf1b0) */
+inline void makeWPositive(Vector4Loop &q) /* derived name */
+{
+    const Vector4Loop v(q);
+    const float w = v.v[3];
+    bool below[4];
+    for (int k = 0; k < 4; ++k)
+        below[k] = w < lane(VECTOR_ZERO.v, k);
+    const Vector4Loop neg(-v.v[0], -v.v[1], -v.v[2], -v.v[3]);
+    float r[4];
+    for (int k = 0; k < 4; ++k)
+        r[k] = (below[k] ? neg : q).v[k];
+    q = Vector4Loop(r[0], r[1], r[2], r[3]);
 }
 
 /* derived name: a vector set lane by lane from a constant copied whole as

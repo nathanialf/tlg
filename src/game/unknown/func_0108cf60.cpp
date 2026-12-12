@@ -87,6 +87,11 @@ void FUN_01404660(VectorPoser01404660 *self, int frame) /* derived name */
 // destination is a cast of the element's address) keeps the early address; a Vec4 load and store
 // through member 0 does not: evidence for the frame as two Float4A (the 664 family's model
 // question). The stack address of the result kept in r15 (left then) is the base's since remat-01.
+// Round 1772F: FUN_00f861d0 takes the frame as a parameter (its own bytes: nothing handed back at
+// 0xf8659f), so the frame between is a local here, and Frame016c1128's constructor (zero, VECTOR_W) now
+// runs in the loop: 355 bytes for 801, 8 of 167 single-unit (was 805, 104 of 167 with the result by value); the loop is not unrolled. The base does not construct it (no store to
+// the frame before the call, FUN_01431a70 at 0x1431aa2 to 0x1431ada): the type's default constructor
+// writes nothing at these sites = the model question of tlg_game_frame.h, not this unit's.
 void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
                   float fraction) /* derived name */
 {
@@ -95,7 +100,9 @@ void FUN_014047f0(VectorPoser01404660 *self, int frame, int from, int to,
     const Vec4 fromWeight = _mm_set1_ps(rest);
     for (int i = 0; i < 5; ++i) {
         Array01343a80<Frame016c1128> &frames = self->sets.at(i).frames;
-        setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));
+        Frame016c1128 between;
+        FUN_00f861d0(between, frames.at(from), frames.at(to), fraction);
+        setFrame(frames.at(frame), between);
         Array01343a80<Vector4> &vectors = self->vectorSets.at(i).vectors;
         vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
     }

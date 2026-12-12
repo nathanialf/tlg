@@ -263,7 +263,7 @@ inline Pose016c1520::Pose016c1520() : position(0.0f, 0.0f, 0.0f, 0.0f)
 /* the poses from +0x4b0 (inlined in FUN_010d9730) */
 inline Poses016c1520::Poses016c1520() : unknown0(_mm_setzero_ps()), unknowndc(0.5f), unknowne0(0.5f)
 {
-    const Float4Data w = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    const Float4A w(VECTOR_W);
     poses10[3].position = w;
     poses10[3].rotation = w;
     poses10[5].position = poses10[3].position;
@@ -288,8 +288,7 @@ inline ChainBase016c1520::ChainBase016c1520(int count, int count2, Point016c1520
 
 /* the fields at +0x5530 (inlined in FUN_010d9730) */
 inline Points5530016c1520::Points5530016c1520()
-    : unknown0(), unknown30(0), point40(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      point50(point40)
+    : unknown0(), unknown30(0), point40(VECTOR_W), point50(point40)
 {
 }
 
@@ -319,15 +318,13 @@ inline Object016d59b0::Object016d59b0()
 /* the member at +0x260 (inlined in FUN_010d9730): the rows of the half turn
  * from -y to y and of its inverse, the conjugate */
 inline Object016d59e0::Object016d59e0()
-    : unknown70(0), unknown80(_mm_setzero_ps()), unknown90(VECTOR_W.v),
-      unknowna0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))), unknownb0(0x2000000),
-      unknownb4(-1), unknowne8(0),
-      unknown140(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))), unknown150(7.5f)
+    : unknown70(0), unknown80(_mm_setzero_ps()), unknown90(VECTOR_W.v), unknowna0(VECTOR_Y),
+      unknownb0(0x2000000), unknownb4(-1), unknowne8(0), unknown140(VECTOR_Y), unknown150(7.5f)
 {
     unknowne8 = 0;
     unknownec = 0;
     array110.clear();
-    const Float4Data y = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y));
+    const Float4 y(VECTOR_Y);
     Object0020d4b0 turn;
     FUN_00208b90(&turn, -y.x, -y.y, -y.z, unknown140.x, unknown140.y, unknown140.z);
     Rows0134b9f0 rows;

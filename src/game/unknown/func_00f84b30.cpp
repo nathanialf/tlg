@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016bfba8.h"
 #include "tlg_game_object016d3d88.h"
 #include "tlg_game_name.h"
@@ -36,9 +37,8 @@ void Object016d3d88::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -239,6 +239,69 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
     position.z += 0.02f * axis.f[2];
     out->position = position;
     out->rotation = rotation;
+}
+
+/* derived name: the frame between two at a fraction: the position along the
+ * line between them; the rotation between the two turned to w not negative,
+ * the nearer way round: by the angle between them when their dot is under
+ * 0.95, else along the line between them and made a unit again (no turn
+ * when it has no length) */
+// NONMATCHING: 865 bytes for 1004, 18 of 223 instructions single-unit (rounds 1770F and 1772F, 4 compiles).
+// The signature is the base's now (the frame a parameter: rax holds the stack guard's word at the `ret`,
+// 0xf8659f to 0xf865b5), so the frame may be `from` or `to`: the position stored twice with `from` read
+// again between (0xf86210 to 0xf86218) and the dot's lanes read back from the frame's four stores as
+// integers (`vmovd xmm2, r8d`, 0xf8632b) are the base's. Left, in the function's order, one cause: the
+// base works a FOUR-FLOAT type lane by lane where this model has vectors (Vec4): (1) `to`'s position is
+// read with a float's alignment (`vmovups xmm1, [rdx]`, 0xf86201) and the product is `splat * difference`
+// (`vmulps xmm1, xmm8, xmm1`: not the source's order, measured: both orders compile to the other one; the
+// lanes' own products made a vector by SLP); (2) `frame.rotation = to.rotation` is a whole copy the lanes'
+// read is NOT forwarded from (`vmovaps [rdi+0x10], xmm1` then `vmovups xmm5, [rdi+0x10]`, 0xf86221: a
+// memcpy of an aggregate, not a vector store); (3) `from`'s rotation is copied to the stack lane by lane as
+// integers (`vmovdqu` then `vmovd` / three `vpextrd` to [rbp-0x40], 0xf862aa); (4) the start and the end
+// are made vectors from their eight scalars (`vpinsrd`, 0xf8633b to 0xf86355) where this build reads the
+// frame and the stack back. The four-float type question (held with fea7e0 / 1256eb0): Frame016c1128's
+// two members (tlg_game_frame.h) as that type, every user hashed. The callers' side of the same question:
+// the base's callers do not construct the frame they pass (FUN_01431a70: `lea rdi, [rbp-0x50]` at
+// 0x1431aa2 and no store to it before the call at 0x1431ada), so the type's default constructor writes
+// nothing there, where Frame016c1128's writes zero and VECTOR_W.
+void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
+                  float fraction) /* derived name */
+{
+    frame.unknown0 = (to.unknown0 - from.unknown0) * _mm_set1_ps(fraction);
+    frame.unknown0 = frame.unknown0 + from.unknown0;
+    frame.unknown10 = to.unknown10;
+    makeWPositive(frame.unknown10);
+    Vec4 start = from.unknown10;
+    makeWPositive(start);
+    const float dot =
+        lane(frame.unknown10, 0) * lane(start, 0) + lane(frame.unknown10, 1) * lane(start, 1) +
+        lane(frame.unknown10, 2) * lane(start, 2) + lane(frame.unknown10, 3) * lane(start, 3);
+    Vec4 end = frame.unknown10;
+    if (dot < 0.0f)
+        end = -end;
+    const float cosine = fabsf(dot);
+    Vec4 rotation;
+    if (cosine < 0.95f) {
+        const float angle = acosf(cosine < -1.0f ? -1.0f : cosine > 1.0f ? 1.0f : cosine);
+        const float scale = 1.0f / sqrtf(1.0f - cosine * cosine);
+        const float startWeight = sinf(angle * (1.0f - fraction)) * scale;
+        const float endWeight = sinf(angle * fraction) * scale;
+        rotation = _mm_set1_ps(startWeight) * start + _mm_set1_ps(endWeight) * end;
+    } else {
+        const float lineDot = lane(end, 0) * lane(start, 0) + lane(end, 1) * lane(start, 1) +
+                              lane(end, 2) * lane(start, 2) + lane(end, 3) * lane(start, 3);
+        if (lineDot < 0.0f)
+            end = -end;
+        rotation = (end - start) * _mm_set1_ps(fraction) + start;
+        const float lengthSquared =
+            lane(rotation, 0) * lane(rotation, 0) + lane(rotation, 1) * lane(rotation, 1) +
+            lane(rotation, 2) * lane(rotation, 2) + lane(rotation, 3) * lane(rotation, 3);
+        if (lengthSquared > 1e-10f)
+            rotation = rotation * _mm_set1_ps(1.0f / sqrtf(lengthSquared));
+        else
+            rotation = VECTOR_W.v;
+    }
+    frame.unknown10 = rotation;
 }
 
 /* the name Object016bfba8's constructor sets */

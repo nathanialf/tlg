@@ -45,7 +45,7 @@ bool FUN_00613620(Object016b85e0 *node, const Name *name, Float4A *position,
 // (land1182): its float constants are read from other pool entries there; not looked at further
 void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
 {
-    const Float4Data w = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    const Float4A w(VECTOR_W);
     *rotation = w;
     Object016b85e0 *node = camera->reference22e0.get();
     if (!node)
@@ -152,10 +152,10 @@ void FUN_0067efd0(GameCamera *camera) /* derived name */
     const float yz = y * z, wx = w * x; /* both axes use them */
     Float4 forward;
     if (level) {
-        const Float4Data &level = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+        const Vector4 &level = VECTOR_Y;
         Object0020d4b0 arc;
-        FUN_00208b90(&arc, s2 * (x * y - w * z), (ww - xx + yy - zz) * s, s2 * (yz + wx), level.x,
-                     level.y, level.z);
+        FUN_00208b90(&arc, s2 * (x * y - w * z), (ww - xx + yy - zz) * s, s2 * (yz + wx),
+                     lane(level.v, 0), lane(level.v, 1), lane(level.v, 2));
         const Float4A turn(arc.rotation);
         Float4A turned;
         FUN_013439c0(&turned, &turn, &rotation);

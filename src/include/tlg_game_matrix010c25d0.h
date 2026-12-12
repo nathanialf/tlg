@@ -24,7 +24,7 @@ struct Matrix010c25d0 { /* derived name */
     Vec4 rows[4];
 
     /* derived name: the matrix's rotation as a quaternion, w not negative */
-    void getRotation(Float4A &rotation) const;
+    void getRotation(Vector4Loop &rotation) const;
 };
 
 /* derived name: a rotation looking from a point toward another, its up
@@ -32,11 +32,11 @@ struct Matrix010c25d0 { /* derived name */
 int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,
                  float fromZ, float toX, float toY, float toZ); /* derived name */
 /* derived name: a rotation's quaternion from its matrix */
-void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix); /* derived name */
+void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix); /* derived name */
 
-inline void Matrix010c25d0::getRotation(Float4A &rotation) const
+inline void Matrix010c25d0::getRotation(Vector4Loop &rotation) const
 {
-    Float4A q;
+    Vector4Loop q;
     FUN_013cee80(&q, this);
     makeWPositive(q);
     rotation = q;

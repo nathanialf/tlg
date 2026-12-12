@@ -34,9 +34,8 @@ void Object016d6a90::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -211,6 +210,14 @@ struct Look01216580 { /* derived name */
 // itself (getRotation's quaternion passed to FUN_013cee80, the copy lane by lane). Also +0x78/+0x7c: the base
 // stores 0 and 1.0f apart, here one qword. Round 1555C: the same bytes read through Constraint and
 // ConstraintRagdoll's registered fields (planeAxis0, twistAxis0, the two limits, coneHalfAngle)
+// Round 1776F: FUN_013cee80 takes the four-float vector (Vector4Loop); the call goes through getRotation, which
+// holds one (the base's quaternion at -0x90, read whole after the call at 0x1225eb4) and hands its lanes to this
+// function's Float4A one by one: 64/154, 675 bytes.
+// Round 1778F: getRotation takes the class; the lanes cross here. Measured with the local and the member
+// +0x30 on the class: the local becomes one vector (the else arm's four float lanes) and is stored whole,
+// where the base keeps the four picks in the quaternion (0x1225f3b..0x1225f4d) and stores four dwords
+// (0x1225f71..0x1225f83) joined with VECTOR_W's lanes as integers (0x1225f55..0x1225f6d): 51/154, not kept.
+// The base's form needs the else arm to be the class's lane-wise copy of a constant typed on the class.
 void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /* derived name */
 {
     Rig00ca30a0 *rig = FUN_00ca30a0(object);
@@ -240,10 +247,11 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     Matrix010c25d0 matrix;
     Float4A rotation;
     if (FUN_00f52470(&matrix, &up, 2, 0.0f, 0.0f, 0.0f, x, y, z)) {
-        FUN_013cee80(&rotation, &matrix);
-        makeWPositive(rotation);
+        Vector4Loop q;
+        matrix.getRotation(q);
+        rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);
     } else {
-        rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        rotation = VECTOR_W;
     }
     out->rotation = rotation;
     out->unknown50 = first;

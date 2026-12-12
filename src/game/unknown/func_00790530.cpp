@@ -60,11 +60,11 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     matrix.rows[2].y = up.y;
     matrix.rows[2].z = up.z;
     matrix.rows[2].w = up.w;
-    const Float4A &w = reinterpret_cast<const Float4A &>(VECTOR_W);
-    matrix.rows[3].x = w.x;
-    matrix.rows[3].y = w.y;
-    matrix.rows[3].z = w.z;
-    matrix.rows[3].w = w.w;
+    const Vector4 &w = VECTOR_W;
+    matrix.rows[3].x = lane(w.v, 0);
+    matrix.rows[3].y = lane(w.v, 1);
+    matrix.rows[3].z = lane(w.v, 2);
+    matrix.rows[3].w = lane(w.v, 3);
     Quaternion rotation;
     FUN_013435f0(&rotation, &matrix);
     *out = Float4(rotation.x, rotation.y, rotation.z, rotation.w);

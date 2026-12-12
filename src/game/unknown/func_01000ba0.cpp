@@ -153,9 +153,8 @@ void Object016d5140::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -360,15 +359,16 @@ int FUN_00ff5f20(Object00ff5c30 *, const Span00ff5f20 *span, void *,
     float inverse = 0.0f;
     if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
         inverse = 1.0f / sqrtf(lengthSquared);
-    const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
-    const float cosine = (found.x * up.x + found.y * up.y + found.z * up.z) * inverse;
+    const Vector4 &up = VECTOR_Y;
+    const float cosine =
+        (found.x * lane(up.v, 0) + found.y * lane(up.v, 1) + found.z * lane(up.v, 2)) * inverse;
     static const float D_5acf840 = cos(0.7853982f);
     return fabsf(cosine) <= D_5acf840;
 }
 
 /* derived name: a quaternion's sign chosen against a reference
  * (leaf_013e94f0.cpp) */
-void FUN_013e94f0(Float4Data *result, const Float4Data &reference, const Float4Data &rotation);
+void FUN_013e94f0(Vector4Loop *result, const Float4Data &reference, const Vector4Loop &rotation);
 
 /* FUN_00fea7e0: the rotation nearest a reference among those whose rows are
  * the axes' directions: a row is set for each step in turn (the step's row
@@ -376,17 +376,15 @@ void FUN_013e94f0(Float4Data *result, const Float4Data &reference, const Float4D
  * last row when `all` is set), and once the three are set and the matrix is
  * right-handed its quaternion, w not negative and its sign the reference's,
  * is kept when its dot with the reference is the greatest so far. */
-// NONMATCHING: 107/171 single-unit, 729 bytes for 713 (round 1725E, 2 compiles): the loop, the row's store, the
-// recursion, the determinant's operands and the w test are the base's. Left: (1) the base copies the chosen
-// quaternion back whole (`vmovaps` -0x40 to -0x50) and reads the dot's four lanes from memory (an aggregate copy
-// of one type, not forwarded); here the copy is Float4A's lane-wise assignment from Float4Data and the lanes are
-// extracted from the register (`vpextrd`). The base's form needs the result, the rotation and FUN_013e94f0's
-// parameters to be ONE four-float type whose copy is a plain 16-byte copy (the callee reads and writes them with
-// `vmovups`, the caller's slots are aligned): FUN_013cee80 / getRotation take Float4A today. (2) the slots: the
-// base has the helper's quaternion at -0x60 and the rotation at -0x50, here they are swapped (the result
-// declared first gives three more slots: excluded). (3) the determinant: the base subtracts the third
-// cross term before the first's product (one instruction's place).
-void FUN_00fea7e0(Float4A *best, Matrix010c25d0 *matrix, float *bestDot,
+// NONMATCHING: 163/167 single-unit at the base's 713 bytes (round 1778F): the best, the rotation, the chosen
+// quaternion and FUN_013e94f0's result and rotation are the four-float class (Vector4Loop), so the quaternion is
+// copied whole into the rotation (`vmovaps` 0xfea9ec, 0xfea9f1), the chosen one whole back (0xfea9fb, 0xfeaa07),
+// the best whole (0xfeaa5c, 0xfeaa61), and the dot reads the rotation's lanes from memory with the reference's
+// lane the product's first operand (0xfeaa0c..0xfeaa36). Left: the determinant: the base subtracts the third
+// cross term (0xfea925) before the first's (0xfea929) and has the first's product in xmm1; the sum's terms
+// written third, second, first gave 147/167 (excluded). The reference is read lane by lane only (r13): its
+// type is not shown by this function.
+void FUN_00fea7e0(Vector4Loop *best, Matrix010c25d0 *matrix, float *bestDot,
                   const Float4Data *reference, int step, const Axes01000aa0 *axes, int all,
                   int depth) /* derived name */
 {
@@ -406,13 +404,13 @@ void FUN_00fea7e0(Float4A *best, Matrix010c25d0 *matrix, float *bestDot,
                     (lane(x, 2) * lane(y, 0) - lane(x, 0) * lane(y, 2)) * lane(z, 1) +
                     (lane(x, 0) * lane(y, 1) - lane(x, 1) * lane(y, 0)) * lane(z, 2);
                 if (determinant >= 1.0f) {
-                    Float4A rotation;
+                    Vector4Loop rotation;
                     matrix->getRotation(rotation);
-                    Float4Data chosen;
+                    Vector4Loop chosen;
                     FUN_013e94f0(&chosen, *reference, rotation);
                     rotation = chosen;
-                    const float dot = rotation.x * reference->x + rotation.y * reference->y +
-                                      rotation.z * reference->z + rotation.w * reference->w;
+                    const float dot = reference->x * rotation.v[0] + reference->y * rotation.v[1] +
+                                      reference->z * rotation.v[2] + reference->w * rotation.v[3];
                     if (dot > *bestDot) {
                         *bestDot = dot;
                         *best = rotation;

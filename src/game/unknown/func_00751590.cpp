@@ -64,9 +64,9 @@ float FUN_007517d0(const Float4A &direction, const Float4A &rotation) /* derived
     FUN_01343bb0(
         &local, Float4A(scale * direction.x, scale * direction.y, scale * direction.z, direction.w),
         conjugate(rotation));
-    const Float4A &axis = reinterpret_cast<const Float4A &>(VECTOR_Z);
+    const Vector4 &axis = VECTOR_Z;
     Float4A turn;
-    FUN_00208b90(&turn, axis.x, axis.y, axis.z, local.x, 0.0f, local.z);
+    FUN_00208b90(&turn, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), local.x, 0.0f, local.z);
     const Float4A turned(turn);
     Float4A angles;
     FUN_0134ab60(&angles, &turned);

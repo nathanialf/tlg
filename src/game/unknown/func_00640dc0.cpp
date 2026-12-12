@@ -533,22 +533,18 @@ GameCamera::GameCamera(const Name &name)
     : Object016c7d08(name, 0), name68("Default", false), unknown2184(0), unknown21c0(0),
       forceClip(0), funcFlags(231), cancelFlags(0), dispFlags(3), sphereDispFlags(0),
       unknown2230(0), unknown2234(0), unknown22a0(0), unknown22b0(), unknown22f0(),
-      approachHeadRatio(0.0f), unknown2340(),
-      unknown2390(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      unknown23a0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      unknown23b0(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown23c0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Z))),
-      unknown23d0(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown2400(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), fov2410(70.0f),
-      unknown2414(0.0f), unknown2418(0.0f), inputDeniedTimer(0.0f), status(0), statusLast(0),
-      statusFull(0), unknown242c(0), statusRod(0), statusRodLast(0), statusRodFull(0),
-      unknown243c(0), statusHit(0), statusHitLast(0), statusHitFull(0), unknown244c(0),
-      statusWipe(0), statusWipeLast(0), statusWipeFull(0), unknown245c(0), statusExt(0),
-      statusExtLast(0), statusExtFull(0), unknown246c(0), unknown2480(0), unknown2484(0),
-      unknown2488(0), unknown248c(1.0f), forward2490(0.0f, 0.0f, 0.0f, 0.0f), unknown24a0(),
-      unknown2520(0), unknown2524(0), unknown2528(0), unknown252c(0), unknown2530(231),
-      unknown2534(0), unknown2538(3), unknown253c(1.0f), unknown2540(0), unknown2544(0),
-      unknown2584(), unknown25b0(), unknown25d0(1.0f), unknown25e0(0), unknown25e4(0),
+      approachHeadRatio(0.0f), unknown2340(), unknown2390(VECTOR_W), unknown23a0(VECTOR_W),
+      unknown23b0(0.0f, 0.0f, 0.0f, 0.0f), unknown23c0(VECTOR_Z),
+      unknown23d0(0.0f, 0.0f, 0.0f, 0.0f), unknown2400(VECTOR_W), fov2410(70.0f), unknown2414(0.0f),
+      unknown2418(0.0f), inputDeniedTimer(0.0f), status(0), statusLast(0), statusFull(0),
+      unknown242c(0), statusRod(0), statusRodLast(0), statusRodFull(0), unknown243c(0),
+      statusHit(0), statusHitLast(0), statusHitFull(0), unknown244c(0), statusWipe(0),
+      statusWipeLast(0), statusWipeFull(0), unknown245c(0), statusExt(0), statusExtLast(0),
+      statusExtFull(0), unknown246c(0), unknown2480(0), unknown2484(0), unknown2488(0),
+      unknown248c(1.0f), forward2490(0.0f, 0.0f, 0.0f, 0.0f), unknown24a0(), unknown2520(0),
+      unknown2524(0), unknown2528(0), unknown252c(0), unknown2530(231), unknown2534(0),
+      unknown2538(3), unknown253c(1.0f), unknown2540(0), unknown2544(0), unknown2584(),
+      unknown25b0(), unknown25d0(1.0f), unknown25e0(0), unknown25e4(0),
       unknown25f0(0.0f, 0.0f, 0.0f, 1.0f), unknown2600(0.0f, 0.0f, 0.0f, 0.0f),
       unknown2610(0.0f, 0.0f, 0.0f, 0.0f), unknown2620(0.0f), unknown2628(0.0f), angle262c(0.0f),
       angle2630(0.0f), unknown2634(0.0f), unknown264c(0), unknown2650(0), unknown2654(0),
@@ -566,6 +562,6 @@ GameCamera::GameCamera(const Name &name)
       unknown503c(0)
 {
     for (int i = 0; i < 15; ++i)
-        unknown4f40[i] = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown4f40[i] = VECTOR_W;
     FUN_00635610();
 }

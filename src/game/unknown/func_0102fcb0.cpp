@@ -44,15 +44,15 @@ void FUN_013f3b50(Float4 &out, const Vec4 &direction) /* derived name */
     const Vec4 &value = xLarger ? sx : sy;
     const Float4 axis = reinterpret_cast<const Float4 &>(xLarger ? VECTOR_X : VECTOR_Y);
     const float kept = lane(value, 0);
-    const Float4 &zAxis = reinterpret_cast<const Float4 &>(VECTOR_Z);
+    const Vector4 &zAxis = VECTOR_Z;
 
     const float &sign = lane(largest, 0) > az ? kept : lane(sz, 0);
     const unsigned bits = (reinterpret_cast<const unsigned &>(sign) & 0x80000000u) | 0x3f800000u;
     const float s = reinterpret_cast<const float &>(bits);
-    const float *a0 = lane(largest, 0) > az ? &axis.x : &zAxis.x;
-    const float *a1 = lane(largest, 1) > az ? &axis.x : &zAxis.x;
-    const float *a2 = lane(largest, 2) > az ? &axis.x : &zAxis.x;
-    const float *a3 = lane(largest, 3) > az ? &axis.x : &zAxis.x;
+    const float *a0 = lane(largest, 0) > az ? &axis.x : &lane(zAxis.v, 0);
+    const float *a1 = lane(largest, 1) > az ? &axis.x : &lane(zAxis.v, 0);
+    const float *a2 = lane(largest, 2) > az ? &axis.x : &lane(zAxis.v, 0);
+    const float *a3 = lane(largest, 3) > az ? &axis.x : &lane(zAxis.v, 0);
     out = Float4(a0[0] * s, a1[1] * s, a2[2] * s, a3[3] * s);
 }
 

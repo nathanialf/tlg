@@ -33,6 +33,14 @@ Name D_5ad18e4(D_15cb5e6, false);
 // zero for the lift's test is made in the
 // entry here (xmm12), before the clamp in the base (xmm2), and the pose pointer is read before
 // the limit's floats.
+// Round 1776F: FUN_013cee80 takes the four-float vector (Vector4Loop) and getRotation holds one; its lanes
+// cross into this function's Float4A one by one, so the four picks are stored straight into the result where
+// the base stores them into the quaternion and copies it whole (`vmovaps` 0x10c2989, 0x10c2991): 80/213, 1111 bytes. The copy
+// returns when this function's rotation is the same class (the four-float merge's later stage).
+// Round 1778F: getRotation takes the class; the bone's rotation (tlg_game_aim010c25d0.h, shared) is Float4A
+// still, so the lanes cross here (80/213, 1111 bytes, unchanged). The member on the class takes FUN_00fbd3b0's
+// parameter with it (three declarations; func_00fda5c0.cpp:179 hands it another object's Float4A member) and
+// the else arm needs the unit constants typed on the class: not done.
 void Aimer010c25d0::aimFirst()
 {
     const Bone010c25d0 &original = source->bones[1];
@@ -93,9 +101,11 @@ void Aimer010c25d0::aimFirst()
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &target->bones[0].position, 1, target->bones[1].position.x,
                      target->bones[1].position.y, target->bones[1].position.z, to.x, to.y, to.z)) {
-        matrix.getRotation(target->bones[1].rotation);
+        Vector4Loop q;
+        matrix.getRotation(q);
+        target->bones[1].rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);
     } else {
-        target->bones[1].rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        target->bones[1].rotation = VECTOR_W;
     }
 
     FUN_00fbd3b0(&pose->bones[1].rotation, sin(0.017453292f * aims[0].angle),

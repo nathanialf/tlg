@@ -46,17 +46,17 @@ Name D_57cd0d0(D_15646bf, false);
 // each product's operand order (base w*x in xmm4*xmm0)
 void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
 {
-    const Float4Data &axis = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    const Vector4 &axis = VECTOR_Z;
     const float wx = q->w * q->x;
     const float zx = q->z * q->x;
     const float xx = q->x * q->x;
     const float yy = q->y * q->y;
     const float wy = q->w * q->y;
     const float zy = q->z * q->y;
-    const float x = 2.0f * (wy + zx) + axis.x;
-    const float y = 2.0f * (zy - wx) + axis.y;
-    const float z = 2.0f * (-xx - yy) + axis.z;
-    const float w = axis.w;
+    const float x = 2.0f * (wy + zx) + lane(axis.v, 0);
+    const float y = 2.0f * (zy - wx) + lane(axis.v, 1);
+    const float z = 2.0f * (-xx - yy) + lane(axis.v, 2);
+    const float w = lane(axis.v, 3);
     out->x = x;
     out->y = y;
     out->z = z;
@@ -159,9 +159,9 @@ void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived name */
 // copies are vector moves and the product is copied out in 32-bit pieces.
 Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* derived name */
 {
-    const Float4Data &axis = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    const Vector4 &axis = VECTOR_Z;
     Object0020d4b0 turn;
-    FUN_00208b90(&turn, axis.x, axis.y, axis.z, x, y, z);
+    FUN_00208b90(&turn, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), x, y, z);
     const Float4A rotation(turn.rotation);
     const Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z,
                                 turn.rotation.w};
@@ -174,7 +174,7 @@ Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* deri
     if (lengthSquared < 1e-10f)
         return rotation;
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    const Float4Data up = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y));
+    const Float4 up(VECTOR_Y);
     Object0020d4b0 spin;
     FUN_00208b90(&spin, up.x, up.y, up.z, scale * local[0], scale * local[1], 0.0f);
     const Float4A second(spin.rotation);

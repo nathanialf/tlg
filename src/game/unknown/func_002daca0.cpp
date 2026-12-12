@@ -47,7 +47,7 @@ Part0134af20 *Pool002d8800::take()
     part->reset();
     part->rotation0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     part->rotation10 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    part->position20 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    part->position20 = Float4A(VECTOR_W);
     return part;
 }
 

@@ -19,6 +19,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_matrix010c25d0.h"
+#include "tlg_game_rows0134b9f0.h"
 
 /* derived names: FUN_00f509e0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -75,9 +76,8 @@ void Object016d3908::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -443,7 +443,8 @@ void Object016bf260::clear()
  * the angle at the joint, the other way. Out of reach (the distance at or
  * past the bones' difference or their sum) both are set straight (no turn,
  * or half turns about the axis) and 0 is returned. */
-// NONMATCHING: 637 bytes for 699 (round 1491E, 3 compiles): the base keeps the root cosine's clamp in
+// NONMATCHING: 633 bytes for 699 (round 1491E, 3 compiles; 637 before round 1786F wrote VECTOR_W
+// assigned without the view): the base keeps the root cosine's clamp in
 // memory, the cosine stored and the bounds 1 and -1 two stack temporaries, two pointer selects (`cmovb`,
 // `cmovae`) and a load, so the function has a stack guard; clampTo here (and std::max(std::min())
 // before it) is folded to vminss/vmaxss by SROA. The joint's clamp (value-wise, a min and a masked
@@ -456,14 +457,14 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
     const float difference = a - b;
     if ((difference > 0.0f ? difference : -difference) >= c) {
         if (a > b)
-            first = reinterpret_cast<const Float4Data &>(VECTOR_W);
+            first = VECTOR_W;
         else
             first.set(axis.x, axis.y, axis.z, 0.0f);
         second.set(-axis.x, -axis.y, -axis.z, 0.0f);
         return 0;
     }
     if (a + b <= c) {
-        second = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        second = VECTOR_W;
         first = second;
         return 0;
     }
@@ -563,4 +564,167 @@ int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fr
     out->rows[2] = VECTOR_Z.v;
     out->rows[3] = VECTOR_W.v;
     return 0;
+}
+
+/* derived name: a rotation's quaternion from its matrix: the greatest of the
+ * trace and the three diagonal differences picks the lane the square root
+ * gives, the other three come from the sums and differences across the
+ * diagonal; outside the trace's arm w may be negative and the rotation is
+ * turned to the half where it is not. The rotation is the four-float vector
+ * whose lanes carry a float's alignment: the trace arm's four stores are one
+ * unaligned store (0x13cf003) where the callers' slots are 16-byte aligned.
+ * The sums across the diagonal are written lower address first (the base
+ * loads the higher one: 0x13cef44) and each arm stores its diagonal lane
+ * before it makes the scale (the base's scale in xmm0 at 0x13cef3b). */
+void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derived name */
+{
+    const float m00 = lane(matrix->rows[0], 0);
+    const float m11 = lane(matrix->rows[1], 1);
+    const float m22 = lane(matrix->rows[2], 2);
+    const float trace = m00 + m11 + m22;
+    if (trace >= 0.0f) {
+        const float sum = trace + 1.0f;
+        const float root = sqrtf(0.0f > sum ? 0.0f : sum);
+        const float scale = 0.5f / root;
+        rotation->set((lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale,
+                      (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale,
+                      (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale, root * 0.5f);
+    } else {
+        if (m00 - m11 - m22 >= 0.0f) {
+            const float sum = m00 - m11 - m22 + 1.0f;
+            const float root = sqrtf(0.0f > sum ? 0.0f : sum);
+            rotation->v[0] = root * 0.5f;
+            const float scale = 0.5f / root;
+            rotation->v[1] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
+            rotation->v[2] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
+            rotation->v[3] = (lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale;
+        } else if (m11 - m00 - m22 >= 0.0f) {
+            const float sum = m11 - m00 - m22 + 1.0f;
+            const float root = sqrtf(0.0f > sum ? 0.0f : sum);
+            rotation->v[1] = root * 0.5f;
+            const float scale = 0.5f / root;
+            rotation->v[0] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
+            rotation->v[2] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
+            rotation->v[3] = (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale;
+        } else {
+            const float sum = 1.0f - m00 - m11 + m22;
+            const float root = sqrtf(0.0f > sum ? 0.0f : sum);
+            rotation->v[2] = root * 0.5f;
+            const float scale = 0.5f / root;
+            rotation->v[0] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
+            rotation->v[1] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
+            rotation->v[3] = (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale;
+        }
+        makeWPositive(*rotation);
+    }
+}
+
+/* derived name: the rotation of a skeleton's pose with its parents' applied,
+ * made when the pose's flag says so and kept: the parent's rotation (made
+ * the same way) times the pose's own, or for a root the skeleton's rotation
+ * times its data's, turned to w not negative; the product turned the same
+ * way, kept, and handed out */
+// NONMATCHING: 644 bytes for 563, 13 of 160 instructions single-unit (round 1770F, 2 compiles): the flow, the
+// callees and their order, the fields and the two bits are the base's. Left: the base holds every rotation
+// here as ONE four-float type: the pose's own copied whole (`vmovaps` to -0x50 at 0x13ce6b9), the product and
+// the two factors each a whole copy of VECTOR_W, handed as they are to FUN_013439c0 and to this function
+// itself, w made positive in the vector form (`vpermilps 0xe7`, one `vxorps` of the whole, 0x13ce753 and
+// 0x13ce7e2), the result copied whole into the kept pose. The tree has two: this function's signature and
+// the poses are Vec4 / Vector4, FUN_013439c0 takes Float4A, so each rotation is carried across lane by lane
+// here (no cast between the two is written). The four-float type question (held with FUN_00fea7e0).
+void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Vec4 *rotation, int index,
+                  const FadePose013d4610 *poses) /* derived name */
+{
+    FadeWorldPose013ce2d0 &world = skeleton->worldPoses[index];
+    if (!(*world.flags & 2)) {
+        *rotation = world.rotation;
+        return;
+    }
+    const Vec4 &own = poses[index].rotation.v;
+    const Float4A local(lane(own, 0), lane(own, 1), lane(own, 2), lane(own, 3));
+    Float4A result(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                   lane(VECTOR_W.v, 3));
+    const int parent = skeleton->bone(index)->parent;
+    if (parent >= 0) {
+        Vec4 parentRotation = VECTOR_W.v;
+        FUN_013ce660(skeleton, &parentRotation, parent, poses);
+        const Float4A parentTurn(lane(parentRotation, 0), lane(parentRotation, 1),
+                                 lane(parentRotation, 2), lane(parentRotation, 3));
+        FUN_013439c0(&result, &parentTurn, &local);
+    } else {
+        Float4A root(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                     lane(VECTOR_W.v, 3));
+        FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
+        makeWPositive(root);
+        FUN_013439c0(&result, &root, &local);
+    }
+    makeWPositive(result);
+    world.rotation = _mm_setr_ps(result.x, result.y, result.z, result.w);
+    *world.flags &= ~2;
+    *rotation = world.rotation;
+}
+
+/* derived name: the position of a skeleton's pose with its parents' applied,
+ * made when the pose's flag says so and kept: the pose's own position turned
+ * by the parent's rotation and added to the parent's position (each made the
+ * same way), or for a root turned by the skeleton's rotation times its
+ * data's and added to the sum of their positions; w is the first row's */
+// NONMATCHING: 988 bytes for 900, 17 of 197 instructions single-unit (round 1770F, 2 compiles): the flow, the
+// callees and their order, the fields and the bit are the base's. Left: (1) the same two models of four
+// floats as FUN_013ce660 above (the parent's rotation and the root's product go to FUN_0134b9f0 as they
+// are in the base; lane by lane here); (2) the base reads the first row's z and w as one 64-bit load
+// (`mov rax, [rbp-0x68]`, z by `vmovd xmm4, eax`, w by `shr rax, 0x20` and an integer store at 0x13ce617):
+// the first row is copied whole into the result before its three lanes are made; here w is one lane read;
+// (3) the base keeps the three sums apart in each arm (0x13ce3f5 and 0x13ce58a), the parent's position
+// read from its slot after the products.
+void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Vec4 *position, int index,
+                  const FadePose013d4610 *poses) /* derived name */
+{
+    FadeWorldPose013ce2d0 &world = skeleton->worldPoses[index];
+    if (!(*world.flags & 1)) {
+        *position = world.position;
+        return;
+    }
+    const Vec4 &own = poses[index].position.v;
+    const float x = lane(own, 0);
+    const float y = lane(own, 1);
+    const float z = lane(own, 2);
+    const int parent = skeleton->bone(index)->parent;
+    Rows0134b9f0 rows;
+    float worldX;
+    float worldY;
+    float worldZ;
+    if (parent >= 0) {
+        Vec4 parentRotation = VECTOR_W.v;
+        Vec4 parentPosition = _mm_setzero_ps();
+        FUN_013ce660(skeleton, &parentRotation, parent, poses);
+        FUN_013ce2d0(skeleton, &parentPosition, parent, poses);
+        const Float4Data turn = {lane(parentRotation, 0), lane(parentRotation, 1),
+                                 lane(parentRotation, 2), lane(parentRotation, 3)};
+        FUN_0134b9f0(&rows, turn);
+        worldX =
+            rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + lane(parentPosition, 0);
+        worldY =
+            rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + lane(parentPosition, 1);
+        worldZ =
+            rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + lane(parentPosition, 2);
+    } else {
+        Float4A root(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                     lane(VECTOR_W.v, 3));
+        FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
+        makeWPositive(root);
+        const float originX = skeleton->position.x + skeleton->data->position.x;
+        const float originY = skeleton->position.y + skeleton->data->position.y;
+        const float originZ = skeleton->position.z + skeleton->data->position.z;
+        FUN_0134b9f0(&rows, root);
+        worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + originX;
+        worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + originY;
+        worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + originZ;
+    }
+    lane(world.position, 0) = worldX;
+    lane(world.position, 1) = worldY;
+    lane(world.position, 2) = worldZ;
+    lane(world.position, 3) = rows.rows[0].w;
+    *world.flags &= ~1;
+    *position = world.position;
 }

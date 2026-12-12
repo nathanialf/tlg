@@ -41,9 +41,8 @@ void Object016d3e80::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        reinterpret_cast<Vector4 &>(entry.unknown50) =
-            model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50);
+        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        makeWPositive(entry.unknown50.v);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -162,10 +161,10 @@ Object016bfd90::Object016bfd90(const Name &name)
 inline void Collection013dc4f0::reset()
 {
     unknown330 = 0;
-    pair340.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
-    pair370.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    pair340.set(_mm_setzero_ps(), Float4(VECTOR_W));
+    pair370.set(_mm_setzero_ps(), Float4(VECTOR_W));
     unknown360 = 0;
-    pair390.set(_mm_setzero_ps(), Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    pair390.set(_mm_setzero_ps(), Float4(VECTOR_W));
     unknown3d0 = 0;
     unknown3d4 = 0.0f;
     unknown10.reset(1, 2);

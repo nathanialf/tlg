@@ -23,8 +23,8 @@ void Locator00ab1a60::resetSettings()
     unknown240 = 0;
     unknown244 = 0;
     name248 = Name();
-    vector250 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    vector260 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    vector250 = VECTOR_W;
+    vector260 = VECTOR_W;
     unknown270 = 0;
     unknown274 = 0;
     name278 = Name();

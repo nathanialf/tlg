@@ -85,14 +85,13 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
         self->sets.at(i).frames.resize(count);
 }
 
-void FUN_00fdac40(float *value, float target, float speed, float step);        /* derived name */
-void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis);      /* derived name */
-void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second); /* derived name */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point);                /* derived name */
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);                 /* derived name */
-const Float4 &FUN_013d0100(Float4A &result, const void *object,
-                           const Float4 &value);          /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
+void FUN_00fdac40(float *value, float target, float speed, float step);          /* derived name */
+void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis);        /* derived name */
+void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second);   /* derived name */
+Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point);                  /* derived name */
+Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);                   /* derived name */
+Float4A &FUN_013d0100(Float4A &result, const void *object, const Float4 &value); /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);                        /* derived name */
 /* derived name: whether the direction lies within the limits (1 when it
  * does); not traced */
 int FUN_013e6c90(Float4A *direction, const void *limits);

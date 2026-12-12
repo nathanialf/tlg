@@ -87,7 +87,7 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
     void *target = step->target;
     self->requested = 0;
     if (target) {
-        const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        const Float4A unit(VECTOR_W);
         Request0136a480 request;
         request.rotation = unit;
         request.target = target;

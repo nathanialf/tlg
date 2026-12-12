@@ -91,6 +91,11 @@ void Object016d6130::FUN_01447300(int frame)
 // product first) are the base's, and the entry's vector half since the remainder is taken before the
 // splats (the base loads 1.0 before it splats the fraction, 0x1448ac6). Left: FUN_014047f0's residual
 // (func_0108cf60.cpp's note: the frame's model, then `from` and `to` in rbx and r15).
+// Round 1772F: FUN_00f861d0 takes the frame as a parameter (its own bytes: nothing handed back at
+// 0xf8659f), so the frame between is a local here, and Frame016c1128's constructor (zero, VECTOR_W) now
+// runs in the loop: 355 bytes for 801, 8 of 167 single-unit (was 805, 104 of 167 with the result by value); the loop is not unrolled. The base does not construct it (no store to
+// the frame before the call, FUN_01431a70 at 0x1431aa2 to 0x1431ada): the type's default constructor
+// writes nothing at these sites = the model question of tlg_game_frame.h, not this unit's.
 void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
 {
     const float rest = 1.0f - fraction;
@@ -98,7 +103,9 @@ void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
     const Vec4 fromWeight = _mm_set1_ps(rest);
     for (int i = 0; i < 5; ++i) {
         Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
-        setFrame(frames.at(frame), FUN_00f861d0(frames.at(from), frames.at(to), fraction));
+        Frame016c1128 between;
+        FUN_00f861d0(between, frames.at(from), frames.at(to), fraction);
+        setFrame(frames.at(frame), between);
         Array01343a80<Vector4> &vectors = vectorSets.at(i).vectors;
         vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
     }

@@ -31,14 +31,14 @@ void Object016a8bc8::reset()
     unknown50 = 3;
     unknown60 = 0;
     unknown70.set(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4Data w = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    const Float4 w(VECTOR_W);
     unknown80 = w;
     unknown90 = 0;
     unknown94 = 0;
     unknown98 = 0;
     unknownA0 = 0;
     unknownB0.set(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4Data z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    const Float4 z(VECTOR_Z);
     unknownC0 = z;
     nameD0 = Name();
     entries100.removeAll();

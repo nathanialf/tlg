@@ -16,6 +16,7 @@
 #define TLG_GAME_VECTOR_H
 
 #include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
 
 /* derived name: four floats in one 16-byte register, set lane by lane from
@@ -38,6 +39,18 @@ class Vector4 /* derived name */
 
     Vec4 v;
 };
+
+/* derived names: Float4's and Float4A's constructors from the vector,
+ * declared in tlg_math.h, which cannot see the class */
+inline Float4::Float4(const Vector4 &o)
+    : x(lane(o.v, 0)), y(lane(o.v, 1)), z(lane(o.v, 2)), w(lane(o.v, 3))
+{
+}
+
+inline Float4A::Float4A(const Vector4 &o)
+    : x(lane(o.v, 0)), y(lane(o.v, 1)), z(lane(o.v, 2)), w(lane(o.v, 3))
+{
+}
 
 /* derived names: the constants in the order every initializer builds them.
  * The squared epsilon is the product of the epsilon with itself (0x2edbe6fe,

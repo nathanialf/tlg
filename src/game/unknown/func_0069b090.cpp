@@ -63,9 +63,7 @@ static inline Float4A jointPoint(Cameras057c9390 *cameras, u32 slot, const Name 
 static inline void follow(Object016cb318 &object, const Float4A &from, const Vec4 &to, float radius)
 {
     object.setRadius(radius);
-    FUN_0135ead0(&object, from, to,
-                 Float4A(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), 0x400, 0, 0,
-                 1);
+    FUN_0135ead0(&object, from, to, Float4A(VECTOR_W), 0x400, 0, 0, 1);
 }
 
 /* the player's instruction's base position copied to the point at +0x280,

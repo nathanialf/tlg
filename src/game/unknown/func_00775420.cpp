@@ -40,10 +40,10 @@ Object00774560::Object00774560(const Name &name)
     unknown8c = 0;
     unknown90 = 0;
     unknown94 = 0;
-    unknowna0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknownb0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknownc0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknownd0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknowna0 = VECTOR_W;
+    unknownb0 = VECTOR_W;
+    unknownc0 = VECTOR_W;
+    unknownd0 = VECTOR_W;
     namee0 = D_5817a30;
     namee4 = D_5817a34;
     unknowne8 = 90.0f;
@@ -97,13 +97,13 @@ void FUN_0136b6f0(Object0136b6f0 *object)
     object->unknown74 = 0;
     object->unknown78 = 0;
     object->unknown80 = 0;
-    object->unknown90 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    object->unknowna0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->unknown90 = VECTOR_W;
+    object->unknowna0 = VECTOR_W;
     object->arrayb0.clear();
     object->unknownc8 = 0;
-    object->unknownd0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->unknownd0 = VECTOR_W;
     object->unknowne0 = 0;
-    object->unknownf0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    object->unknownf0 = VECTOR_W;
     object->ref100.clear();
 }
 
@@ -123,7 +123,7 @@ void FUN_00774760(Object00774760 *self, const Start00774760 *start) /* derived n
     self->unknown94 = 0;
     self->unknownf4 = 1;
     self->unknownf8 = 0.0f;
-    const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    const Float4A unit(VECTOR_W);
     self->rotation = unit;
 }
 
@@ -144,7 +144,7 @@ void FUN_00765630(Object00774760 *self, const Start00774760 *start) /* derived n
     self->unknown94 = 0;
     self->unknownf4 = 1;
     self->unknownf8 = 0.0f;
-    const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    const Float4A unit(VECTOR_W);
     self->rotation = unit;
 }
 
@@ -154,8 +154,8 @@ void FUN_00765630(Object00774760 *self, const Start00774760 *start) /* derived n
  * and the constant read again for the second) */
 void Object00774560::slot7(Pose0077bac0 *)
 {
-    unknown68->rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown68->position = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown68->rotation = VECTOR_W;
+    unknown68->position = VECTOR_W;
 }
 
 /* derived names: the overrides of slot 6 in the classes over 0x16acd78 that
@@ -438,9 +438,10 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             Float4A turned;
             FUN_01343bb0(&turned, Float4A(reinterpret_cast<const Float4Data &>(VECTOR_Y)),
                          Float4A(-product.x, -product.y, -product.z, product.w));
-            const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+            const Vector4 &up = VECTOR_Y;
             Float4A between;
-            FUN_00208b90(&between, up.x, up.y, up.z, turned.x, turned.y, turned.z);
+            FUN_00208b90(&between, lane(up.v, 0), lane(up.v, 1), lane(up.v, 2), turned.x, turned.y,
+                         turned.z);
             const Float4A rotation(between);
             Float4A axis;
             unknown70->unknowne0 = FUN_0134bb20(rotation, axis);

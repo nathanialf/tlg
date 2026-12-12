@@ -18,7 +18,7 @@ struct Span009873b0 { /* derived name */
 
     Span009873b0()
     {
-        const Float4Data w = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        const Float4 w(VECTOR_W);
         from = w;
         to = w;
         angles[0] = 0.0f;

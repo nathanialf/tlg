@@ -26,9 +26,7 @@ struct Element0135b560 { /* derived name */
         : unknown0(0.0f), unknown4(0.0f), unknown8(0.0f), unknownc(0.0f), unknown10(1.0f),
           unknown14(1.0f), unknown18(0.99f), unknown1c(200.0f), unknown20(100.0f),
           unknown30(-1.0f, -1.0f, -1.0f, 1.0f), unknown40(1.0f, 1.0f, 1.0f, 1.0f), unknown50(0.2f),
-          unknown54(0.3f), unknown58(1.0f),
-          unknown60(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-          unknown70(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+          unknown54(0.3f), unknown58(1.0f), unknown60(VECTOR_W), unknown70(VECTOR_W)
     {
     }
 

@@ -57,11 +57,11 @@ struct Member01367690 { /* derived name */
  * emptied by compare-and-swap and dropped */
 void FUN_013618c0(Member01367690 *member) /* derived name */
 {
-    member->unknown0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    member->unknown10 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    member->unknown20 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    member->unknown30 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    member->unknown40 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown0 = VECTOR_W;
+    member->unknown10 = VECTOR_W;
+    member->unknown20 = VECTOR_W;
+    member->unknown30 = VECTOR_W;
+    member->unknown40 = VECTOR_W;
     member->unknown50 = 0;
     member->unknown58 = -1;
     member->name5c.release();
@@ -69,7 +69,7 @@ void FUN_013618c0(Member01367690 *member) /* derived name */
     for (int i = 0; i < 6; ++i)
         member->unknown64[i] = FLT_MAX;
     member->unknown7c = 0.0f;
-    member->unknown80 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    member->unknown80 = VECTOR_W;
     member->name90.release();
     member->unknown94 = FLT_MAX;
     member->unknown98 = 0;
@@ -92,9 +92,9 @@ void FUN_013618c0(Member01367690 *member) /* derived name */
 // measured.
 void Slot013672d0::FUN_01361760()
 {
-    unknown0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown10 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown20 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown0 = VECTOR_W;
+    unknown10 = VECTOR_W;
+    unknown20 = VECTOR_W;
     unknown30 = 0.0f;
     for (int i = 0; i < 4; ++i)
         unknown34[i] = FLT_MAX;

@@ -155,11 +155,11 @@ void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
  * file's VECTOR_HALF, and its cosine in w */
 static inline void setTurn(Float4A &turn, const Float4Data &axis, float degrees) /* derived name */
 {
-    const Float4Data &half = reinterpret_cast<const Float4Data &>(VECTOR_HALF);
-    const float ax = (degrees * half.x - 90.0f) * 0.017453292f;
-    const float ay = (degrees * half.y - 90.0f) * 0.017453292f;
-    const float az = (degrees * half.z - 90.0f) * 0.017453292f;
-    const float aw = degrees * 0.017453292f * half.w;
+    const Vector4 &half = VECTOR_HALF;
+    const float ax = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
+    const float ay = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
+    const float az = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
+    const float aw = degrees * 0.017453292f * lane(half.v, 3);
     const float x = axis.x;
     const float y = axis.y;
     const float z = axis.z;
@@ -178,7 +178,7 @@ static inline void setTurn(Float4A &turn, const Float4Data &axis, float degrees)
  * turn through FUN_0134b990, with their sines and cosines */
 inline void Fan016c1640::setDirections(Vector4 &turn)
 {
-    directions[3] = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Z));
+    directions[3] = VECTOR_Z;
     sines[3] = 0.0f;
     cosines[3] = 1.0f;
     for (int j = 1; j <= 3; ++j) {
@@ -201,14 +201,12 @@ inline void Fan016c1640::setDirections(Vector4 &turn)
 /* the fields from +0x650 (inlined in FUN_0110cc00): each fan turned 45
  * degrees past the one before about the unit's VECTOR_Z */
 inline Sight016c1640::Sight016c1640()
-    : unknown0(0), unknown10(_mm_setzero_ps()),
-      unknown20(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X))),
-      unknown30(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X))), unknown40(0),
-      unknown50(_mm_setzero_ps()), unknown60(0), unknown64(1), unknown68(1), unknown6c(1),
-      unknown70(_mm_setzero_ps()), unknown90(_mm_setzero_ps()), unknowna0(0), unknownb0(0),
-      unknownb8(0), unknownc0(), unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0), unknownf8(0),
-      unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110(), unknown188(1), unknown18c(1.0f),
-      unknown190(6.0f, 40.0f, 30.0f, 10.0f), unknown1a0(6.0f, 6.0f, 12.0f, 20.0f),
+    : unknown0(0), unknown10(_mm_setzero_ps()), unknown20(VECTOR_X), unknown30(VECTOR_X),
+      unknown40(0), unknown50(_mm_setzero_ps()), unknown60(0), unknown64(1), unknown68(1),
+      unknown6c(1), unknown70(_mm_setzero_ps()), unknown90(_mm_setzero_ps()), unknowna0(0),
+      unknownb0(0), unknownb8(0), unknownc0(), unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0),
+      unknownf8(0), unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110(), unknown188(1),
+      unknown18c(1.0f), unknown190(6.0f, 40.0f, 30.0f, 10.0f), unknown1a0(6.0f, 6.0f, 12.0f, 20.0f),
       unknown1b0(10.0f), unknown1b4(0.5f), unknown1b8(0), unknown1bc(0), unknown1c0(0),
       unknown1c4(1.0f), unknown1c8(1.0f), unknown1d0(_mm_setzero_ps()), unknown1f0(), unknown210(0),
       unknown214(0), unknown220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W.v),
@@ -231,11 +229,11 @@ inline Sight016c1640::Sight016c1640()
  * each axis copied lane by lane from this file's VECTOR_X and VECTOR_W */
 inline void Element016d5cb0::reset()
 {
-    unknown140 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown140 = VECTOR_X;
     unknown150 = _mm_setzero_ps();
-    unknown160 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
-    unknown110 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown120 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown160 = VECTOR_X;
+    unknown110 = VECTOR_W;
+    unknown120 = VECTOR_W;
 }
 
 /* FUN_01435930: the element's frame moved along its own x axis by the
@@ -255,7 +253,7 @@ inline void Element016d5cb0::reset()
 Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
 {
     const Frame01435930 from = *element.frame;
-    rotation = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    rotation = VECTOR_W;
     const AxisValue01353470 axis = axisX(from.rotation);
     const float reach = element.reach94;
     position.set(reach * axis.f[0] + from.position.x, reach * axis.f[1] + from.position.y,
@@ -271,10 +269,10 @@ Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
  * the value at +0x220 cleared, then each of the 7 elements reset */
 void Object016d5cb0::FUN_0141ea00()
 {
-    unknown1e0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown1f0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown200 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
-    unknown210 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    unknown1e0 = VECTOR_W;
+    unknown1f0 = VECTOR_W;
+    unknown200 = VECTOR_X;
+    unknown210 = VECTOR_X;
     unknown220 = 0;
     for (unsigned i = 0; i < 7; ++i)
         elements[i].reset();
@@ -288,13 +286,19 @@ void Object016d5cb0::FUN_0141ea00()
 // is register allocation: the base keeps the hidden pointer's address made again after each call
 // (`lea rdi, [rbp-0x50]`) and the to-frame's offset in r15 throughout, this build holds the
 // address in r14/r15 across the third to sixth calls, so `this` and the offset are spilled
+// Round 1772F: FUN_00f861d0 takes the frame as a parameter (its own bytes: nothing handed back at
+// 0xf8659f), so the frame between is a local here, and Frame016c1128's constructor (zero, VECTOR_W) now
+// runs in the loop: 251 bytes for 556, 10 of 125 single-unit (was 556, 113 of 125 with the result by value); the loop is not unrolled. The base does not construct it (no store to
+// the frame before the call, FUN_01431a70 at 0x1431aa2 to 0x1431ada): the type's default constructor
+// writes nothing at these sites = the model question of tlg_game_frame.h, not this unit's.
 void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, float end)
 {
     const float range = end - start;
     for (int i = 0; i < 7; ++i) {
         Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
-        setFrame(frames.at(frame),
-                 FUN_00f861d0(frames.at(from), frames.at(to), start + range * (i / 6.0f)));
+        Frame016c1128 between;
+        FUN_00f861d0(between, frames.at(from), frames.at(to), start + range * (i / 6.0f));
+        setFrame(frames.at(frame), between);
     }
 }
 
@@ -327,16 +331,9 @@ Object016c1640::Object016c1640(const Name &name)
       unknown280(0), unknown290(0.0f, 1.0f, 0.0f, 0.0f), unknown2a0(60.0f), unknown2a4(3),
       unknown2a8(0.6f), unknown2ac(1.0f), unknown2b0(1.0f), unknown2b4(), unknown2f8(),
       unknown304(7.0f), unknown308(-14.5f), unknown30c(1.0f), unknown310(), unknown324(),
-      unknown330(0), unknown338(1.0f), unknown33c(),
-      unknown350(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      unknown360(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown370(0),
-      points380{Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)),
-                Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))},
+      unknown330(0), unknown338(1.0f), unknown33c(), unknown350(VECTOR_W), unknown360(VECTOR_W),
+      unknown370(0),
+      points380{VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W},
       unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0), unknown404(0.5f), unknown408(1),
       unknown40c(0.2f), unknown410(2.5f), unknownf20(_mm_setzero_ps()), unknownf30(VECTOR_W.v)
 {
@@ -364,10 +361,8 @@ struct Transform014310d0 { /* derived name */
 
     void setIdentity() /* derived name: both lanes from this file's VECTOR_W */
     {
-        reinterpret_cast<Float4A &>(position) =
-            Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-        reinterpret_cast<Float4A &>(rotation) =
-            Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        reinterpret_cast<Float4A &>(position) = VECTOR_W;
+        reinterpret_cast<Float4A &>(rotation) = VECTOR_W;
     }
 
     Vec4 position;       /* +0x0 */

@@ -50,21 +50,21 @@ Record013e8590::Record013e8590()
  * input is live, y's and z's after it). */
 void FUN_013e9220(Float4 *out, float cosine) /* derived name */
 {
-    const Float4Data &low = reinterpret_cast<const Float4Data &>(VECTOR_MINUS_ONE);
-    const Float4Data &high = reinterpret_cast<const Float4Data &>(VECTOR_ONE);
-    const Float4Data &half = reinterpret_cast<const Float4Data &>(VECTOR_HALF);
-    const float x = cosine < low.x ? low.x : std::min(high.x, cosine);
-    const float y = cosine < low.y ? low.y : std::min(high.y, cosine);
-    const float z = cosine < low.z ? low.z : std::min(high.z, cosine);
-    const float w = cosine < low.w ? low.w : std::min(high.w, cosine);
+    const Vector4 &low = VECTOR_MINUS_ONE;
+    const Vector4 &high = VECTOR_ONE;
+    const Vector4 &half = VECTOR_HALF;
+    const float x = cosine < lane(low.v, 0) ? lane(low.v, 0) : std::min(lane(high.v, 0), cosine);
+    const float y = cosine < lane(low.v, 1) ? lane(low.v, 1) : std::min(lane(high.v, 1), cosine);
+    const float z = cosine < lane(low.v, 2) ? lane(low.v, 2) : std::min(lane(high.v, 2), cosine);
+    const float w = cosine < lane(low.v, 3) ? lane(low.v, 3) : std::min(lane(high.v, 3), cosine);
     const float hx = x * 0.5f;
-    const float sx = half.x - hx;
+    const float sx = lane(half.v, 0) - hx;
     const float hy = y * 0.5f;
-    const float sy = half.y - hy;
+    const float sy = lane(half.v, 1) - hy;
     const float hz = z * 0.5f;
-    const float sz = half.z - hz;
+    const float sz = lane(half.v, 2) - hz;
     const float hw = w * 0.5f;
-    const float cw = half.w + hw;
+    const float cw = lane(half.v, 3) + hw;
     const Vec4 squares = _mm_max_ps(_mm_setr_ps(sx, sy, sz, cw), _mm_setzero_ps());
     out->x = sqrtf(component<0>(squares));
     out->y = sqrtf(component<1>(squares));
@@ -127,10 +127,10 @@ void FUN_00fe1740(Bend00fe1740 *self) /* derived name */
     } else {
         axis = x;
     }
-    const Float4Data &z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+    const Vector4 &z = VECTOR_Z;
     Turn00fbd0c0 turn;
-    turn.x = (axis.y * z.z - axis.z * z.y) * self->amount;
-    turn.y = (axis.z * z.x - axis.x * z.z) * self->amount;
+    turn.x = (axis.y * lane(z.v, 2) - axis.z * lane(z.v, 1)) * self->amount;
+    turn.y = (axis.z * lane(z.v, 0) - axis.x * lane(z.v, 2)) * self->amount;
     turn.sine = 0.0f;
     turn.cosine = 1.0f;
     Float4A bent(reinterpret_cast<const Float4Data &>(VECTOR_W));

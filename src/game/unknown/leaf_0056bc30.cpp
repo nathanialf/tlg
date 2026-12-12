@@ -12,7 +12,7 @@
 void FUN_0056bc30(Float4 *planes, Float4 *edges, const Float4 *corners,
                   const Float4 *normals) /* derived name */
 {
-    const Float4Data &up = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+    const Vector4 &up = VECTOR_Y;
     for (int i = 0; i < 4; ++i) {
         const Float4 &normal = normals[i];
         planes[i] =
@@ -23,9 +23,9 @@ void FUN_0056bc30(Float4 *planes, Float4 *edges, const Float4 *corners,
         const float dx = to.x - from.x;
         const float dy = to.y - from.y;
         const float dz = to.z - from.z;
-        const float x = up.y * dz - up.z * dy;
-        const float y = up.z * dx - up.x * dz;
-        const float z = up.x * dy - up.y * dx;
+        const float x = lane(up.v, 1) * dz - lane(up.v, 2) * dy;
+        const float y = lane(up.v, 2) * dx - lane(up.v, 0) * dz;
+        const float z = lane(up.v, 0) * dy - lane(up.v, 1) * dx;
         edges[i] = Float4(x, y, z, x * from.x + y * from.y + z * from.z);
     }
 }

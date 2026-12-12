@@ -173,10 +173,10 @@ inline void setFrame(Frame016c1128 &frame, const Frame016c1128 &from)
 }
 
 /* derived name: the frame between two at a fraction, the rotation turned to
- * w not negative; returned through the hidden pointer. Its body is not
- * written. */
-Frame016c1128 FUN_00f861d0(const Frame016c1128 &from, const Frame016c1128 &to,
-                           float fraction); /* derived name */
+ * w not negative, written into the frame given (a parameter, not a result:
+ * the function hands nothing back, 0xf8659f; it may be one of the two) */
+void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
+                  float fraction); /* derived name */
 
 /* derived name: the turn between two directions (derived from the object at
  * the second argument and the third), into out; its body is
