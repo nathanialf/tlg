@@ -26,9 +26,19 @@ struct Transform00c09610 {
 };
 
 /* derived names: an entry of the second stack: a block that owns another,
- * released before it */
+ * released before it; FUN_00c07990 reads the owned block as one weight per
+ * entry of a blend when the count at +0x8 is not 0 (`cmp dword [r14+8], 0`
+ * at 0xc07a3b) */
 struct Holder00c09610 {
+    /* the weight of entry `index` (a signed index: `sar rax, 0x1e` at
+     * 0xc07ace) */
+    const float &operator[](int index) const
+    {
+        return static_cast<const float *>(block)[index];
+    }
+
     void *block;
+    u32 count; /* +0x8 */
 };
 
 /* derived names: the object at +0xf0, a rotation at +0x20 (FUN_00c09230) */

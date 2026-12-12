@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
@@ -153,24 +154,24 @@ void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
 /* derived names: a turn of `degrees` about `axis`: the half angle's sine as
  * the cosine a quarter turn back in x, y and z, lane by lane over this
  * file's VECTOR_HALF, and its cosine in w */
-static inline void setTurn(Float4A &turn, const Float4Data &axis, float degrees) /* derived name */
+static inline void setTurn(Vector4 &turn, const Vector4 &axis, float degrees) /* derived name */
 {
     const Vector4 &half = VECTOR_HALF;
     const float ax = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
     const float ay = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
     const float az = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
     const float aw = degrees * 0.017453292f * lane(half.v, 3);
-    const float x = axis.x;
-    const float y = axis.y;
-    const float z = axis.z;
+    const float x = lane(axis.v, 0);
+    const float y = lane(axis.v, 1);
+    const float z = lane(axis.v, 2);
     const float cx = cosf(ax);
     const float cy = cosf(ay);
     const float cz = cosf(az);
     const float cw = cosf(aw);
-    turn.x = x * cx;
-    turn.y = y * cy;
-    turn.z = z * cz;
-    turn.w = cw;
+    lane(turn.v, 0) = x * cx;
+    lane(turn.v, 1) = y * cy;
+    lane(turn.v, 2) = z * cz;
+    lane(turn.v, 3) = cw;
 }
 
 /* the seven directions of a fan: the unit's VECTOR_Z in the middle, then
@@ -217,8 +218,7 @@ inline Sight016c1640::Sight016c1640()
         Fan016c1640 &fan = fans[i];
         fan.setAngle(60.0f);
         Vector4 turn = VECTOR_W;
-        setTurn(reinterpret_cast<Float4A &>(turn), reinterpret_cast<const Float4Data &>(VECTOR_Z),
-                degrees);
+        setTurn(turn, VECTOR_Z, degrees);
         fan.turn = turn;
         fan.setDirections(turn);
         degrees += 45.0f;
@@ -354,27 +354,27 @@ Object016c1640::Object016c1640(const Name &name)
  * assigned keeps the rotation's half in the frame) */
 struct Transform014310d0 { /* derived name */
 
-    Transform014310d0(const Vec4 &position, const Float4Data &rotation)
+    Transform014310d0(const Float4A &position, const Float4A &rotation)
         : position(position), rotation(rotation)
     {
     }
 
     void setIdentity() /* derived name: both lanes from this file's VECTOR_W */
     {
-        reinterpret_cast<Float4A &>(position) = VECTOR_W;
-        reinterpret_cast<Float4A &>(rotation) = VECTOR_W;
+        position = VECTOR_W;
+        rotation = VECTOR_W;
     }
 
-    Vec4 position;       /* +0x0 */
-    Float4Data rotation; /* +0x10 */
+    Float4A position; /* +0x0 */
+    Float4A rotation; /* +0x10 */
 };
 
 /* derived names: the object whose position and rotation at +0x20 a locator
  * of kind 1 takes; the rest is not traced */
 struct Held014310d0 { /* derived name */
     u8 unknown0[0x20];
-    Vec4 position;       /* +0x20 */
-    Float4Data rotation; /* +0x30 */
+    Float4A position; /* +0x20 */
+    Float4A rotation; /* +0x30 */
 };
 
 /* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its pose
@@ -417,8 +417,7 @@ void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derive
                 *out = self->poses[parent];
             } else {
                 FUN_013ce2d0(skeleton, &out->position, parent, skeleton->poses);
-                FUN_013ce660(skeleton, reinterpret_cast<Vec4 *>(&out->rotation), parent,
-                             skeleton->poses);
+                FUN_013ce660(skeleton, &out->rotation, parent, skeleton->poses);
             }
         }
     } else if (self->kind == 1) {
@@ -427,8 +426,7 @@ void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derive
         if (joint >= 0 && !held) {
             FadeSkeleton013ce2d0 *skeleton = self->skeleton2;
             FUN_013ce2d0(skeleton, &out->position, joint, skeleton->poses);
-            FUN_013ce660(skeleton, reinterpret_cast<Vec4 *>(&out->rotation), joint,
-                         skeleton->poses);
+            FUN_013ce660(skeleton, &out->rotation, joint, skeleton->poses);
         } else if (held) {
             *out = Transform014310d0(held->position, held->rotation);
         } else {
@@ -470,4 +468,132 @@ int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle) /* derived name */
     axisAngle.y = y * scale;
     axisAngle.z = z * scale;
     return 1;
+}
+
+/* derived names: an object that carries a frame at +0x10 forward along the
+ * frame's x axis by the length at +0x94 and turns it by one of two rotations
+ * (+0x70, or +0x120 when asked); the rest is not traced */
+struct Mover01435930 { /* derived name */
+    u8 unknown0[0x10];
+    JointFrame013eb0a0 *frame; /* +0x10 */
+    u8 unknown18[0x58];
+    Float4A turn70; /* +0x70 */
+    u8 unknown80[0x14];
+    float reach; /* +0x94 */
+    u8 unknown98[0x88];
+    Float4A turn120; /* +0x120 */
+};
+
+/* derived name: the object's frame moved forward along its x axis and
+ * turned, into out and stored back; out's rotation first this file's
+ * VECTOR_W */
+// NONMATCHING: 74/77 at the base's 294 bytes (round 1798F, 6 compiles; k_pool). Left: one store's place: the
+// base stores the first lane of this file's VECTOR_W into out (`mov [rbx+0x10], eax`, 0x1435987) before the
+// frame's rotation reaches its slot (`vmovaps [rbp-0x50], xmm0`, 0x143598e); here the rotation first. The
+// frame's copy, out's lanes, the product's two arms and the store back are the base's. FUN_01353470 and
+// FUN_013439c0 are class K (out of line here as in the base).
+void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
+{
+    const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
+    out->rotation = Float4A(VECTOR_W);
+    const AxisValue01353470 axis = axisX(frame.rotation);
+    const float reach = self->reach;
+    const float x = frame.position.x + reach * axis.f[0];
+    const float y = frame.position.y + reach * axis.f[1];
+    const float z = frame.position.z + reach * axis.f[2];
+    const float w = frame.position.w;
+    out->position.x = x;
+    out->position.y = y;
+    out->position.z = z;
+    out->position.w = w;
+    if (second)
+        out->rotation = product(frame.rotation, self->turn120);
+    else
+        out->rotation = product(frame.rotation, self->turn70);
+    JointFrame013eb0a0 &target = *self->frame;
+    target.position = out->position;
+    target.rotation = out->rotation;
+}
+
+/* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */
+void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
+
+/* derived names: a vector turned from one direction toward another by the
+ * fraction `t` of the angle between them, its length the lengths' blend:
+ * zero when either is shorter than 1e-30's root; where the two are parallel
+ * the plain blend set and its length restored, and where that vanishes too
+ * (opposite directions) the blend of the two turned a quarter about
+ * FUN_013f3530's axis; otherwise the first direction turned through
+ * FUN_0134b990 about the cross product by `t` of the angle (acosf of the
+ * clamped cosine, in degrees), the turn's half angle's sine as the cosine a
+ * quarter turn back over this file's VECTOR_HALF, its cosine in w. The
+ * same text as FUN_0102ff00 (func_0102fcb0.cpp), over this file's constants. */
+// NONMATCHING: round 1800F: FUN_0102ff00's text (func_0102fcb0.cpp), where its note gives what
+// remains; here FUN_013f3530 is only declared, so (2) and (3) of that note apply.
+void FUN_0113e970(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
+{
+    const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
+    const float toSq = to->z * to->z + to->y * to->y + to->x * to->x;
+    if (fromSq < 1e-30f || toSq < 1e-30f) {
+        out->set(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    const float fromInv = 1.0f / sqrtf(fromSq);
+    const float toInv = 1.0f / sqrtf(toSq);
+    const Float4 a(from->x * fromInv, from->y * fromInv, from->z * fromInv, from->w);
+    const float bx = to->x * toInv;
+    const float by = to->y * toInv;
+    const float bz = to->z * toInv;
+    const float s = 1.0f - t;
+    const float length = fromSq * fromInv * s + toSq * toInv * t;
+    const float cx = a.y * bz - a.z * by;
+    const float cy = a.z * bx - a.x * bz;
+    const float cz = a.x * by - a.y * bx;
+    const float crossSq = cx * cx + cy * cy + cz * cz;
+    Float4 p;
+    if (crossSq < 1e-30f) {
+        out->set(t * to->x + s * from->x, t * to->y + s * from->y, t * to->z + s * from->z,
+                 t * to->w + s * from->w);
+        float sq = out->x * out->x + out->y * out->y + out->z * out->z;
+        if (sq < 1e-30f) {
+            FUN_013f3530(p, a);
+            const float ux = p.y * a.z - p.z * a.y;
+            const float uy = p.z * a.x - p.x * a.z;
+            const float uz = p.x * a.y - p.y * a.x;
+            const float vx = by * p.z - bz * p.y;
+            const float vy = bz * p.x - bx * p.z;
+            const float vz = bx * p.y - by * p.x;
+            out->set(ux * s + vx * t, uy * s + vy * t, uz * s + vz * t, 0.0f);
+            sq = out->x * out->x + out->y * out->y + out->z * out->z;
+        }
+        const float scale = (sq < 1e-30f ? 0.0f : 1.0f / sqrtf(sq)) * length;
+        out->x = out->x * scale;
+        out->y = out->y * scale;
+        out->z = out->z * scale;
+        return;
+    }
+    const float crossInv = 1.0f / sqrtf(crossSq);
+    const float x = cx * crossInv;
+    const float y = cy * crossInv;
+    const float z = cz * crossInv;
+    const float cosine = a.x * bx + a.y * by + a.z * bz;
+    const float degrees =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f * t;
+    Vector4 turn = VECTOR_W;
+    const Vector4 &half = VECTOR_HALF;
+    const float hx = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
+    const float hy = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
+    const float hz = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    lane(turn.v, 0) = x * sx;
+    lane(turn.v, 1) = y * sy;
+    lane(turn.v, 2) = z * sz;
+    lane(turn.v, 3) = cw;
+    out->set(a.x, a.y, a.z, a.w);
+    FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
+    out->set(length * out->x, length * out->y, length * out->z, out->w);
 }

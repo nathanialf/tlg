@@ -1,12 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_object016d6730.h"
+#include "tlg_game_rotation.h"
 
-/* derived names: the point turned by a rotation in place (leaf_0134b990.cpp)
- * and the rotation multiplied on the right by another (leaf_00616e70.cpp) */
-struct Quaternion;                                             /* derived name */
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point); /* derived name */
-void FUN_00616e70(Quaternion *q, const Quaternion *r);         /* derived name */
+/* derived name: the rotation multiplied on the right by another
+ * (leaf_00616e70.cpp) */
+void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
 
 /* derived name: slot 0 of the class whose vtable is at 0x16d6730, its key
  * function: the frame kept at +0x60 (as slot 0 of its base does), then the
@@ -28,13 +27,13 @@ void Object016d6730::slot0(const Pair014715d0 *frame)
     Pair014715d0 placed = *frame;
     const Pair014715d0 &root = lists28[0].at(root114);
     Float4A point = reinterpret_cast<const Float4Data &>(root.first);
-    FUN_0134b990(reinterpret_cast<const Float4 *>(&placed.second), &point);
+    FUN_0134b990(reinterpret_cast<const Float4A *>(&placed.second), &point);
     Float4Data &position = reinterpret_cast<Float4Data &>(placed.first);
     position.x += point.x;
     position.y += point.y;
     position.z += point.z;
-    FUN_00616e70(reinterpret_cast<Quaternion *>(&placed.second),
-                 reinterpret_cast<const Quaternion *>(&root.second));
+    FUN_00616e70(reinterpret_cast<Float4A *>(&placed.second),
+                 reinterpret_cast<const Float4A *>(&root.second));
     setAxis(position160, reinterpret_cast<const AxisValue01353470 &>(placed.first));
     setAxis(rotation170, reinterpret_cast<const AxisValue01353470 &>(placed.second));
     setAxis(axis180, axisX(reinterpret_cast<const Float4A &>(rotation170)));

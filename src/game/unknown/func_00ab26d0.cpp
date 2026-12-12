@@ -99,8 +99,8 @@ int FUN_00ab1a60(lua_State *state) /* derived name */
         return 0;
     Locator00ab1a60 *attached = static_cast<Locator00ab1a60 *>(child);
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
-    Float4 rotation = unit;
+    Float4 rotation;
+    rotation = Float4(VECTOR_W);
     FUN_00a9a240(parent, interest->unknown28, &position, &rotation);
     FUN_00a9a090(attached, parent);
     FUN_00c57c10(attached, &position);
@@ -144,8 +144,8 @@ int FUN_00ab1d60(lua_State *state)
     Locator00ab1a60 *locator = static_cast<Locator00ab1a60 *>(object);
     locator->resetSettings();
     FUN_00c57c10(locator, &point);
-    const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
-    Float4 rotation = unit;
+    Float4 rotation;
+    rotation = Float4(VECTOR_W);
     FUN_00c57f00(locator, &rotation);
     pushNumber(state, 1.0f);
     return 1;

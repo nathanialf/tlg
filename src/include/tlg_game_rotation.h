@@ -132,12 +132,12 @@ inline void makeWPositive(Vector4Loop &q) /* derived name */
     q = Vector4Loop(r[0], r[1], r[2], r[3]);
 }
 
-/* derived name: a vector set lane by lane from a constant copied whole as
- * four plain floats (two 64-bit loads, then four 32-bit stores: the copy
- * reaches the lanes as integers) */
+/* derived name: a vector set lane by lane from a constant first copied
+ * into four plain floats (two 64-bit loads, then four 32-bit stores: the
+ * copy reaches the lanes as integers, FUN_013cf950 at 0x13cfa4b) */
 inline void setLanes(Vec4 &dst, const Vector4 &src) /* derived name */
 {
-    const Float4Data value = reinterpret_cast<const Float4Data &>(src);
+    const Float4A value(src);
     lane(dst, 0) = value.x;
     lane(dst, 1) = value.y;
     lane(dst, 2) = value.z;

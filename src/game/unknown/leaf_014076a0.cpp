@@ -32,13 +32,13 @@ void FUN_014076a0(Track014076a0 *self) /* derived name */
 {
     FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;
     const int joint = self->joint;
-    FUN_013ce2d0(&skeleton, reinterpret_cast<Vec4 *>(&self->position), joint, skeleton.poses);
-    FUN_013ce660(&skeleton, reinterpret_cast<Vec4 *>(&self->rotation), joint, skeleton.poses);
+    FUN_013ce2d0(&skeleton, &self->position, joint, skeleton.poses);
+    FUN_013ce660(&skeleton, &self->rotation, joint, skeleton.poses);
     setAxis(self->axisX, axisX(self->rotation));
     setAxis(self->axisY, axisY(self->rotation));
     FadeSkeleton013ce2d0 &skeleton2 = self->model->skeleton;
     const int joint2 = self->joint2;
-    FUN_013ce2d0(&skeleton2, reinterpret_cast<Vec4 *>(&self->position2), joint2, skeleton2.poses);
-    FUN_013ce660(&skeleton2, reinterpret_cast<Vec4 *>(&self->rotation2), joint2, skeleton2.poses);
+    FUN_013ce2d0(&skeleton2, &self->position2, joint2, skeleton2.poses);
+    FUN_013ce660(&skeleton2, &self->rotation2, joint2, skeleton2.poses);
     setAxis(self->axisX2, axisX(self->rotation2));
 }

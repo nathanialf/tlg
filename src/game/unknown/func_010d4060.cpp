@@ -49,6 +49,14 @@ struct Corner010d21a0 { /* derived name */
 // 0x10d2312 returns: 74/100 at the base's 450 bytes): not kept, because the whole assignment of the unit's
 // VECTOR_W before the call can then only be written as a cast between two four-float models; it waits for
 // the unit constants typed on the class.
+// Round 1792F (two compiles, no cast): on Vector4 (`rotation = VECTOR_W` before the call, a Vector4 from
+// q's four lanes after): the first copy whole as the base, but q's lanes built in registers (`vinsertps`)
+// and the failed arm's copy whole: 34/100, 411 B. On Vector4Loop with the first copy
+// `Vector4Loop(lane(VECTOR_W.v, 0), ...)`, the failed arm `const Float4A w(VECTOR_W); rotation.set(...)`:
+// q's whole copy and the failed arm's two 64-bit loads are the base's, but the first copy becomes the
+// lanes' integer moves too (12/106 in order, 57 aligned, 461 B). Lead: on Vector4Loop, the first copy as
+// the unit's own whole form `_mm_store_ps(rotation.v, VECTOR_W.v)` (an aligned store of the loaded
+// vector, no cast).
 void FUN_010d21a0(Float4A &rotation, const Corner010d21a0 &corner) /* derived name */
 {
     const float x = corner.front.x - corner.origin.x;

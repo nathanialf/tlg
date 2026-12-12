@@ -25,13 +25,13 @@ struct Axes01000aa0 { /* derived name */
     static Axes01000aa0 make()
     {
         Axes01000aa0 axes;
-        const Float4Data x = reinterpret_cast<const Float4Data &>(VECTOR_X);
+        const Float4A x(VECTOR_X);
         axes.directions[0] = x;
         axes.directions[1].set(-x.x, -x.y, -x.z, x.w);
-        const Float4Data y = reinterpret_cast<const Float4Data &>(VECTOR_Y);
+        const Float4A y(VECTOR_Y);
         axes.directions[2].set(-y.x, -y.y, -y.z, y.w);
         axes.directions[3] = y;
-        const Float4Data z = reinterpret_cast<const Float4Data &>(VECTOR_Z);
+        const Float4A z(VECTOR_Z);
         axes.directions[4] = z;
         axes.directions[5].set(-z.x, -z.y, -z.z, z.w);
         return axes;

@@ -70,9 +70,8 @@ void FUN_0134be00(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
         }
         return;
     }
-    Float4A value = kind == 0 && count >= 0 && count < (int)out->size()
-                        ? out->at(count)
-                        : Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    Float4A value =
+        kind == 0 && count >= 0 && count < (int)out->size() ? out->at(count) : Float4A(VECTOR_W);
     FUN_00c8edb0(reader, &value);
     FUN_0134c2c0(out, value, kind, count);
 }

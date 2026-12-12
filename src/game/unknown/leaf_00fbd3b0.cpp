@@ -2,15 +2,9 @@
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_libc.h"
 
-/* derived names: a rotation as a quaternion, x, y, z and w, 16-byte
- * aligned (leaf_00616e70.cpp) */
-struct alignas(16) Quaternion { /* derived name */
-    float x, y, z, w;
-};
-
 /* derived name: the rotation multiplied on the right by another, in place
  * (leaf_00616e70.cpp) */
-void FUN_00616e70(Quaternion *q, const Quaternion *r);
+void FUN_00616e70(Float4A *q, const Float4A *r);
 
 /* derived names: the turn about one axis (0 x, 1 y, 2 z) by an angle given
  * as its sine and cosine, as a quaternion: the half angle's cosine from the
@@ -39,6 +33,6 @@ void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis) /* deri
     sign.f = sine;
     size.bits = (size.bits & 0x7fffffffu) | (sign.bits >> 31) << 31;
     lanes[axis] = size.f;
-    const Quaternion turn = {lanes[0], lanes[1], lanes[2], lanes[3]};
-    FUN_00616e70(reinterpret_cast<Quaternion *>(rotation), &turn);
+    const Float4A turn(lanes[0], lanes[1], lanes[2], lanes[3]);
+    FUN_00616e70(rotation, &turn);
 }

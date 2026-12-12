@@ -28,11 +28,10 @@ void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 static inline void divideLanes(Float4Data &out, const Float4Data &value, const bool *flags,
                                float by)
 {
-    const Float4A divisor(by, by, by, by);
-    const Float4Data &lanes = divisor;
-    const Float4Data &one = reinterpret_cast<const Float4Data &>(VECTOR_ONE);
+    const Vector4 divisor(by, by, by, by);
+    const Vector4 &one = VECTOR_ONE;
     for (int k = 0; k < 4; ++k)
-        (&out.x)[k] = (&value.x)[k] / (&(flags[k] ? one : lanes).x)[k];
+        (&out.x)[k] = (&value.x)[k] / lane((flags[k] ? one : divisor).v, k);
 }
 
 /* derived names: the heading of a direction seen from a rotation: the

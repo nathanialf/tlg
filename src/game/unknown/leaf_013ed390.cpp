@@ -117,10 +117,9 @@ void Object016d4ed0::FUN_013eb270(Object016d3ef8 *fade, const Link013eb270 *link
     if (!joint || joint != parent)
         return;
     FadeTargetEntry013d2490 &entry = fadeEntry(fade, link->index);
-    const Vec4 &origin = entry.unknown50;
-    Pose013eb270 pose = {Float4A(frame->position.x - lane(origin, 0),
-                                 frame->position.y - lane(origin, 1),
-                                 frame->position.z - lane(origin, 2), frame->position.w),
+    const Float4A &origin = entry.unknown50;
+    Pose013eb270 pose = {Float4A(frame->position.x - origin.x, frame->position.y - origin.y,
+                                 frame->position.z - origin.z, frame->position.w),
                          Float4A(frame->rotation)};
     pose.turnByInverse(reinterpret_cast<const Float4A &>(entry.unknown60));
     held10.get()->setPosition(Float4A(pose.position.x, pose.position.y, pose.position.z, 1.0f));

@@ -494,3 +494,90 @@ bool Object013e99e0::fill(Object016b85e0 *node, const char *slots, const Filter0
     }
     return unknown8.size() != 0;
 }
+
+/* derived names: the two vectors of a joint, 32 bytes each after a 32-byte
+ * head (the table at +0x8 of the vtables at 0x16c27d0 and 0x16c0628; slot 4,
+ * FUN_0125aa30, reads them) */
+struct Joint01260be0 { /* derived name */
+    Float4A position;
+    Float4A rotation; /* +0x10 */
+};
+
+struct Joints01260be0 { /* derived name */
+    u8 unknown0[0x20];
+    Joint01260be0 joints[1]; /* +0x20 */
+};
+
+/* derived name: the rotation this slot measures against, read at +0x210 */
+struct Reference01260be0 { /* derived name */
+    u8 unknown0[0x210];
+    Float4A rotation; /* +0x210 */
+};
+
+/* derived names: the object of the vtables at 0x16c27d0 (FUN_01260be0) and
+ * 0x16c0628 (FUN_00ff4510, the same bytes), as slot 6 reads it */
+struct Object01260be0 { /* derived name */
+    u8 unknown0[0x8];
+    Joints01260be0 *joints;       /* +0x8 */
+    Joint013eb0a0 *root;          /* +0x10 */
+    Reference01260be0 *reference; /* +0x18 */
+};
+
+/* derived name: the z axis of a rotation (func_00315310.cpp) */
+void FUN_0134b910(Float4 *out, const Float4A *rotation);
+/* derived name: a rotation's quaternion from its matrix */
+void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix);
+
+/* derived name: slot 6 of the vtable at 0x16c0628, the bytes of FUN_01260be0
+ * (func_0126c7f0.cpp), the same source in this unit: the joint's rotation set to the one that turns the
+ * root's frame toward the target entry the joint selects (of {11, 1, 0}, its
+ * pose made first), relative to the reference */
+// NONMATCHING: 230 instructions for 230, 1188 bytes for 1212 (round 1798F, 5 compiles; FUN_01260be0 in
+// func_0126c7f0.cpp and FUN_00ff4510 in func_01000ba0.cpp, the units whose VECTOR_W the base reads). The root's
+// frame (jointFrame), the entry's lazy pose, the axes, the matrix arms and the product are the base's. Left:
+// (1) the index table {11, 1, 0}: the base builds it on the stack (`movabs rax, 0x100000000b` at 0x1260d2d,
+// `mov dword [rbp-0x78], 0`) and indexes it there; the array initialized from constants is read from a
+// constant global here (InstCombine's copy-from-constant fold): the base's initializer is not a constant one;
+// (2) the down axis: the base negates the four lanes in integer registers and stores them one by one
+// (0x1260eb7..0x1260ee2); here SLP makes one vector of them; (3) the z axis's result shares the y axis's slot
+// in the base ([rbp-0x70] for both calls, 0x1260e3a and 0x1260e5d: a temporary of a by-value getter, as
+// axisY); here a local of its own. Calls FUN_013439c0, FUN_013533f0 (class K) out of line single-unit.
+void FUN_00ff4510(Object01260be0 *self, Object016d5140 *fade, void *unused, int joint)
+{
+    JointFrame013eb0a0 root = jointFrame(self->root);
+    int entries[3] = {11, 1, 0};
+    const Float4A reference = self->reference->rotation;
+    FadeTarget013d2490 *target = fade->owner->target;
+    const int index = entries[joint];
+    FadeTargetEntry013d2490 &entry = target->entries[index];
+    if (!entry.unknown90) {
+        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        const int pose = target->unknown28[index];
+        FUN_013ce2d0(&skeleton, &entry.unknown50, pose, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown60, pose, skeleton.poses);
+        entry.unknown90 = 1;
+    }
+    Float4A rotation;
+    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    Float4 front;
+    FUN_0134b910(&front, &root.rotation);
+    const float x = front.x;
+    const float y = front.y;
+    const float z = front.z;
+    const AxisValue01353470 up = axisY(root.rotation);
+    const Float4A down(-up.f[0], -up.f[1], -up.f[2], -up.f[3]);
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &down, 1, 0.0f, 0.0f, 0.0f, x, y, z)) {
+        Float4A q;
+        FUN_013cee80(&q, &matrix);
+        makeWPositive(q);
+        rotation = q;
+    } else {
+        const Float4A unit(VECTOR_W);
+        rotation.set(unit.x, unit.y, unit.z, unit.w);
+    }
+    const Float4A inverse(-reference.x, -reference.y, -reference.z, reference.w);
+    Float4A result;
+    FUN_013439c0(&result, &inverse, &rotation);
+    self->joints->joints[joint].rotation = result;
+}

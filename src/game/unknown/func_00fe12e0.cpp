@@ -18,8 +18,9 @@ Name D_5acf734(D_15cb5e6, false);
 
 /* derived names: the record FUN_00fdb6d0 makes two of: an array of three
  * values with its lock at +0x8, 32 cleared bytes from +0x20 and this file's
- * VECTOR_W at +0x40, copied lane by lane from a temporary (two 8-byte
- * loads, four 4-byte stores, COOKBOOK 3300); the first eight bytes are left to the caller. Not traced. */
+ * VECTOR_W at +0x40, a Float4 built from it and assigned whole (two 8-byte
+ * loads, four 4-byte stores, 0x13e85d3); the first eight bytes are left to
+ * the caller. Not traced. */
 struct Record013e8590 { /* derived name */
     Record013e8590();
 
@@ -30,9 +31,9 @@ struct Record013e8590 { /* derived name */
 };
 
 /* FUN_013e8590 */
-Record013e8590::Record013e8590()
-    : unknown20(), unknown40(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+Record013e8590::Record013e8590() : unknown20()
 {
+    unknown40 = Float4(VECTOR_W);
     values.resize(3);
 }
 

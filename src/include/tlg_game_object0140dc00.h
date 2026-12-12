@@ -855,15 +855,14 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
   public:
     /* the axes as FUN_0141ea00 sets them again, the elements left empty */
     Object016d5cb0()
-        : unknown198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v),
-          unknown1e0(reinterpret_cast<const Float4A &>(VECTOR_W)),
-          unknown1f0(reinterpret_cast<const Float4A &>(VECTOR_W)),
-          unknown200(0.0f, 0.0f, 0.0f, 0.0f), unknown210(0.0f, 0.0f, 0.0f, 0.0f)
+        : unknown198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v), unknown1e0(VECTOR_W),
+          unknown1f0(VECTOR_W), unknown200(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown210(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        unknown1e0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-        unknown1f0 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
-        unknown200 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
-        unknown210 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+        unknown1e0 = Float4A(VECTOR_W);
+        unknown1f0 = Float4A(VECTOR_W);
+        unknown200 = Float4A(VECTOR_X);
+        unknown210 = Float4A(VECTOR_X);
         unknown220 = 0;
     }
 

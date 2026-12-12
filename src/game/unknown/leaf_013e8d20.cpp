@@ -13,8 +13,7 @@
 void FUN_013e8d20(Foot013e8d20 *foot, int first, int contact, float scale) /* derived name */
 {
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    FUN_013ce2d0(&foot->model->skeleton, reinterpret_cast<Vec4 *>(&position), foot->joint,
-                 foot->model->skeleton.poses);
+    FUN_013ce2d0(&foot->model->skeleton, &position, foot->joint, foot->model->skeleton.poses);
     if (first)
         foot->previous = position;
     Float4 &velocity = foot->model->state->velocities[foot->slot];

@@ -302,12 +302,10 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
 {
   public:
     Track016d5d38()
-        : unknown128(), unknown150(VECTOR_W.v),
-          unknown180(reinterpret_cast<const Float4A &>(VECTOR_W)),
-          unknown190(reinterpret_cast<const Float4A &>(VECTOR_W)), unknown1a0(6.0f),
-          unknown1a4(30.0f), unknown1a8()
+        : unknown128(), unknown150(VECTOR_W.v), unknown180(VECTOR_W), unknown190(VECTOR_W),
+          unknown1a0(6.0f), unknown1a4(30.0f), unknown1a8()
     {
-        unknown190 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown190 = Float4A(VECTOR_W);
         unknown180 = unknown190;
         unknown9c = 0;
         unknowna0 = 2;

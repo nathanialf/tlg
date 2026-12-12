@@ -59,9 +59,9 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
     if (camera->unknown2334) {
         Object0020d4b0 arc;
         Float4A z;
-        FUN_01343bb0(&z, reinterpret_cast<const Float4Data &>(VECTOR_Z), *rotation);
+        FUN_01343bb0(&z, VECTOR_Z, *rotation);
         Float4A x;
-        FUN_01343bb0(&x, reinterpret_cast<const Float4Data &>(VECTOR_X), *rotation);
+        FUN_01343bb0(&x, VECTOR_X, *rotation);
         FUN_00208b90(&arc, z.x, z.y, z.z, x.x, x.y, x.z);
         rotateBy(*rotation, reinterpret_cast<const Float4A &>(arc.rotation));
     }
@@ -78,7 +78,7 @@ Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name); 
 static inline float headHeight(Cameras057c9390 *cameras)
 {
     const Name head(D_15cb21f);
-    float y = reinterpret_cast<const Float4Data &>(VECTOR_W).y;
+    float y = lane(VECTOR_W.v, 1);
     Joint0148a5e0 *joint = FUN_00613520(cameras, 0, &head);
     if (joint)
         y = joint->point1c0().y;

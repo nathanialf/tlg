@@ -43,7 +43,7 @@ int FUN_002ee610(unsigned count, const Float4 *point, unsigned *sectors, float x
 {
     if (count == 0)
         return 0;
-    const Float4 axis(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    const Float4 axis(VECTOR_X);
     float dx = point->x - x;
     float dz = point->z - z;
     const float lengthSquared = dx * dx + dz * dz;

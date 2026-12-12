@@ -13,14 +13,14 @@ void Object016d7d90::slot1()
 {
     FadeSkeleton013ce2d0 &skeleton = model->skeleton;
     const int index = joint;
-    FUN_013ce2d0(&skeleton, reinterpret_cast<Vec4 *>(&position), index, skeleton.poses);
-    FUN_013ce660(&skeleton, reinterpret_cast<Vec4 *>(&rotation), index, skeleton.poses);
+    FUN_013ce2d0(&skeleton, &position, index, skeleton.poses);
+    FUN_013ce660(&skeleton, &rotation, index, skeleton.poses);
     setAxis(axisX, ::axisX(rotation));
     setAxis(axisY, ::axisY(rotation));
     FadeSkeleton013ce2d0 &second = model->skeleton;
     const int secondIndex = joint70;
-    FUN_013ce2d0(&second, reinterpret_cast<Vec4 *>(&position80), secondIndex, second.poses);
-    FUN_013ce660(&second, reinterpret_cast<Vec4 *>(&rotation90), secondIndex, second.poses);
+    FUN_013ce2d0(&second, &position80, secondIndex, second.poses);
+    FUN_013ce660(&second, &rotation90, secondIndex, second.poses);
     unknown188 = 0;
     unknown148 = 0;
     unknown14c = 0;

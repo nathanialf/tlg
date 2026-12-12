@@ -161,12 +161,12 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ef8 *fade, const int &i)
 
 /* derived name: the point less the origin, the point's w kept: the point
  * copied, then its x, y and z set to the differences */
-static inline Float4A offset(const Vec4 &point, const Vec4 &origin) /* derived name */
+static inline Float4A offset(const Float4A &point, const Float4A &origin) /* derived name */
 {
-    Float4A result(lane(point, 0), lane(point, 1), lane(point, 2), lane(point, 3));
-    const float x = lane(point, 0) - lane(origin, 0);
-    const float y = lane(point, 1) - lane(origin, 1);
-    const float z = lane(point, 2) - lane(origin, 2);
+    Float4A result(point[0], point[1], point[2], point[3]);
+    const float x = point[0] - origin[0];
+    const float y = point[1] - origin[1];
+    const float z = point[2] - origin[2];
     result.x = x;
     result.y = y;
     result.z = z;
@@ -174,9 +174,9 @@ static inline Float4A offset(const Vec4 &point, const Vec4 &origin) /* derived n
 }
 
 /* derived name: the point turned by the inverse of the rotation */
-static inline Float4A inverseRotated(Float4A point, const Vec4 &rotation) /* derived name */
+static inline Float4A inverseRotated(Float4A point, const Float4A &rotation) /* derived name */
 {
-    FUN_0135b050(&reinterpret_cast<const Float4A &>(rotation), &point);
+    FUN_0135b050(&rotation, &point);
     return point;
 }
 

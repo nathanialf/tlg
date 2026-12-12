@@ -105,8 +105,8 @@ struct Object00804df0; /* derived name */
 // exposes and inlines addUnique there with the alloca again); next, why 0x4cd930 is a call in the base
 void FUN_00804df0(Object00804df0 *, Object016ae1c0 *sequence) /* derived name */
 {
-    sequence->setPosition(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)));
-    sequence->setRotation(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)));
+    sequence->setPosition(Float4A(VECTOR_W));
+    sequence->setRotation(Float4A(VECTOR_W));
     sequence->unknown414 = 1;
     loadNamed(sequence);
     for (unsigned i = 0; i < sequence->slots298.size(); ++i)

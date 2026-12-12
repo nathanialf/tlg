@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_TRACK013E8390_H
 #define TLG_GAME_TRACK013E8390_H
 
+#include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
 
@@ -18,8 +19,8 @@ struct Track013e8390 { /* derived name */
     FadeModel013d4610 *model;     /* +0x8 */
     FadeControl013e7030 *control; /* +0x10 */
     int joint;                    /* +0x18 */
-    Vec4 position;                /* +0x20 */
-    Vec4 rotation;                /* +0x30 */
+    Float4A position;             /* +0x20 */
+    Float4A rotation;             /* +0x30 */
 };
 
 /* derived name: slot 0 (leaf_013e8390.cpp); the overriders

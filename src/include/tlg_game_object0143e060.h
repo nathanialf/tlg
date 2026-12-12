@@ -363,9 +363,9 @@ class Object016d60e8 /* derived name */
     /* the vectors back to VECTOR_W and VECTOR_X, the period 1/60 */
     void reset() /* derived name */
     {
-        unknown30 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        unknown30 = Float4A(VECTOR_W);
         unknown20 = unknown30;
-        unknown50 = Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_X));
+        unknown50 = Float4A(VECTOR_X);
         unknown60 = 0;
         unknown44 = 0;
         period = 1.0f / 60.0f;

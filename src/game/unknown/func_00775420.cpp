@@ -396,7 +396,7 @@ int Object00774560::slot21(const Source00774b50 *source, const Vector0077bac0 &p
 {
     const float below = 0.0f < source->unknown94 ? 0.0f : source->unknown94;
     const Float4A offset(0.0f, (below + source->unknown104) * unknown68->unknownd0, 0.0f, 1.0f);
-    return slot20(Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W)), point, offset, 1, flag);
+    return slot20(Float4A(VECTOR_W), point, offset, 1, flag);
 }
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp); the
@@ -436,7 +436,7 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             Float4A product;
             FUN_013439c0(&product, &pose->rotationd0, &unknown68->rotation);
             Float4A turned;
-            FUN_01343bb0(&turned, Float4A(reinterpret_cast<const Float4Data &>(VECTOR_Y)),
+            FUN_01343bb0(&turned, Float4A(VECTOR_Y),
                          Float4A(-product.x, -product.y, -product.z, product.w));
             const Vector4 &up = VECTOR_Y;
             Float4A between;

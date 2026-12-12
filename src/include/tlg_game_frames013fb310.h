@@ -81,9 +81,9 @@ struct Spring01078df0 { /* derived name */
 
     Spring01078df0()
         : unknown0(_mm_setzero_ps()), unknown10(_mm_setzero_ps()), unknown20(_mm_setzero_ps()),
-          unknown30(_mm_setzero_ps()),
-          unknown40(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+          unknown30(_mm_setzero_ps())
     {
+        unknown40 = Float4A(VECTOR_W);
     }
 
     Vec4 unknown0;     /* +0x0 */

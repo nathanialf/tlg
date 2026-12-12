@@ -37,7 +37,7 @@ inline Float4A normalizedRotation(const Float4A &q)
         const float inverse = 1.0f / sqrtf(lengthSquared);
         return Float4A(x * inverse, y * inverse, z * inverse, w * inverse);
     }
-    return Float4A(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    return Float4A(VECTOR_W);
 }
 
 /* derived names: the model's skeleton, its poses at +0x250 (slot 0) */

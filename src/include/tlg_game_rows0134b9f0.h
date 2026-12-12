@@ -7,8 +7,10 @@
 #include "tlg_math.h"
 
 /* derived names: sixteen floats, four rows (the model func_010ef520.cpp,
- * leaf_005a8050.cpp and leaf_00e6b910.cpp each hold of it) */
-struct Rows0134b9f0 { /* derived name */
+ * leaf_005a8050.cpp and leaf_00e6b910.cpp each hold of it), 16-byte
+ * aligned: FUN_0134b9f0 writes the last row with one aligned move
+ * (`vmovaps [rdi+0x30]`, 0x134bb12) */
+struct alignas(16) Rows0134b9f0 { /* derived name */
     Float4Data rows[4];
 };
 

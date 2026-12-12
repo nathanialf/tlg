@@ -41,12 +41,12 @@ float FUN_00f51a70(Float4A &out, const Float4 &point, int lower, int upper, int 
     const FadeTargetEntry013d2490 &lowerEntry = target->entries[lower];
     const Float4 lowerBone(reinterpret_cast<const Float4 &>(lowerEntry.unknown70));
     const Float4 upperBone(reinterpret_cast<const Float4 &>(upperEntry.unknown70));
-    const Vec4 &origin = joint(fade, root).unknown50;
+    const Float4A &origin = joint(fade, root).unknown50;
     const float upperLength = length(upperBone);
     const float lowerLength = length(lowerBone);
-    const float x = point.x - lane(origin, 0);
-    const float y = point.y - lane(origin, 1);
-    const float z = point.z - lane(origin, 2);
+    const float x = point.x - origin.x;
+    const float y = point.y - origin.y;
+    const float z = point.z - origin.z;
     float reach = sqrtf(x * x + y * y + z * z);
     reinterpret_cast<Vec4 &>(out) = _mm_setzero_ps();
     const float sum = lowerLength + upperLength;

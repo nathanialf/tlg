@@ -46,8 +46,8 @@ struct FadeTargetEntry013d2490 { /* derived name */
     Vec4 unknown10;
     Vec4 unknown20; /* +0x20: FUN_00f6c0c0 copies the 12th entry's, FUN_00f6c190 the 16th's */
     Frame016c1128 unknown30;
-    Vec4 unknown50;          /* +0x50: written by FUN_013ce2d0 (FUN_013d1440) */
-    Vec4 unknown60;          /* +0x60: written by FUN_013ce660 (FUN_013d1440) */
+    Float4A unknown50;       /* +0x50: written by FUN_013ce2d0 (FUN_013d1440) */
+    Float4A unknown60;       /* +0x60: written by FUN_013ce660 (FUN_013d1440) */
     Frame016c1128 unknown70; /* +0x70: a pose, its rotation turned to w not negative (takePose) */
     int unknown90;           /* +0x90 */
     u8 unknown94[0xc];
@@ -121,8 +121,8 @@ struct FadeOwner013e8d20 { /* derived name */
  * test, make and clear them: `test byte [rcx], 1` at 0x13ce313, `and byte
  * [rax], 0xfe` at 0x13ce61f; 2 and 0xfd at 0x13ce685 and 0x13ce863) */
 struct FadeWorldPose013ce2d0 { /* derived name */
-    Vec4 position;             /* +0x0 */
-    Vec4 rotation;             /* +0x10 */
+    Float4A position;          /* +0x0 */
+    Float4A rotation;          /* +0x10 */
     u8 unknown20[0x10];
     u8 *flags; /* +0x30 */
     u8 unknown38[0x8];
@@ -296,9 +296,9 @@ struct FadeModel013d4610 { /* derived name */
 
 /* derived names: the position and rotation of a skeleton's pose, each
  * computed into a vector (FUN_013d1440 and its copies) */
-void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Vec4 *position, int index,
+void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
                   const FadePose013d4610 *poses); /* derived name */
-void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Vec4 *rotation, int index,
+void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Float4A *rotation, int index,
                   const FadePose013d4610 *poses); /* derived name */
 
 struct FadeClock013d2490 { /* derived name */

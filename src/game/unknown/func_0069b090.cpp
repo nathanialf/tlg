@@ -52,7 +52,7 @@ void FUN_0135ead0(Object016cb318 *object, const Float4A &from, const Vec4 &to, c
  * object in the cameras' slot, this file's VECTOR_W when there is none */
 static inline Float4A jointPoint(Cameras057c9390 *cameras, u32 slot, const Name &name)
 {
-    Float4A point(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    Float4A point(VECTOR_W);
     if (Joint0148a5e0 *joint = FUN_00613520(cameras, slot, &name))
         point = joint->point1c0();
     return point;

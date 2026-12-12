@@ -32,8 +32,11 @@ struct Frame016c1128 { /* derived name */
      * the array's block again; cookbook 3300) */
     void resetSecond() /* derived name */
     {
-        reinterpret_cast<Float4A &>(unknown10) =
-            Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W));
+        const Float4A unit(VECTOR_W);
+        lane(unknown10, 0) = unit.x;
+        lane(unknown10, 1) = unit.y;
+        lane(unknown10, 2) = unit.z;
+        lane(unknown10, 3) = unit.w;
     }
 
     Vec4 unknown0;  /* +0x0: zero from the constructor */

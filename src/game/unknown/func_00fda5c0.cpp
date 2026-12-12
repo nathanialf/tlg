@@ -6,6 +6,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_rotation.h"
 
 /* derived names: FUN_00fda5c0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -87,9 +88,7 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
 
 void FUN_00fdac40(float *value, float target, float speed, float step);          /* derived name */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis);        /* derived name */
-void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second);   /* derived name */
 Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point);                  /* derived name */
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);                   /* derived name */
 Float4A &FUN_013d0100(Float4A &result, const void *object, const Float4 &value); /* derived name */
 Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);                        /* derived name */
 /* derived name: whether the direction lies within the limits (1 when it
@@ -116,7 +115,7 @@ struct Owner00fd91a0 { /* derived name */
  * its index at +0xa4 */
 struct Entry00fd91a0 { /* derived name */
     u8 unknown0[0x10];
-    Float4 rotation; /* +0x10 */
+    Float4A rotation; /* +0x10 */
 };
 
 struct Entries00fd91a0 { /* derived name */
@@ -134,7 +133,7 @@ struct Object00fd91a0 { /* derived name */
     u8 unknown0[0x28];
     Entries00fd91a0 *table; /* +0x28 */
     u8 unknown30[0x40];
-    Float4 rotation70;    /* +0x70 */
+    Float4A rotation70;   /* +0x70 */
     Scale00fd91a0 *scale; /* +0x80 */
     u8 unknown88[0x14];
     int reverse; /* +0x9c */
@@ -180,10 +179,10 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
 
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
-    Float4 turn;
+    Float4A turn;
     FUN_013439c0(&turn, &self->rotation70, &self->table->entries[self->index].rotation);
     Float4A point(direction.x, direction.y, direction.z, direction.w);
-    Float4A turned = *FUN_0135b050(reinterpret_cast<const Float4A *>(&turn), &point);
+    Float4A turned = *FUN_0135b050(&turn, &point);
     if (FUN_013e6c90(&turned, self->limits) == 1) {
         FUN_0134b990(&turn, &turned);
         Vector4 back = VECTOR_W;

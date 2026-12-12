@@ -10,10 +10,13 @@
 #include "tlg_game_rotation.h"
 
 /* derived names: a node whose position (+0x120) and rotation (+0x140) a
- * joint is placed against */
+ * joint is placed against: the registered class Entity's worldPosition and
+ * worldRotation, both four-float vectors (kind 7, the registration in
+ * FUN_00c52960 at 0xc54e20), one class: FUN_013d95f0 copies each as two
+ * 64-bit loads (0x13d9622..0x13d9631) */
 struct Node013eb0a0 { /* derived name */
     u8 unknown0[0x120];
-    Vec4 position; /* +0x120 */
+    Float4A position; /* +0x120 */
     u8 unknown130[0x10];
     Float4A rotation; /* +0x140 */
 };
@@ -44,7 +47,7 @@ struct JointFrame013eb0a0 { /* derived name */
     static JointFrame013eb0a0 identity() /* derived name */
     {
         JointFrame013eb0a0 frame;
-        const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        const Float4A unit(VECTOR_W);
         frame.position.set(0.0f, 0.0f, 0.0f, 0.0f);
         frame.rotation = unit;
         return frame;
@@ -73,8 +76,7 @@ inline JointFrame013eb0a0 nodeFrame(const Placed013eb210 *self) /* derived name 
 {
     const Node013eb0a0 *node = self->node;
     if (node)
-        return JointFrame013eb0a0(reinterpret_cast<const Float4A &>(node->position),
-                                  node->rotation);
+        return JointFrame013eb0a0(node->position, node->rotation);
     return JointFrame013eb0a0::identity();
 }
 
@@ -89,9 +91,9 @@ inline JointFrame013eb0a0 jointFrame(const Joint013eb0a0 *joint) /* derived name
     JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
                              reinterpret_cast<const Float4A &>(VECTOR_W));
     const Node013eb0a0 *node = joint->node;
-    const float x = lane(node->position, 0) + lane(joint->offset, 0);
-    const float y = lane(node->position, 1) + lane(joint->offset, 1);
-    const float z = lane(node->position, 2) + lane(joint->offset, 2);
+    const float x = node->position.x + lane(joint->offset, 0);
+    const float y = node->position.y + lane(joint->offset, 1);
+    const float z = node->position.z + lane(joint->offset, 2);
     const float w = lane(joint->offset, 3);
     frame.position.x = x;
     frame.position.y = y;

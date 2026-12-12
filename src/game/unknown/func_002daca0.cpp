@@ -68,7 +68,7 @@ extern Type00503fb0 *D_5946d70;
 
 /* derived name: the colour into +0x50 when a lane is off by the tolerance
  * or more, the change marked (the first half of the object's takeVectors) */
-static inline void takeColour(Object0075f0b0 *object, Float4Data colour)
+static inline void takeColour(Object0075f0b0 *object, const Float4A &colour)
 {
     if (difference(object->vector50.x, colour.x) >= kTolerance ||
         difference(object->vector50.y, colour.y) >= kTolerance ||
@@ -83,12 +83,11 @@ static inline void takeColour(Object0075f0b0 *object, Float4Data colour)
  * value `key` at +0xc8, else one made for the owner; its vector at +0x40
  * cleared and its vector at +0x50 made this file's VECTOR_W when a lane is
  * off by the tolerance or more, each change marked */
-// NONMATCHING: 66/141 in a mini with func_00503fb0.cpp (derivesFrom inlined as the link does), 576
-// bytes for 573, the blocks the base's. Left: the loop's registers (the base keeps the element in
-// rax, the type in rcx, the wanted type in rdi, the counter in ebx: the found value joins in rax);
-// the colour, two 8-byte loads into general registers in the base (`mov rcx, [0x57cb9b0]; mov rsi,
-// [0x57cb9b8]`, lanes by `shr 0x20` and `vmovd`, stored as integers), two `vmovq`/`vmovaps` loads
-// into vector registers here (by value it is coerced to two <2 x float>).
+// NONMATCHING: 108/141 in a mini with func_00503fb0.cpp (derivesFrom inlined as the link does), 573
+// bytes as the base, the blocks the base's (round 1790F: the colour a lane-built Float4A by reference
+// gives the base's two 8-byte loads into general registers, `mov rcx, [0x57cb9b0]; mov rsi,
+// [0x57cb9b8]`). Left: the loop's registers (the base keeps the element in rax, the type in rcx, the
+// wanted type in rdi, the counter in ebx: the found value joins in rax).
 void FUN_002d7a90(Owner002d7cd0 *owner, Holder002d7a90 *holder, float key) /* derived name */
 {
     Object0075f0b0 *object = 0;
@@ -106,5 +105,5 @@ void FUN_002d7a90(Owner002d7cd0 *owner, Holder002d7a90 *holder, float key) /* de
         object->vector40 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         object->flags |= 1;
     }
-    takeColour(object, reinterpret_cast<const Float4Data &>(VECTOR_W));
+    takeColour(object, Float4A(VECTOR_W));
 }

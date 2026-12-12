@@ -121,10 +121,14 @@ void Object016accb0::slot19(Pose0077bac0 *pose)
     Float4A turn;
     FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
     Float4A point;
-    if (const Held00773d80 *held = pose->unknown58)
+    if (const Held00773d80 *held = pose->unknown58) {
         point =
             Float4A(held->unknown110.x, held->unknown110.y, held->unknown110.z, held->unknown110.w);
-    else
-        point = reinterpret_cast<const Float4Data &>(VECTOR_W);
+    } else {
+        point.x = lane(VECTOR_W.v, 0);
+        point.y = lane(VECTOR_W.v, 1);
+        point.z = lane(VECTOR_W.v, 2);
+        point.w = lane(VECTOR_W.v, 3);
+    }
     unknown70->unknownd0 = FUN_01343bb0(point, turn);
 }

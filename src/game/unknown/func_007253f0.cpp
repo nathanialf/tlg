@@ -47,8 +47,8 @@ struct Limits00725d60 { /* derived name */
 void FUN_00725d60(Float4 *out, const Float4 *rotation,
                   const Limits00725d60 *limits) /* derived name */
 {
-    *out = Float4(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    const Float4A up(reinterpret_cast<const Float4Data &>(VECTOR_Y));
+    *out = Float4(VECTOR_W);
+    const Float4A up(VECTOR_Y);
     const Float4A inverse(-rotation->x, -rotation->y, -rotation->z, rotation->w);
     Float4A local;
     FUN_01343bb0(&local, up, inverse);
@@ -92,6 +92,6 @@ void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, 
     const float oy = scale * dy * radius;
     const float oz = scale * dz * radius;
     FUN_0135ead0(drawer, Float4(from->x + ox, from->y + oy, from->z + oz, from->w),
-                 Float4(to->x - ox, to->y - oy, to->z - oz, to->w),
-                 Float4(reinterpret_cast<const Float4Data &>(VECTOR_W)), kind, owner, 0, 0);
+                 Float4(to->x - ox, to->y - oy, to->z - oz, to->w), Float4(VECTOR_W), kind, owner,
+                 0, 0);
 }

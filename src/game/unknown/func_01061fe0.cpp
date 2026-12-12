@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_chain010efa90.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
@@ -176,9 +177,12 @@ struct Slot013f7390 { /* derived name */
      * zero's store, cookbook 3300), the name dropped, the int cleared */
     void reset() /* derived name */
     {
-        const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        const Float4A unit(VECTOR_W);
         frame.unknown0 = _mm_setzero_ps();
-        reinterpret_cast<Float4A &>(frame.unknown10) = unit;
+        lane(frame.unknown10, 0) = unit.x;
+        lane(frame.unknown10, 1) = unit.y;
+        lane(frame.unknown10, 2) = unit.z;
+        lane(frame.unknown10, 3) = unit.w;
         name.release();
         count = 0;
     }
@@ -202,6 +206,49 @@ void FUN_013f7390(Object013f7390 *self) /* derived name */
     self->slots[1].reset();
     self->unknown0 = _mm_setzero_ps();
     reinterpret_cast<Float4A &>(self->unknown40) = VECTOR_W;
+}
+
+/* derived name: a rotation multiplied on the right by another in place
+ * (leaf_00616e70.cpp) */
+void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
+
+/* derived names: the first slot's frame as a pose into out: the vector at
+ * +0x0 turned by the frame's rotation (FUN_0134b990) and added to its
+ * position, the rotation multiplied by the vector at +0x40 (FUN_00616e70);
+ * with the slot's int zero, the zero position and this file's VECTOR_W */
+// NONMATCHING: 245 bytes for 361 (round 1806F, 2 compiles): the flow, the calls, their arguments and the
+// slots are the base's; out is not a returned value (no `mov rax, rbx` before 0x13f78f6). Left: the base
+// copies the slot's frame (+0x80) as ONE 32-byte move (`vmovups ymm0, [rsi+0x80]` at 0x13f7800) into the
+// pose, keeps it whole (a 32-byte spill, the stack aligned to 32) and takes the position's three lanes from
+// it as integers (`vpextrd`, 0x13f784d) for the sums; the vector at +0x0 is copied whole to the frame
+// (0x13f77ea) and then lane by lane as two qwords into the point FUN_0134b990 turns; out is written as four
+// qword loads and eight dword stores from the pose (0x13f788e), the zero arm's VECTOR_W as two qwords
+// read before the zero is stored. All of it is the pose copied as plain data (memcpy and SROA's integer
+// slices), the pose-class question of FUN_013d95f0 (leaf_013d95f0.cpp); here the frame is Vec4 and the
+// pose Float4A, stored by halves.
+void FUN_013f77a0(Pose010efa90 *out, const Object013f7390 *self) /* derived name */
+{
+    const Slot013f7390 &slot = self->slots[0];
+    if (slot.count == 0) {
+        out->position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        out->rotation = Float4A(VECTOR_W);
+        return;
+    }
+    const Frame016c1128 frame = slot.frame;
+    Float4A offset;
+    _mm_store_ps(&offset.x, self->unknown0);
+    Float4A turn;
+    _mm_store_ps(&turn.x, self->unknown40);
+    Pose010efa90 pose;
+    _mm_store_ps(&pose.position.x, frame.unknown0);
+    _mm_store_ps(&pose.rotation.x, frame.unknown10);
+    Float4A point(offset);
+    FUN_0134b990(&pose.rotation, &point);
+    pose.position.x = lane(frame.unknown0, 0) + point.x;
+    pose.position.y = lane(frame.unknown0, 1) + point.y;
+    pose.position.z = lane(frame.unknown0, 2) + point.z;
+    FUN_00616e70(&pose.rotation, &turn);
+    *out = pose;
 }
 
 /* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,

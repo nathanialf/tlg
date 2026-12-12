@@ -3,6 +3,7 @@
 
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
+#include "tlg_game_rotation.h"
 
 /* derived names: a position and a rotation, 32 bytes (the record at +0x200
  * of the object at +0x18, each entry of the table at +0x8), copied as two
@@ -33,7 +34,6 @@ struct Object012621f0 /* derived name */
     Owner012621f0 *owner; /* +0x18 */
 };
 
-Float4A *FUN_0134b990(const Float4 *rotation, Float4A *point);             /* derived name */
 Frame012621f0 FUN_012610a0(Object012621f0 *self, void *source, int index); /* derived name */
 
 /* derived name: a point turned by a frame's rotation, from an aligned copy */
@@ -41,7 +41,7 @@ static inline Float4A rotated(const Frame012621f0 &frame, const Vector4 &vector)
 {
     const Float4A &point = reinterpret_cast<const Float4A &>(vector);
     Float4A turned(point.x, point.y, point.z, point.w);
-    return *FUN_0134b990(reinterpret_cast<const Float4 *>(&frame.rotation), &turned);
+    return *FUN_0134b990(reinterpret_cast<const Float4A *>(&frame.rotation), &turned);
 }
 
 /* derived names: the twin of leaf_00ff5b20.cpp's FUN_00ff5b20 (the same body, FUN_012610a0 for FUN_00ff49d0): the entry of

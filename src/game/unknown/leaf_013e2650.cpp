@@ -18,7 +18,7 @@ struct Pair013e2650 { /* derived name */
 
 struct Object013e2650 : Object016d3ef8 { /* derived name */
     Pair013e2650 unknown70;              /* +0x70 */
-    Vec4 unknown90;                      /* +0x90: the first entry's position */
+    Float4A unknown90;                   /* +0x90: the first entry's position */
     u8 unknowna0[0x40];
     int unknowne0; /* +0xe0 */
 };

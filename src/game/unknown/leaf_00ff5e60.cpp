@@ -27,6 +27,12 @@ struct Record0134b990 { /* derived name */
 
 class Object00ff18f0; /* derived name */
 
+/* Read at 0xff5e89..0xff5e92: the call returns its second argument (rax) and
+ * the record's +0x4 is the turned point's y; the rotation is the field at
+ * +0x10. The header's declaration (tlg_game_rotation.h) is the function's
+ * own; with it the link inlines the call here (a module of this unit and
+ * leaf_0134b990.cpp: 110 bytes for 83, round 1808F), the OPEN in
+ * leaf_0134b990.cpp, so this declaration stays until that is settled. */
 const Record0134b990 *FUN_0134b990(void *field, const Float4A *point); /* derived name */
 
 int FUN_00ff5e60(Object00ff18f0 *, const Source00ff5e60 *source, void *,

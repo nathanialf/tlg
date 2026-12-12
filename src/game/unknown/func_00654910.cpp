@@ -33,8 +33,8 @@ extern const char D_15ca367[8]; /* "jt_Root" */
  * twice by FUN_00638080) */
 void GameCamera::FUN_00654580()
 {
-    unknown2600 = Float4(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    unknown2610 = Float4(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    unknown2600 = Float4(VECTOR_W);
+    unknown2610 = Float4(VECTOR_W);
     unknown2620 = 0.0f;
     unknown2624 = 0.0f;
     unknown2628 = 0.0f;

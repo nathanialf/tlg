@@ -48,7 +48,7 @@ struct Value01225c30 { /* derived name */
     Value01225c30()
     {
         unknown0.quad = _mm_setzero_ps();
-        const Float4Data unit = reinterpret_cast<const Float4Data &>(VECTOR_W);
+        const Float4A unit(VECTOR_W);
         rotation.x = unit.x;
         rotation.y = unit.y;
         rotation.z = unit.z;

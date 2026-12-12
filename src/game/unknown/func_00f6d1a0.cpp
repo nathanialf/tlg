@@ -169,8 +169,8 @@ void Object016bf670::slot4()
     const Record00f691a0 record = recordOf(4);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[4].parent);
     Float4A rotation;
-    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
-                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
+                          parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
     reinterpret_cast<Float4A &>(entries.at(4).unknown20.unknown10) = rotation;
     entries.at(4).unknown40 |= 4;
@@ -192,8 +192,8 @@ void Object016bf710::slot4()
     const Record00f691a0 record = recordOf(8);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[8].parent);
     Float4A rotation;
-    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
-                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
+                          parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
     reinterpret_cast<Float4A &>(entries.at(8).unknown20.unknown10) = rotation;
     entries.at(8).unknown40 |= 4;
@@ -215,8 +215,8 @@ void Object016bf760::slot4()
     const Record00f691a0 record = recordOf(12);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[12].parent);
     Float4A rotation;
-    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
-                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
+                          parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
     reinterpret_cast<Float4A &>(entries.at(12).unknown20.unknown10) = rotation;
     entries.at(12).unknown40 |= 4;
@@ -238,8 +238,8 @@ void Object016bf7b0::slot4()
     const Record00f691a0 record = recordOf(16);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[16].parent);
     Float4A rotation;
-    const Float4A inverse(-lane(parent.unknown60, 0), -lane(parent.unknown60, 1),
-                          -lane(parent.unknown60, 2), lane(parent.unknown60, 3));
+    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
+                          parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
     reinterpret_cast<Float4A &>(entries.at(16).unknown20.unknown10) = rotation;
     entries.at(16).unknown40 |= 4;
@@ -322,7 +322,10 @@ class Object016bf8a0 : public FadeState00f6a330 /* derived name */
     float time; /* +0x70: the blend's time, 0 to 1 */
 };
 
-// NONMATCHING: 161/209, 949 bytes against 977 (round 1482B, three compiles): the order and the
+// NONMATCHING: 982 bytes against 977 since round 1804F (the joint's +0x60 is now Float4A, one model with
+// FUN_013ce660's; this unit's slerp still takes the lane class, so the joint's rotation is built into a
+// Vector4 here: OPEN, the slerp's operands to be one class); before it 161/209, 949 bytes against 977
+// (round 1482B, three compiles): the order and the
 // joint are the base's; left: (1) the unit's VECTOR_W in the short arm is loaded lane by lane as
 // floats (`vinsertps`) where the base loads two 64-bit words and builds the lanes from them (the
 // setLanes copy reaching the vector as integers; normalize() in place did not change it); (2) the
@@ -336,7 +339,8 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
 {
     if (!self->slot7(3, self->model->source->unknown6e0, self->model->source->unknown5c8))
         return;
-    const Vec4 &from = joint(self, 27).unknown60;
+    const Float4A &joint27 = joint(self, 27).unknown60;
+    const Vector4 from(joint27.x, joint27.y, joint27.z, joint27.w);
     const Vec4 &to = self->owner->target->entries[27].unknown20;
     const float t = self->time;
     float weight;
@@ -344,7 +348,7 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
         weight = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
     else
         weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    self->entries.at(27).unknown0.unknown10 = slerp(from, to, weight);
+    self->entries.at(27).unknown0.unknown10 = slerp(from.v, to, weight);
     self->entries.at(27).unknown40 |= 1;
     self->unknown6c = 1;
 }

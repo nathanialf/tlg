@@ -293,7 +293,7 @@ class Object016d5f08 /* derived name */
 {
   public:
     Object016d5f08()
-        : model(0), unknown10(0), joint(0), position(_mm_setzero_ps()), rotation(VECTOR_W.v),
+        : model(0), unknown10(0), joint(0), position(0.0f, 0.0f, 0.0f, 0.0f), rotation(VECTOR_W),
           axisX(0.0f, 0.0f, 0.0f, 0.0f), axisY(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0),
           unknown68(0.75f), unknown6c(0)
     {
@@ -308,8 +308,8 @@ class Object016d5f08 /* derived name */
     FadeModel013d4610 *model; /* +0x8 */
     void *unknown10;          /* +0x10: null from the constructor */
     int joint;                /* +0x18 */
-    Vec4 position;            /* +0x20 */
-    Vec4 rotation;            /* +0x30 */
+    Float4A position;         /* +0x20 */
+    Float4A rotation;         /* +0x30 */
     Float4 axisX;             /* +0x40 */
     Float4 axisY;             /* +0x50 */
     void *unknown60;          /* +0x60: null from the constructor */
@@ -457,7 +457,7 @@ class Object016d5e60 : public Object016d5f08 /* derived name */
 {
   public:
     Object016d5e60()
-        : joint70(0), position80(_mm_setzero_ps()), rotation90(VECTOR_W.v), unknownc0(0),
+        : joint70(0), position80(0.0f, 0.0f, 0.0f, 0.0f), rotation90(VECTOR_W), unknownc0(0),
           unknownc8(0), unknownd0(0), unknownd8(0), unknowne0(_mm_setzero_ps()),
           unknownf0(VECTOR_W.v), unknown100(0), pool110(samples1a0, 2)
     {
@@ -470,8 +470,8 @@ class Object016d5e60 : public Object016d5f08 /* derived name */
 
   private:
     int joint70;                  /* +0x70: the second joint */
-    Vec4 position80;              /* +0x80 */
-    Vec4 rotation90;              /* +0x90 */
+    Float4A position80;           /* +0x80 */
+    Float4A rotation90;           /* +0x90 */
     Frame016c1128 framea0;        /* +0xa0 */
     int unknownc0;                /* +0xc0: 0 from the constructor */
     void *unknownc8;              /* +0xc8: null from the constructor */

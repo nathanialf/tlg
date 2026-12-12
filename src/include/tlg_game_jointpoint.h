@@ -28,7 +28,7 @@ Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name); 
 static inline Float4A jointPoint(Cameras057c9390 *cameras, u32 slot,
                                  const Name &name) /* derived name */
 {
-    Float4A point(reinterpret_cast<const Float4Data &>(VECTOR_W));
+    Float4A point(VECTOR_W);
     if (Joint0148a5e0 *joint = FUN_00613520(cameras, slot, &name))
         point = joint->point1c0();
     return point;

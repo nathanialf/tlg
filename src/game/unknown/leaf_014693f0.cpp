@@ -24,9 +24,7 @@ void FUN_014693f0(Track014693f0 *self) /* derived name */
     for (int i = 0; i < 4; ++i) {
         FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;
         const int joint = self->joints[i];
-        FUN_013ce2d0(&skeleton, reinterpret_cast<Vec4 *>(&self->poses[i].position), joint,
-                     skeleton.poses);
-        FUN_013ce660(&skeleton, reinterpret_cast<Vec4 *>(&self->poses[i].rotation), joint,
-                     skeleton.poses);
+        FUN_013ce2d0(&skeleton, &self->poses[i].position, joint, skeleton.poses);
+        FUN_013ce660(&skeleton, &self->poses[i].rotation, joint, skeleton.poses);
     }
 }

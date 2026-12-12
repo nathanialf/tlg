@@ -624,15 +624,10 @@ void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derive
  * the same way) times the pose's own, or for a root the skeleton's rotation
  * times its data's, turned to w not negative; the product turned the same
  * way, kept, and handed out */
-// NONMATCHING: 644 bytes for 563, 13 of 160 instructions single-unit (round 1770F, 2 compiles): the flow, the
-// callees and their order, the fields and the two bits are the base's. Left: the base holds every rotation
-// here as ONE four-float type: the pose's own copied whole (`vmovaps` to -0x50 at 0x13ce6b9), the product and
-// the two factors each a whole copy of VECTOR_W, handed as they are to FUN_013439c0 and to this function
-// itself, w made positive in the vector form (`vpermilps 0xe7`, one `vxorps` of the whole, 0x13ce753 and
-// 0x13ce7e2), the result copied whole into the kept pose. The tree has two: this function's signature and
-// the poses are Vec4 / Vector4, FUN_013439c0 takes Float4A, so each rotation is carried across lane by lane
-// here (no cast between the two is written). The four-float type question (held with FUN_00fea7e0).
-void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Vec4 *rotation, int index,
+// The pose's own rotation is stored whole into its four floats; the identity copies are the unit's
+// VECTOR_W assigned as the Float4A it is read as (Float4A's own assignment: one aligned move each way,
+// each copy its own load, 0x13ce6c0, 0x13ce6e6, 0x13ce714), the result's copy after the parent is read.
+void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Float4A *rotation, int index,
                   const FadePose013d4610 *poses) /* derived name */
 {
     FadeWorldPose013ce2d0 &world = skeleton->worldPoses[index];
@@ -640,26 +635,25 @@ void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Vec4 *rotation, int index,
         *rotation = world.rotation;
         return;
     }
-    const Vec4 &own = poses[index].rotation.v;
-    const Float4A local(lane(own, 0), lane(own, 1), lane(own, 2), lane(own, 3));
-    Float4A result(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                   lane(VECTOR_W.v, 3));
+    Float4A local;
+    _mm_store_ps(&local.x, poses[index].rotation.v);
     const int parent = skeleton->bone(index)->parent;
+    Float4A result;
+    result = reinterpret_cast<const Float4A &>(VECTOR_W);
     if (parent >= 0) {
-        Vec4 parentRotation = VECTOR_W.v;
+        Float4A parentRotation;
+        parentRotation = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013ce660(skeleton, &parentRotation, parent, poses);
-        const Float4A parentTurn(lane(parentRotation, 0), lane(parentRotation, 1),
-                                 lane(parentRotation, 2), lane(parentRotation, 3));
-        FUN_013439c0(&result, &parentTurn, &local);
+        FUN_013439c0(&result, &parentRotation, &local);
     } else {
-        Float4A root(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                     lane(VECTOR_W.v, 3));
+        Float4A root;
+        root = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
         makeWPositive(root);
         FUN_013439c0(&result, &root, &local);
     }
     makeWPositive(result);
-    world.rotation = _mm_setr_ps(result.x, result.y, result.z, result.w);
+    world.rotation = result;
     *world.flags &= ~2;
     *rotation = world.rotation;
 }
@@ -669,15 +663,22 @@ void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Vec4 *rotation, int index,
  * by the parent's rotation and added to the parent's position (each made the
  * same way), or for a root turned by the skeleton's rotation times its
  * data's and added to the sum of their positions; w is the first row's */
-// NONMATCHING: 988 bytes for 900, 17 of 197 instructions single-unit (round 1770F, 2 compiles): the flow, the
-// callees and their order, the fields and the bit are the base's. Left: (1) the same two models of four
-// floats as FUN_013ce660 above (the parent's rotation and the root's product go to FUN_0134b9f0 as they
-// are in the base; lane by lane here); (2) the base reads the first row's z and w as one 64-bit load
-// (`mov rax, [rbp-0x68]`, z by `vmovd xmm4, eax`, w by `shr rax, 0x20` and an integer store at 0x13ce617):
-// the first row is copied whole into the result before its three lanes are made; here w is one lane read;
-// (3) the base keeps the three sums apart in each arm (0x13ce3f5 and 0x13ce58a), the parent's position
-// read from its slot after the products.
-void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Vec4 *position, int index,
+// NONMATCHING: 925 bytes for 900 single-unit, 87 of 186 (round 1806F: the identity copies are VECTOR_W
+// assigned whole, as in FUN_013ce660; 975 bytes in round 1804F): the flow, the callees and their order, the
+// fields, the bit, the copies and the sums' order in x and y are the base's. Left: the base reads the first
+// row's z and w as ONE 64-bit load in each arm (`mov rax, [rbp-0x68]`, z by `vmovd xmm4, eax` at 0x13ce425
+// and 0x13ce5ba, w by `shr rax, 0x20` and an integer store at 0x13ce617): GVN's widening of an earlier
+// INTEGER load of z (MemoryDependenceAnalysis getLoadLoadClobberFullWidthSize returns 0 for a float load;
+// the rows' 16-byte alignment, 0x134bb12, is the other half of its test); here z is a float load and the z
+// sums take another order through Reassociate (base 0x13ce5d2: (x*z0 + y*z1) + (z*z2 + origin z)). Lead:
+// the source form that reads z as an integer (a lane copy of the row) in each arm, not found. Round 1808F
+// (1 compile, taken back): `world.position = rows.rows[0];` after FUN_0134b9f0 in each arm (the lanes then
+// overwritten) gives four separate dword loads, each kept by the store to world between them (rows escapes
+// to FUN_0134b9f0, so a store through world may alias it): 50/203. So in the base nothing is stored between
+// z's integer load and w's, and x and y are float loads (memory operands, 0x13ce40c): only z's first read is
+// integer, which GVN forwards to the z products and widens with w's (the copy's x and y loads would have been
+// forwarded from earlier float reads of x and y, z having none before the copy).
+void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
                   const FadePose013d4610 *poses) /* derived name */
 {
     FadeWorldPose013ce2d0 &world = skeleton->worldPoses[index];
@@ -695,22 +696,18 @@ void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Vec4 *position, int index,
     float worldY;
     float worldZ;
     if (parent >= 0) {
-        Vec4 parentRotation = VECTOR_W.v;
-        Vec4 parentPosition = _mm_setzero_ps();
+        Float4A parentRotation;
+        parentRotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+        Float4A parentPosition(0.0f, 0.0f, 0.0f, 0.0f);
         FUN_013ce660(skeleton, &parentRotation, parent, poses);
         FUN_013ce2d0(skeleton, &parentPosition, parent, poses);
-        const Float4Data turn = {lane(parentRotation, 0), lane(parentRotation, 1),
-                                 lane(parentRotation, 2), lane(parentRotation, 3)};
-        FUN_0134b9f0(&rows, turn);
-        worldX =
-            rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + lane(parentPosition, 0);
-        worldY =
-            rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + lane(parentPosition, 1);
-        worldZ =
-            rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + lane(parentPosition, 2);
+        FUN_0134b9f0(&rows, parentRotation);
+        worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + parentPosition.x;
+        worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + parentPosition.y;
+        worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + parentPosition.z;
     } else {
-        Float4A root(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                     lane(VECTOR_W.v, 3));
+        Float4A root;
+        root = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
         makeWPositive(root);
         const float originX = skeleton->position.x + skeleton->data->position.x;
@@ -721,10 +718,7 @@ void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Vec4 *position, int index,
         worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + originY;
         worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + originZ;
     }
-    lane(world.position, 0) = worldX;
-    lane(world.position, 1) = worldY;
-    lane(world.position, 2) = worldZ;
-    lane(world.position, 3) = rows.rows[0].w;
+    world.position.set(worldX, worldY, worldZ, rows.rows[0].w);
     *world.flags &= ~1;
     *position = world.position;
 }

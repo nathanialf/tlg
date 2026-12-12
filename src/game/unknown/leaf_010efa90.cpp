@@ -9,7 +9,7 @@
 /* derived names: a point turned in place by a rotation (leaf_0134b990.cpp)
  * and a rotation multiplied on the right by another in place
  * (leaf_00616e70.cpp) */
-void FUN_00616e70(Quaternion *q, const Quaternion *r); /* derived name */
+void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
 
 /* derived name: a local pose placed under its parent: the local position
  * turned by the parent's rotation and added to the parent's position, the
@@ -22,8 +22,7 @@ static inline Pose010efa90 place(Pose010efa90 parent, const Pose010efa90 &local)
     placed.position.x = parent.position.x + offset.x;
     placed.position.y = parent.position.y + offset.y;
     placed.position.z = parent.position.z + offset.z;
-    FUN_00616e70(reinterpret_cast<Quaternion *>(&placed.rotation),
-                 reinterpret_cast<const Quaternion *>(&local.rotation));
+    FUN_00616e70(&placed.rotation, &local.rotation);
     return placed;
 }
 
