@@ -7,7 +7,7 @@
 #include "tlg_libc.h"
 #include "tlg_sce_kernel.h"
 
-void FUN_001b0570(); /* derived name */
+int FUN_001b0570(); /* derived name */
 /* The kernel's functions this file calls with no prototype in sight (the
  * base clears al before each call, as for a function declared `()` in C; the
  * file's name in the base's message is user_malloc.c): whether the console

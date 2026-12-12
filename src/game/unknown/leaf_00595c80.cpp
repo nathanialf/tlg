@@ -41,7 +41,12 @@ template <class T> static inline T minimum(T a, T b)
 // each arm before its lower bound's test (the latch's value 1 from the first range's arm, i + 1
 // from the others: that IR, edited by hand into the build's, gives the base's loop exactly);
 // a single increment at the loop's end is never split. The source form that has two is not
-// found (a while loop with the arms raising the counter before their tests gives it)
+// found. A while loop with `++i; continue;` on each arm's failed lower test and `++i` after
+// the upper test gives the first arm's `mov ebx, 1` before its lower test as the base, but the
+// other arm's failure and the upper test's failure share one `inc` after the upper test (the
+// two adds merged, not hoisted into the arm): 29/95, 336 bytes. The base's upper test already
+// has the next index (1 or i + 1) chosen by the arm it came from, while the found block reads
+// the index at the loop's head
 int FUN_00595c80(ValueOwner583950 *self, Node583950 *arg) /* derived name */
 {
     FlowValueFilter *node = reinterpret_cast<FlowValueFilter *>(arg->child38);

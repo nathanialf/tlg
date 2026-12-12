@@ -991,6 +991,7 @@ extern const char D_15b37d4[]; /* "Lua unknown error" */
 
 /* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
 int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
+void lua_pushboolean(lua_State *L, int b); /* hks_lua_pushboolean.cpp */
 
 /* derived names: a script call made in steps by the object the pointer at
  * 0x581f740 holds, each step reading the script functions' state again: it
@@ -1010,9 +1011,16 @@ static inline void pushArgument(Object016b0448 *object, const char *string)
     ++object->callArguments;
 }
 
-static inline void pushArgument(Object016b0448 *object, bool b)
+/* a truth pushed as Lua's boolean: true for any value but 0 */
+static inline void pushArgument(Object016b0448 *object, int b)
 {
-    pushBoolean(D_5938c40->functions->state(), b);
+    lua_pushboolean(D_5938c40->functions->state(), b);
+    ++object->callArguments;
+}
+
+static inline void pushArgument(Object016b0448 *object, float number)
+{
+    pushNumber(D_5938c40->functions->state(), number);
     ++object->callArguments;
 }
 
@@ -1147,16 +1155,9 @@ void FUN_008ebf40(const char *name) /* derived name */
 /* derived names: the script's global function "MSCore_L_CallStageEx"
  * called with the event, the name (nil for either when it is none) and the
  * flag's truth */
-// NONMATCHING: 770 bytes as the base single-unit and in a mini with func_00503fb0.cpp and
-// leaf_00c831d0.cpp (round 1357C, 1 compile): FUN_008ebf40's residual three times: on each nil
-// argument's path the base keeps the pointer at 0x5938c40 from the push's own read for the next push
-// (`mov rcx, [rax+0x40]` at 0x8ec30b and 0x8ec364, reloaded only after a string's calls), this module
-// reads it again after the push's stores. With the D_5938c40 row (local_data, untaken) 191/199 in the
-// whole module (round 1529S): left the flag's push, the base `setne bl; movzx esi, bl; xor ebx, ebx`
-// with the slot in rdx, here `setne dl; xor ebx, ebx; movzx edx, dl` with the slot in rsi (rbx is
-// call()'s state, null when the holder is). Round 1546S, two compiles in the module: the flag as a
-// bool local at the top, unchanged (191/199); the push written out with the state read before the
-// comparison, 754 bytes (87/199)
+// The flag is pushed by Lua's lua_pushboolean, its `b != 0` made after the push reads the stack's
+// top (the base's `mov rdx, [rcx+0x48]` before `setne bl` at 0x8ec37b: the top's register taken
+// first); the comparison made at the call leaves the top in rsi and the flag in dl.
 void FUN_008ec1d0(const char *name, const char *event, int flag) /* derived name */
 {
     Object016b0448 *object = D_581f740;
@@ -1173,7 +1174,36 @@ void FUN_008ec1d0(const char *name, const char *event, int flag) /* derived name
     state->top = slot + 1;
     pushArgument(D_581f740, event);
     pushArgument(D_581f740, name);
-    pushArgument(D_581f740, flag != 0);
+    pushArgument(D_581f740, flag);
+    call(D_581f740);
+    endCall(D_581f740);
+}
+
+/* derived names: the script's global function "MSCore_L_CallState" called
+ * with the handler's name, the state's names at +0x14 and at +0x1c (the one
+ * at +0x18 when that is none; nil for a name without a string) and its
+ * number at +0x20 (FUN_008e7ec0 runs "onLeave", FUN_008e85f0 four handlers) */
+void FUN_008ec4e0(State0581f740 *state, const char *handler) /* derived name */
+{
+    Object016b0448 *object = D_581f740;
+    D_5938c40->functions->mutex.lock();
+    lua_State *script = D_5938c40->functions->state();
+    object->callTop = argumentCount(script);
+    object->callArguments = 0;
+    object->unknownd0 = 0;
+    const HksObject globals = script->globalTable;
+    pushString(script, "MSCore_L_CallState");
+    const HksObject found = FUN_00db8210(script, globals, script->top[-1]);
+    HksObject *slot = script->top - 1;
+    *slot = found;
+    script->top = slot + 1;
+    pushArgument(D_581f740, handler);
+    pushArgument(D_581f740, state->unknown14.string());
+    if (state->name1c.index == 0)
+        pushArgument(D_581f740, state->name.string());
+    else
+        pushArgument(D_581f740, state->name1c.string());
+    pushArgument(D_581f740, state->unknown20);
     call(D_581f740);
     endCall(D_581f740);
 }

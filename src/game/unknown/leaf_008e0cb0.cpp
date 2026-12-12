@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_log.h"
 #include "tlg_game_node.h"
+#include "tlg_game_scripteval00a2efa0.h"
 #include "tlg_hks.h"
+#include "tlg_hks_string.h"
 
 /* derived names: a mission's procedure, an object of the type D_581f8c0
  * points to, found by its name; it runs its script's functions by the names
@@ -115,6 +118,106 @@ void FUN_008ee350(MissionProc008e0cb0 *proc) /* derived name */
             FUN_008ee400(proc, D_17ac870[proc->name44.index].string0, 0, 0, 0);
         proc->state34 = 1;
     }
+}
+
+extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
+extern const char D_15b37d4[]; /* "Lua unknown error" */
+
+/* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
+int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
+
+/* derived name: whether the stack's top value is a function (tags 9 and
+ * 10; false for an empty frame), as leaf_008bffb0.cpp has it */
+static inline bool topIsFunction(lua_State *state)
+{
+    const HksObject *value = state->top - 1;
+    if (!(value >= state->base))
+        return false;
+    const int type = value->type & 0xf;
+    return type == 9 || type == 10;
+}
+
+/* derived name: Lua's lua_settop, as leaf_008bffb0.cpp has it: nil pushed
+ * up to the frame's base plus the index, which becomes the top; a negative
+ * index counts from the top */
+static inline void setTopAt(lua_State *state, int index)
+{
+    HksObject *top = state->top;
+    if (index >= 0) {
+        HksObject *newTop = state->base + index;
+        for (; top < newTop; ++top)
+            top->type = 0;
+        state->top = newTop;
+    } else {
+        state->top = top + (index + 1);
+    }
+}
+
+/* derived name: a failed call's message taken off the stack and logged
+ * ("Lua unknown error" when it reads as no string) */
+static inline void logError(lua_State *state)
+{
+    HksObject *value = state->top - 1;
+    const char *error = value < state->base ? 0 : FUN_00db6b20(state, value, 0);
+    pop(state, 1);
+    FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
+}
+
+/* derived names: under the script functions' lock, the script's global
+ * function "MissionScriptEvent_State" (with unknown1; else
+ * "MissionScriptEvent") called with the procedure's name (nil for none),
+ * the function's name, the game's value at +0x19c and its edt and the
+ * truth of unknown3; with unknown1 and unknown2 for three results, a
+ * boolean (Lua's type 1) then two nils marking the action run (+0x40);
+ * a failed call's message logged; the stack's top put back. Nothing is
+ * done for no function. The thread is read without a test for none. */
+// NONMATCHING: 190/246, 893 bytes as the base in a mini with leaf_00c831d0.cpp (round 1805E, 3 compiles;
+// 909 single-unit with the log's unused first argument). Register allocation only: the base spills the
+// frame's count right after its `shr` (0x8ee479) and gives the globals' value r15 and its tag r13d; here the
+// count is stored in each arm of the event name's test and the tag takes r15d, the value r13. Then the
+// procedure reloaded into rsi and copied to r13 in the base (0x8ee4f4, 0x8ee502), straight into r13 here, and
+// the number pushes' game/top in rcx/rax (here rax/rdx). The globals read after the count gives the same
+// output. Lead: the allocation order of the count, the tag and the value (greedy's priorities), or the module.
+void FUN_008ee400(MissionProc008e0cb0 *proc, const char *function, int unknown1, int unknown2,
+                  int unknown3)
+{
+    if (!function)
+        return;
+    D_5938c40->functions->mutex.lock();
+    lua_State *state = D_5938c40->functions->thread->state;
+    const int top = argumentCount(state);
+    const HksObject globals = state->globalTable;
+    if (unknown1)
+        pushString(state, "MissionScriptEvent_State");
+    else
+        pushString(state, "MissionScriptEvent");
+    const HksObject handler = FUN_00db8210(state, globals, state->top[-1]);
+    HksObject *slot = state->top - 1;
+    *slot = handler;
+    state->top = slot + 1;
+    if (topIsFunction(state)) {
+        pushString(state, proc->name.string());
+        pushString(state, function);
+        const Object05938c40 *game = D_5938c40;
+        pushNumber(state, game->unknown19c);
+        pushNumber(state, game->edt);
+        pushBoolean(state, unknown3 != 0);
+        if (unknown1 && unknown2) {
+            if (FUN_00d95600(state, 5, 3, 0)) {
+                logError(state);
+            } else {
+                const int first = luaType(typeAtUnchecked(state, -1));
+                const int second = luaType(typeAtUnchecked(state, -2));
+                const int third = luaType(typeAtUnchecked(state, -3));
+                if (first == 1 && second == 0 && third == 0)
+                    proc->unknown40 = 1;
+            }
+        } else if (FUN_00d95600(state, 5, 0, 0)) {
+            logError(state);
+        }
+    }
+    setTopAt(state, top);
+    D_5938c40->functions->mutex.unlock();
 }
 
 /* derived name: the Name its argument's string makes (interned), the

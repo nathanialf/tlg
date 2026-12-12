@@ -73,14 +73,16 @@ static inline bool topIsFunction(lua_State *state)
  * as no string), the word at +0x7128 set around it when bit 3 of the flags
  * at +0x100 of the game's +0x50 is; a global that is not a function is
  * popped. The state is read through the registry again at each step. */
-// NONMATCHING: 495 bytes for 497 (4 compiles, round 979S). Everything up to the function test and from the
-// pushes on is the base's but: (1) the base lays the pop block right after the type test (`jbe` to the
-// pushes; the empty-frame edge `jmp`s to it) and pops by `add qword [rax+0x48], -0x10` from a state
-// selected again on each edge (two `cmove`), where this build pops by storing the computed top - 1 and
-// keeps the pushes as fallthrough (with the game pointer read on each push instead of the `game` local,
-// compile 2, the pop was the base's but the pointer was read again after the first push's top store);
-// (2) the log's unused first argument (`mov rdi, rbx`), module-only (leaf_00c831d0.cpp, as
-// FUN_00c89850). Lead: the pop and the D read together; GVN's order over the two state() selects.
+// NONMATCHING: 504 bytes for 497 single-unit (round 1803E, 6 compiles): every instruction is the base's;
+// the blocks are not. The game pointer read before the function test (`game` above the if) lets both
+// arms' leading state() select hoist into the test and be cloned onto the empty-frame edge, so the pop
+// is the base's `add qword [rax+0x48], -0x10` from a state selected on each edge, and the pointer is
+// read once in the pushes' block (0x13a6583..). Left: the base lays the pop block after the type test
+// (`jbe` to the pushes, 0x13a6581) and the pushes after it; this build keeps the pushes as fallthrough
+// and the pop after the error call (its edges `ja`/`jmp` to it), 7 bytes of longer jumps. The branch
+// written the other way round (pop first) gives 509 bytes; `hksi_lua_type(..., -1) == 6` tests tag 6
+// too (bt 0x640), not the base's 9/10. Lead: the edge weights of the pop block (two predecessors).
+// The log's unused first argument (`mov rdi, rbx`) is module-only (leaf_00c831d0.cpp).
 void FUN_013a64a0(Object013a6a50 *) /* derived name */
 {
     ScriptFunctions05938c40 *functions = D_5938c40->functions;
@@ -94,8 +96,8 @@ void FUN_013a64a0(Object013a6a50 *) /* derived name */
     HksObject *slot = state->top - 1;
     *slot = tick;
     state->top = slot + 1;
+    const Object05938c40 *game = D_5938c40;
     if (topIsFunction(functions->state())) {
-        const Object05938c40 *game = D_5938c40;
         pushNumber(functions->state(), game->unknown19c);
         pushNumber(functions->state(), game->unknown194);
         if (FUN_00d95600(functions->state(), 2, -1, 0)) {

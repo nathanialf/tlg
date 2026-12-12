@@ -4020,6 +4020,14 @@ int FUN_000a9fc0(const hkcdRay &ray, const Vec4 &a, const Vec4 &b, const Vec4 &c
  * flags at +0x50, cleared. */
 struct hknpRayCastQuery : public hknpCollisionQuery /* derived name */
 {
+    /* No ray, the flags cleared (the game's queue of ray queries makes
+     * each in place this way before it sets the ray, 0xea168b to
+     * 0xea16b0: the query's stores, then +0x50). derived name. */
+    hknpRayCastQuery()
+    {
+        flags = 0;
+    }
+
     hknpRayCastQuery(const Vec4 &start, const Vec4 &end)
     {
         ray.setEndPoints(start, end);

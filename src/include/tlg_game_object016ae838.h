@@ -19,8 +19,12 @@ class Object016ae838 : public Object016ae7e0 /* derived name */
   public:
     virtual ~Object016ae838();
 
-  private:
-    Name unknown9c; /* +0x9c */
+  protected:
+    /* +0x9c: the name of the generators slot 8 of the class below signals.
+     * The registration of IndicatorGOExt (0xb0 bytes, FUN_001bd010 0x1c1d87)
+     * has Names ExtraAttributes at +0x9c and ExtraReferences at +0xa0: the
+     * same layout, not tied to this vtable */
+    Name unknown9c;
     Name unknowna0; /* +0xa0 */
 };
 
@@ -34,6 +38,8 @@ class Object016b4e18 : public Object016ae838 /* derived name */
 {
   public:
     virtual ~Object016b4e18();
+    /* slot 8, FUN_00b1bd40 (leaf_00b1bd40.cpp) */
+    virtual void slot8(); /* derived name */
 };
 
 #endif

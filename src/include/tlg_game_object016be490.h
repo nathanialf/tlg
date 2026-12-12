@@ -5,6 +5,7 @@
 #ifndef TLG_GAME_OBJECT016BE490_H
 #define TLG_GAME_OBJECT016BE490_H
 
+#include "tlg_hk_reflect.h"
 #include "tlg_game_job00d680b0.h"
 #include "tlg_game_object016b93f8.h"
 
@@ -24,8 +25,10 @@ class Object016be490 : public Object016b93f8 /* derived name */
     virtual ~Object016be490();
 
     u8 unknown3d0[0x10];
-    void *unknown3e0[7];         /* +0x3e0: null from the constructor; not traced */
-    Array05943280<u32> array418; /* +0x418 */
+    void *unknown3e0[7]; /* +0x3e0: null from the constructor; not traced */
+    /* +0x418: the ray queries queued for the work (FUN_00ea1330 appends
+     * one for each request, 0x60 bytes, the block 16-byte aligned) */
+    Array05943280<hknpRayCastQuery> array418;
     Array05943280<u32> array430; /* +0x430 */
     Array05943280<u32> array448; /* +0x448 */
     Array05943280<u32> array460; /* +0x460 */

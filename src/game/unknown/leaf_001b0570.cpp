@@ -44,9 +44,11 @@ struct TypeWalk05945a38 {
 
 /* Lists every type the registry at 0x5945a38 knows: its name, its parent's
  * ("Object" for a type with none), its size and the count of its objects.
- * Called by the out-of-memory stop (FUN_001b00c0, user_malloc.cpp). */
+ * Called by the out-of-memory stop (FUN_001b00c0, user_malloc.cpp), which
+ * drops its result: it returns 0 (0x1b0656). */
 // NONMATCHING: the first scan's exit test is threaded away (GVN puts the latch's null into the bound exit's phi, JumpThreading folds it); the base keeps `test rax, rax` after the first scan, its pointer IV and the registry spilled
-void FUN_001b0570() /* derived name */
+// (1803E: the second scan is this form in the base, its bound exit an explicit zero at 0x1b0608; `while (chain < 0x200 && !entry)` keeps the first scan's merge test but rotates the loop, the bound at the latch; no initializer for entry changes nothing)
+int FUN_001b0570() /* derived name */
 {
     TypeWalk05945a38 walk(D_5945a38);
     while (TypeEntry05945a38 *entry = walk.next()) {
@@ -55,4 +57,5 @@ void FUN_001b0570() /* derived name */
                      type->parent ? type->parent->name.string() : D_15c054e, type->size,
                      type->count);
     }
+    return 0;
 }

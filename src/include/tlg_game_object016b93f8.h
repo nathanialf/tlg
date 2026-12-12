@@ -11,6 +11,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
+struct Record00eb2af0; /* tlg_game_object00eb2af0.h */
+
 /* derived names: the class whose vtable is at 0x16b93f8
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00cd7ee0
  * and its destructor FUN_00cd8720), with no base whose destructor does
@@ -47,7 +49,10 @@ class Object016b93f8 /* derived name */
     OwnedBlock05943280 block240; /* +0x240 */
     u8 unknown248[0x18];
     Ref00503fb0<Object016b9108> held260; /* +0x260 */
-    void *unknown268; /* +0x268: tested by FUN_00e9a360 and FUN_00ea2bb0; type not traced */
+    /* +0x268: the physics record, its world at +0x38 (FUN_00ea1330 reads
+     * it as Record00eb2af0's is read, `mov r8, [rax+0x38]` at 0xea1358);
+     * tested by FUN_00e9a360 and FUN_00ea2bb0 */
+    Record00eb2af0 *unknown268;
     Array05943280<u32> array270; /* +0x270 */
     Array05943280<u32> array288; /* +0x288 */
     Array05943280<u32> array2a0; /* +0x2a0 */

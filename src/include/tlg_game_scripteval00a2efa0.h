@@ -29,14 +29,28 @@ struct ScriptFunctions05938c40 { /* derived name */
     }
 };
 
-/* derived name: a script call's argument (leaf_00b10e30.cpp,
- * leaf_00a8e280.cpp); only passed on here */
-struct ScriptArgument00a2efa0;
+class Object016b9108;
+
+/* derived names: a script call's argument (leaf_00b10e30.cpp,
+ * leaf_00a8e280.cpp set them): its type and its value, pushed by
+ * FUN_00a2f370 (the jump table at 0x1558cdc) */
+struct ScriptArgument00a2efa0 {
+    int type; /* 1 an object, 2 a string, 3 an int, 4 a float, 5 a boolean; any other nil */
+    u8 unknown4[4];
+
+    union {
+        Object016b9108 *object; /* type 1: pushed by FUN_00c89360 */
+        const char *string;     /* type 2: nil when null */
+        int integer;            /* type 3: pushed as a number */
+        float number;           /* type 4 */
+        int boolean;            /* type 5: true when not 0 */
+    } value;                    /* +0x8 */
+};
 
 /* derived names: the function on the stack's top called with the
  * arguments, its int result through `result`; the lock taken by the caller
- * given back and the stack put back to `top` (its body is not written) */
-int FUN_00a2f370(int count, const ScriptArgument00a2efa0 *arguments, int *result, int unknown,
+ * given back and the stack put back to `top` (leaf_00a2f370.cpp) */
+int FUN_00a2f370(int count, const ScriptArgument00a2efa0 *arguments, int *result, int extra,
                  int top);
 
 /* derived name: the value of a table under a string key pushed in the

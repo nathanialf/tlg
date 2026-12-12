@@ -594,7 +594,13 @@ struct Object05938c40 { /* derived name */
     float longestStep; /* derived name */
     float
         unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
-    u8 unknown190[0xc];
+    u8 unknown190[0x4];
+    /* +0x194: a frame's time, the "edt" key of the script's table "Engine"
+     * (leaf_00c88150.cpp); timers add it (FUN_00b0ffe0), the script's
+     * "Tick" (FUN_013a64a0) and its mission events (FUN_008ee400) take it
+     * after the value at +0x19c */
+    float edt;
+    u8 unknown198[0x4];
     float
         unknown19c; /* +0x19c: a float (FUN_00a2a410 adds it, `vaddss xmm0, xmm0, [rdx+0x19c]`); FUN_007a9800 copies it whole into its two commands of kind 6, a load only stored that InstCombine makes an integer one */
     u8 unknown1a0[0x20];

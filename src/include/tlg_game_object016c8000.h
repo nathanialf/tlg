@@ -4,6 +4,8 @@
 #define TLG_GAME_OBJECT016C8000_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_block.h"
 #include "tlg_game_entry0134b7a0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -24,27 +26,41 @@
  * 0xbe79b0 (leaf_00be79b0.cpp, the class's key function, so that file emits
  * the vtable) tears down, last first, after its body's call of
  * FUN_00be81e0; the rest is not traced. FUN_00be7df0, slot 1, is the
- * deleting one. */
+ * deleting one. Its size and the fields at +0x60, +0x68 and +0x88 are those
+ * the type "AnimationExt" registers (FUN_00be6470, 0xbe6be4; size 0x3aa0,
+ * parent "EntityExt"; tlg_game_characteranimationext.h). */
 class Object016c8000 : public Object016b9108 /* derived name */
 {
   public:
     Object016c8000(const Name &name); /* FUN_00be6da0 */
     virtual ~Object016c8000();
+    /* slot 13 of 0x16c8000 (0x16c8078; Object016ab238 keeps it, 0x16ab2b0),
+     * FUN_00be7f00 (leaf_00be7f00.cpp): the component's own heap made once */
+    virtual void slot13(); /* derived name */
 
   private:
-    u8 unknown24[0x24];
+    u8 unknown24[0x4];
+    /* +0x28: "Entity", the node that holds it (Component00503fb0's) */
+    Object016b85e0 *node;
+    u8 unknown30[0x18];
     Name name48; /* +0x48 */
     u8 unknown4c[0x4];
     Name name50; /* +0x50 */
-    u8 unknown54[0xc];
-    Ref00503fb0<Object016b9108> reference60; /* +0x60 */
+    u8 unknown54[0x4];
+    /* +0x58: the joints its heap is sized for (FUN_00be7f00) */
+    unsigned jointCount; /* derived name */
+    u8 unknown5c[0x4];
+    /* +0x60: "BhvNode", the graph (FUN_00be7f00 reads its nodes' count) */
+    Ref00503fb0<AnimationGraph> graph;       /* derived name */
     Ref00503fb0<Object016b9108> reference68; /* +0x68 */
     Object0134f620 references70;             /* +0x70 */
     Name name88;                             /* +0x88 */
     u8 unknown8c[0x14];
     Object016b7e70 objecta0; /* +0xa0 */
     u8 unknownf8[0x88];
-    Ref00503fb0<Object016b9108> reference180; /* +0x180 */
+    /* +0x180: the component's own heap, put in by compare-and-swap
+     * (FUN_00be7f00) */
+    Ref00503fb0<Owner05943280> heap; /* derived name */
     u8 unknown188[0x21a0 - 0x188];
     Table0135b360 table21a0;       /* +0x21a0 */
     Table0135b360 table25c4;       /* +0x25c4 */

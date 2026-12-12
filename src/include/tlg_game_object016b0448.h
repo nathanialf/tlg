@@ -39,14 +39,15 @@ struct State0581f740 { /* derived name */
     }
 
     u8 unknown0[0x4];
-    int unknown4;   /* +0x4: MSC_UnRegisterStateAll leaves a state with */
-    int unknown8;   /* +0x8: any of these three set */
-    int unknownc;   /* +0xc */
-    Name name10;    /* +0x10 */
-    Name unknown14; /* +0x14 */
-    Name name;      /* +0x18 */
-    Name name1c;    /* +0x1c */
-    u8 unknown20[0x8];
+    int unknown4;    /* +0x4: MSC_UnRegisterStateAll leaves a state with */
+    int unknown8;    /* +0x8: any of these three set */
+    int unknownc;    /* +0xc */
+    Name name10;     /* +0x10 */
+    Name unknown14;  /* +0x14 */
+    Name name;       /* +0x18 */
+    Name name1c;     /* +0x1c */
+    float unknown20; /* +0x20: FUN_008ec4e0 pushes it as a number (0x8ec729) */
+    u8 unknown24[0x4];
     int unknown28; /* +0x28 */
     Name name2c;   /* +0x2c */
     Name name30;   /* +0x30 */

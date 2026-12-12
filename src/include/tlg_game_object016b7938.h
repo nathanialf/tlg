@@ -8,6 +8,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object016b7a40.h"
+#include "tlg_game_readlock.h"
 
 /* derived names: the class whose vtable is at 0x16b7938
  * (config/vtables.derived.base.txt, stored by FUN_0057cf50 FUN_00bde630 FUN_00bdfe70), derived from
@@ -24,7 +25,10 @@ class Object016b7938 : public Object016b9108 /* derived name */
     /* slot 7, FUN_00be0150: the reference at +0x60 set to the
      * Object016b7a40 FUN_00be0220 finds for the name at +0x28 */
     virtual void slot7(); /* derived name */
-    virtual void slot8(); /* derived name; FUN_00be09c0, not traced */
+    /* slot 8, FUN_00be09c0 (leaf_00be09c0.cpp): under the reader lock at
+     * +0x50 the references of the record at +0x70 dropped, the two at +0x58
+     * and +0x60 emptied by compare-and-swap, the name at +0x2c emptied */
+    virtual void slot8(); /* derived name */
     /* slot 9, FUN_00be0c40: the object for the name at +0x28 found again
      * and handed to slot 10, then held at +0x60, the name at +0x2c made the
      * same; 0 when nothing was done */
@@ -42,8 +46,9 @@ class Object016b7938 : public Object016b9108 /* derived name */
     u8 flags30;
     u8 unknown31[0x1f];
     /* +0x50: a lock a writer holds by exchanging 0 for 0x10000 and gives
-     * back by exchanging it for 0 (FUN_0057d360) */
-    int lock50;
+     * back by exchanging it for 0 (FUN_0057d360); taken as a reader by
+     * slot 8 (FUN_01331c10, the atomic decrement through the address kept) */
+    ReadLock01331c10 lock50;
     u8 unknown54[0x4];
     /* +0x58: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */

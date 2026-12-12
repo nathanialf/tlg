@@ -65,6 +65,24 @@ static inline bool topIsFunction(lua_State *state)
     return type == 9 || type == 10;
 }
 
+/* derived name: the truth of the stack's top value as lua_toboolean(s, -1)
+ * reads it: false for an empty frame, nil or a false boolean, as
+ * leaf_013a66a0.cpp has it (`mov ecx, 0; cmovae rcx, rsi` at 0x8e15c5, the
+ * truth an 8-bit join widened once at 0x8e15ec) */
+static inline bool topToBoolean(lua_State *state)
+{
+    const HksObject *slot = state->top - 1;
+    const HksObject *value = slot < state->base ? 0 : slot;
+    const int type = slot >= state->base ? value->type & 0xf : 0;
+    bool truth = false;
+    if (type != 0) {
+        truth = true;
+        if (type == 1)
+            truth = value->value.boolean != 0;
+    }
+    return truth;
+}
+
 /* derived names: under the script functions' lock, the script's global
  * function "BreakableScript" called with the name's string and the given
  * string (nil for none) for one result, a failed call's message logged
@@ -72,22 +90,22 @@ static inline bool topIsFunction(lua_State *state)
  * a boolean, false when there is no such function or the call failed; the
  * stack's top is put back to where it was. Called from FUN_008e1680 and
  * FUN_008e18e0. */
-// NONMATCHING: 21/171, 611 bytes as the base (in a mini with leaf_00c831d0.cpp): register allocation from
-// the result's zero. The base zeroes the result in r14d before the state's read (`xor r14d, r14d` at
-// 0x8e1455, live across the lookup, so the name is kept in the frame at -0x40), the two not-a-function
-// exits jump straight to the settop with it, and the boolean is widened there (`movzx r14d, al`); here the
-// zero is made on the exit's own block and the name kept in r15. An int result gives the base's `movzx
-// r14d` but 627 bytes (the frame's top reloaded on each path); lead: what makes the zero a value defined
-// before the lookup (round 1086D, 3 compiles). Round 1093D: `int result = 0;` declared after the lock,
-// before the state's read, assigned later: 21/171, 611 bytes, the same output as this form (1 compile).
-// Round 1249C: the name taken by value (FUN_008e1680 passes a copy's address, output unchanged) and
-// the result an int: its caller tests all of eax (`mov r15d, eax; test r15d, r15d` at 0x8e176b).
+// NONMATCHING: 611 bytes as the base (in a mini with leaf_00c831d0.cpp, round 1807E). The result an
+// int whose zero is the state's null's (one zero: `mov ebx, 0` at 0x8e1458 as the base) and the
+// truth an 8-bit join widened once (topToBoolean: the success arm 0x8e15c3..0x8e15ec instruction
+// for instruction bar registers). Left: (a) the base keeps that zero in r14 from 0x8e1455 to the
+// two not-a-function exits and spills the name (-0x40); here the name has r14 and the zero is
+// made again on the exits' shared block; (b) the stack's top for the settop: the base reads it in
+// the join (0x8e15f0), here GVN's load PRE gives the join the success arm's top and reloads it on
+// the error path (0x1ae), so the join is a phi (load PRE needs one predecessor without the value:
+// the base had two or more). booleanAtUnchecked (int join) widens on each arm; toBoolean extended
+// to index -1 moves its 24 positive callers (rule 4, taken back).
 int FUN_008e1410(Name name, const char *string) /* derived name */
 {
     D_5938c40->functions->mutex.lock();
     lua_State *state = D_5938c40->functions->state();
     const int top = argumentCount(state);
-    bool result = false;
+    int result = 0;
     const HksObject globals = state->globalTable;
     pushString(state, "BreakableScript");
     const HksObject handler = FUN_00db8210(state, globals, state->top[-1]);
@@ -103,7 +121,7 @@ int FUN_008e1410(Name name, const char *string) /* derived name */
             pop(state, 1);
             FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
         } else {
-            result = booleanAtUnchecked(state, -1);
+            result = topToBoolean(state);
         }
     }
     setTopAt(state, top);
