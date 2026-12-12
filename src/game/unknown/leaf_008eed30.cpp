@@ -3,20 +3,15 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ae7e0.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived names: the map of names under a lock at +0x30 of the record at
- * +0x108 of the object the pointer at 0x57c9390 holds (leaf_001b3c60.cpp) */
-struct Object00a1c420;
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x30];
-    Object00a1c420 *unknown30; /* +0x30 */
-};
-
+/* derived names: the object the pointer at 0x57c9390 holds: the save
+ * record at +0x108 (tlg_game_object016b1c18.h), whose PerpetualData holds
+ * the table of names by name under a lock (leaf_00a1c420.cpp) */
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
@@ -24,8 +19,7 @@ extern Type00503fb0 *D_581b510; /* derived name: the components' type */
 extern Name D_581f904;          /* func_008eefd0.cpp */
 extern Name D_581f908;          /* func_008eefd0.cpp */
 
-Name FUN_00a1c590(Object00a1c420 *self, const Name &key); /* derived name */
-void FUN_00818e60(Object016ae7e0 *self);                  /* derived name */
+void FUN_00818e60(Object016ae7e0 *self); /* derived name */
 
 /* derived name: slot 7 of the vtable at 0x16b0658 (the class whose
  * destructors are leaf_008eed00.cpp's): the slot 7 of 0x16ae7e0 first
@@ -44,8 +38,8 @@ void FUN_008eed30(Object016ae7e0 *self)
     if (!self->name58.index)
         return;
     int matched = 0;
-    if (Object00a1c420 *map = D_57c9390->unknown108->unknown30)
-        matched = FUN_00a1c590(map, self->name58) == D_581f904;
+    if (Object016ce308 *data = D_57c9390->unknown108->PerpetualData.get())
+        matched = data->FUN_00a1c590(self->name58) == D_581f904;
     unsigned next = 0;
     for (Component00503fb0 *found = self->node->nextComponent(D_581b510, next); found;
          found = self->node->nextComponent(D_581b510, next)) {

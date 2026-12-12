@@ -23,8 +23,9 @@ class Lexer016bb0c0 /* derived name */
     virtual void slot2();                    /* derived name; not traced */
     virtual void error(const char *message); /* derived name */
     virtual int slot4();                     /* derived name; not traced */
-    virtual void slot5();                    /* derived name; not traced */
-    virtual int line();                      /* derived name */
+    virtual HksString *
+    slot5();            /* derived name: the string a function keeps as its source (FUN_00da47f0) */
+    virtual int line(); /* derived name */
 };
 
 /* derived names: the text an expression carries, up to 16 characters kept

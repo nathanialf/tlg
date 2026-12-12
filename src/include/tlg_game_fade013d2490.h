@@ -41,9 +41,11 @@ struct FadeTargetEntry013d2490 { /* derived name */
     u8 unknown0[0x8];
     float length; /* +0x8: the length of its pose's position (the rigs' constructors) */
     int parent;   /* +0xc: the target's index of its bone's parent, the count for a root */
-    u8 unknown10[0x10];
+    /* +0x10 to +0x4f: the four vectors at +0x50 to +0x8f as they stood before the rig's update
+     * wrote them again (FUN_01212a70: four aligned 16-byte copies per entry) */
+    Vec4 unknown10;
     Vec4 unknown20; /* +0x20: FUN_00f6c0c0 copies the 12th entry's, FUN_00f6c190 the 16th's */
-    u8 unknown30[0x20];
+    Frame016c1128 unknown30;
     Vec4 unknown50;          /* +0x50: written by FUN_013ce2d0 (FUN_013d1440) */
     Vec4 unknown60;          /* +0x60: written by FUN_013ce660 (FUN_013d1440) */
     Frame016c1128 unknown70; /* +0x70: a pose, its rotation turned to w not negative (takePose) */
@@ -90,6 +92,7 @@ struct FadeSkeletonData013ce050 { /* derived name */
 };
 
 struct ParamElementSet013f9ca0; /* derived name (tlg_game_fadeparam013f9ca0.h) */
+struct ParamElement013f9ca0;    /* derived name (tlg_game_fadeparam013f9ca0.h) */
 
 /* derived names: the object at +0x28 of the skeleton's owner holds the
  * name at +0xc that FUN_013e8d20 posts (`mov rax, [r15+0x58]; mov rsi,
@@ -340,13 +343,12 @@ class FadeElement016d7b30 /* derived name */
  * 0 at +0x10, 0.5f twice from +0x14, the ints from +0x1c and the array
  * cleared as one 28-byte zero, the array's lock word made free at +0x3c), its
  * destructor releases the array's block after its vptr store (FUN_013d1600).
- * The ints at +0x10 and +0x1c to +0x24 are not traced. */
+ * The fields from +0x10 to +0x20 are read from FUN_01212a70. */
 class Object016d7b30 /* derived name */
 {
   public:
     explicit Object016d7b30(FadeModel013d4610 *model)
-        : model(model), unknown10(0), unknown14(0.5f), unknown18(0.5f), unknown1c(0), unknown20(0),
-          unknown24(0)
+        : model(model), unknown10(0), unknown14(0.5f), unknown18(0.5f), unknown1c(0), layer(0)
     {
     }
 
@@ -361,12 +363,21 @@ class Object016d7b30 /* derived name */
 
   public:
     FadeModel013d4610 *model; /* +0x8 */
+    /* +0x10: the rig's level, 0 to 1, a float to FUN_01212a70 (`vdivss`, 1.0f stored). The
+     * rigs' constructors store its zero as a 32-bit integer: beside the two 0.5f after it a
+     * float's zero is merged with the first of them (DAGCombiner.cpp:10801, the stores'
+     * memory types compared), where the base merges the two 0.5f (0x147585e). Its declared
+     * type is open; FUN_01212a70 waits for it. */
     int unknown10;
-    float unknown14;
-    float unknown18;
-    int unknown1c; /* +0x1c: cleared again at the end of the rig's constructor */
-    int unknown20;
-    int unknown24;
+    float
+        unknown14; /* +0x14: the length of the level's rise (FUN_01212a70 divides the step by it) */
+    float unknown18; /* +0x18: the length of its fall */
+    /* +0x1c: cleared again at the end of the rig's constructor; the mode: 0 off, 1 rising,
+     * 2 full, 3 falling (FUN_01212a70's switch; FUN_013d5f10 sets the layer's state from it) */
+    int unknown1c;
+    /* +0x20: the model's layer, the set's element of the skeleton's id or the set's own, found
+     * again at each update (FUN_01212a70: `mov [r15+0x20], rax` at 0x1212ae6) */
+    ParamElement013f9ca0 *layer;                   /* derived name */
     Array01343a80<FadeElement016d7b30 *> elements; /* +0x28 */
 };
 

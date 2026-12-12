@@ -24,7 +24,7 @@ void FUN_00a26130(Object016b1c18 *member);                       /* derived name
 int FUN_00a26c10(Object016b1c18 *self) /* derived name */
 {
     self->PerpetualData.get()->treasurePoint +=
-        self->GameProgress.get()->CondorState.get()->unknown168[4];
+        self->GameProgress.get()->CondorState.get()->condorEatBarrelTotalNum;
     Object016ce240 *progress = self->GameProgress.get();
     progress->Stage = Name();
     progress->Scene = Name();

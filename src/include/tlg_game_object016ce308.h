@@ -6,20 +6,11 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_entry00a18f00.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived names: an entry of the table of Object016ce308, 0x18 bytes: Names
- * at +0x4 and +0x8 (released last first when it is emptied), the next entry
- * at +0x10 */
-struct Entry016ce308 {
-    u32 hash;   /* +0x0 */
-    Name name4; /* +0x4 */
-    Name name8; /* +0x8 */
-    u8 unknownc[0x4];
-    Entry016ce308 *next; /* +0x10 */
-};
 
 /* derived names: the class whose vtable is at 0x16ce308
  * (config/vtables.derived.base.txt, stored by its creator FUN_00a19550,
@@ -29,7 +20,7 @@ struct Entry016ce308 {
  * +0x38, +0x50, +0x68 and +0x80, locked arrays at +0x98, +0xd0, +0xe8 and
  * +0x100 (their elements have no destructor; not traced), a table of 64
  * buckets of 0x18-byte entries at +0x118 (NameTable), -1 at +0x33c, 1 at
- * +0x340, 0 at +0x348 and a locked array of Names at +0x350; then
+ * +0x340, the free lock at +0x348 and a locked array of Names at +0x350; then
  * FUN_00a1bdd0 runs over the object and 1 is stored at +0x338. The
  * destructor is implicit: the complete one, FUN_0138ba30, is a jump to
  * the base-object one, FUN_0138ba60 (the arrays and the table last to
@@ -40,8 +31,7 @@ struct Entry016ce308 {
 class Object016ce308 : public Object016b9108 /* derived name */
 {
   public:
-    Object016ce308(const Name &name)
-        : Object016b9108(name), sprayColor(-1), unknown340(1.0f), unknown348(0)
+    Object016ce308(const Name &name) : Object016b9108(name), sprayColor(-1), unknown340(1.0f)
     {
         FUN_00a1bdd0();
         CameraRestart = 1;
@@ -56,6 +46,13 @@ class Object016ce308 : public Object016b9108 /* derived name */
     void FUN_00a1c8e0(unsigned count); /* condorEatenBarrels */
     void FUN_00a1c9b0(unsigned count); /* condorUsedPeepHole */
     void FUN_00a1ca80(unsigned count); /* condorTouched */
+
+    /* derived names: the table at +0x118 under the lock at +0x348
+     * (leaf_00a1c420.cpp): a key given its value where the table does not
+     * hold the key yet, and the value a key has (the empty name for none;
+     * not written yet: leaf_001b3c60.cpp and leaf_008eed30.cpp call it) */
+    void FUN_00a1c420(const Name &key, const Name &value);
+    Name FUN_00a1c590(const Name &key);
 
     /* the fields below carry their registered names (the type at 0x58270c8,
      * "PerpetualData"), each with the type its readers read it with; a field
@@ -81,12 +78,15 @@ class Object016ce308 : public Object016b9108 /* derived name */
     Array01343a80<int> condorUsedPeepHole; /* +0xd0 */
     Array01343a80<int> condorEatenBarrels; /* +0xe8 */
     Array01343a80<int> condorTouched;      /* +0x100 */
-    NameTable<Entry016ce308, 64> table118; /* +0x118 */
+    NameTable<Entry00a18f00, 64> table118; /* +0x118 */
     int CameraRestart;                     /* +0x338: 1 after FUN_00a1bdd0 in the constructor */
     int sprayColor;                        /* +0x33c: -1 from the constructor */
     float unknown340;                      /* +0x340: 1 from the constructor */
     u8 unknown344[0x4];
-    int unknown348; /* +0x348: 0 from the constructor */
+    /* +0x348: the spin lock the table at +0x118 is used under (`lock cmpxchg
+     * [r12+0x348]` at 0x138b18c, FUN_00a1c420's and FUN_00a1c590's); 0 from
+     * the constructor */
+    Lock059458a4 lock348; /* derived name */
     u8 unknown34c[0x4];
     Array01343a80<Name> objectStatesSerialize; /* +0x350 */
 };

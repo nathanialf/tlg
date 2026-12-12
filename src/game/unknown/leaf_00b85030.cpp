@@ -18,6 +18,8 @@
 // after the construction and reads the name's old index from memory (`cmp [r15+4], eax`); here both fold (the
 // construction's zero forwarded): the construction not visible at the unit stage, as for a call inlined at
 // the link (an allocation compiled in one unit, as Array05943280<Name>::add is), not tried
+// Round 1765E: findOrAdd takes its entry with NameTable::take() (the join of (1) and its test are the
+// header's form now, proven at FUN_00a18f00 and FUN_00642070 single-unit); not measured again in the mini
 void FUN_00b85030(Object016b6f48 *, Object016b6fe8 *object) /* derived name */
 {
     object->table78.clear();

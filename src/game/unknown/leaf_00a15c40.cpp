@@ -18,6 +18,7 @@ extern Object057c9390 *D_57c9390;
 
 int FUN_00a15c40(lua_State *state) /* derived name */
 {
-    pushInteger(state, D_57c9390->unknown108->GameProgress.get()->CondorState.get()->unknown158);
+    pushInteger(state,
+                D_57c9390->unknown108->GameProgress.get()->CondorState.get()->spearInfo.size());
     return 1;
 }

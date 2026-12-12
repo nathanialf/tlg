@@ -8,11 +8,13 @@
 #include "tlg_game_nametable.h"
 
 /* derived names: an entry of the inner tables of 32 buckets, 0x18 bytes:
- * the hash, the name, 8 bytes not traced, the next */
+ * the hash, the name, the name's value (a float: FUN_00a162b0 adds to it,
+ * `vaddss xmm1, xmm0, xmm2` stored at 0xa1666b), the next */
 struct InnerEntry01388db0 { /* derived name */
     u32 hash;               /* +0x0 */
     Name name;              /* +0x4 */
-    u8 unknown8[0x8];
+    float value;            /* +0x8 */
+    u8 unknownc[0x4];
     InnerEntry01388db0 *next; /* +0x10 */
 };
 

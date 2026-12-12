@@ -4,9 +4,19 @@
  * (C++11 25.4.7), which return a reference to one of their arguments, so a
  * bound that is not a variable is a temporary whose address the select
  * takes (FUN_013c99b0); std::max_element (C++11 25.4.7), the first of
- * the largest elements, `last` for an empty range (FUN_008f3ab0). */
+ * the largest elements, `last` for an empty range (FUN_008f3ab0);
+ * std::sort (C++11 25.4.1.1) with the heap operations it rests on (C++11
+ * 25.4.6), as the executable's instances hold it (FUN_01003940 and its
+ * three siblings): a quick sort that recurses on the shorter side, its
+ * pivot the median of three (of nine above 40 elements) and a three-way
+ * partition around the run equal to it; a budget of divisions, 1.5 log2(N),
+ * after which the range is heap sorted; an insertion sort for 32 elements
+ * or fewer. std::sort, std::iter_swap, std::make_heap and std::sort_heap
+ * are the standard's names; every other name here is ours. */
 #ifndef TLG_ALGORITHM
 #define TLG_ALGORITHM
+
+#include <utility>
 
 namespace std
 {
@@ -30,6 +40,253 @@ inline ForwardIterator max_element(ForwardIterator first, ForwardIterator last)
                 first = i;
     }
     return first;
+}
+
+/* a pointer's value and difference types, as null pointers that select the
+ * overloads below */
+template <class T> inline T *valueOf(T *) /* derived name */
+{
+    return 0;
+}
+
+template <class T> inline long *differenceOf(T *) /* derived name */
+{
+    return 0;
+}
+
+template <class BidirectionalIterator1, class BidirectionalIterator2>
+inline BidirectionalIterator2 moveBackward(BidirectionalIterator1 first, /* derived name */
+                                           BidirectionalIterator1 last, BidirectionalIterator2 dest)
+{
+    while (first != last)
+        *--dest = std::move(*--last);
+    return dest;
+}
+
+template <class ForwardIterator1, class ForwardIterator2>
+inline void iter_swap(ForwardIterator1 left, ForwardIterator2 right)
+{
+    swap(*left, *right);
+}
+
+/* the hole at `hole` moved up toward `top` until `value` belongs in it */
+template <class RandomIterator, class Difference, class T, class Compare>
+inline void pushHeapHole(RandomIterator first, Difference hole, Difference top,
+                         T &&value, /* derived name */
+                         Compare comp)
+{
+    for (Difference index = (hole - 1) / 2; top < hole && comp(*(first + index), value);
+         index = (hole - 1) / 2) {
+        *(first + hole) = std::move(*(first + index));
+        hole = index;
+    }
+    *(first + hole) = std::move(value);
+}
+
+/* the hole at `hole` moved down to the bottom along the larger children,
+ * then `value` pushed up from there */
+template <class RandomIterator, class Difference, class T, class Compare>
+inline void adjustHeap(RandomIterator first, Difference hole, Difference bottom,
+                       T &&value, /* derived name */
+                       Compare comp)
+{
+    Difference top = hole;
+    Difference index = 2 * hole + 2;
+
+    for (; index < bottom; index = 2 * index + 2) {
+        if (comp(*(first + index), *(first + (index - 1))))
+            --index;
+        *(first + hole) = std::move(*(first + index));
+        hole = index;
+    }
+    if (index == bottom) {
+        *(first + hole) = std::move(*(first + (bottom - 1)));
+        hole = bottom - 1;
+    }
+    pushHeapHole(first, hole, top, std::move(value), comp);
+}
+
+template <class RandomIterator, class Difference, class T, class Compare>
+inline void makeHeap(RandomIterator first, RandomIterator last, Compare comp, Difference *,
+                     T *) /* derived name */
+{
+    Difference bottom = last - first;
+    for (Difference hole = bottom / 2; 0 < hole;) {
+        --hole;
+        T value = std::move(*(first + hole));
+        adjustHeap(first, hole, bottom, std::move(value), comp);
+    }
+}
+
+template <class RandomIterator, class Compare>
+inline void make_heap(RandomIterator first, RandomIterator last, Compare comp)
+{
+    if (1 < last - first)
+        makeHeap(first, last, comp, differenceOf(first), valueOf(first));
+}
+
+template <class RandomIterator, class Difference, class T, class Compare>
+inline void popHeap(RandomIterator first, RandomIterator last, RandomIterator dest,
+                    T &&value, /* derived name */
+                    Compare comp, Difference *)
+{
+    *dest = std::move(*first);
+    adjustHeap(first, Difference(0), Difference(last - first), std::move(value), comp);
+}
+
+template <class RandomIterator, class T, class Compare>
+inline void popHeapTop(RandomIterator first, RandomIterator last, Compare comp,
+                       T *) /* derived name */
+{
+    T value = std::move(*(last - 1));
+    popHeap(first, last - 1, last - 1, std::move(value), comp, differenceOf(first));
+}
+
+template <class RandomIterator, class Compare>
+inline void sort_heap(RandomIterator first, RandomIterator last, Compare comp)
+{
+    for (; 1 < last - first; --last)
+        popHeapTop(first, last, comp, valueOf(first));
+}
+
+template <class BidirectionalIterator, class Compare, class T>
+inline void insertionSort(BidirectionalIterator first, BidirectionalIterator last,
+                          Compare comp, /* derived name */
+                          T *)
+{
+    if (first != last) {
+        for (BidirectionalIterator next = first; ++next != last;) {
+            BidirectionalIterator next1 = next;
+            T value = std::move(*next);
+
+            if (comp(value, *first)) {
+                next1 = moveBackward(first, next, ++next1);
+                *first = std::move(value);
+            } else {
+                for (BidirectionalIterator first1 = next1; comp(value, *--first1); next1 = first1)
+                    *next1 = std::move(*first1);
+                *next1 = std::move(value);
+            }
+        }
+    }
+}
+
+/* the median of three sorted to the middle */
+template <class RandomIterator, class Compare>
+inline void median3(RandomIterator first, RandomIterator mid, RandomIterator last,
+                    Compare comp) /* derived name */
+{
+    if (comp(*mid, *first))
+        iter_swap(mid, first);
+    if (comp(*last, *mid)) {
+        iter_swap(last, mid);
+        if (comp(*mid, *first))
+            iter_swap(mid, first);
+    }
+}
+
+/* the median of the range sorted to the middle: of nine above 40 elements */
+template <class RandomIterator, class Compare>
+inline void median(RandomIterator first, RandomIterator mid, RandomIterator last,
+                   Compare comp) /* derived name */
+{
+    if (40 < last - first) {
+        long step = (last - first + 1) / 8;
+        median3(first, first + step, first + 2 * step, comp);
+        median3(mid - step, mid, mid + step, comp);
+        median3(last - 2 * step, last - step, last, comp);
+        median3(first + step, mid, last - step, comp);
+    } else {
+        median3(first, mid, last, comp);
+    }
+}
+
+/* the range parted around the run equal to its median: the run's two ends */
+template <class RandomIterator, class Compare>
+inline pair<RandomIterator, RandomIterator> partitionRange(RandomIterator first, /* derived name */
+                                                           RandomIterator last, Compare comp)
+{
+    RandomIterator mid = first + (last - first) / 2;
+    median(first, mid, last - 1, comp);
+    RandomIterator pivotFirst = mid;
+    RandomIterator pivotLast = pivotFirst + 1;
+
+    while (first < pivotFirst && !comp(*(pivotFirst - 1), *pivotFirst) &&
+           !comp(*pivotFirst, *(pivotFirst - 1)))
+        --pivotFirst;
+    while (pivotLast < last && !comp(*pivotLast, *pivotFirst) && !comp(*pivotFirst, *pivotLast))
+        ++pivotLast;
+
+    RandomIterator greaterFirst = pivotLast;
+    RandomIterator lessLast = pivotFirst;
+
+    for (;;) {
+        for (; greaterFirst < last; ++greaterFirst) {
+            if (comp(*pivotFirst, *greaterFirst))
+                ;
+            else if (comp(*greaterFirst, *pivotFirst))
+                break;
+            else
+                iter_swap(pivotLast++, greaterFirst);
+        }
+        for (; first < lessLast; --lessLast) {
+            if (comp(*(lessLast - 1), *pivotFirst))
+                ;
+            else if (comp(*pivotFirst, *(lessLast - 1)))
+                break;
+            else
+                iter_swap(--pivotFirst, lessLast - 1);
+        }
+        if (greaterFirst == last && lessLast == first)
+            return pair<RandomIterator, RandomIterator>(pivotFirst, pivotLast);
+
+        if (lessLast == first) {
+            /* no room below: the run moves up */
+            if (pivotLast != greaterFirst)
+                iter_swap(pivotFirst, pivotLast);
+            ++pivotLast;
+            iter_swap(pivotFirst++, greaterFirst++);
+        } else if (greaterFirst == last) {
+            /* no room above: the run moves down */
+            if (--lessLast != --pivotFirst)
+                iter_swap(lessLast, pivotFirst);
+            iter_swap(pivotFirst, --pivotLast);
+        } else {
+            iter_swap(greaterFirst++, --lessLast);
+        }
+    }
+}
+
+template <class RandomIterator, class Difference, class Compare>
+inline void sortRange(RandomIterator first, RandomIterator last, Difference ideal,
+                      Compare comp) /* derived name */
+{
+    Difference count;
+    for (; 32 < (count = last - first) && 0 < ideal;) {
+        pair<RandomIterator, RandomIterator> mid = partitionRange(first, last, comp);
+        ideal /= 2, ideal += ideal / 2;
+
+        if (mid.first - first < last - mid.second) {
+            sortRange(first, mid.first, ideal, comp);
+            first = mid.second;
+        } else {
+            sortRange(mid.second, last, ideal, comp);
+            last = mid.first;
+        }
+    }
+
+    if (32 < count) {
+        make_heap(first, last, comp);
+        sort_heap(first, last, comp);
+    } else if (1 < count) {
+        insertionSort(first, last, comp, valueOf(first));
+    }
+}
+
+template <class RandomIterator, class Compare>
+inline void sort(RandomIterator first, RandomIterator last, Compare comp)
+{
+    sortRange(first, last, last - first, comp);
 }
 } // namespace std
 

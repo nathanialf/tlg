@@ -5,9 +5,18 @@
 #define TLG_GAME_OBJECT016CE150_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_entry01388db0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+
+/* derived names: a spear info, an element of the array at +0x150, 16
+ * bytes: found by its word at +0xc from the last one down (FUN_00a16960,
+ * FUN_00a167f0); its first twelve bytes are not traced */
+struct SpearInfo016ce150 { /* derived name */
+    u32 unknown0[3];
+    int id; /* +0xc */
+};
 
 /* derived names: the class whose vtable is at 0x16ce150
  * (config/vtables.derived.base.txt, stored by FUN_00a16020 FUN_01389ca0),
@@ -32,30 +41,42 @@ class Object016ce150 : public Object016b9108 /* derived name */
     Object016ce150(const Name &name)
         : Object016b9108(name), satiety(0), condorEatBarrelNum(0), condorEatPotNum(0),
           condorEatNum(0), condorEatTotalNum(0), condorEatBarrelTotalNum(0), condorEatNum_careCH(0),
-          unknown180(0), unknown1b8(0)
+          killingScoldedCount(0)
     {
     }
 
-  private:
+    /* derived names (leaf_00a16960.cpp): the value of a name under a key
+     * with a float added (FUN_00a162b0; FUN_00a16ad0 the same under the
+     * lock), and the spear info of an id given a new id (FUN_00a16960) or
+     * removed (FUN_00a167f0), each under the lock */
+    float FUN_00a162b0(const Name *key, const Name *name, float value);
+    float FUN_00a16ad0(const Name *key, const Name *name, float value);
+    void FUN_00a16960(int id, int newId);
+    void FUN_00a167f0(int id);
+
     u8 unknown24[0x4];
     /* +0x28: a table of 32 buckets whose entries hold a table of their own
      * (FUN_01388db0, its clear, called by the destructor while it holds
-     * entries) */
+     * entries): the float values by name of each key (FUN_00a162b0) */
     NameTable<Entry01388db0, 32> table28;
     int satiety; /* +0x148: kind 0 */
-    /* +0x150: elements with nothing to destroy (the destructor frees the
-     * block alone); their type not traced */
-    Array01343a80<u32> values150;
+    /* +0x150: the spear infos (the script function
+     * "PhysicsCondorStateGetNumSpearInfo", FUN_00a15c40, pushes their
+     * count); elements with nothing to destroy (the destructor frees the
+     * block alone) */
+    Array01343a80<SpearInfo016ce150> spearInfo; /* derived name */
     int condorEatBarrelNum;                     /* +0x168: kind 0 */
     int condorEatPotNum;                        /* +0x16c: kind 0 */
     int condorEatNum;                           /* +0x170: kind 0 */
     int condorEatTotalNum;                      /* +0x174: kind 0 */
     int condorEatBarrelTotalNum;                /* +0x178: kind 0 */
     int condorEatNum_careCH;                    /* +0x17c: kind 0 */
-    int unknown180;                             /* +0x180: 0 from the constructor; not registered */
+    int killingScoldedCount;                    /* +0x180: 0 from the constructor */
     Array01343a80<Name> spearInfoListSerialize; /* +0x188: kind 0x0a, a list */
     Array01343a80<Name> actionMemorySerialize;  /* +0x1a0: kind 0x0a, a list */
-    int unknown1b8;                             /* +0x1b8: 0 from the constructor; not registered */
+    /* +0x1b8: the spin lock the table and the spear infos are used under
+     * (`lock cmpxchg [rbx+0x1b8], ecx` at 0xa16992); 0 from the constructor */
+    Lock059458a4 lock1b8; /* derived name */
 };
 
 #endif

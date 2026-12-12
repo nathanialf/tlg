@@ -3,7 +3,10 @@
  * build's -nostdlibinc hides the host's headers): std::move and
  * std::forward (C++11 20.2.3, 20.2.4) and the reference removal they rest on
  * (C++11 20.9.7.2, which the standard puts in <type_traits>). None of them
- * emits code of its own: each is a cast the optimizer removes. */
+ * emits code of its own: each is a cast the optimizer removes. std::swap
+ * (C++11 20.2.2) through a temporary built from the first, and std::pair
+ * (C++11 20.3) for the two ends a sort's partition returns and for the
+ * records it sorts (FUN_01003940). */
 #ifndef TLG_UTILITY
 #define TLG_UTILITY
 
@@ -35,6 +38,31 @@ template <class T> inline T &&forward(typename remove_reference<T>::type &&t) no
 {
     return static_cast<T &&>(t);
 }
+
+template <class T> inline void swap(T &left, T &right)
+{
+    T tmp = std::move(left);
+    left = std::move(right);
+    right = std::move(tmp);
+}
+
+template <class T1, class T2> struct pair {
+    T1 first;
+    T2 second;
+
+    pair() : first(), second() {}
+
+    pair(const T1 &first_, const T2 &second_) : first(first_), second(second_) {}
+
+    /* each member assigned in turn (C++11 20.3.2); the copy is the
+     * compiler's, each member's own */
+    pair &operator=(const pair &other)
+    {
+        first = other.first;
+        second = other.second;
+        return *this;
+    }
+};
 } // namespace std
 
 #endif

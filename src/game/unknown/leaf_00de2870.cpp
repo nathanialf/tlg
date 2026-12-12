@@ -15,8 +15,8 @@ struct HksMatchChoice {
 static int matchAt(HksPattern *pattern, const char *s, size_t p, size_t length,
                    HksCapture *captures)
 {
-    const int anchoredEnd = pattern->flags & 2;
-    HksPatternNode *node = pattern->root;
+    const int anchoredEnd = pattern->count & 2;
+    HksPatternNode *node = pattern->next;
     HksMatchChoice choices[100];
     int depth = 0;
     int fail = 0;
@@ -177,7 +177,7 @@ done:
 int FUN_00dc2730(HksPattern *pattern, const char *s, long init, size_t length, long *start,
                  long *end, HksCapture *captures)
 {
-    const size_t limit = (pattern->flags & 1) ? init : 0x7fffffff;
+    const size_t limit = (pattern->count & 1) ? init : 0x7fffffff;
     for (size_t p = init; p <= length && p <= limit; ++p) {
         const int e = matchAt(pattern, s, p, length, captures);
         if (e != -1) {

@@ -22,12 +22,17 @@ void Object016ce240::FUN_00a17930() /* derived name */
         static Name D_5826f50("dummySave", false);
         breakable->FUN_00a174c0(D_5826f40, D_5826f50);
     }
-    if (Table016ce240 *state = CondorState.get()) {
-        state->table.clear();
-        state->unknown148 = 0;
-        state->unknown158 = 0;
-        for (unsigned i = 0; i < 7; ++i)
-            state->unknown168[i] = 0;
+    if (Object016ce150 *state = CondorState.get()) {
+        state->table28.clear();
+        state->satiety = 0;
+        state->spearInfo.removeAll();
+        state->condorEatBarrelNum = 0;
+        state->condorEatPotNum = 0;
+        state->condorEatNum = 0;
+        state->condorEatTotalNum = 0;
+        state->condorEatBarrelTotalNum = 0;
+        state->condorEatNum_careCH = 0;
+        state->killingScoldedCount = 0;
     }
     if (Ints016ce240 *guide = unknown60.get())
         guide->values.resize(guide->values.size());

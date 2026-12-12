@@ -120,7 +120,7 @@ struct Member01302150 { /* derived name */
     /* +0x0: asked for a new block when the current one is too small for the dwords wanted
      * (FUN_0132f9a0): given the member, the dwords, where to put the block's dwords and
      * the pointer at +0x8; it answers the block or null */
-    u32 *(*moreSpace)(Member01302150 *member, u32 dwords, u32 *got, void *userData);
+    void *(*moreSpace)(Member01302150 *member, u32 dwords, u32 *got, void *userData);
     void *moreSpaceData; /* +0x8 */
     u8 unknown10[0x10];
     u32 *unknown20;    /* +0x20: the current block's next free dword (FUN_0132f9a0) */
@@ -146,21 +146,24 @@ struct Member01302150 { /* derived name */
     u8 unknown18b2[0x1978 - 0x18b2]; /* not traced */
 
     /* derived name: the dwords wanted off the current block, from a new block when it is
-     * too small; null when there is none (FUN_0132f9a0) */
-    u32 *takeSpace(u32 dwords)
+     * too small; null when there is none (FUN_0132f9a0). The out value is declared at the
+     * top: its lifetime then ends where every path meets and the two null answers reach
+     * that point by themselves (`xor r14d, r14d` before each test, 0x132fab3, 0x132fad0). */
+    void *takeSpace(u16 dwords)
     {
-        u32 *space = unknown20;
-        if (dwords > static_cast<u32>(unknown30 - space)) {
-            u32 got = 0;
+        u32 got;
+        void *space = unknown20;
+        if (dwords > static_cast<u32>(unknown30 - unknown20)) {
+            got = 0;
             if (!moreSpace)
                 return 0;
-            u32 *block = moreSpace(this, dwords, &got, moreSpaceData);
+            void *block = moreSpace(this, dwords, &got, moreSpaceData);
             if (!block)
                 return 0;
-            unknown28 = block;
-            unknown20 = block;
+            unknown28 = static_cast<u32 *>(block);
+            unknown20 = static_cast<u32 *>(block);
+            unknown30 = static_cast<u32 *>(block) + got;
             space = block;
-            unknown30 = block + got;
         }
         unknown20 += dwords;
         return space;

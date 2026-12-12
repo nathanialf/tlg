@@ -155,19 +155,14 @@ inline void pushLiteral(lua_State *s, const char *text, size_t length, u32 hash)
 
 /* derived names: the string library's compiled pattern, a userdata
  * FUN_00dc1c70 makes and returns (the pattern and its length, whether it is
- * anchored, and memory to build it in, null for a new block; its body not
- * written), the count of its captures at +0x20 (the gmatch iterator
- * FUN_00de2870 and gmatch FUN_00de2460 read it) */
+ * plain text, and memory to build it in, null for a new block). The
+ * pattern is its own first node (the kind 0x118): the compiler walks the
+ * nodes from it (0xdc1e80, 0xdc1de0). Its count holds the flags (1 anchored
+ * at the start by '^', 2 at the end by '$'), its next the first item, and
+ * the count of its captures is at +0x20 (the gmatch iterator FUN_00de2870
+ * and gmatch FUN_00de2460 read it) */
 struct HksPatternNode;
-
-struct HksPattern {
-    u8 unknown0[4];
-    int flags; /* 1 anchored at the start ('^'), 2 at the end ('$') */
-    u8 unknown8[8];
-    HksPatternNode *root;
-    u8 unknown18[8];
-    int captureCount;
-};
+struct HksPattern;
 
 /* derived names: a node of a compiled pattern (0x28 bytes, FUN_00dc1c70
  * builds them): a character to match or one of the kinds below; a
@@ -180,6 +175,7 @@ enum {
     HKS_PATTERN_CLASS = 0x115,
     HKS_PATTERN_BALANCE = 0x116,
     HKS_PATTERN_END = 0x117,
+    HKS_PATTERN_HEAD = 0x118,
     HKS_PATTERN_STAR = 0x119,
     HKS_PATTERN_PLUS = 0x11a,
     HKS_PATTERN_LAZY = 0x11b,
@@ -200,7 +196,10 @@ struct HksPatternNode {
 
     HksPatternNode *next;
     HksPatternNode *alt;
+    int captureCount; /* +0x20: the head's */
 };
+
+struct HksPattern : HksPatternNode {};
 
 HksPattern *FUN_00dc1c70(lua_State *state, const char *pattern, size_t length, int anchored,
                          void *memory);

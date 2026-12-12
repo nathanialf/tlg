@@ -13172,3 +13172,5 @@ _ZN14Object016d43485resetEv src/game/unknown/leaf_013dca50.cpp
 FUN_00e7d5a0 src/game/unknown/leaf_00e7d5a0.cpp
 FUN_00d9c580 src/game/unknown/leaf_00d9c4a0.cpp _Z12FUN_00d9c580P12HksDumpStatePK8HksProtoPK9HksString
 FUN_01446550 src/game/unknown/func_01174d00.cpp _ZN14Object01446550C1Ev
+FUN_00d317f0 src/game/unknown/leaf_00d317f0.cpp _ZN14Object00d317f0C1Ev
+FUN_00e80560 src/game/unknown/leaf_00e80560.cpp

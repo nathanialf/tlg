@@ -11,10 +11,11 @@ static inline void setPointer(CommandBuffer01496a80 *commands, u32 reg, const vo
     if (commands->remaining() >= 4 || commands->reserve(commands, 4, commands->userData)) {
         u32 *packet = commands->cursor;
         const u64 address = reinterpret_cast<u64>(pointer);
+        const u32 high = static_cast<u32>(address >> 32);
         packet[0] = 0xc0027602;
         packet[1] = reg + 0x240;
         packet[2] = static_cast<u32>(address);
-        packet[3] = static_cast<u32>(address >> 32);
+        packet[3] = high;
         commands->cursor += 4;
     }
 }
@@ -42,17 +43,21 @@ static inline void setWord(CommandBuffer01496a80 *commands, u32 reg, const u32 *
  * all: the member's table copied into the shader's dwords of the current block, and each
  * user-data register the shader's offsets name given its part of the copy, the pointer at
  * +0x78 or one of the words at +0x18a0 and +0x18a4. Both marks are cleared. */
-// NONMATCHING: 1315 bytes for 1333 (round 1764C, single unit, 3 compiles): every block, packet and
-// test is the base's but for two places. (1) The block's dwords (takeSpace): the base keeps the new
-// block in rax and the answer in r14 (`xor r14d, r14d` before each of the two null tests, `mov r14,
-// rax` after the two stores, the quick path `mov rax, r14` joining at `lea rax, [rax + r15*4]`,
-// 0x132fab3 to 0x132fafa); here the block is in r14 itself, the null answer made on a split edge and
-// the advance in the slow path duplicated. Two spellings of the method (the cursor read again after
-// the block, or kept in a local) give the same code. (2) The register C's pointer (+0x78): the base
-// shifts a copy (`mov rcx, r13 ... shr rcx, 0x20` at 0x132fd91, the low half stored after), here the
-// low half is stored first and the pointer shifted in place: in the base the low half's use is a
-// copy, which the two-address pass does not move the shift below. With these the base's frame is
-// 0x18 where this is 0x28 and the registers differ throughout (the member in r12, here r15).
+// NONMATCHING: 1328 bytes for 1333 (round 1766C, single unit, 3 compiles and one machine dump): every
+// instruction and register is the base's but for two at the block's dwords (takeSpace). The base
+// ends the new block's path with `jmp 0x132faf6`, has a block of its own on the quick edge (`mov
+// rax, r14`, 0x132faf3) and advances from rax (`lea rax, [rax + r15*4]`); here both paths meet at
+// `lea rax, [r14 + r15*4]`. In the base the advance's pointer is joined with the new block (rax) and
+// kept apart from the answer (r14); here the coalescer joins the advance's phi with the old
+// cursor first (BB#12's `vreg10 = COPY vreg11`, the one copy of the entry block, taken before
+// .thread.i's copies) and both phis share r14. Lead: the base's entry block must hold the old
+// cursor as a value apart from both phi inputs (two copies used only by the phis: the machine
+// sinking pass then splits the quick edge, isWorthBreakingCriticalEdge), which is the room test
+// reading the cursor by itself (an inline of its own, loaded as an integer) before the answer is
+// read. Landed this round: the address's high word made before the packet's stores (the register
+// C's copy, cookbook 1766C-1), the answer and the callback's block as void *, the out value
+// declared at the method's top (the two `xor r14d, r14d`), the count a 16-bit parameter (`cmp
+// r15d, eax`).
 void FUN_0132f9a0(Member01302150 *member) /* derived name */
 {
     if (member->shaderDirty18b0 & 1) {
@@ -74,7 +79,7 @@ void FUN_0132f9a0(Member01302150 *member) /* derived name */
     }
     if (member->unknown18b1 & 1) {
         const ResourceOffsets013032d0 *offsets = member->offsets18a8;
-        u32 *table = member->takeSpace(offsets->dwords);
+        u32 *table = static_cast<u32 *>(member->takeSpace(offsets->dwords));
         memcpy(table, member->table98, offsets->dwords * sizeof(u32));
         offsets = member->offsets18a8;
         if (offsets->register7 != 0xff)

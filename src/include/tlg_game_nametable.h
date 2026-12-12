@@ -229,7 +229,7 @@ template <class E, size_t N> class NameTable /* derived name */
         for (E *entry = buckets[hash % N]; entry; entry = entry->next)
             if (entry->hash == hash && entry->name.index == name.index)
                 return &entry->value;
-        E *entry = allocate();
+        E *entry = take();
         if (!entry)
             return 0;
         entry->hash = hash;
@@ -285,18 +285,46 @@ template <class E, size_t N> class NameTable /* derived name */
 
   private:
     /* an empty entry: the head of the free list, or the first of a new
-     * block of bucketCount entries of entrySize bytes, each linked to the
-     * one after it (offsets in 32 bits: `lea edx, [r13+rdx]`), the rest put
-     * on the free list. The block's memory is fresh, so the free list read
-     * through a block of no entries is undefined. */
+     * block, the rest of it put on the free list. The block's memory is
+     * fresh, so the free list read through a block of no entries is
+     * undefined. */
     E *allocate()
     {
         if (E *entry = freeList) {
             freeList = entry->next;
             return new (entry) E;
         }
-        unsigned n = bucketCount;
+        E *first = addBlock();
+        freeList = first->next;
+        return new (first) E;
+    }
+
+    /* an empty entry for the callers that test it (setCopy, findOrAdd): an
+     * empty free list is first made the entries of a new block, then its
+     * head is taken on the one path (`mov [r12+0x208], r14` on the block's
+     * path, then `mov rax, [r14+0x10]; mov [r12+0x208], rax` and the one
+     * construction, 0xa18fde; the same at 0xb85030's `mov [r13+0x180],
+     * r15; mov rax, [r15+0x20]; mov [r13+0x180], rax`) */
+    E *take() /* derived name */
+    {
+        if (!freeList)
+            freeList = addBlock();
+        E *entry = freeList;
+        freeList = entry->next;
+        return new (entry) E;
+    }
+
+    /* a new block of bucketCount entries of entrySize bytes put at the head
+     * of the blocks, each entry linked to the one after it (offsets in 32
+     * bits: `lea edx, [r13+rdx]`) and the last to none: the last is the
+     * entry the count stops at (`mov eax, 0` for a block of one entry,
+     * `mov eax, ebx` before the loop, then `lea rax, [rax+rax*2]; mov qword
+     * [r14+rax*8+0x10], 0` at 0xa18fa4; the same at 0x57fb10); its first
+     * entry */
+    E *addBlock() /* derived name */
+    {
         unsigned size = entrySize;
+        unsigned n = bucketCount;
         NameTableBlock *block = (NameTableBlock *)malloc(n * size + sizeof(NameTableBlock));
         E *first = (E *)(block + 1);
         block->next = blocks;
@@ -304,12 +332,16 @@ template <class E, size_t N> class NameTable /* derived name */
         block->first = first;
         if (n) {
             u8 *bytes = (u8 *)first;
-            for (unsigned i = 0; i < n - 1; ++i)
-                ((E *)(bytes + i * size))->next = (E *)(bytes + (i + 1) * size);
-            first[n - 1].next = 0;
+            unsigned offset = 0;
+            size_t i;
+            for (i = 0; i < n - 1; ++i) {
+                E *entry = (E *)(bytes + offset);
+                offset += size;
+                entry->next = (E *)(bytes + offset);
+            }
+            first[i].next = 0;
         }
-        freeList = first->next;
-        return new (first) E;
+        return first;
     }
 
     E *buckets[N];
@@ -336,7 +368,7 @@ void NameTable<E, N>::setCopy(const Name &name, unsigned hash, V value)
             entry->value = value;
             return;
         }
-    E *entry = allocate();
+    E *entry = take();
     if (!entry)
         return;
     entry->hash = hash;

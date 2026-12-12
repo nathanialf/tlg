@@ -8,28 +8,20 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_entry00a18f00.h"
 #include "tlg_game_entry01388db0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived names: an entry of the table of Object016ce240, 0x18 bytes: Names
- * at +0x4 and +0x8 (released last first when it is emptied), the next entry
- * at +0x10 */
-struct Entry016ce240 {
-    u32 hash;   /* +0x0 */
-    Name name4; /* +0x4 */
-    Name name8; /* +0x8 */
-    u8 unknownc[0x4];
-    Entry016ce240 *next; /* +0x10 */
-};
+#include "tlg_game_object016ce150.h"
 
 /* derived names: the objects Object016ce240 holds by counted reference,
  * as FUN_00a17930 resets them: at +0x60 an array of ints at +0x28 (its
- * block refitted to its count, tlg_game_array.h's resize); at +0x68 a table
- * of 32 buckets at +0x28 (FUN_01388db0 empties it) and the ints at +0x148
- * and +0x158 and the seven words at +0x168 cleared; at +0xa0 the
+ * block refitted to its count, tlg_game_array.h's resize); at +0x68 the
+ * condor's state (tlg_game_object016ce150.h: its table emptied by
+ * FUN_01388db0, its satiety, its spear infos' count and its seven counts
+ * cleared); at +0xa0 the
  * breakable's records (tlg_game_object016ce208.h: the array at +0x28
  * emptied by FUN_00a18dc0, then FUN_00a174c0 with two names). */
 class Object016ce208; /* tlg_game_object016ce208.h */
@@ -40,22 +32,6 @@ class Ints016ce240 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     Array05943280<int> values; /* +0x28 */
 };
-
-class Table016ce240 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4];
-    NameTable<Entry01388db0, 32> table; /* +0x28 */
-    int unknown148;                     /* +0x148 */
-    u8 unknown14c[0xc];
-    int unknown158; /* +0x158 */
-    u8 unknown15c[0xc];
-    int unknown168[7]; /* +0x168 */
-};
-
-static_assert(__builtin_offsetof(Table016ce240, unknown148) == 0x148 &&
-                  __builtin_offsetof(Table016ce240, unknown168) == 0x168,
-              "Table016ce240's words");
 
 /* derived names: the class whose vtable is at 0x16ce240
  * (config/vtables.derived.base.txt, stored by its creator FUN_00a17690,
@@ -107,8 +83,9 @@ class Object016ce240 : public Object016b9108 /* derived name */
     int FUN_00a184a0(const Name &value, const Name &status);
 
     /* derived names: the value a key has in the table at +0xa8 (the empty
-     * name for none), and a key's value set, each under the same lock
-     * (0xa1884c, 0xa18678); not written yet (func_004bc940.cpp calls them) */
+     * name for none; not written yet), and a key's value set
+     * (leaf_00a18640.cpp), each under the same lock (0xa1884c, 0xa18678);
+     * func_004bc940.cpp calls them */
     Name FUN_00a18810(const Name &key);
     void FUN_00a18640(const Name &key, const Name &value);
 
@@ -138,11 +115,11 @@ class Object016ce240 : public Object016b9108 /* derived name */
         condorPainCounter; /* +0x58: compared with the trophy setting's "minimumPainCounter" (0xa26d72) */
     u8 unknown5c[0x4];
     Ref00503fb0<Ints016ce240> unknown60;                /* +0x60: registered as "GuideProgress" */
-    Ref00503fb0<Table016ce240> CondorState;             /* +0x68 */
+    Ref00503fb0<Object016ce150> CondorState;            /* +0x68 */
     Array01343a80<int> hungryEvent;                     /* +0x70 */
     Array01343a80<int> condorEatenBarrels;              /* +0x88 */
     Ref00503fb0<Object016ce208> GameProgress_Breakable; /* +0xa0 */
-    NameTable<Entry016ce240, 64> tablea8;               /* +0xa8 */
+    NameTable<Entry00a18f00, 64> tablea8;               /* +0xa8 */
     Name SkipNextStage;                                 /* +0x2c8 */
     Name SkipNextScene;                                 /* +0x2cc */
     /* +0x2d0 to +0x30c: the fifteen registered ints FUN_00a17bb0 clears
