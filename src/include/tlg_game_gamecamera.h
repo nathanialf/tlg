@@ -87,17 +87,20 @@ class GameCamera : public Object016c7d08
     GameCamera(const Name &name);
     virtual ~GameCamera();
 
-    virtual void FUN_00635610(); /* slot 5: 0x635610; not traced */
+    virtual void Init(); /* slot 5: FUN_00635610; not traced */
 
-    /* FUN_00635fb0: the camera's component taken out of the cameras'
-     * node, seven references emptied, the buckets cleared */
-    void FUN_00635fb0();
+    /* FUN_00635fb0, slot 6: the camera's component taken out of the
+     * cameras' node, seven references emptied, the buckets cleared */
+    virtual void slot6();
+
+    virtual void slot7(const Source0061aeb0 *source); /* FUN_006364e0; not traced */
 
     /* FUN_00654580: the soldiers' share (func_00654910.cpp) */
     void FUN_00654580();
 
-    /* FUN_00638080, slot 8: the update (leaf_00638080.cpp) */
-    void FUN_00638080();
+    /* FUN_00638080, slot 8: the update (leaf_00638080.cpp); the source
+     * is not read */
+    virtual void slot8(const Source0061aeb0 *source);
 
     /* the cameras' record's DebugGeometry of an index (0 or 1), none
      * without a record: the record read once for it (cameras()) */

@@ -588,8 +588,11 @@ def float_text(bits: bytes, double: bool) -> str | None:
     else:
         for d in range(1, 10):
             s = f"{v:.{d}g}"
-            if struct.pack("<f", float(s)) == bits:
-                break
+            try:
+                if struct.pack("<f", float(s)) == bits:
+                    break
+            except OverflowError:  # a rounding of FLT_MAX above the float range
+                continue
     if "." not in s and "e" not in s:
         s += ".0"
     return s if double else s + "f"

@@ -78,6 +78,8 @@ struct World057c9390;  /* derived name: the object at +0x38 (leaf_002e1b30.cpp) 
 
 class Object016aad50; /* tlg_game_object016aad50.h: the object at +0xc8 */
 
+struct Source0061aeb0; /* derived name: tlg_game_fixcamera.h; what slots 7 to 9 are handed */
+
 struct Game057c9390 { /* derived name */
     u8 unknown0[0x38];
     World057c9390 *world38;     /* +0x38 */
@@ -113,11 +115,33 @@ class Object016c7d08 : public Object016b9108 /* derived name */
      * where the record is still there */
     virtual ~Object016c7d08();
 
+    /* slots 5 to 9 of the vtable at 0x16c7d08 (its words at 0x16c7d40 to
+     * 0x16c7d60): the first four hold 0 in the base's file (a pure
+     * virtual's slot, docs/DECISIONS.md; the relocation not read here), the
+     * fifth 0xafd800. Slot 5, Init, is the one that logs
+     * "<class>(%s)::Init" (PointingCamera's FUN_006910d0, AnimationCamera's
+     * FUN_00afa950, FixCamera's FUN_0061ae60); slot 6 is GameCamera's
+     * FUN_00635fb0 and AnimationCamera's FUN_00afaa90; slot 7 FixCamera's
+     * FUN_0061aeb0; slot 8 GameCamera's FUN_00638080 (its update); slot 9
+     * 0xafd800 here and GameCamera's FUN_00639e60. FUN_00afd820 calls
+     * slot 8 and then slot 9 with the object it is handed (+0x40 and +0x48
+     * of the vtable), the one FixCamera's slot 7 reads
+     * (tlg_game_fixcamera.h). */
+    virtual void Init() = 0;
+    virtual void slot6() = 0;                             /* derived name */
+    virtual void slot7(const Source0061aeb0 *source) = 0; /* derived name */
+    virtual void slot8(const Source0061aeb0 *source) = 0; /* derived name */
+    virtual void slot9(const Source0061aeb0 *source);     /* derived name; 0xafd800 */
+
     /* 0xafded0: where the count is positive, that many members (each
      * constructed, then reset) and as many records, each record's int at
      * +0x4 set to the value; the count kept at +0x58. The Init of FixCamera,
      * FollowCamera and PointingCamera calls it first. */
     void initEntries(int count, int value); /* derived name */
+
+    /* 0xafd820 (leaf_00afd820.cpp): the members' countdowns, slot 8, the
+     * members' commands queued, slot 9 */
+    void FUN_00afd820(const Source0061aeb0 *source);
 
     /* the record, read with acquire order: it was put at +0x28 after the
      * exchange that published the camera to other threads (the

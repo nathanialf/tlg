@@ -62,17 +62,31 @@ static void pairByName(const Array05943280<Name> &names, const Array05943280<Nam
  * parents are gathered: a bone's parent by the parent's name, a node's the
  * nearest node whose bone is an ancestor of its own. The side with fewer
  * names is searched among the other's. */
-// NONMATCHING: 136/1028, 4499 bytes for 4504 in a mini (this unit, func_00503fb0.cpp, joints.cpp,
-// leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp, leaf_00c149a0.cpp, leaf_00c14850.cpp, leaf_00d4cc90.cpp,
-// leaf_013b9490.cpp, leaf_01344d90.cpp, leaf_00d66e30.cpp; round 1793E, 1 compile; 124/1028, 4435
-// bytes in 1791E, 6 compiles): every call, loop, lock word and store of the base is here in its
-// order (the mini's heap reads are __tls_get_addr calls, the module's are fs:[0]); the two unused
-// arrays' lock words at 0xac and 0xa8 as the base's. Left: (1) the node's name is held as an
-// address in the base (`mov eax, 0x23c; add rbx, rax` at 0xd4ad7e, then [rbx] at its four loads):
-// the constant reaches the add as a register, not an immediate; here the same four loads are
-// [node+0x23c]: no source form found; (2) the walk up to a node's parent: the base unswitches the
-// outer loop on the bones' count (0xd4aea0 and 0xd4af20), here the inner walk is unswitched per
-// node; then the registers.
+// NONMATCHING: 153/1028 by position, 1023 instructions and 4547 bytes for 1028 and 4504 in a mini
+// (this unit, func_00503fb0.cpp, joints.cpp, leaf_00ebf3f0.cpp, leaf_0139e0d0.cpp, leaf_00c149a0.cpp,
+// leaf_00c14850.cpp, leaf_00d4cc90.cpp, leaf_013b9490.cpp, leaf_01344d90.cpp, leaf_00d66e30.cpp;
+// round 1797E: 637 instructions in order against 602 in 1795E's 212/1032): every call, loop, lock
+// word and store of the base is here in its order (the mini's heap reads are __tls_get_addr calls,
+// the module's are fs:[0]); the two unused arrays' lock words at 0xac and 0xa8 as the base's. The
+// parent walk is the base's from 0xd4ae9e to 0xd4af62 (round 1797E: the bone tested once, then a
+// loop on a parent not found: the search's not-found exit goes straight back to the step at
+// 0xd4aed0, a found index is tested against -1 before its store). Left: (1) the registers from
+// 0xd4a971 (the base spills r14 at 0x88, the build at 0x90; the base then holds +0xf0 in r14);
+// (2) the node's name is held as an address in the base (`mov eax, 0x23c; add rbx, rax` at
+// 0xd4ad7e, then [rbx] at its four loads): no source form found; (3) the block from 0xd4b3d0 to
+// 0xd4b548 is laid out after the next one here; (4) the two loops at 0xd4b730 and 0xd4b850 (each
+// element's word read, FUN_00d66e30 called, the word cleared) count up an index (`inc rbx; cmp
+// ebx, r15d; jb`) where the build steps a pointer and counts down (`add rbx, 4; dec r13d`).
+// Round 1799E, read, no compile: these are ~Array05943280's loop (unsigned index, tlg_game_array.h)
+// over the locals given to the declared clear() at 0xd4a902 and 0xd4acac. The rowed Name loops
+// count an index up as the header writes it, the count read again at every name (0x3187b8,
+// 0x4069cc, 0x1389ceb, 0x1389d8b: `inc ebx; cmp ebx, eax; jb`); FUN_011e3df0 (rowed) keeps the
+// widened index on a count read once (0x11e3fb6: `inc rcx; cmp ecx, r14d`); no row has the
+// pointer-down loop, so no header edit and no other form at the site is shown. The unit stage
+// here reads the count again at every name (clear() captures the array) and keeps a 32-bit index;
+// the mini's link stage then reads it once, knows the trip count and counts down. The base's
+// `inc rbx; cmp ebx, r15d` is a widened index whose exit test was never rewritten: the class of
+// FUN_003cb570's note (17 functions, none rowed).
 void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b9490 *boneLists,
                   Lists013b9490 *nodeLists) /* derived name */
 {
@@ -107,15 +121,14 @@ void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b
     }
     for (unsigned i = 0; i < nodes.size(); ++i) {
         int parent = -1;
-        for (int bone = nodeBones.at(i); bone >= 0;) {
-            bone = boneParents.at(bone);
-            if (bone < 0)
-                break;
-            const int node = nodeBones.indexOf(bone);
-            if (node != -1) {
-                parent = node;
-                break;
-            }
+        int bone = nodeBones.at(i);
+        if (bone >= 0) {
+            do {
+                bone = boneParents.at(bone);
+                if (bone < 0)
+                    break;
+                parent = nodeBones.indexOf(bone);
+            } while (parent == -1);
         }
         nodeParents.at(i) = parent;
     }

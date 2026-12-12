@@ -563,5 +563,5 @@ GameCamera::GameCamera(const Name &name)
 {
     for (int i = 0; i < 15; ++i)
         unknown4f40[i] = VECTOR_W;
-    FUN_00635610();
+    Init();
 }

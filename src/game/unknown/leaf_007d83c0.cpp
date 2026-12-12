@@ -57,9 +57,17 @@ class Character007d83c0 : public Object016b9108 /* derived name */
 extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
 extern Type00503fb0 *D_5817c20; /* derived name: the hang dynamics' type */
 
-// NONMATCHING: frame 0x78 (this build 0x68): the base reads the thread's heap once for each array,
-// with dword stores of 0 at -0x54 and -0x58 between and after the reads, where this build reads it
-// once; the casts, the walk, the lookup and both growths are the base's.
+// NONMATCHING: 29/310 by position, 1154 bytes for 1203 in a mini (this unit, func_00503fb0.cpp,
+// leaf_00ebf3f0.cpp, leaf_00c8c290.cpp, leaf_00c831d0.cpp; round 1799E; quick_diff's module 955
+// bytes: there isKindOf and the block releases stay calls, the base has both in line). Round 1799E:
+// both growths look the owner up through the block's header with a null default (`movzx ecx, byte
+// [r15-0x10]; mov edi, 0; cmp ecx, 0xa` at 0x7d8610 and 0x7d86d8: pushOwned); the log loop indexes
+// through at(int) (`movsxd rcx, ebx` at 0x7d8780, `inc ebx`), and FUN_00c831d0's first argument is
+// left unset by the link (no `xor edi, edi` before 0x7d87bf). Left: the object's slot, -0x60 in the
+// base (0x7d83d8), -0x58 here; the heap reads (fs:[0] in the base, calls in the mini); the
+// registers of the walk and of the log loop (the base keeps the counts' block in rsi across the
+// loop, `mov r12, rsi` ... `mov rsi, r12`, and reads the count, `mov r9d, [rsi+rcx*4]` at 0x7d8791,
+// before the names).
 int FUN_007d83c0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -73,8 +81,8 @@ int FUN_007d83c0(lua_State *state) /* derived name */
     HangDynamics007d83c0 *hang =
         dynamics->isKindOf(D_5817c20) ? static_cast<HangDynamics007d83c0 *>(dynamics) : 0;
     const Mesh007d83c0 *mesh = hang->mesh;
-    Array05943280<RigidBody007d83c0 *> rigidBodies;
-    Array05943280<int> sectionCounts;
+    Array01343a80<RigidBody007d83c0 *> rigidBodies;
+    Array01343a80<int> sectionCounts;
     for (int i = 0; i < mesh->sectionCount; ++i) {
         RigidBody007d83c0 *rigidBody = mesh->sections[i].rigidBody;
         if (!rigidBody)
@@ -82,16 +90,17 @@ int FUN_007d83c0(lua_State *state) /* derived name */
         int index = rigidBodies.indexOf(rigidBody);
         if (index < 0) {
             index = rigidBodies.size();
-            rigidBodies.push(rigidBody);
-            sectionCounts.push(0);
+            rigidBodies.pushOwned(rigidBody);
+            sectionCounts.pushOwned(0);
         }
         ++sectionCounts[index];
     }
     for (unsigned i = 0; i < rigidBodies.size(); ++i) {
-        RigidBody007d83c0 *rigidBody = rigidBodies[i];
+        RigidBody007d83c0 *rigidBody = rigidBodies.at(i);
         FUN_00c831d0(0, "rigid_body[%d]=ext_name:%s,entity_name:%s,num_triangle:%d\n", i,
                      rigidBody->name.string(),
-                     rigidBody->entity ? rigidBody->entity->name.string() : "", sectionCounts[i]);
+                     rigidBody->entity ? rigidBody->entity->name.string() : "",
+                     sectionCounts.at(i));
     }
     return 0;
 }

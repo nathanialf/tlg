@@ -15,7 +15,7 @@
  * and cleared; then the steps, FUN_00639490 first or, with bit 0 of the
  * registered "funcFlags", last; then the rod's angles in degrees and its
  * length (registered "rodEulerDeg", "rodLength") from +0x2240 and +0x2260. */
-void GameCamera::FUN_00638080()
+void GameCamera::slot8(const Source0061aeb0 *)
 {
     if (!cameras28->target210)
         return;

@@ -38,7 +38,10 @@ class PointingCamera : public Object016c7d08
   public:
     PointingCamera(const Name &name); /* 0x690a30 */
     virtual ~PointingCamera();
-    virtual void Init(); /* slot 5: FUN_006910d0 */
+    virtual void Init();                              /* slot 5: FUN_006910d0 */
+    virtual void slot6();                             /* FUN_00691220: empty */
+    virtual void slot7(const Source0061aeb0 *source); /* FUN_00691230: empty */
+    virtual void slot8(const Source0061aeb0 *source); /* FUN_00691240; not traced */
 
     /* derived names: the neck of the player's model (the cameras' slot 0)
      * as the point the third object at +0x530 follows, its sphere set to

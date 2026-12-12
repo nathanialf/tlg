@@ -50,6 +50,14 @@ struct Events0057ff30; /* derived name: the list at +0x380 (leaf_0057ff30.cpp) *
 
 struct Machine005888f0 { /* derived name */
 
+    /* whether the current mode is 1 or 3: every setMode site tests it as
+     * one masked compare (0x588b44, 0x588d76, 0x5850d6, 0x59bd2a) where
+     * the mode given is two compares */
+    bool inMode1Or3() const /* derived name */
+    {
+        return mode == 1 || mode == 3;
+    }
+
     /* makes `mode` the current one: nothing changes when it is already, or
      * when neither it nor the current one is 1 or 3; each group's slot
      * for the mode (1, 2, 6 and 7 have one, the others none) is taken, the
@@ -60,7 +68,7 @@ struct Machine005888f0 { /* derived name */
     {
         if (this->mode == mode)
             return;
-        if (mode != 1 && mode != 3 && this->mode != 1 && this->mode != 3)
+        if (mode != 1 && mode != 3 && !inMode1Or3())
             return;
         Slot005888f0 *first = 0;
         Slot005888f0 *second = 0;

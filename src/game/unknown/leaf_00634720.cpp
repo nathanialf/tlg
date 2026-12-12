@@ -15,7 +15,7 @@ extern const char D_158aad5[]; /* "GameCamera(%s)::Term\n" */
  * FUN_006355f0, slot 1, is the deleting one. */
 GameCamera::~GameCamera()
 {
-    FUN_00635fb0();
+    slot6();
     FUN_00c831d0(this, D_158aad5, D_17ac870[name.index].string0);
 }
 
@@ -24,7 +24,7 @@ GameCamera::~GameCamera()
  * lock, `lock dec dword ptr [r15 + 0x30]` folded) under the world's write
  * lock; then seven references emptied by compare-and-swap and the 1,024
  * buckets cleared (`jmp 0x135fae0`). */
-void GameCamera::FUN_00635fb0()
+void GameCamera::slot6()
 {
     Object016b85e0 *node = cameras28->node98;
     if (node) {

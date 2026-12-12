@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_0061c400: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
+/* NONMATCHING FUN_0061c400 (FollowCamera's deleting destructor, 28 bytes: a call of FUN_0061c330 and operator delete): the unit stage inlines the complete destructor into it at cost 220 against the threshold 225 (the inliner's remarks, round 1798S, scratch s1798/s1.sh); the base keeps the call, so the original's destructor cost at least 5 more there with the same bytes after the link. The thread flag's access (tlg_game_node.h's D_16dc088, docs/DECISIONS.md) is the candidate; a region-wide question, not this unit's. */
 #include "tlg_game_log.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"

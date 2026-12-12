@@ -29,13 +29,20 @@ Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object016a8430 *o
  * FUN_002d8aa0 makes the thing from the name, the kind, the object, both
  * point lists and the mode; the name is stored in `out`, and with `mark`
  * the thing made gets bit 2 of +0x289. Returns 1. */
-// NONMATCHING: 54/230, 814 bytes for 857 in a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp (the arrays'
-// release and heap index inline there). The entry's loop is the base's (round 1455B: unsigned counter, at(int),
+// NONMATCHING: 18/230, 819 bytes for 857 in a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp (the arrays'
+// release and heap index inline there; round 1797E: the two arrays are locked ones, the base's lock stores
+// at 0x370fe0 and 0x371041; 54/230 in an older mini, 17/230 in this one before). The entry's loop is the base's (round 1455B: unsigned counter, at(int),
 // the name on the left). Left: the start's minimum, which the base keeps as a select of two addresses (`last` in
 // a stack slot, `cmovl rcx, r14` then one load, 0x370fff) where this build hoists the test and selects values
 // (`cmovle; test; cmovs`): the base's load of entry->start for the test is in the block before the minimum's,
 // so nothing in the minimum's own block proves the start's address loadable; and the registers from the
 // entry on (forwardPath in a stack slot here, the object in r13 for r12). Next: the minimum's block.
+// Round 1799E (one compile, the mini unchanged at 18/230): std::min (src/include/algorithm) is
+// `b < a ? b : a` by reference; its compare loads entry->start in the select's own block when SROA
+// runs, so SROA's select speculation finds the field loadable and `last` leaves the stack. The base
+// kept both: the speculation refused there. FUN_013c99b0's note is the same divergence over a field
+// and a local bound (`cmovl rdi, rsi; mov edx, [rdi]`), also unrowed: one class, two functions,
+// for a region-wide look at the pipeline's SROA rather than a form at either site.
 int FUN_00370e40(CondorAi2Controller *self, Object016a8430 *object,
                  const Array05943280<Float4A> *forwardPath,
                  const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
@@ -52,13 +59,13 @@ int FUN_00370e40(CondorAi2Controller *self, Object016a8430 *object,
             FUN_00c57870(static_cast<Object016b85e0 *>(object->unknown28), D_57cb848, 0));
         if (record) {
             Entry057cb848 *entry = record->entry(Name(Name::intern(wanted)));
-            Array05943280<Record002db4b0> forward;
+            Array01343a80<Record002db4b0> forward;
             int last = forwardPath->size() - 1;
             int start = 0;
             if (entry->start >= 0)
                 start = std::min(last, entry->start);
             FUN_002d6fc0(forwardPath, &forward, start);
-            Array05943280<Record002db4b0> backward;
+            Array01343a80<Record002db4b0> backward;
             FUN_002d6fc0(backwardPath, &backward, start);
             made = FUN_002d8aa0(string, wanted, object, &forward, &backward, mode);
         }

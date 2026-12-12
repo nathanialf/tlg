@@ -80,7 +80,7 @@ static inline void addTo(Array05943280<Entry00588100> *entries, Entry00588100 en
  * at +0xf8 and FUN_00587130 queued one level deeper. The state is left at
  * +0xd8. In every case the clip, with its value, is appended to the arrays
  * of the owner's +0x1b0. Returns 0. Handler unknown. */
-// NONMATCHING: 57/818, 3223 bytes for 3253 single-unit (round 1793E, 2 compiles; 28/818 in 1791E,
+// NONMATCHING: 57/818, 3223 bytes for 3253 single-unit (round 1795E, 1 compile; 1793E, 2; 28/818 in 1791E,
 // 14/818 in 1789E): the step's times are locals of their own and the queued arguments are made at
 // the queue, stored field by field; the states are a switch (`lea eax, [r15-1]; cmp eax, 2; jae` at
 // 0x58665b); a section's default frame is read under the lock (0x5866e0); each section's frame is a
@@ -92,7 +92,16 @@ static inline void addTo(Array05943280<Entry00588100> *entries, Entry00588100 en
 // 0x586a31, spilled as 8 bytes at [rbp-0xb0], zeroed at 0x5866bb and 0x586680, stored with `mov
 // [..+0x24], edx` at 0x586cec), as the times whose addresses FUN_00c12650 takes (loaded only to be
 // stored); here it is a float: the rest passed by reference to an inline wrap helper stays a float
-// (compile 2, taken back); (3) the stack guard's address kept in r15 in the base; then the registers.
+// (compile 2, taken back). No call takes the rest's address (the calls near it, 0x5869b6 and
+// 0x586b07, take &from, &to and &value->time); the int phi with -1.0f as 0xbf800000 is what GVN
+// or SROA make of float stores read back as an int, so the rest goes through memory read back
+// only to be copied: a lead is a wrap function out of this unit, inlined at the link stage (round
+// 1797E: none found: the owner's table, 0x5256bf..0x52576e, stores this function at +0xae0 and
+// +0xbc0 and FUN_00585cb0 and FUN_00586150 at +0xad0 and +0xad8; neither calls a wrap, and
+// FUN_00c0a000, which FUN_00586150 calls at 0x586431, has the same wrap inline, vroundss at
+// 0xc0a16a and 0xc0a195; no small game function of two floor roundings and a divide is one); (3) the
+// stack guard's address kept in r15 in the base; then the registers. Round 1795E: the first time
+// written as `from = 0` and an `if` on the section and the frame gives the same code (3223 bytes).
 int FUN_00586470(FrameOwner583950 *self, AnimationClip *clip) /* derived name */
 {
     void *key = self->cursor.select(clip) ? self->cursor.value() : 0;

@@ -41,6 +41,10 @@ class Object016c7068 /* derived name */
   public:
     explicit Object016c7068(const CommandHeader01388080 &header) : header(header) {}
 
+    /* the kind and the size stored one by one (leaf_00afd820.cpp: two
+     * 32-bit stores at 0xafda30 and 0xafda37) */
+    Object016c7068(u32 kind, u32 size) : header(kind, size) {}
+
     virtual ~Object016c7068() {}
 
   private:
