@@ -408,7 +408,7 @@ class Whole016d5fb0 : public Part016d5fb0 /* derived name */
         for (int i = 0; i < 7; ++i) {
             const Float4Data w(reinterpret_cast<const Float4Data &>(VECTOR_W));
             reinterpret_cast<Float4A &>(frames1f0[i].unknown0) = w;
-            reinterpret_cast<Float4A &>(frames1f0[i].unknown10) = w;
+            frames1f0[i].unknown10 = w;
             values2d0[i] = 0;
         }
         unknown118[2] = 0.965f;
@@ -682,16 +682,15 @@ class Object016d6468 : public Object016d6408 /* derived name */
     /* five keys, the frame at +0x60 made anew, the five values cleared (the
      * block reallocated through the owner its header names: `cmp ecx, 0xa`
      * at 0x1458f52), two records, then slot 10 (FUN_01467a30's form) */
-    Object016d6468()
-        : Object016d6408(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0),
-          unknown110(0)
+    Object016d6468() : Object016d6408(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c()
     {
         reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
         valuesf0.resizeOwned(5);
         for (int i = 0; i < 5; ++i)
-            valuesf0[i] = 0;
+            valuesf0[i] = 0.0f;
         unknowne8 = 1;
         unknowne0 = 2;
+        unknowne4 = 0;
         recordsc8.resize(2);
         unknown114 = 0.25f;
         unknown118 = 0.35f;
@@ -724,14 +723,20 @@ class Object016d6468 : public Object016d6408 /* derived name */
     int unknownc0;         /* +0xc0: 0 from the constructor */
     int unknownc4;         /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry011af640> recordsc8; /* +0xc8: two (FUN_014613c0) */
-    u64 unknowne0;                               /* +0xe0: 2 from the constructor */
-    int unknowne8;                               /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;                 /* +0xf0: five, cleared */
-    float unknown108;                            /* +0x108: 0 from the constructor */
-    int unknown10c;                              /* +0x10c: 0 from the constructor */
-    int unknown110;                              /* +0x110: 0 from the constructor */
-    float unknown114;                            /* +0x114: 0.25 from the constructor */
-    float unknown118;                            /* +0x118: 0.35 from the constructor */
+    int unknowne0; /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4; /* +0xe4: 0 from the constructor; a record's index (`movsxd rax,
+                    * dword [r8+0xe4]` then +0xc8's data at 0x145a236, FUN_01459de0) */
+    int unknowne8; /* +0xe8: 1 from the constructor */
+    /* +0xf0: five, cleared; floats (lengths stored by `vmovss [rcx+0x10]` at
+     * 0x145a09d and summed by vaddss at 0x145a0ae, FUN_01459de0) */
+    Array01343a80<float> valuesf0;
+    float unknown108; /* +0x108: 0 from the constructor; a sum of two of the values */
+    /* +0x10c: zeros from the constructor (one qword store at 0x1458ed2, the
+     * float at +0x108 stored apart); written by vmovss: [0] by FUN_01459630
+     * (0x1459916) and FUN_01459de0 (0x145a42d), [1] by FUN_01459de0 (0x145a0c1) */
+    float unknown10c[2];
+    float unknown114; /* +0x114: 0.25 from the constructor */
+    float unknown118; /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the two members FUN_011965f0 builds with FUN_01458df0

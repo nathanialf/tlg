@@ -82,7 +82,7 @@ Name D_57d947c(D_1570079);
 void Object016aa5d8::FUN_004e31c0()
 {
     frames380.frame20.unknown0 = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
-    frames380.frame20.unknown10 = VECTOR_W.v;
+    _mm_store_ps(&frames380.frame20.unknown10.x, VECTOR_W.v);
     if (playingAnimState == D_57d92e4 || playingAnimState == D_57d92e8) {
         if (name424 == D_57d92d0) {
             reqCtrlCmds.add(D_57d92ec);

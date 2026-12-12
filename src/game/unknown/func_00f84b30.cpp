@@ -272,12 +272,11 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
     frame.unknown0 = frame.unknown0 + from.unknown0;
     frame.unknown10 = to.unknown10;
     makeWPositive(frame.unknown10);
-    Vec4 start = from.unknown10;
+    Vec4 start = _mm_load_ps(&from.unknown10.x);
     makeWPositive(start);
-    const float dot =
-        lane(frame.unknown10, 0) * lane(start, 0) + lane(frame.unknown10, 1) * lane(start, 1) +
-        lane(frame.unknown10, 2) * lane(start, 2) + lane(frame.unknown10, 3) * lane(start, 3);
-    Vec4 end = frame.unknown10;
+    const float dot = frame.unknown10.x * lane(start, 0) + frame.unknown10.y * lane(start, 1) +
+                      frame.unknown10.z * lane(start, 2) + frame.unknown10.w * lane(start, 3);
+    Vec4 end = _mm_load_ps(&frame.unknown10.x);
     if (dot < 0.0f)
         end = -end;
     const float cosine = fabsf(dot);
@@ -302,7 +301,7 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
         else
             rotation = VECTOR_W.v;
     }
-    frame.unknown10 = rotation;
+    _mm_store_ps(&frame.unknown10.x, rotation);
 }
 
 /* the name Object016bfba8's constructor sets */

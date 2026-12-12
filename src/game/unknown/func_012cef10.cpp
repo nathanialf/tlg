@@ -34,7 +34,7 @@ void Object0148c070::FUN_0140b680()
         const Model014068b0 *model = owner->model;
         Frame016c1128 &frame = frames48.at(i);
         const int index = indices.at(i);
-        reinterpret_cast<Float4A &>(frame.unknown10) = (model->skeleton->poses + index)->unknown20;
+        frame.unknown10 = (model->skeleton->poses + index)->unknown20;
         reinterpret_cast<Float4A &>(frame.unknown0) = (model->skeleton->poses + index)->rotation;
         Frame016c1128 &to = frames30.at(i);
         const Frame016c1128 &from = frames48.at(i);
@@ -51,8 +51,7 @@ void Object0148c070::FUN_01408ad0()
         Frame016c1128 &to = frames30.at(i);
         const Frame016c1128 &from = frames48.at(i);
         reinterpret_cast<Float4A &>(to.unknown0) = reinterpret_cast<const Float4A &>(from.unknown0);
-        reinterpret_cast<Float4A &>(to.unknown10) =
-            reinterpret_cast<const Float4A &>(from.unknown10);
+        to.unknown10 = from.unknown10;
     }
 }
 

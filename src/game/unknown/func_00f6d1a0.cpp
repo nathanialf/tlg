@@ -172,7 +172,7 @@ void Object016bf670::slot4()
     const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
                           parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    reinterpret_cast<Float4A &>(entries.at(4).unknown20.unknown10) = rotation;
+    entries.at(4).unknown20.unknown10 = rotation;
     entries.at(4).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -195,7 +195,7 @@ void Object016bf710::slot4()
     const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
                           parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    reinterpret_cast<Float4A &>(entries.at(8).unknown20.unknown10) = rotation;
+    entries.at(8).unknown20.unknown10 = rotation;
     entries.at(8).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -218,7 +218,7 @@ void Object016bf760::slot4()
     const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
                           parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    reinterpret_cast<Float4A &>(entries.at(12).unknown20.unknown10) = rotation;
+    entries.at(12).unknown20.unknown10 = rotation;
     entries.at(12).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -241,7 +241,7 @@ void Object016bf7b0::slot4()
     const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
                           parent.unknown60.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    reinterpret_cast<Float4A &>(entries.at(16).unknown20.unknown10) = rotation;
+    entries.at(16).unknown20.unknown10 = rotation;
     entries.at(16).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -348,7 +348,7 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
         weight = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
     else
         weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    self->entries.at(27).unknown0.unknown10 = slerp(from.v, to, weight);
+    _mm_store_ps(&self->entries.at(27).unknown0.unknown10.x, slerp(from.v, to, weight));
     self->entries.at(27).unknown40 |= 1;
     self->unknown6c = 1;
 }

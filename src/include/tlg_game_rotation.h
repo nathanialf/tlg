@@ -70,9 +70,10 @@ inline void makeWPositive(Vec4 &q) /* derived name */
  * function's entry (the record takes its vector type from the one store and
  * the picks keep the record's, InstCombine's cast of the allocation), where
  * the form above makes it after the first copy (FUN_013e5c50) */
-inline void makeWPositiveRecord(Vec4 &q) /* derived name */
+inline void makeWPositiveRecord(Float4A &q) /* derived name */
 {
-    const Float4Data v = {lane(q, 0), lane(q, 1), lane(q, 2), lane(q, 3)};
+    const Float4Data &value = q;
+    const Float4Data v = {value.x, value.y, value.z, value.w};
     const float w = v.w;
     bool below[4];
     for (int k = 0; k < 4; ++k)
@@ -82,9 +83,11 @@ inline void makeWPositiveRecord(Vec4 &q) /* derived name */
         (&neg.x)[k] = -(&v.x)[k];
     Vec4 r;
     for (int k = 0; k < 4; ++k)
-        lane(r, k) = (&(below[k] ? neg : reinterpret_cast<const Float4Data &>(q)).x)[k];
-    for (int k = 0; k < 4; ++k)
-        lane(q, k) = lane(r, k);
+        lane(r, k) = (&(below[k] ? neg : value).x)[k];
+    q.x = lane(r, 0);
+    q.y = lane(r, 1);
+    q.z = lane(r, 2);
+    q.w = lane(r, 3);
 }
 
 /* derived name: the same for a rotation held as four floats (Float4A): the

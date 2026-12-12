@@ -32,7 +32,7 @@ void Part016d5ce0::FUN_01436470(int index)
 {
     springs.at(index).unknown30 = frames40[6].unknown0;
     springs.at(index).unknown0 = frames40[0].unknown0;
-    _mm_store_ps(&springs.at(index).unknown40.x, frames40[6].unknown10);
+    springs.at(index).unknown40 = frames40[6].unknown10;
 
     const Vec4 &tip = frames40[6].unknown0;
     const Vec4 &middle = frames40[3].unknown0;

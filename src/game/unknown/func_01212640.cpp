@@ -279,6 +279,15 @@ Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name 
 // computes it whole (vminss, vcmpltss, vandnps at 0x120211a). Lead: the points as the by-value
 // parameters of two small inline helpers (turned back into a frame, turned out of it: each used twice),
 // whose temporaries end with their calls; the frame's zero as Frame016c1128's vector zero.
+// Round 1812F (2 compiles, both taken back): the two helpers' bodies are FUN_01206720's too (into the
+// frame 0x12070fa..0x1207143, out of it 0x1207181..0x12071c2, the same slot and two-qword read), so
+// they are the source's; but the point taken by value as Float4A (returned as Float4A: 1516 bytes,
+// 18/286; returned as Float4Data: 1525, 14/285) gives each point its own slot (-0x80, -0x90: the
+// by-value temporaries carry no lifetime markers here, cookbook 120's are the callee's own locals)
+// and reads the result back as floats or <2 x float> (vmovq), where the base reads two i64 halves
+// (0x12020d0) and carries y, z, w and the side's bound as integers into the next point. Open: the type
+// whose copy out of the slot SROA types as two i64 halves (the same class as FUN_013e7a70's and
+// FUN_013d95f0's pose writes: four qword loads, eight dword stores).
 void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
                   const Float4A *target) /* derived name */
 {

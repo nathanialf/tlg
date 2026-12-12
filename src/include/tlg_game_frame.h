@@ -15,14 +15,17 @@
  * FUN_013fb310 and FUN_013fa8d0). Not traced further. */
 struct Frame016c1128 { /* derived name */
 
-    Frame016c1128() : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v) {}
+    Frame016c1128() : unknown0(_mm_setzero_ps())
+    {
+        _mm_store_ps(&unknown10.x, VECTOR_W.v);
+    }
 
     /* back to what the constructor makes, stored in the same order, the
      * unit's VECTOR_W read after the zero is stored (FUN_01353240) */
     void reset() /* derived name */
     {
         unknown0 = _mm_setzero_ps();
-        unknown10 = VECTOR_W.v;
+        _mm_store_ps(&unknown10.x, VECTOR_W.v);
     }
 
     /* the second vector back to the unit's VECTOR_W, its lanes copied one
@@ -33,14 +36,18 @@ struct Frame016c1128 { /* derived name */
     void resetSecond() /* derived name */
     {
         const Float4A unit(VECTOR_W);
-        lane(unknown10, 0) = unit.x;
-        lane(unknown10, 1) = unit.y;
-        lane(unknown10, 2) = unit.z;
-        lane(unknown10, 3) = unit.w;
+        unknown10.x = unit.x;
+        unknown10.y = unit.y;
+        unknown10.z = unit.z;
+        unknown10.w = unit.w;
     }
 
-    Vec4 unknown0;  /* +0x0: zero from the constructor */
-    Vec4 unknown10; /* +0x10: VECTOR_W from the constructor */
+    Vec4 unknown0; /* +0x0: zero from the constructor */
+    /* +0x10: VECTOR_W from the constructor (one aligned vector store); four
+     * aligned floats, the class FUN_0134b990, FUN_00616e70 and FUN_013533f0
+     * take it as (FUN_01459de0: the frame's +0x10 handed to them, 0x145a151,
+     * 0x145a1ba, 0x145a2db) */
+    Float4A unknown10;
 };
 
 #endif

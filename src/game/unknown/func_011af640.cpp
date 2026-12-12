@@ -83,7 +83,7 @@ void Object016d6468::FUN_014622f0(const Frame016c1128 &target, const Frame016c11
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
     FUN_01401f60(turn, &from, to);
-    FUN_013cf1d0(reinterpret_cast<Float4A *>(&recordsc8.at(unknowne8).frames[1].unknown10), turn);
+    FUN_013cf1d0(&recordsc8.at(unknowne8).frames[1].unknown10, turn);
     setFrame(recordsc8.at(unknowne8).frames[2], target);
     setFrame(recordsc8.at(unknowne8).frames[3], next);
 }
@@ -102,6 +102,7 @@ Track016d6468::Track016d6468() : unknown128()
         sets28.at(i).frames.resize(3);
     unknowne8 = 2;
     unknowne0 = 3;
+    unknowne4 = 0;
     recordsc8.resize(3);
 }
 
