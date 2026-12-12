@@ -39,18 +39,11 @@ Name D_5ad0900(D_15cb21f, false);
 extern const char D_15c6b1d[16];
 
 /* derived name: the complete constructor (called by the factory
- * FUN_01064370): Object00c1b7f0's and the part's constructors inlined, the
- * vptr, the fields after the part, then the name set and the pointers
- * after it cleared */
-// NONMATCHING: 140/143: MemCpyOpt's clear of +0x194 to +0x1c7 is inserted where its scan
-// stops, at the load of VECTOR_W after the zero stored at +0x250; the base has the clear
-// before that store (something ends the scan between the stores at +0x230 and +0x250).
-// Round 1653E (two minis with leaf_00c1b7f0.cpp; +0x250 is part230.frames[0], Frame016c1128's
-// constructor): the frame's zero written as the unit's VECTOR_ZERO.v (a load at stage 1) ends the
-// scan and puts the clear where the base has it, but the load is not folded at the link (`vmovaps
-// xmm0, [VECTOR_ZERO]` for each zero, where the base stores the cleared register): excluded. What
-// is left ends the scan without leaving a load: the frames' element loop still a loop when MemCpyOpt
-// runs (the scan stops at the block's end), or the part's constructor a call at stage 1.
+ * FUN_01064370): Object00c1b7f0's and the parts' constructors inlined, the
+ * vptr, the fields after the parts, then the name set and the pointers
+ * after it cleared. The clear of +0x194 to +0x1c7 (0x1064689, 0x1064691)
+ * sits where the first part's Member010644d0 constructor, a call at the
+ * unit stage, ended its scan. */
 Object016c1128::Object016c1128(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0(0)
 {
     unknown1c8 = false;

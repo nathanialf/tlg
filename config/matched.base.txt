@@ -7922,6 +7922,7 @@ _ZN14Object0082f900D1Ev src/game/unknown/leaf_0082f900.cpp
 _ZN14Object00cbdb30D1Ev src/game/unknown/leaf_00cbdb30.cpp
 FUN_00cbdce0 src/game/unknown/leaf_00cbdb30.cpp _ZN14Object00cbdb30D0Ev
 _ZN13Array05943280I11Ref00503fb0I14Object016b9108EED1Ev src/game/unknown/leaf_0134f620.cpp _ZN13Array05943280I11Ref00503fb0I14Object016b9108EED2Ev
+_ZN14Object016aef90C1ERK4Name src/game/unknown/leaf_00847290.cpp
 FUN_00847290 src/game/unknown/leaf_00847290.cpp _ZN14Object016aef90D1Ev
 FUN_00847530 src/game/unknown/leaf_00847290.cpp _ZN14Object016aef90D0Ev
 FUN_00900bf0 src/game/unknown/leaf_00900bf0.cpp _ZN14Object016b0a20D1Ev
@@ -13281,3 +13282,4 @@ FUN_014076a0 src/game/unknown/leaf_014076a0.cpp _Z12FUN_014076a0P13Track014076a0
 FUN_0140ef50 src/game/unknown/leaf_0140ef50.cpp _Z12FUN_0140ef50P13Track0140ef50
 FUN_0143adc0 src/game/unknown/leaf_0143adc0.cpp _ZN14Object016d5e605slot1Ev
 FUN_01492980 src/game/unknown/leaf_01492980.cpp _ZN14Object016d7d905slot1Ev
+_ZN14Object016c1128C1ERK4Name src/game/unknown/func_01067d40.cpp

@@ -8,6 +8,20 @@
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_simd.h"
 
+/* derived name: the 0x18 bytes at +0x8 of the part below, never stored by
+ * the constructor or the destructor; its default constructor is defined
+ * apart from its users (member010644d0.cpp) and is empty. Its trace in
+ * FUN_010644d0: MemCpyOpt's clear of +0x194..+0x1c7 (`vmovups` at
+ * 0x1064689 and 0x1064691) is placed after the part's +0x0 store
+ * (0x106467e) and before its first frame (0x1064699), where a call to this
+ * constructor ends the clear's scan at the unit stage; the link inlines the
+ * empty body, which leaves no bytes. */
+struct Member010644d0 { /* derived name */
+    Member010644d0();
+
+    u8 unknown0[0x18];
+};
+
 /* derived names: 0x70 bytes, at +0x230 and +0x2a0 of the class below: a
  * pointer cleared by the constructor, two of them from +0x20 and an int
  * cleared at +0x68. */
@@ -15,8 +29,8 @@ struct Part016c1128 { /* derived name */
 
     Part016c1128() : unknown0(0), unknown68(0) {}
 
-    void *unknown0; /* +0x0: null from the constructor; not traced */
-    u8 unknown8[0x18];
+    void *unknown0;          /* +0x0: null from the constructor; not traced */
+    Member010644d0 unknown8; /* +0x8: not stored by the constructor */
     Frame016c1128 frames[2]; /* +0x20 */
     u8 unknown60[0x8];
     int unknown68; /* +0x68: zero from the constructor; not traced */

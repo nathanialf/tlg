@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_jsbuffer.h"
 #include "tlg_game_jsdevicecontext.h"
+#include "tlg_game_member00e57ec0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_shared.h"
@@ -100,8 +101,8 @@ class Object016bd958 : public FlaggedNode00e57ec0 /* derived name */
     u8 unknown2b0[0x30];
     Float4 unknown2e0; /* +0x2e0 */
     u8 unknown2f0[0x10];
-    Float4 unknown300; /* +0x300 */
-    u8 unknown310[0x10];
+    Float4 unknown300;                    /* +0x300 */
+    Member00e57ec0 unknown310;            /* +0x310: not stored by the constructor */
     Owned00e580b0<Record00e580b0> record; /* +0x320 */
     u8 unknown328[0x8];
     int unknown330;          /* +0x330 */
@@ -129,10 +130,10 @@ class Object016bd958 : public FlaggedNode00e57ec0 /* derived name */
 };
 
 /* FUN_00e57ec0 */
-// NONMATCHING: 49/75 at 506 against 493 (single unit). Three classes left: (1) the zero
-// Float4 at +0x300 becomes a memset placed after the zero stores at +0x320 and +0x330
-// (MemCpyOpt's scan runs on through them; the base stores it in field order, so a memory
-// operation other than a zero store follows +0x30c in the original); (2) +0x3a0 and +0x3a4
+// NONMATCHING: 52/75 at 506 against 493 in a mini (this unit, member00e57ec0.cpp,
+// leaf_00c55320.cpp, leaf_0139e0d0.cpp; round 1808B). The zero Float4 at +0x300 is stored in
+// field order (0xe57f72) since the member at +0x310 has its constructor out of line (the call
+// ends MemCpyOpt's scan at the unit stage). Two classes left: (2) +0x3a0 and +0x3a4
 // merged into one movabs where the base stores +0x3a0 alone and +0x3a4/+0x3a8 as one qword
 // (an i64 store or a copy at +0x3a4 in the original: a separate store sequence); (3) the
 // flags' `|= 9` is taken by load PRE at the link (`mov eax, 9` on the null path) where the

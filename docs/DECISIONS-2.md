@@ -557,3 +557,25 @@ callee ready.
 
 **Not covered.** The class's other causes stay as they were: recursion and noreturn sites (the compiler's own
 refusal), callers in another object (D91), late devirtualisation, and costs at the threshold.
+
+## D107. A member class whose empty constructor is defined out of line (2026-12-12)
+
+**The question.** In some constructors the base places a merged zero fill (a `memset`-style wide store) earlier than
+this build does, with later zero stores left apart. MemCpyOpt places a merged fill where its forward scan stops, and
+the scan stops at any instruction that may touch memory (`MemCpyOptimizer.cpp:388-395`, LLVM 3.7.1). Nothing in the
+base's bytes sits at the stopping point.
+
+**The reading.** A call that exists when the unit is compiled and is gone after the link: the constructor of a member
+object, defined in another source file with an empty body. At the unit stage the call stops the scan exactly at
+that member's place in the initialisation order; the link inlines it to nothing. A member class with its
+constructor in a `.cpp` is ordinary C++.
+
+**The rule.** The form is used only where the base shows all of: the fill ends exactly at the member's offset; the
+member's bytes are never stored by the constructor (nor read by the destructor); and no value the base forwards
+across that point would be clobbered by a call (a `lock cmpxchg` with a known-null old value after it refutes the
+form: FUN_004b4ea0, FUN_008e45b0). The class has a derived name; its unit is named by content
+(`member<addr>.cpp`); the note cites the fill's address.
+
+**The measurement.** FUN_00846c90 (WaterSampler's constructor): 249/308 to 308/308, fill order the base's
+(member at +0xe8). FUN_010644d0: 140/143 to 143/143 (Part016c1128's +0x8, fill at 0x1064689). Two drafts' fills move
+to the base's place (FUN_00e57ec0, FUN_00e56c10). Refuted by the bytes at FUN_004b4ea0, FUN_008e45b0, FUN_00ca74d0.
