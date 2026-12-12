@@ -172,12 +172,11 @@ struct Stream00ee0d50 { /* derived name */
  * object the resource whose sequences it plays), then the track's own */
 struct Track00ee5770 {     /* derived name */
     Player00edd500 player; /* +0x0 */
-    u8 unknown3e0[0x10];
-    u8 kind;       /* +0x3f0: what it plays: 1 MIDI, 0 a stream, 0x80 nothing yet */
-    u8 ended;      /* +0x3f1: set by the jump to -1 */
-    u8 unknown3f2; /* +0x3f2: set for a sequence whose flags have bit 1 */
-    u8 unknown3f3; /* +0x3f3 */
-    u8 restarted;  /* +0x3f4: set by the jump to -2 */
+    u8 kind;               /* +0x3f0: what it plays: 1 MIDI, 0 a stream, 0x80 nothing yet */
+    u8 ended;              /* +0x3f1: set by the jump to -1 */
+    u8 unknown3f2;         /* +0x3f2: set for a sequence whose flags have bit 1 */
+    u8 unknown3f3;         /* +0x3f3 */
+    u8 restarted;          /* +0x3f4: set by the jump to -2 */
     u8 unknown3f5[0x3];
     s64 start;      /* +0x3f8: the sequence's start from the data's base, 0 for none */
     u64 length;     /* +0x400 */

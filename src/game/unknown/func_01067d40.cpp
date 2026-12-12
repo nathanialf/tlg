@@ -4,6 +4,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_fadeparam013f9ca0.h"
 #include "tlg_game_clipapply013f9e20.h"
+#include "tlg_game_mover0059d4e0.h"
 
 /* derived names: FUN_01067d40 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -112,7 +113,7 @@ void FUN_013fa6f0(ClipOwner013f9e20 *owner, const ClipList013fa6f0 *clips,
     for (int i = 0; i < count; ++i) {
         ClipPosition013fa6f0 position;
         const ClipEntry013fa6f0 &entry = clips->entries[i];
-        Clip013fa6f0 *clip = entry.clip;
+        Target0059d4e0 *clip = entry.clip;
         if (clip && clip->frames) {
             ClipFrames013fa6f0 *frames = clip->frames;
             const int firstSet = clip->first;

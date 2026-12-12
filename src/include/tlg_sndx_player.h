@@ -214,16 +214,36 @@ struct Ramp00eddac0 {       /* derived name */
 struct Owner00edd500 { /* derived name */
     u32 id;            /* +0x0: named in a track's trace (FUN_00ee5650) */
     u8 unknown4[0xcc];
-    u8 flags; /* +0xd0: 0x20: its players' crossfaders are left alone */
-    u8 unknownd1[0x4f0 - 0xd1];
+    /* +0xd0: 0x20: its players' crossfaders are left alone; 0x80: its
+     * players' +0xb3 is set (FUN_00edd0c0: `test byte ptr [rdx+0xd0], 0x80`,
+     * a bit test of a word wider than a byte) */
+    u32 flags;
+    u8 unknownd4[0x4];
+    PlayerLink00edc860 players; /* +0xd8: its players that have no parent (FUN_00edd0c0) */
+    u8 unknownf0[0x4f0 - 0xf0];
     Scope00f0ab60
         scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
 };
 
 /* derived names: a player's functions; only the one FUN_00edd500 calls is
  * traced */
+/* derived name: what a player is made from (FUN_00edd0c0) */
+struct PlayerSetup00edd0c0 { /* derived name */
+    u8 unknown0[0x8];
+    u32 id; /* +0x8 */
+    u8 unknownc[0x4];
+    u32 unknown10; /* +0x10: the player's +0xa8 */
+    u8 unknown14;  /* +0x14: the player's +0xb0 */
+    u8 kind;       /* +0x15: which of the runtime's pools the player comes from */
+    /* +0x16: 0x80 the player's +0xb3, 0x400 its +0xb2, bits 13 and 14 its
+     * +0xb1 */
+    u16 flags;
+};
+
 struct PlayerOps00edd500 { /* derived name */
-    u8 unknown0[0x20];
+    u8 unknown0[0x18];
+    /* +0x18: may be null; a negative result gives the player back (FUN_00edd0c0) */
+    int (*create)(Player00edd500 *player, const PlayerSetup00edd0c0 *setup);
     void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
     void (*setParameter)(Player00edd500 *player, u32 id, f32 value); /* +0x28: may be null */
     f32 (*getParameter)(Player00edd500 *player, u32 id);             /* +0x30: may be null */
@@ -251,9 +271,10 @@ struct Slot00edd500 { /* derived name */
 /* derived names: the players' pool (a player's +0x88): the free players
  * and the count of those in use */
 struct PlayerPool00edc860 { /* derived name */
-    u8 unknown0[0x20];
-    PlayerLink00edc860 free; /* +0x20 */
-    s32 used;                /* +0x38 */
+    u8 unknown0[0x18];
+    const PlayerOps00edd500 *ops; /* +0x18 */
+    PlayerLink00edc860 free;      /* +0x20 */
+    s32 used;                     /* +0x38 */
 };
 
 /* derived names: a player (sndx_player.c, named by the file's report
@@ -300,11 +321,23 @@ struct Player00edd500 {     /* derived name */
     f32 unknown2b0[4]; /* +0x2b0 */
     f32 unknown2c0[4]; /* +0x2c0 */
     f32 unknown2d0;    /* +0x2d0: control 21 */
-    u8 unknown2d4[0xc];
+    /* +0x2d4, +0x2d8: 0 at first. FUN_00edd0c0 stores +0x2d0, +0x2d4,
+     * +0x2d8, +0x3e4, +0x3e0 and +0x3e8 one by one (0xedd2a8 to 0xedd2df),
+     * none merged: an integer between the floats at +0x2d0 and +0x2d8
+     * (two floats at +0x2d0 merge into one store; a float at +0x2d8 keeps
+     * the zeros at +0x3e0 apart) */
+    u32 unknown2d4;
+    f32 unknown2d8;
+    u8 unknown2dc[0x4];
     Xfader00f0d330 xfaders[8]; /* +0x2e0 */
+    /* +0x3e0, +0x3e4, +0x3e8: floats (leaf_00eddfe0.cpp's callback reads
+     * them): 0, 0 and 1 at first (FUN_00edd0c0) */
+    f32 unknown3e0;
+    f32 unknown3e4;
+    f32 unknown3e8;
 };
 
-static_assert(sizeof(Player00edd500) == 0x3e0, "a track's own fields follow the player");
+static_assert(sizeof(Player00edd500) == 0x3f0, "a track's own fields follow the player");
 
 /* derived name: the state FUN_00ede020 sets: 8 bytes of its frame (the state
  * at rbp-0x20 under the guard at rbp-0x18, the rate kept at rbp-0x24), of

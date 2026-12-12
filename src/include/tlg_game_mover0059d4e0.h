@@ -9,6 +9,7 @@
 #define TLG_GAME_MOVER0059D4E0_H
 
 #include "tlg_device_thunk.h"
+#include "tlg_game_fadeparam013f9ca0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object016b85e0.h"
@@ -32,15 +33,26 @@ struct Limits0059d4e0 {
     float unknown74; /* +0x74 */
 };
 
-/* derived names: the object a body's slot refers to: its records of limits
- * at +0xa8, their count after them */
+/* derived names: the object a body's slot refers to, a clip played on a
+ * time (FUN_013fa6f0 and its copies): bit 0 of its flags makes it loop, its
+ * first and last frames (the last negative: the frames' last); its records
+ * of limits at +0xa8, their count after them */
 struct Target0059d4e0 : Object016b9108 {
-    u8 unknown24[0x84];
+    u8 unknown24[0xc];
+    unsigned flags; /* +0x30: bit 0 the clip loops */
+    u8 unknown34[0x4];
+    int first; /* +0x38: negative counts as 0 */
+    int last;  /* +0x3c: negative counts as the frames' last */
+    u8 unknown40[0x20];
+    ClipFrames013fa6f0 *frames; /* +0x60 */
+    u8 unknown68[0x40];
     Limits0059d4e0 **limits; /* +0xa8 */
     unsigned limitCount;     /* +0xb0 */
     u8 unknownb4[0x3c];
     Second0059d4e0 **seconds; /* +0xf0 */
     unsigned secondCount;     /* +0xf8 */
+    u8 unknownfc[0x24];
+    u8 unknown120[0x10]; /* +0x120: its address handed on */
 
     /* the first record, null when there is none */
     Limits0059d4e0 *firstLimits() const
@@ -61,11 +73,13 @@ struct Slot0059d4e0 {
     Ref00503fb0<Target0059d4e0> target; /* +0x8 */
 };
 
-/* derived names: the body at +0x660 of the machine: its slots at +0x390
- * with their count after them, a rotation at +0x460 and a position at
- * +0x470 */
+/* derived names: the body at +0x660 of the machine: the clips it plays at
+ * +0x258 (FUN_0059cc80), its slots at +0x390 with their count after them, a
+ * rotation at +0x460 and a position at +0x470 */
 struct Body0059d4e0 {
-    u8 unknown0[0x380];
+    u8 unknown0[0x258];
+    ClipList013fa6f0 clips; /* +0x258 */
+    u8 unknown268[0x118];
     Ref00503fb0<Target0059d4e0> target380; /* +0x380: its records read by FUN_013cd810 */
     u8 unknown388[0x8];
     Slot0059d4e0 *slots; /* +0x390 */

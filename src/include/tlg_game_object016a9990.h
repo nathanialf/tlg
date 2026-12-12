@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
@@ -61,6 +62,13 @@ class Object016a9990 : public Pair0042c8c0 /* derived name */
   public:
     Object016a9990(const Name &name); /* FUN_0042c8c0 */
     virtual ~Object016a9990();
+
+    /* the node's model (+0xc0), as the script functions read it
+     * (FUN_00338b10) */
+    Model0148a5e0 *model() const /* derived name */
+    {
+        return referencec0.get();
+    }
 
     /* slot 8 (FUN_0042d380, leaf_0042d380.cpp): the two counted
      * references at +0xb8 and +0xc0 emptied */

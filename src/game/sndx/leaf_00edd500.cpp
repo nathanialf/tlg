@@ -48,7 +48,10 @@ static int FUN_00edee40(int code, int, int line, const char *format, ...) /* der
  * leaf_00edbf60.cpp) as FUN_00eddac0 reads it: the ramps not in use and the
  * count of those in use */
 struct RampPool00eddac0 { /* derived name */
-    u8 unknown0[0x18];
+    u8 unknown0[0x8];
+    PlayerPool00edc860 *pools; /* +0x8: one for each kind of player (FUN_00edd0c0) */
+    u32 poolCount;             /* +0x10 */
+    u8 unknown14[0x4];
     PlayerLink00edc860 players; /* +0x18: every player (FUN_00edd7f0; each one's link at +0x28) */
     u8 unknown30[0x10];
     RampLink00eddac0 free; /* +0x40 */
@@ -681,4 +684,99 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
         }
     }
     return count;
+}
+
+/* derived names: a player made (sndx_player.c): one more user of `object`
+ * for it; -8 for a kind the runtime has no pool of, -4 when the pool has no
+ * free player; the player taken off the pool's free list and given its
+ * first values, the pool's create function (when it has one) told, and a
+ * negative result of it gives the player back and is returned; else the
+ * player goes on its parent's children (its owner's players without a
+ * parent) and on the runtime's players, is stored through `out` when that
+ * is not null, and 0 is returned. Every failure gives the object's user
+ * back. */
+// NONMATCHING: 37/267 single-unit at the base's size (1075 of 1075; five compiles), every block in
+// the base's order. The parent's states are or-ed in on both arms (`mov cl, [r12+0xe4]; test dl, 2;
+// je; and cl, 0xf7; or al, cl`, 0xedd32c: only the mask is conditional). What remains: (1) the mask
+// is 0xf7 in the base and 0xf6 here (bit 0 of the player's own states is known set on both paths
+// into the `or`, and InstCombine's demanded bits drop it from the mask through the select; the
+// base's mask was not narrowed: its mask was not a one-use select when the or was seen). (2) from
+// the entry on, the stack guard's address is in r8 and `out` in r9 in the base (exchanged here),
+// and the base addresses the link's two words through the link's own address after the create call
+// (`mov [rsi], rcx; mov [rax], r12`, 0xedd37c) where this build uses [r15+0x10] / [r15+0x18].
+int FUN_00edd0c0(Object00efb0a0 *object, Player00edd500 *parent, Owner00edd500 *owner,
+                 const PlayerSetup00edd0c0 *setup, Player00edd500 **out) /* derived name */
+{
+    int result;
+    if (out)
+        *out = 0;
+    if (object)
+        sndxObjectAcquire(object);
+    const u32 kind = setup->kind;
+    if (D_5a8e010->poolCount > kind) {
+        PlayerPool00edc860 *pool = &D_5a8e010->pools[kind];
+        Player00edd500 *player = pool->free.prev->player;
+        if (player) {
+            linkRemove(&player->link);
+            player->parent = parent;
+            player->owner = owner;
+            player->pool = pool;
+            const PlayerOps00edd500 *ops = pool->ops;
+            player->ops = ops;
+            player->id = setup->id;
+            player->object = object;
+            player->unknowna8 = setup->unknown10;
+            player->sound = 0;
+            player->unknownb0 = setup->unknown14;
+            const u16 flags = setup->flags;
+            player->unknownb2 = (flags & 0x400) || (parent && parent->unknownb2);
+            player->unknownb1 = (flags >> 13) & 3;
+            player->unknownb3 = (owner && (owner->flags & 0x80)) || (flags & 0x80);
+            player->unknownb4 = 0;
+            player->flags = 0;
+            clearMemory(player->parameters.dirty, sizeof(player->parameters.dirty));
+            player->parameters.changedGroups = 0;
+            player->parameters.unknown28 = 0;
+            clearMemory(player->parameters.changed, sizeof(player->parameters.changed));
+            player->parameters.dirtyGroups = 0;
+            player->parameters.unknown29 = 0;
+            player->slotsSet = 0;
+            player->xfadersSet = 0;
+            player->unknown2ad = 0;
+            player->unknown2ae = 0;
+            player->unknown2af = 0;
+            player->unknown2d0 = 1.0f;
+            player->unknown2d4 = 0;
+            player->unknown2d8 = 0.0f;
+            player->unknown3e4 = 0.0f;
+            player->unknown3e0 = 0.0f;
+            player->unknown3e8 = 1.0f;
+            if (!ops->create || (result = ops->create(player, setup)) >= 0) {
+                u8 state = player->parameters.unknown28 | 1;
+                player->parameters.unknown28 = state;
+                if (parent) {
+                    u8 inherited = parent->parameters.unknown28;
+                    if (parent->flags & 2)
+                        inherited &= ~8;
+                    player->parameters.unknown28 = state | inherited;
+                    linkMove(&parent->children, &player->link);
+                } else {
+                    linkMove(&player->owner->players, &player->link);
+                }
+                linkMove(&D_5a8e010->players, &player->sibling);
+                ++pool->used;
+                if (out)
+                    *out = player;
+                return 0;
+            }
+            linkMove(&pool->free, &player->link);
+            linkRemove(&player->sibling);
+        } else {
+            result = -4;
+        }
+    } else {
+        result = -8;
+    }
+    sndxObjectRelease(object);
+    return result;
 }

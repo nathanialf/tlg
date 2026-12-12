@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_clipapply013f9e20.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_libc.h"
 
 // NONMATCHING: 46/120 at 468 bytes against 468 in a probe module with leaf_01474cc0.cpp
@@ -29,7 +30,7 @@ void FUN_01475660(ClipBlockOwner01474cc0 *owner, const ClipList013fa6f0 *clips,
     for (int i = 0; i < count; ++i) {
         ClipPosition013fa6f0 position;
         const ClipEntry013fa6f0 &entry = clips->entries[i];
-        Clip013fa6f0 *clip = entry.clip;
+        Target0059d4e0 *clip = entry.clip;
         if (clip && clip->frames) {
             ClipFrames013fa6f0 *frames = clip->frames;
             const int firstSet = clip->first;

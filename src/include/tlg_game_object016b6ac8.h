@@ -36,6 +36,9 @@ class Object016b6ac8 : public Object01343880 /* derived name */
   public:
     virtual ~Object016b6ac8(); /* FUN_00b5b3f0 */
 
+    /* the node's "_snd_buss" records replaced by a new one */
+    void FUN_00b5bc90();
+
   private:
     u8 unknown34[0x14];
     PoolRef01343090<Pool016b6ac8> pool48; /* +0x48 */

@@ -12,6 +12,7 @@
 #include "tlg_types.h"
 
 class Object016b85e0; /* tlg_game_object016b85e0.h */
+class Owner05943280;  /* tlg_game_block.h */
 struct Body0059d4e0;  /* tlg_game_mover0059d4e0.h */
 
 /* derived names: an object of the first stack: a block of the game's heaps
@@ -138,7 +139,8 @@ struct Stacks00c09610 {
     u8 unknown8[0x4];
     float step; /* +0xc: the time a call's step takes (FUN_0059d4e0 and its siblings) */
     u8 unknown10[0x8];
-    void *unknown18; /* +0x18: copied by FUN_013cd810; not traced */
+    Owner05943280 *heap18; /* +0x18: the heap a call takes its blocks from, the thread's when null
+                            * (FUN_0059cc80); copied by FUN_013cd810 */
     u8 unknown20[0x8];
     Object016b85e0 *node; /* +0x28: the node the machine runs for */
     u8 unknown30[0xc0];

@@ -135,25 +135,15 @@ struct ClipFrames013fa6f0 { /* derived name */
     int count; /* +0x94 */
 };
 
-/* derived names: a clip played on a time (FUN_013fa6f0 and its copies): bit 0
- * of its flags makes it loop, its first and last frames (the last negative:
- * the frames' last) */
-struct Clip013fa6f0 { /* derived name */
-    u8 unknown0[0x30];
-    unsigned flags; /* +0x30: bit 0 the clip loops */
-    u8 unknown34[0x4];
-    int first; /* +0x38: negative counts as 0 */
-    int last;  /* +0x3c: negative counts as the frames' last */
-    u8 unknown40[0x20];
-    ClipFrames013fa6f0 *frames; /* +0x60 */
-    u8 unknown68[0xb8];
-    u8 unknown120[0x10]; /* +0x120: its address handed on */
-};
+/* derived name: a clip played on a time (FUN_013fa6f0 and its copies): the
+ * object a body's slots refer to (tlg_game_mover0059d4e0.h: FUN_0059cc80
+ * reads the clip's frames and its records of limits through one pointer) */
+struct Target0059d4e0;
 
 /* derived names: one clip and the time it is played at (16 bytes) */
 struct ClipEntry013fa6f0 { /* derived name */
     const float *time;     /* +0x0: seconds */
-    Clip013fa6f0 *clip;    /* +0x8 */
+    Target0059d4e0 *clip;  /* +0x8 */
 };
 
 /* derived names: the clips (an array: data, count) */

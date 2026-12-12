@@ -7,6 +7,7 @@
 #include <new>
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b7108.h"
@@ -17,6 +18,7 @@ class JsDeviceContext;
 class JsUnknown;
 class Object00b89eb0;
 struct JsComputeShader;
+class JsShaderResourceView;
 
 /* derived names: the renderer (the object at 0x5835fb0), as far as the
  * set's users read it: its device context at +0x2d8 (handed to
@@ -33,16 +35,30 @@ struct Object05835fb0 { /* derived name */
     JsUnknown *target838; /* +0x838 */
     u8 unknown840[0xe48 - 0x840];
     JsUnknown *targete48; /* +0xe48 */
-    u8 unknowne50[0x1428 - 0xe50];
+    u8 unknowne50[0x1278 - 0xe50];
+    JsComputeShader *shader1278; /* +0x1278: FUN_00bdb150's three, in its order */
+    u8 unknown1280[0x8];
+    JsComputeShader *shader1288; /* +0x1288 */
+    u8 unknown1290[0x8];
+    JsComputeShader *shader1298; /* +0x1298 */
+    u8 unknown12a0[0x1428 - 0x12a0];
     JsComputeShader *shader1428; /* +0x1428 */
     u8 unknown1430[0x8];
     JsComputeShader *shader1438; /* +0x1438 */
-    u8 unknown1440[0x3bc8 - 0x1440];
+    u8 unknown1440[0x31a0 - 0x1440];
+    Float4 unknown31a0; /* +0x31a0: sixteen bytes FUN_00bdb150 copies into its constants */
+    u8 unknown31b0[0x3bc8 - 0x31b0];
     void *state3bc8; /* +0x3bc8 */
     u8 unknown3bd0[0x3bf0 - 0x3bd0];
     void *state3bf0; /* +0x3bf0 */
     u8 unknown3bf8[0x3c78 - 0x3bf8];
     JsUnknown *blendStates[24]; /* +0x3c78 */
+    u8 unknown3d38[0x4418 - 0x3d38];
+    JsShaderResourceView *view4418; /* +0x4418: four views FUN_00bdb150 gives its shaders */
+    u8 unknown4420[0x8];
+    JsShaderResourceView *view4428; /* +0x4428 */
+    JsShaderResourceView *view4430; /* +0x4430 */
+    JsShaderResourceView *view4438; /* +0x4438 */
 };
 
 extern Object05835fb0 *D_5835fb0;

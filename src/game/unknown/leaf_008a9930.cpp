@@ -75,19 +75,25 @@ struct Owner008a9930 { /* derived name */
  * white with the opacity as its alpha */
 // NONMATCHING: 19/94 single-unit, 418 bytes against 369 (round 1183C): the empty Name's release after
 // FUN_00c67c10 stays while that callee is not in the module (cookbook 2082, 6722). With its draft
-// (leaf_00c67c10.cpp) in a mini, round 1188C: the release goes, 368 bytes against 369, 34/82: the picture's
-// pointer is loaded before the opacity's spill in the base, and the colour's conversion comes after the
-// geometry's products there
+// (leaf_00c67c10.cpp) in a mini: 45/82, 370 bytes against 369 (round 1773E, two compiles): the geometry worked out
+// in locals before the call and the colour in the call (the base converts the colour after the products), the gui
+// read before the picture's size (the base reads the global, then the picture, 0x8a99c8). Left: the picture's
+// pointer is loaded before the opacity's spill in the base (0x8a997e, the first call's arguments); the two
+// selects of the size's addresses are `cmovne rdx, rsi; cmove rax, rcx` in the base (0x8a9a27) and `cmove rsi,
+// rdx; cmovne r8, rcx` here (FUN_00e71790's residue: the two-address pass's commute), the picture in r8 for rcx.
 void Owner008a9930::draw(float opacity)
 {
     const float scaleX = D_5938c40->screen->width / 1920.0f;
     const float scaleY = D_5938c40->screen->height / 1080.0f;
     FUN_00c67c10(D_5938c40->guis[D_5938c40->currentGui], Name(), picture, picture,
                  Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+    Gui00c67ff0 *gui = D_5938c40->guis[D_5938c40->currentGui];
     const float width = picture->pixelWidth();
     const float height = picture->pixelHeight();
-    FUN_00c67ff0(D_5938c40->guis[D_5938c40->currentGui],
-                 static_cast<int>(opacity * 255.0f) << 24 | 0xffffff,
-                 (960.0f - width * 0.5f) * scaleX, (540.0f - height * 0.5f) * scaleY,
-                 width * scaleX, height * scaleY, 0.0f, 0.0f, 1.0f, 1.0f);
+    const float left = (960.0f - width * 0.5f) * scaleX;
+    const float top = (540.0f - height * 0.5f) * scaleY;
+    const float right = width * scaleX;
+    const float bottom = height * scaleY;
+    FUN_00c67ff0(gui, static_cast<int>(opacity * 255.0f) << 24 | 0xffffff, left, top, right, bottom,
+                 0.0f, 0.0f, 1.0f, 1.0f);
 }

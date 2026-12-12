@@ -42,7 +42,7 @@ static void bindContext(Object013cd320 *self) /* derived name */
 {
     Context016b4560 *context = self->context18;
     self->bodyf0 = context->body;
-    self->unknownf8 = context->unknown18;
+    self->unknownf8 = context->heap18;
     self->model0 = FUN_00ca2f80(asModelNode(context->node));
     self->rig8 = FUN_00ca30a0(asModelNode(context->node));
     self->position100 = &context->topTransform()->position;

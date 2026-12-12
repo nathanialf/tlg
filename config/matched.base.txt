@@ -13187,3 +13187,6 @@ FUN_00da9860 src/game/unknown/leaf_00da9860.cpp
 FUN_00daf510 src/game/unknown/leaf_00daf510.cpp
 FUN_00db1580 src/game/unknown/leaf_00db1580.cpp
 _ZN14Object016ae1c0C1ERK4Name src/game/unknown/func_00805360.cpp
+FUN_00bdb150 src/game/unknown/leaf_00bdb150.cpp _ZN14Object00bdb15012FUN_00bdb150EP9JsContextP20JsShaderResourceViewS3_S3_PK14Record00bdb150PK13Block00bdb150
+FUN_006dd5f0 src/game/unknown/leaf_006dd5f0.cpp _ZN14Record006dd5f0aSERKS_
+FUN_00ede810 src/game/sndx/leaf_00ede810.cpp
