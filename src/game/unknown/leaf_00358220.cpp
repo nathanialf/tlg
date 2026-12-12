@@ -31,7 +31,7 @@ void FUN_01348360(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
 int FUN_00358220(lua_State *state) /* derived name */
 {
     Array01343a80<Object016b9108 *> objects(2);
-    if (FUN_00cb8240(Registry00cb8240::of(D_57cebe8), &objects)) {
+    if (FUN_00cb8240(D_57cebe8, &objects)) {
         Array01343a80<Name> names(0x40);
         ArgumentReader00c8c290 reader(state, 0, 2, 0);
         FUN_01348360(&reader, state, &names, reader.index, reader.unknown14, 0);

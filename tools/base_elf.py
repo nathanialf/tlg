@@ -1054,6 +1054,9 @@ class BaseElf:
                     i = s.index("_", i) + 1
                     continue
                 if c == "L":                           # L<type><value>E or L_Z<encoding>E
+                    if s[i - 1] in "ZN" and s[i + 1].isdigit():  # ZL<name>: internal linkage, no literal
+                        i += 1
+                        continue
                     if s.startswith("_Z", i + 1):
                         depth += 1
                         i += 3

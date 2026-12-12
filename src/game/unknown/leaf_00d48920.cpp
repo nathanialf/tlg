@@ -6,7 +6,7 @@
 
 /* derived name: the table of every Object016ba510 made (the record of its
  * type, leaf_00d48670.cpp's D_5948c38, seen as the table it is here) */
-extern Registry00cb8240 *D_5948c38;
+extern Type00503fb0 *D_5948c38;
 
 struct Owner00d2fff0; /* derived name; leaf_00d2fff0.cpp */
 

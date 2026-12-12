@@ -4,7 +4,7 @@
 /* derived names: the dispatcher's routes one after another, bucket by
  * bucket: next() moves on to the route's next, or to the first of the
  * buckets after it, before it hands the route out (the shape of
- * Registry00cb8240's, tlg_game_registry00cb8240.h) */
+ * Type00503fb0::Iterator's, tlg_game_type.h) */
 class RouteIterator00c627b0 /* derived name */
 {
   public:

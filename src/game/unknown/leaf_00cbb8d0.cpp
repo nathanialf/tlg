@@ -6,7 +6,7 @@
  * types by name: the entry is unlinked from its chain (the index's low nine
  * bits), destroyed in place (its type deleted, its name's reference
  * dropped), put on the free entries and the count of entries lowered.
- * Called with a table's id (Registry00cb8240's +0x20, the type's name) by
+ * Called with a type's id (its name's index, +0x20) by
  * the destructors of leaf_00e826f0.cpp and tlg_game_object012ada80.h. */
 void FUN_00cbb8d0(Object05945a38 *self, int id)
 {

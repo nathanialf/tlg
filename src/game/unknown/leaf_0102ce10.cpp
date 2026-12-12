@@ -32,7 +32,7 @@ class Object016c0e60 : public Base016b4560 /* derived name */
  * array's index and lock word); then the base's destructor, inlined. */
 Object016c0e60::~Object016c0e60()
 {
-    Registry00cb8240 *registry = D_5acff28.first;
+    Type00503fb0 *registry = D_5acff28.first;
     Array01343a80<Object016b9108 *> objects;
     unsigned count = FUN_00cb8240(registry, &objects);
     for (unsigned i = 0; i < count; ++i) {

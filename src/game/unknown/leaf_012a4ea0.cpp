@@ -40,8 +40,7 @@ void Object016c3158::slot5(Context016b4560 *context)
     Object016c3120 *object = static_cast<Object016c3120 *>(owner->object(name.index));
     if (!object) {
         Entry00f516f0 entry;
-        object = static_cast<Object016c3120 *>(
-            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ad88a8.first)));
+        object = static_cast<Object016c3120 *>(D_5945a38->object(Name(), D_5ad88a8.first));
         if (object) {
             entry.object = object;
             entry.name = name;
@@ -65,7 +64,7 @@ void Object016c3158::slot5(Context016b4560 *context)
  * array's index and lock word); then the base's destructor, inlined. */
 Object016c3158::~Object016c3158()
 {
-    Registry00cb8240 *registry = D_5ad88a8.first;
+    Type00503fb0 *registry = D_5ad88a8.first;
     Array01343a80<Object016b9108 *> objects;
     unsigned count = FUN_00cb8240(registry, &objects);
     for (unsigned i = 0; i < count; ++i) {

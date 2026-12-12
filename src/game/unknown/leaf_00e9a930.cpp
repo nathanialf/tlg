@@ -17,7 +17,7 @@ void FUN_00e9a930() /* derived name */
     Type00503fb0 *type = D_5945a38->type(Name("PhysicsMeshBuffer", false));
     if (type) {
         Array01343a80<Object016b9108 *> objects;
-        FUN_00cb8240(reinterpret_cast<Registry00cb8240 *>(type), &objects);
+        FUN_00cb8240(type, &objects);
         const unsigned count = objects.size();
         for (unsigned i = 0; i < count; ++i)
             FUN_00cf65a0(reinterpret_cast<Object016b9b20 *>(objects.at(i)));

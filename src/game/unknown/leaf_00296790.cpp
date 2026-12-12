@@ -26,7 +26,7 @@ struct ScriptArgument00a2efa0 {
 int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *arguments, int *result);
 
 /* the table of Object016a7a50's type (leaf_00296e40.cpp) */
-extern Registry00cb8240 *D_57cada0; /* derived name */
+extern Type00503fb0 *D_57cada0; /* derived name */
 
 /* derived name: which of the two arrays at +0x870 and +0x888 of the game's
  * object holds the object: 0 for the first, 1 for the second, 0 for

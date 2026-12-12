@@ -7,6 +7,7 @@
  * an object's type pointer is compared along the chain with the address a
  * global holds (FUN_00503fb0, FUN_00644eb0, FUN_013937c0) */
 #include "tlg_game_name.h"
+#include "tlg_game_recursivelock.h"
 
 class Object016b9108; /* derived name */
 
@@ -33,9 +34,64 @@ class TypeListener00cbc5a0 /* derived name */
     virtual void copied(Object016b9108 *source, Object016b9108 *made); /* derived name */
 };
 
+/* the record FUN_00cbb0e0 makes of each registered type (`mov edi, 0xa8`
+ * and operator new at 0xcbb1a5; the record returned at 0xcbb876, stored in
+ * the type's global, e.g. 0x5ace6b8 at 0xf36a50) and the table of the
+ * objects made of it: FUN_00cbb990 enters each new object in the table of
+ * its type and of each parent (`mov r12, [r12]` at 0xcbbf5c), the entry's
+ * key its name's index, the object at +0x8 (0xcbbf06), the count at +0x88
+ * raised (0xcbbf2d) */
 struct Type00503fb0 { /* derived name */
-    /* FUN_00cb7840: reads the objects' table at +0x60 (Registry00cb8240's
-     * view of the type) */
+
+    /* the key is the name's index, with a reference to the name beside it
+     * (FUN_00cbc0d0 lets it go when the entry is taken out) */
+    struct Entry {
+        unsigned key;           /* +0x0 */
+        Name name;              /* +0x4 */
+        Object016b9108 *object; /* +0x8 */
+        Entry *next;            /* +0x10 */
+    };
+
+    /* walks every entry, bucket by bucket; the walk has moved on before
+     * the entry it gave is used (0xcb8333) */
+    class Iterator
+    {
+      public:
+        Iterator(const Type00503fb0 *owner) : type(owner), entry(0), bucket(0)
+        {
+            nextBucket();
+        }
+
+        bool done() const
+        {
+            return entry == 0;
+        }
+
+        Object016b9108 *next()
+        {
+            Entry *current = entry;
+            entry = current->next;
+            if (!entry)
+                nextBucket();
+            return current->object;
+        }
+
+      private:
+        void nextBucket()
+        {
+            while (bucket < type->bucketCount) {
+                entry = type->buckets[bucket++];
+                if (entry)
+                    break;
+            }
+        }
+
+        const Type00503fb0 *type;
+        Entry *entry;
+        unsigned bucket;
+    };
+
+    /* FUN_00cb7840: reads the objects' table at +0x60 */
     ~Type00503fb0();
 
     Type00503fb0 *parent; /* +0x0 */
@@ -47,7 +103,9 @@ struct Type00503fb0 { /* derived name */
      * [rbx+0x18]; mov rdi, rbx; jmp [rax+0x10]`) */
     void (*destroy)(Object016b9108 *object);
     TypeListener00cbc5a0 *listener; /* +0x18 */
-    Name name; /* +0x20: the type's name (FUN_00e73a30 hands its string to a script) */
+    /* +0x20: the type's name (FUN_00e73a30 hands its string to a script;
+     * its index is the id FUN_00cbb8d0 takes, 0x12adb7e) */
+    Name name;
     unsigned char unknown24[4];
     int size; /* +0x28: printed as the type's size by the registry's listing (FUN_001b0570) */
     /* +0x2c: bit 1 set for a type whose objects are not copied (FUN_008a9440
@@ -59,8 +117,17 @@ struct Type00503fb0 { /* derived name */
      * no table for a count of 0), a parent's looked up after */
     struct PropertyNode00cb7e20 **properties;
     unsigned propertyChains; /* +0x40 */
-    unsigned char unknown44[0x44];
+    unsigned char unknown44[0x1c];
+    /* +0x60: the objects' table, chains by the name's index modulo the
+     * count of chains at +0x68 (FUN_00cbb0e0 sets the count at 0xcbb324) */
+    Entry **buckets;
+    unsigned bucketCount; /* +0x68 */
+    unsigned char unknown6c[0xc];
+    Entry *freeEntries; /* +0x78: the entries taken out, chained by their next */
+    unsigned char unknown80[0x8];
     int count; /* +0x88: the objects made of the type (the script's "Count", FUN_00e76460) */
+    unsigned char unknown8c[0x4];
+    RecursiveLock05945a38 lock; /* +0x90: held over the objects' table */
 };
 
 /* the type itself or one it derives from: the type is compared first, then

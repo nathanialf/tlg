@@ -36,7 +36,7 @@ class Object016bfbe0 : public Base016b4560 /* derived name */
  * the members and the base's destructor, inlined. */
 Object016bfbe0::~Object016bfbe0()
 {
-    Registry00cb8240 *registry = D_5acec18.first;
+    Type00503fb0 *registry = D_5acec18.first;
     Array01343a80<Object016b9108 *> objects;
     unsigned count = FUN_00cb8240(registry, &objects);
     for (unsigned i = 0; i < count; ++i) {

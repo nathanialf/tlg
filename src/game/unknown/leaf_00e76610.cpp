@@ -26,7 +26,7 @@ int FUN_00e76610(lua_State *state) /* derived name */
         Name name = nameArgument(state, 1);
         if (Type00503fb0 *type = D_5945a38->type(name)) {
             Array01343a80<Object016b9108 *> objects;
-            FUN_00cb8240(reinterpret_cast<Registry00cb8240 *>(type), &objects);
+            FUN_00cb8240(type, &objects);
             const unsigned size = objects.size();
             FUN_00d91880(state, size, size);
             for (unsigned i = 0; i < size; ++i) {

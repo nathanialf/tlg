@@ -107,7 +107,7 @@ class Object016b9108 : public Counted00c14bc0 /* derived name */
     /* +0x18: the object's type (FUN_00858390), whose function at +0x10
      * frees this object (FUN_00cb66f0: `mov rax, [rbx+0x18]; mov rdi, rbx;
      * jmp [rax+0x10]`) */
-    const Type00503fb0 *type;
+    Type00503fb0 *type;
 
     /* +0x20: zero in the constructor; bit 1 set when a child is taken out
      * of a node (FUN_00c57120); the bits the classes derived from it set and

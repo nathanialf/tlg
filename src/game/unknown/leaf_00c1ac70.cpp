@@ -26,7 +26,7 @@ void FUN_00c1be50(Member00c1be50 *member); /* derived name */
 // the object's type before the first compare (`mov rdx, rax; cmp rax, rcx; je` at 0xc1ad02) and
 // keeps the object in rsi, the build copies it after the branch (`cmp; je; mov rsi, rcx`) and
 // keeps the object in rax; every instruction is otherwise the base's
-void FUN_00c1ac70(Registry00cb8240 *self) /* derived name */
+void FUN_00c1ac70(Type00503fb0 *self) /* derived name */
 {
     Array01343a80<Object016b9108 *> objects;
     unsigned count = FUN_00cb8240(self, &objects);

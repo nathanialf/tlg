@@ -234,8 +234,7 @@ void Object016c1558::slot5(Context016b4560 *context)
     Object016c1520 *object = static_cast<Object016c1520 *>(owner->object(name.index));
     if (!object) {
         Entry00f516f0 entry;
-        object = static_cast<Object016c1520 *>(
-            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ad1ef8.first)));
+        object = static_cast<Object016c1520 *>(D_5945a38->object(Name(), D_5ad1ef8.first));
         if (object) {
             entry.object = object;
             entry.name = name;

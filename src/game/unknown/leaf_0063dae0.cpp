@@ -83,7 +83,7 @@ void FUN_0063d780(Self0063dae0 *self, Attachments0063dae0 *attachments) /* deriv
 {
     self->attachments2188.set(attachments);
     Array01343a80<Object016b9108 *> models;
-    FUN_00cb8240(Registry00cb8240::of(D_5948ec8), &models);
+    FUN_00cb8240(D_5948ec8, &models);
     for (unsigned i = 0; i < attachments->items.size(); ++i) {
         Attachment0063dae0 *item = attachments->items.at(i);
         for (unsigned j = 0; j < models.size(); ++j) {

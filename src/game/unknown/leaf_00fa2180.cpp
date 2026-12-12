@@ -47,8 +47,7 @@ void Object016bfed8::slot5(Context016b4560 *context)
     Object016bfea0 *object = static_cast<Object016bfea0 *>(owner->object(name.index));
     if (!object) {
         Entry00f516f0 entry;
-        object = static_cast<Object016bfea0 *>(
-            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5acef48.first)));
+        object = static_cast<Object016bfea0 *>(D_5945a38->object(Name(), D_5acef48.first));
         if (object) {
             entry.object = object;
             entry.name = name;
@@ -72,7 +71,7 @@ void Object016bfed8::slot5(Context016b4560 *context)
  * the members and the base's destructor, inlined. */
 Object016bfed8::~Object016bfed8()
 {
-    Registry00cb8240 *registry = D_5acef48.first;
+    Type00503fb0 *registry = D_5acef48.first;
     Array01343a80<Object016b9108 *> objects;
     unsigned count = FUN_00cb8240(registry, &objects);
     for (unsigned i = 0; i < count; ++i) {

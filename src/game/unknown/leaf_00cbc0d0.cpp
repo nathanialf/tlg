@@ -17,13 +17,12 @@ void FUN_00cbc0d0(Object05945a38 *self, Object016b9108 *object) /* derived name 
 {
     const Name name(object->name);
     D_17ac870[name.index].record18 = 0;
-    for (Registry00cb8240 *table = Registry00cb8240::of(object->type); table;
-         table = table->parent) {
+    for (Type00503fb0 *table = object->type; table; table = table->parent) {
         table->lock.lock();
         if (table->bucketCount) {
-            Registry00cb8240::Entry **bucket = &table->buckets[name.index % table->bucketCount];
-            Registry00cb8240::Entry *previous = 0;
-            for (Registry00cb8240::Entry *entry = *bucket; entry; entry = entry->next) {
+            Type00503fb0::Entry **bucket = &table->buckets[name.index % table->bucketCount];
+            Type00503fb0::Entry *previous = 0;
+            for (Type00503fb0::Entry *entry = *bucket; entry; entry = entry->next) {
                 if (entry->key == name.index) {
                     if (previous)
                         previous->next = entry->next;

@@ -5,7 +5,7 @@
 
 /* derived name: the table of every Object016ceb40 made (the record of its
  * type, leaf_00b005b0.cpp's D_5831268, seen as the table it is here) */
-extern Registry00cb8240 *D_5831268;
+extern Type00503fb0 *D_5831268;
 
 /* derived name: appends to `found` every Object016ceb40 whose name is the
  * one given, from a list of all of them made first (FUN_00cb8240); the

@@ -23,10 +23,12 @@ struct Object012ada80 : Object016b9108 { /* derived name */
     Array05943280<Ref00503fb0<Value00f2b550>> array78; /* +0x78 */
 };
 
-/* two tables kept side by side (0x5ad8f08 and 0x5ad8f10) */
-struct Tables00c1ac70 {       /* derived name */
-    Registry00cb8240 *first;  /* +0x0 */
-    Registry00cb8240 *second; /* +0x8 */
+/* two types registered side by side (0x5ad8f08 and 0x5ad8f10): a node's
+ * instance type first, the node's type second (FUN_00cbb0e0's records stored
+ * for 0x5ace6b8 at 0xf36a50 and for 0x5ace6c0 at 0xf33990) */
+struct Tables00c1ac70 {   /* derived name */
+    Type00503fb0 *first;  /* +0x0 */
+    Type00503fb0 *second; /* +0x8 */
 };
 
 /* both tables emptied, the second first, then their ids given back
@@ -35,8 +37,8 @@ inline void empty(const Tables00c1ac70 &tables) /* derived name */
 {
     FUN_00c1ac70(tables.second);
     FUN_00c1ac70(tables.first);
-    FUN_00cbb8d0(D_5945a38, tables.second->id);
-    FUN_00cbb8d0(D_5945a38, tables.first->id);
+    FUN_00cbb8d0(D_5945a38, tables.second->name.index);
+    FUN_00cbb8d0(D_5945a38, tables.first->name.index);
 }
 
 #endif

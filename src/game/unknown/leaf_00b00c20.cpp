@@ -19,7 +19,7 @@ class Object00b00c20 : public Object016b9108 /* derived name */
     Record00b00c20 *record; /* +0x28 */
 };
 
-extern Registry00cb8240 *D_5831278; /* derived name: the table */
+extern Type00503fb0 *D_5831278; /* derived name: the table */
 
 // NONMATCHING: in a mini with leaf_00ebf3f0, leaf_0139e0d0 and leaf_00cb8240 (the link's inlining and nocapture) 121/132 at the base's 467 bytes: only the register of `found` across the loop (the base reloads it into rsi, this build into rdi, so the growth reads +0x10 before the block)
 void FUN_00b00c20(unsigned id, Array05943280<Object00b00c20 *> *found) /* derived name */

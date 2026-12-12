@@ -9,6 +9,9 @@
 // the lookup's result kept as "not found" in the base (`mov r13b, 1` hoisted before the third
 // table's loop, cleared after the call; here "found", set after the call) and `missing`'s null
 // test (base `je` to the shared bad call, here `jne`); FUN_00f320c0's inlined copy has the
-// same residual
+// same residual. The flag's sense is not the source's (round 1820C): apply returning 0 / -1 with
+// `!= 0`, and apply defined in the class, both give these bytes; stage 1 keeps the call and its
+// `xor i1 %call, true` (not inlined there), the link inlines it and its InstCombine leaves the
+// phi in the found sense, where the base's phi is in the missing sense
 template void Selector013d3ca0<float>::select(int key, std::function<void(float)> found,
                                               std::function<void()> missing);

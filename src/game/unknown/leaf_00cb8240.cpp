@@ -11,11 +11,11 @@
 // its head (`test r12, r12; je` at 0xcb8327, which both exits of the first bucket scan and every
 // path of the body reach), the build rotates it and threads the first scan past it; the array's
 // address is kept in rdi and at [rbp-0x30] in the base, on the stack only in the build
-int FUN_00cb8240(Registry00cb8240 *self, Array05943280<Object016b9108 *> *objects)
+int FUN_00cb8240(Type00503fb0 *self, Array05943280<Object016b9108 *> *objects)
 {
     ScopedLock05945a38 lock(&self->lock);
     objects->reserve(objects->size() + self->count);
-    Registry00cb8240::Iterator iterator(self);
+    Type00503fb0::Iterator iterator(self);
     while (!iterator.done()) {
         Object016b9108 *object = iterator.next();
         const Object016b9108 *record =
@@ -37,12 +37,12 @@ int FUN_00cb8240(Registry00cb8240 *self, Array05943280<Object016b9108 *> *object
 // walk's test at its head and the bucket index 64 bits wide (`mov r15d, r15d`, `inc r15`), the build rotates the
 // loop (the append with a null reference laid out after it) and counts in 32 bits; the table's lock address kept
 // in r14 where the base spills it to [rbp-0x48]
-int FUN_00cb7f50(Registry00cb8240 *self, Object0134f620 *objects)
+int FUN_00cb7f50(Type00503fb0 *self, Object0134f620 *objects)
 {
     D_5945a38->lock201028.lock();
     ScopedLock05945a38 lock(&self->lock);
     objects->reserve(objects->size() + self->count);
-    Registry00cb8240::Iterator iterator(self);
+    Type00503fb0::Iterator iterator(self);
     while (!iterator.done()) {
         Object016b9108 *object = iterator.next();
         const Object016b9108 *record =

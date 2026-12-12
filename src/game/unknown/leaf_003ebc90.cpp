@@ -44,7 +44,7 @@ void FUN_003ebc90(Object003ebc90 *object) /* derived name */
             FUN_009090d0(owner);
     }
     Array01343a80<Object016b9108 *> objects;
-    const int count = FUN_00cb8240(reinterpret_cast<Registry00cb8240 *>(D_57d2430), &objects);
+    const int count = FUN_00cb8240(D_57d2430, &objects);
     for (int i = count - 1; i >= 0; --i) {
         Object016b9108 *found = objects.at(i);
         if (found && found->isKindOf(D_57d2430))
