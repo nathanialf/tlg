@@ -103,6 +103,20 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
  * (FUN_007fa080 reads it) */
 struct Target016ae1c0; /* derived name */
 
+/* derived names: the second base of the class below, at +0x238, with no
+ * vptr: its 16 bytes are zero before the class's vptr is stored and apart
+ * from the members' zeros after it (0x7f8f2d `vmovups [rbx+0x238], xmm0`,
+ * 0x7f8f35 `mov [rbx], rax`, 0x7f8f38 `vmovups [rbx+0x248], xmm0`: written
+ * as members the 32 bytes are one store after the vptr). Not traced: two
+ * 8-byte fields here. */
+struct Base016ae1c0_238 { /* derived name */
+
+    Base016ae1c0_238() : unknown0(0), unknown8(0) {}
+
+    void *unknown0;
+    void *unknown8;
+};
+
 /* derived names: the class whose vtable is at 0x16ae1c0
  * (config/vtables.derived.base.txt, stored by FUN_007f8f10 FUN_007f9370), 0x440 bytes
  * (`mov edi, 0x440` before operator new in its creator FUN_007f4f70),
@@ -112,11 +126,16 @@ struct Target016ae1c0; /* derived name */
  * so that unit emits the vtable) tears them down: arrays of counted
  * references, arrays of names, arrays of values with no destructor (their elements not
  * traced), names and a counted reference. */
-class Object016ae1c0 : public Object016b85e0 /* derived name */
+class Object016ae1c0 : public Object016b85e0, public Base016ae1c0_238 /* derived name */
 {
   public:
     Object016ae1c0(const Name &name); /* 0x7f8f10, its row named after it (D15) */
     virtual ~Object016ae1c0();
+    /* FUN_00805330: the object handed to FUN_007f1100 with the member at
+     * +0x70 of the object at 0x57c9390 when that is set and the int at
+     * +0xf38 of the object at 0x5938c40 is not 1 (leaf_00805330.cpp); the
+     * constructor ends with it, in line (0x7f9331) */
+    virtual void slot8();
 
     /* puts the object back in its first state: the arrays of references
      * and of names emptied, the entries' references dropped, the pointers
@@ -160,24 +179,27 @@ class Object016ae1c0 : public Object016b85e0 /* derived name */
      * 0x16ae178 too (FUN_00804df0, FUN_00805320), which are handed the
      * object */
   public:
-    u8 unknown238[0x10];
     Array01343a80<Ref00503fb0<Object016b9108>> references248; /* +0x248 */
     Table016ae1c0 *table260;                                  /* +0x260 */
     Name name268;                                             /* +0x268 */
     Name name26c;                                             /* +0x26c */
     Name name270;                                             /* +0x270 */
     int unknown274;                                           /* +0x274: 1 or 4 from FUN_008028b0 */
-    u8 unknown278[0x8];
+    void *unknown278; /* +0x278: null from the constructor; not traced */
     /* +0x280 and +0x298: references to the root class whose objects are
      * Entry016ae1c0 and Slot016ae1c0 (the arrays' destructor is the one
      * over the root's references, 0x134f620, called for both) */
     Array01343a80<Ref00503fb0<Object016b9108>> entries280; /* +0x280 */
     Array01343a80<Ref00503fb0<Object016b9108>> slots298;   /* +0x298 */
     Array01343a80<Ref00503fb0<Step00802be0>> steps2b0;     /* +0x2b0 */
-    u8 unknown2c8[0x38];
-    Array01343a80<Name> names300; /* +0x300 */
-    Name name318;                 /* +0x318 */
-    u8 unknown31c[0x4];
+    /* +0x2d0: three vectors aligned to 16 (nothing stored at +0x2c8): two
+     * zero and the unit's VECTOR_W from the constructor; not traced */
+    Float4A unknown2d0;
+    Float4A unknown2e0;
+    Float4A unknown2f0;
+    Array01343a80<Name> names300;                             /* +0x300 */
+    Name name318;                                             /* +0x318 */
+    int unknown31c;                                           /* +0x31c: 7 from the constructor */
     Step00802be0 *step320;                                    /* +0x320: the current step */
     Target016ae1c0 *unknown328;                               /* +0x328 */
     Array01343a80<Ref00503fb0<Object016b9108>> references330; /* +0x330 */
@@ -186,25 +208,28 @@ class Object016ae1c0 : public Object016b85e0 /* derived name */
     Array01343a80<Name> names378;                             /* +0x378 */
     Array01343a80<Name> names390;                             /* +0x390 */
     Array01343a80<Name> names3a8;                             /* +0x3a8 */
-    u8 unknown3c0[0x4];
+    int unknown3c0;                                           /* +0x3c0: 0 from the constructor */
     /* +0x3c4: the flags set this pass (bits 0 to 3, FUN_007fa080), +0x3c8
      * the last pass's (FUN_007fa080 copies one into the other) */
     u32 flags3c4;
     u32 flags3c8;
-    Name name3cc; /* +0x3cc */
-    u8 unknown3d0[0x8];
+    Name name3cc;                 /* +0x3cc */
+    int unknown3d0;               /* +0x3d0: 0 from the constructor (nothing stored at +0x3d4) */
     Array01343a80<Name> names3d8; /* +0x3d8 */
     Array01343a80<Name> names3f0; /* +0x3f0 */
     int unknown408;               /* +0x408: 1 after FUN_007ff680 */
     /* +0x40c: 1 when FUN_00804df0 empties a slot's or a cue's links, 0
      * from FUN_00805320 */
     int unknown40c;
-    u8 unknown410[0x4];
-    int unknown414; /* +0x414: 1 from FUN_00804df0 */
-    Name name418;   /* +0x418 */
-    u8 unknown41c[0xc];
+    int unknown410;                      /* +0x410: 0 from the constructor */
+    int unknown414;                      /* +0x414: 1 from FUN_00804df0 */
+    Name name418;                        /* +0x418 */
+    int unknown41c;                      /* +0x41c: 0 from the constructor */
+    int unknown420;                      /* +0x420: the same (nothing stored at +0x424) */
     Ref00503fb0<Object016b9108> held428; /* +0x428 */
-    u8 unknown430[0x10];
+    float unknown430;                    /* +0x430: -1 from the constructor */
+    int unknown434;                      /* +0x434: 0 from the constructor */
+    int unknown438;                      /* +0x438: the same */
 };
 
 #endif

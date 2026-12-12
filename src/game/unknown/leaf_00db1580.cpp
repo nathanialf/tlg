@@ -10,7 +10,6 @@ void FUN_00db0cc0(Object016bb0c0 *self, u32 from, int n); /* derived name: Lua's
  * register as its A, a value in another register (13, and the kind 16)
  * moved by opcode 7; any other kind is left as it is. The expression is
  * then a value in that register. */
-// NONMATCHING: module-only (numberConstant is the link's inline: a mini with leaf_00daf320.cpp), 2 compiles: 377/393 bytes there, every block the base's; residual the operand order in two blocks: the true/false block reads the register's byte before the `sete` (base after), and the constant's block is merged with the number's from the shift on (base: its own `mov ebx, info; movzx eax, r14b; shl ebx, 8`, merged from the `or`).
 void FUN_00db1580(Object016bb0c0 *self, Expression016bb0c0 *e, int reg) /* derived name */
 {
     FUN_00da7fc0(self, e);
@@ -20,7 +19,7 @@ void FUN_00db1580(Object016bb0c0 *self, Expression016bb0c0 *e, int reg) /* deriv
         break;
     case 2:
     case 3:
-        code(self, SCRIPT_ABC(13, reg, e->kind == 2, 0));
+        codeABC(self, 13, reg, e->kind == 2, 0);
         break;
     case 4:
         codeABx(self, 25, reg, e->info);

@@ -15,7 +15,11 @@ void FUN_00c8af90(lua_State *state, const Property00e78f90 *property);
 // NONMATCHING: 175/185, 804 bytes as the base (round 606D). Left: the name and the HashedString in each other's
 // slots (base: the name at rbp-0x70 above the string at rbp-0x80; the build the reverse), and at the handle's
 // end the empty name's `lock inc` placed before the `lea` and `mov edx, -1` the base puts above it (the other
-// tree's class, as FUN_00e79280)
+// tree's class, as FUN_00e79280). Round 1774D (no compile): the base's slot order (the name
+// above the string) is the order of a name declared first with the string a temporary of its
+// initialiser; nameArgument() (tlg_game_name.h) does not give it (an inlined callee's local is
+// placed before the caller's); the form that would is FUN_00e81bd0 as the string's constructor
+// from (state, argument), a change of its one declaration and its 28 call sites in 24 units: not made here.
 int FUN_00e793a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)

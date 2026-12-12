@@ -4,6 +4,9 @@
 /* derived names: the names of the script VM's types from type -2 */
 extern const char *const D_16bc020[];
 
+/* the pop kept as a function of its own (leaf_013bde50.cpp) */
+extern template void ChunkStack<Slot016bb0c0, 4>::pop();
+
 /* derived names: checks a value assigned to a typed local against the
  * local's declared type (the message is a fact): the type popped from the
  * second stack of the pending record on top when the record is active; a
@@ -11,8 +14,6 @@ extern const char *const D_16bc020[];
  * the structure's id for a structure, else 0x52 with the type, A the
  * value's register), a value of another type (or of another structure) is
  * an error */
-// NONMATCHING: the value's type tests: this build folds `== -1` and `== 0` into a switch whose lowering
-// tests 0 first (and swaps r12/r13); the base tests -1 first on the sign-extended type, then 0
 void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name */
 {
     Pending016bb0c0 *pending = self->functions.top->pending.top;
@@ -24,22 +25,23 @@ void FUN_00da9860(Object016bb0c0 *self, Expression016bb0c0 *e) /* derived name *
     if (type == -1 || type == 0)
         return;
     HksStructurePrototype *structure = slot->structure;
-    if (e->type == -1) {
+    if (e->type != -1) {
+        if (e->type == 0)
+            return;
+        if (e->type == type && (type != 12 || e->structure == structure))
+            return;
+        char message[0x400];
+        FUN_00d95b60(message, sizeof(message),
+                     "Attempting to set local variable of type '%s%s' to type '%s%s'",
+                     type == 12 ? "struct " : D_16bc020[type + 2],
+                     type == 12 ? structure->name->data : "",
+                     e->type == 12 ? "struct " : D_16bc020[e->type + 2],
+                     e->type == 12 ? e->structure->name->data : "");
+        self->lexer->error(message);
+    } else {
         if (type == 12)
             codeABx(self, 0x53, e->info, structure->id);
         else
             codeABx(self, 0x52, e->info, type);
-        return;
     }
-    if (e->type == 0)
-        return;
-    if (e->type == type && (type != 12 || e->structure == structure))
-        return;
-    char message[0x400];
-    FUN_00d95b60(
-        message, sizeof(message), "Attempting to set local variable of type '%s%s' to type '%s%s'",
-        type == 12 ? "struct " : D_16bc020[type + 2], type == 12 ? structure->name->data : "",
-        e->type == 12 ? "struct " : D_16bc020[e->type + 2],
-        e->type == 12 ? e->structure->name->data : "");
-    self->lexer->error(message);
 }

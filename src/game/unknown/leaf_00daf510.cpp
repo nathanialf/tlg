@@ -8,10 +8,6 @@
  * active and their registers reserved; then each variable with a declared
  * type checked when the code runs (opcode 0x53 with the structure's id for
  * a structure, else 0x52 with the type), the last variable first */
-// NONMATCHING: 1002 bytes for 1017 (2 compiles), all but the typed checks' two arms: the base holds the type in
-// ebx and builds (type << 8) | reg over it with the reporter loaded first in each arm, so only the last two
-// instructions are tail-merged; this build builds reg | (type << 8) and merges the arms from the reporter's load
-// on (leaf_00dac170.cpp's residual, the same class). Next: what orders the type before the register in the or
 void FUN_00daf510(Object016bb0c0 *self) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.top;

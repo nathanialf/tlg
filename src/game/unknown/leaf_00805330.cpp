@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016ae1c0.h"
 
 /* derived names: when the pointer at +0x70 of the object the pointer at
  * 0x57c9390 holds is not null and the int at +0xf38 of the object the pointer
@@ -8,7 +8,6 @@
  * 0x16ae210), stored by FUN_007f8f10 and FUN_007f9370. The types and the
  * callee's return type are not traced. */
 struct Member057c9390_70; /* derived name */
-struct Object00805330;    /* derived name */
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x70];
@@ -23,12 +22,12 @@ struct Object05938c40 { /* derived name */
 extern Object057c9390 *D_57c9390;
 extern Object05938c40 *D_5938c40;
 
-void FUN_007f1100(Member057c9390_70 *member, Object00805330 *object); /* derived name */
+void FUN_007f1100(Member057c9390_70 *member, Object016ae1c0 *object); /* derived name */
 
-void FUN_00805330(Object00805330 *self) /* derived name */
+void Object016ae1c0::slot8()
 {
     Member057c9390_70 *member = D_57c9390->unknown70;
     if (!member || D_5938c40->unknownf38 == 1)
         return;
-    FUN_007f1100(member, self);
+    FUN_007f1100(member, this);
 }

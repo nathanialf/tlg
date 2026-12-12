@@ -54,7 +54,6 @@ int FUN_00e6d420(lua_State *state); /* derived name */
 int FUN_00e6c610(lua_State *state); /* derived name */
 int FUN_00e6d530(lua_State *state); /* derived name */
 int FUN_00e6d890(lua_State *state); /* derived name */
-int FUN_00e6dc50(lua_State *state); /* derived name */
 int FUN_00e76f80(lua_State *state); /* derived name */
 int FUN_00e771a0(lua_State *state); /* derived name */
 int FUN_00e774f0(lua_State *state); /* derived name */
@@ -62,13 +61,10 @@ int FUN_00e774f0(lua_State *state); /* derived name */
 /* defined in their units under the names the VM is given for them; they have
  * no row yet, so they are declared here by address (as leaf_00e796f0.cpp
  * declares the functions it registers that have no row) */
-/* FUN_00e75d30 and FUN_00e75e40, by the names their units define them under
- * (leaf_00e75d30.cpp, leaf_00e75e40.cpp) */
-namespace LuaBindings
-{
-int IsConnectedToWorld(lua_State *state);
-int UpdateTransform(lua_State *state);
-} // namespace LuaBindings
+int FUN_00e75d30(lua_State *state); /* derived name: "LuaBindings::IsConnectedToWorld" to the VM */
+int FUN_00e75e40(lua_State *state); /* derived name: "LuaBindings::UpdateTransform" to the VM */
+int FUN_00e6dc50(
+    lua_State *state); /* derived name: "LuaBindings::EntityGetChildrenName" to the VM */
 
 namespace LuaBindings
 {
@@ -83,10 +79,9 @@ extern const char
 
 /* FUN_00e6e060: the entity script functions registered (the state's null test made
  * once, before the first). derived name */
-// NONMATCHING: module only: equal (772 instructions, 3314 bytes) in a mini with the units of
-// the registered functions that have one (21 units, round 1770D: FUN_00e6bc60 has its draft
-// now), but FUN_00e6dc50 ("LuaBindings::EntityGetChildrenName", 1033 bytes, a raw field of the
-// metatable) has no unit and stays undefined in the mini's object (llvm-nm): the row waits on it.
+/* equal in a mini with the units of all the registered functions (22 units, round 1772D:
+ * FUN_00e6dc50 has its draft now, leaf_00e6dc50.cpp); single-unit it is not, by construction (the
+ * addresses of functions other units define), as the row FUN_00e72800 */
 void FUN_00e6e060(lua_State *s) /* derived name */
 {
     lua_register(s, "Connect", FUN_00e6b3a0);
@@ -127,11 +122,10 @@ void FUN_00e6e060(lua_State *s) /* derived name */
     hksi_hks_pushnamedcclosure(s, FUN_00e6b630, "LuaBindings::Disconnect");
     hksi_lua_rawset(s, -3);
     pushString(s, "IsConnectedToWorld");
-    hksi_hks_pushnamedcclosure(s, LuaBindings::IsConnectedToWorld,
-                               "LuaBindings::IsConnectedToWorld");
+    hksi_hks_pushnamedcclosure(s, FUN_00e75d30, "LuaBindings::IsConnectedToWorld");
     hksi_lua_rawset(s, -3);
     pushString(s, "UpdateTransform");
-    hksi_hks_pushnamedcclosure(s, LuaBindings::UpdateTransform, "LuaBindings::UpdateTransform");
+    hksi_hks_pushnamedcclosure(s, FUN_00e75e40, "LuaBindings::UpdateTransform");
     hksi_lua_rawset(s, -3);
     pushString(s, "__gc");
     hksi_hks_pushnamedcclosure(s, FUN_00e76f80, "LuaBindings::ObjectGC");

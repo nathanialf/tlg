@@ -6,9 +6,11 @@
  * with the structure's id for a structure (type 12), else opcode 0x52 with
  * the type, A the parameter's register; then, with the flag at +0x34 set,
  * the instruction 0x12020000 */
-// NONMATCHING: the loop's registers: the base keeps the slot in r13, the chunk in r12, the register in
-// r14 and builds each instruction over the type's register (rbx), the step's slot apart (rax) with a block
-// of its own for the end of the chunks; this build allocates them otherwise and tail-merges the two codes
+// NONMATCHING: 330 bytes for 340 single-unit; the two checks' arms are the base's (round 1774S: SCRIPT_ABX's
+// operand order). Left: the walk's step at the end of a chunk: the base loads the next chunk into r12 itself and
+// has a block of its own for no next chunk (0xdac1be: slot, chunk and the compared value zeroed, then the
+// count's step), with the slot in r13 and the register in r14d; this build loads the next chunk into rax and
+// zeroes slot and chunk before testing it (slot r14, chunk r13, register r12d)
 void FUN_00dac170(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;

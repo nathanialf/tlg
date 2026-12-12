@@ -625,7 +625,7 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...);
 #define SCRIPT_ABC(op, a, b, c)                                                                    \
     (((u32)(op) << 25) | ((u32)(a) & 0xff) | (((u32)(b) << 17) & 0x3fe0000) |                      \
      (((u32)(c) << 8) & 0x1ff00))
-#define SCRIPT_ABX(op, a, bx) (((u32)(op) << 25) | ((u32)(bx) << 8) | ((u32)(a) & 0xff))
+#define SCRIPT_ABX(op, a, bx) (((u32)(op) << 25) | ((u32)(a) & 0xff) | ((u32)(bx) << 8))
 #define SCRIPT_SET_C(i, c) ((i) = ((i) & 0xffff00ff) | ((u32)(c) << 8))
 
 /* derived name: the instruction an expression's info points at */
@@ -728,6 +728,12 @@ static inline void patchToHere(Object016bb0c0 *self, int list)
 static inline int codeABx(Object016bb0c0 *self, int op, int a, int bx)
 {
     return code(self, SCRIPT_ABX(op, a, bx));
+}
+
+/* derived name: codes an instruction of three arguments (Lua's luaK_codeABC) */
+static inline int codeABC(Object016bb0c0 *self, int op, int a, int b, int c)
+{
+    return code(self, SCRIPT_ABC(op, a, b, c));
 }
 
 /* derived names: the index of a number constant and of a string constant

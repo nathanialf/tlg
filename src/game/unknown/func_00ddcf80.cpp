@@ -8,6 +8,11 @@
  * be a function */
 // NONMATCHING: 183/185, one compare: the first hksi_lua_remove's frame test is `cmp edx, 1; jle` in
 // the base (the second's `cmp eax, 2; jl`, as both are here; the IR's compare is `slt 2` for both).
+// Round 1774D (no compile): the site shows in a mini with leaf_00db6b20.cpp, leaf_00dbe320.cpp and
+// leaf_00dd38c0.cpp as well (`cmp edx, 2; jl` at +0x1dd; the mini's other differences are the
+// assertion blocks' places); `cmp x, 1; jle` is what `icmp sgt x, 1` with the branch inverted
+// selects to (the test's own form, `2 <= count`, before something turns it to `slt 2`): what
+// keeps the first site's compare in that form in the base and not the second's is not found.
 int FUN_00ddcf80(lua_State *s)
 {
     const char *name = hksi_luaL_checklstring(s, 1, 0);
