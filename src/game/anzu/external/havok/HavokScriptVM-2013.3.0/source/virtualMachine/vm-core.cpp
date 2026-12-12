@@ -176,8 +176,14 @@ extern const char D_15b97a9[22]; /* "Parameters not passed" */
 extern const char D_15bc7ae[28]; /* "attempt to index a %s value" */
 extern const char D_15bc7ca[17]; /* "loop in settable" */
 
-/* derived name: the names of the types, from none (-1) (leaf_00dd38c0.cpp) */
+/* derived name: the names of the types, from none (-1) (leaf_00dd38c0.cpp);
+ * generated from the base by tools/gen_data_inc.py, docs/DECISIONS.md D18.
+ * Defined here: the unit of FUN_0047dea0 (config/homes.base.txt), the
+ * lowest function that reads it */
 extern const char *const D_16bbfa0[14];
+const char *const D_16bbfa0[14] = {
+#include "gen/D_16bbfa0.inc"
+};
 
 /* derived names: a structure's (FUN_013bf230) and a table's (FUN_00dbca50,
  * leaf_00dbca50.cpp) raw store of a value under a string key */

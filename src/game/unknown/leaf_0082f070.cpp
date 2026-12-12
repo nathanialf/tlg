@@ -33,6 +33,5 @@ void FUN_0082de00(Node0082f070 *node)
         FUN_0082de00(*child);
     FUN_0082de80(node);
     if (!(node->owner->flags & 1))
-        FUN_00c55dd0(reinterpret_cast<Object016b85e0 *>(node->owner),
-                     reinterpret_cast<Object016b85e0 *>(D_5938c40->world), 0);
+        FUN_00c55dd0(reinterpret_cast<Object016b85e0 *>(node->owner), D_5938c40->world, 0);
 }

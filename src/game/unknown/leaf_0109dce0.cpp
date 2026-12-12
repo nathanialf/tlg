@@ -25,7 +25,7 @@ Path0109dce0 *FUN_0109dce0(const char *name, Object016b85e0 *owner)
     Path0109dce0 *path = static_cast<Path0109dce0 *>(
         static_cast<Object016b85e0 *>(makePath(D_5945a38, Name(Name::intern(name)))));
     if (path) {
-        FUN_00c55dd0(path, owner ? owner : reinterpret_cast<Object016b85e0 *>(D_5938c40->world), 0);
+        FUN_00c55dd0(path, owner ? owner : D_5938c40->world, 0);
         path->unknown2ac = 0;
     }
     return path;

@@ -347,7 +347,12 @@ struct World05938c40_2e0; /* derived name: the object at +0x2e0 of the world, no
 
 void FUN_00d8f040(World05938c40 *world); /* derived name: lockWrite() */
 
-struct World05938c40 { /* derived name */
+/* The registrations name the class World (type 0x598a9f0, 0x8360 bytes,
+ * parent Entity: FUN_00e10cd0, 0xe47511) and its fields Camera +0x2c8,
+ * Light +0x2d0, Environment +0x2e0 and +0x2e8, ForceEmitter +0x2b0 and
+ * references +0x308; the world is passed straight in as an entity (the
+ * parent of FUN_00c55dd0, 0xe75aaf..0xe75ac5). */
+struct World05938c40 : public Object016b85e0 { /* derived name */
 
     void lockWrite() /* derived name */
     {
@@ -391,7 +396,7 @@ struct World05938c40 { /* derived name */
             __sync_fetch_and_sub(&readers.count, 1);
     }
 
-    u8 unknown0[0x23c];
+    u32 unknown238;           /* +0x238: not traced */
     ReadLock01331c10 readers; /* +0x23c */
     int writers;              /* +0x240 */
     pthread_t writer;         /* +0x248 */
@@ -412,7 +417,8 @@ struct World05938c40 { /* derived name */
     World05938c40_2e0 *unknown2e0;
 };
 
-static_assert(offsetof(World05938c40, camera2d8) == 0x2d8 &&
+static_assert(offsetof(World05938c40, readers) == 0x23c &&
+                  offsetof(World05938c40, camera2d8) == 0x2d8 &&
                   offsetof(World05938c40, unknown2e0) == 0x2e0,
               "World05938c40::unknown2e0");
 

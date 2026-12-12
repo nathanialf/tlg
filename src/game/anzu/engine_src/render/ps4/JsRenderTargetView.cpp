@@ -37,7 +37,7 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 41);
             break;
         }
-        view->target = FUN_0131fea0(resource, desc.Texture1D.MipSlice, 0, 1);
+        view->target = resource->FUN_0131fea0(desc.Texture1D.MipSlice, 0, 1);
         break;
     case JS_RTV_DIMENSION_TEXTURE1DARRAY:
         if (dimension != JS_RESOURCE_DIMENSION_TEXTURE1D) {
@@ -46,9 +46,9 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 55);
             break;
         }
-        view->target =
-            FUN_0131fea0(resource, desc.Texture1DArray.MipSlice,
-                         desc.Texture1DArray.FirstArraySlice, desc.Texture1DArray.ArraySize);
+        view->target = resource->FUN_0131fea0(desc.Texture1DArray.MipSlice,
+                                              desc.Texture1DArray.FirstArraySlice,
+                                              desc.Texture1DArray.ArraySize);
         break;
     case JS_RTV_DIMENSION_TEXTURE2D:
         if (dimension != JS_RESOURCE_DIMENSION_TEXTURE2D) {
@@ -57,7 +57,7 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 71);
             break;
         }
-        view->target = FUN_0131fea0(resource, desc.Texture2D.MipSlice, 0, 1);
+        view->target = resource->FUN_0131fea0(desc.Texture2D.MipSlice, 0, 1);
         break;
     case JS_RTV_DIMENSION_TEXTURE2DARRAY:
         if (dimension != JS_RESOURCE_DIMENSION_TEXTURE2D) {
@@ -66,9 +66,9 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 85);
             break;
         }
-        view->target =
-            FUN_0131fea0(resource, desc.Texture2DArray.MipSlice,
-                         desc.Texture2DArray.FirstArraySlice, desc.Texture2DArray.ArraySize);
+        view->target = resource->FUN_0131fea0(desc.Texture2DArray.MipSlice,
+                                              desc.Texture2DArray.FirstArraySlice,
+                                              desc.Texture2DArray.ArraySize);
         break;
     case JS_RTV_DIMENSION_TEXTURE2DMS: {
         if (dimension != JS_RESOURCE_DIMENSION_TEXTURE2D) {
@@ -89,8 +89,8 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 113);
             break;
         }
-        view->target = FUN_0131fea0(resource, 0, desc.Texture2DMSArray.FirstArraySlice,
-                                    desc.Texture2DMSArray.ArraySize);
+        view->target = resource->FUN_0131fea0(0, desc.Texture2DMSArray.FirstArraySlice,
+                                              desc.Texture2DMSArray.ArraySize);
         break;
     case JS_RTV_DIMENSION_TEXTURE3D:
         if (dimension != JS_RESOURCE_DIMENSION_TEXTURE3D) {
@@ -99,8 +99,8 @@ void FUN_0131f630(Object01499f70 *view)
                    JS_RENDER_TARGET_VIEW_CPP, 128);
             break;
         }
-        view->target = FUN_0131fea0(resource, desc.Texture3D.MipSlice, desc.Texture3D.FirstWSlice,
-                                    desc.Texture3D.WSize);
+        view->target = resource->FUN_0131fea0(desc.Texture3D.MipSlice, desc.Texture3D.FirstWSlice,
+                                              desc.Texture3D.WSize);
         break;
     }
     view->serial = view->resource->serial;

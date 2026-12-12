@@ -39,7 +39,7 @@ void FUN_00455180(Object016b85e0 *root) /* derived name */
     Node00455180 *node = static_cast<Node00455180 *>(found);
     node->slot10();
     Object016b85e0 *owner = static_cast<Object016b85e0 *>(usableNamed(Name(D_156d7eb, false)));
-    Object016b85e0 *parent = reinterpret_cast<Object016b85e0 *>(D_5938c40->world);
+    Object016b85e0 *parent = D_5938c40->world;
     if (owner && (owner->unknown24 & 1))
         parent = owner;
     FUN_00c55dd0(node, parent, 1);

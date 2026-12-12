@@ -1,16 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gnm.h"
 #include "tlg_types.h"
 
-/* the channel order of a data format (leaf_012fd3e0.cpp) */
-bool FUN_012fd3e0(u32 dataFormat, int *channelOrder);
-
-/* derived names: a render target's description: the colour register at +0x10 (the format in
- * bits 2 to 6, the number type in bits 8 to 10, the channel order in bits 11 and 12, the blend
- * clamp in bit 15, the blend bypass in bit 16 and the round mode in bit 18) */
-struct Target012fbda0 { /* derived name */
-    u8 unknown0[0x10];
-    u32 colorInfo; /* +0x10 */
-};
+/* the render target's colour register at +0x10 (tlg_game_gnm.h): the format in bits 2 to 6, the
+ * number type in bits 8 to 10, the channel order in bits 11 and 12, the blend clamp in bit 15,
+ * the blend bypass in bit 16 and the round mode in bit 18 */
 
 /* derived name: whether a data format's surface format can be a render target's: from 1 to
  * 22 other than 13 and 15, 8 and 9 not with channel type 9 */
@@ -85,7 +79,7 @@ static inline u32 numberTypeOf(u32 channelType)
 // four other fields (0x12fbea1 to 0x12fbed8); this joins the number type and the format first
 // and the masked register to them. The three statements below already keep the four later
 // fields a chain of their own (the dead stores give the first sums a second use until late).
-void FUN_012fbda0(Target012fbda0 *self, u32 dataFormat) /* derived name */
+void FUN_012fbda0(RenderTarget0149a070 *self, u32 dataFormat) /* derived name */
 {
     const u32 numberType = numberTypeOf(dataFormat >> 8 & 0xf);
     bool normalized;

@@ -70,3 +70,18 @@ void CommandBuffer01496a80::acquireMem(u32 control)
     packet[6] = 0xa;
     cursor += 7;
 }
+
+void CommandBuffer01496a80::acquireMemZeroed(u32 control)
+{
+    if (remaining() < 7 && !reserve(this, 7, userData))
+        return;
+    u32 *packet = cursor;
+    packet[0] = 0xc0055800;
+    packet[1] = control;
+    packet[2] = 0;
+    packet[3] = 0;
+    packet[4] = 0;
+    packet[5] = 0;
+    packet[6] = 0xa;
+    cursor += 7;
+}

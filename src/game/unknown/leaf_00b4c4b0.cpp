@@ -1,39 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_soundgeneratorext.h"
 
-/* derived names: the node of a tree whose id (+0x210) is the id the owner's
- * table at +0x60 holds at an index, the node itself first, then each child
- * (+0x40, count +0x48) in turn, depth first; null when none is. Called by
- * FUN_00b4c160 (0xb4c467) and by itself. The classes are not traced. */
-struct Node00b4c4b0 { /* derived name */
-    u8 unknown0[0x40];
-    Node00b4c4b0 **children; /* +0x40, derived name */
-    unsigned childCount;     /* +0x48, derived name */
-    u8 unknown4c[0x210 - 0x4c];
-    int id; /* +0x210, derived name */
-
-    /* a child at a signed index (`movsxd` under the unsigned count) */
-    Node00b4c4b0 *childAt(int index) const /* derived name */
-    {
-        return children[index];
-    }
-};
-
-struct Object00b4c4b0 { /* derived name */
-    u8 unknown0[0x60];
-    int *ids; /* +0x60, derived name */
-};
-
-/* The id looked for is read first, then the node's: the index is extended
- * and the table loaded before the node's id (the id in esi, the table in rcx,
- * the index in rax), and the compare folds the table's entry. */
-Node00b4c4b0 *FUN_00b4c4b0(Object00b4c4b0 *self, int index, Node00b4c4b0 *node) /* derived name */
+/* Called by FUN_00b4c160 (0xb4c467) and by itself. The name looked for is
+ * read first, then the node's: the index is extended and the array loaded
+ * before the node's name (the name in esi, the array in rcx, the index in
+ * rax), and the compare folds the array's entry. */
+Object016b85e0 *FUN_00b4c4b0(const SoundGeneratorExt *self, int index, Object016b85e0 *node)
 {
-    const int id = self->ids[index]; /* derived name */
-    if (node->id == id)
+    const Name &name = self->strings.at(index);
+    if (node->name210 == name)
         return node;
     for (unsigned i = 0; i < node->childCount; i++) {
-        if (Node00b4c4b0 *found = FUN_00b4c4b0(self, index, node->childAt(i)))
+        if (Object016b85e0 *found = FUN_00b4c4b0(self, index, node->childAt(i)))
             return found;
     }
     return 0;

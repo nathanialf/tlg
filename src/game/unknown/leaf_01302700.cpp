@@ -43,9 +43,7 @@ void JsComputeContext::FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0
         dst = (static_cast<u64>(pDstResource->descriptor[1]) & 0xfff) << 32 |
               pDstResource->descriptor[0];
     else
-        dst = static_cast<u64>(FUN_012fcd90(
-                  reinterpret_cast<const Texture01499fa0 *>(pDstResource->textureRegs70)))
-              << 8;
+        dst = static_cast<u64>(FUN_012fcd90(&pDstResource->textureRegs70)) << 8;
     u64 src;
     u32 size;
     if (pSrcResource->state124 == JS_RESOURCE_DIMENSION_BUFFER) {
@@ -54,11 +52,10 @@ void JsComputeContext::FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0
         u32 stride = (regs[1] >> 16) & 0x3fff;
         size = (stride ? stride : 1) * regs[2];
     } else {
-        const u32 *texture = pSrcResource->textureRegs70;
-        src = static_cast<u64>(FUN_012fcd90(reinterpret_cast<const Texture01499fa0 *>(texture)))
-              << 8;
-        u32 pitch = ((texture[4] >> 13) & 0x3fff) + 1;
-        u32 height = ((texture[2] >> 14) & 0x3fff) + 1;
+        const Texture01499fa0 *texture = &pSrcResource->textureRegs70;
+        src = static_cast<u64>(FUN_012fcd90(texture)) << 8;
+        u32 pitch = ((texture->word10 >> 13) & 0x3fff) + 1;
+        u32 height = ((texture->word8 >> 14) & 0x3fff) + 1;
         size = pitch * height;
     }
 

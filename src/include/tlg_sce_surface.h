@@ -31,7 +31,10 @@ struct SurfaceInfo001aebe0 { /* derived name */
     u64 size; /* +0x10 */
     u32 unknown18;
     u32 alignment; /* +0x1c */
-    u8 unknown20[0x18];
+    u8 unknown20[0x14];
+    /* +0x34: the tile mode a render target takes (FUN_0131fea0,
+     * `mov ecx, [rbp-0x34]` at 0x132036c; the store not read) */
+    u32 tileMode;
 };
 
 int FUN_001a44e0(SurfaceInfo001aebe0 *info, const SurfaceParams001aebe0 *params); /* derived name */

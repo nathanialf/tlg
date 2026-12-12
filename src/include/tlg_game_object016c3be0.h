@@ -48,6 +48,11 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
   public:
     virtual ~Object016c3be0();
 
+    /* the resource's render target for a mip level and a run of slices, by
+     * value (0x131fea0; FUN_0131f630 calls it out of line at all six sites,
+     * the one with level 0 too; leaf_0131fea0.cpp until its home is known) */
+    RenderTarget0149a070 FUN_0131fea0(u32 mipSlice, u32 firstSlice, u32 sliceCount) const;
+
   protected:
     /* the context's slot 16 reads the descriptor; AsyncMap reads the
      * descriptors and the dimension */
@@ -78,8 +83,9 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
     }
 
     /* +0x70: a texture's descriptor, passed to the surface queries
-     * FUN_001ae8e0 and FUN_001ada10 by AsyncMap */
-    u32 textureRegs70[8];
+     * FUN_001ae8e0 and FUN_001ada10 by AsyncMap and to the address getters
+     * FUN_012fcd90 and FUN_012fceb0 by FUN_0131fea0 */
+    Texture01499fa0 textureRegs70;
     u8 unknown90[0x20];
     /* +0xb0: a texture's render target, read whole by FUN_0131fea0 and
      * copied by FUN_0131f630 for a multisampled view */

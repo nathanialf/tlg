@@ -21,6 +21,8 @@
 // deeper); here SROA speculates the loads and no guard is emitted. The base's
 // zero loop at +0x1bf8 is unrotated (`jmp` to its test), the form of a loop
 // inlined at the link from another unit; here it is a memset.
+// The ACQUIRE_MEM packet through acquireMemZeroed (command_buffer.cpp): in a mini with that unit
+// the base's seven-word sequence at 0x1302d1f; 598 bytes as before (round 1780D).
 void JsComputeContext::Reset()
 {
     u32 *start = commands.begin;
@@ -46,18 +48,8 @@ void JsComputeContext::Reset()
         member.shader1898 = 0;
         unknown1a18 = 0;
         CommandBuffer01496a80 *buffer = member.commands;
-        if (buffer->end > buffer->begin &&
-            (buffer->remaining() >= 7 || buffer->reserve(buffer, 7, buffer->userData))) {
-            u32 *packet = buffer->cursor;
-            packet[0] = 0xc0055800;
-            packet[1] = 0x8c40000;
-            packet[2] = 0;
-            packet[3] = 0;
-            packet[4] = 0;
-            packet[5] = 0;
-            packet[6] = 0xa;
-            buffer->cursor += 7;
-        }
+        if (buffer->end > buffer->begin)
+            buffer->acquireMemZeroed(0x8c40000);
     }
     if (commands.remaining() >= 0x100 || commands.reserve(&commands, 0x100, commands.userData))
         commands.cursor +=

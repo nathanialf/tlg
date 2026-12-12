@@ -52,24 +52,6 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...) /* derived 
 /* Lua's luaH_next (leaf_00db98e0.cpp): the entry after a key */
 HksObject FUN_00db98e0(HksTable *table, HksObject *key);
 
-/* derived name: whether a value's tag is of a collected kind (a string, a
- * table, a function, a userdata, a thread or a structure) */
-static inline bool isCollected(int type)
-{
-    switch (type & 0xf) {
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 12:
-        return true;
-    }
-    return false;
-}
-
 /* derived name: a thread's name (the body is not written) */
 const char *FUN_00d964f0(const lua_State *state);
 
@@ -162,21 +144,19 @@ void Object016bba90::enterThread(const lua_State *state)
  * metatable, then for each entry (Lua's next) whose key or value is of a
  * collected kind a link to each such one, numbered from 1, weak by the
  * metatable's mode ('k' the keys, 'v' the values), the closing tag */
-// NONMATCHING: 765 bytes for 732, 30/209 single-unit (round 1384E, 3 compiles): the prints, the weakness
-// (getTableWeakness inlined, tlg_hks_metatable.h) and the loop on FUN_00db98e0 are the base's in order. Left:
-// the collected-kind tests. The base has four switches lowered as bit tests from 0 (`cmp eax, 0xc; ja; bt
-// r15d, eax` with 0x17f0 held in r15d), the key's and the value's tested again inside the `||` (no value
-// carried); a bool helper's switch becomes a lookup bitmap in the helper before it is inlined (`sub 4`,
-// 383), and a chain of `==` is merged in pairs by InstCombine (`and 14; cmp 8`). Next: the source form
-// whose tests reach the code generator as switches branching to the prints (gcBarrier's form: the cases
-// leave to code, not to a returned constant), and then the metatable's reload (base `mov esi, 0` on the
-// skip path).
+// NONMATCHING: module only. Equal (197 instructions, 732 bytes) in a mini with hks_assert.cpp (round 1777E:
+// hksAssertFailed is in line in the base, its printf at 0xdd2ce3); single-unit the assertion is a call. Found:
+// the collected-kind tests are switches at the site like the siblings' (the base lowers four as bit tests of
+// 0x17f0 from 0), and the metatable is tested and printed as the visitor's own u64 member (the weakness's
+// reload then merges with a constant 0 on the skip path, base `mov esi, 0`). Not a row: the cast below
+// is between two models of one table (Table00dd0f90, the visitor's view, and HksTable): the visitor's
+// record merged into HksTable removes it.
 void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
 {
     HksTable *hash = reinterpret_cast<HksTable *>(const_cast<Table00dd0f90 *>(table));
     FUN_00dd2590(D_15bccf7, table, D_15bcdfd);
-    if (hash->metatable)
-        FUN_00dd2590(D_15bcd4c, hash->metatable, D_15bce07);
+    if (table->unknown10)
+        FUN_00dd2590(D_15bcd4c, table->unknown10, D_15bce07);
     HksObject key;
     key.type = 0;
     const int weakness = getTableWeakness(thread, hash);
@@ -187,13 +167,56 @@ void Object016bba90::enterTable00dd0f90(const Table00dd0f90 *table)
         const HksObject value = FUN_00db98e0(hash, &key);
         if (!(value.type & 0xf))
             break;
-        if (isCollected(key.type) || isCollected(value.type)) {
-            if (isCollected(key.type))
-                FUN_00dd2590(D_15bcd1a, field, key.value.pointer, weakKeys);
-            if (isCollected(value.type))
-                FUN_00dd2590(D_15bcd1a, field, value.value.pointer, weakValues);
-            ++field;
+        switch (key.type & 0xf) {
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 12:
+            break;
+        default:
+            switch (value.type & 0xf) {
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 12:
+                break;
+            default:
+                continue;
+            }
         }
+        switch (key.type & 0xf) {
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 12:
+            FUN_00dd2590(D_15bcd1a, field, key.value.pointer, weakKeys);
+            break;
+        }
+        switch (value.type & 0xf) {
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 12:
+            FUN_00dd2590(D_15bcd1a, field, value.value.pointer, weakValues);
+            break;
+        }
+        ++field;
     }
     FUN_00dd2590(D_15bcdf1);
 }

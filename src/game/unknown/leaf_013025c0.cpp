@@ -25,9 +25,9 @@ int JsComputeContext::slot18(Object016c3be0 *resource, u32 subresource, u32 mapT
             mapped->RowPitch = (stride ? stride : 1) * regs[2];
             mapped->DepthPitch = 0;
         } else {
-            const u32 *texture = resource->textureRegs70;
-            u32 lastMip = ((texture[3] >> 16) & 0xf) + 1;
-            u32 mips = (texture[3] >> 28) >= 14 ? 1 : lastMip;
+            const Texture01499fa0 *texture = &resource->textureRegs70;
+            u32 lastMip = ((texture->word0c >> 16) & 0xf) + 1;
+            u32 mips = (texture->word0c >> 28) >= 14 ? 1 : lastMip;
             u32 mip = subresource % mips;
             u32 slice = subresource / mips;
             u64 offset;

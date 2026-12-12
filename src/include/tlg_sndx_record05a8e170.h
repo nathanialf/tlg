@@ -123,7 +123,14 @@ struct Record05a8e170 { /* derived name */
     u32 isUpdateSyncRender;        /* +0x180c: the setting "isUpdateSyncRender" */
     u8 unknown1810[0x10];
     u32 now; /* +0x1820: the runtime's running sample count (FUN_00ef8a70 reads it) */
-    u8 unknown1824[0x34];
+    u8 unknown1824[0x24];
+    /* +0x1848 and +0x1850: the user's filter callback and its argument: for
+     * a filter type from 0x10 to 0x7f FUN_00ec9010 calls it with the type,
+     * the order, the frequency, resonance and gain and the five coefficients
+     * to fill (1, 0, 0, 0, 0 on entry) */
+    void (*filterCallback)(void *argument, u32 type, u32 order, float frequency, float resonance,
+                           float gain, float *coefficients);
+    void *filterArgument;
 };
 
 static_assert(sizeof(Output05a8e170) == 0x170, "an output is 0x170 bytes");

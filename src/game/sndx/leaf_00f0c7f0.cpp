@@ -1,50 +1,8 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_record05a8e170.h"
+#include "tlg_sndx_pan00f0c7f0.h"
 #include "tlg_sndx_speakers00f0cdd0.h"
 #include "tlg_types.h"
-
-/* derived names: a channel of a sound as FUN_00f0c9f0 places it, 8 bytes:
- * the sound's index, its channel among the eight, its angle (0x2000 a
- * turn) and, for the low-frequency channel, its level (0x4000 is 1) */
-struct PanChannel00f0c9f0 { /* derived name */
-    u8 sound;               /* +0x0 */
-    u8 channel;             /* +0x1 */
-    s16 angle;              /* +0x2 */
-    u8 unknown4[0x2];
-    s16 level; /* +0x6 */
-};
-
-/* derived names: the channels of a pan's sounds and their count */
-struct PanChannels00f0c9f0 {      /* derived name */
-    PanChannel00f0c9f0 *channels; /* +0x0 */
-    u32 count;                    /* +0x8 */
-};
-
-/* where a sound stands among the speakers */
-struct Pan00f0c7f0 { /* derived name */
-    u32 output;      /* +0x0: the record's output it plays on; 16 and over the current one */
-    float gain;      /* +0x4: the gain of the panned channels */
-    float lowGain;   /* +0x8: the gain of the low-frequency channel */
-    float low;       /* +0xc: the low-frequency level added to every sound's */
-    /* +0x10: the volume of each of the first 16 sounds (128 is 1) */
-    const u8 *volumes;
-    /* +0x18 and +0x20: each of the first 16 sounds' group and the groups'
-     * volumes (128 is 1) */
-    const u8 *groups;
-    const u8 *groupVolumes;
-    u32 flags;         /* +0x28: bit 0 the depth panned apart from the width, bit 1 mirrored */
-    float depthAngle;  /* +0x2c: a turn is 2 */
-    float depthSpread; /* +0x30 */
-    float angle;       /* +0x34: a turn is 2 */
-    float spread;      /* +0x38 */
-    float width;       /* +0x3c: 1 the channels at their own angles, 0 all at one */
-    u8 unknown40[0x8];
-    float spreadScale; /* +0x48 */
-    u8 unknown4c[0x4];
-    float front; /* +0x50: 1 all at the output's front, 0 all at its back */
-    u8 unknown54[0x4];
-    PanChannels00f0c9f0 *channels; /* +0x58 */
-};
 
 static const u32 kPanSplit = 1;     /* derived name */
 static const u32 kPanMirrored = 2;  /* derived name */

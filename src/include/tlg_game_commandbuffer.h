@@ -85,8 +85,12 @@ struct CommandBuffer01496a80 /* derived name */
      * xmm0, ecx; vmovups [rax + 8], xmm0` between two scalar stores, at the
      * eleven sites of the base with that sequence; the four with the control
      * word 0x8c40000, 0x12fff0d, 0x1300f32, 0x1302d23 and 0x1303497, have
-     * four zero words there, `vxorps`, another writer's) */
+     * four zero words there, `vxorps`: acquireMemZeroed's) */
     void acquireMem(u32 control);
+    /* derived name: the same packet with the four words after the control
+     * word all 0 (read at 0x12fff0d, 0x1300f32, 0x1302d23 and 0x1303497,
+     * each with 0x8c40000, `vxorps xmm0` stored at +8, 0xa at +0x18) */
+    void acquireMemZeroed(u32 control);
 
     /* derived name: the six-word packet 0xc0044700 for a register, with an
      * address aligned to eight bytes (its low word, then bits 32 to 39 of

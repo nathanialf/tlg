@@ -50,19 +50,16 @@ void JsDeviceContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSub
         buffer->descriptor[2] = elements;
         buffer->serial = __sync_fetch_and_add(&D_5adaaa8->bufferSerial, 1);
     } else {
-        const u32 *texture = pDstResource->textureRegs70;
-        u32 lastMip = ((texture[3] >> 16) & 0xf) + 1;
-        u32 mips = (texture[3] >> 28) >= 14 ? 1 : lastMip;
+        const Texture01499fa0 *texture = &pDstResource->textureRegs70;
+        u32 lastMip = ((texture->word0c >> 16) & 0xf) + 1;
+        u32 mips = (texture->word0c >> 28) >= 14 ? 1 : lastMip;
         u32 mip = DstSubresource % mips;
         u32 slice = DstSubresource / mips;
         u64 offset;
         u64 size;
-        FUN_001ae8e0(&offset, &size, texture, mip, (texture[3] >> 28) == 11 ? slice : 0);
+        FUN_001ae8e0(&offset, &size, texture, mip, (texture->word0c >> 28) == 11 ? slice : 0);
         SurfaceParams001aebe0 surface;
-        FUN_001af030(
-            reinterpret_cast<void *>(
-                static_cast<u64>(FUN_012fcd90(reinterpret_cast<const Texture01499fa0 *>(texture)))
-                << 8),
-            pSrcData, &surface);
+        FUN_001af030(reinterpret_cast<void *>(static_cast<u64>(FUN_012fcd90(texture)) << 8),
+                     pSrcData, &surface);
     }
 }

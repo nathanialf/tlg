@@ -75,9 +75,4 @@ struct Object01499f70 { /* derived name */
 /* the render target made from the description (JsRenderTargetView.cpp) */
 void FUN_0131f630(Object01499f70 *view); /* derived name */
 
-/* the resource's render target for a mip level and a run of slices, by
- * value (0x131fea0, JsRenderTargetView.cpp's next function) */
-RenderTarget0149a070 FUN_0131fea0(const Object016c3be0 *resource, u32 mipSlice, u32 firstSlice,
-                                  u32 sliceCount); /* derived name */
-
 #endif

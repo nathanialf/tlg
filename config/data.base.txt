@@ -247,3 +247,6 @@ D_151f4b0 src/game/unknown/leaf_00df9930.cpp
 D_15cf210 src/game/unknown/leaf_01396e90.cpp
 D_1525710 src/game/unknown/leaf_0132bee0.cpp
 D_151edc0 src/game/unknown/leaf_00d6fa40.cpp
+D_15253d0 src/game/unknown/leaf_00d6fa40.cpp
+D_16bbfa0 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-core.cpp
+D_16bc020 src/game/unknown/leaf_00da9860.cpp

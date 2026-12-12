@@ -15,10 +15,13 @@
  * scalars, as a record with no array in it lies under the stack protector
  * (leaf_013025c0.cpp) */
 
-/* derived names: a texture descriptor's surface at a mip level and slice:
- * its offset and size (FUN_001ae8e0), its record (FUN_001ada10) */
-void FUN_001ae8e0(u64 *offset, u64 *size, const u32 *texture, u32 mip, u32 slice);
-int FUN_001ada10(SurfaceParams001aebe0 *surface, const u32 *texture, u32 mip, u32 slice);
+struct Texture01499fa0; /* tlg_game_gnm.h */
+
+/* derived names: a texture's surface at a mip level and slice: its offset
+ * and size (FUN_001ae8e0), its record (FUN_001ada10) */
+int FUN_001ae8e0(u64 *offset, u64 *size, const Texture01499fa0 *texture, u32 mip, u32 slice);
+int FUN_001ada10(SurfaceParams001aebe0 *surface, const Texture01499fa0 *texture, u32 mip,
+                 u32 slice);
 
 /* derived name: a copy of a whole surface (leaf_001af030.cpp) */
 int FUN_001af030(void *destination, const void *source, const SurfaceParams001aebe0 *surface);

@@ -2,6 +2,7 @@
 #include "tlg_sce_gnm.h"
 #include "tlg_types.h"
 
+#include "tlg_game_format012fd300.h"
 #include "tlg_game_gnm.h"
 #include "tlg_game_jscomputecontext.h"
 
@@ -30,14 +31,17 @@ extern Object05adaa90 *D_5adaa90;
 void FUN_0132f9a0(Member01302150 *member); /* derived name */
 
 /* derived names: a buffer of `count` 32-bit words at `address` (the first
- * descriptor words, the stride of four bytes, the count, the word format) */
+ * descriptor words, the stride the format's bytes per element, the count, the
+ * word format: kind 4, unsigned, one channel) */
 static inline void initAsWords(Buffer013032d0 *buffer, const void *address, u32 count)
 {
+    Format012fd300 format;
+    format.asInt = 0x4404;
     const u64 bits = reinterpret_cast<u64>(address);
     buffer->regs[0] = static_cast<u32>(bits);
     buffer->regs[1] = static_cast<u32>(bits >> 32) & 0xfff;
     buffer->regs[3] = 0x20000000;
-    buffer->regs[1] = (buffer->regs[1] & ~0x3fff0000u) | (4u << 16);
+    buffer->regs[1] = (buffer->regs[1] & ~0x3fff0000u) | (FUN_012fd390(&format) << 16);
     buffer->regs[2] = count;
     buffer->regs[3] = (buffer->regs[3] & ~0x7ffffu) | 0x24004;
 }
@@ -93,6 +97,19 @@ inline void JsComputeContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
 // them in the base, so the lead is a split block (a check whose report folds away later; no buffer.h string is
 // in the executable). Also the dirty flag: `mov dl, [+0x1950]; and dl, 1; or dl, cl` (the bool loaded without
 // its range) where this has `or byte [+0x1950], cl`, and `this` in r12 for rbx.
+// The ACQUIRE_MEM packet through acquireMemZeroed (command_buffer.cpp): in a mini with that unit
+// the base's seven-word sequence at 0x1303493; 640 bytes as before (round 1780D).
+// The stride (666 bytes in a mini without the table's unit, round 1784D) as the format's bytes per element (FUN_012fd390 on 0x4404) with the table at 0x15253d0
+// defined with its contents (leaf_00d6fa40.cpp, D18): in a mini with that unit, command_buffer.cpp and
+// leaf_012fd390.cpp the link folds it to 0x40000: 640 bytes, 17/158, the code of the literal 4 (round
+// 1786D); the dead stores above remain the divergence. Round 1788D: the base has no initialiser out
+// of line (the immediates 0x20000000 and 0x18024004 are stored only in this function, 0x131b8b0,
+// 0x131c450 and 0x131d4b0, each the same sequence inlined, and in three large unrelated functions).
+// A probe with initAsWords and setMemoryTypeGC defined in another unit (inlined at the link only;
+// d1788/i1/probe_1788d.cpp): 660 bytes, w1 = hi and w3 = 0x20000000 kept as the base's (the
+// call to FUN_012fd390 is a boundary when the buffer is a parameter, not a local that has not
+// escaped), but w1 = hi + 0x40000 still dead: the base has a second boundary between the stride's
+// store (with the count's) and word 3's format store, not found.
 void JsComputeContext::FUN_013032d0(void *destination, const void *source, u32 size)
 {
     const u32 words = (size + 3) / 4;
@@ -109,17 +126,7 @@ void JsComputeContext::FUN_013032d0(void *destination, const void *source, u32 s
     setBuffers(0, &read);
     setRwBuffers(0, &written);
 
-    if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
-        u32 *packet = commands.cursor;
-        packet[0] = 0xc0055800;
-        packet[1] = 0x8c40000;
-        packet[2] = 0;
-        packet[3] = 0;
-        packet[4] = 0;
-        packet[5] = 0;
-        packet[6] = 0xa;
-        commands.cursor += 7;
-    }
+    commands.acquireMemZeroed(0x8c40000);
 
     dispatch((words + 63) / 64, 1, 1);
 }

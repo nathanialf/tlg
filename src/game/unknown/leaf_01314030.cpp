@@ -23,22 +23,22 @@ void JsDeviceContext::waitForCompute()
 
 /* derived name: slot 10: slot 11's dispatch (leaf_01313f00.cpp), then the
  * wait for it (slot 15) before the counts */
-// NONMATCHING: 876 bytes against 877, 31/204 by position, in a module with command_buffer.cpp (round
-// 1778D; the ACQUIRE_MEM packet now the base's through acquireMem()). Left, registers and scheduling: the
-// dispatch's modifier `or` is tied to the masked word in r9d where the base ties it to the shifted byte
-// in r13d and copies it to r9d (slot 11's residual, leaf_01313f00.cpp), and the buffer's address
-// (`lea rax, [rbx + 0x47c0]`, spilled) is computed after FUN_0132eb10's call where the base has it before.
+/* Equal in a module with command_buffer.cpp (round 1779E): the buffer's reference is bound after
+ * PrepareDispatch() as the base forms its address there (0x13137c5, kept in the frame), and the
+ * modifier is Dispatch's form (leaf_01313f00.cpp). */
 void JsDeviceContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     if (!groupsX)
         return;
     PrepareDispatch();
+    CommandBuffer01496a80 &buffer = commands;
     FUN_0132eb10(&member4aa8);
-    const u32 modifier = member4aa8.csBits << 3;
-    if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {
-        if (sceGnmDispatchDirect(commands.cursor, 9, groupsX, groupsY, groupsZ,
-                                 (unknown47e8 & 1) | modifier) == 0)
-            commands.cursor += 9;
+    const u32 mode = member4aa8.csBits;
+    if (buffer.remaining() >= 9 || buffer.reserve(&buffer, 9, buffer.userData)) {
+        const u32 low = unknown47e8 & 1;
+        if (sceGnmDispatchDirect(buffer.cursor, 9, groupsX, groupsY, groupsZ, (mode << 3) | low) ==
+            0)
+            buffer.cursor += 9;
     }
     if (member4aa8.flagse55d & 1) {
         CommandBuffer01496a80 &member = *member4aa8.commands;
@@ -51,7 +51,7 @@ void JsDeviceContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
         member4aa8.flagse55d = 0;
         member4aa8.unknowne55e = true;
     }
-    COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands);
+    COMMAND_BUFFER_WAIT_FOR_COMPUTE(buffer);
     ++dispatches;
     groups += groupsX * groupsY * groupsZ;
 }

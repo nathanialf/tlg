@@ -17,6 +17,16 @@ static const unsigned D_151edc0[30] = {
 #include "gen/D_151edc0.inc"
 };
 
+/* derived name: the bits of an element of each of the 61 kinds of a data
+ * format (-1 for the kinds with none defined), FUN_012fd300's table
+ * (tlg_game_gnm.h); generated, D18. Defined in the unit of the lowest
+ * function that reads it (FUN_00d6fa40's widths, through FUN_012fd390
+ * inlined) */
+extern const unsigned D_15253d0[61];
+const unsigned D_15253d0[61] = {
+#include "gen/D_15253d0.inc"
+};
+
 /* the 100 format words of the formats, built by the static initializer
  * 0x131e4d0 (tlg_game_object016d7fa8.h) */
 extern Format012fd300 D_5adab00[100];

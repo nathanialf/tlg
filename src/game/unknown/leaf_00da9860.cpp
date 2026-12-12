@@ -1,8 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_scriptcode.h"
 
-/* derived names: the names of the script VM's types from type -2 */
-extern const char *const D_16bc020[];
+/* derived names: the names of the script VM's types from type -2, the last
+ * entry null; generated from the base by tools/gen_data_inc.py,
+ * docs/DECISIONS.md D18. Defined here: the unit of the lowest function that
+ * reads it */
+extern const char *const D_16bc020[16];
+const char *const D_16bc020[16] = {
+#include "gen/D_16bc020.inc"
+};
 
 /* the pop kept as a function of its own (leaf_013bde50.cpp) */
 extern template void ChunkStack<Slot016bb0c0, 4>::pop();

@@ -250,3 +250,6 @@ D_151f4b0 u32 2 src/include/tlg_types.h
 D_15cf210 float 6 src/include/tlg_types.h
 D_1525710 u8 38 src/include/tlg_types.h
 D_151edc0 unsigned 30 src/include/tlg_types.h
+D_15253d0 unsigned 61 src/include/tlg_types.h
+D_16bbfa0 char* 14 src/include/tlg_hks.h
+D_16bc020 char* 16 src/include/tlg_hks.h
