@@ -55,27 +55,27 @@ class Object016b2468 : public Object016b9108 /* derived name */
     void FUN_00a82880(Holder00a82c70 *holder); /* derived name */
 
   private:
-    Name name24;        /* +0x24: zero from the constructor */
-    int unknown28;      /* +0x28: 1 from FUN_00a82c70 */
-    int unknown2c;      /* +0x2c: four times it, 4 at least, is +0x30 */
-    int unknown30;      /* +0x30 */
-    float unknown34;    /* +0x34: handed to the four objects at +0x78 */
-    float unknown38;    /* +0x38: the point's y (FUN_00a82c70) */
-    float unknown3c;    /* +0x3c: the same */
-    u8 unknown40[0x10]; /* +0x40: not traced */
-    Float4A unknown50;  /* +0x50: the point FUN_00a82c70 is handed */
-    Float4A unknown60;  /* +0x60: the holder's point */
-    u8 unknown70[0x8];  /* +0x70: not traced */
-    Array01343a80<Ref00503fb0<Object016b9108>> references78; /* +0x78 */
-    Array01343a80<Ref00503fb0<Object016b9108>> references90; /* +0x90 */
-    Entry016b2468 *entriesa8;                                /* +0xa8: new[] */
-    u8 *blockb0;                                             /* +0xb0: new[], elements not traced */
-    Array01343a80<u32> valuesb8;                             /* +0xb8: elements not traced */
-    int unknownd0;                                           /* +0xd0: 0 from FUN_00a82c70 */
-    u8 unknownd4[0xc];                                       /* +0xd4: not traced */
-    Array01343a80<u32> valuese0;                             /* +0xe0: elements not traced */
-    AtomicRef0045c470<Object016b9108> referencef8;           /* +0xf8 */
-    AtomicRef0045c470<Object016b9108> reference100;          /* +0x100 */
+    Name name24;                                    /* +0x24: zero from the constructor */
+    int unknown28;                                  /* +0x28: 1 from FUN_00a82c70 */
+    int unknown2c;                                  /* +0x2c: four times it, 4 at least, is +0x30 */
+    int unknown30;                                  /* +0x30 */
+    float unknown34;                                /* +0x34: handed to the four objects at +0x78 */
+    float unknown38;                                /* +0x38: the point's y (FUN_00a82c70) */
+    float unknown3c;                                /* +0x3c: the same */
+    u8 unknown40[0x10];                             /* +0x40: not traced */
+    Float4A unknown50;                              /* +0x50: the point FUN_00a82c70 is handed */
+    Float4A unknown60;                              /* +0x60: the holder's point */
+    u8 unknown70[0x8];                              /* +0x70: not traced */
+    RefArray0134f620<Object016b2430> references78;  /* +0x78 */
+    RefArray0134f620<Object016b2430> references90;  /* +0x90 */
+    Entry016b2468 *entriesa8;                       /* +0xa8: new[] */
+    u8 *blockb0;                                    /* +0xb0: new[], elements not traced */
+    Array01343a80<u32> valuesb8;                    /* +0xb8: elements not traced */
+    int unknownd0;                                  /* +0xd0: 0 from FUN_00a82c70 */
+    u8 unknownd4[0xc];                              /* +0xd4: not traced */
+    Array01343a80<u32> valuese0;                    /* +0xe0: elements not traced */
+    AtomicRef0045c470<Object016b9108> referencef8;  /* +0xf8 */
+    AtomicRef0045c470<Object016b9108> reference100; /* +0x100 */
     Array01343a80<Ref00503fb0<Object016b9108>> references108; /* +0x108 */
     Array01343a80<Ref00503fb0<Object016b9108>> references120; /* +0x120 */
     Array01343a80<Ref00503fb0<Object016b9108>> references138; /* +0x138 */

@@ -8,10 +8,10 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object05945a38.h"
 
-/* derived names: the types of the records the class keeps, one for
- * FUN_00a174c0's (`mov rsi, [0x58270a0]` before FUN_00cbc5a0 at 0xa1753e)
- * and one for FUN_00a181f0's (`mov rsi, [0x5826ea0]` at 0xa18341) */
-extern Type00503fb0 *D_58270a0;
+/* the type of the records the class keeps, the registered
+ * "GameProgress_Breakable_Val": FUN_00a174c0's and FUN_00a181f0's records
+ * are both made of it (`mov rsi, [0x5826ea0]` before FUN_00cbc5a0 at
+ * 0xa1753e and at 0xa18341) */
 extern Type00503fb0 *D_5826ea0;
 
 /* derived names: a record of Object016ce208's array: a Name at +0x24 (its
@@ -27,11 +27,6 @@ extern Type00503fb0 *D_5826ea0;
  * (tlg_game_value00d7ee10.h); not traced otherwise. */
 struct Record016ce208 : Object016b9108 { /* derived name */
 
-    static Record016ce208 *makeState()
-    {
-        return static_cast<Record016ce208 *>(FUN_00cbc5a0(D_5945a38, D_58270a0, Name(), 0));
-    }
-
     static Record016ce208 *makeStatus()
     {
         return static_cast<Record016ce208 *>(FUN_00cbc5a0(D_5945a38, D_5826ea0, Name(), 0));
@@ -46,6 +41,10 @@ struct Record016ce208 : Object016b9108 { /* derived name */
  * template's own member, compiled out of line once (leaf_004cd930.cpp,
  * FUN_004cd930) and called by every user */
 extern template void Array05943280<Name>::addUnique(const Name &);
+
+/* the append of a record to the breakable's array, compiled out of line
+ * once (leaf_00a18d00.cpp, FUN_00a18d00) and called by its two users */
+extern template void RefArray0134f620<Record016ce208>::push(const Ref00503fb0<Record016ce208> &);
 
 /* derived names: the class whose vtable is at 0x16ce208
  * (config/vtables.derived.base.txt, stored by FUN_00a17390 FUN_0138ae00 FUN_0138aea0), derived from

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_treasure.h"
 #include "tlg_hks.h"
 
 /* derived names: a reader of the frame's first argument for FUN_00c91140
@@ -20,23 +21,6 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown14;    /* +0x14 */
     int unknown18;    /* +0x18 */
 };
-
-/* derived names: the object at 0x5827190 (as leaf_001b2ff0.cpp's): an array
- * of Names at +0x50 that the treasure functions search. */
-struct Object05827190 { /* derived name */
-
-    /* whether the name is one of the array's (the name taken by value: its
-     * copy's reference raised before the search, dropped after) */
-    bool has(Name name) const /* derived name */
-    {
-        return names.indexOf(name) >= 0;
-    }
-
-    u8 unknown0[0x50];
-    Array05943280<Name> names; /* +0x50 */
-};
-
-extern Object05827190 *D_5827190;
 
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name */
 

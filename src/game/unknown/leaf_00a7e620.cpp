@@ -10,11 +10,10 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * emptied with no room kept; the members' destructors and the base's
  * follow */
 // NONMATCHING: the base calls the three empties (0xa837b0 twice, 0x138c8d0 with 0) and the references'
-// array destructor five times (0x134f620). With clear(unsigned) declared an extern instantiation (round
-// 1326D, 1 compile) 0x138c8d0 is a call as in the base: 1410 bytes against 1118 single-unit (55/332).
-// Left: clear() (inline, the hint's 320 under 325) held in line twice and the array destructor in line
-// (a local copy) where the base calls 0xa837b0 and 0x134f620; the module inlined all three before
-// (docs/NOTES.md, the clear(0) copies of round 236C)
+// array destructor five times (0x134f620). With the arrays at +0x78 and +0x90 on the typed layer (round
+// 1761E) their empties are the calls of 0xa837b0; in a module of this unit with leaf_00a837b0,
+// leaf_0134f620, func_00c14bc0, leaf_00d66e30 and leaf_00ebf3f0 the destructor is 1219 bytes against
+// 1118 (50/293, first difference at instruction 8): not compared further.
 Object016b2468::~Object016b2468()
 {
     delete[] entriesa8;
@@ -51,14 +50,10 @@ void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int res
     unknown60 = holder->unknown50;
     unknown38 = unknown50.y;
     unknown3c = unknown50.y;
-    static_cast<Object016b2430 *>(references78[0].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references78[1].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references78[2].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    static_cast<Object016b2430 *>(references78[3].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    references78.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    references78.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
     if (reset) {
         unknown150 = 0;
         unknown160.set(0, 0, 0, 0);
@@ -85,20 +80,12 @@ void Object016b2468::FUN_00a82880(Holder00a82c70 *holder)
     unknown60 = holder->unknown50;
     unknown38 = unknown50.y;
     unknown3c = unknown50.y;
-    static_cast<Object016b2430 *>(references78[0].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references78[1].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references78[2].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    static_cast<Object016b2430 *>(references78[3].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
-    static_cast<Object016b2430 *>(references90[0].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references90[1].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    static_cast<Object016b2430 *>(references90[2].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    static_cast<Object016b2430 *>(references90[3].get())
-        ->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    references78.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    references78.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    references90.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references90.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
+    references90.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
+    references90.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
 }

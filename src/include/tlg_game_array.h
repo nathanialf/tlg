@@ -692,7 +692,7 @@ template <class T> class Array05943280 /* derived name */
     {
     }
 
-  private:
+  protected:
     /* the capacity is stored first, then the block and the array's owner
      * are read for the reallocation (FUN_001b59d0: `mov [rbx+0xc], eax` at
      * 0x1b5a1b, then `mov rsi, [rbx]; mov edx, [rbx+0x10]`); the block is
@@ -709,6 +709,7 @@ template <class T> class Array05943280 /* derived name */
             reallocateBlock(data, target * sizeof(T), alignof(T), D_5943280[allocator]));
     }
 
+  private:
     /* grow() through reallocateOwnedBlock (provisional: see its comment;
      * pushUnique, FUN_00ce22e0, and pushOwned, FUN_008ed120, are its users) */
     void growOwned(unsigned size) /* derived name */

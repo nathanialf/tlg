@@ -47,6 +47,18 @@ struct TreasureTable05827190 /* derived name */
     int unknown30; /* +0x30: cleared by "SaveData_NewGame" (0x1b3032) and by FUN_00a26c10 (0xa26efd) */
     u8 unknown34[0x4];
     Array05943280<Treasure05827190> treasures; /* +0x38 */
+    /* +0x50: the Names the script functions "IsTreasureEquipmentAblilities"
+     * and "IsTreasureEquipmentHandAblilities" search (FUN_002a5810,
+     * FUN_002a5950: `mov esi, [rdi+0x58]; mov rcx, [rdi+0x50]` at 0x2a5890
+     * and 0x2a59d0) */
+    Array05943280<Name> unknown50;
+
+    /* whether the name is one of those at +0x50 (the name taken by value:
+     * its copy's reference raised before the search, dropped after) */
+    bool has(Name name) const /* derived name */
+    {
+        return unknown50.indexOf(name) >= 0;
+    }
 };
 
 extern TreasureTable05827190 *D_5827190;

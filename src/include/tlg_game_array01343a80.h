@@ -112,11 +112,10 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
  * no destructor of its own, so a holder's destructor calls the shared one.
  * clear() and push() are Array05943280's clear() and push() over the shared
  * element (tlg_game_array.h), not inline: their callers call them
- * (0xa179fb, 0xa17de2, 0xa26dbb; 0xa175e1, 0xa183e6). The growth is
- * written out in push(): the shared array's grow() is private to it; the
- * reference is copied as the layer's own (the copy's raise out of line, as
- * every append's, tlg_game_node.h) into the shared element's slot, one
- * pointer either way. */
+ * (0xa179fb, 0xa17de2, 0xa26dbb; 0xa175e1, 0xa183e6). push() grows the
+ * block through the shared array's grow() and makes the slot's own
+ * reference from the layer's (tlg_game_node.h's converting copy, its raise
+ * out of line as every append's). */
 template <class T>
 class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* derived name */
 {
@@ -147,19 +146,9 @@ template <class T> void RefArray0134f620<T>::clear()
 template <class T> void RefArray0134f620<T>::push(const Ref00503fb0<T> &value)
 {
     unsigned index = count++;
-    if (count > capacity) {
-        unsigned step = count / 2 + 1;
-        step = step < unsigned(0x400000 / sizeof(Ref00503fb0<Object016b9108>))
-                   ? step
-                   : unsigned(0x400000 / sizeof(Ref00503fb0<Object016b9108>));
-        unsigned target = count + step;
-        target = target < 0x1fffffffu ? target : 0x1fffffffu;
-        capacity = target;
-        data = static_cast<Ref00503fb0<Object016b9108> *>(
-            reallocateBlock(data, target * sizeof(Ref00503fb0<Object016b9108>),
-                            alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
-    }
-    new (&data[index]) Ref00503fb0<T>(value);
+    if (count > capacity)
+        grow(count);
+    new (&data[index]) Ref00503fb0<Object016b9108>(value);
 }
 
 #endif

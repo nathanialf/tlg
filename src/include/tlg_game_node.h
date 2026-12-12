@@ -203,6 +203,15 @@ template <class T> class Ref00503fb0 /* derived name */
             raiseReference(object);
     }
 
+    /* a copy of a reference to a class that converts to this one's: the
+     * typed arrays put their elements in the shared array's slots with it
+     * (tlg_game_array01343a80.h's RefArray0134f620) */
+    template <class U> Ref00503fb0(const Ref00503fb0<U> &other) : object(other.get())
+    {
+        if (object)
+            raiseReference(object);
+    }
+
     ~Ref00503fb0()
     {
         release();
