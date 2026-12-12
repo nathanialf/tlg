@@ -3,24 +3,17 @@
 
 #include "tlg_hks.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b1c18.h"
 
-/* derived names: the object at +0x38 of the record at +0x108 of the object
- * the pointer at 0x57c9390 holds: its table of values by id (leaf_00a18070.cpp) */
-struct Object00a18070;
-
-struct Member057c9390_108 { /* derived name */
-    u8 unknown0[0x38];
-    Object00a18070 *unknown38; /* +0x38 */
-};
-
+/* derived names: the object the pointer at 0x57c9390 holds: the save
+ * record at +0x108, whose game progress holds the breakable records
+ * (leaf_00a18070.cpp) */
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Member057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
-
-void FUN_00a181f0(Object00a18070 *self, const Name &value, const Name &status); /* derived name */
 
 /* the script C function "SetBreakableStatus" (registered through
  * FUN_00c87e30, lea at 0x1db782): with exactly two arguments, the Names
@@ -41,7 +34,7 @@ int FUN_001b41c0(lua_State *state) /* derived name */
     if (count == 2) {
         Name value = nameArgument(state, 1);
         Name id = nameArgument(state, 2);
-        FUN_00a181f0(D_57c9390->unknown108->unknown38, value, id);
+        D_57c9390->unknown108->GameProgress.get()->FUN_00a181f0(value, id);
     }
     return 0;
 }

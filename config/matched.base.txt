@@ -13160,3 +13160,5 @@ FUN_00a26c10 src/game/unknown/leaf_00a26c10.cpp
 FUN_01389ca0 src/game/unknown/leaf_00a16020.cpp _ZN14Object016ce150D2Ev
 FUN_00a17930 src/game/unknown/leaf_00a17930.cpp _ZN14Object016ce24012FUN_00a17930Ev
 FUN_00a174c0 src/game/unknown/leaf_00a174c0.cpp _ZN14Object016ce20812FUN_00a174c0ERK4NameS2_
+FUN_001b3fd0 src/game/unknown/leaf_001b3fd0.cpp
+FUN_00ed1a40 src/game/sndx/leaf_00ed1a40.cpp _Z12FUN_00ed1a40PvPKvm

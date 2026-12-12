@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_entry01388db0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -76,7 +77,7 @@ static_assert(__builtin_offsetof(Table016ce240, unknown148) == 0x148 &&
 class Object016ce240 : public Object016b9108 /* derived name */
 {
   public:
-    Object016ce240(const Name &name) : Object016b9108(name), unknown30c(0)
+    Object016ce240(const Name &name) : Object016b9108(name)
     {
         FUN_00a17930();
     }
@@ -92,6 +93,24 @@ class Object016ce240 : public Object016b9108 /* derived name */
      * FUN_001b37c0, and "Trophy_SetupCondorEatenBarrels", FUN_001b3180) */
     void FUN_00a189b0(unsigned count); /* hungryEvent */
     void FUN_00a18a70(unsigned count); /* condorEatenBarrels */
+
+    /* derived names: the breakable records at +0xa0 read and written under
+     * the lock at +0x30c (leaf_00a18070.cpp), for the script functions
+     * "SetBreakableState" (FUN_001b3e80), "GetBreakableState" (FUN_001b3fd0),
+     * "SetBreakableStatus" (FUN_001b41c0) and FUN_001b4310: a state or a
+     * status added to the record of the Name, the states of the record
+     * of the Name (null without one; the Name by reference, 0x1b404b), and whether the record
+     * of the Name has the status (1 or 0) */
+    void FUN_00a17f20(const Name &value, const Name &id);
+    const Array05943280<Name> *FUN_00a18070(const Name &id);
+    void FUN_00a181f0(const Name &value, const Name &status);
+    int FUN_00a184a0(const Name &value, const Name &status);
+
+    /* derived names: the value a key has in the table at +0xa8 (the empty
+     * name for none), and a key's value set, each under the same lock
+     * (0xa1884c, 0xa18678); not written yet (func_004bc940.cpp calls them) */
+    Name FUN_00a18810(const Name &key);
+    void FUN_00a18640(const Name &key, const Name &value);
 
     /* the scene's name, by value (FUN_006459b0: the copy's `lock inc` at
      * 0x6459e4 before the name it is compared with is made) */
@@ -143,8 +162,11 @@ class Object016ce240 : public Object016b9108 /* derived name */
     int TestParticle;
     int AutoTrico;
     int EnableGI;
-    int NightTime;                             /* +0x308 */
-    int unknown30c;                            /* +0x30c: 0 from the constructor */
+    int NightTime; /* +0x308 */
+    /* +0x30c: the spin lock the breakable records and the table at +0xa8 are
+     * used under (`lock cmpxchg [rdi+0x30c]` at 0xa17f5c, 0xa180a5, 0xa18228,
+     * 0xa184de, 0xa18678 and 0xa1884c); 0 from the constructor (0xa178ac) */
+    Lock059458a4 lock30c;                      /* derived name */
     Array01343a80<Name> objectStatesSerialize; /* +0x310 */
 };
 

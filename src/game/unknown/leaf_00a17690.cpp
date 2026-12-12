@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00a17690: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it, the base stores the table's 64 and 0x18 at +0x2b8 and +0x30c's 0 as 4-byte stores where this build merges the first two into one 8-byte store and the second into the array's 16-byte clear. */
+/* NONMATCHING FUN_00a17690: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it the stores of the table's 64 and 0x18 at +0x2b8, the two Names at +0x2c8 and +0x2cc, +0x30c's 0 (the lock's own 4-byte store, round 1763E: the field is the class's Lock059458a4) and the array's 16-byte clear at +0x310 come in the base's order and widths (0xa17898 to 0xa178e4); 539 bytes single-unit. */
 #include <new>
 
 #include "tlg_game_creation.h"

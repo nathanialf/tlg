@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
 #include "tlg_game_characteranimationext.h"
@@ -122,6 +123,7 @@ struct Settings057c9390 { /* derived name */
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x100];
     Settings057c9390 *unknown100; /* +0x100 */
+    Object016b1c18 *unknown108;   /* +0x108: the save record (tlg_game_object016b1c18.h) */
 };
 
 extern Object057c9390 *D_57c9390;
@@ -902,4 +904,70 @@ void FUN_008ac880(Slider008ac880 *closure, Name label, Name help, /* derived nam
     FUN_0087a660(second, &place);
     if (before != after)
         FUN_0088b2b0(sound.string());
+}
+
+/* derived names: one treasure's entries in the menu, five names (the
+ * creating function calls FUN_008ad0f0 with five of them, 0x8a1e02 on):
+ * the treasure, then the names of its entries; the one at +0xc is read by
+ * FUN_008ad440 */
+struct Treasure008ad0f0 { /* derived name */
+    Name treasure;        /* +0x0 */
+    Name unknown4;        /* +0x4 */
+    Name unknown8;        /* +0x8 */
+    Name unknownc;        /* +0xc */
+    Name unknown10;       /* +0x10 */
+    u8 unknown14[0x18];   /* the five are 0x2c bytes apart (0x8a1df4, 0x8a1e0d); not traced */
+};
+
+/* derived name: whether the save record's perpetual data names the treasure
+ * among its "treasures", the name taken by value (the copy's `lock inc`
+ * before the record is read, its release after the search: 0x8ad12d to
+ * 0x8ad18d and 0x8ad308 to 0x8ad362) */
+inline bool isTreasureOpened(Name name) /* derived name */
+{
+    return D_57c9390->unknown108->PerpetualData.get()->treasures.indexOf(name) >= 0;
+}
+
+struct Equip008ad440;
+
+/* the second half (0x8ad435): the same closure's third capture, the
+ * treasure and the flag handed on */
+void FUN_008ad440(Equip008ad440 *closure, const Treasure008ad0f0 *treasure, /* derived name */
+                  bool selected);
+
+/* the creating function's closure FUN_008ad0f0 is called through: the
+ * setText closure at +0x8 and FUN_008ad440's closure at +0x10, each captured
+ * by reference; +0x0 is not read here */
+struct Treasure008ad0f0Closure { /* derived name */
+    void *unknown0;
+    SetText008ac030 *setText; /* +0x8 */
+    Equip008ad440 *equip;     /* +0x10 */
+};
+
+/* one treasure's entries shown: the first two given the text of a chosen
+ * entry where the treasure is opened and the flag is set, the text of one
+ * left otherwise; the entry at +0x10, where there is one, cleared while the
+ * treasure is not opened; then the second half */
+// NONMATCHING: 216/222 single-unit at 848 bytes of 848 (round 1763E, four compiles): the base's
+// blocks, frame, slots and registers. Left, two orders inside a block: (1) before the second
+// setText the base reloads the closure and reads its setText ahead of the name's load and its
+// `shl` (0x8ad247 to 0x8ad258: `mov rax, [rbp-0x50]; mov ecx, [r12+8]; lea rdx; mov rax, [rax+8];
+// shl rcx, 5`), this build reads the name first (`mov ecx, [r12+8]; mov rax, [rbp-0x50]; lea rdx;
+// shl rcx, 5; mov rax, [rax+8]`); (2) before the third the base makes the name table's address
+// after the closure's setText is read (`lea rdx` at 0x8ad378), this build one instruction before
+// it. The class of FUN_008acb00's note (the order around a `lock inc`'s inputs). The texts are
+// chosen by a nested conditional (the base's two cmovs, `test r14b, r14b; cmove` then `test r13d,
+// r13d; cmovs`); `opened && selected` gives one merged branch condition and `xor dl, 1`.
+void FUN_008ad0f0(Treasure008ad0f0Closure *closure,
+                  const Treasure008ad0f0 *treasure, /* derived name */
+                  bool selected)
+{
+    const bool opened = isTreasureOpened(treasure->treasure);
+    (*closure->setText)(treasure->unknown4,
+                        opened ? (selected ? D_581e820 : D_581e824) : D_581e824);
+    (*closure->setText)(treasure->unknown8,
+                        opened ? (selected ? D_581e820 : D_581e824) : D_581e824);
+    if (!(treasure->unknown10 == Name()) && !isTreasureOpened(treasure->treasure))
+        (*closure->setText)(treasure->unknown10, D_581e80c);
+    FUN_008ad440(closure->equip, treasure, selected);
 }

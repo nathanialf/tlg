@@ -1,27 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b1c18.h"
 
 /* derived names: FUN_0088b4e0 calls it after each Name it adds to the array
- * at +0x50 of the record at +0x30 of the record at +0x108 of the object the
+ * at +0x50 ("equipTreasures") of the perpetual data of the save record, +0x108 of the object the
  * pointer at 0x57c9390 holds (0x8a1901, 0x8a1bf0, 0x8a1d7b): the state at
  * 0x581d1d0 becomes 2 when the array holds the Name at 0x581d1d4, else 1 when
  * it holds the one at 0x581d1d8, else 0, and the object the Name at 0x581d1dc
  * names (of the type D_581d718 points to, usable by this thread) takes it at
  * +0x148. The classes are not traced. */
-struct Record00850590 { /* derived name */
-    u8 unknown0[0x50];
-    Array05943280<Name> names; /* +0x50 */
-};
-
-struct Member00850590 { /* derived name */
-    u8 unknown0[0x30];
-    Record00850590 *unknown30; /* +0x30 */
-};
-
 struct Game00850590 { /* derived name */
     u8 unknown0[0x108];
-    Member00850590 *unknown108; /* +0x108 */
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 struct Named00850590 : Object016b9108 /* derived name */
@@ -44,8 +35,8 @@ void FUN_00850590() /* derived name */
     int state = 0;
     D_581d1d0 = 0;
     Game00850590 *game = D_57c9390;
-    if (game && game->unknown108 && game->unknown108->unknown30) {
-        const Array05943280<Name> &names = game->unknown108->unknown30->names;
+    if (game && game->unknown108 && game->unknown108->PerpetualData.get()) {
+        const Array05943280<Name> &names = game->unknown108->PerpetualData.get()->equipTreasures;
         if (names.indexOf(D_581d1d4) >= 0) {
             D_581d1d0 = 2;
             state = 2;
