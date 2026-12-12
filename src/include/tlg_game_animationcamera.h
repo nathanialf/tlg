@@ -23,6 +23,13 @@ class AnimationCamera : public Object016c7d08
   public:
     virtual ~AnimationCamera();
 
+    /* slot 5: FUN_00afa950: an object of the type at 0x5939080 made and kept
+     * at +0x1b8, then the Init message */
+    virtual void Init();
+    virtual void slot6(); /* FUN_00afaa90: the reference at +0x1b8 emptied */
+    virtual void slot7(const Source0061aeb0 *source); /* FUN_00afab30: empty */
+    virtual void slot8(const Source0061aeb0 *source); /* FUN_00afab40; not traced */
+
     u8 unknown60[0x64];
     int unknownc4; /* +0xc4: the int the slot at 0x16b4730 gives the node's view (+0x4dc) */
     u8 unknownc8[0x84];

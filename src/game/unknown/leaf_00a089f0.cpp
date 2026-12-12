@@ -105,7 +105,7 @@ int FUN_00a089f0(lua_State *state) /* derived name */
             isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
         int taken = 0;
         if (Object016b85e0 *node = relocater->node) {
-            node->slot7();
+            node->FUN_00c59010();
             relocater->unknown60 = node->unknown140;
             relocater->unknown70 = node->unknown120;
             taken = 1;

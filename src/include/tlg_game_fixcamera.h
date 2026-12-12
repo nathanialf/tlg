@@ -45,6 +45,16 @@ class FixCamera : public Object016c7d08
   public:
     virtual ~FixCamera();
 
+    /* slot 5: FUN_0061ae60: the entries (26 of them, each record's value
+     * 2), then the Init message; FUN_0061ab50 calls it directly too */
+    virtual void Init();
+    virtual void slot6(); /* FUN_0061aea0: empty */
+
+    /* FUN_0061aeb0, slot 7: the source's row at +0x120 kept at +0x60, its
+     * row at +0x140 through FUN_0134ab60 at +0x70 */
+    virtual void slot7(const Source0061aeb0 *source);
+    virtual void slot8(const Source0061aeb0 *source); /* FUN_0061af10; not traced */
+
     Float4A unknown60; /* +0x60: FUN_0061aeb0; the point (FUN_0061bd60) */
     Float4A unknown70; /* +0x70: FUN_0061aeb0; the angles (FUN_0061bd60) */
     float unknown80;   /* +0x80: 70 from the constructor */

@@ -99,7 +99,7 @@ Object016baba8::Object016baba8(const Name &name)
     Object016b85e0::flags |= 4;
     /* the entity's own slot 7, called directly (0xd7e1b9: `call 0xc59010`;
      * the class does not override it) */
-    Object016b85e0::slot7();
+    Object016b85e0::FUN_00c59010();
     D_5938c40->world->lockRead();
     FUN_00c569b0(this, 0);
     D_5938c40->world->unlockRead();

@@ -54,7 +54,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * the world's write lock (FUN_00b44ec0, FUN_00b45280) */
     virtual void addChild(Object016b9108 *child);    /* derived name; FUN_00c573b0 */
     virtual void removeChild(Object016b9108 *child); /* derived name; FUN_00c575d0 */
-    virtual void slot7();                            /* derived name; FUN_00c59010 */
+    virtual void FUN_00c59010();                     /* slot 7 (D15) */
     virtual void slot8();                            /* derived name; 0x1af750 */
     virtual void slot9();                            /* derived name; 0x1af750 */
 

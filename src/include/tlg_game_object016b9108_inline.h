@@ -128,21 +128,6 @@ class Object016cada8 : public Object016b9108 /* derived name */
     Float4 unknown50;  /* +0x50: zero from the constructor; not traced */
 };
 
-/* derived names: the class whose vtable is at 0x16cb5b8
- * (config/vtables.derived.base.txt, stored by FUN_00690560): its slots 2 to
- * 4 are the base's. 0x2e0 bytes (`mov edi, 0x2e0` before operator new in its
- * creator FUN_00685d90). Its own fields are not traced. */
-class Object016cb5b8 : public Object016b9108 /* derived name */
-{
-  public:
-    Object016cb5b8(const Name &name); /* 0x690560, its row named after it (D15) */
-
-    virtual ~Object016cb5b8() {}
-
-  private:
-    u8 unknown24[0x2bc];
-};
-
 /* derived names: the class whose vtable is at 0x16cb920
  * (config/vtables.derived.base.txt, stored by FUN_007a1fb0): its slots 2 to
  * 4 are the base's. 0x80 bytes (`mov edi, 0x80` before operator new in its

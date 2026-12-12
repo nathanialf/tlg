@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_object016aeab0.h"
+#include "tlg_libc.h"
 #include "tlg_game_object01388080.h"
 
 /* derived names: the record at +0x68 of the object the pointer at
@@ -21,12 +23,11 @@ struct Game00822740 { /* derived name */
 
 extern Game00822740 *D_57c9390;
 
-// NONMATCHING: the base takes the sine of five times the time at +0x18c of
-// 0x5938c40 (`call` of _FSin with 0, 0 at 0x8227ac) before the marks and
-// uses no result: the open class of a value computed and not used; not written
-// (a discarded sinf() is removed: clang gives the builtin's declaration
-// readnone, so the base's kept call went to a function not known pure).
-// Without the call the build needs no frame: 0/37 here
+/* derived name: slot 10: when both held objects and the current one are
+ * set (and the mode at +0x24c is 0 only for a current one held), a pulse of
+ * the game's time (the sine of five times it, 0x8227ac) for the debug draw,
+ * empty in the retail build (tlg_game_debug_draw.h), then both held objects
+ * marked */
 void Object016aeab0::slot10(int)
 {
     Marked00822740 *first = held238.get();
@@ -40,6 +41,7 @@ void Object016aeab0::slot10(int)
         return;
     if (unknown24c == 0 && !(first->name == current->name) && !(second->name == current->name))
         return;
+    debugDrawValue(sin(D_5938c40->unknown18c * 5.0f));
     held238.get()->flags238 |= 2;
     held240.get()->flags238 |= 2;
 }

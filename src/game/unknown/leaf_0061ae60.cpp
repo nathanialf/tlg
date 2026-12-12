@@ -18,21 +18,20 @@ FixCamera::~FixCamera()
     FUN_00c831d0(this, D_158983a, D_17ac870[name.index].string0);
 }
 
-/* Slot 5 of the vtable (its pointer at 0x16abf30), written as a free
- * function: calls FUN_00afded0 with 26 and 2, then logs the Init message
- * with the name's string, a tail call. Called also directly by
- * FUN_0061ab50. */
-void FUN_0061ae60(FixCamera *self) /* derived name */
+/* FUN_0061ae60: slot 5 of the vtable (its pointer at 0x16abf30): calls
+ * FUN_00afded0 with 26 and 2, then logs the Init message with the name's
+ * string, a tail call. Called also directly by FUN_0061ab50. */
+void FixCamera::Init()
 {
-    self->initEntries(26, 2);
-    FUN_00c831d0(self, D_158984f, D_17ac870[self->name.index].string0);
+    initEntries(26, 2);
+    FUN_00c831d0(this, D_158984f, D_17ac870[name.index].string0);
 }
 
-/* The function at 0x16abf40 in the vtable, written as a free function:
- * copies the row at +0x120 of its source and FUN_0134ab60's answer for the
- * row at +0x140 into the rows at +0x60 and +0x70. */
-void FUN_0061aeb0(FixCamera *self, const Source0061aeb0 *source) /* derived name */
+/* FUN_0061aeb0: slot 7 (its pointer at 0x16abf40): copies the row at
+ * +0x120 of its source and FUN_0134ab60's answer for the row at +0x140
+ * into the rows at +0x60 and +0x70. */
+void FixCamera::slot7(const Source0061aeb0 *source)
 {
-    self->unknown60 = source->unknown120;
-    self->unknown70 = FUN_0134ab60(source->unknown140);
+    unknown60 = source->unknown120;
+    unknown70 = FUN_0134ab60(source->unknown140);
 }

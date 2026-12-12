@@ -9,5 +9,5 @@ void FUN_00c59ef0(Object016b85e0 *node) /* derived name */
     if (node->parent && !(node->unknown24 & 2)) {
         FUN_00c59ef0(node->parent);
     }
-    node->slot7();
+    node->FUN_00c59010();
 }

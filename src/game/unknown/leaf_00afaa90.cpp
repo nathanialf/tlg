@@ -1,15 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_node.h"
+#include "tlg_game_animationcamera.h"
 
-/* derived names: empties the counted reference at +0x1b8 of the object, by
- * compare-and-swap. The owner and the referenced object's class are not
- * traced. */
-struct Object00afaa90 { /* derived name */
-    u8 unknown0[0x1b8];
-    AtomicRef0045c470<Object016b9108> unknown1b8; /* +0x1b8 */
-};
-
-void FUN_00afaa90(Object00afaa90 *self) /* derived name */
+/* FUN_00afaa90: AnimationCamera's slot 6 (tlg_game_animationcamera.h; its
+ * pointer at 0x16b4708 of the vtable at 0x16b46c8): empties the counted
+ * reference at +0x1b8, by compare-and-swap. */
+void AnimationCamera::slot6()
 {
-    self->unknown1b8.clear();
+    held1b8.clear();
 }

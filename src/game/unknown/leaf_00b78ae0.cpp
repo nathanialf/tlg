@@ -80,6 +80,6 @@ int Object016b6c98::slot11()
         D_5938c40->world->unlockRead();
     }
     FUN_00b78360(this);
-    node->slot7();
+    node->FUN_00c59010();
     return 1;
 }

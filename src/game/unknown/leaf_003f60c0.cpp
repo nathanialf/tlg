@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9638.h"
 #include "tlg_game_quaternion.h"
@@ -49,13 +50,18 @@ static inline Float4A rotationY(float degrees) /* derived name */
     return Float4A(q.x, q.y, q.z, q.w);
 }
 
-/* NONMATCHING: 9/115 in a mini with func_00503fb0.cpp (251 bytes for 447).
- * First residual: the base calls FUN_0134b900 into a temporary and copies it
- * into each turn lane by lane (`mov rax, [rbp-0x50]; mov [rbp-0x40], eax; shr
- * rax, 0x20`: a Float4A copy constructor, cookbook 23900); here the call
- * writes the turn itself (frame 0x88 for 0xb8). Next: the walk of the named
- * node's types (kindOf) is kept in the base with its result unused and is
- * deleted here with the lookup. */
+/* NONMATCHING: 373 bytes for 447 in a mini with src/game/debug_draw.cpp (round 1802S, 4
+ * compiles): with the turns and the found node handed to the debug draws (empty in the retail
+ * build, tlg_game_debug_draw.h) the walk of the node's types is the base's (0x3f61f1 to
+ * 0x3f625b). Left: the base calls FUN_0134b900 into a temporary and copies it into each turn
+ * (`mov rax, [rbp-0x50]; mov [rbp-0x40], eax; shr rax, 0x20`: load, two stores, cookbook 23900),
+ * frame 0xb8; here every call writes the turn itself (frame 0x98), 373 bytes for the
+ * helper as written, its lanes assigned one by one, and the lanes assigned in place without it.
+ * The unit-stage IR of the helper's lane form shows each copy as one <4 x i32> load and store,
+ * which the link's MemCpyOpt (call slot) can fold into the call. Lead: a form
+ * whose copy is not one whole-vector load and store at the unit stage (FUN_0134b900's own type,
+ * 83 callers, a Float4A returned through the hidden pointer, not tried). Slot order in the base:
+ * yaw, its temporary, left, temporary, right, temporary, turned, toLeft, base, toRight, base2. */
 /* FUN_003f60c0: three turns of the owner's rotation made and the node the
  * holder's name gives looked up; nothing is kept (what used them is not in
  * this build) */
@@ -77,6 +83,9 @@ void Object016a9638::slot9(const Context003f60c0 *context)
     FUN_013439c0(&base2, &rotation, &yaw);
     Float4A toRight;
     FUN_013439c0(&toRight, &base2, &right);
+    debugDrawVector(turned);
+    debugDrawVector(toLeft);
+    debugDrawVector(toRight);
     if (name.index != 0)
-        findNamed<Object016b9108>(name, D_5939080);
+        debugDrawObject(findNamedInLine<Object016b9108>(name, D_5939080));
 }

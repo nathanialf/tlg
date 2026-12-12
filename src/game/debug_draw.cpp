@@ -3,3 +3,9 @@
 #include "tlg_game_debug_draw.h"
 
 void debugDrawValue(const float &) /* derived name */ {}
+
+void debugDrawVector(const Float4A &) /* derived name */ {}
+
+void debugDrawPoint(const Float4A &, unsigned) /* derived name */ {}
+
+void debugDrawObject(const void *) /* derived name */ {}

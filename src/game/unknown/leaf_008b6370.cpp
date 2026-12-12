@@ -23,16 +23,16 @@ extern Game008b6370 *D_57c9390;
  * and +0x64 cleared while the game's pointer at +0x80 is set */
 void Object016aff88::FUN_008b6370()
 {
-    for (unsigned i = 0; i < objectsa8.size(); ++i)
-        FUN_00c57220(objectsa8.at(i).get());
-    objectsa8.clear(0);
+    for (unsigned i = 0; i < entities.size(); ++i)
+        FUN_00c57220(entities.at(i).get());
+    entities.clear(0);
     FUN_008b6090(reinterpret_cast<Owner008b6090 *>(this));
-    helda0.clear();
-    held70.clear();
-    unknown48 = 1;
-    unknown4c = 0;
-    unknown50 = -1;
-    unknown198 = 0;
+    Entity.clear();
+    BreakEvent.clear();
+    need_initialize = 1;
+    initialized = 0;
+    activated = -1;
+    delay_frame = 0;
     if (unknown64 && D_57c9390->unknown80)
         unknown64 = 0;
 }

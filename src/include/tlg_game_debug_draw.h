@@ -8,6 +8,13 @@
 #ifndef TLG_GAME_DEBUG_DRAW_H
 #define TLG_GAME_DEBUG_DRAW_H
 
-void debugDrawValue(const float &value); /* derived name */
+struct Float4A; /* tlg_math.h */
+
+void debugDrawValue(const float &value);    /* derived name */
+void debugDrawVector(const Float4A &value); /* derived name */
+/* derived name: the point numbered `index` of a series */
+void debugDrawPoint(const Float4A &point, unsigned index); /* derived name */
+/* derived name: an object the caller found (its address only) */
+void debugDrawObject(const void *object); /* derived name */
 
 #endif

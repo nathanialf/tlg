@@ -4,6 +4,7 @@
 
 #include "tlg_game_creation.h"
 #include "tlg_game_object016b9108_inline.h"
+#include "tlg_game_object016cb5b8.h"
 
 /* derived name: the record of the class's type, left for Object016b9108's
  * constructor (`mov rax, [0x5813f48]; mov [0x59458a8], rax` before the

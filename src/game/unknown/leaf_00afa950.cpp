@@ -23,13 +23,12 @@ struct Value00afa950 : Object016b9108 {
 
 extern const char D_15ab50a[]; /* "AnimationCamera(%s)::Init\n" */
 
-/* Slot 5 of AnimationCamera's vtable (its pointer at 0x16b4700), written
- * as a free function as FollowCamera's (leaf_0061c420.cpp): an object of
- * the type at 0x5939080 is made under the empty name (FUN_00cbc5a0, mode 0)
- * and the reference at +0x1b8 set to it, then the Init message with the
- * name's string. */
-void FUN_00afa950(AnimationCamera *self) /* derived name */
+/* FUN_00afa950: slot 5 of AnimationCamera's vtable (its pointer at
+ * 0x16b4700): an object of the type at 0x5939080 is made under the empty
+ * name (FUN_00cbc5a0, mode 0) and the reference at +0x1b8 set to it, then
+ * the Init message with the name's string. */
+void AnimationCamera::Init()
 {
-    self->held1b8.set(Value00afa950::make());
-    FUN_00c831d0(self, D_15ab50a, D_17ac870[self->name.index].string0);
+    held1b8.set(Value00afa950::make());
+    FUN_00c831d0(this, D_15ab50a, D_17ac870[name.index].string0);
 }

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b85e0.h"
@@ -54,12 +55,15 @@ struct Game00a52ec0 { /* derived name */
 
 extern Game00a52ec0 *D_57c9390;
 
+/* derived name: the type at 0x5827d10 (leaf_00a45430.cpp: the type of the sound's objects) */
+extern const Type00503fb0 *D_5827d10;
+
 /* Slot 11: for an object with bit 0 of +0x24 set and a parent, when the
  * pool is held and the record at +0x78 of 0x57c9390 has its +0x9c set, the
- * pool's word at +0x48 reset */
-// NONMATCHING: the base then walks the parent's type chain to the type at
-// 0x5827d10 (::isKindOf inlined, its result unused: 0xa52f0a to 0xa52f2b),
-// the open class of a list walk whose result is unused; not written
+ * pool's word at +0x48 reset, then the parent drawn for debugging when it
+ * is of the type at 0x5827d10 (the draw empty in the retail build,
+ * tlg_game_debug_draw.h: the base keeps the walk of the parent's types,
+ * 0xa52f0a to 0xa52f2b) */
 void Object016b2060::slot11()
 {
     if ((unknown24 & 1) == 0 || !parent)
@@ -71,4 +75,6 @@ void Object016b2060::slot11()
     if (!mode || !mode->unknown9c)
         return;
     held->resetLayer();
+    if (parent->isKindOfInLine(D_5827d10))
+        debugDrawObject(parent);
 }
