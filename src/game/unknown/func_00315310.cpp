@@ -182,3 +182,52 @@ Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* deri
     FUN_013439c0(&product, &rotation, &second);
     return product;
 }
+
+/* derived names: the point (x, y, z) turned by the rotation, lane by lane:
+ * the rotation's y and z and the point's y and z each held in every lane of
+ * a vector and taken lane by lane by this file's VECTOR_MASK_XY (the mask
+ * read as two 8-byte integers, each pick an address chosen and the lane read
+ * through it), the w of the result zero. FUN_0134b990 and FUN_0135b050 call
+ * it. */
+// NONMATCHING: 476 bytes for 480 (round 1810S, 6 compiles). The base's in kind: the out pointer
+// (no `mov rax` at the end), the four broadcasts' slots (y -0x40, z -0x50, the rotation's y -0x60
+// and z -0x70), the mask as two 8-byte loads and the nine picks, the loads of the rotation and the
+// squares and the diagonal terms in the base's order and registers (to the vpermilps of z at
+// 0x315afe). Left: the base computes the six products of picks (0x315b2e to 0x315b42) before any
+// other product and loads z's picks late (0x315b5e, 0x315b8a, the x lane folded); here the two
+// doubled picks are loaded first and the rotation's y*w product is made before the broadcasts are
+// stored; the base keeps one more register (r13, frame 0x48) for it. Lead: the list-ilp order of
+// the off-diagonal terms (named terms d0..d2 after the t's: worse).
+void FUN_00315a10(Float4A *out, const Float4A &rotation, float x, float y,
+                  float z) /* derived name */
+{
+    const float qx = rotation.x;
+    const float qy = rotation.y;
+    const float qz = rotation.z;
+    const float qw = rotation.w;
+    const float xx = qx * qx;
+    const float ww = qw * qw;
+    const float yy = qy * qy;
+    const float zz = qz * qz;
+    const float wx = ww - xx; /* derived name */
+    const float sx = (xx - yy - zz + ww) * x;
+    const float sy = (yy - zz + wx) * y;
+    const float sz = (zz - yy + wx) * z;
+    const Vector4 y4(y, y, y, y);
+    const Vector4 z4(z, z, z, z);
+    const Vector4 qy4(qy, qy, qy, qy);
+    const Vector4 qz4(qz, qz, qz, qz);
+    const Vec4 a = select(qy4.v, qz4.v, VECTOR_MASK_XY);
+    const Vec4 b = select(qz4.v, qy4.v, VECTOR_MASK_XY);
+    const Vec4 c = select(y4.v, z4.v, VECTOR_MASK_XY);
+    const float t0 = qx * lane(b, 0) - qw * lane(a, 0);
+    const float t1 = qx * lane(b, 1) + qw * lane(a, 1);
+    const float t2 = qx * lane(b, 2) - qw * lane(a, 2);
+    const float ox = ((qz * qx + qy * qw) * lane(c, 0) + t0 * y) * 2.0f + sx;
+    const float oy = sy + (qz * qy - qw * qx) * (lane(c, 1) * 2.0f) + t1 * (x * 2.0f);
+    const float oz = sz + (qz * qy + qw * qx) * (lane(c, 2) * 2.0f) + t2 * (x * 2.0f);
+    out->x = ox;
+    out->y = oy;
+    out->z = oz;
+    out->w = 0.0f;
+}

@@ -13,6 +13,7 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_game_object01367090.h"
+#include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -255,6 +256,89 @@ void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
     }
     slot.get()->unknown74 = 0;
     new (target) Ref00503fb0<Object016cd3f8>(slot.get());
+}
+
+/* derived name: a point turned back in place by the inverse of a rotation (leaf_0135b050.cpp) */
+Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+
+/* derived names: the target point held off the body: taken into the frame
+ * of the skeleton's root (its position, the skeleton's plus its data's, and
+ * the product of their rotations turned to w not negative), its x kept to
+ * one side (1: not above -epsilon, 2: not below epsilon) by a share that
+ * grows from 0 to 1 as z goes from 0.2 to 0.4, put back in the world, then
+ * taken into the frame of the target's entry 7 and pushed out to 0.35 from
+ * it when nearer; written to out after each step (called by FUN_01202480 and
+ * FUN_01203d30) */
+// NONMATCHING: 1278 bytes for 1343, 21 of 282 (round 1810F, 2 compiles): the flow, the calls, both
+// lazy joint(fade, 7) reads, the root frame's product and its turn to w not negative (the pointer
+// picks, 0x120204b) and the copies out are the base's. Left: (1) the base stores the frame's position
+// as a 16-byte zero (0x1201f80) before its lanes; here the zero lanes are dropped; (2) the base builds
+// each point (the turned-back target, the held one, the offset, the reach) as a NEW object in one slot
+// (-0x40), all four lanes stored each time, the old one read as two 64-bit loads (0x12020d0); here the
+// point is assigned in place (y and w not stored again) and the share is a branch, where the base
+// computes it whole (vminss, vcmpltss, vandnps at 0x120211a). Lead: the points as the by-value
+// parameters of two small inline helpers (turned back into a frame, turned out of it: each used twice),
+// whose temporaries end with their calls; the frame's zero as Frame016c1128's vector zero.
+void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
+                  const Float4A *target) /* derived name */
+{
+    FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    const float x = skeleton.position.x + skeleton.data->position.x;
+    const float y = skeleton.position.y + skeleton.data->position.y;
+    const float z = skeleton.position.z + skeleton.data->position.z;
+    frame.position.x = x;
+    frame.position.y = y;
+    frame.position.z = z;
+    frame.position.w = skeleton.position.w;
+    Float4A product;
+    FUN_013439c0(&product, &skeleton.rotation, &skeleton.data->rotation);
+    frame.rotation = product;
+    makeWPositive(frame.rotation);
+    Float4A point(target->x - x, target->y - y, target->z - z, target->w);
+    FUN_0135b050(&frame.rotation, &point);
+    float bound = point.x;
+    if (side == 1) {
+        if (point.x > -VECTOR_EPSILON_VALUE)
+            bound = -VECTOR_EPSILON_VALUE;
+    } else if (side == 2) {
+        if (point.x < VECTOR_EPSILON_VALUE)
+            bound = VECTOR_EPSILON_VALUE;
+    }
+    const float height = point.z < 0.2f ? 0.2f : (point.z > 0.4f ? 0.4f : point.z);
+    const float share = (height - 0.2f) * 5.0f;
+    point = Float4A(bound + (point.x - bound) * share, point.y, point.z, point.w);
+    FUN_0134b990(&frame.rotation, &point);
+    point.x += x;
+    point.y += y;
+    point.z += z;
+    const Float4A world(point);
+    *out = world;
+
+    const FadeTargetEntry013d2490 &entry = joint(fade, 7);
+    point = Float4A(world.x - entry.unknown50.x, world.y - entry.unknown50.y,
+                    world.z - entry.unknown50.z, world.w);
+    FUN_0135b050(&entry.unknown60, &point);
+    float ox = point.x;
+    float oy = point.y;
+    float oz = point.z;
+    const float lengthSquared = ox * ox + oy * oy + oz * oz;
+    const float length = sqrtf(lengthSquared);
+    if (length < 0.35f) {
+        const float unit = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / length : 0.0f;
+        ox = ox * 0.35f * unit;
+        oy = oy * 0.35f * unit;
+        oz = oz * 0.35f * unit;
+    }
+    point = Float4A(ox, oy, oz, point.w);
+    const FadeTargetEntry013d2490 &again = joint(fade, 7);
+    FUN_0134b990(&again.unknown60, &point);
+    point.x = again.unknown50.x + point.x;
+    point.y = again.unknown50.y + point.y;
+    point.z = again.unknown50.z + point.z;
+    const Float4A placed(point);
+    *out = placed;
 }
 
 /* derived names: a two-bone limb as FUN_01475a20 solves it (its other

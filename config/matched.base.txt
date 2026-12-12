@@ -13242,3 +13242,4 @@ FUN_00d7dd00 src/game/unknown/leaf_00d7e240.cpp _ZN14Object016baba8C1ERK4Name
 _ZN14Object016aff88C1ERK4Name src/game/unknown/leaf_008b54e0.cpp
 _ZN14Object016cb5b8C1ERK4Name src/game/unknown/leaf_00690560.cpp
 FUN_013ce660 src/game/unknown/func_00f509e0.cpp _Z12FUN_013ce660P20FadeSkeleton013ce2d0P7Float4AiPK16FadePose013d4610
+FUN_00fd8c80 src/game/unknown/leaf_00fd8c80.cpp _Z12FUN_00fd8c80P14Object00fd8c80

@@ -18,6 +18,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
+#include "tlg_types.h"
 
 /* derived name: four floats in one 16-byte register, set lane by lane from
  * floats, or from four integers for a lane mask (the x mask is built as an
@@ -75,13 +76,52 @@ static const Vector4 VECTOR_X(1.0f, 0.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Y(0.0f, 1.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Z(0.0f, 0.0f, 1.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_W(0.0f, 0.0f, 0.0f, 1.0f); /* derived name */
-static const Vector4 VECTOR_MASK_W(0u, 0u, 0u, ~0u);   /* derived name */
-static const Vector4 VECTOR_MASK_Z(0u, 0u, ~0u, 0u);   /* derived name */
-static const Vector4 VECTOR_MASK_Y(0u, ~0u, 0u, 0u);   /* derived name */
-static const Vector4 VECTOR_MASK_X(~0u, 0u, 0u, 0u);   /* derived name */
-static const Vector4 VECTOR_MASK_XY(~0u, ~0u, 0u, 0u); /* derived name */
-static const Vector4 VECTOR_MASK_XZ(~0u, 0u, ~0u, 0u); /* derived name */
-static const Vector4 VECTOR_MASK_XW(~0u, 0u, 0u, ~0u); /* derived name */
+
+/* derived name: a lane mask, four 32-bit integer lanes, all ones where a
+ * lane is chosen. Built as one vector (each initializer stores it with the
+ * other constants, 16 bytes from the pool) and read as integers: the base
+ * reads a mask only as two 8-byte loads, `mov r8, [mask]`, `mov rdx, [mask +
+ * 8]`, then `test edx, edx` or `shr rdx, 32` per lane (FUN_00fc6e40 at
+ * 0xfc6f2d, FUN_013e4c20, FUN_00615920 and five more), which is a 16-byte
+ * object of integer class passed by value in its two eightbytes. */
+union VectorMask /* derived name */
+{
+    VectorMask(u32 x, u32 y, u32 z, u32 w) : v(_mm_castsi128_ps(_mm_setr_epi32(x, y, z, w))) {}
+
+    Vec4 v;
+    u32 lanes[4];
+};
+
+static const VectorMask VECTOR_MASK_W(0u, 0u, 0u, ~0u);   /* derived name */
+static const VectorMask VECTOR_MASK_Z(0u, 0u, ~0u, 0u);   /* derived name */
+static const VectorMask VECTOR_MASK_Y(0u, ~0u, 0u, 0u);   /* derived name */
+static const VectorMask VECTOR_MASK_X(~0u, 0u, 0u, 0u);   /* derived name */
+static const VectorMask VECTOR_MASK_XY(~0u, ~0u, 0u, 0u); /* derived name */
+static const VectorMask VECTOR_MASK_XZ(~0u, 0u, ~0u, 0u); /* derived name */
+static const VectorMask VECTOR_MASK_XW(~0u, 0u, 0u, ~0u); /* derived name */
+
+/* derived name: lane by lane, b's lane where the mask's is set, else a's
+ * (the order of `vblendvps`); each lane an lvalue of one vector or the
+ * other, read through the address chosen (`cmove` of the two addresses, `or`
+ * 4, 8, 12, then the load). The mask is taken by value. */
+static inline Vec4 select(const Vec4 &a, const Vec4 &b, VectorMask mask) /* derived name */
+{
+    Vec4 result;
+    for (int i = 0; i < 4; ++i)
+        lane(result, i) = lane(mask.lanes[i] == 0 ? a : b, i);
+    return result;
+}
+
+/* derived name: the same over four floats in memory: each lane copied from
+ * the object chosen, the four read before the four are stored (`cmove` of
+ * the two addresses, four 32-bit integer loads, then the stores: FUN_013e4c20
+ * at 0x13e4dc3, FUN_00615920 at 0x615aba, FUN_00f541c0 at 0xf54278,
+ * FUN_013d99f0 at 0x13d9ac0, FUN_013f3850 at 0x13f3ac5) */
+static inline Float4A select(const Float4A &a, const Float4A &b, VectorMask mask) /* derived name */
+{
+    return Float4A((mask.lanes[0] == 0 ? a : b).x, (mask.lanes[1] == 0 ? a : b).y,
+                   (mask.lanes[2] == 0 ? a : b).z, (mask.lanes[3] == 0 ? a : b).w);
+}
 
 /* derived name: lane by lane, a's lane where x's is under limit's, else
  * b's; each lane an lvalue of one vector or the other, read through the

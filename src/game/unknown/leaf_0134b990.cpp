@@ -1,9 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_math.h"
 
-/* derived name: the library region's point turned by a rotation, returned by
- * value through the hidden pointer (a 16-byte aligned result) */
-Float4A FUN_00315a10(const Float4A &rotation, float x, float y, float z); /* derived name */
+/* derived name: the point (x, y, z) turned by a rotation, written to the
+ * first argument (func_00315310.cpp; no `mov rax` of the out pointer at its
+ * end, 0x315bd2 to 0x315be9: an out pointer, not a returned value) */
+void FUN_00315a10(Float4A *out, const Float4A &rotation, float x, float y,
+                  float z); /* derived name */
 
 /* derived names: a point turned in place by the rotation at the first
  * argument, through FUN_00315a10 (the result's slot on the stack copied
@@ -22,6 +24,8 @@ Float4A FUN_00315a10(const Float4A &rotation, float x, float y, float z); /* der
  * at 0xff5ce2), this body stores it aligned through `point`. */
 Float4A *FUN_0134b990(const Float4A *rotation, Float4A *point) /* derived name */
 {
-    *point = FUN_00315a10(*rotation, point->x, point->y, point->z);
+    Float4A turned;
+    FUN_00315a10(&turned, *rotation, point->x, point->y, point->z);
+    *point = turned;
     return point;
 }

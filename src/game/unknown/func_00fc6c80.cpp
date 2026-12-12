@@ -67,24 +67,18 @@ void FUN_00fc7060(Array05943280<Entry00fc7060> *entries) /* derived name */
  * VECTOR_MASK_W marks. Every pick is an lvalue of one vector or the other,
  * read through the address chosen. FUN_00fbecb0 calls it (three calls per
  * joint). */
-// NONMATCHING: 521 bytes for 523 (round 1689E, four compiles and two diagnostics). The base's in
-// kind: the frame's four vectors in order (lengths, unit, root, picked), VECTOR_ONE read once as a
-// vector before everything, lane 0's divisor a select of values behind a branch and lanes 1 and 2
-// through one `cmovbe` of the two vectors' addresses, the vector root, the four picks by
-// VECTOR_MASK_W (`cmove` to the argument), the four last picks (`cmovae` then `or` 4, 8, 12: both
-// vectors 16-aligned) with every load before the stores. Left: (1) the mask's lanes: the base reads
-// VECTOR_MASK_W as two 8-byte integers (`mov rax, [mask + 8]`, `mov rdx, [mask]`, then `test edx,
-// edx` and `shr rdx, 32`), which is a 16-byte object with integer lanes copied by value (its
-// argument's two eightbytes); here the vector is loaded and its halves extracted (`vmovq`,
-// `vpextrq`), and the four address picks come after the root where the base has them before it.
-// Measured with a diagnostic (a union of the vector and four u32 passed by value to an inline
-// select: the base's two loads, the tests and the picks' place; e1689/func_00fc6c80.cpp.
-// v3_union_diagnostic): it needs Vector4's integer lanes, a change of tlg_game_vector.h; (2) lanes
-// 1 and 2 of the unit: the base has all three Newton steps in the machine combiner's reassociated
-// order (`r * a`, `r * (r a)`, `+ -3`, `-0.5 * t`, `r * t`), here only lane 0 (X86InstrInfo.cpp
-// getMachineCombinerPatterns; the second reassociation lengthens the lane by one multiply, so the
-// base's lanes 1 and 2 have slack on the block's critical path that they do not have here);
-// (3) the registers after both.
+// NONMATCHING: 517 bytes for 523 (rounds 1689E, 1808S, 1810S). The base's in kind: the frame's
+// four vectors in order (lengths, unit, root, picked), VECTOR_ONE read once as a vector before
+// everything, lane 0's divisor a select of values behind a branch and lanes 1 and 2 through one
+// `cmovbe` of the two vectors' addresses, the vector root, VECTOR_MASK_W read as two 8-byte
+// integers and the four picks by it (`cmove` to the argument, four 32-bit loads, then four stores:
+// the select over Float4A of tlg_game_vector.h), the four last picks (`cmovae` then `or` 4, 8, 12)
+// with every load before the stores. Left: (1) lanes 1 and 2 of the unit: the base has all three
+// Newton steps in the machine combiner's reassociated order (`r * a`, `r * (r a)`, `+ -3`, `-0.5 *
+// t`, `r * t`), here only lane 0 (X86InstrInfo.cpp getMachineCombinerPatterns; the reassociation is
+// taken where the root has slack on the block's critical path, which the base's lanes 1 and 2 have
+// and these do not); (2) the base keeps two more registers (r14, rbx: the four mask picks' addresses
+// made before the root and loaded after it) and the registers after both.
 void FUN_013e4c20(Float4A *out, const Float4A *in) /* derived name */
 {
     const float x = in->x;
@@ -101,11 +95,7 @@ void FUN_013e4c20(Float4A *out, const Float4A *in) /* derived name */
     const Vec4 squares = _mm_max_ps(_mm_sub_ps(one, lengths.v), _mm_setzero_ps());
     const Float4A root(sqrtf(component<0>(squares)), sqrtf(component<1>(squares)),
                        sqrtf(component<2>(squares)), sqrtf(component<3>(squares)));
-    const __m128i mask = _mm_castps_si128(VECTOR_MASK_W.v);
-    const u64 low = _mm_cvtsi128_si64(mask);
-    const u64 high = _mm_cvtsi128_si64(_mm_unpackhi_epi64(mask, mask));
-    const Float4A picked((u32(low) == 0 ? *in : root).x, (low >> 32 == 0 ? *in : root).y,
-                         (u32(high) == 0 ? *in : root).z, (high >> 32 == 0 ? *in : root).w);
+    const Float4A picked = select(*in, root, VECTOR_MASK_W);
     const float rx = (lengthSquared >= component<0>(one) ? unit : picked).x;
     const float ry = (lengthSquared >= component<1>(one) ? unit : picked).y;
     const float rz = (lengthSquared >= component<2>(one) ? unit : picked).z;
@@ -122,18 +112,15 @@ void FUN_013e4c20(Float4A *out, const Float4A *in) /* derived name */
  * used), x's two held in every lane of a vector each and taken lane by lane
  * by VECTOR_MASK_XY (cosine, cosine, sine, sine and the reverse), read
  * through the address chosen. FUN_00fbecb0 calls it. */
-// NONMATCHING: 539 bytes for 534 (round 1689E, five compiles). The base's in kind and order: the
-// four halves, the eight calls, x's sine and cosine spilled as vectors and held in every lane, the
-// eight picks (`cmove` of the two vectors' addresses, `or` 4, 8, 12), each term's two pair products
-// followed by its four lanes (`vinsertps` from the picked addresses), the two vector products and
-// the `vaddsubps`. Left: (1) the mask's lanes, as FUN_013e4c20 above: the base reads
-// VECTOR_MASK_XY as two 8-byte integers (`mov r8, [mask]`, `mov rdx, [mask + 8]`), here the
-// vector's halves are extracted (5 bytes more): Vector4's integer lanes passed by value
-// (tlg_game_vector.h); (2) the operands of two pair products (the base multiplies z's by y's in
-// all four; here cosine y comes first in the two that hold it, whichever way they are written)
-// and of the first vector product; (3) the spill slots (the base puts y's sine in x's half's slot
-// at -0x50 and z's sine at -0x54; here the first form of the sums had them, e1689/
-// func_00fc6c80.cpp.fc6e40_v2, and the terms' order moved them).
+// NONMATCHING: 97/130, the base's 534 bytes (rounds 1689E, 1806S, 1808S). The base's in kind and
+// order: the four halves, the eight calls, x's sine and cosine spilled as vectors and held in every
+// lane, VECTOR_MASK_XY read as two 8-byte integers (the mask by value), the eight picks (`cmove` of
+// the two vectors' addresses, `or` 4, 8, 12), every scalar pair product (z's by y's), the two vector
+// products and the `vaddsubps`. Left: (1) the vector products' operands: the base multiplies the
+// pairs by the picks (`vmulps xmm0, xmm0, xmm1`), here the picks by the pairs, and the IR has it so
+// before Reassociate whichever way the source writes the product (round 1808S: `_mm_mul_ps(select,
+// pairs)` gives the same object); (2) the spill slots (the base puts y's sine at -0x50 and z's at
+// -0x54 and the two broadcast vectors at -0x70 and -0x80); (3) the picks' registers after both.
 void FUN_00fc6e40(Float4A *out, const Float4A *degrees) /* derived name */
 {
     Vec4 half;
@@ -147,23 +134,19 @@ void FUN_00fc6e40(Float4A *out, const Float4A *degrees) /* derived name */
     }
     const Vector4 sineX(sine[0], sine[0], sine[0], sine[0]);
     const Vector4 cosineX(cosine[0], cosine[0], cosine[0], cosine[0]);
-    const __m128i mask = _mm_castps_si128(VECTOR_MASK_XY.v);
-    const u64 low = _mm_cvtsi128_si64(mask);
-    const u64 high = _mm_cvtsi128_si64(_mm_unpackhi_epi64(mask, mask));
-    const float sineSine = sine[1] * sine[2];
-    const float cosineSine = sine[1] * cosine[2];
-    const float ax = sineSine * lane(u32(low) == 0 ? sineX.v : cosineX.v, 0);
-    const float ay = cosineSine * lane(low >> 32 == 0 ? sineX.v : cosineX.v, 1);
-    const float az = cosineSine * lane(u32(high) == 0 ? sineX.v : cosineX.v, 2);
-    const float aw = sineSine * lane(high >> 32 == 0 ? sineX.v : cosineX.v, 3);
-    const float cosineCosine = cosine[1] * cosine[2];
-    const float sineCosine = cosine[1] * sine[2];
-    const float bx = cosineCosine * lane(u32(low) == 0 ? cosineX.v : sineX.v, 0);
-    const float by = sineCosine * lane(low >> 32 == 0 ? cosineX.v : sineX.v, 1);
-    const float bz = sineCosine * lane(u32(high) == 0 ? cosineX.v : sineX.v, 2);
-    const float bw = cosineCosine * lane(high >> 32 == 0 ? cosineX.v : sineX.v, 3);
-    out->x = bx - ax;
-    out->y = by + ay;
-    out->z = bz - az;
-    out->w = bw + aw;
+    const float sineY = sine[1];
+    const float cosineY = cosine[1];
+    const float sineZ = sine[2];
+    const float cosineZ = cosine[2];
+    const Vec4 a =
+        _mm_mul_ps(_mm_setr_ps(sineY * sineZ, sineY * cosineZ, sineY * cosineZ, sineY * sineZ),
+                   select(sineX.v, cosineX.v, VECTOR_MASK_XY));
+    const Vec4 b = _mm_mul_ps(
+        _mm_setr_ps(cosineY * cosineZ, cosineY * sineZ, cosineY * sineZ, cosineY * cosineZ),
+        select(cosineX.v, sineX.v, VECTOR_MASK_XY));
+    const Vec4 r = _mm_addsub_ps(b, a);
+    out->x = lane(r, 0);
+    out->y = lane(r, 1);
+    out->z = lane(r, 2);
+    out->w = lane(r, 3);
 }
