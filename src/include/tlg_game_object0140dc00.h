@@ -709,6 +709,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
 class Part016d5ce0 : public Object016d5ce0 /* derived name */
 {
   public:
+    /* FUN_01436470 (leaf_01436470.cpp): the spring at `index` fitted to the
+     * seven frames as a cubic curve */
+    void FUN_01436470(int index);
+
     Part016d5ce0() : Object016d5ce0(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
     {
         valuesc8.resize(7);

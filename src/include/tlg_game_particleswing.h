@@ -75,10 +75,11 @@ class TricoSwingObjectFactory : public ParticleObject
 };
 
 /* derived name: what the information's pointer at +0x40 holds, as
- * FUN_00b3e370 reads it: an int at +0x88; the rest is not traced */
+ * FUN_00b3e370 reads it: a float at +0x88 (the amplitudes' scale:
+ * FUN_00b3e690 multiplies by the copy of it); the rest is not traced */
 struct SwingOwner00b3e370 { /* derived name */
     u8 unknown0[0x88];
-    int unknown88; /* +0x88 */
+    float unknown88; /* +0x88 */
 };
 
 class ParticleSwingObjectInformation : public TricoSwingObjectFactory

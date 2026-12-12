@@ -66,6 +66,10 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
         heldd0.get()->parameters->unknownb0 = settings->unknown190;
     }
 
+    /* derived name: FUN_0084c470; see leaf_0084c470.cpp */
+    void blendParameters(Parameters00849160 *out, const Parameters00849160 *from,
+                         const Parameters00849160 *to, const float &rate);
+
     Object0134f620 refs98;                   /* +0x98 */
     Ref00503fb0<Environment00b9ccb0> heldb0; /* +0xb0: an environment (FUN_00849160) */
     Ref00503fb0<Object016b9108> heldb8;      /* +0xb8 */

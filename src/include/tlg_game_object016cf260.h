@@ -6,6 +6,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object016cc6c0.h"
 #include "tlg_game_particleswing.h"
+#include "tlg_simd.h"
 
 /* derived names: what slot 9 (FUN_01395e80) walks. The description held at
  * +0x20 of the class names, in each entry, a list of indices chosen by its
@@ -13,8 +14,26 @@
  * source held at +0x30 gives the block of items at +0x10; the levels are
  * the one at +0x6c and the array at +0xd0 (0x58 bytes each:
  * tlg_game_particleswing.h's Level01395e80). The other classes are not traced. */
-struct Item01395e80 { /* derived name */
-    u8 unknown0[0x50];
+struct Item01395e80 {   /* derived name */
+    Vec4 unknown0;      /* +0x0: zero from FUN_00b3e690 */
+    Float3 amplitude;   /* +0x10: the level's, drawn and scaled (FUN_00b3e690) */
+    float bootTime;     /* +0x1c: the level's, drawn, at least 1e-5 */
+    Float3 rate;        /* +0x20: two pi over each cycle, 0 for a cycle within 1e-5 of 0 */
+    float unknown2c;    /* +0x2c: 0 */
+    Float3 cycle;       /* +0x30: the level's, drawn; then the offsets below times it */
+    float unknown3c;    /* +0x3c: 0 */
+    Float3 cycleOffset; /* +0x40: the level's, drawn */
+    float unknown4c;    /* +0x4c: 0 */
+};
+
+static_assert(sizeof(Item01395e80) == 0x50, "Item01395e80");
+
+/* derived name: what the pointer at +0xc8 of the class holds, as
+ * FUN_00b3e690 reads it: three floats at +0x100 whose mean's magnitude
+ * scales the amplitudes; the rest is not traced */
+struct Scaled00b3e690 { /* derived name */
+    u8 unknown0[0x100];
+    float scale[3]; /* +0x100 */
 };
 
 struct Entry01395e80 {                /* derived name */
@@ -134,21 +153,21 @@ class Object016cf260 /* derived name */
 
     void visitLevel(Item01395e80 *items, Level01395e80 *level); /* derived name */
 
+    /* hands one item to the level, the level by reference to a pointer to a
+     * constant level (leaf_00b3e690.cpp) */
+    void FUN_00b3e690(Item01395e80 *item, const Level01395e80 *const &level);
+
     u8 unknown58[0x8];
     Target01395de0 *unknown60; /* +0x60: what slot 5 was last handed (FUN_01395de0) */
     int unknown68; /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one swing (FUN_00b3e370) */
     Level01395e80 level6c; /* +0x6c */
-    int unknownc4;         /* +0xc4: the int at +0x88 of the swing set's owner (FUN_00b3e370) */
-    u8 unknownc8[0x8];
+    float unknownc4;       /* +0xc4: the float at +0x88 of the swing set's owner (FUN_00b3e370) */
+    Scaled00b3e690 *unknownc8; /* +0xc8: read by FUN_00b3e690 */
     /* +0xd0: an empty array after the constructor (FUN_00b3de50: +0xd0 to
      * +0xdf cleared in one store, the allocator's index at +0xe0, +0xe4
      * cleared); its elements 0x58 bytes (slot 9 steps through them from the
      * last, FUN_01395e80), its count tested by slot 11 (FUN_01396630) */
     Array002e2940<Level01395e80> levels;
 };
-
-/* derived name: hands one item to the level, the level by reference to a
- * pointer to a constant level (not written) */
-void FUN_00b3e690(Object016cf260 *self, Item01395e80 *item, const Level01395e80 *const &level);
 
 #endif

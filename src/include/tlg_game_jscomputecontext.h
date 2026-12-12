@@ -85,34 +85,86 @@ enum JsResourceDimension {
  * +0x1a18; the rest not traced. Its resource offsets (the same object's
  * +0x130) are not traced. */
 struct CsShader013032d0 {
-    u8 unknown0[0x24];
-    u8 unknown24; /* +0x24 */
+    u8 unknown0[0x8];
+    u32 registers[7]; /* +0x8: handed to sceGnmSetCsShaderWithModifier (FUN_0132f9a0) */
+    u8 unknown24;     /* +0x24 */
 };
-struct ResourceOffsets013032d0;
+
+/* derived names: a shader's resource offsets (the object at 0x5adaa90's +0x130), as
+ * FUN_0132f9a0 reads them: the dwords of the member's table the shader takes, the user-data
+ * registers of its tables (0xff where the shader has none) and where four of the tables
+ * start in the copy, in dwords. The rest is not traced. */
+struct ResourceOffsets013032d0 {
+    u16 dwords; /* +0x0 */
+    u8 unknown2[5];
+    u8 register7; /* +0x7: the copy itself */
+    u8 register8; /* +0x8: the copy from offset16 */
+    u8 register9; /* +0x9: the copy from offset1a */
+    u8 registerA; /* +0xa: the copy from offset1c */
+    u8 registerB; /* +0xb: the copy from offset1e */
+    u8 registerC; /* +0xc: the member's pointer at +0x78 */
+    u8 registerD; /* +0xd: the member's word at +0x18a0 */
+    u8 registerE; /* +0xe: the member's word at +0x18a4 */
+    u8 unknownf[7];
+    u16 offset16; /* +0x16 */
+    u8 unknown18[2];
+    u16 offset1a; /* +0x1a */
+    u16 offset1c; /* +0x1c */
+    u16 offset1e; /* +0x1e */
+};
 
 /* derived names: the ring of four entries the reset steps to (its count at
  * +0x80, the index at +0x84; the current entry's pointers at +0x20 to
  * +0x30) and the command buffer at +0x90 it writes into (FUN_01302bb0) */
 struct Member01302150 { /* derived name */
-    u8 unknown0[0x20];
-    u64 unknown20;    /* +0x20 */
-    u64 unknown28;    /* +0x28 */
-    u64 unknown30;    /* +0x30 */
-    u64 entries38[4]; /* +0x38 */
-    u64 entries58[4]; /* +0x58 */
-    u8 unknown78[8];
-    int entryCount; /* +0x80 */
-    int entryIndex; /* +0x84 */
-    u8 unknown88[8];
+    /* +0x0: asked for a new block when the current one is too small for the dwords wanted
+     * (FUN_0132f9a0): given the member, the dwords, where to put the block's dwords and
+     * the pointer at +0x8; it answers the block or null */
+    u32 *(*moreSpace)(Member01302150 *member, u32 dwords, u32 *got, void *userData);
+    void *moreSpaceData; /* +0x8 */
+    u8 unknown10[0x10];
+    u32 *unknown20;    /* +0x20: the current block's next free dword (FUN_0132f9a0) */
+    u32 *unknown28;    /* +0x28: the current block */
+    u32 *unknown30;    /* +0x30: the current block's end */
+    u32 *entries38[4]; /* +0x38 */
+    u32 *entries58[4]; /* +0x58 */
+    void *unknown78;   /* +0x78: the pointer the register C takes (FUN_0132f9a0) */
+    int entryCount;    /* +0x80 */
+    int entryIndex;    /* +0x84 */
+    u8 unknown88; /* +0x88: bit 0: a seven-dword packet 0xc0051000 follows the shader's (FUN_0132f9a0) */
+    u8 unknown89[7];
     CommandBuffer01496a80 *commands; /* +0x90 */
-    u8 unknown98[0x1898 - 0x98];
+    u32 table98[(0x1898 - 0x98) /
+                4]; /* +0x98: copied into the block for the shader set (FUN_0132f9a0) */
     const CsShader013032d0 *shader1898; /* +0x1898: the shader set (derived name) */
-    u8 unknown18a0[8];
+    u32 unknown18a0;                    /* +0x18a0: the register D's word */
+    u32 unknown18a4;                    /* +0x18a4: the register E's word */
     /* +0x18a8: the shader's resource offsets, read by FUN_0132fee0 (derived name) */
     const ResourceOffsets013032d0 *offsets18a8;
-    bool shaderDirty18b0;            /* +0x18b0: another shader was set (derived name) */
-    bool unknown18b1;                /* +0x18b1 */
+    u8 shaderDirty18b0;              /* +0x18b0: bit 0: another shader was set (derived name) */
+    u8 unknown18b1;                  /* +0x18b1: bit 0: a shader was set */
     u8 unknown18b2[0x1978 - 0x18b2]; /* not traced */
+
+    /* derived name: the dwords wanted off the current block, from a new block when it is
+     * too small; null when there is none (FUN_0132f9a0) */
+    u32 *takeSpace(u32 dwords)
+    {
+        u32 *space = unknown20;
+        if (dwords > static_cast<u32>(unknown30 - space)) {
+            u32 got = 0;
+            if (!moreSpace)
+                return 0;
+            u32 *block = moreSpace(this, dwords, &got, moreSpaceData);
+            if (!block)
+                return 0;
+            unknown28 = block;
+            unknown20 = block;
+            space = block;
+            unknown30 = block + got;
+        }
+        unknown20 += dwords;
+        return space;
+    }
 
     /* derived name: a shader and its resource offsets set, marked dirty when
      * it is another (FUN_013032d0, 0x13033ad to 0x13033dd) */

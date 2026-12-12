@@ -11586,6 +11586,7 @@ FUN_00506ef0 src/game/unknown/leaf_00506ef0.cpp _ZN14Object016aac80D1Ev
 FUN_00506fb0 src/game/unknown/leaf_00506ef0.cpp _ZN14Object016aac80D0Ev
 FUN_00849620 src/game/unknown/leaf_00849620.cpp _ZN14Object016aeff0D1Ev
 FUN_00849de0 src/game/unknown/leaf_00849620.cpp _ZN14Object016aeff0D0Ev
+FUN_0084c470 src/game/unknown/leaf_0084c470.cpp _ZN14Object016aeff015blendParametersEP18Parameters00849160PKS0_S3_RKf
 FUN_004f3df0 src/game/unknown/leaf_004f3df0.cpp _ZN14Object016aa8e0D1Ev
 FUN_004f4120 src/game/unknown/leaf_004f3df0.cpp _ZN14Object016aa8e0D0Ev
 FUN_00463070 src/game/unknown/leaf_00463070.cpp _ZN14Object016a9ae0D1Ev
@@ -12335,6 +12336,7 @@ FUN_0143f5b0 src/game/unknown/leaf_0143f5b0.cpp _Z12FUN_0143f5b0P14Object0143f5b
 FUN_0143f720 src/game/unknown/leaf_0143f720.cpp _Z12FUN_0143f720P14Object0143f720
 FUN_0021c600 src/game/unknown/leaf_0021c600.cpp _Z12FUN_0021c600PvS_PKc
 FUN_00aa9e70 src/game/unknown/leaf_00aa9e70.cpp
+FUN_00bd2ce0 src/game/unknown/leaf_00bd2ce0.cpp
 FUN_00bd31e0 src/game/unknown/leaf_00bd31e0.cpp
 FUN_00cb5e40 src/game/unknown/leaf_00cb5e40.cpp
 FUN_00d003b0 src/game/unknown/leaf_00d003b0.cpp _ZN14Object016b9d9011startWorkerEP14Worker00d003b0
@@ -13162,3 +13164,11 @@ FUN_00a17930 src/game/unknown/leaf_00a17930.cpp _ZN14Object016ce24012FUN_00a1793
 FUN_00a174c0 src/game/unknown/leaf_00a174c0.cpp _ZN14Object016ce20812FUN_00a174c0ERK4NameS2_
 FUN_001b3fd0 src/game/unknown/leaf_001b3fd0.cpp
 FUN_00ed1a40 src/game/sndx/leaf_00ed1a40.cpp _Z12FUN_00ed1a40PvPKvm
+FUN_013597c0 src/game/unknown/leaf_013597c0.cpp _ZN14Record013597c0C2Ev
+FUN_0135a170 src/game/unknown/leaf_0135a170.cpp _ZN13Table0057aea0C2Ev
+FUN_0135a690 src/game/unknown/leaf_0135a170.cpp _ZN17EntryPair0057aea0C2Ev
+FUN_0137da60 src/game/unknown/leaf_0137da60.cpp _ZN14Record0137da60C1ERKS_
+_ZN14Object016d43485resetEv src/game/unknown/leaf_013dca50.cpp
+FUN_00e7d5a0 src/game/unknown/leaf_00e7d5a0.cpp
+FUN_00d9c580 src/game/unknown/leaf_00d9c4a0.cpp _Z12FUN_00d9c580P12HksDumpStatePK8HksProtoPK9HksString
+FUN_01446550 src/game/unknown/func_01174d00.cpp _ZN14Object01446550C1Ev

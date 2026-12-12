@@ -450,12 +450,15 @@ class Object016d6130 : public Object016d6178 /* derived name */
 };
 
 /* the vector sets' array made five long through its resize (FUN_0108d540),
- * the zero vectors' in line (FUN_013fb410's body over Object016d6178) */
+ * the zero vectors' in line (FUN_013fb410's body over Object016d6178), its
+ * block reallocated through the owner its header names (FUN_01446550:
+ * `movzx ecx, byte [rsi-0x10]; xor edi, edi; cmp ecx, 0xa; jne` at
+ * 0x14466dd) */
 inline Object016d6130::Object016d6130()
     : Object016d6178(5), unknown9c(0), unknownd0(_mm_set1_ps(1.0f))
 {
     vectorSets.resize(5);
-    vectorsb8.resize(5);
+    vectorsb8.resizeOwned(5);
 }
 
 /* derived names: built by FUN_01446550 (called by FUN_01166b80, two of them

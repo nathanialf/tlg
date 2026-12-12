@@ -100,7 +100,20 @@ class Object016d5e90 /* derived name */
 class Object016d5eb8 : public Object016d5e90 /* derived name */
 {
   public:
-    /* FUN_014397e0 (func_0114ccd0.cpp, the unit of the VECTOR_W it reads) */
+    /* FUN_014397e0 (func_0114ccd0.cpp, the unit of the VECTOR_W it reads).
+     * Not defined yet: it and FUN_01142c80 are the two callers of the
+     * elements' resize (FUN_01439d50), so written alone it would be the
+     * member's only caller and the link would inline the member into it
+     * (cookbook 16982; measured in a module of four units, round 1766B: 1802
+     * bytes for 1379 alone, 1378 with a second caller). The body as
+     * Object016d6468's constructor (tlg_game_object0143e060.h): five keys,
+     * the frame at +0x60 assigned anew, arrayf0 made five and cleared,
+     * unknowne8 1, unknowne0 2, elementsc8 made two, unknown110 the floats
+     * 0.98, 0.992, 0.25, 0.35, then slot 6 through the vtable. Left with a
+     * second caller present: the base forms the addresses of both vectors
+     * of the frame at +0x60 before the frames' loop (`lea rax, [rbx+0x70];
+     * lea r13, [rbx+0x60]` at 0x1439a00) and stores through them, this
+     * build only the second's. */
     Object016d5eb8();
 
     ~Object016d5eb8();

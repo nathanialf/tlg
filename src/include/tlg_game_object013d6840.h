@@ -52,7 +52,7 @@ class Object013d6840 : public Head013d6840<u32> /* derived name */
  * Object013d6840's shape and ten Object013d6840. Its destructor 0x13e4510
  * (leaf_013e4510.cpp; reached from slot 0's 0x13e44e0, leaf_013e44e0.cpp)
  * is the class's key function; slot 2 (0x13dca50, called by FUN_013dc9a0
- * for the member at +0x30 of Object016d4b78) is not written. */
+ * for the member at +0x30 of Object016d4b78) is in leaf_013dca50.cpp. */
 class Object016d4348 : public Head013d6840<u32> /* derived name */
 {
   public:

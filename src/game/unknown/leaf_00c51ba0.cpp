@@ -4,23 +4,17 @@
 #include "tlg_libc.h"
 
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_part00c66390.h"
 #include "tlg_game_speed.h"
 
 /* derived names: a slot of the two unnamed vtables around 0x16b9d78 and
- * 0x16c8158 (a large class, 0xe84 bytes at least): its two parts at +0x98
- * and +0xa0 handed the rate at +0x19c (FUN_00c66390) and the block at
- * +0x220 (FUN_00c66d90); the masks at +0xe7c and +0xe80 name, bit by bit,
- * the ids 0xbe to 0xcf to switch on and off through slot 11. The parts'
- * classes and the holders at +0xe8 and +0x110 are not traced. */
-struct Part00c66390; /* derived name */
-
-struct Block00c66d90 /* derived name: +0x220 to +0xe7c, not traced */
-{
-    u8 unknown0[0xc5c];
-};
-
-void FUN_00c66390(Part00c66390 *part, float rate);           /* derived name */
-void FUN_00c66d90(Part00c66390 *part, Block00c66d90 *block); /* derived name */
+ * 0x16c8158 (a large class, 0xf30 bytes at least): its two parts at +0x98
+ * and +0xa0 (a controller port's reader each, tlg_game_part00c66390.h)
+ * handed the rate at +0x19c (FUN_00c66390) and the block at +0x220
+ * (FUN_00c66d90, which fills the ports' state in it); the first port's
+ * newly pressed and newly released buttons (+0xe7c and +0xe80) name, bit by
+ * bit, the ids 0xbe to 0xcf to switch on and off through slot 11. The
+ * holders at +0xe8 and +0x110 are not traced. */
 
 /* derived names: the rate setFrameTimes smooths (the object at +0xb0); the
  * rest is not traced */
@@ -88,9 +82,7 @@ class Object00c51ba0 : public Object016b9108 /* derived name */
     u8 unknown1c4[0x30];
     int active1f4; /* +0x1f4 */
     u8 unknown1f8[0x28];
-    Block00c66d90 block220; /* +0x220 */
-    unsigned on;            /* +0xe7c: the ids switched on, bit 0 for 0xbe */
-    unsigned off;           /* +0xe80: the ids switched off */
+    Block00c66d90 block220; /* +0x220: the first port's pressed and released at +0xe7c and +0xe80 */
 };
 
 /* derived name: active while the holder is in a state other than 3, else
@@ -104,8 +96,8 @@ void Object00c51ba0::update()
     FUN_00c66d90(part98, block);
     FUN_00c66390(partA0, rate19c);
     FUN_00c66d90(partA0, block);
-    const unsigned switchOn = on;
-    const unsigned switchOff = off;
+    const unsigned switchOn = block220.buttons[0].pressed;
+    const unsigned switchOff = block220.buttons[0].released;
     for (unsigned id = 0xbe, bit = 1; id < 0xd0; ++id, bit <<= 1) {
         if (switchOn & bit)
             setSwitch(id, true);

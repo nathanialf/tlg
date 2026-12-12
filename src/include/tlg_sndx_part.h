@@ -26,7 +26,10 @@ struct SndxPart00f0b5d0 { /* derived name */
     u8 pending;                    /* +0x101: the count of others */
     u8 unknown102;
     u8 mode; /* +0x103: the mode it was last stopped with */
-    u8 unknown104[0x24];
+    u8 unknown104[0x10];
+    u8 order[16];  /* +0x114: the others an event is sent to, by index (FUN_00ec6590) */
+    u8 orderCount; /* +0x124: how many of them */
+    u8 unknown125[0x3];
     Source00ecc880 *source;    /* +0x128: named in the report, -7 when there is none */
     Sound00edca40 *unknown130; /* +0x130: the trace's "$%p" */
     u64 stopped;               /* +0x138: the runtime's +0x17c0 when stopped with mode 1 */

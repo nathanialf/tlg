@@ -29,13 +29,12 @@ Object016d6178::Object016d6178(unsigned count) : model(0), count(count)
     }
 }
 
-/* FUN_01446550 */
-// NONMATCHING: 1309 bytes for the base's 1325 (60/270, round 698S; the vtable of Object01446550
-// now merges with Object016d6130's, emitted here through its key function FUN_01448740, so the
-// one address is formed once). The zero vectors' resize: the base looks the block's owner up
-// with the tag-10 test (tlg_game_block.h's reallocateOwnedBlock, the open split of round 324E),
-// this build without it. The four sets are written one by one: as a loop of four 3.7.1 keeps
-// the loop (815 bytes), the base has four copies
+/* FUN_01446550: the vtable of Object01446550 merges with Object016d6130's,
+ * emitted here through its key function FUN_01448740, so the one address is
+ * formed once. The four sets are written one by one: as a loop of four 3.7.1
+ * keeps the loop (815 bytes), the base has four copies. Equal in a module
+ * with leaf_0139e0d0.cpp (the thread's heap index), func_0108cf60.cpp and
+ * leaf_013e71b0.cpp (the two resizes it calls). */
 Object01446550::Object01446550()
 {
     sets170.resize(4);

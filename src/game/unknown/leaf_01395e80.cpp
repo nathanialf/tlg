@@ -17,7 +17,7 @@ inline void Object016cf260::visitLevel(Item01395e80 *items, Level01395e80 *level
         const unsigned end = list.size();
         const unsigned *indices = &list[0];
         for (unsigned j = entry.start38; j < end; ++j)
-            FUN_00b3e690(this, &items[indices[j]], level);
+            FUN_00b3e690(&items[indices[j]], level);
     }
 }
 

@@ -8,41 +8,43 @@
 #include "tlg_math.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived name: two words an environment's settings hold together, copied
- * as one (the destination's address formed before the value is read, as a
- * Float4A's copy, where a single word's value is read first) */
+/* derived name: a colour of four bytes and a float an environment's
+ * settings hold together, copied as one (the destination's address formed
+ * before the value is read, as a Float4A's copy, where a single word's
+ * value is read first); FUN_0084c470 blends the bytes one by one, the last
+ * first, and the float */
 struct Pair00849160 { /* derived name */
-    float x;          /* +0x0 */
+    u8 colour[4];     /* +0x0 */
     float y;          /* +0x4 */
 };
 
 /* derived names: what an environment holds at +0x2b0, as FUN_00849160 and
- * FUN_0084a0a0 copy it (every field moved as it is, its type not looked at)
+ * FUN_0084a0a0 copy it (every field moved as it is; the floats are FUN_0084c470's)
  * and FUN_00b9ccb0 reads its flags */
 struct Settings00b9ccb0 { /* derived name */
     u8 unknown0[0x50];
-    u32 unknown50; /* +0x50 */
-    u32 unknown54; /* +0x54 */
+    float unknown50; /* +0x50 */
+    float unknown54; /* +0x54 */
     u8 unknown58[0x90 - 0x58];
     Float4A unknown90; /* +0x90 */
     u8 unknowna0[0xf4 - 0xa0];
-    u32 unknownf4; /* +0xf4 */
-    u32 unknownf8; /* +0xf8 */
+    float unknownf4; /* +0xf4 */
+    float unknownf8; /* +0xf8 */
     u8 unknownfc[0x150 - 0xfc];
     Float4A unknown150;      /* +0x150 */
     Float4A unknown160;      /* +0x160 */
     Pair00849160 unknown170; /* +0x170 */
     Pair00849160 unknown178; /* +0x178 */
     Pair00849160 unknown180; /* +0x180 */
-    u32 unknown188;          /* +0x188 */
-    u32 unknown18c;          /* +0x18c */
-    u32 unknown190;          /* +0x190 */
+    float unknown188;        /* +0x188 */
+    float unknown18c;        /* +0x18c */
+    float unknown190;        /* +0x190 */
     u8 unknown194[0x1a0 - 0x194];
     Float4A unknown1a0; /* +0x1a0 */
     u8 unknown1b0[0x1e0 - 0x1b0];
-    u32 unknown1e0; /* +0x1e0 */
+    float unknown1e0; /* +0x1e0 */
     u8 unknown1e4[0x268 - 0x1e4];
-    u32 unknown268; /* +0x268 */
+    float unknown268; /* +0x268 */
     u8 unknown26c[0x2ec - 0x26c];
     u32 flags; /* +0x2ec */
 };
@@ -61,25 +63,26 @@ extern const Type00503fb0 *D_59391e8; /* derived name: the environment's type */
  * of the environments' manager, +0xc8 and +0xd0 of Object016aeff0) */
 struct Parameters00849160 { /* derived name */
     u8 unknown0[0x24];
-    u32 unknown24; /* +0x24 */
-    u32 unknown28; /* +0x28 */
+    float unknown24; /* +0x24 */
+    float unknown28; /* +0x28 */
     u8 unknown2c[0x4];
     Float4A unknown30; /* +0x30 */
-    u32 unknown40;     /* +0x40 */
-    u32 unknown44;     /* +0x44 */
-    u32 unknown48;     /* +0x48 */
+    float unknown40;   /* +0x40 */
+    float unknown44;   /* +0x44 */
+    float unknown48;   /* +0x48 */
     u8 unknown4c[0x4];
     Float4A unknown50; /* +0x50 */
-    u32 unknown60;     /* +0x60 */
+    float unknown60;   /* +0x60 */
     u8 unknown64[0xc];
     Float4A unknown70;      /* +0x70 */
     Float4A unknown80;      /* +0x80 */
     Pair00849160 unknown90; /* +0x90 */
     Pair00849160 unknown98; /* +0x98 */
     Pair00849160 unknowna0; /* +0xa0 */
-    u32 unknowna8;          /* +0xa8 */
-    u32 unknownac;          /* +0xac */
-    u32 unknownb0;          /* +0xb0 */
+    float unknowna8;        /* +0xa8 */
+    float unknownac;        /* +0xac */
+    float unknownb0;        /* +0xb0 */
+    u32 flags;              /* +0xb4: which fields are set (FUN_0084c470) */
 };
 
 /* derived names: the object that holds the block, a float at +0x40 (30 from
