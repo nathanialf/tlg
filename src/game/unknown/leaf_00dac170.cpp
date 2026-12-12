@@ -23,7 +23,15 @@
 // beside the stack's typed pointers, or a step that returns the element in another type than the iterator
 // holds): a ruling on the stack's model, then one compile for each of the family. Tried before it (2
 // compiles): the walk as members of the stack over a reference to a typed element-and-chunk pair (this
-// same code), and the step out of line in its own unit inlined by the link (310 bytes, no cmov: further)
+// same code), and the step out of line in its own unit inlined by the link (310 bytes, no cmov: further).
+// Round 1778S, the ruled test (taken back, it failed: fewer than three walk functions equal): an Iterator of
+// ChunkStack (members stack, element as void *, chunk; begin(), next() returning T * and storing the element,
+// end() as stack->free compared at the site, clear(), prev(), last(); ~ChunkStack's walk written with it):
+// this function and FUN_00dac4d0 (in its mini) EQUAL; FUN_00db4280 one instruction (the copy block of its two
+// step paths shared and falling through, so not tail-duplicated); FUN_00da7bc0 958/964 B, FUN_00dad350
+// 780/792 B, FUN_00db4b00 2959 B equal size, 637/654 (the two walks' phi orders are those of iterators
+// whose allocas stand in the reverse order: inlined callees' allocas), FUN_00dab390, FUN_00db47a0,
+// FUN_00da4250 not equal. Header and units as compiled: s1778/iter78/ in the round's scratch
 void FUN_00dac170(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;

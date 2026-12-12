@@ -33,8 +33,7 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
             HksStructSlot *slot = result.records.start->slot;
             code(self, SCRIPT_ABC(0x56, func, e->info, slot->index));
         } else {
-            code(self, (0x57u << 25) | (func & 0xff) | (((u32)e->info << 17) & 0x1fe0000) |
-                           ((result.records.size() / 3 << 8) & 0x1ff00));
+            codeABC(self, 0x57, func, e->info, result.records.size() / 3);
             for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
                 u32 last = result.records.start[i + 2].slot->index;
                 HksStructSlot *first = result.records.start[i].slot;
@@ -58,10 +57,6 @@ static inline bool codeStructureSelf(Object016bb0c0 *self, Expression016bb0c0 *e
  * object declared a structure and a string name are coded by the slot's
  * records, else SELF (8);
  * the expression is then the function's register */
-// NONMATCHING: 257/278, 1206/1206 bytes in a mini with leaf_00daf320.cpp, leaf_00dd2820.cpp (stringConstant
-// inlined there): the one-record arm's slot read first stops the hoist of e->info << 17 above the records'
-// count test; residual: registers only (SELF's word: e->info in ecx and func's byte in eax here, swapped in
-// the base; the 0x57 arm's count / 3 widened in place here, through eax in the base)
 void FUN_00da8a80(Object016bb0c0 *self, HksString *name) /* derived name */
 {
     Expression016bb0c0 key;
@@ -79,7 +74,7 @@ void FUN_00da8a80(Object016bb0c0 *self, HksString *name) /* derived name */
         coded = codeStructureSelf(self, e, func, string);
     }
     if (!coded)
-        code(self, SCRIPT_ABC(8, func, e->info, rk));
+        codeABC(self, 8, func, e->info, rk);
     freeExpression(self, &key);
     e->info = func;
     e->kind = 13;

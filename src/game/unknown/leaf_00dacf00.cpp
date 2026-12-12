@@ -8,9 +8,6 @@
  * else 37, the B's width by the opcode's mode); one value is returned from
  * any register (FUN_00da8700), more from the next free ones; then RETURN
  * (opcode 9, B 8 bits wide) is coded, the expression popped and the pending record on top popped and destroyed */
-// NONMATCHING: module-only (pops out of line with a second caller of each in the module); mini
-// 91/151, 638 vs 651 bytes: RETURN's opcode is or'ed after the merge, the base folds it into each
-// path's B (the B phi's constants at the first InstCombine)
 void FUN_00dacf00(Object016bb0c0 *self, int count) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
@@ -35,7 +32,7 @@ void FUN_00dacf00(Object016bb0c0 *self, int count) /* derived name */
         toNextRegister(self, e);
         first = self->functions.top->activeCount;
     }
-    code(self, (9u << 25) | (((count + 1) << 17) & 0x1fe0000) | (first & 0xff));
+    codeABC(self, 9, first, count + 1, 0);
     self->functions.top->expressions.pop();
     ScriptFunction016bb0c0 *fs = self->functions.top;
     Pending016bb0c0 *pending = fs->pending.top;

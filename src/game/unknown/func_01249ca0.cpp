@@ -263,14 +263,13 @@ void FUN_0123d660(Object016d6b08 *fade, Array01343a80<Record00fbd1d0> &segments,
  * base's fields, the three arrays, the vectors and the blend, the part at
  * +0x1d0 with the model, the array at +0x220 with room for four, then the
  * pool made and its bit 1 of +0x100 cleared */
-// NONMATCHING: FUN_013e30b0's residual (func_00fba4b0.cpp): the two lane copies of the part at +0x1d0 (the base reads each half of VECTOR_W right before its two stores)
 Object016caa48::Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
                                void *unknown50)
     : Object016d6b08(model, owner, name, unknown50), unknownd0(_mm_setzero_ps()),
       unknowne0(VECTOR_W.v), unknown1b0(_mm_setzero_ps()), part1d0(model), array220(4),
       unknown240(_mm_setzero_ps()), unknown250(_mm_setzero_ps())
 {
-    FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
+    pool.make(0, 0);
     pool.get()->flags &= ~2u;
 }
 
@@ -282,7 +281,7 @@ Object016cab48::Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owne
                                void *unknown50)
     : Object016d6b08(model, owner, name, unknown50), part200(model), values230(3)
 {
-    FUN_002054d0(reinterpret_cast<AtomicRef0045c470<Object016b9108> *>(&pool), 0, 0);
+    pool.make(0, 0);
     pool.get()->flags &= ~2u;
 }
 

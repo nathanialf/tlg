@@ -84,17 +84,6 @@ class Object016c2098 : public Object00c1b7f0, public Object013cd320 /* derived n
     float unknown790; /* +0x790: zero from the constructor; not traced */
 };
 
-/* derived name: a vector constant's four lanes as plain floats, by value.
- * The value is built in the caller's storage, which the function knows no
- * other pointer reaches, so each 64-bit half of the constant is read once,
- * right before its two 32-bit stores (`mov rax, [W]; mov [rbx+0x4b0], eax;
- * shr rax, 0x20; mov [rbx+0x4b4], eax; mov rax, [W+8]; ...` at 0x1215ee4),
- * where a copy straight into a member reads four 32-bit lanes */
-inline Float4 lanes(const Vector4 &src) /* derived name */
-{
-    return Float4(reinterpret_cast<const Float4Data &>(src));
-}
-
 /* the part's constructor (in line in FUN_01215b10): the members in order;
  * the two vectors at +0x170 copied lane by lane from the including unit's
  * VECTOR_W (each 64-bit half read right before its two stores: 0x1215ee4

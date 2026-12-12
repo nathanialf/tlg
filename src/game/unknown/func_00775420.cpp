@@ -67,13 +67,8 @@ struct Record00774db0 { /* derived name */
     Member013455b0 membere0; /* +0xe0 */
 };
 
-// NONMATCHING: 102/125 single-unit, 544 bytes against 544 (round 1164C, 1 compile): the base loads each
-// vector's second half after the first half's two stores (0x774dd3), this build loads both halves first; the
-// rest is the base's.
 Record00774db0::Record00774db0()
-    : unknown0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      unknown10(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-      unknown20(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W)))
+    : unknown0(lanes(VECTOR_W)), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
 {
     member30.reset();
     membere0.reset();

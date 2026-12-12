@@ -58,15 +58,14 @@ struct FadeBlend016ca568 { /* derived name */
  * (config/vtables.derived.base.txt), the member at +0x1d0 of Object016ca568:
  * four slots (an empty destructor, slot 2 FUN_00faf970, an empty slot 3),
  * the model, two vectors built lane by lane from the w axis (each half read
- * before its two stores), four zero floats
+ * right before its two stores: the lanes by value, 0x13e32ca), four zero floats
  * (one unaligned 16-byte clear) and 1.0f. The rest is not traced. */
 class Object016bff20 /* derived name */
 {
   public:
-    Object016bff20(FadeModel013d4610 *model) : model(model)
+    Object016bff20(FadeModel013d4610 *model)
+        : model(model), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
     {
-        setLanes(unknown10, VECTOR_W);
-        setLanes(unknown20, VECTOR_W);
         unknown30 = 0.0f;
         unknown34 = 0.0f;
         unknown38 = 0.0f;
@@ -81,13 +80,15 @@ class Object016bff20 /* derived name */
     virtual void slot3() {} /* derived name */
 
     FadeModel013d4610 *model; /* +0x8 */
-    Vec4 unknown10;           /* +0x10 */
-    Vec4 unknown20;           /* +0x20 */
+    Float4 unknown10;         /* +0x10: VECTOR_W's lanes (cookbook 18022) */
+    Float4 unknown20;         /* +0x20: VECTOR_W's lanes */
     float unknown30;          /* +0x30 */
     float unknown34;          /* +0x34 */
     float unknown38;          /* +0x38 */
     float unknown3c;          /* +0x3c */
     float unknown40;          /* +0x40 */
+    u8 unknown44
+        [0xc]; /* +0x44: not stored by the constructor; the holder's next member is at +0x50 */
 };
 
 /* derived names: the same member at +0x1d0 of Object016caa48, its vtable
@@ -96,10 +97,9 @@ class Object016bff20 /* derived name */
 class Object016c2460 /* derived name */
 {
   public:
-    Object016c2460(FadeModel013d4610 *model) : model(model)
+    Object016c2460(FadeModel013d4610 *model)
+        : model(model), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
     {
-        setLanes(unknown10, VECTOR_W);
-        setLanes(unknown20, VECTOR_W);
         unknown30 = 0.0f;
         unknown34 = 0.0f;
         unknown38 = 0.0f;
@@ -114,13 +114,15 @@ class Object016c2460 /* derived name */
     virtual void slot3() {} /* derived name */
 
     FadeModel013d4610 *model; /* +0x8 */
-    Vec4 unknown10;           /* +0x10 */
-    Vec4 unknown20;           /* +0x20 */
+    Float4 unknown10;         /* +0x10: VECTOR_W's lanes (cookbook 18022) */
+    Float4 unknown20;         /* +0x20: VECTOR_W's lanes */
     float unknown30;          /* +0x30 */
     float unknown34;          /* +0x34 */
     float unknown38;          /* +0x38 */
     float unknown3c;          /* +0x3c */
     float unknown40;          /* +0x40 */
+    u8 unknown44
+        [0xc]; /* +0x44: not stored by the constructor; the holder's next member is at +0x50 */
 };
 
 /* derived names: the class whose vtable is at 0x16c0040

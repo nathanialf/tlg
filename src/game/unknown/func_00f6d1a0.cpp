@@ -4,6 +4,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_object016d3ad0.h"
+#include "tlg_game_object016bf378.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 #include "tlg_game_rotation.h"
@@ -402,4 +403,70 @@ void FUN_00f6ee70(Vector4Loop *out, const Vector4Loop *from, const Vector4Loop *
     }
     for (int i = 0; i < 4; ++i)
         out->v[i] = r.v[i];
+}
+
+/* the part's constructor (in line in FUN_00f58fd0): Object016d6a50's
+ * (tlg_game_object016c2098.h) member for member, then its own members after
+ * the parts are cleared again: the int, a vector set from a copy of VECTOR_W
+ * (both halves read first: 0xf5953b to 0xf59563), two runs of (-45, 45, 0,
+ * 1) as one 32-byte constant and the float */
+inline Object016d39f0::Object016d39f0()
+    : unknown8(0), unknown10(0), unknown18(0), unknown1c(1.0f), unknown20(0), unknown28(0),
+      unknown30(0), unknown38(30.0f), unknown3c(30.0f), unknown40(0), unknownd0(_mm_setzero_ps()),
+      unknowne0(VECTOR_W.v), unknownf0(_mm_setzero_ps()), unknown100(VECTOR_W.v), unknown110(),
+      unknown150(0), unknown158(0.8f), unknown15c(10.0f), unknown160(0),
+      unknown170(lanes(VECTOR_W)), unknown180(lanes(VECTOR_W)), unknown190(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown1a0(1.0f)
+{
+    setLanes(unknown1b0, VECTOR_W);
+    setLanes(unknown1c0, VECTOR_W);
+    unknown1d0 = 0.0f;
+    unknown1d4 = 0.0f;
+    unknown1d8 = 0.0f;
+    unknown1dc = 0.0f;
+    unknown1e0 = 1.0f;
+    unknown1f4 = 0;
+    pool.make(0, 0);
+    pool.get()->flags &= ~2u;
+    part50.clear();
+    part90.clear();
+    unknown210 = 4;
+    setLanes(unknown220, VECTOR_W);
+    unknown230 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
+    unknown240 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
+    unknown250 = 45.0f;
+}
+
+/* the name Object016bf378's constructor sets */
+extern const char D_15c5326[10];
+
+/* FUN_00f58fd0: the constructor of the registered boyA_gaze_Instance (0x8e0
+ * bytes; registered by FUN_00f54e40): the form of Object016c2098's
+ * (FUN_01215b10, func_01225a30.cpp) with this class's members: the part at
+ * +0x390 (its pool made), the six arrays from +0x5f8, the part at +0x690,
+ * then the body's clears, the name from its string, the registry and the
+ * two pointers. */
+// NONMATCHING: 347/349 in a mini with leaf_0139e0d0.cpp and leaf_00c1b7f0.cpp (2116 B, the base's size). Left: the three
+// 1.0f at +0x214/+0x218/+0x21c: the base merges the upper pair (`mov dword [+0x214]; mov qword [+0x218], rax`), this
+// build the lower (`mov qword [+0x214], rax; mov dword [+0x21c]`). Measured by an IR diagnostic: with the +0x214 store
+// placed before the 8-float vector store of +0x1f4 the base's pair comes (DAGCombiner's merge walk then stops at the
+// vector store), so the base's walk stops before +0x214: a store of another type or place there; the source form
+// not found (an aligned int array for the zeros at +0x220 changed nothing)
+Object016bf378::Object016bf378(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1dc(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1ec(1.0f), unknown1f0(1.0f), unknown1f4(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown204(1.0f, 1.0f, 1.0f, 1.0f), unknown214(1.0f), unknown218(1.0f), unknown21c(1.0f),
+      unknown220(), unknown290(28.0f), unknown294(11.0f), unknown298(-8.0f), unknown29c(0),
+      unknown2a0(1), unknown340(_mm_setzero_ps()), unknown5f0(1), unknown5f4(0), unknown640(1),
+      unknown644(0), unknown8d0(0.0f), unknown8d4(0), unknown8d8(-1), unknown8dc(1)
+{
+    active2b4 = 0;
+    unknown2b8 = 0;
+    unknown2a8 = false;
+    unknown2ac = -1;
+    unknown2b0 = -1;
+    name2a4 = Name(D_15c5326, false);
+    registry = 0;
+    unknown2d8 = 0;
+    unknown2e0 = 0;
 }

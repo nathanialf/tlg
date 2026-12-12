@@ -121,4 +121,18 @@ inline void setLanes(Vec4 &dst, const Vector4 &src) /* derived name */
     lane(dst, 3) = value.w;
 }
 
+/* derived name: a vector constant's four lanes as plain floats, by value
+ * (cookbook 18022). The value is built in the caller's storage, which the
+ * function knows no other pointer reaches, so the lane stores cannot change
+ * the constant and each 64-bit half of it is read once, right before its two
+ * 32-bit stores (`mov rax, [W]; mov [rbx+0x4b0], eax; shr rax, 0x20;
+ * mov [rbx+0x4b4], eax; mov rax, [W+8]; ...` at 0x1215ee4); a copy straight
+ * into a member reads four 32-bit lanes, and setLanes reads both halves
+ * first. The form is in 50 functions of the game at 164 sites, the first
+ * destination through a pointer in 19 and on the stack in 31 */
+inline Float4 lanes(const Vector4 &src) /* derived name */
+{
+    return Float4(reinterpret_cast<const Float4Data &>(src));
+}
+
 #endif

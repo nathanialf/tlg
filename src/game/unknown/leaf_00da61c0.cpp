@@ -69,8 +69,14 @@ static inline void reportMismatch(Object016bb0c0 *self, int type, HksStructurePr
 // `if (type != -1) { structure = var->structure; if (type != 0) {...} }` (the structure's load between the
 // two tests keeps SimplifyCFG from joining them into a switch) the head is the base's instruction for
 // instruction with its registers (0xda6281..0xda62aa) through a `mov r12, r13` before it, but the function
-// shrinks to 2378 bytes: where the 27 bytes go was not read (context); the next compile starts from that
-// file and reads the diff after 0xda62aa
+// shrinks to 2378 bytes. READ (round 1778S, from s1776/log/m_da61c0_c10/c11.txt, no compile): c11 loses c10's
+// second copy of the 0x52 store and its tests (the 0x53 arm joins the 0x52 arm's `mov edx, eax; call` as the
+// base's 0xda62e1 -> 0xda6761 does): register-blind it is closer (205 differing lines for c10's 265). Every
+// difference left is the allocator's: self and the guard's address in r13/r12 for the base's r12/r13 from
+// the entry; the base keeps e spilled at [rbp-0x5c0] across the upvalue case's mismatch report (0xda6850,
+// 0xda68f4, reloaded at 0xda694f) where this build holds it in r13 once the type's last use is passed; and
+// with self in one register on every path the build merges the 0x14 store tails that the base keeps apart
+// (0xda64bd..0xda6501 ends `mov r12, rbx`: self moved to rbx in case 9): the 64 bytes. No source lever known
 void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *var,
                   Expression016bb0c0 *ex) /* derived name */
 {

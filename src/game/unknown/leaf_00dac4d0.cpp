@@ -12,7 +12,8 @@
  * local of the enclosing function, else 2, Bx its index), the table it
  * pushed popped from the script state and its state destroyed */
 // NONMATCHING: 698 bytes for 694 in the mini with leaf_013bdae0.cpp and leaf_00da4750.cpp (the pop a call
-// there; single-unit the pop is inlined). Round 1776S (1 compile): the upvalue's instruction coded in two
+// there; single-unit the pop is inlined; EQUAL there with round 1778S's chunk-stack iterator, taken back: see
+// FUN_00dac170's note). Round 1776S (1 compile): the upvalue's instruction coded in two
 // arms (A 1 or 2) gives the base's `or ebx, 0x98000001` / `or ebx, 0x98000002` on a branch with the shared
 // tail after it (0xdac6b0). Left: the upvalues' walk only, FUN_00dac170's class (its note has the
 // mechanism: a third phi at the join after the chunk's step, the next element in a second variable of

@@ -22,9 +22,6 @@ static inline HksStructSlot *findSlot(HksStructurePrototype *structure, const Hk
  * is followed through its meta slot to the structure that slot's name
  * gives, and the answer there decides (the records and the type put back
  * when there is none) */
-// NONMATCHING: the records put back: the base keeps the size before the meta push in 64 bits (sar/imul r64,
-// shared with the full test) and pops umax(zext(size) - zext(count), 1) after a 32-bit != test (here the count in
-// 32 bits); next the recursive call's answer, `cmp 2; ja` in the base for `cmp 3; jae`
 int FUN_00db0520(Object016bb0c0 *self, HksStructurePrototype *structure, HksString *name,
                  TypeResult016bb0c0 *result) /* derived name */
 {
@@ -55,7 +52,7 @@ int FUN_00db0520(Object016bb0c0 *self, HksStructurePrototype *structure, HksStri
     int valid = result->valid;
     int type = result->type;
     HksStructurePrototype *declared = result->structure;
-    u32 count = result->records.size();
+    size_t count = result->records.size();
     if (result->records.full())
         return 1;
     HksStructSlot *metaSlot = &structure->slots[1];
@@ -63,28 +60,29 @@ int FUN_00db0520(Object016bb0c0 *self, HksStructurePrototype *structure, HksStri
     if (metaSlot->type != 12)
         return 1;
     HksStructurePrototype *meta = structureById(self->state, metaSlot->structure);
-    if (HksStructSlot *slot = findSlot(meta, &D_598bc00)) {
-        if (result->records.full())
+    HksStructSlot *slot = findSlot(meta, &D_598bc00);
+    if (!slot) {
+        if (meta->allowsBackingTable)
             return 1;
-        result->records.push(meta, slot, 1);
-        if (slot->type != 12)
-            return 1;
-        switch (FUN_00db0520(self, structureById(self->state, slot->structure), name, result)) {
-        case 0:
-            return 0;
-        case 1:
-        case 2:
-            return 1;
-        }
+        size_t pushed = result->records.size() - count;
+        for (size_t i = 0; i < pushed; ++i)
+            result->records.pop();
+        result->valid = valid;
+        result->structure = declared;
+        result->type = type;
         return status;
     }
-    if (meta->allowsBackingTable)
+    if (result->records.full())
         return 1;
-    u32 pushed = result->records.size() - count;
-    for (u32 i = 0; i < pushed; ++i)
-        result->records.pop();
-    result->valid = valid;
-    result->structure = declared;
-    result->type = type;
+    result->records.push(meta, slot, 1);
+    if (slot->type != 12)
+        return 1;
+    switch (FUN_00db0520(self, structureById(self->state, slot->structure), name, result)) {
+    case 0:
+        return 0;
+    case 1:
+    case 2:
+        return 1;
+    }
     return status;
 }

@@ -129,6 +129,25 @@ static inline bool isScriptCall(lua_State *s, int level)
     return ((*frameBaseSlot(s, level))[-1].type & 0xf) == 9;
 }
 
+/* derived name: the next instruction of the call at a depth: null unless
+ * it runs a script function, the instruction before it for a call below
+ * the running one (unless that is the function's first; moved from
+ * leaf_00ddb700.cpp; the base inlines it in FUN_00ddacb0 too, 0xddad24) */
+inline const u32 *callPc(lua_State *s, int level)
+{
+    if (!isScriptCall(s, level))
+        return 0;
+    if (s->unknown40 == level)
+        return s->unknown38;
+    if (level == callDepth(s))
+        return s->pc;
+    const HksCallInfo *next = &s->callInfos[level + 1];
+    const u32 *pc = next->savedPc;
+    if (pc && pc != static_cast<HksClosure *>(next->base[-1].value.pointer)->proto->code)
+        --pc;
+    return pc;
+}
+
 /* derived name: whether any call on the state's stack runs a script
  * function (FUN_00d92440) */
 static inline bool hasScriptCall(lua_State *s)

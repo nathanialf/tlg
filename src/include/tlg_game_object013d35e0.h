@@ -257,14 +257,89 @@ class Object016d6a50 /* derived name */
     int unknown1f4; /* +0x1f4: zero from the constructor; not traced */
 };
 
+/* derived names: the class of the vtable at 0x16d3a10
+ * (config/vtables.derived.base.txt, stored by FUN_00f58fd0 alone): two
+ * members of the class below, at its +0x50 and +0x90, the shape of
+ * Object016d6a70: 0x30 bytes from +0x10 cleared by the constructor and
+ * again by the holder's (0xf59375, 0xf59509). Its virtual functions are
+ * not traced. */
+class Object016d3a10 /* derived name */
+{
+  public:
+    Object016d3a10() : unknown10() {}
+
+    virtual void slot0(); /* not traced */
+
+    void clear() /* derived name */
+    {
+        memset(unknown10, 0, sizeof(unknown10));
+    }
+
+  private:
+    Vec4 unknown10[3]; /* +0x10 */
+};
+
+/* the sibling of Object016d6a50: the same members at the same offsets
+ * (FUN_00f58fd0 stores them as FUN_01215b10 stores the other's, 0xf592de to
+ * 0xf59521; the two destructors are 0x1a9 bytes each), its own pool and
+ * parts, and members of its own after them (0x260 bytes: the holder's next
+ * store is at +0x5f0, 0x260 past the part's +0x390) */
 class Object016d39f0 /* derived name */
 {
   public:
+    /* defined with its holder's constructor (func_00f6d1a0.cpp): it reads
+     * the including unit's VECTOR_W */
+    inline Object016d39f0();
+
     virtual ~Object016d39f0();
 
   private:
-    u8 unknown8[0x160];
+    void *unknown8;                     /* +0x8: null from the constructor; not traced */
+    void *unknown10;                    /* +0x10: null from the constructor; not traced */
+    int unknown18;                      /* +0x18: zero from the constructor; not traced */
+    float unknown1c;                    /* +0x1c: 1.0f from the constructor; not traced */
+    int unknown20;                      /* +0x20: zero from the constructor; not traced */
+    void *unknown28;                    /* +0x28: null from the constructor; not traced */
+    void *unknown30;                    /* +0x30: null from the constructor; not traced */
+    float unknown38;                    /* +0x38: 30.0f from the constructor; not traced */
+    float unknown3c;                    /* +0x3c: 30.0f from the constructor; not traced */
+    int unknown40;                      /* +0x40: zero from the constructor; not traced */
+    Object016d3a10 part50;              /* +0x50 */
+    Object016d3a10 part90;              /* +0x90 */
+    Vec4 unknownd0;                     /* +0xd0: zero from the constructor; not traced */
+    Vec4 unknowne0;                     /* +0xe0: VECTOR_W from the constructor; not traced */
+    Vec4 unknownf0;                     /* +0xf0: zero from the constructor; not traced */
+    Vec4 unknown100;                    /* +0x100: VECTOR_W from the constructor; not traced */
+    u8 unknown110[0x40];                /* +0x110: zero from the constructor; not traced */
+    void *unknown150;                   /* +0x150: null from the constructor; not traced */
+    float unknown158;                   /* +0x158: 0.8f from the constructor; not traced */
+    float unknown15c;                   /* +0x15c: 10.0f from the constructor; not traced */
+    int unknown160;                     /* +0x160: zero from the constructor; not traced */
     PoolRef01343090<Pool016d39f0> pool; /* +0x168 */
+    Float4 unknown170; /* +0x170: VECTOR_W's lanes from the constructor; not traced */
+    Float4 unknown180; /* +0x180: VECTOR_W's lanes from the constructor; not traced */
+    Float4 unknown190; /* +0x190: zeros from the constructor; not traced */
+    float unknown1a0;  /* +0x1a0: 1.0f from the constructor; not traced */
+    Vec4 unknown1b0;   /* +0x1b0: VECTOR_W's lanes from the constructor; not traced */
+    Vec4 unknown1c0;   /* +0x1c0: VECTOR_W's lanes from the constructor; not traced */
+    float unknown1d0;  /* +0x1d0: zero from the constructor; not traced */
+    float unknown1d4;  /* +0x1d4 */
+    float unknown1d8;  /* +0x1d8 */
+    float unknown1dc;  /* +0x1dc */
+    float unknown1e0;  /* +0x1e0: 1.0f from the constructor; not traced */
+    u8 unknown1e4[0x10];
+    int unknown1f4; /* +0x1f4: zero from the constructor; not traced */
+    /* +0x200 to +0x260: what this class has beyond Object016d6a50's
+     * members, set at the end of its constructor's body, after the parts
+     * are cleared again (0xf59529 to 0xf59575) */
+    u8 unknown1f8[0x18];
+    int unknown210; /* +0x210: 4 from the constructor; not traced */
+    u8 unknown214[0xc];
+    Vec4 unknown220;   /* +0x220: VECTOR_W's lanes from the constructor; not traced */
+    Float4 unknown230; /* +0x230: (-45, 45, 0, 1) from the constructor; not traced */
+    Float4 unknown240; /* +0x240: (-45, 45, 0, 1) from the constructor; not traced */
+    float unknown250;  /* +0x250: 45.0f from the constructor; not traced */
+    u8 unknown254[0xc];
 };
 
 struct Owned00f71430;
