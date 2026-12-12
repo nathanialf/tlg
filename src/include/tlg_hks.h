@@ -31,6 +31,17 @@ struct HksObject {
     } value;                         /* derived name */
 };
 
+/* derived name: the VM's copy of one value to another: the source's
+ * address is taken first, then the destination's (the base forms them in
+ * that order at every copy of hksi_lua_remove's loop: 0xded440, 0xdebc10,
+ * 0xdd3290, 0xde92f0). */
+#define HKS_SET_OBJECT(destination, source)                                                        \
+    do {                                                                                           \
+        const HksObject *from_ = (source);                                                         \
+        HksObject *to_ = (destination);                                                            \
+        *to_ = *from_;                                                                             \
+    } while (0)
+
 /* The VM's state as far as the bytes read it: the stack top at +0x48, the
  * slot the next pushed value takes, and at +0x50 the base of the running C
  * function's frame, its first argument (the count of arguments is top - base:
@@ -1251,7 +1262,7 @@ inline int getMetatable(lua_State *state, int argument) /* derived name */
 inline void pushValue(lua_State *state, int argument)
 {
     HksObject *top = state->top;
-    *top = state->base[argument - 1];
+    HKS_SET_OBJECT(top, &state->base[argument - 1]);
     state->top = top + 1;
 }
 
@@ -1429,7 +1440,23 @@ inline lua_State *toThread(lua_State *state, int argument)
 
 /* hksi_lua_remove (the name from its assertion message), inlined: the
  * value at an index taken out, the ones above it moved down (a positive
- * index made relative to the top first) */
+ * index made relative to the top first). The top is read once, before the
+ * frame's size (FUN_00dc1650: the top stays a pointer where two paths
+ * join before the call, `mov esi, [rdx]` at 0xdc1961). A positive index
+ * becomes the count of values from it to the top, the value itself
+ * counted, negated: the count is a difference of two pointers (a
+ * ptrdiff_t), the index taken back to an int by the assignment: the base
+ * computes it in 64 bits wherever the index is the constant 1
+ * (`mov esi, 0xffffffff; lea rcx, [rdx + rsi]; xor rcx, rsi` at 0xdebbcf,
+ * 0xded2d8, 0xded3f8, 0xde92b2 and 0xde964e) and in 32 where it is a
+ * variable (`sub edx, edi; not edx` at 0xdd3263). The loop counts the
+ * int index up to zero: the base keeps a signed 64-bit counter beside the
+ * address (`inc rcx; cmp rcx, -1; jl` at 0xdebc15, 0xded445, 0xdd3295 and
+ * 0xde92f5), which a walk by a pointer does not give (round 1776C: its
+ * exit is a pointer compare, or a 32-bit count). The loop's copy is the
+ * VM's (HKS_SET_OBJECT): the source's address first, then the
+ * destination's: the base walks the address written and reads the value
+ * above at + 0x10 (0xded440, 0xdebc10, 0xdd3290, 0xde92f0). */
 inline void hksi_lua_remove(lua_State *s, int index)
 {
     if (!(s != 0)) {
@@ -1439,8 +1466,9 @@ inline void hksi_lua_remove(lua_State *s, int index)
                "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 859);
         __builtin_trap();
     }
+    HksObject *top = s->top;
     if (index > 0)
-        index = index - argumentCount(s) - 1;
+        index = -((top - s->base) - index + 1);
     if (!(-index > 0 && -index <= argumentCount(s))) {
         printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
                "%s() : \"%s\"\n\tat %s(%d)\n",
@@ -1448,9 +1476,8 @@ inline void hksi_lua_remove(lua_State *s, int index)
                "hksi_lua_remove", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 874);
         __builtin_trap();
     }
-    HksObject *top = s->top;
     for (int i = index; i < 0; ++i)
-        top[i] = top[i + 1];
+        HKS_SET_OBJECT(&top[i], &top[i + 1]);
     s->top = top - 1;
 }
 
@@ -1601,9 +1628,16 @@ inline void luaL_pushresult(luaL_Buffer *b)
  * from the top; the top
  * read once and stored back after the moves (`mov [rbx+0x48], rax` in
  * FUN_00dbe6c0 and FUN_00deb320; FUN_00dee5d0: `shl 0x1c; sar 0x1c; neg`
- * for the slot) */
+ * for the slot); the state's check is the
+ * insert's own (0x3238a, line 898, between the remove's 874 and the
+ * index's 912): the base keeps it at one site only (0xdd3370,
+ * hksi_luaL_addvalue: the state loaded in the block of the test) */
 inline void hksi_lua_insert(lua_State *s, int index)
 {
+    if (!(s != 0)) {
+        hksAssertFailed(0x3238a, "s != NULL", "hksi_lua_insert",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 898);
+    }
     const int size = argumentCount(s);
     const int offset = index > 0 ? size + (1 - index) : -index;
     if (!(offset > 0 && offset <= size)) {
@@ -1614,7 +1648,7 @@ inline void hksi_lua_insert(lua_State *s, int index)
     HksObject *q = top - 1;
     const HksObject value = *q;
     for (int i = 1; i < offset; ++i, --q)
-        *q = q[-1];
+        HKS_SET_OBJECT(q, &q[-1]);
     *(top - offset) = value;
     s->top = top;
 }
@@ -1838,7 +1872,7 @@ inline void hksi_lua_pushvalue(lua_State *s, int index)
     }
     const HksObject *value = indexToHksObjectFast(s, index);
     HksObject *top = s->top;
-    *top = *value;
+    HKS_SET_OBJECT(top, value);
     s->top = top + 1;
 }
 
@@ -1925,7 +1959,7 @@ inline void hksi_lua_rawset(lua_State *s, int index)
 inline void replaceTop(lua_State *state, int index)
 {
     HksObject *top = state->top;
-    top[index] = top[-1];
+    HKS_SET_OBJECT(&top[index], &top[-1]);
     state->top = top - 1;
 }
 
@@ -2071,7 +2105,7 @@ inline void hksi_lua_replace(lua_State *s, int index)
     }
     HksObject *value = s->top - 1;
     HksObject *object = indexToHksObjectFast(s, index);
-    *object = *value;
+    HKS_SET_OBJECT(object, value);
     if (index < LUA_GLOBALSINDEX)
         FUN_00db9c70(s, static_cast<HksGcObject *>(s->base[-1].value.pointer), value);
     s->top = value;

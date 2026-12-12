@@ -977,3 +977,8 @@ _Stdin
 _Stdout
 _Stderr
 _FDclass
+fgetc
+ungetc
+fscanf
+ferror
+strpbrk

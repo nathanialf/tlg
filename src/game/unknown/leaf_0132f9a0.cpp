@@ -58,6 +58,12 @@ static inline void setWord(CommandBuffer01496a80 *commands, u32 reg, const u32 *
 // C's copy, cookbook 1766C-1), the answer and the callback's block as void *, the out value
 // declared at the method's top (the two `xor r14d, r14d`), the count a 16-bit parameter (`cmp
 // r15d, eax`).
+// Round 1770C, 2 compiles on that lead, both refuted: the room read by an inline of its own into
+// a local before the answer is read (1328 bytes, the same two instructions: the order of the two
+// reads of the cursor leaves the entry block's values as they were); the room tested first and
+// the answer read on the quick path only (`else space = unknown20`: 1316 bytes, the cursor in
+// rax and the answer no longer r14 from the entry: further off). Not tried: the old cursor read
+// again on the slow path (live out past the phis).
 void FUN_0132f9a0(Member01302150 *member) /* derived name */
 {
     if (member->shaderDirty18b0 & 1) {

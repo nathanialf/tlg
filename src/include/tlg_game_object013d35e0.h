@@ -6,6 +6,9 @@
 #define TLG_GAME_OBJECT013D35E0_H
 
 #include "tlg_types.h"
+#include "tlg_simd.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba190.h"
 #include "tlg_game_block.h"
@@ -185,14 +188,73 @@ class Pool013dc6c0 : public Object016a76f8 /* derived name */
  * (leaf_014785c0.cpp, leaf_013d3970.cpp) and its holder calls it, as in the
  * base. FUN_01478d80 and FUN_013d4850, slot 1, are the deleting ones. The
  * rest is not traced. */
+/* derived names: the class of the vtable at 0x16d6a70
+ * (config/vtables.derived.base.txt, stored by FUN_01215b10 alone): two
+ * members of the class below, at its +0x50 and +0x90: 0x30 bytes from
+ * +0x10 cleared by the constructor and again by the holder's (two
+ * overlapping 32-byte stores each time: 0x1215e2d, 0x1215fe2). Its
+ * virtual functions are not traced. */
+class Object016d6a70 /* derived name */
+{
+  public:
+    Object016d6a70() : unknown10() {}
+
+    virtual void slot0(); /* not traced */
+
+    void clear() /* derived name */
+    {
+        memset(unknown10, 0, sizeof(unknown10));
+    }
+
+  private:
+    Vec4 unknown10[3]; /* +0x10 */
+};
+
 class Object016d6a50 /* derived name */
 {
   public:
+    /* defined with its holder (tlg_game_object016c2098.h): it reads the
+     * including unit's VECTOR_W */
+    inline Object016d6a50();
+
     virtual ~Object016d6a50();
 
   private:
-    u8 unknown8[0x160];
+    void *unknown8;                     /* +0x8: null from the constructor; not traced */
+    void *unknown10;                    /* +0x10: null from the constructor; not traced */
+    int unknown18;                      /* +0x18: zero from the constructor; not traced */
+    float unknown1c;                    /* +0x1c: 1.0f from the constructor; not traced */
+    int unknown20;                      /* +0x20: zero from the constructor; not traced */
+    void *unknown28;                    /* +0x28: null from the constructor; not traced */
+    void *unknown30;                    /* +0x30: null from the constructor; not traced */
+    float unknown38;                    /* +0x38: 30.0f from the constructor; not traced */
+    float unknown3c;                    /* +0x3c: 30.0f from the constructor; not traced */
+    int unknown40;                      /* +0x40: zero from the constructor; not traced */
+    Object016d6a70 part50;              /* +0x50 */
+    Object016d6a70 part90;              /* +0x90 */
+    Vec4 unknownd0;                     /* +0xd0: zero from the constructor; not traced */
+    Vec4 unknowne0;                     /* +0xe0: VECTOR_W from the constructor; not traced */
+    Vec4 unknownf0;                     /* +0xf0: zero from the constructor; not traced */
+    Vec4 unknown100;                    /* +0x100: VECTOR_W from the constructor; not traced */
+    u8 unknown110[0x40];                /* +0x110: zero from the constructor; not traced */
+    void *unknown150;                   /* +0x150: null from the constructor; not traced */
+    float unknown158;                   /* +0x158: 0.8f from the constructor; not traced */
+    float unknown15c;                   /* +0x15c: 10.0f from the constructor; not traced */
+    int unknown160;                     /* +0x160: zero from the constructor; not traced */
     PoolRef01343090<Pool016d6a50> pool; /* +0x168 */
+    Float4 unknown170; /* +0x170: VECTOR_W's lanes from the constructor; not traced */
+    Float4 unknown180; /* +0x180: VECTOR_W's lanes from the constructor; not traced */
+    Float4 unknown190; /* +0x190: zeros from the constructor; not traced */
+    float unknown1a0;  /* +0x1a0: 1.0f from the constructor; not traced */
+    Vec4 unknown1b0;   /* +0x1b0: VECTOR_W's lanes from the constructor; not traced */
+    Vec4 unknown1c0;   /* +0x1c0: VECTOR_W's lanes from the constructor; not traced */
+    float unknown1d0;  /* +0x1d0: zero from the constructor; not traced */
+    float unknown1d4;  /* +0x1d4 */
+    float unknown1d8;  /* +0x1d8 */
+    float unknown1dc;  /* +0x1dc */
+    float unknown1e0;  /* +0x1e0: 1.0f from the constructor; not traced */
+    u8 unknown1e4[0x10];
+    int unknown1f4; /* +0x1f4: zero from the constructor; not traced */
 };
 
 class Object016d39f0 /* derived name */
@@ -229,18 +291,26 @@ class Value013d6ba0 : public Object016b9108 /* derived name */
 class Object013d6ba0 /* derived name */
 {
   public:
+    /* defined with its holder (tlg_game_object016bfba8.h): it reads the
+     * including unit's VECTOR_W */
+    inline Object013d6ba0();
+
     ~Object013d6ba0();
 
     void FUN_013d6920(); /* derived name */
 
   private:
-    u8 unknown0[0x88];
+    u8 unknown0[0x70]; /* +0x0: zero from the constructor; not traced */
+    Vec4 unknown70;    /* +0x70: VECTOR_W from the constructor; not traced */
+    int unknown80;     /* +0x80: zero from the constructor; not traced */
+    int unknown84;     /* +0x84: -1 from the constructor; not traced */
     AtomicRef0045c470<Value013d6ba0> unknown88; /* +0x88 */
     AtomicRef0045c470<Value013d6ba0> unknown90; /* +0x90 */
-    u8 unknown98[0x28];
+    u8 unknown98[0x28];                         /* +0x98: zero from the constructor; not traced */
     Owned00f71430 *ownedc0;                     /* +0xc0 */
     AtomicRef0045c470<Value013d6ba0> unknownc8; /* +0xc8 */
-    u8 unknownd0[0x10];
+    void *unknownd0;                            /* +0xd0: null from the constructor; not traced */
+    u8 unknownd8[0x8];
 };
 
 /* derived names: an object deleted while its holder is active, its

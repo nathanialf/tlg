@@ -10,8 +10,6 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
  * in the table at 0x16bc740): the first argument called in protected mode
  * with the second as its error handler; whether it succeeded, then its
  * results or the handler's */
-// NONMATCHING: setTop's end only (FUN_00deb930's residual): the base stores the top in both arms
-// before the reload of the base, here once after it; 422 bytes as the base, the rest equal
 int FUN_00dee740(lua_State *state) /* derived name */
 {
     luaL_checkany(state, 2);

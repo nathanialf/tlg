@@ -348,7 +348,7 @@ q7U6tEAQf7c S T func sceNpTrophyCreateHandle
 R9lA82OraNs T U func sceAppContentInitialize
 +P6FRGH4LfA V V func memmove
 +qitMEbkSWk V V func vsprintf_s
--LFO7jhD5CE V V func ?
+-LFO7jhD5CE V V func ungetc
 -VVn74ZyhEs V V func difftime
 -hn1tcVHq5Q V V func sceLibcMspaceCreate
 0hlfW1O4Aa4 V V func localeconv
@@ -371,8 +371,8 @@ R9lA82OraNs T U func sceAppContentInitialize
 9rAeANT2tyE V V func __cxa_guard_release
 9yDWMxEFdJU V V func strrchr
 AEJdIVZTEmo V V func qsort
-AEuF3F2f8TA V V func ?
-AHxyhN96dy4 V V func ?
+AEuF3F2f8TA V V func fgetc
+AHxyhN96dy4 V V func ferror
 AV6ipCNa4Rw V V func strcasecmp
 Av3zjWi64Kw V V func ?
 CpWcnrEZbLA V V func _Stof
@@ -454,7 +454,7 @@ j4ViWNHEgww V V func strlen
 jbz9I9vkqkk V V func vsprintf
 jjjRS7l1MPM V V func _FLog
 k04jLXu3+Ic V V func sceLibcMspaceMallocStatsFast
-kDZvoVssCgQ V V func ?
+kDZvoVssCgQ V V func strpbrk
 kHg45qPC6f0 V V func strncat
 kiZSXIWd9vg V V func strcpy
 kn0yiYeExgA V V func ldexpf
@@ -466,7 +466,7 @@ mXlxhmLNMPg V V func strtol
 mfHdJTIvhuo V V func sceLibcMspaceMallocStats
 mpcTgMzhUY8 V V func floor
 n7AepwR0s34 V V func mktime
-npLpPTaSuHg V V func ?
+npLpPTaSuHg V V func fscanf
 oVkZ8W8-Q8A V V func strtok
 ob5xAW4ln-0 V V func strchr
 ozMAr28BwSY V V func _ZSt14_Xout_of_rangePKc

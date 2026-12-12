@@ -32,8 +32,8 @@ void FUN_00ddc6b0(lua_State *state, const char *name, const HksLibraryEntry *ent
                   int count); /* derived name */
 
 /* derived names: the VM's push of a named C function with upvalues popped
- * into it (leaf_00de9a80.cpp's declaration) and Lua's luaL_findtable (its
- * body not written) */
+ * into it (leaf_00de9a80.cpp's declaration) and Lua's luaL_findtable
+ * (vm-aux.cpp) */
 void FUN_00dd6ba0(lua_State *state, lua_CFunction function, int upvalues, const char *name,
                   int unknown4, int unknown5);
 const char *FUN_00dc1650(lua_State *state, int index, const char *name, int hashCount);

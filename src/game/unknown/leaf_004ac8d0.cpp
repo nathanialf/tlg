@@ -36,13 +36,20 @@ inline void Object016a9fe8::slot8()
  * D_57d76f8 that the owner at D_5945a38 makes (FUN_00cbc5a0 with an empty
  * name and mode 1), then the flag, the two floats and the second flag
  * cleared (0x4aaf7c) */
-// NONMATCHING: module-only probe 134/134 instructions but for table48's bucket count and entry size (+0xd8, +0xdc), merged
-// into one 8-byte store where the base keeps two dwords (table108's pair stays two in both); single-unit the Name
-// temporary and currentHeapIndex() are calls
+// NONMATCHING: 128/134, 680 bytes for 680, in a mini with leaf_0139e0d0.cpp, leaf_00d66e30.cpp and
+// leaf_00cbc5a0.cpp (round 1776B, 2 minis; the tables' bucket count and entry size are two dword stores
+// now: NameTable's pool member). One residual: the base forms the reference's address before the call
+// (0x4aaeb7 `lea r14, [r15+r13*8+0xe8]`, kept in r14 across `call 0xcbc5a0`), here it is formed after it
+// (`lea rdx` at +0x1a6). Lead (cookbook 2082 and 4240): `fires[i].set(<the type's class>::make())`, the
+// object expression evaluated before the argument and the name's temporary ended inside make(): the type
+// at D_57d76f8 is the registered SoldierSpellBulletConfig (size 0x90), which has no class in the headers
+// yet; with the call written as set()'s argument directly the empty name's release stays (730 bytes).
 Object016a9fe8::Object016a9fe8(const Name &name) : Object01343880(name)
 {
-    for (int i = 0; i < 4; i++)
-        fires[i].set(FUN_00cbc5a0(D_5945a38, D_57d76f8, Name(), 1));
+    for (int i = 0; i < 4; i++) {
+        Object016b9108 *made = FUN_00cbc5a0(D_5945a38, D_57d76f8, Name(), 1);
+        fires[i].set(made);
+    }
     unknown1a8 = false;
     unknown1ac = 0.0f;
     unknown1b0 = 0.0f;

@@ -28,19 +28,18 @@ template <class E, size_t N> class NameTable /* derived name */
     /* empty: the buckets and the two lists cleared (one memset with them),
      * then the number of buckets and the entry's size (`mov dword
      * [rbx+0xb8], 0x10; mov dword [rbx+0xbc], 0x30` at 0xae64c1 for 16
-     * buckets of 0x30-byte entries) and the count */
-    NameTable() : buckets(), blocks(0), freeList(0), bucketCount(N), entrySize(sizeof(E)), count(0)
-    {
-    }
+     * buckets of 0x30-byte entries: the pool's own constructor) and the
+     * count */
+    NameTable() : buckets(), count(0) {}
 
     /* with entries left they are emptied, then every block freed */
     ~NameTable()
     {
         if (count)
             clear();
-        while (blocks) {
-            NameTableBlock *block = blocks;
-            blocks = block->next;
+        while (pool.blocks) {
+            NameTableBlock *block = pool.blocks;
+            pool.blocks = block->next;
             free(block);
         }
     }
@@ -55,8 +54,8 @@ template <class E, size_t N> class NameTable /* derived name */
             while (entry) {
                 E *next = entry->next;
                 entry->~E();
-                entry->next = freeList;
-                freeList = entry;
+                entry->next = pool.freeList;
+                pool.freeList = entry;
                 entry = next;
             }
             buckets[i] = 0;
@@ -111,8 +110,8 @@ template <class E, size_t N> class NameTable /* derived name */
                 else
                     buckets[index % N] = entry->next;
                 entry->~E();
-                entry->next = freeList;
-                freeList = entry;
+                entry->next = pool.freeList;
+                pool.freeList = entry;
                 --count;
                 return;
             }
@@ -140,8 +139,8 @@ template <class E, size_t N> class NameTable /* derived name */
                 else
                     buckets[hash % N] = entry->next;
                 entry->~E();
-                entry->next = freeList;
-                freeList = entry;
+                entry->next = pool.freeList;
+                pool.freeList = entry;
                 --count;
                 return;
             }
@@ -290,12 +289,12 @@ template <class E, size_t N> class NameTable /* derived name */
      * undefined. */
     E *allocate()
     {
-        if (E *entry = freeList) {
-            freeList = entry->next;
+        if (E *entry = pool.freeList) {
+            pool.freeList = entry->next;
             return new (entry) E;
         }
         E *first = addBlock();
-        freeList = first->next;
+        pool.freeList = first->next;
         return new (first) E;
     }
 
@@ -307,10 +306,10 @@ template <class E, size_t N> class NameTable /* derived name */
      * r15; mov rax, [r15+0x20]; mov [r13+0x180], rax`) */
     E *take() /* derived name */
     {
-        if (!freeList)
-            freeList = addBlock();
-        E *entry = freeList;
-        freeList = entry->next;
+        if (!pool.freeList)
+            pool.freeList = addBlock();
+        E *entry = pool.freeList;
+        pool.freeList = entry->next;
         return new (entry) E;
     }
 
@@ -323,12 +322,12 @@ template <class E, size_t N> class NameTable /* derived name */
      * entry */
     E *addBlock() /* derived name */
     {
-        unsigned size = entrySize;
-        unsigned n = bucketCount;
+        unsigned size = pool.entrySize;
+        unsigned n = pool.bucketCount;
         NameTableBlock *block = (NameTableBlock *)malloc(n * size + sizeof(NameTableBlock));
         E *first = (E *)(block + 1);
-        block->next = blocks;
-        blocks = block;
+        block->next = pool.blocks;
+        pool.blocks = block;
         block->first = first;
         if (n) {
             u8 *bytes = (u8 *)first;
@@ -344,12 +343,31 @@ template <class E, size_t N> class NameTable /* derived name */
         return first;
     }
 
+    /* derived name: the blocks the entries come from, one member of the
+     * table: the number of entries in a block and an entry's size are its
+     * own fields (addBlock() reads them back: `mov ebx, [r12+0x210]` at
+     * 0xa18f58 and `mov r13d, [r12+0x214]` at 0xa18f64, before the block is
+     * allocated), set by its constructor. The base never writes the two as
+     * one store: `mov dword [r+d], 0x40; mov dword [r+d+4], 0x18` at
+     * 0x412ee5, 0x47ea99, 0x83db49, 0x83dcfb, 0xa1787a, 0xa19849, 0xaa3801,
+     * 0xaa382b, 0xd0e418, 0xd0e440 and 0xd491fa, and no `movabs r,
+     * 0x1800000040` anywhere in the game's text. As two fields of the
+     * table itself the two constants were one 8-byte store in
+     * FUN_00d0df00's first table (measured, round 1774B: DAGCombiner's
+     * MergeConsecutiveStores takes the stores whose addresses have the same
+     * base and index, BaseIndexOffset::equalBaseIndex). */
+    struct Pool {
+        Pool() : blocks(0), freeList(0), bucketCount(N), entrySize(sizeof(E)) {}
+
+        NameTableBlock *blocks; /* +0x0 */
+        E *freeList;            /* +0x8 */
+        u32 bucketCount;        /* +0x10: N */
+        u32 entrySize;          /* +0x14: sizeof(E) */
+    };
+
     E *buckets[N];
-    NameTableBlock *blocks; /* +N*8 */
-    E *freeList;            /* +N*8 + 0x8 */
-    u32 bucketCount;        /* +N*8 + 0x10: N */
-    u32 entrySize;          /* +N*8 + 0x14: sizeof(E) */
-    u32 count;              /* +N*8 + 0x18 */
+    Pool pool; /* +N*8 */ /* derived name */
+    u32 count;            /* +N*8 + 0x18 */
 };
 
 template <class E, size_t N>

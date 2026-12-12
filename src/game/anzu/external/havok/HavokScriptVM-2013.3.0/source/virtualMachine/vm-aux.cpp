@@ -20,14 +20,15 @@ int FUN_00dc0440(lua_State *s, int argument, int def);
  * the stack's top added to the buffer; what fits is copied at once and the
  * value popped; else the value is put below the buffer's pieces, the buffer
  * flushed, the rest of the string added and the value removed */
-// NONMATCHING: 921/921, 65/225 (round 1354E): the index is size + ~lvl as the
-// base's; the insert's two offsets fold into one here (select(index > 0,
-// size + 1, 0) - index, then the moves count from it), the base keeps
-// size + (1 - index) and -index apart under `cmovg` (InstCombine's
-// select-of-subs fold, which needs both arms a sub of index: the base's
-// positive arm reached it as an add). Next: what form the insert's body had
-// when it was inlined here (its own optimised body inlined late keeps the
-// add); the remove's copy loop follows.
+// NONMATCHING: 921/921, 53/225 in a module with hks_assert.cpp (round 1778C). The function is
+// hksi_luaL_addvalue (its assertion's string). The insert's state check (0x3238a, line 898) is the
+// insert's own now (tlg_hks.h): with it the unit stage does not inline the insert here, the link
+// stage does, and the insert's two offsets stay apart as the base has them (`mov edx, 1; sub edx,
+// ebx`, then the sum, the negation and a cmov, 0xdd3167). Left: the base forms the sum in a copy of
+// the size, then the negation, `cmovg edx, edi` (0xdd316c to 0xdd3178); here the negation comes
+// first (Reassociate moved the insert's `-index` to its entry block, the link stage's InstCombine
+// sank it to the head of this block), the sum is formed in place and the cmov is `cmovle`. The
+// remove's copy loop is the base's (HKS_SET_OBJECT).
 void FUN_00dd30b0(luaL_Buffer *buffer)
 {
     if (!(buffer != 0)) {
@@ -52,12 +53,6 @@ void FUN_00dd30b0(luaL_Buffer *buffer)
         return;
     }
     lua_State *L = buffer->L;
-    if (!(L != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0x3238a, D_15b8c8e, D_15b9124, D_15b8c98, HKS_LUA_IMPL_FILE, 898);
-        __builtin_trap();
-    }
     const int index = argumentCount(L) - (buffer->lvl + 1);
     hksi_lua_insert(L, index);
     FUN_00ddb460(buffer);
@@ -210,4 +205,60 @@ void FUN_00d9cfb0(lua_State *s, const char *format, ...)
     FUN_00d96830(s, s, 0);
     FUN_00d94bc0(s, 4);
     FUN_00db3c80(s, -100);
+}
+
+extern const char D_15bc388[15]; /* "luaL_findtable" */
+extern const char D_15bc397[14]; /* "fname != NULL" */
+extern const char D_15bc3a5[34]; /* the name parameter's message */
+extern const char D_15bc3c7[12]; /* "szhint >= 0" */
+extern const char D_15bc3d3[40]; /* the size hint parameter's message */
+extern const char D_15bc3fb[20]; /* "lua_istable(s, idx)" */
+extern const char D_15bc40f[37]; /* the index parameter's message */
+
+/* luaL_findtable (the name from its assertion messages; Lua's, lauxlib.c):
+ * the table a dotted name reaches from the table at an index, each missing
+ * field made a new table (the last one with room for `szhint` fields), left
+ * on the stack; null, or the part of the name whose field holds a value that
+ * is no table; timed as an API call */
+const char *FUN_00dc1650(lua_State *s, int idx, const char *fname, int szhint)
+{
+    if (!(s != 0)) {
+        printf(D_15bea8d, 0xa10d9726, D_15b8c8e, D_15bc388, D_15b8c98, D_15b8ee2, 1338);
+        __builtin_trap();
+    }
+    HksApiTimer timer(s);
+    if (!(fname != 0)) {
+        printf(D_15bea8d, 0xab090602, D_15bc397, D_15bc388, D_15bc3a5, D_15b8ee2, 1342);
+        __builtin_trap();
+    }
+    if (!(szhint >= 0)) {
+        printf(D_15bea8d, 0xab090603, D_15bc3c7, D_15bc388, D_15bc3d3, D_15b8ee2, 1343);
+        __builtin_trap();
+    }
+    if (!isTable(s, idx)) {
+        printf(D_15bea8d, 0xdbc0bd10, D_15bc3fb, D_15bc388, D_15bc40f, D_15b8ee2, 1344);
+        __builtin_trap();
+    }
+    hksi_lua_pushvalue(s, idx);
+    const char *e;
+    do {
+        e = strchr(fname, '.');
+        if (e == 0)
+            e = fname + strlen(fname);
+        FUN_013aacc0(s, fname, e - fname);
+        hksi_lua_rawget(s, -2);
+        if (typeAt(s, -1) == 0) {
+            hksi_lua_pop(s, 1);
+            FUN_00d91880(s, 0, *e == '.' ? 1 : szhint);
+            FUN_013aacc0(s, fname, e - fname);
+            hksi_lua_pushvalue(s, -2);
+            hksi_lua_settable(s, -4);
+        } else if (!isTable(s, -1)) {
+            hksi_lua_pop(s, 2);
+            return fname;
+        }
+        hksi_lua_remove(s, -2);
+        fname = e + 1;
+    } while (*e == '.');
+    return 0;
 }

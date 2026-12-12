@@ -9,8 +9,6 @@ const char *FUN_00d964f0(lua_State *thread);
 /* derived name: the coroutine library's "getname" (its entry in the table
  * at 0x16bc880): the name of the thread given, which is taken off the
  * stack, or of the calling one, pushed (nil when it has none) */
-// NONMATCHING: hksi_lua_remove's assertion: the base computes the offset as `~(count - 1)` in 64 bits and keeps both
-// compares (`test edx, edx; jns`, `cmp ecx, -offset; jl`); here the offset folds to -count and the second compare with it
 int FUN_00ded280(lua_State *state)
 {
     lua_State *thread = state;

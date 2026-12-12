@@ -10,6 +10,14 @@
 #include "tlg_math.h"
 
 struct Slot013672d0 { /* derived name */
+
+    /* a new one is reset (FUN_00f70e20: the name's zero stored, then `call
+     * 0x1361760` on the member at +0x2f0 of its holder) */
+    Slot013672d0()
+    {
+        FUN_01361760();
+    }
+
     /* the reset in field order: three vectors set to VECTOR_W, the plain
      * fields, the name released, the floats after it (a draft: the field
      * types from +0x30 and from +0x6c are open, func_006dbd70.cpp) */

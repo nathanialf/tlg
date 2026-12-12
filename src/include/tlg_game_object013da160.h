@@ -5,6 +5,8 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_object013d6840.h"
 
 /* derived names: the class whose vtable is at 0x16d3be0
  * (config/vtables.derived.base.txt); its complete destructor FUN_013da160
@@ -12,9 +14,14 @@
  * +0x18 (its block, tlg_game_block.h); the class whose destructor is
  * 0xf71430 holds one at +0x460 and has it inlined (`mov [r14+0x460],
  * vtable` and the block at +0x478). The other members are not traced. */
-class Object013da160 /* derived name */
+class Object013da160 : public Head013d6840<u32> /* derived name */
 {
   public:
+    /* the head given the object's own values, then the values made empty
+     * (FUN_00f70e20: `lea rdx, [rbx+0x478]; mov [rbx+0x468], rdx; mov dword
+     * [rbx+0x470], 0; mov [rbx+0x460], rcx`, the vtable after the head) */
+    Object013da160() : Head013d6840(&values18) {}
+
     virtual ~Object013da160();
 
     /* slot 2 (FUN_013d7350): the values made 44 zeros, the block reallocated
@@ -22,8 +29,7 @@ class Object013da160 /* derived name */
     virtual void reset(); /* derived name */
 
   private:
-    u8 unknown8[0x10];
-    Array05943280<u32> values18; /* +0x18: owned by the object, released by the destructor */
+    Array01343a80<u32> values18; /* +0x18: owned by the object, released by the destructor */
 };
 
 #endif

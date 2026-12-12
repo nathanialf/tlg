@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_object016c2098.h"
 #include "tlg_game_object016d6a90.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
@@ -248,4 +249,30 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     out->unknown50 = first;
     out->unknown70 = second;
     out->unknown84 = ragdoll->coneHalfAngle;
+}
+
+/* the name Object016c2098's constructor sets */
+extern const char D_15c940f[14];
+
+/* FUN_01215b10: the constructor of the registered soldierA_gaze_Instance
+ * (0x7a0 bytes; its factory FUN_012159b0): the form of Object016bfba8's
+ * (FUN_00f70e20, func_00f84b30.cpp) with this class's members: the part at
+ * +0x340 with its own (tlg_game_object016c2098.h), the part at +0x540
+ * (FUN_013d31a0), the five words at +0x780, then the body's clears, the
+ * name from its string, the registry and the two pointers. */
+Object016c2098::Object016c2098(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1dc(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1ec(1.0f), unknown1f0(1.0f), unknown1f4(1.0f, 1.0f, 1.0f, 1.0f), unknown204(1.0f),
+      unknown210(), unknown330(_mm_setzero_ps()), unknown780(0.0f), unknown784(0), unknown788(-1),
+      unknown78c(1), unknown790(0.0f)
+{
+    active274 = 0;
+    unknown278 = 0;
+    unknown268 = false;
+    unknown26c = -1;
+    unknown270 = -1;
+    name264 = Name(D_15c940f, false);
+    registry = 0;
+    unknown298 = 0;
+    unknown2a0 = 0;
 }

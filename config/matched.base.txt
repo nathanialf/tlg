@@ -13194,3 +13194,13 @@ FUN_00b5bc90 src/game/unknown/leaf_00b5bc90.cpp _ZN14Object016b6ac812FUN_00b5bc9
 FUN_00da7410 src/game/unknown/leaf_00da7410.cpp
 FUN_00db1200 src/game/unknown/leaf_00db1200.cpp
 FUN_01314030 src/game/unknown/leaf_01314030.cpp _ZN15JsDeviceContext14waitForComputeEv
+FUN_00d0df00 src/game/unknown/leaf_00d0df00.cpp _ZN14Object016d2178C1ERK4Name
+FUN_00f70e20 src/game/unknown/func_00f84b30.cpp _ZN14Object016bfba8C1ERK4Name
+FUN_01215b10 src/game/unknown/func_01225a30.cpp _ZN14Object016c2098C1ERK4Name
+FUN_00dc1650 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-aux.cpp _Z12FUN_00dc1650P9lua_StateiPKci
+FUN_00debba0 src/game/unknown/leaf_00debba0.cpp
+FUN_00ded280 src/game/unknown/leaf_00ded280.cpp
+FUN_00ded3d0 src/game/unknown/leaf_00ded3d0.cpp
+FUN_00defd60 src/game/unknown/leaf_00defd60.cpp
+FUN_00dee740 src/game/unknown/leaf_00dee740.cpp
+FUN_00de9260 src/game/unknown/leaf_00de9260.cpp

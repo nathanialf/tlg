@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_object016bfba8.h"
 #include "tlg_game_object016d3d88.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
@@ -238,4 +239,31 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
     position.z += 0.02f * axis.f[2];
     out->position = position;
     out->rotation = rotation;
+}
+
+/* the name Object016bfba8's constructor sets */
+extern const char D_15c55fb[14];
+
+/* FUN_00f70e20: the constructor of the registered boyA_hangEdge_Instance
+ * (0x6b0 bytes; its factory FUN_00f70cc0): the form of Object016bfea0's
+ * (FUN_00f96270, func_00fba4b0.cpp) with this class's members: the record
+ * at +0x2f0 reset, the part at +0x3c0 with its slot's bits, the part at
+ * +0x460, the two parts at +0x4b0, then the body's clears, the name from
+ * its string, the registry and the two pointers. */
+Object016bfba8::Object016bfba8(const Name &name)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1dc(1.0f, 1.0f, 1.0f, 1.0f),
+      unknown1ec(1.0f), unknown1f0(1.0f), unknown1f4(0), unknown1f8(20), unknown1fc(0),
+      unknown200(0), unknown204(0), unknown208(45.0f), unknown20c(1.0f), unknown210(0.02f),
+      unknown214(0), unknown218(0), unknown21c(0), unknown220(1), unknown490(0.0f), unknown494(0),
+      unknown498(-1), unknown49c(1), unknown670(2), unknown688(0)
+{
+    active234 = 0;
+    unknown238 = 0;
+    unknown228 = false;
+    unknown22c = -1;
+    unknown230 = -1;
+    name224 = Name(D_15c55fb, false);
+    registry = 0;
+    unknown258 = 0;
+    unknown260 = 0;
 }

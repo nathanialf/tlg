@@ -13,9 +13,6 @@ void FUN_00d96830(lua_State *s, lua_State *thread, int level);
  * it is; else the traceback of the thread (argument 1 when it is one, then
  * removed) from the level, after the message and a newline when the
  * message is a string or a number */
-// NONMATCHING: hksi_lua_remove's assertion at index 1 (the class of FUN_00ded280, FUN_00ded3d0): the
-// base computes the offset as `~(count - 1)` and keeps both compares; here it folds to -count (every
-// spelling of the offset tried folds the same: d772/rmv.cpp); the rest equal
 int FUN_00debba0(lua_State *s) /* derived name */
 {
     lua_State *thread = s;
