@@ -18,7 +18,7 @@ executable says about its own build.
 <!-- progress:begin -->
 | Target | Matched |
 | --- | --- |
-| [EU retail base game 1.00 (CUSA03745)](https://nathanialf.github.io/tlg/#base) | ![functions progress](https://img.shields.io/badge/functions-67.29%20%25-yellowgreen.svg) ![text progress](https://img.shields.io/badge/text-12.06%20%25-orange.svg) ![relro progress](https://img.shields.io/badge/relro-6.48%20%25-orange.svg) ![data progress](https://img.shields.io/badge/data-0.00%20%25-orange.svg) ![bss progress](https://img.shields.io/badge/bss-0.00%20%25-red.svg) |
+| [EU retail base game 1.00 (CUSA03745)](https://nathanialf.github.io/tlg/#base) | ![functions progress](https://img.shields.io/badge/functions-69.65%20%25-yellowgreen.svg) ![text progress](https://img.shields.io/badge/text-12.78%20%25-orange.svg) ![relro progress](https://img.shields.io/badge/relro-6.48%20%25-orange.svg) ![data progress](https://img.shields.io/badge/data-0.00%20%25-orange.svg) ![bss progress](https://img.shields.io/badge/bss-0.00%20%25-red.svg) |
 <!-- progress:end -->
 
 **[Progress dashboard](https://nathanialf.github.io/tlg/)**: every function

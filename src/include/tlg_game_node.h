@@ -60,21 +60,31 @@ void FUN_00c14bc0(Counted00c14bc0 *object); /* derived name: releases it later *
 
 /* the value at `value` replaced by `replacement` when it is `expected`;
  * returns the value found (`lock cmpxchg; cmove eax, ecx` at every site: the
- * expected value is returned when the exchange was made).
- *
- * OPEN: 6,415 of the game's 20,959 `lock cmpxchg` are followed by `pushfq;
- * pop rax; push rax; popfq` before the branch (0x2188f3, 0x81a967), every one
- * a 32-bit exchange with a constant zero expected, in the wait loop of a spin
- * lock: the exchange's flags are copied across something that clobbers them.
- * No source form found gives it (the two __sync builtins, the __atomic strong
- * and weak forms, wrappers returning the old value or a bool, 20 lock loops:
- * 35 forms branch on the exchange's flags at once). An empty assembly
- * statement after the exchange reproduced it and stood here until 2026-11-21;
- * it is not code a developer wrote and was removed (docs/DECISIONS.md D88). */
+ * expected value is returned when the exchange was made). Its users expect
+ * a value they read before it (`mov eax, ecx; lock cmpxchg; cmove; cmp; jne`
+ * at 0xb45334, 0xce1674, 0xe87b44) or give a lock back; a spin lock is taken
+ * with tryLock below */
 inline int compareAndSwap(volatile int *value, int expected, int replacement) /* derived name */
 {
     __atomic_compare_exchange_n(value, &expected, replacement, false, __ATOMIC_SEQ_CST,
                                 __ATOMIC_SEQ_CST);
+    return expected;
+}
+
+/* a spin lock's word taken when it is free: 0 exchanged for 1; returns the
+ * value found (0: taken). The exchange is followed by the compiler barrier:
+ * every 32-bit exchange of the game with a constant zero expected outside
+ * the sound runtime (6,414 sites) copies its flags across a clobber that
+ * leaves no bytes before the branch (`xor eax, eax; lock cmpxchg; pushfq;
+ * pop rax; push rax; popfq; je`, 0x2188e9, 0x882e07): the barrier's flags
+ * clobber. The sound runtime's own exchange (sndxCompareAndSwap, 136 sites
+ * from 0xeae9a0 to 0xf1a0e2) and compareAndSwap's users have none
+ * (docs/DECISIONS.md D88) */
+inline int tryLock(volatile int *word) /* derived name */
+{
+    int expected = 0;
+    __atomic_compare_exchange_n(word, &expected, 1, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    COMPILER_BARRIER();
     return expected;
 }
 

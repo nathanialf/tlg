@@ -71,10 +71,9 @@ void Object016b6bc8::FUN_00b728c0()
     heldA0.clear();
 }
 
-// NONMATCHING: 380 bytes for 384: the lock's wait loop (Lock059458a4::lock) without the base's
-// flags copy after each exchange (`pushfq; pop rax; push rax; popfq` at 0xb73a3c and 0xb73ae9,
-// docs/DECISIONS.md D88), and the two saved arguments stored after `mov r12d, 1; xor eax, eax`
-// where the base stores them first (0xb73a1d). The search (an element pointer to the array's
+// NONMATCHING: 93/99, 384 bytes for 384 (round 1822D, with tryLock's flags copy in place): only
+// the two saved arguments stored after `mov r12d, 1; xor eax, eax` where the base stores them
+// first (0xb73a1d). The search (an element pointer to the array's
 // end, the base's `shl rax, 3` byte count) and the rest are equal (round 960B).
 void Object016b6bc8::FUN_00b739c0(const Name &name)
 {

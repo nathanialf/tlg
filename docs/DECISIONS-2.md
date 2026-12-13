@@ -579,3 +579,36 @@ form: FUN_004b4ea0, FUN_008e45b0). The class has a derived name; its unit is nam
 **The measurement.** FUN_00846c90 (WaterSampler's constructor): 249/308 to 308/308, fill order the base's
 (member at +0xe8). FUN_010644d0: 140/143 to 143/143 (Part016c1128's +0x8, fill at 0x1064689). Two drafts' fills move
 to the base's place (FUN_00e57ec0, FUN_00e56c10). Refuted by the bytes at FUN_004b4ea0, FUN_008e45b0, FUN_00ca74d0.
+
+## D108. The try-lock ends with a compiler barrier: D88 is reversed for it (2026-12-13)
+
+**The question.** The base saves and restores the flags (`pushfq; pop r .. push r; popfq`) between a
+`lock cmpxchg` and the branch on its result at 6,415 sites in 1,947 functions of the game region
+(`.claude/handoff/scratch-archive/s1794/pushfq.md`, `pushfq_census.tsv`). No row held one; D88 had removed an
+unevidenced barrier from `compareAndSwap` and returned 473 rows to drafts.
+
+**The mechanism (LLVM 3.7.1, read).** The exchange's flags are an EFLAGS copy glued to the exchange
+(`X86ISelLowering.cpp:18017-18029`). When a node that defines EFLAGS must be scheduled while those flags are live,
+the bottom-up scheduler inserts cross-class copies (`ScheduleDAGRRList.cpp:1267`, `:1445-1490`), which
+`copyPhysReg` emits as `pushfq; pop` and `push; popfq` (`X86InstrInfo.cpp:3903-3923`). The one clobber that leaves
+no bytes of its own is an empty inline-asm statement: clang adds `~{flags}` to every x86 asm
+(`cfe-3.7.1 Targets.cpp:2280`). Fences lower to MEMBARRIER, which defines no EFLAGS; a seq_cst fence would emit
+`mfence`, which the base does not have; a barrier before the exchange leaves no copy (probes, round 1794S).
+
+**Where it is (the census of round 1820D, `d1820/cas.tsv`).** Every 32-bit `lock cmpxchg` of the game region,
+by expected value: a constant 0 (the try-lock): 6,414 sites show the copy; a value loaded just before (the read
+lock's count, in rows at 0xb45334, 0xce1674, 0xe87b44): none; the sound runtime's 136 zero-expected sites
+(0xeae9a0 to 0xf1a0e2, its own helper): none. A compiler change would reach every exchange; the copy follows one
+source helper. So the source has two helpers: `compareAndSwap` as it was, and
+`tryLock(volatile int *)`: exchange 0 for 1, the barrier, return the value found.
+
+**The decision.** `COMPILER_BARRIER()` is defined once in `src/include/tlg_types.h` (an empty asm statement, a
+derived name) and used once, in `tryLock` (`tlg_game_node.h`). With or without a "memory" clobber the two forms
+cannot be told apart at these sites (a volatile asm is never readnone, `CGStmt.cpp:2070-2084`); the plain form is
+taken. The definition line is an entry of `tools/dev_native_allow.txt`; the checker refuses inline asm anywhere
+else. D88's ruling is reversed for this helper only, by the maintainer's yardstick (what the developers wrote).
+
+**The measurement.** 2,503 rowed includers of the header hashed before and after: no rowed function moved. 442
+of D88's 467 measurable former rows are equal again, with the 8 drafts that differed only by the copy; with the
+callee checks 437 are rows (round 1820D). Rounds 1822D and 1824D add 54 and 86 rows from drafts and from the pool
+the copy had closed: 1,222 unwritten functions hold only this shape, 668 with every callee ready.

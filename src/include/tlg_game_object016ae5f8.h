@@ -58,6 +58,9 @@ class Object016ae5f8 : public Object016b9108 /* derived name */
      * body */
     Object0134f620 objects1208;
     Array05943280<u32> unknown1220; /* +0x1220: element type not traced */
+    /* the rest of the 0x1240 bytes (registered "ElectricityEffect", size
+     * 0x1240, at 0x1c326c) */
+    u8 unknown1238[0x8];
 };
 
 #endif

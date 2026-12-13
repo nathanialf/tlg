@@ -24,4 +24,11 @@ typedef double f64;
  * forms are taken into the caller and neither is emitted. */
 #define NOINLINE __attribute__((noinline))
 
+/* the engine's compiler barrier: an empty assembly statement. It emits
+ * nothing; to the compiler it is a statement with effects it cannot see,
+ * and clang adds `~{flags}` to every x86 asm (cfe-3.7.1
+ * lib/Basic/Targets.cpp:2280), so it ends the flags of what stands before
+ * it. Used once, after the try-lock's exchange (tryLock, tlg_game_node.h) */
+#define COMPILER_BARRIER() __asm__ __volatile__("") /* derived name */
+
 #endif

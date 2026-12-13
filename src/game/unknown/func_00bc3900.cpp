@@ -16,7 +16,8 @@ static Object016b7670 *D_58b6230;
 
 /* derived name: the constructor: the int at +0x8 set to 1, then the object
  * entered at the head of the list under its lock */
-// NONMATCHING: the lock's wait loop: the base's `pushfq; pop rax; push rax; popfq` after the exchange (docs/DECISIONS.md D88); the rest equal
+// NONMATCHING: 87/89, 346 bytes for 346 (round 1822D, the lock's flags copy in place): only the
+// unlock's `mov eax, 1` after the list head's store in the base (0xbc3741), before it here
 Object016b7670::Object016b7670() : unknown8(1)
 {
     D_58b6238.lock();
@@ -30,7 +31,6 @@ Object016b7670::Object016b7670() : unknown8(1)
 
 /* derived name: the complete destructor: the object taken out of the list
  * under its lock (FUN_00bc38e0, slot 1, is the deleting one) */
-// NONMATCHING: the lock's wait loop: the base's `pushfq; pop rax; push rax; popfq` after the exchange (docs/DECISIONS.md D88); the rest equal
 Object016b7670::~Object016b7670()
 {
     D_58b6238.lock();

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00c20f80: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). */
+// NONMATCHING: module only: equal single-unit (round 1820D, tryLock), not rowed: its callee FUN_013a2620 is class K (classk.tsv)
 #include <new>
 
 #include "tlg_game_creation.h"

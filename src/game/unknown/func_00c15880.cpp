@@ -37,14 +37,13 @@ Array01343a80<void *> D_5937520;
 /* derived name: the later release: a counted object whose last reference
  * was dropped on a thread that may not destroy it is held once more and
  * queued, in the ring while it has room, else in the array */
-// NONMATCHING: the creation lock's wait loop (docs/DECISIONS.md D88): the base copies the exchange's
-// flags (`pushfq; pop rax; push rax; popfq`) after each of the four `lock cmpxchg` with 0 expected;
-// and the object's spill (`mov [rbp-0x88], rdi`) comes before the lock's two constants in the base,
-// after them here (round 612C; every other instruction equal in the whole module)
+// NONMATCHING: 186/189, 774 bytes for 774 (round 1822D, tryLock's flags copies in place): only the
+// object's spill (`mov [rbp-0x88], rdi`, 0xc14bef) before the lock's two constants in the base,
+// after them here (FUN_00b739c0's residual, func_00b74520.cpp)
 void FUN_00c14bc0(Counted00c14bc0 *object)
 {
     addReference(object);
-    while (compareAndSwap(&D_58b7510.locked, 0, 1) != 0)
+    while (tryLock(&D_58b7510.locked) != 0)
         waitForLock();
     if (int(D_58b7510.tail - D_58b7510.head) < 0x10000) {
         D_58b7510.values[u16(D_58b7510.tail++)] = object;

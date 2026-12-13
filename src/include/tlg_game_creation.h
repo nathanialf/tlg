@@ -38,7 +38,7 @@ class Lock059458a4 /* derived name */
      * where the timer cannot be armed, a sleep of one microsecond */
     void lock()
     {
-        while (compareAndSwap(&locked, 0, 1) != 0) {
+        while (tryLock(&locked) != 0) {
             SceKernelTimespec time;
             time.tv_sec = 0;
             time.tv_nsec = 100000;

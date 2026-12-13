@@ -24,9 +24,11 @@ struct Physics05a8dbc0 { /* derived name */
 
 extern Physics05a8dbc0 *D_5a8dbc0;
 
-// NONMATCHING: the complete destructor only (the deleting one is equal): the lock's
-// pushfq/popfq pair after the lock cmpxchg (D88), 4 bytes short; the base's vptr store after
-// the unlock is in place in the module (the member ListSlot, tlg_game_listslot.h).
+// NONMATCHING: the complete destructor only (the deleting one is equal). Mini with
+// leaf_0139e0d0.cpp: 80/89, 343 bytes against 345: Object00cef1f0's destructor (0xcef1f0,
+// 11 bytes, the vptr store) is called after the unlock where the base has it inline, so the
+// guard's address is held in rbx from the entry (the base loads it into rcx, 0xeb2721, and
+// again at the end). With leaf_00cef1f0.cpp added: 70/92, 357 bytes. Round 1822D.
 Object016be8d0::~Object016be8d0()
 {
     if (materialId.value != 0xffff) {

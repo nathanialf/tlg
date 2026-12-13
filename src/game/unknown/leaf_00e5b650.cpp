@@ -15,7 +15,6 @@ extern Type059458a8 *D_598cf38;
  * Object016b9108's constructor, and the object constructed in place, its
  * constructor inlined. This unit constructs the class, so it emits its
  * vtable and its two destructors (FUN_01382c30, FUN_01382d00). */
-/* NONMATCHING FUN_00e5b650: the creation lock's wait loop, as FUN_009912d0's (leaf_009912d0.cpp). */
 Object016b9108 *FUN_00e5b650(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016cd348));
