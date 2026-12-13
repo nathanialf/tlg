@@ -3,27 +3,13 @@
 #include "tlg_game_base016b4560.h"
 #include "tlg_game_object012ada80.h"
 #include "tlg_game_object016c1280.h"
+#include "tlg_game_object016c12b8.h"
 #include "tlg_game_owner00f707b0.h"
 #include "tlg_device_thunk.h"
 
 /* derived name: the pair of tables of Object016c1280 (the first, the type its
  * creator FUN_01078c90 takes) and of the class below (the second, FUN_01084e50's) */
 extern Tables00c1ac70 D_5ad0be8;
-
-/* derived names: the class whose vtable is at 0x16c12b8
- * (config/vtables.derived.base.txt, stored by FUN_01084e50 FUN_01085350), over
- * Base016b4560 (its creator FUN_01084e50 clears the int at +0x24 before the
- * vptr store). 0x28 bytes (`mov edi, 0x28` before operator new in the
- * creator). FUN_01085680, slot 1, is the deleting destructor. */
-class Object016c12b8 : public Base016b4560 /* derived name */
-{
-  public:
-    Object016c12b8(const Name &name) : Base016b4560(name) {}
-
-    virtual ~Object016c12b8();
-    virtual void slot5(Context016b4560 *context); /* derived name; FUN_01084fb0 */
-    virtual void slot6();                         /* derived name; FUN_00c1b350, not traced */
-};
 
 /* derived names: slot 5, the object of Object016c1280's type made for the
  * context's component once under this object's name, as FUN_00fc5680 does

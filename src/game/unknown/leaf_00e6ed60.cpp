@@ -3,7 +3,6 @@
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b85e0.h"
 
-extern Type00503fb0 *D_59391e0; /* derived name: a type of node that stands for another */
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
 void FUN_00c57220(Object016b85e0 *node); /* derived name; not traced */

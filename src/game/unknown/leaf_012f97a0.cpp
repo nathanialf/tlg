@@ -19,8 +19,7 @@ static Value00f2b550 *paObject(const Name &name) /* derived name */
     Object05945a38 *objects = D_5945a38;
     String01331840 text;
     FUN_01331840(&text, "_PaObj_%s", name.string());
-    return static_cast<Value00f2b550 *>(
-        objects->object(Name(text), reinterpret_cast<Type00503fb0 *>(D_5ada798.second)));
+    return static_cast<Value00f2b550 *>(objects->object(Name(text), D_5ada798.second));
 }
 
 /* derived names: FUN_012adc80's body (leaf_012adc80.cpp) over this file's
@@ -34,8 +33,7 @@ Object012ada80 *FUN_012f97a0(Object012ada80 **slot) /* derived name */
         return 0;
     Object012ada80 *object = *slot;
     if (!object) {
-        object = static_cast<Object012ada80 *>(
-            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ada5f8.second)));
+        object = static_cast<Object012ada80 *>(D_5945a38->object(Name(), D_5ada5f8.second));
         *slot = object;
     }
     Value00f2b550 *value = paObject(Name("condorEndingA_stream"));

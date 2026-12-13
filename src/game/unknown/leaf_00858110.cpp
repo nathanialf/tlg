@@ -20,7 +20,7 @@ struct Object057c9390_c8 { /* derived name */
 };
 
 extern Object057c9390_c8 *D_57c9390;
-extern const Type00503fb0 *D_59391e0; /* derived name: the object's type */
+extern Type00503fb0 *D_59391e0;       /* derived name: the object's type */
 extern const Type00503fb0 *D_581cb60; /* derived name: the held object's type */
 
 /* FUN_00858110: for an object of the type at 0x59391e0 (or one derived

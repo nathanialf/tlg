@@ -460,15 +460,6 @@ class Object016cdd88 : public Object016b9108 /* derived name */
     virtual ~Object016cdd88() {}
 };
 
-/* derived names: the class whose vtable is at 0x16ce3b0
- * (config/vtables.derived.base.txt, stored by FUN_00a54580): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016ce3b0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016ce3b0() {}
-};
-
 /* derived names: the class whose vtable is at 0x16ceea0
  * (config/vtables.derived.base.txt, stored by FUN_00b37ce0): its slots 2 to
  * 4 are the base's. Its own fields are not traced. */
@@ -543,29 +534,6 @@ class Object016cffe8 : public Object01343880 /* derived name */
     int mode;   /* +0x34: registered */
     float time; /* +0x38: registered */
     int frame;  /* +0x3c: registered */
-};
-
-/* derived names: the class whose vtable is at 0x16b80d0
- * (config/vtables.derived.base.txt, stored by FUN_00c1b0e0): its slots 2 to
- * 4 are the base's, slots 5 to 6 its own (declared; not written). Its own
- * fields are not traced. */
-class Object016b80d0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016b80d0() {}
-
-    virtual void slot5(); /* derived name; FUN_00c1b400, not traced */
-    virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
-};
-
-/* derived names: the class whose vtable is at 0x16d1448
- * (config/vtables.derived.base.txt, stored by FUN_00c5a000), derived from
- * Object01343880 (tlg_game_object01343880.h: slots 5 to 8 are that class's). Its own
- * fields are not traced. */
-class Object016d1448 : public Object01343880 /* derived name */
-{
-  public:
-    virtual ~Object016d1448() {}
 };
 
 /* derived names: the class whose vtable is at 0x16d19b0

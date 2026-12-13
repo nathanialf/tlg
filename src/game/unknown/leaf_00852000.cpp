@@ -35,7 +35,7 @@ void FUN_0085dd70(Object0085dd70 *self, int input, int flag, void *target); /* d
 void FUN_00852180(int flag, const Event00852000 *event, void *a, void *b,
                   int state); /* derived name */
 
-extern const Type00503fb0 *D_59391e0; /* derived name: the event object's type */
+extern Type00503fb0 *D_59391e0;       /* derived name: the event object's type */
 extern Name D_581d1dc;                /* derived name */
 extern const Type00503fb0 *D_581d718; /* derived name: the named object's type */
 extern Name D_581d66c;                /* derived name */

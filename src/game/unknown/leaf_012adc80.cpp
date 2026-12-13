@@ -19,8 +19,7 @@ static Value00f2b550 *paObject(const Name &name) /* derived name */
     Object05945a38 *objects = D_5945a38;
     String01331840 text;
     FUN_01331840(&text, "_PaObj_%s", name.string());
-    return static_cast<Value00f2b550 *>(
-        objects->object(Name(text), reinterpret_cast<Type00503fb0 *>(D_5ad90a8.second)));
+    return static_cast<Value00f2b550 *>(objects->object(Name(text), D_5ad90a8.second));
 }
 
 /* derived names: the function beside "BhvModuleInitialize" in the table at
@@ -36,8 +35,7 @@ Object012ada80 *FUN_012adc80(Object012ada80 **slot) /* derived name */
         return 0;
     Object012ada80 *object = *slot;
     if (!object) {
-        object = static_cast<Object012ada80 *>(
-            D_5945a38->object(Name(), reinterpret_cast<Type00503fb0 *>(D_5ad8f08.second)));
+        object = static_cast<Object012ada80 *>(D_5945a38->object(Name(), D_5ad8f08.second));
         *slot = object;
     }
     Value00f2b550 *value = paObject(Name("condorArmorA_possession"));

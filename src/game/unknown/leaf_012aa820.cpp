@@ -5,35 +5,12 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object012ada80.h"
 #include "tlg_game_object016c3220.h"
+#include "tlg_game_object016c3258.h"
 #include "tlg_game_owner00f707b0.h"
 
 /* derived name: the pair of tables of Object016c3220 (the first, the type its
  * creator FUN_012a9dc0 takes) and of the class below (the second, FUN_012aa470's) */
 extern Tables00c1ac70 D_5ad8f08;
-
-/* derived names: the class whose vtable is at 0x16c3258
- * (config/vtables.derived.base.txt, stored by FUN_012aa470 FUN_012aa820), over
- * Base016b4560 (its creator FUN_012aa470 clears the int at +0x24 before the
- * vptr store), with four arrays of counted references at +0x30 to +0x78, destroyed last first after the loop (the calls of Array05943280<Ref00503fb0<Object016b9108>>::~Array05943280 from +0x78 down). 0x90 bytes (`mov edi, 0x90` before operator
- * new in the creator). FUN_012aab70, slot 1, is the deleting destructor. The
- * destructor of FUN_00f707b0 (leaf_00f707b0.cpp) with these members. */
-class Object016c3258 : public Base016b4560 /* derived name */
-{
-  public:
-    Object016c3258(const Name &name) : Base016b4560(name), unknown28(0) {}
-
-    virtual ~Object016c3258();
-    virtual void slot5(Context016b4560 *context); /* derived name; FUN_012aa6c0 */
-    virtual void slot6();                         /* derived name; FUN_00c1b350, not traced */
-    virtual void slot7(); /* derived name; FUN_012aa6b0 (leaf_012aa6b0.cpp), the name string */
-
-  private:
-    void *unknown28; /* +0x28: null from the constructor; not traced */
-    Array05943280<Ref00503fb0<Object016b9108>> refs30; /* +0x30 */
-    Array05943280<Ref00503fb0<Object016b9108>> refs48; /* +0x48 */
-    Array05943280<Ref00503fb0<Object016b9108>> refs60; /* +0x60 */
-    Array05943280<Ref00503fb0<Object016b9108>> refs78; /* +0x78 */
-};
 
 /* derived name: the complete destructor: every object of Object016c3220's
  * table is taken out of its owner's array, the owner held meanwhile by a
@@ -52,7 +29,7 @@ Object016c3258::~Object016c3258()
     }
 }
 
-/* derived names: slot 5 (FUN_012aa6c0): the context is given the pointer at
+/* derived names: slot 5 (FUN_012aa6c0): the context is given the holder at
  * +0x28 and its node's component of the type at 0x57fd340; the objects of
  * the arrays at +0x48 and +0x60 (mode 2) or at +0x78 run with it, the pass
  * set to the array's number before each array that holds any; then the
@@ -62,7 +39,7 @@ Object016c3258::~Object016c3258()
 // (tools/patches/llvm-3.7.1-lockdec-01-locked-dec-one-micro-op.patch and lockdec-02, D97).
 void Object016c3258::slot5(Context016b4560 *context)
 {
-    context->group668 = unknown28;
+    context->group668 = owner28;
     context->component670 = context->node->component(D_57fd340);
     if (context->mode4 == 2) {
         runAll(refs48, context, 0);
