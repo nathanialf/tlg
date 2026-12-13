@@ -37,9 +37,6 @@ Array01343a80<void *> D_5937520;
 /* derived name: the later release: a counted object whose last reference
  * was dropped on a thread that may not destroy it is held once more and
  * queued, in the ring while it has room, else in the array */
-// NONMATCHING: 186/189, 774 bytes for 774 (round 1822D, tryLock's flags copies in place): only the
-// object's spill (`mov [rbp-0x88], rdi`, 0xc14bef) before the lock's two constants in the base,
-// after them here (FUN_00b739c0's residual, func_00b74520.cpp)
 void FUN_00c14bc0(Counted00c14bc0 *object)
 {
     addReference(object);

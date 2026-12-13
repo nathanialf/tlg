@@ -374,7 +374,7 @@ class Object016d7b30 /* derived name */
 {
   public:
     explicit Object016d7b30(FadeModel013d4610 *model)
-        : model(model), unknown10(0), unknown14(0.5f), unknown18(0.5f), unknown1c(0), layer(0)
+        : model(model), unknown10(0.0f), unknown14(0.5f), unknown18(0.5f), unknown1c(0), layer(0)
     {
     }
 
@@ -389,12 +389,11 @@ class Object016d7b30 /* derived name */
 
   public:
     FadeModel013d4610 *model; /* +0x8 */
-    /* +0x10: the rig's level, 0 to 1, a float to FUN_01212a70 (`vdivss`, 1.0f stored). The
-     * rigs' constructors store its zero as a 32-bit integer: beside the two 0.5f after it a
-     * float's zero is merged with the first of them (DAGCombiner.cpp:10801, the stores'
-     * memory types compared), where the base merges the two 0.5f (0x147585e). Its declared
-     * type is open; FUN_01212a70 waits for it. */
-    int unknown10;
+    /* +0x10: the rig's level, 0 to 1, a float: FUN_01212a70 stores it from xmm0
+     * (`vmovss [r15+0x10], xmm0` at 0x1212c42), stores 1.0f (0x3f800000 at 0x1212c73) and
+     * reads it back with `vmovss` (0x1212d16). The rigs' constructors store its zero alone
+     * and the two 0.5f after it as one 8-byte store (0x13ce07c, 0x13ce084; D113). */
+    float unknown10;
     float
         unknown14; /* +0x14: the length of the level's rise (FUN_01212a70 divides the step by it) */
     float unknown18; /* +0x18: the length of its fall */

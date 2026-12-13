@@ -1,0 +1,105 @@
+llvm-3.7.1 local rule: CodeGenPrepare puts the narrow copy of an extended
+value after an ordered atomic that comes before its first use in the block
+(no upstream state)
+
+Adopted as docs/DECISIONS-2.md D112 (round 1858X), with combuse-01 (D109)
+and frmstore-01 (D111) in one rebuild; it sorts sixth in the glob's order
+(after cvtzero-01, before fieldalign-01). The shared install under tools/cc
+is rebuilt with it in a round of its own. Until then the installed
+compiler does not hold it.
+
+This patch CHANGES ONE INSERTION POINT IN CODEGENPREPARE ONLY.
+OptimizeExtUses (3.7.1 lib/CodeGen/CodeGenPrepare.cpp:3783-3852, pristine
+lines) rewrites the other blocks' uses of a value that is also extended in
+its own block into a `trunc` of the extension. The trunc goes at the user
+block's first insertion point (:3840-3841). With this patch it still goes
+there, unless an ordered atomic operation (atomicrmw, cmpxchg or fence)
+lies between that point and the block's first user of the source. In that
+case it goes just after the last such atomic. The following are unchanged:
+which uses are rewritten, the PHI / load / store exclusion (:3821), one
+trunc per block, MoveExtToFormExtLoad (:3722), every other insertion of
+CodeGenPrepare, and every block with no atomic before the first user. No
+other patch in the list touches OptimizeExtUses. selsink-01 is the only
+other patch to this file: it adds an include at the top and changes the
+select functions below this one, so its hunks 2 to 4 apply 18 lines
+further down.
+
+Question (rounds 1854X, 1856X; scratch-archive/x1856/measure.md): a Name
+assignment releases the old index after it takes the new one: `lock inc
+[id*32 + table + 0x10]`, then `test old, old; je`, then `lock xadd` on the
+old index. In the registrations (FUN_007b1760 at 0x7b19ea, 0x7b19ef) the
+base keeps the new id in rcx and the table in rax. This build swaps them.
+The 32-bit view of the old index, made for the `test`, is placed by
+OptimizeExtUses at the top of the test's block, before the shl, lea and
+lock inc. That makes the id's live interval 16 slots longer (176 against
+the table's 160), so the greedy allocator's queue takes the id first and
+gives it rax (RegAllocGreedy's size order).
+
+Census (x1856/win.py over the game region, 0x1a3e00 on): the
+registration's tail, `lock inc; test reg, reg; je; mov rcx, reg; mov edx,
+-1; shl rcx, 5; lock xadd`, with the old index held in a register, occurs
+at 845 sites. 836 of them have the id in rcx and the table in rax, which
+is the pair this rule gives. Examples: 0x7b19ea (FUN_007b1760), 0x1bd651
+(FUN_001bd010), 0xca54b8 (FUN_00ca4420). No rowed function holds this
+tail. Of the 228 rowed sites, 223 reload the old index after the lock inc,
+and the test is in the reload's own block (0x45906f, 0x802b3a). The rowed
+FUN_00c24300 tests a register-held old index straight after the lock inc
+(0xc243e1, 0xc2450f), and its bytes do not change under this rule. An IR edit
+of the registration's mini that moves the trunc after the atomicrmw
+(x1856 wm/e1) gives 332/332 equal.
+
+Upstream: every release read inserts at the first insertion point:
+3.3 (lib/Transforms/Scalar/CodeGenPrepare.cpp:1790), 3.6.2 (:3497), 3.7.1
+(:3840) and 4.0.0 (:4463). This is a local rule, as lockdec-02 (D97) is.
+
+Measured (round 1858X; private relink of tree x's 3.7.1 build tree with
+the three patched files, the same CodeGenPrepare.cpp this patch produces):
+- tree x's module at 8a1dac12, code generation of its module.lto.bc: the
+  control relink (no patched file) reproduces the tree's module.o byte for
+  byte (267eb2a0). With combuse-01, frmstore-01 and this patch, 0 of
+  10,295 game row symbols change (43 functions change, 7db6b4aa, the same
+  object as combuse-01 with frmstore-01 alone).
+- mode 1 of round 1856X (the trunc before the block's first user, with no
+  atomic condition) moved 10 rows (FUN_00c19ab0's `inc ecx` for the base's
+  `lea ecx, [rcx + 1]` at 0xc19aea, and nine others): refuted.
+- the 78 registration units of tree f (scratch-archive/f1864/family.tsv),
+  each in a wide mini (x1858/wm58.py, family_pr5.tsv): of the 64 whose
+  only residual was the family's, 53 are equal. 9 have every instruction
+  equal but one relocation target that is not the compiler's: the name
+  table static's destructor, 0xcf5c20 in the base, Object016c73a8's D2
+  (0x134ae30) in the unit, the same under the project's compiler.
+  2 keep a free `lea`/`mov edx, -1` after a locked inc of the empty
+  name's slot that the base puts before it (FUN_009f4a10 0x9f4e05..
+  0x9f4e11, FUN_009f5f50 0x9f6396, 0x9f6627). The 14 others (12 of the
+  three-set reload class, 2 more) stay unequal. Against combuse-01 with
+  frmstore-01 alone, this patch changes 13 units: 5 become equal
+  (FUN_00ccf5d0, FUN_00ccee50, FUN_006e0b10, FUN_00cf9690, FUN_00cfbc40),
+  8 come nearer (FUN_009f4a10 and 7 of the 14), none goes further.
+
+--- a/lib/CodeGen/CodeGenPrepare.cpp
++++ b/lib/CodeGen/CodeGenPrepare.cpp
+@@ -3838,6 +3838,24 @@
+ 
+     if (!InsertedTrunc) {
+       BasicBlock::iterator InsertPt = UserBB->getFirstInsertionPt();
++      // The trunc goes at the top of the block, unless an ordered atomic
++      // operation (atomicrmw, cmpxchg, fence) lies between the top and the
++      // block's first user of the source: then just after the last such
++      // atomic, so the narrow value is not made before the atomic. The base
++      // (CUSA03745) releases a held Name index this way at 845 sites, 836
++      // with the id in rcx and the table in rax: 0x7b19ea, 0x1bd651,
++      // 0xca54b8 (`lock inc` before `test` of the old index).
++      BasicBlock::iterator LastAtomic = UserBB->end();
++      for (BasicBlock::iterator BI = InsertPt, BE = UserBB->end(); BI != BE;
++           ++BI) {
++        if (std::find(BI->op_begin(), BI->op_end(), Src) != BI->op_end())
++          break;
++        if (isa<AtomicRMWInst>(BI) || isa<AtomicCmpXchgInst>(BI) ||
++            isa<FenceInst>(BI))
++          LastAtomic = BI;
++      }
++      if (LastAtomic != UserBB->end())
++        InsertPt = std::next(LastAtomic);
+       InsertedTrunc = new TruncInst(I, Src->getType(), "", InsertPt);
+       InsertedInsts.insert(InsertedTrunc);
+     }

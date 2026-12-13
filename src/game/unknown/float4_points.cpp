@@ -15,5 +15,6 @@ extern const float FLOAT_ZERO;
 const float FLOAT_ZERO = 0.0f;
 const Float4Data FLOAT4_X = {1.0f, 0.0f, 0.0f, 0.0f};
 const Float4Data FLOAT4_Z = {0.0f, 0.0f, 1.0f, 0.0f};
+const Float3Data FLOAT3_LIMITS_90 = {-90.0f, 90.0f, 90.0f};
 extern const float FLOAT_BOUND;
 const float FLOAT_BOUND = 1e9f;

@@ -638,3 +638,328 @@ established rows moved in the module (FUN_00607090 256 bytes for 261, FUN_00331b
 unit includes the header: `src/game/debug_task.cpp` is the second unit linked, so the module's first sight of
 `Name` was an incomplete type. Five module builds bisected it (the round alone; without the call; without the
 new creators; with the header including `tlg_game_name.h`: both rows equal again). The header includes the class.
+
+## D109. The machine combiner prices a new root by every reader of its result: combuse-01, a local rule (2026-12-13)
+
+**The question.** A three-term float sum (P+Q)+R whose first reader is a load-folded compare or add in its block
+and whose other readers are in later blocks (the rsqrt and the multiply of a normalisation) is reassociated by this
+build and kept as a chain by the base: FUN_002d6fc0 (chain 0x2d70b7 / 0x2d70bf, folded vaddss 0x2d70c3, vrsqrtss of
+the sum 0x2d70d5 after the jbe), FUN_013939a0 (chain 0x1393a60 / 0x1393a6f), the seven copies of the FUN_0102ff00
+body (0x102ff45, 0x1030081, 0x103012c in the first), FUN_00f530e0 (0xf53148, 0xf5318d), FUN_014312a0 (0x14313cf)
+(rounds 1803X, 1807X, 1836X; scratch x1807/measure.md, x1836/measure.md). The same family's next sum (0x102ff7a,
+folded compare 0x102ff7e, vrsqrtss 0x102ffcf) is rewritten in the base. What does the base's combiner price?
+
+**The mechanism (llvm-3.7.1, read).** The X86 reassociation patterns (X86InstrInfo.cpp:6441, only under
+UnsafeFPMath, :6443: the `src/game/` prefix's `-ffast-math`; `src/game/sndx/` has none, so the rule does not reach
+it, config/flags.base.txt:209-210) are decided by
+MachineCombiner's improvesCriticalPathLen: taken when ND + NL < RD + RL + RS (MachineCombiner.cpp:256-261, the
+default path; 2-for-2 is not "fewer instructions"). NL, the new root's latency, is getLatency's (:181-210), which
+takes the FIRST-MADE use only: reg_begin, one step (:196-198), and the operand list holds the def first and the uses
+in the order they were added (MachineRegisterInfo.cpp:194-205). For a use in the trace NL is the operand latency; a
+load-folded reader gets ReadAdvance<ReadAfterLd, 3> (X86ScheduleBtVer2.td:70), so NL is 0. At a depth tie (ND = RD,
+slack 0) stock accepts 0 < 3 and rewrites the sum, although its later readers in other blocks wait the full latency.
+
+**The bracket.** Both ends take the first use: 3.7.1 (:195-206) and 4.0.0 (tools/cc/src/llvm-4.0.0.src/lib/CodeGen/
+MachineCombiner.cpp:198-201). No upstream revision of the file from June to December 2015 changes the choice of use
+(e79b43a, e0fa8f2/r242277, 17caf32/r244020, 74ca312, 766589e/r252616; the rest NFC; round 1807X). This is not a port:
+it is a reconstruction of the base's rule from its decisions, the line's next local rule with no upstream state.
+
+**The evidence.**
+- Round 1807X (x1807/measure.md, x1807/sites.tsv; a traced private relink observing the stock decisions, control
+  byte-identical): over 2,043 evaluations, only a use-set rule separates: every accepted rewrite in a row kept (46 add,
+  132 multiply, among them 58 multiply ties with one load-folded use, which need stock's slack and operand latency),
+  no rejected evaluation in a row flipped, the three of FUN_002d6fc0 and FUN_013939a0 refused. r252616's ND < RD, no
+  slack, the instruction latency for the new root and a symmetric latency each fail on the multiply ties or the add
+  tie with slack 20 (FUN_00b0bbf0). "Every use" and "last-made use" agree on every pattern evaluated.
+- Round 1836X (x1836/measure.md; tree x at 780e4f16, the tree's twenty-three patches plus this one): 311 paired
+  three-product sums (118 in rows, 193 in drafts): stock right at 272, this rule at 301, 29 fixed (thirteen functions,
+  about seven bodies), 0 broken. Every game row: 10,292 of 10,292 equal, 0 moved (log/prove_u.txt). Census: 25 drafts
+  nearer, none further; FUN_002d6fc0 136 to 152/152 and FUN_013939a0 69 to 76/76 equal with their present source.
+  On the trace the rule flips 61 of 2,117 first-order decisions (all VADDSSrr roots, stock accepts, this refuses) in
+  34 functions, none a row symbol.
+- The alternative, an input difference (the rsqrt made in the block before the compare, so the first-made reader is
+  a register reader): it keeps the chain under stock (FUN_012144a0's draft) but is not what the base's bytes show (the
+  rsqrt follows the branch at 0x102ff94, 0xf531ab, 0x2d70d5), does not reach equality (FUN_012144a0 134/155
+  single-unit) and as an address-order rule is wrong at 67 of the 311 sums (39 kept chains with a folded compare
+  first, 28 rewrites with another first use).
+
+**The decision.** The game line's compiler takes tools/patches/llvm-3.7.1-combuse-01-latency-over-every-use.patch:
+in getLatency, for each register the new root defines, the maximum over every non-debug use
+(MRI->use_nodbg_instructions) of the operand latency for a use in the trace and the instruction latency otherwise.
+NOT changed: the depth and slack of the old root, the comparison and its strictness, the patterns, the trace, the
+scheduling model (a folded reader keeps its ReadAdvance). It is narrower than any source form (it moves only a
+rewrite whose first-made reader is cheaper than a later one) and region-wide: one rule, 29 sums, no row moved.
+
+**The rule it leaves alone.** The folded-compare-only class: a three-term sum whose ONLY use is a load-folded
+vucomiss, base chain, build rewritten (0x908018, 0xff5e2d, 0x12624fd). The same traced features (tie, slack 0, one
+use, NL 0, three VMULSSrr leaves) give a rewrite at 0x45cc94 in the base, so no rule over these features separates
+them (base region: 52 kept, 91 rewritten, x1836 seconduse2.py). It is a classified note for workers, not a compiler
+question; no source lever is known. Also not explained: 0x616fe5 (the draft's leaves are not the base's), 0x50321c
+(base rewritten, build keeps), and five sums not traced (0x56bc80, 0x9784b3, 0x10d51d1, 0x10d5295, 0x10d52c9).
+
+**The risk.** The measurement is the whole game module of 780e4f16; rows landed after it are measured by the gate
+with the patch installed, and drafts written after it by the census. The rule raises NL only where a later reader
+is slower than the first, so it can only refuse rewrites stock takes, never add one: a row that needs such a rewrite
+(a tie or one-cycle win whose first reader is folded and a later reader is outside the trace) would be lost. None of
+the 10,292 is.
+
+**Trigger to revisit.** A matched row whose three-term sum the base reassociates at a tie with a load-folded first
+reader and a reader outside the trace.
+
+## D111. A store of a free value to the frame waits one cycle for the try-lock's exchange: frmstore-01, a local rule (2026-12-13)
+
+**The question.** Before `mov rN, 1; xor eax, eax; lock cmpxchg` the base puts a store to the function's own frame
+ahead of the two constants at 2,418 free sites and after them at 30 (round 1850X, `scratch-archive/x1850/classes.tsv`):
+the registrations' `mov qword [rbp-0xac], 0` (0x6e0be1, 0xccef21, 0xccf6a1, 0xa06721; 831 sites), the list-add's
+spill (0xd62b5a, 0xd62cfa, 0xd62e9d, 0x13b0df7), 0xc14bfe, 0xb73a1d. This build puts every one of them after the
+constants. The rowed FUN_00f00e10 has its two spills after them in the base (0xf00e56, 0xf00e5d before the exchange at
+0xf00e64). What does the base's scheduler see?
+
+**The mechanism (llvm-3.7.1, read).** The post-RA list scheduler (btver2 has no itinerary: every ready node issues in
+cycle 0 in latency order, `PostRASchedulerList.cpp:504-600`, `LatencyPriorityQueue.cpp:35-68`) orders by height. The
+store's edge into the exchange is the barrier-chain edge of a store, latency 0 (`ScheduleDAGInstrs.cpp:937`); the
+constants' data edges are 1 (WriteALU, WriteZero). So the store is one below the constants and goes after them,
+whatever the input order (traces: x1850 `log/dump_all.txt`, f1860 `pra/*.trace`). With latency 1 the heights tie and
+the lower NodeNum, the store, goes first: r259673's latency for a store before a barrier that may load (3.9.1 /
+4.0.0 `ScheduleDAG.h:402-408`, addPredBarrier).
+
+**What the base separates on.** Not the barrier alone: at FUN_00f00e10 the base pins the edge at 0 (with 1, the lea
+feeding the rbx spill would rise above the volatile `state` store and precede 0xf00e43; f1860 `family_sites.md` section
+2). The volatile store does not end the region (one region n0..n6 in the trace). What differs is the stored value:
+f1860's scan of the base (`lockfree3.py`), free stack stores before a lock cmpxchg, before / after the constants:
+an immediate 1,973 / 27; a register the store kills 129 / 2; a register still read after it 73 / 44 (the exchange's own
+address register 20 / 35). FUN_00f00e10's spills are of registers not killed (rdi is the exchange's address, rbx is
+live out).
+
+**Candidates (round 1852X, `scratch-archive/x1852/measure.md`; tree x at 8a1dac12, private relinks, the module's code
+generation, s1589/prove.py over the 10,295 game rows).**
+
+| | rule | rows moved |
+|---|---|---|
+| k1 | x1848's p plus barrier to stack-slot store at TrueMemOrderLatency | 19 |
+| t1 | store into an LCMPXCHG barrier at latency 1 | 2 (FUN_00f00e10, FUN_013d93b0) |
+| t2 | t1, frame stores only | 1 (FUN_00f00e10) |
+| t3 | t2, a stack slot below a barrier that may store keeps 0 (deferred) | 0 |
+| t4 | after allocation, any barrier that may load, a store off the frame or stack pointer whose other registers it kills | 4 (FUN_00ce1560, FUN_00ce1bf0, FUN_00e99330: vldmxcsr; Object05945a38's D1: a volatile non-locked inc) |
+| t4c | t4, the barrier a locked compare-exchange | 0 |
+
+t3 and t4c give the same order at every family site measured (seven functions, byte-identical); t3's exception rests
+on one site and reads it through its context, t4c's condition is a property of the store.
+
+**Source forms excluded.** Tree f's IR edits (the name stores swapped, one i64 store, lifetime.start removed, the
+cmpxchg non-volatile, a block split before the exchange) change nothing (round 1850F / 1858F); no source form reorders
+a free store against the constants (rounds 1842C, 1850F). A frame store is not in the source's control: the 831
+registration sites are a merged pair of `store i32 0`, the list-add's is an allocator spill.
+
+**The decision.** The game line's compiler takes `tools/patches/llvm-3.7.1-frmstore-01-free-frame-store-before-cmpxchg.patch`:
+after register allocation (`IsPostRA`), the barrier edge a store gets at `ScheduleDAGInstrs.cpp:937` takes
+TrueMemOrderLatency (1) when the barrier is an x86 LCMPXCHG (named as lockdec-02 names LOCK_DEC), the store does not
+load, its address is off the frame or the stack pointer, and every other register it reads is killed by it (an
+immediate store reads none). NOT changed: the pre-RA scheduler's DAG, every other edge and barrier (xadd, dec, inc,
+vldmxcsr, volatile loads and stores, calls), heap and global stores, a store of a value still live, the heights' rule
+and the priority queue (with lockdec-02). No public release has it (3.7.1 :937 is 0 always; 3.9.1 / 4.0.0 look only at
+mayStore / mayLoad): a local rule like lockdec-02 (D97), the latency r259673's, the condition read from the base's
+split.
+
+**The measurement.** Round 1852X (tree x at 8a1dac12; `scratch-archive/x1852/measure.md`): every game row's
+bytes unchanged (0 of 10,295 row symbols change; 8 functions change, all drafts: FUN_00a06650, FUN_00c14bc0,
+FUN_00d62af0, FUN_00d62c90, FUN_00d62e30, FUN_00b739c0, FUN_007f3430, FUN_00a92c30); the site order of the first six
+becomes the base's; the seven family drafts measured in wide minis (five registrations of tree f, two list-adds of
+tree d) take the base's store order, byte-identical to t3. Together with combuse-01 in one private build: 43
+functions change, 0 row symbols, D109's two drafts equal. Census: 6 drafts nearer, none further, none newly equal (the same as t3).
+
+**What it leaves.** The registration and list-add drafts are not equal by this alone: each keeps one register pair
+chosen by the greedy allocator's queue (FUN_007b1760 0x7b19ce: the id and the table address queued by size 176 against
+160, the first inflated by the index gaps of coalesced copies, `RegAllocGreedy.cpp:522-576`, `SlotIndexes.h:610-621`;
+the list-add's r13 / r14), the same through 3.8.1, 3.9.1 and 4.0.0's code generators: a question of its own.
+
+## D112. The narrow copy of the old Name index is made after the lock: extuse-01, a local rule (2026-12-13)
+
+**The question.** A Name assignment takes the new index, then releases the old one: `shl id, 5; lea tab, [rip];
+lock inc [id + tab + 0x10]`, then `test old, old; je`, then `mov rcx, old; mov edx, -1; shl rcx, 5; lock xadd`. In
+the registrations the base holds the id in rcx and the table in rax (FUN_007b1760 0x7b19df..0x7b19ea: `shl rcx, 5;
+lea rax, [rip + ...]; lock inc dword ptr [rcx + rax + 0x10]`, then `test edi, edi` at 0x7b19ef). This build gives the
+id rax and the table rcx. After D109 and D111 the pair is the whole remaining difference in five registration drafts
+of tree f (FUN_00ccf5d0, FUN_00ccee50, FUN_006e0b10, FUN_007b1760, FUN_00b85570; x1852/measure.md). Why does the
+allocator take them the other way round?
+
+**The census (round 1856X, `scratch-archive/x1856/win.py`, `window.tsv`; game region, 0x1a3e00 on).** The window
+(`lock inc [id + tab + 0x10]` with `shl id, 5` and `lea tab, [rip]` among the 8 instructions before it, a `lock xadd`
+on the same table within 12 after it) occurs at 18,686 sites in 725 functions, 18,680 on the table 0x17ac870. The
+registration's tail, with the old index held in a register (`lock inc; test r, r; je; mov rcx, r; mov edx, -1; shl
+rcx, 5; lock xadd`), occurs at 845 sites. 836 of them have the id in rcx and the table in rax. Examples: 0x7b19ea
+(FUN_007b1760), 0x1bd651 (FUN_001bd010: `shl rcx, 5` 0x1bd64d, `lock inc [rcx + rax + 0x10]` 0x1bd651, `test edi,
+edi` 0x1bd656) and 0xca54b8 (FUN_00ca4420, the same sequence 0xca54ad..0xca54cd); all three were re-read from the base in
+round 1858X. None of the 845 is in a rowed function. Of the 228 rowed sites, 223 reload the old index from the object
+after the lock inc, and their test is in the reload's block (FUN_00458fe0 0x45906f, FUN_008028b0 0x802b3a). The
+rowed FUN_00c24300 tests a register-held old index straight after the lock inc (0xc243e1, 0xc2450f), and the rule
+leaves its bytes unchanged (below).
+
+**The mechanism (llvm-3.7.1, read; pristine line numbers, +1 in the patched tree).** The old index is loaded
+before the atomic. GVN forwards it across the atomicrmw because the field is an uncaptured local (atomic-02,
+`AliasAnalysis.cpp:364-382` of the patched tree), and the base has no reload either (0x7b19ef `test edi, edi`).
+CodeGenPrepare's MoveExtToFormExtLoad (`CodeGenPrepare.cpp:3722`) puts the index's zext next to its load.
+OptimizeExtUses (`:3783-3852`) then rewrites the i32 uses in other blocks as a `trunc` of the zext, inserted at the
+user block's first insertion point (`:3840-3841`). The test's block begins with the shl, lea and lock inc, so the
+trunc (`%vreg93 = COPY %vreg10:sub_32bit`, slot 3312, x1856 `log/7b1760_2addr.txt`) lands in front of them. That
+lengthens the id's live interval by 16 slots. In the registration, the id spans [3200r,3376r) = 176 and the lea
+[3360r,3520r) = 160, so the greedy queue takes the id first and gives it rax (`RegAllocGreedy.cpp:522-576`). The
+rowed twins have no cross-block narrow use: id 160, lea 192, the lea first, so the lea gets rax (x1856 `log/458fe0_mir.txt`,
+`log/8028b0_mir.txt`). An IR edit of the registration's mini puts the trunc after the atomicrmw, before the icmp
+(x1856 `wm/e1`, a diagnostic). It gives id 160, lea 176, the lea first, and **332/332 equal**. Every public
+release read inserts at the first insertion point: 3.3 (`lib/Transforms/Scalar/CodeGenPrepare.cpp:1790`), 3.6.2
+(`:3497`), 3.7.1 (`:3840`), 4.0.0 (`:4463`).
+
+**Modes measured (round 1856X, private relinks; tree x at 8a1dac12, code generation of its module.lto.bc).**
+
+| mode | rule | registrations | rows moved |
+|---|---|---|---|
+| stock | the first insertion point | 5 drafts keep the pair | 0 |
+| 1 | before the block's first user of the source | 5 equal | **10** (FUN_0059ae50, FUN_00b37810, FUN_00b76090, FUN_00c19ab0 `inc ecx` for the base's `lea ecx, [rcx + 1]` at 0xc19aea, FUN_00c65ff0, FUN_00de2870, FUN_00de2b10, FUN_00b16a90, FUN_00beb3b0, FUN_0139e270; x1856 `log/prove_e1m1.txt`): refuted |
+| 2 | the first insertion point, unless an ordered atomic (atomicrmw, cmpxchg, fence) lies before the block's first user: then just after the last such atomic | 5 equal | 0 (the module byte-identical to D109 + D111's) |
+
+**Source forms excluded by the bytes (x1856/measure.md section 4).** A form escapes the rewrite only if a cross-block
+user is a PHI, load or store (`:3821`), and the base rules each one out. With a `size_t` local, InstCombine narrows
+`icmp (zext x), 0` back to i32 after GVN. Swapping the operands only lengthens the id's range. A stored old index is ruled out because the base stores 0
+(0x7b1a0f) and then the new id, loaded at 0x7b1a19 and stored at 0x7b1a1f, not the old index. A reload after the atomic: the base has none
+(0x7b19ef).
+
+**The decision.** The game line's compiler takes
+`tools/patches/llvm-3.7.1-extuse-01-narrow-use-after-atomic.patch`, mode 2 as an unconditional rule. In
+OptimizeExtUses the trunc for a user block goes at the first insertion point, unless an ordered atomic operation lies
+between that point and the block's first user of the source; then it goes just after the last such atomic. Not
+changed: which uses are rewritten, the PHI / load / store exclusion, one trunc per block, every other insertion of
+CodeGenPrepare, and every block with no atomic ahead of its first user. No public release has this rule. It is a local
+rule like lockdec-02 (D97): carried by the base's sites, with no row moved.
+
+**The measurement (round 1858X, `scratch-archive/x1858/`).** One private compiler, pr5: tree x's 3.7.1 build tree
+relinked with MachineCombiner.cpp (combuse-01), ScheduleDAGInstrs.cpp (frmstore-01) and CodeGenPrepare.cpp
+(extuse-01). Those three files are byte-identical to what the full glob produces from the pinned tarballs
+(`apply_series.sh`, `log/apply_series.txt`).
+- Control: the same relink with no patched file reproduces tree x's module.o byte for byte (267eb2a0).
+- Tree x's module (8a1dac12) under pr5: 7db6b4aa, the same object as D109 + D111 alone. 43 functions change against
+  the tree's object and **0 of the 10,295 game row symbols** do (`log/rowchk_pr5_vs_tree.txt`).
+- Tree f's 78 registration units (f1864/family.tsv) in wide minis (`wm58.py`, `family_pr5.tsv`). Each mini holds
+  the unit, the four family units of f1864/wm.sh, and every tree f unit that defines a function or a vtable's class the
+  unit declares. Tree f's tree was only read. Under the project's compiler the minis reproduce tree f's own counts at
+  77 of 78 (FUN_00dfe9a0: 493/504 here, 489/504 in family.tsv). Of the **64 FAMILY-only units, 53 are equal**
+  under pr5. **9** (FUN_00c15920, FUN_00830fb0, FUN_002aa7b0, FUN_00d1ffc0, FUN_00ad9d20, FUN_00537dd0, FUN_00925b30,
+  FUN_0077c7f0, FUN_00953d00) have every instruction equal and the size equal, but one relocation target is wrong.
+  That target is the name-table static's destructor: the base refers to 0xcf5c20, the unit to
+  `_ZN14Object016c73a8D2Ev` (0x134ae30). It is the same under the project's compiler (`log/badtargets.txt`). This is
+  a model question for tree f, not a compiler one. **2** (FUN_009f4a10 483/486, FUN_009f5f50 547/553) keep a
+  scheduling residual, described below. The 14 OTHER units (12 three-set reload, plus FUN_00dfe9a0 and FUN_00be1050)
+  stay unequal. Compared with D109 + D111 alone, extuse-01 changes 13 units and worsens none: FUN_00ccf5d0, FUN_00ccee50,
+  FUN_006e0b10, FUN_00cf9690 and FUN_00cfbc40 become equal; FUN_009f4a10 goes from 475 to 483; seven OTHER units
+  gain 3 to 14 instructions.
+- The list-adds (x1856's minis of tree d, code generation only): FUN_00d62af0 98/105 and FUN_013b0db0 84/92,
+  unchanged from D109 + D111. The class S drafts: tree c's FUN_0052bd30 (mini with leaf_00a7b920, func_00c14bc0)
+  424/463 under every compiler; tree c's FUN_00369370 138/143 to 139/143, gained by frmstore-01, not by this rule;
+  tree d's FUN_00a840b0 89/91 unchanged (store-merge widths). `log/classs.txt`.
+
+**What it leaves.**
+- The list-adds' register pair (FUN_00d62af0 0xd62b4b `mov r14d, 1` against r13d here; FUN_013b0db0 0x13b0df9
+  `lea r13` against r14). Neither has an atomic before a narrow use, so this rule does not reach them.
+- A free `lea rax, [rip -> 0x17ac870]` and `mov edx, -1` that the base puts BEFORE a `lock inc dword ptr [rip]` on
+  the empty name's slot 0x17ac880 (FUN_009f4a10 0x9f4e05..0x9f4e11; FUN_009f5f50 0x9f6396..0x9f63a2 and
+  0x9f6627..0x9f6633). This build puts them after it. It looks like lockdec-02's post-RA question (D97) for a locked
+  inc. The script `incrip.py` is written but has not been run: it would count this order over the region.
+- Class S (tree c's spills before a lock: FUN_0052bd30, FUN_00369370): untouched.
+- The registrations' static-destructor relocation (9 units above): tree f's model.
+
+## D113. fpstore-01 is removed: the base turns a float constant store into an integer store before the merge, as 3.7.1 does (2026-12-13)
+
+**Question.** fpstore-01 (D81 item 8) forward-ports r248168, r248169 and r248190 (3.8.0). They make
+DAGCombiner::visitSTORE try MergeConsecutiveStores before it turns `store float C` into `store i32`. The patch was
+adopted on three rows: 0x57fc10, 0xe903a0 and 0xacd590. Since then:
+- five drafts store three floats where the base merges the HIGH pair and the line merges the low one: FUN_00cd2c70,
+  FUN_00c2a730, FUN_00e643c0, FUN_004adaf0;
+- FUN_00e8dd60 merges an int with a float.
+Which order does the base have?
+
+**Mechanism (llvm-3.7.1 DAGCombiner.cpp, pristine line numbers).**
+- The worklist pops from the back in node order (:1221, :1234), so a run's last store is visited first.
+- The candidate walk goes up the chain and stops at a store of another memory type (:10800).
+- The consecutive scan starts at the lowest offset only (:10899).
+- Pristine 3.7.1 converts a float constant store before the merge (:11230, ahead of the merge loop at :11434).
+
+For a run of three 4-byte constant stores, low to high:
+- Pristine: the low dword stays alone (highest pair merged) unless the lowest store is an integer, in which case the
+  lowest pair merges.
+- fpstore-01: three floats merge their LOWEST pair, and an int followed by two floats merges the floats.
+
+A float VALUE that reaches the link as integers counts as an integer store. A copy of a float through memory with no
+other use is canonicalised to an i32 load and store in the unit's own pipeline, and the link folds the load to an
+i32 constant. The tree already relies on this for FLOAT4_X and FLOAT4_Z (tlg_math.h, float4_points.cpp).
+
+**Evidence (rounds 1860X and 1862X, scratch-archive/x1860/measure.md, x1862/).**
+- Bracket (x1860/log/bracket1.txt). Eight units' post-O2 IR (the three witnesses, five sites) were code-generated by
+  the release llc 3.7.1, 3.8.1, 3.9.1, 4.0.0 and by the line with and without the patch. 3.8.1 and later agree with
+  the patch at all eight. 3.7.1 agrees with the patch removed at all eight. Within one IR, no release gives both
+  groups.
+- Base census (x1860/runs.tsv, runs3.tsv). Clean three-slot runs: 239 lone-low, 600 lone-high. Three non-zero
+  scalar floats: 10 lone-low, 0 lone-high (0x4adc4b, 0x70c87e, 0xa5266a, 0xa529aa, 0xc2a946, 0xc808bb, 0xd0b1bb,
+  0xe5803f, 0xeb5090, 0x118d856). That is the pristine order. Five of those pairs are not 8-aligned, so they cannot
+  be one 8-byte field.
+- Typed witnesses against the patch:
+  - The fade rigs' level at +0x10 is a float in the base: FUN_01212a70 at 0x1212c42 (`vmovss [r15+0x10], xmm0`),
+    0x1212c73 (stores 1.0f) and 0x1212d16. The rigs' constructors store 0 alone at 0x13ce07c and the two 0.5f as one
+    8-byte store at 0x13ce084. With the patch, that grouping needs the level declared int.
+  - EmitterCollision's "flags" +0x24, "restitution" +0x28, "collidePercentage" +0x2c (registration at 0xcc3e47)
+    merge the int with the first float (0xe8de88). The patch cannot give that with those types.
+  - 0xacd590's +0x18 is an int in the base: slot 2 of its vtable (FUN_00acd550) compares it with 4 (0xacd562), and
+    slot 6 (FUN_00acd5b0) switches on it (0xacd5df) and stores 1 to 4 (0xacd61a, 0xacd6d0, 0xacd6f3, 0xacd724). The
+    tree declared it float to fit the patch.
+  - 0x136a700's +0x520 is a float in the base: FUN_00742080 resets the object at +0x2020 of its owner (0x7421bf,
+    call at 0x74234b), then stores a virtual call's float result at the owner's +0x2540 with `vmovss` (0x74f0f5).
+- The whole module (round 1862X: main 86a776d7, tree x's module rebuilt, code generation by pr6 = the line minus
+  fpstore-01 plus D109, D111, D112; x1862/log/prove_pr6.txt). With the five types above, 5 more rows moved than the
+  13 that round 1860X found at 8a1dac12. They are all registration constructors whose types were chosen under the
+  patch: FUN_005aa770, FUN_00b1fbe0, FUN_00e90cb0, FUN_00e91f20, FUN_00aeba50. Each returns (minis, then the module):
+  - FUN_00aeba50: Object016b4220's +0x78 float. The zero beside 0.0f and 1.0f; +0x78 alone, +0x7c/+0x80 one
+    8-byte store at 0xaebc66. Equal under pr6 only.
+  - FUN_00b1fbe0: Object016cedb0's +0x7c float. 0 alone at 0xb1fd62, then 0.065104157f and 0.15f as one 8-byte store
+    at 0xb1fd69. Equal under pr6 only.
+  - FUN_00e90cb0 and FUN_00e91f20: the lanes at +0xc4/+0xc8/+0xcc copied from FLOAT4_X's x, y, z. 1.0f and 0 are one
+    8-byte store at 0xe90e42 (0xe920b2), and 0 is alone at +0xcc. The values reach the link as integers, as the
+    FLOAT4_X copy at +0xb4 just before them does (0xe90e3a). Equal under every candidate.
+  - FUN_005aa770: the three floats at +0x54 copied from a constant FLOAT3_LIMITS_90 = {-90, 90, 90} (float4_points.cpp,
+    the same form). -90 and 90 are one 8-byte store at 0x5aa8c8, and 90 is alone at 0x5aa8cc. Equal under every
+    candidate. Scalar float stores of the same values give the low dword alone under pristine. This round's minis
+    (x1862/wm/m5aa770) tried the other five store orders and the 16-byte neighbour as floats: none matched.
+- The count with all the edits (x1862/type_edits.patch): **11,055 of 11,055 game rows equal** (log/prove_pr6_2.txt).
+- Gains, equal in that module and unrowed (s1589/census.py, pr6 against the project compiler over the same
+  module.lto.bc; each proved by tu_functions, log/prove_cand_pr6.txt). 16 functions:
+  - Removing the patch gives 11 (log/prove_cand_pr5.txt: not equal under pr5): FUN_003e2b80, FUN_005a81d0,
+    FUN_008794f0, FUN_00a29d80, FUN_00b4c8b0, FUN_00c09230, FUN_00cd2c70, FUN_00e643c0, FUN_00e8dd60, FUN_00f58fd0,
+    FUN_014362f0.
+  - D109, D111 and D112 give 5: FUN_002d6fc0, FUN_013939a0, FUN_00c14bc0, FUN_00c896c0, FUN_0147e540.
+
+**Decision.** tools/patches/llvm-3.7.1-fpstore-01-fp-constant-store-after-merge.patch is removed. DAGCombiner.cpp
+returns to the 3.7.1 tarball's bytes. In the same landing (type_edits.patch):
+- tlg_game_fade013d2490.h: Object016d7b30::unknown10 becomes float. That is the base's own type (0x1212c42,
+  0x1212c73, 0x1212d16).
+- leaf_00acd590.cpp: unknown18 int (0xacd562, 0xacd5df).
+- tlg_game_object0136a700.h: unknown520 float (0x74f0f5).
+- leaf_00e903a0.cpp: unknown30 float. The record has no traced reader: no caller of its slot was found
+  (call [reg+0x68] sites with a record argument, x1862/log/slot68_*.txt).
+- leaf_0057fc10.cpp: the 12-byte slot as three ints. The slot has no traced reader. The base stores it 8 then 4
+  (0x57fc33, 0x57fc3a), which is 3.7.1's order when the first member is an integer.
+- tlg_game_object016b4220.h +0x78 float, tlg_game_object016cedb0.h +0x7c float.
+- tlg_game_object016d31d8.h and tlg_game_object016d3210.h: +0xc4/+0xc8/+0xcc copied from FLOAT4_X's lanes.
+- tlg_math.h, float4_points.cpp: FLOAT3_LIMITS_90 (Float3Data), copied by Object016ab9d8's constructor.
+
+**Against.**
+- Two types rest on the stores alone: 0xe903a0 +0x30 and 0x57fc10's slot.
+- The two constant-copy forms are inferred from the store pattern. FLOAT3_LIMITS_90 is a new constant with a
+  derived name and no base address (the link folded every copy), as FLOAT4_X has none. The +0xc4 lanes copy
+  FLOAT4_X's x, y, z into a vector that the registration calls perpAxis1 (0xc0, kind 7, 0xe91d77). The tree's split
+  of +0xa0..+0xcf is still the patch-era layout, not the registration's.
+- FUN_00c2a730's mini was not run (its unit is held outside a tree).
+
+**Lesson recorded.** A patch adopted on witnesses whose types were "not traced" was really adopted on those types.
+Every constructor drafted under it with an untraced zero beside floats chose its types to fit the patch. Five of
+them had become rows since the measurement at 8a1dac12, and they are found only by a whole-module count.
+
+**Trigger to revisit.** A run of three scalar float constant stores of base-read float type, not copied from a
+constant, that merges its lowest pair with nothing else in the chain.

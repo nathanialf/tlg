@@ -78,8 +78,6 @@ void FUN_01431450(Chain010efa90 *chain, int pose,
 
 /* derived names: the same from the chain's own records at +0x1a8; called by
  * 0x1122d38 and 0x142c364, and the tail jump at 0x142c59a */
-// NONMATCHING: 385 bytes against 371 (round 1198S, two compiles): only the position's constant lanes, as
-// FUN_01431450's. A shared inline member for the two bodies is not inlined here (5 and 12 bytes, a call).
 void FUN_014362f0(Chain010efa90 *chain, int pose) /* derived name */
 {
     for (int i = 0; i < 7; ++i) {

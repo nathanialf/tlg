@@ -25,15 +25,6 @@ void FUN_00208b90(Float4A *rotation, float fromX, float fromY, float fromZ, floa
  * vector from the second argument, the rotation from the z axis to the
  * third argument's vector (FUN_00208b90), three numbers from the fourth to
  * the sixth (FUN_00c8d380) and the value from the seventh. Returns 0. */
-// NONMATCHING: 193/195 in the probe, 1002 bytes as the base (round 1282S, two compiles): the
-// constructor's clears of the three floats merge +0x50 with +0x54 (`mov qword [r14+0x50], 0`),
-// the base keeps +0x50 alone and merges +0x54 with +0x58 as FUN_003e27d0's float, float, int
-// (equal there); a float[2] at +0x54 cleared as one lost the frame (55/195). Everything else
-// is the base's. Round 1288S: a two-float struct at +0x54 value-initialized gives the base's
-// clears (dword +0x50, qword +0x54) but the base also keeps the three fields' addresses from
-// the constructor (`lea rax, [r14+0x50/0x54/0x58]` spilled at 0x3e2c8e to 0x3e2cc0, reused by
-// the reads): three separate stores whose pointers the reads share, the merge of the last two
-// done by the back end; the memset leaves +0x58's address to the read (probe 55/195).
 int FUN_003e2b80(lua_State *state) /* derived name */
 {
     if ((D_5938c40->unknowne8->flags6c & 8) && D_5938c40->unknown1f4 != 0) {

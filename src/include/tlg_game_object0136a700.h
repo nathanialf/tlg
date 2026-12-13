@@ -160,7 +160,10 @@ struct Object0136a700 {     /* derived name */
     int unknown500;           /* +0x500 */
     u8 unknown504[0xc];
     Value004af700 point510; /* +0x510 */
-    int unknown520;         /* +0x520 */
+    /* +0x520: a float: FUN_00742080 resets this object at +0x2020 of its owner (0x7421bf,
+     * the call at 0x74234b) and stores a virtual call's float result here with `vmovss`
+     * (0x74f0f5, the owner's +0x2540) */
+    float unknown520;
     u8 unknown524[0xc];
     float unknown530;                                   /* +0x530 */
     float distance534;                                  /* +0x534 */

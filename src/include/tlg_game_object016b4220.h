@@ -26,7 +26,7 @@ class Object016b4220 : public Object016b9108Kind /* derived name */
     {
         kind = 0x63;
         unknown28 = 0;
-        unknown78 = 0;
+        unknown78 = 0.0f;
         unknown7c = 0.0f;
         unknown80 = 1.0f;
     }
@@ -50,7 +50,7 @@ class Object016b4220 : public Object016b9108Kind /* derived name */
      * only gives the block back (`movzx ecx, byte [rax-0x10]; cmp ecx,
      * 0xa`): its elements have no destructor; their type is not traced */
     Array01343a80<u32> array60;
-    int unknown78;   /* +0x78: zero from the constructor; not traced */
+    float unknown78; /* +0x78: zero from the constructor; not traced */
     float unknown7c; /* +0x7c: zero from the constructor; not traced */
     float unknown80; /* +0x80: 1 from the constructor; not traced */
     u8 unknown84[0x4];

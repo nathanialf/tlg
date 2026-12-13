@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AB9D8_H
 
 #include "tlg_game_name.h"
+#include "tlg_math.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the class whose vtable is at 0x16ab9d8
@@ -34,9 +35,9 @@ class Object016ab9d8 : public Object016b9108 /* derived name */
         unknown48 = 0;
         unknown4c = 0;
         unknown50 = 0;
-        unknown54 = -90.0f;
-        unknown58 = 90.0f;
-        unknown5c = 90.0f;
+        unknown54 = FLOAT3_LIMITS_90.x;
+        unknown58 = FLOAT3_LIMITS_90.y;
+        unknown5c = FLOAT3_LIMITS_90.z;
     }
 
     virtual ~Object016ab9d8();

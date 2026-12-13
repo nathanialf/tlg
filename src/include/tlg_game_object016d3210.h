@@ -37,9 +37,9 @@ class Object016d3210 : public Object00ccfd00, public Base016d31d8 /* derived nam
         unknownac = 0.0f;
         unknownb0 = 0.0f;
         unknownb4 = FLOAT4_X;
-        unknownc4 = 1.0f;
-        unknownc8 = 0.0f;
-        unknowncc = 0.0f;
+        unknownc4 = FLOAT4_X.x;
+        unknownc8 = FLOAT4_X.y;
+        unknowncc = FLOAT4_X.z;
     }
 
     /* The type "ConstraintPrismatic" (D_5a8d798, 0xe0 bytes, parent

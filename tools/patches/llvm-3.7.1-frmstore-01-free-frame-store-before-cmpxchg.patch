@@ -1,0 +1,97 @@
+llvm-3.7.1 local rule: after register allocation, a
+store of a free value to the frame above a locked compare-exchange gets one
+cycle of latency to it
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY
+(ScheduleDAGInstrs::buildSchedGraph with IsPostRA; the pre-RA
+MachineScheduler's DAG is unchanged), one edge: the Barrier edge from a
+store to the barrier chain below it (3.7.1 lib/CodeGen/ScheduleDAGInstrs.cpp
+line 937, latency 0) takes TrueMemOrderLatency (1, a store followed by an
+aliased load) when the barrier is an x86 LCMPXCHG (8 to 64 bits, 8B, 16B;
+named as lockdec-02 names LOCK_DEC), the store does not load, its address
+is off the frame or the stack pointer, and every other register it reads is
+killed by it (an immediate store reads none). Unchanged: every other edge
+and latency, the heights' rule, the priority queue (with lockdec-02), the
+region cuts, the anti-dependence breaker, every other barrier (xadd, dec,
+inc, vldmxcsr, volatile loads and stores), heap and global stores, a store
+of a register still read after it.
+
+Question (rounds 1850X, 1852X, scratch-archive/x1850/measure.md,
+x1852/measure.md; f1860/family_sites.md): the base puts a free store to the
+frame before `mov rN, 1; xor eax, eax; lock cmpxchg` at 2,418 sites and
+after at 30; 3.7.1 puts it after (store height h + 0 against the
+constants' h + 1). The base's split follows the stored value: an immediate
+1,973 / 27, a killed register 129 / 2, a register still read 73 / 44.
+
+Measured (tree x at 8a1dac12, private relink, module code generation):
+0 game rows changed of 10,295; 8 functions change, the site order of
+FUN_00a06650, FUN_00c14bc0, FUN_00d62af0/c90/e30, FUN_00b739c0 becomes the
+base's; the rowed FUN_00f00e10 (spills of registers still read) unchanged.
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -33,6 +33,7 @@
+ #include "llvm/Support/Format.h"
+ #include "llvm/Support/raw_ostream.h"
+ #include "llvm/Target/TargetInstrInfo.h"
++#include "llvm/Target/TargetLowering.h"
+ #include "llvm/Target/TargetMachine.h"
+ #include "llvm/Target/TargetRegisterInfo.h"
+ #include "llvm/Target/TargetSubtargetInfo.h"
+@@ -471,6 +472,36 @@
+   return false;
+ }
+ 
++/// A store of a free value to the frame: a store addressed off the frame or
++/// stack pointer whose every other register operand is killed by it (an
++/// immediate, or a register the store is the last reader of).
++static bool storesFreeValueToFrame(const MachineInstr *MI,
++                                   const MachineFunction &MF) {
++  const TargetSubtargetInfo &ST = MF.getSubtarget();
++  unsigned FP = ST.getRegisterInfo()->getFrameRegister(MF);
++  unsigned SP = ST.getTargetLowering()->getStackPointerRegisterToSaveRestore();
++  bool OnFrame = false;
++  for (const MachineOperand &MO : MI->operands()) {
++    if (!MO.isReg() || !MO.getReg())
++      continue;
++    if (MO.isDef())
++      return false;
++    if (MO.getReg() == FP || MO.getReg() == SP)
++      OnFrame = true;
++    else if (!MO.isKill())
++      return false;
++  }
++  return OnFrame;
++}
++
++// An x86 LCMPXCHG (8 to 64 bits, 8B, 16B): a locked compare-exchange.
++static bool isLockedCmpXchg(const SUnit *SU) {
++  const MachineInstr *MI = SU->getInstr();
++  const TargetInstrInfo *TII =
++      MI->getParent()->getParent()->getSubtarget().getInstrInfo();
++  return StringRef(TII->getName(MI->getOpcode())).startswith("LCMPXCHG");
++}
++
+ // This MI might have either incomplete info, or known to be unsafe
+ // to deal with (i.e. volatile object).
+ static inline bool isUnsafeMemoryObject(MachineInstr *MI,
+@@ -933,8 +964,16 @@
+       // There is no point to check aliasing on barrier event. Even if
+       // SU and barrier _could_ be reordered, they should not. In addition,
+       // we have lost all RejectMemNodes below barrier.
+-      if (BarrierChain)
+-        BarrierChain->addPred(SDep(SU, SDep::Barrier));
++      if (BarrierChain) {
++        // After allocation, a store of a free value to the frame above a
++        // locked compare-exchange takes one cycle, as a store followed by an
++        // aliased load.
++        SDep Dep(SU, SDep::Barrier);
++        if (IsPostRA && !MI->mayLoad() && isLockedCmpXchg(BarrierChain) &&
++            storesFreeValueToFrame(MI, MF))
++          Dep.setLatency(TrueMemOrderLatency);
++        BarrierChain->addPred(Dep);
++      }
+ 
+       UnderlyingObjectsVector Objs;
+       getUnderlyingObjectsForInstr(MI, MFI, Objs, *TM.getDataLayout());

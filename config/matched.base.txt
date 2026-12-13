@@ -14044,3 +14044,17 @@ FUN_00a7aff0 src/game/unknown/leaf_00a7aff0.cpp _Z12FUN_00a7aff0PvRK4Name
 FUN_00e0daa0 src/game/unknown/leaf_00e0daa0.cpp _Z12FUN_00e0daa0PvRK4Name
 FUN_00a54260 src/game/unknown/leaf_00a54260.cpp _Z12FUN_00a54260PvRK4Name
 FUN_00206b60 src/game/unknown/leaf_00206b60.cpp _Z12FUN_00206b60PvRK4Name
+FUN_013939a0 src/game/unknown/leaf_013939a0.cpp _ZN14Object016cefb012FUN_013939a0Ev
+FUN_003e2b80 src/game/unknown/func_003e3e90.cpp _Z12FUN_003e2b80P9lua_State
+FUN_005a81d0 src/game/unknown/leaf_005a81d0.cpp _Z12FUN_005a81d0PvRK4Name
+FUN_008794f0 src/game/unknown/leaf_008794f0.cpp _Z12FUN_008794f0PvRK4Name
+FUN_00a29d80 src/game/unknown/leaf_00a29d80.cpp _Z12FUN_00a29d80PvRK4Name
+FUN_00b4c8b0 src/game/unknown/leaf_00b4c8b0.cpp _Z12FUN_00b4c8b0PvRK4Name
+FUN_00c09230 src/game/unknown/leaf_00c09230.cpp _Z12FUN_00c09230PvPK19CallArguments583950
+FUN_00c14bc0 src/game/unknown/func_00c15880.cpp _Z12FUN_00c14bc0P15Counted00c14bc0
+FUN_00c896c0 src/game/unknown/leaf_00c896c0.cpp _ZN11Log00c896c04postEPKci
+FUN_00cd2c70 src/game/unknown/leaf_00cd2c70.cpp _Z12FUN_00cd2c70PvRK4Name
+FUN_00e643c0 src/game/unknown/leaf_00e643c0.cpp _Z12FUN_00e643c0PvRK4Name
+FUN_00e8dd60 src/game/unknown/leaf_00e8dd60.cpp _Z12FUN_00e8dd60PvRK4Name
+FUN_00f58fd0 src/game/unknown/func_00f6d1a0.cpp _ZN14Object016bf378C1ERK4Name
+FUN_014362f0 src/game/unknown/leaf_010efa90.cpp _Z12FUN_014362f0P13Chain010efa90i

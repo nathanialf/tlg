@@ -29,8 +29,8 @@ class Object016cedb0 : public Object016b9108 /* derived name */
         : Object016b9108(name), unknown24(3.0f), unknown28(0.27f), unknown2c(0.7f), unknown30(2.0f),
           unknown34(0), unknown38(0), unknown48(1.2f), unknown4c(-0.4f), unknown50(0.6f),
           unknown54(-1.4f), unknown58(-0.38f), unknown5c(0.4f), unknown68(0.8f), unknown6c(0.5f),
-          unknown70(0.7f), unknown74(0.1f), unknown78(0.0f), unknown7c(0), unknown80(0.065104157f),
-          unknown84(0.15f)
+          unknown70(0.7f), unknown74(0.1f), unknown78(0.0f), unknown7c(0.0f),
+          unknown80(0.065104157f), unknown84(0.15f)
     {
     }
 
@@ -57,7 +57,7 @@ class Object016cedb0 : public Object016b9108 /* derived name */
     float unknown70;                       /* +0x70: 0.7 from the constructor */
     float unknown74;                       /* +0x74: 0.1 from the constructor */
     float unknown78;                       /* +0x78: 0 from the constructor */
-    int unknown7c;                         /* +0x7c: 0 from the constructor */
+    float unknown7c;                       /* +0x7c: 0 from the constructor */
     float unknown80;                       /* +0x80: 0.065104157 from the constructor */
     float unknown84;                       /* +0x84: 0.15 from the constructor */
 };

@@ -450,12 +450,6 @@ extern const char D_15c5326[10];
  * +0x390 (its pool made), the six arrays from +0x5f8, the part at +0x690,
  * then the body's clears, the name from its string, the registry and the
  * two pointers. */
-// NONMATCHING: 347/349 in a mini with leaf_0139e0d0.cpp and leaf_00c1b7f0.cpp (2116 B, the base's size). Left: the three
-// 1.0f at +0x214/+0x218/+0x21c: the base merges the upper pair (`mov dword [+0x214]; mov qword [+0x218], rax`), this
-// build the lower (`mov qword [+0x214], rax; mov dword [+0x21c]`). Measured by an IR diagnostic: with the +0x214 store
-// placed before the 8-float vector store of +0x1f4 the base's pair comes (DAGCombiner's merge walk then stops at the
-// vector store), so the base's walk stops before +0x214: a store of another type or place there; the source form
-// not found (an aligned int array for the zeros at +0x220 changed nothing)
 Object016bf378::Object016bf378(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1d8(0), unknown1dc(1.0f, 1.0f, 1.0f, 1.0f),
       unknown1ec(1.0f), unknown1f0(1.0f), unknown1f4(1.0f, 1.0f, 1.0f, 1.0f),

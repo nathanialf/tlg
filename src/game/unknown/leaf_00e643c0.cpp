@@ -4,11 +4,6 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object016bdee0.h"
 
-// NONMATCHING: 87/89 single (2 compiles): store merging of scale: the base
-// stores scale.x alone (`mov dword [r15+0x3c], 0x3f800000`, 0xe644fa) and
-// y, z as one quadword at +0x40 (0xe64502); here x, y merge at +0x3c and z
-// is alone at +0x44 (with position / rotation explicit or default, the same).
-// Lead: the store-merge pairs class (another form of the three ones).
 /* derived name: the creator of Object016bdee0 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor

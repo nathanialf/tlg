@@ -50,11 +50,6 @@ struct Modes00c09230 {
  * transform's rotation by the third against the reference's at +0xf0 (mode
  * 4 keeps the turn from it on its own stack), the angles cut by the fourth
  * and pushed again as a rotation (FUN_0020c3b0). Returns 0. */
-// NONMATCHING: 205/206 in the module, the base's frame (0x78: the turn's angles, the made
-// rotation, the change and its inverse are temporaries of their statements, unmarked and so each
-// in a slot of its own; the made rotation reuses the popped one, -0x50): the zeroed position of
-// modes 1 and 5 is stored as a dword and a qword (y and z merged by the DAG's
-// MergeConsecutiveStores) where the base keeps three dwords
 int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);

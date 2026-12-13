@@ -34,9 +34,6 @@ struct Log00c896c0 {                        /* derived name */
  * (fewer than sixteen written and not read), copied into the next slot;
  * else dropped. Called with -5 by FUN_00c4fdb0 and with 0 by
  * FUN_013a3080. */
-// NONMATCHING: single-unit, 90/93, 391 bytes for 391 (round 1830D, three compiles): left the schedule of
-// the value's store: the base stores it right after strncpy (`mov [rbp-0x38], ebx` at 0xc896f8),
-// before the lock's constants (`mov r13d, 1; xor eax, eax`); the build after them, before the exchange
 void Log00c896c0::post(const char *text, int value)
 {
     LogMessage00c896c0 message;

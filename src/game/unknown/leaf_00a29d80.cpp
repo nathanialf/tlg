@@ -15,9 +15,6 @@ extern Type059458a8 *D_5827318;
  * allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place, its
  * constructor and its base's inlined. */
-// NONMATCHING: 90/97, 407 bytes: the base's constructor part equal; the base merges +0x50 and +0x54 into one qword after the
-// Names at +0x58, +0x64, +0x68 (the build leaves them two stores: +0x54's store is followed by the float pair, so it ends no
-// store sequence for the DAG's merge); with +0x5c and +0x60 as ints the vectoriser makes +0x50..+0x5c one vector (round 314A)
 Object016b9108 *FUN_00a29d80(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b1cc0));

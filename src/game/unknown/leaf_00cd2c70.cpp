@@ -10,13 +10,6 @@
  * for Object016b9108's constructor, and the object constructed in place:
  * the constructor of Object016b9330, 0xcd36c0 (with 3), is called out of
  * line, the rest inlined. */
-// NONMATCHING: single-unit 84/86, 340 bytes (round 1828D, one compile): the three zeros at +0x50..+0x58
-// are stored here as `mov qword [r15+0x50], 0; mov dword [r15+0x58], 0`, the base keeps +0x50 alone and
-// merges +0x54 with +0x58 (`mov dword [r15+0x50], 0; mov qword [r15+0x54], 0`, 0xcd2d93, 0xcd2d9b).
-// MergeConsecutiveStores starts its run at the lowest candidate (cookbook 13460), so in the base tau's
-// store was not a candidate with the other two (another memory type, as an int store of an outside
-// unit's float, or not on their chain). Not the domain: FUN_00cd1790's four literal zeros give the
-// base's `vpxor; vmovdqu` (equal, round 1828D). Not tried further.
 Object016b9108 *FUN_00cd2c70(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016d1b58));

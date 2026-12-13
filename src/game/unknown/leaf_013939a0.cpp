@@ -8,10 +8,6 @@
  * start: each element of the table's source it names is marked (1 at
  * +0x2c4), and the last one's direction, normalised (0 when it is shorter
  * than the epsilon), is kept at +0x90 with its fourth word. */
-// NONMATCHING: 69 of 76 (--module), size equal: the length's sum is reassociated by the X86 MachineCombiner
-// (3.7.1 X86InstrInfo.cpp:6441, MachineCombiner.cpp:254-258: taken when the root has slack in the MinInstr
-// trace) to y*y + (x*x + z*z), z loaded before y; the base keeps the IR's (y*y + x*x) + z*z and loads z
-// after the first sum. The thunk 0x1393780 (equal) waits on it.
 void Object016cefb0::FUN_013939a0()
 {
     if (!unknown60 || !unknown58)

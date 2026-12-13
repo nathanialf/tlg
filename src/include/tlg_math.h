@@ -140,6 +140,17 @@ extern const Float4Data FLOAT4_X; /* derived name */
  * the 1 at +0x88 a 64-bit integer store) */
 extern const Float4Data FLOAT4_Z; /* derived name */
 
+/* derived names: three floats constant-initialised the same way, -90, 90 and
+ * 90: copied to +0x54 by FUN_005aa770 (the 8-byte store of the first two at
+ * 0x5aa8c8, then the third at 0x5aa8cc: the values reach the link as integers) */
+struct Float3Data { /* derived name */
+    float x;
+    float y;
+    float z;
+};
+
+extern const Float3Data FLOAT3_LIMITS_90; /* derived name */
+
 /* derived names: the vector FUN_00f541c0 makes of the three floats about the
  * axis it is given (the axis read as two lanes and a third, `vmovq` and
  * `vmovss` at 0xf541d6), returned through the hidden pointer; called by

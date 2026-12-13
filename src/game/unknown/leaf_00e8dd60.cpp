@@ -9,13 +9,6 @@
  * constructor's call) */
 extern Type059458a8 *D_5a8d5a8;
 
-// NONMATCHING: 83/86 single and in its mini (1 compile): the base merges the
-// flags' 0 with the restitution's 0.5 (`mov qword [r15+0x24], rdx`, 0xe8de88)
-// and stores the percentage alone (0xe8de8c); here the two floats merge and
-// the int stays alone. The base's grouping is what a run of three stores of
-// one type gives (the walk from the run's end, the lowest pair merged), as
-// EmitterTexAnim's two ints do (FUN_00e8ec20, equal). Lead: the flags' store
-// type or the order the three are stored in, not found.
 /* derived name: the creator of Object016d2fb8 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
