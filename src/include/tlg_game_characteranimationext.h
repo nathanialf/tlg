@@ -19,7 +19,7 @@
 /* the type "CharacterAnimationExt" registers (0x52537e) */
 extern Type00503fb0 *D_57db090;
 
-struct AnimationExt : Component00503fb0 {
+struct AnimationExt : Object01343880 {
     u8 unknown34[0x2c];
     /* +0x60: "BhvNode", the graph its states are found in (FUN_004c0160) */
     Ref00503fb0<AnimationGraph> graph; /* derived name */

@@ -11,7 +11,7 @@ extern const Type00503fb0 *D_5948b00; /* derived name: a group of nodes */
  * component's node and its parents (+0x38), the group itself when it is of
  * that type, else its parent; null when there is none */
 // NONMATCHING: equal size (271), 62/76 in a mini with func_00503fb0.cpp: only the walks' registers (the base walks the type copy in rcx after the group's match, `mov rcx, rdx`; this build walks rsi)
-Object016b85e0 *FUN_00d500c0(Component00503fb0 *component) /* derived name */
+Object016b85e0 *FUN_00d500c0(Object01343880 *component) /* derived name */
 {
     D_5938c40->world->lockRead();
     Object016b85e0 *owner = 0;

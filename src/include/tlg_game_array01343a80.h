@@ -133,6 +133,7 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
   public:
     void clear();
     void push(const Ref00503fb0<T> &value);
+    void removeUnordered(unsigned index); /* derived name */
 
     /* the referenced object at a signed index, as the class the layer
      * knows (the shared array's at() and the reference's get()) */
@@ -152,6 +153,24 @@ template <class T> void RefArray0134f620<T>::clear()
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
     }
+}
+
+/* takes the element at `index` out without keeping the order: the last
+ * element is assigned over it (the reference's exchange) unless it is the
+ * last itself, then the last one is released and the count lowered; out of
+ * line, as tlg_game_array0081aaf0.h's over the exchanged references
+ * (FUN_004af2b0: `mov eax, [r14+8]; dec eax; cmp eax, esi; jbe`, the
+ * exchange at 0x4af2ea, the release of the last at 0x4af384..0x4af402; its
+ * callers remove a node's component: 0xc551a6, 0xc577c1) */
+template <class T> void RefArray0134f620<T>::removeUnordered(unsigned index)
+{
+    unsigned last = count - 1;
+    if (index < last) {
+        Ref00503fb0<Object016b9108> &element = data[index];
+        element = data[last];
+    }
+    data[count - 1].release();
+    --count;
 }
 
 template <class T> void RefArray0134f620<T>::push(const Ref00503fb0<T> &value)

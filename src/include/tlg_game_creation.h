@@ -12,6 +12,27 @@
  * 100000 ns timer on it and waits for the event (0x218929 to 0x21898a). */
 extern __thread SceKernelEqueue D_16dc0a8;
 
+/* derived name: a short wait for a lock another thread holds: a 100000 ns
+ * timer on the thread's queue and a wait for its event, or, where the timer
+ * cannot be armed, a sleep of one microsecond (Lock059458a4::lock's wait;
+ * the name buckets' lock, tlg_game_namebuckets.h, and the reader count's
+ * writer wait with it) */
+inline void waitForLock() /* derived name */
+{
+    SceKernelTimespec time;
+    time.tv_sec = 0;
+    time.tv_nsec = 100000;
+    SceKernelUseconds timeout = 1;
+    SceKernelEqueue queue = D_16dc0a8;
+    if (sceKernelAddHRTimerEvent(queue, 0, &time, 0) == 0) {
+        SceKernelEvent event;
+        int count = 0;
+        sceKernelWaitEqueue(queue, &event, 1, &count, &timeout);
+    } else {
+        sceKernelUsleep(1);
+    }
+}
+
 /* derived name: the calling thread put to sleep for a number of
  * microseconds: a timer on the thread's queue of that time, at most
  * 999999, and 100 microseconds where it is shorter than that, and a wait
@@ -34,6 +55,21 @@ inline void sleepMicroseconds(unsigned microseconds) /* derived name */
     } else {
         sceKernelUsleep(microseconds);
     }
+}
+
+/* the reader count taken as the writer (tlg_game_readlock.h) */
+inline void ReadLock01331c10::lockWrite()
+{
+    while (tryLock(&count, 0x10000) != 0)
+        waitForLock();
+}
+
+inline void ReadLock01331c10::unlockWrite()
+{
+    int held;
+    do
+        held = count;
+    while (compareAndSwap(&count, held, 0) != held);
 }
 
 /* derived names: the spin lock at 0x59458a4 (2,118 sites name it). A
@@ -66,7 +102,7 @@ class Lock059458a4 /* derived name */
      * order the base keeps is the schedulers') */
     void lock()
     {
-        while (tryLock(&locked) != 0) {
+        while (tryLock(&locked, 1) != 0) {
             SceKernelTimespec time;
             SceKernelUseconds timeout = 1;
             time.tv_sec = 0;

@@ -1,16 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 
-/* derived names: an object counted by the references an array holds (the
- * count at +0x8, tlg_game_node.h's Ref00503fb0); FUN_004af640 appends a
- * reference to the array (tlg_game_array.h's push; the growth is the
- * header's); the body is FUN_001b59d0's byte for byte. Called from 6 sites in 4 functions (FUN_004ac3d0, FUN_008218b0, FUN_00c573b0, _ZN14Object016b85e0D1Ev). A caller forms the array's address at +0x58 of its object. */
-struct Counted004af640 : Counted00c14bc0 { /* derived name */
-};
-
-void FUN_004af640(Array05943280<Ref00503fb0<Counted004af640>> *array,
-                  const Ref00503fb0<Counted004af640> &value) /* derived name */
-{
-    array->push(value);
-}
+/* FUN_004af640 appends a reference to a component to an array of them: the
+ * typed layer's push() (tlg_game_array01343a80.h) over the components, out
+ * of line: called from 6 sites in 4 functions (FUN_004ac3d0, FUN_008218b0,
+ * FUN_00c573b0, the entity's destructor 0xc55550, which gives it the node's
+ * array at +0x58 or its own local array, 0xc557e6); the body is FUN_001b59d0's
+ * byte for byte. */
+template void RefArray0134f620<Object01343880>::push(const Ref00503fb0<Object01343880> &);

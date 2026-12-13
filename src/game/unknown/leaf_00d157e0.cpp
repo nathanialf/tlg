@@ -7,16 +7,6 @@ struct Object00d1da80;
 
 void FUN_00d1dc40(Object00d1da80 *holder, Object016b9108 *object); /* derived name */
 
-/* derived names: the object the pointer at 0x5938c40 holds, as the class
- * reads it: the holder at +0xc0, null when there is none (`test rdi, rdi`
- * at 0xd15801) */
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0xc0];
-    Object00d1da80 *holderc0; /* +0xc0 */
-};
-
-extern Object05938c40 *D_5938c40;
-
 /* The destructor is the class's key function, so this file emits the
  * vtable 0x16ba058; FUN_00d15890 (slot 1, the deleting one) holds this body
  * inline. */

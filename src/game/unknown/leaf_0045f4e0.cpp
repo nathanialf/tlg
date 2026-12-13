@@ -14,7 +14,7 @@ extern Type00503fb0 *D_5946a58; /* derived name: the component's type */
 // cmovne rax, r15`, where this build selects the component on the loop's number alone (`cmp r15d,
 // 2; jne; xor r14d, r14d; mov rax, r14`); the rest is that register shift. The callers declare it
 // returning their own views of the component (leaf_00ad11a0.cpp, leaf_00ac33d0.cpp): not settled.
-Component00503fb0 *FUN_0045f4e0(Object016b85e0 *node) /* derived name */
+Object01343880 *FUN_0045f4e0(Object016b85e0 *node) /* derived name */
 {
     if (node) {
         for (ChildIterator0045b950<Object016b85e0> child(node); !child.done(); child.next()) {

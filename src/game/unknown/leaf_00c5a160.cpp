@@ -11,7 +11,7 @@
  * link, over its threshold of 175: one signature changes no row) */
 void FUN_00c5a160(Object01343880 *object)
 {
-    Object016b85e0 *holder = static_cast<Object016b85e0 *>(object->unknown28);
+    Object016b85e0 *holder = object->node;
     if (holder) {
         WorldWriteLock05938c40 lock;
         holder->removeChild(object);

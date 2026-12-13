@@ -13,7 +13,7 @@ extern Type059458a8 *D_5938700;
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
  * (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 95/96: the size: the base allocates 0xa0 ("Decal", regs
+// NONMATCHING: 95/96 (the same under D113): the size: the base allocates 0xa0 ("Decal", regs
 // FUN_00e10cd0 0xe27dc7) while the class is 0x98 here; a tail pad moves the
 // derived classes' fields (they start at +0x94: leaf_00b0c790, leaf_007d9130),
 // and a Float4A colour at +0x80 gives 0xa0 but a vmovaps where the base's

@@ -32,7 +32,7 @@ void Object016aa0d0::setNode(Object016b85e0 *node)
     if (!node)
         return;
     unsigned next = 0;
-    while (Component00503fb0 *found = node->findComponent(D_581b510, next)) {
+    while (Object01343880 *found = node->findComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (component->name == D_57d788c) {
             Source004afdb0 *source =

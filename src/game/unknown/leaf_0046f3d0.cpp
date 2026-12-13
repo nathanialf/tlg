@@ -12,7 +12,7 @@
  * and returns 1; else returns 0 (no results). */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
-struct Component0046f3d0 : Component00503fb0 { /* derived name */
+struct Component0046f3d0 : Object01343880 { /* derived name */
     u8 unknown34[0x9a8];
     bool flag9dc; /* +0x9dc */
 };

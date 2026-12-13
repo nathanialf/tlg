@@ -13,7 +13,7 @@
 /* derived names: the component of the type D_57db090 points to, read for
  * its two vectors at +0x160 and +0x170 (slot 11) and written from the
  * object's two (slot 13) */
-struct Source007b2d50 : Component00503fb0 /* derived name */
+struct Source007b2d50 : Object01343880 /* derived name */
 {
     u8 unknown34[0x12c];
     Float4 unknown160; /* +0x160 */

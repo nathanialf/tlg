@@ -24,7 +24,7 @@ void Object016aaa40::slot22(void *argument, Float4A *position, Float4A *rotation
 {
     if (Pool016aaa40 *pool = pool198.get())
         pool->resetLayer();
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (CharacterAnimationExt *animation =
             static_cast<CharacterAnimationExt *>(node->component(D_57db090))) {
         if (animation->parts.size())

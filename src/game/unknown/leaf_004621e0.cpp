@@ -20,7 +20,7 @@ struct Flags004621e0 { /* derived name: the component's view */
 // of 3.7.1), so the base's condition or the flag's update is another form (round 573D)
 void FUN_004621e0(Object016b85e0 *node, bool enable) /* derived name */
 {
-    if (Component00503fb0 *component = node->component(D_5948180)) {
+    if (Object01343880 *component = node->component(D_5948180)) {
         Flags004621e0 *view = reinterpret_cast<Flags004621e0 *>(component);
         if (enable)
             view->flags &= ~0x100;

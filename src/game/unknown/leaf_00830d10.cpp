@@ -37,8 +37,8 @@ extern Object057c9390 *D_57c9390;
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_581c760; /* derived name: the component's type */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);  /* derived name */
-void FUN_00830610(Member057c9390_138 *member, Component00503fb0 *component); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_00830610(Member057c9390_138 *member, Object01343880 *component);   /* derived name */
 
 int FUN_00830d10(lua_State *state) /* derived name */
 {
@@ -47,7 +47,7 @@ int FUN_00830d10(lua_State *state) /* derived name */
         ArgumentReader00c8c290 reader(state);
         FUN_00c8c290(&reader, &object);
         if (object && object->isKindOf(D_5939080)) {
-            Component00503fb0 *component =
+            Object01343880 *component =
                 static_cast<Object016b85e0 *>(object)->findComponent(D_581c760);
             if (component)
                 FUN_00830610(D_57c9390->unknown138, component);

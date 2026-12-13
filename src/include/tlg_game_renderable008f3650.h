@@ -51,7 +51,7 @@ class Part008113a0 : public Object016b9108 /* derived name */
  * "RenderBatch" +0x68 and more from +0x80. Its parts at +0x68
  * (FUN_008113a0) and the water target it belongs to held at +0x98 by an
  * atomic reference (the exchange at 0x8f3810) */
-class Renderable008f3650 : public Component00503fb0 /* derived name */
+class Renderable008f3650 : public Object01343880 /* derived name */
 {
   public:
     int unknown34; /* +0x34: at most 1 for the shapes FUN_00e7c590 makes */

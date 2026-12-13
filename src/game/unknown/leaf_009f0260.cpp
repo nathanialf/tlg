@@ -17,7 +17,7 @@
 Record016ae740 *FUN_009f0260(Object016b85e0 *node, int kind, int id)
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_581b3d0, next); component;
+    for (Object01343880 *component = node->nextComponent(D_581b3d0, next); component;
          component = node->nextComponent(D_581b3d0, next)) {
         const Array01343a80<Ref00503fb0<Object016b9108>> &records =
             static_cast<Object016ae740 *>(static_cast<Object016b9108 *>(component))->records();

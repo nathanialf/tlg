@@ -40,7 +40,7 @@ Array01343a80<void *> D_5937520;
 void FUN_00c14bc0(Counted00c14bc0 *object)
 {
     addReference(object);
-    while (tryLock(&D_58b7510.locked) != 0)
+    while (tryLock(&D_58b7510.locked, 1) != 0)
         waitForLock();
     if (int(D_58b7510.tail - D_58b7510.head) < 0x10000) {
         D_58b7510.values[u16(D_58b7510.tail++)] = object;

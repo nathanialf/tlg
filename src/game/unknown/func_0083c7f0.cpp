@@ -21,31 +21,28 @@ extern const Type00503fb0 *D_5946a58; /* derived name */
 // spills the count's address before the first call (`mov [rbp-0x30], r15`)
 // and keeps the node in r14 where the base has r13: 12/144, 410 bytes
 // against 506. The same in FUN_0083c9f0 and FUN_0083cc00.
-void FUN_0083c7f0(Object016b85e0 *node,
-                  AtomicRef0045c470<Component00503fb0> *found) /* derived name */
+void FUN_0083c7f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Component00503fb0 *component = node->findComponent(D_58b70f8, next))
+    while (Object01343880 *component = node->findComponent(D_58b70f8, next))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c7f0(node->childAt(i), found);
 }
 
-void FUN_0083c9f0(Object016b85e0 *node,
-                  AtomicRef0045c470<Component00503fb0> *found) /* derived name */
+void FUN_0083c9f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Component00503fb0 *component = node->findComponent(D_598a010, next))
+    while (Object01343880 *component = node->findComponent(D_598a010, next))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c9f0(node->childAt(i), found);
 }
 
-void FUN_0083cc00(Object016b85e0 *node,
-                  AtomicRef0045c470<Component00503fb0> *found) /* derived name */
+void FUN_0083cc00(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Component00503fb0 *component = node->findComponent(D_5946a58, next))
+    while (Object01343880 *component = node->findComponent(D_5946a58, next))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083cc00(node->childAt(i), found);

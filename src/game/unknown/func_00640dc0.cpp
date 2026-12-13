@@ -304,7 +304,7 @@ struct Groups0067ee80 { /* derived name */
 };
 
 /* the component FUN_00644f70 finds: an int at +0x67c */
-struct Component00644f70 : Component00503fb0 { /* derived name */
+struct Component00644f70 : Object01343880 { /* derived name */
     u8 unknown34[0x648];
     int unknown67c; /* +0x67c */
 };

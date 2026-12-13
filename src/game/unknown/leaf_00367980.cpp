@@ -19,7 +19,7 @@ extern Type00503fb0 *D_57db6d8; /* derived name: the component's type */
 
 /* derived name: the step handed on to the object at +0x38 with the node's
  * component of the type at 0x57db6d8, not traced */
-void FUN_00365d90(Object016b9108 *object, Component00503fb0 *component, float step);
+void FUN_00365d90(Object016b9108 *object, Object01343880 *component, float step);
 
 /* derived name: while the word at +0x30 is set and slot 7's body ran, the
  * object at +0x38 is stepped with the node's component of the type at
@@ -29,7 +29,7 @@ int FUN_00367980(Object003672f0 *self, const float *step) /* derived name */
     if (self->unknown30) {
         float time = *step;
         if (FUN_003672f0(self) && self->held38) {
-            Component00503fb0 *component = self->node ? self->node->component(D_57db6d8) : 0;
+            Object01343880 *component = self->node ? self->node->component(D_57db6d8) : 0;
             FUN_00365d90(self->held38, component, time);
         }
     }

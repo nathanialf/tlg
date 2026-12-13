@@ -41,6 +41,7 @@ int FUN_00d6f8a0(Object00d6eeb0 *self, u32 colour, int format)
         if (!height)
             height = 1;
     }
-    self->flags |= 6;
+    self->flag1 = 1;
+    self->flag2 = 1;
     return 1;
 }

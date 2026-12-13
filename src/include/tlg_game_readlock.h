@@ -21,6 +21,17 @@ struct ReadLock01331c10 { /* derived name */
      * (0xb45330, 0xe87b40, 0xce1670) and the entity constructor's zero, a
      * dword of its own beside its neighbours' (+0x30 in FUN_00c55320) */
     volatile int count;
+
+    /* the lock taken as the writer: 0 exchanged for 0x10000, waiting while
+     * readers or another writer hold it (`mov r13d, 0x10000; xor eax, eax;
+     * lock cmpxchg [r14+0x30], r13d; pushfq` and the creation lock's wait,
+     * 0x8e1d57 to 0x8e1e0c, 0xc5508d, 0x139fb9a); given back by
+     * compare-and-swap of the word read for 0 until it holds (`mov ecx,
+     * [r12]; xor edx, edx; mov eax, ecx; lock cmpxchg [r12], edx; cmove;
+     * cmp; jne` at 0x8e1ef0, 0xc55250). Both defined in
+     * tlg_game_creation.h, beside the wait */
+    void lockWrite();   /* derived name */
+    void unlockWrite(); /* derived name */
 };
 
 void FUN_01331c10(ReadLock01331c10 *lock); /* derived name: the lock taken as a reader */

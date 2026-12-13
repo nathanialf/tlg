@@ -17,7 +17,7 @@ int FUN_00469830(lua_State *state) /* derived name */
     Object016b9108 *object = nodeArgument(state);
     if (!object)
         return 0;
-    Component00503fb0 *component = static_cast<Object016b85e0 *>(object)->component(D_57d4a68);
+    Object01343880 *component = static_cast<Object016b85e0 *>(object)->component(D_57d4a68);
     if (!component)
         return 0;
     FUN_00c89360(state, FUN_0045bad0(static_cast<Component0043c0c0 *>(component)));

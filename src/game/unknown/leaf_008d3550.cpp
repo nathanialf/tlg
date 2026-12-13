@@ -12,7 +12,7 @@ extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
  * reader lock) */
 static inline RigidBodyExt *rigidBodyOf(Object016b9108 *object)
 {
-    Object016b85e0 *node = static_cast<Component00503fb0 *>(object)->node;
+    Object016b85e0 *node = static_cast<Object01343880 *>(object)->node;
     return static_cast<RigidBodyExt *>(node->component(D_5946a58));
 }
 

@@ -9,7 +9,7 @@ extern const Name D_57d6b70;   /* derived name: the list's end */
  * name in the tree under the component's node (FUN_0048fe20, under the
  * world's reader lock) gets bit 9 of its word at +0x24 cleared when `on`,
  * set otherwise (a bit that holds the node off) */
-void FUN_0048e040(Component00503fb0 *component, bool on) /* derived name */
+void FUN_0048e040(Object01343880 *component, bool on) /* derived name */
 {
     for (const Name *name = D_57d6ed8; !(*name == D_57d6b70); ++name) {
         if (Object016b85e0 *found = findNode(*name, component->node)) {

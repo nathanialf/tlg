@@ -49,13 +49,13 @@ void Object016b20d0::slot10(float time)
     if (!(unknown24 & 1))
         return;
     Object016aed28::slot10(time);
-    if (Component00503fb0 *found = component(D_5827ce8)) {
+    if (Object01343880 *found = component(D_5827ce8)) {
         Object016b1f40 *first = static_cast<Object016b1f40 *>(static_cast<Object016b9108 *>(found));
         if (first->limit38 > first->range58.unknown4)
             first->limit38 = first->range58.unknown4;
         fade(first->level54, first->fade50, time);
     }
-    if (Component00503fb0 *found = component(D_5827cf8)) {
+    if (Object01343880 *found = component(D_5827cf8)) {
         Object016b1fd0 *second =
             static_cast<Object016b1fd0 *>(static_cast<Object016b9108 *>(found));
         fade(second->level58, second->fade54, time);

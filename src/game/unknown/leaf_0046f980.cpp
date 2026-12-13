@@ -46,7 +46,7 @@ int FUN_0046f980(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5939080)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         unsigned next = 0;
-        for (Component00503fb0 *found = node->findComponent(D_581b510, next); found;
+        for (Object01343880 *found = node->findComponent(D_581b510, next); found;
              found = node->findComponent(D_581b510, next)) {
             GameObjectExt *component = static_cast<GameObjectExt *>(found);
             if (component->name == D_57d5838)

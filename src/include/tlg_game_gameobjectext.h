@@ -17,7 +17,7 @@
  * +0x50, "Type" +0x54, "SubType" +0x58, "Flags" +0x5c, "Flags_Temp" +0x60,
  * "Attributes" +0x68, "References" +0x80 and "AliveTime" +0x98. A node's
  * record of a key (FUN_002a45c0) is one of these, found by its "Type" */
-struct GameObjectExt : Component00503fb0 {
+struct GameObjectExt : Object01343880 {
     u8 unknown34[0x1c];
     float aliveTimeCount; /* +0x50: "AliveTimeCount", a float (record kind 4) */
     /* +0x54: "Type", the name FUN_002a45c0 finds the record by */

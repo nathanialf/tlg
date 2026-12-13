@@ -5,31 +5,12 @@
 #define TLG_GAME_OBJECTS057C9390_H
 
 #include "tlg_sce_kernel.h"
+#include "tlg_game_mutex.h"
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 
 class Object016b0b80;
-
-/* derived names: the lock of the record's list at +0xb0: its mutex and a
- * word set while it is held (as leaf_00cb5f90.cpp's) */
-struct Lock00911230 { /* derived name */
-
-    void lock() /* derived name */
-    {
-        scePthreadMutexLock(&mutex);
-        busy = 1;
-    }
-
-    void unlock() /* derived name */
-    {
-        busy = 0;
-        scePthreadMutexUnlock(&mutex);
-    }
-
-    pthread_mutex_t mutex; /* +0x0 */
-    int busy;              /* +0x8 */
-};
 
 /* The executable registers "Navmesh" (type record 0x581fe00, 0x4e0 bytes,
  * parent "Entity"; FUN_00909420 at 0x90b3d0): FUN_00911780 tests its object

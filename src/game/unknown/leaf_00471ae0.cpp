@@ -39,7 +39,7 @@ void Object016a9ba8::callPhysicsBgTick(float step)
 {
     slot29(step);
     ScriptArgument00a2efa0 arguments[3];
-    arguments[0].set(1, unknown28);
+    arguments[0].set(1, node);
     arguments[1].set(1, this);
     arguments[2].set(4, step);
     int result = 0;

@@ -44,6 +44,22 @@ extern Level00d6eeb0 D_57ac878;
 class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Texture */
 {
   public:
+    /* inlined in the creator FUN_00d6de50 (Texture, regs 0x5989e80: 0x90
+     * bytes, parent RenderResource) and the TextureArray creator
+     * FUN_00e97eb0: the base's list insertion, the vptr, then the fields
+     * (0xd6dfc9 to 0xd6dfee: 1, 0x57, 4 and 1 in one xmm store from
+     * 0x15488c0; the levels the shared default D_57ac878) */
+    Object00d6eeb0(const Name &name)
+        : Object016ba268(name), data(0), unknown48(0), unknown4c(0), format(0), size(0),
+          unknown60(1), levels(&D_57ac878), flag0(0), flag1(0), flag2(0), flag3(0), flag4(0),
+          fileData(0), fileSize(0), width(0), height(0)
+    {
+        unknown4c = 1;
+        format = 0x57;
+        bytesPerPixel = 4;
+        levelCount = 1;
+    }
+
     virtual ~Object00d6eeb0();
     /* slot 5, run by the renderer for an asset with flags (+0x20) before
      * its texture is made: the vtable's is the empty 0x1af750 */
@@ -65,7 +81,14 @@ class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Text
     int unknown60;          /* +0x60: 1 from the makers */
     u8 unknown64[0x4];
     Level00d6eeb0 *levels; /* +0x68 */
-    u8 flags;              /* +0x70: bits 1 and 2 set by the makers */
+    /* +0x70: five flags, cleared by the constructor (`and byte [+0x70],
+     * 0xe0`: 0xd6dfe5, 0xe98041); bits 1 and 2 set by the makers, bit 3 by
+     * FUN_00d6ef10 for a name it finds and by FUN_00d6fa40 */
+    u8 flag0 : 1; /* derived name */
+    u8 flag1 : 1; /* derived name */
+    u8 flag2 : 1; /* derived name */
+    u8 flag3 : 1; /* derived name */
+    u8 flag4 : 1; /* derived name */
     u8 unknown71[0x7];
     const char *fileData; /* +0x78: the bytes of the GNF file it was loaded from (FUN_00d6ef10) */
     u32 fileSize;         /* +0x80 */
@@ -86,5 +109,7 @@ class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Text
         return levels ? levels->height : height;
     }
 };
+
+extern Type00503fb0 *D_5989e80;
 
 #endif

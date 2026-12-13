@@ -29,7 +29,7 @@ struct ArgumentReader00c8c290 { /* derived name */
 
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * this function writes it: an int at +0xa54 */
-struct Component0046f510 : Component00503fb0 { /* derived name */
+struct Component0046f510 : Object01343880 { /* derived name */
     u8 unknown34[0xa20];
     int unknowna54; /* +0xa54 */
 };

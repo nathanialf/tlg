@@ -35,7 +35,7 @@ struct Owner00503fb0 { /* derived name */
 };
 
 void FUN_00503fb0_rest(Object016b85e0 *node,
-                       Component00503fb0 *component); /* derived name: the rest, not traced */
+                       Object01343880 *component); /* derived name: the rest, not traced */
 
 // NONMATCHING: not written beyond the lambdas. The first lambda's body
 // (0x5065f0) walks the children from a begin and an end taken once (`lea
@@ -48,12 +48,12 @@ void FUN_00503fb0_rest(Object016b85e0 *node,
 void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
 {
     Object016b85e0 *node = owner->node;
-    Component00503fb0 *component = 0;
+    Object01343880 *component = 0;
     if (owner->kind == 3) {
         std::function<Object016b85e0 *(Object016b85e0 *)> find =
             [&find](Object016b85e0 *node) -> Object016b85e0 * {
             unsigned next = 0;
-            while (Component00503fb0 *component = node->findComponent(D_581b510, next)) {
+            while (Object01343880 *component = node->findComponent(D_581b510, next)) {
                 if (static_cast<GameObjectExt *>(component)->name == Name("barrelBox", false))
                     return node;
             }
@@ -70,8 +70,8 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
         };
         node = find(node);
     } else {
-        std::function<Component00503fb0 *(Object016b85e0 *)> find =
-            [&find](Object016b85e0 *node) -> Component00503fb0 * {
+        std::function<Object01343880 *(Object016b85e0 *)> find =
+            [&find](Object016b85e0 *node) -> Object01343880 * {
             SmallAnimalGeneratorExt *component =
                 static_cast<SmallAnimalGeneratorExt *>(node->component(D_57d9e90));
             if (component && component->specialType == 3)

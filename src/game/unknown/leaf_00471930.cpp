@@ -9,7 +9,7 @@
  * +0xc10 and +0xc20 set from the one at 0x5814ca0 (member by member, as
  * Value004af700::set copies) and the int at +0xc30 cleared; then the
  * component and the float are handed on to FUN_00a8e090 (a tail call). */
-struct Component00471930 : Component00503fb0 { /* derived name */
+struct Component00471930 : Object01343880 { /* derived name */
     u8 unknown34[0xbcc];
     void *unknownc00; /* +0xc00 */
     u8 unknownc08[0x8];
@@ -21,9 +21,9 @@ struct Component00471930 : Component00503fb0 { /* derived name */
 extern Type00503fb0 *D_5814678; /* derived name: the component's type */
 extern Value004af700 D_5814ca0; /* derived name */
 
-void FUN_00a8e090(Component00503fb0 *self, float value); /* derived name */
+void FUN_00a8e090(Object01343880 *self, float value); /* derived name */
 
-void FUN_00471930(Component00503fb0 *self, float value) /* derived name */
+void FUN_00471930(Object01343880 *self, float value) /* derived name */
 {
     if (Object016b85e0 *node = self->node) {
         if (Component00471930 *component =

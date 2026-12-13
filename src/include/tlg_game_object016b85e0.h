@@ -91,7 +91,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
 
     /* the component at a signed index (`movsxd` at each use under an unsigned
      * counter: 0x9f54b0, 0x5065f0) */
-    Component00503fb0 *componentAt(int index) const /* derived name */
+    Object01343880 *componentAt(int index) const /* derived name */
     {
         return components.at(index);
     }
@@ -117,9 +117,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
 
     /* the first component whose type is `type` or derives from it, the
      * caller holding lockRead */
-    Component00503fb0 *componentLocked(const Type00503fb0 *type) /* derived name */
+    Object01343880 *componentLocked(const Type00503fb0 *type) /* derived name */
     {
-        Component00503fb0 *found = 0;
+        Object01343880 *found = 0;
         for (unsigned i = 0; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
@@ -131,10 +131,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
 
     /* the same under lockRead and unlockRead (0x61bf20, 0xff0ab0, 0x644f70:
      * the drop's address folded) */
-    Component00503fb0 *component(const Type00503fb0 *type) /* derived name */
+    Object01343880 *component(const Type00503fb0 *type) /* derived name */
     {
         lockRead();
-        Component00503fb0 *found = componentLocked(type);
+        Object01343880 *found = componentLocked(type);
         unlockRead();
         return found;
     }
@@ -143,9 +143,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * isKindOfInLine): the form of the units whose own passes see the walk
      * (FUN_0048f5e0: the node's null test after the two searches is kept,
      * the walk's loop standing between it and the node's loads) */
-    Component00503fb0 *componentLockedInLine(const Type00503fb0 *type) /* derived name */
+    Object01343880 *componentLockedInLine(const Type00503fb0 *type) /* derived name */
     {
-        Component00503fb0 *found = 0;
+        Object01343880 *found = 0;
         for (unsigned i = 0; i < components.size(); ++i) {
             if (::isKindOfInLine(componentAt(i)->type, type)) {
                 found = componentAt(i);
@@ -155,10 +155,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         return found;
     }
 
-    Component00503fb0 *componentInLine(const Type00503fb0 *type) /* derived name */
+    Object01343880 *componentInLine(const Type00503fb0 *type) /* derived name */
     {
         lockRead();
-        Component00503fb0 *found = componentLockedInLine(type);
+        Object01343880 *found = componentLockedInLine(type);
         unlockRead();
         return found;
     }
@@ -180,10 +180,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * from it; `next` is left after it. The count is taken and dropped
      * here by hand, through one address (the script functions and the
      * marker events: 0x46a860, 0xad11a0, `lock dec dword ptr [r14]`) */
-    Component00503fb0 *findComponent(const Type00503fb0 *type, unsigned &next) /* derived name */
+    Object01343880 *findComponent(const Type00503fb0 *type, unsigned &next) /* derived name */
     {
         FUN_01331c10(&readers);
-        Component00503fb0 *found = 0;
+        Object01343880 *found = 0;
         for (unsigned i = next; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
@@ -199,10 +199,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * count's address from the node again, so the first drop of a scan
      * folds it (`lock dec dword ptr [r14+0x30]`) and a later one shares the
      * register the address was kept in (0x503785, 0x503805) */
-    Component00503fb0 *nextComponent(const Type00503fb0 *type, unsigned &next) /* derived name */
+    Object01343880 *nextComponent(const Type00503fb0 *type, unsigned &next) /* derived name */
     {
         lockRead();
-        Component00503fb0 *found = 0;
+        Object01343880 *found = 0;
         for (unsigned i = next; i < components.size(); ++i) {
             if (::isKindOf(componentAt(i)->type, type)) {
                 found = componentAt(i);
@@ -215,7 +215,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     }
 
     /* the first component whose type is `type` or derives from it */
-    Component00503fb0 *findComponent(const Type00503fb0 *type) /* derived name */
+    Object01343880 *findComponent(const Type00503fb0 *type) /* derived name */
     {
         unsigned next = 0;
         return findComponent(type, next);
@@ -232,7 +232,14 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     ReadLock01331c10 readers;
     Object016b85e0 *parent;                              /* +0x38 */
     Array01343a80<Ref00503fb0<Object016b85e0>> children; /* +0x40 */
-    Array01343a80<Component00503fb0 *> components;       /* +0x58 */
+    /* +0x58: the components, counted references: the destructor drops
+     * each as a reference (0xc55810 to 0xc558a5: the slot cleared, the
+     * released mark tested, `lock xadd` with -1, slot 2 or FUN_00c14bc0)
+     * and ends the array in the shared array's destructor 0x134f620 (`call`
+     * at 0xc55cf2), as it ends the children's (0xc55cfa); FUN_008e1d10
+     * copies one as a reference (the raise behind `lea r14, [r15+8]`,
+     * 0x8e1e39) */
+    RefArray0134f620<Object01343880> components;
 
     /* the position and the rotation set from a value that differs (the
      * three floats of the position, the four of the rotation, compared in
@@ -306,7 +313,8 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     int unknown21c; /* +0x21c: a node whose int here is 0 is passed over by FUN_00906400 */
     int unknown220; /* +0x220: -1 from the constructor */
     int unknown224;
-    int unknown228;
+    Name
+        unknown228; /* +0x228: released by the destructor before +0x214 and +0x210 (0xc55c25 to 0xc55c5c) */
     /* +0x22c: a second reader count, taken by slot 3 (FUN_01331c10) and
      * dropped by slot 4 (an atomic decrement) */
     ReadLock01331c10 readers22c;

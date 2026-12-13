@@ -1,30 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_cache0138e140.h"
-#include "tlg_game_node.h"
-#include "tlg_game_object00c19c80.h"
-#include "tlg_game_object0134f620.h"
-#include "tlg_game_object016b9108.h"
-
-/* derived names: the class whose vtable is at 0x16b8188
- * (config/vtables.derived.base.txt), derived from Object016b9108: an array
- * of counted references at +0x30 whose elements its destructor's body
- * releases, the block kept for the array's own destructor (0x134f620).
- * FUN_00e0e800, slot 1, is the deleting destructor. Slot 5 (FUN_00e0e820)
- * runs the children; the words at +0x28 and +0x2c say whether one child's
- * end of either kind (2, 3) ends the node or all of them must. */
-class Object016bd720 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016bd720();
-    virtual void slot5(Holder00c19e60 *holder); /* derived name: FUN_00e0e820 */
-    virtual void slot6();                       /* derived name; FUN_00c1b350, not traced */
-
-  private:
-    u8 unknown24[0x4];
-    int allEnd2; /* +0x28: nonzero, the node ends 2 only when every child has (derived name) */
-    int allEnd3; /* +0x2c: likewise for 3 (derived name) */
-    Object0134f620 children; /* +0x30 (derived name) */
-};
+#include "tlg_game_object016bd720.h"
 
 Object016bd720::~Object016bd720()
 {

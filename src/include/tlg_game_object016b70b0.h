@@ -22,7 +22,7 @@ class Object016b70b0 : public Object01343880 /* derived name */
     virtual ~Object016b70b0();
     /* slot 5, FUN_00b88680: named as the base's slot is (an override
      * carries the base's name); not traced */
-    virtual int FUN_000058a0();
+    virtual int FUN_000058a0(Object016b85e0 *node);
 
   private:
     Name name34; /* +0x34: empty from the constructor, released by the destructor */

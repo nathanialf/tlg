@@ -7,7 +7,7 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
 
 /* derived names: the character component's three records (at +0x5a98,
  * +0x5af0 and +0x5b68) */
-struct Character006dbc80 : Component00503fb0 /* derived name */
+struct Character006dbc80 : Object01343880 /* derived name */
 {
     u8 unknown34[0x5a64];
     Record006df470 unknown5a98; /* +0x5a98 */
@@ -32,7 +32,7 @@ struct Object006dbc80 { /* derived name */
  * component) */
 void FUN_006dbc80(Object006dbc80 *self) /* derived name */
 {
-    Component00503fb0 *found = self->node->component(D_5814e08);
+    Object01343880 *found = self->node->component(D_5814e08);
     if (found && found->isKindOf(D_5814e08)) {
         Character006dbc80 *character = static_cast<Character006dbc80 *>(found);
         self->unknown2300 = character->unknown5a98;

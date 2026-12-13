@@ -20,7 +20,7 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
     if (!node)
         return 0;
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_581b510, next); found;
+    for (Object01343880 *found = node->nextComponent(D_581b510, next); found;
          found = node->nextComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
@@ -67,7 +67,7 @@ Object016b9108 *FUN_0075e950(Object016b85e0 *node, const Name &name) /* derived 
     if (!node)
         return 0;
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_581b510, next); found;
+    for (Object01343880 *found = node->nextComponent(D_581b510, next); found;
          found = node->nextComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
@@ -94,7 +94,7 @@ Object016b9108 *FUN_0075ec90(Object016b85e0 *node, const Name &name) /* derived 
     if (!node)
         return 0;
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_581b510, next); found;
+    for (Object01343880 *found = node->nextComponent(D_581b510, next); found;
          found = node->nextComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))

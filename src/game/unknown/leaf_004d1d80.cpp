@@ -7,7 +7,7 @@
 /* derived names: the component of the type the pointer at 0x5814678 holds
  * (leaf_00b0ac30.cpp's mover), as far as its names at +0x28f8 (the block
  * at +0x28f8, the count at +0x2900) */
-struct Mover004d1d80 : Component00503fb0 { /* derived name */
+struct Mover004d1d80 : Object01343880 { /* derived name */
     u8 unknown34[0x28c0];
     Array05943280<Name> names28f8; /* +0x28f8 */
 };

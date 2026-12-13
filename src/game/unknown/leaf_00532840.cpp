@@ -15,14 +15,8 @@ Object016ab4e8::~Object016ab4e8() {}
  * members in order (the colours byte by byte); in
  * the body the array at +0xd0 sized to 21 and each of the 21 words cleared
  * with its float set to 90 */
-// NONMATCHING: 1386 bytes for 1371 in a mini with leaf_0139e0d0.cpp and func_00503fb0.cpp
-// (round 1406B, 3 compiles): every store and the sizing in the base's order; two runs of float
-// constants are merged on other bounds: the base stores +0x108 to +0x127 as two 16-byte constants
-// where this stores +0x108 and +0x10c alone, then +0x110 to +0x127 (16 and 8 bytes), and keeps
-// +0x150 alone with +0x154 and +0x158 as one qword where this pairs +0x150 with +0x154 (the
-// DAG's merge of consecutive stores starts at a different first store: plain floats, Float4
-// members and colours with an intensity give the same). Next: what makes the stores at +0x108
-// and +0x158 32-bit integers at the merge in the base (an int member or a union).
+// Equal (1371 bytes) in a mini with leaf_00c5a000.cpp, leaf_0139e0d0.cpp and func_00503fb0.cpp since
+// Object01343880's constructor is out of line (round 1854B): +0x30 stored alone before the members.
 Object016ab4e8::Object016ab4e8(const Name &name)
     : Object01343880(name), unknown50(0), unknown54(0), unknown58(4), unknown5c(-1),
       colore8(0xc3, 0x4c, 0x43, 0xff), unknownec(2.0f), colorf0(0x3f, 0x16, 0x10, 0xff),

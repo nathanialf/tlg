@@ -14,7 +14,7 @@ extern Type00503fb0 *D_59455a0;
 void FUN_00cb27a0(Object016b85e0 *node, Object016b8e48 *self)
 {
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_59455a0, next); found;
+    for (Object01343880 *found = node->nextComponent(D_59455a0, next); found;
          found = node->nextComponent(D_59455a0, next)) {
         VertexCluster *cluster = static_cast<VertexCluster *>(found);
         if (self->useFlags & 1)

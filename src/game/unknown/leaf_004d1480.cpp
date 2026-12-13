@@ -81,7 +81,7 @@ void Object016aa4d0::slot26(float step)
     if (!held478.get())
         return;
     if (!held478.get()->parent)
-        FUN_00c55dd0(held478.get(), static_cast<Object016b85e0 *>(unknown28), 0);
+        FUN_00c55dd0(held478.get(), node, 0);
     if (cleared)
         static_cast<GameObjectExt *>(held478.get()->component(D_581b510))->flags5c &= ~1;
     if (listed) {

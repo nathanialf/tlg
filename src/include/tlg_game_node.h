@@ -2,8 +2,7 @@
  * of the game's scene, and the view of a node's components (game region;
  * docs/TARGETS.md). Every name here is derived. The scene node itself is
  * Object016b85e0 (tlg_game_object016b85e0.h); a component is an object of
- * Object01343880's family (tlg_game_object01343880.h: slot 6 stores the node
- * at its +0x28). Written with FUN_00503fb0 (func_00503fb0.cpp) and the
+ * Object01343880's family (below: slot 6 stores the node at its +0x28). Written with FUN_00503fb0 (func_00503fb0.cpp) and the
  * components' type tests (leaf_009f54b0.cpp). */
 #ifndef TLG_GAME_NODE_H
 #define TLG_GAME_NODE_H
@@ -14,13 +13,26 @@
 #include "tlg_game_type.h"
 #include "tlg_game_object016b9108.h"
 
-/* a component as a node's components array holds it: an object of
- * Object01343880's family (a node's slot 5 calls its slots 5 and 6 before it
- * appends it, 0xc573f2 and 0xc574ce), its type at +0x18, its count at +0x8
- * (a counted reference holds one: FUN_0083c7f0). Its type registers as
- * "EntityExt" (FUN_00e10cd0, FUN_00cbb0e0 at 0xe1710f: the size 0x38 and
- * one field record, "Entity" at +0x28), the parent 82 component types
- * register (GameObjectExt, RenderExt, AttachingProjectileExt and the rest).
+class Object016b85e0; /* tlg_game_object016b85e0.h */
+
+/* derived names: a component, as a node's components array holds it: the
+ * class over Object016b9108 with a pointer at +0x28, an int at +0x30 and
+ * four slots of its own, named after the slot that stores its pointer
+ * (FUN_01343880: `mov [rdi+0x28], rsi; ret`). A node's slot 5 calls its
+ * slots 5 and 6 before it appends it (0xc573f2 and 0xc574ce); its type at
+ * +0x18, its count at +0x8 (a counted reference holds one: FUN_0083c7f0).
+ * Its type registers as "EntityExt" (FUN_00e10cd0, FUN_00cbb0e0 at 0xe1710f:
+ * the size 0x38 and one field record, "Entity" at +0x28), the parent 82
+ * component types register (GameObjectExt, RenderExt,
+ * AttachingProjectileExt and the rest). No vtable of its own is known: its
+ * constructor and destructor are inlined wherever a derived class is built
+ * or destroyed and its vptr store is dead there. The evidence that it is a
+ * class and that its two fields are not the derived classes' own: the
+ * constructors of the derived classes clear +0x28 and +0x30 BEFORE they
+ * store their vptr and their own members after it (0x2189cb to 0x2189de:
+ * `mov qword [r15+0x28], 0; mov dword [r15+0x30], 0; mov [r15], rax; mov
+ * qword [r15+0x38], 0`; the same at 0xb0e54e to 0xb0e567), where a class's
+ * own members are all cleared after its vptr store (0xceaea1, 0xc91f38).
  * Its own fields end at +0x34, where its derived classes put their first
  * member: the type AttachingProjectileExt registers its "flag" at +0x34,
  * Ai2SurfaceAbstractExt its "assetName"; of the 113 constructors inlined
@@ -31,18 +43,58 @@
  * The fields after +0x34 are its derived classes': tlg_game_gameobjectext.h,
  * tlg_game_attachingprojectileext.h, tlg_game_renderable008f3650.h (the
  * class of RenderExt), tlg_game_windsendext.h,
- * tlg_game_charactercontrollerext.h, tlg_game_rigidbodyext.h and
- * tlg_game_smallanimalgeneratorext.h; the other classes derived from it
- * put 0x58 bytes not traced at +0x34 */
-class Object016b85e0; /* tlg_game_object016b85e0.h */
+ * tlg_game_charactercontrollerext.h, tlg_game_rigidbodyext.h,
+ * tlg_game_smallanimalgeneratorext.h and the classes over it in
+ * tlg_game_object01343880.h's includers. Defined here, not in
+ * tlg_game_object01343880.h, because its +0x28 is the node and the node's
+ * header includes this one. */
+class Object01343880 : public Object016b9108 /* derived name */
+{
+  public:
+    /* out of line (leaf_00c5a000.cpp, the unit of EntityExt's creator), so
+     * that only the link inlines it: the creators of the derived classes
+     * store +0x30 alone and their own members after it (0xd1575c to
+     * 0xd15775 in FUN_00d15640), where a unit that sees this body merges
+     * +0x30 into its vector of the derived members; the executable has no
+     * copy of it */
+    Object01343880(const Name &name);
 
-struct Component00503fb0 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x4];
-    /* +0x28: "Entity", the node that holds it (slot 6 of Object01343880's
-     * family stores it; the marker events read it: FUN_00ad1960,
-     * FUN_00ace7a0) */
+    /* Slots 5 to 8, defined here: the vtables of the derived classes hold
+     * bodies the linker folded with other classes' (0x58a0 `mov eax, 1;
+     * ret`; 0x1343880; 0x1af750 `ret` twice). Each is named as its
+     * address's row names it (D15); slot 8 is the same address as slot 7,
+     * and a second member cannot carry the name. */
+    /* slot 5: whether the object takes the node; called with the node
+     * before slot 6 (a node's slot 5: `mov rsi, r15; call [rax+0x28]` at
+     * 0xc573ef; the overrides test it: FUN_00c1efc0) */
+    virtual int FUN_000058a0(Object016b85e0 * /* node */)
+    {
+        return 1;
+    }
+
+    /* slot 6: the node that holds it (a node's slot 5 calls it with the
+     * node, 0xc573b0) */
+    virtual void FUN_01343880(Object016b85e0 *holder)
+    {
+        node = holder;
+    }
+
+    /* slot 7 */
+    virtual void FUN_001af750() {}
+
+    /* slot 8: FUN_001af750 again */
+    virtual void slot8() {} /* derived name */
+
+    /* +0x28: "Entity", the node that holds it: null from the constructor,
+     * set by slot 6 (the marker events read it: FUN_00ad1960, FUN_00ace7a0;
+     * a derived class's slot 7 at 0xcabe49; a node's slot 6 tests it,
+     * 0xc575d0) */
     Object016b85e0 *node;
-    int unknown30; /* +0x30: tested non-zero by FUN_01003640 and FUN_0126eb60 */
+
+    /* +0x30: zero from the constructor; tested non-zero by FUN_01003640 and
+     * FUN_0126eb60; slot 11 of the class at 0x16a9ba8 starts its controller
+     * only when set (leaf_00471a40.cpp) */
+    int unknown30;
 };
 
 /* the released mark of a counted object: set when its last reference is
@@ -71,8 +123,12 @@ inline int compareAndSwap(volatile int *value, int expected, int replacement) /*
     return expected;
 }
 
-/* a spin lock's word taken when it is free: 0 exchanged for 1; returns the
- * value found (0: taken). The exchange is followed by the compiler barrier:
+/* a spin lock's word taken when it is free: 0 exchanged for `value`;
+ * returns the value found (0: taken). The creation lock and the arrays'
+ * locks store 1; the node's writer stores 0x10000 in its reader count
+ * (`mov r15d, 0x10000; xor eax, eax; lock cmpxchg [rbx+0x30], r15d; pushfq`
+ * at 0xc555ba, the same at 0xc55095 and 0x139fb9a), and 0x90cfe7 stores 2,
+ * each with the same flags copy. The exchange is followed by the compiler barrier:
  * every 32-bit exchange of the game with a constant zero expected outside
  * the sound runtime (6,414 sites) copies its flags across a clobber that
  * leaves no bytes before the branch (`xor eax, eax; lock cmpxchg; pushfq;
@@ -80,10 +136,10 @@ inline int compareAndSwap(volatile int *value, int expected, int replacement) /*
  * clobber. The sound runtime's own exchange (sndxCompareAndSwap, 136 sites
  * from 0xeae9a0 to 0xf1a0e2) and compareAndSwap's users have none
  * (docs/DECISIONS.md D88) */
-inline int tryLock(volatile int *word) /* derived name */
+inline int tryLock(volatile int *word, int value) /* derived name */
 {
     int expected = 0;
-    __atomic_compare_exchange_n(word, &expected, 1, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+    __atomic_compare_exchange_n(word, &expected, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
     COMPILER_BARRIER();
     return expected;
 }

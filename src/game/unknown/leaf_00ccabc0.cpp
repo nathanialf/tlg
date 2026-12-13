@@ -49,7 +49,7 @@ void FUN_00ccabc0(Member05938c40_f0_0 *record, Object016be130 *first, int held, 
     record->moving = moving;
     if (!first || !moving)
         return;
-    for (Object016be130 *node = first; node; node = node->next) {
+    for (Object016be130 *node = first; node; node = static_cast<Object016be130 *>(node->next)) {
         if ((node->state32c & 2) && (node->unknown24 & 1) &&
             (node->reference308.get() != 0) == held &&
             FUN_00e88da0(node->target318.get(), node, time) == 0) {

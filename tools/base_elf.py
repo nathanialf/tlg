@@ -640,6 +640,38 @@ class BaseElf:
             return None
         return fn + 5 + int.from_bytes(code[1:5], "little", signed=True)
 
+    def destructor_thunk(self, sym: str, body: int, hint: int | None = None) -> int | None:
+        """The complete destructor of an inline (weak) destructor where the
+        base holds it as its own function (D45: `jmp D2`, five bytes) that
+        the function table does not name as this class's D1: the linker
+        folded two classes' identical thunks into one, which carries one name
+        (D15), or the thunk is not claimed yet (FUN_<addr>, D82). The D1 is
+        then neither a table name nor a row symbol, and ctor_alias answers
+        with the D2 the table names (`body`), which is not where the base
+        points.
+
+        Answered only at a reference whose base field encodes the thunk:
+        `sym` is a D1 (`_ZN<class>D1Ev`), `hint` (the address the base's own
+        instruction or pointer at the reference encodes) is not `body`, the
+        function of the table at `hint` is wholly `jmp body` (_jump_target),
+        and the class's vtable proves `hint` its complete destructor
+        (folded_destructor: slot 0, or the destructor pair given the hint).
+        Everything else keeps the alias: a reference without a hint, one
+        whose field is the D2 itself (the library's explicit call of a D1
+        that 3.3 aliases, 0x6b7c0 and 0x6b7d0 into 0x5a230), a strong
+        destructor (slot 0 holds the D2's own address). The field is
+        checked against the answer all the same. Round 1872F: 0xcf5c20 =
+        `jmp 0x134ae30`, slot 0 of 0x16c73a8 (Object016c73a8) and
+        Object00cf5c20's D1 row; 0x134ae30 is _ZN14Object016c73a8D2Ev in
+        the table; nine registrations pass 0xcf5c20 to __cxa_atexit."""
+        if hint is None or hint == body or not sym.startswith("_ZN") or not sym.endswith("D1Ev"):
+            return None
+        if self._fold_starts is None:
+            self._fold_starts = {a: n for n, (a, _s) in self.func_by_name.items()}
+        if self._jump_target(hint) != body:
+            return None
+        return hint if self.folded_destructor(sym, hint) == hint else None
+
     def _calls(self, fn: int) -> set[int]:
         """Every target of a direct `call rel32` (or tail `jmp rel32`) in the
         function-table row starting at `fn`, by disassembly of the base."""
@@ -760,7 +792,9 @@ class BaseElf:
             return rows[name]
         alias = self.ctor_alias(name)
         if alias in self.func_by_name:
-            return self.func_by_name[alias][0]
+            at = self.func_by_name[alias][0]
+            thunk = self.destructor_thunk(name, at, hint)
+            return at if thunk is None else thunk
         folded = self.folded_destructor(name, hint)
         if folded is not None:
             return folded
@@ -834,13 +868,61 @@ class BaseElf:
             v = gate_cache_get("vptr", ck)
             if v is not _MISS:
                 stored = v
+        else:
+            stored = self._vptr_walk_get(fn)
         if stored is None:
             from vtable_names import Walker
             stored = frozenset(Walker(self).vptr_stores(fn))
             if ck is not None:
                 gate_cache_put("vptr", ck, stored)
+            else:
+                self._vptr_walk_put(fn, stored)
         _VPTR_STORES[key] = stored
         return stored
+
+    # Outside the gate (quick_diff, a mini, the module build's stand-ins) the
+    # gate's cache is off, and a derived vtable's cited constructor was walked
+    # with capstone on every run: FUN_002370b0 (0x5c592 bytes) over 58 s,
+    # FUN_001bd010 26 s (round 1862F). The walk is the same pure function
+    # the gate caches as "vptr", under the same key (gate_cache_key: the
+    # tools' digest, the base's digest, the address and the table's size),
+    # kept in the gate's directory in a file of its own, vptr-walk.pickle,
+    # which the gate's flush and prune never touch. The file records the
+    # tools' digest it was written under and is discarded whole when that
+    # differs (the gate's invalidation rule, without growth). Advisory as
+    # the gate's cache is: deleting it changes nothing but time.
+    def _vptr_walk_file(self) -> Path:
+        from tlg_version import build_dir
+        return build_dir(self.root, self.version) / "gate-cache" / "vptr-walk.pickle"
+
+    def _vptr_walk_key(self, fn: int) -> str:
+        sizes = getattr(self, "_size_at", None)
+        if sizes is None:
+            sizes = self._size_at = {a: sz for a, sz, _n in self.functions}
+        return gate_cache_key("vptr", (base_digest(self), fn, sizes.get(fn)))
+
+    def _vptr_walk_load(self) -> dict:
+        try:
+            with open(self._vptr_walk_file(), "rb") as f:
+                t = pickle.load(f)
+            if isinstance(t, dict) and t.get("tools") == tools_digest() and isinstance(t.get("entries"), dict):
+                return t["entries"]
+        except Exception:  # noqa: BLE001  (missing, unreadable or stale: empty)
+            pass
+        return {}
+
+    def _vptr_walk_get(self, fn: int) -> frozenset[int] | None:
+        v = self._vptr_walk_load().get(self._vptr_walk_key(fn))
+        return v if isinstance(v, frozenset) else None
+
+    def _vptr_walk_put(self, fn: int, stored: frozenset[int]) -> None:
+        entries = self._vptr_walk_load()     # re-read: another process may have added entries
+        entries[self._vptr_walk_key(fn)] = stored
+        try:
+            _atomic_write(self._vptr_walk_file(),
+                          pickle.dumps({"tools": tools_digest(), "entries": entries}, protocol=4))
+        except OSError:
+            pass
 
     def _verify_derived(self, sym: str) -> int:
         """A derived vtable row holds when its symbol is the mangling of its

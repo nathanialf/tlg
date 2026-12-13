@@ -46,10 +46,10 @@ inline bool isTypeOf(const Type00503fb0 *type, const Type00503fb0 *of)
 
 /* derived name: the panel's first component of the type `kind` points to
  * or one derived from it, read under the panel's reader lock */
-inline Component00503fb0 *findComponent(Object016b85e0 *panel, const Type00503fb0 *kind)
+inline Object01343880 *findComponent(Object016b85e0 *panel, const Type00503fb0 *kind)
 {
     FUN_01331c10(&panel->readers);
-    Component00503fb0 *found = 0;
+    Object01343880 *found = 0;
     for (int i = 0; i < panel->components.size(); i++) {
         if (isTypeOf(panel->components.at(i)->type, kind)) {
             found = panel->components.at(i);
@@ -65,7 +65,7 @@ inline Component00503fb0 *findComponent(Object016b85e0 *panel, const Type00503fb
 inline void setEntryText(Object016cc378 *entry, Name text)
 {
     if (Object016b85e0 *panel = entry->panel.get()) {
-        if (Component00503fb0 *widget = findComponent(panel, D_57db090))
+        if (Object01343880 *widget = findComponent(panel, D_57db090))
             static_cast<CharacterAnimationExt *>(widget)->userdata = text;
     }
 }

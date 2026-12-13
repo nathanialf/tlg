@@ -18,13 +18,13 @@ static inline void removeLocked(Object016b85e0 *node, Object016b9108 *child) /* 
 
 Object016b6a28::~Object016b6a28()
 {
-    if (unknown38 != 0) {
+    if (posted != 0) {
         if (node50.index != 0) {
             Object016b85e0 *node = findNamed<Object016b85e0>(node50, D_5939080);
             if (node)
                 removeLocked(node, child68.get());
         }
         child68.clear();
-        unknown38 = 0;
+        posted = 0;
     }
 }

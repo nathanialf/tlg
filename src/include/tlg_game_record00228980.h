@@ -20,21 +20,18 @@ struct Part00228980_108 { /* derived name */
 /* derived names: a component the record updates: slot 11 its update, slot
  * 14 its update while it is held off, slot 18 a second update, each given
  * a time (none traced) */
-struct Component00228980 : Component00503fb0 { /* derived name */
-    virtual void slot5();                      /* derived name; not traced */
-    virtual void slot6();                      /* derived name; not traced */
-    virtual void slot7();                      /* derived name; not traced */
-    virtual void slot8();                      /* derived name; not traced */
-    virtual void slot9();                      /* derived name; not traced */
-    virtual void slot10();                     /* derived name; not traced */
-    virtual void slot11(float time);           /* derived name */
-    virtual void slot12();                     /* derived name; not traced */
-    virtual void slot13();                     /* derived name; not traced */
-    virtual void slot14(float time);           /* derived name */
-    virtual void slot15();                     /* derived name; not traced */
-    virtual void slot16();                     /* derived name; not traced */
-    virtual void slot17();                     /* derived name; not traced */
-    virtual void slot18(float time);           /* derived name */
+struct Component00228980 : Object01343880 { /* derived name */
+    /* slots 5 to 8 are Object01343880's (tlg_game_node.h) */
+    virtual void slot9();            /* derived name; not traced */
+    virtual void slot10();           /* derived name; not traced */
+    virtual void slot11(float time); /* derived name */
+    virtual void slot12();           /* derived name; not traced */
+    virtual void slot13();           /* derived name; not traced */
+    virtual void slot14(float time); /* derived name */
+    virtual void slot15();           /* derived name; not traced */
+    virtual void slot16();           /* derived name; not traced */
+    virtual void slot17();           /* derived name; not traced */
+    virtual void slot18(float time); /* derived name */
 
     u8 unknown34[0xd4];
     Part00228980_108 *part108; /* +0x108 */

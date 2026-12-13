@@ -34,7 +34,7 @@ extern Object057c9390 *D_57c9390;
 
 /* derived names: the component of the type the pointer at 0x5946a58 holds,
  * read here for the 16 bytes at +0x130 (an aligned copy) */
-struct Mover00a92230 : Component00503fb0 { /* derived name */
+struct Mover00a92230 : Object01343880 { /* derived name */
     u8 unknown34[0xfc];
     Float4A velocity; /* +0x130 */
 };

@@ -12,7 +12,7 @@
  * FUN_0045b950 reads it (FUN_00469960 and FUN_0046a9e0 hand it the first
  * such component of a node): the skeleton of a model at +0xc0 (the model
  * read at +0xc0 as by leaf_0045e2c0.cpp's object) */
-struct Component0045b950 : Component00503fb0 { /* derived name */
+struct Component0045b950 : Object01343880 { /* derived name */
     u8 unknown34[0x88];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
 };

@@ -12,7 +12,7 @@ void FUN_005c1550(Array05943280<Ref00503fb0<Object016b9108>> *array, Object016b8
 {
     if (!node)
         return;
-    if (Component00503fb0 *found = node->component(D_598a630)) {
+    if (Object01343880 *found = node->component(D_598a630)) {
         Ref00503fb0<Object016b9108> reference(found);
         array->pushOwned(reference);
     }

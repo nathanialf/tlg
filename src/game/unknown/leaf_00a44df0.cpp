@@ -15,7 +15,7 @@ struct Entry00d5ccb0 { /* derived name: one point as FUN_00d5ccb0 copies it */
 };
 
 /* the component FUN_00d5ccb0 sets the points of */
-struct Object00d5ccb0 : public Component00503fb0 { /* derived name */
+struct Object00d5ccb0 : public Object01343880 { /* derived name */
     u8 unknown34[0x58];
 };
 
@@ -43,7 +43,7 @@ int FUN_00a44df0(lua_State *state) /* derived name */
     Source00a44df0 *source = D_5827b50->sources;
     while (source) {
         Source00a44df0 *next = source->next;
-        if (Component00503fb0 *component = source->component(D_5833be8)) {
+        if (Object01343880 *component = source->component(D_5833be8)) {
             int count = source->nodeCount;
             Object016b85e0 **nodes = source->nodes;
             Entry00d5ccb0 points[20];

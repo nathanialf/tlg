@@ -42,7 +42,7 @@ void Object016a8178::reset()
  * constructor's call) */
 extern Type059458a8 *D_57cbac0;
 
-// NONMATCHING: 97/98 single (3 compiles): the zero demo position at +0x120 is
+// NONMATCHING: 97/98 single (3 compiles; the same under D113): the zero demo position at +0x120 is
 // `vmovaps` here, `vmovups` in the base (0x2dbbda): the base's merged store is
 // not 16-aligned though the class's Float4A is, and the rowed reset stores the
 // same member with `vmovaps` (0x2dbef6). Lead: the alignment the base's four

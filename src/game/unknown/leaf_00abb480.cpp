@@ -39,7 +39,7 @@ extern Game00abb480 *D_57c9390;
 
 /* derived names: the component of D_5814678's type a node holds, seen from
  * here: its numbers at +0x14e0 (the count at +0x14e8) */
-struct Component00abb480 : Component00503fb0 { /* derived name */
+struct Component00abb480 : Object01343880 { /* derived name */
     u8 unknown34[0x14a8];
     Array05943280<int> ids14e0; /* +0x14e0 */
 };

@@ -195,7 +195,7 @@ class Object016b2930 : public Object016a9990 /* derived name */
     friend void FUN_00a8e440(Object016a9ba8 *self);
     /* slot 10, FUN_00a8e090 (leaf_00a8e090.cpp), tail-called with a
      * component's view of the object (FUN_00471930) */
-    friend void FUN_00a8e090(Component00503fb0 *component, float step);
+    friend void FUN_00a8e090(Object01343880 *component, float step);
     /* the instance set at +0x140 made again (leaf_00a8d7c0.cpp), called
      * by the constructor and by FUN_00a8e440 */
     friend void FUN_00a8d7c0(Object016b2930 *self);

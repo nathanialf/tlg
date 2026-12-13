@@ -1,26 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
-#include "tlg_game_object016b7d50.h"
-#include "tlg_game_object016b9108.h"
-
-/* derived names: the class whose vtable is at 0x16b7dd0
- * (config/vtables.derived.base.txt, stored by its constructor FUN_00bf7d70
- * and its destructor FUN_00bf8e10), derived from Object016b9108. Its
- * fields are traced where the destructor tears them down: an array of
- * counted references to Object016b7d50s at +0x30 and an array of other
- * references at +0x50. */
-class Object016b7dd0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016b7dd0();
-
-  private:
-    u8 unknown24[0xc];
-    Array05943280<Ref00503fb0<Object016b9108>> objects30; /* +0x30: Object016b7d50s */
-    u8 unknown48[0x8];
-    Array05943280<Ref00503fb0<Object016b9108>> array50; /* +0x50 */
-};
+#include "tlg_game_object016b7dd0.h"
 
 /* derived name: the complete destructor: the references at +0x50 are
  * released with the block kept, each object of the array at +0x30 is reset

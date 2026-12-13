@@ -55,15 +55,14 @@ void FUN_00314a60(float value, Object016b85e0 *node, const Name &first,
     World057c9390 *world = D_57c9390->world38;
     if (world->count860 == 0)
         return;
-    Component00503fb0 *entry =
-        static_cast<Component00503fb0 *>(kindOf(world->entries858[0], D_57d35a8));
+    Object01343880 *entry = static_cast<Object01343880 *>(kindOf(world->entries858[0], D_57d35a8));
     if (!entry)
         return;
     Object016b85e0 *owner = entry->node;
     if (!owner)
         return;
     int cursor = 0;
-    Component00503fb0 *found = 0;
+    Object01343880 *found = 0;
     for (Object016b85e0 *child = FUN_00c57870(owner, D_5939080, &cursor); child;
          child = FUN_00c57870(owner, D_5939080, &cursor)) {
         GameObjectExt *body = FUN_002a45c0(child, &D_57cd100, 0);

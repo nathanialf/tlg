@@ -18,7 +18,7 @@ void Object016be130::stop(int immediately)
             Child00e87a90 *child = child320.get();
             FUN_00d24260(child);
             child->flags38 |= 1;
-            Object016b85e0 *holder = static_cast<Object016b85e0 *>(child->unknown28);
+            Object016b85e0 *holder = child->node;
             if (holder) {
                 WorldWriteLock05938c40 lock;
                 holder->removeChild(child);

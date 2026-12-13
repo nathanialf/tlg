@@ -71,16 +71,17 @@ void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
         hasTwelfth = false;
     }
     if (source->unknown48)
-        source->unknown48->flags = (source->unknown48->flags & ~0x40000000u) | unsigned(!hasTwelfth)
-                                                                                   << 30;
+        source->unknown48->buffer.header.flags =
+            (source->unknown48->buffer.header.flags & ~0x40000000u) | unsigned(!hasTwelfth) << 30;
     if (source->unknown50)
-        source->unknown50->flags = (source->unknown50->flags & ~0x40000000u) | unsigned(!hasTwelfth)
-                                                                                   << 30;
+        source->unknown50->buffer.header.flags =
+            (source->unknown50->buffer.header.flags & ~0x40000000u) | unsigned(!hasTwelfth) << 30;
     if (source->unknown58)
-        source->unknown58->flags |= 0x40000000;
+        source->unknown58->buffer.header.flags |= 0x40000000;
     for (unsigned i = 0; i < source->unknown60.size(); ++i) {
         Object016baa48 *element = source->element(i);
         if (element != D_5938c40->unknown38->unknown20 && element)
-            element->flags = (element->flags & ~0x40000000u) | unsigned(i != 11) << 30;
+            element->buffer.header.flags =
+                (element->buffer.header.flags & ~0x40000000u) | unsigned(i != 11) << 30;
     }
 }

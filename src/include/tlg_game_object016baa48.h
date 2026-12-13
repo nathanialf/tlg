@@ -7,6 +7,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_buffer00d650e0.h"
+#include "tlg_game_filedata00d44b30.h"
 #include "tlg_game_object00d30550.h"
 #include "tlg_game_object016b7108.h"
 
@@ -24,6 +25,16 @@
 class Object016baa48 : public Object016ba268 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00d64f10: the base's list insertion, the
+     * vptr, the type, stride and number zero, then the data (its header
+     * 'CDAT' at +0x64, its block zeroed: 0xd65094 to 0xd650a2), its
+     * pointer at +0x78 with the byte at +0x80 and the format in one xmm
+     * store (0xd650a9) */
+    Object016baa48(const Name &name)
+        : Object016ba268(name), type(0), stride(0), num(0), unknown80(0), dataFormat(0)
+    {
+    }
+
     virtual ~Object016baa48();
 
     /* the data: the memory of the object's buffer (Object016b7108) for a
@@ -49,16 +60,17 @@ class Object016baa48 : public Object016ba268 /* derived name */
         return result;
     }
 
-    int type;              /* +0x40 */
-    unsigned stride;       /* +0x44 */
-    unsigned num;          /* +0x48 */
-    u32 unknown4c;         /* +0x4c */
-    Buffer00d650e0 buffer; /* +0x50 */
-    unsigned flags;        /* +0x68: bit 30 set by FUN_00b8a230 */
-    u8 unknown6c[0xc];
-    void *unknown78; /* +0x78: tested with the data by FUN_00d24510 */
-    u8 unknown80;    /* +0x80: bit 0 set by FUN_00d85980 */
-    u8 unknown81[0x3];
+    int type;        /* +0x40 */
+    unsigned stride; /* +0x44 */
+    unsigned num;    /* +0x48 */
+    u32 unknown4c;   /* +0x4c */
+    /* +0x50: the registered data: the header's flags (+0x68) get bit 30
+     * from FUN_00b8a230; the pointer at +0x78 is tested with the data by
+     * FUN_00d24510 */
+    FileData00d44b30 buffer;
+    /* +0x80: bit 0 set by FUN_00d85980 (a byte `or`, the store narrowed);
+     * the creator clears the whole word (the xmm store at 0xd650a9) */
+    u32 unknown80;
     int dataFormat; /* +0x84 */
 };
 
@@ -73,5 +85,7 @@ void FUN_00d662a0(Object016baa48 *self, int kind, unsigned count, unsigned strid
                   int unknown5, int unknown6, int unknown7); /* derived name */
 /* derived name: room for `n` more elements (leaf_00d66530.cpp) */
 char *FUN_00d66530(Object016baa48 *self, unsigned n); /* derived name */
+
+extern Type00503fb0 *D_5949608;
 
 #endif

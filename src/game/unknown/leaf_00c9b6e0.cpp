@@ -74,17 +74,20 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
  * entry moved into its place and given its number; the members'
  * destructors and the base's follow. FUN_00c9bef0, slot 1, is the deleting
  * one. */
-// NONMATCHING: the lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax;
-// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 2239 bytes against 2063 (the
-// array's block at +0x178 a call of FUN_00ebf3f0 there); not compared in a module
+/* The number is read once: the base keeps it in eax across the store of the
+ * last entry into its slot (0xc9b7f3 to 0xc9b805). The array at +0x190 is
+ * torn down by the shared destructor (0x134f620) and the block at +0x178
+ * released in line where the link sees their units (leaf_0134f620.cpp,
+ * leaf_00ebf3f0.cpp). */
 Object016b8b70::~Object016b8b70()
 {
     D_593b138.lock();
-    if (number != 0xffffffff) {
+    const u32 index = number;
+    if (index != 0xffffffff) {
         const u32 last = D_593b13c - 1;
-        if (number < last) {
-            D_593b140[number] = D_593b140[last];
-            D_593b140[last]->number = number;
+        if (index < last) {
+            D_593b140[index] = D_593b140[last];
+            D_593b140[last]->number = index;
         }
         D_593b13c = last;
         D_593b140[last] = nullptr;

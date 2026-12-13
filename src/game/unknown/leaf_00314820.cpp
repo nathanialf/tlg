@@ -36,6 +36,6 @@ int FUN_00314820(lua_State *state) /* derived name */
     Name last;
     ArgumentReader00c8c290 fourth(state, 3);
     FUN_00c91140(&fourth, &last);
-    FUN_00314a60(frames / 30.0f, static_cast<Object016b85e0 *>(condor->unknown28), first, last);
+    FUN_00314a60(frames / 30.0f, condor->node, first, last);
     return 1;
 }

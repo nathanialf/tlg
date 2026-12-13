@@ -8,8 +8,8 @@ extern Type00503fb0 *D_5948180;       /* derived name: the type of the component
 /* derived names: what the walk below is given (FUN_00d826c0 builds it on
  * its frame, 0xd82ec2: sixteen bytes of zero, then a counted copy of a
  * name): the component found, and the name looked for at +0x10 */
-struct Search00d85d50 {       /* derived name */
-    Component00503fb0 *found; /* +0x0 */
+struct Search00d85d50 {    /* derived name */
+    Object01343880 *found; /* +0x0 */
     u8 unknown8[8];
     Name name; /* +0x10 */
 };

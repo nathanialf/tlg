@@ -32,7 +32,7 @@ static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
 void Object016a9990::FUN_0042d660()
 {
     if (suspend) {
-        if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28)) {
+        if (Object016b85e0 *node = this->node) {
             CharacterControllerExt *controller =
                 static_cast<CharacterControllerExt *>(node->findComponent(D_58143e0));
             for (unsigned i = 0; i < suspendControlCommands.size(); ++i) {
@@ -43,7 +43,7 @@ void Object016a9990::FUN_0042d660()
         }
     }
     acceptCtrlCmds.removeAll();
-    if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28)) {
+    if (Object016b85e0 *node = this->node) {
         CharacterControllerExt *controller =
             static_cast<CharacterControllerExt *>(node->findComponent(D_58143e0));
         for (unsigned i = 0; i < reqCtrlCmds.size(); ++i) {
@@ -69,7 +69,7 @@ void Object016a9990::FUN_0042d660()
  * over the two lanes, the w carried through. */
 void Object016a9990::FUN_0042da30()
 {
-    if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28)) {
+    if (Object016b85e0 *node = this->node) {
         lastPos = pos;
         lastDirXZ = dirXZ;
         pos = node->unknown120;

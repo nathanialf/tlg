@@ -9,7 +9,7 @@
  * +0xd8 */
 struct Source003336f0 { /* derived name */
     u8 unknown0[0x28];
-    Component00503fb0 *component; /* +0x28 */
+    Object01343880 *component; /* +0x28 */
     u8 unknown30[0xa8];
     Name nodeName; /* +0xd8 */
 };
@@ -43,7 +43,7 @@ int FUN_003336f0(const Holder003336f0 *holder, Target003336f0 **out) /* derived 
 {
     static Name D_57ce058(D_1565ef5, false);
     const Source003336f0 *source = holder->source;
-    Component00503fb0 *component = source->component;
+    Object01343880 *component = source->component;
     if (!component)
         return 0;
     Object016b85e0 *node = findNamed<Object016b85e0>(source->nodeName, D_5939080);
@@ -52,7 +52,7 @@ int FUN_003336f0(const Holder003336f0 *holder, Target003336f0 **out) /* derived 
     if (!node)
         return 0;
     unsigned next = 0;
-    while (Component00503fb0 *component = node->findComponent(D_581b510, next)) {
+    while (Object01343880 *component = node->findComponent(D_581b510, next)) {
         GameObjectExt *found = static_cast<GameObjectExt *>(component);
         if (found->name == D_57ce058) {
             Target003336f0 *target = findNamed<Target003336f0>(found->name58, D_57ce900);

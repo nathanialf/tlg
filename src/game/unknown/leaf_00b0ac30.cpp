@@ -6,7 +6,7 @@ extern const Type00503fb0
     *D_5814678; /* derived name: the mover's type (tlg_game_mover0059d4e0.h) */
 
 /* derived names: the mover's mark at +0xf0, as this function reads it */
-struct Mover00b0ac30 : Component00503fb0 { /* derived name */
+struct Mover00b0ac30 : Object01343880 { /* derived name */
     u8 unknown34[0xbc];
     Mark00b0a9f0 unknownf0; /* +0xf0 */
 };

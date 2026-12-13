@@ -39,7 +39,7 @@ struct Record00468240 { /* derived name */
 
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * this function reads it: the record at +0x390 */
-struct Component00468240 : Component00503fb0 { /* derived name */
+struct Component00468240 : Object01343880 { /* derived name */
     u8 unknown34[0x35c];
     Record00468240 *unknown390; /* +0x390 */
 };
@@ -66,7 +66,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_0048e180(Component00503fb0 *component, int unknown);               /* derived name */
+void FUN_0048e180(Object01343880 *component, int unknown);                  /* derived name */
 
 int FUN_00468240(lua_State *state) /* derived name */
 {

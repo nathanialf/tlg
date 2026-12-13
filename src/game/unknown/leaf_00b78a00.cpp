@@ -11,7 +11,7 @@
  * "locRM_", the component's int at +0x58 is set to 0. */
 void Object016b6c98::slot10()
 {
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (node) {
         unknown40 = node->unknown120;
         unknown50 = node->unknown140;

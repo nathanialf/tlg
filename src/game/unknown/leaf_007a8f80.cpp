@@ -15,6 +15,6 @@ Object016add18::~Object016add18()
     FUN_00c5a160(heldf8.get());
     unknownb0.get()->clearUnknown68();
     unknownb0.get()->clearUnknown70();
-    if (unknownb0.get()->unknown28)
+    if (unknownb0.get()->node)
         FUN_00c5a160(unknownb0.get());
 }

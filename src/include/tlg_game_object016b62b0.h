@@ -14,7 +14,7 @@
 extern Type00503fb0 *D_5833be8; /* derived name */
 
 /* given the world and each such component by the destructor; not traced */
-void FUN_01370460(World05938c40 *world, Component00503fb0 *component); /* derived name */
+void FUN_01370460(World05938c40 *world, Object01343880 *component); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b62b0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00b49f80 and

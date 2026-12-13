@@ -100,7 +100,7 @@ struct Body0059d4e0 {
 
 /* derived names: the node's component of the type at 0x5814678, as
  * FUN_0059d4e0 and FUN_005a4e70 read it */
-struct Mover0059d4e0 : Component00503fb0 {
+struct Mover0059d4e0 : Object01343880 {
     u8 unknown34[0xf0];
     float tilt; /* +0x124 */
     u8 unknown128[0x8];
@@ -112,7 +112,7 @@ struct Mover0059d4e0 : Component00503fb0 {
 /* derived names: the node's component of the type at 0x5814e08, as
  * FUN_005a4b00 and FUN_005a5b90 read it: a flag at +0x14d8 and a normal at
  * +0x1640 */
-struct Slider0059d4e0 : Component00503fb0 {
+struct Slider0059d4e0 : Object01343880 {
     u8 unknown34[0x4fc];
     Float4A up; /* +0x530: the direction FUN_005a6110 turns the body to */
     u8 unknown540[0xf98];

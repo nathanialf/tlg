@@ -90,18 +90,18 @@ static Player0050a300 *player0050a300() /* derived name */
 // return (two stores of 0 in the base, one here: the nested else arms fold to the same IR).
 void Object016aad98::slot10(float)
 {
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (!node)
         return;
     lastPlayingAnimState = playingAnimState;
     playingAnimState = Name();
-    if (Component00503fb0 *found = node->findComponent(D_57db090)) {
+    if (Object01343880 *found = node->findComponent(D_57db090)) {
         Component0050a300 *motion =
             static_cast<Component0050a300 *>(static_cast<Object016b9108 *>(found));
         if (motion->parts.size())
             playingAnimState = motion->parts.at(motion->parts.size() - 1)->name;
     }
-    if (Component00503fb0 *found = node->findComponent(D_57fb690)) {
+    if (Object01343880 *found = node->findComponent(D_57fb690)) {
         Object016ab6b0 *light = static_cast<Object016ab6b0 *>(static_cast<Object016b9108 *>(found));
         if (playingAnimState == D_57da5ac || playingAnimState == D_57da5b0) {
             Player0050a300 *player = player0050a300();

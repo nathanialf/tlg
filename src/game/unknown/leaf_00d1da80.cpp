@@ -1,20 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016ba058.h"
 
-/* derived names: an object counted by the references an array holds
- * (leaf_00d1dec0.cpp's, here with the node's slots: its last reference
- * destroys it through slot 2, `call [rax+0x10]` at 0xd1dbe5) */
-class Counted00d1dec0 : public Object016b9108 /* derived name */
-{
-};
+void FUN_00d1dec0(Array05943280<Ref00503fb0<Object016ba058>> *array,
+                  const Ref00503fb0<Object016ba058> &value); /* derived name */
 
-void FUN_00d1dec0(Array05943280<Ref00503fb0<Counted00d1dec0>> *array,
-                  const Ref00503fb0<Counted00d1dec0> &value); /* derived name */
-
+/* derived names: the holder at +0xc0 of the game object
+ * (tlg_game_object01388080.h): the RagdollExt objects, each by a counted
+ * reference (its last reference destroys it through slot 2, `call
+ * [rax+0x10]` at 0xd1dbe5) */
 struct Object00d1da80 { /* derived name */
     u8 unknown0[0x8];
-    Array01343a80<Ref00503fb0<Counted00d1dec0>> array8; /* +0x8 */
+    Array01343a80<Ref00503fb0<Object016ba058>> array8; /* +0x8 */
 };
 
 /* derived name: appends a reference to the object to the holder's array
@@ -26,9 +24,9 @@ struct Object00d1da80 { /* derived name */
 // raise's address (`cmp [rbx], 0xdeadc0de`): two GEPs of the count survive the link (the reference's
 // reload folded by the link's one GVN, the phi left for InstCombine), so the near `je` and the loop's
 // padding follow. The append in this unit is inlined at stage 1 (225), so it is not one unit.
-void FUN_00d1da80(Object00d1da80 *holder, Counted00d1dec0 *object)
+void FUN_00d1da80(Object00d1da80 *holder, Object016ba058 *object)
 {
     holder->array8.lock.lock();
-    FUN_00d1dec0(&holder->array8, Ref00503fb0<Counted00d1dec0>(object));
+    FUN_00d1dec0(&holder->array8, Ref00503fb0<Object016ba058>(object));
     holder->array8.lock.unlock();
 }

@@ -16,7 +16,7 @@ extern Type00503fb0 *D_598a008; /* derived name: the component's type */
  * joint the string at 0x15ca367 names in the holder's skeleton (the name
  * made, copied into the table, for the lookup), null when the skeleton has
  * no model, there is no such joint or it has no such component */
-Component00503fb0 *FUN_0043c190(Holder0043c190 *holder) /* derived name */
+Object01343880 *FUN_0043c190(Holder0043c190 *holder) /* derived name */
 {
     Skeleton0148a5e0 skeleton = holder->skeleton;
     if (!skeleton.model)

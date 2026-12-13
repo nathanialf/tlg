@@ -51,7 +51,7 @@ class Object016b6dc8 : public Object01343880 /* derived name */
      * carries the base's name); defined in leaf_00b7fec0.cpp */
     virtual void FUN_001af750();
     /* slot 5, FUN_00b7f820: not traced */
-    virtual int FUN_000058a0();
+    virtual int FUN_000058a0(Object016b85e0 *node);
     /* slot 8, FUN_00b7fee0: not traced */
     virtual void slot8();
     /* slot 9, the record FUN_0139d9e0 returns; overridden by the three

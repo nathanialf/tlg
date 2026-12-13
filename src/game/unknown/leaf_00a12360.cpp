@@ -11,7 +11,7 @@
  * (never null here: no test, unlike leaf_00ad11a0.cpp's) names the object at +0x10; when this thread may use it and it is a node
  * of the type D_5939080 points to, its first component of the type
  * D_57db090 points to has the int at +0x4e14 set to 1 or 0. */
-struct Component057db090 : Component00503fb0 /* derived name */
+struct Component057db090 : Object01343880 /* derived name */
 {
     u8 unknown34[0x4de0];
     int updateBones; /* derived name: +0x4e14 */
@@ -21,7 +21,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57db090; /* derived name: the component's type */
 
 /* the component on the node the event names, or null */
-static inline Component00503fb0 *bonesComponent(Event00a104a0 *event) /* derived name */
+static inline Object01343880 *bonesComponent(Event00a104a0 *event) /* derived name */
 {
     Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
     if (!node)
@@ -31,12 +31,12 @@ static inline Component00503fb0 *bonesComponent(Event00a104a0 *event) /* derived
 
 void FUN_00a12360(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_On.enter" */
 {
-    if (Component00503fb0 *component = bonesComponent(event))
+    if (Object01343880 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 1;
 }
 
 void FUN_00a12460(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_Off.enter" */
 {
-    if (Component00503fb0 *component = bonesComponent(event))
+    if (Object01343880 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 0;
 }

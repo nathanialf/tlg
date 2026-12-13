@@ -33,7 +33,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon);    /* derived name */
+bool FUN_0045c530(Object01343880 *component, Object016b9108 *weapon);       /* derived name */
 
 /* derived name: the object an argument of the frame holds, read through
  * FUN_00c8c290 */
@@ -51,7 +51,7 @@ int FUN_00468ed0(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5939080)) {
         Object016b9108 *weapon = objectArgument(state, 1);
         if (weapon && weapon->isKindOf(D_5939080)) {
-            if (Component00503fb0 *component =
+            if (Object01343880 *component =
                     static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68))
                 FUN_0045c530(component, weapon);
         }

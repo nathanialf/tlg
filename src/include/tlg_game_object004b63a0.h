@@ -48,7 +48,7 @@ class Object004b63a0 /* derived name */
     u8 unknown70[0x8];
     /* +0x78: the target's record of the key at 0x57d826c, kept while it is
      * live and the target's (FUN_004b67d0) */
-    Ref00503fb0<Component00503fb0> record78;
+    Ref00503fb0<Object01343880> record78;
 };
 
 /* derived name: the check (leaf_004b63e0.cpp) */

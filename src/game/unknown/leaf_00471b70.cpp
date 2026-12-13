@@ -15,13 +15,11 @@ void FUN_002ca480(Sensors002dab30 *sensors, Object016a9ba8 *object, Record057cb8
  * only when +0x308 is set and the record holds a value at +0x238. */
 void Object016a9ba8::slot29(float step)
 {
-    Record057cb848 *record = static_cast<Record057cb848 *>(
-        FUN_00c57870(static_cast<Object016b85e0 *>(unknown28), D_57cb848, 0));
+    Record057cb848 *record = static_cast<Record057cb848 *>(FUN_00c57870(node, D_57cb848, 0));
     if (record && objectArray.get() && record->sensors)
         FUN_002c6900(record->sensors, this, record, objectArray.get());
     slot21(step);
-    record = static_cast<Record057cb848 *>(
-        FUN_00c57870(static_cast<Object016b85e0 *>(unknown28), D_57cb848, 0));
+    record = static_cast<Record057cb848 *>(FUN_00c57870(node, D_57cb848, 0));
     if (record && objectArray.get() && record->sensors)
         FUN_002ca480(record->sensors, this, record, objectArray.get());
 }

@@ -1,19 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object0082f900.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
  * destructor is inlined (its vptr store, then the two names). FUN_0082fa20, slot 1, is
  * the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object0082f900::~Object0082f900() {}
-
-/* derived names: what the pointer at +0x28 (Object01343880's) holds for
- * slot 9: an object with flags at +0x24 (bit 7 set by mode 1) that
- * FUN_00c587f0 is handed; not traced */
-struct Owner0082fb30 : Object016b9108 /* derived name */
-{
-    int flags24; /* +0x24 */
-};
 
 /* derived names: the object the reference at +0x40 holds, of the type the
  * pointer at 0x5939080 holds: its member at +0x190 is handed to
@@ -36,7 +29,7 @@ inline Target0082fb30 *Target0082fb30::cast(Object016b9108 *object)
 }
 
 void FUN_00c5a160(Object016b9108 *object);                      /* derived name */
-void FUN_00c587f0(Owner0082fb30 *owner, u8 *member, int flags); /* derived name */
+void FUN_00c587f0(Object016b85e0 *node, u8 *member, int flags); /* derived name */
 
 /* derived name: slot 9: the time run down by the step; in mode 0 and 1,
  * once it is out, the object handed to FUN_00c5a160 (mode 1 sets bit 7 of
@@ -63,15 +56,15 @@ void Object0082f900::slot9(float step)
         break;
     case 1:
         if (time <= 0.0f) {
-            static_cast<Owner0082fb30 *>(unknown28)->flags24 |= 0x80;
+            node->unknown24 |= 0x80;
             FUN_00c5a160(this);
         }
         break;
     case 2:
         if (Object016b9108 *held = held40.get()) {
             Target0082fb30 *target = Target0082fb30::cast(held);
-            if (target && unknown28)
-                FUN_00c587f0(static_cast<Owner0082fb30 *>(unknown28), target->member190, 1);
+            if (target && node)
+                FUN_00c587f0(node, target->member190, 1);
         }
         break;
     }

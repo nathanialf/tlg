@@ -72,8 +72,8 @@ int FUN_00d6ef10(Object016b9108 *node, FileBuffer00d45610 *file) /* derived name
             printf(D_15b81ef, file->path, format.asInt);
     }
     if (strstr(node->name.string(), D_15b8223))
-        self->flags |= 8;
-    self->flags |= 2;
+        self->flag3 = 1;
+    self->flag1 = 1;
     Object016b7840 *made = new Object016b7840;
     if (FUN_00bd8dd0(made, self))
         self->setObject(made);

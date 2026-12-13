@@ -24,7 +24,7 @@ void FUN_00d85ad0(Object016b85e0 *node, Array05943280<Object016b9108 *> *objects
 void Object016bad40::FUN_001af750()
 {
     Array01343a80<Object016b9108 *> objects;
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (node && node->parent)
         FUN_00d85ad0(node->parent, &objects, true);
     if (objects.size() != 0) {

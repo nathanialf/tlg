@@ -214,7 +214,7 @@ Object016aa3c8::Object016aa3c8(const Name &name)
 void Object016aa3c8::FUN_001af750()
 {
     Object016aaa40::FUN_001af750();
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (node && node->isKindOf(D_59453d8)) {
         Skeleton0148a5e0 skeleton = {FUN_00ca2f80(node)};
         if (skeleton.model) {

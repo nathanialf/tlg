@@ -18,6 +18,11 @@
 class Object016ccdf0 : public Object01343880 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00961bf0: the base's fields, then the
+     * member at +0x38; this class's vptr store is overwritten by the
+     * derived class's (0x961d36) */
+    Object016ccdf0(const Name &name) : Object01343880(name) {}
+
     virtual ~Object016ccdf0();
 
   private:

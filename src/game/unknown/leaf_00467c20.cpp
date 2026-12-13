@@ -83,7 +83,7 @@ int FUN_00467c20(lua_State *state) /* derived name */
                 if (soldier->unknown390->kind != 10) {
                     if (Object016b9108 *named = usableNamed(soldier->holderName))
                         if (Object016b9108 *holder = kindOf(named, D_581b510))
-                            parent = static_cast<Component00503fb0 *>(holder)->node;
+                            parent = static_cast<Object01343880 *>(holder)->node;
                     copy->unknown24 |= 0x800;
                 }
                 if (!parent)

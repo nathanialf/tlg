@@ -10,7 +10,7 @@
  * function is called with the count dropped. */
 extern Type00503fb0 *D_581b510; /* derived name */
 
-typedef void (*Visit00503710)(Component00503fb0 *component, int unknown); /* derived name */
+typedef void (*Visit00503710)(Object01343880 *component, int unknown); /* derived name */
 
 // The first drop folds its address (nextComponent's unlockRead) and the children's index is sign-extended
 // at each use (childAt under an unsigned counter), as the base. The visit pointer's copy to r13 comes before
@@ -19,7 +19,7 @@ typedef void (*Visit00503710)(Component00503fb0 *component, int unknown); /* der
 void FUN_00503710(Object016b85e0 *node, Visit00503710 visit) /* derived name */
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_581b510, next); component;
+    for (Object01343880 *component = node->nextComponent(D_581b510, next); component;
          component = node->nextComponent(D_581b510, next))
         visit(component, 0);
     for (unsigned i = 0; i < node->children.size(); ++i)

@@ -129,7 +129,7 @@ struct TargetInfo0043c0c0 { /* derived name */
     Target0043c0c0 *target50; /* +0x50 */
 };
 
-struct Component0043c0c0 : Component00503fb0 { /* derived name */
+struct Component0043c0c0 : Object01343880 { /* derived name */
     u8 unknown34[0x1c];
     /* +0x50: "pos", a field of the soldier's parent type (SimpleAi2Ext:
      * FUN_002370b0, FUN_00cbb0e0 at 0x238cce); FUN_00ac1020 measures the

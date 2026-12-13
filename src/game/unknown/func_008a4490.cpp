@@ -18,7 +18,7 @@
 inline void setText(Object016cc378 *entry, Name text)
 {
     if (Object016b85e0 *panel = entry->panel.get()) {
-        if (Component00503fb0 *label = panel->component(D_57db090))
+        if (Object01343880 *label = panel->component(D_57db090))
             static_cast<CharacterAnimationExt *>(label)->userdata = text;
     }
 }

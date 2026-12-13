@@ -23,7 +23,7 @@ struct Part0046ab20 { /* derived name */
     Array05943280<Name> names88; /* +0x88 */
 };
 
-struct Component0046ab20 : Component00503fb0 { /* derived name */
+struct Component0046ab20 : Object01343880 { /* derived name */
     u8 unknown34[0x30c];
     Part0046ab20 *part340; /* +0x340 */
 };

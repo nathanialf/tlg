@@ -48,7 +48,7 @@ class Object016a7be0;
 int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> *levels, float *minimum,
                  float *maximum, int mode, float from, float to, float step); /* derived name */
 
-class Object016a7be0 : public Component00503fb0 /* derived name */
+class Object016a7be0 : public Object01343880 /* derived name */
 {
   public:
     Object016a7be0(const Name &name); /* FUN_0029b9c0 */

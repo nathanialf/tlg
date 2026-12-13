@@ -37,14 +37,12 @@ void Object016b6ac8::FUN_00b5bc90()
 {
     const Name name("_snd_buss");
     unsigned next = 0;
-    for (Component00503fb0 *component =
-             static_cast<Object016b85e0 *>(unknown28)->nextComponent(D_581b510, next);
-         component;
-         component = static_cast<Object016b85e0 *>(unknown28)->nextComponent(D_581b510, next)) {
+    for (Object01343880 *component = node->nextComponent(D_581b510, next); component;
+         component = node->nextComponent(D_581b510, next)) {
         GameObjectExt *record = static_cast<GameObjectExt *>(component);
         const Name type = record->name;
         if (name == type) {
-            removeLocked(static_cast<Object016b85e0 *>(unknown28), record);
+            removeLocked(node, record);
             next = 0;
         }
     }
@@ -53,7 +51,7 @@ void Object016b6ac8::FUN_00b5bc90()
     GameObjectExt *record = static_cast<GameObjectExt *>(registry->object(D_58343d8, Name()));
     if (record) {
         record->name = name;
-        addLocked(static_cast<Object016b85e0 *>(unknown28), record);
+        addLocked(node, record);
         record->flags16 |= 1;
     }
 }

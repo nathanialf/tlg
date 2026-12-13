@@ -4,9 +4,9 @@
 /* derived names: the component the reference at +0x238 holds, seen from
  * here: flags at +0x38 after the component's own fields; its class is not
  * traced */
-struct Held00cbd9b0 : Component00503fb0 { /* derived name */
-    int unknown34;                        /* +0x34 */
-    unsigned flags38;                     /* +0x38: bit 0 set by FUN_00cbd9b0 */
+struct Held00cbd9b0 : Object01343880 { /* derived name */
+    int unknown34;                     /* +0x34 */
+    unsigned flags38;                  /* +0x38: bit 0 set by FUN_00cbd9b0 */
 };
 
 /* derived name: tlg_game_object00cbdb30.h says what it does */

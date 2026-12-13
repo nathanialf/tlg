@@ -11,7 +11,7 @@
  * interned once as a copy: the last argument of FUN_013baad0 0) gives its
  * pointer at +0x238 to +0x88. The scan does not stop at a match: the last
  * such component's is kept. The classes are not traced. */
-struct Trunk01449ea0 : Component00503fb0 { /* derived name */
+struct Trunk01449ea0 : Object01343880 { /* derived name */
     /* +0x34: "assetName" (its type, the one D_57caf68 points to, registers
      * as "Ai2SurfaceAbstractExt" with that field record at +0x34: FUN_00297c40,
      * FUN_00cbb0e0 at 0x29b809), the index of a name */
@@ -47,7 +47,7 @@ void FUN_01449ea0(Owner01449ea0 *self) /* derived name */
     static Name D_5ad5508(D_15c83d7, false);
     Object016b85e0 *node = self->holder8->place218->node28;
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_57caf68, next); component;
+    for (Object01343880 *component = node->nextComponent(D_57caf68, next); component;
          component = node->nextComponent(D_57caf68, next)) {
         Trunk01449ea0 *trunk = static_cast<Trunk01449ea0 *>(component);
         if (D_5ad5508.index == trunk->assetName)

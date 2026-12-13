@@ -640,15 +640,6 @@ class Object016d2418 : public Object016b9108 /* derived name */
     Float4 SphereOccluderTranslation; /* +0x40: registered */
 };
 
-/* derived names: the class whose vtable is at 0x16d26a0
- * (config/vtables.derived.base.txt, stored by FUN_00d77fc0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d26a0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d26a0() {}
-};
-
 /* derived names: the class whose vtable is at 0x16d26d8
  * (config/vtables.derived.base.txt, stored by FUN_00d79f30): its slots 2 to
  * 4 are the base's. Its own fields are not traced. */
@@ -656,15 +647,6 @@ class Object016d26d8 : public Object016b9108 /* derived name */
 {
   public:
     virtual ~Object016d26d8() {}
-};
-
-/* derived names: the class whose vtable is at 0x16d27b8
- * (config/vtables.derived.base.txt, stored by FUN_00d881a0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d27b8 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d27b8() {}
 };
 
 /* derived names: the class whose vtable is at 0x16d2de0

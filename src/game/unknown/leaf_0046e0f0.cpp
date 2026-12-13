@@ -13,7 +13,7 @@
  * its +0x350 fills a list of 24-byte entries (FUN_004b5960) and the list is
  * pushed as an array of tables, each with its entry's two names, two floats
  * and three flags under seven keys; returns 1, else 0. */
-struct Component0046e0f0 : Component00503fb0 { /* derived name */
+struct Component0046e0f0 : Object01343880 { /* derived name */
     u8 unknown34[0x318];
     Holder004b5760 *holder350; /* +0x350 */
 };

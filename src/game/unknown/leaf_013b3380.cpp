@@ -17,7 +17,7 @@ class Object016b9a30 : public Object016cb7d0 /* derived name */
   public:
     virtual ~Object016b9a30();
     /* slot 5: 0xcf54b0; not traced */
-    virtual int FUN_000058a0();
+    virtual int FUN_000058a0(Object016b85e0 *node);
     /* slot 7: 0xcf5530 (it calls Object00ced570's slot 7 first) */
     virtual void FUN_001af750();
     /* slot 8 */
@@ -87,9 +87,9 @@ Object016b9a30::~Object016b9a30() {}
  * set to 1 where it is 0. */
 void Object016b9a30::slot8()
 {
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     const Type00503fb0 *type = D_5948180;
-    Component00503fb0 *found = 0;
+    Object01343880 *found = 0;
     for (unsigned i = 0; i < node->components.size(); ++i) {
         if (::isKindOf(node->componentAt(i)->type, type)) {
             found = node->componentAt(i);
@@ -127,7 +127,7 @@ void Object016b9a30::FUN_001af750()
         }
         setUnknown5c(entries[source->index].value);
     }
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     position110 = node->position;
     rotation120 = node->rotation;
     Setting00cf5b00 setting;

@@ -11,7 +11,7 @@
 void Object016b62b0::slot9()
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = nextComponent(D_5833be8, next); component;
+    for (Object01343880 *component = nextComponent(D_5833be8, next); component;
          component = nextComponent(D_5833be8, next))
         FUN_01370460(D_5938c40->world, component);
     slot47(0);

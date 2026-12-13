@@ -35,7 +35,7 @@ struct Game00a927d0 { /* derived name: the object the pointer at 0x57c9390 holds
 extern Game00a927d0 *D_57c9390;
 
 /* the component's vector at +0x130 */
-class Component00a927d0 : public Component00503fb0 /* derived name */
+class Component00a927d0 : public Object01343880 /* derived name */
 {
   public:
     u8 unknown34[0xf8];
@@ -68,7 +68,7 @@ const Vector4 *FUN_00a927d0(unsigned index, const Name &key) /* derived name */
     Object016b85e0 *node = findNode(*name, root);
     if (!node)
         return &D_5829700;
-    Component00503fb0 *component = node->component(D_5946a58);
+    Object01343880 *component = node->component(D_5946a58);
     return component ? &static_cast<Component00a927d0 *>(component)->vector130 : &D_5829700;
 }
 

@@ -386,7 +386,7 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
 // the held arm and the flags are bl and al), and the kind is in ebx where this build has r13d.
 // A local for the compare before the held test changes nothing (InstCombine sinks it). An inline
 // helper for the kind's part with `record && taken` gives one flag (round 1137E).
-bool FUN_0045c530(Component00503fb0 *component, Object016b9108 *weapon) /* derived name */
+bool FUN_0045c530(Object01343880 *component, Object016b9108 *weapon) /* derived name */
 {
     Object00431030 *self = static_cast<Object00431030 *>(component);
     if (self->weapon)

@@ -11,7 +11,7 @@
  * (FUN_009f9c50 with mode 1, as leaf_00a14650.cpp's). Returns 0. */
 struct Projectile00a144c0 { /* derived name */
     u8 unknown0[0xd0];
-    Component00503fb0 *component; /* +0xd0 */
+    Object01343880 *component; /* +0xd0 */
     u8 unknownd8[0x18];
 };
 
@@ -45,11 +45,11 @@ void FUN_009f9c50(Projectiles00a14650 *projectiles, int index, int mode); /* der
  * (0xa14b7f). A component converted from an Object016b9108 slot meets the test on both. */
 int FUN_00a144c0(lua_State *state) /* derived name */
 {
-    Component00503fb0 *object = 0;
+    Object01343880 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, reinterpret_cast<Object016b9108 **>(&object));
     if (object) {
-        Component00503fb0 *component;
+        Object01343880 *component;
         if (object->isKindOf(D_5823930)) {
             component = object;
         } else {

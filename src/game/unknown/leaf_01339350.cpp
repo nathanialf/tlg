@@ -53,7 +53,7 @@ void Object016c6610::slot5()
         sleepMicroseconds(delay * 1000);
     for (unsigned i = 0; i < manager->proxies70.size(); ++i) {
         Proxy01339350 *proxy = manager->proxies70.at(i);
-        Object016b85e0 *node = static_cast<Object016b85e0 *>(proxy->unknown28);
+        Object016b85e0 *node = proxy->node;
         if (node && (node->unknown24 & 1))
             proxy->slot13(time);
     }

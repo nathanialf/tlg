@@ -7,6 +7,6 @@
  * flags at +0x20. */
 void Object016b8e48::FUN_001af750()
 {
-    FUN_00cb27a0(static_cast<Object016b85e0 *>(unknown28), this);
+    FUN_00cb27a0(node, this);
     flags &= ~1;
 }

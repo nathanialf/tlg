@@ -117,7 +117,7 @@ struct Part057d4a68_388 { /* derived name */
     float unknown28; /* +0x28: lowered, to 0 at least */
 };
 
-struct Component057d4a68 : Component00503fb0 /* derived name */
+struct Component057d4a68 : Object01343880 /* derived name */
 {
     u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0: the model whose joints FUN_00ad2770 finds by name */
@@ -216,7 +216,7 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
  * names, or null; a handler that stores tests it before its cast (the
  * found component's register: round 569D). The type is read here, after
  * the node's lookup (a parameter loads it before: round 569D) */
-static inline Component00503fb0 *markerComponent(MarkerEvent00ad3090 *event) /* derived name */
+static inline Object01343880 *markerComponent(MarkerEvent00ad3090 *event) /* derived name */
 {
     Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
     if (!node)
@@ -227,7 +227,7 @@ static inline Component00503fb0 *markerComponent(MarkerEvent00ad3090 *event) /* 
 void FUN_00ad11a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Allow_Push.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->allowPush = 1;
     }
 }
@@ -235,7 +235,7 @@ void FUN_00ad11a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Allow_P
 void FUN_00ad12a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Allow_Push.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->allowPush = 0;
     }
 }
@@ -243,7 +243,7 @@ void FUN_00ad12a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Allow_P
 void FUN_00ad13a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_AllowExploreSlope.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->allowExploreSlope = 1;
     }
 }
@@ -251,7 +251,7 @@ void FUN_00ad13a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_AllowEx
 void FUN_00ad14a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_AllowExploreSlope.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->allowExploreSlope = 0;
     }
 }
@@ -287,7 +287,7 @@ void FUN_00ad1870(
 void FUN_00ad06d0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->namesd8.add(event->unknown14);
     }
 }
@@ -295,7 +295,7 @@ void FUN_00ad06d0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ace1a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureVolume.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes |= 1;
     }
 }
@@ -303,7 +303,7 @@ void FUN_00ace1a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00ace2a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureVolume.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes &= ~1;
     }
 }
@@ -311,7 +311,7 @@ void FUN_00ace2a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00ace3a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureUpVolume.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes |= 2;
     }
 }
@@ -319,7 +319,7 @@ void FUN_00ace3a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00ace4a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureUpVolume.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes &= ~2;
     }
 }
@@ -327,7 +327,7 @@ void FUN_00ace4a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00ace5a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureDownVolume.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes |= 4;
     }
 }
@@ -335,7 +335,7 @@ void FUN_00ace5a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00ace6a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_CaptureDownVolume.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->captureVolumes &= ~4;
     }
 }
@@ -343,7 +343,7 @@ void FUN_00ace6a0(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Capture
 void FUN_00acef90(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.enter" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->pickup = true;
     }
 }
@@ -351,7 +351,7 @@ void FUN_00acef90(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.
 void FUN_00acf090(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.leave" */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->pickup = false;
     }
 }
@@ -511,7 +511,7 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
 void FUN_00ace8e0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->part348->unknown40 = 1;
     }
 }
@@ -519,7 +519,7 @@ void FUN_00ace8e0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ace9e0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->part348->unknown40 = 0;
     }
 }
@@ -527,7 +527,7 @@ void FUN_00ace9e0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00acf290(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event)) {
+        if (Object01343880 *component = markerComponent(event)) {
             Part057d4a68_348 *part = static_cast<Component057d4a68 *>(component)->part348;
             part->unknown68 = 0;
             part->unknown70.set(0, 0, 0, 0);
@@ -538,9 +538,9 @@ void FUN_00acf290(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad1960(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event)) {
+        if (Object01343880 *component = markerComponent(event)) {
             if (Object016b85e0 *node = component->node) {
-                if (Component00503fb0 *other = node->component(D_57d5968))
+                if (Object01343880 *other = node->component(D_57d5968))
                     reinterpret_cast<Value00ad1960 *>(other)->unknown44 = 0;
             }
         }
@@ -555,7 +555,7 @@ void FUN_00ad1960(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00acfd10(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             Object016b85e0 *node = component->partd68->unknown238->node;
             if (Value00acfd10 *other =
@@ -570,7 +570,7 @@ void FUN_00acfd10(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00acfea0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             Object016b85e0 *node = component->partd68->unknown238->node;
             if (Value00acfd10 *other =
@@ -583,7 +583,7 @@ void FUN_00acfea0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ace7a0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if (unsigned(component->unknown480 - 1) <= 4) {
                 if (Object016b85e0 *node = component->node)
@@ -596,7 +596,7 @@ void FUN_00ace7a0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad1050(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->resetA48();
     }
 }
@@ -604,7 +604,7 @@ void FUN_00ad1050(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad0020(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->unknown4d4 =
                 D_57c9390->unknown38->unknown900->unknown44 + 4.0f;
     }
@@ -613,7 +613,7 @@ void FUN_00ad0020(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad0150(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->unknown4d4 =
                 D_57c9390->unknown38->unknown900->unknown44 + 4.0f;
     }
@@ -631,7 +631,7 @@ void FUN_00ad0150(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00acee30(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             static_cast<Component057d4a68 *>(component)->unknown4a4 =
                 D_57c9390->unknown38->unknown900->unknown44 +
                 (25.0f - 14.99f * (rand() / (float)RAND_MAX));
@@ -668,22 +668,22 @@ struct Value0045f4e0 { /* derived name */
     }
 };
 
-void FUN_0045ce80(Component00503fb0 *component);         /* derived name */
-void FUN_00455050(Object016b85e0 *node, Name *name);     /* derived name */
-Value0045f4e0 *FUN_0045f4e0(Object016b85e0 *node);       /* derived name */
-void FUN_0043bdc0(Component00503fb0 *component, bool t); /* derived name */
-void FUN_0048d080(Object016b85e0 *node);                 /* derived name */
+void FUN_0045ce80(Object01343880 *component);         /* derived name */
+void FUN_00455050(Object016b85e0 *node, Name *name);  /* derived name */
+Value0045f4e0 *FUN_0045f4e0(Object016b85e0 *node);    /* derived name */
+void FUN_0043bdc0(Object01343880 *component, bool t); /* derived name */
+void FUN_0048d080(Object016b85e0 *node);              /* derived name */
 
 void FUN_00acf190(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             FUN_0045ce80(component);
     }
 }
 
 /* markerComponent for a name the handler holds */
-static inline Component00503fb0 *markerComponentOf(const Name &name) /* derived name */
+static inline Object01343880 *markerComponentOf(const Name &name) /* derived name */
 {
     Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080);
     if (!node)
@@ -699,7 +699,7 @@ void FUN_00ad0580(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
         Name &name = event->unknown10;
-        Component00503fb0 *component = markerComponentOf(name);
+        Object01343880 *component = markerComponentOf(name);
         if (component && !static_cast<Component057d4a68 *>(component)->unknown488)
             FUN_00ad4580(&event->unknownc, &name, &event->unknown14);
     }
@@ -709,7 +709,7 @@ void FUN_00ad0580(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad0e10(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             FUN_00455050(component->node, &event->unknown14);
     }
 }
@@ -717,7 +717,7 @@ void FUN_00ad0e10(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad0f30(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event)) {
+        if (Object01343880 *component = markerComponent(event)) {
             if (Value0045f4e0 *value = FUN_0045f4e0(component->node))
                 value->set60(0x400000);
         }
@@ -728,7 +728,7 @@ void FUN_00ad0f30(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad1ad0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event))
+        if (Object01343880 *component = markerComponent(event))
             FUN_0043bdc0(component, *event->unknown14.string() == 't');
     }
 }
@@ -736,14 +736,14 @@ void FUN_00ad1ad0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00ad1ef0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *component = markerComponent(event)) {
+        if (Object01343880 *component = markerComponent(event)) {
             if (D_57c9390->unknown38->unknown900)
                 FUN_0048d080(component->node);
         }
     }
 }
 
-void FUN_0048e040(Component00503fb0 *component, bool on); /* derived name */
+void FUN_0048e040(Object01343880 *component, bool on); /* derived name */
 
 /* the component told whether the event's second name is "true" (when the
  * record at +0x900 is there); for any other name the bits at +0x60 of its
@@ -751,7 +751,7 @@ void FUN_0048e040(Component00503fb0 *component, bool on); /* derived name */
 void FUN_00aceae0(MarkerEvent00ad3090 *event) /* derived name */
 {
     bool on = event->unknown14 == Name("true", false);
-    if (Component00503fb0 *component = markerComponent(event)) {
+    if (Object01343880 *component = markerComponent(event)) {
         if (D_57c9390->unknown38->unknown900)
             FUN_0048e040(component, on);
         if (!on) {
@@ -768,7 +768,7 @@ void FUN_00acec80(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
         Name &name = event->unknown10;
-        if (Component00503fb0 *component = markerComponentOf(name)) {
+        if (Object01343880 *component = markerComponentOf(name)) {
             FUN_00ad4580(&event->unknownc, &name, &event->unknown14);
             Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
             record->named0.release();
@@ -797,7 +797,7 @@ void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
 void FUN_00acfac0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if (component->unknown4c4 > component->unknown520) {
                 if ((unsigned)rand() % 3 == 0)
@@ -863,7 +863,7 @@ static inline void changeOthers(Component057d4a68 *component, float change) /* d
 void FUN_00ad0280(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if (D_582c754 == event->unknown14) {
                 changeOthers(component, -10.0f);
@@ -885,7 +885,7 @@ void FUN_00ad0280(MarkerEvent00ad3090 *event) /* derived name */
  * component's part at +0x390 is set; the event is not tested */
 void FUN_00ad2bc0(MarkerEvent00ad3090 *event) /* derived name */
 {
-    Component00503fb0 *component = markerComponent(event);
+    Object01343880 *component = markerComponent(event);
     if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3e) {
         Object057c9390 *data = D_57c9390;
         ++data->unknown108->PerpetualData.get()->numCaptured;
@@ -1084,7 +1084,7 @@ MarkerHandlerEntry00ad3090 D_582ca90[] = {
  * The event is not tested; the component is looked up twice */
 static inline void countTricoDefeat(MarkerEvent00ad3090 *event) /* derived name */
 {
-    if (Component00503fb0 *component = markerComponent(event)) {
+    if (Object01343880 *component = markerComponent(event)) {
         if (D_57c9390->unknown38->unknown900->unknown44 -
                 static_cast<Component057d4a68 *>(component)->unknowna80 <
             0.25f) {
@@ -1100,7 +1100,7 @@ static inline void countTricoDefeat(MarkerEvent00ad3090 *event) /* derived name 
 
 void FUN_00ad2df0(MarkerEvent00ad3090 *event) /* derived name */
 {
-    Component00503fb0 *component = markerComponent(event);
+    Object01343880 *component = markerComponent(event);
     if (component && !static_cast<Component057d4a68 *>(component)->part390->unknown3f) {
         ++D_57c9390->unknown108->GameProgress.get()->soldierKillByCondor;
         countTricoDefeat(event);
@@ -1135,7 +1135,7 @@ inline bool Slot057d4a68_378::endBy(Component057d4a68 *owner, const Name &marker
 void FUN_00ad07f0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
-        if (Component00503fb0 *found = markerComponent(event)) {
+        if (Object01343880 *found = markerComponent(event)) {
             Part057d4a68_378 *part = static_cast<Component057d4a68 *>(found)->part378;
             for (int i = 0; i < 2; ++i) {
                 Slot057d4a68_378 &slot = part->slots[i];
@@ -1163,7 +1163,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event) {
         Name &name = event->unknown10;
-        if (Component00503fb0 *found = markerComponentOf(name)) {
+        if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             component->captureVolumes &= ~7;
             if (D_57c9390->unknown38->unknown900->namee8 == component->Object016b9108::name)
@@ -1229,7 +1229,7 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (event && !D_57c9390->unknown38->unknown900->unknown41) {
         Name &name = event->unknown10;
-        if (Component00503fb0 *found = markerComponentOf(name)) {
+        if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if ((component->captureVolumes & 4) && component->part340->unknown24 == D_582c7b8) {
                 Joint0148a5e0 *hand = jointNamed(component->skeleton, D_582c7ac);
@@ -1286,7 +1286,7 @@ void FUN_00ad0a80(MarkerEvent00ad3090 *event) /* derived name */
 {
     Name &name = event->unknown10;
     if (event) {
-        if (Component00503fb0 *found = markerComponentOf(name)) {
+        if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if (event->unknown14 == Name("DeadType_Condor_Normal_Attack", false))
                 component->die(1);

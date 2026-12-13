@@ -15,7 +15,7 @@
  * "Pos" +0x50, "Vel" +0x60 and +0x70, "Radius2" +0x74, "Force" +0x78,
  * "Turbulence" +0x7c, "Blood" +0x80, "Dirty" +0x84, "Water" +0x88,
  * "BloodTime" +0x8c and "DirtyTime" +0x90 */
-struct WindSendExt : Component00503fb0 {
+struct WindSendExt : Object01343880 {
     u8 unknown34[0xc];
     /* +0x40: "ShowDebug"; FUN_00456f30 sets its flag 0x800 */
     int showDebug;

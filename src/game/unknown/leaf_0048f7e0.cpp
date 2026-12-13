@@ -15,7 +15,7 @@ class Object0048f7e0 : public Object016b9108 /* derived name */
 };
 
 /* derived names: the component FUN_002a45c0 finds as this function reads
- * it: its objects at +0x68, inside Component00503fb0's untraced bytes */
+ * it: its objects at +0x68, inside Object01343880's untraced bytes */
 struct Objects0048f7e0 { /* derived name */
     u8 unknown0[0x68];
     Array05943280<Object016b9108 *> objects; /* +0x68 */

@@ -28,7 +28,7 @@ void GameCamera::slot6()
 {
     Object016b85e0 *node = cameras28->node98;
     if (node) {
-        Component00503fb0 *component = node->component(D_581b510);
+        Object01343880 *component = node->component(D_581b510);
         D_5938c40->world->lockWrite();
         node->removeChild(component);
         D_5938c40->world->unlockWrite();

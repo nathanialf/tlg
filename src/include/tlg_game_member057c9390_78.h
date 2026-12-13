@@ -14,6 +14,7 @@
 #include "tlg_game_object016b67f0.h"
 #include "tlg_game_object016b6a28.h"
 #include "tlg_game_object016b6ac8.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_game_recursivelock.h"
 
@@ -27,9 +28,11 @@
  * (lock +0x26c, 0xb4b791) and +0x270, which FUN_00a48710 drains (each
  * element of +0x258 appended to +0x240 by FUN_00a51b00, 0xa48d21) and
  * FUN_00a50ca0 (+0x270, 0xa50dc1) and FUN_00b4b730 (+0x258, 0xb4b890)
- * append to */
-struct Member057c9390_78 { /* derived name */
-    u8 unknown0[0xa0];
+ * append to. A counted object: the game's record holds it by a counted
+ * reference (Object016a7650::held78, released by FUN_001bbc30), and a new
+ * SoundTagSet is handed to it when there is one (0xb55481). */
+struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
+    u8 unknown10[0x90];
     RecursiveLock05945a38 lock;                    /* +0xa0 */
     ObjectList00ce2900<Object016b67f0> objectsb8;  /* +0xb8 */
     ObjectList00ce2900<Object016b6ac8> objectsf0;  /* +0xf0 */
@@ -42,5 +45,9 @@ struct Member057c9390_78 { /* derived name */
     Array01343a80<Ref00503fb0<Object016b64f8>> objects258; /* +0x258 */
     Array01343a80<Ref00503fb0<Object016b64f8>> objects270; /* +0x270 */
 };
+
+/* derived name: puts a new SoundTagSet in the list at +0x128 under the lock
+ * (leaf_00a50a90.cpp; its constructor's call, 0xb55489) */
+void FUN_00a51240(Member057c9390_78 *member, Object016b6a28 *object);
 
 #endif

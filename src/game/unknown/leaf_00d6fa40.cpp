@@ -83,7 +83,10 @@ int FUN_00d6fa40(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
     level->width = width;
     level->height = height;
     self->levels = level;
-    self->flags = (self->flags & 0xe1) | (unknown8 & 1) << 4 | (unknown7 & 1) << 3 | 6;
+    self->flag1 = 1;
+    self->flag2 = 1;
+    self->flag3 = unknown7;
+    self->flag4 = unknown8;
     return 1;
 }
 
@@ -144,6 +147,7 @@ int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
         level.data = data + levelSize * i;
         level.depth = i == 0;
     }
-    self->flags |= 6;
+    self->flag1 = 1;
+    self->flag2 = 1;
     return 1;
 }

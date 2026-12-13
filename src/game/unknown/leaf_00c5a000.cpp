@@ -4,6 +4,10 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object016d1448.h"
 
+/* EntityExt's constructor (tlg_game_node.h): no address of its
+ * own, inlined by the link wherever a derived class is built */
+Object01343880::Object01343880(const Name &name) : Object016b9108(name), node(0), unknown30(0) {}
+
 /* derived name: the creator of Object016d1448 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left (EntityExt's, tlg_game_object01343880.h), and the object constructed

@@ -15,6 +15,11 @@
 class Object016ccdd0 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00961bf0 (the member at +0x38 of the class
+     * at 0x16b1208): the vptr, then the block and the count cleared
+     * (0x961d22 to 0x961d2e) */
+    Object016ccdd0() : block8(0), count14(0) {}
+
     virtual ~Object016ccdd0();
 
   private:

@@ -7,7 +7,7 @@ extern Type00503fb0 *D_581b510; /* derived name: the "AreaFx" component's type *
  * points to whose int at +0x30 is non-zero; 0 when none is */
 static inline GameObjectExt *findLive(Object016b85e0 *node, unsigned &next) /* derived name */
 {
-    for (Component00503fb0 *component = node->findComponent(D_581b510, next); component;
+    for (Object01343880 *component = node->findComponent(D_581b510, next); component;
          component = node->findComponent(D_581b510, next))
         if (component->unknown30 != 0)
             return static_cast<GameObjectExt *>(component);
@@ -18,7 +18,7 @@ static inline GameObjectExt *findLive(Object016b85e0 *node, unsigned &next) /* d
  * leaf_01003640.cpp's findActive) */
 static inline GameObjectExt *findActive(Object016b85e0 *node, unsigned &next) /* derived name */
 {
-    for (Component00503fb0 *found = node->findComponent(D_581b510, next); found;
+    for (Object01343880 *found = node->findComponent(D_581b510, next); found;
          found = node->findComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (!(component->flags5c & 1) && component->unknown30 != 0)

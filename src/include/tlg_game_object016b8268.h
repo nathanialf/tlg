@@ -31,7 +31,7 @@ class Object016b8268 : public Object01343880 /* derived name */
     virtual ~Object016b8268();
     /* slot 5, FUN_00c1efc0: named as the base's slot is (an override
      * carries the base's name); not traced */
-    virtual int FUN_000058a0();
+    virtual int FUN_000058a0(Object016b85e0 *node);
     virtual void slot9(); /* derived name; FUN_00c1f060, not traced */
 
   private:

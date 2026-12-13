@@ -46,8 +46,8 @@ extern Object057c9390 *D_57c9390;
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d49c0; /* derived name: the component's type */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);  /* derived name */
-void FUN_004889c0(Settings057c9390 *settings, Component00503fb0 *component); /* derived name */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
+void FUN_004889c0(Settings057c9390 *settings, Object01343880 *component);   /* derived name */
 
 // NONMATCHING: in a probe with func_00503fb0.cpp's isKindOf, 388 bytes against 372, every block the
 // base's (the argument's truth read first, the settings' loads threaded into each of its three

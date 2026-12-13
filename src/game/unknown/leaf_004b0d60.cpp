@@ -18,7 +18,7 @@ void FUN_004b0d60(Object0046bf30 *object)
     }
     Object016b9108 *second = 0;
     Object016b9108 *first = 0;
-    Component00503fb0 *component = 0;
+    Object01343880 *component = 0;
     Object016b85e0 *node = 0;
     if (object->node28 && (object->node28->unknown24 & 1))
         node = object->node28->parent->parent;

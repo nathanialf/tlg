@@ -37,7 +37,7 @@ struct Object00ff0ab0 { /* derived name */
 int FUN_00ff0ab0(Object00ff0ab0 *self) /* derived name */
 {
     if (Object016b85e0 *node = self->holder->node) {
-        if (Component00503fb0 *component = node->component(D_5823930))
+        if (Object01343880 *component = node->component(D_5823930))
             return reinterpret_cast<Flagged00ff0ab0 *>(component)->flag;
     }
     return 0;
@@ -47,7 +47,7 @@ int FUN_00ff0ab0(Object00ff0ab0 *self) /* derived name */
 int FUN_0125d180(Object00ff0ab0 *self) /* derived name */
 {
     if (Object016b85e0 *node = self->holder->node) {
-        if (Component00503fb0 *component = node->component(D_5823930))
+        if (Object01343880 *component = node->component(D_5823930))
             return reinterpret_cast<Flagged00ff0ab0 *>(component)->flag;
     }
     return 0;

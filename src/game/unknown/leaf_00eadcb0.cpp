@@ -93,7 +93,7 @@ int FUN_00eadcb0(hknpWorld *world, int first, int second)
         return 0;
     Object016b85e0 *node = a->node;
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_5945c20, next); found;
+    for (Object01343880 *found = node->nextComponent(D_5945c20, next); found;
          found = node->nextComponent(D_5945c20, next)) {
         const Object016b92a0 *joint =
             static_cast<Child016b92a0 *>(static_cast<Object016b9108 *>(found))->unknown38;

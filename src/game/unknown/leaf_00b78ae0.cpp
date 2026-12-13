@@ -23,7 +23,7 @@ int Object016b6c98::slot11()
 {
     if (!unknown6c)
         return 0;
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (!node)
         return 0;
     Object016b85e0 *other = static_cast<Object016b85e0 *>(held70.get());

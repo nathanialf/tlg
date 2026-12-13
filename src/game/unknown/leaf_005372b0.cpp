@@ -20,7 +20,7 @@ extern Type00503fb0 *D_5948f08; /* derived name: a shape component's type (leaf_
 void FUN_005372b0(Object016b85e0 *node, AtomicRef0045c470<Object016b9108> *found) /* derived name */
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_5948f08, next); component;
+    for (Object01343880 *component = node->nextComponent(D_5948f08, next); component;
          component = node->nextComponent(D_5948f08, next)) {
         if (strstr(component->node->name.string(), "skinShape"))
             found->set(component);

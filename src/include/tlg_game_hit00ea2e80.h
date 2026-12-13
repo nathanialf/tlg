@@ -69,9 +69,19 @@ struct Holder00ea30f0 { /* derived name */
     Resource00ea30f0 *resource; /* +0x20 */
 };
 
-/* derived names: a point: x, y, z and a w of one */
-struct Point00ea30f0 { /* derived name */
+/* derived names: a point: x, y, z and a w of one; 16-byte aligned: the
+ * locked array of Object00ea2e80 is reallocated with an alignment of 16
+ * (FUN_00ea3d50: `mov ecx, 0x10` at 0xea3e59) and its copy skips the eight
+ * bytes at +0x18 (0xea43ba to 0xea43c6, then +0x20) */
+struct alignas(16) Point00ea30f0 { /* derived name */
     float x, y, z, w;
+
+    Point00ea30f0() {}
+
+    /* lane by lane, as Float4A's (tlg_math.h): the array's copy of an entry
+     * moves each point as four dwords (0xea4388 to 0xea443e) where the
+     * words around them go in 8- and 24-byte blocks */
+    Point00ea30f0(const Point00ea30f0 &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
     void set(Vec4 v)
     {
@@ -100,11 +110,10 @@ struct Object00ea2e80 { /* derived name */
     Point00ea30f0 normal;
     float fraction; /* +0x10 */
     int unknown14;
-    u8 unknown18[0x8];
-    Point00ea30f0 unknown20;
+    Point00ea30f0 unknown20; /* +0x20 */
     Point00ea30f0 unknown30;
     Point00ea30f0 unknown40;
-    u8 unknown50[0x10];
+    Point00ea30f0 unknown50;
     u64 unknown60;
     Key00ea30f0 key;                             /* +0x68 */
     AtomicRef0045c470<Counted00c14bc0> resource; /* +0x78 */

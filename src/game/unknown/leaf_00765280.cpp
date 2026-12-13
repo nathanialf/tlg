@@ -4,7 +4,7 @@
 
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * slot 17 of Object016ac990 reads it: an int at +0x3e0 */
-struct Component00765280 : Component00503fb0 { /* derived name */
+struct Component00765280 : Object01343880 { /* derived name */
     u8 unknown34[0x3ac];
     int unknown3e0; /* +0x3e0 */
 };
@@ -26,7 +26,7 @@ void Object016ac990::slot17(Context0079c700 *)
         body->unknown62e0 = held110;
         body->unknown62e8 = held118;
         if (Object016b85e0 *node = held110.get())
-            if (Component00503fb0 *found = node->findComponent(D_57d4a68))
+            if (Object01343880 *found = node->findComponent(D_57d4a68))
                 body->unknown62d0 = static_cast<Component00765280 *>(found)->unknown3e0;
     }
 }

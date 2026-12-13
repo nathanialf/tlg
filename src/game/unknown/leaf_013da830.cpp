@@ -24,15 +24,15 @@ struct Range013da830 { /* derived name: 8-aligned (copied with vmovups) */
 
 /* derived name: the caller's description of the query */
 struct QuerySource013da830 {
-    Component00503fb0 *component;  /* +0x0: preferred */
-    Component00503fb0 *component8; /* +0x8: used when there is no first */
-    Range013da830 range;           /* +0x10: taken with the second */
-    Vec4 unknown20;                /* +0x20 */
-    Vec4 unknown30;                /* +0x30 */
-    Vec4 unknown40;                /* +0x40: taken with the first */
-    int unknown50;                 /* +0x50 */
-    int unknown54;                 /* +0x54 */
-    int unknown58;                 /* +0x58 */
+    Object01343880 *component;  /* +0x0: preferred */
+    Object01343880 *component8; /* +0x8: used when there is no first */
+    Range013da830 range;        /* +0x10: taken with the second */
+    Vec4 unknown20;             /* +0x20 */
+    Vec4 unknown30;             /* +0x30 */
+    Vec4 unknown40;             /* +0x40: taken with the first */
+    int unknown50;              /* +0x50 */
+    int unknown54;              /* +0x54 */
+    int unknown58;              /* +0x58 */
 };
 
 /* derived name: FUN_00f91500's input */
@@ -42,17 +42,17 @@ struct Query013da830 {
     {
     }
 
-    int valid;                    /* +0x0 */
-    int kind;                     /* +0x4 */
-    Component00503fb0 *component; /* +0x8 */
-    Object016b85e0 *node;         /* +0x10 */
-    Range013da830 range;          /* +0x18 */
-    Vec4 unknown30;               /* +0x30 */
-    Vec4 unknown40;               /* +0x40 */
-    Vec4 unknown50;               /* +0x50 */
-    int unknown60;                /* +0x60 */
-    int unknown64;                /* +0x64 */
-    int unknown68;                /* +0x68 */
+    int valid;                 /* +0x0 */
+    int kind;                  /* +0x4 */
+    Object01343880 *component; /* +0x8 */
+    Object016b85e0 *node;      /* +0x10 */
+    Range013da830 range;       /* +0x18 */
+    Vec4 unknown30;            /* +0x30 */
+    Vec4 unknown40;            /* +0x40 */
+    Vec4 unknown50;            /* +0x50 */
+    int unknown60;             /* +0x60 */
+    int unknown64;             /* +0x64 */
+    int unknown68;             /* +0x68 */
 };
 
 /* derived name: the results, a count and the set FUN_00214e10 empties */
@@ -103,7 +103,7 @@ void Results013da830::run(const QuerySource013da830 &source, const Vector4 &from
         query.unknown64 = source.unknown54;
         query.unknown68 = source.unknown58;
     }
-    if (Component00503fb0 *component = query.component) {
+    if (Object01343880 *component = query.component) {
         if (isA(component, D_5946a58)) {
             query.kind = 1;
             query.node = component->node;

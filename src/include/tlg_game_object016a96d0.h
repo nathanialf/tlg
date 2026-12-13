@@ -52,6 +52,17 @@ class Value016a96d0_590 : public Object016b9108 /* derived name */
     int unknown118;                            /* +0x118 */
 };
 
+/* derived names: the object at +0x598 (the keeper's at +0x430, set by the
+ * constructor): slot 9 ends with its slot 5, called with no argument
+ * (`mov rdi, [r14+0x598]; mov rax, [rdi]; ... jmp [rax+0x28]` at 0x3fcf8c,
+ * rsi not set), so not Object01343880's slot 5, which takes the node; the
+ * class is not traced */
+class Value016a96d0_598 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual void slot5(); /* derived name; not traced */
+};
+
 /* derived names: the class whose vtable is at 0x16a96d0
  * (config/vtables.derived.base.txt, stored by FUN_003fbc60 and
  * FUN_003fc620), derived from Object016b2930 (its constructor calls
@@ -110,7 +121,7 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     AtomicRef0045c470<Value016a96d0_580> held580;     /* +0x580 */
     AtomicRef0045c470<Object016b9108> held588;        /* +0x588 */
     AtomicRef0045c470<Value016a96d0_590> held590;     /* +0x590 */
-    AtomicRef0045c470<Object01343880> held598;        /* +0x598 */
+    AtomicRef0045c470<Value016a96d0_598> held598;     /* +0x598 */
     AtomicRef0045c470<Object016b9108> held5a0;        /* +0x5a0 */
     Names0134f760 names5a8;                           /* +0x5a8 */
     Name name620;                                     /* +0x620 */

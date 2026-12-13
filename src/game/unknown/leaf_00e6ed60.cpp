@@ -24,7 +24,7 @@ int FUN_00e6ed60(Object016b9108 *object, const int *levels) /* derived name */
             FUN_00c5a160(static_cast<Object01343880 *>(object));
             return 1;
         }
-        object = static_cast<Object016b9108 *>(static_cast<Object01343880 *>(object)->unknown28);
+        object = static_cast<Object01343880 *>(object)->node;
         --count;
     }
     if (object && object->isKindOfInLine(D_5939080)) {

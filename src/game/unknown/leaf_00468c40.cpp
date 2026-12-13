@@ -12,7 +12,7 @@
  * taken as it is, not tested). Returns 2. */
 struct Member00468c40_50 { /* derived name */
     u8 unknown0[0x18];
-    Component00503fb0 *unknown18; /* +0x18 */
+    Object01343880 *unknown18; /* +0x18 */
 };
 
 struct Mission00468c40 { /* derived name */
@@ -32,7 +32,7 @@ struct Game00468c40 { /* derived name */
     Member00468c40 *unknown38; /* +0x38 */
 };
 
-struct Component00468c40 : Component00503fb0 { /* derived name */
+struct Component00468c40 : Object01343880 { /* derived name */
     u8 unknown34[0x22cc];
     Record006df470 unknown2300; /* +0x2300 */
 };
@@ -51,7 +51,7 @@ int FUN_00468c40(lua_State *state) /* derived name */
     Object016b85e0 *holder = 0;
     if (object) {
         Mission00468c40 *mission = D_57c9390->unknown38->unknown900;
-        if (Component00503fb0 *held = mission->unknown50->unknown18) {
+        if (Object01343880 *held = mission->unknown50->unknown18) {
             if (Object016b85e0 *owner = held->node) {
                 Component00468c40 *component =
                     static_cast<Component00468c40 *>(owner->component(D_5814678));
@@ -64,7 +64,7 @@ int FUN_00468c40(lua_State *state) /* derived name */
         }
     }
     FUN_00c89360(state, holder);
-    Component00503fb0 *named = node->component(D_57d4a68);
+    Object01343880 *named = node->component(D_57d4a68);
     pushBoolean(state,
                 named && D_57c9390->unknown38->unknown900->namee8 == named->Object016b9108::name);
     return 2;

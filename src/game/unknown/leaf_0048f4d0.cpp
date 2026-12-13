@@ -19,7 +19,7 @@ int FUN_0048f4d0(Object016b85e0 *node) /* derived name */
 {
     if (!node)
         return 0;
-    Component00503fb0 *found = node->component(D_581b260);
+    Object01343880 *found = node->component(D_581b260);
     if (!found)
         return 0;
     const Name &name = reinterpret_cast<Component0048f4d0 *>(found)->name;

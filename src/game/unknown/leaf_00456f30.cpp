@@ -25,9 +25,9 @@ void FUN_00456f30(Holder00456f30 *holder) /* derived name */
     Joint0148a5e0 *joint = skeleton.joint(Name(D_15ca367, false));
     if (!joint)
         return;
-    Component00503fb0 *found = joint->component(D_598a010);
+    Object01343880 *found = joint->component(D_598a010);
     if (!found)
         return;
-    Ref00503fb0<Component00503fb0> component(found);
+    Ref00503fb0<Object01343880> component(found);
     static_cast<WindSendExt *>(component.get())->showDebug |= 0x800;
 }

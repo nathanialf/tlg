@@ -27,7 +27,7 @@ struct Request0046b140 { /* derived name */
 
 /* derived names: the soldier component (of the type D_57d4a68 points to), as
  * far as this function reads it: its position at +0x50 (inside the span
- * Component00503fb0 leaves to its derived classes, so read through a view of
+ * Object01343880 leaves to its derived classes, so read through a view of
  * its own, as leaf_002a5610.cpp's) and the part at +0x348 */
 struct Soldier0046b140 { /* derived name */
     u8 unknown0[0x50];
@@ -54,8 +54,7 @@ int FUN_0046b140(lua_State *state) /* derived name */
 {
     int requested = 0;
     if (Object016b9108 *object = nodeArgument(state)) {
-        Component00503fb0 *component =
-            static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68);
+        Object01343880 *component = static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68);
         if (component) {
             Soldier0046b140 *soldier = reinterpret_cast<Soldier0046b140 *>(component);
             Name action = nameArgument(state, 2);

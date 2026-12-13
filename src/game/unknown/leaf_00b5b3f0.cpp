@@ -15,7 +15,7 @@ Object016b6ac8::~Object016b6ac8()
 {
     pool48.shutdown();
     if (Object01343880 *child = childc0.get()) {
-        Object016b85e0 *node = static_cast<Object016b85e0 *>(child->unknown28);
+        Object016b85e0 *node = child->node;
         if (node && (node->unknown24 & 1)) {
             D_5938c40->world->lockWrite();
             node->removeChild(child);

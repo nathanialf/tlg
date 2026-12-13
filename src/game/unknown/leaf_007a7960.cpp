@@ -10,6 +10,6 @@ Object016c7880::~Object016c7880()
 {
     unknownb0.get()->clearUnknown68();
     unknownb0.get()->clearUnknown70();
-    if (unknownb0.get()->unknown28)
+    if (unknownb0.get()->node)
         FUN_00c5a160(unknownb0.get());
 }

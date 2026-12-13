@@ -28,7 +28,7 @@ int FUN_0075e810(Object0075e810 *self, unsigned field) /* derived name */
     int word = self->word;
     if (!node || word < 0)
         return -1;
-    Component00503fb0 *found = node->component(D_57ca3d0);
+    Object01343880 *found = node->component(D_57ca3d0);
     if (!found)
         return -1;
     unsigned value = reinterpret_cast<Fields0057ca430 *>(found)->held->word(word);

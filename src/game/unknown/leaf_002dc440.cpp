@@ -44,7 +44,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
 void Object016a8178::slot19(float value)
 {
     ScriptArgument00a2efa0 arguments[3];
-    arguments[0].set(1, unknown28);
+    arguments[0].set(1, node);
     arguments[1].set(1, this);
     arguments[2].set(4, value);
     int result = 0;
@@ -55,7 +55,7 @@ void Object016a8178::slot19(float value)
 void Object016a8178::slot11(float value)
 {
     ScriptArgument00a2efa0 arguments[3];
-    arguments[0].set(1, unknown28);
+    arguments[0].set(1, node);
     arguments[1].set(1, this);
     arguments[2].set(4, value);
     int result = 0;

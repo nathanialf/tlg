@@ -35,7 +35,7 @@ struct alignas(16) Element00d1e230 { /* derived name */
     Words00d1ebf0 words;             /* +0x20 */
     float weight;                    /* +0x30 */
     u8 unknown34[0x64];
-    Ref00503fb0<Component00503fb0> held; /* +0x98 */
+    Ref00503fb0<Object01343880> held; /* +0x98 */
     u8 unknowna0[0x10];
 };
 

@@ -12,7 +12,7 @@ struct Object00537910 { /* derived name */
     u8 flags40; /* +0x40 */
 };
 
-struct Component00537910 : Component00503fb0 { /* derived name */
+struct Component00537910 : Object01343880 { /* derived name */
     u8 unknown34[0x6c];
     Object00537910 *unknowna0; /* +0xa0 */
 };

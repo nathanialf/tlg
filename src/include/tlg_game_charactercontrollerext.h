@@ -16,7 +16,7 @@
  * records "controllerName" at +0x34 and "HasFocus" +0x38; +0x3c to +0x44
  * are not traced, and the derived class below puts its first field at
  * +0x44, in this one's tail padding */
-struct ControllerExt : Component00503fb0 {
+struct ControllerExt : Object01343880 {
     Name controllerName; /* +0x34: "controllerName" */
     int hasFocus;        /* +0x38: "HasFocus" (record kind 0) */
     u8 unknown3c[0x8];

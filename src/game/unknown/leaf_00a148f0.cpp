@@ -21,11 +21,11 @@ extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
 int FUN_00a148f0(lua_State *state) /* derived name */
 {
     bool attached = false;
-    Component00503fb0 *object = 0;
+    Object01343880 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, reinterpret_cast<Object016b9108 **>(&object));
     if (object) {
-        Component00503fb0 *component = 0;
+        Object01343880 *component = 0;
         if (object->isKindOf(D_5823930))
             component = object;
         else if (object->isKindOf(D_5939080))

@@ -55,7 +55,7 @@ struct Record00458fe0 { /* derived name */
 /* derived names: the soldier's component, as FUN_00431030, FUN_0045c530
  * (func_004a0450.cpp), FUN_00469060, FUN_00481ec0, FUN_00481c10 and
  * FUN_00458fe0 read it */
-struct Object00431030 : Component00503fb0 { /* derived name */
+struct Object00431030 : Object01343880 { /* derived name */
     /* the group (FUN_00458fe0): its name copied to +0x3e4, the name at
      * 0x57d4f60 without one */
     void setRecord(Record00458fe0 *record);

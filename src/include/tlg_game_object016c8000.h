@@ -42,7 +42,7 @@ class Object016c8000 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
 
   protected:
-    /* +0x28: "Entity", the node that holds it (Component00503fb0's); its
+    /* +0x28: "Entity", the node that holds it (Object01343880's); its
      * name goes with the markers CharacterAnimationExt posts (FUN_0052bd30) */
     Object016b85e0 *node;
 

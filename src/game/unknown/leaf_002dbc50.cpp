@@ -22,7 +22,7 @@ Object016a8178::~Object016a8178() {}
  * request kept as the last. */
 void Object016a8178::slot10(float)
 {
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28);
+    Object016b85e0 *node = this->node;
     if (!node)
         return;
     Object016a9990::FUN_0042da30();
@@ -41,8 +41,8 @@ void Object016a8178::slot10(float)
         aiLclDemoPos = pos;
         aiLclDemoDir = dirXZ;
     }
-    if (Object016ab5d0 *variables = static_cast<Object016ab5d0 *>(static_cast<Object016b9108 *>(
-            static_cast<Object016b85e0 *>(unknown28)->component(D_57db6d8)))) {
+    if (Object016ab5d0 *variables = static_cast<Object016ab5d0 *>(
+            static_cast<Object016b9108 *>(this->node->component(D_57db6d8)))) {
         variables->actTargetName = interestEntityName;
         static Name D_57cbb08("Player", false);
         variables->actTargetType = interestEntityName == D_57cbb08;

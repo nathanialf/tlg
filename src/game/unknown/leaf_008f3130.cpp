@@ -7,7 +7,7 @@
  * not read */
 void Object016b0788::slot13(const Matrix01343890 *)
 {
-    if (unknown28) {
-        FUN_008f2d70(&static_cast<Object016b85e0 *>(unknown28)->unknown120);
+    if (node) {
+        FUN_008f2d70(&node->unknown120);
     }
 }

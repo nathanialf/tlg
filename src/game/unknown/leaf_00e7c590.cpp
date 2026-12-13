@@ -19,7 +19,7 @@ class Shape00e7c590 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[0xac];
-    AtomicRef0045c470<Component00503fb0> componentd0; /* +0xd0 */
+    AtomicRef0045c470<Object01343880> componentd0; /* +0xd0 */
 };
 
 /* FUN_00e7c590: the script function "CreatePhysicsShapeFromEntity"

@@ -15,7 +15,7 @@ int FUN_00c569b0(Target00ca2880 *target, int value); /* derived name */
 void Object016b6c98::slot9()
 {
     if ((unknown68 & 1) && unknown6c) {
-        void *node = unknown28;
+        void *node = this->node;
         FUN_00b78360(this);
         if (node) {
             D_5938c40->world->lockRead();

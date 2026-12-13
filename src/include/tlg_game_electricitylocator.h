@@ -14,7 +14,7 @@
  * (FUN_00cbb0e0 at 0x1c3e18: the name "ElectricityLocator", the parent
  * "EntityExt", the size 0x48) with the field records "flags" at +0x34,
  * "type" +0x38, "locatorName" +0x3c and "settingsName" +0x40 */
-struct ElectricityLocator : Component00503fb0 {
+struct ElectricityLocator : Object01343880 {
     unsigned flags34;  /* +0x34: "flags" */
     int type;          /* +0x38: "type" */
     Name locatorName;  /* +0x3c: "locatorName" */

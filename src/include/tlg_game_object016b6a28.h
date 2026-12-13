@@ -1,5 +1,6 @@
 /* src/include/tlg_game_object016b6a28.h: the class whose vtable is at
- * 0x16b6a28 (game region; docs/TARGETS.md). Every name here is derived. */
+ * 0x16b6a28 (game region; docs/TARGETS.md), registered "SoundTagSet". Names
+ * are derived but where the registration gives them. */
 #ifndef TLG_GAME_OBJECT016B6A28_H
 #define TLG_GAME_OBJECT016B6A28_H
 
@@ -22,23 +23,34 @@
  * reference is emptied by compare-and-swap and the int cleared; then the
  * members are released and the root's destructor inlined. FUN_00b558f0,
  * slot 1, is the deleting one. The destructor is the class's key function,
- * so leaf_00b554d0.cpp emits the vtable; the other slots are not traced. */
+ * so leaf_00b554d0.cpp emits the vtable; the other slots are not traced.
+ * Registered as "SoundTagSet" (regs.txt: type record 0x58340a8, 0x78
+ * bytes; the fields named below). */
 class Object016b6a28 : public Object016b9108, public Base016d2068 /* derived name */
 {
   public:
+    /* defined in leaf_00b55320.cpp, inlined in the creator FUN_00b55320
+     * after the root's (0xcb6310): the link at +0x28 (one 16-byte store of
+     * zero BEFORE the vptr, 0xb55444), the vptr, the fields (flags 7), then
+     * the object handed to the game's sounds when there are any
+     * (0xb5544a..0xb55489) */
+    Object016b6a28(const Name &name);
+
     virtual ~Object016b6a28();
 
   private:
-    int unknown38; /* +0x38 */
-    u8 unknown3c[0xc];
-    Name unknown48; /* +0x48 */
-    Name unknown4c; /* +0x4c */
-    Name node50;    /* +0x50: the scene node's name */
-    u8 unknown54[4];
-    Name unknown58;                            /* +0x58 */
-    Name unknown5c;                            /* +0x5c */
-    Name unknown60;                            /* +0x60 */
-    AtomicRef0045c470<Object016b9108> child68; /* +0x68 */
+    int posted; /* +0x38: "posted" */
+    u8 unknown3c[0x4];
+    u64 unknown40;                             /* +0x40: not traced */
+    Name parentGroupName;                      /* +0x48: "parentGroupName" */
+    Name parentCommand;                        /* +0x4c: "parent_command" */
+    Name node50;                               /* +0x50: the scene node's name */
+    unsigned flags;                            /* +0x54: "flags" */
+    Name file;                                 /* +0x58: "file" */
+    Name request;                              /* +0x5c: "request" */
+    Name tagName;                              /* +0x60: "tagname" */
+    AtomicRef0045c470<Object016b9108> child68; /* +0x68: "SoundTag" */
+    int forceAway;                             /* +0x70: "force_away" */
 };
 
 #endif

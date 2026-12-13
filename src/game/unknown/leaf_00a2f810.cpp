@@ -29,7 +29,7 @@ void Object016b1d98::slot8()
     if (mode258 != 1)
         return;
     unsigned next = 0;
-    while (Component00503fb0 *component = nextComponent(D_581b510, next)) {
+    while (Object01343880 *component = nextComponent(D_581b510, next)) {
         if (static_cast<GameObjectExt *>(component)->name == D_582790c)
             return;
     }

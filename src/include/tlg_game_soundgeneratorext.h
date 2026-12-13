@@ -14,7 +14,7 @@
 
 class Object016b85e0;
 
-struct SoundGeneratorExt : Component00503fb0 {
+struct SoundGeneratorExt : Object01343880 {
     /* derived name: makes the SoundSourceLiner of the generator half a
      * second after it starts, or passes the distance bias to the one made */
     void FUN_00b4c160(float elapsed);

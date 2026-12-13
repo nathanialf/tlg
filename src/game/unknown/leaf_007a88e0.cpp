@@ -6,7 +6,7 @@
 
 /* derived names: the component of the type the pointer at 0x5946a58 holds,
  * read for its velocity at +0x130 (FUN_007a88e0) */
-struct Mover007a88e0 : Component00503fb0 { /* derived name */
+struct Mover007a88e0 : Object01343880 { /* derived name */
     u8 unknown34[0xfc];
     Offset016c7880 velocity; /* +0x130 */
 };

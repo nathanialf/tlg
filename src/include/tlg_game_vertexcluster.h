@@ -13,7 +13,7 @@
 struct VertexClusterParam : Object016b9108 {};
 
 /* "Modifier" (FUN_00ca4420 at 0xca4e13, size 0x58, parent EntityExt) */
-struct Modifier : Component00503fb0 {
+struct Modifier : Object01343880 {
     u8 unknown34[0x14];
     unsigned flags; /* +0x48 */
     int command;    /* +0x4c (kind 0) */

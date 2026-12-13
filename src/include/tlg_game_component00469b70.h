@@ -68,7 +68,7 @@ struct Record00469b70 { /* derived name */
  * position at +0x240, the counted reference FUN_0045c470 sets at +0x358,
  * the node at +0x360, the part at +0x378, the record at +0x390 and the name
  * at +0xa78 of the component whose node takes its weapon (FUN_00467c20) */
-struct Component00469b70 : Component00503fb0 { /* derived name */
+struct Component00469b70 : Object01343880 { /* derived name */
     u8 unknown34[0x208];
     Float4A position; /* +0x240 */
     u8 unknown250[0x108];

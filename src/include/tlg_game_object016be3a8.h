@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016BE3A8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00d6eeb0.h"
 
@@ -17,13 +18,25 @@
 class Object016be3a8 : public Object00d6eeb0 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e97eb0 (TextureArray, regs 0x5a8dba0:
+     * 0xa8 bytes, parent Texture): the base's fields, the vptr, the layers
+     * empty with their owner index and their lock (0xe98082, 0xe98089),
+     * then +0x4c four and bit 0 of the flags (0xe98093, 0xe9809a) */
+    Object016be3a8(const Name &name) : Object00d6eeb0(name)
+    {
+        unknown4c = 4;
+        flags |= 1;
+    }
+
     virtual ~Object016be3a8();
 
     /* slot 7: the levels made again from the layers when the object is
      * marked (bit 0 of +0x20) */
     void FUN_00e981c0(); /* derived name */
 
-    Array05943280<Ref00503fb0<Object00d6eeb0>> layers; /* +0x90 */
+    Array01343a80<Ref00503fb0<Object00d6eeb0>> layers; /* +0x90 */
 };
+
+extern Type00503fb0 *D_5a8dba0;
 
 #endif

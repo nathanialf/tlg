@@ -10,7 +10,7 @@
  * of its +0x24 set; else nil. Returns 1. The children are counted as an
  * int (`movsxd; test; jle` at 0x469e73), the grandchildren unsigned
  * (`mov r13d, [rax+0x48]; test r13, r13; je` at 0x469f01). */
-struct Component00469d40 : Component00503fb0 { /* derived name */
+struct Component00469d40 : Object01343880 { /* derived name */
     u8 unknown34[0x324];
     Object016b85e0 *unknown358; /* +0x358 */
 };

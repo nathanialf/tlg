@@ -263,7 +263,7 @@ extern Object057c9390 *D_57c9390;
 int Object016b0d90::FUN_0092ac70()
 {
     Member009250f0 *node = unknown258.get();
-    if (node->unknown28 != this) {
+    if (node->node != this) {
         D_5938c40->world->lockWrite();
         addChild(node);
         D_5938c40->world->unlockWrite();

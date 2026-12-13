@@ -18,10 +18,10 @@ class Relocater00a089f0 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     Object016b85e0 *node; /* +0x28 */
     u8 unknown30[0x18];
-    Array05943280<Ref00503fb0<Component00503fb0>> bodies; /* +0x48: the rigid bodies registered */
-    Float4A unknown60;                                    /* +0x60 */
-    Float4A unknown70;                                    /* +0x70 */
-    int unknown80;                                        /* +0x80 */
+    Array05943280<Ref00503fb0<Object01343880>> bodies; /* +0x48: the rigid bodies registered */
+    Float4A unknown60;                                 /* +0x60 */
+    Float4A unknown70;                                 /* +0x70 */
+    int unknown80;                                     /* +0x80 */
 };
 
 extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
@@ -37,9 +37,9 @@ static inline Relocater00a089f0 *castRelocater(Object016b9108 *object) /* derive
 
 /* the object when it is a rigid body (its type D_5946a58 or one derived from it), else null
  * (cookbook 16862) */
-static inline Component00503fb0 *castBody(Object016b9108 *object) /* derived name */
+static inline Object01343880 *castBody(Object016b9108 *object) /* derived name */
 {
-    return isA(object, D_5946a58) ? static_cast<Component00503fb0 *>(object) : 0;
+    return isA(object, D_5946a58) ? static_cast<Object01343880 *>(object) : 0;
 }
 
 /* derived names: the script C function "RBRelocater_Regist" ("regist rigid
@@ -65,7 +65,7 @@ int FUN_00a08420(lua_State *state) /* derived name */
     FUN_00c8c290(&second, &body);
     if (object && body && isA(object, D_5833b28) && isA(body, D_5946a58)) {
         Relocater00a089f0 *relocater = castRelocater(object);
-        relocater->bodies.addUnique(Ref00503fb0<Component00503fb0>(body ? castBody(body) : 0));
+        relocater->bodies.addUnique(Ref00503fb0<Object01343880>(body ? castBody(body) : 0));
     }
     return 0;
 }
@@ -89,8 +89,8 @@ int FUN_00a08700(lua_State *state) /* derived name */
     if (object && body && isA(object, D_5833b28) && isA(body, D_5946a58)) {
         Relocater00a089f0 *relocater =
             isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
-        const int index = relocater->bodies.indexOf(Ref00503fb0<Component00503fb0>(
-            isA(body, D_5946a58) ? static_cast<Component00503fb0 *>(body) : 0));
+        const int index = relocater->bodies.indexOf(Ref00503fb0<Object01343880>(
+            isA(body, D_5946a58) ? static_cast<Object01343880 *>(body) : 0));
         if (index != -1)
             relocater->bodies.removeAt(index);
     }

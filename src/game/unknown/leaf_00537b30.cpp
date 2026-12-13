@@ -10,10 +10,10 @@ extern Type00503fb0 *D_57db358;
  * its reader count (the first drop `lock dec dword ptr [r14+0x30]`, the
  * later ones through the address kept in r15), then each child in turn
  * (+0x40, count +0x48) by the same call */
-void FUN_00537b30(Object016b85e0 *node, Component00503fb0 **found) /* derived name */
+void FUN_00537b30(Object016b85e0 *node, Object01343880 **found) /* derived name */
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_57db358, next); component;
+    for (Object01343880 *component = node->nextComponent(D_57db358, next); component;
          component = node->nextComponent(D_57db358, next))
         *found = component;
     for (unsigned i = 0; i < node->children.size(); ++i)

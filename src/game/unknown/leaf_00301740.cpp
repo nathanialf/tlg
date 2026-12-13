@@ -19,8 +19,8 @@ void Object016a8430::slot15()
         if (holder->unknown640)
             FUN_00516350(holder->unknown640);
     }
-    if (unknown28) {
-        if (Record057cb848 *record = recordOf(static_cast<Object016b85e0 *>(unknown28))) {
+    if (node) {
+        if (Record057cb848 *record = recordOf(node)) {
             if (record->sensors)
                 FUN_002c1f50(record->sensors);
             FUN_00c57220(record);

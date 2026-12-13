@@ -26,7 +26,7 @@ extern const char D_156eda3[];  /* derived name: the second part's name contains
 // slot (cmovne then a store); here the node is rbx, the component r15, the second part r13 (the
 // conditions' order in the source changes nothing: one IR)
 bool FUN_004b02b0(Object016b85e0 *node, Object016b9108 **second, Object016b9108 **first,
-                  Component00503fb0 **component) /* derived name */
+                  Object01343880 **component) /* derived name */
 {
     *second = 0;
     *first = 0;
@@ -34,13 +34,13 @@ bool FUN_004b02b0(Object016b85e0 *node, Object016b9108 **second, Object016b9108 
     if (!node || !(node->unknown24 & 1))
         return false;
     D_5938c40->world->lockRead();
-    Component00503fb0 *found = 0;
+    Object01343880 *found = 0;
     Object016b9108 *a = 0;
     Object016b9108 *b = 0;
     const int count = node->children.size();
     for (int i = 0; i < count; ++i) {
         Object016b85e0 *child = node->children.at(i).get();
-        if (Component00503fb0 *c = child->component(D_57db090)) {
+        if (Object01343880 *c = child->component(D_57db090)) {
             found = c;
         } else if (strstr(child->name.string(), D_156ed79)) {
             const int parts = child->children.size();

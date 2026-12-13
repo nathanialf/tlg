@@ -24,14 +24,14 @@ Name D_57d79cc(D_156edd9, false);
  * child by child, for a child of theirs named D_57d79cc; the first one
  * found gives its component of the type D_57db090 points to, or none. The
  * result is kept, and the reference read again */
-Component00503fb0 *Object016aa140::linked()
+Object01343880 *Object016aa140::linked()
 {
-    Component00503fb0 *held = held80.get();
+    Object01343880 *held = held80.get();
     if (!held || !held->unknown30) {
         held80.clear();
         Object016b85e0 *node = held28.get();
         if (node && (node->unknown24 & 1)) {
-            Component00503fb0 *found = 0;
+            Object01343880 *found = 0;
             Object016b85e0 *root = node->parent->parent;
             if (root && (root->unknown24 & 1)) {
                 D_5938c40->world->lockRead();

@@ -66,12 +66,12 @@ void FUN_0072bd40(Owner0072bd40 *self, Other0072bd40 *other) /* derived name */
     if (!named && !flagged) {
         if (suspended) {
             self->flagsae4 &= ~0x1000;
-            if (Component00503fb0 *snooper = self->node->component(D_5946918))
+            if (Object01343880 *snooper = self->node->component(D_5946918))
                 FUN_00cf1630(static_cast<Object00cf14d0 *>(static_cast<Object016b9108 *>(snooper)));
         }
     } else if (!suspended) {
         self->flagsae4 |= 0x1000;
-        if (Component00503fb0 *snooper = self->node->component(D_5946918))
+        if (Object01343880 *snooper = self->node->component(D_5946918))
             FUN_00cf14d0(static_cast<Object00cf14d0 *>(static_cast<Object016b9108 *>(snooper)));
     }
 }

@@ -10,7 +10,7 @@
 #include "tlg_game_stacks00c09610.h"
 
 class Object016b85e0;
-struct Component00503fb0;
+struct Object01343880;
 
 /* derived names: the context slot 5 of the classes over Base016b4560 is
  * given, its fields as the bodies read and write them: FUN_00f1ae60 and its
@@ -25,9 +25,9 @@ struct Component00503fb0;
  * first stack, `movsxd rax, [r15+0x610]; js; cmp qword [r15+rax*8+0x108],
  * 0`). The rest is not traced. */
 struct Context016b4560 : public Stacks00c09610 { /* derived name */
-    void *group668; /* +0x668: the group's pointer at +0x28 while its objects run */
-    Component00503fb0 *component670; /* +0x670 */
-    int pass678;                     /* +0x678: the array that runs (0, 1, 2), -1 after */
+    void *group668;               /* +0x668: the group's pointer at +0x28 while its objects run */
+    Object01343880 *component670; /* +0x670 */
+    int pass678;                  /* +0x678: the array that runs (0, 1, 2), -1 after */
 };
 
 /* derived name: the type of the component the groups give the context

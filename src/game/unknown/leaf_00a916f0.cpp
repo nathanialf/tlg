@@ -10,7 +10,7 @@
  * node's read lock, component()) gives the names of its array at +0x2850.
  * Pushes a table with each name as a key to true and returns 1; returns 0
  * without an object, a node, a component or a name. */
-struct Component00a916f0 : Component00503fb0 { /* derived name */
+struct Component00a916f0 : Object01343880 { /* derived name */
     u8 unknown34[0x281c];
     Array05943280<Name> names; /* +0x2850 */
 };
@@ -22,8 +22,8 @@ int FUN_00a916f0(lua_State *state) /* derived name */
     Object016b9108 *object = objectArgument(state);
     if (!object)
         return 0;
-    Component00503fb0 *holder =
-        object->isKindOf(D_5829020) ? static_cast<Component00503fb0 *>(object) : 0;
+    Object01343880 *holder =
+        object->isKindOf(D_5829020) ? static_cast<Object01343880 *>(object) : 0;
     if (!holder)
         return 0;
     Object016b85e0 *node = holder->node;

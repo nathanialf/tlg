@@ -80,7 +80,7 @@ struct Waiter010e9860 { /* derived name */
     int unknownaf2c; /* +0xaf2c */
 };
 
-class Owner00f707b0 : public Component00503fb0 /* derived name */
+class Owner00f707b0 : public Object01343880 /* derived name */
 {
   private:
     u8 unknown34[0x7c];

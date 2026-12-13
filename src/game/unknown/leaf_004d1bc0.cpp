@@ -28,14 +28,14 @@ extern Name D_57d8e74;
 // jumps over the raised arm to it
 void Object016aa4d0::slot21()
 {
-    Float4Data point = static_cast<Object016b85e0 *>(unknown28)->unknown120;
+    Float4Data point = node->unknown120;
     if (FUN_00508410(&point, 4.0f) &&
         (D_57d8e74 == playingAnimState || D_57d8e78 == playingAnimState ||
          D_57d8e7c == playingAnimState || D_57d8e80 == playingAnimState ||
          D_57d8e84 == playingAnimState || playingAnimState == D_57d8e88 ||
          playingAnimState == D_57d8e8c || playingAnimState == D_57d8e90 ||
          playingAnimState == D_57d8e60)) {
-        Float4Data raised = static_cast<Object016b85e0 *>(unknown28)->unknown120;
+        Float4Data raised = node->unknown120;
         raised.y += 5.0f;
         held260.get()->setPoint10(raised);
         held260.get()->setPoint20(0.0f, -20.0f, 0.0f, 1.0f);

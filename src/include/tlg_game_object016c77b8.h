@@ -26,28 +26,56 @@ class Pool016c77b8 : public Object016a76f8 /* derived name */
 class Object016c77b8 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator of the class below, FUN_006187d0: the vptr,
+     * the reference null, then a pool made for no parent (`call 0x2054d0`
+     * at 0x6188fa) */
+    Object016c77b8(const Name &name) : Object016b9108(name)
+    {
+        pool.make(0, 0);
+    }
+
     virtual ~Object016c77b8();   /* 0x6180c0 */
     virtual void FUN_006182f0(); /* derived name; slot 5 */
 
   private:
     u8 unknown24[0x4];
+
+  protected:
     PoolRef01343090<Pool016c77b8> pool; /* +0x28 */
 };
 
 /* derived names: the class whose vtable is at 0x16abea0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_006187d0
- * and its complete destructor 0x618980): a name at +0x30 (slot 6,
- * FUN_00618b00, reads its record) and two counted references at +0x38 and
- * +0x40, not traced further. */
+ * and its complete destructor 0x618980), GcObjVolEditor by its registration
+ * (0x580ef28: 0x58 bytes, parent CameraEditor, FUN_005fb1d0 0x6065e9): the
+ * registered editorName at +0x30 (slot 6, FUN_00618b00, reads its record),
+ * Entity and ObjectArray references at +0x38 and +0x40, axisLength,
+ * noteLength, dispFlags and dispAttr. */
 class Object016abea0 : public Object016c77b8 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_006187d0: after the base's, the vptr, the
+     * name and the references empty, the lengths 2 and 1, the flags 50 and
+     * the attribute 1 (one quadword, 0x61893c), then bit 1 of the pool's
+     * flags cleared (0x618944) */
+    Object016abea0(const Name &name)
+        : Object016c77b8(name), axisLength(2.0f), noteLength(1.0f), dispFlags(50), dispAttr(1)
+    {
+        pool.get()->flags &= ~2u;
+    }
+
     virtual ~Object016abea0();
 
   private:
     Name name30;                        /* +0x30 */
     Ref00503fb0<Object016b9108> held38; /* +0x38 */
     Ref00503fb0<Object016b9108> held40; /* +0x40: the first member released */
+    float axisLength;                   /* +0x48: registered */
+    float noteLength;                   /* +0x4c: registered */
+    u32 dispFlags;                      /* +0x50: registered */
+    u32 dispAttr;                       /* +0x54: registered */
 };
+
+extern Type00503fb0 *D_580ef28;
 
 #endif

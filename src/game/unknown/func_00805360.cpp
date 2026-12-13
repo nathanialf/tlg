@@ -1,5 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016ae140.h"
 #include "tlg_game_object016ae1c0.h"
 #include "tlg_game_object016bda38.h"
 #include "tlg_game_rotation.h"
@@ -132,4 +136,18 @@ Object016ae1c0::Object016ae1c0(const Name &name)
       unknown430(-1.0f), unknown434(0), unknown438(0)
 {
     Object016ae1c0::slot8();
+}
+
+/* derived name: the creator of Object016ae140 (the creator shape: the first
+ * argument is not used), in this file for the VECTOR_W it copies (this
+ * unit's, at 0x5819a30): its bytes allocated, the creation lock taken, the
+ * type's record left, and the object constructed in place: the root's
+ * constructor (0xcb6310) and the slots' constructor out of line, the rest
+ * inlined */
+Object016b9108 *FUN_007f46d0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016ae140));
+    D_59458a4.lock();
+    D_59458a8 = D_58199f0;
+    return new (memory) Object016ae140(name);
 }

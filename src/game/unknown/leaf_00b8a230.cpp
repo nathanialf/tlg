@@ -31,9 +31,9 @@ void FUN_00b8a230(Object00b8a230 *self, int index) /* derived name */
         }
     }
     if (self->unknown48)
-        self->unknown48->flags |= 0x40000000;
+        self->unknown48->buffer.header.flags |= 0x40000000;
     if (self->unknown50)
-        self->unknown50->flags |= 0x40000000;
+        self->unknown50->buffer.header.flags |= 0x40000000;
     if (self->unknown58)
-        self->unknown58->flags |= 0x40000000;
+        self->unknown58->buffer.header.flags |= 0x40000000;
 }

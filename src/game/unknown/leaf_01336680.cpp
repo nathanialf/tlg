@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_view01336680.h"
+#include "tlg_game_object016a7650.h"
 
 /* derived names: slot 5 of the vtable at 0x16c6418 (its pointer at
  * 0x16c6450), one of the vtables whose slot 0 is the destructor of
@@ -15,7 +15,7 @@ class Object013a6a50; /* derived name */
 
 void FUN_01336680(Object013a6a50 *) /* derived name */
 {
-    List01336680 *list = D_57c9390->list90;
+    List01336680 *list = D_57c9390->list90();
     for (u32 i = 0; i < list->count; ++i) {
         Entry01336680 *entry = list->at(i);
         if (entry->unknown8 == 0)
@@ -23,6 +23,6 @@ void FUN_01336680(Object013a6a50 *) /* derived name */
         Record01336680 *record = entry->record;
         if (record->records30.size() == 0)
             continue;
-        FUN_00c20c00(&currentView01336680()->holder31e30, record);
+        FUN_00c20c00(&D_57c9390->currentView()->holder31e30, record);
     }
 }

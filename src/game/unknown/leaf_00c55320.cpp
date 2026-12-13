@@ -20,7 +20,7 @@ Object016b85e0::Object016b85e0(const Name &name)
       unknown140(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f),
       localMin(FLOAT_BOUND, FLOAT_BOUND, FLOAT_BOUND, 1.0f), localMax(-1e9f, -1e9f, -1e9f, 1.0f),
       worldMin(1e9f, 1e9f, 1e9f, 1.0f), worldMax(-1e9f, -1e9f, -1e9f, 1.0f), index(-1),
-      unknown21c(1), unknown220(-1), unknown228(0), readers22c{0}
+      unknown21c(1), unknown220(-1), readers22c{0}
 {
     const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
     const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};

@@ -8,7 +8,7 @@ extern Type00503fb0 *D_57db090; /* derived name: the component's type */
 
 /* derived names: the component of the type D_57db090 points to, as far as
  * its array of objects at +0x4808, each named at +0xc */
-struct Component00416c70 : Component00503fb0 /* derived name */
+struct Component00416c70 : Object01343880 /* derived name */
 {
     u8 unknown34[0x47d4];
     Array05943280<Object016b9108 *> objects; /* +0x4808 */

@@ -23,7 +23,7 @@ struct Object00726050 { /* derived name */
 // 0x20; mov cl, al`) where the base shifts rcx itself (round 588D)
 int FUN_00726050(Object00726050 *self, unsigned index) /* derived name */
 {
-    if (Component00503fb0 *found = self->node->component(D_57ca3d0)) {
+    if (Object01343880 *found = self->node->component(D_57ca3d0)) {
         unsigned *words = reinterpret_cast<Fields0057ca430 *>(found)->held->words();
         if (!bitFieldOf(words[index], D_57ca430[4].field))
             return 0;

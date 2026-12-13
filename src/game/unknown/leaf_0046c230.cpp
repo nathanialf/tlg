@@ -25,7 +25,7 @@ struct Game0046c230 { /* derived name */
     Member0046c230 *unknown38; /* +0x38 */
 };
 
-struct Component0046c230 : Component00503fb0 { /* derived name */
+struct Component0046c230 : Object01343880 { /* derived name */
     u8 unknown34[0x460];
     bool unknown494; /* +0x494 */
 };

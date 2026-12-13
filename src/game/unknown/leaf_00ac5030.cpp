@@ -13,7 +13,7 @@
 /* derived names: the component of the type D_5946a58 points to, as seen
  * from here: a mode at +0xac and a weight at +0xbc, each change marked in
  * the object's flags (0x10 and 2) */
-struct Component00ac5030 : Component00503fb0 { /* derived name */
+struct Component00ac5030 : Object01343880 { /* derived name */
     u8 unknown34[0x78];
     int mode; /* +0xac */
     u8 unknownb0[0xc];

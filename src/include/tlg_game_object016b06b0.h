@@ -25,12 +25,6 @@ class Area008efa50 : public Object01343880 /* derived name */
         return unknown30 != 0;
     }
 
-    /* the node that holds the object */
-    const Object016b85e0 *node() const /* derived name */
-    {
-        return static_cast<const Object016b85e0 *>(unknown28);
-    }
-
     u8 unknown34[0x8c];
     Float4A low;  /* +0xc0 */
     Float4A high; /* +0xd0 */

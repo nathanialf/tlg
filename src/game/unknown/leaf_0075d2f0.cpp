@@ -36,7 +36,7 @@ void FUN_0075d2f0(Object016b85e0 *node, const int &key,
 {
     if (node) {
         unsigned next = 0;
-        Component00503fb0 *component = node->nextComponent(D_581b510, next);
+        Object01343880 *component = node->nextComponent(D_581b510, next);
         while (component) {
             Component0075d2f0 *keyed =
                 static_cast<Component0075d2f0 *>(static_cast<Object016b9108 *>(component));

@@ -75,5 +75,5 @@ void Object016a96d0::reset()
     value590->unknown110 = 50.0f;
     value590->unknown114 = 0;
     value590->unknown118 = 0;
-    held598.get()->FUN_000058a0();
+    held598.get()->slot5();
 }

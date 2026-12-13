@@ -17,7 +17,7 @@
  * padding */
 struct PhysicsBody00ea20b0; /* derived name: the physics world's body (its id at +0x34) */
 
-struct PhysicsExt : Component00503fb0 {
+struct PhysicsExt : Object01343880 {
     u8 unknown34[0x14];
     PhysicsBody00ea20b0 *body; /* +0x48: null while it has none (0xea214b) */
     int physicsType;           /* +0x50: "physicsType" */

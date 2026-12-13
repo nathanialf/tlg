@@ -44,7 +44,7 @@ void Object016b06b0::FUN_008efa50(const Area008efa50 *area)
     float y = 1.0f;
     float z = 1.0f;
     if (area && area->held()) {
-        const Object016b85e0 *node = area->node();
+        const Object016b85e0 *node = area->node;
         x = node->worldScale.x;
         y = node->worldScale.y;
         z = node->worldScale.z;

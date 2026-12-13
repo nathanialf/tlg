@@ -21,7 +21,7 @@ struct Object0061bf20 { /* derived name */
 void FUN_0061bf20(Object0061bf20 *self) /* derived name */
 {
     if (Object016b85e0 *node = self->holder->node) {
-        if (Component00503fb0 *component = node->component(D_58143e0))
+        if (Object01343880 *component = node->component(D_58143e0))
             static_cast<CharacterControllerExt *>(component)->hasFocus = 1;
     }
 }

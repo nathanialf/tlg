@@ -25,25 +25,6 @@ extern u64 D_5989988;
 void *FUN_00d67350(size_t size);               /* derived name */
 void FUN_00d67820(void *block, unsigned size); /* derived name */
 
-/* derived name: a short wait for a lock another thread holds: a 100000 ns
- * timer on the thread's queue and a wait for its event, or, where the timer
- * cannot be armed, a sleep of one microsecond (Lock059458a4::lock's wait) */
-inline void waitForLock() /* derived name */
-{
-    SceKernelTimespec time;
-    time.tv_sec = 0;
-    time.tv_nsec = 100000;
-    SceKernelUseconds timeout = 1;
-    SceKernelEqueue queue = D_16dc0a8;
-    if (sceKernelAddHRTimerEvent(queue, 0, &time, 0) == 0) {
-        SceKernelEvent event;
-        int count = 0;
-        sceKernelWaitEqueue(queue, &event, 1, &count, &timeout);
-    } else {
-        sceKernelUsleep(1);
-    }
-}
-
 /* derived name: the bucket taken: its word exchanged from the chain's first
  * index to the same with bit 31 set, waiting while another thread holds it;
  * the first index it held is returned */

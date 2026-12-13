@@ -32,12 +32,12 @@ int FUN_00e6c620(lua_State *state) /* derived name */
         FUN_00e81bd0(&second, state, 2);
         Name typeName(second);
         Object016b85e0 *node = static_cast<Object016b85e0 *>(D_17ac870[nodeName.index].record18);
-        Component00503fb0 *found = 0;
+        Object01343880 *found = 0;
         if (node && ((node->flags16 & 4) || threadMayUse()) && node->isKindOf(D_5939080))
             found = node->component(D_5945a38->type(typeName));
         if (found) {
             /* held while its name is pushed */
-            Ref00503fb0<Component00503fb0> component(found);
+            Ref00503fb0<Object01343880> component(found);
             pushString(state, component.get()->Object016b9108::name.string());
         } else {
             pushString(state, typeName.string());

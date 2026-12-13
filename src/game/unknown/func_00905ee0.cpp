@@ -23,11 +23,10 @@ extern Type00503fb0 *D_5948180;       /* derived name */
 // result through a decrement of its own on each exit (the brief's class of
 // the count's address formed twice); 17/140, 492 bytes against 508. The
 // same in FUN_009060e0.
-void FUN_00905ee0(Array05943280<Component00503fb0 *> *found,
-                  Object016b85e0 *node) /* derived name */
+void FUN_00905ee0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) /* derived name */
 {
     if (node) {
-        if (Component00503fb0 *component = node->findComponent(D_581b798))
+        if (Object01343880 *component = node->findComponent(D_581b798))
             found->push(component);
     }
     for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
@@ -38,11 +37,10 @@ void FUN_00905ee0(Array05943280<Component00503fb0 *> *found,
     }
 }
 
-void FUN_009060e0(Array05943280<Component00503fb0 *> *found,
-                  Object016b85e0 *node) /* derived name */
+void FUN_009060e0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) /* derived name */
 {
     if (node) {
-        if (Component00503fb0 *component = node->findComponent(D_5948180))
+        if (Object01343880 *component = node->findComponent(D_5948180))
             found->push(component);
     }
     for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
@@ -73,7 +71,7 @@ void FUN_00906400(Object016b85e0 *node, Box00906400 *box) /* derived name */
     if (!node)
         return;
     unsigned next = 0;
-    for (Component00503fb0 *found = node->nextComponent(D_5948180, next); found;
+    for (Object01343880 *found = node->nextComponent(D_5948180, next); found;
          found = node->nextComponent(D_5948180, next)) {
         Renderable008f3650 *renderable = static_cast<Renderable008f3650 *>(found);
         if (renderable->type == D_59385b8 || (renderable->flags38 & 0x101))

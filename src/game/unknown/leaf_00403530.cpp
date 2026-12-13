@@ -40,7 +40,7 @@ void Object016a96d0::callPhysicsBgTick(float step)
 {
     ThreadHeapScope05943280 scope(heap.get());
     ScriptArgument00a2efa0 arguments[3];
-    arguments[0].set(1, unknown28);
+    arguments[0].set(1, node);
     arguments[1].set(1, this);
     arguments[2].set(4, step);
     int result = 0;

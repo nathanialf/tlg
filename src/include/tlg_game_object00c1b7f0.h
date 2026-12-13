@@ -101,7 +101,7 @@ struct Records013cd810 {    /* derived name */
     void read(Ref00503fb0<Target0059d4e0> target); /* derived name: leaf_013cd810.cpp */
 };
 struct Context016b4560; /* tlg_game_base016b4560.h */
-struct Component00503fb0;
+struct Object01343880;
 
 /* derived names: the second base, at +0x40, of the 59 classes over
  * Object00c1b7f0 whose destructors call 0x13cd320 on it (`lea rdi,
@@ -186,10 +186,10 @@ class Object013cd320 /* derived name */
   public:
     /* +0xc0 to +0xd8: the components of four types the derived class finds
      * on its node (FUN_010e9860) */
-    Component00503fb0 *componentc0;
-    Component00503fb0 *componentc8;
-    Component00503fb0 *componentd0;
-    Component00503fb0 *componentd8;
+    Object01343880 *componentc0;
+    Object01343880 *componentc8;
+    Object01343880 *componentd0;
+    Object01343880 *componentd8;
     /* +0xe0 to +0x100: set by FUN_013cd810 from the context */
     Records013cd810 recordse0; /* +0xe0: the first records of the body's target */
     Body0059d4e0 *bodyf0;      /* +0xf0: the context's body again */

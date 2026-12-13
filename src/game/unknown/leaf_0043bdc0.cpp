@@ -13,7 +13,7 @@ extern Type00503fb0 *D_5820840; /* derived name: the child's type */
 /* derived names: the marker component (leaf_00ad11a0.cpp's
  * Component057d4a68): the skeleton of its model at +0xc0 and the state
  * FUN_0043bdc0 keeps at +0x49d */
-struct Component0043bdc0 : Component00503fb0 /* derived name */
+struct Component0043bdc0 : Object01343880 /* derived name */
 {
     u8 unknown34[0x8c];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
@@ -30,7 +30,7 @@ struct Component0043bdc0 : Component00503fb0 /* derived name */
  * named, given the record's object at +0x260 and made the joint's child)
  * and its slot 10 called; otherwise its slot 14 is called with 1. Called
  * by FUN_00ad1ad0 for a marker event. */
-void FUN_0043bdc0(Component00503fb0 *component, bool t) /* derived name */
+void FUN_0043bdc0(Object01343880 *component, bool t) /* derived name */
 {
     Component0043bdc0 *self = static_cast<Component0043bdc0 *>(component);
     if (t == self->unknown49d)

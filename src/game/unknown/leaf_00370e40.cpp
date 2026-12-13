@@ -54,9 +54,9 @@ int FUN_00370e40(CondorAi2Controller *self, Object016a8430 *object,
     const char *wanted = kind.string();
     Made002d8aa0 *made = 0;
     const char *string = name->string();
-    if (string && object && object->unknown28) {
-        Record057cb848 *record = static_cast<Record057cb848 *>(
-            FUN_00c57870(static_cast<Object016b85e0 *>(object->unknown28), D_57cb848, 0));
+    if (string && object && object->node) {
+        Record057cb848 *record =
+            static_cast<Record057cb848 *>(FUN_00c57870(object->node, D_57cb848, 0));
         if (record) {
             Entry057cb848 *entry = record->entry(Name(Name::intern(wanted)));
             Array01343a80<Record002db4b0> forward;

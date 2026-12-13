@@ -31,7 +31,7 @@ struct Part00470140_370 { /* derived name */
     Record00470140 *unknown78; /* +0x78 */
 };
 
-struct Component00470140 : Component00503fb0 { /* derived name */
+struct Component00470140 : Object01343880 { /* derived name */
     u8 unknown34[0x308];
     Part00470140_340 *part340; /* +0x340 */
     u8 unknown348[0x28];

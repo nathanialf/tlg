@@ -7,7 +7,7 @@
  * type D_581ce88 points to has the count at +0xe0 raised (FUN_00857df0) or
  * lowered (FUN_00857f80); returns 1. The first argument is not read (the
  * handlers of leaf_00858390.cpp). The classes are not traced. */
-struct Counted00857df0 : Component00503fb0 /* derived name */
+struct Counted00857df0 : Object01343880 /* derived name */
 {
     u8 unknown34[0xac];
     int counte0; /* +0xe0 */
@@ -28,7 +28,7 @@ int FUN_00857df0(void *, const Object00857df0 *self) /* derived name */
     Object016b85e0 *node = findNamed<Object016b85e0>(self->name14, D_5939080);
     if (node) {
         unsigned next = 0;
-        for (Component00503fb0 *component = node->findComponent(D_581ce88, next); component;
+        for (Object01343880 *component = node->findComponent(D_581ce88, next); component;
              component = node->findComponent(D_581ce88, next))
             static_cast<Counted00857df0 *>(component)->counte0++;
     }
@@ -40,7 +40,7 @@ int FUN_00857f80(void *, const Object00857df0 *self) /* derived name */
     Object016b85e0 *node = findNamed<Object016b85e0>(self->name14, D_5939080);
     if (node) {
         unsigned next = 0;
-        for (Component00503fb0 *component = node->findComponent(D_581ce88, next); component;
+        for (Object01343880 *component = node->findComponent(D_581ce88, next); component;
              component = node->findComponent(D_581ce88, next))
             static_cast<Counted00857df0 *>(component)->counte0--;
     }

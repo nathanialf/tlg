@@ -26,7 +26,7 @@ struct Value00b4cb70 { /* derived name: the component's int at +0x5c */
 void FUN_00b4cb70(Node00b4cb70 *self) /* derived name */
 {
     self->flags580 &= ~1;
-    if (Component00503fb0 *component = self->component(D_5946a58)) {
+    if (Object01343880 *component = self->component(D_5946a58)) {
         Value00b4cb70 *view = reinterpret_cast<Value00b4cb70 *>(component);
         if (view->value != int(0x80000000)) {
             view->value = 0x80000000;
@@ -43,7 +43,7 @@ void FUN_00b4ca50(Node00b4cb70 *self, int on) /* derived name */
 {
     if (on) {
         self->flags580 |= 1;
-        if (Component00503fb0 *component = self->component(D_5946a58)) {
+        if (Object01343880 *component = self->component(D_5946a58)) {
             Value00b4cb70 *view = reinterpret_cast<Value00b4cb70 *>(component);
             if (view->value != 0) {
                 view->value = 0;

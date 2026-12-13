@@ -12,11 +12,11 @@ extern Type00503fb0 *D_5948180; /* derived name: the type of the components visi
  * at its end, two copies in the base); then every child is walked the same way. The
  * components' twin of FUN_01358440. The children counted unsigned (`movsxd` at each
  * use). isKindOf is inlined by the link (func_00503fb0.cpp in the module). */
-void FUN_01370670(Object016b85e0 *node, void (*visit)(Component00503fb0 *, void *),
+void FUN_01370670(Object016b85e0 *node, void (*visit)(Object01343880 *, void *),
                   void *context) /* derived name */
 {
     unsigned next = 0;
-    for (Component00503fb0 *component = node->nextComponent(D_5948180, next); component;
+    for (Object01343880 *component = node->nextComponent(D_5948180, next); component;
          component = node->nextComponent(D_5948180, next))
         visit(component, context);
     for (unsigned index = 0; index < node->children.size(); ++index)

@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ae7e0.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the record at +0x8 of the object the pointer at 0x57c9390
  * holds: three arrays with a lock each (the locks at +0x44, +0x5c and +0x74,
@@ -43,8 +44,7 @@ void FUN_008461b0(Object016ae7e0 *self)
     FUN_00818e60(self);
     if (Record057c9390_8 *record = D_57c9390->unknown8) {
         record->nodes.lock.lock();
-        record->nodes.add(
-            Ref00503fb0<Object016b9108>(static_cast<Object016b9108 *>(self->unknown28)));
+        record->nodes.add(Ref00503fb0<Object016b9108>(self->node));
         record->nodes.lock.unlock();
         record->types.lock.lock();
         record->types.add(self->Type);
@@ -72,8 +72,7 @@ void FUN_008461b0(Object016ae7e0 *self)
 void FUN_008465b0(Object016ae7e0 *self)
 {
     if (Record057c9390_8 *record = D_57c9390->unknown8) {
-        int index = record->nodes.indexOf(
-            Ref00503fb0<Object016b9108>(static_cast<Object016b9108 *>(self->unknown28)));
+        int index = record->nodes.indexOf(Ref00503fb0<Object016b9108>(self->node));
         if (index != -1) {
             record->nodes.lock.lock();
             record->nodes.removeAt(index);

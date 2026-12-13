@@ -67,7 +67,7 @@ int FUN_00aba730(Object00aba730 *self, Argument00aba730 *argument) /* derived na
     Object016b85e0 *node = self->node;
     if (!node)
         return 0;
-    Component00503fb0 *found = node->component(D_5814678);
+    Object01343880 *found = node->component(D_5814678);
     if (!found)
         return 0;
     Component00aba730 *component = reinterpret_cast<Component00aba730 *>(found);

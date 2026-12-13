@@ -16,7 +16,7 @@
  * "override_naviSensor" +0x4c, "override_gameObjectType_Animal" +0x50,
  * "Tag" +0x54, "useVisiblePortalBoxType" +0x58, "Entity" +0x60 and +0x68
  * and "specialType" +0x88 */
-struct SmallAnimalGeneratorExt : Component00503fb0 {
+struct SmallAnimalGeneratorExt : Object01343880 {
     u8 unknown34[0x54];
     int specialType; /* +0x88: "specialType" (FUN_00503fb0's search wants 3) */
 };

@@ -971,3 +971,23 @@ drops that store only when the destructor body is empty and every own field's de
 (`CGClass.cpp:1356-1368`, `:1293-1352`; bases are not checked), so a member whose destructor is defined in another
 unit keeps it. The member sits at +0x30, four bytes no code in the executable writes or reads (the creator
 0x130a930; the slots 0x131f240..0x131f330).
+
+**D108, addendum (2026-12-14): the try-lock takes the value it stores.** The base exchanges 0 for 0x10000 at 53
+zero-expected sites, each with the flags copy (0xc55095, 0x139fb9a; 0x90cfe7 stores 2), so `tryLock(volatile int
+*word, int value)` carries the value; the lock's own callers pass 1. 2,503 units hashed before and after: none
+moved. The read lock's writer side (`lockWrite`, `unlockWrite`) is built on it.
+
+## D114. The entity component is one class, and its constructor is not seen by its users (2026-12-14)
+
+**One model.** `Component00503fb0` (no virtuals, `tlg_game_node.h`) and `Object01343880` (the registered
+EntityExt, with slots 5 to 8) were two models of the entity's component. The entity's own functions call those
+slots on its components (0xc573ef and the removal at 0xc575d0), so the component is the class with the virtuals:
+`Component00503fb0` is gone, `Object01343880` is defined in `tlg_game_node.h`, its +0x28 is the owning node
+(`Object016b85e0 *node`), and slot 5 takes the node. 412 units that mention either name were hashed before and
+after (round 1852B): no rowed function moved; 17 row symbols follow the rename.
+
+**The constructor.** It is declared in the class and defined in one unit (`leaf_00c5a000.cpp`); the link inlines
+it. The base's creators show it: FUN_00d15640 stores +0x30 alone and +0x34..+0x43 as one vector, which the
+unit-stage vectoriser only leaves when the base's fields are not in view. Over the whole module (round 1868X): 7
+functions change, no row moves, two functions become equal (FUN_00d15640; `Object016ab4e8`'s constructor at
+0x5322e0, a row of this landing).

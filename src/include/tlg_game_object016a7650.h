@@ -5,8 +5,13 @@
 #define TLG_GAME_OBJECT016A7650_H
 
 #include "tlg_types.h"
+#include "tlg_game_member057c9390_78.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b1bc8.h"
+#include "tlg_game_object016abe10.h"
+#include "tlg_game_tracking00830610.h"
+#include "tlg_game_view01336680.h"
 
 /* derived names: the class whose vtable is at 0x16a7650
  * (config/vtables.derived.base.txt, stored by its creator FUN_00203010,
@@ -15,7 +20,7 @@
  * first). Not a counted object (slot 2 is FUN_001bd010, not a release).
  * The destructor releases the 39 counted references from +0x8 to +0x138,
  * last first. The other files read the same object through partial views
- * (Object057c9390, Game057c9390, Record057c9390, World057c9390), not yet
+ * (Game057c9390, Record057c9390, World057c9390), not yet
  * merged into this class. The destructor is the class's key function
  * (leaf_001bbc30.cpp), so that unit emits the vtable and the destructors. */
 class Object016a7650 /* derived name */
@@ -26,8 +31,8 @@ class Object016a7650 /* derived name */
     Object016a7650()
         : unknown150(-1), unknown154(0), unknown158(0), unknown15c(0), unknown160(0), unknown164(0),
           unknown168(0), unknown16c(0), unknown170(0), unknown174(0), unknown178(0), unknown17c(0),
-          unknown180(0), unknown184(0), unknown188(0), unknown18c(0), unknown190(0), unknown194(0),
-          unknown198(0), unknown19c(0)
+          unknown180(0.0f), unknown184(0), unknown188(0), unknown18c(0), unknown190(0),
+          unknown194(0), unknown198(0), unknown19c(0)
     {
         speeds[0] = 0.0f;
         speeds[1] = 0.0f;
@@ -37,47 +42,88 @@ class Object016a7650 /* derived name */
 
     virtual ~Object016a7650();
 
+    /* the object at +0x78, null when there is none */
+    Member057c9390_78 *sounds() const /* derived name */
+    {
+        return held78.get();
+    }
+
+    /* the holder of every relocater, at +0x118 (FUN_00b480b0 hands it a new
+     * RBRelocateExt: `mov rdi, [rax+0x118]` at 0xb48236) */
+    Object016b1bc8 *relocaters() const /* derived name */
+    {
+        return held118.get();
+    }
+
+    /* the cameras at +0x40, null when there are none (the camera's
+     * constructor and destructor test them, `test rdi, rdi` at 0x617a9f) */
+    Cameras00617af0 *cameras() const /* derived name */
+    {
+        return held40.get();
+    }
+
+    /* the list at +0x90 (FUN_01336680 walks its entries) */
+    List01336680 *list90() const /* derived name */
+    {
+        return held90.get();
+    }
+
+    /* the view in use: the owner's at +0x98, or while bit 0 of its flags is
+     * set the game's current one (FUN_01336680, FUN_00a00010 at 0xa0013e) */
+    View01336680 *currentView() const /* derived name */
+    {
+        Owner01336680 *owner = held98.get();
+        return (owner->flags & 1) ? D_5938c40->views[D_5938c40->current] : owner->view;
+    }
+
+    /* the tracking at +0x138 (FUN_00830b30 hands it a tracked object,
+     * FUN_013403e0 walks its components) */
+    Tracking00830610 *tracking() const /* derived name */
+    {
+        return held138.get();
+    }
+
   private:
-    Ref00503fb0<Object016b9108> held8;   /* +0x8 */
-    Ref00503fb0<Object016b9108> held10;  /* +0x10 */
-    Ref00503fb0<Object016b9108> held18;  /* +0x18 */
-    Ref00503fb0<Object016b9108> held20;  /* +0x20 */
-    Ref00503fb0<Object016b9108> held28;  /* +0x28 */
-    Ref00503fb0<Object016b9108> held30;  /* +0x30 */
-    Ref00503fb0<Object016b9108> held38;  /* +0x38 */
-    Ref00503fb0<Object016b9108> held40;  /* +0x40 */
-    Ref00503fb0<Object016b9108> held48;  /* +0x48 */
-    Ref00503fb0<Object016b9108> held50;  /* +0x50 */
-    Ref00503fb0<Object016b9108> held58;  /* +0x58 */
-    Ref00503fb0<Object016b9108> held60;  /* +0x60 */
-    Ref00503fb0<Object016b9108> held68;  /* +0x68 */
-    Ref00503fb0<Object016b9108> held70;  /* +0x70 */
-    Ref00503fb0<Object016b9108> held78;  /* +0x78 */
-    Ref00503fb0<Object016b9108> held80;  /* +0x80 */
-    Ref00503fb0<Object016b9108> held88;  /* +0x88 */
-    Ref00503fb0<Object016b9108> held90;  /* +0x90 */
-    Ref00503fb0<Object016b9108> held98;  /* +0x98 */
-    Ref00503fb0<Object016b9108> helda0;  /* +0xa0 */
-    Ref00503fb0<Object016b9108> helda8;  /* +0xa8 */
-    Ref00503fb0<Object016b9108> heldb0;  /* +0xb0 */
-    Ref00503fb0<Object016b9108> heldb8;  /* +0xb8 */
-    Ref00503fb0<Object016b9108> heldc0;  /* +0xc0 */
-    Ref00503fb0<Object016b9108> heldc8;  /* +0xc8 */
-    Ref00503fb0<Object016b9108> heldd0;  /* +0xd0 */
-    Ref00503fb0<Object016b9108> heldd8;  /* +0xd8 */
-    Ref00503fb0<Object016b9108> helde0;  /* +0xe0 */
-    Ref00503fb0<Object016b9108> helde8;  /* +0xe8 */
-    Ref00503fb0<Object016b9108> heldf0;  /* +0xf0 */
-    Ref00503fb0<Object016b9108> heldf8;  /* +0xf8 */
-    Ref00503fb0<Object016b9108> held100; /* +0x100 */
-    Ref00503fb0<Object016b9108> held108; /* +0x108 */
-    Ref00503fb0<Object016b9108> held110; /* +0x110 */
-    Ref00503fb0<Object016b9108> held118; /* +0x118 */
-    Ref00503fb0<Object016b9108> held120; /* +0x120 */
-    Ref00503fb0<Object016b9108> held128; /* +0x128 */
-    Ref00503fb0<Object016b9108> held130; /* +0x130 */
-    Ref00503fb0<Object016b9108> held138; /* +0x138 */
-    float speeds[4];                     /* +0x140: the four speeds (Game057c9390) */
+    Ref00503fb0<Object016b9108> held8;     /* +0x8 */
+    Ref00503fb0<Object016b9108> held10;    /* +0x10 */
+    Ref00503fb0<Object016b9108> held18;    /* +0x18 */
+    Ref00503fb0<Object016b9108> held20;    /* +0x20 */
+    Ref00503fb0<Object016b9108> held28;    /* +0x28 */
+    Ref00503fb0<Object016b9108> held30;    /* +0x30 */
+    Ref00503fb0<Object016b9108> held38;    /* +0x38 */
+    Ref00503fb0<Cameras00617af0> held40;   /* +0x40 */
+    Ref00503fb0<Object016b9108> held48;    /* +0x48 */
+    Ref00503fb0<Object016b9108> held50;    /* +0x50 */
+    Ref00503fb0<Object016b9108> held58;    /* +0x58 */
+    Ref00503fb0<Object016b9108> held60;    /* +0x60 */
+    Ref00503fb0<Object016b9108> held68;    /* +0x68 */
+    Ref00503fb0<Object016b9108> held70;    /* +0x70 */
+    Ref00503fb0<Member057c9390_78> held78; /* +0x78 */
+    Ref00503fb0<Object016b9108> held80;    /* +0x80 */
+    Ref00503fb0<Object016b9108> held88;    /* +0x88 */
+    Ref00503fb0<List01336680> held90;      /* +0x90 */
+    Ref00503fb0<Owner01336680> held98;     /* +0x98 */
+    Ref00503fb0<Object016b9108> helda0;    /* +0xa0 */
+    Ref00503fb0<Object016b9108> helda8;    /* +0xa8 */
+    Ref00503fb0<Object016b9108> heldb0;    /* +0xb0 */
+    Ref00503fb0<Object016b9108> heldb8;    /* +0xb8 */
+    Ref00503fb0<Object016b9108> heldc0;    /* +0xc0 */
+    Ref00503fb0<Object016b9108> heldc8;    /* +0xc8 */
+    Ref00503fb0<Object016b9108> heldd0;    /* +0xd0 */
+    Ref00503fb0<Object016b9108> heldd8;    /* +0xd8 */
+    Ref00503fb0<Object016b9108> helde0;    /* +0xe0 */
+    Ref00503fb0<Object016b9108> helde8;    /* +0xe8 */
+    Ref00503fb0<Object016b9108> heldf0;    /* +0xf0 */
+    Ref00503fb0<Object016b9108> heldf8;    /* +0xf8 */
+    Ref00503fb0<Object016b9108> held100;   /* +0x100 */
+    Ref00503fb0<Object016b9108> held108;   /* +0x108 */
+    Ref00503fb0<Object016b9108> held110;   /* +0x110 */
+    Ref00503fb0<Object016b1bc8> held118;   /* +0x118 */
+    Ref00503fb0<Object016b9108> held120;   /* +0x120 */
+    Ref00503fb0<Object016b9108> held128;   /* +0x128 */
+    Ref00503fb0<Object016b9108> held130;   /* +0x130 */
+    Ref00503fb0<Tracking00830610> held138; /* +0x138 */
+    float speeds[4];                       /* +0x140: the four speeds (Game057c9390) */
     int unknown150;
     int unknown154;
     int unknown158;
@@ -90,7 +136,8 @@ class Object016a7650 /* derived name */
     int unknown174;
     int unknown178;
     int unknown17c;
-    int unknown180;
+    float
+        unknown180; /* a float: FUN_001b1090 stores one there (`vmovss [rbx+0x180], xmm1` at 0x1b10d7) */
     int unknown184;
     int unknown188;
     int unknown18c;
@@ -99,5 +146,21 @@ class Object016a7650 /* derived name */
     int unknown198;
     int unknown19c;
 };
+
+/* derived name: the pointer to the game's record (FUN_00203010 sets it, the
+ * destructor FUN_001bbc30 clears it) */
+extern Object016a7650 *D_57c9390;
+
+/* the camera's constructor (tlg_game_object016abe10.h), here after the
+ * record's class: the record read first, then the kind 4 (its store after
+ * the record's load, 0x617a87 and 0x617a8e), then the camera added to the
+ * cameras when the record has them (FUN_00617960 from 0x617a6d) */
+inline Object016abe10::Object016abe10(const Name &name) : Object01343880(name)
+{
+    Object016a7650 *record = D_57c9390;
+    kind = 4;
+    if (record && record->cameras())
+        FUN_00613060(record->cameras(), this);
+}
 
 #endif

@@ -126,7 +126,7 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     int category_id;         /* +0x17c: registered */
 };
 
-static_assert(offsetof(Object016ba7f8, unknown28) == 0x28 &&
+static_assert(offsetof(Object016ba7f8, node) == 0x28 &&
                   offsetof(Object016ba7f8, target88) == 0x88 &&
                   offsetof(Object016ba7f8, level98) == 0x98 &&
                   offsetof(Object016ba7f8, arrayA0) == 0xa0 && sizeof(Object016ba7f8) == 0x180,

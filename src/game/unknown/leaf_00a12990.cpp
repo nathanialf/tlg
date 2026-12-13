@@ -49,7 +49,7 @@ int FUN_00a12990(lua_State *state) /* derived name */
         FUN_00c8c290(&reader, &object);
         if (object && object->isKindOf(D_5946a58)) {
             Component00a12990 *component = static_cast<Component00a12990 *>(object);
-            Object016b85e0 *node = static_cast<Object016b85e0 *>(component->unknown28);
+            Object016b85e0 *node = component->node;
             node->setPosition(component->position);
             node->setRotation(component->rotation);
         }

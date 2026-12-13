@@ -19,7 +19,7 @@ void FUN_009f5540(Ref00503fb0<Object016b9108> *reference, Object016b85e0 *node)
         reference->clear();
         return;
     }
-    Component00503fb0 *held = static_cast<Component00503fb0 *>(reference->get());
+    Object01343880 *held = static_cast<Object01343880 *>(reference->get());
     if (held && held->node == node)
         return;
     reference->set(node->component(D_5946a58));

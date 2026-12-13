@@ -12,7 +12,7 @@
  * is leaf_0046d150.cpp's: the soldier's own name at +0x39c, else the name
  * at +0x58 of the record FUN_002a45c0 finds for the key at 0x57d5304 in its
  * node, else the name at 0x57d4f60. */
-struct Soldier0046d290 : Component00503fb0 { /* derived name: leaf_0046d150.cpp's Soldier0046d150 */
+struct Soldier0046d290 : Object01343880 { /* derived name: leaf_0046d150.cpp's Soldier0046d150 */
     u8 unknown34[0x368];
     Name subtype; /* +0x39c */
 };

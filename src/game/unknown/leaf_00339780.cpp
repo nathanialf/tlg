@@ -21,7 +21,7 @@ int FUN_00339780(lua_State *state) /* derived name */
     if (!object || !object->isKindOf(D_57cc6c8))
         return 0;
     Object016a8430 *condor = static_cast<Object016a8430 *>(object);
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(condor->unknown28);
+    Object016b85e0 *node = condor->node;
     const Skeleton0148a5e0 skeleton = {condor->referencec0.get()};
     FUN_00d91880(state, 0, 0);
     const unsigned count = condor->bodyBoneNames.size();

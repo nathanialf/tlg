@@ -19,12 +19,12 @@ Entry057cb848 *FUN_002c06a0(Record057cb848 *self, const char *string); /* derive
 void Object016a8430::slot20(float step)
 {
     ThreadHeapScope05943280 scope(heap.get());
-    if (Record057cb848 *record = recordOf(static_cast<Object016b85e0 *>(unknown28))) {
+    if (Record057cb848 *record = recordOf(node)) {
         if (Entry057cb848 *turn = FUN_002c06a0(record, "turn")) {
             turn->blocked = 0;
-            if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown28)) {
+            if (Object016b85e0 *node = this->node) {
                 unsigned next = 0;
-                while (Component00503fb0 *found = node->findComponent(D_57caf68, next)) {
+                while (Object01343880 *found = node->findComponent(D_57caf68, next)) {
                     Object016a7be0 *surface = static_cast<Object016a7be0 *>(found);
                     if (D_57cdfd4 == surface->assetName) {
                         if (Object016a7be0 *ahead = surface->Ai2SurfaceAbstractExt.get()) {

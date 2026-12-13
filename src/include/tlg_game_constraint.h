@@ -64,7 +64,7 @@ class Constraint : public PhysicsExt
  * "ConstraintTargetExt", the parent "EntityExt", the size 0x40; the type at
  * D_5945c20) with the
  * field record "Constraint" at +0x38 */
-class ConstraintTargetExt : public Component00503fb0
+class ConstraintTargetExt : public Object01343880
 {
   public:
     u8 unknown34[0x4];

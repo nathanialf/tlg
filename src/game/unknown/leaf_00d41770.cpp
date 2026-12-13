@@ -3,12 +3,11 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 
-void FUN_00d4d100(Array05943280<Component00503fb0 *> *found,
-                  Object016b85e0 *node); /* derived name */
+void FUN_00d4d100(Array05943280<Object01343880 *> *found, Object016b85e0 *node); /* derived name */
 
 /* derived names: a component of the type at 0x5948f08 (the ones
  * FUN_00d4d100 collects): a value at +0x19c */
-struct Target00d41770 : public Component00503fb0 { /* derived name */
+struct Target00d41770 : public Object01343880 { /* derived name */
     u8 unknown34[0x168];
     int unknown19c; /* +0x19c */
 };
@@ -23,7 +22,7 @@ class Object00d41770 : public Object016b9108 /* derived name */
     u8 unknown30[0x4];
     int value34; /* +0x34 */
     u8 unknown38[0x10];
-    Array05943280<Component00503fb0 *> components; /* +0x48 */
+    Array05943280<Object01343880 *> components; /* +0x48 */
 };
 
 /* derived names: with flag 2 at +0x16 and a node whose bit 0 at +0x24 is

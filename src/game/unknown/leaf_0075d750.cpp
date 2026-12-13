@@ -19,10 +19,10 @@ extern Type00503fb0 *D_581b510; /* derived name: the "AreaFx" component's type *
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked) /* derived name */
 {
-    Component00503fb0 *found = 0;
+    Object01343880 *found = 0;
     if (node) {
         unsigned next = 0;
-        for (Component00503fb0 *each = node->nextComponent(D_581b510, next); each;
+        for (Object01343880 *each = node->nextComponent(D_581b510, next); each;
              each = node->nextComponent(D_581b510, next)) {
             GameObjectExt *component = static_cast<GameObjectExt *>(each);
             if (skipMarked && ((component->flags5c & 1) || component->unknown30 == 0))

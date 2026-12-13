@@ -19,7 +19,7 @@ void FUN_00aa8750(Object016b9108 *system, Object016b2930 *owner, float step);
 // or `setne cl`, joined), stores it, then tests `suspend == 1` and the joined value (0xa8e0b8 to
 // 0xa8e0d0). Reading the field again for the == 1 test gives the same bytes; the source of the
 // join's survival is the open lead
-void FUN_00a8e090(Component00503fb0 *component, float step)
+void FUN_00a8e090(Object01343880 *component, float step)
 {
     Object016b2930 *self = reinterpret_cast<Object016b2930 *>(component);
     const int suspended = self->suspend;

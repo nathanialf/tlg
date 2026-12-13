@@ -56,11 +56,11 @@ class Object0046bf30 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     Object016b85e0 *node28; /* +0x28 */
     u8 unknown30[0x30];
-    int mode60;                                       /* +0x60 */
-    bool found64;                                     /* +0x64 */
-    AtomicRef0045c470<Object016b85e0> part68;         /* +0x68 */
-    AtomicRef0045c470<Object0046bf30_70> part70;      /* +0x70 */
-    AtomicRef0045c470<Component00503fb0> component78; /* +0x78 */
+    int mode60;                                    /* +0x60 */
+    bool found64;                                  /* +0x64 */
+    AtomicRef0045c470<Object016b85e0> part68;      /* +0x68 */
+    AtomicRef0045c470<Object0046bf30_70> part70;   /* +0x70 */
+    AtomicRef0045c470<Object01343880> component78; /* +0x78 */
 };
 
 static_assert(offsetof(Object0046bf30, found64) == 0x64 &&
@@ -70,7 +70,7 @@ static_assert(offsetof(Object0046bf30, found64) == 0x64 &&
 /* the parts and the component under the node (leaf_004b02b0.cpp): true and
  * the three stored when all three are found, the three cleared first */
 bool FUN_004b02b0(Object016b85e0 *node, Object016b9108 **second, Object016b9108 **first,
-                  Component00503fb0 **component); /* derived name */
+                  Object01343880 **component); /* derived name */
 
 /* the three looked up again unless they are found and usable
  * (leaf_004b0d60.cpp) */

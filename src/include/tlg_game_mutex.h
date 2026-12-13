@@ -96,4 +96,26 @@ class MutexLock013847e0 /* derived name */
     Mutex013847e0 &mutex;
 };
 
+/* derived names: a mutex and a word set while it is held (the lock of the
+ * record's list at +0xb0, leaf_00908b80.cpp; of the game's list of
+ * emitters at +0xf0, 0xe873b6 to 0xe873c6 and 0xe874fd to 0xe8750b; as
+ * leaf_00cb5f90.cpp's) */
+struct Lock00911230 { /* derived name */
+
+    void lock() /* derived name */
+    {
+        scePthreadMutexLock(&mutex);
+        busy = 1;
+    }
+
+    void unlock() /* derived name */
+    {
+        busy = 0;
+        scePthreadMutexUnlock(&mutex);
+    }
+
+    pthread_mutex_t mutex; /* +0x0 */
+    int busy;              /* +0x8 */
+};
+
 #endif

@@ -16,7 +16,7 @@
  * "raycastScale_Physics" +0x40, "raycastScale_SkinMesh" +0x44, "SceneRoot"
  * +0x48, "attachOffset" +0x50, "dragLocalOffset" +0x60, "dragScale" +0x70,
  * "dragLinear" +0x74 and "dragSquare" +0x78 */
-struct AttachingProjectileExt : Component00503fb0 {
+struct AttachingProjectileExt : Object01343880 {
     /* +0x34: "flag"; the script functions PhysicsSetAPFlag_* set or clear
      * one bit each (FUN_00a14a60: 0x10) */
     unsigned flags34;

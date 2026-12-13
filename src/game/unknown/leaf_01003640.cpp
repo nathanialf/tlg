@@ -21,7 +21,7 @@ extern Name D_5ad7e78;          /* derived name */
  * +0x30 non-zero (the test of leaf_004afa60.cpp's isActive); 0 when none is */
 static inline GameObjectExt *findActive(Object016b85e0 *node, unsigned &next) /* derived name */
 {
-    for (Component00503fb0 *found = node->findComponent(D_581b510, next); found;
+    for (Object01343880 *found = node->findComponent(D_581b510, next); found;
          found = node->findComponent(D_581b510, next)) {
         GameObjectExt *component = static_cast<GameObjectExt *>(found);
         if (!(component->flags5c & 1) && component->unknown30 != 0)

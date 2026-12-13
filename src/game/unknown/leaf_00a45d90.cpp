@@ -15,7 +15,7 @@
  * name "Impulse.Sound.enter" and the component's node's name to the
  * dispatcher at +0xd0 of the object the pointer at 0x5938c40 holds. No
  * results. The types are not traced beyond these fields. */
-struct Component00a45d90 : public Component00503fb0 { /* derived name */
+struct Component00a45d90 : public Object01343880 { /* derived name */
     u8 unknown34[0xfc];
     float velocity[3]; /* +0x130: its length is the impulse */
 };

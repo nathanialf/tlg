@@ -67,7 +67,7 @@ extern Name D_57d5808;          /* derived name: mode 1 */
 extern Name D_57d580c;          /* derived name: mode 2 */
 
 /* the object of a record (not traced) */
-Object016b9108 *FUN_004b7700(Record0046bf30_900_50 *self, Component00503fb0 *record,
+Object016b9108 *FUN_004b7700(Record0046bf30_900_50 *self, Object01343880 *record,
                              int unknown2); /* derived name */
 /* returns 1, or 2 when the id it settles on is D_57d6b98's (0x4828e3); one
  * base caller tests it against 1 (0x4a3ef3), this one does not read it */
@@ -77,7 +77,7 @@ int FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived nam
  * the first grandchild of the node that has one, else null, looked up under
  * the world's reader lock (given back on each way out: two drops, 0x46c067
  * and 0x46c09a) */
-static inline Component00503fb0 *grandchildRecord(const Object016b85e0 *node)
+static inline Object01343880 *grandchildRecord(const Object016b85e0 *node)
 {
     D_5938c40->world->lockRead();
     for (const Ref00503fb0<Object016b85e0> *child = node->children.begin(),
@@ -116,7 +116,7 @@ int FUN_0046bf30(lua_State *state) /* derived name */
     if (!argument || !argument->isKindOf(D_5939080))
         return 0;
     Object016b85e0 *node = static_cast<Object016b85e0 *>(argument);
-    Component00503fb0 *record = grandchildRecord(node);
+    Object01343880 *record = grandchildRecord(node);
     if (!record)
         return 0;
     Object016b9108 *found = FUN_004b7700(D_57c9390->unknown38->unknown900->unknown50, record, -1);

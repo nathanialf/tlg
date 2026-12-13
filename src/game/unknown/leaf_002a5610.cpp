@@ -38,7 +38,7 @@ int FUN_002a5610(lua_State *state) /* derived name */
     Name name;
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c91140(&second, &name);
-    Component00503fb0 *component = node->findComponent(D_58143e0);
+    Object01343880 *component = node->findComponent(D_58143e0);
     if (findNamed<Object016b9108>(name, D_5814dc8))
         static_cast<CharacterControllerExt *>(component)->requestControlCommands.addUnique(name);
     return 1;
