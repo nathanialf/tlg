@@ -26,6 +26,10 @@ void FUN_01370460(World05938c40 *world, Component00503fb0 *component); /* derive
 class Object016b62b0 : public Object016aed28 /* derived name */
 {
   public:
+    /* inlined into the creator FUN_00b49f80 after the base's 0x83dcb0: the
+     * reference and the three Names empty (0xb4a0a2, 0xb4a0ab) */
+    Object016b62b0(const Name &name) : Object016aed28(name) {}
+
     virtual ~Object016b62b0();
 
     /* slot 8, FUN_00b4a390 (its pointer at 0x16b6300; leaf_00b4a390.cpp):
@@ -38,10 +42,14 @@ class Object016b62b0 : public Object016aed28 /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> held580; /* +0x580 */
-    Name name588;                        /* +0x588 */
-    Name name58c;                        /* +0x58c */
-    Name name590;                        /* +0x590 */
+    Name name588;                        /* +0x588: registered "name_weak" */
+    Name name58c;                        /* +0x58c: registered "name_middle" */
+    Name name590;                        /* +0x590: registered "name_strong" */
     u8 unknown594[0xc];
 };
+
+/* derived name: the type of Object016b62b0, registered "GrassInfoVolume"
+ * (0x5a0 bytes, parent Volume, FUN_00a31aa0 0xa33199) */
+extern Type00503fb0 *D_5833b88;
 
 #endif

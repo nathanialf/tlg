@@ -18,12 +18,31 @@
 class Object016b4268 : public Object016b9108Kind /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00aebf80: the base built from the name, the
+     * vptr, the arrays cleared with their owner indexes and states, then
+     * the body: the kind 0x61, zero at +0x28 and the
+     * four floats from +0x2c (0, 1, 0, 1: one vector, 0xaec0f4) */
+    Object016b4268(const Name &name) : Object016b9108Kind(name)
+    {
+        kind = 0x61;
+        unknown28 = 0;
+        unknown2c = 0.0f;
+        unknown30 = 1.0f;
+        unknown34 = 0.0f;
+        unknown38 = 1.0f;
+    }
+
     virtual ~Object016b4268();
     virtual void slot5(); /* derived name; the empty body at 0x1af750 */
     virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
 
   private:
-    u8 unknown28[0x18]; /* not traced */
+    int unknown28;   /* +0x28: zero from the constructor; not traced */
+    float unknown2c; /* +0x2c: not traced */
+    float unknown30; /* +0x30: not traced */
+    float unknown34; /* +0x34: not traced */
+    float unknown38; /* +0x38: not traced */
+    u8 unknown3c[0x4];
     /* +0x40: an array of references with its lock (the word at +0x54),
      * emptied to no capacity by the destructor, then torn down (`call
      * 0x134f620`) */

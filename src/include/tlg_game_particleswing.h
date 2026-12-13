@@ -23,6 +23,10 @@ struct Float3 { /* derived name */
 
     Float3() : x(0.0f), y(0.0f), z(0.0f) {}
 
+    /* three values in turn (the emission shapes' constructors,
+     * tlg_game_object016d3018.h) */
+    Float3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     Float3 &operator=(const Float3 &o)
     {
         x = o.x;

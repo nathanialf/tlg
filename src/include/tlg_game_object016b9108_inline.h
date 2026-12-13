@@ -13,7 +13,9 @@
 #define TLG_GAME_OBJECT016B9108_INLINE_H
 
 #include "tlg_game_base016cbbf8.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_game_particleswing.h"
 #include "tlg_math.h"
 #include "tlg_game_value004af700.h"
 
@@ -473,7 +475,23 @@ class Object016ce3b0 : public Object016b9108 /* derived name */
 class Object016ceea0 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00b37ce0, registered
+     * "UpdateParticlePlateCollisionParam" (0x38 bytes): the four floats from
+     * +0x24 one vector (1, 1, 1, 0) after the vptr (0xb37e06) */
+    Object016ceea0(const Name &name)
+        : Object016b9108(name), plateCycle(1.0f), scaleSpeed(1.0f), allowableDrop(1.0f),
+          plateOffset(0.0f)
+    {
+    }
+
     virtual ~Object016ceea0() {}
+
+  private:
+    float plateCycle;    /* +0x24: registered */
+    float scaleSpeed;    /* +0x28: registered */
+    float allowableDrop; /* +0x2c: registered */
+    float plateOffset;   /* +0x30: registered */
+    u8 unknown34[0x4];
 };
 
 /* derived names: the class whose vtable is at 0x16ceed8
@@ -482,22 +500,49 @@ class Object016ceea0 : public Object016b9108 /* derived name */
 class Object016ceed8 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00b37e40, registered
+     * "UpdateParticleIntervalCollisionParam" (0x38 bytes): zeros but the
+     * influence's 1 (0xb37f5e to 0xb37f6e) */
+    Object016ceed8(const Name &name)
+        : Object016b9108(name), timeInterval(0.0f), obstacleRadius(0.0f), influence(1.0f),
+          isPunchthroughHit(0)
+    {
+    }
+
     virtual ~Object016ceed8() {}
+
+  private:
+    float timeInterval;    /* +0x24: registered */
+    float obstacleRadius;  /* +0x28: registered */
+    float influence;       /* +0x2c: registered */
+    int isPunchthroughHit; /* +0x30: registered */
+    u8 unknown34[0x4];
 };
 
 /* derived names: the class whose vtable is at 0x16cffe8
- * (config/vtables.derived.base.txt, stored by FUN_00b45ce0): its slots 2 to
- * 4 are the base's, slots 5 to 8 its own (declared; not written). Its own
- * fields are not traced. */
-class Object016cffe8 : public Object016b9108 /* derived name */
+ * (config/vtables.derived.base.txt, stored by FUN_00b45ce0), derived from
+ * Object01343880 (its creator runs that class's constructor inlined: +0x28
+ * and +0x30 zero before the vptr, 0xb45e05; slot 6 is FUN_01343880): its
+ * slots 2 to 4 are the base's, slots 5 to 8 declared (not written). */
+class Object016cffe8 : public Object01343880 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00b45ce0, registered "ChildSelectionCycler"
+     * (0x40 bytes, parent EntityExt): the base built from the name, the mode
+     * 0 and the time -1 (one quadword, 0xb45e18) */
+    Object016cffe8(const Name &name) : Object01343880(name), mode(0), time(-1.0f) {}
+
     virtual ~Object016cffe8() {}
 
     virtual void slot5(); /* derived name; FUN_000058a0, not traced */
     virtual void slot6(); /* derived name; FUN_01343880, not traced */
     virtual void slot7(); /* derived name; FUN_0139b7f0, not traced */
     virtual void slot8(); /* derived name; FUN_0139ba00, not traced */
+
+  private:
+    int mode;   /* +0x34: registered */
+    float time; /* +0x38: registered */
+    int frame;  /* +0x3c: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16b80d0
@@ -530,7 +575,16 @@ class Object016d1448 : public Object01343880 /* derived name */
 class Object016d19b0 : public Object01343880 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00cccbd0, registered "ConstraintTargetExt"
+     * (0x40 bytes, parent EntityExt): the base built from the name, then the
+     * constraint's reference empty (0xccccfe) */
+    Object016d19b0(const Name &name) : Object01343880(name) {}
+
     virtual ~Object016d19b0() {}
+
+  private:
+    u8 unknown34[0x4];
+    Ref00503fb0<Object016b9108> Constraint; /* +0x38: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16d2068
@@ -558,7 +612,35 @@ class Object016d2068 : public Object016b9108, public Base016d2068 /* derived nam
 class Object016d2370 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00d51fd0, registered "SkinningSettings"
+     * (0x70 bytes): the defaults from +0x30 in two vector stores and a
+     * quadword (0xd52110 to 0xd5211c) */
+    Object016d2370(const Name &name)
+        : Object016b9108(name), recalculateNormals(1), viewDistanceScale(0.139f, 4.5f, 1.02f, 0.0f),
+          vertexBlurTransparencyStrength(1.0f), vertexBlurMotionScale(1.0f),
+          skinWindIntensity(0.2f), skinWindLimit(0.006f), skinWindRatio(1.0f), skinWindSpeed(0.5f),
+          skinWindHardness(0.05f), skinWindTextureAnimationSpeed(1.0f), skinWindMaxFrameSkip(4),
+          skinWindNumFrames(16)
+    {
+    }
+
     virtual ~Object016d2370() {}
+
+  private:
+    int recalculateNormals; /* +0x24: registered */
+    u8 unknown28[0x8];
+    Float4 viewDistanceScale;             /* +0x30: registered */
+    float vertexBlurTransparencyStrength; /* +0x40: registered */
+    float vertexBlurMotionScale;          /* +0x44: registered */
+    float skinWindIntensity;              /* +0x48: registered */
+    float skinWindLimit;                  /* +0x4c: registered */
+    float skinWindRatio;                  /* +0x50: registered */
+    float skinWindSpeed;                  /* +0x54: registered */
+    float skinWindHardness;               /* +0x58: registered */
+    float skinWindTextureAnimationSpeed;  /* +0x5c: registered */
+    int skinWindMaxFrameSkip;             /* +0x60: registered */
+    int skinWindNumFrames;                /* +0x64: registered */
+    u8 unknown68[0x8];
 };
 
 /* derived names: the class whose vtable is at 0x16d2418
@@ -567,16 +649,24 @@ class Object016d2370 : public Object016b9108 /* derived name */
 class Object016d2418 : public Object016b9108 /* derived name */
 {
   public:
-    virtual ~Object016d2418() {}
-};
+    /* inlined in the creator FUN_00d637b0, registered
+     * "SphereOccluderParamElem" (0x50 bytes): the half height 0.6, the
+     * radius 0.4, the two vectors (0, 0, 0, 1) one 32-byte store (0xd638e6) */
+    Object016d2418(const Name &name)
+        : Object016b9108(name), SphereOccluderHalfHeight(0.6f), SphereOccluderRadius(0.4f),
+          SphereOccluderRotation(0.0f, 0.0f, 0.0f, 1.0f),
+          SphereOccluderTranslation(0.0f, 0.0f, 0.0f, 1.0f)
+    {
+    }
 
-/* derived names: the class whose vtable is at 0x16d2668
- * (config/vtables.derived.base.txt, stored by FUN_00d76e10): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d2668 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d2668() {}
+    virtual ~Object016d2418() {}
+
+  private:
+    float SphereOccluderHalfHeight; /* +0x24: registered */
+    float SphereOccluderRadius;     /* +0x28: registered */
+    u8 unknown2c[0x4];
+    Float4 SphereOccluderRotation;    /* +0x30: registered */
+    Float4 SphereOccluderTranslation; /* +0x40: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16d26a0
@@ -632,7 +722,27 @@ class Object016d2f28 : public Object01343880 /* derived name */
 class Object016d2f80 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e8d980, registered "EmitterBound" (0x70
+     * bytes): the position and the rotation (0, 0, 0, 1), the size ones, the
+     * falloff 0.1, the sensor's ratio 0 and radius 0.5 (0xe8dab8 to
+     * 0xe8dad2) */
+    Object016d2f80(const Name &name)
+        : Object016b9108(name), position(0.0f, 0.0f, 0.0f, 1.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f),
+          size(1.0f, 1.0f, 1.0f, 1.0f), falloff(0.1f), sensorRatio(0.0f), sensorRadius(0.5f)
+    {
+    }
+
     virtual ~Object016d2f80() {}
+
+  private:
+    u8 unknown24[0xc];
+    Float4 position;    /* +0x30: registered */
+    Float4 rotation;    /* +0x40: registered */
+    Float4 size;        /* +0x50: registered */
+    float falloff;      /* +0x60: registered */
+    float sensorRatio;  /* +0x64: registered */
+    float sensorRadius; /* +0x68: registered */
+    u8 unknown6c[0x4];
 };
 
 /* derived names: the class whose vtable is at 0x16d2fb8
@@ -641,52 +751,20 @@ class Object016d2f80 : public Object016b9108 /* derived name */
 class Object016d2fb8 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e8dd60, registered "EmitterCollision"
+     * (0x30 bytes): the flags 0, the restitution 0.5 and the percentage 1
+     * (0xe8de88, 0xe8de8c) */
+    Object016d2fb8(const Name &name)
+        : Object016b9108(name), flags(0), restitution(0.5f), collidePercentage(1.0f)
+    {
+    }
+
     virtual ~Object016d2fb8() {}
-};
 
-/* derived names: the class whose vtable is at 0x16d3018
- * (config/vtables.derived.base.txt, stored by FUN_00e8ded0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d3018 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d3018() {}
-};
-
-/* derived names: the class whose vtable is at 0x16d3050
- * (config/vtables.derived.base.txt, stored by FUN_00e8e080): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d3050 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d3050() {}
-};
-
-/* derived names: the class whose vtable is at 0x16d3088
- * (config/vtables.derived.base.txt, stored by FUN_00e8e230): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d3088 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d3088() {}
-};
-
-/* derived names: the class whose vtable is at 0x16d30c0
- * (config/vtables.derived.base.txt, stored by FUN_00e8e3e0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d30c0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d30c0() {}
-};
-
-/* derived names: the class whose vtable is at 0x16d30f8
- * (config/vtables.derived.base.txt, stored by FUN_00e8e590): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d30f8 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016d30f8() {}
+  private:
+    int flags;               /* +0x24: registered */
+    float restitution;       /* +0x28: registered */
+    float collidePercentage; /* +0x2c: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16d3130
@@ -695,7 +773,23 @@ class Object016d30f8 : public Object016b9108 /* derived name */
 class Object016d3130 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e8e740, registered "EmitterSwing" (0x88
+     * bytes): the eight vectors zero (0x60 bytes from +0x24: three 32-byte
+     * stores, 0xe8e862 to 0xe8e86e) */
+    Object016d3130(const Name &name) : Object016b9108(name) {}
+
     virtual ~Object016d3130() {}
+
+  private:
+    Float3 amplitude0;      /* +0x24: registered */
+    Float3 amplitude1;      /* +0x30: registered */
+    Float3 amplitudeRange0; /* +0x3c: registered */
+    Float3 amplitudeRange1; /* +0x48: registered */
+    Float3 cycle0;          /* +0x54: registered */
+    Float3 cycle1;          /* +0x60: registered */
+    Float3 cycleRange0;     /* +0x6c: registered */
+    Float3 cycleRange1;     /* +0x78: registered */
+    u8 unknown84[0x4];
 };
 
 /* derived names: the class whose vtable is at 0x16d3168
@@ -704,7 +798,20 @@ class Object016d3130 : public Object016b9108 /* derived name */
 class Object016d3168 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e8ec20, registered "EmitterTexAnim" (0x30
+     * bytes): one keyframe, one orientation, 30 a second (0xe8ed48,
+     * 0xe8ed4c) */
+    Object016d3168(const Name &name)
+        : Object016b9108(name), numKeyframes(1), numOrientations(1), animSpeed(30.0f)
+    {
+    }
+
     virtual ~Object016d3168() {}
+
+  private:
+    int numKeyframes;    /* +0x24: registered */
+    int numOrientations; /* +0x28: registered */
+    float animSpeed;     /* +0x2c: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16cc228

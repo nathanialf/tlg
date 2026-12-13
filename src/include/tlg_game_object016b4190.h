@@ -18,12 +18,23 @@
 class Object016b4190 : public Object016b9108Kind /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00aeb030: the base built from the name, the
+     * vptr, the four arrays cleared with their owner indexes and states, then
+     * the body's `mov qword [r15+0x24], 0x64` (the kind and the int after
+     * it) */
+    Object016b4190(const Name &name) : Object016b9108Kind(name)
+    {
+        kind = 0x64;
+        unknown28 = 0;
+    }
+
     virtual ~Object016b4190();
     virtual void slot5(); /* derived name; the empty body at 0x1af750 */
     virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
 
   private:
-    u8 unknown28[0x8]; /* not traced */
+    int unknown28; /* +0x28: zero from the constructor; not traced */
+    u8 unknown2c[0x4];
     /* +0x30: an array with its lock (the word at +0x44) whose destructor
      * only gives the block back (`movzx ecx, byte [rax-0x10]; cmp ecx,
      * 0xa`): its elements have no destructor; their type is not traced */

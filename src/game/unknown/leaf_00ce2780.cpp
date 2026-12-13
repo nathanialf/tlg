@@ -14,11 +14,12 @@ struct List00ce22e0 { /* derived name */
 /* derived name: the object put in its class's list, which takes a
  * reference of its own (raised with no null test, as FUN_00ce2900 does,
  * leaf_00ce2900.cpp); Object016b9330's constructor passes itself */
-// NONMATCHING: D88 (no `pushfq; pop rax; push rax; popfq` after the lock's exchanges), and the insertion: the base
-// takes the object's link (`lea rax, [rdi+0x28]`) and stores the head as the link less 0x28 (`add rax, -0x28`)
+// NONMATCHING: 13/96 by the count, 348 bytes against 370 (round 1832D): the barrier and the list's add (the
+// link, the head stored as the link less 0x28) are the base's; left: the base spills the object and the
+// list's address ([rbp-0x88], [rbp-0x90]) right after the reference is raised and reads both back after
+// the lock, the build keeps the object in r14 (register assignment, as FUN_013b0db0)
 void FUN_00ce2780(List00ce22e0 *list, AtomicRef0045c470<Object016b9108> object)
 {
     Object016b9330 *item = static_cast<Object016b9330 *>(object.get());
-    addReference(item);
     list->objects1b8.add(item);
 }

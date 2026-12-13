@@ -1,4 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object016a8178.h"
@@ -32,4 +35,25 @@ void Object016a8178::reset()
         Float4A(lane(VECTOR_Z.v, 0), lane(VECTOR_Z.v, 1), lane(VECTOR_Z.v, 2), lane(VECTOR_Z.v, 3));
     interestEntityName = Name();
     gazeEntityName = Name();
+}
+
+/* derived name: the record of the class's type, left for the root's
+ * constructor (`mov rax, [0x57cbac0]; mov [0x59458a8], rax` before the
+ * constructor's call) */
+extern Type059458a8 *D_57cbac0;
+
+// NONMATCHING: 97/98 single (3 compiles): the zero demo position at +0x120 is
+// `vmovaps` here, `vmovups` in the base (0x2dbbda): the base's merged store is
+// not 16-aligned though the class's Float4A is, and the rowed reset stores the
+// same member with `vmovaps` (0x2dbef6). Lead: the alignment the base's four
+// zero stores carry (which store heads the merge), not read further.
+/* derived name: the creator of Object016a8178 (the creator shape: the first
+ * argument is not used), in this file for the z axis it copies (its constant
+ * at 0x57cbad0, config/header_statics.base.txt) */
+Object016b9108 *FUN_002dba90(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016a8178));
+    D_59458a4.lock();
+    D_59458a8 = D_57cbac0;
+    return new (memory) Object016a8178(name);
 }

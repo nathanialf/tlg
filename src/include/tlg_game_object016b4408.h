@@ -6,7 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9108kind.h"
 
 /* derived name: the class of the objects the array at +0x48 of
  * Object016b4408 holds, over the root (not traced): the destructor tears
@@ -27,15 +27,23 @@ class Item016b4408_48 : public Object016b9108 /* derived name */
  * Object016bddf0's. The destructor is the class's key function
  * (leaf_00af7eb0.cpp), so that unit emits the vtable and the destructors;
  * FUN_00af8620, slot 1, is the deleting one. */
-class Object016b4408 : public Object016b9108 /* derived name */
+class Object016b4408 : public Object016b9108Kind /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00af7ca0: the base built from the name, the
+     * vptr, the reference null, the three arrays cleared with their owner
+     * indexes and locks, the int at +0x78 zero, then the body's kind 0x4b
+     * (0xaf7e6d, 0xaf7e75) */
+    Object016b4408(const Name &name) : Object016b9108Kind(name), unknown78(0)
+    {
+        kind = 0x4b;
+    }
+
     virtual ~Object016b4408();
     virtual void slot5(); /* derived name; FUN_00c1b340 */
     virtual void slot6(); /* derived name; FUN_00c1b350 */
 
   private:
-    int unknown24; /* +0x24: 0x4b from the creator; not traced */
     /* +0x28: emptied by compare-and-swap in the destructor's body, then
      * released again as a member */
     AtomicRef0045c470<Object016b9108> reference28;
@@ -49,5 +57,8 @@ class Object016b4408 : public Object016b9108 /* derived name */
     Array01343a80<unsigned> values60;
     int unknown78; /* +0x78: zero from the creator; not traced */
 };
+
+/* derived name: the type of Object016b4408 (PaUpdateNode) */
+extern Type00503fb0 *D_58303d8;
 
 #endif

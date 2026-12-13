@@ -7,6 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a9990.h"
+#include "tlg_game_rotation.h"
 
 /* derived names: the class whose vtable is at 0x16a8178
  * (config/vtables.derived.base.txt, stored by its constructor FUN_002dba90 and
@@ -20,6 +21,17 @@
 class Object016a8178 : public Object016a9990 /* derived name */
 {
   public:
+    /* inlined into the creator FUN_002dba90 (0x2dbb98 to 0x2dbc12): the
+     * base's constructor out of line, then the fields zero but the demo
+     * direction, this file's z axis read as two eight-byte halves and stored
+     * lane by lane (tlg_game_rotation.h's lanes()) */
+    Object016a8178(const Name &name)
+        : Object016a9990(name), isDemoPlaying(0), aiLclDemoPos(0.0f, 0.0f, 0.0f, 0.0f),
+          aiLclDemoDir(VECTOR_Z), reqRotAngle(0.0f), lastReqRotAngle(0.0f), unknown158(0.0f),
+          unknown15c(0)
+    {
+    }
+
     virtual ~Object016a8178();
 
     virtual void FUN_001af750();      /* slot 7; FUN_002dbe10, not traced */
@@ -41,7 +53,8 @@ class Object016a8178 : public Object016a9990 /* derived name */
     Name gazeEntityName;                  /* +0x14c: "gazeEntityName" */
     float reqRotAngle;                    /* +0x150: "req_rot_angle" */
     float lastReqRotAngle;                /* +0x154: derived name: +0x150 kept by slot 10 */
-    u8 unknown158[0x8];
+    float unknown158;                     /* +0x158: derived name: added to at 0x2dc771 */
+    int unknown15c;                       /* +0x15c: derived name: set to 1 at 0x2dc718 */
 };
 
 #endif

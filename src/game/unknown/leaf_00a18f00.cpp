@@ -14,5 +14,11 @@
 // base's old offset is a copy of the running one before a three-address add (`mov edx, ecx; lea
 // ecx, [r13+rcx]`, the last entry's index in eax), the build's a zero extension before `add eax,
 // r13d` (the index in ecx): the same pair at FUN_00642070's loop (0x642120)
+// Round 1830D (three compiles, header taken back): addBlock()'s loop with the next offset computed
+// first (`unsigned next = offset + size; ((E *)(bytes + offset))->next = (E *)(bytes + next); offset
+// = next;`) gives the base's loop registers and its `mov edx, ecx; lea ecx, ...` (488 bytes), left
+// the lea's operand order (base `lea ecx, [r13+rcx]` 5 bytes, build `[rcx+r13]` 4: the add's
+// operands; `size + offset` is canonicalised back; pool.entrySize read in the loop moves the two
+// loads) and the bucket's register above, unchanged by it
 template void NameTable<Entry00a18f00, 64>::setCopy<const Name &>(const Name &name, unsigned hash,
                                                                   const Name &value);

@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT00CED570_H
 #define TLG_GAME_OBJECT00CED570_H
 
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_object01343880.h"
 
 class Object00ced570;
@@ -30,15 +31,20 @@ struct Peer00ced570 /* derived name */
  * +0x38 cleared in `vmovdqu [r15+0x38], xmm0; mov qword [r15+0x48], 0`, a run
  * of zero stores made one memset, then 8, -1 and 1 from +0x50); a derived
  * constructor that assigns +0x50 to +0x5c again leaves those three dead
- * (0xcd6690: the four ints from a constant in one store). */
-class Object00ced570 : public Object01343880 /* derived name */
+ * (0xcd6690: the four ints from a constant in one store). The 16 bytes at
+ * +0x38 are the link Base016d2068 (tlg_game_base016cbbf8.h) of its class's
+ * list: FUN_00ce2500 takes an object of it in only while both are null
+ * (0xce2526, 0xce2531) and puts it in the list its +0x50 chooses, the
+ * insertion through the link (0xce262f to 0xce2655: the link at +0x38, the
+ * head stored as the link less 0x38), out of line for some lists
+ * (FUN_013b0db0). */
+class Object00ced570 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
     /* +0x50 from the derived class where it is not 8 (2 from the class at
      * 0x16cb7d0: one 8-byte store of 2 and -1 at 0x7b28a7) */
     Object00ced570(const Name &name, int value50 = 8)
-        : Object01343880(name), unknown38(0), unknown40(0), peer48(0), unknown50(value50),
-          unknown54(-1), unknown58(1)
+        : Object01343880(name), peer48(0), unknown50(value50), unknown54(-1), unknown58(1)
     {
     }
 
@@ -53,8 +59,6 @@ class Object00ced570 : public Object01343880 /* derived name */
   private:
     friend struct Peer00ced570;
 
-    void *unknown38;      /* +0x38: null from the constructor; not traced */
-    void *unknown40;      /* +0x40: null from the constructor; not traced */
     Peer00ced570 *peer48; /* +0x48: null from the constructor; detached by the destructor */
 
   protected:
