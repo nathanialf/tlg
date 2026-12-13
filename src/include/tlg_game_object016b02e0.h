@@ -11,6 +11,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01367090.h"
+#include "tlg_game_object0135f9e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c81c0.h"
 
@@ -30,6 +31,18 @@ class Entry008d9110 : public Object016b9108 /* derived name */
  * class for both, the two teardowns are one function, called twice) */
 class Item016b02e0_168 : public Object016b9108 /* derived name */
 {
+  public:
+    /* read by "MC_IsReadyAll_OnRegion" (FUN_008d7aa0): an item with +0x30
+     * set and +0x50 below zero is not ready (`cmp dword [rbx+0x30], 0`,
+     * `cmp dword [rbx+0x50], 0; js` at 0x8d7bb7) */
+    u8 unknown24[0xc];
+    int unknown30; /* +0x30 */
+    u8 unknown34[0x14];
+    /* +0x48: set to 1 on each object of the array by the task's run when
+     * it is resumed with 4 (`mov dword [rcx+0x48], 1` at 0x8d33e3) */
+    int unknown48;
+    u8 unknown4c[4];
+    int unknown50; /* +0x50 */
 };
 
 class Item016b02e0_1b0 : public Object016b9108 /* derived name */
@@ -135,6 +148,8 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
   public:
     Object016b02e0(const Name &name); /* 0x8d19c0, its row named after it (D15) */
     virtual ~Object016b02e0();
+    /* slot 6 (0x16b0320): FUN_008d31e0 (leaf_008d31e0.cpp) */
+    virtual int run(int argument, int resume);
 
     /* the gate a name names, -1 for none */
     int findGate(const Name &name) const /* derived name */
@@ -180,7 +195,9 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> reference150;  /* +0x150 */
     Ref00503fb0<Object016b9108> reference158;  /* +0x158 */
     u8 unknown160[0x8];
-    Array05943280<Ref00503fb0<Item016b02e0_168>> items168;    /* +0x168 */
+    /* +0x168: with its lock at +0x17c (cleared by the constructor at
+     * 0x8d1bca, taken by the run at 0x8d32ff) */
+    Array01343a80<Ref00503fb0<Item016b02e0_168>> items168;
     Array05943280<Ref00503fb0<Object016b9108>> references180; /* +0x180 */
     Array05943280<Ref00503fb0<Object016b9108>> references198; /* +0x198 */
     Array05943280<Ref00503fb0<Item016b02e0_1b0>> items1b0;    /* +0x1b0 */
@@ -188,9 +205,15 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
      * after FUN_008eb740 */
     Object016b9108 *object1c8;
     Array05943280<Ref00503fb0<Entry008d9110>> entries1d0; /* +0x1d0: the log */
-    u8 unknown1e8[0x8];
-    Ref00503fb0<Object016b9108> reference1f0; /* +0x1f0 */
-    ChainHangerGate008d69a0 gates[3];         /* +0x1f8 */
+    /* +0x1e8: the spin lock over the search list at +0x1f0
+     * ("SearchObjectCpp_Clear", FUN_008d5650: `lock cmpxchg [rcx+0x1e8]`
+     * at 0x8d567e) */
+    Lock059458a4 lock1e8;
+    u8 unknown1ec[0x4];
+    /* +0x1f0: the search list ("SearchObjectCpp" appends to it with
+     * FUN_0135f9e0 at 0x8d5130) */
+    Ref00503fb0<Object0135f9e0> reference1f0;
+    ChainHangerGate008d69a0 gates[3]; /* +0x1f8 */
     u8 unknown24c[0x4];
     Array05943280<Entry016b02e0_250> entries250; /* +0x250 */
 };

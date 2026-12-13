@@ -61,9 +61,11 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     void *unknown68;                              /* +0x68 */
     Ref00503fb0<Object016b9108> Sound;            /* +0x70: registered */
     Name soundFx;                                 /* +0x78: registered */
-    int has_line;                                 /* +0x7c: registered */
 
   public:
+    /* +0x7c: registered; the derived class's slot 7 (FUN_00b4b730) puts
+     * the object in its array only when it is set, then clears it */
+    int has_line;
     /* +0x80: registered "made_line"; cleared by the derived class's slot 8
      * once it has handed the object on (FUN_00b4b950) */
     int unknown80;

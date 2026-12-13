@@ -10,7 +10,7 @@
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object013da160.h"
 #include "tlg_game_slot013672d0.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 
 /* derived names: an object of the array at +0x690 of the class below, each
  * deleted while it is active: an array at +0x8 of 24-byte elements, each
@@ -27,8 +27,8 @@ struct Holder00f71430 { /* derived name */
     Array05943280<Array05943280<Entry00f71430>> lists8; /* +0x8 */
 };
 
-extern Slots00d0c810 *D_5945e00; /* derived name: the slots' names (leaf_013668d0.cpp) */
-extern const char D_15c90ef[11]; /* "ledge_hang" */
+extern Object016c7020 *D_5945e00; /* derived name: the slots' names (leaf_013668d0.cpp) */
+extern const char D_15c90ef[11];  /* "ledge_hang" */
 
 /* derived names: the member at +0x3c0 whose vtable is at 0x16d3bc0
  * (config/vtables.derived.base.txt, stored by FUN_00f70e20 alone): four

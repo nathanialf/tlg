@@ -22,5 +22,6 @@ struct List00ce22e0 { /* derived name */
 void FUN_00ce2900(List00ce22e0 *list, AtomicRef0045c470<Object016b9108> object)
 {
     Object00ccfd00 *item = static_cast<Object00ccfd00 *>(object.get());
+    addReference(item);
     list->objects1f0.add(item);
 }

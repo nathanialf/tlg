@@ -211,3 +211,21 @@ void FUN_01165d40(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
     out->set(length * out->x, length * out->y, length * out->z, out->w);
 }
+
+/* slot 6: the current entry's second frame turned from the direction to
+ * its third frame toward the direction to the target's position, then its
+ * third frame the target and its fourth the next (FUN_014622f0's body,
+ * func_011af640.cpp) */
+void Object016d6060::FUN_01444550(const Frame016c1128 &target, const Frame016c1128 &next)
+{
+    const FrameEntry01165170 &entry = entries.at(unknowne8);
+    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    Float4 from = direction(origin, entry.frames[2].unknown0);
+    Float4 to = direction(origin, target.unknown0);
+    Float4 turn;
+    FUN_01401f60(turn, &from, to);
+    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
+    setFrame(entries.at(unknowne8).frames[2], target);
+    setFrame(entries.at(unknowne8).frames[3], next);
+}

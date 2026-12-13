@@ -3,6 +3,7 @@
 
 #include "tlg_game_block.h"
 #include "tlg_game_buffer00d650e0.h"
+#include "tlg_game_filedata00d44b30.h"
 #include "tlg_game_jsbuffer.h"
 #include "tlg_game_jsunknown.h"
 #include "tlg_game_name.h"
@@ -53,31 +54,6 @@ struct Object05835fb0 { /* derived name */
 };
 
 extern Object05835fb0 *D_5835fb0;
-
-static const u32 kDataMagic = 0x54414443; /* derived name: "CDAT" */
-
-/* derived names: the header of a buffer's file: its magic "CDAT", the
- * buffer's flags (the usage in bits 0 and 1, the bind flags from bit 2,
- * the CPU's access from bit 10, the misc flags from bit 12), the stride of
- * an element and the bytes that follow */
-struct DataHeader00d44b30 { /* derived name */
-
-    DataHeader00d44b30() : magic(kDataMagic), flags(0), stride(0), size(0) {}
-
-    u32 magic;  /* +0x0 */
-    u32 flags;  /* +0x4 */
-    u32 stride; /* +0x8 */
-    u32 size;   /* +0xc */
-};
-
-/* derived names: a file's bytes as loaded: a block (the buffer it is
- * derived from, its header in the base's tail padding), the header read
- * from the file, and the buffer made from it */
-struct FileData00d44b30 : Buffer00d650e0 { /* derived name */
-    DataHeader00d44b30 header;             /* +0x14 */
-    u8 unknown24[0x4];                     /* +0x24 */
-    JsUnknown *buffer;                     /* +0x28 */
-};
 
 void FUN_00c24d20(Buffer00d650e0 *self, unsigned size, unsigned alignment); /* derived name */
 

@@ -1,10 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 
 /* derived name: the table of flag names at 0x5814688 that FUN_0069d690
  * fills (FUN_00d0c810) and leaves its address at 0x5814670 */
-extern Slots00d0c810 *D_5814670; /* derived name */
+extern Object016c7020 *D_5814670; /* derived name */
 
 /* derived name: an argument's string, null past the frame's top (as
  * leaf_00e7d320.cpp's) */

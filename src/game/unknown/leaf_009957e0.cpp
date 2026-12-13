@@ -14,7 +14,6 @@ extern Type059458a8 *D_5822318;
  * allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place: the
  * base's constructor 0xcb6310 is called out of line, the rest inlined. */
-// NONMATCHING: the base stores +0x80/+0x84 (0.0, 45.0) as one eight-byte constant loaded first and +0x88 alone; this build stores +0x80 alone and merges +0x84 with +0x88
 Object016b9108 *FUN_009957e0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016cd4d8));

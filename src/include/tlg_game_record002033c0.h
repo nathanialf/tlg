@@ -17,20 +17,50 @@
 struct Record002033c0 { /* derived name */
 
     /* a field whose value is one of a table's named values: the four
-     * descriptor words one 16-byte store (0x153c0b0 at 0xa06804), the
-     * offset, the name, the second name emptied, then the table (FUN_00a06650,
-     * six times) */
-    void setNamed(const void *named, const Name &field, int offset) /* derived name */
+     * descriptor words one 16-byte store ({0xc, 0x1000000, 0, -1} from
+     * 0x153c0b0 at 0xa06804, FUN_00a06650, six times; {0, 0, 0, -1} from
+     * 0x1547970 at 0xdfef86, FUN_00dfe9a0), the offset, the name, the second
+     * name emptied, then the table; the third word as set()'s ({1, 0, 4, -1}
+ * from 0x1545110 at 0xcebf60's "selfFilter", {1, 0, 2, -1} from 0x1545140 for
+ * its "volumeFlags") */
+    void setNamed(int kind, int flags, const void *named, const Name &field, int offset,
+                  int word8 = 0) /* derived name */
     {
-        unknown0 = 0xc;
-        unknown4 = 0x1000000;
-        unknown8 = 0;
+        unknown0 = kind;
+        unknown4 = flags;
+        unknown8 = word8;
         unknownc = -1;
         unknown10 = offset;
         name14 = field;
         name18 = Name();
         unknown20 = named;
     }
+
+    /* a field of the kind and flags given, with no table: the four
+     * descriptor words one 16-byte store ({0xc, 0x10010, 0, -1} from
+     * 0x1541de0 at 0xb8578e; {0xa, 0, 0, -1} at 0xb88112; {0xc, 0, 1, -1}
+     * from 0x1544cc0 at 0xccf7ee and {7, 0, 1, -1} from 0x1544cb0 at
+     * 0xccf052 and 0xccf1c7, the third word 1), the offset, the name, the name of the
+     * field's type (the registered class's for kind 0xc, the empty name at
+     * 0x57c9dc8 for kind 0xa), then no table (FUN_00b85570, FUN_00b87f10) */
+    void set(int kind, int flags, const Name &field, const Name &type, int offset,
+             int word8 = 0) /* derived name */
+    {
+        unknown0 = kind;
+        unknown4 = flags;
+        unknown8 = word8;
+        unknownc = -1;
+        unknown10 = offset;
+        name14 = field;
+        name18 = type;
+        unknown20 = 0;
+    }
+
+    /* the two names released, the type's name first, then the field's:
+     * defined with the append, in leaf_002033c0.cpp (the link holds it in
+     * line: 0x4b0a0d to 0x4b0a75 in the registration's release of its
+     * fields, no call left) */
+    ~Record002033c0();
 
     int unknown0;          /* +0x0: the kind */
     int unknown4;          /* +0x4 */

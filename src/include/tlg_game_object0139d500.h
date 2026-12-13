@@ -63,7 +63,11 @@ class Object016d0130 : public Object0139d500 /* derived name */
 
   private:
     u8 unknown1d[0x3];
-    Ref00503fb0<Object016b9108> unknown20; /* +0x20 */
+
+  public:
+    /* +0x20: the object the request answered with, when it is a subtitle
+     * (FUN_00b74cf0's exchange at 0xb74fa6) */
+    Ref00503fb0<Object016b9108> unknown20;
 };
 
 /* made by FUN_00b72c10: the two bytes after the base's fields cleared after

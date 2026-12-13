@@ -31,6 +31,9 @@ class Object016b0468 : public Object01343880 /* derived name */
     }
 
     virtual ~Object016b0468();
+    /* slot 7, FUN_008ee0f0 (leaf_008ee0f0.cpp): an object not registered
+     * appended to the record's entries and registered */
+    virtual void FUN_001af750();
 
   private:
     int unknown34;   /* +0x34: zero from the constructor; not traced */

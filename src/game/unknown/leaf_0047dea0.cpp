@@ -2,6 +2,7 @@
 #include "tlg_game_log.h"
 #include "tlg_game_object0047dd90.h"
 #include "tlg_hks.h"
+#include "tlg_hks_index.h"
 #include "tlg_hks_string.h"
 #include "tlg_libc.h"
 
@@ -46,32 +47,6 @@ static inline int gameType(lua_State *s, int index)
 {
     const int type = typeAtUnchecked(s, index);
     return (unsigned)type <= 8 ? D_151e510[type] : -1;
-}
-
-/* derived name: indexToHksObjectFast without its assertion, as the game's
- * own script functions resolve an index (the environment's pseudo-index
- * reads the running function below the frame's base with no test of the
- * stack's bottom, 0x47e09c) */
-static inline HksObject *indexToHksObjectFastUnchecked(lua_State *s, int index)
-{
-    if (index > LUA_REGISTRYINDEX) {
-        if (index > 0)
-            return s->base + index - 1;
-        return s->top + index;
-    }
-    if (index == LUA_REGISTRYINDEX)
-        return &s->global->registry;
-    if (index == LUA_GLOBALSINDEX)
-        return &s->globalTable;
-    HksObject *base = s->base;
-    if (index == LUA_ENVIRONINDEX) {
-        s->environment.value.pointer =
-            static_cast<HksCClosure *>(base[-1].value.pointer)->environment;
-        s->environment.type = 5;
-        return &s->environment;
-    }
-    return static_cast<HksCClosure *>(base[-1].value.pointer)->upvalues +
-           (LUA_GLOBALSINDEX - index - 1);
 }
 
 /* derived names: appends the value at an index to the buffer as text: a

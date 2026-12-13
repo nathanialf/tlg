@@ -20,6 +20,16 @@ class Object016cac70 /* derived name */
 
     virtual ~Object016cac70();
 
+    /* slot 2: appends a name and its int (the body FUN_013883d0's; the
+     * linker folded the classes' copies) */
+    virtual void add(const Name &name, unsigned value); /* derived name */
+
+    /* the count, read before the list is filled (0x408e2b in FUN_004080d0) */
+    unsigned size() const
+    {
+        return list.count;
+    } /* derived name */
+
   private:
     u32 unknown8;                    /* +0x8 */
     u32 unknownC;                    /* +0xc */

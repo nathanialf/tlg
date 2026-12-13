@@ -13,8 +13,6 @@ extern Type059458a8 *D_57d2428;
  * signature (the first argument is not used): the object's 0xb0 bytes
  * are allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place. */
-// NONMATCHING: store order only: the base stores +0x50's 16 bytes before +0x30's and the int
-// at +0x40 after both; this build stores +0x30, +0x40, +0x50 (three forms tried: pointers, Float4 at +0x50, Float4 at both)
 Object016b9108 *FUN_003e7730(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a9200));

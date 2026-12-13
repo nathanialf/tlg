@@ -38,8 +38,13 @@ struct ThreadStart00d6db10 { /* derived name */
 /* derived names: a worker thread: its handle and its number counted from 1
  * (FUN_00d003b0) */
 struct Worker00d003b0 { /* derived name */
-    pthread_t thread;   /* +0x0 */
-    int number;         /* +0x8 */
+
+    /* both cleared: slot 5 makes seven of them with operator new[]
+     * (0xd6a501 to 0xd6a56c: 0x70 bytes, a 64-bit and a 32-bit store each) */
+    Worker00d003b0() : thread(0), number(0) {}
+
+    pthread_t thread; /* +0x0 */
+    int number;       /* +0x8 */
 };
 
 /* derived names: a singly linked list of tasks (Object016c81c0, linked
@@ -87,24 +92,44 @@ template <class T> struct List00d6bce0 { /* derived name */
     }
 };
 
-/* derived names: a queue of values under its own spin lock (the creation
- * lock's class, tlg_game_creation.h), 0x18 bytes: its block at +0x0, the
- * read and write positions at +0xc and +0x10, the lock at +0x14. Emptied
- * under the lock, the read position stepped up to the write one and both
- * cleared (0xd69404 to 0xd694f9); its destructor gives the block back
- * (0xd69932). The word at +0x8 and the values' type are not traced. Made
- * empty field by field (0xd691e4 to 0xd6920d: five stores, none merged). */
+/* derived name: the least power of two not below `size`, 1 for 0 (slot 5
+ * of Object016c8208, 0xd69d44 to 0xd69d71: `mov eax, 1; test ebx, ebx; je`
+ * before the shifts, and the same test before each queue's block) */
+inline unsigned powerOfTwoAtLeast(unsigned size) /* derived name */
+{
+    if (!size)
+        return 1;
+    unsigned count = size - 1;
+    count |= count >> 1;
+    count |= count >> 2;
+    count |= count >> 4;
+    count |= count >> 8;
+    count |= count >> 16;
+    return count + 1;
+}
+
+/* derived names: a ring of values under its own spin lock (the creation
+ * lock's class, tlg_game_creation.h), 0x18 bytes: its block at +0x0, its
+ * capacity (a power of two) at +0x8, the read and write positions at +0xc
+ * and +0x10, the lock at +0x14. Emptied under the lock, the read position
+ * stepped up to the write one and both cleared (0xd69404 to 0xd694f9); its
+ * destructor gives the block back (0xd69932). Made empty field by field
+ * (0xd691e4 to 0xd6920d: five stores, none merged). The positions and the
+ * capacity are signed: a value goes in while the write position less the
+ * read one is below the capacity (0xd6a752: `jge` past the store), at the
+ * write position masked by the capacity less one, widened signed
+ * (`movsxd rax, edx`). */
 template <class T>
 struct Queue00d693d0 /* derived name */
 {
-    Queue00d693d0() : block(0), unknown8(0), read(0), write(0) {}
+    Queue00d693d0() : block(0), capacity(0), read(0), write(0) {}
 
     ~Queue00d693d0()
     {
         releaseBlock(block);
     }
 
-    void clear() /* derived name */
+    inline void clear() /* derived name */
     {
         lock.lock();
         while (read != write)
@@ -114,25 +139,123 @@ struct Queue00d693d0 /* derived name */
         lock.unlock();
     }
 
+    /* a block of `size` values rounded up to a power of two, from the
+     * thread's heap at 32 bytes; false when the ring has a block already or
+     * none could be had (0xd69efc to 0xd69fc2: the block stored before its
+     * test, the capacity after) */
+    bool allocate(unsigned size) /* derived name */
+    {
+        if (block)
+            return false;
+        unsigned count = powerOfTwoAtLeast(size);
+        T *values = static_cast<T *>(allocateBlock(count * sizeof(T), 0x20));
+        block = values;
+        if (!values)
+            return false;
+        capacity = count;
+        return true;
+    }
+
+    /* the value put in under the lock where there is room (0xd6a6b2 to
+     * 0xd6a79d: the write position read for the test and again for its
+     * step) */
+    void push(T value) /* derived name */
+    {
+        lock.lock();
+        if (write - read < capacity)
+            block[write++ & (capacity - 1)] = value;
+        lock.unlock();
+    }
+
     T *block;     /* +0x0 */
-    u32 unknown8; /* +0x8 */
+    int capacity; /* +0x8 */
     /* volatile: the positions are moved by the threads that share the
      * queue; the emptying steps the read one up in memory and reads both
      * again at each step (0xd694c0: `inc dword [r13+0xc4]`, then `mov eax,
      * [r13+0xc4]; cmp eax, [r13+0xc8]`) */
-    volatile u32 read;  /* +0xc */
-    volatile u32 write; /* +0x10 */
+    volatile int read;  /* +0xc */
+    volatile int write; /* +0x10 */
     Lock059458a4 lock;  /* +0x14 */
 };
 
-/* derived names: an element of the array at +0xa0 of Object016c8208, 0x28
- * bytes (`lea rax, [rax+rax*4]` over 8-byte steps), an array of its own at
- * +0x0 whose elements have no destructor (its block given back first,
- * 0xd69b10); the rest is not traced */
-struct Entry00d693d0 /* derived name */
+/* derived names: a job as an entry of the task manager holds it (the
+ * element of Element013bb300's array). Its destructor is user-provided and
+ * empty: the job's reference is given back by hand when the entry is let go
+ * (0xd6baf0 to 0xd6bb20: `lock xadd [job+0x28], -1`, then slot 14 of the
+ * scheduler or FUN_00d6b750 at the last), and the emptying of the entries'
+ * array stays a call (0xd69e53 and 0xd69ef7 in FUN_00d69cc0, 0xd6b558 in
+ * FUN_00d6b0a0, to FUN_013bb300): over an element without one, each
+ * entry's array gives its block back through FUN_00ebf3f0 and the emptying
+ * is cheap enough to be put in line (measured, round 1844C) */
+class JobHandle00d680b0 /* derived name */
 {
-    Array05943280<u32> values; /* +0x0: the element type is not traced */
-    u8 unknown18[0x10];
+  public:
+    ~JobHandle00d680b0() {}
+
+    Job00d680b0 *job; /* +0x0 */
+};
+
+/* derived names: an element of the array at +0xa0 of Object016c8208, 0x28
+ * bytes (`lea rax, [rax+rax*4]` over 8-byte steps): a locked array of its
+ * own at +0x0 of jobs (its block given back first, 0xd69b10), then three
+ * words made 0, 1 and -1 (0xd69e84 to
+ * 0xd69ece); slot 5 gives each its index, 16 bits wide (0xd6a7a3: `movzx
+ * eax, cx` stored as a word), and sets +0x1c to 1. FUN_013bb300
+ * (leaf_013bb300.cpp) is the emptying of the array of them to a given
+ * capacity (tlg_game_array.h's clear(size)), out of line (FUN_00d69cc0,
+ * FUN_00d6b0a0 call it). The values and the words are not traced. */
+struct Element013bb300 { /* derived name */
+
+    Element013bb300() : unknown18(0), unknown1c(1), index(-1) {}
+
+    /* +0x0: the jobs held, each released when the entry is let go
+     * (0xd6baf0 to 0xd6bb20: `lock xadd [job+0x28], -1`, Job00d680b0's
+     * release()) */
+    Array01343a80<JobHandle00d680b0> jobs;
+    /* volatile: their own lock-prefixed updates when the entry is let go
+     * (0xd6b9c4: `lock xadd dword [rsi+0x18], eax` with -1; 0xd6b9fc: `lock
+     * cmpxchg dword [rdx], edi` on +0x1c); made one store each (0xd69eb3 to
+     * 0xd69ece, not merged) */
+    volatile int unknown18; /* +0x18 */
+    volatile int unknown1c; /* +0x1c */
+    int index;              /* +0x20 */
+};
+
+/* derived names: an element of the array at +0x88 of Object016c8208, 0x100
+ * bytes on 128 (slot 5: `shl eax, 8` for the byte count, `mov ecx, 0x80`
+ * for the alignment at 0xd69dc6); made with four fields cleared (0xd69e1f to
+ * 0xd69e35), the rest not traced. The alignment is a member's, not the
+ * struct's: the first 16 bytes are cleared by an unaligned store
+ * (0xd69e27: `vmovdqu`), so the fields before +0x80 are aligned as their
+ * own types are. The first five fields are a part with a constructor of
+ * its own: the base stores +0x24, then +0x0 to +0x18 (`vmovdqu` and the
+ * store at +0x10), then +0x28 (0xd69e1f to 0xd69e35); the zero stores of
+ * one constructor become one memset placed after the last of them
+ * (MemCpyOptimizer.cpp tryMergingIntoMemset, LLVM 3.7.1: `IRBuilder<>
+ * Builder(BI)` at the end of the scan; a range that is one memset already
+ * is left where it is), so
+ * +0x28 in the same constructor comes before the memset (measured, round
+ * 1846C, both orders of the statements), where the part's stores, made
+ * one memset before the part is put in line, leave +0x28 after it */
+struct ValueHead00d6b0a0 { /* derived name */
+
+    ValueHead00d6b0a0() : unknown0(0), unknown8(0), unknownc(0), unknown10(0), unknown24(0) {}
+
+    void *unknown0;    /* +0x0 */
+    u32 unknown8;      /* +0x8 */
+    u32 unknownc;      /* +0xc */
+    void *unknown10;   /* +0x10 */
+    u8 unknown18[0xc]; /* not traced */
+    int unknown24;     /* +0x24 */
+};
+
+struct Value00d6b0a0 : ValueHead00d6b0a0 { /* derived name */
+
+    Value00d6b0a0() : unknown28(0) {}
+
+    int unknown28;                   /* +0x28 */
+    u8 unknown2c[0x54];              /* not traced */
+    alignas(128) u8 unknown80[0x80]; /* +0x80: not traced */
 };
 
 class Object016c8208 : public Object016b9108 /* derived name */
@@ -146,11 +269,16 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * then the members in their order and the flag 8 at +0x100 set */
     Object016c8208();
     virtual ~Object016c8208();
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; 0xd6a950 */
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
-    virtual void slot9(); /* derived name; 0x13b3a90 */
+    /* slot 5 (0xd69cc0, leaf_00d69cc0.cpp): the manager started for `size`
+     * values (at least 16, a power of two): the calling thread's event
+     * queue made and the thread pinned, the values, entries and rings made,
+     * the semaphores and seven workers, then each value and entry put in
+     * its ring; 0 when one is there already or cannot be made */
+    virtual int slot5(unsigned size); /* derived name */
+    virtual void slot6();             /* derived name; 0xd6a950 */
+    virtual void slot7();             /* derived name; not traced */
+    virtual void slot8();             /* derived name; not traced */
+    virtual void slot9();             /* derived name; 0x13b3a90 */
     /* slot 10 (0xd6a930): the calling thread's thread-local int at
      * 0x16dc0b0 (FUN_00b34440 indexes with it) */
     virtual int slot10();  /* derived name */
@@ -205,14 +333,14 @@ class Object016c8208 : public Object016b9108 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> references40; /* +0x40 */
     /* +0x58: the tasks that wait for others, +0x68: the tasks ready to run
      * (FUN_00d6c620 appends each ordered task to one of them) */
-    List00d6bce0<Object016c81c0> pending;   /* +0x58 */
-    List00d6bce0<Object016c81c0> finished;  /* +0x68 */
-    List00d6bce0<Object016c81c0> jobs;      /* +0x78: the tasks run, walked by reapJobs() */
-    Array01343a80<u32> values88;            /* +0x88: the element type is not traced */
-    Array01343a80<Entry00d693d0> entriesa0; /* +0xa0 */
-    Queue00d693d0<u32> queueb8;             /* +0xb8 */
-    Queue00d693d0<u32> queued0;             /* +0xd0 */
-    u8 unknowne8[0x8];
+    List00d6bce0<Object016c81c0> pending;     /* +0x58 */
+    List00d6bce0<Object016c81c0> finished;    /* +0x68 */
+    List00d6bce0<Object016c81c0> jobs;        /* +0x78: the tasks run, walked by reapJobs() */
+    Array01343a80<Value00d6b0a0> values88;    /* +0x88 */
+    Array01343a80<Element013bb300> entriesa0; /* +0xa0 */
+    Queue00d693d0<Value00d6b0a0 *> queueb8;   /* +0xb8: the values free */
+    Queue00d693d0<Element013bb300 *> queued0; /* +0xd0: the entries free */
+    pthread_t mainThread;                     /* +0xe8: the thread that ran slot 5; derived name */
 
   public:
     /* +0xf0 and +0xf8: called, when set, by each game thread as it starts,
@@ -242,15 +370,15 @@ class Object016c8208 : public Object016b9108 /* derived name */
     /* +0x118: set to 1 by slot 6 (0xd6a9c2) before the wait for the workers,
      * read once per pass of the worker's loop (0xd6da44) */
     int stopping;
-    void *unknown120;
+    Worker00d003b0 *workerThreads; /* +0x120: seven, made by slot 5; derived name */
     /* +0x128: the count the semaphore at +0x1a8 is signalled for, one by
      * one (0xd6a970), returned by slot 9 (0x13b3a90) */
     unsigned signals;
     Array01343a80<ThreadStart00d6db10 *> threads; /* +0x130: the starts of the threads made */
-    Queue00d693d0<u32> queue148;                  /* +0x148 */
-    Queue00d693d0<u32> queue160;                  /* +0x160 */
-    Queue00d693d0<u32> queue178;                  /* +0x178 */
-    Queue00d693d0<u32> queue190;                  /* +0x190 */
+    Queue00d693d0<void *> queue148;               /* +0x148 */
+    Queue00d693d0<void *> queue160;               /* +0x160 */
+    Queue00d693d0<void *> queue178;               /* +0x178 */
+    Queue00d693d0<void *> queue190;               /* +0x190 */
     SceKernelSema sema1a8;                        /* +0x1a8: deleted by the destructor */
     SceKernelSema sema;                           /* +0x1b0 */
     int unknown1b8;                               /* +0x1b8: cleared by the constructor */

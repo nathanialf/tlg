@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
@@ -88,11 +89,22 @@ struct Owned016a78c8 { /* derived name */
         pool.resetAndShutdown();
     }
 
-    PoolRef01343090<Pool016a78c8> pool;                    /* +0x0 */
-    Array05943280<Entry016a78c8> entries;                  /* +0x8 */
-    Array05943280<Pair016a78c8> pairs;                     /* +0x20 */
-    Object016a78c8_38 *object38;                           /* +0x38 */
-    Array05943280<Ref00503fb0<Object016b9108>> references; /* +0x40 */
+    /* appends a reference under the array's lock, the block grown through
+     * the owner its header names (FUN_0046e5a0: the reference taken by
+     * value, its count raised after the owner is read, 0x46e696, and dropped
+     * after the unlock, 0x46e841) */
+    void addReference(AtomicRef0045c470<Object016b9108> reference) /* derived name */
+    {
+        references.lock.lock();
+        references.pushOwned(reference);
+        references.lock.unlock();
+    }
+
+    PoolRef01343090<Pool016a78c8> pool;                          /* +0x0 */
+    Array05943280<Entry016a78c8> entries;                        /* +0x8 */
+    Array05943280<Pair016a78c8> pairs;                           /* +0x20 */
+    Object016a78c8_38 *object38;                                 /* +0x38 */
+    Array01343a80<AtomicRef0045c470<Object016b9108>> references; /* +0x40, its lock at +0x54 */
     u8 unknown58[0x8];
     int unknown60; /* +0x60 */
     int unknown64; /* +0x64 */
@@ -103,12 +115,31 @@ struct Owned016a78c8 { /* derived name */
     Name name98;      /* +0x98 */
 };
 
+/* derived names: an entry of the names list below: a name and a word,
+ * the word stored after the name's assignment (0x466928) */
+struct Entry0047f7e0 { /* derived name */
+    Name name;         /* +0x0 */
+    int value4;        /* +0x4 */
+};
+
+/* derived names: the list at +0x98 of the object below: an array of
+ * entries with its lock (+0x34), appended to under it by FUN_00466640 */
+struct List0047f7e0 { /* derived name */
+    u8 unknown0[0x20];
+    Array01343a80<Entry0047f7e0> entries; /* +0x20 */
+};
+
 /* derived name: the object at +0x900 of Object016a78c8, deleted with its
- * complete destructor FUN_0047f7e0 out of line (0x224cca); not traced */
+ * complete destructor FUN_0047f7e0 out of line (0x224cca); its list at
+ * +0x98 (FUN_00466640: `mov r15, [rax+0x98]` at 0x46677a); the rest not
+ * traced */
 class Object0047f7e0 /* derived name */
 {
   public:
     ~Object0047f7e0();
+
+    u8 unknown0[0x98];
+    List0047f7e0 *list98; /* +0x98 */
 };
 
 /* derived names: the class whose vtable is at 0x16a78c8

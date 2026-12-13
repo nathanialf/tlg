@@ -64,8 +64,14 @@ class Object016ae7e0 : public Object01343880 /* derived name */
     Name name58;
 
   private:
-    unsigned Flags;      /* +0x5c */
-    unsigned Flags_Temp; /* +0x60 */
+    unsigned Flags; /* +0x5c */
+
+  public:
+    /* +0x60: zeroed by slot 8 (FUN_00818e90), and by the slot 8 of the
+     * class at 0x16aef38 at its end, in line (0x846ace) */
+    unsigned Flags_Temp;
+
+  private:
     u8 unknown64[0x4];
     Array01343a80<Ref00503fb0<Object016b9108>>
         held68; /* +0x68 (Attributes): released after +0x80 */

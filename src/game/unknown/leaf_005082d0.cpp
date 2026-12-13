@@ -7,8 +7,6 @@
  * reading it again after the call (0x4f4c20), which needs this body in the
  * module (measured in a mini of the three units). Five call sites:
  * FUN_004d1bc0 and FUN_013325c0 twice each, FUN_004f4b80 once. */
-// NONMATCHING: the lock's wait loop: the base copies the exchange's flags across `pushfq; pop rax;
-// push rax; popfq` (tlg_game_node.h's compareAndSwap, OPEN); the rest not compared
 void FUN_005082d0(Object016aad50 *holder, const Ref00503fb0<Counted00c14bc0> &value)
 {
     holder->lock130.lock();

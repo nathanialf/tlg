@@ -17,10 +17,27 @@
 class Object016c73a8 /* derived name */
 {
   public:
+    /* empty: the two ints, the count and the first name one 16-byte store
+     * ({0, 4, 0, 0} from 0x1547950 at 0xdfeb74), then the other three names
+     * cleared (0xdfeb7c to 0xdfeb90), in FUN_00dfe9a0's guarded static
+     * 0x598c638; the ints as NamedValueTable's */
+    Object016c73a8() : unknown8(0), unknownC(4), count(0) {}
+
     virtual ~Object016c73a8();
 
+    /* slot 2: appends a name and its int (the body FUN_013883d0's; the
+     * linker folded the classes' copies) */
+    virtual void add(const Name &name, unsigned value); /* derived name */
+
+    /* the count, read before the list is filled (0xdfebab) */
+    unsigned size() const
+    {
+        return count;
+    } /* derived name */
+
   private:
-    u8 unknown8[8];
+    int unknown8;                  /* +0x8 */
+    int unknownC;                  /* +0xc */
     unsigned count;                /* +0x10 */
     NamedValue013883d0 entries[4]; /* +0x14 */
 };

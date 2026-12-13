@@ -1,0 +1,46 @@
+/* src/include/tlg_game_member057c9390_78.h: the object at +0x78 of the one at
+ * 0x57c9390, as far as the functions that put objects in its lists read it
+ * (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_MEMBER057C9390_78_H
+#define TLG_GAME_MEMBER057C9390_78_H
+
+#include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b1d98.h"
+#include "tlg_game_object016b2060.h"
+#include "tlg_game_object016b64f8.h"
+#include "tlg_game_object016b6590.h"
+#include "tlg_game_object016b67f0.h"
+#include "tlg_game_object016b6a28.h"
+#include "tlg_game_object016b6ac8.h"
+#include "tlg_game_objectlist.h"
+#include "tlg_game_recursivelock.h"
+
+/* derived names: its recursive lock at +0xa0 (leaf_00a53160.cpp) and the
+ * lists of the Object016b67f0 at +0xb8 (its lock at +0xec, 0xb5144c), the
+ * Object016b6ac8 at +0xf0 (its lock at +0x124, 0xa50b20), the Object016b6a28
+ * at +0x128, the Object016b2060 at +0x160 (its lock at +0x194, 0xa52ff5), the
+ * Object016b6590 at +0x198 (its lock at +0x1cc, 0xb4c5df) and the
+ * Object016b1d98 at +0x1d0; then three arrays of references to
+ * Object016b64f8 with their locks: +0x240 (lock +0x254, 0xa487a0), +0x258
+ * (lock +0x26c, 0xb4b791) and +0x270, which FUN_00a48710 drains (each
+ * element of +0x258 appended to +0x240 by FUN_00a51b00, 0xa48d21) and
+ * FUN_00a50ca0 (+0x270, 0xa50dc1) and FUN_00b4b730 (+0x258, 0xb4b890)
+ * append to */
+struct Member057c9390_78 { /* derived name */
+    u8 unknown0[0xa0];
+    RecursiveLock05945a38 lock;                    /* +0xa0 */
+    ObjectList00ce2900<Object016b67f0> objectsb8;  /* +0xb8 */
+    ObjectList00ce2900<Object016b6ac8> objectsf0;  /* +0xf0 */
+    ObjectList00ce2900<Object016b6a28> objects128; /* +0x128: its lock at +0x15c, 0xa512d0 */
+    ObjectList00ce2900<Object016b2060> objects160; /* +0x160 */
+    ObjectList00ce2900<Object016b6590> objects198; /* +0x198 */
+    ObjectList00ce2900<Object016b1d98> objects1d0; /* +0x1d0: its lock at +0x204, 0xa514e0 */
+    u8 unknown208[0x38];
+    Array01343a80<Ref00503fb0<Object016b64f8>> objects240; /* +0x240 */
+    Array01343a80<Ref00503fb0<Object016b64f8>> objects258; /* +0x258 */
+    Array01343a80<Ref00503fb0<Object016b64f8>> objects270; /* +0x270 */
+};
+
+#endif

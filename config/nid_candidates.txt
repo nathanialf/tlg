@@ -983,3 +983,4 @@ fscanf
 ferror
 strpbrk
 scePthreadGetthreadid
+sceFiosOpGetAttr

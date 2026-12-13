@@ -342,6 +342,10 @@ class Object016c6610 : public Object016c81c0 /* derived name */
     Object016c6610(const Name &name) : Object016c81c0(name, 0xff774477, 17, 319) {}
 
     virtual ~Object016c6610();
+    /* slot 5, FUN_01339350 (leaf_01339350.cpp); the type is registered as
+     * "DelayProxyPostPhysicsTickTask" (record 0x57c9270, 0x98 bytes,
+     * parent "Task"; FUN_001db8b0 at 0x1ede7d) */
+    void slot5();
 };
 
 class Object016c6658 : public Object016c81c0 /* derived name */

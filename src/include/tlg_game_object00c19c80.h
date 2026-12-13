@@ -6,7 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9108kind.h"
 
 class Cache0138e140; /* derived name */
 class Owner05943280;
@@ -43,9 +43,16 @@ struct Holder00c19e60 { /* derived name */
  * their destructors tail-call its complete destructor (FUN_00c19c80,
  * leaf_00c19c80.cpp), the key function. Its own fields from +0x24 are traced
  * only where that destructor releases them (the Names at +0x2c, +0x28). */
-class Object00c19c80 : public Object016b9108 /* derived name */
+class Object00c19c80 : public Object016b9108Kind /* derived name */
 {
   public:
+    /* BhvLuaScript (regs FUN_00e03660 0xe09b82: 0x48 bytes, parent BhvNode,
+     * the class Object016b9108Kind models; runningAs, successAs and
+     * failureAs registered at +0x38, +0x3c, +0x40): inlined in the creators
+     * (FUN_00a840b0): the kind zero, the names and the word at +0x30 zero,
+     * then the states 0 to 3 */
+    Object00c19c80(const Name &name) : Object016b9108Kind(name), unknown30(0), next{0, 1, 2, 3} {}
+
     virtual ~Object00c19c80();
     /* runs the step: its state found in the holder's cache under its name
      * (FUN_00c19e60, written as a free function; FUN_00a84650 the
@@ -53,17 +60,14 @@ class Object00c19c80 : public Object016b9108 /* derived name */
     virtual void slot5(Holder00c19e60 *holder); /* derived name */
     virtual void slot6();                       /* derived name; FUN_00c1b350, not traced */
 
-  private:
-    u8 unknown24[0x4];
-
   public:
     /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`);
      * a step without it ends at once (state 3, FUN_00c19e60) */
     Name name28;
 
   private:
-    Name name2c; /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
-    u8 unknown30[0x4];
+    Name name2c;   /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
+    int unknown30; /* +0x30: zero from the constructor; not traced */
 
   public:
     /* +0x34: the state a step takes after each state (FUN_00c19e60); the

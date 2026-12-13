@@ -33,6 +33,9 @@ class Object016b6590 : public Base016b64a0 /* derived name */
     }
 
     virtual ~Object016b6590();
+    /* slot 7, FUN_00b4c530 (leaf_00b4c530.cpp): the object put in its list
+     * of the holder at +0x78 of the one at 0x57c9390, unless linked */
+    virtual void FUN_001af750();
 
     /* slot 8, FUN_00b4c750 (leaf_00b4bf60.cpp) */
     virtual void slot8(); /* derived name */

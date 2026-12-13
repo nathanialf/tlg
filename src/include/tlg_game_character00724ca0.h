@@ -88,6 +88,18 @@ class Character00724ca0 : public Object016b9108 /* derived name */
 
     u8 unknown24[0x67c];
     KeptTable00724ca0 kept; /* +0x6a0 */
+    u8 unknownac0[0x10];
+    /* +0xad0: taken around FUN_00725050 by the script function
+     * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) */
+    Lock059458a4 lockad0;
+    u8 unknownad4[0x506c];
+    int pairSet; /* +0x5b40: 1 once the pair is set (FUN_00725050) */
+    u8 unknown5b44[0x4];
+    /* +0x5b48, +0x5b50: the pair of nodes FUN_00725050 sets; each node's
+     * class is one over the reference's (`cmp rsi, rbx` at 0x725094, the
+     * argument first) */
+    AtomicRef0045c470<Object016b9108> first;  /* +0x5b48 */
+    AtomicRef0045c470<Object016b9108> second; /* +0x5b50 */
 };
 
 /* the holder FUN_00404620 reads, at +0x38 of the game's record */

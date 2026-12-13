@@ -44,8 +44,9 @@ void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, 
  * argument names links to under the name its second argument holds,
  * pushed when it is of D_582a300's type and either the third argument
  * reads as non-zero or bit 0 of its flags is set; 1 result, else 0 */
-// NONMATCHING: 69/153 (round 618D): the base rotates the bucket walk (a guard, then the loop) and loads the
-// third argument's int in its preheader; here the walk is not rotated and the int is read after it
+/* The third argument's int is copied out of the reader's slot before the lookup: the base loads it
+ * between the walk's guard and its loop (`mov ecx, [rbp-0xa4]` at 0xaabfa3), which keeps the guard's and
+ * the latch's exits apart (round 1864E). */
 int FUN_00aabe40(lua_State *state)
 {
     Object016b9108 *object = 0;
@@ -59,9 +60,10 @@ int FUN_00aabe40(lua_State *state)
     FUN_00c91140(&second, &name);
     if (!name.index)
         return 0;
-    int any = 0;
+    int read = 0;
     ArgumentReader00c8c290 third(state, 2);
-    FUN_00c8c570(&third, &any, 0);
+    FUN_00c8c570(&third, &read, 0);
+    const int any = read;
     const Link00aabe40 *link = holder->links->find(name);
     if (!link)
         return 0;

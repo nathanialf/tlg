@@ -45,7 +45,7 @@ void Object016b6590::slot8()
         FUN_00c57220(node);
     }
     name78.release();
-    if (unknown38 || unknown40) {
+    if (next || pprev) {
         Owner057c9390 *owner = D_57c9390->unknown78;
         if (owner) {
             owner->mutexa0.lock();

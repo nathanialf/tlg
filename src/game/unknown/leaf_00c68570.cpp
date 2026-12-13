@@ -2,10 +2,11 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_record013a9af0.h"
 
-/* Object00c68570 and the game's +0x38 are tlg_game_object01388080.h's */
+/* the game's +0x38 is tlg_game_object01388080.h's */
 
 /* derived name: the object at +0x30: a reference at +0x40 */
 struct Target00c68570 { /* derived name */

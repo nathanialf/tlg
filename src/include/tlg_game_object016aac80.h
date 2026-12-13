@@ -4,10 +4,11 @@
 #define TLG_GAME_OBJECT016AAC80_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 
-struct Target00507f80; /* derived name; not traced */
+struct Target00507f80; /* derived name */
 class Object016aac80;
 
 struct Object057c9390 { /* derived name */
@@ -57,7 +58,7 @@ class Object016aac80 : public Object016b85e0 /* derived name */
     }
 
     virtual ~Object016aac80();
-    virtual void slot8();           /* derived name; FUN_00506cb0, not traced */
+    virtual void slot8();           /* derived name; FUN_00506cb0 (leaf_00506cb0.cpp) */
     virtual void slot9();           /* derived name; FUN_00506eb0 */
     virtual void slot10();          /* derived name; FUN_00506fe0 (leaf_00506fe0.cpp) */
     virtual void slot11();          /* derived name; FUN_00507270, not traced */
@@ -101,5 +102,19 @@ class Object016aac80 : public Object016b85e0 /* derived name */
 };
 
 extern Type00503fb0 *D_57da148; /* derived name: the type of Object016aac80 */
+
+/* derived names: the object at +0xc8 of the one at 0x57c9390, as far as
+ * slot 8 reads it: an array of references to the objects of the class above,
+ * its lock at +0xac in the array's tail (0x506cfd); slot 9 and the destructor
+ * hand the object to FUN_00507f80 with it. The rest not traced. */
+struct Target00507f80 { /* derived name */
+    u8 unknown0[0x98];
+    Array01343a80<Ref00503fb0<Object016aac80>> points98; /* +0x98 */
+};
+
+/* appends a reference to the array (the growth is tlg_game_array.h's); slot 8
+ * appends the object itself under the array's lock (0x506e00) */
+void FUN_004f38b0(Array05943280<Ref00503fb0<Object016aac80>> *array,
+                  const Ref00503fb0<Object016aac80> &value); /* derived name */
 
 #endif

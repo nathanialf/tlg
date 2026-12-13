@@ -7,6 +7,7 @@
 #include "tlg_game_segment002a4840.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
+#include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
 /* derived names: a script function of a condor (the first argument) and a
@@ -61,4 +62,65 @@ int FUN_00338b10(lua_State *state) /* derived name */
     else
         pushString(state, "RIGHT");
     return 1;
+}
+
+/* derived name (as tlg_game_mover0059d4e0.h declares it): a point turned by
+ * a rotation */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);
+
+/* derived names: a script C function beside FUN_00338b10: of the condor
+ * its first argument holds (of the type D_57cc6c8 points to) with a model,
+ * the bone (of "bodyBoneNames", each found in the model by
+ * name) nearest the point its second argument gives: pushes the bone's name
+ * and the point's offset from the bone turned by the bone's inverse
+ * rotation (+0x140 with x, y and z negated, 0x339171), returns 2; else
+ * returns 0 */
+// NONMATCHING: 61/197 in a mini with src/game/joints.cpp and func_00503fb0.cpp, 884 bytes for 872
+// (rounds 1852C and 1854C, 4 compiles): every block and the loop's body are the base's (the lookup in
+// line, the distance as sqrtf's rsqrt form, `cmovb` for the found bone). The counter compared for
+// inequality (`i != size()`, round 1854C) gives the base's `cmp eax, r10d; jne` at the latch
+// (0x3390dc). Left: the nearest distance's `vminss` stays in a block of its own at the loop's head,
+// entered by a `jmp` from the preheader, where the base has it in the latch right after the `vucomiss`;
+// the preheader's FLT_MAX load is before the point's z here. Tried: an int counter (no `movsxd` per
+// pass), no explicit test of the empty list (no change). Lead: what keeps the min's select in the
+// latch (the distance not live across the back edge).
+int FUN_00338eb0(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_57cc6c8))
+        return 0;
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
+    Float4A point;
+    ArgumentReader00c8c290 pointReader(state, 1);
+    FUN_00c8edb0(&pointReader, &point);
+    const Skeleton0148a5e0 skeleton = {condor->model()};
+    if (!skeleton.model)
+        return 0;
+    float nearest = FLT_MAX;
+    Joint0148a5e0 *found = 0;
+    for (unsigned i = 0; i != condor->bodyBoneNames.size(); ++i) {
+        Joint0148a5e0 *joint =
+            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
+        const float dx = joint->unknown120.x - point.x;
+        const float dy = joint->unknown120.y - point.y;
+        const float dz = joint->unknown120.z - point.z;
+        const float distance = sqrtf(dx * dx + dy * dy + dz * dz);
+        if (distance < nearest) {
+            nearest = distance;
+            found = joint;
+        }
+    }
+    if (!found)
+        return 0;
+    const Float4A offset(point.x - found->unknown120.x, point.y - found->unknown120.y,
+                         point.z - found->unknown120.z, point.w);
+    const Float4A inverse(-found->unknown140.x, -found->unknown140.y, -found->unknown140.z,
+                          found->unknown140.w);
+    Float4A turned;
+    FUN_01343bb0(&turned, offset, inverse);
+    pushString(state, found->name.string());
+    FUN_00c8aa70(state, &turned);
+    return 2;
 }

@@ -1,0 +1,76 @@
+/* src/include/tlg_game_object016b9b20.h: the class whose vtable is at 0x16b9b20 (game region;
+ * docs/TARGETS.md). data is the registration's; the others are derived. */
+#ifndef TLG_GAME_OBJECT016B9B20_H
+#define TLG_GAME_OBJECT016B9B20_H
+
+#include "tlg_types.h"
+#include "tlg_game_filedata00d44b30.h"
+#include "tlg_game_object016b9108.h"
+
+struct Header00cf6380 { /* derived name */
+    u32 offset0;        /* +0x0 */
+    int count4;         /* +0x4 */
+    u32 offset8;        /* +0x8 */
+    int countc;         /* +0xc */
+    u32 offset10;       /* +0x10 */
+    int count14;        /* +0x14 */
+    u32 offset18;       /* +0x18 */
+    int count1c;        /* +0x1c */
+};
+
+/* derived name: the three pointers and their counts, built from a header */
+struct View00cf6380 {
+    View00cf6380() : pointer0(0), pointer8(0), pointer10(0), count18(0), count1c(0), count20(0) {}
+
+    explicit View00cf6380(const Header00cf6380 *header)
+        : pointer0(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset0)),
+          pointer8(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset8)),
+          pointer10(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset10)),
+          count18(header->count4), count1c(header->countc), count20(header->count14)
+    {
+    }
+
+    const u8 *pointer0;  /* +0x0 */
+    const u8 *pointer8;  /* +0x8 */
+    const u8 *pointer10; /* +0x10 */
+    int count18;         /* +0x18 */
+    int count1c;         /* +0x1c */
+    int count20;         /* +0x20 */
+};
+
+/* derived names: the class whose vtable is at 0x16b9b20
+ * (config/vtables.derived.base.txt, stored by FUN_00cf5c50): a counted
+ * object over a block of data. Registered "PhysicsMeshBuffer" (0x98 bytes,
+ * regs FUN_00cf5df0 0xcf61d6): its file's data at +0x28. Its complete destructor (0xcf6440) and
+ * deleting one (0xcf6670) undo the set-up as FUN_00cf65a0 does, inlined,
+ * before the buffer's own destructor (its reset again, the block now null:
+ * the stores only) and the base's */
+class Object016b9b20 : public Object016b9108 /* derived name */
+{
+  public:
+    /* inlined in the creator FUN_00cf5c50: the vptr, the data emptied, then
+     * the rest zero (0xcf5d93 to 0xcf5db7) */
+    Object016b9b20(const Name &name)
+        : Object016b9108(name), unknown58(0), pointer88(0), count90(0), setUp(false)
+    {
+    }
+
+    virtual ~Object016b9b20();
+
+    const Header00cf6380 *header() const
+    {
+        return static_cast<const Header00cf6380 *>(data.block);
+    }
+
+    u8 unknown24[0x4];     /* not traced */
+    FileData00d44b30 data; /* +0x28: registered; the block is the header */
+    u64 unknown58;         /* +0x58 */
+    View00cf6380 view;     /* +0x60 */
+    const u8 *pointer88;   /* +0x88 */
+    int count90;           /* +0x90 */
+    bool setUp;            /* +0x94 */
+};
+
+extern Type00503fb0 *D_5946c30;
+
+#endif

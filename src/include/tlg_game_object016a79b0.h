@@ -16,6 +16,10 @@ class Object013480b0 /* derived name */
 {
   public:
     virtual ~Object013480b0();
+
+    u8 unknown8[0x8];
+    /* +0x10: names (FUN_00312520 adds each to the condor's +0x530) */
+    Array05943280<Name> names10;
 };
 
 /* derived names: an entry of the tables of 12 buckets at +0x28c8 and
@@ -182,6 +186,14 @@ class Object016a79b0 : public Object016b9108 /* derived name */
         Array01343a80<Name> **place = lists2a40.insert(name, name.index);
         *place = new Array01343a80<Name>;
         return *place;
+    }
+
+    /* the entry of a name in the table at +0x2948, null for none (the
+     * condor's slot 23, FUN_00312520: the walk of its bucket in line, the
+     * entry's object used untested) */
+    Entry013480b0 *objectEntry(const Name &name) const /* derived name */
+    {
+        return objects2948.find(name.index);
     }
 
     /* the table of a kind, null for another (FUN_004070b0: a jump table on

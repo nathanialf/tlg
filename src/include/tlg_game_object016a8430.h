@@ -219,12 +219,12 @@ class Object016a8430 : public Object016b2930 /* derived name */
     virtual void beforeInterestTick(); /* slot 19; FUN_00301db0 */
     /* slot 20, FUN_00307100 (leaf_00307100.cpp) */
     virtual void slot20(float step);
-    virtual void slot21(float step);                         /* FUN_0030d480 */
-    virtual void slot22();                                   /* FUN_00311c20 */
-    virtual void slot23(void *a, void *b, void *c, void *d); /* FUN_00312520, not written */
-    virtual void slot24(const Source00a8fd10 *source);       /* FUN_0030d490, not written */
-    virtual void slot25(void *a, void *b, void *c, void *d); /* FUN_003128f0, not written */
-    virtual void slot28(const Source00a8fd10 *source);       /* FUN_0030d9f0, not written */
+    virtual void slot21(float step);                               /* FUN_0030d480 */
+    virtual void slot22();                                         /* FUN_00311c20 */
+    virtual void FUN_00a8eae0(void *a, void *b, void *c, void *d); /* slot 23, FUN_00312520 */
+    virtual void slot24(const Source00a8fd10 *source);             /* FUN_0030d490, not written */
+    virtual void slot25(void *a, void *b, void *c, void *d);       /* FUN_003128f0, not written */
+    virtual void slot28(const Source00a8fd10 *source);             /* FUN_0030d9f0, not written */
 
     /* the part at +0x738, a reference of the caller's own: FUN_00331f60
      * raises the count and drops it again before it writes the part
@@ -257,9 +257,12 @@ class Object016a8430 : public Object016b2930 /* derived name */
      * bytes; not traced) */
     void FUN_002f9ed0();
 
-    Float4A rootBonePos;         /* +0x520: "rootBonePos" (regs.txt: "CondorAi2Ext") */
-    Array01343a80<int> array530; /* +0x530: elements not traced */
-    Array01343a80<int> array548; /* +0x548: elements not traced */
+    Float4A rootBonePos; /* +0x520: "rootBonePos" (regs.txt: "CondorAi2Ext") */
+    /* the names slot 23 (FUN_00312520) collects from the playing states'
+     * entries, and their copy from before (the Names released by the
+     * destructor) */
+    Array01343a80<Name> names530; /* +0x530; derived name */
+    Array01343a80<Name> names548; /* +0x548; derived name */
 
   public:
     /* the parts FUN_003013c0 stops (FUN_00516350 on each that is set), in

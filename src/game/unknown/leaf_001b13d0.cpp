@@ -1,14 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
 
 /* derived names: set once the ledge bits are fixed (no store to it in this
  * function), and the table of flag names as leaf_013668d0.cpp's at 0x5945e00 */
-extern int D_5945e90;            /* derived name */
-extern Slots00d0c810 *D_5945e00; /* derived name */
+extern int D_5945e90;             /* derived name */
+extern Object016c7020 *D_5945e00; /* derived name */
 
 /* Lua's lua_next without its assertions (leaf_00c91140.cpp, inlined at its
  * calls by the link) */
@@ -71,7 +71,7 @@ int FUN_001b13d0(lua_State *state) /* derived name */
     HksObject *table;
     if (indexToHksObjectUnchecked(state, -1, &table) || !isTable(table))
         return 0;
-    Slots00d0c810 *const slots = D_5945e00;
+    Object016c7020 *const slots = D_5945e00;
     pushNil(state);
     while (nextEntryAt(state, -2)) {
         HksObject *entry;

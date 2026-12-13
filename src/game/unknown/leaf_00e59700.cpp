@@ -1,8 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_types.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_effectrenderer.h"
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00d6eeb0.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b7840.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -40,25 +45,36 @@ class Mesh00e59f80 : public Object016b9108 /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16bd9c8
- * (config/vtables.derived.base.txt), derived from Object016b85e0: three
- * counted references at +0x240, +0x248 and +0x250 and an owned object at
- * +0x258. Its destructor deletes the owned object, the references are
- * released last to first, then the base's destructor FUN_00c55550 runs as a
- * tail call. FUN_00e598c0, slot 1, is the deleting destructor. The other
- * fields are not traced. */
-class Object016bd9c8 : public Object016b85e0 /* derived name */
+ * (config/vtables.derived.base.txt), registered as "LightShaftEffect" (type
+ * record 0x598cdc0, 0x270 bytes, parent "EffectRenderer", two
+ * "StreamBuffer" fields at +0x240 and +0x248 and a "Texture" at +0x250:
+ * regs.txt): three counted references and an owned object at +0x258. Its
+ * destructor deletes the owned object, the references are released last to
+ * first, then the base's destructor FUN_00c55550 runs as a tail call.
+ * FUN_00e598c0, slot 1, is the deleting destructor. */
+class Object016bd9c8 : public EffectRenderer /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00e58c10: the two buffers cleared, the
+     * texture the game's default (its +0x38's +0x30) with a reference
+     * taken, the owned object cleared, then the flags (0xe58d2f..0xe58d96) */
+    Object016bd9c8(const Name &name)
+        : EffectRenderer(name), held240(), held248(), held250(D_5938c40->unknown38->unknown30),
+          data258(0)
+    {
+        flags |= 9;
+    }
+
     virtual ~Object016bd9c8();
     virtual void slot10(); /* derived name; FUN_00e598e0, not traced */
     virtual void slot11(); /* derived name; FUN_00e59f80 */
 
   private:
-    u8 unknown238[0x8];
     Ref00503fb0<Mesh00e59f80> held240;   /* +0x240 */
     Ref00503fb0<Object016b9108> held248; /* +0x248 */
     Ref00503fb0<Object00d6eeb0> held250; /* +0x250 */
     Data00e59700 *data258;               /* +0x258 */
+    u8 unknown260[0x10];                 /* the rest of the 0x270 bytes; not traced */
 };
 
 Object016bd9c8::~Object016bd9c8()
@@ -124,4 +140,21 @@ void Object016bd9c8::slot11()
     FUN_01312480(context, held240.get()->count, 0);
     context->setShaderResource(0, 0, nullptr);
     context->setUnknown980(nullptr);
+}
+
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x598cdc0]; mov [0x59458a8], rax` before the
+ * constructor's call, 0xe58d00); registered as "LightShaftEffect" */
+extern Type059458a8 *D_598cdc0;
+
+/* derived name: the creator of Object016bd9c8, of FUN_002188b0's shape and
+ * signature (the first argument is not used): the object's 0x270 bytes
+ * allocated, the creation lock taken, the type's record left, and the object
+ * constructed in place (0xc55320 called, the rest inlined) */
+Object016b85e0 *FUN_00e58c10(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016bd9c8));
+    D_59458a4.lock();
+    D_59458a8 = D_598cdc0;
+    return new (memory) Object016bd9c8(name);
 }

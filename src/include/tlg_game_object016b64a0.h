@@ -3,22 +3,21 @@
 #ifndef TLG_GAME_OBJECT016B64A0_H
 #define TLG_GAME_OBJECT016B64A0_H
 
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_array01343a80.h"
 
-/* derived name: the class between Object01343880 and Object016b64a0: two
- * pointers at +0x38, cleared by its constructor (one 16-byte store BEFORE
- * the derived class's vptr store at 0xb4ac1e, where that class's own members
- * are cleared after it). No vtable of its own is known. */
-class Base016b64a0 : public Object01343880 /* derived name */
+/* derived name: the class between Object01343880 and Object016b64a0: the
+ * link Base016d2068 at +0x38, cleared by its constructor (one 16-byte store
+ * BEFORE the derived class's vptr store at 0xb4ac1e, where that class's own
+ * members are cleared after it); Object016b6590's slot 7 puts the object in
+ * its list through it (`add rax, -0x38` at 0xb4c6c6). No vtable of its own
+ * is known. */
+class Base016b64a0 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
-    Base016b64a0(const Name &name) : Object01343880(name), unknown38(0), unknown40(0) {}
-
-  protected:
-    void *unknown38; /* +0x38: null from the constructor; not traced */
-    void *unknown40; /* +0x40: null from the constructor; not traced */
+    Base016b64a0(const Name &name) : Object01343880(name) {}
 };
 
 /* derived names: the class whose vtable is at 0x16b64a0

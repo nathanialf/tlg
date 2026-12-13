@@ -129,10 +129,13 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
     Object016d5ac0();
     ~Object016d5ac0();
 
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    /* slot 6: the current entry's second frame turned toward the target,
+     * then its third and fourth frames the two given (FUN_014622f0's body,
+     * func_011af640.cpp) */
+    virtual void FUN_01413df0(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void slot7();  /* derived name; not traced */
     virtual void slot8();  /* derived name; not traced */
     virtual void slot9();  /* derived name; not traced */
@@ -367,10 +370,13 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
     Object016d5c40();
     ~Object016d5c40();
 
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    /* slot 6: the current entry's second frame turned toward the target,
+     * then its third and fourth frames the two given (FUN_014622f0's body,
+     * func_011af640.cpp) */
+    virtual void FUN_0141bbb0(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void slot7();  /* derived name; not traced */
     virtual void slot8();  /* derived name; not traced */
     virtual void slot9();  /* derived name; not traced */
@@ -673,10 +679,13 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
     Object016d5dc0();
     ~Object016d5dc0();
 
-    virtual void slot3();  /* derived name; not traced */
-    virtual void slot4();  /* derived name; not traced */
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
+    virtual void slot3(); /* derived name; not traced */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    /* slot 6: the current entry's second frame turned toward the target,
+     * then its third and fourth frames the two given (FUN_014622f0's body,
+     * func_011af640.cpp) */
+    virtual void FUN_01434330(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void slot7();  /* derived name; not traced */
     virtual void slot8();  /* derived name; not traced */
     virtual void slot9();  /* derived name; not traced */

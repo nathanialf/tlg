@@ -2,6 +2,7 @@
 #include "tlg_game_jsbuffer.h"
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_member00e57ec0.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_shared.h"
@@ -122,7 +123,7 @@ class Object016bd958 : public FlaggedNode00e57ec0 /* derived name */
     float unknown3a4;  /* +0x3a4 */
     float unknown3a8;  /* +0x3a8 */
     u8 unknown3ac[0x4];
-    Ref00503fb0<Object00c68570> held; /* +0x3b0 */
+    Ref00503fb0<Object00d6eeb0> held; /* +0x3b0 */
     float unknown3b8;                 /* +0x3b8 */
     u8 unknown3bc[0x4];
     Float4 unknown3c0; /* +0x3c0 */

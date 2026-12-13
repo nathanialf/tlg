@@ -9,6 +9,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -125,7 +127,10 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual float slot43(const Float4A &point);         /* derived name; FUN_008400b0 */
     virtual int slot44(const Float4A &point, int clip); /* derived name; FUN_00840460 */
     virtual float slot45(const Float4A &point);         /* derived name; FUN_0083ff30 */
-    virtual void slot46();                              /* derived name; FUN_0083e370, not traced */
+    /* FUN_0083e370, not traced: an int (sign-extended, a table's index) and
+     * an object, null or of GameObjectExt's type (slot 47 hands it 1 and the
+     * object an entry's name names) */
+    virtual void slot46(int kind, GameObjectExt *object); /* derived name */
     /* slot 47, FUN_0083ea20: with 0 and entries in the table, each entry
      * handled under the lock at +0x4f0 and the table emptied; then the
      * contacts cleared */
@@ -162,8 +167,10 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     u8 unknown2c8[0x4];
     Name name2cc;                       /* +0x2cc: the name of +0x540 taken by slot 8 */
     NameTable<Entry016aed28, 64> table; /* +0x2d0 */
-    int lock;                           /* +0x4f0: 1 while held (slots 13, 14 and 47) */
-    u32 unknown4f4;                     /* +0x4f4: "Shape", 0 and 3 boxes (slot 43) */
+    /* +0x4f0: taken around the table's walk (slots 13, 14 and 47: `lock
+     * cmpxchg [r14+0x4f0]` at 0x83ea64, given back at 0x83ed88) */
+    Lock059458a4 lock;
+    u32 unknown4f4;           /* +0x4f4: "Shape", 0 and 3 boxes (slot 43) */
     u32 unknown4f8;           /* +0x4f8: "Flags", bit 0 skips slot 45, bit 3 picks slot 43 */
     Value0134a530 unknown4fc; /* +0x4fc: "Color" */
     float unknown504;         /* +0x504: "Angle" */

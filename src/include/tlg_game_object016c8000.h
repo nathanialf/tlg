@@ -40,8 +40,13 @@ class Object016c8000 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
-    /* +0x28: "Entity", the node that holds it (Component00503fb0's) */
+
+  protected:
+    /* +0x28: "Entity", the node that holds it (Component00503fb0's); its
+     * name goes with the markers CharacterAnimationExt posts (FUN_0052bd30) */
     Object016b85e0 *node;
+
+  private:
     u8 unknown30[0x18];
     Name name48; /* +0x48 */
     u8 unknown4c[0x4];

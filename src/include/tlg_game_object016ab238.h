@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AB238_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
@@ -13,14 +14,20 @@
  * by FUN_01354fe0 and torn down by its destructor 0x1356520 (its row named
  * for it, D15), which empties tables of 32 buckets (tlg_game_entry01388db0.h).
  * The reference at +0x408 is emptied by compare-and-swap in its owner's
- * destructor body before this destructor drops it the plain way; the rest
- * is not traced. */
+ * destructor body before this destructor drops it the plain way. The locked
+ * array of counted references at +0x368 (the destructor's `lea rdi,
+ * [r15+0x368]; call 0x134f620` at 0x1356ac2; the constructor's zero store of
+ * its own to the lock at +0x37c after the owner's index, 0x13556eb) holds
+ * the markers its owner's slot 15 compares with its own (FUN_0052bd30); the
+ * rest is not traced. */
 class Member01354fe0 /* derived name */
 {
   public:
     ~Member01354fe0();
 
-    u8 unknown0[0x408];
+    u8 unknown0[0x368];
+    Array01343a80<Ref00503fb0<Object016b9108>> markers368; /* +0x368 */
+    u8 unknown380[0x408 - 0x380];
     AtomicRef0045c470<Object016b9108> reference408; /* +0x408 */
     u8 unknown410[0x710 - 0x410];
 };
@@ -49,16 +56,21 @@ class Object016ab238 : public Object016c8000 /* derived name */
   public:
     Object016ab238(const Name &name); /* FUN_00525530 */
     virtual ~Object016ab238();
+    /* slot 15 (0x16ab2c0), FUN_0052bd30 */
+    virtual void slot15(); /* derived name */
 
   private:
     u8 unknown3aa0[0xc00];
     Member01354fe0 member46a0; /* +0x46a0 */
     u8 unknown4db0[0x10];
-    Object0134f620 references4dc0;             /* +0x4dc0 */
+    /* +0x4dc0: the markers last posted, with their lock at +0x4dd4 (taken
+     * by slot 15 around the copy from the member's at 0x52c38f) */
+    Array01343a80<Ref00503fb0<Object016b9108>> references4dc0;
     Ref00503fb0<Object016b9108> reference4dd8; /* +0x4dd8 */
     u32 unknown4de0;
     Array05943280<Names00526520> names4de8; /* +0x4de8 */
-    u8 unknown4e00[0x40];
+    int isSoundMarkerOff;                   /* +0x4e00: "isSoundMarkerOff" (record kind 0) */
+    u8 unknown4e04[0x3c];
 };
 
 /* called first by Object016ab238's destructor; it takes the lock at +0x94

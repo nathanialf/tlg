@@ -52,6 +52,14 @@ class Object016b6bc8 /* derived name */
      * (func_00b74520.cpp) */
     static void FUN_00b74790(void *answer, void *argument, const Name &name); /* derived name */
 
+    /* the function FUN_00b73b40's request calls with the answer, the
+     * subtitle and the name: under the lock at 0x58354b4, when the
+     * subtitles exist (0x58354b8), the subtitle marked and taken out of the
+     * waiting array at 0x58354c0, given the answer when it is a subtitle,
+     * and the names of its lines appended at +0xb0, +0xc8 set
+     * (func_00b74520.cpp) */
+    static void FUN_00b74cf0(void *answer, void *argument, const Name &name); /* derived name */
+
     /* the texture at +0x40 drawn into the current GUI in states 4 to 6
      * (leaf_00b738b0.cpp) */
     void FUN_00b738b0(); /* derived name */
@@ -98,7 +106,9 @@ class Object016b6bc8 /* derived name */
     u8 unknownA8[0x8];
     Array05943280<Name> namesB0; /* +0xb0 */
     /* +0xc8: set when the subtitle at +0xa0 is emptied by its request's
-     * answer (FUN_00b74790, `mov byte [rbx+0xc8], 1` at 0xb74b0d) */
+     * answer (FUN_00b74790, `mov byte [rbx+0xc8], 1` at 0xb74b0d), and for
+     * each line's name a subtitle's answer appends at +0xb0 (FUN_00b74cf0,
+     * 0xb750de) */
     bool emptiedC8;
 };
 

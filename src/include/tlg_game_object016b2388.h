@@ -62,19 +62,23 @@ class Object016b2388 : public Object016b9108 /* derived name */
     /* +0x30 to +0x93: four vectors, eight floats and a count, cleared
      * together by the constructor (its stores of zero made one memset,
      * `vmovups ymm` at +0x70, +0x50, +0x30 and `mov dword [+0x90], 0`) */
+  public:
+    /* read by the script function at 0xa78640 (leaf_00a78640.cpp) */
     Float4A destination;    /* +0x30 */
     Float4A destinationDir; /* +0x40 */
     Float4A pos;            /* +0x50 */
-    Float4A dir;            /* +0x60 */
-    float radius;           /* +0x70 */
-    float minRadius;        /* +0x74 */
-    float maxRadius;        /* +0x78 */
-    float centerAngle;      /* +0x7c */
-    float outMinRadius;     /* +0x80 */
-    float outMaxRadius;     /* +0x84 */
-    float outCenterAngle;   /* +0x88: not copied by copyApproach */
-    float reachedAngle;     /* +0x8c */
-    unsigned partitionNum;  /* +0x90 */
+
+  private:
+    Float4A dir;           /* +0x60 */
+    float radius;          /* +0x70 */
+    float minRadius;       /* +0x74 */
+    float maxRadius;       /* +0x78 */
+    float centerAngle;     /* +0x7c */
+    float outMinRadius;    /* +0x80 */
+    float outMaxRadius;    /* +0x84 */
+    float outCenterAngle;  /* +0x88: not copied by copyApproach */
+    float reachedAngle;    /* +0x8c */
+    unsigned partitionNum; /* +0x90 */
     Name name94; /* +0x94: "name"; released by the destructor (`mov eax, [rbx+0x94]; shl 5`) */
     Name
         name98; /* +0x98: "intrActName"; released by the destructor (`mov eax, [rbx+0x98]; shl 5`) */

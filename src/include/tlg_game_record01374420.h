@@ -22,7 +22,10 @@ struct Record01374420 /* derived name */
     AtomicRef0045c470<Object016b9108> held0; /* +0x0 */
     AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
     OwnedBlock05943280 block10;              /* +0x10 */
-    u8 unknown18[0x8];
+    /* +0x18: summed, each shifted left by 16, by Object016b0b08::FUN_00904990
+     * (`mov ecx, [rdx+0x18]; shl ecx, 0x10` at 0x904b60) */
+    int unknown18;
+    u8 unknown1c[0x4];
 };
 
 #endif

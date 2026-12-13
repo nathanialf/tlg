@@ -64,7 +64,7 @@ class Object016c7458 : public Request00912740 /* derived name */
   public:
     Object016c7458(const Float4A &point, float radius, const Filter00b36600 *filter)
         : Request00912740(3), point(point), radius(radius), filter(filter), unknown30(0),
-          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0)
+          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0), unknown54(0)
     {
     }
 
@@ -72,7 +72,7 @@ class Object016c7458 : public Request00912740 /* derived name */
      * of the path's BasePos a 4-byte load and store in turn) */
     Object016c7458(const Float4 &point, float radius, const Filter00b36600 *filter)
         : Request00912740(3), point(point), radius(radius), filter(filter), unknown30(0),
-          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0)
+          unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0), unknown54(0)
     {
     }
 
@@ -85,7 +85,10 @@ class Object016c7458 : public Request00912740 /* derived name */
     int unknown34;                /* +0x34 */
     int unknown38;                /* +0x38 */
     Float4A unknown40;            /* +0x40 */
-    void *unknown50;              /* +0x50 */
+    int unknown50;                /* +0x50 */
+    /* +0x54: read after the search with +0x38 (FUN_00a77b30: `mov edx,
+     * [rbp-0x2bc]`, 0xa77f9f, the query at rbp-0x310) */
+    int unknown54;
 };
 
 #endif

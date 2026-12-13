@@ -179,9 +179,11 @@ class Object016b2930 : public Object016a9990 /* derived name */
     virtual void slot20(float step);   /* derived name; FUN_00a8e280 */
     virtual void slot21(float step);   /* derived name; FUN_00a8e580, not traced */
     virtual void slot22();             /* derived name; FUN_00a8fdd0, not traced */
-    virtual void slot23(void *a, void *b, void *c,
-                        void *d);                      /* derived name; FUN_00a8eae0, not traced */
-    virtual void slot24(const Source00a8fd10 *source); /* derived name; FUN_00a8fd10 */
+    /* slot 23, named by its address (the overrides FUN_00403620 and
+     * FUN_00312520 call it first, their four arguments untouched) */
+    virtual void FUN_00a8eae0(void *a, void *b, void *c, void *d);
+    /* not traced */
+    virtual void slot24(const Source00a8fd10 *source);       /* derived name; FUN_00a8fd10 */
     virtual void slot25(void *a, void *b, void *c, void *d); /* derived name; 0x1af750 */
     virtual void slot26();                                   /* derived name; 0x1af750 */
     virtual void slot27();                                   /* derived name; 0x1af750 */

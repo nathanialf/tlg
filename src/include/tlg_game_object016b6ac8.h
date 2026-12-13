@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016B6AC8_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
@@ -27,11 +28,13 @@ class Item016b6ac8 : public Object016b9108 /* derived name */
  * which allocates 0x150 bytes and builds it in place, and by its destructor
  * FUN_00b5b3f0), derived from Object01343880 (the creator clears +0x28 and
  * +0x30 after the root's constructor; slots 5 and 6 are that class's, 0x58a0
- * and 0x1343880). Slots 7 to 10 are its own (FUN_00b5bc40, FUN_00b5bc80,
+ * and 0x1343880), and the link Base016d2068 at +0x38, as Object016ba7f8
+ * (the creator clears +0x38 to +0x48 before the vptr store, 0xb563b5;
+ * FUN_00a50a90 puts the object in its list through it). Slots 7 to 10 are its own (FUN_00b5bc40, FUN_00b5bc80,
  * FUN_00b5db20, FUN_00b5db10; the matched ones written as free functions on
  * views of their own) and are not declared here. The fields are typed from
  * the destructor. */
-class Object016b6ac8 : public Object01343880 /* derived name */
+class Object016b6ac8 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
     virtual ~Object016b6ac8(); /* FUN_00b5b3f0 */
@@ -40,7 +43,6 @@ class Object016b6ac8 : public Object01343880 /* derived name */
     void FUN_00b5bc90();
 
   private:
-    u8 unknown34[0x14];
     PoolRef01343090<Pool016b6ac8> pool48; /* +0x48 */
     u8 unknown50[0xc];
     Name name5c; /* +0x5c */

@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_name.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_hks.h"
 
 /* derived names: reads the argument of a reader as a list of Names into the
@@ -13,7 +13,7 @@
 void FUN_01348360(ArgumentReader00c8c290 *reader, lua_State *state, Array05943280<Name> *names,
                   int index, int unknown14, int unknown18);
 
-extern Slots00d0c810 *D_5829dc8; /* derived name: the slots the script names */
+extern Object016c7020 *D_5829dc8; /* derived name: the slots the script names */
 
 /* derived names: a script function: unless the slots at D_5829dc8 are set
  * already, the list of Names its first argument holds (read with 2 in the

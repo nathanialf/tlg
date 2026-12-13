@@ -223,14 +223,11 @@ Object016d5760::Object016d5760()
  * its third frame toward the direction to the target's position, then its
  * third frame the target and its fourth the next (FUN_014622f0's body,
  * func_011af640.cpp) */
-// NONMATCHING: equal single-unit (114 instructions, 494 bytes); in a mini with func_011af640.cpp,
-// leaf_01401f60.cpp and leaf_013cf1d0.cpp the link inlines FUN_01401f60 (cost 10) and FUN_013cf1d0
-// (cost 165) here and in FUN_014622f0 (662 bytes each), with two written callers and both callees
-// external (round 1497S): FUN_014622f0's open class
 void Object016d5760::FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry0108cf60 &entry = entries.at(unknowne8);
-    const Float4 origin = reinterpret_cast<const Float4Data &>(entry.frames[1].unknown0);
+    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;

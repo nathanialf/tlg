@@ -15,7 +15,6 @@ class Object0135f9e0 : public Object016b9108 /* derived name */
   public:
     void add(Object016b9108 *object); /* derived name: FUN_0135f9e0 */
 
-  private:
     u8 unknown24[0x4];
     Object0134f620 objects; /* +0x28 (derived name) */
 };

@@ -16,5 +16,15 @@ const float FLOAT_ZERO = 0.0f;
 const Float4Data FLOAT4_X = {1.0f, 0.0f, 0.0f, 0.0f};
 const Float4Data FLOAT4_Z = {0.0f, 0.0f, 1.0f, 0.0f};
 const Float3Data FLOAT3_LIMITS_90 = {-90.0f, 90.0f, 90.0f};
+/* derived name: Object016a9200's +0x30 is built from it lane by lane; the
+ * link folds the copy, whose zeros merge with +0x40's after +0x50's store
+ * (FUN_003e7730 at 0x3e7852) */
+extern const Float4Data FLOAT4_ZERO;
+const Float4Data FLOAT4_ZERO = {0.0f, 0.0f, 0.0f, 0.0f};
+/* derived name: a zero vector with the 16-byte alignment, initialised by its
+ * constructor (the link evaluates it and folds every copy: FUN_00afa2f0's
+ * zero at +0xa0, a copy turned into a store of zero in place) */
+extern const Float4A FLOAT4A_ZERO;
+const Float4A FLOAT4A_ZERO(0.0f, 0.0f, 0.0f, 0.0f);
 extern const float FLOAT_BOUND;
 const float FLOAT_BOUND = 1e9f;

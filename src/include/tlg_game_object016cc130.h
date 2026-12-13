@@ -197,6 +197,12 @@ class Object016af178 : public Object016cc130 /* derived name */
 class Object016af078 : public Object016cc130 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_0085e950 (ArrayFx, regs FUN_0085eb50
+     * 0x85f717: 0x70 bytes): the base built from the name, the vptr, then
+     * the array at +0x58 empty with its owner index from the thread's heap
+     * (0x85ead1 to 0x85eb17) */
+    Object016af078(const Name &name) : Object016cc130(name) {}
+
     virtual ~Object016af078();
     virtual int slot5(Argument016cc130 *argument);
 
@@ -215,13 +221,22 @@ class Object016af078 : public Object016cc130 /* derived name */
 class Object016af038 : public Object016af078 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_0085e360 (SelectableArrayFx, regs
+     * FUN_0085eb50 0x8672e9: 0x90 bytes): ArrayFx's constructor, the vptr,
+     * the flags zero and the name empty (one 16-byte store at +0x70 with the
+     * array's block), then the array's count, its owner index and its lock
+     * (0x85e51c to 0x85e572) */
+    Object016af038(const Name &name) : Object016af078(name), flags70(0) {}
+
     virtual ~Object016af038();
     virtual int slot5(Argument016cc130 *argument);
 
   private:
-    int flags70;             /* +0x70: bits 0, 1, 2, 3, 4 and 6 read by slot 5 */
-    Name name74;             /* +0x74 */
-    Object0134f620 groups78; /* +0x78: groups of conditions, any one of which may hold */
+    int flags70; /* +0x70: bits 0, 1, 2, 3, 4 and 6 read by slot 5 */
+    Name name74; /* +0x74 */
+    /* +0x78: groups of conditions, any one of which may hold (registered
+     * FxCommandObjectGroup); its lock word at +0x8c zero from the creator */
+    Array01343a80<Ref00503fb0<Object016b9108>> groups78;
 };
 
 #endif

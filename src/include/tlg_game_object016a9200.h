@@ -8,6 +8,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
+/* the zero vector of float4_points.cpp (derived name): +0x30 is built from it */
+extern const Float4Data FLOAT4_ZERO;
+
 /* derived names: the class whose vtable is at 0x16a9200
  * (config/vtables.derived.base.txt, stored by its creator FUN_003e7730, where
  * its constructor is inlined after Object016b9108's), derived from Object016b9108. 0xb0 bytes
@@ -19,7 +22,7 @@ class Object016a9200 : public Object016b9108 /* derived name */
      * +0x30 to +0x44 and from +0x50 to +0x60, 1.0 at +0x60 and +0x64, zero
      * at +0x68 and +0x70, and the 48 bytes from +0x80 cleared */
     Object016a9200(const Name &name)
-        : Object016b9108(name), unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(0),
+        : Object016b9108(name), unknown30(FLOAT4_ZERO), unknown40(0),
           unknown50(0.0f, 0.0f, 0.0f, 0.0f), radius(1.0f), height(1.0f), unknown68(0), unknown70(0),
           unknown80()
     {

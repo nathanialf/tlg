@@ -12,9 +12,9 @@
 // the name's temporary reloaded from its slot where the base keeps it in r14, and the thread's heap read through
 // __tls_get_addr (the mini's form; the module's is initial-exec); the whole module not measured this round
 Object016c8208::Object016c8208()
-    : Object016b9108(Name("_tasks")), unknowne8(), threadStarted(0), threadEnded(0), flags(0),
+    : Object016b9108(Name("_tasks")), mainThread(0), threadStarted(0), threadEnded(0), flags(0),
       unknown101(), unknown104(0), unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0),
-      unknown120(0), signals(0), sema1a8(0), sema(0), unknown1b8(0)
+      workerThreads(0), signals(0), sema1a8(0), sema(0), unknown1b8(0)
 {
     flags |= 8;
 }
@@ -24,7 +24,8 @@ Object016c8208::Object016c8208()
  * +0x1a8 deleted and cleared; the members' destructors and the root's
  * follow. FUN_00d69ca0, slot 1, is the deleting one. */
 // NONMATCHING: the queues' lock waits: the base copies the exchange's flags (`pushfq; pop rax; push rax;
-// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 710 bytes against 2241, the difference not worked
+// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 1965 bytes against 2241 since the queues' clear()
+// is declared inline (round 1844C; 710 before), the difference not worked
 Object016c8208::~Object016c8208()
 {
     queueb8.clear();

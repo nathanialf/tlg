@@ -1,4 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_object016aed28.h"
 
 /* derived names: the complete destructor FUN_0083df00 of the class at
@@ -19,7 +22,7 @@ Object016aed28::~Object016aed28()
  * constructor and the link's ends, the members from the list (the table's buckets cleared with
  * the name before them in one memset), then the registered values set in
  * the body and the shape marked changed in the root's flags */
-Object016aed28::Object016aed28(const Name &name) : LinkEnds016aed28(name), lock(0)
+Object016aed28::Object016aed28(const Name &name) : LinkEnds016aed28(name)
 {
     unknown2b8 = 0;
     unknown4f4 = 0;
@@ -40,4 +43,22 @@ Object016aed28::Object016aed28(const Name &name) : LinkEnds016aed28(name), lock(
     unknown510 = 360.0f;
     unknown550 = 0;
     flags |= 0x10;
+}
+
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x581cb60]; mov [0x59458a8], rax` before the
+ * constructor's call); registered as "Volume" */
+extern Type059458a8 *D_581cb60;
+
+/* derived name: the creator of Object016aed28, of FUN_002188b0's shape and
+ * signature (the first argument is not used): the object's 0x580 bytes are
+ * allocated, the creation lock taken, the type's record left for
+ * Object016b9108's constructor, and the object constructed in place, the
+ * constructor above inlined (the node's constructor 0xc55320 a call). */
+Object016b85e0 *FUN_0083da00(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016aed28));
+    D_59458a4.lock();
+    D_59458a8 = D_581cb60;
+    return new (memory) Object016aed28(name);
 }

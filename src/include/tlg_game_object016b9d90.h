@@ -22,6 +22,10 @@ int scePthreadAttrSetguardsize(pthread_attr_t *attr, unsigned long guardSize);
 class Object016b9d90 : public Object016c8208 /* derived name */
 {
   public:
+    /* slot 8 (0xd6b0a0, leaf_00d6b0a0.cpp): the threads made are waited
+     * for and let go, then the queues, the entries and the values emptied
+     * and the pointer at 0x5989c08 cleared */
+    virtual void slot8(); /* derived name */
     /* slot 13 (0xd004f0) */
     virtual pthread_t createThread(unsigned stackSize, void (*function)(void *argument),
                                    void *argument, int priority,

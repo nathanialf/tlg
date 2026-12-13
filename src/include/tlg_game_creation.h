@@ -12,6 +12,30 @@
  * 100000 ns timer on it and waits for the event (0x218929 to 0x21898a). */
 extern __thread SceKernelEqueue D_16dc0a8;
 
+/* derived name: the calling thread put to sleep for a number of
+ * microseconds: a timer on the thread's queue of that time, at most
+ * 999999, and 100 microseconds where it is shorter than that, and a wait
+ * for its event with the full time as the timeout, or a plain sleep where
+ * the timer cannot be armed (0x1339457 to 0x13394d7: `cmp ebx, 0xf423f;
+ * cmovbe` and `cmp ebx, 0x64; cmovae`); Lock059458a4::lock's wait is
+ * this with 1 (a 100000 ns timer, a timeout of 1, a sleep of 1) */
+inline void sleepMicroseconds(unsigned microseconds) /* derived name */
+{
+    SceKernelTimespec time;
+    time.tv_sec = 0;
+    SceKernelUseconds timeout = microseconds;
+    const unsigned timer = microseconds > 999999 ? 999999 : microseconds;
+    time.tv_nsec = microseconds < 100 ? 100000 : timer * 1000;
+    SceKernelEqueue queue = D_16dc0a8;
+    if (sceKernelAddHRTimerEvent(queue, 0, &time, 0) == 0) {
+        SceKernelEvent event;
+        int count = 0;
+        sceKernelWaitEqueue(queue, &event, 1, &count, &timeout);
+    } else {
+        sceKernelUsleep(microseconds);
+    }
+}
+
 /* derived names: the spin lock at 0x59458a4 (2,118 sites name it). A
  * creator takes it after allocating the object (`xor eax, eax; lock
  * cmpxchg [0x59458a4], r13d` with r13d 1, at 0x2188e9) and
@@ -35,14 +59,18 @@ class Lock059458a4 /* derived name */
 
     /* takes the lock: while another thread holds it, a 100000 ns timer on
      * the thread's queue and a wait for one event with a timeout of 1, or,
-     * where the timer cannot be armed, a sleep of one microsecond */
+     * where the timer cannot be armed, a sleep of one microsecond; the
+     * timeout is set before the time, as FUN_00d6b600 writes its own wait
+     * (0xa50b60: `mov dword [rbp-0x44], 1` before the time's reload; the
+     * same word locked at 0x214c79 and 0x215259 shows both orders, so the
+     * order the base keeps is the schedulers') */
     void lock()
     {
         while (tryLock(&locked) != 0) {
             SceKernelTimespec time;
+            SceKernelUseconds timeout = 1;
             time.tv_sec = 0;
             time.tv_nsec = 100000;
-            SceKernelUseconds timeout = 1;
             SceKernelEqueue queue = D_16dc0a8;
             if (sceKernelAddHRTimerEvent(queue, 0, &time, 0) == 0) {
                 SceKernelEvent event;

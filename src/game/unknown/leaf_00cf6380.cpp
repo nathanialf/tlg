@@ -1,7 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
-#include "tlg_game_buffer00d650e0.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9b20.h"
 
 /* derived names: no direct caller; the first argument is not read. A
  * resource not yet set up (the byte at +0x94) has its view of the data at
@@ -14,61 +13,6 @@
  * and its count, then the data's buffer reset (its block released unless
  * it is not its own: tlg_game_buffer00d650e0.h, the flags read again after
  * the release) and the view cleared. */
-struct Header00cf6380 { /* derived name */
-    u32 offset0;        /* +0x0 */
-    int count4;         /* +0x4 */
-    u32 offset8;        /* +0x8 */
-    int countc;         /* +0xc */
-    u32 offset10;       /* +0x10 */
-    int count14;        /* +0x14 */
-    u32 offset18;       /* +0x18 */
-    int count1c;        /* +0x1c */
-};
-
-/* derived name: the three pointers and their counts, built from a header */
-struct View00cf6380 {
-    View00cf6380() : pointer0(0), pointer8(0), pointer10(0), count18(0), count1c(0), count20(0) {}
-
-    explicit View00cf6380(const Header00cf6380 *header)
-        : pointer0(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset0)),
-          pointer8(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset8)),
-          pointer10(reinterpret_cast<const u8 *>(reinterpret_cast<u64>(header) + header->offset10)),
-          count18(header->count4), count1c(header->countc), count20(header->count14)
-    {
-    }
-
-    const u8 *pointer0;  /* +0x0 */
-    const u8 *pointer8;  /* +0x8 */
-    const u8 *pointer10; /* +0x10 */
-    int count18;         /* +0x18 */
-    int count1c;         /* +0x1c */
-    int count20;         /* +0x20 */
-};
-
-/* derived names: the class whose vtable is at 0x16b9b20
- * (config/vtables.derived.base.txt, stored by FUN_00cf5c50): a counted
- * object over a block of data. Its complete destructor (0xcf6440) and
- * deleting one (0xcf6670) undo the set-up as FUN_00cf65a0 does, inlined,
- * before the buffer's own destructor (its reset again, the block now null:
- * the stores only) and the base's */
-class Object016b9b20 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual ~Object016b9b20();
-
-    const Header00cf6380 *header() const
-    {
-        return static_cast<const Header00cf6380 *>(data.block);
-    }
-
-    u8 unknown24[0x4];
-    Buffer00d650e0 data; /* +0x28: the block is the header */
-    u8 unknown40[0x20];
-    View00cf6380 view;   /* +0x60 */
-    const u8 *pointer88; /* +0x88 */
-    int count90;         /* +0x90 */
-    bool setUp;          /* +0x94 */
-};
 
 class Device05938c40_b0 /* derived name */
 {

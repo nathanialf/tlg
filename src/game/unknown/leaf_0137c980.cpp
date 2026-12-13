@@ -1,23 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_namelist.h"
-
-/* derived names: the class whose vtable is at 0x16ccc28
- * (config/vtables.derived.base.txt, stored by FUN_00925b30): a list of 20
- * named values from +0x14, its count at +0x10, held in a
- * NamedValueList013883d0; its slot 2 is
- * FUN_013883d0's append. The other fields are not traced. */
-class Object016ccc28 /* derived name */
-{
-  public:
-    virtual ~Object016ccc28();
-
-  private:
-    u8 unknown8[8];
-    NamedValueList013883d0<20> list; /* +0x10 */
-};
+#include "tlg_game_object016ccc28.h"
 
 /* derived name: the complete destructor: the body is empty and the names
  * are released from the last entry down. FUN_0137ca00, slot 1, is the
  * deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object016ccc28::~Object016ccc28() {}
+
+/* slot 2 (derived name): the append, the same body as FUN_013883d0's (the
+ * linker folded the copies at 0x13883d0) */
+void Object016ccc28::add(const Name &name, unsigned value)
+{
+    list.entries[list.count].name = name;
+    list.entries[list.count].value = value;
+    ++list.count;
+}

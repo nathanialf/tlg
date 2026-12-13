@@ -494,10 +494,11 @@ void FUN_0139d9f0(Holder0139d9f0 *holder, void *object);
  * file system at +0x28, the script functions at +0x40, the queue at +0xb0 and the world at +0x108
  * (handed to FUN_00c55dd0 by FUN_0082de00), with the links at +0xd0,
  * the content chunks at +0xf58 and a word at +0xf80 */
-/* derived names: the class of the object the game's +0x38 holds at +0x30,
- * one over the reference's FUN_00c68570 sets (`cmp rcx, rbx` at 0xc68664,
- * the new pointer first); not traced */
-struct Object00c68570 : Object016b9108 {};
+/* the class of the object it holds at +0x30: the registered Texture
+ * (FUN_00c2a730 keeps it in RainEffect's counted reference to a Texture,
+ * leaf_00c2cef0.cpp; FUN_00c68570 sets a reference to it, `cmp rcx, rbx` at
+ * 0xc68664, the new pointer first) */
+class Object00d6eeb0; /* tlg_game_object00d6eeb0.h */
 
 /* the class of the object it holds at +0x20, the default of FUN_00c69e10's
  * slots: a buffer object (tlg_game_object016baa48.h; FUN_00d51e60, FUN_00d4ece0
@@ -546,7 +547,7 @@ struct Object05938c40_38 { /* derived name */
     u8 unknown0[0x20];
     Object016baa48 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
-    Object00c68570 *unknown30;       /* +0x30 */
+    Object00d6eeb0 *unknown30;       /* +0x30 */
     Object05938c40_38_38 *unknown38; /* +0x38 */
     Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
     u8 unknown48[0x8];

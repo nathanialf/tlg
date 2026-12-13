@@ -86,8 +86,8 @@ class Object016a96d0 : public Object016b2930 /* derived name */
      * Object016b2930::slot20) run
      * with the object's heap as the thread's */
     virtual void slot20(float step);
-    virtual void slot21(float step);                         /* FUN_00402f20 */
-    virtual void slot23(void *a, void *b, void *c, void *d); /* FUN_00403620 */
+    virtual void slot21(float step);                               /* FUN_00402f20 */
+    virtual void FUN_00a8eae0(void *a, void *b, void *c, void *d); /* slot 23, FUN_00403620 */
     /* slot 24, FUN_00402f30: the three flags at +0x1b0 to +0x1b8 set from
      * the first entry of what the argument holds, then slot 28 */
     virtual void slot24(const Source00a8fd10 *source);

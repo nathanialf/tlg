@@ -4,6 +4,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object0139d240.h"
 #include "tlg_game_object016b6bc8.h"
+#include "tlg_game_subtitlesystem00b753d0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00b74520 is this file's static initializer. It builds
@@ -51,14 +52,11 @@ static void *request(const Name &name, void (*done)(void *, void *, const Name &
     return FUN_00e96620(loader->loader, name, done, argument, 1, 1);
 }
 
-/* derived name: the function a subtitle's request calls with the answer,
- * the subtitle and the name; its body does not read the name */
-void FUN_00b74cf0(void *answer, void *argument, const Name &name);
-
 /* derived name: the subtitles (Object016b22e0's member at +0x98, stored at
  * 0xa6429c) */
 extern Object016b6bc8 *D_58354b8;
-extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type */
+extern Type00503fb0 *D_5989e80;       /* derived name: the nodes' type */
+extern const Type00503fb0 *D_5828440; /* derived name: the subtitles' type (Subtitle00b75130) */
 
 /* derived name: the subtitles stopped (Object016b22e0's destructor, 0xa64370,
  * before it takes the class down): the subtitles made and those waiting at
@@ -74,7 +72,8 @@ void Object016b6bc8::FUN_00b728c0()
 // NONMATCHING: 93/99, 384 bytes for 384 (round 1822D, with tryLock's flags copy in place): only
 // the two saved arguments stored after `mov r12d, 1; xor eax, eax` where the base stores them
 // first (0xb73a1d). The search (an element pointer to the array's
-// end, the base's `shl rax, 3` byte count) and the rest are equal (round 960B).
+// end, the base's `shl rax, 3` byte count) and the rest are equal (round 960B). Class (S), a
+// compiler residual of the post-RA scheduler (round 1842C, FUN_008465b0's note, leaf_008461b0.cpp).
 void Object016b6bc8::FUN_00b739c0(const Name &name)
 {
     Object016d0130 *loaded = 0;
@@ -153,6 +152,45 @@ void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name
         } else {
             /* an answer for an older name: the subtitle only stops waiting */
             D_58354c0.removeAt(D_58354c0.indexOf(Ref00503fb0<Object0139d500>(subtitle)));
+        }
+    }
+    D_58354b4.unlock();
+}
+
+/* derived names: the function FUN_00b73b40's request calls with the
+ * answer, the subtitle and the name: under the lock at 0x58354b4, when the
+ * subtitles exist (0x58354b8), the subtitle marked and taken out of the
+ * waiting array at 0x58354c0, given the answer when it is a subtitle (the
+ * type at 0x5828440), and the name at +0x24 of each of its lines that has
+ * one appended to the subtitles' names at +0xb0, +0xc8 set for each; the
+ * name is not read */
+// NONMATCHING: 1073 bytes for 1073, 269/280 in a mini with func_00503fb0.cpp, leaf_00b746b0.cpp
+// and func_00c14bc0.cpp (round 1850C, 2 compiles; the count and index unsigned, the base's `je`
+// guard and `movsxd` of the index each pass). Left: FUN_00b74790's two residuals: the arguments'
+// copies in the other order after the lock (`mov [rbp-0x88], rdi` before `mov r15, rsi` at
+// 0xb74d22), and the search's count and index swapped (edx/esi), the base's index cleared in a
+// block of its own after the guard (`xor esi, esi` at 0xb74e17), the build's before the test.
+void Object016b6bc8::FUN_00b74cf0(void *answer, void *argument, const Name &name)
+{
+    D_58354b4.lock();
+    if (D_58354b8) {
+        Object016d0130 *subtitle = static_cast<Object016d0130 *>(argument);
+        subtitle->unknown1c = 1;
+        subtitle->unknown10 = 0;
+        D_58354c0.removeAt(D_58354c0.indexOf(Ref00503fb0<Object0139d500>(subtitle)));
+        Object016b6bc8 *subtitles = D_58354b8;
+        Object016b9108 *node = static_cast<Object016b9108 *>(answer);
+        subtitle->unknown20.set(node && node->isKindOf(D_5828440) ? node : 0);
+        unsigned count = static_cast<Subtitle00b75130 *>(subtitle->unknown20.get())->lines.size();
+        for (unsigned i = 0; i < count; ++i) {
+            Object016b9108 *object =
+                static_cast<Subtitle00b75130 *>(subtitle->unknown20.get())->lines.at(i).get();
+            Line00b75130 *line =
+                object->isKindOf(D_5828438) ? static_cast<Line00b75130 *>(object) : 0;
+            if (line->name24.index) {
+                subtitles->namesB0.add(line->name24);
+                subtitles->emptiedC8 = true;
+            }
         }
     }
     D_58354b4.unlock();

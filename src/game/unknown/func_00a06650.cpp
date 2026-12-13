@@ -426,17 +426,17 @@ void FUN_00a06650(Object016b9108 *(*create)(void *, const Name &),
     Array01343a80<Record002033c0> fields;
     Record002033c0 field;
     fields.lock.lock();
-    field.setNamed(&FUN_00a64740(), Name("material", false), 0x34);
+    field.setNamed(0xc, 0x1000000, &FUN_00a64740(), Name("material", false), 0x34);
     fields.push(field);
-    field.setNamed(&FUN_00a65190(), Name("action", false), 0x38);
+    field.setNamed(0xc, 0x1000000, &FUN_00a65190(), Name("action", false), 0x38);
     fields.push(field);
-    field.setNamed(&FUN_00a653b0(), Name("grip", false), 0x44);
+    field.setNamed(0xc, 0x1000000, &FUN_00a653b0(), Name("grip", false), 0x44);
     fields.push(field);
-    field.setNamed(&FUN_00a65650(), Name("stair", false), 0x48);
+    field.setNamed(0xc, 0x1000000, &FUN_00a65650(), Name("stair", false), 0x48);
     fields.push(field);
-    field.setNamed(&FUN_00a657a0(), Name("beam", false), 0x3c);
+    field.setNamed(0xc, 0x1000000, &FUN_00a657a0(), Name("beam", false), 0x3c);
     fields.push(field);
-    field.setNamed(&FUN_00a65bd0(), Name("bgParts", false), 0x40);
+    field.setNamed(0xc, 0x1000000, &FUN_00a65bd0(), Name("bgParts", false), 0x40);
     fields.push(field);
     fields.lock.unlock();
     D_5826b50 =

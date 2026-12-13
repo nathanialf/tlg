@@ -18,17 +18,18 @@
 template <class T>
 struct ObjectList00ce2900 /* derived name */
 {
-    /* the object put first under the lock, the list taking a reference of
-     * its own first (the raise before the lock in FUN_013b0db0, the add out
-     * of line: 0x13b0dd2). The insertion goes through the object's link
-     * (0xce2a0c to 0xce2a48: the link's address formed, the old head's link
-     * set, the head read again for the object's next) and the head is the
-     * object found again from its link (`add rax, -0x28` at 0xce2a34, -0x38
-     * at 0x13b0ebf): a pointer cast there keeps a null test (`cmove`), the
-     * reference cast none */
+    /* the object put first under the lock; the caller has given the list
+     * its reference first (FUN_00a50a90: the raise at 0xa50af1 after the
+     * holder's lock, then this lock; written inside this function the
+     * inlined copies come out otherwise, by bytes; FUN_013b0db0 is a
+     * function that raises and adds, 0x13b0dd2 then the lock at +0x34). The
+     * insertion goes through the object's link (0xce2a0c to 0xce2a48: the
+     * link's address formed, the old head's link set, the head read again
+     * for the object's next) and the head is the object found again from
+     * its link (`add rax, -0x28` at 0xce2a34, -0x38 at 0x13b0ebf): a pointer
+     * cast there keeps a null test (`cmove`), the reference cast none */
     void add(T *object)
     {
-        addReference(object);
         lock.lock();
         Base016d2068 &link = *object;
         if (head)

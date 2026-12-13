@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b8a48.h"
+#include "tlg_game_object00d6eeb0.h"
 
 /* FUN_00c92730 */
 Object016b8a48::Object016b8a48(const Name &name) : Object016b9108(name)

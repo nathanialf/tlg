@@ -22,6 +22,10 @@ class Object016b0b08 : public Object016b8d40 /* derived name */
   public:
     virtual ~Object016b0b08();
 
+    /* the sum of the records' ints at +0x18, each shifted left by 16, under
+     * the array's lock (called by FUN_00532bf0 and FUN_005330f0) */
+    int FUN_00904990();
+
   private:
     u8 unknown58[0xc8];
     SharedRef00901550<JsUnknown> shared120; /* +0x120: zero from the creator */

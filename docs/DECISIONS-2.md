@@ -963,3 +963,11 @@ them had become rows since the measurement at 8a1dac12, and they are found only 
 
 **Trigger to revisit.** A run of three scalar float constant stores of base-read float type, not copied from a
 constant, that merges its lowest pair with nothing else in the chain.
+
+**D107, a second use (2026-12-13).** `Member01499f30` (`tlg_game_object01499f30.h`, destructor in
+`src/game/unknown/member01499f30.cpp`) is the same kind seen from the destructor's side: the base keeps the
+vptr store in `Object01499f30`'s implicit destructor (0x1499f30, 15 bytes against a 5-byte jump here). clang 3.7.1
+drops that store only when the destructor body is empty and every own field's destructor body is visible and empty
+(`CGClass.cpp:1356-1368`, `:1293-1352`; bases are not checked), so a member whose destructor is defined in another
+unit keeps it. The member sits at +0x30, four bytes no code in the executable writes or reads (the creator
+0x130a930; the slots 0x131f240..0x131f330).

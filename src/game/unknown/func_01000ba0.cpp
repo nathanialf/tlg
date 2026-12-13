@@ -12,7 +12,7 @@
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_object013e99e0.h"
 #include "tlg_game_rig00ca30a0.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_game_object013eb8d0.h"
 #include "tlg_game_object016d4e10.h"
 #include "tlg_game_fadeslot00ff5c30.h"
@@ -422,7 +422,7 @@ void FUN_00fea7e0(Vector4Loop *best, Matrix010c25d0 *matrix, float *bestDot,
 }
 
 extern const Type00503fb0 *D_59453d0; /* derived name: the type of the child looked up */
-extern Slots00d0c810 *D_5945e00;      /* derived name: the slots' names (leaf_013668d0.cpp) */
+extern Object016c7020 *D_5945e00;     /* derived name: the slots' names (leaf_013668d0.cpp) */
 
 /* derived name: the mesh of a node's part when the part is on and the mesh
  * has triangles, else none */

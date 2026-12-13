@@ -1,6 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_types.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016aa6e0.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004eb0a0 is this file's static initializer. It builds
@@ -83,3 +87,43 @@ Name D_57d94fc(D_156fcf0);
 
 static Entry004eb0a0 D_57d94a0[] = {D_57d9688, D_57d9500, D_57d94f8, D_57d9518,
                                     D_57d9514, D_57d951c, D_57d9520, D_57d968c};
+
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x57d9480]; mov [0x59458a8], rax` at 0x4e7f10
+ * before the constructor's call); registered as "CrabAi2Ext" */
+extern Type059458a8 *D_57d9480;
+
+/* the base's constructor (FUN_00500940) a call, the vptr, the members in
+ * their order, the kind of character set (10), then slot 9 (reset())
+ * called through the vtable (0x4e7f2d to 0x4e802f) */
+inline Object016aa6e0::Object016aa6e0(const Name &name)
+    : Object016aaa40(name), unknown1cc(0), unknown1d0(0), unknown1d4{0.5f, 0.1f, 0.0f, 0.0f}
+{
+    unknown1f0 = 0;
+    unknown1f4 = 1.0f;
+    unknown231 = false;
+    unknown230 = false;
+    unknown210 = Vector4();
+    unknown220 = VECTOR_W;
+    unknown200 = VECTOR_W;
+    baseMotionRatio = 1.0f;
+    turnSpeedRatio = 1.0f;
+    enableDebugDisp = 0;
+    charaType = 10;
+    reset();
+}
+
+/* derived name: the creator of Object016aa6e0, of FUN_002188b0's shape and
+ * signature (the first argument is not used): the object's 0x250 bytes are
+ * allocated, the creation lock taken, the type's record left for
+ * Object016b9108's constructor, and the object constructed in place: the
+ * members from +0x1f0 on assigned in the constructor's body in the base's
+ * store order (0x4e7fcd to 0x4e801b: +0x1f0 and +0x1f4 apart, +0x231 before
+ * +0x230, +0x210 and +0x220 before +0x200). */
+Object016b9108 *FUN_004e7e20(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016aa6e0));
+    D_59458a4.lock();
+    D_59458a8 = D_57d9480;
+    return new (memory) Object016aa6e0(name);
+}

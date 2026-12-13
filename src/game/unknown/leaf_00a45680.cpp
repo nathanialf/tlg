@@ -25,7 +25,10 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-// NONMATCHING: the lock's wait loop: the base copies the exchange's flags across (`pushfq; pop rax; push rax; popfq` after each `lock cmpxchg`, docs/DECISIONS.md D88's open class) and forms the lock word's address after the first exchange; the rest is the base's.
+// NONMATCHING: 187/189, 758 bytes both, single-unit (round 1862E, under tryLock's barrier: the
+// flags copies and the word's address after the first exchange are the base's now). Left: the
+// wait loop's retry at 0xa4576f: the base zeroes eax before it reloads the word's address
+// (`xor eax, eax; mov rcx, [rbp-0x88]`), the build reloads first.
 int FUN_00a45680(lua_State *state) /* derived name */
 {
     Sound05938c40_100 *sound = D_5938c40->sound;

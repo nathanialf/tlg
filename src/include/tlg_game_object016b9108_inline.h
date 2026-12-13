@@ -294,7 +294,7 @@ class Object016cd4d8 : public Object016b9108 /* derived name */
         unknown50 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
         unknown60 = 0;
         unknown70 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
-        unknown80 = 0.0f;
+        planeAngleLimits_DF = 0;
         unknown84 = 45.0f;
         unknown88 = 0;
     }
@@ -311,11 +311,12 @@ class Object016cd4d8 : public Object016b9108 /* derived name */
                          (-180, 180) by FUN_01384a40 */
     int unknown60;    /* +0x60: 0 from the constructor */
     u8 unknown64[0xc];
-    Float4 unknown70; /* +0x70: (-45, 45, 0, 1) from the constructor; x and y set to
+    Float4 unknown70;        /* +0x70: (-45, 45, 0, 1) from the constructor; x and y set to
                          (-70, 70) by FUN_01384a40 */
-    float unknown80;  /* +0x80: 0.0 from the constructor */
-    float unknown84;  /* +0x84: 45.0 from the constructor; 70 from FUN_01384a40 */
-    int unknown88;    /* +0x88: 0 from the constructor */
+    int planeAngleLimits_DF; /* +0x80: registered (kind 1, "JointLimitParam", FUN_009c42e0 0x9c5e45);
+                                0 from the constructor, one quadword with +0x84 (0x995952) */
+    float unknown84;         /* +0x84: 45.0 from the constructor; 70 from FUN_01384a40 */
+    int unknown88;           /* +0x88: 0 from the constructor */
     u8 unknown8c[0x4];
 };
 
@@ -510,6 +511,8 @@ class Object016ceed8 : public Object016b9108 /* derived name */
     u8 unknown34[0x4];
 };
 
+struct Owner0139b7f0; /* leaf_0139b7f0.cpp */
+
 /* derived names: the class whose vtable is at 0x16cffe8
  * (config/vtables.derived.base.txt, stored by FUN_00b45ce0), derived from
  * Object01343880 (its creator runs that class's constructor inlined: +0x28
@@ -527,7 +530,7 @@ class Object016cffe8 : public Object01343880 /* derived name */
 
     virtual void slot5(); /* derived name; FUN_000058a0, not traced */
     virtual void slot6(); /* derived name; FUN_01343880, not traced */
-    virtual void slot7(); /* derived name; FUN_0139b7f0, not traced */
+    virtual void slot7(); /* derived name; FUN_0139b7f0 (leaf_0139b7f0.cpp) */
     virtual void slot8(); /* derived name; FUN_0139ba00, not traced */
 
   private:

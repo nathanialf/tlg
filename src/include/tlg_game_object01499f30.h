@@ -35,6 +35,23 @@ struct QueryDesc01499f30 {
  * (tlg_game_jscontext.h) */
 class JsContext;
 
+/* derived name: the class of the four bytes at +0x30 of Object01499f30,
+ * which neither the creator (0x130a930, inlining the constructor) nor any
+ * slot (0x131f240 to 0x131f330) writes or reads; its destructor is defined
+ * in another unit (member01499f30.cpp) with an empty body. The complete
+ * destructor 0x1499f30 shows the call: in the unit's own compile the
+ * member's destructor body is not visible, so clang keeps the class's vptr
+ * store (CGClass.cpp 3.7.1 lines 1356-1368 and 1301,
+ * CanSkipVTablePointerInitialization, FieldHasTrivialDestructorBody; Decl.cpp
+ * 2379-2391, hasTrivialBody false without a body), and the link inlines the
+ * empty call: `lea; mov [rdi], rax; jmp 0x130acb0` (the 0xcef1f0 shape,
+ * tlg_game_listslot.h). */
+struct Member01499f30 { /* derived name */
+    ~Member01499f30();
+
+    u32 unknown0;
+};
+
 class Object01499f30 : public Object0130acb0 /* derived name */
 {
   public:
@@ -60,9 +77,9 @@ class Object01499f30 : public Object0130acb0 /* derived name */
     virtual void slot7(JsContext *context) /* derived name */ {}
 
   protected:
-    u32 unknown30;          /* +0x30: not written by the creator */
-    QueryDesc01499f30 desc; /* +0x34 (derived name) */
-    void *block;            /* +0x40: the device's onion memory (derived name) */
+    Member01499f30 unknown30; /* +0x30: not written by the creator */
+    QueryDesc01499f30 desc;   /* +0x34 (derived name) */
+    void *block;              /* +0x40: the device's onion memory (derived name) */
 };
 
 class Object016c3b40 : public Object01499f30 /* derived name */

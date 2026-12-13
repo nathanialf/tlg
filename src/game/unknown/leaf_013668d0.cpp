@@ -5,7 +5,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record01361d60.h"
-#include "tlg_game_slots00d0c810.h"
+#include "tlg_game_object016c7020.h"
 
 extern const char D_1595794[18];
 extern const char D_1594052[6];
@@ -22,7 +22,7 @@ extern const char D_15a3029[14];
 
 /* derived name: a table of flag names as leaf_006e1cc0.cpp's at 0x5814670,
  * read once here for every list */
-extern Slots00d0c810 *D_5945e00; /* derived name */
+extern Object016c7020 *D_5945e00; /* derived name */
 
 /* derived names: a member of Object016b4ac0 at +0x57d0 and again at +0x5930
  * (its constructor calls this one for each, 0x709e04 and 0x709e10), 0x160
@@ -55,7 +55,7 @@ Member013668d0::Member013668d0()
 {
     unknown0 = 0;
     name8 = Name(D_1595794, false);
-    Slots00d0c810 *const flags = D_5945e00;
+    Object016c7020 *const flags = D_5945e00;
     flagsc = 0;
     flagsc |= flags->bits(D_1594052);
     flagsc |= flags->bits(D_15a2f8b);

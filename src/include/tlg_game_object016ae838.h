@@ -17,6 +17,15 @@
 class Object016ae838 : public Object016ae7e0 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00818ea0 (IndicatorGOExt, D_581b518): the
+     * base built from the name, the vptr, the two names empty (one quadword
+     * store at +0x9c), then bit 0 of the root's flags at +0x16 set
+     * (0x81904b to 0x81906a) */
+    Object016ae838(const Name &name) : Object016ae7e0(name)
+    {
+        flags16 |= 1;
+    }
+
     virtual ~Object016ae838();
 
   protected:
@@ -25,7 +34,8 @@ class Object016ae838 : public Object016ae7e0 /* derived name */
      * has Names ExtraAttributes at +0x9c and ExtraReferences at +0xa0: the
      * same layout, not tied to this vtable */
     Name unknown9c;
-    Name unknowna0; /* +0xa0 */
+    Name unknowna0;    /* +0xa0 */
+    u8 unknowna4[0xc]; /* to 0xb0 (`mov edi, 0xb0` in FUN_00818ea0; IndicatorGOExt) */
 };
 
 /* derived names: the class of the vtable at 0x16b4e18
@@ -37,6 +47,10 @@ class Object016ae838 : public Object016ae7e0 /* derived name */
 class Object016b4e18 : public Object016ae838 /* derived name */
 {
   public:
+    /* inlined in the factory FUN_00b1b9f0 (D_5832a80): Object016ae838's
+     * constructor, then this vptr (0xb1bbb0) */
+    Object016b4e18(const Name &name) : Object016ae838(name) {}
+
     virtual ~Object016b4e18();
     /* slot 8, FUN_00b1bd40 (leaf_00b1bd40.cpp) */
     virtual void slot8(); /* derived name */

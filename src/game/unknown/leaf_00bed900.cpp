@@ -28,6 +28,7 @@ void FUN_00bed900(List00bed900 *list, AtomicRef0045c470<Object016b9108> object)
     scePthreadMutexLock(&list->mutex);
     list->busy = 1;
     Object016b7e18 *item = static_cast<Object016b7e18 *>(object.get());
+    addReference(item);
     list->objects80.add(item);
     list->busy = 0;
     scePthreadMutexUnlock(&list->mutex);

@@ -13,6 +13,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_game_object016b3ae8.h"
 #include "tlg_game_nametable.h"
 #include "tlg_math.h"
 
@@ -95,11 +96,29 @@ class Object016a9fe8 : public Object01343880 /* derived name */
 /* derived names: gives up the target's counted reference (leaf_004ab640.cpp) */
 void FUN_004ab640(Object016a9fe8 *self);
 
+/* derived names: an entry of the manager's list at +0x0: two flags at +0xb
+ * and +0xc (an entry with either set is passed over) and its object at
+ * +0x80 (FUN_0046de30, "SoldierMission_GetSpellBulletEntityList", pushes
+ * the objects of the others); the rest not traced */
+struct Entry0046de30 { /* derived name */
+    u8 unknown0[0xb];
+    bool unknownb; /* +0xb */
+    bool unknownc; /* +0xc */
+    u8 unknownd[0x73];
+    Object016b9108 *object80; /* +0x80 */
+};
+
 /* derived names: the record at +0x88 of the record at +0x900 of the record
  * at +0x38 of the object at 0x57c9390, the first argument of FUN_004ae010;
  * "Marker.fire.enter" (FUN_004ad190) hands it its own object at +0xa8 */
 struct Manager004ae010 { /* derived name */
-    u8 unknown0[0x78];
+    /* +0x0: the entries, read under the array's lock at +0x14 (FUN_0046de30:
+     * the count at +0x8, the block at +0x0 read again at each entry) */
+    Array01343a80<Entry0046de30 *> entries;
+    /* +0x18: the objects FUN_004ae010 and FUN_004ae230 make, appended under
+     * the array's own lock (+0x2c) */
+    Array01343a80<Object016b3ae8 *> objects18;
+    u8 unknown30[0x48];
     /* +0x78 to +0xa0: five counted references another thread may replace,
      * cleared by FUN_004aebc0 when neither count at +0xc0 and +0xc4 is
      * above zero (leaf_004aebc0.cpp) */
@@ -116,21 +135,19 @@ struct Manager004ae010 { /* derived name */
      * FUN_004ae010, exchanged by FUN_004aeee0 */
     AtomicRef0045c470<Object016b9108> unknowna8;
     u8 unknownb0[0x10];
-    int unknownC0; /* +0xc0 */
-    int unknownC4; /* +0xc4 */
-    int unknownC8; /* +0xc8: lowered by Object016aec68's destructor */
+    int unknownC0;  /* +0xc0 */
+    int unknownC4;  /* +0xc4 */
+    int unknownC8;  /* +0xc8: lowered by Object016aec68's destructor */
+    bool unknownCC; /* +0xcc: set, FUN_004ae010 and FUN_004ae230 make nothing */
 };
 
 /* derived name: the references cleared when neither count is above zero
  * (leaf_004aebc0.cpp) */
 void FUN_004aebc0(Manager004ae010 *object);
 
-/* derived names: the object FUN_004aeee0 sets at +0xa8: a class of its own
- * over the counted one (the pointer is converted before the exchange:
- * AtomicRef0045c470's set) */
-class Value004aeee0 : public Object016b9108 /* derived name */
-{
-};
+/* the object FUN_004aeee0 sets at +0xa8, Value004aeee0
+ * (tlg_game_object016b3ae8.h), is a class of its own over the counted one
+ * (the pointer is converted before the exchange: AtomicRef0045c470's set) */
 
 /* derived name: sets the manager's object at +0xa8 by compare-and-swap,
  * when there is one (leaf_004aeee0.cpp) */

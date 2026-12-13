@@ -40,35 +40,36 @@ struct Vector016b5ae8 { /* derived name */
 struct Entry016b5ae8 /* derived name */
 {
     short unknown0;
-    int unknown4;
-    int unknown8;
+    float unknown4; /* +0x4: drawn by FUN_01397000 */
+    float unknown8; /* +0x8: drawn by FUN_01397000 */
     int unknownc;
     int unknown10;
     int unknown14;
     Vector016b5ae8 position; /* +0x18: a point, w 0 in the vertex */
-    int unknown24;
-    int unknown28;
+    float unknown24;         /* +0x24: the short at +0x0 over a draw (FUN_01397000) */
+    float unknown28;         /* +0x28: the object's count over a draw (FUN_01397000) */
 };
 
 /* The object at +0x30 (the base at +0x28's +0x8). */
 struct Table016b5ae8 /* derived name */
 {
     u8 unknown0[0x10];
-    const Entry016b5ae8 *source; /* +0x10: the entries FUN_00b3f420 copies from */
-    Entry016b5ae8 *entries;      /* +0x18 */
+    /* +0x10: the entries FUN_00b3f420 copies from (FUN_01397000 sets them) */
+    Entry016b5ae8 *source;
+    Entry016b5ae8 *entries; /* +0x18 */
 };
 
 /* A 48-byte element of the output's array at +0x18 (FUN_00b3f5a0). */
 struct Vertex016b5ae8 /* derived name */
 {
     Float4 position; /* +0x0: the entry's point, w 0 */
-    int unknown10;
-    int unknown14;
+    float unknown10;
+    float unknown14;
     int unknown18;
     int unknown1c;
-    int unknown20;
+    float unknown20;
     int unknown24;
-    int unknown28;
+    float unknown28;
     u8 unknown2c[4];
 };
 
@@ -109,14 +110,16 @@ class Base016b5ae8_28 /* derived name */
 };
 
 /* The 0x50 bytes FUN_01396e90 sets at +0x160 of the constants: four ints, a
- * vector, then ints from the object and zeros. */
-struct Ints01396e90 { /* derived name */
-    int x;
-    int y;
-    int z;
-    int w;
+ * vector, then three quads of the object's floats and zeros (+0xb0 to +0xbc
+ * are drawn as floats by FUN_01397000; the quads are copied in GPRs, as a
+ * float copy is). */
+struct Quad01396e90 { /* derived name */
+    float x;
+    float y;
+    float z;
+    float w;
 
-    Ints01396e90(int x_, int y_, int z_, int w_) : x(x_), y(y_), z(z_), w(w_) {}
+    Quad01396e90(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
 };
 
 struct Values01396e90 { /* derived name */
@@ -124,8 +127,8 @@ struct Values01396e90 { /* derived name */
     int frames;
     int index;
     int unknownc;
-    Float4A vector;       /* +0x10 */
-    Ints01396e90 ints[3]; /* +0x20 */
+    Float4A vector;        /* +0x10 */
+    Quad01396e90 quads[3]; /* +0x20 */
 };
 
 struct Constants01396e90 { /* derived name */
@@ -200,6 +203,8 @@ class Object016b5ae8 /* derived name */
     void FUN_00b3f660(float *output, int, int record);
     /* Slot 7 of the primary vtable (its pointer at 0x16b5b30). */
     int FUN_01396e90(Context01396e90 *context);
+    /* Slot 11 of the primary vtable (its pointer at 0x16b5b50). */
+    void FUN_01397000();
 
   private:
     u8 unknown60[0x4];
@@ -209,23 +214,30 @@ class Object016b5ae8 /* derived name */
     int unknown68;      /* +0x68: the floats between two of FUN_00b3f660's rows */
 
   private:
-    u8 unknown6c[0x10];
+    /* +0x6c to +0x88: the ranges of the angles FUN_01397000 draws, in degrees
+     * (the fields of Ranges013989c0, tlg_game_ranges013989c0.h) */
+    float pitchCentre; /* +0x6c */
+    float pitchExtent; /* +0x70 */
+    float yawCentre;   /* +0x74 */
+    float yawExtent;   /* +0x78 */
 
   public:
-    int unknown7c; /* +0x7c */
-    int unknown80; /* +0x80 */
-    u8 unknown84[0x8];
-    int unknown8c; /* +0x8c */
+    float unknown7c; /* +0x7c */
+    float unknown80; /* +0x80 */
+    float rollLow;   /* +0x84 */
+    float rollHigh;  /* +0x88 */
+    float unknown8c; /* +0x8c */
     u8 unknown90[0x4];
-    int unknown94; /* +0x94 */
+    /* +0x94: 0 no angles drawn, 1 pitch and yaw, 2 or more roll too (FUN_01397000) */
+    unsigned unknown94;
     u8 unknown98[0x8];
-    int index;      /* +0xa0: into D_15cf210 */
-    unsigned count; /* +0xa4 */
-    u8 unknowna8[0x4];
+    int index;          /* +0xa0: into D_15cf210 */
+    unsigned count;     /* +0xa4 */
+    int unknowna8;      /* +0xa8: the short at +0x0 of an entry drawn below the count when set */
     int unknownac;      /* +0xac */
-    int unknownb0[4];   /* +0xb0 */
-    Float4 unknownc0;   /* +0xc0 */
-    int unknownd0[2];   /* +0xd0 */
+    float unknownb0[4]; /* +0xb0: two ranges, each a centre and a half extent (FUN_01397000) */
+    Float4 unknownc0;   /* +0xc0: z and w a range, a centre and a half extent (FUN_01397000) */
+    float unknownd0[2]; /* +0xd0 */
     float unknownd8[2]; /* +0xd8 */
 };
 

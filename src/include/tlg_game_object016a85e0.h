@@ -16,6 +16,15 @@
 class Object016a85e0 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00325330 (registered "CondorAi2SpEdge", regs
+     * FUN_002370b0 0x26b8e9: 0x80 bytes): the two Names zero, +0x30 to +0x5b
+     * and +0x60 to +0x7f zero (three 32-byte stores, 0x32545e to 0x32546a),
+     * then reset() out of line (0x325470) */
+    Object016a85e0(const Name &name) : Object016b9108(name), unknown30(), unknown50(0), unknown60()
+    {
+        reset();
+    }
+
     virtual ~Object016a85e0();
 
     void reset();
@@ -30,5 +39,7 @@ class Object016a85e0 : public Object016b9108 /* derived name */
     u32 unknown5c;
     u8 unknown60[0x20]; /* +0x60 */
 };
+
+extern Type00503fb0 *D_57cd6b8;
 
 #endif
