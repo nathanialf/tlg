@@ -10,30 +10,34 @@
 
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_math.h"
+#include "tlg_game_object00ccfd00.h"
 
 /* FUN_00ccdee0 registers it (FUN_00cbb0e0 at 0xccec84: the name
  * "ConstraintData", the root as its parent, the size 0x58; the type at
- * D_5945c80) with the field records named in quotes below */
-class ConstraintData : public Object016b9108
-{
-  public:
-    u8 unknown24[0x14];
-    int type; /* +0x38: "type" (record kind 0) */
-    u8 unknown3c[0xc];
-    float maxLinearImpulse;           /* +0x48: "maxLinearImpulse" */
-    float maxAngularImpulse;          /* +0x4c: "maxAngularImpulse" */
-    float inertiaStabilizationFactor; /* +0x50: "inertiaStabilizationFactor" */
-    u8 unknown54[0x4];
-};
+ * D_5945c80) with the field records "type" (+0x38), "maxLinearImpulse"
+ * (+0x48), "maxAngularImpulse" (+0x4c) and "inertiaStabilizationFactor"
+ * (+0x50): the class of tlg_game_object00ccfd00.h (its constructor 0xccfbe0
+ * stores the type at +0x38 and 1e9 at +0x48 and +0x4c), named there by its
+ * destructor's address (its rows name it so, D15) */
+typedef Object00ccfd00 ConstraintData;
 
 /* FUN_00ccee50 registers it (FUN_00cbb0e0 at 0xccf407: the name
  * "ConstraintPivot", the parent "ConstraintData", the size 0x80; the type
  * at D_5945c88) with the field records "pivot0" at +0x60 and "pivot1" at
  * +0x70: a point per body, read unaligned (`vmovups` at 0x758004,
- * FUN_00757f20) */
+ * FUN_00757f20). Built in line by the creators of the classes over it, each
+ * point the origin (w 1: the 32-byte constant stored at +0x60 by
+ * FUN_00ccfe60 0xccff85, FUN_00ccd940 0xccda7e, FUN_00cd5380 0xcd54a8,
+ * FUN_00e903d0 0xe904f8, after 0xccfbe0) */
 class ConstraintPivot : public ConstraintData
 {
   public:
+    ConstraintPivot(const Name &name, int type)
+        : ConstraintData(name, type),
+          pivots{Float4(0.0f, 0.0f, 0.0f, 1.0f), Float4(0.0f, 0.0f, 0.0f, 1.0f)}
+    {
+    }
+
     u8 unknown58[0x8];
     Float4 pivots[2]; /* +0x60: "pivot0", +0x70: "pivot1" */
 };
@@ -67,8 +71,7 @@ class ConstraintTargetExt : public Component00503fb0
     Constraint *constraint; /* +0x38 */
 };
 
-static_assert(offsetof(ConstraintData, type) == 0x38 &&
-                  offsetof(ConstraintData, inertiaStabilizationFactor) == 0x50 &&
+static_assert(offsetof(ConstraintData, maxLinearImpulse) == 0x48 &&
                   sizeof(ConstraintData) == 0x58 && offsetof(ConstraintPivot, pivots) == 0x60 &&
                   sizeof(ConstraintPivot) == 0x80 && offsetof(Constraint, data) == 0x60 &&
                   offsetof(Constraint, targets) == 0x78 && offsetof(Constraint, userData) == 0x8c &&

@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016BA468_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -36,14 +37,24 @@ class Element268016ba468 : public Object016b9108
 class Object016ba468 : public Object016b85e0 /* derived name */
 {
   public:
+    /* inlined in its creator FUN_00d45fc0 after the base's 0xc55320: the
+     * references and the arrays empty (each array's lock word stored after
+     * its heap index, 0xd4611a and 0xd4616f: the locked arrays), the Name
+     * empty */
+    Object016ba468(const Name &name) : Object016b85e0(name) {}
+
     virtual ~Object016ba468();
 
   private:
     Ref00503fb0<Object016b9108> held238;                     /* +0x238 */
-    Array05943280<Ref00503fb0<Element240016ba468>> array240; /* +0x240 */
-    Ref00503fb0<Object016b9108> held258;                     /* +0x258 */
-    Name name260;                                            /* +0x260 */
-    Array05943280<Ref00503fb0<Element268016ba468>> array268; /* +0x268 */
+    Array01343a80<Ref00503fb0<Element240016ba468>> array240; /* +0x240: "AnimationDataBind" */
+    Ref00503fb0<Object016b9108> held258;                     /* +0x258: "GeometryBuffer" */
+    Name name260;                                            /* +0x260: "baseName" */
+    Array01343a80<Ref00503fb0<Element268016ba468>> array268; /* +0x268: "InstanceCtx" */
 };
+
+/* derived name: the type of Object016ba468, registered "SceneRoot" (regs.txt:
+ * 0x280 bytes, parent "Entity", FUN_00e10cd0 0xe18f38) */
+extern Type00503fb0 *D_5948b00;
 
 #endif

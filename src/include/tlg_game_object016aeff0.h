@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AEFF0_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
@@ -22,6 +23,16 @@ class Object016bdb18; /* tlg_game_object016bdb18.h */
 class Object016aeff0 : public Object016c81c0 /* derived name */
 {
   public:
+    /* inlined in its creator FUN_00848f80 after the base's 0xd68470 (with
+     * 0xffffffff, 0 and 0): the array empty (its lock word stored after its
+     * heap index, 0x8490e0), the references and the two pointers empty, 30
+     * at +0xf0, then DisableInterpolate 0 and AutoExposure 1 */
+    Object016aeff0(const Name &name)
+        : Object016c81c0(name, 0xffffffff, 0, 0), linkede0(0), unknowne8(0), unknownf0(30.0f),
+          DisableInterpolate(0), AutoExposure(1)
+    {
+    }
+
     virtual ~Object016aeff0();
     virtual void slot5(); /* derived name; FUN_0084a0a0, not traced */
     /* FUN_0084cda0: with both arguments zero, AutoExposure set to 1 and
@@ -70,13 +81,13 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     void blendParameters(Parameters00849160 *out, const Parameters00849160 *from,
                          const Parameters00849160 *to, const float &rate);
 
-    Object0134f620 refs98;                   /* +0x98 */
-    Ref00503fb0<Environment00b9ccb0> heldb0; /* +0xb0: an environment (FUN_00849160) */
-    Ref00503fb0<Object016b9108> heldb8;      /* +0xb8 */
-    Ref00503fb0<Environment00b9ccb0> heldc0; /* +0xc0: an environment (FUN_00849160) */
-    Ref00503fb0<Holder00849160> heldc8;      /* +0xc8 */
-    Ref00503fb0<Holder00849160> heldd0;      /* +0xd0 */
-    Ref00503fb0<Object016b85e0> heldd8;      /* +0xd8: a scene node (FUN_00849e00) */
+    Array01343a80<Ref00503fb0<Object016b9108>> refs98; /* +0x98 */
+    Ref00503fb0<Environment00b9ccb0> heldb0;           /* +0xb0: an environment (FUN_00849160) */
+    Ref00503fb0<Object016b9108> heldb8;                /* +0xb8 */
+    Ref00503fb0<Environment00b9ccb0> heldc0;           /* +0xc0: an environment (FUN_00849160) */
+    Ref00503fb0<Holder00849160> heldc8;                /* +0xc8 */
+    Ref00503fb0<Holder00849160> heldd0;                /* +0xd0 */
+    Ref00503fb0<Object016b85e0> heldd8;                /* +0xd8: a scene node (FUN_00849e00) */
     Object016bdb18 *linkede0; /* +0xe0: its links taken out, then cleared, by FUN_00849a60 */
     void *unknowne8;          /* +0xe8: cleared by FUN_00849a60; not traced */
     float unknownf0;          /* +0xf0: 30 from the creator; not traced */
@@ -88,5 +99,9 @@ class Object016aeff0 : public Object016c81c0 /* derived name */
     int DisableInterpolate; /* +0x108 */
     int AutoExposure;       /* +0x10c */
 };
+
+/* derived name: the type of Object016aeff0, registered "EnvironmentManager"
+ * (regs.txt: 0x110 bytes, parent "Task", FUN_0084cdc0 0x84d4d5) */
+extern Type00503fb0 *D_581d028;
 
 #endif

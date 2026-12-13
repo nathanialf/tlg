@@ -46,7 +46,7 @@ Object016a96d0::~Object016a96d0() {}
 void Object016a96d0::reset()
 {
     Object016b2930::reset();
-    unknown520 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    virtualPadDir = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     names530.clear(0);
     unknown548 = 0;
     unknown550 = 0;

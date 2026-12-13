@@ -59,7 +59,7 @@ class Value016a96d0_590 : public Object016b9108 /* derived name */
  * Its overrides are declared below (slots 15, 16, 18, 22 and 25 to 28 are
  * inherited).
  * The creator FUN_003f70d0 allocates 0x650 bytes (`mov edi, 0x650` before operator new).
- * Its own fields begin at +0x530, typed from the destructor (FUN_003fc620)
+ * Its own fields begin at +0x520 (regs.txt: "PlayerAi2Ext"), typed from the destructor (FUN_003fc620)
  * and the constructor's stores (the arrays' allocator index at +0x10 and the
  * zero at +0x14). */
 class Object016a96d0 : public Object016b2930 /* derived name */
@@ -93,6 +93,7 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     virtual void slot24(const Source00a8fd10 *source);
 
   private:
+    Float4A virtualPadDir;        /* +0x520: "virtualPadDir" */
     Array01343a80<Name> names530; /* +0x530 */
     u64 unknown548;               /* +0x548 */
     u64 unknown550;               /* +0x550 */

@@ -163,7 +163,7 @@ static_assert(sizeof(Holder00301740) == 0x3c50, "Holder00301740");
  * (config/vtables.derived.base.txt, stored by FUN_002f9860 and
  * FUN_002fed80), derived from Object016b2930 (the complete destructor ends
  * `jmp 0xa8c1d0`, Object016b2930's destructor; the constructor calls its
- * constructor 0xa8b610 first): the fields up to +0x530 are that class's,
+ * constructor 0xa8b610 first): the fields up to +0x520 are that class's,
  * the scene node at +0x28 (Object01343880's), the suspend flag at +0x90,
  * the object's heap at +0x110 and the part at +0x120 among them. Slot 19
  * (FUN_00301db0) is FUN_003fcfb0 of the class at 0x16a96d0, byte for byte.
@@ -257,6 +257,7 @@ class Object016a8430 : public Object016b2930 /* derived name */
      * bytes; not traced) */
     void FUN_002f9ed0();
 
+    Float4A rootBonePos;         /* +0x520: "rootBonePos" (regs.txt: "CondorAi2Ext") */
     Array01343a80<int> array530; /* +0x530: elements not traced */
     Array01343a80<int> array548; /* +0x548: elements not traced */
 

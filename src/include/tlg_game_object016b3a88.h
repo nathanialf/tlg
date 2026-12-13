@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016B3A88_H
 #define TLG_GAME_OBJECT016B3A88_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
@@ -24,6 +25,12 @@ extern Type00503fb0 *D_582d0d8; /* derived name: the class's type */
 class Object016b3a88 : public Object016b85e0 /* derived name */
 {
   public:
+    /* inlined in its creator FUN_00ad6850 after the base's 0xc55320: the
+     * array empty (its lock word stored after its heap index, 0xad69a2: the
+     * locked array), the reference empty, 0 and -1 at +0x290 (one
+     * eight-byte store, 0xad69c2); the pointers at +0x250 left */
+    Object016b3a88(const Name &name) : Object016b85e0(name), unknown290(0), unknown294(-1) {}
+
     virtual ~Object016b3a88();
 
     /* one made from the registry under the empty name (FUN_00cbc5a0, mode
@@ -55,7 +62,7 @@ class Object016b3a88 : public Object016b85e0 /* derived name */
     }
 
   private:
-    Object0134f620 unknown238; /* +0x238 */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown238; /* +0x238 */
     /* +0x250: one pointer per entry of the first seven of +0x238, cleared
      * by FUN_00ad77d0 (two ymm stores) */
     Object016b9108 *unknown250[7];

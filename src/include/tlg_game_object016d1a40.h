@@ -14,6 +14,11 @@
 class Object016d1a40 : public Object00ccfd00 /* derived name */
 {
   public:
+    /* inlined in the creators of the classes over it (FUN_00e93310,
+     * FUN_00e93a70): the base built from the name and the kind, then the
+     * reference empty (`mov qword [r15+0x58], 0`) */
+    Object016d1a40(const Name &name, int kind) : Object00ccfd00(name, kind) {}
+
     virtual ~Object016d1a40() {}
 
   private:

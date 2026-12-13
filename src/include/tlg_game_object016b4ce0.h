@@ -291,10 +291,11 @@ struct FadeNames016b4ce0 {       /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b4ce0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00b12590
- * and its destructor 0xb129d0, its row named for it, D15), 0x120 bytes (a
- * member at +0x98 of Object00875120, leaf_00875120.cpp, which its creator
- * FUN_00872a80 makes with 0x1b8: `mov edi, 0x1b8` at 0x872a98); the fields
- * after +0x110 are not traced. Its fields are
+ * and its destructor 0xb129d0, its row named for it, D15), 0x118 bytes (a
+ * member at +0x98 of Object00875120, tlg_game_object00875120.h, whose
+ * registration, "GuideSystemTask", puts its own "IsSkipJumpCheck" at +0x1b0,
+ * in a class of 0x1b8 bytes: `mov edi, 0x1b8` at 0x872a98 in its creator
+ * FUN_00872a80, which stores that field after this class's constructor). Its fields are
  * traced where FUN_00b12e50 and FUN_01390e90 read them and where the
  * destructor (leaf_00b129d0.cpp) tears them down: the last entry found at
  * +0x10, a counted reference at +0x18, the entries at +0x20 (counted
@@ -430,7 +431,6 @@ class Object016b4ce0 /* derived name */
                                                  destructor (tlg_game_array.h) */
     int level110;   /* +0x110: compared with an entry's level at +0xd4 before it is shown */
     int unknown114; /* +0x114: cleared by the constructor */
-    u8 unknown118[0x8];
 };
 
 /* derived name: an entry shown or not after its count changed

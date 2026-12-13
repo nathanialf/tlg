@@ -19,6 +19,12 @@
 class Object016aeb28 : public Object016c81c0 /* derived name */
 {
   public:
+    /* inlined in its creator FUN_00823f50 after the base's 0xd68470 (with
+     * 0xffffffff, 0 and 0): the array empty (its lock word stored after its
+     * heap index, 0x8240ac), the references and the Name empty, the word at
+     * +0xd0 zero (0x8240d8); +0x98 left */
+    Object016aeb28(const Name &name) : Object016c81c0(name, 0xffffffff, 0, 0), unknownd0(0) {}
+
     virtual ~Object016aeb28();
 
     /* 0x8293f0 (FUN_00829600 calls it with the string of its Name at
@@ -33,7 +39,12 @@ class Object016aeb28 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> heldb8;             /* +0xb8: a node's child (FUN_008293f0) */
     Name namec0;                                    /* +0xc0 */
     Ref00503fb0<Object016b9108> heldc8;             /* +0xc8: its class not traced */
-    u8 unknownd0[0x8];                              /* +0xd0: not traced */
+    int unknownd0;                                  /* +0xd0: 0 from the constructor; not traced */
+    u8 unknownd4[0x4];
 };
+
+/* derived name: the type of Object016aeb28, registered "PathManager"
+ * (regs.txt: 0xd8 bytes, parent "Task", FUN_00824120 0x824cf7) */
+extern Type00503fb0 *D_581bb90;
 
 #endif

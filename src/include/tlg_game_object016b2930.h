@@ -150,9 +150,11 @@ struct DebugSegment00a78120 { /* derived name */
  * and its destructor FUN_00a8c1d0, func_00a8b610.cpp), derived from
  * Object016a9990 (its destructor ends `jmp 0x42ca10`). The classes at
  * 0x16a9ba8, 0x16a96d0 and 0x16a8430 are over it: their constructors call
- * FUN_00a8b610 first and their destructors end `jmp 0xa8c1d0`. 0x530 bytes:
- * the class at 0x16a9ba8 is allocated with that size (FUN_004714c0) and adds
- * no field, the one at 0x16a96d0 begins at +0x530. The vtable has 29 slots,
+ * FUN_00a8b610 first and their destructors end `jmp 0xa8c1d0`. 0x520 bytes:
+ * the registration's size (regs.txt: "Ai2Ext" 0x520, FUN_00a85d20 0xa8b45b)
+ * and its creator's (`mov edi, 0x520` at 0xa85bd8); the classes over it
+ * register their first fields at +0x520 ("PlayerAi2Ext" virtualPadDir,
+ * "CondorAi2Ext" rootBonePos). The vtable has 29 slots,
  * all declared (Object016a9990's 7 to 18, this class's 19 to 28). */
 class Object016b2930 : public Object016a9990 /* derived name */
 {
@@ -288,10 +290,6 @@ class Object016b2930 : public Object016a9990 /* derived name */
     int debugNewApproachGen; /* +0x510: "debugNewApproachGen" */
     int isPS4Build;          /* +0x514: "isPS4Build" */
     u8 unknown518[0x8];
-    /* +0x520: zeroed by the constructor of the class at 0x16a9ba8 with an
-     * aligned store (0x471800: `vmovaps [r14+0x520], xmm0`) where every
-     * store of this constructor is unaligned; not traced */
-    Float4A unknown520;
 };
 
 #endif

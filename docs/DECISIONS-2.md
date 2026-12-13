@@ -612,3 +612,29 @@ else. D88's ruling is reversed for this helper only, by the maintainer's yardsti
 of D88's 467 measurable former rows are equal again, with the 8 drafts that differed only by the copy; with the
 callee checks 437 are rows (round 1820D). Rounds 1822D and 1824D add 54 and 86 rows from drafts and from the pool
 the copy had closed: 1,222 unwritten functions hold only this shape, 668 with every callee ready.
+
+## D110. The task's debug registration: the constructor hands on the arguments it does not read (2026-12-13)
+
+**The question.** `Object016c81c0`'s constructor (0xd68470) takes a name, a colour, a group and an id and reads only
+the name. Built as one module, this compiler's dead-argument elimination replaces the three at every caller with
+undef; the base keeps `mov edx / ecx / r8d` at each (0x1b73a4: 0xff00ff00, 16, 0x132; 0xc3a4b4: 0xfffaafbe, 4,
+0x3a5; 0x8e2044: 0xff00ced1, 7, 0xcce). 110 new rows failed the module proof at 341 bytes against 357 for that
+one reason (`.claude/handoff/scratch-archive/d1824/prove_land1823.out`, round 1826D's read of the linked module).
+
+**The decision.** By the yardstick of what the developers wrote: values computed by 110 callers for a callee that
+ignores them are the trace of a debug interface compiled empty in retail, as `src/game/debug_draw.cpp` already
+is. The constructor ends with `debugRegisterTask(name, colour, group, id)` (derived name; arguments by const
+reference, declared in `tlg_game_debug_task.h`, defined empty in `src/game/debug_task.cpp`). The values are used
+when the dead-argument pass runs and the call is inlined to nothing after it. The form is allowed only with this
+trace: arguments the base computes and the callee discards.
+
+**The measurement.** Round 1828D's wide mini (the constructor's unit, the debug unit, three callers): before,
+the callers are 341 bytes (61 of 88 instructions) and the constructor equal; after, FUN_001b7290, FUN_00c3a3a0
+and FUN_008e1f30 are equal at 357 bytes and the constructor is equal at 868 bytes with no call left
+(`d1828/log/wide28_after.out`). The module proof of this landing is the whole measurement.
+
+**Addendum (the landing's module proof).** With `class Name;` forward-declared in `tlg_game_debug_task.h`, two
+established rows moved in the module (FUN_00607090 256 bytes for 261, FUN_00331ba0 509 for 521) though neither
+unit includes the header: `src/game/debug_task.cpp` is the second unit linked, so the module's first sight of
+`Name` was an incomplete type. Five module builds bisected it (the round alone; without the call; without the
+new creators; with the header including `tlg_game_name.h`: both rows equal again). The header includes the class.

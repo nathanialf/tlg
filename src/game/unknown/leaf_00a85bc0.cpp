@@ -14,11 +14,6 @@ extern Type00503fb0 *D_5829020;
  * the creation lock taken, the type's record left for Object016b9108's
  * constructor, and the object constructed in place by its constructor
  * (func_00a8b610.cpp), called out of line. */
-// NONMATCHING: 82/83: only the size passed to operator new: the base's
-// `mov edi, 0x520` (0xa85bd8; regs.txt: Ai2Ext registered with 0x520 bytes,
-// FUN_00a85d20 0xa8b45b) against sizeof(Object016b2930), 0x530 in its header
-// (from the class at 0x16a9ba8's allocation); the header's tail needs its
-// reading again (a header edit over every includer)
 Object016b9108 *FUN_00a85bc0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b2930));

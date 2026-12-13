@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_debug_task.h"
 
 /* derived name: a short wait while another thread holds on: a 100000 ns
  * timer on the thread's queue and a wait for its event, or, where the timer
@@ -51,14 +52,13 @@ Object016c81c0::~Object016c81c0()
 }
 
 /* 0xd68470: the base made, the arrays empty, the waiter's count at zero and
- * its condition variable and mutex made. The colour, the group and the id
- * are not read here, yet every caller passes them (`mov edx; xor ecx;
- * xor r8d` at all 125 call sites): in our link DeadArgumentElimination
- * (RemoveDeadArgumentsFromCallers) makes the three undef at each call and
- * the callers lose the moves; what kept them in the developers' build is
- * open (cookbook 13401). */
+ * its condition variable and mutex made; then the name, colour, group and id
+ * handed to the debug registration, empty in the retail build
+ * (tlg_game_debug_task.h: the callers' moves at 0x1b73a4, 0xc3a4b4 and
+ * 0x8e2044 are its trace). */
 Object016c81c0::Object016c81c0(const Name &name, u32 colour, int group, int id)
     : Object016b9108(name), mode(4), flags84(), unknown88(), next()
 {
     waiter.create();
+    debugRegisterTask(name, colour, group, id);
 }
