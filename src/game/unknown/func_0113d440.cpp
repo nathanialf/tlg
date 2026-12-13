@@ -480,7 +480,9 @@ struct Mover01435930 { /* derived name */
     Float4A turn70; /* +0x70 */
     u8 unknown80[0x14];
     float reach; /* +0x94 */
-    u8 unknown98[0x88];
+    u8 unknown98[0x48];
+    Float4A aime0; /* +0xe0: its x axis is the direction FUN_01435a60 turns to */
+    u8 unknownf0[0x30];
     Float4A turn120; /* +0x120 */
 };
 
@@ -513,6 +515,48 @@ void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
     JointFrame013eb0a0 &target = *self->frame;
     target.position = out->position;
     target.rotation = out->rotation;
+}
+
+/* derived name: the rotation that takes the x axis to a direction
+ * (leaf_0140b340.cpp) */
+void FUN_0140b340(Float4 &out, const Float4 &value); /* derived name */
+
+/* derived name: FUN_01435930's move and turn, then out's rotation turned
+ * further by the rotation at +0xe0 conjugated by the turn that takes the x
+ * axis to that rotation's own x axis; stored back as FUN_01435930 does */
+// NONMATCHING: 76/124, 555 bytes for 522 (round 1828F, 2 compiles). Left: FUN_01435930's store order (this
+// file's VECTOR_W lane before the frame's rotation slot, 0x1435aba); the turn FUN_0140b340 writes is handed to
+// FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4 type (FUN_0140b340's
+// rowed signature) needs a Float4A copy here (16 bytes more frame, four stores).
+void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
+{
+    const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
+    out->rotation = Float4A(VECTOR_W);
+    const AxisValue01353470 axis = axisX(frame.rotation);
+    const float reach = self->reach;
+    const float x = frame.position.x + reach * axis.f[0];
+    const float y = frame.position.y + reach * axis.f[1];
+    const float z = frame.position.z + reach * axis.f[2];
+    const float w = frame.position.w;
+    out->position.x = x;
+    out->position.y = y;
+    out->position.z = z;
+    out->position.w = w;
+    if (second)
+        out->rotation = product(frame.rotation, self->turn120);
+    else
+        out->rotation = product(frame.rotation, self->turn70);
+    Float4 aim;
+    setAxis(aim, axisX(self->aime0));
+    Float4 turn;
+    FUN_0140b340(turn, aim);
+    const Float4A back(-turn.x, -turn.y, -turn.z, turn.w);
+    const Float4A rotation =
+        product(out->rotation, product(Float4A(turn), product(back, self->aime0)));
+    out->rotation = rotation;
+    JointFrame013eb0a0 &target = *self->frame;
+    target.position = out->position;
+    target.rotation = rotation;
 }
 
 /* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */

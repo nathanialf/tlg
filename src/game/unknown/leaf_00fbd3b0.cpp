@@ -14,7 +14,10 @@ void FUN_00616e70(Float4A *q, const Float4A *r);
 // the base stores the three zero lanes after the half angle's cosine (0xfbd45a to 0xfbd46d) where
 // the build stores them first, and with it one register (-3.0 in xmm8, here xmm7) and the copy's
 // two loads made before its stores
-void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis) /* derived name */
+/* kept out of line (NOINLINE): the base calls it at all 88 sites in 58 functions (callctx.py) and
+ * holds no inlined copy of its body in any function (twin24.py: no host at 0.40 or more); this build
+ * inlined it (cost 330 to 340 against 393) */
+NOINLINE void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis) /* derived name */
 {
     float c = cosine < 1.0f ? cosine : 1.0f;
     if (cosine < -1.0f)

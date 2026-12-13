@@ -16,6 +16,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_libc.h"
 #include "tlg_game_ease01401530.h"
+#include "tlg_game_clamp.h"
 
 /* derived names: FUN_010ef520 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -516,4 +517,91 @@ void Object016d5a70::FUN_010f1150(float weight)
     const Float4 target(lane(last.frame20.unknown0, 0), lane(last.frame20.unknown0, 1),
                         lane(last.frame20.unknown0, 2), lane(last.frame20.unknown0, 3));
     FUN_01411710(&last.joint0, 0, target);
+}
+
+/* derived name: a value moved toward a target at a speed (leaf_010f2570.cpp) */
+void FUN_010f2570(float *value, float target, float speed, float step); /* derived name */
+
+/* derived names: the clock FUN_0140fb50's context points to at +0x10 */
+struct Clock0140fb50 { /* derived name */
+    u8 unknown0[0x14];
+    float step14; /* +0x14: the frame's step */
+};
+
+/* derived names: the scene the context points to at +0x70 */
+struct Scene0140fb50 { /* derived name */
+    u8 unknown0[0x1a58];
+    int unknown1a58; /* +0x1a58: set: the height taken at once */
+};
+
+/* derived names: the context FUN_010ddf10 hands FUN_0140fb50 (r8) */
+struct Context0140fb50 { /* derived name */
+    u8 unknown0[0x10];
+    Clock0140fb50 *clock10; /* +0x10 */
+    u8 unknown18[0x58];
+    Scene0140fb50 *scene70; /* +0x70 */
+};
+
+/* derived names: one 0x50-byte element of Object016c1520's array at +0x490
+ * (FUN_010ddf10 passes elements 0 to 4) */
+struct Element0140fb50 { /* derived name */
+    u8 unknown0[0x10];
+    Float4A rotation10;  /* +0x10 */
+    Float4Data offset20; /* +0x20: read whole as four floats (0x140fbb4) */
+    u8 unknown30[0x4];
+    float unknown34; /* +0x34: added to the reach */
+    u8 unknown38[0x8];
+    int aimed40;    /* +0x40: 1 when the height came from the two points */
+    float reach44;  /* +0x44 */
+    float height48; /* +0x48 */
+    float height4c; /* +0x4c: eased toward +0x48 */
+};
+
+/* derived name: from the reach in this file's VECTOR_Y turned back by the
+ * element's rotation: when `aimed`, the height `from` takes toward `to` by
+ * the angle the line between them makes with the vertical (35 to 85
+ * degrees), else the reach itself; then eased into +0x4c (at once when the
+ * scene says so). Called from 5 sites in FUN_010ddf10. */
+// NONMATCHING: 517 bytes for 553 (round 1832F; 18/122 by the gate, 86/122 aligned). The rest is
+// the base's (the clamps, the weight's select, the start's y kept, the easing's tail) except:
+// (1) the offset at +0x20 and FUN_0135b050's result are each read whole (`vmovdqu`, 0x140fbb4 and
+// 0x140fbb9) and their lanes taken through GPRs (vpextrd/vmovd) into FUN_010efc00's six floats;
+// here three float loads each. Neither an implicit copy into a four-byte aligned local
+// (`const Float4Data offset = self->offset20;`, or a Float4 member assigned to a Float4 with its
+// implicit operator=) gives the whole read: both are memcpys that SROA splits into float slices;
+// the base's form needs a 16-byte unsplittable access over the copy (an i128 partition), not
+// found. (2) VECTOR_Y's two qwords both loaded before the four stores (0x140fb8d); (3) the dot
+// product's and the squared length's schedule (0x140fc4c on).
+void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, int aimed,
+                  Context0140fb50 *context) /* derived name */
+{
+    self->aimed40 = 0;
+    Float4A up(VECTOR_Y);
+    const Float4A *turned = FUN_0135b050(&self->rotation10, &up);
+    const Float4Data offset = self->offset20;
+    const Float4Data back = *turned;
+    const float reach = FUN_010efc00(offset.x, offset.y, offset.z, back.x, back.y, back.z);
+    self->reach44 = reach + 7.5f + self->unknown34;
+    float height;
+    if (aimed) {
+        const Float4 start(from);
+        const float dx = to.x - start.x;
+        const float dy = to.y - start.y;
+        const float dz = to.z - start.z;
+        const float dot =
+            dx * lane(VECTOR_Y.v, 0) + dy * lane(VECTOR_Y.v, 1) + dz * lane(VECTOR_Y.v, 2);
+        const float cosine = std::max(dot / sqrtf(dx * dx + dy * dy + dz * dz), 0.0f);
+        const float degrees = acosf(clampTo(cosine, -1.0f, 1.0f)) * 57.29578f;
+        self->aimed40 = 1;
+        height = (clampTo(degrees, 35.0f, 85.0f) - 35.0f) / 50.0f * reach + start.y;
+    } else {
+        height = self->reach44;
+    }
+    self->height48 = height;
+    if (context->scene70->unknown1a58 != 0) {
+        self->height4c = height;
+    } else {
+        const float step = context->clock10->step14;
+        FUN_010f2570(&self->height4c, height, height > self->height4c ? 2.25f : 6.75f, step);
+    }
 }

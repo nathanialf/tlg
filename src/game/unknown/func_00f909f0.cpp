@@ -7,6 +7,10 @@
 #include "tlg_game_object016bfe58.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_rows0134b9f0.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_matrix010c25d0.h"
 
 /* derived names: FUN_00f909f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -178,4 +182,149 @@ void Object016bfe58::slot2()
     for (int i = 0; i < 4; ++i)
         collections[i].reset();
     held1008.clear();
+}
+
+/* derived name: a turn toward a direction (func_00315310.cpp) */
+Float4A FUN_00315840(const Float4Data &point, float x, float y, float z); /* derived name */
+
+/* derived names: what the pointer at +0x1b8 of a Placer013da610 leads to
+ * at +0x28: a frame at +0x120 */
+struct Holder013da610 { /* derived name */
+    u8 unknown0[0x120];
+    Float4A position; /* +0x120 */
+    u8 unknown130[0x10];
+    Float4A rotation; /* +0x140 */
+};
+
+struct Owner013da610 { /* derived name */
+    u8 unknown0[0x28];
+    Holder013da610 *holder; /* +0x28 */
+};
+
+/* derived names: FUN_013da610's object: how it is placed (+0x0), and the
+ * frames each way reads */
+struct Placer013da610 { /* derived name */
+    int mode;           /* +0x0: 3 its own frame, 2 a turn toward +0x200, 1 the owner's */
+    u8 unknown4[0x1b4];
+    Owner013da610 *owner; /* +0x1b8 */
+    u8 unknown1c0[0x20];
+    Float4A position1e0; /* +0x1e0 */
+    Float4A turn1f0;     /* +0x1f0 */
+    Float4 direction200; /* +0x200 */
+    u8 unknown210[0xc0];
+    Float4A position2d0; /* +0x2d0 */
+    Float4A rotation2e0; /* +0x2e0 */
+};
+
+/* derived name: the frame of a Placer013da610: its own (mode 3), or its
+ * offset at +0x2d0 placed under a frame chosen by the mode (w 1) and its
+ * rotation at +0x2e0 turned by that frame's. Called from 7 sites. */
+// NONMATCHING: 519 bytes for 538, 20/109 (83/109 aligned; round 1832F, one compile). Left: (1) the
+// mode's tests: the base tests 2 before 1 (0x13da66b, 0x13da6ce), here the two tests are one
+// switch that tests 1 first; (2) mode 2 hands FUN_00315840 a 16-byte aligned copy of +0x1f0
+// (`vmovaps` to -0x80, 0x13da6b0), here the member itself; (3) the frame's slots (-0xa0/-0x90).
+void FUN_013da610(const Placer013da610 *self, JointFrame013eb0a0 *out) /* derived name */
+{
+    if (self->mode == 3) {
+        out->position = self->position2d0;
+        out->rotation = self->rotation2e0;
+        return;
+    }
+    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    if (self->mode == 2) {
+        frame.position = self->position1e0;
+        frame.rotation = FUN_00315840(self->turn1f0, self->direction200.x, self->direction200.y,
+                                      self->direction200.z);
+    } else if (self->mode == 1) {
+        const Holder013da610 *holder = self->owner->holder;
+        frame.position = holder->position;
+        frame.rotation = holder->rotation;
+    } else {
+        frame.position = Float4A(VECTOR_W);
+        frame.rotation = Float4A(VECTOR_W);
+    }
+    Rows0134b9f0 rows;
+    FUN_0134b9f0(&rows, frame.rotation);
+    const Float4A &offset = self->position2d0;
+    out->position.set(rows.rows[0].x * offset.x + rows.rows[1].x * offset.y +
+                          rows.rows[2].x * offset.z + frame.position.x,
+                      rows.rows[0].y * offset.x + rows.rows[1].y * offset.y +
+                          rows.rows[2].y * offset.z + frame.position.y,
+                      rows.rows[0].z * offset.x + rows.rows[1].z * offset.y +
+                          rows.rows[2].z * offset.z + frame.position.z,
+                      1.0f);
+    Float4A rotation;
+    FUN_013439c0(&rotation, &frame.rotation, &self->rotation2e0);
+    out->rotation = rotation;
+}
+
+/* derived name: the z axis of a rotation (FUN_0134b910, func_00315310.cpp) */
+void FUN_0134b910(Float4 *out, const Float4A *rotation);
+/* derived name: a rotation's quaternion from its matrix */
+void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix);
+
+/* derived name: the z axis as a by-value getter's temporary, as axisX: the
+ * axis copied out of FUN_0134b910's slot as two qwords (0xf8fa84) and the
+ * slot shared with the x axis's (rbp-0x70 for both, 0xf8f9c4, 0xf8fa15) */
+static inline AxisValue01353470 axisZ(const Float4A &rotation) /* derived name */
+{
+    AxisValue01353470 axis;
+    FUN_0134b910(reinterpret_cast<Float4 *>(&axis), &rotation);
+    return axis;
+}
+
+/* derived name: the rotation that looks along the direction with its up
+ * toward `up` (FUN_00f52470's matrix read back as a quaternion, w not
+ * negative), or this file's VECTOR_W when the matrix cannot be made. Its
+ * matrix shares the getters' slot (rbp-0x70 at 0xf8fa1e and 0xf8fb31): a
+ * local of its own scope; three sites, one tail (0xf8fb24) */
+static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
+                             const Float4 &direction) /* derived name */
+{
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, axes, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z)) {
+        Float4A q;
+        FUN_013cee80(&q, &matrix);
+        makeWPositive(q);
+        rotation = q;
+    } else {
+        const Float4A unit(VECTOR_W);
+        rotation.set(unit.x, unit.y, unit.z, unit.w);
+    }
+}
+
+/* derived names: FUN_00f8f970 (called by FUN_00f8d0c0): `out` put at the
+ * point and turned to look along the direction, its up the z axis of the
+ * other frame's rotation, or with mode 1 of the frame's (its x axis when the
+ * z axis is within 60 degrees of the direction: |dot| > 0.5, 0x14db210) */
+// NONMATCHING: 700 bytes for 707 single-unit (round 1834F, 3 compiles): every block, call, slot (the three
+// ups at rbp-0xa0, -0xb0, -0xc0, the getters' temporaries sharing the matrix's -0x70) and the tail merge
+// are the base's. Left: each 16-byte copy as two qword halves loads its second half after the first
+// half's two stores in the base (`mov rax, [rbp-0x68]` at 0xf8fa4a; the fallback's at 0xf8fbfa) where
+// this build loads both first, and with it branch 1's zeroes and axes count (0xf8fa29) scheduled before
+// its stores in the base and merged into the shared tail here
+void FUN_00f8f970(JointFrame013eb0a0 *out, int mode, const Float4A *position,
+                  const Float4 *direction, const JointFrame013eb0a0 *other,
+                  const JointFrame013eb0a0 *frame) /* derived name */
+{
+    out->rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    out->position = *position;
+    if (mode == 1) {
+        const AxisValue01353470 front = axisZ(frame->rotation);
+        if (fabsf(front.f[0] * direction->x + front.f[1] * direction->y +
+                  front.f[2] * direction->z) > 0.5f) {
+            const AxisValue01353470 axis = axisX(frame->rotation);
+            lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x10,
+                      *direction);
+        } else {
+            const AxisValue01353470 axis = axisZ(frame->rotation);
+            lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x12,
+                      *direction);
+        }
+    } else {
+        const AxisValue01353470 axis = axisZ(other->rotation);
+        lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x12,
+                  *direction);
+    }
 }

@@ -14,6 +14,7 @@
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object016d5140.h"
+#include "tlg_game_blend013d43c0.h"
 
 /* derived names: FUN_0126c7f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -417,4 +418,88 @@ int FUN_012625f0(Object016c29c8 *, const Segment012625f0 *segment, void *,
         (turned.x * lane(up, 0) + turned.y * lane(up, 1) + turned.z * lane(up, 2)) * scale;
     static const float D_5ad7d70 = cos(0.785398185f);
     return fabsf(cosine) <= D_5ad7d70;
+}
+
+/* derived names: the record FUN_01257180's holder points to: a rotation
+ * blended from +0x1a0 toward a target into +0x1b0 */
+struct Record01257180 { /* derived name */
+    u8 unknown0[0x1a0];
+    Blend013d43c0<Vector4Loop> blend1a0; /* +0x1a0 */
+};
+
+/* derived names: the target an Object01257180 blends toward (+0x230) */
+struct Target01257180 { /* derived name */
+    u8 unknown0[0xd0];
+    Vector4Loop rotationd0; /* +0xd0 */
+};
+
+/* derived names: the model an Object01257180 reads its bone from: the
+ * skeleton at +0x40 and the bones' indices at +0x2a0 */
+struct Model01257180 { /* derived name */
+    u8 unknown0[0x40];
+    FadeSkeleton013ce2d0 skeleton; /* +0x40 */
+    u8 unknown148[0x2a0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+    const int *bones; /* +0x2a0 */
+};
+
+/* derived names: the object of FUN_01257180 */
+struct Object01257180 { /* derived name */
+    u8 unknown0[0x10];
+    Model01257180 *model; /* +0x10 */
+    int bone;             /* +0x18 */
+    u8 unknown1c[0x14];
+    Float4A offset30; /* +0x30 */
+    u8 unknown40[0x1b0 - 0x40];
+    Float4A rotation1b0; /* +0x1b0 */
+    u8 unknown1c0[0x230 - 0x1c0];
+    Target01257180 *target230; /* +0x230 */
+    u8 unknown238[0x8];
+    Record01257180 **record240; /* +0x240 */
+    u8 unknown248[0x478 - 0x248];
+    float time478; /* +0x478: the blend's time */
+};
+
+/* derived name: the frame of an Object01257180 under a parent frame: its
+ * offset (moved by the rotation its record blends toward the target, when it
+ * has one) turned by the parent's rotation and placed at its position, the
+ * rotation the bone's rotation in the model's skeleton turned by +0x1b0.
+ * Called from 6 sites in 5 functions. */
+// NONMATCHING: 520 bytes for 520, 66/118 (round 1832F, 6 compiles). The offset is a local of its own
+// (its lanes integer phis through the blend, 0x12571de..0x12572c4, as the base), the turned point
+// another, the frame set in place (no return value: no `mov rax`). Left: (1) the turned point's slot
+// is the frame's first (-0x40) above the rotation (-0x50): an inlined callee's local (cookbook 16021),
+// not found; the registers of the blend arm follow from it; (2) the sums after FUN_0134b990 fold the
+// turned lanes and load the parent's (0x12572fd); (3) the w copied after the three frame stores
+// (0x125734c).
+void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
+                  const JointFrame013eb0a0 &parent) /* derived name */
+{
+    Float4A rotation;
+    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    Model01257180 *model = self->model;
+    FUN_013ce660(&model->skeleton, &rotation, model->bones[self->bone], model->skeleton.poses);
+    Float4A position(self->offset30);
+    if (self->target230) {
+        Record01257180 *record = *self->record240;
+        const Vector4Loop &moved =
+            blendTo013d43c0(record->blend1a0.current, record->blend1a0.start,
+                            self->target230->rotationd0, easedWeight013d43c0(self->time478));
+        position.x += moved.v[0];
+        position.y += moved.v[1];
+        position.z += moved.v[2];
+    }
+    Float4A turned(position);
+    frame->position.set(0.0f, 0.0f, 0.0f, 0.0f);
+    frame->rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    FUN_0134b990(&parent.rotation, &turned);
+    const float x = parent.position.x + turned.x;
+    const float y = parent.position.y + turned.y;
+    const float z = parent.position.z + turned.z;
+    turned.x = x;
+    turned.y = y;
+    turned.z = z;
+    frame->position.set(turned.x, turned.y, turned.z, turned.w);
+    Float4A product;
+    FUN_013439c0(&product, &rotation, &self->rotation1b0);
+    frame->rotation = product;
 }
