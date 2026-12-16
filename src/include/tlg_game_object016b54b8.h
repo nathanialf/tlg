@@ -34,11 +34,13 @@ struct Object01392bf0 /* derived name */
      * written) */
     void FUN_00b1fdb0(); /* derived name */
 
-    Object0134f620 references0;         /* +0x0 */
-    Object0134f620 references18;        /* +0x18 */
-    Ref00503fb0<Object016b9108> held30; /* +0x30 */
-    Ref00503fb0<Object016b9108> held38; /* +0x38 */
-    Name name40;                        /* +0x40 */
+    /* the arrays with their lock words (+0x14), which the constructor of the class over it
+     * clears (0xb20532, 0xb2056e) */
+    Array01343a80<Ref00503fb0<Object016b9108>> references0;  /* +0x0 */
+    Array01343a80<Ref00503fb0<Object016b9108>> references18; /* +0x18 */
+    Ref00503fb0<Object016b9108> held30;                      /* +0x30 */
+    Ref00503fb0<Object016b9108> held38;                      /* +0x38 */
+    Name name40;                                             /* +0x40 */
 };
 
 /* derived names: a buffer the simulation holds (0x160 to 0x1c0, five of
@@ -150,6 +152,20 @@ bool FUN_00b21c00(Object01392d50 **simulation, Object016b54b8 *modifier,
 class Object016b54b8 : public Object016b8d40 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00b20380 (0xb2048d to 0xb2058e): the base's constructor
+     * a call, then the fields in their order, the record at +0xc0 and the simulation
+     * pointer cleared */
+    Object016b54b8(const Name &name)
+        : Object016b8d40(name), unknown54(0), unknown58(0), unknown5c(0),
+          tessellation{64.0f, 64.0f}, gridSpace(1.0f), speed(1.0f), viscosity(0.0f),
+          viscosity74(-1.0f), dampingRate(0.001f), inWallDampingRate(0.05f),
+          reflectionWallBias(-0.5f), randomForce{0.0f, 0.0f}, randomNoiseStamp{0.0f, 0.0f},
+          randomForceFreq(0.0f), noiseSmoothness(10.0f), noiseAttenuation(0.5f), warmupFrames(0.0f),
+          boundaryFlag(0), widtha8(0.0f), heightac(0.0f), centreXb0(0.0f), centreZb4(0.0f),
+          columnb8(0), rowbc(0), simulation(0)
+    {
+    }
+
     virtual ~Object016b54b8();
 
     /* slot 9, FUN_00b206d0 (leaf_00b206d0.cpp): 1 while active, else slot

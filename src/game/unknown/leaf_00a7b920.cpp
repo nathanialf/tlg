@@ -5,7 +5,8 @@
  * calls on its 0x220 bytes: the base's constructor with the name, the
  * members' (the three arrays, the Object0134a810 at +0xf0 and its sibling at
  * +0x180 in line), then the body: 10 and 4 at +0x24, the two points, the
- * zero point at +0x50, the record emptied (`xor esi, esi; call 0x138c8d0`),
+ * zero point at +0x50, the record emptied (`xor esi, esi; call 0x138c8d0`:
+ * the shared array's clear, not the typed layer's),
  * then the fields from +0xa8 to +0xe8 zero (after the call) */
 Object016b2430::Object016b2430(const Name &name) : Object016b9108(name)
 {
@@ -14,7 +15,7 @@ Object016b2430::Object016b2430(const Name &name) : Object016b9108(name)
     unknown30.set(D_5828cc0.x, D_5828cc0.y, D_5828cc0.z, D_5828cc0.w);
     unknown40.set(D_5828cd0.x, D_5828cd0.y, D_5828cd0.z, D_5828cd0.w);
     unknown50.set(0, 0, 0, 0);
-    record60.clear(0);
+    record60.Object0134f620::clear(0);
     unknowna8 = 0;
     unknownb0 = 0;
     unknownb8 = 0;
@@ -36,5 +37,5 @@ Object016b2430::Object016b2430(const Name &name) : Object016b9108(name)
  * vtable. */
 Object016b2430::~Object016b2430()
 {
-    record60.clear(0);
+    record60.Object0134f620::clear(0);
 }

@@ -15,6 +15,7 @@
 class Object016c1ac8 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c1ac8(const Name &name); /* FUN_011ce120, not written */
     virtual ~Object016c1ac8();
 
   private:
@@ -22,6 +23,7 @@ class Object016c1ac8 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
+    u8 unknown1c0[0x28d0]; /* to the registered 0x2a90 bytes ("condorA_tailControl_Instance") */
 };
 
 #endif

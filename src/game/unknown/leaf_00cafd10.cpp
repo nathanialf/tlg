@@ -46,7 +46,6 @@ class Object016b8f60 : public Object016cc398 /* derived name */
     virtual ~Object016b8f60();
 
   private:
-    u8 unknown58[0x20];
     Ref00503fb0<Object016b9108> held78; /* +0x78 */
     Ref00503fb0<Object016b9108> held80; /* +0x80 */
     Ref00503fb0<Object016b9108> held88; /* +0x88 */

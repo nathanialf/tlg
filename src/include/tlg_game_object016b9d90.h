@@ -22,6 +22,10 @@ int scePthreadAttrSetguardsize(pthread_attr_t *attr, unsigned long guardSize);
 class Object016b9d90 : public Object016c8208 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00cffd90 (PS4TaskManager, 0x1c0 bytes): the base's
+     * constructor out of line (0xd69070), then the vptr (0xcffeaa) */
+    Object016b9d90() {}
+
     /* slot 8 (0xd6b0a0, leaf_00d6b0a0.cpp): the threads made are waited
      * for and let go, then the queues, the entries and the values emptied
      * and the pointer at 0x5989c08 cleared */

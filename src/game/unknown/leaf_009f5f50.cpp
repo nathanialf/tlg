@@ -55,9 +55,6 @@ inline Object016c72e0 &conditionNames05823978() /* derived name */
  * its fields, each set on one record and appended to a locked local array under the array's lock:
  * "mode" at +0x34 (kind 0x0, on the table modeNames); "condition" at +0x38 (kind 0x0, on the table
  * conditionNames); then the registry's entry (0x9f67df) */
-// NONMATCHING: module only: 544/553 in the wide mini with leaf_00d0c810.cpp, leaf_0134b170.cpp
-// and leaf_0134a310.cpp, 2610 bytes as the base: the family's post-RA residual (the record's
-// names zero store after `mov r13d, 1`)
 void FUN_009f5f50(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

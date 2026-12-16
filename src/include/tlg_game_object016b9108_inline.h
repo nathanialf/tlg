@@ -640,12 +640,42 @@ class Object016d2418 : public Object016b9108 /* derived name */
     Float4 SphereOccluderTranslation; /* +0x40: registered */
 };
 
+/* derived name: the registered fields of "SwingParam" (regs FUN_00d7a090
+ * 0xd7b66b, named as registered): a base with no virtual function and two
+ * aligned vectors, so it lies at +0x30 of the class below; its constructor
+ * runs before the class's vptr store (0xd7a04b, 0xd7a053 before 0xd7a05b)
+ * and sets only the colour and the float after it */
+struct Params016d26d8 /* derived name */
+{
+    Params016d26d8() : debugColor(0xffffffff), unknown34(1.0f) {}
+
+    u32 debugColor;             /* +0x30 (kind 9) */
+    float unknown34;            /* +0x34: 1 from the constructor; not traced */
+    float hardnessRoot;         /* +0x38 */
+    float hardnessTip;          /* +0x3c */
+    float hardnessTwist;        /* +0x40 */
+    float friction;             /* +0x44 */
+    float gravityInfluence;     /* +0x48 */
+    u8 unknown4c[0x4];          /* +0x4c */
+    Float4A angleLimitMin;      /* +0x50 (kind 7) */
+    Float4A angleLimitMax;      /* +0x60 (kind 7) */
+    float angleLimitBounciness; /* +0x70 */
+    float thresholdMin;         /* +0x74 */
+    float thresholdMax;         /* +0x78 */
+    float threshold;            /* +0x7c */
+    float interpolationTime;    /* +0x80 */
+};
+
 /* derived names: the class whose vtable is at 0x16d26d8
  * (config/vtables.derived.base.txt, stored by FUN_00d79f30): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
-class Object016d26d8 : public Object016b9108 /* derived name */
+ * 4 are the base's. "SwingParam" (0x90 bytes, parent 0x5949950, the root):
+ * the root's constructor a call, then the second base's two fields, then
+ * the vptr. */
+class Object016d26d8 : public Object016b9108, public Params016d26d8 /* derived name */
 {
   public:
+    Object016d26d8(const Name &name) : Object016b9108(name) {}
+
     virtual ~Object016d26d8() {}
 };
 

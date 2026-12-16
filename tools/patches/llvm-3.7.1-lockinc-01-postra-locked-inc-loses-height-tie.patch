@@ -1,0 +1,55 @@
+llvm-3.7.1 local rule: at equal height the post-RA list scheduler
+takes a locked increment after every other available node
+(no upstream state)
+
+This patch CHANGES THE POST-RA LIST SCHEDULER'S PRIORITY ONLY: LatencyPriorityQueue.cpp's latency_sort,
+after the height comparison and before the nodes-solely-blocked and NodeNum keys. A node whose instruction
+is an x86 LOCK_INC (8 to 64 bits) sorts below a node that is not, when their heights are equal. A higher node
+still goes first whatever it is, and a lower one after. Unchanged: the DAG, every latency and edge, the region
+cuts, lockdec-02's rule for LOCK_DEC (ahead of the height, as it was), every other locked instruction.
+
+Question (round 1868X, tree x; scratch x1868/measure.md section 3): the base takes the free `lea rax, [rip]`
+and `mov edx, -1` before `lock inc dword [rip]` where 3.7.1 takes the inc first. Sites: the registration at
+0x9f4e05..0x9f4e11 and the script bindings 0xe79352..0xe7935e and 0xe77884..0xe77890.
+
+Mechanism (traced with a dump of pr6's post-RA DAG, x1868/log/dump_e7.txt, FUN_00e79280 BB#2):
+- The inc's edge to the following `lock xadd` is a Barrier edge of latency 1. ScheduleDAGInstrs.cpp:921-922
+  adds it at 0; the alias-chain step at :933-938 adds TrueMemOrderLatency 1 (the xadd may load); addPred
+  merges the two and keeps the larger.
+- The inc's height is therefore 5, the same as the lea, the mov edx, -1 and the shl.
+- The EFLAGS output edge to the cmp gives the inc a successor, so it has no live-out edge.
+- latency_sort falls through to NodeNum, and the input order has the inc first.
+
+Evidence: see the round's measure.md (module rows, census, base census).
+
+--- a/lib/CodeGen/LatencyPriorityQueue.cpp	2026-12-13 12:33:30.604640608 +0000
++++ b/lib/CodeGen/LatencyPriorityQueue.cpp	2026-12-13 12:33:30.607423419 +0000
+@@ -32,6 +32,15 @@
+   return StringRef(TII->getName(MI->getOpcode())).startswith("LOCK_DEC");
+ }
+ 
++// An x86 LOCK_INC (8 to 64 bits): a locked increment whose value is unused.
++static bool isLockedInc(const SUnit *SU) {
++  if (!SU->isInstr())
++    return false;
++  const MachineInstr *MI = SU->getInstr();
++  const TargetInstrInfo *TII = MI->getParent()->getParent()->getSubtarget().getInstrInfo();
++  return StringRef(TII->getName(MI->getOpcode())).startswith("LOCK_INC");
++}
++
+ bool latency_sort::operator()(const SUnit *LHS, const SUnit *RHS) const {
+   // The isScheduleHigh flag allows nodes with wraparound dependencies that
+   // cannot easily be modeled as edges with latencies to be scheduled as
+@@ -57,6 +66,12 @@
+ 
+   // After that, if two nodes have identical latencies, look to see if one will
+   // unblock more other nodes than the other.
++  // A locked increment at equal height is taken after every other available
++  // node.
++  bool LHSInc = isLockedInc(LHS), RHSInc = isLockedInc(RHS);
++  if (LHSInc != RHSInc)
++    return LHSInc;
++
+   unsigned LHSBlocked = PQ->getNumSolelyBlockNodes(LHSNum);
+   unsigned RHSBlocked = PQ->getNumSolelyBlockNodes(RHSNum);
+   if (LHSBlocked < RHSBlocked) return true;

@@ -1,4 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_jsdesc.h"
 #include "tlg_game_array.h"
 #include "tlg_game_element013742e0.h"
@@ -20,7 +23,10 @@ extern Object05835fb0 *D_5835fb0;
  * (the first's address taken before the second's destructor is called:
  * `lea r14, [rbx+0xa0]` at 0x9015ac) */
 struct List00901550 : public Array05943280<Element013742e0> { /* derived name */
-    int unknown14;                                            /* +0x14 */
+
+    List00901550() : unknown14(0) {}
+
+    int unknown14; /* +0x14 */
 };
 
 void FUN_00900dc0(List00901550 *list); /* derived name: not traced */
@@ -33,6 +39,14 @@ void FUN_00900dc0(List00901550 *list); /* derived name: not traced */
 class Object016b0a98 : public Object016cc398 /* derived name */
 {
   public:
+    /* inlined in the creator (0x9011e8 to 0x901295): the base's constructor out of line
+     * (0xca3bd0), the vptr, the 16 bytes at +0x80 and the buffer cleared, the two lists, then
+     * the current list's index */
+    Object016b0a98(const Name &name) : Object016cc398(name), unknown80(0), unknown88(0)
+    {
+        current78 = 0;
+    }
+
     virtual ~Object016b0a98();
     /* slots 5, 6 and 11 (Object016cc398's); 7 to 10 are its empty bodies */
     virtual bool slot5();  /* FUN_009016e0 */
@@ -40,7 +54,6 @@ class Object016b0a98 : public Object016cc398 /* derived name */
     virtual void slot11(); /* FUN_00903790 */
 
   private:
-    u8 unknown58[0x20];
     /* +0x78: which list of the two is current, flipped by slot 11 by
      * compare-and-swap; volatile: other threads read it while it is
      * flipped (the base reads it again for the exchange after reading it
@@ -97,4 +110,26 @@ void Object016b0a98::slot11()
     do
         old = current78;
     while (compareAndSwap(const_cast<int *>(&current78), old, next) != old);
+}
+
+/* derived name: the type of Object016b0a98 (WetModifierGroup) */
+extern Type00503fb0 *D_581fc58;
+
+/* derived name: the creator of Object016b0a98, whose type registers as "WetModifierGroup"
+ * (FUN_008f61f0 at 0x8fe525: 0xd0 bytes, parent ModifierGroup), of FUN_002188b0's signature (the
+ * first argument is not used): the object's 0xd0 bytes are allocated, the creation lock taken,
+ * the type left for Object016b9108's constructor (`mov [0x59458a8], rax` at 0x9011e1) and the
+ * object constructed in place */
+// NONMATCHING: 70/108 in a mini with leaf_0139e0d0.cpp (round 1896S, 2 compiles): the lists'
+// stores: the base keeps each list's data, count and capacity as one 16-byte store (+0xa0,
+// +0xb8), the int at +0x14 apart, and reads the thread's heap again for the second list
+// (0x901257); here the int at +0xb4 joins the second list's first 12 bytes and the second read
+// is merged with the first. Lead: the list's constructor out of line (inlined only at the link,
+// as currentHeapIndex is): Object016cc398's +0x50 is the same kind of list (0xca3c15 to 0xca3c3e)
+Object016b9108 *FUN_009010e0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016b0a98));
+    D_59458a4.lock();
+    D_59458a8 = D_581fc58;
+    return new (memory) Object016b0a98(name);
 }

@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ba190.h"
@@ -433,6 +434,17 @@ class Object016b0fb0 : public Object016c7b78 /* derived name */
 class Object016b13b8 : public Class137ba70 /* derived name */
 {
   public:
+    /* "TricoParticleParameterSet" (regs FUN_0092ddb0 0x934fb3: 0x70 bytes,
+     * parent TricoParticleInstanceFactory; fields "Version" +0x40,
+     * "TricoParticleParameterTable" +0x48 (kind 12, an array), "Tag" +0x60,
+     * "InitialUpdate" +0x64, "cull" +0x68); inlined in the creator
+     * FUN_00961a00 (0x961b0d to 0x961b8e): the version 80000, the array
+     * with its lock word at +0x5c cleared, the cull flag 1 */
+    Object016b13b8(const Name &name)
+        : Class137ba70(name), Version(80000), Tag(0), InitialUpdate(0), cull(1)
+    {
+    }
+
     virtual ~Object016b13b8();
     void FUN_0137ba50(); /* FUN_009666d0 */
     /* Slots 9 to 11: FUN_00967110, FUN_009667d0, FUN_009668e0. */
@@ -441,25 +453,77 @@ class Object016b13b8 : public Class137ba70 /* derived name */
     virtual void slot11(); /* derived name; not traced */
 
   private:
-    u8 unknown40[8];
-    Object0134f620 unknown48; /* +0x48 */
+    int Version; /* +0x40 */
+    /* +0x48: the tables (kind 12 of "TricoParticleParameterTable") */
+    Array01343a80<Ref00503fb0<Object016b9108>> TricoParticleParameterTable;
+    int Tag;           /* +0x60 */
+    int InitialUpdate; /* +0x64 */
+    int cull;          /* +0x68 */
+};
+
+class Object016cd098;
+
+/* derived names: "TricoTextureObjectFactory" (regs FUN_0092ddb0 0x9321a5: 0x40 bytes, parent
+ * ParticleObject, Class137ba70): nothing of its own but slot 9, which the class below fills */
+class Factory058219f8 : public Class137ba70 /* derived name */
+{
+  public:
+    Factory058219f8(const Name &name) : Class137ba70(name) {}
+
+    virtual Object016cd098 *slot9() = 0; /* derived name */
+};
+
+/* derived name: what ParticleTextureInformation adds to TricoTextureObjectFactory, its registered
+ * fields named as registered (regs FUN_0092ddb0 0x93b201): a base with no virtual function,
+ * constructed before the class's vptr stores, so the creator clears it with the reference at
+ * +0x38 in one run (0x969c66, 0x969c6c: +0x38 to +0x53) and stores the vptrs after */
+struct Params016ccff8 /* derived name */
+{
+    Params016ccff8() : unknown40(0), unknown44(0), rotationType(0), alphaSync(0), blendOffset(0) {}
+
+    int unknown40;     /* +0x40 */
+    int unknown44;     /* +0x44 */
+    int rotationType;  /* +0x48 */
+    int alphaSync;     /* +0x4c */
+    float blendOffset; /* +0x50 */
+};
+
+/* derived names: the class whose vtable is at 0x16ccff8
+ * (config/vtables.derived.base.txt, stored by FUN_00969b40): "ParticleTextureInformation"
+ * (regs FUN_0092ddb0 0x93b201: 0x58 bytes, parent TricoTextureObjectFactory). Slots 0 and 1
+ * are the destructors folded with Class16b10c8's (0x1397860, 0x1397980: its destructor is
+ * implicit, in line in the derived classes' (FUN_0137faa0)); slots 5 to 8
+ * Class137ba70's; slot 9 the library's `return 0` (FUN_000042d0). */
+class Object016ccff8 : public Factory058219f8, public Params016ccff8 /* derived name */
+{
+  public:
+    Object016ccff8(const Name &name) : Factory058219f8(name) {}
+
+    virtual Object016cd098 *slot9();
 };
 
 class Object0096a0a0; /* tlg_game_object0096a0a0.h */
 
-class Object016b1468 : public Class137ba70 /* derived name */
+/* derived names: "TricoParticleTextureSetNormal" (regs FUN_0092ddb0 0x945515: 0x70 bytes,
+ * parent ParticleTextureInformation; its "TricoParticleTextureSet" array of kind 12 at +0x58) */
+class Object016b1468 : public Object016ccff8 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00969cd0 (0x969ddd to 0x969e4a): the second base and the
+     * reference at +0x38 cleared in one run, the vptrs, then the array with its lock word
+     * at +0x6c */
+    Object016b1468(const Name &name) : Object016ccff8(name) {}
+
     virtual ~Object016b1468();
     void FUN_0137ba50();              /* FUN_0096a290 */
     int FUN_00004340(int mask) const; /* FUN_0096a170 */
     void FUN_0137ba70(int bits);      /* FUN_0096a390 */
     /* Slot 9: FUN_0096a0a0, a new object over this one (leaf_0096a170.cpp) */
-    virtual Object0096a0a0 *slot9(); /* derived name */
+    virtual Object016cd098 *slot9(); /* derived name */
 
   private:
-    u8 unknown40[0x18];
-    Object0134f620 unknown58; /* +0x58 */
+    /* +0x58: the texture sets (kind 12 of "TricoParticleTextureSet") */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
 };
 
 class Object016b59a0 : public Class137ba70 /* derived name */

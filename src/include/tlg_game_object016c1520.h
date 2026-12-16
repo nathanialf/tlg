@@ -432,6 +432,7 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     Track016d5a70 track5ca0;       /* +0x5ca0: destroyed by FUN_0140dc00 */
     Track016d5ac0 track5dd0;       /* +0x5dd0: destroyed by FUN_0140d9d0 */
     Track016d5ac0 track5f00;       /* +0x5f00: destroyed by FUN_0140d9d0 */
+    u8 unknown6030[0x10]; /* to the registered 0x6040 bytes ("condorA_avoidWall_Instance") */
 };
 
 /* derived name: the pair of tables of Object016c1520 (the first, the type its

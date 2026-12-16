@@ -15,6 +15,7 @@
 class Object016c02b0 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c02b0(const Name &name); /* FUN_00fdb6d0, not written */
     virtual ~Object016c02b0();
 
   private:
@@ -22,6 +23,7 @@ class Object016c02b0 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
+    u8 unknown1c0[0x760]; /* to the registered 0x920 bytes ("boyA_jointMiddle_Instance") */
 };
 
 #endif

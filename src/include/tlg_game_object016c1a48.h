@@ -227,6 +227,7 @@ class Object016c1a48 : public Object00c1b7f0, public Object013cd320 /* derived n
     Track016d6668 trackac0;                 /* +0xac0: destroyed by FUN_01467f40 */
     Member016d65a8 tracksc40[2];            /* +0xc40 */
     Array01343a80<u8> arrays1060[4];        /* +0x1060: the elements not traced */
+    u8 unknown10b0[0x10]; /* to the registered 0x10c0 bytes ("condorA_revisePose_Instance") */
 };
 
 #endif

@@ -22,7 +22,7 @@ Object016b2468::~Object016b2468()
     blockb0 = 0;
     references78.clear();
     references90.clear();
-    references138.clear(0);
+    references138.Object0134f620::clear(0);
 }
 
 /* derived names: the four objects of the array at +0x78 set up again: the
@@ -40,22 +40,22 @@ Object016b2468::~Object016b2468()
 // float at +0x34 in r8d and 4 in r9d where the base has eax and r8d.
 void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int reset)
 {
-    unknown17c = 0;
+    restartRequest = 0;
     unknown3a4 = 0;
     unknownd0 = 0;
     references108.removeAll();
     unknown28 = 1;
-    unknown30 = std::max(unknown2c * 4, 4);
+    divide = std::max(divideLevel * 4, 4);
     unknown50 = point;
     unknown60 = holder->unknown50;
-    unknown38 = unknown50.y;
-    unknown3c = unknown50.y;
-    references78.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references78.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references78.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    references78.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    heightUnder = unknown50.y;
+    heightUpper = unknown50.y;
+    references78.at(0)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(1)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(2)->setup(range, divide, D_5828cc0, D_5828cd0, holder->unknown50);
+    references78.at(3)->setup(range, divide, D_5828cc0, D_5828cc0, unknown50);
     if (reset) {
-        unknown150 = 0;
+        canUseInfosSortedByAngle = 0;
         unknown160.set(0, 0, 0, 0);
     }
 }
@@ -75,17 +75,17 @@ void Object016b2468::FUN_00a82c70(Holder00a82c70 *holder, Float4A point, int res
 void Object016b2468::FUN_00a82880(Holder00a82c70 *holder)
 {
     unknown28 = 0;
-    unknown30 = std::max(unknown2c * 4, 4);
+    divide = std::max(divideLevel * 4, 4);
     unknown50.set(0, 0, 0, 0);
     unknown60 = holder->unknown50;
-    unknown38 = unknown50.y;
-    unknown3c = unknown50.y;
-    references78.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references78.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references78.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    references78.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
-    references90.at(0)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references90.at(1)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, unknown50);
-    references90.at(2)->setup(unknown34, unknown30, D_5828cc0, D_5828cd0, holder->unknown50);
-    references90.at(3)->setup(unknown34, unknown30, D_5828cc0, D_5828cc0, unknown50);
+    heightUnder = unknown50.y;
+    heightUpper = unknown50.y;
+    references78.at(0)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(1)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references78.at(2)->setup(range, divide, D_5828cc0, D_5828cd0, holder->unknown50);
+    references78.at(3)->setup(range, divide, D_5828cc0, D_5828cc0, unknown50);
+    references90.at(0)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references90.at(1)->setup(range, divide, D_5828cc0, D_5828cd0, unknown50);
+    references90.at(2)->setup(range, divide, D_5828cc0, D_5828cd0, holder->unknown50);
+    references90.at(3)->setup(range, divide, D_5828cc0, D_5828cc0, unknown50);
 }

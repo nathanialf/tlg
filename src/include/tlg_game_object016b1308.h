@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016B1308_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_multibase.h"
 
 /* derived name: what the array at +0x60 of the class below holds: a counted
@@ -22,6 +23,13 @@ class Element016b1308;
 class Object016b1308 : public Class137ba70 /* derived name */
 {
   public:
+    /* "TricoParticleParameterTable" (regs FUN_0092ddb0 0x9340b5: 0xb0 bytes,
+     * parent TricoParticleInstanceFactory; the factories' references at +0x40
+     * and +0x78 to +0xa0, kind 12; the arrays at +0x48 and +0x60); inlined in
+     * the creator FUN_00961800 (0x96190d to 0x9619c6): each array with its
+     * lock word (+0x5c, +0x74) cleared, the references and +0xa8 cleared */
+    Object016b1308(const Name &name) : Class137ba70(name), unknowna8(0) {}
+
     virtual ~Object016b1308();
     void FUN_0137ba50();
     virtual void slot9();        /* derived name; FUN_00964aa0, not traced */
@@ -30,14 +38,15 @@ class Object016b1308 : public Class137ba70 /* derived name */
 
   private:
     Ref00503fb0<Class137ba70> child40;                     /* +0x40 */
-    Array05943280<Ref00503fb0<Class137ba70>> children48;   /* +0x48 */
-    Array05943280<Ref00503fb0<Element016b1308>> unknown60; /* +0x60 */
+    Array01343a80<Ref00503fb0<Class137ba70>> children48;   /* +0x48 */
+    Array01343a80<Ref00503fb0<Element016b1308>> unknown60; /* +0x60 */
     Ref00503fb0<Class137ba70> child78;                     /* +0x78 */
     Ref00503fb0<Class137ba70> child80;                     /* +0x80 */
     Ref00503fb0<Class137ba70> child88;                     /* +0x88 */
     Ref00503fb0<Class137ba70> child90;                     /* +0x90 */
     Ref00503fb0<Class137ba70> child98;                     /* +0x98 */
     Ref00503fb0<Class137ba70> childa0;                     /* +0xa0 */
+    int unknowna8;                                         /* +0xa8 */
 };
 
 #endif

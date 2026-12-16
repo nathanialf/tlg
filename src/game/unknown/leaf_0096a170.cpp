@@ -37,7 +37,7 @@ void Object016b1468::FUN_0137ba50()
 /* derived name: slot 9 of the vtable at 0x16b1468 (FUN_0096a0a0): a new
  * object over this one, holding a reference to it and a copy of its
  * references */
-Object0096a0a0 *Object016b1468::slot9()
+Object016cd098 *Object016b1468::slot9()
 {
     return new Object0096a0a0(this);
 }

@@ -98,6 +98,7 @@ struct Target016c1380 { /* derived name */
 class Object016c1380 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c1380(const Name &name); /* FUN_010a0940, not written */
     virtual ~Object016c1380();
 
   private:
@@ -135,6 +136,8 @@ class Object016c1380 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> ref2d18; /* +0x2d18 */
     u8 unknown2d20[0x10];
     Member013455b0 members2d30[8]; /* +0x2d30: each built by FUN_013455b0 */
+    u8 unknown32b0
+        [0x2e0]; /* to the registered 0x3590 bytes ("condorA_ai_before_postureControl_Instance") */
 };
 
 #endif

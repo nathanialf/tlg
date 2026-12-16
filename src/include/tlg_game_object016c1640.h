@@ -504,6 +504,7 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Rig0113d440 rig1a00;          /* +0x1a00 */
     Rig0113d440 rig1a60;          /* +0x1a60 */
     Command016c1640 command1ac0;  /* +0x1ac0: destroyed by FUN_0112a9b0 */
+    u8 unknown33e0[0x2c0];        /* to the registered 0x36a0 bytes ("condorA_gaze_Instance") */
 };
 
 #endif

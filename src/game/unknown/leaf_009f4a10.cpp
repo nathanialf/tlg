@@ -56,8 +56,6 @@ inline Object016c7020 &flagsNames058237f8() /* derived name */
  * the array's lock: "flag" at +0x34 (kind 1, the table, filled first when it is empty: 0x9f4c6a,
  * "Disable" bit 0 and "DelayAnimPostPhysicsPush" bit 1); "attachTo" at +0x38 (kind 0xc, flags 4,
  * of "RigidBodyExt"); then the registry's entry (0x9f5147) */
-// NONMATCHING: module only: 472/486 in the wide mini with leaf_00d0c810.cpp, 2258 bytes as the
-// base: the family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_009f4a10(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

@@ -35,17 +35,26 @@ struct Records016b08a8 /* derived name */
 class Object016b08a8 : public Object016b8d40 /* derived name */
 {
   public:
+    /* "DarkDome" (regs FUN_008f61f0 0x9001ad: 0x150 bytes, parent Modifier; "flags" of
+     * kind 1 at +0x54, "StreamBuffer" at +0x60 and +0x68); inlined in the creator
+     * (0x8f3c6d to 0x8f3cf1): the base's constructor a call, the members cleared up to
+     * the array's heap index (+0x54 to +0x80), then its lock word, and +0x90 to +0x148
+     * in one run */
+    Object016b08a8(const Name &name) : Object016b8d40(name), flags(0), unknown90(), records140(0) {}
+
     virtual ~Object016b08a8();
 
   private:
+    u32 flags;                          /* +0x54 */
     Ref00503fb0<Object016b9108> held58; /* +0x58 */
     Ref00503fb0<Object016b9108> held60; /* +0x60 */
     Ref00503fb0<Object016b9108> held68; /* +0x68 */
     /* +0x70: its elements have no destructor; their type is not traced */
     Array01343a80<u32> values70;
-    u8 unknown88[0xb8];
+    u8 unknown88[0x8];           /* +0x88: not stored by the creator */
+    u8 unknown90[0xb0];          /* +0x90: zero from the creator; not traced */
     Records016b08a8 *records140; /* +0x140: deleted by the destructor */
-    u64 unknown148;              /* +0x148: zero from the creator; not traced */
+    u64 unknown148;              /* +0x148: not stored by the creator; not traced */
 };
 
 #endif

@@ -15,6 +15,7 @@
 class Object016c3600 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c3600(const Name &name); /* FUN_012ec160, not written */
     virtual ~Object016c3600();
 
   private:
@@ -22,6 +23,7 @@ class Object016c3600 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
+    u8 unknown1c0[0x1230]; /* to the registered 0x13f0 bytes ("condor_lw_A_whiteBoard_Instance") */
 };
 
 #endif

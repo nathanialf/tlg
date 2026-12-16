@@ -46,6 +46,7 @@ struct Table016b1e98 /* derived name */
 class Object016b1e98 : public Object016c81c0 /* derived name */
 {
   public:
+    Object016b1e98(const Name &name); /* FUN_00a43660, not written */
     virtual ~Object016b1e98();
     /* its fourteen script functions registered, then its links made
      * (FUN_00a44ab0, leaf_00a44ab0.cpp; called by FUN_001db8b0) */

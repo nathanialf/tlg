@@ -7,12 +7,6 @@
  * object's type has the property (FUN_00cb7e20), the third is stored in
  * the element the second counts from 1 (FUN_013ca090, mode 1). Returns 0
  * (no results). */
-// NONMATCHING: 131/137, 577 bytes as the base; one difference, at both copies of the handle's end: the schedulers'
-// order at the empty name's raise: the build takes the `lock inc` before the `lea` of the table and the `mov edx,
-// -1` that the base places above it; decided after the IR (with -post-RA-scheduler=false the pre-RA order is `lock
-// inc; lea; mov rcx`, and the post-RA pass lifts only the `mov rcx`): D97's two rules for `lock dec`, not `lock inc`
-// (round 600D, scratch d600/lockinc_drafts.txt) (the early return for no object, the type's test inside the scope:
-// round 600D)
 int FUN_00e678b0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) >= 3) {

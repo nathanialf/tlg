@@ -69,6 +69,7 @@ struct Record016b2d80 { /* derived name */
 class Object016b2d80 : public Object016b9108 /* derived name */
 {
   public:
+    Object016b2d80(const Name &name); /* FUN_00aa3600, not written */
     virtual ~Object016b2d80();
 
   private:

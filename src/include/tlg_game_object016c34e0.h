@@ -18,6 +18,7 @@ struct Context016b4560; /* tlg_game_base016b4560.h */
 class Object016c34e0 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c34e0(const Name &name); /* FUN_012d2630, not written */
     virtual ~Object016c34e0();
 
   private:
@@ -34,6 +35,7 @@ class Object016c34e0 : public Object00c1b7f0, public Object013cd320 /* derived n
     Base016b4560 *maker;        /* +0x200: the object whose slot 5 made it (FUN_012da0c0) */
     /* +0x208: a counted reference, the group of the context it was made in */
     AtomicRef0045c470<Object016b9108> held;
+    u8 unknown210[0x3aa0]; /* to the registered 0x3cb0 bytes ("condor_lw_A_animFing_Instance") */
 
     /* called by its maker's slot 5 with the context (FUN_012da0c0); not traced */
     void FUN_012d3850(Context016b4560 *context); /* derived name */

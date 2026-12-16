@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016b2298.h"
 #include "tlg_game_object016b6b30.h"
 #include "tlg_game_object016c81c0.h"
 
@@ -28,15 +29,6 @@ void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* deriv
 
 extern Object016b6b30 *D_5827ee0;                   /* derived name */
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name */
-
-class Object016b2298 : public Object016c81c0 /* derived name */
-{
-  public:
-    virtual ~Object016b2298();
-
-  private:
-    Object016b6b30 spells; /* +0x98 */
-};
 
 Object016b2298::~Object016b2298()
 {

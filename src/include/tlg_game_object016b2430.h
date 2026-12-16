@@ -10,6 +10,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_object016b23f8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part0134af20.h"
 
@@ -41,6 +42,10 @@ class Object016b2430 : public Object016b9108 /* derived name */
         unknown50 = third;
     }
 
+    /* derived name: a new one under the empty name (below the class, as
+     * Object016b23f8::make()) */
+    static Object016b2430 *make();
+
     /* the rays set into the members (FUN_00a7bc00) */
     void setRays(Member013455b0 *members); /* derived name */
 
@@ -49,7 +54,7 @@ class Object016b2430 : public Object016b9108 /* derived name */
     int FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
                      Array01343a80<float> *left); /* derived names: the arguments */
 
-    /* `target` made a copy of this (FUN_00a82fc0, leaf_00a82fc0.cpp; this
+    /* `target` made a copy of this (FUN_00a82fc0, leaf_00a7d7e0.cpp; this
      * in rdi, the target in rsi): FUN_00a7eaa0 hands it the ones of
      * Object016b2468's references78 and references90 at the same index */
     void FUN_00a82fc0(Object016b2430 *target) const; /* derived name: the argument */
@@ -61,8 +66,11 @@ class Object016b2430 : public Object016b9108 /* derived name */
     Float4A unknown30;  /* +0x30: D_5828cc0's four lanes */
     Float4A unknown40;  /* +0x40: D_5828cd0's four lanes */
     Float4A unknown50;  /* +0x50: zero (`vmovaps [rbx+0x50]`) */
-    /* +0x60: emptied by the destructor's body (`lea r14, [rbx+0x60]; xor esi, esi; call 0x138c8d0`), torn down last (`mov rdi, r14; call 0x134f620`) */
-    Array01343a80<Ref00503fb0<Object016b9108>> record60;
+  public:
+    /* +0x60: the distance records (Ai2DistanceInformation, one per ray; FUN_00a7cc90), emptied by the destructor's body (`lea r14, [rbx+0x60]; xor esi, esi; call 0x138c8d0`), torn down last (`mov rdi, r14; call 0x134f620`); filled by the owner's constructor (FUN_00a7d7e0: `add rbx, 0x60` before each append) */
+    RefArray0134f620<Object016b23f8> record60;
+
+  private:
     /* +0x78: an array of plain values (the constructor's `mov dword [rbx+0x8c], 0` is its lock), its block released by the destructor (`mov rax, [rbx+0x78]; ... cmp ecx, 0xa`) */
     Array01343a80<u32> values78;
     /* +0x90: the same (`mov rax, [rbx+0x90]; ... cmp ecx, 0xa`) */
@@ -91,5 +99,21 @@ class Object016b2430 : public Object016b9108 /* derived name */
  * the 16-byte alignment of the point) */
 extern Float4A D_5828cc0;
 extern Float4A D_5828cd0;
+
+/* derived name: the record of the class's type (`mov rax, [0x5828c80]` before
+ * the constructor's call in its creator FUN_00a7b510; `mov rsi, [0x5828c80]`
+ * before each FUN_00cbc5a0 in FUN_00a7d7e0) */
+extern Type00503fb0 *D_5828c80;
+
+inline Object016b2430 *Object016b2430::make()
+{
+    return static_cast<Object016b2430 *>(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0));
+}
+
+/* the typed layer's append over these objects (tlg_game_array01343a80.h),
+ * compiled once, in the constructor's unit (FUN_00a836f0, leaf_00a7d7e0.cpp:
+ * the body is FUN_00a83630's byte for byte), and called from 2 sites in 1 function
+ * (FUN_00a7d7e0) */
+extern template void RefArray0134f620<Object016b2430>::push(const Ref00503fb0<Object016b2430> &);
 
 #endif

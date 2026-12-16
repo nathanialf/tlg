@@ -8,9 +8,9 @@
  * passed over */
 void Object016b13b8::FUN_0137ba50()
 {
-    const unsigned count = unknown48.size();
+    const unsigned count = TricoParticleParameterTable.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(unknown48.at(i));
+        Ref00503fb0<Object016b9108> child(TricoParticleParameterTable.at(i));
         if (child.get())
             static_cast<Class137ba70 *>(child.get())->FUN_0137ba50();
     }

@@ -22,6 +22,7 @@
 class Object016b1778 : public Object016c81c0 /* derived name */
 {
   public:
+    Object016b1778(const Name &name); /* FUN_009c3230, not written */
     virtual ~Object016b1778();
 
   private:

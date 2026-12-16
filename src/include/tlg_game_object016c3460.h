@@ -69,6 +69,7 @@ class Object016d7c00 : public Object016d7c80 /* derived name */
 class Object016c3460 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c3460(const Name &name); /* FUN_012bc3a0, not written */
     virtual ~Object016c3460();
 
   private:

@@ -5,8 +5,10 @@
 #ifndef TLG_GAME_OBJECT016B23F8_H
 #define TLG_GAME_OBJECT016B23F8_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_math.h"
 
 /* the zero vector of float4_points.cpp (derived name): the three points
@@ -36,6 +38,9 @@ class Object016b23f8 : public Object016b9108 /* derived name */
 
     /* leaf_00a7b410.cpp, the key function: that file emits the vtable */
     virtual ~Object016b23f8();
+
+    /* derived name: a new one under the empty name (below the class) */
+    static Object016b23f8 *make();
 
     /* every field cleared, the one at +0x94 to the largest float
      * (FUN_00a82fc0, before each copy), the ones from +0x80 in the order
@@ -94,5 +99,21 @@ class Object016b23f8 : public Object016b9108 /* derived name */
  * FUN_00a82fc0; left for the root's constructor by the creator
  * FUN_00a7b250) */
 extern Type00503fb0 *D_5828c78;
+
+/* FUN_00cbc5a0 of the class's type under the empty name: the name's
+ * temporary ends inside, so the link (the callee's name read only) folds its
+ * release even where an append follows the call before the end of the
+ * caller's statement (FUN_00a7d7e0: `mov dword [rbp-0x50], 0; lea rdx,
+ * [rbp-0x50]` and no release after the append at 0xa7e025; cookbook 4240) */
+inline Object016b23f8 *Object016b23f8::make()
+{
+    return static_cast<Object016b23f8 *>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0));
+}
+
+/* the typed layer's append over these objects (tlg_game_array01343a80.h),
+ * compiled once, in the constructor's unit (FUN_00a83630, leaf_00a7d7e0.cpp:
+ * the body is FUN_00a18d00's byte for byte), and called from 14 sites in 5 functions
+ * (FUN_00a7c0c0, FUN_00a7cc90, FUN_00a7d7e0, FUN_00a7eaa0, FUN_00a82fc0) */
+extern template void RefArray0134f620<Object016b23f8>::push(const Ref00503fb0<Object016b23f8> &);
 
 #endif

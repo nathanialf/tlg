@@ -40,6 +40,7 @@ class Object016c0280 /* derived name */
 class Object016c0200 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c0200(const Name &name); /* FUN_00fcc550, not written */
     virtual ~Object016c0200();
 
   private:
@@ -77,6 +78,7 @@ class Object016c0200 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016d4d28 trackcc0; /* +0xcc0 */
     u8 unknownd60[0xa0];
     Object016d4d28 tracke00; /* +0xe00 */
+    u8 unknownea0[0x10];     /* to the registered 0xeb0 bytes ("boyA_jiggle_Instance") */
 };
 
 #endif

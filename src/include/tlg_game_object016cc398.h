@@ -39,6 +39,7 @@ class Object016b8d40;
 class Object016cc398 : public Object016b9108 /* derived name */
 {
   public:
+    Object016cc398(const Name &name); /* FUN_00ca3bd0, not written */
     virtual ~Object016cc398();
     /* slots 5 to 11: 0x40b0 (true) and empty bodies (0x1af750) in this
      * class's vtable; the classes derived from it override some */
@@ -58,6 +59,10 @@ class Object016cc398 : public Object016b9108 /* derived name */
     u8 unknown24[0x14];
     Object013b2e90 unknown38; /* +0x38 */
     void *block50;            /* +0x50 */
+    /* +0x58 to +0x78, the type's registered size (ModifierGroup, 0x78 bytes, FUN_00ca4420 at
+     * 0xca517f; no field registered here): the constructor 0xca3bd0 clears a qword at +0x58,
+     * stores the heap index at +0x60 and clears the five ints from +0x64; not traced further */
+    u8 unknown58[0x20];
 };
 
 /* derived names: the complete destructor: FUN_013b2e90 on the record, the

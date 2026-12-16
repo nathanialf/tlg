@@ -5,8 +5,11 @@
 #define TLG_GAME_OBJECT016B78F0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_name.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9108kind.h"
 
 /* derived names: the elements of two of its arrays, four bytes with nothing
  * to release (`mov ecx, 4` to the block's reallocation); not traced */
@@ -23,20 +26,36 @@ struct Element016b78f0 {
  * class at 0x16b3e30 (leaf_00ae8570.cpp) derives from it. Its fields are
  * traced where the destructor tears them down: an array of counted
  * references at +0x28 and two of four-byte elements at +0x48 and +0x60,
- * each emptied to no capacity first. */
-class Object016b78f0 : public Object016b9108 /* derived name */
+ * each emptied to no capacity first. "AnimationBlend2N" (regs FUN_00bdd2f0
+ * 0xbde00c: 0x80 bytes, parent BhvNode; "BhvNode" array of kind 12 at +0x28,
+ * "min" +0x40, "max" +0x44, "startRanges" +0x48, "endRanges" +0x60,
+ * "motionOp" +0x78), over Object016b9108Kind (the kind cleared before the
+ * vptr, 0xbdd1e8). */
+class Object016b78f0 : public Object016b9108Kind /* derived name */
 {
   public:
+    /* inlined in the creators FUN_00bdd0d0 (0xbdd1dd to 0xbdd2ad) and
+     * FUN_00ae8350: each array with its lock word cleared after its heap
+     * index, then the kind and the defaults in the body */
+    Object016b78f0(const Name &name) : Object016b9108Kind(name)
+    {
+        kind = 0x27;
+        min = -1.0f;
+        max = -1.0f;
+        motionOp = 0;
+    }
+
     virtual ~Object016b78f0();
     virtual void slot5(); /* derived name; FUN_00c1b340, not traced */
     virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
 
   private:
-    u8 unknown24[0x4];
-    Object0134f620 array28; /* +0x28 */
-    u8 unknown40[0x8];
-    Array05943280<Element016b78f0> array48; /* +0x48 */
-    Array05943280<Element016b78f0> array60; /* +0x60 */
+    Array01343a80<Ref00503fb0<Object016b9108>> array28; /* +0x28 */
+    float min;                                          /* +0x40 */
+    float max;                                          /* +0x44 */
+    Array01343a80<Element016b78f0> array48;             /* +0x48: "startRanges" */
+    Array01343a80<Element016b78f0> array60;             /* +0x60: "endRanges" */
+    int motionOp;                                       /* +0x78 */
 };
 
 #endif

@@ -18,6 +18,7 @@ struct Context016b4560; /* tlg_game_base016b4560.h */
 class Object016c1948 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c1948(const Name &name); /* FUN_011965f0, not written */
     virtual ~Object016c1948();
 
   private:
@@ -34,6 +35,7 @@ class Object016c1948 : public Object00c1b7f0, public Object013cd320 /* derived n
     Base016b4560 *maker;        /* +0x2e0: the object whose slot 5 made it (FUN_011a7650) */
     /* +0x2e8: a counted reference, the group of the context it was made in */
     AtomicRef0045c470<Object016b9108> held;
+    u8 unknown2f0[0x1a40]; /* to the registered 0x1d30 bytes ("condorA_postureControl_Instance") */
 
     /* called by its maker's slot 5 with the context (FUN_011a7650); not traced */
     void FUN_01198010(Context016b4560 *context); /* derived name */

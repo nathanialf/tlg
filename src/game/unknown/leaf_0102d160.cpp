@@ -1,0 +1,179 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016c7020.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_record002033c0.h"
+
+/* derived names: the creators and the deleters the registrations hand the registry
+ * (leaf_0102bae0.cpp, leaf_0102bc30.cpp, leaf_01026650.cpp, leaf_010267a0.cpp),
+ * and the registry's entry of a new type (func_00a06650.cpp) */
+class Object00cb65f0;
+Object016b9108 *FUN_0102bae0(void *, const Name &name);
+void FUN_0102bc30(Object00cb65f0 *object);
+Object016b9108 *FUN_01026650(void *, const Name &name);
+void FUN_010267a0(Object00cb65f0 *object);
+Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
+                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           Object016b9108 *(*create)(void *, const Name &),
+                           void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
+
+/* the registered types of boyA_runBank, boyA_runBank_Instance */
+extern Type00503fb0 *D_5acff30; /* derived name */
+extern Type00503fb0 *D_5acff28; /* derived name */
+
+/* derived names: guarded name statics (0x5ad0098 (guard 0x5ad0090), 0x57fbff0 (guard 0x57fbfe8),
+ * 0x57c9dc8 (guard 0x57c9dc0), 0x57dbf38 (guard 0x57dbf30), 0x5ad0068 (guard 0x5ad0060), 0x57fd350
+ * (guard 0x57fd348)), each registered with Name's destructor 0x1331800 */
+inline const Name &boyArunBankName() /* derived name */
+{
+    static Name D_5ad0098("boyA_runBank", false);
+    return D_5ad0098;
+}
+
+inline const Name &bhvNodeName() /* derived name */
+{
+    static Name D_57fbff0("BhvNode", false);
+    return D_57fbff0;
+}
+
+inline const Name &noTypeName() /* derived name */
+{
+    static Name D_57c9dc8;
+    return D_57c9dc8;
+}
+
+inline const Name &paVariableExtName() /* derived name */
+{
+    static Name D_57dbf38("PaVariableExt", false);
+    return D_57dbf38;
+}
+
+inline const Name &boyArunBankInstanceName() /* derived name */
+{
+    static Name D_5ad0068("boyA_runBank_Instance", false);
+    return D_5ad0068;
+}
+
+inline const Name &bhvNodeInstanceName() /* derived name */
+{
+    static Name D_57fd350("BhvNodeInstance", false);
+    return D_57fd350;
+}
+
+/* derived names: the named values of "disableFlag": guarded static tables (0x5acff40, guard
+ * 0x5acff38, vtable 0x16c7020; each registered with its destructor through __cxa_atexit) */
+inline Object016c7020 &disableFlagNames05acff40() /* derived name */
+{
+    static Object016c7020 D_5acff40;
+    return D_5acff40;
+}
+
+/* derived names: the registration of the class "boyA_runBank" under "BhvNode" (0x28 bytes), once,
+ * on the heap of the table's third owner (the thread's heap switched and put back in line, as
+ * FUN_00d457d0): no fields; the local array locked and unlocked, then the registry's entry
+ * (0x102d3e5) */
+inline void registerBoyARunBank()
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5acff30) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_5acff30 = FUN_00cbb0e0(D_5945a38, boyArunBankName(), bhvNodeName().index, 0x28, &fields,
+                                 0x100, FUN_0102bae0, FUN_0102bc30, 0, 4);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: the registration of the class "boyA_runBank_Instance" under "BhvNodeInstance"
+ * (0x500 bytes), once, on the heap of the table's third owner (the thread's heap switched and put
+ * back in line, as FUN_00d457d0): its fields, each set on one record and appended to a locked local
+ * array under the array's lock: "sys_debug_disp" at +0x194 (kind 0x0); "sys_debug_tty_out" at
+ * +0x198 (kind 0x0); "sys_dbg_dsp_bfre_in" at +0x19c (kind 0x0); "sys_dbg_dsp_bfre_out" at +0x1a0
+ * (kind 0x0); "sys_dbg_dsp_aftr_in" at +0x1a4 (kind 0x0); "sys_dbg_dsp_aftr_out" at +0x1a8 (kind
+ * 0x0); "sys_dbg_bypass_slot" at +0x1ac (kind 0x0); "exec_type" at +0x1b0 (kind 0x0, flags 0x2);
+ * "actvflag" at +0x1b4 (kind 0x0, flags 0x2); "pa_var_ext" at +0x1b8 (kind 0xc, flags 0x4);
+ * "DisableFlag" at +0x1c0 (kind 0x1), on the table disableFlagNames05acff40; "jtId_trunk" at +0x1c8
+ * (kind 0x0, flags 0x10000); "jtId_foot_L" at +0x1e0 (kind 0x0, flags 0x10000); "jtId_foot_R" at
+ * +0x1f8 (kind 0x0, flags 0x10000); "_bank_max_angle" at +0x210 (kind 0x4); "_axis_offset_y" at
+ * +0x214 (kind 0x4); "_bank_interp_lv" at +0x218 (kind 0x4); "_recover_interp_lv" at +0x21c (kind
+ * 0x4); "_enable_4dir_bank" at +0x220 (kind 0x0); "_disp_axis" at +0x224 (kind 0x0); "_disp_pose"
+ * at +0x228 (kind 0x0); then the registry's entry (0x102f7b1) */
+inline void registerBoyARunBankInstance()
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5acff28) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_debug_tty_out", false), noTypeName(), 0x198);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_bfre_in", false), noTypeName(), 0x19c);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_bfre_out", false), noTypeName(), 0x1a0);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_aftr_in", false), noTypeName(), 0x1a4);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_aftr_out", false), noTypeName(), 0x1a8);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_bypass_slot", false), noTypeName(), 0x1ac);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("exec_type", false), noTypeName(), 0x1b0);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("actvflag", false), noTypeName(), 0x1b4);
+        fields.push(field);
+        field.set(0xc, 0x4, Name("pa_var_ext", false), paVariableExtName(), 0x1b8);
+        fields.push(field);
+        Object016c7020 &disableFlagTable = disableFlagNames05acff40();
+        if (disableFlagTable.size() == 0)
+            disableFlagTable.set(Name("RunBank"), 0, 0, 0);
+        field.setNamed(0x1, 0x0, &disableFlagTable, Name("DisableFlag", false), 0x1c0);
+        fields.push(field);
+        field.set(0x0, 0x10000, Name("jtId_trunk", false), noTypeName(), 0x1c8);
+        fields.push(field);
+        field.set(0x0, 0x10000, Name("jtId_foot_L", false), noTypeName(), 0x1e0);
+        fields.push(field);
+        field.set(0x0, 0x10000, Name("jtId_foot_R", false), noTypeName(), 0x1f8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("_bank_max_angle", false), noTypeName(), 0x210);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("_axis_offset_y", false), noTypeName(), 0x214);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("_bank_interp_lv", false), noTypeName(), 0x218);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("_recover_interp_lv", false), noTypeName(), 0x21c);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("_enable_4dir_bank", false), noTypeName(), 0x220);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("_disp_axis", false), noTypeName(), 0x224);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("_disp_pose", false), noTypeName(), 0x228);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5acff28 = FUN_00cbb0e0(D_5945a38, boyArunBankInstanceName(), bhvNodeInstanceName().index,
+                                 0x500, &fields, 0x100, FUN_01026650, FUN_010267a0, 0, 4);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: the registrations of "boyA_runBank" and "boyA_runBank_Instance", in this order */
+void FUN_0102d160()
+{
+    registerBoyARunBank();
+    registerBoyARunBankInstance();
+}

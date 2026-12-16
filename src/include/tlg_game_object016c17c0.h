@@ -51,6 +51,7 @@ struct Slot016c17c0 { /* derived name */
 class Object016c17c0 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c17c0(const Name &name); /* FUN_01166b80, not written */
     virtual ~Object016c17c0();
 
   private:

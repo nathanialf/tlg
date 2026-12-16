@@ -18,6 +18,7 @@ struct Context016b4560; /* tlg_game_base016b4560.h */
 class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived name */
 {
   public:
+    Object016c0ed8(const Name &name); /* FUN_01034670, not written */
     virtual ~Object016c0ed8();
 
   private:
@@ -34,6 +35,7 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     Base016b4560 *maker;        /* +0x240: the object whose slot 5 made it (FUN_01045500) */
     /* +0x248: a counted reference, the group of the context it was made in */
     AtomicRef0045c470<Object016b9108> held;
+    u8 unknown250[0x15d0]; /* to the registered 0x1820 bytes ("boyA_slopeStand_Instance") */
 
     /* called by its maker's slot 5 with the context (FUN_01045500); not traced */
     void FUN_01035ba0(Context016b4560 *context); /* derived name */
