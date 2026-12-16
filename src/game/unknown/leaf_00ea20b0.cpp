@@ -59,11 +59,6 @@ static inline Vec4 loadXYZ_0(const float *p)
     return _mm_blend_ps(xyz, _mm_setzero_ps(), 8);
 }
 
-struct PhysicsBody00ea20b0 { /* derived name */
-    u8 unknown0[0x34];
-    int id; /* +0x34 */
-};
-
 /* a box as two corners, empty when the minimum is the largest value and
  * the maximum its negation (hkAabb's setEmpty) */
 struct Box00ea20b0 { /* derived name */

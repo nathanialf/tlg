@@ -359,7 +359,7 @@ _ZTV14Object016ceea0 0x16ceea0 Object016ceea0 derived ctor FUN_00b37ce0 # game r
 _ZTV14Object016ceed8 0x16ceed8 Object016ceed8 derived ctor FUN_00b37e40 # game region (round 201A): stored by FUN_00b37e40; no type info and no string names the class
 _ZTV14Object016cffe8 0x16cffe8 Object016cffe8 derived ctor FUN_00b45ce0 # game region (round 201A): stored by FUN_00b45ce0; no type info and no string names the class
 _ZTV14Object016d1448 0x16d1448 Object016d1448 derived ctor FUN_00c5a000 # game region (round 201A): stored by FUN_00c5a000; no type info and no string names the class
-_ZTV14Object016d19b0 0x16d19b0 Object016d19b0 derived ctor FUN_00cccbd0 # game region (round 201A): stored by FUN_00cccbd0; no type info and no string names the class
+_ZTV19ConstraintTargetExt 0x16d19b0 ConstraintTargetExt derived ctor FUN_00cccbd0 # game region (round 201A): stored by FUN_00cccbd0; no type info and no string names the class
 _ZTV14Object016d2068 0x16d2068 Object016d2068 derived ctor FUN_00cfced0 # game region (round 201A): stored by FUN_00cfced0; no type info and no string names the class
 _ZTV14Object016d2370 0x16d2370 Object016d2370 derived ctor FUN_00d51fd0 # game region (round 201A): stored by FUN_00d51fd0; no type info and no string names the class
 _ZTV14Object016d2418 0x16d2418 Object016d2418 derived ctor FUN_00d637b0 # game region (round 201A): stored by FUN_00d637b0; no type info and no string names the class
@@ -384,7 +384,7 @@ _ZTV14Object016b0d90 0x16b0d90 Object016b0d90 derived ctor FUN_0137c320 # game r
 _ZTV14Object016b19c8 0x16b19c8 Object016b19c8 derived ctor FUN_001bd010 # game region (round 209C): stored by FUN_001bd010 FUN_009f5720 FUN_009f5960; no type info and no string names the class
 _ZTV14Object016b22e0 0x16b22e0 Object016b22e0 derived ctor FUN_00a64050 # game region (round 209C): stored by FUN_00a64050 FUN_00a64370 FUN_00a64410; no type info and no string names the class
 _ZTV14Object016b2a88 0x16b2a88 Object016b2a88 derived ctor FUN_00a91e30 # game region (round 209C): stored by FUN_00a91e30 FUN_00a920f0 FUN_00a92190; no type info and no string names the class
-_ZTV14Object016b79f0 0x16b79f0 Object016b79f0 derived ctor FUN_00be4000 # game region (round 209C): stored by FUN_00be4000 FUN_00be48c0 FUN_00be4960; no type info and no string names the class
+_ZTV20RawAnimationDataBind 0x16b79f0 RawAnimationDataBind derived ctor FUN_00be4000 # game region (round 209C): stored by FUN_00be4000 FUN_00be48c0 FUN_00be4960; no type info and no string names the class
 _ZTV14Object016beae0 0x16beae0 Object016beae0 derived ctor FUN_00eb6be0 # game region (round 209C): stored by FUN_00eb6be0 FUN_00ebbba0 FUN_00ebf4d0 FUN_00ebf580; no type info and no string names the class
 _ZTV14Object016c5590 0x16c5590 Object016c5590 derived ctor FUN_00b8a480 # game region (round 209C): stored by FUN_00b8a480 FUN_01329890 FUN_01329930; no type info and no string names the class
 _ZTV14Object016ced88 0x16ced88 Object016ced88 derived ctor FUN_00b14040 # game region (round 209C): stored by FUN_00b14040 FUN_01392660; no type info and no string names the class
@@ -592,9 +592,9 @@ _ZTV14Object016ad9f8 0x16ad9f8 Object016ad9f8 derived ctor FUN_0079c900 # stored
 _ZTV14Object016adac0 0x16adac0 Object016adac0 derived ctor FUN_0079dac0 # stored by FUN_0079dac0 FUN_0079dbc0
 _ZTV14Object016adb88 0x16adb88 Object016adb88 derived ctor FUN_0079fb60 # stored by FUN_0079fb60 FUN_0079fc40
 _ZTV14Object016add18 0x16add18 Object016add18 derived ctor FUN_007a8b20 # stored by FUN_007a8b20 FUN_007a8f80
-_ZTV14Object016add68 0x16add68 Object016add68 derived ctor FUN_007a6a00 # stored by FUN_007a6a00 FUN_007a9a40
+_ZTV27RagdollNodeConstraintParent 0x16add68 RagdollNodeConstraintParent derived ctor FUN_007a6a00 # stored by FUN_007a6a00 FUN_007a9a40
 _ZTV14Object016addb8 0x16addb8 Object016addb8 derived ctor FUN_007aa1d0 # stored by FUN_007aa1d0 FUN_007aa640
-_ZTV14Object016ade08 0x16ade08 Object016ade08 derived ctor FUN_007a6d40 # stored by FUN_007a6d40 FUN_007abcb0
+_ZTV27RagdollNodeConstraintDirect 0x16ade08 RagdollNodeConstraintDirect derived ctor FUN_007a6d40 # stored by FUN_007a6d40 FUN_007abcb0
 _ZTV14Object016adec8 0x16adec8 Object016adec8 derived ctor FUN_007aeee0 # stored by FUN_007aeee0 FUN_007af0d0
 _ZTV14Object016adf60 0x16adf60 Object016adf60 derived ctor FUN_007b2850 # stored by FUN_007b2850 FUN_007b2a80 FUN_007b2b40
 _ZTV14Object016adfe8 0x16adfe8 Object016adfe8 derived ctor FUN_007d8f60 # stored by FUN_007d8f60 FUN_007d9130
@@ -887,14 +887,14 @@ _ZTV14Object016b9048 0x16b9048 Object016b9048 derived ctor FUN_00cb3170 # stored
 _ZTV14Object00cbdb30 0x16b9190 Object00cbdb30 derived ctor FUN_00cbd730 # stored by FUN_00cbd730 FUN_00cbdb30 FUN_00d00a40
 _ZTV14Object016b91f0 0x16b91f0 Object016b91f0 derived ctor FUN_00cc9fa0 # stored by FUN_00cc9fa0 FUN_00cca6c0
 _ZTV14Object016b9280 0x16b9280 Object016b9280 derived ctor FUN_00cca460 # stored by FUN_00cca460 FUN_00ccadb0
-_ZTV14Object016b92a0 0x16b92a0 Object016b92a0 derived ctor FUN_00ccd350 # stored by FUN_00ccd350 FUN_00ccd4f0
+_ZTV10Constraint 0x16b92a0 Constraint derived ctor FUN_00ccd350 # stored by FUN_00ccd350 FUN_00ccd4f0
 _ZTV14Object016b9330 0x16b9330 Object016b9330 derived ctor FUN_00cd36c0 # stored by FUN_00cd36c0 FUN_00cd37e0 FUN_00cd3890
 _ZTV14Object016b93f8 0x16b93f8 Object016b93f8 derived ctor FUN_00cd7ee0 # stored by FUN_00cd7ee0 FUN_00cd8720
-_ZTV14Object00ced570 0x16b96c8 Object00ced570 derived ctor FUN_00ced570 # stored by FUN_00ced570 FUN_00ced620
+_ZTV10PhysicsExt 0x16b96c8 PhysicsExt derived ctor FUN_00ced570 # stored by FUN_00ced570 FUN_00ced620
 _ZTV14Object016b9720 0x16b9720 Object016b9720 derived ctor FUN_00ced790 # stored by FUN_00ced790 FUN_00cee190 FUN_00cee240
 _ZTV14Object016b99b0 0x16b99b0 Object016b99b0 derived ctor FUN_00cefe40 # stored by FUN_00cefe40 FUN_00cf0c70
 _ZTV14Object016b9a08 0x16b9a08 Object016b9a08 derived ctor FUN_00c32940 # stored by FUN_00c32940 FUN_00cf1a30 FUN_00cf1b20
-_ZTV14Object016b9a30 0x16b9a30 Object016b9a30 derived ctor FUN_00cf2bb0 # stored by FUN_00cf2bb0 FUN_013b3380 FUN_013b3430
+_ZTV12RigidBodyExt 0x16b9a30 RigidBodyExt derived ctor FUN_00cf2bb0 # stored by FUN_00cf2bb0 FUN_013b3380 FUN_013b3430
 _ZTV14Object016b9b20 0x16b9b20 Object016b9b20 derived ctor FUN_00cf5c50 # stored by FUN_00cf5c50 FUN_00cf6440 FUN_00cf6670
 _ZTV14Object016b9c70 0x16b9c70 Object016b9c70 derived ctor FUN_00cfc3e0 # stored by FUN_00cfc3e0 FUN_013b3740 FUN_013b37f0
 _ZTV14Object016b9e98 0x16b9e98 Object016b9e98 derived ctor FUN_00c1e120 # stored by FUN_00c1e120 FUN_00d0b590
@@ -910,7 +910,7 @@ _ZTV14Object016ba510 0x16ba510 Object016ba510 derived ctor FUN_00d48670 # stored
 _ZTV14Object016ba630 0x16ba630 Object016ba630 derived ctor FUN_00d49070 # stored by FUN_00d49070 FUN_00d49260
 _ZTV14Object016ba6d8 0x16ba6d8 Object016ba6d8 derived ctor FUN_00d4cdb0 # stored by FUN_00d4cdb0 FUN_00d4cf60 FUN_00d4d030
 _ZTV14Object016ba730 0x16ba730 Object016ba730 derived ctor FUN_00d4d3b0 # stored by FUN_00d4d3b0 FUN_00d4d6b0
-_ZTV14Object016ba788 0x16ba788 Object016ba788 derived ctor FUN_00d52160 # stored by FUN_00d52160 FUN_00d564d0
+_ZTV14SkyBoxSettings 0x16ba788 SkyBoxSettings derived ctor FUN_00d52160 # stored by FUN_00d52160 FUN_00d564d0
 _ZTV14Object016ba7c0 0x16ba7c0 Object016ba7c0 derived ctor FUN_00d56c70 # stored by FUN_00d56c70 FUN_00d56d80
 _ZTV14Object016ba7f8 0x16ba7f8 Object016ba7f8 derived ctor FUN_00d5bd60 # stored by FUN_00d5bd60 FUN_00d5c340
 _ZTV14Object016ba888 0x16ba888 Object016ba888 derived ctor FUN_00d5f430 # stored by FUN_00d5f430 FUN_00d5f5c0 FUN_00d5f690
@@ -1128,7 +1128,7 @@ _ZTV14Object016c7560 0x16c7560 Object016c7560 derived ctor FUN_0033e000 # stored
 _ZTV14Object016c76a0 0x16c76a0 Object016c76a0 derived ctor FUN_003518e0 # stored by FUN_003518e0 FUN_0134dc10 FUN_0134dd20
 _ZTV14Object016c77b8 0x16c77b8 Object016c77b8 derived ctor FUN_006180c0 # stored by FUN_006180c0 FUN_006187d0
 _ZTV14Object016c7810 0x16c7810 Object016c7810 derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_006e1270 FUN_006e1350
-_ZTV14Object016c7880 0x16c7880 Object016c7880 derived ctor FUN_007a7110 # stored by FUN_007a7110 FUN_007a7960
+_ZTV21RagdollNodeConstraint 0x16c7880 RagdollNodeConstraint derived ctor FUN_007a7110 # stored by FUN_007a7110 FUN_007a7960
 _ZTV14Object016c79e0 0x16c79e0 Object016c79e0 derived ctor FUN_00924230 # stored by FUN_00924230 FUN_0092a190
 _ZTV14Object016c7b78 0x16c7b78 Object016c7b78 derived ctor FUN_00958460 # stored by FUN_00958460 FUN_0137e6e0
 _ZTV14Object016c7cb8 0x16c7cb8 Object016c7cb8 derived ctor FUN_00296100 # stored by FUN_00296100 FUN_002c0ad0 FUN_00ab92c0
@@ -1769,7 +1769,7 @@ _ZTV14Object016cb428 0x16cb428 Object016cb428 derived ctor FUN_006339a0 # stored
 _ZTV14Object016cb520 0x16cb520 Object016cb520 derived ctor FUN_006743e0 # stored by FUN_006743e0
 _ZTV14Object016cb5f0 0x16cb5f0 Object016cb5f0 derived ctor FUN_00690a30 # stored by FUN_00690a30
 _ZTV14Object016cb718 0x16cb718 Object016cb718 derived ctor FUN_007204d0 # stored by FUN_007204d0
-_ZTV14Object016cb7d0 0x16cb7d0 Object016cb7d0 derived ctor FUN_013671a0 # stored by FUN_013671a0
+_ZTV9VolumeExt 0x16cb7d0 VolumeExt derived ctor FUN_013671a0 # stored by FUN_013671a0
 _ZTV14Object016cb850 0x16cb850 Object016cb850 derived ctor FUN_00729190 # stored by FUN_00729190 FUN_00729f90 FUN_00759ff0 and 2 more
 _ZTV14Object016cc040 0x16cc040 Object016cc040 derived ctor FUN_00847550 # stored by FUN_00847550
 _ZTV14Object016cc378 0x16cc378 Object016cc378 derived ctor FUN_00886dc0 # stored by FUN_00886dc0 FUN_0088b4e0 FUN_008a4490 FUN_01372e50

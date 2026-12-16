@@ -27,7 +27,7 @@ void FUN_00cf1d70(Object016b9a08 *snoopers, Object016b99b0 *ext);
  * constructor is inlined in the creator after the root's (0xcb6310):
  * +0x28 and +0x30 cleared, the link at +0x38 (Base016d2068, the second
  * base: one 16-byte store of zero BEFORE the vptr, 0xceff68, as
- * Object00ced570's), the vptr, enable 1, flags and the array cleared, then
+ * PhysicsExt's), the vptr, enable 1, flags and the array cleared, then
  * the object added to the snoopers (0xceff58..0xceffc4). */
 class Object016b99b0 : public Object01343880, public Base016d2068 /* derived name */
 {

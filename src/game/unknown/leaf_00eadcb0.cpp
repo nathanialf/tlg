@@ -1,33 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_lib_unknown.h"
-#include "tlg_game_object016b92a0.h"
+#include "tlg_game_constraint.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* derived name: the type of a joint's two targets (ConstraintTargetExt;
  * func_00ccd350.cpp) */
 extern Type00503fb0 *D_5945c20;
 
-/* derived names: the object a body's user data at +0x88 points to, as far
- * as its RigidBodyExt at +0x20 (the class of the references a joint keeps
- * at +0x68 and +0x70: they are compared with it) */
-class RigidBodyExt : public Object016b9108
-{
-  public:
-    u8 unknown24[4];
-    Object016b85e0 *node; /* +0x28: the node it is a component of */
-    u8 unknown30[0x20];
-    int motionType; /* +0x50: 0, 1, or 2 and 3 (derived name) */
-    u8 unknown54[8];
-    unsigned collidesWith; /* +0x5c: tested against the other's category (derived name) */
-    unsigned category;     /* +0x60 (derived name) */
-    unsigned group;        /* +0x64: a pair sharing a bit never collides (derived name) */
-    u8 unknown68[0x44];
-    unsigned flagsAc; /* +0xac (derived name) */
-};
-
-struct BodyOwner00eadcb0 { /* derived name */
-    u8 unknown0[0x20];
-    RigidBodyExt *rigidBody; /* +0x20 */
-};
+/* the object a body's user data at +0x88 points to is the body
+ * (PhysicsBody00ea20b0, tlg_game_rigidbodyext.h), its component at +0x20 a
+ * RigidBodyExt (the class of the references a joint keeps at +0x68 and
+ * +0x70: they are compared with it): physicsType 0, 1, or 2 and 3;
+ * selfFilter tested against the other's targetFilter; a pair whose
+ * nonContactGroups share a bit never collides */
 
 /* derived name: the answer for a pair one of which has the motion type 1:
  * the other of type 2 or 3 collides, one of another type but 0 does not,
@@ -35,12 +20,12 @@ struct BodyOwner00eadcb0 { /* derived name */
  * other's flags are clear */
 static inline int pairAllowed(const RigidBodyExt *one, const RigidBodyExt *other)
 {
-    switch (other->motionType) {
+    switch (other->physicsType) {
     case 2:
     case 3:
         break;
     case 0:
-        if ((one->flagsAc & 1) && other->flagsAc == 0)
+        if ((one->unknownac & 1) && other->unknownac == 0)
             return 0;
         break;
     default:
@@ -67,36 +52,35 @@ int FUN_00eadcb0(hknpWorld *world, int first, int second)
         return 0;
     if (!world->isBodyValid(second) || world->bodyManager.bodies[second].broadPhaseId == u32(-1))
         return 0;
-    const BodyOwner00eadcb0 *ownerA =
-        reinterpret_cast<const BodyOwner00eadcb0 *>(world->bodyManager.bodies[first].userData);
+    const PhysicsBody00ea20b0 *ownerA =
+        reinterpret_cast<const PhysicsBody00ea20b0 *>(world->bodyManager.bodies[first].userData);
     if (!ownerA)
         return 0;
-    const BodyOwner00eadcb0 *ownerB =
-        reinterpret_cast<const BodyOwner00eadcb0 *>(world->bodyManager.bodies[second].userData);
+    const PhysicsBody00ea20b0 *ownerB =
+        reinterpret_cast<const PhysicsBody00ea20b0 *>(world->bodyManager.bodies[second].userData);
     if (!ownerB)
         return 0;
-    RigidBodyExt *a = ownerA->rigidBody;
-    RigidBodyExt *b = ownerB->rigidBody;
-    if (a->group & b->group)
+    RigidBodyExt *a = static_cast<RigidBodyExt *>(ownerA->ext20);
+    RigidBodyExt *b = static_cast<RigidBodyExt *>(ownerB->ext20);
+    if (a->nonContactGroup & b->nonContactGroup)
         return 0;
-    if (!(a->category & b->collidesWith))
+    if (!(a->targetFilter & b->selfFilter))
         return 0;
-    if (!(b->category & a->collidesWith))
+    if (!(b->targetFilter & a->selfFilter))
         return 0;
-    if (a->motionType == 1)
+    if (a->physicsType == 1)
         return pairAllowed(a, b);
-    if (b->motionType == 1)
+    if (b->physicsType == 1)
         return pairAllowed(b, a);
-    if (a->motionType != 0 || b->motionType != 0)
+    if (a->physicsType != 0 || b->physicsType != 0)
         return 1;
-    if (!((a->flagsAc | b->flagsAc) & ~2u))
+    if (!((a->unknownac | b->unknownac) & ~2u))
         return 0;
     Object016b85e0 *node = a->node;
     unsigned next = 0;
     for (Object01343880 *found = node->nextComponent(D_5945c20, next); found;
          found = node->nextComponent(D_5945c20, next)) {
-        const Object016b92a0 *joint =
-            static_cast<Child016b92a0 *>(static_cast<Object016b9108 *>(found))->unknown38;
+        const Constraint *joint = static_cast<ConstraintTargetExt *>(found)->constraint;
         if (joint->bodyA() == a && joint->bodyB() == b)
             return 0;
         if (joint->bodyA() == b && joint->bodyB() == a)

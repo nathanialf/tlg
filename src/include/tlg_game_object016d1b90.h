@@ -47,6 +47,30 @@ class Object016d1b90 : public Object00ccfd00 /* derived name */
         twistAngleLimits[1] = 90.0f;
     }
 
+    /* derived name: the plane angle limits taken when either differs from
+     * the given by more than 0.0001, the object then marked (bit 0 of its
+     * flags; RagdollNodeConstraint's constructor at 0x7a764e and the
+     * creators of the classes over it, 0x7a6b35): both differences taken
+     * before the test (the mask of their magnitudes loaded once, 0x7a6b4c,
+     * and the second's reads sunk after the first branch) */
+    void setPlaneAngleLimits(const float *limits)
+    {
+        const float change0 = magnitude(planeAngleLimits[0] - limits[0]);
+        const float change1 = magnitude(planeAngleLimits[1] - limits[1]);
+        if (change0 > 0.0001f || change1 > 0.0001f) {
+            planeAngleLimits[0] = limits[0];
+            planeAngleLimits[1] = limits[1];
+            flags |= 1;
+        }
+    }
+
+    /* derived name: the size of a difference (the constructor at 0x7a75df:
+     * both subtractions and a blend on 0 < d) */
+    static float magnitude(float d)
+    {
+        return d > 0.0f ? d : -d;
+    }
+
     u8 unknown58[0x8];
     Float4 pivot0;                         /* +0x60: "pivot0" */
     Float4 pivot1;                         /* +0x70: "pivot1" */

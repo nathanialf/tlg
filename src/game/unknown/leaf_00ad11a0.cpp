@@ -13,9 +13,9 @@
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_segment002a4840.h"
 #include "tlg_game_trophysetting.h"
-#include "tlg_game_value00acfd10.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
@@ -502,7 +502,7 @@ struct
 };
 
 extern Type00503fb0 *D_57d5968; /* derived name */
-extern Type00503fb0 *D_5945fa0; /* derived name */
+extern Type00503fb0 *D_5945fa0; /* derived name: OverlapSensorExt's type (regs) */
 extern const Name D_57d6b9c;    /* derived name */
 extern const Name D_57d6b8c;    /* derived name */
 
@@ -558,9 +558,9 @@ void FUN_00acfd10(MarkerEvent00ad3090 *event) /* derived name */
         if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             Object016b85e0 *node = component->partd68->unknown238->node;
-            if (Value00acfd10 *other =
-                    reinterpret_cast<Value00acfd10 *>(node->component(D_5945fa0)))
-                other->set58(1);
+            if (OverlapSensorExt *sensor =
+                    static_cast<OverlapSensorExt *>(node->component(D_5945fa0)))
+                sensor->setActive(1);
             component->unknown488 = 0;
         }
     }
@@ -573,9 +573,9 @@ void FUN_00acfea0(MarkerEvent00ad3090 *event) /* derived name */
         if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             Object016b85e0 *node = component->partd68->unknown238->node;
-            if (Value00acfd10 *other =
-                    reinterpret_cast<Value00acfd10 *>(node->component(D_5945fa0)))
-                other->set58(0);
+            if (OverlapSensorExt *sensor =
+                    static_cast<OverlapSensorExt *>(node->component(D_5945fa0)))
+                sensor->setActive(0);
         }
     }
 }

@@ -2,7 +2,7 @@
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016c70f8.h"
 #include "tlg_game_object016c7d08.h"
-#include "tlg_game_object016cb7d0.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* FUN_00afd820 (tlg_game_object016c7d08.h): each record's countdown at +0x8
  * run down, the member of a record whose count is out reset; slot 8; then,

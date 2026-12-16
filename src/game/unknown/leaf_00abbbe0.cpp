@@ -13,9 +13,9 @@ extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
  * of its flags with it (`and ecx, 0xefffffff; cmp edx, ecx; je`) */
 static inline void unflag(RigidBodyExt *component) /* derived name */
 {
-    const unsigned flags = component->flags64 & ~0x10000000u;
-    if (component->flags64 != flags) {
-        component->flags64 = flags;
+    const unsigned flags = component->nonContactGroup & ~0x10000000u;
+    if (component->nonContactGroup != flags) {
+        component->nonContactGroup = flags;
         component->flags |= 4;
     }
 }

@@ -5,11 +5,11 @@
 #include "tlg_game_object016a8110.h"
 #include "tlg_game_object016ab5d0.h"
 #include "tlg_game_record057cb848.h"
-#include "tlg_game_value00acfd10.h"
+#include "tlg_game_rigidbodyext.h"
 
 extern const Type00503fb0 *D_57db6d8; /* derived name: CondorPaVariableExt's type (regs) */
 extern const Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
-extern Type00503fb0 *D_5945fa0;       /* derived name (leaf_00ad11a0.cpp) */
+extern Type00503fb0 *D_5945fa0;       /* derived name: OverlapSensorExt's type (regs) */
 
 /* slot 8 (FUN_002c4300): a volume not yet taken (bit 0 of +0x288; with
  * the int at +0x60 set only one with flag 0x10 at +0x284) is put under the
@@ -53,8 +53,9 @@ void Object016a8110::slot8(Object003319f0 *object, void *argument, Object016a7ea
         }
         if (!found)
             names.add(name);
-        if (Value00acfd10 *value = reinterpret_cast<Value00acfd10 *>(volume->component(D_5945fa0)))
-            value->set58(1);
+        if (OverlapSensorExt *sensor =
+                static_cast<OverlapSensorExt *>(volume->component(D_5945fa0)))
+            sensor->setActive(1);
         break;
     }
     case 3:

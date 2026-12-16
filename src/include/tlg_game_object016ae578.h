@@ -17,7 +17,7 @@
  * (tlg_game_base016cbbf8.h; slot 7 puts the object in a list through it,
  * `lea rax, [rbx+0x38]` at 0x812335; the creator stores its 16 zero bytes
  * before the vptr store, 0x812002 then 0x812007, as a base's), as
- * Object00ced570 has it; +0x34 is not stored. The type FUN_001bd010 registers as
+ * PhysicsExt has it; +0x34 is not stored. The type FUN_001bd010 registers as
  * "DynamicLight" (0x581b0b0, 0xb0 bytes, parent EntityExt; regs.txt), its
  * registered fields at their offsets and kinds (1 an int, 4 a float, 5 two
  * floats, 7 four, 9 a colour); the fields from +0x38 to +0x6c are not

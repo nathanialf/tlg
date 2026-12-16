@@ -7,70 +7,316 @@
 
 #include <stddef.h>
 
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_math.h"
+
+class PhysicsExt;
+
+/* derived names: the physics world's body a PhysicsExt holds at +0x48
+ * (null while it has none, 0xea214b): the component back at +0x20 (the
+ * component's destructor cuts the link from both ends), its id at +0x34.
+ * Only those fields are traced. */
+struct PhysicsBody00ea20b0 /* derived name */
+{
+    inline void detach(); /* derived name */
+
+    u8 unknown0[0x20];
+    PhysicsExt *ext20; /* +0x20 */
+    u8 unknown28[0xc];
+    int id; /* +0x34 */
+};
 
 /* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
  * "PhysicsExt", the parent "EntityExt", the size 0x60) with the field
  * records named in quotes below (each of record kind 0, an int); the
  * derived classes put their first fields at +0x5c, in this one's tail
- * padding */
-struct PhysicsBody00ea20b0; /* derived name: the physics world's body (its id at +0x34) */
+ * padding. Its vtable is 0x16b96c8: slots 5 and 6 are Object01343880's, 7
+ * and 8 its own (FUN_00cebe40, FUN_00cebf30). The classes derived from it
+ * tail-call its destructor 0xced570 from their own. The destructor is the
+ * key function (leaf_00ced570.cpp). Its constructor, inlined in the
+ * creators of the derived classes, sets its fields BEFORE the derived
+ * class's vptr store (0xceeb1f to 0xceeb4d: the base's pointer and int, the
+ * 24 bytes from +0x38 cleared in `vmovdqu [r15+0x38], xmm0; mov qword
+ * [r15+0x48], 0`, a run of zero stores made one memset, then 8, -1 and 1
+ * from +0x50); a derived constructor that assigns +0x50 to +0x5c again
+ * leaves those three dead (0xcd6690: the four ints from a constant in one
+ * store). The 16 bytes at +0x38 are the link Base016d2068
+ * (tlg_game_base016cbbf8.h) of its class's list: FUN_00ce2500 takes an
+ * object of it in only while both are null (0xce2526, 0xce2531) and puts it
+ * in the list its +0x50 chooses, the insertion through the link (0xce262f
+ * to 0xce2655: the link at +0x38, the head stored as the link less 0x38),
+ * out of line for some lists (FUN_013b0db0). */
+class PhysicsExt : public Object01343880, public Base016d2068
+{
+  public:
+    /* physicsType from the derived class where it is not 8 (2 from
+     * VolumeExt: one 8-byte store of 2 and -1 at 0x7b28a7) */
+    PhysicsExt(const Name &name, int physicsType = 8)
+        : Object01343880(name), body(0), physicsType(physicsType), phase(-1), active(1)
+    {
+    }
 
-struct PhysicsExt : Object01343880 {
-    u8 unknown34[0x14];
-    PhysicsBody00ea20b0 *body; /* +0x48: null while it has none (0xea214b) */
+    virtual ~PhysicsExt();
+
+    /* slot 7, FUN_00cebe40: named as the base's slot is (an override
+     * carries the base's name); not traced */
+    virtual void FUN_001af750();
+    /* slot 8, FUN_00cebf30 (leaf_00cebf30.cpp, an empty body); not traced */
+    virtual void slot8();
+
+    /* "active" set and its change marked in bit 0 of `flags` (FUN_00acfd10
+     * and FUN_00acfea0 on an OverlapSensorExt, FUN_002c4300, RigidBodyExt's
+     * slot 7) */
+    void setActive(int value) /* derived name */
+    {
+        active = value;
+        flags |= 1;
+    }
+
+    PhysicsBody00ea20b0 *body; /* +0x48: null from the constructor; detached by the destructor */
     int physicsType;           /* +0x50: "physicsType" */
     int phase;                 /* +0x54: "phase" */
     int active;                /* +0x58: "active" */
 };
 
+/* cuts the link from both ends where a component is attached (`mov rcx,
+ * [rax+0x20]; test rcx, rcx; je; mov qword [rcx+0x48], 0; mov qword
+ * [rax+0x20], 0`) */
+inline void PhysicsBody00ea20b0::detach()
+{
+    if (ext20 != 0) {
+        ext20->body = 0;
+        ext20 = 0;
+    }
+}
+
+extern bool D_5946608; /* derived name: picks the constructor's targetFilter */
+
 /* FUN_00cebf60 registers it (FUN_00cbb0e0 at 0xced3c4: the name
  * "VolumeExt", the parent "PhysicsExt", the size 0xb0) with the field
- * records "selfFilter" at +0x5c, "targetFilter" +0x60, "nonContactGroup"
- * +0x64, "PhysicsShape" +0x68, "centerOfMass" +0x80, "invInertiaTensor"
- * +0x90, "volumeFlags" +0xa0, "impulseFlags" +0xa4 and "userFlags" +0xa8 */
-struct VolumeExt : PhysicsExt {
-    int selfFilter;   /* +0x5c: "selfFilter" */
-    int targetFilter; /* +0x60: "targetFilter"; a change sets flag 4 of `flags` (0x48f788) */
+ * records named in quotes below (selfFilter to nonContactGroup and the
+ * three flags of record kind 1, unsigned; "PhysicsShape" a reference, kind
+ * 12; the two vectors kind 7). Its vtable is 0x16cb7d0, stored by its
+ * complete destructor FUN_013671a0 (the key function, leaf_013671a0.cpp),
+ * which releases the two counted references at +0x68 and +0x70, the last
+ * first, and tail-calls 0xced570. The classes derived from it tail-call
+ * that destructor from their own. */
+class VolumeExt : public PhysicsExt
+{
+  public:
+    /* inlined into the derived classes' constructors (0x7b2850 and the
+     * creators FUN_00cd7490, FUN_00ccafe0, FUN_00e8ed90): physicsType from
+     * the derived class (2, 1, 2 and 3: the 8-byte store of it and -1 at
+     * +0x50), targetFilter chosen by the flag at 0x5946608 (`cmovne`), +0x80
+     * to +0xab (0, 0, 0, 1) twice and three zeros, then selfFilter 2 after
+     * them (0xccb193; a derived body that sets it again leaves it dead,
+     * 0xcd7648) */
+    VolumeExt(const Name &name, int physicsType)
+        : PhysicsExt(name, physicsType), targetFilter(D_5946608 ? 0xc7001b : 0x5b),
+          nonContactGroup(0), centerOfMass(0.0f, 0.0f, 0.0f, 1.0f),
+          invInertiaTensor(0.0f, 0.0f, 0.0f, 1.0f), volumeFlags(0), impulseFlags(0), userFlags(0)
+    {
+        selfFilter = 2;
+    }
+
+    virtual ~VolumeExt();
+
+  protected:
+    /* a change to either sets the root's flag bit 2 (`or byte [r14+0x20],
+     * 4` only where the value differs, 0x7b2a4a and 0x7b2a5e), as the state
+     * of tlg_game_object00774560.h does at +0x60 and +0x64 */
+    void setSelfFilter(unsigned value) /* derived name */
+    {
+        if (selfFilter != value) {
+            selfFilter = value;
+            flags |= 4;
+        }
+    }
+
+    void setTargetFilter(unsigned value) /* derived name */
+    {
+        if (targetFilter != value) {
+            targetFilter = value;
+            flags |= 4;
+        }
+    }
+
+  public:
+    unsigned selfFilter;   /* +0x5c: "selfFilter" */
+    unsigned targetFilter; /* +0x60: "targetFilter"; a change sets flag 4 of `flags` (0x48f788) */
     /* +0x64: "nonContactGroup"; bit 28 is set by FUN_00abb6d0 and cleared
      * by FUN_00abbbe0, each time with flag 4 of `flags` at +0x20 (`and ecx,
      * 0xefffffff; cmp edx, ecx; je` at 0xabbc7a) */
-    unsigned flags64;
-    u8 unknown68[0x44];
+    unsigned nonContactGroup;
+    /* +0x68: "PhysicsShape"; emptied by Object016b9a30's slot 7 */
+    Ref00503fb0<Object016b9108> PhysicsShape;
+    Ref00503fb0<Object016b9108> held70; /* +0x70 */
+    u8 unknown78[0x8];
+    Float4 centerOfMass;     /* +0x80: "centerOfMass" */
+    Float4 invInertiaTensor; /* +0x90: "invInertiaTensor" */
+    unsigned volumeFlags;    /* +0xa0: "volumeFlags" */
+    unsigned impulseFlags;   /* +0xa4: "impulseFlags" */
+    unsigned userFlags;      /* +0xa8: "userFlags" */
 };
 
 /* the class of the type D_5946a58 points to: FUN_00cf2ea0 registers it
  * (FUN_00cbb0e0 at 0xcf52ff: the name "RigidBodyExt", the parent
- * "VolumeExt", the size 0x160), its own field records from +0xac */
-struct RigidBodyExt : VolumeExt {
+ * "VolumeExt", the size 0x160), its own field records from +0xac. Its
+ * vtable is 0x16b9a30 (config/vtables.derived.base.txt), stored by its
+ * creator FUN_00cf2bb0 (`mov edi, 0x160`, the type D_5946a58 left at
+ * 0xcf2cb1, the root's constructor 0xcb6310 out of line, the rest in line)
+ * and its destructors FUN_013b3380 and FUN_013b3430 (leaf_013b3380.cpp,
+ * where the destructor, the key function, emits the vtable) */
+class RigidBodyExt : public VolumeExt
+{
+  public:
+    virtual ~RigidBodyExt();
+    /* slot 5: 0xcf54b0; not traced */
+    virtual int FUN_000058a0(Object016b85e0 *node);
+    /* slot 7: 0xcf5530 (it calls PhysicsExt's slot 7 first) */
+    virtual void FUN_001af750();
+    /* slot 8: 0xcf56b0 */
+    virtual void slot8();
+
     /* +0xac: a field record with no name (an int); a change sets flag 0x10
-     * of `flags` (0x48f771, 0xac50c0) */
+     * of `flags` (0x48f771, 0xac50c0); slot 7 hands the node's components
+     * whether it is set */
     int unknownac;
-    u8 unknownb0[0xc];
-    float gravityFactor; /* +0xbc: "gravityFactor"; a change sets flag 2 of `flags` */
-    u8 unknownc0[0xa0];
+    int simulation;             /* +0xb0: "simulation" */
+    int useBodyQuality;         /* +0xb4: "useBodyQuality" */
+    float mass;                 /* +0xb8: "mass" */
+    float gravityFactor;        /* +0xbc: "gravityFactor"; a change sets flag 2 of `flags` */
+    float linearDamping;        /* +0xc0: "linearDamping" */
+    float angularDamping;       /* +0xc4: "angularDamping" */
+    float maxLinearVelocity;    /* +0xc8: "maxLinearVelocity" */
+    float maxAngularVelocity;   /* +0xcc: "maxAngularVelocity" */
+    Float4 inverseInertia;      /* +0xd0: "inverseInertia" */
+    Float4 inverseInertiaRatio; /* +0xe0: "inverseInertiaRatio" */
+    float restitution;          /* +0xf0: "restitution" */
+    float friction;             /* +0xf4: "friction" */
+    float dynfric_coeff;        /* +0xf8: "dynfric_coeff" */
+    /* +0x100: "PhysicsMaterial", a counted reference, released by the
+     * destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the
+     * count dropped) */
+    Ref00503fb0<Object016b9108> PhysicsMaterial;
+    Float4A
+        originalPosition; /* +0x110: "originalPosition": the node's position, copied by slot 7 */
+    Float4A
+        originalRotation;    /* +0x120: "originalRotation": the node's rotation, copied by slot 7 */
+    Float4A velocity;        /* +0x130: "velocity" */
+    Float4A angularVelocity; /* +0x140: "angularVelocity" */
+    int isSleeping;          /* +0x150: "isSleeping" */
+    unsigned errorResetCount; /* +0x154: "errorResetCount" */
+};
+
+/* FUN_00cd7680 registers it (FUN_00cbb0e0 at 0xcd7d2a: the name
+ * "OverlapSensorExt", the parent "VolumeExt", the size 0xb0, the type at
+ * D_5945fa0; its creator FUN_00cd7490, 0xcd7cd8) with the field record
+ * "sensorFlags" at +0xac. Its vtable is 0x16d1cf8; its destructor the
+ * empty one folded at 0x13cbb10 (leaf_013cbb10.cpp). */
+class OverlapSensorExt : public VolumeExt
+{
+  public:
+    /* inlined into the creator: physicsType 1, then after the vptr store
+     * sensorFlags 7 (0xcd763e) and selfFilter 0x12 (0xcd7648) */
+    OverlapSensorExt(const Name &name) : VolumeExt(name, 1), sensorFlags(7)
+    {
+        selfFilter = 0x12;
+    }
+
+    virtual ~OverlapSensorExt();
+
+    unsigned sensorFlags; /* +0xac: "sensorFlags" */
+};
+
+/* FUN_00ccb200 registers it (FUN_00cbb0e0 at 0xccb939: the name
+ * "CharacterProxyExt", the parent "VolumeExt", the size 0xf0, the type at
+ * D_5945c00; its creator FUN_00ccafe0, 0xccb8ea) with the field records
+ * "velocity" at +0xb0, "angularVelocity" +0xc0 and "mass" +0xd0. Its vtable
+ * is 0x16d1930; its destructor the empty one folded at 0x13cbb10. */
+class CharacterProxyExt : public VolumeExt
+{
+  public:
+    /* inlined into the creator: physicsType 2; after the vptr store the
+     * two vectors from one 32-byte constant (0x14e8440), mass 1 and the
+     * ints at +0xd4, +0xdc and +0xe0 cleared (+0xd8 and +0xe4 on are not
+     * stored) */
+    CharacterProxyExt(const Name &name)
+        : VolumeExt(name, 2), velocity(0.0f, 0.0f, 0.0f, 1.0f),
+          angularVelocity(0.0f, 0.0f, 0.0f, 1.0f), mass(1.0f), unknownd4(0), unknowndc(0),
+          unknowne0(0)
+    {
+    }
+
+    virtual ~CharacterProxyExt();
+
+    Float4A velocity;        /* +0xb0: "velocity" */
+    Float4A angularVelocity; /* +0xc0: "angularVelocity" */
+    float mass;              /* +0xd0: "mass" */
+    int unknownd4;           /* +0xd4 */
+    u8 unknownd8[0x4];
+    int unknowndc; /* +0xdc */
+    int unknowne0; /* +0xe0 */
+    u8 unknowne4[0xc];
 };
 
 /* the class of the type D_5a8d750 points to: FUN_00e8efc0 registers it
  * (FUN_00cbb0e0 at 0xe90187: the name "CharacterBodyExt", the parent
- * "VolumeExt", the size 0xf0) with the field records "velocity" at +0xb0,
- * "angularVelocity" +0xc0 and "mass" +0xd0 */
-struct CharacterBodyExt : VolumeExt {
+ * "VolumeExt", the size 0xf0; its creator FUN_00e8ed90, 0xe90138) with the
+ * field records named in quotes below. Its vtable is 0x16be190; its
+ * destructor the empty one folded at 0x13cbb10. */
+class CharacterBodyExt : public VolumeExt
+{
+  public:
+    /* inlined into the creator: physicsType 3; after the vptr store the
+     * two vectors from one 32-byte constant (0x14e8f00), +0xd0 to +0xdf
+     * from a 16-byte one (0x15487c0: 100, 0, 0, 1), then 60, 1000, and
+     * 10 with 0.1 in one 8-byte store */
+    CharacterBodyExt(const Name &name)
+        : VolumeExt(name, 3), velocity(0.0f, 0.0f, 0.0f, 1.0f),
+          angularVelocity(0.0f, 0.0f, 0.0f, 1.0f), mass(100.0f), dynamicFriction(0.0f),
+          staticFriction(0.0f), restitution(1.0f), maxSlope(60.0f), maxForce(1000.0f),
+          maxSpeed(10.0f), supportDistance(0.1f)
+    {
+    }
+
+    virtual ~CharacterBodyExt();
+
     Float4A velocity;        /* +0xb0: "velocity" */
     Float4A angularVelocity; /* +0xc0: "angularVelocity" */
     float mass;              /* +0xd0: "mass" */
-    u8 unknownd4[0x1c];
+    float dynamicFriction;   /* +0xd4: "dynamicFriction" */
+    float staticFriction;    /* +0xd8: "staticFriction" */
+    float restitution;       /* +0xdc: "restitution" */
+    float maxSlope;          /* +0xe0: "maxSlope" */
+    float maxForce;          /* +0xe4: "maxForce" */
+    float maxSpeed;          /* +0xe8: "maxSpeed" */
+    float supportDistance;   /* +0xec: "supportDistance" */
 };
 
 static_assert(offsetof(CharacterBodyExt, velocity) == 0xb0 &&
-                  offsetof(CharacterBodyExt, mass) == 0xd0 && sizeof(CharacterBodyExt) == 0xf0,
+                  offsetof(CharacterBodyExt, mass) == 0xd0 &&
+                  offsetof(CharacterBodyExt, supportDistance) == 0xec &&
+                  sizeof(CharacterBodyExt) == 0xf0 &&
+                  offsetof(OverlapSensorExt, sensorFlags) == 0xac &&
+                  sizeof(OverlapSensorExt) == 0xb0 && offsetof(CharacterProxyExt, mass) == 0xd0 &&
+                  offsetof(CharacterProxyExt, unknowne0) == 0xe0 &&
+                  sizeof(CharacterProxyExt) == 0xf0,
               "CharacterBodyExt");
 
 static_assert(offsetof(PhysicsExt, body) == 0x48 && offsetof(PhysicsExt, physicsType) == 0x50 &&
                   offsetof(PhysicsExt, active) == 0x58 && sizeof(PhysicsExt) == 0x60 &&
-                  offsetof(VolumeExt, flags64) == 0x64 && sizeof(VolumeExt) == 0xb0 &&
-                  sizeof(RigidBodyExt) == 0x160,
+                  offsetof(PhysicsBody00ea20b0, id) == 0x34 &&
+                  offsetof(VolumeExt, selfFilter) == 0x5c &&
+                  offsetof(VolumeExt, nonContactGroup) == 0x64 &&
+                  offsetof(VolumeExt, PhysicsShape) == 0x68 &&
+                  offsetof(VolumeExt, centerOfMass) == 0x80 &&
+                  offsetof(VolumeExt, volumeFlags) == 0xa0 &&
+                  offsetof(VolumeExt, userFlags) == 0xa8 && sizeof(VolumeExt) == 0xb0 &&
+                  offsetof(RigidBodyExt, unknownac) == 0xac &&
+                  offsetof(RigidBodyExt, PhysicsMaterial) == 0x100 &&
+                  offsetof(RigidBodyExt, errorResetCount) == 0x154 && sizeof(RigidBodyExt) == 0x160,
               "RigidBodyExt");
 
 #endif

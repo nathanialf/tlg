@@ -62,6 +62,16 @@ static_assert(sizeof(Entry016ab930) == 0x90 && offsetof(Entry016ab930, vector20)
 class Object016ab930 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_005a6e70 (0x5a6f7d to 0x5a70e6): the
+     * arrays, the 32 bytes at +0xb0 zeroed, -1.0 at +0xd0, the two words at
+     * +0xd8 and the table cleared by one memset (0x1020 bytes from +0xd8),
+     * the table's pool, then the int at +0xa8 last */
+    Object016ab930(const Name &name)
+        : Object016b9108(name), unknownb0(), unknownd0(-1.0f), unknownd8(), table()
+    {
+        unknowna8 = 0;
+    }
+
     virtual ~Object016ab930();
 
     /* a record of the three names and seven empty ones appended at +0x28,
@@ -76,7 +86,12 @@ class Object016ab930 : public Object016b9108 /* derived name */
     Array05943280<u32> values60; /* +0x60 */
     Array05943280<u32> values78; /* +0x78 */
     Array05943280<u32> values90; /* +0x90 */
-    u8 unknowna8[0x40];
+    int unknowna8;               /* +0xa8: zero, stored after the table */
+    u8 unknownac[0x4];
+    u32 unknownb0[8]; /* +0xb0: zero from the constructor */
+    float unknownd0;  /* +0xd0: -1.0 from the constructor */
+    u8 unknownd4[0x4];
+    u64 unknownd8[2];                    /* +0xd8: zero from the constructor */
     NameTable<Entry0134b7a0, 512> table; /* +0xe8 */
 };
 

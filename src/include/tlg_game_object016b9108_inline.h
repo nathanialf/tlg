@@ -637,25 +637,6 @@ class Object016cffe8 : public Object01343880 /* derived name */
     int frame;  /* +0x3c: registered */
 };
 
-/* derived names: the class whose vtable is at 0x16d19b0
- * (config/vtables.derived.base.txt, stored by FUN_00cccbd0), derived from
- * Object01343880 (tlg_game_object01343880.h: slots 5 to 8 are that class's). Its own
- * fields are not traced. */
-class Object016d19b0 : public Object01343880 /* derived name */
-{
-  public:
-    /* inlined in the creator FUN_00cccbd0, registered "ConstraintTargetExt"
-     * (0x40 bytes, parent EntityExt): the base built from the name, then the
-     * constraint's reference empty (0xccccfe) */
-    Object016d19b0(const Name &name) : Object01343880(name) {}
-
-    virtual ~Object016d19b0() {}
-
-  private:
-    u8 unknown34[0x4];
-    Ref00503fb0<Object016b9108> Constraint; /* +0x38: registered */
-};
-
 /* derived names: the class whose vtable is at 0x16d2068
  * (config/vtables.derived.base.txt, stored by FUN_00cfced0): its slots 2 to
  * 4 are the base's, its destructor the root's body (FUN_01386090, folded).

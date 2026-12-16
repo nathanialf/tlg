@@ -6,7 +6,7 @@
  * the last first, then the root's destructor in line (its two names).
  * FUN_007a7ed0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-Object016c7880::~Object016c7880()
+RagdollNodeConstraint::~RagdollNodeConstraint()
 {
     unknownb0.get()->clearUnknown68();
     unknownb0.get()->clearUnknown70();

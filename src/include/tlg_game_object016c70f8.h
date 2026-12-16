@@ -6,7 +6,7 @@
 #define TLG_GAME_OBJECT016C70F8_H
 
 #include "tlg_game_object01388080.h"
-#include "tlg_game_object016cb7d0.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_part0134af20.h"
 
 /* derived names: the class whose vtable is at 0x16c70f8
@@ -14,7 +14,7 @@
  * and 0xafdc41), a command of kind 13 of the queue, 0x30 bytes (the array
  * new's multiply by 0x30 at 0xafd9bb and its 8-byte cookie, the queue's
  * step of 0x30 at 0xafdd10): a run of members at +0x10 and their count at
- * +0x18, then 8 at +0x20 and the pair Object016cb7d0 also starts from at
+ * +0x18, then 8 at +0x20 and the pair VolumeExt also starts from at
  * +0x24 (the flag at 0x5946608 picks 0xc7001b or 0x5b, `cmovne` at
  * 0xafda23) and +0x28. Its destructors are the root's (slots 0 and 1 hold
  * 0x1af750 and 0x21a00, as 0x16c7068's do). The queue's push copies it

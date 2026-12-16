@@ -8,9 +8,11 @@
 
 #include <stddef.h>
 
+#include "tlg_game_node.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_math.h"
 #include "tlg_game_object00ccfd00.h"
+#include "tlg_game_object016b85e0.h"
 
 /* FUN_00ccdee0 registers it (FUN_00cbb0e0 at 0xccec84: the name
  * "ConstraintData", the root as its parent, the size 0x58; the type at
@@ -42,33 +44,86 @@ class ConstraintPivot : public ConstraintData
     Float4 pivots[2]; /* +0x60: "pivot0", +0x70: "pivot1" */
 };
 
-class ConstraintTargetExt;
+class Constraint;
+
+/* FUN_00cccd40 registers it (FUN_00cbb0e0 at 0xccd1a5: the name
+ * "ConstraintTargetExt", the parent "EntityExt", the size 0x40; the type at
+ * D_5945c20) with the field record "Constraint" at +0x38. Its vtable is at
+ * 0x16d19b0 (config/vtables.derived.base.txt); its destructors are the
+ * root's (slots 0 and 1 are 0x1386090 and 0x1386110, folded), so the
+ * constraint is held by plain pointer: the constraint that makes the target
+ * stores itself there (FUN_00ccd350) and clears it before it takes the
+ * target out of its node (FUN_00ccd4f0). Built in line by its creator
+ * FUN_00cccbd0: the base built from the name, then the pointer cleared
+ * (0xccccfe) */
+class ConstraintTargetExt : public Object01343880
+{
+  public:
+    ConstraintTargetExt(const Name &name) : Object01343880(name), constraint(0) {}
+
+    virtual ~ConstraintTargetExt() {}
+
+    u8 unknown34[0x4];
+    Constraint *constraint; /* +0x38: "Constraint" */
+};
 
 /* FUN_00ccbc40 registers it (FUN_00cbb0e0 at 0xccca19: the name
  * "Constraint", the parent "PhysicsExt", the size 0x90; the type at
  * D_5945c18) with the field records "ConstraintData" at +0x60,
  * "RigidBodyExt" at +0x68 and +0x70, "ConstraintTargetExt" at +0x78 and
- * +0x80, "broken" +0x88 and "userData" +0x8c */
+ * +0x80, "broken" +0x88 and "userData" +0x8c. Its vtable is at 0x16b92a0
+ * (config/vtables.derived.base.txt), stored by its constructor FUN_00ccd350
+ * and its complete destructor FUN_00ccd4f0, which tail-calls PhysicsExt's
+ * (0xced570). The destructor takes each target that has a node out of it
+ * under the world's write lock (its constraint cleared first); then the
+ * references are released and the base's destructor runs. FUN_00ccd920,
+ * slot 1, is the deleting one. The constructor makes the two targets in a
+ * loop (`lea r14, [r15+r13*8+0x78]`, `cmp r13, 2`). The destructor is the
+ * class's key function, so its file emits the vtable; its other slots are
+ * not traced. */
 class Constraint : public PhysicsExt
 {
   public:
-    u8 unknown5c[0x4];
-    ConstraintData *data;            /* +0x60 */
-    RigidBodyExt *bodies[2];         /* +0x68; derived name */
-    ConstraintTargetExt *targets[2]; /* +0x78: the target of each body; derived name */
-    int broken;                      /* +0x88: "broken" (record kind 0) */
-    unsigned userData;               /* +0x8c: "userData" (record kind 1) */
-};
+    /* FUN_00ccd350 (func_00ccd350.cpp); its creator FUN_00ccbae0 calls it
+     * (0x90 bytes) */
+    Constraint(const Name &name);
+    virtual ~Constraint();
 
-/* FUN_00cccd40 registers it (FUN_00cbb0e0 at 0xccd1a5: the name
- * "ConstraintTargetExt", the parent "EntityExt", the size 0x40; the type at
- * D_5945c20) with the
- * field record "Constraint" at +0x38 */
-class ConstraintTargetExt : public Object01343880
-{
-  public:
-    u8 unknown34[0x4];
-    Constraint *constraint; /* +0x38 */
+    /* the two bodies (FUN_00eadcb0 compares them with a pair's) */
+    RigidBodyExt *bodyA() const /* derived name */
+    {
+        return body0.get();
+    }
+
+    RigidBodyExt *bodyB() const /* derived name */
+    {
+        return body1.get();
+    }
+
+    u8 unknown5c[0x4];
+    Ref00503fb0<ConstraintData> data; /* +0x60: "ConstraintData" */
+    Ref00503fb0<RigidBodyExt> body0;  /* +0x68: "RigidBodyExt"; derived name */
+    Ref00503fb0<RigidBodyExt> body1;  /* +0x70: "RigidBodyExt"; derived name */
+    AtomicRef0045c470<ConstraintTargetExt>
+        targets[2];    /* +0x78: "ConstraintTargetExt"; derived name */
+    int broken;        /* +0x88: "broken" (record kind 0) */
+    unsigned userData; /* +0x8c: "userData" (record kind 1) */
+
+  private:
+    /* the target taken out of its node under the world's write lock: the
+     * target and its node are read before the lock is taken (`mov rbx,
+     * [r15+0x28]` before `call 0xd8f040`), the reference read again after
+     * the store at +0x38 (`mov r15, [r14+0x78]` at 0xccd525) */
+    static inline void
+    detach(const AtomicRef0045c470<ConstraintTargetExt> &target); /* derived name */
+
+    /* detach and removeLocked are defined with the destructor
+     * (leaf_00ccd4f0.cpp), where the world's lock is known: the physics
+     * units that read the class through this header (FUN_00eadcb0) cannot
+     * include the script registry's header with Havok's (each declares the
+     * placement new) */
+    static inline void removeLocked(Object016b85e0 *node,
+                                    ConstraintTargetExt *target); /* derived name */
 };
 
 static_assert(offsetof(ConstraintData, maxLinearImpulse) == 0x48 &&

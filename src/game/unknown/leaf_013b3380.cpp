@@ -1,41 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016cb7d0.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_renderable008f3650.h"
 
-/* derived names: the class whose vtable is at 0x16b9a30
- * (config/vtables.derived.base.txt, stored by FUN_00cf2bb0 FUN_013b3380 FUN_013b3430), derived from
- * Object016cb7d0 (the class whose destructor is 0x13671a0): the base's slots and fields are not traced,
- * so the bytes below the first member here are the base's or this class's.
- * Its own fields are traced only where its destructor FUN_013b3380 tears them
- * down (the counted reference at +0x100); the rest are not traced. */
+/* derived name: the type slot 8 looks for among the node's components */
 extern Type00503fb0 *D_5948180;
-
-class Object016b9a30 : public Object016cb7d0 /* derived name */
-{
-  public:
-    virtual ~Object016b9a30();
-    /* slot 5: 0xcf54b0; not traced */
-    virtual int FUN_000058a0(Object016b85e0 *node);
-    /* slot 7: 0xcf5530 (it calls Object00ced570's slot 7 first) */
-    virtual void FUN_001af750();
-    /* slot 8 */
-    virtual void slot8();
-
-  private:
-    u8 unknown78[0x28];
-    u8 flagsa0; /* +0xa0: bit 5 lets slot 7 follow the source at +0x68 */
-    u8 unknowna1[0xb];
-    int unknownac; /* +0xac: slot 7 hands the node's components whether it is set */
-    u8 unknownb0[0x50];
-    /* +0x100: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held100;
-    u8 unknown108[0x8];
-    Float4A position110; /* +0x110: the node's position, copied by slot 7 */
-    Float4A rotation120; /* +0x120: the node's rotation, copied by slot 7 */
-};
 
 /* derived names: the object of kind 6 (+0xb0) the reference at +0x68 may
  * hold: a table at +0xc8 whose entries (0x40 bytes each, at +0x70) it
@@ -69,7 +39,7 @@ struct Setting00cf5b00 { /* derived name */
 void FUN_00cf5b00(Object016b85e0 *node,
                   const Setting00cf5b00 *setting); /* derived name; leaf_00cf5b00.cpp */
 
-/* Object00ced570's slot 7 (0xcebe40), written so far as a function of its
+/* PhysicsExt's slot 7 (0xcebe40), written so far as a function of its
  * object (leaf_00cebe40.cpp); its header names the slot after the base's
  * empty one, so a qualified call would reach 0x1af750 */
 void FUN_00cebe40(Object016b9108 *node); /* derived name */
@@ -78,14 +48,14 @@ void FUN_00cebe40(Object016b9108 *node); /* derived name */
  * destructor FUN_013671a0 runs as a tail call. FUN_013b3430, slot 1, is
  * the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
-Object016b9a30::~Object016b9a30() {}
+RigidBodyExt::~RigidBodyExt() {}
 
 /* derived name: slot 8: the first component of the node at +0x28 (the
  * pointer slot 6 of Object01343880 sets) whose type
  * is the one the pointer at 0x5948180 holds or derives from it (the node's
  * reader count not taken): its flag 2 at +0x3a cleared and its int at +0x40
  * set to 1 where it is 0. */
-void Object016b9a30::slot8()
+void RigidBodyExt::slot8()
 {
     Object016b85e0 *node = this->node;
     const Type00503fb0 *type = D_5948180;
@@ -113,23 +83,22 @@ void Object016b9a30::slot8()
 // beside the guard; the reference's emptying peels its first exchange (the null test after it threaded
 // away on the known source, where the base enters the loop at the exchange and tests); the thread flag
 // read through __tls_get_addr single-unit (initial-exec in the base)
-void Object016b9a30::FUN_001af750()
+void RigidBodyExt::FUN_001af750()
 {
     FUN_00cebe40(this);
-    Source00cf5530 *source = static_cast<Source00cf5530 *>(held68.get());
-    if (source && source->kind == 6 && (flagsa0 & 0x20)) {
+    Source00cf5530 *source = static_cast<Source00cf5530 *>(PhysicsShape.get());
+    if (source && source->kind == 6 && (volumeFlags & 0x20)) {
         Entry00cf5530 *entries = source->table->entries;
         if (!entries) {
-            held68.clear();
-            unknown58 = 0;
-            flags |= 1;
+            PhysicsShape.clear();
+            setActive(0);
             return;
         }
-        setUnknown5c(entries[source->index].value);
+        setSelfFilter(entries[source->index].value);
     }
     Object016b85e0 *node = this->node;
-    position110 = node->position;
-    rotation120 = node->rotation;
+    originalPosition = node->position;
+    originalRotation = node->rotation;
     Setting00cf5b00 setting;
     setting.enabled = unknownac != 0;
     if (setting.enabled)

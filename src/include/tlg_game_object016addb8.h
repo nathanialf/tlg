@@ -11,18 +11,17 @@
 /* derived names: the class whose vtable is at 0x16addb8
  * (config/vtables.derived.base.txt, stored by FUN_007aa1d0 FUN_007aa640), 0x3d0 bytes
  * (`mov edi, 0x3d0` before operator new in its creator FUN_007a6be0),
- * derived from Object016c7880 (its constructor 0x7aa1d0 first calls 0x7a7110, that
+ * derived from RagdollNodeConstraint (its constructor 0x7aa1d0 first calls 0x7a7110, that
  * class's constructor). Its constructor is not written; its fields are
  * traced where the destructor (leaf_007aa640.cpp, the class's key function,
  * so that unit emits the vtable) tears them down. */
-class Object016addb8 : public Object016c7880 /* derived name */
+class Object016addb8 : public RagdollNodeConstraint /* derived name */
 {
   public:
     Object016addb8(const Name &name); /* 0x7aa1d0, its row named after it (D15) */
     virtual ~Object016addb8();
 
   private:
-    u8 unknowne0[0x18];
     /* +0xf8: handed to FUN_00c5a160 by the destructor before the node at
      * +0xb0 is let go, then released */
     Ref00503fb0<Object01343880> heldf8;

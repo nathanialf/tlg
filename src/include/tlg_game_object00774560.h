@@ -29,6 +29,10 @@ struct Vector0077bac0 { /* derived name */
     float y;
     float z;
 
+    /* left unset: DynamicsAerial's constructor leaves its +0x110 alone (no
+     * store there in FUN_00760f90) */
+    Vector0077bac0() {}
+
     Vector0077bac0(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
     Vector0077bac0(const Vector0077bac0 &o) : x(o.x), y(o.y), z(o.z) {}

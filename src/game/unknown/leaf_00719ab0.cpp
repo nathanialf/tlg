@@ -11,7 +11,7 @@
  * (FUN_00cbc2d0 with the name of the formatted text) */
 void Object016ac7c8::FUN_001af750()
 {
-    Object00ced570::FUN_001af750();
+    PhysicsExt::FUN_001af750();
     if (unknownc00 && namedbf8 && node) {
         const char *name = namedbf8->name.string();
         const char *nodeName = node->name.string();

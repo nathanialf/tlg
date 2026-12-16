@@ -7,7 +7,7 @@
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016cb7d0.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* FUN_00c63220, the new object of links the constructor holds at +0xe8
  * (0x80 from 0x7b288d), is declared with the links
@@ -16,13 +16,13 @@
 /* derived names: the class whose vtable is at 0x16adf60
  * (config/vtables.derived.base.txt, stored by FUN_007b2850 FUN_007b2a80 FUN_007b2b40), 0x130 bytes
  * (`mov edi, 0x130` before operator new in its creator FUN_007b26f0),
- * derived from Object016cb7d0 (its destructor 0x7b2a80 tail-calls 0x13671a0,
- * which tail-calls 0xced570: the chain Object016cb7d0, Object00ced570,
+ * derived from VolumeExt (its destructor 0x7b2a80 tail-calls 0x13671a0,
+ * which tail-calls 0xced570: the chain VolumeExt, PhysicsExt,
  * Object01343880, Object016b9108; the constructor 0x7b2850 calls 0xcb6310,
  * the root's constructor, with the bases' constructors inlined). Its fields
  * are typed from the constructor's stores and the destructor's release of
  * +0xe8, and are not traced further. */
-class Object016adf60 : public Object016cb7d0 /* derived name */
+class Object016adf60 : public VolumeExt /* derived name */
 {
   public:
     Object016adf60(const Name &name); /* 0x7b2850, its row named after it (D15) */
@@ -33,13 +33,7 @@ class Object016adf60 : public Object016cb7d0 /* derived name */
     friend void FUN_007b2c00(Object016adf60 *self);
 
   private:
-    u8 unknown78[0x8];
-    int unknown80;    /* +0x80 */
-    int unknown84;    /* +0x84 */
-    int unknown88;    /* +0x88 */
-    Float4 unknown8c; /* +0x8c: the x axis (FLOAT4_X: `mov eax, 0x3f800000; vmovd xmm2, eax`) */
-    Float4 unknown9c; /* +0x9c: the x axis */
-    u8 unknownac[0x4];
+    u8 unknownac[0x4]; /* +0xac, in the base's tail padding */
     Float4 rotationb0; /* +0xb0: (0, 0, 0, 1) from the constructor */
     Float4 rotationc0; /* +0xc0: (0, 0, 0, 1) from the constructor */
     float unknownd0;   /* +0xd0: 1 from the constructor */

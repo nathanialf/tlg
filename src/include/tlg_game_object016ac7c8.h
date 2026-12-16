@@ -4,12 +4,12 @@
 #define TLG_GAME_OBJECT016AC7C8_H
 
 #include "tlg_game_array.h"
-#include "tlg_game_object00ced570.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_types.h"
 
 /* derived names: the class whose vtable is at 0x16ac7c8
  * (config/vtables.derived.base.txt, stored by FUN_00704230 FUN_00712f40),
- * over Object00ced570 (slot 7, 0x719ab0, runs that class's slot 7,
+ * over PhysicsExt (slot 7, 0x719ab0, runs that class's slot 7,
  * 0xcebe40, first, then names the object at +0xbf8 after itself and its
  * node, leaf_00719ab0.cpp), 0xade0 bytes (`mov edi, 0xade0` before operator
  * new in its creator FUN_006e1da0). Its constructor 0x704230 stores this
@@ -17,7 +17,7 @@
  * another object's, one it allocates. Its constructor and its destructor
  * (slot 0, 23,170 bytes) are not written; of its fields only the ones slots
  * 7 and 10 read are traced. */
-class Object016ac7c8 : public Object00ced570 /* derived name */
+class Object016ac7c8 : public PhysicsExt /* derived name */
 {
   public:
     Object016ac7c8(const Name &name); /* 0x704230, its row named after it (D15) */

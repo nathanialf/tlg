@@ -32,6 +32,20 @@ void FUN_002049f0(int kind, bool flag, void *first, void *second); /* derived na
 class Object00c254e0 : public Object016ba190 /* derived name */
 {
   public:
+    /* built in line by its creator FUN_00c25350 after Object016ba190's
+     * constructor (`call 0xd23490`), in the order the stores are made
+     * (0xc2546e to 0xc254a1) */
+    Object00c254e0(const Name &name) : Object016ba190(name)
+    {
+        layer = 16;
+        unknown34 = 2;
+        id = 0;
+        unknownfc = 1.0f;
+        flags16 |= 1;
+        category = 1;
+        renderableFlags = 1;
+    }
+
     virtual ~Object00c254e0();
 
     unsigned id;     /* +0xf8: zero from the creator */
@@ -40,6 +54,11 @@ class Object00c254e0 : public Object016ba190 /* derived name */
 
 static_assert(sizeof(Object00c254e0) == 0x100 && __builtin_offsetof(Object00c254e0, id) == 0xf8,
               "Object00c254e0: the registered DebugMesh");
+
+/* derived name: raised by each Object016a76f8 made (`inc dword [0x57c9b10]`
+ * at 0x204211 and 0x760b71), 0x1192 from FUN_001bd010 (0x1bda23); nothing
+ * else reads it */
+extern int D_57c9b10;
 
 /* derived names: the class whose vtable is at 0x16a76f8
  * (config/vtables.derived.base.txt), the registered "DebugGeometry" (the
@@ -56,6 +75,15 @@ static_assert(sizeof(Object00c254e0) == 0x100 && __builtin_offsetof(Object00c254
 class Object016a76f8 : public Object00c254e0 /* derived name */
 {
   public:
+    /* built in line by its creators FUN_00204080 and FUN_007609e0: the
+     * table emptied (+0x108 to +0x520), the count of the objects made
+     * raised, the flags 3 (0x2041dc to 0x204217) */
+    Object016a76f8(const Name &name) : Object00c254e0(name)
+    {
+        ++D_57c9b10;
+        flags = 3;
+    }
+
     virtual ~Object016a76f8();
 
     /* derived name: the layer made 16 less bit 1 of the flags
@@ -88,6 +116,24 @@ class Object016a76f8 : public Object00c254e0 /* derived name */
 
 static_assert(sizeof(Object016a76f8) == 0x540 && __builtin_offsetof(Object016a76f8, flags) == 0x100,
               "Object016a76f8: the registered DebugGeometry");
+
+/* derived names: a class derived from Object016a76f8, its vtable at
+ * 0x16ac868 (stored by its creator FUN_007609e0); its complete destructor
+ * FUN_00760bc0 (leaf_00760bc0.cpp) has its own body empty, so the base
+ * destructor runs as a tail call; slot 1 (0x760bd0) the deleting destructor
+ * calling 0x204320 before operator delete. Built in line by the creator:
+ * Object016a76f8's constructor, then bit 4 of the flags at +0x38
+ * (`or byte [rbx+0x38], 0x10` at 0x760b8b) */
+class Object00760bc0 : public Object016a76f8 /* derived name */
+{
+  public:
+    Object00760bc0(const Name &name) : Object016a76f8(name)
+    {
+        renderableFlags |= 0x10;
+    }
+
+    virtual ~Object00760bc0();
+};
 
 /* derived names: a counted reference to such an object, given up by
  * shutdown(): every entry of the table handed to FUN_002049f0, the table

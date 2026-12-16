@@ -34,7 +34,7 @@ static inline void moveBy(Float4A &position, float x, float y, float z) /* deriv
 // store, the z add and the three stores shared by the three ways; here each
 // lane is stored after its add. The source of the three sums before the
 // stores (a vector sum assigned whole without w) is the lead.
-void Object016c7880::move(float time, const Offset016c7880 *offset)
+void RagdollNodeConstraint::move(float time, const Offset016c7880 *offset)
 {
     position60 = node38.get()->unknown120;
     if (mode == 1) {

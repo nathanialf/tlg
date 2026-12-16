@@ -233,8 +233,7 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     Constraint *constraint = static_cast<Constraint *>(node->component(D_5945c18));
     if (!constraint)
         return;
-    Object016d1b90 *ragdoll =
-        static_cast<Object016d1b90 *>(static_cast<Object016b9108 *>(constraint->data));
+    Object016d1b90 *ragdoll = static_cast<Object016d1b90 *>(constraint->data.get());
     if (!ragdoll)
         return;
     Float4A up;

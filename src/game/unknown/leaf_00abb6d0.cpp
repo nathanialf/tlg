@@ -27,9 +27,9 @@ void FUN_0075f7e0(Object016b85e0 *node, const Array01343a80<Name> &names,
  * its flags with it (`or ecx, 0x10000000; cmp edx, ecx; je`) */
 static inline void flag(RigidBodyExt *component) /* derived name */
 {
-    const unsigned flags = component->flags64 | 0x10000000;
-    if (component->flags64 != flags) {
-        component->flags64 = flags;
+    const unsigned flags = component->nonContactGroup | 0x10000000;
+    if (component->nonContactGroup != flags) {
+        component->nonContactGroup = flags;
         component->flags |= 4;
     }
 }

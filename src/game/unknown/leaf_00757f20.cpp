@@ -37,8 +37,8 @@ void FUN_00757f20(Float4Data *place, Object016b85e0 *node, unsigned slot) /* der
         *place = node->unknown120;
         return;
     }
-    ConstraintTargetExt *target = constraint->targets[slot];
-    ConstraintPivot *pivot = castPivot(constraint->data);
+    ConstraintTargetExt *target = constraint->targets[slot].get();
+    ConstraintPivot *pivot = castPivot(constraint->data.get());
     Object016b85e0 *holder = target ? target->node : 0;
     const Float4A point = pivot ? Float4A(reinterpret_cast<const Float4Data &>(pivot->pivots[slot]))
                                 : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
