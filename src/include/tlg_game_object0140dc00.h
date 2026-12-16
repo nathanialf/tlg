@@ -99,7 +99,10 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    /* slot 5, FUN_014123d0 (func_010ef520.cpp): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
@@ -138,9 +141,13 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_01413df0(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    /* slot 9, FUN_01414a10 (not written: a second user of slerp in its file
+     * is not inlined; round 1936C): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown114 and unknown118 as its two factors */
+    virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */
     virtual void slot11(); /* derived name; not traced */
 
@@ -380,9 +387,13 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_0141bbb0(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    /* slot 9, FUN_0141bda0 (not written: a second user of slerp in its file
+     * is not inlined; round 1936C): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown114 and unknown118 as its two factors */
+    virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */
     virtual void slot11(); /* derived name; not traced */
 
@@ -415,7 +426,10 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    /* slot 5, FUN_0141a190 (func_010fee00.cpp): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
@@ -652,7 +666,10 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    /* slot 5, FUN_014328f0 (func_0113d440.cpp): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
 
@@ -690,9 +707,13 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_01434330(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    /* slot 9, FUN_01434f50 (not written: a second user of slerp in its file
+     * is not inlined; round 1936C): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown114 and unknown118 as its two factors */
+    virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */
     virtual void slot11(); /* derived name; not traced */
 

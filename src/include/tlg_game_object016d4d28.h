@@ -16,11 +16,14 @@ Float4A *FUN_0135b050(const Float4A *rotation,
 
 /* derived name: a frame with its position made relative to an origin's: the
  * frame's lanes copied, then x, y and z less the origin's point (slot 1 of
- * every class of this shape, FUN_013e73c0 and its seventeen copies) */
+ * every class of this shape, FUN_013e73c0 and its seventeen copies): the
+ * frame's two vectors read as plain floats, lane by lane (Frame016c1128's
+ * constructor over Float4Data) */
 inline Frame016c1128 offsetFrom(const Frame016c1128 &frame,
                                 const Frame016c1128 &origin) /* derived name */
 {
-    Frame016c1128 offset(frame.unknown0, frame.unknown10);
+    Frame016c1128 offset(static_cast<const Float4Data &>(frame.unknown0),
+                         static_cast<const Float4Data &>(frame.unknown10));
     const Float4 point(origin.unknown0);
     offset.unknown0.x -= point.x;
     offset.unknown0.y -= point.y;
@@ -355,9 +358,13 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     /* slot 6 (FUN_01403470, func_0108cf60.cpp): FUN_014622f0's body over
      * this class's entries */
     virtual void FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual void slot8(); /* derived name; not traced */
+    /* slot 9, FUN_01403660 (not written: a second user of slerp in its file
+     * is not inlined; round 1936C): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown114 and unknown118 as its two factors */
+    virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */
     virtual void slot11(); /* derived name; not traced */
 
@@ -389,12 +396,12 @@ class Object016d5710 : public Object016d56e8 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; the constructor's last call */
-    /* slot 7, FUN_01401a00 (func_0108cf60.cpp): the frame between two about
-     * a pivot */
-    virtual Frame016c1128 slot7(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+    /* slot 5, FUN_01401a00 (func_0108cf60.cpp): the frame between two about a pivot,
+     * unknown110[2] and unknown110[3] its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
                                 const Float4A &pivot); /* derived name */
+    virtual void slot6(); /* derived name; the constructor's last call */
+    virtual void slot7(); /* derived name; not traced */
 
   protected:
     int unknown9c;                           /* +0x9c: in the base's tail padding; 0 */

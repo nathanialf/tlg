@@ -303,30 +303,15 @@ void FUN_0108d120(Vector4Loop *out, const Float4A *target, const Float4A *vector
     }
 }
 
-/* derived names: FUN_01401a00, the turn of FUN_013f3670 (no row) through
- * its out-of-line caller, untyped as FUN_013439c0's arguments (its out
- * stored by `vmovups` at 0x13f37e9, its rotation read by `vmovups` at
- * 0x13f3690, both given 16-byte aligned locals here) */
-void FUN_013f33a0(void *result, const void *value, float scale); /* derived name */
-
-/* slot 7: the frame between `from` and `to` about the pivot: each position's
+/* slot 5: the frame between `from` and `to` about the pivot: each position's
  * offset from the pivot made a direction when it is long enough, the length
  * blended by the first factor, `to`'s direction turned toward `from`'s by
  * the turn FUN_01401f60 finds scaled by the same weight; the rotation the
- * slerp at the second factor */
-// NONMATCHING: 1370 bytes for 1372, 125/278 by position in a mini with leaf_01401f60, leaf_013d0100,
-// func_00f509e0, leaf_0134b990 and leaf_013f33a0 (round 1932C). The frames copied before the
-// factors are read (the rotations loaded first and spilled, the base's) and `rest` computed in
-// the entry (MachineSink takes it to the block of the second length: the base's 0x1401b7e); the
-// turned point read back at a float's alignment (no 64-bit widening) and the nlerp's target built
-// from four floats (its dot's order) are the base's. Left: (1) the entry's registers (to.x/y/z
-// 6/7/1 for 7/1/2; 1.0, weight, from.y 10/11/12 for 11/12/10) and the first length's block (the
-// base subtracts all three lanes before the products and stores; the direction's spill slots
-// -0xd4/-0xd0/-0xc0 in lane order); (2) `lea rbx, [r14 + 0x10]` (0x1401d38), the base's address of
-// the rotation kept over the arc's calls: CodeGenPrepare folds a shared address unless one of its
-// uses is not a load or store (CodeGenPrepare.cpp:3018, 3111); with it placed, every instruction
-// after it is the base's but the final store's `[rbx]`.
-Frame016c1128 Object016d5710::slot7(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+ * slerp at the second factor. The result is built by assignment from
+ * zero and the unit's VECTOR_W: the rotation's 16-byte copy keeps its
+ * address (`lea rbx, [r14 + 0x10]`, 0x1401d38) for the last store
+ * (0x1401f33 `[rbx]`) */
+Frame016c1128 Object016d5710::slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
                                     const Float4A &pivot)
 {
     const Frame016c1128 a(from);
@@ -335,9 +320,9 @@ Frame016c1128 Object016d5710::slot7(float t, const Frame016c1128 &from, const Fr
     const float weight = s * unknown110[2];
     const float rest = 1.0f - weight; /* derived name */
     const float turnWeight = s * unknown110[3];
-    Frame016c1128 result;
-    Float4 toward(b.unknown0.x - pivot.x, b.unknown0.y - pivot.y, b.unknown0.z - pivot.z,
-                  b.unknown0.w);
+    Frame016c1128 result(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                         reinterpret_cast<const Float4A &>(VECTOR_W));
+    Float4 toward(relativeTo(b.unknown0, pivot.x, pivot.y, pivot.z));
     const float toLength = sqrtf(toward.x * toward.x + toward.y * toward.y + toward.z * toward.z);
     if (toLength > 1e-10f) {
         const float scale = 1.0f / toLength;

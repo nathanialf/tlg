@@ -185,6 +185,13 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
  * leaf_01401f60.cpp */
 void FUN_01401f60(void *out, const void *from, const Float4 &to); /* derived name */
 
+/* derived names: FUN_01401a00 and its copies scale that turn by a weight
+ * through FUN_013f33a0 (leaf_013f33a0.cpp), the turn of FUN_013f3670 (no
+ * row) through its out-of-line caller, untyped as FUN_013439c0's arguments
+ * (its out stored by `vmovups` at 0x13f37e9, its rotation read by `vmovups`
+ * at 0x13f3690, both given 16-byte aligned locals by the callers) */
+void FUN_013f33a0(void *result, const void *value, float scale); /* derived name */
+
 /* derived name: a rotation turned in place by another before it
  * (leaf_013cf1d0.cpp) */
 Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */

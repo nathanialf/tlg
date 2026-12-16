@@ -116,9 +116,12 @@ class Object016d5eb8 : public Object016d5e90 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
+    /* slot 5, FUN_0143ca50 (func_0114ccd0.cpp): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown110.z and unknown110.w as its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
+    virtual void slot6();                              /* derived name; not traced */
+    virtual void slot7();                              /* derived name; not traced */
 
   protected:
     int unknown9c;  /* +0x9c: in the base's tail padding; 0 from the constructor */
@@ -263,9 +266,12 @@ class Object016d7de8 : public Object016d7dc0 /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
-    virtual void slot7(); /* derived name; not traced */
+    /* slot 5, FUN_01494610 (func_012eb300.cpp): the frame between two about a pivot,
+     * FUN_01401a00's body with unknown110.z and unknown110.w as its two factors */
+    virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
+    virtual void slot6();                              /* derived name; not traced */
+    virtual void slot7();                              /* derived name; not traced */
 
   private:
     int unknown9c;   /* +0x9c: in the base's tail padding; 0 from the constructor */

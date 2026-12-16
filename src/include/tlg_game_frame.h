@@ -44,6 +44,19 @@ struct Frame016c1128 { /* derived name */
     {
     }
 
+    /* from a position and a rotation held as aligned vectors, each member
+     * assigned whole (Float4A's own assignment: one 16-byte copy through
+     * the member's address, which stays live for the stores after it:
+     * FUN_01401a00 builds its result so, the rotation's VECTOR_W copied at
+     * 0x1401a98..0x1401aa0, its address kept (`lea rbx`, 0x1401d38) for the
+     * store at 0x1401f33), as
+     * JointFrame013eb0a0's constructor (tlg_game_joint013eb0a0.h) */
+    Frame016c1128(const Float4A &position, const Float4A &rotation)
+    {
+        unknown0 = position;
+        unknown10 = rotation;
+    }
+
     Frame016c1128 &operator=(const Frame016c1128 &o)
     {
         unknown0 = o.unknown0;
