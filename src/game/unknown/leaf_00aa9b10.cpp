@@ -46,7 +46,10 @@ void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, 
  * reads as non-zero or bit 0 of its flags is set; 1 result, else 0 */
 /* The third argument's int is copied out of the reader's slot before the lookup: the base loads it
  * between the walk's guard and its loop (`mov ecx, [rbp-0xa4]` at 0xaabfa3), which keeps the guard's and
- * the latch's exits apart (round 1864E). */
+ * the latch's exits apart (round 1864E). Written as a header inline returning the int (round 1866E):
+ * 36/157 in the same mini; the inlined reader's allocas go to the top of the frame (its reader at
+ * rbp-0x50, the base's at rbp-0x90; the int at rbp-0x94, the base's rbp-0xa4), the registers follow and
+ * the walk's latch splits (`xor ebx, ebx` twice). */
 int FUN_00aabe40(lua_State *state)
 {
     Object016b9108 *object = 0;

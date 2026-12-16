@@ -54,6 +54,12 @@ class Object016c7948 : public Object016b85e0 /* derived name */
      * it on the edge it finds by name) */
     virtual void removeEdge(int index); /* derived name */
 
+    /* the edge at an index of PathEdge (FUN_0034c810, in line) */
+    Object016aeab0 *edge(int index) const /* derived name */
+    {
+        return PathEdge.at(index).get();
+    }
+
   protected:
     /* +0x238, +0x240, +0x248: the types of the graph, its nodes and its
      * edges; each derived constructor stores its own three after this

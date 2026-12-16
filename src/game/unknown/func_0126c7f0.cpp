@@ -386,12 +386,13 @@ void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *unused, int 
  * the C library's kernel at run time, 0x12626f2): whether the turned segment
  * is at least 45 degrees off the y axis. The object and the third argument
  * are not read; the types are not traced. */
-// NONMATCHING: 69/75, 332 bytes as the base (round 1802F, 4 compiles). The IR is the base's
-// order (x, y, z read in turn from the returned point, (y2 + x2) + z2), and the registers are
-// the base's; this backend loads z before y and sums (x2 + z2) + y2 (MachineCombiner), where
-// the base keeps the order (0x1262647 to 0x1262665: y's square added before z's is made). The
-// same association class as FUN_0102ff00's sums (func_0102fcb0.cpp). Written with x, z, y
-// read in turn the loads are the base's but the squares all come first.
+// NONMATCHING: 64/75, 332 bytes as the base (round 1874S). The point is read once by value (x, y, z
+// loaded in turn after the call, 0x1262647..0x1262650) and every instruction is in the base's order;
+// only the registers differ: here x, y, z take xmm1, xmm2, xmm0 and the cosine's last add writes z's
+// register (`vaddss xmm0, xmm1, xmm0`), the base x, y, z in xmm0, xmm1, xmm2 and the last add into the
+// first sum's (0x12626bf `vaddss xmm0, xmm0, xmm2`): the greedy allocator's choice for the value
+// hinted to xmm0. Read through a reference (71/75 under the 2026-12-13 compiler) z is loaded after
+// the first add, where the base loads all three first.
 struct Segment012625f0 { /* derived name */
     u8 unknown0[0x10];
     Float4 start; /* +0x10 */
@@ -410,7 +411,7 @@ int FUN_012625f0(Object016c29c8 *, const Segment012625f0 *segment, void *,
 {
     Float4A direction(segment->end.x - segment->start.x, segment->end.y - segment->start.y,
                       segment->end.z - segment->start.z, segment->end.w);
-    const Float4A &turned = *FUN_0134b990(&holder->rotation, &direction);
+    const Float4A turned = *FUN_0134b990(&holder->rotation, &direction);
     const float lengthSquared = turned.x * turned.x + turned.y * turned.y + turned.z * turned.z;
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     const Vec4 &up = VECTOR_Y.v;

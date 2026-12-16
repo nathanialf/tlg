@@ -59,7 +59,7 @@ Object016d5ce0::Object016d5ce0(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }
@@ -135,13 +135,20 @@ static inline const Float4 &turned0113f6f0(Vector4 &rotation, const Float4 &posi
  * the cone's; inside the half the direction is copied, outside it is
  * rotated by the difference (its sign by the side) through FUN_0134b990.
  * In this file for its VECTOR_W (0x5ad3520). */
+// NONMATCHING: no row (ruled round 1878S): equal 292 B single-unit and in its
+// mini, but the body holds two stand-ins: the reinterpret_cast of the Vector4
+// rotation to Float4A & for FUN_00fdae80 (the call below the turn), and the
+// memcpy standing in for the early Float4 -> Float4A copy (vmovups load and
+// store, 0x113f768). A cast-free form equal later returns the row.
 void FUN_0113f6f0(Float4A *out, const Float4 *in, int side, float cone,
                   float cosine) /* derived name */
 {
     const float half = cone * 0.5f;
     const float angle = acosf(clamp0113f6f0(-cosine, -1.0f, 1.0f)) * 57.295776f;
     if (angle < half) {
-        *reinterpret_cast<Float4 *>(out) = *in;
+        /* copied as sixteen plain bytes: unaligned on both sides (`vmovups`
+         * load and store, 0x113f768) */
+        memcpy(out, in, sizeof(Float4));
         return;
     }
     const float turn = (side ? angle - half : half - angle) * 0.017453292f;
@@ -623,7 +630,6 @@ void FUN_0113e970(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float cosine = a.x * bx + a.y * by + a.z * bz;
     const float degrees =
         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f * t;
-    Vector4 turn = VECTOR_W;
     const Vector4 &half = VECTOR_HALF;
     const float hx = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
     const float hy = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
@@ -633,12 +639,9 @@ void FUN_0113e970(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float sy = cosf(hy);
     const float sz = cosf(hz);
     const float cw = cosf(hw);
-    lane(turn.v, 0) = x * sx;
-    lane(turn.v, 1) = y * sy;
-    lane(turn.v, 2) = z * sz;
-    lane(turn.v, 3) = cw;
+    const Float4A turn(x * sx, y * sy, z * sz, cw);
     out->set(a.x, a.y, a.z, a.w);
-    FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
+    FUN_0134b990(&turn, out);
     out->set(length * out->x, length * out->y, length * out->z, out->w);
 }
 
@@ -649,8 +652,8 @@ void FUN_0113e970(Float4A *out, const Float4 *from, const Float4 *to, float t) /
 void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry0113d440 &entry = entries.at(unknowne8);
-    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
-    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    const Float4A &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
@@ -658,4 +661,18 @@ void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c11
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
+}
+
+/* derived names: FUN_0140c010's shape (func_010c30a0.cpp) with this file's
+ * VECTOR_Z as the axis (`lea rsi` of the copy 0x5ad3530 at 0x143604e): the
+ * vector FUN_00f541c0 makes of the value's three lanes (read at 0x1436040..
+ * 0x1436049), assigned to the result with one aligned move, the result
+ * returned. FUN_01435fd0 reads through the returned reference.
+ * kept out of line (NOINLINE, D106): the base calls it at its one site
+ * (k106.tsv, round 1864S), 94 bytes: under the link's threshold, so this
+ * build would inline it at the written call */
+NOINLINE Float4A &FUN_01436020(Float4A &result, const Float4 &value) /* derived name */
+{
+    result = FUN_00f541c0(VECTOR_Z.data(), value.x, value.y, value.z);
+    return result;
 }

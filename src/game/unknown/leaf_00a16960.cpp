@@ -106,7 +106,7 @@ extern Object057c9390 *D_57c9390;
  * Names (FUN_00c91140) and its third as a number (FUN_00c8d380) and, both
  * names not empty, pushes the value FUN_00a16ad0 gives for them with the
  * number added; returns 1, else 0 */
-// NONMATCHING: 97/106 (round 622D), FUN_00a16e20's residual: the post-RA scheduler lifts `mov rsi, r15; shl rsi, 5`
+// NONMATCHING (in a mini with leaf_00c91140.cpp): 97/106 (round 622D), FUN_00a16e20's residual: the post-RA scheduler lifts `mov rsi, r15; shl rsi, 5`
 // above the push's stores where the base keeps `mov rax, r15; shl rax, 5` before the `lock xadd`
 int FUN_00a16c30(lua_State *state) /* derived name */
 {
@@ -131,7 +131,7 @@ int FUN_00a16c30(lua_State *state) /* derived name */
 /* derived names: a script C function: reads its first two arguments as
  * Names (FUN_00c91140) and, both not empty, pushes the value FUN_00a16ad0
  * gives for them with nothing added; returns 1, else 0 */
-// NONMATCHING: 84/93, 370 bytes as the base (round 606D: FUN_00a162b0 defined, both indexes kept across
+// NONMATCHING (in a mini with leaf_00c91140.cpp): 84/93, 370 bytes as the base (round 606D: FUN_00a162b0 defined, both indexes kept across
 // FUN_00a16ad0). Left: the post-RA scheduler: the base keeps `mov rax, r15; shl rax, 5` after the push's stores,
 // before the `lock xadd`, where the build renames it to rsi and lifts it above them (with -post-RA-scheduler=false
 // the build has the base's order: scratch d606/e20n.o)

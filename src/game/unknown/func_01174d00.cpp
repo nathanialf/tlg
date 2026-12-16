@@ -24,7 +24,7 @@ Object016d6178::Object016d6178(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }

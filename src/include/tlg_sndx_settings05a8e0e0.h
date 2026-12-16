@@ -19,10 +19,13 @@ struct Request00f02560 { /* derived name */
 };
 
 /* derived name: a link of a ring, the ring's head one of them; a link alone
- * points at itself */
+ * points at itself. Its third word is what the link belongs to, null in a
+ * ring's head: FUN_00f021a0 takes the free ring's last slot as `[[ring+8]+0x10]`
+ * (0xf022b8) and finds none when that is null */
 struct Link05a8e0e0 { /* derived name */
     Link05a8e0e0 *next;
     Link05a8e0e0 *prev; /* +0x8 */
+    void *owner;        /* +0x10; derived name */
 };
 
 /* derived name: a link taken off its ring, alone again; one alone is left */
@@ -52,7 +55,7 @@ struct Settings05a8e0e0 { /* derived name */
     s32 streamLock; /* +0x54: a spin lock held while the stream ring changes (FUN_00f00600) */
     u8 unknown58[0x18];
     Link05a8e0e0 streamRing; /* +0x70: a stream given back goes after its head (FUN_00f00600) */
-    u8 unknown80[0x14];
+    u8 unknown88[0xc];
     /* +0x94: a count of readers (tlg_sndx_lock.h), one given back by
      * FUN_00f02010 after the slot is on the free ring */
     s32 readers94;
@@ -65,9 +68,11 @@ struct Settings05a8e0e0 { /* derived name */
     u32 currentRequest;        /* +0x110: the slot of the next request served (FUN_00f01e00) */
     s32 requestCount;          /* +0x114: raised by an exchange loop */
     s32 freeLock;              /* +0x118: a spin lock held while the free ring changes */
-    u8 unknown11c[0x24];
+    u8 unknown11c[0xc];
+    /* +0x128: the ring a slot FUN_00f021a0 hands out goes on, after its head */
+    Link05a8e0e0 usedRing; /* derived name */
     Link05a8e0e0 freeRing; /* +0x140: the ring FUN_00f02010 puts a slot on, after its head */
-    u8 unknown150[0x10];
+    u8 unknown158[0x8];
     u32 markRingSize; /* +0x160: the size of a stream's ring of marks (FUN_00f00950) */
     u32 ringSize;     /* +0x164: the size of a player's ring (FUN_00f01a70) */
     /* +0x168 to +0x178: the callbacks the request thread (FUN_00f01e00) runs

@@ -268,8 +268,9 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
 void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
                   float fraction) /* derived name */
 {
-    frame.unknown0 = (to.unknown0 - from.unknown0) * _mm_set1_ps(fraction);
-    frame.unknown0 = frame.unknown0 + from.unknown0;
+    _mm_store_ps(&frame.unknown0.x, (_mm_load_ps(&to.unknown0.x) - _mm_load_ps(&from.unknown0.x)) *
+                                        _mm_set1_ps(fraction));
+    _mm_store_ps(&frame.unknown0.x, _mm_load_ps(&frame.unknown0.x) + _mm_load_ps(&from.unknown0.x));
     frame.unknown10 = to.unknown10;
     makeWPositive(frame.unknown10);
     Vec4 start = _mm_load_ps(&from.unknown10.x);

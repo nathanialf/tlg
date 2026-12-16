@@ -37,7 +37,7 @@ struct Named00236cb0 : Object016b9108 /* derived name */
 
 extern const Type00503fb0 *D_57d49c0; /* derived name: the object's type */
 
-// NONMATCHING: 58 of 63, block layout: the base branches to the 1.0 block (`je`) and places it
+// NONMATCHING (in a mini with func_00503fb0.cpp): 58 of 63, block layout: the base branches to the 1.0 block (`je`) and places it
 // last, after the 0.0 block's `vxorps; jmp`; the build falls into the 1.0 block (`jne` to the
 // 0.0 block). The ternary, a bool pushed as 1.0 or 0.0 and the inverted test give the same or worse
 int FUN_00236cb0(lua_State *state) /* derived name */

@@ -45,7 +45,7 @@ Object016d65f0::Object016d65f0(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }
@@ -160,8 +160,8 @@ Object016c1a48::Object016c1a48(const Name &name)
 void Object016d6668::FUN_0146f820(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry011c9570 &entry = entries.at(unknowne8);
-    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
-    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    const Float4A &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;

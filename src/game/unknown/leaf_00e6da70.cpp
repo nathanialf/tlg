@@ -74,7 +74,7 @@ extern Type00503fb0 *D_5948ec8; /* derived name */
  * object its first argument names (of the type D_5948ec8 points to) and a
  * name its second argument holds; pushes the index of the object's element
  * of that name (-1 for none) and returns 1, else returns 0 */
-// NONMATCHING: 110/120, 467 bytes as the base (round 608D): left the name's release, its `mov; shl` of the index
+// NONMATCHING (in a mini with func_00503fb0.cpp and leaf_00c91140.cpp): 110/120, 467 bytes as the base (round 608D): left the name's release, its `mov; shl` of the index
 // lifted above the push's stores (the post-RA scheduler's class)
 int FUN_00e6da70(lua_State *state) /* derived name */
 {

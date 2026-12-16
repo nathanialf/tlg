@@ -47,8 +47,7 @@ struct Owner00f00600 { /* derived name */
  * requests; a link of the runtime's ring of streams first */
 struct Object00f00860 { /* derived name */
     Link05a8e0e0 link;  /* +0x0 */
-    u8 unknown10[0x8];
-    s32 lock; /* +0x18 */
+    s32 lock;           /* +0x18 */
     u8 unknown1c[0x4];
     u64 unknown20; /* +0x20 */
     int id;        /* +0x28: what the callbacks are given */

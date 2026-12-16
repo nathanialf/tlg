@@ -26,6 +26,9 @@ extern const char D_15a58e3[7]; /* derived name */
 // height is reloaded from the reader's slot after the call (its address escaped to FUN_00c8d380), and
 // the register assignment of the found flag / the int follows. Lead: an SSA copy of the height in the
 // else arm's source (the arm written as an inlined function taking the height by value?), not found.
+// Round 1866E: the point and the three floats read through header inlines returning the value: 45/265,
+// 1503 bytes; the frame is 0x358 for the base's 0x3d8 (the inlined readers' slots shared), so the base's
+// readers are the function's own locals.
 int FUN_00a77b30(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

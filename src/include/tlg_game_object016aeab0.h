@@ -93,6 +93,17 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
             slot11();
     }
 
+    /* the two objects the edge joins (FUN_0034c810 reads them in line) */
+    Marked00822740 *first() const /* derived name */
+    {
+        return held238.get();
+    }
+
+    Marked00822740 *second() const /* derived name */
+    {
+        return held240.get();
+    }
+
   protected:
     /* the derived classes' destructors take the two objects' children out
      * (FUN_00510e10) */

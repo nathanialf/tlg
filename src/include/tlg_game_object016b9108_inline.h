@@ -649,16 +649,6 @@ class Object016d26d8 : public Object016b9108 /* derived name */
     virtual ~Object016d26d8() {}
 };
 
-/* derived names: the class whose vtable is at 0x16d2de0
- * (config/vtables.derived.base.txt, stored by FUN_00e63af0), derived from
- * Object01343880 (tlg_game_object01343880.h: slots 5 to 8 are that class's). Its own
- * fields are not traced. */
-class Object016d2de0 : public Object01343880 /* derived name */
-{
-  public:
-    virtual ~Object016d2de0() {}
-};
-
 /* derived names: the class whose vtable is at 0x16d2f28
  * (config/vtables.derived.base.txt, stored by FUN_00e87bb0), derived from
  * Object01343880 (tlg_game_object01343880.h: slots 5 to 8 are that class's). Its own

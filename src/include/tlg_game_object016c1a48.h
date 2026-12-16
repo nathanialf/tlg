@@ -148,7 +148,7 @@ class Object016d6578 : public Object016d6548 /* derived name */
             unknown78[i] = 0;
         for (int i = 0; i < 4; ++i) {
             ids[i] = -1;
-            frames[i].unknown0 = _mm_setzero_ps();
+            frames[i].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
             frames[i].resetSecond();
         }
     }

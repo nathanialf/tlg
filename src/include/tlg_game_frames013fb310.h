@@ -158,13 +158,13 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count); /* derived name */
 /* derived name: the direction from a point to another made unit length, its
  * w the second point's (the estimate's Newton step, cookbook 3380); the
  * slot 6 functions of the track classes (FUN_014622f0 and its seven copies) */
-inline Float4 direction(const Float4 &from, const Vec4 &to)
+inline Float4 direction(const Float4 &from, const Float4A &to)
 {
-    const float x = lane(to, 0) - from.x;
-    const float y = lane(to, 1) - from.y;
-    const float z = lane(to, 2) - from.z;
+    const float x = to.x - from.x;
+    const float y = to.y - from.y;
+    const float z = to.z - from.z;
     const float scale = 1.0f / sqrtf(x * x + y * y + z * z);
-    return Float4(scale * x, scale * y, scale * z, lane(to, 3));
+    return Float4(scale * x, scale * y, scale * z, to.w);
 }
 
 /* derived name: a frame set from another, its two vectors one by one */

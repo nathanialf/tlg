@@ -35,6 +35,9 @@ class Object016b64f8 : public Object016ba7f8 /* derived name */
     }
 
     virtual ~Object016b64f8();
+    /* slot 7, in place of the base's empty body: FUN_00b4b730
+     * (leaf_00b4b730.cpp; the vtable's entry at 0x16b6540) */
+    virtual void FUN_001af750();
 
     int unknown180; /* +0x180 */
     int unknown184; /* +0x184 */

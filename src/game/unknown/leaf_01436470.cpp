@@ -26,45 +26,41 @@ void FUN_0113e080(Float4A *point, const Float4A *a, const Float4A *b);
 // xmm12` at 0x1436885), this build folds the two into one weight (0.636577): in the base the sum
 // was not seen by the reassociation that ordered the curve's terms, so the curve's value and the
 // add were separate functions at the first stage (the point arithmetic inlined by the link); no
-// such functions are modelled. (3) the two frames go to FUN_0113e080 through a cast (Vec4 to
-// Float4A): Frame016c1128's position needs the type the callee takes before a row.
+// such functions are modelled. (Round 1876S: the frames' positions are Float4A now, passed to
+// FUN_0113e080 without a cast; the same 10/250.)
 void Part016d5ce0::FUN_01436470(int index)
 {
-    springs.at(index).unknown30 = frames40[6].unknown0;
-    springs.at(index).unknown0 = frames40[0].unknown0;
+    springs.at(index).unknown30 = _mm_load_ps(&frames40[6].unknown0.x);
+    springs.at(index).unknown0 = _mm_load_ps(&frames40[0].unknown0.x);
     springs.at(index).unknown40 = frames40[6].unknown10;
 
-    const Vec4 &tip = frames40[6].unknown0;
-    const Vec4 &middle = frames40[3].unknown0;
-    const Vec4 &root = frames40[0].unknown0;
+    const Float4A &tip = frames40[6].unknown0;
+    const Float4A &middle = frames40[3].unknown0;
+    const Float4A &root = frames40[0].unknown0;
     const float tipWeight = 0.66f;
-    const Float4A tipSide(lane(middle, 0) * (1.0f - tipWeight) + lane(tip, 0) * tipWeight,
-                          lane(middle, 1) * (1.0f - tipWeight) + lane(tip, 1) * tipWeight,
-                          lane(middle, 2) * (1.0f - tipWeight) + lane(tip, 2) * tipWeight,
-                          lane(middle, 3) * (1.0f - tipWeight) + lane(tip, 3) * tipWeight);
+    const Float4A tipSide(middle.x * (1.0f - tipWeight) + tip.x * tipWeight,
+                          middle.y * (1.0f - tipWeight) + tip.y * tipWeight,
+                          middle.z * (1.0f - tipWeight) + tip.z * tipWeight,
+                          middle.w * (1.0f - tipWeight) + tip.w * tipWeight);
     const float rootWeight = 0.35f;
-    const Float4A rootSide(lane(middle, 0) * (1.0f - rootWeight) + lane(root, 0) * rootWeight,
-                           lane(middle, 1) * (1.0f - rootWeight) + lane(root, 1) * rootWeight,
-                           lane(middle, 2) * (1.0f - rootWeight) + lane(root, 2) * rootWeight,
-                           lane(middle, 3) * (1.0f - rootWeight) + lane(root, 3) * rootWeight);
-    const Vec4 &fifth = frames40[4].unknown0;
-    const Vec4 &sixth = frames40[5].unknown0;
-    const Float4A upper((lane(fifth, 0) + lane(sixth, 0)) * 0.5f,
-                        (lane(fifth, 1) + lane(sixth, 1)) * 0.5f,
-                        (lane(fifth, 2) + lane(sixth, 2)) * 0.5f, lane(sixth, 3));
-    const Vec4 &second = frames40[1].unknown0;
-    const Vec4 &third = frames40[2].unknown0;
-    const Float4A lower((lane(third, 0) + lane(second, 0)) * 0.5f,
-                        (lane(third, 1) + lane(second, 1)) * 0.5f,
-                        (lane(third, 2) + lane(second, 2)) * 0.5f, lane(second, 3));
+    const Float4A rootSide(middle.x * (1.0f - rootWeight) + root.x * rootWeight,
+                           middle.y * (1.0f - rootWeight) + root.y * rootWeight,
+                           middle.z * (1.0f - rootWeight) + root.z * rootWeight,
+                           middle.w * (1.0f - rootWeight) + root.w * rootWeight);
+    const Float4A &fifth = frames40[4].unknown0;
+    const Float4A &sixth = frames40[5].unknown0;
+    const Float4A upper((fifth.x + sixth.x) * 0.5f, (fifth.y + sixth.y) * 0.5f,
+                        (fifth.z + sixth.z) * 0.5f, sixth.w);
+    const Float4A &second = frames40[1].unknown0;
+    const Float4A &third = frames40[2].unknown0;
+    const Float4A lower((third.x + second.x) * 0.5f, (third.y + second.y) * 0.5f,
+                        (third.z + second.z) * 0.5f, second.w);
     const float rate = 1.0f / unknowna0;
 
     Float4A onUpper = upper;
-    FUN_0113e080(&onUpper, reinterpret_cast<const Float4A *>(&frames40[6].unknown0),
-                 reinterpret_cast<const Float4A *>(&frames40[3].unknown0));
+    FUN_0113e080(&onUpper, &frames40[6].unknown0, &frames40[3].unknown0);
     Float4A onLower = lower;
-    FUN_0113e080(&onLower, reinterpret_cast<const Float4A *>(&frames40[0].unknown0),
-                 reinterpret_cast<const Float4A *>(&frames40[3].unknown0));
+    FUN_0113e080(&onLower, &frames40[0].unknown0, &frames40[3].unknown0);
 
     const float upperScale = rate * 2.75f;
     const Float4A upperOffset((upper.x - onUpper.x) * upperScale,
@@ -84,17 +80,17 @@ void Part016d5ce0::FUN_01436470(int index)
         const float t = 0.485f;
         const float u = 1.0f - t;
         Spring01078df0 &spring = springs.at(index);
-        const Vec4 &target = frames40[3].unknown0;
+        const Float4A &target = frames40[3].unknown0;
         const float x =
-            lane(target, 0) -
+            target.x -
             (u * u * u * lane(spring.unknown0, 0) + 3.0f * u * u * t * lane(spring.unknown10, 0) +
              3.0f * u * t * t * lane(spring.unknown20, 0) + t * t * t * lane(spring.unknown30, 0));
         const float y =
-            lane(target, 1) -
+            target.y -
             (u * u * u * lane(spring.unknown0, 1) + 3.0f * u * u * t * lane(spring.unknown10, 1) +
              3.0f * u * t * t * lane(spring.unknown20, 1) + t * t * t * lane(spring.unknown30, 1));
         const float z =
-            lane(target, 2) -
+            target.z -
             (u * u * u * lane(spring.unknown0, 2) + 3.0f * u * u * t * lane(spring.unknown10, 2) +
              3.0f * u * t * t * lane(spring.unknown20, 2) + t * t * t * lane(spring.unknown30, 2));
         const float movedX = lane(spring.unknown20, 0) + x;
@@ -108,17 +104,17 @@ void Part016d5ce0::FUN_01436470(int index)
         const float t = 0.175f;
         const float u = 1.0f - t;
         Spring01078df0 &spring = springs.at(index);
-        const Vec4 &target = frames40[1].unknown0;
+        const Float4A &target = frames40[1].unknown0;
         const float x =
-            lane(target, 0) -
+            target.x -
             (u * u * u * lane(spring.unknown0, 0) + 3.0f * u * u * t * lane(spring.unknown10, 0) +
              3.0f * u * t * t * lane(spring.unknown20, 0) + t * t * t * lane(spring.unknown30, 0));
         const float y =
-            lane(target, 1) -
+            target.y -
             (u * u * u * lane(spring.unknown0, 1) + 3.0f * u * u * t * lane(spring.unknown10, 1) +
              3.0f * u * t * t * lane(spring.unknown20, 1) + t * t * t * lane(spring.unknown30, 1));
         const float z =
-            lane(target, 2) -
+            target.z -
             (u * u * u * lane(spring.unknown0, 2) + 3.0f * u * u * t * lane(spring.unknown10, 2) +
              3.0f * u * t * t * lane(spring.unknown20, 2) + t * t * t * lane(spring.unknown30, 2));
         const float movedX = lane(spring.unknown10, 0) + x;

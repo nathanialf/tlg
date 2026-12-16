@@ -72,7 +72,7 @@ Object016d5a48::Object016d5a48(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }
@@ -459,24 +459,22 @@ void Object016d5a70::FUN_010f1150(float weight)
     Float4 axis;
     FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10);
     const Element0140d5c0 &record = recordsc8.at(unknowne8);
-    const Float4A tip(lane(record.frame20.unknown0, 0) + 6.0f * axis.x,
-                      lane(record.frame20.unknown0, 1) + 6.0f * axis.y,
-                      lane(record.frame20.unknown0, 2) + 6.0f * axis.z,
-                      lane(record.frame20.unknown0, 3));
-    const Float4A position(lane(recordsc8.at(unknowne8).frame20.unknown0, 0),
-                           lane(recordsc8.at(unknowne8).frame20.unknown0, 1),
-                           lane(recordsc8.at(unknowne8).frame20.unknown0, 2),
-                           lane(recordsc8.at(unknowne8).frame20.unknown0, 3));
+    const Float4A tip(record.frame20.unknown0.x + 6.0f * axis.x,
+                      record.frame20.unknown0.y + 6.0f * axis.y,
+                      record.frame20.unknown0.z + 6.0f * axis.z, record.frame20.unknown0.w);
+    const Float4A position(
+        recordsc8.at(unknowne8).frame20.unknown0.x, recordsc8.at(unknowne8).frame20.unknown0.y,
+        recordsc8.at(unknowne8).frame20.unknown0.z, recordsc8.at(unknowne8).frame20.unknown0.w);
     Frame016c1128 frame = frame60;
     Float4A goal(0.529f, -0.509f, 0.0f, 1.0f);
     FUN_0134b990(&frame.unknown10, &goal);
-    goal.x = lane(frame.unknown0, 0) + goal.x;
-    goal.y = lane(frame.unknown0, 1) + goal.y;
-    goal.z = lane(frame.unknown0, 2) + goal.z;
-    lane(frame.unknown0, 0) = goal.x;
-    lane(frame.unknown0, 1) = goal.y;
-    lane(frame.unknown0, 2) = goal.z;
-    lane(frame.unknown0, 3) = goal.w;
+    goal.x = frame.unknown0.x + goal.x;
+    goal.y = frame.unknown0.y + goal.y;
+    goal.z = frame.unknown0.z + goal.z;
+    frame.unknown0.x = goal.x;
+    frame.unknown0.y = goal.y;
+    frame.unknown0.z = goal.z;
+    frame.unknown0.w = goal.w;
     const float dx = position.x - goal.x;
     const float dy = position.y - goal.y;
     const float dz = position.z - goal.z;
@@ -491,15 +489,14 @@ void Object016d5a70::FUN_010f1150(float weight)
     const float excess = soften01401530(length - reach, 0.1f);
     const float pulled = excess + reach;
     Element0140d5c0 &placed = recordsc8.at(unknowne8);
-    lane(placed.frame20.unknown0, 0) = goal.x + pulled * direction.x;
-    lane(placed.frame20.unknown0, 1) = goal.y + pulled * direction.y;
-    lane(placed.frame20.unknown0, 2) = goal.z + pulled * direction.z;
-    lane(placed.frame20.unknown0, 3) = goal.w;
+    placed.frame20.unknown0.x = goal.x + pulled * direction.x;
+    placed.frame20.unknown0.y = goal.y + pulled * direction.y;
+    placed.frame20.unknown0.z = goal.z + pulled * direction.z;
+    placed.frame20.unknown0.w = goal.w;
     Element0140d5c0 &aimed = recordsc8.at(unknowne8);
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &tip, 1, lane(aimed.frame20.unknown0, 0),
-                     lane(aimed.frame20.unknown0, 1), lane(aimed.frame20.unknown0, 2),
-                     lane(aimed.unknown40, 0), lane(aimed.unknown40, 1),
+    if (FUN_00f52470(&matrix, &tip, 1, aimed.frame20.unknown0.x, aimed.frame20.unknown0.y,
+                     aimed.frame20.unknown0.z, lane(aimed.unknown40, 0), lane(aimed.unknown40, 1),
                      lane(aimed.unknown40, 2))) {
         Vector4Loop q;
         matrix.getRotation(q);
@@ -514,8 +511,8 @@ void Object016d5a70::FUN_010f1150(float weight)
         blended.frame20 = between;
     }
     Element0140d5c0 &last = recordsc8.at(unknowne8);
-    const Float4 target(lane(last.frame20.unknown0, 0), lane(last.frame20.unknown0, 1),
-                        lane(last.frame20.unknown0, 2), lane(last.frame20.unknown0, 3));
+    const Float4 target(last.frame20.unknown0.x, last.frame20.unknown0.y, last.frame20.unknown0.z,
+                        last.frame20.unknown0.w);
     FUN_01411710(&last.joint0, 0, target);
 }
 
@@ -613,8 +610,8 @@ void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, i
 void Object016d5ac0::FUN_01413df0(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry010ef520 &entry = entries.at(unknowne8);
-    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
-    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    const Float4A &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;

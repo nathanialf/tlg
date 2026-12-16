@@ -8,6 +8,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_condorai2slidecontroller.h"
 #include "tlg_game_object016b2930.h"
+#include "tlg_game_object016b2468.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
@@ -343,8 +344,16 @@ class Object016a8430 : public Object016b2930 /* derived name */
 
   private:
     u8 unknown6d8[0x20];
-    void *unknown6f8; /* +0x6f8: null from the constructor; not traced */
-    u8 unknown700[0x8];
+
+  public:
+    /* +0x6f8: "Ai2AreaInformation" (regs.txt), null from the constructor */
+    Object016b2468 *areaInformation; /* derived name */
+    /* +0x700: "isAreaInfoEnable" (regs.txt); FUN_00336820 reads the area
+     * information only when it is 1 */
+    int isAreaInfoEnable;
+
+  private:
+    u8 unknown704[0x4];
     /* +0x708: a counted reference: the destructor clears it and drops the
      * count (0x2fff6d: `mov qword [r12+0x708], 0; cmp dword [r14+8],
      * 0xdeadc0de`); its object is not traced */

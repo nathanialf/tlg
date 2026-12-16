@@ -1,6 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_command003e4440.h"
+#include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a8430.h"
+#include "tlg_game_object016ba468.h"
+#include "tlg_game_pose00be3290.h"
 #include "tlg_game_vector.h"
+#include "tlg_hks.h"
 
 /* derived names: FUN_003399a0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -88,3 +95,61 @@ Name D_57ce048(D_1565a4b);
 Name D_57ce04c(D_1565a5d);
 /* derived name: a vector of the file's own (pool 0x15294b0) */
 static const Vector4 D_57ce060(0.01f, 3.5f, 0.01f, 1.0f);
+
+/* the type "AnimationClip" registers (FUN_00bde850, 0xbdfcc1) */
+extern Type00503fb0 *D_58b62f8;
+
+/* derived name: the record's lists filled for the key (0xbe2e80, not
+ * written; leaf_00be3040.cpp) */
+void FUN_00be2e80(Key00be3040 *key, Record00be3040 *record, void *argument);
+
+/* derived names: a script C function: on a condor (the first argument) and
+ * an animation clip (the second), the clip's key gets a record made for the
+ * condor's scene node (when that is a SceneRoot) and its root joint is
+ * sampled at the clip's start and at its duration; pushes how far the root
+ * moved in z, then the same over the clip's frames when the third argument
+ * is set and the clip has frames (else the distance again); 2 results. In
+ * this file for its VECTOR_W (0x57ce070, the pose's lanes) */
+// NONMATCHING: 999 bytes for 1015 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp and
+// leaf_00ebf3f0.cpp (round 1878S, three compiles): every block in the base's order (the two
+// push arms, the clip's out-slot left unset as at 0x335b32, the pose's twelve stores, the lists'
+// frees in line). Left: (1) the record's two heap indices read once through `__tls_get_addr`
+// here, twice through fs:[0] in the base (0x335c63, 0x335ca7: the mini's TLS model, as
+// leaf_00be3040.cpp's note); (2) the frame: the base lays the three out-slots (-0xd8, -0xe0,
+// -0xe8) between the readers and the record (-0x120), the build the record (-0x108) above them
+// (alloca order object, reader, clipObject, second, perFrame, third, pose, record in both).
+int FUN_00335a90(lua_State *state) /* derived name */
+{
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
+    if (!object || !object->isKindOf(D_57cc6c8))
+        return 0;
+    Object016a8430 *condor = static_cast<Object016a8430 *>(object);
+    Object016b9108 *clipObject;
+    ArgumentReader00c8c290 second(state, 1);
+    FUN_00c8c290(&second, &clipObject);
+    if (!clipObject || !clipObject->isKindOf(D_58b62f8))
+        return 0;
+    AnimationClip *clip = static_cast<AnimationClip *>(clipObject);
+    long perFrame = 0; /* derived name */
+    ArgumentReader00c8c290 third(state, 2);
+    FUN_00c8d080(&third, &perFrame);
+    Key00be3040 *key = clip->key;
+    Pose00be3290 pose;
+    Record00be3040 record;
+    Object016b9108 *node = condor->node;
+    FUN_00be2e80(key, &record, node && node->isKindOf(D_5948b00) ? node : 0);
+    FUN_00be3290(key, &pose, &record, 0, 0.0f);
+    const float start = lane(pose.translation, 2);
+    FUN_00be3290(key, &pose, &record, 0, clip->duration);
+    const float moved = lane(pose.translation, 2) - start; /* derived name */
+    pushNumber(state, moved);
+    if (perFrame) {
+        const int frames = clip->durFrames;
+        pushNumber(state, frames > 0 ? moved / frames : moved);
+    } else {
+        pushNumber(state, moved);
+    }
+    return 2;
+}

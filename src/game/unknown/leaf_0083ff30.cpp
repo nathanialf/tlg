@@ -136,9 +136,16 @@ float Object016aed28::slot45(const Float4A &point)
  * an angle (+0x504, slot 19) under 180 only within the cone about z whose
  * cosine is +0x2c4 (Shape 1 and 3 measure the cosine in the xz plane,
  * Shape 2 in space) */
-// NONMATCHING: 92/149 single-unit, 675 bytes as the base's (round 1595C, 8 compiles): the two sphere tests'
-// sums come out y*y + (x*x + z*z) (the MachineCombiner's rewrite on a load-folded compare, cookbook 3265)
-// where the base keeps (y*y + x*x) + z*z, and Shape 2's reloaded sum after slot 19 the same way
+// NONMATCHING: 144/149 single-unit, 675 bytes as the base's (round 1874S, two compiles). Cases 1 and 2
+// read the point's lanes once after slot 19 and return `unit * z`: their two tails are one block
+// (`vmulss xmm0, xmm2, xmm0`, 0x840649) and case 3's stays its own (0x8406e7), as in the base (read
+// again at the return, z outranked the unit in Reassociate and all three tails merged into one). Left:
+// case 2's z is loaded with x and y ahead of the squares; the base loads x and y, squares and adds
+// them, then loads z (0x8405f5..0x84060a). Round 1876S, one compile: z read in the sum and again for
+// the product (`point.z` twice): 57/159, 732 B, the tails split again: EarlyCSE does not join the two
+// loads across the unit's select (its merge block starts a new generation) and Reassociate runs before
+// GVN, so the second load outranks the unit. Taken back. What is left needs the one load placed after
+// the x and y squares: not found in a form that is not a split sum.
 int Object016aed28::slot44(const Float4A &point, int clip)
 {
     const float ax = fabsf(point.x);
@@ -160,10 +167,12 @@ int Object016aed28::slot44(const Float4A &point, int clip)
             return -1;
         if (!(*slot19() < 180.0f))
             return 1;
-        const float flatSquared = point.x * point.x + point.z * point.z;
+        const float x = point.x;
+        const float z = point.z;
+        const float flatSquared = x * x + z * z;
         const float unit =
             flatSquared - VOLUME_EPSILON * VOLUME_EPSILON > 0.0f ? 1.0f / sqrtf(flatSquared) : 0.0f;
-        return point.z * unit >= unknown2c4;
+        return unit * z >= unknown2c4;
     }
     case 2: {
         const float lengthSquared = point.x * point.x + point.y * point.y + point.z * point.z;
@@ -173,11 +182,14 @@ int Object016aed28::slot44(const Float4A &point, int clip)
             return -1;
         if (!(*slot19() < 180.0f))
             return 1;
-        const float spaceSquared = point.x * point.x + point.y * point.y + point.z * point.z;
+        const float x = point.x;
+        const float y = point.y;
+        const float z = point.z;
+        const float spaceSquared = x * x + y * y + z * z;
         const float unit = spaceSquared - VOLUME_EPSILON * VOLUME_EPSILON > 0.0f
                                ? 1.0f / sqrtf(spaceSquared)
                                : 0.0f;
-        return point.z * unit >= unknown2c4;
+        return unit * z >= unknown2c4;
     }
     case 3: {
         const float x = point.x;

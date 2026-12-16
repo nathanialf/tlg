@@ -196,7 +196,8 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object016b9108> reference158;  /* +0x158 */
     u8 unknown160[0x8];
     /* +0x168: with its lock at +0x17c (cleared by the constructor at
-     * 0x8d1bca, taken by the run at 0x8d32ff) */
+     * 0x8d1bca, taken by the run at 0x8d32ff and by FUN_008d7aa0,
+     * `lock cmpxchg [r15+0x17c]` at 0x8d7ace) */
     Array01343a80<Ref00503fb0<Item016b02e0_168>> items168;
     Array05943280<Ref00503fb0<Object016b9108>> references180; /* +0x180 */
     Array05943280<Ref00503fb0<Object016b9108>> references198; /* +0x198 */

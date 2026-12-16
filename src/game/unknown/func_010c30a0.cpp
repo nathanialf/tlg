@@ -148,7 +148,7 @@ void Object014068b0::FUN_01408960()
         const int index = indices.at(i);
         model->poses[index].rotation = normalizedRotation(rotation);
         Float4A position;
-        position = reinterpret_cast<const Float4A &>(frame.unknown0);
+        position = frame.unknown0;
         Pose014068b0 &target = model->poses[index];
         target.unknown0 = position;
         target.unknown0.w = 1.0f;
@@ -170,6 +170,8 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
  * same text as FUN_0102ff00 (func_0102fcb0.cpp), over this file's constants. */
 // NONMATCHING: round 1800F: FUN_0102ff00's text (func_0102fcb0.cpp), where its note gives what
 // remains; here FUN_013f3530 is only declared, so (2) and (3) of that note apply.
+// Round 1872S: the turn is built as the Float4A FUN_0134b990 takes (no cast between models): 45/296
+// still, 1442 bytes for 1472 (1455 with the Vector4 and the cast).
 void FUN_010c38d0(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
 {
     const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
@@ -219,7 +221,6 @@ void FUN_010c38d0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float cosine = a.x * bx + a.y * by + a.z * bz;
     const float degrees =
         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f * t;
-    Vector4 turn = VECTOR_W;
     const Vector4 &half = VECTOR_HALF;
     const float hx = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
     const float hy = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
@@ -229,11 +230,23 @@ void FUN_010c38d0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     const float sy = cosf(hy);
     const float sz = cosf(hz);
     const float cw = cosf(hw);
-    lane(turn.v, 0) = x * sx;
-    lane(turn.v, 1) = y * sy;
-    lane(turn.v, 2) = z * sz;
-    lane(turn.v, 3) = cw;
+    const Float4A turn(x * sx, y * sy, z * sz, cw);
     out->set(a.x, a.y, a.z, a.w);
-    FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
+    FUN_0134b990(&turn, out);
     out->set(length * out->x, length * out->y, length * out->z, out->w);
+}
+
+/* derived names: FUN_013d0100's shape (leaf_013d0100.cpp) with this file's
+ * VECTOR_X as the axis (`lea rsi` of the copy 0x5ad1770 at 0x140c03e): the
+ * vector FUN_00f541c0 makes of the value's three lanes (read at 0x140c030..
+ * 0x140c039), assigned to the result with one aligned move (0x140c04f), the
+ * result returned (`mov rax, rbx`, 0x140c05c). FUN_0140b340 reads through
+ * the returned reference.
+ * kept out of line (NOINLINE, D106): the base calls it at both its sites
+ * (k106.tsv, round 1864S), 94 bytes: under the link's threshold, so this
+ * build would inline it at a written call */
+NOINLINE Float4A &FUN_0140c010(Float4A &result, const Float4 &value) /* derived name */
+{
+    result = FUN_00f541c0(VECTOR_X.data(), value.x, value.y, value.z);
+    return result;
 }

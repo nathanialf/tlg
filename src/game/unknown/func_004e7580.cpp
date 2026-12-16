@@ -88,7 +88,7 @@ Name D_57d947c(D_1570079);
  * D_57d92d4, D_57d92d8 and D_57d92dc the name at +0x424 is */
 void Object016aa5d8::FUN_004e31c0()
 {
-    frames380.frame20.unknown0 = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
+    _mm_store_ps(&frames380.frame20.unknown0.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
     _mm_store_ps(&frames380.frame20.unknown10.x, VECTOR_W.v);
     if (playingAnimState == D_57d92e4 || playingAnimState == D_57d92e8) {
         if (name424 == D_57d92d0) {

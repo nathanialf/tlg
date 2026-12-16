@@ -30,12 +30,15 @@ void FUN_00c8edb0(ArgumentReader00c8edb0 *reader, Float4A *vector); /* derived n
  * (FUN_00c8edb0) and pushes the angle between them in degrees (acosf of the
  * dot product of the two made unit, each scale 0 for a length within
  * 1e-10, clamped to [-1, 1]); returns 1. */
-// NONMATCHING: 84/100, 437 bytes for 439 (two compiles): (a) the first squared length is
-// rewritten (x*x + z*z) + y*y by the MachineCombiner where the base keeps (y*y + x*x) + z*z
-// (cookbook 3265's class; the second length is rewritten in both); (b) the cosine's product
-// is (toScale * fromScale) * dot here, (dot * fromScale) * toScale in the base (Reassociate's
-// ranks: the dot's loads sit in the last block here); the dot computed before the scales is
-// worse (32/100, its products scheduled in the entry).
+// NONMATCHING: 76/100, 439 bytes as the base (round 1874S, two compiles). Each point's lanes read
+// once (the from lanes before the first scale, the to lanes after it): the cosine is now the base's,
+// to * from products in the last block summed and multiplied (dot * fromScale) * toScale (0x2a4c46
+// to 0x2a4c69: Reassociate ranks the to lanes above the from lanes and the dot below toScale). Left:
+// the loads' order and the registers that follow: the base loads from's z after the first add
+// (0x2a4bb2) and to's lanes x, z, y (0x2a4bf5..0x2a4bff); here all three in turn ahead of the
+// squares. Read at each use (92/100 under the 2026-12-13 compiler) the squares are the base's and the
+// cosine is (toScale * fromScale) * dot (the dot's loads in the last block outrank toScale); the dot
+// written between the two scales keeps its products in the middle block.
 int FUN_002a4b10(lua_State *state) /* derived name */
 {
     Float4A from;
@@ -44,11 +47,13 @@ int FUN_002a4b10(lua_State *state) /* derived name */
     Float4A to;
     ArgumentReader00c8edb0 toReader(state, 1);
     FUN_00c8edb0(&toReader, &to);
-    const float fromSquared = from.x * from.x + from.y * from.y + from.z * from.z;
+    const float fromX = from.x, fromY = from.y, fromZ = from.z;
+    const float fromSquared = fromX * fromX + fromY * fromY + fromZ * fromZ;
     const float fromScale = fromSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(fromSquared) : 0.0f;
-    const float toSquared = to.x * to.x + to.y * to.y + to.z * to.z;
+    const float toX = to.x, toY = to.y, toZ = to.z;
+    const float toSquared = toX * toX + toY * toY + toZ * toZ;
     const float toScale = toSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(toSquared) : 0.0f;
-    const float cosine = (to.x * from.x + to.y * from.y + to.z * from.z) * fromScale * toScale;
+    const float cosine = (toX * fromX + toY * fromY + toZ * fromZ) * fromScale * toScale;
     pushNumber(state, acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f);
     return 1;
 }

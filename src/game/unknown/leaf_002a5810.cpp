@@ -29,7 +29,7 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
  * body as FUN_002a5950): reads its first argument as a
  * Name (FUN_00c91140) and pushes whether the object at 0x5827190 is there
  * and holds it; returns 1. */
-// NONMATCHING: 87/91, 310 bytes as the base (round 604D: FUN_00c91140 defined, the Name's index
+// NONMATCHING (in a mini with leaf_00c91140.cpp): 87/91, 310 bytes as the base (round 604D: FUN_00c91140 defined, the Name's index
 // kept; the result a statement of its own, so the copy is released before the push). Left: the
 // array's object in rcx where the base has rdi (`mov rdi, [D_5827190]`, the loop's index then in edi)
 int FUN_002a5810(lua_State *state) /* derived name */

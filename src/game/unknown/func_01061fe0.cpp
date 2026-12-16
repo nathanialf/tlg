@@ -178,7 +178,7 @@ struct Slot013f7390 { /* derived name */
     void reset() /* derived name */
     {
         const Float4A unit(VECTOR_W);
-        frame.unknown0 = _mm_setzero_ps();
+        frame.unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frame.unknown10.x = unit.x;
         frame.unknown10.y = unit.y;
         frame.unknown10.z = unit.z;
@@ -240,13 +240,13 @@ void FUN_013f77a0(Pose010efa90 *out, const Object013f7390 *self) /* derived name
     Float4A turn;
     _mm_store_ps(&turn.x, self->unknown40);
     Pose010efa90 pose;
-    _mm_store_ps(&pose.position.x, frame.unknown0);
+    pose.position = frame.unknown0;
     pose.rotation = frame.unknown10;
     Float4A point(offset);
     FUN_0134b990(&pose.rotation, &point);
-    pose.position.x = lane(frame.unknown0, 0) + point.x;
-    pose.position.y = lane(frame.unknown0, 1) + point.y;
-    pose.position.z = lane(frame.unknown0, 2) + point.z;
+    pose.position.x = frame.unknown0.x + point.x;
+    pose.position.y = frame.unknown0.y + point.y;
+    pose.position.z = frame.unknown0.z + point.z;
     FUN_00616e70(&pose.rotation, &turn);
     *out = pose;
 }

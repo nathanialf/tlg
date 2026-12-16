@@ -62,7 +62,7 @@ Object016d5bc8::Object016d5bc8(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }
@@ -132,12 +132,12 @@ Object016c15c0::Object016c15c0(const Name &name) : Object00c1b7f0(name), unknown
 /* FUN_010ff0d0 (tlg_game_object0140dc00.h) */
 void Part016d5bc8::measure()
 {
-    const Float4A &first = reinterpret_cast<const Float4A &>(sets28[0].frames[2].unknown0);
+    const Float4A &first = sets28[0].frames[2].unknown0;
     lengths[0] = sqrtf(first.x * first.x + first.y * first.y + first.z * first.z);
     shares[0] = 0;
     total = 0;
     for (unsigned i = 1; i < 7; ++i) {
-        const Float4A &position = reinterpret_cast<const Float4A &>(sets28[i].frames[2].unknown0);
+        const Float4A &position = sets28[i].frames[2].unknown0;
         lengths[i] =
             sqrtf(position.x * position.x + position.y * position.y + position.z * position.z);
         total += lengths[i];
@@ -181,8 +181,8 @@ void Object016c15c0::takeJoint(FrameSet010fee00 *set, int index)
 void Object016d5c40::FUN_0141bbb0(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry010fee00 &entry = entries.at(unknowne8);
-    const Vec4 &second = entry.frames[1].unknown0; /* derived name */
-    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    const Float4A &second = entry.frames[1].unknown0; /* derived name */
+    const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;

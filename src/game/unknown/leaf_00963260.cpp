@@ -49,7 +49,7 @@ extern const Type00503fb0 *D_58333b0; /* derived name: a type of the holder's ob
  * +0x20 of the record, its bases at +0x38 and +0x40 appended to the arrays
  * at +0x60 and +0x78, and what slot 1 of its base at +0x30 answers stored
  * at +0x18 of the owner. */
-// NONMATCHING: the argument record's address (`lea rsi, [rbp-0x68]`): the base computes it
+// NONMATCHING (in a mini with func_00503fb0.cpp): the argument record's address (`lea rsi, [rbp-0x68]`): the base computes it
 // between the third and fourth stores of the record, so the flags go to ecx; this build computes
 // it after the last store and puts the flags in esi: 229/240, 934 bytes. The walk's flag (`mov al,
 // 1` in the loop, `cmovne rbx, r9`) is selnull-01's (D98).

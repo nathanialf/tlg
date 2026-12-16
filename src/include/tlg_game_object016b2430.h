@@ -44,6 +44,16 @@ class Object016b2430 : public Object016b9108 /* derived name */
     /* the rays set into the members (FUN_00a7bc00) */
     void setRays(Member013455b0 *members); /* derived name */
 
+    /* the distances of the records at +0x60 from the one whose ray points
+     * nearest the point (FUN_00a7cc90, called twice by FUN_00336820) */
+    int FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
+                     Array01343a80<float> *left); /* derived names: the arguments */
+
+    /* `target` made a copy of this (FUN_00a82fc0, leaf_00a82fc0.cpp; this
+     * in rdi, the target in rsi): FUN_00a7eaa0 hands it the ones of
+     * Object016b2468's references78 and references90 at the same index */
+    void FUN_00a82fc0(Object016b2430 *target) const; /* derived name: the argument */
+
   private:
     float unknown24;    /* +0x24: 10 from the constructor */
     unsigned unknown28; /* +0x28: 4 from the constructor (one 8-byte store with +0x24) */

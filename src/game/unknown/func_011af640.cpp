@@ -45,7 +45,7 @@ Object016d6408::Object016d6408(unsigned count) : model(0), count(count)
     for (u8 key = 0; key < count; ++key) {
         values10[key] = 0;
         values80[key] = 0;
-        frames40[key].unknown0 = _mm_setzero_ps();
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         frames40[key].resetSecond();
     }
 }
@@ -78,8 +78,8 @@ void Object016d64d8::FUN_014328e0(FadeModel013d4610 *model, int value)
 void Object016d6468::FUN_014622f0(const Frame016c1128 &target, const Frame016c1128 &next)
 {
     const FrameEntry011af640 &record = recordsc8.at(unknowne8);
-    const Vec4 &second = record.frames[1].unknown0; /* derived name */
-    const Float4 origin(lane(second, 0), lane(second, 1), lane(second, 2), lane(second, 3));
+    const Float4A &second = record.frames[1].unknown0; /* derived name */
+    const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, record.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
@@ -198,12 +198,11 @@ static inline Frame016c1128 place(const Frame016c1128 &parent,
                                   const Frame016c1128 &local) /* derived name */
 {
     Frame016c1128 placed = parent;
-    Float4A offset(lane(local.unknown0, 0), lane(local.unknown0, 1), lane(local.unknown0, 2),
-                   lane(local.unknown0, 3));
+    Float4A offset(local.unknown0.x, local.unknown0.y, local.unknown0.z, local.unknown0.w);
     FUN_0134b990(&placed.unknown10, &offset);
-    lane(placed.unknown0, 0) = lane(parent.unknown0, 0) + offset.x;
-    lane(placed.unknown0, 1) = lane(parent.unknown0, 1) + offset.y;
-    lane(placed.unknown0, 2) = lane(parent.unknown0, 2) + offset.z;
+    placed.unknown0.x = parent.unknown0.x + offset.x;
+    placed.unknown0.y = parent.unknown0.y + offset.y;
+    placed.unknown0.z = parent.unknown0.z + offset.z;
     FUN_00616e70(&placed.unknown10, &local.unknown10);
     return placed;
 }
@@ -216,7 +215,8 @@ static inline void takeRestPose(Frame016c1128 &frame, const FadeModel013d4610 *m
                                 int index) /* derived name */
 {
     _mm_store_ps(&frame.unknown10.x, model->skeleton.data->restPoses[index].frame.rotation.v);
-    frame.unknown0 = _mm_load_ps(&model->skeleton.data->restPoses[index].frame.position.x);
+    _mm_store_ps(&frame.unknown0.x,
+                 _mm_load_ps(&model->skeleton.data->restPoses[index].frame.position.x));
 }
 
 /* derived names: FUN_011b0780's rotation from a frame's position toward a
@@ -226,29 +226,28 @@ static inline void takeRestPose(Frame016c1128 &frame, const FadeModel013d4610 *m
 static inline void aim(Vector4Loop *out, const Frame016c1128 &from, const Frame016c1128 &target,
                        const Frame016c1128 &up, const Float4A &rotation) /* derived name */
 {
-    const float x = lane(from.unknown0, 0);
-    const float y = lane(from.unknown0, 1);
-    const float z = lane(from.unknown0, 2);
+    const float x = from.unknown0.x;
+    const float y = from.unknown0.y;
+    const float z = from.unknown0.z;
     Float4A to;
-    _mm_store_ps(&to.x, target.unknown0);
+    _mm_store_ps(&to.x, _mm_load_ps(&target.unknown0.x));
     Float4A upward;
-    _mm_store_ps(&upward.x, up.unknown0);
+    _mm_store_ps(&upward.x, _mm_load_ps(&up.unknown0.x));
     Float4 axis;
     FUN_013533f0(&axis, rotation);
     FUN_011b0780(out, &to, &upward, x, y, z, axis.x, axis.y, axis.z);
 }
 
 /* derived name: the length of a frame's position */
-static inline float length(const Vec4 &v) /* derived name */
+static inline float length(const Float4A &v) /* derived name */
 {
-    return sqrtf(lengthSquared(lane(v, 0), lane(v, 1), lane(v, 2)));
+    return sqrtf(lengthSquared(v.x, v.y, v.z));
 }
 
 /* derived name: the distance between two frames' positions */
-static inline float distance(const Vec4 &a, const Vec4 &b) /* derived name */
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
 {
-    return sqrtf(
-        lengthSquared(lane(a, 0) - lane(b, 0), lane(a, 1) - lane(b, 1), lane(a, 2) - lane(b, 2)));
+    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
 }
 
 /* derived names: the side's frame of every key's set taken from the

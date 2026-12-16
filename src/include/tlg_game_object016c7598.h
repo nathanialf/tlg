@@ -24,8 +24,10 @@ class Object016c7598 : public Object016aea40 /* derived name */
 
     virtual ~Object016c7598();
 
-  private:
-    Array01343a80<void *> array248; /* +0x248 */
+    /* +0x248: the indices of the node's edges in its graph's PathEdge
+     * (FUN_0034c810: `movsxd rax, dword [rcx+rax*4]`, then the graph's
+     * edge at that index) */
+    Array01343a80<int> edges; /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16a8748

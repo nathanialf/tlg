@@ -33,7 +33,8 @@ struct Holder00a82c70 { /* derived name */
 
 /* derived names: the class whose vtable is at 0x16b2468
  * (config/vtables.derived.base.txt, stored by FUN_00a7d7e0 FUN_00a7e620),
- * 0x3b0 bytes (`mov edi, 0x3b0` before operator new in its creator
+ * the type FUN_002370b0 registers as "Ai2AreaInformation" (0x5828c88,
+ * 0x3b0 bytes; regs.txt), held by the condor at +0x6f8 (`mov edi, 0x3b0` before operator new in its creator
  * FUN_00a7d680), derived from Object016b9108 (`call 0xcb6310` first in the
  * constructor; the root's destructor in line last in the destructor). Its
  * complete destructor FUN_00a7e620 frees the two blocks and empties the
@@ -53,6 +54,13 @@ class Object016b2468 : public Object016b9108 /* derived name */
     /* FUN_00a82880 (leaf_00a7e620.cpp), tail-called by FUN_00a7eaa0 and
      * called by FUN_003073c0 */
     void FUN_00a82880(Holder00a82c70 *holder); /* derived name */
+
+    /* the radial rays at +0x90: a script function (FUN_00336820) tests
+     * the count, then searches the second and the first */
+    const RefArray0134f620<Object016b2430> &areas() const /* derived name */
+    {
+        return references90;
+    }
 
   private:
     Name name24;                                    /* +0x24: zero from the constructor */

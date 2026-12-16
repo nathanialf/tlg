@@ -4,7 +4,7 @@
 /* derived name: a script C function: the first argument read as an object
  * and a property name (FUN_00c91760); for an object with a name, the name's
  * string is pushed (nil for none) and 1 returned, else 0. */
-// NONMATCHING: 81/84, 325 bytes as the base; one difference, at the handle's end: the schedulers' order at the empty
+// NONMATCHING (in a mini with leaf_00c91760.cpp): 81/84, 325 bytes as the base; one difference, at the handle's end: the schedulers' order at the empty
 // name's raise: the build takes the `lock inc` before the `lea` of the table and the `mov edx, -1` that the base
 // places above it; decided after the IR (with -post-RA-scheduler=false the pre-RA order is `lock inc; lea; mov rcx`,
 // and the post-RA pass lifts only the `mov rcx`): D97's two rules for `lock dec`, not `lock inc` (round 600D,

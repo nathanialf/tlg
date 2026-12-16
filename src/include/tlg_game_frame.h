@@ -15,7 +15,7 @@
  * FUN_013fb310 and FUN_013fa8d0). Not traced further. */
 struct Frame016c1128 { /* derived name */
 
-    Frame016c1128() : unknown0(_mm_setzero_ps())
+    Frame016c1128() : unknown0(0.0f, 0.0f, 0.0f, 0.0f)
     {
         _mm_store_ps(&unknown10.x, VECTOR_W.v);
     }
@@ -44,7 +44,7 @@ struct Frame016c1128 { /* derived name */
      * unit's VECTOR_W read after the zero is stored (FUN_01353240) */
     void reset() /* derived name */
     {
-        unknown0 = _mm_setzero_ps();
+        unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         _mm_store_ps(&unknown10.x, VECTOR_W.v);
     }
 
@@ -62,7 +62,9 @@ struct Frame016c1128 { /* derived name */
         unknown10.w = unit.w;
     }
 
-    Vec4 unknown0; /* +0x0: zero from the constructor */
+    /* +0x0: zero from the constructor; four aligned floats, read whole
+     * (FUN_01408960 copies it out with `vmovaps xmm0, [r9]` at 0x1408a7e) */
+    Float4A unknown0;
     /* +0x10: VECTOR_W from the constructor (one aligned vector store); four
      * aligned floats, the class FUN_0134b990, FUN_00616e70 and FUN_013533f0
      * take it as (FUN_01459de0: the frame's +0x10 handed to them, 0x145a151,

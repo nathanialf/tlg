@@ -38,6 +38,17 @@ class Vector4 /* derived name */
     {
     }
 
+    /* the four lanes as plain data, the layout Float4A's conversion gives
+     * (tlg_math.h): a unit's VECTOR_X and VECTOR_Z are passed as
+     * FUN_00f541c0's axis by address, `lea rsi` of the copy at 0x140c03e and
+     * 0x143604e. A named member, not a conversion: a conversion to
+     * Float4Data makes every `Float4 = Vector4` ambiguous against
+     * Float4::operator=(const Float4Data &) (round 1870S). */
+    const Float4Data &data() const /* derived name */
+    {
+        return *reinterpret_cast<const Float4Data *>(this);
+    }
+
     Vec4 v;
 };
 

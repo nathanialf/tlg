@@ -20,6 +20,13 @@
 class Object016a9ae0 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00462d40: the root's constructor, the vptr,
+     * then every member's own (the names empty, the arrays empty with the
+     * calling thread's heap, the reference null; each entry's name empty,
+     * its first word not stored: 0x462f92 up to 0x46318c) (SensorInfo, regs
+     * FUN_00490100 0x494cdf: 0x1e0 bytes, parent 0x5949950, no fields) */
+    Object016a9ae0(const Name &name) : Object016b9108(name) {}
+
     virtual ~Object016a9ae0();
 
   private:
@@ -50,5 +57,8 @@ class Object016a9ae0 : public Object016b9108 /* derived name */
     Entry entries[16]; /* +0x110 */
     u8 unknown190[0x50];
 };
+
+/* derived name: the type of Object016a9ae0 (SensorInfo) */
+extern Type00503fb0 *D_57d5610;
 
 #endif
