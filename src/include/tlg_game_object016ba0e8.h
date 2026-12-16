@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016BA0E8_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba058.h"
 
@@ -79,27 +80,41 @@ struct Argument00d1f5a0 { /* derived name */
  * arrays are torn down, last first, and the base's destructor 0xd157e0
  * runs as a tail call. FUN_00d1e420, slot 1, is the deleting one. The
  * destructor is the class's key function, so leaf_00d1e230.cpp emits the
- * vtable. The fields from +0xa0 on are the constructor's values (0, 1,
- * 1.0f, 1, 0, 0); +0xac is tested by slots 10 and 11. */
+ * vtable. +0xac is tested by slots 10 and 11. */
 class Object016ba0e8 : public Object016ba058 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00d1dfa0 after RagdollExt's (the object
+     * handed to the holder, `call 0xd1da80` at 0xd1e0f4): the vptr, the
+     * filters, the three arrays with their heaps and free locks, the
+     * elements' pointer, the registered values (0, 1, 1.0, 1, 0, 0), then
+     * the base's priority set to 2 (0xd1e1f8) */
+    Object016ba0e8(const Name &name)
+        : Object016ba058(name), solverSelfFilter(0), ignoreFilterTarget(0), elements(0),
+          validDoubleSidedTest(0), ragdollMotionTypeOnly(1), kickVelocity(1.0f), immediateMode(1),
+          debugFlags(0), DebugPrimFlags(0)
+    {
+        priority = 2;
+    }
+
     virtual ~Object016ba0e8();
 
-    u8 unknown48[0x8];
-    Array05943280<int> array50;            /* +0x50 */
-    Array05943280<int> indices;            /* +0x68: one for each element */
-    Array05943280<Sample00d1ebf0> samples; /* +0x80 */
+    /* the field names are the registration's ("RagdollPenetrationSolver",
+     * FUN_00d15970, 0xd1d87a: 0xb8 bytes, parent "RagdollExt") */
+    u32 solverSelfFilter;                  /* +0x48 */
+    u32 ignoreFilterTarget;                /* +0x4c */
+    Array01343a80<int> array50;            /* +0x50 */
+    Array01343a80<int> indices;            /* +0x68: one for each element */
+    Array01343a80<Sample00d1ebf0> samples; /* +0x80 */
     Element00d1e230 *elements;             /* +0x98 */
-    int unknowna0;
-    int unknowna4;
-    float unknowna8;
-    int unknownac; /* +0xac */
-    int unknownb0;
-    int unknownb4;
+    int validDoubleSidedTest;              /* +0xa0 */
+    int ragdollMotionTypeOnly;             /* +0xa4 */
+    float kickVelocity;                    /* +0xa8 */
+    int immediateMode;                     /* +0xac */
+    u32 debugFlags;                        /* +0xb0 */
+    u32 DebugPrimFlags;                    /* +0xb4 */
 };
 
-/* derived name: the class's samples made again (leaf_00d1ebf0.cpp) */
 void FUN_00d1ebf0(Object016ba0e8 *self, Argument00d1f5a0 *argument);
 
 static_assert(sizeof(Sample00d1ebf0) == 0x40, "Sample00d1ebf0");

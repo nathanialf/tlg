@@ -36,9 +36,9 @@ int FUN_00c12650(const Blend00c12650 *blend, AnimationClip *track, float *time0,
                                   FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX};
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
-    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
-    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
-        Object016b7c98 *key = k->get();
+    const Ref00503fb0<Object016b9108> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b9108> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *key = static_cast<Object016b7c98 *>(k->get());
         const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8)
@@ -76,9 +76,9 @@ int FUN_00c127a0(Blend00c12650 *blend, AnimationClip *track, const float *time,
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
     int count = 0;
-    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
-    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
-        Object016b7c98 *key = k->get();
+    const Ref00503fb0<Object016b9108> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b9108> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *key = static_cast<Object016b7c98 *>(k->get());
         const unsigned tag = *reinterpret_cast<const unsigned *>(key->marker.string());
         const int mark = (tag & 0xffffff) == 0x5f6d74 ? int(tag >> 24) - '0' : -1;
         if (unsigned(mark) < 8) {

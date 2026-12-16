@@ -15,8 +15,9 @@
  * centre at +0x120; FUN_00912740 calls the object at +0x240 through its
  * vtable */
 struct Mesh00912740 : public Object016b9108 { /* derived name */
-    u8 unknown24[0xdc];
-    Float4A extent; /* +0x100 */
+    u8 unknown24[0xcc];
+    Float4A unknownf0; /* +0xf0: the point FUN_00467000 sets, the flags' bit 0 with it */
+    Float4A extent;    /* +0x100 */
     u8 unknown110[0x10];
     Float4A center; /* +0x120 */
 };

@@ -12,6 +12,15 @@
 class Mutex013847e0 /* derived name */
 {
   public:
+    /* not yet made: the owner, the depth and the flag cleared, then the
+     * mutex (FUN_009f43e0's static mutexes at 0x5823570 and 0x5823588:
+     * `mov qword [+0x8], 0; mov dword [+0x10], 0; mov dword [+0x14], 0;
+     * mov qword [+0x0], 0`, 0x9f4676 to 0x9f4695) */
+    Mutex013847e0() : owner(0), depth(0), created(0)
+    {
+        mutex = 0;
+    }
+
     ~Mutex013847e0();
 
     /* when the mutex was made, destroys it and clears it and the flag

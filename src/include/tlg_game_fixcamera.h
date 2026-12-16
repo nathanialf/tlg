@@ -14,15 +14,17 @@
 
 #include "tlg_game_object016c7d08.h"
 #include "tlg_math.h"
+#include "tlg_game_vector.h"
 
 /* derived names: a value eased toward a target, 0x40 bytes: the value, the
  * target, a speed (cleared by a reset) and a rate (1 from the constructor) */
 struct Follow0061bd60 { /* derived name */
 
-    /* at the point, still, the rate 1 (FixCamera's constructor, in
-     * FUN_0061ab50: 0x61acfd..0x61ad35 and 0x61ad3f..0x61ad77) */
-    explicit Follow0061bd60(const Float4A &start)
-        : value(start), target(start), speed(0.0f, 0.0f, 0.0f, 0.0f), rate(1.0f)
+    /* at rest at the value: the value and the target copied from it, no
+     * speed, a rate of 1 (FixCamera's constructor, in FUN_0061ab50:
+     * 0x61acfd..0x61ad35 and 0x61ad3f..0x61ad77) */
+    Follow0061bd60(const Vector4 &at)
+        : value(at), target(at), speed(0.0f, 0.0f, 0.0f, 0.0f), rate(1.0f)
     {
     }
 
@@ -51,8 +53,9 @@ struct Source0061aeb0 { /* derived name */
 class FixCamera : public Object016c7d08
 {
   public:
-    /* defined in func_0061bfa0.cpp (it reads that file's VECTOR_W) */
+    /* defined in func_0061bfa0.cpp (its VECTOR_W is that file's) */
     FixCamera(const Name &name);
+
     virtual ~FixCamera();
 
     /* slot 5: FUN_0061ae60: the entries (26 of them, each record's value
@@ -65,27 +68,29 @@ class FixCamera : public Object016c7d08
     virtual void slot7(const Source0061aeb0 *source);
     virtual void slot8(const Source0061aeb0 *source); /* FUN_0061af10; not traced */
 
-    Float4A unknown60; /* +0x60: FUN_0061aeb0; the point (FUN_0061bd60) */
-    Float4A unknown70; /* +0x70: FUN_0061aeb0; the angles (FUN_0061bd60) */
-    float unknown80;   /* +0x80: 70 from the constructor */
+    /* the field names are the registration's ("FixCamera", 0x580f2d8,
+     * FUN_005fb1d0 0x5ffd23: 0x160 bytes, parent "BaseCamera") */
+    Float4A pos; /* +0x60: FUN_0061aeb0; the point (FUN_0061bd60) */
+    Float4A rot; /* +0x70: FUN_0061aeb0; the angles (FUN_0061bd60) */
+    float fov;   /* +0x80: 70 from the constructor */
     u8 unknown84[0xc];
-    float unknown90;         /* +0x90: 0 from the constructor */
-    float unknown94;         /* +0x94: the height the target is raised by along y */
-    float unknown98;         /* +0x98: the distance the target is set back by along z */
-    float unknown9c;         /* +0x9c: 1 from the constructor */
-    Object016b85e0 *target;  /* +0xa0: the record's +0x210 while bit 0 of +0xc8 is set */
-    float unknowna8;         /* +0xa8: 5 from the constructor (0x61b0a2) */
-    float unknownac;         /* +0xac: 100 from the constructor (0x61b0b4) */
-    float unknownb0;         /* +0xb0: 1 from the constructor (0x61b094) */
-    float unknownb4;         /* +0xb4: 10 from the constructor (0x61b0ac) */
+    /* +0x90: its y is the height the target is raised by along y, its z the
+     * distance the target is set back by along z (FUN_0061bd60) */
+    Float4 targetOfs;        /* stored unaligned (`vmovups` at 0x61ac9b) */
+    Object016b85e0 *target;  /* +0xa0: the record's +0x210 while bit 0 of flags is set */
+    float moveSpd0;          /* +0xa8: 5 from the constructor (0x61b0a2) */
+    float moveSpd1;          /* +0xac: 100 from the constructor (0x61b0b4) */
+    float moveTime0;         /* +0xb0: 1 from the constructor (0x61b094) */
+    float moveTime1;         /* +0xb4: 10 from the constructor (0x61b0ac) */
     float unknownb8;         /* +0xb8: a time, cleared and advanced (0x61b078, 0x61b08c) */
-    float unknownbc;         /* +0xbc: 180 from the constructor (0x61b000) */
-    float unknownc0;         /* +0xc0: 3 from the constructor */
-    int unknownc4;           /* +0xc4: 2 from the constructor */
+    float rotSpd;            /* +0xbc: 180 from the constructor (0x61b000) */
+    float filterCheckRadius; /* +0xc0 */
+    u32 filter;              /* +0xc4 */
     u32 flags;               /* +0xc8: bit 0: the target is followed (read whole at 0x61afda) */
-    int unknowncc;           /* +0xcc: an index (`movsxd rsi, [rbx+0xcc]` at 0x61b012) */
-    float unknownd0;         /* +0xd0 */
-    float unknownd4;         /* +0xd4 */
+    int controllerId;        /* +0xcc: an index (`movsxd rsi, [rbx+0xcc]` at 0x61b012) */
+    float posOmega;          /* +0xd0 */
+    float rotOmega;          /* +0xd4 */
+    u8 unknownd8[0x8];
     Follow0061bd60 position; /* +0xe0 */
     Follow0061bd60 angles;   /* +0x120 */
 };

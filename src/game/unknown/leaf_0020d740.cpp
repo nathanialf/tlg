@@ -1,18 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_libc.h"
-
-/* derived names: the four floats FUN_0020d740 sets (leaf_0020c3b0.cpp's
- * object: a rotation as a quaternion, x, y, z and w) */
-struct Object0020d740 { /* derived name */
-    float x, y, z, w;
-};
+#include "tlg_math.h"
 
 /* derived names: the rotation of three angles in degrees about the axes:
  * half of each in radians (the angle times pi/360), y's sine and cosine
  * taken first, then z's, then x's, and the product of the three rotations.
- * Reached through FUN_0020c3b0 only. */
-NOINLINE void FUN_0020d740(Object0020d740 *self, float x, float y, float z) /* derived name */
+ * Reached through FUN_0020c3b0 only; the rotation is a quaternion, x, y, z
+ * and w. */
+NOINLINE void FUN_0020d740(Float4A *self, float x, float y, float z) /* derived name */
 {
     const float halfY = y * 0.0087266462f;
     const float sy = sinf(halfY);

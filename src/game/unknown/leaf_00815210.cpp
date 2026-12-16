@@ -17,7 +17,7 @@ void FUN_00815210(Object016ae630 *object)
         if (held->references == 1)
             FUN_008153f0(object, held);
     }
-    object->unknown23c = 0;
+    object->alive = 0;
     releaseAndClear(object->shared2f0);
     object->shared270.reset();
     object->reference2c0.clear();

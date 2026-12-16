@@ -50,7 +50,7 @@ void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, const Pla
 {
     if (!query || !query->key || (query->flags & 8))
         return;
-    const Key00be3040 *key = query->key;
+    const Object016c7fb0 *key = query->key;
     AnimationClip *track = query->clip;
     ReadLock01331c10 *lock = &track->lock;
     FUN_01331c10(lock);
@@ -61,9 +61,9 @@ void FUN_00587d10(Array05943280<Ref00503fb0<Object016b7c98>> *markers, const Pla
     from[1] = frameOf(query->from + step);
     to[1] = frameOf(query->time + step);
     const bool hidden = mode == 1 && current == 0;
-    const Ref00503fb0<Object016b7c98> *const end = track->AnimationMarker.end();
-    for (const Ref00503fb0<Object016b7c98> *k = track->AnimationMarker.begin(); k != end; ++k) {
-        Object016b7c98 *marker = k->get();
+    const Ref00503fb0<Object016b9108> *const end = track->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b9108> *k = track->AnimationMarker.begin(); k != end; ++k) {
+        Object016b7c98 *marker = static_cast<Object016b7c98 *>(k->get());
         if (!marker->marker.index || marker->marker == D_5949974)
             continue;
         if (hidden && (marker->flags & 2))

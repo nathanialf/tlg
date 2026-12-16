@@ -6,6 +6,7 @@
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c1520.h"
 #include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
@@ -126,8 +127,8 @@ extern Type00503fb0 *D_5829020;
  * on for its answer, then, under the mutex, the count of the passes asked
  * one less (0x10e9ec4 to 0x10e9f49; the call at 0x10e9ed5 is the PLT entry
  * of sceKernelSetEventFlag) */
-extern SceKernelEventFlag D_5823558;
-extern SceKernelSema D_5823568;
+extern Holder01384780 D_5823558;
+extern Holder013847b0 D_5823568;
 extern Mutex013847e0 D_5823570;
 extern int D_58235a8;
 
@@ -182,8 +183,8 @@ static void run(Object016c1520 *object, Context016b4560 *context) /* derived nam
         Waiter010e9860 *waiter = object->waiter258;
         if (waiter->unknownaf28) {
             scePthreadSelf(); /* asked before the flag and not kept (0x10e9ec4) */
-            sceKernelSetEventFlag(D_5823558, 1);
-            sceKernelWaitSema(D_5823568, 1, 0);
+            sceKernelSetEventFlag(D_5823558.handle, 1);
+            sceKernelWaitSema(D_5823568.handle, 1, 0);
             {
                 MutexLock013847e0 lock(D_5823570);
                 --D_58235a8;

@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016c7948.h"
+#include "tlg_math.h"
 
 extern Type00503fb0 *D_57ce8f0; /* derived name: the node's type (FUN_00344f60) */
 extern Type00503fb0 *D_57ce8f8; /* derived name: the edge's type (FUN_00344f60) */
@@ -67,8 +68,11 @@ class Object016a8830 : public Object016c7608 /* derived name */
     int unknown2cc;    /* +0x2cc */
     Name name2d0;      /* +0x2d0 */
     float unknown2d4;  /* +0x2d4: 7 from the constructor */
-    /* +0x2d8: let go without an element's destructor; elements not traced */
-    Array01343a80<int> array2d8;
+
+  public:
+    /* +0x2d8: the path's points, let go without an element's destructor;
+     * FUN_003508f0 reads the first two (x at +0, z at +8, stride 0x10) */
+    Array01343a80<Float4A> points; /* derived name */
 };
 
 #endif

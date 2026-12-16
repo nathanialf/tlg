@@ -15,6 +15,6 @@ void FUN_00d1f5d0(Object016ba0e8 *self, Argument00d1f5a0 *argument) /* derived n
     Record00d1f5a0 *record = argument->unknown4b0;
     if (record && (record->unknown4c & 1))
         return;
-    if (self->unknownac == 0)
+    if (self->immediateMode == 0)
         FUN_00d1ebf0(self, argument);
 }

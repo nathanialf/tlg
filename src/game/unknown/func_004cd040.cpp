@@ -241,9 +241,9 @@ void Object016aa3c8::FUN_001af750()
                         continue;
                     clip->slot9(node);
                     const int root = skeleton.jointIndex(Name(D_15ca408));
-                    Key00be3040 *key = clip->key;
+                    Object016c7fb0 *key = clip->dataBind.get();
                     FUN_00be3040(key, &animation->records, node);
-                    Entry00be3040 *entry = animation->records.findByHash(key->name.index);
+                    Entry00be3040 *entry = animation->records.findByHash(key->animName.index);
                     FUN_00be3290(key, &pose, entry ? entry->value : 0, root, clip->duration);
                     Vec4 &origin = *targets[j].origin;
                     origin = pose.translation;

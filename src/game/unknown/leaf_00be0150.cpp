@@ -1,12 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016b7938.h"
+#include "tlg_game_bhvnode.h"
 
 /* slot 7 of 0x16b7938: the reference at +0x60 set to the
  * Object016b7a40 FUN_00be0220 finds for the name at +0x28 (an object of a
  * class over the reference's: the argument compared first, `cmp rcx, rbx`) */
-void Object016b7938::slot7()
+void AnimationClip::slot7()
 {
-    held60.set(FUN_00be0220(this, name28, 0));
+    dataBind.set(FUN_00be0220(this, animName, 0));
 }
 
 /* slot 9 of 0x16b7938: nothing done (0) when the object held at +0x60 is
@@ -21,19 +21,19 @@ void Object016b7938::slot7()
 // +0x28 once for the compare and the empty test (one block for the two
 // tests of the held object); the build addresses through `this` and loads
 // the name again. A bool for the held object's test: no change
-int Object016b7938::slot9(void *argument)
+int AnimationClip::slot9(Object016b85e0 *node)
 {
-    Object016b7a40 *current = static_cast<Object016b7a40 *>(held60.get());
-    if (current && current->unknown8c > 0 && (!argument || name28 == name2c))
+    Object016c7fb0 *current = dataBind.get();
+    if (current && current->unknown8c > 0 && (!node || animName == boundName))
         return 0;
-    if (name28 == Name())
+    if (animName == Name())
         return 0;
-    Object016b7a40 *found = FUN_00be0220(this, name28, argument);
+    Object016b7a40 *found = FUN_00be0220(this, animName, node);
     if (found)
-        slot10(argument, found);
+        slot10(node, found);
     else
-        name28 = Name();
-    held60.set(found);
-    name2c = name28;
+        animName = Name();
+    dataBind.set(found);
+    boundName = animName;
     return 1;
 }

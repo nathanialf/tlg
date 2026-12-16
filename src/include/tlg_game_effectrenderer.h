@@ -18,9 +18,9 @@ class EffectRenderer : public Object016b85e0
      * constructor 0xc55320, before the derived class's vptr) */
     EffectRenderer(const Name &name) : Object016b85e0(name), flags(0), alive(1) {}
 
-  protected:
+  public:
     u32 flags; /* +0x238 */
-    int alive; /* +0x23c */
+    int alive; /* +0x23c: cleared by FUN_00815210 */
 };
 
 #endif

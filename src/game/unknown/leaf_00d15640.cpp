@@ -12,13 +12,9 @@ extern Type059458a8 *D_5947f08;
 /* derived name: the creator of RagdollExt (the creator shape: the first
  * argument is not used): its bytes allocated, the creation lock taken, the
  * type's record left, and the object constructed in place, the root's
- * constructor (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 69/95: the base stores +0x30 alone, then +0x34..+0x43 as one vector (0, 1, 0, 0) and +0x44
-// alone (0xd15764..0xd15775); here the SLP vectorizer takes +0x30 (Object01343880's) into the vector with
-// +0x34..+0x3c and +0x40 / +0x44 as a quadword. Measured (round 1850D, probe taken back): with
-// Object01343880's constructor out of line in another unit (inlined by the link) the mini {this unit, that
-// unit, leaf_0139e0d0} is EQUAL: in the base the derived stores were merged at the unit stage without the
-// base class's, i.e. that constructor was not visible to this unit.
+ * constructor (0xcb6310) out of line, the rest inlined; EntityExt's
+ * constructor (leaf_00c5a000.cpp) is inlined only by the link, so +0x30 is
+ * stored alone before the vector of +0x34..+0x43 (0xd15764..0xd15775) */
 Object016b9108 *FUN_00d15640(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016ba058));

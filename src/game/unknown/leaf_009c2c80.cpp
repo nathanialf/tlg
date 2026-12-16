@@ -1,6 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_object016b1778.h"
+#include "tlg_game_object01384a30.h"
 #include "tlg_sce_kernel.h"
 
 /* derived names: the worker the objects of Object016b1778 share
@@ -13,14 +15,14 @@
  * references emptied and its block given back, and its mutex on the heap
  * destroyed and deleted. */
 extern bool D_5823546;
-extern SceKernelEventFlag D_5823548;
-extern SceKernelEventFlag D_5823558;
-extern SceKernelSema D_5823568;
+extern Holder01384780 D_5823548;
+extern Holder01384780 D_5823558;
+extern Holder013847b0 D_5823568;
 extern Mutex013847e0 D_5823570;
 extern Mutex013847e0 D_5823588;
-extern Ref00503fb0<Object016b9108> D_58235a0;
+extern AtomicRef0045c470<Object016b9108> D_58235a0;
 extern Mutex00bed400 *D_58222d0;
-extern Array05943280<Ref00503fb0<Object016b9108>> D_58222d8;
+extern Object01384a30 D_58222d8;
 
 /* derived names: the game's object whose pool at +0xd8 takes the entries
  * back (FUN_00cb5ce0: under the pool's mutex, the entry's count at +0x8
@@ -46,25 +48,25 @@ extern Game009c2c80 *D_5938c40;
 Object016b1778::~Object016b1778()
 {
     D_5823546 = true;
-    sceKernelSetEventFlag(D_5823548, 1);
+    sceKernelSetEventFlag(D_5823548.handle, 1);
     while (D_5823546)
         scePthreadYield();
-    if (D_5823548) {
-        sceKernelDeleteEventFlag(D_5823548);
-        D_5823548 = 0;
+    if (D_5823548.handle) {
+        sceKernelDeleteEventFlag(D_5823548.handle);
+        D_5823548.handle = 0;
     }
-    if (D_5823558) {
-        sceKernelDeleteEventFlag(D_5823558);
-        D_5823558 = 0;
+    if (D_5823558.handle) {
+        sceKernelDeleteEventFlag(D_5823558.handle);
+        D_5823558.handle = 0;
     }
-    if (D_5823568) {
-        sceKernelDeleteSema(D_5823568);
-        D_5823568 = 0;
+    if (D_5823568.handle) {
+        sceKernelDeleteSema(D_5823568.handle);
+        D_5823568.handle = 0;
     }
     D_5823570.destroy();
     D_5823588.destroy();
     D_58235a0.clear();
-    D_58222d8.clearOwned();
+    D_58222d8.record0.clearOwned();
     D_58222d0->destroy();
     delete D_58222d0;
 

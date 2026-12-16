@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
+#include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_records0059d280.h"
 #include "tlg_libc.h"
@@ -9,8 +10,8 @@
  * run(): the event flag set for it, the semaphore waited on for its answer,
  * then, under the mutex, the count of the passes asked one less; 0x59d199
  * to 0x59d216) */
-extern SceKernelEventFlag D_5823558;
-extern SceKernelSema D_5823568;
+extern Holder01384780 D_5823558;
+extern Holder013847b0 D_5823568;
 extern Mutex013847e0 D_5823570;
 extern int D_58235a8;
 
@@ -132,8 +133,8 @@ int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name
     if (value->unknown10) {
         if (value->unknown14) {
             scePthreadSelf(); /* asked before the flag and not kept (0x59d199) */
-            sceKernelSetEventFlag(D_5823558, 1);
-            sceKernelWaitSema(D_5823568, 1, 0);
+            sceKernelSetEventFlag(D_5823558.handle, 1);
+            sceKernelWaitSema(D_5823568.handle, 1, 0);
             {
                 MutexLock013847e0 lock(D_5823570);
                 --D_58235a8;

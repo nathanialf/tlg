@@ -543,7 +543,7 @@ _ZTV14Object016ab448 0x16ab448 Object016ab448 derived ctor FUN_0052c710 # stored
 _ZTV14Object016ab498 0x16ab498 Object016ab498 derived ctor FUN_0052c710 # stored by FUN_0052c710 FUN_0052d5b0 FUN_0052dda0
 _ZTV14Object016ab4e8 0x16ab4e8 Object016ab4e8 derived ctor FUN_005322e0 # stored by FUN_005322e0 FUN_00532840
 _ZTV14Object016ab5d0 0x16ab5d0 Object016ab5d0 derived ctor FUN_00547030 # stored by FUN_00547030 FUN_0054cdd0
-_ZTV14Object016ab758 0x16ab758 Object016ab758 derived ctor FUN_0057cf50 # stored by FUN_0057cf50 FUN_0057def0
+_ZTV19CustomAnimationClip 0x16ab758 CustomAnimationClip derived ctor FUN_0057cf50 # stored by FUN_0057cf50 FUN_0057def0
 _ZTV14Object016ab7c8 0x16ab7c8 Object016ab7c8 derived ctor FUN_0057e850 # stored by FUN_0057e850 FUN_0057e9d0 FUN_0057eaf0
 _ZTV14Object016ab810 0x16ab810 Object016ab810 derived ctor FUN_0057ec00 # stored by FUN_0057ec00 FUN_0057edc0
 _ZTV14Object016ab858 0x16ab858 Object016ab858 derived ctor FUN_0057efb0 # stored by FUN_0057efb0 FUN_0057f1a0
@@ -837,7 +837,7 @@ _ZTV14Object016b7720 0x16b7720 Object016b7720 derived ctor FUN_00bc62a0 # stored
 _ZTV14Object016b7770 0x16b7770 Object016b7770 derived ctor FUN_00bc62a0 # stored by FUN_00bc62a0 FUN_00bd2140 FUN_00bd2c10
 _ZTV14Object016b78a8 0x16b78a8 Object016b78a8 derived ctor FUN_00ae88e0 # stored by FUN_00ae88e0 FUN_00bdbf80 FUN_00bdcda0
 _ZTV14Object016b78f0 0x16b78f0 Object016b78f0 derived ctor FUN_00ae8350 # stored by FUN_00ae8350 FUN_00bdd0d0 FUN_00bde1c0
-_ZTV14Object016b7938 0x16b7938 Object016b7938 derived ctor FUN_0057cf50 # stored by FUN_0057cf50 FUN_00bde630 FUN_00bdfe70
+_ZTV13AnimationClip 0x16b7938 AnimationClip derived ctor FUN_0057cf50 # stored by FUN_0057cf50 FUN_00bde630 FUN_00bdfe70
 _ZTV14Object016b7a40 0x16b7a40 Object016b7a40 derived ctor FUN_00be4a80 # stored by FUN_00be4a80 FUN_00be54b0 FUN_00be5560
 _ZTV14Object016b7ad8 0x16b7ad8 Object016b7ad8 derived ctor FUN_00be56b0 # stored by FUN_00be56b0 FUN_00be6290
 _ZTV14Object016b7b58 0x16b7b58 Object016b7b58 derived ctor FUN_00be8ca0 # stored by FUN_00be8ca0 FUN_00be9e30

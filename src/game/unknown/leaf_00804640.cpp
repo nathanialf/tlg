@@ -1,13 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016b7938.h"
-#include "tlg_game_object016b7a40.h"
+#include "tlg_game_bhvnode.h"
 #include "tlg_game_object05945a38.h"
-
-/* derived name: the type of the object FUN_00be0220 searches
- * (leaf_003d8aa0.cpp) */
-extern Type00503fb0 *D_57fbe40;
 
 /* derived names: the three kinds of entry a record lists, each naming an
  * Object016b7a40 whose +0x94 is one more than its length in frames */
@@ -55,9 +50,10 @@ struct Owner00804640 /* derived name */
  * not there */
 static int frames(const Name &name) /* derived name */
 {
-    Object016b7938 *list = static_cast<Object016b7938 *>(D_5945a38->object(Name(), D_57fbe40));
+    CustomAnimationClip *list =
+        static_cast<CustomAnimationClip *>(D_5945a38->object(Name(), D_57fbe40));
     Object016b7a40 *found = FUN_00be0220(list, name, 0);
-    return found ? found->unknown94 - 1 : -1;
+    return found ? found->frames - 1 : -1;
 }
 
 /* derived name: the length in frames of the owner's record by its mode:

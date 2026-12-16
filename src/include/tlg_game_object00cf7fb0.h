@@ -50,7 +50,7 @@ class Object016b9ba0 : public Object016b9108 /* derived name */
 
     virtual ~Object016b9ba0();
 
-  private:
+  protected:
     u8 unknown24[0x4];
     int unknown28; /* +0x28: zero from the constructor; not traced */
     int unknown2c; /* +0x2c: zero from the constructor; not traced */

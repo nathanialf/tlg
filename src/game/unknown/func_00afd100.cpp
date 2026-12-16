@@ -51,7 +51,7 @@ inline AnimationCamera::AnimationCamera(const Name &name)
     viewE0.unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     inputEuler = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     unknown180 = VECTOR_W;
-    unknown190 = 0;
+    unknown190 = 0.0f;
     unknown194 = 0.0f;
     unknown198 = 0.3f;
     unknown34 |= 1;

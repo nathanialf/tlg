@@ -453,12 +453,110 @@ class Object016cdd18 : public Object016b9108 /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16cdd88
- * (config/vtables.derived.base.txt, stored by FUN_009bbab0): its slots 2 to
- * 4 are the base's. Its own fields are not traced. */
+ * (config/vtables.derived.base.txt, stored by FUN_009bbab0), registered
+ * "BirdHeadBaseParam" (FUN_009bbd20 0x9c2969: 0x1b0 bytes; the fields' names
+ * are the registration's, kind 5 two floats, kind 6 three, kind 7 a vector):
+ * its slots 2 to 4 are the base's. */
 class Object016cdd88 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_009bbab0: every field from a constant in
+     * offset order (0x9bbbef to 0x9bbce4) */
+    Object016cdd88(const Name &name)
+        : Object016b9108(name), ctrlFlags(13), command(0), neckBoneLenMin(0.25f),
+          neckBoneLenMax(0.5f), neckBoneLength(0.35f), headToNeckAngle(30.0f),
+          mngrRootInterpPos(20.0f, 1.0f, 20.0f, 1.0f), mngrRootInterpRot(1.0f, 1.0f, 1.0f, 1.0f),
+          mngrRootInterpVel(1.0f, 2.0f, 1.0f, 1.0f), rootSusMoveBorder(0.0f),
+          rootSusByBend{0.0f, 1.0f}, rootSusByFreeMove{0.0f, 1.0f}, parentValidTime(3.0f),
+          parentValidRatio(0.66f), parentRadiusMin(1.5f), parentRadiusMax(3.0f),
+          parentRadiusNeck{1.5f, 3.0f}, parentRadiusHead{1.0f, 2.4f},
+          parentOfs(0.6f, 0.0f, 0.0f, 1.0f), peepFrontYaw(280.0f), peepUpYaw(280.0f),
+          peepDownYaw(280.0f), peepAddYaw(30.0f), peepUpPitch(80.0f), peepDownPitch(-80.0f),
+          peepPitchMoveAmp(2.0f), peepPitchMoveFric(0.7f), peepPitchMoveMaxVel(270.0f),
+          peepYawMoveAmp(2.0f), peepYawMoveFric(0.7f), peepYawMoveMaxVel(270.0f),
+          peepTargetDistMin(3.0f), peepHeadRotMaxVel(360.0f, 360.0f, 360.0f, 1.0f),
+          peepTargetNearAngle(45.0f), peepTargetNearDist(5.0f), peepTargetNearMin(0.0f),
+          peepTargetNearOfs(-2.0f), peepTargetNearHeadRotMaxVel(220.0f), projValidRange(10.0f),
+          projCoeffMax(10.0f), projCoeffNeck{3.0f, 5.0f, 3.0f}, projCoeffNeckPow{0.8f, 0.8f, 0.8f},
+          projOfsNeckDistXZ(5.0f), projCoeffHead(0.3f), projCoeffHeadPow(0.8f),
+          pivotNeckLengthRange{2.0f, 3.0f}, pivotHeadFollowRange{0.0f, 0.0f},
+          pivotHeadFollowBrakeAmp(1.0f), pivotHeadFollowBrakeMin(0.0f), pivotIntensity(0.5f),
+          pivotSetInterp(3.0f), pivotMoveAmp(10.0f), pivotMoveFric(0.5f), headOfsCorePitch(45.0f),
+          headOfsFadePitch(25.0f), blendRatioNeck(0.0f), blendRatioHead(1.0f),
+          blendBaseRatioAmp(2.5f), blendBaseRatioFric(0.4f), avoidNeckMoveSpeed(5.0f),
+          avoidHeadRotSpeed(15.0f), nsTargetInterpolation(0), nsTargetInterpolationSpeed(180.0f),
+          nsTargetInterpolationSpeedMove(180.0f), owYawLimit(0.0f)
+    {
+    }
+
     virtual ~Object016cdd88() {}
+
+  private:
+    int ctrlFlags;                        /* +0x24 */
+    int command;                          /* +0x28 */
+    float neckBoneLenMin;                 /* +0x2c */
+    float neckBoneLenMax;                 /* +0x30 */
+    float neckBoneLength;                 /* +0x34 */
+    float headToNeckAngle;                /* +0x38 */
+    Float4A mngrRootInterpPos;            /* +0x40 */
+    Float4A mngrRootInterpRot;            /* +0x50 */
+    Float4A mngrRootInterpVel;            /* +0x60 */
+    float rootSusMoveBorder;              /* +0x70 */
+    float rootSusByBend[2];               /* +0x74 */
+    float rootSusByFreeMove[2];           /* +0x7c */
+    float parentValidTime;                /* +0x84 */
+    float parentValidRatio;               /* +0x88 */
+    float parentRadiusMin;                /* +0x8c */
+    float parentRadiusMax;                /* +0x90 */
+    float parentRadiusNeck[2];            /* +0x94 */
+    float parentRadiusHead[2];            /* +0x9c */
+    Float4A parentOfs;                    /* +0xb0 */
+    float peepFrontYaw;                   /* +0xc0 */
+    float peepUpYaw;                      /* +0xc4 */
+    float peepDownYaw;                    /* +0xc8 */
+    float peepAddYaw;                     /* +0xcc */
+    float peepUpPitch;                    /* +0xd0 */
+    float peepDownPitch;                  /* +0xd4 */
+    float peepPitchMoveAmp;               /* +0xd8 */
+    float peepPitchMoveFric;              /* +0xdc */
+    float peepPitchMoveMaxVel;            /* +0xe0 */
+    float peepYawMoveAmp;                 /* +0xe4 */
+    float peepYawMoveFric;                /* +0xe8 */
+    float peepYawMoveMaxVel;              /* +0xec */
+    float peepTargetDistMin;              /* +0xf0 */
+    Float4A peepHeadRotMaxVel;            /* +0x100 */
+    float peepTargetNearAngle;            /* +0x110 */
+    float peepTargetNearDist;             /* +0x114 */
+    float peepTargetNearMin;              /* +0x118 */
+    float peepTargetNearOfs;              /* +0x11c */
+    float peepTargetNearHeadRotMaxVel;    /* +0x120 */
+    float projValidRange;                 /* +0x124 */
+    float projCoeffMax;                   /* +0x128 */
+    float projCoeffNeck[3];               /* +0x12c */
+    float projCoeffNeckPow[3];            /* +0x138 */
+    float projOfsNeckDistXZ;              /* +0x144 */
+    float projCoeffHead;                  /* +0x148 */
+    float projCoeffHeadPow;               /* +0x14c */
+    float pivotNeckLengthRange[2];        /* +0x150 */
+    float pivotHeadFollowRange[2];        /* +0x158 */
+    float pivotHeadFollowBrakeAmp;        /* +0x160 */
+    float pivotHeadFollowBrakeMin;        /* +0x164 */
+    float pivotIntensity;                 /* +0x168 */
+    float pivotSetInterp;                 /* +0x16c */
+    float pivotMoveAmp;                   /* +0x170 */
+    float pivotMoveFric;                  /* +0x174 */
+    float headOfsCorePitch;               /* +0x178 */
+    float headOfsFadePitch;               /* +0x17c */
+    float blendRatioNeck;                 /* +0x180 */
+    float blendRatioHead;                 /* +0x184 */
+    float blendBaseRatioAmp;              /* +0x188 */
+    float blendBaseRatioFric;             /* +0x18c */
+    float avoidNeckMoveSpeed;             /* +0x190 */
+    float avoidHeadRotSpeed;              /* +0x194 */
+    int nsTargetInterpolation;            /* +0x198 */
+    float nsTargetInterpolationSpeed;     /* +0x19c */
+    float nsTargetInterpolationSpeedMove; /* +0x1a0 */
+    float owYawLimit;                     /* +0x1a4 */
 };
 
 /* derived names: the class whose vtable is at 0x16ceea0

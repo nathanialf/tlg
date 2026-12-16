@@ -1,47 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_jsdesc.h"
-#include "tlg_game_list0138c3b0.h"
-#include "tlg_game_object016b7840.h"
-#include "tlg_game_shared.h"
-#include "tlg_simd.h"
-
-/* derived names: the one instance of a class held at D_598c4c0 with a
- * count of its users at D_598c5fc, 0xe0 bytes (FUN_00df3b10): a volume's
- * size at +0x0, a shared buffer at +0x80, the volume's texture at +0x90 and
- * a list at +0x98 (FUN_00df3830 adds the objects it makes to it through
- * 0x13c89e0). Its constructor clears +0x10 to +0x88 (one 0x78-byte clear)
- * and makes the list empty; the texture and +0xd0 are left to the maker.
- * Its destructor drops the texture, empties the list, then the members go
- * last first (the list's block, the shared buffer). Not polymorphic as far
- * as this file reads it; the other members are not traced. */
-class Manager00df3a10 /* derived name */
-{
-  public:
-    Manager00df3a10() : unknown10(_mm_setzero_ps()), unknown20() {}
-
-    ~Manager00df3a10()
-    {
-        releaseAndClear(texture90);
-        FUN_0138c3b0(&list98);
-    }
-
-    /* the volume's size (64 x 36 x 128, stored by FUN_00df3b10) */
-    u32 width;  /* +0x0 */
-    u32 height; /* +0x4 */
-    u32 depth;  /* +0x8 */
-    u8 unknownc[0x4];
-    Vec4 unknown10;                        /* +0x10: cleared again once the texture is made */
-    u64 unknown20[12];                     /* +0x20 */
-    SharedRef00901550<JsUnknown> shared80; /* +0x80 */
-    u8 unknown88[0x8];
-    Object016b7840 *texture90; /* +0x90 */
-    List0138c3b0 list98;       /* +0x98 */
-    float unknownd0;           /* +0xd0: -1 once the texture is made */
-    u8 unknownd4[0xc];
-};
-
-extern Manager00df3a10 *D_598c4c0; /* derived name: the instance */
-extern int D_598c5fc;              /* derived name: its users */
+#include "tlg_game_object016bd420.h"
 
 /* derived name: a user of the instance gone (called at 0xdfca43): the count
  * taken down, and the instance deleted and forgotten once the last user of

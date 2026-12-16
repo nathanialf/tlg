@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AE630_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_effectrenderer.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -29,16 +30,25 @@ struct Node00814e10 {                            /* derived name */
  * the mutex at +0x2a8 and deletes the list's nodes, then the members'
  * destructors run last first and the base's as a tail call; FUN_008153d0,
  * slot 1, is the deleting one. The destructor is the class's key function,
- * so its file (leaf_00814e10.cpp) emits the vtable. */
-class Object016ae630 : public Object016b85e0 /* derived name */
+ * so its file (leaf_00814e10.cpp) emits the vtable. Registered
+ * "ElectricityEffectManager" (FUN_001bd010, FUN_00cbb0e0 at 0x1c2f52: the
+ * parent "EffectRenderer", the size 0x310): EffectRenderer's two fields are
+ * stored before the vptr (0x814c98, 0x814ca2). */
+class Object016ae630 : public EffectRenderer /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00814b80 after the base's constructor
+     * (0xc55320): the members in their order, bit 2 of the flags set, then
+     * the list's first node made empty and held at both ends (0x814da6 to
+     * 0x814dd0) */
+    Object016ae630(const Name &name) : EffectRenderer(name), unknown240(), shared2f0(0)
+    {
+        flags |= 4;
+        tail = head = new Node00814e10();
+    }
+
     virtual ~Object016ae630();
 
-    /* +0x238: flags, bit 2 set by the constructor */
-    u32 flags238;
-    /* +0x23c: 1 from the constructor, cleared by FUN_00815210 */
-    int unknown23c;
     u8 unknown240[0x30];
     SharedRef00901550<JsUnknown> shared270; /* +0x270 */
     u8 unknown278[0x8];

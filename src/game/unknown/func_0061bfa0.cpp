@@ -36,15 +36,15 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);
 // base's 436: with the module's other units present a callee the base calls is inlined here; not looked at further
 void FUN_0061bd60(FixCamera *self, const Source0061aeb0 *source)
 {
-    self->unknown60 = source->position;
+    self->pos = source->position;
     const Float4A angles = FUN_0134ab60(source->rotation);
-    self->unknown70 = angles;
-    self->unknown80 = source->unknown400;
-    self->position.value = self->unknown60;
-    self->position.target = self->unknown60;
+    self->rot = angles;
+    self->fov = source->unknown400;
+    self->position.value = self->pos;
+    self->position.target = self->pos;
     self->position.speed = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     self->angles.value = angles;
-    self->angles.target = self->unknown70;
+    self->angles.target = self->rot;
     self->angles.speed = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     if (!(self->flags & 1)) {
         self->target = 0;
@@ -54,46 +54,49 @@ void FUN_0061bd60(FixCamera *self, const Source0061aeb0 *source)
     if (self->target != 0) {
         const Vector4 &z = VECTOR_Z;
         const Vector4 &y = VECTOR_Y;
-        const float back = self->unknown98;
+        const float back = self->targetOfs.z;
         Float4A turned;
         const Float4A offset(-(lane(z.v, 0) * back), -(lane(z.v, 1) * back), -(lane(z.v, 2) * back),
                              lane(z.v, 3));
         FUN_01343bb0(&turned, offset, source->rotation);
-        const float height = self->unknown94;
-        const Float4A point(lane(y.v, 0) * height + turned.x + self->unknown60.x,
-                            lane(y.v, 1) * height + turned.y + self->unknown60.y,
-                            lane(y.v, 2) * height + turned.z + self->unknown60.z,
-                            self->unknown60.w);
+        const float height = self->targetOfs.y;
+        const Float4A point(lane(y.v, 0) * height + turned.x + self->pos.x,
+                            lane(y.v, 1) * height + turned.y + self->pos.y,
+                            lane(y.v, 2) * height + turned.z + self->pos.z, self->pos.w);
         FUN_00c57c10(self->target, &point);
     }
 }
 
-/* derived name: the type of FixCamera (registered by FUN_005fb1d0 at 0x5ffd23,
- * 0x160 bytes, parent BaseCamera) */
-extern Type00503fb0 *D_580f2d8;
+/* the record of the type "FixCamera" (regs.txt: 0x580f2d8), left for the
+ * root's constructor (`mov rax, [0x580f2d8]; mov [0x59458a8], rax` at
+ * 0x61ac40) */
+extern Type059458a8 *D_580f2d8;
 
-/* the constructor, inlined in the creator: the base's (0xafd2e0) out of line
- * with the index 2, the fields, the two followers at this file's VECTOR_W
- * (0x580f2e0: two qword loads, four dword stores each), then Init called
- * directly (0x61ad81) */
+/* inlined in the creator FUN_0061ab50: BaseCamera's constructor with index 2
+ * (0xafd2e0, out of line), the vptr, the members in their order (fov 70,
+ * targetOfs (0, 0.6, 3, 1), the speeds and times (5, 100, 1, 10) from one
+ * 16-byte constant each, rotSpd 180, filterCheckRadius 3, filter 2), the two
+ * followers at rest at this file's VECTOR_W (its two halves stored as four
+ * words each, 0x61acfd..0x61ad6f), then slot 5, Init (a direct call:
+ * 0x61ad81) */
 inline FixCamera::FixCamera(const Name &name)
-    : Object016c7d08(name, 2), unknown60(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown80(70.0f), unknown90(0.0f), unknown94(0.6f), unknown98(3.0f), unknown9c(1.0f),
-      target(0), unknowna8(5.0f), unknownac(100.0f), unknownb0(1.0f), unknownb4(10.0f),
-      unknownb8(0.0f), unknownbc(180.0f), unknownc0(3.0f), unknownc4(2), flags(0), unknowncc(0),
-      unknownd0(0.0f), unknownd4(0.0f), position(Float4A(VECTOR_W)), angles(Float4A(VECTOR_W))
+    : Object016c7d08(name, 2), pos(0.0f, 0.0f, 0.0f, 0.0f), rot(0.0f, 0.0f, 0.0f, 0.0f), fov(70.0f),
+      targetOfs(0.0f, 0.6f, 3.0f, 1.0f), target(0), moveSpd0(5.0f), moveSpd1(100.0f),
+      moveTime0(1.0f), moveTime1(10.0f), unknownb8(0.0f), rotSpd(180.0f), filterCheckRadius(3.0f),
+      filter(2), flags(0), controllerId(0), posOmega(0.0f), rotOmega(0.0f), position(VECTOR_W),
+      angles(VECTOR_W)
 {
     Init();
 }
 
-/* derived name: the creator of FixCamera, of FUN_002188b0's signature (the
- * first argument is not used): the object's 0x160 bytes are allocated, the
- * creation lock taken, the type left for Object016b9108's constructor (`mov
- * [0x59458a8], rax` at 0x61ac56) and the object constructed in place */
-// NONMATCHING: 124/126 in a mini with leaf_0061ae60, leaf_0139e0d0, leaf_00cb65f0: the base clears each
-// follower's speed unaligned (`vmovups [rbx+0x100]` at 0x61ad2d, `[rbx+0x140]`), here `vmovaps`. A plain
-// Float4 speed gives the base's bytes here and loses FUN_0061bd60's aligned clear (`vmovaps [rbx+0x100]` at
-// 0x61bdda, equal single-unit with Float4A): the lead is a clear of a Float4A member at 4-byte alignment.
+/* derived name: the creator of FixCamera (the creator shape: the first
+ * argument is not used): its 0x160 bytes allocated, the creation lock
+ * taken, the type's record left, and the object constructed in place */
+// NONMATCHING: 124/126 in the mini {this, leaf_00afd410, leaf_0061ae60, leaf_0139e0d0, leaf_00cb65f0}
+// (606 B both): the followers' speed (+0x100, +0x140) zeroed with `vmovaps` where the base's constructor
+// stores it unaligned (`vmovups` at 0x61ad2d, 0x61ad6f); with speed a Float4 the creator is equal, but
+// FUN_0061bd60's reset stores the same fields aligned (`vmovaps` at 0x61bdda, 0x61bdfc), so the member
+// is 16-aligned and the constructor's zero reaches it through something of lower alignment (not found).
 Object016b9108 *FUN_0061ab50(void *, const Name &name)
 {
     void *memory = operator new(sizeof(FixCamera));

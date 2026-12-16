@@ -9,6 +9,7 @@
 #include "tlg_types.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 
 /* derived names: the object the record at +0x370 holds: slot 7 drops it */
 class Held00431030 /* derived name */
@@ -27,17 +28,31 @@ class Held00431030 /* derived name */
     int unknown14; /* +0x14 */
 };
 
-/* derived names: the record at +0x370: the held object and its flag */
+/* derived names: the record at +0x370: the held object and its flag; its
+ * state at +0x84 (leaf_00481010.cpp's State00469f90 reads it the same way) */
 struct Record00431030 { /* derived name */
+
+    /* the states a soldier is passed over in (the base's `bt` of 0x803 over
+     * the state plus one: FUN_00467000 at 0x467123, FUN_00469f90, FUN_004477a0,
+     * FUN_00482b90) */
+    bool resting() const /* derived name */
+    {
+        return state84 == -1 || state84 == 0 || state84 == 10;
+    }
+
     u8 unknown0[0x78];
     Held00431030 *unknown78; /* +0x78 */
     bool unknown80;          /* +0x80 */
+    int state84;             /* +0x84 */
 };
 
-/* derived names: what +0x390 points to: a flag at +0x37 */
+/* derived names: what +0x390 points to: flags at +0x36, +0x37 and +0x3c */
 struct State00431030 { /* derived name */
-    u8 unknown0[0x37];
+    u8 unknown0[0x36];
+    bool unknown36; /* +0x36: FUN_00467000 counts the soldiers with it or +0x3c set */
     bool unknown37; /* +0x37 */
+    u8 unknown38[0x4];
+    bool unknown3c; /* +0x3c */
 };
 
 /* derived names: a group of soldiers by name (FUN_00481c10 makes one of
@@ -60,7 +75,10 @@ struct Object00431030 : Object01343880 { /* derived name */
      * 0x57d4f60 without one */
     void setRecord(Record00458fe0 *record);
 
-    u8 unknown34[0x32c];
+    u8 unknown34[0x1c];
+    Float4A
+        position50; /* +0x50: FUN_00467000 sums it and copies it whole (`vmovaps` at 0x467346) */
+    u8 unknown60[0x300];
     Object016b9108 *weapon;     /* +0x360: FUN_00431100 compares it with its weapon */
     int unknown368;             /* +0x368 */
     int unknown36c;             /* +0x36c */

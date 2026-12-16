@@ -170,16 +170,6 @@ void Object016b84f0::draw()
  * constructor's call, 0xc2a820); registered as "RainEffect" */
 extern Type059458a8 *D_5938af0;
 
-// NONMATCHING: 116/119 in a mini with leaf_0139e0d0.cpp (584 B both, round
-// 1848E). One difference: the base stores rainLength alone and merges fadeNear
-// with fadeFar (`mov dword [rbx+0x314], 0x3f800000` at 0xc2a946, `movabs rdx,
-// 0x4248000041200000` stored at +0x318), ours merges rainLength with fadeNear
-// and stores fadeFar alone. MergeConsecutiveStores walks up from fadeFar's
-// store over stores of one memory type and pairs the two lowest (cookbook
-// 2142), so in the base rainLength's store is not of the floats' type or
-// alignment, or something not a store sits between it and fadeNear's.
-// Assigned before `flags |= 9` (compiled) the pair is the base's but the
-// flags' store goes after rainLength's, the base's order the other way.
 /* derived name: the creator of Object016b84f0, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x3e0 bytes
  * allocated, the creation lock taken, the type's record left, and the object

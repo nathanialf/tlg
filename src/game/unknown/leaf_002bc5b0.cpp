@@ -38,22 +38,6 @@ Object016a7ff8::~Object016a7ff8()
     node80 = 0;
 }
 
-/* derived names: the node a sensor is set up with: a child of the object's
- * holder whose type is D_57cb390's and whose name is the second name
- * (`cmp eax, [r13+0x210]` at 0x2bcb20); a set int at +0x280 refuses it, the
- * sensor sets bit 1 and clears bit 2 of +0x288 and gives it the target's
- * name at +0x298 */
-class Node002bca80 : public Object016b85e0 /* derived name */
-{
-  public:
-    u8 unknown238[0x48];
-    int unknown280; /* +0x280 */
-    u8 unknown284[0x4];
-    int flags288; /* +0x288 */
-    u8 unknown28c[0xc];
-    Name name298; /* +0x298 */
-};
-
 /* derived name: the object a sensor works for: its holder at +0x308 (the
  * holder of Object003319f0, tlg_game_object003319f0.h) */
 class Owner002bca80 : public Object016b9108 /* derived name */

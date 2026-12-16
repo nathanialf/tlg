@@ -38,10 +38,11 @@ static inline int sectionFrame(AnimationClip *clip, int section, bool last)
 {
     FUN_01331c10(&clip->lock);
     int frame = last ? clip->endFrame : clip->startFrame;
-    const Ref00503fb0<Object016b7c98> *const end = clip->AnimationMarker.end();
-    for (const Ref00503fb0<Object016b7c98> *k = clip->AnimationMarker.begin(); k != end; ++k) {
-        if (sectionOf(k->get()) == section) {
-            frame = k->get()->startFrame;
+    const Ref00503fb0<Object016b9108> *const end = clip->AnimationMarker.end();
+    for (const Ref00503fb0<Object016b9108> *k = clip->AnimationMarker.begin(); k != end; ++k) {
+        const Object016b7c98 *marker = static_cast<const Object016b7c98 *>(k->get());
+        if (sectionOf(marker) == section) {
+            frame = marker->startFrame;
             break;
         }
     }
@@ -58,7 +59,7 @@ static inline unsigned firstFrame(const AnimationClip *clip)
 
 static inline unsigned lastFrame(const AnimationClip *clip)
 {
-    const unsigned frames = clip->key ? clip->key->frames - 1 : 0;
+    const unsigned frames = clip->dataBind.get() ? clip->dataBind.get()->frames - 1 : 0;
     return clip->endFrame < 0 ? frames : clip->endFrame;
 }
 
@@ -136,9 +137,9 @@ int FUN_00586470(FrameOwner583950 *self, AnimationClip *clip) /* derived name */
             float stepTo = 0;
             float stepTime = 0;
             float stepRest = 0;
-            if (clip->key) {
+            if (clip->dataBind.get()) {
                 if (self->unknown168 && self->unknown28)
-                    FUN_00be3040(clip->key, static_cast<Map00be3040 *>(self->unknown168),
+                    FUN_00be3040(clip->dataBind.get(), static_cast<Map00be3040 *>(self->unknown168),
                                  self->unknown28);
                 FUN_01331c10(&clip->lock);
                 const unsigned frames = lastFrame(clip) - firstFrame(clip);
@@ -193,12 +194,13 @@ int FUN_00586470(FrameOwner583950 *self, AnimationClip *clip) /* derived name */
                 const unsigned frame = value->frame;
                 FUN_01331c10(&clip->lock);
                 int marks[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
-                const Ref00503fb0<Object016b7c98> *const end = clip->AnimationMarker.end();
-                for (const Ref00503fb0<Object016b7c98> *k = clip->AnimationMarker.begin(); k != end;
+                const Ref00503fb0<Object016b9108> *const end = clip->AnimationMarker.end();
+                for (const Ref00503fb0<Object016b9108> *k = clip->AnimationMarker.begin(); k != end;
                      ++k) {
-                    const int mark = sectionOf(k->get());
+                    const Object016b7c98 *marker = static_cast<const Object016b7c98 *>(k->get());
+                    const int mark = sectionOf(marker);
                     if (unsigned(mark) < 8)
-                        marks[mark] = k->get()->startFrame;
+                        marks[mark] = marker->startFrame;
                 }
                 int section = -1;
                 for (int i = 0; i < 8; ++i)
@@ -209,8 +211,9 @@ int FUN_00586470(FrameOwner583950 *self, AnimationClip *clip) /* derived name */
                 __sync_fetch_and_sub(&clip->lock.count, 1);
                 next = done + 1;
             }
-            const Play00587130 play = {stepFrom,  stepTo, stepTime, stepRest,
-                                       clip->key, 0,      clip,     self->unknown170};
+            const Play00587130 play = {
+                stepFrom, stepTo, stepTime,        stepRest, clip->dataBind.get(),
+                0,        clip,   self->unknown170};
             CallQueue583950 *queue = self->frame->queue;
             const unsigned size = queue->size;
             if (size + 1 < queue->capacity) {

@@ -34,7 +34,9 @@ struct Object00481ec0_50 { /* derived name */
  * at +0xa8, the named groups at +0xb0 (FUN_00481c10), a mask with a bit per
  * soldier at +0x148 and a count at +0x150 */
 struct Object00481ec0 { /* derived name */
-    u8 unknown0[0x18];
+    u8 unknown0[0x8];
+    Object00431030 *unknown8;                            /* +0x8: FUN_00467000's second choice */
+    Object00431030 *unknown10;                           /* +0x10: FUN_00467000's first choice */
     Array05943280<Ref00503fb0<Object00431030>> soldiers; /* +0x18 */
     int count30;                                         /* +0x30 */
     int next34;                                          /* +0x34 */

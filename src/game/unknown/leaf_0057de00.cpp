@@ -1,7 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_mutex.h"
-#include "tlg_game_object016ab758.h"
-#include "tlg_game_object016b7938.h"
+#include "tlg_game_bhvnode.h"
 
 /* derived names: the object at 0x5938c40 as slot 9 sees it: the record at
  * +0xb8 whose mutex at +0x18 the slot holds */
@@ -17,24 +16,15 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-/* derived names: the object of the reference at +0x60 as slot 9 sees it:
- * a count at +0x8c */
-class Owner0057de00 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x68];
-    int unknown8c; /* +0x8c */
-};
-
 /* derived name: FUN_0057def0, the key function (FUN_0057e540 the deleting
  * one): the references at +0xa8 released, the block kept; then the
  * members, last first, and the base */
-Object016ab758::~Object016ab758()
+CustomAnimationClip::~CustomAnimationClip()
 {
-    objectsa8.removeAll();
+    animationAssociationDatas.removeAll();
 }
 
-void FUN_0057d360(Object016ab758 *self); /* derived name */
+void FUN_0057d360(CustomAnimationClip *self); /* derived name */
 
 /* derived names: slot 9 of the vtable at 0x16ab758 (its pointer at
  * 0x16ab7b0): with the object at +0x60 counting more than 0, nothing (0)
@@ -49,15 +39,15 @@ void FUN_0057d360(Object016ab758 *self); /* derived name */
 // argument, then the names again (`setne al`); the build folds the argument and the names into one
 // `or` before the count and spills the two indices, comparing them after the base's slot 9
 // (self in rbx where the base has r13). Nested tests give the same
-int Object016ab758::slot9(void *argument)
+int CustomAnimationClip::slot9(Object016b85e0 *node)
 {
-    bool same = name2c == name28;
-    Owner0057de00 *owner = static_cast<Owner0057de00 *>(held60.get());
-    if (owner && owner->unknown8c > 0 && (!argument || same))
+    bool same = boundName == animName;
+    Object016c7fb0 *bound = dataBind.get();
+    if (bound && bound->unknown8c > 0 && (!node || same))
         return 0;
     Mutex013847e0 &mutex = D_5938c40->unknownb8->mutex;
     mutex.lock();
-    int result = Object016b7938::slot9(argument);
+    int result = AnimationClip::slot9(node);
     if (result && !same)
         FUN_0057d360(this);
     mutex.unlock();

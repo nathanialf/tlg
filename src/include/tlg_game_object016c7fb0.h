@@ -28,15 +28,20 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
      * thread's heap and its state */
     Object016c7fb0(const Name &name)
         : Object016b9108(name), unknown40(0), unknown44(0), unknown48(0), unknown50(0),
-          unknown88(0), unknown8c(0), unknown90(0), unknown94(0), unknown98(0), unknown9c(0),
+          unknown88(0), unknown8c(0), unknown90(0), frames(0), unknown98(0), unknown9c(0),
           unknowna0(0), unknowna4(0)
     {
     }
 
     virtual ~Object016c7fb0();
 
+  public:
+    /* +0x24: the registered "animName" (AnimationDataBind, FUN_00be1050,
+     * 0xbe17c5); released by the destructor (`mov eax, [rbx+0x24]; shl 5`);
+     * a clip's records are kept by its index (FUN_00be3040) */
+    Name animName;
+
   private:
-    Name name24; /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
     /* +0x28: an array of counted references, torn down by the destructor
      * (`lea rdi, [rbx+0x28]; call 0x134f620`) */
     Array01343a80<Ref00503fb0<Object016b9108>> record28;
@@ -54,7 +59,7 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
     int unknown88; /* +0x88: zero from the constructor; not traced */
 
   public:
-    /* +0x8c: zero from the constructor; above zero, Object016b7938's slot 9
+    /* +0x8c: zero from the constructor; above zero, AnimationClip's slot 9
      * leaves the object it holds alone (FUN_00be0c40) */
     int unknown8c;
 
@@ -62,9 +67,11 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
     int unknown90; /* +0x90: zero from the constructor; not traced */
 
   public:
-    /* +0x94: zero from the constructor; one more than the number a script
-     * C function pushes for the object FUN_00be0220 finds (FUN_005f2490) */
-    int unknown94;
+    /* +0x94: zero from the constructor; the frames of the animation: one
+     * more than the number a script C function pushes for the object
+     * FUN_00be0220 finds (FUN_005f2490, `cvtsi2ss` of the count less one),
+     * a clip's last frame one less (FUN_00586470) */
+    int frames; /* derived name */
 
   private:
     int unknown98; /* +0x98: zero from the constructor; not traced */

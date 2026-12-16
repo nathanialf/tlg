@@ -7,7 +7,24 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_math.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
+
+/* derived names: the node a sensor is set up with: a child of the object's
+ * holder whose type is D_57cb390's and whose name is the second name
+ * (`cmp eax, [r13+0x210]` at 0x2bcb20); a set int at +0x280 refuses it, the
+ * sensor sets bit 1 and clears bit 2 of +0x288 and gives it the target's
+ * name at +0x298 */
+class Node002bca80 : public Object016b85e0 /* derived name */
+{
+  public:
+    u8 unknown238[0x48];
+    int unknown280; /* +0x280 */
+    u8 unknown284[0x4];
+    int flags288; /* +0x288 */
+    u8 unknown28c[0xc];
+    Name name298; /* +0x298 */
+};
 
 /* derived names: the class whose vtable is at 0x16a7ff8
  * (config/vtables.derived.base.txt, stored by FUN_002bc420 FUN_002bc5b0), 0x90 bytes
@@ -18,7 +35,6 @@
  * leaf_002bc5b0.cpp: each puts the fields back to empty (reset(), the
  * array given room for 10 by the constructor and none by the destructor,
  * which first hands the object to FUN_002bc7f0). */
-class Node002bca80;     /* leaf_002bc5b0.cpp: the node FUN_002bca80 hands the sensor */
 struct Sensors002dab30; /* tlg_game_sensors002dab30.h */
 
 class Object016a7ff8 : public Object016b9108 /* derived name */
@@ -47,6 +63,7 @@ class Object016a7ff8 : public Object016b9108 /* derived name */
      * the Name emptied */
     void reset(unsigned capacity); /* derived name */
 
+  public:
     int unknown24; /* +0x24: FUN_002bc7f0 tests it for 1; not traced */
     int unknown28; /* +0x28: not traced */
     int unknown2c; /* +0x2c: not traced */

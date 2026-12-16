@@ -17,7 +17,7 @@ struct Play00587130 {    /* derived name */
     float to;            /* +0x4 */
     float time;          /* +0x8 */
     float rest;          /* +0xc */
-    Key00be3040 *key;    /* +0x10 */
+    Object016c7fb0 *key; /* +0x10 */
     void *unknown18;     /* +0x18 */
     AnimationClip *clip; /* +0x20 */
     int flags;           /* +0x28 */

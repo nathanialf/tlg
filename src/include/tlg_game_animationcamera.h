@@ -72,8 +72,9 @@ class AnimationCamera : public Object016c7d08
     Ref00503fb0<Object016b9108> held168; /* +0x168 */
     Float4A unknown170;                  /* +0x170 */
     Float4A unknown180;                  /* +0x180: the unit's VECTOR_W from the constructor */
-    int unknown190;                      /* +0x190: cleared by the slot at 0x16b4730 */
-    float unknown194;                    /* +0x194 */
+    float
+        unknown190; /* +0x190: cleared by the slot at 0x16b4730; a float the update adds to (0xafc686 to 0xafc698) */
+    float unknown194; /* +0x194 */
     float
         unknown198; /* +0x198: 0.3 from the constructor; the float the slot at 0x16b4730 puts in the world's record (+0x268) */
     u8 unknown19c[0x4];

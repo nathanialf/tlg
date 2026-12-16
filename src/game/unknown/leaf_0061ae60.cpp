@@ -32,6 +32,6 @@ void FixCamera::Init()
  * into the rows at +0x60 and +0x70. */
 void FixCamera::slot7(const Source0061aeb0 *source)
 {
-    unknown60 = source->unknown120;
-    unknown70 = FUN_0134ab60(source->unknown140);
+    pos = source->unknown120;
+    rot = FUN_0134ab60(source->unknown140);
 }

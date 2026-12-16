@@ -34,7 +34,7 @@ struct Pose00be3290 { /* derived name */
 
 /* derived name: the pose of the joint at the index at the time, from the
  * clip's key and its record (0xbe3290, not written) */
-void FUN_00be3290(Key00be3040 *key, Pose00be3290 *pose, Record00be3040 *record, int joint,
+void FUN_00be3290(Object016c7fb0 *key, Pose00be3290 *pose, Record00be3040 *record, int joint,
                   float time);
 
 /* derived names: a state's name and the vector its clip's origin goes to */

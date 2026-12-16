@@ -101,7 +101,7 @@ extern Type00503fb0 *D_58b62f8;
 
 /* derived name: the record's lists filled for the key (0xbe2e80, not
  * written; leaf_00be3040.cpp) */
-void FUN_00be2e80(Key00be3040 *key, Record00be3040 *record, void *argument);
+void FUN_00be2e80(Object016c7fb0 *key, Record00be3040 *record, void *argument);
 
 /* derived names: a script C function: on a condor (the first argument) and
  * an animation clip (the second), the clip's key gets a record made for the
@@ -135,7 +135,7 @@ int FUN_00335a90(lua_State *state) /* derived name */
     long perFrame = 0; /* derived name */
     ArgumentReader00c8c290 third(state, 2);
     FUN_00c8d080(&third, &perFrame);
-    Key00be3040 *key = clip->key;
+    Object016c7fb0 *key = clip->dataBind.get();
     Pose00be3290 pose;
     Record00be3040 record;
     Object016b9108 *node = condor->node;

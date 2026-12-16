@@ -108,11 +108,16 @@ class Object016a9990 : public Pair0042c8c0 /* derived name */
   protected:
     int charaType; /* +0x48: "charaType" */
     u8 unknown4c[0x4];
+
+  public:
+    /* the four vectors are read by the script functions (FUN_003508f0) */
     Float4A pos; /* +0x50: "pos" (aligned: FUN_00a8e280 copies it with vmovaps) */
     Float4A
         lastPos; /* +0x60: "lastPos" (aligned: slot 17 copies pos into it with vmovaps, 0x42da4a) */
     Float4A dirXZ;     /* +0x70: "dirXZ" */
     Float4A lastDirXZ; /* +0x80: "lastDirXZ" (aligned: vmovaps at 0x42da54) */
+
+  protected:
     /* +0x90: "suspend": 1 skips the script call of slot 19; slot 11 of
      * 0x16a9ba8 needs it clear */
     int suspend;
