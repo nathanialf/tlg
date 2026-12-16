@@ -360,7 +360,7 @@ void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *unused, int 
     const AxisValue01353470 up = axisY(root.rotation);
     const Float4A down(-up.f[0], -up.f[1], -up.f[2], -up.f[3]);
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &down, 1, 0.0f, 0.0f, 0.0f, x, y, z)) {
+    if (FUN_00f52470(&matrix, &down, 0.0f, 0.0f, 0.0f, x, y, z, 1)) {
         Float4A q;
         FUN_013cee80(&q, &matrix);
         makeWPositive(q);

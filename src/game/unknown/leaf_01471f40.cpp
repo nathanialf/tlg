@@ -21,20 +21,19 @@ void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
 // without being inlined: the FUN_0134b990 signature OPEN in leaf_0134b990.cpp). Module: FUN_01353470 is
 // inlined there (class K). The body is what the link needs: it defines the class's vtable, so the member
 // at +0x4a0 of FUN_011cf340 stores one vtable address for both classes (equal in a module of the two).
-void Object016d6730::slot0(const Pair014715d0 *frame)
+void Object016d6730::slot0(const Frame016c1128 *frame)
 {
     frame60 = *frame;
-    Pair014715d0 placed = *frame;
-    const Pair014715d0 &root = lists28[0].at(root114);
-    Float4A point = reinterpret_cast<const Float4Data &>(root.first);
-    FUN_0134b990(reinterpret_cast<const Float4A *>(&placed.second), &point);
-    Float4Data &position = reinterpret_cast<Float4Data &>(placed.first);
+    Frame016c1128 placed = *frame;
+    const Frame016c1128 &root = lists28[0].at(root114);
+    Float4A point = reinterpret_cast<const Float4Data &>(root.unknown0);
+    FUN_0134b990(&placed.unknown10, &point);
+    Float4Data &position = reinterpret_cast<Float4Data &>(placed.unknown0);
     position.x += point.x;
     position.y += point.y;
     position.z += point.z;
-    FUN_00616e70(reinterpret_cast<Float4A *>(&placed.second),
-                 reinterpret_cast<const Float4A *>(&root.second));
-    setAxis(position160, reinterpret_cast<const AxisValue01353470 &>(placed.first));
-    setAxis(rotation170, reinterpret_cast<const AxisValue01353470 &>(placed.second));
+    FUN_00616e70(&placed.unknown10, &root.unknown10);
+    setAxis(position160, reinterpret_cast<const AxisValue01353470 &>(placed.unknown0));
+    setAxis(rotation170, reinterpret_cast<const AxisValue01353470 &>(placed.unknown10));
     setAxis(axis180, axisX(reinterpret_cast<const Float4A &>(rotation170)));
 }

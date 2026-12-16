@@ -21,9 +21,9 @@ float FUN_00502600(Record00503860 *hit, Surface00502600 *surface, int mask, cons
     query.unknown0 = mask;
     query.unknown4 = 0;
     Scene05938c40 *scene = D_5938c40->scene;
-    FUN_01331c10(&scene->readers);
+    scene->lockRead();
     scene->query(&query);
-    __sync_fetch_and_sub(&scene->readers.count, 1);
+    scene->unlockRead();
     float distance;
     const float fraction = query.member10.record20.unknown10;
     if (fraction < 0.0f) {

@@ -5,6 +5,9 @@
 #include "tlg_game_object016d4d28.h"
 #include "tlg_game_object016c1280.h"
 #include "tlg_game_restpose013fc8f0.h"
+#include "tlg_libc.h"
+#include "tlg_game_matrix010c25d0.h"
+#include "tlg_game_object00774560.h"
 
 /* derived names: FUN_0108cf60 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -266,4 +269,36 @@ Object016c1280::Object016c1280(const Name &name)
     registry = 0;
     unknown210 = 0;
     unknown218 = 0;
+}
+
+/* derived name: FUN_011b0780 (func_011af640.cpp) with this file's VECTOR_W */
+void FUN_0108d120(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
+                  float z, float axisX, float axisY, float axisZ) /* derived name */
+{
+    const Float4A to = relativeTo(*target, x, y, z);
+    Float4A up = relativeTo(*vector, x, y, z);
+    const float dot = to.x * up.x + to.y * up.y + to.z * up.z;
+    const float lengths =
+        sqrtf(lengthSquared(to.x, to.y, to.z)) * sqrtf(lengthSquared(up.x, up.y, up.z));
+    float angle = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine = dot / lengths;
+        angle = acosf(cosine < -1.0f ? -1.0f : cosine > 1.0f ? 1.0f : cosine) * 57.295776f;
+    }
+    if (angle < 5.0f) {
+        const float toUp = ((angle > 2.0f ? angle : 2.0f) - 2.0f) / 3.0f;
+        const float toAxis = 1.0f - toUp;
+        const Vector0077bac0 turned =
+            toUp * Vector0077bac0(up) + toAxis * Vector0077bac0(axisX, axisY, axisZ);
+        up.set(turned.x, turned.y, turned.z, vector->w);
+        makeUnit(up);
+    }
+    _mm_store_ps(out->v, VECTOR_W.v);
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, to.x, to.y, to.z, 1)) {
+        matrix.getRotation(*out);
+    } else {
+        const Float4A w(VECTOR_W);
+        out->set(w.x, w.y, w.z, w.w);
+    }
 }

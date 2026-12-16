@@ -19,6 +19,9 @@ extern Float4 D_57d9d30; /* derived name: the query's third vector */
 // `lea rsi` for the query: two frame objects in one slot, cookbook 16420) and keeps the surface in
 // r14, which moves every register after it; and the vector at 0x57d9d30 is one aligned 16-byte load
 // here where the base reads it as two qwords and stores four dwords (cookbook 36947's widening).
+// Round 1918C (the reader count through Scene05938c40::lockRead / unlockRead, module only): 23/191, 839 bytes
+// in the mini {this, leaf_01345900, leaf_01331c10}: first residual the arguments' registers (from in rbx,
+// direction in r12 here; the base r12, rbx: 0x502888).
 float FUN_00502860(Result0134af20 *hit, Surface00502600 *surface, void *const &shape,
                    const Float4A *from, const Float4A *direction) /* derived name */
 {
@@ -32,9 +35,9 @@ float FUN_00502860(Result0134af20 *hit, Surface00502600 *surface, void *const &s
     state.unknown0 = 2;
     state.unknown8 = shape;
     Scene05938c40 *scene = D_5938c40->scene;
-    FUN_01331c10(&scene->readers);
+    scene->lockRead();
     scene->query(&state);
-    __sync_fetch_and_sub(&scene->readers.count, 1);
+    scene->unlockRead();
     float distance;
     const float fraction = state.part10.result30.fraction;
     if (fraction < 0.0f) {

@@ -37,9 +37,9 @@ void FUN_0136abc0(Member013455b0 *members, unsigned count,
         request.member10.rotation10 = member.rotation10;
         request.member10.record20 = member.record20;
         request.member10.unknowna0 = member.unknowna0;
-        FUN_01331c10(&scene->readers);
+        scene->lockRead();
         scene->query(&request);
-        __sync_fetch_and_sub(&scene->readers.count, 1);
+        scene->unlockRead();
         member.record20 = request.member10.record20;
     }
 }

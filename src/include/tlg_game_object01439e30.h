@@ -75,8 +75,10 @@ class Object016d5e90 /* derived name */
     }
 
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* slot 1, FUN_0143c7b0 (leaf_0143c7b0.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot2();            /* derived name; not traced */
 
   protected:
     FadeModel013d4610 *model; /* +0x8: null from the constructor */
@@ -200,8 +202,10 @@ class Object016d7dc0 /* derived name */
     }
 
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* slot 1, FUN_01494370 (leaf_01494370.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot2();            /* derived name; not traced */
 
   protected:
     FadeModel013d4610 *model; /* +0x8: null from the constructor */

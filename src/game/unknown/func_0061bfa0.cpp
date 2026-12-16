@@ -92,6 +92,11 @@ inline FixCamera::FixCamera(const Name &name)
 /* derived name: the creator of FixCamera (the creator shape: the first
  * argument is not used): its 0x160 bytes allocated, the creation lock
  * taken, the type's record left, and the object constructed in place */
+// NONMATCHING: 124/126 in the mini {this, leaf_00afd410, leaf_0061ae60, leaf_0139e0d0, leaf_00cb65f0}
+// (606 B both): the followers' speed (+0x100, +0x140) zeroed with `vmovaps` where the base's constructor
+// stores it unaligned (`vmovups` at 0x61ad2d, 0x61ad6f). Equal under the subscript constructor of Float4A
+// (round 1900C), which moves 14 rows in the whole module (refuted, round 1910C): the lead stays the
+// constructor's zero reaching the 16-aligned member through something of lower alignment.
 Object016b9108 *FUN_0061ab50(void *, const Name &name)
 {
     void *memory = operator new(sizeof(FixCamera));

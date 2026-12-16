@@ -1,28 +1,32 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joint_chain.h"
+#include "tlg_game_vector00fdab40.h"
+#include "tlg_simd.h"
 
 /* derived names: the unit's own rotation builder (FUN_0108d120: an aligned
  * quaternion written through out, from two vectors of the source, its
  * position and the axis FUN_013533f0 gives) */
-void FUN_0108d120(Float4A *out, const JointFrame *frame, const Float4A *vector, float x, float y,
+void FUN_0108d120(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
                   float z, float axisX, float axisY, float axisZ);
 
-/* derived name: the rotation FUN_0108d120 builds for a frame, a vector, a
- * position and an axis */
-static inline Float4A frameRotation(const JointFrame &frame, const Float4A &vector,
+/* derived name: the rotation FUN_0108d120 builds toward a target, up toward a
+ * vector, from a position about an axis */
+static inline Float4A frameRotation(const Float4A &target, const Float4A &vector,
                                     const Float4A &position, Float4 axis) /* derived name */
 {
-    Float4A rotation;
-    FUN_0108d120(&rotation, &frame, &vector, position.x, position.y, position.z, axis.x, axis.y,
+    Vector4Loop rotation;
+    FUN_0108d120(&rotation, &target, &vector, position.x, position.y, position.z, axis.x, axis.y,
                  axis.z);
-    return rotation;
+    Float4A result;
+    _mm_store_ps(&result.x, _mm_load_ps(rotation.v));
+    return result;
 }
 
 static inline Float4A sourceRotation(const JointSource &source) /* derived name */
 {
     Float4 axis;
     FUN_013533f0(&axis, &source.rotation);
-    return frameRotation(source.target, source.unknown40, source.position, axis);
+    return frameRotation(source.target.position, source.unknown40, source.position, axis);
 }
 
 /* derived names: resets the current joint from the chain's source: its

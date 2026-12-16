@@ -33,6 +33,17 @@ struct Frame016c1128 { /* derived name */
         unknown10 = o.unknown10;
     }
 
+    /* from a position and a rotation read as four plain floats, each copied
+     * lane by lane, a lane loaded and stored in turn: the position's w and
+     * the rotation's first three lanes one run of integers, the rotation's
+     * w loaded after the run is stored (FUN_013e73c0: `vmovups [rbp-0x64]`,
+     * then `mov eax, [rbx+r12+0x1c]` and `mov [rbp-0x54], eax`), the lanes
+     * read at four-byte alignment, never widened (cookbook 36947) */
+    Frame016c1128(const Float4Data &position, const Float4Data &rotation)
+        : unknown0(position), unknown10(rotation)
+    {
+    }
+
     Frame016c1128 &operator=(const Frame016c1128 &o)
     {
         unknown0 = o.unknown0;

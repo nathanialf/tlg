@@ -283,7 +283,7 @@ static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
                              const Float4 &direction) /* derived name */
 {
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, axes, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z)) {
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z, axes)) {
         Float4A q;
         FUN_013cee80(&q, &matrix);
         makeWPositive(q);

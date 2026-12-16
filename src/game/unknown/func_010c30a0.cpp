@@ -101,8 +101,9 @@ void Aimer010c25d0::aimFirst()
     const Float4A to = source->bones[1].pointAt(x + aim.base.x, y + aim.base.y, z + aim.base.z);
     Pose010c25d0 *target = pose;
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &target->bones[0].position, 1, target->bones[1].position.x,
-                     target->bones[1].position.y, target->bones[1].position.z, to.x, to.y, to.z)) {
+    if (FUN_00f52470(&matrix, &target->bones[0].position, target->bones[1].position.x,
+                     target->bones[1].position.y, target->bones[1].position.z, to.x, to.y, to.z,
+                     1)) {
         Vector4Loop q;
         matrix.getRotation(q);
         target->bones[1].rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);

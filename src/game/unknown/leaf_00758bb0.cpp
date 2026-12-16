@@ -53,9 +53,9 @@ float FUN_00758bb0(const Self00758bb0 *self, const Owner00758bb0 *owner,
     query.member10.rotation10 = end;
     query.unknown0 = owner->mask();
     query.unknown4 = 0;
-    FUN_01331c10(&scene->readers);
+    scene->lockRead();
     scene->query(&query);
-    __sync_fetch_and_sub(&scene->readers.count, 1);
+    scene->unlockRead();
     const float fraction = query.member10.record20.unknown10;
     if (fraction < 0.0f || fraction > 1.0f)
         return FLT_MAX;

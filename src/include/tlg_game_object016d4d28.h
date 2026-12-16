@@ -11,6 +11,35 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
+Float4A *FUN_0135b050(const Float4A *rotation,
+                      Float4A *point); /* derived name; leaf_0135b050.cpp */
+
+/* derived name: a frame with its position made relative to an origin's: the
+ * frame's lanes copied, then x, y and z less the origin's point (slot 1 of
+ * every class of this shape, FUN_013e73c0 and its seventeen copies) */
+inline Frame016c1128 offsetFrom(const Frame016c1128 &frame,
+                                const Frame016c1128 &origin) /* derived name */
+{
+    Frame016c1128 offset(frame.unknown0, frame.unknown10);
+    const Float4 point(origin.unknown0);
+    offset.unknown0.x -= point.x;
+    offset.unknown0.y -= point.y;
+    offset.unknown0.z -= point.z;
+    return offset;
+}
+
+/* derived name: a frame, its position already made relative to its
+ * parent's, taken into the parent's space: the position turned back by the
+ * parent's rotation and the rotation turned by the parent's conjugate */
+inline Frame016c1128 underParent(Frame016c1128 frame,
+                                 const Frame016c1128 &parent) /* derived name */
+{
+    FUN_0135b050(&parent.unknown10, &frame.unknown0);
+    FUN_013cf1d0(&frame.unknown10, Float4(-parent.unknown10.x, -parent.unknown10.y,
+                                          -parent.unknown10.z, parent.unknown10.w));
+    return frame;
+}
+
 /* derived names: the class whose vtable is at 0x16d4d28 (three slots; the
  * row of config/vtables.derived.base.txt names it), stored by its
  * constructor FUN_013e5230 and by FUN_00fcd3c0. The slots are not traced.
@@ -31,8 +60,11 @@ class Object016d4d28 /* derived name */
     explicit Object016d4d28(unsigned count);
 
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* FUN_013e73c0 (leaf_013e73c0.cpp): each key's frame made relative to
+     * the key before it (the first key's to frame60), stored as frame
+     * `index` of its set */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot2();            /* derived name; not traced */
 
   private:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -77,8 +109,10 @@ class Object016d56e8 /* derived name */
     /* slot 0, the class's key function: defined in func_0108cf60.cpp with
      * the constructor (FUN_013e7660's body; not a row) */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
-    virtual void FUN_01400a40(); /* slot 1, not written */
-    virtual void FUN_001af750(); /* slot 2, not written */
+    /* slot 1, FUN_01400a40 (leaf_01400a40.cpp): Object016d4d28's toLocal,
+     * the same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -196,8 +230,12 @@ class Object016d56b0 : public Object016d56e8 /* derived name */
         unknown124 = 0.995f;
     }
 
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
+    /* slot 1, FUN_01401180 (leaf_01401180.cpp): key 1's rotation turned by
+     * frame60's, then the keys taken relative as toLocal does, keys 2 to 6
+     * each to the one before, key 0 to key 1 and key 1 to frame60 */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot3();            /* derived name; not traced */
+    virtual void slot4();            /* derived name; not traced */
 
   protected:
     int unknown9c;                     /* +0x9c: in the base's tail padding */
@@ -405,8 +443,10 @@ class Object016d6178 /* derived name */
     explicit Object016d6178(unsigned count);
 
     virtual void slot0(); /* derived name; not traced */
-    virtual void slot1(); /* derived name; not traced */
-    virtual void slot2(); /* derived name; not traced */
+    /* slot 1, FUN_01448040 (leaf_01448040.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot2();            /* derived name; not traced */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */

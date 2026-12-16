@@ -69,7 +69,7 @@ void FUN_010d21a0(Float4A &rotation, const Corner010d21a0 &corner) /* derived na
     up.w = corner.up.w;
     rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 1, 0.0f, 0.0f, 0.0f, x, y, z)) {
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, x, y, z, 1)) {
         Vector4Loop q;
         matrix.getRotation(q);
         rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);

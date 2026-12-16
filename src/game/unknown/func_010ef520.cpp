@@ -18,6 +18,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_ease01401530.h"
 #include "tlg_game_clamp.h"
+#include "tlg_game_object00774560.h"
 
 /* derived names: FUN_010ef520 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -498,9 +499,9 @@ void Object016d5a70::FUN_010f1150(float weight)
     placed.frame20.unknown0.w = goal.w;
     Element0140d5c0 &aimed = recordsc8.at(unknowne8);
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &tip, 1, aimed.frame20.unknown0.x, aimed.frame20.unknown0.y,
+    if (FUN_00f52470(&matrix, &tip, aimed.frame20.unknown0.x, aimed.frame20.unknown0.y,
                      aimed.frame20.unknown0.z, lane(aimed.unknown40, 0), lane(aimed.unknown40, 1),
-                     lane(aimed.unknown40, 2))) {
+                     lane(aimed.unknown40, 2), 1)) {
         Vector4Loop q;
         matrix.getRotation(q);
         aimed.frame20.unknown10.set(q.v[0], q.v[1], q.v[2], q.v[3]);
@@ -622,4 +623,36 @@ void Object016d5ac0::FUN_01413df0(const Frame016c1128 &target, const Frame016c11
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
+}
+
+/* derived name: FUN_011b0780 (func_011af640.cpp) with this file's VECTOR_W */
+void FUN_010f1e40(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
+                  float z, float axisX, float axisY, float axisZ) /* derived name */
+{
+    const Float4A to = relativeTo(*target, x, y, z);
+    Float4A up = relativeTo(*vector, x, y, z);
+    const float dot = to.x * up.x + to.y * up.y + to.z * up.z;
+    const float lengths =
+        sqrtf(lengthSquared(to.x, to.y, to.z)) * sqrtf(lengthSquared(up.x, up.y, up.z));
+    float angle = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine = dot / lengths;
+        angle = acosf(cosine < -1.0f ? -1.0f : cosine > 1.0f ? 1.0f : cosine) * 57.295776f;
+    }
+    if (angle < 5.0f) {
+        const float toUp = ((angle > 2.0f ? angle : 2.0f) - 2.0f) / 3.0f;
+        const float toAxis = 1.0f - toUp;
+        const Vector0077bac0 turned =
+            toUp * Vector0077bac0(up) + toAxis * Vector0077bac0(axisX, axisY, axisZ);
+        up.set(turned.x, turned.y, turned.z, vector->w);
+        makeUnit(up);
+    }
+    _mm_store_ps(out->v, VECTOR_W.v);
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, to.x, to.y, to.z, 1)) {
+        matrix.getRotation(*out);
+    } else {
+        const Float4A w(VECTOR_W);
+        out->set(w.x, w.y, w.z, w.w);
+    }
 }

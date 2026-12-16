@@ -18,6 +18,19 @@ inline float lengthSquared(float x, float y, float z) /* derived name */
     return x * x + y * y + z * z;
 }
 
+/* derived name: a point less a position given as three floats, the point's
+ * w kept. Out of line (func_00f509e0.cpp): the link inlines it into
+ * FUN_011b0780 and its twins after their units have paired the squares of
+ * the two differences, so the base subtracts lane by lane (`vsubss`) and
+ * pairs the results (`vinsertps`, 0x11b07e9). */
+Float4A relativeTo(const Float4A &point, float x, float y, float z); /* derived name */
+
+/* derived name: a vector's x, y and z made a unit, its w left alone. Out of
+ * line beside relativeTo: inlined by the link, its scale is the first
+ * operand of the three products (0x11b08e4) and the vector's four stores
+ * before it leave only the w (0x11b08bc) */
+void makeUnit(Float4A &v); /* derived name */
+
 /* derived name: four rows, as FUN_00f52470 writes them and FUN_013cee80
  * reads its diagonal (+0x0, +0x14, +0x28) */
 struct Matrix010c25d0 { /* derived name */
@@ -29,8 +42,8 @@ struct Matrix010c25d0 { /* derived name */
 
 /* derived name: a rotation looking from a point toward another, its up
  * toward a third, as four rows; 0 when the points are too close */
-int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,
-                 float fromZ, float toX, float toY, float toZ); /* derived name */
+int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, float fromX, float fromY, float fromZ,
+                 float toX, float toY, float toZ, int axes); /* derived name */
 /* derived name: a rotation's quaternion from its matrix */
 void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix); /* derived name */
 

@@ -33,8 +33,10 @@ class Object016d5a48 /* derived name */
      * body 65 vtables hold); the key function, defined in func_010ef520.cpp
      * with the constructor */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
-    virtual void FUN_01410520(); /* slot 1, not written */
-    virtual void FUN_001af750(); /* slot 2, not written */
+    /* slot 1, FUN_01410520 (leaf_01410520.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -185,7 +187,6 @@ class Object016d5a10 : public Object016d5a48 /* derived name */
         unknown124 = 0.995f;
     }
 
-    void FUN_01410520();         /* slot 1, not written */
     virtual void FUN_01432050(); /* slot 3, not written */
     virtual void FUN_01411f00(); /* slot 4, not written */
 
@@ -303,8 +304,10 @@ class Object016d5bc8 /* derived name */
      * body 65 vtables hold: two aligned 16-byte copies to +0x60 and +0x70);
      * the key function, defined in func_010fee00.cpp with the constructor */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
-    virtual void FUN_01418460(); /* slot 1, not written */
-    virtual void FUN_001af750(); /* slot 2, not written */
+    /* slot 1, FUN_01418460 (leaf_01418460.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -457,7 +460,6 @@ class Object016d5b90 : public Object016d5bc8 /* derived name */
         unknown124 = 0.995f;
     }
 
-    void FUN_01418460();         /* slot 1, not written */
     virtual void FUN_01432050(); /* slot 3, not written */
     virtual void FUN_01419cc0(); /* slot 4, not written */
 
@@ -579,8 +581,10 @@ class Object016d5ce0 /* derived name */
     /* slot 0, the class's key function: defined in func_0113d440.cpp with
      * the constructor (FUN_013e7660's body; not a row) */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
-    virtual void FUN_0142eab0(); /* slot 1, not written */
-    virtual void FUN_001af750(); /* slot 2, not written */
+    /* slot 1, FUN_0142eab0 (leaf_0142eab0.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */

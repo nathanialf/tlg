@@ -23,20 +23,20 @@ class Object016d6708 /* derived name */
 {
   public:
     /* slot 0, FUN_013e7660 here: the frame kept at +0x60 */
-    virtual void slot0(const Pair014715d0 *frame); /* derived name */
+    virtual void slot0(const Frame016c1128 *frame); /* derived name */
     /* slot 1: each key's pair made relative to the one before it (the
      * first to the frame at +0x60) into the element `element` of its list */
-    virtual void FUN_01473dd0(int element);
-    virtual void FUN_001af750(); /* slot 2; not traced */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
     u8 unknown8[0x8];
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
-    Array05943280<List013e72e0<Pair014715d0>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
-    Array05943280<Pair014715d0> pairs40;               /* +0x40: made one for each key */
+    Array05943280<List013e72e0<Frame016c1128>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
+    Array05943280<Frame016c1128> pairs40;               /* +0x40: made one for each key */
     u8 unknown58[0x8];
-    Pair014715d0 frame60;        /* +0x60: the frame slot 0 is given */
+    Frame016c1128 frame60;       /* +0x60: the frame slot 0 is given */
     Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
     unsigned count;              /* +0x98: the number of keys */
     u8 unknown9c[0x78];
@@ -53,7 +53,7 @@ class Object016d6730 : public Object016d6708 /* derived name */
   public:
     /* slot 0, FUN_01471f40 here: the frame kept, and the first list's
      * element `root114` placed on it kept at +0x160 with its x axis */
-    virtual void slot0(const Pair014715d0 *frame); /* derived name */
+    virtual void slot0(const Frame016c1128 *frame); /* derived name */
     /* slot 3: the model kept, then each key's frame set made `frames` frames
      * long; written over the poser's fields as a function of
      * func_011e4930.cpp, the unit of the VECTOR_W its frames are built from */
@@ -98,17 +98,17 @@ class Object016d7bb0 /* derived name */
   public:
     virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
     /* slot 1: Object016d6708's (leaf_0148a850.cpp) */
-    virtual void FUN_0148a850(int element);
-    virtual void FUN_001af750(); /* slot 2; not traced */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
     u8 unknown8[0x8];
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
-    Array05943280<List013e72e0<Pair014715d0>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
-    Array05943280<Pair014715d0> pairs40;               /* +0x40: made one for each key */
+    Array05943280<List013e72e0<Frame016c1128>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
+    Array05943280<Frame016c1128> pairs40;               /* +0x40: made one for each key */
     u8 unknown58[0x8];
-    Pair014715d0 frame60;        /* +0x60 */
+    Frame016c1128 frame60;       /* +0x60 */
     Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
     unsigned count;              /* +0x98: the number of keys */
     u8 unknown9c[0x4];
@@ -117,7 +117,7 @@ class Object016d7bb0 /* derived name */
 class Object016d7bd8 : public Object016d7bb0 /* derived name */
 {
   public:
-    virtual void FUN_0148a850(int element); /* slot 1, the same bytes (leaf_0148a850.cpp) */
+    virtual void toLocal(int index); /* derived name: slot 1, the same bytes (leaf_0148a850.cpp) */
 
   private:
     u8 unknowna0[0x8];

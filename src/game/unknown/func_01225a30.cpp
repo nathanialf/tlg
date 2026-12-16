@@ -245,7 +245,7 @@ void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /
     const Float4A first(ragdoll->twistAngleLimits[0], ragdoll->twistAngleLimits[1], 0.0f, 1.0f);
     Matrix010c25d0 matrix;
     Float4A rotation;
-    if (FUN_00f52470(&matrix, &up, 2, 0.0f, 0.0f, 0.0f, x, y, z)) {
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, x, y, z, 2)) {
         Vector4Loop q;
         matrix.getRotation(q);
         rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);

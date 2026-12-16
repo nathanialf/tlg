@@ -492,6 +492,17 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
  * bits, the up row in its low four, the side taking the row left over (and
  * the other sign when the two are not in cyclic order). The identity and 0
  * when the points are too close or in one line. */
+Float4A relativeTo(const Float4A &point, float x, float y, float z) /* derived name */
+{
+    return Float4A(point.x - x, point.y - y, point.z - z, point.w);
+}
+
+void makeUnit(Float4A &v) /* derived name */
+{
+    const float scale = 1.0f / sqrtf(lengthSquared(v.x, v.y, v.z));
+    v.set(scale * v.x, scale * v.y, scale * v.z, v.w);
+}
+
 // NONMATCHING: 640 bytes for 640, 120 of 135 instructions (round 1768F, 3 compiles): every operation is
 // the base's. What remains is one scheduling tie and the registers that follow it: the side's three
 // products with its scale (0xf525f1) come x, z, y in the base and z, y, x here (the scheduler's queue
@@ -499,8 +510,8 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
 // x and z end in xmm5 and xmm3 where ours end in xmm3 and xmm5. Lead: an asymmetry between the three
 // products in the base's block (a use of the x product that ours lacks, or the y and z products ready
 // before it); the cross products around them and the sign change after are already in the base's order.
-int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, int axes, float fromX, float fromY,
-                 float fromZ, float toX, float toY, float toZ) /* derived name */
+int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, float fromX, float fromY, float fromZ,
+                 float toX, float toY, float toZ, int axes) /* derived name */
 {
     float forwardX = toX - fromX;
     float forwardY = toY - fromY;

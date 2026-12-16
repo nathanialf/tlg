@@ -42,6 +42,9 @@ void Object016a8178::reset()
  * constructor's call) */
 extern Type059458a8 *D_57cbac0;
 
+// NONMATCHING: 97/98 single: the zero demo position at +0x120 is `vmovaps` here, `vmovups` in the base
+// (0x2dbbda). Equal under the subscript constructor of Float4A (round 1900C), which moves 14 rows in the
+// whole module (refuted, round 1910C): the lead is the alignment the base's four zero stores carry.
 /* derived name: the creator of Object016a8178 (the creator shape: the first
  * argument is not used), in this file for the z axis it copies (its constant
  * at 0x57cbad0, config/header_statics.base.txt) */

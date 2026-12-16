@@ -54,6 +54,15 @@ class Scene05938c40 /* derived name */
      * state's int names */
     virtual void query(State0134b090 *state); /* derived name */
 
+    /* derived names: a reader's place in the count at +0x360 taken and given
+     * back. Defined out of line in leaf_01345900.cpp: the base holds no body
+     * of either (the link drops unreferenced functions, NOTES round 318B),
+     * and FUN_00f51450's loop forms the count's address after every address
+     * of its frame (`lea r12, [rax + 0x360]` last in the preheader, 0xf514c9):
+     * an address the link's own loop pass hoisted, made by inlining there */
+    void lockRead();   /* derived name */
+    void unlockRead(); /* derived name */
+
     u8 unknown8[0x358];
     ReadLock01331c10 readers; /* +0x360 */
 };

@@ -36,9 +36,11 @@ class Object016d7a28 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d7a28(unsigned count);
 
-    virtual void slot0();        /* derived name: slot 0, FUN_013e7660 here; not traced */
-    virtual void FUN_01486d60(); /* slot 1; not traced */
-    virtual void FUN_001af750(); /* slot 2; not traced */
+    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 1, FUN_01486d60 (leaf_01486d60.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
@@ -60,7 +62,7 @@ class Object016d7a28 /* derived name */
 class Object016d7a50 : public Object016d7a28 /* derived name */
 {
   public:
-    virtual void FUN_01486d60(); /* derived name: slot 1, FUN_01487000 here; not traced */
+    virtual void toLocal(int index); /* derived name: slot 1, FUN_01487000 here; not traced */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W
      * its frames are built from) */
@@ -105,9 +107,11 @@ class Object016d5498 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d5498(unsigned count);
 
-    virtual void slot0();        /* derived name: slot 0, FUN_013e7660 here; not traced */
-    virtual void FUN_013f5820(); /* slot 1; not traced */
-    virtual void FUN_001af750(); /* slot 2; not traced */
+    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 1, FUN_013f5820 (leaf_013f5820.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
@@ -129,7 +133,7 @@ class Object016d5498 /* derived name */
 class Object016d54c0 : public Object016d5498 /* derived name */
 {
   public:
-    virtual void FUN_013f5820(); /* derived name: slot 1, FUN_013f5ac0 here; not traced */
+    virtual void toLocal(int index); /* derived name: slot 1, FUN_013f5ac0 here; not traced */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_01046bb0.cpp, the unit of the VECTOR_W
      * its frames are built from) */
@@ -174,9 +178,11 @@ class Object016d52c8 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d52c8(unsigned count);
 
-    virtual void slot0();        /* derived name: slot 0, FUN_013e7660 here; not traced */
-    virtual void FUN_013f0120(); /* slot 1; not traced */
-    virtual void FUN_001af750(); /* slot 2; not traced */
+    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 1, FUN_013f0120 (leaf_013f0120.cpp): Object016d4d28's toLocal, the
+     * same bytes */
+    virtual void toLocal(int index); /* derived name */
+    virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
@@ -198,7 +204,7 @@ class Object016d52c8 /* derived name */
 class Object016d52f0 : public Object016d52c8 /* derived name */
 {
   public:
-    virtual void FUN_013f0120(); /* derived name: slot 1, FUN_013f03c0 here; not traced */
+    virtual void toLocal(int index); /* derived name: slot 1, FUN_013f03c0 here; not traced */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_0101dcc0.cpp, the unit of the VECTOR_W
      * its frames are built from) */
