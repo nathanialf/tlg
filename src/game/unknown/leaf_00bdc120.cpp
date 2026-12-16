@@ -1,0 +1,91 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016c7020.h"
+#include "tlg_game_object016c73f0.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_record002033c0.h"
+
+/* derived names: the creator and the deleter the registration hands the
+ * registry when its caller gives none (leaf_00bdbf80.cpp, leaf_00bdc110.cpp),
+ * and the registry's entry of a new type (func_00a06650.cpp) */
+class Object00cb65f0;
+Object016b9108 *FUN_00bdbf80(void *, const Name &name);
+void FUN_00bdc110(Object00cb65f0 *object);
+Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
+                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           Object016b9108 *(*create)(void *, const Name &),
+                           void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
+
+/* the registered type of AnimationBlend2 */
+extern Type00503fb0 *D_58b6280; /* derived name */
+
+/* derived names: guarded name statics (0x57fbff0 (guard 0x57fbfe8), 0x57c9dc8 (guard 0x57c9dc0), 0x582e910 (guard 0x582e908)), each registered with Name's destructor 0x1331800 */
+inline const Name &bhvNodeName() /* derived name */
+{
+    static Name D_57fbff0("BhvNode", false);
+    return D_57fbff0;
+}
+
+inline const Name &noTypeName() /* derived name */
+{
+    static Name D_57c9dc8;
+    return D_57c9dc8;
+}
+
+inline const Name &animationBlend2Name() /* derived name */
+{
+    static Name D_582e910("AnimationBlend2", false);
+    return D_582e910;
+}
+
+/* derived names: the named values of "debugOutputPose": guarded static tables (0x58b6290, guard 0x58b6288, vtable 0x16c73f0; each registered
+ * with its destructor through __cxa_atexit) */
+inline Object016c73f0 &debugOutputPoseNames058b6290() /* derived name */
+{
+    static Object016c73f0 D_58b6290;
+    return D_58b6290;
+}
+
+/* derived names: the registration of the class "AnimationBlend2" under "BhvNode" (0x58 bytes), once, on the heap
+ * of the table's third owner (the thread's heap switched and put back in line, as FUN_00d457d0):
+ * its fields, each set on one record and appended to a locked local array under the array's lock:
+ * "in0" at +0x28 (kind 0xc); "in1" at +0x30 (kind 0xc); "ratios" at +0x38 (kind 0x4, flags
+ * 0x10000); "debugOutputPose" at +0x50 (kind 0x0, on the table debugOutputPoseNames); then the
+ * registry's entry (0xbdcbee) */
+void FUN_00bdc120(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags)
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_58b6280) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c73f0 &debugOutputPoseTable = debugOutputPoseNames058b6290();
+        if (debugOutputPoseTable.size() == 0) {
+            debugOutputPoseTable.add(Name("Lerp AB"), 0);
+            debugOutputPoseTable.add(Name("A"), 1);
+            debugOutputPoseTable.add(Name("B"), 2);
+        }
+        field.set(0xc, 0x0, Name("in0", false), bhvNodeName(), 0x28);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("in1", false), bhvNodeName(), 0x30);
+        fields.push(field);
+        field.set(0x4, 0x10000, Name("ratios", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &debugOutputPoseTable, Name("debugOutputPose", false), 0x50);
+        fields.push(field);
+        fields.lock.unlock();
+        D_58b6280 = FUN_00cbb0e0(D_5945a38, animationBlend2Name(), bhvNodeName().index, 0x58,
+                                 &fields, flags, create ? create : FUN_00bdbf80,
+                                 destroy ? destroy : FUN_00bdc110, 0, 0);
+    }
+    D_16dc090 = saved;
+}

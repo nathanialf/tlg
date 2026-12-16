@@ -16,12 +16,12 @@ extern const Type00503fb0 *D_581fa40; /* derived name: a second type of the obje
 // rest equal; the walk's flag is selnull-01's (D98).
 int FUN_009522e0(Object016b9108 *object, Array00952820 *objects) /* derived name */
 {
-    Counted00952820 *typed = Counted00952820::cast(object);
-    Owner009522e0 *owner = typed->owner38;
+    Object016b8db8 *typed = Object016b8db8::cast(object);
+    Target016b8db8 *owner = typed->unknown38;
     if (owner && owner->unknown30 != 0 && !(owner->flags38 & 0x101)) {
         Object009522e0_28 *unknown28 = owner->unknown28;
         if (unknown28 && object && unknown28->unknown21c != 0 && object->isKindOf(D_581fa40))
-            objects->push(Ref00503fb0<Counted00952820>(typed));
+            objects->push(Ref00503fb0<Object016b8db8>(typed));
     }
     return 1;
 }

@@ -20,7 +20,7 @@ class Pool016b1d98 : public Object016a76f8 /* derived name */
  * and the link Base016d2068 at +0x238 (FUN_00a51450 puts the object in its
  * list through it: `lea rax, [rdi+0x238]` at 0xa515b5,
  * `add rax, -0x238` at 0xa515cb): a counted reference
- * to a pool at +0x248, a mode at +0x258 and a counted reference at +0x270.
+ * to a pool at +0x248, a type at +0x258 and a counted reference at +0x270.
  * The destructor gives the pool up (PoolRef01343090::shutdown()); then the
  * references are released, last first, and the base's destructor 0xc55550
  * runs as a tail call. FUN_00a2fa40, slot 1, is the deleting one. The
@@ -29,16 +29,28 @@ class Pool016b1d98 : public Object016a76f8 /* derived name */
 class Object016b1d98 : public Object016b85e0, public Base016d2068 /* derived name */
 {
   public:
+    /* "SoundEntity" (regs FUN_00a31aa0 0xa40086: 0x290 bytes, parent
+     * Entity), its registered fields named as registered; defined beside
+     * its creator FUN_00a2f660 (leaf_00a2f660.cpp), which inlines it */
+    Object016b1d98(const Name &name);
     virtual ~Object016b1d98();
     /* slot 8, FUN_00a2fa60: in place of the base's empty body */
     virtual void slot8();
 
   private:
     PoolRef01343090<Pool016b1d98> pool; /* +0x248 */
-    u8 unknown250[0x8];
-    int mode258; /* +0x258: 1 for a node that keeps a named component (slot 8) */
-    u8 unknown25c[0x14];
-    Ref00503fb0<Object016b9108> held270; /* +0x270 */
+    int valid_route;                    /* +0x250 */
+    int unknown254;                     /* +0x254 */
+    int type;             /* +0x258: 1 for a node that keeps a named component (slot 8) */
+    unsigned seFlags;     /* +0x25c */
+    unsigned waterFlags;  /* +0x260 */
+    float exclude;        /* +0x264 */
+    int auto_delete;      /* +0x268 */
+    unsigned need_delete; /* +0x26c */
+    Ref00503fb0<Object016b9108> held270; /* +0x270: registered "Entity" */
+    unsigned fire;                       /* +0x278 */
+    int valid;                           /* +0x27c */
+    float debugDistance;                 /* +0x280 */
 };
 
 #endif

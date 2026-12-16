@@ -34,6 +34,11 @@ extern Type00503fb0 *D_59381b0;
 class BhvNode : public Object016b9108
 {
   public:
+    /* the base built from the name, then +0x24 cleared: the word the
+     * derived constructors set after their members (0xbdc098 then 0xbdc0dc,
+     * the first store kept by the array's owner lookup between them) */
+    BhvNode(const Name &name) : Object016b9108(name), nodeKind(0) {}
+
     /* slots 5 to 8: not traced */
     virtual void slot5(); /* derived name */
     virtual void slot6(); /* derived name */
@@ -43,7 +48,10 @@ class BhvNode : public Object016b9108
      * (FUN_004c0160, its result not used) */
     virtual void slot9(Object016b85e0 *node); /* derived name */
 
-    u8 unknown24[0x4];
+    /* +0x24: 0 from the constructor, then each derived class's own value
+     * (0x26 for AnimationBlend2, 0xbdc0dc; 1 for AnimationBhvExtern,
+     * 0xbdbb0d) */
+    int nodeKind; /* derived name */
 };
 
 class AnimationClip : public BhvNode

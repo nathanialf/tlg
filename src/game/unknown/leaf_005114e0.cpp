@@ -56,19 +56,19 @@ inline const Name &entityName() /* derived name */
 
 /* derived names: the named values of "behaviorFlag", "debugDraw", "pointsSerialize": guarded static tables (0x57dad88, guard 0x57dad80, vtable 0x16c7020; 0x57daeb0, guard 0x57daea8, vtable 0x16c7020; 0x57dafd8, guard 0x57dafd0, vtable 0x16caee0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &behaviorFlagNames() /* derived name */
+inline Object016c7020 &behaviorFlagNames057dad88() /* derived name */
 {
     static Object016c7020 D_57dad88;
     return D_57dad88;
 }
 
-inline Object016c7020 &debugDrawNames() /* derived name */
+inline Object016c7020 &debugDrawNames057daeb0() /* derived name */
 {
     static Object016c7020 D_57daeb0;
     return D_57daeb0;
 }
 
-inline Object016caee0 &pointsSerializeNames() /* derived name */
+inline Object016caee0 &pointsSerializeNames057dafd8() /* derived name */
 {
     static Object016caee0 D_57dafd8;
     return D_57dafd8;
@@ -107,10 +107,10 @@ void FUN_005114e0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &behaviorFlagTable = behaviorFlagNames();
+        Object016c7020 &behaviorFlagTable = behaviorFlagNames057dad88();
         if (behaviorFlagTable.size() == 0)
             behaviorFlagTable.set(Name("ImproveApproachToFold"), 0, 0, 0);
-        Object016c7020 &debugDrawTable = debugDrawNames();
+        Object016c7020 &debugDrawTable = debugDrawNames057daeb0();
         if (debugDrawTable.size() == 0) {
             debugDrawTable.set(Name("PathAndGoal"), 0, 0, 0);
             debugDrawTable.set(Name("NavmeshQuery"), 1, 0, 0);
@@ -187,7 +187,7 @@ void FUN_005114e0()
         fields.push(field);
         field.set(0x0, 0x201, Name("PointsSerializeBaseIndex", false), noTypeName(), 0x420);
         fields.push(field);
-        Object016caee0 &pointsSerializeTable = pointsSerializeNames();
+        Object016caee0 &pointsSerializeTable = pointsSerializeNames057dafd8();
         if (pointsSerializeTable.size() == 0) {
             pointsSerializeTable.add(Name("pos", false), 10, 1, 12, 0);
             pointsSerializeTable.add(Name("dir", false), 10, 1, 12, 12);

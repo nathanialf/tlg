@@ -54,7 +54,7 @@ inline const Name &animationExtName() /* derived name */
 
 /* derived names: the named bits of "flags": guarded static slot tables (0x57db0a0, guard 0x57db098; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames057db0a0() /* derived name */
 {
     static Object016c7020 D_57db0a0;
     return D_57db0a0;
@@ -89,7 +89,7 @@ void FUN_00523080()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames057db0a0();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("Disable"), 0, 0, 0);
             flagsTable.set(Name("UseDelay"), 1, 3, 0);

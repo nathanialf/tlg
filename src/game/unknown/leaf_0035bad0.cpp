@@ -63,19 +63,19 @@ inline const Name &condorEyeControlName() /* derived name */
 
 /* derived names: the named values of "eyeColorType", "boyActionFlag", "tapetumReflect": guarded static tables (0x57cf128, guard 0x57cf120, vtable 0x16c7498; 0x57cf190, guard 0x57cf188, vtable 0x16c73f0; 0x57cf1c8, guard 0x57cf1c0, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7498 &eyeColorTypeNames() /* derived name */
+inline Object016c7498 &eyeColorTypeNames057cf128() /* derived name */
 {
     static Object016c7498 D_57cf128;
     return D_57cf128;
 }
 
-inline Object016c73f0 &boyActionFlagNames() /* derived name */
+inline Object016c73f0 &boyActionFlagNames057cf190() /* derived name */
 {
     static Object016c73f0 D_57cf190;
     return D_57cf190;
 }
 
-inline Object016c7020 &tapetumReflectNames() /* derived name */
+inline Object016c7020 &tapetumReflectNames057cf1c8() /* derived name */
 {
     static Object016c7020 D_57cf1c8;
     return D_57cf1c8;
@@ -124,7 +124,7 @@ void FUN_0035bad0()
         fields.lock.lock();
         field.set(0x4, 0x0, Name("shiftTime", false), noTypeName(), 0x24);
         fields.push(field);
-        Object016c7498 &eyeColorTypeTable = eyeColorTypeNames();
+        Object016c7498 &eyeColorTypeTable = eyeColorTypeNames057cf128();
         if (eyeColorTypeTable.size() == 0) {
             eyeColorTypeTable.add(Name("Default"), 0);
             eyeColorTypeTable.add(Name("Excite"), 1);
@@ -138,7 +138,7 @@ void FUN_0035bad0()
         }
         field.setNamed(0x0, 0x0, &eyeColorTypeTable, Name("eyeColorType", false), 0x2c);
         fields.push(field);
-        Object016c73f0 &boyActionFlagTable = boyActionFlagNames();
+        Object016c73f0 &boyActionFlagTable = boyActionFlagNames057cf190();
         if (boyActionFlagTable.size() == 0) {
             boyActionFlagTable.add(Name("None"), 0);
             boyActionFlagTable.add(Name("Stroke"), 1);
@@ -166,7 +166,7 @@ void FUN_0035bad0()
         fields.push(field);
         field.set(0x4, 0x0, Name("forceExciteEndTime", false), noTypeName(), 0x8c);
         fields.push(field);
-        Object016c7020 &tapetumReflectTable = tapetumReflectNames();
+        Object016c7020 &tapetumReflectTable = tapetumReflectNames057cf1c8();
         if (tapetumReflectTable.size() == 0)
             tapetumReflectTable.set(Name("Enable"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &tapetumReflectTable, Name("tapetumReflect", false), 0x30);

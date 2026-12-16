@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_008587e0: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it, the base clears +0x58 to +0x140 with its 32-byte stores in a different order and grouping than this build: the fields of the zeroed region are not traced. */
 #include <new>
 
 #include "tlg_game_creation.h"

@@ -1,0 +1,179 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016c7020.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_record002033c0.h"
+
+/* derived names: the creator and the deleter the registration hands the
+ * registry when its caller gives none (leaf_00f91c80.cpp, leaf_00f91dd0.cpp),
+ * and the registry's entry of a new type (func_00a06650.cpp) */
+class Object00cb65f0;
+Object016b9108 *FUN_00f91c80(void *, const Name &name);
+void FUN_00f91dd0(Object00cb65f0 *object);
+Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
+                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           Object016b9108 *(*create)(void *, const Name &),
+                           void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
+
+/* the registered type of boyA_homingHand_Instance */
+extern Type00503fb0 *D_5acef48; /* derived name */
+
+/* derived names: guarded name statics (0x57c9dc8 (guard 0x57c9dc0), 0x57dbf38 (guard 0x57dbf30), 0x5acefb8 (guard 0x5acefb0), 0x57fd350 (guard 0x57fd348)), each registered with Name's destructor 0x1331800 */
+inline const Name &noTypeName() /* derived name */
+{
+    static Name D_57c9dc8;
+    return D_57c9dc8;
+}
+
+inline const Name &paVariableExtName() /* derived name */
+{
+    static Name D_57dbf38("PaVariableExt", false);
+    return D_57dbf38;
+}
+
+inline const Name &boyAhomingHandInstanceName() /* derived name */
+{
+    static Name D_5acefb8("boyA_homingHand_Instance", false);
+    return D_5acefb8;
+}
+
+inline const Name &bhvNodeInstanceName() /* derived name */
+{
+    static Name D_57fd350("BhvNodeInstance", false);
+    return D_57fd350;
+}
+
+/* derived names: the registration of the class "boyA_homingHand_Instance" under "BhvNodeInstance" (0xc10 bytes), once, on the heap
+ * of the table's third owner (the thread's heap switched and put back in line, as FUN_00d457d0):
+ * its fields, each set on one record and appended to a locked local array under the array's lock:
+ * "sys_debug_disp" at +0x194 (kind 0x0); "sys_debug_tty_out" at +0x198 (kind 0x0);
+ * "sys_dbg_dsp_bfre_in" at +0x19c (kind 0x0); "sys_dbg_dsp_bfre_out" at +0x1a0 (kind 0x0);
+ * "sys_dbg_dsp_aftr_in" at +0x1a4 (kind 0x0); "sys_dbg_dsp_aftr_out" at +0x1a8 (kind 0x0);
+ * "sys_dbg_bypass_slot" at +0x1ac (kind 0x0); "exec_type" at +0x1b0 (kind 0x0, flags 0x2);
+ * "actvflag" at +0x1b4 (kind 0x0, flags 0x2); "pa_var_ext" at +0x1b8 (kind 0xc, flags 0x4);
+ * "testFlag" at +0x1c0 (kind 0x0); "blendUpdateMoveRootStage" at +0x1c4 (kind 0x4);
+ * "blendUpdateStabiliseStage" at +0x1c8 (kind 0x4); "blendUpdateStoopStage" at +0x1cc (kind 0x4);
+ * "blendUpdateFootFixStage" at +0x1d0 (kind 0x4); "blendUpdateShoulderRStage" at +0x1d4 (kind 0x4);
+ * "blendUpdateShoulderLStage" at +0x1d8 (kind 0x4); "blendUpdateSpineIKRStage" at +0x1dc (kind
+ * 0x4); "blendUpdateSpineIKLStage" at +0x1e0 (kind 0x4); "blendUpdateSpineRStage" at +0x1e4 (kind
+ * 0x4); "blendUpdateSpineLStage" at +0x1e8 (kind 0x4); "blendUpdateSpineBlendStage" at +0x1ec (kind
+ * 0x4); "blendUpdateLowerBodyStage" at +0x1f0 (kind 0x4); "blendUpdateArmFixRStage" at +0x1f4 (kind
+ * 0x4); "blendUpdateArmFixLStage" at +0x1f8 (kind 0x4); "blendUpdateBackupRestoreStage" at +0x1fc
+ * (kind 0x4); "blendUpdateLegRStage" at +0x200 (kind 0x4); "blendUpdateLegLStage" at +0x204 (kind
+ * 0x4); "blendUpdateRootStage" at +0x208 (kind 0x4); "blendUpdateBodySlideStage" at +0x20c (kind
+ * 0x4); "blendUpdateKeepHandAndShoulderStage" at +0x210 (kind 0x4); "blendUpdateArmAdjustStage" at
+ * +0x214 (kind 0x4); "blendUpdateStretchStage" at +0x218 (kind 0x4); "blendUpdateHandRStage" at
+ * +0x21c (kind 0x4); "blendUpdateHandLStage" at +0x220 (kind 0x4); "blendUpdateFootRStage" at
+ * +0x224 (kind 0x4); "blendUpdateFootLStage" at +0x228 (kind 0x4); "blendUpdateRestoreHeadStage" at
+ * +0x22c (kind 0x4); "blendCalcCogStage" at +0x230 (kind 0x4); "blendFingerStage" at +0x234 (kind
+ * 0x4); "debugRootOffset" at +0x240 (kind 0x7); "debugBlendRL" at +0x250 (kind 0x4); "displayLimit"
+ * at +0x254 (kind 0x0); then the registry's entry (0xf960c1) */
+void FUN_00f91de0()
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5acef48) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_debug_tty_out", false), noTypeName(), 0x198);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_bfre_in", false), noTypeName(), 0x19c);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_bfre_out", false), noTypeName(), 0x1a0);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_aftr_in", false), noTypeName(), 0x1a4);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_dsp_aftr_out", false), noTypeName(), 0x1a8);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("sys_dbg_bypass_slot", false), noTypeName(), 0x1ac);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("exec_type", false), noTypeName(), 0x1b0);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("actvflag", false), noTypeName(), 0x1b4);
+        fields.push(field);
+        field.set(0xc, 0x4, Name("pa_var_ext", false), paVariableExtName(), 0x1b8);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("testFlag", false), noTypeName(), 0x1c0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateMoveRootStage", false), noTypeName(), 0x1c4);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateStabiliseStage", false), noTypeName(), 0x1c8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateStoopStage", false), noTypeName(), 0x1cc);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateFootFixStage", false), noTypeName(), 0x1d0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateShoulderRStage", false), noTypeName(), 0x1d4);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateShoulderLStage", false), noTypeName(), 0x1d8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateSpineIKRStage", false), noTypeName(), 0x1dc);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateSpineIKLStage", false), noTypeName(), 0x1e0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateSpineRStage", false), noTypeName(), 0x1e4);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateSpineLStage", false), noTypeName(), 0x1e8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateSpineBlendStage", false), noTypeName(), 0x1ec);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateLowerBodyStage", false), noTypeName(), 0x1f0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateArmFixRStage", false), noTypeName(), 0x1f4);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateArmFixLStage", false), noTypeName(), 0x1f8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateBackupRestoreStage", false), noTypeName(), 0x1fc);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateLegRStage", false), noTypeName(), 0x200);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateLegLStage", false), noTypeName(), 0x204);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateRootStage", false), noTypeName(), 0x208);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateBodySlideStage", false), noTypeName(), 0x20c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateKeepHandAndShoulderStage", false), noTypeName(),
+                  0x210);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateArmAdjustStage", false), noTypeName(), 0x214);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateStretchStage", false), noTypeName(), 0x218);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateHandRStage", false), noTypeName(), 0x21c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateHandLStage", false), noTypeName(), 0x220);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateFootRStage", false), noTypeName(), 0x224);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateFootLStage", false), noTypeName(), 0x228);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendUpdateRestoreHeadStage", false), noTypeName(), 0x22c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendCalcCogStage", false), noTypeName(), 0x230);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("blendFingerStage", false), noTypeName(), 0x234);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("debugRootOffset", false), noTypeName(), 0x240);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("debugBlendRL", false), noTypeName(), 0x250);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("displayLimit", false), noTypeName(), 0x254);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5acef48 =
+            FUN_00cbb0e0(D_5945a38, boyAhomingHandInstanceName(), bhvNodeInstanceName().index,
+                         0xc10, &fields, 0x100, FUN_00f91c80, FUN_00f91dd0, 0, 4);
+    }
+    D_16dc090 = saved;
+}

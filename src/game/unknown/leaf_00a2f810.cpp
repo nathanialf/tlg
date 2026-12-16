@@ -26,7 +26,7 @@ extern Name D_582790c;          /* derived name: the name of the component slot 
 // ecx and the component in rax); every instruction else is the base's.
 void Object016b1d98::slot8()
 {
-    if (mode258 != 1)
+    if (type != 1)
         return;
     unsigned next = 0;
     while (Object01343880 *component = nextComponent(D_581b510, next)) {

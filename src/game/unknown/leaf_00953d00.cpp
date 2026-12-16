@@ -58,61 +58,61 @@ inline const Name &particleRenderObjectInformationName() /* derived name */
 
 /* derived names: the named values of "lighting", "lightingOption", "useProbeLighting", "shadow", "shadowFlag", "clip", "heightFog", "doubleSide", "refraction", "alphaByAngle": guarded static tables (0x5821308, guard 0x5821300, vtable 0x16c73f0; 0x5821340, guard 0x5821338, vtable 0x16c7020; 0x5821468, guard 0x5821460, vtable 0x16c73f0; 0x58214a0, guard 0x5821498, vtable 0x16c73a8; 0x58214e0, guard 0x58214d8, vtable 0x16c7020; 0x5821608, guard 0x5821600, vtable 0x16c72e0; 0x5821638, guard 0x5821630, vtable 0x16c72e0; 0x5821668, guard 0x5821660, vtable 0x16c72e0; 0x5821698, guard 0x5821690, vtable 0x16c72e0; 0x58216c8, guard 0x58216c0, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73f0 &lightingNames() /* derived name */
+inline Object016c73f0 &lightingNames05821308() /* derived name */
 {
     static Object016c73f0 D_5821308;
     return D_5821308;
 }
 
-inline Object016c7020 &lightingOptionNames() /* derived name */
+inline Object016c7020 &lightingOptionNames05821340() /* derived name */
 {
     static Object016c7020 D_5821340;
     return D_5821340;
 }
 
-inline Object016c73f0 &useProbeLightingNames() /* derived name */
+inline Object016c73f0 &useProbeLightingNames05821468() /* derived name */
 {
     static Object016c73f0 D_5821468;
     return D_5821468;
 }
 
-inline Object016c73a8 &shadowNames() /* derived name */
+inline Object016c73a8 &shadowNames058214a0() /* derived name */
 {
     static Object016c73a8 D_58214a0;
     return D_58214a0;
 }
 
-inline Object016c7020 &shadowFlagNames() /* derived name */
+inline Object016c7020 &shadowFlagNames058214e0() /* derived name */
 {
     static Object016c7020 D_58214e0;
     return D_58214e0;
 }
 
-inline Object016c72e0 &clipNames() /* derived name */
+inline Object016c72e0 &clipNames05821608() /* derived name */
 {
     static Object016c72e0 D_5821608;
     return D_5821608;
 }
 
-inline Object016c72e0 &heightFogNames() /* derived name */
+inline Object016c72e0 &heightFogNames05821638() /* derived name */
 {
     static Object016c72e0 D_5821638;
     return D_5821638;
 }
 
-inline Object016c72e0 &doubleSideNames() /* derived name */
+inline Object016c72e0 &doubleSideNames05821668() /* derived name */
 {
     static Object016c72e0 D_5821668;
     return D_5821668;
 }
 
-inline Object016c72e0 &refractionNames() /* derived name */
+inline Object016c72e0 &refractionNames05821698() /* derived name */
 {
     static Object016c72e0 D_5821698;
     return D_5821698;
 }
 
-inline Object016c72e0 &alphaByAngleNames() /* derived name */
+inline Object016c72e0 &alphaByAngleNames058216c8() /* derived name */
 {
     static Object016c72e0 D_58216c8;
     return D_58216c8;
@@ -162,7 +162,7 @@ void FUN_00953d00()
         fields.push(field);
         field.set(0x4, 0x0, Name("depthFadeFarCoff", false), noTypeName(), 0x84, 48);
         fields.push(field);
-        Object016c73f0 &lightingTable = lightingNames();
+        Object016c73f0 &lightingTable = lightingNames05821308();
         if (lightingTable.size() == 0) {
             lightingTable.add(Name("Off"), 0);
             lightingTable.add(Name("On"), 1);
@@ -170,7 +170,7 @@ void FUN_00953d00()
         }
         field.setNamed(0x0, 0x0, &lightingTable, Name("lighting", false), 0x90, 48);
         fields.push(field);
-        Object016c7020 &lightingOptionTable = lightingOptionNames();
+        Object016c7020 &lightingOptionTable = lightingOptionNames05821340();
         if (lightingOptionTable.size() == 0) {
             lightingOptionTable.set(Name("SimpleShadow"), 0, 0, 0);
             lightingOptionTable.set(Name("SimpleLighting"), 1, 0, 0);
@@ -179,14 +179,14 @@ void FUN_00953d00()
         }
         field.setNamed(0x1, 0x0, &lightingOptionTable, Name("lightingOption", false), 0x94, 48);
         fields.push(field);
-        Object016c73f0 &useProbeLightingTable = useProbeLightingNames();
+        Object016c73f0 &useProbeLightingTable = useProbeLightingNames05821468();
         if (useProbeLightingTable.size() == 0) {
             useProbeLightingTable.add(Name("Off"), 0);
             useProbeLightingTable.add(Name("On"), 1);
         }
         field.setNamed(0x0, 0x0, &useProbeLightingTable, Name("useProbeLighting", false), 0x98, 48);
         fields.push(field);
-        Object016c73a8 &shadowTable = shadowNames();
+        Object016c73a8 &shadowTable = shadowNames058214a0();
         if (shadowTable.size() == 0) {
             shadowTable.add(Name("Disable"), 0);
             shadowTable.add(Name("Enable"), 1);
@@ -195,7 +195,7 @@ void FUN_00953d00()
         }
         field.setNamed(0x0, 0x200, &shadowTable, Name("shadow", false), 0x9c, 48);
         fields.push(field);
-        Object016c7020 &shadowFlagTable = shadowFlagNames();
+        Object016c7020 &shadowFlagTable = shadowFlagNames058214e0();
         if (shadowFlagTable.size() == 0) {
             shadowFlagTable.set(Name("SunLight"), 0, 0, 0);
             shadowFlagTable.set(Name("PointLight"), 1, 0, 0);
@@ -208,7 +208,7 @@ void FUN_00953d00()
         fields.push(field);
         field.set(0x4, 0x0, Name("cameraBlurRatio", false), noTypeName(), 0xe4, 48);
         fields.push(field);
-        Object016c72e0 &clipTable = clipNames();
+        Object016c72e0 &clipTable = clipNames05821608();
         if (clipTable.size() == 0) {
             clipTable.add(Name("Disable"), 0);
             clipTable.add(Name("scaleForAvoidClip"), 1);
@@ -231,7 +231,7 @@ void FUN_00953d00()
         fields.push(field);
         field.set(0x4, 0x0, Name("fogCoff", false), noTypeName(), 0xc0, 48);
         fields.push(field);
-        Object016c72e0 &heightFogTable = heightFogNames();
+        Object016c72e0 &heightFogTable = heightFogNames05821638();
         if (heightFogTable.size() == 0) {
             heightFogTable.add(Name("Disable"), 0);
             heightFogTable.add(Name("Enable"), 1);
@@ -240,7 +240,7 @@ void FUN_00953d00()
         fields.push(field);
         field.set(0x4, 0x0, Name("bumpScale", false), noTypeName(), 0xc8, 48);
         fields.push(field);
-        Object016c72e0 &doubleSideTable = doubleSideNames();
+        Object016c72e0 &doubleSideTable = doubleSideNames05821668();
         if (doubleSideTable.size() == 0) {
             doubleSideTable.add(Name("Disable"), 0);
             doubleSideTable.add(Name("Enable"), 1);
@@ -259,14 +259,14 @@ void FUN_00953d00()
         fields.push(field);
         field.set(0x4, 0x0, Name("roughnessScale", false), noTypeName(), 0xe8, 48);
         fields.push(field);
-        Object016c72e0 &refractionTable = refractionNames();
+        Object016c72e0 &refractionTable = refractionNames05821698();
         if (refractionTable.size() == 0) {
             refractionTable.add(Name("Disable"), 0);
             refractionTable.add(Name("Enable"), 1);
         }
         field.setNamed(0x0, 0x0, &refractionTable, Name("refraction", false), 0xec, 48);
         fields.push(field);
-        Object016c72e0 &alphaByAngleTable = alphaByAngleNames();
+        Object016c72e0 &alphaByAngleTable = alphaByAngleNames058216c8();
         if (alphaByAngleTable.size() == 0) {
             alphaByAngleTable.add(Name("Disable"), 0);
             alphaByAngleTable.add(Name("Enable"), 1);

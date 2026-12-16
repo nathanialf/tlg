@@ -70,19 +70,19 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named values of "flag", "furShow", "furDamagedPart": guarded static tables (0x57db3a0, guard 0x57db398, vtable 0x16c7020; 0x57db4c8, guard 0x57db4c0, vtable 0x16cb078; 0x57db518, guard 0x57db510, vtable 0x16cb0c0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &flagNames() /* derived name */
+inline Object016c7020 &flagNames057db3a0() /* derived name */
 {
     static Object016c7020 D_57db3a0;
     return D_57db3a0;
 }
 
-inline Object016cb078 &furShowNames() /* derived name */
+inline Object016cb078 &furShowNames057db4c8() /* derived name */
 {
     static Object016cb078 D_57db4c8;
     return D_57db4c8;
 }
 
-inline Object016cb0c0 &furDamagedPartNames() /* derived name */
+inline Object016cb0c0 &furDamagedPartNames057db518() /* derived name */
 {
     static Object016cb0c0 D_57db518;
     return D_57db518;
@@ -120,7 +120,7 @@ void FUN_0052e170()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagTable = flagNames();
+        Object016c7020 &flagTable = flagNames057db3a0();
         if (flagTable.size() == 0) {
             flagTable.set(Name("DisableRendering"), 0, 2, 0);
             flagTable.set(Name("DisableSimuluation"), 1, 2, 0);
@@ -144,7 +144,7 @@ void FUN_0052e170()
         }
         field.setNamed(0x1, 0x0, &flagTable, Name("flag", false), 0x50);
         fields.push(field);
-        Object016cb078 &furShowTable = furShowNames();
+        Object016cb078 &furShowTable = furShowNames057db4c8();
         if (furShowTable.size() == 0) {
             furShowTable.add(Name("Fur_TC"), 0);
             furShowTable.add(Name("Fur_FL1"), 1);
@@ -189,7 +189,7 @@ void FUN_0052e170()
         fields.push(field);
         field.set(0x4, 0x0, Name("furDamagedDensity", false), noTypeName(), 0x138);
         fields.push(field);
-        Object016cb0c0 &furDamagedPartTable = furDamagedPartNames();
+        Object016cb0c0 &furDamagedPartTable = furDamagedPartNames057db518();
         if (furDamagedPartTable.size() == 0) {
             furDamagedPartTable.add(Name("FurDamage_None"), 0);
             furDamagedPartTable.add(Name("FurDamage_TC"), 1);

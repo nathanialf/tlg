@@ -38,13 +38,13 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named values of "mode", "condition": guarded static tables (0x5823940, guard 0x5823938, vtable 0x16c73f0; 0x5823978, guard 0x5823970, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73f0 &modeNames() /* derived name */
+inline Object016c73f0 &modeNames05823940() /* derived name */
 {
     static Object016c73f0 D_5823940;
     return D_5823940;
 }
 
-inline Object016c72e0 &conditionNames() /* derived name */
+inline Object016c72e0 &conditionNames05823978() /* derived name */
 {
     static Object016c72e0 D_5823978;
     return D_5823978;
@@ -71,7 +71,7 @@ void FUN_009f5f50(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c73f0 &modeTable = modeNames();
+        Object016c73f0 &modeTable = modeNames05823940();
         if (modeTable.size() == 0) {
             modeTable.add(Name("NoAction"), 0);
             modeTable.add(Name("DisconnectIfNotInSight"), 1);
@@ -79,7 +79,7 @@ void FUN_009f5f50(Object016b9108 *(*create)(void *, const Name &),
         }
         field.setNamed(0x0, 0x0, &modeTable, Name("mode", false), 0x34);
         fields.push(field);
-        Object016c72e0 &conditionTable = conditionNames();
+        Object016c72e0 &conditionTable = conditionNames05823978();
         if (conditionTable.size() == 0) {
             conditionTable.add(Name("LowVelocity"), 0);
             conditionTable.add(Name("Sleep"), 1);

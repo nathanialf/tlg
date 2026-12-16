@@ -43,13 +43,13 @@ inline const Name &postPhysicsPushExtName() /* derived name */
 
 /* derived names: the named values of "mode", "flag": guarded static tables (0x58358b0, guard 0x58358a8, vtable 0x16c73a8; 0x58358f0, guard 0x58358e8, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73a8 &modeNames() /* derived name */
+inline Object016c73a8 &modeNames058358b0() /* derived name */
 {
     static Object016c73a8 D_58358b0;
     return D_58358b0;
 }
 
-inline Object016c7020 &flagNames() /* derived name */
+inline Object016c7020 &flagNames058358f0() /* derived name */
 {
     static Object016c7020 D_58358f0;
     return D_58358f0;
@@ -76,7 +76,7 @@ void FUN_00b774e0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c73a8 &modeTable = modeNames();
+        Object016c73a8 &modeTable = modeNames058358b0();
         if (modeTable.size() == 0) {
             modeTable.add(Name("Disable"), 0);
             modeTable.add(Name("Local"), 1);
@@ -85,7 +85,7 @@ void FUN_00b774e0(Object016b9108 *(*create)(void *, const Name &),
         }
         field.setNamed(0x0, 0x0, &modeTable, Name("mode", false), 0x6c);
         fields.push(field);
-        Object016c7020 &flagTable = flagNames();
+        Object016c7020 &flagTable = flagNames058358f0();
         if (flagTable.size() == 0) {
             flagTable.set(Name("DelayAnimPostPhysicsPush"), 0, 0, 0);
             flagTable.set(Name("ActivateOnPushDisabled"), 1, 0, 0);

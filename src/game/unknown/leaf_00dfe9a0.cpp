@@ -39,7 +39,7 @@ inline const Name &animationBlendOpOverrideName() /* derived name */
 /* derived names: the named values of "motionOp": a guarded static list
  * (0x598c638, guard 0x598c630, vtable 0x16c73a8; its destructor 0xcf5c20
  * registered with __cxa_atexit at 0xdfeb9a) */
-inline Object016c73a8 &motionOpNames() /* derived name */
+inline Object016c73a8 &motionOpNames0598c638() /* derived name */
 {
     static Object016c73a8 D_598c638;
     return D_598c638;
@@ -72,7 +72,7 @@ void FUN_00dfe9a0(Object016b9108 *(*create)(void *, const Name &),
         /* the list filled through its slot 2 when it is empty, each name a
          * literal one (0xdfebb8 to 0xdfedd4): no call of the append in the
          * executable is direct */
-        Object016c73a8 &motionOps = motionOpNames();
+        Object016c73a8 &motionOps = motionOpNames0598c638();
         if (motionOps.size() == 0) {
             motionOps.add(Name("Lerp AB"), 0);
             motionOps.add(Name("NLerp AB"), 1);

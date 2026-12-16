@@ -76,43 +76,43 @@ inline const Name &entityName() /* derived name */
 
 /* derived names: the named values of "command", "funcs", "version", "status", "error", "cutIn", "slowInSlowOut": guarded static tables (0x5819bc0, guard 0x5819bb8, vtable 0x16cb078; 0x5819c10, guard 0x5819c08, vtable 0x16c7020; 0x5819ea8, guard 0x5819ea0, vtable 0x16c7020; 0x5819fe0, guard 0x5819fd8, vtable 0x16c7020; 0x581a108, guard 0x581a100, vtable 0x16c7020; 0x5819d48, guard 0x5819d40, vtable 0x16c7020; 0x5819e70, guard 0x5819e68, vtable 0x16c73f0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cb078 &commandNames() /* derived name */
+inline Object016cb078 &commandNames05819bc0() /* derived name */
 {
     static Object016cb078 D_5819bc0;
     return D_5819bc0;
 }
 
-inline Object016c7020 &funcsNames() /* derived name */
+inline Object016c7020 &funcsNames05819c10() /* derived name */
 {
     static Object016c7020 D_5819c10;
     return D_5819c10;
 }
 
-inline Object016c7020 &versionNames() /* derived name */
+inline Object016c7020 &versionNames05819ea8() /* derived name */
 {
     static Object016c7020 D_5819ea8;
     return D_5819ea8;
 }
 
-inline Object016c7020 &statusNames() /* derived name */
+inline Object016c7020 &statusNames05819fe0() /* derived name */
 {
     static Object016c7020 D_5819fe0;
     return D_5819fe0;
 }
 
-inline Object016c7020 &errorNames() /* derived name */
+inline Object016c7020 &errorNames0581a108() /* derived name */
 {
     static Object016c7020 D_581a108;
     return D_581a108;
 }
 
-inline Object016c7020 &cutInNames() /* derived name */
+inline Object016c7020 &cutInNames05819d48() /* derived name */
 {
     static Object016c7020 D_5819d48;
     return D_5819d48;
 }
 
-inline Object016c73f0 &slowInSlowOutNames() /* derived name */
+inline Object016c73f0 &slowInSlowOutNames05819e70() /* derived name */
 {
     static Object016c73f0 D_5819e70;
     return D_5819e70;
@@ -152,7 +152,7 @@ void FUN_007f50d0()
         fields.push(field);
         field.set(0xa, 0x2, Name("dbgRequestedStateName", false), noTypeName(), 0x270);
         fields.push(field);
-        Object016cb078 &commandTable = commandNames();
+        Object016cb078 &commandTable = commandNames05819bc0();
         if (commandTable.size() == 0) {
             commandTable.add(Name("None"), 0);
             commandTable.add(Name("Play"), 1);
@@ -163,7 +163,7 @@ void FUN_007f50d0()
         }
         field.setNamed(0x0, 0x2, &commandTable, Name("command", false), 0x274);
         fields.push(field);
-        Object016c7020 &funcsTable = funcsNames();
+        Object016c7020 &funcsTable = funcsNames05819c10();
         if (funcsTable.size() == 0) {
             funcsTable.set(Name("InvalidateGraph"), 0, 0, 0);
             funcsTable.set(Name("ResetUseInfo"), 1, 0, 0);
@@ -176,7 +176,7 @@ void FUN_007f50d0()
         fields.push(field);
         field.set(0xc, 0x10000, Name("states", false), demoStateName(), 0x2b0);
         fields.push(field);
-        Object016c7020 &cutInTable = cutInNames();
+        Object016c7020 &cutInTable = cutInNames05819d48();
         if (cutInTable.size() == 0) {
             cutInTable.set(Name("CutIn"), 0, 0, 0);
             cutInTable.set(Name("CutOut"), 1, 0, 0);
@@ -184,7 +184,7 @@ void FUN_007f50d0()
             cutInTable.set(Name("Loop"), 3, 0, 0);
             cutInTable.set(Name("JointNext"), 4, 0, 0);
         }
-        Object016c73f0 &slowInSlowOutTable = slowInSlowOutNames();
+        Object016c73f0 &slowInSlowOutTable = slowInSlowOutNames05819e70();
         if (slowInSlowOutTable.size() == 0) {
             slowInSlowOutTable.add(Name("SlowIn-SlowOut"), 0);
             slowInSlowOutTable.add(Name("FastIn-SlowOut"), 1);
@@ -200,7 +200,7 @@ void FUN_007f50d0()
         fields.push(field);
         field.set(0xa, 0x0, Name("areas", false), noTypeName(), 0x318);
         fields.push(field);
-        Object016c7020 &versionTable = versionNames();
+        Object016c7020 &versionTable = versionNames05819ea8();
         if (versionTable.size() == 0) {
             versionTable.set(Name("RefUseObj"), 0, 0, 0);
             versionTable.set(Name("RefUseChara"), 1, 0, 0);
@@ -222,7 +222,7 @@ void FUN_007f50d0()
         fields.push(field);
         field.set(0xa, 0x3, Name("volID", false), noTypeName(), 0x418);
         fields.push(field);
-        Object016c7020 &statusTable = statusNames();
+        Object016c7020 &statusTable = statusNames05819fe0();
         if (statusTable.size() == 0) {
             statusTable.set(Name("PlayingChara"), 0, 0, 0);
             statusTable.set(Name("PlayingObj"), 1, 0, 0);
@@ -232,7 +232,7 @@ void FUN_007f50d0()
         }
         field.setNamed(0x1, 0x3, &statusTable, Name("status", false), 0x3c4);
         fields.push(field);
-        Object016c7020 &errorTable = errorNames();
+        Object016c7020 &errorTable = errorNames0581a108();
         if (errorTable.size() == 0) {
             errorTable.set(Name("CharaNameEmpty"), 0, 0, 0);
             errorTable.set(Name("CharaNotExist"), 1, 0, 0);

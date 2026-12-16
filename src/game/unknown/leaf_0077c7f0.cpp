@@ -48,49 +48,49 @@ inline const Name &dynamicsCharacterName() /* derived name */
 
 /* derived names: the named values of "slideMovePosDeltaFeatureFlags", "nonContactType", "checkTriangleAttributeForCorrectPosDelta", "dispFlags", "queryDispFlags", "moveableBoundaryDispFlags", "dispBridgeCheckPhase", "debugTrackingSkipReason": guarded static tables (0x5817c30, guard 0x5817c28, vtable 0x16c7020; 0x5817d58, guard 0x5817d50, vtable 0x16c73a8; 0x5817d98, guard 0x5817d90, vtable 0x16c7020; 0x5817ec0, guard 0x5817eb8, vtable 0x16c7020; 0x5817fe8, guard 0x5817fe0, vtable 0x16c7020; 0x5818110, guard 0x5818108, vtable 0x16c7020; 0x5818238, guard 0x5818230, vtable 0x16cb8b0; 0x58182d0, guard 0x58182c8, vtable 0x16c73f0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &slideMovePosDeltaFeatureFlagsNames() /* derived name */
+inline Object016c7020 &slideMovePosDeltaFeatureFlagsNames05817c30() /* derived name */
 {
     static Object016c7020 D_5817c30;
     return D_5817c30;
 }
 
-inline Object016c73a8 &nonContactTypeNames() /* derived name */
+inline Object016c73a8 &nonContactTypeNames05817d58() /* derived name */
 {
     static Object016c73a8 D_5817d58;
     return D_5817d58;
 }
 
-inline Object016c7020 &checkTriangleAttributeForCorrectPosDeltaNames() /* derived name */
+inline Object016c7020 &checkTriangleAttributeForCorrectPosDeltaNames05817d98() /* derived name */
 {
     static Object016c7020 D_5817d98;
     return D_5817d98;
 }
 
-inline Object016c7020 &dispFlagsNames() /* derived name */
+inline Object016c7020 &dispFlagsNames05817ec0() /* derived name */
 {
     static Object016c7020 D_5817ec0;
     return D_5817ec0;
 }
 
-inline Object016c7020 &queryDispFlagsNames() /* derived name */
+inline Object016c7020 &queryDispFlagsNames05817fe8() /* derived name */
 {
     static Object016c7020 D_5817fe8;
     return D_5817fe8;
 }
 
-inline Object016c7020 &moveableBoundaryDispFlagsNames() /* derived name */
+inline Object016c7020 &moveableBoundaryDispFlagsNames05818110() /* derived name */
 {
     static Object016c7020 D_5818110;
     return D_5818110;
 }
 
-inline Object016cb8b0 &dispBridgeCheckPhaseNames() /* derived name */
+inline Object016cb8b0 &dispBridgeCheckPhaseNames05818238() /* derived name */
 {
     static Object016cb8b0 D_5818238;
     return D_5818238;
 }
 
-inline Object016c73f0 &debugTrackingSkipReasonNames() /* derived name */
+inline Object016c73f0 &debugTrackingSkipReasonNames058182d0() /* derived name */
 {
     static Object016c73f0 D_58182d0;
     return D_58182d0;
@@ -182,7 +182,8 @@ void FUN_0077c7f0()
         fields.push(field);
         field.set(0x4, 0x2, Name("lengthOfBridgeCheckOffset", false), noTypeName(), 0x188);
         fields.push(field);
-        Object016c7020 &slideMovePosDeltaFeatureFlagsTable = slideMovePosDeltaFeatureFlagsNames();
+        Object016c7020 &slideMovePosDeltaFeatureFlagsTable =
+            slideMovePosDeltaFeatureFlagsNames05817c30();
         if (slideMovePosDeltaFeatureFlagsTable.size() == 0)
             slideMovePosDeltaFeatureFlagsTable.set(Name("ExcludeReverseSlideOfOriginalDiretion"), 0,
                                                    0, 0);
@@ -202,7 +203,7 @@ void FUN_0077c7f0()
         field.set(0xa, 0x10002, Name("denyUpdateNonContactTargetAnimationStateUserData", false),
                   noTypeName(), 0x1b8);
         fields.push(field);
-        Object016c73a8 &nonContactTypeTable = nonContactTypeNames();
+        Object016c73a8 &nonContactTypeTable = nonContactTypeNames05817d58();
         if (nonContactTypeTable.size() == 0) {
             nonContactTypeTable.add(Name("TrackingWeight"), 0);
             nonContactTypeTable.add(Name("MoveableWeight"), 1);
@@ -229,7 +230,7 @@ void FUN_0077c7f0()
         field.set(0x0, 0x2, Name("enableAttributeCheck", false), noTypeName(), 0x200);
         fields.push(field);
         Object016c7020 &checkTriangleAttributeForCorrectPosDeltaTable =
-            checkTriangleAttributeForCorrectPosDeltaNames();
+            checkTriangleAttributeForCorrectPosDeltaNames05817d98();
         if (checkTriangleAttributeForCorrectPosDeltaTable.size() == 0) {
             checkTriangleAttributeForCorrectPosDeltaTable.set(Name("Grabbable"), 0, 0, 0);
             checkTriangleAttributeForCorrectPosDeltaTable.set(Name("NotGrabbable"), 1, 0, 0);
@@ -248,7 +249,7 @@ void FUN_0077c7f0()
         fields.push(field);
         field.set(0xa, 0x10002, Name("condorGrabDummyAssetNames", false), noTypeName(), 0x220);
         fields.push(field);
-        Object016c7020 &dispFlagsTable = dispFlagsNames();
+        Object016c7020 &dispFlagsTable = dispFlagsNames05817ec0();
         if (dispFlagsTable.size() == 0) {
             dispFlagsTable.set(Name("Disc"), 0, 0, 0);
             dispFlagsTable.set(Name("BoundingBox"), 1, 0, 0);
@@ -267,14 +268,14 @@ void FUN_0077c7f0()
         }
         field.setNamed(0x1, 0x0, &dispFlagsTable, Name("dispFlags", false), 0x6e8);
         fields.push(field);
-        Object016c7020 &queryDispFlagsTable = queryDispFlagsNames();
+        Object016c7020 &queryDispFlagsTable = queryDispFlagsNames05817fe8();
         if (queryDispFlagsTable.size() == 0) {
             queryDispFlagsTable.set(Name("Before"), 0, 0, 0);
             queryDispFlagsTable.set(Name("After"), 1, 0, 0);
         }
         field.setNamed(0x1, 0x0, &queryDispFlagsTable, Name("queryDispFlags", false), 0x6ec);
         fields.push(field);
-        Object016c7020 &moveableBoundaryDispFlagsTable = moveableBoundaryDispFlagsNames();
+        Object016c7020 &moveableBoundaryDispFlagsTable = moveableBoundaryDispFlagsNames05818110();
         if (moveableBoundaryDispFlagsTable.size() == 0) {
             moveableBoundaryDispFlagsTable.set(Name("AreaTriangle"), 0, 0, 0);
             moveableBoundaryDispFlagsTable.set(Name("AdjacentTriangle"), 1, 0, 0);
@@ -296,7 +297,7 @@ void FUN_0077c7f0()
         fields.push(field);
         field.set(0x0, 0x0, Name("dispSolveLoopIndex", false), noTypeName(), 0x708);
         fields.push(field);
-        Object016cb8b0 &dispBridgeCheckPhaseTable = dispBridgeCheckPhaseNames();
+        Object016cb8b0 &dispBridgeCheckPhaseTable = dispBridgeCheckPhaseNames05818238();
         if (dispBridgeCheckPhaseTable.size() == 0) {
             dispBridgeCheckPhaseTable.add(Name("UnitDivide"), 0);
             dispBridgeCheckPhaseTable.add(Name("UnitOffset"), 1);
@@ -319,7 +320,7 @@ void FUN_0077c7f0()
         fields.push(field);
         field.set(0x0, 0x2, Name("debugForceFailure", false), noTypeName(), 0x710);
         fields.push(field);
-        Object016c73f0 &debugTrackingSkipReasonTable = debugTrackingSkipReasonNames();
+        Object016c73f0 &debugTrackingSkipReasonTable = debugTrackingSkipReasonNames058182d0();
         if (debugTrackingSkipReasonTable.size() == 0) {
             debugTrackingSkipReasonTable.add(Name("NextBridgeSkiped"), 0);
             debugTrackingSkipReasonTable.add(Name("CurrentBridgeSkiped"), 1);

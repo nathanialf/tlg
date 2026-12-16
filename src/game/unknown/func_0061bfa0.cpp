@@ -1,4 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_fixcamera.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
@@ -63,4 +66,38 @@ void FUN_0061bd60(FixCamera *self, const Source0061aeb0 *source)
                             self->unknown60.w);
         FUN_00c57c10(self->target, &point);
     }
+}
+
+/* derived name: the type of FixCamera (registered by FUN_005fb1d0 at 0x5ffd23,
+ * 0x160 bytes, parent BaseCamera) */
+extern Type00503fb0 *D_580f2d8;
+
+/* the constructor, inlined in the creator: the base's (0xafd2e0) out of line
+ * with the index 2, the fields, the two followers at this file's VECTOR_W
+ * (0x580f2e0: two qword loads, four dword stores each), then Init called
+ * directly (0x61ad81) */
+inline FixCamera::FixCamera(const Name &name)
+    : Object016c7d08(name, 2), unknown60(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown80(70.0f), unknown90(0.0f), unknown94(0.6f), unknown98(3.0f), unknown9c(1.0f),
+      target(0), unknowna8(5.0f), unknownac(100.0f), unknownb0(1.0f), unknownb4(10.0f),
+      unknownb8(0.0f), unknownbc(180.0f), unknownc0(3.0f), unknownc4(2), flags(0), unknowncc(0),
+      unknownd0(0.0f), unknownd4(0.0f), position(Float4A(VECTOR_W)), angles(Float4A(VECTOR_W))
+{
+    Init();
+}
+
+/* derived name: the creator of FixCamera, of FUN_002188b0's signature (the
+ * first argument is not used): the object's 0x160 bytes are allocated, the
+ * creation lock taken, the type left for Object016b9108's constructor (`mov
+ * [0x59458a8], rax` at 0x61ac56) and the object constructed in place */
+// NONMATCHING: 124/126 in a mini with leaf_0061ae60, leaf_0139e0d0, leaf_00cb65f0: the base clears each
+// follower's speed unaligned (`vmovups [rbx+0x100]` at 0x61ad2d, `[rbx+0x140]`), here `vmovaps`. A plain
+// Float4 speed gives the base's bytes here and loses FUN_0061bd60's aligned clear (`vmovaps [rbx+0x100]` at
+// 0x61bdda, equal single-unit with Float4A): the lead is a clear of a Float4A member at 4-byte alignment.
+Object016b9108 *FUN_0061ab50(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(FixCamera));
+    D_59458a4.lock();
+    D_59458a8 = D_580f2d8;
+    return new (memory) FixCamera(name);
 }

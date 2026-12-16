@@ -48,10 +48,13 @@ class Object00c19c80 : public Object016b9108Kind /* derived name */
   public:
     /* BhvLuaScript (regs FUN_00e03660 0xe09b82: 0x48 bytes, parent BhvNode,
      * the class Object016b9108Kind models; runningAs, successAs and
-     * failureAs registered at +0x38, +0x3c, +0x40): inlined in the creators
-     * (FUN_00a840b0): the kind zero, the names and the word at +0x30 zero,
-     * then the states 0 to 3 */
-    Object00c19c80(const Name &name) : Object016b9108Kind(name), unknown30(0), next{0, 1, 2, 3} {}
+     * failureAs registered at +0x38, +0x3c, +0x40): the kind zero, the
+     * names and the word at +0x30 zero, then the states 0 to 3. Defined out
+     * of line beside its own creator (leaf_00c19b00.cpp, which inlines it):
+     * the derived classes' creators inline it only at the link, where its
+     * vptr store still stands between the kind and the names when
+     * MemCpyOpt runs, so their kind is stored alone (0xa84b0f, 0xa841cf) */
+    Object00c19c80(const Name &name);
 
     virtual ~Object00c19c80();
     /* runs the step: its state found in the holder's cache under its name

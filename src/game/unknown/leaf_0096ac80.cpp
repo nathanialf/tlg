@@ -44,43 +44,43 @@ inline const Name &particleUpdateObjectInformationName() /* derived name */
 
 /* derived names: the named values of "lighting", "shadow", "shadowFlag", "clip", "heightFog", "doubleSide", "rule": guarded static tables (0x5821c68, guard 0x5821c60, vtable 0x16c73f0; 0x5821ca0, guard 0x5821c98, vtable 0x16c72e0; 0x5821cd0, guard 0x5821cc8, vtable 0x16c7020; 0x5821df8, guard 0x5821df0, vtable 0x16c72e0; 0x5821e28, guard 0x5821e20, vtable 0x16c72e0; 0x5821e58, guard 0x5821e50, vtable 0x16c72e0; 0x5821e88, guard 0x5821e80, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73f0 &lightingNames() /* derived name */
+inline Object016c73f0 &lightingNames05821c68() /* derived name */
 {
     static Object016c73f0 D_5821c68;
     return D_5821c68;
 }
 
-inline Object016c72e0 &shadowNames() /* derived name */
+inline Object016c72e0 &shadowNames05821ca0() /* derived name */
 {
     static Object016c72e0 D_5821ca0;
     return D_5821ca0;
 }
 
-inline Object016c7020 &shadowFlagNames() /* derived name */
+inline Object016c7020 &shadowFlagNames05821cd0() /* derived name */
 {
     static Object016c7020 D_5821cd0;
     return D_5821cd0;
 }
 
-inline Object016c72e0 &clipNames() /* derived name */
+inline Object016c72e0 &clipNames05821df8() /* derived name */
 {
     static Object016c72e0 D_5821df8;
     return D_5821df8;
 }
 
-inline Object016c72e0 &heightFogNames() /* derived name */
+inline Object016c72e0 &heightFogNames05821e28() /* derived name */
 {
     static Object016c72e0 D_5821e28;
     return D_5821e28;
 }
 
-inline Object016c72e0 &doubleSideNames() /* derived name */
+inline Object016c72e0 &doubleSideNames05821e58() /* derived name */
 {
     static Object016c72e0 D_5821e58;
     return D_5821e58;
 }
 
-inline Object016c72e0 &ruleNames() /* derived name */
+inline Object016c72e0 &ruleNames05821e88() /* derived name */
 {
     static Object016c72e0 D_5821e88;
     return D_5821e88;
@@ -128,7 +128,7 @@ void FUN_0096ac80()
         fields.push(field);
         field.set(0x4, 0x1, Name("depthFadeFarCoff", false), noTypeName(), 0xf4, 48);
         fields.push(field);
-        Object016c73f0 &lightingTable = lightingNames();
+        Object016c73f0 &lightingTable = lightingNames05821c68();
         if (lightingTable.size() == 0) {
             lightingTable.add(Name("Off"), 0);
             lightingTable.add(Name("On"), 1);
@@ -136,14 +136,14 @@ void FUN_0096ac80()
         }
         field.setNamed(0x0, 0x1, &lightingTable, Name("lighting", false), 0x100, 48);
         fields.push(field);
-        Object016c72e0 &shadowTable = shadowNames();
+        Object016c72e0 &shadowTable = shadowNames05821ca0();
         if (shadowTable.size() == 0) {
             shadowTable.add(Name("Disable"), 0);
             shadowTable.add(Name("Enable"), 1);
         }
         field.setNamed(0x0, 0x201, &shadowTable, Name("shadow", false), 0x10c, 48);
         fields.push(field);
-        Object016c7020 &shadowFlagTable = shadowFlagNames();
+        Object016c7020 &shadowFlagTable = shadowFlagNames05821cd0();
         if (shadowFlagTable.size() == 0) {
             shadowFlagTable.set(Name("SunLight"), 0, 0, 0);
             shadowFlagTable.set(Name("PointLight"), 1, 0, 0);
@@ -152,7 +152,7 @@ void FUN_0096ac80()
         }
         field.setNamed(0x1, 0x1, &shadowFlagTable, Name("shadowFlag", false), 0x14c, 48);
         fields.push(field);
-        Object016c72e0 &clipTable = clipNames();
+        Object016c72e0 &clipTable = clipNames05821df8();
         if (clipTable.size() == 0) {
             clipTable.add(Name("Disable"), 0);
             clipTable.add(Name("scaleForAvoidClip"), 1);
@@ -171,7 +171,7 @@ void FUN_0096ac80()
         fields.push(field);
         field.set(0x4, 0x1, Name("fogCoff", false), noTypeName(), 0x130, 48);
         fields.push(field);
-        Object016c72e0 &heightFogTable = heightFogNames();
+        Object016c72e0 &heightFogTable = heightFogNames05821e28();
         if (heightFogTable.size() == 0) {
             heightFogTable.add(Name("Disable"), 0);
             heightFogTable.add(Name("Enable"), 1);
@@ -180,7 +180,7 @@ void FUN_0096ac80()
         fields.push(field);
         field.set(0x4, 0x1, Name("bumpScale", false), noTypeName(), 0x138, 48);
         fields.push(field);
-        Object016c72e0 &doubleSideTable = doubleSideNames();
+        Object016c72e0 &doubleSideTable = doubleSideNames05821e58();
         if (doubleSideTable.size() == 0) {
             doubleSideTable.add(Name("Disable"), 0);
             doubleSideTable.add(Name("Enable"), 1);
@@ -211,7 +211,7 @@ void FUN_0096ac80()
         fields.push(field);
         field.set(0x7, 0x0, Name("acceleration", false), noTypeName(), 0x90, 16);
         fields.push(field);
-        Object016c72e0 &ruleTable = ruleNames();
+        Object016c72e0 &ruleTable = ruleNames05821e88();
         if (ruleTable.size() == 0) {
             ruleTable.add(Name("Old"), 0);
             ruleTable.add(Name("New"), 1);

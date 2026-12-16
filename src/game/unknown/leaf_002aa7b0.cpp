@@ -66,19 +66,19 @@ inline const Name &ai2VolumeObjectName() /* derived name */
 
 /* derived names: the named values of "type", "flags", "internalFlags": guarded static tables (0x57cb3f8, guard 0x57cb3f0, vtable 0x16c73a8; 0x57cb438, guard 0x57cb430, vtable 0x16c7020; 0x57cb560, guard 0x57cb558, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73a8 &typeNames() /* derived name */
+inline Object016c73a8 &typeNames057cb3f8() /* derived name */
 {
     static Object016c73a8 D_57cb3f8;
     return D_57cb3f8;
 }
 
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames057cb438() /* derived name */
 {
     static Object016c7020 D_57cb438;
     return D_57cb438;
 }
 
-inline Object016c7020 &internalFlagsNames() /* derived name */
+inline Object016c7020 &internalFlagsNames057cb560() /* derived name */
 {
     static Object016c7020 D_57cb560;
     return D_57cb560;
@@ -103,9 +103,6 @@ inline Object016c7020 &internalFlagsNames() /* derived name */
  * flags 0x12); "orderedDirection" at +0x2e0 (kind 0x7, flags 0x12);
  * "pathSpaceCheckNavMeshWidthFailure" at +0x34c (kind 0x0, flags 0x12); "shapeCastFilter" at +0x380
  * (kind 0x1, on the table D_59460d0); then the registry's entry (0x2ae079) */
-// NONMATCHING: module only: 3112/3115 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134ae30.cpp, 14962 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_002aa7b0()
 {
     Owner05943280 *saved = D_16dc090;
@@ -118,14 +115,14 @@ void FUN_002aa7b0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c73a8 &typeTable = typeNames();
+        Object016c73a8 &typeTable = typeNames057cb3f8();
         if (typeTable.size() == 0) {
             typeTable.add(Name("PhysicsVolume"), 0);
             typeTable.add(Name("JudgeVolume"), 1);
             typeTable.add(Name("PathSpaceCheck"), 2);
             typeTable.add(Name("GridVolume"), 3);
         }
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames057cb438();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("Resident"), 0, 0, 0);
             flagsTable.set(Name("DisableRotation"), 1, 0, 0);
@@ -135,7 +132,7 @@ void FUN_002aa7b0()
             flagsTable.set(Name("GridSample"), 5, 0, 0);
             flagsTable.set(Name("ApplyZProgress"), 6, 0, 0);
         }
-        Object016c7020 &internalFlagsTable = internalFlagsNames();
+        Object016c7020 &internalFlagsTable = internalFlagsNames057cb560();
         if (internalFlagsTable.size() == 0) {
             internalFlagsTable.set(Name("Active"), 0, 0, 0);
             internalFlagsTable.set(Name("RequestAttach"), 1, 0, 0);

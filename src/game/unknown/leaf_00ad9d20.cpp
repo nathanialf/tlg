@@ -49,103 +49,103 @@ inline const Name &animationAssociationDataName() /* derived name */
 
 /* derived names: the named values of "proxyState", "yawRotationSpace", "yawRotateOperation", "yawRotationDirection", "ledgeSelectedSensor", "hangSelectedSensor", "hangStabilizeAxis", "liftSelectedSensor", "ladderFeatureFlags", "attachParentType", "attachFeatureFlags", "ragdollTrunkTarget", "colliderFeatureFlags", "cameraMode", "xZProgress", "demoFeatureFlags", "detectSpaceUpAxis": guarded static tables (0x582d9a8, guard 0x582d9a0, vtable 0x16ce938; 0x582db60, guard 0x582db58, vtable 0x16c72e0; 0x582db90, guard 0x582db88, vtable 0x16c73a8; 0x582dbd0, guard 0x582dbc8, vtable 0x16c72e0; 0x582dc00, guard 0x582dbf8, vtable 0x16cb078; 0x582dc50, guard 0x582dc48, vtable 0x16c73a8; 0x582dc90, guard 0x582dc88, vtable 0x16c72e0; 0x582dcc0, guard 0x582dcb8, vtable 0x16c72e0; 0x582dcf0, guard 0x582dce8, vtable 0x16c7020; 0x582de18, guard 0x582de10, vtable 0x16c72e0; 0x582de48, guard 0x582de40, vtable 0x16c7020; 0x582df70, guard 0x582df68, vtable 0x16c73f0; 0x582dfa8, guard 0x582dfa0, vtable 0x16c7020; 0x582e0d0, guard 0x582e0c8, vtable 0x16cb078; 0x582e120, guard 0x582e118, vtable 0x16cb078; 0x582e170, guard 0x582e168, vtable 0x16c7020; 0x582e298, guard 0x582e290, vtable 0x16cb078; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016ce938 &proxyStateNames() /* derived name */
+inline Object016ce938 &proxyStateNames0582d9a8() /* derived name */
 {
     static Object016ce938 D_582d9a8;
     return D_582d9a8;
 }
 
-inline Object016c72e0 &yawRotationSpaceNames() /* derived name */
+inline Object016c72e0 &yawRotationSpaceNames0582db60() /* derived name */
 {
     static Object016c72e0 D_582db60;
     return D_582db60;
 }
 
-inline Object016c73a8 &yawRotateOperationNames() /* derived name */
+inline Object016c73a8 &yawRotateOperationNames0582db90() /* derived name */
 {
     static Object016c73a8 D_582db90;
     return D_582db90;
 }
 
-inline Object016c72e0 &yawRotationDirectionNames() /* derived name */
+inline Object016c72e0 &yawRotationDirectionNames0582dbd0() /* derived name */
 {
     static Object016c72e0 D_582dbd0;
     return D_582dbd0;
 }
 
-inline Object016cb078 &ledgeSelectedSensorNames() /* derived name */
+inline Object016cb078 &ledgeSelectedSensorNames0582dc00() /* derived name */
 {
     static Object016cb078 D_582dc00;
     return D_582dc00;
 }
 
-inline Object016c73a8 &hangSelectedSensorNames() /* derived name */
+inline Object016c73a8 &hangSelectedSensorNames0582dc50() /* derived name */
 {
     static Object016c73a8 D_582dc50;
     return D_582dc50;
 }
 
-inline Object016c72e0 &hangStabilizeAxisNames() /* derived name */
+inline Object016c72e0 &hangStabilizeAxisNames0582dc90() /* derived name */
 {
     static Object016c72e0 D_582dc90;
     return D_582dc90;
 }
 
-inline Object016c72e0 &liftSelectedSensorNames() /* derived name */
+inline Object016c72e0 &liftSelectedSensorNames0582dcc0() /* derived name */
 {
     static Object016c72e0 D_582dcc0;
     return D_582dcc0;
 }
 
-inline Object016c7020 &ladderFeatureFlagsNames() /* derived name */
+inline Object016c7020 &ladderFeatureFlagsNames0582dcf0() /* derived name */
 {
     static Object016c7020 D_582dcf0;
     return D_582dcf0;
 }
 
-inline Object016c72e0 &attachParentTypeNames() /* derived name */
+inline Object016c72e0 &attachParentTypeNames0582de18() /* derived name */
 {
     static Object016c72e0 D_582de18;
     return D_582de18;
 }
 
-inline Object016c7020 &attachFeatureFlagsNames() /* derived name */
+inline Object016c7020 &attachFeatureFlagsNames0582de48() /* derived name */
 {
     static Object016c7020 D_582de48;
     return D_582de48;
 }
 
-inline Object016c73f0 &ragdollTrunkTargetNames() /* derived name */
+inline Object016c73f0 &ragdollTrunkTargetNames0582df70() /* derived name */
 {
     static Object016c73f0 D_582df70;
     return D_582df70;
 }
 
-inline Object016c7020 &colliderFeatureFlagsNames() /* derived name */
+inline Object016c7020 &colliderFeatureFlagsNames0582dfa8() /* derived name */
 {
     static Object016c7020 D_582dfa8;
     return D_582dfa8;
 }
 
-inline Object016cb078 &cameraModeNames() /* derived name */
+inline Object016cb078 &cameraModeNames0582e0d0() /* derived name */
 {
     static Object016cb078 D_582e0d0;
     return D_582e0d0;
 }
 
-inline Object016cb078 &xZProgressNames() /* derived name */
+inline Object016cb078 &xZProgressNames0582e120() /* derived name */
 {
     static Object016cb078 D_582e120;
     return D_582e120;
 }
 
-inline Object016c7020 &demoFeatureFlagsNames() /* derived name */
+inline Object016c7020 &demoFeatureFlagsNames0582e170() /* derived name */
 {
     static Object016c7020 D_582e170;
     return D_582e170;
 }
 
-inline Object016cb078 &detectSpaceUpAxisNames() /* derived name */
+inline Object016cb078 &detectSpaceUpAxisNames0582e298() /* derived name */
 {
     static Object016cb078 D_582e298;
     return D_582e298;
@@ -222,7 +222,7 @@ void FUN_00ad9d20()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016ce938 &proxyStateTable = proxyStateNames();
+        Object016ce938 &proxyStateTable = proxyStateNames0582d9a8();
         if (proxyStateTable.size() == 0) {
             proxyStateTable.add(Name("None"), 0);
             proxyStateTable.add(Name("Boot"), 1);
@@ -277,19 +277,19 @@ void FUN_00ad9d20()
             proxyStateTable.add(Name("Debug"), 50);
         }
         D_582d990 = &proxyStateTable;
-        Object016c72e0 &yawRotationSpaceTable = yawRotationSpaceNames();
+        Object016c72e0 &yawRotationSpaceTable = yawRotationSpaceNames0582db60();
         if (yawRotationSpaceTable.size() == 0) {
             yawRotationSpaceTable.add(Name("ModelSpace"), 0);
             yawRotationSpaceTable.add(Name("WorldSpace"), 1);
         }
-        Object016c73a8 &yawRotateOperationTable = yawRotateOperationNames();
+        Object016c73a8 &yawRotateOperationTable = yawRotateOperationNames0582db90();
         if (yawRotateOperationTable.size() == 0) {
             yawRotateOperationTable.add(Name("ViewAxisBase"), 0);
             yawRotateOperationTable.add(Name("ViewAxisOppositeBase"), 1);
             yawRotateOperationTable.add(Name("ViewAxisProjectionBase"), 2);
             yawRotateOperationTable.add(Name("MsAxisBase"), 3);
         }
-        Object016c72e0 &yawRotationDirectionTable = yawRotationDirectionNames();
+        Object016c72e0 &yawRotationDirectionTable = yawRotationDirectionNames0582dbd0();
         if (yawRotationDirectionTable.size() == 0) {
             yawRotationDirectionTable.add(Name("Normal"), 0);
             yawRotationDirectionTable.add(Name("Inverse"), 1);
@@ -351,7 +351,7 @@ void FUN_00ad9d20()
         field.setNamed(0x1, 0x0, ledgeValidAttributeTable, Name("Ledge_Valid2ndAttribute", false),
                        0x94);
         fields.push(field);
-        Object016cb078 &ledgeSelectedSensorTable = ledgeSelectedSensorNames();
+        Object016cb078 &ledgeSelectedSensorTable = ledgeSelectedSensorNames0582dc00();
         if (ledgeSelectedSensorTable.size() == 0) {
             ledgeSelectedSensorTable.add(Name("None"), 0);
             ledgeSelectedSensorTable.add(Name("Upper"), 1);
@@ -404,7 +404,7 @@ void FUN_00ad9d20()
         field.setNamed(0x0, 0x0, &ledgeSelectedSensorTable, Name("Rope_SelectedSensor", false),
                        0x120);
         fields.push(field);
-        Object016c73a8 &hangSelectedSensorTable = hangSelectedSensorNames();
+        Object016c73a8 &hangSelectedSensorTable = hangSelectedSensorNames0582dc50();
         if (hangSelectedSensorTable.size() == 0) {
             hangSelectedSensorTable.add(Name("None"), 0);
             hangSelectedSensorTable.add(Name("Lower"), 1);
@@ -416,7 +416,7 @@ void FUN_00ad9d20()
         fields.push(field);
         field.set(0x0, 0x0, Name("Hang_EnableStabilizeBaseCoord", false), noTypeName(), 0x128);
         fields.push(field);
-        Object016c72e0 &hangStabilizeAxisTable = hangStabilizeAxisNames();
+        Object016c72e0 &hangStabilizeAxisTable = hangStabilizeAxisNames0582dc90();
         if (hangStabilizeAxisTable.size() == 0) {
             hangStabilizeAxisTable.add(Name("ZAxis"), 0);
             hangStabilizeAxisTable.add(Name("YAxis"), 1);
@@ -437,7 +437,7 @@ void FUN_00ad9d20()
         fields.push(field);
         field.set(0x4, 0x0, Name("Swim_InheritVelocityVerticalRatio", false), noTypeName(), 0x144);
         fields.push(field);
-        Object016c72e0 &liftSelectedSensorTable = liftSelectedSensorNames();
+        Object016c72e0 &liftSelectedSensorTable = liftSelectedSensorNames0582dcc0();
         if (liftSelectedSensorTable.size() == 0) {
             liftSelectedSensorTable.add(Name("None"), 0);
             liftSelectedSensorTable.add(Name("ApproachInterest"), 1);
@@ -445,7 +445,7 @@ void FUN_00ad9d20()
         field.setNamed(0x0, 0x0, &liftSelectedSensorTable, Name("Lift_SelectedSensor", false),
                        0x148);
         fields.push(field);
-        Object016c7020 &ladderFeatureFlagsTable = ladderFeatureFlagsNames();
+        Object016c7020 &ladderFeatureFlagsTable = ladderFeatureFlagsNames0582dcf0();
         if (ladderFeatureFlagsTable.size() == 0)
             ladderFeatureFlagsTable.set(Name("AvailableRotation"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &ladderFeatureFlagsTable, Name("Ladder_FeatureFlags", false),
@@ -455,14 +455,14 @@ void FUN_00ad9d20()
         fields.push(field);
         field.set(0xa, 0x0, Name("Attach_ParentBoneName", false), noTypeName(), 0x154);
         fields.push(field);
-        Object016c72e0 &attachParentTypeTable = attachParentTypeNames();
+        Object016c72e0 &attachParentTypeTable = attachParentTypeNames0582de18();
         if (attachParentTypeTable.size() == 0) {
             attachParentTypeTable.add(Name("None"), 0);
             attachParentTypeTable.add(Name("NearestSoldier"), 1);
         }
         field.setNamed(0x0, 0x0, &attachParentTypeTable, Name("Attach_ParentType", false), 0x158);
         fields.push(field);
-        Object016c7020 &attachFeatureFlagsTable = attachFeatureFlagsNames();
+        Object016c7020 &attachFeatureFlagsTable = attachFeatureFlagsNames0582de48();
         if (attachFeatureFlagsTable.size() == 0) {
             attachFeatureFlagsTable.set(Name("UnavailableRotationAdjust"), 0, 0, 0);
             attachFeatureFlagsTable.set(Name("PreventPenetrationWhenLeaved"), 1, 0, 0);
@@ -470,7 +470,7 @@ void FUN_00ad9d20()
         field.setNamed(0x1, 0x0, &attachFeatureFlagsTable, Name("Attach_FeatureFlags", false),
                        0x15c);
         fields.push(field);
-        Object016c73f0 &ragdollTrunkTargetTable = ragdollTrunkTargetNames();
+        Object016c73f0 &ragdollTrunkTargetTable = ragdollTrunkTargetNames0582df70();
         if (ragdollTrunkTargetTable.size() == 0) {
             ragdollTrunkTargetTable.add(Name("Auto"), 0);
             ragdollTrunkTargetTable.add(Name("Up"), 1);
@@ -495,7 +495,7 @@ void FUN_00ad9d20()
         fields.push(field);
         field.set(0x4, 0x0, Name("FrontSensor_Radius", false), noTypeName(), 0x1f4);
         fields.push(field);
-        Object016c7020 &colliderFeatureFlagsTable = colliderFeatureFlagsNames();
+        Object016c7020 &colliderFeatureFlagsTable = colliderFeatureFlagsNames0582dfa8();
         if (colliderFeatureFlagsTable.size() == 0) {
             colliderFeatureFlagsTable.set(Name("UnavailableCaptureTarget"), 0, 0, 0);
             colliderFeatureFlagsTable.set(Name("ShapeTranslationFitToRootBone"), 1, 0, 0);
@@ -510,7 +510,7 @@ void FUN_00ad9d20()
         field.set(0x4, 0x0, Name("ColliderRigidBodyShapeInterpolateTime", false), noTypeName(),
                   0x200);
         fields.push(field);
-        Object016cb078 &cameraModeTable = cameraModeNames();
+        Object016cb078 &cameraModeTable = cameraModeNames0582e0d0();
         if (cameraModeTable.size() == 0) {
             cameraModeTable.add(Name("Ground"), 0);
             cameraModeTable.add(Name("Water"), 1);
@@ -521,7 +521,7 @@ void FUN_00ad9d20()
         }
         field.setNamed(0x0, 0x0, &cameraModeTable, Name("CameraMode", false), 0x168);
         fields.push(field);
-        Object016cb078 &xZProgressTable = xZProgressNames();
+        Object016cb078 &xZProgressTable = xZProgressNames0582e120();
         if (xZProgressTable.size() == 0) {
             xZProgressTable.add(Name("MotionBase"), 0);
             xZProgressTable.add(Name("PathBase"), 1);
@@ -530,14 +530,14 @@ void FUN_00ad9d20()
         fields.push(field);
         field.set(0xa, 0x0, Name("GlobalDemo_RegionName", false), noTypeName(), 0x208);
         fields.push(field);
-        Object016c7020 &demoFeatureFlagsTable = demoFeatureFlagsNames();
+        Object016c7020 &demoFeatureFlagsTable = demoFeatureFlagsNames0582e170();
         if (demoFeatureFlagsTable.size() == 0) {
             demoFeatureFlagsTable.set(Name("SurfaceHeightFit"), 0, 0, 0);
             demoFeatureFlagsTable.set(Name("UnavailableTracking"), 1, 0, 0);
         }
         field.setNamed(0x1, 0x0, &demoFeatureFlagsTable, Name("Demo_FeatureFlags", false), 0x20c);
         fields.push(field);
-        Object016cb078 &detectSpaceUpAxisTable = detectSpaceUpAxisNames();
+        Object016cb078 &detectSpaceUpAxisTable = detectSpaceUpAxisNames0582e298();
         if (detectSpaceUpAxisTable.size() == 0) {
             detectSpaceUpAxisTable.add(Name("DetectSpaceAxis_PlusX"), 0);
             detectSpaceUpAxisTable.add(Name("DetectSpaceAxis_MinusX"), 1);

@@ -87,25 +87,25 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named values of "layer", "renderableFlags", "decalId", "category": guarded static tables (0x59481b8, guard 0x59481b0, vtable 0x16c74e0; 0x5948200, guard 0x59481f8, vtable 0x16c7020; 0x5948328, guard 0x5948320, vtable 0x16c73a8; 0x5948368, guard 0x5948360, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c74e0 &layerNames() /* derived name */
+inline Object016c74e0 &layerNames059481b8() /* derived name */
 {
     static Object016c74e0 D_59481b8;
     return D_59481b8;
 }
 
-inline Object016c7020 &renderableFlagsNames() /* derived name */
+inline Object016c7020 &renderableFlagsNames05948200() /* derived name */
 {
     static Object016c7020 D_5948200;
     return D_5948200;
 }
 
-inline Object016c73a8 &decalIdNames() /* derived name */
+inline Object016c73a8 &decalIdNames05948328() /* derived name */
 {
     static Object016c73a8 D_5948328;
     return D_5948328;
 }
 
-inline Object016c7020 &categoryNames() /* derived name */
+inline Object016c7020 &categoryNames05948368() /* derived name */
 {
     static Object016c7020 D_5948368;
     return D_5948368;
@@ -138,7 +138,7 @@ void FUN_00d1ffc0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c74e0 &layerTable = layerNames();
+        Object016c74e0 &layerTable = layerNames059481b8();
         if (layerTable.size() == 0) {
             layerTable.add(Name("Opaque"), 0);
             layerTable.add(Name("Decals"), 1);
@@ -146,7 +146,7 @@ void FUN_00d1ffc0()
             layerTable.add(Name("Fur"), 3);
             layerTable.add(Name("Water"), 4);
         }
-        Object016c7020 &renderableFlagsTable = renderableFlagsNames();
+        Object016c7020 &renderableFlagsTable = renderableFlagsNames05948200();
         if (renderableFlagsTable.size() == 0) {
             renderableFlagsTable.set(Name("NoRender"), 0, 2, 0);
             renderableFlagsTable.set(Name("ApplyTranslation"), 1, 2, 0);
@@ -198,7 +198,7 @@ void FUN_00d1ffc0()
         fields.push(field);
         field.setNamed(0x1, 0x0, &renderableFlagsTable, Name("renderableFlags", false), 0x38);
         fields.push(field);
-        Object016c73a8 &decalIdTable = decalIdNames();
+        Object016c73a8 &decalIdTable = decalIdNames05948328();
         if (decalIdTable.size() == 0) {
             decalIdTable.add(Name("Default"), 0);
             decalIdTable.add(Name("Movable"), 1);
@@ -209,7 +209,7 @@ void FUN_00d1ffc0()
         fields.push(field);
         field.set(0x4, 0x2, Name("shadowBiasCanceller", false), noTypeName(), 0x64);
         fields.push(field);
-        field.setNamed(0x1, 0x0, &categoryNames(), Name("category", false), 0x44);
+        field.setNamed(0x1, 0x0, &categoryNames05948368(), Name("category", false), 0x44);
         fields.push(field);
         field.set(0x1, 0x0, Name("cascadeFlagSunIndexMask", false), noTypeName(), 0xb0);
         fields.push(field);

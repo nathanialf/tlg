@@ -102,169 +102,169 @@ inline const Name &characterProxyExtName() /* derived name */
 
 /* derived names: the named values of "customProxyFlags", "colliderFlags", "rotPosDeltaFlags", "physicsFlags", "debugPrimFlags", "sensorDebugPrimFlags", "sensorAvailableFlags", "colliderShapeType", "colliderPenetrationPhase2CheckType", "previousDynamicsState", "attachDebugPrimFlags", "hangDebugPrimFlags", "hangAroundDebugPrimFlags", "deformableDebugPrimFlags", "deformableMeshSectionDispFlags", "ledgeDebugPrimFlags", "oopsDebugPrimFlags", "crawlDebugPrimFlags", "ropeDebugPrimFlags", "ragdollDebugPrimFlags", "ladderDebugPrimFlags", "handrailDebugPrimFlags", "switchDebugPrimFlags", "carryDebugPrimFlags", "chainDebugPrimFlags", "chainFeatureFlags", "waterDebugPrimFlags", "struckSpearDebugPrimFlags": guarded static tables (0x5814e18, guard 0x5814e10, vtable 0x16c7020; 0x5814f40, guard 0x5814f38, vtable 0x16c7020; 0x5815068, guard 0x5815060, vtable 0x16c7020; 0x5815190, guard 0x5815188, vtable 0x16c7020; 0x58152b8, guard 0x58152b0, vtable 0x16c7020; 0x58153e0, guard 0x58153d8, vtable 0x16c7020; 0x5815508, guard 0x5815500, vtable 0x16c7020; 0x5815720, guard 0x5815718, vtable 0x16c72e0; 0x5815750, guard 0x5815748, vtable 0x16c72e0; 0x5815630, guard 0x5815628, vtable 0x16cb6d0; 0x58157b0, guard 0x58157a8, vtable 0x16c7020; 0x58158d8, guard 0x58158d0, vtable 0x16c7020; 0x5815a00, guard 0x58159f8, vtable 0x16c7020; 0x5815b28, guard 0x5815b20, vtable 0x16c7020; 0x5815c50, guard 0x5815c48, vtable 0x16c7020; 0x5815d78, guard 0x5815d70, vtable 0x16c7020; 0x5815ea0, guard 0x5815e98, vtable 0x16c7020; 0x5815fc8, guard 0x5815fc0, vtable 0x16c7020; 0x58160f0, guard 0x58160e8, vtable 0x16c7020; 0x5816218, guard 0x5816210, vtable 0x16c7020; 0x5816340, guard 0x5816338, vtable 0x16c7020; 0x5816468, guard 0x5816460, vtable 0x16c7020; 0x5816590, guard 0x5816588, vtable 0x16c7020; 0x58166b8, guard 0x58166b0, vtable 0x16c7020; 0x58167e0, guard 0x58167d8, vtable 0x16c7020; 0x5816908, guard 0x5816900, vtable 0x16c7020; 0x5816a30, guard 0x5816a28, vtable 0x16c7020; 0x5816b58, guard 0x5816b50, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &customProxyFlagsNames() /* derived name */
+inline Object016c7020 &customProxyFlagsNames05814e18() /* derived name */
 {
     static Object016c7020 D_5814e18;
     return D_5814e18;
 }
 
-inline Object016c7020 &colliderFlagsNames() /* derived name */
+inline Object016c7020 &colliderFlagsNames05814f40() /* derived name */
 {
     static Object016c7020 D_5814f40;
     return D_5814f40;
 }
 
-inline Object016c7020 &rotPosDeltaFlagsNames() /* derived name */
+inline Object016c7020 &rotPosDeltaFlagsNames05815068() /* derived name */
 {
     static Object016c7020 D_5815068;
     return D_5815068;
 }
 
-inline Object016c7020 &physicsFlagsNames() /* derived name */
+inline Object016c7020 &physicsFlagsNames05815190() /* derived name */
 {
     static Object016c7020 D_5815190;
     return D_5815190;
 }
 
-inline Object016c7020 &debugPrimFlagsNames() /* derived name */
+inline Object016c7020 &debugPrimFlagsNames058152b8() /* derived name */
 {
     static Object016c7020 D_58152b8;
     return D_58152b8;
 }
 
-inline Object016c7020 &sensorDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &sensorDebugPrimFlagsNames058153e0() /* derived name */
 {
     static Object016c7020 D_58153e0;
     return D_58153e0;
 }
 
-inline Object016c7020 &sensorAvailableFlagsNames() /* derived name */
+inline Object016c7020 &sensorAvailableFlagsNames05815508() /* derived name */
 {
     static Object016c7020 D_5815508;
     return D_5815508;
 }
 
-inline Object016c72e0 &colliderShapeTypeNames() /* derived name */
+inline Object016c72e0 &colliderShapeTypeNames05815720() /* derived name */
 {
     static Object016c72e0 D_5815720;
     return D_5815720;
 }
 
-inline Object016c72e0 &colliderPenetrationPhase2CheckTypeNames() /* derived name */
+inline Object016c72e0 &colliderPenetrationPhase2CheckTypeNames05815750() /* derived name */
 {
     static Object016c72e0 D_5815750;
     return D_5815750;
 }
 
-inline Object016cb6d0 &previousDynamicsStateNames() /* derived name */
+inline Object016cb6d0 &previousDynamicsStateNames05815630() /* derived name */
 {
     static Object016cb6d0 D_5815630;
     return D_5815630;
 }
 
-inline Object016c7020 &attachDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &attachDebugPrimFlagsNames058157b0() /* derived name */
 {
     static Object016c7020 D_58157b0;
     return D_58157b0;
 }
 
-inline Object016c7020 &hangDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &hangDebugPrimFlagsNames058158d8() /* derived name */
 {
     static Object016c7020 D_58158d8;
     return D_58158d8;
 }
 
-inline Object016c7020 &hangAroundDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &hangAroundDebugPrimFlagsNames05815a00() /* derived name */
 {
     static Object016c7020 D_5815a00;
     return D_5815a00;
 }
 
-inline Object016c7020 &deformableDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &deformableDebugPrimFlagsNames05815b28() /* derived name */
 {
     static Object016c7020 D_5815b28;
     return D_5815b28;
 }
 
-inline Object016c7020 &deformableMeshSectionDispFlagsNames() /* derived name */
+inline Object016c7020 &deformableMeshSectionDispFlagsNames05815c50() /* derived name */
 {
     static Object016c7020 D_5815c50;
     return D_5815c50;
 }
 
-inline Object016c7020 &ledgeDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &ledgeDebugPrimFlagsNames05815d78() /* derived name */
 {
     static Object016c7020 D_5815d78;
     return D_5815d78;
 }
 
-inline Object016c7020 &oopsDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &oopsDebugPrimFlagsNames05815ea0() /* derived name */
 {
     static Object016c7020 D_5815ea0;
     return D_5815ea0;
 }
 
-inline Object016c7020 &crawlDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &crawlDebugPrimFlagsNames05815fc8() /* derived name */
 {
     static Object016c7020 D_5815fc8;
     return D_5815fc8;
 }
 
-inline Object016c7020 &ropeDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &ropeDebugPrimFlagsNames058160f0() /* derived name */
 {
     static Object016c7020 D_58160f0;
     return D_58160f0;
 }
 
-inline Object016c7020 &ragdollDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &ragdollDebugPrimFlagsNames05816218() /* derived name */
 {
     static Object016c7020 D_5816218;
     return D_5816218;
 }
 
-inline Object016c7020 &ladderDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &ladderDebugPrimFlagsNames05816340() /* derived name */
 {
     static Object016c7020 D_5816340;
     return D_5816340;
 }
 
-inline Object016c7020 &handrailDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &handrailDebugPrimFlagsNames05816468() /* derived name */
 {
     static Object016c7020 D_5816468;
     return D_5816468;
 }
 
-inline Object016c7020 &switchDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &switchDebugPrimFlagsNames05816590() /* derived name */
 {
     static Object016c7020 D_5816590;
     return D_5816590;
 }
 
-inline Object016c7020 &carryDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &carryDebugPrimFlagsNames058166b8() /* derived name */
 {
     static Object016c7020 D_58166b8;
     return D_58166b8;
 }
 
-inline Object016c7020 &chainDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &chainDebugPrimFlagsNames058167e0() /* derived name */
 {
     static Object016c7020 D_58167e0;
     return D_58167e0;
 }
 
-inline Object016c7020 &chainFeatureFlagsNames() /* derived name */
+inline Object016c7020 &chainFeatureFlagsNames05816908() /* derived name */
 {
     static Object016c7020 D_5816908;
     return D_5816908;
 }
 
-inline Object016c7020 &waterDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &waterDebugPrimFlagsNames05816a30() /* derived name */
 {
     static Object016c7020 D_5816a30;
     return D_5816a30;
 }
 
-inline Object016c7020 &struckSpearDebugPrimFlagsNames() /* derived name */
+inline Object016c7020 &struckSpearDebugPrimFlagsNames05816b58() /* derived name */
 {
     static Object016c7020 D_5816b58;
     return D_5816b58;
@@ -526,7 +526,7 @@ void FUN_006e1f00()
         Record002033c0 field;
         fields.lock.lock();
         Object016ce938 *previousStateTable = D_582d990;
-        Object016c7020 &customProxyFlagsTable = customProxyFlagsNames();
+        Object016c7020 &customProxyFlagsTable = customProxyFlagsNames05814e18();
         if (customProxyFlagsTable.size() == 0) {
             customProxyFlagsTable.set(Name("ShowToggleDebugPrim"), 0, 0, 0);
             customProxyFlagsTable.set(Name("ZTestToggleDebugPrim"), 1, 0, 0);
@@ -544,7 +544,7 @@ void FUN_006e1f00()
             customProxyFlagsTable.set(Name("FallDetectorForceInsideOfCollider"), 14, 0, 0);
             customProxyFlagsTable.set(Name("UnavailableKeyframeObjAnimTracking"), 15, 0, 0);
         }
-        Object016c7020 &colliderFlagsTable = colliderFlagsNames();
+        Object016c7020 &colliderFlagsTable = colliderFlagsNames05814f40();
         if (colliderFlagsTable.size() == 0) {
             colliderFlagsTable.set(Name("UnavailableCaptureConstraint"), 0, 0, 0);
             colliderFlagsTable.set(Name("UnavailableCaptureCompundShape"), 1, 0, 0);
@@ -561,7 +561,7 @@ void FUN_006e1f00()
             colliderFlagsTable.set(Name("UnavailableRelocateCaptureEntityAtResetConstraint"), 11, 0,
                                    0);
         }
-        Object016c7020 &rotPosDeltaFlagsTable = rotPosDeltaFlagsNames();
+        Object016c7020 &rotPosDeltaFlagsTable = rotPosDeltaFlagsNames05815068();
         if (rotPosDeltaFlagsTable.size() == 0) {
             rotPosDeltaFlagsTable.set(Name("IgnoreAnimationDelta"), 0, 0, 0);
             rotPosDeltaFlagsTable.set(Name("IgnoreGravity"), 1, 0, 0);
@@ -571,7 +571,7 @@ void FUN_006e1f00()
             rotPosDeltaFlagsTable.set(Name("AdjustPosDeltaBySurfaceCoord"), 5, 0, 0);
             rotPosDeltaFlagsTable.set(Name("AvailableLocomotionModifier"), 6, 0, 0);
         }
-        Object016c7020 &physicsFlagsTable = physicsFlagsNames();
+        Object016c7020 &physicsFlagsTable = physicsFlagsNames05815190();
         if (physicsFlagsTable.size() == 0) {
             physicsFlagsTable.set(Name("UnavailableAllImpulse"), 0, 0, 0);
             physicsFlagsTable.set(Name("UnavailableYImpulse"), 1, 0, 0);
@@ -590,7 +590,7 @@ void FUN_006e1f00()
             physicsFlagsTable.set(Name("UnavailableWaterImpulse"), 14, 0, 0);
             physicsFlagsTable.set(Name("UnavailableStruckSpearImpulse"), 15, 0, 0);
         }
-        Object016c7020 &debugPrimFlagsTable = debugPrimFlagsNames();
+        Object016c7020 &debugPrimFlagsTable = debugPrimFlagsNames058152b8();
         if (debugPrimFlagsTable.size() == 0) {
             debugPrimFlagsTable.set(Name("AnimationDelta"), 0, 0, 0);
             debugPrimFlagsTable.set(Name("OriginAxis"), 1, 0, 0);
@@ -619,7 +619,7 @@ void FUN_006e1f00()
             debugPrimFlagsTable.set(Name("TriggerSpace"), 24, 0, 0);
             debugPrimFlagsTable.set(Name("PenetrationBB"), 25, 0, 0);
         }
-        Object016c7020 &sensorDebugPrimFlagsTable = sensorDebugPrimFlagsNames();
+        Object016c7020 &sensorDebugPrimFlagsTable = sensorDebugPrimFlagsNames058153e0();
         if (sensorDebugPrimFlagsTable.size() == 0) {
             sensorDebugPrimFlagsTable.set(Name("Ground"), 0, 0, 0);
             sensorDebugPrimFlagsTable.set(Name("Wall"), 1, 0, 0);
@@ -631,7 +631,7 @@ void FUN_006e1f00()
             sensorDebugPrimFlagsTable.set(Name("TerrainTrackingAxis"), 7, 0, 0);
             sensorDebugPrimFlagsTable.set(Name("Deformable"), 8, 0, 0);
         }
-        Object016c7020 &sensorAvailableFlagsTable = sensorAvailableFlagsNames();
+        Object016c7020 &sensorAvailableFlagsTable = sensorAvailableFlagsNames05815508();
         if (sensorAvailableFlagsTable.size() == 0) {
             sensorAvailableFlagsTable.set(Name("General"), 0, 0, 0);
             sensorAvailableFlagsTable.set(Name("Ground"), 1, 0, 0);
@@ -665,7 +665,7 @@ void FUN_006e1f00()
             sensorAvailableFlagsTable.set(Name("CondorAccessory"), 29, 0, 0);
         }
         D_5814e00 = &sensorAvailableFlagsTable;
-        Object016cb6d0 &previousDynamicsStateTable = previousDynamicsStateNames();
+        Object016cb6d0 &previousDynamicsStateTable = previousDynamicsStateNames05815630();
         if (previousDynamicsStateTable.size() == 0) {
             previousDynamicsStateTable.add(Name("None"), 0);
             previousDynamicsStateTable.add(Name("Boot"), 1);
@@ -786,7 +786,7 @@ void FUN_006e1f00()
         field.set(0x4, 0x2, Name("ColliderPenetrationThresholdRbAngularVelocityNorm", false),
                   noTypeName(), 0xe68);
         fields.push(field);
-        Object016c72e0 &colliderShapeTypeTable = colliderShapeTypeNames();
+        Object016c72e0 &colliderShapeTypeTable = colliderShapeTypeNames05815720();
         if (colliderShapeTypeTable.size() == 0) {
             colliderShapeTypeTable.add(Name("Capsule"), 0);
             colliderShapeTypeTable.add(Name("Sphere"), 1);
@@ -794,7 +794,7 @@ void FUN_006e1f00()
         field.setNamed(0x0, 0x0, &colliderShapeTypeTable, Name("ColliderShapeType", false), 0xe6c);
         fields.push(field);
         Object016c72e0 &colliderPenetrationPhase2CheckTypeTable =
-            colliderPenetrationPhase2CheckTypeNames();
+            colliderPenetrationPhase2CheckTypeNames05815750();
         if (colliderPenetrationPhase2CheckTypeTable.size() == 0) {
             colliderPenetrationPhase2CheckTypeTable.add(Name("Raycast"), 0);
             colliderPenetrationPhase2CheckTypeTable.add(Name("SphereCast"), 1);
@@ -1146,7 +1146,7 @@ void FUN_006e1f00()
         field.set(0x4, 0x2, Name("RegardContinuosCarryPivotFastMoveTime", false), noTypeName(),
                   0x6380);
         fields.push(field);
-        Object016c7020 &attachDebugPrimFlagsTable = attachDebugPrimFlagsNames();
+        Object016c7020 &attachDebugPrimFlagsTable = attachDebugPrimFlagsNames058157b0();
         if (attachDebugPrimFlagsTable.size() == 0)
             attachDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &attachDebugPrimFlagsTable, Name("Attach_DebugPrimFlags", false),
@@ -1227,7 +1227,7 @@ void FUN_006e1f00()
         field.set(0xa, 0x10002, Name("TerrainDifference_TargetAnimationStateUserData", false),
                   noTypeName(), 0x32a0);
         fields.push(field);
-        Object016c7020 &hangDebugPrimFlagsTable = hangDebugPrimFlagsNames();
+        Object016c7020 &hangDebugPrimFlagsTable = hangDebugPrimFlagsNames058158d8();
         if (hangDebugPrimFlagsTable.size() == 0) {
             hangDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             hangDebugPrimFlagsTable.set(Name("DetectLocation"), 1, 0, 0);
@@ -1277,7 +1277,7 @@ void FUN_006e1f00()
         field.set(0xa, 0x10002, Name("Hang_IgnoreCondorArmorAttributeAssetNames", false),
                   noTypeName(), 0x3c78);
         fields.push(field);
-        Object016c7020 &hangAroundDebugPrimFlagsTable = hangAroundDebugPrimFlagsNames();
+        Object016c7020 &hangAroundDebugPrimFlagsTable = hangAroundDebugPrimFlagsNames05815a00();
         if (hangAroundDebugPrimFlagsTable.size() == 0) {
             hangAroundDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             hangAroundDebugPrimFlagsTable.set(Name("DetectLocation"), 1, 0, 0);
@@ -1291,7 +1291,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x7, 0x2, Name("HangAround_SensorPositionOs", false), noTypeName(), 0x3dd0);
         fields.push(field);
-        Object016c7020 &deformableDebugPrimFlagsTable = deformableDebugPrimFlagsNames();
+        Object016c7020 &deformableDebugPrimFlagsTable = deformableDebugPrimFlagsNames05815b28();
         if (deformableDebugPrimFlagsTable.size() == 0) {
             deformableDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             deformableDebugPrimFlagsTable.set(Name("MeshSection"), 1, 0, 0);
@@ -1314,7 +1314,8 @@ void FUN_006e1f00()
         field.set(0x0, 0x2, Name("Deformable_EnableDetecTLocationMeshSectionQuery", false),
                   noTypeName(), 0x42e0);
         fields.push(field);
-        Object016c7020 &deformableMeshSectionDispFlagsTable = deformableMeshSectionDispFlagsNames();
+        Object016c7020 &deformableMeshSectionDispFlagsTable =
+            deformableMeshSectionDispFlagsNames05815c50();
         if (deformableMeshSectionDispFlagsTable.size() == 0) {
             deformableMeshSectionDispFlagsTable.set(Name("Disc"), 0, 0, 0);
             deformableMeshSectionDispFlagsTable.set(Name("Section"), 1, 0, 0);
@@ -1329,7 +1330,7 @@ void FUN_006e1f00()
         field.set(0x0, 0x2, Name("Deformable_DetectLocationMeshSectionDispSegmentIndex", false),
                   noTypeName(), 0x4628);
         fields.push(field);
-        Object016c7020 &ledgeDebugPrimFlagsTable = ledgeDebugPrimFlagsNames();
+        Object016c7020 &ledgeDebugPrimFlagsTable = ledgeDebugPrimFlagsNames05815d78();
         if (ledgeDebugPrimFlagsTable.size() == 0) {
             ledgeDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             ledgeDebugPrimFlagsTable.set(Name("PoolLedges"), 1, 0, 0);
@@ -1380,7 +1381,7 @@ void FUN_006e1f00()
         field.set(0x4, 0x2, Name("Ledge_ValidSensorLeftRightDistance", false), noTypeName(),
                   0x46ac);
         fields.push(field);
-        Object016c7020 &oopsDebugPrimFlagsTable = oopsDebugPrimFlagsNames();
+        Object016c7020 &oopsDebugPrimFlagsTable = oopsDebugPrimFlagsNames05815ea0();
         if (oopsDebugPrimFlagsTable.size() == 0) {
             oopsDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             oopsDebugPrimFlagsTable.set(Name("PoolLedges"), 1, 0, 0);
@@ -1395,7 +1396,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x4, 0x2, Name("Oops_ValidSensorDistance", false), noTypeName(), 0x4f90);
         fields.push(field);
-        Object016c7020 &crawlDebugPrimFlagsTable = crawlDebugPrimFlagsNames();
+        Object016c7020 &crawlDebugPrimFlagsTable = crawlDebugPrimFlagsNames05815fc8();
         if (crawlDebugPrimFlagsTable.size() == 0) {
             crawlDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             crawlDebugPrimFlagsTable.set(Name("PoolLedges"), 1, 0, 0);
@@ -1403,7 +1404,7 @@ void FUN_006e1f00()
         field.setNamed(0x1, 0x2, &crawlDebugPrimFlagsTable, Name("Crawl_DebugPrimFlags", false),
                        0x5084);
         fields.push(field);
-        Object016c7020 &ropeDebugPrimFlagsTable = ropeDebugPrimFlagsNames();
+        Object016c7020 &ropeDebugPrimFlagsTable = ropeDebugPrimFlagsNames058160f0();
         if (ropeDebugPrimFlagsTable.size() == 0) {
             ropeDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             ropeDebugPrimFlagsTable.set(Name("PoolLedges"), 1, 0, 0);
@@ -1413,7 +1414,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x4, 0x2, Name("Rope_ValidSensorDistance", false), noTypeName(), 0x5134);
         fields.push(field);
-        Object016c7020 &ragdollDebugPrimFlagsTable = ragdollDebugPrimFlagsNames();
+        Object016c7020 &ragdollDebugPrimFlagsTable = ragdollDebugPrimFlagsNames05816218();
         if (ragdollDebugPrimFlagsTable.size() == 0) {
             ragdollDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             ragdollDebugPrimFlagsTable.set(Name("FrontDir"), 1, 0, 0);
@@ -1435,7 +1436,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x4, 0x3, Name("Ragdoll_SensorFaceupRate", false), noTypeName(), 0x52a0);
         fields.push(field);
-        Object016c7020 &ladderDebugPrimFlagsTable = ladderDebugPrimFlagsNames();
+        Object016c7020 &ladderDebugPrimFlagsTable = ladderDebugPrimFlagsNames05816340();
         if (ladderDebugPrimFlagsTable.size() == 0) {
             ladderDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             ladderDebugPrimFlagsTable.set(Name("PoolLedges"), 1, 0, 0);
@@ -1452,28 +1453,28 @@ void FUN_006e1f00()
         field.set(0x7, 0x2, Name("Ladder_BackJumpSafeLandingPlace.m_RayEndOs", false), noTypeName(),
                   0x5410);
         fields.push(field);
-        Object016c7020 &handrailDebugPrimFlagsTable = handrailDebugPrimFlagsNames();
+        Object016c7020 &handrailDebugPrimFlagsTable = handrailDebugPrimFlagsNames05816468();
         if (handrailDebugPrimFlagsTable.size() == 0)
             handrailDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &handrailDebugPrimFlagsTable,
                        Name("Handrail_DebugPrimFlags", false), 0x56a4);
         fields.push(field);
-        Object016c7020 &switchDebugPrimFlagsTable = switchDebugPrimFlagsNames();
+        Object016c7020 &switchDebugPrimFlagsTable = switchDebugPrimFlagsNames05816590();
         if (switchDebugPrimFlagsTable.size() == 0)
             switchDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &switchDebugPrimFlagsTable, Name("Switch_DebugPrimFlags", false),
                        0x5734);
         fields.push(field);
-        Object016c7020 &carryDebugPrimFlagsTable = carryDebugPrimFlagsNames();
+        Object016c7020 &carryDebugPrimFlagsTable = carryDebugPrimFlagsNames058166b8();
         if (carryDebugPrimFlagsTable.size() == 0)
             carryDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &carryDebugPrimFlagsTable, Name("Carry_DebugPrimFlags", false),
                        0x57d4);
         fields.push(field);
-        Object016c7020 &chainDebugPrimFlagsTable = chainDebugPrimFlagsNames();
+        Object016c7020 &chainDebugPrimFlagsTable = chainDebugPrimFlagsNames058167e0();
         if (chainDebugPrimFlagsTable.size() == 0)
             chainDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
-        Object016c7020 &chainFeatureFlagsTable = chainFeatureFlagsNames();
+        Object016c7020 &chainFeatureFlagsTable = chainFeatureFlagsNames05816908();
         if (chainFeatureFlagsTable.size() == 0) {
             chainFeatureFlagsTable.set(Name("GenerateConstraint"), 0, 0, 0);
             chainFeatureFlagsTable.set(Name("UseTargetRigidBodyMass"), 1, 0, 0);
@@ -1497,7 +1498,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x4, 0x2, Name("Chain_ReplaceMassForConstraint", false), noTypeName(), 0x5e00);
         fields.push(field);
-        Object016c7020 &waterDebugPrimFlagsTable = waterDebugPrimFlagsNames();
+        Object016c7020 &waterDebugPrimFlagsTable = waterDebugPrimFlagsNames05816a30();
         if (waterDebugPrimFlagsTable.size() == 0) {
             waterDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
             waterDebugPrimFlagsTable.set(Name("Surface"), 1, 0, 0);
@@ -1510,7 +1511,7 @@ void FUN_006e1f00()
         fields.push(field);
         field.set(0x4, 0x2, Name("Water_ForceScale", false), noTypeName(), 0x5ffc);
         fields.push(field);
-        Object016c7020 &struckSpearDebugPrimFlagsTable = struckSpearDebugPrimFlagsNames();
+        Object016c7020 &struckSpearDebugPrimFlagsTable = struckSpearDebugPrimFlagsNames05816b58();
         if (struckSpearDebugPrimFlagsTable.size() == 0)
             struckSpearDebugPrimFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &struckSpearDebugPrimFlagsTable,

@@ -38,7 +38,7 @@ inline const Name &entityExtName() /* derived name */
 /* derived names: named bits no field of the class refers to: a guarded static slot table
  * (0x5835778, guard 0x5835770, vtable 0x16c7020; its destructor 0x1331ee0 registered with
  * __cxa_atexit at 0xb76a89) */
-inline Object016c7020 &bitNames() /* derived name */
+inline Object016c7020 &bitNames05835778() /* derived name */
 {
     static Object016c7020 D_5835778;
     return D_5835778;
@@ -65,7 +65,7 @@ void FUN_00b76850(Object016b9108 *(*create)(void *, const Name &),
     if (!D_5835760) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
-        Object016c7020 &names = bitNames();
+        Object016c7020 &names = bitNames05835778();
         if (names.size() == 0)
             names.set(Name("ActivateOnPushDisabled"), 1, 0, 0);
         fields.lock.unlock();

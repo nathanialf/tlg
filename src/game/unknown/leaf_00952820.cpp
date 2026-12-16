@@ -6,5 +6,4 @@
  * push; the growth is the header's) as a function of its own in the
  * executable: the member instantiated here. The body is FUN_001b59d0's byte
  * for byte. Called from 2 sites in FUN_009522e0. */
-template void
-Array05943280<Ref00503fb0<Counted00952820>>::push(const Ref00503fb0<Counted00952820> &);
+template void Array05943280<Ref00503fb0<Object016b8db8>>::push(const Ref00503fb0<Object016b8db8> &);

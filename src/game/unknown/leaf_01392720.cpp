@@ -1,5 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_object00c9c8d0.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b8d40.h"
@@ -18,13 +22,23 @@
 class Object01392720 : public Object016b8d40 /* derived name */
 {
   public:
+    /* "CustomParamCounter" (regs FUN_008f61f0 0x8fb06f: 0x80 bytes, parent Modifier; its array
+     * registered "MaterialDefinition", paramIndex, speed and valueRange at +0x70 to +0x78);
+     * inlined in the creator FUN_00b1f8c0 (0xb1f9cd to 0xb1fa2e): the range 0 to 1 */
+    Object01392720(const Name &name)
+        : Object016b8d40(name), component70(0), speed74(0.0f), low78(0.0f), high7c(1.0f)
+    {
+    }
+
     virtual ~Object01392720();
 
     /* slot 12 */
     virtual void slot12(float step);
 
   private:
-    Object0134f620 unknown58; /* +0x58: the objects whose vector it moves */
+    /* +0x58: the objects whose vector it moves; the array with its lock word at +0x6c, which
+     * the creator clears (0xb1fa0c) */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
     /* +0x70: the float it moves among their vectors' lanes, a vector index
      * times four plus the lane */
     unsigned component70;
@@ -34,6 +48,22 @@ class Object01392720 : public Object016b8d40 /* derived name */
 };
 
 Object01392720::~Object01392720() {}
+
+/* derived name: the type of Object01392720 (CustomParamCounter) */
+extern Type00503fb0 *D_5832dd8;
+
+/* derived name: the creator of Object01392720 (CustomParamCounter), of FUN_002188b0's signature
+ * (the first argument is not used): the object's 0x80 bytes are allocated, the creation lock
+ * taken, the type left for Object016b9108's constructor (`mov [0x59458a8], rax` at 0xb1f9c1)
+ * and the object constructed in place: Object016b8d40's constructor (0xca34c0) out of line, the
+ * rest inlined */
+Object016b9108 *FUN_00b1f8c0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object01392720));
+    D_59458a4.lock();
+    D_59458a8 = D_5832dd8;
+    return new (memory) Object01392720(name);
+}
 
 // NONMATCHING: 416 bytes against 367 (round 1501C, two compiles): the frame, the unswitched loops over
 // the range test, the wrap and the call are the base's; left: the base copies the vector with one

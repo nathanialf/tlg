@@ -1,9 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016b6f48.h"
+#include "tlg_game_object016b6fa0.h"
 #include "tlg_game_object016b6fe8.h"
 
-/* derived names: slot 12 of the vtable at 0x16b6f48 (Object016b6f48), the
- * object itself not read: the table at +0x78 of the other object emptied,
+/* derived names: slot 1 of the vtable at 0x16b6fa0 (Object016b6fa0, its
+ * pointer at 0x16b6fb8), the object itself not read: the table at +0x78 of the other object emptied,
  * then for each name of its array at +0x30 (the count read once) the index
  * appended to the name's entry, found or made (the block grown through the
  * owner its header names). The value is constructed a second time after
@@ -21,7 +21,7 @@
 // the link (an allocation compiled in one unit, as Array05943280<Name>::add is), not tried
 // Round 1765E: findOrAdd takes its entry with NameTable::take() (the join of (1) and its test are the
 // header's form now, proven at FUN_00a18f00 and FUN_00642070 single-unit); not measured again in the mini
-void FUN_00b85030(Object016b6f48 *, Object016b6fe8 *object) /* derived name */
+void Object016b6fa0::FUN_00b85030(Object016b6fe8 *object)
 {
     object->table78.clear();
     const unsigned count = object->names30.size();

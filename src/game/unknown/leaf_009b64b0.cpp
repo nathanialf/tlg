@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_009b64b0: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it, the stores from +0x100 to +0x1c8 are grouped into vector stores differently from the base's, and the append loop keeps the owner table's address where the base forms it at each grow. */
+/* NONMATCHING FUN_009b64b0: 149/271 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and float4_points.cpp (round 1878F): ofsPos and ofsRot copied from D_5822b10 in the member list put the copies where the base has them (0x9b67b0, after +0xd8, before +0x100), but as two 16-byte loads and xmm stores (the implicit copy, cookbook 2182), where the base loads two quadwords once and stores eight dwords (a by-value pass split member by member; set() in the body gave that split but after every initialiser, 143/271). The merge groups from +0x100 differ as before (base +0x100 32; +0x120..+0x12c dwords; +0x178 32; +0x1a0 16). Lead: a by-value copy in member order (the same shape at 9a5af0's five records). */
 #include <new>
 
 #include "tlg_game_creation.h"

@@ -44,7 +44,7 @@ inline const Name &pACondorNeckSupportName() /* derived name */
 
 /* derived names: the named values of "aiStatus": guarded static tables (0x5821ed0, guard 0x5821ec8, vtable 0x16cb078; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cb078 &aiStatusNames() /* derived name */
+inline Object016cb078 &aiStatusNames05821ed0() /* derived name */
 {
     static Object016cb078 D_5821ed0;
     return D_5821ed0;
@@ -99,7 +99,7 @@ void FUN_0096f230()
         fields.push(field);
         field.set(0x4, 0x0, Name("escapeRotationBlendRate", false), noTypeName(), 0xb8);
         fields.push(field);
-        Object016cb078 &aiStatusTable = aiStatusNames();
+        Object016cb078 &aiStatusTable = aiStatusNames05821ed0();
         if (aiStatusTable.size() == 0) {
             aiStatusTable.add(Name("FORWARD"), 0);
             aiStatusTable.add(Name("BACKWARD"), 1);

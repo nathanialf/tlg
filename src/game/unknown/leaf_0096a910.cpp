@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_0096a910: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). Beyond it the base keeps the vptr stores of 0x16cd110 and 0x16b15a0 (0x96aa2b, 0x96aa55) under the later ones and stores the ints after them one by one, where the build drops those vptr stores and merges the zeros around them into vector stores: OPEN (a member the stores cannot pass, not traced). */
+/* NONMATCHING FUN_0096a910: 64/153 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and float4_points.cpp (round 1874F; the fields at +0xc0, +0xe8, +0xec, +0xf0, +0xf4, +0x144, +0x148 floats as registered, 0x96e47f), 733 bytes for 859. The base stores two pairs of secondary vptrs at +0x28/+0x30 (0x16b1628.., then 0x16b16b0/0x16b16c8) (`vmovq; vpunpcklqdq; vmovdqu [rbx+0x28]` at 0x96aa78, again after the primary vptr at 0x96aac6: the base class's pair, then this class's), the intermediate pair not dead-store-eliminated, which this build drops; the stores +0x58..+0x70 are seven dwords in the base. Lead: why the base's first pair survives dead-store elimination. */
 #include <new>
 
 #include "tlg_game_creation.h"
@@ -24,15 +24,15 @@ struct State016b1640 /* derived name */
         : unknown80(0), unknown84(-1.0f), unknown88(0), unknown8c(0), unknown90(0), unknown94(0),
           unknown98(0), unknown9c(1.0f), unknowna0(1.0f), unknowna4(1.0f), unknowna8(1.0f),
           unknownac(0.0f), unknownb0(0.0f), unknownb4(1.0f), unknownb8(1.0f), unknownbc(0.0f),
-          unknownc0(0), unknownc4(1.0f), unknownc8(1.0f), unknowncc(0.0f), unknownd0(0.0f),
-          unknownd4(1.0f), unknownd8(0), unknowndc(0), unknowne0(1), unknowne8(0), unknownec(0),
-          unknownf0(0), unknownf4(0), unknownf8(0), unknownfc(2.0f), unknown100(0), unknown104(0),
-          unknown108(0), unknown10c(0), unknown110(0), unknown114(1.0f), unknown118(1.0f),
-          unknown11c(0.0f), unknown120(0.0f), unknown124(1.0f), unknown128(1.0f), unknown12c(1.0f),
-          unknown130(1.0f), unknown134(0), unknown138(1.0f), unknown13c(0), unknown140(0.01f),
-          unknown144(0), unknown148(0), unknown14c(-1), unknown150(0), unknown154(0),
-          unknown158(1.0f), unknown15c(0), unknown160(0), unknown164(0), unknown168(1.0f),
-          unknown16c(0.2f)
+          unknownc0(0.0f), unknownc4(1.0f), unknownc8(1.0f), unknowncc(0.0f), unknownd0(0.0f),
+          unknownd4(1.0f), unknownd8(0), unknowndc(0), unknowne0(1), unknowne8(0.0f),
+          unknownec(0.0f), unknownf0(0.0f), unknownf4(0.0f), unknownf8(0), unknownfc(2.0f),
+          unknown100(0), unknown104(0), unknown108(0), unknown10c(0), unknown110(0),
+          unknown114(1.0f), unknown118(1.0f), unknown11c(0.0f), unknown120(0.0f), unknown124(1.0f),
+          unknown128(1.0f), unknown12c(1.0f), unknown130(1.0f), unknown134(0), unknown138(1.0f),
+          unknown13c(0), unknown140(0.01f), unknown144(0.0f), unknown148(0.0f), unknown14c(-1),
+          unknown150(0), unknown154(0), unknown158(1.0f), unknown15c(0), unknown160(0),
+          unknown164(0), unknown168(1.0f), unknown16c(0.2f)
     {
     }
 
@@ -53,7 +53,7 @@ struct State016b1640 /* derived name */
     float unknownb4; /* +0xb4: 1.0 */
     float unknownb8; /* +0xb8: 1.0 */
     float unknownbc; /* +0xbc */
-    int unknownc0;   /* +0xc0 */
+    float unknownc0; /* +0xc0 */
     float unknownc4; /* +0xc4: 1.0 */
     float unknownc8; /* +0xc8: 1.0 */
     float unknowncc; /* +0xcc */
@@ -63,10 +63,10 @@ struct State016b1640 /* derived name */
     int unknowndc;   /* +0xdc */
     int unknowne0;   /* +0xe0: 1 */
     u8 unknowne4[0x4];
-    int unknowne8;                          /* +0xe8 */
-    int unknownec;                          /* +0xec */
-    int unknownf0;                          /* +0xf0 */
-    int unknownf4;                          /* +0xf4 */
+    float unknowne8;                        /* +0xe8 */
+    float unknownec;                        /* +0xec */
+    float unknownf0;                        /* +0xf0 */
+    float unknownf4;                        /* +0xf4 */
     int unknownf8;                          /* +0xf8 */
     float unknownfc;                        /* +0xfc: 2.0 */
     int unknown100;                         /* +0x100 */
@@ -86,8 +86,8 @@ struct State016b1640 /* derived name */
     float unknown138;                       /* +0x138: 1.0 */
     int unknown13c;                         /* +0x13c */
     float unknown140;                       /* +0x140: 0.01 */
-    int unknown144;                         /* +0x144 */
-    int unknown148;                         /* +0x148 */
+    float unknown144;                       /* +0x144 */
+    float unknown148;                       /* +0x148 */
     int unknown14c;                         /* +0x14c: -1 */
     int unknown150;                         /* +0x150 */
     int unknown154;                         /* +0x154 */

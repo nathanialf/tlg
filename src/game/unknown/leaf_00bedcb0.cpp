@@ -37,7 +37,7 @@ inline const Name &animationMarkerName() /* derived name */
 
 /* derived names: the named bits of "flags": guarded static slot tables (0x58b6730, guard 0x58b6728; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames058b6730() /* derived name */
 {
     static Object016c7020 D_58b6730;
     return D_58b6730;
@@ -65,7 +65,7 @@ void FUN_00bedcb0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &names = flagsNames();
+        Object016c7020 &names = flagsNames058b6730();
         if (names.size() == 0) {
             names.set(Name("PostEvent"), 0, 0, 0);
             names.set(Name("SelectedClipOnly"), 1, 0, 0);

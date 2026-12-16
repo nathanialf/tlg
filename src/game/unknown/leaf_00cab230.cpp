@@ -50,7 +50,7 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named bits of "useFlags": a guarded static slot table (0x59455d8, guard
  * 0x59455d0, vtable 0x16c7020; its destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &useFlagsNames() /* derived name */
+inline Object016c7020 &useFlagsNames059455d8() /* derived name */
 {
     static Object016c7020 D_59455d8;
     return D_59455d8;
@@ -78,7 +78,7 @@ void FUN_00cab230(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &useNames = useFlagsNames();
+        Object016c7020 &useNames = useFlagsNames059455d8();
         if (useNames.size() == 0) {
             useNames.set(Name("UseSimFadeLength"), 0, 0, 0);
             useNames.set(Name("UseParam"), 1, 0, 0);

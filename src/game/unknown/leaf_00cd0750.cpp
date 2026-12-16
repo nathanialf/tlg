@@ -38,7 +38,7 @@ inline const Name &constraintMotorName() /* derived name */
 
 /* derived names: the named values of "type": guarded static tables (0x5945d58, guard 0x5945d50, vtable 0x16c73a8; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73a8 &typeNames() /* derived name */
+inline Object016c73a8 &typeNames05945d58() /* derived name */
 {
     static Object016c73a8 D_5945d58;
     return D_5945d58;
@@ -67,7 +67,7 @@ void FUN_00cd0750(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c73a8 &typeTable = typeNames();
+        Object016c73a8 &typeTable = typeNames05945d58();
         if (typeTable.size() == 0) {
             typeTable.add(Name("Callback"), 0);
             typeTable.add(Name("Position"), 1);

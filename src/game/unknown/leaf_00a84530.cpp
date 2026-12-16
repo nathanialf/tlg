@@ -1,5 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_cache0138e140.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_object00c19c80.h"
 #include "tlg_game_object0134f620.h"
 
@@ -14,6 +18,11 @@
 class Object016b2740 : public Object00c19c80 /* derived name */
 {
   public:
+    /* "Ai2BhvConditionSelector" (regs FUN_002370b0 0x23a845: 0x60 bytes, parent
+     * Ai2BhvLuaScript, its "BhvNode" array of references at +0x48); inlined in the creator
+     * (0xa8448d to 0xa844f2) */
+    Object016b2740(const Name &name) : Object00c19c80(name) {}
+
     virtual ~Object016b2740();
     virtual void slot5(Holder00c19e60 *holder); /* derived name: FUN_00a84650 */
 
@@ -24,8 +33,26 @@ class Object016b2740 : public Object00c19c80 /* derived name */
     }
 
     u8 unknown44[0x4];
-    Object0134f620 unknown48; /* +0x48: the steps (derived name) */
+    /* +0x48: the steps (derived name); the array with its lock word at +0x5c, which the
+     * creator clears (0xa844f2) */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown48;
 };
+
+/* derived name: the type of Object016b2740 (Ai2BhvConditionSelector) */
+extern Type00503fb0 *D_5828f90;
+
+/* derived name: the creator of Object016b2740 (Ai2BhvConditionSelector), of FUN_002188b0's
+ * signature (the first argument is not used): the object's 0x60 bytes are allocated, the
+ * creation lock taken, the type left for Object016b9108's constructor (`mov [0x59458a8], rax`
+ * at 0xa84481) and the object constructed in place: Object016b9108's constructor (0xcb6310)
+ * out of line, BhvLuaScript's inlined at the link (leaf_00c19b00.cpp), the rest inlined */
+Object016b9108 *FUN_00a84380(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016b2740));
+    D_59458a4.lock();
+    D_59458a8 = D_5828f90;
+    return new (memory) Object016b2740(name);
+}
 
 Object016b2740::~Object016b2740()
 {

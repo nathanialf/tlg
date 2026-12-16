@@ -44,7 +44,7 @@ inline const Name &entityExtName() /* derived name */
 /* derived names: the named bits of "flag": a guarded static slot table
  * (0x58237f8, guard 0x58237f0, vtable 0x16c7020; its destructor 0x1331ee0
  * registered with __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames058237f8() /* derived name */
 {
     static Object016c7020 D_58237f8;
     return D_58237f8;
@@ -71,7 +71,7 @@ void FUN_009f4a10(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagNames = flagsNames();
+        Object016c7020 &flagNames = flagsNames058237f8();
         if (flagNames.size() == 0) {
             flagNames.set(Name("Disable"), 0, 0, 0);
             flagNames.set(Name("DelayAnimPostPhysicsPush"), 1, 0, 0);

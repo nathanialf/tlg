@@ -44,7 +44,7 @@ inline const Name &birdHeadPivotSetName() /* derived name */
 
 /* derived names: the named values of "forceParentCheck": guarded static tables (0x58232a0, guard 0x5823298, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c72e0 &forceParentCheckNames() /* derived name */
+inline Object016c72e0 &forceParentCheckNames058232a0() /* derived name */
 {
     static Object016c72e0 D_58232a0;
     return D_58232a0;
@@ -187,7 +187,7 @@ void FUN_009b6a60()
         fields.push(field);
         field.set(0x4, 0x0, Name("neckBoneLenMax", false), noTypeName(), 0x1c4);
         fields.push(field);
-        Object016c72e0 &forceParentCheckTable = forceParentCheckNames();
+        Object016c72e0 &forceParentCheckTable = forceParentCheckNames058232a0();
         if (forceParentCheckTable.size() == 0) {
             forceParentCheckTable.add(Name("Disable"), 0);
             forceParentCheckTable.add(Name("Enable"), 1);

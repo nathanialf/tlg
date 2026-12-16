@@ -47,7 +47,7 @@ inline const Name &physicsAttributeName() /* derived name */
 
 /* derived names: the named values of "selfOp": guarded static tables (0x5946588, guard 0x5946580, vtable 0x16c74e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c74e0 &selfOpNames() /* derived name */
+inline Object016c74e0 &selfOpNames05946588() /* derived name */
 {
     static Object016c74e0 D_5946588;
     return D_5946588;
@@ -76,7 +76,7 @@ void FUN_00ce9810(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c74e0 &selfOpTable = selfOpNames();
+        Object016c74e0 &selfOpTable = selfOpNames05946588();
         if (selfOpTable.size() == 0) {
             selfOpTable.add(Name("Or"), 0);
             selfOpTable.add(Name("And"), 1);

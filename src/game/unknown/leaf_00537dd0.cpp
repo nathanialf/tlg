@@ -72,67 +72,67 @@ inline const Name &paVariableExtName() /* derived name */
 
 /* derived names: the named values of "charaType", "bodyInclinationFlag", "turnType", "jumpType", "actTargetType", "gazeTargetType", "holdingTargetType", "tailFittingState", "tailPulseState", "tailPulseMode", "tailSupportState": guarded static tables (0x57dbc00, guard 0x57dbbf8, vtable 0x16c74e0; 0x57dbc58, guard 0x57dbc50, vtable 0x16c73a8; 0x57dbc98, guard 0x57dbc90, vtable 0x16c73f0; 0x57dbcd0, guard 0x57dbcc8, vtable 0x16cac70; 0x57dbd40, guard 0x57dbd38, vtable 0x16c74e0; 0x57dbd88, guard 0x57dbd80, vtable 0x16cb0c0; 0x57dbde0, guard 0x57dbdd8, vtable 0x16c72e0; 0x57dbe30, guard 0x57dbe28, vtable 0x16c74e0; 0x57dbe78, guard 0x57dbe70, vtable 0x16c73f0; 0x57dbeb0, guard 0x57dbea8, vtable 0x16c72e0; 0x57dbee0, guard 0x57dbed8, vtable 0x16c74e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c74e0 &charaTypeNames() /* derived name */
+inline Object016c74e0 &charaTypeNames057dbc00() /* derived name */
 {
     static Object016c74e0 D_57dbc00;
     return D_57dbc00;
 }
 
-inline Object016c73a8 &bodyInclinationFlagNames() /* derived name */
+inline Object016c73a8 &bodyInclinationFlagNames057dbc58() /* derived name */
 {
     static Object016c73a8 D_57dbc58;
     return D_57dbc58;
 }
 
-inline Object016c73f0 &turnTypeNames() /* derived name */
+inline Object016c73f0 &turnTypeNames057dbc98() /* derived name */
 {
     static Object016c73f0 D_57dbc98;
     return D_57dbc98;
 }
 
-inline Object016cac70 &jumpTypeNames() /* derived name */
+inline Object016cac70 &jumpTypeNames057dbcd0() /* derived name */
 {
     static Object016cac70 D_57dbcd0;
     return D_57dbcd0;
 }
 
-inline Object016c74e0 &actTargetTypeNames() /* derived name */
+inline Object016c74e0 &actTargetTypeNames057dbd40() /* derived name */
 {
     static Object016c74e0 D_57dbd40;
     return D_57dbd40;
 }
 
-inline Object016cb0c0 &gazeTargetTypeNames() /* derived name */
+inline Object016cb0c0 &gazeTargetTypeNames057dbd88() /* derived name */
 {
     static Object016cb0c0 D_57dbd88;
     return D_57dbd88;
 }
 
-inline Object016c72e0 &holdingTargetTypeNames() /* derived name */
+inline Object016c72e0 &holdingTargetTypeNames057dbde0() /* derived name */
 {
     static Object016c72e0 D_57dbde0;
     return D_57dbde0;
 }
 
-inline Object016c74e0 &tailFittingStateNames() /* derived name */
+inline Object016c74e0 &tailFittingStateNames057dbe30() /* derived name */
 {
     static Object016c74e0 D_57dbe30;
     return D_57dbe30;
 }
 
-inline Object016c73f0 &tailPulseStateNames() /* derived name */
+inline Object016c73f0 &tailPulseStateNames057dbe78() /* derived name */
 {
     static Object016c73f0 D_57dbe78;
     return D_57dbe78;
 }
 
-inline Object016c72e0 &tailPulseModeNames() /* derived name */
+inline Object016c72e0 &tailPulseModeNames057dbeb0() /* derived name */
 {
     static Object016c72e0 D_57dbeb0;
     return D_57dbeb0;
 }
 
-inline Object016c74e0 &tailSupportStateNames() /* derived name */
+inline Object016c74e0 &tailSupportStateNames057dbee0() /* derived name */
 {
     static Object016c74e0 D_57dbee0;
     return D_57dbee0;
@@ -225,7 +225,7 @@ void FUN_00537dd0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c74e0 &charaTypeTable = charaTypeNames();
+        Object016c74e0 &charaTypeTable = charaTypeNames057dbc00();
         if (charaTypeTable.size() == 0) {
             charaTypeTable.add(Name("Trico"), 0);
             charaTypeTable.add(Name("Arico"), 1);
@@ -299,7 +299,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0x0, 0x0, Name("MotionBendFlag", false), noTypeName(), 0x294);
         fields.push(field);
-        Object016c73a8 &bodyInclinationFlagTable = bodyInclinationFlagNames();
+        Object016c73a8 &bodyInclinationFlagTable = bodyInclinationFlagNames057dbc58();
         if (bodyInclinationFlagTable.size() == 0) {
             bodyInclinationFlagTable.add(Name("Unmanaged"), 0);
             bodyInclinationFlagTable.add(Name("Flat"), 1);
@@ -345,7 +345,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0x0, 0x0, Name("FootStepAvoidPlayerSlow", false), noTypeName(), 0x3c4);
         fields.push(field);
-        Object016c73f0 &turnTypeTable = turnTypeNames();
+        Object016c73f0 &turnTypeTable = turnTypeNames057dbc98();
         if (turnTypeTable.size() == 0) {
             turnTypeTable.add(Name("None"), 0);
             turnTypeTable.add(Name("Left"), 1);
@@ -353,7 +353,7 @@ void FUN_00537dd0()
         }
         field.setNamed(0x0, 0x0, &turnTypeTable, Name("TurnType", false), 0x3c8);
         fields.push(field);
-        Object016cac70 &jumpTypeTable = jumpTypeNames();
+        Object016cac70 &jumpTypeTable = jumpTypeNames057dbcd0();
         if (jumpTypeTable.size() == 0) {
             jumpTypeTable.add(Name("Jump_StoS"), 0);
             jumpTypeTable.add(Name("Jump_StoC"), 1);
@@ -390,7 +390,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0xa, 0x0, Name("ActTarget_Name", false), noTypeName(), 0x414);
         fields.push(field);
-        Object016c74e0 &actTargetTypeTable = actTargetTypeNames();
+        Object016c74e0 &actTargetTypeTable = actTargetTypeNames057dbd40();
         if (actTargetTypeTable.size() == 0) {
             actTargetTypeTable.add(Name("Default"), 0);
             actTargetTypeTable.add(Name("Player"), 1);
@@ -432,7 +432,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0xa, 0x0, Name("GazeLastTarget_Name", false), noTypeName(), 0x48c);
         fields.push(field);
-        Object016cb0c0 &gazeTargetTypeTable = gazeTargetTypeNames();
+        Object016cb0c0 &gazeTargetTypeTable = gazeTargetTypeNames057dbd88();
         if (gazeTargetTypeTable.size() == 0) {
             gazeTargetTypeTable.add(Name("Default"), 0);
             gazeTargetTypeTable.add(Name("Player"), 1);
@@ -462,7 +462,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0xa, 0x0, Name("HoldingTarget_Name", false), noTypeName(), 0x4b4);
         fields.push(field);
-        Object016c72e0 &holdingTargetTypeTable = holdingTargetTypeNames();
+        Object016c72e0 &holdingTargetTypeTable = holdingTargetTypeNames057dbde0();
         if (holdingTargetTypeTable.size() == 0) {
             holdingTargetTypeTable.add(Name("None"), 0);
             holdingTargetTypeTable.add(Name("Player"), 1);
@@ -491,7 +491,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0x0, 0x0, Name("Signal_isAvoiding", false), noTypeName(), 0x504);
         fields.push(field);
-        Object016c74e0 &tailFittingStateTable = tailFittingStateNames();
+        Object016c74e0 &tailFittingStateTable = tailFittingStateNames057dbe30();
         if (tailFittingStateTable.size() == 0) {
             tailFittingStateTable.add(Name("Sleep"), 0);
             tailFittingStateTable.add(Name("Boot"), 1);
@@ -503,7 +503,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0x0, 0x0, Name("TailFitting_IsOutOfView", false), noTypeName(), 0x50c);
         fields.push(field);
-        Object016c73f0 &tailPulseStateTable = tailPulseStateNames();
+        Object016c73f0 &tailPulseStateTable = tailPulseStateNames057dbe78();
         if (tailPulseStateTable.size() == 0) {
             tailPulseStateTable.add(Name("Inactive"), 0);
             tailPulseStateTable.add(Name("Active"), 1);
@@ -511,7 +511,7 @@ void FUN_00537dd0()
         }
         field.setNamed(0x0, 0x0, &tailPulseStateTable, Name("TailPulse_State", false), 0x510);
         fields.push(field);
-        Object016c72e0 &tailPulseModeTable = tailPulseModeNames();
+        Object016c72e0 &tailPulseModeTable = tailPulseModeNames057dbeb0();
         if (tailPulseModeTable.size() == 0) {
             tailPulseModeTable.add(Name("Electricity"), 0);
             tailPulseModeTable.add(Name("Bullet"), 1);
@@ -532,7 +532,7 @@ void FUN_00537dd0()
         fields.push(field);
         field.set(0x0, 0x0, Name("TailSupport_IsExecReq", false), noTypeName(), 0x570);
         fields.push(field);
-        Object016c74e0 &tailSupportStateTable = tailSupportStateNames();
+        Object016c74e0 &tailSupportStateTable = tailSupportStateNames057dbee0();
         if (tailSupportStateTable.size() == 0) {
             tailSupportStateTable.add(Name("Inactive"), 0);
             tailSupportStateTable.add(Name("Boot"), 1);

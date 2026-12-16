@@ -23,7 +23,11 @@ class Object016c73a8 /* derived name */
      * 0x598c638; the ints as NamedValueTable's */
     Object016c73a8() : unknown8(0), unknownC(4), count(0) {}
 
-    virtual ~Object016c73a8();
+    /* inline (D45): the base-object destructor FUN_0134ae30 releases the 4
+     * names; the complete one is its own `jmp` (slot 0, 0xcf5c20, folded
+     * with Object00cf5c20's), which the guarded statics register with
+     * __cxa_atexit (0x2aa95d) */
+    virtual ~Object016c73a8() {}
 
     /* slot 2: appends a name and its int (the body FUN_013883d0's; the
      * linker folded the classes' copies) */

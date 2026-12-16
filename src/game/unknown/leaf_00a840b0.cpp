@@ -13,9 +13,6 @@ extern Type059458a8 *D_5828f68;
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
  * (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 89/91 (the same under D113): store widths: the base stores the kind
-// alone and merges +0x28 to +0x37 (0xa841cf, 0xa841d7); here +0x24 to +0x33
-// merge and +0x34 stays alone. Lead: BhvNode with its own vtable (c1af80)
 Object016b9108 *FUN_00a840b0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b26f8));

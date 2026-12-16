@@ -39,13 +39,13 @@ inline const Name &curveDataName() /* derived name */
 
 /* derived names: the named values of "type", "points": guarded static tables (0x58b7000, guard 0x58b6ff8, vtable 0x16cb078; 0x58b7050, guard 0x58b7048, vtable 0x16d0298; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cb078 &typeNames() /* derived name */
+inline Object016cb078 &typeNames058b7000() /* derived name */
 {
     static Object016cb078 D_58b7000;
     return D_58b7000;
 }
 
-inline Object016d0298 &pointsNames() /* derived name */
+inline Object016d0298 &pointsNames058b7050() /* derived name */
 {
     static Object016d0298 D_58b7050;
     return D_58b7050;
@@ -70,7 +70,7 @@ void FUN_00bf9780(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016cb078 &typeTable = typeNames();
+        Object016cb078 &typeTable = typeNames058b7000();
         if (typeTable.size() == 0) {
             typeTable.add(Name("Float"), 0);
             typeTable.add(Name("Vector2"), 1);
@@ -79,7 +79,7 @@ void FUN_00bf9780(Object016b9108 *(*create)(void *, const Name &),
             typeTable.add(Name("Quaternion"), 4);
             typeTable.add(Name("Color"), 5);
         }
-        Object016d0298 &pointsTable = pointsNames();
+        Object016d0298 &pointsTable = pointsNames058b7050();
         if (pointsTable.size() == 0) {
             pointsTable.add(Name("type", false), 2, 1, 2, 0);
             pointsTable.add(Name("valueIndex", false), 2, 1, 2, 2);

@@ -41,7 +41,7 @@ inline const Name &rdNodeRigidBodyParameterName() /* derived name */
 
 /* derived names: the named bits of "validPropertyFlags": guarded static slot tables (0x57fcdc0, guard 0x57fcdb8; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &validPropertyFlagsNames() /* derived name */
+inline Object016c7020 &validPropertyFlagsNames057fcdc0() /* derived name */
 {
     static Object016c7020 D_57fcdc0;
     return D_57fcdc0;
@@ -72,7 +72,7 @@ void FUN_005a8520()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &validPropertyFlagsTable = validPropertyFlagsNames();
+        Object016c7020 &validPropertyFlagsTable = validPropertyFlagsNames057fcdc0();
         if (validPropertyFlagsTable.size() == 0) {
             validPropertyFlagsTable.set(Name("TargetFilter"), 1, 0, 0);
             validPropertyFlagsTable.set(Name("NonContactGroup"), 2, 0, 0);

@@ -164,49 +164,49 @@ inline const Name &ai2ExtName() /* derived name */
 
 /* derived names: the named values of "debugDispApr", "debugDispCondor", "debugMode", "debugExcludeMove", "debugStayFlags", "approachFlags", "performLevel", "debugFlags": guarded static tables (0x57cc798, guard 0x57cc790, vtable 0x16c7020; 0x57cc8c0, guard 0x57cc8b8, vtable 0x16c7020; 0x57cc9e8, guard 0x57cc9e0, vtable 0x16c7020; 0x57ccb10, guard 0x57ccb08, vtable 0x16c7020; 0x57ccc38, guard 0x57ccc30, vtable 0x16c7020; 0x57ccdb0, guard 0x57ccda8, vtable 0x16c7020; 0x57cced8, guard 0x57cced0, vtable 0x16c72e0; 0x57ccf18, guard 0x57ccf10, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &debugDispAprNames() /* derived name */
+inline Object016c7020 &debugDispAprNames057cc798() /* derived name */
 {
     static Object016c7020 D_57cc798;
     return D_57cc798;
 }
 
-inline Object016c7020 &debugDispCondorNames() /* derived name */
+inline Object016c7020 &debugDispCondorNames057cc8c0() /* derived name */
 {
     static Object016c7020 D_57cc8c0;
     return D_57cc8c0;
 }
 
-inline Object016c7020 &debugModeNames() /* derived name */
+inline Object016c7020 &debugModeNames057cc9e8() /* derived name */
 {
     static Object016c7020 D_57cc9e8;
     return D_57cc9e8;
 }
 
-inline Object016c7020 &debugExcludeMoveNames() /* derived name */
+inline Object016c7020 &debugExcludeMoveNames057ccb10() /* derived name */
 {
     static Object016c7020 D_57ccb10;
     return D_57ccb10;
 }
 
-inline Object016c7020 &debugStayFlagsNames() /* derived name */
+inline Object016c7020 &debugStayFlagsNames057ccc38() /* derived name */
 {
     static Object016c7020 D_57ccc38;
     return D_57ccc38;
 }
 
-inline Object016c7020 &approachFlagsNames() /* derived name */
+inline Object016c7020 &approachFlagsNames057ccdb0() /* derived name */
 {
     static Object016c7020 D_57ccdb0;
     return D_57ccdb0;
 }
 
-inline Object016c72e0 &performLevelNames() /* derived name */
+inline Object016c72e0 &performLevelNames057cced8() /* derived name */
 {
     static Object016c72e0 D_57cced8;
     return D_57cced8;
 }
 
-inline Object016c7020 &debugFlagsNames() /* derived name */
+inline Object016c7020 &debugFlagsNames057ccf18() /* derived name */
 {
     static Object016c7020 D_57ccf18;
     return D_57ccf18;
@@ -347,7 +347,7 @@ void FUN_002efa10()
         fields.push(field);
         field.set(0x0, 0x0, Name("isAutoGearChangeEnable", false), noTypeName(), 0x17e8);
         fields.push(field);
-        Object016c7020 &debugDispAprTable = debugDispAprNames();
+        Object016c7020 &debugDispAprTable = debugDispAprNames057cc798();
         if (debugDispAprTable.size() == 0) {
             debugDispAprTable.set(Name("MainPath"), 0, 0, 0);
             debugDispAprTable.set(Name("ProcessPath"), 1, 0, 0);
@@ -366,7 +366,7 @@ void FUN_002efa10()
         }
         field.setNamed(0x1, 0x0, &debugDispAprTable, Name("debugDispApr", false), 0x18fc);
         fields.push(field);
-        Object016c7020 &debugDispCondorTable = debugDispCondorNames();
+        Object016c7020 &debugDispCondorTable = debugDispCondorNames057cc8c0();
         if (debugDispCondorTable.size() == 0) {
             debugDispCondorTable.set(Name("ProxyHistory"), 0, 0, 0);
             debugDispCondorTable.set(Name("TailPulse"), 1, 0, 0);
@@ -378,7 +378,7 @@ void FUN_002efa10()
         fields.push(field);
         field.set(0x0, 0x0, Name("validDebugLog", false), noTypeName(), 0x1950);
         fields.push(field);
-        Object016c7020 &debugModeTable = debugModeNames();
+        Object016c7020 &debugModeTable = debugModeNames057cc9e8();
         if (debugModeTable.size() == 0) {
             debugModeTable.set(Name("SlideOnly"), 0, 0, 0);
             debugModeTable.set(Name("TurnOnly"), 1, 0, 0);
@@ -394,7 +394,7 @@ void FUN_002efa10()
         }
         field.setNamed(0x1, 0x0, &debugModeTable, Name("debugMode", false), 0x1954);
         fields.push(field);
-        Object016c7020 &debugExcludeMoveTable = debugExcludeMoveNames();
+        Object016c7020 &debugExcludeMoveTable = debugExcludeMoveNames057ccb10();
         if (debugExcludeMoveTable.size() == 0) {
             debugExcludeMoveTable.set(Name("MV_C_WALKSLOW"), 0, 0, 0);
             debugExcludeMoveTable.set(Name("MV_C_WALK"), 1, 0, 0);
@@ -404,7 +404,7 @@ void FUN_002efa10()
         }
         field.setNamed(0x1, 0x0, &debugExcludeMoveTable, Name("debugExcludeMove", false), 0x1958);
         fields.push(field);
-        Object016c7020 &debugStayFlagsTable = debugStayFlagsNames();
+        Object016c7020 &debugStayFlagsTable = debugStayFlagsNames057ccc38();
         if (debugStayFlagsTable.size() == 0) {
             debugStayFlagsTable.set(Name("EnableSpaceCheck"), 0, 0, 0);
             debugStayFlagsTable.set(Name("EnableErrorTurn"), 1, 0, 0);
@@ -457,7 +457,7 @@ void FUN_002efa10()
         fields.push(field);
         field.set(0xc, 0x0, Name("tailLightControl", false), condorTailLightControlName(), 0x760);
         fields.push(field);
-        Object016c7020 &approachFlagsTable = approachFlagsNames();
+        Object016c7020 &approachFlagsTable = approachFlagsNames057ccdb0();
         if (approachFlagsTable.size() == 0) {
             approachFlagsTable.set(Name("IsOnGoalInVolume"), 0, 0, 0);
             approachFlagsTable.set(Name("IsOnGoalOutVolume"), 1, 0, 0);
@@ -466,7 +466,7 @@ void FUN_002efa10()
         }
         field.setNamed(0x1, 0x0, &approachFlagsTable, Name("approachFlags", false), 0x17ec);
         fields.push(field);
-        Object016c72e0 &performLevelTable = performLevelNames();
+        Object016c72e0 &performLevelTable = performLevelNames057cced8();
         if (performLevelTable.size() == 0) {
             performLevelTable.add(Name("Full"), 0);
             performLevelTable.add(Name("Light"), 1);
@@ -491,7 +491,7 @@ void FUN_002efa10()
         fields.push(field);
         field.set(0x7, 0x12, Name("debugSwimBrakeRate", false), noTypeName(), 0x1a30);
         fields.push(field);
-        Object016c7020 &debugFlagsTable = debugFlagsNames();
+        Object016c7020 &debugFlagsTable = debugFlagsNames057ccf18();
         if (debugFlagsTable.size() == 0) {
             debugFlagsTable.set(Name("HeadSpchk"), 0, 0, 0);
             debugFlagsTable.set(Name("QuickJumpSlide"), 1, 0, 0);

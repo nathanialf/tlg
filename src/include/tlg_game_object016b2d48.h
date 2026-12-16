@@ -22,17 +22,17 @@ class Object016b2d48 : public Object016b9108 /* derived name */
   public:
     /* inlined in the creator FUN_00a9adc0 (in func_00a9f950.cpp, for the
      * including unit's VECTOR_W at 0x582a310 it copies): the vptr, the
-     * references and the names cleared, the position zero, the rotation the
+     * references and the names cleared, the position zero (one 16-byte store,
+     * before the +0x28 run: 0xa9aef3), the rotation the
      * unit's VECTOR_W lane by lane, the levels and the times zero, the debug
      * levels -1 (0xa9aee9 to 0xa9af3e; +0x48, +0x94 and the tail are not
      * stored) */
     Object016b2d48(const Name &name)
-        : Object016b9108(name), pos(0.0f, 0.0f, 0.0f, 0.0f), rotation(VECTOR_W), distance(0.0f),
-          level(0.0f), baseLevel(0.0f), eventLevel(0.0f), distanceLevel(0.0f), inflateLevel(0.0f),
-          levelState(0), stateElapsedTime(0.0f), gazeLevel(0.0f), gazeEventLevel(0.0f),
-          gazeInflateLevel(0.0f), recognitionFlags(0), recognitionCauseFlags(0),
-          unsenseElapsedTime(0.0f), lostStateElapsedTime(0.0f), requestRemove(0), debugLevel(-1.0f),
-          debugGazeLevel(-1.0f)
+        : Object016b9108(name), pos(), rotation(VECTOR_W), distance(0.0f), level(0.0f),
+          baseLevel(0.0f), eventLevel(0.0f), distanceLevel(0.0f), inflateLevel(0.0f), levelState(0),
+          stateElapsedTime(0.0f), gazeLevel(0.0f), gazeEventLevel(0.0f), gazeInflateLevel(0.0f),
+          recognitionFlags(0), recognitionCauseFlags(0), unsenseElapsedTime(0.0f),
+          lostStateElapsedTime(0.0f), requestRemove(0), debugLevel(-1.0f), debugGazeLevel(-1.0f)
     {
     }
 
@@ -47,7 +47,7 @@ class Object016b2d48 : public Object016b9108 /* derived name */
     Name type;                          /* +0x40: registered */
     Name instEntityName;                /* +0x44: registered */
     u8 unknown48[0x8];
-    Float4 pos;             /* +0x50: registered */
+    Float4Data pos;         /* +0x50: registered; value-initialised (a memset of its own) */
     Float4 rotation;        /* +0x60: registered */
     float distance;         /* +0x70: registered */
     Name levelParam;        /* +0x74: registered */

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016ba190.h"
+#include "tlg_game_object016ae900.h"
 
 /* derived name: the type the listener chains to, the parent of the type
  * whose objects it is told of (`mov rax, [0x5948180]` at 0x81b994) */
@@ -37,12 +37,6 @@ class Model0081b900 : public Object016b9108 /* derived name */
     Part0081b900 *part50;   /* +0x50 */
     Part0081b900 *part58;   /* +0x58 */
     PartList0081b900 parts; /* +0x60 */
-};
-
-/* the class whose vtable is at 0x16ae900 (config/vtables.base.txt), 0x100
- * bytes over the class at 0x16ba190, made by FUN_0081b200 */
-class Object016ae900 : public Object016ba190
-{
 };
 
 /* derived names: the listener of the type of the class at 0x16ae900, the

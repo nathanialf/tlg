@@ -1,12 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_game_charactercontrollerext.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_gamecamera.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016cb3b0.h"
 #include "tlg_libc.h"
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
@@ -564,4 +568,38 @@ GameCamera::GameCamera(const Name &name)
     for (int i = 0; i < 15; ++i)
         unknown4f40[i] = VECTOR_W;
     Init();
+}
+
+/* derived name: inlined in the creator FUN_00623110: the root's constructor
+ * (0xcb6310, out of line), the vptr, then the fields; +0x40 is this file's
+ * VECTOR_W (0x623233: two 8-byte loads, four dword stores) */
+inline Object016cb3b0::Object016cb3b0(const Name &name)
+    : Object016b9108(name), unknown24(0), unknown2c(0), unknown38(0), unknown40(VECTOR_W),
+      unknown50(0), unknown54(1.0f, 1.0f, 1.0f, 0.0f), unknown64(0),
+      unknown68(0.0f, 5.0f, 1.0f, 1.0f), unknown78(0), minimum7c(-90.0f), maximum80(90.0f),
+      variablePitch(), variableYaw(), countb4(1), unknownb8(), pitch(), yaw(), minimum104(-90.0f),
+      maximum108(90.0f), unknown128(30.0f, 90.0f, 0.1f, 0.5f), unknown138(0.25f), unknown140(0),
+      unknown144(0)
+{
+}
+
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x580f6b0]; mov [0x59458a8], rax` before the
+ * constructor's call) */
+extern Type059458a8 *D_580f6b0;
+
+/* NONMATCHING FUN_00623110: 132/135 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and float4_points.cpp (round 1880F), 695 bytes for 692; its destructors FUN_0135fec0/0135fed0/013600f0 equal there. Only the +0x78..+0x80 stores differ: the base leaves 0 at +0x78 alone (0x62328c) and merges -90/90 at +0x7c as one qword (0x623293); the build merges (0, -90) at +0x78 and stores 90 at +0x80 alone. At +0x104/+0x108 (after the last record) both store two dwords. Lead: +0x78 is the registered float "variableRodLength" and +0x7c the kind-5 "variablePitchLimit" (leaf_006233e0.cpp), +0x68 "variableRange"/"variableRatio"/"variableGazeStr" written here as one Float4: the members' types decide the merge candidates (DAGCombiner MergeConsecutiveStores: same memory type, the two lowest offsets). */
+/* derived name: the creator of Object016cb3b0 (the creator shape: the first
+ * argument is not used): the object's 0x150 bytes are allocated, the
+ * creation lock taken, the type's record left for Object016b9108's
+ * constructor, and the object constructed in place: the root's constructor
+ * 0xcb6310 a call, the class's own inlined after it. It is in this file for
+ * the VECTOR_W its constructor reads; the implicit destructors
+ * (FUN_0135fec0, FUN_0135fed0, FUN_013600f0) and the vtable are emitted with it. */
+Object016b9108 *FUN_00623110(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cb3b0));
+    D_59458a4.lock();
+    D_59458a8 = D_580f6b0;
+    return new (memory) Object016cb3b0(name);
 }

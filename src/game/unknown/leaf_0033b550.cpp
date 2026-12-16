@@ -38,13 +38,13 @@ inline const Name &condorAreaInfoName() /* derived name */
 
 /* derived names: the named values of "debugDisp", "debugExec": guarded static tables (0x57ce1e8, guard 0x57ce1e0, vtable 0x16c7020; 0x57ce310, guard 0x57ce308, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &debugDispNames() /* derived name */
+inline Object016c7020 &debugDispNames057ce1e8() /* derived name */
 {
     static Object016c7020 D_57ce1e8;
     return D_57ce1e8;
 }
 
-inline Object016c72e0 &debugExecNames() /* derived name */
+inline Object016c72e0 &debugExecNames057ce310() /* derived name */
 {
     static Object016c72e0 D_57ce310;
     return D_57ce310;
@@ -83,7 +83,7 @@ void FUN_0033b550(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.set(0x4, 0x0, Name("safeThr", false), noTypeName(), 0x448);
         fields.push(field);
-        Object016c7020 &debugDispTable = debugDispNames();
+        Object016c7020 &debugDispTable = debugDispNames057ce1e8();
         if (debugDispTable.size() == 0) {
             debugDispTable.set(Name("Tile"), 0, 0, 0);
             debugDispTable.set(Name("SpaceRadius"), 1, 0, 0);
@@ -92,7 +92,7 @@ void FUN_0033b550(Object016b9108 *(*create)(void *, const Name &),
         }
         field.setNamed(0x1, 0x0, &debugDispTable, Name("debugDisp", false), 0x454);
         fields.push(field);
-        Object016c72e0 &debugExecTable = debugExecNames();
+        Object016c72e0 &debugExecTable = debugExecNames057ce310();
         if (debugExecTable.size() == 0) {
             debugExecTable.add(Name("None"), 0);
             debugExecTable.add(Name("Refresh"), 1);

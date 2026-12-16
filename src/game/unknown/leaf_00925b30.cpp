@@ -51,55 +51,55 @@ inline const Name &tricoParticleEntityName() /* derived name */
 
 /* derived names: the named values of "runtimeFlags", "startFlags", "endFlags", "sortFlags", "sortID", "collisionYType", "caseOfOverspeed2Cmd", "lightingOption", "opState": guarded static tables (0x58208e8, guard 0x58208e0, vtable 0x16c7020; 0x5820a10, guard 0x5820a08, vtable 0x16c7020; 0x5820b38, guard 0x5820b30, vtable 0x16c7020; 0x5820c60, guard 0x5820c58, vtable 0x16c7020; 0x5820d88, guard 0x5820d80, vtable 0x16ccc28; 0x5820e48, guard 0x5820e40, vtable 0x16c73f0; 0x5820e80, guard 0x5820e78, vtable 0x16c73a8; 0x5820ec0, guard 0x5820eb8, vtable 0x16c7020; 0x5820fe8, guard 0x5820fe0, vtable 0x16c73a8; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &runtimeFlagsNames() /* derived name */
+inline Object016c7020 &runtimeFlagsNames058208e8() /* derived name */
 {
     static Object016c7020 D_58208e8;
     return D_58208e8;
 }
 
-inline Object016c7020 &startFlagsNames() /* derived name */
+inline Object016c7020 &startFlagsNames05820a10() /* derived name */
 {
     static Object016c7020 D_5820a10;
     return D_5820a10;
 }
 
-inline Object016c7020 &endFlagsNames() /* derived name */
+inline Object016c7020 &endFlagsNames05820b38() /* derived name */
 {
     static Object016c7020 D_5820b38;
     return D_5820b38;
 }
 
-inline Object016c7020 &sortFlagsNames() /* derived name */
+inline Object016c7020 &sortFlagsNames05820c60() /* derived name */
 {
     static Object016c7020 D_5820c60;
     return D_5820c60;
 }
 
-inline Object016ccc28 &sortIDNames() /* derived name */
+inline Object016ccc28 &sortIDNames05820d88() /* derived name */
 {
     static Object016ccc28 D_5820d88;
     return D_5820d88;
 }
 
-inline Object016c73f0 &collisionYTypeNames() /* derived name */
+inline Object016c73f0 &collisionYTypeNames05820e48() /* derived name */
 {
     static Object016c73f0 D_5820e48;
     return D_5820e48;
 }
 
-inline Object016c73a8 &caseOfOverspeed2CmdNames() /* derived name */
+inline Object016c73a8 &caseOfOverspeed2CmdNames05820e80() /* derived name */
 {
     static Object016c73a8 D_5820e80;
     return D_5820e80;
 }
 
-inline Object016c7020 &lightingOptionNames() /* derived name */
+inline Object016c7020 &lightingOptionNames05820ec0() /* derived name */
 {
     static Object016c7020 D_5820ec0;
     return D_5820ec0;
 }
 
-inline Object016c73a8 &opStateNames() /* derived name */
+inline Object016c73a8 &opStateNames05820fe8() /* derived name */
 {
     static Object016c73a8 D_5820fe8;
     return D_5820fe8;
@@ -141,7 +141,7 @@ void FUN_00925b30()
         fields.lock.lock();
         field.set(0x1, 0x1, Name("Version", false), noTypeName(), 0x238);
         fields.push(field);
-        Object016c7020 &runtimeFlagsTable = runtimeFlagsNames();
+        Object016c7020 &runtimeFlagsTable = runtimeFlagsNames058208e8();
         if (runtimeFlagsTable.size() == 0) {
             runtimeFlagsTable.set(Name("Inited"), 0, 0, 0);
             runtimeFlagsTable.set(Name("Active"), 1, 0, 0);
@@ -154,14 +154,14 @@ void FUN_00925b30()
         fields.push(field);
         field.setNamed(0x1, 0x13, &runtimeFlagsTable, Name("RuntimeFlags", false), 0x274);
         fields.push(field);
-        Object016c7020 &startFlagsTable = startFlagsNames();
+        Object016c7020 &startFlagsTable = startFlagsNames05820a10();
         if (startFlagsTable.size() == 0) {
             startFlagsTable.set(Name("StartOnLoad"), 3, 0, 0);
             startFlagsTable.set(Name("NotAcceptCommand"), 10, 0, 0);
         }
         field.setNamed(0x1, 0x0, &startFlagsTable, Name("StartFlags", false), 0x27c, 48);
         fields.push(field);
-        Object016c7020 &endFlagsTable = endFlagsNames();
+        Object016c7020 &endFlagsTable = endFlagsNames05820b38();
         if (endFlagsTable.size() == 0) {
             endFlagsTable.set(Name("Disconnect"), 0, 0, 0);
             endFlagsTable.set(Name("Restart"), 1, 0, 0);
@@ -176,14 +176,14 @@ void FUN_00925b30()
         fields.push(field);
         field.set(0x4, 0x0, Name("CheckLightRange", false), noTypeName(), 0x2cc, 48);
         fields.push(field);
-        Object016c7020 &sortFlagsTable = sortFlagsNames();
+        Object016c7020 &sortFlagsTable = sortFlagsNames05820c60();
         if (sortFlagsTable.size() == 0) {
             sortFlagsTable.set(Name("Low"), 0, 0, 0);
             sortFlagsTable.set(Name("Hidh"), 1, 0, 0);
         }
         field.setNamed(0x1, 0x200, &sortFlagsTable, Name("sortFlags", false), 0x460, 48);
         fields.push(field);
-        Object016ccc28 &sortIDTable = sortIDNames();
+        Object016ccc28 &sortIDTable = sortIDNames05820d88();
         if (sortIDTable.size() == 0) {
             sortIDTable.add(Name("Low"), 0);
             sortIDTable.add(Name("Low1"), 1);
@@ -208,7 +208,7 @@ void FUN_00925b30()
         }
         field.setNamed(0x0, 0x0, &sortIDTable, Name("sortID", false), 0x464, 48);
         fields.push(field);
-        Object016c73f0 &collisionYTypeTable = collisionYTypeNames();
+        Object016c73f0 &collisionYTypeTable = collisionYTypeNames05820e48();
         if (collisionYTypeTable.size() == 0) {
             collisionYTypeTable.add(Name("Off"), 0);
             collisionYTypeTable.add(Name("On"), 1);
@@ -220,7 +220,7 @@ void FUN_00925b30()
         fields.push(field);
         field.set(0x4, 0x0, Name("collisionYAngle", false), noTypeName(), 0x470, 48);
         fields.push(field);
-        Object016c73a8 &caseOfOverspeed2CmdTable = caseOfOverspeed2CmdNames();
+        Object016c73a8 &caseOfOverspeed2CmdTable = caseOfOverspeed2CmdNames05820e80();
         if (caseOfOverspeed2CmdTable.size() == 0) {
             caseOfOverspeed2CmdTable.add(Name("Off"), 0);
             caseOfOverspeed2CmdTable.add(Name("Pause"), 1);
@@ -238,7 +238,7 @@ void FUN_00925b30()
         fields.push(field);
         field.set(0x4, 0x0, Name("cloneTime", false), noTypeName(), 0x488, 48);
         fields.push(field);
-        Object016c7020 &lightingOptionTable = lightingOptionNames();
+        Object016c7020 &lightingOptionTable = lightingOptionNames05820ec0();
         if (lightingOptionTable.size() == 0) {
             lightingOptionTable.set(Name("SimpleShadow"), 0, 0, 0);
             lightingOptionTable.set(Name("SimpleLighting"), 1, 0, 0);
@@ -253,7 +253,7 @@ void FUN_00925b30()
         fields.push(field);
         field.set(0x1, 0x3, Name("aliveCounter", false), noTypeName(), 0x4c8, 48);
         fields.push(field);
-        Object016c73a8 &opStateTable = opStateNames();
+        Object016c73a8 &opStateTable = opStateNames05820fe8();
         if (opStateTable.size() == 0) {
             opStateTable.add(Name("None"), 0);
             opStateTable.add(Name("Fade"), 1);

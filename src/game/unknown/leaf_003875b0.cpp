@@ -43,31 +43,31 @@ inline const Name &condorPathGenName() /* derived name */
 
 /* derived names: the named bits of "wallInflGazeSuspendFlags", "dbgFlags", "dispFlags", "freemoveFlags", "dispBreadCrumbFlags": guarded static slot tables (0x57d0e78, guard 0x57d0e70; 0x57d0fa0, guard 0x57d0f98; 0x57d10c8, guard 0x57d10c0; 0x57d11f0, guard 0x57d11e8; 0x57d1318, guard 0x57d1310; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &wallInflGazeSuspendFlagsNames() /* derived name */
+inline Object016c7020 &wallInflGazeSuspendFlagsNames057d0e78() /* derived name */
 {
     static Object016c7020 D_57d0e78;
     return D_57d0e78;
 }
 
-inline Object016c7020 &dbgFlagsNames() /* derived name */
+inline Object016c7020 &dbgFlagsNames057d0fa0() /* derived name */
 {
     static Object016c7020 D_57d0fa0;
     return D_57d0fa0;
 }
 
-inline Object016c7020 &dispFlagsNames() /* derived name */
+inline Object016c7020 &dispFlagsNames057d10c8() /* derived name */
 {
     static Object016c7020 D_57d10c8;
     return D_57d10c8;
 }
 
-inline Object016c7020 &freemoveFlagsNames() /* derived name */
+inline Object016c7020 &freemoveFlagsNames057d11f0() /* derived name */
 {
     static Object016c7020 D_57d11f0;
     return D_57d11f0;
 }
 
-inline Object016c7020 &dispBreadCrumbFlagsNames() /* derived name */
+inline Object016c7020 &dispBreadCrumbFlagsNames057d1318() /* derived name */
 {
     static Object016c7020 D_57d1318;
     return D_57d1318;
@@ -432,7 +432,7 @@ void FUN_003875b0()
         fields.push(field);
         field.set(0x0, 0x0, Name("wallInflTurnGazeControlForward", false), noTypeName(), 0x3620);
         fields.push(field);
-        Object016c7020 &wallInflGazeSuspendFlagsTable = wallInflGazeSuspendFlagsNames();
+        Object016c7020 &wallInflGazeSuspendFlagsTable = wallInflGazeSuspendFlagsNames057d0e78();
         if (wallInflGazeSuspendFlagsTable.size() == 0)
             wallInflGazeSuspendFlagsTable.set(Name("All"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &wallInflGazeSuspendFlagsTable,
@@ -440,7 +440,7 @@ void FUN_003875b0()
         fields.push(field);
         field.set(0x0, 0x0, Name("processState", false), noTypeName(), 0x7a0);
         fields.push(field);
-        Object016c7020 &dbgFlagsTable = dbgFlagsNames();
+        Object016c7020 &dbgFlagsTable = dbgFlagsNames057d0fa0();
         if (dbgFlagsTable.size() == 0) {
             dbgFlagsTable.set(Name("CircleTurnChk"), 0, 0, 0);
             dbgFlagsTable.set(Name("CirclePathChk"), 1, 0, 0);
@@ -455,7 +455,7 @@ void FUN_003875b0()
         }
         field.setNamed(0x1, 0x0, &dbgFlagsTable, Name("dbgFlags", false), 0x3a28);
         fields.push(field);
-        Object016c7020 &dispFlagsTable = dispFlagsNames();
+        Object016c7020 &dispFlagsTable = dispFlagsNames057d10c8();
         if (dispFlagsTable.size() == 0) {
             dispFlagsTable.set(Name("Spchk"), 0, 0, 0);
             dispFlagsTable.set(Name("CmnPath"), 1, 0, 0);
@@ -474,7 +474,7 @@ void FUN_003875b0()
         }
         field.setNamed(0x1, 0x0, &dispFlagsTable, Name("dispFlags", false), 0x3a2c);
         fields.push(field);
-        Object016c7020 &freemoveFlagsTable = freemoveFlagsNames();
+        Object016c7020 &freemoveFlagsTable = freemoveFlagsNames057d11f0();
         if (freemoveFlagsTable.size() == 0) {
             freemoveFlagsTable.set(Name("BodyCurvFix"), 0, 0, 0);
             freemoveFlagsTable.set(Name("SrchSafeScl"), 1, 0, 0);
@@ -487,7 +487,7 @@ void FUN_003875b0()
         }
         field.setNamed(0x1, 0x0, &freemoveFlagsTable, Name("freemoveFlags", false), 0x3b2c);
         fields.push(field);
-        Object016c7020 &dispBreadCrumbFlagsTable = dispBreadCrumbFlagsNames();
+        Object016c7020 &dispBreadCrumbFlagsTable = dispBreadCrumbFlagsNames057d1318();
         if (dispBreadCrumbFlagsTable.size() == 0) {
             dispBreadCrumbFlagsTable.set(Name("Enable"), 0, 0, 0);
             dispBreadCrumbFlagsTable.set(Name("FreemoveParams"), 1, 0, 0);

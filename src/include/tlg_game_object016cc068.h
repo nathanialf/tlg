@@ -26,19 +26,22 @@ class Object016cc068 : public Object01343880 /* derived name */
 {
   public:
     Object016cc068(const Name &name)
-        : Object01343880(name), unknown34(), unknown54(-1), unknown58(), unknown64(), unknownb8(),
-          unknown148(), unknown158(0)
+        : Object01343880(name), unknown34(), unknown54(-1), unknown58(), unknown64(), unknown88(),
+          unknownb8(), unknown148(), unknown158(0)
     {
     }
 
   private:
-    int unknown34[8];             /* +0x34: zeros from the constructor; not traced */
-    int unknown54;                /* +0x54: -1 from the constructor */
-    int unknown58[2];             /* +0x58: zeros from the constructor; not traced */
-    Name name60;                  /* +0x60 */
-    int unknown64[20];            /* +0x64: zeros from the constructor; not traced */
-    Name nameb4;                  /* +0xb4 */
-    int unknownb8[30];            /* +0xb8: zeros from the constructor; not traced */
+    int unknown34[8];  /* +0x34: zeros from the constructor; not traced */
+    int unknown54;     /* +0x54: -1 from the constructor */
+    int unknown58[2];  /* +0x58: zeros from the constructor; not traced */
+    Name name60;       /* +0x60 */
+    int unknown64[8];  /* +0x64: zeros from the constructor; not traced */
+    int unknown84;     /* +0x84: not set by the constructor (its zero stores end at +0x84,
+                        * 0x858916, and start again at +0x88, 0x858948); not traced */
+    int unknown88[11]; /* +0x88: zeros from the constructor; not traced */
+    Name nameb4;       /* +0xb4 */
+    int unknownb8[30]; /* +0xb8: zeros from the constructor; not traced */
     Array01343a80<Name> names130; /* +0x130 */
     int unknown148[4];            /* +0x148: zeros from the constructor; not traced */
     int unknown158;               /* +0x158: 0 from the constructor */

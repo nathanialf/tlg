@@ -17,12 +17,17 @@
  * to the base-object one, FUN_013b38d0 (the references released last to
  * first, then a tail call of the base's destructor FUN_00cf7fb0), and the
  * deleting one, FUN_013b38b0, calls it: its cost is over the inline limit
- * of 325 (the inline hint). The class has no key function, so the
- * creator's unit emits the vtable with them. */
+ * of 325 (the inline hint). The class has no key function; the
+ * constructor is out of line in the class's unit (leaf_013b38d0.cpp), which
+ * emits the vtable with them, as Object016d1f68's. */
 class Object016d2028 : public Object016b9ba0 /* derived name */
 {
   public:
-    Object016d2028(const Name &name) : Object016b9ba0(name, 5) {}
+    /* defined in the class's unit (leaf_013b38d0.cpp): the creator
+     * FUN_00cfba50 calls it at the unit stage and the link inlines it there,
+     * where the origin's lanes are known constants (the 32-byte pool store at
+     * +0x40, 0xcfbb8d) */
+    Object016d2028(const Name &name);
 
   private:
     Ref00503fb0<Object016b9108> unknownc8; /* +0xc8 */

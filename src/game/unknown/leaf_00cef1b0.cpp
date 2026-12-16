@@ -8,7 +8,7 @@
  * Slot 1 of the vtable at 0x16b9758 (its pointer at 0x16b9770; no constructor
  * stores it), its slot 0 the empty method FUN_001af750. The object itself is
  * not read. The block's other fields are not traced. */
-struct Object00cef1b0; /* derived name */
+#include "tlg_game_object016b9758.h"
 
 struct Block00cef1b0 { /* derived name */
     u8 unknown0[8];
@@ -24,7 +24,7 @@ struct Argument00cef1b0 { /* derived name */
     int unknown60;
 };
 
-void FUN_00cef1b0(Object00cef1b0 *, Argument00cef1b0 *argument) /* derived name */
+void Object016b9758::FUN_00cef1b0(Argument00cef1b0 *argument)
 {
     argument->unknown58 = 0;
     argument->unknown60 = 0;

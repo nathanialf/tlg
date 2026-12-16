@@ -40,133 +40,133 @@ inline const Name &gameCameraParamName() /* derived name */
 
 /* derived names: the named values of "baseFlags", "rodFlags", "rodLengthExtValidFlags", "rodYawBasisType", "rodRootOffsetApplyType", "tightFlags", "gazeFlags", "gazeTargetType", "keyFlags", "targetTargetType", "moveVecFlags", "autoAvoidFlags", "objAvoidFlags", "preAvoidFlags", "narrowAvoidFlags", "preShortenFlags", "camSurfaceFlags", "noticeFlags", "objSensorFlags", "nearCondorFlags", "wipeFlags", "wipeCondition": guarded static tables (0x5811740, guard 0x5811738, vtable 0x16c7020; 0x5811868, guard 0x5811860, vtable 0x16c7020; 0x5811990, guard 0x5811988, vtable 0x16c7020; 0x58116a8, guard 0x58116a0, vtable 0x16c7498; 0x5811710, guard 0x5811708, vtable 0x16c72e0; 0x5811ab8, guard 0x5811ab0, vtable 0x16c7020; 0x5811be0, guard 0x5811bd8, vtable 0x16c7020; 0x5811618, guard 0x5811610, vtable 0x16cb468; 0x5811d08, guard 0x5811d00, vtable 0x16c7020; 0x5811e30, guard 0x5811e28, vtable 0x16c7498; 0x5811e98, guard 0x5811e90, vtable 0x16c7020; 0x5811fc0, guard 0x5811fb8, vtable 0x16c7020; 0x58120e8, guard 0x58120e0, vtable 0x16c7020; 0x5812210, guard 0x5812208, vtable 0x16c7020; 0x5812338, guard 0x5812330, vtable 0x16c7020; 0x5812460, guard 0x5812458, vtable 0x16c7020; 0x5812588, guard 0x5812580, vtable 0x16c7020; 0x58126b0, guard 0x58126a8, vtable 0x16c7020; 0x58127d8, guard 0x58127d0, vtable 0x16c7020; 0x5812900, guard 0x58128f8, vtable 0x16c7020; 0x5812a28, guard 0x5812a20, vtable 0x16c7020; 0x5812b50, guard 0x5812b48, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &baseFlagsNames() /* derived name */
+inline Object016c7020 &baseFlagsNames05811740() /* derived name */
 {
     static Object016c7020 D_5811740;
     return D_5811740;
 }
 
-inline Object016c7020 &rodFlagsNames() /* derived name */
+inline Object016c7020 &rodFlagsNames05811868() /* derived name */
 {
     static Object016c7020 D_5811868;
     return D_5811868;
 }
 
-inline Object016c7020 &rodLengthExtValidFlagsNames() /* derived name */
+inline Object016c7020 &rodLengthExtValidFlagsNames05811990() /* derived name */
 {
     static Object016c7020 D_5811990;
     return D_5811990;
 }
 
-inline Object016c7498 &rodYawBasisTypeNames() /* derived name */
+inline Object016c7498 &rodYawBasisTypeNames058116a8() /* derived name */
 {
     static Object016c7498 D_58116a8;
     return D_58116a8;
 }
 
-inline Object016c72e0 &rodRootOffsetApplyTypeNames() /* derived name */
+inline Object016c72e0 &rodRootOffsetApplyTypeNames05811710() /* derived name */
 {
     static Object016c72e0 D_5811710;
     return D_5811710;
 }
 
-inline Object016c7020 &tightFlagsNames() /* derived name */
+inline Object016c7020 &tightFlagsNames05811ab8() /* derived name */
 {
     static Object016c7020 D_5811ab8;
     return D_5811ab8;
 }
 
-inline Object016c7020 &gazeFlagsNames() /* derived name */
+inline Object016c7020 &gazeFlagsNames05811be0() /* derived name */
 {
     static Object016c7020 D_5811be0;
     return D_5811be0;
 }
 
-inline Object016cb468 &gazeTargetTypeNames() /* derived name */
+inline Object016cb468 &gazeTargetTypeNames05811618() /* derived name */
 {
     static Object016cb468 D_5811618;
     return D_5811618;
 }
 
-inline Object016c7020 &keyFlagsNames() /* derived name */
+inline Object016c7020 &keyFlagsNames05811d08() /* derived name */
 {
     static Object016c7020 D_5811d08;
     return D_5811d08;
 }
 
-inline Object016c7498 &targetTargetTypeNames() /* derived name */
+inline Object016c7498 &targetTargetTypeNames05811e30() /* derived name */
 {
     static Object016c7498 D_5811e30;
     return D_5811e30;
 }
 
-inline Object016c7020 &moveVecFlagsNames() /* derived name */
+inline Object016c7020 &moveVecFlagsNames05811e98() /* derived name */
 {
     static Object016c7020 D_5811e98;
     return D_5811e98;
 }
 
-inline Object016c7020 &autoAvoidFlagsNames() /* derived name */
+inline Object016c7020 &autoAvoidFlagsNames05811fc0() /* derived name */
 {
     static Object016c7020 D_5811fc0;
     return D_5811fc0;
 }
 
-inline Object016c7020 &objAvoidFlagsNames() /* derived name */
+inline Object016c7020 &objAvoidFlagsNames058120e8() /* derived name */
 {
     static Object016c7020 D_58120e8;
     return D_58120e8;
 }
 
-inline Object016c7020 &preAvoidFlagsNames() /* derived name */
+inline Object016c7020 &preAvoidFlagsNames05812210() /* derived name */
 {
     static Object016c7020 D_5812210;
     return D_5812210;
 }
 
-inline Object016c7020 &narrowAvoidFlagsNames() /* derived name */
+inline Object016c7020 &narrowAvoidFlagsNames05812338() /* derived name */
 {
     static Object016c7020 D_5812338;
     return D_5812338;
 }
 
-inline Object016c7020 &preShortenFlagsNames() /* derived name */
+inline Object016c7020 &preShortenFlagsNames05812460() /* derived name */
 {
     static Object016c7020 D_5812460;
     return D_5812460;
 }
 
-inline Object016c7020 &camSurfaceFlagsNames() /* derived name */
+inline Object016c7020 &camSurfaceFlagsNames05812588() /* derived name */
 {
     static Object016c7020 D_5812588;
     return D_5812588;
 }
 
-inline Object016c7020 &noticeFlagsNames() /* derived name */
+inline Object016c7020 &noticeFlagsNames058126b0() /* derived name */
 {
     static Object016c7020 D_58126b0;
     return D_58126b0;
 }
 
-inline Object016c7020 &objSensorFlagsNames() /* derived name */
+inline Object016c7020 &objSensorFlagsNames058127d8() /* derived name */
 {
     static Object016c7020 D_58127d8;
     return D_58127d8;
 }
 
-inline Object016c7020 &nearCondorFlagsNames() /* derived name */
+inline Object016c7020 &nearCondorFlagsNames05812900() /* derived name */
 {
     static Object016c7020 D_5812900;
     return D_5812900;
 }
 
-inline Object016c7020 &wipeFlagsNames() /* derived name */
+inline Object016c7020 &wipeFlagsNames05812a28() /* derived name */
 {
     static Object016c7020 D_5812a28;
     return D_5812a28;
 }
 
-inline Object016c7020 &wipeConditionNames() /* derived name */
+inline Object016c7020 &wipeConditionNames05812b50() /* derived name */
 {
     static Object016c7020 D_5812b50;
     return D_5812b50;
@@ -298,7 +298,7 @@ void FUN_00657410()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016cb468 &gazeTargetTypeTable = gazeTargetTypeNames();
+        Object016cb468 &gazeTargetTypeTable = gazeTargetTypeNames05811618();
         if (gazeTargetTypeTable.size() == 0) {
             gazeTargetTypeTable.add(Name("GazeVec"), 0);
             gazeTargetTypeTable.add(Name("Visible"), 1);
@@ -315,7 +315,7 @@ void FUN_00657410()
             gazeTargetTypeTable.add(Name("GameObject"), 12);
             gazeTargetTypeTable.add(Name("Path"), 13);
         }
-        Object016c7498 &rodYawBasisTypeTable = rodYawBasisTypeNames();
+        Object016c7498 &rodYawBasisTypeTable = rodYawBasisTypeNames058116a8();
         if (rodYawBasisTypeTable.size() == 0) {
             rodYawBasisTypeTable.add(Name("Free"), 0);
             rodYawBasisTypeTable.add(Name("Global"), 1);
@@ -327,12 +327,12 @@ void FUN_00657410()
             rodYawBasisTypeTable.add(Name("Inside"), 7);
             rodYawBasisTypeTable.add(Name("Outside"), 8);
         }
-        Object016c72e0 &rodRootOffsetApplyTypeTable = rodRootOffsetApplyTypeNames();
+        Object016c72e0 &rodRootOffsetApplyTypeTable = rodRootOffsetApplyTypeNames05811710();
         if (rodRootOffsetApplyTypeTable.size() == 0) {
             rodRootOffsetApplyTypeTable.add(Name("Add"), 0);
             rodRootOffsetApplyTypeTable.add(Name("OverWrite"), 1);
         }
-        Object016c7020 &baseFlagsTable = baseFlagsNames();
+        Object016c7020 &baseFlagsTable = baseFlagsNames05811740();
         if (baseFlagsTable.size() == 0) {
             baseFlagsTable.set(Name("ShakeCancel"), 0, 0, 0);
             baseFlagsTable.set(Name("ValidTime"), 1, 0, 0);
@@ -379,7 +379,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("Base_SpringFov_Fric", false), noTypeName(), 0x9c);
         fields.push(field);
-        Object016c7020 &rodFlagsTable = rodFlagsNames();
+        Object016c7020 &rodFlagsTable = rodFlagsNames05811868();
         if (rodFlagsTable.size() == 0) {
             rodFlagsTable.set(Name("ResetLengthExtend"), 0, 0, 0);
             rodFlagsTable.set(Name("PitchBaseBySlope"), 1, 0, 0);
@@ -413,7 +413,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("Rod_LengthByPitch", false), noTypeName(), 0xd0);
         fields.push(field);
-        Object016c7020 &rodLengthExtValidFlagsTable = rodLengthExtValidFlagsNames();
+        Object016c7020 &rodLengthExtValidFlagsTable = rodLengthExtValidFlagsNames05811990();
         if (rodLengthExtValidFlagsTable.size() == 0) {
             rodLengthExtValidFlagsTable.set(Name("Volume"), 0, 0, 0);
             rodLengthExtValidFlagsTable.set(Name("IgnoreAgainst"), 1, 0, 0);
@@ -500,7 +500,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("Rod_SpringYaw_Fric", false), noTypeName(), 0x1d4);
         fields.push(field);
-        Object016c7020 &tightFlagsTable = tightFlagsNames();
+        Object016c7020 &tightFlagsTable = tightFlagsNames05811ab8();
         if (tightFlagsTable.size() == 0) {
             tightFlagsTable.set(Name("Valid"), 0, 0, 0);
             tightFlagsTable.set(Name("Pitch"), 1, 0, 0);
@@ -520,7 +520,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("Tight_Interp", false), noTypeName(), 0x204);
         fields.push(field);
-        Object016c7020 &gazeFlagsTable = gazeFlagsNames();
+        Object016c7020 &gazeFlagsTable = gazeFlagsNames05811be0();
         if (gazeFlagsTable.size() == 0)
             gazeFlagsTable.set(Name("FixGazeOfs"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &gazeFlagsTable, Name("Gaze_Flags", false), 0x210);
@@ -556,7 +556,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("Gaze_SpringLookYaw_Fric", false), noTypeName(), 0x278);
         fields.push(field);
-        Object016c7020 &keyFlagsTable = keyFlagsNames();
+        Object016c7020 &keyFlagsTable = keyFlagsNames05811d08();
         if (keyFlagsTable.size() == 0) {
             keyFlagsTable.set(Name("VolumeCancel"), 0, 0, 0);
             keyFlagsTable.set(Name("ClearValidTimer"), 1, 0, 0);
@@ -575,7 +575,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("Key_InputDeniedTime", false), noTypeName(), 0x298);
         fields.push(field);
-        Object016c7498 &targetTargetTypeTable = targetTargetTypeNames();
+        Object016c7498 &targetTargetTypeTable = targetTargetTypeNames05811e30();
         if (targetTargetTypeTable.size() == 0) {
             targetTargetTypeTable.add(Name("Default"), 0);
             targetTargetTypeTable.add(Name("Trico"), 1);
@@ -603,7 +603,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("Target_SwitchInterp", false), noTypeName(), 0x2cc);
         fields.push(field);
-        Object016c7020 &moveVecFlagsTable = moveVecFlagsNames();
+        Object016c7020 &moveVecFlagsTable = moveVecFlagsNames05811e98();
         if (moveVecFlagsTable.size() == 0)
             moveVecFlagsTable.set(Name("BaseFallOff"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &moveVecFlagsTable, Name("MoveVec_Flags", false), 0x2d0);
@@ -622,7 +622,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("MoveVec_GazeMinDistY", false), noTypeName(), 0x2ec);
         fields.push(field);
-        Object016c7020 &autoAvoidFlagsTable = autoAvoidFlagsNames();
+        Object016c7020 &autoAvoidFlagsTable = autoAvoidFlagsNames05811fc0();
         if (autoAvoidFlagsTable.size() == 0) {
             autoAvoidFlagsTable.set(Name("Valid"), 0, 0, 0);
             autoAvoidFlagsTable.set(Name("ChkTerrain"), 1, 0, 0);
@@ -650,7 +650,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("AutoAvoid_Condor_OutRatio", false), noTypeName(), 0x318);
         fields.push(field);
-        Object016c7020 &objAvoidFlagsTable = objAvoidFlagsNames();
+        Object016c7020 &objAvoidFlagsTable = objAvoidFlagsNames058120e8();
         if (objAvoidFlagsTable.size() == 0) {
             objAvoidFlagsTable.set(Name("Valid"), 0, 0, 0);
             objAvoidFlagsTable.set(Name("IncludePlayer"), 1, 0, 0);
@@ -673,7 +673,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("ObjAvoid_SpringRodYaw_Fric", false), noTypeName(), 0x34c);
         fields.push(field);
-        Object016c7020 &preAvoidFlagsTable = preAvoidFlagsNames();
+        Object016c7020 &preAvoidFlagsTable = preAvoidFlagsNames05812210();
         if (preAvoidFlagsTable.size() == 0)
             preAvoidFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &preAvoidFlagsTable, Name("PreAvoid_Flags", false), 0x354);
@@ -696,7 +696,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("PreAvoid_SpringYaw_Fric", false), noTypeName(), 0x38c);
         fields.push(field);
-        Object016c7020 &narrowAvoidFlagsTable = narrowAvoidFlagsNames();
+        Object016c7020 &narrowAvoidFlagsTable = narrowAvoidFlagsNames05812338();
         if (narrowAvoidFlagsTable.size() == 0)
             narrowAvoidFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &narrowAvoidFlagsTable, Name("NarrowAvoid_Flags", false), 0x394);
@@ -713,7 +713,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("NarrowAvoid_AccInterp", false), noTypeName(), 0x3ac);
         fields.push(field);
-        Object016c7020 &preShortenFlagsTable = preShortenFlagsNames();
+        Object016c7020 &preShortenFlagsTable = preShortenFlagsNames05812460();
         if (preShortenFlagsTable.size() == 0)
             preShortenFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &preShortenFlagsTable, Name("PreShorten_Flags", false), 0x3b0);
@@ -742,7 +742,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("CamBackAway_RestoreTime", false), noTypeName(), 0x3ec);
         fields.push(field);
-        Object016c7020 &camSurfaceFlagsTable = camSurfaceFlagsNames();
+        Object016c7020 &camSurfaceFlagsTable = camSurfaceFlagsNames05812588();
         if (camSurfaceFlagsTable.size() == 0)
             camSurfaceFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &camSurfaceFlagsTable, Name("CamSurface_Flags", false), 0x3f0);
@@ -759,7 +759,7 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x5, 0x0, Name("CamSurface_SpringCenterPos_Fric", false), noTypeName(), 0x410);
         fields.push(field);
-        Object016c7020 &noticeFlagsTable = noticeFlagsNames();
+        Object016c7020 &noticeFlagsTable = noticeFlagsNames058126b0();
         if (noticeFlagsTable.size() == 0)
             noticeFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &noticeFlagsTable, Name("Notice_Flags", false), 0x418);
@@ -768,12 +768,12 @@ void FUN_00657410()
         fields.push(field);
         field.set(0xa, 0x0, Name("Notice_ParamName", false), noTypeName(), 0x420);
         fields.push(field);
-        Object016c7020 &objSensorFlagsTable = objSensorFlagsNames();
+        Object016c7020 &objSensorFlagsTable = objSensorFlagsNames058127d8();
         if (objSensorFlagsTable.size() == 0)
             objSensorFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &objSensorFlagsTable, Name("ObjSensor_Flags", false), 0x424);
         fields.push(field);
-        Object016c7020 &nearCondorFlagsTable = nearCondorFlagsNames();
+        Object016c7020 &nearCondorFlagsTable = nearCondorFlagsNames05812900();
         if (nearCondorFlagsTable.size() == 0)
             nearCondorFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &nearCondorFlagsTable, Name("NearCondor_Flags", false), 0x430);
@@ -812,12 +812,12 @@ void FUN_00657410()
         fields.push(field);
         field.set(0x4, 0x0, Name("NearSoldier_AddRangeYawDeg", false), noTypeName(), 0x4a8);
         fields.push(field);
-        Object016c7020 &wipeFlagsTable = wipeFlagsNames();
+        Object016c7020 &wipeFlagsTable = wipeFlagsNames05812a28();
         if (wipeFlagsTable.size() == 0)
             wipeFlagsTable.set(Name("Valid"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &wipeFlagsTable, Name("Wipe_Flags", false), 0x4b0);
         fields.push(field);
-        Object016c7020 &wipeConditionTable = wipeConditionNames();
+        Object016c7020 &wipeConditionTable = wipeConditionNames05812b50();
         if (wipeConditionTable.size() == 0) {
             wipeConditionTable.set(Name("InvisibleTarget"), 0, 0, 0);
             wipeConditionTable.set(Name("CamMoveDist"), 1, 0, 0);

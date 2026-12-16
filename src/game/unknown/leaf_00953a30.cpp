@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00953a30: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). Beyond it the base keeps the vptr stores of 0x16ccce8 (0x953b4b) under the later ones and stores the ints after them one by one, where the build drops those vptr stores and merges the zeros around them into vector stores: OPEN (a member the stores cannot pass, not traced). */
+/* NONMATCHING FUN_00953a30: 64/131 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and float4_points.cpp (round 1874F), 582 bytes for 691: FUN_0096a910's residual. The base keeps both pairs of secondary vptrs at +0x28/+0x30 (the base class's pair, `vpunpcklqdq; vmovdqu [rbx+0x28]`, then this class's after the primary vptr), and the dwords from +0x58 apart; the build stores the final pair only and merges the zero fields (one 32-byte clear). Lead: why the first pair survives dead-store elimination in the base (a constructor of Class137ba70 kept out of line until the link's late inline?). */
 #include <new>
 
 #include "tlg_game_creation.h"

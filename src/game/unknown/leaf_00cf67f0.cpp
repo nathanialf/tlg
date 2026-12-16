@@ -45,7 +45,7 @@ inline const Name &physicsShapeName() /* derived name */
 
 /* derived names: the named values of "type": guarded static tables (0x5946c58, guard 0x5946c50, vtable 0x16cac28; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cac28 &typeNames() /* derived name */
+inline Object016cac28 &typeNames05946c58() /* derived name */
 {
     static Object016cac28 D_5946c58;
     return D_5946c58;
@@ -73,7 +73,7 @@ void FUN_00cf67f0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016cac28 &typeTable = typeNames();
+        Object016cac28 &typeTable = typeNames05946c58();
         if (typeTable.size() == 0) {
             typeTable.add(Name("Sphere"), 0);
             typeTable.add(Name("Box"), 1);

@@ -50,4 +50,8 @@ struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
  * (leaf_00a50a90.cpp; its constructor's call, 0xb55489) */
 void FUN_00a51240(Member057c9390_78 *member, Object016b6a28 *object);
 
+/* derived name: the same for an Object016b1d98 in the list at +0x1d0
+ * (leaf_00a50a90.cpp; its constructor's call, 0xa2f7d3) */
+void FUN_00a51450(Member057c9390_78 *member, Object016b1d98 *object);
+
 #endif

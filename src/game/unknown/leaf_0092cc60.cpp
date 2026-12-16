@@ -10,7 +10,7 @@ extern const Type00503fb0
  * base is loaded: the target's +0x38 and its +0x28 read, a Float4A
  * returned through the hidden pointer). Called through the pointer at three
  * sites (0x759b8a, 0x92cd01, 0x950241). */
-extern Float4A (*D_57adf68)(Counted00952820 *target, const Float4A &point);
+extern Float4A (*D_57adf68)(Object016b8db8 *target, const Float4A &point);
 
 /* derived names: the object at +0x338 of the object FUN_0096ead0 and
  * FUN_01376650 pass (an int at +0x330 tested by the first before the call) */
@@ -24,11 +24,11 @@ struct Object0092cc60 { /* derived name */
 /* derived name: the height of the water's surface over a point of a target,
  * the target held while it is read; 0 when the target has no surface (its
  * +0x38 or that one's +0x28 null) */
-static float surfaceHeight(Ref00503fb0<Counted00952820> target,
+static float surfaceHeight(Ref00503fb0<Object016b8db8> target,
                            const Float4A &point) /* derived name */
 {
     float height = 0.0f;
-    Owner009522e0 *owner = target.get()->owner38;
+    Target016b8db8 *owner = target.get()->unknown38;
     if (owner) {
         Object009522e0_28 *surface = owner->unknown28;
         if (surface) {
@@ -46,7 +46,7 @@ float FUN_0092cc60(Object0092cc60 *self, Float4A point) /* derived name */
     float height = 0.0f;
     Object016b9108 *object = self->object338;
     if (object && object->isKindOf(D_581fa40)) {
-        Ref00503fb0<Counted00952820> target(static_cast<Counted00952820 *>(object));
+        Ref00503fb0<Object016b8db8> target(static_cast<Object016b8db8 *>(object));
         height = surfaceHeight(target, point);
     }
     return height;

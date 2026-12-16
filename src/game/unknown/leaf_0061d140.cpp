@@ -37,13 +37,13 @@ inline const Name &gameCameraCommonParamName() /* derived name */
 
 /* derived names: the named bits of "flags", "invalidFlags": guarded static slot tables (0x580f6c8, guard 0x580f6c0; 0x580f7f0, guard 0x580f7e8; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames0580f6c8() /* derived name */
 {
     static Object016c7020 D_580f6c8;
     return D_580f6c8;
 }
 
-inline Object016c7020 &invalidFlagsNames() /* derived name */
+inline Object016c7020 &invalidFlagsNames0580f7f0() /* derived name */
 {
     static Object016c7020 D_580f7f0;
     return D_580f7f0;
@@ -95,14 +95,14 @@ void FUN_0061d140()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames0580f6c8();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("CalcHeadOfsY"), 0, 0, 0);
             flagsTable.set(Name("UseOutputCDI"), 1, 0, 0);
         }
         field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x24);
         fields.push(field);
-        Object016c7020 &invalidFlagsTable = invalidFlagsNames();
+        Object016c7020 &invalidFlagsTable = invalidFlagsNames0580f7f0();
         if (invalidFlagsTable.size() == 0)
             invalidFlagsTable.set(Name("Fade"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &invalidFlagsTable, Name("invalidFlags", false), 0x28);

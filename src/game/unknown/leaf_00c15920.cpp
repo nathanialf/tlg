@@ -38,31 +38,31 @@ inline const Name &baseEditorName() /* derived name */
 
 /* derived names: the named values of "flags", "flags2", "editFlags", "drawMode", "profileOpener": guarded static tables (0x5937668, guard 0x5937660, vtable 0x16c7020; 0x5937790, guard 0x5937788, vtable 0x16c7020; 0x59378b8, guard 0x59378b0, vtable 0x16c7020; 0x59379e0, guard 0x59379d8, vtable 0x16c73a8; 0x5937a20, guard 0x5937a18, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames05937668() /* derived name */
 {
     static Object016c7020 D_5937668;
     return D_5937668;
 }
 
-inline Object016c7020 &flags2Names() /* derived name */
+inline Object016c7020 &flags2Names05937790() /* derived name */
 {
     static Object016c7020 D_5937790;
     return D_5937790;
 }
 
-inline Object016c7020 &editFlagsNames() /* derived name */
+inline Object016c7020 &editFlagsNames059378b8() /* derived name */
 {
     static Object016c7020 D_59378b8;
     return D_59378b8;
 }
 
-inline Object016c73a8 &drawModeNames() /* derived name */
+inline Object016c73a8 &drawModeNames059379e0() /* derived name */
 {
     static Object016c73a8 D_59379e0;
     return D_59379e0;
 }
 
-inline Object016c72e0 &profileOpenerNames() /* derived name */
+inline Object016c72e0 &profileOpenerNames05937a20() /* derived name */
 {
     static Object016c72e0 D_5937a20;
     return D_5937a20;
@@ -77,9 +77,6 @@ inline Object016c72e0 &profileOpenerNames() /* derived name */
  * "drawMode" at +0x44 (kind 0x0, on the table drawModeNames); "profileOpener" at +0x48 (kind 0x0,
  * on the table profileOpenerNames); "userdata" at +0x50 (kind 0xc); then the registry's entry
  * (0xc189c8) */
-// NONMATCHING: module only: 2793/2796 in the wide mini with leaf_00d0c810.cpp, leaf_0134ae30.cpp
-// and leaf_0134a310.cpp, 12866 bytes as the base: the family's post-RA residual (the record's
-// names zero store after `mov r13d, 1`)
 void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -93,7 +90,7 @@ void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames05937668();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("ShowOverlay"), 0, 0, 0);
             flagsTable.set(Name("OutputFrameCounter"), 1, 0, 0);
@@ -130,7 +127,7 @@ void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
         }
         field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x30);
         fields.push(field);
-        Object016c7020 &flags2Table = flags2Names();
+        Object016c7020 &flags2Table = flags2Names05937790();
         if (flags2Table.size() == 0) {
             flags2Table.set(Name("ShowWarningLog"), 0, 0, 0);
             flags2Table.set(Name("ShowContacts"), 1, 0, 0);
@@ -165,7 +162,7 @@ void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.setNamed(0x1, 0x0, &D_5937540, Name("iconFlags", false), 0x38);
         fields.push(field);
-        Object016c7020 &editFlagsTable = editFlagsNames();
+        Object016c7020 &editFlagsTable = editFlagsNames059378b8();
         if (editFlagsTable.size() == 0) {
             editFlagsTable.set(Name("EditLedge"), 0, 0, 0);
             editFlagsTable.set(Name("EditDecal"), 1, 0, 0);
@@ -175,7 +172,7 @@ void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.setNamed(0x1, 0x0, D_5945e00, Name("editLedgeFlags", false), 0x40);
         fields.push(field);
-        Object016c73a8 &drawModeTable = drawModeNames();
+        Object016c73a8 &drawModeTable = drawModeNames059379e0();
         if (drawModeTable.size() == 0) {
             drawModeTable.add(Name("Normal"), 0);
             drawModeTable.add(Name("FilterIcons"), 1);
@@ -184,7 +181,7 @@ void FUN_00c15920(Object016b9108 *(*create)(void *, const Name &),
         }
         field.setNamed(0x0, 0x0, &drawModeTable, Name("drawMode", false), 0x44);
         fields.push(field);
-        Object016c72e0 &profileOpenerTable = profileOpenerNames();
+        Object016c72e0 &profileOpenerTable = profileOpenerNames05937a20();
         if (profileOpenerTable.size() == 0) {
             profileOpenerTable.add(Name("VisualStudio"), 0);
             profileOpenerTable.add(Name("ProgrammersNotepad"), 1);

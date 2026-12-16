@@ -71,6 +71,6 @@ int Object016b8fd0::slot10()
     memset(pair, 0, count * 2 * sizeof(float));
     for (unsigned i = 0; i < count; ++i)
         cell[i] = 0xff80ff80;
-    unknowna8 = Float4(0.0f, 1.0f, 0.0f, unknown80);
+    unknowna8 = Float4(0.0f, 1.0f, 0.0f, warmup);
     return 1;
 }

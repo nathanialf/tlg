@@ -42,7 +42,7 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named bits of "flags": guarded static slot tables (0x57caf78, guard 0x57caf70; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames057caf78() /* derived name */
 {
     static Object016c7020 D_57caf78;
     return D_57caf78;
@@ -110,7 +110,7 @@ void FUN_00297c40()
         fields.push(field);
         field.set(0x4, 0x0, Name("gearStride", false), noTypeName(), 0x7c);
         fields.push(field);
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames057caf78();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("FloorHeight"), 0, 0, 0);
             flagsTable.set(Name("CeilHeight"), 1, 0, 0);

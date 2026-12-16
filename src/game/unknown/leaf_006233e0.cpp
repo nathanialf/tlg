@@ -40,31 +40,31 @@ inline const Name &cameraNoticeParamName() /* derived name */
 
 /* derived names: the named values of "flags", "targetType", "posType", "ofsType", "rodLengthType": guarded static tables (0x580f938, guard 0x580f930, vtable 0x16c7020; 0x580fa60, guard 0x580fa58, vtable 0x16cb078; 0x580fab0, guard 0x580faa8, vtable 0x16c73f0; 0x580fae8, guard 0x580fae0, vtable 0x16c72e0; 0x580fb18, guard 0x580fb10, vtable 0x16c72e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames0580f938() /* derived name */
 {
     static Object016c7020 D_580f938;
     return D_580f938;
 }
 
-inline Object016cb078 &targetTypeNames() /* derived name */
+inline Object016cb078 &targetTypeNames0580fa60() /* derived name */
 {
     static Object016cb078 D_580fa60;
     return D_580fa60;
 }
 
-inline Object016c73f0 &posTypeNames() /* derived name */
+inline Object016c73f0 &posTypeNames0580fab0() /* derived name */
 {
     static Object016c73f0 D_580fab0;
     return D_580fab0;
 }
 
-inline Object016c72e0 &ofsTypeNames() /* derived name */
+inline Object016c72e0 &ofsTypeNames0580fae8() /* derived name */
 {
     static Object016c72e0 D_580fae8;
     return D_580fae8;
 }
 
-inline Object016c72e0 &rodLengthTypeNames() /* derived name */
+inline Object016c72e0 &rodLengthTypeNames0580fb18() /* derived name */
 {
     static Object016c72e0 D_580fb18;
     return D_580fb18;
@@ -104,7 +104,7 @@ void FUN_006233e0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames0580f938();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("TargetRaycast"), 0, 0, 0);
             flagsTable.set(Name("WaitFirst"), 1, 0, 0);
@@ -119,7 +119,7 @@ void FUN_006233e0()
         fields.push(field);
         field.set(0xa, 0x0, Name("targetName", false), noTypeName(), 0x28);
         fields.push(field);
-        Object016cb078 &targetTypeTable = targetTypeNames();
+        Object016cb078 &targetTypeTable = targetTypeNames0580fa60();
         if (targetTypeTable.size() == 0) {
             targetTypeTable.add(Name("Specify"), 0);
             targetTypeTable.add(Name("Boy"), 1);
@@ -134,7 +134,7 @@ void FUN_006233e0()
         fields.push(field);
         field.set(0xa, 0x0, Name("posName", false), noTypeName(), 0x34);
         fields.push(field);
-        Object016c73f0 &posTypeTable = posTypeNames();
+        Object016c73f0 &posTypeTable = posTypeNames0580fab0();
         if (posTypeTable.size() == 0) {
             posTypeTable.add(Name("Origin"), 0);
             posTypeTable.add(Name("Bone"), 1);
@@ -144,7 +144,7 @@ void FUN_006233e0()
         fields.push(field);
         field.set(0x7, 0x0, Name("ofs", false), noTypeName(), 0x40);
         fields.push(field);
-        Object016c72e0 &ofsTypeTable = ofsTypeNames();
+        Object016c72e0 &ofsTypeTable = ofsTypeNames0580fae8();
         if (ofsTypeTable.size() == 0) {
             ofsTypeTable.add(Name("Global"), 0);
             ofsTypeTable.add(Name("Local"), 1);
@@ -159,7 +159,7 @@ void FUN_006233e0()
         fields.push(field);
         field.set(0x4, 0x0, Name("rodLength", false), noTypeName(), 0x60);
         fields.push(field);
-        Object016c72e0 &rodLengthTypeTable = rodLengthTypeNames();
+        Object016c72e0 &rodLengthTypeTable = rodLengthTypeNames0580fb18();
         if (rodLengthTypeTable.size() == 0) {
             rodLengthTypeTable.add(Name("Add"), 0);
             rodLengthTypeTable.add(Name("Overwrite"), 1);

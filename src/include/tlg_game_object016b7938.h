@@ -9,16 +9,30 @@
 #include "tlg_game_block.h"
 #include "tlg_game_object016b7a40.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_array01343a80.h"
 
 /* derived names: the class whose vtable is at 0x16b7938
  * (config/vtables.derived.base.txt, stored by FUN_0057cf50 FUN_00bde630 FUN_00bdfe70), derived from
  * Object016b9108: its slots 2 to 4 are the base's, slots 5 to 11 its own (declared; their bodies
  * are not written here).
  * Its own fields are traced only where its destructor FUN_00bdfe70 tears them
- * down (the counted references at +0x68, +0x60, +0x58, the Names at +0x2c, +0x28, the block at +0x88, the record at +0x70); the rest are not traced. */
+ * down (the counted references at +0x68, +0x60, +0x58, the Names at +0x2c, +0x28, the array at +0x88, the record at +0x70) and where its creators build it. */
 class Object016b7938 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creators FUN_00bde630 and FUN_0057cf50 after the
+     * root's constructor: the vptr, the members (+0x24 0, the 16 bytes from
+     * +0x28 zero, -1 at +0x38 and +0x3c, 1.0 at +0x48, the lock's dword at
+     * +0x50, +0x54 left as it is, the two arrays with their heaps at +0x80
+     * and +0x98), then 0x28 at +0x24 (`mov dword [rbx+0x24], 0x28` at
+     * 0xbde809, the last store) */
+    Object016b7938(const Name &name)
+        : Object016b9108(name), unknown24(0), flags30(0), unknown31(), unknown34(0), startFrame(-1),
+          endFrame(-1), duration(0.0f), durFrames(0), speed(1.0f), rootIndex(0), lock50()
+    {
+        unknown24 = 0x28;
+    }
+
     virtual ~Object016b7938();
     virtual void slot5(); /* derived name; FUN_00c1b340, not traced */
     virtual void slot6(); /* derived name; FUN_00c1b350, not traced */
@@ -38,13 +52,21 @@ class Object016b7938 : public Object016b9108 /* derived name */
     virtual void slot11(); /* derived name; FUN_00be0c30, not traced */
 
   protected:
-    u8 unknown24[0x4];
-    Name name28; /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
-    Name name2c; /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
+    int unknown24; /* +0x24: 0x28 from the constructor's body */
+    Name name28;   /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
+    Name name2c;   /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
     /* +0x30: bit 4 keeps the record at +0x70 empty when FUN_0057d360 fills
      * it (`test byte [r13+0x30], 0x10`); the rest not traced */
     u8 flags30;
-    u8 unknown31[0x1f];
+    u8 unknown31[0x3];
+    int unknown34;
+    /* +0x38 to +0x4f: registered (AnimationClip, FUN_00bde850) */
+    int startFrame; /* +0x38: -1 from the constructor */
+    int endFrame;   /* +0x3c: -1 from the constructor */
+    float duration; /* +0x40 */
+    int durFrames;  /* +0x44 */
+    float speed;    /* +0x48: 1.0 from the constructor */
+    int rootIndex;  /* +0x4c */
     /* +0x50: a lock a writer holds by exchanging 0 for 0x10000 and gives
      * back by exchanging it for 0 (FUN_0057d360); taken as a reader by
      * slot 8 (FUN_01331c10, the atomic decrement through the address kept) */
@@ -61,9 +83,10 @@ class Object016b7938 : public Object016b9108 /* derived name */
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held68;
     /* +0x70: torn down by the destructor (`lea rdi, [rbx+0x70]; call 0x134f620`) */
-    Object0134f620 record70;
-    /* +0x88: an owned block, released by the destructor (`mov rax, [rbx+0x88]; ... cmp ecx, 0xa`) */
-    OwnedBlock05943280 block88;
+    Array01343a80<Ref00503fb0<Object016b9108>> record70; /* registered AnimationMarker */
+    /* +0x88: an array of floats: its block released by the destructor (`mov rax, [rbx+0x88];
+     * ... cmp ecx, 0xa`), its heap read by the creators (+0x98, 0x57d0f8) */
+    Array01343a80<float> ratios; /* registered */
 };
 
 /* derived name: the Object016b7a40 for a name, made through its type's

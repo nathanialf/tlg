@@ -41,31 +41,31 @@ inline const Name &condorAi2TailPulseName() /* derived name */
 
 /* derived names: the named values of "state", "mode", "mode2", "motionType", "rayCastState": guarded static tables (0x57cdb40, guard 0x57cdb38, vtable 0x16c74e0; 0x57cdb88, guard 0x57cdb80, vtable 0x16c72e0; 0x57cdbb8, guard 0x57cdbb0, vtable 0x16c73f0; 0x57cdbf0, guard 0x57cdbe8, vtable 0x16c7498; 0x57cdc58, guard 0x57cdc50, vtable 0x16c74e0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c74e0 &stateNames() /* derived name */
+inline Object016c74e0 &stateNames057cdb40() /* derived name */
 {
     static Object016c74e0 D_57cdb40;
     return D_57cdb40;
 }
 
-inline Object016c72e0 &modeNames() /* derived name */
+inline Object016c72e0 &modeNames057cdb88() /* derived name */
 {
     static Object016c72e0 D_57cdb88;
     return D_57cdb88;
 }
 
-inline Object016c73f0 &mode2Names() /* derived name */
+inline Object016c73f0 &mode2Names057cdbb8() /* derived name */
 {
     static Object016c73f0 D_57cdbb8;
     return D_57cdbb8;
 }
 
-inline Object016c7498 &motionTypeNames() /* derived name */
+inline Object016c7498 &motionTypeNames057cdbf0() /* derived name */
 {
     static Object016c7498 D_57cdbf0;
     return D_57cdbf0;
 }
 
-inline Object016c74e0 &rayCastStateNames() /* derived name */
+inline Object016c74e0 &rayCastStateNames057cdc58() /* derived name */
 {
     static Object016c74e0 D_57cdc58;
     return D_57cdc58;
@@ -125,7 +125,7 @@ void FUN_00326c10()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c74e0 &stateTable = stateNames();
+        Object016c74e0 &stateTable = stateNames057cdb40();
         if (stateTable.size() == 0) {
             stateTable.add(Name("Idle"), 0);
             stateTable.add(Name("Search"), 1);
@@ -135,14 +135,14 @@ void FUN_00326c10()
         }
         field.setNamed(0x0, 0x0, &stateTable, Name("state", false), 0x24);
         fields.push(field);
-        Object016c72e0 &modeTable = modeNames();
+        Object016c72e0 &modeTable = modeNames057cdb88();
         if (modeTable.size() == 0) {
             modeTable.add(Name("Electricity"), 0);
             modeTable.add(Name("Bullet"), 1);
         }
         field.setNamed(0x0, 0x0, &modeTable, Name("mode", false), 0x28);
         fields.push(field);
-        Object016c73f0 &mode2Table = mode2Names();
+        Object016c73f0 &mode2Table = mode2Names057cdbb8();
         if (mode2Table.size() == 0) {
             mode2Table.add(Name("Normal"), 0);
             mode2Table.add(Name("Free"), 1);
@@ -182,7 +182,7 @@ void FUN_00326c10()
         fields.push(field);
         field.set(0x4, 0x0, Name("aimElapesedTime", false), noTypeName(), 0x6c);
         fields.push(field);
-        Object016c7498 &motionTypeTable = motionTypeNames();
+        Object016c7498 &motionTypeTable = motionTypeNames057cdbf0();
         if (motionTypeTable.size() == 0) {
             motionTypeTable.add(Name("None"), 0);
             motionTypeTable.add(Name("LeftFront"), 1);
@@ -226,7 +226,7 @@ void FUN_00326c10()
         fields.push(field);
         field.set(0x4, 0x0, Name("tailDstFailureTime", false), noTypeName(), 0xe0);
         fields.push(field);
-        Object016c74e0 &rayCastStateTable = rayCastStateNames();
+        Object016c74e0 &rayCastStateTable = rayCastStateNames057cdc58();
         if (rayCastStateTable.size() == 0) {
             rayCastStateTable.add(Name("Zero"), 0);
             rayCastStateTable.add(Name("1st"), 1);

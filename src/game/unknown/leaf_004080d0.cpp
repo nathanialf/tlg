@@ -46,37 +46,37 @@ inline const Name &playerAi2InstructionName() /* derived name */
 
 /* derived names: the named values of "flags", "status", "statusInstSearch", "statusCondorInst", "statusGesture", "dbgFlags": guarded static tables (0x57d3cd0, guard 0x57d3cc8, vtable 0x16c7020; 0x57d3aa0, guard 0x57d3a98, vtable 0x16c7020; 0x57d3c60, guard 0x57d3c58, vtable 0x16cac70; 0x57d3bc8, guard 0x57d3bc0, vtable 0x16c73f0; 0x57d3c00, guard 0x57d3bf8, vtable 0x16cac28; 0x57d3df8, guard 0x57d3df0, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames057d3cd0() /* derived name */
 {
     static Object016c7020 D_57d3cd0;
     return D_57d3cd0;
 }
 
-inline Object016c7020 &statusNames() /* derived name */
+inline Object016c7020 &statusNames057d3aa0() /* derived name */
 {
     static Object016c7020 D_57d3aa0;
     return D_57d3aa0;
 }
 
-inline Object016cac70 &statusInstSearchNames() /* derived name */
+inline Object016cac70 &statusInstSearchNames057d3c60() /* derived name */
 {
     static Object016cac70 D_57d3c60;
     return D_57d3c60;
 }
 
-inline Object016c73f0 &statusCondorInstNames() /* derived name */
+inline Object016c73f0 &statusCondorInstNames057d3bc8() /* derived name */
 {
     static Object016c73f0 D_57d3bc8;
     return D_57d3bc8;
 }
 
-inline Object016cac28 &statusGestureNames() /* derived name */
+inline Object016cac28 &statusGestureNames057d3c00() /* derived name */
 {
     static Object016cac28 D_57d3c00;
     return D_57d3c00;
 }
 
-inline Object016c7020 &dbgFlagsNames() /* derived name */
+inline Object016c7020 &dbgFlagsNames057d3df8() /* derived name */
 {
     static Object016c7020 D_57d3df8;
     return D_57d3df8;
@@ -144,7 +144,7 @@ void FUN_004080d0()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &statusTable = statusNames();
+        Object016c7020 &statusTable = statusNames057d3aa0();
         if (statusTable.size() == 0) {
             statusTable.set(Name("Point"), 0, 0, 0);
             statusTable.set(Name("Trigger"), 1, 0, 0);
@@ -154,13 +154,13 @@ void FUN_004080d0()
             statusTable.set(Name("Zoom"), 5, 0, 0);
             statusTable.set(Name("Painting"), 6, 0, 0);
         }
-        Object016c73f0 &statusCondorInstTable = statusCondorInstNames();
+        Object016c73f0 &statusCondorInstTable = statusCondorInstNames057d3bc8();
         if (statusCondorInstTable.size() == 0) {
             statusCondorInstTable.add(Name("Idle"), 0);
             statusCondorInstTable.add(Name("Instruction"), 1);
             statusCondorInstTable.add(Name("End"), 2);
         }
-        Object016cac28 &statusGestureTable = statusGestureNames();
+        Object016cac28 &statusGestureTable = statusGestureNames057d3c00();
         if (statusGestureTable.size() == 0) {
             statusGestureTable.add(Name("Idle"), 0);
             statusGestureTable.add(Name("GestureCall"), 1);
@@ -171,7 +171,7 @@ void FUN_004080d0()
             statusGestureTable.add(Name("GestureRise"), 6);
             statusGestureTable.add(Name("GestureCancel"), 7);
         }
-        Object016cac70 &statusInstSearchTable = statusInstSearchNames();
+        Object016cac70 &statusInstSearchTable = statusInstSearchNames057d3c60();
         if (statusInstSearchTable.size() == 0) {
             statusInstSearchTable.add(Name("Idle"), 0);
             statusInstSearchTable.add(Name("CalcCandidate"), 1);
@@ -184,7 +184,7 @@ void FUN_004080d0()
             statusInstSearchTable.add(Name("CondorRaycastFinished"), 8);
             statusInstSearchTable.add(Name("Conclusion"), 9);
         }
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames057d3cd0();
         if (flagsTable.size() == 0) {
             flagsTable.set(Name("FitTarget"), 0, 0, 0);
             flagsTable.set(Name("GazeTrico"), 1, 0, 0);
@@ -371,7 +371,7 @@ void FUN_004080d0()
         fields.push(field);
         field.set(0xa, 0x0, Name("colorSprayName", false), noTypeName(), 0x750);
         fields.push(field);
-        Object016c7020 &dbgFlagsTable = dbgFlagsNames();
+        Object016c7020 &dbgFlagsTable = dbgFlagsNames057d3df8();
         if (dbgFlagsTable.size() == 0) {
             dbgFlagsTable.set(Name("Disp"), 0, 0, 0);
             dbgFlagsTable.set(Name("ForcePainting"), 1, 0, 0);

@@ -110,37 +110,37 @@ inline const Name &taskName() /* derived name */
 
 /* derived names: the named values of "cameraType", "status", "command", "load", "dbgFlags", "dispFlags": guarded static tables (0x580dff0, guard 0x580dfe8, vtable 0x16cb078; 0x580e040, guard 0x580e038, vtable 0x16c7020; 0x580e168, guard 0x580e160, vtable 0x16c7020; 0x580e290, guard 0x580e288, vtable 0x16c7020; 0x580e3b8, guard 0x580e3b0, vtable 0x16c7020; 0x580e4e0, guard 0x580e4d8, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cb078 &cameraTypeNames() /* derived name */
+inline Object016cb078 &cameraTypeNames0580dff0() /* derived name */
 {
     static Object016cb078 D_580dff0;
     return D_580dff0;
 }
 
-inline Object016c7020 &statusNames() /* derived name */
+inline Object016c7020 &statusNames0580e040() /* derived name */
 {
     static Object016c7020 D_580e040;
     return D_580e040;
 }
 
-inline Object016c7020 &commandNames() /* derived name */
+inline Object016c7020 &commandNames0580e168() /* derived name */
 {
     static Object016c7020 D_580e168;
     return D_580e168;
 }
 
-inline Object016c7020 &loadNames() /* derived name */
+inline Object016c7020 &loadNames0580e290() /* derived name */
 {
     static Object016c7020 D_580e290;
     return D_580e290;
 }
 
-inline Object016c7020 &dbgFlagsNames() /* derived name */
+inline Object016c7020 &dbgFlagsNames0580e3b8() /* derived name */
 {
     static Object016c7020 D_580e3b8;
     return D_580e3b8;
 }
 
-inline Object016c7020 &dispFlagsNames() /* derived name */
+inline Object016c7020 &dispFlagsNames0580e4e0() /* derived name */
 {
     static Object016c7020 D_580e4e0;
     return D_580e4e0;
@@ -201,7 +201,7 @@ void FUN_005f3970()
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016cb078 &cameraTypeTable = cameraTypeNames();
+        Object016cb078 &cameraTypeTable = cameraTypeNames0580dff0();
         if (cameraTypeTable.size() == 0) {
             cameraTypeTable.add(Name("Game"), 0);
             cameraTypeTable.add(Name("Follow"), 1);
@@ -210,7 +210,7 @@ void FUN_005f3970()
             cameraTypeTable.add(Name("Animation"), 4);
             cameraTypeTable.add(Name("Default"), 5);
         }
-        Object016c7020 &statusTable = statusNames();
+        Object016c7020 &statusTable = statusNames0580e040();
         if (statusTable.size() == 0) {
             statusTable.set(Name("FirstTick"), 0, 0, 0);
             statusTable.set(Name("PlayingAnime"), 1, 0, 0);
@@ -218,13 +218,13 @@ void FUN_005f3970()
             statusTable.set(Name("Fade"), 3, 0, 0);
             statusTable.set(Name("Shake"), 4, 0, 0);
         }
-        Object016c7020 &commandTable = commandNames();
+        Object016c7020 &commandTable = commandNames0580e168();
         if (commandTable.size() == 0)
             commandTable.set(Name("CancelAnime"), 0, 0, 0);
-        Object016c7020 &loadTable = loadNames();
+        Object016c7020 &loadTable = loadNames0580e290();
         if (loadTable.size() == 0)
             loadTable.set(Name("PostEff"), 0, 0, 0);
-        Object016c7020 &dbgFlagsTable = dbgFlagsNames();
+        Object016c7020 &dbgFlagsTable = dbgFlagsNames0580e3b8();
         if (dbgFlagsTable.size() == 0) {
             dbgFlagsTable.set(Name("DefaultView"), 0, 0, 0);
             dbgFlagsTable.set(Name("DisableAnime"), 1, 0, 0);
@@ -238,7 +238,7 @@ void FUN_005f3970()
             dbgFlagsTable.set(Name("SuspendGameCamera"), 9, 0, 0);
             dbgFlagsTable.set(Name("SuspendApply"), 10, 0, 0);
         }
-        Object016c7020 &dispFlagsTable = dispFlagsNames();
+        Object016c7020 &dispFlagsTable = dispFlagsNames0580e4e0();
         if (dispFlagsTable.size() == 0) {
             dispFlagsTable.set(Name("VisibleRange"), 0, 0, 0);
             dispFlagsTable.set(Name("ShakeVolume"), 1, 0, 0);

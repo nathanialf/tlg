@@ -44,7 +44,7 @@ inline const Name &entityExtName() /* derived name */
 /* derived names: the named bits of "flags": a guarded static slot table
  * (0x5826368, guard 0x5826360, vtable 0x16c7020; its destructor 0x1331ee0
  * registered with __cxa_atexit at 0xa02c39) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames05826368() /* derived name */
 {
     static Object016c7020 D_5826368;
     return D_5826368;
@@ -73,7 +73,7 @@ void FUN_00a029f0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7020 &flagNames = flagsNames();
+        Object016c7020 &flagNames = flagsNames05826368();
         if (flagNames.size() == 0)
             flagNames.set(Name("Disable"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &flagNames, Name("flags", false), 0x34);

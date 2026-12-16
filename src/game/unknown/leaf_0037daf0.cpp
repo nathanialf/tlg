@@ -44,13 +44,13 @@ inline const Name &entityExtName() /* derived name */
 /* derived names: the named bits of "dbgFlag" and "dispFlag": guarded static slot tables (0x57d0af8,
  * guard 0x57d0af0; 0x57d0c20, guard 0x57d0c18; vtable 0x16c7020, their destructor 0x1331ee0
  * registered with __cxa_atexit) */
-inline Object016c7020 &dbgFlagNames() /* derived name */
+inline Object016c7020 &dbgFlagNames057d0af8() /* derived name */
 {
     static Object016c7020 D_57d0af8;
     return D_57d0af8;
 }
 
-inline Object016c7020 &dispFlagNames() /* derived name */
+inline Object016c7020 &dispFlagNames057d0c20() /* derived name */
 {
     static Object016c7020 D_57d0c20;
     return D_57d0c20;
@@ -81,12 +81,12 @@ void FUN_0037daf0(Object016b9108 *(*create)(void *, const Name &),
         fields.lock.lock();
         field.set(0x0, 0x0, Name("mode", false), noTypeName(), 0x150);
         fields.push(field);
-        Object016c7020 &dbgNames = dbgFlagNames();
+        Object016c7020 &dbgNames = dbgFlagNames057d0af8();
         if (dbgNames.size() == 0)
             dbgNames.set(Name("Refresh"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &dbgNames, Name("dbgFlag", false), 0x168);
         fields.push(field);
-        Object016c7020 &dispNames = dispFlagNames();
+        Object016c7020 &dispNames = dispFlagNames057d0c20();
         if (dispNames.size() == 0) {
             dispNames.set(Name("Path"), 0, 0, 0);
             dispNames.set(Name("Find"), 1, 0, 0);

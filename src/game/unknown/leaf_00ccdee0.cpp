@@ -38,7 +38,7 @@ inline const Name &constraintDataName() /* derived name */
 
 /* derived names: the named values of "type": guarded static tables (0x5945ca0, guard 0x5945c98, vtable 0x16c7498; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7498 &typeNames() /* derived name */
+inline Object016c7498 &typeNames05945ca0() /* derived name */
 {
     static Object016c7498 D_5945ca0;
     return D_5945ca0;
@@ -67,7 +67,7 @@ void FUN_00ccdee0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7498 &typeTable = typeNames();
+        Object016c7498 &typeTable = typeNames05945ca0();
         if (typeTable.size() == 0) {
             typeTable.add(Name("Fixed"), 0);
             typeTable.add(Name("BallSocket"), 1);

@@ -43,7 +43,7 @@ inline const Name &entityExtName() /* derived name */
 
 /* derived names: the named values of "physicsType": guarded static tables (0x5946618, guard 0x5946610, vtable 0x16c7498; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7498 &physicsTypeNames() /* derived name */
+inline Object016c7498 &physicsTypeNames05946618() /* derived name */
 {
     static Object016c7498 D_5946618;
     return D_5946618;
@@ -71,7 +71,7 @@ void FUN_00ceb0b0(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016c7498 &physicsTypeTable = physicsTypeNames();
+        Object016c7498 &physicsTypeTable = physicsTypeNames05946618();
         if (physicsTypeTable.size() == 0) {
             physicsTypeTable.add(Name("RigidBody"), 0);
             physicsTypeTable.add(Name("OverlapSensor"), 1);

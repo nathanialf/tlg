@@ -49,13 +49,13 @@ inline const Name &animationCondNodeName() /* derived name */
 
 /* derived names: the named values of "query", "flags": guarded static tables (0x598c680, guard 0x598c678, vtable 0x16cac28; 0x598c6e0, guard 0x598c6d8, vtable 0x16c7020; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016cac28 &queryNames() /* derived name */
+inline Object016cac28 &queryNames0598c680() /* derived name */
 {
     static Object016cac28 D_598c680;
     return D_598c680;
 }
 
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames0598c6e0() /* derived name */
 {
     static Object016c7020 D_598c6e0;
     return D_598c6e0;
@@ -83,7 +83,7 @@ void FUN_00dff610(Object016b9108 *(*create)(void *, const Name &),
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
         fields.lock.lock();
-        Object016cac28 &queryTable = queryNames();
+        Object016cac28 &queryTable = queryNames0598c680();
         if (queryTable.size() == 0) {
             queryTable.add(Name("*"), 0);
             queryTable.add(Name("[]"), 1);
@@ -94,7 +94,7 @@ void FUN_00dff610(Object016b9108 *(*create)(void *, const Name &),
             queryTable.add(Name("<"), 6);
             queryTable.add(Name("<="), 7);
         }
-        Object016c7020 &flagsTable = flagsNames();
+        Object016c7020 &flagsTable = flagsNames0598c6e0();
         if (flagsTable.size() == 0)
             flagsTable.set(Name("Negate"), 0, 0, 0);
         field.set(0xc, 0x20004, Name("input", false), animationInputName(), 0x28);

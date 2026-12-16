@@ -52,19 +52,19 @@ inline const Name &timerExtName() /* derived name */
 
 /* derived names: the named values of "darkDomeStatus", "darkDomeMode", "attackPhase": guarded static tables (0x581c8b0, guard 0x581c8a8, vtable 0x16c7498; 0x581c918, guard 0x581c910, vtable 0x16c73f0; 0x581c950, guard 0x581c948, vtable 0x16c73a8; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c7498 &darkDomeStatusNames() /* derived name */
+inline Object016c7498 &darkDomeStatusNames0581c8b0() /* derived name */
 {
     static Object016c7498 D_581c8b0;
     return D_581c8b0;
 }
 
-inline Object016c73f0 &darkDomeModeNames() /* derived name */
+inline Object016c73f0 &darkDomeModeNames0581c918() /* derived name */
 {
     static Object016c73f0 D_581c918;
     return D_581c918;
 }
 
-inline Object016c73a8 &attackPhaseNames() /* derived name */
+inline Object016c73a8 &attackPhaseNames0581c950() /* derived name */
 {
     static Object016c73a8 D_581c950;
     return D_581c950;
@@ -101,9 +101,6 @@ inline Object016c73a8 &attackPhaseNames() /* derived name */
  * "brainCoreTriggerLight" at +0x244 (kind 0x4); "brainCoreBlink" at +0x248 (kind 0x4);
  * "brainCoreBlinkHz" at +0x250 (kind 0x4); "brainCoreBlinkMinMax" at +0x254 (kind 0x5); then the
  * registry's entry (0x837214) */
-// NONMATCHING: module only: 5235/5238 in the wide mini with leaf_00d0c810.cpp,
-// leaf_0134c7d0.cpp, leaf_0134b170.cpp and leaf_0134ae30.cpp, 25602 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00830fb0()
 {
     Owner05943280 *saved = D_16dc090;
@@ -184,7 +181,7 @@ void FUN_00830fb0()
         fields.push(field);
         field.set(0x4, 0x3, Name("darkDomeScale", false), noTypeName(), 0x158);
         fields.push(field);
-        Object016c7498 &darkDomeStatusTable = darkDomeStatusNames();
+        Object016c7498 &darkDomeStatusTable = darkDomeStatusNames0581c8b0();
         if (darkDomeStatusTable.size() == 0) {
             darkDomeStatusTable.add(Name("Normal"), 0);
             darkDomeStatusTable.add(Name("Sleep"), 1);
@@ -198,7 +195,7 @@ void FUN_00830fb0()
         }
         field.setNamed(0x0, 0x2, &darkDomeStatusTable, Name("darkDomeStatus", false), 0x168);
         fields.push(field);
-        Object016c73f0 &darkDomeModeTable = darkDomeModeNames();
+        Object016c73f0 &darkDomeModeTable = darkDomeModeNames0581c918();
         if (darkDomeModeTable.size() == 0) {
             darkDomeModeTable.add(Name("Normal"), 0);
             darkDomeModeTable.add(Name("Warning"), 1);
@@ -212,7 +209,7 @@ void FUN_00830fb0()
         fields.push(field);
         field.set(0x4, 0x0, Name("darkDomeTransExp", false), noTypeName(), 0x178);
         fields.push(field);
-        Object016c73a8 &attackPhaseTable = attackPhaseNames();
+        Object016c73a8 &attackPhaseTable = attackPhaseNames0581c950();
         if (attackPhaseTable.size() == 0) {
             attackPhaseTable.add(Name("Reset"), 0);
             attackPhaseTable.add(Name("Standby"), 1);

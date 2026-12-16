@@ -16,9 +16,9 @@ Float4A FUN_008f0180(void *object, float x, float z); /* derived name */
 // order q.y, q.z, q.w, then the point's x, then q.x, then its y and z (`vmulss xmm4, xmm0, xmm4`:
 // q.x * x where every other q lane comes second), which neither the quaternion read first (this
 // form) nor the point's lanes first reproduces.
-Float4 FUN_0136b000(Counted00952820 *target, const Float4A &point) /* derived name */
+Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived name */
 {
-    Owner009522e0 *owner = target->owner38;
+    Target016b8db8 *owner = target->unknown38;
     if (owner && owner->unknown30) {
         const Object009522e0_28 *surface = owner->unknown28;
         if (surface) {

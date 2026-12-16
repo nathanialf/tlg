@@ -44,7 +44,7 @@ inline const Name &paVariableExtName() /* derived name */
 
 /* derived names: the named values of "gazeTargetType": guarded static tables (0x57fd4b0, guard 0x57fd4a8, vtable 0x16c73f0; each registered
  * with its destructor through __cxa_atexit) */
-inline Object016c73f0 &gazeTargetTypeNames() /* derived name */
+inline Object016c73f0 &gazeTargetTypeNames057fd4b0() /* derived name */
 {
     static Object016c73f0 D_57fd4b0;
     return D_57fd4b0;
@@ -94,7 +94,7 @@ void FUN_005abe60()
         fields.lock.lock();
         field.set(0x7, 0x0, Name("G_targetPos_W", false), noTypeName(), 0x1cc0);
         fields.push(field);
-        Object016c73f0 &gazeTargetTypeTable = gazeTargetTypeNames();
+        Object016c73f0 &gazeTargetTypeTable = gazeTargetTypeNames057fd4b0();
         if (gazeTargetTypeTable.size() == 0) {
             gazeTargetTypeTable.add(Name("None"), 0);
             gazeTargetTypeTable.add(Name("Entity"), 1);

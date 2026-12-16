@@ -37,13 +37,13 @@ inline const Name &pointingCameraParamName() /* derived name */
 
 /* derived names: the named bits of "chasePulseflags", "pulseViewflags": guarded static slot tables (0x5813f60, guard 0x5813f58; 0x5814088, guard 0x5814080; vtable 0x16c7020, the
  * destructor 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &chasePulseflagsNames() /* derived name */
+inline Object016c7020 &chasePulseflagsNames05813f60() /* derived name */
 {
     static Object016c7020 D_5813f60;
     return D_5813f60;
 }
 
-inline Object016c7020 &pulseViewflagsNames() /* derived name */
+inline Object016c7020 &pulseViewflagsNames05814088() /* derived name */
 {
     static Object016c7020 D_5814088;
     return D_5814088;
@@ -264,7 +264,7 @@ void FUN_00685ef0()
         fields.push(field);
         field.set(0x4, 0x0, Name("GazeTrico_addRodLength", false), noTypeName(), 0x190);
         fields.push(field);
-        Object016c7020 &chasePulseflagsTable = chasePulseflagsNames();
+        Object016c7020 &chasePulseflagsTable = chasePulseflagsNames05813f60();
         if (chasePulseflagsTable.size() == 0) {
             chasePulseflagsTable.set(Name("FixGazeRodPitch"), 0, 0, 0);
             chasePulseflagsTable.set(Name("GazeMinDistFromTrico"), 1, 0, 0);
@@ -301,7 +301,7 @@ void FUN_00685ef0()
         fields.push(field);
         field.set(0x4, 0x0, Name("EyeContact_pitchMax", false), noTypeName(), 0x1d0);
         fields.push(field);
-        Object016c7020 &pulseViewflagsTable = pulseViewflagsNames();
+        Object016c7020 &pulseViewflagsTable = pulseViewflagsNames05814088();
         if (pulseViewflagsTable.size() == 0) {
             pulseViewflagsTable.set(Name("RatioByRodLength"), 0, 0, 0);
             pulseViewflagsTable.set(Name("AvoidCondor"), 1, 0, 0);

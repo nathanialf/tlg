@@ -6,14 +6,40 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
+
+/* derived names: what the +0x28 of the record at +0x38 points to: an int at
+ * +0x21c (FUN_009520e0's object reads one at the same offset), a placement
+ * (three axes and a position, of which FUN_0136b000 reads x and z) and a
+ * rotation (moved from tlg_game_counted00952820.h) */
+struct Object009522e0_28 { /* derived name */
+    u8 unknown0[0xb0];
+    Float4 axisX;    /* +0xb0 */
+    Float4 axisY;    /* +0xc0 */
+    Float4 axisZ;    /* +0xd0 */
+    Float4 position; /* +0xe0 */
+    u8 unknownf0[0x34];
+    float unknown124; /* +0x124: the water's level over the surface (FUN_0092cc60) */
+    u8 unknown128[0x18];
+    Float4 rotation; /* +0x140: a quaternion (FUN_0136b000) */
+    u8 unknown150[0xcc];
+    int unknown21c; /* +0x21c */
+};
 
 /* derived names: the record the pointer at +0x38 of Object016b8db8 holds:
  * slot 5 stores it, slot 8 returns the address of its field at +0x68, slot
  * 15 clears it; the class at 0x16b9048 reads its int at +0x50 (slot 7) and
- * its pointers at +0x80 and +0x88 (slot 6). Its other fields are not traced. */
+ * its pointers at +0x80 and +0x88 (slot 6); FUN_009522e0 its pointer at
+ * +0x28, its int at +0x30 and its flags at +0x38 (bits 0 and 8 tested
+ * together). Its other fields are not traced. */
 struct Target016b8db8 /* derived name */
 {
-    u8 unknown0[0x50];
+    u8 unknown0[0x28];
+    Object009522e0_28 *unknown28; /* +0x28 */
+    int unknown30;                /* +0x30 */
+    u8 unknown34[4];
+    u16 flags38; /* +0x38 */
+    u8 unknown3a[0x50 - 0x3a];
     int unknown50; /* +0x50: the first element Object016b9048's slot 13 copies */
     u8 unknown54[0x58 - 0x54];
     unsigned count58; /* +0x58: the elements Object016b9048's slot 13 copies */
@@ -37,9 +63,25 @@ struct Target016b8db8 /* derived name */
  * (slots 5, 8, 13 and 15 written in their own units, the others declared). Slots 6 and 7 are typed as
  * the class at 0x16b9048 overrides them (a pointer and an int, both const).
  * Its own fields from +0x24 (the root's tail) to +0x38 are not traced. */
+/* derived name: the type of Object016b8db8 ("ModifierTarget", regs FUN_00ca4420 0xca55ff:
+ * 0x40 bytes) */
+extern Type00503fb0 *D_5945418;
+
 class Object016b8db8 : public Object016b9108 /* derived name */
 {
   public:
+    /* the object when it is set and of this class (its type D_5945418 or
+     * one derived from it), else null (FUN_009522e0) */
+    static Object016b8db8 *cast(Object016b9108 *object) /* derived name */
+    {
+        return object && object->isKindOf(D_5945418) ? static_cast<Object016b8db8 *>(object) : 0;
+    }
+
+    /* 0xca3e70, out of line: Object016b9108's constructor (0xcb6310), then
+     * the vptr and the zeros from +0x28 (0xca3e9b to 0xca3eab, the rest not
+     * read); "ModifierTarget"'s creator FUN_00ca3350 calls it and nothing
+     * after */
+    Object016b8db8(const Name &name);
     virtual ~Object016b8db8();
     /* derived name; FUN_00ca41a0 (leaf_00ca41a0.cpp): the record stored, 1 */
     virtual int slot5(Target016b8db8 *const *target); /* derived name */
@@ -61,7 +103,7 @@ class Object016b8db8 : public Object016b9108 /* derived name */
   private:
     u8 unknown24[0x38 - 0x24];
 
-  protected:
+  public:
     Target016b8db8 *unknown38; /* +0x38: stored by slot 5, cleared by slot 15 */
 };
 
@@ -86,6 +128,19 @@ class Active016b9048 : public Object016b9108 /* derived name */
 class Object016b9048 : public Object016b8db8 /* derived name */
 {
   public:
+    /* "WaterTarget" (regs FUN_00ca4420 0xca72eb: 0x60 bytes, parent
+     * ModifierTarget), inlined in its creator FUN_00cb3170: the base's
+     * constructor a call (0xca3e70), then the vptr, the references cleared
+     * and the grid's size and offset from one constant (0xcb32a0:
+     * 10, 10, 0, 0) */
+    Object016b9048(const Name &name) : Object016b8db8(name)
+    {
+        gridSize[0] = 10.0f;
+        gridSize[1] = 10.0f;
+        gridOffset[0] = 0.0f;
+        gridOffset[1] = 0.0f;
+    }
+
     /* the base-object destructor FUN_013ad610: the body is empty; the
      * references at +0x48 and +0x40 are released in that order, then the
      * base's (Object016b8db8's empty body, Object016b9108's names) */
@@ -115,6 +170,8 @@ class Object016b9048 : public Object016b8db8 /* derived name */
 
     Ref00503fb0<Active016b9048> held40; /* +0x40: released by the destructor */
     Ref00503fb0<Object016b9108> held48; /* +0x48: released by the destructor; returned by slot 6 */
+    float gridSize[2];                  /* +0x50 (registered kind 5) */
+    float gridOffset[2];                /* +0x58 (its kind not read) */
 };
 
 #endif

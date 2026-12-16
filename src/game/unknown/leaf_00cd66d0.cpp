@@ -28,7 +28,7 @@ extern Object016c7020 D_59460d0;
  * 0x5945e78, vtable 0x16c7020, built 0xcd6a12 to 0xcd6ad1, registered with its destructor through
  * __cxa_atexit; nothing here fills it), its address stored to D_5945e00 on every run (0xcd6ae7),
  * which FUN_00ad9d20, FUN_00c15920 and others read */
-inline Object016c7020 &ledgeAttributeNames() /* derived name */
+inline Object016c7020 &ledgeAttributeNames05945e80() /* derived name */
 {
     static Object016c7020 D_5945e80;
     return D_5945e80;
@@ -78,7 +78,7 @@ void FUN_00cd66d0(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.setNamed(0x1, 0x0, &D_59460d0, Name("targetFilter", false), 0x60, 4);
         fields.push(field);
-        D_5945e00 = &ledgeAttributeNames();
+        D_5945e00 = &ledgeAttributeNames05945e80();
         field.set(0xc, 0x41, Name("data", false), ledgeDataBufferName(), 0x68);
         fields.push(field);
         fields.lock.unlock();

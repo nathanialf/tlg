@@ -40,7 +40,7 @@ inline const Name &animationDataBindName() /* derived name */
 /* derived names: the named bits of "flags": a guarded static slot table
  * (0x58b6470, guard 0x58b6468, vtable 0x16c7020; its destructor 0x1331ee0
  * registered with __cxa_atexit at 0xbe1549) */
-inline Object016c7020 &flagsNames() /* derived name */
+inline Object016c7020 &flagsNames058b6470() /* derived name */
 {
     static Object016c7020 D_58b6470;
     return D_58b6470;
@@ -75,7 +75,7 @@ void FUN_00be1050(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.set(0xc, 0x10000, Name("attributes", false), D_5949950[0], 0x28);
         fields.push(field);
-        Object016c7020 &flagNames = flagsNames();
+        Object016c7020 &flagNames = flagsNames058b6470();
         if (flagNames.size() == 0)
             flagNames.set(Name("UseAnimDataNumTracks"), 0, 0, 0);
         field.setNamed(0x1, 0x2, &flagNames, Name("flags", false), 0x40);

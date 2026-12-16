@@ -1,6 +1,6 @@
 /* src/include/tlg_game_object016b8fd0.h: the classes whose vtables are at
- * 0x16b8fd0 and 0x16b8828 (game region; docs/TARGETS.md). Every name here is
- * derived. */
+ * 0x16b8fd0 and 0x16b8828 (game region; docs/TARGETS.md). The field names
+ * are the registration's; the others are derived. */
 #ifndef TLG_GAME_OBJECT016B8FD0_H
 #define TLG_GAME_OBJECT016B8FD0_H
 
@@ -18,13 +18,19 @@
  * derived from Object016b8d40. Its destructor (its key function) calls
  * FUN_00cb33a0 on the object, then the counted reference at +0xb8 is
  * released and the base's destructor tail-called (FUN_00cb32e0; FUN_00cb3500
- * the deleting one). The other fields are not traced. */
+ * the deleting one). It registers as "WaterModifier" (regs FUN_00ca4420
+ * 0xca68e3: 0xc0 bytes, parent Modifier), its fields from +0x54 to +0x80
+ * registered. */
 /* derived names: the grid of Object016b8fd0, at its +0x88: the sizes, a
  * block of two floats a cell and a block of a word a cell. Its release
  * gives the cells' block back, then the pairs', and clears it whole (the
  * base forms the grid's address once, `add r14, 0x88` after the cells'
  * release, and stores 32 zero bytes there, 0xcb34a4) */
 struct Grid016b8fd0 { /* derived name */
+
+    /* empty: the sizes and the blocks cleared (the creator FUN_00cb2fb0,
+     * 0xcb30ee..0xcb3125) */
+    Grid016b8fd0() : width(0), height(0), pairs(0), unknown10(0), cells(0) {}
 
     void release() /* derived name */
     {
@@ -47,6 +53,15 @@ struct Grid016b8fd0 { /* derived name */
 class Object016b8fd0 : public Object016b8d40 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00cb2fb0 (0xcb30bd..0xcb312e): the base's
+     * constructor (0xca34c0) out of line, then the registered defaults */
+    Object016b8fd0(const Name &name)
+        : Object016b8d40(name), tessellation{63.0f, 63.0f}, waveLength(1.0f), waveLength60(1.0f),
+          velDamping{0.0f, 0.0f}, velDamping6c(0.001f), sharpness(1.0f), force{0.0f, 1.0f},
+          forceFrequency(10.0f), warmup(0.0f), unknowna8(0.0f, 1.0f, 0.0f, 0.0f)
+    {
+    }
+
     virtual ~Object016b8fd0();
     /* slot 9, 0xcb35c0, not traced: sets the int at +0x50 and returns an
      * int (Object016b8d40's slot 9 does the same alone) */
@@ -63,8 +78,15 @@ class Object016b8fd0 : public Object016b8d40 /* derived name */
     void FUN_00cb33a0(); /* derived name */
 
   private:
-    u8 unknown54[0x2c];
-    float unknown80; /* +0x80: the w slot 10 gives +0xa8 (copied through a general register) */
+    float tessellation[2]; /* +0x54 (kind 5) */
+    float waveLength;      /* +0x5c */
+    float waveLength60;    /* +0x60: registered "waveLength" again */
+    float velDamping[2];   /* +0x64 (kind 5) */
+    float velDamping6c;    /* +0x6c: registered "velDamping" again */
+    float sharpness;       /* +0x70 */
+    float force[2];        /* +0x74 (kind 5) */
+    float forceFrequency;  /* +0x7c */
+    float warmup; /* +0x80: the w slot 10 gives +0xa8 (copied through a general register) */
     u8 unknown84[0x4];
     Grid016b8fd0 grid; /* +0x88 */
     Float4 unknowna8;  /* +0xa8: (0, 1, 0, the float at +0x80) from slot 10 */
@@ -141,5 +163,8 @@ class Object016b8828 : public Object016b85e0 /* derived name */
      * none (FUN_00c822d0) */
     int slot;
 };
+
+/* derived name: the type of Object016b8fd0 (WaterModifier) */
+extern Type00503fb0 *D_5945850;
 
 #endif

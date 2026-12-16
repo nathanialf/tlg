@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-// NONMATCHING: module only: equal single-unit (round 1820D, tryLock), not rowed: its callee FUN_013a2620 is class K (classk.tsv)
 #include <new>
 
 #include "tlg_game_creation.h"

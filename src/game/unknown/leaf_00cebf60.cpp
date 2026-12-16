@@ -56,13 +56,13 @@ inline const Name &physicsExtName() /* derived name */
 /* derived names: the named bits of "volumeFlags" and "impulseFlags": guarded static slot tables
  * (0x5946680, guard 0x5946678; 0x59467a8, guard 0x59467a0; vtable 0x16c7020, the destructor
  * 0x1331ee0 registered with __cxa_atexit) */
-inline Object016c7020 &volumeFlagsNames() /* derived name */
+inline Object016c7020 &volumeFlagsNames05946680() /* derived name */
 {
     static Object016c7020 D_5946680;
     return D_5946680;
 }
 
-inline Object016c7020 &impulseFlagsNames() /* derived name */
+inline Object016c7020 &impulseFlagsNames059467a8() /* derived name */
 {
     static Object016c7020 D_59467a8;
     return D_59467a8;
@@ -98,7 +98,7 @@ void FUN_00cebf60(Object016b9108 *(*create)(void *, const Name &),
         fields.push(field);
         field.setNamed(0x1, 0x0, &D_5946310, Name("nonContactGroup", false), 0x64, 4);
         fields.push(field);
-        Object016c7020 &volumeNames = volumeFlagsNames();
+        Object016c7020 &volumeNames = volumeFlagsNames05946680();
         if (volumeNames.size() == 0) {
             volumeNames.set(Name("ReportContacts"), 0, 0, 0);
             volumeNames.set(Name("ReportImpulses"), 1, 0, 0);
@@ -107,7 +107,7 @@ void FUN_00cebf60(Object016b9108 *(*create)(void *, const Name &),
             volumeNames.set(Name("KeepActive"), 4, 0, 0);
             volumeNames.set(Name("UseFilterFromRawMesh"), 5, 0, 0);
         }
-        Object016c7020 &impulseNames = impulseFlagsNames();
+        Object016c7020 &impulseNames = impulseFlagsNames059467a8();
         if (impulseNames.size() == 0) {
             impulseNames.set(Name("CalculateManifold"), 0, 0, 0);
             impulseNames.set(Name("InvokeDelete"), 1, 0, 0);
