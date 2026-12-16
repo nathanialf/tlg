@@ -3,7 +3,8 @@
 
 #include "tlg_game_creation.h"
 #include "tlg_game_jsdesc.h"
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_constantbuffer.h"
 #include "tlg_game_element013742e0.h"
 #include "tlg_game_object016cc398.h"
 #include "tlg_game_shared.h"
@@ -17,19 +18,7 @@ struct Object05835fb0 { /* derived name */
 
 extern Object05835fb0 *D_5835fb0;
 
-/* derived names: an array with an int of its own in the array's tail
- * (zero from the constructor, `mov dword [r15+0xb4], 0`; 0x18 bytes a
- * list), two of them at +0xa0 of the class below, destroyed last to first
- * (the first's address taken before the second's destructor is called:
- * `lea r14, [rbx+0xa0]` at 0x9015ac) */
-struct List00901550 : public Array05943280<Element013742e0> { /* derived name */
-
-    List00901550() : unknown14(0) {}
-
-    int unknown14; /* +0x14 */
-};
-
-void FUN_00900dc0(List00901550 *list); /* derived name: not traced */
+void FUN_00900dc0(Array01343a80<Element013742e0> *list); /* derived name: not traced */
 
 /* derived names: the class whose vtable is at 0x16b0a98
  * (config/vtables.derived.base.txt, stored by its constructor FUN_009010e0
@@ -42,7 +31,7 @@ class Object016b0a98 : public Object016cc398 /* derived name */
     /* inlined in the creator (0x9011e8 to 0x901295): the base's constructor out of line
      * (0xca3bd0), the vptr, the 16 bytes at +0x80 and the buffer cleared, the two lists, then
      * the current list's index */
-    Object016b0a98(const Name &name) : Object016cc398(name), unknown80(0), unknown88(0)
+    Object016b0a98(const Name &name) : Object016cc398(name)
     {
         current78 = 0;
     }
@@ -60,11 +49,13 @@ class Object016b0a98 : public Object016cc398 /* derived name */
      * for the next value: `mov edx, [rbx+0x78]; ...; mov ecx, [rsi]`) */
     volatile int current78;
     u8 unknown7c[0x4];
-    void *unknown80;                       /* +0x80 */
-    void *unknown88;                       /* +0x88 */
-    SharedRef00901550<JsUnknown> shared90; /* +0x90 */
+    ConstantBuffer00901550<16> constants80; /* +0x80 */
     u8 unknown98[0x8];
-    List00901550 listsa0[2]; /* +0xa0 */
+    /* +0xa0: two locked arrays (each 0x18 bytes, its lock word zero from
+     * the constructor: `mov dword [r15+0xb4], 0`), destroyed last to first
+     * (the first's address taken before the second's destructor is called:
+     * `lea r14, [rbx+0xa0]` at 0x9015ac) */
+    Array01343a80<Element013742e0> listsa0[2];
 };
 
 /* derived names: the complete destructor: the shared object dropped while
@@ -75,7 +66,7 @@ class Object016b0a98 : public Object016cc398 /* derived name */
 Object016b0a98::~Object016b0a98()
 {
     if (D_5835fb0)
-        shared90.reset();
+        constants80.buffer.reset();
 }
 
 /* derived names: slot 5 of the vtable at 0x16b0a98: while the object at
@@ -93,7 +84,7 @@ bool Object016b0a98::slot5()
         desc.CPUAccessFlags = 0;
         desc.MiscFlags = 0;
         desc.StructureByteStride = 0;
-        FUN_012ff2f0(device, &desc, 0, &shared90);
+        FUN_012ff2f0(device, &desc, 0, &constants80.buffer);
     }
     return true;
 }
@@ -120,12 +111,6 @@ extern Type00503fb0 *D_581fc58;
  * first argument is not used): the object's 0xd0 bytes are allocated, the creation lock taken,
  * the type left for Object016b9108's constructor (`mov [0x59458a8], rax` at 0x9011e1) and the
  * object constructed in place */
-// NONMATCHING: 70/108 in a mini with leaf_0139e0d0.cpp (round 1896S, 2 compiles): the lists'
-// stores: the base keeps each list's data, count and capacity as one 16-byte store (+0xa0,
-// +0xb8), the int at +0x14 apart, and reads the thread's heap again for the second list
-// (0x901257); here the int at +0xb4 joins the second list's first 12 bytes and the second read
-// is merged with the first. Lead: the list's constructor out of line (inlined only at the link,
-// as currentHeapIndex is): Object016cc398's +0x50 is the same kind of list (0xca3c15 to 0xca3c3e)
 Object016b9108 *FUN_009010e0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b0a98));

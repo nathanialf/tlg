@@ -530,6 +530,19 @@ class Object016b5608 /* derived name */
     virtual ~Object016b5608();
     virtual void FUN_00b342b0(); /* derived name: slot 2 */
 
+    /* the settings and the int at +0xe0, for a holder's copy (the creator
+     * FUN_00908970 reads +0x98 to +0xab and +0xe0 after its pathfinder's
+     * FUN_00b33000) */
+    const Settings016b5608 &getSettings() const /* derived name */
+    {
+        return settings;
+    }
+
+    int getUnknowne0() const /* derived name */
+    {
+        return unknowne0;
+    }
+
   protected:
     /* derived name: every mesh tile in a cell released, at most 64 */
     void releaseMeshTilesInCell(int tx, int ty)

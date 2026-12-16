@@ -216,7 +216,7 @@ void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
  * +0x0 turned by the frame's rotation (FUN_0134b990) and added to its
  * position, the rotation multiplied by the vector at +0x40 (FUN_00616e70);
  * with the slot's int zero, the zero position and this file's VECTOR_W */
-// NONMATCHING: 245 bytes for 361 (round 1806F, 2 compiles): the flow, the calls, their arguments and the
+// NONMATCHING: 290 bytes for 361, 4/86 single-unit (round 1902C; 245 bytes in round 1806F, 2 compiles): the flow, the calls, their arguments and the
 // slots are the base's; out is not a returned value (no `mov rax, rbx` before 0x13f78f6). Left: the base
 // copies the slot's frame (+0x80) as ONE 32-byte move (`vmovups ymm0, [rsi+0x80]` at 0x13f7800) into the
 // pose, keeps it whole (a 32-byte spill, the stack aligned to 32) and takes the position's three lanes from

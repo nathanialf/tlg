@@ -10,7 +10,7 @@
 // made by the post-RA scheduler alone (top-down, by latency: it takes the copy first because the
 // copy's path to the block's end is the longer here), so what differs from the base is a dependence
 // LATER in the same region (after the `lock inc`), not these two instructions.
-Object016cb108::Object016cb108(const Name &name)
+PaVariableExt::PaVariableExt(const Name &name)
     : Object016b9108(name), unknownb0(0), unknownf0(0), unknown110(), unknown120(0), unknown128(1),
       unknown12c(1), unknown130(), unknown140(-1.0f), unknown144(1.0f), work(Name("DUMMYWORK"))
 {

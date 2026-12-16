@@ -1,0 +1,62 @@
+llvm-3.7.1 local rule: a pointer copied as an integer and tested against
+zero gets no branch prediction
+(no upstream state)
+
+Adopted with lastcall-01 (docs/DECISIONS-2.md D116 and D117, round 1892X),
+the eighth of the line's twenty-eight non-host patches in the glob's order
+(after frmstore-01, before initattrs-01). No other patch of the list
+touches this file.
+
+This patch CHANGES BRANCHPROBABILITYINFO'S ZERO HEURISTIC ONLY:
+calcZeroHeuristics declines (the branch keeps BPI's default 16:16) when the
+compare is `icmp eq|ne i64 %x, 0` and %x is a 64-bit load whose value is
+stored by a store and converted by an `inttoptr` among its users: a pointer
+copy that InstCombine made an integer load and store
+(InstCombineLoadStoreAlloca.cpp:458-471), GVN forwarded to a pointer load
+(the `inttoptr`), and InstCombine's icmp-of-inttoptr fold made an integer
+test (InstCombineCompares.cpp:3149-3154). Unchanged: the pointer heuristic,
+every other zero test, the order of the heuristics, every weight constant.
+No 3.7.1 optimisation pass reads BranchProbabilityInfo (LoopVectorize's
+block-frequency use is off by default, LoopVectorize.cpp:187-188), so only
+code generation can change.
+
+The mechanism is NOT known. This is the narrowest predicate measured that
+holds the base (D116 lists what was excluded: a pass order, a condition BPI
+does not recognise, a weight dropped between instruction selection and the
+allocator, a source form; and the wider predicates that move rows: any i64
+with an `inttoptr` user, 6 rows; every i64 load, 10 rows; every heap test,
+10 rows).
+
+Question (rounds 1874X to 1880X, tree x): FUN_0087afb0 opens six type
+registrations with a heap scope and an array whose constructor reads the
+current heap (`test r14, r14; je` at 0x87b039 / 0x87b044, the inlined
+currentHeapIndex()). The base's registers there need the null side of that
+test predicted at 31/64 or more; 3.7.1's zero heuristic gives it 12/32.
+
+Evidence: D116 (scratch-archive x1880 and x1890: the whole game module,
+0 rows moved; with lastcall-01 FUN_007dfc40 and FUN_00f1b330 equal).
+
+--- a/lib/Analysis/BranchProbabilityInfo.cpp	2026-12-16 00:00:00.000000000 +0000
++++ b/lib/Analysis/BranchProbabilityInfo.cpp	2026-12-16 00:00:00.000000000 +0000
+@@ -391,6 +391,21 @@
+   if (!CV)
+     return false;
+ 
++  // A pointer copied as an integer (a 64-bit load whose value is stored and
++  // converted back to a pointer) and tested against zero: no prediction.
++  if (CV->isZero() && CI->isEquality())
++    if (LoadInst *LI = dyn_cast<LoadInst>(CI->getOperand(0)))
++      if (LI->getType()->isIntegerTy(64)) {
++        bool Stored = false, Converted = false;
++        for (const User *U : LI->users()) {
++          if (const StoreInst *SI = dyn_cast<StoreInst>(U))
++            Stored |= SI->getValueOperand() == LI;
++          Converted |= isa<IntToPtrInst>(U);
++        }
++        if (Stored && Converted)
++          return false;
++      }
++
+   // If the LHS is the result of AND'ing a value with a single bit bitmask,
+   // we don't have information about probabilities.
+   if (Instruction *LHS = dyn_cast<Instruction>(CI->getOperand(0)))

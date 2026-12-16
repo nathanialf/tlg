@@ -5,8 +5,8 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_bhvnode.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016b7d50.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b9108kind.h"
 
@@ -15,7 +15,7 @@
  * and its destructor FUN_00bf8e10), AnimationStateMachine by its
  * registration (0x58b6e80: 0x70 bytes, parent BhvNode: the kind at +0x24,
  * Object016b9108Kind's). Its destructor tears down an array of counted
- * references to Object016b7d50s at +0x30 and an array of other references
+ * references to AnimationStates at +0x30 and an array of other references
  * at +0x50 (both "AnimationState" in the registration). */
 class Object016b7dd0 : public Object016b9108Kind /* derived name */
 {
@@ -36,7 +36,7 @@ class Object016b7dd0 : public Object016b9108Kind /* derived name */
   private:
     u32 debugFlags; /* +0x28 */
     u8 unknown2c[0x4];
-    Array01343a80<Ref00503fb0<Object016b9108>> objects30; /* +0x30: Object016b7d50s */
+    Array01343a80<Ref00503fb0<Object016b9108>> objects30; /* +0x30: AnimationStates */
     /* +0x48: registered "AnimationState" (record kind 12, 20004); null
      * from the constructor; derived name */
     Object016b9108 *unknown48;

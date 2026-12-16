@@ -17,3 +17,13 @@ class Object013cbb10 : public VolumeExt /* derived name */
 };
 
 Object013cbb10::~Object013cbb10() {}
+
+/* the destructors of the classes whose vtables hold the body above: each
+ * empty and out of line (the key function), so the module defines the three
+ * vtables and their creators store the address point with one `lea`
+ * (0xcd75bf, 0xe8ef0a, 0xccb10f) */
+OverlapSensorExt::~OverlapSensorExt() {}
+
+CharacterBodyExt::~CharacterBodyExt() {}
+
+CharacterProxyExt::~CharacterProxyExt() {}

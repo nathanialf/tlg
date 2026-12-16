@@ -13,15 +13,8 @@ extern Type059458a8 *D_57fcc40;
  * signature (the first argument is not used): the object's 0x1108 bytes are
  * allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place, its
- * constructor in line.
- *
- * NONMATCHING: 72/150 in the creator mini (+ leaf_005a74c0, 1 compile): the
- * heap read of the arrays' constructors: the base reads the thread's heap
- * again for each of the five arrays (`mov ecx, 0; mov rax, fs:[0]; add rax,
- * [GOT]; mov rax, [rax]; test; je`, 0x5a6f90 to 0x5a7080), ours reads the
- * slot once and threads the null test into two copies of the stores (the
- * open heap-read class of 9010e0 / caf730; be4000's arrays, inside
- * Object016c7fb0, are read again each time in both). */
+ * constructor in line: each of the five arrays reads the thread's heap again
+ * for its owner's index and frees its lock word (0x5a6f90 to 0x5a70a3). */
 Object016b9108 *FUN_005a6e70(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016ab930));

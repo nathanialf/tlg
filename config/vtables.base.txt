@@ -410,7 +410,7 @@ _ZTV14Object016ae900 0x16ae900 Object016ae900 stored FUN_0081b200
 _ZTV14Object016b0968 0x16b0968 Object016b0968 stored FUN_008f55f0
 _ZTV14Object016b2a28 0x16b2a28 Object016b2a28 stored FUN_00a91c90
 _ZTV14Object016b2cb0 0x16b2cb0 Object016b2cb0 stored FUN_00a9a640
-_ZTV14Object016b3b68 0x16b3b68 Object016b3b68 stored FUN_00ad9440
+_ZTV17MiscPaVariableExt 0x16b3b68 MiscPaVariableExt stored FUN_00ad9440
 _ZTV14Object016b5530 0x16b5530 Object016b5530 stored FUN_00b22030
 _ZTV14Object016b69f0 0x16b69f0 Object016b69f0 stored FUN_00b550b0
 _ZTV14Object016b6b50 0x16b6b50 Object016b6b50 stored FUN_00a5d530

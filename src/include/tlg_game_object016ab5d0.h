@@ -49,12 +49,12 @@ class Part016ab5d0_4d8 : public Object016b9108 /* derived name */
 /* derived names: the class whose vtable is at 0x16ab5d0
  * (config/vtables.derived.base.txt, stored by FUN_00547030 FUN_0054cdd0), 0x5f0 bytes
  * (`mov edi, 0x5f0` before operator new in its creator FUN_00537c70),
- * derived from Object016cb108 (tlg_game_object016cb108.h: the constructor
+ * derived from PaVariableExt (tlg_game_object016cb108.h: the constructor
  * calls FUN_013589f0 first, the destructor ends in `jmp 0x1358d70`). Its
  * constructor FUN_00547030 is not written. Its fields are traced where the
  * destructor FUN_0054cdd0 (leaf_0054cdd0.cpp) tears them down; the rest are
  * not traced. FUN_0054daa0, slot 1, is the deleting destructor. */
-class Object016ab5d0 : public Object016cb108 /* derived name */
+class Object016ab5d0 : public PaVariableExt /* derived name */
 {
   public:
     Object016ab5d0(const Name &name); /* FUN_00547030 */

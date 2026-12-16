@@ -18,7 +18,7 @@ extern int D_5809460;
 // is not next to the zeros in its IR); the references at +0x17a8 and +0x1788 cleared after +0x17d0 (before +0x1844
 // in the base)
 Object016abc58::Object016abc58(const Name &name)
-    : Object016cb108(name), unknown1720(), unknown1740(0), unknown1750(), unknown1780(3),
+    : PaVariableExt(name), unknown1720(), unknown1740(0), unknown1750(), unknown1780(3),
       unknown17d0(), unknown187c(), unknown18a0()
 {
     attachParameters(2, D_17aa930, 13, D_17aaa00, 82, &D_5809460);

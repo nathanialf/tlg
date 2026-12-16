@@ -6,3 +6,13 @@
  * PhysicsExt's destructor runs as a tail call. The destructor is the
  * class's key function, so this file emits the vtable. */
 VolumeExt::~VolumeExt() {}
+
+/* derived names: the constructor (tlg_game_rigidbodyext.h), inlined by the
+ * link wherever a derived class is built */
+VolumeExt::VolumeExt(const Name &name, int physicsType)
+    : PhysicsExt(name, physicsType), targetFilter(D_5946608 ? 0xc7001b : 0x5b), nonContactGroup(0),
+      centerOfMass(VOLUME_ORIGIN), invInertiaTensor(VOLUME_ORIGIN), volumeFlags(0), impulseFlags(0),
+      userFlags(0)
+{
+    selfFilter = 2;
+}

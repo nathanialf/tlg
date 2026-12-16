@@ -252,7 +252,7 @@ _ZTV14Object016a89f8 0x16a89f8 Object016a89f8 derived ctor FUN_0035b770 # game r
 _ZTV14Object016cd770 0x16cd770 Object016cd770 derived ctor FUN_009b4800 # game region (round 183C): stored by FUN_009b4800 FUN_01383ee0 FUN_01383f40; no type info and no string names the class
 _ZTV14Object016b2560 0x16b2560 Object016b2560 derived ctor _ZN14Object016b2560C1ERK4Name # game region (round 183C): stored by FUN_00a83f20 FUN_0138e070 FUN_0138e0d0; no type info and no string names the class
 _ZTV14Object016d16a0 0x16d16a0 Object016d16a0 derived ctor FUN_00ca2720 # game region (round 183C): stored by FUN_00ca2720 FUN_013abe10 FUN_013abe70; no type info and no string names the class
-_ZTV14Object016d2118 0x16d2118 Object016d2118 derived ctor FUN_00d0daf0 # game region (round 183C): stored by FUN_00d0daf0 FUN_013b55b0 FUN_013b5610; no type info and no string names the class
+_ZTV6RdNode 0x16d2118 RdNode derived ctor FUN_00d0daf0 # game region (round 183C): stored by FUN_00d0daf0 FUN_013b55b0 FUN_013b5610; no type info and no string names the class
 _ZTV14Object016cb4b0 0x16cb4b0 Object016cb4b0 derived ctor FUN_006703a0 # game region (round 183C): stored by FUN_006703a0 FUN_00670840 FUN_006708b0; no type info and no string names the class
 _ZTV14Object016be430 0x16be430 Object016be430 derived ctor FUN_00e988c0 # game region (round 183C): stored by FUN_00e988c0 FUN_00e98b00 FUN_00e98b70; no type info and no string names the class
 _ZTV14Object016c7598 0x16c7598 Object016c7598 derived ctor FUN_003442a0 # game region (round 183C): stored by FUN_003442a0 FUN_0134d360 FUN_0134d3d0; no type info and no string names the class
@@ -569,7 +569,7 @@ _ZTV14Object016ac180 0x16ac180 Object016ac180 derived ctor FUN_006743e0 # stored
 _ZTV14Object016ac218 0x16ac218 Object016ac218 derived ctor FUN_00681b50 # stored by FUN_00681b50 FUN_00684c00
 _ZTV14Object016ac3a8 0x16ac3a8 Object016ac3a8 derived ctor FUN_00684a90 # stored by FUN_00684a90 FUN_00685840
 _ZTV14PointingCamera 0x16ac538 PointingCamera derived ctor FUN_00690a30 # stored by FUN_00690a30 FUN_00690db0
-_ZTV14Object016ac5b0 0x16ac5b0 Object016ac5b0 derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_0069b740
+_ZTV22CharacterControllerExt 0x16ac5b0 CharacterControllerExt derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_0069b740
 _ZTV14Object016ac620 0x16ac620 Object016ac620 derived ctor FUN_0069cb70 # stored by FUN_0069cb70 FUN_0069d390 FUN_0069d3d0
 _ZTV14Object016ac670 0x16ac670 Object016ac670 derived ctor FUN_006d2bf0 # stored by FUN_006d2bf0 FUN_006d5ba0
 _ZTV14Object016ac6e8 0x16ac6e8 Object016ac6e8 derived ctor FUN_006e0900 # stored by FUN_006e0900 FUN_006e09c0
@@ -596,8 +596,8 @@ _ZTV27RagdollNodeConstraintParent 0x16add68 RagdollNodeConstraintParent derived 
 _ZTV14Object016addb8 0x16addb8 Object016addb8 derived ctor FUN_007aa1d0 # stored by FUN_007aa1d0 FUN_007aa640
 _ZTV27RagdollNodeConstraintDirect 0x16ade08 RagdollNodeConstraintDirect derived ctor FUN_007a6d40 # stored by FUN_007a6d40 FUN_007abcb0
 _ZTV14Object016adec8 0x16adec8 Object016adec8 derived ctor FUN_007aeee0 # stored by FUN_007aeee0 FUN_007af0d0
-_ZTV14Object016adf60 0x16adf60 Object016adf60 derived ctor FUN_007b2850 # stored by FUN_007b2850 FUN_007b2a80 FUN_007b2b40
-_ZTV14Object016adfe8 0x16adfe8 Object016adfe8 derived ctor FUN_007d8f60 # stored by FUN_007d8f60 FUN_007d9130
+_ZTV20SubCharacterProxyExt 0x16adf60 SubCharacterProxyExt derived ctor FUN_007b2850 # stored by FUN_007b2850 FUN_007b2a80 FUN_007b2b40
+_ZTV16DecalPulseRedhot 0x16adfe8 DecalPulseRedhot derived ctor FUN_007d8f60 # stored by FUN_007d8f60 FUN_007d9130
 _ZTV14Object016ae020 0x16ae020 Object016ae020 derived ctor FUN_007d9220 # stored by FUN_007d9220 FUN_007d9450 FUN_007d9520
 _ZTV14Object016ae088 0x16ae088 Object016ae088 derived ctor FUN_007eab50 # stored by FUN_007eab50 FUN_007eb4f0
 _ZTV14Object016ae108 0x16ae108 Object016ae108 derived ctor FUN_007f4020 # stored by FUN_007f4020 FUN_007f41d0
@@ -846,7 +846,7 @@ _ZTV14Object016b7c28 0x16b7c28 Object016b7c28 derived ctor FUN_00bed400 # stored
 _ZTV14Object016b7c98 0x16b7c98 Object016b7c98 derived ctor FUN_00bedb40 # stored by FUN_00bedb40 FUN_00beec30 FUN_00beed20
 _ZTV14Object016b7cd0 0x16b7cd0 Object016b7cd0 derived ctor FUN_00bef8c0 # stored by FUN_00bef8c0 FUN_00bf0180 FUN_00bf0290
 _ZTV14Object016b7d08 0x16b7d08 Object016b7d08 derived ctor FUN_00bf03a0 # stored by FUN_00bf03a0 FUN_00bf1960
-_ZTV14Object016b7d50 0x16b7d50 Object016b7d50 derived ctor FUN_00bf1b20 # stored by FUN_00bf1b20 FUN_00bf57d0
+_ZTV14AnimationState 0x16b7d50 AnimationState derived ctor FUN_00bf1b20 # stored by FUN_00bf1b20 FUN_00bf57d0
 _ZTV14Object016b7d98 0x16b7d98 Object016b7d98 derived ctor FUN_00bf5de0 # stored by FUN_00bf5de0 FUN_00bf7ad0
 _ZTV14Object016b7dd0 0x16b7dd0 Object016b7dd0 derived ctor FUN_00bf7d70 # stored by FUN_00bf7d70 FUN_00bf8e10
 _ZTV14Object016b7e18 0x16b7e18 Object016b7e18 derived ctor FUN_00bff9d0 # stored by FUN_00bff9d0 FUN_013a1bf0
@@ -861,7 +861,7 @@ _ZTV14Object016b8268 0x16b8268 Object016b8268 derived ctor FUN_00c1df90 # stored
 _ZTV14Object016b82c8 0x16b82c8 Object016b82c8 derived ctor FUN_00c1f3b0 # stored by FUN_00c1f3b0 FUN_00c1f5e0
 _ZTV14Object016b8300 0x16b8300 Object016b8300 derived ctor FUN_00c20f80 # stored by FUN_00c20f80 FUN_00c236c0 FUN_00c23760
 _ZTV14Object016b8380 0x16b8380 Object016b8380 derived ctor FUN_00c24610 # stored by FUN_00c24610 FUN_00c247a0 FUN_00c24840
-_ZTV14Object016b8450 0x16b8450 Object016b8450 derived ctor FUN_00c296e0 # stored by FUN_00c296e0 FUN_00c298a0
+_ZTV5Decal 0x16b8450 Decal derived ctor FUN_00c296e0 # stored by FUN_00c296e0 FUN_00c298a0
 _ZTV14Object016b84f0 0x16b84f0 Object016b84f0 derived ctor FUN_00c2a730 # stored by FUN_00c2a730 FUN_00c2cef0
 _ZTV14Object016b8560 0x16b8560 Object016b8560 derived ctor FUN_00c2efa0 # stored by FUN_00c2efa0 FUN_00c32020
 _ZTV14Object016b85e0 0x16b85e0 Object016b85e0 derived ctor FUN_00c55320 # stored by FUN_00c55320 FUN_00c55550
@@ -1127,7 +1127,7 @@ _ZTV14Object016c7540 0x16c7540 Object016c7540 derived ctor FUN_0033b1d0 # stored
 _ZTV14Object016c7560 0x16c7560 Object016c7560 derived ctor FUN_0033e000 # stored by FUN_0033e000 FUN_0134cb30
 _ZTV14Object016c76a0 0x16c76a0 Object016c76a0 derived ctor FUN_003518e0 # stored by FUN_003518e0 FUN_0134dc10 FUN_0134dd20
 _ZTV14Object016c77b8 0x16c77b8 Object016c77b8 derived ctor FUN_006180c0 # stored by FUN_006180c0 FUN_006187d0
-_ZTV14Object016c7810 0x16c7810 Object016c7810 derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_006e1270 FUN_006e1350
+_ZTV13ControllerExt 0x16c7810 ControllerExt derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_006e1270 FUN_006e1350
 _ZTV21RagdollNodeConstraint 0x16c7880 RagdollNodeConstraint derived ctor FUN_007a7110 # stored by FUN_007a7110 FUN_007a7960
 _ZTV14Object016c79e0 0x16c79e0 Object016c79e0 derived ctor FUN_00924230 # stored by FUN_00924230 FUN_0092a190
 _ZTV14Object016c7b78 0x16c7b78 Object016c7b78 derived ctor FUN_00958460 # stored by FUN_00958460 FUN_0137e6e0
@@ -1159,7 +1159,7 @@ _ZTV12Task0052c710I15TargetA0052c710E 0x16cafb0 Task0052c710<TargetA0052c710> de
 _ZTV12Task0052c710I15TargetB0052c710E 0x16cafe0 Task0052c710<TargetB0052c710> derived ctor FUN_0052c710 # stored by FUN_0052c710 FUN_01358100 FUN_013581c0
 _ZTV12Task0052c710I15TargetC0052c710E 0x16cb010 Task0052c710<TargetC0052c710> derived ctor FUN_0052c710 # stored by FUN_0052c710 FUN_01358290 FUN_01358350
 _ZTV14Object016cb040 0x16cb040 Object016cb040 derived ctor FUN_0052deb0 # stored by FUN_0052deb0 FUN_01358850
-_ZTV14Object016cb108 0x16cb108 Object016cb108 derived ctor FUN_013589f0 # stored by FUN_013589f0 FUN_01358d70
+_ZTV13PaVariableExt 0x16cb108 PaVariableExt derived ctor FUN_013589f0 # stored by FUN_013589f0 FUN_01358d70
 _ZTV14Object016cb1a0 0x16cb1a0 Object016cb1a0 derived ctor FUN_005b05b0 # stored by FUN_005b05b0 FUN_005b14b0
 _ZTV12Part016cb1a0 0x16cb1a0 Part016cb1a0 derived ctor FUN_005b05b0 merges _ZTV14Object016cb1a0 # the second base of Object016abb00 at +0x190: a class over Object016cb1a0 adding no slot; FUN_005b05b0 stores 0x16cb1b0 at +0x190 twice (0x5b05de before the base's names, 0x5b06f4 after them) and FUN_005b14b0 twice (0x5b1c8e, 0x5b1e20), the identical constants merged by the link stage (ConstantMerge); the vtable holds eighteen slots and no destructor
 _ZTV14Object016cb240 0x16cb240 Object016cb240 derived ctor FUN_0135c520 # stored by FUN_0135c520 FUN_0135de10
@@ -1493,7 +1493,7 @@ _ZTV14Object016abd90 0x16abd90 Object016abd90 derived ctor FUN_006151c0 # stored
 _ZTV14Object016ac098 0x16ac098 Object016ac098 derived ctor FUN_006703a0 # stored by FUN_006703a0
 _ZTV14Object016ac108 0x16ac108 Object016ac108 derived ctor FUN_00670560 # stored by FUN_00670560
 _ZTV14Object016ac7a8 0x16ac7a8 Object016ac7a8 derived ctor FUN_006e1910 # stored by FUN_006e1910
-_ZTV14Object016ac868 0x16ac868 Object016ac868 derived ctor FUN_007609e0 # stored by FUN_007609e0
+_ZTV14ProxyDebugMesh 0x16ac868 ProxyDebugMesh derived ctor FUN_007609e0 # stored by FUN_007609e0
 _ZTV14Object016acf08 0x16acf08 Object016acf08 derived ctor FUN_00777e10 # stored by FUN_00777e10
 _ZTV14Object016acfd0 0x16acfd0 Object016acfd0 derived ctor FUN_007781c0 # stored by FUN_007781c0
 _ZTV14Object016ad098 0x16ad098 Object016ad098 derived ctor FUN_00778de0 # stored by FUN_00778de0
@@ -1613,7 +1613,7 @@ _ZTV14Object016bd7b0 0x16bd7b0 Object016bd7b0 derived ctor FUN_00e0eca0 # stored
 _ZTV14Object016bd830 0x16bd830 Object016bd830 derived ctor FUN_00e0f650 # stored by FUN_00e0f650
 _ZTV14Object016bd8b0 0x16bd8b0 Object016bd8b0 derived ctor FUN_00e0ff10 # stored by FUN_00e0ff10
 _ZTV14Object016bdf18 0x16bdf18 Object016bdf18 derived ctor FUN_00e64640 # stored by FUN_00e64640
-_ZTV14Object016be190 0x16be190 Object016be190 derived ctor FUN_00e8ed90 # stored by FUN_00e8ed90
+_ZTV16CharacterBodyExt 0x16be190 CharacterBodyExt derived ctor FUN_00e8ed90 # stored by FUN_00e8ed90
 _ZTV14Object016be768 0x16be768 Object016be768 derived ctor FUN_00eadb60 # stored by FUN_00eadb60
 _ZTV14Object016be878 0x16be878 Object016be878 derived ctor FUN_00eb1a20 # stored by FUN_00eb1a20
 _ZTV14Object016be8f8 0x16be8f8 Object016be8f8 derived ctor FUN_00eb2af0 # stored by FUN_00eb2af0
@@ -1797,7 +1797,7 @@ _ZTV14Object016ce8a0 0x16ce8a0 Object016ce8a0 derived ctor FUN_0069d690 # stored
 _ZTV14Object016ce8d8 0x16ce8d8 Object016ce8d8 derived ctor FUN_0069d690 # stored by FUN_0069d690
 _ZTV14Object016ce910 0x16ce910 Object016ce910 derived ctor FUN_00ad7ec0 # stored by FUN_00ad7ec0
 _ZTV14Object016ce9b8 0x16ce9b8 Object016ce9b8 derived ctor FUN_00ae88e0 # stored by FUN_00ae88e0
-_ZTV14Object016cec58 0x16cec58 Object016cec58 derived ctor FUN_00b0d4c0 # stored by FUN_00b0d4c0
+_ZTV17DecalParticleSpot 0x16cec58 DecalParticleSpot derived ctor FUN_00b0d4c0 # stored by FUN_00b0d4c0
 _ZTV14Object016cecc8 0x16cecc8 Object016cecc8 derived ctor FUN_00b14040 # stored by FUN_00b14040
 _ZTV14Object016cecf8 0x16cecf8 Object016cecf8 derived ctor FUN_00b14040 # stored by FUN_00b14040
 _ZTV14Object016ced28 0x16ced28 Object016ced28 derived ctor FUN_00b14040 # stored by FUN_00b14040
@@ -1828,12 +1828,12 @@ _ZTV14Object016d17c8 0x16d17c8 Object016d17c8 derived ctor FUN_00cb7520 # stored
 _ZTV14Object016d1800 0x16d1800 Object016d1800 derived ctor FUN_00cb76b0 # stored by FUN_00cb76b0
 _ZTV14Object016d18b0 0x16d18b0 Object016d18b0 derived ctor FUN_00ccaa30 # stored by FUN_00ccaa30
 _ZTV14Object016d1908 0x16d1908 Object016d1908 derived ctor FUN_00ccabc0 # stored by FUN_00ccabc0
-_ZTV14Object016d1930 0x16d1930 Object016d1930 derived ctor FUN_00ccafe0 # stored by FUN_00ccafe0
+_ZTV17CharacterProxyExt 0x16d1930 CharacterProxyExt derived ctor FUN_00ccafe0 # stored by FUN_00ccafe0
 _ZTV14Object016d1a40 0x16d1a40 Object016d1a40 derived ctor FUN_013aedc0 # stored by FUN_013aedc0 FUN_013aef00 FUN_013cbe00 FUN_013cbeb0
 _ZTV14Object016d1a78 0x16d1a78 Object016d1a78 derived ctor FUN_00ccfe60 # stored by FUN_00ccfe60
 _ZTV14Object016d1b58 0x16d1b58 Object016d1b58 derived ctor FUN_00cd2c70 # stored by FUN_00cd2c70
 _ZTV14Object016d1bc8 0x16d1bc8 Object016d1bc8 derived ctor FUN_00cd5380 # stored by FUN_00cd5380
-_ZTV14Object016d1cf8 0x16d1cf8 Object016d1cf8 derived ctor FUN_00cd7490 # stored by FUN_00cd7490
+_ZTV16OverlapSensorExt 0x16d1cf8 OverlapSensorExt derived ctor FUN_00cd7490 # stored by FUN_00cd7490
 _ZTV14Object016d1d58 0x16d1d58 Object016d1d58 derived ctor FUN_00ce1d20 # stored by FUN_00ce1d20
 _ZTV14Object016d1d78 0x16d1d78 Object016d1d78 derived ctor FUN_00e99d00 # stored by FUN_00e99d00
 _ZTV14Object016d1d98 0x16d1d98 Object016d1d98 derived ctor FUN_013b2640 # stored by FUN_013b2640

@@ -369,8 +369,11 @@ inline void registerMenuManager()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 4068/4193 in the wide mini (r80/run80.sh, before D115): each registration's saved
-// heap pointer is held in r14 where the base holds it in rbx (0x87afe2 and the like), 16 bytes short.
+// NONMATCHING: 4158/4193 in the whole module (D116, D117): the Name-assign reload. At four field
+// sets (0x87e175, 0x87e1c6, 0x87e2ed, 0x87e33e) the base compares the record's old name index in
+// memory and reads it again after the lock inc of the new one (cmp [rbp-0xac], ebx; then mov edi,
+// [rbp-0xac]; test rdi, rdi); this build loads it once before the compare (test edi, edi), 16
+// bytes short. The same class as FUN_00e5fd10 and FUN_008c25c0.
 /* derived name: the registrations of "OpeningCreditParam" and "UiPartsInfoParam" and "MenuManagerSetting" and "StaffrollParam" and "MenuLayoutExt" and "MenuManager", in this order */
 void FUN_0087afb0()
 {

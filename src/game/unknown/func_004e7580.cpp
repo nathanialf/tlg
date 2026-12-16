@@ -170,6 +170,8 @@ inline Frames016aa5d8_380::Frames016aa5d8_380()
 // in a mini with leaf_0139e0d0.cpp). Mini 88/218, object 1280, base 1035:
 // the 245 more are the inlined reset. Every store before it is in the
 // base's order (r15/r14 swapped from 0x4e1a2b, the reset's live pointer).
+// Round 1902C (Float4A's subscript constructor): single-unit 1138 bytes, 9/185 (the mini not
+// re-measured).
 Object016aa5d8::Object016aa5d8(const Name &name)
     : Object016aaa40(name), flyStartOrigin(_mm_setzero_ps()), flyEndOrigin(_mm_setzero_ps()),
       originsRead(false), unknown3c0(0), unknown3c4(0), unknown3c8(0), unknown3d0(_mm_setzero_ps()),

@@ -1,5 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
+#include <new>
+
+#include "tlg_libc.h"
+#include "tlg_math.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object0134f620.h"
@@ -66,23 +71,46 @@ struct Element00cadd70 {
 class Object016b8ea0 : public Object016b8d40 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00cabe60 (0xcabf68 to 0xcac03c): the
+     * base's constructor (0xca34c0) out of line, then the registered
+     * defaults (the four floats one 16-byte constant at +0x58), the centre
+     * and the references from +0x70 cleared, no blocks yet (-1), the two
+     * arrays (each reads the thread's heap for its owner's index), and the
+     * 0x50 bytes at +0xa8 cleared last */
+    Object016b8ea0(const Name &name)
+        : Object016b8d40(name), simFlags(4), simFadeLength(25.0f), simFadeDemoLength(25.0f),
+          simFadeSpeed(0.2f), simFadeValue(1.0f), simFadeCenter(0.0f, 0.0f, 0.0f, 0.0f),
+          blockF8(-1), blockFC(-1), owned(0)
+    {
+        memset(unknownA8, 0, sizeof(unknownA8));
+    }
+
     virtual ~Object016b8ea0();
 
   private:
-    u8 unknown54[0x2c];
+    /* registered fields of "VertexCluster" (FUN_00cac080 at 0xcadbc3, 0x140
+     * bytes, parent Modifier) */
+    u32 simFlags;                       /* +0x54 */
+    float simFadeLength;                /* +0x58 */
+    float simFadeDemoLength;            /* +0x5c */
+    float simFadeSpeed;                 /* +0x60 */
+    float simFadeValue;                 /* +0x64 */
+    Float4A simFadeCenter;              /* +0x70 */
     Ref00503fb0<Object016b9108> held80; /* +0x80 */
-    Ref00503fb0<Object016b9108> held88; /* +0x88 */
-    Ref00503fb0<Object016b9108> held90; /* +0x90 */
-    Ref00503fb0<Object016b9108> held98; /* +0x98 */
-    Ref00503fb0<Object016b9108> heldA0; /* +0xa0 */
+    Ref00503fb0<Object016b9108> held88; /* +0x88: registered "StreamBuffer" */
+    Ref00503fb0<Object016b9108> held90; /* +0x90: registered "StreamBuffer" */
+    Ref00503fb0<Object016b9108> held98; /* +0x98: registered "StreamBuffer" */
+    Ref00503fb0<Object016b9108> heldA0; /* +0xa0: registered "StreamBuffer" */
     u8 unknownA8[0x50];
     int blockF8;                             /* +0xf8: in D_59455b8's list at +0x100 */
     int blockFC;                             /* +0xfc: in D_59455b8's list at +0x108 */
     Owned00cadd70 *owned;                    /* +0x100 */
-    Ref00503fb0<Object016b9108> held108;     /* +0x108 */
-    Array05943280<Element00cadd70> array110; /* +0x110 */
-    Object0134f620 array128;                 /* +0x128 */
+    Ref00503fb0<Object016b9108> held108;     /* +0x108: registered "VertexClusterParam" */
+    Array01343a80<Element00cadd70> centers;  /* +0x110 */
+    RefArray0134f620<Object016b9108> meshes; /* +0x128: registered "Mesh" */
 };
+
+static_assert(sizeof(Object016b8ea0) == 0x140, "Object016b8ea0");
 
 /* derived name: the complete destructor FUN_00cadd70: the owned object
  * deleted and its pointer cleared when there is one (the null arm skips
@@ -103,4 +131,20 @@ Object016b8ea0::~Object016b8ea0()
     }
     blockF8 = -1;
     blockFC = -1;
+}
+
+/* derived name: the type of Object016b8ea0 ("VertexCluster") */
+extern Type00503fb0 *D_59455a0;
+
+/* derived name: the creator of Object016b8ea0, of FUN_002188b0's signature
+ * (the first argument is not used): the object's 0x140 bytes are
+ * allocated, the creation lock taken, the type left for Object016b9108's
+ * constructor (`mov [0x59458a8], rax` at 0xcabf61) and the object
+ * constructed in place */
+Object016b9108 *FUN_00cabe60(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016b8ea0));
+    D_59458a4.lock();
+    D_59458a8 = D_59455a0;
+    return new (memory) Object016b8ea0(name);
 }

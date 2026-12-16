@@ -227,14 +227,80 @@ class DeltaTimeModifier : public BhvNode
     u8 unknown44[0x4];
 };
 
+/* "AnimationStateLink" (FUN_00bf5f90, 0xbf7928; 0x70 bytes, parent
+ * Object): the links an AnimationState holds at +0x28. Its fields are not
+ * traced. */
+class AnimationStateLink : public Object016b9108
+{
+};
+
+/* "AnimationState": the class whose vtable is at 0x16b7d50
+ * (config/vtables.derived.base.txt, stored by its creator FUN_00bf1b20 and
+ * its destructor FUN_00bf57d0, leaf_00bf57d0.cpp); AnimationStateMachine
+ * holds an array of them (tlg_game_object016b7dd0.h). Every array is a
+ * locked one (the lock word at +0x14 of each cleared by the creator: 0xbf1c6e
+ * for +0x28, 0xbf1d5f for +0xc8). The reference at +0x58 is emptied by
+ * compare-and-swap in the destructor's body (0xbf5977) and in reset(), and
+ * read plainly where a state's node is looked at (0x3d8b2b). */
 class AnimationState : public BhvNode
 {
   public:
-    u8 unknown28[0x30];
+    /* inlined in the creator FUN_00bf1b20 (0xbf1c28 to 0xbf1df2): the
+     * base's members, the arrays and references empty and the eight words
+     * from +0x68 zero, then in the body the kind (36), the transition time
+     * (0.0) and the distance (1.0) */
+    AnimationState(const Name &name)
+        : BhvNode(name), linMotion(0), ignoreLinMotion(0), rotMotion(0), ignoreRotMotion(0),
+          conditionOp(0), motionOp(0), ratioOp(0), flags(0)
+    {
+        nodeKind = 36;
+        transitionTime = 0.0f;
+        distance = 1.0f;
+    }
+
+    virtual ~AnimationState();
+
+    /* every array emptied with its block kept and every reference emptied
+     * by compare-and-swap, in the order of the fields (FUN_00bf8e10 on each
+     * state of the machine's array) */
+    void reset() /* derived name */
+    {
+        links.removeAll();
+        conditions.removeAll();
+        node.clear();
+        ratiosOverride.clear();
+        blendOpOverride.clear();
+        nodes98.removeAll();
+        inputs.removeAll();
+        plugsC8.removeAll();
+        plugsE0.removeAll();
+        userData.removeAll();
+    }
+
+    Array01343a80<Ref00503fb0<AnimationStateLink>>
+        links; /* +0x28: "AnimationStateLink"; derived name */
+    Array01343a80<Ref00503fb0<Object016b9108>>
+        conditions;            /* +0x40: "AnimationCondNode"; derived name */
     Ref00503fb0<BhvNode> node; /* +0x58: "BhvNode", what the state plays; derived name */
     float transitionTime;      /* +0x60 */
     float distance;            /* +0x64 */
-    u8 unknown68[0xa8];
+    int linMotion;             /* +0x68 (record kind 0) */
+    int ignoreLinMotion;       /* +0x6c (record kind 0) */
+    int rotMotion;             /* +0x70 (record kind 0) */
+    int ignoreRotMotion;       /* +0x74 (record kind 0) */
+    int conditionOp;           /* +0x78 (record kind 0) */
+    int motionOp;              /* +0x7c (record kind 0) */
+    int ratioOp;               /* +0x80 (record kind 0) */
+    u32 flags;                 /* +0x84 */
+    /* +0x88: "AnimationRatiosOverride"; derived name */
+    AtomicRef0045c470<Object016b9108> ratiosOverride;
+    /* +0x90: "AnimationBlendOpOverride"; derived name */
+    AtomicRef0045c470<Object016b9108> blendOpOverride;
+    Array01343a80<Ref00503fb0<Object016b9108>> nodes98; /* +0x98: "BhvNode"; derived name */
+    Array01343a80<Ref00503fb0<Object016b9108>> inputs;  /* +0xb0: "AnimationInput"; derived name */
+    Array01343a80<Ref00503fb0<Object016b9108>> plugsC8; /* +0xc8: "FlowPlug"; derived name */
+    Array01343a80<Ref00503fb0<Object016b9108>> plugsE0; /* +0xe0: "FlowPlug"; derived name */
+    Array01343a80<Name> userData;                       /* +0xf8 */
 };
 
 /* a switch among the nodes it holds ("BhvNode", +0x30) */

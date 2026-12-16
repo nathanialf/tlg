@@ -8,7 +8,7 @@ const float workFrequency = 30.0f;
 
 /* derived name: the name made new from the string, after its block (`mov
  * edi, 4; call _Znwm` before the string is read, 0x1358c60). Defined here,
- * out of line: the constructors over Object016cb108 that bind their own
+ * out of line: the constructors over PaVariableExt that bind their own
  * tables reach it as a call at the unit stage, so their constant-count
  * loops over the tables are small enough to be unrolled whole (seven
  * tables in FUN_0057c270), and the link inlines it into every copy. */
@@ -19,7 +19,7 @@ void NameSlot01358c30::bind()
 
 /* derived names: each of the table's entries gets its three names, each
  * made new from the entry's string (FUN_00ad8d30, FUN_0057c270 and the
- * other constructors over Object016cb108 call it on their tables at +0x38
+ * other constructors over PaVariableExt call it on their tables at +0x38
  * the first time one of them is made). The table and its count are read
  * once (`mov r13d, [rdi+0x38]` and `mov r12, [rdi+0x30]` before the loop,
  * the count counted down): the names' stores could reach them otherwise

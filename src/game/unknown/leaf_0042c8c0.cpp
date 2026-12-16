@@ -28,20 +28,6 @@ extern Type059458a8 *D_57d49c0;
  * the type's record left, and the object constructed in place: its
  * constructor (0x42c8c0, above) inlined, the root's (0xcb6310) and
  * FUN_00228490 calls, slot 9 called through the vtable last */
-// NONMATCHING: 124/137 in the mini {this, leaf_00c5a000, leaf_0139e0d0, leaf_00cb65f0,
-// float4_points} (633 B against 622; the constructor above stays equal there): the constructor is
-// inlined here as in the base, but dirXZ and lastDirXZ (two FLOAT4_Z copies) and the dwords at
-// +0x90..+0x98 come out as one 16-byte constant stored twice (aligned) and three dwords, where the
-// base (0x42c788 to 0x42c7a7) stores +0x70 as a qword 0, +0x78 one 16-byte (1.0, 0, 0, 0), +0x88
-// 1.0 and +0x8c one 16-byte zero, as the constructor alone does: in the creator the object is new
-// memory (no alias with FLOAT4_Z), so the unit stage pairs the copy's loads and stores into vectors
-// before the link folds FLOAT4_Z; in the constructor alone the copy stays scalar until the fold.
-// The base's creator from 0x42c74d is the constructor's own sequence (0x42c8cf..0x42c92c), 1.0 built
-// as an integer (`mov ecx, 0x3f800000; vmovd xmm1, ecx`): the copies were integer constants before
-// the unit's vectoriser, i.e. FLOAT4_Z's value known to this unit. Written as float literals
-// (0, 0, 1, 0) the creator is the base's but that one constant (`vmovss` from the pool) and the
-// constructor loses its row the same way (round 1880C). The link would not inline it here: cost 325
-// against 262 (opt -std-link-opts -inline-threshold=175 over both units' stage 1).
 Object016b9108 *FUN_0042c640(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a9990));

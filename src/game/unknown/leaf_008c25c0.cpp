@@ -1313,9 +1313,10 @@ inline void registerBarrelNameGOExt()
  * below (0x8c5fad) */
 void FUN_008b2860();
 
-// NONMATCHING: 8150/13176 in the wide mini (r80/run80.sh, before D115): first at 0x8c43bb, a locked
-// increment of the old name's count before the table's lea and -1 (the base after: D115's class),
-// the rest shifted from there.
+// NONMATCHING: 8154/13176 in the wide mini (r80/run80.sh, after D115): first at 0x8c5935 (the
+// first field of "GuideVolume"): the base compares the old name index in memory and loads it again
+// after the locked increment (0x8c594f), this build loads it once before the compare (as
+// leaf_00e5fd10.cpp at 0xe617ff); the rest shifted from there.
 /* derived name: the registrations of "MissionCommands" and "MissionCommands_Break" and "MissionImpulse" and "LostVolume" and "MissionVolume" and "JumpOutVolume" and "MissionEntity" and "GuideVolume" and "BreakTree" and "BreakEvent" and "BreakObject" and "BreakObjectArray" and "BreakPartialObject" and "BreakPartialObjectArray" and "BreakEventLink" and "BreakEventScript" and "BreakEventScriptArray" and "BreakEventScriptSet" and "MissionScriptExt" and "AssociationDataPool" and "EntityGeneratorExt" and "EntityGeneratorLog" and "SearchObjectCache" and "EGIndicatorGOExt" and "TreasureGOExt" and "BarrelNameList" and "BarrelNameGOExt", in this order */
 void FUN_008c25c0()
 {

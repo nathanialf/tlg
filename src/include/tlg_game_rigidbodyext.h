@@ -93,6 +93,12 @@ inline void PhysicsBody00ea20b0::detach()
 
 extern bool D_5946608; /* derived name: picks the constructor's targetFilter */
 
+/* derived name: the point (0, 0, 0, 1) the volumes' vectors start from, a
+ * constant each unit sees: the copies are integer constants before the
+ * unit's vectoriser (`mov eax, 0x3f800000; vmovd` at 0xcd75ee and 0xe8eef7),
+ * where float literals load 1 from the pool (`vmovss`) */
+static const Float4Data VOLUME_ORIGIN = {0.0f, 0.0f, 0.0f, 1.0f};
+
 /* FUN_00cebf60 registers it (FUN_00cbb0e0 at 0xced3c4: the name
  * "VolumeExt", the parent "PhysicsExt", the size 0xb0) with the field
  * records named in quotes below (selfFilter to nonContactGroup and the
@@ -105,20 +111,18 @@ extern bool D_5946608; /* derived name: picks the constructor's targetFilter */
 class VolumeExt : public PhysicsExt
 {
   public:
-    /* inlined into the derived classes' constructors (0x7b2850 and the
-     * creators FUN_00cd7490, FUN_00ccafe0, FUN_00e8ed90): physicsType from
-     * the derived class (2, 1, 2 and 3: the 8-byte store of it and -1 at
-     * +0x50), targetFilter chosen by the flag at 0x5946608 (`cmovne`), +0x80
-     * to +0xab (0, 0, 0, 1) twice and three zeros, then selfFilter 2 after
-     * them (0xccb193; a derived body that sets it again leaves it dead,
-     * 0xcd7648) */
-    VolumeExt(const Name &name, int physicsType)
-        : PhysicsExt(name, physicsType), targetFilter(D_5946608 ? 0xc7001b : 0x5b),
-          nonContactGroup(0), centerOfMass(0.0f, 0.0f, 0.0f, 1.0f),
-          invInertiaTensor(0.0f, 0.0f, 0.0f, 1.0f), volumeFlags(0), impulseFlags(0), userFlags(0)
-    {
-        selfFilter = 2;
-    }
+    /* out of line (leaf_013671a0.cpp, the unit of its destructor), so that
+     * only the link inlines it into the derived classes' constructors
+     * (0x7b2850 and the creators FUN_00cd7490, FUN_00ccafe0, FUN_00e8ed90):
+     * physicsType from the derived class (2, 1, 2 and 3: the 8-byte store
+     * of it and -1 at +0x50), targetFilter chosen by the flag at 0x5946608
+     * (`cmovne`), +0x80 to +0xab (0, 0, 0, 1) twice and three zeros, then
+     * selfFilter 2 after them (0xccb193; a derived body that sets it again
+     * leaves it dead, 0xcd7648). Its own unit vectorises +0x8c..+0x9b alone
+     * (its 16 stores end at +0xa4), the link +0x9c..+0xab: two 16-byte
+     * stores of (1, 0, 0, 0) where a unit that sees this body makes one
+     * 32-byte store (0xcd762b, 0xcd7633); the executable has no copy of it */
+    VolumeExt(const Name &name, int physicsType);
 
     virtual ~VolumeExt();
 
@@ -243,9 +247,8 @@ class CharacterProxyExt : public VolumeExt
      * ints at +0xd4, +0xdc and +0xe0 cleared (+0xd8 and +0xe4 on are not
      * stored) */
     CharacterProxyExt(const Name &name)
-        : VolumeExt(name, 2), velocity(0.0f, 0.0f, 0.0f, 1.0f),
-          angularVelocity(0.0f, 0.0f, 0.0f, 1.0f), mass(1.0f), unknownd4(0), unknowndc(0),
-          unknowne0(0)
+        : VolumeExt(name, 2), velocity(VOLUME_ORIGIN), angularVelocity(VOLUME_ORIGIN), mass(1.0f),
+          unknownd4(0), unknowndc(0), unknowne0(0)
     {
     }
 
@@ -257,8 +260,7 @@ class CharacterProxyExt : public VolumeExt
     int unknownd4;           /* +0xd4 */
     u8 unknownd8[0x4];
     int unknowndc; /* +0xdc */
-    int unknowne0; /* +0xe0 */
-    u8 unknowne4[0xc];
+    int unknowne0; /* +0xe0, the last member: a derived class's +0xe8 is in the tail padding (0xf0 is the size) */
 };
 
 /* the class of the type D_5a8d750 points to: FUN_00e8efc0 registers it
@@ -272,12 +274,13 @@ class CharacterBodyExt : public VolumeExt
     /* inlined into the creator: physicsType 3; after the vptr store the
      * two vectors from one 32-byte constant (0x14e8f00), +0xd0 to +0xdf
      * from a 16-byte one (0x15487c0: 100, 0, 0, 1), then 60, 1000, and
-     * 10 with 0.1 in one 8-byte store */
+     * 10 with 0.1 in one 8-byte store. The vectors are copies (integer
+     * lanes), the floats after them literals: the two runs are vectorised
+     * apart, 32 bytes and 16 (0xe8ef5f, 0xe8ef67) */
     CharacterBodyExt(const Name &name)
-        : VolumeExt(name, 3), velocity(0.0f, 0.0f, 0.0f, 1.0f),
-          angularVelocity(0.0f, 0.0f, 0.0f, 1.0f), mass(100.0f), dynamicFriction(0.0f),
-          staticFriction(0.0f), restitution(1.0f), maxSlope(60.0f), maxForce(1000.0f),
-          maxSpeed(10.0f), supportDistance(0.1f)
+        : VolumeExt(name, 3), velocity(VOLUME_ORIGIN), angularVelocity(VOLUME_ORIGIN), mass(100.0f),
+          dynamicFriction(0.0f), staticFriction(0.0f), restitution(1.0f), maxSlope(60.0f),
+          maxForce(1000.0f), maxSpeed(10.0f), supportDistance(0.1f)
     {
     }
 

@@ -244,9 +244,10 @@ inline void registerFlowPlug()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 1455/2349 in the wide mini (r80/run80.sh, before D115): first at 0xe60059, the
-// base loads the name table's address and -1 before the locked increment of the old name's count
-// (lea, mov edx, lock inc) where this build increments first; 206 lines differ after it.
+// NONMATCHING: 1458/2349 in the wide mini (r80/run80.sh, after D115): first at 0xe617ff (the first
+// field of "FlowNormalize"): the base compares the old name index in memory and loads it again after
+// the locked increment (0xe61819), this build loads it once before the compare (as
+// leaf_008c25c0.cpp at 0x8c5935); 205 lines differ after it.
 /* derived name: the registrations of "FlowAbs" and "FlowEase" and "FlowNormalize" and "FlowPlug", in this order */
 void FUN_00e5fd10()
 {

@@ -20,7 +20,7 @@
 extern const float workInterval;  /* derived name */
 extern const float workFrequency; /* derived name */
 
-/* derived names: a work's timing (+0x148 of Object016cb108, up to its
+/* derived names: a work's timing (+0x148 of PaVariableExt, up to its
  * name): zeroed whole by the constructor (two overlapping 16-byte stores
  * over +0x148..+0x164), then reset to one step at the default rate
  * (FUN_013589f0; FUN_00f320c0 resets or makes a work of the array at
@@ -36,7 +36,7 @@ struct Timing016cb108 /* derived name */
 };
 
 /* derived names: the work record at +0x148: its timing, its name (+0x164,
- * "DUMMYWORK" when made by Object016cb108) and a word after it */
+ * "DUMMYWORK" when made by PaVariableExt) and a word after it */
 struct Work016cb108 /* derived name */
 {
     Work016cb108(const Name &name) : timing(), name(name), unknown20(0)
@@ -59,10 +59,10 @@ struct Work016cb108 /* derived name */
     int unknown20; /* +0x20 */
 };
 
-/* derived names: the second base of Object016cb108, at +0x28 of it, its
- * fields +0x28..+0xb0: made after the root class and before Object016cb108's
+/* derived names: the second base of PaVariableExt, at +0x28 of it, its
+ * fields +0x28..+0xb0: made after the root class and before PaVariableExt's
  * vptr store (FUN_013589f0 stores 0x16cb108 after +0x28..+0xa8), released
- * after Object016cb108's own members and before the root class (0x1358d70
+ * after PaVariableExt's own members and before the root class (0x1358d70
  * reaches the shared count behind +0xa8 and the tables at +0x58 and +0x68
  * after the reference at +0xb8, with no vptr store before them: the class
  * has no vtable of its own). */
@@ -160,11 +160,11 @@ struct Entry016cb108 { /* derived name */
  * their own destructors (leaf_0057c670.cpp, leaf_00ad8ef0.cpp,
  * leaf_00ad96a0.cpp). Fields from the constructor's stores and the
  * destructor's releases. */
-class Object016cb108 : public Object016b9108, public Base016cb108 /* derived name */
+class PaVariableExt : public Object016b9108, public Base016cb108 /* derived name */
 {
   public:
-    Object016cb108(const Name &name); /* FUN_013589f0 */
-    virtual ~Object016cb108();        /* 0x1358d70 */
+    PaVariableExt(const Name &name); /* FUN_013589f0 */
+    virtual ~PaVariableExt();        /* 0x1358d70 */
 
   private:
     int unknownb0; /* +0xb0: zero, stored after the vptr */

@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016B0B80_H
 #define TLG_GAME_OBJECT016B0B80_H
 
+#include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -10,6 +11,9 @@
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_objects057c9390.h"
+
+/* derived name: the Navmesh added to the record's array (leaf_009113f0.cpp) */
+void FUN_009113f0(Objects057c9390 *self, Object016b0b80 *navmesh);
 
 /* derived names: the class whose vtable is at 0x16b0b80
  * (config/vtables.derived.base.txt, stored by FUN_00908970 FUN_00908b80),
@@ -27,6 +31,31 @@
 class Object016b0b80 : public Object016b85e0 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00908970 (0x908a78 to 0x908b36): the
+     * Entity's constructor out of line (0xc55320), the pathfinder's
+     * (0xb32dd0), the registered defaults (the bounds one 32-byte constant,
+     * dispColor and the float after it one quadword); then the Navmesh is
+     * added to the record at +0x18 of the object at 0x57c9390, the
+     * pathfinder set up (FUN_00b33000), the agent's settings copied from it
+     * and the Navmesh put under the world */
+    Object016b0b80(const Name &name)
+        : Object016b85e0(name), boundsMin(1.0e9f, 1.0e9f, 1.0e9f, 1.0f),
+          boundsMax(-1.0e9f, -1.0e9f, -1.0e9f, 1.0f), dispColor(0x80202060), unknown4a4(1.0f),
+          creationFlags(0), userFlagType(0), debugDraw(0)
+    {
+        FUN_009113f0(D_57c9390->unknown18, this);
+        pathfinder240.FUN_00b33000();
+        const Settings016b5608 &settings = pathfinder240.getSettings();
+        agentHeight = settings.unknown8;
+        agentRadius = settings.unknownc;
+        agentMaxClimb = settings.unknown10;
+        agentMaxSlope = settings.unknown14;
+        regionMinSize = settings.unknown18;
+        agentDisableRadiusOnTheCliff = pathfinder240.getUnknowne0();
+        idle = 0;
+        FUN_00c55dd0(this, D_5938c40->world, 0);
+    }
+
     virtual ~Object016b0b80();
 
   private:
@@ -45,11 +74,27 @@ class Object016b0b80 : public Object016b85e0 /* derived name */
     u8 unknown468[0x8];
     AtomicRef0045c470<Object016b9108> child470; /* +0x470 */
     AtomicRef0045c470<Object016b9108> child478; /* +0x478 */
-    u8 unknown480[0x28];
-    Ref00503fb0<Object016b9108> reference4a8; /* +0x4a8 */
-    Name name4b0;                             /* +0x4b0 */
-    Name name4b4;                             /* +0x4b4 */
-    u8 unknown4b8[0x28];
+    Float4A boundsMin;                          /* +0x480 */
+    Float4A boundsMax;                          /* +0x490 */
+    /* the registered fields of "Navmesh" (FUN_00909420 at 0x90b3d0: 0x4e0
+     * bytes, parent Entity) */
+    u32 dispColor;                            /* +0x4a0 (kind 9) */
+    float unknown4a4;                         /* +0x4a4: 1.0 from the constructor */
+    Ref00503fb0<Object016b9108> reference4a8; /* +0x4a8: registered "Path" */
+    Name name4b0;                             /* +0x4b0: registered "pathType" */
+    Name name4b4;                             /* +0x4b4: registered "subType" */
+    u32 creationFlags;                        /* +0x4b8 */
+    int userFlagType; /* +0x4bc (kind 0, four bytes: the constructor clears +0x4a8 to +0x4c3 as one run) */
+    u32 debugDraw;                    /* +0x4c0: registered "DebugDraw" */
+    float agentHeight;                /* +0x4c4 */
+    float agentRadius;                /* +0x4c8 */
+    float agentMaxClimb;              /* +0x4cc */
+    float agentMaxSlope;              /* +0x4d0 */
+    float regionMinSize;              /* +0x4d4 */
+    u32 agentDisableRadiusOnTheCliff; /* +0x4d8 */
+    u32 idle;                         /* +0x4dc: registered "Idle" */
 };
+
+static_assert(sizeof(Object016b0b80) == 0x4e0, "Object016b0b80");
 
 #endif

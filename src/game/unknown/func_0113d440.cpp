@@ -329,6 +329,10 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
 // constructor), one vector copy of VECTOR_W in the base; (d) the turn's
 // three products scheduled z, y, x in the base, x, y, z here; then the
 // registers.
+// Round 1902C (Float4A's subscript constructor): single-unit 9541 bytes (9493 before it);
+// in a mini with leaf_00c1b7f0, leaf_0139e0d0 and leaf_00cb65f0 201/1645, 10101 bytes, first
+// difference at +0x350: VECTOR_W's copy read as four dwords here, as two qwords (`shr rax, 0x20`)
+// in the base (0x110ced8): the lane-copy class of (c).
 Object016c1640::Object016c1640(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(),
       tuning1e0{1.65f, -0.375f, 0.0f,  0.0f,  0.225f, 0.45f, 0.0f,  0.0f,   0.15f, 0.3f,

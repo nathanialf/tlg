@@ -214,6 +214,102 @@ inline Object016c7020 &flagsNames0581a578() /* derived name */
     return D_581a578;
 }
 
+/* derived names: the registration of the class "DemoManager" under "Task" (0x2ea0 bytes), once, on
+ * the heap of the table's third owner (the thread's heap switched and put back in line, as
+ * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
+ * array's lock: "defaultCharas" at +0xd8 (kind 0xc, flags 0x10004); "animeGraph" at +0x108 (kind
+ * 0xc, flags 0x2); "animeGraphSingle" at +0x110 (kind 0xc, flags 0x2); "animeGraph_Custom" at
+ * +0x118 (kind 0xc, flags 0x2); "animeGraphSingle_Custom" at +0x120 (kind 0xc, flags 0x2);
+ * "equipmentList" at +0x990 (kind 0xa, flags 0x10002); "defValue" at +0x9c (kind 0xa, flags 0x3);
+ * "playable" at +0x2e00 (kind 0x0, flags 0x3); "forcePlayable" at +0x2e04 (kind 0x0, flags 0x2);
+ * "regionName" at +0x2e44 (kind 0xa, flags 0x3); "regionOffsetPos" at +0x2e50 (kind 0x7, flags
+ * 0x2); "regionOffsetRot" at +0x2e60 (kind 0x7, flags 0x22); "Arico_MshName" at +0x2e0c (kind 0xa,
+ * flags 0x3); "Arico_SklName" at +0x2e24 (kind 0xa, flags 0x3); "Soldier_MshName" at +0x2e10 (kind
+ * 0xa, flags 0x3); "Soldier_SklName" at +0x2e28 (kind 0xa, flags 0x3); "cmdToScript" at +0x2e84
+ * (kind 0x1, flags 0x2), on the table cmdToScriptNames05819530; "setupByScript" at +0x2e88 (kind
+ * 0x0, flags 0x2); "isBoyAnimePlaying" at +0x2e8c (kind 0x0); "playingCharaNum" at +0x568 (kind
+ * 0x1); "flags" at +0x2e90 (kind 0x1, flags 0x2), on the table flagsNames05819658; "dbgFlags" at
+ * +0x2e94 (kind 0x1, flags 0x2), on the table dbgFlagsNames05819780; then the registry's entry
+ * (0x7e2581) */
+inline void registerDemoManager()
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5819510) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xc, 0x10004, Name("defaultCharas", false), demoUseCharaName(), 0xd8);
+        fields.push(field);
+        field.set(0xc, 0x2, Name("animeGraph", false), animationGraphName(), 0x108);
+        fields.push(field);
+        field.set(0xc, 0x2, Name("animeGraphSingle", false), animationGraphName(), 0x110);
+        fields.push(field);
+        field.set(0xc, 0x2, Name("animeGraph_Custom", false), animationGraphName(), 0x118);
+        fields.push(field);
+        field.set(0xc, 0x2, Name("animeGraphSingle_Custom", false), animationGraphName(), 0x120);
+        fields.push(field);
+        field.set(0xa, 0x10002, Name("equipmentList", false), noTypeName(), 0x990);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("defValue", false), noTypeName(), 0x9c);
+        fields.push(field);
+        field.set(0x0, 0x3, Name("playable", false), noTypeName(), 0x2e00);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("forcePlayable", false), noTypeName(), 0x2e04);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("regionName", false), noTypeName(), 0x2e44);
+        fields.push(field);
+        field.set(0x7, 0x2, Name("regionOffsetPos", false), noTypeName(), 0x2e50);
+        fields.push(field);
+        field.set(0x7, 0x22, Name("regionOffsetRot", false), noTypeName(), 0x2e60);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("Arico_MshName", false), noTypeName(), 0x2e0c);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("Arico_SklName", false), noTypeName(), 0x2e24);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("Soldier_MshName", false), noTypeName(), 0x2e10);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("Soldier_SklName", false), noTypeName(), 0x2e28);
+        fields.push(field);
+        Object016c7020 &cmdToScriptTable = cmdToScriptNames05819530();
+        if (cmdToScriptTable.size() == 0) {
+            cmdToScriptTable.set(Name("GuideFadeOut"), 0, 0, 0);
+            cmdToScriptTable.set(Name("GuideFadeIn"), 1, 0, 0);
+        }
+        field.setNamed(0x1, 0x2, &cmdToScriptTable, Name("cmdToScript", false), 0x2e84);
+        fields.push(field);
+        field.set(0x0, 0x2, Name("setupByScript", false), noTypeName(), 0x2e88);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("isBoyAnimePlaying", false), noTypeName(), 0x2e8c);
+        fields.push(field);
+        field.set(0x1, 0x0, Name("playingCharaNum", false), noTypeName(), 0x568);
+        fields.push(field);
+        Object016c7020 &flagsTable = flagsNames05819658();
+        if (flagsTable.size() == 0)
+            flagsTable.set(Name("Suspend"), 0, 0, 0);
+        field.setNamed(0x1, 0x2, &flagsTable, Name("flags", false), 0x2e90);
+        fields.push(field);
+        Object016c7020 &dbgFlagsTable = dbgFlagsNames05819780();
+        if (dbgFlagsTable.size() == 0) {
+            dbgFlagsTable.set(Name("StateLoop"), 0, 0, 0);
+            dbgFlagsTable.set(Name("DemoLoop"), 1, 0, 0);
+            dbgFlagsTable.set(Name("Pause"), 2, 0, 0);
+            dbgFlagsTable.set(Name("DebugPrint"), 3, 0, 0);
+            dbgFlagsTable.set(Name("EditorOn"), 4, 0, 0);
+        }
+        field.setNamed(0x1, 0x2, &dbgFlagsTable, Name("dbgFlags", false), 0x2e94);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5819510 = FUN_00cbb0e0(D_5945a38, demoManagerName(), taskName().index, 0x2ea0, &fields,
+                                 0x100, FUN_007dfa30, FUN_007dfb80, 0, 2);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived names: the registration of the class "DemoUseObj" under "Object" (0x120 bytes), once, on
  * the heap of the table's third owner (the thread's heap switched and put back in line, as
  * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
@@ -277,6 +373,97 @@ inline void registerDemoUseObj()
         fields.lock.unlock();
         D_58199e8 = FUN_00cbb0e0(D_5945a38, demoUseObjName(), D_5949950[0].index, 0x120, &fields,
                                  0x100, FUN_007f4020, FUN_007f41c0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: the registration of the class "DemoUseChara" under "Object" (0x140 bytes), once,
+ * on the heap of the table's third owner (the thread's heap switched and put back in line, as
+ * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
+ * array's lock: "objName" at +0x24 (kind 0xa); "objCharaType" at +0x28 (kind 0x0), on the table
+ * objCharaTypeNames05819a48; "meshName" at +0x2c (kind 0xa); "skeletonName" at +0x30 (kind 0xa);
+ * "goType" at +0x34 (kind 0xa); "goSubType" at +0x38 (kind 0xa); "pos" at +0x40 (kind 0x7); "rot"
+ * at +0x50 (kind 0x7, flags 0x20); "assocData" at +0x60 (kind 0xc); "paAssocData" at +0x68 (kind
+ * 0xc); "rdAssocData" at +0x70 (kind 0xc); "rdParamName" at +0x78 (kind 0xa); "flags" at +0x7c
+ * (kind 0x1), on the table flagsNames05819a98; "obj" at +0x80 (kind 0xc, flags 0x12); "equipments"
+ * at +0x88 (kind 0xc, flags 0x10012); "propName" at +0xc0 (kind 0xa, flags 0x2); "propName2" at
+ * +0xe8 (kind 0xa, flags 0x2); "propName3" at +0x110 (kind 0xa, flags 0x2); "graphCmd" at +0xc4
+ * (kind 0xa, flags 0x2); "graphCmd2" at +0xec (kind 0xa, flags 0x2); "graphCmd3" at +0x114 (kind
+ * 0xa, flags 0x2); "isWarp" at +0x130 (kind 0x0); then the registry's entry (0x7e6eae) */
+inline void registerDemoUseChara()
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_58199f0) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xa, 0x0, Name("objName", false), noTypeName(), 0x24);
+        fields.push(field);
+        Object016cb078 &objCharaTypeTable = objCharaTypeNames05819a48();
+        if (objCharaTypeTable.size() == 0) {
+            objCharaTypeTable.add(Name("Default"), 0);
+            objCharaTypeTable.add(Name("Arico"), 1);
+            objCharaTypeTable.add(Name("Soldier"), 2);
+            objCharaTypeTable.add(Name("Anyone"), 3);
+            objCharaTypeTable.add(Name("Stage"), 4);
+            objCharaTypeTable.add(Name("GameObj"), 5);
+        }
+        field.setNamed(0x0, 0x0, &objCharaTypeTable, Name("objCharaType", false), 0x28);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("meshName", false), noTypeName(), 0x2c);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("skeletonName", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("goType", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("goSubType", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("pos", false), noTypeName(), 0x40);
+        fields.push(field);
+        field.set(0x7, 0x20, Name("rot", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("assocData", false), animationAssociationDataName(), 0x60);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("paAssocData", false), paAssociationDataName(), 0x68);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("rdAssocData", false), ragdollAssociationDataName(), 0x70);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("rdParamName", false), noTypeName(), 0x78);
+        fields.push(field);
+        Object016c7020 &flagsTable = flagsNames05819a98();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Hide"), 0, 0, 0);
+            flagsTable.set(Name("ConnectToRegion"), 1, 0, 0);
+            flagsTable.set(Name("CondorVolume"), 2, 0, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x7c);
+        fields.push(field);
+        field.set(0xc, 0x12, Name("obj", false), entityName(), 0x80);
+        fields.push(field);
+        field.set(0xc, 0x10012, Name("equipments", false), entityName(), 0x88);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("propName", false), noTypeName(), 0xc0);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("propName2", false), noTypeName(), 0xe8);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("propName3", false), noTypeName(), 0x110);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("graphCmd", false), noTypeName(), 0xc4);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("graphCmd2", false), noTypeName(), 0xec);
+        fields.push(field);
+        field.set(0xa, 0x2, Name("graphCmd3", false), noTypeName(), 0x114);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("isWarp", false), noTypeName(), 0x130);
+        fields.push(field);
+        fields.lock.unlock();
+        D_58199f0 = FUN_00cbb0e0(D_5945a38, demoUseCharaName(), D_5949950[0].index, 0x140, &fields,
+                                 0x100, FUN_007f46d0, FUN_007f48b0, 0, 0);
     }
     D_16dc090 = saved;
 }
@@ -460,12 +647,6 @@ inline void registerDemoLightAnim()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 9101/9274 in the wide mini (r80/run80.sh): frame 0x198 where the base has 0x128
-// (0x7dfc4d): the two 22-field registrations are written here in the body because as inline
-// helpers they stay calls (stage 1: cost 820 over 325 after the last-call bonus). Lead (stage-1
-// remarks, scratch s1898 r98): with Record002033c0::set declared in its header and defined out of
-// line (as ~Record002033c0), static helpers all inline at stage 1 (DemoManager -1645, DemoUseChara
-// -1990); then the helper form (r98/leaf_007dfc40.gen.cpp with the two calls) is the base's.
 /* the registrations of other files' types, called out of line after the first registration
  * below (0x7e26fd, 0x7e2702) */
 void FUN_008068c0();
@@ -474,190 +655,11 @@ void FUN_007f50d0();
 /* derived name: the registrations of "DemoManager" and "DemoUseObj" and "DemoUseChara" and "DemoObjAnim" and "DemoCharaAnim" and "DemoCamAnim" and "DemoLightAnim", in this order */
 void FUN_007dfc40()
 {
-    /* derived names: the registration of the class "DemoManager" under "Task" (0x2ea0 bytes), once, on
-     * the heap of the table's third owner (the thread's heap switched and put back in line, as
-     * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
-     * array's lock: "defaultCharas" at +0xd8 (kind 0xc, flags 0x10004); "animeGraph" at +0x108 (kind
-     * 0xc, flags 0x2); "animeGraphSingle" at +0x110 (kind 0xc, flags 0x2); "animeGraph_Custom" at
-     * +0x118 (kind 0xc, flags 0x2); "animeGraphSingle_Custom" at +0x120 (kind 0xc, flags 0x2);
-     * "equipmentList" at +0x990 (kind 0xa, flags 0x10002); "defValue" at +0x9c (kind 0xa, flags 0x3);
-     * "playable" at +0x2e00 (kind 0x0, flags 0x3); "forcePlayable" at +0x2e04 (kind 0x0, flags 0x2);
-     * "regionName" at +0x2e44 (kind 0xa, flags 0x3); "regionOffsetPos" at +0x2e50 (kind 0x7, flags
-     * 0x2); "regionOffsetRot" at +0x2e60 (kind 0x7, flags 0x22); "Arico_MshName" at +0x2e0c (kind 0xa,
-     * flags 0x3); "Arico_SklName" at +0x2e24 (kind 0xa, flags 0x3); "Soldier_MshName" at +0x2e10 (kind
-     * 0xa, flags 0x3); "Soldier_SklName" at +0x2e28 (kind 0xa, flags 0x3); "cmdToScript" at +0x2e84
-     * (kind 0x1, flags 0x2), on the table cmdToScriptNames05819530; "setupByScript" at +0x2e88 (kind
-     * 0x0, flags 0x2); "isBoyAnimePlaying" at +0x2e8c (kind 0x0); "playingCharaNum" at +0x568 (kind
-     * 0x1); "flags" at +0x2e90 (kind 0x1, flags 0x2), on the table flagsNames05819658; "dbgFlags" at
-     * +0x2e94 (kind 0x1, flags 0x2), on the table dbgFlagsNames05819780; then the registry's entry
-     * (0x7e2581) */
-    Owner05943280 *saved = D_16dc090;
-    if (!saved) {
-        saved = D_5943280[0];
-        D_16dc090 = saved;
-    }
-    D_16dc090 = D_5943280[2];
-    if (!D_5819510) {
-        Array01343a80<Record002033c0> fields;
-        Record002033c0 field;
-        fields.lock.lock();
-        field.set(0xc, 0x10004, Name("defaultCharas", false), demoUseCharaName(), 0xd8);
-        fields.push(field);
-        field.set(0xc, 0x2, Name("animeGraph", false), animationGraphName(), 0x108);
-        fields.push(field);
-        field.set(0xc, 0x2, Name("animeGraphSingle", false), animationGraphName(), 0x110);
-        fields.push(field);
-        field.set(0xc, 0x2, Name("animeGraph_Custom", false), animationGraphName(), 0x118);
-        fields.push(field);
-        field.set(0xc, 0x2, Name("animeGraphSingle_Custom", false), animationGraphName(), 0x120);
-        fields.push(field);
-        field.set(0xa, 0x10002, Name("equipmentList", false), noTypeName(), 0x990);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("defValue", false), noTypeName(), 0x9c);
-        fields.push(field);
-        field.set(0x0, 0x3, Name("playable", false), noTypeName(), 0x2e00);
-        fields.push(field);
-        field.set(0x0, 0x2, Name("forcePlayable", false), noTypeName(), 0x2e04);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("regionName", false), noTypeName(), 0x2e44);
-        fields.push(field);
-        field.set(0x7, 0x2, Name("regionOffsetPos", false), noTypeName(), 0x2e50);
-        fields.push(field);
-        field.set(0x7, 0x22, Name("regionOffsetRot", false), noTypeName(), 0x2e60);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("Arico_MshName", false), noTypeName(), 0x2e0c);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("Arico_SklName", false), noTypeName(), 0x2e24);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("Soldier_MshName", false), noTypeName(), 0x2e10);
-        fields.push(field);
-        field.set(0xa, 0x3, Name("Soldier_SklName", false), noTypeName(), 0x2e28);
-        fields.push(field);
-        Object016c7020 &cmdToScriptTable = cmdToScriptNames05819530();
-        if (cmdToScriptTable.size() == 0) {
-            cmdToScriptTable.set(Name("GuideFadeOut"), 0, 0, 0);
-            cmdToScriptTable.set(Name("GuideFadeIn"), 1, 0, 0);
-        }
-        field.setNamed(0x1, 0x2, &cmdToScriptTable, Name("cmdToScript", false), 0x2e84);
-        fields.push(field);
-        field.set(0x0, 0x2, Name("setupByScript", false), noTypeName(), 0x2e88);
-        fields.push(field);
-        field.set(0x0, 0x0, Name("isBoyAnimePlaying", false), noTypeName(), 0x2e8c);
-        fields.push(field);
-        field.set(0x1, 0x0, Name("playingCharaNum", false), noTypeName(), 0x568);
-        fields.push(field);
-        Object016c7020 &flagsTable = flagsNames05819658();
-        if (flagsTable.size() == 0)
-            flagsTable.set(Name("Suspend"), 0, 0, 0);
-        field.setNamed(0x1, 0x2, &flagsTable, Name("flags", false), 0x2e90);
-        fields.push(field);
-        Object016c7020 &dbgFlagsTable = dbgFlagsNames05819780();
-        if (dbgFlagsTable.size() == 0) {
-            dbgFlagsTable.set(Name("StateLoop"), 0, 0, 0);
-            dbgFlagsTable.set(Name("DemoLoop"), 1, 0, 0);
-            dbgFlagsTable.set(Name("Pause"), 2, 0, 0);
-            dbgFlagsTable.set(Name("DebugPrint"), 3, 0, 0);
-            dbgFlagsTable.set(Name("EditorOn"), 4, 0, 0);
-        }
-        field.setNamed(0x1, 0x2, &dbgFlagsTable, Name("dbgFlags", false), 0x2e94);
-        fields.push(field);
-        fields.lock.unlock();
-        D_5819510 = FUN_00cbb0e0(D_5945a38, demoManagerName(), taskName().index, 0x2ea0, &fields,
-                                 0x100, FUN_007dfa30, FUN_007dfb80, 0, 2);
-    }
-    D_16dc090 = saved;
-
+    registerDemoManager();
     FUN_008068c0();
     FUN_007f50d0();
     registerDemoUseObj();
-
-    /* derived names: the registration of the class "DemoUseChara" under "Object" (0x140 bytes), once,
-     * on the heap of the table's third owner (the thread's heap switched and put back in line, as
-     * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
-     * array's lock: "objName" at +0x24 (kind 0xa); "objCharaType" at +0x28 (kind 0x0), on the table
-     * objCharaTypeNames05819a48; "meshName" at +0x2c (kind 0xa); "skeletonName" at +0x30 (kind 0xa);
-     * "goType" at +0x34 (kind 0xa); "goSubType" at +0x38 (kind 0xa); "pos" at +0x40 (kind 0x7); "rot"
-     * at +0x50 (kind 0x7, flags 0x20); "assocData" at +0x60 (kind 0xc); "paAssocData" at +0x68 (kind
-     * 0xc); "rdAssocData" at +0x70 (kind 0xc); "rdParamName" at +0x78 (kind 0xa); "flags" at +0x7c
-     * (kind 0x1), on the table flagsNames05819a98; "obj" at +0x80 (kind 0xc, flags 0x12); "equipments"
-     * at +0x88 (kind 0xc, flags 0x10012); "propName" at +0xc0 (kind 0xa, flags 0x2); "propName2" at
-     * +0xe8 (kind 0xa, flags 0x2); "propName3" at +0x110 (kind 0xa, flags 0x2); "graphCmd" at +0xc4
-     * (kind 0xa, flags 0x2); "graphCmd2" at +0xec (kind 0xa, flags 0x2); "graphCmd3" at +0x114 (kind
-     * 0xa, flags 0x2); "isWarp" at +0x130 (kind 0x0); then the registry's entry (0x7e6eae) */
-    saved = D_16dc090;
-    if (!saved) {
-        saved = D_5943280[0];
-        D_16dc090 = saved;
-    }
-    D_16dc090 = D_5943280[2];
-    if (!D_58199f0) {
-        Array01343a80<Record002033c0> fields;
-        Record002033c0 field;
-        fields.lock.lock();
-        field.set(0xa, 0x0, Name("objName", false), noTypeName(), 0x24);
-        fields.push(field);
-        Object016cb078 &objCharaTypeTable = objCharaTypeNames05819a48();
-        if (objCharaTypeTable.size() == 0) {
-            objCharaTypeTable.add(Name("Default"), 0);
-            objCharaTypeTable.add(Name("Arico"), 1);
-            objCharaTypeTable.add(Name("Soldier"), 2);
-            objCharaTypeTable.add(Name("Anyone"), 3);
-            objCharaTypeTable.add(Name("Stage"), 4);
-            objCharaTypeTable.add(Name("GameObj"), 5);
-        }
-        field.setNamed(0x0, 0x0, &objCharaTypeTable, Name("objCharaType", false), 0x28);
-        fields.push(field);
-        field.set(0xa, 0x0, Name("meshName", false), noTypeName(), 0x2c);
-        fields.push(field);
-        field.set(0xa, 0x0, Name("skeletonName", false), noTypeName(), 0x30);
-        fields.push(field);
-        field.set(0xa, 0x0, Name("goType", false), noTypeName(), 0x34);
-        fields.push(field);
-        field.set(0xa, 0x0, Name("goSubType", false), noTypeName(), 0x38);
-        fields.push(field);
-        field.set(0x7, 0x0, Name("pos", false), noTypeName(), 0x40);
-        fields.push(field);
-        field.set(0x7, 0x20, Name("rot", false), noTypeName(), 0x50);
-        fields.push(field);
-        field.set(0xc, 0x0, Name("assocData", false), animationAssociationDataName(), 0x60);
-        fields.push(field);
-        field.set(0xc, 0x0, Name("paAssocData", false), paAssociationDataName(), 0x68);
-        fields.push(field);
-        field.set(0xc, 0x0, Name("rdAssocData", false), ragdollAssociationDataName(), 0x70);
-        fields.push(field);
-        field.set(0xa, 0x0, Name("rdParamName", false), noTypeName(), 0x78);
-        fields.push(field);
-        Object016c7020 &flagsTable = flagsNames05819a98();
-        if (flagsTable.size() == 0) {
-            flagsTable.set(Name("Hide"), 0, 0, 0);
-            flagsTable.set(Name("ConnectToRegion"), 1, 0, 0);
-            flagsTable.set(Name("CondorVolume"), 2, 0, 0);
-        }
-        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x7c);
-        fields.push(field);
-        field.set(0xc, 0x12, Name("obj", false), entityName(), 0x80);
-        fields.push(field);
-        field.set(0xc, 0x10012, Name("equipments", false), entityName(), 0x88);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("propName", false), noTypeName(), 0xc0);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("propName2", false), noTypeName(), 0xe8);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("propName3", false), noTypeName(), 0x110);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("graphCmd", false), noTypeName(), 0xc4);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("graphCmd2", false), noTypeName(), 0xec);
-        fields.push(field);
-        field.set(0xa, 0x2, Name("graphCmd3", false), noTypeName(), 0x114);
-        fields.push(field);
-        field.set(0x0, 0x0, Name("isWarp", false), noTypeName(), 0x130);
-        fields.push(field);
-        fields.lock.unlock();
-        D_58199f0 = FUN_00cbb0e0(D_5945a38, demoUseCharaName(), D_5949950[0].index, 0x140, &fields,
-                                 0x100, FUN_007f46d0, FUN_007f48b0, 0, 0);
-    }
-    D_16dc090 = saved;
+    registerDemoUseChara();
     registerDemoObjAnim();
     registerDemoCharaAnim();
     registerDemoCamAnim();

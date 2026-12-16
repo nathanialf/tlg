@@ -1089,3 +1089,211 @@ a store (FUN_004bbcf0 0x4bbe60, FUN_009f5c80 0x9f5d35: the copy is higher by the
 guard's GOT load (live-out edge and blocked count, x1868 section 2), the unlock's `mov eax, 1` against a global store
 (0xbc3741), the reload of a spilled lock address against `xor eax, eax` (0xa4576f, 0x46df20), frame stores of live
 registers before a `lock inc` (FUN_0052bd30, lkW's lead).
+
+## D116. A pointer copied as an integer and tested against zero gets no branch prediction: fwdzero-01, a local rule whose mechanism is not known (2026-12-16)
+
+**The question.** In FUN_0087afb0 (six type registrations, each opening with `ThreadHeapScope05943280` and an
+`Array05943280` whose constructor reads `currentHeapIndex()`), the installed compiler differs from the base in the
+register of the saved and the new heap (rounds 1874X to 1878X): the base keeps the saved heap in rbx and the new one
+in r14 at every registration; 3.7.1 swaps them at four. FUN_007dfc40, FUN_00a54ad0 and FUN_00f1b330 have the same
+swap (0x7e2707, 0xa54b02, 0xf22f27). The machine CFG is the base's at every registration (x1876 cfgcmp.py: same
+blocks, edges and conditions). The swap follows the weight of one branch: the heap test of the inlined
+`currentHeapIndex()` (`test r14, r14; je` at 0x87b039 / 0x87b044, `mov eax, [r14+0x18]` at 0x87b046). With `!prof`
+16:16 on that test (BPI's default, no heuristic) the registers are the base's (x1876 h16i, x1878). What does the
+base's compiler do at that branch?
+
+**What the compiler sees (llvm-3.7.1 as patched, read and dumped).**
+- The test reaches BranchProbabilityInfo as `icmp eq i64 %x, 0` where `%x = load i64` of `D_5943280[2]` (x1878
+  log/n0087afb0.cgp.txt:70): InstCombine turned the pointer copy `D_16dc090 = D_5943280[2]` into an integer load and
+  store in the unit (InstCombineLoadStoreAlloca.cpp:458-471, a load used only by stores); the link inlines
+  `currentHeapIndex()` from leaf_0139e0d0.cpp, the link's GVN (PassManagerBuilder.cpp:497) forwards the stored i64 to
+  its pointer load through an `inttoptr`, and the link's InstCombine (:524) folds `icmp eq (inttoptr %x), null` to
+  `icmp eq i64 %x, 0` (InstCombineCompares.cpp:3149-3154).
+- calcPointerHeuristics declines (the operand is not a pointer, BranchProbabilityInfo.cpp:301), calcZeroHeuristics
+  takes it: 20 to the load, 12 to the null side (:379-456; dump lines 8306-8307). A pointer compare would get the same
+  20:12 (PH_TAKEN_WEIGHT / PH_NONTAKEN_WEIGHT :89-90 equal ZH's :92-93). 3.6.2 and 4.0.0 have the same heuristics in
+  the same order (4.0.0 BranchProbabilityInfo.cpp:413-481, :663-690).
+- The window (round 1880X, x1880/win/scan1.txt, scan2.txt; `!prof` T:F on the function's forwarded tests, T the null
+  side): the base's registers for T/(T+F) from 31/64 (0.484) to 24/32 (0.75), 16:16 and 20:12 reversed included;
+  3.7.1's for 15/32 (0.469) and below; 31:1 moves the layout (119/4199). So the base predicts the null side at least
+  as often as the load side: no heuristic of 3.3 to 4.0.0 says that of a test against zero.
+
+**The mechanism in the base's compiler is not known.** What was excluded (round 1880X):
+- A pass order. Every way the forwarding can reach the branch leaves a compare one of the two heuristics takes at
+  20:12: the link's GVN then InstCombine (above: the zero heuristic); a forwarding with no InstCombine after it, by
+  the GVN, by JumpThreading's partially redundant load (JumpThreading.cpp:876-888, PassManagerBuilder.cpp:527) or by
+  InstCombine's own same-block forwarding (InstCombineLoadStoreAlloca.cpp:753-769), leaves an `inttoptr` instruction
+  and `icmp eq Owner* %p, null`: the pointer heuristic (:289-318). A constant cast cannot arise (the operand is a
+  load), and `ptrtoint (null)` folds to the ConstantInt 0. CodeGenPrepare forwards no load; it only sinks the
+  `inttoptr` into the load's block (x1880/log/n87.precgp.txt). No BPI consumer runs in the 3.7.1 optimisation
+  pipeline (LoopVectorize's block-frequency use is off by default, LoopVectorize.cpp:187-188, 1626).
+- A condition BPI does not recognise (an `and`/`or` of the guard and the test made by SimplifyCFG's
+  FoldBranchToCommonDest, split back by SelectionDAGBuilder::FindMergedConditions: for an `and` of unknown weights
+  48:16 then 32:16, SelectionDAGBuilder.cpp:1499-1507; CodeGenPrepare's splitBranchCondition only under FastISel,
+  CodeGenPrepare.cpp:4766). The base's two jumps go to different targets (0x87b026 `jne 0x87bac7`, 0x87b044
+  `je 0x87b04a`) with the body's stores between, not the shape FindMergedConditions emits.
+- A weight dropped at the machine level. In 3.7.1 the heap-test block keeps `BB#5(12) BB#4(20)` from instruction
+  selection through every machine pass to the allocator and after (-print-machineinstrs, x1880/log/n87.bb17_weights.txt).
+  No pass before greedy changes its successors: no custom inserter in it (EmitLoweredSelect's unweighted edges,
+  X86ISelLowering.cpp:19935-19962, are not reached), the early tail duplication keeps weights
+  (TailDuplication.cpp:749, 858), PHIElimination does not split the edge (a split keeps the weight,
+  MachineBasicBlock.cpp:519-555), EarlyIfConversion does not convert it (a load). The base's bytes rule a split or a
+  duplication out (`xor eax, eax` at 0x87b02c in the test's block, `mov eax, [r14+0x18]` alone in the next).
+- A source form. The test is written once (`currentHeapIndex()`, leaf_0139e0d0.cpp); a change there reaches all 2060
+  heap tests, and 16:16 on all of them moves 10 rows (x1876 h16). `(unsigned long)D_16dc090 > 0` is canonicalised to
+  the same IR (x1878 F1). `__builtin_expect` is not a form the program has anywhere.
+- Wider predicates (x1878, `!prof` on the module's link-stage bitcode): any i64 with an `inttoptr` user (350
+  branches) moves 6 rows away (FUN_00efa740, FUN_00b1aad0, FUN_00dbc620, FUN_00dc75e0, FUN_00dc7cd0, FUN_00dc7e50);
+  every i64 load (496) 10 rows; every heap test (2060) 10 rows.
+
+**The rule.** Not a mechanism: the narrowest predicate measured that holds the base. In calcZeroHeuristics, a compare
+`icmp eq|ne i64 %x, 0` whose `%x` is a 64-bit load with a store of its value and an `inttoptr` among its users gets
+no weights (BPI's default 16:16). The pointer heuristic, every other zero test and every other heuristic are
+unchanged.
+
+**The measurement.** Compilers: tree x's assertions build of the installed source (tools/cc/src/dbg-3.7.1, every
+tools/patches/llvm-3.7.1-*.patch), with BranchProbabilityInfo.cpp patched (x1880/cc/llc.fz; x1890/cc/llc.r1fz, the
+same object with D117's link-stage change, which acts in opt only). The rule acts at code generation only; no
+`!prof` anywhere.
+- FUN_0087afb0's six heap tests lose their weights and nothing else (x1880/log/n87.fz.bp.txt: 548 `set edge` lines
+  against 560, the twelve of the six tests' edges).
+- Main 75d4d816, the whole game module (9347 units, build.ninja regenerated; x1890/obj/main.ctl.o, built by the
+  installed compiler), its installed link's bitcode code-generated by llc.r1fz (x1892/alone.sh fz,
+  x1892/objdiff_main_fzonly.txt, log2/main_fzonly.eval): 2 symbols changed, 0 rows: FUN_0087afb0 4079 to
+  4158/4193, FUN_007dfc40 9114 to 9181/9274 (main's body form); every other symbol byte-identical.
+- At 0beef8ab (x1880/log/modfz.out, census/{inst,fz}/census.tsv over 1602 unrowed functions): 2 symbols, 0 rows;
+  0 newly equal, 2 nearer (FUN_0087afb0 4079 to 4158/4193, FUN_007dfc40 9114 to 9181/9274), 0 further.
+- With D117 (lastcall-01) at main 75d4d816 (x1890 module M, modboth.sh: opt.r1fz link, llc.r1fz code generation;
+  x1890/objdiff_main.txt, log/main.eval): 3 symbols changed and 1 removed (registerSpellSystemParameter, inlined),
+  0 rows: FUN_007dfc40 9114 to 9181/9274, FUN_0087afb0 4079 to 4158/4193, FUN_00a54ad0 3891 to 3952/7360; every
+  other symbol byte-identical.
+- With D117 and the registrars' units in the helper form (x1890 module H2: main 75d4d816, leaf_007dfc40.cpp in the
+  `inline` helper form, tree s's leaf_00f1b330.cpp; x1890/obj/h2.r1fz.o against h2.r1only.o, D117 alone):
+  FUN_007dfc40 9195 to 9274/9274 EQUAL (44802 B), FUN_00f1b330 10467 to 10546/10546 EQUAL (50402 B). Against main
+  under both rules (x1890/objdiff_h2.txt): 4 changed, 3 of them rows (FUN_00a65500, FUN_00a658f0, FUN_00a65a40)
+  whose bytes are identical and whose only change is the link's numbering of `__cxx_global_array_dtor.25501..25503`
+  to `.25632..25634` (FUN_00f1b330's unit adds three array destructors earlier in the link): compiler-local names the
+  gate resolves by proof (tools/game_module.py docstring; match_check compiler_local_aliases). No row changes.
+
+**The decision.** The game line's compiler takes
+`tools/patches/llvm-3.7.1-fwdzero-01-integer-pointer-copy-not-predicted.patch` as a local rule whose mechanism is not
+known, on the measurement alone: no row moves, nothing moves away from the base, two drafts move to it (three with
+D117), and the predicate is narrower than every wider form measured against it. With D117 it brings FUN_007dfc40 and FUN_00f1b330;
+alone it brings no row (the two need their helpers inlined, D117). No public release has it (3.3 to 4.0.0 give a
+zero test 20:12). If a later round finds the mechanism, the rule is replaced by it.
+
+**What it leaves.** FUN_0087afb0 (4158/4193) and FUN_00a54ad0 (3952/7360) stop at another class, the Name-assign
+reload: at a field set the base compares the record's old name index in memory and reads it again after the
+`lock inc` of the new one (`cmp dword ptr [rbp-0xac], ebx; je`, then `mov edi, [rbp-0xac]; test rdi, rdi`), where
+this build loads it once before the compare (`test edi, edi`): FUN_0087afb0's four sites 0x87e175, 0x87e1c6,
+0x87e2ed, 0x87e33e (16 bytes short, 20098 against 20114; 0x87dffb and 0x87e696 / 0x87e6a5 are displacement and
+padding only), FUN_00a54ad0 from 0xa5941d / 0xa59431 on (35385 against 35417 bytes), as FUN_00e5fd10 and
+FUN_008c25c0. With Record002033c0::set() defined out of line (the refused land1856, s1900/set_outofline.patch)
+FUN_0087afb0 is equal and 15 rows move (snap/held.txt:1182): the class is open.
+
+## D117. A local function whose one use is the call is always inlined: lastcall-01, a local rule whose mechanism is not known (2026-12-16)
+
+**The question.** The base's large type registrars hold every registration in line: FUN_007dfc40 (seven, two of 22
+fields), FUN_00a54ad0 (six, SystemParameter of 29 fields), FUN_00f1b330 (eighteen), FUN_01161ee0, FUN_01181360,
+FUN_01149e80, FUN_012e84b0. Their frames show one inlined function per registration: the table temporaries are
+distinct within a registration and shared across registrations (FUN_007dfc40: nine slots 0xc8..0x108 used 18, 18,
+14, 14, 14, 14, 9, 6 and 3 times; FUN_01161ee0: fourteen slots used three times each; tree s, s1906/STATE.txt
+ROUND 1904S and 1906S), the lifetime pattern InlineFunction gives the allocas of an inlined callee. Written that way
+(one helper per registration, tree s's generator), 3.7.1 keeps the large helpers as calls (FUN_007dfc40 91/9274,
+23122 bytes against 44802, x1888/STATE.txt). Why does the base's inliner take them?
+
+**What the compiler sees (llvm-3.7.1 as patched, read and traced; rounds 1882X to 1888X).**
+- Each helper is local (`static` at the unit stage; an `inline` function is made local by the game module's step 3a
+  and decided at the link) and called once, so it gets the last-call bonus of -15000 (InlineCost.cpp:1112-1117,
+  InlineCost.h:33). Its callees (Record002033c0::set, the Name assignments, the lock, the table fills) are inlined
+  into it first, then the helper is costed against the registrar's call: threshold 325 (`inline`) or 225.
+- Full costs after the bonus (x1886/q3/fullcosts.txt, the walk without its early exit): FUN_01161ee0's instance
+  registration 875 (19 fields), FUN_007dfc40's DemoManager 1585 (22 fields) and DemoUseChara 1410 (22),
+  FUN_00a54ad0's SystemParameter 3150 (29). The remarks print 845 / 820 / 830 because the walk stops at the first
+  value over 812 (325 plus the speculative single-block and vector bonuses, InlineCost.cpp:1067-1080, :1267,
+  :1282-1287). The excess per field is 29, 58, 50 and 98: not a fixed amount per set() call.
+- One plain field costs 595 (x1886/q3/h1161.walk): calls 345 (FUN_013bad90, FUN_013baad0, three FUN_00d66e30, the
+  guard's acquire and release, `__cxa_atexit`, the push) and 50 counted instructions, each with its machine
+  instruction in the base's bytes (0x116239f..0x116251d) but three of the four descriptor stores, which SLP merges
+  after the inliner.
+
+**The mechanism in the base's compiler is not known.** What was excluded:
+- Every cost-model route (x1886). One counted instruction fewer per set() site gives at most 15 per field: 285, 330
+  and 435 against excesses of 555, 1265 and 2830. The inliner's deferral (Inliner.cpp shouldInline) fires in
+  FUN_007dfc40 but the next Name destructor inlined into the helper crosses 325 again; it rescues a helper only
+  when the window opens at its last field (x1886 probe n18: 875 to 280 with one field fewer, inlined).
+- The threshold (x1886 item 5). A threshold able to take 880, 1590 or 3155 contradicts the base: hinted callees at
+  375 are called in the base (inlinecall-01's header, round 275C's census).
+- set() forms (x1882, s1900). set() static, in an unnamed namespace, a template member, or with an explicit
+  `inline`: the same unit costs (115 at 225 per site) and the helpers still about 845. set() declared in the header
+  and defined out of line (s1900/set_outofline.patch, the refused land1856): the helpers inline and the four large
+  registrars are equal in a probe, but 15 rows move in the whole module (14 small registrations, 1890 bytes for
+  1874, and FUN_0128a560 171/2232; snap/held.txt:1182, x1882/objdiff_B.txt): the base inlines set() in both.
+- Body, fill-function and macro forms (tree s, s1898 to s1906). Every registration's statements in the registrar's
+  body (genm.py BODY / FLAT): FUN_01161ee0 and the one-table registrars equal, but FUN_007dfc40 9073/9274 with frame
+  0x1c8 against 0x128 and FUN_0087afb0 0x118 against 0xf8: clang 3.7.1 marks the lifetime of named locals only
+  (CGDecl.cpp:978; sret temporaries CGCall.cpp:3149), so the fills' Name temporaries written in a body keep a slot
+  each. A block scope or a do/while macro around each registration emits the same IR (s1904 probe: 9073/9274, frame
+  0x1c8, as predicted). Each table's fill as its own function (genm.py FILL): the temporaries are shared within a
+  registration (FUN_007dfc40 7527/9274, frame 0xe8; FUN_01161ee0, a row, 1968/2372). Only a function spanning a
+  whole registration gives the base's slots.
+- A force-inline attribute. `__attribute__((always_inline))` on each helper gives the same bytes as this rule
+  (x1888 table: FUN_00a54ad0 3914/7360 in both, FUN_007dfc40 9182/9274, the four one-table registrars and
+  FUN_012e84b0 equal; the listings are identical) because at -O2 always_inline goes through the normal inliner
+  (BackendUtil.cpp:370-375), as Always (InlineCost.cpp:1364-1369) with no deferral (Inliner.cpp:376): no byte
+  separates it from a cost-free inline. It is a per-function attribute that exists to steer the compiler (the
+  project's crutch test, CLAUDE.md) and is NOT used.
+
+**The census (round 1888X, main's module; x1888/lc2.tsv, lc1.tsv, kept_in.tsv, kept2.tsv).** At the link, 708
+decisions on a local callee with one use: 706 inlined; the one kept for cost is registerSpellSystemParameter in
+FUN_00a54ad0 (a draft; full cost 2950, 2222 instructions). At the unit stage (opt -O2 per unit), 17447 such
+decisions, all inlined, the highest cost -1035. The final module keeps 6 local functions with one call: the
+FUN_00a54ad0 helper, 3 varargs functions (not inline-viable in 3.7.1 either) and 2 callees with several uses at
+decision time. No rowed function keeps such a callee (0 counter-examples); the only supporters are registration
+helpers. Base scan (x1888/basesingle6000.txt): 290 functions of 6000 bytes or more from 0x1a3e00 have exactly one
+direct call and no other reference, 53 of them with a rowed caller; our source defines none of these callees with
+local linkage, so the rows do not test the rule.
+
+**The rule.** In getInlineCost, after the checks that return Never (no callee, an optnone caller, a callee that may
+be overridden, noinline), a callee with local linkage whose only use is this call and which isInlineViable accepts
+(InlineCost.cpp:1405-1437, the test always_inline uses) is Always. Nothing else changes: the cost model, its
+constants and the thresholds for every other callee.
+
+**The measurement.** Compilers: tree x's assertions build of the installed source with InlineCost.cpp changed
+(x1890/r1_real.patch; x1890/cc/opt.r1fz, the same build with D116's BranchProbabilityInfo.cpp, which acts in llc
+only). Check: opt.r1fz over tree x's module.bc gives x1888's flag-driven result byte for byte (x1890/STATE.txt).
+- Main 75d4d816, the whole game module (9347 units, build.ninja regenerated; x1890/obj/main.ctl.o built by the
+  installed compiler), linked by opt.r1fz and code-generated by the installed clang-3.7 (x1892/alone.sh r1,
+  x1892/objdiff_main_r1only.txt, log2/main_r1only.eval): 1 symbol changed and 1 removed
+  (registerSpellSystemParameter, inlined), 0 rows: FUN_00a54ad0 3891 to 3914/7360 (its first difference then D116's
+  register class at 0xa54b02; in x1888's mini 35385 bytes against 23433, the base 35417). Every other symbol byte-identical.
+- Both rules at main 75d4d816 (x1890 module M): 3 symbols changed, 1 removed (registerSpellSystemParameter,
+  inlined), 0 rows: FUN_007dfc40 9114 to 9181/9274, FUN_0087afb0 4079 to 4158/4193, FUN_00a54ad0 3891 to
+  3952/7360; every other symbol byte-identical (census: 0 newly equal, 3 nearer, 0 further).
+- The unit stage: x1888's census (above) has no cost-kept local one-use callee at the unit stage, so main's units
+  compile the same under the rule; not rebuilt with it. Checked on one unit: FUN_007dfc40 with `static` helpers
+  under tree x's own clang with the rule (rule at the unit stage) and with `inline` helpers under the installed
+  clang and opt.r1fz (rule at the link) gives byte- and relocation-identical functions (x1890/obj/m3_7df_static.o,
+  mm_7df_bi.o).
+- With the registrars in the helper form (x1890 module H2: main 75d4d816, leaf_007dfc40.cpp with `inline`
+  helpers, tree s's leaf_00f1b330.cpp): this rule alone FUN_007dfc40 9195/9274 (44802 bytes and frame 0x128, the
+  base's; first difference 0x7e2707, D116's class) and FUN_00f1b330 10467/10546 (50402 bytes; first 0xf22f27,
+  D116's class); with D116 both EQUAL (9274/9274, 10546/10546). Against main under both rules: no row changes
+  (x1890/objdiff_h2.txt: three rows whose only change is the link's numbering of three compiler-local array
+  destructors, D116).
+- Body form and helper form are the same function under the rule (FUN_012e84b0, x1890 step 5: both EQUAL 2451/2451,
+  byte-identical; relocations differ only in the numbering of 33 `.L.str.N` labels).
+
+**The decision.** The game line's compiler takes
+`tools/patches/llvm-3.7.1-lastcall-01-local-one-use-callee-always-inlined.patch` as a local rule whose mechanism is
+not known, on the census and the measurement: no row moves, alone or with D116; nothing moves away from the base;
+with D116 it brings FUN_007dfc40 and FUN_00f1b330, and the registrars' one form is tree s's generator form with
+`inline` helpers. No public release has it: 3.3 to 4.0.0 return Always only for an always_inline call site (3.7.1
+InlineCost.cpp:1364-1369, 4.0.0 InlineCost.cpp:1467-1472) and treat a local one-use callee by the cost bonus alone
+(3.3 :959, 3.6.2 :1047, 3.7.1 :1117, 4.0.0 :1263). If a later round finds the base's mechanism (an unbounded bonus,
+the bonus applied before the walk's early exit, or another), the rule is replaced by it.
+
+**What it leaves.** FUN_0087afb0 (4158/4193) and FUN_00a54ad0 (3952/7360) stop at the Name-assign reload (D116's
+last paragraph): not helper inlining, since every FUN_0087afb0 helper is already inlined under the installed
+compiler (this rule alone leaves it unchanged, x1890 minis) and FUN_00a54ad0's SystemParameter helper is now in line
+(35385 bytes against the base's 35417).

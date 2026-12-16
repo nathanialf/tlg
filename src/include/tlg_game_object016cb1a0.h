@@ -185,7 +185,7 @@ struct Part016abb00 /* derived name */
 /* derived names: the class whose vtable is at 0x16abb00
  * (config/vtables.derived.base.txt, stored by its constructor FUN_005b05b0
  * and its complete destructor FUN_005b14b0), 0x1ea0 bytes (`mov edi,
- * 0x1ea0` before operator new in its creator FUN_005abd00): Object016cb108
+ * 0x1ea0` before operator new in its creator FUN_005abd00): PaVariableExt
  * first (the destructor ends in a jump to 0x1358d70), Part016cb1a0 at
  * +0x190 (the second vptr, 0x16abb70, stored at +0x190 beside the first),
  * Part016abb00 at +0x1600; Object016abc58's shape with 0x570 bytes more
@@ -193,7 +193,7 @@ struct Part016abb00 /* derived name */
  * the class's key function, so that file emits the vtable) empties the
  * references at +0x1df8 and +0x1e00 by exchange, then the members go, last
  * first, and the bases; FUN_005b1ff0, slot 1, is the deleting one. */
-class Object016abb00 : public Object016cb108,
+class Object016abb00 : public PaVariableExt,
                        public Part016cb1a0,
                        public Part016abb00 /* derived name */
 {

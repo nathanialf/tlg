@@ -61,6 +61,8 @@ extern const char D_15c7e88[23];
 // every register the base's; left there: the first track's two floats at +0x880 are one 8-byte store before the
 // second FUN_014397e0 call where the base has two (0x1143455). Lead: the inliner's deferral (Inliner.cpp,
 // shouldInline: resize(3) kept a call in the track's constructor until that constructor is in the holder).
+// Round 1902C (Float4A's subscript constructor): single-unit 1584 bytes, 2/400 (1532 before it; the mini not
+// re-measured).
 Object016c16c0::Object016c16c0(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(), unknown1cc(45.0f), unknown1d0(90.0f),
       unknown1d4(1.15f), unknown1d8(1.35f), unknown1dc(0.4f), unknown1e0(0.5f), unknown1e4(0.25f),

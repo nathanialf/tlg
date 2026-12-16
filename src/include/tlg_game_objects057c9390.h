@@ -9,6 +9,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_member057c9390_a8.h"
 
 class Object016b0b80;
 
@@ -39,6 +40,8 @@ static_assert(__builtin_offsetof(Objects057c9390, lock118) == 0x118, "the field'
 struct Game057c9390_18 { /* derived name */
     u8 unknown0[0x18];
     Objects057c9390 *unknown18; /* +0x18 */
+    u8 unknown20[0x88];
+    Member057c9390_a8 *unknowna8; /* +0xa8: the particle entities' registry */
 };
 
 extern Game057c9390_18 *D_57c9390;

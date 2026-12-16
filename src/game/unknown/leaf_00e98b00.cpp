@@ -34,7 +34,8 @@ class Object016be430 : public Object016b85e0 /* derived name */
 
   private:
     u8 unknown238[0x8];
-    Float4 size;                   /* +0x240: (1, 1, 1, 1) from the creator, one unaligned store */
+    Float4A
+        size; /* +0x240: registered "size", kind 7: (1, 1, 1, 1) from the creator, one unaligned store */
     float radius;                  /* +0x250: 1.0 from the creator */
     Array01343a80<Float4A> planes; /* +0x258: the elements not traced */
 };

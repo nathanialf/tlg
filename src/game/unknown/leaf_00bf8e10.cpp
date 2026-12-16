@@ -15,6 +15,6 @@ Object016b7dd0::~Object016b7dd0()
 {
     array50.removeAll();
     for (unsigned i = 0; i < objects30.size(); ++i)
-        static_cast<Object016b7d50 *>(objects30.at(i).get())->reset();
+        static_cast<AnimationState *>(objects30.at(i).get())->reset();
     objects30.removeAll();
 }

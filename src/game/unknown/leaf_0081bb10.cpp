@@ -244,9 +244,9 @@ inline void registerCombiner2BBC()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 2061/2072 in the wide mini (r80/run80.sh, before D115): the third registration's
+// NONMATCHING: 2061/2072 in the wide mini (r80/run80.sh, after D115): the third registration's
 // creators (0x81da89, 0x81da95) both go through rax in the base after the object's lea; here they
-// are loaded into rdi and rsi first.
+// are loaded into rdi and rsi first (as leaf_00a2b8c0.cpp).
 /* derived name: the registrations of "MeshCombiner" and "MeshCombinerSourceInfo" and "CustomRenderExt" and "Combiner2BBC", in this order */
 void FUN_0081bb10()
 {

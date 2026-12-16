@@ -263,9 +263,9 @@ inline void registerConditionEvaluator()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 2581/2592 in the wide mini (r80/run80.sh, before D115): the first registration's
-// creators loaded into rsi/rax in another order (0xa2c501), and a locked increment of the name
-// table's count before the table's lea where the base has it after (D115's class).
+// NONMATCHING: 2587/2592 in the wide mini (r80/run80.sh, after D115): the first registration's
+// creators loaded into rsi/rax in another order (0xa2c501): the base puts both through rax after
+// the name's lea, this build leas the creator into rsi first (as leaf_0081bb10.cpp).
 /* derived name: the registrations of "ConditionBase" and "ConditionObj" and "ConditionExpr" and "ConditionEvaluator", in this order */
 void FUN_00a2b8c0()
 {

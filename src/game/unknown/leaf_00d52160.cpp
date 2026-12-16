@@ -9,8 +9,9 @@
  * 0xd52250) */
 extern Type059458a8 *D_5949070;
 
-// NONMATCHING: 88/142 in a mini with leaf_0139e0d0, leaf_00cb65f0, leaf_0020c3b0 and leaf_013439c0
-// (739 bytes for 748), round 1882C: the base stores sunLightDirection and +0xc0 as two aligned 16-byte
+// NONMATCHING: 83/142 in a mini with leaf_0139e0d0, leaf_00cb65f0, leaf_0020c3b0 and leaf_013439c0
+// (742 bytes for 748, round 1902C under Float4A's subscript constructor; 88/142 and 739 bytes in round
+// 1882C, the first difference now fogColor's `movabs` placed after the vptr's lea): the base stores sunLightDirection and +0xc0 as two aligned 16-byte
 // vectors from the pool (0x1545fb0, 0x1545fa0) and +0xac alone, where the build's lanes merge across
 // the fields (16 bytes at +0xac and +0xbc); after the calls the base's order is the source's (the
 // first six stores equal), but its vector chunks (16 bytes at +0xd4, +0xf0, one ymm at +0x138) are

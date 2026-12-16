@@ -1,16 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016c79e0.h"
 
-/* derived names: an object counted by the references an array holds (the
- * count at +0x8, tlg_game_node.h's Ref00503fb0); FUN_00951e70 appends a
- * reference to the array (tlg_game_array.h's push; the growth is the
- * header's); the body is FUN_001b59d0's byte for byte. Called from 2 sites in 1 function (FUN_00924230). */
-struct Counted00951e70 : Counted00c14bc0 { /* derived name */
-};
-
-void FUN_00951e70(Array05943280<Ref00503fb0<Counted00951e70>> *array,
-                  const Ref00503fb0<Counted00951e70> &value) /* derived name */
-{
-    array->push(value);
-}
+/* the append to the particle entities' registry (FUN_00951e70: called from
+ * 2 sites in 1 function, the entity's constructor inlined into FUN_00924230):
+ * the growable array's push() (tlg_game_array.h) over the references to that
+ * class, out of line, the reference's raise inline; the body is FUN_001b59d0's
+ * byte for byte */
+template void Array05943280<Ref00503fb0<Object016c79e0>>::push(const Ref00503fb0<Object016c79e0> &);

@@ -358,6 +358,8 @@ inline Object016d59e0::Object016d59e0()
 // arguments and keeps it across the arrays' thread reads, here they are
 // read again; (d) array110's clear() keeps its capacity test here,
 // the base stores the count only; then the registers.
+// Round 1902C (Float4A's subscript constructor, Frame016c1128's _mm_store_ps): single-unit
+// 6234 bytes, 10/1133 (the probe module not re-measured).
 Object016c1520::Object016c1520(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1ac(0), rate1b0(0), rate1b4(0), unknown1c0(),
       unknown1d4(0), unknown1d8(-1), unknown1dc(-1), unknown1e0(0.2f), unknown1e4(0.24f),

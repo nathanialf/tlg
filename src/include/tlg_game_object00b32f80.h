@@ -346,7 +346,8 @@ class Object00b32f80 : public Object016b5608 /* derived name */
   public:
     Object00b32f80();
     virtual ~Object00b32f80();
-    void FUN_00b337e0();                     /* derived name */
+    void FUN_00b337e0(); /* derived name */
+    void FUN_00b33000(); /* derived name: not traced (the creator FUN_00908970 calls it) */
     void releaseTilesInCell(int tx, int ty); /* derived name */
 
   private:

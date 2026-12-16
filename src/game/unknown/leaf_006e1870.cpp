@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_game_owner006e1870.h"
@@ -18,7 +19,7 @@
  * that stored, in the order the join reads them, GVN.cpp:1672 and :2398),
  * the test `last > place` (`cmp edx, eax; jbe`) and the last dropped by
  * removeLast(1) */
-void FUN_006e1870(Owner006e1870<Object016c7810> *owner, Object016c7810 *entry) /* derived name */
+void FUN_006e1870(Owner006e1870<ControllerExt> *owner, ControllerExt *entry) /* derived name */
 {
     if (entry->index3c >= 0) {
         const int count = owner->first.size();
@@ -64,14 +65,14 @@ void FUN_007b2350(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /
 /* derived names: the entry put in its owner's lists as FUN_007b2080 puts
  * the other class's, its places at +0x3c and +0x40 (called by the entry's
  * constructor FUN_0069b4c0) */
-void FUN_006e15a0(Owner006e1870<Object016c7810> *owner, Object016c7810 *entry) /* derived name */
+void FUN_006e15a0(Owner006e1870<ControllerExt> *owner, ControllerExt *entry) /* derived name */
 {
-    if (!entry->parent28) {
+    if (!entry->node) {
         entry->index40 = owner->second.add(entry);
         return;
     }
-    Ref00503fb0<Object016c7810> parent(entry->parent28);
-    if (parent.get()->flags24 & 1)
+    Ref00503fb0<Object016b85e0> parent(entry->node);
+    if (parent.get()->unknown24 & 1)
         entry->index3c = owner->first.add(entry);
     else
         entry->index40 = owner->second.add(entry);
@@ -100,7 +101,7 @@ void FUN_007b2080(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /
  * inlined); FUN_006e1350 and FUN_007b1e30, slot 1, are the deleting ones.
  * Each destructor is its class's key function, so this file emits the
  * vtables. */
-Object016c7810::~Object016c7810()
+ControllerExt::~ControllerExt()
 {
     if (Object057c9390 *object = D_57c9390) {
         if (object->unknown28)

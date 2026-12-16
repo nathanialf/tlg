@@ -21,9 +21,9 @@ struct Source007b2d50 : Object01343880 /* derived name */
 };
 
 /* derived names: the object of the class whose vtable is at 0x16adf60
- * (tlg_game_object016adf60.h) as slots 11 and 13 read it: the node at +0x28,
+ * (tlg_game_subcharacterproxyext.h) as slots 11 and 13 read it: the node at +0x28,
  * an int at +0x30 that must be non-zero, one at +0xe0 that must be zero, the
- * receiver at +0xe8 (tlg_game_object016adf60.h's), the mark at +0xf0 and the
+ * receiver at +0xe8 (tlg_game_subcharacterproxyext.h's), the mark at +0xf0 and the
  * two vectors kept at +0x100 and +0x110 */
 struct Object007b2d50 /* derived name */
 {

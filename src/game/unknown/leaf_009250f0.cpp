@@ -6,6 +6,7 @@
 #include "tlg_game_object016c79e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_objects057c9390.h"
 
 /* derived names: the component at +0x258 of the class below, as its slots
  * 20, 24 and 26 call it (leaf_00925210.cpp's Member00925210_258 the same
@@ -121,8 +122,7 @@ class Object016b0d90 : public Object016c79e0 /* derived name */
     int FUN_0092ac70(); /* derived name */
 
   private:
-    u8 unknown4a4[0x1c];
-    int unknown4c0; /* +0x4c0: 1 while FUN_0092ac70 sets neither flag of the registry */
+    int Command; /* +0x4cc: "Command" */
 };
 
 /* derived names: slot 20 of the vtable at 0x16b0d90: after FUN_0092ae10 and
@@ -237,21 +237,6 @@ int Object016b0d90::slot27()
     unknown494 = 1;
     return 1;
 }
-
-/* derived names: the registry at +0xa8 of the object at 0x57c9390, as far
- * as FUN_0092ac70 sets its two flags */
-struct Member057c9390_a8 { /* derived name */
-    u8 unknown0[0x21b0];
-    int unknown21b0; /* +0x21b0 */
-    int unknown21b4; /* +0x21b4 */
-};
-
-struct Object057c9390 { /* derived name: the object, seen from here */
-    u8 unknown0[0xa8];
-    Member057c9390_a8 *unknowna8; /* +0xa8 */
-};
-
-extern Object057c9390 *D_57c9390;
 
 /* derived names: called by slot 20: the node at +0x258 attached to this one
  * (slot 5, under the world's write lock) when it is not this one's already;

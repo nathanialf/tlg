@@ -456,9 +456,12 @@ inline void registerSpellSystemTask()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 3891/7360 in the wide mini (r80/run80.sh): registerSpellSystemParameter stays a call
-// at the link (cost 830 over 325 after the last-call bonus) where the base holds it in line; the
-// lead of leaf_007dfc40.cpp (Record002033c0::set out of line, static helpers) covers it.
+// NONMATCHING: 3952/7360 in the whole module (D116, D117): the Name-assign reload, as in
+// leaf_0087afb0.cpp. From 0xa59431 the base compares the record's old name index in memory and reads
+// it again after the lock inc of the new one (cmp [rbp-0xac], ebx; then mov edi, [rbp-0xac]; test
+// rdi, rdi); this build loads it once before the compare (test edi, edi), and the new index takes
+// r14d where the base has ebx (0xa5941d); the rest of SystemParameter's fields follow (35385 bytes
+// against 35417).
 /* derived name: the registrations of "SpellBasicParameter" and "SpellExtendParameter" and "SpellDebugParameter" and "SpellSystemParameter" and "SpellSystemParameterTable" and "SpellSystemTask", in this order */
 void FUN_00a54ad0()
 {

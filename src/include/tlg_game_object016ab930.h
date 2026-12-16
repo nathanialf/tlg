@@ -5,7 +5,7 @@
 
 #include <stddef.h>
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_names0135c310.h"
 #include "tlg_game_entry0134b7a0.h"
@@ -80,12 +80,12 @@ class Object016ab930 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
-    Array05943280<Names0135c310> names28;   /* +0x28 */
-    Array05943280<Entry016ab930> entries40; /* +0x40 */
+    Array01343a80<Names0135c310> names28;   /* +0x28 */
+    Array01343a80<Entry016ab930> entries40; /* +0x40 */
     u8 unknown58[0x8];
-    Array05943280<u32> values60; /* +0x60 */
-    Array05943280<u32> values78; /* +0x78 */
-    Array05943280<u32> values90; /* +0x90 */
+    Array01343a80<u32> values60; /* +0x60 */
+    Array01343a80<u32> values78; /* +0x78 */
+    Array01343a80<u32> values90; /* +0x90 */
     int unknowna8;               /* +0xa8: zero, stored after the table */
     u8 unknownac[0x4];
     u32 unknownb0[8]; /* +0xb0: zero from the constructor */

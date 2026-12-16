@@ -1,0 +1,69 @@
+llvm-3.7.1 local rule: a local function whose one use is the call being
+decided is always inlined, whatever its cost
+(no upstream state)
+
+Adopted with fwdzero-01 (docs/DECISIONS-2.md D117 and D116, round 1892X),
+the twelfth of the line's twenty-eight non-host patches in the glob's order
+(after jumpthread-01, before lcssa-01). The only other patch of the list
+that touches this file is inlinecall-01, applied before it (tenth); its
+hunk is in CallAnalyzer::analyzeCall, this one in getInlineCost.
+
+This patch CHANGES THE INLINER'S DECISION FOR ONE KIND OF CALLEE ONLY:
+in InlineCostAnalysis::getInlineCost, after the checks that return Never
+(no callee, an optnone caller, a callee that may be overridden, noinline
+on the callee or the call), a callee with local linkage whose only use is
+this call, and which isInlineViable accepts (no indirect branch or block
+address, no call to itself, no returns-twice call, no localescape:
+InlineCost.cpp:1405-1437, the test always_inline uses at :1364-1369),
+returns InlineCost::getAlways() without the cost walk. Unchanged: every
+other callee, the cost model and its constants, the thresholds, the
+inliner's order, the always-inliner. Through Inliner.cpp's shouldInline
+such a site is inlined at once (:307-313) and, as an outer site, is no
+reason to defer an inline into its callee (:376). It acts at both
+inlining stages: at the unit stage for a `static` function, at the link
+stage for a function the game module's step 3a made local (an `inline`
+function, linkonce_odr in its unit).
+
+Question (rounds 1882X to 1890X, tree x; tree s 1898S to 1906S): the
+base's large type registrars (FUN_007dfc40, FUN_00a54ad0, FUN_00f1b330,
+FUN_01161ee0) hold every registration in line, and their frames share the
+registrations' table temporaries the way one inlined function per
+registration does (InlineFunction's lifetime markers: distinct within a
+registration, shared across; tree s 1904S/1906S, e.g. 7dfc40's nine slots
+0xc8..0x108). In 3.7.1 the helper written per registration ends over the
+threshold once its callees are inlined into it: full costs 875 to 3150
+after the -15000 last-call bonus against 325 (x1886/q3/fullcosts.txt; the
+walk's early exit at 812 is what the remarks print: InlineCost.cpp
+:1067-1080, :1267, :1282-1287), so it stays a call.
+
+Census (round 1888X, x1888/lc2.tsv, lc1.tsv; main's whole module): at the
+link 708 decisions on a local callee with one use, 706 inlined, the one
+callee kept for cost is registerSpellSystemParameter (FUN_00a54ad0, a
+draft); at the unit stage 17447 such decisions, all inlined (highest cost
+-1035). No rowed caller keeps such a callee: the rows do not tell this
+rule from 3.7.1's, and the base's registrars need it.
+
+Evidence: D117 (scratch-archive x1888, x1890, x1892: the whole game module,
+0 rows moved alone and with fwdzero-01; with fwdzero-01 FUN_007dfc40 and
+FUN_00f1b330 equal).
+
+No public release has it: 3.3 to 4.0.0 return getAlways only for an
+always_inline call site (3.7.1 InlineCost.cpp:1364-1369, 4.0.0
+InlineCost.cpp:1467-1472) and treat a local one-use callee by the cost
+bonus alone (3.3 :959, 3.6.2 :1047, 3.7.1 :1114-1117, 4.0.0 :1260-1263).
+
+--- a/lib/Analysis/IPA/InlineCost.cpp	2026-12-16 00:00:00.000000000 +0000
++++ b/lib/Analysis/IPA/InlineCost.cpp	2026-12-16 00:00:00.000000000 +0000
+@@ -1385,6 +1385,12 @@
+       Callee->hasFnAttribute(Attribute::NoInline) || CS.isNoInline())
+     return llvm::InlineCost::getNever();
+ 
++  // A local function whose one use is this call is always inlined, whatever
++  // its cost, when it can be.
++  if (Callee->hasLocalLinkage() && Callee->hasOneUse() &&
++      isInlineViable(*Callee))
++    return llvm::InlineCost::getAlways();
++
+   DEBUG(llvm::dbgs() << "      Analyzing call of " << Callee->getName()
+         << "...\n");
+ 

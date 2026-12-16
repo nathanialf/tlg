@@ -12,13 +12,6 @@ extern Type00503fb0 *D_581fc60;
  * creation lock taken, the type left for Object016b8d40's constructor (`mov [0x59458a8], rax`
  * at 0x9013d1) and the object constructed in place: Object016b8d40's constructor (0xca34c0)
  * out of line, the rest inlined */
-// NONMATCHING: 101/123 in a mini with leaf_0139e0d0.cpp, 615 bytes as the base (round 1892S,
-// 2 compiles; the first, with the defaults in the initialiser list, 72/123: the base stores
-// +0x250 and the boxes before +0x1b8, so the defaults are the body's). Left: the base clears
-// +0x190 (a quadword) and +0x1a0 (16 bytes) after the second run and before the heap index's
-// read (0x90143f, 0x90144a); the build stores +0x1a0 first, right after the vptr, and +0x190
-// after the read; and the 16-byte store at +0x1c8 comes before fadeLerp's (the base's after
-// +0x1c4, 0x9014e7).
 Object016b9108 *FUN_009012d0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b0b08));

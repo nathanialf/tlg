@@ -14,7 +14,6 @@ const float FLOAT_ONE = 1.0f;
 extern const float FLOAT_ZERO;
 const float FLOAT_ZERO = 0.0f;
 const Float4Data FLOAT4_X = {1.0f, 0.0f, 0.0f, 0.0f};
-const Float4Data FLOAT4_Z = {0.0f, 0.0f, 1.0f, 0.0f};
 const Float3Data FLOAT3_LIMITS_90 = {-90.0f, 90.0f, 90.0f};
 /* derived name: Object016a9200's +0x30 is built from it lane by lane; the
  * link folds the copy, whose zeros merge with +0x40's after +0x50's store

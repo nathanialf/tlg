@@ -115,7 +115,7 @@ void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b
     nodeParents[0] = -1;
     nodeNames.setSize(nodes.size());
     for (unsigned i = 0; i < nodes.size(); ++i) {
-        const RdNode059473c0 *node = static_cast<const RdNode059473c0 *>(nodes.at(i).get());
+        const RdNode *node = static_cast<const RdNode *>(nodes.at(i).get());
         nodeBones.at(i) = skeleton.jointIndex(node->boneName);
         nodeNames.at(i) = node->boneName;
     }

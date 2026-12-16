@@ -135,10 +135,13 @@ struct alignas(16) Float4A { /* derived name */
  * reaches the link as integers) */
 extern const Float4Data FLOAT4_X; /* derived name */
 
-/* derived name: the z axis, defined the same way: copied to +0x70 and +0x80
- * by FUN_0042d4e0 (`mov eax, 0x3f800000; vmovd xmm1, eax` stored at +0x78,
- * the 1 at +0x88 a 64-bit integer store) */
-extern const Float4Data FLOAT4_Z; /* derived name */
+/* derived name: the z axis, a constant each unit sees: copied to +0x70 and
+ * +0x80 by FUN_0042d4e0 (`mov eax, 0x3f800000; vmovd xmm1, eax` stored at
+ * +0x78, the 1 at +0x88 a 64-bit integer store) and by Object016a9990's
+ * constructor, whose creator FUN_0042c640 keeps the constructor's own
+ * vectors (`mov ecx, 0x3f800000; vmovd xmm1, ecx` at 0x42c75c: the copies
+ * integer constants before the unit's vectoriser) */
+static const Float4Data FLOAT4_Z = {0.0f, 0.0f, 1.0f, 0.0f}; /* derived name */
 
 /* derived names: three floats constant-initialised the same way, -90, 90 and
  * 90: copied to +0x54 by FUN_005aa770 (the 8-byte store of the first two at

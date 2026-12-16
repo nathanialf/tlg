@@ -174,6 +174,14 @@ struct Entry01347f20 /* derived name */
 class Object016a79b0 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00293900 (0x293a0d to 0x293bb0): the
+     * tables emptied in order (each 256-bucket one a memset of its buckets
+     * and lists, then its pool), then 1 at +0x2a38, stored last */
+    Object016a79b0(const Name &name) : Object016b9108(name)
+    {
+        unknown2a38 = 1;
+    }
+
     virtual ~Object016a79b0();
 
     /* the list of names of a name, a new empty one made for a name not

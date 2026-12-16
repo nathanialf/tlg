@@ -7,34 +7,65 @@
 
 #include <stddef.h>
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
 /* FUN_006e0b10 registers it (FUN_00cbb0e0 at 0x6e10c7: the name
  * "ControllerExt", the parent "EntityExt", the size 0x48) with the field
- * records "controllerName" at +0x34 and "HasFocus" +0x38; +0x3c to +0x44
- * are not traced, and the derived class below puts its first field at
- * +0x44, in this one's tail padding */
-struct ControllerExt : Object01343880 {
+ * records "controllerName" at +0x34 and "HasFocus" +0x38, its own fields
+ * in EntityExt's tail padding. Its vtable is at 0x16c7810
+ * (config/vtables.derived.base.txt, stored by the creator of the class
+ * derived from it, FUN_0069b4c0, and by its destructors in
+ * leaf_006e1870.cpp). An entry of two lists of its owner (the pointer at
+ * 0x57c9390, its +0x28), keeping its place in each at +0x3c and +0x40 (-1
+ * when it is in none); the node that holds it decides the list
+ * (FUN_006e15a0). */
+class ControllerExt : public Object01343880
+{
+  public:
+    /* inlined in the creator of the class derived from it (FUN_0069b4c0,
+     * 0x69b5cd to 0x69b601): EntityExt's constructor, the vptr, the name
+     * and the focus cleared and both places -1 (one 16-byte store from
+     * 0x15345c0), then the entry put in its owner's lists (defined with the
+     * owner, tlg_game_owner006e1870.h) */
+    inline ControllerExt(const Name &name);
+    virtual ~ControllerExt();
+
     Name controllerName; /* +0x34: "controllerName" */
     int hasFocus;        /* +0x38: "HasFocus" (record kind 0) */
-    u8 unknown3c[0x8];
+    int index3c;         /* +0x3c: the place in the owner's first list */
+    int index40;         /* +0x40: the place in the owner's second list */
 };
 
 /* the class of the type D_58143e0 points to: FUN_007b3320 registers it
  * (FUN_00cbb0e0 at 0x7c3ca7: the name "CharacterControllerExt", the parent
  * "ControllerExt", the size 0xb0) with the field records named in quotes
  * below; the three arrays are arrays of names (record kind 0xa with the
- * array bit) */
-struct CharacterControllerExt : ControllerExt {
+ * array bit), each with its owner index from the thread's heap and its lock
+ * free from the creator. Its vtable is at 0x16ac5b0, stored by its creator
+ * FUN_0069b4c0 and its destructor FUN_0069b740 (the key function,
+ * leaf_0069b740.cpp); the destructor ends with a jump to ControllerExt's,
+ * FUN_006e1270. */
+class CharacterControllerExt : public ControllerExt
+{
+  public:
+    /* inlined in the creator FUN_0069b4c0 (0x69b606 to 0x69b70a): the base's
+     * constructor, the vptr, the fields cleared, the three lists' capacity
+     * set to 32 (FUN_01344d90, the emptying of an array of Names), then
+     * bit 0 of the flags (defined with ControllerExt's, in
+     * tlg_game_owner006e1870.h) */
+    inline CharacterControllerExt(const Name &name);
+
+    virtual ~CharacterControllerExt();
+
     unsigned characterControllerFlags; /* +0x44: "CharacterControllerFlags" */
     Name type;                         /* +0x48: "Type" */
     /* +0x4c: "Mode" (FUN_00645500 compares its index with a name's) */
     Name mode;
-    Array05943280<Name> proxyCommands;          /* +0x50: "ProxyCommands" */
-    Array05943280<Name> requestControlCommands; /* +0x68: "RequestControlCommands" */
-    Array05943280<Name> controlCommands;        /* +0x80: "ControlCommands" */
+    Array01343a80<Name> proxyCommands;          /* +0x50: "ProxyCommands" */
+    Array01343a80<Name> requestControlCommands; /* +0x68: "RequestControlCommands" */
+    Array01343a80<Name> controlCommands;        /* +0x80: "ControlCommands" */
     Name callLuaCommandLine;                    /* +0x98: "CallLuaCommandLine" */
     Name debugRequestControlCommand;            /* +0x9c: "DebugRequestControlCommand" */
     Name missionCommand;                        /* +0xa0: "MissionCommand" */
@@ -44,7 +75,9 @@ struct CharacterControllerExt : ControllerExt {
     Name demoGraphName;
 };
 
-static_assert(offsetof(ControllerExt, hasFocus) == 0x38 && sizeof(ControllerExt) == 0x48 &&
+static_assert(offsetof(ControllerExt, controllerName) == 0x34 &&
+                  offsetof(ControllerExt, hasFocus) == 0x38 &&
+                  offsetof(ControllerExt, index40) == 0x40 && sizeof(ControllerExt) == 0x48 &&
                   offsetof(CharacterControllerExt, characterControllerFlags) == 0x44 &&
                   offsetof(CharacterControllerExt, mode) == 0x4c &&
                   offsetof(CharacterControllerExt, proxyCommands) == 0x50 &&

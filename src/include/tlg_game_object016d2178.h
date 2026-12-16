@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rdnode.h"
 #include "tlg_math.h"
 
 /* derived names: an entry of the two tables at +0x4b8 and +0x6d8 of the
@@ -20,22 +21,6 @@ struct Entry016d2178 { /* derived name */
     Name name;         /* +0x4 */
     u8 unknown8[0x8];
     Entry016d2178 *next; /* +0x10 */
-};
-
-/* a node of the ragdoll (the RdNode array's elements): the executable
- * registers the type as "RdNode" (0x59473c0, 0x350 bytes, parent "Entity",
- * which is Object016b85e0; 0xe4abda in FUN_00e10cd0) with the fields
- * active (+0x238), boneName (+0x23c), stiffness (+0x244), damping (+0x248)
- * and rdNodeFlags (+0x24c); those names are facts, the rest of the node is
- * not traced */
-class RdNode059473c0 : public Object016b85e0 /* derived name */
-{
-  public:
-    int active;      /* +0x238 */
-    Name boneName;   /* +0x23c: the skeleton's bone it follows (FUN_00d4a7a0) */
-    float stiffness; /* +0x244 */
-    float damping;   /* +0x248 */
-    u32 rdNodeFlags; /* +0x24c */
 };
 
 /* derived names: the class whose vtable is at 0x16d2178
@@ -59,7 +44,7 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     virtual ~Object016d2178();        /* FUN_013b4d70, not written */
 
     /* the registered RdNode array (+0x240): each a counted reference to an
-     * RdNode059473c0 */
+     * RdNode */
     const Array01343a80<Ref00503fb0<Object016b9108>> &rdNodes() const /* derived name */
     {
         return RdNode;

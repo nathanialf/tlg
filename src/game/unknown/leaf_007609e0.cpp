@@ -9,14 +9,14 @@
  * constructor's call) */
 extern Type059458a8 *D_5817460;
 
-/* derived name: the creator of Object00760bc0, the registered "ProxyDebugMesh" (the creator
+/* derived name: the creator of ProxyDebugMesh (the creator
  * shape: the first argument is not used): its bytes allocated, the creation
  * lock taken, the type's record left, and the object constructed in place:
  * Object016ba190's constructor (0xd23490) out of line, the rest in line */
 Object016b9108 *FUN_007609e0(void *, const Name &name)
 {
-    void *memory = operator new(sizeof(Object00760bc0));
+    void *memory = operator new(sizeof(ProxyDebugMesh));
     D_59458a4.lock();
     D_59458a8 = D_5817460;
-    return new (memory) Object00760bc0(name);
+    return new (memory) ProxyDebugMesh(name);
 }

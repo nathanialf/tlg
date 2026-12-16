@@ -212,7 +212,7 @@ class Object016cb260 : public Base016cb260 /* derived name */
  * (config/vtables.derived.base.txt, stored by its constructor FUN_005c6060
  * and its complete destructor FUN_005c6620), 0x1910 bytes (`mov edi,
  * 0x1910` before operator new in its creator FUN_005c1730), derived from
- * Object016cb108 (the constructor calls 0x13589f0 first, the destructor
+ * PaVariableExt (the constructor calls 0x13589f0 first, the destructor
  * ends in a jump to 0x1358d70), Object016cb260 at +0x190 and Part016abc58
  * at +0x15e0. The complete
  * destructor FUN_005c6620 (leaf_005c6620.cpp, the class's key function, so
@@ -242,7 +242,7 @@ struct Part016abc58 /* derived name */
     WeightedEntry0135de10 entry108; /* +0x108 */
 };
 
-class Object016abc58 : public Object016cb108,
+class Object016abc58 : public PaVariableExt,
                        public Object016cb260,
                        public Part016abc58 /* derived name */
 {

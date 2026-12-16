@@ -94,26 +94,7 @@ inline Object016c7020 &dispPoseNames05ad4468() /* derived name */
 /* derived names: the registration of the class "condorA_homingHead" under "BhvNode" (0x28 bytes),
  * once, on the heap of the table's third owner (the thread's heap switched and put back in line, as
  * FUN_00d457d0): no fields; the local array locked and unlocked, then the registry's entry
- * (0x1162165) */
-inline void registerCondorAHomingHead()
-{
-    Owner05943280 *saved = D_16dc090;
-    if (!saved) {
-        saved = D_5943280[0];
-        D_16dc090 = saved;
-    }
-    D_16dc090 = D_5943280[2];
-    if (!D_5ad40e0) {
-        Array01343a80<Record002033c0> fields;
-        fields.lock.lock();
-        fields.lock.unlock();
-        D_5ad40e0 = FUN_00cbb0e0(D_5945a38, condorAhomingHeadName(), bhvNodeName().index, 0x28,
-                                 &fields, 0x100, FUN_01161690, FUN_011617e0, 0, 4);
-    }
-    D_16dc090 = saved;
-}
-
-/* derived names: the registration of the class "condorA_homingHead_Instance" under
+ * (0x1162165). Then the registration of the class "condorA_homingHead_Instance" under
  * "BhvNodeInstance" (0x10f0 bytes), once, on the heap of the table's third owner (the thread's heap
  * switched and put back in line, as FUN_00d457d0): its fields, each set on one record and appended
  * to a locked local array under the array's lock: "sys_debug_disp" at +0x194 (kind 0x0);
@@ -129,17 +110,29 @@ inline void registerCondorAHomingHead()
  * at +0x1dc (kind 0x4); "_limit_rad_side" at +0x1e0 (kind 0x4); then the registry's entry
  * (0x11649e1) */
 
-// NONMATCHING: 2364/2372 in the wide mini (r80/run80.sh): one stack slot, the first registration's
-// lock wait argument at [rbp-0x50] where the base has [rbp-0x40] (0x1161fa8); the instance
-// registration is written in this function's body because the base keeps it in line while a
-// separate inline function costs 585 over the link's 325 after the last-call bonus; lead: the
-// order of the two registrations' locals (stack colouring).
-/* derived name: the registrations of "condorA_homingHead" and "condorA_homingHead_Instance", in this order */
+/* derived name: the registrations of "condorA_homingHead" and "condorA_homingHead_Instance", in
+ * this order, both written in this body: the base keeps the second in line, which a separate inline
+ * function does not get (585 over the link's 325 after the last-call bonus), and the frame orders
+ * the second lock's wait locals first ([rbp-0x40] the first's timeout and the second's time,
+ * 0x1161fa8 and 0x11622fe), as two lock calls inlined here in turn place them */
 void FUN_01161ee0()
 {
-    registerCondorAHomingHead();
-
     Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5ad40e0) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_5ad40e0 = FUN_00cbb0e0(D_5945a38, condorAhomingHeadName(), bhvNodeName().index, 0x28,
+                                 &fields, 0x100, FUN_01161690, FUN_011617e0, 0, 4);
+    }
+    D_16dc090 = saved;
+
+    saved = D_16dc090;
     if (!saved) {
         saved = D_5943280[0];
         D_16dc090 = saved;

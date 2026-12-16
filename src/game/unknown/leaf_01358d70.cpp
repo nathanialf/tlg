@@ -12,7 +12,7 @@
 // array emptied with clearOwned now gives the base's owner lookup at 0x1358e31 and every instruction to 0x13593a8
 // is equal. Left: the nested loop over the arrays at +0x58 (0x13593a8 to 0x1359403) takes the counter in r15d and
 // the cursor in r12 where the base has r12d and r15, and pads its inner loop's head with one more nop (the 16 bytes).
-Object016cb108::~Object016cb108()
+PaVariableExt::~PaVariableExt()
 {
     const int works = array170.size();
     for (int i = 0; i < works; ++i)

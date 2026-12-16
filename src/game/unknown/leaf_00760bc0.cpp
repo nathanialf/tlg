@@ -4,4 +4,4 @@
 
 /* derived name: the complete destructor, its own body empty: the base
  * destructor runs as a tail call (the class: tlg_game_object013d35e0.h) */
-Object00760bc0::~Object00760bc0() {}
+ProxyDebugMesh::~ProxyDebugMesh() {}

@@ -117,22 +117,23 @@ class Object016a76f8 : public Object00c254e0 /* derived name */
 static_assert(sizeof(Object016a76f8) == 0x540 && __builtin_offsetof(Object016a76f8, flags) == 0x100,
               "Object016a76f8: the registered DebugGeometry");
 
-/* derived names: a class derived from Object016a76f8, its vtable at
- * 0x16ac868 (stored by its creator FUN_007609e0); its complete destructor
+/* ProxyDebugMesh (registered: size 0x540, parent DebugGeometry =
+ * Object016a76f8), its vtable at 0x16ac868 (stored by its creator
+ * FUN_007609e0 at 0x760b77); its complete destructor
  * FUN_00760bc0 (leaf_00760bc0.cpp) has its own body empty, so the base
  * destructor runs as a tail call; slot 1 (0x760bd0) the deleting destructor
  * calling 0x204320 before operator delete. Built in line by the creator:
  * Object016a76f8's constructor, then bit 4 of the flags at +0x38
  * (`or byte [rbx+0x38], 0x10` at 0x760b8b) */
-class Object00760bc0 : public Object016a76f8 /* derived name */
+class ProxyDebugMesh : public Object016a76f8
 {
   public:
-    Object00760bc0(const Name &name) : Object016a76f8(name)
+    ProxyDebugMesh(const Name &name) : Object016a76f8(name)
     {
         renderableFlags |= 0x10;
     }
 
-    virtual ~Object00760bc0();
+    virtual ~ProxyDebugMesh();
 };
 
 /* derived names: a counted reference to such an object, given up by
