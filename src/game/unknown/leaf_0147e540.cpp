@@ -15,7 +15,7 @@ extern int D_5ad7970;
 extern int D_5ad7974;
 
 /* derived name: the product of two rotations (leaf_013439c0.cpp) */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16d7078
  * (config/vtables.derived.base.txt, stored by FUN_0122be10), derived from

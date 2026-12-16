@@ -88,6 +88,69 @@ static const Vector4 VECTOR_Y(0.0f, 1.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Z(0.0f, 0.0f, 1.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_W(0.0f, 0.0f, 0.0f, 1.0f); /* derived name */
 
+/* derived names: the rotation blends every four-float type shares (Float4A,
+ * Vector4Loop: lanes by index, a constructor from four floats, set()). The
+ * dot product of two, lane by lane. */
+template <typename T> inline float dotLanes(const T &a, const T &b) /* derived name */
+{
+    float r = 0.0f;
+    for (int i = 0; i < 4; ++i)
+        r += a[i] * b[i];
+    return r;
+}
+
+/* derived name: `from` moved toward `to` by the weight, lane by lane */
+template <typename T> inline T lerp(const T &from, const T &to, float weight) /* derived name */
+{
+    T r;
+    for (int i = 0; i < 4; ++i)
+        r[i] = from[i] + (to[i] - from[i]) * weight;
+    return r;
+}
+
+/* derived name: the rotation `from` turned toward `to` by the weight along
+ * the straight line, `to` negated first when the dot product is negative,
+ * then normalised; VECTOR_W when the blend is too short to normalise (its
+ * squared length at most VECTOR_EPSILON_SQ_VALUE) */
+template <typename T>
+static inline T nlerp(const T &from, const T &to, float weight) /* derived name */
+{
+    T target(to[0], to[1], to[2], to[3]);
+    if (dotLanes(from, target) < 0.0f)
+        target = T(-target[0], -target[1], -target[2], -target[3]);
+    const T r = lerp(from, target, weight);
+    const float length2 = dotLanes(r, r);
+    if (length2 > VECTOR_EPSILON_SQ_VALUE) {
+        const float scale = 1.0f / sqrtf(length2);
+        return T(r[0] * scale, r[1] * scale, r[2] * scale, r[3] * scale);
+    }
+    const Float4 w(VECTOR_W);
+    return T(w.x, w.y, w.z, w.w);
+}
+
+/* derived name: the rotation `from` turned toward `to` by the weight, the
+ * shorter way (`to` negated in place when the dot product is negative): along
+ * the arc (the arc cosine of the dot product, each sine over the arc's sine)
+ * when the two are more than a little apart (FUN_00f6ee70 and its inline
+ * copies), else nlerp */
+template <typename T>
+static inline T slerp(const T &from, const T &to, float weight) /* derived name */
+{
+    const float d = dotLanes(from, to);
+    T target(to[0], to[1], to[2], to[3]);
+    if (d < 0.0f)
+        target.set(-target[0], -target[1], -target[2], -target[3]);
+    const float cosine = fabsf(d);
+    if (cosine >= 0.95f)
+        return nlerp(from, target, weight);
+    const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
+    const float sine = sqrtf(1.0f - cosine * cosine);
+    const float a = sinf((1.0f - weight) * angle) / sine;
+    const float b = sinf(weight * angle) / sine;
+    return T(from[0] * a + target[0] * b, from[1] * a + target[1] * b, from[2] * a + target[2] * b,
+             from[3] * a + target[3] * b);
+}
+
 /* derived name: a lane mask, four 32-bit integer lanes, all ones where a
  * lane is chosen. Built as one vector (each initializer stores it with the
  * other constants, 16 bytes from the pool) and read as integers: the base

@@ -33,7 +33,7 @@ Float4A FUN_01343bb0(const Float4A &point, const Float4 &rotation); /* derived n
 /* derived name: the product of two rotations, written to its first argument
  * (leaf_013439c0.cpp: its definition's signature, as func_00fda5c0.cpp
  * declares it) */
-void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived name: each enabled joint's world transform taken into the frame
  * of a root transform: the position less the root's, turned by the root's

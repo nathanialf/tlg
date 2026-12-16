@@ -487,6 +487,62 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first,
     return 1;
 }
 
+/* derived names: the rotation that turns the axis onto the direction (x, y,
+ * z), both of unit length, the shorter way: the cross product of the two
+ * with a zero w, the dot product plus VECTOR_ONE's lane in w (VECTOR_MASK_W's
+ * pick, read through the address chosen); when the two point opposite ways
+ * (w within 1e-10 of zero) a half turn about an axis square to the axis:
+ * the cross product of the axis with VECTOR_Y, or with VECTOR_Z or VECTOR_X
+ * by the axis's larger lanes, turned back across the axis and the direction
+ * (each lane by the sign of the dot product against VECTOR_ZERO's lane).
+ * Then made of unit length and returned through the hidden pointer (one
+ * unaligned store, 0xf544ce). FUN_013d0100, FUN_0140c010 and FUN_01436020
+ * call it. */
+// NONMATCHING: 803 bytes for 807, 78/186 by position (round 1928C, 1 compile). Every operation and
+// block is the base's (the picks through the address chosen, VECTOR_MASK_W read as two 8-byte
+// integers, the half turn's three cross products, the root and the one unaligned store). Left: (1)
+// VECTOR_ZERO's lanes 1 and 2: the base loads them in the first block (0xf543d7) and compares in
+// the later ones; here each is loaded where its pick is (the pick's select, made a branch by
+// CodeGenPrepare, splits the block there: the compares' loads must precede the first pick in the
+// IR); (2) other's copy: the base reads both halves before the four stores (0xf5431d), as a
+// temporary copied whole; (3) the products' operand order (Reassociate ranks: the base's axis x is
+// read again after the first cross product, its y and z are not); (4) the mask's high half read
+// after lane 0's load (0xf5427b).
+Float4A FUN_00f541c0(const Float4Data &axis, float x, float y, float z) /* derived name */
+{
+    Float4A turn(axis.y * z - axis.z * y, axis.z * x - axis.x * z, axis.x * y - axis.y * x, 0.0f);
+    const float cosine = axis.x * x + axis.y * y + axis.z * z;
+    const Vector4 cosines(cosine, cosine, cosine, cosine);
+    const Vec4 sum = _mm_add_ps(cosines.v, VECTOR_ONE.v);
+    const Float4A plusOne(lane(sum, 0), lane(sum, 1), lane(sum, 2), lane(sum, 3));
+    if (fabsf(plusOne.x) > 1e-10f) {
+        turn = select(turn, plusOne, VECTOR_MASK_W);
+    } else {
+        const float ax = axis.x > 0.0f ? axis.x : -axis.x;
+        const float ay = axis.y > 0.0f ? axis.y : -axis.y;
+        const float az = axis.z > 0.0f ? axis.z : -axis.z;
+        const Float4A other(ax >= az ? VECTOR_Z : VECTOR_X);
+        const Float4Data &square =
+            ax >= ay ? VECTOR_Y.data() : static_cast<const Float4Data &>(other);
+        const float px = axis.y * square.z - axis.z * square.y;
+        const float py = axis.z * square.x - axis.x * square.z;
+        const float pz = axis.x * square.y - axis.y * square.x;
+        const float ex = axis.y * pz - axis.z * py;
+        const float ey = axis.z * px - axis.x * pz;
+        const float ez = axis.x * py - axis.y * px;
+        const float gx = y * pz - z * py;
+        const float gy = z * px - x * pz;
+        const float gz = x * py - y * px;
+        const Float4A plus(gx + ex, gy + ey, gz + ez, 0.0f);
+        const Float4A minus(ex - gx, ey - gy, ez - gz, 0.0f);
+        turn.set((cosine < lane(VECTOR_ZERO.v, 0) ? minus : plus).x,
+                 (cosine < lane(VECTOR_ZERO.v, 1) ? minus : plus).y,
+                 (cosine < lane(VECTOR_ZERO.v, 2) ? minus : plus).z, 0.0f);
+    }
+    const float scale = 1.0f / sqrtf(dotLanes(turn, turn));
+    return Float4A(turn.x * scale, turn.y * scale, turn.z * scale, turn.w * scale);
+}
+
 /* derived name: the rotation that looks from a point toward another, its up
  * toward a third. `axes` names the rows: the forward row in its high four
  * bits, the up row in its low four, the side taking the row left over (and

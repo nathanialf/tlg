@@ -168,7 +168,7 @@ void Object016d6668::FUN_0146f820(const Frame016c1128 &target, const Frame016c11
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
-    FUN_01401f60(turn, &from, to);
+    FUN_01401f60(&turn, &from, to);
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);

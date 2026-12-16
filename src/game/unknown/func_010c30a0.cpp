@@ -246,7 +246,7 @@ void FUN_010c38d0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
  * kept out of line (NOINLINE, D106): the base calls it at both its sites
  * (k106.tsv, round 1864S), 94 bytes: under the link's threshold, so this
  * build would inline it at a written call */
-NOINLINE Float4A &FUN_0140c010(Float4A &result, const Float4 &value) /* derived name */
+NOINLINE const Float4Data &FUN_0140c010(Float4A &result, const Float4 &value) /* derived name */
 {
     result = FUN_00f541c0(VECTOR_X.data(), value.x, value.y, value.z);
     return result;

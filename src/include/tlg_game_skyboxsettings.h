@@ -12,8 +12,8 @@
 
 /* derived names: a rotation from three angles, and the product of two
  * rotations (leaf_0020c3b0.cpp, leaf_013439c0.cpp; both out of line) */
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z);                  /* derived name */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_0020c3b0(Float4A *rotation, float x, float y, float z);         /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* FUN_00d52460 registers it (FUN_00cbb0e0 at 0xd56325: the name
  * "SkyBoxSettings", the parent the root's type, the size 0x160, the type at

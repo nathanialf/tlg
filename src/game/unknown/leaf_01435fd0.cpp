@@ -6,11 +6,13 @@
  * which computes the vector from the object at 0x5ad3530 instead of an object
  * argument (the same FUN_00f541c0 call; the result written with an aligned
  * move, its first argument returned): copies into out the vector read back
- * through the returned reference, the second argument passed through. */
-const Float4 &FUN_01436020(Float4A &result, const Float4 &value); /* derived name */
+ * through the returned reference, the second argument passed through. The
+ * out is untyped as FUN_01401f60's (round 1926C) and the reference returned
+ * is the four floats as plain data (FUN_013d0100's ruling, round 1928C). */
+const Float4Data &FUN_01436020(Float4A &result, const Float4 &value); /* derived name */
 
-NOINLINE void FUN_01435fd0(Float4 &out, const Float4 &value) /* derived name */
+NOINLINE void FUN_01435fd0(void *out, const Float4 &value) /* derived name */
 {
     Float4A result;
-    out = FUN_01436020(result, value);
+    *static_cast<Float4Data *>(out) = FUN_01436020(result, value);
 }

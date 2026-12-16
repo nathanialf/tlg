@@ -29,52 +29,25 @@ struct Corner010d21a0 { /* derived name */
 /* derived name: the rotation that looks from the corner along its front
  * edge, its up toward the up edge, w not negative; the identity when the
  * front edge is too short. FUN_012de010 is its bytes in another unit. */
-// NONMATCHING: 74/100 at the base's 450 bytes (round 890C, three compiles).
-// Equal: the frame, the call, the rotation's w made positive, both copies of
-// the unit's VECTOR_W (the whole one before the call, the lanes' after it).
-// Left: the entry's order. The base loads every float before the first
-// subtraction, in pairs with the corner first (origin.x, front.x, origin.y,
-// front.y, up.x, up.y, origin.z, front.z, up.w; up.z after three of the
-// subtractions), then subtracts front.x, front.y, up.y, up.x, front.z, up.z;
-// the build loads and subtracts one float at a time. An edge returned by value
-// as three floats moved the stores (77/100) and not the loads; the x and y
-// read as a pair before z is the lead (a type whose first two floats travel
-// together).
-// Round 1776F: FUN_013cee80 takes the four-float vector (Vector4Loop) and getRotation holds one; its lanes
-// cross into this function's Float4A one by one, so the four picks are stored straight into the result where
-// the base stores them into the quaternion and copies it whole (`vmovaps` 0x10d230a, 0x10d2312): 46/100, 431 bytes. The copy
-// returns when this function's rotation is the same class (the four-float merge's later stage).
-// Round 1778F: getRotation takes the class; this function's rotation is a parameter still typed Float4A, so
-// the quaternion's lanes cross here. Measured with the parameter on the class (the whole copy 0x10d230a,
-// 0x10d2312 returns: 74/100 at the base's 450 bytes): not kept, because the whole assignment of the unit's
-// VECTOR_W before the call can then only be written as a cast between two four-float models; it waits for
-// the unit constants typed on the class.
-// Round 1792F (two compiles, no cast): on Vector4 (`rotation = VECTOR_W` before the call, a Vector4 from
-// q's four lanes after): the first copy whole as the base, but q's lanes built in registers (`vinsertps`)
-// and the failed arm's copy whole: 34/100, 411 B. On Vector4Loop with the first copy
-// `Vector4Loop(lane(VECTOR_W.v, 0), ...)`, the failed arm `const Float4A w(VECTOR_W); rotation.set(...)`:
-// q's whole copy and the failed arm's two 64-bit loads are the base's, but the first copy becomes the
-// lanes' integer moves too (12/106 in order, 57 aligned, 461 B). Lead: on Vector4Loop, the first copy as
-// the unit's own whole form `_mm_store_ps(rotation.v, VECTOR_W.v)` (an aligned store of the loaded
-// vector, no cast).
-void FUN_010d21a0(Float4A &rotation, const Corner010d21a0 &corner) /* derived name */
+// NONMATCHING: 96/100 at the base's 450 bytes in a mini with func_00f509e0.cpp (round 1920C). The two
+// points made relative by relativeTo (defined in func_00f509e0.cpp, inlined by the link) give the base's
+// entry, loads and subtractions in its order; the rotation taken as the four-float vector class (the
+// unit's VECTOR_W stored whole first, getRotation's quaternion copied whole, the failed arm's two 64-bit
+// loads) gives its size and every copy. Left: the up point's w (`mov [rbp-0x94], eax`) is stored before
+// the rotation's `vmovaps` here and after it and the two zero arguments in the base; the DAG keeps the
+// stores in IR order (no combiner alias analysis on X86, DAGCombiner.cpp:11326), so the base's IR stores
+// w after the rotation. Lead: the source construct that sets the up point's w after the rotation store.
+void FUN_010d21a0(Vector4Loop &rotation, const Corner010d21a0 &corner) /* derived name */
 {
-    const float x = corner.front.x - corner.origin.x;
-    const float y = corner.front.y - corner.origin.y;
-    const float z = corner.front.z - corner.origin.z;
-    Float4A up;
-    up.x = corner.up.x - corner.origin.x;
-    up.y = corner.up.y - corner.origin.y;
-    up.z = corner.up.z - corner.origin.z;
-    up.w = corner.up.w;
-    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    const Float4A to = relativeTo(corner.front, corner.origin.x, corner.origin.y, corner.origin.z);
+    const Float4A up = relativeTo(corner.up, corner.origin.x, corner.origin.y, corner.origin.z);
+    _mm_store_ps(rotation.v, VECTOR_W.v);
     Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, x, y, z, 1)) {
-        Vector4Loop q;
-        matrix.getRotation(q);
-        rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, to.x, to.y, to.z, 1)) {
+        matrix.getRotation(rotation);
     } else {
-        rotation = VECTOR_W;
+        const Float4A w(VECTOR_W);
+        rotation.set(w.x, w.y, w.z, w.w);
     }
 }
 

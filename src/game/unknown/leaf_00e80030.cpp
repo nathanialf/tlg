@@ -8,7 +8,7 @@
  * pushed (FUN_00c8ab10) and 1 is returned; else 0 (no results). The row keeps
  * its FUN_ name until a ruling, as leaf_00e7e520.cpp's. derived names
  * otherwise. */
-void FUN_013439c0(Float4A *product, const Float4 *first, const Float4 *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 namespace LuaBindings
 {

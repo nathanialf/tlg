@@ -111,54 +111,20 @@ struct Blend0147b1d0 { /* derived name */
 };
 
 /* derived names: the rotation followed by the blend's offset (FUN_013439c0),
- * interpolated toward the blend's target by its fraction, the target taken on
- * the product's side: a spherical interpolation while the cosine is under 0.95
- * (the arc cosine clamped to [-1, 1], the sines over sqrt(1 - c * c)), else a
- * linear one with the target's side taken again from the dot product,
- * normalised, VECTOR_W when its squared length is 1e-10 or less (the form of
- * leaf_00785910.cpp) */
-// NONMATCHING: 135/147 single-unit, 665 bytes for 665 (four compiles; the third form). Every block,
-// the frame and the spills are the base's; left are operand order and scheduling: the base loads the
-// fraction before the product's copy, extracts the product's y and z lanes before the target's in the
-// first dot product, adds from*a first in the spherical sum (`vaddps xmm0, xmm1, xmm0`), and in the
-// linear branch's dot product sums (z + x) and (w + y). Measured (fourth compile, 129/147, three
-// changes at once: the fraction declared before the copy, the sum written to*b + from*a, the second
-// dot product to*from): the load order became the base's, the first dot's multiplies turned around
-// and the spill slots of the product and the target swapped.
+ * turned toward the blend's target by its fraction (slerp, tlg_game_vector.h) */
+// NONMATCHING: 124/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1926C: one
+// signature for FUN_013439c0, so the link marks the product nocapture and forwards it): the frame,
+// spills, load order (target, fraction, product) and arc sum are the base's; left the target and the
+// product in swapped registers (xmm6/xmm7) and the nlerp's dot sums commuted. The product copied
+// first (`const Float4A from(product)`, scratch c1926/r1926/u147c.cpp) gives the base's registers
+// but loads the product before the fraction and commutes the arc sum: 138/147. Lead: what makes
+// the target's vector the later allocated one with the product read after the fraction.
 void FUN_0147b1d0(Float4A *out, const Blend0147b1d0 *blend,
                   const Float4A *rotation) /* derived name */
 {
     Float4A product;
     FUN_013439c0(&product, rotation, &blend->offset);
-    const Float4A from = product;
-    Float4 to = blend->target;
-    const float t = blend->t;
-    const float dot = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w;
-    if (dot < 0.0f)
-        to = Float4(-to.x, -to.y, -to.z, -to.w);
-    const float cosine = fabsf(dot);
-    Float4A result;
-    if (cosine < 0.95f) {
-        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
-        const float inverse = 1.0f / sqrtf(1.0f - cosine * cosine);
-        const float a = sinf((1.0f - t) * angle) * inverse;
-        const float b = sinf(t * angle) * inverse;
-        result = Float4A(from.x * a + to.x * b, from.y * a + to.y * b, from.z * a + to.z * b,
-                         from.w * a + to.w * b);
-    } else {
-        if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f)
-            to = Float4(-to.x, -to.y, -to.z, -to.w);
-        const Float4 lerp(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
-                          from.z + (to.z - from.z) * t, from.w + (to.w - from.w) * t);
-        const float length = lerp.x * lerp.x + lerp.y * lerp.y + lerp.z * lerp.z + lerp.w * lerp.w;
-        if (length > 1e-10f) {
-            const float scale = 1.0f / sqrtf(length);
-            result = Float4A(lerp.x * scale, lerp.y * scale, lerp.z * scale, lerp.w * scale);
-        } else {
-            result = Float4A(VECTOR_W);
-        }
-    }
-    *out = result;
+    *out = slerp(product, Float4A(blend->target), blend->t);
 }
 
 /* derived names: this file's 32-byte tree node, as TreeNode013dfc20

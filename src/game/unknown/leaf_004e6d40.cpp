@@ -10,7 +10,7 @@ extern Name D_57d92f4; /* "BUTTERFLY_fly_rest" */
 extern Name D_57d92c4; /* "BUTTERFLY_fly_end" */
 
 /* the product of two rotations (tlg_game_object00774560.h) */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: slot 22 of the vtable at 0x16aa5d8: the base class's
  * position and rotation, then, in any of the four flying states (the name

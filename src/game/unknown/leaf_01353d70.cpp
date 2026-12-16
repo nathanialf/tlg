@@ -73,8 +73,8 @@ struct JointSet01353d70 {  /* derived name */
 };
 
 void FUN_01353fd0(JointSet01353d70 *set, int index); /* derived name: resolves a joint */
-void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);       /* derived name */
-void FUN_013439c0(Float4 *product, const Float4 *first, const Float4 *second); /* derived name */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 // NONMATCHING: FUN_01353d70 530/597 bytes single-unit (currentHeapIndex() is a call here; the link
 // inlines it, so a mini with leaf_0139e0d0.cpp is the test): the base loads the three VECTOR_W
@@ -108,8 +108,7 @@ inline Float4A turned(const Float4A &point, const Float4A &rotation)
 inline Float4A product(const Float4A &first, const Float4A &second)
 {
     Float4A out;
-    FUN_013439c0(reinterpret_cast<Float4 *>(&out), reinterpret_cast<const Float4 *>(&first),
-                 reinterpret_cast<const Float4 *>(&second));
+    FUN_013439c0(&out, &first, &second);
     return out;
 }
 

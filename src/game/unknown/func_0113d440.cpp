@@ -532,15 +532,16 @@ void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
 
 /* derived name: the rotation that takes the x axis to a direction
  * (leaf_0140b340.cpp) */
-void FUN_0140b340(Float4 &out, const Float4 &value); /* derived name */
+void FUN_0140b340(void *out, const Float4 &value); /* derived name */
 
 /* derived name: FUN_01435930's move and turn, then out's rotation turned
  * further by the rotation at +0xe0 conjugated by the turn that takes the x
  * axis to that rotation's own x axis; stored back as FUN_01435930 does */
 // NONMATCHING: 76/124, 555 bytes for 522 (round 1828F, 2 compiles). Left: FUN_01435930's store order (this
 // file's VECTOR_W lane before the frame's rotation slot, 0x1435aba); the turn FUN_0140b340 writes is handed to
-// FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4 type (FUN_0140b340's
-// rowed signature) needs a Float4A copy here (16 bytes more frame, four stores).
+// FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4 type needs a Float4A
+// copy here (16 bytes more frame, four stores). Lead: FUN_0140b340's out is untyped since round 1928C, so
+// the turn can be the aligned vector FUN_013439c0 is handed.
 void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
@@ -562,7 +563,7 @@ void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
     Float4 aim;
     setAxis(aim, axisX(self->aime0));
     Float4 turn;
-    FUN_0140b340(turn, aim);
+    FUN_0140b340(&turn, aim);
     const Float4A back(-turn.x, -turn.y, -turn.z, turn.w);
     const Float4A rotation =
         product(out->rotation, product(Float4A(turn), product(back, self->aime0)));
@@ -663,7 +664,7 @@ void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c11
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
-    FUN_01401f60(turn, &from, to);
+    FUN_01401f60(&turn, &from, to);
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
@@ -677,7 +678,7 @@ void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c11
  * kept out of line (NOINLINE, D106): the base calls it at its one site
  * (k106.tsv, round 1864S), 94 bytes: under the link's threshold, so this
  * build would inline it at the written call */
-NOINLINE Float4A &FUN_01436020(Float4A &result, const Float4 &value) /* derived name */
+NOINLINE const Float4Data &FUN_01436020(Float4A &result, const Float4 &value) /* derived name */
 {
     result = FUN_00f541c0(VECTOR_Z.data(), value.x, value.y, value.z);
     return result;

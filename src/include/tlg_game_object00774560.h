@@ -75,7 +75,7 @@ inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
 /* the product of two rotations, stored at `product` (the product's slot in
  * rdi, the two operands in rsi and rdx; the body leaves rax alone:
  * leaf_013439c0.cpp) */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived name: a point turned by a rotation, returned through the hidden
  * pointer as a whole point, its w the point's (0x1343bc3: `mov eax, [rsi+0xc]`,

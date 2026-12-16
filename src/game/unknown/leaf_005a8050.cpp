@@ -30,7 +30,7 @@ struct Rows0134b9f0 { /* derived name */
 
 /* derived names: the product of two rotations (tlg_game_object00774560.h)
  * and a rotation as four rows (func_010ef520.cpp); neither written */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
 
 /* derived names: a joint's pose made whole from its parent's (called by

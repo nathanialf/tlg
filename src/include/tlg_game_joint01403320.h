@@ -24,7 +24,7 @@ struct Joint01403320 { /* derived name */
     Float4A rotation; /* +0x10 */
 };
 
-void FUN_01401f60(Float4 &out, const void *object, const Float4 &value); /* derived name */
+void FUN_01401f60(void *out, const void *from, const Float4 &to); /* derived name */
 Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name: the product, in place */
 
 #endif

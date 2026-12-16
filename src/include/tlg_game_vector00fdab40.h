@@ -44,6 +44,17 @@ struct alignas(16) Vector4Loop { /* derived name */
         for (int i = 0; i < 4; ++i)
             v[i] = o.v[i];
     }
+
+    /* lane `index` of the four */
+    float operator[](int index) const
+    {
+        return v[index];
+    }
+
+    float &operator[](int index)
+    {
+        return v[index];
+    }
 };
 
 inline Vector4Loop operator-(const Vector4Loop &a, const Vector4Loop &b)

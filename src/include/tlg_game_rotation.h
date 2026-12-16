@@ -11,11 +11,24 @@
 
 /* derived name: the product of two rotations, written to its first
  * argument (1,442 calls) */
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived name: a point turned in place by a rotation and returned
  * (leaf_0134b990.cpp; 1,111 calls, never inlined in the base) */
 Float4A *FUN_0134b990(const Float4A *rotation, Float4A *point); /* derived name */
+
+/* derived name: a vector turned by a rotation and handed back by value: the
+ * vector copied into an aligned local of the helper's own (inlined, its slot
+ * is the frame's first: FUN_01401a00's -0x40 above the caller's locals at
+ * -0x50 to -0x80), turned in place by FUN_0134b990 and read back lane by
+ * lane, each a float, through the pointer it returns (0x1401c8e: x, y and z
+ * `vmovss`, w a 4-byte integer move) */
+inline Float4A turned(const Float4A &rotation, const Float4 &vector) /* derived name */
+{
+    Float4A point(vector.x, vector.y, vector.z, vector.w);
+    const Float4A &moved = *FUN_0134b990(&rotation, &point);
+    return Float4A(moved[0], moved[1], moved[2], moved[3]);
+}
 
 /* derived name: a rotation followed by another in place: the product made in
  * a local of the helper's own and copied back (FUN_00c09610: the inlined

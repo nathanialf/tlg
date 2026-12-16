@@ -9,9 +9,17 @@
  * (first.x, second.w, first.w, second.x, first.z, second.y, first.y,
  * second.z: the order lane x reads them), so the four terms that take the
  * second's z come last and the vectorizer packs them into one vector
- * product, an add and a subtract blended. The store is unaligned: the
- * product is a Float4, not a Float4A. */
-/* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
+ * product, an add and a subtract blended. Its arguments are the lanes of
+ * four floats (round 1926C, from the base's bytes): its own store is
+ * unaligned (`vmovups [rdi]`, 0x1343a71), while its callers pass both
+ * 16-byte aligned vectors (FUN_007786b0 passes +0xb90 of its +0x68 object,
+ * which it stores with `vmovaps` at 0x7786e5, as the second at 0x778821) and
+ * four-byte aligned ones (FUN_01114f30 passes a record's rotation at
+ * 0x112265c, the record read by `vmovups` at 0x11226ef): neither a Float4
+ * nor a Float4A: the four floats of either, taken untyped, as its callers
+ * pass both (a `float *` through `&v.x` changes their code: FUN_00764ff0's
+ * two `lea` swap, round 1926C). */
+/* Round 1926C: one signature through the tree. Before it (FINISHING rule 6): with one signature
  * the link inlines it into 13 rowed callers where the base calls it, and 2 drafts (round 513D:
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 135 to 175 under the link's threshold of 393 with its bonuses, and with it outside
@@ -25,13 +33,17 @@
  * FUN_01481470), each a `call 0x13439c0` in the base: a function the base keeps out of line (class
  * K). The two callers declaring it Float4 (FUN_00d10760, FUN_00fd91a0) inline it in the module
  * today (879 and 1666 bytes; 686 and 1534 out of line; the base 700 and 695). */
-NOINLINE void FUN_013439c0(Float4 *product, const Float4 *first,
-                           const Float4 *second) /* derived name */
+NOINLINE void FUN_013439c0(void *product, const void *first, const void *second) /* derived name */
 {
-    const Float4 &a = *first;
-    const Float4 &b = *second;
-    *product = Float4(a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z,
-                      a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z,
-                      a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z,
-                      a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
+    const float *a = static_cast<const float *>(first);
+    const float *b = static_cast<const float *>(second);
+    const float x = a[0] * b[3] + a[3] * b[0] - a[2] * b[1] + a[1] * b[2];
+    const float y = a[1] * b[3] + a[2] * b[0] + a[3] * b[1] - a[0] * b[2];
+    const float z = a[2] * b[3] - a[1] * b[0] + a[0] * b[1] + a[3] * b[2];
+    const float w = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
+    float *out = static_cast<float *>(product);
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = w;
 }

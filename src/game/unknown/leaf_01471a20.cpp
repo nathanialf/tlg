@@ -23,7 +23,7 @@ void FUN_01471a20(Joint01403320 *joints, unsigned index, const Float4 &target)
         direction.y = y;
         direction.z = z;
         Float4 turn;
-        FUN_01401f60(turn, &forward, direction);
+        FUN_01401f60(&turn, &forward, direction);
         FUN_013cf1d0(&joint.rotation, turn);
     }
 }

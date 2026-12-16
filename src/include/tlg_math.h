@@ -117,6 +117,11 @@ struct alignas(16) Float4A { /* derived name */
         return (&x)[index];
     }
 
+    float &operator[](int index)
+    {
+        return (&x)[index];
+    }
+
     /* the four floats as plain data: the same lanes without the vector's
      * alignment. A reader that takes an aligned vector as four floats copies
      * it with an unaligned move: a joint's +0x120 at 0x4d1be6 and 0x757fd1,

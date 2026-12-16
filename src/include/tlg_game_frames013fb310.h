@@ -183,7 +183,7 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
 /* derived name: the turn between two directions (derived from the object at
  * the second argument and the third), into out; its body is
  * leaf_01401f60.cpp */
-void FUN_01401f60(Float4 &out, const void *object, const Float4 &value); /* derived name */
+void FUN_01401f60(void *out, const void *from, const Float4 &to); /* derived name */
 
 /* derived name: a rotation turned in place by another before it
  * (leaf_013cf1d0.cpp) */

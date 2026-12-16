@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016d4d28.h"
 
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: slot 1 of the vtable at 0x16d56b0: key 1's rotation made
  * frame60's turned by the rotation key 1 has in its set at unknown9c; then,

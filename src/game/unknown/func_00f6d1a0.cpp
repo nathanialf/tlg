@@ -354,59 +354,11 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
     self->unknown6c = 1;
 }
 
-/* derived names: the rotation `from` turned toward `to` by the weight, the
- * shorter way (`to` negated when the dot product is negative): along the arc
- * (the arc cosine of the dot product, the two sines over the arc's sine) when
- * the two are more than a little apart, else the straight blend normalised,
- * VECTOR_W when that is too short (FUN_013d43c0, FUN_013dee70 and
- * FUN_0147ac80 call it; it reads this file's VECTOR_W, 0x5ace8f0) */
-static Vector4Loop blendNormalized(const Vector4Loop &from, const Vector4Loop &to,
-                                   float weight) /* derived name */
-{
-    Vector4Loop target(to);
-    if (dot(from, target) < 0.0f)
-        target = -target;
-    const Vector4Loop r = lerp013d43c0(from, target, weight);
-    const float length2 = dot(r, r);
-    if (length2 > 1e-10f)
-        return r * (1.0f / sqrtf(length2));
-    const Float4 w(VECTOR_W);
-    Vector4Loop identity;
-    identity.v[0] = w.x;
-    identity.v[1] = w.y;
-    identity.v[2] = w.z;
-    identity.v[3] = w.w;
-    return identity;
-}
-
-// NONMATCHING: 130 lines of 142 in order, 591 bytes in the base (round 1500D, three compiles): the frame, the
-// arc's branch to its two sines and the stores are the base's. Left: (1) the two products of the arc's sum,
-// lane 0 crossed: the base multiplies a splat of each sine by the reloaded `from` ([rbx]) and the spilled target
-// ([rbp-0x40]), here lane 0 of each product takes the other operand (vinsertps and vblendps build the two vectors:
-// the per-lane adds' operands are ordered differently in lane 0, so the SLP lanes do not line up); (2) the
-// normalised blend's dot product: the base multiplies target by from (target first) and sums (z + x) + (w + y),
-// here from first and (x + z) + (y + w): Reassociate's ranks, unchanged by the source's operand order (compile 2
-// swapped both dots and every product and gave the same object). The first dot product took the base's order once
-// `*from` and `*to` were read for it before the copy of `to` (compile 3)
+/* derived name: slerp through pointers, the result set with an unaligned store */
 void FUN_00f6ee70(Vector4Loop *out, const Vector4Loop *from, const Vector4Loop *to, float weight)
 {
-    const float d = dot(*from, *to);
-    Vector4Loop target(*to);
-    if (d < 0.0f)
-        target = -target;
-    const float cosine = fabsf(d);
-    Vector4Loop r;
-    if (cosine < 0.95f) {
-        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
-        const float inverseSine = 1.0f / sqrtf(1.0f - cosine * cosine);
-        const float a = sinf((1.0f - weight) * angle) * inverseSine;
-        const float b = sinf(weight * angle) * inverseSine;
-        r = *from * a + target * b;
-    } else {
-        r = blendNormalized(*from, target, weight);
-    }
-    for (int i = 0; i < 4; ++i)
-        out->v[i] = r.v[i];
+    const Vector4Loop r = slerp(*from, *to, weight);
+    out->set(r.v[0], r.v[1], r.v[2], r.v[3]);
 }
 
 /* the part's constructor (in line in FUN_00f58fd0): Object016d6a50's

@@ -55,9 +55,8 @@ struct Pair013e3840 { /* derived name */
 
 extern Pair013e3840 D_5acef60[4]; /* derived: the four pairs of entry indices */
 
-void FUN_013dfda0(Object013e3840 *self); /* derived name */
-void FUN_013439c0(Rotation013e3840 *product, const Rotation013e3840 *first,
-                  const Rotation013e3840 *second); /* derived name */
+void FUN_013dfda0(Object013e3840 *self);                                 /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 // The fourth float passes through unchanged and is read first (`const float w`): the base loads it
 // into edx while both address registers are still live and forms the third argument's address last.

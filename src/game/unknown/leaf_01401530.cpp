@@ -70,7 +70,13 @@ struct Object01401530 { /* derived name */
 // the first's (+0x20, +0x0, +0x24, +0x4, +0x28, +0x8), the build the first's
 // first. Lead: one source property for both: the subtraction's right operand
 // read first (a compound assignment reads its right side first) and a zero
-// with a use in the entry block before the loads. Not tried.
+// with a use in the entry block before the loads. Round 1920C, IR diagnostics only (scratch c1920/r1920/ir):
+// the IR with each lane's second point read before its first (`fsub first, second` kept) gives every
+// instruction of the base, the zero at the entry's top included; only the second pair's loads and the
+// registers differ, because the DAG's ClusterNeighboringLoads glues the first point's x and y loads
+// (offsets 0 and 4, ScheduleDAGSDNodes.cpp:202). The base has no such glue: its first x and y loads differ
+// in chain or address operands. Open: the source form that reads the second's lane first and keeps them
+// apart.
 void FUN_01401530(Object01401530 *self, float length) /* derived name */
 {
     Point01401530 direction = self->links[self->current].first - self->links[self->current].second;

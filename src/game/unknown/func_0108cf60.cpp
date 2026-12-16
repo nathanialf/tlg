@@ -234,7 +234,7 @@ void Object016d5760::FUN_01403470(const Frame016c1128 &target, const Frame016c11
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
-    FUN_01401f60(turn, &from, to);
+    FUN_01401f60(&turn, &from, to);
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
@@ -301,4 +301,74 @@ void FUN_0108d120(Vector4Loop *out, const Float4A *target, const Float4A *vector
         const Float4A w(VECTOR_W);
         out->set(w.x, w.y, w.z, w.w);
     }
+}
+
+/* derived names: FUN_01401a00, the turn of FUN_013f3670 (no row) through
+ * its out-of-line caller, untyped as FUN_013439c0's arguments (its out
+ * stored by `vmovups` at 0x13f37e9, its rotation read by `vmovups` at
+ * 0x13f3690, both given 16-byte aligned locals here) */
+void FUN_013f33a0(void *result, const void *value, float scale); /* derived name */
+
+/* slot 7: the frame between `from` and `to` about the pivot: each position's
+ * offset from the pivot made a direction when it is long enough, the length
+ * blended by the first factor, `to`'s direction turned toward `from`'s by
+ * the turn FUN_01401f60 finds scaled by the same weight; the rotation the
+ * slerp at the second factor */
+// NONMATCHING: 1370 bytes for 1372, 125/278 by position in a mini with leaf_01401f60, leaf_013d0100,
+// func_00f509e0, leaf_0134b990 and leaf_013f33a0 (round 1932C). The frames copied before the
+// factors are read (the rotations loaded first and spilled, the base's) and `rest` computed in
+// the entry (MachineSink takes it to the block of the second length: the base's 0x1401b7e); the
+// turned point read back at a float's alignment (no 64-bit widening) and the nlerp's target built
+// from four floats (its dot's order) are the base's. Left: (1) the entry's registers (to.x/y/z
+// 6/7/1 for 7/1/2; 1.0, weight, from.y 10/11/12 for 11/12/10) and the first length's block (the
+// base subtracts all three lanes before the products and stores; the direction's spill slots
+// -0xd4/-0xd0/-0xc0 in lane order); (2) `lea rbx, [r14 + 0x10]` (0x1401d38), the base's address of
+// the rotation kept over the arc's calls: CodeGenPrepare folds a shared address unless one of its
+// uses is not a load or store (CodeGenPrepare.cpp:3018, 3111); with it placed, every instruction
+// after it is the base's but the final store's `[rbx]`.
+Frame016c1128 Object016d5710::slot7(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                    const Float4A &pivot)
+{
+    const Frame016c1128 a(from);
+    const Frame016c1128 b(to);
+    const float s = 1.0f - t;
+    const float weight = s * unknown110[2];
+    const float rest = 1.0f - weight; /* derived name */
+    const float turnWeight = s * unknown110[3];
+    Frame016c1128 result;
+    Float4 toward(b.unknown0.x - pivot.x, b.unknown0.y - pivot.y, b.unknown0.z - pivot.z,
+                  b.unknown0.w);
+    const float toLength = sqrtf(toward.x * toward.x + toward.y * toward.y + toward.z * toward.z);
+    if (toLength > 1e-10f) {
+        const float scale = 1.0f / toLength;
+        const float x = scale * toward.x, y = scale * toward.y, z = scale * toward.z;
+        toward.x = x;
+        toward.y = y;
+        toward.z = z;
+    }
+    Float4 away(a.unknown0.x - pivot.x, a.unknown0.y - pivot.y, a.unknown0.z - pivot.z,
+                a.unknown0.w);
+    const float fromLength = sqrtf(away.x * away.x + away.y * away.y + away.z * away.z);
+    if (fromLength > 1e-10f) {
+        const float scale = 1.0f / fromLength;
+        const float x = scale * away.x, y = scale * away.y, z = scale * away.z;
+        away.x = x;
+        away.y = y;
+        away.z = z;
+    }
+    const float length = fromLength * weight + toLength * rest;
+    Float4A turn;
+    FUN_01401f60(&turn, &toward, away);
+    Float4A scaled;
+    FUN_013f33a0(&scaled, &turn, weight);
+    turn = scaled;
+    result.unknown0 =
+        turned(turn, Float4(toward.x * length, toward.y * length, toward.z * length, toward.w));
+    const float x = result.unknown0.x + pivot.x, y = result.unknown0.y + pivot.y,
+                z = result.unknown0.z + pivot.z;
+    result.unknown0.x = x;
+    result.unknown0.y = y;
+    result.unknown0.z = z;
+    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    return result;
 }

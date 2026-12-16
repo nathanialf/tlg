@@ -49,7 +49,7 @@ static void bindContext(Object013cd320 *self) /* derived name */
     self->count10 = context->transforms[context->transformTop]->unknown0;
 }
 
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: the product of two rotations, the inverse of one, and a
  * point turned by one, each returned (temporaries of the statement: each in

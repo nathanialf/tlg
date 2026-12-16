@@ -6764,9 +6764,9 @@ FUN_00ffe820 src/game/unknown/leaf_00ffe820.cpp _Z12FUN_00ffe820P14Object00ff18f
 FUN_00ffe870 src/game/unknown/leaf_00ffe820.cpp _Z12FUN_00ffe870P14Object00ff18f0P13Array05943280I14Record00f51f20EPK20Object00ffe820Source
 FUN_013d99a0 src/game/unknown/leaf_013d99a0.cpp _Z12FUN_013d99a0R7Float4A
 FUN_00e5d120 src/game/unknown/leaf_00e5d120.cpp _Z12FUN_00e5d120PKcP13__va_list_tag
-FUN_01401f60 src/game/unknown/leaf_01401f60.cpp _Z12FUN_01401f60R6Float4PKvRKS_
-FUN_0140b340 src/game/unknown/leaf_0140b340.cpp _Z12FUN_0140b340R6Float4RKS_
-FUN_01435fd0 src/game/unknown/leaf_01435fd0.cpp _Z12FUN_01435fd0R6Float4RKS_
+FUN_01401f60 src/game/unknown/leaf_01401f60.cpp _Z12FUN_01401f60PvPKvRK6Float4
+FUN_0140b340 src/game/unknown/leaf_0140b340.cpp _Z12FUN_0140b340PvRK6Float4
+FUN_01435fd0 src/game/unknown/leaf_01435fd0.cpp _Z12FUN_01435fd0PvRK6Float4
 FUN_00506910 src/game/unknown/func_00503fb0.cpp _ZNKSt14_Function_implIZ12FUN_00503fb0P13Owner00503fb0E3$_0P14Object016b85e0JS4_EE5_CopyEPv
 FUN_00506950 src/game/unknown/func_00503fb0.cpp _ZNSt14_Function_implIZ12FUN_00503fb0P13Owner00503fb0E3$_0P14Object016b85e0JS4_EE5_MoveEPv
 FUN_00506a00 src/game/unknown/func_00503fb0.cpp _ZNKSt14_Function_implIZ12FUN_00503fb0P13Owner00503fb0E3$_1P14Object01343880JP14Object016b85e0EE5_CopyEPv
@@ -10901,7 +10901,7 @@ FUN_00d43e50 src/game/unknown/leaf_00d43e50.cpp
 FUN_00d10a20 src/game/unknown/leaf_00d10a20.cpp
 FUN_00d10b60 src/game/unknown/leaf_00d10b60.cpp
 FUN_00c682d0 src/game/unknown/leaf_00c682d0.cpp
-FUN_013439c0 src/game/unknown/leaf_013439c0.cpp _Z12FUN_013439c0P6Float4PKS_S2_
+FUN_013439c0 src/game/unknown/leaf_013439c0.cpp _Z12FUN_013439c0PvPKvS1_
 FUN_013e71b0 src/game/unknown/leaf_013e71b0.cpp _ZN13Array05943280I16FrameSet00fda5c0E6resizeEj
 FUN_013cf1d0 src/game/unknown/leaf_013cf1d0.cpp _Z12FUN_013cf1d0P7Float4ARK6Float4
 FUN_0134b990 src/game/unknown/leaf_0134b990.cpp _Z12FUN_0134b990PK7Float4APS_
@@ -14523,3 +14523,4 @@ FUN_010f1e40 src/game/unknown/func_010ef520.cpp _Z12FUN_010f1e40P11Vector4LoopPK
 FUN_0113f050 src/game/unknown/func_0113d440.cpp _Z12FUN_0113f050P11Vector4LoopPK7Float4AS3_ffffff
 FUN_011663e0 src/game/unknown/func_01165170.cpp _Z12FUN_011663e0P11Vector4LoopPK7Float4AS3_ffffff
 FUN_01191070 src/game/unknown/func_011908c0.cpp _Z12FUN_01191070P11Vector4LoopPK7Float4AS3_ffffff
+FUN_00f6ee70 src/game/unknown/func_00f6d1a0.cpp

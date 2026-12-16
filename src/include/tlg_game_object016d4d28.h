@@ -391,7 +391,10 @@ class Object016d5710 : public Object016d56e8 /* derived name */
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     virtual void slot6(); /* derived name; the constructor's last call */
-    virtual void slot7(); /* derived name; not traced */
+    /* slot 7, FUN_01401a00 (func_0108cf60.cpp): the frame between two about
+     * a pivot */
+    virtual Frame016c1128 slot7(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                const Float4A &pivot); /* derived name */
 
   protected:
     int unknown9c;                           /* +0x9c: in the base's tail padding; 0 */

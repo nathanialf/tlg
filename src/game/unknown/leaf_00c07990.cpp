@@ -160,7 +160,7 @@ int FUN_00c07990(void *vm, const Argument00c08c00 *argument) /* derived name */
     return 0;
 }
 
-void FUN_013439c0(Float4A *product, const Float4A *first, const Float4A *second); /* derived name */
+void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: a call of the machine: the three transform blocks on top
  * of its first stack (c on top, then b, then a) made into a new block for
