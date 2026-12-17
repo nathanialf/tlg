@@ -14,9 +14,9 @@ void FUN_00ca31c0(Object016b85e0 *node, Array05943280<Object01343880 *> *found) 
 {
     if (Object01343880 *component = node->component(D_5948f08))
         found->push(component);
-    Ref00503fb0<Object016b85e0> *child = node->children.begin();
-    for (Ref00503fb0<Object016b85e0> *end = child + node->children.size(); child != end; ++child) {
+    Ref00503fb0<Object016b9108> *child = node->children.begin();
+    for (Ref00503fb0<Object016b9108> *end = child + node->children.size(); child != end; ++child) {
         if (child->get()->isKindOf(D_59453d0))
-            FUN_00ca31c0(child->get(), found);
+            FUN_00ca31c0(static_cast<Object016b85e0 *>(child->get()), found);
     }
 }

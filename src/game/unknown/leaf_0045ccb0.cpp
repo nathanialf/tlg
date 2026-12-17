@@ -44,12 +44,12 @@ void FUN_0045ccb0(Holder0045ccb0 *holder, int mode, int value) /* derived name *
     if (!joint)
         return;
     D_5938c40->world->lockRead();
-    Object016b85e0 *found = 0;
-    for (Ref00503fb0<Object016b85e0> *child = joint->children.begin(),
+    Object016b9108 *found = 0;
+    for (Ref00503fb0<Object016b9108> *child = joint->children.begin(),
                                      *end = child + joint->children.size();
          child != end; ++child) {
-        Object016b85e0 *object = child->get();
-        if (object && object->name210 == D_57d54a0) {
+        Object016b9108 *object = child->get();
+        if (object && static_cast<Object016b85e0 *>(object)->name210 == D_57d54a0) {
             found = object;
             break;
         }

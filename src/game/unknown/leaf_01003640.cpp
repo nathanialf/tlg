@@ -43,9 +43,9 @@ Object016b85e0 *FUN_01003640(Object016b85e0 *node) /* derived name */
         if (component->name == D_5acf954)
             return node;
     Object016b85e0 *found = 0;
-    Ref00503fb0<Object016b85e0> *end = node->children.begin() + node->children.size();
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(); child != end; ++child) {
-        found = FUN_01003640(child->get());
+    Ref00503fb0<Object016b9108> *end = node->children.begin() + node->children.size();
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(); child != end; ++child) {
+        found = FUN_01003640(static_cast<Object016b85e0 *>(child->get()));
         if (found)
             break;
     }
@@ -61,9 +61,9 @@ Object016b85e0 *FUN_0126eb60(Object016b85e0 *node) /* derived name */
         if (component->name == D_5ad7e78)
             return node;
     Object016b85e0 *found = 0;
-    Ref00503fb0<Object016b85e0> *end = node->children.begin() + node->children.size();
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(); child != end; ++child) {
-        found = FUN_0126eb60(child->get());
+    Ref00503fb0<Object016b9108> *end = node->children.begin() + node->children.size();
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(); child != end; ++child) {
+        found = FUN_0126eb60(static_cast<Object016b85e0 *>(child->get()));
         if (found)
             break;
     }

@@ -27,8 +27,8 @@ void FUN_004621e0(Object016b85e0 *node, bool enable) /* derived name */
         else
             view->flags |= 0x100;
     }
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                      *end = child + node->children.size();
          child != end; ++child)
-        FUN_004621e0(child->get(), enable);
+        FUN_004621e0(static_cast<Object016b85e0 *>(child->get()), enable);
 }

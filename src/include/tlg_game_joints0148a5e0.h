@@ -27,9 +27,9 @@ struct Transforms00beee10; /* tlg_game_object00c14000.h */
 class Joint0148a5e0 : public Object016b85e0 /* derived name */
 {
   public:
-    /* the reference to the child at a signed index, as the scene node's
-     * childAt (`movsxd` under an unsigned counter at 0x48df55) */
-    const Ref00503fb0<Object016b85e0> &child(int index) const /* derived name */
+    /* the child at a signed index, as the scene node's childAt (`movsxd`
+     * under an unsigned counter at 0x48df55) */
+    Object016b85e0 *child(int index) const /* derived name */
     {
         return children.at(index);
     }

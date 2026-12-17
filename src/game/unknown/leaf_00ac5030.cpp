@@ -80,7 +80,8 @@ void FUN_00ac5be0(Owner00ac5030 *self) /* derived name */
     Joint0148a5e0 *joint = soldier->skeleton.joint(D_57d5368);
     if (!joint)
         return;
-    Object016b85e0 *transit = findChild(Name("SoldierHelmet_ElectricityTransit", false), joint);
+    Object016b85e0 *transit = static_cast<Object016b85e0 *>(
+        findChild(Name("SoldierHelmet_ElectricityTransit", false), joint));
     if (!transit)
         return;
     const unsigned count = transit->children.size();

@@ -29,17 +29,19 @@ static inline Object016b85e0 *findNode(const Name &name, Object016b85e0 *root) /
  * lock is taken and the children walked by address, an empty reference
  * passed over (FUN_00ac5be0: the name built at 0xac5cab, the lock at
  * 0xac5cdc, `mov r15, [rcx]; test r15, r15` at 0xac5d10; the same walk
- * written out at 0x45ccb0 and 0x43bdc0) */
-static inline Object016b85e0 *findChild(const Name &name,
+ * written out at 0x45ccb0 and 0x43bdc0); returned as the root class the
+ * children are held as, the caller casting down where it reads a node's
+ * fields (the count and data at +0x48/+0x40 read through it at 0xac5d88) */
+static inline Object016b9108 *findChild(const Name &name,
                                         const Object016b85e0 *node) /* derived name */
 {
     D_5938c40->world->lockRead();
-    Object016b85e0 *found = 0;
-    for (const Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    Object016b9108 *found = 0;
+    for (const Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                            *end = child + node->children.size();
          child != end; ++child) {
-        Object016b85e0 *object = child->get();
-        if (object && object->name210 == name) {
+        Object016b9108 *object = child->get();
+        if (object && static_cast<Object016b85e0 *>(object)->name210 == name) {
             found = object;
             break;
         }

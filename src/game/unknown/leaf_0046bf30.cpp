@@ -80,14 +80,15 @@ int FUN_00482460(Record0046bf30_900 *self, Object016b85e0 *node); /* derived nam
 static inline Object01343880 *grandchildRecord(const Object016b85e0 *node)
 {
     D_5938c40->world->lockRead();
-    for (const Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (const Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                            *end = child + node->children.size();
          child != end; ++child) {
-        const Object016b85e0 *parent = child->get();
-        for (const Ref00503fb0<Object016b85e0> *it = parent->children.begin(),
+        const Object016b85e0 *parent = static_cast<const Object016b85e0 *>(child->get());
+        for (const Ref00503fb0<Object016b9108> *it = parent->children.begin(),
                                                *last = it + parent->children.size();
              it != last; ++it) {
-            GameObjectExt *record = FUN_002a45c0(it->get(), &D_57cb0d8, 1);
+            GameObjectExt *record =
+                FUN_002a45c0(static_cast<Object016b85e0 *>(it->get()), &D_57cb0d8, 1);
             if (record && record->name58 == D_57d79c8) {
                 D_5938c40->world->unlockRead();
                 return record;

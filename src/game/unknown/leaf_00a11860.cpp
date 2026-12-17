@@ -53,7 +53,7 @@ void FUN_00a120e0(Event00a104a0 *event) /* derived name */
  * unsigned counter at 0xa12220) */
 static inline Object016b85e0 *childAt(const Object016b85e0 *node, int index)
 {
-    return node->children.at(index).get();
+    return node->children.at(index);
 }
 
 /* derived names: on the node the event names, sets flag 4 at +0x24 of the

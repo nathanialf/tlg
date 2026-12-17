@@ -21,7 +21,7 @@ void Object016cffe8::slot7()
     Object016b85e0 *owner = node;
     const unsigned count = owner->children.size();
     for (unsigned i = 0; i < count; ++i)
-        owner->children.at(i).get()->unknown21c = 0;
+        owner->children.at(i)->unknown21c = 0;
     time = -1.0f;
     owner->unknown220 = 0;
     D_58339c0.lock.unlock();

@@ -41,7 +41,7 @@ template <class Node> class ChildIterator0045b950 /* derived name */
 
     Object016b85e0 *get() const
     {
-        return node->children.at(index).get();
+        return node->children.at(index);
     }
 
   private:

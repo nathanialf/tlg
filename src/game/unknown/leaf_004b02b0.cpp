@@ -39,12 +39,12 @@ bool FUN_004b02b0(Object016b85e0 *node, Object016b9108 **second, Object016b9108 
     Object016b9108 *b = 0;
     const int count = node->children.size();
     for (int i = 0; i < count; ++i) {
-        Object016b85e0 *child = node->children.at(i).get();
+        Object016b85e0 *child = node->children.at(i);
         if (Object01343880 *c = child->component(D_57db090)) {
             found = c;
         } else if (strstr(child->name.string(), D_156ed79)) {
             const int parts = child->children.size();
-            Ref00503fb0<Object016b85e0> *children = child->children.begin();
+            Ref00503fb0<Object016b9108> *children = child->children.begin();
             for (long j = 0; j < parts; ++j) {
                 Object016b9108 *part = children[j].get();
                 if (!part || !part->isKindOf(D_581cb60))

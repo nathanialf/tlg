@@ -266,33 +266,13 @@ template <class E, size_t N> class NameTable /* derived name */
 
     /* a new entry as add() makes it, the place of its value handed back
      * for the caller to fill (FUN_01349280: `add r15, 8` before the
-     * return; its callers store the value through it). A template, so a
-     * table whose entry names its value otherwise has none. */
+     * return; its callers store the value through it), the place taken
+     * once the name is set, before the entry is linked (FUN_00a162b0:
+     * `lea rax, [r14+8]` at 0xa16677, before the count is raised and the
+     * value stored). A template, so a table whose entry names its value
+     * otherwise has none. */
     template <class T = E>
     decltype(T::value) *insert(const Name &name, unsigned hash); /* derived name */
-
-    /* the place of the value of a name whose hash is its index, compared as
-     * find() does (`add r14, 8` in the found exit); for none a new entry,
-     * null when there is none to take (`test r15, r15` after take()'s
-     * construction), its hash and name set, its value made again empty,
-     * then put at the head of its bucket and counted (FUN_00b85030) */
-    template <class T = E>
-    decltype(T::value) *findOrAdd(const Name &name, unsigned hash) /* derived name */
-    {
-        for (E *entry = buckets[hash % N]; entry; entry = entry->next)
-            if (entry->hash == hash && entry->name.index == name.index)
-                return &entry->value;
-        E *entry = take();
-        if (!entry)
-            return 0;
-        entry->hash = hash;
-        entry->name = name;
-        new (&entry->value) decltype(entry->value)();
-        entry->next = buckets[hash % N];
-        buckets[hash % N] = entry;
-        ++count;
-        return &entry->value;
-    }
 
     /* the number of entries (FUN_008edad0 makes a script table with room
      * for them) */
@@ -336,7 +316,11 @@ template <class E, size_t N> class NameTable /* derived name */
         E *entry;
     };
 
-  private:
+    /* the pool, the buckets and the count are the table's callers' as well:
+     * a caller may take an entry and link it itself (FUN_00b85030: the
+     * entry of a name found, else taken and tested, its hash, name and
+     * value set and put at the head of its bucket, in the caller) */
+
     /* the bucket of a hash that is an address: its low bits */
     static size_t bucketOf(const void *hash) /* derived name */
     {
@@ -344,7 +328,7 @@ template <class E, size_t N> class NameTable /* derived name */
     }
 
     /* an empty entry, tested by every caller (set, setByHash, setCopy, put,
-     * add, findOrAdd): an
+     * add, FUN_00b85030): an
      * empty free list is first made the entries of a new block, then its
      * head is taken on the one path (`mov [r12+0x208], r14` on the block's
      * path, then `mov rax, [r14+0x10]; mov [r12+0x208], rax` and the one
@@ -420,7 +404,16 @@ template <class E, size_t N>
 template <class T>
 decltype(T::value) *NameTable<E, N>::insert(const Name &name, unsigned hash)
 {
-    return &add(name, hash)->value;
+    E *entry = take();
+    if (!entry)
+        return 0;
+    entry->hash = hash;
+    entry->name = name;
+    auto *value = &entry->value;
+    entry->next = buckets[hash % N];
+    buckets[hash % N] = entry;
+    ++count;
+    return value;
 }
 
 template <class E, size_t N>

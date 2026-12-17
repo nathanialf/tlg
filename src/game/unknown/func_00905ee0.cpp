@@ -29,11 +29,11 @@ void FUN_00905ee0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) 
         if (Object01343880 *component = node->findComponent(D_581b798))
             found->push(component);
     }
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                      *end = child + node->children.size();
          child != end; ++child) {
-        Ref00503fb0<Object016b85e0> held(*child);
-        FUN_00905ee0(found, held.get());
+        Ref00503fb0<Object016b9108> held(*child);
+        FUN_00905ee0(found, static_cast<Object016b85e0 *>(held.get()));
     }
 }
 
@@ -43,11 +43,11 @@ void FUN_009060e0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) 
         if (Object01343880 *component = node->findComponent(D_5948180))
             found->push(component);
     }
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                      *end = child + node->children.size();
          child != end; ++child) {
-        Ref00503fb0<Object016b85e0> held(*child);
-        FUN_009060e0(found, held.get());
+        Ref00503fb0<Object016b9108> held(*child);
+        FUN_009060e0(found, static_cast<Object016b85e0 *>(held.get()));
     }
 }
 

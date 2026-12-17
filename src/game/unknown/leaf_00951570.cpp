@@ -22,7 +22,7 @@ extern Type00503fb0 *D_58208d8;
  * 0x951594) */
 static inline Object016b85e0 *childAt(const Object016b85e0 *node, int index)
 {
-    return node->children.at(index).get();
+    return node->children.at(index);
 }
 
 /* derived name: walks a scene node's tree, children first (recursively, from

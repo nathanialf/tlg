@@ -58,10 +58,10 @@ void FUN_00503fb0(Owner00503fb0 *owner) /* derived name */
                     return node;
             }
             Object016b85e0 *found = 0;
-            for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+            for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                              *end = child + node->children.size();
                  child != end; ++child) {
-                Ref00503fb0<Object016b85e0> held(child->get());
+                Ref00503fb0<Object016b85e0> held(static_cast<Object016b85e0 *>(child->get()));
                 found = find(held.get());
                 if (found)
                     break;

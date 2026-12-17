@@ -15,10 +15,10 @@
 void FUN_00e6f120(Array05943280<Name> *names, Object016b85e0 *node, const Type00503fb0 *type,
                   int deep)
 {
-    for (Ref00503fb0<Object016b85e0> *it = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *it = node->children.begin(),
                                      *last = it + node->children.size();
          it != last; ++it) {
-        Ref00503fb0<Object016b85e0> child(it->get());
+        Ref00503fb0<Object016b85e0> child(static_cast<Object016b85e0 *>(it->get()));
         if (deep)
             FUN_00e6f120(names, child.get(), type, deep);
         if (!type || child.get()->isKindOfInLine(type))

@@ -37,8 +37,9 @@ void FUN_013403e0(Object013a6a50 *) /* derived name */
             while (Object016b85e0 *node = FUN_00c57870(condor, D_5948b00, &cursor)) {
                 if (!strstr(node->name.string(), "condorA_model"))
                     continue;
-                if (Object016b85e0 *skin = findChild(Name("cdrA_skin_low", false), node)) {
-                    tracking->record->ref10.set(skin->componentInLine(D_5948f08));
+                if (Object016b9108 *skin = findChild(Name("cdrA_skin_low", false), node)) {
+                    tracking->record->ref10.set(
+                        static_cast<Object016b85e0 *>(skin)->componentInLine(D_5948f08));
                     break;
                 }
             }

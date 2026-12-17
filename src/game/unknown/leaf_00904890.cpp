@@ -12,10 +12,10 @@ Object016b85e0 *FUN_00904890(Object016b85e0 *node, const Name &name) /* derived 
 {
     D_5938c40->world->lockRead();
     Object016b85e0 *found = 0;
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                      *end = child + node->children.size();
          child != end; ++child) {
-        Object016b85e0 *object = child->get();
+        Object016b85e0 *object = static_cast<Object016b85e0 *>(child->get());
         if (object && object->name210 == name) {
             found = object;
             break;
@@ -24,10 +24,11 @@ Object016b85e0 *FUN_00904890(Object016b85e0 *node, const Name &name) /* derived 
     D_5938c40->world->unlockRead();
     if (found)
         return found;
-    for (Ref00503fb0<Object016b85e0> *child = node->children.begin(),
+    for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
                                      *end = child + node->children.size();
          child != end; ++child) {
-        if (Object016b85e0 *object = FUN_00904890(child->get(), name))
+        if (Object016b85e0 *object =
+                FUN_00904890(static_cast<Object016b85e0 *>(child->get()), name))
             return object;
     }
     return 0;

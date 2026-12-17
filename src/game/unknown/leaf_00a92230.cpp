@@ -122,11 +122,11 @@ void Tracker00a92230::FUN_00a92230(unsigned name)
         Part00a92230 *part = parts->parts.at(k);
         D_5938c40->world->lockRead();
         Object016b85e0 *found = 0;
-        const Ref00503fb0<Object016b85e0> *c = body->children.begin();
-        const Ref00503fb0<Object016b85e0> *end = c + body->children.size();
+        const Ref00503fb0<Object016b9108> *c = body->children.begin();
+        const Ref00503fb0<Object016b9108> *end = c + body->children.size();
         const unsigned key = part->name.index;
         for (; c != end; ++c) {
-            Object016b85e0 *child = c->get();
+            Object016b85e0 *child = static_cast<Object016b85e0 *>(c->get());
             if (child && child->name210.index == key) {
                 found = child;
                 break;

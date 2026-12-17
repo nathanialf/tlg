@@ -13,5 +13,5 @@ void FUN_00ace100(Object016b85e0 *node, bool on) /* derived name */
     }
     int count = node->children.size();
     for (int i = 0; i < count; ++i)
-        FUN_00ace100(node->children.at(i).get(), on);
+        FUN_00ace100(node->children.at(i), on);
 }

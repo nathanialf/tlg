@@ -24,11 +24,6 @@ typedef NameTable<InnerEntry01388db0, 32> ValueTable00a162b0; /* derived name */
  * answers the value before the addition (0xa1666b: `vxorps xmm0` for a new
  * one; `vaddss xmm1, xmm0, xmm2` stored and xmm0 returned) and 0 when there
  * is none and the float is 0 */
-// NONMATCHING: 1016 bytes against 1020 (round 1930S; the outer table's block equal since addBlock() takes the first
-// entry after linking the block): the inner table's new entry stores its value 0 through `mov dword [rbx+8], 0`, then
-// `add rbx, 8` for the slot, where the base forms the slot with `lea rax, [r14+8]` (0xa16677) before the count and keeps
-// the entry in r14, the hash in ebx. TwoAddress sinks our ADD below the entry's last use; in IR with the slot's address
-// computed before the bucket's head is stored (scratch s1930/r130/a6.ll) the whole function is equal
 float Object016ce150::FUN_00a162b0(const Name *key, const Name *name,
                                    float value) /* derived name */
 {
@@ -48,9 +43,8 @@ float Object016ce150::FUN_00a162b0(const Name *key, const Name *name,
     } else {
         if (value == 0)
             return 0;
-        entry = values->add(*name, name->index);
-        entry->value = 0;
-        slot = &entry->value;
+        slot = values->insert(*name, name->index);
+        *slot = 0;
     }
     float old = *slot;
     if (value != 0)

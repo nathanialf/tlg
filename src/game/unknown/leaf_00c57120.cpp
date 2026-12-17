@@ -14,7 +14,7 @@
  * index -1 from its constructor). */
 
 void FUN_00c56780(Object016b85e0 *node); /* derived name */
-int FUN_01351240(Array05943280<Ref00503fb0<Object016b85e0>> *children,
+int FUN_01351240(Array05943280<Ref00503fb0<Object016b9108>> *children,
                  int index); /* derived name */
 
 void FUN_00c57120(Object016b85e0 *self) /* derived name */
@@ -26,7 +26,7 @@ void FUN_00c57120(Object016b85e0 *self) /* derived name */
         parent->flags |= 2;
         int index = self->index;
         if (FUN_01351240(&parent->children, index))
-            parent->children.at(index).get()->index = index;
+            parent->children.at(index)->index = index;
         self->parent = 0;
         self->index = -1;
         dropReference(self);

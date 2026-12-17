@@ -42,10 +42,10 @@ Object01343880 *Object016aa140::linked()
                         continue;
                     D_5938c40->world->lockRead();
                     Object016b85e0 *named = 0;
-                    for (Ref00503fb0<Object016b85e0> *entry = child->children.begin(),
+                    for (Ref00503fb0<Object016b9108> *entry = child->children.begin(),
                                                      *end = entry + child->children.size();
                          entry != end; ++entry) {
-                        Object016b85e0 *object = entry->get();
+                        Object016b85e0 *object = static_cast<Object016b85e0 *>(entry->get());
                         if (object && object->name210 == D_57d79cc) {
                             named = object;
                             break;

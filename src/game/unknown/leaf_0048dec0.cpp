@@ -37,7 +37,7 @@ void FUN_0048dec0(Holder0048dec0 *self, int state) /* derived name */
             Joint0148a5e0 *joint = model->joints.at(j);
             const unsigned childCount = joint->children.size();
             for (unsigned k = 0; k < childCount; ++k) {
-                Object016b85e0 *child = joint->child(k).get();
+                Object016b85e0 *child = joint->child(k);
                 if (child && child->isKindOf(D_59453d0)) {
                     Part0048dec0 *part = static_cast<Part0048dec0 *>(
                         static_cast<Object016b9108 *>(child->component(D_5946a58)));

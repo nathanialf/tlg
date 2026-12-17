@@ -100,7 +100,7 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * 0x83c9c4), read without a reference of its own */
     Object016b85e0 *childAt(int index) const /* derived name */
     {
-        return children.at(index).get();
+        return children.at(index);
     }
 
     /* the reader lock taken and given back through the node: the drop
@@ -230,8 +230,12 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     /* +0x30: the reader count (FUN_01331c10 takes it, an atomic decrement
      * drops it); a writer holds 0x10000 (slots 5 and 6, the destructor) */
     ReadLock01331c10 readers;
-    Object016b85e0 *parent;                              /* +0x38 */
-    Array01343a80<Ref00503fb0<Object016b85e0>> children; /* +0x40 */
+    Object016b85e0 *parent; /* +0x38 */
+    /* +0x40: the children, counted references held as the root's in the
+     * shared array, each a node through the layer's at(): the destructor
+     * ends this array in the same destructor as the components' (0x134f620,
+     * `call` at 0xc55cfa after 0xc55cf2) */
+    RefArray0134f620<Object016b85e0> children;
     /* +0x58: the components, counted references: the destructor drops
      * each as a reference (0xc55810 to 0xc558a5: the slot cleared, the
      * released mark tested, `lock xadd` with -1, slot 2 or FUN_00c14bc0)
