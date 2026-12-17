@@ -9,15 +9,17 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a87b8.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the objects whose types are D_59473c0 and D_59453d0
- * (FUN_0139b3d0 and FUN_013ad030 collect them through kindOf); their
- * classes are not traced past the root's */
-struct Counted00b44410 : Object016b9108 { /* derived name */
+ * (FUN_0139b3d0 and FUN_013ad030 collect them from a tree of nodes: each
+ * one found is a node the walk reached, its reference made from the node
+ * itself, `mov [rbp-0x38], r13` at 0x139b422 and 0x139b428); their classes are not
+ * traced past the node's */
+struct Counted00b44410 : Object016b85e0 { /* derived name */
 };
 
-struct Counted00cb2ef0 : Object016b9108 { /* derived name */
+struct Counted00cb2ef0 : Object016b85e0 { /* derived name */
 };
 
 /* each appends a reference to its array (tlg_game_array.h's push; the body

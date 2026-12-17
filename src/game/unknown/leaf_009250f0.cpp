@@ -1,4 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
@@ -85,6 +88,46 @@ void FUN_00948040(const Name &a, const Name &b, const Name &c); /* derived name 
 extern Name D_5821070;
 extern Name D_5821074;
 
+/* derived names: the constructor of the class at 0x16c79e0 ("TricoParticleEntity",
+ * the parent of "TricoEmitter": FUN_00925b30 at 0x929fde), inlined into the
+ * creator below: Object016b85e0's constructor (0xc55320), the members set, then
+ * the body: the references at +0x2f0 and +0x2d0 emptied in two loops and the
+ * one at +0x310, the matrix at +0x3b0 made the identity, and the node appended
+ * to the registry's array under the array's lock (0x924838 to 0x9249b5).
+ * The four locked arrays are default-initialized: the base zeroes only their
+ * first 16 bytes (`vmovups xmmword [rbx+0x240]`, no store to +0x250 before
+ * the index's). The append is the array's push() implicitly instantiated
+ * here (FUN_00951e70, its only caller this function: the one call is two in
+ * the base, 0x924933 and 0x9249a0, over the temporary's null test, so the
+ * body was visible in this unit and not inlined there) */
+inline Object016c79e0::Object016c79e0(const Name &name)
+    : Object016b85e0(name), unknown238(10004), unknown258(), source260(), made268(), name270(),
+      flags274(0), flags278(0), StartFlags(8), unknown280(0), unknown284(0), unknown288(0),
+      reference290(), unknown2c8(100.0f), CheckLightRange(100.0f), references2d0(), references2f0(),
+      reference310(), unknown330(0), reference338(), unknown348(0), unknown350(0), unknown360(),
+      unknown390(0.0f, -1.0f, 0.0f, 1.0f), unknown3a0(0), unknown430(1), unknown434(0),
+      unknown438(0), unknown440(), sortFlags(0), sortID(0), collisionYType(0), collisionY(0.0f),
+      collisionYAngle(0.0f), unknown474(0), caseOfOverspeed2Cmd(0), speedLimitter(0.0f),
+      cloneFirstTime(-1.0f), cloneTime(-1.0f), unknown48c(0), unknown490(0), unknown494(0),
+      lightingOption(0), name49c(), name4a0(), unknown4a4(1.0f), pauseDelayTime(0.0f),
+      unknown4ac(0.0f), drawSafeLength(10000.0f), unknown4b4(1.0f), unknown4b8(0), opState(0),
+      unknown4c0(1), checkDemoAnimLights(0), aliveCounter(0)
+{
+    for (int i = 0; i < 4; ++i)
+        references2f0[i].clear();
+    for (int i = 0; i < 4; ++i)
+        references2d0[i].clear();
+    reference310.clear();
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            matrix3b0[i][j] = i == j ? 1.0f : 0.0f;
+    if (Member057c9390_a8 *registry = D_57c9390->unknowna8) {
+        registry->entities10.lock.lock();
+        registry->entities10.push(Ref00503fb0<Object016c79e0>(this));
+        registry->entities10.lock.unlock();
+    }
+}
+
 /* derived names: the class whose vtable is at 0x16b0d90
  * (config/vtables.derived.base.txt, stored by FUN_0137c320, its destructor,
  * which ends in Object016c79e0's FUN_0092a190), a node over Object016c79e0
@@ -96,6 +139,10 @@ extern Name D_5821074;
 class Object016b0d90 : public Object016c79e0 /* derived name */
 {
   public:
+    /* inlined into its creator FUN_00924230: the base's constructor, then
+     * "Command" cleared after the vptr's store (0x9249cd) */
+    Object016b0d90(const Name &name) : Object016c79e0(name), Command(0) {}
+
     virtual ~Object016b0d90();
 
     /* slots 5 to 7 are Object016b85e0's (0xc573b0, 0xc575d0, 0xc59010),
@@ -124,6 +171,22 @@ class Object016b0d90 : public Object016c79e0 /* derived name */
   private:
     int Command; /* +0x4cc: "Command" */
 };
+
+/* derived name: the type of the class above ("TricoEmitter", FUN_0092ddb0 at
+ * 0x939513) */
+extern Type00503fb0 *D_5820840;
+
+/* derived name: the creator of Object016b0d90, of FUN_002188b0's signature
+ * (the first argument is not used): the object's 0x4d0 bytes are allocated,
+ * the creation lock taken, the type left for Object016b9108's constructor
+ * (`mov [0x59458a8], rax` at 0x924341) and the object constructed in place */
+Object016b9108 *FUN_00924230(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016b0d90));
+    D_59458a4.lock();
+    D_59458a8 = D_5820840;
+    return new (memory) Object016b0d90(name);
+}
 
 /* derived names: slot 20 of the vtable at 0x16b0d90: after FUN_0092ae10 and
  * FUN_0092c480, when FUN_0092ac70 allows it, state bit 0 is set and the

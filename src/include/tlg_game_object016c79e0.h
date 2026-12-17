@@ -117,9 +117,4 @@ class Object016c79e0 : public Object016b85e0 /* derived name */
     unsigned aliveCounter;   /* +0x4c8: "aliveCounter" */
 };
 
-/* the append to the registry's array (FUN_00951e70, its only caller the
- * constructor above), an instance of leaf_00951e70.cpp */
-extern template void
-Array05943280<Ref00503fb0<Object016c79e0>>::push(const Ref00503fb0<Object016c79e0> &);
-
 #endif

@@ -21,8 +21,16 @@ struct Slot00c02f80 { /* derived name */
 struct Counted00c03470 : Counted00c14bc0 { /* derived name */
 };
 
-void FUN_00c03470(Array05943280<Ref00503fb0<Counted00c03470>> *array,
-                  const Ref00503fb0<Counted00c03470> &value); /* derived name */
+/* derived name: FUN_00c03470 appends a reference to the array (tlg_game_array.h's
+ * push; the growth is the header's); the body is FUN_001b59d0's byte for byte.
+ * Never inlined (D106): the base's two call sites are calls in FUN_00c024a0
+ * (0xc0254a, 0xc025c3), its only references (xref.py: the other displacement
+ * hits are inside a vmovups at 0xc02b28 and the padding before 0xc03470) */
+NOINLINE void FUN_00c03470(Array05943280<Ref00503fb0<Counted00c03470>> *array,
+                           const Ref00503fb0<Counted00c03470> &value)
+{
+    array->push(value);
+}
 
 /* derived names: what the owner asks of each item FUN_00c024a0 is handed
  * (slot 0): zero when the item is to be kept */
@@ -113,14 +121,6 @@ struct Node00c024a0 { /* derived name */
  * owner's own table (the default one where it has none) built on the stack
  * and each child's node at +0x38 handed to it; then the node's child at
  * +0x28 handed to the owner's handlers. Returns 0. */
-// NONMATCHING: 177/178 in a mini (740 bytes as the base): the release's count compare reads
-// [rbx+8] where the base reuses the raise's address (r14): the release's GEP is a second one,
-// made when the temporary's pointer is forwarded across FUN_00c03470 at the link stage, too late
-// for GVN (CodeGenPrepare folds it since the item is used in that block). In the base FUN_00c03470
-// is this unit's (layout) and known at the unit stage. Defined here it comes out `jmp push` (5
-// bytes, its row breaks): push costs 230 at the unit's inliner (threshold 225, remarks), so the
-// four-line wrapper is inlined into this function at both sites at the unit stage and push keeps
-// three callers at the link (no last-call bonus). Next: a push 5 cheaper (tlg_game_array.h, many users).
 int FUN_00c024a0(Owner00c03090 *self, Node00c024a0 *node) /* derived name */
 {
     Counted00c03470 **end = node->items + node->itemCount;

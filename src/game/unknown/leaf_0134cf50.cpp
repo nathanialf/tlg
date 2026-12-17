@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_0134cf50: the walk's two found edges: the base tests the object for null only on the parent walk's edge (the reference made without the count raised when null) and not on the first compare's; this source tests once after the merge. */
 #include "tlg_game_kindcollect.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -11,11 +10,21 @@
 extern Type00503fb0 *
     D_57ce8f8; /* derived name: Object016a87b8's type (FUN_00344510 leaves it for the constructor) */
 
+/* derived name: FUN_00351820 appends a reference to the array (tlg_game_array.h's
+ * push; the growth is the header's); the body is FUN_001b59d0's byte for byte.
+ * Never inlined (D106): the base's two call sites are calls in FUN_0134cf50
+ * (0x134cfcf, 0x134d046), its only references (xref.py; qref.py empty) */
+NOINLINE void FUN_00351820(Array05943280<Ref00503fb0<Object016a87b8>> *array,
+                           const Ref00503fb0<Object016a87b8> &value)
+{
+    array->push(value);
+}
+
 void FUN_0134cf50(Object016b85e0 *node,
                   Array05943280<Ref00503fb0<Object016a87b8>> *found) /* derived name */
 {
-    if (Object016b9108 *object = kindOf(node, D_57ce8f8)) {
-        Ref00503fb0<Object016a87b8> reference(static_cast<Object016a87b8 *>(object));
+    if (node->isKindOfInLine(D_57ce8f8)) {
+        Ref00503fb0<Object016a87b8> reference(static_cast<Object016a87b8 *>(node));
         FUN_00351820(found, reference);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)

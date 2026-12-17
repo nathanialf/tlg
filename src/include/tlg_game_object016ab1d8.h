@@ -387,13 +387,6 @@ inline Object016ab1d8 *makePath(Object05945a38 *objects, const Name &name)
     return static_cast<Object016ab1d8 *>(FUN_00cbc5a0(objects, D_57dad78, name, 1));
 }
 
-/* the append to an array of references to them is compiled once, in its own
- * unit (FUN_002a8510), and called by FUN_002f9ed0, FUN_0031db80 and
- * FUN_00338370: FUN_0031db80 appends an empty reference and still calls it
- * (0x31dc4f) */
-extern template void
-Array05943280<Ref00503fb0<Object016ab1d8>>::push(const Ref00503fb0<Object016ab1d8> &);
-
 /* derived name: the path's curvature from its current point along `first`
  * to `second` (forward when `second` is not negative, back along the points
  * otherwise): the least and the mean radius of the points FUN_0051f6a0

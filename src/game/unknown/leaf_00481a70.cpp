@@ -13,11 +13,16 @@ void FUN_004ae460(Manager004ae010 *manager); /* derived name */
  * slot plus the base at +0x34, which goes up by 32; then FUN_00481c10 with
  * the name at 0x57d6b70, the count at +0xc0 of the holder's +0x88 raised
  * and FUN_004ae460 on it. */
-// NONMATCHING: the search for the first clear bit. The base carries the
-// mask's bit across a block as a byte (`setne dl` beside the select, `test
-// dl, dl; jne` after `cmp ecx, 0x1f; jg`); the build tests the masked value
-// again (`test rdx, rdx; jne`): 399 bytes for 415. The first loop, the
-// append and the tail are the base's.
+/* derived name: FUN_004a2d20 appends a reference to the array (tlg_game_array.h's
+ * push; the growth is the header's); the body is FUN_001b59d0's byte for byte.
+ * Never inlined (D106): the base's two call sites are calls in FUN_00481a70
+ * (0x481b28, 0x481ba2), its only references (xref.py) */
+NOINLINE void FUN_004a2d20(Array05943280<Ref00503fb0<Object00431030>> *array,
+                           const Ref00503fb0<Object00431030> &value)
+{
+    array->push(value);
+}
+
 void FUN_00481a70(Object00481ec0 *holder, Object00431030 *object) /* derived name */
 {
     u64 taken = 0;
@@ -27,15 +32,13 @@ void FUN_00481a70(Object00481ec0 *holder, Object00431030 *object) /* derived nam
             taken |= 1ull << (held->number3a0 & 31);
     }
     int slot = -1;
-    int i = 0;
-    bool used;
-    do {
-        used = (taken & (1ull << i)) != 0;
-        if (!used)
+    bool found = false;
+    for (int i = 0; i < 32 && !found; ++i) {
+        found = (taken & (1ull << i)) == 0;
+        if (found)
             slot = i;
-        ++i;
-    } while (i < 32 && used);
-    holder->soldiers.push(Ref00503fb0<Object00431030>(object));
+    }
+    FUN_004a2d20(&holder->soldiers, Ref00503fb0<Object00431030>(object));
     ++holder->count30;
     const int number = slot + holder->next34;
     holder->next34 += 32;

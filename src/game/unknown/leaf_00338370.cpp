@@ -18,14 +18,10 @@ struct Owner00338370 { /* derived name */
 
 /* derived names: an object not yet attached to the owner's object is
  * attached to it and, unless the owner already keeps it, kept: in the first
- * empty reference of the array, else appended */
-// NONMATCHING: 738 bytes for 737 in a module (742 single-unit): the release of the temporary
-// after push (0x2a8510, called through the explicit instantiation's declaration in
-// tlg_game_object016ab1d8.h) is a call where the base tail-jumps (0x338547, `jmp [rax+0x10]`),
-// and `cmp [r12+8]` where the base reuses r13. The unit's TailCallElim marks no call after the
-// temporary's address goes to the declared push (stage 1; the link has no TailCallElim). Round
-// 960B: push is now called directly, its other caller FUN_0031db80 written; 738 bytes in a probe
-// of the two callers' units with push's and FUN_00cbc5a0's.
+ * empty reference of the array, else appended. The append (FUN_002a8510)
+ * is called with its body in sight: the temporary's drop after it ends in a
+ * jump (0x338547 `jmp [rax+0x10]`) and reads the count where the raise
+ * formed its address */
 void FUN_00338370(Owner00338370 *self, Object016ab1d8 *object) /* derived name */
 {
     if (object && object->parent != self->owner28) {
