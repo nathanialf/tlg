@@ -19,6 +19,7 @@
 #include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
+#include "tlg_game_vector00fdab40.h"
 
 /* derived name: four floats in one 16-byte register, set lane by lane from
  * floats, or from four integers for a lane mask (the x mask is built as an
@@ -37,6 +38,13 @@ class Vector4 /* derived name */
         : v(_mm_castsi128_ps(_mm_setr_epi32(x, y, z, w)))
     {
     }
+
+    /* a four-float value read whole into the register: the aligned one with
+     * an aligned load, the walk's vector with an unaligned one (its reads
+     * carry a float's alignment: `vmovups xmm7, [rdx]` at 0xf6ee7e) */
+    explicit Vector4(const Float4A &o) : v(_mm_load_ps(&o.x)) {}
+
+    explicit Vector4(const Vector4Loop &o) : v(_mm_loadu_ps(o.v)) {}
 
     /* the four lanes as plain data, the layout Float4A's conversion gives
      * (tlg_math.h): a unit's VECTOR_X and VECTOR_Z are passed as
@@ -108,17 +116,32 @@ template <typename T> inline T lerp(const T &from, const T &to, float weight) /*
     return r;
 }
 
-/* derived name: the rotation `from` turned toward `to` by the weight along
- * the straight line, `to` negated first when the dot product is negative,
- * then normalised; VECTOR_W when the blend is too short to normalise (its
- * squared length at most VECTOR_EPSILON_SQ_VALUE) */
+/* derived name: the dot product of two vectors, lane by lane */
+static inline float dot4(const Vec4 &a, const Vec4 &b) /* derived name */
+{
+    float r = 0.0f;
+    for (int k = 0; k < 4; ++k)
+        r += lane(a, k) * lane(b, k);
+    return r;
+}
+
+/* derived name: the rotation `from` (held in the vector register, its lanes
+ * read from there: 0xf6efc0 to 0xf6efd8) turned toward `to` by the weight
+ * along the straight line, `to` negated first when the dot product is
+ * negative, then normalised; VECTOR_W when the blend is too short to
+ * normalise (its squared length at most VECTOR_EPSILON_SQ_VALUE) */
 template <typename T>
-static inline T nlerp(const T &from, const T &to, float weight) /* derived name */
+static inline T nlerp(const Vector4 &from, const T &to, float weight) /* derived name */
 {
     T target(to[0], to[1], to[2], to[3]);
-    if (dotLanes(from, target) < 0.0f)
+    if (lane(from.v, 0) * target[0] + lane(from.v, 1) * target[1] + lane(from.v, 2) * target[2] +
+            lane(from.v, 3) * target[3] <
+        0.0f)
         target = T(-target[0], -target[1], -target[2], -target[3]);
-    const T r = lerp(from, target, weight);
+    const T r(lane(from.v, 0) + (target[0] - lane(from.v, 0)) * weight,
+              lane(from.v, 1) + (target[1] - lane(from.v, 1)) * weight,
+              lane(from.v, 2) + (target[2] - lane(from.v, 2)) * weight,
+              lane(from.v, 3) + (target[3] - lane(from.v, 3)) * weight);
     const float length2 = dotLanes(r, r);
     if (length2 > VECTOR_EPSILON_SQ_VALUE) {
         const float scale = 1.0f / sqrtf(length2);
@@ -129,20 +152,27 @@ static inline T nlerp(const T &from, const T &to, float weight) /* derived name 
 }
 
 /* derived name: the rotation `from` turned toward `to` by the weight, the
- * shorter way (`to` negated in place when the dot product is negative): along
- * the arc (the arc cosine of the dot product, each sine over the arc's sine)
- * when the two are more than a little apart (FUN_00f6ee70 and its inline
- * copies), else nlerp */
+ * shorter way (`to` negated when the dot product is negative): along the arc
+ * (the arc cosine of the dot product, each sine over the arc's sine) when the
+ * two are more than a little apart (FUN_00f6ee70 and its inline copies), else
+ * nlerp. The two are read whole into the vector register (`from` at 0xf6ee8a,
+ * `to` at 0xf6ee7e) and the dot product taken from their lanes; `to` negated
+ * whole by its sign bits (`vxorps xmm7, xmm7, [mask]` at 0xf6eed4) and the
+ * target taken lane by lane from the one or the other; the arc reads `from`
+ * again after the sines (`vmulps xmm1, xmm1, [rbx]` at 0xf6efa4) */
 template <typename T>
 static inline T slerp(const T &from, const T &to, float weight) /* derived name */
 {
-    const float d = dotLanes(from, to);
-    T target(to[0], to[1], to[2], to[3]);
+    const Vector4 source(from);
+    const Vector4 end(to);
+    const Vec4 negated = _mm_xor_ps(end.v, _mm_set1_ps(-0.0f));
+    const float d = dot4(end.v, source.v);
+    T target(lane(end.v, 0), lane(end.v, 1), lane(end.v, 2), lane(end.v, 3));
     if (d < 0.0f)
-        target.set(-target[0], -target[1], -target[2], -target[3]);
+        target.set(lane(negated, 0), lane(negated, 1), lane(negated, 2), lane(negated, 3));
     const float cosine = fabsf(d);
     if (cosine >= 0.95f)
-        return nlerp(from, target, weight);
+        return nlerp(source, target, weight);
     const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
     const float sine = sqrtf(1.0f - cosine * cosine);
     const float a = sinf((1.0f - weight) * angle) / sine;

@@ -246,15 +246,6 @@ void Object016bf7b0::slot4()
     unknown6c = 1;
 }
 
-/* derived name: the dot product of two rotations, lane by lane */
-static inline float dot4(const Vec4 &a, const Vec4 &b) /* derived name */
-{
-    float r = 0.0f;
-    for (int k = 0; k < 4; ++k)
-        r += lane(a, k) * lane(b, k);
-    return r;
-}
-
 /* derived name: a rotation made unit length in place, the unit's VECTOR_W
  * when it is too short to scale */
 static inline void normalize(Vec4 &q) /* derived name */

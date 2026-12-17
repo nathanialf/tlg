@@ -704,3 +704,51 @@ Frame016c1128 Object016d5a70::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
     return result;
 }
+
+/* slot 9, FUN_01414a10: FUN_01401a00's body (func_0108cf60.cpp) with this file's VECTOR_W */
+Frame016c1128 Object016d5ac0::slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
+                                    const Float4A &pivot)
+{
+    const Frame016c1128 a(from);
+    const Frame016c1128 b(to);
+    const float s = 1.0f - t;
+    const float weight = s * unknown114;
+    const float rest = 1.0f - weight; /* derived name */
+    const float turnWeight = s * unknown118;
+    Frame016c1128 result(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                         reinterpret_cast<const Float4A &>(VECTOR_W));
+    Float4 toward(relativeTo(b.unknown0, pivot.x, pivot.y, pivot.z));
+    const float toLength = sqrtf(toward.x * toward.x + toward.y * toward.y + toward.z * toward.z);
+    if (toLength > 1e-10f) {
+        const float scale = 1.0f / toLength;
+        const float x = scale * toward.x, y = scale * toward.y, z = scale * toward.z;
+        toward.x = x;
+        toward.y = y;
+        toward.z = z;
+    }
+    Float4 away(a.unknown0.x - pivot.x, a.unknown0.y - pivot.y, a.unknown0.z - pivot.z,
+                a.unknown0.w);
+    const float fromLength = sqrtf(away.x * away.x + away.y * away.y + away.z * away.z);
+    if (fromLength > 1e-10f) {
+        const float scale = 1.0f / fromLength;
+        const float x = scale * away.x, y = scale * away.y, z = scale * away.z;
+        away.x = x;
+        away.y = y;
+        away.z = z;
+    }
+    const float length = fromLength * weight + toLength * rest;
+    Float4A turn;
+    FUN_01401f60(&turn, &toward, away);
+    Float4A scaled;
+    FUN_013f33a0(&scaled, &turn, weight);
+    turn = scaled;
+    result.unknown0 =
+        turned(turn, Float4(toward.x * length, toward.y * length, toward.z * length, toward.w));
+    const float x = result.unknown0.x + pivot.x, y = result.unknown0.y + pivot.y,
+                z = result.unknown0.z + pivot.z;
+    result.unknown0.x = x;
+    result.unknown0.y = y;
+    result.unknown0.z = z;
+    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    return result;
+}

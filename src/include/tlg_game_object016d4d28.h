@@ -360,9 +360,9 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     virtual void FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next);
     virtual void slot7(); /* derived name; not traced */
     virtual void slot8(); /* derived name; not traced */
-    /* slot 9, FUN_01403660 (not written: a second user of slerp in its file
-     * is not inlined; round 1936C): the frame between two about a pivot,
-     * FUN_01401a00's body with unknown114 and unknown118 as its two factors */
+    /* slot 9, FUN_01403660: the frame between two about a pivot,
+     * FUN_01401a00's body with unknown114 and unknown118 as its two factors
+     * (written beside slot 5 in its file since round 1942C) */
     virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
                                 const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */

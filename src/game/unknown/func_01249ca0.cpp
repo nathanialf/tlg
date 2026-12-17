@@ -112,13 +112,13 @@ struct Blend0147b1d0 { /* derived name */
 
 /* derived names: the rotation followed by the blend's offset (FUN_013439c0),
  * turned toward the blend's target by its fraction (slerp, tlg_game_vector.h) */
-// NONMATCHING: 124/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1926C: one
-// signature for FUN_013439c0, so the link marks the product nocapture and forwards it): the frame,
-// spills, load order (target, fraction, product) and arc sum are the base's; left the target and the
-// product in swapped registers (xmm6/xmm7) and the nlerp's dot sums commuted. The product copied
-// first (`const Float4A from(product)`, scratch c1926/r1926/u147c.cpp) gives the base's registers
-// but loads the product before the fraction and commutes the arc sum: 138/147. Lead: what makes
-// the target's vector the later allocated one with the product read after the fraction.
+// NONMATCHING: 122/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1942C, the
+// vector slerp): everything after the entry's dot product is the base's but for the target and the
+// product in swapped registers (xmm6/xmm7). By hand IR (scratch c1942/r1942/k5.ll, 147/147): the
+// base loads the fraction, then the product whole, then the target whole (so the dot's products are
+// target * product by rank); here the target's lanes are read at the call into the Float4A
+// temporary, before slerp reads the product. Lead: the target read whole inside slerp from the
+// blend (an unaligned four-float type as slerp's `to`), as FUN_00f6ee70 reads its `to`.
 void FUN_0147b1d0(Float4A *out, const Blend0147b1d0 *blend,
                   const Float4A *rotation) /* derived name */
 {
