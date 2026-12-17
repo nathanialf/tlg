@@ -13,10 +13,5 @@ struct Entry00c7abc0 {   /* derived name */
 };
 
 /* FUN_00c7abc0 */
-// NONMATCHING: FUN_00c7abc0, 15/117 at 399 bytes against the base's 438 (the 64 and 128 bucket forms the same):
-// the base keeps the new entry's `next` address as a phi of the two paths (`lea r13, [r14+0x10]` on
-// the free list's, `rax+0x20` on the new block's) and counts the block's chain down in 64 bits
-// (`dec rbx`, the last index a phi of 0 and n-1 in r8); the build stores through the entry and
-// counts in 32 bits. The value stays in ecx in the base (moved to r15d in the build).
 template void NameTable<Entry00c7abc0, 128>::set<void *>(const Name &name, unsigned hash,
                                                          void *value);

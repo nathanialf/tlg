@@ -42,10 +42,6 @@ struct Scaled00b3e690 { /* derived name */
     float scale[3]; /* +0x100 */
 };
 
-struct Source01395e80 : Counted00c14bc0 { /* derived name */
-    Item01395e80 *items10;                /* +0x10 */
-};
-
 /* derived name: the target slot 11 (FUN_01396630, leaf_01396a10.cpp) writes
  * poses to */
 struct PoseTarget016cf260;
@@ -147,9 +143,10 @@ class Object016cf260 /* derived name */
         return static_cast<Records016cf9f8 *>(unknown20.get());
     }
 
-    Source01395e80 *source() const /* derived name */
+    /* the items: the block of the session held (its +0x10) */
+    Item01395e80 *items() const /* derived name */
     {
-        return static_cast<Source01395e80 *>(held.get());
+        return reinterpret_cast<Item01395e80 *>(held.get()->block);
     }
 
     void visitLevel(Item01395e80 *items, Level01395e80 *level); /* derived name */

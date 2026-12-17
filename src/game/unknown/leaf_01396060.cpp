@@ -56,7 +56,7 @@ void Object016cf260::FUN_01396060()
 {
     if (!unknown58)
         return;
-    Item01395e80 *items = source()->items10;
+    Item01395e80 *items = this->items();
     if (!items)
         return;
     const Table0137c090 *table = description()->table;

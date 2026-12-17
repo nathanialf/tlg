@@ -16,7 +16,7 @@
  * list of blocks of entries after them, the free entries' list 8 bytes
  * later and the number of entries 0x18 bytes after the buckets. A block
  * holds its first entry at +0x0, links the next block at +0x8 and its
- * entries follow it (allocate()). */
+ * entries follow it (addBlock()). */
 struct NameTableBlock {   /* derived name */
     void *first;          /* +0x0 */
     NameTableBlock *next; /* +0x8 */
@@ -162,9 +162,13 @@ template <class E, size_t N> class NameTable /* derived name */
 
     /* the value of a key of two addresses set, compared as the find() above
      * does: its entry's assigned when it is there (the exchange at
-     * 0x953336), else a new entry made with the key and a copy of the value
-     * (a plain store and the raise at 0x9535af) and put at the head of its
-     * bucket and counted (0x9531c0) */
+     * 0x953336), else a new entry taken, as setCopy() takes one, and tested,
+     * made with the key and a copy of the value (a plain store and the raise
+     * at 0x9535af) and put at the head of its bucket and counted (0x9531c0:
+     * the test is gone, the free list's entry being known there, and the
+     * new entry's next is stored through the address the take read it from:
+     * `lea rdx, [rcx+0x18]` at 0x9533e7, `add rdx, 0x28` at 0x953584 and
+     * 0x953591) */
     template <class V, class T = E>
     void put(decltype(T::hash) hash, decltype(T::name) name, const V &value) /* derived name */
     {
@@ -173,7 +177,9 @@ template <class E, size_t N> class NameTable /* derived name */
                 entry->value = value;
                 return;
             }
-        E *entry = allocate();
+        E *entry = take();
+        if (!entry)
+            return;
         entry->hash = hash;
         entry->name = name;
         new (&entry->value) decltype(entry->value)(value);
@@ -184,8 +190,11 @@ template <class E, size_t N> class NameTable /* derived name */
 
     /* the value of a name set: its entry's when the hash and the name are
      * there (the name's index read once, before the bucket's walk), else a
-     * new entry made with the name and the value and put at the head of its
-     * bucket (FUN_0057fa50, FUN_00d10ca0, FUN_00c7abc0) */
+     * new entry taken and tested as put() does (the test gone where the
+     * free list's entry is known: FUN_00c7abc0's `lea r13, [r14+0x10]` at
+     * 0xc7ac18 and `add r13, 0x20` at 0xc7acbd and 0xc7acdf), made with the
+     * name and the value and put at the head of its bucket (FUN_0057fa50,
+     * FUN_00d10ca0, FUN_00c7abc0) */
     template <class V> void set(const Name &name, unsigned hash, V value)
     {
         for (E *entry = buckets[hash % N]; entry; entry = entry->next)
@@ -193,7 +202,9 @@ template <class E, size_t N> class NameTable /* derived name */
                 entry->value = value;
                 return;
             }
-        E *entry = allocate();
+        E *entry = take();
+        if (!entry)
+            return;
         entry->hash = hash;
         entry->name = name;
         entry->value = value;
@@ -204,8 +215,8 @@ template <class E, size_t N> class NameTable /* derived name */
 
     /* the value of a hash set: its entry's when the hash is there (the
      * names not compared: `cmp [rax], r15d` alone, FUN_004acf60), else a
-     * new entry made with the name and the value and put at the head of its
-     * bucket */
+     * new entry taken and tested as set() does, made with the name and the
+     * value and put at the head of its bucket */
     template <class V> void setByHash(const Name &name, unsigned hash, V value) /* derived name */
     {
         for (E *entry = buckets[hash % N]; entry; entry = entry->next)
@@ -213,7 +224,9 @@ template <class E, size_t N> class NameTable /* derived name */
                 entry->value = value;
                 return;
             }
-        E *entry = allocate();
+        E *entry = take();
+        if (!entry)
+            return;
         entry->hash = hash;
         entry->name = name;
         entry->value = value;
@@ -223,7 +236,7 @@ template <class E, size_t N> class NameTable /* derived name */
     }
 
     /* the value of a name set as set() does, a new entry tested (none to
-     * take leaves the table as it is: `test r15, r15` after allocate()'s
+     * take leaves the table as it is: `test r15, r15` after take()'s
      * construction) and its value made a copy of the one given, where an
      * entry found has it assigned (FUN_00642070: a plain store and the raise
      * for the new entry, the exchange for the found one). Defined outside
@@ -231,13 +244,18 @@ template <class E, size_t N> class NameTable /* derived name */
      * declares it extern and calls it. */
     template <class V> void setCopy(const Name &name, unsigned hash, V value); /* derived name */
 
-    /* a new entry of a name and its hash put at the head of its bucket and
+    /* a new entry of a name and its hash, taken and tested as set() does
+     * (null when there is none to take), put at the head of its bucket and
      * counted, its value left to the caller (FUN_00a162b0: the hash and the
      * name stored, the bucket's head read after the name's raise, the count
-     * raised, then the value) */
+     * raised, then the value; FUN_01349280: the head stored through the
+     * address the take read the next from, `lea r13, [r15+0x10]` at
+     * 0x13492a8 and `add r13, 0x20` at 0x1349335 and 0x1349342) */
     E *add(const Name &name, unsigned hash)
     {
-        E *entry = allocate();
+        E *entry = take();
+        if (!entry)
+            return 0;
         entry->hash = hash;
         entry->name = name;
         entry->next = buckets[hash % N];
@@ -255,7 +273,7 @@ template <class E, size_t N> class NameTable /* derived name */
 
     /* the place of the value of a name whose hash is its index, compared as
      * find() does (`add r14, 8` in the found exit); for none a new entry,
-     * null when there is none to take (`test r15, r15` after allocate()'s
+     * null when there is none to take (`test r15, r15` after take()'s
      * construction), its hash and name set, its value made again empty,
      * then put at the head of its bucket and counted (FUN_00b85030) */
     template <class T = E>
@@ -325,22 +343,8 @@ template <class E, size_t N> class NameTable /* derived name */
         return reinterpret_cast<size_t>(hash) % N;
     }
 
-    /* an empty entry: the head of the free list, or the first of a new
-     * block, the rest of it put on the free list. The block's memory is
-     * fresh, so the free list read through a block of no entries is
-     * undefined. */
-    E *allocate()
-    {
-        if (E *entry = pool.freeList) {
-            pool.freeList = entry->next;
-            return new (entry) E;
-        }
-        E *first = addBlock();
-        pool.freeList = first->next;
-        return new (first) E;
-    }
-
-    /* an empty entry for the callers that test it (setCopy, findOrAdd): an
+    /* an empty entry, tested by every caller (set, setByHash, setCopy, put,
+     * add, findOrAdd): an
      * empty free list is first made the entries of a new block, then its
      * head is taken on the one path (`mov [r12+0x208], r14` on the block's
      * path, then `mov rax, [r14+0x10]; mov [r12+0x208], rax` and the one
@@ -356,30 +360,30 @@ template <class E, size_t N> class NameTable /* derived name */
     }
 
     /* a new block of bucketCount entries of entrySize bytes put at the head
-     * of the blocks, each entry linked to the one after it (offsets in 32
-     * bits: `lea edx, [r13+rdx]`) and the last to none: the last is the
+     * of the blocks, each entry linked to the one after it, the entry
+     * addressed by its number times the size in 32 bits (`lea edx, [r13+rdx]`
+     * at 0xc7ac92, the size first: the loop's strength-reduced product, where
+     * a running offset gives `lea edx, [rdx+r13]`) and the last to none: the last is the
      * entry the count stops at (`mov eax, 0` for a block of one entry,
      * `mov eax, ebx` before the loop, then `lea rax, [rax+rax*2]; mov qword
      * [r14+rax*8+0x10], 0` at 0xa18fa4; the same at 0x57fb10); its first
-     * entry */
+     * entry, taken after the block is linked (FUN_00a162b0: `lea rbx, [rax+0x10]`
+     * at 0xa16378 after `mov [rbx+0x128], rax` at 0xa16371, the table's copy
+     * then dead) */
     E *addBlock() /* derived name */
     {
         unsigned size = pool.entrySize;
         unsigned n = pool.bucketCount;
         NameTableBlock *block = (NameTableBlock *)malloc(n * size + sizeof(NameTableBlock));
-        E *first = (E *)(block + 1);
         block->next = pool.blocks;
         pool.blocks = block;
+        E *first = (E *)(block + 1);
         block->first = first;
         if (n) {
             u8 *bytes = (u8 *)first;
-            unsigned offset = 0;
             size_t i;
-            for (i = 0; i < n - 1; ++i) {
-                E *entry = (E *)(bytes + offset);
-                offset += size;
-                entry->next = (E *)(bytes + offset);
-            }
+            for (i = 0; i < n - 1; ++i)
+                ((E *)(bytes + u32(i) * size))->next = (E *)(bytes + u32(i + 1) * size);
             first[i].next = 0;
         }
         return first;

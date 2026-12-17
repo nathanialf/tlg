@@ -10,14 +10,6 @@ struct Pose016cf260 {
     Vec4 unknown40; /* +0x40 */
 };
 
-/* derived names: the object at +0x30 (RefHolder013974c0's reference) as
- * FUN_01396630 reads it: its poses at +0x18, two sets of the description's stride
- * (the second from the description's stride on) */
-struct Poses016cf260 : Counted00c14bc0 {
-    u8 unknownc[0x18 - 0xc];
-    Pose016cf260 *poses; /* +0x18 */
-};
-
 /* derived names: an entry of the target FUN_01396630 writes, two poses' rows
  * interleaved (0x80 bytes: `sub rdx, -0x80`): the first set's rows at
  * [row][0], the second's at [row][1] */
@@ -57,7 +49,9 @@ Object016cf260::~Object016cf260() {}
 // entries load in the loop preheader whichever is written first
 void Object016cf260::copyPoses(PoseTarget016cf260 *target, int, int group)
 {
-    const Pose016cf260 *poses = static_cast<Poses016cf260 *>(held.get())->poses;
+    /* the poses: the back half of the session held (its +0x18), two sets
+     * of the description's stride (the second from the stride on) */
+    const Pose016cf260 *poses = reinterpret_cast<const Pose016cf260 *>(held.get()->back);
     if (!poses)
         return;
     unsigned count = description()->list(group).size();

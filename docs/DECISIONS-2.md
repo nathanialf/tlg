@@ -1297,3 +1297,66 @@ the bonus applied before the walk's early exit, or another), the rule is replace
 last paragraph): not helper inlining, since every FUN_0087afb0 helper is already inlined under the installed
 compiler (this rule alone leaves it unchanged, x1890 minis) and FUN_00a54ad0's SystemParameter helper is now in line
 (35385 bytes against the base's 35417).
+
+## D118. An inline function the module names once stays external while the base's other callers of it are not written (2026-12-17)
+
+**What the tool assumed.** tools/game_module.py step 3a makes every linkonce_odr or weak_odr definition that another
+definition of the module names local before the link's pipeline (D83, form step 3): once every unit is linked, nothing
+outside the module can name one. That holds for the finished executable. In the unfinished module an instance the base
+calls from several functions, of which one is written, is local with ONE use; the link's inliner takes a local callee
+whose one use is the call always (D117, lastcall-01; stock 3.7.1 by the -15000 last-call bonus, InlineCost.cpp:1112-1117)
+and deletes it, where the base calls it. Three functions equal outside the module were held for this (tree s, round 1928S,
+s1928/candidates.txt): FUN_00642070, FUN_01349280, and the setByHash instance at 0x4acf60.
+
+**What the base shows (round 1910X, scratch-archive/x1910/).**
+- The base's call sites (rel32 `call`/`jmp` scan of the text, c1904/callers4.py; x1910/STATE.txt "BASE SITES"):
+  0x642070 from FUN_006364e0 (0x6371e5), FUN_0063b710 (0x63bba1), FUN_0063ce90 (0x63d074); 0x1349280 from FUN_00295d50
+  (0x295e7b) and FUN_00aaba60 (0xaabd99); 0x4acf60 from seven sites in FUN_002256f0, FUN_0047e690 (2), FUN_00481170 (2),
+  FUN_004ac3d0 and Dispatcher00c644d0::setHandler (0xc63e76). No data slot holds any of the three addresses (qref.py). In
+  the module each had ONE written caller and one use (x1910/c3R2/module.standins.log HELD lines; refsto.py). FUN_00295700,
+  counted as a second caller of 0x1349280 in round 1928S, is not one: its source calls another table's insert
+  (leaf_00295700.cpp:64), and the base has no call from it to 0x1349280. So 0x1349280 was D117's case, not a cost decision.
+- The same instances' local marks. Held external whenever an unwritten base caller exists (the rule as first designed,
+  "R1"), 52 instances of main's module (798dde1d) stay external and 7 rows move (x1910/cand/, prove.py), each by a mark
+  that needs local linkage before the link's inliner: FUN_00d0da20 (Array<Triple>::add, the return no caller reads dropped
+  by DeadArgumentElimination; kept: `mov eax, r14d`), FUN_002db3e0 (Array<Name>::removeSwap, its bool return dropped),
+  FUN_0108d540 (Array<VectorSet>::resize, the constant 5 folded in by IPSCCP) and its three rowed callers FUN_013fb410,
+  FUN_01467d60, FUN_01446550 (`mov esi, 5` at the call), FUN_0135b0f0 (its call of the variadic TextBuffer member
+  FUN_00d706c0 keeps an argument DeadArgumentElimination drops when the callee is local). The base's instance of each was
+  local while called from functions not written yet: the finished module is local, as the tool assumed. Of the 52, 51 are
+  defined in the gate's module anyway (x1910/cand/held_table.tsv): holding them changed nothing but those marks. Every
+  one of the 7 has two uses or more in the linked module, or is variadic.
+- The difference is the use count: a local callee with two uses or more keeps its own cost decision at each call (175,
+  D85), so the last-call deletion is a risk only when the module names the instance once.
+
+**The rule.** In step 3a, a used odr FUNCTION is held external (left as it is, like one nothing names) when all hold: the
+base has it at an address (its row in config/matched.<slug>.txt by symbol, or its name in config/functions.<slug>.txt,
+or the FUN_ placeholder of its mangled name as the gate resolves it); some function the base calls it from (a 5-byte
+`call`/`jmp` rel32 to that address inside a function of the table, over the whole text) is not defined by a unit of the
+module (by the same lookup of every unit's definitions: a row or a draft); the linked module names it exactly once; it
+is not variadic (never inline-viable in 3.7.1, and DeadArgumentElimination needs it local). Everything else in step 3a
+is unchanged: an instance without an address and an odr definition that is not a function are made local as before. The
+standins log carries a `HELD` line per instance (base sites, callers written, uses, the callers not written) and an `ODR`
+summary line. When the last base caller is written the instance goes local and the link decides as the base's did.
+
+**The measurement (tree x at 798dde1d, the gate's module built by ninja as control).**
+- Main's module: 3602 used odr definitions: 1879 not functions, 1115 functions without an address (unchanged
+  behaviour), 608 with one; of those, 439 have no base call site, 2 are held: the setByHash instance (0x4acf60; one written
+  caller of five) and Object016c9f40's deleting destructor (0xeb0180, 0 of 1 caller written, its one use the vtable).
+  Object: 1 symbol changed (setHandler) and 1 added (setByHash), 0 rows touched (x1910/candR2/). setHandler (a draft at
+  0xc63e20): 4/74 (608 bytes) to EQUAL 74/74 (270 bytes); setByHash defined, 16/114 with main's allocate() form.
+- The held units (tree s's tlg_game_nametable.h and leaf_00642070.cpp, leaf_01349280.cpp, func_004acae0.cpp,
+  leaf_004acf60.cpp, three temporary rows; x1910/c3R2/): 4 held; FUN_00642070 EQUAL 168/168 (606 bytes), FUN_01349280
+  EQUAL 90/90 (341 bytes), 0x4acf60 EQUAL 114/114 (433 bytes), in the whole module; the only rows touched are the three
+  new ones. R1 over the same units: the three equal and the same 7 rows lost (x1910/c3R1/).
+- The scan: 0.3 s over 177,977 direct call sites (x1910/scantime.py).
+
+**Excluded, by the bytes.** Holding every instance with an unwritten base caller (R1 above: 7 rows, each a DAE or IPSCCP
+mark the base's local instance carries). A stand-in caller per unwritten base caller (keeps the use count with the
+instance local): its argument would block IPSCCP's constant (FUN_0108d540's 5), and an address taken blocks both passes;
+not compiled. Changing the inliner: the base's own decisions are D117's.
+
+**What it leaves.** An instance that the module names once and whose body needs local linkage (a constant argument or
+a dropped return) while a base caller is unwritten would be held and lose the mark: none in main's module or tree s's
+units (0 rows moved); the first one bounds the rule. The FUN_00951e70 case is not this rule's: see the answer of round
+1910X (two calls in the one base caller, made by the creator's stage 1).

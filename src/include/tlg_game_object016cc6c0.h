@@ -8,6 +8,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_multibase.h"
+#include "tlg_game_holder009530f0.h"
 
 /* The primary base, the class whose vtable is at 0x16cccc0
  * (config/vtables.derived.base.txt; its slots 0 to 2 the empty complete
@@ -163,11 +164,12 @@ class RefHolder013974c0 /* derived name */
   protected:
     ~RefHolder013974c0() {}
 
-    /* +0x8: emptied by compare-and-swap in FUN_00953730; held as the
-     * counted base: Object016cf260's slot 9 reads a pointer at +0x10 of
-     * it (FUN_01395e80), its slot 11 a pointer to its poses at +0x18
-     * (FUN_01396630, leaf_01396a10.cpp's Poses016cf260) */
-    Ref00503fb0<Counted00c14bc0> held;
+    /* +0x8: the session FUN_009531c0 opens in the pool (set by
+     * compare-and-swap there, `cmp r14, rbx` with the new one first at
+     * 0x953666), emptied in FUN_00953730: Object016cf260's slot 9 reads
+     * its block, the items (FUN_01395e80), its slot 11 the back half, the
+     * poses (FUN_01396630) */
+    Ref00503fb0<Object0137cf20> held;
 };
 
 /* derived names: the class whose vtable is at 0x16c7ae8

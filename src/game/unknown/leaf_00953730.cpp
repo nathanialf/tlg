@@ -9,10 +9,12 @@
  * kind slots 4 and 3 give; opened, it is put in the pool's table for this
  * object, else it is deleted and the pool emptied; held at +0x30 either
  * way. Whether a session is held. */
-// NONMATCHING: 1339 B for 1371 (mini with func_00c14bc0.cpp): the base stores the new entry's
-// next through a phi of addresses (`lea rdx, [rcx+0x18]` on the free list's path, `mov rdx,
-// rax; add rdx, 0x28` on both of addBlock()'s, as FUN_00c7abc0 does), here through the entry;
-// the bucket index then stays in esi, spilled in each arm, where here it takes r15.
+// NONMATCHING: 1355 B for 1371 (mini with func_00c14bc0.cpp): the base keeps the kind in r15
+// from the two arms of the first lookup and the bucket index in esi, spilled in each arm and
+// read back at the put (here the index holds r15 and the kind is spilled: weights 4.60e-4
+// against 4.23e-4). Round 1928S: held typed over the session (Ref00503fb0<Object0137cf20>) gives
+// the last set()'s compare in the base's order (`cmp r14, rbx`, 0x953666); the registers above
+// unchanged by it.
 int Object016c7ae8::FUN_009531c0(Target01395de0 *)
 {
     if (held.get())

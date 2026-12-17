@@ -25,7 +25,7 @@ inline void Object016cf260::visitLevel(Item01395e80 *items, Level01395e80 *level
  * at +0x40 emitted with it (FUN_01395c70) */
 void Object016cf260::visitLevels()
 {
-    Item01395e80 *items = source()->items10;
+    Item01395e80 *items = this->items();
     if (!items)
         return;
     visitLevel(items, &level6c);

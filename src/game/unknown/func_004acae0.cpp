@@ -76,9 +76,7 @@ static Entry004acae0 D_57d74c0[] = {
 
 /* FUN_004acf60: the handler of a name set, the entries told apart by the
  * hash alone (the record's walk compares only `[rax] == r15d`) */
-// NONMATCHING: 393 bytes against 433 (17/114): NameTable::set's open residual (FUN_0057fa50, NOTES
-// round 606D): the base keeps &entry->next as a phi of the free list's and the new block's paths
-// and counts the block's chain in 64 bits
+// NONMATCHING: module only: equal single-unit since round 1928S (leaf_004acf60.cpp's note)
 template void
 NameTable<HandlerEntry004acf60, 16>::setByHash<Handler004acae0>(const Name &name, unsigned hash,
                                                                 Handler004acae0 value);

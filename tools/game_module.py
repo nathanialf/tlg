@@ -102,9 +102,21 @@ builds it the same way:
          argument folded in, an inline destructor dropped after its last
          call was inlined). One that nothing in the module names stays as it
          is: the module is unfinished, and a claimed function whose callers
-         are not written yet would be deleted. A function the source
-         defines with external linkage is never made local (D50's addendum:
-         the base keeps returns no caller reads).
+         are not written yet would be deleted. For the same reason a used
+         one the base holds out of line at an address (its row, or its name
+         in config/functions.<slug>.txt) that the module names once and
+         that is not variadic stays as it is while a function the base
+         calls it from (a `call` or `jmp` rel32 to that address) is not
+         defined by a unit of the module: made local, its one written
+         caller's call would be its only use, which the link inlines always
+         (D117), deleting it where the base calls it (docs/DECISIONS-2.md
+         D118). Named more than once it is made local: the base's instance
+         was local (a constant argument folded in, a return no caller reads
+         dropped) and the link decides each call by its cost. One without
+         an address, and an odr definition that is not a function, is made
+         local as above. A function the source defines with external
+         linkage is never made local (D50's addendum: the base keeps
+         returns no caller reads).
     4. STAGE 2, the link's pipeline over the module: `opt -std-link-opts
        -vectorize-loops -vectorize-slp -inline-threshold=175`
        (PassManagerBuilder::populateLTOPassManager, with the two
@@ -495,10 +507,14 @@ def opt_path() -> Path:
     return Path(p) if p else REPO_ROOT / LLVM_OPT
 
 
-def used_odr(bc: Path) -> list[str]:
+def used_odr(bc: Path, functions: set[str] | None = None, uses: dict[str, int] | None = None,
+             variadic: set[str] | None = None) -> list[str]:
     """The linkonce_odr and weak_odr definitions of the linked module `bc`
     that another definition's body or initialiser names (step 3a). An alias
-    of a definition does not use it."""
+    of a definition does not use it. `functions`, when given, receives the
+    names of the odr definitions that are functions, `variadic` those that
+    take `...`, and `uses` how many times other definitions name each
+    global."""
     ll = Path(str(bc) + ".ll")
     run([str(REPO_ROOT / LLVM_LINK), "-S", "-o", str(ll), str(bc)], "llvm-link -S")
     odr: set[str] = set()
@@ -514,7 +530,15 @@ def used_odr(bc: Path) -> list[str]:
                 words = m.group(1).split()
                 if words and words[0] in ODR:
                     odr.add(cur)
-                used.update(x for x in map(unquote, REF.findall(line[m.end():])) if x != cur)
+                    if functions is not None:
+                        functions.add(cur)
+                    if variadic is not None and "...)" in line[m.end():]:
+                        variadic.add(cur)
+                refs = [x for x in map(unquote, REF.findall(line[m.end():])) if x != cur]
+                used.update(refs)
+                if uses is not None:
+                    for x in refs:
+                        uses[x] = uses.get(x, 0) + 1
             elif line.startswith("@"):
                 m = GLOBAL_LINE.match(line)
                 if not m:
@@ -524,13 +548,98 @@ def used_odr(bc: Path) -> list[str]:
                     odr.add(name)
                 # an alias is another name of its definition, not a user of it
                 if not ALIAS.match(rest):
-                    used.update(x for x in map(unquote, REF.findall(rest)) if x != name)
+                    refs = [x for x in map(unquote, REF.findall(rest)) if x != name]
+                    used.update(refs)
+                    if uses is not None:
+                        for x in refs:
+                            uses[x] = uses.get(x, 0) + 1
             elif line.startswith("}"):
                 cur = None
             elif cur is not None and "@" in line:
-                used.update(x for x in map(unquote, REF.findall(line)) if x != cur)
+                refs = [x for x in map(unquote, REF.findall(line)) if x != cur]
+                used.update(refs)
+                if uses is not None:
+                    for x in refs:
+                        uses[x] = uses.get(x, 0) + 1
     ll.unlink()
     return sorted(odr & used)
+
+
+def base_call_sites(base, targets: set[int]) -> dict[int, list[int]]:
+    """address -> the addresses of the base's direct calls and tail jumps
+    (`call rel32`, `jmp rel32`) to it, for each of `targets`, over the whole
+    text by the rel32 operand (as BaseElf.dso_handle reads them). A site
+    counts only inside a function of the table."""
+    import bisect
+    text, va0 = base.text_bytes(), base.text["vaddr"]
+    starts = sorted((a, a + sz) for a, sz, _n in base.functions)
+    firsts = [a for a, _e in starts]
+    out: dict[int, list[int]] = {t: [] for t in targets}
+    for m in re.finditer(rb"[\xe8\xe9]", text):
+        i = m.start()
+        if i + 5 > len(text):
+            break
+        t = va0 + i + 5 + int.from_bytes(text[i + 1:i + 5], "little", signed=True)
+        if t in out:
+            k = bisect.bisect_right(firsts, va0 + i) - 1
+            if k >= 0 and va0 + i + 5 <= starts[k][1]:
+                out[t].append(va0 + i)
+    return out
+
+
+def held_odr(base, units: list[Unit], odr: list[str], functions: set[str], uses: dict[str, int],
+             variadic: set[str]) -> tuple[list[str], list[str]]:
+    """(held, log) for the used inline functions `odr` (step 3a): one the
+    base holds out of line at an address (its row of
+    config/matched.<slug>.txt, or its name in config/functions.<slug>.txt)
+    that the linked module names once (`uses`) and that is not variadic is
+    held external while a function the base calls it from (base_call_sites)
+    is not defined by a unit of this module (a row or a draft). Made local,
+    its one written caller's call would be its only use, which the link
+    inlines always (D117) and then deletes it, where the base calls it.
+    Named more than once, it is made local as before: the base's instance
+    was local (a constant argument folded in, a return or an argument no
+    caller reads dropped), and the inliner decides each call by its cost
+    (docs/DECISIONS-2.md D118). A variadic function is never inlined
+    (isInlineViable), and local its unread arguments are dropped at its
+    calls. One without an address, and an odr definition that is not a
+    function (an inline vtable), is made local as before."""
+    table = dict(base._matched_symbols())
+    table.update((n, a) for n, (a, _s) in base.func_by_name.items())
+
+    def addr_of(n: str) -> int | None:
+        # a row's own symbol or the table's name; a function named by its
+        # FUN_ placeholder (`_Z12FUN_00f27820v`) as the gate resolves it
+        if n in table:
+            return table[n]
+        ident = base.base_identifier(n)
+        return table.get(ident) if ident.startswith("FUN_") else None
+
+    at = {n: addr_of(n) for n in odr if n in functions and addr_of(n) is not None}
+    sites = base_call_sites(base, set(at.values()))
+    written = {addr_of(n) for u in units for n in u.defs} - {None}
+    starts = sorted((a, a + sz, n) for a, sz, n in base.functions)
+    firsts = [a for a, _e, _n in starts]
+    import bisect
+
+    def caller(va: int) -> tuple[int, str]:
+        a, _e, n = starts[bisect.bisect_right(firsts, va) - 1]
+        return a, n
+
+    held, log = [], []
+    for n in sorted(at):
+        callers = {caller(s) for s in sites[at[n]]}
+        missing = sorted(c for c in callers if c[0] not in written)
+        if missing and uses.get(n, 0) == 1 and n not in variadic:
+            held.append(n)
+            log.append(f"HELD {n} 0x{at[n]:x}: {len(sites[at[n]])} base call site(s) in {len(callers)} function(s), "
+                       f"{len(callers) - len(missing)} written, {uses.get(n, 0)} use(s) in the module; "
+                       f"not written: {' '.join(c[1] for c in missing)}")
+    nf = sum(1 for n in odr if n in functions)
+    log.append(f"ODR {len(odr)} used: {len(odr) - nf} not functions, {nf - len(at)} functions without an address, "
+               f"{len(at)} with one ({len(held)} held external, "
+               f"{sum(1 for n in at if not sites[at[n]])} of the local with no base call site)")
+    return held, log
 
 
 def externals(bc: Path) -> set[str]:
@@ -674,7 +783,13 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     defined |= {x.split()[1] for x in log if x.startswith("DEF ")}
     local = ([n for n in local if n in defined] + [n for n in once if n in defined]
              + [n for n in folded if n in defined] + [n for n in untaken if n in defined])
-    odr = used_odr(bc)
+    functions: set[str] = set()
+    uses: dict[str, int] = {}
+    variadic: set[str] = set()
+    odr = used_odr(bc, functions, uses, variadic)
+    held, held_log = held_odr(base, units, odr, functions, uses, variadic)
+    odr = [n for n in odr if n not in set(held)]
+    log += held_log
     if local or odr:
         make_local(bc, local + odr)
         log += [f"LOCAL {proofs[n]}" for n in local]
