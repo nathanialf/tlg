@@ -607,7 +607,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
             Owner0088b4e0 *menu = self;
             busy = true;
             if (yes3 == selected) {
-                FUN_0088b2b0("decide");
+                FUN_0088b2b0("cansel");
                 busy = true;
                 clearList(D_581ea80, count3, D_581ee20);
                 menu->unknown110++;
@@ -630,7 +630,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
             Owner0088b4e0 *menu = self;
             busy = true;
             if (yes4 == selected) {
-                FUN_0088b2b0("decide");
+                FUN_0088b2b0("cansel");
                 busy = true;
                 clearList(D_581eaa0, count4, D_581ee20);
                 menu->unknown110++;
@@ -797,7 +797,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
 /* a choice entry stepped by the buttons 0x40 (back) and 0x80 (on): the
  * cursor's sound, then the label of the choice left and the label of the
  * new one given their texts */
-// NONMATCHING: 42/138 at 497 of 515, the base's blocks and order; one allocation question. The base keeps the new choice in r12 across the first setText and REMAKES the name table's address (`lea rdi` 0x8ac304, `lea rdx` 0x8ac356 and 0x8ac387; in the second half `lea rsi` then `mov r15, rsi` once the labels' r15 is free); this build gives the table r15 for the whole function (the six selected leas are one after machine CSE), keeps the labels in r12 and spills the new choice (frame 0x28 for 0x18). Six values cross the first call for five registers: the base's allocator lets the rematerializable address lose, this one the call's result. The class of FUN_00c9e480 / FUN_00c9e680's lead (spill weight of a rematerializable value; region-wide compiler question), not a source order: step is called before the first setText in both.
+// NONMATCHING: 43/138 at 497 of 515 (42 before D119 to D121, round 2012C), the base's blocks and order; one allocation question. The base keeps the new choice in r12 across the first setText and REMAKES the name table's address (`lea rdi` 0x8ac304, `lea rdx` 0x8ac356 and 0x8ac387; in the second half `lea rsi` then `mov r15, rsi` once the labels' r15 is free); this build gives the table r15 for the whole function (the six selected leas are one after machine CSE), keeps the labels in r12 and spills the new choice (frame 0x28 for 0x18). Six values cross the first call for five registers: the base's allocator lets the rematerializable address lose, this one the call's result. The class of FUN_00c9e480 / FUN_00c9e680's lead (spill weight of a rematerializable value; region-wide compiler question), not a source order: step is called before the first setText in both.
 void FUN_008ac270(Entries008abb70 *closure, const Name *label,
                   std::function<int()> current, /* derived name */
                   std::function<int(int)> step)
@@ -945,14 +945,12 @@ struct Treasure008ad0f0Closure { /* derived name */
  * entry where the treasure is opened and the flag is set, the text of one
  * left otherwise; the entry at +0x10, where there is one, cleared while the
  * treasure is not opened; then the second half */
-// NONMATCHING: 216/222 single-unit at 848 bytes of 848 (round 1763E, four compiles): the base's
-// blocks, frame, slots and registers. Left, two orders inside a block: (1) before the second
-// setText the base reloads the closure and reads its setText ahead of the name's load and its
-// `shl` (0x8ad247 to 0x8ad258: `mov rax, [rbp-0x50]; mov ecx, [r12+8]; lea rdx; mov rax, [rax+8];
-// shl rcx, 5`), this build reads the name first (`mov ecx, [r12+8]; mov rax, [rbp-0x50]; lea rdx;
-// shl rcx, 5; mov rax, [rax+8]`); (2) before the third the base makes the name table's address
-// after the closure's setText is read (`lea rdx` at 0x8ad378), this build one instruction before
-// it. The class of FUN_008acb00's note (the order around a `lock inc`'s inputs). The texts are
+// NONMATCHING: 220/222 single-unit at 848 bytes of 848 (round 1763E; round 2012C under D119 to D121,
+// whose rules took the order before the second setText): the base's blocks, frame, slots and
+// registers. Left, one order inside a block: before the third setText the base makes the name
+// table's address after the closure's setText is read (`mov rax, [r14+8]` 0x8ad374, `lea rdx` at
+// 0x8ad378, the `lock inc` at 0x8ad386 reading rdx), this build one instruction before it: the
+// post-RA order around a `lock inc`'s inputs (the class of FUN_008acb00's note). The texts are
 // chosen by a nested conditional (the base's two cmovs, `test r14b, r14b; cmove` then `test r13d,
 // r13d; cmovs`); `opened && selected` gives one merged branch condition and `xor dl, 1`.
 void FUN_008ad0f0(Treasure008ad0f0Closure *closure,

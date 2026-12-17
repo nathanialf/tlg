@@ -20,21 +20,23 @@ class Object016cec90 : public Object016b9108 /* derived name */
      * qword [r15+0x28], 0`, then the four values in one 16-byte store from
      * the constants at 0x1540630 (2.0, 0, 10.0, 0) */
     Object016cec90(const Name &name)
-        : Object016b9108(name), unknown30(2.0f), unknown34(0.0f), unknown38(10.0f), unknown3c(0.0f)
+        : Object016b9108(name), radius(2.0f), radiusRandWidth(0.0f), fadeTime(10.0f),
+          fadeTimeRandWidth(0.0f)
     {
     }
 
     virtual ~Object016cec90();
 
-  private:
+  public:
     /* +0x28: a counted reference, empty from the constructor, released by
      * the destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`,
      * the count dropped) */
-    Ref00503fb0<Object016b9108> held28;
-    float unknown30; /* +0x30: 2.0 from the constructor; not traced */
-    float unknown34; /* +0x34: zero from the constructor; not traced */
-    float unknown38; /* +0x38: 10.0 from the constructor; not traced */
-    float unknown3c; /* +0x3c: zero from the constructor; not traced */
+    Ref00503fb0<Object016b9108> MaterialDefinition; /* registered "MaterialDefinition" */
+    float radius;          /* +0x30: "radius" (registered): 2.0 from the constructor */
+    float radiusRandWidth; /* +0x34: "radiusRandWidth" (registered): zero from the constructor */
+    float fadeTime;        /* +0x38: "fadeTime" (registered): 10.0 from the constructor */
+    float
+        fadeTimeRandWidth; /* +0x3c: "fadeTimeRandWidth" (registered): zero from the constructor */
 };
 
 /* derived name: the complete destructor FUN_0138fb20: the body is empty; the

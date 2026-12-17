@@ -9,6 +9,19 @@
 void FUN_01348360(ArgumentReader00c8c290 *reader, lua_State *state, Array05943280<Name> *names,
                   int index, int unknown14, int unknown18);
 
+/* derived name: FUN_002ef7f0 appends a reference to a control mode to the
+ * condor's array of them (tlg_game_array.h's push; the growth is the
+ * header's); the body is FUN_001b59d0's byte for byte. Never inlined (D106):
+ * the base's one call site is a call (0x2ef59c, in FUN_002ef2b0: its only
+ * reference, no data slot holds the address); its body is in sight here, so
+ * the caller's unit knows it keeps no reference to the appended temporary
+ * (the count tested after it through the raise's address, 0x2ef5ac) */
+NOINLINE void FUN_002ef7f0(Array05943280<Ref00503fb0<CondorAi2ControlMode>> *array,
+                           const Ref00503fb0<CondorAi2ControlMode> &value)
+{
+    array->push(value);
+}
+
 /* derived name: a script C function: for a CondorAi2Ext (first argument) a
  * new CondorAi2ControlMode named by the second argument, its four command
  * lists read from the third to the sixth, appended to the condor's modes;

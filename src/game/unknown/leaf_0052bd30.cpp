@@ -18,8 +18,8 @@
  * into the message after their addresses are read: 0x52be98 to 0x52bf2c);
  * while "isSoundMarkerOff" is set the markers named "Sound" are not posted.
  * Then, under the lock, the member's markers become the ones posted. */
-// NONMATCHING: 1991 bytes of 1991, 424 of 463 (mini with leaf_00a7b920.cpp, func_00c14bc0.cpp;
-// round 1848C, 4 compiles): scheduling only, the same in both loops: the spills of the names'
+// NONMATCHING: 1991 bytes of 1991, 427 of 463 (mini with leaf_00a7b920.cpp, func_00c14bc0.cpp;
+// round 1848C, 4 compiles; 427 under D119 to D121, round 2012C): scheduling only, the same in both loops: the spills of the names'
 // indexes (-0x1084, -0x1090) and of the object (-0x1068, before the lock's cmpxchg) placed before
 // the lock-prefixed instructions in the base, after the next instruction here (class S,
 // spills.md), and the second name's shifted index in rax there, rcx here

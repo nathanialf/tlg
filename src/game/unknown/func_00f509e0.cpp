@@ -816,25 +816,33 @@ inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry
  * rotation toward the entry's first frame under the parent's, 2 the position
  * likewise; each marks the pose and sets bit 0x10. Every entry's low four
  * bits and the int at +0x6c are cleared after; nonzero when the weight was. */
-// NONMATCHING: draft (rounds 1948C to 1976C): 487 of 795 instructions, 4028 bytes for 4044
+// NONMATCHING: draft (rounds 1948C to 1980C): 517 of 795 instructions, 4028 bytes for 4044
 // single-file module (the 16 short are the base's loop-alignment nop before 0x13d13b0, gone at our
 // offsets), frame 0x138 (the base's). The base's: the flow, the calls, the ease, the five stack
 // objects and their places (round 1958C), the slerps inlined in the unit, one call each, so bit 1's
-// `to` is its own type (round 1976C), bit 8's two w stores (0x13d0a91, 0x13d0a95), bit 1's ensure
-// (0x13d0b0e `jne`, no edge block: the slerp's `from` a lane GEP of its own, round 1968C), bit 2's
-// select (round 1974C: all four compares before the selects), and the loop's four counters in the
-// base's order (zeros 0x13d05b4..0x13d05bd, latch 0x13d13c2/0x13d13c6, round 1976C): blendRotation
-// takes the entry and forms the rotation's address itself (read at 0x13d0bcf through the 0x80
-// counter, not the `sar` index of 0x13d0ae8), so the link's InstCombine makes that 0x80 user after
-// bit 1's shl and LSR creates the 0x80 counter before the shifted one. Left: register allocation.
-// The two strided counters' registers are exchanged (base i*0x80 r14 and i*0xa0 r8, spilled at
-// -0xa8 around the calls; ours i*0x80 r8 and i*0xa0 r14): the hoisted zero joins the 0xa0 phi and
-// greedy queues it first, both sides alike by the zeros' order, so the base's weights or a split
-// decide it (bit 8's copies across its call: the base saves r14 at -0xb0, ours r12 at -0xa8); bit
-// 2's point.x lives in xmm8 in the base (0x13d10f7, 0x13d1203, 0x13d1312), xmm0 here, which moves
-// the normalise's vectors (rotation xmm7, scale xmm0 in the base) and with them the epsilon lanes'
-// order, which is the btver2 post-RA scheduler's (PostRAScheduler = 1, X86ScheduleBtVer2.td:24)
-// over those registers; bit 2's two copies `mov r13, r14` / `mov r14, r13` (0x13d12e2, 0x13d1399).
+// `to` is its own type (round 1976C), bit 8's target lanes read first and its start's lane by lane
+// (0x13d09de..0x13d0a6b), bit 2's lanes all read before its sums, the start's then the target's
+// (0x13d10b2..0x13d10e3, both round 1978C), bit 8's two w stores (0x13d0a91, 0x13d0a95), bit 1's
+// ensure (0x13d0b0e `jne`, no edge block: the slerp's `from` a lane GEP of its own, round 1968C),
+// bit 2's select (round 1974C: all four compares before the selects), and the loop's four counters
+// in the base's order (zeros 0x13d05b4..0x13d05bd, latch 0x13d13c2/0x13d13c6, round 1976C):
+// blendRotation takes the entry and forms the rotation's address itself (read at 0x13d0bcf through
+// the 0x80 counter, not the `sar` index of 0x13d0ae8), so the link's InstCombine makes that 0x80
+// user after bit 1's shl and LSR creates the 0x80 counter before the shifted one. Left: register
+// allocation. The two strided counters' registers are exchanged (base i*0x80 r14 and i*0xa0 r8,
+// spilled at -0xa8 around the calls; ours i*0x80 r8 and i*0xa0 r14). Their uses are the base's site
+// for site; greedy queues the 0xa0 counter first (the hoisted zero joined), puts it in R14 on a tie
+// with R15, and `this` then evicts the lighter counter: here the 0x80 one (spill weights 22.90 against
+// 22.19 before normalising). One 0xa0 use less (round 1978C's probe) makes the 0xa0 counter the
+// lighter and gives the base's r8 for it, `this` r14; the base also has the 0xa0 counter in R15 at
+// its first assignment. Bit 2's normalise is the base's register for register, point.x in xmm8
+// (round 1980C: the four epsilon compares before the unit vector, so the epsilon lanes are live
+// over the rotation and the scale, the scale evicts point.x from xmm0); bit 4's setRotation squares
+// (0x13d08e3..0x13d091a) follow the allocation; bit 2's two copies `mov r13, r14` / `mov r14, r13`
+// (0x13d12e2, 0x13d1399). Round 1984C: the two frame addresses are the base's use for use (the
+// rotation's slot -0x40: 0x13d0ea3 and the three select leas 0x13d12db/0x13d12ee/0x13d12fb; the local's
+// -0x50: 0x13d0ec1, 0x13d130e), so their weights are ours (1.054 against 0.859 by block frequency)
+// and cannot decide the counters' R14/R15 tie; the lead is the tie's other occupants.
 int Object016d3908::FUN_013d0470()
 {
     using fade013e7030::easeInSine;
@@ -864,13 +872,14 @@ int Object016d3908::FUN_013d0470()
                 }
                 if (entry.unknown40 & 8) {
                     const Float4A &from = owner->target->entries[i].unknown70.unknown0;
-                    const Float4A &to = entry.unknown20.unknown0;
+                    const Float4A to(entry.unknown20.unknown0);
                     const int index = target->unknown28[i];
                     FadeSkeleton013ce2d0 &skeleton = model->skeleton;
                     Float4A &position = skeleton.poses[index].position;
-                    Float4A p(from);
+                    Float4A p;
                     for (int k = 0; k < 3; ++k)
-                        p[k] += (to[k] - from[k]) * w;
+                        p[k] = from[k] + (to[k] - from[k]) * w;
+                    p.w = from.w;
                     position = p;
                     position.w = 1.0f;
                     FUN_013d0160(&skeleton.world, index, 1);
@@ -890,13 +899,10 @@ int Object016d3908::FUN_013d0470()
                         FUN_013ce660(&skeleton, &own.unknown50.unknown10, index, skeleton.poses);
                         own.unknown90 = 1;
                     }
-                    Float4A point(own.unknown50.unknown0.x +
-                                      (entry.unknown0.unknown0.x - own.unknown50.unknown0.x) * w,
-                                  own.unknown50.unknown0.y +
-                                      (entry.unknown0.unknown0.y - own.unknown50.unknown0.y) * w,
-                                  own.unknown50.unknown0.z +
-                                      (entry.unknown0.unknown0.z - own.unknown50.unknown0.z) * w,
-                                  own.unknown50.unknown0.w);
+                    const Float4A from(own.unknown50.unknown0);
+                    const Float4A to(entry.unknown0.unknown0);
+                    Float4A point(from.x + (to.x - from.x) * w, from.y + (to.y - from.y) * w,
+                                  from.z + (to.z - from.z) * w, from.w);
                     FadeTarget013d2490 *again = owner->target;
                     FadeTargetEntry013d2490 &above = again->entries[parent];
                     if (above.unknown90 == 0) {

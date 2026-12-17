@@ -58,7 +58,7 @@ class Decal : public Object016b9108
 
     virtual ~Decal();
 
-  protected:
+  public:
     AtomicRef0045c470<Object016b9108> held28; /* +0x28: empty from the constructor */
     int flags;       /* +0x30: "flags" (registered): 31 from the constructor */
     int unknown34;   /* +0x34: zero from the constructor; not traced */

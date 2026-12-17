@@ -397,13 +397,13 @@ static inline void normalizeRotation(Float4A &rotation)
     const Vector4 q(rotation);
     const float length2 = dot4(q.v, q.v);
     const float length = sqrtf(length2);
-    const float inverse = 1.0f / sqrtf(length2);
     const Vector4 lengths(length, length, length, length);
-    const Vector4 unit(lane(q.v, 0) * inverse, lane(q.v, 1) * inverse, lane(q.v, 2) * inverse,
-                       lane(q.v, 3) * inverse);
     bool shorter[4]; /* derived name */
     for (int i = 0; i < 4; ++i)
         shorter[i] = lane(lengths.v, i) < lane(VECTOR_EPSILON.v, i);
+    const float inverse = 1.0f / sqrtf(length2);
+    const Vector4 unit(lane(q.v, 0) * inverse, lane(q.v, 1) * inverse, lane(q.v, 2) * inverse,
+                       lane(q.v, 3) * inverse);
     Float4A chosen; /* derived name */
     for (int i = 0; i < 4; ++i)
         chosen[i] = lane(shorter[i] ? VECTOR_W.v : unit.v, i);

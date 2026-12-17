@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include <algorithm>
@@ -102,4 +103,34 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
         self->requested = 1;
     }
     self->body->total += amount;
+}
+
+/* derived names: what FUN_0136b280 reads: the fraction at +0x84 and the
+ * rotation at +0xc0; the rest not traced */
+struct Turn0136b280 { /* derived name */
+    u8 unknown0[0x84];
+    float weight; /* +0x84 */
+    u8 unknown88[0x38];
+    Vector4Loop rotation; /* +0xc0 */
+};
+
+/* derived name: the rotation turned toward this file's VECTOR_W by the
+ * fraction (slerp, tlg_game_vector.h), returned through the hidden pointer
+ * (one unaligned store, 0x136b4d1); called by nineteen functions from
+ * FUN_00761f10 to FUN_007a01e0 */
+// NONMATCHING: 589 bytes for 607, 5 of 131 single-unit (round 1984C). The frame, the operands
+// (the rotation is `from`, read whole twice; VECTOR_W is `to` and also the short arm's result, one
+// value: 0x136b4d1 stores the entry's vector) and the body after the unit vector are the base's up to
+// registers. Left: the base reads VECTOR_W as two 64-bit words (0x136b28b, 0x136b292) and builds the
+// vector from them; here one `vmovaps` load. In this unit's first stage the nlerp's own VECTOR_W copy
+// is already two i64 loads (into the hidden pointer), `to` a <4 x float> load; the base's `to` is the
+// i64 form, so its copy of VECTOR_W reached the slerp through memory the first stage did not promote.
+// FUN_00f6ee70 called with a local unit vector keeps the call (mini with func_00f6d1a0.cpp), as its
+// other callers do (0xfacafd). Lead: the slerp inlined only at the link (as FUN_013e4e30's, whose
+// slerp<Vector4Loop> costs 575 against 568 in its unit): the unit stage then stores the copy of
+// VECTOR_W into `to`'s slot as the two words, and the link's SROA builds the vector from them. Here
+// the unit stage inlines it (an alloca operand's SROA saving); which operand keeps the cost over.
+Vector4Loop FUN_0136b280(const Turn0136b280 *turn) /* derived name */
+{
+    return slerp(turn->rotation, Float4A(VECTOR_W), turn->weight);
 }
