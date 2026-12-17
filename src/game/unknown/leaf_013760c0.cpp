@@ -1,16 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object0092cba0.h"
 
-/* derived names: the counted objects of the arrays FUN_00949e10 (at +0x28
- * of its object, emptied to 0x800) and FUN_01375860 empty; not traced */
-struct Value013760c0 : Object016b9108 /* derived name */
-{};
-
-/* FUN_013760c0 is the emptying of an array of counted references to them
- * to a given capacity (tlg_game_array.h's clear(size)), out of line: the
- * array's own member, instantiated here until a caller of it is written. */
-// NONMATCHING: the capacity is spilled as 64 bits in the base (`mov [rbp - 0x30], rsi`, read
-// back whole) and as 32 in the build (`mov [rbp - 0x2c], esi`); 0x1372960's copy spills 32 as
-// this build does. The rest is the base's.
-template void Array05943280<Ref00503fb0<Value013760c0>>::clear(unsigned);
+/* FUN_013760c0 is the emptying of an array of counted references to the
+ * scene nodes to a given size (tlg_game_array01343a80.h's
+ * RefArray0134f620<T>::setSize), out of line: the layer's own member over
+ * this class, instantiated here and called by FUN_00949e10 (the array at
+ * +0x28 of its object, to 0x800; its class not traced) and FUN_01375860 (the copies at +0x390,
+ * to 10). */
+template void RefArray0134f620<Object0092cba0>::setSize(unsigned);

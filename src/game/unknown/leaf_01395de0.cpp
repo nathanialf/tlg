@@ -8,8 +8,8 @@
  * of the secondary vtable at 0x16cf318: this - 0x28, the body inlined).
  * FUN_009531c0 does not read its second argument register before its first
  * call. The pointer's target is not traced. */
-void Object016cf260::FUN_009531c0(Target01395de0 *value)
+int Object016cf260::FUN_009531c0(Target01395de0 *value)
 {
     unknown60 = value;
-    Object016c7ae8::FUN_009531c0(value);
+    return Object016c7ae8::FUN_009531c0(value);
 }

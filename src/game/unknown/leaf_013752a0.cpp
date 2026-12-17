@@ -15,9 +15,9 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name */
 Object013752a0::~Object013752a0()
 {
     for (unsigned i = 0; i < array390.size(); ++i) {
-        if (Object016b9108 *node = array390.at(i).get()) {
-            FUN_00c57220(static_cast<Object016b85e0 *>(node));
-            array390.at(i).clear();
+        if (Object0092cba0 *node = array390.at(i)) {
+            FUN_00c57220(node);
+            array390.Object0134f620::at(i).clear();
         }
     }
 }

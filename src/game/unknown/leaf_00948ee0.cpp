@@ -2,15 +2,41 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0092cba0.h"
+#include "tlg_game_object016b8bb0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-/* derived name: the reference the pointer at 0x5821088 is (func_009518b0.cpp) */
-extern AtomicRef0045c470<Object016b9108> D_5821088;
+/* derived name: the reference the pointer at 0x5821088 is (func_009518b0.cpp):
+ * the particles' heap, "particleAllocator", made by FUN_00949e10 */
+extern AtomicRef0045c470<Owner05943280> D_5821088;
+
+/* derived names: the names the links of the object at +0x88 are made under
+ * (func_009518b0.cpp builds them from strings) */
+extern Name D_5821040;
+extern Name D_5821044;
+extern Name D_5821048;
+extern Name D_582104c;
+extern Name D_5821050;
+extern Name D_5821054;
+extern Name D_5821058;
+extern Name D_582105c;
+extern Name D_5821060;
+extern Name D_5821064;
+extern Name D_5821068;
+extern Name D_582106c;
+extern Name D_5821078;
+extern Name D_582107c;
+
+/* derived names: the two script C functions FUN_00949e10 registers, "PutParticlePM"
+ * (0x646 bytes, not written) and "SetParticleDtMultiple" (leaf_00948bf0.cpp) */
+int FUN_009485a0(lua_State *state);
+int FUN_00948bf0(lua_State *state);
 
 /* derived names: an entry of the table of 1024 buckets at +0x90: the hash,
  * a key, an array the entry owns (deleted with it: its block given back,
@@ -87,11 +113,12 @@ class Object016b0f48 : public Counted00c14bc0 /* derived name */
   public:
     Object016b0f48();
     virtual ~Object016b0f48();
+    int initialize(); /* derived name */
 
   private:
     u8 unknownc[0x4];
     Array01343a80<Ref00503fb0<Object016b9108>> references10;    /* +0x10 */
-    Array01343a80<Ref00503fb0<Object016b9108>> references28;    /* +0x28 */
+    RefArray0134f620<Object0092cba0> nodes28;                   /* +0x28: the scene nodes */
     Array01343a80<AtomicRef0045c470<Object016b9108>> objects40; /* +0x40 */
     Array01343a80<Ref00503fb0<Object016b9108>> references58;    /* +0x58 */
     Array01343a80<Ref00503fb0<Object016b9108>> references70;    /* +0x70 */
@@ -151,11 +178,47 @@ Object016b0f48::~Object016b0f48()
     references70.removeAll();
     references58.removeAll();
     references10.removeAll();
-    references28.removeAll();
+    nodes28.removeAll();
     objects40.removeAll();
     references2178.removeAll();
     references2160.removeAll();
     objects2190.removeAll();
     ring.clear();
     D_5821088.clear();
+}
+
+/* FUN_00949e10 (called by FUN_001bd010 on the object it made): the object
+ * that holds the links made for 1024 and linked under the fourteen names,
+ * each with an empty second name made for the call (14 slots, -0x38 to
+ * -0xa0, each set to 0 before its call; nothing released after), the array of scene nodes set to 2048
+ * empty references, +0x2154 set, the particles' heap of 64 MiB made over a
+ * block of the first heap and named "particleAllocator", then the two
+ * script functions registered; true */
+int Object016b0f48::initialize()
+{
+    linked88.set(FUN_00c63220(0x400));
+    FUN_00c633b0(D_59396d0, D_5821040, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821044, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821048, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_582104c, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821050, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821054, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821058, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_582105c, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821060, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821064, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821068, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_582106c, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_5821078, Name(), linked88);
+    FUN_00c633b0(D_59396d0, D_582107c, Name(), linked88);
+    nodes28.setSize(0x800);
+    unknown2154 = 1;
+    void *block = D_5943280[0]->slot4(0x4000000, 0x20, 1);
+    Object016b8bb0 *heap = new Object016b8bb0("particleAllocator");
+    FUN_00c9e680(heap, block, 0x4000000);
+    D_5821088.set(heap);
+    ScriptFunctions05938c40 *functions = D_5938c40->functions;
+    FUN_00c87e30(functions, "PutParticlePM", FUN_009485a0, 0);
+    FUN_00c87e30(functions, "SetParticleDtMultiple", FUN_00948bf0, 0);
+    return 1;
 }

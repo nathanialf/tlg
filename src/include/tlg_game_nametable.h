@@ -146,6 +146,42 @@ template <class E, size_t N> class NameTable /* derived name */
             }
     }
 
+    /* the entry of a key of two addresses, the first the hash (its low bits
+     * pick the bucket: `mov esi, r13d; and esi, 0x3ff` at 0x953203), the
+     * hash then the name compared (`cmp [rdx], r13; jne; cmp [rdx+8], r13`
+     * at 0x953229; FUN_00953730), null for none. A template, so a table
+     * whose entry names its key otherwise has none. */
+    template <class T = E>
+    E *find(decltype(T::hash) hash, decltype(T::name) name) const /* derived name */
+    {
+        for (E *entry = buckets[bucketOf(hash)]; entry; entry = entry->next)
+            if (entry->hash == hash && entry->name == name)
+                return entry;
+        return 0;
+    }
+
+    /* the value of a key of two addresses set, compared as the find() above
+     * does: its entry's assigned when it is there (the exchange at
+     * 0x953336), else a new entry made with the key and a copy of the value
+     * (a plain store and the raise at 0x9535af) and put at the head of its
+     * bucket and counted (0x9531c0) */
+    template <class V, class T = E>
+    void put(decltype(T::hash) hash, decltype(T::name) name, const V &value) /* derived name */
+    {
+        for (E *entry = buckets[bucketOf(hash)]; entry; entry = entry->next)
+            if (entry->hash == hash && entry->name == name) {
+                entry->value = value;
+                return;
+            }
+        E *entry = allocate();
+        entry->hash = hash;
+        entry->name = name;
+        new (&entry->value) decltype(entry->value)(value);
+        entry->next = buckets[bucketOf(hash)];
+        buckets[bucketOf(hash)] = entry;
+        ++count;
+    }
+
     /* the value of a name set: its entry's when the hash and the name are
      * there (the name's index read once, before the bucket's walk), else a
      * new entry made with the name and the value and put at the head of its
@@ -283,6 +319,12 @@ template <class E, size_t N> class NameTable /* derived name */
     };
 
   private:
+    /* the bucket of a hash that is an address: its low bits */
+    static size_t bucketOf(const void *hash) /* derived name */
+    {
+        return reinterpret_cast<size_t>(hash) % N;
+    }
+
     /* an empty entry: the head of the free list, or the first of a new
      * block, the rest of it put on the free list. The block's memory is
      * fresh, so the free list read through a block of no entries is

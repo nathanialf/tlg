@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -48,5 +49,5 @@ Name D_5821070(D_159e40e, false);
 Name D_5821074(D_159e425, false);
 Name D_5821078(D_159e43b, false);
 Name D_582107c(D_159e455, false);
-Lock059458a4 D_5821084; /* derived name */
-AtomicRef0045c470<Object016b9108> D_5821088;
+Lock059458a4 D_5821084;                     /* derived name */
+AtomicRef0045c470<Owner05943280> D_5821088; /* the particles' heap (FUN_00949e10 sets it) */

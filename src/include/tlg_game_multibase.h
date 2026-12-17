@@ -51,15 +51,27 @@ class Class16cc478Base30 /* derived name */
     virtual int FUN_01376380() const = 0; /* derived name */
 };
 
+/* derived names: the argument of the slot below, kept by FUN_01375860 at
+ * +0x360 of its object (`mov [r13+0x360], rsi`), three of its words set
+ * there (+0xfc and +0xf8 to 1, +0x1c from the object's +0x260) */
+struct Context01375860 { /* derived name */
+    u8 unknown0[0x1c];
+    int unknown1c; /* +0x1c */
+    u8 unknown20[0xf8 - 0x20];
+    int unknownf8; /* +0xf8 */
+    int unknownfc; /* +0xfc */
+};
+
 /* At +0x38: two slots, a thunk and 0xb3d2d0, the thunk of FUN_00b3d280
  * (slot 4 of both primary vtables), its body inlined. */
 class Class16cc478Base38 /* derived name */
 {
   public:
     /* Slot 0: the thunks 0x13747f0 and 0x13747e0 in the two classes (the
-     * first holds its overrider's body, which returns 1 in eax). */
-    virtual int slot0() = 0;         /* derived name */
-    virtual void FUN_00b3d280() = 0; /* derived name */
+     * first holds its overrider's body, which returns 1 in eax; the second
+     * FUN_01375860's, which keeps the argument). */
+    virtual int slot0(Context01375860 *context) = 0; /* derived name */
+    virtual void FUN_00b3d280() = 0;                 /* derived name */
 };
 
 /* At +0x40: one slot, the thunk 0xb3d480 of Object016c7d80::reset

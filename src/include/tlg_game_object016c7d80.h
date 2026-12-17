@@ -97,9 +97,9 @@ class Object016c7d80 /* derived name */
      * complete one's body; the vtable and both are emitted with the key
      * function, slot0 (leaf_01395970.cpp) */
     inline virtual ~Object016c7d80();
-    int slot0();          /* derived name; FUN_01375590 */
-    void FUN_00b3d280();  /* derived name; not traced here */
-    virtual void reset(); /* derived name; FUN_00b3d320 */
+    int slot0(Context01375860 *context); /* derived name; FUN_01375590 (the argument not read) */
+    void FUN_00b3d280();                 /* derived name; not traced here */
+    virtual void reset();                /* derived name; FUN_00b3d320 */
     /* Slot 6, pure here; FUN_01376230 in the class at 0x16cc478. */
     virtual void FUN_01376230() = 0; /* derived name; parameters not traced */
 

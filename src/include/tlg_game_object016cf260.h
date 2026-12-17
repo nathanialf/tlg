@@ -6,6 +6,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_object016cc6c0.h"
+#include "tlg_game_object016cf9f8.h"
 #include "tlg_game_particleswing.h"
 #include "tlg_simd.h"
 
@@ -15,8 +16,12 @@
  * source held at +0x30 gives the block of items at +0x10; the levels are
  * the one at +0x6c and the array at +0xd0 (0x58 bytes each:
  * tlg_game_particleswing.h's Level01395e80). The other classes are not traced. */
-struct Item01395e80 {   /* derived name */
-    Vec4 unknown0;      /* +0x0: zero from FUN_00b3e690 */
+struct Item01395e80 { /* derived name */
+    /* +0x0: zero from FUN_00b3e690; the swing as slot 10 (FUN_01396060)
+     * last moved the records by it: the sine of each lane's phase times its
+     * amplitude, the fourth lane the sine of 0, the four stored after all
+     * are computed */
+    Float4A unknown0;
     Float3 amplitude;   /* +0x10: the level's, drawn and scaled (FUN_00b3e690) */
     float bootTime;     /* +0x1c: the level's, drawn, at least 1e-5 */
     Float3 rate;        /* +0x20: two pi over each cycle, 0 for a cycle within 1e-5 of 0 */
@@ -37,20 +42,6 @@ struct Scaled00b3e690 { /* derived name */
     float scale[3]; /* +0x100 */
 };
 
-struct Entry01395e80 {                /* derived name */
-    Array05943280<unsigned> lists[2]; /* +0x0 */
-    u8 unknown30[0x8];
-    unsigned start38; /* +0x38 */
-    u8 unknown3c[0x4];
-};
-
-struct Description01395e80 : Counted00c14bc0 { /* derived name */
-    unsigned stride0c;                         /* +0xc: the items of one level */
-    unsigned select10;                         /* +0x10 */
-    u8 unknown14[0xc];
-    Array05943280<Entry01395e80> entries; /* +0x20 */
-};
-
 struct Source01395e80 : Counted00c14bc0 { /* derived name */
     Item01395e80 *items10;                /* +0x10 */
 };
@@ -64,8 +55,10 @@ struct PoseTarget016cf260;
  * in its vtable), and the one at +0x50, two slots (the thunk 0x1395c90, the
  * shared empty body 0x1af750); no destructors of their own, none of them
  * traced but the one at +0x40, whose slot the class's slot 9 overrides (the
- * thunk 0x1395c70: `add rdi, -0x40; jmp 0x1395e80`), and the one at +0x50,
- * whose first slot the class's slot 11 overrides (the thunk 0x1395c90). */
+ * thunk 0x1395c70: `add rdi, -0x40; jmp 0x1395e80`), the one at +0x48,
+ * whose slot the class's slot 10 overrides (the thunk 0x1395c80, `add rdi,
+ * -0x48`), and the one at +0x50, whose first slot the class's slot 11
+ * overrides (the thunk 0x1395c90). */
 class Base016cf260_38 /* derived name */
 {
   public:
@@ -81,7 +74,7 @@ class Base016cf260_40 /* derived name */
 class Base016cf260_48 /* derived name */
 {
   public:
-    virtual void slot0() = 0; /* derived name; not traced */
+    virtual void FUN_01396060() = 0;
 };
 
 class Base016cf260_50 /* derived name */
@@ -108,16 +101,16 @@ class Object016cf260 /* derived name */
 {
   public:
     virtual ~Object016cf260();
-    virtual void slot3(); /* derived name; 0x58a0, not traced */
-    virtual void slot4(); /* derived name; 0x1395db0, not traced */
+    virtual unsigned slot3(); /* derived name; 0x58a0 (1), not traced */
+    virtual unsigned slot4(); /* derived name; 0x1395db0, not traced */
     /* slot 5, FUN_01395de0 (leaf_01395de0.cpp), the overrider of
      * RefHolder013974c0's first (its thunk 0x1395c20 in the vtable at
      * 0x16cf318): the pointer kept at +0x60, then Object016c7ae8's */
-    void FUN_009531c0(Target01395de0 *value);
+    int FUN_009531c0(Target01395de0 *value);
     /* slots 7 to 15 (0x1395df0, 0x1395e40, 0x1395e80, 0x1396060, 0x1396630,
      * 0x1af750, 0x1396750, 0x137c160, 0x137c170): its own, among them the
      * overriders the thunks of the bases' vtables reach; not traced but
-     * slots 7, 9, 11 and 13 */
+     * slots 7, 9, 10, 11 and 13 */
     virtual void slot7(); /* derived name */
     virtual void slot8(); /* derived name */
     /* slot 9, FUN_01395e80 (leaf_01395e80.cpp): the items every entry of
@@ -126,7 +119,11 @@ class Object016cf260 /* derived name */
      * down to the first, the block moved on by the description's stride
      * each time; nothing when the source has no items */
     virtual void visitLevels();
-    virtual void slot10(); /* derived name */
+    /* slot 10, FUN_01396060 (leaf_01396060.cpp), the overrider of the base
+     * at +0x48's slot (its thunk 0x1395c80): the swings of every level
+     * moved onto the records, the first level's over a copy of the records
+     * read */
+    virtual void FUN_01396060();
     /* slot 11, FUN_01396630 (leaf_01396a10.cpp), the overrider of the base
      * at +0x50's first (its thunk 0x1395c90 holds the body) */
     virtual void copyPoses(PoseTarget016cf260 *target, int unused, int group); /* derived name */
@@ -142,9 +139,12 @@ class Object016cf260 /* derived name */
     void FUN_00b3e370(TricoParticleSwingSetNormal *set);
 
   private:
-    Description01395e80 *description() const /* derived name */
+    /* the description: tlg_game_object016cf9f8.h's records (the stride at
+     * +0xc, the variant at +0x10, the table slot 10 reads and writes at
+     * +0x18, the 0x40-byte records at +0x20) */
+    Records016cf9f8 *description() const /* derived name */
     {
-        return static_cast<Description01395e80 *>(unknown20.get());
+        return static_cast<Records016cf9f8 *>(unknown20.get());
     }
 
     Source01395e80 *source() const /* derived name */
@@ -158,7 +158,8 @@ class Object016cf260 /* derived name */
      * constant level (leaf_00b3e690.cpp) */
     void FUN_00b3e690(Item01395e80 *item, const Level01395e80 *const &level);
 
-    u8 unknown58[0x8];
+    int unknown58; /* +0x58: nothing is swung when 0 (FUN_01396060) */
+    u8 unknown5c[0x4];
     Target01395de0 *unknown60; /* +0x60: what slot 5 was last handed (FUN_01395de0) */
     int unknown68; /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one swing (FUN_00b3e370) */
     Level01395e80 level6c; /* +0x6c */

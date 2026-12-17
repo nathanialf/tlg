@@ -85,5 +85,5 @@ void Object016cf260::FUN_00b3e690(Item01395e80 *item, const Level01395e80 *const
     item->rate.y = rateY < 0.0f ? 0.0f : rateY;
     item->rate.z = rateZ < 0.0f ? 0.0f : rateZ;
     item->unknown2c = 0.0f;
-    item->unknown0 = _mm_setzero_ps();
+    item->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
 }

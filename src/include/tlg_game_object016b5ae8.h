@@ -40,11 +40,11 @@ struct Vector016b5ae8 { /* derived name */
 struct Entry016b5ae8 /* derived name */
 {
     short unknown0;
-    float unknown4; /* +0x4: drawn by FUN_01397000 */
-    float unknown8; /* +0x8: drawn by FUN_01397000 */
-    int unknownc;
-    int unknown10;
-    int unknown14;
+    float unknown4;  /* +0x4: drawn by FUN_01397000 */
+    float unknown8;  /* +0x8: drawn by FUN_01397000 */
+    float unknownc;  /* +0xc: the magnitude of the rate at +0x14 when it is drawn (FUN_00b3ee00) */
+    float unknown10; /* +0x10: counted down by FUN_00b3ee00, a hold drawn again at zero */
+    float unknown14; /* +0x14: a rate, its sign the direction (FUN_00b3ee00) */
     Vector016b5ae8 position; /* +0x18: a point, w 0 in the vertex */
     float unknown24;         /* +0x24: the short at +0x0 over a draw (FUN_01397000) */
     float unknown28;         /* +0x28: the object's count over a draw (FUN_01397000) */
@@ -65,10 +65,10 @@ struct Vertex016b5ae8 /* derived name */
     Float4 position; /* +0x0: the entry's point, w 0 */
     float unknown10;
     float unknown14;
-    int unknown18;
+    float unknown18;
     int unknown1c;
     float unknown20;
-    int unknown24;
+    float unknown24;
     float unknown28;
     u8 unknown2c[4];
 };
@@ -160,13 +160,18 @@ class Base016b5ae8_38 /* derived name */
 class Base016b5ae8_40 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01396e80, not traced */
+    /* overridden by FUN_01397000 (slot 11 of the primary vtable): its thunk
+     * FUN_01396e80 (`add rdi, -0x40; jmp 0x1397000`) is slot 0 of this
+     * base's vtable in the class's (0x16b5bf0) */
+    virtual void FUN_01397000() = 0; /* derived name */
 };
 
 class Base016b5ae8_48 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; the thunk of FUN_00b3ee00, not traced */
+    /* overridden by FUN_00b3ee00 (slot 8 of the primary vtable), its thunk
+     * 0xb3f410 */
+    virtual void simulate(float dt); /* derived name */
 };
 
 class Base016b5ae8_50 /* derived name */
@@ -205,9 +210,11 @@ class Object016b5ae8 /* derived name */
     int FUN_01396e90(Context01396e90 *context);
     /* Slot 11 of the primary vtable (its pointer at 0x16b5b50). */
     void FUN_01397000();
+    /* Slot 8 of the primary vtable (its pointer at 0x16b5b38). */
+    void simulate(float dt); /* derived name */
 
   private:
-    u8 unknown60[0x4];
+    int active; /* +0x60: simulate does nothing while it is zero */
 
   public:
     unsigned unknown64; /* +0x64: where FUN_00b3f660 starts in its output, in floats */

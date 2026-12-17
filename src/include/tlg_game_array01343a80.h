@@ -132,6 +132,7 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
 {
   public:
     void clear();
+    void setSize(unsigned size); /* derived name */
     void push(const Ref00503fb0<T> &value);
     void removeUnordered(unsigned index); /* derived name */
 
@@ -152,6 +153,32 @@ template <class T> void RefArray0134f620<T>::clear()
         capacity = 0;
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+    }
+}
+
+/* the array emptied to a capacity of `size` exactly, then that many empty
+ * references: the shared array's setSize() as the layer's own member, the
+ * emptying in its body (FUN_013760c0, called by FUN_00949e10 and
+ * FUN_01375860: the releases, `mov rbx, [rbp-0x30]; mov dword [r15+8], 0;
+ * cmp [r15+0xc], ebx; je`, the reallocation, then `test ebx, ebx; je`,
+ * `mov [r15+8], ebx` and `mov qword [rdx+rcx*8], 0` with the count read
+ * again at each) */
+template <class T> void RefArray0134f620<T>::setSize(unsigned size)
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Ref00503fb0();
+    count = 0;
+    if (capacity != size) {
+        capacity = size;
+        const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<Ref00503fb0<Object016b9108> *>(
+            reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
+    }
+    if (size) {
+        count = size;
+        for (unsigned i = 0; i < count; ++i)
+            new (&data[i]) Ref00503fb0<Object016b9108>;
     }
 }
 

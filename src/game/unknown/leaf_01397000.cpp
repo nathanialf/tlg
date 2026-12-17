@@ -13,13 +13,13 @@
  * the short and the count each over a draw from the range in +0xc8, and, as
  * FUN_01398cb0 draws them, the angles the object asks for (pitch and yaw
  * from 1, roll too from 2), else none */
-// NONMATCHING: 1010 bytes for 1010 (round 1862S, four compiles), every block, the frame, the spills and
-// the registers the base's but the short's phi: the base keeps an int phi of the remainder's low 16
-// bits sign-extended (`xor eax, eax` before the clear, `movsx eax, dx` after the div, the store of ax;
-// 0x13970af to 0x13970c0); this form's phi is the int remainder itself (no movsx, the phi in edx), and
-// static_cast<short> inside the int conditional is narrowed by InstCombine to a short phi (compile 4).
-// Lead: a form whose phi of the sign-extended short keeps a second use, or is made after the last
-// InstCombine.
+// NONMATCHING: 1019 bytes for 1010 (round 1914S): every instruction the base's but the zero angles of the last branch: the
+// base stores y and z as one `mov qword [r15+r12+0x1c], 0` (x through the angles pointer alone), this form as two dwords.
+// The link module with z's address formed before y's store (x, &z, &y, y, z) gives the base's 1010 bytes (round 1916S,
+// hand IR): the DAG combiner turns y's float store into an integer one while both addresses are still ((entry, 24), 4|8)
+// and the last store then merges; formed in source order, z's address is folded to (entry, 32) first and the bases differ.
+// No assignment order gives that order (each address is formed just before its store); moving the addresses before the
+// branch does not either (an index scale of 44 is not an addressing mode, so nothing is sunk back).
 void Object016b5ae8::FUN_01397000()
 {
     Entry016b5ae8 *source = table->source;
@@ -36,7 +36,7 @@ void Object016b5ae8::FUN_01397000()
         for (unsigned j = record.start; j < size; ++j) {
             Entry016b5ae8 *entry = &source[indices[j]];
             memset(entry, 0, sizeof(Entry016b5ae8));
-            entry->unknown0 = unknowna8 ? rand() % count : 0;
+            entry->unknown0 = unknowna8 == 0 ? 0 : (short)(rand() % count);
             entry->unknown4 = randomIn013989c0(unknownb0[0], unknownb0[1]);
             entry->unknown8 = randomIn013989c0(unknownb0[2], unknownb0[3]);
             entry->unknown14 = 0;

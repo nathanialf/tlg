@@ -14,6 +14,7 @@
 #include "tlg_simd.h"
 #include "tlg_libc.h"
 #include "tlg_game_ranges013989c0.h"
+#include "tlg_game_object016b9108.h"
 
 class Counted00c14bc0;
 
@@ -34,7 +35,8 @@ struct Record016cf9f8 /* derived name */
     }
 
     Array05943280<unsigned> lists[2]; /* +0x0 */
-    u8 unknown30[8];
+    int unknown30;                    /* +0x30: cleared by FUN_00b3d320 */
+    int unknown34;                    /* +0x34: cleared by FUN_00b3d320 */
     /* +0x38: where FUN_013939a0 starts in the other variant's list */
     unsigned start;
     u8 unknown3c[4];
@@ -67,19 +69,27 @@ struct Direction0137c090 { /* derived name */
  * four words from +0x2e0 copied. The rest not traced. */
 struct Entry0137c090 /* derived name */
 {
-    u8 unknown0[0x10];
+    int next;       /* +0x0: the next free entry, -1 after the last (FUN_00b3d320 chains them) */
+    float unknown4; /* +0x4: scales the roll step of FUN_00b3ee00 */
+    u8 unknown8[8];
     /* +0x10 and +0x20: two points whose difference FUN_00b3f660 turns into
      * the camera's frame (x, y and z read) */
-    Float4 position; /* derived name */
-    Float4 previous; /* derived name */
-    float phase30;   /* +0x30: added to the entry's two phases before their sines (FUN_0139b070) */
+    Float4A position; /* derived name */
+    Float4A previous; /* derived name */
+    /* +0x30: added to the entry's two phases before their sines (FUN_0139b070
+     * and FUN_01396060, which also divides it by its item's boot time) */
+    float phase30;
     u8 unknown34[8];
     u32 flags3c; /* +0x3c: bit 2 leaves the entry out (FUN_01399900) */
     /* +0x40: a direction, normalised into its holder by FUN_013939a0 */
     Direction0137c090 direction;
     u8 unknown50[0x274];
     int unknown2c4; /* +0x2c4: set to 1 by FUN_013939a0 */
-    u8 unknown2c8[0x18];
+    u8 unknown2c8[8];
+    /* +0x2d0, +0x2d4: either one set leaves the entry out of FUN_00b3ee00 */
+    int unknown2d0;
+    int unknown2d4;
+    u8 unknown2d8[8];
     float unknown2e0;
     float unknown2e4;
     float unknown2e8;
@@ -102,13 +112,22 @@ struct Table0137c090 /* derived name */
     Entry0137c090 *entries; /* +0x18 */
 };
 
-/* The object at +0x20 (the base at +0x10's +0x10). */
-struct Records016cf9f8 /* derived name */
+/* The object at +0x20 (the base at +0x10's +0x10), a counted object: also
+ * the description Object016cf260 holds at +0x20 (tlg_game_object016cf260.h,
+ * its slots 9 and 10, FUN_01395e80 and FUN_01396060). */
+struct Records016cf9f8 : Counted00c14bc0 /* derived name */
 {
-    u8 unknown0[0x10];
-    unsigned variant; /* +0x10: the list each record gives */
-    u8 unknown14[4];
-    Table0137c090 *table;                  /* +0x18 (FUN_0137c090) */
+    /* the list a record gives (FUN_01396630: the record reached, then the
+     * variant read) */
+    const Array05943280<unsigned> &list(int record) const /* derived name */
+    {
+        return records.at(record).list(variant);
+    }
+
+    unsigned stride;      /* +0xc: the items of one level (FUN_01395e80, FUN_01396060) */
+    unsigned variant;     /* +0x10: the list each record gives */
+    unsigned freeRecord;  /* +0x14: the table's first free source entry (FUN_00b3d320) */
+    Table0137c090 *table; /* +0x18 (FUN_0137c090) */
     Array05943280<Record016cf9f8> records; /* +0x20 (FUN_01399a00: the count at +0x28) */
 };
 

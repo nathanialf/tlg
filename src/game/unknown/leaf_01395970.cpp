@@ -11,7 +11,7 @@
 // is `cmp qword [rdi+0x70], 0` here, the base loads it first (`mov rax,
 // [rdi+0x70]; test rax, rax`), 53 bytes for 55; reading the pair before the
 // stores keeps the folded compare and moves it first (round 1026C)
-int Object016c7d80::slot0()
+int Object016c7d80::slot0(Context01375860 *)
 {
     unknown48 = 0;
     unknown7c = 0;

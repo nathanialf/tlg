@@ -61,7 +61,7 @@ class Object016cc6c0 /* derived name */
      * object's entry (leaf_00953730.cpp's Sessions00953730); Object016cf260's
      * description, a stride at +0xc, a selector at +0x10 and 0x40-byte
      * entries at +0x20 (slot 9, FUN_01395e80; slot 11, FUN_01396630, and
-     * FUN_00b3d320 read the same, leaf_01396a10.cpp's Rig016cf260), where
+     * FUN_00b3d320 read the same, tlg_game_object016cf9f8.h's Records016cf9f8), where
      * the root class keeps its Names */
     Ref00503fb0<Counted00c14bc0> unknown20; /* +0x20 */
 };
@@ -157,8 +157,8 @@ class RefHolder013974c0 /* derived name */
     /* the first function takes a pointer: Object016cf260's overrider keeps
      * it at +0x60 before it goes on to Object016c7ae8's (FUN_01395de0: `mov
      * [rdi+0x60], rsi; jmp 0x9531c0`); named after Object016c7ae8's body */
-    virtual void FUN_009531c0(Target01395de0 *value) = 0; /* derived name */
-    virtual void slot1() = 0;                             /* derived name; not traced */
+    virtual int FUN_009531c0(Target01395de0 *value) = 0; /* derived name */
+    virtual void slot1() = 0;                            /* derived name; not traced */
 
   protected:
     ~RefHolder013974c0() {}
@@ -184,10 +184,14 @@ class Object016c7ae8 /* derived name */
 {
   public:
     virtual ~Object016c7ae8();
-    virtual void slot3() = 0;                         /* derived name; not traced */
-    virtual void slot4() = 0;                         /* derived name; not traced */
-    virtual void FUN_009531c0(Target01395de0 *value); /* derived name; not traced */
-    virtual void slot1();                             /* derived name; 0x953730, not traced */
+    /* the session's kind: 2 or more for a block of two halves (0x9532a3) */
+    virtual unsigned slot3() = 0; /* derived name */
+    /* the size of a session's block, in units of the pool's +0xc */
+    virtual unsigned slot4() = 0; /* derived name */
+    /* this object's session in the pool at +0x20 opened (a new one where
+     * the pool has none for it), kept at +0x30; whether there is one */
+    virtual int FUN_009531c0(Target01395de0 *value); /* derived name */
+    virtual void slot1();                            /* derived name; 0x953730, not traced */
 };
 
 #endif

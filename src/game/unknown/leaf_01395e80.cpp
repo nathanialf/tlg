@@ -10,13 +10,13 @@ inline void Object016cf260::visitLevel(Item01395e80 *items, Level01395e80 *level
 {
     if (!items)
         return;
-    const unsigned count = description()->entries.size();
+    const unsigned count = description()->records.size();
     for (unsigned i = 0; i < count; ++i) {
-        Entry01395e80 &entry = description()->entries.at(i);
-        Array05943280<unsigned> &list = entry.lists[description()->select10 ^ 1];
+        Record016cf9f8 &entry = description()->records.at(i);
+        Array05943280<unsigned> &list = entry.lists[description()->variant ^ 1];
         const unsigned end = list.size();
         const unsigned *indices = &list[0];
-        for (unsigned j = entry.start38; j < end; ++j)
+        for (unsigned j = entry.start; j < end; ++j)
             FUN_00b3e690(&items[indices[j]], level);
     }
 }
@@ -29,7 +29,7 @@ void Object016cf260::visitLevels()
     if (!items)
         return;
     visitLevel(items, &level6c);
-    const unsigned stride = description()->stride0c;
+    const unsigned stride = description()->stride;
     for (unsigned k = levels.size(); k-- != 0;) {
         items += stride;
         visitLevel(items, &levels.at(k));

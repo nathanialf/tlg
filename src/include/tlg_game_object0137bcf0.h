@@ -19,13 +19,29 @@ struct Object0137bcf0 /* derived name */
 
     int unknown0; /* +0x0: returned by FUN_0137b9f0 (+0xa0 of Object013752a0) */
     int unknown4; /* +0x4: returned by FUN_0137b9e0 */
-    u8 unknown8[4];
-    int unknownc; /* +0xc: read by FUN_01376350 */
-    u8 unknown10[0x2c - 0x10];
+    /* +0x8 to +0x6c: what FUN_01375860 reads and sets (+0xa8 to +0x10c of
+     * Object013752a0) */
+    float scale8;    /* +0x8: derived name; drawn from the range at +0x10 */
+    int unknownc;    /* +0xc: read by FUN_01376350; +0x48 kept in 1..32 */
+    float unknown10; /* +0x10: the range's centre */
+    float unknown14; /* +0x14: its half extent */
+    u8 pad18[0x4];
+    float unknown1c; /* +0x1c */
+    u8 pad20[0x2c - 0x20];
     int unknown2c; /* +0x2c: FUN_01376230 sets bit 2 of +0x404 when set (+0xcc of Object013752a0) */
-    u8 unknown30[0x38 - 0x30];
+    float unknown30; /* +0x30 */
+    float unknown34; /* +0x34 */
     int unknown38; /* +0x38: FUN_01376390 hands it to the buffers' +0x58 (+0xd8 of Object013752a0) */
-    u8 unknown3c[0x80 - 0x3c];
+    float unknown3c; /* +0x3c */
+    u8 pad40[0x4];
+    float unknown44; /* +0x44 */
+    int count48;     /* +0x48: derived name */
+    u8 pad4c[0x60 - 0x4c];
+    int unknown60; /* +0x60 */
+    int unknown64; /* +0x64 */
+    int unknown68; /* +0x68 */
+    int unknown6c; /* +0x6c */
+    u8 pad70[0x80 - 0x70];
     Ref00503fb0<Object016b9108> unknown80; /* +0x80 */
     Ref00503fb0<Object016b9108> unknown88; /* +0x88 */
 };

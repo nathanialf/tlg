@@ -11,57 +11,9 @@
 #include "tlg_game_object016c7d80.h"
 #include "tlg_game_holder009530f0.h"
 #include "tlg_game_array01343a80.h"
-
-/* derived names: an entry of the pool's tables: two keys, the session's
- * counted reference, the next entry of its bucket or of the free list
- * (leaf_00953730.cpp reads the same entries) */
-struct Entry00952eb0 {                    /* derived name */
-    const void *key0;                     /* +0x0 */
-    const void *key8;                     /* +0x8 */
-    Ref00503fb0<Counted00c14bc0> session; /* +0x10 */
-    Entry00952eb0 *next;                  /* +0x18 */
-};
-
-/* derived names: a group of the pool, 0x40 bytes: two buffers of record
- * indexes (each element an index of a 0x360-byte record, 0x137ada0), each
- * with an int beside it, chosen by the pool's +0x10 (0x137ac9d to 0x137acd7
- * clear the other buffer: `xor r10, 1`, its count at `[rdx + rdi*8 + 8]`
- * with rdi = 3 * r10, its int at `[rdx + r10*4 + 0x30]`), and a cursor into
- * a buffer (0x13776c6: `cmp ebx, edi; jae` against a buffer's count) */
-struct Group00952eb0 { /* derived name */
-
-    /* the counts and the ints cleared, the blocks kept (FUN_00952eb0's
-     * first loop over the groups) */
-    void reset() /* derived name */
-    {
-        buffers[0].removeAll();
-        buffers[1].removeAll();
-        cursor = 0;
-        unknown30[1] = 0;
-        unknown30[0] = 0;
-    }
-
-    Array05943280<u32> buffers[2]; /* +0x0 */
-    int unknown30[2];              /* +0x30 */
-    unsigned cursor;               /* +0x38 */
-    u8 unknown3c[0x4];
-};
-
-/* derived names: the counted object at +0x20 (Object016cc6c0's) that
- * FUN_00b3d280 hands to FUN_00952eb0: its groups at +0x20, 1024 buckets of
- * entries from +0x38 (leaf_00953730.cpp's Sessions00953730 finds an entry
- * by the low 10 bits of its first key) and the free list of entries at
- * +0x2040; it holds a session at +0x18 (FUN_009530f0) */
-struct Object00952eb0 : Holder009530f0 { /* derived name */
-    Array05943280<Group00952eb0> groups; /* +0x20 */
-    Entry00952eb0 *buckets[1024];        /* +0x38 */
-    u8 unknown2038[0x8];
-    Entry00952eb0 *freeList; /* +0x2040 */
-    u8 unknown2048[0x8];
-    int unknown2050; /* +0x2050 */
-};
-
-void FUN_00952eb0(Object00952eb0 *pool);
+#include "tlg_game_matrix01343890.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object0092cba0.h"
 
 /* derived names: two words FUN_01376390 hands to the view as one 8-byte
  * value (`mov rcx, [r13+0x3b4]`, `mov [rax+0x560], rcx`) */
@@ -75,6 +27,29 @@ struct Pair01376390 { /* derived name */
 struct Settings01376230 { /* derived name */
     int unknown0;         /* +0x0 */
     u32 unknown4[7];      /* +0x4 */
+};
+
+/* derived names: what the node below holds at +0x260; FUN_01375860 tests
+ * its int at +0x64 against 1 */
+struct Value01375860 { /* derived name */
+    u8 unknown0[0x64];
+    int unknown64; /* +0x64 */
+};
+
+/* derived names: the node the object belongs to (its +0x358): FUN_01375860
+ * sets its words at +0x330 and +0x334, reads its +0x260, copies its
+ * transform at +0x3b0 into each copy it makes and hangs the copies under it
+ * (FUN_00c55dd0) */
+class Node01375860 : public Object016b85e0 /* derived name */
+{
+  public:
+    u8 unknown238[0x260 - 0x238];
+    Value01375860 *unknown260; /* +0x260 */
+    u8 unknown268[0x330 - 0x268];
+    int unknown330; /* +0x330 */
+    int unknown334; /* +0x334 */
+    u8 unknown338[0x3b0 - 0x338];
+    Matrix01343890 transform3b0; /* +0x3b0 */
 };
 
 /* The class whose vtable is at 0x16cc5b8 (config/vtables.derived.base.txt's
@@ -110,24 +85,40 @@ class Object013752a0 /* derived name */
     float unknown140;  /* +0x140 */
     float unknown144;  /* +0x144 */
     float unknown148;  /* +0x148 */
-    u8 unknown14c[0x1fc - 0x14c];
+    u8 unknown14c[0x4];
+    float unknown150; /* +0x150: copied to +0x400 by FUN_01375860 */
+    u8 unknown154[0x1fc - 0x154];
     float unknown1fc; /* +0x1fc: with +0x200, tested against 0 by FUN_01376390 */
     float unknown200; /* +0x200 */
     u8 unknown204[0x254 - 0x204];
     int unknown254; /* returned by FUN_01376380 */
-    u8 unknown258[0x2e8 - 0x258];
+    int unknown258; /* +0x258 */
+    u8 unknown25c[0x4];
+    int unknown260; /* +0x260 */
+    u8 unknown264[0x2e8 - 0x264];
     Array002e2940<u32> array2e8; /* +0x2e8: element type not traced (its block given back alone) */
-    u8 unknown300[0x380 - 0x300];
+    u8 unknown300[0x340 - 0x300];
+    int unknown340; /* +0x340 */
+    int unknown344; /* +0x344 */
+    int unknown348; /* +0x348 */
+    int unknown34c; /* +0x34c */
+    u8 unknown350[0x358 - 0x350];
+    Node01375860 *node;       /* +0x358: derived name */
+    Context01375860 *context; /* +0x360: derived name; FUN_01375860's argument */
+    u8 unknown368[0x380 - 0x368];
     int unknown380; /* tested by FUN_01376350 */
     int unknown384; /* +0x384: FUN_01376390 hands the floats at +0x130 on when set */
-    u8 unknown388[0x8];
+    int unknown388; /* +0x388 */
+    u8 unknown38c[0x4];
 
   protected:
-    Object0134f620 array390; /* +0x390 */
+    RefArray0134f620<Object0092cba0>
+        array390; /* +0x390: its lock at +0x3a4 (stored free at 0x9239e7) */
     u8 unknown3a8[0x3b0 - 0x3a8];
     u32 unknown3b0;          /* +0x3b0: handed to the view by FUN_01376390 */
     Pair01376390 unknown3b4; /* +0x3b4: with it */
-    u8 unknown3bc[0x404 - 0x3bc];
+    u8 unknown3bc[0x400 - 0x3bc];
+    float unknown400; /* +0x400: from +0x150 (FUN_01375860), counted down by FUN_01376650 */
     u32 unknown404; /* +0x404: the buffers' flags (FUN_01376390); FUN_01376230 sets bits 0 and 2 */
     /* +0x408: the place's settings, copied whole by FUN_01376230 and its
      * first word tested after the 32-byte store */
@@ -150,7 +141,7 @@ class Object016cc478 : public Object013752a0 /* derived name */
 {
   public:
     virtual ~Object016cc478();
-    int slot0(); /* slot 3, FUN_01375860; not traced */
+    int slot0(Context01375860 *context); /* slot 3, FUN_01375860 */
     /* Slot 6, FUN_01376230. */
     void FUN_01376230();
     /* Slot 9, FUN_01376390: the overrider of the base at +0x28's one slot

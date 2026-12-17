@@ -2,9 +2,9 @@
 #include "tlg_game_holder009530f0.h"
 
 /* derived name: a held session is closed and the reference emptied */
-void FUN_009530f0(Holder009530f0 *self) /* derived name */
+void FUN_009530f0(Object016ccc70 *self) /* derived name */
 {
-    if (Session009530f0 *session = self->session.get()) {
+    if (Object0137cf20 *session = self->session.get()) {
         session->close();
         self->session.clear();
     }
