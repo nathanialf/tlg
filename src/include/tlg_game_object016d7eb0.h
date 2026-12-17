@@ -10,6 +10,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_frames013fb310.h"
 
 struct FadeModel013d4610; /* tlg_game_fade013d2490.h */
 
@@ -83,11 +84,13 @@ class Object016d7eb0 /* derived name */
  * 3 too (FUN_01496290). Its destructor, inlined twice in FUN_012ec7e0
  * (`mov [r14+0x390], rax` and `mov [r14+0x220], rax`), stores that vtable and releases the block at +0xb8 and the
  * array at +0xa0 (24-byte elements, each a block) before its base's. Slots
- * 1, 3, 4 and 6 are not written; the rest is not traced. */
+ * 4 and 6 are not written; the rest is not traced. */
 class Object016d7e68 : public Object016d7eb0 /* derived name */
 {
   public:
-    virtual void toLocal(int index); /* derived name: slot 1, FUN_01495e30 here; not traced */
+    /* slot 1, FUN_01495e30 (leaf_01495e30.cpp): Object016d5668's toLocal
+     * (leaf_01404020.cpp) over these fields, the same bytes */
+    virtual void toLocal(int index); /* derived name */
     /* slot 3, FUN_01496290: Object016d6130's slot 3 (FUN_01448740) over
      * these fields, in func_012f51e0.cpp, the unit of the VECTOR_W its pairs
      * are made with */
@@ -102,8 +105,12 @@ class Object016d7e68 : public Object016d7eb0 /* derived name */
     /* +0xa0: five lists (at least) of vectors, each made zero by its
      * constructor */
     Array05943280<List013e72e0<Vector4>> listsa0;
-    OwnedBlock05943280 blockb8; /* +0xb8 */
-    u8 unknownc0[0xb0];
+    /* +0xb8: five sizes, the keys' divisors in slot 1 (Object016d5668's
+     * vectorsb8: the elements' destructor trivial, so the array's is the
+     * block's release the destructor holds) */
+    Array05943280<ZeroVector013ef6b0> vectorsb8;
+    Vec4 unknownd0; /* +0xd0: the first key's divisors in slot 1 */
+    u8 unknowne0[0x90];
 };
 
 #endif

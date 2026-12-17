@@ -48,9 +48,10 @@ void FUN_00db28a0(Object016bb0c0 *self, HksString *typeName) /* derived name */
         type = builtIn;
         if (builtIn != 5) {
             char message[0x400];
-            FUN_00d95b60(message, sizeof(message),
-                         "Invalid type name '%s' for meta slot. Must be a object/table/structure",
-                         typeName->data);
+            FUN_00d95b60(
+                message, sizeof(message),
+                "Invalid type name '%s' for meta slot. Must be a object/table/structure name.",
+                typeName->data);
             self->lexer->error(message);
         }
     }

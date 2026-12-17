@@ -5,8 +5,10 @@
 #ifndef TLG_GAME_DECAL_H
 #define TLG_GAME_DECAL_H
 
+#include "tlg_math.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_lua_bindings.h"
 
 /* derived names: the type of the registered "color" of "Decal" (+0x80,
  * kind 7, regs FUN_00e10cd0 at 0xe27dc7): four floats in an array, 16-byte
@@ -27,7 +29,47 @@ struct alignas(16) Color016b8450 {
         rgba[2] = b;
         rgba[3] = a;
     }
+
+    /* from a colour of bytes: red, green and blue each over 255 times the
+     * intensity, alpha over 255 (FUN_00b0cd60: one scalar store a lane,
+     * 0xb0d36a to 0xb0d394, the intensity's 1.0 folded) */
+    Color016b8450(const Color00c8abb0 &colour)
+    {
+        rgba[0] = colour.r * colour.intensity / 255.0f;
+        rgba[1] = colour.g * colour.intensity / 255.0f;
+        rgba[2] = colour.b * colour.intensity / 255.0f;
+        rgba[3] = colour.a / 255.0f;
+    }
 };
+
+/* derived name: a value held between two bounds, by value: the low test on
+ * the value, the high bound a minimum (`vminss`, then the low bound's select
+ * after the byte's conversion at 0xb0d305 to 0xb0d339) */
+inline float clamp(float value, float low, float high)
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
+/* derived name: the value a weight of the way from one to another */
+inline float lerp(float from, float to, float weight)
+{
+    return from + (to - from) * weight;
+}
+
+/* derived name: the colour a weight of the way from one to another, each
+ * byte's lerp taken in floats (both bytes converted, then subtracted:
+ * FUN_007d9f00 at 0x7da461 to 0x7da4d5), rounded and held to a byte's range,
+ * returned by value (eight bytes in one register: FUN_00b0cd60's red and
+ * alpha bytes taken by shifts from one 64-bit select whose other arm is the
+ * black of intensity 1.0, 0x3f80000000000000 at 0xb0d32f) */
+inline Color00c8abb0 lerp(const Color00c8abb0 &from, const Color00c8abb0 &to, float weight)
+{
+    return Color00c8abb0(u8(clamp(lerp(from.r, to.r, weight) + 0.5f, 0.0f, 255.0f)),
+                         u8(clamp(lerp(from.g, to.g, weight) + 0.5f, 0.0f, 255.0f)),
+                         u8(clamp(lerp(from.b, to.b, weight) + 0.5f, 0.0f, 255.0f)),
+                         u8(clamp(lerp(from.a, to.a, weight) + 0.5f, 0.0f, 255.0f)),
+                         lerp(from.intensity, to.intensity, weight));
+}
 
 /* Decal (registered: 0xa0 bytes, regs FUN_00e10cd0): the class whose vtable is at 0x16b8450
  * (config/vtables.derived.base.txt; stored by FUN_00c296e0), whose complete
@@ -39,20 +81,20 @@ struct alignas(16) Color016b8450 {
  * +0x28 by compare-and-swap before the members' and the base's destructors
  * run. Its constructor, inlined in the creator of a derived class
  * (FUN_00b0c790), sets its fields BEFORE the derived class's vptr store
- * (0xb0c8a9 to 0xb0c8fc); the fields are not traced further. */
+ * (0xb0c8a9 to 0xb0c8fc); the fields not named are not traced further. */
 class Decal : public Object016b9108
 {
   public:
     /* the reference empty, 31 at +0x30, the 24 bytes from +0x34 cleared
-     * (`vmovdqu [rbx+0x34], xmm0; mov qword [rbx+0x44], 0`: six ints, a run of
-     * zero stores made one memset), the four floats at +0x4c, +0x60 and +0x80
+     * (`vmovdqu [rbx+0x34], xmm0; mov qword [rbx+0x44], 0`: the position and
+     * the rotation value-initialised, two zero fills made one memset), the four floats at +0x4c, +0x60 and +0x80
      * from the constants at 0x15405c0, 0x15405d0 and 0x15405e0 in one store
      * each, 0.5 at +0x70, 1 at +0x90 */
     Decal(const Name &name)
-        : Object016b9108(name), flags(0x1f), unknown34(0), unknown38(0), unknown3c(0), unknown40(0),
-          unknown44(0), unknown48(0), unknown4c(1.0f), unknown50(0.125f), unknown54(1.0f),
-          unknown58(60.0f), unknown60(0.4f), unknown64(1.0f), unknown68(1.0f), unknown6c(1.0f),
-          alphathreshold(0.5f), color(1.0f, 1.0f, 1.0f, 1.0f), decalMask(1)
+        : Object016b9108(name), flags(0x1f), position(), rotation(), unknown4c(1.0f),
+          unknown50(0.125f), unknown54(1.0f), unknown58(60.0f), unknown60(0.4f), unknown64(1.0f),
+          unknown68(1.0f), emissiveIntensity(1.0f), alphathreshold(0.5f),
+          color(1.0f, 1.0f, 1.0f, 1.0f), decalMask(1)
     {
     }
 
@@ -60,23 +102,23 @@ class Decal : public Object016b9108
 
   public:
     AtomicRef0045c470<Object016b9108> held28; /* +0x28: empty from the constructor */
-    int flags;       /* +0x30: "flags" (registered): 31 from the constructor */
-    int unknown34;   /* +0x34: zero from the constructor; not traced */
-    int unknown38;   /* +0x38: zero from the constructor; not traced */
-    int unknown3c;   /* +0x3c: zero from the constructor; not traced */
-    int unknown40;   /* +0x40: zero from the constructor; not traced */
-    int unknown44;   /* +0x44: zero from the constructor; not traced */
-    int unknown48;   /* +0x48: zero from the constructor; not traced */
+    int flags; /* +0x30: "flags" (registered): 31 from the constructor */
+    /* +0x34: "position" (registered), zero from the constructor; a redhot's
+     * set from its anchor (FUN_007d9f00) */
+    Float3Data position;
+    /* +0x40: "rotation" (registered), three angles, zero from the
+     * constructor; a redhot's set from its anchor (FUN_007d9f00) */
+    Float3Data rotation;
     float unknown4c; /* +0x4c: 1.0 from the constructor; not traced */
     float unknown50; /* +0x50: 0.125 from the constructor; not traced */
     float unknown54; /* +0x54: 1.0 from the constructor; not traced */
     float unknown58; /* +0x58: 60.0 from the constructor; not traced */
     u8 unknown5c[0x4];
-    float unknown60;      /* +0x60: 0.4 from the constructor; not traced */
-    float unknown64;      /* +0x64: 1.0 from the constructor; not traced */
-    float unknown68;      /* +0x68: 1.0 from the constructor; not traced */
-    float unknown6c;      /* +0x6c: 1.0 from the constructor; not traced */
-    float alphathreshold; /* +0x70: "alphathreshold" (registered): 0.5 from the constructor */
+    float unknown60;         /* +0x60: 0.4 from the constructor; not traced */
+    float unknown64;         /* +0x64: 1.0 from the constructor; not traced */
+    float unknown68;         /* +0x68: 1.0 from the constructor; not traced */
+    float emissiveIntensity; /* +0x6c: "emissiveIntensity" (registered): 1.0 from the constructor */
+    float alphathreshold;    /* +0x70: "alphathreshold" (registered): 0.5 from the constructor */
     u8 unknown74[0xc];
     Color016b8450 color; /* +0x80: "color" (registered, kind 7) */
     int decalMask;       /* +0x90: "decalMask" (registered): 1 from the constructor */

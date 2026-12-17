@@ -429,9 +429,12 @@ class Object016d5668 : public Object016d56e8 /* derived name */
     /* slot 3, FUN_01404480 (func_0108cf60.cpp): the class's key function, so
      * that file emits the vtable */
     virtual void slot3(FadeModel013d4610 *model, int value, unsigned frames); /* derived name */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    /* slot 1, FUN_01404020 (leaf_01404020.cpp): toLocal over the keys'
+     * sizes at +0xb8, declared after the key function */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot4();            /* derived name; not traced */
+    virtual void slot5();            /* derived name; not traced */
+    virtual void slot6();            /* derived name; not traced */
 
   private:
     int unknown9c;                               /* +0x9c: in the base's tail padding */
@@ -482,6 +485,10 @@ class Object016d6130 : public Object016d6178 /* derived name */
     Object016d6130();
 
     virtual void FUN_01448740(FadeModel013d4610 *model, int value, unsigned count);
+    /* slot 1, FUN_014482e0 (leaf_014482e0.cpp): Object016d5668's toLocal
+     * (leaf_01404020.cpp) over this class's keys, declared after the key
+     * function */
+    virtual void toLocal(int index); /* derived name */
     /* the frame of each of the five poses' frame sets and the vector of its
      * vector set take the model's pose (FUN_01404660's shape) */
     virtual void FUN_01447300(int frame);

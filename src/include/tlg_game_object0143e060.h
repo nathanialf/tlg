@@ -1055,9 +1055,12 @@ class Object016d65a8 : public Object016d65f0 /* derived name */
     /* slot 3, FUN_01471260 (func_011c9570.cpp): the class's key function, so
      * that file emits the vtable */
     virtual void slot3(FadeModel013d4610 *model, int value, unsigned frames); /* derived name */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
-    virtual void slot6(); /* derived name; not traced */
+    /* slot 1, FUN_01470e00 (leaf_01470e00.cpp): Object016d5668's toLocal
+     * (leaf_01404020.cpp), the same bytes, declared after the key function */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot4();            /* derived name; not traced */
+    virtual void slot5();            /* derived name; not traced */
+    virtual void slot6();            /* derived name; not traced */
 
   private:
     int unknown9c;                               /* +0x9c: in the base's tail padding */
