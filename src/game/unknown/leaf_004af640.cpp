@@ -7,4 +7,4 @@
  * FUN_00c573b0, the entity's destructor 0xc55550, which gives it the node's
  * array at +0x58 or its own local array, 0xc557e6); the body is FUN_001b59d0's
  * byte for byte. */
-template void RefArray0134f620<Object01343880>::push(const Ref00503fb0<Object01343880> &);
+template void RefArray0134f620<Object01343880>::push(const Ref00503fb0<Object016b9108> &);

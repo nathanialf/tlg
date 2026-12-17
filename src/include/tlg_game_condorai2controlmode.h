@@ -26,14 +26,9 @@ class CondorAi2ControlMode : public Object016b9108
     Array01343a80<Name> defaultMultiCommands;  /* +0x70 */
 };
 
-/* derived name: appends a reference to the mode to the array
- * (leaf_002ef7f0.cpp) */
-void FUN_002ef7f0(Array05943280<Ref00503fb0<CondorAi2ControlMode>> *array,
-                  const Ref00503fb0<CondorAi2ControlMode> &value);
-
 inline void Object016a8430::addControlMode(CondorAi2ControlMode *mode)
 {
-    FUN_002ef7f0(&controlModes, Ref00503fb0<CondorAi2ControlMode>(mode));
+    controlModes.push(Ref00503fb0<Object016b9108>(mode));
 }
 
 #endif

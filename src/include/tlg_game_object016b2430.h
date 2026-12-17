@@ -110,10 +110,4 @@ inline Object016b2430 *Object016b2430::make()
     return static_cast<Object016b2430 *>(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0));
 }
 
-/* the typed layer's append over these objects (tlg_game_array01343a80.h),
- * compiled once, in the constructor's unit (FUN_00a836f0, leaf_00a7d7e0.cpp:
- * the body is FUN_00a83630's byte for byte), and called from 2 sites in 1 function
- * (FUN_00a7d7e0) */
-extern template void RefArray0134f620<Object016b2430>::push(const Ref00503fb0<Object016b2430> &);
-
 #endif

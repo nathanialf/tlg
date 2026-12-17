@@ -77,9 +77,9 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
     const float step = 360.0f / (float)record60.size();
     const unsigned half = unknown28 / 2;
     for (unsigned i = 0; i <= half; ++i) {
-        ahead.push(Ref00503fb0<Object016b23f8>(record60.at((nearest + i) % unknown28)));
+        ahead.push(Ref00503fb0<Object016b9108>(record60.at((nearest + i) % unknown28)));
         behind.push(
-            Ref00503fb0<Object016b23f8>(record60.at((nearest - i + unknown28) % unknown28)));
+            Ref00503fb0<Object016b9108>(record60.at((nearest - i + unknown28) % unknown28)));
     }
     const float limit = step > 180.0f ? step : 180.0f;
     for (int i = ahead.size() - 1; i >= 0; --i) {
@@ -146,25 +146,25 @@ Object016b2468::Object016b2468(const Name &name) : Object016b9108(name), unknown
     unknown160.set(0, 0, 0, 0);
     entriesa8 = new Member013455b0[divide];
     blockb0 = new u32[divide];
-    Ref00503fb0<Object016b2430> ray;
+    Ref00503fb0<Object016b9108> ray;
     for (int i = 0; i < 4; ++i) {
-        ray.set(static_cast<Object016b2430 *>(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0)));
-        ray.get()->record60.removeAll();
+        ray.set(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0));
+        static_cast<Object016b2430 *>(ray.get())->record60.removeAll();
         for (unsigned j = 0; j < divide; ++j)
-            ray.get()->record60.push(Ref00503fb0<Object016b23f8>(
-                static_cast<Object016b23f8 *>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0))));
+            static_cast<Object016b2430 *>(ray.get())->record60.push(
+                Ref00503fb0<Object016b9108>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0)));
         references78.push(ray);
-        ray.set(static_cast<Object016b2430 *>(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0)));
-        ray.get()->record60.removeAll();
+        ray.set(FUN_00cbc5a0(D_5945a38, D_5828c80, Name(), 0));
+        static_cast<Object016b2430 *>(ray.get())->record60.removeAll();
         for (unsigned j = 0; j < divide; ++j)
-            ray.get()->record60.push(Ref00503fb0<Object016b23f8>(
-                static_cast<Object016b23f8 *>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0))));
+            static_cast<Object016b2430 *>(ray.get())->record60.push(
+                Ref00503fb0<Object016b9108>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0)));
         references90.push(ray);
     }
     references138.Object0134f620::clear(0);
     for (unsigned j = 0; j < divide; ++j)
-        references138.push(Ref00503fb0<Object016b23f8>(
-            static_cast<Object016b23f8 *>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0))));
+        references138.push(
+            Ref00503fb0<Object016b9108>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0)));
     canUseInfosSortedByAngle = 0;
     closeBodyRadius = 3.0f;
     apvLimitAngle = 90.0f;
@@ -195,8 +195,8 @@ void Object016b2430::FUN_00a82fc0(Object016b2430 *target) const /* derived name 
     if (target->record60.size() != count) {
         target->record60.removeAll();
         for (unsigned i = 0; i < count; ++i)
-            target->record60.push(Ref00503fb0<Object016b23f8>(
-                static_cast<Object016b23f8 *>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0))));
+            target->record60.push(
+                Ref00503fb0<Object016b9108>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0)));
     }
     for (unsigned i = 0; i < count; ++i) {
         target->record60.at(i)->reset();
@@ -223,5 +223,5 @@ void Object016b2430::FUN_00a82fc0(Object016b2430 *target) const /* derived name 
  * constructor, FUN_00a7eaa0 and FUN_00a82fc0) and over the rays (FUN_00a836f0, the two calls above): the typed
  * layer's push() (tlg_game_array01343a80.h), out of line, the instances of this file (the base places them right
  * after FUN_00a83430, where the file's instances fall) */
-template void RefArray0134f620<Object016b23f8>::push(const Ref00503fb0<Object016b23f8> &);
-template void RefArray0134f620<Object016b2430>::push(const Ref00503fb0<Object016b2430> &);
+template void RefArray0134f620<Object016b23f8>::push(const Ref00503fb0<Object016b9108> &);
+template void RefArray0134f620<Object016b2430>::push(const Ref00503fb0<Object016b9108> &);

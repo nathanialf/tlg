@@ -124,17 +124,55 @@ struct Array002e2940 : public Array0052d740<T, Size> { /* derived name */
  * clear() and push() are Array05943280's clear() and push() over the shared
  * element (tlg_game_array.h), not inline: their callers call them
  * (0xa179fb, 0xa17de2, 0xa26dbb; 0xa175e1, 0xa183e6). push() grows the
- * block through the shared array's grow() and makes the slot's own
- * reference from the layer's (tlg_game_node.h's converting copy, its raise
- * out of line as every append's). */
+ * block through the shared array's grow() and copies into it the reference
+ * it is handed, of whatever class converts to the slot's (the raise out of
+ * line as every append's), as AtomicRef0045c470::set takes an object of a
+ * class over its own (tlg_game_node.h): the node's destructor hands it
+ * another array's slot itself (`mov rsi, rbx; call 0x4af640` at
+ * 0xc557e3), its callers hand their own reference (0xa183df `lea rsi,
+ * [rbp-0x68]`, 0xa7e385, 0xa175da `lea rsi, [rbp-0x38]`) with no converted
+ * copy made. A caller's reference keeps its own class: FUN_00a174c0 reads
+ * its record reference again after the call and tests it (`mov r14,
+ * [rbp-0x38]; test r14, r14` at 0xa175e6), which the record read through a
+ * reference to the record's class gives and one to the root class does not
+ * (round 2004C). */
 template <class T>
 class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* derived name */
 {
   public:
     void clear();
     void setSize(unsigned size); /* derived name */
-    void push(const Ref00503fb0<T> &value);
+    template <class U> void push(const Ref00503fb0<U> &value);
     void removeUnordered(unsigned index); /* derived name */
+
+    /* every reference dropped and the block given back, the array left
+     * empty: the layer's own, like clear(), not the shared array's release()
+     * (0x1392310, which its callers call: 0xb127e0, 0xb12fd0, 0xb1a520).
+     * The node's destructor holds it in line for both of its arrays
+     * (0xc55550) with no copy of it left in the executable */
+    void release(); /* derived name */
+
+    /* appends the references of another array of the layer: room made for
+     * both counts first, the block reallocated through the owner its header
+     * names (the node's destructor, 0xc55735: `mov rdx, [rbp-0x88]; mov
+     * ecx, [rsi+0x60]; lea eax, [rcx+rdx]; shr rdx, 0x20; cmp edx, eax;
+     * jae`, then `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa`),
+     * then each slot handed to push() as it is (`mov rsi, rbx; call
+     * 0x4af640`, the other's block read once and the bytes left counted
+     * down) */
+    void append(const RefArray0134f620 &other) /* derived name */
+    {
+        const unsigned size = count + other.count;
+        if (capacity < size) {
+            capacity = size;
+            data = static_cast<Ref00503fb0<Object016b9108> *>(
+                reallocateOwnedBlock(data, size * sizeof(Ref00503fb0<Object016b9108>),
+                                     alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+        }
+        for (const Ref00503fb0<Object016b9108> *value = other.begin(), *last = other.end();
+             value != last; ++value)
+            push(*value);
+    }
 
     /* the referenced object at a signed index, as the class the layer
      * knows (the shared array's at() and the reference's get()) */
@@ -154,6 +192,16 @@ template <class T> void RefArray0134f620<T>::clear()
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
     }
+}
+
+template <class T> void RefArray0134f620<T>::release()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Ref00503fb0();
+    count = 0;
+    releaseBlock(data);
+    data = 0;
+    capacity = 0;
 }
 
 /* the array emptied to a capacity of `size` exactly, then that many empty
@@ -200,7 +248,16 @@ template <class T> void RefArray0134f620<T>::removeUnordered(unsigned index)
     --count;
 }
 
-template <class T> void RefArray0134f620<T>::push(const Ref00503fb0<T> &value)
+/* never in line (D106): the base has 103 instances, one per referenced
+ * class, each FUN_004af640's body byte for byte, reached by 541 calls and
+ * one tail jump and by nothing else; four are called from one site only
+ * (0x2ef59c, 0x57d81d, 0x654f17, 0x111454e), where a local function is
+ * inlined at its last call. The same body is held in line 52 times in 46
+ * functions (round 1992C's census); the 11 rows among them hold
+ * tlg_game_array.h's push() (FUN_0020d3d0, FUN_0138e360 and nine more) */
+template <class T>
+template <class U>
+NOINLINE void RefArray0134f620<T>::push(const Ref00503fb0<U> &value)
 {
     unsigned index = count++;
     if (count > capacity)

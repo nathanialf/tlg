@@ -360,13 +360,17 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Ref00503fb0<Object016b9108> held708;
 
   public:
-    /* +0x710: "controlModes" is not registered: the modes a script adds
-     * (FUN_002ef2b0 appends a reference through FUN_002ef7f0); its lock
+    /* +0x710: "controlModes", registered as references (kind 0xc, flags
+     * 0x10000) to condorAi2ControlMode (leaf_002efa10.cpp): the typed
+     * layer over the references, the modes a script adds (FUN_002ef2b0
+     * appends one through the layer's push() over the class, FUN_002ef7f0,
+     * its one call at 0x2ef59c); its lock
      * made free by the constructor; the destructor releases each in
      * line (0x2ffe65 to 0x2fff23) */
-    Array01343a80<Ref00503fb0<CondorAi2ControlMode>> controlModes; /* derived name */
+    RefArray0134f620<CondorAi2ControlMode> controlModes;
 
-    /* a reference to the mode appended to the modes (FUN_002ef7f0); its body
+    /* a reference to the mode appended to the modes (FUN_002ef7f0, the
+     * layer's push()); its body
      * is tlg_game_condorai2controlmode.h's. FUN_002ef2b0's frame holds the
      * reference's temporary before its own locals (-0xf8) */
     inline void addControlMode(CondorAi2ControlMode *mode); /* derived name */

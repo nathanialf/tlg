@@ -2,15 +2,21 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 
-/* derived names: an object counted by the references an array holds
- * (leaf_00c23980.cpp's, here with the node's slots: its last reference
- * destroys it through slot 2, `call [rax+0x10]` at 0xc20f25) */
-class Counted00c23980 : public Object016b9108 /* derived name */
-{
+/* derived names: an object counted by the references an array holds (the
+ * count at +0x8, tlg_game_node.h's Ref00503fb0; its last reference destroys
+ * it through slot 2, `call [rax+0x10]` at 0xc20f25) */
+struct Counted00c23980 : Counted00c14bc0 { /* derived name */
 };
 
-void FUN_00c23980(Array05943280<Ref00503fb0<Counted00c23980>> *array,
-                  const Ref00503fb0<Counted00c23980> &value); /* derived name */
+/* derived name: FUN_00c23980 appends a reference to the array (tlg_game_array.h's
+ * push; the growth is the header's); the body is FUN_001b59d0's byte for byte.
+ * Never inlined (D106): the base's two call sites are calls in FUN_00c20dc0
+ * (0xc20eca, 0xc20f31), its only references */
+NOINLINE void FUN_00c23980(Array05943280<Ref00503fb0<Counted00c23980>> *array,
+                           const Ref00503fb0<Counted00c23980> &value)
+{
+    array->push(value);
+}
 
 struct Object00c20dc0 { /* derived name */
     u8 unknown0[0x30];
@@ -21,11 +27,6 @@ struct Object00c20dc0 { /* derived name */
  * under the array's lock: the lock taken (`xor eax, eax; lock cmpxchg
  * [r15+0x44], r14d` at 0xc20df1, the creation lock's wait), the reference, held
  * for the call, appended by FUN_00c23980, the lock given back. */
-// NONMATCHING: 112 of 118 equal under the link at 175 (D85: the call kept) with the count raised by a
-// relaxed add (tlg_game_node.h): the release's count compared at `[r14+8]` where the base reuses the
-// raise's address (`cmp [rbx], 0xdeadc0de`): two GEPs of the count survive the link (the reference's
-// reload folded by the link's one GVN, the phi left for InstCombine), so the near `je` and the loop's
-// padding follow. The append in this unit is inlined at stage 1 (225), so it is not one unit.
 void FUN_00c20dc0(Object00c20dc0 *holder, Counted00c23980 *object)
 {
     holder->array30.lock.lock();
