@@ -1,0 +1,110 @@
+llvm-3.7.1 local rule: after register allocation, a store to the frame of a
+value that lives through the scheduling region, above a locked
+compare-exchange, gets one cycle of latency to it, as frmstore-01's store of
+a free value does
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY
+(ScheduleDAGInstrs::buildSchedGraph with IsPostRA; the pre-RA
+MachineScheduler's DAG is unchanged), the same edge as frmstore-01: the
+Barrier edge from a store to the barrier chain below it (3.7.1
+lib/CodeGen/ScheduleDAGInstrs.cpp line 937, latency 0; frmstore-01 gives it
+TrueMemOrderLatency, 1, for a free value) takes 1 also when the barrier is an
+x86 LCMPXCHG, the store does not load, its address is off the frame or the
+stack pointer, it stores ONE other register and does not kill it, no
+instruction of the region above the store defines that register (it is live
+into the region) and no instruction of the region below the store kills or
+redefines it (it is live out of the region). Unchanged: frmstore-01's
+condition, every other edge and latency, the heights' rule, the priority
+queue, the region cuts, every other barrier, heap and global stores, a
+frame store of a register defined in the region (the spill of a value the
+region computes) or one the region kills (FUN_00f00e10's spill of the
+exchange's own address, killed by the exchange).
+
+With the edge at 1 the store ties the exchange's constants (`mov rN, 1`,
+`xor eax, eax`) and the list scheduler takes them in input order (the lower
+NodeNum, LatencyPriorityQueue.cpp latency_sort): the allocator's order.
+
+Question (round 2010C, scratch-archive/c2010/r2010/t/addrspill2.txt; D111's
+open class): the base stores the exchange's own address register to the frame
+before the constants at 20 sites and after them at 35; live into the block
+with the run at its start 17 before, 5 after; 3.7.1 with frmstore-01 puts
+every one after them.
+
+Measured (round 1918X, scratch-archive/x1918/STATE.txt: origin/main 5298c8cb, a full
+build of the 29 installed patches and the three of rounds 1912X/1914X, both stages
+of the game module and the 85 src/sce objects rebuilt with it): the gate passes,
+14,577 rows equal, the text segment identical to the base. This rule alone
+(debug build, -frm2=3) changes 3 functions, 0 rows: the drafts FUN_0046e5a0,
+FUN_013403e0, FUN_0052bd30 (Object016ab238::slot15), each site in the base's
+order (0x46e6a0, 0x13409de, 0x52c380). Tree c's draft FUN_00b0da90 becomes equal
+in its mini (327/327, 1455 bytes).
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -494,6 +494,50 @@
+   return OnFrame;
+ }
+ 
++/// A store to the frame of a value that lives through the scheduling region:
++/// a store addressed off the frame or stack pointer of one other register
++/// that it does not kill, that no instruction of the region above it defines
++/// and that no instruction of the region below it kills or redefines (a
++/// register live into the region and out of it, as the allocator's spill of
++/// a value still needed after the region).
++static bool storesLiveThroughValueToFrame(
++    const MachineInstr *MI, const MachineFunction &MF,
++    MachineBasicBlock::iterator RegionBegin,
++    MachineBasicBlock::iterator RegionEnd) {
++  const TargetSubtargetInfo &ST = MF.getSubtarget();
++  const TargetRegisterInfo *TRI = ST.getRegisterInfo();
++  unsigned FP = TRI->getFrameRegister(MF);
++  unsigned SP = ST.getTargetLowering()->getStackPointerRegisterToSaveRestore();
++  bool OnFrame = false;
++  unsigned Reg = 0;
++  for (const MachineOperand &MO : MI->operands()) {
++    if (!MO.isReg() || !MO.getReg())
++      continue;
++    if (MO.isDef())
++      return false;
++    if (MO.getReg() == FP || MO.getReg() == SP)
++      OnFrame = true;
++    else if (MO.isKill() || Reg)
++      return false;
++    else
++      Reg = MO.getReg();
++  }
++  if (!OnFrame || !Reg)
++    return false;
++  MachineBasicBlock::iterator I = RegionBegin;
++  for (; &*I != MI; ++I)
++    for (const MachineOperand &MO : I->operands())
++      if (MO.isReg() && MO.isDef() && MO.getReg() &&
++          TRI->regsOverlap(MO.getReg(), Reg))
++        return false;
++  for (++I; I != RegionEnd; ++I)
++    for (const MachineOperand &MO : I->operands())
++      if (MO.isReg() && MO.getReg() && (MO.isDef() || MO.isKill()) &&
++          TRI->regsOverlap(MO.getReg(), Reg))
++        return false;
++  return true;
++}
++
+ // An x86 LCMPXCHG (8 to 64 bits, 8B, 16B): a locked compare-exchange.
+ static bool isLockedCmpXchg(const SUnit *SU) {
+   const MachineInstr *MI = SU->getInstr();
+@@ -967,10 +1011,12 @@
+       if (BarrierChain) {
+         // After allocation, a store of a free value to the frame above a
+         // locked compare-exchange takes one cycle, as a store followed by an
+-        // aliased load.
++        // aliased load; so does a store to the frame of a value that lives
++        // through the region.
+         SDep Dep(SU, SDep::Barrier);
+         if (IsPostRA && !MI->mayLoad() && isLockedCmpXchg(BarrierChain) &&
+-            storesFreeValueToFrame(MI, MF))
++            (storesFreeValueToFrame(MI, MF) ||
++             storesLiveThroughValueToFrame(MI, MF, RegionBegin, RegionEnd)))
+           Dep.setLatency(TrueMemOrderLatency);
+         BarrierChain->addPred(Dep);
+       }

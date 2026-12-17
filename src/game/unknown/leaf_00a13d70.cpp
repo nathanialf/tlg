@@ -28,7 +28,6 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
  * the class at 0x5946a58, has the command of kind 12 queued with its name,
  * under the queue's lock (the name taken first, then the queue read: `lock
  * inc` at 0xa13e18 before `mov rax, [0x5938c40]`); nothing is returned */
-// NONMATCHING: instruction order (leaf_007aa0a0.cpp's class), 103/105 in a probe module with func_00503fb0.cpp, both 440 bytes: the name's index (`mov esi, r15d`) is taken before the base's vptr store (`mov [rdx+rax], rdi`), after it in the base (0xa13e8d)
 int FUN_00a13d70(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

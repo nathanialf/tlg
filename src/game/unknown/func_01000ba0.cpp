@@ -126,10 +126,6 @@ template void Array05943280<FadeEntry01000ba0>::resize(unsigned);
  * this file, each built on the base in line under its own name, the
  * temporary released after the entries are sized and before the class's
  * vptr store, each keeping its own word of the model */
-// NONMATCHING: all three: the build keeps the name table's address (`lea r14, [0x17ac870]` before the copy's `lock
-// inc`) in a callee-saved register across the resize for the temporary's release and spills the owner (frame 0x18,
-// `mov [rbp-0x38], r15`), where the base rematerializes the address after the call (0xff6910) and keeps the owner
-// in r15 (frame 8); everything else as the base (round 774B, the class of 0x4eadf0's stack guard, round 769B)
 Object016c06c8::Object016c06c8(FadeModel013d4610 *model, FadeOwner013d2490 *owner)
     : Object016d5140(model, owner, Name("MoveItemStage"), &model->unknown1e4[0])
 {

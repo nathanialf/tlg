@@ -104,13 +104,6 @@ int FUN_00e769e0(lua_State *state) /* derived name */
     return 0;
 }
 
-// NONMATCHING: instruction order only (60/62): the base reads the type (`mov rdi, [rdx+0x18]`)
-// before the counter's increment `mov r8d, 1`; the build after it
-// Round 599C, link-stage IR cut and compiled alone: the load is before the constant up to the
-// Virtual Register Rewriter; the Post RA top-down list latency scheduler lifts the constant
-// that feeds the `lock xadd` above it. Decided after the IR.
-// Round 602C (traced): the constant's height 6 (1 + the xadd's 5) against the load's 5 (its live-out
-// edge). Equal in the whole module under the proposed lockinc-01 (tools/patches/proposed/).
 int FUN_00e76ae0(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

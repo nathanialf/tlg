@@ -1,0 +1,82 @@
+llvm-3.7.1 local rule: after register allocation, the order edges from a load
+into a locked increment or exchange-and-add take one cycle more
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY
+(ScheduleDAGInstrs::buildSchedGraph with IsPostRA, after the DAG is built;
+the pre-RA MachineScheduler's DAG is unchanged): every Order edge (barrier or
+chain, not artificial) into an x86 LOCK_INC or LXADD (any width) from a load
+that does not store, is not a call and is not itself locked (LOCK_*, LXADD,
+LCMPXCHG) gets one more cycle of latency (a load's barrier edge, 3.7.1
+ScheduleDAGInstrs.cpp line 1147 here, 0 to 1). Unchanged: stores (the same
+rule over stores moves three rows: FUN_013bb3f0, FUN_0131f450,
+FUN_0131e5d0), every other locked instruction, data, anti and output edges,
+the heights' rule, the priority queue, the region cuts.
+
+Question (D115 "What it leaves"; FUN_00e76ae0's note, round 599C/602C): the
+base loads a call argument before the constant of the serial's `lock xadd`
+(0xe76b96 `mov rdi, [rdx+0x18]; mov r8d, 1`); 3.7.1 takes the constant
+first by height (6 against the load's 5: its live-out edge; its edge into
+the xadd is 0). Base census (round 1914X, x1914/cen602b_base.tsv): a free
+load before an xadd's constant input 83, after it 10 (one site); before a
+lock inc's lea input 495, after 89.
+
+Measured (round 1918X, scratch-archive/x1918/STATE.txt: origin/main 5298c8cb with
+frmstore-02 and lockinput-01, a full build, both stages of the game module and
+the 85 src/sce objects): the gate passes, 14,577 rows equal. This rule alone
+(debug build, -lkx=4) changes 13 functions, 0 rows; newly equal FUN_00e76ae0,
+FUN_00b5d6e0, FUN_013493e0 and FUN_0088b4e0's five list-clearing lambdas
+FUN_008b1090, FUN_008b1d60, FUN_008b2020, FUN_008b2280, FUN_008b2540.
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -538,6 +538,39 @@
+   return true;
+ }
+ 
++/// After allocation, the order edges from a load that is not locked into a
++/// locked increment or exchange-and-add take one cycle: the lock waits for the
++/// loads before it.
++static void delayLockedIncXaddAfterLoads(std::vector<SUnit> &SUnits,
++                                         MachineFunction &MF) {
++  const TargetInstrInfo *TII = MF.getSubtarget().getInstrInfo();
++  for (SUnit &SU : SUnits) {
++    if (!SU.isInstr())
++      continue;
++    StringRef N = TII->getName(SU.getInstr()->getOpcode());
++    if (!N.startswith("LOCK_INC") && !N.startswith("LXADD"))
++      continue;
++    SmallVector<SDep, 4> Delayed;
++    for (const SDep &D : SU.Preds) {
++      if (D.getKind() != SDep::Order || D.isArtificial() ||
++          !D.getSUnit()->isInstr())
++        continue;
++      const MachineInstr *PI = D.getSUnit()->getInstr();
++      StringRef PN = TII->getName(PI->getOpcode());
++      if (!PI->mayLoad() || PI->mayStore() || PI->isCall() ||
++          PN.startswith("LOCK_") || PN.startswith("LXADD") ||
++          PN.startswith("LCMPXCHG"))
++        continue;
++      Delayed.push_back(D);
++    }
++    for (SDep D : Delayed) {
++      SU.removePred(D);
++      D.setLatency(D.getLatency() + 1);
++      SU.addPred(D);
++    }
++  }
++}
++
+ // An x86 LCMPXCHG (8 to 64 bits, 8B, 16B): a locked compare-exchange.
+ static bool isLockedCmpXchg(const SUnit *SU) {
+   const MachineInstr *MI = SU->getInstr();
+@@ -1151,6 +1184,9 @@
+   if (DbgMI)
+     FirstDbgValue = DbgMI;
+ 
++  if (IsPostRA)
++    delayLockedIncXaddAfterLoads(SUnits, MF);
++
+   Defs.clear();
+   Uses.clear();
+   VRegDefs.clear();

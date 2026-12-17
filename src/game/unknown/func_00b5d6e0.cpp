@@ -18,11 +18,7 @@ struct Object00b5d6e0 { /* derived name */
 extern const char D_15adff3[19];
 
 /* FUN_00b5d6e0: the function's static name, the object's object's name and
- * its own second name posted, then the flag set (derived name)
- * NONMATCHING (round 609C): the string D_15adff3 is loaded from the GOT
- * where the base forms its address (`lea rdx`), and stock 3.7.1 takes `lea
- * r15` before the load of +0x28 at the first lock (0xb5d774); under
- * lockinc-01 (round 602C) that order is the base's. */
+ * its own second name posted, then the flag set (derived name) */
 void FUN_00b5d6e0(Object00b5d6e0 *self) /* derived name */
 {
     static Name D_5834438(D_15adff3, false);

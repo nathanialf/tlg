@@ -9,9 +9,6 @@
  * index (appended at the count, FUN_01344a20), 2 appends it, 3 appends it
  * unless an element equals it. An index outside the array changes nothing.
  * FUN_01348360 and FUN_013a6f60 call it. */
-// NONMATCHING: 237/239 single-unit at 876 bytes (round 1360S: tlg_game_array.h's insert now works its byte count
-// out before the count is raised, as FUN_013b4990's Triples show it too). Left: in insert's copy the base loads the
-// block (`mov rax, [r15]`) before the name table's lea of the copy's raise; this build has the lea first.
 void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
                   int index) /* derived name */
 {

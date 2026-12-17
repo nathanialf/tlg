@@ -372,11 +372,8 @@ struct Entry008ab600 { /* derived name */
 // Slots 0 and 1 not matched where the closure is copied tail first
 // (0x16af550, 0x16af910, 0x16af960, 0x16afaf0, 0x16afe10, 0x16afeb0,
 // 0x16af6e0, 0x16af730; round 153A's residual). Slot 2 of 0x16af6e0
-// (0x8afc90): the sinkcond question as 0x8b0700. Slots 2 that clear a list
-// (0x8b1d60, 0x8b2020, 0x8b2280, 0x8b2540, 0x8b1090): each loop's first five
-// instructions, the base reloading clearList's closure from its spill before
-// reading the entry's index (0x8b2090), this build after it: the post-RA
-// scheduler's first pick, the instructions before it the base's. Slot 2 of 0x16af780 (0x8affc0):
+// (0x8afc90): the sinkcond question as 0x8b0700.
+// Slot 2 of 0x16af780 (0x8affc0):
 // the sign compare scheduled before the add, registers renumbered. Slots 2 of 0x16afcd0 and 0x16afd70 (0x8b19a0, 0x8b1c10): the base
 // has an LEA where this build adds or copies (`lea esi, [rsi + rdx]`, `lea
 // esi, [rdx - 1]`): the two-address pass, not identified.

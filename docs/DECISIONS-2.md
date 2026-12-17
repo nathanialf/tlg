@@ -1374,3 +1374,247 @@ not compiled. Changing the inliner: the base's own decisions are D117's.
 a dropped return) while a base caller is unwritten would be held and lose the mark: none in main's module or tree s's
 units (0 rows moved); the first one bounds the rule. The FUN_00951e70 case is not this rule's: see the answer of round
 1910X (two calls in the one base caller, made by the creator's stage 1).
+
+## D119. A spill to the frame of a value that lives through the region waits one cycle for the try-lock's exchange: frmstore-02, a local rule beside frmstore-01 (2026-12-17)
+
+**The question.** D111 left open the frame stores of a register still read after them. Before `mov rN, 1; xor eax,
+eax; lock cmpxchg` the base stores the exchange's own address register to the frame ahead of the two constants at 20
+sites, after them at 35, between them at 1 (round 2010C, `scratch-archive/c2010/r2010/addrspill2.py`,
+`t/addrspill2.txt`). Split by where the stored register gets its value: live into the block with the run at the block's
+start, 17 before and 5 after (0x7ee144, 0xd5feb8, 0xd60397, 0x1347698, 0x13ac5e8); defined in the block, 1 before
+(0xeabde4) and 24 after. This build put every one after the constants. Tree c's draft FUN_00b0da90 differs from the base
+by this order alone (324/327; 0xb0de2a..0xb0de39).
+
+**The mechanism (llvm-3.7.1 with main's patches, read and traced).** The post-RA list scheduler orders by height, then
+(lockinc-01) a locked inc last, then the nodes solely blocked, then the lower NodeNum, which is the input order
+(`LatencyPriorityQueue.cpp` latency_sort). The constants feed the exchange at latency 1; a store reaches it by the
+barrier-chain edge (`ScheduleDAGInstrs.cpp:937`), latency 0 unless frmstore-01 applies (a free value: the store kills
+its register). At 0 the store is one below the constants and goes after them whatever the input order; at 1 it ties and
+the allocator's order decides. Traces (round 1912X, the debug build, `-debug-only=post-RA-sched`):
+- FUN_00b0da90 (c2010 `t/pra.txt` 5150-5230): the region is the spill of RBX, the two constants and LCMPXCHG32 [RBX+588];
+  RBX is live into the region and read after it (the LEA after the flags copy); the spill is first in the input.
+- FUN_00f00e10 (rowed, AFTER in the base at 0xf00e56): one region of seven nodes (`x1912/t/f00e10.pra.txt`): the
+  volatile `state` store, the spill of RDI (live in; the exchange KILLS it: `LCMPXCHG32 %RDI<kill>`), `lea rbx, [rdi+24]`,
+  the spill of RBX (defined in the region), the constants, the exchange. With the RDI spill at 1 the latency queue takes
+  the lea (it solely blocks the RBX spill) and then the RDI spill by NodeNum before the constants: not the base. With
+  the RBX spill at 1 the lea rises above the `state` store (D111). The base keeps both at 0.
+
+**What the base separates on.** The value's life in the region. A spill whose register comes into the region and goes
+out of it (no definition above the store, no kill or redefinition below it) takes 1; a spill of a value the region
+computes (defined above it) or one the region ends (killed below it, f00e10's address at its exchange) keeps 0. Over
+the module the post-RA DAG holds 401 frame stores of one register the store does not kill above an LCMPXCHG barrier
+(`x1912/log/frm2_trace.txt`): 5 live through the region, 386 are redefined below (a spill of RAX before `xor eax, eax`,
+the registrations), 9 defined above, 1 killed at the exchange (f00e10). All 401 are spill slots (FixedStack): the
+slot's kind does not separate them.
+
+**Candidates (round 1912X; debug build, the module's code generation of ef46cc9a's `module.lto.bc`, x1868 objdiff
+against the gate's module object).**
+
+| | rule (frame store of one register the store does not kill, above LCMPXCHG, post-RA) | changed | rows moved |
+|---|---|---|---|
+| v1 | always (D111's t2) | 6 | 1 (FUN_00f00e10 114/114 to 109/114) |
+| v2 | not defined above in the region | 5 | 1 (FUN_00f00e10 to 111/114) |
+| v3 | not defined above, not killed or redefined below (lives through) | 3 | 0 |
+| v4 | the exchange does not kill it | (f00e10 extracted: 112/114) | at least 1 |
+| v5 | v2 and v4 | 4 | 0 |
+
+v5 adds FUN_007f3430 (a draft at 20/424) where a reload of rsi spilled back before `xor eax, eax` moves above a heap store;
+no base site reads that shape. v3 is the narrowest and is taken.
+
+**The written sites of the class.** Of the 56 sites, 5 functions are written in main (FUN_00f00e10 row; drafts
+FUN_0046e5a0, FUN_00a45680, FUN_00404620, FUN_0052bd30 as Object016ab238::slot15) and one in tree c (FUN_00b0da90). Under
+the rule: 0x46e6af (live in, BEFORE in the base) and 0x52c38f (live in, BEFORE) take the base's order; 0xf00e64 and
+0xa456bf (AFTER) are unchanged; FUN_00404620's draft has no exchange; FUN_00b0da90 EQUAL. One store outside the 56 of the
+same kind, FUN_013403e0's rsi spill before an unlock exchange (`xor ecx, ecx; mov eax, 1`), takes the base's order
+(0x13409de).
+
+**Source forms excluded.** None reaches the edge: every store of the class is the allocator's spill (a FixedStack
+operand), and the region holds nothing of the source's but the constants and the exchange (round 2010C for
+FUN_00b0da90; D111's rounds for the free stores).
+
+**The decision.** The game line's compiler takes `tools/patches/llvm-3.7.1-frmstore-02-live-through-frame-store-
+before-cmpxchg.patch`: after allocation, the barrier edge of a store into an x86 LCMPXCHG takes TrueMemOrderLatency (1)
+also when the store does not load, is addressed off the frame or stack pointer, stores one register it does not kill,
+and that register is neither defined by an instruction of the region above the store nor killed or redefined by one
+below it. NOT changed: frmstore-01's condition, every other edge and barrier, heap and global stores, a spill of a value
+the region defines or kills, the heights' rule and the queue. No public release has it (3.7.1 :937 is 0; 3.9.1 / 4.0.0
+take 1 for every store before a barrier that may load, D111's t1, which moves two rows): a local rule like frmstore-01,
+the latency r259673's, the condition read from the base's split.
+
+**The measurement.** Round 1912X (tree x at ef46cc9a; `scratch-archive/x1912/STATE.txt`): the candidate compiler built
+from main's patches and this one: 3 functions change, 0 of the game rows' symbols (bytes and relocations compared per
+symbol with the gate's module): FUN_0046e5a0 (39/234, the site in the base's order), FUN_013403e0 (44/500, the same),
+FUN_0052bd30 (424/463 to 427/463). Tree c's FUN_00b0da90 in its mini (c2008 STATE 1430's units, drafts_b0da90 and the
+overlay's array header): 324/327 to EQUAL 327/327 (1455 bytes). Newly equal in main's module: none. Round 1918X (origin/main 5298c8cb, the rule alone, `x1918/objdiff_f3.txt`): the
+same 3 functions, 0 rows; tree c's FUN_00b0da90 again 327/327 in its mini under the full build
+(`x1918/obj/mb3_x1918.o`). The rule brings no row of main by itself: its row is FUN_00b0da90, when tree c's draft
+lands.
+
+**What it leaves.** The 5 live-in block-start AFTER sites (all unwritten) are under the rule a tie decided by the
+allocator's order. The base's own blocks support that: at 0x7ee12e..0x7ee144 one region has the r15 spill before the
+constants and the r12 spill (the exchange's address) after them, which only the input order separates; in FUN_013475a0
+(AFTER) `this` is in r13 from the entry to the end, unsplit, where its BEFORE sibling FUN_013ac000 keeps it in rdi and
+copies it around the loop's call (split intervals, the join block's interval starting at the block's start). The first of
+the five that is written tests this: if its allocator puts the spill first, the rule is wrong for it. The 1 BETWEEN
+(0x404810) and the defined-in-block BEFORE (0xeabde4, no `mov rN, 1` in its run) are not read.
+
+**The check (round 1918X, `scratch-archive/x1918/STATE.txt`).** The three install texts (frmstore-02, lockinput-01,
+lockload-01) apply clean in build_llvm.sh's glob order over the pinned tarballs and the 29 installed patches (8th, 18th,
+19th; no offset, no fuzz), and the two files they change are byte-identical to the sources the rounds measured. A full
+build from that source (Release, as build_llvm.sh configures it) rebuilt both stages of tree x's game module at
+origin/main 5298c8cb (9,386 units: every unit's bitcode and the link stage's `module.lto.bc` byte-identical to the
+installed compiler's) and the 85 src/sce objects (byte-identical); with it in place the gate (`tools/check_elf.py
+--gate`) passes: 14,577 rows equal, the text, relro and data segments identical to the base. Against the installed
+compiler 28 functions change, none a row's symbol: 3 by frmstore-02, 13 by lockload-01, 12 by lockinput-01 (each rule
+alone, disjoint). 16 functions become equal and are rowed with the rules (rows.patch); the libraries (LLVM 3.3,
+config/flags.base.txt:208) are another compiler and do not take the patches.
+
+## D120. After allocation a locked increment or exchange-and-add waits one cycle for the loads before it: lockload-01, a local rule (2026-12-17)
+
+**The question.** Before a `lock xadd` whose operand is a constant the base takes a free load first and the constant
+after it: FUN_00e76ae0 0xe76b96 `mov rdi, [rdx+0x18]; mov r8d, 1; mov esi, 1; mov r9d, 1; lock xadd [rip+D], r8d`
+(the script binding's serial, the draft at 60/62 with the constant first), the same at FUN_002186c0 0x2187bc. D115
+("What it leaves") and the draft's note (leaf_00e778e0.cpp:107) name it. What does the scheduler see?
+
+**The mechanism (llvm-3.7.1 with main's patches and frmstore-02; debug build, `-debug-only=post-RA-sched`, round 1914X,
+`scratch-archive/x1914/t/oe76.pra.txt` from line 700).** One region of seven nodes: SU0 the load of rdi (a call
+argument: its live-out edge gives it height 5; its edge to the xadd is the barrier edge of a load, latency 0,
+ScheduleDAGInstrs.cpp:1147 of main + frmstore-02), SU1 `mov r8d, 1` (height 6: 1 + the xadd's 5, which is its edge of 4 to
+`inc r8d` + 1), SU2 the LXADD32, SU5/SU6 the other constants (height 1). The latency queue takes SU1 first by height
+(6 against 5). Not a tie: the edge decides.
+
+**What the base separates on.** Round 1914X's census of the base (`x1914/cen602.py`, `cen602b_base.tsv`: every narrow
+locked inc / xadd of the game region, each free load of its block segment against each register-only input of the
+lock, the load's registers ready from the segment's start): before an xadd with a constant input the load is first at
+83 pairs and second at 10 (all ten one site, 0x84947f, whose constant 0x8493b1 sits above a long run of loads); before a
+`lock inc` with a `lea` input, 495 against 89. The base takes the loads chained before the lock first.
+
+**Candidates (debug build; the module's code generation of 6593e928's `module.lto.bc` with frmstore-02, x1868 objdiff
+against the gate's module; `x1914/modeval.sh`).**
+
+| | rule (post-RA, order edges into a LOCK_INC or LXADD from an access that is not locked: +1 cycle) | changed (vs frmstore-02) | rows moved |
+|---|---|---|---|
+| lkx1 | every access (loads and stores) | 59 | 3 (FUN_013bb3f0, FUN_0131f450, FUN_0131e5d0: an xadd's inputs above the stack guard's frame store, 0x13bb407..0x13bb416) |
+| lkx4 | loads only | 13 | 0 |
+
+lkx4 is taken.
+
+**The written sites.** `x1914/sites_lkx4.txt` (every change hunk looked up in the base's function): 36 hunks in the
+base's order, 9 undecided by the text search (FUN_00b5d6e0 and FUN_013493e0 among them, both now equal), 1 the other way
+in FUN_008ac030 (16/148: it reloads [rbp-0x58] where the base keeps r12; not comparable). FUN_002186c0's score falls
+51 to 50/131 by alignment (487 bytes against 493); its site takes the base's order (0x2187bc..0x2187c0).
+
+**Source forms excluded.** The load and the constant come from one call's arguments
+(`FUN_00cb8d50(source->type, 1, source, target, __sync_add_and_fetch(&D_5945a14, 1), ...)`); C++ leaves the order of
+argument evaluation open and clang emits them in the IR's order, which reaches the post-RA pass as the base's (round
+599C, the note). No statement order moves the constant below the load; a volatile or a barrier adds bytes.
+
+**The decision.** The game line's compiler takes `tools/patches/llvm-3.7.1-lockload-01-locked-inc-xadd-waits-for-loads.patch`:
+after allocation, every order edge (barrier or chain, not artificial) into an x86 LOCK_INC or LXADD from a load that
+does not store, is not a call and is not locked takes one cycle more. NOT changed: stores (lkx1 moves three rows), every
+other locked instruction (LCMPXCHG keeps frmstore-01/02, LOCK_DEC lockdec-02), data edges, the queue. No public release
+has it (3.9.1 / 4.0.0 `addPredBarrier` gives a load before a barrier 0): a local rule.
+
+**The measurement.** Round 1914X (tree x at 6593e928): 13 functions change against main + frmstore-02, 0 of the game
+rows' symbols. Newly equal: FUN_00e76ae0, FUN_00b5d6e0, FUN_013493e0, FUN_008b1090, FUN_008b1d60, FUN_008b2020 (the
+last three: FUN_0088b4e0's lambdas $_8, $_10, $_11; round 1914X's census keyed $_12 and $_13 to the addresses of $_10 and
+$_11); nearer FUN_008ac270 42 to 43/138, FUN_008ad0f0 216 to 220/222. Round 1918X (origin/main 5298c8cb, the rule alone,
+`x1918/objdiff_lkx4.txt`): 13 functions, 0 rows; proved equal (`x1918/prove_new_cand.txt`) FUN_00e76ae0, FUN_00b5d6e0,
+FUN_013493e0 and five lambdas' `_Call`: FUN_008b1090 ($_8), FUN_008b1d60 ($_10), FUN_008b2020 ($_11), FUN_008b2280
+($_12), FUN_008b2540 ($_13) (each `_Call` follows its lambda's rowed `_Move`: 0x8b1d10, 0x8b1fd0, 0x8b2230, 0x8b24f0):
+8 rows.
+
+**What it leaves.** The base's 233 pairs where a constant input of an xadd is above the frame reload of the xadd's own
+address (0x1b0b98 `mov eax, -1; mov rdx, [rbp-0x48]; lock xadd [rdx], eax`) against 95 the other way: the reload is a
+data predecessor of the lock, 5 cycles high, first in every build of ours; not a chain question.
+
+**The check (round 1918X, `scratch-archive/x1918/STATE.txt`).** The three install texts (frmstore-02, lockinput-01,
+lockload-01) apply clean in build_llvm.sh's glob order over the pinned tarballs and the 29 installed patches (8th, 18th,
+19th; no offset, no fuzz), and the two files they change are byte-identical to the sources the rounds measured. A full
+build from that source (Release, as build_llvm.sh configures it) rebuilt both stages of tree x's game module at
+origin/main 5298c8cb (9,386 units: every unit's bitcode and the link stage's `module.lto.bc` byte-identical to the
+installed compiler's) and the 85 src/sce objects (byte-identical); with it in place the gate (`tools/check_elf.py
+--gate`) passes: 14,577 rows equal, the text, relro and data segments identical to the base. Against the installed
+compiler 28 functions change, none a row's symbol: 3 by frmstore-02, 13 by lockload-01, 12 by lockinput-01 (each rule
+alone, disjoint). 16 functions become equal and are rowed with the rules (rows.patch); the libraries (LLVM 3.3,
+config/flags.base.txt:208) are another compiler and do not take the patches.
+
+## D121. At the post-RA list scheduler a lock input waits for the node that holds the register another lock input will redefine: lockinput-01, a local rule (2026-12-17)
+
+**The question.** Before a Name's raise (`mov esi, r15d; lea rdi, [table]; shl rsi, 5; lock inc [rsi+rdi+0x10]`) the
+base stores the command's vptr from rdi first and copies the index after it: FUN_009f5c80 0x9f5d35..0x9f5d39,
+FUN_007aa0a0 0x7aa13d..0x7aa141, FUN_00a13d70 0xa13e8d..0xa13e91 (and 0x7abb80, 0x7ac330, the same body); this build the
+copy first (each draft two instructions off). D115 ("What it leaves") names 0x9f5d35. Round 602C proposed a priority
+test for it (tools/patches/proposed/llvm-3.7.1-lockinc-01-postra-lock-inputs-after-chained-access.patch, part (1)),
+never decided.
+
+**The mechanism (llvm-3.7.1 with main's patches and frmstore-02; round 1914X, `x1914/t/o9f5.pra.txt` 570-830).** The
+region 0x9f5d18..0x9f5d5c: SU2 the +8 store of rsi, SU4 the vptr store of rdi (chain edge into the lock at latency 1: no
+underlying object, the alias chain's TrueMemOrderLatency because the lock loads), SU5 the copy (`%ESI = MOV32rr %R15D,
+%RSI<imp-def>`), SU6 `shl`, SU7 `lea rdi, [D_17ac870]`, SU8 LOCK_INC32m (height 3, its exit edge). Heights SU4 4, SU5 5
+(1 + 1 + 3), SU7 4. The anti-dependence breaker renamed the vptr's RSI to RDI before this DAG ("Breaking
+anti-dependence edge on RSI with 3 references using RDI!", line 562); in the DAG before it the store read RSI and the
+copy was ordered after it. After SU2 the queue takes SU5 over SU4 by height: the edge decides, not a tie. SU4 has one
+property SU5 and the other stores lack: an anti edge into SU7, a lock input (it reads rdi, which the lea redefines).
+
+**What the base separates on.** FUN_002d8930 (draft 41/83) shows the boundary: 0x2d89f9..0x2d8a0e `mov [rdx+rax], rdi (vptr);
+mov esi, r15d; mov [rdx+rax+0x10], r13; mov qword [rdx+rax+0x18], 1; lea rdi, [table]; shl rsi, 5; lock inc`: the copy
+after the store whose register the lea redefines, before the two stores that hold nothing a lock input writes. The same
+at 0x1262f94 (`mov [rbx+0x28], eax` before `mov r13d, r14d`, eax redefined by `lea rax, [table]`; `mov [rbx+0x2c], 0`
+after it) and the other way at 0x13f1972 (`mov esi, r15d` before `mov [rbx+0x28], eax`, the lea writes r8). Census of
+the base (`x1914/cen602b_base.tsv`, every narrow locked inc / xadd, each access of its block segment ready from the
+segment's start against each register-only input): an access that reads a register a lock input below it redefines is
+first at 259 pairs (252 stores, 7 loads) and second at 3 (0x8b7cda, where the load writes the copy's source: a register
+order the census's free test misses; 0xf5d1b3 and 0xf9f6a0, at joins whose stored eax is a phi); an access without that
+property: no rule, the heights decide (stores first 1341 / second 178, loads 1578 / 399).
+
+**Candidates (debug build; module code generation of 6593e928 with frmstore-02).**
+
+| | rule | changed | rows moved | the twins | 2d8930's site |
+|---|---|---|---|---|---|
+| lk602 | 602C part (1): a lock input below every access chained to a narrow lock, ahead of the height | 32 | 0 | equal | copy after all three stores (not the base) |
+| lkanti=2 | anti edges into a lock input at latency 1 | 45 (vs the module) | 13 | equal | copy after all three stores |
+| lkstale | the breaker's old anti edges kept | (5 functions) | | 74/78 (two other sites move away) | |
+| lkpri | a lock input below a node that is not one and has an anti edge into one, ahead of the height | 12 | 0 | equal | the base's order |
+
+lk602 changes 32 functions with 0 rows and 8 newly equal, but its hunks include two the base has the other way
+(`x1914/sites_lk602.txt`: FUN_002d8930 above, FUN_002b0d10's `add qword [rbx+0x48], -0x20` lifted above
+`mov rax, r14`): its property is wider than the base's. lkanti delays the lea a cycle and moves 13 rows
+(`objdiff_a2.txt`). lkpri is taken.
+
+**Source forms excluded.** The store and the copy are one `push<T>(name)`'s inline body (the command's vptr and the
+Name's copy-construct, tlg_game_object01388080.h); the order of the two in the IR is the base's up to the post-RA pass
+(round 599C, leaf_009f5c80.cpp's note), and the anti-dependence breaker's renaming (RSI to RDI) is what frees the copy.
+No statement order reaches the post-RA queue; a volatile or a barrier adds bytes.
+
+**The decision.** The game line's compiler takes
+`tools/patches/llvm-3.7.1-lockinput-01-lock-input-after-holder-of-its-register.patch`: in latency_sort, after
+lockdec-02's test and before the height, a LOCK INPUT (a node with no memory access whose data successors, through such
+nodes at most four deep, all end at an x86 LOCK_INC or LXADD of 4 bytes or less) sorts below a node that is not a lock
+input and has an anti edge into one. NOT changed: the DAG, every latency and edge, the breaker, lockinc-01's tie, every
+pair without such an anti edge (602C's wider test is not taken), every other locked instruction. No public release has
+it: a local rule.
+
+**The measurement.** Round 1914X (tree x at 6593e928, with frmstore-02; `x1914/STATE.txt`): 12 functions change, 0 of
+the game rows' symbols. Newly equal: FUN_007aa0a0, FUN_007abb80, FUN_007ac330, FUN_009f5c80, FUN_00a13d70, and the three
+FadeModel constructors FUN_00ff6830 (Object016c06c8), FUN_00ff8740 (Object016c0710), FUN_00ffde40 (Object016c0758);
+further 0; round 1918X (origin/main 5298c8cb, the rule alone, `x1918/objdiff_lkpri.txt`): the same 12 functions, 0
+rows, the 8 proved equal (`x1918/prove_new_cand.txt`; FUN_00ffde40's header static VECTOR_W at 0x5acf760 is the one 15
+rowed functions of func_01000ba0.cpp reference); FUN_002d8930's site takes the base's order (the draft stays 41/83 for its other residuals).
+`x1914/sites_pri.txt`: 18 hunks the base's order, 0 the other way, 6 not decidable by text (FUN_00802f10,
+FUN_00b5d170, FUN_0088b4e0: the base's registers differ there).
+
+**What it leaves.** The three base exceptions of the census (0x8b7cda, 0xf5d1b3, 0xf9f6a0), not in written functions.
+FUN_004bbcf0 0x4bbe60 (draft 124/126, D115's other named site): the base takes `shl rsi, 4` (the store's offset) before
+`mov rdi, rcx` (the copy); no anti edge into a lock input there; the rule does not touch it (not among the 12).
+
+**The check (round 1918X, `scratch-archive/x1918/STATE.txt`).** The three install texts (frmstore-02, lockinput-01,
+lockload-01) apply clean in build_llvm.sh's glob order over the pinned tarballs and the 29 installed patches (8th, 18th,
+19th; no offset, no fuzz), and the two files they change are byte-identical to the sources the rounds measured. A full
+build from that source (Release, as build_llvm.sh configures it) rebuilt both stages of tree x's game module at
+origin/main 5298c8cb (9,386 units: every unit's bitcode and the link stage's `module.lto.bc` byte-identical to the
+installed compiler's) and the 85 src/sce objects (byte-identical); with it in place the gate (`tools/check_elf.py
+--gate`) passes: 14,577 rows equal, the text, relro and data segments identical to the base. Against the installed
+compiler 28 functions change, none a row's symbol: 3 by frmstore-02, 13 by lockload-01, 12 by lockinput-01 (each rule
+alone, disjoint). 16 functions become equal and are rowed with the rules (rows.patch); the libraries (LLVM 3.3,
+config/flags.base.txt:208) are another compiler and do not take the patches.

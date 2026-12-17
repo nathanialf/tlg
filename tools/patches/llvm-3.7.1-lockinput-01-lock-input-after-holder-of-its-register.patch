@@ -1,0 +1,117 @@
+llvm-3.7.1 local rule: in the post-RA list scheduler a lock input is taken
+after a node that reads a register another lock input will redefine
+(no upstream state)
+
+Applies after lockdec-02 and lockinc-01 (glob order; the line's other patches of this
+file). THIS PATCH CHANGES THE POST-RA LIST SCHEDULER'S PRIORITY ONLY
+(LatencyPriorityQueue.cpp latency_sort): the DAG, every latency and edge, the
+region cuts and the anti-dependence breaker are unchanged.
+
+A LOCK INPUT is a node with no memory access whose data successors, followed
+through nodes with no memory access at most four deep, all end at an x86
+LOCK_INC or LXADD of 4 bytes or less. After lockdec-02's test and before the
+height, a lock input sorts below a node that is not a lock input and has an
+anti edge into a lock input (it reads a register a lock input redefines).
+Unchanged: every other pair (a store or load with no such anti edge against
+a lock input keeps the height's order: round 602C's wider test, every
+chained access before a lock input, puts FUN_002d8930's copy below two
+stores the base has after it, 0x2d89f9..0x2d8a0e).
+
+Question (D115 "What it leaves", 0x9f5d35): before a Name's raise the base
+stores the vptr from rdi, then copies the index (`mov esi, r15d`), then
+`lea rdi, [table]; shl rsi, 5; lock inc`; 3.7.1 takes the copy first (height
+5 against the store's 4). Base census (round 1914X, x1914/cen602b_base.tsv):
+an access holding a register a lock input below redefines is first at 259
+pairs, second at 3; FUN_002d8930 0x2d89f9 and 0x1262f94 show the stores
+without that edge after the copy.
+
+Measured (round 1918X, scratch-archive/x1918/STATE.txt: origin/main 5298c8cb with
+frmstore-02 and lockload-01, a full build, both stages of the game module and
+the 85 src/sce objects): the gate passes, 14,577 rows equal. This rule alone
+(debug build, -lkpri) changes 12 functions, 0 rows; newly equal FUN_007aa0a0,
+FUN_007abb80, FUN_007ac330, FUN_009f5c80, FUN_00a13d70, FUN_00ff6830,
+FUN_00ff8740, FUN_00ffde40.
+
+--- a/lib/CodeGen/LatencyPriorityQueue.cpp
++++ b/lib/CodeGen/LatencyPriorityQueue.cpp
+@@ -41,6 +41,65 @@
+   return StringRef(TII->getName(MI->getOpcode())).startswith("LOCK_INC");
+ }
+ 
++static StringRef opcodeName(const SUnit *SU) {
++  const MachineInstr *MI = SU->getInstr();
++  return MI->getParent()->getParent()->getSubtarget().getInstrInfo()->getName(
++      MI->getOpcode());
++}
++
++// An x86 LOCK_INC or LXADD of 4 bytes or less.
++static bool isNarrowIncOrXadd(const SUnit *SU) {
++  if (!SU->isInstr())
++    return false;
++  StringRef N = opcodeName(SU);
++  const MachineInstr *MI = SU->getInstr();
++  return (N.startswith("LOCK_INC") || N.startswith("LXADD")) &&
++         !MI->memoperands_empty() && (*MI->memoperands_begin())->getSize() <= 4;
++}
++
++static bool isRegisterOnly(const SUnit *SU) {
++  const MachineInstr *MI = SU->getInstr();
++  return !MI->mayLoad() && !MI->mayStore() && !MI->hasUnmodeledSideEffects();
++}
++
++// Every data successor of SU, followed through register-only nodes (at most
++// four deep), ends at a narrow locked inc or xadd.
++static bool feedsOnlyNarrowLock(const SUnit *SU, unsigned Depth) {
++  bool Any = false;
++  for (const SDep &E : SU->Succs) {
++    if (E.getKind() != SDep::Data)
++      continue;
++    const SUnit *T = E.getSUnit();
++    if (!T->isInstr())
++      return false;
++    if (isNarrowIncOrXadd(T)) {
++      Any = true;
++      continue;
++    }
++    if (!isRegisterOnly(T) || Depth >= 4 || !feedsOnlyNarrowLock(T, Depth + 1))
++      return false;
++    Any = true;
++  }
++  return Any;
++}
++
++// A register input of a narrow locked inc or xadd: a register-only node whose
++// values reach only such a lock.
++static bool isLockInput(const SUnit *SU) {
++  return SU->isInstr() && isRegisterOnly(SU) && !isNarrowIncOrXadd(SU) &&
++         feedsOnlyNarrowLock(SU, 0);
++}
++
++// A node that reads a register a lock input will redefine.
++static bool holdsLockInput(const SUnit *SU) {
++  if (isLockInput(SU))
++    return false;
++  for (const SDep &E : SU->Succs)
++    if (E.getKind() == SDep::Anti && isLockInput(E.getSUnit()))
++      return true;
++  return false;
++}
++
+ bool latency_sort::operator()(const SUnit *LHS, const SUnit *RHS) const {
+   // The isScheduleHigh flag allows nodes with wraparound dependencies that
+   // cannot easily be modeled as edges with latencies to be scheduled as
+@@ -55,6 +114,14 @@
+   if (LHSDec != RHSDec)
+     return LHSDec;
+ 
++  // A lock input is taken after a node that reads a register a lock input
++  // will redefine.
++  bool LHSInput = isLockInput(LHS), RHSInput = isLockInput(RHS);
++  if (LHSInput && holdsLockInput(RHS))
++    return true;
++  if (RHSInput && holdsLockInput(LHS))
++    return false;
++
+   unsigned LHSNum = LHS->NodeNum;
+   unsigned RHSNum = RHS->NodeNum;
+ 
