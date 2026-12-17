@@ -419,7 +419,7 @@ class Whole016d5fb0 : public Part016d5fb0 /* derived name */
         for (int i = 0; i < 7; ++i) {
             const Float4Data w(reinterpret_cast<const Float4Data &>(VECTOR_W));
             frames1f0[i].unknown0 = w;
-            frames1f0[i].unknown10 = w;
+            frames1f0[i].unknown10.xyzw = w;
             values2d0[i] = 0;
         }
         unknown118[2] = 0.965f;

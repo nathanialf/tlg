@@ -24,7 +24,7 @@ float FUN_01213150(Float4A &out, const Float4 &point, int lower, int upper, int 
     const FadeTargetEntry013d2490 &lowerEntry = target->entries[lower];
     const Float4 lowerBone(reinterpret_cast<const Float4 &>(lowerEntry.unknown70));
     const Float4 upperBone(reinterpret_cast<const Float4 &>(upperEntry.unknown70));
-    const Float4A &origin = joint(fade, root).unknown50;
+    const Float4A &origin = joint(fade, root).unknown50.unknown0;
     const float upperLength = length(upperBone);
     const float lowerLength = length(lowerBone);
     const float x = point.x - origin.x;

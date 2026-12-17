@@ -5,8 +5,8 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object00c14000.h"
 
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);       /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);        /* derived name */
 
 /* derived names: a position and a rotation, 16-byte aligned (the result of
  * FUN_01002280 and the pose FUN_01002610 writes) */
@@ -21,14 +21,14 @@ struct Pose01002610 { /* derived name */
 
     /* derived name: the pose turned by the inverse of a rotation: the
      * position through FUN_0135b050, the rotation by the conjugate before it */
-    void turnByInverse(const Float4A &turn)
+    void turnByInverse(const Rotation &turn)
     {
         FUN_0135b050(&turn, &position);
-        FUN_013cf1d0(&rotation, Float4(-turn.x, -turn.y, -turn.z, turn.w));
+        FUN_013cf1d0(&rotation.xyzw, Float4(-turn.xyzw.x, -turn.xyzw.y, -turn.xyzw.z, turn.xyzw.w));
     }
 
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10: a quaternion */
+    Float4A position;  /* +0x0 */
+    Rotation rotation; /* +0x10: a quaternion */
 };
 
 /* derived names: a pose kept four-byte aligned at +0x10 of the object
@@ -97,7 +97,7 @@ void FUN_01002610(Pose01002610 *out, const Source01002610 *source,
                             source->position.y - reference.position.y,
                             source->position.z - reference.position.z, source->position.w);
     pose.rotation =
-        Float4A(source->rotation.x, source->rotation.y, source->rotation.z, source->rotation.w);
+        Rotation(source->rotation.x, source->rotation.y, source->rotation.z, source->rotation.w);
     pose.turnByInverse(reference.rotation);
     *out = pose;
 }

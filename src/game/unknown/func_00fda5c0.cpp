@@ -67,9 +67,9 @@ void FUN_013e5c50(Poser013e58c0 *self) /* derived name */
     Frame016c1128 &frame = self->bones[0].frames->current;
     const FadeModel013d4610 *model = self->model;
     const int index = self->indices[0];
-    reinterpret_cast<Vector4 &>(frame.unknown0) = model->skeleton.poses[index].position;
-    reinterpret_cast<Vector4 &>(frame.unknown10) = model->skeleton.poses[index].rotation;
-    makeWPositiveRecord(frame.unknown10);
+    frame.unknown0 = model->skeleton.poses[index].position;
+    frame.unknown10.xyzw = model->skeleton.poses[index].rotation;
+    makeWPositiveRecord(frame.unknown10.xyzw);
     self->bones[0].frames->keep();
 }
 
@@ -90,7 +90,7 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
 
 void FUN_00fdac40(float *value, float target, float speed, float step);   /* derived name */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point);           /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point);          /* derived name */
 const Float4Data &FUN_013d0100(Float4A &result, const void *object,
                                const Float4 &value);      /* derived name */
 Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
@@ -182,12 +182,12 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
 
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
-    Float4A turn;
-    FUN_013439c0(&turn, &self->rotation70, &self->table->entries[self->index].rotation);
+    Rotation turn;
+    FUN_013439c0(&turn.xyzw, &self->rotation70, &self->table->entries[self->index].rotation);
     Float4A point(direction.x, direction.y, direction.z, direction.w);
     Float4A turned = *FUN_0135b050(&turn, &point);
     if (FUN_013e6c90(&turned, self->limits) == 1) {
-        FUN_0134b990(&turn, &turned);
+        FUN_0134b990(&turn.xyzw, &turned);
         Vector4 back = VECTOR_W;
         FUN_013d0100(reinterpret_cast<Float4A &>(back), &direction,
                      reinterpret_cast<const Float4 &>(turned));

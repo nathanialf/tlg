@@ -11,7 +11,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-Float4A *FUN_0135b050(const Float4A *rotation,
+Float4A *FUN_0135b050(const Rotation *rotation,
                       Float4A *point); /* derived name; leaf_0135b050.cpp */
 
 /* derived name: a frame with its position made relative to an origin's: the
@@ -23,7 +23,7 @@ inline Frame016c1128 offsetFrom(const Frame016c1128 &frame,
                                 const Frame016c1128 &origin) /* derived name */
 {
     Frame016c1128 offset(static_cast<const Float4Data &>(frame.unknown0),
-                         static_cast<const Float4Data &>(frame.unknown10));
+                         static_cast<const Float4Data &>(frame.unknown10.xyzw));
     const Float4 point(origin.unknown0);
     offset.unknown0.x -= point.x;
     offset.unknown0.y -= point.y;
@@ -38,8 +38,8 @@ inline Frame016c1128 underParent(Frame016c1128 frame,
                                  const Frame016c1128 &parent) /* derived name */
 {
     FUN_0135b050(&parent.unknown10, &frame.unknown0);
-    FUN_013cf1d0(&frame.unknown10, Float4(-parent.unknown10.x, -parent.unknown10.y,
-                                          -parent.unknown10.z, parent.unknown10.w));
+    FUN_013cf1d0(&frame.unknown10.xyzw, Float4(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
+                                               -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
     return frame;
 }
 

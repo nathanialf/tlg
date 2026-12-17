@@ -3,8 +3,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
-Object016b85e0 *FUN_01003640(Object016b85e0 *node);             /* derived name */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+Object016b85e0 *FUN_01003640(Object016b85e0 *node);              /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
 
 /* derived names: a position and a rotation, copied whole (two aligned
  * 16-byte moves at 0xff0bdb); the position's lanes are read from the copy
@@ -17,8 +17,8 @@ struct Frame00ff0b30 { /* derived name */
         rotation = other.rotation;
     }
 
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10 */
+    Float4A position;  /* +0x0 */
+    Rotation rotation; /* +0x10 */
 };
 
 /* derived names: what the owner's lookup at +0x1e8 answers through its slot

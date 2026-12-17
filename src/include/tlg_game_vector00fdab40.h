@@ -5,6 +5,9 @@
 #ifndef TLG_GAME_VECTOR00FDAB40_H
 #define TLG_GAME_VECTOR00FDAB40_H
 
+#include "tlg_math.h"
+#include "tlg_simd.h"
+
 /* derived names: four floats, 16-byte aligned, every operation a loop over
  * the four of them. A loop's reads carry the alignment of a float, so the
  * four reads a vector read is made of are one unaligned load (`vmovups`);
@@ -54,6 +57,19 @@ struct alignas(16) Vector4Loop { /* derived name */
     float &operator[](int index)
     {
         return v[index];
+    }
+
+    /* the four read whole into the vector register: with a float's
+     * alignment, one unaligned load (`vmovups xmm7, [rdx]` at 0xf6ee7e) */
+    Vec4 vector() const
+    {
+        return _mm_loadu_ps(v);
+    }
+
+    /* the four floats as plain data (tlg_math.h): the same lanes in order */
+    operator const Float4Data &() const
+    {
+        return *reinterpret_cast<const Float4Data *>(v);
     }
 };
 

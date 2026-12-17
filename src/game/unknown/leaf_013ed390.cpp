@@ -63,25 +63,25 @@ static inline FadeTargetEntry013d2490 &fadeEntry(Object016d3ef8 *fade,
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
 }
 
-const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);                  /* derived name */
+const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);                   /* derived name */
 
 /* derived names: a position and a rotation, 16-byte aligned, turned by the
  * inverse of a rotation: the position through FUN_0135b050, the rotation by
  * the conjugate (leaf_01002610.cpp's Pose01002610) */
 struct Pose013eb270 { /* derived name */
 
-    void turnByInverse(const Float4A &turn)
+    void turnByInverse(const Rotation &turn)
     {
         FUN_0135b050(&turn, &position);
-        FUN_013cf1d0(&rotation, Float4(-turn.x, -turn.y, -turn.z, turn.w));
+        FUN_013cf1d0(&rotation, Float4(-turn.xyzw.x, -turn.xyzw.y, -turn.xyzw.z, turn.xyzw.w));
     }
 
     Float4A position;
@@ -117,11 +117,11 @@ void Object016d4ed0::FUN_013eb270(Object016d3ef8 *fade, const Link013eb270 *link
     if (!joint || joint != parent)
         return;
     FadeTargetEntry013d2490 &entry = fadeEntry(fade, link->index);
-    const Float4A &origin = entry.unknown50;
+    const Float4A &origin = entry.unknown50.unknown0;
     Pose013eb270 pose = {Float4A(frame->position.x - origin.x, frame->position.y - origin.y,
                                  frame->position.z - origin.z, frame->position.w),
                          Float4A(frame->rotation)};
-    pose.turnByInverse(reinterpret_cast<const Float4A &>(entry.unknown60));
+    pose.turnByInverse(entry.unknown50.unknown10);
     held10.get()->setPosition(Float4A(pose.position.x, pose.position.y, pose.position.z, 1.0f));
     held10.get()->setRotation(pose.rotation);
 }

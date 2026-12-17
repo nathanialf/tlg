@@ -37,10 +37,10 @@ void FUN_013e2650(Object013e2650 *self) /* derived name */
     if (!entry.unknown90) {
         const int index = target->unknown28[0];
         FadeModel013d4610 *model = self->model;
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         entry.unknown90 = 1;
     }
-    self->unknown90 = entry.unknown50;
+    self->unknown90 = entry.unknown50.unknown0;
     self->unknowne0 = 1;
 }

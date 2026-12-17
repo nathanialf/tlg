@@ -15,11 +15,11 @@ struct Track013e84b0 { /* derived name */
     void *vptr;
     FadeModel013d4610 *model; /* +0x8 */
     u8 unknown10[0x8];
-    int joint;        /* +0x18 */
-    Float4A position; /* +0x20 */
-    Float4A rotation; /* +0x30 */
-    Float4 axisX;     /* +0x40 */
-    Float4 axisY;     /* +0x50 */
+    int joint;         /* +0x18 */
+    Float4A position;  /* +0x20 */
+    Rotation rotation; /* +0x30 */
+    Float4 axisX;      /* +0x40 */
+    Float4 axisY;      /* +0x50 */
 };
 
 /* derived name: slot 1: the joint's pose read and its axes kept

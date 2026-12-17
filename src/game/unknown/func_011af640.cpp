@@ -85,7 +85,7 @@ void Object016d6468::FUN_014622f0(const Frame016c1128 &target, const Frame016c11
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
     FUN_01401f60(&turn, &from, to);
-    FUN_013cf1d0(&recordsc8.at(unknowne8).frames[1].unknown10, turn);
+    FUN_013cf1d0(&recordsc8.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(recordsc8.at(unknowne8).frames[2], target);
     setFrame(recordsc8.at(unknowne8).frames[3], next);
 }
@@ -189,11 +189,11 @@ static inline Frame016c1128 place(const Frame016c1128 &parent,
 {
     Frame016c1128 placed = parent;
     Float4A offset(local.unknown0.x, local.unknown0.y, local.unknown0.z, local.unknown0.w);
-    FUN_0134b990(&placed.unknown10, &offset);
+    FUN_0134b990(&placed.unknown10.xyzw, &offset);
     placed.unknown0.x = parent.unknown0.x + offset.x;
     placed.unknown0.y = parent.unknown0.y + offset.y;
     placed.unknown0.z = parent.unknown0.z + offset.z;
-    FUN_00616e70(&placed.unknown10, &local.unknown10);
+    FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
     return placed;
 }
 
@@ -204,7 +204,7 @@ static inline Frame016c1128 place(const Frame016c1128 &parent,
 static inline void takeRestPose(Frame016c1128 &frame, const FadeModel013d4610 *model,
                                 int index) /* derived name */
 {
-    _mm_store_ps(&frame.unknown10.x, model->skeleton.data->restPoses[index].frame.rotation.v);
+    _mm_store_ps(&frame.unknown10.xyzw.x, model->skeleton.data->restPoses[index].frame.rotation.v);
     _mm_store_ps(&frame.unknown0.x,
                  _mm_load_ps(&model->skeleton.data->restPoses[index].frame.position.x));
 }
@@ -271,8 +271,8 @@ void Object016d6468::FUN_01459de0(int side)
     recordsc8.at(unknowne4).frames[0] = frames40.at(0);
     recordsc8.at(unknowne4).frames[1].unknown0 = frames40.at(1).unknown0;
     Vector4Loop rotation;
-    aim(&rotation, frames40.at(1), frames40.at(3), frames40.at(2), frames40.at(2).unknown10);
-    _mm_store_ps(&recordsc8.at(unknowne4).frames[1].unknown10.x, _mm_load_ps(rotation.v));
+    aim(&rotation, frames40.at(1), frames40.at(3), frames40.at(2), frames40.at(2).unknown10.xyzw);
+    _mm_store_ps(&recordsc8.at(unknowne4).frames[1].unknown10.xyzw.x, _mm_load_ps(rotation.v));
     recordsc8.at(unknowne4).frames[2] = frames40.at(3);
     recordsc8.at(unknowne4).frames[3] = frames40.at(4);
     FrameEntry011af640 &record = recordsc8.at(unknowne4);
@@ -305,12 +305,12 @@ void Object016d64d8::FUN_01459630(int side)
         frames40.at(i) = place(frames40.at(i - 1), sets28.at(i).frames.at(side));
     entriesc8.at(unknowne4).frames[0].unknown0 = frames40.at(0).unknown0;
     Vector4Loop rotation;
-    aim(&rotation, frames40.at(0), frames40.at(2), frames40.at(1), frames40.at(0).unknown10);
-    _mm_store_ps(&entriesc8.at(unknowne4).frames[0].unknown10.x, _mm_load_ps(rotation.v));
+    aim(&rotation, frames40.at(0), frames40.at(2), frames40.at(1), frames40.at(0).unknown10.xyzw);
+    _mm_store_ps(&entriesc8.at(unknowne4).frames[0].unknown10.xyzw.x, _mm_load_ps(rotation.v));
     entriesc8.at(unknowne4).frames[1].unknown0 = frames40.at(2).unknown0;
-    aim(&rotation, frames40.at(2), frames40.at(4), frames40.at(3), frames40.at(2).unknown10);
-    _mm_store_ps(&entriesc8.at(unknowne4).frames[1].unknown10.x, _mm_load_ps(rotation.v));
-    Float4A &turned = entriesc8.at(unknowne4).frames[1].unknown10;
+    aim(&rotation, frames40.at(2), frames40.at(4), frames40.at(3), frames40.at(2).unknown10.xyzw);
+    _mm_store_ps(&entriesc8.at(unknowne4).frames[1].unknown10.xyzw.x, _mm_load_ps(rotation.v));
+    Float4A &turned = entriesc8.at(unknowne4).frames[1].unknown10.xyzw;
     turned.set(turned.w, turned.z, -turned.y, -turned.x);
     entriesc8.at(unknowne4).frames[2] = frames40.at(4);
     FrameTriple011b06a0 &entry = entriesc8.at(unknowne4);
@@ -445,7 +445,7 @@ Frame016c1128 Object016d64d8::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }
 
@@ -493,6 +493,6 @@ Frame016c1128 Object016d6468::FUN_01462f10(float t, const Frame016c1128 &from,
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }

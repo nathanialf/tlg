@@ -11,6 +11,6 @@ void FUN_013e84b0(Track013e84b0 *self) /* derived name */
     const int joint = self->joint;
     FUN_013ce2d0(&skeleton, &self->position, joint, skeleton.poses);
     FUN_013ce660(&skeleton, &self->rotation, joint, skeleton.poses);
-    setAxis(self->axisX, axisX(self->rotation));
-    setAxis(self->axisY, axisY(self->rotation));
+    setAxis(self->axisX, axisX(self->rotation.xyzw));
+    setAxis(self->axisY, axisY(self->rotation.xyzw));
 }

@@ -13,8 +13,8 @@ void Object016d5e60::slot1()
     const int index = joint;
     FUN_013ce2d0(&skeleton, &position, index, skeleton.poses);
     FUN_013ce660(&skeleton, &rotation, index, skeleton.poses);
-    setAxis(axisX, ::axisX(rotation));
-    setAxis(axisY, ::axisY(rotation));
+    setAxis(axisX, ::axisX(rotation.xyzw));
+    setAxis(axisY, ::axisY(rotation.xyzw));
     FadeSkeleton013ce2d0 &second = model->skeleton;
     const int secondIndex = joint70;
     FUN_013ce2d0(&second, &position80, secondIndex, second.poses);

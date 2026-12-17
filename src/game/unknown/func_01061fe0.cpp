@@ -44,7 +44,7 @@ void Object016d5570::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -80,10 +80,10 @@ Object016d55d8::Object016d55d8(FadeModel013d4610 *model, FadeTarget013d2490 *tar
 {
     const int count = target->count;
     for (int i = 0; i < count; ++i) {
-        const Vec4 &position = this->model->pose(target->unknown28[i]).position.v;
-        const float x = lane(position, 0);
-        const float y = lane(position, 1);
-        const float z = lane(position, 2);
+        const Float4A &position = this->model->pose(target->unknown28[i]).position;
+        const float x = position.x;
+        const float y = position.y;
+        const float z = position.z;
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
@@ -130,8 +130,8 @@ void FUN_013f8fc0(Object016d55d8 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -179,10 +179,10 @@ struct Slot013f7390 { /* derived name */
     {
         const Float4A unit(VECTOR_W);
         frame.unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        frame.unknown10.x = unit.x;
-        frame.unknown10.y = unit.y;
-        frame.unknown10.z = unit.z;
-        frame.unknown10.w = unit.w;
+        frame.unknown10.xyzw.x = unit.x;
+        frame.unknown10.xyzw.y = unit.y;
+        frame.unknown10.xyzw.z = unit.z;
+        frame.unknown10.xyzw.w = unit.w;
         name.release();
         count = 0;
     }
@@ -241,7 +241,7 @@ void FUN_013f77a0(Pose010efa90 *out, const Object013f7390 *self) /* derived name
     _mm_store_ps(&turn.x, self->unknown40);
     Pose010efa90 pose;
     pose.position = frame.unknown0;
-    pose.rotation = frame.unknown10;
+    pose.rotation = frame.unknown10.xyzw;
     Float4A point(offset);
     FUN_0134b990(&pose.rotation, &point);
     pose.position.x = frame.unknown0.x + point.x;

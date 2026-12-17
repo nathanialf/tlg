@@ -30,8 +30,8 @@ struct Object00ff5c30 { /* derived name */
     Object016d5140 *fade; /* +0x10 */
 };
 
-const Float4 *FUN_0134b990(void *field, const Float4A *point);             /* derived name */
-const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0134b990(void *field, const Float4A *point);              /* derived name */
+const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
 
 /* derived name: the fade's first target entry, its position and rotation
  * computed from the model's pose on first use. The skeleton is named before
@@ -45,24 +45,24 @@ static inline FadeTargetEntry013d2490 &rootEntry(Object016d5140 *fade)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[0];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
 }
 
 /* derived name: the rotation of the fade's first target entry */
-static inline const Float4A &rootRotation(Object016d5140 *fade)
+static inline const Rotation &rootRotation(Object016d5140 *fade)
 {
-    return reinterpret_cast<const Float4A &>(rootEntry(fade).unknown60);
+    return rootEntry(fade).unknown50.unknown10;
 }
 
 /* derived name: the position and the rotation of the fade's first target
  * entry, the two vectors from +0x50 */
 static inline const Float4A *rootPose(Object016d5140 *fade)
 {
-    return reinterpret_cast<const Float4A *>(&rootEntry(fade).unknown50);
+    return reinterpret_cast<const Float4A *>(&rootEntry(fade).unknown50.unknown0);
 }
 
 /* derived name: the target's vector for a position, looked up through

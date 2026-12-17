@@ -11,7 +11,7 @@
 int FUN_01262300(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
                  Target00ff5c30 *target) /* derived name */
 {
-    const Float4A &rotation = rootRotation(self->fade);
+    const Rotation &rotation = rootRotation(self->fade);
     const Float4 &found = lookup(target, source->unknown30);
     Float4A point(found.x, found.y, found.z, found.w);
     return FUN_0135b050(&rotation, &point)->x <= 0.5f;

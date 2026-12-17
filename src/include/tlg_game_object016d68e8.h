@@ -65,8 +65,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d68e8 *fade, const int &i)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;

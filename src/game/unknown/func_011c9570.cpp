@@ -169,7 +169,7 @@ void Object016d6668::FUN_0146f820(const Frame016c1128 &target, const Frame016c11
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
     FUN_01401f60(&turn, &from, to);
-    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
+    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
 }
@@ -250,7 +250,7 @@ Frame016c1128 Object016d6618::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }
 
@@ -298,6 +298,6 @@ Frame016c1128 Object016d6668::slot9(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }

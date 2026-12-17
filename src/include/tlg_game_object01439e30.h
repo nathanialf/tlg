@@ -319,7 +319,7 @@ class Object016d5f08 /* derived name */
     void *unknown10;          /* +0x10: null from the constructor */
     int joint;                /* +0x18 */
     Float4A position;         /* +0x20 */
-    Float4A rotation;         /* +0x30 */
+    Rotation rotation;        /* +0x30 */
     Float4 axisX;             /* +0x40 */
     Float4 axisY;             /* +0x50 */
     void *unknown60;          /* +0x60: null from the constructor */
@@ -481,7 +481,7 @@ class Object016d5e60 : public Object016d5f08 /* derived name */
   private:
     int joint70;                  /* +0x70: the second joint */
     Float4A position80;           /* +0x80 */
-    Float4A rotation90;           /* +0x90 */
+    Rotation rotation90;          /* +0x90 */
     Frame016c1128 framea0;        /* +0xa0 */
     int unknownc0;                /* +0xc0: 0 from the constructor */
     void *unknownc8;              /* +0xc8: null from the constructor */
@@ -516,15 +516,15 @@ class Object016d7d90 /* derived name */
   private:
     FadeModel013d4610 *model; /* +0x8 */
     u8 unknown10[0x8];
-    int joint;        /* +0x18 */
-    Float4A position; /* +0x20 */
-    Float4A rotation; /* +0x30 */
-    Float4 axisX;     /* +0x40 */
-    Float4 axisY;     /* +0x50 */
+    int joint;         /* +0x18 */
+    Float4A position;  /* +0x20 */
+    Rotation rotation; /* +0x30 */
+    Float4 axisX;      /* +0x40 */
+    Float4 axisY;      /* +0x50 */
     u8 unknown60[0x10];
-    int joint70;        /* +0x70: the second joint */
-    Float4A position80; /* +0x80 */
-    Float4A rotation90; /* +0x90 */
+    int joint70;         /* +0x70: the second joint */
+    Float4A position80;  /* +0x80 */
+    Rotation rotation90; /* +0x90 */
     u8 unknowna0[0x78];
     Object01347230 array118; /* +0x118 */
     Object0134f620 array130; /* +0x130 */

@@ -44,7 +44,7 @@ void Object016d3ef8::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -97,8 +97,8 @@ void FUN_013e12e0(Object016d4318 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -140,7 +140,7 @@ template void Array05943280<Plane00fbb4b0>::push(const Plane00fbb4b0 &);
 
 /* derived name: rotated by the inverse of the rotation, in place (its
  * definition is not written; leaf_00ff5c30.cpp declares it the same way) */
-const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
 
 /* derived names: the fade's target entry of a joint, its position (+0x50)
  * and rotation (+0x60) computed from the model's pose on first use, the
@@ -152,8 +152,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ef8 *fade, const int &i)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -174,7 +174,7 @@ static inline Float4A offset(const Float4A &point, const Float4A &origin) /* der
 }
 
 /* derived name: the point turned by the inverse of the rotation */
-static inline Float4A inverseRotated(Float4A point, const Float4A &rotation) /* derived name */
+static inline Float4A inverseRotated(Float4A point, const Rotation &rotation) /* derived name */
 {
     FUN_0135b050(&rotation, &point);
     return point;
@@ -184,7 +184,8 @@ static inline Float4A inverseRotated(Float4A point, const Float4A &rotation) /* 
 static inline Float4A fromRoot(Object016d3ef8 *fade, const FadeTargetEntry013d2490 &root,
                                const int &i) /* derived name */
 {
-    return inverseRotated(offset(joint(fade, i).unknown50, root.unknown50), root.unknown60);
+    return inverseRotated(offset(joint(fade, i).unknown50.unknown0, root.unknown50.unknown0),
+                          root.unknown50.unknown10);
 }
 
 /* derived names: the bones of the tree under node as segments from their
@@ -409,7 +410,10 @@ class Object016bffb0 /* derived name */
  * joint's rotation (FUN_0135b050), its x dropped, turned again
  * (FUN_0134b990) and put back at the frame's position; appended with the
  * name (FUN_00f3bf40's form) */
-// NONMATCHING: 779 bytes for 769 single-unit (round 1540D, 3 compiles): every block is the base's
+// NONMATCHING: 823 bytes for 769 single-unit since round 1972C (779 before): FUN_0135b050 takes the
+// class, the frame's rotation (Float4A: FUN_013eb670's bytes, 0x13eb6b6) is handed to it as a
+// Rotation built for the call, a copy (whether the base makes one is not read). Lead: the
+// type of jointFrame's rotation in this caller. Round 1540D (3 compiles): every block is the base's
 // (jointFrame, the shared search, the two turns). Left: one register spill more (the records
 // pointer, `mov [rbp-0xa8], r14` around the search's guard) and the stack slots in another order
 // (the base: the frame lowest at rbp-0x90, the point at -0x70, the relative point and the flat one
@@ -422,7 +426,8 @@ void Object016bffb0::slot3(Array05943280<Record00f51f20> *records, const Source0
     Float4A point;
     FUN_00fb2500(&point, source, 0.0f);
     Float4A relative(point.x - position.x, point.y - position.y, point.z - position.z, point.w);
-    const Float4 *back = FUN_0135b050(&frame.rotation, &relative);
+    const Rotation rotation(frame.rotation);
+    const Float4 *back = FUN_0135b050(&rotation, &relative);
     Float4A flat(0.0f, back->y, back->z, back->w);
     const Float4A *turned = FUN_0134b990(&frame.rotation, &flat);
     point.x = position.x + turned->x;

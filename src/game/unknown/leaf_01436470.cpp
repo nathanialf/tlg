@@ -32,7 +32,7 @@ void Part016d5ce0::FUN_01436470(int index)
 {
     springs.at(index).unknown30 = _mm_load_ps(&frames40[6].unknown0.x);
     springs.at(index).unknown0 = _mm_load_ps(&frames40[0].unknown0.x);
-    springs.at(index).unknown40 = frames40[6].unknown10;
+    springs.at(index).unknown40 = frames40[6].unknown10.xyzw;
 
     const Float4A &tip = frames40[6].unknown0;
     const Float4A &middle = frames40[3].unknown0;

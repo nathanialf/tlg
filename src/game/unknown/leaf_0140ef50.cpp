@@ -18,11 +18,11 @@ struct Track0140ef50 { /* derived name */
     void *vptr;
     FadeModel013d4610 *model; /* +0x8 */
     u8 unknown10[0x8];
-    int joint;        /* +0x18 */
-    Float4A position; /* +0x20 */
-    Float4A rotation; /* +0x30 */
-    Float4 axisX;     /* +0x40 */
-    Float4 axisY;     /* +0x50 */
+    int joint;         /* +0x18 */
+    Float4A position;  /* +0x20 */
+    Rotation rotation; /* +0x30 */
+    Float4 axisX;      /* +0x40 */
+    Float4 axisY;      /* +0x50 */
     u8 unknown60[0x20];
     Float4A row80;  /* +0x80 */
     Float4A row90;  /* +0x90 */
@@ -38,8 +38,8 @@ void FUN_0140ef50(Track0140ef50 *self) /* derived name */
     const int joint = self->joint;
     FUN_013ce2d0(&skeleton, &self->position, joint, skeleton.poses);
     FUN_013ce660(&skeleton, &self->rotation, joint, skeleton.poses);
-    setAxis(self->axisX, axisX(self->rotation));
-    setAxis(self->axisY, axisY(self->rotation));
+    setAxis(self->axisX, axisX(self->rotation.xyzw));
+    setAxis(self->axisY, axisY(self->rotation.xyzw));
     self->row80 = self->model->frame250->unknown3f0;
     self->row90 = self->model->frame250->unknown400;
     setAxis(self->axisY90, axisY(self->row90));

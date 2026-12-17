@@ -154,7 +154,7 @@ void Object016d5140::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -216,10 +216,10 @@ Object016d5188::Object016d5188(FadeModel013d4610 *model, FadeTarget013d2490 *tar
 {
     const int count = target->count;
     for (int i = 0; i < count; ++i) {
-        const Vec4 &position = this->model->pose(target->unknown28[i]).position.v;
-        const float x = lane(position, 0);
-        const float y = lane(position, 1);
-        const float z = lane(position, 2);
+        const Float4A &position = this->model->pose(target->unknown28[i]).position;
+        const float x = position.x;
+        const float y = position.y;
+        const float z = position.z;
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
@@ -266,8 +266,8 @@ void FUN_013ecce0(Object016d5188 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -553,8 +553,8 @@ void FUN_00ff4510(Object01260be0 *self, Object016d5140 *fade, void *unused, int 
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int pose = target->unknown28[index];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, pose, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, pose, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, pose, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, pose, skeleton.poses);
         entry.unknown90 = 1;
     }
     Float4A rotation;

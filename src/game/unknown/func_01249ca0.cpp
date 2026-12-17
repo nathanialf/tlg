@@ -40,7 +40,7 @@ void Object016d6b08::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -93,38 +93,39 @@ void FUN_0147cc20(Object016d6de0 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
 
 /* derived names: the blend a fade's step reads at +0xf0 of its owner
  * (FUN_01247070) and at other offsets (FUN_01239790, FUN_01243810,
- * FUN_01245b60): a target rotation at +0x60 (read unaligned), an offset at
- * +0x70 and the fraction at +0x80; the rest not traced */
+ * FUN_01245b60): a target rotation at +0x60 (read unaligned by the slerp,
+ * which reads every operand so), an offset at +0x70 and the fraction at
+ * +0x80; the rest not traced */
 struct Blend0147b1d0 { /* derived name */
     u8 unknown0[0x60];
-    Float4 target;  /* +0x60 */
+    Float4A target; /* +0x60 */
     Float4A offset; /* +0x70 */
     float t;        /* +0x80 */
 };
 
 /* derived names: the rotation followed by the blend's offset (FUN_013439c0),
  * turned toward the blend's target by its fraction (slerp, tlg_game_vector.h) */
-// NONMATCHING: 122/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1942C, the
-// vector slerp): everything after the entry's dot product is the base's but for the target and the
-// product in swapped registers (xmm6/xmm7). By hand IR (scratch c1942/r1942/k5.ll, 147/147): the
-// base loads the fraction, then the product whole, then the target whole (so the dot's products are
-// target * product by rank); here the target's lanes are read at the call into the Float4A
-// temporary, before slerp reads the product. Lead: the target read whole inside slerp from the
-// blend (an unaligned four-float type as slerp's `to`), as FUN_00f6ee70 reads its `to`.
+// NONMATCHING: 143/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1944C, the
+// target read whole by slerp as its own type): left only the entry dot's lane extracts, the target's
+// before the product's (base: the product's first, 0x147b21b). The unit's SLP makes them in the
+// order its store-rooted tree meets them; the arc's `from` is a reload of the product there (its
+// address passed to FUN_013439c0), so the target's lanes come first. The base's unit had the arc's
+// four `from` lanes as the entry load's (round 1944C, scratch c1944/r1944).
+// Byte twin: FUN_013df3c0 (665 bytes, the unit of VECTOR_W at 0x5acefc0).
 void FUN_0147b1d0(Float4A *out, const Blend0147b1d0 *blend,
                   const Float4A *rotation) /* derived name */
 {
     Float4A product;
     FUN_013439c0(&product, rotation, &blend->offset);
-    *out = slerp(product, Float4A(blend->target), blend->t);
+    *out = slerp(product, blend->target, blend->t);
 }
 
 /* derived names: this file's 32-byte tree node, as TreeNode013dfc20
@@ -147,7 +148,7 @@ TreeNode0147ba30::~TreeNode0147ba30() {}
 
 /* derived name: rotated by the inverse of the rotation, in place
  * (leaf_0135b050.cpp) */
-const Float4 *FUN_0135b050(const Float4A *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
 
 // NONMATCHING: the node's copy constructor (FUN_0147ef10 in the base, the
 // children's copy inlined into it and a call to itself per child) is inlined
@@ -169,8 +170,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d6b08 *fade, const int &i)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -191,7 +192,7 @@ static inline Float4A offset(const Float4A &point, const Float4A &origin) /* der
 }
 
 /* derived name: the point turned by the inverse of the rotation */
-static inline Float4A inverseRotated(Float4A point, const Float4A &rotation) /* derived name */
+static inline Float4A inverseRotated(Float4A point, const Rotation &rotation) /* derived name */
 {
     FUN_0135b050(&rotation, &point);
     return point;
@@ -201,7 +202,8 @@ static inline Float4A inverseRotated(Float4A point, const Float4A &rotation) /* 
 static inline Float4A fromRoot(Object016d6b08 *fade, const FadeTargetEntry013d2490 &root,
                                const int &i) /* derived name */
 {
-    return inverseRotated(offset(joint(fade, i).unknown50, root.unknown50), root.unknown60);
+    return inverseRotated(offset(joint(fade, i).unknown50.unknown0, root.unknown50.unknown0),
+                          root.unknown50.unknown10);
 }
 
 /* derived names: the bones of the tree under node as segments from their

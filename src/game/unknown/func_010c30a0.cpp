@@ -145,7 +145,7 @@ void Object014068b0::FUN_01408960()
     for (unsigned i = 0; i < count; i++) {
         Model014068b0 *model = owner->model;
         const Frame016c1128 &frame = frames30.at(i);
-        const Float4A rotation = frame.unknown10;
+        const Float4A rotation = frame.unknown10.xyzw;
         const int index = indices.at(i);
         model->poses[index].rotation = normalizedRotation(rotation);
         Float4A position;

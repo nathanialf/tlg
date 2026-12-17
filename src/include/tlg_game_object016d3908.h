@@ -39,6 +39,9 @@ class Object016d3908 /* derived name */
     /* this unit's copy of the fade's large update (FUN_013d0470's; nonzero
      * when it has run), not written */
     int FUN_013d0470(); /* derived name */
+    /* bit 1 of it for one entry (func_00f509e0.cpp) */
+    void blendRotation(int index, int parent, const FadeEntry00f509e0 &entry,
+                       float w); /* derived name */
 
     FadeModel013d4610 *model;                 /* +0x8 */
     FadeOwner013d2490 *owner;                 /* +0x10 */
@@ -48,10 +51,10 @@ class Object016d3908 /* derived name */
     void *unknown50; /* +0x50: the model's address plus 0x1c4 (the constructor) */
     int state;       /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
     float level;     /* +0x5c */
-    u32 unknown60;
-    float fadeIn;  /* +0x64: the fade-in's length */
-    float fadeOut; /* +0x68: the fade-out's length */
-    int unknown6c; /* +0x6c: cleared by the update */
+    float unknown60; /* +0x60: a factor of the update's weight (FUN_013d0470) */
+    float fadeIn;    /* +0x64: the fade-in's length */
+    float fadeOut;   /* +0x68: the fade-out's length */
+    int unknown6c;   /* +0x6c: cleared by the update */
 };
 
 #endif

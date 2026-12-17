@@ -42,9 +42,13 @@ class Vector4 /* derived name */
     /* a four-float value read whole into the register: the aligned one with
      * an aligned load, the walk's vector with an unaligned one (its reads
      * carry a float's alignment: `vmovups xmm7, [rdx]` at 0xf6ee7e) */
-    explicit Vector4(const Float4A &o) : v(_mm_load_ps(&o.x)) {}
+    explicit Vector4(const Float4A &o) : v(o.vector()) {}
 
-    explicit Vector4(const Vector4Loop &o) : v(_mm_loadu_ps(o.v)) {}
+    explicit Vector4(const Vector4Loop &o) : v(o.vector()) {}
+
+    explicit Vector4(const Float4 &o) : v(_mm_loadu_ps(&o.x)) {}
+
+    explicit Vector4(const Float4Data &o) : v(o.vector()) {}
 
     /* the four lanes as plain data, the layout Float4A's conversion gives
      * (tlg_math.h): a unit's VECTOR_X and VECTOR_Z are passed as
@@ -157,15 +161,20 @@ static inline T nlerp(const Vector4 &from, const T &to, float weight) /* derived
  * two are more than a little apart (FUN_00f6ee70 and its inline copies), else
  * nlerp. The two are read whole into the vector register (`from` at 0xf6ee8a,
  * `to` at 0xf6ee7e) and the dot product taken from their lanes; `to` negated
- * whole by its sign bits (`vxorps xmm7, xmm7, [mask]` at 0xf6eed4) and the
- * target taken lane by lane from the one or the other; the arc reads `from`
- * again after the sines (`vmulps xmm1, xmm1, [rbx]` at 0xf6efa4) */
-template <typename T>
-static inline T slerp(const T &from, const T &to, float weight) /* derived name */
+ * whole as a float vector (`vxorps xmm7, xmm7, [mask]` at 0xf6eed4, the mask
+ * the one constant FUN_013e4e30's -weight shares at 0x13e4e58) and the target
+ * taken lane by lane from the one or the other; the arc reads `from` whole
+ * again after the sines (`vmulps xmm1, xmm1, [rbx]` at 0xf6efa4). Each operand
+ * is read as four floats, unaligned whatever its type (Float4Data): a 16-byte
+ * aligned rotation too (`vmovups` at 0x13d0bcf and 0x13d0bd6) */
+template <typename T, typename U>
+static inline T slerp(const T &from, const U &to, float weight) /* derived name */
 {
-    const Vector4 source(from);
-    const Vector4 end(to);
-    const Vec4 negated = _mm_xor_ps(end.v, _mm_set1_ps(-0.0f));
+    const Float4Data &fromLanes = from; /* derived name */
+    const Float4Data &toLanes = to;     /* derived name */
+    const Vector4 source(fromLanes);
+    const Vector4 end(toLanes);
+    const Vec4 negated = -end.v;
     const float d = dot4(end.v, source.v);
     T target(lane(end.v, 0), lane(end.v, 1), lane(end.v, 2), lane(end.v, 3));
     if (d < 0.0f)
@@ -177,8 +186,8 @@ static inline T slerp(const T &from, const T &to, float weight) /* derived name 
     const float sine = sqrtf(1.0f - cosine * cosine);
     const float a = sinf((1.0f - weight) * angle) / sine;
     const float b = sinf(weight * angle) / sine;
-    return T(from[0] * a + target[0] * b, from[1] * a + target[1] * b, from[2] * a + target[2] * b,
-             from[3] * a + target[3] * b);
+    return T(fromLanes.vector()[0] * a + target[0] * b, fromLanes.vector()[1] * a + target[1] * b,
+             fromLanes.vector()[2] * a + target[2] * b, fromLanes.vector()[3] * a + target[3] * b);
 }
 
 /* derived name: a lane mask, four 32-bit integer lanes, all ones where a
@@ -234,7 +243,7 @@ static inline Vec4 selectLess(const Vec4 &x, const Vec4 &limit, const Vec4 &a, c
 {
     Vec4 result;
     for (int i = 0; i < 4; ++i)
-        lane(result, i) = lane(x, i) < lane(limit, i) ? lane(a, i) : lane(b, i);
+        lane(result, i) = lane(lane(x, i) < lane(limit, i) ? a : b, i);
     return result;
 }
 

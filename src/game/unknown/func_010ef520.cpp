@@ -426,7 +426,7 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
 /* derived names: a reach of three lengths toward a direction (leaf_010efc00.cpp) */
 float FUN_010efc00(float ax, float ay, float az, float bx, float by, float bz); /* derived name */
 /* derived name: a point turned back by a rotation in place (leaf_0135b050.cpp) */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
 /* derived name: a joint turned toward a point (leaf_01411710.cpp) */
 void FUN_01411710(Joint01403320 *joints, unsigned index, const Float4 &target); /* derived name */
 
@@ -461,7 +461,7 @@ void Object016d5a70::FUN_010f1150(float weight)
         return;
     const Frame016c1128 saved = recordsc8.at(unknowne8).frame20;
     Float4 axis;
-    FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10);
+    FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
     const Element0140d5c0 &record = recordsc8.at(unknowne8);
     const Float4A tip(record.frame20.unknown0.x + 6.0f * axis.x,
                       record.frame20.unknown0.y + 6.0f * axis.y,
@@ -471,7 +471,7 @@ void Object016d5a70::FUN_010f1150(float weight)
         recordsc8.at(unknowne8).frame20.unknown0.z, recordsc8.at(unknowne8).frame20.unknown0.w);
     Frame016c1128 frame = frame60;
     Float4A goal(0.529f, -0.509f, 0.0f, 1.0f);
-    FUN_0134b990(&frame.unknown10, &goal);
+    FUN_0134b990(&frame.unknown10.xyzw, &goal);
     goal.x = frame.unknown0.x + goal.x;
     goal.y = frame.unknown0.y + goal.y;
     goal.z = frame.unknown0.z + goal.z;
@@ -504,9 +504,9 @@ void Object016d5a70::FUN_010f1150(float weight)
                      lane(aimed.unknown40, 2), 1)) {
         Vector4Loop q;
         matrix.getRotation(q);
-        aimed.frame20.unknown10.set(q.v[0], q.v[1], q.v[2], q.v[3]);
+        aimed.frame20.unknown10.xyzw.set(q.v[0], q.v[1], q.v[2], q.v[3]);
     } else {
-        aimed.frame20.unknown10 = Float4A(VECTOR_W);
+        aimed.frame20.unknown10.xyzw = Float4A(VECTOR_W);
     }
     if (weight < 0.99999f) {
         Element0140d5c0 &blended = recordsc8.at(unknowne8);
@@ -547,7 +547,7 @@ struct Context0140fb50 { /* derived name */
  * (FUN_010ddf10 passes elements 0 to 4) */
 struct Element0140fb50 { /* derived name */
     u8 unknown0[0x10];
-    Float4A rotation10;  /* +0x10 */
+    Rotation rotation10; /* +0x10 */
     Float4Data offset20; /* +0x20: read whole as four floats (0x140fbb4) */
     u8 unknown30[0x4];
     float unknown34; /* +0x34: added to the reach */
@@ -620,7 +620,7 @@ void Object016d5ac0::FUN_01413df0(const Frame016c1128 &target, const Frame016c11
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
     FUN_01401f60(&turn, &from, to);
-    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
+    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
 }
@@ -701,7 +701,7 @@ Frame016c1128 Object016d5a70::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }
 
@@ -749,6 +749,6 @@ Frame016c1128 Object016d5ac0::slot9(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }

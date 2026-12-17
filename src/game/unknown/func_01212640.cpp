@@ -62,7 +62,7 @@ void Object016d68e8::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -98,10 +98,10 @@ Object016d6930::Object016d6930(FadeModel013d4610 *model, FadeTarget013d2490 *tar
 {
     const int count = target->count;
     for (int i = 0; i < count; ++i) {
-        const Vec4 &position = this->model->pose(target->unknown28[i]).position.v;
-        const float x = lane(position, 0);
-        const float y = lane(position, 1);
-        const float z = lane(position, 2);
+        const Float4A &position = this->model->pose(target->unknown28[i]).position;
+        const float x = position.x;
+        const float y = position.y;
+        const float z = position.z;
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
@@ -148,8 +148,8 @@ void FUN_014773a0(Object016d6930 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -260,7 +260,7 @@ void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
 }
 
 /* derived name: a point turned back in place by the inverse of a rotation (leaf_0135b050.cpp) */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
 
 /* derived name: a value kept between two bounds, the high one by std::min
  * (cookbook 11800: the clamp its own inline, so the caller gets its select:
@@ -278,7 +278,9 @@ static inline float clamp01201f40(float value, float low, float high)
  * taken into the frame of the target's entry 7 and pushed out to 0.35 from
  * it when nearer; written to out after each step (called by FUN_01202480 and
  * FUN_01203d30) */
-// NONMATCHING: 1264 bytes for 1343, 21 of 282 (rounds 1810F, 1822F): the flow, the calls, both
+// NONMATCHING: 1267 bytes for 1343 (1264 before round 1972C, when the frame became Frame016c1128: its
+// rotation, the class, handed to FUN_0135b050 by its own address, rbp-0x60 at 0x1202085), 21 of 282
+// (rounds 1810F, 1822F): the flow, the calls, both
 // lazy joint(fade, 7) reads, the root frame's product and its turn to w not negative (the pointer
 // picks, 0x120204b) and the copies out are the base's. Left: (1) the base stores the frame's position
 // as a 16-byte zero (0x1201f80) before its lanes; here the zero lanes are dropped; (2) the base builds
@@ -302,21 +304,21 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
                   const Float4A *target) /* derived name */
 {
     FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
-    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
-                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    Frame016c1128 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                        reinterpret_cast<const Float4A &>(VECTOR_W));
     const float x = skeleton.position.x + skeleton.data->position.x;
     const float y = skeleton.position.y + skeleton.data->position.y;
     const float z = skeleton.position.z + skeleton.data->position.z;
-    frame.position.x = x;
-    frame.position.y = y;
-    frame.position.z = z;
-    frame.position.w = skeleton.position.w;
+    frame.unknown0.x = x;
+    frame.unknown0.y = y;
+    frame.unknown0.z = z;
+    frame.unknown0.w = skeleton.position.w;
     Float4A product;
     FUN_013439c0(&product, &skeleton.rotation, &skeleton.data->rotation);
-    frame.rotation = product;
-    makeWPositive(frame.rotation);
+    frame.unknown10.xyzw = product;
+    makeWPositive(frame.unknown10.xyzw);
     Float4A point(target->x - x, target->y - y, target->z - z, target->w);
-    FUN_0135b050(&frame.rotation, &point);
+    FUN_0135b050(&frame.unknown10, &point);
     float bound = point.x;
     if (side == 1) {
         if (point.x > -VECTOR_EPSILON_VALUE)
@@ -328,7 +330,7 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
     const float height = clamp01201f40(point.z, 0.2f, 0.4f);
     const float share = (height - 0.2f) * 5.0f;
     point = Float4A(bound + (point.x - bound) * share, point.y, point.z, point.w);
-    FUN_0134b990(&frame.rotation, &point);
+    FUN_0134b990(&frame.unknown10.xyzw, &point);
     point.x += x;
     point.y += y;
     point.z += z;
@@ -336,9 +338,9 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
     *out = world;
 
     const FadeTargetEntry013d2490 &entry = joint(fade, 7);
-    point = Float4A(world.x - entry.unknown50.x, world.y - entry.unknown50.y,
-                    world.z - entry.unknown50.z, world.w);
-    FUN_0135b050(&entry.unknown60, &point);
+    point = Float4A(world.x - entry.unknown50.unknown0.x, world.y - entry.unknown50.unknown0.y,
+                    world.z - entry.unknown50.unknown0.z, world.w);
+    FUN_0135b050(&entry.unknown50.unknown10, &point);
     float ox = point.x;
     float oy = point.y;
     float oz = point.z;
@@ -352,10 +354,10 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
     }
     point = Float4A(ox, oy, oz, point.w);
     const FadeTargetEntry013d2490 &again = joint(fade, 7);
-    FUN_0134b990(&again.unknown60, &point);
-    point.x = again.unknown50.x + point.x;
-    point.y = again.unknown50.y + point.y;
-    point.z = again.unknown50.z + point.z;
+    FUN_0134b990(&again.unknown50.unknown10.xyzw, &point);
+    point.x = again.unknown50.unknown0.x + point.x;
+    point.y = again.unknown50.unknown0.y + point.y;
+    point.z = again.unknown50.unknown0.z + point.z;
     const Float4A placed(point);
     *out = placed;
 }
@@ -399,12 +401,12 @@ struct LimbRotations012140b0 { /* derived name */
 /* derived name: solves the limb, nonzero when the rotations were found */
 int FUN_01475a20(LimbRotations012140b0 *rotations, const Limb012140b0 *limb);
 
-// NONMATCHING: 1020 bytes for 1004, every store, call and copy the base's (round 1381S, 1 compile).
-// Left: (1) after each joint() the base reads the position (+0x50) through the entries' address and
-// index (`[rbx+r12+0x50]`, its address formed in the slow path only) and the rotation (+0x60) through
-// a kept address (r13, set on both paths); here both addresses are kept (GVN's PRE of both field GEPs
-// into the merge); (2) the base copies VECTOR_W to the rotations' first, the lengths, then VECTOR_W to
-// the second; here both VECTOR_W copies come first.
+// NONMATCHING: 989 bytes for 1004 single-unit, 15 of 196 (round 1960C). Under the Frame model (the target
+// entry's +0x50 one Frame016c1128, round 1958C) the rotation's address is kept on both paths and the position
+// read after the join, as in the base. First divergence, instruction 6: the base copies `root` into ebx and
+// spills it from there (`mov ebx, edx` 0x12140cb, `mov [rbp-0x150], ebx` 0x12140ed, its index sign-extended
+// from ebx 0x12140f7); here it is spilled straight from edx. Next: the base loads the VECTOR_W lane copy's
+// second qword (rdx, 0x1214120) before the end entry's +0x10 read; here both qwords are loaded after it.
 /* derived name: bends the limb root, middle, end so that the end reaches its
  * target entry's point (+0x10), giving the fade entries of the root and the
  * middle joint the rotations found and the end its target entry's rotation
@@ -416,11 +418,11 @@ void FUN_012140b0(Object016d68e8 *fade, int end, int root, int middle) /* derive
     Limb012140b0 limb;
     limb.point = point;
     const FadeTargetEntry013d2490 &rootEntry = joint(fade, root);
-    limb.rootPosition = reinterpret_cast<const Vector4 &>(rootEntry.unknown50);
-    limb.rootRotation = reinterpret_cast<const Vector4 &>(rootEntry.unknown60);
+    limb.rootPosition = reinterpret_cast<const Vector4 &>(rootEntry.unknown50.unknown0);
+    limb.rootRotation = reinterpret_cast<const Vector4 &>(rootEntry.unknown50.unknown10);
     const FadeTargetEntry013d2490 &endEntry = joint(fade, end);
-    limb.endPosition = reinterpret_cast<const Vector4 &>(endEntry.unknown50);
-    limb.endRotation = reinterpret_cast<const Vector4 &>(endEntry.unknown60);
+    limb.endPosition = reinterpret_cast<const Vector4 &>(endEntry.unknown50.unknown0);
+    limb.endRotation = reinterpret_cast<const Vector4 &>(endEntry.unknown50.unknown10);
     Float4A lengths;
     FUN_01213150(lengths, reinterpret_cast<const Float4 &>(point), end, middle, root, fade);
     LimbRotations012140b0 rotations;

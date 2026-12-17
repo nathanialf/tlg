@@ -38,7 +38,7 @@ void Object016d3d88::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -74,10 +74,10 @@ Object016d3e30::Object016d3e30(FadeModel013d4610 *model, FadeTarget013d2490 *tar
 {
     const int count = target->count;
     for (int i = 0; i < count; ++i) {
-        const Vec4 &position = this->model->pose(target->unknown28[i]).position.v;
-        const float x = lane(position, 0);
-        const float y = lane(position, 1);
-        const float z = lane(position, 2);
+        const Float4A &position = this->model->pose(target->unknown28[i]).position;
+        const float x = position.x;
+        const float y = position.y;
+        const float z = position.z;
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
@@ -124,8 +124,8 @@ void FUN_013d8550(Object016d3e30 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -174,13 +174,13 @@ void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived nam
     const float cy = nz * lane(up, 0) - nx * lane(up, 2);
     const float cz = nx * lane(up, 1) - ny * lane(up, 0);
     Float4 axis;
-    Float4A rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                     lane(VECTOR_W.v, 3));
+    Rotation rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                      lane(VECTOR_W.v, 3));
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
     const int index = *self->boneIndex;
     FUN_013ce2d0(&self->skeleton, &position, index, self->skeleton.poses);
     FUN_013ce660(&self->skeleton, &rotation, index, self->skeleton.poses);
-    FUN_01353470(&axis, rotation);
+    FUN_01353470(&axis, rotation.xyzw);
     if (cx * axis.x + cy * axis.y + cz * axis.z > 0.0f) {
         const Float4A first = segment->end;
         segment->end = segment->start;
@@ -198,8 +198,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3d88 *fade, int i) /* der
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -222,7 +222,7 @@ void FUN_00f7ca60(FadeModel013d4610 *model, Float4A *rotation, const Float4A *ro
  * rotation turned by FUN_00f7ca60 from the root joint's position, and the
  * edge's position moved a little along its y axis */
 // NONMATCHING: 2 compiles, 499 bytes for 489: one class left, the root joint's position: GVN's
-// scalar PRE turns `&root.unknown50` after the second joint() into a phi of the computed path's
+// scalar PRE turns `&root.unknown50.unknown0` after the second joint() into a phi of the computed path's
 // `lea rsi, [rbx+0x50]` and an `add rbx, 0x50` on the skip path (that address spilled across the
 // two calls, the frame 0x58 for 0x48); the base adds 0x50 once after the join (no phi: either no
 // PRE, or InstCombine's FoldPHIArgGEPIntoPHI, which needs the computed path's GEP to have one use)
@@ -231,8 +231,8 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
 {
     const FadeTargetEntry013d2490 &entry = joint(fade, index);
     const FadeTargetEntry013d2490 &root = joint(fade, 0);
-    Float4A rotation = entry.unknown60;
-    FUN_00f7ca60(fade->model, &rotation, &root.unknown50, side);
+    Float4A rotation = entry.unknown50.unknown10.xyzw;
+    FUN_00f7ca60(fade->model, &rotation, &root.unknown50.unknown0, side);
     Float4Data position = fade->model->edges[side].position;
     const AxisValue01353470 axis = axisY(rotation);
     position.x += 0.02f * axis.f[0];
@@ -272,12 +272,13 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
                                         _mm_set1_ps(fraction));
     _mm_store_ps(&frame.unknown0.x, _mm_load_ps(&frame.unknown0.x) + _mm_load_ps(&from.unknown0.x));
     frame.unknown10 = to.unknown10;
-    makeWPositive(frame.unknown10);
-    Vec4 start = _mm_load_ps(&from.unknown10.x);
+    makeWPositive(frame.unknown10.xyzw);
+    Vec4 start = _mm_load_ps(&from.unknown10.xyzw.x);
     makeWPositive(start);
-    const float dot = frame.unknown10.x * lane(start, 0) + frame.unknown10.y * lane(start, 1) +
-                      frame.unknown10.z * lane(start, 2) + frame.unknown10.w * lane(start, 3);
-    Vec4 end = _mm_load_ps(&frame.unknown10.x);
+    const float dot =
+        frame.unknown10.xyzw.x * lane(start, 0) + frame.unknown10.xyzw.y * lane(start, 1) +
+        frame.unknown10.xyzw.z * lane(start, 2) + frame.unknown10.xyzw.w * lane(start, 3);
+    Vec4 end = _mm_load_ps(&frame.unknown10.xyzw.x);
     if (dot < 0.0f)
         end = -end;
     const float cosine = fabsf(dot);
@@ -302,7 +303,7 @@ void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame01
         else
             rotation = VECTOR_W.v;
     }
-    _mm_store_ps(&frame.unknown10.x, rotation);
+    _mm_store_ps(&frame.unknown10.xyzw.x, rotation);
 }
 
 /* the name Object016bfba8's constructor sets */

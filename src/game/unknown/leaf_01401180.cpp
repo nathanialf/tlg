@@ -18,9 +18,10 @@ void FUN_013439c0(void *product, const void *first, const void *second); /* deri
 // key's frame made a local first (70/183, a new stack slot).
 void Object016d56b0::toLocal(int index)
 {
-    Float4A &rotation = frames40.at(1).unknown10;
+    Float4A &rotation = frames40.at(1).unknown10.xyzw;
     Float4A product;
-    FUN_013439c0(&product, &frame60.unknown10, &sets28.at(1).frames.at(unknown9c).unknown10);
+    FUN_013439c0(&product, &frame60.unknown10.xyzw,
+                 &sets28.at(1).frames.at(unknown9c).unknown10.xyzw);
     rotation = product;
     for (int i = 6; i > 1; --i) {
         const Frame016c1128 &world = frames40.at(i);

@@ -27,12 +27,12 @@ void Object016d6730::slot0(const Frame016c1128 *frame)
     Frame016c1128 placed = *frame;
     const Frame016c1128 &root = lists28[0].at(root114);
     Float4A point = reinterpret_cast<const Float4Data &>(root.unknown0);
-    FUN_0134b990(&placed.unknown10, &point);
+    FUN_0134b990(&placed.unknown10.xyzw, &point);
     Float4Data &position = reinterpret_cast<Float4Data &>(placed.unknown0);
     position.x += point.x;
     position.y += point.y;
     position.z += point.z;
-    FUN_00616e70(&placed.unknown10, &root.unknown10);
+    FUN_00616e70(&placed.unknown10.xyzw, &root.unknown10.xyzw);
     setAxis(position160, reinterpret_cast<const AxisValue01353470 &>(placed.unknown0));
     setAxis(rotation170, reinterpret_cast<const AxisValue01353470 &>(placed.unknown10));
     setAxis(axis180, axisX(reinterpret_cast<const Float4A &>(rotation170)));

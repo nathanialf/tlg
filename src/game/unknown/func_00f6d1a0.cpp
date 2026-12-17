@@ -42,7 +42,7 @@ void Object016d3ad0::slot2()
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
         entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
-        makeWPositive(entry.unknown50.v);
+        makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
 }
@@ -95,8 +95,8 @@ void FUN_013d5a70(Object016d3b18 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown60, index, model->skeleton.poses);
+        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
+        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
 }
@@ -115,8 +115,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ad0 *fade, const int &i)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -169,10 +169,10 @@ void Object016bf670::slot4()
     const Record00f691a0 record = recordOf(4);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[4].parent);
     Float4A rotation;
-    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
-                          parent.unknown60.w);
+    const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                          -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    entries.at(4).unknown20.unknown10 = rotation;
+    entries.at(4).unknown20.unknown10.xyzw = rotation;
     entries.at(4).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -192,10 +192,10 @@ void Object016bf710::slot4()
     const Record00f691a0 record = recordOf(8);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[8].parent);
     Float4A rotation;
-    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
-                          parent.unknown60.w);
+    const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                          -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    entries.at(8).unknown20.unknown10 = rotation;
+    entries.at(8).unknown20.unknown10.xyzw = rotation;
     entries.at(8).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -215,10 +215,10 @@ void Object016bf760::slot4()
     const Record00f691a0 record = recordOf(12);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[12].parent);
     Float4A rotation;
-    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
-                          parent.unknown60.w);
+    const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                          -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    entries.at(12).unknown20.unknown10 = rotation;
+    entries.at(12).unknown20.unknown10.xyzw = rotation;
     entries.at(12).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -238,10 +238,10 @@ void Object016bf7b0::slot4()
     const Record00f691a0 record = recordOf(16);
     const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[16].parent);
     Float4A rotation;
-    const Float4A inverse(-parent.unknown60.x, -parent.unknown60.y, -parent.unknown60.z,
-                          parent.unknown60.w);
+    const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                          -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
     FUN_013439c0(&rotation, &inverse, &record.rotation);
-    entries.at(16).unknown20.unknown10 = rotation;
+    entries.at(16).unknown20.unknown10.xyzw = rotation;
     entries.at(16).unknown40 |= 4;
     unknown6c = 1;
 }
@@ -330,7 +330,7 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
 {
     if (!self->slot7(3, self->model->source->unknown6e0, self->model->source->unknown5c8))
         return;
-    const Float4A &joint27 = joint(self, 27).unknown60;
+    const Float4A &joint27 = joint(self, 27).unknown50.unknown10.xyzw;
     const Vector4 from(joint27.x, joint27.y, joint27.z, joint27.w);
     const Vec4 &to = self->owner->target->entries[27].unknown20;
     const float t = self->time;
@@ -340,7 +340,7 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
     else
         weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
     const Vec4 rotation = slerp(from.v, to, weight);
-    _mm_store_ps(&self->entries.at(27).unknown0.unknown10.x, rotation);
+    _mm_store_ps(&self->entries.at(27).unknown0.unknown10.xyzw.x, rotation);
     self->entries.at(27).unknown40 |= 1;
     self->unknown6c = 1;
 }

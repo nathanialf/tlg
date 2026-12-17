@@ -639,6 +639,20 @@ unit includes the header: `src/game/debug_task.cpp` is the second unit linked, s
 `Name` was an incomplete type. Five module builds bisected it (the round alone; without the call; without the
 new creators; with the header including `tlg_game_name.h`: both rows equal again). The header includes the class.
 
+**Addendum (2026-12-17): the barrier clobbers memory.** D108 said the empty asm and the one with a memory clobber
+could not be told apart at these sites. That holds for the IR and not for the machine code. In FUN_00c573b0 (0xc5740c)
+and its sibling FUN_00c575d0 (0xc5765c) the base stores the spill of `this` before it forms the lock's address
+(`lea r12, [r15+0x30]`), and nowhere else in the game text does a try-lock have a spill between the exchange's
+`pop`/`push` pair (scratch-archive/s1942/r142/pf.py). The post-RA list scheduler bounds that region at the two stack
+instructions (TargetInstrInfo::isSchedulingBoundary); the `lea` has height 1 (its register is live out,
+ScheduleDAGInstrs::addSchedBarrierDeps) and the store has height 0 while the asm clobbers only flags, so the `lea`
+is always taken first (debug llc -debug-only=post-RA-sched, s1942/r142/pr.txt lines 286 to 332). With `~{memory}` on
+the asm the store gains a memory dependence of latency 1 on it, the heights tie, and the store goes first: the base's
+order; the function is then equal, 141 of 141 instructions (hand IR, s1942/r142 h2). `COMPILER_BARRIER()` is
+`__asm__ __volatile__("" ::: "memory")`, the ordinary spelling of a compiler barrier, and the allow-list line of
+tools/dev_native_allow.txt follows it. Measured in the whole module before landing: every established game row equal
+(land1878).
+
 ## D109. The machine combiner prices a new root by every reader of its result: combuse-01, a local rule (2026-12-13)
 
 **The question.** A three-term float sum (P+Q)+R whose first reader is a load-folded compare or add in its block

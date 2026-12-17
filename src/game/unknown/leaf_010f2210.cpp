@@ -20,7 +20,7 @@ struct Grid010f2210 { /* derived name */
     int unknownc; /* +0xc */
     u8 unknown10[0x10];
     Float4A origin;             /* +0x20 */
-    Float4A rotation;           /* +0x30 */
+    Rotation rotation;          /* +0x30 */
     Cell010f2210 cells[21][11]; /* +0x40 */
 };
 
@@ -28,7 +28,7 @@ struct Grid010f2210 { /* derived name */
  * when either switch is off: the position taken into the grid (less the
  * origin, turned by FUN_0135b050), its cells found along x (reversed) and z,
  * and the four heights blended */
-Float4A *FUN_0135b050(const Float4A *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
 
 // NONMATCHING: 106/131 at the base's 565 bytes (round 1830F, 6 compiles); every instruction the base's
 // but one register pair: the second x cell lives in eax and the second z cell in ecx where the base has

@@ -375,11 +375,11 @@ struct Transform014310d0 { /* derived name */
     void setIdentity() /* derived name: both lanes from this file's VECTOR_W */
     {
         position = VECTOR_W;
-        rotation = VECTOR_W;
+        rotation.xyzw = VECTOR_W;
     }
 
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10 */
+    Float4A position;  /* +0x0 */
+    Rotation rotation; /* +0x10 */
 };
 
 /* derived names: the object whose position and rotation at +0x20 a locator
@@ -665,7 +665,7 @@ void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c11
     Float4 to = direction(origin, target.unknown0);
     Float4 turn;
     FUN_01401f60(&turn, &from, to);
-    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10, turn);
+    FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
 }
@@ -760,7 +760,7 @@ Frame016c1128 Object016d5d70::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }
 
@@ -808,6 +808,6 @@ Frame016c1128 Object016d5dc0::slot9(float t, const Frame016c1128 &from, const Fr
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
-    result.unknown10 = slerp(a.unknown10, b.unknown10, 1.0f - turnWeight);
+    result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
 }

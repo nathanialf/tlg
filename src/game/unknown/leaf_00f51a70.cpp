@@ -15,8 +15,8 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3908 *fade, const int &i)
     if (!entry.unknown90) {
         FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown60, index, skeleton.poses);
+        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
+        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -41,7 +41,7 @@ float FUN_00f51a70(Float4A &out, const Float4 &point, int lower, int upper, int 
     const FadeTargetEntry013d2490 &lowerEntry = target->entries[lower];
     const Float4 lowerBone(reinterpret_cast<const Float4 &>(lowerEntry.unknown70));
     const Float4 upperBone(reinterpret_cast<const Float4 &>(upperEntry.unknown70));
-    const Float4A &origin = joint(fade, root).unknown50;
+    const Float4A &origin = joint(fade, root).unknown50.unknown0;
     const float upperLength = length(upperBone);
     const float lowerLength = length(lowerBone);
     const float x = point.x - origin.x;

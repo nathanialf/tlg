@@ -5,6 +5,8 @@
 #ifndef TLG_MATH_H
 #define TLG_MATH_H
 
+#include "tlg_simd.h"
+
 /* derived name: four floats as constant data, with no constructor, so a
  * constant of it is initialised at compile time (no initializer runs for
  * the engine's points below). Float4 and Float4A are built from it lane by
@@ -15,6 +17,16 @@ struct Float4Data { /* derived name */
     float y;
     float z;
     float w;
+
+    /* the four read whole into the vector register with a float's
+     * alignment, one unaligned load: a slerp reads its operands so, a
+     * 16-byte aligned rotation too (`vmovups` of +0x10 and +0x60 at
+     * 0x13d0bcf and 0x13d0bd6, the second stored `vmovaps` by FUN_013ce660
+     * at 0x13ce6a7) */
+    Vec4 vector() const
+    {
+        return _mm_loadu_ps(&x);
+    }
 };
 
 class Vector4; /* derived name (tlg_game_vector.h) */
@@ -122,6 +134,14 @@ struct alignas(16) Float4A { /* derived name */
         return (&x)[index];
     }
 
+    /* the four read whole into the vector register, an aligned load (a
+     * slerp's arc reads `from` so after the sines: `vmulps xmm1, xmm1,
+     * [rbx]` at 0xf6efa4) */
+    Vec4 vector() const
+    {
+        return _mm_load_ps(&x);
+    }
+
     /* the four floats as plain data: the same lanes without the vector's
      * alignment. A reader that takes an aligned vector as four floats copies
      * it with an unaligned move: a joint's +0x120 at 0x4d1be6 and 0x757fd1,
@@ -132,6 +152,31 @@ struct alignas(16) Float4A { /* derived name */
     {
         return *reinterpret_cast<const Float4Data *>(this);
     }
+};
+
+/* derived name: a rotation, its four lanes (x, y, z, then w) the aligned
+ * vector it holds as its one member (the type table registers CurveDataQuat
+ * and fields named *Quat*; this class has no registered name). Its lanes are
+ * reached through the member: the base reads a rotation's lanes at the
+ * member's own address, an expression distinct from the rotation's (an
+ * entry's rotation handed to FUN_013ce660 at 0x13d0ba3 and read again at
+ * 0x13d0bd6 after the join, its address made again), and copies the class
+ * whole (FUN_013d0470's frame copy at 0x13d1212). Not tlg_game_quaternion.h's
+ * Quaternion (four floats, not aligned: FUN_01343600, FUN_0134b910): whether
+ * the two are one type is not read. */
+struct Rotation { /* derived name */
+
+    Rotation() {}
+
+    Rotation(float x, float y, float z, float w) : xyzw(x, y, z, w) {}
+
+    explicit Rotation(const Float4A &o) : xyzw(o) {}
+
+    explicit Rotation(const Float4Data &o) : xyzw(o) {}
+
+    explicit Rotation(const Vector4 &o) : xyzw(o) {}
+
+    Float4A xyzw; /* derived name */
 };
 
 /* derived name: the x axis, defined with the points (float4_points.cpp):

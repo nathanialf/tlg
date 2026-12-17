@@ -19,17 +19,24 @@
  * whose int at +0x40 the update clears. Its constructor (inlined into each
  * unit's resize of an array of them, FUN_013d28a0 and its copies) stores
  * every field but the padding in member order: two frames, the int, two
- * copies of the unit's VECTOR_W and 1.0f at +0x70. */
+ * copies of the unit's VECTOR_W and 1.0f at +0x70. The rotation at +0x50 is
+ * a Float4A, the pose's own type (FUN_013d4610 copies the one into the
+ * other as one object, 0x13cf9bf/0x13cf9c8): VECTOR_W is stored into it
+ * whole in the body, as Frame016c1128's constructor stores its rotation,
+ * and the fields after it follow in order (0x13d2962 to 0x13d2976). */
 struct FadeEntry013d2490 { /* derived name */
 
-    FadeEntry013d2490() : unknown40(0), unknown50(VECTOR_W), unknown60(VECTOR_W.v), unknown70(1.0f)
+    FadeEntry013d2490() : unknown40(0)
     {
+        _mm_store_ps(&unknown50.x, VECTOR_W.v);
+        unknown60 = VECTOR_W.v;
+        unknown70 = 1.0f;
     }
 
     Frame016c1128 unknown0;  /* +0x0 */
     Frame016c1128 unknown20; /* +0x20 */
     int unknown40;           /* +0x40 */
-    Vector4 unknown50; /* +0x50: VECTOR_W from the constructor, a rotation from FUN_013d4610 */
+    Float4A unknown50; /* +0x50: VECTOR_W from the constructor, a rotation from FUN_013d4610 */
     Vec4 unknown60;    /* +0x60: VECTOR_W from the constructor */
     float unknown70;   /* +0x70: 1.0f from the constructor */
 };
@@ -38,7 +45,11 @@ struct FadeEntry013d2490 { /* derived name */
  * +0x90 the update clears; a vector at +0x20 (FUN_00f6c0c0 copies the 12th
  * entry's, FUN_00f6c190 the 16th's, `vmovaps`) */
 struct FadeTargetEntry013d2490 { /* derived name */
-    u8 unknown0[0x8];
+    u8 unknown0[0x4];
+    /* +0x4: bit 0 set, the fade's update moves the entry by the whole of it
+     * (weight 1.0f, FUN_013d0470: `test byte [rcx+r8+4], 1` at 0x13d05f5) */
+    u8 unknown4;
+    u8 unknown5[0x3];
     float length; /* +0x8: the length of its pose's position (the rigs' constructors) */
     int parent;   /* +0xc: the target's index of its bone's parent, the count for a root */
     /* +0x10 to +0x4f: the four vectors at +0x50 to +0x8f as they stood before the rig's update
@@ -46,8 +57,10 @@ struct FadeTargetEntry013d2490 { /* derived name */
     Vec4 unknown10;
     Vec4 unknown20; /* +0x20: FUN_00f6c0c0 copies the 12th entry's, FUN_00f6c190 the 16th's */
     Frame016c1128 unknown30;
-    Float4A unknown50;       /* +0x50: written by FUN_013ce2d0 (FUN_013d1440) */
-    Float4A unknown60;       /* +0x60: written by FUN_013ce660 (FUN_013d1440) */
+    /* +0x50: the pose's frame, its position written by FUN_013ce2d0 and its rotation by FUN_013ce660
+     * (FUN_013d1440); copied whole into a local by FUN_013d0470 (0x13d1212..0x13d1226: two whole
+     * moves into one object at -0x80, kept in memory as the rotation's address is passed on) */
+    Frame016c1128 unknown50;
     Frame016c1128 unknown70; /* +0x70: a pose, its rotation turned to w not negative (takePose) */
     int unknown90;           /* +0x90 */
     u8 unknown94[0xc];
@@ -62,12 +75,14 @@ struct FadeTarget013d2490 {           /* derived name */
     unsigned indexCount; /* +0x30: the indices' count, searched unsigned (FUN_013ce050) */
 };
 
-/* derived names: a pose of the model, 0x40 bytes, its rotation at +0x10
- * (FUN_013d4610 copies it into an entry as a whole object: a copy the lane
- * reads after it are not forwarded from, so they load it again) */
+/* derived names: a pose of the model, 0x40 bytes, its position and rotation
+ * aligned four-floats (FUN_013d0470 stores a rotation made unit with an
+ * aligned merged store, `vmovdqa [rax]` at 0x13d09ae); FUN_013d4610 copies
+ * the rotation into an entry as a whole object: a copy the lane reads after
+ * it are not forwarded from, so they load it again */
 struct FadePose013d4610 { /* derived name */
-    Vector4 position;     /* +0x0 */
-    Vector4 rotation;     /* +0x10 */
+    Float4A position;     /* +0x0 */
+    Float4A rotation;     /* +0x10 */
     Vector4 unknown20;    /* +0x20: copied out whole by FUN_01404660 */
     u8 unknown30[0x10];
 };
@@ -128,6 +143,19 @@ struct FadeWorldPose013ce2d0 { /* derived name */
     u8 unknown38[0x8];
 };
 
+/* derived names: a skeleton's poses with their parents' applied (the
+ * callers of FUN_013d0160 pass the one at +0x120 of the skeleton, the
+ * model's +0x160): the skeleton's data at +0x0, the poses at +0x10 */
+struct BoneMarks013d0160 {          /* derived name */
+    FadeSkeletonData013ce050 *data; /* +0x0 */
+    u8 unknown8[0x8];
+    FadeWorldPose013ce2d0 *poses; /* +0x10 */
+};
+
+/* derived name: the pose `index` and every pose below it marked with `bits`
+ * (func_00f509e0.cpp) */
+void FUN_013d0160(BoneMarks013d0160 *self, int index, u8 bits);
+
 struct FadeSkeleton013ce2d0 { /* derived name */
 
     const FadeBone013ce050 *bone(int index) const /* derived name */
@@ -146,8 +174,36 @@ struct FadeSkeleton013ce2d0 { /* derived name */
     Float4A rotation; /* +0x50: a root's rotation is this times the data's (FUN_013ce660) */
     u8 unknown60[0xa0];
     FadePose013d4610 *poses; /* +0x100 (the model's +0x140) */
-    u8 unknown108[0x28];
-    FadeWorldPose013ce2d0 *worldPoses; /* +0x130: one per pose (FUN_013ce2d0, FUN_013ce660) */
+    u8 unknown108[0x18];
+    /* +0x120: the poses with their parents' applied, one per pose
+     * (FUN_013ce2d0, FUN_013ce660), and the skeleton's data again: the
+     * object FUN_013d0160 marks a pose and those below it in (its callers
+     * pass the model's +0x160) */
+    BoneMarks013d0160 world;
+
+    /* derived name: the pose's rotation set to `rotation` made unit (the
+     * identity when it is too short to), then the pose and those below it
+     * marked when asked (FUN_013d0470, FUN_00fdf160: `test r8d, r8d` before
+     * the call at 0xfe0632) */
+    void setRotation(int index, const Float4A &rotation, bool mark)
+    {
+        const float length2 = dotLanes(rotation, rotation);
+        Float4A &out = poses[index].rotation;
+        Float4A q;
+        if (length2 > VECTOR_EPSILON_SQ_VALUE) {
+            const float scale = 1.0f / sqrtf(length2);
+            q.set(rotation[0] * scale, rotation[1] * scale, rotation[2] * scale,
+                  rotation[3] * scale);
+        } else {
+            q = Float4A(VECTOR_W);
+        }
+        out.x = q.x;
+        out.y = q.y;
+        out.z = q.z;
+        out.w = q.w;
+        if (mark)
+            FUN_013d0160(&world, index, 2);
+    }
 };
 
 /* derived names: the object at +0x2f0 of the model: its second base, at
@@ -298,7 +354,7 @@ struct FadeModel013d4610 { /* derived name */
  * computed into a vector (FUN_013d1440 and its copies) */
 void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
                   const FadePose013d4610 *poses); /* derived name */
-void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Float4A *rotation, int index,
+void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Rotation *rotation, int index,
                   const FadePose013d4610 *poses); /* derived name */
 
 struct FadeClock013d2490 { /* derived name */
@@ -309,7 +365,8 @@ struct FadeClock013d2490 { /* derived name */
 struct FadeOwner013d2490 { /* derived name */
     u8 unknown0[0x8];
     FadeModel013d4610 *model; /* +0x8: the model its fading states are made with (FUN_013d6f30) */
-    u8 unknown10[0x10];
+    float length; /* +0x10: times the fade's level, the time of its ease (FUN_013d0470) */
+    u8 unknown14[0xc];
     FadeClock013d2490 *clock; /* +0x20 */
     /* +0x28: the fading states it made, each appended once constructed
      * (FUN_013d6f30: the count at +0x30, the capacity at +0x34) */
@@ -325,6 +382,34 @@ struct FadeOwner013d2490 { /* derived name */
  * per unit, FUN_013d28a0 and its copies in the linkonce stretch, each
  * building its elements from its own unit's VECTOR_W). */
 
+/* derived name: a rotation made unit in place, the identity where its
+ * length is under VECTOR_EPSILON's lane (FUN_013d0470's bit 2 and its
+ * copies: the length and its inverse square root by `vrsqrtss`, the unit
+ * rotation's lanes picked against VECTOR_W, 0x13d122a..0x13d130b; its unit
+ * object is its own, laid out before the caller's: `vmovaps [rbp-0x40]`
+ * with the caller's point at -0x50). Each lane is picked into a four-float
+ * object and the rotation assigned from it whole: the four lanes read as
+ * integers, the first by a branch (`mov eax, [VECTOR_W]` or `vextractps
+ * eax, xmm7, 0` at 0x13d12bd..0x13d12c5), the others through the chosen
+ * address, then stored in a row (0x13d1302..0x13d130b) */
+static inline void normalizeRotation(Float4A &rotation)
+{
+    const Vector4 q(rotation);
+    const float length2 = dot4(q.v, q.v);
+    const float length = sqrtf(length2);
+    const float inverse = 1.0f / sqrtf(length2);
+    const Vector4 lengths(length, length, length, length);
+    const Vector4 unit(lane(q.v, 0) * inverse, lane(q.v, 1) * inverse, lane(q.v, 2) * inverse,
+                       lane(q.v, 3) * inverse);
+    bool shorter[4]; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        shorter[i] = lane(lengths.v, i) < lane(VECTOR_EPSILON.v, i);
+    Float4A chosen; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        chosen[i] = lane(shorter[i] ? VECTOR_W.v : unit.v, i);
+    rotation = chosen;
+}
+
 /* derived name: a frame takes the model's pose of the index, position then
  * rotation (each read again from the skeleton's poses: a vector stored may
  * alias the pointer), the rotation turned to w not negative (FUN_013d2570,
@@ -332,9 +417,9 @@ struct FadeOwner013d2490 { /* derived name */
 inline void takePose(Frame016c1128 &frame, const FadeModel013d4610 *model,
                      int index) /* derived name */
 {
-    reinterpret_cast<Vector4 &>(frame.unknown0) = model->skeleton.poses[index].position;
-    reinterpret_cast<Vector4 &>(frame.unknown10) = model->skeleton.poses[index].rotation;
-    makeWPositive(frame.unknown10);
+    frame.unknown0 = model->skeleton.poses[index].position;
+    frame.unknown10.xyzw = model->skeleton.poses[index].rotation;
+    makeWPositive(frame.unknown10.xyzw);
 }
 
 /* derived names: an element of the rig's array at +0x28: deleted through

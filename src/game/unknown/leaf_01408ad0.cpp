@@ -29,7 +29,7 @@ void Object014068b0::FUN_0140b680()
         const Model014068b0 *model = owner->model;
         Frame016c1128 &frame = frames48.at(i);
         const int index = indices.at(i);
-        frame.unknown10 = (model->skeleton->poses + index)->unknown20;
+        frame.unknown10.xyzw = (model->skeleton->poses + index)->unknown20;
         reinterpret_cast<Float4A &>(frame.unknown0) = (model->skeleton->poses + index)->rotation;
         Frame016c1128 &to = frames30.at(i);
         const Frame016c1128 &from = frames48.at(i);

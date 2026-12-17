@@ -17,7 +17,7 @@ struct Frame016c1128 { /* derived name */
 
     Frame016c1128() : unknown0(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        _mm_store_ps(&unknown10.x, VECTOR_W.v);
+        _mm_store_ps(&unknown10.xyzw.x, VECTOR_W.v);
     }
 
     /* copied and assigned member by member, each a whole aligned vector
@@ -54,7 +54,7 @@ struct Frame016c1128 { /* derived name */
     Frame016c1128(const Float4A &position, const Float4A &rotation)
     {
         unknown0 = position;
-        unknown10 = rotation;
+        unknown10.xyzw = rotation;
     }
 
     Frame016c1128 &operator=(const Frame016c1128 &o)
@@ -69,7 +69,7 @@ struct Frame016c1128 { /* derived name */
     void reset() /* derived name */
     {
         unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        _mm_store_ps(&unknown10.x, VECTOR_W.v);
+        _mm_store_ps(&unknown10.xyzw.x, VECTOR_W.v);
     }
 
     /* the second vector back to the unit's VECTOR_W, its lanes copied one
@@ -80,10 +80,10 @@ struct Frame016c1128 { /* derived name */
     void resetSecond() /* derived name */
     {
         const Float4A unit(VECTOR_W);
-        unknown10.x = unit.x;
-        unknown10.y = unit.y;
-        unknown10.z = unit.z;
-        unknown10.w = unit.w;
+        unknown10.xyzw.x = unit.x;
+        unknown10.xyzw.y = unit.y;
+        unknown10.xyzw.z = unit.z;
+        unknown10.xyzw.w = unit.w;
     }
 
     /* +0x0: zero from the constructor; four aligned floats, read whole
@@ -93,7 +93,7 @@ struct Frame016c1128 { /* derived name */
      * aligned floats, the class FUN_0134b990, FUN_00616e70 and FUN_013533f0
      * take it as (FUN_01459de0: the frame's +0x10 handed to them, 0x145a151,
      * 0x145a1ba, 0x145a2db) */
-    Float4A unknown10;
+    Rotation unknown10;
 };
 
 #endif

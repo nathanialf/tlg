@@ -35,11 +35,28 @@ Object016c0180::Object016c0180(const Name &name) : Object00c1b7f0(name), unknown
  * traced */
 struct Entry00fc7060 { /* derived name */
     u8 unknown0[0x10];
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    Vec4 unknown40;    /* +0x40 */
+    Vector4Loop unknown10; /* +0x10 */
+    Vector4Loop unknown20; /* +0x20 */
+    Vector4Loop unknown30; /* +0x30 */
+    Vector4Loop unknown40; /* +0x40 */
 };
+
+/* derived name: the entry's vector (+0x40) set to its third rotation turned
+ * toward the first by the weight's magnitude when the weight is negative,
+ * else toward the second by the weight (FUN_00fc5d70 calls it for each
+ * entry with a weight clamped to -1..1) */
+// NONMATCHING: 978 bytes against 1010, 105/214 (rounds 1944C to 1950C): the sign mask is now the
+// base's (one `vmovaps xmm8` at 0x13e4e58 for the flip and -weight); left is the unit-stage inline
+// decision: slerp<Vector4Loop> over heap operands costs 575 against the threshold 568 at both
+// sites, so it is inlined only at the link and both arms take arm 2's lerp order and fold
+// (0x13e5024, 0x13e5102); a unit where each arm is its own instance inlines both (round 1946C probe)
+void FUN_013e4e30(Entry00fc7060 *entry, float weight) /* derived name */
+{
+    if (weight < 0.0f)
+        entry->unknown40 = slerp(entry->unknown30, entry->unknown10, -weight);
+    else
+        entry->unknown40 = slerp(entry->unknown30, entry->unknown20, weight);
+}
 
 /* derived name: the array made 21 entries, each with its three rotations
  * (0, 0, 0, 1) and its vector this file's VECTOR_W; the block is reallocated
@@ -50,10 +67,10 @@ void FUN_00fc7060(Array05943280<Entry00fc7060> *entries) /* derived name */
     entries->resize(21);
     for (unsigned i = 0; i < entries->size(); ++i) {
         Entry00fc7060 &entry = (*entries)[i];
-        entry.unknown10 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        entry.unknown20 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        entry.unknown30 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        entry.unknown40 = VECTOR_W.v;
+        entry.unknown10 = Vector4Loop(0.0f, 0.0f, 0.0f, 1.0f);
+        entry.unknown20 = Vector4Loop(0.0f, 0.0f, 0.0f, 1.0f);
+        entry.unknown30 = Vector4Loop(0.0f, 0.0f, 0.0f, 1.0f);
+        _mm_store_ps(entry.unknown40.v, VECTOR_W.v);
     }
 }
 
