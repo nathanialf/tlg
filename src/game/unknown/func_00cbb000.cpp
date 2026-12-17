@@ -27,7 +27,7 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
  * at 0xcbb02c, its commands read again for the second) */
 static inline void addCommand(const char *name, Command05938c40 *command)
 {
-    Object05938c40 *game = D_5938c40;
+    Object013b3a80 *game = D_5938c40;
     Command05938c40 *found = 0;
     if (!FUN_013a2c70(game->commands, name, &found))
         FUN_00c521e0(game->commands, name, command);

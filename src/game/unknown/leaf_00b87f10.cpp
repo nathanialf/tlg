@@ -48,12 +48,6 @@ inline const Name &noTypeName() /* derived name */
  * (the thread's heap switched and put back in line, as FUN_00d457d0): its
  * one field, the name "nodeName" at +0x34, appended to a locked local array
  * under the array's lock, then the registry's entry (0xb88359) */
-// NONMATCHING: module only: 321/332 by position, 1506 bytes as the base's, in a mini with
-// leaf_004b0710, leaf_00b87da0, leaf_00b87f00, leaf_002033c0, func_00a06650, leaf_0139e0d0 and
-// leaf_013baad0 (round 1848F: the fields array's destructor now in line as the base's): left, the
-// record's names zeroed (`mov qword [rbp-0xac], 0`) after the lock's `mov r13d, 1; xor eax, eax`
-// where the base stores them before (0xb87fce), and the second name's assignment with the index in
-// eax and the table in rcx where the base has ecx and rax (0xb8817e to 0xb881af)
 void FUN_00b87f10(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

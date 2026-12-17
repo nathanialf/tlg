@@ -5,7 +5,7 @@
 /* FUN_00c936d0 */
 Object016b8af0::Object016b8af0(const Name &name) : Object016b9108(name)
 {
-    Object05938c40_38 *member = D_5938c40->unknown38;
+    Member05938c40_38 *member = D_5938c40->unknown38;
     held48.set(member->unknown30);
     held50.set(member->unknown30);
     unknown30 = 1.0f;

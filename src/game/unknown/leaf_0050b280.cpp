@@ -14,7 +14,7 @@
 void FUN_0050b280(Object0042dbe0 *self) /* derived name */
 {
     FUN_0042dbe0(self);
-    if (self->unknown108 && self->unknown134 && self->animation.index) {
+    if (self->pool108.get() && self->unknown134 && self->animation.index) {
         Float4 position = self->position;
         position.y += 0.5f;
         TextStyle00205810 style(0xc080a0ff, 1.0f);

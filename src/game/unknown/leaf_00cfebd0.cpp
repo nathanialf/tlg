@@ -37,7 +37,7 @@ void Object013b3a80::slot24()
     clock.elapsed = now - clock.last;
     clock.last = now;
     float rate = clock.rate;
-    if (dispatcher) {
+    if (links) {
         Status00cfebd0 status;
         sceSystemServiceGetStatus(&status);
         const int hidden = status.overlaid || status.background;
@@ -48,7 +48,7 @@ void Object013b3a80::slot24()
             Object016a7620 message(
                 Name(event[0] ? FUN_013baad0(event, FUN_013bad90(event), strlen(event), true) : 0),
                 Name("Engine"), Name());
-            dispatcher->sendCopy(message);
+            links->sendCopy(message);
             systemScreen = hidden;
         }
     }

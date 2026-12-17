@@ -7,27 +7,9 @@
 
 #include "tlg_libc.h"
 #include "tlg_game_mutex.h"
-#include "tlg_game_object01388080.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
-
-/* the script VM's thread the game's functions run on and the script
- * functions' registry (+0x40 of the game), as leaf_00c89a10.cpp has them */
-struct ScriptThread00ad4580 { /* derived name */
-    u8 unknown0[0x8];
-    lua_State *state; /* +0x8 */
-};
-
-struct ScriptFunctions05938c40 { /* derived name */
-    u8 unknown0[0x8];
-    Mutex013847e0 mutex;          /* +0x8 */
-    ScriptThread00ad4580 *thread; /* +0x20 */
-
-    lua_State *state() const /* derived name */
-    {
-        return thread ? thread->state : 0;
-    }
-};
 
 class Object016b9108;
 
@@ -79,7 +61,7 @@ static inline int luaType(int type) /* derived name */
  * lock given back */
 static inline void giveBack(int top) /* derived name */
 {
-    Object05938c40 *game = D_5938c40;
+    Object013b3a80 *game = D_5938c40;
     lua_State *current = game->functions->thread->state;
     pop(current, argumentCount(current) - top);
     game->functions->mutex.unlock();

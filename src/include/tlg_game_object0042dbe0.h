@@ -8,14 +8,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_debugtext.h"
+#include "tlg_game_object013d35e0.h"
 
 struct Source0042dbe0; /* derived name */
-
-struct Target0042dbe0 /* derived name */
-{
-    u8 unknown0[0x100];
-    u8 flags100; /* +0x100 */
-};
 
 struct Object0042dbe0 /* derived name */
 {
@@ -24,7 +19,9 @@ struct Object0042dbe0 /* derived name */
     u8 unknown30[0x20];
     Float4 position; /* +0x50 */
     u8 unknown60[0xa8];
-    Target0042dbe0 *unknown108; /* +0x108 */
+    /* +0x108: a "DebugGeometry" pool made by FUN_002054d0 (the reference
+     * it exchanges into), its flags at +0x100 */
+    PoolRef01343090<Object016a76f8> pool108;
     Name
         animation; /* +0x110: the running animation's name (derived name, after FUN_0050b280's text) */
     u8 unknown114[0x20];

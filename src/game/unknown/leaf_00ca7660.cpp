@@ -88,7 +88,7 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
 // Excluded by bytes: `found` declared before the game's pointer (the tail is still dword + qword).
 Object00ca7660::Object00ca7660()
 {
-    Object05938c40 *game = D_5938c40;
+    Object013b3a80 *game = D_5938c40;
     Command05938c40 *found = 0;
     if (!FUN_013a2c70(game->commands, "modifier", &found))
         FUN_00c521e0(game->commands, "modifier", &D_17ac7c0);

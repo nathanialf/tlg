@@ -10,24 +10,6 @@
 #include "tlg_hks_string.h"
 #include "tlg_game_scriptcall00c89e80.h"
 
-/* the script VM's thread the game's functions run on and the script
- * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them */
-struct ScriptThread00ad4580 { /* derived name */
-    u8 unknown0[0x8];
-    lua_State *state; /* +0x8 */
-};
-
-struct ScriptFunctions05938c40 { /* derived name */
-    u8 unknown0[0x8];
-    Mutex013847e0 mutex;          /* +0x8 */
-    ScriptThread00ad4580 *thread; /* +0x20 */
-
-    lua_State *state() const /* derived name */
-    {
-        return thread ? thread->state : 0;
-    }
-};
-
 int FUN_00b75ac0(ScriptCall00c89e80 *call); /* derived name */
 
 /* derived name: Lua's lua_settop, as leaf_00ad11a0.cpp has it: nil pushed

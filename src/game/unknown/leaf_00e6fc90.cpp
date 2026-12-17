@@ -51,7 +51,7 @@ int FUN_00e6fc90(lua_State *state) /* derived name */
         pushValue(state, 2);
         if (isFunctionAt(state, 3)) {
             const int function = FUN_00d919f0(state, LUA_REGISTRYINDEX);
-            Object016b89c8 *requests = D_5938c40->unknown40;
+            Object016b89c8 *requests = D_5938c40->functions;
             Holder00c8b1f0 *request = new Holder00c8b1f0;
             request->function = function;
             request->unknown8.set(static_cast<Object016b9108 *>(0));

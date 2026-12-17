@@ -24,26 +24,35 @@ class Object016b2028 : public Object016b9108 /* derived name */
      * floats at +0x58 in one `movabs` (0.07 and 0.5): one value assigned whole */
     Object016b2028(const Name &name)
         : Object016b9108(name), unknown24(0.0f), unknown28(0.0f), unknown2c(0.0f), unknown30(0.2f),
-          unknown34(1), unknown38(0), unknown3c(0), unknown40(0), unknown44(0), unknown48(1.0f),
-          unknown4c(1.0f), name50("_Default", false), unknown54(0.2f)
+          unknown34(1), unknown38(0), unknown3c(0), unknown40(0), unknown44(0),
+          force_max_gain(1.0f), force_max_gain_init(1.0f), name50("_Default", false),
+          unknown54(0.2f)
     {
         unknown58 = Pair0057e850(0.07f, 0.5f);
     }
 
     virtual ~Object016b2028();
 
+    /* the forced gain set back to its initial value (a sound volume's slot
+     * 8, 0xa538af: `mov ecx, [rax+0x4c]; mov [rax+0x48], ecx`) */
+    void resetForceMaxGain() /* derived name */
+    {
+        force_max_gain = force_max_gain_init;
+    }
+
   private:
-    float unknown24; /* +0x24: zero from the constructor; not traced */
-    float unknown28; /* +0x28: zero from the constructor; not traced */
-    float unknown2c; /* +0x2c: zero from the constructor; not traced */
-    float unknown30; /* +0x30: 0.2 from the constructor; not traced */
-    int unknown34;   /* +0x34: 1 from the constructor; not traced */
-    int unknown38;   /* +0x38: zero from the constructor; not traced */
-    int unknown3c;   /* +0x3c: zero from the constructor; not traced */
-    int unknown40;   /* +0x40: zero from the constructor; not traced */
-    int unknown44;   /* +0x44: zero from the constructor; not traced */
-    float unknown48; /* +0x48: 1.0 from the constructor; not traced */
-    float unknown4c; /* +0x4c: 1.0 from the constructor; not traced */
+    float unknown24;      /* +0x24: zero from the constructor; not traced */
+    float unknown28;      /* +0x28: zero from the constructor; not traced */
+    float unknown2c;      /* +0x2c: zero from the constructor; not traced */
+    float unknown30;      /* +0x30: 0.2 from the constructor; not traced */
+    int unknown34;        /* +0x34: 1 from the constructor; not traced */
+    int unknown38;        /* +0x38: zero from the constructor; not traced */
+    int unknown3c;        /* +0x3c: zero from the constructor; not traced */
+    int unknown40;        /* +0x40: zero from the constructor; not traced */
+    int unknown44;        /* +0x44: zero from the constructor; not traced */
+    float force_max_gain; /* +0x48: registered "force_max_gain", 1.0 from the constructor */
+    float
+        force_max_gain_init; /* +0x4c: registered "force_max_gain_init", 1.0 from the constructor */
     Name
         name50; /* +0x50: "_Default" from the constructor (interned, not added), released by the destructor */
     float unknown54;        /* +0x54: 0.2 from the constructor; not traced */

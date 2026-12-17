@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b6bc8.h"
 #include "tlg_game_object016c81c0.h"
 
@@ -14,17 +15,6 @@
  * functions' names back from the script registry at +0x40 of the object the
  * pointer at 0x5938c40 holds (FUN_00c89a10, as leaf_00a07bd0.cpp, the
  * registry read once and not tested), and clears the pointer to the member. */
-struct ScriptFunctions05938c40; /* derived name */
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x40];
-    ScriptFunctions05938c40 *functions; /* +0x40 */
-};
-
-extern Object05938c40 *D_5938c40;
-
-void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
-
 extern Object016b6bc8 *D_5828450;
 
 class Object016b22e0 : public Object016c81c0 /* derived name */
@@ -39,7 +29,7 @@ class Object016b22e0 : public Object016c81c0 /* derived name */
 Object016b22e0::~Object016b22e0()
 {
     subtitles.FUN_00b728c0();
-    ScriptFunctions05938c40 *registry = D_5938c40->functions;
+    Object016b89c8 *registry = D_5938c40->functions;
     FUN_00c89a10(registry, "Subtitle_Start");
     FUN_00c89a10(registry, "Subtitle_End");
     FUN_00c89a10(registry, "Subtitle_PreLoad");

@@ -11,7 +11,7 @@
 extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
 extern const char D_15b37d4[]; /* "Lua unknown error" */
 
-int FUN_00c52070(Object05938c40 *game, const char *command); /* derived name */
+int FUN_00c52070(Object013b3a80 *game, const char *command); /* derived name */
 
 int FUN_00c8b6b0(lua_State *state) /* derived name */
 {

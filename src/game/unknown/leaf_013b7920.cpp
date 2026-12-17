@@ -20,7 +20,7 @@ int FUN_013b7920(Counted00760920 *object, Record013b7610 *record) /* derived nam
 {
     if (object->unknown30 != 0) {
         const u32 flags = object->flags38;
-        if ((flags & 0x101) || !object->unknown28 || object->unknown28->unknown21c == 0)
+        if ((flags & 0x101) || !object->node || object->node->unknown21c == 0)
             object->flags188 |= 0x80000000;
         if (flags & 0x800) {
             record->objects1c8.push(Ref00503fb0<Counted00906610>(object));

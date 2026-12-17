@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b2298.h"
 #include "tlg_game_object016b6b30.h"
@@ -16,24 +17,13 @@
  * (leaf_00a5ebe0.cpp sets it); then the member and the base are torn down.
  * FUN_00a5e380, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-struct ScriptFunctions05938c40; /* derived name */
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x40];
-    ScriptFunctions05938c40 *functions; /* +0x40 */
-};
-
-extern Object05938c40 *D_5938c40;
-
-void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
-
 extern Object016b6b30 *D_5827ee0;                   /* derived name */
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name */
 
 Object016b2298::~Object016b2298()
 {
     spells.FUN_00b611a0();
-    ScriptFunctions05938c40 *registry = D_5938c40->functions;
+    Object016b89c8 *registry = D_5938c40->functions;
     FUN_00c89a10(registry, "Spell_Start");
     FUN_00c89a10(registry, "Spell_End");
     FUN_00c89a10(registry, "Spell_SetupParameterTable");

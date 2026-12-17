@@ -8,6 +8,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 #include "tlg_math.h"
@@ -113,22 +114,6 @@ class Commands003e4440 : public Array01343a80<Ref00503fb0<Command003e4440>> /* d
     void add(Ref00503fb0<Command003e4440> command); /* derived name */
 };
 
-/* derived names: the object the pointer at 0x5938c40 holds, as the makers
- * read it: no command is made unless bit 3 at +0x6c of the object at +0xe8
- * is set and the int at +0x1f4 is not zero */
-struct State003e4440 { /* derived name */
-    u8 unknown0[0x6c];
-    u8 flags6c; /* +0x6c */
-};
-
-struct Game003e4440 { /* derived name */
-    u8 unknown0[0xe8];
-    State003e4440 *unknowne8; /* +0xe8 */
-    u8 unknownf0[0x104];
-    int unknown1f4; /* +0x1f4 */
-};
-
-extern Game003e4440 *D_5938c40;
 extern Type00503fb0 *D_5829020; /* derived name: Ai2Ext's type (tlg_game_object016b2930.h) */
 
 /* the class of the vtable at 0x16a8f58 (FUN_003e12d0 makes it): two

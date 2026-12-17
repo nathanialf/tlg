@@ -23,24 +23,32 @@ class Object016b1f98 : public Object016b9108 /* derived name */
      * 1.0 before them is not part of it, the two are one value assigned whole */
     Object016b1f98(const Name &name)
         : Object016b9108(name), unknown28(0), unknown2c(9999.0f), unknown30(1), unknown34(0),
-          unknown38(0), unknown3c(0), unknown40(0), unknown44(1.0f)
+          unknown38(0), unknown3c(0), unknown40(0), force_max_gain(1.0f)
     {
         unknown48 = Pair0057e850(1.0f, 0.6f);
     }
 
     virtual ~Object016b1f98();
 
+    /* the forced gain set back to its initial value (a sound volume's slot
+     * 8, 0xa538b7: `mov ecx, [rax+0x48]; mov [rax+0x44], ecx`) */
+    void resetForceMaxGain() /* derived name */
+    {
+        force_max_gain = unknown48.unknown0;
+    }
+
   private:
-    Name name24;            /* +0x24: empty from the constructor, released by the destructor */
-    int unknown28;          /* +0x28: zero from the constructor; not traced */
-    float unknown2c;        /* +0x2c: 9999.0 from the constructor; not traced */
-    int unknown30;          /* +0x30: 1 from the constructor; not traced */
-    int unknown34;          /* +0x34: zero from the constructor; not traced */
-    int unknown38;          /* +0x38: zero from the constructor; not traced */
-    int unknown3c;          /* +0x3c: zero from the constructor; not traced */
-    int unknown40;          /* +0x40: zero from the constructor; not traced */
-    float unknown44;        /* +0x44: 1.0 from the constructor; not traced */
-    Pair0057e850 unknown48; /* +0x48: 1.0 and 0.6 from the constructor; not traced */
+    Name name24;          /* +0x24: empty from the constructor, released by the destructor */
+    int unknown28;        /* +0x28: zero from the constructor; not traced */
+    float unknown2c;      /* +0x2c: 9999.0 from the constructor; not traced */
+    int unknown30;        /* +0x30: 1 from the constructor; not traced */
+    int unknown34;        /* +0x34: zero from the constructor; not traced */
+    int unknown38;        /* +0x38: zero from the constructor; not traced */
+    int unknown3c;        /* +0x3c: zero from the constructor; not traced */
+    int unknown40;        /* +0x40: zero from the constructor; not traced */
+    float force_max_gain; /* +0x44: registered "force_max_gain", 1.0 from the constructor */
+    Pair0057e850
+        unknown48; /* +0x48: 1.0 and 0.6 from the constructor: registered "force_max_gain_init" and, +0x4c, "max_gain_limit" */
 };
 
 /* derived name: the complete destructor FUN_00a52360: the body is empty; the

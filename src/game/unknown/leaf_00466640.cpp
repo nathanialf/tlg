@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object00431030.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016aed28.h"
 #include "tlg_game_object016b85e0.h"
@@ -27,7 +28,7 @@ int FUN_00466640(lua_State *state) /* derived name */
     if (!component)
         return 0;
     FUN_00431030(component);
-    List0047f7e0 *list = D_57c9390->unknown38->object900->list98;
+    List0047f7e0 *list = D_57c9390->game()->object900->list98;
     list->entries.lock.lock();
     Entry0047f7e0 *entry = new (list->entries.appendOwned()) Entry0047f7e0;
     entry->name = node->name;

@@ -217,7 +217,7 @@ int Object016b0f48::initialize()
     Object016b8bb0 *heap = new Object016b8bb0("particleAllocator");
     FUN_00c9e680(heap, block, 0x4000000);
     D_5821088.set(heap);
-    ScriptFunctions05938c40 *functions = D_5938c40->functions;
+    Object016b89c8 *functions = D_5938c40->functions;
     FUN_00c87e30(functions, "PutParticlePM", FUN_009485a0, 0);
     FUN_00c87e30(functions, "SetParticleDtMultiple", FUN_00948bf0, 0);
     return 1;

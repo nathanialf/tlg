@@ -15,7 +15,7 @@
 // give one 64-bit index, an unsigned counter one 32-bit one (`lea eax, [rbx+1]`); the base's end test is
 // one compare (`or al, 0x20; movzx eax, al; cmp eax, 0x20`) where these give two. The help list and the lookup are the base's but for registers; the logger's
 // first argument (`xor edi, edi` here) is module-only (cookbook 1197)
-int FUN_00c52070(Object05938c40 *game, const char *command) /* derived name */
+int FUN_00c52070(Object013b3a80 *game, const char *command) /* derived name */
 {
     if (!command[0])
         return 0;

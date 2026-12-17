@@ -31,7 +31,7 @@ extern const char D_15a314d[38];
 // FUN_00a08700 in leaf_00a089f0.cpp). Single-unit the undefined ones are GOT loads hoisted first.
 void FUN_00a07af0()
 {
-    if (ScriptFunctions05938c40 *functions = D_5938c40->functions) {
+    if (Object016b89c8 *functions = D_5938c40->functions) {
         FUN_00c87e30(functions, D_15a3065, FUN_00a08420, D_15b53a6);
         FUN_00c87e30(functions, D_15a3078, FUN_00a08700, D_15b53cc);
         FUN_00c87e30(functions, D_15a308d, FUN_00a089f0, D_15a30a1);

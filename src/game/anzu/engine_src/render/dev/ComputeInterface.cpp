@@ -487,7 +487,7 @@ Object016b7840 *FUN_00bafb90(Object05835fb0 *renderer, Object00d6eeb0 *asset);
  * format 0x57 (as FUN_00bafb90 does with the renderer's default texture) */
 static inline void useTexture(Object00d6eeb0 *asset, Object016b7840 *texture) /* derived name */
 {
-    const Object05938c40_38 *defaults = D_5938c40->unknown38;
+    const Member05938c40_38 *defaults = D_5938c40->unknown38;
     const Object016b9108 *object = asset;
     if (object == defaults->unknown30 || object == defaults->unknown50 ||
         object == defaults->unknown40 || object == defaults->unknown38)

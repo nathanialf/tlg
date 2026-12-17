@@ -7,30 +7,23 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 
-/* derived names: what the +0x28 of an object points to: an int at +0x21c */
-struct Object013b7920_28 { /* derived name */
-    u8 unknown0[0x21c];
-    int unknown21c; /* +0x21c */
-};
-
-/* derived names: one of the root class's (the count at +0x8), with the
+/* derived names: a component (tlg_game_node.h's Object01343880: its node
+ * at +0x28, read for the node's +0x21c, and its int at +0x30), with the
  * members FUN_013b7610 and FUN_013b7920 read before they append a reference
- * to the object: a pointer at +0x28, an int at +0x30, flags at +0x38, a
- * number from 0 to 12 at +0x48 that picks the array, a pointer at +0x98,
- * flags at +0x188 and an int at +0x18c; not traced further. FUN_013b7920
- * appends references to one object through two appends, FUN_00906610
- * (leaf_00906610.cpp, 3 sites in 2 functions) and FUN_00760920
- * (leaf_00760920.cpp, 11 sites in 6 functions), so their arrays hold
- * references of two classes: written here as a class and one derived from
- * it that adds nothing; which of the two the members belong to is not
- * traced. */
-struct Counted00906610 : Object016b9108 { /* derived name */
-    u8 unknown24[4];
-    Object013b7920_28 *unknown28; /* +0x28 */
-    int unknown30;                /* +0x30 */
-    u8 unknown34[4];
-    u32 flags38; /* +0x38 */
+ * to it: a kind at +0x34 (FUN_0075e570 takes the components of kind 1 to
+ * their owner, FUN_00d500c0, at 0x75e5ba), flags at +0x38, a number from 0
+ * to 12 at +0x48 that picks the array, a pointer at +0x98, flags at +0x188
+ * and an int at +0x18c; not traced further. FUN_013b7920 appends references
+ * to one object through two appends, FUN_00906610 (leaf_00906610.cpp, 3
+ * sites in 2 functions) and FUN_00760920 (leaf_00760920.cpp, 11 sites in 6
+ * functions), so their arrays hold references of two classes: written here
+ * as a class and one derived from it that adds nothing; which of the two
+ * the members belong to is not traced. */
+struct Counted00906610 : Object01343880 { /* derived name */
+    int kind34;                           /* +0x34 */
+    u32 flags38;                          /* +0x38 */
     u8 unknown3c[0xc];
     int kind48; /* +0x48 */
     u8 unknown4c[0x4c];

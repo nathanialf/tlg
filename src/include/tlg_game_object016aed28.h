@@ -200,18 +200,6 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     int unknown57c;   /* +0x57c: zero from the constructor */
 };
 
-class Object016a78c8; /* tlg_game_object016a78c8.h */
-
-/* the world whose list at +0x60 slot 8 hands the object to; the object at
- * +0x38 holds the arrays FUN_00296790 searches */
-struct World057c9390 { /* derived name */
-    u8 unknown0[0x38];
-    Object016a78c8 *unknown38; /* +0x38 */
-    u8 unknown40[0x20];
-    void *list60; /* +0x60 */
-};
-
-extern World057c9390 *D_57c9390;                       /* derived name */
 void FUN_00845600(void *list, Object016aed28 *object); /* derived name */
 
 #endif

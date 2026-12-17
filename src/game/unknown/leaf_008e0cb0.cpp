@@ -198,7 +198,7 @@ void FUN_008ee400(MissionProc008e0cb0 *proc, const char *function, int unknown1,
     if (topIsFunction(state)) {
         pushString(state, proc->name.string());
         pushString(state, function);
-        const Object05938c40 *game = D_5938c40;
+        const Object013b3a80 *game = D_5938c40;
         pushNumber(state, game->unknown19c);
         pushNumber(state, game->edt);
         pushBoolean(state, unknown3 != 0);

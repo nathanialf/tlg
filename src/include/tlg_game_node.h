@@ -206,7 +206,16 @@ template <class T> inline void addReference(T *object) /* derived name */
  * that drops references (FUN_00f707b0 and its 42 copies: `mov r14, [rbp-0x50]`
  * once at 0xf7082e, freed from r14 at 0xf70a08), which an ordered fall or
  * exchange makes it read again at each pass; no other function of the
- * module changes */
+ * module changes.
+ * The body is in line in every unit: the deleting destructors that call
+ * their complete one hold its unit-stage cost to this body's exactly. With
+ * the fall and the last reference's release as two calls of another unit
+ * (60 less at each drop), 0x794470, 0x2bc2a0, 0x79cbc0, 0xae7b00, 0xc32170,
+ * 0xd88690, 0xa84630, 0xae88c0, 0xc13dc0 and 0x471910 take their complete
+ * destructor in line where the base calls it; over every matched deleting
+ * destructor that holds or calls a drop the change allowed is 0 (0x407f50:
+ * three drops called at 230 of 225; 0x137e550: two held at 315 of 325;
+ * round 1956S) */
 template <class T> inline void dropReference(T *object) /* derived name */
 {
     if (object->references != RELEASED &&

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016aed28.h"
 
@@ -21,6 +22,6 @@ int FUN_0046e5a0(lua_State *state) /* derived name */
     if (!object)
         return 0;
     AtomicRef0045c470<Object016b9108> reference(object);
-    D_57c9390->unknown38->owned->addReference(reference);
+    D_57c9390->game()->owned->addReference(reference);
     return 0;
 }

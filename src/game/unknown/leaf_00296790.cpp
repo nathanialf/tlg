@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016a79e8.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016a7a50.h"
 #include "tlg_game_registry00cb8240.h"
 
@@ -34,7 +35,7 @@ extern Type00503fb0 *D_57cada0; /* derived name */
  * r12`: an unsigned counter through at(int), `jb`) */
 static int charaTypeOf(const Object016b9108 *object)
 {
-    Object016a78c8 *game = D_57c9390->unknown38;
+    Object016a78c8 *game = D_57c9390->game();
     for (unsigned i = 0; i < game->pointers870.size(); ++i)
         if (game->pointers870.at(i) == object)
             return 0;

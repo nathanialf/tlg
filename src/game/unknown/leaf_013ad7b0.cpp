@@ -7,8 +7,6 @@
 #include "tlg_game_object01388080.h"
 #include "tlg_game_words00c90d90.h"
 
-extern Object05938c40 *D_5938c40;
-
 /* derived name: a debug command (FUN_013a2ee0's kind: the line cut into its
  * words): "module <name> load" opens the module of the name from the
  * game's pool (FUN_00cb58b0); any other command on an open module answers

@@ -19,6 +19,7 @@
 #include "tlg_game_object016b9a08.h"
 #include "tlg_game_emitters05938c40.h"
 #include "tlg_game_list00d62e30.h"
+#include "tlg_game_object016b89c8.h"
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
@@ -430,22 +431,19 @@ static_assert(offsetof(World05938c40, readers) == 0x23c &&
                   offsetof(World05938c40, Environment) == 0x2e0,
               "World05938c40::Environment");
 
-/* derived name: the script C functions' registry (FUN_00c87e30 registers
- * one in it, FUN_008191e0) */
-struct ScriptFunctions05938c40; /* derived name */
-
 struct lua_State;
 
-/* derived names: the script functions' registry at +0x40 of the object the
- * pointer at 0x5938c40 holds: a C function registered under its name with
- * its description, or none (null: FUN_00a27090's nine); returns 1
- * (leaf_00c87e30.cpp) */
-int FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name, int (*function)(lua_State *),
+/* derived names: the script functions' registry at +0x40 of the game
+ * (Object016b89c8: FUN_00c32940 stores its vtable at 0xc331a0 and the object
+ * at +0x40 at 0xc334a5; FUN_00c87e30 registers one in it, FUN_008191e0): a
+ * C function registered under its name with its description, or none (null:
+ * FUN_00a27090's nine); returns 1 (leaf_00c87e30.cpp) */
+int FUN_00c87e30(Object016b89c8 *functions, const char *name, int (*function)(lua_State *),
                  const char *description); /* derived name */
 
 /* derived name: a script global cleared in the registry: nil stored under
  * its name once there is a script thread (leaf_00c89a10.cpp) */
-void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name);
+void FUN_00c89a10(Object016b89c8 *registry, const char *name);
 
 /* derived name: the links between objects by name, the dispatcher of
  * three-name messages (FUN_00c63970 takes a link out, tlg_game_links00c63970.h;
@@ -461,14 +459,16 @@ struct Chunks05938c40 { /* derived name */
     bool present[1]; /* +0x14; its extent not traced */
 };
 
-/* derived names: the file system the game reads through (+0x28): its
- * slots as CreateBlob (0xb98790) calls them */
+/* derived names: the file system the game reads through (+0x28; FUN_00c32940
+ * stores the object FUN_00c63220 makes there, 0xc34d86): its slots as
+ * CreateBlob (0xb98790) and FileBuffer00d45610 call them: a whole file read
+ * into a block (slot 2), and the lock taken around a load (slots 23 and 24) */
 class FileSystem05938c40 /* derived name */
 {
   public:
     virtual void slot0();                                  /* not traced */
     virtual void slot1();                                  /* not traced */
-    virtual void slot2();                                  /* not traced */
+    virtual char *readFile(const char *path, u32 *size);   /* slot 2, derived name */
     virtual void *open(const char *name, int mode);        /* slot 3 */
     virtual void close(void *file);                        /* slot 4 */
     virtual void slot5();                                  /* not traced */
@@ -481,6 +481,16 @@ class FileSystem05938c40 /* derived name */
     virtual void slot12();                                 /* not traced */
     virtual void slot13();                                 /* not traced */
     virtual void read(void *file, void *buffer, u64 size); /* slot 14 */
+    virtual void slot15();                                 /* not traced */
+    virtual void slot16();                                 /* not traced */
+    virtual void slot17();                                 /* not traced */
+    virtual void slot18();                                 /* not traced */
+    virtual void slot19();                                 /* not traced */
+    virtual void slot20();                                 /* not traced */
+    virtual void slot21();                                 /* not traced */
+    virtual void slot22();                                 /* not traced */
+    virtual void lock();                                   /* slot 23, derived name */
+    virtual void unlock();                                 /* slot 24, derived name */
 };
 
 struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
@@ -546,16 +556,24 @@ struct Commands05938c40 { /* derived name */
 /* derived name: the command of a name, false without one */
 int FUN_013a2c70(Commands05938c40 *commands, const char *name, Command05938c40 **command);
 
-/* derived names: what the game holds at +0x38 */
-struct Object05938c40_38 { /* derived name */
+/* derived names: what the game holds at +0x38: the object at +0x30 the
+ * texture effects take (Object016bda38's constructor, FUN_00c68570), the
+ * object at +0x38 that fills empty references (FUN_00c9bf10), those at +0x48
+ * and +0x50 set by Object016b8b70's constructor (0xc9af44), and a loader
+ * at +0xf8 handed to FUN_00e96620 (0xe70094), the int at +0x100 set before
+ * each request (0xe70072) */
+struct Member05938c40_38 { /* derived name */
     u8 unknown0[0x20];
     Object016baa48 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
     Object00d6eeb0 *unknown30;       /* +0x30 */
     Object05938c40_38_38 *unknown38; /* +0x38 */
     Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
-    u8 unknown48[0x8];
+    Object016b9108 *unknown48;       /* +0x48 */
     Object05938c40_38_50 *unknown50; /* +0x50 */
+    u8 unknown58[0xa0];
+    void *loader;  /* +0xf8 */
+    int requested; /* +0x100 */
 };
 
 /* derived name: the object at +0xf70 of the game object: its string at
@@ -578,94 +596,6 @@ struct View01336680 { /* derived name */
     u8 unknown0[0x31e30];
     Object00c20c00 holder31e30; /* +0x31e30: handed by address to FUN_00c20c00 */
 };
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x28];
-    FileSystem05938c40 *fileSystem; /* +0x28 */
-    u8 unknown30[0x8];
-    Object05938c40_38
-        *unknown38; /* +0x38: its +0x30 is set at +0x40 of an object by FUN_00c68570 */
-    ScriptFunctions05938c40 *functions; /* +0x40 */
-    Holder0139d9f0 *unknown48;          /* +0x48 */
-    u8 unknown50[0x8];
-    /* +0x58: the views, one picked by +0x88 while bit 0 of the owner's
-     * flags is set (Object016a7650::currentView, FUN_01336680; how many not
-     * traced) */
-    View01336680 *views[6];
-    u32 current; /* +0x88 */
-    u8 unknown8c[0x24];
-    CommandQueue05938c40 *queue; /* +0xb0 */
-    Object016b7c28 *unknownb8;   /* +0xb8: tlg_game_object016b7c28.h */
-    /* +0xc0: the holder the RagdollExt objects are added to by their
-     * constructor (FUN_00d1da80) and taken out of by their destructor
-     * (FUN_00d1dc40), null when there is none (`test rdi, rdi` at 0xd15790
-     * and 0xd15801) */
-    Object00d1da80 *holderc0;
-    u8 unknownc8[0x8];
-    Dispatcher00c644d0 *links; /* +0xd0 */
-    /* +0xd8: the open script modules, from which FUN_00c1a0c0 takes a
-     * behaviour's module (FUN_00cb58b0; tlg_game_module00cb57e0.h) */
-    Pool00cb5ce0 *modules;
-    u8 unknowne0[0x10];
-    /* +0xf0: the emitters, each added by its constructor (FUN_00e871f0,
-     * 0xe873a9: `mov r15, [rax+0xf0]`) */
-    Emitters05938c40 *emitters; /* derived name */
-    Table00ca41c0 *objects;     /* +0xf8: the counted objects by name (derived name) */
-    /* +0x100: the lists of four classes of objects, each object added by
-     * its constructor (tlg_game_list00d62e30.h) */
-    List00d62e30 *unknown100;
-    World05938c40 *world; /* +0x108 */
-    u8 unknown110[0x4c];
-    /* +0x15c and +0x160: a number and a name the unique names of objects
-     * are made with (FUN_00cbabf0: "%d%s%d%p" of a number, the name's
-     * string, the number and the object) */
-    int unknown15c;
-    Name unknown160;
-    u8 unknown164[0x24];
-    /* +0x188: the longest step of a frame, in seconds: the debug command
-     * "minfps <n>" stores 1 / n here (FUN_00203850) */
-    float longestStep; /* derived name */
-    float
-        unknown18c; /* +0x18c: a time, by its use (FUN_00822740 takes the sine of five times it) */
-    u8 unknown190[0x4];
-    /* +0x194: a frame's time, the "edt" key of the script's table "Engine"
-     * (leaf_00c88150.cpp); timers add it (FUN_00b0ffe0), the script's
-     * "Tick" (FUN_013a64a0) and its mission events (FUN_008ee400) take it
-     * after the value at +0x19c */
-    float edt;
-    u8 unknown198[0x4];
-    float
-        unknown19c; /* +0x19c: a float (FUN_00a2a410 adds it, `vaddss xmm0, xmm0, [rdx+0x19c]`); FUN_007a9800 copies it whole into its two commands of kind 6, a load only stored that InstCombine makes an integer one */
-    u8 unknown1a0[0x20];
-    /* +0x1c0: 1 while the game is paused by the debug command "pause", 0
-     * again from "resume" (FUN_00203850) */
-    int paused; /* derived name */
-    u8 unknown1c4[0xd6c];
-    Commands05938c40 *commands; /* +0xf30: the game's commands by name (FUN_00c52070) */
-    u8 unknownf38[0x20];
-    Chunks05938c40 *chunks; /* +0xf58 */
-    u8 unknownf60[0x8];
-    /* +0xf68: the trophies, handed with a trophy's name to FUN_00cb5f90
-     * (leaf_001b3410.cpp, leaf_00ad11a0.cpp: `mov rdi, [rax+0xf68]`) */
-    Trophies00cb5f90 *trophies;
-    Object05938c40_f70 *unknownf70; /* +0xf70 */
-    /* +0xf78: the rigid-body snoopers: an RBSnoopExt adds itself to them
-     * from its constructor (FUN_00cf1d70, 0xceffbd); the script's
-     * RBSnooper_AllSuspend reads them (leaf_00cf2ab0.cpp) */
-    Object016b9a08 *snoopers; /* derived name */
-    int unknownf80;           /* +0xf80: set to 1 by FUN_00afcf70 */
-};
-
-static_assert(offsetof(Object05938c40, views) == 0x58 &&
-                  offsetof(Object05938c40, current) == 0x88 &&
-                  offsetof(Object05938c40, modules) == 0xd8 &&
-                  offsetof(Object05938c40, objects) == 0xf8,
-              "Object05938c40::modules");
-static_assert(offsetof(Object05938c40, trophies) == 0xf68 &&
-                  offsetof(Object05938c40, unknownf70) == 0xf70,
-              "Object05938c40::trophies");
-
-extern Object05938c40 *D_5938c40;
 
 /* derived name: the world's write lock held for a scope: the constructor
  * takes it (World05938c40::lockWrite) and the destructor gives it back
@@ -695,5 +625,8 @@ struct WorldWriteLock05938c40 { /* derived name */
     WorldWriteLock05938c40();
     ~WorldWriteLock05938c40();
 };
+
+/* the game object over the parts above (Object013b3a80) */
+#include "tlg_game_object013b3a80.h"
 
 #endif

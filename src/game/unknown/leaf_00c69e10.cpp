@@ -11,7 +11,7 @@
 // and runs extend's construct loop on a 32-bit counter behind a `cmp ebx,r15d; je` guard.
 void FUN_00c69e10(Owner00c69e10 *self, int index, Object016baa48 *object) /* derived name */
 {
-    const Object05938c40_38 *defaults = D_5938c40->unknown38;
+    const Member05938c40_38 *defaults = D_5938c40->unknown38;
     const unsigned size = index + 1;
     const unsigned count = self->slots.size();
     if (size > count) {
@@ -34,7 +34,7 @@ Object016baa48 *Owner00c69e10::slot(int index) const /* derived name */
 {
     if (unsigned(index) >= slots.size())
         return 0;
-    const Object05938c40_38 *defaults = D_5938c40->unknown38;
+    const Member05938c40_38 *defaults = D_5938c40->unknown38;
     Object016baa48 *object = static_cast<Object016baa48 *>(slots.at(index).get());
     if (object == defaults->unknown20)
         return 0;

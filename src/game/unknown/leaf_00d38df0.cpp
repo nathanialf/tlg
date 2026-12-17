@@ -60,8 +60,7 @@ void FUN_00d38df0(Member05938c40_a8 *member) /* derived name */
         Counted00906610 *object = it->get();
         done = done || start(object);
         u32 flags = object->flags38;
-        if ((flags & 0x40000) ||
-            (!(flags & 0x101) && object->unknown28 && object->unknown28->unknown21c))
+        if ((flags & 0x40000) || (!(flags & 0x101) && object->node && object->node->unknown21c))
             FUN_00d501d0(object, 0);
     }
 }

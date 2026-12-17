@@ -72,7 +72,7 @@ extern const char D_1599902[40];
  * registry is not tested for null */
 void FUN_00874ec0()
 {
-    ScriptFunctions05938c40 *functions = D_5938c40->functions;
+    Object016b89c8 *functions = D_5938c40->functions;
     FUN_00c87e30(functions, D_1599574, FUN_008751a0, D_1599584);
     FUN_00c87e30(functions, D_159959f, FUN_008752d0, D_15995b0);
     FUN_00c87e30(functions, D_15995c7, FUN_008753d0, D_15995d6);

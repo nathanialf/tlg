@@ -1,16 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object013b3a80.h"
 #include "tlg_types.h"
-
-struct ScriptFunctions05938c40; /* derived name */
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x40];
-    ScriptFunctions05938c40 *functions;
-};
-
-extern Object05938c40 *D_5938c40;
-
-void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
 
 /* The 36 script names this function hands to the registry, the base's own
  * string objects, in the order of the calls. */

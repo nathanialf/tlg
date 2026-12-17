@@ -27,13 +27,6 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type (leaf_00e75d30.cpp) */
 
-/* the script functions' registry (+0x40 of the game) as far as the word at
- * +0x7128, set while the "Tick" function runs (leaf_013a64a0.cpp) */
-struct ScriptFunctions05938c40 { /* derived name */
-    u8 unknown0[0x7128];
-    int ticking; /* +0x7128 */
-};
-
 extern Type00503fb0
     *D_59391e0; /* derived name: a type of node that stands for another (leaf_00e76250.cpp) */
 

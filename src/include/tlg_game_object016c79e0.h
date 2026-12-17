@@ -41,6 +41,12 @@ class Object016c79e0 : public Object016b85e0 /* derived name */
     virtual void slot8(); /* derived name; FUN_0092ac30 */
     virtual void slot9(); /* derived name; FUN_0092ac50 */
 
+    /* "sortID", read into a renderable's sort key (0x958bb7) */
+    int getSortID() const
+    {
+        return sortID;
+    }
+
   protected:
     int unknown238; /* +0x238: "Version": 10004 from the constructor, for a node whose components are kept (FUN_00925490) */
     u8 unknown23c[0x4];

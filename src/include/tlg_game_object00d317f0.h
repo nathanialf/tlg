@@ -8,6 +8,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_counted00760920.h"
 #include "tlg_game_object013b66f0.h"
 #include "tlg_math.h"
 
@@ -22,7 +23,8 @@ struct Tail00d317f0 { /* derived name */
 };
 
 /* derived names: two words and a pointer, an 8-byte block of its own at
- * +0x20, twenty-four locked arrays from +0x28 and seven more from +0x270
+ * +0x20, twenty-four locked arrays from +0x28 (the twenty-third of counted
+ * objects) and seven more from +0x270
  * (0x18 bytes each, their element types not traced), sixty-four 0x6e0-byte
  * records from +0x320 with their count at +0x1bb20 (FUN_00d34e50 raises
  * it), four cleared quadwords at +0x1bb28, a locked array at +0x1bb70 and
@@ -35,7 +37,12 @@ struct Object00d317f0 {              /* derived name */
     u64 unknown10;                   /* +0x10 */
     u64 unknown18;                   /* +0x18 */
     u64 *unknown20;                  /* +0x20: a block of its own, made cleared */
-    Array01343a80<u32> arrays28[24]; /* +0x28 */
+    Array01343a80<u32> arrays28[22]; /* +0x28 */
+    /* +0x238: counted objects, each skipped while null or its +0x30 is
+     * clear, read under the lock at +0x24c by FUN_0075de10 (0x75de79 to
+     * 0x75e224) */
+    Array01343a80<Counted00760920 *> objects238;
+    Array01343a80<u32> array250;     /* +0x250 */
     u64 unknown268;                  /* +0x268 */
     Array01343a80<u32> arrays270[7]; /* +0x270 */
     u8 unknown318[0x8];
@@ -57,7 +64,8 @@ struct Object00d317f0 {              /* derived name */
 };
 
 static_assert(
-    __builtin_offsetof(Object00d317f0, arrays270) == 0x270 &&
+    __builtin_offsetof(Object00d317f0, objects238) == 0x238 &&
+        __builtin_offsetof(Object00d317f0, arrays270) == 0x270 &&
         __builtin_offsetof(Object00d317f0, records) == 0x320 &&
         __builtin_offsetof(Object00d317f0, recordCount) == 0x1bb20 &&
         __builtin_offsetof(Object00d317f0, array1bb70) == 0x1bb70 &&

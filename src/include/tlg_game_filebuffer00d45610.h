@@ -7,50 +7,9 @@
 #include "tlg_types.h"
 
 #include "tlg_game_block.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_libc.h"
-
-/* derived names: the file system the game reads through (+0x28 of the
- * game; leaf_00c89850.cpp's FileSystem00c89850): a whole file read into a
- * block (slot 2), and the lock taken around a load (slots 23 and 24) */
-class FileSystem00d45610 /* derived name */
-{
-  public:
-    virtual void slot0();                                /* not traced */
-    virtual void slot1();                                /* not traced */
-    virtual char *readFile(const char *path, u32 *size); /* slot 2, derived name */
-    virtual void slot3();                                /* not traced */
-    virtual void slot4();                                /* not traced */
-    virtual void slot5();                                /* not traced */
-    virtual void slot6();                                /* not traced */
-    virtual void slot7();                                /* not traced */
-    virtual void slot8();                                /* not traced */
-    virtual void slot9();                                /* not traced */
-    virtual void slot10();                               /* not traced */
-    virtual void slot11();                               /* not traced */
-    virtual void slot12();                               /* not traced */
-    virtual void slot13();                               /* not traced */
-    virtual void slot14();                               /* not traced */
-    virtual void slot15();                               /* not traced */
-    virtual void slot16();                               /* not traced */
-    virtual void slot17();                               /* not traced */
-    virtual void slot18();                               /* not traced */
-    virtual void slot19();                               /* not traced */
-    virtual void slot20();                               /* not traced */
-    virtual void slot21();                               /* not traced */
-    virtual void slot22();                               /* not traced */
-    virtual void lock();                                 /* slot 23, derived name */
-    virtual void unlock();                               /* slot 24, derived name */
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x28];
-    FileSystem00d45610 *fileSystem; /* +0x28 */
-    u8 unknown30[0xf38 - 0x30];
-    int unknownf38; /* +0xf38: 1, nothing is loaded (FUN_00d457d0) */
-};
-
-extern Object05938c40 *D_5938c40;
 
 /* derived names: a file read whole through the game's file system: its
  * block, where its bytes start in it and how many, whether the block is

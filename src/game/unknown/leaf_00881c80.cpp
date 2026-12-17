@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016af2d8.h"
 #include "tlg_game_object016c8208.h"
 
@@ -12,17 +13,7 @@
  * of counted references at +0x1a8 (FUN_0138c8d0 with 0). The class is
  * Object016af2d8 (tlg_game_object016af2d8.h); what the callees do is not
  * traced. */
-struct ScriptFunctions05938c40; /* derived name */
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x40];
-    ScriptFunctions05938c40 *functions;
-};
-
-extern Object05938c40 *D_5938c40;
-
-void FUN_00c89a10(ScriptFunctions05938c40 *registry, const char *name); /* derived name */
-void FUN_00d6caf0(Object016c8208 *owner, Object016af2d8 *object);       /* derived name */
+void FUN_00d6caf0(Object016c8208 *owner, Object016af2d8 *object); /* derived name */
 
 void FUN_00881c80(Object016af2d8 *self) /* derived name */
 {

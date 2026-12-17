@@ -9,7 +9,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016ba190.h"
 #include "tlg_game_object016c79e0.h"
+#include "tlg_game_object016ccdf0.h"
 
 /* derived names: the key of an entry of the registry below, a name's index
  * held without a reference of its own (the entry's removal releases none) */
@@ -42,13 +44,27 @@ struct Entry0092a190 { /* derived name */
 struct Member057c9390_a8 { /* derived name */
     u8 unknown0[0x10];
     Array01343a80<Ref00503fb0<Object016c79e0>> entities10; /* +0x10, its lock at +0x24 */
-    u8 unknown28[0x68];
+    u8 unknown28[0x18];
+    /* +0x40, its lock at +0x54: the renderables of the class whose vtable
+     * is at 0x16c7b78, a reference each, appended by its slot 7
+     * (FUN_00958920, through FUN_009526a0) and taken out by its slot 8
+     * (FUN_00958c20) */
+    Array01343a80<Ref00503fb0<Object016ba190>> renderables40;
+    u8 unknown58[0x18];
+    /* +0x70, its lock at +0x84: the particle instance sets waiting to be
+     * taken in, a reference each, appended once by a set's slot 7
+     * (FUN_00968aa0) and moved to the array at +0x58 by FUN_0094cc40
+     * (0x94d014 to 0x94d1dc) */
+    Array01343a80<Ref00503fb0<Object016ccdf0>> pending70;
+    u8 unknown88[0x8];
     NameTable<Entry0092a190, 1024> nodes; /* +0x90 */
     u8 unknown20b0[0x100];
     int unknown21b0; /* +0x21b0 */
     int unknown21b4; /* +0x21b4 */
 };
 
+static_assert(__builtin_offsetof(Member057c9390_a8, renderables40) == 0x40, "the field's offset");
+static_assert(__builtin_offsetof(Member057c9390_a8, pending70) == 0x70, "the field's offset");
 static_assert(__builtin_offsetof(Member057c9390_a8, nodes) == 0x90, "the field's offset");
 static_assert(__builtin_offsetof(Member057c9390_a8, unknown21b0) == 0x21b0, "the field's offset");
 

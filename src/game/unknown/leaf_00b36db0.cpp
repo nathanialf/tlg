@@ -31,7 +31,7 @@ Object016b56c0::Object016b56c0(const Name &name)
     FUN_00c55dd0(goal.get(), this, 0);
     for (int i = 0; i < 2; ++i)
         extents[i].set(0.3f, 5.0f, 0.3f, 1.0f);
-    if (ScriptFunctions05938c40 *functions = D_5938c40->functions)
+    if (Object016b89c8 *functions = D_5938c40->functions)
         FUN_00c89b70(functions->state(), "NavmeshCheckerUpdate", FUN_00b36600);
 }
 

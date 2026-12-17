@@ -4,17 +4,9 @@
 #define TLG_GAME_NODE0086B4D0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object01347c00.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived names: the object the pointer at 0x5938c40 holds, as read here:
- * the int at +0x1a8 handed to every child */
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x1a8];
-    int unknown1a8; /* +0x1a8 */
-};
-
-extern Object05938c40 *D_5938c40;
 
 /* derived names: a child: slot 5 runs it on the context's object, the int
  * at +0x48 not zero when it is still running */

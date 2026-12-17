@@ -70,6 +70,13 @@ struct Element70d8016b89c8 {
  * at +0x70d8, an array of the requests a script made (FUN_00e6fc90 appends
  * to it: `mov ebx, [rsi+0x70f8]; lea eax, [rbx+1]; cmp eax, [rsi+0x70fc]`
  * at 0xe6ff71) at +0x70f0 and an array of names at +0x7110. */
+/* derived name: the script VM's thread the game's functions run on (the
+ * registry's +0x20) */
+struct ScriptThread00ad4580 { /* derived name */
+    u8 unknown0[0x8];
+    lua_State *state; /* +0x8 */
+};
+
 class Object016b89c8 /* derived name */
 {
   public:
@@ -81,9 +88,18 @@ class Object016b89c8 /* derived name */
         requests70f0.pushOwned(request);
     }
 
+    /* derived name: the state of the VM's thread, none without one */
+    lua_State *state() const
+    {
+        return thread ? thread->state : 0;
+    }
+
+    /* +0x8: the lock the game's calls into scripts take (tlg_game_scripteval00a2efa0.h) */
+    Mutex013847e0 mutex;
+    ScriptThread00ad4580 *thread; /* +0x20 */
+
   private:
-    Mutex013847e0 mutex8; /* +0x8 */
-    u8 unknown20[0x10];
+    u8 unknown28[0x8];
     Ref00503fb0<Object016b9108> held30; /* +0x30 */
     u8 unknown38[0x1050];
     Array05943280<Ref00503fb0<Element1088016b89c8>> array1088; /* +0x1088 */
@@ -96,6 +112,11 @@ class Object016b89c8 /* derived name */
     Array05943280<Holder00c8b1f0 *> requests70f0; /* +0x70f0 */
     u8 unknown7108[0x8];
     Array05943280<Name> names7110; /* +0x7110 */
+
+  public:
+    /* +0x7128: set while the script's "Tick" function runs
+     * (leaf_013a64a0.cpp), cleared by FUN_00c32940 (0xc3349a) */
+    int ticking; /* derived name */
 };
 
 #endif

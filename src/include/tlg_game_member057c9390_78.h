@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b1d98.h"
 #include "tlg_game_object016b2060.h"
+#include "tlg_game_object016b20d0.h"
 #include "tlg_game_object016b64f8.h"
 #include "tlg_game_object016b6590.h"
 #include "tlg_game_object016b67f0.h"
@@ -28,11 +29,16 @@
  * (lock +0x26c, 0xb4b791) and +0x270, which FUN_00a48710 drains (each
  * element of +0x258 appended to +0x240 by FUN_00a51b00, 0xa48d21) and
  * FUN_00a50ca0 (+0x270, 0xa50dc1) and FUN_00b4b730 (+0x258, 0xb4b890)
- * append to. A counted object: the game's record holds it by a counted
+ * append to; two arrays of references to Object016b1d98 with their locks
+ * at +0x358 and +0x370 (FUN_00a50e80 and FUN_00a51060 append to them,
+ * through FUN_00a51a40); the sound volumes (Object016b20d0) at +0x220 with
+ * their lock at +0x234. A counted object: the game's record holds it by a counted
  * reference (Object016a7650::held78, released by FUN_001bbc30), and a new
  * SoundTagSet is handed to it when there is one (0xb55481). */
 struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
-    u8 unknown10[0x90];
+    u8 unknownc[0x8c];
+    int unknown98; /* +0x98: 1 once a sound volume is added to +0x220 (0xa53a8c) */
+    u8 unknown9c[0x4];
     RecursiveLock05945a38 lock;                    /* +0xa0 */
     ObjectList00ce2900<Object016b67f0> objectsb8;  /* +0xb8 */
     ObjectList00ce2900<Object016b6ac8> objectsf0;  /* +0xf0 */
@@ -40,11 +46,22 @@ struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
     ObjectList00ce2900<Object016b2060> objects160; /* +0x160 */
     ObjectList00ce2900<Object016b6590> objects198; /* +0x198 */
     ObjectList00ce2900<Object016b1d98> objects1d0; /* +0x1d0: its lock at +0x204, 0xa514e0 */
-    u8 unknown208[0x38];
+    u8 unknown208[0x18];
+    /* +0x220: the sound volumes in use, their lock at +0x234 (FUN_00a537e0
+     * appends one through FUN_00a51bc0, 0xa53a05) */
+    Array01343a80<Ref00503fb0<Object016b20d0>> volumes220;
+    u8 unknown238[0x8];
     Array01343a80<Ref00503fb0<Object016b64f8>> objects240; /* +0x240 */
     Array01343a80<Ref00503fb0<Object016b64f8>> objects258; /* +0x258 */
     Array01343a80<Ref00503fb0<Object016b64f8>> objects270; /* +0x270 */
+    u8 unknown288[0x358 - 0x288];
+    Array01343a80<Ref00503fb0<Object016b1d98>> objects358; /* +0x358: lock 0xa50eb1 */
+    Array01343a80<Ref00503fb0<Object016b1d98>> objects370; /* +0x370: lock 0xa51091 */
 };
+
+static_assert(__builtin_offsetof(Member057c9390_78, unknown98) == 0x98, "the field's offset");
+static_assert(__builtin_offsetof(Member057c9390_78, volumes220) == 0x220, "the field's offset");
+static_assert(__builtin_offsetof(Member057c9390_78, lock) == 0xa0, "the field's offset");
 
 /* derived name: puts a new SoundTagSet in the list at +0x128 under the lock
  * (leaf_00a50a90.cpp; its constructor's call, 0xb55489) */

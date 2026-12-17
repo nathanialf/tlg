@@ -10,7 +10,7 @@
 #include "tlg_game_string01331840.h"
 
 /* derived names: the file system the game reads through (+0x28 of the
- * game; leaf_00d45610.cpp's FileSystem00d45610): whether a file is there,
+ * game; tlg_game_object01388080.h's FileSystem05938c40): whether a file is there,
  * a file opened and closed by its handle, its size, a seek and a read */
 class FileSystem00d44b30 /* derived name */
 {

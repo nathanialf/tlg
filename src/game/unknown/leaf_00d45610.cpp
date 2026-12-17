@@ -32,7 +32,7 @@ static inline void readRecord(Record00c71690 *record, const char *path, Object00
 Object00d45610 *FUN_00d45610(Object00d45610 *object, void *, const char *path,
                              u32 flags) /* derived name */
 {
-    FileSystem00d45610 *fileSystem = D_5938c40->fileSystem;
+    FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
     fileSystem->lock();
     Record00c71690 record;
     if (flags & 0x10)

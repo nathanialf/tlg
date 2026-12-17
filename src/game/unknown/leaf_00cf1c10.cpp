@@ -32,7 +32,7 @@ extern const char D_15b549c[39];
  * defined in the module. */
 void FUN_00cf1c10()
 {
-    if (ScriptFunctions05938c40 *functions = D_5938c40->functions) {
+    if (Object016b89c8 *functions = D_5938c40->functions) {
         FUN_00c87e30(functions, D_15b5395, FUN_00cf2610, D_15b53a6);
         FUN_00c87e30(functions, D_15b53b9, FUN_00cf27a0, D_15b53cc);
         FUN_00c87e30(functions, D_15b53e1, FUN_00cf2930, D_15b53f3);

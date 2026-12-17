@@ -37,6 +37,14 @@ class Object016baa48 : public Object016ba268 /* derived name */
 
     virtual ~Object016baa48();
 
+    /* kinds 1 and 2 keep their data in the buffer of their own and are
+     * held in the array at 0x59497d0 (FUN_00d662a0, FUN_00d65170: `dec eax;
+     * cmp eax, 1; ja` at 0xd65197) */
+    bool isDynamic() const /* derived name */
+    {
+        return type == 1 || type == 2;
+    }
+
     /* the data: the memory of the object's buffer (Object016b7108) for a
      * kind other than 1 and 2, else the buffer of its own */
     const void *data() const /* derived name */
@@ -80,9 +88,16 @@ static_assert(sizeof(Object016baa48) == 0x88 && __builtin_offsetof(Object016baa4
                   __builtin_offsetof(Object016baa48, dataFormat) == 0x84,
               "Object016baa48: the registered StreamBuffer");
 
-/* derived name: the data set from count elements of stride bytes */
-void FUN_00d662a0(Object016baa48 *self, int kind, unsigned count, unsigned stride, const void *data,
-                  int unknown5, int unknown6, int unknown7); /* derived name */
+/* derived name: the data set from count elements of stride bytes
+ * (leaf_00d662a0.cpp); 1 is returned (`mov eax, 1` at 0xd66511, tested by
+ * the caller at 0xcc660a) */
+int FUN_00d662a0(Object016baa48 *self, int kind, unsigned count, unsigned stride, const void *data,
+                 int unknown5, int unknown6, int unknown7); /* derived name */
+/* derived name: the buffer taken out of the array at 0x59497d0 where it
+ * was held (kinds 1 and 2, bit 6 of the data's flags clear: the same tests
+ * as FUN_00d662a0's append, under the lock at 0x59497e4 from 0xd651b5);
+ * FUN_00d662a0 calls it first (not written) */
+void FUN_00d65170(Object016baa48 *self); /* derived name */
 /* derived name: room for `n` more elements (leaf_00d66530.cpp) */
 char *FUN_00d66530(Object016baa48 *self, unsigned n); /* derived name */
 

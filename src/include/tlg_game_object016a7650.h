@@ -9,7 +9,9 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b1bc8.h"
+#include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
+#include "tlg_game_object016ae890.h"
 #include "tlg_game_tracking00830610.h"
 #include "tlg_game_view01336680.h"
 
@@ -20,8 +22,9 @@
  * first). Not a counted object (slot 2 is FUN_001bd010, not a release).
  * The destructor releases the 39 counted references from +0x8 to +0x138,
  * last first. The other files read the same object through partial views
- * (Game057c9390, Record057c9390, World057c9390), not yet
- * merged into this class. The destructor is the class's key function
+ * (Game057c9390, Record057c9390), not yet merged into this class; the
+ * view tlg_game_object016aed28.h had (World057c9390: +0x38 and +0x60) is
+ * merged (round 1972S). The destructor is the class's key function
  * (leaf_001bbc30.cpp), so that unit emits the vtable and the destructors. */
 class Object016a7650 /* derived name */
 {
@@ -55,6 +58,20 @@ class Object016a7650 /* derived name */
         return held118.get();
     }
 
+    /* the game's object at +0x38, which holds the arrays FUN_00296790
+     * searches (`mov rax, [rax+0x38]` after the load of 0x57c9390) */
+    Object016a78c8 *game() const /* derived name */
+    {
+        return held38.get();
+    }
+
+    /* the list at +0x60 the volumes' slot 8 hands an object with no end to
+     * (FUN_00845600, 0x83de30) */
+    Object016b9108 *list60() const /* derived name */
+    {
+        return held60.get();
+    }
+
     /* the cameras at +0x40, null when there are none (the camera's
      * constructor and destructor test them, `test rdi, rdi` at 0x617a9f) */
     Cameras00617af0 *cameras() const /* derived name */
@@ -66,6 +83,20 @@ class Object016a7650 /* derived name */
     List01336680 *list90() const /* derived name */
     {
         return held90.get();
+    }
+
+    /* the game objects by type at +0x48 (FUN_0075de10 finds a type's
+     * objects in it, 0x75e238) */
+    Object016ae890 *gameObjects() const /* derived name */
+    {
+        return held48.get();
+    }
+
+    /* the owner of the views at +0x98 (FUN_0075de10 tests bit 0 of its
+     * flags, 0x75de39) */
+    Owner01336680 *viewOwner() const /* derived name */
+    {
+        return held98.get();
     }
 
     /* the view in use: the owner's at +0x98, or while bit 0 of its flags is
@@ -90,9 +121,9 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> held20;    /* +0x20 */
     Ref00503fb0<Object016b9108> held28;    /* +0x28 */
     Ref00503fb0<Object016b9108> held30;    /* +0x30 */
-    Ref00503fb0<Object016b9108> held38;    /* +0x38 */
+    Ref00503fb0<Object016a78c8> held38;    /* +0x38 */
     Ref00503fb0<Cameras00617af0> held40;   /* +0x40 */
-    Ref00503fb0<Object016b9108> held48;    /* +0x48 */
+    Ref00503fb0<Object016ae890> held48;    /* +0x48 */
     Ref00503fb0<Object016b9108> held50;    /* +0x50 */
     Ref00503fb0<Object016b9108> held58;    /* +0x58 */
     Ref00503fb0<Object016b9108> held60;    /* +0x60 */

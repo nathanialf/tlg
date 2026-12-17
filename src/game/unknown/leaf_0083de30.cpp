@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aed28.h"
 
 /* derived names: slot 8 of the class at 0x16aed28: the contacts cleared,
@@ -12,5 +13,5 @@ void Object016aed28::slot8()
     unknown2c0 = unknown554;
     unknown24 |= 0x20000;
     if (!end238 && !end240)
-        FUN_00845600(D_57c9390->list60, this);
+        FUN_00845600(D_57c9390->list60(), this);
 }

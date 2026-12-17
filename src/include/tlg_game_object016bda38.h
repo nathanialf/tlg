@@ -5,30 +5,8 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013b3a80.h"
 
-/* derived names: the record the pointer at 0x5938c40 holds, and the record
- * at its +0x38, whose object at +0x30 the constructor below takes. */
-struct Member05938c40_38 {
-    u8 unknown0[0x30];
-    Object016b9108 *unknown30;
-    Object016b9108 *unknown38; /* +0x38: fills empty references in FUN_00c9bf10 */
-    u8 unknown40[0x8];
-    Object016b9108 *unknown48; /* +0x48: set by Object016b8b70's constructor (0xc9af44) */
-    Object016b9108 *unknown50; /* +0x50: the same */
-    u8 unknown58[0xa0];
-    void *loader;  /* +0xf8: handed to FUN_00e96620 (0xe70094) */
-    int requested; /* +0x100: set before each request (0xe70072) */
-};
-
-class Object016b89c8; /* tlg_game_object016b89c8.h */
-
-struct Object05938c40 {
-    u8 unknown0[0x38];
-    Member05938c40_38 *unknown38;
-    Object016b89c8 *unknown40; /* +0x40: holds the scripts' requests (0xe6fd61) */
-};
-
-extern Object05938c40 *D_5938c40;
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: the class whose vtable is at 0x16bda38
