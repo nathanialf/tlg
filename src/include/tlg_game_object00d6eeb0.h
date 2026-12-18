@@ -47,18 +47,15 @@ class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Text
     /* inlined in the creator FUN_00d6de50 (Texture, regs 0x5989e80: 0x90
      * bytes, parent RenderResource) and the TextureArray creator
      * FUN_00e97eb0: the base's list insertion, the vptr, then the fields
-     * (0xd6dfc9 to 0xd6dfee: 1, 0x57, 4 and 1 in one xmm store from
-     * 0x15488c0; the levels the shared default D_57ac878) */
-    Object00d6eeb0(const Name &name)
-        : Object016ba268(name), data(0), unknown48(0), unknown4c(0), format(0), size(0),
-          unknown60(1), levels(&D_57ac878), flag0(0), flag1(0), flag2(0), flag3(0), flag4(0),
-          fileData(0), fileSize(0), width(0), height(0)
-    {
-        unknown4c = 1;
-        format = 0x57;
-        bytesPerPixel = 4;
-        levelCount = 1;
-    }
+     * (0xd6dfc9 to 0xd6dfee): the data and +0x48 / +0x4c zero (one xmm) and
+     * +0x60 one from the initialiser list, then the body in its order: the
+     * size, 1, 0x57, 4 and 1 at +0x4c (one xmm from 0x15488c0, stored after
+     * the size and before the levels), the levels the shared default
+     * D_57ac878, the flags and the file's fields. Defined with the Texture
+     * creator (leaf_00d6de50.cpp): TextureArray's creator inlines it only at
+     * the link, after its MemCpyOpt has seen the Texture vptr between +0x38
+     * and +0x40 (the two stores kept apart, 0xe9801d, 0xe98025) */
+    Object00d6eeb0(const Name &name);
 
     virtual ~Object00d6eeb0();
     /* slot 5, run by the renderer for an asset with flags (+0x20) before

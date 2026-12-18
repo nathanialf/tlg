@@ -10,12 +10,6 @@
  * Object016b9108's constructor, and the object constructed in place: the
  * constructor of Object016b85e0, 0xc55320, is called out of line, the rest
  * inlined. */
-// NONMATCHING: 75/92 single-file (TLS lines the single-file form), only the
-// three dwords at +0x260..+0x268: the base stores 1, 0, 1 apart (0x47e62d,
-// 0x47e638, 0x47e643), here +0x260 and +0x264 merged into one eight-byte
-// store. The fields in the initialiser list (compile 1) also merged them and
-// ordered +0x248 later; the body form (compile 2) fixed the rest. Lead: what
-// keeps the 1/0 pair apart in the base (c2a5d0's 0/1 pair is merged there)
 Object016b85e0 *FUN_0047e4e0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a9e70));

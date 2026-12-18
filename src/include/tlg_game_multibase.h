@@ -146,29 +146,84 @@ class Class137ba70 /* derived name */
     void FUN_0137ba70(int bits);
 };
 
+/* The class whose vtable is at 0x16cef10 (config/vtables.derived.base.txt;
+ * stored by FUN_00b37fd0 and FUN_00b38190 after the root's constructor): the
+ * slots of Class137ba70 and a pure slot 9 (0x16cef68); its members follow
+ * its vptr stores in both creators: the linked object at +0x40 cleared, then
+ * the lock at +0x48, which slot 9 of the class at 0x16b57c0 takes
+ * (FUN_00b383d0: `lock cmpxchg [rdi+0x48]` at 0xb38405) and whose volatile
+ * store keeps this class's vptr stores in both creators (0xb3810b,
+ * 0xb382c4). */
+class Object016cef10 : public Class137ba70 /* derived name */
+{
+  public:
+    Object016cef10(const Name &name) : Class137ba70(name), linked(0) {}
+
+    /* slot 9, derived name: FUN_00b383d0 in the class at 0x16b57c0 takes the
+     * lock at +0x48; 0x42d0's `return 0` in the class at 0x16b5720; the
+     * parameter not traced */
+    virtual void *slot9(void *context) = 0;
+
+    Class137ba70 *linked; /* +0x40, derived name: its slot 6 asked with the bit cleared */
+    Lock059458a4 lock48;  /* +0x48 */
+    /* +0x4c: not stored by the constructor; the class's 0x50 bytes (the
+     * registered parent's size) keep the fields built on it from +0x50 */
+    u8 unknown4c[0x4];
+};
+
+/* derived name: the fields "TricoCollisionNormal" registers from +0x50 to
+ * +0x68 (regs.txt: FUN_0092ddb0 0x9313e8; kinds from the descriptors: 0, an
+ * int, at +0x50, +0x64 and +0x68 (0x153a2a0), 4, a float, from +0x54 to
+ * +0x60 (0x153a270)), set by a constructor of their own: FUN_00b38190 stores
+ * them after Object016cef10's members and BEFORE the vptrs of the class at
+ * 0x16b57c0 (0xb38301..0xb38320, then 0xb38327), which a member initialiser
+ * of that class cannot do; this class's own vptr stores are dead under
+ * those. */
+class Collision016b57c0 : public Object016cef10 /* derived name */
+{
+  public:
+    Collision016b57c0(const Name &name)
+        : Object016cef10(name), collisionY(0), reflectionCoff(1.0f), frictionCoff(1.0f),
+          rotateCoff(1.0f), rotateCoff60(1.0f), impactOp(0), decalOnFire(0)
+    {
+    }
+
+  private:
+    int collisionY;       /* +0x50: "collisionY" */
+    float reflectionCoff; /* +0x54: "reflectionCoff" */
+    float frictionCoff;   /* +0x58: "frictionCoff" */
+    float rotateCoff;     /* +0x5c: "rotateCoff" */
+    float rotateCoff60;   /* +0x60: registered "rotateCoff" a second time; derived name */
+    int impactOp;         /* +0x64: "impactOp" */
+    int decalOnFire;      /* +0x68: "decalOnFire" */
+};
+
 /* The class whose vtable is at 0x16b57c0 (stored by FUN_00b38190 and
  * FUN_01395730): slots 2, 7 and 8 and the thunks' offsets as Class137ba70's,
  * slots 5 and 6 its own (FUN_00b386b0, the same body as FUN_0137ba50, its
  * thunk FUN_00b386c0 in the base at +0x30; FUN_00b38650), slot 9 FUN_00b383d0
- * not traced; two counted references at +0x70 and +0x78 (released by its
- * destructor). Derived from Class137ba70 as a model of the shared slots. */
-class Object016b57c0 : public Class137ba70 /* derived name */
+ * (it takes the lock at +0x48); two counted references at +0x70 and +0x78
+ * (released by its destructor). Registered as "TricoCollisionNormal"
+ * (regs.txt: 0x80 bytes, parent "ParticleCollisionObjectInformation" of 0x50
+ * bytes, the size of Object016cef10), "DecalFx" (kind 0xc, an object,
+ * 0x153a2b0) at +0x70. Its creator FUN_00b38190 inlines the constructor
+ * after the root's 0xcb6310. */
+class Object016b57c0 : public Collision016b57c0 /* derived name */
 {
   public:
+    Object016b57c0(const Name &name) : Collision016b57c0(name) {}
+
     void FUN_0137ba50();
     int FUN_00004340(int mask) const;
     /* slots 0 and 1: FUN_01395700 (a jump to the D2 FUN_01395730) and
      * FUN_01395710 (leaf_01395700.cpp) */
     virtual ~Object016b57c0();
-    virtual void FUN_00b383d0(); /* derived name: slot 9; not traced */
-
-    Class137ba70
-        *linked; /* +0x40, derived name: its slot 6 asked with the bit cleared (FUN_00b38650) */
+    void *slot9(void *context); /* FUN_00b383d0; not traced */
 
   private:
-    u8 unknown48[0x28];
-    Ref00503fb0<Object016b9108> held70; /* +0x70: released by the destructor */
-    Ref00503fb0<Object016b9108> held78; /* +0x78: released by the destructor */
+    u8 unknown6c[0x4];
+    Ref00503fb0<Object016b9108> DecalFx; /* +0x70: "DecalFx", released by the destructor */
+    Ref00503fb0<Object016b9108> held78;  /* +0x78: released by the destructor */
 };
 
 /* derived names: what slot 9 of the class at 0x16b1168 (FUN_009611a0) makes
@@ -250,26 +305,54 @@ class Object016b10c8 : public Object016ccce8 /* derived name */
     Object016b9108 *slot9(const RenderSource009611a0 *source); /* 0x42d0, not traced */
 };
 
-/* The class whose vtable is at 0x16b5720 (stored by FUN_00b37fd0): the slots
- * of Class137ba70 but slot 6, its own (FUN_00b38370, its thunk in the base at
- * +0x28). */
-class Class16b5720 : public Class137ba70 /* derived name */
+/* The class whose vtable is at 0x16b5720 (config/vtables.derived.base.txt;
+ * stored by FUN_00b37fd0): the slots of Object016cef10 but slot 6, its own
+ * (FUN_00b38370, its thunk in the base at +0x28), and slot 9, 0x42d0's
+ * `return 0` (0x16b5778; declared). No members of its own: 0x50 bytes
+ * (FUN_00b37fd0: `mov edi, 0x50`). */
+class Object016b5720 : public Object016cef10 /* derived name */
 {
   public:
-    int FUN_00004340(int mask) const;
+    Object016b5720(const Name &name) : Object016cef10(name) {}
 
-    Class137ba70 *linked; /* +0x40, derived name: its slot 6 asked with the bit cleared */
+    int FUN_00004340(int mask) const;
+    void *slot9(void *context); /* 0x42d0, not traced */
 };
 
-/* The class whose vtable is at 0x16b5900 (stored by FUN_00b3da40): the slots
- * of Class137ba70 but slot 6, its own (FUN_00b3ddf0, its thunk in the base at
- * +0x28). */
-class Class16b5900 : public Class137ba70 /* derived name */
+/* The class whose vtable is at 0x16cf1c0 (config/vtables.derived.base.txt;
+ * stored by FUN_00b3da40 and FUN_00b3dc00 after the root's constructor): the
+ * slots of Class137ba70 and a pure slot 9 (0x16cf218); its members follow
+ * its vptr stores in both creators: two pointers at +0x40 cleared in one
+ * 16-byte store, then the lock at +0x50, which slot 9 of the class at
+ * 0x16b59a0 takes (FUN_00b3de50: `lock cmpxchg [rdi+0x50]` at 0xb3de85) and
+ * whose volatile store keeps this class's vptr stores in both creators
+ * (0xb3db74, 0xb3dd42). */
+class Object016cf1c0 : public Class137ba70 /* derived name */
 {
   public:
-    int FUN_00004340(int mask) const;
+    Object016cf1c0(const Name &name) : Class137ba70(name), linked(0), unknown48(0) {}
+
+    /* slot 9, derived name: FUN_00b3de50 in the class at 0x16b59a0 takes the
+     * lock at +0x50; the parameter not traced */
+    virtual void *slot9(void *context) = 0;
 
     Class137ba70 *linked; /* +0x40, derived name: its slot 6 asked with the bit cleared */
+    void *unknown48;      /* +0x48: null from the constructor; not traced */
+    Lock059458a4 lock50;  /* +0x50 */
+};
+
+/* The class whose vtable is at 0x16b5900 (config/vtables.derived.base.txt;
+ * stored by FUN_00b3da40): the slots of Object016cf1c0 but slot 6, its own
+ * (FUN_00b3ddf0, its thunk in the base at +0x28), and slot 9, 0x42d0's
+ * `return 0` (0x16b5958; declared). No members of its own: 0x58 bytes
+ * (FUN_00b3da40: `mov edi, 0x58`). */
+class Object016b5900 : public Object016cf1c0 /* derived name */
+{
+  public:
+    Object016b5900(const Name &name) : Object016cf1c0(name) {}
+
+    int FUN_00004340(int mask) const;
+    void *slot9(void *context); /* 0x42d0, not traced */
 };
 
 /* The class whose vtable is at 0x16cd110 (config/vtables.derived.base.txt;
@@ -333,24 +416,46 @@ class Object016b15a0 : public Object016cd110 /* derived name */
     void *slot9(void *context); /* 0x42d0, not traced */
 };
 
-/* What the class at 0x16b5860 adds to Class137ba70: a base with no virtual
- * function, so the class's destructor (0x137bac0, slot 0, shared with the
- * class at 0x16b0c50) stores no vptr of its own: the record at +0x60
- * destroyed (0x137bcf0), then the base at +0x30's vptr and reference and the
- * root class's. */
-struct Links16b5860 /* derived name */
+/* The class whose vtable is at 0x16cc758 (config/vtables.derived.base.txt;
+ * stored by FUN_00b386f0 and FUN_0091b770 after the root's constructor): the
+ * slots of Class137ba70 and a pure slot 9 (0x16cc7b0); its members follow
+ * its vptr stores: the three children from +0x40 cleared, then the lock at
+ * +0x58, which slot 9 of the class at 0x16b0c50 takes (FUN_009232e0:
+ * `lock cmpxchg [rdi+0x58]` at 0x923315, released at 0x9234d4 after it sets
+ * +0x50) and whose volatile store keeps this class's vptr stores in the
+ * creators (0xb38824, 0xb38848). Its destructor stores no vptr of its own
+ * (its members' are trivial), so the class at 0x16b5860's (0x137bac0, slot
+ * 0, shared with the class at 0x16b0c50) has none either. */
+class Object016cc758 : public Class137ba70 /* derived name */
 {
+  public:
+    Object016cc758(const Name &name) : Class137ba70(name), child40(0), child48(0), child50(0) {}
+
+    /* slot 9, derived name: FUN_009232e0 in the class at 0x16b0c50 takes
+     * the lock at +0x58; 0x42d0's `return 0` in the class at 0x16b5860; the
+     * parameter not traced */
+    virtual void *slot9(void *context) = 0;
+
     Class137ba70 *child40; /* +0x40, derived name: asked with the whole mask */
     Class137ba70 *child48; /* +0x48, derived name: asked when bit 0 is set */
     Class137ba70 *child50; /* +0x50, derived name: asked when bit 2 is set */
-    u8 unknown58[0x8];
-    Object0137bcf0 unknown60; /* +0x60 */
+    Lock059458a4 lock58;   /* +0x58 */
 };
 
-class Class16b5860 : public Class137ba70, public Links16b5860 /* derived name */
+/* "ParticleGenerateObjectInformation" (regs.txt: 0x118 bytes, registered at
+ * 0x5832ff8): Object016cc758 and the generator's record at +0x60 as a second
+ * base, whose fields the class registers (+0x70 to +0x110); the record's
+ * constructor runs before this class's vptr stores (0xb3897d, after the
+ * record's last field at 0xb38973). Its destructor (0x137bac0) destroys the
+ * record (0x137bcf0), then the base at +0x30's vptr and reference and the
+ * root class's. Slot 9 is 0x42d0's `return 0` (0x16b58b8). */
+class Object016b5860 : public Object016cc758, public Object0137bcf0 /* derived name */
 {
   public:
+    Object016b5860(const Name &name) : Object016cc758(name) {}
+
     int FUN_00004340(int mask) const;
+    void *slot9(void *context); /* 0x42d0, not traced */
 };
 
 /* derived name: what the first function of RefHolder013974c0
@@ -605,19 +710,23 @@ class Object016b1468 : public Object016ccff8 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
 };
 
-class Object016b59a0 : public Class137ba70 /* derived name */
+class Object016b59a0 : public Object016cf1c0 /* derived name */
 {
   public:
+    /* inlined in its creator FUN_00b3dc00 after Object016cf1c0's members and
+     * this class's vptrs: the array at +0x58 empty, its heap the current
+     * one, its lock made free (0xb3dd7f..0xb3ddb0) */
+    Object016b59a0(const Name &name) : Object016cf1c0(name) {}
+
     virtual ~Object016b59a0();
     void FUN_0137ba50();              /* FUN_00b3e270 */
     int FUN_00004340(int mask) const; /* FUN_00b3e130 */
-    /* Slot 9: FUN_00b3de50. */
-    virtual void slot9(); /* derived name; not traced */
+    void *slot9(void *context);       /* FUN_00b3de50; not traced */
 
   private:
-    Class137ba70 *child40; /* +0x40, derived name: asked when bit 1 is set */
-    u8 unknown48[0x10];
-    Object0134f620 unknown58; /* +0x58 */
+    /* +0x58: an array with its lock: the lock word at +0x6c made free last
+     * (0xb3ddb0) */
+    Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
 };
 
 /* The class whose vtable is at 0x16cd098 (config/vtables.derived.base.txt,

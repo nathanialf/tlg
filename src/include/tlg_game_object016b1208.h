@@ -56,7 +56,8 @@ class Object016b1208 : public Object016ccdf0 /* derived name */
     /* inlined in the creator FUN_00961bf0 (0x68 bytes, the size registered
      * for AdapterParticleInstanceSet, parent ParticleInstanceSet, at
      * 0x58218b8): after the base's stores, the vptr, the entries and their
-     * count cleared, +0x5c one, +0x60 zero (0x961d36 to 0x961d51) */
+     * count cleared, +0x5c one, the lock made free (0x961d36 to 0x961d51:
+     * three dword stores, the lock's volatile store ending the run) */
     Object016b1208(const Name &name) : Object016ccdf0(name), entries50(0), count58(0), unknown5c(1)
     {
     }

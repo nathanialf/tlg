@@ -7,12 +7,16 @@
  * file emits the vtable. */
 Object016cae48::~Object016cae48() {}
 
-// NONMATCHING: 0x13534f0's blocks: the base stores each block's 0x10..0x47
-// as one run of 4-byte constants (ymm at +0x10, xmm at +0x30, two dwords),
-// the words merged with the floats; the build SLP-vectorizes the floats
-// alone (xmm at +0x10, the words, xmm at +0x28 and +0x38), the same with the
-// block's constructor in reset()'s unit; the TLS reads general-dynamic in
-// the probe (leaf_0139e0d0.cpp)
+// NONMATCHING: 0x13534f0 (566 B; here 602): the first block as the base
+// (ymm at +0x70, vmovaps at +0x90, dwords at +0xa0..+0xa8: the copies of
+// FLOAT_ZERO / FLOAT_ONE are integer stores in one chain with the words, the
+// aligned vector at +0x30 a float chain of its own); the second splits (dword
+// at +0xc0, xmm at +0xc4): the link's SLP takes the object's stores in chunks
+// of 16 and the vector at +0x30, already one store from the unit stage, is
+// not counted, so +0xc0 closes the first chunk. The base's chunks (+0xa0 and
+// +0xf0 their ends) need the four lanes at +0x30 still scalar at the link,
+// i.e. not vectorised at the unit stage (a unit-stage chunk end between +0x98
+// and +0x9c); the TLS reads general-dynamic in the probe (leaf_0139e0d0.cpp)
 /* derived name: FUN_013534f0, the constructor: the two blocks made, no
  * references, a new Object016c70d0 (value-initialised: zeroed, then its
  * arrays made) put in the reference at +0x128 by exchange, then every

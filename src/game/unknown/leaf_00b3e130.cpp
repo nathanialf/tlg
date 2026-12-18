@@ -12,8 +12,8 @@
 int Object016b59a0::FUN_00004340(int mask) const
 {
     int result = flags;
-    if ((mask & 2) && child40)
-        result |= child40->FUN_00004340(mask & ~2);
+    if ((mask & 2) && linked)
+        result |= linked->FUN_00004340(mask & ~2);
     unsigned count = unknown58.size();
     for (unsigned i = 0; i < count; ++i) {
         Ref00503fb0<Object016b9108> child(unknown58.at(i));

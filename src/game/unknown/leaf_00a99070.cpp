@@ -9,13 +9,9 @@
  * bytes are allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place: the
  * constructor of Object016b85e0, 0xc55320, is called out of line, the rest
- * inlined. */
-// NONMATCHING: 83/88, only the order of the stores after the base's
-// constructor: the base stores the two references at +0x260 first
-// (`vxorps xmm0`; `vmovups [r15+0x260]` at 0xa99192), then +0x238..+0x257
-// (32 bytes) and +0x258; here the 32 bytes first and the references last.
-// The fields assigned in the constructor's body gave the same (refuted,
-// round 1826D)
+ * inlined. The angle is FLOAT_ZERO's copy (constructor), so the references'
+ * zero (one memset at stage 1) is stored before +0x238..+0x25b (one memset
+ * of the link, 0xa99192..0xa991a8). */
 Object016b85e0 *FUN_00a99070(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b2b90));

@@ -22,7 +22,9 @@ class Object016a9e70 : public Object016b85e0 /* derived name */
   public:
     /* inlined in the creator: the base built from the name, the Name's
      * constructor (its store first, 0x47e60e), then the fields set in the body
-     * (0x47e619..0x47e64e) */
+     * (0x47e619..0x47e64e), the integers before the floats: the floats' vector
+     * store (0x47e64e) ends the run, so the three dwords +0x260..+0x268 stay
+     * apart as the base's */
     Object016a9e70(const Name &name) : Object016b85e0(name)
     {
         debugDisp = 0;
@@ -30,13 +32,13 @@ class Object016a9e70 : public Object016b85e0 /* derived name */
         debugSuspend = 0;
         debugSoldier = 0x80;
         debugEnableNeckHeightDiff = 0;
+        debugUseTwoHandsCapture = 1;
+        debugNeverDying = 0;
+        debugPartsParticle = 1;
         debugNeckHeightDiff = 0.0f;
         debugThowSpearIntervalTimeAL = -1.0f;
         debugThowSpearIntervalTimeCHBefore = -1.0f;
         debugThowSpearIntervalTimeCHAfter = -1.0f;
-        debugUseTwoHandsCapture = 1;
-        debugNeverDying = 0;
-        debugPartsParticle = 1;
     }
 
     virtual ~Object016a9e70();

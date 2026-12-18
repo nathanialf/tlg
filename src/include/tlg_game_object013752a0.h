@@ -75,19 +75,9 @@ class Object013752a0 /* derived name */
     int FUN_01376380() const;
     void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38, in both vtables */
 
-    /* +0x130 to +0x148: seven floats FUN_01376390 hands to the view, the
-     * one at +0x13c its field of view in degrees (one added, then halved
-     * into radians for tanf) */
-    float unknown130;  /* +0x130 */
-    float unknown134;  /* +0x134 */
-    float unknown138;  /* +0x138 */
-    float fieldOfView; /* +0x13c: derived name */
-    float unknown140;  /* +0x140 */
-    float unknown144;  /* +0x144 */
-    float unknown148;  /* +0x148 */
-    u8 unknown14c[0x4];
-    float unknown150; /* +0x150: copied to +0x400 by FUN_01375860 */
-    u8 unknown154[0x1fc - 0x154];
+    /* +0x130 to +0x154: the record's ripple floats and its wait (+0x90 to
+     * +0xb4 of Object0137bcf0) */
+    u8 unknown158[0x1fc - 0x158];
     float unknown1fc; /* +0x1fc: with +0x200, tested against 0 by FUN_01376390 */
     float unknown200; /* +0x200 */
     u8 unknown204[0x254 - 0x204];

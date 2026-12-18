@@ -4,14 +4,30 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object00d6eeb0.h"
 
+Object00d6eeb0::Object00d6eeb0(const Name &name)
+    : Object016ba268(name), data(0), unknown48(0), unknown4c(0), format(0), unknown60(1)
+{
+    size = 0;
+    unknown4c = 1;
+    format = 0x57;
+    bytesPerPixel = 4;
+    levelCount = 1;
+    levels = &D_57ac878;
+    flag0 = 0;
+    flag1 = 0;
+    flag2 = 0;
+    flag3 = 0;
+    flag4 = 0;
+    fileData = 0;
+    fileSize = 0;
+    width = 0;
+    height = 0;
+}
+
 /* derived name: the creator of Object00d6eeb0 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
  * (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 92/109 (the same under D113): store order (class S): the base stores the xmm of
-// 1, 0x57, 4, 1 at +0x4c (from 0x15488c0) between +0x5c and +0x68; here
-// after +0x88. With the four values in the initialiser list instead, the
-// zero xmm at +0x40 splits (82/110).
 Object016b9108 *FUN_00d6de50(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object00d6eeb0));

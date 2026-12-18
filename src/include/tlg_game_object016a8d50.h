@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016A8D50_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
@@ -14,13 +15,20 @@
 class Object016a8d50 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator: the base built from the name, the vptr, 0 at +0x24,
-     * the 48 bytes from +0x30 cleared, 12.0, 15.0 and 1.0 at +0x60 and again
-     * at +0x6c, and the 32 bytes from +0x80 cleared */
+    /* inlined in the creator: the base built from the name, the vptr, 12.0,
+     * 15.0 and 1.0 at +0x6c (the initialiser list, 0x37a582 to 0x37a590);
+     * then the body: 0 at +0x24, the 48 bytes from +0x30 cleared, 12.0, 15.0
+     * and 1.0 at +0x60, and the 32 bytes from +0x80 cleared (0x37a597 to
+     * 0x37a5bd; the clear between keeps +0x60 to +0x6c four scalar stores) */
     Object016a8d50(const Name &name)
-        : Object016b9108(name), unknown24(0), unknown30(), unknown60(12.0f), unknown64(15.0f),
-          unknown68(1.0f), unknown6c(12.0f), unknown70(15.0f), unknown74(1.0f), unknown80()
+        : Object016b9108(name), unknown6c(12.0f), unknown70(15.0f), unknown74(1.0f)
     {
+        unknown24 = 0;
+        memset(unknown30, 0, sizeof(unknown30));
+        unknown60 = 12.0f;
+        unknown64 = 15.0f;
+        unknown68 = 1.0f;
+        memset(unknown80, 0, sizeof(unknown80));
     }
 
     virtual ~Object016a8d50();

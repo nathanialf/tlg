@@ -6,6 +6,8 @@
 #include "tlg_game_object00d30550.h"
 #include "tlg_game_node.h"
 
+extern const float FLOAT_ZERO;
+
 /* derived names: the class whose vtable is at 0x16ba2c8
  * (config/vtables.derived.base.txt, stored by FUN_00d42af0 FUN_00d42cb0), derived from
  * Object016ba268 (the class whose destructor is 0xd30550): the base's slots and fields are not traced,
@@ -20,7 +22,8 @@ class Object016ba2c8 : public Object016ba268 /* derived name */
      * vptr, then +0x40 to +0x7c cleared (two overlapping ymm stores,
      * 0xd42c67, 0xd42c6d) and the references (0xd42c5a) */
     Object016ba2c8(const Name &name)
-        : Object016ba268(name), unknown40(0), xoff(0), yoff(0), width(0), height(0), unknown54()
+        : Object016ba268(name), unknown40(0), xoff(0), yoff(0), width(0), height(0),
+          unknown54(FLOAT_ZERO), unknown58()
     {
     }
 
@@ -32,7 +35,8 @@ class Object016ba2c8 : public Object016ba268 /* derived name */
     int yoff;           /* +0x48: registered */
     u32 width;          /* +0x4c: registered */
     u32 height;         /* +0x50: registered */
-    u32 unknown54[0xa]; /* +0x54: zero from the constructor; not traced */
+    float unknown54;    /* +0x54: FLOAT_ZERO's copy from the constructor; not traced */
+    u32 unknown58[0x9]; /* +0x58: zero from the constructor; not traced */
     /* +0x80: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held80;

@@ -9,16 +9,6 @@
  * constructor's call) */
 extern Type059458a8 *D_5a8d5a0;
 
-// NONMATCHING: 71/91 single and in its mini (re-measured under D113, stock
-// 3.7.1 merging): the falloff alone and the sensor's ratio / radius one
-// quadword now as the base (0xe8dad2). Left: here the position and the
-// rotation (0, 0, 0, 1 each) are one 32-byte store; the base stores them as
-// two 16-byte `vmovups` from one register (0xe8dab8, 0xe8dabe), the size a
-// third. Lead: the two are separate merge runs in the base (stock merging
-// stops at a store of another memory type): the position copied from
-// FLOAT4_POINT_ORIGIN (integer stores, tlg_math.h), the rotation as floats;
-// not tried (the class is in tlg_game_object016b9108_inline.h: rule 4 over
-// its rowed includers).
 /* derived name: the creator of Object016d2f80 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor

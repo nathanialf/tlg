@@ -8,10 +8,6 @@
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
  * (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 108/121 in the mini (the same under D113): store order (the Texture constructor's, inlined) (class S): the base stores the xmm of
-// 1, 0x57, 4, 1 at +0x4c (from 0x15488c0) between +0x5c and +0x68; here
-// after +0x88. With the four values in the initialiser list instead, the
-// zero xmm at +0x40 splits (82/110).
 Object016b9108 *FUN_00e97eb0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016be3a8));

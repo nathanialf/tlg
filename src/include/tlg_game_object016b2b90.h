@@ -10,6 +10,9 @@
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b85e0.h"
 
+/* derived name: zero, defined with tlg_math.h's constants (float4_points.cpp) */
+extern const float FLOAT_ZERO;
+
 /* derived name: the kind of pool the class below refers to; nothing of it
  * is traced but its base */
 class Pool016b2b90 : public Object016a76f8 /* derived name */
@@ -33,10 +36,12 @@ class Object016b2b90 : public Object016b85e0 /* derived name */
 {
   public:
     /* inlined in the creator: the base built from the name, then every field
-     * zero */
+     * zero, the angle a copy of FLOAT_ZERO (an integer store at stage 1: the
+     * references' zero is a memset of its own there, and the link's memset of
+     * +0x238..+0x25b follows it, 0xa99192..0xa991a8) */
     Object016b2b90(const Name &name)
-        : Object016b85e0(name), angle(0.0f), flags(0), satisfyingDist(0.0f), satisfyingTime(0.0f),
-          gazeExclDist(0.0f), gazeExclTime(0.0f), randomGazeRate(0.0f)
+        : Object016b85e0(name), angle(FLOAT_ZERO), flags(0), satisfyingDist(0.0f),
+          satisfyingTime(0.0f), gazeExclDist(0.0f), gazeExclTime(0.0f), randomGazeRate(0.0f)
     {
     }
 

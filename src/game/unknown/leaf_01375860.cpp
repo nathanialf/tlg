@@ -47,7 +47,7 @@ int Object016cc478::slot0(Context01375860 *context)
     }
     if (unknown384)
         node->unknown334 = 1;
-    unknown400 = unknown150;
+    unknown400 = waitTime;
     this->context->unknown1c = unknown260;
     if (array2e8.size() == 0)
         return 0;

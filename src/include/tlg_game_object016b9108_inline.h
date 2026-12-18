@@ -775,11 +775,12 @@ class Object016d2f80 : public Object016b9108 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00e8d980, registered "EmitterBound" (0x70
-     * bytes): the position and the rotation (0, 0, 0, 1), the size ones, the
-     * falloff 0.1, the sensor's ratio 0 and radius 0.5 (0xe8dab8 to
-     * 0xe8dad2) */
+     * bytes): the position and the rotation copies of FLOAT4_POINT_ORIGIN
+     * (integer moves at stage 1, one vector stored twice: 0xe8dab8,
+     * 0xe8dabe), the size ones, the falloff 0.1, the sensor's ratio 0 and
+     * radius 0.5 (0xe8dac4 to 0xe8dad2) */
     Object016d2f80(const Name &name)
-        : Object016b9108(name), position(0.0f, 0.0f, 0.0f, 1.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f),
+        : Object016b9108(name), position(FLOAT4_POINT_ORIGIN), rotation(FLOAT4_POINT_ORIGIN),
           size(1.0f, 1.0f, 1.0f, 1.0f), falloff(0.1f), sensorRatio(0.0f), sensorRadius(0.5f)
     {
     }

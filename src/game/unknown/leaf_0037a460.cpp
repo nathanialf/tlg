@@ -13,8 +13,6 @@ extern Type059458a8 *D_57d0970;
  * signature (the first argument is not used): the object's 0xa0 bytes
  * are allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place. */
-// NONMATCHING: the base keeps the six floats at +0x60 to +0x74 scalar, those at +0x6c first;
-// this build makes +0x60 to +0x6c one 16-byte constant store (and the object in r15, the base's rbx)
 Object016b9108 *FUN_0037a460(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a8d50));

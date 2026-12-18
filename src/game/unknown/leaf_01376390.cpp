@@ -18,7 +18,7 @@ struct Buffers01376390 { /* derived name */
     u8 unknown0[0x8];
     u32 flags; /* +0x8 */
     u8 unknownc[0x58 - 0xc];
-    int unknown58; /* +0x58 */
+    float unknown58; /* +0x58: the record's decayApply */
     u8 unknown5c[0x70 - 0x5c];
     JsUnknown *buffer70; /* +0x70: 96 bytes */
     u8 unknown78[0x110 - 0x78];
@@ -99,14 +99,14 @@ int Object016cc478::FUN_01376390(Context01376390 *context)
     }
     if (unknown384) {
         if (View01376390 *view = context->view) {
-            view->unknown4f4 = unknown130;
-            view->unknown4f8 = unknown134;
-            view->unknown4fc = fieldOfView;
-            view->unknown500 = unknown140;
-            view->unknown504 = unknown138;
-            view->unknown4e8 = unknown144;
-            view->unknown4ec = unknown148;
-            float angle = fieldOfView + 1.0f;
+            view->unknown4f4 = rippleAttenRadius;
+            view->unknown4f8 = rippleAttenRadiusMin;
+            view->unknown4fc = rippleSpotPhi;
+            view->unknown500 = rippleSpotPhiFalloff;
+            view->unknown504 = rippleAttenMultiplier;
+            view->unknown4e8 = rippleProjMinZ;
+            view->unknown4ec = rippleProjMaxZ;
+            float angle = rippleSpotPhi + 1.0f;
             view->unknown4d0 = angle;
             view->unknown4d4 = 21.65f / tanf(angle * 0.008726646f);
         }
@@ -128,7 +128,7 @@ int Object016cc478::FUN_01376390(Context01376390 *context)
     buffers->unknown200[1] = 1;
     buffers->unknown200[2] = 1;
     buffers->unknown200[3] = 1;
-    buffers->unknown58 = unknown38;
+    buffers->unknown58 = decayApply;
     context->unknown68 = unknown404;
     return 1;
 }

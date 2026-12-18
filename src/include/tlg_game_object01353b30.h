@@ -26,17 +26,24 @@ extern const float FLOAT_ZERO;
  * first: two counted references at +0x130 and +0x128, the second set by an
  * atomic exchange in the constructor (0x1353686) to a new Object016c70d0. */
 /* derived names: a block of Object016cae48, two of them at +0x60 and +0xb0,
- * 0x50 bytes: a flag, an aligned vector, two words, two vectors and a word.
- * FUN_01353730 writes the vectors lane by lane: (0,0,0,1) at +0x10 and
- * (0,1,0,0) at +0x28 and +0x38, the two the float stores merge across
- * (`vmovups [r14+0x88], ymm1` between the integer zeros at +0x84 and +0xa8) */
+ * 0x50 bytes: a flag, an aligned vector, two words, two floats, an aligned
+ * vector, two floats and a word. FUN_01353730 writes them lane by lane: (0,0,0,1)
+ * at +0x10, (0,1) at +0x28, (0,0,0,1) at +0x30 and (0,0) at +0x40, the float
+ * stores merged across (`vmovups [r14+0x88], ymm1` between the integer zeros
+ * at +0x84 and +0xa8) */
 struct Block016cae48 { /* derived name */
 
-    /* made as it is put back: Object016cae48's constructor stores each
-     * block's fields in line (0x1353524 to 0x1353598) */
+    /* made with the first values copied from the engine's constants:
+     * Object016cae48's constructor stores each block's +0x10 to +0x4b as
+     * one run of 4-byte stores (ymm at +0x10, xmm at +0x30, three dwords;
+     * 0x1353524 to 0x1353598), the copies integer stores like the words,
+     * where reset()'s literals keep the floats apart from the words
+     * (FUN_01353730: xmm at +0x10, two dwords, ymm at +0x28) */
     Block016cae48()
+        : flag0(false), vector10(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, FLOAT_ONE), word20(0),
+          word24(0), unknown28(FLOAT_ZERO), unknown2c(FLOAT_ONE), vector30(0.0f, 0.0f, 0.0f, 1.0f),
+          unknown40(0.0f), unknown44(0.0f), word48(0)
     {
-        reset();
     }
 
     /* derived name: the block put back */
@@ -46,14 +53,11 @@ struct Block016cae48 { /* derived name */
         vector10.set(0.0f, 0.0f, 0.0f, 1.0f);
         word20 = 0;
         word24 = 0;
-        vector28.x = 0.0f;
-        vector28.y = 1.0f;
-        vector28.z = 0.0f;
-        vector28.w = 0.0f;
-        vector38.x = 0.0f;
-        vector38.y = 1.0f;
-        vector38.z = 0.0f;
-        vector38.w = 0.0f;
+        unknown28 = 0.0f;
+        unknown2c = 1.0f;
+        vector30.set(0.0f, 0.0f, 0.0f, 1.0f);
+        unknown40 = 0.0f;
+        unknown44 = 0.0f;
         word48 = 0;
     }
 
@@ -61,9 +65,13 @@ struct Block016cae48 { /* derived name */
     Float4A vector10; /* +0x10 */
     u32 word20;       /* +0x20 */
     u32 word24;       /* +0x24 */
-    Float4 vector28;  /* +0x28 */
-    Float4 vector38;  /* +0x38 */
-    u32 word48;       /* +0x48 */
+    float unknown28;  /* +0x28 */
+    float unknown2c;  /* +0x2c */
+    /* +0x30: stored aligned by the constructor (0x135352f, 0x135356e) */
+    Float4A vector30;
+    float unknown40; /* +0x40 */
+    float unknown44; /* +0x44 */
+    u32 word48;      /* +0x48 */
 };
 
 /* A counted object (its count at +0x8, its slot 2 hkReferencedObject's
