@@ -361,27 +361,6 @@ Object016c1640::Object016c1640(const Name &name)
     unknown450 = 0;
 }
 
-/* derived names: a position and a rotation, 0x20 bytes, the pose a locator
- * below hands back: the position a vector, the rotation four floats copied
- * whole (cookbook 16980: a temporary of it built from its two parts and
- * assigned keeps the rotation's half in the frame) */
-struct Transform014310d0 { /* derived name */
-
-    Transform014310d0(const Float4A &position, const Float4A &rotation)
-        : position(position), rotation(rotation)
-    {
-    }
-
-    void setIdentity() /* derived name: both lanes from this file's VECTOR_W */
-    {
-        position = VECTOR_W;
-        rotation.xyzw = VECTOR_W;
-    }
-
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10 */
-};
-
 /* derived names: the object whose position and rotation at +0x20 a locator
  * of kind 1 takes; the rest is not traced */
 struct Held014310d0 { /* derived name */
@@ -390,35 +369,50 @@ struct Held014310d0 { /* derived name */
     Float4A rotation; /* +0x30 */
 };
 
-/* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its pose
- * at +0x0 of the object): kind 2 follows the link at +0xd8 or takes the
+/* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its
+ * parent's pose, FUN_014310d0): kind 2 follows the link at +0xd8 or takes the
  * parent of the skeleton's bone at +0xd0, from the poses at +0xe0 when
  * given; kind 1 the held object's pose or the skeleton's joint at +0xf0;
  * kind 0 no turn at the origin. The rest is not traced. */
 struct Locator014310d0 { /* derived name */
-    u8 unknown0[0xc0];
+    /* +0x0, +0x10: the local position and rotation taken into the
+     * parent's space (FUN_01430f20 stores them at 0x1430ffe) */
+    Float4A position;
+    Rotation rotation;
+    /* +0x20, +0x30: the position and rotation FUN_01430f20 starts from,
+     * each copied whole to the link (the link read again before every
+     * store, 0x143102d) */
+    Float4A localPosition;
+    Rotation localRotation;
+    u8 unknown40[0x80];
     int kind; /* +0xc0 */
     u8 unknownc4[0x4];
     FadeSkeleton013ce2d0 *skeleton; /* +0xc8 */
     int bone;                       /* +0xd0 */
     u8 unknownd4[0x4];
     Locator014310d0 *link;           /* +0xd8 */
-    const Transform014310d0 *poses;  /* +0xe0 */
+    Frame016c1128 *poses;            /* +0xe0 */
     FadeSkeleton013ce2d0 *skeleton2; /* +0xe8 */
     int joint;                       /* +0xf0 */
     u8 unknownf4[0x4];
     const Held014310d0 *held; /* +0xf8 */
+
+    /* derived name: a locator of kind 2 hands both its frames to its link,
+     * or its local frame to the poses at its bone; then FUN_014303e0. The
+     * tail of FUN_01430ae0 and FUN_01430f20, the same bytes (0x1430c1d,
+     * 0x143100c) */
+    void handDown();
 };
 
 /* derived name: the locator's pose into out (in this file for its
  * VECTOR_W, 0x5ad3520) */
-// NONMATCHING: draft, 3 compiles. With Float4Data rotations (this form) the frame is the base's (the
-// stack guard, the rotation's 16-byte slot, the tail jump of kind 2); Float4A rotations lose the slot.
-// Left: the source's alignment of the held rotation (`vmovups` here, `vmovaps [rax+0x30]` in the base:
-// the copy's alignment must be 16 from the type), the identity read once for both halves (two loads
-// here, four in the build), and the order of the tests (kind 2, 1, 0; kind 1 tests the joint first):
-// the if-chain below was compiled only with Float4A rotations.
-void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derived name */
+// NONMATCHING: draft, 25/126, 488 bytes for 454 (round 2034S: the out parameter is the frame
+// FUN_01430f20 and FUN_01430ae0 build as Frame016c1128 does, zero then VECTOR_W, 0x1430f36). The held
+// object's pose now the base's (a frame built from its two vectors and assigned: the rotation through
+// a 16-byte slot, `vmovaps` at 0x143119b). Left: the order of the tests (kind 2, 1, 0 in the base;
+// the chain here becomes a switch tested from 0) and the identity read once for both halves (two
+// 64-bit loads of VECTOR_W and eight dword stores at 0x14311b5; one read per half here).
+void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived name */
 {
     if (self->kind == 2) {
         if (self->link) {
@@ -429,8 +423,8 @@ void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derive
             if (self->poses) {
                 *out = self->poses[parent];
             } else {
-                FUN_013ce2d0(skeleton, &out->position, parent, skeleton->poses);
-                FUN_013ce660(skeleton, &out->rotation, parent, skeleton->poses);
+                FUN_013ce2d0(skeleton, &out->unknown0, parent, skeleton->poses);
+                FUN_013ce660(skeleton, &out->unknown10, parent, skeleton->poses);
             }
         }
     } else if (self->kind == 1) {
@@ -438,16 +432,116 @@ void FUN_014310d0(const Locator014310d0 *self, Transform014310d0 *out) /* derive
         const Held014310d0 *held = self->held;
         if (joint >= 0 && !held) {
             FadeSkeleton013ce2d0 *skeleton = self->skeleton2;
-            FUN_013ce2d0(skeleton, &out->position, joint, skeleton->poses);
-            FUN_013ce660(skeleton, &out->rotation, joint, skeleton->poses);
+            FUN_013ce2d0(skeleton, &out->unknown0, joint, skeleton->poses);
+            FUN_013ce660(skeleton, &out->unknown10, joint, skeleton->poses);
         } else if (held) {
-            *out = Transform014310d0(held->position, held->rotation);
+            *out = Frame016c1128(held->position, held->rotation);
         } else {
-            out->setIdentity();
+            out->unknown0 = VECTOR_W;
+            out->unknown10.xyzw = VECTOR_W;
         }
     } else if (self->kind == 0) {
-        out->setIdentity();
+        out->unknown0 = VECTOR_W;
+        out->unknown10.xyzw = VECTOR_W;
     }
+}
+
+Float4A *FUN_0135b050(const Rotation *rotation,
+                      Float4A *point);                   /* derived name; leaf_0135b050.cpp */
+void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
+void FUN_014303e0(Locator014310d0 *self);                /* derived name; not written */
+
+inline void Locator014310d0::handDown()
+{
+    if (kind == 2) {
+        if (link) {
+            link->localPosition = localPosition;
+            link->localRotation = localRotation;
+            link->position = position;
+            link->rotation = rotation;
+        } else if (poses) {
+            poses[bone] = Frame016c1128(localPosition, localRotation.xyzw);
+        }
+    }
+    FUN_014303e0(this);
+}
+
+/* derived name: a frame taken into its parent's space: the position less
+ * the parent's, turned back by the parent's rotation, and the rotation
+ * turned by the parent's conjugate (FUN_01430f20 and FUN_01451430, a
+ * frame's copy changed in place: `vmovaps`, then x, y and z read from it,
+ * 0x1430f74, 0x1451470) */
+inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
+                                   const Frame016c1128 &parent) /* derived name */
+{
+    Frame016c1128 local(frame);
+    local.unknown0 =
+        Float4A(local.unknown0.x - parent.unknown0.x, local.unknown0.y - parent.unknown0.y,
+                local.unknown0.z - parent.unknown0.z, local.unknown0.w);
+    FUN_0135b050(&parent.unknown10, &local.unknown0);
+    FUN_013cf1d0(&local.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
+                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
+    return local;
+}
+
+/* derived name: a frame in its parent's space taken out of it, the inverse
+ * of toParentSpace: the parent's frame copied lane by lane, the frame's
+ * position turned by the parent's rotation and added to the parent's, and
+ * the parent's rotation followed by the frame's (FUN_01430ae0: the
+ * parent's position read once for the copy and the sum, 0x1430b21 and
+ * 0x1430bad; FUN_01451430 does the same with a parent copied as one 32-byte
+ * move, a type of its own) */
+inline void fromParentSpace(Frame016c1128 &frame, Frame016c1128 parent) /* derived name */
+{
+    Float4A point(frame.unknown0);
+    Frame016c1128 result(static_cast<const Float4Data &>(parent.unknown0),
+                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
+    FUN_0134b990(&result.unknown10.xyzw, &point);
+    const float x = parent.unknown0.x + point.x;
+    const float y = parent.unknown0.y + point.y;
+    const float z = parent.unknown0.z + point.z;
+    result.unknown0.x = x;
+    result.unknown0.y = y;
+    result.unknown0.z = z;
+    FUN_00616e70(&result.unknown10.xyzw, &frame.unknown10.xyzw);
+    frame = result;
+}
+
+/* derived names: the locator's pose taken out of its parent's space as its
+ * local frame; then as FUN_01430f20 */
+// NONMATCHING: 42/119, 506 bytes for 509 (round 2034S, 4 compiles): the frame's slots are the base's (the
+// turned point, the inlined result, the parent, the frame, which the result is copied back into: 0x1430be9).
+// Left: the head's order, then the registers that follow it: the base loads the parent's position (two
+// qwords, 0x1430b21) before it copies the pose into the frame and loads the parent's rotation only after
+// the position's lanes are stored; here the frame is copied first and the rotation's first qword is read
+// with the position's (the parent passed by value is split by SROA at the call, after the frame is built).
+// Lead: a form whose IR copies the parent before the frame is built while the result stays the helper's
+// own local (a result that is the caller's return slot puts it below the parent: compile 1).
+void FUN_01430ae0(Locator014310d0 *self) /* derived name */
+{
+    Frame016c1128 parent;
+    FUN_014310d0(self, &parent);
+    Frame016c1128 frame(self->position, self->rotation.xyzw);
+    fromParentSpace(frame, parent);
+    self->localPosition = frame.unknown0;
+    self->localRotation = frame.unknown10;
+    self->handDown();
+}
+
+/* derived names: the locator's local frame taken into its parent's space
+ * (the position less the parent's, turned back by the parent's rotation, the
+ * rotation turned by its conjugate) as its pose; a locator of kind 2 hands
+ * both frames to its link, or its local frame to the poses at its bone; then
+ * FUN_014303e0 */
+void FUN_01430f20(Locator014310d0 *self) /* derived name */
+{
+    Frame016c1128 parent;
+    FUN_014310d0(self, &parent);
+    const Frame016c1128 frame =
+        toParentSpace(Frame016c1128(self->localPosition, self->localRotation.xyzw), parent);
+    self->position = frame.unknown0;
+    self->rotation = frame.unknown10;
+    self->handDown();
 }
 
 /* derived names: a rotation as an axis and an angle: turned to the half
@@ -576,6 +670,41 @@ void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
 /* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */
 void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 
+/* derived names: a locator set from the skeleton's bone and its parent bone:
+ * each frame taken from the poses given or else from the skeleton's poses,
+ * the bone's frame kept as the locator's local frame and, taken into the
+ * parent bone's space, as its pose (FUN_011331c0 calls it four times) */
+// NONMATCHING: 9/126, 541 bytes for 568 (round 2034S, 1 compile; the turn into the parent's space is the
+// base's, toParentSpace with its conjugate's slot first). Left: the base tests the poses twice, building the
+// second frame (zero, VECTOR_W) between the tests (0x113e797..0x113e7b7) and keeping each frame's rotation
+// address in a register across the join (0x113e793, 0x113e7a6); here the second test is threaded into the
+// first and the frame's constructor sunk into the skeleton's path. Lead: what keeps the join block over
+// JumpThreading's duplication threshold (JumpThreading.cpp getJumpThreadDuplicationCost) in the base.
+void FUN_0113e6e0(Locator014310d0 *locator, FadeSkeleton013ce2d0 *skeleton, int bone,
+                  const Frame016c1128 *poses) /* derived name */
+{
+    const int parentBone = skeleton->bone(bone)->parent; /* derived name */
+    Frame016c1128 parent;
+    if (poses) {
+        parent = poses[parentBone];
+    } else {
+        FUN_013ce2d0(skeleton, &parent.unknown0, parentBone, skeleton->poses);
+        FUN_013ce660(skeleton, &parent.unknown10, parentBone, skeleton->poses);
+    }
+    Frame016c1128 frame;
+    if (poses) {
+        frame = poses[bone];
+    } else {
+        FUN_013ce2d0(skeleton, &frame.unknown0, bone, skeleton->poses);
+        FUN_013ce660(skeleton, &frame.unknown10, bone, skeleton->poses);
+    }
+    locator->localPosition = frame.unknown0;
+    locator->localRotation = frame.unknown10;
+    const Frame016c1128 pose = toParentSpace(frame, parent);
+    locator->position = pose.unknown0;
+    locator->rotation = pose.unknown10;
+}
+
 /* derived names: a vector turned from one direction toward another by the
  * fraction `t` of the angle between them, its length the lengths' blend:
  * zero when either is shorter than 1e-30's root; where the two are parallel
@@ -663,7 +792,7 @@ void Object016d5dc0::FUN_01434330(const Frame016c1128 &target, const Frame016c11
     const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
-    Float4 turn;
+    Float4A turn;
     FUN_01401f60(&turn, &from, to);
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(entries.at(unknowne8).frames[2], target);

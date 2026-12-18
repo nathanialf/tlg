@@ -21,6 +21,10 @@ extern const char D_15c8d7d[21];
 Name D_5ad10c0(D_15cb5dd, false);
 Name D_5ad10c4(D_15cb5e6, false);
 
+/* derived names: the two bones' turns about an axis for their lengths (a,
+ * b) and the distance to reach (c) (func_00f509e0.cpp) */
+int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
+
 /* FUN_013fb310 */
 template void Array05943280<FrameEntry0108cf60>::resize(unsigned);
 
@@ -233,11 +237,49 @@ void Object016d5760::FUN_01403470(const Frame016c1128 &target, const Frame016c11
     const Float4 origin(second.x, second.y, second.z, second.w);
     Float4 from = direction(origin, entry.frames[2].unknown0);
     Float4 to = direction(origin, target.unknown0);
-    Float4 turn;
+    Float4A turn;
     FUN_01401f60(&turn, &from, to);
     FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
     setFrame(entries.at(unknowne8).frames[2], target);
     setFrame(entries.at(unknowne8).frames[3], next);
+}
+
+/* the current entry's frames given to the keys: the length between its
+ * second and third positions kept in the entry, the second and third keys'
+ * rotations solved by FUN_00f53f00 for the lengths between the keys, the
+ * second turned by the entry's second rotation and the third by the second,
+ * the first, fourth and fifth rotations the entry's, then each key's position
+ * the one before it moved along that key's x axis by the length between them
+ * (its w kept). Every access re-reads the entry: the stores and calls
+ * between may write the arrays (the index and the entries' address loaded
+ * again each time, 0x14007aa, 0x140080d, 0x1400832) */
+// NONMATCHING: 168/176, 832 bytes as the base (round 2032S, 6 compiles): only the loads that feed
+// FUN_00f53f00 differ in order (base 0x14007aa: the index and the entries' address, then values80,
+// then the reach; here values80 first). The base's IR has the entry's address made before the
+// lengths are read and the VECTOR_Z temporary built after the reach, in this function's frame (its
+// own slot below the axes', 0x14007e1); an inline helper taking the entry gives the order but its
+// temporary takes the inliner's lifetime markers and shares the axes' slot (frame 0x18), and the
+// temporary passed in from here is stored before the lengths are read. Lead: the form that binds the
+// entry before the call's arguments with the temporary made here (cf. FUN_013e63b0, whose reach is
+// a local).
+void Object016d5760::FUN_01400700()
+{
+    const Float4A &second = entries.at(unknowne8).frames[1].unknown0; /* derived name */
+    const Float4A &third = entries.at(unknowne8).frames[2].unknown0;  /* derived name */
+    entries.at(unknowne8).unknown80 =
+        sqrtf(lengthSquared(third.x - second.x, third.y - second.y, third.z - second.z));
+    FUN_00f53f00(values80[2], values80[3], entries.at(unknowne8).unknown80, Float4(VECTOR_Z),
+                 frames40.at(1).unknown10.xyzw, frames40.at(2).unknown10.xyzw);
+    frames40.at(0).unknown10 = entries.at(unknowne8).frames[0].unknown10;
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, entries.at(unknowne8).frames[1].unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, frames40.at(1).unknown10.xyzw);
+    frames40.at(3).unknown10 = entries.at(unknowne8).frames[2].unknown10;
+    frames40.at(4).unknown10 = entries.at(unknowne8).frames[3].unknown10;
+    frames40.at(0).unknown0 = entries.at(unknowne8).frames[0].unknown0;
+    layKey(1);
+    layKey(2);
+    layKey(3);
+    layKey(4);
 }
 
 /* derived names: FUN_01078df0, the holder's constructor (made by

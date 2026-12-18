@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016BDC60_H
 
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_libc.h"
@@ -44,7 +45,8 @@ struct FileInfo016bdc60 { /* derived name */
 struct Entry016bdc60 { /* derived name */
     u32 hash;          /* +0x0 */
     Name name;         /* +0x4 */
-    u8 unknown8[0x8];
+    int value;         /* +0x8: negative, zero or positive (FUN_00e5e450 reads its sign) */
+    u8 unknownc[0x4];
     Entry016bdc60 *next; /* +0x10 */
 };
 
@@ -72,6 +74,10 @@ class Object016bdc60 /* derived name */
     int FUN_00e5f050(const char *name, int flags) const;
     int FUN_00e5f270(const char *name) const;
     void FUN_00e5f730(const Name &variant);
+    /* the value the table holds for the path an open file was opened
+     * with: -1 for a negative one, 1 for another nonzero one, 0 for zero or
+     * none (leaf_00e5e450.cpp) */
+    int FUN_00e5e450(SceFiosFH fh);
     /* slot 29 (leaf_00e5f590.cpp): each archive of D_179ed60 not tried yet
      * mounted at the mount point when its chunk is present */
     void FUN_00e5f590();
@@ -100,7 +106,10 @@ class Object016bdc60 /* derived name */
     u8 unknown9c[0x4];
     int overlayA0; /* +0xa0: the overlay FUN_00e5f730 added, 0 for none */
     Name nameA4;   /* +0xa4: the variant that overlay is for */
-    u8 unknownA8[0x8];
+    /* +0xa8: taken around the table's lookups (FUN_00e5e450: `lock
+     * cmpxchg [r12+0xa8]` at 0xe5e4b4, given back at 0xe5e5c7) */
+    Lock059458a4 lockA8;
+    u8 unknownAc[0x4];
     NameTable<Entry016bdc60, 32> tableB0; /* +0xb0 */
     char directory[0x40];                 /* +0x1d0; its extent not traced */
     char mountPoint[0x40]; /* +0x210: where the archives are mounted; its extent not traced */

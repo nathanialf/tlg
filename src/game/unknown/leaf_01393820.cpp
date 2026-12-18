@@ -50,12 +50,6 @@ class Object01393820_48 /* derived name */
     int unknown468; /* +0x468 */
 };
 
-struct Object01393820_58d { /* derived name */
-    u8 unknown0[0x90];
-    float unknown90; /* +0x90 */
-    float unknown94; /* +0x94 */
-};
-
 /* derived names: the target when it is of the type at 0x5832ea8 */
 class Object05832ea8 : public Object016b9108 /* derived name */
 {
@@ -72,15 +66,6 @@ class Object05832eb0 : public Object016b9108 /* derived name */
   public:
     u8 unknown24[4];
     float unknown28; /* +0x28 */
-};
-
-struct Object01393820_58 { /* derived name */
-    u8 unknown0[0x40];
-    Object01393820_58d *unknown40; /* +0x40 */
-    u8 unknown48[8];
-    int state; /* +0x50: derived name */
-    u8 unknown54[0x78 - 0x54];
-    Object016b9108 *target; /* +0x78: derived name */
 };
 
 /* derived names: slot 4 of the vtable at 0x16cefb0 and, through the thunk
@@ -102,7 +87,7 @@ int Object016cefb0::FUN_01393820()
     int flags = unknown48->unknown348;
     unknown48->unknown348 = flags | unknown60;
     unknown40->unknown28 = flags | unknown60;
-    if (int state = unknown58->state) {
+    if (int state = unknown58->collisionY) {
         if (state == 3 && unknown48->unknown468 <= 0) {
             if (unknown48->unknown330) {
                 unknown40->unknownf8 = 1;
@@ -113,9 +98,10 @@ int Object016cefb0::FUN_01393820()
         }
         unknown40->unknownf8 = 1;
     }
-    if (Object01393820_58d *d = unknown58->unknown40) {
-        Object016b9108 *target = unknown58->target;
-        if (unknown58->state == 1) {
+    if (Class137ba70 *linked = unknown58->linked) {
+        const Object016b5860 *generator = static_cast<Object016b5860 *>(linked);
+        Object016b9108 *target = unknown58->held78.get();
+        if (unknown58->collisionY == 1) {
             if (!target || !target->isKindOf(D_5832ea8))
                 return 1;
             Object05832ea8 *source = static_cast<Object05832ea8 *>(target);
@@ -124,7 +110,7 @@ int Object016cefb0::FUN_01393820()
             float scale = source->unknown24;
             unknown74 = scale;
             float inverse = 1.0f / scale;
-            unknown68 = fabsf(d->unknown94 * 4.0f * inverse + d->unknown90);
+            unknown68 = fabsf(generator->unknown34 * 4.0f * inverse + generator->unknown30);
         } else {
             if (!target || !target->isKindOf(D_5832eb0))
                 return 1;
@@ -132,7 +118,7 @@ int Object016cefb0::FUN_01393820()
             unknown68 = static_cast<Object05832eb0 *>(target)->unknown28;
         }
     }
-    unknown84 = 0;
+    unknown84 = 0.0f;
     Object01393820_48 *object = unknown48;
     object->unknown390 = Float4A(0.0f, -1.0f, 0.0f, 1.0f);
     object->slot17();

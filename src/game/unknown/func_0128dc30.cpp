@@ -117,3 +117,26 @@ void FUN_0128e690(Vector4Loop *out, const Float4A *target, const Float4A *vector
         out->set(w.x, w.y, w.z, w.w);
     }
 }
+
+/* derived names: the two bones' turns about an axis for their lengths (a,
+ * b) and the distance to reach (c) (func_00f509e0.cpp) */
+int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
+
+/* FUN_013e63b0's copy (func_00fda5c0.cpp) over this file's VECTOR_Z */
+void Object016d79e8::FUN_01486680()
+{
+    const Float4A &from = framesb0[1].unknown0; /* derived name */
+    const Float4A &to = framesb0[2].unknown0;   /* derived name */
+    const float reach =
+        sqrtf(lengthSquared(from.x - to.x, from.y - to.y, from.z - to.z)); /* derived name */
+    FUN_00f53f00(values80[1], values80[2], reach, Float4(VECTOR_Z), frames40.at(0).unknown10.xyzw,
+                 frames40.at(1).unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, framesb0[1].unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, frames40.at(0).unknown10.xyzw);
+    frames40.at(2).unknown10 = framesb0[2].unknown10;
+    frames40.at(3).unknown10 = framesb0[3].unknown10;
+    frames40.at(0).unknown0 = framesb0[1].unknown0;
+    layKey(1);
+    layKey(2);
+    layKey(3);
+}

@@ -194,6 +194,6 @@ void FUN_013f33a0(void *result, const void *value, float scale); /* derived name
 
 /* derived name: a rotation turned in place by another before it
  * (leaf_013cf1d0.cpp) */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn); /* derived name */
 
 #endif

@@ -161,7 +161,7 @@ struct Mode00accf60 { /* derived name */
 extern const Name D_57d5304; /* derived name: the key of a soldier's subtype record */
 extern const Name D_57d4f60; /* derived name: the subtype of a soldier without one */
 
-void FUN_0048af30(Entity00accf60 *entity, bool on, int unknown); /* derived name */
+void FUN_0048af30(Object016b85e0 *entity, bool on, int unknown); /* derived name */
 
 /* derived name: the soldier's subtype (leaf_0046d150.cpp) */
 static inline const Name &subtypeOf(const Soldier00accf60 *soldier)

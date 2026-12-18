@@ -71,7 +71,7 @@ static inline FadeTargetEntry013d2490 &fadeEntry(Object016d3ef8 *fade,
 }
 
 const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn);                   /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn);                  /* derived name */
 
 /* derived names: a position and a rotation, 16-byte aligned, turned by the
  * inverse of a rotation: the position through FUN_0135b050, the rotation by
@@ -81,7 +81,7 @@ struct Pose013eb270 { /* derived name */
     void turnByInverse(const Rotation &turn)
     {
         FUN_0135b050(&turn, &position);
-        FUN_013cf1d0(&rotation, Float4(-turn.xyzw.x, -turn.xyzw.y, -turn.xyzw.z, turn.xyzw.w));
+        FUN_013cf1d0(&rotation, Float4A(-turn.xyzw.x, -turn.xyzw.y, -turn.xyzw.z, turn.xyzw.w));
     }
 
     Float4A position;

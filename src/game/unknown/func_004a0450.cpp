@@ -3,6 +3,7 @@
 #include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00431030.h"
+#include "tlg_game_target004ad600.h"
 
 /* derived names: FUN_004a0450 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies, then
@@ -296,6 +297,43 @@ static Valued004a0450 D_57d6c20[] = {{0, Name(D_156e54e, false)}, {1, Name(D_156
                                      {2, Name(D_156e56e, false)}, {3, Name(D_156e580, false)},
                                      {4, Name(D_156e79a, false)}, {5, Name(D_156e590, false)},
                                      {6, Name(D_156e59e, false)}};
+
+extern Type00503fb0 *D_5939080; /* derived name: the soldier node's type (leaf_0046a770.cpp) */
+extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type (func_00503fb0.cpp) */
+
+/* the type and subtype of the record that marks a soldier whose parts are
+ * let go at once: two of this file's objects (the initializer builds them at
+ * 0x4a0dd9 and 0x4a0e17, from strings of 8 and 6 characters), not written
+ * here with the initializer's other objects */
+extern const Name D_57d6b74; /* derived name */
+extern const Name D_57d6b78; /* derived name */
+
+void FUN_0048af30(Object016b85e0 *entity, bool on, int unknown); /* derived name */
+
+/* derived names: the script C function "Soldier_AddDropSoldierParts"'s work
+ * (leaf_0046a770.cpp): when the name names a node of the type D_5939080
+ * points to (or one derived from it), its first record (GameObjectExt) whose
+ * type is D_57d6b74 is looked for among its components, and when that
+ * record's subtype is D_57d6b78 the node is handed to FUN_0048af30 (off,
+ * 0); the name is then added to the record's list at +0x190 under the
+ * list's lock */
+void FUN_0048acc0(Record057c9390_38_900 *record, const Name *name) /* derived name */
+{
+    if (Object016b85e0 *node = findNamed<Object016b85e0>(*name, D_5939080)) {
+        unsigned next = 0;
+        while (Object01343880 *component = node->findComponent(D_581b510, next)) {
+            GameObjectExt *ext = static_cast<GameObjectExt *>(component);
+            if (ext->name == D_57d6b74) {
+                if (ext->name58 == D_57d6b78)
+                    FUN_0048af30(node, false, 0);
+                break;
+            }
+        }
+    }
+    record->dropParts190.lock.lock();
+    record->dropParts190.add(*name);
+    record->dropParts190.lock.unlock();
+}
 
 /* derived names: the node of the first name of a pair of D_57d6d70 in the
  * entity's tree, the pairs tried in order until one is found, then the same

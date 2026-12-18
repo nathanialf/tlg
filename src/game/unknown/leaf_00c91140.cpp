@@ -6,6 +6,7 @@
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_hks.h"
+#include "tlg_lua_bindings.h"
 
 /* derived names: a reader of one argument of the frame (as
  * leaf_003e7260.cpp's): the state, a null pointer, the argument as an index
@@ -260,4 +261,124 @@ void FUN_00c8bd40(ArgumentReader00c8c290 *reader, Object0134f620 *values)
         }
         pop(reader->state, 1);
     }
+}
+
+extern const char
+    D_151e502; /* derived name: the key of the table of user values (leaf_00c89360.cpp) */
+extern const char D_151e534; /* derived name: the key of a second table of the registry's */
+
+/* derived name: Lua's lua_pushlightuserdata (leaf_00c89360.cpp's) */
+static inline void pushLightUserdata(lua_State *state, const void *pointer)
+{
+    HksObject *top = state->top;
+    top->value.pointer = const_cast<void *>(pointer);
+    top->type = 2;
+    state->top = top + 1;
+}
+
+/* derived name: the key on the stack's top replaced by the value a table
+ * holds at it (FUN_00db7fd0), type and value by field (leaf_00c89360.cpp's) */
+static inline void getTableValue(lua_State *state, const HksObject &table)
+{
+    HksObject result = FUN_00db7fd0(state, table.type, table.value.pointer, state->top - 1);
+    HksObject *slot = state->top - 1;
+    slot->type = result.type;
+    slot->value = result.value;
+}
+
+/* derived name: Lua's lua_type(state, -1): the tag of the value on the
+ * stack's top, -1 for an empty frame */
+static inline int topType(lua_State *state)
+{
+    const HksObject *value = state->top - 1;
+    return value >= state->base ? value->type & 0xf : -1;
+}
+
+/* derived name: whether the value on the stack's top is a table or a
+ * structure (tags 5 and 12) */
+static inline bool topIsTable(lua_State *state)
+{
+    const int type = topType(state);
+    return type == 5 || type == 12;
+}
+
+/* derived name: Lua's lua_touserdata(state, -1): a light user value (2) as it
+ * is, a full one's (7) data past its block, else null; the index made an
+ * address first, null for an empty frame, as topPointer() has it (0xc8b4f5:
+ * `cmovb rax, rcx`, then 2 tested first) */
+static inline void *topUserdata(lua_State *state)
+{
+    const HksObject *value = state->top - 1;
+    if (!(value >= state->base))
+        value = 0;
+    if (!value)
+        return 0;
+    switch (value->type & 0xf) {
+    case 2:
+        return value->value.pointer;
+    case 7:
+        return static_cast<HksUserdata *>(value->value.pointer) + 1;
+    default:
+        return 0;
+    }
+}
+
+/* derived name: Lua's lua_settop (leaf_00ad11a0.cpp's): nil pushed up to the
+ * frame's base plus the index, which becomes the top; a negative index
+ * counts from the top */
+static inline void setTopAt(lua_State *state, int index)
+{
+    HksObject *top = state->top;
+    if (index >= 0) {
+        HksObject *newTop = state->base + index;
+        for (; top < newTop; ++top)
+            top->type = 0;
+        state->top = newTop;
+    } else {
+        state->top = top + (index + 1);
+    }
+}
+
+/* derived names: how many of the script's values stand for the object
+ * (what "Soldier_DebugGetReferenceCount" pushes second, leaf_00479df0.cpp):
+ * one when the table of user values (FUN_00c89360) holds one for it, and one
+ * for each value of the registry's second table (0x151e534) that is a user
+ * value of the object; the stack left as it was. 0 for a null object. */
+// NONMATCHING: 25/256 single-file, 991 bytes against 990 (round 2070C, 6 compiles); every instruction's
+// form is the base's but these, register names aside. Settled by the bytes: it lives in this unit (the
+// lua_next loop is not rotated and is unswitched on the index: nextEntryAt inline at the unit stage),
+// the user-value test is lua_type's (`mov al, 1; ... setne`), lua_touserdata makes the index an address
+// or null first. Left, in order: (1) the count's 0 is stored before the first table test in the base
+// (0xc8b33f) and the object spilled to [rbp-0x40] on each arm, the build stores the 0 on the arm without
+// the table; (2) the address-or-null is `mov rax, rbx; cmovb rax, rcx` in the base, `cmovae` here (the
+// select's operand order); (3) the null test is threaded into the light user value's arm only in the base
+// (0xc8b51a), after the join here, and the full user value's arm is laid after the loop's back edge.
+int FUN_00c8b2d0(lua_State *state, Object016b9108 *object) /* derived name */
+{
+    if (!object)
+        return 0;
+    const int top = argumentCount(state);
+    pushLightUserdata(state, &D_151e502);
+    getTableValue(state, state->global->registry);
+    int count = 0;
+    if (topIsTable(state)) {
+        pushLightUserdata(state, object);
+        getTableValue(state, state->top[-2]);
+        count = topType(state) != 0;
+    }
+    pushLightUserdata(state, &D_151e534);
+    getTableValue(state, state->global->registry);
+    if (topIsTable(state)) {
+        const int table = argumentCount(state);
+        pushNil(state);
+        while (nextEntryAt(state, table)) {
+            const PropertyHandle00c91760 *handle =
+                static_cast<const PropertyHandle00c91760 *>(topUserdata(state));
+            if (handle && handle->object == object)
+                count++;
+            state->top--;
+        }
+    }
+    setTopAt(state, top);
+    return count;
 }

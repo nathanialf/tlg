@@ -156,6 +156,11 @@ void FUN_004aeee0(Manager004ae010 *manager, Value004aeee0 *value);
 struct Record057c9390_38_900 { /* derived name */
     u8 unknown0[0x88];
     Manager004ae010 *unknown88; /* +0x88 */
+    u8 unknown90[0x100];
+    /* +0x190: the names of the soldiers whose parts are to drop, added
+     * under the array's lock (FUN_0048acc0, "Soldier_AddDropSoldierParts":
+     * `lock cmpxchg [r15+0x1a4]`, FUN_01344a20 given +0x190) */
+    Array01343a80<Name> dropParts190; /* derived name */
 };
 
 struct Record057c9390_38 { /* derived name */

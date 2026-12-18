@@ -89,6 +89,8 @@ bool sceFiosFileExistsSync(const SceFiosOpAttr *attr, const char *path);
 bool sceFiosDirectoryExistsSync(const SceFiosOpAttr *attr, const char *path);
 SceFiosOffset sceFiosFHTell(SceFiosFH fh);
 SceFiosSize sceFiosFHGetSize(SceFiosFH fh);
+/* The path the file was opened with (0xe5e474). */
+const char *sceFiosFHGetPath(SceFiosFH fh);
 SceFiosOffset sceFiosFHSeek(SceFiosFH fh, SceFiosOffset offset, int whence);
 void sceFiosTerminate(void);
 int sceFiosFHSyncSync(const SceFiosOpAttr *attr, SceFiosFH fh);

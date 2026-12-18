@@ -9,6 +9,7 @@
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_object016d4d28.h"
 
 /* derived names: FUN_00fda5c0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -88,12 +89,63 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
         self->sets.at(i).frames.resize(count);
 }
 
+/* derived names: the two bones' turns about an axis for their lengths (a,
+ * b) and the distance to reach (c) (func_00f509e0.cpp) */
+int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
+
+/* the keys' frames from the four frames at +0xb0: the reach, the distance
+ * between the second and third frames' positions, and the lengths between
+ * the keys solve the first two keys' rotations (FUN_00f53f00, about this
+ * file's VECTOR_Z), the first then turned by the second frame's rotation
+ * and the second by the first; the third and fourth keys take the third and
+ * fourth frames' rotations, the first key the second frame's position, and
+ * each key after it is laid out from the one before */
+void Object016d4c68::FUN_013e63b0()
+{
+    const Float4A &from = framesb0[1].unknown0; /* derived name */
+    const Float4A &to = framesb0[2].unknown0;   /* derived name */
+    const float reach =
+        sqrtf(lengthSquared(from.x - to.x, from.y - to.y, from.z - to.z)); /* derived name */
+    FUN_00f53f00(values80[1], values80[2], reach, Float4(VECTOR_Z), frames40.at(0).unknown10.xyzw,
+                 frames40.at(1).unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, framesb0[1].unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, frames40.at(0).unknown10.xyzw);
+    frames40.at(2).unknown10 = framesb0[2].unknown10;
+    frames40.at(3).unknown10 = framesb0[3].unknown10;
+    frames40.at(0).unknown0 = framesb0[1].unknown0;
+    layKey(1);
+    layKey(2);
+    layKey(3);
+}
+
+/* derived names: the same for the three frames of the class at 0x16d4be0:
+ * the reach between the second and third frames' positions, the second and
+ * third keys solved, the first key the first frame's rotation and position
+ * and the second the second's, the last key the third frame's rotation */
+void Object016d4be0::FUN_013e5f70()
+{
+    const Float4A &from = framesb0[1].unknown0; /* derived name */
+    const Float4A &to = framesb0[2].unknown0;   /* derived name */
+    const float reach =
+        sqrtf(lengthSquared(to.x - from.x, to.y - from.y, to.z - from.z)); /* derived name */
+    FUN_00f53f00(values80[2], values80[3], reach, Float4(VECTOR_Z), frames40.at(1).unknown10.xyzw,
+                 frames40.at(2).unknown10.xyzw);
+    frames40.at(0).unknown10 = framesb0[0].unknown10;
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, framesb0[1].unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, frames40.at(1).unknown10.xyzw);
+    frames40.at(3).unknown10 = framesb0[2].unknown10;
+    frames40.at(0).unknown0 = framesb0[0].unknown0;
+    frames40.at(1).unknown0 = framesb0[1].unknown0;
+    layKey(2);
+    layKey(3);
+}
+
 void FUN_00fdac40(float *value, float target, float speed, float step);   /* derived name */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
 Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point);          /* derived name */
 const Float4Data &FUN_013d0100(Float4A &result, const void *object,
-                               const Float4 &value);      /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name */
+                               const Float4 &value);       /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn); /* derived name */
 /* derived name: whether the direction lies within the limits (1 when it
  * does); not traced */
 int FUN_013e6c90(Float4A *direction, const void *limits);
@@ -191,7 +243,7 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
         Vector4 back = VECTOR_W;
         FUN_013d0100(reinterpret_cast<Float4A &>(back), &direction,
                      reinterpret_cast<const Float4 &>(turned));
-        FUN_013cf1d0(&self->rotation, reinterpret_cast<const Float4 &>(back));
+        FUN_013cf1d0(&self->rotation, reinterpret_cast<const Float4A &>(back));
     }
 
     const AxisValue01353470 forward = axisX(self->rotation);

@@ -12,13 +12,13 @@ void Object016cefb0::FUN_013939a0()
 {
     if (!unknown60 || !unknown58)
         return;
-    unsigned count = records->records.size();
+    unsigned count = records()->records.size();
     if (!count)
         return;
-    Entry0137c090 *elements = records->table->source;
+    Entry0137c090 *elements = records()->table->source;
     for (unsigned i = 0; i < count; ++i) {
-        const Record016cf9f8 &record = records->records.at(i);
-        const Array05943280<unsigned> &list = record.list(records->variant ^ 1);
+        const Record016cf9f8 &record = records()->records.at(i);
+        const Array05943280<unsigned> &list = record.list(records()->variant ^ 1);
         unsigned size = list.size();
         const unsigned *indices = list.begin();
         for (unsigned j = record.start; j < size; ++j) {

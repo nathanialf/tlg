@@ -188,7 +188,8 @@ class Collision016b57c0 : public Object016cef10 /* derived name */
     {
     }
 
-  private:
+    /* read by the particle objects slot 9 makes (Object016cefb0,
+     * tlg_game_object016cefb0.h: FUN_00b383d0 at 0xb3860b) */
     int collisionY;       /* +0x50: "collisionY" */
     float reflectionCoff; /* +0x54: "reflectionCoff" */
     float frictionCoff;   /* +0x58: "frictionCoff" */
@@ -218,9 +219,10 @@ class Object016b57c0 : public Collision016b57c0 /* derived name */
     /* slots 0 and 1: FUN_01395700 (a jump to the D2 FUN_01395730) and
      * FUN_01395710 (leaf_01395700.cpp) */
     virtual ~Object016b57c0();
-    void *slot9(void *context); /* FUN_00b383d0; not traced */
+    /* FUN_00b383d0 (leaf_00b383d0.cpp): the context is a Request016cefb0
+     * (tlg_game_object016cefb0.h); returns the particle object it makes */
+    void *slot9(void *context);
 
-  private:
     u8 unknown6c[0x4];
     Ref00503fb0<Object016b9108> DecalFx; /* +0x70: "DecalFx", released by the destructor */
     Ref00503fb0<Object016b9108> held78;  /* +0x78: released by the destructor */

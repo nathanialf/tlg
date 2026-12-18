@@ -7,6 +7,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_block.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -38,8 +39,8 @@ inline Frame016c1128 underParent(Frame016c1128 frame,
                                  const Frame016c1128 &parent) /* derived name */
 {
     FUN_0135b050(&parent.unknown10, &frame.unknown0);
-    FUN_013cf1d0(&frame.unknown10.xyzw, Float4(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
-                                               -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
+    FUN_013cf1d0(&frame.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
+                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
     return frame;
 }
 
@@ -69,15 +70,110 @@ class Object016d4d28 /* derived name */
     virtual void toLocal(int index); /* derived name */
     virtual void slot2();            /* derived name; not traced */
 
-  private:
+  protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (`vmovss xmm0, [rax+4]` at 0x13e6454: FUN_013e63b0) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
+};
+
+/* derived names: the part the classes whose vtables are at 0x16d4be0,
+ * 0x16d4c20, 0x16d4c68 and 0x16d4ca8 share over Object016d4d28: slot 3 of
+ * all four is FUN_013e7a50 (leaf_013e7a50.cpp, which stores +0x8 and the
+ * three ints, written there over the poser's view until FUN_013e5560 takes
+ * this class), and each constructor clears +0x9c (0xfccef4, 0xfcd102). No
+ * vtable of its own is stored. */
+class Track013e7a50 : public Object016d4d28 /* derived name */
+{
+  public:
+    explicit Track013e7a50(unsigned count); /* in FUN_00fcc550, not written */
+
+    virtual void slot3(); /* derived name; FUN_013e7a50 */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+
+  protected:
+    /* derived name: key `index`'s position laid out from the one before
+     * it, moved along that key's x axis by the length between them, its w
+     * kept. In line in FUN_013e63b0 (three times) and FUN_013e5f70 (twice):
+     * the length read before the call and kept on the stack (0x13e64fa,
+     * 0x13e60d5, `[rbp-0x44]`), each copy's axis its own local, the copies
+     * sharing the frame's first slot */
+    void layKey(int index)
+    {
+        const float length = values80[index];
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
+    int unknown9c; /* +0x9c: 0 from the constructor */
+    int unknowna0; /* +0xa0 */
+    int unknowna4; /* +0xa4 */
+};
+
+/* derived names: the class whose vtable is at 0x16d4be0 (the row of
+ * config/vtables.derived.base.txt names it), over Track013e7a50: the
+ * members at +0x7e0 and +0x9b0 of Object016c0200, whose constructor
+ * FUN_00fcc550 builds the part (0x13e5230) and stores this vtable
+ * (0xfcceed), then sets the three frames at +0xb0 (zero and VECTOR_W,
+ * 0xfccefe..0xfccf42) and clears +0x110 and +0x114; the class at 0x16d4c20
+ * is built over it. The slots are not traced. */
+class Object016d4be0 : public Track013e7a50 /* derived name */
+{
+  public:
+    explicit Object016d4be0(unsigned count); /* in FUN_00fcc550, not written */
+
+    virtual void slot4(); /* derived name; FUN_013e5d50, not traced */
+
+    /* FUN_013e5f70 (func_00fda5c0.cpp; FUN_00fce150 calls it on both
+     * members at 0xfd4cf7 and 0xfd4d47): the keys' frames set from the
+     * three frames at +0xb0, the second and third keys' rotations solved by
+     * FUN_00f53f00 and the third turned by the second, the last two keys'
+     * positions laid out from the second's */
+    void FUN_013e5f70();
+
+  protected:
+    Frame016c1128 framesb0[3]; /* +0xb0: zero and VECTOR_W from the constructor */
+    int unknown110;            /* +0x110: 0 from the constructor */
+    int unknown114;            /* +0x114: 0 from the constructor */
+};
+
+/* derived names: the class whose vtable is at 0x16d4c68 (the row of
+ * config/vtables.derived.base.txt names it), over Track013e7a50: the
+ * members at +0xb80 and +0xcc0 of Object016c0200, whose constructor
+ * FUN_00fcc550 builds the part (0x13e5230) and stores this vtable
+ * (0xfcd0fb), then clears +0x9c..+0xa4, sets the four frames at +0xb0 (zero
+ * and VECTOR_W, 0xfcd120..0xfcd17c) and clears +0x130 and +0x134; the class
+ * at 0x16d4ca8 is built over it. The slots are not traced. */
+class Object016d4c68 : public Track013e7a50 /* derived name */
+{
+  public:
+    explicit Object016d4c68(unsigned count); /* in FUN_00fcc550, not written */
+
+    virtual void slot4(); /* derived name; FUN_013e6190, not traced */
+    virtual void slot5(); /* derived name; FUN_013e7cf0, not traced */
+
+    /* FUN_013e63b0 (func_00fda5c0.cpp; FUN_00fce150 calls it at 0xfd4db6
+     * and 0xfd4e22): the keys' frames set from the four frames at +0xb0, the
+     * first two keys' rotations solved by FUN_00f53f00 and each key's
+     * position the one before it moved along its x axis */
+    void FUN_013e63b0();
+
+  protected:
+    Frame016c1128 framesb0[4]; /* +0xb0: zero and VECTOR_W from the constructor */
+    int unknown130;            /* +0x130: 0 from the constructor */
+    int unknown134;            /* +0x134: 0 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d4d50 (five slots: slot 1
@@ -118,14 +214,35 @@ class Object016d56e8 /* derived name */
     virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
+    /* derived name: key `index`'s position laid out from the one before
+     * it, moved along that key's x axis by the length between them, its w
+     * kept. In line four times in FUN_01400700 (0x14008df..0x1400a20): each
+     * copy's axis its own local, the four sharing the frame's first slot
+     * (re-formed for each call, `lea rdi, [rbp-0x30]`), the length read
+     * after the call */
+    void layKey(int index)
+    {
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        const float length = values80[index];
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (`vmovss xmm0, [rcx+8]` at 0x14007c7, `[rax+4]` at
+     * 0x14008f7: FUN_01400700) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
 };
 
 /* derived names: the member at +0xa20 of Object016c1280: a class over
@@ -359,6 +476,12 @@ class Object016d5760 : public Object016d56e8 /* derived name */
   public:
     Object016d5760();
     ~Object016d5760();
+
+    /* FUN_01400700 (func_0108cf60.cpp; FUN_01088040 calls it at
+     * 0x108c5e5 and 0x108ca45): the keys' frames set from the current entry's, the two
+     * middle keys' rotations solved by FUN_00f53f00 and each key's position
+     * the one before it moved along its x axis by the length between them */
+    void FUN_01400700();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */

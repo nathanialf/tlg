@@ -25,6 +25,6 @@ struct Joint01403320 { /* derived name */
 };
 
 void FUN_01401f60(void *out, const void *from, const Float4 &to); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4 &turn); /* derived name: the product, in place */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn); /* derived name: the product, in place */
 
 #endif

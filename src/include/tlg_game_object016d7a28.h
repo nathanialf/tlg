@@ -8,6 +8,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_object0140ccc0.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016d7eb0.h"
 
@@ -48,10 +49,12 @@ class Object016d7a28 /* derived name */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
-    int unknown9c;               /* +0x9c: set by slot 3 */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (FUN_013e63b0's copies) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
+    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d7a50
@@ -119,10 +122,12 @@ class Object016d5498 /* derived name */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
-    int unknown9c;               /* +0x9c: set by slot 3 */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (FUN_013e63b0's copies) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
+    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d54c0
@@ -190,10 +195,12 @@ class Object016d52c8 /* derived name */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
-    int unknown9c;               /* +0x9c: set by slot 3 */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (FUN_013e63b0's copies) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
+    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d52f0
@@ -228,9 +235,30 @@ class Object016d5288 : public Object016d52c8 /* derived name */
     virtual void FUN_013f0fa0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
 
+    /* FUN_013efd30 (func_0101dcc0.cpp; called by FUN_01017500): FUN_013e63b0's copy
+     * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
+    void FUN_013efd30();
+
+  protected:
+    /* derived name: Object016d4c68's layKey, in line three times in FUN_013efd30 */
+    void layKey(int index)
+    {
+        const float length = values80[index];
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    int unknowna4; /* +0xa4: set by slot 3 */
+    int unknowna0;             /* +0xa0: set by slot 3 */
+    int unknowna4;             /* +0xa4: set by slot 3 */
+    Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
+    int unknown130;            /* +0x130 */
+    int unknown134;            /* +0x134 */
 };
 
 /* derived names: the class over Object016d5498 whose vtable is at 0x16d5458
@@ -245,9 +273,30 @@ class Object016d5458 : public Object016d5498 /* derived name */
     virtual void FUN_013f66a0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
 
+    /* FUN_013f51e0 (func_01046bb0.cpp; called by FUN_01035ba0 and FUN_01039fe0): FUN_013e63b0's copy
+     * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
+    void FUN_013f51e0();
+
+  protected:
+    /* derived name: Object016d4c68's layKey, in line three times in FUN_013f51e0 */
+    void layKey(int index)
+    {
+        const float length = values80[index];
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    int unknowna4; /* +0xa4: set by slot 3 */
+    int unknowna0;             /* +0xa0: set by slot 3 */
+    int unknowna4;             /* +0xa4: set by slot 3 */
+    Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
+    int unknown130;            /* +0x130 */
+    int unknown134;            /* +0x134 */
 };
 
 /* derived names: the class over Object016d7a28 whose vtable is at 0x16d79e8
@@ -262,9 +311,30 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
     virtual void FUN_01487be0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
 
+    /* FUN_01486680 (func_0128dc30.cpp; called by FUN_01282210): FUN_013e63b0's copy
+     * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
+    void FUN_01486680();
+
+  protected:
+    /* derived name: Object016d4c68's layKey, in line three times in FUN_01486680 */
+    void layKey(int index)
+    {
+        const float length = values80[index];
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    int unknowna4; /* +0xa4: set by slot 3 */
+    int unknowna0;             /* +0xa0: set by slot 3 */
+    int unknowna4;             /* +0xa4: set by slot 3 */
+    Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
+    int unknown130;            /* +0x130 */
+    int unknown134;            /* +0x134 */
 };
 
 #endif
