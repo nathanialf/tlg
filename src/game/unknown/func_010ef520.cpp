@@ -500,8 +500,8 @@ void Object016d5a70::FUN_010f1150(float weight)
     Element0140d5c0 &aimed = recordsc8.at(unknowne8);
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &tip, aimed.frame20.unknown0.x, aimed.frame20.unknown0.y,
-                     aimed.frame20.unknown0.z, lane(aimed.unknown40, 0), lane(aimed.unknown40, 1),
-                     lane(aimed.unknown40, 2), 1)) {
+                     aimed.frame20.unknown0.z, aimed.frame40.unknown0.x, aimed.frame40.unknown0.y,
+                     aimed.frame40.unknown0.z, 1)) {
         Vector4Loop q;
         matrix.getRotation(q);
         aimed.frame20.unknown10.xyzw.set(q.v[0], q.v[1], q.v[2], q.v[3]);

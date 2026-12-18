@@ -18,7 +18,7 @@ class Factory058207b0 : public Class137ba70 /* derived name */
  * (config/vtables.derived.base.txt, stored by FUN_00923d70):
  * "ParticleWindObjectInformation" (regs FUN_0092ddb0 0x935385: 0x40 bytes, parent
  * TricoWindObjectFactory), nothing of its own. Slots 0 and 1 are the destructors folded with
- * Class16b10c8's (0x1397860, 0x1397980); slots 5 to 8 Class137ba70's; slot 9 the library's
+ * Object016b10c8's (0x1397860, 0x1397980); slots 5 to 8 Class137ba70's; slot 9 the library's
  * `return 0` (FUN_000042d0). */
 class Object016cc7f8 : public Factory058207b0 /* derived name */
 {
@@ -84,7 +84,7 @@ struct Params016b0cf0 /* derived name */
 /* derived names: the class whose vtable is at 0x16b0cf0
  * (config/vtables.derived.base.txt, stored by FUN_00923ef0): "TricoWindNormal" (regs
  * FUN_0092ddb0 0x93708e: 0x80 bytes, parent ParticleWindObjectInformation). Slots 0 and 1 are
- * the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slot 9 is FUN_009240a0
+ * the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slot 9 is FUN_009240a0
  * (leaf_009240a0.cpp, written as a free function; not declared here). */
 class Object016b0cf0 : public Object016cc7f8, public Params016b0cf0 /* derived name */
 {

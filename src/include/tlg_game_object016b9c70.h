@@ -20,9 +20,13 @@
 class Object016b9c70 : public Object016b9ba0 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00cfc3e0: Object016b9ba0's constructor with 6, the
-     * vptr, the members empty */
-    Object016b9c70(const Name &name) : Object016b9ba0(name, 6), unknownd0(0), unknownd4(0) {}
+    /* defined in the class's own unit (object016b9c70.cpp): the creator
+     * FUN_00cfc3e0 calls it at the unit stage and the link inlines it there
+     * (the two origins at +0x40 one 32-byte store, 0xcfc51d, as FUN_00cf9470's
+     * class): Object016b9ba0's constructor with 6, the vptr, the members
+     * empty. With it the class's vtable and its implicit destructors,
+     * FUN_013b3740 and FUN_013b37f0, are emitted there. */
+    Object016b9c70(const Name &name);
 
   private:
     /* +0xc8: a counted reference, released by the destructor (the pointer

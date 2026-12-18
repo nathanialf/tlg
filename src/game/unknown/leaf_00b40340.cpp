@@ -20,7 +20,7 @@ struct Params016cf4d0 /* derived name */
 /* derived names: the class whose vtable is at 0x16cf4d0
  * (config/vtables.derived.base.txt, stored by FUN_00b40340): "ParticleTextureRotationDependModel" (regs
  * FUN_0092ddb0 0x93c709: 0x50 bytes, parent ParticleObject, Class137ba70). Slots 0 and 1 are
- * the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5 to 8
+ * the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5 to 8
  * Class137ba70's. */
 class Object016cf4d0 : public Class137ba70, public Params016cf4d0 /* derived name */
 {

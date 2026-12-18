@@ -30,7 +30,7 @@ struct Params016cf090 /* derived name */
 /* derived names: the class whose vtable is at 0x16cf090
  * (config/vtables.derived.base.txt, stored by FUN_00b3d6e0): "TricoParticleSwingNormal" (regs
  * FUN_0092ddb0 0x94363c: 0x98 bytes, parent ParticleObject, Class137ba70). Slots 0 and 1 are
- * the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5 to 8
+ * the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5 to 8
  * Class137ba70's. */
 class Object016cf090 : public Class137ba70, public Params016cf090 /* derived name */
 {
@@ -59,7 +59,7 @@ Object016b9108 *FUN_00b3d6e0(void *, const Name &name)
 /* derived names: the class whose vtable is at 0x16cf128
  * (config/vtables.derived.base.txt, stored by FUN_00b3d890): "ParticlePositionSwing" (regs
  * FUN_0092ddb0 0x943a15: 0x98 bytes, parent TricoParticleSwingNormal), nothing of its own.
- * Slots 0 and 1 are the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5
+ * Slots 0 and 1 are the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5
  * to 8 Class137ba70's. */
 class Object016cf128 : public Object016cf090 /* derived name */
 {

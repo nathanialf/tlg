@@ -32,7 +32,7 @@ struct Params016cf698 /* derived name */
 /* derived names: the class whose vtable is at 0x16cf698
  * (config/vtables.derived.base.txt, stored by FUN_00b40b80): "ParticleTextureBlenderSwing" (regs
  * FUN_0092ddb0 0x93e699: 0x68 bytes, parent ParticleTextureBlender, Object016cf600). Slots 0 and 1 are
- * the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5 to 8
+ * the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5 to 8
  * Class137ba70's. */
 class Object016cf698 : public Object016cf600, public Params016cf698 /* derived name */
 {

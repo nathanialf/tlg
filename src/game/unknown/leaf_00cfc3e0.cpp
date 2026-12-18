@@ -12,10 +12,8 @@ extern Type059458a8 *D_5946d38;
 /* derived name: the creator of Object016b9c70, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's bytes are
  * allocated, the creation lock taken, the type's record left for
- * Object016b9108's constructor, and the object constructed in place. */
-// NONMATCHING: 66/103, 456 bytes for 468: the two origin copies at +0x40 are two 16-byte stores where the base has one
-// 32-byte store; the constructor is inlined in the unit's own stage (one block), where the base's reached the link whole
-// as FUN_00cf9470's does (its class has an array member); what keeps this one out of the first stage is not known
+ * Object016b9108's constructor, and the object constructed in place by its
+ * constructor, out of line (object016b9c70.cpp). */
 Object016b9108 *FUN_00cfc3e0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b9c70));

@@ -22,6 +22,12 @@ static inline HksStructSlot *findSlot(HksStructurePrototype *structure, const Hk
  * is followed through its meta slot to the structure that slot's name
  * gives, and the answer there decides (the records and the type put back
  * when there is none) */
+// NONMATCHING: equal in the module; target check: the switch's lookup table (the recursion's answer
+// 0, 1 or 2 mapped to 0, 1, 1: `cmp ecx, 2; ja`, then `lea rdx, [rip+...]` and `mov eax, [rdx+rax*4]`
+// at 0xdb081c..0xdb082f) is three dwords, 00000000 01000000 01000000 here and at 0x151f1a0 alike;
+// layout_link.rodata_table_access takes the table's extent to the next PC-relative target in the
+// module's .rodata, 24 bytes, and the twelve after the table (zero here; at 0x151f1ac 00000000 then
+// 01010b01 02010c01, data of another object) are not the table's. Not a source difference.
 int FUN_00db0520(Object016bb0c0 *self, HksStructurePrototype *structure, HksString *name,
                  TypeResult016bb0c0 *result) /* derived name */
 {

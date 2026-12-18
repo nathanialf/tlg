@@ -11,7 +11,7 @@
 /* derived names: the class whose vtable is at 0x16cf600
  * (config/vtables.derived.base.txt, stored by FUN_00b40a00): "ParticleTextureBlender" (regs
  * FUN_0092ddb0 0x93a625: 0x40 bytes, parent ParticleObject, Class137ba70), nothing of its own.
- * Slots 0 and 1 are the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5
+ * Slots 0 and 1 are the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5
  * to 8 Class137ba70's. */
 class Object016cf600 : public Class137ba70 /* derived name */
 {

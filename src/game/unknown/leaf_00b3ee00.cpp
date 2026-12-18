@@ -21,6 +21,9 @@
 // draws while the hold is positive (`mov rbx, rax` before the call, `mov rdi, rbx` after) and reloads the source entries
 // into rbx in their merged tail; this form keeps rbx for the source entries there (greedy: "%RBX no positive bundles"
 // when `this` is split) and spills `this` first, so its stack slots are numbered differently throughout.
+// NONMATCHING (the thunk FUN_00b3f410, _ZThn72_N14Object016b5ae88simulateEf): equal in the module; target check: its `jmp`
+// reaches this body, which has no row and only the name FUN_00b3ee00 in config/functions.base.txt,
+// so the thunk waits for the body's row.
 void Object016b5ae8::simulate(float dt)
 {
     if (!active)

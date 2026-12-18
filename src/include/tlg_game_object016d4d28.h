@@ -303,29 +303,37 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
     ZeroVector013ef6b0 vector180;    /* +0x180 */
 };
 
-/* derived names: two vectors, the first cleared and the second the vector
- * at 0x5ad0f80 (func_0108cf60.cpp's VECTOR_W) by the constructor; not traced */
+/* derived names: a joint's position and rotation, the first cleared and the
+ * second the vector at 0x5ad0f80 (func_0108cf60.cpp's VECTOR_W) by the
+ * constructor, each one aligned vector store; FUN_013fd250 copies a position
+ * in whole (`vmovaps` at 0x13fd28e) and assigns a rotation whole, its
+ * address taken before the rotation is built (0x13fd29e, 0x13fd32d) */
 extern Vec4 D_5ad0f80;
 
 struct Pair013fb000 { /* derived name */
 
-    Pair013fb000() : unknown0(_mm_setzero_ps()), unknown10(D_5ad0f80) {}
+    Pair013fb000()
+    {
+        _mm_store_ps(&position.x, _mm_setzero_ps());
+        _mm_store_ps(&rotation.x, D_5ad0f80);
+    }
 
-    Vec4 unknown0;  /* +0x0 */
-    Vec4 unknown10; /* +0x10 */
+    Float4A position; /* +0x0 */
+    Float4A rotation; /* +0x10 */
 };
 
 /* derived names: the 0x70-byte element of the array FUN_01078df0 and
- * FUN_013fac20 size: three such pairs and a word its constructor clears;
- * the fields are not traced (its resize, FUN_013fb000, is leaf_013fb000.cpp's) */
+ * FUN_013fac20 size: the three joints of a limb and the two lengths between
+ * them, cleared by the constructor (one qword store); its resize,
+ * FUN_013fb000, is leaf_013fb000.cpp's. FUN_013fd250 sets one from the
+ * object's frames, the lengths last (`vmovss [rax+rcx+0x60]` at 0x13fd4fa,
+ * `[rax+rcx+0x64]` at 0x13fd557), as FrameTriple011b06a0's */
 struct Record013fb000 { /* derived name */
 
-    Record013fb000() : unknown60(0) {}
+    Record013fb000() : lengths() {}
 
-    Pair013fb000 unknown0;  /* +0x0 */
-    Pair013fb000 unknown20; /* +0x20 */
-    Pair013fb000 unknown40; /* +0x40 */
-    void *unknown60;        /* +0x60 */
+    Pair013fb000 joints[3]; /* +0x0 */
+    float lengths[2];       /* +0x60 */
 };
 
 /* derived name: func_0108cf60.cpp's frame entry (tlg_game_frames013fb310.h):
@@ -402,6 +410,10 @@ class Object016d5710 : public Object016d56e8 /* derived name */
   public:
     Object016d5710();
     ~Object016d5710();
+
+    /* FUN_013fd250 (leaf_013fd250.cpp): the current record's limb set from
+     * the frames (called by FUN_0107b510 at 0x107c0aa and 0x107c25b) */
+    void FUN_013fd250(); /* derived name */
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */

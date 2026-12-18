@@ -121,7 +121,10 @@ class Object016cc450 /* derived name */
      * and the count raised behind the null test) */
     explicit Object016cc450(Object016b9108 *owner) : unknown8(owner) {}
 
-    Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
+  public:
+    /* +0x8: also set after the object is made (FUN_009611a0 gives the
+     * render object its information object, 0x961490) */
+    Ref00503fb0<Object016b9108> unknown8;
 };
 
 class Class137ba70 /* derived name */
@@ -168,24 +171,49 @@ class Object016b57c0 : public Class137ba70 /* derived name */
     Ref00503fb0<Object016b9108> held78; /* +0x78: released by the destructor */
 };
 
+/* derived names: what slot 9 of the class at 0x16b1168 (FUN_009611a0) makes
+ * its render object from, every field read from the argument there: the
+ * object at +0x8 held by the render object (+0x170, 0x961365), two objects
+ * kept when they are of the two types (+0x10 at 0x96128d, +0x18 at
+ * 0x9612d9), the name given to it (+0x20, 0x961417: the pointer's first
+ * word an index of the name table) and an int (+0x28, 0x961537). */
+struct RenderSource009611a0 {
+    u8 unknown0[0x8];
+    Object016b9108 *held8;
+    Object016b9108 *object10;
+    Object016b9108 *object18;
+    const Name *name;
+    int unknown28;
+};
+
 /* The class whose vtable is at 0x16ccce8 (config/vtables.derived.base.txt;
  * stored by FUN_00953850 and FUN_00953a30 after the root's constructor):
- * the slots of Class137ba70, none of its own; its members follow its vptr
+ * the slots of Class137ba70 and a pure slot 9 (0x16ccd40: a dynamic
+ * relocation naming __cxa_pure_virtual, NID zr094EQ39Ww; its secondary
+ * vtables' address points, 0x16ccd58 and 0x16ccd70, follow it); its
+ * members follow its vptr
  * stores in both creators: two pointers at +0x40 cleared in one 16-byte
- * store, then seven ints, 2 the fourth (`mov dword [rbx+0x5c], 2`); 0x78
+ * store, then the lock and six words, 2 the third (`mov dword [rbx+0x5c], 2`); 0x78
  * bytes with what is built on it (FUN_00953850: `mov edi, 0x78`). */
 class Object016ccce8 : public Class137ba70 /* derived name */
 {
   public:
     Object016ccce8(const Name &name)
-        : Class137ba70(name), linked(0), unknown48(0), unknown54(0), unknown58(0), unknown5c(2),
-          unknown60(0), unknown64(0), unknown68(0)
+        : Class137ba70(name), linked(0), unknown48(0), unknown54(0), particleType(0), blendMode(2),
+          alphaThreshold(0), highres(0), drawOrder(0)
     {
     }
 
+    /* slot 9, derived name: FUN_009611a0 in the class at 0x16b1168 takes the
+     * lock at +0x50, makes the render object and returns it (the pointer at
+     * +0x70); 0x42d0's `return 0` in the class at 0x16b10c8 */
+    virtual Object016b9108 *slot9(const RenderSource009611a0 *source) = 0;
+
     Class137ba70
         *linked; /* +0x40, derived name: slot 6 of the class below asks it with the bit cleared */
-    void *unknown48; /* +0x48 */
+    /* +0x48, derived name: set once by slot 9 of the class at 0x16b1168 to
+     * the source's object at +0x18 when it is of the type at 0x58331e8 */
+    Object016b9108 *unknown48;
     /* +0x50, derived name: taken by slot 9 of the class at 0x16b1168
      * (FUN_009611a0: `lock cmpxchg [r12+0x50]` at 0x9611d1 and 0x961272,
      * the creation lock's wait between); made free by its own volatile
@@ -193,25 +221,33 @@ class Object016ccce8 : public Class137ba70 /* derived name */
      * (0x953984, 0x953b64) */
     Lock059458a4 lock50;
     int unknown54; /* +0x54 */
-    int unknown58; /* +0x58 */
-    int unknown5c; /* +0x5c: 2 from the constructor */
-    int unknown60; /* +0x60 */
-    int unknown64; /* +0x64 */
-    int unknown68; /* +0x68 */
-    u8 unknown6c[0xc];
+    /* +0x58 to +0x68: the fields the type "ParticleRenderObjectInformation"
+     * (0x78 bytes, parent TricoRenderObjectFactory) registers (FUN_0092ddb0,
+     * 0x937e4e..0x93873a), with their kinds from the descriptors: 0, an int,
+     * and alphaThreshold 4, a float (0x153a340) */
+    int particleType;     /* +0x58: "particleType" */
+    int blendMode;        /* +0x5c: "blendMode", 2 from the constructor */
+    float alphaThreshold; /* +0x60: "alphaThreshold" */
+    int highres;          /* +0x64: "highres" */
+    int drawOrder;        /* +0x68: "drawOrder" */
+    u8 unknown6c[0x4];
+    /* +0x70, derived name: the object slot 9 makes (FUN_009611a0: stored at
+     * 0x961359, read again for the return at 0x961553) */
+    Object016b9108 *renderObject;
 };
 
 /* The class whose vtable is at 0x16b10c8 (stored by FUN_00953850; the vtable
  * at 0x16b1168, stored by FUN_00953a30, holds the same slot 6): the slots of
  * Object016ccce8 but slot 6, its own (FUN_00961140, its thunk in the base at
- * +0x28), and slot 9, 0x42d0's `return 0` (not declared). No members of its
- * own. */
-class Class16b10c8 : public Object016ccce8 /* derived name */
+ * +0x28), and slot 9, 0x42d0's `return 0` (0x16b1120; declared). No
+ * members of its own. */
+class Object016b10c8 : public Object016ccce8 /* derived name */
 {
   public:
-    Class16b10c8(const Name &name) : Object016ccce8(name) {}
+    Object016b10c8(const Name &name) : Object016ccce8(name) {}
 
     int FUN_00004340(int mask) const;
+    Object016b9108 *slot9(const RenderSource009611a0 *source); /* 0x42d0, not traced */
 };
 
 /* The class whose vtable is at 0x16b5720 (stored by FUN_00b37fd0): the slots
@@ -238,18 +274,24 @@ class Class16b5900 : public Class137ba70 /* derived name */
 
 /* The class whose vtable is at 0x16cd110 (config/vtables.derived.base.txt;
  * stored by FUN_0096a720 and FUN_0096a910 after the root's constructor),
- * the same slots as 0x16ccce8: its members follow its vptr stores, three
- * pointers at +0x40 cleared (a 16-byte store and a quad), then seven ints,
- * 2 the fourth (`mov dword [rbx+0x64], 2`); 0x78 bytes with the class
+ * the same slots as 0x16ccce8, slot 9 pure (0x16cd168: __cxa_pure_virtual's
+ * relocation): its members follow its vptr stores, three
+ * pointers at +0x40 cleared (a 16-byte store and a quad), then the lock and six words,
+ * 2 the third (`mov dword [rbx+0x64], 2`); 0x78 bytes with the class
  * below (FUN_0096a720: `mov edi, 0x78`). */
 class Object016cd110 : public Class137ba70 /* derived name */
 {
   public:
     Object016cd110(const Name &name)
         : Class137ba70(name), child40(0), child48(0), child50(0), unknown5c(0), unknown60(0),
-          unknown64(2), unknown68(0), unknown6c(0), unknown70(0)
+          blendMode(2), unknown68(0), unknown6c(0), unknown70(0)
     {
     }
+
+    /* slot 9, derived name: FUN_0096e710 in the class at 0x16b1640 takes the
+     * lock at +0x58 and returns a pointer; 0x42d0's `return 0` in the class
+     * at 0x16b15a0; the parameter not traced */
+    virtual void *slot9(void *context) = 0;
 
     Class137ba70 *child40; /* +0x40, derived name: asked with the whole mask */
     Class137ba70 *child48; /* +0x48, derived name: asked when bit 1 is set */
@@ -259,12 +301,18 @@ class Object016cd110 : public Class137ba70 /* derived name */
      * r12 at 0x96e7f1 and 0x96e904); made free by its own volatile store,
      * as Object016ccce8's lock50 */
     Lock059458a4 lock58;
-    int unknown5c; /* +0x5c */
-    int unknown60; /* +0x60 */
-    int unknown64; /* +0x64: 2 from the constructor */
-    int unknown68; /* +0x68 */
-    int unknown6c; /* +0x6c */
-    int unknown70; /* +0x70 */
+    /* +0x5c to +0x70: the run of Object016ccce8's from +0x54 (0, 0, 2, 0,
+     * 0, 0): the type "ParticleUpdateObjectInformation" registers only
+     * blendMode (FUN_0092ddb0, 0x93766d, kind 0); +0x68 a float as
+     * alphaThreshold there, one field after blendMode (both creators store
+     * the six as six dwords, 0x96a89e..0x96a8c1 and 0x96aa99..0x96aabc: a
+     * float among them leaves no four ints in a row) */
+    int unknown5c;   /* +0x5c */
+    int unknown60;   /* +0x60 */
+    int blendMode;   /* +0x64: "blendMode", 2 from the constructor */
+    float unknown68; /* +0x68 */
+    int unknown6c;   /* +0x6c */
+    int unknown70;   /* +0x70 */
     u8 unknown74[0x4];
 };
 
@@ -275,13 +323,14 @@ class Object016cd110 : public Class137ba70 /* derived name */
  * their own (FUN_0096e630 and FUN_00b3d5e0, one shape: bits 1 and 2 of the
  * mask in the first, bits 0 and 2 in the second; their thunks in the base
  * at +0x28 FUN_0096e6a0 and FUN_00b3d650), and slot 9, 0x42d0's
- * `return 0`. */
-class Class16b15a0 : public Object016cd110 /* derived name */
+ * `return 0` (0x16b15f8; declared in the first). */
+class Object016b15a0 : public Object016cd110 /* derived name */
 {
   public:
-    Class16b15a0(const Name &name) : Object016cd110(name) {}
+    Object016b15a0(const Name &name) : Object016cd110(name) {}
 
     int FUN_00004340(int mask) const;
+    void *slot9(void *context); /* 0x42d0, not traced */
 };
 
 /* What the class at 0x16b5860 adds to Class137ba70: a base with no virtual
@@ -411,12 +460,21 @@ class Object016c7b78 /* derived name */
     void FUN_0137ba70(int bits);
     virtual void slot13() = 0;       /* derived name; not traced */
     virtual void slot14() const = 0; /* derived name; not traced */
+    /* derived name: the render object set up from its information object
+     * (slot 9 of the class at 0x16b1168, FUN_009611a0, calls it last; it
+     * reads the information's particleType at +0x58); not traced */
+    void FUN_0095b9a0(Object016ccce8 *information);
 
   private:
     u8 unknown150[0x18];
-    Name name168; /* +0x168 */
+
+  public:
+    /* +0x168 and +0x170: given by FUN_009611a0 from its source */
+    Name name168;
     u8 unknown16c[0x4];
-    Ref00503fb0<Object016b9108> held170;     /* +0x170 */
+    Ref00503fb0<Object016b9108> held170;
+
+  private:
     Ref00503fb0<Object016b9108> held178;     /* +0x178 */
     Array05943280<Element016c7b78> array180; /* +0x180 */
     Array05943280<Element016c7b78> array198; /* +0x198 */
@@ -512,7 +570,7 @@ struct Params016ccff8 /* derived name */
 /* derived names: the class whose vtable is at 0x16ccff8
  * (config/vtables.derived.base.txt, stored by FUN_00969b40): "ParticleTextureInformation"
  * (regs FUN_0092ddb0 0x93b201: 0x58 bytes, parent TricoTextureObjectFactory). Slots 0 and 1
- * are the destructors folded with Class16b10c8's (0x1397860, 0x1397980: its destructor is
+ * are the destructors folded with Object016b10c8's (0x1397860, 0x1397980: its destructor is
  * implicit, in line in the derived classes' (FUN_0137faa0)); slots 5 to 8
  * Class137ba70's; slot 9 the library's `return 0` (FUN_000042d0). */
 class Object016ccff8 : public Factory058219f8, public Params016ccff8 /* derived name */

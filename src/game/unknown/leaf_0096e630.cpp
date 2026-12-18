@@ -6,7 +6,7 @@
  * at +0x28: the int at +0x20, with the first child's answer for the whole
  * mask and the second's and third's, each for the mask less its bit, when
  * bit 1 or bit 2 of the mask is set. */
-int Class16b15a0::FUN_00004340(int mask) const
+int Object016b15a0::FUN_00004340(int mask) const
 {
     int result = flags;
     if (child40)

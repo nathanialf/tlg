@@ -12,6 +12,7 @@
 #ifndef TLG_GAME_FIXCAMERA_H
 #define TLG_GAME_FIXCAMERA_H
 
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
@@ -28,10 +29,10 @@ struct Follow0061bd60 { /* derived name */
     {
     }
 
-    Float4A value;  /* +0x0 */
-    Float4A target; /* +0x10 */
-    Float4A speed;  /* +0x20 */
-    float rate;     /* +0x30: 1 from the constructor; not traced */
+    Float4A value;     /* +0x0 */
+    Float4A target;    /* +0x10 */
+    FieldVector speed; /* +0x20: stored unaligned by the constructor (0x61ad2d, 0x61ad6f) */
+    float rate;        /* +0x30: 1 from the constructor; not traced */
     u8 unknown34[0xc];
 };
 

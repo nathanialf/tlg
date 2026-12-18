@@ -358,7 +358,7 @@ _ZTV14Object016ce3b0 0x16ce3b0 Object016ce3b0 derived ctor FUN_00a54580 # game r
 _ZTV14Object016ceea0 0x16ceea0 Object016ceea0 derived ctor FUN_00b37ce0 # game region (round 201A): stored by FUN_00b37ce0; no type info and no string names the class
 _ZTV14Object016ceed8 0x16ceed8 Object016ceed8 derived ctor FUN_00b37e40 # game region (round 201A): stored by FUN_00b37e40; no type info and no string names the class
 _ZTV14Object016cffe8 0x16cffe8 Object016cffe8 derived ctor FUN_00b45ce0 # game region (round 201A): stored by FUN_00b45ce0; no type info and no string names the class
-_ZTV14Object016d1448 0x16d1448 Object016d1448 derived ctor FUN_00c5a000 # game region (round 201A): stored by FUN_00c5a000; no type info and no string names the class
+_ZTV14Object01343880 0x16d1448 Object01343880 derived ctor FUN_00c5a000 # game region (round 201A; renamed round 2038C): stored by FUN_00c5a000, the creator of EntityExt itself (its record D_59391e0, 0x38 bytes, slots 5 to 8 Object01343880's); no type info names the vtable
 _ZTV19ConstraintTargetExt 0x16d19b0 ConstraintTargetExt derived ctor FUN_00cccbd0 # game region (round 201A): stored by FUN_00cccbd0; no type info and no string names the class
 _ZTV14Object016d2068 0x16d2068 Object016d2068 derived ctor FUN_00cfced0 # game region (round 201A): stored by FUN_00cfced0; no type info and no string names the class
 _ZTV14Object016d2370 0x16d2370 Object016d2370 derived ctor FUN_00d51fd0 # game region (round 201A): stored by FUN_00d51fd0; no type info and no string names the class

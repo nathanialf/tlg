@@ -49,22 +49,25 @@ class Object016d5a48 /* derived name */
     unsigned count;              /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
- * default constructor; the elements of Object016d5a70's array at +0xc8,
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+ * frames, each its position zero and its rotation the unit's VECTOR_W) and
+ * the two lengths between them (cleared: one qword store), by the default
+ * constructor; the elements of Object016d5a70's array at +0xc8,
  * their resize FUN_0140d5c0 instantiated in func_010ef520.cpp (whose
  * VECTOR_W it reads). FUN_010f1150 hands the record's start to FUN_01411710
  * as its joints (0x10f1759), its frame at +0x20 to FUN_00f861d0 and the
- * frame's rotation to FUN_013533f0 (0x10f11aa); +0x40's lanes read as floats. */
+ * frame's rotation to FUN_013533f0 (0x10f11aa); +0x40's position read as floats. */
 struct Element0140d5c0 { /* derived name */
 
-    Element0140d5c0() : unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0) {}
+    Element0140d5c0() : lengths() {}
 
     Joint01403320 joint0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
-    Vec4 unknown40;        /* +0x40 */
-    Vec4 unknown50;        /* +0x50 */
-    void *unknown60;       /* +0x60 */
+    Frame016c1128 frame40; /* +0x40 */
+    /* +0x60, +0x64: the lengths from the first joint's position to the
+     * second's and from the second's to the third's (FUN_0140f370: `vmovss`
+     * at +0x2aa and +0x307, the twins of 0x13fd4fa and 0x13fd557) */
+    float lengths[2];
 };
 
 /* derived name: func_010ef520.cpp's frame entry (tlg_game_frames013fb310.h):
@@ -107,6 +110,10 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
     virtual void slot7(); /* derived name; not traced */
 
     void FUN_010f1150(float weight); /* derived name */
+
+    /* FUN_0140f370 (leaf_0140f370.cpp): the current record's limb set from the
+     * frames, FUN_013fd250's twin */
+    void FUN_0140f370(); /* derived name */
 
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
@@ -327,27 +334,23 @@ class Object016d5bc8 /* derived name */
     unsigned count;              /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
- * default constructor (Element0140d5c0 of func_010ef520.cpp; Record013fb000
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+ * frames, each its position zero and its rotation the unit's VECTOR_W) and
+ * the two lengths between them (cleared: one qword store), by the default
+ * constructor (Element0140d5c0 of func_010ef520.cpp; Record013fb000
  * of tlg_game_object016d4d28.h); the elements of Object016d5bf0's array at
- * +0xc8, their resize FUN_01415ee0 in func_010fee00.cpp; not traced
- * further. */
+ * +0xc8, their resize FUN_01415ee0 in func_010fee00.cpp */
 struct Element01415ee0 { /* derived name */
 
-    Element01415ee0()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
+    Element01415ee0() : lengths() {}
 
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
+    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame20; /* +0x20 */
+    Frame016c1128 frame40; /* +0x40 */
+    /* +0x60, +0x64: the lengths from the first joint's position to the
+     * second's and from the second's to the third's (FUN_01417b50: `vmovss`
+     * at +0x2aa and +0x307, the twins of 0x13fd4fa and 0x13fd557) */
+    float lengths[2];
 };
 
 /* derived name: func_010fee00.cpp's frame entry (tlg_game_frames013fb310.h):
@@ -432,6 +435,10 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
                                 const Float4A &pivot); /* derived name */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
+
+    /* FUN_01417b50 (leaf_01417b50.cpp): the current record's limb set from the
+     * frames, FUN_013fd250's twin */
+    void FUN_01417b50(); /* derived name */
 
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
@@ -611,26 +618,23 @@ class Object016d5ce0 /* derived name */
     unsigned count;              /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: three pairs of a vector set to
- * zero and one set to the unit's VECTOR_W, then a pointer cleared, by the
- * default constructor (Element0140d5c0's form); the elements of
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+ * frames, each its position zero and its rotation the unit's VECTOR_W) and
+ * the two lengths between them (cleared: one qword store), by the default
+ * constructor (Element0140d5c0's form); the elements of
  * Object016d5d70's array at +0xc8, their resize FUN_0141d000 instantiated
- * in func_0113d440.cpp (whose VECTOR_W it reads); not traced further. */
+ * in func_0113d440.cpp (whose VECTOR_W it reads). */
 struct Element0141d000 { /* derived name */
 
-    Element0141d000()
-        : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps()),
-          unknown30(VECTOR_W.v), unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown60(0)
-    {
-    }
+    Element0141d000() : lengths() {}
 
-    Vec4 unknown0;   /* +0x0 */
-    Vec4 unknown10;  /* +0x10 */
-    Vec4 unknown20;  /* +0x20 */
-    Vec4 unknown30;  /* +0x30 */
-    Vec4 unknown40;  /* +0x40 */
-    Vec4 unknown50;  /* +0x50 */
-    void *unknown60; /* +0x60 */
+    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame20; /* +0x20 */
+    Frame016c1128 frame40; /* +0x40 */
+    /* +0x60, +0x64: the lengths from the first joint's position to the
+     * second's and from the second's to the third's (FUN_0141ef70: `vmovss`
+     * at +0x2aa and +0x307, the twins of 0x13fd4fa and 0x13fd557) */
+    float lengths[2];
 };
 
 /* derived name: func_0113d440.cpp's frame entry (tlg_game_frames013fb310.h):
@@ -672,6 +676,10 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
                                 const Float4A &pivot); /* derived name */
     virtual void slot6(); /* derived name; the constructor's last call */
     virtual void slot7(); /* derived name; not traced */
+
+    /* FUN_0141ef70 (leaf_0141ef70.cpp): the current record's limb set from the
+     * frames, FUN_013fd250's twin */
+    void FUN_0141ef70(); /* derived name */
 
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */

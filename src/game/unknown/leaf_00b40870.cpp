@@ -32,7 +32,7 @@ struct Params016cf568 /* derived name */
 /* derived names: the class whose vtable is at 0x16cf568
  * (config/vtables.derived.base.txt, stored by FUN_00b40870): "ParticleTextureScroll" (regs
  * FUN_0092ddb0 0x93d54d: 0x78 bytes, parent ParticleObject, Class137ba70). Slots 0 and 1 are
- * the destructors folded with Class16b10c8's (0x1397860, 0x1397980); slots 5 to 8
+ * the destructors folded with Object016b10c8's (0x1397860, 0x1397980); slots 5 to 8
  * Class137ba70's. */
 class Object016cf568 : public Class137ba70, public Params016cf568 /* derived name */
 {

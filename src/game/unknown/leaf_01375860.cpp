@@ -29,6 +29,9 @@ int FUN_00952920(Object016ccc70 *pool, unsigned count, int unknown);
 // the base's bytes: the source evaluates the pointer first); (3) each copy and its null in r15, the old slot value in
 // rbx (swapped here; the 32 bytes short are mostly r15's prefixes); (4) the first max's 1.0 is the rate block's
 // register: there the rate's PHI takes that constant directly and MachineCSE refuses the max's copy (its heuristic 3)
+// NONMATCHING (the thunk FUN_013747e0, _ZThn56_N14Object016cc4785slot0EP15Context01375860): equal in the module; target check: its `jmp`
+// reaches this body, which has no row and only the name FUN_01375860 in config/functions.base.txt,
+// so the thunk waits for the body's row.
 int Object016cc478::slot0(Context01375860 *context)
 {
     this->context = context;
