@@ -3,6 +3,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_pool00d24810.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
@@ -14,31 +15,6 @@
  * creation lock's wait before it hands out a record, FUN_00d1fd20 likewise)
  * and an array under its own lock (0x5948488, registered with its destructor
  * 0x1370420; the element type is not traced). */
-struct PoolBlock00d24810 /* derived name */
-{
-    u8 unknown0[8];
-    PoolBlock00d24810 *next; /* +0x8: the block allocated before it */
-};
-
-struct Pool00d24810 /* derived name */
-{
-    Pool00d24810() : blocks(0), unknown8(0), count(0x10000), size(0x110) {}
-
-    /* frees every block, leaving the list empty */
-    ~Pool00d24810()
-    {
-        while (PoolBlock00d24810 *block = blocks) {
-            blocks = block->next;
-            free(block);
-        }
-    }
-
-    PoolBlock00d24810 *blocks; /* +0x0: the latest block, the others by next */
-    void *unknown8;            /* +0x8: the first free record (FUN_00d1fb50) */
-    u32 count;                 /* +0x10: records per block */
-    u32 size;                  /* +0x14: bytes per record */
-};
-
 Pool00d24810 D_5948198;
 Lock059458a4 D_5948194;
 Array01343a80<void *> D_5948488;

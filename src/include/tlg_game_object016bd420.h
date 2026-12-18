@@ -51,8 +51,9 @@ class Manager00df3a10 /* derived name */
 extern Manager00df3a10 *D_598c4c0; /* derived name: the instance */
 extern int D_598c5fc;              /* derived name: its users */
 
-/* derived name: an object added to a list of the instance's (the list at
- * +0x98; FUN_00df3830 passes the object it makes); 0x15c bytes, not written */
+/* derived name: an object given a reference and added to a list of the
+ * instance's (the list at +0x98; FUN_00df3830 passes the object it makes;
+ * leaf_013c89e0.cpp) */
 void FUN_013c89e0(List0138c3b0 *list, Object016b85e0 *object); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16bd420

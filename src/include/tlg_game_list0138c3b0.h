@@ -6,7 +6,9 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_object016b9108.h"
 
 /* derived names: a list FUN_0138c3b0 empties, its first entry at +0x8
  * (`mov r14, [rdi+8]; test r14, r14`) and a block-only array at +0x18,
@@ -16,9 +18,25 @@
  * word at +0x2c made free after its owner's index. */
 struct List0138c3b0 { /* derived name */
 
-    List0138c3b0() : unknown0(0), first8(0), unknown10(0), unknown30(0) {}
+    List0138c3b0() : head(0), first8(0), unknown10(0), unknown30(0) {}
 
-    void *unknown0;                /* +0x0: null when made; not traced */
+    /* the object put first under the lock, linked through its Base016d2068
+     * (FUN_013c89e0: the link at +0x238 of Object016bd420, 0x13c8adf to
+     * 0x13c8b09, the head stored as the link less 0x238 with no null test:
+     * ObjectList00ce2900's insertion, tlg_game_objectlist.h) */
+    template <class T> void add(T *object)
+    {
+        lock.lock();
+        Base016d2068 &link = *object;
+        if (head)
+            static_cast<T *>(head)->pprev = &link.next;
+        link.next = head;
+        link.pprev = &head;
+        head = &static_cast<T &>(link);
+        lock.unlock();
+    }
+
+    Object016b9108 *head;          /* +0x0: the newest object added */
     void *first8;                  /* +0x8 */
     void *unknown10;               /* +0x10: null when made; not traced */
     Array01343a80<void *> block18; /* +0x18: its elements not traced */

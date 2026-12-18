@@ -16,8 +16,6 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00a26540(Object016b1c18 *member); /* derived name */
-
 int FUN_001b2e90(lua_State *state) /* derived name */
 {
     FUN_00a26540(D_57c9390->unknown108);

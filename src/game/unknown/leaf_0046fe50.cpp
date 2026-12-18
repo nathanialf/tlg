@@ -56,7 +56,6 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name);              /* derived name */
 void FUN_00a1cd10(const char *name, int progress);                          /* derived name */
-void FUN_00a26130(Object016b1c18 *member);                                  /* derived name */
 
 int FUN_0046fe50(lua_State *state) /* derived name */
 {

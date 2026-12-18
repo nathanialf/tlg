@@ -51,3 +51,15 @@ Name D_5821078(D_159e43b, false);
 Name D_582107c(D_159e455, false);
 Lock059458a4 D_5821084;                     /* derived name */
 AtomicRef0045c470<Owner05943280> D_5821088; /* the particles' heap (FUN_00949e10 sets it) */
+
+/* derived name: a block of the particles' heap given back under the file's
+ * lock, through the release of tlg_game_block.h (FUN_00ebf3f0, inlined by
+ * the link: the heap's test before the block's, `cmp qword [0x5821088], 0`
+ * at 0x951836); nothing once the heap is gone */
+void FUN_00951740(void *block)
+{
+    D_5821084.lock();
+    if (D_5821088.get())
+        FUN_00ebf3f0(block);
+    D_5821084.unlock();
+}

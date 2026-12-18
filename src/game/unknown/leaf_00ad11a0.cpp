@@ -470,7 +470,6 @@ extern Object05938c40 *D_5938c40;
 
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);             /* derived name */
-void FUN_00a26130(Object016b1c18 *member);                     /* derived name */
 
 void FUN_00ad2cf0(MarkerEvent00ad3090 *) /* derived name */
 {

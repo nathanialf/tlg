@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ce240.h"
@@ -31,17 +32,35 @@ class Object016b1c18 : public Object016b9108 /* derived name */
   public:
     virtual ~Object016b1c18();
 
-    u8 unknown24[0x4];
+    /* +0x24: taken around each save (FUN_00a26000, FUN_00a26130,
+     * FUN_00a26540: `lock cmpxchg [r14+0x24], r13d` with r13d 1 at
+     * 0xa2602a, given back with `mov eax, 1; lock cmpxchg` of 0 at 0xa260fa) */
+    Lock059458a4 lock24;
     Ref00503fb0<Object016b9108> GameConfig;    /* +0x28 */
     Ref00503fb0<Object016ce308> PerpetualData; /* +0x30 */
     Ref00503fb0<Object016ce240> GameProgress;  /* +0x38 */
     /* +0x40: an owned block, released by the destructor (`mov rax, [r15+0x40]; ... cmp ecx, 0xa`) */
     OwnedBlock05943280 block40;
-    u8 unknown48[0x14];
+    u8 unknown48[0x8];
+    /* +0x50: 0x80000 bytes copied into the block at +0x72000 before the
+     * perpetual data is saved (FUN_00a26130, 0xa26213) */
+    const void *unknown50;
+    /* +0x58: set to 1 before the progress is saved (FUN_00a26540, 0xa2661e) */
+    int unknown58;
     /* +0x5c: set to 1 by the script function "LoadProgress" (FUN_001b2ef0, 0x1b2f0f) */
     int unknown5c;
     u8 unknown60[0x8];
 };
+
+/* derived names: the save of one of the record's three objects at a kind
+ * and a size (FUN_00a26280, not written), each under the lock at +0x24, its
+ * answer returned: "GameConfig" (kind 0, 0x10 bytes), "PerpetualData" (1,
+ * 0x2000) and "GameProgress" (3, 0x12000); the script functions "SaveConfig",
+ * "SavePerpetual" and "SaveProgress" call the three (leaf_00a26000.cpp) */
+int FUN_00a26280(Object016b1c18 *record, Object016b9108 *data, int kind, int size);
+int FUN_00a26000(Object016b1c18 *record);
+int FUN_00a26130(Object016b1c18 *record);
+int FUN_00a26540(Object016b1c18 *record);
 
 static_assert(sizeof(Object016b1c18) == 0x68 &&
                   __builtin_offsetof(Object016b1c18, unknown5c) == 0x5c,

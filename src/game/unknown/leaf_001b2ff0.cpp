@@ -15,9 +15,6 @@
  * Returns no results. */
 struct lua_State;
 
-void FUN_00a26540(Object016b1c18 *member); /* derived name */
-void FUN_00a26130(Object016b1c18 *member); /* derived name */
-
 int FUN_001b2ff0(lua_State *) /* derived name */
 {
     Object016b1c18 *data = D_57c9390->unknown108;

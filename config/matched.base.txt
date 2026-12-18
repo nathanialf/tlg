@@ -14722,3 +14722,12 @@ FUN_00cf8500 src/game/unknown/leaf_00cf8500.cpp
 FUN_00cf9e30 src/game/unknown/leaf_00cf9e30.cpp
 FUN_00cfa050 src/game/unknown/leaf_00cfa050.cpp
 FUN_00cfc3e0 src/game/unknown/leaf_00cfc3e0.cpp
+FUN_00a966a0 src/game/unknown/func_00a95bd0.cpp __cxx_global_array_dtor
+FUN_009688d0 src/game/unknown/leaf_009688d0.cpp _ZN14Object016b120812FUN_009688d0Ev
+FUN_00a26000 src/game/unknown/leaf_00a26000.cpp _Z12FUN_00a26000P14Object016b1c18
+FUN_00a26130 src/game/unknown/leaf_00a26000.cpp _Z12FUN_00a26130P14Object016b1c18
+FUN_00a26540 src/game/unknown/leaf_00a26000.cpp _Z12FUN_00a26540P14Object016b1c18
+FUN_009fa6c0 src/game/unknown/leaf_009fa6c0.cpp _Z12FUN_009fa6c0P20Record057c9390_58_18
+FUN_00d1fd20 src/game/unknown/leaf_00d1fd20.cpp _Z12FUN_00d1fd20Pv
+FUN_00951740 src/game/unknown/func_009518b0.cpp _Z12FUN_00951740Pv
+FUN_007f1100 src/game/unknown/leaf_007f1100.cpp _Z12FUN_007f1100P17Member057c9390_70P14Object016ae1c0

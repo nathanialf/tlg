@@ -7,8 +7,6 @@
 #include "tlg_game_trophysetting.h"
 
 void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
-void FUN_00a26540(Object016b1c18 *member);                       /* derived name */
-void FUN_00a26130(Object016b1c18 *member);                       /* derived name */
 
 /* derived name: the save record at the game's end: the perpetual data's
  * "treasurePoint" raised by the condor state's count at +0x178, the

@@ -64,12 +64,15 @@ extern const char D_15a6bdb[36];
 extern const char D_15a6bff[36];
 
 Name D_5829b00;
-Name D_58298c0[] = {Name(D_15a668d, false), Name(D_15a66a8, false), Name(D_15a66b7, false),
-                    Name(D_15a66d2, false), Name(D_15a66e1, false), Name(D_15a66fc, false),
-                    Name(D_15a670b, false), Name(D_15a6726, false), Name(D_15a6735, false),
-                    Name(D_15a6751, false), Name(D_15a675d, false), Name(D_15a6772, false),
-                    Name(D_15a6782, false), Name(D_15a6798, false), Name(D_15a67a8, false),
-                    Name(D_15a67bd, false), Name(D_15a67cd, false), Name(D_15a67e3, false)};
+/* this file's own: read only here and by Object016b2ae8's constructor (0xa956a7), the
+ * initializer (0xa95d5b) and its array destructor (0xa966b2) (D17); the two lists below are
+ * read from other files too (0x3fde17, 0x2256f0) and stay external */
+static Name D_58298c0[] = {Name(D_15a668d, false), Name(D_15a66a8, false), Name(D_15a66b7, false),
+                           Name(D_15a66d2, false), Name(D_15a66e1, false), Name(D_15a66fc, false),
+                           Name(D_15a670b, false), Name(D_15a6726, false), Name(D_15a6735, false),
+                           Name(D_15a6751, false), Name(D_15a675d, false), Name(D_15a6772, false),
+                           Name(D_15a6782, false), Name(D_15a6798, false), Name(D_15a67a8, false),
+                           Name(D_15a67bd, false), Name(D_15a67cd, false), Name(D_15a67e3, false)};
 // NONMATCHING: FUN_00a95bd0 (this file's static initializer): 617/627, 2758 bytes both: register
 // assignment only (r14 and r15 exchanged around two of the lists' strings). The three lists'
 // array destructors (FUN_00a966a0, FUN_00a96710, FUN_00a96780: a loop each) are equal since the

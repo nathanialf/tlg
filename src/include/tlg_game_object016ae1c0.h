@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AE1C0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -103,20 +104,6 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
  * (FUN_007fa080 reads it) */
 struct Target016ae1c0; /* derived name */
 
-/* derived names: the second base of the class below, at +0x238, with no
- * vptr: its 16 bytes are zero before the class's vptr is stored and apart
- * from the members' zeros after it (0x7f8f2d `vmovups [rbx+0x238], xmm0`,
- * 0x7f8f35 `mov [rbx], rax`, 0x7f8f38 `vmovups [rbx+0x248], xmm0`: written
- * as members the 32 bytes are one store after the vptr). Not traced: two
- * 8-byte fields here. */
-struct Base016ae1c0_238 { /* derived name */
-
-    Base016ae1c0_238() : unknown0(0), unknown8(0) {}
-
-    void *unknown0;
-    void *unknown8;
-};
-
 /* derived names: the class whose vtable is at 0x16ae1c0
  * (config/vtables.derived.base.txt, stored by FUN_007f8f10 FUN_007f9370), 0x440 bytes
  * (`mov edi, 0x440` before operator new in its creator FUN_007f4f70),
@@ -126,7 +113,13 @@ struct Base016ae1c0_238 { /* derived name */
  * so that unit emits the vtable) tears them down: arrays of counted
  * references, arrays of names, arrays of values with no destructor (their elements not
  * traced), names and a counted reference. */
-class Object016ae1c0 : public Object016b85e0, public Base016ae1c0_238 /* derived name */
+/* Its second base, at +0x238, is its link in the list FUN_007f1100 puts it in
+ * (tlg_game_objectlist.h): with no vptr, its 16 bytes are zero before the
+ * class's vptr is stored and apart from the members' zeros after it (0x7f8f2d
+ * `vmovups [rbx+0x238], xmm0`, 0x7f8f35 `mov [rbx], rax`, 0x7f8f38 `vmovups
+ * [rbx+0x248], xmm0`: written as members the 32 bytes are one store after the
+ * vptr). */
+class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived name */
 {
   public:
     Object016ae1c0(const Name &name); /* 0x7f8f10, its row named after it (D15) */
