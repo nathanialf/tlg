@@ -9,21 +9,7 @@
  * into its place (the list's removeSwap) and given the index, and the
  * object handed back to the queue's object at +0x370 (one slot to each
  * class). Five bodies of one shape, side by side in the executable. */
-void FUN_013b0460(CommandQueue05938c40 *queue, Object00cef280 *object) /* derived name */
-{
-    Array01343a80<Object00cef280 *> *list = object->list;
-    object->detach();
-    list->lock.lock();
-    const int index = object->index;
-    const int last = list->size() - 1;
-    list->removeSwap(index);
-    if (index < last)
-        list->at(index)->index = index;
-    list->lock.unlock();
-    queue->unknown370->slot16(object);
-}
-
-void FUN_013b05f0(CommandQueue05938c40 *queue, Object00cef230 *object) /* derived name */
+void FUN_013b0460(CommandQueue05938c40 *queue, Object00cef230 *object) /* derived name */
 {
     Array01343a80<Object00cef230 *> *list = object->slot.list;
     object->detach();
@@ -33,6 +19,20 @@ void FUN_013b05f0(CommandQueue05938c40 *queue, Object00cef230 *object) /* derive
     list->removeSwap(index);
     if (index < last)
         list->at(index)->slot.index = index;
+    list->lock.unlock();
+    queue->unknown370->slot16(object);
+}
+
+void FUN_013b05f0(CommandQueue05938c40 *queue, Object00cef280 *object) /* derived name */
+{
+    Array01343a80<Object00cef280 *> *list = object->list;
+    object->detach();
+    list->lock.lock();
+    const int index = object->index;
+    const int last = list->size() - 1;
+    list->removeSwap(index);
+    if (index < last)
+        list->at(index)->index = index;
     list->lock.unlock();
     queue->unknown370->slot10(object);
 }

@@ -47,11 +47,14 @@ class Object016bae38 : public Object016bab08 /* derived name */
     {
         if (!(flags & 4))
             return;
+        /* the distance squared in float: 5.7f * 5.7f is the base's
+         * constant at 0x14d328c (c2 f5 01 42), one unit below 32.49f */
+        const float far = 5.7f; /* derived name */
         const Float4A &at = node->unknown120;
         const float dx = at.x - x;
         const float dy = at.y - y;
         const float dz = at.z - z;
-        if (dx * dx + dy * dy + dz * dz > 32.49f)
+        if (dx * dx + dy * dy + dz * dz > far * far)
             simFlags |= 1;
         else
             simFlags &= ~1;

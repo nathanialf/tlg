@@ -8,7 +8,7 @@
 extern Type00503fb0 *D_5945c20;
 
 /* the object a body's user data at +0x88 points to is the body
- * (PhysicsBody00ea20b0, tlg_game_rigidbodyext.h), its component at +0x20 a
+ * (Object00cef230, tlg_game_object00cef230.h), its component at +0x20 a
  * RigidBodyExt (the class of the references a joint keeps at +0x68 and
  * +0x70: they are compared with it): physicsType 0, 1, or 2 and 3;
  * selfFilter tested against the other's targetFilter; a pair whose
@@ -52,12 +52,12 @@ int FUN_00eadcb0(hknpWorld *world, int first, int second)
         return 0;
     if (!world->isBodyValid(second) || world->bodyManager.bodies[second].broadPhaseId == u32(-1))
         return 0;
-    const PhysicsBody00ea20b0 *ownerA =
-        reinterpret_cast<const PhysicsBody00ea20b0 *>(world->bodyManager.bodies[first].userData);
+    const Object00cef230 *ownerA =
+        reinterpret_cast<const Object00cef230 *>(world->bodyManager.bodies[first].userData);
     if (!ownerA)
         return 0;
-    const PhysicsBody00ea20b0 *ownerB =
-        reinterpret_cast<const PhysicsBody00ea20b0 *>(world->bodyManager.bodies[second].userData);
+    const Object00cef230 *ownerB =
+        reinterpret_cast<const Object00cef230 *>(world->bodyManager.bodies[second].userData);
     if (!ownerB)
         return 0;
     RigidBodyExt *a = static_cast<RigidBodyExt *>(ownerA->ext20);

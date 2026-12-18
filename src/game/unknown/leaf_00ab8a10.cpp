@@ -45,16 +45,16 @@ int FUN_00ab8a10(lua_State *state) /* derived name */
         const bool ahead = distance >= 0.0f;
         float offset;
         PathPoint0051b980 *point = path->pointAtLength(distance, offset);
-        const PathPose0051e210 pose = FUN_0051e210(path, point, offset, ahead);
+        const PathPoint0051b980 pose = FUN_0051e210(path, point, offset, ahead);
         FUN_00d91880(state, 0, 0);
         pushString(state, "pos");
-        FUN_00c8aa70(state, &pose.position.value);
+        FUN_00c8aa70(state, &pose.point);
         setTable(state);
         pushString(state, "dir");
-        FUN_00c8aa70(state, &pose.direction);
+        FUN_00c8aa70(state, &pose.direction30);
         setTable(state);
         pushString(state, "interval");
-        pushNumber(state, pose.unknown10);
+        pushNumber(state, pose.length10);
         setTable(state);
         return 1;
     }

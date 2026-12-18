@@ -7,7 +7,7 @@ void FUN_00cdcdd0(void *value, Element00ce9460 *element); /* derived name; not t
  * fetched ahead, `prefetchnta`), each object whose bit 1 of +0x16 is set
  * handed to FUN_00cdcdd0 with the argument's value, then the task counted
  * finished (`lock inc`) */
-void FUN_00ce93e0(Task00ce9460 *task)
+void FUN_00ce93e0(Task00ce9460<Element00ce9460> *task)
 {
     const unsigned end = task->end;
     unsigned ahead = task->begin + 8;

@@ -14,12 +14,12 @@ int FUN_00378ab0(Object016a8430 *self, float distance, Float4A *direction) /* de
         return 0;
     float offset;
     PathPoint0051b980 *point = path->pointAtLength(distance, offset);
-    PathPose0051e210 pose = FUN_0051e210(path, point, offset, distance >= 0.0f);
-    if (pose.unknown10 < 0.0f) {
+    PathPoint0051b980 pose = FUN_0051e210(path, point, offset, distance >= 0.0f);
+    if (pose.length10 < 0.0f) {
         const float rest = path->FrontRest;
         point = path->pointAtLength(rest, offset);
         pose = FUN_0051e210(path, point, offset, rest >= 0.0f);
     }
-    *direction = pose.direction;
+    *direction = pose.direction30;
     return 1;
 }

@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_hk_reflect.h"
 #include "tlg_simd.h"
 #include <smmintrin.h>
 
@@ -44,19 +45,6 @@ static inline bool isNan(float value)
 static inline bool isInf(float value)
 {
     return (floatBits(value) & 0x7fffffff) == 0x7f800000;
-}
-
-/* the library's table of vector constants (tlg_hk_reflect.h): row 33 the
- * largest float in each lane */
-extern const Vec4 D_14b2060[58];
-
-/* Three floats in memory as a vector with a zero w, x and y read as one
- * double (tlg_hk_reflect.h's loadXYZ_0). derived name. */
-static inline Vec4 loadXYZ_0(const float *p)
-{
-    const Vec4 xyz = _mm_movelh_ps(_mm_castpd_ps(_mm_load_sd(reinterpret_cast<const double *>(p))),
-                                   _mm_load_ss(p + 2));
-    return _mm_blend_ps(xyz, _mm_setzero_ps(), 8);
 }
 
 /* a box as two corners, empty when the minimum is the largest value and
@@ -144,7 +132,7 @@ void FUN_00ea20b0(Object00ea20b0 *self, const Argument00ea20b0 *argument) /* der
     if (rigidBody == 0) {
         return;
     }
-    PhysicsBody00ea20b0 *body = rigidBody->body;
+    Object00cef230 *body = rigidBody->body;
     if (body == 0) {
         return;
     }
@@ -171,5 +159,5 @@ void FUN_00ea20b0(Object00ea20b0 *self, const Argument00ea20b0 *argument) /* der
     query->stamp = world->unknown1b8->stamp;
     query->filter = argument->filter;
     query->userValue = argument->userValue;
-    query->bodyId = body->id;
+    query->bodyId = body->bodyIds[0].value;
 }

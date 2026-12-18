@@ -2,14 +2,14 @@
 #include "tlg_game_task00ce9460.h"
 #include "tlg_sce_kernel.h"
 
-void FUN_00ce93e0(Task00ce9460 *task);                    /* derived name; leaf_00ce93e0.cpp */
+void FUN_00ce93e0(Task00ce9460<Element00ce9460> *task);   /* derived name; leaf_00ce93e0.cpp */
 void FUN_00cdcdd0(void *value, Element00ce9460 *element); /* derived name; not traced */
 
 /* derived name: each object of a range of the list with bit 1 of +0x16 set
  * handed to FUN_00cdcdd0 with the argument's value (the object eight places
  * on fetched ahead) */
-static inline void passMarked(Argument00ce9460 *argument, List00ce9460 *list, unsigned begin,
-                              unsigned end)
+static inline void passMarked(Argument00ce9460 *argument, List00ce9460<Element00ce9460> *list,
+                              unsigned begin, unsigned end)
 {
     unsigned ahead = begin + 8;
     for (unsigned i = begin; i < end; ++i, ++ahead) {
@@ -23,8 +23,8 @@ static inline void passMarked(Argument00ce9460 *argument, List00ce9460 *list, un
 
 /* derived name: a job running FUN_00ce93e0 on a range of the list */
 static inline void startMarked(
-    const JobDescriptor00d680b0 &descriptor, Argument00ce9460 *argument, List00ce9460 *list,
-    unsigned begin, unsigned end,
+    const JobDescriptor00d680b0 &descriptor, Argument00ce9460 *argument,
+    List00ce9460<Element00ce9460> *list, unsigned begin, unsigned end,
     // volatile: the parts' threads raise the count while this one waits (FUN_00ce3e20 reads it into a register before each compare, 0xce4158, 0xce4168)
     volatile unsigned *finished)
 {
@@ -42,7 +42,8 @@ static inline void startMarked(
 // the base's now (the ahead index declared before the counter, as FUN_00ce93e0: `mov ebx, 8; lea eax,
 // [rbx-8]`); left FUN_00ce5af0's residual (leaf_00ce5af0.cpp): the release's -1 in ecx four times (the
 // anti-dependency breaker's rename) and, single-unit only, the function's address as a GOT load.
-void FUN_00ce3e20(Argument00ce9460 *argument, List00ce9460 *list) /* derived name */
+void FUN_00ce3e20(Argument00ce9460 *argument,
+                  List00ce9460<Element00ce9460> *list) /* derived name */
 {
     volatile unsigned finished = 0; /* volatile: the parts' threads raise it while this one waits */
     const unsigned count = list->count;

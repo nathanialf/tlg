@@ -62,12 +62,12 @@ int FUN_00335e80(lua_State *state) /* derived name */
             for (unsigned i = 0; i < count; ++i) {
                 float offset;
                 PathPoint0051b980 *point = fromPath->pointAtLength(distances.at(i), offset);
-                const PathPose0051e210 start =
+                const PathPoint0051b980 start =
                     FUN_0051e210(fromPath, point, offset, distances.at(i) >= 0.0f);
                 point = toPath->pointAtLength(distances.at(i), offset);
-                const PathPose0051e210 end =
+                const PathPoint0051b980 end =
                     FUN_0051e210(toPath, point, offset, distances.at(i) >= 0.0f);
-                Object016c7368 request(start.position.value, end.position.value);
+                Object016c7368 request(start.point, end.point);
                 FUN_00912740(condor->navmesh.get(), &request);
                 Ref00503fb0<CondorAi2SlideController>(condor->CondorAi2SlideController)
                     .get()

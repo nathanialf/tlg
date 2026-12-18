@@ -4,22 +4,21 @@
 #ifndef TLG_GAME_TRANSFORM00C587F0_H
 #define TLG_GAME_TRANSFORM00C587F0_H
 
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
-/* derived name: a node's 4x4 transform, four rows of four floats (+0x70 of
- * Object016b85e0, read by FUN_0082abe0 as one: its copy is two 32-byte
- * moves, `vmovups ymm0, [r12+0x70]` and `[r12+0x90]` at 0x82b1c1) */
-struct Matrix0082abe0 { /* derived name */
-    float m[4][4];
-};
-
+/* the node's 4x4 transform: four aligned rows (Matrix01343890), the matrix
+ * FUN_01343890 writes: FUN_009ff690 hands FUN_00c587f0 the one it built
+ * (rdi = r13 at 0x9ffd69, rsi = r13 at 0x9ffd94); Object016b85e0 holds it
+ * at +0x70, read by FUN_0082abe0 as one (two 32-byte moves, `vmovups ymm0,
+ * [r12+0x70]` and `[r12+0x90]` at 0x82b1c1) */
 /* the node's transform at +0x70 (Object016b85e0's header names only its
  * first row there) */
-inline const Matrix0082abe0 &localTransform(const Object016b85e0 *node) /* derived name */
+inline const Matrix01343890 &localTransform(const Object016b85e0 *node) /* derived name */
 {
-    return *reinterpret_cast<const Matrix0082abe0 *>(&node->unknown70);
+    return *reinterpret_cast<const Matrix01343890 *>(&node->unknown70);
 }
 
 /* derived names: the node and its parents brought up to date
@@ -28,13 +27,20 @@ inline const Matrix0082abe0 &localTransform(const Object016b85e0 *node) /* deriv
  * coordinates, the fourth added) and divided by the fourth component it gets
  * (FUN_00e6bc60: the fourth column's sum at 0xe6c0e4 to 0xe6c110, `vdivss` of
  * 1.0 by it at 0xe6c160) */
-inline Float4A projected(const Matrix0082abe0 &matrix, float x, float y, float z)
+inline Float4A projected(const Matrix01343890 &matrix, float x, float y, float z)
 {
-    const float w = x * matrix.m[0][3] + y * matrix.m[1][3] + z * matrix.m[2][3] + matrix.m[3][3];
-    return Float4A(
-        (x * matrix.m[0][0] + y * matrix.m[1][0] + z * matrix.m[2][0] + matrix.m[3][0]) / w,
-        (x * matrix.m[0][1] + y * matrix.m[1][1] + z * matrix.m[2][1] + matrix.m[3][1]) / w,
-        (x * matrix.m[0][2] + y * matrix.m[1][2] + z * matrix.m[2][2] + matrix.m[3][2]) / w, 1.0f);
+    const float w =
+        x * matrix.rows[0][3] + y * matrix.rows[1][3] + z * matrix.rows[2][3] + matrix.rows[3][3];
+    return Float4A((x * matrix.rows[0][0] + y * matrix.rows[1][0] + z * matrix.rows[2][0] +
+                    matrix.rows[3][0]) /
+                       w,
+                   (x * matrix.rows[0][1] + y * matrix.rows[1][1] + z * matrix.rows[2][1] +
+                    matrix.rows[3][1]) /
+                       w,
+                   (x * matrix.rows[0][2] + y * matrix.rows[1][2] + z * matrix.rows[2][2] +
+                    matrix.rows[3][2]) /
+                       w,
+                   1.0f);
 }
 
 /* derived name: the matrix's inverse by cofactors over the 2x2 minors of
@@ -42,10 +48,10 @@ inline Float4A projected(const Matrix0082abe0 &matrix, float x, float y, float z
  * determinant's size is not over 1e-5 (FUN_00e6bc60: `vandps; vucomiss
  * [0x14d9f80]; jbe` at 0xe6c332, the four identity rows from 0x1557390 at
  * 0xe6c596; leaf_008f3160.cpp holds the fourth row's form in line) */
-inline Matrix0082abe0 inverse(const Matrix0082abe0 &matrix)
+inline Matrix01343890 inverse(const Matrix01343890 &matrix)
 {
-    const float (*m)[4] = matrix.m;
-    Matrix0082abe0 result;
+    const Float4A *m = matrix.rows;
+    Matrix01343890 result;
     const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
     const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];
     const float zw03 = m[0][2] * m[3][3] - m[0][3] * m[3][2];
@@ -62,39 +68,39 @@ inline Matrix0082abe0 inverse(const Matrix0082abe0 &matrix)
         xy01 * zw23 - xy02 * zw13 + xy03 * zw12 + xy12 * zw03 - xy13 * zw02 + xy23 * zw01;
     if (fabsf(determinant) > 1e-5f) {
         const float scale = 1.0f / determinant;
-        result.m[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
-        result.m[0][1] = (m[2][1] * zw03 - m[0][1] * zw23 - m[3][1] * zw02) * scale;
-        result.m[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
-        result.m[0][3] = (m[1][1] * zw02 - m[0][1] * zw12 - m[2][1] * zw01) * scale;
-        result.m[1][0] = (m[2][0] * zw13 - m[1][0] * zw23 - m[3][0] * zw12) * scale;
-        result.m[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
-        result.m[1][2] = (m[1][0] * zw03 - m[0][0] * zw13 - m[3][0] * zw01) * scale;
-        result.m[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
-        result.m[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
-        result.m[2][1] = (m[2][3] * xy03 - m[0][3] * xy23 - m[3][3] * xy02) * scale;
-        result.m[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
-        result.m[2][3] = (m[1][3] * xy02 - m[0][3] * xy12 - m[2][3] * xy01) * scale;
-        result.m[3][0] = (m[2][2] * xy13 - m[1][2] * xy23 - m[3][2] * xy12) * scale;
-        result.m[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
-        result.m[3][2] = (m[1][2] * xy03 - m[0][2] * xy13 - m[3][2] * xy01) * scale;
-        result.m[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
+        result.rows[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
+        result.rows[0][1] = (m[2][1] * zw03 - m[0][1] * zw23 - m[3][1] * zw02) * scale;
+        result.rows[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
+        result.rows[0][3] = (m[1][1] * zw02 - m[0][1] * zw12 - m[2][1] * zw01) * scale;
+        result.rows[1][0] = (m[2][0] * zw13 - m[1][0] * zw23 - m[3][0] * zw12) * scale;
+        result.rows[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
+        result.rows[1][2] = (m[1][0] * zw03 - m[0][0] * zw13 - m[3][0] * zw01) * scale;
+        result.rows[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
+        result.rows[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
+        result.rows[2][1] = (m[2][3] * xy03 - m[0][3] * xy23 - m[3][3] * xy02) * scale;
+        result.rows[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
+        result.rows[2][3] = (m[1][3] * xy02 - m[0][3] * xy12 - m[2][3] * xy01) * scale;
+        result.rows[3][0] = (m[2][2] * xy13 - m[1][2] * xy23 - m[3][2] * xy12) * scale;
+        result.rows[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
+        result.rows[3][2] = (m[1][2] * xy03 - m[0][2] * xy13 - m[3][2] * xy01) * scale;
+        result.rows[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
     } else {
-        result.m[0][0] = 1.0f;
-        result.m[0][1] = 0.0f;
-        result.m[0][2] = 0.0f;
-        result.m[0][3] = 0.0f;
-        result.m[1][0] = 0.0f;
-        result.m[1][1] = 1.0f;
-        result.m[1][2] = 0.0f;
-        result.m[1][3] = 0.0f;
-        result.m[2][0] = 0.0f;
-        result.m[2][1] = 0.0f;
-        result.m[2][2] = 1.0f;
-        result.m[2][3] = 0.0f;
-        result.m[3][0] = 0.0f;
-        result.m[3][1] = 0.0f;
-        result.m[3][2] = 0.0f;
-        result.m[3][3] = 1.0f;
+        result.rows[0][0] = 1.0f;
+        result.rows[0][1] = 0.0f;
+        result.rows[0][2] = 0.0f;
+        result.rows[0][3] = 0.0f;
+        result.rows[1][0] = 0.0f;
+        result.rows[1][1] = 1.0f;
+        result.rows[1][2] = 0.0f;
+        result.rows[1][3] = 0.0f;
+        result.rows[2][0] = 0.0f;
+        result.rows[2][1] = 0.0f;
+        result.rows[2][2] = 1.0f;
+        result.rows[2][3] = 0.0f;
+        result.rows[3][0] = 0.0f;
+        result.rows[3][1] = 0.0f;
+        result.rows[3][2] = 0.0f;
+        result.rows[3][3] = 1.0f;
     }
     return result;
 }
@@ -102,7 +108,7 @@ inline Matrix0082abe0 inverse(const Matrix0082abe0 &matrix)
 void FUN_00c59ef0(Object016b85e0 *node);
 /* derived name: the node's transform set from the one given (flags 0 from
  * FUN_0082abe0, 1 from FUN_008d9380); not traced */
-void FUN_00c587f0(Object016b85e0 *node, const Matrix0082abe0 *transform, int flags);
+void FUN_00c587f0(Object016b85e0 *node, const Matrix01343890 *transform, int flags);
 /* derived name: the node's scale at +0x130 set (FUN_008d9380 sets ones,
  * then puts the old one back); not traced */
 void FUN_00c581c0(Object016b85e0 *node, const Float4A *scale);

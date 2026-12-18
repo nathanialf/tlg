@@ -46,36 +46,73 @@ struct Entry00515fc0 { /* derived name */
  * parent "Ai2Ext"'s at +0x120 (Object016b2930::held120); it is not this
  * class. The fields of the parent "Entity" (Object016b85e0's view) are that
  * header's. */
-/* derived names: a point of the path's list (its head at +0x280, its tail
- * at +0x288): the neighbours on each side at +0x0 and +0x8 (the walk from
- * the tail goes by +0x8, FUN_0051f880), the length at +0x10, the point at
- * +0x20 (FUN_0051b980, FUN_003b0f80 and FUN_0051f6a0 read it there); the
- * rest not traced */
-struct PathPoint0051b980 { /* derived name */
+/* derived names: a point's position, an aligned vector with an assignment of
+ * its own: a point assigned over another copies its fields up to +0x18 as
+ * one run (16 bytes and 8, `mov rax, [rbp-0xa0]`), the position by itself
+ * and the direction, never the padding at +0x18 (FUN_003787b0, 0x37891f):
+ * the compiler's assignment of the point groups its trivially copied fields
+ * around a member whose own assignment it calls (cookbook 85). Copied into
+ * a new point it goes lane by lane, as Float4A's constructor copies
+ * (FUN_0051e210's copy of the end point, 0x51e4b7 to 0x51e4cc) */
+struct PathVector0051e210 : Float4A { /* derived name */
+
+    PathVector0051e210() {}
+
+    PathVector0051e210(const Float4 &o) : Float4A(o) {}
+
+    PathVector0051e210 &operator=(const PathVector0051e210 &other)
+    {
+        Float4A::operator=(other);
+        return *this;
+    }
+};
+
+/* derived names: a node of a doubly linked list, the next at +0x0 and the
+ * previous at +0x8, made unlinked. A class of its own: a node assigned over
+ * another copies these 16 bytes by themselves, before the fields after them
+ * (FUN_003787b0: `vmovaps` of 16 bytes, then the quadword at +0x10,
+ * 0x37891f to 0x378940), as a base class's assignment is made apart from
+ * the members' */
+template <class T> struct ListNode0051b980 { /* derived name */
 
     /* made unlinked, singly or as one block (FUN_00516460) */
-    PathPoint0051b980()
+    ListNode0051b980()
     {
         next0 = 0;
         previous8 = 0;
     }
 
-    PathPoint0051b980 *next0;     /* +0x0 */
-    PathPoint0051b980 *previous8; /* +0x8 */
-    float length10;               /* +0x10 */
+    T *next0;     /* +0x0 */
+    T *previous8; /* +0x8 */
+};
+
+/* derived names: a point of the path's list (its head at +0x280, its tail
+ * at +0x288): the neighbours on each side at +0x0 and +0x8 (the walk from
+ * the tail goes by +0x8, FUN_0051f880), the length at +0x10, the point at
+ * +0x20 (FUN_0051b980, FUN_003b0f80 and FUN_0051f6a0 read it there). It is
+ * also what FUN_0051e210 returns by value: the constructor's zeroed links
+ * in one unaligned 16-byte store (0x51e44e, 0x51e479), the point stored
+ * aligned (`vmovaps [rdi+0x20]`, 0x51e484), and a whole point copied into
+ * it as its fields up to +0x18 (`vmovups` of 16 bytes and a quadword at
+ * 0x51e4a7 to 0x51e4b3) and its two vectors lane by lane: +0x18 is the
+ * padding before the aligned point */
+struct PathPoint0051b980 : public ListNode0051b980<PathPoint0051b980> { /* derived name */
+    float length10;                                                     /* +0x10 */
     /* +0x14: the step to the next point, added up along the list by
      * FUN_00ab8500 (vaddss [rbx+0x14]) */
     float step14;
-    u8 unknown18[0x8];
-    Float4 point; /* +0x20 */
+    PathVector0051e210 point; /* +0x20 */
     /* +0x30: the unit direction to the point at +0x0 (its w the
-     * difference's), stored with the length by FUN_0051de70 */
-    Float4 direction30;
+     * difference's), stored with the length by FUN_0051de70; read aligned
+     * by FUN_00378ab0 (`vmovaps xmm0, [rax]` after the phi) and its address
+     * handed to FUN_00c8aa70 (const Float4A *) by FUN_00ab8a10 (0xab8bba) */
+    Float4A direction30;
 };
 
 static_assert(__builtin_offsetof(PathPoint0051b980, step14) == 0x14 &&
                   __builtin_offsetof(PathPoint0051b980, point) == 0x20 &&
-                  __builtin_offsetof(PathPoint0051b980, direction30) == 0x30,
+                  __builtin_offsetof(PathPoint0051b980, direction30) == 0x30 &&
+                  sizeof(PathPoint0051b980) == 0x40,
               "PathPoint0051b980::step14");
 
 /* derived name: the radius of the circle through the point and its two
@@ -293,41 +330,12 @@ static_assert(__builtin_offsetof(Object016ab1d8, ClimbHeight) == 0x250 &&
                   sizeof(Object016ab1d8) == 0x430,
               "DetailPath's registered offsets and size");
 
-/* derived names: the pose's position, a vector with an assignment of its
- * own: a pose assigned over another copies its fields up to +0x18 as one
- * run (16 bytes and 8, `mov rax, [rbp-0xa0]`), the position by itself and
- * the direction, never the padding at +0x18 (FUN_003787b0, 0x37891f): the
- * compiler's assignment of the pose groups its trivially copied fields
- * around a member whose own assignment it calls (cookbook 85) */
-struct alignas(16) PathVector0051e210 { /* derived name */
-
-    PathVector0051e210 &operator=(const PathVector0051e210 &other)
-    {
-        value = other.value;
-        return *this;
-    }
-
-    Float4A value;
-};
-
-/* derived names: where the path is at a point and an offset along it, as
- * FUN_0051e210 returns it (64 bytes through the hidden pointer): a vector
- * at +0x0 (an unaligned store), a float at +0x10 (FUN_003787b0 tests it
- * below 0) and a word at +0x14, the position at +0x20 (an aligned store)
- * and the direction at +0x30 ((0, 0, 1, 0) without a point); +0x18 is
- * padding */
-struct PathPose0051e210 { /* derived name */
-    Float4 unknown0;
-    float unknown10;
-    int unknown14;
-    PathVector0051e210 position;
-    Float4A direction; /* read aligned by FUN_00378ab0 (`vmovaps xmm0, [rax]` after the phi) */
-};
-
-/* derived name: the pose at `offset` along `point` (0x2e6 bytes, not
- * written; `ahead` when the distance it stands for is not negative) */
-PathPose0051e210 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
-                              int ahead);
+/* derived name: the point `offset` along `point` (0x2e6 bytes; `ahead`
+ * when the distance it stands for is not negative), returned by value:
+ * the position and direction there, length and step 0; without a point
+ * the path's end ahead or behind, length and step -1 */
+PathPoint0051b980 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
+                               int ahead);
 
 /* derived names: the path's walk along its points from the current one
  * (FUN_0051b980: the point moved along, 1 from the tail, the point's index

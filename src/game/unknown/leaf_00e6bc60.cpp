@@ -13,7 +13,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type (tlg_game_comma
  * node's matrix; the frame that looks from the eye at the target (the side
  * axis level, the up axis from the two) is inverted and given to the node
  * the world holds at +0x2c8. derived name */
-// NONMATCHING: 226/516 in a mini with func_00503fb0.cpp and words_00c90d90.cpp, 2420 bytes of
+// NONMATCHING: 229/516 in a mini with func_00503fb0.cpp and words_00c90d90.cpp, 2351 bytes of
 // 2471 (1 compile). The first 246 instructions (the three strings, the name's node, the two
 // splits, the six conversions) are the base's but for the frame's size and the slots that
 // follow from it. Residual: the float half (0xe6c0c0 to 0xe6c594): the base keeps the six
@@ -52,7 +52,7 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     const float targetX = atof(targetWords.items[0]);
     const float targetY = atof(targetWords.items[1]);
     const float targetZ = atof(targetWords.items[2]);
-    const Matrix0082abe0 &space = localTransform(node);
+    const Matrix01343890 &space = localTransform(node);
     const Float4A eye = projected(space, eyeX, eyeY, eyeZ);
     const Float4A target = projected(space, targetX, targetY, targetZ);
     float forwardX = target.x - eye.x;
@@ -66,24 +66,24 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     const float sideScale = 1.0f / sqrtf(forwardZ * forwardZ + forwardX * forwardX);
     const float sideX = forwardZ * sideScale;
     const float sideZ = -forwardX * sideScale;
-    Matrix0082abe0 frame;
-    frame.m[0][0] = sideX;
-    frame.m[0][1] = 0.0f;
-    frame.m[0][2] = sideZ;
-    frame.m[0][3] = 0.0f;
-    frame.m[1][0] = forwardY * sideZ;
-    frame.m[1][1] = forwardZ * sideX - forwardX * sideZ;
-    frame.m[1][2] = -forwardY * sideX;
-    frame.m[1][3] = 0.0f;
-    frame.m[2][0] = forwardX;
-    frame.m[2][1] = forwardY;
-    frame.m[2][2] = forwardZ;
-    frame.m[2][3] = 0.0f;
-    frame.m[3][0] = eye.x;
-    frame.m[3][1] = eye.y;
-    frame.m[3][2] = eye.z;
-    frame.m[3][3] = 1.0f;
-    const Matrix0082abe0 view = inverse(frame);
+    Matrix01343890 frame;
+    frame.rows[0][0] = sideX;
+    frame.rows[0][1] = 0.0f;
+    frame.rows[0][2] = sideZ;
+    frame.rows[0][3] = 0.0f;
+    frame.rows[1][0] = forwardY * sideZ;
+    frame.rows[1][1] = forwardZ * sideX - forwardX * sideZ;
+    frame.rows[1][2] = -forwardY * sideX;
+    frame.rows[1][3] = 0.0f;
+    frame.rows[2][0] = forwardX;
+    frame.rows[2][1] = forwardY;
+    frame.rows[2][2] = forwardZ;
+    frame.rows[2][3] = 0.0f;
+    frame.rows[3][0] = eye.x;
+    frame.rows[3][1] = eye.y;
+    frame.rows[3][2] = eye.z;
+    frame.rows[3][3] = 1.0f;
+    const Matrix01343890 view = inverse(frame);
     FUN_00c587f0(static_cast<Object016b85e0 *>(D_5938c40->world->Camera.get()), &view, 0);
     return 0;
 }

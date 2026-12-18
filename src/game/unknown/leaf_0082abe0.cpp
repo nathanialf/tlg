@@ -6,15 +6,15 @@
 /* derived name: one element of a * b: row i of a carried through column j
  * of b */
 #define MATRIX0082ABE0_ELEMENT(i, j)                                                               \
-    product.m[i][j] = a.m[i][0] * b.m[0][j] + a.m[i][1] * b.m[1][j] + a.m[i][2] * b.m[2][j] +      \
-                      a.m[i][3] * b.m[3][j]
+    product.rows[i][j] = a.rows[i][0] * b.rows[0][j] + a.rows[i][1] * b.rows[1][j] +               \
+                         a.rows[i][2] * b.rows[2][j] + a.rows[i][3] * b.rows[3][j]
 
 /* derived name: the product a * b, written out element by element (the
  * base's sixteen sums reach the vectoriser as one run of stores, taken two
  * rows to a 32-byte vector) */
-static inline Matrix0082abe0 operator*(const Matrix0082abe0 &a, const Matrix0082abe0 &b)
+static inline Matrix01343890 operator*(const Matrix01343890 &a, const Matrix01343890 &b)
 {
-    Matrix0082abe0 product;
+    Matrix01343890 product;
     MATRIX0082ABE0_ELEMENT(0, 0);
     MATRIX0082ABE0_ELEMENT(0, 1);
     MATRIX0082ABE0_ELEMENT(0, 2);
@@ -48,7 +48,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
  * flags 0x102 set first (FUN_00c587f0). Returns 1 for a node with no
  * parent that was not skipped (the regions then give it the region's
  * object as its parent), else 0.
- * NONMATCHING: 1239 bytes for 1592 in a mini with func_00503fb0.cpp (the
+ * NONMATCHING: 1328 bytes for 1592, 114/301, in a mini with func_00503fb0.cpp (the
  * type walks in line, as the base's): the flow, the calls and the locks are
  * the base's; (1) the stack guard's address: the base loads it again on the
  * named node's failed tests (`mov r13, [rip+...]` at 0x82ac95), the build
@@ -66,7 +66,7 @@ int FUN_0082abe0(Object016b85e0 *node, const Name &name) /* derived name */
         if (Object016b85e0 *offset = findNamed<Object016b85e0>(name, D_5939080)) {
             updateTransform(node);
             updateTransform(offset);
-            Matrix0082abe0 transform = localTransform(node) * localTransform(offset);
+            Matrix01343890 transform = localTransform(node) * localTransform(offset);
             node->unknown24 |= 0x102;
             FUN_00c587f0(node, &transform, 0);
         }
@@ -76,7 +76,7 @@ int FUN_0082abe0(Object016b85e0 *node, const Name &name) /* derived name */
         if (Object016b85e0 *offset = findNamed<Object016b85e0>(name, D_5939080)) {
             updateTransform(node);
             updateTransform(offset);
-            Matrix0082abe0 transform = localTransform(node);
+            Matrix01343890 transform = localTransform(node);
             node->unknown24 |= 0x102;
             FUN_00c587f0(node, &transform, 0);
         }

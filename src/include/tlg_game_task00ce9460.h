@@ -34,16 +34,18 @@ class Element00ce9460 /* derived name */
 
 /* derived names: the list's array: its block first, then its count; an
  * element read at a signed index (`movsxd` at each use under the unsigned
- * counter) */
-struct List00ce9460 { /* derived name */
+ * counter). Of objects of the class T: the passes' objects (Element00ce9460)
+ * for FUN_00ce5af0, FUN_00ce5e60 and FUN_00ce3e20, the motors
+ * (Target00ea8480, the queue's +0x1d0) for FUN_00ce4970 */
+template <class T> struct List00ce9460 { /* derived name */
 
-    Element00ce9460 *at(int index) const
+    T *at(int index) const
     {
         return elements[index];
     }
 
-    Element00ce9460 **elements; /* +0x0 */
-    unsigned count;             /* +0x8 */
+    T **elements;   /* +0x0 */
+    unsigned count; /* +0x8 */
 };
 
 /* derived names: what a pass is handed: the event FUN_00ce1560 and
@@ -72,11 +74,11 @@ struct Argument00ce9460 { /* derived name */
  * the creators' classes below fill it (their stores from +0x30: the vptr, a
  * zero, then the argument, the list, the range and the count of finished
  * parts, a local of the creator's) */
-class Task00ce9460 : public JobTask00d680b0 /* derived name */
+template <class T> class Task00ce9460 : public JobTask00d680b0 /* derived name */
 {
   public:
     Argument00ce9460 *argument;  /* +0x10 */
-    List00ce9460 *list;          /* +0x18 */
+    List00ce9460<T> *list;       /* +0x18 */
     unsigned begin;              /* +0x20 */
     unsigned end;                /* +0x24 */
     volatile unsigned *finished; /* +0x28: the creator's count, raised by each part's thread */
@@ -84,11 +86,12 @@ class Task00ce9460 : public JobTask00d680b0 /* derived name */
 
 /* derived names: the task FUN_00ce5af0 makes for FUN_00ce9460 (vtable
  * 0x16b9688: its destructors 0xce9590 and 0xce95a0) */
-class Object00ce9590 : public Task00ce9460 /* derived name */
+class Object00ce9590 : public Task00ce9460<Element00ce9460> /* derived name */
 {
   public:
     Object00ce9590(
-        Argument00ce9460 *argument, List00ce9460 *list, unsigned begin, unsigned end,
+        Argument00ce9460 *argument, List00ce9460<Element00ce9460> *list, unsigned begin,
+        unsigned end,
         // volatile: the creator's count, raised by the parts' threads while the creator reads it before each compare (0xce5e23, 0xce5e38)
         volatile unsigned *finished)
     {
@@ -104,11 +107,12 @@ class Object00ce9590 : public Task00ce9460 /* derived name */
 
 /* derived names: the task FUN_00ce5e60 makes for FUN_00ce94d0 (vtable
  * 0x16b9668: its destructors 0xce9570 and 0xce9580) */
-class Object00ce9570 : public Task00ce9460 /* derived name */
+class Object00ce9570 : public Task00ce9460<Element00ce9460> /* derived name */
 {
   public:
     Object00ce9570(
-        Argument00ce9460 *argument, List00ce9460 *list, unsigned begin, unsigned end,
+        Argument00ce9460 *argument, List00ce9460<Element00ce9460> *list, unsigned begin,
+        unsigned end,
         // volatile: the creator's count, raised by the parts' threads while the creator reads it before each compare (0xce5e23, 0xce5e38)
         volatile unsigned *finished)
     {
@@ -124,11 +128,12 @@ class Object00ce9570 : public Task00ce9460 /* derived name */
 
 /* derived names: the task FUN_00ce3e20 makes for FUN_00ce93e0 (vtable
  * 0x16b96a8: its destructors 0xce9670 and 0xce9680) */
-class Object00ce9670 : public Task00ce9460 /* derived name */
+class Object00ce9670 : public Task00ce9460<Element00ce9460> /* derived name */
 {
   public:
     Object00ce9670(
-        Argument00ce9460 *argument, List00ce9460 *list, unsigned begin, unsigned end,
+        Argument00ce9460 *argument, List00ce9460<Element00ce9460> *list, unsigned begin,
+        unsigned end,
         // volatile: the creator's count, raised by the parts' threads while the creator reads it before each compare (0xce5e23, 0xce5e38)
         volatile unsigned *finished)
     {

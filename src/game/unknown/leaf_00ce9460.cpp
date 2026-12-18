@@ -4,7 +4,7 @@
 /* derived name: the task's range of the list (the object eight places on
  * fetched ahead, `prefetchnta`), each object's slot6 given the
  * argument's value, then the task counted finished (`lock inc`) */
-void FUN_00ce9460(Task00ce9460 *task)
+void FUN_00ce9460(Task00ce9460<Element00ce9460> *task)
 {
     const unsigned end = task->end;
     unsigned ahead = task->begin + 8;

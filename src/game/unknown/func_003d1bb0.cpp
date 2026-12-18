@@ -42,7 +42,7 @@ Name D_57d1ad0(D_156814d);
 int FUN_003cc8f0(const Float4 *point, const Float4 *direction, const PathPoint0051b980 *path,
                  Float4 *hit, float travelled, float limit, float radius) /* derived name */
 {
-    const Float4 &axis = path->direction30;
+    const Float4A &axis = path->direction30;
     const float axisSquared = axis.x * axis.x + axis.z * axis.z;
     float scale = 0.0f;
     if (axisSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
@@ -50,7 +50,7 @@ int FUN_003cc8f0(const Float4 *point, const Float4 *direction, const PathPoint00
     const float axisX = axis.x * scale;
     const float axisZ = axis.z * scale;
 
-    const Float4 &origin = path->point;
+    const Float4A &origin = path->point;
     const float along = direction->x * (origin.x - point->x) + direction->z * (origin.z - point->z);
     const float x = point->x + along * direction->x - origin.x;
     const float z = point->z + along * direction->z - origin.z;

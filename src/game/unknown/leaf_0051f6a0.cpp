@@ -26,9 +26,9 @@ int FUN_0051f6a0(float *radius, const PathPoint0051b980 *point, int flat)
     const PathPoint0051b980 *next = point->next0;
     if (!next)
         return 0;
-    Float4 a = previous->point;
-    Float4 b = point->point;
-    Float4 c = next->point;
+    Float4 a(previous->point);
+    Float4 b(point->point);
+    Float4 c(next->point);
     if (flat) {
         a.y = 0.0f;
         b.y = 0.0f;

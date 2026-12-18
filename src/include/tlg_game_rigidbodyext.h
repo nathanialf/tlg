@@ -8,24 +8,9 @@
 #include <stddef.h>
 
 #include "tlg_game_base016cbbf8.h"
+#include "tlg_game_object00cef230.h"
 #include "tlg_game_node.h"
 #include "tlg_math.h"
-
-class PhysicsExt;
-
-/* derived names: the physics world's body a PhysicsExt holds at +0x48
- * (null while it has none, 0xea214b): the component back at +0x20 (the
- * component's destructor cuts the link from both ends), its id at +0x34.
- * Only those fields are traced. */
-struct PhysicsBody00ea20b0 /* derived name */
-{
-    inline void detach(); /* derived name */
-
-    u8 unknown0[0x20];
-    PhysicsExt *ext20; /* +0x20 */
-    u8 unknown28[0xc];
-    int id; /* +0x34 */
-};
 
 /* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
  * "PhysicsExt", the parent "EntityExt", the size 0x60) with the field
@@ -74,16 +59,16 @@ class PhysicsExt : public Object01343880, public Base016d2068
         flags |= 1;
     }
 
-    PhysicsBody00ea20b0 *body; /* +0x48: null from the constructor; detached by the destructor */
-    int physicsType;           /* +0x50: "physicsType" */
-    int phase;                 /* +0x54: "phase" */
-    int active;                /* +0x58: "active" */
+    Object00cef230 *body; /* +0x48: null from the constructor; detached by the destructor */
+    int physicsType;      /* +0x50: "physicsType" */
+    int phase;            /* +0x54: "phase" */
+    int active;           /* +0x58: "active" */
 };
 
 /* cuts the link from both ends where a component is attached (`mov rcx,
  * [rax+0x20]; test rcx, rcx; je; mov qword [rcx+0x48], 0; mov qword
  * [rax+0x20], 0`) */
-inline void PhysicsBody00ea20b0::detach()
+inline void Object00cef230::detach()
 {
     if (ext20 != 0) {
         ext20->body = 0;
@@ -310,7 +295,7 @@ static_assert(offsetof(CharacterBodyExt, velocity) == 0xb0 &&
 
 static_assert(offsetof(PhysicsExt, body) == 0x48 && offsetof(PhysicsExt, physicsType) == 0x50 &&
                   offsetof(PhysicsExt, active) == 0x58 && sizeof(PhysicsExt) == 0x60 &&
-                  offsetof(PhysicsBody00ea20b0, id) == 0x34 &&
+                  offsetof(Object00cef230, bodyIds) == 0x34 && sizeof(Object00cef230) == 0x38 &&
                   offsetof(VolumeExt, selfFilter) == 0x5c &&
                   offsetof(VolumeExt, nonContactGroup) == 0x64 &&
                   offsetof(VolumeExt, PhysicsShape) == 0x68 &&

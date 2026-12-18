@@ -58,9 +58,9 @@ void FUN_00ce1bf0(CommandQueue05938c40 *member) /* derived name */
 }
 
 void FUN_00ce5af0(Argument00ce9460 *argument,
-                  List00ce9460 *list); /* derived name; leaf_00ce5af0.cpp */
+                  List00ce9460<Element00ce9460> *list); /* derived name; leaf_00ce5af0.cpp */
 void FUN_00ce5e60(Argument00ce9460 *argument,
-                  List00ce9460 *list); /* derived name; leaf_00ce5e60.cpp */
+                  List00ce9460<Element00ce9460> *list); /* derived name; leaf_00ce5e60.cpp */
 
 /* derived name: both lists given slot 6 with the pass (FUN_00ce11b0 and
  * FUN_00ce1fd0 do the same: their argument rebuilt at the same slot for

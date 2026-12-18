@@ -55,14 +55,14 @@ void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags)
         return;
     float offset;
     PathPoint0051b980 *point = path->pointAtLength(-path->BackRest, offset);
-    const PathPose0051e210 behind = FUN_0051e210(path, point, offset, -path->BackRest >= 0.0f);
+    const PathPoint0051b980 behind = FUN_0051e210(path, point, offset, -path->BackRest >= 0.0f);
     point = path->pointAtLength(path->FrontRest, offset);
-    const PathPose0051e210 ahead = FUN_0051e210(path, point, offset, path->FrontRest >= 0.0f);
+    const PathPoint0051b980 ahead = FUN_0051e210(path, point, offset, path->FrontRest >= 0.0f);
     for (float distance = 2.0f; distance <= path->FrontLen; distance += 2.0f) {
         point = path->pointAtLength(distance, offset);
-        const PathPose0051e210 byLength = FUN_0051e210(path, point, offset, distance >= 0.0f);
+        const PathPoint0051b980 byLength = FUN_0051e210(path, point, offset, distance >= 0.0f);
         point = pointAtStep(path, distance, offset);
-        const PathPose0051e210 byStep = FUN_0051e210(path, point, offset, distance >= 0.0f);
+        const PathPoint0051b980 byStep = FUN_0051e210(path, point, offset, distance >= 0.0f);
     }
     for (PathPoint0051b980 *each = path->head280; each; each = each->next0) {
         /* each point drawn (compiled out) */

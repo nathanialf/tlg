@@ -10,11 +10,28 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
+/* derived names: a table of up to 0x400 objects, each with its count of
+ * users, under a spin lock: FUN_00b88760 gives an object its place (the
+ * index it already has, its count raised; else the first free entry, else
+ * a new one at the end while there is room; -1 when full), FUN_00b88940
+ * takes a user off an index. The renderer holds one at +0x45f0
+ * (FUN_0095be70 at 0x95c2e2, FUN_00d501d0 at 0xd5162c) */
+struct Record00d4d6b0 { /* derived name */
+
+    struct Entry {          /* derived name */
+        int count;          /* +0x0: its users */
+        const void *object; /* +0x8: compared, never read through */
+    };
+
+    int FUN_00b88760(const void *object);
+
+    Entry entries[0x400]; /* +0x0 */
+    unsigned count;       /* +0x4000: the entries in use */
+    Lock059458a4 lock;    /* +0x4004 */
+};
+
 /* derived names: the object D_5835fb0 points to, as far as the destructor
  * reads it: the record at +0x45f0 it hands to FUN_00b88940 */
-struct Record00d4d6b0 {
-    u8 unknown0[0x1];
-};
 
 struct Object05835fb0 {
     u8 unknown0[0x45f0];

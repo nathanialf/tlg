@@ -40,7 +40,7 @@ int FUN_008d9380(unsigned child, unsigned parent, int mode) /* derived name */
     Float4A saved = scale;
     Float4A one(1.0f, 1.0f, 1.0f, 1.0f);
     FUN_00c581c0(node, &one);
-    Matrix0082abe0 transform;
+    Matrix01343890 transform;
     if (mode) {
         updateTransform(newParent);
         transform = localTransform(newParent);

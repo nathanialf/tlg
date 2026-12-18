@@ -52,7 +52,7 @@ PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance,
         PathPoint0051b980 *next = point->previous8;
         if (previous && next) {
             if (point != path->unknown270) {
-                const Float4 at = point->point;
+                const Float4 at(point->point);
                 const float x = (previous->point.x + next->point.x) * 0.5f;
                 const float y = (previous->point.y + next->point.y) * 0.5f;
                 const float z = (previous->point.z + next->point.z) * 0.5f;

@@ -8,7 +8,7 @@ void FUN_00cdd100(void *value, Element00ce9460 *element); /* derived name; not t
  * and that has bit 0 or 1 of +0x20 handed to FUN_00cdd100 with the
  * argument's value, then the task counted
  * finished (`lock inc`) */
-void FUN_00ce4c90(Task00ce9460 *task)
+void FUN_00ce4c90(Task00ce9460<Element00ce9460> *task)
 {
     const unsigned end = task->end;
     unsigned ahead = task->begin + 8;

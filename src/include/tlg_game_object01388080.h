@@ -20,6 +20,8 @@
 #include "tlg_game_emitters05938c40.h"
 #include "tlg_game_list00d62e30.h"
 #include "tlg_game_object016b89c8.h"
+#include "tlg_game_object00cef280.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
@@ -310,13 +312,24 @@ struct CommandQueue05938c40 { /* derived name */
     u8 unknown8[0x18];
     void (*callback)(Pass00ce9460 *event); /* +0x20 */
     u8 unknown28[0x240];
-    void *unknown268;     /* +0x268 */
-    List00ce9460 list270; /* +0x270 */
+    /* +0x268: the physics record the bodies are made in (slot 15 of the
+     * object at +0x370 is handed it, 0xce519a) */
+    Record00eb2af0 *unknown268;
+    List00ce9460<Element00ce9460> list270; /* +0x270 */
     u8 unknown280[0x8];
-    List00ce9460 list288; /* +0x288 */
-    u8 unknown298[0x98];
-    Mutex013847e0 mutex;        /* +0x330 */
-    RecursiveLock05945a38 lock; /* +0x348 */
+    List00ce9460<Element00ce9460> list288; /* +0x288 */
+    u8 unknown298[0x50];
+    /* +0x2e8: the objects slot 9 of the object at +0x370 made for the
+     * motors of the list at +0x1d0 (FUN_00ce4970 appends each under the
+     * list's lock, 0xce4a63 to 0xce4bff) */
+    Array01343a80<Object00cef280 *> motorObjects; /* derived name */
+    u8 unknown300[0x18];
+    /* +0x318: the bodies slot 15 of the object at +0x370 made for the
+     * components FUN_00ce50e0 is given (each appended under the list's
+     * lock, 0xce51c8 to 0xce536c) */
+    Array01343a80<Object00cef230 *> bodies; /* derived name */
+    Mutex013847e0 mutex;                    /* +0x330 */
+    RecursiveLock05945a38 lock;             /* +0x348 */
     /* +0x360: taken as a reader (FUN_01331c10), taken back to 0 by
      * compare-and-swap (0xce1674) */
     ReadLock01331c10 readers;

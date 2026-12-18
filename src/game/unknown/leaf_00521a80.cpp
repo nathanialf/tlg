@@ -69,13 +69,13 @@ int FUN_00521a80(Object016ab1d8 *path, const Array01343a80<Float4A> *points, voi
     int result = 0;
     float offset;
     if (PathPoint0051b980 *point = pointAlong(path->unknown270, move + path->unknown278, offset)) {
-        const Float4 &from = point->direction30;
+        const Float4A &from = point->direction30;
         const PathPoint0051b980 *next = point->next0;
         const Float4 direction =
             next ? Float4((next->direction30.x - from.x) * offset + from.x,
                           (next->direction30.y - from.y) * offset + from.y,
                           (next->direction30.z - from.z) * offset + from.z, from.w)
-                 : from;
+                 : Float4(from);
         path->unknown270 = point;
         path->unknown278 = offset;
         path->BasePos = Float4(offset * from.x + point->point.x, offset * from.y + point->point.y,

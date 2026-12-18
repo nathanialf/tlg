@@ -14,9 +14,13 @@ class Object00cef280;
  * callback motor's function holds a reference to it, FUN_00e98da0): the
  * forces at +0x38, its kind at +0x40 (0 to 3, the derived constructor's
  * switch: the motor's type), its object at +0x48 and the motor's
- * parameters from +0x50 */
-struct Target00ea8480 : Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x2c];
+ * parameters from +0x50. The registrations name it ConstraintMotor (0x50
+ * bytes, its parent the root's name at 0x5949950, as EntityExt's; fields
+ * "minForce" +0x38, "maxForce" +0x3c, "type" +0x40; c1537/regs.txt:7921):
+ * a root object, whose bit 1 of +0x16 and flags at +0x20 FUN_00ce4970
+ * tests and sets (0xce49f6, 0xce4a11, 0xce4c19) */
+struct Target00ea8480 : Object016b9108 { /* derived name */
+    u8 unknown24[0x14];
     float minForce; /* +0x38 */
     float maxForce; /* +0x3c */
     int kind;       /* +0x40 */
@@ -35,7 +39,7 @@ struct Target00ea8480 : Counted00c14bc0 { /* derived name */
  * then `mov [rbx], rax` at 0xeb1197), where the other bases of the
  * factory's objects hold it as a member (their vptr stored first). The
  * owner sets it when it appends the object made by slot 9 (FUN_00ce4970,
- * 0xce4b37); FUN_013b0460 takes the object out of its list. */
+ * 0xce4b37); FUN_013b05f0 takes the object out of its list. */
 
 /* derived names: a class whose vtable is at 0x16b9850 (stored by FUN_00cef280
  * FUN_00eb1170 FUN_00eb13f0): slot 0, FUN_00cef280, the complete destructor,
@@ -62,7 +66,7 @@ class Object00cef280 : public ListLink<Object00cef280> /* derived name */
 
     virtual ~Object00cef280();
 
-    /* the target's link and this object's dropped together (0x13b0486) */
+    /* the target's link and this object's dropped together (0x13b0616) */
     void detach() /* derived name */
     {
         if (target) {
