@@ -16,7 +16,7 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00c66b10(Member05938c40_98 *member, void *first, void *second,
+void FUN_00c66b10(Member05938c40_98 *member, Object016b9108 *first, Object016b9108 *second,
                   float value); /* derived name */
 
 int Object016af1f8::slot5(Argument016cc130 *)

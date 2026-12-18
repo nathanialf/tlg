@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_name.h"
+#include "tlg_game_owner00481010.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004bace0 is this file's static initializer. It builds
@@ -95,3 +96,23 @@ static Entry004bace0 D_57d8558[] = {{D_156f395, false}, {D_156f3a5, false}, {D_1
 
 static Entry004bace0 D_57d8570[] = {{D_156f3c2, false}, {D_156f3d1, false}, {D_156f3df, false},
                                     {D_156f3f2, false}, {D_156f406, false}, {D_156f417, false}};
+
+/* derived names: whether the owner's name (+0x4e8, a copy held to the end)
+ * is one of the three names of the first list (D_57d8558, compared in turn
+ * at 0x4ba152, 0x4ba15e, 0x4ba16a), or else, under the lock of the owner's
+ * names (+0x508), whether those hold the name D_57d856c (0x4ba25c); the
+ * soldiers' "Soldier_Notify" (FUN_00469f90) and FUN_004b8c60 ask it */
+// NONMATCHING: 115/117, 464 bytes as the base (round 2022S, two compiles: find() over at(int) gave a
+// movsxd, indexOf() the base's unsigned index): only the names' table address (`lea rdx`, the copy's
+// release) is placed before the result's `test ecx, ecx` in the base (0x4ba28d), after it here
+bool FUN_004ba110(Owner00481010 *owner)
+{
+    const Name name = owner->name4e8;
+    for (const Entry004bace0 &entry : D_57d8558)
+        if (entry.name == name)
+            return true;
+    owner->names508.lock.lock();
+    const int index = owner->names508.indexOf(D_57d856c);
+    owner->names508.lock.unlock();
+    return index >= 0;
+}

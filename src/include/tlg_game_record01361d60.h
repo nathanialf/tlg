@@ -8,6 +8,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 
 /* derived name: two values set together (one 8-byte store of the pair) */
 struct Pair01361d60 { /* derived name */
@@ -53,23 +54,23 @@ struct Record01361d60 { /* derived name */
     AtomicRef0045c470<Object016b9108> held8;  /* +0x8 */
     AtomicRef0045c470<Object016b9108> held10; /* +0x10 */
     AtomicRef0045c470<Object016b9108> held18; /* +0x18 */
-    Value004af700 point20;                    /* +0x20 */
+    Float4 point20;                           /* +0x20 */
     Pair01361d60 pair30;                      /* +0x30 */
     u8 unknown38[0x8];
-    Value004af700 point40; /* +0x40 */
-    float extent50[4];     /* +0x50 */
-    float distance60;      /* +0x60 */
-    int unknown64;         /* +0x64 */
-    Pair01361d60 pair68;   /* +0x68 */
-    int unknown70;         /* +0x70 */
+    Float4 point40;      /* +0x40 */
+    float extent50[4];   /* +0x50 */
+    float distance60;    /* +0x60 */
+    int unknown64;       /* +0x64 */
+    Pair01361d60 pair68; /* +0x68 */
+    int unknown70;       /* +0x70 */
     u8 unknown74[0xc];
-    Value004af700 point80; /* +0x80 */
-    Value004af700 point90; /* +0x90 */
-    Value004af700 pointa0; /* +0xa0 */
-    Value004af700 pointb0; /* +0xb0 */
-    Value004af700 pointc0; /* +0xc0 */
-    float distanced0;      /* +0xd0 */
-    float unknownd4[8];    /* +0xd4 */
+    Float4 point80;     /* +0x80 */
+    Float4 point90;     /* +0x90 */
+    Float4 pointa0;     /* +0xa0 */
+    Float4 pointb0;     /* +0xb0 */
+    Float4 pointc0;     /* +0xc0 */
+    float distanced0;   /* +0xd0 */
+    float unknownd4[8]; /* +0xd4 */
     u8 unknownf4[0x10];
     int unknown104;                            /* +0x104 */
     Name name108;                              /* +0x108 */
@@ -78,7 +79,9 @@ struct Record01361d60 { /* derived name */
     float distance118;                         /* +0x118 */
     Indices01361d60 indices11c;                /* +0x11c */
 
-    void reset(); /* derived name */
+    /* derived name: FUN_01361d60 (func_006dbd70.cpp: the points are that
+     * file's VECTOR_W) */
+    void reset();
 };
 
 #endif

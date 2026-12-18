@@ -5,6 +5,7 @@
 #include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_gamecamera.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -598,4 +599,102 @@ Object016b9108 *FUN_00623110(void *, const Name &name)
     D_59458a4.lock();
     D_59458a8 = D_580f6b0;
     return new (memory) Object016cb3b0(name);
+}
+
+/* derived names: FUN_0063ec80 tests whether a point is within reach of
+ * either of two named points of an object (the names looked up, not
+ * interned, kept in a guarded static list 8 bytes above its guard as
+ * cookbook 1194, destroyed by the array destructor 0x6422d0). Each point is
+ * the point at +0x1c0 of the joint FUN_00613440 finds for the name, else
+ * the default point, this unit's VECTOR_W's first three lanes; the distances are sqrtf's (under -ffast-math one
+ * Newton step of the reciprocal square root estimate, -0.5 and -3 at
+ * 0x14d68e4 and 0x14d68e0, zero for a zero length). Within reach, or when the flag at
+ * +0x21f8 asks for it once, bit 0x4000 of the flags at +0x2420 is set; when
+ * that bit differs from the flags at +0x2424, bit 0x200 of the object's flags
+ * follows it. */
+struct Vec3063ec80 { /* derived name */
+    float x, y, z;
+
+    Vec3063ec80 operator-(const Vec3063ec80 &other) const
+    {
+        Vec3063ec80 d = {x - other.x, y - other.y, z - other.z};
+        return d;
+    }
+
+    float length() const /* derived name */
+    {
+        float lengthSquared = x * x + z * z + y * y;
+        return sqrtf(lengthSquared);
+    }
+};
+
+struct Owner063ec80 { /* derived name */
+    u8 unknown0[0x1e8];
+    Object059453d8 *object; /* +0x1e8, derived name */
+};
+
+struct Params063ec80 { /* derived name */
+    u8 unknown0[0x14];
+    float reach; /* +0x14, derived name */
+};
+
+struct Self063ec80 { /* derived name */
+    u8 unknown0[0x28];
+    Owner063ec80 *owner; /* +0x28, derived name */
+    u8 unknown30[0x20d8 - 0x30];
+    Params063ec80 *params; /* +0x20d8, derived name */
+    u8 unknown20e0[0x21f8 - 0x20e0];
+    int force; /* +0x21f8, derived name */
+    u8 unknown21fc[0x2420 - 0x21fc];
+    u32 flags;         /* +0x2420, derived name */
+    u32 previousFlags; /* +0x2424, derived name */
+};
+
+extern const char D_15ca367[8];
+extern const char D_15cb21f[8];
+
+static Vec3063ec80 pointOf(Object059453d8 *object, const Name &name) /* derived name */
+{
+    Float4 point(VECTOR_W.data());
+    if (const Joint0148a5e0 *joint = FUN_00613440(object, &name))
+        point = joint->point1c0();
+    const Vec3063ec80 at = {point.x, point.y, point.z};
+    return at;
+}
+
+// NONMATCHING: 686 bytes for 687 (round 2066C, in this unit: the default point is the unit's VECTOR_W
+// built into a Float4 lane by lane, so each point is carried in integer registers as the base's, the
+// default read as 8 and 4 bytes; the flag kept as "out of reach" gives the base's tail). Left: the
+// registers from the entry (self in r13 and the position in r14 here; the base keeps self in r15 and
+// spills the position across the first lookup, reloading it into rbx, 0x63ec94/0x63ed7d, which puts
+// the second default in r13), and the first point's subtraction scheduled before the second
+// default's load here, after it in the base (0x63ed81).
+void FUN_0063ec80(Self063ec80 *self, const Vec3063ec80 *position) /* derived name */
+{
+    Object059453d8 *object = self->owner->object;
+    static Name D_5810b10[] = {Name(D_15ca367, false), Name(D_15cb21f, false)};
+    float reach = self->params->reach;
+    Vec3063ec80 d0 = pointOf(object, D_5810b10[0]) - *position;
+    Vec3063ec80 d1 = pointOf(object, D_5810b10[1]) - *position;
+    bool outOfReach = false; /* derived name */
+    if (self->force != 0) {
+        self->force = 0;
+    } else {
+        float nearest = reach;
+        float l0 = d0.length();
+        nearest = nearest < l0 ? nearest : l0;
+        float l1 = d1.length();
+        nearest = nearest < l1 ? nearest : l1;
+        outOfReach = nearest >= self->params->reach;
+    }
+    if (!outOfReach)
+        self->flags |= 0x4000;
+    if ((self->flags ^ self->previousFlags) & 0x4000) {
+        if (Object059453d8 *object = self->owner->object) {
+            if (outOfReach)
+                object->flags24 &= ~0x200u;
+            else
+                object->flags24 |= 0x200;
+        }
+    }
 }

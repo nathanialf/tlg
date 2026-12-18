@@ -45,10 +45,11 @@ class Object016aa220 : public Object016b9108 /* derived name */
     int unknown78;   /* +0x78: not traced */
     int precedingCount; /* +0x7c */
     int unknown80;      /* +0x80: not traced */
-    /* +0x84: 0 from the constructor's list, left alone by its body; the
-     * base's store comes after the 16-byte clear of +0x50 (see the
-     * constructor's NONMATCHING line in func_004b5e30.cpp) */
-    int unknown84;
+    /* +0x84: FLOAT_ZERO from the constructor's list, left alone by its
+     * body; not traced. The copy of another unit's constant is a load at
+     * the unit stage, so the 16-byte clear of +0x50 is made before it and
+     * the link's folded 0 is stored after the clear, as in the base */
+    float unknown84;
     int unknown88; /* +0x88: not traced */
     int unknown8c; /* +0x8c: not traced */
 };

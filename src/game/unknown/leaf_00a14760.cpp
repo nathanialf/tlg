@@ -23,7 +23,21 @@ struct Projectile00a14760 { /* derived name */
     bool unknown7c; /* +0x7c */
 };
 
-struct Projectiles00a14760; /* derived name */
+/* derived names: an entry of the projectiles' list, 0xf0 bytes, the
+ * projectile at +0xd0 (FUN_009ff4d0: `imul rdx, rax, 0xf0; mov rcx, [rcx +
+ * rdx + 0xd0]`); the rest is not traced */
+struct Entry009ff4d0 { /* derived name */
+    u8 unknown0[0xd0];
+    Projectile00a14760 *projectile; /* +0xd0 */
+    u8 unknownd8[0x18];
+};
+
+/* derived names: the projectiles held at +0x10 under the array's own lock
+ * (+0x24); the rest is not traced */
+struct Projectiles00a14760 { /* derived name */
+    u8 unknown0[0x10];
+    Array01343a80<Entry009ff4d0> entries; /* +0x10 */
+};
 
 struct Member057c9390_58 { /* derived name */
     u8 unknown0[0x18];
@@ -37,8 +51,23 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
+/* derived name: the projectiles listed: under the list's lock, the
+ * array sized to their count read once and each entry's projectile copied
+ * in (each index made an int by at(): `cdqe`) */
+// NONMATCHING: 114/119, 439 bytes equal (round 2028S, 2 compiles): left only the order before each
+// `lock cmpxchg` on the lock's address spilled to [rbp-0x78]: the base sets eax first, then reloads
+// the address (0x9ff5a0, 0x9ff653); here the reload first: D120's "What it leaves" class (the
+// reload is a data predecessor of the lock, scheduled first in every build of ours).
 void FUN_009ff4d0(Projectiles00a14760 *projectiles,
-                  Array01343a80<Projectile00a14760 *> *list); /* derived name */
+                  Array01343a80<Projectile00a14760 *> *list) /* derived name */
+{
+    projectiles->entries.lock.lock();
+    const unsigned count = projectiles->entries.size();
+    list->resize(count);
+    for (unsigned i = 0; i < count; ++i)
+        list->at(i) = projectiles->entries.at(i).projectile;
+    projectiles->entries.lock.unlock();
+}
 
 // NONMATCHING: the base keeps the list's block in r14 across the loop's calls and the
 // release (the list's address not captured: FUN_009ff4d0's body, a creator with the

@@ -14,7 +14,7 @@ struct Members00c87390 { /* derived name */
 
 extern Type00503fb0 *D_58b6fc8; /* derived name: the type of the two objects handed on */
 
-void FUN_00c66b10(Member05938c40_98 *member, void *first, void *second,
+void FUN_00c66b10(Member05938c40_98 *member, Object016b9108 *first, Object016b9108 *second,
                   float value); /* derived name */
 
 /* derived names: a script C function of exactly four arguments: the

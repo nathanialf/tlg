@@ -8,7 +8,6 @@
  * first (the array reloaded each pass), and returns 0 (no results). The state
  * is not read. The C function's own name is unknown. */
 struct lua_State;
-void FUN_008d9110(Entry008d9110 *entry); /* derived name */
 
 int FUN_008d7c30(lua_State *) /* derived name */
 {

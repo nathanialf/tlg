@@ -3,6 +3,8 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0136a700.h"
+#include "tlg_game_record01361d60.h"
 #include "tlg_game_slot013672d0.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
@@ -118,4 +120,67 @@ void Slot013672d0::FUN_01361760()
     for (int i = 0; i < 4; ++i)
         unknowna4[i] = 0.0f;
     unknownb4 = 0;
+}
+
+/* derived name: the record emptied, its points this file's VECTOR_W and its
+ * pairs set */
+void Record01364660::reset()
+{
+    unknown0 = 0;
+    unknown8 = 0;
+    unknown10 = 0;
+    point20 = VECTOR_W;
+    point30 = VECTOR_W;
+    point40 = VECTOR_W;
+    unknown50 = 0;
+    held58.clear();
+    name60.release();
+    pair64 = Pair01364660(-1, -1);
+    unknown90 = 0;
+    unknown6c = -1;
+    unknown70 = 0;
+    point80 = VECTOR_W;
+    pair94 = Pair01364660(0, -1);
+    unknown9c = 0;
+    unknowna0 = 0;
+}
+
+/* derived name: the record emptied, its points this file's VECTOR_W and its
+ * distances the largest float */
+// NONMATCHING: 240/250, size equal (round 2064C, moved here for VECTOR_W: no change): the base
+// stores +0x68/+0x6c as one 8-byte constant (0x1361fa0) between the single dwords +0x64 and +0x70;
+// this build stores four dwords. With every f32 constant turned to i32 by visitSTORE before the
+// merge, +0x6c is never a sequence end (its user the store at +0x70). An i64 store of the pair at
+// the IR would give the base (the walk from +0x70 stops at another width); a temporary assigned
+// (`pair68 = Pair01361d60(...)`) is split by SROA and gave one 16-byte store from +0x64 (140/250).
+// Lead: the form that keeps the pair one 8-byte value in the IR (stage-1 dump of this function).
+void Record01361d60::reset()
+{
+    unknown0 = 0;
+    held8.clear();
+    held10.clear();
+    held18.clear();
+    point20 = VECTOR_W;
+    pair30.set(FLT_MAX, 0.0f);
+    point40 = VECTOR_W;
+    for (int i = 0; i < 4; ++i)
+        extent50[i] = FLT_MAX;
+    distance60 = FLT_MAX;
+    unknown64 = 0;
+    pair68.set(0.0f, FLT_MAX);
+    unknown70 = 0;
+    point80 = VECTOR_W;
+    point90 = VECTOR_W;
+    pointa0 = VECTOR_W;
+    pointb0 = VECTOR_W;
+    pointc0 = VECTOR_W;
+    distanced0 = FLT_MAX;
+    for (int i = 0; i < 8; ++i)
+        unknownd4[i] = 0.0f;
+    unknown104 = 0;
+    unknown10c = 0;
+    name108.release();
+    held110.clear();
+    distance118 = FLT_MAX;
+    indices11c = Indices01361d60(0, -1);
 }

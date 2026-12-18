@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
@@ -103,8 +104,26 @@ inline void Blend00614fb0::start(float duration)
     flags2420 |= 8;
 }
 
-void FUN_00612220(Camera00614fb0 *camera, int level, const char *format,
-                  ...); /* derived name: a log */
+/* derived names: a message added to the camera's names: the arguments
+ * formatted into 255 characters (the last byte cleared when vsnprintf
+ * fails), then "CameraManager.AddMsg:%s:%d" with the level into a text
+ * (0x15894e2), whose name is appended to the camera's names, the append
+ * in line (`lea eax, [r15+1]; mov [rbx+0x1058], eax; cmp; jbe` at
+ * 0x61233d, not the out-of-line add() FUN_00614fb0 calls) */
+void FUN_00612220(Camera00614fb0 *camera, int level, const char *format, ...)
+{
+    va_list args;
+    char message[0x100];
+    va_start(args, format);
+    if (vsnprintf(message, sizeof message - 1, format, args) < 0)
+        message[sizeof message - 1] = 0;
+    va_end(args);
+    String01331840 text;
+    FUN_01331840(&text, "CameraManager.AddMsg:%s:%d", message, level);
+    const Name name(text);
+    new (camera->names.append()) Name(name);
+}
+
 void FUN_0063df50(Blend00614fb0 *blend, const Vec4 *angles,
                   int unknown); /* derived name: not traced */
 void FUN_00613910(Camera00614fb0 *camera, const Name &name,

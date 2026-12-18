@@ -14,7 +14,15 @@ struct Object01343a80 { /* derived name */
     Array01343a80<int> unknown48;                         /* +0x48 */
 };
 
-void FUN_013442d0(Object01343a80 *self); /* derived name */
+/* derived name: the three arrays' locks taken, in their order (`lock
+ * cmpxchg` on +0x24, +0x3c and +0x5c at 0x13442fa, 0x13443b0, 0x1344476,
+ * each with the creation lock's wait); FUN_01343a80 gives them back */
+void FUN_013442d0(Object01343a80 *self) /* derived name */
+{
+    self->unknown10.lock.lock();
+    self->unknown28.lock.lock();
+    self->unknown48.lock.lock();
+}
 
 void FUN_01343a80(Object01343a80 *self) /* derived name */
 {

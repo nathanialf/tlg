@@ -13,17 +13,27 @@
 #include "tlg_game_object01367090.h"
 #include "tlg_game_object0135f9e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
 
 class Object016b0408; /* tlg_game_object016b0408.h: "MissionImpulse" */
 
 /* derived names: an entry of the log at +0x1d0 of Object016b02e0
  * ("ClearEGLog" hands each to FUN_008d9110), a counted object (the
- * destructor drops each reference, `cmp dword [r+8], 0xdeadc0de`); not
- * traced */
+ * destructor drops each reference, `cmp dword [r+8], 0xdeadc0de`): a word
+ * at +0x28 FUN_008d9110 clears and its nodes, a locked array of counted
+ * references at +0x30 (the lock at +0x44, 0x8d913a), each handed to
+ * FUN_00c57220 */
 class Entry008d9110 : public Object016b9108 /* derived name */
 {
+  public:
+    u8 unknown24[0x4];
+    int unknown28; /* +0x28 */
+    u8 unknown2c[0x4];
+    Array01343a80<Ref00503fb0<Object016b85e0>> nodes; /* +0x30 */
 };
+
+void FUN_008d9110(Entry008d9110 *entry); /* derived name */
 
 /* derived names: the classes of the objects the arrays at +0x168 and
  * +0x1b0 of Object016b02e0 hold, over the root (not traced): the destructor

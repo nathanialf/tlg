@@ -81,15 +81,16 @@ void FUN_006e15a0(Owner006e1870<ControllerExt> *owner, ControllerExt *entry) /* 
 /* derived names: the entry put in its owner's lists: the first when its
  * parent has bit 0 of its flags set, else the second, its place kept
  * (+0x38, +0x3c); the parent held by a reference meanwhile (called by the
- * entry classes' constructors, FUN_004233f0 and FUN_006d2bf0) */
+ * entry classes' constructors, FUN_004233f0 and FUN_006d2bf0), as
+ * FUN_006e15a0 puts ControllerExt's */
 void FUN_007b2080(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry) /* derived name */
 {
-    if (!entry->parent28) {
+    if (!entry->node) {
         entry->index3c = owner->second.add(entry);
         return;
     }
-    Ref00503fb0<Object016c78d0> parent(entry->parent28);
-    if (parent.get()->flags24 & 1)
+    Ref00503fb0<Object016b85e0> parent(entry->node);
+    if (parent.get()->unknown24 & 1)
         entry->index38 = owner->first.add(entry);
     else
         entry->index3c = owner->second.add(entry);
@@ -148,7 +149,7 @@ void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner) /* derived name */
     const float rate = D_5938c40->unknown19c;
     for (unsigned i = 0; i < owner->second.size();) {
         Object016c78d0 *entry = owner->second.at(i);
-        if (entry->parent28 && (entry->parent28->flags24 & 1)) {
+        if (entry->node && (entry->node->unknown24 & 1)) {
             const unsigned index = owner->first.size();
             owner->first.pushOwned(entry);
             entry->index38 = index;
@@ -166,7 +167,7 @@ void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner) /* derived name */
     }
     for (unsigned i = 0; i < owner->first.size();) {
         Object016c78d0 *entry = owner->first.at(i);
-        if (!entry->parent28 || !(entry->parent28->flags24 & 1)) {
+        if (!entry->node || !(entry->node->unknown24 & 1)) {
             entry->index3c = owner->second.add(entry);
             if (entry->index38 >= 0) {
                 const int count = owner->first.size();

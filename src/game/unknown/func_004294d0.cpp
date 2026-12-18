@@ -1,5 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <float.h>
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016a98a8.h"
+#include "tlg_game_owner006e1870.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004294d0 is this file's static initializer. It builds
@@ -12,3 +18,56 @@ extern const char D_15cb5e6[13];
 
 Name D_57d4650(D_15cb5dd, false);
 Name D_57d4654(D_15cb5e6, false);
+
+inline Object016a98a8::Object016a98a8(const Name &name) : Object016c78d0(name)
+{
+    unknownc4 = FLT_MAX;
+    unknownd0 = VECTOR_W;
+    unknowne0 = FLT_MAX;
+    unknowne4 = FLT_MAX;
+    unknowne8 = FLT_MAX;
+    unknownec = FLT_MAX;
+    unknownf0 = 0.0f;
+    unknownf4 = 0.0f;
+    unknownfc = -1;
+    unknown100 = 0;
+}
+
+/* the record of the class's type, "PlayerAi2SensorExt" (FUN_00423720
+ * registers it, 0x427b13), left for Object016b9108's constructor (`mov rax,
+ * [0x57d44f0]; mov [0x59458a8], rax` before the constructor's call,
+ * 0x4234e0) */
+extern Type059458a8 *D_57d44f0;
+
+/* derived name: the creator of Object016a98a8, FUN_00991bf0's shape (the
+ * factory FUN_00423720 registers, lea at 0x427af7), in this file for the
+ * VECTOR_W its constructor copies: the object's 0x270 bytes allocated, the
+ * creation lock taken, the type's record left, and the object constructed
+ * in place: the root's constructor (0xcb6310) out of line, the rest inlined
+ * (EntityExt's +0x28 and +0x30, SensorExt's members and its entry put in
+ * the owner's lists by FUN_007b2080, then the records and the class's own
+ * members) */
+Object016b9108 *FUN_004233f0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016a98a8));
+    D_59458a4.lock();
+    D_59458a8 = D_57d44f0;
+    return new (memory) Object016a98a8(name);
+}
+
+void Object016a98a8::slot9()
+{
+    namec0.release();
+    unknownc4 = FLT_MAX;
+    namec8.release();
+    unknowne0 = FLT_MAX;
+    unknowne4 = FLT_MAX;
+    unknownd0 = VECTOR_W;
+    unknowne8 = FLT_MAX;
+    unknownec = FLT_MAX;
+    unknownf0 = 0.0f;
+    unknownf4 = 0.0f;
+    namef8.release();
+    unknownfc = -1;
+    unknown100 = 0;
+}

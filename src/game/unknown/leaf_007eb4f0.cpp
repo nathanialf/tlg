@@ -21,22 +21,18 @@ Object016ae088::~Object016ae088()
  * bucket's head; otherwise the key is copied from the table's first heap,
  * an entry taken from the pool holds the copy, the hash and the name, and
  * is put at the bucket's tail under the lock, the count raised after it */
-// NONMATCHING: 1692 bytes for 1714, 20/424, in a mini with leaf_0139e0d0.cpp (round 1790B): the
-// blocks and their order are the base's; left: (1) the wait loops of the three locks lack the
-// base's `pushfq; pop rax; push rax; popfq` after the exchange (D88, the OPEN class at
-// compareAndSwap, tlg_game_node.h): no row can come before that class closes; (2) the frame is
-// 0x10 larger: the base gives the hash state and the wait's event one slot ([rbp-0x68]), here the
-// state's lifetime runs to the end (lead: one inline string hash over the four sites that write
-// the state out, leaf_00534330, leaf_009062e0, leaf_00d84ba0 and this); (3) registers: the base
-// keeps the table in r13, the key in r12, the hash in r14 and spills the name at the entry.
+// NONMATCHING: 1743 bytes for 1714, 32/428, single unit and in a mini with leaf_0139e0d0.cpp
+// (round 2028S; round 1790B measured 1692 bytes, 20/424, under the compiler of then). The blocks
+// and their order are the base's. The key's hash is now hashString() (tlg_game_hash00c6a3b0.h): the
+// state lives in the helper alone and shares its slot with a wait's event, as the base's
+// ([rbp-0x68]); the frame is now 0x88 against the base's 0x98. Left: registers: the base keeps
+// the table in r13, the key in r12, the hash in r14 and spills the name at the entry (here the
+// table in rcx, the key in r13 at 0x7f3444..0x7f344e).
 void FUN_007f3430(Table016ae088 *table, const char *key, const Name &name)
 {
     if (!key)
         return;
-    HashState00c6a3b0 state;
-    state.a = state.b = state.c = 0xdeadbeef;
-    FUN_00c6a3b0(&state, reinterpret_cast<const u32 *>(key), strlen(key));
-    const u32 hash = finalHash(state);
+    const u32 hash = hashString(key);
     const u32 bucket = hash & 127;
     Entry016ae088 *previous = 0;
     Entry016ae088 *entry;

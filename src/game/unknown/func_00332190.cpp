@@ -237,6 +237,41 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
     unknownA0.set(side.x * reach + position.x, position.y, side.z * reach + position.z, position.w);
 }
 
+/* leaf_00aa9b10.cpp: the objects listed from a key */
+void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, unsigned key,
+                  int unknown, int all);
+
+/* whether the holder is linked under D_57cdccc: in the modes that look for
+ * it (+0x24 set with +0x2c at 1 or 2, or +0x24 clear with +0x30 or +0x34
+ * set), whether its links list any object from that name (FUN_00aa9b10,
+ * every one); otherwise not while the links' +0xe8 is set and the object
+ * held at +0x770 has bit 0 of its +0x50 (read through the reference
+ * unchecked: `test byte [0x50], 1` at 0x32f369 on the empty one), else
+ * whether the links' object at +0x28 carries that name */
+// NONMATCHING: 463 bytes for 502 in a mini with leaf_00ebf3f0, func_00c14bc0 and leaf_0139e0d0 (the
+// heap index and the thread flag there through __tls_get_addr, not the base's fs:[0] form; round 2024S,
+// 2 compiles, 2 minis). Equal in kind: the mode tests, the array's block, the count kept over the
+// release (`mov ebx, [rbp-0x48]`), the reference raised, read and released before the name's test.
+// Left: the base threads both tests through: the empty reference goes straight to its own copy of
+// the flag's read (`test byte [0x50], 1` at 0x32f369) without the release, and every path ends in
+// `ebx` 1 or 0 by branches (0x32f344, 0x32f3f7); this build tests the reference again before the
+// release and ends in `test ebx, ebx; setne`. Lead: the result a branch at the source (a return per
+// arm) in the shape that keeps the count live over the array's release.
+int Object016a8650::FUN_0032f230(const Object003319f0 *holder) const
+{
+    unsigned found = 0;
+    if (unknown24 ? unknown2c == 1 || unknown2c == 2 : unknown30 || unknown34) {
+        Array05943280<Object016b9108 *> objects;
+        FUN_00aa9b10(holder->record, &objects, D_57cdccc.index, 0, 1);
+        found = objects.size();
+    } else if (!holder->heldOff()) {
+        const Linked00aabe40 *linked = holder->record->unknown28;
+        if (linked && linked->name40 == D_57cdccc)
+            found = 1;
+    }
+    return found != 0;
+}
+
 void FUN_002307d0(Object016a7978 *self); /* derived name */
 
 /* derived names: the holder let go: its names gain D_57cdd04 when +0x4c is

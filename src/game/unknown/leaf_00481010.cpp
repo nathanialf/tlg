@@ -2,18 +2,8 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_owner00481010.h"
 #include "tlg_hks.h"
-
-/* derived names: the object at +0x18 of the one at +0x50 below: the ints at
- * +0x5ac and +0x5b0 (FUN_00469f90) and at +0x5d8 */
-struct Owner00481010 /* derived name */
-{
-    u8 unknown0[0x5ac];
-    int unknown5ac; /* +0x5ac */
-    int unknown5b0; /* +0x5b0 */
-    u8 unknown5b4[0x24];
-    int unknown5d8; /* +0x5d8 */
-};
 
 /* derived names: the soldiers' list below (FUN_00469f90): the state at
  * +0x84 of the record at +0x370, two objects at +0x40 and +0x48 of the
@@ -158,8 +148,6 @@ extern Name D_57d57d0; /* derived name */
 extern Name D_57d57d4; /* derived name */
 extern Name D_57d57d8; /* derived name */
 extern Name D_57d57dc; /* derived name */
-
-bool FUN_004ba110(Owner00481010 *owner); /* derived name */
 
 /* derived names: the script C function "Soldier_Notify" (FUN_002212a0's
  * registration): reads its first argument as a name and, by which static

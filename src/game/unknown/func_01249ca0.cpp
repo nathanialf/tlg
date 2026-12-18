@@ -136,9 +136,19 @@ class TreeNode0147ba30 /* derived name */
   public:
     TreeNode0147ba30() : index(0) {}
 
+    /* the index and the children copied, never the word at +0x4 (FUN_0147ef10:
+     * `mov eax, [r14]; mov [r15], eax`, then the children's copy) */
+    TreeNode0147ba30(const TreeNode0147ba30 &other) : index(other.index), children(other.children)
+    {
+    }
+
     ~TreeNode0147ba30();
 
-    int index;                                /* +0x0: copied with the node */
+    int index; /* +0x0: copied with the node */
+    /* +0x4: not set by the constructor; a field, not padding: FUN_0123dbd0's
+     * stack protector orders a node made in its frame below its segments
+     * (0x123dc37 against 0x123dc04), as an object with no array of its own */
+    int unknown4;
     Array01343a80<TreeNode0147ba30> children; /* +0x8 */
 };
 
@@ -224,6 +234,51 @@ void FUN_0123d660(Object016d6b08 *fade, Array01343a80<Record00fbd1d0> &segments,
     segments.push(Record00fbd1d0(from, to));
     for (unsigned i = 0; i < node.children.size(); ++i)
         FUN_0123d660(fade, segments, node.children.at(i), node);
+}
+
+/* the point moved onto the plane through the given point along the given
+ * normal (leaf_0124b740.cpp) */
+void FUN_0124b740(Float4 *point, float nx, float ny, float nz, float px, float py,
+                  float pz); /* derived name */
+
+/* derived names: the bones under node as segments (FUN_0123d660, from a
+ * parent of index 0), each end scaled (w kept) and moved onto the plane
+ * through the origin across the y axis (this unit's VECTOR_Y: 0x5ad79c0);
+ * the results are not used. Called by FUN_0123ed80 */
+void FUN_0123dbd0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
+                  float scale) /* derived name */
+{
+    Array01343a80<Record00fbd1d0> segments;
+    FUN_0123d660(fade, segments, node, TreeNode0147ba30());
+    for (unsigned i = 0; i < segments.size(); ++i) {
+        const Record00fbd1d0 &segment = segments.at(i);
+        Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
+                    segment.from.w);
+        Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
+        FUN_0124b740(&from, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
+                     0.0f);
+        FUN_0124b740(&to, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
+                     0.0f);
+    }
+}
+
+/* derived names: as FUN_0123dbd0, across the z axis (this unit's VECTOR_Z:
+ * 0x5ad79d0). Called by FUN_0123ed80 */
+void FUN_0123ddf0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
+                  float scale) /* derived name */
+{
+    Array01343a80<Record00fbd1d0> segments;
+    FUN_0123d660(fade, segments, node, TreeNode0147ba30());
+    for (unsigned i = 0; i < segments.size(); ++i) {
+        const Record00fbd1d0 &segment = segments.at(i);
+        Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
+                    segment.from.w);
+        Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
+        FUN_0124b740(&from, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
+                     0.0f);
+        FUN_0124b740(&to, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
+                     0.0f);
+    }
 }
 
 /* FUN_0147ddb0: this file's copy of FUN_013e30b0 (func_00fba4b0.cpp): the

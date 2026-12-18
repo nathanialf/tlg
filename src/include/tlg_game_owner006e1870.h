@@ -42,11 +42,18 @@ void FUN_007b23f0(Owner006e1870<Object016c78d0> *owner);
 
 /* derived names: an entry put in its owner's lists (leaf_006e1870.cpp) */
 void FUN_006e15a0(Owner006e1870<ControllerExt> *owner, ControllerExt *entry);
+void FUN_007b2080(Owner006e1870<Object016c78d0> *owner, Object016c78d0 *entry);
 
 inline ControllerExt::ControllerExt(const Name &name)
     : Object01343880(name), hasFocus(0), index3c(-1), index40(-1)
 {
     FUN_006e15a0(D_57c9390->unknown28, this);
+}
+
+inline Object016c78d0::Object016c78d0(const Name &name)
+    : Object01343880(name), index38(-1), index3c(-1), unknown40(0), unknown44(0), flags48(0)
+{
+    FUN_007b2080(D_57c9390->unknown20, this);
 }
 
 inline CharacterControllerExt::CharacterControllerExt(const Name &name)

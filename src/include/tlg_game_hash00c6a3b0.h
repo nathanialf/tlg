@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_HASH00C6A3B0_H
 #define TLG_GAME_HASH00C6A3B0_H
 
+#include "tlg_libc.h"
+
 #include "tlg_types.h"
 
 struct HashState00c6a3b0 { /* derived name */
@@ -89,5 +91,18 @@ inline u32 finalHash(const HashState00c6a3b0 &state) /* derived name */
 
 /* the key's words mixed into the state (leaf_00c6a3b0.cpp) */
 void FUN_00c6a3b0(HashState00c6a3b0 *state, const u32 *key, u32 length); /* derived name */
+
+/* lookup3's hash of a string: the state 0xdeadbeef three times (`movabs
+ * rax, 0xdeadbeefdeadbeef` and a dword store, before strlen), the string's
+ * words mixed in, then the final mix. The state lives in the helper alone:
+ * the base gives its slot to the lock wait's event after it (FUN_01343380:
+ * the state at [rbp-0x68], 0x13433ce, the event at [rbp-0x68], 0x1343558) */
+inline u32 hashString(const char *key) /* derived name */
+{
+    HashState00c6a3b0 state;
+    state.a = state.b = state.c = 0xdeadbeef;
+    FUN_00c6a3b0(&state, reinterpret_cast<const u32 *>(key), strlen(key));
+    return finalHash(state);
+}
 
 #endif

@@ -21,12 +21,30 @@ struct Holder003319f0 /* derived name */
 
 class Object016b85e0; /* tlg_game_object016b85e0.h: the scene node */
 
+/* derived names: the counted object +0x770 of the object holds: bit 0 of
+ * its byte at +0x50 (`and r12b, 1` at 0x32f336, FUN_0032f230) */
+struct Held003319f0 : Counted00c14bc0 /* derived name */
+{
+    u8 unknownc[0x44];
+    u8 flags50; /* +0x50 */
+};
+
 /* derived names: the object FUN_003319f0, FUN_00331db0, FUN_00331ba0 and
  * FUN_0032f430 are given, the owner of a model's joints at +0xc0 (as
  * Holder002d4140's skeleton); also the object at +0x8 of the argument
  * the tasks' slot 7 is given (FUN_003f4010 appends to its names) */
 struct Object003319f0 /* derived name */
 {
+    /* whether the links are held off: their +0xe8 set and bit 0 of the
+     * held object's +0x50, read through a reference of its own, given up
+     * before the caller goes on (0x32f305 to 0x32f3e5: raised, read,
+     * released, then tested) */
+    bool heldOff() const /* derived name */
+    {
+        Ref00503fb0<Held003319f0> held(held770);
+        return record->unknowne8 && (held.get()->flags50 & 1);
+    }
+
     u8 unknown0[0x28];
     Object016b85e0 *unknown28; /* +0x28 */
     u8 unknown30[0x18];
@@ -50,6 +68,8 @@ struct Object003319f0 /* derived name */
     u8 unknown5c0[0x60];
     Name name620; /* +0x620: FUN_00abb6d0 looks for nodes under it */
     Name name624; /* +0x624: and under it */
+    u8 unknown628[0x148];
+    Ref00503fb0<Held003319f0> held770; /* +0x770: read by FUN_0032f230 */
 };
 
 #endif

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_holder0139d9f0.h"
 #include "tlg_game_object00d30550.h"
 #include "tlg_game_object016b7670.h"
 #include "tlg_game_string01331840.h"
@@ -15,19 +16,14 @@ struct Device012ff2f0 { /* derived name */
     void *unknown30258; /* +0x30258 */
 };
 
-/* derived name: what FUN_0139d9f0 takes a texture back into
- * (tlg_game_object01388080.h); the renderer D_5835fb0 points to is one */
-struct Holder0139d9f0 {};
-
-/* derived name: the renderer, as far as its device at +0x2c8 */
+/* derived name: the renderer, as far as its device at +0x2c8: what
+ * FUN_0139d9f0 takes a texture back into (tlg_game_holder0139d9f0.h) */
 struct Object05835fb0 : Holder0139d9f0 { /* derived name */
-    u8 unknown0[0x2c8];
+    u8 unknown158[0x2c8 - 0x158];
     Device012ff2f0 *device; /* +0x2c8 */
 };
 
 extern Object05835fb0 *D_5835fb0;
-
-void FUN_0139d9f0(Holder0139d9f0 *holder, void *object);
 
 /* derived names: the description at +0x40 of a texture, as far as its word
  * at +0x7c (the top three bits all set or a kind other than 3 in bits 16 to

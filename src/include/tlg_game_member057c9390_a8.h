@@ -12,6 +12,7 @@
 #include "tlg_game_object016ba190.h"
 #include "tlg_game_object016c79e0.h"
 #include "tlg_game_object016ccdf0.h"
+#include "tlg_game_ring016b0f48.h"
 
 /* derived names: the key of an entry of the registry below, a name's index
  * held without a reference of its own (the entry's removal releases none) */
@@ -61,11 +62,16 @@ struct Member057c9390_a8 { /* derived name */
     u8 unknown20b0[0x100];
     int unknown21b0; /* +0x21b0 */
     int unknown21b4; /* +0x21b4 */
+    u8 unknown21b8[0x8];
+    /* +0x21c0: the nodes entered (1) and taken out (0) waiting to be
+     * handled, a reference each (FUN_009481a0, FUN_009483a0) */
+    Ring016b0f48 ring;
 };
 
 static_assert(__builtin_offsetof(Member057c9390_a8, renderables40) == 0x40, "the field's offset");
 static_assert(__builtin_offsetof(Member057c9390_a8, pending70) == 0x70, "the field's offset");
 static_assert(__builtin_offsetof(Member057c9390_a8, nodes) == 0x90, "the field's offset");
 static_assert(__builtin_offsetof(Member057c9390_a8, unknown21b0) == 0x21b0, "the field's offset");
+static_assert(__builtin_offsetof(Member057c9390_a8, ring) == 0x21c0, "the field's offset");
 
 #endif

@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 #include "tlg_game_value004af700.h"
 
 /* derived name: two ints set together (one 8-byte store of the pair) */
@@ -28,21 +29,26 @@ struct Record01364660 { /* derived name */
     void *unknown8;     /* +0x8 */
     void *unknown10;    /* +0x10 */
     u8 unknown18[0x8];
-    Value004af700 point20;                    /* +0x20 */
-    Value004af700 point30;                    /* +0x30 */
-    Value004af700 point40;                    /* +0x40 */
+    Float4 point20;                           /* +0x20 */
+    Float4 point30;                           /* +0x30 */
+    Float4 point40;                           /* +0x40 */
     void *unknown50;                          /* +0x50 */
     AtomicRef0045c470<Object016b9108> held58; /* +0x58 */
     Name name60;                              /* +0x60 */
     Pair01364660 pair64;                      /* +0x64 */
-    Pair01364660 pair6c;                      /* +0x6c */
+    int unknown6c;                            /* +0x6c: two ints, each stored alone (no
+                                               * vector with +0x64), the DAG joins them */
+    int unknown70;                            /* +0x70 */
     u8 unknown74[0xc];
-    Value004af700 point80; /* +0x80 */
-    int unknown90;         /* +0x90 */
-    Pair01364660 pair94;   /* +0x94 */
-    Pair01364660 pair9c;   /* +0x9c */
+    Float4 point80;      /* +0x80 */
+    int unknown90;       /* +0x90 */
+    Pair01364660 pair94; /* +0x94 */
+    int unknown9c;       /* +0x9c: two ints stored alone, joined by the DAG */
+    int unknowna0;       /* +0xa0 */
 
-    void reset(); /* derived name: FUN_01364660 (leaf_01364660.cpp) */
+    /* derived name: FUN_01364660 (func_006dbd70.cpp: the points are that
+     * file's VECTOR_W) */
+    void reset();
 };
 
 /* derived name: two floats set together (one 8-byte store of the pair) */

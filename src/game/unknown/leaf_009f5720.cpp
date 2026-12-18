@@ -21,8 +21,15 @@ class Object016b19c8 : public Counted00c14bc0 /* derived name */
     friend void FUN_009f57c0(Object016b19c8 *self);
 };
 
-/* derived name: not traced; takes the array's lock first (0x9f57e9) */
-void FUN_009f57c0(Object016b19c8 *self);
+/* derived name: the array at +0x10 emptied under its lock (0x9f57e9): each
+ * element destroyed (0x1387dd0), the count cleared and the block given back
+ * (the array's clear()) */
+void FUN_009f57c0(Object016b19c8 *self)
+{
+    self->array10.lock.lock();
+    self->array10.clear();
+    self->array10.lock.unlock();
+}
 
 /* derived names: the complete destructor: FUN_009f57c0 first, then the
  * record at +0x28 and the array at +0x10 destroyed (each element through

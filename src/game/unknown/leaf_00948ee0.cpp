@@ -10,6 +10,7 @@
 #include "tlg_game_object0092cba0.h"
 #include "tlg_game_object016b8bb0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_ring016b0f48.h"
 #include "tlg_math.h"
 
 /* derived name: the reference the pointer at 0x5821088 is (func_009518b0.cpp):
@@ -53,50 +54,6 @@ struct Entry016b0f48 { /* derived name */
     u32 key;                    /* +0x4 */
     Array01343a80<u32> *values; /* +0x8 */
     Entry016b0f48 *next;        /* +0x10 */
-};
-
-/* derived names: a slot of the ring at +0x21c0, 0x10 bytes: a reference and
- * a word not traced */
-struct Slot016b0f48 {                         /* derived name */
-    AtomicRef0045c470<Object016b9108> object; /* +0x0 */
-    u8 unknown8[0x8];
-};
-
-/* derived names: a ring of 2048 references under a lock, read at +0x8000
- * and written at +0x8004 (the slot by the low 11 bits) */
-struct Ring016b0f48 { /* derived name */
-
-    /* empty: the slots' references cleared one by one, the counts and the
-     * lock, then the slots cleared whole (0x948e5e to 0x948ead) */
-    Ring016b0f48() : read(0), write(0)
-    {
-        memset(slots, 0, sizeof(slots));
-    }
-
-    /* every slot's reference released, first to last (0x9498c0 to
-     * 0x949966), then the slots' own destructors, last first */
-    ~Ring016b0f48()
-    {
-        for (int i = 0; i < 0x800; ++i)
-            slots[i].object.release();
-    }
-
-    /* under the lock, the references between the read and the write
-     * released in turn, then both cleared (0x94971e to 0x949813) */
-    void clear()
-    {
-        lock.lock();
-        while (read != write)
-            slots[read++ & 0x7ff].object.release();
-        read = 0;
-        write = 0;
-        lock.unlock();
-    }
-
-    Slot016b0f48 slots[0x800]; /* +0x0 */
-    u32 read;                  /* +0x8000 */
-    u32 write;                 /* +0x8004 */
-    Lock059458a4 lock;         /* +0x8008 */
 };
 
 /* derived names: the class whose vtable is at 0x16b0f48

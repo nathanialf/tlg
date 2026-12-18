@@ -1,28 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_hook00c1b410.h"
 #include "tlg_game_object00c19c80.h"
 #include "tlg_game_type.h"
-
-/* derived names: what is told of a step's run: slot 3 before it, slot 4
- * after it, each given the holder, the step and its state (`call [rax+0x18]`
- * at 0xc1b4c7, `call [rax+0x20]` at 0xc1b634) */
-class Hook00c1b410 /* derived name */
-{
-  public:
-    virtual ~Hook00c1b410();
-    virtual void slot2(); /* derived name; not traced */
-    virtual void before(Holder00c19e60 *holder, Object016b9108 *step,
-                        Item0138e140 *state); /* derived name */
-    virtual void after(Holder00c19e60 *holder, Object016b9108 *step,
-                       Item0138e140 *state); /* derived name */
-};
-
-typedef Array05943280<Hook00c1b410 *> HookList00c1b410; /* derived name */
-
-/* derived name: the hooks' map: FUN_01343380 finds the list kept under a
- * string (its count at +0x408, the string hashed by FUN_00c6a3b0), true
- * when found */
-bool FUN_01343380(HookMap00c1b410 *map, const char *key, HookList00c1b410 **list);
 
 /* derived name: the list of hooks kept under a type's name, null for none */
 static inline HookList00c1b410 *findHooks(HookMap00c1b410 *map, const Type00503fb0 *type)

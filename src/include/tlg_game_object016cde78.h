@@ -8,12 +8,14 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_vector.h"
 #include "tlg_math.h"
 
-/* derived names: the point Object016cde78's constructor copies to five of
- * its records (`mov rax, [0x5822b10]; mov rdx, [0x5822b18]`, stored as
- * words), and the type of the object it holds at +0x160 */
-extern Float4 D_5822b10;
+/* derived names: the type of the object Object016cde78 holds at +0x160.
+ * Its constructor copies the including unit's VECTOR_W (func_009f43e0.cpp's,
+ * 0x5822b10) to five of its records lane by lane (`mov rax, [0x5822b10];
+ * mov rdx, [0x5822b18]`, read once and stored as words: the new object
+ * cannot alias the constant) */
 extern Type00503fb0 *D_5822338;
 
 /* derived names: the class whose vtable is at 0x16cde78
@@ -38,13 +40,13 @@ class Object016cde78 : public Object016b9108 /* derived name */
 {
   public:
     Object016cde78(const Name &name)
-        : Object016b9108(name), unknown28(0.5f), unknown2c(), unknown50(D_5822b10), unknown60(0),
-          unknown70(D_5822b10), unknown80(0), unknown90(D_5822b10), unknowna0(0),
-          unknownb0(D_5822b10), unknownc0(0), unknownd0(0.0f, 0.0f, 0.0f, 0.0f), unknowne0(0),
-          unknownf0(D_5822b10), unknown100(0), unknown104(1.0f), unknown108(0.0f), unknown10c(1.0f),
-          unknown110(0), unknown120(), unknown13c(10.0f), unknown140(0), unknown144(0.1f),
-          unknown148(0), unknown14c(-0.03f), unknown150(0), unknown154(0.05f), unknown158(0),
-          unknown168(0)
+        : Object016b9108(name), unknown28(0.5f), unknown2c(), unknown50(VECTOR_W.data()),
+          unknown60(0), unknown70(VECTOR_W.data()), unknown80(0), unknown90(VECTOR_W.data()),
+          unknowna0(0), unknownb0(VECTOR_W.data()), unknownc0(0), unknownd0(0.0f, 0.0f, 0.0f, 0.0f),
+          unknowne0(0), unknownf0(VECTOR_W.data()), unknown100(0), unknown104(1.0f),
+          unknown108(0.0f), unknown10c(1.0f), unknown110(0), unknown120(), unknown13c(10.0f),
+          unknown140(0), unknown144(0.1f), unknown148(0), unknown14c(-0.03f), unknown150(0),
+          unknown154(0.05f), unknown158(0), unknown168(0)
     {
         unknown160.set(D_5945a38->object(Name(), D_5822338));
     }
@@ -62,22 +64,22 @@ class Object016cde78 : public Object016b9108 /* derived name */
     float unknown28;  /* +0x28: 0.5 from the constructor */
     int unknown2c[6]; /* +0x2c: zeros from the constructor; not traced */
     u8 unknown44[0xc];
-    Float4 unknown50; /* +0x50: a copy of D_5822b10 */
+    Float4 unknown50; /* +0x50: a copy of VECTOR_W */
     int unknown60;    /* +0x60: 0 from the constructor */
     u8 unknown64[0xc];
-    Float4 unknown70; /* +0x70: a copy of D_5822b10 */
+    Float4 unknown70; /* +0x70: a copy of VECTOR_W */
     int unknown80;    /* +0x80: 0 from the constructor */
     u8 unknown84[0xc];
-    Float4 unknown90; /* +0x90: a copy of D_5822b10 */
+    Float4 unknown90; /* +0x90: a copy of VECTOR_W */
     int unknowna0;    /* +0xa0: 0 from the constructor */
     u8 unknowna4[0xc];
-    Float4 unknownb0; /* +0xb0: a copy of D_5822b10 */
+    Float4 unknownb0; /* +0xb0: a copy of VECTOR_W */
     int unknownc0;    /* +0xc0: 0 from the constructor */
     u8 unknownc4[0xc];
     Float4 unknownd0; /* +0xd0: zero from the constructor */
     int unknowne0;    /* +0xe0: 0 from the constructor */
     u8 unknowne4[0xc];
-    Float4 unknownf0; /* +0xf0: a copy of D_5822b10 */
+    Float4 unknownf0; /* +0xf0: a copy of VECTOR_W */
     int unknown100;   /* +0x100: 0 from the constructor */
     float unknown104; /* +0x104: 1 from the constructor */
     float unknown108; /* +0x108: 0 from the constructor */

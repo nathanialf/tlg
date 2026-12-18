@@ -1,9 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
+#include "tlg_game_creation.h"
 #include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01384a30.h"
+#include "tlg_game_object016b9108_inline.h"
+#include "tlg_game_object016cd430.h"
+#include "tlg_game_object016cde78.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_009f43e0 is this file's static initializer. It builds
@@ -31,3 +37,163 @@ Mutex013847e0 D_5823570;
 Mutex013847e0 D_5823588;
 AtomicRef0045c470<Object016b9108> D_58235a0;
 Name D_5822458(D_15a2910, true);
+
+Object016cd430::Object016cd430(const Name &name)
+    : Object016b9108(name), alignFlags(0), flags(1), itemType(0), itemTypeStr("Default", false),
+      unknown34(1), unknown38(0), unknown40(VECTOR_Z), aimToArmLowAxis(4), aimInfluence(1.0f),
+      identifier(0), subID(0), unknown60(1), name64("jt_AttachA", false), unknown68(2), unknown6c(0)
+{
+}
+
+/* the record of the class's type, "PaAttr" (FUN_00991fe0 registers it,
+ * 0x99530d), left for Object016b9108's constructor (`mov rax, [0x5822300];
+ * mov [0x59458a8], rax` before the constructor's call, 0x991ec0) */
+extern Type059458a8 *D_5822300;
+
+/* derived name: the creator of Object016cd430, FUN_00991bf0's shape (the
+ * factory FUN_00991fe0 registers, lea at 0x9952fa), in this file for the
+ * VECTOR_Z it copies (this unit's, at 0x58224c0): the object's 0x70 bytes
+ * allocated, the creation lock taken, the type's record left, and the
+ * object constructed in place: the root's constructor (0xcb6310) out of
+ * line, the rest inlined */
+Object016b9108 *FUN_00991dd0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cd430));
+    D_59458a4.lock();
+    D_59458a8 = D_5822300;
+    return new (memory) Object016cd430(name);
+}
+
+Object016cd3f8::Object016cd3f8(const Name &name)
+    : Object016b9108(name), enableDistanceCheck(1), enableCoordinateCorrection(0), isWristPos(1),
+      allowPAOverwrite(0), enableLimit(0), absoluteRatio(0.0f), ikBlend(1.0f), aliveTime(0.0f),
+      wristModifyAxis(2), wristModifyInfluence(1.0f), maxDistance(2.0f),
+      pivot(0.0f, 0.0f, 0.0f, 0.0f), detachMask(VECTOR_Z), influence(1.0f), unknown74(0),
+      unknowna0(0)
+{
+    flags16 |= 1;
+}
+
+/* derived name: the record of Object016cd3f8's type ("HomingHandTarget"),
+ * left for Object016b9108's constructor (`mov rax, [0x58222f8]; mov
+ * [0x59458a8], rax` before the constructor's call, 0x991ce0) */
+extern Type059458a8 *D_58222f8;
+
+/* derived name: the creator of Object016cd3f8, of FUN_002188b0's shape and
+ * signature (the first argument is not used), in this file for the VECTOR_Z
+ * it copies: the object's 0xb0 bytes allocated, the creation lock taken, the
+ * type's record left, and the object constructed in place: the root's
+ * constructor (0xcb6310) out of line, the rest inlined */
+Object016b9108 *FUN_00991bf0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cd3f8));
+    D_59458a4.lock();
+    D_59458a8 = D_58222f8;
+    return new (memory) Object016cd3f8(name);
+}
+
+Object016cdd18::Object016cdd18(const Name &name)
+    : Object016b9108(name), unknown30(VECTOR_W), unknown40(VECTOR_W),
+      unknown50(0.0f, 0.0f, 0.0f, 90.0f), unknown60(180.0f), unknown64(45.0f), unknown68(45.0f),
+      unknown6c(90.0f, 90.0f, 10.0f, 10.0f), unknown7c(0), unknown80(0)
+{
+}
+
+/* derived name: the record of Object016cdd18's type, left for
+ * Object016b9108's constructor (`mov rax, [0x5822428]; mov [0x59458a8],
+ * rax` before the constructor's call, 0x9b63e0) */
+extern Type059458a8 *D_5822428;
+
+/* derived name: the creator of Object016cdd18, of FUN_002188b0's shape and
+ * signature (the first argument is not used), in this file for the VECTOR_W
+ * it copies: the object's 0x90 bytes allocated, the creation lock taken, the
+ * type's record left, and the object constructed in place: the root's
+ * constructor (0xcb6310) out of line, the rest inlined */
+Object016b9108 *FUN_009b62f0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cdd18));
+    D_59458a4.lock();
+    D_59458a8 = D_5822428;
+    return new (memory) Object016cdd18(name);
+}
+
+Object016cd4d8::Object016cd4d8(const Name &name) : Object016b9108(name)
+{
+    unknown30 = VECTOR_W;
+    unknown40 = 0;
+    unknown50 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
+    unknown60 = 0;
+    unknown70 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
+    planeAngleLimits_DF = 0;
+    unknown84 = 45.0f;
+    unknown88 = 0;
+}
+
+/* derived name: the record of Object016cd4d8's type, left for
+ * Object016b9108's constructor (`mov rax, [0x5822318]; mov [0x59458a8],
+ * rax` before the constructor's call) */
+extern Type059458a8 *D_5822318;
+
+/* derived name: the creator of Object016cd4d8, of FUN_002188b0's shape and
+ * signature (the first argument is not used), in this file for the VECTOR_W
+ * it copies: the object's 0x90 bytes allocated, the creation lock taken, the
+ * type's record left, and the object constructed in place: the root's
+ * constructor (0xcb6310) out of line, the rest inlined */
+Object016b9108 *FUN_009957e0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cd4d8));
+    D_59458a4.lock();
+    D_59458a8 = D_5822318;
+    return new (memory) Object016cd4d8(name);
+}
+
+Object016cd510::Object016cd510(const Name &name) : Object016b9108(name)
+{
+    unknown30 = VECTOR_W;
+    unknown40 = 0;
+    unknown50 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
+    unknown60 = 0;
+}
+
+/* derived name: the record of Object016cd510's type, left for
+ * Object016b9108's constructor (`mov rax, [0x5822320]; mov [0x59458a8],
+ * rax` before the constructor's call) */
+extern Type059458a8 *D_5822320;
+
+/* derived name: the creator of Object016cd510, of FUN_002188b0's shape and
+ * signature (the first argument is not used), in this file for the VECTOR_W
+ * it copies: the object's 0x70 bytes allocated, the creation lock taken, the
+ * type's record left, and the object constructed in place: the root's
+ * constructor (0xcb6310) out of line, the rest inlined */
+Object016b9108 *FUN_009959a0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cd510));
+    D_59458a4.lock();
+    D_59458a8 = D_5822320;
+    return new (memory) Object016cd510(name);
+}
+
+// NONMATCHING FUN_009a5af0: module only, 182 of 189 at the base's 956 bytes in the mini {this,
+// leaf_0139e0d0, leaf_00cbc5a0} (round 2066C: in this unit, VECTOR_W copied lane by lane, both
+// halves read once; FUN_00cbc5a0's body lets the empty name's release fold away). Left: the fifth
+// copy's y lane (+0xf4) is read again (`mov edi, [VECTOR_W+4]` hoisted to 0x123; the base keeps it
+// from the first 64-bit load, 0x9a5c33): GVN does not forward it, the earlier lanes are, a
+// dependence walk at about MemoryDependenceAnalysis's BlockScanLimit (100) from the first load
+// (a hypothesis: not measured); with it the 0x5945a38 load and the +0x108 store pairing move.
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x5822340]; mov [0x59458a8], rax` before the
+ * constructor's call) */
+extern Type059458a8 *D_5822340;
+
+/* derived name: the creator of Object016cde78, of FUN_002188b0's
+ * signature (the first argument is not used): the object's 0x170 bytes
+ * are allocated, the creation lock taken, the type's record left for
+ * Object016b9108's constructor, and the object constructed in place: the
+ * root's constructor 0xcb6310 a call, the class's own inlined after it. */
+Object016b9108 *FUN_009a5af0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cde78));
+    D_59458a4.lock();
+    D_59458a8 = D_5822340;
+    return new (memory) Object016cde78(name);
+}

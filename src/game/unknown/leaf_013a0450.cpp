@@ -8,50 +8,50 @@
  * file emits the vtable. */
 Object016d0300::~Object016d0300() {}
 
-/* derived name: the complete destructor (FUN_0139ef10): FUN_013a0090 on the object,
+/* derived name: the complete destructor (FUN_0139ef10): clear() (FUN_013a0090) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_0139f070, slot 1, is the deleting one. */
 Object016d0338::~Object016d0338()
 {
-    FUN_013a0090(this);
+    clear();
 }
 
-/* derived name: the complete destructor (FUN_0139f1d0): FUN_013a0090 on the object,
+/* derived name: the complete destructor (FUN_0139f1d0): clear() (FUN_013a0090) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_0139f330, slot 1, is the deleting one. */
 Object016d03a8::~Object016d03a8()
 {
-    FUN_013a0090(this);
+    clear();
 }
 
-/* derived name: the complete destructor (FUN_0139f490): FUN_013a0090 on the object,
+/* derived name: the complete destructor (FUN_0139f490): clear() (FUN_013a0090) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_0139f5f0, slot 1, is the deleting one. */
 Object016d0418::~Object016d0418()
 {
-    FUN_013a0090(this);
+    clear();
 }
 
-/* derived name: the complete destructor (FUN_0139f750): FUN_0139fb70 on the object,
+/* derived name: the complete destructor (FUN_0139f750): clear() (FUN_0139fb70) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_0139f8b0, slot 1, is the deleting one. */
 Object016d0488::~Object016d0488()
 {
-    FUN_0139fb70(this);
+    clear();
 }
 
-/* derived name: the complete destructor (FUN_0139fa10): FUN_0139fb70 on the object,
+/* derived name: the complete destructor (FUN_0139fa10): clear() (FUN_0139fb70) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_0139fdd0, slot 1, is the deleting one. */
 Object016d04f8::~Object016d04f8()
 {
-    FUN_0139fb70(this);
+    clear();
 }
 
-/* derived name: the complete destructor (FUN_0139ff30): FUN_013a0090 on the object,
+/* derived name: the complete destructor (FUN_0139ff30): clear() (FUN_013a0090) first,
  * then the members released, last first, and the base's destructor inlined.
  * FUN_013a02f0, slot 1, is the deleting one. */
 Object016d0568::~Object016d0568()
 {
-    FUN_013a0090(this);
+    clear();
 }

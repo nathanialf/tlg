@@ -32,10 +32,6 @@ extern Value004af700 D_57d0000;
  * FUN_009959a0 and FUN_009b62f0 (from 0x5822b10) */
 extern Value004af700 D_5822b10;
 
-/* derived name: the value Object016cd3f8 starts with, copied member by
- * member by its creator FUN_00991bf0 (from 0x58224c0) */
-extern Value004af700 D_58224c0;
-
 /* derived names: the class whose vtable is at 0x16c7700
  * (config/vtables.derived.base.txt, stored by FUN_0036ac20): its slots 2 to
  * 4 are the base's. 0x40 bytes (`mov edi, 0x40` before operator new in its
@@ -233,28 +229,11 @@ class Object016cc1f0 : public Object016b9108 /* derived name */
 class Object016cd3f8 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00991bf0: the base built from the name, then
-     * the body: the fields in their order, the value at +0x60 copied member by member from D_58224c0, then bit 0 of the flags at +0x16 set */
-    Object016cd3f8(const Name &name) : Object016b9108(name)
-    {
-        enableDistanceCheck = 1;
-        enableCoordinateCorrection = 0;
-        isWristPos = 1;
-        allowPAOverwrite = 0;
-        enableLimit = 0;
-        absoluteRatio = 0.0f;
-        ikBlend = 1.0f;
-        aliveTime = 0.0f;
-        wristModifyAxis = 2;
-        wristModifyInfluence = 1.0f;
-        maxDistance = 2.0f;
-        pivot = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-        detachMask.set(D_58224c0);
-        influence = 1.0f;
-        unknown74 = 0;
-        unknowna0 = 0;
-        flags16 |= 1;
-    }
+    /* inlined in the creator FUN_00991bf0 and defined with it in the unit
+     * whose VECTOR_Z it copies (func_009f43e0.cpp): the base built from the
+     * name, then the fields in their order, then bit 0 of the flags at +0x16
+     * set */
+    Object016cd3f8(const Name &name);
 
     virtual ~Object016cd3f8() {}
 
@@ -271,7 +250,7 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
     float wristModifyInfluence;     /* +0x48: 1.0 from the constructor */
     float maxDistance;              /* +0x4c: 2.0 from the constructor */
     Float4 pivot;                   /* +0x50: zero from the constructor (an unaligned store) */
-    Value004af700 detachMask;       /* +0x60: D_58224c0 from the constructor, member by member */
+    Float4 detachMask;              /* +0x60: VECTOR_Z (func_009f43e0.cpp's, 0x58224c0) */
     float influence;                /* +0x70: 1.0 from the constructor */
     int unknown74;                  /* +0x74: 0 from the constructor */
     u8 unknown78[0x28];
@@ -285,27 +264,19 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
 class Object016cd4d8 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_009957e0: the base built from the name, then
-     * the body: the fields in their order, the value at +0x30 copied member by member from D_5822b10 */
-    Object016cd4d8(const Name &name) : Object016b9108(name)
-    {
-        unknown30.set(D_5822b10);
-        unknown40 = 0;
-        unknown50 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
-        unknown60 = 0;
-        unknown70 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
-        planeAngleLimits_DF = 0;
-        unknown84 = 45.0f;
-        unknown88 = 0;
-    }
+    /* inlined in the creator FUN_009957e0 and defined with it in the unit
+     * whose VECTOR_W it copies (func_009f43e0.cpp): the base built from the
+     * name, then the fields in their order */
+    Object016cd4d8(const Name &name);
 
     virtual ~Object016cd4d8() {}
 
     /* public: FUN_01384a40 sets +0x30, +0x50, +0x70 and +0x84 on the four it makes */
     u8 unknown24[0xc];
-    Value004af700 unknown30; /* +0x30: D_5822b10 from the constructor; a quaternion from
-                                FUN_01384a40 (one aligned 16-byte store) */
-    int unknown40;           /* +0x40: 0 from the constructor */
+    Float4 unknown30; /* +0x30: VECTOR_W (func_009f43e0.cpp's, 0x5822b10) from the
+                         constructor; a quaternion from FUN_01384a40 (one aligned
+                         16-byte store) */
+    int unknown40;    /* +0x40: 0 from the constructor */
     u8 unknown44[0xc];
     Float4 unknown50; /* +0x50: (-45, 45, 0, 1) from the constructor; x and y set to
                          (-180, 180) by FUN_01384a40 */
@@ -326,22 +297,17 @@ class Object016cd4d8 : public Object016b9108 /* derived name */
 class Object016cd510 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_009959a0: the base built from the name, then
-     * the body: the fields in their order, the value at +0x30 copied member by member from D_5822b10 */
-    Object016cd510(const Name &name) : Object016b9108(name)
-    {
-        unknown30.set(D_5822b10);
-        unknown40 = 0;
-        unknown50 = Float4(-45.0f, 45.0f, 0.0f, 1.0f);
-        unknown60 = 0;
-    }
+    /* inlined in the creator FUN_009959a0 and defined with it in the unit
+     * whose VECTOR_W it copies (func_009f43e0.cpp): the base built from the
+     * name, then the fields in their order */
+    Object016cd510(const Name &name);
 
     virtual ~Object016cd510() {}
 
   private:
     u8 unknown24[0xc];
-    Value004af700 unknown30; /* +0x30: D_5822b10 from the constructor */
-    int unknown40;           /* +0x40: 0 from the constructor */
+    Float4 unknown30; /* +0x30: VECTOR_W (func_009f43e0.cpp's, 0x5822b10) from the constructor */
+    int unknown40;    /* +0x40: 0 from the constructor */
     u8 unknown44[0xc];
     Float4 unknown50; /* +0x50: (-45, 45, 0, 1) from the constructor; not traced */
     int unknown60;    /* +0x60: 0 from the constructor */
@@ -421,34 +387,24 @@ class Object016cdae8 : public Object016b9108 /* derived name */
 class Object016cdd18 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_009b62f0: the base built from the name, then
-     * the body: the fields in their order, the values at +0x30 and +0x40 copied member by member from D_5822b10 */
-    Object016cdd18(const Name &name) : Object016b9108(name)
-    {
-        unknown30.set(D_5822b10);
-        unknown40.set(D_5822b10);
-        unknown50 = Float4(0.0f, 0.0f, 0.0f, 90.0f);
-        unknown60 = 180.0f;
-        unknown64 = 45.0f;
-        unknown68 = 45.0f;
-        unknown6c = Float4(90.0f, 90.0f, 10.0f, 10.0f);
-        unknown7c = 0;
-        unknown80 = 0;
-    }
+    /* inlined in the creator FUN_009b62f0 and defined with it in the unit
+     * whose VECTOR_W it copies (func_009f43e0.cpp): the base built from the
+     * name, then the fields in their order */
+    Object016cdd18(const Name &name);
 
     virtual ~Object016cdd18() {}
 
   private:
     u8 unknown24[0xc];
-    Value004af700 unknown30; /* +0x30: D_5822b10 from the constructor */
-    Value004af700 unknown40; /* +0x40: D_5822b10 from the constructor */
-    Float4 unknown50;        /* +0x50: (0, 0, 0, 90) from the constructor; not traced */
-    float unknown60;         /* +0x60: 180.0 from the constructor */
-    float unknown64;         /* +0x64: 45.0 from the constructor */
-    float unknown68;         /* +0x68: 45.0 from the constructor */
-    Float4 unknown6c;        /* +0x6c: (90, 90, 10, 10) from the constructor; not traced */
-    int unknown7c;           /* +0x7c: 0 from the constructor */
-    int unknown80;           /* +0x80: 0 from the constructor */
+    Float4 unknown30; /* +0x30: VECTOR_W (func_009f43e0.cpp's, 0x5822b10) from the constructor */
+    Float4 unknown40; /* +0x40: VECTOR_W from the constructor */
+    Float4 unknown50; /* +0x50: (0, 0, 0, 90) from the constructor; not traced */
+    float unknown60;  /* +0x60: 180.0 from the constructor */
+    float unknown64;  /* +0x64: 45.0 from the constructor */
+    float unknown68;  /* +0x68: 45.0 from the constructor */
+    Float4 unknown6c; /* +0x6c: (90, 90, 10, 10) from the constructor; not traced */
+    int unknown7c;    /* +0x7c: 0 from the constructor */
+    int unknown80;    /* +0x80: 0 from the constructor */
     u8 unknown84[0xc];
 };
 
