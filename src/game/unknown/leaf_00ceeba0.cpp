@@ -44,7 +44,6 @@ inline const Name &physicsExtName() /* derived name */
  * (the thread's heap switched and put back in line, as FUN_00d457d0): its
  * fields, each set on one record and appended to a locked local array under
  * the array's lock: "rawData" at +0x60 (kind 0xc, flags 0x0); then the registry's entry (0xcef005) */
-// NONMATCHING: module only: the family's post-RA residual (round 1850F, leaf_007b1760.cpp)
 void FUN_00ceeba0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

@@ -318,16 +318,12 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type (leaf_007d
 /* derived names: whether the object at +0x1e8 of the record at +0x40 has a
  * component of the type D_5814e08 points to (or one derived from it) whose
  * int at +0x67c is 24 */
-// NONMATCHING: the base keeps the found component in a register reset in
-// the loop and drops the reader count once; the build duplicates the drop on
-// the not-found way (register assignment differs from instruction 2).
 bool FUN_00644f70() /* derived name */
 {
     Object016b85e0 *owner = D_57c9390->cameras40->objects1e8[0];
     if (!owner)
         return false;
-    Component00644f70 *component =
-        static_cast<Component00644f70 *>(owner->findComponent(D_5814e08));
+    Component00644f70 *component = static_cast<Component00644f70 *>(owner->component(D_5814e08));
     return component && component->unknown67c == 24;
 }
 

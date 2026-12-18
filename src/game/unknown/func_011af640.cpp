@@ -223,7 +223,7 @@ static inline void aim(Vector4Loop *out, const Frame016c1128 &from, const Frame0
     _mm_store_ps(&to.x, _mm_load_ps(&target.unknown0.x));
     Float4A upward;
     _mm_store_ps(&upward.x, _mm_load_ps(&up.unknown0.x));
-    Float4 axis;
+    Float4A axis;
     FUN_013533f0(&axis, rotation);
     FUN_011b0780(out, &to, &upward, x, y, z, axis.x, axis.y, axis.z);
 }

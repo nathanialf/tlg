@@ -114,7 +114,7 @@ int FUN_0125d200(Object0125c000 *self, Entry0125d200 *entries, void *b, int inde
     Float4 &position = entries[index].position;
     Float4A point;
     Frame0125d200 frame = self->owner->frame;
-    FUN_01353470(reinterpret_cast<Float4 *>(&point), found->unknown140);
+    FUN_01353470(&point, found->unknown140);
     point.set(found->unknown120.x + point.x * 0.62f, found->unknown120.y + point.y * 0.62f,
               found->unknown120.z + point.z * 0.62f, found->unknown120.w);
     point.x -= frame.position.x;

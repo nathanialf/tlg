@@ -8,46 +8,53 @@
 #include "tlg_types.h"
 
 /* derived names: the x and y axes of a rotation (x, y, z, w), each written
- * to four floats at the first argument (rdi, never handed back in rax; its w
- * the unit vector's, stored as a word), the rotation read from the second
- * (rsi). Defined in func_004cd040.cpp. */
-void FUN_01353470(Float4 *axis, const Float4A &rotation); /* derived name: the rotation's x axis */
-void FUN_013533f0(Float4 *axis, const Float4A &rotation); /* derived name: the rotation's y axis */
+ * to four floats at the first argument (rdi, never handed back in rax: not a
+ * hidden return pointer, 0x13534ea; its w the unit vector's, stored as a
+ * word), the rotation read from the second (rsi). Defined in
+ * func_004cd040.cpp. */
+void FUN_01353470(Float4A *axis, const Float4A &rotation); /* derived name: the rotation's x axis */
+void FUN_013533f0(Float4A *axis, const Float4A &rotation); /* derived name: the rotation's y axis */
 
-/* derived names: four floats handed back by value in two integer registers:
- * the callers read the getter's temporary as two qwords and store four
- * dwords (`mov rax, [rbp-0x40]; mov [rbx+0x40], eax; shr rax, 0x20`,
- * 0x13e8519), which a struct of four floats (two vector halves) does not
- * give; the words' own use is not traced. 16-aligned: the getter's
- * temporary is at a multiple of 16 at every site that hands a stack slot
- * to FUN_01353470 or FUN_013533f0 (604 sites; FUN_0128cf70's at
- * [rbp-0x40], 8 bytes clear of the canary at -0x28, 0x128cfb4) */
-union alignas(16) AxisValue01353470 { /* derived name */
-    float f[4];
-    u32 u[4];
+/* derived name: an axis by value, copied lane by lane (Float4A's own copy
+ * constructor) out of the getter's 16-aligned Float4A (its slot a multiple
+ * of 16 at every site handing one to FUN_01353470 or FUN_013533f0, 604
+ * sites; FUN_0128cf70's at [rbp-0x40], 8 bytes clear of the canary at
+ * -0x28, 0x128cfb4), and returned in memory. Where the caller's object is
+ * the one returned, the lanes go straight into it and its second qword is
+ * read after the first two stores (34 sites: 0x1403ca9, 0xf8fa1a); where the
+ * value is used after, the returned object is not kept and both qwords are
+ * read first (210 sites, 0x13e8519). The getter's own Float4A is a local of
+ * the inlined getter, its slot shared from statement to statement
+ * (FUN_013e84b0's -0x40); a returned temporary passed on keeps a slot of
+ * its own (FUN_00f8f970's -0xa0, -0xb0, -0xc0: clang 3.7.1 marks the
+ * lifetime of a returned temporary only when the value is unused,
+ * CGCall.cpp:3143) */
+struct AxisValue01353470 : Float4A { /* derived name */
+
+    AxisValue01353470(const Float4A &o) : Float4A(o) {}
 };
 
 static inline AxisValue01353470 axisX(const Float4A &rotation) /* derived name */
 {
-    AxisValue01353470 axis;
-    FUN_01353470(reinterpret_cast<Float4 *>(&axis), rotation);
+    Float4A axis;
+    FUN_01353470(&axis, rotation);
     return axis;
 }
 
 static inline AxisValue01353470 axisY(const Float4A &rotation) /* derived name */
 {
-    AxisValue01353470 axis;
-    FUN_013533f0(reinterpret_cast<Float4 *>(&axis), rotation);
+    Float4A axis;
+    FUN_013533f0(&axis, rotation);
     return axis;
 }
 
 /* derived name: the four floats stored one by one */
 static inline void setAxis(Float4 &out, AxisValue01353470 axis)
 {
-    out.x = axis.f[0];
-    out.y = axis.f[1];
-    out.z = axis.f[2];
-    out.w = axis.f[3];
+    out.x = axis.x;
+    out.y = axis.y;
+    out.z = axis.z;
+    out.w = axis.w;
 }
 
 #endif

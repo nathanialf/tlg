@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_01350fa0: equal single-unit (313 bytes, round 1866S) with the two values typed as the four-byte aligned Float4 (the copies `vmovups`); not a row: the model conflicts with the base's caller, which reads +0x120 of the same object with `vmovaps` (0x457782) just before its call at 0x457792. */
 /* NONMATCHING FUN_01352bb0: 80/81 (313 bytes): the value's store `vmovaps` here, `vmovups` in the base (0x1352cb5): its parameter is Float4A as tlg_game_target004ad600.h declares it for its five rowed callers (FUN_004ad190 ...). The try-lock's flags copy is the base's since D108. */
 #include "tlg_game_creation.h"
 #include "tlg_math.h"

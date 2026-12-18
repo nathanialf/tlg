@@ -54,9 +54,6 @@ class Markers004bb990 /* derived name */
 /* derived name: an element appended (its index the count less one, read
  * again after the slot is made), then the name entered in the table with
  * that index */
-// NONMATCHING: 825 bytes against 861: the array's append and the element match but for registers (the base keeps the
-// first name's address in r10); the rest is NameTable::allocate's open residual (FUN_0057fa50): the base counts the
-// block's chain in 64 bits with the last index a phi of 0 and n-1, and links the entry through a phi of its next address
 void Markers004bb990::FUN_004bb990(const Name &name, const Name &name8, const Float4A &vector10,
                                    const Float4A &vector20)
 {

@@ -1,82 +1,78 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016cf9f8.h"
 
-/* derived names: a virtual method (its address at 0x16cfd90): for the
- * group at index of the 64-byte groups at +0x20 of the record at +0x20, and
- * of its 24-byte lists the one the record's int at +0x10 picks, copies for
- * each of the list's indices eight words of the 0x2c-byte source entry the
- * index picks (+0xc to +0x28; the entries at +0x18 of the record at +0x30) to
- * the 64-byte destination entry of the output's array at +0x28, in the
- * order +0x0, +0x4, +0x10, +0x14, +0x8, +0xc, +0x18, +0x1c. The third
- * parameter is unused; the classes are not traced. */
-struct Source01399870 { /* derived name */
+/* derived names: a virtual method (its address at 0x16cfd90): when the
+ * table has its entries, for each index of the record's chosen list copies
+ * eight words of the 0x2c-byte entry the index names (+0xc to +0x28) into
+ * the output's 64-byte vertex of that place, in the order +0x0, +0x4,
+ * +0x10, +0x14, +0x8, +0xc, +0x18, +0x1c (FUN_0139af80's first copy). The
+ * records are tlg_game_object016cf9f8.h's; the class is not traced beyond
+ * the two pointers. */
+struct Entry01399870 { /* derived name */
     u8 unknown0[0xc];
-    int unknownc[8]; /* +0xc */
-};
-
-struct Destination01399870 { /* derived name */
-    int unknown0[8];         /* +0x0 */
-    u8 unknown20[0x20];
-};
-
-struct List01399870 {        /* derived name */
-    const unsigned *indices; /* +0x0 */
-    int count;               /* +0x8 */
-    u8 unknownc[0xc];
-};
-
-struct Group01399870 {     /* derived name */
-    List01399870 lists[1]; /* its extent not traced: 64 bytes in all */
-    u8 unknown18[0x28];
-};
-
-struct Record01399870 { /* derived name */
-    u8 unknown0[0x10];
-    unsigned list; /* +0x10 */
-    u8 unknown14[0xc];
-    Group01399870 *groups; /* +0x20 */
+    int unknownc;  /* +0xc */
+    int unknown10; /* +0x10 */
+    int unknown14; /* +0x14 */
+    int unknown18; /* +0x18 */
+    int unknown1c; /* +0x1c */
+    int unknown20; /* +0x20 */
+    int unknown24; /* +0x24 */
+    int unknown28; /* +0x28 */
 };
 
 struct Table01399870 { /* derived name */
     u8 unknown0[0x18];
-    const Source01399870 *entries; /* +0x18 */
+    Entry01399870 *entries; /* +0x18 */
 };
 
-struct Object01399870 { /* derived name */
-    u8 unknown0[0x20];
-    Record01399870 *record; /* +0x20 */
-    u8 unknown28[8];
-    Table01399870 *table; /* +0x30 */
+struct Vertex01399870 { /* derived name */
+    int unknown0;
+    int unknown4;
+    int unknown8;
+    int unknownc;
+    int unknown10;
+    int unknown14;
+    int unknown18;
+    int unknown1c;
+    u8 unknown20[0x20];
 };
 
 struct Output01399870 { /* derived name */
     u8 unknown0[0x28];
-    Destination01399870 *entries; /* +0x28 */
+    Vertex01399870 *vertices; /* +0x28 */
 };
 
-// NONMATCHING: the base holds the destination at +0x1c (LoopStrengthReduce's base, the stores at -0x1c to 0) and the group's address in rdi, the build at +0 and in rdx; the cause is not found
+struct Object01399870 { /* derived name */
+    u8 unknown0[0x20];
+    Records016cf9f8 *records; /* +0x20 */
+    u8 unknown28[0x8];
+    Table01399870 *table; /* +0x30 */
+};
+
+/* the third argument is not read */
 void FUN_01399870(Object01399870 *self, Output01399870 *output, void *,
-                  int index) /* derived name */
+                  int record) /* derived name */
 {
-    const Source01399870 *entries = self->table->entries;
+    Entry01399870 *entries = self->table->entries;
     if (!entries)
         return;
-    const List01399870 &list = self->record->groups[index].lists[self->record->list];
-    int count = list.count;
-    if (count == 0)
+    Records016cf9f8 *records = self->records;
+    const Array05943280<unsigned> &list = records->records.at(record).list(records->variant);
+    unsigned count = list.size();
+    if (!count)
         return;
-    Destination01399870 *destination = output->entries;
-    const unsigned *indices = list.indices;
-    do {
-        const Source01399870 &source = entries[*indices++];
-        destination->unknown0[0] = source.unknownc[0];
-        destination->unknown0[1] = source.unknownc[1];
-        destination->unknown0[4] = source.unknownc[2];
-        destination->unknown0[5] = source.unknownc[3];
-        destination->unknown0[2] = source.unknownc[4];
-        destination->unknown0[3] = source.unknownc[5];
-        destination->unknown0[6] = source.unknownc[6];
-        destination->unknown0[7] = source.unknownc[7];
-        ++destination;
-    } while (--count != 0);
+    Vertex01399870 *vertices = output->vertices;
+    const unsigned *indices = list.begin();
+    for (unsigned i = 0; i < count; ++i) {
+        const Entry01399870 &entry = entries[indices[i]];
+        Vertex01399870 &vertex = vertices[i];
+        vertex.unknown0 = entry.unknownc;
+        vertex.unknown4 = entry.unknown10;
+        vertex.unknown10 = entry.unknown14;
+        vertex.unknown14 = entry.unknown18;
+        vertex.unknown8 = entry.unknown1c;
+        vertex.unknownc = entry.unknown20;
+        vertex.unknown18 = entry.unknown24;
+        vertex.unknown1c = entry.unknown28;
+    }
 }

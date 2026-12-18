@@ -10,13 +10,6 @@
  * values (both made when missing: a new instruction cleared, its value -1
  * and its int at +0x28 given); 1 when it is set, else 0 (FUN_00aad0c0
  * calls it) */
-// NONMATCHING: 1217 bytes for 1285 in a mini with func_00503fb0.cpp (round 1424C, 2 compiles): every
-// block as the base's through the link, the object and both finds; left the two NameTable::add()
-// entries: the base carries the address of the new entry's `next` out of each allocate() path
-// (`lea rdi, [r8+0x10]` from the free list, `rax+0x20` from a new block; `lea r15, [r14+0x30]` and
-// `rax+0x40` for the instruction) and stores the bucket's head through it, where the build stores
-// through the joined entry; FUN_00a162b0 has the same form. The shape of allocate() in
-// tlg_game_nametable.h is the lead (its users checked before it changes)
 int FUN_00aaa750(Links00aabe40 *links, Object016b85e0 *node, const Name *name, float unknown8,
                  float unknownc, int unknown10, float unknown14, int unknown28, int level)
 {

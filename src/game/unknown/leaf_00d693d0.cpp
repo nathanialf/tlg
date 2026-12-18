@@ -23,9 +23,6 @@ Object016c8208::Object016c8208()
  * the five queues emptied under their locks, the semaphores at +0x1b0 and
  * +0x1a8 deleted and cleared; the members' destructors and the root's
  * follow. FUN_00d69ca0, slot 1, is the deleting one. */
-// NONMATCHING: the queues' lock waits: the base copies the exchange's flags (`pushfq; pop rax; push rax;
-// popfq`), as FUN_00c9aac0's (leaf_00c9aac0.cpp); single-unit 1965 bytes against 2241 since the queues' clear()
-// is declared inline (round 1844C; 710 before), the difference not worked
 Object016c8208::~Object016c8208()
 {
     queueb8.clear();

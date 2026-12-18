@@ -561,7 +561,7 @@ void FUN_00ff4510(Object01260be0 *self, Object016d5140 *fade, void *unused, int 
     const float y = front.y;
     const float z = front.z;
     const AxisValue01353470 up = axisY(root.rotation);
-    const Float4A down(-up.f[0], -up.f[1], -up.f[2], -up.f[3]);
+    const Float4A down(-up.x, -up.y, -up.z, -up.w);
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &down, 0.0f, 0.0f, 0.0f, x, y, z, 1)) {
         Float4A q;

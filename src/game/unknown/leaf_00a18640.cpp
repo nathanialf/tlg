@@ -1,4 +1,3 @@
-/* NONMATCHING FUN_00a18640: equal single-unit since the try-lock's barrier (D108; round 1866S, 452 bytes); not a row while its callee FUN_00a18f00 (the setCopy instance, leaf_00a18f00.cpp, 487 bytes for 489) has none. */
 #include "tlg_game_object016ce240.h"
 
 /* derived name: GameProgress's table of names by name (+0xa8; the entries

@@ -68,8 +68,6 @@ void FUN_004bc570(unsigned soldier, int state, bool force) /* derived name */
 
 /* derived name: a soldier's saved state, read by the name saved under the
  * key "soldier.<name>": 0 for none (FUN_0046c710 and FUN_00457a30) */
-// NONMATCHING: 391 bytes against 381, the base's structure: the key's index kept in ebx across FUN_00a18810 and
-// the saved name's read once, where the build reads both back from their slots (FUN_004bc570's class)
 int FUN_004bc7c0(unsigned soldier) /* derived name */
 {
     String01331840 text;

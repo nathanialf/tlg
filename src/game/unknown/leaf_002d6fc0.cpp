@@ -19,12 +19,6 @@ static inline Float4A directionTo(const Float4A &from, const Float4A &to)
  * is given (the array emptied to room for one each): each record's point
  * the path's, its direction from the point before (the first point's toward
  * the second), its int at +0x44 set for the point `start` */
-// NONMATCHING: 673 bytes for 649 (round 1525B, two compiles): the emptying, the record's construction, the
-// peeled first point, the loop and the fast reciprocal square root are the base's (the direction built whole
-// first puts the w's load where the base has it); left: (1) the path pointer is spilled (rsp+0x18) and the
-// record's address kept in r15 across the loop, where the base keeps the path in r15 and forms `lea rsi, [rsp]`
-// at each call, so the record sits 0x20 higher; (2) the squares summed x, z, then y (the z lane loaded before
-// y), the base's x, y, then z: a rank order (docs/COOKBOOK.md 36945)
 void FUN_002d6fc0(const Array05943280<Float4A> *path, Array05943280<Record002db4b0> *points,
                   int start) /* derived name */
 {

@@ -366,7 +366,10 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     virtual Frame016c1128 slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
                                 const Float4A &pivot); /* derived name */
     virtual void slot10(); /* derived name; the constructor's last call */
-    virtual void slot11(); /* derived name; not traced */
+    /* slot 11, FUN_01403bc0 (leaf_01403bc0.cpp): the current entry's last
+     * frame's twist about its x axis held to the angles at +0x11c and
+     * +0x120 */
+    virtual void slot11(); /* derived name */
 
   protected:
     Frame016c1128 framea0;                     /* +0xa0 */
@@ -381,6 +384,12 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     int unknown110;                            /* +0x110: 0 from the constructor */
     float unknown114;                          /* +0x114: 0.25 from the constructor */
     float unknown118;                          /* +0x118: 0.35 from the constructor */
+    /* +0x11c, +0x120: the twist (degrees) slot 11 starts to ease at and the
+     * one it eases toward (`vmovss xmm3, [r15+0x11c]` at 0x1403d91, `[r15+0x120]`
+     * at 0x1403dd6); in the tail padding the class over it builds on (its
+     * fields from +0x128); not set by the constructor */
+    float twistStart; /* derived name */
+    float twistEnd;   /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16d5710 (eight slots),

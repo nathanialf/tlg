@@ -207,7 +207,7 @@ class Track016d5760 : public Object016d5760 /* derived name */
     }
 
   private:
-    u8 unknown11c[0xc];
+    /* +0x11c, +0x120: the part's twist limits (Object016d5760) */
     void *unknown128;    /* +0x128 */
     int unknown130;      /* +0x130 */
     float unknown134[5]; /* +0x134: 90 */

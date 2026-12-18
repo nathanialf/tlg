@@ -14,16 +14,19 @@ struct Request0581bdd0 { /* derived name */
 };
 
 extern Request0581bdd0 D_581bdd0[128]; /* derived name */
-extern unsigned D_581c5d0;             /* derived name: the read count */
-extern unsigned D_581c5d4;             /* derived name: the write count */
-extern Lock059458a4 D_581c5d8;         /* derived name */
+/* the counts are volatile: every function reads them afresh each time, under
+ * the queue's spin lock D_581c5d8 (`lock cmpxchg` at 0x133fb57, 0x133fc4c,
+ * 0x82ead0, 0x1f5070): the write count read twice in a row by the writer
+ * (0x82eadf, 0x82eaf0), the read count stepped in memory and both read
+ * again on each pass of the drain (0x1f5090 to 0x1f50a2) and read three
+ * times here (0x133fc0f, 0x133fc21, `inc` at 0x133fc3f) */
+extern volatile unsigned D_581c5d0; /* derived name: the read count */
+extern volatile unsigned D_581c5d4; /* derived name: the write count */
+extern Lock059458a4 D_581c5d8;      /* derived name */
 
 void FUN_0082b220(void *object); /* derived name */
 void FUN_0082bb10(void *object); /* derived name */
 
-// NONMATCHING: jump threading: the build gives the empty queue's path its own
-// copy of the release and returns, the base keeps one release with the flag in
-// dl (`mov dl, 1; jmp`, `test dl, dl` after it); 78/95, the rest equal
 void FUN_0133fb30() /* derived name */
 {
     D_581c5d8.lock();

@@ -265,8 +265,8 @@ Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
     rotation = VECTOR_W;
     const AxisValue01353470 axis = axisX(from.rotation);
     const float reach = element.reach94;
-    position.set(reach * axis.f[0] + from.position.x, reach * axis.f[1] + from.position.y,
-                 reach * axis.f[2] + from.position.z, from.position.w);
+    position.set(reach * axis.x + from.position.x, reach * axis.y + from.position.y,
+                 reach * axis.z + from.position.z, from.position.w);
     if (turned)
         rotation = product(from.rotation, element.unknown120);
     else
@@ -513,9 +513,9 @@ void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
     out->rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
     const float reach = self->reach;
-    const float x = frame.position.x + reach * axis.f[0];
-    const float y = frame.position.y + reach * axis.f[1];
-    const float z = frame.position.z + reach * axis.f[2];
+    const float x = frame.position.x + reach * axis.x;
+    const float y = frame.position.y + reach * axis.y;
+    const float z = frame.position.z + reach * axis.z;
     const float w = frame.position.w;
     out->position.x = x;
     out->position.y = y;
@@ -548,9 +548,9 @@ void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
     out->rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
     const float reach = self->reach;
-    const float x = frame.position.x + reach * axis.f[0];
-    const float y = frame.position.y + reach * axis.f[1];
-    const float z = frame.position.z + reach * axis.f[2];
+    const float x = frame.position.x + reach * axis.x;
+    const float y = frame.position.y + reach * axis.y;
+    const float z = frame.position.z + reach * axis.z;
     const float w = frame.position.w;
     out->position.x = x;
     out->position.y = y;

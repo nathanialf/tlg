@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -23,7 +24,7 @@ void FUN_00507f80(Target00507f80 *target, Object016aac80 *object); /* derived na
  * (leaf_00506eb0.cpp), slots 12 to 22 the accessors FUN_01354180 to
  * FUN_01354220. The destructor is the class's key function
  * (leaf_00506ef0.cpp), so that unit emits the vtable and the destructors. */
-class Object016aac80 : public Object016b85e0 /* derived name */
+class Object016aac80 : public Object016b85e0, public Base016d2068 /* derived name */
 {
   public:
     /* inlined in its creator FUN_00506af0 after the base's 0xc55320: the
@@ -31,10 +32,6 @@ class Object016aac80 : public Object016b85e0 /* derived name */
      * in the body (0x506c17..0x506c64), then bit 4 of the flags at +0x20 */
     Object016aac80(const Name &name) : Object016b85e0(name)
     {
-        unknown238 = 0;
-        unknown23c = 0;
-        unknown240 = 0;
-        unknown244 = 0;
         unknown24c = 0;
         unknown250 = 0;
         naviType = 0;
@@ -69,10 +66,8 @@ class Object016aac80 : public Object016b85e0 /* derived name */
     virtual void slot23(int value); /* derived name; FUN_00506fd0 */
 
   private:
-    int unknown238; /* +0x238: 0 from the constructor; not traced */
-    int unknown23c; /* +0x23c: 0 from the constructor; not traced */
-    int unknown240; /* +0x240: 0 from the constructor; not traced */
-    int unknown244; /* +0x244: 0 from the constructor; not traced */
+    /* +0x238: Base016d2068, the list link (cleared before the vptr store,
+     * 0x506c17, as Object016b6440's) */
     u8 unknown248[0x4];
     int unknown24c; /* +0x24c: 0 from the constructor; not traced */
     int unknown250; /* +0x250: 0 from the constructor; not traced */

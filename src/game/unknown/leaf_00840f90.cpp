@@ -230,9 +230,6 @@ inline void registerVolume()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 2758/2771 in the wide mini (r80/run80.sh, before and after D115): the guarded Object016c72e0
-// statics' four leas (destructor, dso handle, vtable, object) come destructor first here, last in
-// the base (0x841719 to 0x84172e); FUN_009f5f50 has the same static and the base's order.
 /* derived name: the registrations of "VolumeManager" and "Volume", in this order */
 void FUN_00840f90()
 {

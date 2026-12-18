@@ -6,13 +6,14 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00cef280.h"
-#include "tlg_game_object00ccfd00.h"
+#include "tlg_game_constraint.h"
 #include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16d1b90
  * (config/vtables.derived.base.txt, stored by its creator FUN_00cd3940,
- * leaf_00cd3940.cpp, and its destructor FUN_013af0a0), derived from
- * Object00ccfd00: its five slots are the two destructors and the root's
+ * leaf_00cd3940.cpp, and its destructor FUN_013af0a0), over
+ * ConstraintPivot (its registered parent: the pivots at +0x60 and +0x70
+ * are built before this class's vptr store, 0xcd3a79 before 0xcd3a82): its five slots are the two destructors and the root's
  * three. 0x110 bytes: from the constructor: the points (0, 0, 0, 1) at
  * +0x60 and +0x70, three empty counted references from +0x80, null at
  * +0xa0, 0 at +0xa8, (1, 0, 0, 1) at +0xac, 0 at +0xbc, (0, 0, 1, 0) at
@@ -31,15 +32,14 @@
  * constructor's values above fall on them as the motor angle (0, 0, 0, 1),
  * the plane axes (0, 0, 1, 0), the twist axes (0, 1, 0, 0) and the two
  * pairs of limits (-90, 90). */
-class Object016d1b90 : public Object00ccfd00 /* derived name */
+class Object016d1b90 : public ConstraintPivot /* derived name */
 {
   public:
     Object016d1b90(const Name &name)
-        : Object00ccfd00(name, 6), pivot0(0.0f, 0.0f, 0.0f, 1.0f), pivot1(0.0f, 0.0f, 0.0f, 1.0f),
-          motorAngle(0.0f, 0.0f, 0.0f, 1.0f), planeAxis0(0.0f, 0.0f, 1.0f, 0.0f),
-          planeAxis1(0.0f, 0.0f, 1.0f, 0.0f), twistAxis0(0.0f, 1.0f, 0.0f, 0.0f),
-          twistAxis1(0.0f, 1.0f, 0.0f, 0.0f), coneHalfAngle(30.0f), maxFrictionTorque(0.0f),
-          angularLimitsTauFactor(0.8f)
+        : ConstraintPivot(name, 6), motorAngle(0.0f, 0.0f, 0.0f, 1.0f),
+          planeAxis0(0.0f, 0.0f, 1.0f, 0.0f), planeAxis1(0.0f, 0.0f, 1.0f, 0.0f),
+          twistAxis0(0.0f, 1.0f, 0.0f, 0.0f), twistAxis1(0.0f, 1.0f, 0.0f, 0.0f),
+          coneHalfAngle(30.0f), maxFrictionTorque(0.0f), angularLimitsTauFactor(0.8f)
     {
         planeAngleLimits[0] = -90.0f;
         planeAngleLimits[1] = 90.0f;
@@ -71,9 +71,6 @@ class Object016d1b90 : public Object00ccfd00 /* derived name */
         return d > 0.0f ? d : -d;
     }
 
-    u8 unknown58[0x8];
-    Float4 pivot0;                         /* +0x60: "pivot0" */
-    Float4 pivot1;                         /* +0x70: "pivot1" */
     Ref00503fb0<Target00ea8480> unknown80; /* +0x80: "ConstraintMotor" */
     Ref00503fb0<Target00ea8480> unknown88; /* +0x88: "ConstraintMotor" */
     Ref00503fb0<Target00ea8480> unknown90; /* +0x90: "ConstraintMotor" */
@@ -90,8 +87,7 @@ class Object016d1b90 : public Object00ccfd00 /* derived name */
     float angularLimitsTauFactor; /* +0x108: "angularLimitsTauFactor" */
 };
 
-static_assert(__builtin_offsetof(Object016d1b90, pivot0) == 0x60 &&
-                  __builtin_offsetof(Object016d1b90, motorAngle) == 0xa0 &&
+static_assert(__builtin_offsetof(Object016d1b90, motorAngle) == 0xa0 &&
                   __builtin_offsetof(Object016d1b90, planeAxis0) == 0xb0 &&
                   __builtin_offsetof(Object016d1b90, twistAxis1) == 0xe0 &&
                   __builtin_offsetof(Object016d1b90, planeAngleLimits) == 0xf0 &&

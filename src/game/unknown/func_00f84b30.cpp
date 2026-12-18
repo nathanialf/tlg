@@ -173,7 +173,7 @@ void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived nam
     const float cx = ny * lane(up, 2) - nz * lane(up, 1);
     const float cy = nz * lane(up, 0) - nx * lane(up, 2);
     const float cz = nx * lane(up, 1) - ny * lane(up, 0);
-    Float4 axis;
+    Float4A axis;
     Rotation rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
                       lane(VECTOR_W.v, 3));
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
@@ -235,9 +235,9 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
     FUN_00f7ca60(fade->model, &rotation, &root.unknown50.unknown0, side);
     Float4Data position = fade->model->edges[side].position;
     const AxisValue01353470 axis = axisY(rotation);
-    position.x += 0.02f * axis.f[0];
-    position.y += 0.02f * axis.f[1];
-    position.z += 0.02f * axis.f[2];
+    position.x += 0.02f * axis.x;
+    position.y += 0.02f * axis.y;
+    position.z += 0.02f * axis.z;
     out->position = position;
     out->rotation = rotation;
 }

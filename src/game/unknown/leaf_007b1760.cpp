@@ -48,11 +48,6 @@ inline const Name &noTypeName() /* derived name */
  * (the thread's heap switched and put back in line, as FUN_00d457d0): its
  * one field, the name "sensorName" at +0x34, appended to a locked local
  * array under the array's lock, then the registry's entry (0x7b1ba9) */
-// NONMATCHING: module only: 321/332 in the wide mini (as leaf_00b87f10.cpp): the record's names
-// zeroed after `mov r13d, 1; xor eax, eax` (base before, 0x7b181e) and the second name's assignment
-// with eax/rcx for the base's ecx/rax (0x7b19ce): both made by 3.7.1's post-RA list scheduler (a
-// store's barrier edge of latency 0, ScheduleDAGInstrs.cpp:1062; 3.9's addPredBarrier gives 1), not
-// by the source (round 1850F)
 void FUN_007b1760(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

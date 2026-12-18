@@ -8,9 +8,6 @@
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place: the root's constructor
  * (0xcb6310) out of line, the rest inlined */
-// NONMATCHING: 87/89 (the same under D113): store order (class S): the base stores the second
-// name (+0x30) before the quadword of the flags and the first name (+0x28,
-// 0xc18eb2 / 0xc18eba); here in the members' order.
 Object016b9108 *FUN_00c18d90(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b7f00));

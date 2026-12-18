@@ -14,13 +14,17 @@
  * BhvNode's +0x24 to 1 after the fields: in the creator FUN_00bdb9d0 the
  * fields are cleared (+0x30, +0x28 and +0x2c one quadword, then +0x38 to
  * +0x50 one 16-byte and one 8-byte zero store), +0x24 set (0xbdbb0d) and
- * only then the derived class's vptr stored (0xbdbb15). Its own vtable is
- * not known (its vptr store is dead wherever it is inlined). */
+ * only then the derived class's vptr stored (0xbdbb15). The flags are set
+ * in the body: +0x30's store before the quadword (0xbdbaef, 0xbdbaf7) is
+ * the merge of +0x28 and +0x2c taking the later one's place (cookbook
+ * 2142). Its own vtable is not known (its vptr store is dead wherever it is
+ * inlined). */
 class BhvExtern : public BhvNode
 {
   public:
-    BhvExtern(const Name &name) : BhvNode(name), flags(0), unknown30(0), unknown40(0), unknown48(0)
+    BhvExtern(const Name &name) : BhvNode(name), unknown30(0), unknown40(0), unknown48(0)
     {
+        flags = 0;
         nodeKind = 1;
     }
 

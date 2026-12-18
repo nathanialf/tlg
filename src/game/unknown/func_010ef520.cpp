@@ -460,7 +460,7 @@ void Object016d5a70::FUN_010f1150(float weight)
     if (weight < 1e-5f)
         return;
     const Frame016c1128 saved = recordsc8.at(unknowne8).frame20;
-    Float4 axis;
+    Float4A axis;
     FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
     const Element0140d5c0 &record = recordsc8.at(unknowne8);
     const Float4A tip(record.frame20.unknown0.x + 6.0f * axis.x,

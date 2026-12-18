@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016C8000_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_bhvnode.h"
 #include "tlg_game_block.h"
 #include "tlg_game_entry0134b7a0.h"
@@ -28,8 +29,13 @@
  * FUN_00be81e0; the rest is not traced. FUN_00be7df0, slot 1, is the
  * deleting one. Its size and the fields at +0x60, +0x68 and +0x88 are those
  * the type "AnimationExt" registers (FUN_00be6470, 0xbe6be4; size 0x3aa0,
- * parent "EntityExt"; tlg_game_characteranimationext.h). */
-class Object016c8000 : public Object016b9108 /* derived name */
+ * parent "EntityExt"; tlg_game_characteranimationext.h). Its parent is
+ * EntityExt (Object01343880, tlg_game_node.h: the node at +0x28 and the
+ * int at +0x30 cleared before the vptr, 0xbe6dcb and 0xbe6dd4) and its
+ * second base the link Base016d2068 at +0x38 (one 16-byte store of zero
+ * before the vptr, 0xbe6de6, as Object016b7e18's): FUN_00bed710 puts the
+ * object in the list at +0x48 of the holder through it, unless linked. */
+class Object016c8000 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
     Object016c8000(const Name &name); /* FUN_00be6da0 */
@@ -39,15 +45,6 @@ class Object016c8000 : public Object016b9108 /* derived name */
     virtual void slot13(); /* derived name */
 
   private:
-    u8 unknown24[0x4];
-
-  protected:
-    /* +0x28: "Entity", the node that holds it (Object01343880's); its
-     * name goes with the markers CharacterAnimationExt posts (FUN_0052bd30) */
-    Object016b85e0 *node;
-
-  private:
-    u8 unknown30[0x18];
     Name name48; /* +0x48 */
     u8 unknown4c[0x4];
     Name name50; /* +0x50 */

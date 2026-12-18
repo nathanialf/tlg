@@ -269,7 +269,7 @@ void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix);
  * slot shared with the x axis's (rbp-0x70 for both, 0xf8f9c4, 0xf8fa15) */
 static inline AxisValue01353470 axisZ(const Float4A &rotation) /* derived name */
 {
-    AxisValue01353470 axis;
+    Float4A axis;
     FUN_0134b910(reinterpret_cast<Float4 *>(&axis), &rotation);
     return axis;
 }
@@ -298,12 +298,13 @@ static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
  * point and turned to look along the direction, its up the z axis of the
  * other frame's rotation, or with mode 1 of the frame's (its x axis when the
  * z axis is within 60 degrees of the direction: |dot| > 0.5, 0x14db210) */
-// NONMATCHING: 700 bytes for 707 single-unit (round 1834F, 3 compiles): every block, call, slot (the three
-// ups at rbp-0xa0, -0xb0, -0xc0, the getters' temporaries sharing the matrix's -0x70) and the tail merge
-// are the base's. Left: each 16-byte copy as two qword halves loads its second half after the first
-// half's two stores in the base (`mov rax, [rbp-0x68]` at 0xf8fa4a; the fallback's at 0xf8fbfa) where
-// this build loads both first, and with it branch 1's zeroes and axes count (0xf8fa29) scheduled before
-// its stores in the base and merged into the shared tail here
+// NONMATCHING: 145/155, 707 bytes = 707 single-unit (round 2024C): every block, call, slot (the
+// three ups at rbp-0xa0, -0xb0, -0xc0, each the getter's returned object itself, copied lane by
+// lane with its second qword read after the first two stores, 0xf8fa4a; the getters' own
+// temporaries sharing the matrix's -0x70) and the tail merge are the base's. Left: the tail's
+// makeWPositive: the base loads the rotation whole, takes w, negates and makes the first compare
+// before it loads VECTOR_ZERO's other three lanes (0xf8fb48..0xf8fb79); this build loads the three
+// lanes first
 void FUN_00f8f970(JointFrame013eb0a0 *out, int mode, const Float4A *position,
                   const Float4 *direction, const JointFrame013eb0a0 *other,
                   const JointFrame013eb0a0 *frame) /* derived name */
@@ -312,19 +313,13 @@ void FUN_00f8f970(JointFrame013eb0a0 *out, int mode, const Float4A *position,
     out->position = *position;
     if (mode == 1) {
         const AxisValue01353470 front = axisZ(frame->rotation);
-        if (fabsf(front.f[0] * direction->x + front.f[1] * direction->y +
-                  front.f[2] * direction->z) > 0.5f) {
-            const AxisValue01353470 axis = axisX(frame->rotation);
-            lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x10,
-                      *direction);
+        if (fabsf(front.x * direction->x + front.y * direction->y + front.z * direction->z) >
+            0.5f) {
+            lookAlong(out->rotation, axisX(frame->rotation), 0x10, *direction);
         } else {
-            const AxisValue01353470 axis = axisZ(frame->rotation);
-            lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x12,
-                      *direction);
+            lookAlong(out->rotation, axisZ(frame->rotation), 0x12, *direction);
         }
     } else {
-        const AxisValue01353470 axis = axisZ(other->rotation);
-        lookAlong(out->rotation, Float4A(axis.f[0], axis.f[1], axis.f[2], axis.f[3]), 0x12,
-                  *direction);
+        lookAlong(out->rotation, axisZ(other->rotation), 0x12, *direction);
     }
 }

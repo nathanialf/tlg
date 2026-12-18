@@ -30,11 +30,13 @@ class Object016b7f00 : public Object016b9108Kind /* derived name */
 {
   public:
     /* inlined in the creator FUN_00c18d90 (BhvExtern, regs 0x5937b90: 0x50
-     * bytes, parent BhvNode): the vptr, the names empty, the flags zero
-     * (with the first name, one quadword at 0xc18eba), the references
-     * empty, then the body's kind 1 (0xc18ed0) */
-    Object016b7f00(const Name &name) : Object016b9108Kind(name), flags(0)
+     * bytes, parent BhvNode): the vptr, the names empty, the references
+     * empty, then the body's flags zero (with the first name, one quadword
+     * at 0xc18eba, after +0x30's store: the merge takes the later store's
+     * place, cookbook 2142) and kind 1 (0xc18ed0) */
+    Object016b7f00(const Name &name) : Object016b9108Kind(name)
     {
+        flags = 0;
         kind = 1;
     }
 

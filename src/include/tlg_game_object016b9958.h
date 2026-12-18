@@ -12,7 +12,8 @@
  * (config/vtables.derived.base.txt, stored by its creator FUN_00cef2f0):
  * FUN_00cef4c0 registers it (FUN_00cbb0e0 at 0xcefbf9: the name
  * "PhysicsWorldExt", the parent "PhysicsExt", the size 0x90) with the
- * field records "boxMin" at +0x60 and "boxMax" +0x70. Its destructor's
+ * field records "boxMin" at +0x60, "boxMax" +0x70 and "gravity" +0x80
+ * (regs.txt). Its destructor's
  * body is empty, so the base destructor runs as a tail call (slot 0,
  * FUN_013b2e60; slot 1, 0x13b2e70, the deleting one): the destructor is the
  * key function (leaf_013b2e60.cpp). */
@@ -32,7 +33,7 @@ class Object016b9958 : public PhysicsExt /* derived name */
   private:
     Float4A boxMin;  /* +0x60: "boxMin" */
     Float4A boxMax;  /* +0x70: "boxMax" */
-    Float4A gravity; /* +0x80: derived name: (0, -9.8, 0, 1) from the constructor; not traced */
+    Float4A gravity; /* +0x80: "gravity", (0, -9.8, 0, 1) from the constructor */
 };
 
 #endif

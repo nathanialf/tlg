@@ -20,15 +20,6 @@ extern const char D_15a58e3[7]; /* derived name */
  * the second's result kept). Returns 1, or 0 without the object or its
  * mesh. The point is copied out of the reader's slot (the base keeps its
  * lanes in r15/r14 across both searches, 0xa77d40). */
-// NONMATCHING: 159/265 single unit, 1498 bytes for 1510 (round 1864E, 4 compiles). Every block is the
-// base's to the else arm. Left: the base loads the height once at the top of the else arm (0xa77e97),
-// spills it (0xa77ee8, rbp-0x3fc) and reuses that value after the second search (0xa77fae); here the
-// height is reloaded from the reader's slot after the call (its address escaped to FUN_00c8d380), and
-// the register assignment of the found flag / the int follows. Lead: an SSA copy of the height in the
-// else arm's source (the arm written as an inlined function taking the height by value?), not found.
-// Round 1866E: the point and the three floats read through header inlines returning the value: 45/265,
-// 1503 bytes; the frame is 0x358 for the base's 0x3d8 (the inlined readers' slots shared), so the base's
-// readers are the function's own locals.
 int FUN_00a77b30(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

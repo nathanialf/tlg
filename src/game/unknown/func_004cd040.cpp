@@ -101,13 +101,13 @@ Name D_57d8cc4(D_1570079);
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 80 under the link's threshold of 262 with its bonuses, and with it outside the
  * module every row holds) */
-NOINLINE void FUN_01353470(Float4 *axis, const Float4A &rotation) /* derived name */
+NOINLINE void FUN_01353470(Float4A *axis, const Float4A &rotation) /* derived name */
 {
     const float x = rotation.x, y = rotation.y, w = rotation.w, z = rotation.z;
     const float xy = x * y, wy = w * y, yy = y * y;
     const float xz = x * z, wz = w * z, zz = z * z;
-    *axis = Float4(lane(VECTOR_X.v, 0) + 2.0f * (-yy - zz), lane(VECTOR_X.v, 1) + 2.0f * (xy + wz),
-                   lane(VECTOR_X.v, 2) + 2.0f * (xz - wy), lane(VECTOR_X.v, 3));
+    *axis = Float4A(lane(VECTOR_X.v, 0) + 2.0f * (-yy - zz), lane(VECTOR_X.v, 1) + 2.0f * (xy + wz),
+                    lane(VECTOR_X.v, 2) + 2.0f * (xz - wy), lane(VECTOR_X.v, 3));
 }
 
 // NONMATCHING: 19/26: as FUN_01353470 (the base's `y * x`, `y * z` take y first)
@@ -115,13 +115,13 @@ NOINLINE void FUN_01353470(Float4 *axis, const Float4A &rotation) /* derived nam
  * the link inlines it into 6 rowed callers where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 80 under
  * the link's threshold of 262 with its bonuses, and with it outside the module every row holds) */
-NOINLINE void FUN_013533f0(Float4 *axis, const Float4A &rotation) /* derived name */
+NOINLINE void FUN_013533f0(Float4A *axis, const Float4A &rotation) /* derived name */
 {
     const float x = rotation.x, y = rotation.y, w = rotation.w, z = rotation.z;
     const float xy = x * y, wx = w * x, xx = x * x;
     const float yz = y * z, zz = z * z, wz = w * z;
-    *axis = Float4(lane(VECTOR_Y.v, 0) + 2.0f * (xy - wz), lane(VECTOR_Y.v, 1) + 2.0f * (-xx - zz),
-                   lane(VECTOR_Y.v, 2) + 2.0f * (yz + wx), lane(VECTOR_Y.v, 3));
+    *axis = Float4A(lane(VECTOR_Y.v, 0) + 2.0f * (xy - wz), lane(VECTOR_Y.v, 1) + 2.0f * (-xx - zz),
+                    lane(VECTOR_Y.v, 2) + 2.0f * (yz + wx), lane(VECTOR_Y.v, 3));
 }
 
 /* FUN_01353240: every field back to its first value (the frames as their

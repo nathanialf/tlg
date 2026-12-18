@@ -105,47 +105,33 @@ void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, 
 /* derived names: a rotation as four rows, returned by value (func_010ef520.cpp's
  * Rows0134b9f0; read here a row at a time) */
 struct Rows00315840 { /* derived name */
-    Vec4 rows[4];
+    /* aligned rows, each set from four floats (0x134baa2..0x134bab0) */
+    Float4A rows[4];
 };
 
 /* derived name: the rotation of a quaternion as four rows written to
  * `rows` (no return value: the base leaves rax alone), the quaternion's
  * squared length divided out, the last row this file's VECTOR_W (its
  * out-of-line copy reads this unit's copy at 0x57cd070) */
-// NONMATCHING: 292 bytes for 296 (round 1516E, 2 compiles): every operation and its operands'
-// order the base's; the schedule: the base forms w*z and w*x after the division and loads 1.0
-// before the squares (x in xmm6 there); with the products written inline in the rows (301 bytes)
-// w*z, x*z and w*y came first and x*y, y*z, w*x after the stores began
+// The row order of FUN_01343890 (leaf_01343890.cpp): the squares and the division first, the
+// products after, each row set from its three values (round 2028C).
 NOINLINE void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived name */
 {
-    const float x = q.x;
-    const float y = q.y;
-    const float z = q.z;
-    const float w = q.w;
-    const float xx = x * x;
-    const float yy = y * y;
-    const float zz = z * z;
-    const float ww = w * w;
-    const float xy = x * y;
-    const float xz = x * z;
-    const float yz = y * z;
-    const float wx = w * x;
-    const float wy = w * y;
-    const float wz = w * z;
+    const float xx = q.x * q.x;
+    const float yy = q.y * q.y;
+    const float zz = q.z * q.z;
+    const float ww = q.w * q.w;
     const float s = 1.0f / (xx + yy + zz + ww);
-    lane(rows->rows[0], 0) = (xx - yy - zz + ww) * s;
-    lane(rows->rows[0], 1) = 2.0f * (xy + wz) * s;
-    lane(rows->rows[0], 2) = 2.0f * (xz - wy) * s;
-    lane(rows->rows[0], 3) = 0.0f;
-    lane(rows->rows[1], 0) = 2.0f * (xy - wz) * s;
-    lane(rows->rows[1], 1) = (-xx + yy - zz + ww) * s;
-    lane(rows->rows[1], 2) = 2.0f * (yz + wx) * s;
-    lane(rows->rows[1], 3) = 0.0f;
-    lane(rows->rows[2], 0) = 2.0f * (xz + wy) * s;
-    lane(rows->rows[2], 1) = 2.0f * (yz - wx) * s;
-    lane(rows->rows[2], 2) = (-xx - yy + zz + ww) * s;
-    lane(rows->rows[2], 3) = 0.0f;
-    rows->rows[3] = VECTOR_W.v;
+    const float xy = q.x * q.y;
+    const float wz = q.w * q.z;
+    const float xz = q.x * q.z;
+    const float wy = q.w * q.y;
+    const float yz = q.y * q.z;
+    const float wx = q.w * q.x;
+    rows->rows[0].set((xx - yy - zz + ww) * s, 2.0f * (xy + wz) * s, 2.0f * (xz - wy) * s, 0.0f);
+    rows->rows[1].set(2.0f * (xy - wz) * s, (yy - xx - zz + ww) * s, 2.0f * (yz + wx) * s, 0.0f);
+    rows->rows[2].set(2.0f * (xz + wy) * s, 2.0f * (yz - wx) * s, (zz - xx - yy + ww) * s, 0.0f);
+    _mm_store_ps(&rows->rows[3].x, VECTOR_W.v);
 }
 
 /* derived names: the turn that brings this file's VECTOR_Z onto the
@@ -168,8 +154,9 @@ Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* deri
                                 turn.rotation.w};
     Rows00315840 m;
     FUN_0134b9f0(&m, inverse);
-    const Vec4 local = _mm_set1_ps(point.x) * m.rows[0] + _mm_set1_ps(point.y) * m.rows[1] +
-                       _mm_set1_ps(point.z) * m.rows[2];
+    const Vec4 local = _mm_set1_ps(point.x) * m.rows[0].vector() +
+                       _mm_set1_ps(point.y) * m.rows[1].vector() +
+                       _mm_set1_ps(point.z) * m.rows[2].vector();
     const Vec4 squares = local * local;
     const float lengthSquared = squares[0] + squares[1];
     if (lengthSquared < 1e-10f)

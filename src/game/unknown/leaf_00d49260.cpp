@@ -46,11 +46,6 @@ class Bone00d49880 : public Object016b85e0 /* derived name */
  * back): one per bone, its position and rotation, the scale 1, 7 and its
  * name; then the table emptied and each bone's name set in it with the
  * bone's index, the bone pointed back at the skeleton (FUN_00d8ff70) */
-// NONMATCHING: 847 bytes for 894 in a mini with leaf_00ebf3f0.cpp (round 1561D, 3 compiles, 76/210): the
-// release, the transforms' loop (with FUN_00beee10 typed: its block's entries then fold +0x10 into each
-// store) and the table's clear are the base's. Left: NameTable::set's open residual (func_004acae0.cpp,
-// leaf_00aaadc0.cpp): the base carries &entry->next out of both allocate() paths (`lea r14, [rbx+0x10]`,
-// `rax+0x20`) and stores the bucket's head through it; then the registers (this in r12 in the base)
 void Object016ba630::rebuild()
 {
     FUN_00ebf3f0(transforms);

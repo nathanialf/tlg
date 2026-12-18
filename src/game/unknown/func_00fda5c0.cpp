@@ -196,9 +196,9 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
 
     const AxisValue01353470 forward = axisX(self->rotation);
     const float distance = self->scale->distance;
-    const float x = self->origin.x + distance * forward.f[0];
-    const float y = self->origin.y + distance * forward.f[1];
-    const float z = self->origin.z + distance * forward.f[2];
+    const float x = self->origin.x + distance * forward.x;
+    const float y = self->origin.y + distance * forward.y;
+    const float z = self->origin.z + distance * forward.z;
     const float dx = x - self->position.x;
     const float dy = y - self->position.y;
     const float dz = z - self->position.z;

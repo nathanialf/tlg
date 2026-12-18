@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_math.h"
+#include "tlg_simd.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
 
@@ -17,12 +18,14 @@
 class Object016acfd0 : public Object00774560 /* derived name */
 {
   public:
-    /* inlined in the creator: the base built from the name, 0.95 at +0xfc, (0, 1, 0, 0) at +0x100,
-     * and the body's 0.2 at the base's +0x7c */
-    Object016acfd0(const Name &name) : Object00774560(name), unknown100(0.0f, 1.0f, 0.0f, 0.0f)
+    /* inlined in the creator: the base built from the name, then the body's stores in their
+     * order: 0.2 at the base's +0x7c, 0.95 at +0xfc, (0, 1, 0, 0) at +0x100 (one aligned 16-byte
+     * store from the unit's pool, 0x7782f9: a vector, kept apart from the float before it) */
+    Object016acfd0(const Name &name) : Object00774560(name)
     {
         unknown7c = 0.2f;
         unknownfc = 0.95f;
+        unknown100 = _mm_setr_ps(0.0f, 1.0f, 0.0f, 0.0f);
     }
 
     virtual ~Object016acfd0();
@@ -31,8 +34,8 @@ class Object016acfd0 : public Object00774560 /* derived name */
     virtual void slot14(Pose0077bac0 *pose);
 
   private:
-    float unknownfc;    /* +0xfc: 0.95 from the constructor */
-    Float4A unknown100; /* +0x100: (0, 1, 0, 0) from the constructor; not traced */
+    float unknownfc; /* +0xfc: 0.95 from the constructor */
+    Vec4 unknown100; /* +0x100: (0, 1, 0, 0) from the constructor; not traced */
 };
 
 #endif

@@ -7,12 +7,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-#include "tlg_game_value004af700.h"
-
-/* derived names: the value every object of the class starts with, four ints
- * the creator copies member by member (`mov dword; shr rax, 0x20; mov
- * dword` from 0x57da770) */
-extern Value004af700 D_57da770;
+#include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16aae40
  * (config/vtables.derived.base.txt, stored by its creator FUN_0050b7f0, where
@@ -27,11 +23,13 @@ class Object016aae40 : public Object016b9108 /* derived name */
   public:
     /* inlined in the creator: the base built from the name, the vptr, zero
      * from +0x24 to +0x4c (one 32-byte store and one eight-byte store), then
-     * the body: the value at +0x50 copied from D_57da770 */
+     * the creating unit's VECTOR_W (0x57da770, config/header_statics.base.txt:
+     * func_00510580.cpp) at +0x50 lane by lane (read as two 8-byte halves,
+     * stored as four dwords: 0x50b912 to 0x50b942), then +0x60 cleared */
     Object016aae40(const Name &name)
-        : Object016b9108(name), unknown2c(0), unknown30(0), unknown34(0), unknown38(0), unknown44(0)
+        : Object016b9108(name), unknown2c(0), unknown30(0), unknown34(0), unknown38(0),
+          unknown44(0), unknown50(VECTOR_W)
     {
-        unknown50.set(D_57da770);
     }
 
     virtual ~Object016aae40();
@@ -48,7 +46,7 @@ class Object016aae40 : public Object016b9108 /* derived name */
     int unknown44; /* +0x44: 0 from the constructor */
     Name name48;   /* +0x48: released by the destructor (`mov eax, [rbx+0x48]; shl 5`) */
     u8 unknown4c[0x4];
-    Value004af700 unknown50; /* +0x50: D_57da770 from the constructor */
+    Float4A unknown50; /* +0x50: the unit's VECTOR_W; not traced */
     /* +0x60: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held60;

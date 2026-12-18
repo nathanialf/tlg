@@ -178,21 +178,26 @@ class Object016ccce8 : public Class137ba70 /* derived name */
 {
   public:
     Object016ccce8(const Name &name)
-        : Class137ba70(name), linked(0), unknown48(0), unknown50(0), unknown54(0), unknown58(0),
-          unknown5c(2), unknown60(0), unknown64(0), unknown68(0)
+        : Class137ba70(name), linked(0), unknown48(0), unknown54(0), unknown58(0), unknown5c(2),
+          unknown60(0), unknown64(0), unknown68(0)
     {
     }
 
     Class137ba70
         *linked; /* +0x40, derived name: slot 6 of the class below asks it with the bit cleared */
     void *unknown48; /* +0x48 */
-    int unknown50;   /* +0x50 */
-    int unknown54;   /* +0x54 */
-    int unknown58;   /* +0x58 */
-    int unknown5c;   /* +0x5c: 2 from the constructor */
-    int unknown60;   /* +0x60 */
-    int unknown64;   /* +0x64 */
-    int unknown68;   /* +0x68 */
+    /* +0x50, derived name: taken by slot 9 of the class at 0x16b1168
+     * (FUN_009611a0: `lock cmpxchg [r12+0x50]` at 0x9611d1 and 0x961272,
+     * the creation lock's wait between); made free by its own volatile
+     * store, which keeps this class's vptr stores in both creators
+     * (0x953984, 0x953b64) */
+    Lock059458a4 lock50;
+    int unknown54; /* +0x54 */
+    int unknown58; /* +0x58 */
+    int unknown5c; /* +0x5c: 2 from the constructor */
+    int unknown60; /* +0x60 */
+    int unknown64; /* +0x64 */
+    int unknown68; /* +0x68 */
     u8 unknown6c[0xc];
 };
 
@@ -241,21 +246,25 @@ class Object016cd110 : public Class137ba70 /* derived name */
 {
   public:
     Object016cd110(const Name &name)
-        : Class137ba70(name), child40(0), child48(0), child50(0), unknown58(0), unknown5c(0),
-          unknown60(0), unknown64(2), unknown68(0), unknown6c(0), unknown70(0)
+        : Class137ba70(name), child40(0), child48(0), child50(0), unknown5c(0), unknown60(0),
+          unknown64(2), unknown68(0), unknown6c(0), unknown70(0)
     {
     }
 
     Class137ba70 *child40; /* +0x40, derived name: asked with the whole mask */
     Class137ba70 *child48; /* +0x48, derived name: asked when bit 1 is set */
     Class137ba70 *child50; /* +0x50, derived name: asked when bit 2 is set */
-    int unknown58;         /* +0x58 */
-    int unknown5c;         /* +0x5c */
-    int unknown60;         /* +0x60 */
-    int unknown64;         /* +0x64: 2 from the constructor */
-    int unknown68;         /* +0x68 */
-    int unknown6c;         /* +0x6c */
-    int unknown70;         /* +0x70 */
+    /* +0x58, derived name: taken by slot 9 of the class at 0x16b1640
+     * (FUN_0096e710: `lock cmpxchg [rdi+0x58]` at 0x96e745, then through
+     * r12 at 0x96e7f1 and 0x96e904); made free by its own volatile store,
+     * as Object016ccce8's lock50 */
+    Lock059458a4 lock58;
+    int unknown5c; /* +0x5c */
+    int unknown60; /* +0x60 */
+    int unknown64; /* +0x64: 2 from the constructor */
+    int unknown68; /* +0x68 */
+    int unknown6c; /* +0x6c */
+    int unknown70; /* +0x70 */
     u8 unknown74[0x4];
 };
 

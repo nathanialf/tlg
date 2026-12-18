@@ -41,7 +41,7 @@ void FUN_0128cf70(Object016c2ed8 *self, const JointFrame &source, const Target01
     frame = source;
     if (kind == 4) {
         AxisValue01353470 up = axisY(source.unknown10);
-        frame.position.y = target->height - up.f[1] * self->owner->record->unknown1d8;
+        frame.position.y = target->height - up.y * self->owner->record->unknown1d8;
     }
     self->frame = frame;
     setAxis(self->axis, axisY(frame.unknown10));

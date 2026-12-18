@@ -56,15 +56,6 @@ bool FUN_00b75570(SubtitleSystem00b753d0 *owner, unsigned name); /* leaf_00b7557
  * line's name, its int at +0x4c and the subtitle's name on its last named
  * line ("" on another); then the state is 4 with the line's float at +0x30
  * kept when that is above zero, else 5. */
-// NONMATCHING: in a mini with leaf_00b75570.cpp (round 1326D, 1 compile) with the type code an enum
-// (FUN_00a2f370 switches on it: a closed set) and the int at +0x4c read in place, every instruction
-// is the base's in its order (the read now after the first argument's set, as in the base) but two:
-// the second argument's zero stores (`mov dword [rbp-0x50], 0; mov dword [rbp-0x48], 0`) stay where
-// the base has dropped them (517 bytes against 499; the 86/140 count is that shift). Round 1316D's
-// local before the array dropped them but put the read before the third argument's zeros. Both of
-// the second argument's zero stores stay, the enum's included, so the enum's own TBAA node did not
-// free the type's store from the read: what keeps DSE from them is not yet measured (next: the IR
-// before DSE, -mllvm -print-before=dse, and the alias query of the read against each store).
 bool FUN_00b75750(SubtitleSystem00b753d0 *self) /* derived name */
 {
     const int index = ++self->shown.unknown4;
