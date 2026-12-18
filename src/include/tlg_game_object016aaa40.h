@@ -79,6 +79,13 @@ class Object016aaa40 : public Object016a9990 /* derived name */
     virtual void slot26(float step);                      /* derived name; 0x1af750 */
     virtual void slot27();                                /* derived name; FUN_00502bc0 */
 
+    /* the byte at +0x180 set: the manager's task takes the object's node out
+     * of the scene (FUN_01332270: `cmp byte [rax+0x180], 0` at 0x13323ec) */
+    bool removing() const /* derived name */
+    {
+        return unknown180 != 0;
+    }
+
   protected:
     /* slot 28: called first with the object by the destructors of the
      * classes over this one (0x4bfb68, 0x4d05d8, 0x4e1d38, 0x4e8088,

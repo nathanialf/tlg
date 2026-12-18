@@ -153,6 +153,8 @@ class Object016d0bb0 : public Object016c81c0 /* derived name */
     Object016d0bb0(const Name &name) : Object016c81c0(name, 0xff30ff20, 15, 949) {}
 
     virtual ~Object016d0bb0();
+    /* slot 5 (FUN_013a4c60, leaf_013a5020.cpp) */
+    void slot5();
 };
 
 /* "RagdollPrePhysicsTask" (its creator FUN_00c3bba0) */
@@ -162,6 +164,8 @@ class Object016d0bf8 : public Object016c81c0 /* derived name */
     Object016d0bf8(const Name &name) : Object016c81c0(name, 0xff30ff20, 15, 950) {}
 
     virtual ~Object016d0bf8();
+    /* slot 5 (FUN_013a5020, leaf_013a5020.cpp) */
+    void slot5();
 };
 
 /* "RagdollPostPhysicsTask" (its creator FUN_00c3bd20) */
@@ -171,6 +175,8 @@ class Object016d0c40 : public Object016c81c0 /* derived name */
     Object016d0c40(const Name &name) : Object016c81c0(name, 0xff30ff20, 15, 951) {}
 
     virtual ~Object016d0c40();
+    /* slot 5 (FUN_013a5200, leaf_013a5020.cpp) */
+    void slot5();
 };
 
 /* "RBSnoopTickTask" (its creator FUN_00c3bea0) */

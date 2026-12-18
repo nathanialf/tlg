@@ -13,7 +13,7 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    ListSlot slot; /* +0x8 */
+    ListLink<Object00cef230> slot; /* +0x8 */
 };
 
 Object00cef230::~Object00cef230() {}

@@ -33,7 +33,16 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    ListSlot slot; /* +0x8 */
+    /* the component's link and this object's dropped together (0x13b0616) */
+    void detach() /* derived name */
+    {
+        if (ext20) {
+            ext20->body = 0;
+            ext20 = 0;
+        }
+    }
+
+    ListLink<Object00cef230> slot; /* +0x8 */
     u8 unknown18[0x8];
     PhysicsExt *ext20; /* +0x20: the component whose body this is (slot 8 at 0xeb3aa0 reads it) */
     Record00eb2af0 *record28; /* +0x28 */

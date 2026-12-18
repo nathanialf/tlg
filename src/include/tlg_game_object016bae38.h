@@ -7,6 +7,7 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object0139d760.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16bae38
@@ -31,6 +32,30 @@ class Object016bae38 : public Object016bab08 /* derived name */
 
     /* leaf_00d885a0.cpp, the key function: that file emits the vtable */
     virtual ~Object016bae38();
+
+    /* the swing stepped by the frame's time (FUN_0133f810 calls it for
+     * each object of the type with +0x30 set: rdi the object, xmm0 the
+     * time, 0x133fa27); not traced */
+    void FUN_00d886b0(float elapsed);
+
+    /* bit 0 of simFlags set when the point at +0x120 of the node that
+     * holds it is farther than 5.7 from (x, y, z) (the square against
+     * 32.49 at 0x14d328c, the squares of x and z added first), cleared when
+     * it is not; nothing while bit 2 of Flags is clear (FUN_0133f810:
+     * 0x133f9be to 0x133fa1c). derived name */
+    void markFar(float x, float y, float z)
+    {
+        if (!(flags & 4))
+            return;
+        const Float4A &at = node->unknown120;
+        const float dx = at.x - x;
+        const float dy = at.y - y;
+        const float dz = at.z - z;
+        if (dx * dx + dy * dy + dz * dz > 32.49f)
+            simFlags |= 1;
+        else
+            simFlags &= ~1;
+    }
 
   private:
     Float4 unknownF0;    /* +0xf0 */

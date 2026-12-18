@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016aac80.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aaa40.h"
 
 /* called with the object by the destructor when the pointer at +0xc8 of
@@ -16,7 +16,7 @@ void FUN_00507e10(Target00507f80 *target, Object016aaa40 *object); /* derived na
  * function, so this file emits the vtable. */
 Object016aaa40::~Object016aaa40()
 {
-    if (Target00507f80 *target = D_57c9390->unknownc8)
+    if (Target00507f80 *target = D_57c9390->smallAnimals())
         FUN_00507e10(target, this);
     pool198.shutdown();
     pool190.shutdown();

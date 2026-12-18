@@ -51,12 +51,59 @@ struct List01336680 : Counted00c14bc0 { /* derived name */
     u32 count;               /* +0x18 */
 };
 
+/* derived names: the objects at +0x88 of the owner below
+ * (DelaySensorPostPhysicsTickTask, FUN_01339550): components
+ * (Object01343880, the node at +0x28) whose slot 12 takes the step time
+ * (`call [rax+0x60]` with xmm0 at 0x133968b), held back by bit 2 of their
+ * flags at +0x48; slots 9 to 11 not traced */
+class Sensor01339550 : public Object01343880 /* derived name */
+{
+  public:
+    virtual void slot9();            /* derived name; not traced */
+    virtual void slot10();           /* derived name; not traced */
+    virtual void slot11();           /* derived name; not traced */
+    virtual void slot12(float time); /* derived name */
+
+    u8 unknown34[0x14];
+    u32 flags48; /* +0x48 */
+};
+
+/* derived names: the counted objects at +0x58 of the owner below
+ * (DelayAnimPostPhysicsTickTask, FUN_01338b20): components
+ * (Object01343880) whose slot 10 takes the step time (`call [rax+0x50]`
+ * with xmm0 at 0x1338cfc) while their +0x30 is set; slot 9 not traced */
+class Anim01338b20 : public Object01343880 /* derived name */
+{
+  public:
+    virtual void slot9();            /* derived name; not traced */
+    virtual void slot10(float time); /* derived name */
+};
+
 /* the counted object at +0x98 of the game's record (Object016a7650) */
 struct Owner01336680 : Counted00c14bc0 { /* derived name */
-    u8 unknown10[0x18];
+    u8 unknownc[0x18];
+    float time24;       /* +0x24: the step time the delayed tasks hand on (0x133970d) */
     View01336680 *view; /* +0x28 */
-    u8 unknown30[0x104];
+    u8 unknown30[0x8];
+    Lock059458a4 lock38; /* +0x38: taken by the delayed tasks (0x1339731) */
+    u8 unknown3c[0x1c];
+    /* +0x58: the animated components (FUN_01338b20: `mov r15, [r14+0x58]`,
+     * the count at +0x60), each held by a reference for its turn of the
+     * loop */
+    Array05943280<Anim01338b20 *> anims58;
+    u8 unknown70[0x18];
+    /* +0x88: the sensors (FUN_01339550: `mov rdx, [r14+0x88]`, the count
+     * at +0x90) */
+    Array05943280<Sensor01339550 *> sensors88;
+    /* +0xa0: the RagdollExt objects (DelayRagdollPostPhysicsTickTask,
+     * FUN_013396e0: `mov rdx, [r14+0xa0]` and the count at +0xa8) */
+    Array05943280<Object01343880 *> ragdollsa0;
+    u8 unknownb8[0x7c];
     u32 flags; /* +0x134 */
+    u8 unknown138[0x4];
+    /* +0x13c: milliseconds the animation task sleeps under the lock
+     * before its loop (FUN_01338b20: `imul ebx, eax, 0x3e8` at 0x1338c2d) */
+    unsigned delay13c;
 };
 
 static_assert(offsetof(List01336680, entries) == 0x10 && offsetof(Owner01336680, view) == 0x28 &&

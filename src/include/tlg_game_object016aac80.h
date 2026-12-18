@@ -11,13 +11,6 @@
 struct Target00507f80; /* derived name */
 class Object016aac80;
 
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0xc8];
-    Target00507f80 *unknownc8; /* +0xc8 */
-};
-
-extern Object057c9390 *D_57c9390;
-
 /* called with the object by slot 9 and by the destructor when the pointer
  * at +0xc8 of the object at 0x57c9390 is set; not traced */
 void FUN_00507f80(Target00507f80 *target, Object016aac80 *object); /* derived name */
@@ -102,15 +95,6 @@ class Object016aac80 : public Object016b85e0 /* derived name */
 };
 
 extern Type00503fb0 *D_57da148; /* derived name: the type of Object016aac80 */
-
-/* derived names: the object at +0xc8 of the one at 0x57c9390, as far as
- * slot 8 reads it: an array of references to the objects of the class above,
- * its lock at +0xac in the array's tail (0x506cfd); slot 9 and the destructor
- * hand the object to FUN_00507f80 with it. The rest not traced. */
-struct Target00507f80 { /* derived name */
-    u8 unknown0[0x98];
-    Array01343a80<Ref00503fb0<Object016aac80>> points98; /* +0x98 */
-};
 
 /* appends a reference to the array (the growth is tlg_game_array.h's); slot 8
  * appends the object itself under the array's lock (0x506e00) */

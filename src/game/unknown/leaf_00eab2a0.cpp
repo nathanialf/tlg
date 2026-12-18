@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_referenced.h"
-#include "tlg_game_listslot.h"
+#include "tlg_game_object00cef210.h"
 
 /* derived names: the object the destructor below holds at +0x28: a
  * referenced object (tlg_game_referenced.h) whose pointer at +0x18 is
@@ -21,21 +21,12 @@ class Held00eab2a0 : public Referenced00eaaec0 /* derived name */
  * vtable stored). FUN_00eab310, slot 1, is the deleting one. The destructor is
  * the class's key function, so this file emits the vtable. The other members
  * are not traced. */
-class Object00cef210 /* derived name */
-{
-  public:
-    virtual ~Object00cef210();
-
-    ListSlot slot; /* +0x8 */
-};
-
 class Object016be6e0 : public Object00cef210 /* derived name */
 {
   public:
     virtual ~Object016be6e0();
 
   private:
-    u8 unknown18[0x10];
     Held00eab2a0 *unknown28; /* +0x28 */
 };
 

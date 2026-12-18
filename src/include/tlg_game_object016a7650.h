@@ -7,11 +7,13 @@
 #include "tlg_types.h"
 #include "tlg_game_member057c9390_78.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00a073a0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b1bc8.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
 #include "tlg_game_object016ae890.h"
+#include "tlg_game_target00507f80.h"
 #include "tlg_game_tracking00830610.h"
 #include "tlg_game_view01336680.h"
 
@@ -114,6 +116,20 @@ class Object016a7650 /* derived name */
         return held138.get();
     }
 
+    /* the small animals' navigation point manager at +0xc8
+     * (tlg_game_target00507f80.h), null when there is none */
+    Target00507f80 *smallAnimals() const /* derived name */
+    {
+        return heldc8.get();
+    }
+
+    /* the holder at +0x120 (tlg_game_object00a073a0.h): the components
+     * whose node's vectors the task at 0x16c6a48 copies each step */
+    Object00a073a0 *componentHolder() const /* derived name */
+    {
+        return held120.get();
+    }
+
   private:
     Ref00503fb0<Object016b9108> held8;     /* +0x8 */
     Ref00503fb0<Object016b9108> held10;    /* +0x10 */
@@ -139,7 +155,7 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> heldb0;    /* +0xb0 */
     Ref00503fb0<Object016b9108> heldb8;    /* +0xb8 */
     Ref00503fb0<Object016b9108> heldc0;    /* +0xc0 */
-    Ref00503fb0<Object016b9108> heldc8;    /* +0xc8 */
+    Ref00503fb0<Target00507f80> heldc8;    /* +0xc8 */
     Ref00503fb0<Object016b9108> heldd0;    /* +0xd0 */
     Ref00503fb0<Object016b9108> heldd8;    /* +0xd8 */
     Ref00503fb0<Object016b9108> helde0;    /* +0xe0 */
@@ -150,7 +166,7 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> held108;   /* +0x108 */
     Ref00503fb0<Object016b9108> held110;   /* +0x110 */
     Ref00503fb0<Object016b1bc8> held118;   /* +0x118 */
-    Ref00503fb0<Object016b9108> held120;   /* +0x120 */
+    Ref00503fb0<Object00a073a0> held120;   /* +0x120 */
     Ref00503fb0<Object016b9108> held128;   /* +0x128 */
     Ref00503fb0<Object016b9108> held130;   /* +0x130 */
     Ref00503fb0<Tracking00830610> held138; /* +0x138 */

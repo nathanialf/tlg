@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016aac80.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aaa40.h"
 
 /* called with the object by the destructor when the pointer at +0xc8 of
@@ -15,7 +15,7 @@ void FUN_00507e10(Target00507f80 *target, Object016aaa40 *object); /* derived na
  * destructor does */
 void Object016aaa40::slot8()
 {
-    FUN_00507e10(D_57c9390->unknownc8, this);
+    FUN_00507e10(D_57c9390->smallAnimals(), this);
     FUN_00502f90();
     Object016a9990::slot8();
     referenceb8.clear();

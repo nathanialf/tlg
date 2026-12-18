@@ -50,8 +50,8 @@ class Object00cef1f0 /* derived name */
         }
     }
 
-    ListSlot slot;        /* +0x8 */
-    Desc00ea83b0 *desc18; /* +0x18 */
+    ListLink<Object00cef1f0> slot; /* +0x8 */
+    Desc00ea83b0 *desc18;          /* +0x18 */
 };
 
 /* derived names: the class whose vtable is at 0x16be8d0

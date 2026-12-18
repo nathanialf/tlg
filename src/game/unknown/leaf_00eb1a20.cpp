@@ -21,7 +21,7 @@ class Object00cef230 /* derived name */
   public:
     virtual ~Object00cef230();
 
-    ListSlot slot; /* +0x8 */
+    ListLink<Object00cef230> slot; /* +0x8 */
     u8 unknown18[0x10];
     Record00eb1a20 *record28; /* +0x28 */
     u32 worldIndex;           /* +0x30 */

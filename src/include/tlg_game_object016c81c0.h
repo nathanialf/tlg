@@ -206,6 +206,8 @@ class Object016c6148 : public Object016c81c0 /* derived name */
     Object016c6148(const Name &name) : Object016c81c0(name, 0xffd2691e, 13, 302) {}
 
     virtual ~Object016c6148();
+    /* slot 5 (FUN_01332270, leaf_01332270.cpp) */
+    void slot5();
 };
 
 class Object016c6190 : public Object016c81c0 /* derived name */
@@ -326,6 +328,8 @@ class Object016c6580 : public Object016c81c0 /* derived name */
     Object016c6580(const Name &name) : Object016c81c0(name, 0xff774477, 17, 317) {}
 
     virtual ~Object016c6580();
+    /* slot 5 (FUN_01338b20, leaf_013396e0.cpp) */
+    void slot5();
 };
 
 class Object016c65c8 : public Object016c81c0 /* derived name */
@@ -354,6 +358,8 @@ class Object016c6658 : public Object016c81c0 /* derived name */
     Object016c6658(const Name &name) : Object016c81c0(name, 0xff774477, 17, 320) {}
 
     virtual ~Object016c6658();
+    /* slot 5 (FUN_01339550, leaf_013396e0.cpp) */
+    void slot5();
 };
 
 class Object016c66a0 : public Object016c81c0 /* derived name */
@@ -362,6 +368,8 @@ class Object016c66a0 : public Object016c81c0 /* derived name */
     Object016c66a0(const Name &name) : Object016c81c0(name, 0xff774477, 17, 321) {}
 
     virtual ~Object016c66a0();
+    /* slot 5 (FUN_013396e0, leaf_013396e0.cpp) */
+    void slot5();
 };
 
 class Object016c66e8 : public Object016c81c0 /* derived name */
@@ -466,6 +474,8 @@ class Object016c6a48 : public Object016c81c0 /* derived name */
     Object016c6a48(const Name &name) : Object016c81c0(name, 0xff902020, 0, 342) {}
 
     virtual ~Object016c6a48();
+    /* slot 5 (FUN_0133fcb0, leaf_0133fcb0.cpp) */
+    void slot5();
 };
 
 class Object016c6a90 : public Object016c81c0 /* derived name */

@@ -178,7 +178,21 @@ int fgetpos(FILE *stream, fpos_t *position);                    /* NID verified 
 int setvbuf(FILE *stream, char *buffer, int mode, size_t size); /* NID verified as "setvbuf" */
 /* NID verified as "stat" (E6ao34wPw+U). */
 int stat(const char *path, struct stat *status);
+/* The C function stays a call to the end of the optimizer (lowered to a
+ * mask only in instruction selection): FUN_00f85580 tests three magnitudes
+ * and reloads the third component after them (0xf855ad, 0xf855c8). */
 float fabsf(float x);
+
+/* The C++ overload for a float, in line over the compiler's builtin (an
+ * intrinsic from the front end, CGBuiltin.cpp:321 of 3.7.1), which the
+ * optimizer may compute early: the ragdoll tasks take it once ahead of
+ * their loops out of a conditional test (`vandps` at 0x13a5133). The SDK
+ * header's own body is not read; derived from those bytes. */
+inline float fabs(float x)
+{
+    return __builtin_fabsf(x);
+}
+
 /* Not an import: under the game's -ffast-math the compiler lowers it to the
  * reciprocal square root estimate and its Newton step (FUN_00f51880). */
 float sqrtf(float x);

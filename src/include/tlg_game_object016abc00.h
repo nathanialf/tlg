@@ -22,6 +22,11 @@ struct Value005c0fe0 : Object016b9108 {
     {
         return static_cast<Value005c0fe0 *>(FUN_00cbc5a0(owner, D_598a628, name, 0));
     }
+
+    /* +0x24: while bit 0 is set the swings are not stepped (FUN_0133f810:
+     * `test byte [rax+0x24], 1` after the lookup of "_swing_common_param",
+     * 0x133f861) */
+    int unknown24;
 };
 
 /* derived names: the class whose vtable is at 0x16abc00

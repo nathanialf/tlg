@@ -28,30 +28,23 @@ struct Target00ea8480 : Counted00c14bc0 { /* derived name */
     float unknown5c;           /* +0x5c */
 };
 
-/* derived names: the base without virtual functions that the class lays
- * out after its vptr (+0x8 and +0x10): its constructor runs before the
+/* derived names: the object's place in its owner's list
+ * (tlg_game_listslot.h) is this class's base without virtual functions,
+ * laid out after its vptr (+0x8 and +0x10): its constructor runs before the
  * class's vptr store (`mov dword [rbx+8], -1; mov qword [rbx+0x10], 0`,
- * then `mov [rbx], rax` at 0xeb1197). The two fields are the object's
- * place in its owner's list, as ListSlot's (tlg_game_listslot.h) in the
- * other bases of the factory's objects: the owner sets them when it appends
- * the object made by slot 9 (FUN_00ce4970, 0xce4b37). Here they are stored
- * before the class's vptr, so a base: with the member ListSlot instead the
- * class's destructor keeps its vtable store (0xcef280 equal in a mini) but
- * the constructor stores the vptr first (0xeb1170, 118/123), so the class
- * is left as it is. */
-struct Handle00cef280 { /* derived name */
-
-    Handle00cef280() : index(-1), list(0) {}
-
-    int index;        /* +0x8: -1 from the constructor */
-    LockedList *list; /* +0x10: null from the constructor */
-};
+ * then `mov [rbx], rax` at 0xeb1197), where the other bases of the
+ * factory's objects hold it as a member (their vptr stored first). The
+ * owner sets it when it appends the object made by slot 9 (FUN_00ce4970,
+ * 0xce4b37); FUN_013b0460 takes the object out of its list. */
 
 /* derived names: a class whose vtable is at 0x16b9850 (stored by FUN_00cef280
  * FUN_00eb1170 FUN_00eb13f0): slot 0, FUN_00cef280, the complete destructor,
  * slot 1, FUN_00cef290, the deleting one (operator delete of the object). The
  * complete destructor stores the vptr and returns, the shape of a body holding
- * a statement that emits nothing (D16); that statement is not recovered, so
+ * a statement that emits nothing (D16): its slot, a base here, does not keep
+ * the store as the other classes' member does (clang 3.7.1
+ * CanSkipVTablePointerInitialization, CGClass.cpp:1356, reads the class's
+ * own fields, not its bases); that statement is not recovered, so
  * the body (leaf_00cef280.cpp) is empty and FUN_00cef280 stays unclaimed (its
  * vtable is not named either). The deleting destructor is the same either way:
  * dead store elimination drops the vptr store before operator delete. The
@@ -59,7 +52,7 @@ struct Handle00cef280 { /* derived name */
  * +0x10 to null, takes the target's kind and the target and links the target
  * back to the object, all before the derived vptr's store (the kind read
  * after this class's vptr store, which so stays). */
-class Object00cef280 : public Handle00cef280 /* derived name */
+class Object00cef280 : public ListLink<Object00cef280> /* derived name */
 {
   public:
     explicit Object00cef280(Target00ea8480 *target) : kind(target->kind), target(target)
@@ -68,6 +61,15 @@ class Object00cef280 : public Handle00cef280 /* derived name */
     }
 
     virtual ~Object00cef280();
+
+    /* the target's link and this object's dropped together (0x13b0486) */
+    void detach() /* derived name */
+    {
+        if (target) {
+            target->unknown48 = 0;
+            target = 0;
+        }
+    }
 
     int kind;               /* +0x18: the target's kind */
     Target00ea8480 *target; /* +0x20 */
