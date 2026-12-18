@@ -14,7 +14,7 @@ extern const float FLOAT_BOUND;
  * four 16-byte loads), +0x224 cleared and bit 1 of the flags set (`or byte
  * [rbx+0x20], 2`). */
 Object016b85e0::Object016b85e0(const Name &name)
-    : Object016b9108(name), unknown24(0), treeSize(0), unknown2c(0), readers{0}, parent(0),
+    : Object016b9108(name), unknown24(0), treeSize(0), lock2c(), readers{0}, parent(0),
       position(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f, 1.0f, 1.0f, 1.0f),
       rotation(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f), unknown120(0.0f, 0.0f, 0.0f, 1.0f),
       unknown140(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f),

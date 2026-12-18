@@ -49,7 +49,7 @@ int FUN_00e6d160(lua_State *state) /* derived name */
     const float y = atof(words.items[1]);
     const float z = atof(words.items[2]);
     const float w = atof(words.items[3]);
-    const Float4 rotation(x, y, z, w);
+    const Float4A rotation(x, y, z, w);
     FUN_00c57f00(static_cast<Object016b85e0 *>(object), &rotation);
     return 0;
 }

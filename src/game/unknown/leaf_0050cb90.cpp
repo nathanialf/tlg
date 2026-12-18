@@ -131,7 +131,7 @@ inline Object016c7020 &flagsNames057da950() /* derived name */
 /* derived names: the registration of the class "SpActData" under "Object", the first of the names at 0x5949950 (0x70 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under
- * the array's lock: "spActHierarchy" at +0x24 (kind 0xa, flags 0x0); "spAction" at +0x28 (kind 0xa, flags 0x0); "rotOffset" at +0x2c (kind 0x4, flags 0x0); "angle" at +0x30 (kind 0x4, flags 0x0); "width" at +0x34 (kind 0x4, flags 0x0); "flags" at +0x38 (kind 0x1, flags 0x0, on the table flagsNames); "onReached" at +0x3c (kind 0xa, flags 0x0); "globalMotion" at +0x40 (kind 0xa, flags 0x0); "globalMotionRotOffset" at +0x44 (kind 0x4, flags 0x1); "narrowJumpType" at +0x48 (kind 0xa, flags 0x1); "gazeOffset" at +0x50 (kind 0xa, flags 0x1); then the registry's entry (0x50e189) */
+ * the array's lock: "spActHierarchy" at +0x24 (kind 0xa, flags 0x0); "spAction" at +0x28 (kind 0xa, flags 0x0); "rotOffset" at +0x2c (kind 0x4, flags 0x0); "angle" at +0x30 (kind 0x4, flags 0x0); "width" at +0x34 (kind 0x4, flags 0x0); "flags" at +0x38 (kind 0x1, flags 0x0, on the table flagsNames); "onReached" at +0x3c (kind 0xa, flags 0x0); "globalMotion" at +0x40 (kind 0xa, flags 0x0); "globalMotionRotOffset" at +0x44 (kind 0x4, flags 0x1); "narrowJumpType" at +0x48 (kind 0xa, flags 0x1); "gazeOffset" at +0x50 (kind 0x7, flags 0x0); then the registry's entry (0x50e189) */
 inline void registerSpActData()
 {
     Owner05943280 *saved = D_16dc090;
@@ -173,7 +173,7 @@ inline void registerSpActData()
         fields.push(field);
         field.set(0xa, 0x1, Name("narrowJumpType", false), noTypeName(), 0x48);
         fields.push(field);
-        field.set(0xa, 0x1, Name("gazeOffset", false), noTypeName(), 0x50);
+        field.set(0x7, 0x0, Name("gazeOffset", false), noTypeName(), 0x50);
         fields.push(field);
         fields.lock.unlock();
         D_57da740 = FUN_00cbb0e0(D_5945a38, spActDataName(), D_5949950[0].index, 0x70, &fields,
@@ -205,7 +205,7 @@ inline void registerAiSpPathNode()
 /* derived names: the registration of the class "AiSpPathEdge" under "PathEdge" (0x290 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under
- * the array's lock: "charaType" at +0x258 (kind 0x0, flags 0x0, on the table charaTypeNames); "forward" at +0x260 (kind 0xc, flags 0x0); "backward" at +0x268 (kind 0xc, flags 0x0); "Hash" at +0x270 (kind 0xc, flags 0x0); then the registry's entry (0x50f02c) */
+ * the array's lock: "charaType" at +0x258 (kind 0x0, flags 0x0, on the table charaTypeNames); "forward" at +0x260 (kind 0xc, flags 0x0); "backward" at +0x268 (kind 0xc, flags 0x0); "Hash" at +0x270 (kind 0x1, flags 0xb); then the registry's entry (0x50f02c) */
 inline void registerAiSpPathEdge()
 {
     Owner05943280 *saved = D_16dc090;
@@ -229,7 +229,7 @@ inline void registerAiSpPathEdge()
         fields.push(field);
         field.set(0xc, 0x0, Name("backward", false), spActDataName(), 0x268);
         fields.push(field);
-        field.set(0xc, 0x0, Name("Hash", false), noTypeName(), 0x270);
+        field.set(0x1, 0xb, Name("Hash", false), noTypeName(), 0x270);
         fields.push(field);
         fields.lock.unlock();
         D_57da750 = FUN_00cbb0e0(D_5945a38, aiSpPathEdgeName(), pathEdgeName().index, 0x290,
@@ -261,7 +261,7 @@ inline void registerAiSpPath()
 /* derived names: the registration of the class "AiSpActDebugPlayButton" under "Entity" (0x260 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under
- * the array's lock: "dirType" at +0x238 (kind 0x0, flags 0x0, on the table dirTypeNames); "flags" at +0x248 (kind 0x1, flags 0x0, on the table flagsNames); "playErrorActName" at +0x24c (kind 0xa, flags 0x0); "dispErrorElapsedTime" at +0x250 (kind 0xa, flags 0x0); then the registry's entry (0x50ff88) */
+ * the array's lock: "dirType" at +0x238 (kind 0x0, flags 0x0, on the table dirTypeNames); "flags" at +0x248 (kind 0x1, flags 0x0, on the table flagsNames); "playErrorActName" at +0x24c (kind 0xa, flags 0x0); "dispErrorElapsedTime" at +0x250 (kind 0x4, flags 0x0); then the registry's entry (0x50ff88) */
 inline void registerAiSpActDebugPlayButton()
 {
     Owner05943280 *saved = D_16dc090;
@@ -288,7 +288,7 @@ inline void registerAiSpActDebugPlayButton()
         fields.push(field);
         field.set(0xa, 0x0, Name("playErrorActName", false), noTypeName(), 0x24c);
         fields.push(field);
-        field.set(0xa, 0x0, Name("dispErrorElapsedTime", false), noTypeName(), 0x250);
+        field.set(0x4, 0x0, Name("dispErrorElapsedTime", false), noTypeName(), 0x250);
         fields.push(field);
         fields.lock.unlock();
         D_57da760 = FUN_00cbb0e0(D_5945a38, aiSpActDebugPlayButtonName(), entityName().index, 0x260,

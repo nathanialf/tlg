@@ -66,6 +66,7 @@ class Node01375860 : public Object016b85e0 /* derived name */
  * overriders of the base at +0x30's last two. */
 class Object013752a0 /* derived name */
     : public Object0137bcf0,
+      public Params016b0c50,
       public Object016c7d80
 {
   public:
@@ -76,16 +77,10 @@ class Object013752a0 /* derived name */
     void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38, in both vtables */
 
     /* +0x130 to +0x154: the record's ripple floats and its wait (+0x90 to
-     * +0xb4 of Object0137bcf0) */
-    u8 unknown158[0x1fc - 0x158];
-    float unknown1fc; /* +0x1fc: with +0x200, tested against 0 by FUN_01376390 */
-    float unknown200; /* +0x200 */
-    u8 unknown204[0x254 - 0x204];
-    int unknown254; /* returned by FUN_01376380 */
-    int unknown258; /* +0x258 */
-    u8 unknown25c[0x4];
-    int unknown260; /* +0x260 */
-    u8 unknown264[0x2e8 - 0x264];
+     * +0xb4 of Object0137bcf0); +0x154 to +0x2e8 the parameters
+     * (Params016b0c50: normalAngle and normalAngleRange at +0x1fc and +0x200
+     * tested against 0 by FUN_01376390, textureFilter at +0x254 returned by
+     * FUN_01376380, waterHitCheck +0x258, depthTes +0x260) */
     Array002e2940<u32> array2e8; /* +0x2e8: element type not traced (its block given back alone) */
     u8 unknown300[0x340 - 0x300];
     int unknown340; /* +0x340 */

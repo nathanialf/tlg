@@ -57,6 +57,30 @@ struct Buffer01392d50 { /* derived name */
     int unknown10; /* +0x10 */
 };
 
+/* derived names: one ripple handed to the simulation (FUN_00b21930 copies
+ * it in under the simulation's lock), 0x24 bytes */
+struct Ripple008f2f80 { /* derived name */
+
+    /* every value taken before the first store (0x8f30c7 to 0x8f3104,
+     * after the random phase's call) */
+    Ripple008f2f80(float force_, float size_, float x_, float z_, float phase_, float inverse_,
+                   float width_, float height_, float scale_)
+        : force(force_), size(size_), x(x_), z(z_), phase(phase_), inverse(inverse_), width(width_),
+          height(height_), scale(scale_)
+    {
+    }
+
+    float force;   /* +0x0 */
+    float size;    /* +0x4 */
+    float x;       /* +0x8 */
+    float z;       /* +0xc */
+    float phase;   /* +0x10 */
+    float inverse; /* +0x14 */
+    float width;   /* +0x18 */
+    float height;  /* +0x1c */
+    float scale;   /* +0x20 */
+};
+
 class Object016b54b8;
 
 /* derived names: the water simulation the modifier owns through +0x108,
@@ -98,42 +122,20 @@ struct Object01392d50 /* derived name */
     u8 unknown264[0x4];                         /* +0x264 */
     void *block268;                             /* +0x268 */
     void *block270;                             /* +0x270 */
-    Array01343a80<u32> array278;                /* +0x278: elements not traced */
-    int unknown290;                             /* +0x290 */
-    Lock059458a4 lock;                          /* +0x294 */
-    int unknown298;                             /* +0x298 */
+    /* +0x278: the ripples FUN_00b21930 adds (0x24 bytes apart: `lea rcx,
+     * [r14+r14*8]` and the element's 0x24-byte copy at 0xb21b9f) */
+    Array01343a80<Ripple008f2f80> ripples;
+    int unknown290;    /* +0x290 */
+    Lock059458a4 lock; /* +0x294 */
+    int unknown298;    /* +0x298 */
 };
 
 static_assert(offsetof(Object01392d50, buffers) == 0x160 &&
-                  offsetof(Object01392d50, array278) == 0x278 &&
+                  offsetof(Object01392d50, ripples) == 0x278 &&
                   offsetof(Object01392d50, lock) == 0x294 && sizeof(Object01392d50) == 0x2a0,
               "Object01392d50");
 
-/* derived names: one ripple handed to the simulation (FUN_00b21930 copies
- * it in under the simulation's lock), 0x24 bytes */
-struct Ripple008f2f80 { /* derived name */
-
-    /* every value taken before the first store (0x8f30c7 to 0x8f3104,
-     * after the random phase's call) */
-    Ripple008f2f80(float force_, float size_, float x_, float z_, float phase_, float inverse_,
-                   float width_, float height_, float scale_)
-        : force(force_), size(size_), x(x_), z(z_), phase(phase_), inverse(inverse_), width(width_),
-          height(height_), scale(scale_)
-    {
-    }
-
-    float force;   /* +0x0 */
-    float size;    /* +0x4 */
-    float x;       /* +0x8 */
-    float z;       /* +0xc */
-    float phase;   /* +0x10 */
-    float inverse; /* +0x14 */
-    float width;   /* +0x18 */
-    float height;  /* +0x1c */
-    float scale;   /* +0x20 */
-};
-
-/* a ripple added to the simulation under its lock (not written): given the
+/* a ripple added to the simulation under its lock (leaf_00b21930.cpp): given the
  * address of the modifier's simulation pointer, read again at each use */
 void FUN_00b21930(Object01392d50 **simulation, const Ripple008f2f80 *ripple); /* derived name */
 

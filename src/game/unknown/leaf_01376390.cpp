@@ -93,7 +93,7 @@ static void makeBuffer(JsDevice *device, unsigned size, JsUnknown **buffer) /* d
 // NONMATCHING: 140 of 143, the rest the base's tail after the +0x58 store: `vmovaps xmm0, [rbx+0x10]; vmovaps [rbx+0x10], xmm0; mov dword [rbx+0x200], 1` (the 16 bytes at +0x10 written back onto themselves, then the first of the four words set again; at IR the copy must read through an address not yet seen as +0x10, or DSE drops the first word's earlier store and InstCombine the copy): source not found
 int Object016cc478::FUN_01376390(Context01376390 *context)
 {
-    context->unknown44 = unknown1fc != 0.0f || unknown200 != 0.0f;
+    context->unknown44 = normalAngle != 0.0f || normalAngleRange != 0.0f;
     if (View01376390 *view = context->view) {
         view->set55c(unknown3b4, unknown3b0);
     }

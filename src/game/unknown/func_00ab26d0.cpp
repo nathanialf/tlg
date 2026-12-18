@@ -45,14 +45,13 @@ struct ArgumentReader00c8c290 { /* derived name */
 };
 
 /* derived names: an object of D_582a300's type (leaf_00aac4b0.cpp) and the
- * object at its +0x28 */
-struct Target00ab1a60; /* derived name */
-
+ * node at its +0x28 (FUN_00a9a240 takes its reader lock at +0x30, its
+ * components at +0x58 and its point and turn at +0x120 and +0x140) */
 class Interest00ab1a60 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[0x4];
-    Target00ab1a60 *unknown28; /* +0x28 */
+    Object016b85e0 *unknown28; /* +0x28 */
 };
 
 extern Type00503fb0 *D_5829020; /* derived name: the AI's type (leaf_00aaef50.cpp) */
@@ -60,8 +59,8 @@ extern Type00503fb0 *D_582a300; /* derived name: the interest's type */
 extern Type00503fb0 *D_5829dd0; /* derived name: the locator's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00a9a240(Locator00ab1a60 *locator, Target00ab1a60 *target, Float4A *position,
-                  Float4 *rotation);                                  /* derived name */
+void FUN_00a9a240(Locator00ab1a60 *locator, Object016b85e0 *target, Float4A *position,
+                  Float4A *rotation);                                 /* derived name */
 void FUN_00a9a090(Locator00ab1a60 *locator, Locator00ab1a60 *parent); /* derived name */
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);   /* derived name */
 
@@ -99,8 +98,8 @@ int FUN_00ab1a60(lua_State *state) /* derived name */
         return 0;
     Locator00ab1a60 *attached = static_cast<Locator00ab1a60 *>(child);
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4 rotation;
-    rotation = Float4(VECTOR_W);
+    Float4A rotation;
+    rotation = Float4A(VECTOR_W);
     FUN_00a9a240(parent, interest->unknown28, &position, &rotation);
     FUN_00a9a090(attached, parent);
     FUN_00c57c10(attached, &position);
@@ -144,8 +143,8 @@ int FUN_00ab1d60(lua_State *state)
     Locator00ab1a60 *locator = static_cast<Locator00ab1a60 *>(object);
     locator->resetSettings();
     FUN_00c57c10(locator, &point);
-    Float4 rotation;
-    rotation = Float4(VECTOR_W);
+    Float4A rotation;
+    rotation = Float4A(VECTOR_W);
     FUN_00c57f00(locator, &rotation);
     pushNumber(state, 1.0f);
     return 1;

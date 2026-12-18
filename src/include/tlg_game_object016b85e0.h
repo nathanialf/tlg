@@ -8,6 +8,7 @@
 
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -225,8 +226,13 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * (FUN_00589590); also read and written as flags: bit 1 tested by
      * FUN_00c57c10, 0x200 set and cleared by FUN_004ef5c0 */
     int unknown24;
-    int treeSize;  /* +0x28: registered "treeSize" */
-    int unknown2c; /* +0x2c: zero from the constructor */
+    int treeSize; /* +0x28: registered "treeSize" */
+    /* +0x2c: a spin lock, free from the constructor: taken with `lock
+     * cmpxchg [node+0x2c]` and the timer wait by slot 7 (0xc59041) and by the
+     * setters of the position, the rotation and the scale (0xc57d4b,
+     * 0xc5803c, 0xc582fb) and FUN_00c58450 / FUN_00c587f0 (0xc585a3,
+     * 0xc5893e) */
+    Lock059458a4 lock2c; /* derived name */
     /* +0x30: the reader count (FUN_01331c10 takes it, an atomic decrement
      * drops it); a writer holds 0x10000 (slots 5 and 6, the destructor) */
     ReadLock01331c10 readers;
@@ -354,7 +360,8 @@ void FUN_00c57c10(Object016b85e0 *node, const Float4A *point);
 
 /* derived name: the node turned to a rotation (0xc57f00, not written);
  * its callers pass the node in rdi and a rotation on their stack in rsi
- * (0xab1ccb, 0xe6d3b9). The one declaration of it. */
-void FUN_00c57f00(Object016b85e0 *node, const Float4 *rotation);
+ * (0xab1ccb, 0xe6d3b9), which it reads aligned (`vmovaps xmm0, [rsi]` at
+ * 0xc5817e). The one declaration of it. */
+void FUN_00c57f00(Object016b85e0 *node, const Float4A *rotation);
 
 #endif

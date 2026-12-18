@@ -103,7 +103,7 @@ inline Object016cac28 &queryTypeNames05832e38() /* derived name */
 /* derived names: the registration of the class "Navmesh" under "Entity" (0x4e0 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under
- * the array's lock: "creationFlags" at +0x4b8 (kind 0x1, flags 0x0, on the table creationFlagsNames); "userFlagType" at +0x4bc (kind 0x0, flags 0x0, on the table userFlagTypeNames); "DebugDraw" at +0x4c0 (kind 0x1, flags 0x0, on the table debugDrawNames); "Path" at +0x4a8 (kind 0xc, flags 0x0); "dispColor" at +0x4a0 (kind 0x9, flags 0x0); "agentHeight" at +0x4c4 (kind 0x4, flags 0x0); "agentRadius" at +0x4c8 (kind 0x4, flags 0x0); "agentMaxClimb" at +0x4cc (kind 0x4, flags 0x0); "agentMaxSlope" at +0x4d0 (kind 0x4, flags 0x0); "agentDisableRadiusOnTheCliff" at +0x4d8 (kind 0x1, flags 0x0); "regionMinSize" at +0x4d4 (kind 0x4, flags 0x0); "pathType" at +0x4b0 (kind 0xa, flags 0x0); "subType" at +0x4b4 (kind 0xa, flags 0x0); "Idle" at +0x4dc (kind 0xa, flags 0x0); then the registry's entry (0x90b3d0) */
+ * the array's lock: "creationFlags" at +0x4b8 (kind 0x1, flags 0x0, on the table creationFlagsNames); "userFlagType" at +0x4bc (kind 0x0, flags 0x0, on the table userFlagTypeNames); "DebugDraw" at +0x4c0 (kind 0x1, flags 0x0, on the table debugDrawNames); "Path" at +0x4a8 (kind 0xc, flags 0x0); "dispColor" at +0x4a0 (kind 0x9, flags 0x0); "agentHeight" at +0x4c4 (kind 0x4, flags 0x0); "agentRadius" at +0x4c8 (kind 0x4, flags 0x0); "agentMaxClimb" at +0x4cc (kind 0x4, flags 0x0); "agentMaxSlope" at +0x4d0 (kind 0x4, flags 0x0); "agentDisableRadiusOnTheCliff" at +0x4d8 (kind 0x1, flags 0x0); "regionMinSize" at +0x4d4 (kind 0x4, flags 0x0); "pathType" at +0x4b0 (kind 0xa, flags 0x0); "subType" at +0x4b4 (kind 0xa, flags 0x0); "Idle" at +0x4dc (kind 0x1, flags 0x3); then the registry's entry (0x90b3d0) */
 inline void registerNavmesh()
 {
     Owner05943280 *saved = D_16dc090;
@@ -165,7 +165,7 @@ inline void registerNavmesh()
         fields.push(field);
         field.set(0xa, 0x0, Name("subType", false), noTypeName(), 0x4b4);
         fields.push(field);
-        field.set(0xa, 0x0, Name("Idle", false), noTypeName(), 0x4dc);
+        field.set(0x1, 0x3, Name("Idle", false), noTypeName(), 0x4dc);
         fields.push(field);
         fields.lock.unlock();
         D_581fe00 = FUN_00cbb0e0(D_5945a38, navmeshName(), entityName().index, 0x4e0, &fields,
@@ -197,7 +197,7 @@ inline void registerNavmeshManager()
 /* derived names: the registration of the class "NavmeshChecker" under "Entity" (0x290 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under
- * the array's lock: "queryType" at +0x23c (kind 0x0, flags 0x0, on the table queryTypeNames); "inFromExtents" at +0x270 (kind 0x7, flags 0x0); "inToExtents" at +0x280 (kind 0x7, flags 0x0); "areaId" at +0x250 (kind 0x1, flags 0x0); "areaCost" at +0x254 (kind 0x4, flags 0x0); "yfit" at +0x258 (kind 0x0, flags 0x0); "raycastVUpperLimit" at +0x25c (kind 0x4, flags 0x0); "raycastVBack" at +0x260 (kind 0x0, flags 0x0); "navmeshName" at +0x238 (kind 0x0, flags 0x0); then the registry's entry (0x90cd1e) */
+ * the array's lock: "queryType" at +0x23c (kind 0x0, flags 0x0, on the table queryTypeNames); "inFromExtents" at +0x270 (kind 0x7, flags 0x0); "inToExtents" at +0x280 (kind 0x7, flags 0x0); "areaId" at +0x250 (kind 0x1, flags 0x0); "areaCost" at +0x254 (kind 0x4, flags 0x0); "yfit" at +0x258 (kind 0x0, flags 0x0); "raycastVUpperLimit" at +0x25c (kind 0x4, flags 0x0); "raycastVBack" at +0x260 (kind 0x0, flags 0x0); "navmeshName" at +0x238 (kind 0xa, flags 0x0); then the registry's entry (0x90cd1e) */
 inline void registerNavmeshChecker()
 {
     Owner05943280 *saved = D_16dc090;
@@ -237,7 +237,7 @@ inline void registerNavmeshChecker()
         fields.push(field);
         field.set(0x0, 0x0, Name("raycastVBack", false), noTypeName(), 0x260);
         fields.push(field);
-        field.set(0x0, 0x0, Name("navmeshName", false), noTypeName(), 0x238);
+        field.set(0xa, 0x0, Name("navmeshName", false), noTypeName(), 0x238);
         fields.push(field);
         fields.lock.unlock();
         D_5832e28 = FUN_00cbb0e0(D_5945a38, navmeshCheckerName(), entityName().index, 0x290,

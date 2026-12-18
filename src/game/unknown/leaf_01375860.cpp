@@ -40,7 +40,7 @@ int Object016cc478::slot0(Context01375860 *context)
         this->context->unknownfc = 1;
     Node01375860 *owner = node;
     if (!owner->unknown330) {
-        const int enabled = unknown258 == 1;
+        const int enabled = waterHitCheck == 1;
         owner->unknown330 = enabled;
         if (enabled)
             owner->unknown334 = enabled;
@@ -48,7 +48,7 @@ int Object016cc478::slot0(Context01375860 *context)
     if (unknown384)
         node->unknown334 = 1;
     unknown400 = waitTime;
-    this->context->unknown1c = unknown260;
+    this->context->unknown1c = depthTes;
     if (array2e8.size() == 0)
         return 0;
 

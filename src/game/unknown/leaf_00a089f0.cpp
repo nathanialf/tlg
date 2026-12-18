@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_relocater00a089f0.h"
 
 /* derived names: the script C function "RBRelocater_Prepare" ("rigid
  * bodies Prepare in RBRelocateExt."; FUN_00a07af0's registration, lea at
@@ -10,20 +11,6 @@
  * called and its rows at +0x140 and +0x120 copied to +0x60 and +0x70, and
  * the int at +0x80 set to 1; with none the int is 0. Returns 0 (no
  * results). The C function's own name is unknown. */
-/* derived names: the relocater: the node at +0x28, two rows taken from it
- * and whether they were */
-class Relocater00a089f0 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x4];
-    Object016b85e0 *node; /* +0x28 */
-    u8 unknown30[0x18];
-    Array05943280<Ref00503fb0<Object01343880>> bodies; /* +0x48: the rigid bodies registered */
-    Float4A unknown60;                                 /* +0x60 */
-    Float4A unknown70;                                 /* +0x70 */
-    int unknown80;                                     /* +0x80 */
-};
-
 extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
 extern Type00503fb0 *D_5946a58; /* derived name: the rigid body's type */
 

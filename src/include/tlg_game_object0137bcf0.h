@@ -15,7 +15,7 @@
  * (Object013752a0) holds it at +0xa0. Both constructors store the same
  * defaults in the same order, the record's ripple floats included (+0x90 to
  * +0xac: 0xb388f0.. in FUN_00b386f0, 0x9235e3.. in FUN_009232e0), so the
- * record ends after them at +0xb8. Its destructor's members are destroyed
+ * record's data ends after them and the wait at +0xb4. Its destructor's members are destroyed
  * from the last to the first, each a counted reference dropped with its
  * pointer cleared first (0x137bcf0 runs where a member, a local or an
  * array's element is destroyed: +0x60 of the class at 0x16b5860, 0x137bac0).
@@ -92,7 +92,116 @@ struct Object0137bcf0 /* derived name */
     float rippleProjMaxZ;        /* +0xa8: "rippleProjMaxZ" */
     float rippleOffestY;         /* +0xac: "rippleOffestY" */
     float waitTime;              /* +0xb0: "waitTime" */
-    u8 padb4[0x4];
+    /* +0xb4: tail padding (the size 0xb8 is the references' alignment),
+     * which a class holding the record as a base reuses: the parameters of
+     * the class at 0x16b0c50 begin there (+0x114 with the record at +0x60,
+     * FUN_0091b770) */
+};
+
+/* derived names but the registered ones: a particle generator's second
+ * record of parameters, without a vtable, 0x194 bytes, registered by
+ * "TricoParticleGeneratorNormal" (regs.txt: FUN_0091bb60 0x92312b, 0x2a8
+ * bytes) from +0x114 to +0x2a4. Two classes hold it as a base after
+ * Object0137bcf0, laid out in that record's tail padding and constructed
+ * before their vptr stores, so its first zeros join the record's wait in one
+ * clear: the class at 0x16b0c50 at +0x114 (FUN_0091b770, 0x91ba11: +0x110 to
+ * +0x15f) and Object013752a0 at +0x154 (FUN_009232e0, 0x92360f: +0x150 to
+ * +0x19f), the same defaults in the same order in both. The offsets below
+ * are the first class's (0x40 more in Object013752a0). */
+struct Params016b0c50 /* derived name */
+{
+    Params016b0c50()
+        : generateOffsetType(0), generateOffset{0.0f, 0.0f, 0.0f},
+          generateOffsetRange{0.0f, 0.0f, 0.0f}, distributionRate(0.0f), distributionRate134(0.0f),
+          gravityRange(0.0f), gravityRange13c{0.0f, 0.0f, 0.0f}, cornAngle(0.0f), initSpeed(0.0f),
+          initSpeedRange(0.0f), accelerationLowInit(0.0f), aspectFix(0.0f),
+          scaleVelocityRange(0.0f), scaleRangeVec2{-1.0f, -1.0f},
+          scaleVelocityRangeVec2{0.0f, 0.0f}, scaleOffset{1.0f, 1.0f}, scaleVelocity{0.0f, 0.0f},
+          isMultiplyEmitterScale(0), alignPath(0), aspectFix188(0), initRotateX(0.0f),
+          initRotateY(0.0f), initRotateZ(0.0f), initRotateXRange(0.0f), initRotateYRange(0.0f),
+          initRotateZRange(0.0f), initRotateVelocityX(0.0f), initRotateVelocityY(0.0f),
+          initRotateVelocityZ(0.0f), initRotateVelocityXRange(0.0f), initRotateVelocityYRange(0.0f),
+          initRotateVelocityZRange(0.0f), normalAngle(0.0f), normalAngleRange(0.0f),
+          beginColor{1.0f, 1.0f, 1.0f}, beginColorRange{0.0f, 0.0f, 0.0f},
+          endColor{1.0f, 1.0f, 1.0f}, endColorRange{0.0f, 0.0f, 0.0f}, brightRange(0.0f),
+          alphaOffset(1.0f), alphaRange(0.0f), fadeInOffset(0.0f), fadeInRange(0.0f),
+          fadeOutOffset(0.0f), fadeOutRange(0.0f), flip(0), textureFilter(0), waterHitCheck(0),
+          waterDepthTest(0), depthTes(1), inWaterIntensity(0), waterHitSizeCoff(0.5f),
+          instanceAspectFix(0), instanceScaleRange{0.0f, 0.0f},
+          instanceScaleVelocityRange{0.0f, 0.0f}, instanceScaleOffset{1.0f, 1.0f},
+          instanceScaleVelocity{0.0f, 0.0f}, instanceScaleCoff{1.0f, 1.0f},
+          instanceScaleOffsetResistance{0.0f, 0.0f}, instanceScaleRangeXYZ{0.0f, 0.0f, 0.0f},
+          instanceScaleVelocityRangeXYZ{0.0f, 0.0f, 0.0f}, instanceScaleOffsetXYZ{1.0f, 1.0f, 1.0f},
+          instanceScaleVelocityXYZ{0.0f, 0.0f, 0.0f}, instanceScaleCoffXYZ{1.0f, 1.0f, 1.0f},
+          instanceScaleOffsetResistanceXYZ{0.0f, 0.0f, 0.0f}
+    {
+    }
+
+    int generateOffsetType;              /* +0x114 */
+    float generateOffset[3];             /* +0x118 */
+    float generateOffsetRange[3];        /* +0x124 */
+    float distributionRate;              /* +0x130 */
+    float distributionRate134;           /* +0x134: registered "distributionRate" a second time */
+    float gravityRange;                  /* +0x138 */
+    float gravityRange13c[3];            /* +0x13c: registered "gravityRange" a second time */
+    float cornAngle;                     /* +0x148 */
+    float initSpeed;                     /* +0x14c */
+    float initSpeedRange;                /* +0x150 */
+    float accelerationLowInit;           /* +0x154 */
+    float aspectFix;                     /* +0x158 */
+    float scaleVelocityRange;            /* +0x15c */
+    float scaleRangeVec2[2];             /* +0x160 */
+    float scaleVelocityRangeVec2[2];     /* +0x168 */
+    float scaleOffset[2];                /* +0x170 */
+    float scaleVelocity[2];              /* +0x178 */
+    int isMultiplyEmitterScale;          /* +0x180 */
+    int alignPath;                       /* +0x184: registered "_alignPath" */
+    int aspectFix188;                    /* +0x188: registered "aspectFix" a second time */
+    float initRotateX;                   /* +0x18c */
+    float initRotateY;                   /* +0x190 */
+    float initRotateZ;                   /* +0x194 */
+    float initRotateXRange;              /* +0x198 */
+    float initRotateYRange;              /* +0x19c */
+    float initRotateZRange;              /* +0x1a0 */
+    float initRotateVelocityX;           /* +0x1a4 */
+    float initRotateVelocityY;           /* +0x1a8 */
+    float initRotateVelocityZ;           /* +0x1ac */
+    float initRotateVelocityXRange;      /* +0x1b0 */
+    float initRotateVelocityYRange;      /* +0x1b4 */
+    float initRotateVelocityZRange;      /* +0x1b8 */
+    float normalAngle;                   /* +0x1bc */
+    float normalAngleRange;              /* +0x1c0 */
+    float beginColor[3];                 /* +0x1c4 */
+    float beginColorRange[3];            /* +0x1d0 */
+    float endColor[3];                   /* +0x1dc */
+    float endColorRange[3];              /* +0x1e8 */
+    float brightRange;                   /* +0x1f4 */
+    float alphaOffset;                   /* +0x1f8 */
+    float alphaRange;                    /* +0x1fc */
+    float fadeInOffset;                  /* +0x200 */
+    float fadeInRange;                   /* +0x204 */
+    float fadeOutOffset;                 /* +0x208 */
+    float fadeOutRange;                  /* +0x20c */
+    int flip;                            /* +0x210 */
+    int textureFilter;                   /* +0x214 */
+    int waterHitCheck;                   /* +0x218 */
+    int waterDepthTest;                  /* +0x21c */
+    int depthTes;                        /* +0x220 */
+    int inWaterIntensity;                /* +0x224 */
+    float waterHitSizeCoff;              /* +0x228 */
+    int instanceAspectFix;               /* +0x22c */
+    float instanceScaleRange[2];         /* +0x230 */
+    float instanceScaleVelocityRange[2]; /* +0x238 */
+    float instanceScaleOffset[2];        /* +0x240 */
+    float instanceScaleVelocity[2];      /* +0x248 */
+    float instanceScaleCoff[2];          /* +0x250 */
+    float instanceScaleOffsetResistance[2];    /* +0x258 */
+    float instanceScaleRangeXYZ[3];            /* +0x260 */
+    float instanceScaleVelocityRangeXYZ[3];    /* +0x26c */
+    float instanceScaleOffsetXYZ[3];           /* +0x278 */
+    float instanceScaleVelocityXYZ[3];         /* +0x284 */
+    float instanceScaleCoffXYZ[3];             /* +0x290 */
+    float instanceScaleOffsetResistanceXYZ[3]; /* +0x29c */
 };
 
 #endif
