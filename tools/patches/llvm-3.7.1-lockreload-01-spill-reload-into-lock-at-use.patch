@@ -1,0 +1,91 @@
+llvm-3.7.1 local rule: after register allocation, the data edge from a reload
+of a spill slot into a locked instruction takes no cycle
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY
+(ScheduleDAGInstrs::buildSchedGraph with IsPostRA, after the DAG is built;
+the pre-RA MachineScheduler's DAG is unchanged): every Data edge into an x86
+locked instruction (LOCK_*, LXADD, LCMPXCHG, XCHG with memory) from a reload
+of a spill slot (a load that does not store, has no unmodeled side effects
+and one memory operand, whose pseudo value is a FixedStack object the frame
+marks as a spill slot) takes latency 0 (the load's write latency, 5 on
+btver2, before). The reload's height is then its lock's: the lock's register
+inputs (height lock + 1) are taken first and the reload stays at its use,
+where the spiller put it (InlineSpiller::insertReload, before the use).
+Unchanged: every other load (a heap or global load, a load of a named local),
+a reload into any other instruction (the same edge at 0 into every user moves
+1,476 rows), order, anti and output edges, the heights' rule, the queue.
+
+Question (round 1920X; D120 "What it leaves", the base's 233 / 95 pairs):
+the base reloads a lock's spilled address after the exchange's constants
+(0x369782 `xor ecx, ecx; mov eax, 1; mov rbx, [stack guard]; mov rdx,
+[rbp-0x80]; lock cmpxchg [rdx], ecx`); 3.7.1 takes the reload first by
+height (8 against 4). Base census (x1920/cen20.py, cen20b.py): a frame
+reload of the lock's address with every constant input above it 862, below
+it 16 (each at a block or call-region top); [rsp+X] reloads 62 / 5; a heap
+load of the address the other way, 217 first / 20 after.
+
+Measured (round 1920X, scratch-archive/x1920/STATE.txt: a full build of
+main's patches with this one; tree x's game module at origin/main d0d2cbf9
+and the 85 src/sce objects): 28 functions change, 0 rows' symbols; the
+src/sce objects byte-identical. Newly equal FUN_0046de30, FUN_00a45680,
+FUN_0133fcb0, and tree s's FUN_003695e0, FUN_003697d0.
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -571,6 +571,46 @@
+   }
+ }
+ 
++/// After allocation, the data edge from a reload of a spill slot into a locked
++/// instruction takes no cycle: the reload of a lock's spilled operand is taken
++/// at its use, after the lock's other inputs.
++static void reloadIntoLockAtUse(std::vector<SUnit> &SUnits,
++                                MachineFunction &MF) {
++  const TargetInstrInfo *TII = MF.getSubtarget().getInstrInfo();
++  const MachineFrameInfo *MFI = MF.getFrameInfo();
++  for (SUnit &SU : SUnits) {
++    if (!SU.isInstr())
++      continue;
++    const MachineInstr *MI = SU.getInstr();
++    StringRef N = TII->getName(MI->getOpcode());
++    if (!N.startswith("LOCK_") && !N.startswith("LXADD") &&
++        !N.startswith("LCMPXCHG") && !(N.startswith("XCHG") && MI->mayStore()))
++      continue;
++    SmallVector<SDep, 4> AtUse;
++    for (const SDep &D : SU.Preds) {
++      if (D.getKind() != SDep::Data || D.getLatency() == 0 ||
++          !D.getSUnit()->isInstr())
++        continue;
++      const MachineInstr *PI = D.getSUnit()->getInstr();
++      if (!PI->mayLoad() || PI->mayStore() || PI->hasUnmodeledSideEffects() ||
++          !PI->hasOneMemOperand())
++        continue;
++      const PseudoSourceValue *PSV =
++          (*PI->memoperands_begin())->getPseudoValue();
++      if (!PSV || !isa<FixedStackPseudoSourceValue>(PSV) ||
++          !MFI->isSpillSlotObjectIndex(
++              cast<FixedStackPseudoSourceValue>(PSV)->getFrameIndex()))
++        continue;
++      AtUse.push_back(D);
++    }
++    for (SDep D : AtUse) {
++      SU.removePred(D);
++      D.setLatency(0);
++      SU.addPred(D);
++    }
++  }
++}
++
+ // An x86 LCMPXCHG (8 to 64 bits, 8B, 16B): a locked compare-exchange.
+ static bool isLockedCmpXchg(const SUnit *SU) {
+   const MachineInstr *MI = SU->getInstr();
+@@ -1186,6 +1226,8 @@
+ 
+   if (IsPostRA)
+     delayLockedIncXaddAfterLoads(SUnits, MF);
++  if (IsPostRA)
++    reloadIntoLockAtUse(SUnits, MF);
+ 
+   Defs.clear();
+   Uses.clear();

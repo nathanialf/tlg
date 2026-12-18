@@ -155,14 +155,14 @@ class Object016bf7b0 : public Object016ca148 /* derived name */
 };
 
 /* FUN_00f691a0 */
-// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
-// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
-// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
-// static's three zero ints stored one by one in the base, the first two merged into a qword here;
-// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
-// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
-// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
-// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
+// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
+// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
+// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
+// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
+// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
+// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
+// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf670::slot4()
 {
     FUN_00f67000(this, 0, 4);
@@ -178,14 +178,14 @@ void Object016bf670::slot4()
 }
 
 /* FUN_00f69920 */
-// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
-// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
-// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
-// static's three zero ints stored one by one in the base, the first two merged into a qword here;
-// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
-// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
-// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
-// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
+// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
+// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
+// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
+// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
+// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
+// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
+// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf710::slot4()
 {
     FUN_00f67000(this, 0, 7);
@@ -201,14 +201,14 @@ void Object016bf710::slot4()
 }
 
 /* FUN_00f69b60 */
-// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
-// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
-// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
-// static's three zero ints stored one by one in the base, the first two merged into a qword here;
-// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
-// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
-// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
-// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
+// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
+// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
+// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
+// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
+// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
+// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
+// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf760::slot4()
 {
     FUN_00f67000(this, 0, 7);
@@ -224,14 +224,14 @@ void Object016bf760::slot4()
 }
 
 /* FUN_00f69da0 */
-// NONMATCHING: 46/129, 574 bytes against 569 (round 1151B, four compiles; round 1451S, two): the
-// frame and the shared static are the base's (the lookup an inline member of Object016ca148 whose
-// local static every override reads, 0x5ace970); left, the same in each of the four: (1) the
-// static's three zero ints stored one by one in the base, the first two merged into a qword here;
-// (2) the record's copy: the base moves the rotation with one `vmovaps` (the copy member by member:
-// two vector moves, then the ints as a dword and a qword), here Float4A's lane copy constructor gives
-// four dword moves, each load chained after the previous store; a trivially copyable rotation makes
-// the position and rotation one 32-byte copy (two ymm moves for the 0x30-byte record, compiled)
+// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
+// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
+// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
+// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
+// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
+// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
+// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
+// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf7b0::slot4()
 {
     FUN_00f67000(this, 0, 16);

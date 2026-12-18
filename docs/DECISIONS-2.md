@@ -1618,3 +1618,95 @@ installed compiler's) and the 85 src/sce objects (byte-identical); with it in pl
 compiler 28 functions change, none a row's symbol: 3 by frmstore-02, 13 by lockload-01, 12 by lockinput-01 (each rule
 alone, disjoint). 16 functions become equal and are rowed with the rules (rows.patch); the libraries (LLVM 3.3,
 config/flags.base.txt:208) are another compiler and do not take the patches.
+
+## D122. After allocation a lock's reload of its spilled operand is taken at its use, after the lock's other inputs: lockreload-01, a local rule (2026-12-18)
+
+**The question.** D120 ("What it leaves") named the base's pairs where a constant input of a locked exchange is above
+the frame reload of the exchange's own address (0x1b0b98 `mov eax, -1; mov rdx, [rbp-0x48]; lock xadd [rdx], eax`).
+This build always reloads first. Four drafts of tree s differ from the base by this order alone: FUN_00ce50e0 at
+0xce5200 (168/177), FUN_0133fcb0 at 0x13400b0 (269/272), FUN_003695e0 and FUN_003697d0 at 0x36977b and the same
+place of the twin (121/125 each). Tree s read it as the allocator's split point (a reload at the block's top against
+one at the use; `s2004/STATE.txt` 2837, 2900, 2939).
+
+**Where the reload is made (llvm-3.7.1 with main's patches; round 1920X, the debug build, tree s's single-unit
+`lto.bc` of the three units, `scratch-archive/x1920/t/`).** At every one of the four sites the allocator puts the
+reload where the base has it. FUN_003695e0 (`369_ra.txt` 1538-1590): the region split of the lock's address spills on
+entry to BB#7 (`leaveIntvAtTop`, SplitKit.cpp:581); the rest of the interval goes to the inline spiller, whose
+spillAroundUses inserts `reload: 1528r MOV64rm <fi#5>` directly before the LCMPXCHG at 1536r
+(InlineSpiller.cpp:1183-1195, 1298-1299), after the constants at 1504r and 1520r. FUN_00ce50e0 (`ce5_ra.txt` 2911:
+reload 2380r, constants 2368r/2376r, use 2384r) and FUN_0133fcb0 (`fcb_ra.txt` 3476: 5800r before 5808r) the same.
+The post-RA list scheduler then lifts the reload: its data edge into the lock is the load's write latency, 5, so its
+height is the lock's plus 5 against the constants' lock plus 1 (`369_pra.txt` 1560-1620: reload 8, `xor ecx, ecx`
+4, `mov eax, 1` 4, the stack guard's GOT load 4; `ce5_pra.txt`: 9 against 5; `fcb_pra.txt`: 15 against 11), and the
+queue takes the highest first (LatencyPriorityQueue.cpp latency_sort). With the post-RA pass off
+(`-post-RA-scheduler=false`, `obj/nopra.o`) this build's order at the paired written sites is the base's: 18 of 18
+constant-above sites, the 1 reload-first site too (`pair20.py cen_base.tsv cen_nopra.tsv`). Tree s's reading is
+refuted: the split is the base's; the scheduler moves the reload.
+
+**What the base separates on.** The load's kind, at a locked instruction only. Census of the base (`x1920/cen20.py`,
+`cen_base.tsv`: every locked xadd, cmpxchg, inc, dec of the game region whose address register a `mov r64, qword ptr
+[rbp - X]` writes in the same block): every constant input above the reload 862 (631 cmpxchg, 231 xadd), and in all
+862 the reload is directly before the lock; the reload above every constant 16, each the first instruction of its
+block or of a region after a call or another lock (0x3b18de, 0x8a791c, 0xe65ad7, 0x131ee04, ...); mixed 14 (an
+unlock's ecx reused: the reload has later readers). Reloads off rsp the same (`cen20b.py`: 62 against 5). A heap load
+of the lock's address is the other way: first 217, after the constants 20 (`cenb_base.tsv`). In the written functions
+the two reload-first sites that pair with ours (0xed7a17, 0xed7f0b) load a named local (`LD8[%instance]`,
+`t/ed79_pra.txt`), not a spill slot. And the base lifts spill reloads everywhere else: the same edge at 0 into every
+user moves 1,476 rows (r3 below). So the rule is a spill slot's reload into a locked instruction.
+
+The edge must be 0, not 1. At 1 the reload ties the constants and, once they are taken, it is the lock's one
+unscheduled predecessor (NumSolelyBlocked 1) and goes before the stack guard's GOT load; the base has that load
+above the reload (0x369782). At 0 the reload's height is the lock's, below every input and below the GOT load.
+
+**Candidates (round 1920X; the debug build's `-rldlk=<n>` over `x1918/mod2/module.lto.bc`, origin/main 7797a0ba;
+control = the debug build with main's three rule switches, objdiff 0 changed against main's compiler's object
+`x1918/obj/cand2.o`).**
+
+| | the data edge from a spill slot's reload | changed | rows moved |
+|---|---|---|---|
+| r1 | into a locked instruction (LOCK_*, LXADD, LCMPXCHG, XCHG with memory): 0 | 25 | 0 |
+| r5 | r1, the lock's address operand only | r1 byte for byte | 0 |
+| r2 | into a locked instruction: 1 | 24 | 0 |
+| r3 | into any instruction: 0 | 2,103 | 1,476 |
+
+(r1's objdiff names FUN_001af750 by its FUN_ part only: the module's `Object016aa5d8::FUN_001af750` is another
+function; the row is src/sce `_ZN14Record001af730D1Ev`, and the 85 src/sce objects compile byte-identical under r1,
+`x1920/sce.sh`.) r2 leaves FUN_0046de30 at 166/168 and FUN_003695e0 at 123/125. r1 is taken.
+
+**The written sites.** Under r1 (`delta_r1.txt`, `sites_r1.txt`): FUN_0046de30 163/168 to EQUAL, FUN_00a45680
+185/189 to EQUAL; tree s's FUN_0133fcb0 272/272, FUN_003695e0 and FUN_003697d0 125/125 (EQUAL), FUN_00ce50e0
+168/177 to 172/177 (left: its second unlock 0xce5361 keeps the GOT load of r13 above the constants and reloads into
+rsi where the base uses rdx: other classes). Nearer FUN_001b0a40 168 to 178/191, FUN_00cb5f90 208 to 210/217,
+FUN_0075de10, FUN_0138b610. One site keeps a difference: 0xa930ed (FUN_00a92c30, 20/314) now reloads after the
+constants as the base does, but our allocation copies the stack guard's GOT value to r15 after it (`mov r15, rbx`, the
+GOT load's height 6 = the reload's), where the base keeps rbx: the GOT load stays below the reload. Five far drafts
+lose one instruction each (FUN_00586470, FUN_00587d10, FUN_007f3430, FUN_0088b2b0, FUN_00e6c620; the anti-dependence
+breaker renames along the new critical path).
+
+**Source forms excluded.** None reaches the edge: the load is the spiller's (a FixedStack spill slot), made where the
+allocator runs out of registers for the lock's address. Tree s's c3 for FUN_003695e0 (the array named through `tail->`
+at each use, no reference local) compiles identical (`s2004/STATE.txt` 2901).
+
+**The decision.** The game line's compiler takes `tools/patches/llvm-3.7.1-lockreload-01-spill-reload-into-lock-at-
+use.patch`: after allocation, every data edge into an x86 locked instruction from a reload of a spill slot (a load
+that does not store, one memory operand, a FixedStack object the frame marks as a spill slot) takes latency 0. NOT
+changed: every other load, a reload into any other instruction, order, anti and output edges, the heights' rule, the
+queue. No public release has it (3.9.1 / 4.0.0 compute the edge from the load's write latency): a local rule.
+
+**The measurement.** Round 1920X (`scratch-archive/x1920/STATE.txt`). A full build of main's source with this patch
+(`x1920/cc/src34`: the pinned tarballs, the host patch and main's 31 in build_llvm.sh's glob order, this one 20th
+after lockload-01, dry-run clean, no offset or fuzz; Release as build_llvm.sh configures it; `cc/build34`) code-generated
+tree x's game module at origin/main d0d2cbf9 (the installed compiler's `module.lto.bc`, `x1920/mod/`): against the
+installed compiler's `module.o` 28 functions change, none a row's symbol (objdiff's one hit, FUN_001af750, is a name
+match: the row is the src/sce object `_ZN14Record001af730D1Ev`); the debug build's `-rldlk=1` gives the same object
+(objdiff 0). The 85 src/sce units compile byte-identical under the installed and the candidate compiler. The libraries
+(LLVM 3.3, config/flags.base.txt:208) do not take the patch. Newly equal in main's module: FUN_0046de30 (168/168),
+FUN_00a45680 (189/189), FUN_0133fcb0 (272/272); in tree s's units FUN_003695e0 and FUN_003697d0 (125/125 each).
+Nearer: FUN_001b0a40 168 to 178/191, FUN_002a7a00 321 to 326/329, FUN_00cfebd0 167 to 173/182, FUN_00cb5f90 208 to
+210/217, FUN_01338b20 116 to 118/168 (its lock-retry reload, the same class), FUN_0138b610 75 to 76/255, FUN_00ce50e0
+(tree s) 168 to 172/177. Further by one to four, all far drafts: FUN_00586470 47 to 43/818, FUN_00587d10, FUN_0075de10,
+FUN_007f3430, FUN_0083ea20, FUN_0088b2b0, FUN_00e6c620. The gate itself was not run with the candidate in place (the
+objdiff covers every row symbol of the module; the IR stages do not use this file).
+
+**What it leaves.** The 16 base reload-first sites are block or region tops whose load is not known to be a spill
+(in the written functions both are named locals). The GOT-load order at 0xa930ed and 0xce5361 (allocation).

@@ -7,6 +7,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
+#include "tlg_game_record00217500.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
 
@@ -62,24 +63,28 @@ class Object016d3ad0 /* derived name */
  * bytes of data: a position, a rotation and three ints, made zero, the
  * unit's VECTOR_W (copied lane by lane: two 64-bit loads and four 32-bit
  * stores) and zeros (the static fallback of the slot-4 overrides,
- * FUN_00f691a0 and its siblings). The rotation's copy constructor is
- * user-provided, so a copy is made member by member: the position with
- * `vmovaps`, then the three ints as one 12-byte copy (the base moves the
- * rotation with `vmovaps` too, this gives four dword moves) */
+ * FUN_00f691a0 and its siblings). The two vectors copy themselves through
+ * their own constructors: a copy of the record is one aligned 16-byte move
+ * for each, then the three ints as one 12-byte copy (0xf69293..0xf692b4; a
+ * record copied whole is two overlapping 32-byte moves, and a rotation
+ * copied with the ints an overlapping pair of 16-byte moves, round 2058S) */
 struct Record00f691a0 { /* derived name */
 
     Record00f691a0()
-        : position(_mm_setzero_ps()),
-          rotation(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown20(0),
-          unknown24(0), unknown28(0)
     {
+        position.set(0.0f, 0.0f, 0.0f, 0.0f);
+        rotation.set(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                     lane(VECTOR_W.v, 3));
+        unknown20 = 0;
+        unknown24 = 0;
+        unknown28 = 0;
     }
 
-    Vec4 position;    /* +0x0 */
-    Float4A rotation; /* +0x10 */
-    int unknown20;    /* +0x20 */
-    int unknown24;    /* +0x24 */
-    int unknown28;    /* +0x28 */
+    Vector00217500 position; /* +0x0 */
+    Vector00217500 rotation; /* +0x10 */
+    int unknown20;           /* +0x20 */
+    int unknown24;           /* +0x24 */
+    int unknown28;           /* +0x28 */
 };
 
 /* derived names: an entry of that table, 0x70 bytes: its kind at +0x0 (the

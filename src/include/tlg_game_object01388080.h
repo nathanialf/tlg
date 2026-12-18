@@ -22,6 +22,8 @@
 #include "tlg_game_object016b89c8.h"
 #include "tlg_game_object00cef280.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_object016b9958.h"
+#include "tlg_game_objectlist.h"
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
@@ -311,7 +313,19 @@ struct CommandQueue05938c40 { /* derived name */
 
     u8 unknown8[0x18];
     void (*callback)(Pass00ce9460 *event); /* +0x20 */
-    u8 unknown28[0x240];
+    u8 unknown28[0x8];
+    /* +0x30 to +0x10f: the lists FUN_00ce2500 takes a component into by
+     * its physicsType at +0x50 (the jump table at 0x1559a88): 0 and 1 (1:
+     * the overlap sensors) +0x30, 2 (the character proxies) +0x68, 7
+     * (Object016d1ca0) +0xa0 and 4 (the constraints) +0xd8 */
+    ObjectList00ce2900<PhysicsExt> objects30;               /* +0x30 */
+    ObjectList00ce2900<CharacterProxyExt> characterProxies; /* +0x68 */
+    ObjectList00ce2900<PhysicsExt> objectsa0;               /* +0xa0 */
+    ObjectList00ce2900<PhysicsExt> constraints;             /* +0xd8 */
+    u8 unknown110[0x150];
+    /* +0x260: the PhysicsWorldExt (physicsType 6), put in by
+     * compare-and-swap (0xce2680 to 0xce2692) */
+    Ref00503fb0<Object016b9958> physicsWorld;
     /* +0x268: the physics record the bodies are made in (slot 15 of the
      * object at +0x370 is handed it, 0xce519a) */
     Record00eb2af0 *unknown268;
@@ -437,12 +451,18 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
      * 0xebbba0 too, which read +0x2e8 to +0x2f8 as well: the object goes on
      * past this field; not traced */
     World05938c40_2e0 *Environment;
+    u8 unknown2e8[0x20]; /* +0x2e8: registered "Environment" too; not traced */
+    /* +0x308: "references": counted references to the objects handed to the
+     * world under the array's lock (FUN_013bbee0, the lock word at +0x31c,
+     * 0x13bbf11) */
+    Array01343a80<Ref00503fb0<Object016b9108>> references;
 };
 
 static_assert(offsetof(World05938c40, readers) == 0x23c &&
                   offsetof(World05938c40, camera2d8) == 0x2d8 &&
-                  offsetof(World05938c40, Environment) == 0x2e0,
-              "World05938c40::Environment");
+                  offsetof(World05938c40, Environment) == 0x2e0 &&
+                  offsetof(World05938c40, references) == 0x308,
+              "World05938c40::references");
 
 struct lua_State;
 

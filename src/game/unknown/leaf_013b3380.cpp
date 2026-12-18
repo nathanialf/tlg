@@ -39,11 +39,6 @@ struct Setting00cf5b00 { /* derived name */
 void FUN_00cf5b00(Object016b85e0 *node,
                   const Setting00cf5b00 *setting); /* derived name; leaf_00cf5b00.cpp */
 
-/* PhysicsExt's slot 7 (0xcebe40), written so far as a function of its
- * object (leaf_00cebe40.cpp); its header names the slot after the base's
- * empty one, so a qualified call would reach 0x1af750 */
-void FUN_00cebe40(Object016b9108 *node); /* derived name */
-
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
  * destructor FUN_013671a0 runs as a tail call. FUN_013b3430, slot 1, is
  * the deleting one. The destructor is the class's key function, so this file
@@ -85,7 +80,7 @@ void RigidBodyExt::slot8()
 // read through __tls_get_addr single-unit (initial-exec in the base)
 void RigidBodyExt::FUN_001af750()
 {
-    FUN_00cebe40(this);
+    PhysicsExt::FUN_001af750();
     Source00cf5530 *source = static_cast<Source00cf5530 *>(PhysicsShape.get());
     if (source && source->kind == 6 && (volumeFlags & 0x20)) {
         Entry00cf5530 *entries = source->table->entries;
