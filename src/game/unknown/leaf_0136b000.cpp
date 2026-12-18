@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_counted00952820.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
 /* derived name: the point under x and z (leaf_0136afd0.cpp) */
@@ -20,17 +21,19 @@ Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived nam
 {
     Target016b8db8 *owner = target->unknown38;
     if (owner && owner->unknown30) {
-        const Object009522e0_28 *surface = owner->unknown28;
+        const Object016b85e0 *surface = owner->node;
         if (surface) {
-            const float x = point.x * surface->axisX.x + point.y * surface->axisY.x +
-                            point.z * surface->axisZ.x + surface->position.x;
-            const float z = point.x * surface->axisX.z + point.y * surface->axisY.z +
-                            point.z * surface->axisZ.z + surface->position.z;
+            const float x = point.x * surface->transformB0[0].x +
+                            point.y * surface->transformB0[1].x +
+                            point.z * surface->transformB0[2].x + surface->transformB0[3].x;
+            const float z = point.x * surface->transformB0[0].z +
+                            point.y * surface->transformB0[1].z +
+                            point.z * surface->transformB0[2].z + surface->transformB0[3].z;
             const Float4A found = FUN_008f0180(target, x, z);
-            const float qx = surface->rotation.x;
-            const float qy = surface->rotation.y;
-            const float qz = surface->rotation.z;
-            const float qw = surface->rotation.w;
+            const float qx = surface->unknown140.x;
+            const float qy = surface->unknown140.y;
+            const float qz = surface->unknown140.z;
+            const float qw = surface->unknown140.w;
             const float tx = found.x * qw + found.y * qz - found.z * qy;
             const float ty = found.y * qw + found.z * qx - found.x * qz;
             const float tz = found.z * qw + found.x * qy - found.y * qx;

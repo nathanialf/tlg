@@ -8,47 +8,41 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-/* derived names: what the +0x28 of the record at +0x38 points to: an int at
- * +0x21c (FUN_009520e0's object reads one at the same offset), a placement
- * (three axes and a position, of which FUN_0136b000 reads x and z) and a
- * rotation (moved from tlg_game_counted00952820.h) */
-struct Object009522e0_28 { /* derived name */
-    u8 unknown0[0xb0];
-    Float4 axisX;    /* +0xb0 */
-    Float4 axisY;    /* +0xc0 */
-    Float4 axisZ;    /* +0xd0 */
-    Float4 position; /* +0xe0 */
-    u8 unknownf0[0x34];
-    float unknown124; /* +0x124: the water's level over the surface (FUN_0092cc60) */
-    u8 unknown128[0x18];
-    Float4 rotation; /* +0x140: a quaternion (FUN_0136b000) */
-    u8 unknown150[0xcc];
-    int unknown21c; /* +0x21c */
-};
-
-/* derived names: the record the pointer at +0x38 of Object016b8db8 holds:
- * slot 5 stores it, slot 8 returns the address of its field at +0x68, slot
- * 15 clears it; the class at 0x16b9048 reads its int at +0x50 (slot 7) and
- * its pointers at +0x80 and +0x88 (slot 6); FUN_009522e0 its pointer at
- * +0x28, its int at +0x30 and its flags at +0x38 (bits 0 and 8 tested
- * together). Its other fields are not traced. */
-struct Target016b8db8 /* derived name */
+/* derived names: the record the pointer at +0x38 of Object016b8db8 holds,
+ * the class registered "RenderExt" (regs FUN_00d1ffc0 0xd232e5: 0x100 bytes,
+ * parent EntityExt, Object01343880 here; the same class as
+ * tlg_game_renderable008f3650.h's, seen from the water targets): slot 5
+ * stores it, slot 8 returns the address of its field at +0x68, slot 15
+ * clears it; the class at 0x16b9048 reads its int at +0x50 (slot 7) and its
+ * pointers at +0x80 and +0x88 (slot 6); FUN_009522e0 its node, its int at
+ * +0x30 and its flags at +0x38 (bits 0 and 8 tested together);
+ * CustomWaterTarget's constructor (FUN_008ef8a0) its box's heights. Its other
+ * fields are not traced. */
+class Target016b8db8 : public Object01343880 /* derived name */
 {
-    u8 unknown0[0x28];
-    Object009522e0_28 *unknown28; /* +0x28 */
-    int unknown30;                /* +0x30 */
+  public:
     u8 unknown34[4];
-    u16 flags38; /* +0x38 */
+    u16 flags38; /* +0x38: registered "renderableFlags" */
     u8 unknown3a[0x50 - 0x3a];
-    int unknown50; /* +0x50: the first element Object016b9048's slot 13 copies */
+    int unknown50; /* +0x50: registered "baseVertexIndex"; the first element Object016b9048's slot 13 copies */
     u8 unknown54[0x58 - 0x54];
-    unsigned count58; /* +0x58: the elements Object016b9048's slot 13 copies */
+    /* +0x58: registered "numVerts"; the elements Object016b9048's slot 13 copies */
+    unsigned count58;
     u8 unknown5c[0x68 - 0x5c];
-    /* +0x68: its address returned by Object016b8db8's slot 8; type and size
-     * not traced */
+    /* +0x68: registered "RenderBatch"; its address returned by
+     * Object016b8db8's slot 8; type and size not traced */
     u8 unknown68[0x80 - 0x68];
-    void *unknown80; /* +0x80 */
-    void *unknown88; /* +0x88 */
+    void *unknown80; /* +0x80: registered "GeometryBuffer" */
+    void *unknown88; /* +0x88: registered "GeometryBuffer" */
+    u8 unknown90[0xc0 - 0x90];
+    /* +0xc0 and +0xd0: registered "bboxMin" and "bboxMax"; the water
+     * target's constructor widens their heights (FUN_008ef8a0). Four floats
+     * aligned 4: the constructor's copies are eight 32-bit loads, which
+     * GVN widens to 64 bits from a 16-aligned lane (an over-aligned integer
+     * load, MemoryDependenceAnalysis.cpp:493) */
+    Float4 bboxMin;
+    Float4 bboxMax;
+    u8 unknowne0[0x100 - 0xe0];
 
     /* the pointer at +0x88 when it is set, else the one at +0x80 */
     void *const &current() const /* derived name */

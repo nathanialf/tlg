@@ -215,7 +215,9 @@ inline void registerEnvironmentExt()
 }
 
 /* derived name: the registrations of "EnvironmentManager" and "EnvParameter" and "EnvironmentExt", in this order */
-// NONMATCHING: not compiled in a mini: three registrations (EnvironmentManager, EnvParameter, EnvironmentExt; gen5, round 2074C); the creator FUN_00b0e100 is not written (its address would come through the GOT, the base has a lea)
+// NONMATCHING: 2851/2921 in a mini with its creators (round 2082C, 13778 bytes for 13810): EnvParameter's registration equal;
+// EnvironmentManager's and EnvironmentExt's (three fields each) differ in which name loads are kept and which reloaded
+// (0x84cfb5: the base compares the name in memory, `cmp dword [rbp-0xac], ebx`), the class of FUN_00cfc5d0's note.
 void FUN_0084cdc0()
 {
     registerEnvironmentManager();

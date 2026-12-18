@@ -253,23 +253,15 @@ void Object016d5760::FUN_01403470(const Frame016c1128 &target, const Frame016c11
  * (its w kept). Every access re-reads the entry: the stores and calls
  * between may write the arrays (the index and the entries' address loaded
  * again each time, 0x14007aa, 0x140080d, 0x1400832) */
-// NONMATCHING: 168/176, 832 bytes as the base (round 2032S, 6 compiles): only the loads that feed
-// FUN_00f53f00 differ in order (base 0x14007aa: the index and the entries' address, then values80,
-// then the reach; here values80 first). The base's IR has the entry's address made before the
-// lengths are read and the VECTOR_Z temporary built after the reach, in this function's frame (its
-// own slot below the axes', 0x14007e1); an inline helper taking the entry gives the order but its
-// temporary takes the inliner's lifetime markers and shares the axes' slot (frame 0x18), and the
-// temporary passed in from here is stored before the lengths are read. Lead: the form that binds the
-// entry before the call's arguments with the temporary made here (cf. FUN_013e63b0, whose reach is
-// a local).
 void Object016d5760::FUN_01400700()
 {
     const Float4A &second = entries.at(unknowne8).frames[1].unknown0; /* derived name */
     const Float4A &third = entries.at(unknowne8).frames[2].unknown0;  /* derived name */
     entries.at(unknowne8).unknown80 =
         sqrtf(lengthSquared(third.x - second.x, third.y - second.y, third.z - second.z));
-    FUN_00f53f00(values80[2], values80[3], entries.at(unknowne8).unknown80, Float4(VECTOR_Z),
-                 frames40.at(1).unknown10.xyzw, frames40.at(2).unknown10.xyzw);
+    const float reach = entries.at(unknowne8).unknown80; /* derived name */
+    FUN_00f53f00(values80[2], values80[3], reach, Float4(VECTOR_Z), frames40.at(1).unknown10.xyzw,
+                 frames40.at(2).unknown10.xyzw);
     frames40.at(0).unknown10 = entries.at(unknowne8).frames[0].unknown10;
     FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, entries.at(unknowne8).frames[1].unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, frames40.at(1).unknown10.xyzw);

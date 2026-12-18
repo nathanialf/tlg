@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
@@ -32,8 +33,9 @@ struct Spring016cb3b0 {
  * Object016b9108: its five slots are the two destructors and the base's
  * three. 0x150 bytes: from the constructor: empty Names at +0x28, +0x30
  * and +0x34 among zeros from +0x24, a copy of func_00640dc0.cpp's VECTOR_W
- * (0x580f920) at +0x40, the points (1, 1, 1, 0) at +0x54 and (0, 5, 1, 1) at +0x68, the
- * bounds -90 and 90 at +0x7c, five records of a count (3, 3, 1, 3, 3) and
+ * (0x580f920) at +0x40, the registered floats and pairs from +0x50
+ * (leaf_006233e0.cpp's records: the kind-4 records floats, the kind-5 ones
+ * Float2), the pitch limits -90 and 90 at +0x7c, five records of a count (3, 3, 1, 3, 3) and
  * zeros from +0x84, the bounds again at +0x104, a locked array of Names
  * at +0x110, (30, 90, 0.1, 0.5) at +0x128, 0.25 at +0x138, an empty Name
  * at +0x13c and zeros after it; the other fields are not traced. The
@@ -58,21 +60,24 @@ class Object016cb3b0 : public Object016b9108 /* derived name */
     int unknown38; /* +0x38: 0 from the constructor */
     u8 unknown3c[0x4];
     Float4 unknown40;             /* +0x40: a copy of VECTOR_W */
-    int unknown50;                /* +0x50: 0 from the constructor */
-    Float4 unknown54;             /* +0x54: (1, 1, 1, 0) from the constructor */
-    int unknown64;                /* +0x64: 0 from the constructor */
-    Float4 unknown68;             /* +0x68: (0, 5, 1, 1) from the constructor */
-    int unknown78;                /* +0x78: 0 from the constructor */
-    float minimum7c;              /* +0x7c: -90 from the constructor */
-    float maximum80;              /* +0x80: 90 from the constructor */
+    int ofsType;                  /* +0x50: registered; 0 from the constructor */
+    float strength;               /* +0x54: registered; 1 from the constructor */
+    float ratio;                  /* +0x58: registered; 1 from the constructor */
+    float gazeStr;                /* +0x5c: registered; 1 from the constructor */
+    float rodLength;              /* +0x60: registered; 0 from the constructor */
+    int rodLengthType;            /* +0x64: registered; 0 from the constructor */
+    Float2 variableRange;         /* +0x68: registered (kind 5); (0, 5) from the constructor */
+    float variableRatio;          /* +0x70: registered; 1 from the constructor */
+    float variableGazeStr;        /* +0x74: registered; 1 from the constructor */
+    float variableRodLength;      /* +0x78: registered; 0 from the constructor */
+    Float2 variablePitchLimit;    /* +0x7c: registered (kind 5); FLOAT2_LIMITS_90 copied whole */
     Spring016cb3b0 variablePitch; /* +0x84: "variablePitch{Str,Range,Fric}" */
     Spring016cb3b0 variableYaw;   /* +0x9c: "variableYaw{Str,Range,Fric}" */
     int countb4;                  /* +0xb4: 1 from the constructor */
     int unknownb8[7];             /* +0xb8: "targetDelayPos{Str,Range,Fric}" from +0xb8 */
     Spring016cb3b0 pitch;         /* +0xd4: "pitch{Str,Range,Fric}" */
     Spring016cb3b0 yaw;           /* +0xec: "yaw{Str,Range,Fric}" */
-    float minimum104;             /* +0x104: -90 from the constructor */
-    float maximum108;             /* +0x108: 90 from the constructor */
+    Float2 pitchLimit;            /* +0x104: registered (kind 5); (-90, 90) from the constructor */
     u8 unknown10c[0x4];
     Array01343a80<Name> names110; /* +0x110 */
     Float4 unknown128;            /* +0x128: (30, 90, 0.1, 0.5) from the constructor */

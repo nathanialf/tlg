@@ -239,6 +239,14 @@ class OwnedBlock05943280
         return block;
     }
 
+    /* the block taken over (the save record's constructor, inlined in
+     * FUN_00a1cfe0: the new block stored to +0x40 at 0xa1d17a, before the
+     * next allocation) */
+    void set(void *newBlock) /* derived name */
+    {
+        block = newBlock;
+    }
+
   private:
     void *block;
 };

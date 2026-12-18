@@ -100,6 +100,18 @@ static const Vector4 VECTOR_Y(0.0f, 1.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Z(0.0f, 0.0f, 1.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_W(0.0f, 0.0f, 0.0f, 1.0f); /* derived name */
 
+/* derived name: the unit's z axis turned around, x, y and z negated and w
+ * kept, built in the value returned: the copy's lanes move as integers (two
+ * 64-bit loads) and are flipped by `xor 0x80000000`, then stored x, y, z and
+ * w in turn (FUN_01410130 at 0x14102c0, FUN_013fdde0 at 0x13fed43,
+ * FUN_01143a30 at 0x1147765, FUN_01469880 at 0x146ab61 and 0x146b43c) */
+static inline Float4 oppositeZ() /* derived name */
+{
+    Float4 axis(VECTOR_Z);
+    axis = Float4(-axis.x, -axis.y, -axis.z, axis.w);
+    return axis;
+}
+
 /* derived names: the rotation blends every four-float type shares (Float4A,
  * Vector4Loop: lanes by index, a constructor from four floats, set()). The
  * dot product of two, lane by lane. */

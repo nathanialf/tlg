@@ -10,6 +10,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_block.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_joint01403320.h"
@@ -39,14 +40,31 @@ class Object016d5a48 /* derived name */
     virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
+    /* derived name: Object016d56e8's layKey, in line four times in
+     * FUN_01410130 (0x14103bb..0x14104fc) */
+    void layKey(int index)
+    {
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        const float length = values80[index];
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (`vmovss xmm0, [rcx+4]` at 0x1410250, `[rax+4]` at
+     * 0x14103d3: FUN_01410130) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
 };
 
 /* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
@@ -115,6 +133,10 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
      * frames, FUN_013fd250's twin */
     void FUN_0140f370(); /* derived name */
 
+    /* FUN_01410130 (func_010ef520.cpp; FUN_010ddf10 calls it twice): the keys
+     * set from the current record, FUN_01400700's form for two solves */
+    void FUN_01410130(); /* derived name */
+
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
     Frame016c1128 framea0;                    /* +0xa0 */
@@ -140,6 +162,9 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
   public:
     Object016d5ac0();
     ~Object016d5ac0();
+
+    /* FUN_014113d0 (func_010ef520.cpp; FUN_010ddf10 calls it twice): FUN_01400700's form */
+    void FUN_014113d0();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
@@ -324,14 +349,30 @@ class Object016d5bc8 /* derived name */
     virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
+    /* derived name: Object016d56e8's layKey, in line four times in
+     * FUN_01419130 (0x1419175..) */
+    void layKey(int index)
+    {
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        const float length = values80[index];
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (`vmovss xmm0, [rcx+8]` and `[rax+4]`: FUN_01419130 (0x1419175..)) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
 };
 
 /* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
@@ -382,6 +423,9 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
   public:
     Object016d5c40();
     ~Object016d5c40();
+
+    /* FUN_01419130 (func_010fee00.cpp; FUN_010f7430 calls it twice): FUN_01400700's form */
+    void FUN_01419130();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
@@ -439,6 +483,10 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
     /* FUN_01417b50 (leaf_01417b50.cpp): the current record's limb set from the
      * frames, FUN_013fd250's twin */
     void FUN_01417b50(); /* derived name */
+
+    /* FUN_01418070 (func_010fee00.cpp; FUN_010f7430 calls it twice): the keys set from the
+     * current record, FUN_01410130's twin */
+    void FUN_01418070(); /* derived name */
 
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
@@ -608,14 +656,30 @@ class Object016d5ce0 /* derived name */
     virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
+    /* derived name: Object016d56e8's layKey, in line four times in
+     * FUN_0142fc20 (0x142fc65..) */
+    void layKey(int index)
+    {
+        const Frame016c1128 &previous = frames40.at(index - 1);
+        Frame016c1128 &key = frames40.at(index);
+        Float4A axis;
+        FUN_01353470(&axis, previous.unknown10.xyzw);
+        const float length = values80[index];
+        key.unknown0 =
+            Float4A(previous.unknown0.x + axis.x * length, previous.unknown0.y + axis.y * length,
+                    previous.unknown0.z + axis.z * length, previous.unknown0.w);
+    }
+
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60 */
-    Array01343a80<u32> values80; /* +0x80: one for each key, cleared */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60; /* +0x60 */
+    /* +0x80: one for each key, cleared: the lengths between the keys, read
+     * as floats (`vmovss xmm0, [rcx+8]` and `[rax+4]`: FUN_0142fc20 (0x142fc65..)) */
+    Array01343a80<float> values80;
+    unsigned count; /* +0x98: the number of keys */
 };
 
 /* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
@@ -681,6 +745,10 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
      * frames, FUN_013fd250's twin */
     void FUN_0141ef70(); /* derived name */
 
+    /* FUN_0142e6c0 (func_0113d440.cpp; FUN_01114f30 calls it twice): the keys set from the
+     * current record, FUN_01410130's twin */
+    void FUN_0142e6c0(); /* derived name */
+
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
     Frame016c1128 framea0;                    /* +0xa0 */
@@ -707,6 +775,9 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
   public:
     Object016d5dc0();
     ~Object016d5dc0();
+
+    /* FUN_0142fc20 (func_0113d440.cpp; FUN_01114f30 calls it twice): FUN_01400700's form */
+    void FUN_0142fc20();
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */

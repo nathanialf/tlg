@@ -45,7 +45,8 @@ class Object016cb318 /* derived name */
     Float4 point() const /* derived name */
     {
         if (unknown1c4)
-            return lerpPoint(unknownb0, unknownc0, entriese0.at(unknown1d8).unknown20);
+            return lerpPoint(pathb0.unknown0, pathb0.unknown10,
+                             pathb0.entries30.at(unknown1d8).unknown20);
         return state10.part().point();
     }
 
@@ -71,11 +72,8 @@ class Object016cb318 /* derived name */
     u8 unknown8[0x8];
     State0134b090 state10; /* +0x10: its part's reference at +0x88 */
     u8 unknowna0[0x10];
-    Float4A unknownb0; /* +0xb0 */
-    Float4A unknownc0; /* +0xc0 */
-    u8 unknownd0[0x10];
-    Object0135f4e0 entriese0; /* +0xe0 */
-    u8 unknownf8[0xb0];
+    Object0135f390 pathb0; /* +0xb0: its entries at +0xe0 */
+    u8 unknown100[0xa8];
     Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
     u8 unknown1b0[0x14];
     int unknown1c4;                      /* +0x1c4: the entries are in use */

@@ -111,9 +111,19 @@ class TreeNode013dfc20 /* derived name */
   public:
     TreeNode013dfc20() : index(0) {}
 
+    /* the index and the children copied, never the word at +0x4 (FUN_013e4840:
+     * `mov eax, [r14]; mov [r15], eax`, then the children's copy) */
+    TreeNode013dfc20(const TreeNode013dfc20 &other) : index(other.index), children(other.children)
+    {
+    }
+
     ~TreeNode013dfc20();
 
-    int index;                                /* +0x0: copied with the node */
+    int index; /* +0x0: copied with the node */
+    /* +0x4: not set by the constructor; a field, not padding: FUN_00fab090's
+     * stack protector orders a node made in its frame below its segments
+     * (0xfab0f7 against 0xfab0c4), as an object with no array of its own */
+    int unknown4;
     Array01343a80<TreeNode013dfc20> children; /* +0x8 */
 };
 
@@ -253,65 +263,48 @@ Float4A FUN_00faae40(Object016d3ef8 *fade, const TreeNode013dfc20 &node, int fir
     return result;
 }
 
-/* derived name: the point moved onto the plane through (ox, oy, oz) whose
- * normal is (nx, ny, nz), in place (its definition is not written; the six
- * floats are what the base's link left of two vectors taken by reference) */
-void FUN_00fbd2c0(Float4A *point, float nx, float ny, float nz, float ox, float oy,
-                  float oz); /* derived name */
+/* the point moved onto the plane through the given point along the given
+ * normal (leaf_00fbd2c0.cpp) */
+void FUN_00fbd2c0(Float4 *point, float nx, float ny, float nz, float px, float py,
+                  float pz); /* derived name */
 
-/* derived name: a point's x, y and z times a factor, its fourth word kept */
-static inline Float4A scaled(const Float4A &point, float factor) /* derived name */
-{
-    Float4A result(point);
-    result.x = point.x * factor;
-    result.y = point.y * factor;
-    result.z = point.z * factor;
-    return result;
-}
-
-/* derived name: a point moved onto the plane through the origin across an axis */
-static inline void flatten(Float4A &point, const Vector4 &axis) /* derived name */
-{
-    FUN_00fbd2c0(&point, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), 0.0f, 0.0f, 0.0f);
-}
-
-/* derived names: the bones under node gathered as segments (FUN_00faab20,
- * from a node of no joint as the parent), then each segment's ends scaled
- * and flattened across the y axis. Nothing is done with the moved ends:
- * what read them is not in this build. */
-// NONMATCHING: 14/125 single-unit, 437 bytes against 535 (2 compiles); the loop, the calls and the
-// frame's size are the base's. Left: (1) the frame's order: the base has the segments nearest the
-// guard (-0x50) and the parent node under them (-0x70); here the node is first, because its IR
-// type holds clang's explicit `[4 x i8]` padding before the children (Array01343a80's IR
-// alignment is 4: its base is the packed base-subobject type), which the stack protector's
-// layout counts as an array. An array class of one piece (alignment 8) gives no padding member:
-// a question for tlg_game_array01343a80.h, not for this function. (2) currentHeapIndex and the
-// block's release are inlined in the base (other units' bodies: module only).
+/* derived names: the bones under node as segments (FUN_00faab20, from a
+ * parent of index 0), each end scaled (w kept) and moved onto the plane
+ * through the origin across the y axis (this unit's VECTOR_Y: 0x5aceff0);
+ * the results are not used */
 void FUN_00fab090(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
                   float scale) /* derived name */
 {
     Array01343a80<Record00fbd1d0> segments;
     FUN_00faab20(fade, segments, node, TreeNode013dfc20());
     for (unsigned i = 0; i < segments.size(); ++i) {
-        Float4A from = scaled(segments.at(i).from, scale);
-        Float4A to = scaled(segments.at(i).to, scale);
-        flatten(from, VECTOR_Y);
-        flatten(to, VECTOR_Y);
+        const Record00fbd1d0 &segment = segments.at(i);
+        Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
+                    segment.from.w);
+        Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
+        FUN_00fbd2c0(&from, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
+                     0.0f);
+        FUN_00fbd2c0(&to, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
+                     0.0f);
     }
 }
 
-/* derived name: the same across the z axis */
-// NONMATCHING: FUN_00fab090's residual (its copy over VECTOR_Z).
+/* derived names: as FUN_00fab090, across the z axis (this unit's VECTOR_Z:
+ * 0x5acf000) */
 void FUN_00fab2b0(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
                   float scale) /* derived name */
 {
     Array01343a80<Record00fbd1d0> segments;
     FUN_00faab20(fade, segments, node, TreeNode013dfc20());
     for (unsigned i = 0; i < segments.size(); ++i) {
-        Float4A from = scaled(segments.at(i).from, scale);
-        Float4A to = scaled(segments.at(i).to, scale);
-        flatten(from, VECTOR_Z);
-        flatten(to, VECTOR_Z);
+        const Record00fbd1d0 &segment = segments.at(i);
+        Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
+                    segment.from.w);
+        Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
+        FUN_00fbd2c0(&from, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
+                     0.0f);
+        FUN_00fbd2c0(&to, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
+                     0.0f);
     }
 }
 

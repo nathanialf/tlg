@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_counted00952820.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
 extern const Type00503fb0
@@ -30,10 +31,11 @@ static float surfaceHeight(Ref00503fb0<Object016b8db8> target,
     float height = 0.0f;
     Target016b8db8 *owner = target.get()->unknown38;
     if (owner) {
-        Object009522e0_28 *surface = owner->unknown28;
-        if (surface) {
+        Object016b85e0 *node = owner->node;
+        if (node) {
             Float4A position = D_57adf68(target.get(), point);
-            height = surface->unknown124 + position.w - point.y;
+            /* the node's +0x124: the water's level over the surface */
+            height = node->unknown120.y + position.w - point.y;
         }
     }
     return height;

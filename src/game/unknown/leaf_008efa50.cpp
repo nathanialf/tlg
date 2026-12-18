@@ -21,7 +21,7 @@ static inline unsigned roundedSize(unsigned count)
     return size;
 }
 
-/* derived names: the scale of the node that holds the object passed (ones
+/* derived names: the scale of the node that holds the render target passed (ones
  * without one) kept at +0x50; then, for each of the two held objects, an
  * offset and a scale from its size in cells (the grid's own once it has
  * one, else the size asked for, at least 4, rounded to a power of two)
@@ -38,20 +38,20 @@ static inline unsigned roundedSize(unsigned count)
 // the products after (the same instructions in another order: three source orders tried, the
 // order of the locals does not move it); (3) one `vcvtsi2ss` three instructions later in the
 // second block (0x8efddb).
-void Object016b06b0::FUN_008efa50(const Area008efa50 *area)
+void Object016b06b0::FUN_008efa50(const Target016b8db8 *target)
 {
     float x = 1.0f;
     float y = 1.0f;
     float z = 1.0f;
-    if (area && area->held()) {
-        const Object016b85e0 *node = area->node;
+    if (target && target->unknown30) {
+        const Object016b85e0 *node = target->node;
         x = node->worldScale.x;
         y = node->worldScale.y;
         z = node->worldScale.z;
     }
     scale50 = Float4A(x, y, z, 1.0f);
-    const float originX_ = x * originX;
-    const float originZ_ = z * originZ;
+    const float originX_ = x * areaOffset[0];
+    const float originZ_ = z * areaOffset[1];
     if (Object008f3ab0 *first = held40.get()) {
         const float cell = std::max(0.001f, first->cell);
         unsigned width;
@@ -71,19 +71,19 @@ void Object016b06b0::FUN_008efa50(const Area008efa50 *area)
         const float offsetZ_ = extentZ_ * 0.5f - originZ_;
         offset60 = Float4A(offsetX_, 0.0f, offsetZ_, 1.0f);
         scale70 = Float4A(1.0f / extentX_, 1.0f, 1.0f / extentZ_, 1.0f / cell);
-        extentX = extentX_;
-        extentZ = extentZ_;
+        areaSize[0] = extentX_;
+        areaSize[1] = extentZ_;
         first->extentX = extentX_;
         first->extentZ = extentZ_;
         first->offsetX = offsetX_;
         first->offsetZ = offsetZ_;
         first->unknownb8 = 0.0f;
         first->unknownbc = 0.0f;
-    } else if (area) {
-        const float lowX = area->low.x;
-        const float highX = area->high.x;
-        const float lowZ = area->low.z;
-        const float highZ = area->high.z;
+    } else if (target) {
+        const float lowX = target->bboxMin.x;
+        const float highX = target->bboxMax.x;
+        const float lowZ = target->bboxMin.z;
+        const float highZ = target->bboxMax.z;
         const float sizeX = highX - lowX;
         const float positionX = lowX * x;
         const float sizeZ = highZ - lowZ;
@@ -94,13 +94,13 @@ void Object016b06b0::FUN_008efa50(const Area008efa50 *area)
         const float offsetZ_ = 0.75f - positionZ;
         offset60 = Float4A(offsetX_, 0.0f, offsetZ_, 1.0f);
         scale70 = Float4A(1.0f / extentX_, 1.0f, 1.0f / extentZ_, 1.0f);
-        extentX = extentX_;
-        extentZ = extentZ_;
+        areaSize[0] = extentX_;
+        areaSize[1] = extentZ_;
     } else {
         offset60 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         scale70 = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
-        extentX = 1.0f;
-        extentZ = 1.0f;
+        areaSize[0] = 1.0f;
+        areaSize[1] = 1.0f;
     }
     if (Object008f3ab0 *second = held48.get()) {
         const float cell = std::max(0.001f, second->cell);

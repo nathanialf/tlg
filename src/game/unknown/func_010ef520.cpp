@@ -607,6 +607,49 @@ void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, i
     }
 }
 
+/* derived names: the two bones' turns about an axis for their lengths (a,
+ * b) and the distance to reach (c) (func_00f509e0.cpp) */
+int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
+
+/* derived name: the distance between two positions (FUN_0140f370's) */
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
+}
+
+/* the keys set from the current record: its two lengths measured again (as
+ * FUN_0140f370 ends), the first and second keys' rotations solved by
+ * FUN_00f53f00 for the first length about this file's VECTOR_Z and the third
+ * and fourth keys' for the second about its opposite (w kept: `xor` of three
+ * lanes at 0x14102d4..0x14102ea), each pair's first then turned by the
+ * record's rotation before it (the joint's, the first frame's) and the second
+ * by the first; the fifth key takes the second frame's rotation, the first key
+ * the joint's position, and each key after it is laid out from the one
+ * before. Every access re-reads the record (0x1410237, 0x1410293) */
+void Object016d5a70::FUN_01410130()
+{
+    Element0140d5c0 &record = recordsc8.at(unknowne8);
+    record.lengths[0] = distance(record.frame20.unknown0, Float4A(record.joint0.position));
+    record.lengths[1] = distance(record.frame40.unknown0, record.frame20.unknown0);
+    const float firstReach = recordsc8.at(unknowne8).lengths[0]; /* derived name */
+    FUN_00f53f00(values80[1], values80[2], firstReach, Float4(VECTOR_Z),
+                 frames40.at(0).unknown10.xyzw, frames40.at(1).unknown10.xyzw);
+    const float secondReach = recordsc8.at(unknowne8).lengths[1]; /* derived name */
+    FUN_00f53f00(values80[3], values80[4], secondReach, oppositeZ(), frames40.at(2).unknown10.xyzw,
+                 frames40.at(3).unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, recordsc8.at(unknowne8).joint0.rotation);
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, frames40.at(0).unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(3).unknown10.xyzw, frames40.at(2).unknown10.xyzw);
+    frames40.at(4).unknown10 = recordsc8.at(unknowne8).frame40.unknown10;
+    _mm_store_ps(&frames40.at(0).unknown0.x,
+                 _mm_load_ps(&recordsc8.at(unknowne8).joint0.position.x));
+    layKey(1);
+    layKey(2);
+    layKey(3);
+    layKey(4);
+}
+
 /* slot 6: the current entry's second frame turned from the direction to
  * its third frame toward the direction to the target's position, then its
  * third frame the target and its fourth the next (FUN_014622f0's body,
@@ -751,4 +794,27 @@ Frame016c1128 Object016d5ac0::slot9(float t, const Frame016c1128 &from, const Fr
     result.unknown0.z = z;
     result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
+}
+
+/* FUN_01400700's twin over this file's entry and VECTOR_Z: the current
+ * entry's frames given to the keys (func_0108cf60.cpp) */
+void Object016d5ac0::FUN_014113d0()
+{
+    const Float4A &second = entries.at(unknowne8).frames[1].unknown0; /* derived name */
+    const Float4A &third = entries.at(unknowne8).frames[2].unknown0;  /* derived name */
+    entries.at(unknowne8).unknown80 =
+        sqrtf(lengthSquared(third.x - second.x, third.y - second.y, third.z - second.z));
+    const float reach = entries.at(unknowne8).unknown80; /* derived name */
+    FUN_00f53f00(values80[2], values80[3], reach, Float4(VECTOR_Z), frames40.at(1).unknown10.xyzw,
+                 frames40.at(2).unknown10.xyzw);
+    frames40.at(0).unknown10 = entries.at(unknowne8).frames[0].unknown10;
+    FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, entries.at(unknowne8).frames[1].unknown10.xyzw);
+    FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, frames40.at(1).unknown10.xyzw);
+    frames40.at(3).unknown10 = entries.at(unknowne8).frames[2].unknown10;
+    frames40.at(4).unknown10 = entries.at(unknowne8).frames[3].unknown10;
+    frames40.at(0).unknown0 = entries.at(unknowne8).frames[0].unknown0;
+    layKey(1);
+    layKey(2);
+    layKey(3);
+    layKey(4);
 }

@@ -12,23 +12,25 @@ void FUN_01166900(Float4A *point, const Float4A *a, const Float4A *b); /* derive
  * line's direction against a-to-point and point-to-b). Called three times by
  * FUN_01152ef0. The point and the result are unaligned (`vmovups` for the
  * copy), a and b aligned (FUN_01166900 copies them with `vmovaps`). */
-// NONMATCHING: 33/199, same size (872). The base reads a's lanes before b's (a.x, b.x, a.y, ...)
-// where the build reads b's first, spills the inverse of the point's distance from a where the build
-// spills two of its differences, and keeps -0.5 a memory operand where the build loads it once
+// NONMATCHING: 91/197, same size (872) (round 2094C). a's lanes now read before b's (the copy of a
+// first: 0x1445b51..0x1445b68 equal). Next: after the early return the base reads the point's
+// lanes x, y, z (0x1445be1..) and interleaves b - point with point - a; the build reads z first
+// and pairs the squares of point - a before b - point; then the spill choices follow
 void FUN_01445b30(Float4 *out, const Float4A *a, const Float4 *point, const Float4A *b,
                   float reachA, float reachB) /* derived name */
 {
-    const float lineX = b->x - a->x;
-    const float lineY = b->y - a->y;
-    const float lineZ = b->z - a->z;
+    const Float4A start(*a); /* derived name */
+    const float lineX = b->x - start.x;
+    const float lineY = b->y - start.y;
+    const float lineZ = b->z - start.z;
     const float length = sqrtf(lineX * lineX + lineY * lineY + lineZ * lineZ);
     if (length > reachA - 1e-5f + reachB) {
         *out = *point;
         return;
     }
-    const float toX = point->x - a->x;
-    const float toY = point->y - a->y;
-    const float toZ = point->z - a->z;
+    const float toX = point->x - start.x;
+    const float toY = point->y - start.y;
+    const float toZ = point->z - start.z;
     const float toInverse = 1.0f / sqrtf(toX * toX + toY * toY + toZ * toZ);
     const float fromX = b->x - point->x;
     const float fromY = b->y - point->y;

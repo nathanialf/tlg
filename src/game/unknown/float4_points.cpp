@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region data (0x1a3e00 and up; docs/TARGETS.md) whose translation unit is not known. */
 #include <float.h>
 
+#include "tlg_game_float2.h"
 #include "tlg_math.h"
 
 /* derived names: the constants of tlg_math.h, constant-initialised. No
@@ -25,5 +26,7 @@ const Float4Data FLOAT4_ZERO = {0.0f, 0.0f, 0.0f, 0.0f};
  * zero at +0xa0, a copy turned into a store of zero in place) */
 extern const Float4A FLOAT4A_ZERO;
 const Float4A FLOAT4A_ZERO(0.0f, 0.0f, 0.0f, 0.0f);
+/* derived name: tlg_game_float2.h's pitch limits, folded the same way */
+const Float2 FLOAT2_LIMITS_90(-90.0f, 90.0f);
 extern const float FLOAT_BOUND;
 const float FLOAT_BOUND = 1e9f;

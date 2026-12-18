@@ -6,6 +6,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_node.h"
+#include "tlg_game_joints0148a5e0.h"
 
 struct Entry00c14000; /* tlg_game_object00c14000.h */
 
@@ -30,6 +31,15 @@ class Object016b7e70 /* derived name */
         : flags8(0), count(0), entries38(0), entries40(0), marks(0), first(0), second(0)
     {
     }
+
+    /* FUN_00c13820 (leaf_00c13820.cpp): an object over a model's joints:
+     * the empty object's stores in line, the parents taken from the model
+     * (FUN_00c139d0), the model's own transforms as the entries of mode 1
+     * when none are given (and then run), the tables made from the heap
+     * (FUN_00c13de0), then the entries copied in and the passes run as
+     * FUN_00c13b80 does; FUN_0059ddc0 makes two in place */
+    Object016b7e70(Owner05943280 *heap, Model0148a5e0 *model, int mode,
+                   const Entry00c14000 *entries, int keep);
 
     virtual ~Object016b7e70();
 

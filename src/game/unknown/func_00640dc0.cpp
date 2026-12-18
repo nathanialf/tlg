@@ -568,15 +568,20 @@ GameCamera::GameCamera(const Name &name)
 }
 
 /* derived name: inlined in the creator FUN_00623110: the root's constructor
- * (0xcb6310, out of line), the vptr, then the fields; +0x40 is this file's
- * VECTOR_W (0x623233: two 8-byte loads, four dword stores) */
+ * (0xcb6310, out of line), the vptr, then the fields in the registration's
+ * types (leaf_006233e0.cpp): +0x40 is this file's VECTOR_W (0x623233: two
+ * 8-byte loads, four dword stores); the floats from +0x54 and from +0x68 one
+ * 16-byte store each (0x623269, 0x623287); variableRodLength's zero alone
+ * (0x62328c) and the pitch limits copied whole from FLOAT2_LIMITS_90, which
+ * the link folds to one 8-byte store (0x623293); pitchLimit's two lanes
+ * stored apart (0x623321, 0x62332b) */
 inline Object016cb3b0::Object016cb3b0(const Name &name)
     : Object016b9108(name), unknown24(0), unknown2c(0), unknown38(0), unknown40(VECTOR_W),
-      unknown50(0), unknown54(1.0f, 1.0f, 1.0f, 0.0f), unknown64(0),
-      unknown68(0.0f, 5.0f, 1.0f, 1.0f), unknown78(0), minimum7c(-90.0f), maximum80(90.0f),
-      variablePitch(), variableYaw(), countb4(1), unknownb8(), pitch(), yaw(), minimum104(-90.0f),
-      maximum108(90.0f), unknown128(30.0f, 90.0f, 0.1f, 0.5f), unknown138(0.25f), unknown140(0),
-      unknown144(0)
+      ofsType(0), strength(1.0f), ratio(1.0f), gazeStr(1.0f), rodLength(0.0f), rodLengthType(0),
+      variableRange(0.0f, 5.0f), variableRatio(1.0f), variableGazeStr(1.0f),
+      variableRodLength(0.0f), variablePitchLimit(FLOAT2_LIMITS_90), variablePitch(), variableYaw(),
+      countb4(1), unknownb8(), pitch(), yaw(), pitchLimit(-90.0f, 90.0f),
+      unknown128(30.0f, 90.0f, 0.1f, 0.5f), unknown138(0.25f), unknown140(0), unknown144(0)
 {
 }
 
@@ -585,7 +590,6 @@ inline Object016cb3b0::Object016cb3b0(const Name &name)
  * constructor's call) */
 extern Type059458a8 *D_580f6b0;
 
-/* NONMATCHING FUN_00623110: 132/135 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and float4_points.cpp (round 1880F), 695 bytes for 692; its destructors FUN_0135fec0/0135fed0/013600f0 equal there. Only the +0x78..+0x80 stores differ: the base leaves 0 at +0x78 alone (0x62328c) and merges -90/90 at +0x7c as one qword (0x623293); the build merges (0, -90) at +0x78 and stores 90 at +0x80 alone. At +0x104/+0x108 (after the last record) both store two dwords. Lead: +0x78 is the registered float "variableRodLength" and +0x7c the kind-5 "variablePitchLimit" (leaf_006233e0.cpp), +0x68 "variableRange"/"variableRatio"/"variableGazeStr" written here as one Float4: the members' types decide the merge candidates (DAGCombiner MergeConsecutiveStores: same memory type, the two lowest offsets). */
 /* derived name: the creator of Object016cb3b0 (the creator shape: the first
  * argument is not used): the object's 0x150 bytes are allocated, the
  * creation lock taken, the type's record left for Object016b9108's

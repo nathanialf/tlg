@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016B1C18_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_node.h"
@@ -30,6 +31,26 @@
 class Object016b1c18 : public Object016b9108 /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00a1cfe0 (0xa1d0e8 to 0xa1d263): the save
+     * image (0xffff8 bytes) and the two buffers (0x20000 and 0x80000) taken
+     * from the thread's heap at an alignment of 32, each stored as it comes;
+     * the image's first 16 bytes cleared (`vmovdqu [rax], xmm0` at
+     * 0xa1d22b), the buffers cleared, the flags and +0x60 cleared, then the
+     * image's first word set to 0xd0000009 (0xa1d263) */
+    Object016b1c18(const Name &name) : Object016b9108(name)
+    {
+        block40.set(allocateBlock(0xffff8, 0x20));
+        unknown48 = allocateBlock(0x20000, 0x20);
+        unknown50 = allocateBlock(0x80000, 0x20);
+        memset(block40.get(), 0, 16);
+        memset(unknown48, 0, 0x20000);
+        memset(unknown50, 0, 0x80000);
+        unknown58 = 0;
+        unknown5c = 0;
+        unknown60 = 0;
+        *static_cast<u32 *>(block40.get()) = 0xd0000009;
+    }
+
     virtual ~Object016b1c18();
 
     /* +0x24: taken around each save (FUN_00a26000, FUN_00a26130,
@@ -41,15 +62,18 @@ class Object016b1c18 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016ce240> GameProgress;  /* +0x38 */
     /* +0x40: an owned block, released by the destructor (`mov rax, [r15+0x40]; ... cmp ecx, 0xa`) */
     OwnedBlock05943280 block40;
-    u8 unknown48[0x8];
+    /* +0x48: 0x20000 bytes from the constructor, cleared */
+    void *unknown48;
     /* +0x50: 0x80000 bytes copied into the block at +0x72000 before the
      * perpetual data is saved (FUN_00a26130, 0xa26213) */
-    const void *unknown50;
+    void *unknown50;
     /* +0x58: set to 1 before the progress is saved (FUN_00a26540, 0xa2661e) */
     int unknown58;
     /* +0x5c: set to 1 by the script function "LoadProgress" (FUN_001b2ef0, 0x1b2f0f) */
     int unknown5c;
-    u8 unknown60[0x8];
+    /* +0x60: 0 from the constructor; FUN_00a26280 stores 0x3f000000 after a
+     * save (0xa26481) */
+    int unknown60;
 };
 
 /* derived names: the save of one of the record's three objects at a kind

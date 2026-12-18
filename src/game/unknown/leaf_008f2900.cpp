@@ -28,7 +28,7 @@ void Object016b06b0::slot14()
         return;
     const JobDescriptor00d680b0 descriptor(FUN_008f3ab0, 0x21);
     object = held40.get();
-    float *result = &valuec4;
+    float *result = &maxSimHeight;
     Job00d680b0 *job = FUN_00d680b0(descriptor);
     Object016b0888 *task = new (job->space()) Object016b0888(object, result);
     job->attach(task);
