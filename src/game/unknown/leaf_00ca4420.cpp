@@ -29,6 +29,17 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
+/* the registrations of the next types, called after the last of this file's with no creator, no deleter and
+ * the flags 0x100 (0xca7467..0xca74be: `xor edi, edi; xor esi, esi; mov edx, 0x100`; the last a tail jump) */
+void FUN_00cac080(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00ca91a0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00cab230(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00caf910(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+
 /* derived names: the object the registration of Modifier hands the registry as its ninth argument: D_17ac7b8,
  * an 8-byte object: its vptr 0x16b8d08 alone; its class is not modelled here, so it is declared and its address passed */
 class Object016b8cf8;
@@ -275,11 +286,10 @@ inline void registerWaterTarget()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 350/2624 in its registration mini (round 2076C, r76g1; 12370 bytes, base 12457): the
+// NONMATCHING: 352/2624 in its registration mini (round 2084C, c1; 12425 bytes, base 12457): only the
 // three-set class (round 2072C): in the ModifierTarget segment's Name assignments the base reloads the
 // old index after the lock inc (`cmp [rbp-0xac], ebx` at 0xca49b4) where this keeps it (`mov edi, ...;
-// cmp edi, r14d`); and the lock's spin loop at entry orders `mov [rbp-0x44], 1` before the 16-byte
-// reload (0xca4510) where this orders it after.
+// cmp edi, r14d`), 13 rows from 0xca49a0 to 0xca4a05.
 /* derived name: the registrations of "Modifier" and "ModifierGroup" and "ModifierTarget" and "WaterModifier" and "WaterTarget", in this order */
 void FUN_00ca4420()
 {
@@ -288,4 +298,8 @@ void FUN_00ca4420()
     registerModifierTarget();
     registerWaterModifier();
     registerWaterTarget();
+    FUN_00cac080(0, 0, 0x100);
+    FUN_00ca91a0(0, 0, 0x100);
+    FUN_00cab230(0, 0, 0x100);
+    FUN_00caf910(0, 0, 0x100);
 }

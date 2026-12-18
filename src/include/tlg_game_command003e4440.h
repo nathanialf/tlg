@@ -316,6 +316,35 @@ class Object0134f4d0 : public Command003e4440 /* derived name */
     int unknown30;                 /* +0x30 */
 };
 
+/* derived names: the class whose vtable is at 0x16a8fe8
+ * (config/vtables.derived.base.txt; FUN_003e1b40, "Ai2DispString", makes
+ * it; moved from leaf_0134f330.cpp, whose destructor is the class's key
+ * function): the text's name at +0x14, the point at +0x20 (a Float4A: the
+ * maker allocates 0x40 bytes, 0x3e1c12, and FUN_00c8edb0 fills it) and the
+ * alignment's name at +0x30. The constructor clears the name and sets the
+ * word at +0xc opaque, as Object0134f430's (one 16-byte store from +0x8 of
+ * {0, 0xff000000, 0, 0}, 0x3e1c60), then gives the alignment "LeftUp" (the
+ * name cleared first, `mov dword [r14+0x30], 0` at 0x3e1c46, then assigned
+ * from a temporary, 0x3e1c66 to 0x3e1d03). Slot 3 (FUN_003e3c10) draws the
+ * text at the point. */
+class Object016a8fe8 : public Command003e4440 /* derived name */
+{
+  public:
+    Object016a8fe8()
+    {
+        unknownc = 0xff000000;
+        align30 = Name("LeftUp");
+    }
+
+    virtual ~Object016a8fe8();
+    virtual void slot3(); /* derived name; FUN_003e3c10 */
+
+    Name text14; /* +0x14 */
+    u8 unknown18[0x8];
+    Float4A point20; /* +0x20: where the text is drawn */
+    Name align30;    /* +0x30: the alignment's name */
+};
+
 /* derived name: reads the reader's argument as an int as FUN_00c8c570 does,
  * the makers passing no value names (`xor edx, edx` at 0x3e3180) */
 void FUN_00c8cb60(ArgumentReader00c8c290 *reader, int *value, ValueNames00c8c570 *names);

@@ -10,6 +10,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ba190.h"
+#include "tlg_game_object016d18b0.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 
@@ -487,26 +488,14 @@ class Member01395de0_18 : public Object016b9108 /* derived name */
  * are those offsets. Slots 2 to 4 of the primary vtable are Object016b9108's
  * (FUN_00cb66f0 and the two empty ones), 13 and 14 pure.
  *
- * The primary base is Object016ba190 (tlg_game_object016ba190.h): the
- * constructor FUN_00958460 calls its constructor 0xd23490 and the destructor
- * FUN_0137e6e0 ends in a jump to its destructor 0xd237d0. Between the end
- * of Object016ba190 (+0xf8) and the first secondary vptr (+0x120) lie words
- * the constructor sets before it stores the vptr at 0x16c7b88, as a base's
- * members are set (0x958695 to 0x9586c4: -1, -1.0f, 0, -1, then 16 zero
- * bytes at +0x110), so they are a class between the two, with no vtable of
- * its own left in the executable: its constructor's vptr store is dead and
- * its implicit destructor stores none. */
-class Primary016c7b78 : public Object016ba190 /* derived name */
-{
-  public:
-    int unknownf8;       /* +0xf8: -1 from the constructor */
-    float unknownfc;     /* +0xfc: -1.0f from the constructor */
-    int unknown100;      /* +0x100: zero from the constructor */
-    int unknown104;      /* +0x104: -1 from the constructor */
-    u8 unknown108[8];    /* +0x108: not set by the constructor */
-    u8 unknown110[0x10]; /* +0x110: zero from the constructor */
-};
-
+ * The primary base is ParticleRenderExt, Object016d18b0
+ * (tlg_game_object016d18b0.h; this class registers as
+ * "TricoParticleRenderableObject", 0x210 bytes, parent ParticleRenderExt,
+ * at 0x9398e5): the constructor FUN_00958460 calls Object016ba190's
+ * constructor 0xd23490 and sets ParticleRenderExt's words (0x958695 to
+ * 0x9586c4) before it stores the vptr at 0x16c7b88, and the destructor
+ * FUN_0137e6e0 ends in a jump to Object016ba190's destructor 0xd237d0,
+ * ParticleRenderExt's own being empty. */
 class Base016c7b78_120 /* derived name */
 {
   public:
@@ -522,8 +511,10 @@ class Base016c7b78_128 /* derived name */
 class Base016c7b78_130 /* derived name */
 {
   public:
-    virtual void slot0() = 0; /* derived name; not traced */
-    virtual void slot1() = 0; /* derived name; not traced */
+    /* overridden by the class at 0x16b0fb0 (slots 15 and 16 of its primary
+     * vtable, their thunks 0x95d140 and 0x95ffc0); not traced */
+    virtual void FUN_0095c380() = 0;
+    virtual void FUN_0095d150() = 0;
 
     u8 unknown8[8];
 };
@@ -544,7 +535,7 @@ struct Element016c7b78 {
  * +0x178 and +0x170 and the name at +0x168, then the base at +0x140's
  * reference, and jumps to the primary base's. */
 class Object016c7b78 /* derived name */
-    : public Primary016c7b78,
+    : public Object016d18b0,
       public Base016c7b78_120,
       public Base016c7b78_128,
       public Base016c7b78_130,
@@ -572,8 +563,18 @@ class Object016c7b78 /* derived name */
      * reads the information's particleType at +0x58); not traced */
     void FUN_0095b9a0(Object016ccce8 *information);
 
+  protected:
+    /* defined beside the creator (func_00961580.cpp), whose unit's vector
+     * constants the transform is copied from */
+    Object016c7b78(const Name &name);
+
   private:
-    u8 unknown150[0x18];
+    int unknown150; /* +0x150 (0x958f29) */
+    int unknown154; /* +0x154 */
+    int unknown158; /* +0x158 (0x95a2c2) */
+    int unknown15c; /* +0x15c */
+    int unknown160; /* +0x160 */
+    int unknown164; /* +0x164 */
 
   public:
     /* +0x168 and +0x170: given by FUN_009611a0 from its source */
@@ -583,24 +584,103 @@ class Object016c7b78 /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> held178;     /* +0x178 */
-    Array05943280<Element016c7b78> array180; /* +0x180 */
-    Array05943280<Element016c7b78> array198; /* +0x198 */
-    u8 unknown1b0[0x1f0 - 0x1b0];
+    Array01343a80<Element016c7b78> array180; /* +0x180 */
+    Array01343a80<Element016c7b78> array198; /* +0x198 */
+    Float4 transform1b0[4];                  /* +0x1b0 */
 
   public:
     int unknown1f0;
+
+  protected:
+    int unknown1f4; /* +0x1f4: bits (4 to 0x80 set by FUN_0095b9a0) */
+    int unknown1f8; /* +0x1f8: set by FUN_0095b9a0 (0x95b9c4), not by the constructor */
+    int unknown1fc; /* +0x1fc */
+    int unknown200; /* +0x200: 0 or 1 (0x95c351) */
+};
+
+/* derived name: the fields of the class at 0x16b0fb0 from +0x204 to
+ * +0x2a4, a base with no virtual function declared first: FUN_00958460 sets
+ * them before it builds the base at 0x16c7b78. ParticleRenderable's
+ * registration (0x93a2d5) records no fields: each type is its readers'
+ * (slot 9 FUN_0095be70, slot 16 FUN_0095d150); a field they only copy
+ * keeps the type of its constant. */
+struct Params016b0fb0 /* derived name */
+{
+    Params016b0fb0()
+        : unknown204(0), unknown208(0.0f), unknown20c(2), unknown210(0.0f), unknown214(0),
+          unknown218(0), unknown220{0.0f, 0.0f, 0.0f, 0.0f}, unknown230(0.0f), unknown234(2.0f),
+          unknown238(0), unknown23c(0), unknown240(0), unknown244(0), unknown248(0),
+          unknown24c{1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown26c(0),
+          unknown270(1.0f), unknown274(0), unknown278(0.01f), unknown27c(0.0f), unknown280(0.0f),
+          unknown284(-1), unknown288{0.0f, 0.0f}, unknown290(1.0f), unknown294(0), unknown298(0),
+          unknown29c{0.0f, 1.0f}, unknown2a4(0.2f)
+    {
+    }
+
+    int unknown204;
+    float unknown208;
+    int unknown20c; /* 0, 1 or 2 (0x95bf0d) */
+    float unknown210;
+    int unknown214;
+    int unknown218;
+    u8 unknown21c[0x4];
+    float unknown220[4];
+    float unknown230; /* 0x95c181 */
+    float unknown234;
+    int unknown238; /* 0 or 2 (0x95bff4, 0x95c016) */
+    int unknown23c;
+    int unknown240; /* 0x95c005 */
+    int unknown244;
+    int unknown248;
+    float unknown24c[8];
+    int unknown26c; /* converted to float (0x95c138) */
+    float unknown270;
+    int unknown274;
+    float unknown278;
+    float unknown27c; /* 0x95d2c0 */
+    float unknown280;
+    int unknown284;      /* bits (0x95c051) */
+    float unknown288[2]; /* read whole (0x95c254) */
+    float unknown290;
+    int unknown294;
+    int unknown298;      /* copied to the record's ints (0x95c27f, +0x78) */
+    float unknown29c[2]; /* copied whole (0x95c28e) */
+    float unknown2a4;
+};
+
+/* derived name: the counted reference at +0x2a8 of the class at 0x16b0fb0,
+ * a second base built after the fields above and before the base at
+ * 0x16c7b78 (0x958673) and released after that base's destructor (0x137e26f).
+ * It cannot share the fields' base: their first word is at +0x204 and a
+ * base holding a pointer starts on an 8-byte boundary. Slot 9 hands it on
+ * (0x95c2ff, FUN_00cca970); not traced. */
+struct Held016b0fb0 /* derived name */
+{
+    Ref00503fb0<Object016b9108> held2a8; /* +0x2a8 */
 };
 
 /* The class whose vtable is at 0x16b0fb0 (stored by FUN_00958460 after the
  * vtable of its base at 0x16c7b78): slots 15 and 16 its own (FUN_0095c380,
  * FUN_0095d150), slot 17 FUN_0137e1e0, the overrider of Object016cc450's
  * slot 0 (the base at +0x140; its thunk 0x137e100). */
-class Object016b0fb0 : public Object016c7b78 /* derived name */
+class Object016b0fb0 /* derived name */
+    : public Params016b0fb0,
+      public Held016b0fb0,
+      public Object016c7b78
 {
   public:
-    virtual void slot15(); /* derived name; not traced */
-    virtual void slot16(); /* derived name; not traced */
-    int FUN_0137ba60();    /* slot 17 */
+    Object016b0fb0(const Name &name) : Object016c7b78(name) {}
+
+    /* slot 0 (FUN_0137e260; slot 1 FUN_0137e300 the deleting one), defined
+     * empty in leaf_0137e260.cpp: no vptr stored, the base at 0x16c7b78's
+     * destructor called (0x137e6e0), then the reference at +0x2a8 released */
+    virtual ~Object016b0fb0();
+
+    void slot13();       /* FUN_0137e180 */
+    void slot14() const; /* FUN_0137e190 */
+    void FUN_0095c380(); /* slot 15 */
+    void FUN_0095d150(); /* slot 16 */
+    int FUN_0137ba60();  /* slot 17 */
 };
 
 /* The classes whose vtables are at 0x16b13b8 (stored by FUN_00961a00),

@@ -7,6 +7,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016ce718.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record002033c0.h"
 
@@ -77,21 +78,7 @@ static Object016ce490 &FUN_00a64740()
     return D_5828630;
 }
 
-/* derived names: slots 2 to 4 of the vtable at 0x16ce718 (stored by
- * FUN_0069d690 and FUN_0085eb50; slots 0 and 1 the shared empty and deleting bodies 0x1af750
- * and 0x21a00, an inline empty virtual destructor), each forwarding to slots
- * 3 to 5 of the table FUN_00a64740 returns. The accessor's return is the
- * constant address of its static (IPSCCP over the module), so the call is
- * kept and the table is reached at 0x5828630 directly. */
-class Object016ce718 /* derived name */
-{
-  public:
-    virtual ~Object016ce718() {}
-
-    virtual const Name *FUN_0138db60(int index) const;
-    virtual int FUN_0138db90(int index) const;
-    virtual const char *FUN_0138dbc0(int index, const char *fallback) const;
-};
+/* slots 2 to 4 of the vtable at 0x16ce718 (tlg_game_object016ce718.h) */
 
 const Name *Object016ce718::FUN_0138db60(int index) const
 {

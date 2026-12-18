@@ -1,15 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
-
-/* derived names: a text of at most 63 characters in a 64-byte buffer and
- * its length at +0x40: formats into it (vsnprintf), the length the one
- * vsnprintf returns, 63 when it fails; called twice by FUN_0085eb50 */
-struct Text0086b850 {                     /* derived name */
-    void format(const char *format, ...); /* derived name */
-
-    char text[0x40];
-    int length; /* +0x40 */
-};
+#include "tlg_game_text0086b850.h"
 
 void Text0086b850::format(const char *format, ...)
 {

@@ -71,14 +71,6 @@ void FUN_00cf65a0(Object016b9b20 *resource) /* derived name */
     resource->view = View00cf6380();
 }
 
-/* derived names: a 64-byte entry of the third table of a resource's view,
- * its id at +0x20; the rest is not traced */
-struct Entry00cfe210 { /* derived name */
-    u8 unknown0[0x20];
-    int id; /* +0x20 */
-    u8 unknown24[0x1c];
-};
-
 /* derived names: an object over a resource, the id it looks for and the
  * index of the entry found */
 struct Object00cfe210 { /* derived name */
@@ -96,8 +88,7 @@ void FUN_00cfe210(void *owner, Object00cfe210 *object) /* derived name */
     Object016b9b20 *resource = object->resource;
     FUN_00cf6380(owner, resource);
     const unsigned count = resource->view.count20;
-    const Entry00cfe210 *entries =
-        reinterpret_cast<const Entry00cfe210 *>(resource->view.pointer10);
+    const Entry00cfe210 *entries = resource->view.pointer10;
     object->index = count;
     for (unsigned i = 0; i < count; ++i) {
         if (entries[i].id == object->id) {

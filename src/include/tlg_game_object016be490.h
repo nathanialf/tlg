@@ -6,13 +6,19 @@
 #define TLG_GAME_OBJECT016BE490_H
 
 #include "tlg_hk_reflect.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_job00d680b0.h"
 #include "tlg_game_object016b93f8.h"
+#include "tlg_game_object016b9b20.h"
 
 /* derived names: the class whose vtable is at 0x16be490
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00e98bf0
  * and its destructors FUN_00e98f30 and FUN_00e990f0), derived from
- * Object016b93f8: six arrays from +0x418 whose elements need no destructor.
+ * Object016b93f8: six locked arrays from +0x418 whose elements need no
+ * destructor (tlg_game_array01343a80.h: the constructor stores each lock
+ * word free after the owner's index, `mov dword [rbx+0x42c], 0` at 0xe98c62,
+ * and reads the thread's heap anew for each array, 0xe98c2d to 0xe98d7c:
+ * the volatile store is a clobber; cookbook 13341).
  * The one object of the class is the one D_5a8dbc0 points at: its
  * destructor clears that pointer first, then the arrays are released, last
  * first, and the base's destructor (FUN_00cd8720) runs as a tail call. The
@@ -28,12 +34,12 @@ class Object016be490 : public Object016b93f8 /* derived name */
     void *unknown3e0[7]; /* +0x3e0: null from the constructor; not traced */
     /* +0x418: the ray queries queued for the work (FUN_00ea1330 appends
      * one for each request, 0x60 bytes, the block 16-byte aligned) */
-    Array05943280<hknpRayCastQuery> array418;
-    Array05943280<u32> array430; /* +0x430 */
-    Array05943280<u32> array448; /* +0x448 */
-    Array05943280<u32> array460; /* +0x460 */
-    Array05943280<u32> array478; /* +0x478 */
-    Array05943280<u32> array490; /* +0x490 */
+    Array01343a80<hknpRayCastQuery> array418;
+    Array01343a80<u32> array430; /* +0x430 */
+    Array01343a80<u32> array448; /* +0x448 */
+    Array01343a80<u32> array460; /* +0x460 */
+    Array01343a80<u32> array478; /* +0x478 */
+    Array01343a80<u32> array490; /* +0x490 */
 };
 
 /* derived names: the task of the jobs FUN_00e9a380 makes (vtable 0x16d3408,
@@ -75,5 +81,28 @@ void FUN_00ea2e70(Object016d3408 *task); /* derived name */
 /* derived name: the work over the six arrays, split across up to four jobs
  * when parallel is set (leaf_00e9a380.cpp) */
 void FUN_00e9a380(Object016be490 *self, int parallel); /* derived name */
+
+/* derived names: a packfile of a resource's buffer: its offset in the
+ * buffer and its size */
+struct Packfile00e9a860 { /* derived name */
+    u32 offset;
+    int size;
+};
+
+/* derived names: the buffer slots 5 and 6 are given, its table of
+ * packfiles from +0x8, one for each of the resource's entries */
+struct Buffer00e9a860 { /* derived name */
+    u8 unknown0[0x8];
+    Packfile00e9a860 packfiles[1];
+};
+
+/* derived names: slots 5 and 6 (0x16be4c8, 0x16be4d0): a resource's
+ * contents loaded, from its buffer's packfiles in place or as a shape's
+ * data for each of its entries (leaf_00e9a5f0.cpp), and let go
+ * (leaf_00e9a860.cpp); the object itself is not read */
+void FUN_00e9a5f0(Object016be490 *, Object016b9b20 &resource, Buffer00e9a860 *buffer,
+                  int loadedInPlace); /* derived name */
+void FUN_00e9a860(Object016be490 *, Object016b9b20 *resource, Buffer00e9a860 *buffer,
+                  int loadedInPlace); /* derived name */
 
 #endif

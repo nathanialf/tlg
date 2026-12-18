@@ -116,6 +116,21 @@ static Entry0126c7f0 D_5ad7cc0[] = {D_15c9ed8, D_15c9ede, D_15c9ee5};
 /* FUN_01480670 */
 template void Array05943280<FadeEntry0126c7f0>::resize(unsigned);
 
+/* FUN_01262f00 and FUN_01264e10: two fading states of this file, each built
+ * on the base in line under its own name, the temporary released after the
+ * entries are sized and before the class's vptr store, each keeping its own
+ * word of the model (as func_01000ba0.cpp's three) */
+Object016c2870::Object016c2870(FadeModel013d4610 *model, FadeOwner013d2490 *owner)
+    : Object016d7840(model, owner, Name("MoveItemStage"), &model->unknown1e4[0])
+{
+}
+
+Object016c28b8::Object016c28b8(FadeModel013d4610 *model, FadeOwner013d2490 *owner)
+    : Object016d7840(model, owner, Name("LiftStage"), &model->unknown1e4[1])
+{
+    names78 = new GoalNames012561a0;
+}
+
 /* derived name: this file's copy of FUN_013d4610 (func_00f6d1a0.cpp) */
 void Object016d7840::slot2()
 {

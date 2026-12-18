@@ -6,7 +6,7 @@
 int Enumeration00e78f90::indexOf(const int &value) const
 {
     for (unsigned i = 0; i < count; ++i)
-        if (value == values[i])
+        if (value == values[i].index)
             return i;
     return -1;
 }

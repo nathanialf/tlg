@@ -79,10 +79,9 @@ class Object016c2870 : public Object016d7840 /* derived name */
   public:
     /* FUN_01262f00 (its maker 0x124f080 calls it): the base's constructor
      * in line with the Name "MoveItemStage" made from the literal and
-     * released after it, then the vptr stored. Not defined: written as
-     * `: Object016d7840(model, owner, Name("MoveItemStage"), ...) {}` (round
-     * 724B), the whole module inlines the entries' resize (FUN_01480670,
-     * a matched row) into it and drops the resize's own copy. */
+     * released after it, then the vptr stored (func_0126c7f0.cpp, beside
+     * FUN_01264e10: with the two callers the entries' resize FUN_01480670
+     * stays out of line, as the base's) */
     Object016c2870(FadeModel013d4610 *model, FadeOwner013d2490 *owner);
 
     virtual void slot2(); /* derived name */

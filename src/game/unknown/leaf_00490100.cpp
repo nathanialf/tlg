@@ -7,6 +7,7 @@
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_object016c72e0.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_property00e78f90.h"
 #include "tlg_game_record002033c0.h"
 
 /* derived names: the creators and the deleters the registrations hand the registry
@@ -66,6 +67,34 @@ Object016c7020 D_57d6668;
 Object016c7020 D_57d6788;
 Object016c7020 D_57d68a8;
 Object016c7020 D_57d69c8;
+
+/* the names of the soldier's flag fields the tables take their names from,
+ * built by the file's static initializer (0x4a2bb1 to 0x4a2c4f: "debugDisp",
+ * "debugDispSoldier", "debugSuspend", "debugSoldier"); not written here with
+ * the initializer's other objects (FUN_004a0450's unit) */
+extern const Name D_57d6fec; /* derived name */
+extern const Name D_57d6ff0; /* derived name */
+extern const Name D_57d6ff4; /* derived name */
+extern const Name D_57d6ff8; /* derived name */
+
+/* derived name: the names of a type's flag field set into a table, each at
+ * its bit: the field's property looked up in the type and its parents, and
+ * when it is a single value (bits 9 and 16 clear, `test dword [rax+0xc],
+ * 0x10200`) of kind 1 with an enumeration of kind 1, each of its names set
+ * at its index (0x4a01da to 0x4a026b, four times); the count is read once,
+ * before the loop (`mov r13d, [r14+0x10]` at 0x4a0239, the loop's bound) */
+inline void setFlagNames(Object016c7020 &table, const Type00503fb0 *type, const Name &field)
+{
+    const Property00e78f90 *property = findProperty(type, field);
+    if (!property || property->unknown9 || property->isArray || property->kind != 1)
+        return;
+    const Enumeration00e78f90 *enumeration = property->enumeration;
+    if (!enumeration || enumeration->kind != 1)
+        return;
+    const int count = enumeration->count;
+    for (int i = 0; i < count; ++i)
+        table.set(enumeration->values[i], i, 0, 0);
+}
 
 /* the registered types of SoldierAi2Ext, SoldierAi2ComPortExt, SimpleSoldierAi2Ext, SensorInfo, WalkInfo, SoldierTarget, SoldierTargetPlayer, SoldierTargetCondor, SoldierTargetItem, SoldierTargetInfo, SoldierTargetInfoManager, SoldiersEntity, SimpleAi2Sensors, SimpleAi2StaticVolSensors, SoldierVolumeEntity, SoldierSpellBulletConfig, SoldierLightControl, SoldierCaptureVolumeConfig, SoldierSpellBulletFCSExt */
 extern Type00503fb0 *D_57d5980; /* derived name */
@@ -1003,16 +1032,7 @@ inline void registerSoldierSpellBulletFCSExt()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 13788/14001 in its registration mini (round 2076C, r76n2), every registration equal;
-// 595 bytes short: the tail after the last registration is not written (0x4a01b7..0x4a041d): with
-// the soldier type D_57d4a68 (r12), for each debug table (D_57d6668, D_57d6788, D_57d68a8, D_57d69c8)
-// the property of a file-scope Name (D_57d6fec, D_57d6ff0, ..., built by the static initializer
-// FUN_004a0450 at 0x4a2baa) is looked up in line (findProperty: `div edi` over +0x40, chains at
-// +0x38, next +0x30, parents by +0x0), and when its flags miss 0x10200, its kind is 1 and its
-// enumeration (+0x28) is of kind 1, each of the enumeration's count (+0x10) values (+0x14, stride 4)
-// is set into the table (FUN_00d0c810(table, &values[i], i, 0, 0)). Open: the values are passed as a
-// Name's address (Enumeration00e78f90::values is int there): the model of the values decides it.
-/* derived name: the registrations of "SoldierAi2Ext" and "SoldierAi2ComPortExt" and "SimpleSoldierAi2Ext" and "SensorInfo" and "WalkInfo" and "SoldierTarget" and "SoldierTargetPlayer" and "SoldierTargetCondor" and "SoldierTargetItem" and "SoldierTargetInfo" and "SoldierTargetInfoManager" and "SoldiersEntity" and "SimpleAi2Sensors" and "SimpleAi2StaticVolSensors" and "SoldierVolumeEntity" and "SoldierSpellBulletConfig" and "SoldierLightControl" and "SoldierCaptureVolumeConfig" and "SoldierSpellBulletFCSExt", in this order */
+/* derived name: the registrations of "SoldierAi2Ext" and "SoldierAi2ComPortExt" and "SimpleSoldierAi2Ext" and "SensorInfo" and "WalkInfo" and "SoldierTarget" and "SoldierTargetPlayer" and "SoldierTargetCondor" and "SoldierTargetItem" and "SoldierTargetInfo" and "SoldierTargetInfoManager" and "SoldiersEntity" and "SimpleAi2Sensors" and "SimpleAi2StaticVolSensors" and "SoldierVolumeEntity" and "SoldierSpellBulletConfig" and "SoldierLightControl" and "SoldierCaptureVolumeConfig" and "SoldierSpellBulletFCSExt", in this order, then the names of the soldier's four debug flag fields set into the debug tables */
 void FUN_00490100()
 {
     registerSoldierAi2Ext();
@@ -1035,4 +1055,9 @@ void FUN_00490100()
     registerSoldierLightControl();
     registerSoldierCaptureVolumeConfig();
     registerSoldierSpellBulletFCSExt();
+    const Type00503fb0 *soldierType = D_57d4a68;
+    setFlagNames(D_57d6668, soldierType, D_57d6fec);
+    setFlagNames(D_57d6788, soldierType, D_57d6ff0);
+    setFlagNames(D_57d68a8, soldierType, D_57d6ff4);
+    setFlagNames(D_57d69c8, soldierType, D_57d6ff8);
 }

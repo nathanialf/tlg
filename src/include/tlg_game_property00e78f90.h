@@ -17,9 +17,14 @@ struct Enumeration00e78f90 { /* derived name */
      * FUN_00beba70), the count of the values that name a flag, then the
      * values, one for each bit (FUN_00726360: `mov esi, [rdx+0x10]`, `cmp
      * edi, [rdx+rcx*4+0x14]`, then the bit at that index set or cleared);
-     * the bound of the values not traced */
-    unsigned count;
-    int values[32];
+     * the bound of the values not traced. The count is signed: FUN_00490100
+     * guards its loop over the values with `test r13d, r13d; jle` (0x4a0240),
+     * where FUN_00726360's unsigned index tests `je` (0x72646d). The values
+     * are names: FUN_00490100 passes each one's address as the name of a
+     * table's slot (FUN_00d0c810, `add r14, 0x14` then `mov rsi, r14` at
+     * 0x4a0242 and 0x4a0258) */
+    int count;
+    Name values[32];
 
     /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
      * Read out of line, as scriptKind is: the link inlines it at its calls

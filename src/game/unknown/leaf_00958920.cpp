@@ -40,16 +40,16 @@ void Object016c7b78::FUN_001af750()
     registry->renderables40.lock.unlock();
 
     Object016b85e0 *entity = node;
-    if (entity && entity->isKindOf(D_58208d8) && unknownfc == -1.0f) {
+    if (entity && entity->isKindOf(D_58208d8) && sortID == -1.0f) {
         const Object016b85e0 *camera =
             static_cast<Object016b85e0 *>(D_5938c40->world->Camera.get());
         const float x = entity->unknown120.x - camera->unknown120.x;
         const float y = entity->unknown120.y - camera->unknown120.y;
         const float z = entity->unknown120.z - camera->unknown120.z;
         const float distance = sqrtf(x * x + y * y + z * z);
-        unknownfc = distance * 0.1f + 10001.0f -
-                    (unknownf8 * 0.01f + D_17ac870[name.index].hash8 * (0.01f / 4294967296.0f) +
-                     static_cast<Object016c79e0 *>(entity)->getSortID() * 1000.0f);
+        sortID = distance * 0.1f + 10001.0f -
+                 (unknownf8 * 0.01f + D_17ac870[name.index].hash8 * (0.01f / 4294967296.0f) +
+                  static_cast<Object016c79e0 *>(entity)->getSortID() * 1000.0f);
     }
 }
 
@@ -62,7 +62,7 @@ void Object016c7b78::FUN_001af750()
 // (FUN_00b4b730's and FUN_00506cb0's class)
 void Object016c7b78::slot8()
 {
-    unknownfc = -1.0f;
+    sortID = -1.0f;
     FUN_00b88940(&D_5835fb0->record45f0, unknown104);
     Member057c9390_a8 *registry = D_57c9390->unknowna8;
     registry->renderables40.lock.lock();

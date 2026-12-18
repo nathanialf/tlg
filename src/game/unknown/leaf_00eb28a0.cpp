@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hk_reflect.h"
+#include "tlg_game_object016b9b20.h"
 
 /* derived names: slot 6 of the vtable at 0x16c9fe8 (its pointer at
  * 0x16ca028, after 0xeb2890's count): the three corners of triangle i
@@ -7,13 +8,6 @@
  * +0x4) read from the vertices at +0x18 (three floats each) into the three
  * vectors given, last corner first, each loaded as three floats and then
  * its w cleared. The class is not traced. */
-struct Triangle00eb28a0 { /* derived name */
-    u16 a;
-    u16 b;
-    u16 c;
-    u8 unknown6[0xe];
-};
-
 struct Object00eb28a0 { /* derived name */
     u8 unknown0[0x18];
     const float (*vertices)[3];

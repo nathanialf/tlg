@@ -21,8 +21,8 @@ struct FadeEntry00f84b30 : FadeEntry013d2490 { /* derived name */
  * target's entries while it runs; slot 3 is the shared empty body
  * FUN_001af750 and slot 4 is pure (__cxa_pure_virtual). The constructor,
  * inlined into its maker, stores the model, the owner, the entries' array
- * with its lock word, a Name, 16 bytes at +0x40, the model's address plus
- * 0x1e4 at +0x50, the state 2 and 16 bytes from +0x5c (the level, the int
+ * with its lock word, a Name, 16 bytes at +0x40, the class's own word of the
+ * model at +0x50, the state 2 and 16 bytes from +0x5c (the level, the int
  * and the two lengths), then sizes the entries to the target's count. Its
  * complete destructor 0x13da020 releases the Name, then the entries' block; the
  * deleting one 0x13da0c0 is the compiler's. */
@@ -32,11 +32,13 @@ class Object016d3d88 /* derived name */
     /* FUN_013d6f30 holds it in line, as FUN_00ff6830 holds
      * Object016d5140's (tlg_game_object016d5140.h): the Name copied, four
      * 1.0f at +0x40, the level, the int and the two lengths from one
-     * constant each (0x154a5f0, 0x154a600), then the entries sized */
-    Object016d3d88(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name)
+     * constant each (0x154a5f0, 0x154a600), then the entries sized. The
+     * word is each derived class's own (+0x1e4 for FUN_013d6f30, 0x13d6faa;
+     * +0x1e0, +0x1e8 and +0x1f0 in FUN_00f71bc0, 0xf74e52, 0xf750d4,
+     * 0xf752c1), worked out before the base's members, as an argument */
+    Object016d3d88(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name, u32 *word)
         : model(model), owner(owner), unknown30(name), unknown40{1.0f, 1.0f, 1.0f, 1.0f},
-          unknown50(model->unknown1e4), state(2), level(1.0f), unknown60(1.0f), fadeIn(0.5f),
-          fadeOut(0.5f)
+          unknown50(word), state(2), level(1.0f), unknown60(1.0f), fadeIn(0.5f), fadeOut(0.5f)
     {
         entries.resize(owner->target->count);
     }
@@ -58,7 +60,7 @@ class Object016d3d88 /* derived name */
     Name unknown30;                           /* +0x30 */
     u8 unknown34[0xc];
     float unknown40[4]; /* +0x40: 1.0f each from the constructor */
-    void *unknown50;    /* +0x50: the model's address plus 0x1e4 (the constructor, 0x13d6faa) */
+    void *unknown50;    /* +0x50: the class's word of the model (the constructor's argument) */
     int state;          /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
     float level;        /* +0x5c */
     float unknown60;    /* +0x60: 1.0f from the constructor (0x154a604) */
