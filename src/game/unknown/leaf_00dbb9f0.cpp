@@ -32,6 +32,11 @@ static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
 // Round 1566D (1 compile): cookbook 36942's rule (5's arm written first gives 12, 7, 5) did not
 // hold: the chain written 5, 7, 12 still compares 5, 7, 12 (the arm laid out after the switch is
 // not the one written first once SimplifyCFG has folded the chain; reverted).
+// Round 2120C (hand-ordered IR): the lowering sorts equal cases by value and swaps last the case
+// whose block follows the switch's block; here the shift loop's body follows it (the switch is in
+// the loop's exit block), so no case moves. The loop's blocks before the switch's block and the
+// arms in the order 5, 7, 12 give the base's chain; left then: the type and the global's
+// registers (FUN_00d96dd0's class)
 HksObject *FUN_00dbb9f0(lua_State *s, HksObject *function, HksObject *top)
 {
     if (s->last < top + 1) {

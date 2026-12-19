@@ -9,8 +9,8 @@ void FUN_00dd54f0(lua_State *state, int argument);
 /* derived name: the VM's panic function (the messages are facts): the
  * main thread's name, the error on the stack's top and the traceback,
  * each call's function, source and line and its locals' values, printed
- * through the global print function; past the last call it traps (the
- * base's `ud2`), a panic never returns */
+ * through the global print function; past the last call it halts
+ * (hksHalt, the base's `ud2`), a panic never returns */
 int FUN_00ddb8c0(lua_State *s) /* derived name */
 {
     const char *message = stringAtUnchecked(s, -1);
@@ -31,5 +31,6 @@ int FUN_00ddb8c0(lua_State *s) /* derived name */
             --s->top;
         }
     }
-    __builtin_trap();
+    hksHalt();
+    return 0;
 }

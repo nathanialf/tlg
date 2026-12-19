@@ -15,7 +15,11 @@ extern const HksObject D_1557370;
 // load folded by the nil object's initializer, known only at the link (the base reads D_1557370
 // nowhere but through address phis; its 16 bytes are zero): with D_1557370 defined in a unit that
 // does not read it, 42/68 at 252 bytes (left: the prototype's register, rdx in the base, and the
-// event's index sign-extended before the prototype's load, 0xdc74e0)
+// event's index sign-extended before the prototype's load, 0xdc74e0). Round 2120C (greedy's log on
+// the mini's IR): every rcx/rdx swap follows from the slot word's address range (the word phi, r8)
+// outranking the key's word in size: formed before the tag's arithmetic in structureWord's slot
+// block; the IR with that address formed after the tag's and-15 gives the base's function exactly.
+// Lead: structureWord (tlg_hks.h) writing the tag before the word
 HksObject FUN_00dc74e0(HksGlobal *global, const HksStruct *structure, int event) /* derived name */
 {
     const HksObject key = global->unknown208[event];

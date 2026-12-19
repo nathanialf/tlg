@@ -4,10 +4,6 @@
 /* luaL_checkoption (leaf_00dd3bc0.cpp) */
 int FUN_00dd3bc0(lua_State *s, int argument, const char *def, const char *const *names);
 
-/* Lua's lua_next without its assertions (leaf_00c91140.cpp, inlined at its
- * calls by the link) */
-int nextEntryAt(lua_State *s, int index);
-
 /* derived name: the weights' names, a null last (leaf_00dea130.cpp) */
 extern const char *const D_16bba30[13];
 
@@ -22,24 +18,21 @@ extern int HksCollector::HksGcWeights::*const D_151f030[12];
  * that is not a weight's, a value that is no number or a negative one is
  * an error, as is an empty table. The collector's scale follows from the
  * new weights. No result. derived name. */
-// NONMATCHING: 584 bytes for 576, 49/151 in a mini with leaf_00c91140.cpp (round 1690E, 3 compiles;
-// measured again in round 1691E UNDER THE GENERAL READER (hksi_hksL_checktable through hksi_lua_type,
-// any index; not the header's form: leaf_00deda10.cpp's note says why; the header's typeOf reads
-// arguments only, so this body's -1 is WRONG until the reader is general):
-// the -1 here is read from the top now, `top - 1 >= base` as the base tests at 0xde9f21): the type test
-// (`test dl, al; jne; and cl, al; jne`), the weights' defaults (the two constants), the option, the
-// number's three reads, the member store and the copy to the collector are the base's. One thing is
-// left. Both lua_next sites: the base stores the
-// top past the value, tests the key's tag and stores the popped top in the block that follows (the
-// error's block 0xde9fbb, the loop's exit 0xdea0a8); nextEntryAt comes with the pop speculated
-// (`cmove` before one store, 4 bytes each): leaf_00ddf100.cpp's residual, the library's own
-// hksi_lua_next inlined before its pop was speculated.
+// NONMATCHING: module only (round 2070S): through the header's hksi_lua_next (both sites' pops in their own
+// blocks, as the base's) EQUAL in a mini with hks_assert.cpp alone (145 instructions, 576 bytes); 560 bytes
+// for 576 in a mini with vm-aux.cpp first, as the whole module has it: this unit's lua_State is the
+// module's renamed copy (HksCollector's `int (*)(lua_State *)` member converted as `{}*` here, the
+// module's FUN_00deb930 shows the same, lua_State.570), so the calls of FUN_00dbe320 take a bitcast of
+// the state that LICM puts in the loop's preheader; the block is then not empty, CodeGenPrepare keeps it
+// and MachineLICM hoists the names' address and the zero of the weight's test out of the loop (the base
+// has no preheader: `lea r15, [rip+...]` in the loop, 0xde9fd0; `vxorps; vucomiss` 0xdea020; ours the
+// zero folded to a constant-pool load), and the stack guard's address is kept in r13 in the base only.
 int FUN_00de9ef0(lua_State *state)
 {
-    hksi_hksL_checktable(state, -1);
+    hksL_checktable(state, -1);
     HksCollector::HksGcWeights weights;
     pushNil(state);
-    if (!nextEntryAt(state, -2))
+    if (!hksi_lua_next(state, -2))
         FUN_00dbe320(state, "Empty table provided to setgcweights");
     do {
         const int which = FUN_00dd3bc0(state, -2, 0, D_16bba30);
@@ -51,7 +44,7 @@ int FUN_00de9ef0(lua_State *state)
         weights.*D_151f030[which] =
             indexToHksObjectSafe(state, -1, &value) ? 0 : int(FUN_00db6f40(state, value));
         pop(state, 1);
-    } while (nextEntryAt(state, -2));
+    } while (hksi_lua_next(state, -2));
     HksCollector *collector = &state->global->collector;
     collector->weights = weights;
     collector->stepFactor = collector->weights.calculateScale();

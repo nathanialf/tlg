@@ -18,7 +18,9 @@ struct SaveHeader00de3540 { /* derived name */
  * a structure; a new table pushed, the header read and checked (its tag
  * "KORE", version 4), the values read, and the first argument's slot taken
  * out from under the result */
-// NONMATCHING: 710 bytes for 787 single-unit (round 1626E, 3 compiles). The frame (the source at
+// NONMATCHING: 78/207, 710 bytes for 787 in a mini with vm-aux.cpp and hks_assert.cpp (round 2068S): the
+// check is hksL_checktable's; the rest as below.
+// Before round 2068S: 710 bytes for 787 single-unit (round 1626E, 3 compiles). The frame (the source at
 // rbp-0x80 with no char array in it, the header at rbp-0x38 next to the guard) and the read loop
 // (readBytes into the header, no fast path) are the base's. Left: (1; the base's only under the general reader of leaf_00deda10.cpp's note) hksi_hksL_checktable's type test
 // (FUN_00deda10's open class: the base's `test dl, al; jne; and cl, al; jne`); (2) the tag's tests: the
@@ -31,7 +33,7 @@ int FUN_00de3540(lua_State *s)
 {
     void *buffer = toUserdataAt(s, 2);
     pop(s, 1);
-    hksi_hksL_checktable(s, 1);
+    hksL_checktable(s, 1);
     Source00dce910 source = {s, FUN_013c8870, 0, buffer};
     FUN_00d91880(s, 8, 0);
     SaveHeader00de3540 header;

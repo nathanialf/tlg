@@ -64,23 +64,9 @@ void FUN_00dd30b0(luaL_Buffer *buffer)
  * of a table (or a structure) from the second argument (1 when absent) to
  * the third (the table's length when absent) pushed, their count returned;
  * an empty range pushes none, a count past an int's range is the error */
-// NONMATCHING: 359 bytes for 359, 85/103 single-unit (round 1403E, 2 compiles; the loop as Lua's
-// lua_rawgeti calls or with the top kept in a local: the same). Left: hksi_hksL_checktable's two tests
-// come out as one `or` of the 5 and 12 compares before one test of 9 and 10, the base keeps each compare
-// beside the 9/10 test in its own branch (`test dl, al; jne`, `and cl, al; jne`); and the stack's top is
-// read once before the room test and again only after the growth call in the base (load PRE), read in
-// the test (`add rax, [r14+0x48]`) and again after the merge here (that second residual goes with the
-// first: under the general reader the whole function is the base's)
-// Round 1693E (finding 1690E-2 / 1691E): the two shapes are two inlining histories of ONE check. With
-// hksi_hksL_checktable reading the type through hksi_lua_type twice (the general reader, any index) this
-// function is equal single-unit (103 instructions, 359 bytes), but the row FUN_00dee3a0 and the drafts FUN_00ddf100 and FUN_00ddedd0
-// (the base's three factored sites, `or dl, dil`) then lose their test; a `static inline` forwarder at
-// those three sites kept both shapes and was REFUSED (it emits nothing, works only by its linkage through
-// the inliner's deferral, Inliner.cpp:351-399). Open: what gives rawset, table.insert and table.maxn the
-// check's body run through the unit's passes with the index unknown, under the general reader.
 int FUN_00dedbc0(lua_State *s)
 {
-    hksi_hksL_checktable(s, 1);
+    hksL_checktable(s, 1);
     int i = FUN_00dc0440(s, 2, 1);
     const int e = FUN_00dc0440(s, 3, hksi_lua_objlen(s, 1));
     if (i > e)

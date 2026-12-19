@@ -53,9 +53,9 @@ static inline void freeBlock(HksGlobal *memory, void *block, size_t size, int ki
     externalAllocate(memory, block, size, 0);
 }
 
-/* derived name: the error raised with the value at the stack's top (its
- * body not written) */
-int FUN_00db3c80(lua_State *state, int code);
+/* hksi_hks_error (the name from its assertion messages; vm-core.cpp): the
+ * error raised with the value at the stack's top */
+void FUN_00db3c80(lua_State *state, int code);
 
 /* derived names: a block of a kind for a thread, and a collected object's
  * block with its head written (a string's, a userdata's: not linked in the

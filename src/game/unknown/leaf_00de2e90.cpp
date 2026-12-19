@@ -5,8 +5,6 @@
  * str_upper and str_lower, FUN_00de1630 and FUN_00de1650, which pass the
  * character's conversion FUN_00de3000 or FUN_00de2e60): the first
  * argument's characters, each converted, pushed as one string */
-// NONMATCHING: FUN_00de1090's buffer end (366 bytes both, 78/83): the base keeps the buffer's address in r13
-// and adds 0x200 to it before the loop; here the end is its own frame address (`lea r13, [rbp-0x30]`)
 void FUN_00de2e90(lua_State *s, int (*convert)(int))
 {
     size_t length = 0;

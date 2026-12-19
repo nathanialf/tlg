@@ -1,9 +1,15 @@
 /* src/game/command_buffer.cpp: the command buffer's packet writers that have
  * no address of their own in the base: the link inlines them at each caller
  * (tlg_game_commandbuffer.h). */
+#include "tlg_libc.h"
 #include "tlg_types.h"
 
 #include "tlg_game_commandbuffer.h"
+
+/* the first user-data register of each of the seven shader stages (the
+ * compute shader's, then the graphics stages'), indexed by the stage;
+ * read only: nothing in the executable writes it */
+static const u16 D_15cf6f0[7] = {0x2e40, 0x2c0c, 0x2c4c, 0x2c8c, 0x2ccc, 0x2d0c, 0x2d4c};
 
 void CommandBuffer01496a80::writeData(u64 address, const u32 *data, u32 dwords)
 {
@@ -84,4 +90,51 @@ void CommandBuffer01496a80::acquireMemZeroed(u32 control)
     packet[5] = 0;
     packet[6] = 0xa;
     cursor += 7;
+}
+
+void CommandBuffer01496a80::setUserData(u32 stage, u32 slot, u32 value)
+{
+    if (remaining() < 3 && !reserve(this, 3, userData))
+        return;
+    u32 *packet = cursor;
+    u32 header = 0xc0017600 | (stage == 0) << 1;
+    u32 reg = D_15cf6f0[stage] + slot - 0x2c00;
+    packet[0] = header;
+    packet[1] = reg;
+    packet[2] = value;
+    cursor = packet + 3;
+}
+
+void CommandBuffer01496a80::setPointerInUserData(u32 stage, u32 slot, const void *address)
+{
+    if (remaining() < 4 && !reserve(this, 4, userData))
+        return;
+    u32 *packet = cursor;
+    u64 bits = reinterpret_cast<u64>(address);
+    u32 header = 0xc0027600 | (stage == 0) << 1;
+    u32 first = D_15cf6f0[stage];
+    u32 low = static_cast<u32>(bits);
+    u32 high = static_cast<u32>(bits >> 32);
+    u32 reg = first + slot - 0x2c00;
+    packet[0] = header;
+    packet[1] = reg;
+    packet[2] = low;
+    packet[3] = high;
+    cursor += 4;
+}
+
+void CommandBuffer01496a80::setUserDataRegion(u32 stage, u32 slot, const u32 *values, u32 dwords)
+{
+    if (remaining() < dwords + 4 && !reserve(this, dwords + 4, userData))
+        return;
+    u32 first = D_15cf6f0[stage];
+    u32 *packet = cursor;
+    packet[0] = 0xc0001000;
+    packet[1] = 0x6875000d;
+    cursor = packet + 2;
+    packet = cursor;
+    packet[0] = 0xc0007600 | dwords << 16 | (stage == 0) << 1;
+    packet[1] = slot + first - 0x2c00;
+    memcpy(packet + 2, values, dwords * sizeof(u32));
+    cursor += dwords + 2;
 }

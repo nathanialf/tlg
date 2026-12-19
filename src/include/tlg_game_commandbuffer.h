@@ -92,6 +92,23 @@ struct CommandBuffer01496a80 /* derived name */
      * each with 0x8c40000, `vxorps xmm0` stored at +8, 0xa at +0x18) */
     void acquireMemZeroed(u32 control);
 
+    /* derived names: the type-3 set-shader-register packets (0xc0007600
+     * with the count of data dwords less one in bits 16 to 29, bit 1 set for
+     * the stage 0, the compute shader's) that write a shader stage's user
+     * data, the register's offset from 0x2c00 being the stage's first
+     * user-data register (the table at 0x15cf6f0, command_buffer.cpp) plus
+     * the slot; when there is room for them. Out of line likewise: inlined
+     * by the link, the register's sum keeps the order the unit's own
+     * pipeline gave it (`lea edx, [slot + first - 0x2c00]`, FUN_0132c450,
+     * FUN_0132c750), which the callers' pipelines would have turned. One
+     * dword: */
+    void setUserData(u32 stage, u32 slot, u32 value);
+    /* an address, its low word then its high word: */
+    void setPointerInUserData(u32 stage, u32 slot, const void *address);
+    /* a run of dwords from memory, behind a two-word NOP hint (0xc0001000,
+     * the marker 0x6875000d): */
+    void setUserDataRegion(u32 stage, u32 slot, const u32 *values, u32 dwords);
+
     /* derived name: the six-word packet 0xc0044700 for a register, with an
      * address aligned to eight bytes (its low word, then bits 32 to 39 of
      * it with bit 31 set) and two zero words, when there is room for it

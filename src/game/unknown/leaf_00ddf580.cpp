@@ -15,12 +15,6 @@ static inline void set2(lua_State *s, int i, int j)
 /* derived names: Lua's auxsort: the table in the first argument sorted from
  * l to u (a quicksort, the smaller half recursively), the comparison's mode
  * passed on to it */
-// NONMATCHING: 297/299, 1141 bytes for 1141 in a mini with hks_assert.cpp (rounds 1778S, 1780S). Left:
-// hksi_lua_remove's index test: the base `cmp eax, 1; jle` (0xddf6de), here `cmp eax, 2; jl`. The
-// same inline with the same index gives `cmp edx, 2; jl` in the rowed FUN_00dc1650 (0xdc19e3), so the
-// header's form is right there; here the base had the assertion's block as the test's layout successor
-// at instruction selection (the inverted branch), this build the remove loop's preheader (LoopSimplify
-// places it after the test). Lead: when the remove is inlined (unit or link stage) in this function.
 void FUN_00ddf580(lua_State *s, int l, int u, int plain)
 {
     if (u <= l)
@@ -37,7 +31,7 @@ void FUN_00ddf580(lua_State *s, int l, int u, int plain)
     hksi_lua_rawgeti(s, 1, l);
     hksi_lua_rawgeti(s, 1, i);
     if (FUN_00ddfa00(s, -2, -1, plain)) {
-        hksi_lua_remove(s, -2);
+        lua_remove(s, -2);
         hksi_lua_rawgeti(s, 1, u);
         if (FUN_00ddfa00(s, -2, -1, plain))
             hksi_lua_pop(s, 2);

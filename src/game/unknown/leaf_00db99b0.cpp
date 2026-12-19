@@ -16,14 +16,9 @@ static inline u8 structureTag(const HksStruct *structure, size_t index)
  * those with a value, the key replaced by the slot's name and the value
  * returned; past the last slot the key is nil and its table's entries
  * follow; nil (both words 0) without a table */
-// The result is one object, written in place on each way out (the slot's
-// word and tag stored straight into it): its two halves are then promoted
-// before the inliner runs, which keeps the join's tag ahead of its word
-// (`xor eax, eax; mov edx, 0`, 0xdb9a86).
 HksObject FUN_00db99b0(HksStruct *structure, HksObject *key) /* derived name */
 {
     const HksStructurePrototype *type = structure->type;
-    HksObject value;
     size_t i;
     if ((key->type & 0xf) == 4) {
         for (size_t n = 0; n < type->slotCount; ++n) {
@@ -44,13 +39,12 @@ HksObject FUN_00db99b0(HksStruct *structure, HksObject *key) /* derived name */
         if (slot.internal == 0 && structureTag(structure, slot.index)) {
             key->value.pointer = slot.name;
             key->type = 4;
-            value.value.pointer = reinterpret_cast<void *>(structure->words[slot.index]);
-            value.type = structureTag(structure, slot.index) & 0xf;
-            return value;
+            return structure->slotValue(slot.index);
         }
     }
     key->type = 0;
 table:
+    HksObject value;
     if (HksTable *table = structure->table) {
         value = FUN_00db98e0(table, key);
     } else {

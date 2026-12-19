@@ -14876,3 +14876,30 @@ FUN_00ddc390 src/game/unknown/leaf_00ddc390.cpp
 FUN_00dc8420 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-core.cpp
 FUN_00d9bf30 src/game/unknown/leaf_00d9bf30.cpp
 FUN_00a52f40 src/game/unknown/leaf_00a52f40.cpp _ZN14Object016b20605slot8Ev
+FUN_00db3300 src/game/unknown/leaf_00db3300.cpp
+FUN_00db2a80 src/game/unknown/leaf_00db2540.cpp
+FUN_0132c450 src/game/unknown/leaf_0132c450.cpp _Z12FUN_0132c450P14Object0132c450jP14Record0132c450
+FUN_0132c5e0 src/game/unknown/leaf_0132c450.cpp _Z12FUN_0132c5e0P14Object0132c450jP14Record0132c450
+FUN_0132c6b0 src/game/unknown/leaf_0132c450.cpp _Z12FUN_0132c6b0P14Object0132c450jP14Record0132c450
+FUN_0132c750 src/game/unknown/leaf_0132c450.cpp _Z12FUN_0132c750P14Object0132c450jP14Record0132c450
+FUN_00db3c80 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-core.cpp _Z12FUN_00db3c80P9lua_Statei
+FUN_00ddcf80 src/game/unknown/func_00ddcf80.cpp _Z12FUN_00ddcf80P9lua_State
+FUN_00ddf580 src/game/unknown/leaf_00ddf580.cpp _Z12FUN_00ddf580P9lua_Stateiii
+FUN_00dedbc0 src/game/anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/vm-aux.cpp _Z12FUN_00dedbc0P9lua_State
+FUN_00dee290 src/game/unknown/func_00dee290.cpp _Z12FUN_00dee290P9lua_State
+FUN_00ddcbf0 src/game/unknown/leaf_00ddcbf0.cpp _Z12FUN_00ddcbf0P9lua_State
+FUN_00ddcdc0 src/game/unknown/leaf_00ddcdc0.cpp _Z12FUN_00ddcdc0P9lua_State
+FUN_00ddcea0 src/game/unknown/leaf_00ddcea0.cpp _Z12FUN_00ddcea0P9lua_State
+FUN_00ddef70 src/game/unknown/leaf_00ddef70.cpp _Z12FUN_00ddef70P9lua_State
+FUN_00ddf300 src/game/unknown/leaf_00ddf300.cpp _Z12FUN_00ddf300P9lua_State
+FUN_00ddf4a0 src/game/unknown/leaf_00ddf4a0.cpp _Z12FUN_00ddf4a0P9lua_State
+FUN_00de65e0 src/game/unknown/leaf_00de65e0.cpp _Z12FUN_00de65e0P9lua_State
+FUN_00deda10 src/game/unknown/leaf_00deda10.cpp _Z12FUN_00deda10P9lua_State
+FUN_00def540 src/game/unknown/leaf_00def540.cpp _Z12FUN_00def540P9lua_State
+FUN_00db8650 src/game/unknown/leaf_00db8650.cpp _Z12FUN_00db8650P9lua_StatePK9HksObjectS3_PS1_
+FUN_00ddeaf0 src/game/unknown/func_00ddedd0.cpp _Z12FUN_00ddeaf0P9lua_State
+FUN_00de1090 src/game/unknown/leaf_00de1090.cpp _Z12FUN_00de1090P9lua_State
+FUN_00de1670 src/game/unknown/leaf_00de1670.cpp _Z12FUN_00de1670P9lua_State
+FUN_00de2e90 src/game/unknown/leaf_00de2e90.cpp _Z12FUN_00de2e90P9lua_StatePFiiE
+FUN_00dbc000 src/game/unknown/leaf_00dbc000.cpp _Z12FUN_00dbc000P9lua_State
+FUN_00dde760 src/game/unknown/leaf_00dde760.cpp _Z12FUN_00dde760P9lua_State

@@ -13,7 +13,9 @@
  * through it (round 1635E), but for hksi_lua_remove, hksi_lua_getstack and
  * hksi_hksL_checktable, whose reports were in line in the base at the unit
  * stage (out of line they change FUN_00d95c10 and FUN_00db4540, rows, and
- * move FUN_00d91450, FUN_00d92440, FUN_00ddedd0 and FUN_00dee290 away) */
+ * move FUN_00d91450, FUN_00d92440, FUN_00ddedd0 and FUN_00dee290 away);
+ * the API layer's hksL_checktable, the check's other form, reports through
+ * it (round 2068S) */
 void hksAssertFailed(unsigned id, const char *expression, const char *function, const char *message,
                      const char *file, int line)
 {

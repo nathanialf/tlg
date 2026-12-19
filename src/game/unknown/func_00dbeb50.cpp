@@ -43,11 +43,11 @@ void FUN_00ddc6b0(lua_State *state, const char *name, const HksLibraryEntry *ent
 /* derived names: luaL_newmetatable (leaf_00dbf130.cpp), luaL_getmetatable
  * (leaf_00dd4020.cpp), the VM's default allocation function
  * (leaf_00d95b00.cpp) and the error thrown with the message on the stack's
- * top (FUN_00db3c80, its body not written) */
+ * top (FUN_00db3c80, hksi_hks_error in vm-core.cpp) */
 void FUN_00dbf130(lua_State *s, const char *tname);
 void FUN_00dd4020(lua_State *s, const char *name);
 void *FUN_00d95b00(void *, void *block, size_t oldSize, size_t newSize);
-int FUN_00db3c80(lua_State *state, int code); /* derived name */
+void FUN_00db3c80(lua_State *state, int code); /* derived name */
 
 /* derived names: the script's file handle (as leaf_00dd2820.cpp names it):
  * the stream and the allocation function, with its user data, that made the

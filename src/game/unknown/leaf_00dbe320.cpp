@@ -3,22 +3,20 @@
 #include "tlg_hks_string.h"
 
 /* derived names: Lua's luaL_where (FUN_00dd41f0), hksi_lua_pushvfstring
- * (FUN_00dd44b0, leaf_00d96630.cpp), luaL_traceback by its arguments
- * (FUN_00d96830) and lua_error by its use (FUN_00db3c80) as
- * leaf_00deeac0.cpp declares them; their bodies not written */
+ * (FUN_00dd44b0, leaf_00d96630.cpp) and luaL_traceback by its arguments
+ * (FUN_00d96830); hksi_hks_error (FUN_00db3c80, vm-core.cpp) as the API
+ * returns it here, 64 bits wide as luaL_error's own result: the definition
+ * sets no return register, so what is returned is undefined (the base's
+ * rax at 0xdbe521 is the stack guard's); an int widened would be a zero
+ * (`xor eax, eax`, round 2066S) */
 void FUN_00dd41f0(lua_State *s, int level);
 const char *FUN_00dd44b0(lua_State *s, const char *format, va_list arguments);
 void FUN_00d96830(lua_State *s, lua_State *thread, int level);
-int FUN_00db3c80(lua_State *state, int code);
+long FUN_00db3c80(lua_State *state, int code);
 
 /* luaL_error (the name from its assertion message): the position of the
  * call, the message formatted, a newline and the traceback joined and
  * raised as the state's error (the code -100); the call timed */
-// NONMATCHING: 623 bytes for 611 single-unit (round 1332E, 1 compile): every instruction the base's but
-// the result: here lua_error's int is kept across the timer's end (`mov ecx, eax`, `movsxd rax, ecx`) and
-// the guard's address held in r13; the base returns nothing defined (FUN_00db3c80's own result is the
-// timer's rdtsc leftovers, so the link's IPSCCP sees an undefined return). Waits on FUN_00db3c80's body in
-// a mini
 long FUN_00dbe320(lua_State *s, const char *format, ...)
 {
     if (!(s != 0)) {

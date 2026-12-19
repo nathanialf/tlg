@@ -19,30 +19,33 @@ struct Named006442f0 : Object016b9108 /* derived name */
 
 extern const char D_15aba40[18];
 extern const Type00503fb0 *D_5814678;
-extern const int D_14f01b0[5];
 
-// NONMATCHING: 80 of 83. The compare: the base loads the table's entry and compares the field
-// from memory (`cmp dword [r13+0xff8], eax`), then `mov al, 1`; the build sets al first and folds
-// the field into `cmp ecx, [r13+0xff8]`. With the operands written the other way
-// (`object->unknownff8 == D_14f01b0[i]`, round 437A) the build loads the field and folds the
-// table's entry instead (`cmp ecx, [rdx+r15*4]`): which load is folded is not the operand order.
-// Round 1053B (measured again, the same): selection folds the compare's right operand whenever its
-// load is in the compare's block (CMP32rm); the base's `cmp [field], eax` is CMP32mr, so the
-// table's load came from another block and MachineSink moved it in (MachineSink.cpp 3.7.1 ~720:
-// only along an edge whose target has one predecessor). In-module (a probe with
-// func_00503fb0.cpp) the compare is the only difference, 83 instructions each.
-// Round 1653E, two minis with func_00503fb0.cpp: the table's entry read into a local after the
-// lookup and before the object's test is sunk by InstCombine into the compare's block and folded
-// again (79/83); the test as an inline helper taking the entry by value reads it at the loop's top
-// and keeps it on the stack across the lookup's calls (313 bytes): MachineSink does not carry it
-// down. So the entry's load stood in the block of `test r13, r13` at selection AND InstCombine
-// could not sink it: the compare's block had a second predecessor then, or the entry had a second
-// reader. FUN_00644430 and FUN_00644570 (func_00640dc0.cpp) wait on the same answer.
+/* derived name: whether the int at +0xff8 of the same object is `state`,
+ * the object looked up for the test */
+static inline bool hasState(int state)
+{
+    Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
+    return object && object->unknownff8 == state;
+}
+
+/* the five states FUN_006442f0 tests for, in order; read only: nothing in
+ * the executable writes it */
+static const int D_14f01b0[5] = {5, 6, 14, 15, 17};
+
+// NONMATCHING: 80 of 83 in a module with func_00503fb0.cpp (round 2124C). With the table
+// constant, MachineSink sinks the entry's load (read at the loop's top, as FUN_00644a70's
+// hasState(states[i])) into the compare's block as an invariant load and the peephole folds
+// the field: `cmp dword ptr [r13 + 0xff8], reg` as the base. Left: the entry in ecx for the
+// base's eax. Selection orders the phi's `mov al, 1` (its copy takes the order of the icmp, the
+// block's last instruction before the branch) before the compare's SUB (lowered at the
+// branch with the icmp's order: a tie, the copy made first), so AL is live over the entry's
+// register; the base had the compare first (an instruction between the icmp and the branch
+// would give the copy a later order). Rowed FUN_00644a70 has the same order before register
+// allocation; its constant compare leaves the post-RA scheduler free to swap them.
 bool FUN_006442f0() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {
-        Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-        if (object && D_14f01b0[i] == object->unknownff8)
+        if (hasState(D_14f01b0[i]))
             return true;
     }
     return false;
@@ -181,14 +184,6 @@ bool FUN_00643c70() /* derived name */
 {
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
     return object && object->unknownff8 == 25;
-}
-
-/* derived name: whether the int at +0xff8 of the same object is `state`,
- * the object looked up for the test */
-static inline bool hasState(int state)
-{
-    Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-    return object && object->unknownff8 == state;
 }
 
 /* derived names: whether the int at +0xff8 of the same object is one of two

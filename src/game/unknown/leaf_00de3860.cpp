@@ -18,7 +18,9 @@ struct DumpHeader00de3860 {
  * light userdata, read before the second is popped), the dumper's reference
  * table made under it at the frame's second slot, the header written first;
  * the buffer's bytes pushed as a string; one result. derived name */
-// NONMATCHING: 43/137 single-unit, 508 bytes against 520 (round 1693E; 57/137 under the general reader of
+// NONMATCHING: 58/137, 503 bytes for 520 in a mini with vm-aux.cpp and hks_assert.cpp (round 2068S): the
+// check is hksL_checktable's (equal); the rest as below.
+// Before round 2068S: 43/137 single-unit, 508 bytes against 520 (round 1693E; 57/137 under the general reader of
 // leaf_00deda10.cpp's note; 44/137 at 519 in round 1093D, 1 compile): the first 32 instructions
 // are the base's. Then hksi_hksL_checktable's type test, FUN_00deda10's class (the base branches on
 // (not 9 or 10) and 5, then (not 9 or 10) and 12; here 5 and 12 joined in one `or`). Then the insert: the
@@ -28,7 +30,7 @@ int FUN_00de3860(lua_State *state)
 {
     DumpBuffer013c8890 *buffer = static_cast<DumpBuffer013c8890 *>(toUserdataAt(state, 3));
     hksi_lua_pop(state, 1);
-    hksi_hksL_checktable(state, 1);
+    hksL_checktable(state, 1);
     ChunkDumper00dcef50 dumper = {state, 0, FUN_013c8890, 0, buffer, 0, 0, 0, 0};
     FUN_00d91880(state, 0, 8);
     hksi_lua_insert(state, 2);

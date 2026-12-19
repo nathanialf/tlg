@@ -67,11 +67,11 @@ void FUN_00db2540(Object016bb0c0 *self, HksString *name) /* derived name */
 static inline void declareSlot(HksStructurePrototype *structure, HksString *name, int type, u16 id)
 {
     const u64 count = structure->slotCount;
+    const unsigned position = static_cast<u8>(count);
     HksStructSlot *slot = &structure->slots[count];
     slot->name = name;
     slot->structure = id;
     slot->type = type;
-    const u8 position = count;
     slot->position = position;
     slot->index = (position / 7 * 8 | position % 7) + 1;
     ++structure->slotCount;
@@ -83,16 +83,6 @@ static inline void declareSlot(HksStructurePrototype *structure, HksString *name
  * any for "object", a structure (the one of that name among the state's
  * structures or the one being defined itself), or a built-in type, of
  * which "struct" and "ui64" are refused */
-// NONMATCHING: 56/178, 639 bytes against 693 single-unit (634 in a mini with
-// leaf_00dd2820.cpp; 3 compiles): the built-in type
-// is tested here -2, 12, -1, 11 (the base -2, -1, 12, 11, the default's
-// `mov edx, eax` after the test of 12), and the two definitions share their
-// tail from the place's byte on (the base reads the count once, before the
-// slot's stores, in each); the write of the type before the test of 12 gave
-// the same bytes as the test chain.
-// (Round 1460S: a switch on -1 first, -2, then a default holding the 12 and 11 tests gives the same
-// bytes: the 12 test is folded with -2's compare either way; the base keeps -2, -1 as one compare pair
-// and 12, 11 as a chain after it.)
 void FUN_00db2a80(Object016bb0c0 *self, HksString *name, HksString *typeName) /* derived name */
 {
     if (!self->structures)
@@ -102,11 +92,10 @@ void FUN_00db2a80(Object016bb0c0 *self, HksString *name, HksString *typeName) /*
         self->lexer->error("Duplicate slot name.");
     if (structure->slotCount >= 224)
         self->lexer->error("Too many slots in the structure. Cannot add any more.");
-    const int builtIn = FUN_00db26b0(typeName);
-    int type;
-    if (builtIn == -2) {
+    int type = FUN_00db26b0(typeName);
+    if (type == -2) {
         type = 0;
-    } else if (builtIn == -1) {
+    } else if (type == -1) {
         const HksObject value = findString(self->state->global->structureTypes, typeName);
         HksStructurePrototype *held;
         if ((value.type & 0xf) == 7) {
@@ -122,12 +111,10 @@ void FUN_00db2a80(Object016bb0c0 *self, HksString *name, HksString *typeName) /*
         }
         declareSlot(structure, name, 12, held->id);
         return;
-    } else {
-        type = builtIn;
-        if (builtIn == 12)
-            self->lexer->error("Cannot use 'struct' as a type name. Must be a structure name.");
-        else if (builtIn == 11)
-            self->lexer->error("Unable to store UI64 values in a structure.");
     }
+    if (type == 11)
+        self->lexer->error("Unable to store UI64 values in a structure.");
+    else if (type == 12)
+        self->lexer->error("Cannot use 'struct' as a type name. Must be a structure name.");
     declareSlot(structure, name, type, 0xffff);
 }

@@ -29,7 +29,7 @@ static inline HksObject *indexToObject(lua_State *s, int index)
            (LUA_GLOBALSINDEX - index - 1);
 }
 
-int FUN_00db3c80(lua_State *state, int code); /* derived name */
+void FUN_00db3c80(lua_State *state, int code); /* derived name */
 
 /* FUN_013aaec0: Lua's lua_replace as the VM writes it with no assertion:
  * for the environment's index, an error without a calling function ("no

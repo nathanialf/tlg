@@ -4,8 +4,6 @@
 /* hks_obj_rawget (the name from its assertion message): the value of a
  * table or a structure under a key, without metamethods, written to the
  * value given; the call timed */
-// NONMATCHING: the base keeps the table arm's call apart from the structure's table call (the build
-// tail-merges the two `mov rsi, r8; call FUN_00d9bf30`) and sets the nil words type first
 void FUN_00db8650(lua_State *s, const HksObject *tbl, const HksObject *key, HksObject *value)
 {
     HksApiTimer timer(s);

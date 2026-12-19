@@ -7,8 +7,6 @@ int FUN_00dbf960(lua_State *s, int argument);
 
 /* derived name: the string library's "char" (its entry in the table at
  * 0x16bcfb0): the string of the arguments' character codes */
-// NONMATCHING: the buffer's end: the base keeps the buffer's address in r15 for the store of p and adds 0x200
-// to it before the loop; here the end is its own frame address (`lea r15, [rbp-0x30]`)
 int FUN_00de1090(lua_State *state)
 {
     const int count = argumentCount(state);

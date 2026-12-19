@@ -989,3 +989,67 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc)
     }
     return status;
 }
+
+/* derived names: the debugger told of an error thrown (leaf_00d92440.cpp),
+ * lua_call (leaf_00d95e60.cpp) and the panic (leaf_00ddb8c0.cpp) */
+void FUN_00d92440(HksDebugger *debugger, lua_State *s, int code, const char *message);
+void FUN_00d95e60(lua_State *s, int nargs, int nresults);
+int FUN_00ddb8c0(lua_State *s);
+
+/* hksi_hks_error (the name from its assertion messages): the error on the
+ * stack's top raised with its code, timed as an API call. A debugger is
+ * told of it first, with the message as a string (a value with a
+ * __tostring metamethod given through it). Then the collector's stored
+ * value is dropped unless the collector has its own jump, the timer's mark
+ * set to -500 (the timer's end skipped), and the thread's error jump taken;
+ * without one, the global's hook and the panic are called, and the call
+ * returns. It returns nothing: the base sets no return register on either
+ * exit (0xdb3f17 to the epilogue after the panic; the timer's path leaves
+ * rdtsc's eax) */
+void FUN_00db3c80(lua_State *s, int code)
+{
+    if (!(s != 0)) {
+        hksAssertFailed(0xf201a886, "s != NULL", "hksi_hks_error",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_CORE_FILE, 1438);
+    }
+    HksApiTimer timer(s);
+    if (!(hksi_lua_type(s, -1) != -1)) {
+        hksAssertFailed(0xdbc13712, "hksi_lua_type(s, -1) != LUA_TNONE", "hksi_hks_error",
+                        "No error message on the stack when calling lua_error()", HKS_VM_CORE_FILE,
+                        1443);
+    }
+    jmp_buf *errorJump = s->errorJump;
+    if (HksDebugger *debugger = s->global->debugger) {
+        hksi_lua_checkstack(s, 3);
+        const HksObject *message = s->top - 1;
+        if (message < s->base || ((message->type & 0xf) != 3 && (message->type & 0xf) != 4)) {
+            if (hksi_lua_getmetatable(s, -1)) {
+                pushString(s, "__tostring");
+                hksi_lua_rawget(s, -2);
+                const HksObject *method = s->top - 1;
+                if (method >= s->base && (method->type & 0xf) == 0) {
+                    hksi_lua_pop(s, 1);
+                    FUN_00d92440(debugger, s, code, toLString(s, -1, 0));
+                } else {
+                    lua_remove(s, -2);
+                    hksi_lua_pushvalue(s, -2);
+                    FUN_00d95e60(s, 1, 1);
+                    FUN_00d92440(debugger, s, code, toLString(s, -1, 0));
+                    hksi_lua_pop(s, 1);
+                }
+            } else {
+                FUN_00d92440(debugger, s, code, toLString(s, -1, 0));
+            }
+        } else {
+            FUN_00d92440(debugger, s, code, toLString(s, -1, 0));
+        }
+    }
+    if (!s->global->collector.errorJump)
+        s->global->collector.storedValue.type = 0;
+    s->apiTimerMark = -500;
+    if (errorJump)
+        longjmp(*errorJump, code);
+    if (s->global->errorHook)
+        s->global->errorHook(s);
+    FUN_00ddb8c0(s);
+}

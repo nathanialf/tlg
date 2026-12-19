@@ -3,8 +3,6 @@
 
 /* derived name: the string library's reverse (Lua's str_reverse): the
  * first argument's characters pushed in reverse order */
-// NONMATCHING: the buffer's end (FUN_00de1090's residual): the base keeps the buffer's address in r13
-// for the store of p and adds 0x200 to it before the loop; here the end is its own frame address
 int FUN_00de1670(lua_State *s)
 {
     size_t length = 0;

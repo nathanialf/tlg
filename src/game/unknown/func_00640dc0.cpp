@@ -242,18 +242,19 @@ bool FUN_00643f50() /* derived name */
     return hasState(8) || hasState(9) || hasState(11) || hasState(12);
 }
 
-extern const int D_14f0190[5];
-extern const int D_14f0170[5];
+/* the states FUN_00644430 and FUN_00644570 test for, in order; read only:
+ * nothing in the executable writes them */
+static const int D_14f0190[5] = {5, 18, 20, 22, 24};
+static const int D_14f0170[5] = {6, 19, 21, 23, 25};
 
 /* derived names: FUN_006442f0's test (leaf_006442f0.cpp) over the five ints
  * at 0x14f0190 and at 0x14f0170 */
-// NONMATCHING: 80 of 83, as FUN_006442f0 (leaf_006442f0.cpp): which load the
-// compare folds.
+// NONMATCHING: 80 of 83, as FUN_006442f0 (leaf_006442f0.cpp): the table's entry in ecx
+// for the base's eax (the constant `true` set before the compare).
 bool FUN_00644430() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {
-        Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-        if (object && D_14f0190[i] == object->unknownff8)
+        if (hasState(D_14f0190[i]))
             return true;
     }
     return false;
@@ -263,8 +264,7 @@ bool FUN_00644430() /* derived name */
 bool FUN_00644570() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {
-        Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-        if (object && D_14f0170[i] == object->unknownff8)
+        if (hasState(D_14f0170[i]))
             return true;
     }
     return false;

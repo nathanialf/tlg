@@ -7,8 +7,6 @@
  * state's table of structures, a structure's object giving type 12 and the
  * structure; "object" gives no type (-1), "struct" itself is an error;
  * called by 0xdb3520, 0xdb3710 and two more */
-// NONMATCHING: register assignment: the base keeps the name in r13 and reloads the stack guard's
-// address at the end; the build keeps the guard's address in a register
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 0 rowed callers where the base calls it (round 513D: cost 280 at the
  * link, over its threshold of 175: one signature changes no row) */
@@ -19,9 +17,11 @@ void FUN_00db3300(Object016bb0c0 *self, HksString *name, int *type,
     *structure = 0;
     if (builtIn == -1) {
         const HksObject value = findString(self->state->global->structureTypes, name);
+        HksStructurePrototype *prototype =
+            &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
         if ((value.type & 0xf) == 7) {
             *type = 12;
-            *structure = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;
+            *structure = prototype;
         } else {
             char message[0x400];
             FUN_00d95b60(message, sizeof(message),

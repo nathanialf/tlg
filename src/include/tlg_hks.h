@@ -14,6 +14,12 @@
 void hksAssertFailed(unsigned id, const char *expression, const char *function, const char *message,
                      const char *file, int line);
 
+/* derived name: the VM's halt, a trap, out of line (hks_halt.cpp): the link
+ * inlines it at its calls (the panic's `ud2` at 0xddbb50); in the panic's
+ * own unit it is a call that returns, so the panic is not known never to
+ * return where hksi_hks_error calls it (0xdb3f07, the timer's end after it) */
+void hksHalt();
+
 /* A value on the VM's stack: a type tag, then the value (16 bytes). The tags
  * the bytes show: 0 nil, 1 a boolean, 3 a number (a float), 8 a thread.
  * derived name. */
@@ -291,7 +297,11 @@ struct HksGlobal {
         int globalMemoization; /* +0x10, derived name: option "global_memoization" */
     } compilerSettings;
 
-    u8 unknown56c[0x2c];
+    u8 unknown56c[0x14];
+    /* +0x580, derived name: the function an unprotected error calls before
+     * the panic (hksi_hks_error), null for none */
+    void (*errorHook)(lua_State *state);
+    u8 unknown588[0x10];
     /* +0x598, derived name: the function the VM prints through, given the
      * state and a format (hksi_hks_dumpstats: FUN_00dd5f90) */
     typedef void (*PrintFunction)(lua_State *state, const char *format, ...);
@@ -378,7 +388,10 @@ struct lua_State {
     /* +0x80, derived name: the slot LUA_ENVIRONINDEX sets to the running
      * function's environment (indexToHksObjectSafe) */
     HksObject environment;
-    u8 unknown90[0x8];
+    /* +0x90, derived name: the jump an error raised on the thread takes
+     * (hksi_hks_error: longjmp with the error's code), null outside a
+     * protected call */
+    jmp_buf *errorJump;
     /* +0x98, derived name: below 2 a running thread may yield (FUN_00ded070:
      * "attempt to yield across metamethod/C-call boundary" from 2 up) */
     int unknown98;
@@ -619,6 +632,20 @@ struct HksStruct {
     HksStructurePrototype *type; /* +0x18 */
     void *metatable;             /* +0x20, derived name: null without one (FUN_00d96dd0) */
     HksTable *table; /* +0x28, derived name: its table, null without one (FUN_00d96ff0) */
+
+    /* derived name: the word at an index and its type tag (the byte of its
+     * block's first word), as a value: the structure's own reads of a
+     * slot's value (structureGet, FUN_00db99b0) take it so, the nil's words
+     * at their join then set type first (`xor eax, eax; mov edx, 0` at
+     * 0xdb8776 and 0xdb9a86); the VM's loop that writes it into a value it
+     * holds (FUN_00db8210's structureGetKey) uses structureWord */
+    HksObject slotValue(size_t index) const
+    {
+        HksObject value;
+        value.value.pointer = reinterpret_cast<void *>(words[index]);
+        value.type = reinterpret_cast<const u8 *>(words)[index / 8 * 64 + index % 8] & 0xf;
+        return value;
+    }
 };
 
 /* derived names: a table's or a structure's raw store of a value under a
@@ -653,8 +680,7 @@ inline HksObject structureGet(const HksStruct *structure, const HksObject *key)
         const HksStructurePrototype *type = structure->type;
         for (size_t i = 0; i < type->slotCount; ++i) {
             if (type->slots[i].name == key->value.pointer) {
-                structureWord(structure, type->slots[i].index, value);
-                return value;
+                return structure->slotValue(type->slots[i].index);
             }
         }
     }
@@ -1488,6 +1514,34 @@ inline void hksi_lua_remove(lua_State *s, int index)
     s->top = top - 1;
 }
 
+/* derived name: the remove of the library's public API layer (Lua's
+ * lua_remove), over the same checks as hksi_lua_remove with the same
+ * reports, made through the VM's reporter (hksAssertFailed) as the API
+ * layer's other inlines make them. The base has both forms of the same
+ * test (index -2, report 0x111fff22): this one, the report out of line at
+ * the unit stage, at hksi_hks_error (`cmp ecx, 1; jle` at 0xdb3e2b),
+ * FUN_00ddcf80's first remove (0xddd135) and FUN_00ddf580 (0xddf6de); the
+ * report in line (hksi_lua_remove's, `cmp x, 2; jl`) at FUN_00ddcf80's
+ * second (0xddd15e), FUN_00d95c10 (0xd95d54), FUN_00db4540 (0xdb46ee) and
+ * FUN_00dc1650 (0xdc19e3). */
+inline void lua_remove(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        hksAssertFailed(0x2238a, "s != NULL", "hksi_lua_remove",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 859);
+    }
+    HksObject *top = s->top;
+    if (index > 0)
+        index = -((top - s->base) - index + 1);
+    if (!(-index > 0 && -index <= argumentCount(s))) {
+        hksAssertFailed(0x111fff22, "-offset > 0 && -offset <= hks::S_API_STACK_FRAMESIZE(s)",
+                        "hksi_lua_remove", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 874);
+    }
+    for (int i = index; i < 0; ++i)
+        HKS_SET_OBJECT(&top[i], &top[i + 1]);
+    s->top = top - 1;
+}
+
 /* derived name: the debugger's print of the stack's values
  * (leaf_00d91230.cpp) */
 void FUN_00d91230(void *user, HksDebugger *debugger, int count);
@@ -1544,10 +1598,17 @@ inline void hksi_luaL_buffinit(lua_State *s, luaL_Buffer *b)
     b->p = b->buffer;
 }
 
+/* derived name: Lua's bufffree, the characters left in the buffer (the
+ * base adds 0x200 to the characters' address held since buffinit) */
+inline size_t bufffree(const luaL_Buffer *b)
+{
+    return sizeof b->buffer - (b->p - b->buffer);
+}
+
 /* Lua's luaL_addchar, the buffer flushed when it is full */
 inline void luaL_addchar(luaL_Buffer *b, char c)
 {
-    if (b->p == b->buffer + sizeof b->buffer)
+    if (bufffree(b) == 0)
         FUN_00ddb460(b);
     *b->p = c;
     ++b->p;
@@ -1568,7 +1629,7 @@ inline void hksi_luaL_addlstring(luaL_Buffer *buffer, const char *s, size_t len)
                         "Parameter 's' can not be NULL unless 'len' is 0", HKS_VM_AUX_FILE, 106);
     }
     while (len) {
-        size_t n = buffer->buffer + sizeof buffer->buffer - buffer->p;
+        size_t n = bufffree(buffer);
         if (n > len)
             n = len;
         if (n == 0) {
@@ -2013,6 +2074,35 @@ inline void hksi_lua_rawget(lua_State *s, int index)
     FUN_00db8650(s, table, key, key);
 }
 
+/* hks_obj_next (the name from its assertion messages; leaf_00db9700.cpp) */
+void FUN_00db9700(lua_State *state, const HksObject *tbl, HksObject *key, HksObject *value);
+
+/* hksi_lua_next (the name from its assertion message), inlined: the entry
+ * after the key on the stack's top of the table at an index, the key
+ * replaced by the next one and its value pushed (1); past the last entry
+ * the key and the value popped (0) through hksi_lua_pop, whose state test
+ * stays until the link inlines its report: a caller's own block for the
+ * pop (FUN_00dbc000's `test byte [r12+0x10], 0xf; jne` and stores after
+ * it), where leaf_013bcf40.cpp's copy, left alone, has its pop speculated
+ * into a `cmove` */
+inline int hksi_lua_next(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        hksAssertFailed(0x800f238a, "s != NULL", "hksi_lua_next",
+                        "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1373);
+    }
+    const HksObject *table = indexToHksObjectFast(s, index);
+    HksObject *top = s->top;
+    HksObject *key = top - 1;
+    FUN_00db9700(s, table, key, top);
+    s->top = top + 1;
+    if ((key->type & 0xf) == 0) {
+        hksi_lua_pop(s, 2);
+        return 0;
+    }
+    return 1;
+}
+
 /* derived name: Lua's lua_topointer over the value at an index, read with
  * no test when the index reaches nothing (the value made null) */
 inline void *toPointer(lua_State *s, int index)
@@ -2165,6 +2255,29 @@ inline int typeAt(lua_State *s, int index) /* derived name */
     return value->type & 0xf;
 }
 
+/* hksi_lua_getmetatable (the name from its assertion message; its home
+ * lua_impl.inl), inlined (hksi_hks_error, 0xdb3dc7): the metatable of the
+ * value at an index pushed (1), else nothing pushed (0, also when the
+ * index reaches no value); the out-of-line copy is FUN_013bd4e0 */
+inline int hksi_lua_getmetatable(lua_State *s, int index)
+{
+    if (!(s != 0)) {
+        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
+               "%s() : \"%s\"\n\tat %s(%d)\n",
+               0x100f238a, "s != NULL", "hksi_lua_getmetatable",
+               "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1192);
+        __builtin_trap();
+    }
+    HksObject *value;
+    if (indexToHksObjectSafe(s, index, &value))
+        return 0;
+    HksObject *top = s->top;
+    if (!FUN_00d96dd0(s, value, top))
+        return 0;
+    s->top = top + 1;
+    return 1;
+}
+
 /* hksi_lua_type by its arguments (Lua's lua_type; the name from an
  * assertion's text: FUN_00db6800), inlined: the type at an index, the two
  * kinds of function (9, 10) read as 6 before the outside case's -1 joins
@@ -2176,6 +2289,27 @@ inline int hksi_lua_type(lua_State *s, int index)
         return -1;
     const int type = value->type & 0xf;
     return type == 9 || type == 10 ? 6 : type;
+}
+
+/* derived name: the check of the library's public API layer (Lua's
+ * luaL_checktype for a table), over the same test as hksi_hksL_checktable
+ * with the same reports, the type read by hksi_lua_type at any index (the
+ * stack's top read for -1 at FUN_00de9ef0, 0xde9f1c) and the state's report
+ * made through the VM's reporter as the API layer's other inlines make it.
+ * The base has both forms of the test: this one where its two tests reach
+ * the link apart (`test dil, sil; jne` then `and cl, sil; jne`, 0xdee2cb;
+ * the link's last CFGSimplification merges them with no InstCombine after
+ * it), hksi_hksL_checktable's where the unit stage merged and factored them
+ * (`or`, then one test of 9 and 10: FUN_00dee3a0, FUN_00ddf100,
+ * FUN_00ddedd0) */
+inline void hksL_checktable(lua_State *s, int argument)
+{
+    if (!(s != 0)) {
+        hksAssertFailed(0x1f0924a2, "s != NULL", "hksi_hksL_checktable",
+                        "Parameter 's' must be a valid state pointer", HKS_VM_AUX_FILE, 423);
+    }
+    if (hksi_lua_type(s, argument) != 5 && hksi_lua_type(s, argument) != 12)
+        FUN_00dd38c0(s, argument, "table/struct");
 }
 
 /* derived name: Lua's lua_pushthread: the state pushed as a thread (tag 8;
