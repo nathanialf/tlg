@@ -21,7 +21,13 @@ inline int rawEqual(lua_State *s, int index1, int index2)
  * result */
 // NONMATCHING: register assignment only: the base keeps the state in r14 and the outside test's
 // flag in bl (two saved registers and a 16-byte frame), the build the state in rbx; the
-// frame's base in rcx where the build has rsi; the code is otherwise the base's
+// frame's base in rcx where the build has rsi; the code is otherwise the base's.
+// Round 2138C: the whole difference is the first value's select: the base's is
+// select(base < top, base, null) (`xor esi, esi; cmovb rsi, rcx`), the build's
+// select(base >= top, null, base); the link IR edited to the base's form gives the base's
+// function exactly. Both selects are formed inside indexToHksObjectSafe (tlg_hks.h) before it
+// is inlined; InstCombineSelect.cpp:1199 swaps a select on `xor c, true` only while the
+// compare has a second use. Lead: what gives the first lookup's compare a second use.
 int FUN_00dee190(lua_State *s)
 {
     luaL_checkany(s, 1);

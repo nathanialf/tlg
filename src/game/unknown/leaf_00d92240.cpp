@@ -20,9 +20,6 @@ inline void setLightUserdata(lua_State *s, const HksObject *table, int index, vo
 /* hksi_luaL_unref (the name from its assertion message): a reference
  * freed, its slot of the registry taking the free list's head (index 2, a
  * light userdata) and the head the reference less one; the call timed */
-// NONMATCHING: register assignment and order only: the base keeps the mark in r13d and the second counter
-// in r15 (0xd92273), the compile the other way round, and adds the registry's offset right before each
-// store's call (0xd92349)
 void FUN_00d92240(lua_State *s, int ref)
 {
     if (!(s != 0)) {
@@ -35,8 +32,8 @@ void FUN_00d92240(lua_State *s, int ref)
     HksApiTimer timer(s);
     if (ref >= 0) {
         const HksObject head = FUN_00db9130(s, &s->global->registry, 2);
-        setLightUserdata(s, &s->global->registry, ref,
-                         (head.type & 0xf) == 2 ? head.value.pointer : 0);
+        void *const next = (head.type & 0xf) == 2 ? head.value.pointer : 0;
+        setLightUserdata(s, &s->global->registry, ref, next);
         setLightUserdata(s, &s->global->registry, 2,
                          reinterpret_cast<void *>(static_cast<s64>(ref - 1)));
     }

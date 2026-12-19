@@ -16,7 +16,7 @@ static inline const HksObject *getString(const HksTable *table, const HksString 
     const HksNode *nodes = table->nodes;
     if (nodes) {
         const u64 p = reinterpret_cast<u64>(key);
-        const HksNode *node = &nodes[(p ^ (p >> 5) ^ (p >> 8)) & table->mask];
+        const HksNode *node = &nodes[table->mask & (p ^ (p >> 5) ^ (p >> 8))];
         do {
             if (node->key.value.pointer == key && (node->key.type & 0xf) == 4)
                 return &node->value;
@@ -30,7 +30,6 @@ static inline const HksObject *getString(const HksTable *table, const HksString 
  * table at 0x16bd0a0): whether the first argument, a string, names a
  * defined structure type (a userdata, tag 7, in the VM's table of
  * structure types); one result */
-// NONMATCHING: register assignment only (68/79, 295 bytes both): the hash of the key's address, the base's key in rdi and `and rdx, rsi` (hash the destination), the build's key in rdx and `and rsi, rax`.
 int FUN_00de02e0(lua_State *s)
 {
     hksi_luaL_checklstring(s, 1, 0);

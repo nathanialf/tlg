@@ -15,8 +15,6 @@ int FUN_00db3c80(lua_State *state, int code);
  * the table at 0x16bc780): the message at argument 1 raised; a string or a
  * number given the position of the call `level` levels up before it and
  * the traceback from there after it */
-// NONMATCHING: two instructions of the insert's loop preheader in the other order (the base's `dec edx`
-// before `lea rsi, [rax-0x10]`); everything else equal (104/106, 423 bytes)
 int FUN_00deeac0(lua_State *s) /* derived name */
 {
     const int level = FUN_00dc0440(s, 2, 1);

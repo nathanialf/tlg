@@ -13,17 +13,15 @@ struct Object001aac50 { /* derived name */
     u32 elementSize; /* derived name */
 };
 
-// NONMATCHING: 9/14, 44 bytes of 44 (round 1715E). The slice pitch written inside the sum (no
-// local) puts its product behind y's in the IR, so the row pitch dies at it and the height's
-// load stays folded (0x1aac65); each product's and sum's tied operand is the one defined later
-// before two-address (TwoAddressInstructionPass.cpp isProfitableToCommute: LastDefC > LastDefB),
-// which this operand order gives for `add rdx, rcx` (0x1aac6c) and for z (0x1aac6f). Left: the
-// base forms z's zero extension before the first sum and ties the last sum to the first
-// (`add rdx, rdi`, 0x1aac75): the first sum is defined after z's product in the selection order.
+/* The three terms are computed before they are summed: the first sum comes
+ * after z's product in the IR, so two-address ties the last sum to it
+ * (`add rdx, rdi`, 0x1aac75). */
 int FUN_001aac50(const Object001aac50 *self, u64 *offset, u32 x, u32 y, u32 z) /* derived name */
 {
-    u32 rowPitch = self->width * self->elementSize;
-    *offset = static_cast<u64>(rowPitch) * y + self->elementSize * x +
-              static_cast<u64>(rowPitch * self->height) * z;
+    const u32 rowPitch = self->width * self->elementSize;
+    const u64 rowOffset = static_cast<u64>(rowPitch) * y;
+    const u32 columnOffset = self->elementSize * x;
+    const u64 sliceOffset = static_cast<u64>(rowPitch * self->height) * z;
+    *offset = rowOffset + columnOffset + sliceOffset;
     return 0;
 }

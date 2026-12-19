@@ -14903,3 +14903,14 @@ FUN_00de1670 src/game/unknown/leaf_00de1670.cpp _Z12FUN_00de1670P9lua_State
 FUN_00de2e90 src/game/unknown/leaf_00de2e90.cpp _Z12FUN_00de2e90P9lua_StatePFiiE
 FUN_00dbc000 src/game/unknown/leaf_00dbc000.cpp _Z12FUN_00dbc000P9lua_State
 FUN_00dde760 src/game/unknown/leaf_00dde760.cpp _Z12FUN_00dde760P9lua_State
+FUN_00590420 src/game/unknown/leaf_00590420.cpp
+FUN_00dba2b0 src/game/unknown/leaf_00dba2b0.cpp
+FUN_00de14d0 src/game/unknown/leaf_00de14d0.cpp
+FUN_00de3860 src/game/unknown/leaf_00de3860.cpp _Z12FUN_00de3860P9lua_State
+FUN_00de3030 src/game/unknown/leaf_00de3030.cpp _Z12FUN_00de3030P9lua_State
+FUN_00deeac0 src/game/unknown/leaf_00deeac0.cpp _Z12FUN_00deeac0P9lua_State
+FUN_00de2610 src/game/unknown/leaf_00de2610.cpp _Z12FUN_00de2610P9lua_State
+FUN_00d92240 src/game/unknown/leaf_00d92240.cpp _Z12FUN_00d92240P9lua_Statei
+FUN_00de02e0 src/game/unknown/leaf_00de02e0.cpp _Z12FUN_00de02e0P9lua_State
+FUN_00db5d80 src/game/unknown/leaf_00db5d80.cpp _Z12FUN_00db5d80P9lua_Stateii
+FUN_00de9ef0 src/game/unknown/leaf_00de9ef0.cpp

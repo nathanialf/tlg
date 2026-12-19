@@ -47,6 +47,12 @@ static int sizeOf(u32 kind, int first, u32 *size) /* derived name */
     case 2:
         *size = 0;
         return 0;
+    case 4:
+        *size = 2;
+        return 0;
+    case 5:
+        *size = 4;
+        return 0;
     case 7:
     case 10:
         *size = tilingOf(first);
@@ -81,6 +87,10 @@ static int modeOf(u32 kind, u32 *mode) /* derived name */
     case 12:
         *mode = 1;
         return 0;
+    case 4:
+    case 5:
+        *mode = 2;
+        return 0;
     case 8:
     case 11:
         *mode = 4;
@@ -90,44 +100,34 @@ static int modeOf(u32 kind, u32 *mode) /* derived name */
     }
 }
 
-/* derived names: kinds 4 and 5 have their own size and mode */
-static int layoutOf(u32 kind, int first, u32 *size, u32 *mode) /* derived name */
-{
-    switch (kind) {
-    case 4:
-        *size = 2;
-        *mode = 2;
-        return 0;
-    case 5:
-        *size = 4;
-        *mode = 2;
-        return 0;
-    default: {
-        int result = sizeOf(kind, first, size);
-        if (result != 0)
-            return result;
-        return modeOf(kind, mode);
-    }
-    }
-}
-
 /* derived names: FUN_001a3e00 with the first two arguments, the three
  * values of the kind and the last two arguments; called by FUN_01306590,
- * FUN_01307080 and FUN_01309e50 */
-// NONMATCHING: 83/85, 284 bytes as the base: leaf_001a4250.cpp's one order, `xor r10d, r10d`
-// before `mov r11d, 2` in the size switch's block (the base's mode copy first, 0x1a41a0). The
-// bit 13 as `u32(first == 1) << 13` keeps the base's `sete; movzx; shl; or` per case (a select
-// of constants folds the `or` into `cmove`); cases 1 and 2 moved last in sizeOf give 82/85; the
-// mode written before the size in layoutOf's kinds 4 and 5 changes nothing (round 1475B).
+ * FUN_01307080 and FUN_01309e50; the size and the mode are each one
+ * switch over every kind (the size switch's block materialises its
+ * successors' phi constants in case order: kinds 1 and 2's size before
+ * kinds 4 and 5's mode, 0x1a41a0) */
 int FUN_001a4130(int first, void *a, u32 kind, u32 c, u32 count) /* derived name */
 {
     u32 bytes;
     int result = bytesOf(kind, count, &bytes);
     if (result != 0)
         return result;
-    u32 size, mode;
-    result = layoutOf(kind, first, &size, &mode);
+    u32 size;
+    result = sizeOf(kind, first, &size);
+    if (result != 0)
+        return result;
+    u32 mode;
+    result = modeOf(kind, &mode);
     if (result != 0)
         return result;
     return FUN_001a3e00(first, a, bytes, size, c, count, mode);
+}
+
+/* derived names: FUN_001a4130 with a null first argument, as FUN_001a4100
+ * is FUN_001a3e00's; the call is inlined here (FUN_001a4250 holds the body
+ * with the sizes of kinds 7 to 12 folded to no bit 13), so the two are one
+ * unit; no caller traced */
+int FUN_001a4250(void *a, u32 kind, u32 c, u32 count) /* derived name */
+{
+    return FUN_001a4130(0, a, kind, c, count);
 }

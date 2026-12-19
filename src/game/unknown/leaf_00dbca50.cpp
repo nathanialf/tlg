@@ -489,9 +489,11 @@ static inline int sameValue(int type, HksObject a, HksObject b)
  * 5 and 8, a whole number's at the number, a fractional number's at its
  * truncation, any other value's at its pointer over 8 times the golden
  * ratio's constant. Called by FUN_00db98e0 and FUN_00d9bf30. */
-// NONMATCHING: same size (386), 93/114: left the string chain's start (the base loads the nodes
-// after the hash, rsi and rdx the other way round) and the order of the four found-node returns
-// (the base's: the general chain's, the string's, the whole number's, nil's)
+// NONMATCHING: same size (386), 110/114 in a mini with vm-aux.cpp and hks_assert.cpp (round 2078S):
+// the string chain's start is the base's (its index made before the nodes are read, as mainPosition
+// makes it); left: the order of the found-node returns at the end, the base's the general chain's
+// (0xdbd782), the whole number's (0xdbd786), the string's (0xdbd78a); here the string's comes before
+// the number's. The number's arm written first moves the type tests (3 tested before 4, 382 bytes).
 HksNode *FUN_00dbd610(HksTable *table, const HksObject *key) /* derived name */
 {
     const u64 mask = table->mask;
@@ -503,8 +505,9 @@ HksNode *FUN_00dbd610(HksTable *table, const HksObject *key) /* derived name */
     u32 hash;
     if (type == 4) {
         const u64 pointer = reinterpret_cast<u64>(key->value.pointer);
+        const u64 index = u32(pointer ^ (pointer >> 5) ^ (pointer >> 8)) & mask;
         HksNode *nodes = table->nodes;
-        HksNode *node = &nodes[u32(pointer ^ (pointer >> 5) ^ (pointer >> 8)) & mask];
+        HksNode *node = &nodes[index];
         do {
             if (node->key.value.pointer == key->value.pointer && (node->key.type & 0xf) == 4)
                 return node;

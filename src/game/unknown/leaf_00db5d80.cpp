@@ -5,15 +5,10 @@
  * top value popped into the n-th upvalue of the function at an index, the
  * collector's barrier passed for it, and the upvalue's name returned (as
  * hksi_lua_getupvalue names it); nothing set and null for an upvalue the
- * function lacks; the call timed */
-// NONMATCHING: the base reads the popped value's two words before it stores the stack's top and
-// stores the tag first (a copy split into its words); the build stores the top first, and the C
-// function's barrier reads the popped slot again where the base keeps its address
-// Round 560C, link-stage IR cut and compiled alone: case 9 is the base's with top - 1's type and
-// value loaded first, then the upvalue and its value pointer, the top stored, the type and then the
-// value stored (0.931 to 0.956); case 10's barrier is left (the base reads the type through r14 =
-// top - 1, the build at [rax-16], a sunk address). The popped value copied whole into a local keeps
-// it on the stack (as FUN_00db5b50): reverted.
+ * function lacks; the call timed. A script function's upvalue takes the
+ * popped value as hksi_lua_setlocal (FUN_00db5b50) sets a local: the type
+ * and the pointer read, the top stored, then the two words (cookbook
+ * 34780). */
 const char *FUN_00db5d80(lua_State *s, int funcindex, int n)
 {
     if (!(s != 0)) {
@@ -49,11 +44,14 @@ const char *FUN_00db5d80(lua_State *s, int funcindex, int n)
         const HksClosure *closure = static_cast<const HksClosure *>(function->value.pointer);
         const HksProto *proto = closure->proto;
         if (n > 0 && n <= proto->upvalueCount) {
+            HksObject *top = s->top - 1;
+            const int type = top->type;
+            void *const pointer = top->value.pointer;
             HksUpvalue *upvalue = closure->upvalues[n - 1];
-            const HksObject *top = --s->top;
             HksObject *value = upvalue->value;
-            value->value = top->value;
-            value->type = top->type;
+            s->top = top;
+            value->type = type;
+            value->value.pointer = pointer;
             gcBarrier(s, reinterpret_cast<HksGcObject *>(upvalue), upvalue->value);
             const HksDebugInfo *debugInfo = proto->debugInfo;
             name = debugInfo && debugInfo->upvalueNameCount ? debugInfo->upvalueNames[n - 1]->data

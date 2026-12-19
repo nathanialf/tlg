@@ -15,12 +15,6 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
  * with a buffer of 1024 bytes to start (a light userdata, the third
  * argument), the wrapper's result left; the buffer given back, then the
  * error raised again when the call failed. derived name */
-// NONMATCHING: 628 bytes for 628 (round 1380E, 1 compile): 150/154 single-unit (FUN_00de3860's address a GOT
-// load), 152/154 in a mini with leaf_00de3860.cpp and leaf_013c8890.cpp: hksi_lua_insert's preheader has
-// `lea rsi, [rax-0x10]` (the moving slot) before `dec edx` (the count); the base has the count first. The
-// matched users of hksi_lua_insert (FUN_00de7e90, FUN_00dee5d0) hold the slot in a register already and have
-// no `lea` there. Next: the header phis' order after LoopStrengthReduce on this unit (PHI elimination
-// places the preheader's copies in that order, cookbook 2054's mechanism), against the inline's i and q.
 int FUN_00de3030(lua_State *state)
 {
     luaL_checkany(state, 2);

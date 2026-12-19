@@ -72,16 +72,9 @@ int FUN_001aaaf0(Object001aaaf0 *self, const SurfaceParams001aebe0 *params) /* d
  * first object's surface: the bits per element times x, plus y rows (the
  * pitch times the bits per element) and z slices (a row times the height at
  * +0x1c), the bit sum shifted down by 3, and returns 0; returns 0x80d30000
- * without an output, as the format table's readers in leaf_001a72a0.cpp do. */
-// NONMATCHING: 12/18, 58 bytes both: the z term's two-address choice differed: the base zero-extends z into a
-// free register and ties it (`mov edi, r8d; imul rdi, rax`, then `add rdx, rdi`), this build ties the slice
-// (`mov ecx, r8d; imul rax, rcx`). Round 1372B: the slice written inline (its height read after the y term)
-// gave the base's folded `imul eax, [rdi + 0x1c]` and order; the y term first gave the base's `add rdx, rcx`.
-// Round 1565S (1 compile): the slice written first in the z product (`(u64)(row * height) * z`) ties z as the
-// base does (`imul rcx, rax`, 12/18); left: z's widening `mov` comes after the y and x terms' add here (into the
-// freed rcx), before it in the base (into edi), and the last add then accumulates into rcx, not rdx.
-// Round 1567B: the z term written first in the outer sum reads the height before the products (60 bytes,
-// 4/19): reverted.
+ * without an output, as the format table's readers in leaf_001a72a0.cpp do.
+ * The three terms are computed before they are summed, as FUN_001aac50's
+ * (leaf_001aac50.cpp): the first sum comes after z's product. */
 int FUN_001aac10(const Object001aaaf0 *self, u64 *out, u32 x, u32 y, u32 z) /* derived name */
 {
     if (!out) {
@@ -89,7 +82,10 @@ int FUN_001aac10(const Object001aaaf0 *self, u64 *out, u32 x, u32 y, u32 z) /* d
     }
     u32 bits = self->bits;
     u32 row = self->pitch * bits;
-    *out = ((u64)y * row + (u64)(x * bits) + (u64)(row * self->height1c) * z) >> 3;
+    const u64 rowBits = (u64)y * row;
+    const u32 columnBits = x * bits;
+    const u64 sliceBits = (u64)(row * self->height1c) * z;
+    *out = (rowBits + columnBits + sliceBits) >> 3;
     return 0;
 }
 
@@ -268,16 +264,10 @@ int FUN_001ab100(const Object001aaaf0 *surface, void *destination, const void *s
  * for an array mode of 3), an 8 by 8 tile's bytes, the tiles across and per
  * slice. 0x80d30001 for a pitch or height not a whole number of tiles, a
  * +0x24 not a multiple of the thickness or a slice not a whole number of
- * 256-byte blocks; else 0. */
-// NONMATCHING: 151/154, 560 bytes both (3 compiles): two commuted operands: the base's `or edx(pitch), ecx(height)`
-// and `test r8d(+0x24), edx(thickness - 1)`, this build's the other way round (the source order of either does not
-// move them: Reassociate orders the operands by rank, the program order of the loads and phis they come from;
-// the height written before the pitch in the `or` gave the base's order there but a new register assignment).
-// Next: the order in which the tail reads the pitch and the height (the phis GVN makes after the switch), and
-// +0x24 read later than the array mode. Measured (round 1372B): the thickness as a local (the select) in both
-// checks gives the base's `test r8d, edx` (Reassociate ranks the select below +0x24's reload) but moves the last
-// product's thickness to the innermost multiply (`imul pitch, thickness` first; the base's is height times pitch,
-// which needs the thickness reloaded there) and reassigns the registers; reverted.
+ * 256-byte blocks; else 0. The checks are remainders: the base's `or
+ * edx(pitch), ecx(height)` and `test r8d(+0x24), edx(thickness - 1)` keep
+ * the source's operand order, which the late SimplifyCFG and InstCombine
+ * fold (after GVN; no Reassociate after them) into one `or` and one `and`. */
 int FUN_001ab470(Object001ab450 *self, const SurfaceParams001aebe0 *params) /* derived name */
 {
     if (!params || params->fragments != 1)
@@ -337,9 +327,9 @@ int FUN_001ab470(Object001ab450 *self, const SurfaceParams001aebe0 *params) /* d
     self->tilesAcross = self->pitch / 8;
     const u32 tiles = self->height20 / 8 * self->tilesAcross;
     self->tilesPerSlice = tiles ? tiles : 1;
-    if ((self->pitch | self->height20) & 7)
+    if (self->pitch % 8 != 0 || self->height20 % 8 != 0)
         return 0x80d30001;
-    if (self->unknown24 & (self->thickness - 1))
+    if (self->unknown24 % self->thickness != 0)
         return 0x80d30001;
     if (self->pitch * self->height20 * self->thickness * self->bits / 8 % 256 != 0)
         return 0x80d30001;

@@ -1693,7 +1693,13 @@ inline void luaL_pushresult(luaL_Buffer *b)
  * `cmovg`; a negative one negated: `lea eax, [rcx+1]` tested against the
  * size in FUN_00decd20), the moves counted up from 1 to it (`dec; jne` on
  * the offset less one, FUN_00de7e90, FUN_00decd20), the slot reached back
- * from the top; the top
+ * from the top (each move addressed from the top by the count: the
+ * preheader sets the count before the moving slot, 0xde3970,
+ * FUN_00de3860); a positive index's offset is the frame's slots as the
+ * pointer difference (64 bits) with 1 - index added, converted to int in
+ * its own branch: the base adds 0xffffffff to the shifted difference
+ * (`mov ebx, 0xffffffff`, `lea rcx, [rdx+rbx]` at 0xde391f/0xde394d) and
+ * keeps both bound tests (0xde3951, 0xde3959); the top
  * read once and stored back after the moves (`mov [rbx+0x48], rax` in
  * FUN_00dbe6c0 and FUN_00deb320; FUN_00dee5d0: `shl 0x1c; sar 0x1c; neg`
  * for the slot); the state's check is the
@@ -1707,16 +1713,19 @@ inline void hksi_lua_insert(lua_State *s, int index)
                         "Parameter 's' must be a valid state pointer", HKS_LUA_IMPL_FILE, 898);
     }
     const int size = argumentCount(s);
-    const int offset = index > 0 ? size + (1 - index) : -index;
+    int offset;
+    if (index > 0)
+        offset = s->top - s->base + (1 - index);
+    else
+        offset = -index;
     if (!(offset > 0 && offset <= size)) {
         hksAssertFailed(0x211fff22, "offset > 0 && offset <= hks::S_API_STACK_FRAMESIZE(s)",
                         "hksi_lua_insert", "Parameter 'index' is invalid", HKS_LUA_IMPL_FILE, 912);
     }
     HksObject *top = s->top;
-    HksObject *q = top - 1;
-    const HksObject value = *q;
-    for (int i = 1; i < offset; ++i, --q)
-        HKS_SET_OBJECT(q, &q[-1]);
+    const HksObject value = top[-1];
+    for (int i = 1; i < offset; ++i)
+        HKS_SET_OBJECT(top - i, top - i - 1);
     *(top - offset) = value;
     s->top = top;
 }
@@ -2211,12 +2220,14 @@ inline void hksi_lua_replace(lua_State *s, int index)
 /* derived name: the collector's barrier, inlined (FUN_00db9c70 times it as
  * a call; FUN_00db6800): while it marks, a value stored in a marked object
  * has its own object marked (a string only marked, a fixed string, its
- * length's top bit set, left alone) */
+ * length's top bit set, left alone); the value's tag is read once the
+ * collector is found marking (FUN_00db5d80 reads it at 0xdb5fe3, after the
+ * test, through the popped slot's address kept for the top's store) */
 inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
 {
     HksGlobal *global = s->global;
-    const int type = value->type & 0xf;
     if (global->collector.gcState == 1) {
+        const int type = value->type & 0xf;
         switch (type) {
         case 4: /* a string, table, function, userdata, thread or structure */
         case 5:

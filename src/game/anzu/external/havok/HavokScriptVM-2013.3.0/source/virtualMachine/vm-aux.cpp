@@ -20,15 +20,11 @@ int FUN_00dc0440(lua_State *s, int argument, int def);
  * the stack's top added to the buffer; what fits is copied at once and the
  * value popped; else the value is put below the buffer's pieces, the buffer
  * flushed, the rest of the string added and the value removed */
-// NONMATCHING: 921/921, 53/225 in a module with hks_assert.cpp (round 1778C). The function is
-// hksi_luaL_addvalue (its assertion's string). The insert's state check (0x3238a, line 898) is the
-// insert's own now (tlg_hks.h): with it the unit stage does not inline the insert here, the link
-// stage does, and the insert's two offsets stay apart as the base has them (`mov edx, 1; sub edx,
-// ebx`, then the sum, the negation and a cmov, 0xdd3167). Left: the base forms the sum in a copy of
-// the size, then the negation, `cmovg edx, edi` (0xdd316c to 0xdd3178); here the negation comes
-// first (Reassociate moved the insert's `-index` to its entry block, the link stage's InstCombine
-// sank it to the head of this block), the sum is formed in place and the cmov is `cmovle`. The
-// remove's copy loop is the base's (HKS_SET_OBJECT).
+// NONMATCHING: 921/921, 92/225 in a module with hks_assert.cpp (round 2072S; 53/225 in round 1778C). The
+// function is hksi_luaL_addvalue (its assertion's string). The insert is the base's through 0xdd31dc. Left:
+// hksi_luaL_addlstring's loop entry: the base loads the buffer's next character in the entry (`mov rdi,
+// [r15]; jmp 0xdd320b`, 0xdd31f8) and again after the flush (0xdd3208); here one load in a block both
+// reach (`jne; jmp` to the exit) and the rest shifted by it.
 void FUN_00dd30b0(luaL_Buffer *buffer)
 {
     if (!(buffer != 0)) {

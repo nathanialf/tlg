@@ -19,12 +19,9 @@ static inline int posrelat(int pos, size_t len)
 
 /* derived name: the string library's "sub" (its entry in the table at
  * 0x16bcfe0): the characters of the first argument from the second
- * position to the third (the string's end by default) */
-// NONMATCHING: register assignment only: the base takes the start's sign in edi and the length plus one in esi
-// Round 507D: the start's sign copy is defined before l + 1 here (the DAG's order: the select's
-// and-of-sar first) and takes esi; the base defines l + 1 first.
-// Round 552C, module dump: the start's sign (sar) is defined before l + 1 (lea), both from the
-// DAG's combine of the select; the base defines l + 1 first.
+ * position to the third (the string's end by default); the end's position
+ * made one from the start before the start's (the base computes the
+ * length plus one before it tests the start's sign) */
 int FUN_00de14d0(lua_State *state)
 {
     size_t l = 0;
@@ -32,8 +29,8 @@ int FUN_00de14d0(lua_State *state)
     int start = FUN_00dbf960(state, 2);
     int end = FUN_00dc0440(state, 3, l);
     setTop(state, 1);
-    start = posrelat(start, l);
     end = posrelat(end, l);
+    start = posrelat(start, l);
     start = start > 0 ? start : 1;
     end = end < (int)l + 1 ? end : (int)l;
     if (end >= start)
