@@ -285,23 +285,26 @@ static inline bool hasSlot(const HksStructurePrototype *structure, const HksStri
     return false;
 }
 
-/* derived name: the value of a string key, nil when not there, copied into
- * the value given (the copies in two arms whose loads the compiler sinks
- * into one: the base's two pointers, to the type and to the value) */
-static inline void findString(const HksTable *table, const HksString *key, HksObject &value)
+/* derived name: a copy of the value under a string key, the nil object
+ * when it is not there or the table has no hash part. Returned by value in
+ * getKey's form (tlg_hks.h, the nodes read at the function's scope): the
+ * copy's two words are then promoted inside this function, so that at its
+ * join the type's phi comes before the value's and the two addresses are
+ * formed value word first (0xdb3204 `lea rcx, D+8; lea r8, D`, as the rowed
+ * FUN_00db8210's getKey at 0xdb8375) */
+static inline HksObject findString(const HksTable *table, const HksString *key)
 {
-    if (HksNode *nodes = table->nodes) {
+    HksNode *nodes = table->nodes;
+    if (nodes) {
         u64 k = reinterpret_cast<u64>(key);
         HksNode *node = &nodes[table->mask & (k ^ (k >> 5) ^ (k >> 8))];
         do {
-            if (node->key.value.pointer == key && (node->key.type & 0xf) == 4) {
-                value = node->value;
-                return;
-            }
+            if (node->key.value.pointer == key && (node->key.type & 0xf) == 4)
+                return node->value;
             node = reinterpret_cast<HksNode **>(nodes)[~(node - nodes)];
         } while (node);
     }
-    value = D_1557370;
+    return D_1557370;
 }
 
 /* derived names: the object a structure's value points to: the structure

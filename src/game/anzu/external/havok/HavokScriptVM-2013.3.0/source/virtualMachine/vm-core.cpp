@@ -384,25 +384,39 @@ extern const char D_15bbe24[99]; /* the error for no backing table, a number key
  * (its body not written) */
 void FUN_00dbd3b0(HksTable *table, lua_State *s, const HksObject *value, float key);
 
-/* derived name (Lua's luaH_getnum): the value under a number key in a
- * table, its array part's slot when the key is an index into it, else its
- * hash part's, the nil object when there is none */
-static inline const HksObject *getNumber(const HksTable *table, float key)
+/* derived name (Lua's luaH_getnum): a copy of the value under a number key
+ * in a table, its array part's slot when the key is an index into it, else
+ * its hash part's, the nil object when there is none; by value in getKey's
+ * form (tlg_hks.h): the base forms the found value's two addresses, word
+ * first for the nil object (0xdc8532 `lea rbx, D+8; lea rax, D`) */
+static inline HksObject getNumber(const HksTable *table, float key)
 {
-    if (const HksObject *array = table->array) {
+    const HksObject *array = table->array;
+    if (array) {
         const int index = static_cast<int>(key);
         if (static_cast<float>(index) == key && static_cast<u32>(index - 1) < table->arraySize)
-            return &array[static_cast<u32>(index - 1)];
+            return array[static_cast<u32>(index - 1)];
     }
-    if (const HksNode *nodes = table->nodes) {
+    const HksNode *nodes = table->nodes;
+    if (nodes) {
         const HksNode *node = &nodes[static_cast<u32>(static_cast<int>(key) & table->mask)];
         do {
             if ((node->key.type & 0xf) == 3 && node->key.value.number == key)
-                return &node->value;
+                return node->value;
             node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
         } while (node);
     }
-    return &D_1557370;
+    return D_1557370;
+}
+
+/* derived name: a structure's value under a number key: its table's
+ * (getNumber), the nil object without a table */
+static inline HksObject structureNumber(const HksStruct *structure, float key)
+{
+    const HksTable *table = structure->table;
+    if (table)
+        return getNumber(table, key);
+    return D_1557370;
 }
 
 /* derived name: a structure's backing table, made when it has none (an
@@ -439,11 +453,6 @@ HksObject FUN_00dc8830(lua_State *s, HksObject object, void *unknown, int depth,
  * left counted down ("loop in gettable" at 0), a structure's backing table's
  * or a table's value under the key, or the method's own metatable's method
  * when there is none; any other method read through its metatable */
-// NONMATCHING: 61/207, 698 bytes for 752 single-unit (round 1538E, 2 compiles): the call's arm and the
-// dispatch (12, 5, other: the table's arm written first, cookbook 36860) are the base's. Left: the base
-// keeps the found value as two addresses (`lea rax, [rdx+rsi]; lea rbx, [rdx+rsi+8]`, the nil object's
-// pair set before the structure's table test), here one; the depth in r10 reloaded from its argument slot
-// after the error's call where this build keeps it in r13 and spills the method's tag.
 HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject method, int depth,
                        float key)
 {
@@ -468,16 +477,15 @@ HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject 
         FUN_00d9cfb0(s, D_15bbfea);
     --depth;
     if (tag == 5) {
-        const HksObject *value = getNumber(method.value.table, key);
-        if (value->type & 0xf)
-            return *value;
+        const HksObject value = getNumber(method.value.table, key);
+        if (value.type & 0xf)
+            return value;
         return FUN_00dc8300(s, method, unknown, depth, key);
     }
     if (tag == 12) {
-        const HksTable *table = method.value.structure->table;
-        const HksObject *value = table ? getNumber(table, key) : &D_1557370;
-        if (value->type & 0xf)
-            return *value;
+        const HksObject value = structureNumber(method.value.structure, key);
+        if (value.type & 0xf)
+            return value;
         return FUN_00dc8710(s, method, unknown, depth, key);
     }
     return FUN_00dc8830(s, method, unknown, depth, key);
@@ -506,7 +514,7 @@ void FUN_00dc9a30(lua_State *s, HksObject object, float key, const HksObject *va
     HksObject method;
     if (type == 5) {
         HksTable *table = object.value.table;
-        if (getNumber(table, key)->type & 0xf) {
+        if (getNumber(table, key).type & 0xf) {
             FUN_00dbd3b0(table, s, value, key);
             return;
         }
@@ -517,8 +525,7 @@ void FUN_00dc9a30(lua_State *s, HksObject object, float key, const HksObject *va
         }
     } else if (type == 12) {
         HksStruct *structure = object.value.structure;
-        const HksTable *table = structure->table;
-        if ((table ? getNumber(table, key) : &D_1557370)->type & 0xf) {
+        if (structureNumber(structure, key).type & 0xf) {
             FUN_00dbd3b0(backingTable(s, structure, key), s, value, key);
             return;
         }

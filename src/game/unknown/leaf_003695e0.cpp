@@ -15,10 +15,6 @@ extern Game003695e0 *D_57c9390;
  * under its place from 1, made under the array's lock with room for them;
  * an empty table with room for one when there is no record. Returns 1. The
  * C function's own name is unknown. */
-// NONMATCHING: 121/125 single-unit, 485 bytes as the base (three compiles): only the unlock's reload
-// of the lock's address from its spill slot, placed at the top of the exit block here (before
-// `xor ecx, ecx; mov eax, 1`) and at its use in the base (0x369789, after the stack guard's address);
-// the class of leaf_0133fcb0.cpp's draft (register allocation's split of the address's range)
 int FUN_003695e0(lua_State *state)
 {
     Record00228980_8f8 *tail = D_57c9390->unknown38->unknown8f8;
@@ -41,7 +37,6 @@ int FUN_003695e0(lua_State *state)
 
 /* the script C function "Ai2GetTricoTailRagdollNames" (0x223967): the
  * same of the tail's ragdoll names */
-// NONMATCHING: as FUN_003695e0 (its twin, +0x50 / +0x64 for +0x30 / +0x44)
 int FUN_003697d0(lua_State *state)
 {
     Record00228980_8f8 *tail = D_57c9390->unknown38->unknown8f8;

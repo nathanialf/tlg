@@ -226,12 +226,12 @@ void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
 // read before the zero is stored. All of it is the pose copied as plain data (memcpy and SROA's integer
 // slices), the pose-class question of FUN_013d95f0 (leaf_013d95f0.cpp); here the frame is Vec4 and the
 // pose Float4A, stored by halves.
-void FUN_013f77a0(Pose010efa90 *out, const Object013f7390 *self) /* derived name */
+void FUN_013f77a0(Frame016c1128 *out, const Object013f7390 *self) /* derived name */
 {
     const Slot013f7390 &slot = self->slots[0];
     if (slot.count == 0) {
-        out->position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        out->rotation = Float4A(VECTOR_W);
+        out->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        out->unknown10.xyzw = Float4A(VECTOR_W);
         return;
     }
     const Frame016c1128 frame = slot.frame;
@@ -239,15 +239,13 @@ void FUN_013f77a0(Pose010efa90 *out, const Object013f7390 *self) /* derived name
     _mm_store_ps(&offset.x, self->unknown0);
     Float4A turn;
     _mm_store_ps(&turn.x, self->unknown40);
-    Pose010efa90 pose;
-    pose.position = frame.unknown0;
-    pose.rotation = frame.unknown10.xyzw;
+    Frame016c1128 pose(frame.unknown0, frame.unknown10.xyzw); /* derived name */
     Float4A point(offset);
-    FUN_0134b990(&pose.rotation, &point);
-    pose.position.x = frame.unknown0.x + point.x;
-    pose.position.y = frame.unknown0.y + point.y;
-    pose.position.z = frame.unknown0.z + point.z;
-    FUN_00616e70(&pose.rotation, &turn);
+    FUN_0134b990(&pose.unknown10.xyzw, &point);
+    pose.unknown0.x = frame.unknown0.x + point.x;
+    pose.unknown0.y = frame.unknown0.y + point.y;
+    pose.unknown0.z = frame.unknown0.z + point.z;
+    FUN_00616e70(&pose.unknown10.xyzw, &turn);
     *out = pose;
 }
 

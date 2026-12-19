@@ -78,13 +78,13 @@ static inline void pushStructureName(lua_State *s, const HksStructSlot &slot)
  * its id, its meta slot's type and each declared slot's type by the slot's
  * name, the argument removed under it; else the error "Structure '%s' is
  * not defined."; one result */
-// NONMATCHING: 113/391 (1596 B of 1661) in the mini with hks_assert.cpp and the callees' units: the order of tests and the loads equal the base's; the base tests a slot's type name by its index (`lea ecx, [rax+2]; cmp ecx, 0xf`, 0xde0908: the null last entry of D_16bc020 folded, so the table's initializer is in the base's module), this build loads the entry and tests it for null; the registers follow (the state in r12, the prototype's address kept in r15 for the loop, 0xde069f)
+// NONMATCHING: round 2116C, findString by value: 119/395 (1628 B of 1661) in the mini with hks_assert.cpp. Before:
+// 113/391 (1596 B of 1661) in the mini with hks_assert.cpp and the callees' units: the order of tests and the loads equal the base's; the base tests a slot's type name by its index (`lea ecx, [rax+2]; cmp ecx, 0xf`, 0xde0908: the null last entry of D_16bc020 folded, so the table's initializer is in the base's module), this build loads the entry and tests it for null; the registers follow (the state in r12, the prototype's address kept in r15 for the loop, 0xde069f)
 int FUN_00de0410(lua_State *s)
 {
     hksi_luaL_checklstring(s, 1, 0);
     const HksString *name = static_cast<const HksString *>(s->base->value.pointer);
-    HksObject type;
-    findString(s->global->structureTypes, name, type);
+    const HksObject type = findString(s->global->structureTypes, name);
     if ((type.type & 0xf) != 7) {
         FUN_00dbe320(s, "Structure '%s' is not defined.", name->data);
         return 1;

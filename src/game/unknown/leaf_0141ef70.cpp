@@ -53,14 +53,14 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
  * two lengths between them. Called by FUN_01114f30 at 0x1116462, 0x111662f, 0x11234eb and 0x112385b. */
 void Object016d5d70::FUN_0141ef70()
 {
-    _mm_store_ps(&recordsc8.at(unknowne8).joint0.position.x, frames40.at(0).unknown0.vector());
-    _mm_store_ps(&recordsc8.at(unknowne8).joint0.rotation.x,
+    _mm_store_ps(&recordsc8.at(unknowne8).frame0.unknown0.x, frames40.at(0).unknown0.vector());
+    _mm_store_ps(&recordsc8.at(unknowne8).frame0.unknown10.xyzw.x,
                  _mm_load_ps(aim(frames40.at(0), frames40.at(2), frames40.at(1), 1.0f).v));
     recordsc8.at(unknowne8).frame20.unknown0 = frames40.at(2).unknown0;
     _mm_store_ps(&recordsc8.at(unknowne8).frame20.unknown10.xyzw.x,
                  _mm_load_ps(aim(frames40.at(2), frames40.at(4), frames40.at(3), -1.0f).v));
     recordsc8.at(unknowne8).frame40 = frames40.at(4);
     Element0141d000 &record = recordsc8.at(unknowne8);
-    record.lengths[0] = distance(record.frame20.unknown0, Float4A(record.joint0.position));
+    record.lengths[0] = distance(record.frame20.unknown0, record.frame0.unknown0);
     record.lengths[1] = distance(record.frame40.unknown0, record.frame20.unknown0);
 }

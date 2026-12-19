@@ -34,10 +34,10 @@ struct Object013b7c50 { /* derived name */
 /* derived name: what both queues hold together; FUN_013a3080 calls it
  * when the int at +0x30 is zero and stores whether it is not zero
  * (0x13a3629). Class and method unknown. */
-// NONMATCHING: 127/132, 527 bytes (the base's size): (1) the first queue's two counts are loaded read first here,
-// write first in the base (0x13b7d2e): instruction selection's order (the IR loads write first; a probe loading
-// read first in the IR kept it and only swapped the second queue's add and sub at the end); (2) the object's spill
-// `mov [rbp-0x88], r14` after `lea r12, [r14+0x10050]` here, before it in the base (0x13b7d5c). Round 1852S.
+// NONMATCHING: 129/132, 527 bytes (the base's size; in round 2062S's mini the object's spill is where the base has
+// it): the first queue's two counts are loaded read first here, write first in the base (0x13b7d2e): instruction
+// selection's order (the IR loads write first; a probe loading read first in the IR kept it and only swapped the
+// second queue's add and sub at the end). Round 1852S.
 int FUN_013b7c50(Object013b7c50 *object) /* derived name */
 {
     return object->first.pending() + object->second.pending();

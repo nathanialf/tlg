@@ -68,7 +68,7 @@ class Object016d5fb0 /* derived name */
     unsigned count; /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (three
  * frames, each its position zero and its rotation the unit's VECTOR_W) and
  * the two lengths between them (cleared: one qword store), by the default
  * constructor (Element01415ee0 of tlg_game_object0140dc00.h); the
@@ -78,7 +78,7 @@ struct Element0143db70 { /* derived name */
 
     Element0143db70() : lengths() {}
 
-    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     /* +0x60, +0x64: the lengths from the first joint's position to the
@@ -522,7 +522,7 @@ class Object016d6270 /* derived name */
     unsigned count; /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (three
  * frames, each its position zero and its rotation the unit's VECTOR_W) and
  * the two lengths between them (cleared: one qword store), by the default
  * constructor (Element0140d5c0's form); the elements of
@@ -532,7 +532,7 @@ struct Element01449630 { /* derived name */
 
     Element01449630() : lengths() {}
 
-    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     /* +0x60, +0x64: the lengths from the first joint's position to the

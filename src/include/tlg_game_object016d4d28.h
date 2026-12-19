@@ -484,8 +484,12 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     void FUN_01400700();
 
     virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    /* slot 4, FUN_01402640 (func_0108cf60.cpp): the entry's third frame
+     * reached toward a target, handed back */
+    virtual Frame016c1128 slot4(const Frame016c1128 &target); /* derived name */
+    /* slot 5, FUN_01402e30 (func_0108cf60.cpp): the entry's second frame
+     * drawn toward a target and the first two joints turned after it */
+    virtual void slot5(const Frame016c1128 &target); /* derived name */
     /* slot 6 (FUN_01403470, func_0108cf60.cpp): FUN_014622f0's body over
      * this class's entries */
     virtual void FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next);

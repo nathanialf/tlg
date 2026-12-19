@@ -328,7 +328,7 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
 void Object016d5bf0::FUN_01418070()
 {
     Element01415ee0 &record = recordsc8.at(unknowne8);
-    record.lengths[0] = distance(record.frame20.unknown0, Float4A(record.joint0.position));
+    record.lengths[0] = distance(record.frame20.unknown0, record.frame0.unknown0);
     record.lengths[1] = distance(record.frame40.unknown0, record.frame20.unknown0);
     const float firstReach = recordsc8.at(unknowne8).lengths[0]; /* derived name */
     FUN_00f53f00(values80[1], values80[2], firstReach, Float4(VECTOR_Z),
@@ -336,13 +336,13 @@ void Object016d5bf0::FUN_01418070()
     const float secondReach = recordsc8.at(unknowne8).lengths[1]; /* derived name */
     FUN_00f53f00(values80[3], values80[4], secondReach, oppositeZ(), frames40.at(2).unknown10.xyzw,
                  frames40.at(3).unknown10.xyzw);
-    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, recordsc8.at(unknowne8).joint0.rotation);
+    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, recordsc8.at(unknowne8).frame0.unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, frames40.at(0).unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(3).unknown10.xyzw, frames40.at(2).unknown10.xyzw);
     frames40.at(4).unknown10 = recordsc8.at(unknowne8).frame40.unknown10;
     _mm_store_ps(&frames40.at(0).unknown0.x,
-                 _mm_load_ps(&recordsc8.at(unknowne8).joint0.position.x));
+                 _mm_load_ps(&recordsc8.at(unknowne8).frame0.unknown0.x));
     layKey(1);
     layKey(2);
     layKey(3);

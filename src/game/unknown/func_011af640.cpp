@@ -181,57 +181,25 @@ void FUN_011b0780(Vector4Loop *out, const Float4A *target, const Float4A *vector
  * (leaf_00616e70.cpp) */
 void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
 
-/* derived names: a pose placed under its parent: the local position turned
- * by the parent's rotation and added to the parent's position, the
- * rotations multiplied (leaf_010efa90.cpp's place() over this file's frames) */
-static inline Frame016c1128 place(const Frame016c1128 &parent,
-                                  const Frame016c1128 &local) /* derived name */
-{
-    Frame016c1128 placed = parent;
-    Float4A offset(local.unknown0.x, local.unknown0.y, local.unknown0.z, local.unknown0.w);
-    FUN_0134b990(&placed.unknown10.xyzw, &offset);
-    placed.unknown0.x = parent.unknown0.x + offset.x;
-    placed.unknown0.y = parent.unknown0.y + offset.y;
-    placed.unknown0.z = parent.unknown0.z + offset.z;
-    FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
-    return placed;
-}
-
 /* derived name: a frame takes the rest pose of the index of the model's
  * skeleton data, rotation then position (each read again through the
  * skeleton's data: a vector stored may alias the pointer); takePose's form
- * (tlg_game_fade013d2490.h) without the turn to w not negative */
-static inline void takeRestPose(Frame016c1128 &frame, const FadeModel013d4610 *model,
+ * (tlg_game_fade013d2490.h) without the turn to w not negative; the set's
+ * frame at `side` taken inside, after the arguments (the side's extension
+ * left in the loop's preheader and the bypass, 0x1459e1c and 0x1459e88) */
+static inline void takeRestPose(FrameSet00fda5c0 &set, int side, const FadeModel013d4610 *model,
                                 int index) /* derived name */
 {
+    Frame016c1128 &frame = set.frames.at(side);
     _mm_store_ps(&frame.unknown10.xyzw.x, model->skeleton.data->restPoses[index].frame.rotation.v);
     _mm_store_ps(&frame.unknown0.x,
                  _mm_load_ps(&model->skeleton.data->restPoses[index].frame.position.x));
 }
 
-/* derived names: FUN_011b0780's rotation from a frame's position toward a
- * target frame's position, up toward a third frame's position, the axis
- * given by a rotation's y axis (FUN_013533f0); the two positions copied out
- * whole first (FUN_01459630 twice, FUN_01459de0) */
-static inline void aim(Vector4Loop *out, const Frame016c1128 &from, const Frame016c1128 &target,
-                       const Frame016c1128 &up, const Float4A &rotation) /* derived name */
-{
-    const float x = from.unknown0.x;
-    const float y = from.unknown0.y;
-    const float z = from.unknown0.z;
-    Float4A to;
-    _mm_store_ps(&to.x, _mm_load_ps(&target.unknown0.x));
-    Float4A upward;
-    _mm_store_ps(&upward.x, _mm_load_ps(&up.unknown0.x));
-    Float4A axis;
-    FUN_013533f0(&axis, rotation);
-    FUN_011b0780(out, &to, &upward, x, y, z, axis.x, axis.y, axis.z);
-}
-
 /* derived name: the length of a frame's position */
 static inline float length(const Float4A &v) /* derived name */
 {
-    return sqrtf(lengthSquared(v.x, v.y, v.z));
+    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
 /* derived name: the distance between two frames' positions */
@@ -246,33 +214,69 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
  * first, then the current record: its first frame, its second frame's
  * position and the rotation FUN_011b0780 makes for it, its third and fourth
  * frames, and the two distances (called by FUN_01198010 and FUN_01458a70) */
-// NONMATCHING: 1583 bytes for 1764, 9/357 single-unit (round 1816F, 5 compiles): every call, store and the
-// first loop's body are the base's (the loop's counter unsigned, the frame taken through takeRestPose: the
-// model held, the skeleton's data read again); the five roots are plain sqrtf (DAGCombiner::visitFSQRT's
-// estimate and zero select under -ffast-math). LEFT, one cause: Frame016c1128's copy classes are the
-// reverse of the base's. The base copies a frame by construction as ONE 32-byte move (place()'s parent and
-// placed copies, `vmovups ymm0, [r14+r15-0x3c]` at 0x145a108, the stack aligned to 32) and by assignment
-// as two 16-byte moves (frames40[0] at 0x145a0d5..0x145a0e6, the record's frames at 0x145a253, 0x145a366,
-// 0x145a396), the placed frame written out as four qword loads and eight dword stores (0x145a1bf); here
-// Float4A's user copy constructor makes construction lane by lane and the implicit assignment one ymm move.
-// The model question of tlg_game_frame.h (round 1814F's +0x10), not this unit's.
+// The chain is placed in the function itself: the offset declared before the loop (its slot, 0xb0, kept apart
+// from every later object: StackColoring merges only objects whose lifetime markers do not overlap, and the
+// offset's run to the end), the placed frame declared in the loop body (0x80, shared with the axis that
+// axisY's inlined local holds after the loop), the parent copied by value and read back through the Float4Data
+// view (the vectorizer's one 32-byte copy, 0x145a108; the write-back lane by lane, 0x145a1bf); the record's
+// rotation from FUN_011b0780 into a result, a target and an up declared here in that order (0x70, 0x60, 0x50,
+// none shared: their markers overlap; the copies whole, 0x145a2cb). The placed position's three sums are made
+// before its three stores (the parent's lanes extracted together, 0x145a168); the rotation's destination is
+// named, as the float pointer the store takes, before the calls (its address idx * 0x90 made there, 0x145a2a2:
+// a `Float4A &` with `.x` at the store gives a GEP that InstCombine merges into one after FUN_011b0780).
+// NONMATCHING: 1764 bytes, base 1764, 349/357 single-unit (round 2102C). LEFT: only the first loop's rbx/rdi
+// exchanged (0x1459e38..0x1459e5c): the same values (values10's data then index << 6 in the base's rbx; i * 3
+// then the rest poses' pointer in its rdi) in the same instructions, the two registers swapped. The allocator
+// takes the local ranges in instruction order (rounds 2104C, 2106C): the base's loop comes from IR with the
+// set's element address (i * 24) made right after the sets' data load, before values10's, and the index's
+// extension before the frames' data load; ours has InstCombine's one merged GEP at the frames' data load and
+// the extension after it. A derived set class (a bitcast between) and a 64-bit index (at the accessor or the
+// helper) leave the merged GEP there (stage-1 IR, round 2106C).
 void Object016d6468::FUN_01459de0(int side)
 {
-    for (unsigned i = 0; i < count; ++i) {
-        takeRestPose(sets28.at(i).frames.at(side), model, values10.at(i));
-    }
+    for (unsigned i = 0; i < count; ++i)
+        takeRestPose(sets28.at(i), side, model, values10.at(i));
     for (int k = 0; k < 5; ++k)
         valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
     unknown108 = valuesf0.at(2) + valuesf0.at(3);
     unknown10c[1] = unknown108 + valuesf0.at(4);
     frames40.at(0) = sets28.at(0).frames.at(side);
-    for (int i = 1; i < 5; ++i)
-        frames40.at(i) = place(frames40.at(i - 1), sets28.at(i).frames.at(side));
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
     recordsc8.at(unknowne4).frames[0] = frames40.at(0);
     recordsc8.at(unknowne4).frames[1].unknown0 = frames40.at(1).unknown0;
-    Vector4Loop rotation;
-    aim(&rotation, frames40.at(1), frames40.at(3), frames40.at(2), frames40.at(2).unknown10.xyzw);
-    _mm_store_ps(&recordsc8.at(unknowne4).frames[1].unknown10.xyzw.x, _mm_load_ps(rotation.v));
+    float *rotation = &recordsc8.at(unknowne4).frames[1].unknown10.xyzw.x;
+    const float x = frames40.at(1).unknown0.x;
+    const float y = frames40.at(1).unknown0.y;
+    const float z = frames40.at(1).unknown0.z;
+    Vector4Loop aimed;
+    Float4A to;
+    _mm_store_ps(&to.x, frames40.at(3).unknown0.vector());
+    Float4A up;
+    _mm_store_ps(&up.x, frames40.at(2).unknown0.vector());
+    const AxisValue01353470 axis = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_011b0780(&aimed, &to, &up, x, y, z, axis.x, axis.y, axis.z);
+    _mm_store_ps(rotation, _mm_load_ps(aimed.v));
     recordsc8.at(unknowne4).frames[2] = frames40.at(3);
     recordsc8.at(unknowne4).frames[3] = frames40.at(4);
     FrameEntry011af640 &record = recordsc8.at(unknowne4);
@@ -286,32 +290,73 @@ void Object016d6468::FUN_01459de0(int side)
  * the rotation FUN_011b0780 makes for it toward the third, its second frame
  * the same toward the fifth, that rotation turned (w, z, -y, -x), its third
  * frame the fifth, and the two distances (called twice by FUN_01198010) */
-// NONMATCHING: 1747 bytes for 1953, 9/384 single-unit (round 1816F, 2 compiles, one a diagnostic): the
-// first loop, the five roots, the sums, the calls in order and the turn of the second rotation (w, z, -y,
-// -x: 0x1459c71..0x1459c9b) are the base's. LEFT: FUN_01459de0's cause (Frame016c1128's copy classes). The
-// diagnostic (headers restored): Float4A's copy constructor implicit and Frame016c1128's assignment member
-// by member gave the place() copies as one ymm move, but 2082 bytes (the chain's loop unrolled, the parent
-// not kept whole across FUN_0134b990 as the base keeps it in a 32-byte spill at 0x145a11c).
+// FUN_01459de0's form (slots and frame 0x120 as base: each call's result, target and up declared apart, both
+// axes in the placed frame's slot; the sums before the stores; each rotation's destination named before its
+// calls, 0x1459ace and 0x1459bac); the turn reads the rotation through a copy, x to w in order, before the
+// four stores (z before w, 0x1459c7d).
+// NONMATCHING: 1953 bytes, base 1953, 376/384 single-unit (round 2102C). LEFT: only FUN_01459de0's register
+// pair, the first loop's rbx/rdi swapped (same values, same instructions), from the same IR order (the set's
+// element address before values10's load, the index's extension before the frames' data load: FUN_01459de0).
 void Object016d64d8::FUN_01459630(int side)
 {
     for (unsigned i = 0; i < count; ++i)
-        takeRestPose(sets28.at(i).frames.at(side), model, values10.at(i));
+        takeRestPose(sets28.at(i), side, model, values10.at(i));
     for (int k = 0; k < 5; ++k)
         arrayf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
     unknown108[0] = arrayf0.at(1) + arrayf0.at(2);
     unknown108[1] = arrayf0.at(3) + arrayf0.at(4);
     frames40.at(0) = sets28.at(0).frames.at(side);
-    for (int i = 1; i < 5; ++i)
-        frames40.at(i) = place(frames40.at(i - 1), sets28.at(i).frames.at(side));
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
     entriesc8.at(unknowne4).frames[0].unknown0 = frames40.at(0).unknown0;
-    Vector4Loop rotation;
-    aim(&rotation, frames40.at(0), frames40.at(2), frames40.at(1), frames40.at(0).unknown10.xyzw);
-    _mm_store_ps(&entriesc8.at(unknowne4).frames[0].unknown10.xyzw.x, _mm_load_ps(rotation.v));
+    float *rotation0 = &entriesc8.at(unknowne4).frames[0].unknown10.xyzw.x;
+    const float x0 = frames40.at(0).unknown0.x;
+    const float y0 = frames40.at(0).unknown0.y;
+    const float z0 = frames40.at(0).unknown0.z;
+    Vector4Loop aimed0;
+    Float4A to0;
+    _mm_store_ps(&to0.x, frames40.at(2).unknown0.vector());
+    Float4A up0;
+    _mm_store_ps(&up0.x, frames40.at(1).unknown0.vector());
+    const AxisValue01353470 axis0 = axisY(frames40.at(0).unknown10.xyzw);
+    FUN_011b0780(&aimed0, &to0, &up0, x0, y0, z0, axis0.x, axis0.y, axis0.z);
+    _mm_store_ps(rotation0, _mm_load_ps(aimed0.v));
     entriesc8.at(unknowne4).frames[1].unknown0 = frames40.at(2).unknown0;
-    aim(&rotation, frames40.at(2), frames40.at(4), frames40.at(3), frames40.at(2).unknown10.xyzw);
-    _mm_store_ps(&entriesc8.at(unknowne4).frames[1].unknown10.xyzw.x, _mm_load_ps(rotation.v));
+    float *rotation1 = &entriesc8.at(unknowne4).frames[1].unknown10.xyzw.x;
+    const float x1 = frames40.at(2).unknown0.x;
+    const float y1 = frames40.at(2).unknown0.y;
+    const float z1 = frames40.at(2).unknown0.z;
+    Vector4Loop aimed1;
+    Float4A to1;
+    _mm_store_ps(&to1.x, frames40.at(4).unknown0.vector());
+    Float4A up1;
+    _mm_store_ps(&up1.x, frames40.at(3).unknown0.vector());
+    const AxisValue01353470 axis1 = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_011b0780(&aimed1, &to1, &up1, x1, y1, z1, axis1.x, axis1.y, axis1.z);
+    _mm_store_ps(rotation1, _mm_load_ps(aimed1.v));
     Float4A &turned = entriesc8.at(unknowne4).frames[1].unknown10.xyzw;
-    turned.set(turned.w, turned.z, -turned.y, -turned.x);
+    const Float4A aim(turned);
+    turned.set(aim.w, aim.z, -aim.y, -aim.x);
     entriesc8.at(unknowne4).frames[2] = frames40.at(4);
     FrameTriple011b06a0 &entry = entriesc8.at(unknowne4);
     entry.distances[0] = distance(entry.frames[1].unknown0, entry.frames[0].unknown0);

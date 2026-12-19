@@ -428,7 +428,7 @@ float FUN_010efc00(float ax, float ay, float az, float bx, float by, float bz); 
 /* derived name: a point turned back by a rotation in place (leaf_0135b050.cpp) */
 Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
 /* derived name: a joint turned toward a point (leaf_01411710.cpp) */
-void FUN_01411710(Joint01403320 *joints, unsigned index, const Float4 &target); /* derived name */
+void FUN_01411710(Frame016c1128 *frames, unsigned index, Float4A target); /* derived name */
 
 /* derived names: the current record's frame pulled toward a goal held at a
  * fixed offset from the object's frame (the literal at 0x154f330 turned by
@@ -438,7 +438,10 @@ void FUN_01411710(Joint01403320 *joints, unsigned index, const Float4 &target); 
  * units along its y axis toward its +0x40 point, then blended with the frame
  * it had by the weight below 0.99999 and its joint turned toward the result.
  * Nothing when the weight is below 1e-5 or the goal is reached. */
-// NONMATCHING: 1660 bytes for 1602, first difference at instruction 7 (round 1822F; 18/297).
+// NONMATCHING: 1660 bytes for 1602, first difference at instruction 7 (round 1822F; 18/297); 1692
+// bytes single-unit since round 2108C, the joint call handed the record's first frame and its second
+// frame's position by value (the base's whole aligned copy at 0x10f1753: lane by lane in a single unit,
+// one aligned move in a module, as FUN_01402e30's at 0x14032a3).
 // The two frame copies (the record's at 0x10f11a3, the object's at 0x10f1270) are the base's two
 // whole moves with Frame016c1128's own copy constructor, and the direction is turned back in a copy
 // of its own (`turned`): its lanes are kept in spills across FUN_0135b050 and read from there after
@@ -515,9 +518,7 @@ void Object016d5a70::FUN_010f1150(float weight)
         blended.frame20 = between;
     }
     Element0140d5c0 &last = recordsc8.at(unknowne8);
-    const Float4 target(last.frame20.unknown0.x, last.frame20.unknown0.y, last.frame20.unknown0.z,
-                        last.frame20.unknown0.w);
-    FUN_01411710(&last.joint0, 0, target);
+    FUN_01411710(&last.frame0, 0, last.frame20.unknown0);
 }
 
 /* derived name: a value moved toward a target at a speed (leaf_010f2570.cpp) */
@@ -629,7 +630,7 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
 void Object016d5a70::FUN_01410130()
 {
     Element0140d5c0 &record = recordsc8.at(unknowne8);
-    record.lengths[0] = distance(record.frame20.unknown0, Float4A(record.joint0.position));
+    record.lengths[0] = distance(record.frame20.unknown0, record.frame0.unknown0);
     record.lengths[1] = distance(record.frame40.unknown0, record.frame20.unknown0);
     const float firstReach = recordsc8.at(unknowne8).lengths[0]; /* derived name */
     FUN_00f53f00(values80[1], values80[2], firstReach, Float4(VECTOR_Z),
@@ -637,13 +638,13 @@ void Object016d5a70::FUN_01410130()
     const float secondReach = recordsc8.at(unknowne8).lengths[1]; /* derived name */
     FUN_00f53f00(values80[3], values80[4], secondReach, oppositeZ(), frames40.at(2).unknown10.xyzw,
                  frames40.at(3).unknown10.xyzw);
-    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, recordsc8.at(unknowne8).joint0.rotation);
+    FUN_013cf1d0(&frames40.at(0).unknown10.xyzw, recordsc8.at(unknowne8).frame0.unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(1).unknown10.xyzw, frames40.at(0).unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(2).unknown10.xyzw, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
     FUN_013cf1d0(&frames40.at(3).unknown10.xyzw, frames40.at(2).unknown10.xyzw);
     frames40.at(4).unknown10 = recordsc8.at(unknowne8).frame40.unknown10;
     _mm_store_ps(&frames40.at(0).unknown0.x,
-                 _mm_load_ps(&recordsc8.at(unknowne8).joint0.position.x));
+                 _mm_load_ps(&recordsc8.at(unknowne8).frame0.unknown0.x));
     layKey(1);
     layKey(2);
     layKey(3);

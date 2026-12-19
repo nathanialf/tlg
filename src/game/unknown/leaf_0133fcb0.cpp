@@ -9,11 +9,6 @@
  * whose +0x30 is clear taken out, the last first, and each of the others
  * whose node is set and whose +0x34 is set given the node's two vectors
  * after the node's slot 7, its +0x60 telling whether it was */
-// NONMATCHING: 269/272, 1076 bytes as the base, single-unit and in a mini with leaf_00a073a0.cpp,
-// leaf_00a07550.cpp, leaf_00a07710.cpp and func_00c14bc0.cpp (round 1990S, 1 compile): only the
-// unlock's reload of the list lock's address (`mov rdx, [rbp-0x80]`) comes before `xor ecx, ecx; mov
-// eax, 1` here, after them in the base (0x13400b7): the register allocator's split of that value at
-// the exit block's top here, a reload at its use in the base.
 void Object016c6a48::slot5()
 {
     Object00a073a0 *holder = D_57c9390->componentHolder();

@@ -49,15 +49,77 @@ int FUN_00d95b60(char *buffer, size_t size, const char *format, ...) /* derived 
     return length;
 }
 
+extern const char D_15bad89[6];  /* "%s?%s" */
+extern const char D_15bad8f[10]; /* "[string \"" */
+extern const char D_15bad99[3];  /* "\"]" */
+extern const char D_15bad9c[3];  /* "\n\r" */
+
+/* derived name: the size of a chunk's printed name (the buffer
+ * enterMethod, 0xdd2f70, hands it) */
+static const size_t CHUNK_ID_SIZE = 512;
+
+/* derived name: a string copied into at most `size` bytes, always ended
+ * at the last of them (each copy here is followed by its `size - 1` store) */
+static inline void copyBounded(char *out, const char *string, size_t size)
+{
+    const size_t length = strlen(string) + 1;
+    memcpy(out, string, length > size ? size : length);
+    out[size - 1] = '\0';
+}
+
+/* derived names: as Lua 5.1's luaO_chunkid over a buffer of 512: a source
+ * from "=" printed as it is, one from "@" (a file) cut to its last part
+ * behind "...", any other as [string "..."] up to its first line break;
+ * without a source "[string \"?\"]" through FUN_00d95b60 */
+/* the null source's size argument is dead in FUN_00d95b60 (it never reads
+ * it), so the module passes nothing in rsi; the '@' test first is what puts
+ * the '=' compare first in the base's chain (SelectionDAGBuilder moves the
+ * case whose block follows the switch to the end) */
+void FUN_00db3a90(char *out, const char *source) /* derived name */
+{
+    if (!source) {
+        FUN_00d95b60(out, CHUNK_ID_SIZE, D_15bad89, D_15bad8f, D_15bad99);
+        return;
+    }
+    if (*source == '@') {
+        const size_t length = strlen(source);
+        if (length >= CHUNK_ID_SIZE - 6) {
+            copyBounded(out, "...", 4);
+            copyBounded(out + 3, source + (length - (CHUNK_ID_SIZE - 8)), CHUNK_ID_SIZE - 3);
+        } else {
+            copyBounded(out, source + 1, CHUNK_ID_SIZE);
+        }
+    } else if (*source == '=') {
+        const size_t length = strlen(source);
+        const size_t size = length > CHUNK_ID_SIZE ? CHUNK_ID_SIZE : length;
+        copyBounded(out, source + 1, size);
+    } else {
+        copyBounded(out, "[string \"", 10);
+        char *text = out + 9;
+        const size_t line = strcspn(source, D_15bad9c);
+        const size_t length = strlen(source);
+        size_t end;
+        if (line >= CHUNK_ID_SIZE - 16) {
+            copyBounded(text, source, CHUNK_ID_SIZE - 13);
+            copyBounded(out + CHUNK_ID_SIZE - 8, "...", 4);
+            end = CHUNK_ID_SIZE - 14;
+        } else {
+            copyBounded(text, source, line + 1);
+            end = line;
+            if (line < length) {
+                copyBounded(text + end, "...", 4);
+                end += 3;
+            }
+        }
+        copyBounded(text + end, "\"]", 3);
+    }
+}
+
 /* Lua's luaH_next (leaf_00db98e0.cpp): the entry after a key */
 HksObject FUN_00db98e0(HksTable *table, HksObject *key);
 
 /* derived name: a thread's name (the body is not written) */
 const char *FUN_00d964f0(const lua_State *state);
-
-/* derived name: writes a source name into the buffer (the body is not
- * written; 0xdd2f70 hands it a 512-byte buffer and prints what it holds) */
-void FUN_00db3a90(char *buffer, const char *source);
 
 /* derived names: 0xdd2590, the writer's print: the format and its arguments
  * to the file of its handle */
@@ -285,28 +347,26 @@ void Object016bba90::enterClosure(const Record00dd1460 *closure)
     FUN_00dd2590(D_15bcdf1);
 }
 
+/* derived name: a source's element: its chunk name (FUN_00db3a90) written
+ * into a buffer of its own and printed between the opening and closing tags
+ * (the buffer's life ends with the element: cookbook 11550) */
+static void writeSource(Object016bba90 *writer, const char *source)
+{
+    writer->FUN_00dd2590(D_15bce9b);
+    char buffer[CHUNK_ID_SIZE];
+    FUN_00db3a90(buffer, source);
+    writer->FUN_00dd2590(buffer);
+    writer->FUN_00dd2590(D_15bcea6);
+}
+
 /* derived names: slot 89, 0xdd2f70: a method's tag, its name and its source
  * from its debug record ("unnamed" and "unknown" without one), the source
  * written into a buffer first, a link (numbered from 3) to each pointer it
  * holds, the closing tag */
-// NONMATCHING: the base checks the canary before its last print and makes
-// that print a sibling call. Two things stop it here (round 603E, scratch
-// e603/lt.ll: with both changed in the linked module the function is equal):
-// the print is not marked `tail` (the unit's TailCallElim sees the buffer
-// escape into FUN_00db3a90, defined in another unit), and the buffer's
-// llvm.lifetime.end follows it, which code generation will not move past
-// (isInTailCallPosition, CodeGen/Analysis.cpp:507-520). So the buffer is not
-// this function's local in the unit: a helper's, which the unit does not
-// inline and the link does. TailCallElim at the link is not the base's (22
-// rows lost, e603/notes.md). Round 605E, read, not compiled: a helper of this
-// unit holding the buffer is inlined here before this function's TailCallElim
-// runs (static: the last-call credit; external: its cost is far under 225),
-// and the declared FUN_00db3a90 is then an escape point
-// (TailRecursionElimination.cpp:233-244, 296-338); the base has no such helper
-// out of line (0xdb3a90's callers are 0xd908f0, 0xdb3930 and this). What is
-// left: FUN_00db3a90's buffer known nocapture in this unit, which needs it and
-// FUN_00d95b60 (its print, to the import at 0x14b1bb8) defined here: one
-// script unit from 0xd95b60 to here, not shown
+// The base checks the canary before its last print and makes that print a
+// sibling call: FUN_00db3a90 is defined in this unit (its buffer parameter
+// nocapture at the unit's stage, cookbook 13781's lever) and the buffer is
+// writeSource's, its life ended before the links' loop (cookbook 11550).
 void Object016bba90::enterMethod(const Record00dd1510 *method)
 {
     FUN_00dd2590(D_15bccf7, method, D_15bce8c);
@@ -320,11 +380,7 @@ void Object016bba90::enterMethod(const Record00dd1510 *method)
         source = D_14b3105;
     }
     FUN_00dd2590(D_15bcdc8, name);
-    FUN_00dd2590(D_15bce9b);
-    char buffer[512];
-    FUN_00db3a90(buffer, source);
-    FUN_00dd2590(buffer);
-    FUN_00dd2590(D_15bcea6);
+    writeSource(this, source);
     for (u32 i = 0; i < method->items.count; ++i)
         FUN_00dd2590(D_15bcd1a, i + 3, method->items.items[i], D_14b31f3);
     FUN_00dd2590(D_15bcdf1);

@@ -54,10 +54,6 @@ extern Object057c9390 *D_57c9390;
 /* derived name: the projectiles listed: under the list's lock, the
  * array sized to their count read once and each entry's projectile copied
  * in (each index made an int by at(): `cdqe`) */
-// NONMATCHING: 114/119, 439 bytes equal (round 2028S, 2 compiles): left only the order before each
-// `lock cmpxchg` on the lock's address spilled to [rbp-0x78]: the base sets eax first, then reloads
-// the address (0x9ff5a0, 0x9ff653); here the reload first: D120's "What it leaves" class (the
-// reload is a data predecessor of the lock, scheduled first in every build of ours).
 void FUN_009ff4d0(Projectiles00a14760 *projectiles,
                   Array01343a80<Projectile00a14760 *> *list) /* derived name */
 {

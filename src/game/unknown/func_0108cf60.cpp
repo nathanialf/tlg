@@ -226,6 +226,203 @@ Object016d5760::Object016d5760()
     slot10();
 }
 
+/* derived names: a rotation multiplied on the right by another in place
+ * (leaf_00616e70.cpp) and a rotation turned about one of its axes by an
+ * angle's sine and cosine (leaf_00fbd3b0.cpp) */
+void FUN_00616e70(Float4A *q, const Float4A *r);                          /* derived name */
+void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
+
+/* derived name: a frame in its parent's space taken out of it (underParent's
+ * inverse): the parent's frame copied lane by lane, the frame's position
+ * turned by the parent's rotation and added to the parent's, and the
+ * parent's rotation followed by the frame's */
+static inline void placeUnder(Frame016c1128 &frame, Frame016c1128 parent) /* derived name */
+{
+    Float4A point(static_cast<const Float4Data &>(frame.unknown0));
+    Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
+    FUN_0134b990(&placed.unknown10.xyzw, &point);
+    placed.unknown0.x = parent.unknown0.x + point.x;
+    placed.unknown0.y = parent.unknown0.y + point.y;
+    placed.unknown0.z = parent.unknown0.z + point.z;
+    FUN_00616e70(&placed.unknown10.xyzw, &frame.unknown10.xyzw);
+    frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                          static_cast<const Float4Data &>(placed.unknown10.xyzw));
+}
+
+/* derived names: slot 4: the current entry's third frame reached toward a
+ * target: when the entry's fourth position is at least 1e-4 from the
+ * target's, the frame is turned about the entry's second position by the
+ * turn from the direction to the fourth position to the direction to the
+ * target, taken under the fourth frame and placed under the target turned
+ * the same way; its rotation then bends about its z axis by the arc sine
+ * of the two directions' difference in length over the fifth key length
+ * (scaled 0.35 when the fourth is the farther, else 0.2), and its position
+ * is the target's less the key length along its x axis; then the same
+ * again for the knee: the frame's x axis turned toward the direction from
+ * the knee to the target, its position pulled back from the target along
+ * it */
+// NONMATCHING: 209/409, 1979 bytes for 2025 single-unit (round 2096C, 8 compiles). Every call, its arguments
+// and the frame's slots from -0x40 to -0xd0 are the base's: both lengths taken before the two tests (the
+// SLP pair of 0x140271e: the sqrt pair seeded by the later compare of their difference), the second frame's
+// position copied once (its w read once, 0x1402738), the fourth's copied before the target's lanes are read
+// (P.x, T.x loads, 0x1402698), underParent(offsetFrom()) as the rowed toLocal writes it, and placeUnder with
+// the parent by value (its lanes kept in r13/r15 across FUN_0134b990, 0x140297c), the point read through the
+// Float4Data view (one unaligned move into the frame's first slot, 0x1402991) and the placed frame written
+// back through the Float4Data constructor (four qword loads, eight dword stores, 0x1402a23: InstCombine
+// gives the lanes the alloca's alignment, GVN widens them in pairs, SROA splits the temporary). LEFT: one
+// spill slot more (frame 0x128 for 0x118), the SLP block's schedule (0x140271e..0x1402795), the parent's
+// lanes in r12/r15 where the base has r13/r15, and the second half's schedule (the -3.0 and -0.5 loaded
+// once after the first axisX, 0x1402b27; the knee's products; the last three stores' order).
+Frame016c1128 Object016d5760::slot4(const Frame016c1128 &target)
+{
+    Frame016c1128 result(entries.at(unknowne8).frames[2]);
+    const FrameEntry0108cf60 &entry = entries.at(unknowne8);
+    const Float4 end(entry.frames[3].unknown0); /* derived name */
+    const Float4A &goal = target.unknown0;      /* derived name */
+    if (sqrtf(lengthSquared(goal.x - end.x, goal.y - end.y, goal.z - end.z)) >= 1e-4f) {
+        const Float4 root(entry.frames[1].unknown0); /* derived name */
+        Float4 toEnd(root.x - end.x, root.y - end.y, root.z - end.z, root.w);
+        Float4 toGoal(root.x - goal.x, root.y - goal.y, root.z - goal.z, root.w);
+        const float endLength = sqrtf(lengthSquared(toEnd.x, toEnd.y, toEnd.z));
+        const float goalLength = sqrtf(lengthSquared(toGoal.x, toGoal.y, toGoal.z));
+        if (endLength > 1e-10f) {
+            const float scale = 1.0f / endLength;
+            const float x = scale * toEnd.x, y = scale * toEnd.y, z = scale * toEnd.z;
+            toEnd.x = x;
+            toEnd.y = y;
+            toEnd.z = z;
+        }
+        if (goalLength > 1e-10f) {
+            const float scale = 1.0f / goalLength;
+            toGoal.x *= scale;
+            toGoal.y *= scale;
+            toGoal.z *= scale;
+        }
+        Float4A turn;
+        FUN_01401f60(&turn, &toEnd, toGoal);
+        const Frame016c1128 &parent = entries.at(unknowne8).frames[3]; /* derived name */
+        result = underParent(offsetFrom(result, parent), parent);
+        Frame016c1128 turnedTarget(target); /* derived name */
+        FUN_013cf1d0(&turnedTarget.unknown10.xyzw, turn);
+        placeUnder(result, turnedTarget);
+
+        const float difference = endLength - goalLength; /* derived name */
+        const float ratio = difference / values80[4];
+        const float angle = asinf(ratio < -1.0f  ? -1.0f
+                                  : ratio > 1.0f ? 1.0f
+                                                 : ratio) *
+                            57.295776f * (difference > 0.0f ? 0.35f : 0.2f);
+        FUN_00fbd3b0(&result.unknown10.xyzw, sinf(angle * 0.017453292f), cosf(angle * 0.017453292f),
+                     2);
+        const AxisValue01353470 axis = axisX(result.unknown10.xyzw);
+        const float length = values80[4];
+        result.unknown0 = Float4A(goal.x - length * axis.x, goal.y - length * axis.y,
+                                  goal.z - length * axis.z, goal.w);
+
+        const Float4 first(entries.at(unknowne8).frames[1].unknown0);     /* derived name */
+        const Float4A &second = entries.at(unknowne8).frames[2].unknown0; /* derived name */
+        const float upper = sqrtf(lengthSquared(second.x - first.x, second.y - first.y,
+                                                second.z - first.z)); /* derived name */
+        const float dx = result.unknown0.x - first.x;
+        const float dy = result.unknown0.y - first.y;
+        const float dz = result.unknown0.z - first.z;
+        const float bend = upper / endLength * goalLength / sqrtf(lengthSquared(dx, dy, dz));
+        const Float4 knee(first.x + dx * bend, first.y + dy * bend, first.z + dz * bend,
+                          first.w);                                   /* derived name */
+        const AxisValue01353470 along = axisX(result.unknown10.xyzw); /* derived name */
+        const Float4 toward = direction(knee, goal);                  /* derived name */
+        Float4A bendTurn;                                             /* derived name */
+        FUN_01401f60(&bendTurn, &along, toward);
+        FUN_013cf1d0(&result.unknown10.xyzw, bendTurn);
+        const float reach = values80[4]; /* derived name */
+        result.unknown0 = Float4A(goal.x - reach * toward.x, goal.y - reach * toward.y,
+                                  goal.z - reach * toward.z, goal.w);
+    }
+    return result;
+}
+
+/* derived name: turns a frame of an array toward a point (leaf_01403320.cpp) */
+void FUN_01403320(Frame016c1128 *frames, unsigned index, Float4A target); /* derived name */
+
+/* slot 5: the current entry's second frame drawn toward the target by a
+ * share of how much farther the target is than the fourth frame (0.2 of
+ * the excess when farther, 0.1 when nearer: the two floats the selection
+ * loads from, 0x15579a8), then set at its length (values80[1]) from the
+ * first frame along the direction to that point, the direction turned back
+ * toward the x axis of the rest rotation (frame60's rotation by the first
+ * set's frame at unknownc4) when the angle between them is more than the
+ * first frame's own bend from that axis, at least 15 degrees; then the
+ * first and second joints turned toward the second and third positions
+ * (FUN_01403320, each given a copy of the position). Each arm works out
+ * the new position from the first frame's, read again in the arm (values80
+ * and the entry loaded in each, 0x14031ea and 0x1403214), and it is stored
+ * after them (the index sign-extended again there, 0x140324a) */
+// NONMATCHING: 148/257 by position, 1294 bytes for 1259 in a module mini (round 2110C; with
+// func_004cd040, func_00f509e0 and the leaves 013439c0, 0134b990, 013cf1d0, 013d0100, 01401f60, 01403320).
+// The axis is kept as a value: the turned point is stored from its lanes (0x14031b5), the first dot
+// product reads them (0x1403087), forward is only FUN_01401f60's copy; the frame, the slots, the calls and
+// both clamps are the base's. LEFT: (1) the arms and the join (0x14031ea..0x1403282): the base's arms load
+// values80, the entry and the index and multiply only, and one block after them adds the first frame's
+// lanes (its address from the arms' entry and 64-bit index, `lea rax, [rdx+rdx*8]`), copies its w as an
+// integer and stores at the index sign-extended again (`movsxd rdx, edx`); here each arm adds and the w is
+// a float through the join. Assigning the first frame's position whole and adding in each arm leaves the
+// same (round 2110C compile 1: SROA types the w from Float4A). (2) the first block's order: second.x and z
+// in xmm8 and xmm2, `lea rsi, [rbx+0x70]` early, the goal's three products before its sums
+// (0x1402e7b..0x1402f71). (3) the direction's spill slots (x at -0xd4, z at -0xdc in the base).
+void Object016d5760::slot5(const Frame016c1128 &target)
+{
+    const FrameEntry0108cf60 &entry = entries.at(unknowne8);
+    const Float4A &second = entry.frames[1].unknown0; /* derived name */
+    const Float4A &end = entry.frames[3].unknown0;    /* derived name */
+    const float tx = target.unknown0.x - second.x, ty = target.unknown0.y - second.y,
+                tz = target.unknown0.z - second.z;
+    const float toTarget = sqrtf(lengthSquared(tx, ty, tz));
+    const float toEnd = sqrtf(lengthSquared(end.x - second.x, end.y - second.y, end.z - second.z));
+    const float excess = toTarget - toEnd;
+    const float pull = excess * (excess > 0.0f ? 0.2f : 0.1f) / toTarget;
+    const Float4 goal(second.x + pull * tx, second.y + pull * ty, second.z + pull * tz, second.w);
+    Float4A rest; /* derived name */
+    FUN_013439c0(&rest, &frame60.unknown10, &sets28.at(0).frames.at(unknownc4).unknown10);
+    const AxisValue01353470 axis = axisX(rest); /* derived name */
+    Float4 forward;
+    setAxis(forward, axis);
+    const FrameEntry0108cf60 &current = entries.at(unknowne8);
+    const Float4A &first = current.frames[0].unknown0; /* derived name */
+    const float dx = goal.x - first.x, dy = goal.y - first.y, dz = goal.z - first.z;
+    const float scale = 1.0f / sqrtf(lengthSquared(dx, dy, dz));
+    Float4 direction(scale * dx, scale * dy, scale * dz, goal.w);
+    const float cosine = direction.x * axis.x + direction.y * axis.y + direction.z * axis.z;
+    const float angle =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    const AxisValue01353470 along = axisX(current.frames[0].unknown10.xyzw);
+    const float bendCosine = forward.x * along.x + forward.y * along.y + forward.z * along.z;
+    const float bend =
+        acosf(bendCosine < -1.0f ? -1.0f : (bendCosine < 1.0f ? bendCosine : 1.0f)) * 57.295776f;
+    const float limit = bend > 15.0f ? bend : 15.0f;
+    Float4A reach; /* derived name */
+    if (angle > limit) {
+        Float4A turn;
+        FUN_01401f60(&turn, &forward, direction);
+        Float4A scaled;
+        FUN_013f33a0(&scaled, &turn, limit / angle);
+        turn = scaled;
+        const Float4A toward = turned(turn, Float4(axis.x, axis.y, axis.z, axis.w));
+        const float length = values80[1];
+        const Float4A &start = entries.at(unknowne8).frames[0].unknown0; /* derived name */
+        reach = Float4A(start.x + length * toward.x, start.y + length * toward.y,
+                        start.z + length * toward.z, start.w);
+    } else {
+        const float length = values80[1];
+        const Float4A &start = entries.at(unknowne8).frames[0].unknown0; /* derived name */
+        reach = Float4A(start.x + length * direction.x, start.y + length * direction.y,
+                        start.z + length * direction.z, start.w);
+    }
+    entries.at(unknowne8).frames[1].unknown0 = reach;
+    FUN_01403320(entries.at(unknowne8).frames, 0, entries.at(unknowne8).frames[1].unknown0);
+    FUN_01403320(entries.at(unknowne8).frames, 1, entries.at(unknowne8).frames[2].unknown0);
+}
+
 /* slot 6: the current entry's second frame turned from the direction to
  * its third frame toward the direction to the target's position, then its
  * third frame the target and its fourth the next (FUN_014622f0's body,

@@ -9,37 +9,25 @@ extern const HksObject D_1557370;
  * (its metamethod's name): the named slot's word, else its table's value
  * under the key (compared by its pointer and its tag), nil without a table
  * or when the key is not there */
-// NONMATCHING: 17/68 (226 bytes for 252): the base returns the value word through one pointer phi over every
-// path (the slot's word, the node's, the nil value's, undefined for no table, with the type 0 there) and
-// the type through a second one for the node and the nil value (FoldPHIArgLoadIntoPHI over one return
-// block); the build returns each path apart. The tag compare is the base's `and ecx, 0xf` (the two
-// key compares joined by `&`, as FUN_00db9f20)
+// NONMATCHING: 38/68, 256 bytes for 252 single-unit (round 2116C: the rowed FUN_00db8210's
+// structureGetKey form, getKey by value, the nil object without a table). The base's no-table path
+// (`lea r8, D+8; xor eax, eax; mov rdx, [r8]` 0xdc75be) is this `return D_1557370` with the tag's
+// load folded by the nil object's initializer, known only at the link (the base reads D_1557370
+// nowhere but through address phis; its 16 bytes are zero): with D_1557370 defined in a unit that
+// does not read it, 42/68 at 252 bytes (left: the prototype's register, rdx in the base, and the
+// event's index sign-extended before the prototype's load, 0xdc74e0)
 HksObject FUN_00dc74e0(HksGlobal *global, const HksStruct *structure, int event) /* derived name */
 {
     const HksObject key = global->unknown208[event];
+    HksObject value;
     const HksStructurePrototype *type = structure->type;
     for (size_t i = 0; i < type->slotCount; ++i) {
         if (type->slots[i].name == key.value.pointer) {
-            HksObject value;
             structureWord(structure, type->slots[i].index, value);
             return value;
         }
     }
-    const HksTable *table = structure->table;
-    if (!table) {
-        HksObject nil;
-        nil.type = 0;
-        return nil;
-    }
-    if (const HksNode *nodes = table->nodes) {
-        const u64 pointer = reinterpret_cast<u64>(key.value.pointer);
-        const HksNode *node = &nodes[table->mask & (pointer ^ (pointer >> 5) ^ (pointer >> 8))];
-        do {
-            if ((node->key.value.pointer == key.value.pointer) &
-                ((node->key.type & 0xf) == (key.type & 0xf)))
-                return node->value;
-            node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
-        } while (node);
-    }
+    if (const HksTable *table = structure->table)
+        return getKey(table, key);
     return D_1557370;
 }

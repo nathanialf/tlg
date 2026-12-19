@@ -86,7 +86,11 @@ static inline void defineStructure(lua_State *s, const HksStructurePrototype *de
  * hstructure, its end): when structures are on, the structure defined (an
  * empty one an error) is checked against one of its name already defined,
  * which it must equal (the messages are facts), else made a new type */
-// NONMATCHING: 106/280 in a mini with leaf_00dd2820.cpp (1157 bytes, base 1161; single-unit 98/281, 1173 bytes, with
+// NONMATCHING: round 2116C: 84/278 in the mini with leaf_00dd2820.cpp (1147 bytes, base 1161) with findString
+// by value: the lookup and its join are now the base's (0xdb2da3..0xdb2e62, the nil value's addresses word
+// first); left the stack guard's address (the base reloads it, `mov rdi, [rip+..]` 0xdb2d57, 0xdb2e6e,
+// 0xdb2e7e; the build keeps it in rbx) and the classes below. Before:
+// 106/280 in a mini with leaf_00dd2820.cpp (1157 bytes, base 1161; single-unit 98/281, 1173 bytes, with
 // d95b60's size passed): the pushes are the base's (tag first, value read before the tag's store: pushObject).
 // Left: (1) the base reloads the global and its count after the compiler's own count check on both paths
 // (`mov rax, [r12+0x10]; movzx r15d, [rax+0x1e0]`); here GVN reuses the check's load (PRE, a reload only after
@@ -100,8 +104,7 @@ void FUN_00db2d40(Object016bb0c0 *self) /* derived name */
     HksStructurePrototype &defining = self->defining;
     if (defining.slotCount == 3 && !defining.meta && !defining.allowsBackingTable)
         self->lexer->error(D_15babe5);
-    HksObject value;
-    findString(self->state->global->structureTypes, defining.name, value);
+    const HksObject value = findString(self->state->global->structureTypes, defining.name);
     if ((value.type & 0xf) == 7) {
         if (sameDefinition(&static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure,
                            &defining))

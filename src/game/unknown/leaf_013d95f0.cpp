@@ -22,22 +22,20 @@ struct Attached013d95f0 { /* derived name */
 /* derived names: the pose placed on its node into out: the node's position
  * and rotation, the offset turned by the node's rotation (FUN_0134b990) and
  * added to the position, the rotation multiplied on (FUN_00616e70); out is
- * left as it is without a node (FUN_00f859b0 sets it to the identity first) */
-// NONMATCHING: 311 bytes of 311, 67 of 82 (round 1808F, 2 compiles; 258 bytes, 18 of 82 before): the point
-// declared first (its slot the first, -0x40, the placed pose's -0x60) and given the offset after the node's
-// pose is copied in, the three sums before their three stores, out written lane by lane: all the base's. Left,
-// one thing (0x13d96c3..0x13d9705): the base loads all four 64-bit halves of the placed pose before the first
-// store to out (all eight lanes read first, as a copy through a temporary would: cookbook 18022's widening);
-// here each Float4A's two halves are loaded right before its own four stores (set() reads one vector's lanes,
-// then the next). Not tried: the source form that reads both vectors before writing either.
-void FUN_013d95f0(const Attached013d95f0 *self, Pose010efa90 *out) /* derived name */
+ * left as it is without a node (FUN_00f859b0 sets it to the identity first,
+ * Frame016c1128's constructor at 0xf85b26). The node's pose is the joint's
+ * frame (nodeFrame's form), copied lane by lane: the node's vectors read as
+ * four quadwords and stored as eight dwords (0x13d9622..0x13d9674), no vector
+ * move; out is rebuilt through the frame's Float4Data constructor, all four
+ * quadwords read before its first store (0x13d96c3..0x13d9705) */
+void FUN_013d95f0(const Attached013d95f0 *self, Frame016c1128 *out) /* derived name */
 {
     const Node013eb0a0 *node = self->node;
     if (!node)
         return;
     Float4A point;
-    const Pose010efa90 world = {node->position, node->rotation};
-    Pose010efa90 placed = world;
+    const JointFrame013eb0a0 world(node->position, node->rotation);
+    JointFrame013eb0a0 placed = world;
     point = self->offset;
     FUN_0134b990(&placed.rotation, &point);
     const float x = world.position.x + point.x;
@@ -47,6 +45,6 @@ void FUN_013d95f0(const Attached013d95f0 *self, Pose010efa90 *out) /* derived na
     placed.position.y = y;
     placed.position.z = z;
     FUN_00616e70(&placed.rotation, &self->rotation);
-    out->position.set(placed.position.x, placed.position.y, placed.position.z, placed.position.w);
-    out->rotation.set(placed.rotation.x, placed.rotation.y, placed.rotation.z, placed.rotation.w);
+    *out = Frame016c1128(static_cast<const Float4Data &>(placed.position),
+                         static_cast<const Float4Data &>(placed.rotation));
 }

@@ -26,8 +26,7 @@ void FUN_00db28a0(Object016bb0c0 *self, HksString *typeName) /* derived name */
     if (builtIn == -2) {
         type = 0;
     } else if (builtIn == -1) {
-        HksObject value;
-        findString(self->state->global->structureTypes, typeName, value);
+        const HksObject value = findString(self->state->global->structureTypes, typeName);
         HksStructurePrototype *structure;
         if ((value.type & 0xf) == 7) {
             structure = &static_cast<StructureObject016bb0c0 *>(value.value.pointer)->structure;

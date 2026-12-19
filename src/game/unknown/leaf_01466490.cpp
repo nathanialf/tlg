@@ -7,13 +7,13 @@
 /* derived name: turns a joint toward a point: FUN_01403320's bytes at
  * another address (leaf_01403320.cpp has the reading), one of that
  * function's 18 copies. */
-void FUN_01466490(Joint01403320 *joints, unsigned index, const Float4 &target)
+void FUN_01466490(Frame016c1128 *frames, unsigned index, Float4A target)
 {
-    Joint01403320 &joint = joints[index];
+    Frame016c1128 &frame = frames[index];
     Float4 forward;
-    setAxis(forward, axisX(joint.rotation));
-    Float4 direction(target.x - joint.position.x, target.y - joint.position.y,
-                     target.z - joint.position.z, target.w);
+    setAxis(forward, axisX(frame.unknown10.xyzw));
+    Float4 direction(target.x - frame.unknown0.x, target.y - frame.unknown0.y,
+                     target.z - frame.unknown0.z, target.w);
     float length =
         sqrtf(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
     if (length >= 1e-5f) {
@@ -24,6 +24,6 @@ void FUN_01466490(Joint01403320 *joints, unsigned index, const Float4 &target)
         direction.z = z;
         Float4A turn;
         FUN_01401f60(&turn, &forward, direction);
-        FUN_013cf1d0(&joint.rotation, turn);
+        FUN_013cf1d0(&frame.unknown10.xyzw, turn);
     }
 }

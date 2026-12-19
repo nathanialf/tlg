@@ -67,7 +67,7 @@ class Object016d5a48 /* derived name */
     unsigned count; /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (three
  * frames, each its position zero and its rotation the unit's VECTOR_W) and
  * the two lengths between them (cleared: one qword store), by the default
  * constructor; the elements of Object016d5a70's array at +0xc8,
@@ -79,7 +79,7 @@ struct Element0140d5c0 { /* derived name */
 
     Element0140d5c0() : lengths() {}
 
-    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     /* +0x60, +0x64: the lengths from the first joint's position to the
@@ -375,7 +375,7 @@ class Object016d5bc8 /* derived name */
     unsigned count; /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (three
  * frames, each its position zero and its rotation the unit's VECTOR_W) and
  * the two lengths between them (cleared: one qword store), by the default
  * constructor (Element0140d5c0 of func_010ef520.cpp; Record013fb000
@@ -385,7 +385,7 @@ struct Element01415ee0 { /* derived name */
 
     Element01415ee0() : lengths() {}
 
-    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     /* +0x60, +0x64: the lengths from the first joint's position to the
@@ -682,7 +682,7 @@ class Object016d5ce0 /* derived name */
     unsigned count; /* +0x98: the number of keys */
 };
 
-/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (a joint and two
+/* derived names: 0x70 bytes, 16-byte aligned: a limb's three joints (three
  * frames, each its position zero and its rotation the unit's VECTOR_W) and
  * the two lengths between them (cleared: one qword store), by the default
  * constructor (Element0140d5c0's form); the elements of
@@ -692,7 +692,7 @@ struct Element0141d000 { /* derived name */
 
     Element0141d000() : lengths() {}
 
-    Joint01403320 joint0;  /* +0x0 */
+    Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     /* +0x60, +0x64: the lengths from the first joint's position to the
