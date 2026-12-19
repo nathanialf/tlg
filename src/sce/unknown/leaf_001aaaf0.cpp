@@ -129,7 +129,12 @@ int FUN_001ab020(u64 *out, u32 x, u32 y, u32 z, u32 fragment, u32 pitch, u32 sli
 // edge's weight against its continuation, not the checks' nesting: InstCombine turns `>=` into `<` with the
 // successors swapped either way); the zero checks (the base compares right with left and fuses only the height's
 // and depth's subtractions, the width's sub coming after the extent checks; here the width's is fused); the
-// spills (the base keeps the element bytes in rbx and spills destination and source).
+// spills (the base keeps the element bytes in rbx and spills destination and source). Round 2082S: the counters
+// u32 (as the other copies here): IndVars widens them and the coordinates are 32-bit sums with no `and` of
+// 0xffffffff (the u64 counters' masks were hoisted by ConstantHoisting into `and rax, rcx`); 8/198, 748 bytes.
+// The zero checks: the base fuses the height's and depth's subtractions (`sub; je`) and compares the width's
+// (`cmp r10d, ebx`), the width's `sub` after the extents (FUN_001ad2b0 fuses all three): each subtraction in its
+// own block with its test, not one `||` block.
 int FUN_001aace0(const Object001aaaf0 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
@@ -158,9 +163,9 @@ int FUN_001aace0(const Object001aaaf0 *surface, void *destination, const void *s
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
     u64 sourceOffset = 0;
-    for (u64 z = 0; z < depth; ++z) {
-        for (u64 y = 0; y < height; ++y) {
-            for (u64 x = 0; x < width; ++x) {
+    for (u32 z = 0; z < depth; ++z) {
+        for (u32 y = 0; y < height; ++y) {
+            for (u32 x = 0; x < width; ++x) {
                 u64 offset;
                 FUN_001aac10(surface, &offset, left + x, top + y, front + z);
                 FUN_001ab020(&sourceOffset, x, y, z, 0, rowPitch, slicePitch, surface->bits, 1);
@@ -221,9 +226,9 @@ int FUN_001ab100(const Object001aaaf0 *surface, void *destination, const void *s
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
     u64 sourceOffset = 0;
-    for (u64 z = 0; z < depth; ++z) {
-        for (u64 y = 0; y < height; ++y) {
-            for (u64 x = 0; x < width; ++x) {
+    for (u32 z = 0; z < depth; ++z) {
+        for (u32 y = 0; y < height; ++y) {
+            for (u32 x = 0; x < width; ++x) {
                 u64 offset;
                 FUN_001aac10(surface, &offset, left + x, top + y, front + z);
                 FUN_001ab020(&sourceOffset, x, y, z, 0, rowPitch, slicePitch, surface->bits, 1);
@@ -779,9 +784,9 @@ int FUN_001acc50(const Object001ac870 *object, u64 *bytes, u32 x, u32 y, u32 z,
  * FUN_001accb0 (its result not read), the linear buffer's with the
  * element's fragments; FUN_001ad2b0 copies into the surface, FUN_001ad690
  * out of it. */
-// NONMATCHING: 8/228, 897 of 890 bytes (3 compiles): FUN_001aace0's residual: the base jumps (`jb`) to each
-// 0x80d30000 block out of line and computes each extent's subtraction in its own zero test (`sub; je`), where
-// this build falls into the error blocks and fuses the height and depth subtractions with their checks (`sub; jae`).
+// NONMATCHING: 9/224, 887 of 890 bytes: FUN_001aace0's residual: the base jumps (`jb`) to each 0x80d30000 block
+// out of line where this build falls into the error blocks. Round 2082S: the zero tests written on the
+// subtractions (each in its own block, the later extents GVN's same values) fuse all three (`sub; je`), the base's.
 // All six fields read first and the checks as one negated `&&` gave the base's `jb` sense (but not its loads);
 // next: the checks' shape that keeps the reads per check and the branch sense (a box test helper inlined).
 int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *source,
@@ -801,11 +806,11 @@ int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *s
     const u32 back = box->back;
     if (back < front)
         return 0x80d30000;
+    if (right - left == 0 || bottom - top == 0 || back - front == 0)
+        return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
     const u32 depth = back - front;
-    if (width == 0 || height == 0 || depth == 0)
-        return 0;
     if (right > surface->width || bottom > surface->height || back > surface->depth)
         return 0x80d30000;
     if (width > rowPitch || width * height > slicePitch)
@@ -868,11 +873,11 @@ int FUN_001ad690(const Object001ac870 *surface, void *destination, const void *s
     const u32 back = box->back;
     if (back < front)
         return 0x80d30000;
+    if (right - left == 0 || bottom - top == 0 || back - front == 0)
+        return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
     const u32 depth = back - front;
-    if (width == 0 || height == 0 || depth == 0)
-        return 0;
     if (right > surface->width || bottom > surface->height || back > surface->depth)
         return 0x80d30000;
     if (width > rowPitch || width * height > slicePitch)

@@ -84,8 +84,9 @@ void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out, void 
 
 /* derived names (leaf_00f0a310.cpp): a variable of a resource written and
  * read in a scope, and a global variable written and read by its id */
-int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, void *unknown, float value);
-int FUN_00f0a6f0(u32 id, const char *name, void *unknown, float value);
+int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, const char *text,
+                 float value);
+int FUN_00f0a6f0(u32 id, const char *name, const char *text, float value);
 void FUN_00f0a510(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, float *value);
 void FUN_00f0a840(u32 id, float *value);
 

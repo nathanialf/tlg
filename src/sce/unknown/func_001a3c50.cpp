@@ -22,10 +22,13 @@ int FUN_001a7120(u32 *out, u32 format); /* derived name */
  * 4096, and its log2 less 6, plus 8 for the kinds 5, 6, 9, 10, 11 and 15, is
  * stored. 0x80d30000 without an output or for an argument out of range, a
  * reader's status otherwise. */
-// NONMATCHING: every instruction the base's but the row's bytes: the base keeps `shl edi, 6; shr edi, 3`
-// for count * factor * 64 / 8 where this compiler's InstCombine folds it to `shl edi, 3; and edi, 0x1ffffff8`
-// (FoldShiftByConstant, InstCombineShifts.cpp:658); the same pair is in 0x1a44e0 (twice), 0x1ab470 and 0x1accb0,
-// the mask form in 0x1a3e00 (round 707S)
+// NONMATCHING: 118/124, 429 bytes both (round 2082S): the row's bytes are the base's with the tile's 8 * 8
+// first (FUN_001ab470's form: `shl edi, 6; shr edi, 3`). Left: the three `!call() ||` tests: the base tests the
+// call's byte (`test al, al; je`), this build its negation (`xor al, 1; jne`): FindMergedConditions
+// (SelectionDAGBuilder.cpp 3.7.1:1405) makes the `xor` leaf a CaseBlock on the exported xor, MachineSink moves it
+// to the test and the peephole drops the `test`. Measured: the two predicates declared returning u8 here give
+// EQUAL 124/124, but their definitions (rows FUN_001a6f10, FUN_001a7040) then extend the result (`movzx eax,
+// al`) and move, so the type is bool and the leaf's form is still open (round 2082S, r282/p/c50_u8.cpp)
 int FUN_001a3c50(u32 *out, u32 format, u32 count, u32 samples) /* derived name */
 {
     if (!out) {
@@ -60,7 +63,7 @@ int FUN_001a3c50(u32 *out, u32 format, u32 count, u32 samples) /* derived name *
     if (status != 0) {
         return status;
     }
-    u32 rowBytes = count * FUN_001a7000(kind) * 64 / 8;
+    u32 rowBytes = 8 * 8 * count * FUN_001a7000(kind) / 8; /* an 8 by 8 tile, as FUN_001ab470's */
     u32 size = rowBytes << shift;
     size = size > 0x100 ? size : 0x100;
     u32 limit = (u32)(mode == 2 ? 64ULL << tileShift : size);

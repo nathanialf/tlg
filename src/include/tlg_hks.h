@@ -669,8 +669,8 @@ HksObject FUN_00d9bf30(HksTable *table, const HksObject *key);
  * table's, nil (both words 0) without a table (FUN_00db8650) */
 inline void structureWord(const HksStruct *structure, size_t index, HksObject &value)
 {
-    value.value.pointer = reinterpret_cast<void *>(structure->words[index]);
     value.type = reinterpret_cast<const u8 *>(structure->words)[index / 8 * 64 + index % 8] & 0xf;
+    value.value.pointer = reinterpret_cast<void *>(structure->words[index]);
 }
 
 inline HksObject structureGet(const HksStruct *structure, const HksObject *key)
@@ -710,6 +710,32 @@ static inline HksObject getKey(const HksTable *table, const HksObject key)
         do {
             if ((node->key.value.pointer == key.value.pointer) &
                 ((node->key.type & 0xf) == (key.type & 0xf)))
+                return node->value;
+            node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
+        } while (node);
+    }
+    return D_1557370;
+}
+
+/* derived name (Lua's luaH_getnum): a copy of the value under a number key
+ * in a table, its array part's slot when the key is a whole number in
+ * range, else its hash part's (hashed by its integer value), the nil object
+ * when there is none; by value in getKey's form: the base forms the found
+ * value's two addresses, word first for the nil object (0xdc8532 `lea rbx,
+ * D+8; lea rax, D`) */
+static inline HksObject getNumber(const HksTable *table, float key)
+{
+    const HksObject *array = table->array;
+    if (array) {
+        const int index = static_cast<int>(key);
+        if (static_cast<float>(index) == key && static_cast<u32>(index - 1) < table->arraySize)
+            return array[static_cast<u32>(index - 1)];
+    }
+    const HksNode *nodes = table->nodes;
+    if (nodes) {
+        const HksNode *node = &nodes[static_cast<u32>(static_cast<int>(key) & table->mask)];
+        do {
+            if ((node->key.type & 0xf) == 3 && node->key.value.number == key)
                 return node->value;
             node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
         } while (node);

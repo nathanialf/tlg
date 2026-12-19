@@ -12167,7 +12167,7 @@ FUN_00ec8e90 src/game/sndx/leaf_00eccf50.cpp _Z12FUN_00ec8e90P16Submixer00ec8e90
 FUN_00ee5c10 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5c10P13Track00ee5770jjijj
 FUN_00ee5770 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5770P13Track00ee5770jil
 FUN_00f0a840 src/game/sndx/leaf_00f0a310.cpp _Z12FUN_00f0a840jPf
-FUN_00f0a6f0 src/game/sndx/leaf_00f0a310.cpp _Z12FUN_00f0a6f0jPKcPvf
+FUN_00f0a6f0 src/game/sndx/leaf_00f0a310.cpp _Z12FUN_00f0a6f0jPKcS0_f
 FUN_00f0a510 src/game/sndx/leaf_00f0a310.cpp _Z12FUN_00f0a510P13Scope00f0ab60P14Object00efb0a0jPf
 FUN_00f0e8f0 src/game/sndx/leaf_00f0e8f0.cpp _Z12FUN_00f0e8f0jiiPi
 FUN_00ee0010 src/game/sndx/leaf_00edffb0.cpp _Z12FUN_00ee0010PK14Player00edffb0jiPPK16MorphKey00ee0010
@@ -14914,3 +14914,11 @@ FUN_00d92240 src/game/unknown/leaf_00d92240.cpp _Z12FUN_00d92240P9lua_Statei
 FUN_00de02e0 src/game/unknown/leaf_00de02e0.cpp _Z12FUN_00de02e0P9lua_State
 FUN_00db5d80 src/game/unknown/leaf_00db5d80.cpp _Z12FUN_00db5d80P9lua_Stateii
 FUN_00de9ef0 src/game/unknown/leaf_00de9ef0.cpp
+FUN_00dc74e0 src/game/unknown/leaf_00dc74e0.cpp
+FUN_001a4130 src/sce/unknown/leaf_001a4130.cpp _Z12FUN_001a4130iPvjjj
+FUN_001a4250 src/sce/unknown/leaf_001a4130.cpp _Z12FUN_001a4250Pvjjj
+FUN_001ab470 src/sce/unknown/leaf_001aaaf0.cpp
+FUN_001aac10 src/sce/unknown/leaf_001aaaf0.cpp
+FUN_001aac50 src/sce/unknown/leaf_001aac50.cpp
+FUN_00f00ae0 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f00ae0P14Object00f00860Pm
+FUN_00f0c470 src/game/sndx/leaf_00f0c7f0.cpp _Z12FUN_00f0c470P11Pan00f0c7f0jPf

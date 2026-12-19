@@ -92,13 +92,9 @@ static inline Output05a8e170 *panOutput(const Pan00f0c7f0 *pan) /* derived name 
 
 /* derived name: the levels of the eight speakers for the sound `index` of
  * `pan`: through the front layout of its output, the back one, or both,
- * mixed by the pan's share at the front */
-// NONMATCHING: 42/96, 363 bytes for 371 (3 compiles): the blocks, the mixed branch (the record
-// held across both calls, the output's index read again) and the blend are the base's; the
-// build hoists the mixed branch's first loads (the record, the pan's output) above the
-// `front == 0` compare (`mov r13, [rip]; mov eax, [rbx]` before `vucomiss`), the base keeps
-// each branch's loads after it (0xf0c4e4, 0xf0c537). Lead: which pass hoists (SimplifyCFG's
-// HoistThenElseCodeToIf on identical leading loads or GVN's PRE), dumped on this unit.
+ * mixed by the pan's share at the front. The back levels are declared first in
+ * their block (the file is C): each branch reads the pan's output after the
+ * `front == 0` compare (0xf0c4e4, 0xf0c537) */
 void FUN_00f0c470(Pan00f0c7f0 *pan, u32 index, float *levels) /* derived name */
 {
     if (pan->front == 1.0f) {
@@ -106,9 +102,9 @@ void FUN_00f0c470(Pan00f0c7f0 *pan, u32 index, float *levels) /* derived name */
     } else if (pan->front == 0.0f) {
         FUN_00f0c7f0(pan, index, &panOutput(pan)->back, levels);
     } else {
+        float back[kSpeakerCount];
         Record05a8e170 *const record = D_5a8e170;
         FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].front, levels);
-        float back[kSpeakerCount];
         FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].back, back);
         const float front = pan->front;
         for (u32 i = 0; i < kSpeakerCount; ++i)

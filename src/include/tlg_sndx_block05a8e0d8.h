@@ -12,16 +12,32 @@
 
 struct Entry05a8e0d8;
 
-/* an item of an object's group, 0x20 bytes */
+/* a value of an item with its name, 8 bytes */
+struct ItemValue00efac60 { /* derived name */
+    s32 nameOffset;        /* +0x0: its name, an offset from this field (0: no name) */
+    f32 value;             /* +0x4: stored as it is (FUN_00f0ab60) */
+};
+
+/* the named values of an item (FUN_00f0ab60 finds a value by its name,
+ * FUN_00f0b180 hands them over) */
+struct ItemValues00efac60 { /* derived name */
+    u8 unknown0[0x4];
+    u32 count;                  /* +0x4 */
+    ItemValue00efac60 values[]; /* +0x8 */
+};
+
+/* an item of an object's group, 0x20 bytes: a variable of the resource
+ * (sndx_variable.c), its value read and written as a float (FUN_00f0ab60
+ * keeps a written one between its +0x18 and +0x1c) */
 struct Item00efac60 {   /* derived name */
     u32 flags;          /* +0x0: bit 1 (2) set on one FUN_00efce70 does not count among the shown */
     u32 key;            /* +0x4: what FUN_00efac60 finds it by */
     s32 nameOffset;     /* +0x8: its name, an offset from this field (0: no name) */
     s32 unknowncOffset; /* +0xc: a second text, placed as the name */
-    u8 unknown10[0x4];
-    u32 unknown14; /* +0x14 */
-    u32 unknown18; /* +0x18 */
-    u32 unknown1c; /* +0x1c */
+    s32 valuesOffset;   /* +0x10: its named values, an offset from this field (0: none) */
+    f32 unknown14;      /* +0x14: the value read where none was written (FUN_00f0b180) */
+    f32 unknown18;      /* +0x18: the least value written (FUN_00f0ab60) */
+    f32 unknown1c;      /* +0x1c: the greatest */
 };
 
 /* a request an object takes from another resource, 0x20 bytes */

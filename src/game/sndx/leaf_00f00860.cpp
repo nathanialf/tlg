@@ -422,14 +422,16 @@ int FUN_00f00bf0(Object00f00860 *object, State00f00ae0 *unknown1) /* derived nam
 /* derived name: the object's state taken by FUN_00f01b30 under its lock,
  * its word at +0x10 given back when there is a place for it; 0, -7 without
  * an object */
-// NONMATCHING: the returned 0 is formed after the store (`xor eax, eax` in the join) and the
-// canary's GOT load before the test; the base the other way round (4 instructions)
+/* The state is declared at the top (the file is C): its lifetime ends at the
+ * shared return, where the base reads the canary after the join (0xf00bca).
+ * The lock is the macro's, as FUN_00f00e10's: the count of tries is placed
+ * below the state (0xf00b13 [rbp-0x74], the state at [rbp-0x70]) */
 int FUN_00f00ae0(Object00f00860 *object, u64 *value) /* derived name */
 {
+    State00f00ae0 state;
     if (!object)
         return -7;
-    State00f00ae0 state;
-    sndxSpinLock(&object->lock);
+    SNDX_SPIN_LOCK(&object->lock);
     FUN_00f01b30(object, 0, &state);
     sndxSpinUnlock(&object->lock);
     if (value)

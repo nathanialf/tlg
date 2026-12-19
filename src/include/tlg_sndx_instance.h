@@ -93,8 +93,7 @@ struct SndxInstance05a8e008 { /* derived name */
     s32 unknown4cc;
     u8 unknown4d0[0x20];
     Scope00f0ab60 scope; /* +0x4f0: the scope its variables are written in (FUN_00ed7b50) */
-    u8 unknown4f8[0x38];
-    u8 xfaderMask; /* +0x530: one bit per crossfader in use (FUN_00ed7e60) */
+    u8 xfaderMask;       /* +0x530: one bit per crossfader in use (FUN_00ed7e60) */
     u8 unknown531;
     u8 unknown532;
     u8 unknown533[0x5];
@@ -108,6 +107,7 @@ struct SndxInstance05a8e008 { /* derived name */
 };
 
 static_assert(offsetof(SndxInstance05a8e008, parameters) == 0x110, "parameters");
+static_assert(offsetof(SndxInstance05a8e008, xfaderMask) == 0x530, "after the scope");
 static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the parameters");
 static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
 static_assert(offsetof(SndxInstance05a8e008, next) == 0x18, "the next instance");
@@ -203,7 +203,9 @@ struct Filter00ed8280 { /* derived name */
     u32 categories;      /* +0x10 */
     s32 unknown14;
     s32 unknown18;
-    u8 unknown1c[0x4];
+    /* +0x1c: padding, no member (FUN_00f0b180's frame: the filter's slot,
+     * shared with its query, is laid out with the frame's other
+     * address-taken locals, not first as a struct holding an array is) */
 };
 
 /* derived names: lists up to `capacity` instances that pass the filter into

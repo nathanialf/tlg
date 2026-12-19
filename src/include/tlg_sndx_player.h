@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 
+#include "tlg_sndx_variable.h"
 #include "tlg_types.h"
 
 struct Object00efb0a0;
@@ -141,12 +142,6 @@ void FUN_00f0d330(Xfader00f0d330 *xfader); /* derived name */
 
 int FUN_00f0d120(Xfader00f0d330 *xfader, u32 id, u32 group, u32 key,
                  const char *name); /* derived name */
-
-/* derived name (leaf_00f0a310.cpp): whose values a variable is read and
- * written in; its fields are not traced */
-struct Scope00f0ab60 { /* derived name */
-    u8 unknown0[0x8];
-};
 
 /* The player itself (sndx_player.c), its links, ramps, slots and pool. */
 struct Player00edd500;

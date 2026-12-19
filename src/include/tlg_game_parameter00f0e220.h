@@ -17,10 +17,10 @@ struct Parameter00f0e220 { /* derived name */
     const char *unknown10; /* +0x10: its second text, "" when it has none */
     u32 flags;             /* +0x18: the item's, the top bit set for one of the second group */
     int value;             /* +0x1c: the item's key (the id sceSndxSetGlobalVariableByIdF takes) */
-    u32 unknown20;         /* +0x20: the item's +0x14 */
-    u32 unknown24;         /* +0x24: the same */
-    u32 unknown28;         /* +0x28: the item's +0x18 */
-    u32 unknown2c;         /* +0x2c: the item's +0x1c */
+    f32 unknown20;         /* +0x20: the item's +0x14 */
+    f32 unknown24;         /* +0x24: the same */
+    f32 unknown28;         /* +0x28: the item's +0x18 */
+    f32 unknown2c;         /* +0x2c: the item's +0x1c */
     u64 unknown30;
 };
 

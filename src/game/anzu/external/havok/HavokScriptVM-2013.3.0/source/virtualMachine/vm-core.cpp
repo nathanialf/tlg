@@ -384,33 +384,8 @@ extern const char D_15bbe24[99]; /* the error for no backing table, a number key
  * (its body not written) */
 void FUN_00dbd3b0(HksTable *table, lua_State *s, const HksObject *value, float key);
 
-/* derived name (Lua's luaH_getnum): a copy of the value under a number key
- * in a table, its array part's slot when the key is an index into it, else
- * its hash part's, the nil object when there is none; by value in getKey's
- * form (tlg_hks.h): the base forms the found value's two addresses, word
- * first for the nil object (0xdc8532 `lea rbx, D+8; lea rax, D`) */
-static inline HksObject getNumber(const HksTable *table, float key)
-{
-    const HksObject *array = table->array;
-    if (array) {
-        const int index = static_cast<int>(key);
-        if (static_cast<float>(index) == key && static_cast<u32>(index - 1) < table->arraySize)
-            return array[static_cast<u32>(index - 1)];
-    }
-    const HksNode *nodes = table->nodes;
-    if (nodes) {
-        const HksNode *node = &nodes[static_cast<u32>(static_cast<int>(key) & table->mask)];
-        do {
-            if ((node->key.type & 0xf) == 3 && node->key.value.number == key)
-                return node->value;
-            node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
-        } while (node);
-    }
-    return D_1557370;
-}
-
 /* derived name: a structure's value under a number key: its table's
- * (getNumber), the nil object without a table */
+ * (getNumber, tlg_hks.h), the nil object without a table */
 static inline HksObject structureNumber(const HksStruct *structure, float key)
 {
     const HksTable *table = structure->table;

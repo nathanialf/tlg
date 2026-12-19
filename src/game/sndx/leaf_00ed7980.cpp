@@ -809,7 +809,7 @@ void FUN_00ed7e60(int handle, u32 xfader) /* derived name */
 }
 
 int FUN_00efab60(u32 id, Object00efb0a0 **object); /* derived name */
-int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, void *unknown,
+int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, const char *text,
                  float value); /* derived name */
 
 static const u32 kNoResource = 0xffffffff; /* derived name */

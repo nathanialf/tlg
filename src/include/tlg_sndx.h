@@ -13,7 +13,7 @@
 #include "tlg_sndx_trace.h"
 #include "tlg_types.h"
 
-int FUN_00f0a6f0(u32 id, const char *name, void *unknown, float value); /* derived name */
+int FUN_00f0a6f0(u32 id, const char *name, const char *text, float value); /* derived name */
 
 static const u32 kTraceVariable = 0x400; /* derived name: the variables' trace bit */
 
