@@ -79,12 +79,38 @@ struct EsShader0132bee0 { /* derived name */
 };
 
 /* derived name: the pixel shader as ClearDepthStencil hands it on: the
- * header word (its byte at +0x3 the kind given to FUN_0132c860) and the
- * code from +0x3c; the rest not traced */
+ * header word (its byte at +0x3 the kind given to FUN_0132c860), the
+ * registers handed to the library at +0x8 (FUN_0132bad0 compares the eight
+ * from +0x18 with the shader set before) and the user data slots at +0x3c,
+ * whose address is also the code's handed to FUN_0132c860 */
 struct PsShader0132bad0 {
     u32 header;
-    u8 unknown4[0x3c - 0x4];
+    u8 unknown4[4];
+    u32 registers[12]; /* +0x8: handed to the library; the first word kept by the member */
+    u8 unknown38[4];
     u8 code3c; /* +0x3c: the code's first byte; its address is handed on */
+
+    /* the user data slots, header >> 24 of them */
+    const u32 *userData() const
+    {
+        return reinterpret_cast<const u32 *>(&code3c);
+    }
+};
+
+/* derived name: the vertex shader as FUN_0132b850 reads it: the header word
+ * as the export shader's, the registers handed to the library at +0x8 (the
+ * three from +0x18 compared with the vertex shader set before) and the user
+ * data slots at +0x28 */
+struct VsShader0132b850 { /* derived name */
+    u32 header;
+    u8 unknown4[4];
+    u32 registers[8]; /* +0x8 */
+
+    /* the user data slots after the shader (+0x28), header >> 24 of them */
+    const u32 *userData() const
+    {
+        return reinterpret_cast<const u32 *>(this + 1);
+    }
 };
 
 /* derived name: a buffer's descriptor as the library builds it (four
@@ -164,17 +190,24 @@ struct Member01313f00 {
     Stage0132a670 stageTables[8]; /* +0x20 */
     u8 padding22a0[0x22a8 - 0x22a0];
     Member0132c860 stages[5]; /* +0x22a8: the hull and local stages' not traced */
-    u8 unknown9b70[0xe408 - 0x9b70];
+    u8 unknown9b70[0xe400 - 0x9b70];
+    const VsShader0132b850 *vsShader; /* +0xe400 */
     const PsShader0132bad0 *psShader; /* +0xe408 */
     const CsShader0132bd70 *csShader; /* +0xe410 */
     u8 unknowne418[0xe428 - 0xe418];
     const EsShader0132bee0 *esShader; /* +0xe428 */
-    u8 unknowne430[0xe488 - 0xe430];
+    u8 unknowne430[0xe480 - 0xe430];
+    /* +0xe480: cleared when the vertex or the pixel shader is set
+     * (FUN_0132b850, FUN_0132bad0); tested by FUN_0132e330 before it is
+     * handed on (0x132e401) */
+    u64 unknowne480;
     u64 unknowne488;       /* +0xe488: where FUN_0132eb10 has the words at +0xe490 written */
     u32 unknowne490[0x30]; /* +0xe490 */
     u8 unknowne550;        /* +0xe550: bit 0, the words at +0xe490 are owed */
     u8 unknowne551[0xe554 - 0xe551];
-    u32 unknowne554; /* +0xe554: bit 1 read by the pixel shader's setter */
+    /* +0xe554: bit 1 a pixel shader, bit 2 a vertex shader set before
+     * (FUN_0132bad0, FUN_0132b850) */
+    u32 unknowne554;
     u8 unknowne558[0xe55c - 0xe558];
     u8 unknowne55c;   /* +0xe55c: bit 0 read, the byte cleared by FUN_0132eb10 */
     u8 flagse55d;     /* +0xe55d (the context's +0x13005): bit 0, a marker packet is owed */

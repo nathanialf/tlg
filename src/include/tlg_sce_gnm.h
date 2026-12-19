@@ -27,6 +27,18 @@ int sceGnmSetEsShader(unsigned *commands, unsigned dwords, const unsigned *regis
 /* the same for the compute shader (FUN_0132bd70, the modifier 0) */
 int sceGnmSetCsShaderWithModifier(unsigned *commands, unsigned dwords, const unsigned *registers,
                                   unsigned modifier);
+/* the same for the vertex shader with the modifier, and its update when
+ * only the program's registers differ from the vertex shader set before
+ * (FUN_0132b850) */
+int sceGnmSetVsShader(unsigned *commands, unsigned dwords, const unsigned *registers,
+                      unsigned modifier);
+int sceGnmUpdateVsShader(unsigned *commands, unsigned dwords, const unsigned *registers,
+                         unsigned modifier);
+/* the same for the pixel shader, its registers given (null for none),
+ * and its update when only the program's registers differ from the pixel
+ * shader set before (FUN_0132bad0) */
+int sceGnmSetPsShader350(unsigned *commands, unsigned dwords, const unsigned *registers);
+int sceGnmUpdatePsShader350(unsigned *commands, unsigned dwords, const unsigned *registers);
 /* tells the compute queue its ring has words up to the count given; the
  * one caller (FUN_0132a410) passes the queue's id from +0x8 and the ring's
  * write cursor less its start, a count of 32-bit words */

@@ -65,6 +65,9 @@ class Object016bdc60 /* derived name */
 
     void *FUN_00e5d2e0(const char *name, u32 *size) const;
     s64 FUN_00e5d580(const char *name, unsigned mode) const;
+    /* slot 4 (leaf_00e5d730.cpp): a file closed and its path taken out of
+     * the table at +0xb0 */
+    void FUN_00e5d730(s64 fh);
     void FUN_00e5d9a0(const char *name);
     int FUN_00e5dac0(const char *name) const;
     SceFiosSize FUN_00e5dbc0(const char *name) const;

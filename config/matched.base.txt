@@ -14922,3 +14922,6 @@ FUN_001aac10 src/sce/unknown/leaf_001aaaf0.cpp
 FUN_001aac50 src/sce/unknown/leaf_001aac50.cpp
 FUN_00f00ae0 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f00ae0P14Object00f00860Pm
 FUN_00f0c470 src/game/sndx/leaf_00f0c7f0.cpp _Z12FUN_00f0c470P11Pan00f0c7f0jPf
+FUN_0132bd70 src/game/unknown/leaf_0132bee0.cpp
+FUN_0132bee0 src/game/unknown/leaf_0132bee0.cpp
+FUN_00e5d730 src/game/unknown/leaf_00e5d730.cpp _ZN14Object016bdc6012FUN_00e5d730El
