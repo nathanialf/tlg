@@ -401,9 +401,12 @@ template <class T> class Ref00503fb0 /* derived name */
         }
     }
 
+    /* the objects compared as get() hands them back: the search of
+     * FUN_00b74cf0 clears its index in a block of its own after the empty
+     * array's test (`xor esi, esi` at 0xb74e17; 0xb74790's two) */
     bool operator==(const Ref00503fb0 &other) const
     {
-        return object == other.object;
+        return get() == other.get();
     }
 
   private:

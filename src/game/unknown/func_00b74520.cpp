@@ -106,11 +106,12 @@ void Object016b6bc8::FUN_00b73700(const Name &name)
     heldA0.get()->unknown10 = D_5938c40->unknown38->request(name, FUN_00b74790, heldA0.get(), 1, 1);
 }
 
-// NONMATCHING: 1367 bytes for 1367, 296/333 in common in a mini with func_00503fb0.cpp
-// and func_00c14bc0.cpp (3 compiles; the search indexOf's, the removal written in each arm as the base
-// has it). Left: the lock's wait without the flags copy (pushfq/popfq, D88's wall); the thread flag via
-// __tls_get_addr; registers: the search's count and index swapped (edx/esi), the kept reference's count
-// in r12 for the base's r15, and the released element's count addressed [r14+8] for the base's lea r13.
+/* derived names: the function FUN_00b73700's request calls with the answer,
+ * the subtitle and the name: under the lock at 0x58354b4, when the subtitles
+ * exist (0x58354b8), the subtitle taken out of the waiting ones; when the name
+ * is still the one it was asked for, the subtitle at +0xa0 ended if its byte
+ * +0x1d is set, else given the answer as its file (a node of the type at
+ * 0x5989e80) */
 void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name)
 {
     D_58354b4.lock();
@@ -144,12 +145,6 @@ void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name
  * type at 0x5828440), and the name at +0x24 of each of its lines that has
  * one appended to the subtitles' names at +0xb0, +0xc8 set for each; the
  * name is not read */
-// NONMATCHING: 1073 bytes for 1073, 271/280 in a mini with func_00503fb0.cpp
-// and func_00c14bc0.cpp (round 1850C, 2 compiles; the count and index unsigned, the base's `je`
-// guard and `movsxd` of the index each pass). Left: FUN_00b74790's two residuals: the arguments'
-// copies in the other order after the lock (`mov [rbp-0x88], rdi` before `mov r15, rsi` at
-// 0xb74d22), and the search's count and index swapped (edx/esi), the base's index cleared in a
-// block of its own after the guard (`xor esi, esi` at 0xb74e17), the build's before the test.
 void Object016b6bc8::FUN_00b74cf0(void *answer, void *argument, const Name &name)
 {
     D_58354b4.lock();
