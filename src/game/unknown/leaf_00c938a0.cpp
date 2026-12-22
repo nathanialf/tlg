@@ -6,8 +6,8 @@
 Object016b8af0::Object016b8af0(const Name &name) : Object016b9108(name)
 {
     Member05938c40_38 *member = D_5938c40->unknown38;
-    held48.set(member->unknown30);
-    held50.set(member->unknown30);
+    held48.set(member->whiteTexture.get());
+    held50.set(member->whiteTexture.get());
     unknown30 = 1.0f;
     unknown34 = 1.0f;
     unknown38[0] = 0.0f;

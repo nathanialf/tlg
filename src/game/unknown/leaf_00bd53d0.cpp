@@ -73,7 +73,7 @@ void FUN_00bd53d0(Object05835fb0 *renderer, JsDeviceContext *context, Object016b
 {
     if (!binder && !material->customDefinition.index && !material->CustomShader.get())
         return;
-    JsShaderResourceView *view = textureView(D_5938c40->unknown38->unknown30);
+    JsShaderResourceView *view = textureView(D_5938c40->unknown38->whiteTexture.get());
     JsShaderResourceView *textures[8];
     for (int i = 0; i < 8; ++i)
         textures[i] = view;
@@ -93,7 +93,7 @@ void FUN_00bd53d0(Object05835fb0 *renderer, JsDeviceContext *context, Object016b
             JsShaderResourceView *own =
                 textureView(static_cast<Object00d6eeb0 *>(material->customTextures.at(i).get()));
             if (!own)
-                own = textureView(D_5938c40->unknown38->unknown38);
+                own = textureView(D_5938c40->unknown38->blackTexture.get());
             bindings.textures[i] = own;
         }
         material->customTextures.lock.unlock();

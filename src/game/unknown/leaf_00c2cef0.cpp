@@ -81,10 +81,11 @@ class Object016b84f0 : public EffectRenderer /* derived name */
      * (stored after the colours, 0xc2a940..0xc2a950) */
     Object016b84f0(const Name &name)
         : EffectRenderer(name), simFlags(0), held248(), held250(), held258(), held260(),
-          held268(D_5938c40->unknown38->unknown30), owned360(0), boundPos(0.0f, 0.0f, -20.0f, 1.0f),
-          boundSize(10.0f, 8.0f, 10.0f, 0.0f), randV_XZ{-0.1f, 0.1f}, randV_Y{-1.0f, -0.8f},
-          rainMax(1000), rainNum(0), rainAlpha(0.0f), rainTime(5.0f), fadeTime(1.0f),
-          nearColor(0xff, 0xff, 0xff, 0xff, 1.0f), farColor(0xff, 0xff, 0xff, 0xff, 1.0f)
+          held268(D_5938c40->unknown38->whiteTexture.get()), owned360(0),
+          boundPos(0.0f, 0.0f, -20.0f, 1.0f), boundSize(10.0f, 8.0f, 10.0f, 0.0f),
+          randV_XZ{-0.1f, 0.1f}, randV_Y{-1.0f, -0.8f}, rainMax(1000), rainNum(0), rainAlpha(0.0f),
+          rainTime(5.0f), fadeTime(1.0f), nearColor(0xff, 0xff, 0xff, 0xff, 1.0f),
+          farColor(0xff, 0xff, 0xff, 0xff, 1.0f)
     {
         flags |= 9;
         rainLength = 1.0f;

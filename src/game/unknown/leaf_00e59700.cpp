@@ -59,8 +59,8 @@ class Object016bd9c8 : public EffectRenderer /* derived name */
      * texture the game's default (its +0x38's +0x30) with a reference
      * taken, the owned object cleared, then the flags (0xe58d2f..0xe58d96) */
     Object016bd9c8(const Name &name)
-        : EffectRenderer(name), held240(), held248(), held250(D_5938c40->unknown38->unknown30),
-          data258(0)
+        : EffectRenderer(name), held240(), held248(),
+          held250(D_5938c40->unknown38->whiteTexture.get()), data258(0)
     {
         flags |= 9;
     }

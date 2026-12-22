@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_matrix01343890.h"
+#include "tlg_types.h"
 
 /* derived names: the rotation matrix of a quaternion, each entry divided by
  * the quaternion's squared length, the position as the fourth row.
@@ -7,8 +8,14 @@
  * copies): w is then loaded after the three squares before it, which is
  * what the base's registers show (round 1669E; the order was found by
  * e1669/irsearch.py over the link-stage IR, then written).
- * FUN_0134ad10 (leaf_0134ad10.cpp) is the same function with a scale. */
-void FUN_01343890(Matrix01343890 *out, const Float4A &q, const Float4A &position) /* derived name */
+ * FUN_0134ad10 (leaf_0134ad10.cpp) is the same function with a scale.
+ * Never inlined (D106): the base calls it at all 35 sites (0x51969f to
+ * 0x1343d3a), no caller holds its body in line (no division with the four
+ * squares and six doublings about it), and without the mark this build
+ * takes it into FUN_00760bf0 (cost 180 under 262), whose call is at
+ * 0x760c1f. */
+NOINLINE void FUN_01343890(Matrix01343890 *out, const Float4A &q,
+                           const Float4A &position) /* derived name */
 {
     const float xx = q.x * q.x;
     const float yy = q.y * q.y;

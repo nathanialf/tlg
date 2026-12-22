@@ -6,11 +6,11 @@
 Object016b8a48::Object016b8a48(const Name &name) : Object016b9108(name)
 {
     Member05938c40_38 *member = D_5938c40->unknown38;
-    held28.set(member->unknown30);
-    held30.set(member->unknown50);
-    held38.set(member->unknown30);
-    held40.set(member->unknown30);
-    held48.set(member->unknown38);
+    held28.set(member->whiteTexture.get());
+    held30.set(member->normalTexture.get());
+    held38.set(member->whiteTexture.get());
+    held40.set(member->whiteTexture.get());
+    held48.set(member->blackTexture.get());
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's

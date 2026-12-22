@@ -53,26 +53,17 @@ class Mutex013847e0 /* derived name */
 
     /* unless the calling thread already owns it, locks the mutex and
      * becomes the owner; then counts one more level (the file system's
-     * handle pool, 0xe5bb5e) */
-    void lock()
-    {
-        const u64 thread = reinterpret_cast<u64>(scePthreadSelf());
-        if (owner != thread) {
-            scePthreadMutexLock(&mutex);
-            owner = thread;
-        }
-        ++depth;
-    }
+     * handle pool, 0xe5bb5e). Both are out of line (leaf_013847e0.cpp) and
+     * inlined by the link: FUN_00cbc5a0's copied name is read again after
+     * the unlock (`mov ebx, [rbp-0x38]; test ebx, ebx` at 0xcbc7da) and kept
+     * in a register on the early return (`mov eax, ebx` at 0xcbc7ed), so the
+     * unlock with its test was one call when the unit was compiled, and
+     * FUN_00c89a10 ends in a jump to the import (0xc89b5f), so the scope
+     * lock below was in line */
+    void lock();
 
     /* one level less; the last clears the owner and unlocks the mutex */
-    void unlock()
-    {
-        --depth;
-        if (depth == 0) {
-            owner = 0;
-            scePthreadMutexUnlock(&mutex);
-        }
-    }
+    void unlock();
 
   private:
     pthread_mutex_t mutex;

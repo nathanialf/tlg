@@ -33,11 +33,11 @@ void FUN_00e86d70(Object016ba190 *renderable, Object016be130 *emitter) /* derive
     if (emitter->objects2a8.size())
         material->held40 = emitter->objects2a8.at(0);
     else
-        material->held40.set(defaults->unknown30);
+        material->held40.set(defaults->whiteTexture.get());
     if (emitter->objects2c0.size())
         material->held48 = emitter->objects2c0.at(0);
     else
-        material->held48.set(defaults->unknown50);
+        material->held48.set(defaults->normalTexture.get());
     if (const Object016d3168 *animation =
             static_cast<Object016d3168 *>(emitter->reference2f8.get())) {
         const unsigned keyframes = animation->numKeyframes;

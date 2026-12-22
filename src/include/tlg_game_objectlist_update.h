@@ -25,7 +25,7 @@ inline void releaseBody(PhysicsExt *component)
     }
 }
 
-inline void releaseBody(Node00ce2470 *shape)
+inline void releaseBody(PhysicsShape *shape)
 {
     if (Object00cef210 *body = shape->body) {
         body->detach();

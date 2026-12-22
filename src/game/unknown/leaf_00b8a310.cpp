@@ -60,7 +60,7 @@ void Object00b89eb0::FUN_00b8a310(JsDeviceContext *context, Object00b8a230 *sour
     if (third)
         third->FUN_00b89d00(context, source->unknown58, unknown3);
     for (unsigned i = 0; i < unknown20->unknown60.size(); ++i) {
-        const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+        const Object016baa48 *defaultSlot = D_5938c40->unknown38->streamBuffer.get();
         Object016baa48 *element = unknown20->element(i);
         if (element != defaultSlot && element && element->object()) {
             Object016baa48 *from = source->element(i);

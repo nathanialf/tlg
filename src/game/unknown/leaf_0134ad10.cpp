@@ -1,12 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_matrix01343890.h"
+#include "tlg_game_matrix0134ad10.h"
+#include "tlg_types.h"
 
 /* derived names: FUN_01343890 with a scale: the rotation matrix of a
  * quaternion, each entry multiplied by the scale and divided by the
  * quaternion's squared length (`vdivss xmm0, xmm0, xmm3` at 0x134ad5d), the
  * position as the fourth row. Called by FUN_002ca480 and FUN_00760bf0 with
- * the float at +0x60 of an object whose rotation is at +0x50 and position
- * at +0x40. */
+ * the scale of a physics shape (tlg_game_physicsshape.h). Never inlined
+ * (D106), as FUN_01343890: the base calls it at both sites (0x2cc834,
+ * 0x760c67), neither caller holds its body in line, and without the mark
+ * this build takes it into FUN_00760bf0 (cost 175 under 262). The scale
+ * stands before the position: FUN_00760bf0 reads it (0x760c28) before it
+ * fills the point it hands on (0x760c43 to 0x760c5d). */
 // NONMATCHING: 13/63, 284 bytes for 284 (round 1669E, 1 compile; 9/63 at 285 before): the equal
 // form of FUN_01343890 (the lanes read where each product is written). The size is the base's;
 // the registers are not: the base has scale xmm0, z xmm1, ww xmm2, the sum xmm3, xx xmm4, y xmm5,
@@ -29,8 +34,8 @@
 //    pairs): one moved line re-deals every register, so the reading is not yet a source form.
 // Next: the search with moves of whole source statements over the squares and the sum as well
 // (atom_134ad10.py's X Y Z W D13..D16 atoms, started from the best line order above).
-void FUN_0134ad10(Matrix01343890 *out, const Float4A &q, const Float4A &position,
-                  float scale) /* derived name */
+NOINLINE void FUN_0134ad10(Matrix01343890 *out, const Float4A &q, float scale,
+                           const Float4A &position) /* derived name */
 {
     const float xx = q.x * q.x;
     const float yy = q.y * q.y;

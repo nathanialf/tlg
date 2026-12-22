@@ -18,7 +18,7 @@ void FUN_00d665c0(Object016baa48 *element);
 void FUN_00b8a230(Object00b8a230 *self, int index) /* derived name */
 {
     if (unsigned(index) < self->unknown60.size()) {
-        const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+        const Object016baa48 *defaultSlot = D_5938c40->unknown38->streamBuffer.get();
         Object016baa48 *element = self->unknown60.at(index);
         if (element != defaultSlot && element && !element->object()) {
             Object016b7108 *object = new Object016b7108;

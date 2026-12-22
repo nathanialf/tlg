@@ -30,7 +30,7 @@ class Object016bda38 : public Object016b85e0 /* derived name */
      * int's) */
     Object016bda38(const Name &name)
         : Object016b85e0(name), unknown238(0), unknown23c(1), unknown240(0), unknown244(64),
-          unknown248(64), held258(D_5938c40->unknown38->unknown30), unknown2a0(0)
+          unknown248(64), held258(D_5938c40->unknown38->whiteTexture.get()), unknown2a0(0)
     {
         unknown238 |= 9;
         unknown280 = 0;

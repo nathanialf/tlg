@@ -78,7 +78,7 @@ Object016b91f0::Object016b91f0(const Name &name) : Object016b8b70(name)
     for (int i = 0; i < 4; ++i)
         for (int j = 0; j < 4; ++j)
             matrix2d0[i][j] = i == j ? 1.0f : 0.0f;
-    reference60.set(D_5938c40->unknown38->unknown38);
+    reference60.set(D_5938c40->unknown38->blackTexture.get());
     FUN_00cca460(this, 1);
 }
 

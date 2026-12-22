@@ -7,14 +7,14 @@
 Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown1e0(0)
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
-    reference50.set(defaults->unknown30);
-    reference58.set(defaults->unknown50);
-    reference60.set(defaults->unknown48);
-    reference68.set(defaults->unknown30);
-    reference70.set(defaults->unknown38);
-    reference78.set(defaults->unknown38);
-    reference80.set(defaults->unknown50);
-    reference88.set(defaults->unknown38);
+    reference50.set(defaults->whiteTexture.get());
+    reference58.set(defaults->normalTexture.get());
+    reference60.set(defaults->nonmetalSpecular.get());
+    reference68.set(defaults->whiteTexture.get());
+    reference70.set(defaults->blackTexture.get());
+    reference78.set(defaults->blackTexture.get());
+    reference80.set(defaults->normalTexture.get());
+    reference88.set(defaults->blackTexture.get());
     texTilePan = Float4A(1.0f, 1.0f, 0.0f, 0.0f);
     detailTilePan = Float4A(1.0f, 1.0f, 0.0f, 0.0f);
     detailBumpScale = 1.0f;

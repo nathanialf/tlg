@@ -17,16 +17,16 @@ void FUN_00c69e10(Owner00c69e10 *self, int index, Object016baa48 *object) /* der
     if (size > count) {
         self->slots.extend(size);
         for (unsigned i = count; i < self->slots.size() - 1; ++i)
-            self->slots.at(i).set(defaults->unknown20);
+            self->slots.at(i).set(defaults->streamBuffer.get());
     }
     if (object)
         self->slots.at(index).set(object);
     else
-        self->slots.at(index).set(defaults->unknown20);
+        self->slots.at(index).set(defaults->streamBuffer.get());
     self->mask78 = 0;
     for (unsigned i = 0; i < 16; ++i)
         if (i < self->slots.size() && self->slots[i].get() &&
-            self->slots[i].get() != D_5938c40->unknown38->unknown20)
+            self->slots[i].get() != D_5938c40->unknown38->streamBuffer.get())
             self->mask78 |= 1 << i;
 }
 
@@ -36,7 +36,7 @@ Object016baa48 *Owner00c69e10::slot(int index) const /* derived name */
         return 0;
     const Member05938c40_38 *defaults = D_5938c40->unknown38;
     Object016baa48 *object = static_cast<Object016baa48 *>(slots.at(index).get());
-    if (object == defaults->unknown20)
+    if (object == defaults->streamBuffer.get())
         return 0;
     return object;
 }

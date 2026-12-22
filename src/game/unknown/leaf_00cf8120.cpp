@@ -21,5 +21,5 @@ extern Record00cf8120 *D_5938c40;
 void FUN_00cf8120(Object016b9108 *object) /* derived name */
 {
     FUN_00ce2470(D_5938c40->collector,
-                 Ref00503fb0<Node00ce2470>(static_cast<Node00ce2470 *>(object)));
+                 Ref00503fb0<PhysicsShape>(static_cast<PhysicsShape *>(object)));
 }

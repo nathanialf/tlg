@@ -60,8 +60,8 @@ class Object016b7108 : public Object016b7670 /* derived name */
     /* +0x20: made by FUN_012ff2f0 (FUN_00b89580), mapped through the
      * context's slot 19 and unmapped by its slot 25 (FUN_00b89d00) */
     JsBuffer *buffer; /* derived name */
-    /* +0x28: written by FUN_013217d0, the view's creator (FUN_00b89580
-     * passes it `lea r13, [rbx+0x28]`) */
+    /* +0x28: written by CreateShaderResourceView (FUN_00b89580 passes it
+     * `lea r13, [rbx+0x28]`) */
     JsShaderResourceView *shaderResourceView; /* derived name */
     /* +0x30: written by FUN_01324860, the unordered access view's creator
      * (FUN_00b89580 passes it `lea r12, [rbx+0x30]`) */

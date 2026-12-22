@@ -7,5 +7,5 @@
  * shapes and of components up to date (FUN_00cdde30 calls them on the lists
  * at +0x148 and +0x110, and at +0x30, +0xa0 and +0xd8): the lists' own
  * member, instantiated here */
-template void ObjectList00ce2900<Node00ce2470>::update();
+template void ObjectList00ce2900<PhysicsShape>::update();
 template void ObjectList00ce2900<PhysicsExt>::update();

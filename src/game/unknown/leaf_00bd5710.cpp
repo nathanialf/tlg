@@ -61,7 +61,7 @@ void FUN_00bd5710(State00bd5710 *self, Source00bd5710 *source) /* derived name *
         --view;
         Object00b8a230 *set = object->unknown20;
         if (unsigned(i) < set->unknown60.size()) {
-            const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+            const Object016baa48 *defaultSlot = D_5938c40->unknown38->streamBuffer.get();
             Object016baa48 *element = set->unknown60.at(i);
             if (element != defaultSlot && element && element->object())
                 *view = element->object()->getShaderResourceView();

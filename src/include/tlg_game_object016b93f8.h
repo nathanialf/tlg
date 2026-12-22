@@ -48,8 +48,8 @@ class Object016b93f8 /* derived name */
     ObjectList00ce2900<CharacterProxyExt> characterProxies; /* +0x68 */
     ObjectList00ce2900<PhysicsExt> objectsa0;               /* +0xa0 */
     ObjectList00ce2900<PhysicsExt> constraints;             /* +0xd8 */
-    ObjectList00ce2900<Node00ce2470> shapes110;             /* +0x110 */
-    ObjectList00ce2900<Node00ce2470> shapes148;             /* +0x148 */
+    ObjectList00ce2900<PhysicsShape> shapes110;             /* +0x110 */
+    ObjectList00ce2900<PhysicsShape> shapes148;             /* +0x148 */
     ObjectList00ce2900<Component00ce4190> materials;        /* +0x180: added to by 0xce46d0 */
     ObjectList00ce2900<Object016b9330> objects1b8;          /* +0x1b8 */
     ObjectList00ce2900<Object00ccfd00> objects1f0;          /* +0x1f0 */

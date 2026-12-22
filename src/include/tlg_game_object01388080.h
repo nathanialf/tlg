@@ -570,11 +570,6 @@ class Object00d6eeb0; /* tlg_game_object00d6eeb0.h */
  * 0xc69f24, the new pointer first) */
 class Object016baa48;
 
-/* derived names: the class of the object it holds at +0x50, over the root
- * (FUN_00c92730 sets counted references to it and to the texture at +0x38,
- * `cmp rcx, rbx` after each exchange, the new pointer first); not traced */
-struct Object05938c40_38_50 : Object016b9108 {};
-
 /* derived names: a game command, its name first, in the list of its bucket
  * (+0x18), and what runs it (slot 2 given the command's whole text,
  * returning nonzero when it was run) */
@@ -595,10 +590,12 @@ class Commands05938c40 : public Table00205f60<Command05938c40 *, 64> /* derived 
 {
 };
 
-/* derived names: what the game holds at +0x38: the object at +0x30 the
- * texture effects take (Object016bda38's constructor, FUN_00c68570), the
- * object at +0x38 that fills empty references (FUN_00c9bf10), those at +0x48
- * and +0x50 set by Object016b8b70's constructor (0xc9af44), and a loader
+/* derived names: the resource manager the game holds at +0x38 (its mutex is
+ * "resmgrMutex", 0xc32c95): the default objects, counted references that
+ * FUN_00c32940 sets by exchange to an object made under each name, which
+ * names the member (0xc33fff to 0xc34364 the six textures, 0xc3466f the
+ * colour table, 0xc34781 to 0xc34c8c the first five, 0xc35050 to 0xc35378
+ * the three loaded by their paths), and a loader
  * at +0xf8 handed to FUN_00e96620 (0xe70094), the int at +0x100 set before
  * each request (0xe70072) */
 struct Member05938c40_38 { /* derived name */
@@ -619,20 +616,30 @@ struct Member05938c40_38 { /* derived name */
         return request(Name(Name::intern(name)), done, argument, unknown, second);
     }
 
-    u8 unknown0[0x20];
-    Object016baa48 *unknown20; /* +0x20 */
+    AtomicRef0045c470<Object016b9108> material;           /* +0x0: "_default_material" */
+    AtomicRef0045c470<Object016b9108> colorMaterial;      /* +0x8: "_color_material" */
+    AtomicRef0045c470<Object016b9108> materialDefinition; /* +0x10: "_default_matdef" */
+    AtomicRef0045c470<Object016b9108> extraMaterialData;  /* +0x18: "_default_exmatdata" */
+    AtomicRef0045c470<Object016baa48> streamBuffer;       /* +0x20: "_null_streambuf" */
     u8 unknown28[0x8];
-    Object00d6eeb0 *unknown30;       /* +0x30 */
-    Object00d6eeb0 *unknown38;       /* +0x38: a texture, FUN_00bd53d0 */
-    Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
-    Object016b9108 *unknown48;       /* +0x48 */
-    Object05938c40_38_50 *unknown50; /* +0x50 */
-    u8 unknown58[0x8];
-    Object00d6eeb0 *unknown60; /* +0x60: PostProcessSettings' first two textures (0xd0b026) */
-    u8 unknown68[0x90];
+    AtomicRef0045c470<Object00d6eeb0> whiteTexture;     /* +0x30: "_white_texture" */
+    AtomicRef0045c470<Object00d6eeb0> blackTexture;     /* +0x38: "_black_texture" */
+    AtomicRef0045c470<Object00d6eeb0> grayTexture;      /* +0x40: "_gray_texture" */
+    AtomicRef0045c470<Object00d6eeb0> nonmetalSpecular; /* +0x48: "_nonmetal_specular" */
+    AtomicRef0045c470<Object00d6eeb0> normalTexture;    /* +0x50: "_normal_texture" */
+    AtomicRef0045c470<Object00d6eeb0> errorTexture;     /* +0x58: "_error_texture" */
+    AtomicRef0045c470<Object00d6eeb0> clutTexture;      /* +0x60: "_default_clut" */
+    AtomicRef0045c470<Object016b9108> black3d;          /* +0x68: "system/textures/black_3d" */
+    AtomicRef0045c470<Object016b9108> whiteCube;        /* +0x70: "../cubes/white_cube_128" */
+    AtomicRef0045c470<Object016b9108> lightProbe;       /* +0x78: "../cubes/default_lightprobe" */
+    u8 unknown80[0x78];
     Loader013b7c50 *loader; /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
     int requested;          /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
 };
+
+static_assert(offsetof(Member05938c40_38, whiteTexture) == 0x30 &&
+                  offsetof(Member05938c40_38, loader) == 0xf8,
+              "Member05938c40_38");
 
 /* derived name: the object at +0xf70 of the game object: its string at
  * +0x8 is the directory word FUN_002034c0 puts lower-cased after "game_" */

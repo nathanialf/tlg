@@ -58,7 +58,7 @@ void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
     if (source->unknown58 && !source->unknown58->object())
         makeObject(source->unknown58, 8);
     for (unsigned i = 0; i < source->unknown60.size(); ++i) {
-        const Object016baa48 *defaultSlot = D_5938c40->unknown38->unknown20;
+        const Object016baa48 *defaultSlot = D_5938c40->unknown38->streamBuffer.get();
         Object016baa48 *element = source->element(i);
         if (element != defaultSlot && element && !element->object())
             makeObject(element, 8);
@@ -66,7 +66,7 @@ void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
     bool hasTwelfth;
     if (11 < source->unknown60.size()) {
         Object016baa48 *twelfth = source->unknown60.at(11);
-        hasTwelfth = twelfth && twelfth != D_5938c40->unknown38->unknown20;
+        hasTwelfth = twelfth && twelfth != D_5938c40->unknown38->streamBuffer.get();
     } else {
         hasTwelfth = false;
     }
@@ -80,7 +80,7 @@ void Object00b89eb0::FUN_00b89f00(Object00b8a230 *source)
         source->unknown58->buffer.header.flags |= 0x40000000;
     for (unsigned i = 0; i < source->unknown60.size(); ++i) {
         Object016baa48 *element = source->element(i);
-        if (element != D_5938c40->unknown38->unknown20 && element)
+        if (element != D_5938c40->unknown38->streamBuffer.get() && element)
             element->buffer.header.flags =
                 (element->buffer.header.flags & ~0x40000000u) | unsigned(i != 11) << 30;
     }
