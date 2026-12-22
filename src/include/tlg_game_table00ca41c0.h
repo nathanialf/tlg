@@ -15,10 +15,10 @@
  * is the id), the counted object and the next node of its bucket */
 struct Node00ca41c0 /* derived name */
 {
-    unsigned id0;                             /* +0x0 */
-    Name name;                                /* +0x4 */
-    AtomicRef0045c470<Object016b9108> value8; /* +0x8 */
-    Node00ca41c0 *next10;                     /* +0x10 */
+    u32 hash;                                /* +0x0 */
+    Name name;                               /* +0x4 */
+    AtomicRef0045c470<Object016b9108> value; /* +0x8 */
+    Node00ca41c0 *next;                      /* +0x10 */
 };
 
 /* derived names: a table of 32 buckets of nodes chained at +0x10, by the
@@ -35,12 +35,23 @@ struct Table00ca41c0 /* derived name */
      * own, whose pointer is answered as the reference is dropped */
     Object016b9108 *find(unsigned id) const; /* derived name */
 
-    /* 0x900820 (leaf_00900820.cpp): a new node of a name and its id put at
-     * the head of its bucket and counted, then the object put in it by
-     * exchange; the name's index is the id (FUN_00ca7750, Object016b8d40's
-     * constructor 0xca371c) */
+    /* 0x900820 (below): a new node of a name and its id put at the head of
+     * its bucket and counted, then the object put in it by exchange; the
+     * name's index is the id (FUN_00ca7750, Object016b8d40's constructor
+     * 0xca371c) */
     void add(const Name &name, unsigned id,
              const AtomicRef0045c470<Object016b9108> &value); /* derived name */
+
+    /* an object put in under a name and its id, a reference to it made for
+     * the add: the name's and the id's addresses are formed before it and the
+     * id is read at the call (0xca77a8, then 0xca77ca and 0xca783b in
+     * FUN_00ca7750), and it lies in the stack slot of the caller's own empty
+     * name (0xca77cc, 0xca7769) */
+    void put(const Name &name, const unsigned &id, Object016b9108 *object) /* derived name */
+    {
+        AtomicRef0045c470<Object016b9108> value(object);
+        add(name, id, value);
+    }
 
     /* a group put in the list of the groups by its constructor (0xca3bd0):
      * the list's address is formed after the raise of the argument, on both
@@ -50,16 +61,30 @@ struct Table00ca41c0 /* derived name */
         groups.add(group);
     }
 
-    Node00ca41c0 *buckets[32];
-    NameTableBlock *blocks; /* +0x100: NameTable's layout (tlg_game_nametable.h) */
-    Node00ca41c0 *freeList; /* +0x108 */
-    u32 bucketCount;        /* +0x110 */
-    u32 entrySize;          /* +0x114 */
-    u32 count;              /* +0x118 */
-    ObjectList00ce2900<Object016cc398> groups;  /* +0x120 */
-    ObjectList00ce2900<Object016b8db8> targets; /* +0x158 */
+    NameTable<Node00ca41c0, 32> nodes; /* +0x0 */ /* derived name */
+    ObjectList00ce2900<Object016cc398> groups;    /* +0x120 */
+    ObjectList00ce2900<Object016b8db8> targets;   /* +0x158 */
 };
 
 static_assert(sizeof(Table00ca41c0) == 0x190, "Table00ca41c0");
+
+/* in the header: FUN_00ca7750 tests its object before the call and not
+ * after it, on both ways (0xca77d3, 0xca7844), so its unit knew the call only
+ * reads the reference. The entry is taken and linked as NameTable's insert()
+ * does, its value made empty between the name and the link (0x900941) */
+inline void Table00ca41c0::add(const Name &name, unsigned id,
+                               const AtomicRef0045c470<Object016b9108> &value)
+{
+    Node00ca41c0 *node = nodes.take();
+    if (!node)
+        return;
+    node->hash = id;
+    node->name = name;
+    AtomicRef0045c470<Object016b9108> *place = new (&node->value) AtomicRef0045c470<Object016b9108>;
+    node->next = nodes.buckets[id % 32];
+    nodes.buckets[id % 32] = node;
+    ++nodes.count;
+    *place = value;
+}
 
 #endif

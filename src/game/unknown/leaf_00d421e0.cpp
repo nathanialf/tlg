@@ -4,14 +4,6 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_value00c36880.h"
 
-struct Object05938c40; /* derived name: the game object (tlg_game_object01388080.h) */
-extern Object05938c40 *D_5938c40;
-
-/* derived name: an object of the type at 0x59488e8 made under the name and
- * set up, kept in the game's next slot (leaf_00c36880.cpp) */
-Value00c36880 *FUN_00c36880(Object05938c40 *owner, const Name &name, int mode, int width,
-                            int height, int unknown54, AtomicRef0045c470<Object016b9108> reference);
-
 /* derived names: the class whose vtable is at 0x16ba2a0
  * (config/vtables.derived.base.txt; its constructor FUN_00c82620): two
  * counted references at +0x60 and +0x68 and two arrays of references at

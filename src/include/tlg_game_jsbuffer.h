@@ -36,8 +36,9 @@ enum {
  * value), no check of an immutable buffer's data and the memory cleared
  * when no data is copied */
 enum {
-    JS_RESOURCE_MISC_BUFFER_STRUCTURED = 0x40,  /* derived name */
-    JS_RESOURCE_MISC_NO_INITIAL_DATA = 0x40000, /* derived name */
+    JS_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS = 0x20, /* derived name (D3D11's value) */
+    JS_RESOURCE_MISC_BUFFER_STRUCTURED = 0x40,      /* derived name */
+    JS_RESOURCE_MISC_NO_INITIAL_DATA = 0x40000,     /* derived name */
     JS_RESOURCE_MISC_EXTERNAL_DMEM = 0x80000,
     JS_RESOURCE_MISC_CLEAR = 0x100000, /* derived name */
 };
@@ -100,6 +101,13 @@ class JsBuffer : public Object016c3be0
     void *memory() const /* derived name */
     {
         return entry30;
+    }
+
+    /* derived name: the description, as the view makers read it (a copy
+     * before their checks, 0x13249d1; its fields at their use, 0x1324ff8) */
+    const JsBufferDesc &GetDesc() const
+    {
+        return m_desc;
     }
 
   private:

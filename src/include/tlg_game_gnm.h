@@ -571,6 +571,15 @@ struct Texture01499fa0 { /* derived name, from the header's file name */
         return getType() >= TEXTURE_TYPE_2D_MSAA ? 0 : word0c >> 16 & 0xf;
     }
 
+    /* derived name: the first and the last mip level (none for a multisampled
+     * type, whose fields are its fragments): the view makers' (0x1324ec5,
+     * 0x1322151) */
+    void setMipLevelRange(u32 baseLevel, u32 lastLevel)
+    {
+        if (getType() < TEXTURE_TYPE_2D_MSAA)
+            word0c = (word0c & ~0xff000u) | (baseLevel & 0xf) << 12 | (lastLevel & 0xf) << 16;
+    }
+
     u32 baseAddress256; /* +0x0: the base address's low 32 bits in 256-byte blocks */
     u32 word4; /* +0x4: the base address's high bits in bits 0 to 5, the data format's kind in 20 to 25 */
     u32 word8; /* +0x8: the width less one in bits 0 to 13, the height less one in 14 to 27 */

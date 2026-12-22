@@ -15,7 +15,7 @@ void JsComputeContext::AsyncMap(Object016c3be0 *resource, JsMappedSubresource *m
     int dim = resource->state124;
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 651, dim != JS_RESOURCE_DIMENSION_UNKNOWN);
     if (dim == JS_RESOURCE_DIMENSION_BUFFER) {
-        const u32 *regs = resource->descriptor;
+        const u32 *regs = resource->descriptor.regs;
         mapped->pData =
             reinterpret_cast<void *>((static_cast<u64>(regs[1]) & 0xfff) << 32 | regs[0]);
         u32 stride = (regs[1] >> 16) & 0x3fff;

@@ -40,14 +40,14 @@ void JsComputeContext::FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0
 
     u64 dst;
     if (pDstResource->state124 == JS_RESOURCE_DIMENSION_BUFFER)
-        dst = (static_cast<u64>(pDstResource->descriptor[1]) & 0xfff) << 32 |
-              pDstResource->descriptor[0];
+        dst = (static_cast<u64>(pDstResource->descriptor.regs[1]) & 0xfff) << 32 |
+              pDstResource->descriptor.regs[0];
     else
         dst = static_cast<u64>(FUN_012fcd90(&pDstResource->textureRegs70)) << 8;
     u64 src;
     u32 size;
     if (pSrcResource->state124 == JS_RESOURCE_DIMENSION_BUFFER) {
-        const u32 *regs = pSrcResource->descriptor;
+        const u32 *regs = pSrcResource->descriptor.regs;
         src = (static_cast<u64>(regs[1]) & 0xfff) << 32 | regs[0];
         u32 stride = (regs[1] >> 16) & 0x3fff;
         size = (stride ? stride : 1) * regs[2];

@@ -36,14 +36,14 @@ void JsDeviceContext::PrepareDispatch()
     for (u32 slots = m_pCurrentComputeShader->usage.uavSlots; slots != 0;) {
         const u32 slot = __builtin_ctz(slots);
         if (JsUnorderedAccessView *view = m_unorderedAccessViews[slot])
-            FUN_01496c10(view->resource);
+            FUN_01496c10(view->m_pResource);
         slots -= 1u << slot;
     }
 
     for (unsigned __int128 slots = m_pCurrentComputeShader->usage.resourceSlots; slots != 0;) {
         const u32 slot = lowestBit128(slots);
         if (JsShaderResourceView *view = m_shaderResources[JS_SHADER_STAGE_CS][slot])
-            FUN_01496c10(view->resource);
+            FUN_01496c10(view->m_pResource);
         slots -= static_cast<unsigned __int128>(1) << slot;
     }
 

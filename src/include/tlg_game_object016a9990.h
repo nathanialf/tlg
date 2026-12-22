@@ -83,12 +83,13 @@ class Object016a9990 : public Pair0042c8c0 /* derived name */
      * from the overrides that use their arguments (round 1645B): slots 10
      * to 13 and 18 take a float in xmm0 (stored before any call by
      * FUN_00471930, FUN_002dc4d0, FUN_00402fe0, FUN_00403530 and
-     * FUN_003df6b0), the others nothing; none returns a value (the empty
-     * bodies are a bare `ret`). Slot 7 overrides Object01343880's and so
-     * carries its name; its body here is FUN_0042d100 (629 bytes, not
-     * written), so no call is written by that name (the identifier resolves
-     * to 0x1af750). Slots 16 and 17 are named after their bodies here, which
-     * have no row yet, so a direct call resolves to them. */
+     * FUN_003df6b0), slot 14 takes one from its caller (below), the others
+     * nothing; none returns a value (the empty bodies are a bare `ret`).
+     * Slot 7 overrides Object01343880's and so carries its name; its body
+     * here is FUN_0042d100 (629 bytes, not written), so no call is written
+     * by that name (the identifier resolves to 0x1af750). Slots 16 and 17
+     * are named after their bodies here, which have no row yet, so a direct
+     * call resolves to them. */
     virtual void FUN_001af750();     /* slot 7 */
     virtual void slot10(float step); /* derived name; FUN_0042d600 */
     virtual void slot11(float step); /* derived name; FUN_0042d630 */
@@ -96,8 +97,9 @@ class Object016a9990 : public Pair0042c8c0 /* derived name */
     /* slot 13: the overrides of Ai2Ext's classes run the script function
      * "Ai2.CallPhysicsBgTick" (FUN_00403530), whose name it keeps */
     virtual void callPhysicsBgTick(float step); /* FUN_0042d650 */
-    virtual void slot14();                      /* derived name; 0x1af750 */
-    virtual void slot15();                      /* derived name; 0x1af750 */
+    /* slot 14: FUN_00228980 gives it the time (0x228a09) */
+    virtual void slot14(float step); /* derived name; 0x1af750 */
+    virtual void slot15();           /* derived name; 0x1af750 */
     /* slot 16: the suspended control commands handed to the node's
      * component, then the requested commands made the accepted ones */
     virtual void FUN_0042d660();
@@ -137,6 +139,7 @@ class Object016a9990 : public Pair0042c8c0 /* derived name */
     void *blockd0;                      /* +0xd0: a block the destructor gives back */
     Array01343a80<Name> reqCtrlCmds;    /* +0xd8: "reqCtrlCmds" */
     Array01343a80<Name> acceptCtrlCmds; /* +0xf0: "acceptCtrlCmds" */
+  public:
     /* +0x108: the pool reference the destructor closes when held and
      * empties either way (PoolRef01343090::closeAndClear(), 0x42cc07); the
      * constructor leaves it null */

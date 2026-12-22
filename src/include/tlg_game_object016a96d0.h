@@ -90,7 +90,7 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     /* slot 13, FUN_00403530: the script function "Ai2.CallPhysicsBgTick"
      * with the pointer at +0x28, the object and the step */
     virtual void callPhysicsBgTick(float step);
-    virtual void slot14();             /* FUN_00402110 */
+    virtual void slot14(float step);   /* FUN_00402110 */
     virtual void FUN_0042da30();       /* slot 17; FUN_00403630, not written */
     virtual void beforeInterestTick(); /* slot 19; FUN_003fcfb0 */
     /* slot 20, FUN_00402080: the base class's slot 20 (FUN_00a8e280,

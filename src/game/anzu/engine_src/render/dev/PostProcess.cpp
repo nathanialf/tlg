@@ -51,8 +51,8 @@ void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsig
     desc.MipLevels = 1;
     desc.ArraySize = 1;
     desc.Format = format;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 0xa8;
     desc.CPUAccessFlags = 0;
@@ -60,15 +60,15 @@ void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsig
     DX_CHECK(58, FUN_01307080(device, &desc, 0, &target->texture));
     ResourceViewDesc013217d0 resourceDesc;
     resourceDesc.Format = format;
-    resourceDesc.ViewDimension = 4;
-    resourceDesc.MipLevels = 1;
-    resourceDesc.MostDetailedMip = 0;
+    resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
+    resourceDesc.Texture2D.MipLevels = 1;
+    resourceDesc.Texture2D.MostDetailedMip = 0;
     DX_CHECK(67, FUN_013217d0(target->texture, &resourceDesc, &target->resource));
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = format;
-    accessDesc.ViewDimension = 4;
+    accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
     desc.BindFlags = 0x28;
-    accessDesc.MipSlice = 0;
+    accessDesc.Texture2D.MipSlice = 0;
     DX_CHECK(76, FUN_01324860(target->texture, &accessDesc, &target->access));
     DX_CHECK(77, FUN_0131f910(target->texture, 0, &target->target));
 }
@@ -94,8 +94,8 @@ void FUN_00dfb510(Readback00dfb510 *readback)
     desc.MipLevels = 1;
     desc.ArraySize = 1;
     desc.Format = 0x29;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 0x88;
     desc.CPUAccessFlags = 0;
@@ -107,13 +107,13 @@ void FUN_00dfb510(Readback00dfb510 *readback)
     DX_CHECK(540, FUN_01307080(device, &desc, 0, &readback->staging));
     ResourceViewDesc013217d0 resourceDesc;
     resourceDesc.Format = 0x29;
-    resourceDesc.ViewDimension = 4;
-    resourceDesc.MostDetailedMip = 0;
-    resourceDesc.MipLevels = 1;
+    resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
+    resourceDesc.Texture2D.MostDetailedMip = 0;
+    resourceDesc.Texture2D.MipLevels = 1;
     DX_CHECK(550, FUN_013217d0(readback->texture, &resourceDesc, &readback->resource));
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = 0x29;
-    accessDesc.ViewDimension = 4;
-    accessDesc.MipSlice = 0;
+    accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
+    accessDesc.Texture2D.MipSlice = 0;
     DX_CHECK(558, FUN_01324860(readback->texture, &accessDesc, &readback->access));
 }

@@ -54,8 +54,8 @@ void FUN_00e98610(Bloom *bloom, u32 width, u32 height)
     desc.MipLevels = 5;
     desc.ArraySize = 1;
     desc.Format = 26;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 0x88;
     desc.CPUAccessFlags = 0;
@@ -63,15 +63,15 @@ void FUN_00e98610(Bloom *bloom, u32 width, u32 height)
     DX_CHECK(59, FUN_01307080(D_5835fb0->device, &desc, 0, &bloom->texture));
     ResourceViewDesc013217d0 resourceDesc;
     resourceDesc.Format = 26;
-    resourceDesc.ViewDimension = 4;
-    resourceDesc.MostDetailedMip = 0;
-    resourceDesc.MipLevels = 5;
+    resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
+    resourceDesc.Texture2D.MostDetailedMip = 0;
+    resourceDesc.Texture2D.MipLevels = 5;
     DX_CHECK(68, FUN_013217d0(bloom->texture, &resourceDesc, &bloom->resource));
     for (int i = 0; i < 5; ++i) {
         AccessViewDesc01324860 accessDesc;
         accessDesc.Format = 26;
-        accessDesc.ViewDimension = 4;
-        accessDesc.MipSlice = i;
+        accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
+        accessDesc.Texture2D.MipSlice = i;
         DX_CHECK(78, FUN_01324860(bloom->texture, &accessDesc, &bloom->accessViews[i]));
     }
 }

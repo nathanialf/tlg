@@ -56,8 +56,8 @@ void FUN_00bc2fc0(LightProbeArray00bc2fc0 *array, u32 count, u32 size, u32 mipLe
     desc.MipLevels = mipLevels;
     desc.ArraySize = count * 6;
     desc.Format = 95;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 8;
     desc.CPUAccessFlags = 0;
@@ -65,11 +65,11 @@ void FUN_00bc2fc0(LightProbeArray00bc2fc0 *array, u32 count, u32 size, u32 mipLe
     DX_CHECK(50, FUN_01307080(device, &desc, 0, &array->texture));
     ResourceViewDesc013217d0 resourceDesc;
     resourceDesc.Format = 95;
-    resourceDesc.ViewDimension = 10;
-    resourceDesc.MostDetailedMip = 0;
-    resourceDesc.First2DArrayFace = 0;
-    resourceDesc.MipLevels = 0xffffffff;
-    resourceDesc.NumCubes = count;
+    resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURECUBEARRAY;
+    resourceDesc.TextureCubeArray.MostDetailedMip = 0;
+    resourceDesc.TextureCubeArray.First2DArrayFace = 0;
+    resourceDesc.TextureCubeArray.MipLevels = 0xffffffff;
+    resourceDesc.TextureCubeArray.NumCubes = count;
     DX_CHECK(61, FUN_013217d0(array->texture, &resourceDesc, &array->resource));
     array->probes = new Probe00bc2fc0 *[count];
     array->count = count;

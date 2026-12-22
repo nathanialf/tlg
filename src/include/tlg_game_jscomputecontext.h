@@ -12,6 +12,7 @@
 
 #include "tlg_types.h"
 
+#include "tlg_game_buffer013032d0.h"
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_jscontext.h"
 #include "tlg_game_jsrender.h"
@@ -179,12 +180,6 @@ struct Member01302150 { /* derived name */
         offsets18a8 = offsets;
         shader1898 = shader;
     }
-};
-
-/* derived names: a buffer's four descriptor words (FUN_013032d0 builds two
- * on its frame) */
-struct Buffer013032d0 {
-    u32 regs[4];
 };
 
 /* derived names: a buffer of 32-bit words over `bytes` at `address`, and the

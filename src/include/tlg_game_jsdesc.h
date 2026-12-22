@@ -59,8 +59,14 @@ struct Texture2DDesc01307080 { /* derived name: D3D11_TEXTURE2D_DESC */
     unsigned MipLevels;
     unsigned ArraySize;
     unsigned Format;
-    unsigned SampleCount;
-    unsigned SampleQuality;
+
+    /* DXGI_SAMPLE_DESC (the unordered access view's check names
+     * `desc.SampleDesc.Count`, 0x15ced23) */
+    struct {
+        unsigned Count;
+        unsigned Quality; /* derived name */
+    } SampleDesc;
+
     unsigned Usage;
     unsigned BindFlags;
     unsigned CPUAccessFlags;
@@ -80,27 +86,6 @@ class Texture01307080 : public JsUnknown
 class View0131f910 : public JsUnknown
 {
 }; /* derived name: a render target view */
-
-struct ResourceViewDesc013217d0 { /* derived name: D3D11_SHADER_RESOURCE_VIEW_DESC */
-    unsigned Format;
-    unsigned ViewDimension;
-    unsigned MostDetailedMip;
-    unsigned MipLevels;
-    /* the cube array's (dimension 10) first face and count; the rest of the
-     * dimensions' union, unset by a 2D view (24 bytes in all) */
-    unsigned First2DArrayFace;
-    unsigned NumCubes;
-};
-
-struct AccessViewDesc01324860 { /* derived name: D3D11_UNORDERED_ACCESS_VIEW_DESC */
-    unsigned Format;
-    unsigned ViewDimension;
-    unsigned MipSlice;
-    /* the rest of the dimensions' union, unset by a 2D view (20 bytes in
-     * all) */
-    unsigned unknownc;
-    unsigned unknown10;
-};
 
 /* derived names: the device's CreateTexture2D and the texture's view
  * makers (negative on failure, as an HRESULT) */

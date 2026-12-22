@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object013b3a80.h"
 
 struct Value00c36880;
 
@@ -51,5 +52,11 @@ struct Value00c36880 : Object016b9108 { /* derived name */
  * texture node made (leaf_00d42e00.cpp) */
 void FUN_00d42e00(Value00c36880 *value, int mode, int width, int height, int unknown54,
                   AtomicRef0045c470<Object016b9108> reference); /* derived name */
+
+/* an object of the type at 0x59488e8 ("RenderViewport") made under the name
+ * and set up, kept in the game's next slot (leaf_00c36880.cpp) */
+Value00c36880 *FUN_00c36880(Object00c324b0 *owner, const Name &name, int mode, int width,
+                            int height, int unknown54,
+                            AtomicRef0045c470<Object016b9108> reference); /* derived name */
 
 #endif

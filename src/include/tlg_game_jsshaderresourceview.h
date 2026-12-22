@@ -5,34 +5,106 @@
  * the row _ZTV20JsShaderResourceView, config/vtables.derived.base.txt, stored
  * by that creator alone), sets the count at +0x8 to 1 and hands the view back
  * through its third argument. The render units' device makers
- * (tlg_game_jsdesc.h) hand back the same class. Of the members over
- * Object0130acb0 only the resource at +0x30 is traced. */
+ * (tlg_game_jsdesc.h) hand back the same class. */
 #ifndef TLG_GAME_JSSHADERRESOURCEVIEW_H
 #define TLG_GAME_JSSHADERRESOURCEVIEW_H
 
-#include "tlg_game_object0130acb0.h"
+#include "tlg_types.h"
 
-class Object016c3be0;
+#include "tlg_game_buffer013032d0.h"
+#include "tlg_game_gnm.h"
+#include "tlg_game_jsview.h"
 
-class JsShaderResourceView : public Object0130acb0
+/* the view dimensions (D3D11_SRV_DIMENSION's values, as the maker stores
+ * them, 0x1321d06 to 0x132236b) */
+enum { /* derived names */
+       JS_SRV_DIMENSION_UNKNOWN = 0,
+       JS_SRV_DIMENSION_BUFFER = 1,
+       JS_SRV_DIMENSION_TEXTURE1D = 2,
+       JS_SRV_DIMENSION_TEXTURE1DARRAY = 3,
+       JS_SRV_DIMENSION_TEXTURE2D = 4,
+       JS_SRV_DIMENSION_TEXTURE2DARRAY = 5,
+       JS_SRV_DIMENSION_TEXTURE2DMS = 6,
+       JS_SRV_DIMENSION_TEXTURE2DMSARRAY = 7,
+       JS_SRV_DIMENSION_TEXTURE3D = 8,
+       JS_SRV_DIMENSION_TEXTURECUBE = 9,
+       JS_SRV_DIMENSION_TEXTURECUBEARRAY = 10,
+       JS_SRV_DIMENSION_BUFFEREX = 11,
+};
+
+struct ResourceViewDesc013217d0 { /* derived name: D3D11_SHADER_RESOURCE_VIEW_DESC */
+    unsigned Format;              /* +0x0 */
+    unsigned ViewDimension;       /* +0x4 */
+
+    union {
+        struct {
+            unsigned FirstElement;
+            unsigned NumElements;
+        } Buffer;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+        } Texture1D;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+            unsigned FirstArraySlice;
+            unsigned ArraySize;
+        } Texture1DArray;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+        } Texture2D;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+            unsigned FirstArraySlice;
+            unsigned ArraySize;
+        } Texture2DArray;
+
+        struct {
+            unsigned FirstArraySlice;
+            unsigned ArraySize;
+        } Texture2DMSArray;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+        } Texture3D;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+        } TextureCube;
+
+        struct {
+            unsigned MostDetailedMip;
+            unsigned MipLevels;
+            unsigned First2DArrayFace;
+            unsigned NumCubes;
+        } TextureCubeArray;
+
+        struct {
+            unsigned FirstElement;
+            unsigned NumElements;
+            unsigned Flags;
+        } BufferEx;
+    };
+};
+
+class JsShaderResourceView : public JsView
 {
   public:
-    virtual ~JsShaderResourceView();
+    /* slot 3 (0x149a270) */
+    inline virtual long UpdateResourceAddress();
 
-    /* derived name; +0x30: the resource viewed (its state at +0x124 read
-     * by FUN_01496c10, PrepareDispatch's call for each bound view) */
-    Object016c3be0 *resource;
-    /* derived names, as FUN_0131cdb0 binds the view: a word kept by the
-     * context for each bound slot (+0x38), the view's kind (+0x44: 1 and
-     * 0xb are bound as a buffer, the others as a texture) and the
-     * library's descriptors, a texture's eight words at +0x58 and a
-     * buffer's four at +0x78 */
-    u64 unknown38;
-    u8 unknown40[0x44 - 0x40];
-    u32 kind;
-    u8 unknown48[0x58 - 0x48];
-    u32 texture[8];
-    u32 buffer[4];
+    ResourceViewDesc013217d0 desc; /* +0x40 */
+    Texture01499fa0 texture;       /* +0x58 */
+    Buffer013032d0 buffer;         /* +0x78 */
 };
 
 #endif

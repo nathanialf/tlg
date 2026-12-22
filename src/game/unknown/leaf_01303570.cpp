@@ -40,10 +40,10 @@ void JsComputeContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSu
         memcpy(p, pSrcData, buffer->m_desc.ByteWidth);
         const u64 address = reinterpret_cast<u64>(p);
         u32 elements = (buffer->m_desc.ByteWidth + 15) / 16;
-        buffer->descriptor[0] = static_cast<u32>(address);
-        buffer->descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
-        buffer->descriptor[3] = 0x20077fac;
-        buffer->descriptor[2] = elements;
+        buffer->descriptor.regs[0] = static_cast<u32>(address);
+        buffer->descriptor.regs[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
+        buffer->descriptor.regs[3] = 0x20077fac;
+        buffer->descriptor.regs[2] = elements;
         buffer->serial = __sync_fetch_and_add(&D_5adaaa8->bufferSerial, 1);
     } else {
         DEBUG_BREAK();

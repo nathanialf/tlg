@@ -5,9 +5,9 @@
 Object016b9108 *Table00ca41c0::find(unsigned id) const
 {
     AtomicRef0045c470<Object016b9108> found;
-    for (const Node00ca41c0 *node = buckets[id & 31]; node; node = node->next10) {
-        if (node->id0 == id && node->name.index == id) {
-            found = node->value8;
+    for (const Node00ca41c0 *node = nodes.buckets[id & 31]; node; node = node->next) {
+        if (node->hash == id && node->name.index == id) {
+            found = node->value;
             break;
         }
     }

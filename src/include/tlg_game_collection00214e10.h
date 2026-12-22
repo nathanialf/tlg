@@ -5,12 +5,28 @@
 #define TLG_GAME_COLLECTION00214E10_H
 
 #include "tlg_types.h"
-#include "tlg_game_frame.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_game_result013685a0.h"
+
+/* derived names: a turn and a place kept together, each copied whole (the
+ * two 16-byte moves of a copy at 0x215bdc to 0x215bf1), no values of its own
+ * from the constructor: its stores go from +0x8 (0x214928) to +0x30
+ * (0x214930) to +0x64 (0x214936), and end at +0x278 (0x214a14) */
+struct Place00214e10 { /* derived name */
+
+    Place00214e10 &operator=(const Place00214e10 &other)
+    {
+        rotation = other.rotation;
+        position = other.position;
+        return *this;
+    }
+
+    Float4A rotation; /* +0x0 */
+    Float4A position; /* +0x10 */
+};
 
 /* derived names: the class whose complete destructor is 0x2150c0 (its row
  * named for it, D15); FUN_00214e10 is its reset (leaf_00214e10.cpp), whose
@@ -19,9 +35,8 @@
 class Object00214e10 /* derived name */
 {
   public:
-    /* FUN_00214e10's constructor, 0x2148f0 (not written; its row named for
-     * it, D15): the two ints stored at +0x64 and +0x68; every direct caller
-     * passes zero for both */
+    /* the constructor, 0x2148f0 (leaf_00214e10.cpp): the two ints stored at
+     * +0x64 and +0x68; every direct caller passes zero for both */
     Object00214e10(int unknown64, int unknown68);
     virtual ~Object00214e10();
     int FUN_00216780(); /* derived name: not traced */
@@ -46,10 +61,10 @@ class Object00214e10 /* derived name */
 
     int unknown8; /* +0x8 */
 
-    Frame016c1128 frame10;                     /* +0x10 */
+    Place00214e10 frame10;                     /* +0x10 */
     AtomicRef0045c470<Object016b9108> held30;  /* +0x30 */
     Ref00503fb0<Object016b85e0> node38;        /* +0x38 */
-    Frame016c1128 frame40;                     /* +0x40 */
+    Place00214e10 frame40;                     /* +0x40 */
     int unknown60;                             /* +0x60 */
     int unknown64;                             /* +0x64: from the constructor */
     int unknown68;                             /* +0x68: from the constructor */
@@ -58,7 +73,7 @@ class Object00214e10 /* derived name */
     Result013685a0 records130[3];              /* +0x130 */
     Float4A unknown280;                        /* +0x280 */
     Float4A unknown290;                        /* +0x290 */
-    Frame016c1128 frame2a0;                    /* +0x2a0: a copy of +0x10 */
+    Place00214e10 frame2a0;                    /* +0x2a0: a copy of +0x10 */
 };
 
 void FUN_00214e10(Object00214e10 *self);

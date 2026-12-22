@@ -124,10 +124,11 @@ class Object00c324b0 /* derived name */
     List00d62e30 *unknown100;
     AtomicRef0045c470<World05938c40> world;       /* +0x108 */
     AtomicRef0045c470<Object016b9108> unknown110; /* +0x110: not traced */
-    /* +0x118: eight objects held (the destructor drops them from the last,
-     * 0xc326a0) and a number counted up by FUN_00d42320; not traced */
-    AtomicRef0045c470<Object016b9108> unknown118[8];
-    int unknown158;
+    /* +0x118: the last eight objects FUN_00c36880 made (the destructor drops
+     * them from the last, 0xc326a0) and the place of the next one, raised
+     * without a bound (`lea ecx, [rax+1]` at 0xc36999) */
+    AtomicRef0045c470<Object016b9108> viewports[8]; /* derived name */
+    u32 viewportCount;                              /* derived name */
     /* +0x15c and +0x160: a number and a name the unique names of objects
      * are made with (FUN_00cbabf0: "%d%s%d%p" of a number, the name's
      * string, the number and the object) */

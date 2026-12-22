@@ -13,6 +13,7 @@ void Results013da830::run(const QuerySource013da830 &source, const Vector4 &from
 {
     clear();
     Result013685a0 hit;
+    hit.clear(); /* the pair one quad, 0x13da897 */
     if (source.component) {
         hit.found = 1;
         hit.object = source.component;

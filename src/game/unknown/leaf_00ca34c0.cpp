@@ -14,9 +14,9 @@ static inline bool findIn(const Table00ca41c0 *table, const Name &name,
                           AtomicRef0045c470<Object016b9108> &out)
 {
     const unsigned id = name.index;
-    for (Node00ca41c0 *node = table->buckets[id & 31]; node; node = node->next10) {
-        if (node->id0 == id && node->name.index == id) {
-            out = node->value8;
+    for (Node00ca41c0 *node = table->nodes.buckets[id & 31]; node; node = node->next) {
+        if (node->hash == id && node->name.index == id) {
+            out = node->value;
             return true;
         }
     }

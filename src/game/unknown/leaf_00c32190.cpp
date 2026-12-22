@@ -30,8 +30,8 @@ Object00c324b0::Object00c324b0(int mode)
     unknowne8.clear();
     modules = 0;
     memset(&input, 0, sizeof(input));
-    memset(unknown118, 0, sizeof(unknown118));
-    unknown158 = 0;
+    memset(viewports, 0, sizeof(viewports));
+    viewportCount = 0;
     width = 800;
     height = 600;
     unknown1e0 = 0;

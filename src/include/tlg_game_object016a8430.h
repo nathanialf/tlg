@@ -289,7 +289,7 @@ class Object016a8430 : public Object016b2930 /* derived name */
     virtual void slot11(float step);            /* FUN_003073c0, not written */
     virtual void slot12(float step);            /* FUN_0030f370, not written */
     virtual void callPhysicsBgTick(float step); /* slot 13; FUN_0030fe90, not written */
-    virtual void slot14();                      /* FUN_00307330 */
+    virtual void slot14(float step);            /* FUN_00307330 */
     /* slot 15, FUN_00301740: FUN_003013c0, the two parts of the holder at
      * +0x6d0 stopped (FUN_00516350), then the record +0x28 finds for the
      * key at 0x57cb848 (FUN_00c57870) handed to FUN_00c57220, its object at

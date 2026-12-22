@@ -1,127 +1,90 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016a8178.h"
+#include "tlg_game_object016a8430.h"
+#include "tlg_game_object016b2930.h"
+#include "tlg_game_record00228980.h"
 #include "tlg_simd.h"
 
-/* derived names: the tick of the condors (FUN_013321b0's callee, the
- * record at +0x38 of the object at 0x57c9390): for each object of the
- * record's list at +0x28 (count at +0x30; the eighth next one prefetched)
- * that is active (+0x30) and whose state at +0x28 is neither stopped (bit
- * 7 of its +0x24) nor waiting with nothing at +0x48 (bit 6), an object of
- * the type D_5829020 points to has slot 20 called with the frame's time
- * (the float at +0x19c of the record at 0x5938c40) when it is above 0,
- * and, when it is also of the type D_57cc6c8 points to, the script function
- * "Ai2.Condor.PrepareTickPermanent" called with its +0x28, itself and the
- * time; one of the type D_57cbac0 points to has slot 19 called with the
- * time. Then "Ai2.CondorUtils.EnemyCondorTick" with the time. */
-struct State00227660 { /* derived name */
-    u8 unknown0[0x24];
-    int flags; /* +0x24 */
-    u8 unknown28[0x20];
-    int unknown48; /* +0x48 */
-};
-
-class Object00227660 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5();                /* derived name; not traced */
-    virtual void slot6();                /* derived name; not traced */
-    virtual void slot7();                /* derived name; not traced */
-    virtual void slot8();                /* derived name; not traced */
-    virtual void slot9();                /* derived name; not traced */
-    virtual void slot10();               /* derived name; not traced */
-    virtual void slot11();               /* derived name; not traced */
-    virtual void slot12();               /* derived name; not traced */
-    virtual void slot13();               /* derived name; not traced */
-    virtual void slot14();               /* derived name; not traced */
-    virtual void slot15();               /* derived name; not traced */
-    virtual void slot16();               /* derived name; not traced */
-    virtual void slot17();               /* derived name; not traced */
-    virtual void slot18();               /* derived name; not traced */
-    virtual void tickEnemy(float time);  /* derived name: slot 19 */
-    virtual void tickCondor(float time); /* derived name: slot 20 */
-
-    u8 unknown24[0x4];
-    State00227660 *state; /* +0x28 */
-    int active;           /* +0x30 */
-};
-
-struct Member057c9390_38 { /* derived name */
-    u8 unknown0[0x28];
-    Object00227660 **objects; /* +0x28 */
-    unsigned count;           /* +0x30 */
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x19c];
-    float unknown19c; /* +0x19c: the frame's time */
-};
-
-/* derived names: a script call's argument, a 32-bit type code (1 an object,
- * 4 a number) and its value */
+/* derived names: a script call's argument, 16 bytes: a 32-bit type code at
+ * +0x0 and its value at +0x8 (leaf_002dc440.cpp's) */
 struct ScriptArgument00a2efa0 {
-    void set(int type_, const void *object_) /* derived name */
+    void set(int type_, void *pointer) /* derived name */
     {
         type = type_;
-        value.object = object_;
+        value.pointer = pointer;
     }
 
-    void set(int type_, float number_) /* derived name */
+    void set(int type_, float number) /* derived name */
     {
         type = type_;
-        value.number = number_;
+        value.number = number;
     }
 
     int type;
     u8 unknown4[4];
 
     union {
-        const void *object;
+        void *pointer;
         float number;
     } value;
 };
 
-extern Object05938c40 *D_5938c40;
-extern Type00503fb0 *D_5829020; /* derived name: the condor's type */
-extern Type00503fb0 *D_57cbac0; /* derived name: the enemy's type */
-extern Type00503fb0 *D_57cc6c8; /* derived name: the permanent condor's type */
-
+/* calls the script function its name gives with count arguments, its int
+ * result through the last pointer; nonzero on success (FUN_00b10da0). */
 int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *arguments, int *result);
 
-// NONMATCHING: the D98 limit (selnull DEREF), and this build unswitches the loop on the time's
-// test (1029 bytes, base 661), where the base tests the time inside its one loop.
-void FUN_00227660(Member057c9390_38 *member) /* derived name */
+extern Type00503fb0 *D_57cbac0; /* derived name: CondorLightAi2Ext's type (func_002dc830.cpp) */
+
+/* derived names: the components' tick before the script's (FUN_013321b0 and
+ * FUN_00207e70 end with it), over the record at +0x38 of the object at
+ * 0x57c9390: each component that takes part (FUN_002283a0's test; the one
+ * eight places on fetched ahead, `prefetchnta`) and is an Ai2Ext gets slot
+ * 20 with the frame's time when that is above 0, and, when it is a
+ * CondorAi2Ext, the script function "Ai2.Condor.PrepareTickPermanent" is
+ * called with its node, itself and the time; a CondorLightAi2Ext gets slot
+ * 19 with the time instead. Then "Ai2.CondorUtils.EnemyCondorTick" with the
+ * time. The condor's kind test has its walk in line and its cast its own
+ * compare (tlg_game_object016b9108.h's isKindOfInLine and isA): the cast's
+ * walk starts at the parent on the first one's match and tests the object
+ * for null on that way alone (0x2277f6 to 0x227800) */
+void FUN_00227660(Record00228980 *record) /* derived name */
 {
     const float time = D_5938c40->unknown19c;
-    const unsigned count = member->count;
-    for (int i = 0, ahead = 8; i < count; ++i, ++ahead) {
+    const unsigned count = record->components.size();
+    for (unsigned i = 0, ahead = 8; i < count; ++i, ++ahead) {
         if (ahead < count)
-            _mm_prefetch(reinterpret_cast<const char *>(member->objects[ahead]), _MM_HINT_NTA);
-        Object00227660 *object = member->objects[i];
-        if (!object->active)
-            continue;
-        const State00227660 *state = object->state;
-        if (state->flags & 0x80)
-            continue;
-        if ((state->flags & 0x40) && !state->unknown48)
-            continue;
-        if (object->isKindOf(D_5829020)) {
-            if (time > 0.0f) {
-                Object00227660 *condor = object->isKindOf(D_5829020) ? object : 0;
-                condor->tickCondor(time);
-            }
-            if (object->isKindOf(D_57cc6c8)) {
-                Object00227660 *permanent = object && object->isKindOf(D_57cc6c8) ? object : 0;
-                ScriptArgument00a2efa0 arguments[3];
-                arguments[0].set(1, permanent->state);
-                arguments[1].set(1, permanent);
-                arguments[2].set(4, time);
-                int result = 0;
-                FUN_00a2efa0("Ai2.Condor.PrepareTickPermanent", 3, arguments, &result);
-            }
-        } else if (object->isKindOf(D_57cbac0)) {
-            if (time > 0.0f) {
-                Object00227660 *enemy = object->isKindOf(D_57cbac0) ? object : 0;
-                enemy->tickEnemy(time);
+            _mm_prefetch(reinterpret_cast<const char *>(record->components.at(ahead)),
+                         _MM_HINT_NTA);
+        Object016a9990 *component = record->components.at(i);
+        const Object016b85e0 *node = component->node;
+        if (component->unknown30 && !(node->unknown24 & 0x80) &&
+            (!(node->unknown24 & 0x40) || node->children.size())) {
+            if (component->isKindOf(D_5829020)) {
+                if (time > 0.0f) {
+                    Object016b2930 *ai = component && component->isKindOf(D_5829020)
+                                             ? static_cast<Object016b2930 *>(component)
+                                             : 0;
+                    ai->slot20(time);
+                }
+                if (component->isKindOfInLine(D_57cc6c8)) {
+                    Object016a8430 *condor = component && isA(component, D_57cc6c8)
+                                                 ? static_cast<Object016a8430 *>(component)
+                                                 : 0;
+                    ScriptArgument00a2efa0 arguments[3];
+                    arguments[0].set(1, condor->node);
+                    arguments[1].set(1, condor);
+                    arguments[2].set(4, time);
+                    int result = 0;
+                    FUN_00a2efa0("Ai2.Condor.PrepareTickPermanent", 3, arguments, &result);
+                }
+            } else if (component->isKindOf(D_57cbac0)) {
+                if (time > 0.0f) {
+                    Object016a8178 *light = component && component->isKindOf(D_57cbac0)
+                                                ? static_cast<Object016a8178 *>(component)
+                                                : 0;
+                    light->slot19(time);
+                }
             }
         }
     }

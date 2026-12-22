@@ -195,6 +195,7 @@ static inline void takeFound(Result013685a0 &result, const Found &record, const 
 inline Result013685a0 SensorState007aa900::target(const Float4A &position) const
 {
     Result013685a0 result;
+    result.clear(); /* the pair one quad, 0x7aa9fa */
     switch (targetKind) {
     case 1:
         takeFound(result, found1ea0, position);

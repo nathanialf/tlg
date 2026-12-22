@@ -12,7 +12,7 @@
  * FUN_01345750 gives them back */
 void FUN_013459e0(Object016c70d0 *self) /* derived name */
 {
-    self->values30.lock.lock();
+    self->records30.lock.lock();
     self->references18.lock.lock();
     self->values48.lock.lock();
 }
@@ -21,10 +21,10 @@ void FUN_01345750(Object016c70d0 *self) /* derived name */
 {
     self->held10.clear();
     FUN_013459e0(self);
-    self->values30.removeAll();
+    self->records30.removeAll();
     self->references18.removeAll();
     self->values48.removeAll();
-    self->values30.lock.unlock();
+    self->records30.lock.unlock();
     self->references18.lock.unlock();
     self->values48.lock.unlock();
 }

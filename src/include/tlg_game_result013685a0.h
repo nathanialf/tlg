@@ -58,15 +58,17 @@ struct Result013685a0 { /* derived name */
      * of the three classes */
     Result013685a0(const Hits013685a0 &hits, int index);
 
-    /* empty (0x13da879 to 0x13da89c: the pair a quad here too) */
+    /* empty, its values set one after the other: the pair is two dwords in
+     * each of the three an Object00214e10 makes (0x21497e, 0x2149be,
+     * 0x2149fe) */
     Result013685a0()
     {
-        clear();
+        reset();
     }
 
     /* made empty again: the first 0x24 bytes cleared (one 32-byte store and
      * one of 4), -1 at +0x24, the pair an empty one's copy (one quad,
-     * 0x13685bb), the float zero */
+     * 0x13685bb, 0x13da897, 0x7aa9fa), the float zero */
     void clear() /* derived name */
     {
         found = 0;

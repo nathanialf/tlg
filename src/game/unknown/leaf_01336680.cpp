@@ -16,11 +16,11 @@ class Object013a6a50; /* derived name */
 void FUN_01336680(Object013a6a50 *) /* derived name */
 {
     List01336680 *list = D_57c9390->list90();
-    for (u32 i = 0; i < list->count; ++i) {
-        Entry01336680 *entry = list->at(i);
+    for (u32 i = 0; i < list->objects.size(); ++i) {
+        Object00214e10 *entry = list->objects.at(i);
         if (entry->unknown8 == 0)
             continue;
-        Record01336680 *record = entry->record;
+        Object016c70d0 *record = entry->held120.get();
         if (record->records30.size() == 0)
             continue;
         FUN_00c20c00(&D_57c9390->currentView()->holder31e30, record);

@@ -87,8 +87,8 @@ int CreateResoruce(JsDevice *pDevice, const Texture01499fa0 &tex, const void *pI
         desc.MipLevels = mipLevels;
         desc.ArraySize = 1;
         desc.Format = format;
-        desc.SampleCount = 1;
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1;
+        desc.SampleDesc.Quality = 0;
         desc.Usage = usage;
         desc.BindFlags = bindFlags;
         desc.CPUAccessFlags = 0;
@@ -125,8 +125,8 @@ int CreateResoruce(JsDevice *pDevice, const Texture01499fa0 &tex, const void *pI
         desc.MipLevels = mipLevels;
         desc.ArraySize = arraySize;
         desc.Format = format;
-        desc.SampleCount = 1;
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1;
+        desc.SampleDesc.Quality = 0;
         desc.Usage = usage;
         desc.BindFlags = bindFlags;
         desc.CPUAccessFlags = 0;
@@ -163,8 +163,8 @@ int CreateResoruce(JsDevice *pDevice, const Texture01499fa0 &tex, const void *pI
         desc.MipLevels = mipLevels;
         desc.ArraySize = arraySize;
         desc.Format = format;
-        desc.SampleCount = 1;
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1;
+        desc.SampleDesc.Quality = 0;
         desc.Usage = usage;
         desc.BindFlags = bindFlags;
         desc.CPUAccessFlags = 0;
@@ -184,8 +184,8 @@ int CreateResoruce(JsDevice *pDevice, const Texture01499fa0 &tex, const void *pI
         desc.MipLevels = mipLevels;
         desc.ArraySize = arraySize;
         desc.Format = format;
-        desc.SampleCount = 1u << tex.numFragmentsLog2();
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1u << tex.numFragmentsLog2();
+        desc.SampleDesc.Quality = 0;
         desc.Usage = usage;
         desc.BindFlags = bindFlags;
         desc.CPUAccessFlags = 0;
@@ -204,8 +204,8 @@ int CreateResoruce(JsDevice *pDevice, const Texture01499fa0 &tex, const void *pI
         desc.MipLevels = mipLevels;
         desc.ArraySize = arraySize;
         desc.Format = format;
-        desc.SampleCount = 1u << tex.numFragmentsLog2();
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1u << tex.numFragmentsLog2();
+        desc.SampleDesc.Quality = 0;
         desc.Usage = usage;
         desc.BindFlags = bindFlags;
         desc.CPUAccessFlags = 0;

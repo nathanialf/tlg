@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_assert.h"
 #include "tlg_game_jsview.h"
+#include "tlg_game_object016c3be0.h"
 
 /* ~JsView (its report, JsView.cpp:24): the resource checked to be set and
  * its reference dropped, then the base's destructor, a tail call. The

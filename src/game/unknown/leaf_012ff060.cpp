@@ -58,32 +58,33 @@ inline void JsBuffer::Initialize(const JsBufferDesc *pDesc, const JsSubresourceD
         // clang-format on
         const u64 address = reinterpret_cast<u64>(entry30);
         u32 elements = (pDesc->ByteWidth + 15) / 16;
-        descriptor[0] = static_cast<u32>(address);
-        descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
-        descriptor[3] = 0x20077fac;
-        descriptor[2] = elements;
+        descriptor.regs[0] = static_cast<u32>(address);
+        descriptor.regs[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
+        descriptor.regs[3] = 0x20077fac;
+        descriptor.regs[2] = elements;
     } else if (pDesc->MiscFlags & JS_RESOURCE_MISC_BUFFER_STRUCTURED) {
         const u64 address = reinterpret_cast<u64>(entry30);
         const u32 stride = pDesc->StructureByteStride;
         u32 elements = pDesc->ByteWidth / stride;
-        descriptor[0] = static_cast<u32>(address);
-        descriptor[1] = (static_cast<u32>(address >> 32) & 0xfff) | ((stride << 16) & 0x3fff0000);
-        descriptor[3] = 0x20027204;
-        descriptor[2] = elements;
+        descriptor.regs[0] = static_cast<u32>(address);
+        descriptor.regs[1] =
+            (static_cast<u32>(address >> 32) & 0xfff) | ((stride << 16) & 0x3fff0000);
+        descriptor.regs[3] = 0x20027204;
+        descriptor.regs[2] = elements;
     } else {
         const u64 address = reinterpret_cast<u64>(entry30);
-        descriptor[0] = static_cast<u32>(address);
-        descriptor[1] = static_cast<u32>(address >> 32) & 0xfff;
-        descriptor[3] = 0x2000c004;
-        descriptor[2] = pDesc->ByteWidth;
+        descriptor.regs[0] = static_cast<u32>(address);
+        descriptor.regs[1] = static_cast<u32>(address >> 32) & 0xfff;
+        descriptor.regs[3] = 0x2000c004;
+        descriptor.regs[2] = pDesc->ByteWidth;
     }
     if (pDesc->BindFlags & JS_BIND_UNORDERED_ACCESS) {
-        descriptor[3] = (descriptor[3] & ~0x38000000u) | 0x18000000;
-        descriptor[1] = (descriptor[1] & ~0xf000u) | 0x7000;
+        descriptor.regs[3] = (descriptor.regs[3] & ~0x38000000u) | 0x18000000;
+        descriptor.regs[1] = (descriptor.regs[1] & ~0xf000u) | 0x7000;
     }
     if (pDesc->Usage == JS_USAGE_IMMUTABLE) {
-        descriptor[3] = (descriptor[3] & ~0x38000000u) | 0x20000000;
-        descriptor[1] = descriptor[1] & ~0xf000u;
+        descriptor.regs[3] = (descriptor.regs[3] & ~0x38000000u) | 0x20000000;
+        descriptor.regs[1] = descriptor.regs[1] & ~0xf000u;
     }
 }
 

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_record00228980.h"
 
 /* derived names: the work handed to a job: the record and the time */
@@ -22,12 +23,12 @@ void FUN_00228980(Task00228980 *task) /* derived name */
 {
     FUN_004829d0(task->record->unknown900, task->time);
     for (unsigned i = 0; i < task->record->components.size(); ++i) {
-        Component00228980 *component = task->record->components.at(i);
+        Object016a9990 *component = task->record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
             (!(node->unknown24 & 0x40) || node->children.size())) {
-            Holder00228980 *holder = component && component->isKindOf(D_5829020)
-                                         ? static_cast<Holder00228980 *>(component)
+            Object016b2930 *holder = component && component->isKindOf(D_5829020)
+                                         ? static_cast<Object016b2930 *>(component)
                                          : 0;
             if (!holder || !holder->unknown440)
                 component->slot11(task->time);

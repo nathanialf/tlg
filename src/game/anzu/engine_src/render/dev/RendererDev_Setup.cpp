@@ -61,8 +61,8 @@ void FUN_00bc2400(Object05835fb0 *renderer, u32 width, u32 height)
     desc.MipLevels = 1;
     desc.ArraySize = 1;
     desc.Format = 26;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 0x28;
     desc.CPUAccessFlags = 0;
@@ -71,8 +71,8 @@ void FUN_00bc2400(Object05835fb0 *renderer, u32 width, u32 height)
     DX_CHECK(1927, FUN_0131f910(renderer->targetTexture, 0, &renderer->targetView));
     ResourceViewDesc013217d0 resourceDesc;
     resourceDesc.Format = 26;
-    resourceDesc.ViewDimension = 4;
-    resourceDesc.MostDetailedMip = 0;
-    resourceDesc.MipLevels = 1;
+    resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
+    resourceDesc.Texture2D.MostDetailedMip = 0;
+    resourceDesc.Texture2D.MipLevels = 1;
     DX_CHECK(1936, FUN_013217d0(renderer->targetTexture, &resourceDesc, &renderer->targetResource));
 }

@@ -37,7 +37,7 @@ bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
     if (usage->constantBufferSlots) {
         for (u32 slots = usage->constantBufferSlots & 0xffff; slots != 0;) {
             const u32 slot = __tzcnt_u32(slots);
-            FUN_0132acd0(&member4aa8, first, slot, m_constantBuffers[kind][slot]->descriptor);
+            FUN_0132acd0(&member4aa8, first, slot, m_constantBuffers[kind][slot]->descriptor.regs);
             boundConstantBuffers[first][slot] = m_constantBuffers[kind][slot]->serial;
             m_constantBuffers[kind][slot]->unknown2c = unknown47ac;
             slots &= ~(1u << slot);
@@ -50,13 +50,14 @@ bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
         JsShaderResourceView *view = m_shaderResources[kind][slot];
         if (!view)
             return false;
-        if (view->kind == 0xb || view->kind == 1)
-            FUN_0132a9a0(&member4aa8, first, slot, view->buffer);
+        if (view->desc.ViewDimension == JS_SRV_DIMENSION_BUFFEREX ||
+            view->desc.ViewDimension == JS_SRV_DIMENSION_BUFFER)
+            FUN_0132a9a0(&member4aa8, first, slot, view->buffer.regs);
         else
-            FUN_0132a670(&member4aa8, first, slot, view->texture);
+            FUN_0132a670(&member4aa8, first, slot, &view->texture.baseAddress256);
         view->unknown2c = unknown47ac;
-        view->resource->unknown2c = unknown47ac;
-        boundShaderResources[first][slot] = m_shaderResources[kind][slot]->unknown38;
+        view->m_pResource->unknown2c = unknown47ac;
+        boundShaderResources[first][slot] = m_shaderResources[kind][slot]->m_resourceSerial;
         slots &= ~bit;
     }
 
@@ -76,18 +77,19 @@ bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
             const u32 slot = lowestBit128(slots);
             const unsigned __int128 bit = static_cast<unsigned __int128>(1) << slot;
             JsUnorderedAccessView *view = m_unorderedAccessViews[slot];
-            if (view->kind == 1) {
-                FUN_0132b310(&member4aa8, slot, view->buffer);
-                if ((view->flags & 2) && m_initialCounts[slot] != static_cast<u32>(-1))
+            if (view->desc.ViewDimension == JS_UAV_DIMENSION_BUFFER) {
+                FUN_0132b310(&member4aa8, slot, view->buffer.regs);
+                if ((view->desc.Buffer.Flags & JS_BUFFER_UAV_FLAG_APPEND) &&
+                    m_initialCounts[slot] != static_cast<u32>(-1))
                     commands.dmaData(counterBase + slot * sizeof(u32), m_initialCounts[slot], 4,
                                      0xc4104000);
                 view->counterSlot = slot;
                 member4aa8.stageTables[1].unknown0 = counterBase << 16 | 0x10;
             } else {
-                FUN_0132b050(&member4aa8, slot, view->texture);
+                FUN_0132b050(&member4aa8, slot, &view->texture.baseAddress256);
             }
             view->unknown2c = unknown47ac;
-            boundUnorderedAccessViews[slot] = view->unknown38;
+            boundUnorderedAccessViews[slot] = view->m_resourceSerial;
             slots &= ~bit;
         }
     }

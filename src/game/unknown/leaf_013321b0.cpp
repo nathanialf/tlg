@@ -7,17 +7,17 @@
  * the destructor of Object013a6a50 (FUN_013a6a50). The object itself is not
  * read. The callee's other parameters and its return type are not traced;
  * FUN_00227660 is taken to take the one pointer. */
-class Object013a6a50;     /* derived name */
-struct Member057c9390_38; /* derived name */
+class Object013a6a50;  /* derived name */
+struct Record00228980; /* derived name: tlg_game_record00228980.h */
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x38];
-    Member057c9390_38 *unknown38;
+    Record00228980 *unknown38;
 };
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00227660(Member057c9390_38 *member); /* derived name */
+void FUN_00227660(Record00228980 *record); /* derived name */
 
 void FUN_013321b0(Object013a6a50 *) /* derived name */
 {

@@ -13,8 +13,8 @@ void JsDeviceContext::CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByt
                                          JsUnorderedAccessView *pSrcView)
 {
     u32 slot = pSrcView->counterSlot;
-    u64 address =
-        (static_cast<u64>(pDstBuffer->descriptor[1]) & 0xfff) << 32 | pDstBuffer->descriptor[0];
+    u64 address = (static_cast<u64>(pDstBuffer->descriptor.regs[1]) & 0xfff) << 32 |
+                  pDstBuffer->descriptor.regs[0];
     u32 count = m_initialCounts[slot];
     if (count != ~0u) {
         *reinterpret_cast<u32 *>(address) = count;

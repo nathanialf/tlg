@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016C3BE0_H
 
 #include "tlg_types.h"
+#include "tlg_game_buffer013032d0.h"
 #include "tlg_game_gnm.h"
 #include "tlg_game_object05adaaa8.h"
 #include "tlg_game_object0130acb0.h"
@@ -41,8 +42,6 @@ inline void returnEntryE8(void *entry) /* derived name */
  * at +0x124 is 1 or 3 (`or eax, 2; cmp eax, 3; je`), then runs the base's.
  * The classes over it (leaf_01324580.cpp) hand them back themselves. The
  * other fields are not traced. */
-struct Object01499f70;
-
 class Object016c3be0 : public Object0130acb0 /* derived name */
 {
   public:
@@ -81,16 +80,8 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
      * the one with level 0 too; leaf_0131fea0.cpp until its home is known) */
     RenderTarget0149a070 FUN_0131fea0(u32 mipSlice, u32 firstSlice, u32 sliceCount) const;
 
-  protected:
-    /* the context's slot 16 reads the descriptor; AsyncMap reads the
-     * descriptors and the dimension */
-    friend class JsDeviceContext;
-    friend class JsComputeContext;
-    /* a render target view reads the target, the clear word and the
-     * serial (tlg_game_object01499f70.h) */
-    friend void FUN_0131f630(Object01499f70 *view);
-    friend long FUN_01499f70(Object01499f70 *self);
-
+    /* public: the contexts and the three views read the descriptors, the
+     * dimension, the target, the clear word and the serial */
     void *entry30; /* +0x30: the memory of a texture (AsyncMap adds the surface's offset) */
     u64 unknown38; /* +0x38 */
     void *entry40; /* +0x40 */
@@ -101,13 +92,13 @@ class Object016c3be0 : public Object0130acb0 /* derived name */
      * 32 bits, bits 0 to 11 of the second the high ones, the stride in bits
      * 16 to 29, then the element count (JsDeviceContext's slot 16,
      * AsyncMap, FUN_01314290) */
-    u32 descriptor[4]; /* derived name */
+    Buffer013032d0 descriptor; /* derived name */
 
     /* the base address the descriptor holds (derived name; FUN_01302220
      * reads it again at each use, 0x130227b, 0x1302292 and 0x130236d) */
     u64 baseAddress() const
     {
-        return (static_cast<u64>(descriptor[1]) & 0xfff) << 32 | descriptor[0];
+        return descriptor.baseAddress();
     }
 
     /* +0x70: a texture's descriptor, passed to the surface queries

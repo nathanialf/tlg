@@ -19,7 +19,7 @@ class Tracking00830610 : public Counted00c14bc0 /* derived name */
   public:
     /* +0x10: its reference at +0x10 is the shape component found under the
      * "Condor" (FUN_013403e0); the record is read whole, not traced further */
-    Record01336680 *record;
+    Object016c70d0 *record;
     /* +0x18: the components (the count at +0x20; FUN_00830610 looks a
      * component up in them, `cmp [rdx+rcx*8], r12` at 0x830740), held by
      * the reference class whose destructor the base keeps out of line

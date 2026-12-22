@@ -6,7 +6,9 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_record00217500.h"
 
 /* derived names: the class whose vtable is at 0x16c70d0
  * (config/vtables.derived.base.txt), over the counted base (slot 2 is its
@@ -22,14 +24,18 @@
  * FUN_01345c70, the deleting one FUN_01345d90), so it declares no
  * destructor and the unit that constructs it emits the vtable and both: the
  * complete one costs 240 at the unit stage, under the hint's limit of 325,
- * and the deleting one holds it. The arrays' elements are not traced.
- * FUN_01345750 empties it (Object016cae48::reset's call at 0x1353820). */
-class Object016c70d0 : public Counted00c14bc0 /* derived name */
+ * and the deleting one holds it. The elements of the third array are not
+ * traced. FUN_01345750 empties it (Object016cae48::reset's call at 0x1353820).
+ * It is what a view draws: FUN_00c20c00 appends it to the view's holder, and
+ * FUN_00a00010 sets its reference and gives it one record. */
+class Object016c70d0 : public Counted00c238c0 /* derived name */
 {
   public:
-    Ref00503fb0<Object016b9108> held10;                      /* +0x10 */
+    /* +0x10: set from an object of a class over the counted base (the
+     * argument compared first, `cmp rsi, rbx` at 0xa00094) */
+    AtomicRef0045c470<Counted00c14bc0> held10;
     Array01343a80<Ref00503fb0<Object016b9108>> references18; /* +0x18 */
-    Array01343a80<u32> values30;                             /* +0x30 */
+    Array01343a80<Record00217500> records30;                 /* +0x30 */
     Array01343a80<u32> values48;                             /* +0x48 */
 };
 

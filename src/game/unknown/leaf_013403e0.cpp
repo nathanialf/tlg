@@ -32,7 +32,7 @@ class Object013a6a50; /* derived name */
 void FUN_013403e0(Object013a6a50 *) /* derived name */
 {
     Tracking00830610 *tracking = D_57c9390->tracking();
-    if (!tracking->record->ref10.get()) {
+    if (!tracking->record->held10.get()) {
         if (Object016b85e0 *condor =
                 findNamedOf<Object016b85e0>(Name("Condor", false), D_59453d8)) {
             int cursor = 0;
@@ -40,7 +40,7 @@ void FUN_013403e0(Object013a6a50 *) /* derived name */
                 if (!strstr(node->name.string(), "condorA_model"))
                     continue;
                 if (Object016b9108 *skin = findChild(Name("cdrA_skin_low", false), node)) {
-                    tracking->record->ref10.set(
+                    tracking->record->held10.set(
                         static_cast<Object016b85e0 *>(skin)->componentInLine(D_5948f08));
                     break;
                 }

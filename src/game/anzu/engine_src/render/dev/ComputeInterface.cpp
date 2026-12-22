@@ -96,11 +96,11 @@ inline void Object016bd3b0::createResources()
     createBuffer(device, &shared608, 0x80000, JS_USAGE_DEFAULT, kBindUnorderedAccess, 0);
     createBuffer(device, &shared610, 0x80000, JS_USAGE_STAGING, 0, kCpuReadWrite);
     AccessViewDesc01324860 accessDesc;
-    accessDesc.Format = 0x2a;      /* R32_TYPELESS */
-    accessDesc.ViewDimension = 1;  /* a buffer */
-    accessDesc.MipSlice = 0;       /* the first element */
-    accessDesc.unknownc = 0x20000; /* the count of elements */
-    accessDesc.unknown10 = 0;      /* the flags */
+    accessDesc.Format = 0x2a; /* R32_TYPELESS */
+    accessDesc.ViewDimension = JS_UAV_DIMENSION_BUFFER;
+    accessDesc.Buffer.FirstElement = 0;
+    accessDesc.Buffer.NumElements = 0x20000;
+    accessDesc.Buffer.Flags = 0;
     DX_CHECK(79, FUN_01324860(shared608, &accessDesc, &shared618));
     createBuffer(device, &constants620.buffer, 0x10, JS_USAGE_DEFAULT, kBindConstantBuffer, 0);
 }
@@ -232,8 +232,8 @@ void Object016bd3b0::makeSetTexture(int index, u32 width, u32 height)
 
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = 0x1c;
-    accessDesc.ViewDimension = 4; /* a 2D texture */
-    accessDesc.MipSlice = 0;
+    accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
+    accessDesc.Texture2D.MipSlice = 0;
     DX_CHECK(302, FUN_01324860(object->shared40, &accessDesc, &set.access8));
 }
 
@@ -272,8 +272,8 @@ Target00df1e80 *Object016bd3b0::findTarget(u32 format, u32 width, u32 height)
     desc.MipLevels = 1;
     desc.ArraySize = 1;
     desc.Format = format;
-    desc.SampleCount = 1;
-    desc.SampleQuality = 0;
+    desc.SampleDesc.Count = 1;
+    desc.SampleDesc.Quality = 0;
     desc.Usage = 0;
     desc.BindFlags = 0x88; /* shader resource and unordered access */
     desc.CPUAccessFlags = 0;
@@ -282,14 +282,14 @@ Target00df1e80 *Object016bd3b0::findTarget(u32 format, u32 width, u32 height)
 
     ResourceViewDesc013217d0 viewDesc;
     viewDesc.Format = format;
-    viewDesc.ViewDimension = 4; /* a 2D texture */
-    viewDesc.MipLevels = 1;
-    viewDesc.MostDetailedMip = 0;
+    viewDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
+    viewDesc.Texture2D.MipLevels = 1;
+    viewDesc.Texture2D.MostDetailedMip = 0;
     DX_CHECK(356, FUN_013217d0(target->texture, &viewDesc, &target->view));
 
     AccessViewDesc01324860 accessDesc;
-    accessDesc.ViewDimension = 4;
-    accessDesc.MipSlice = 0;
+    accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
+    accessDesc.Texture2D.MipSlice = 0;
     accessDesc.Format = format;
     DX_CHECK(364, FUN_01324860(target->texture, &accessDesc, &target->access));
 
@@ -329,8 +329,8 @@ int Object016bd3b0::readBack(Request00df3010 *request, u32 index, Image00df3010 
         desc.MipLevels = 1;
         desc.ArraySize = 1;
         desc.Format = 10;
-        desc.SampleCount = 1;
-        desc.SampleQuality = 0;
+        desc.SampleDesc.Count = 1;
+        desc.SampleDesc.Quality = 0;
         desc.Usage = 3;
         desc.BindFlags = 0;
         desc.CPUAccessFlags = 0x30000;

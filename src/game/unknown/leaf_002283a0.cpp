@@ -22,9 +22,9 @@ struct Game002283a0 { /* derived name */
 extern Game002283a0 *D_5938c40;
 
 /* derived names: called by FUN_01342d40 with the record at +0x38 of the
- * object at 0x57c9390: when the game lets them, each component's part at
- * +0x108 gets 16 at +0x48, 15 with bit 1 of its flags set; then each
- * component that takes part gets slot 18 with the game's time */
+ * object at 0x57c9390: when the game lets them, each component's pool
+ * (+0x108) has its layer reset; then each component that takes part gets
+ * slot 18 with the game's time */
 void FUN_002283a0(Record00228980 *record) /* derived name */
 {
     if (!D_5938c40->unknown1f4 || !(D_5938c40->unknowne8->flags6c & 8))
@@ -34,12 +34,12 @@ void FUN_002283a0(Record00228980 *record) /* derived name */
         return;
     const float time = D_5938c40->time19c;
     for (unsigned i = 0; i < count; ++i) {
-        if (Part00228980_108 *part = record->components.at(i)->part108)
-            part->unknown48 = (part->flags100 & 2) ? 15 : 16;
+        if (Pool016a9990 *pool = record->components.at(i)->pool108.get())
+            pool->resetLayer();
     }
     const unsigned total = record->components.size();
     for (unsigned i = 0; i < total; ++i) {
-        Component00228980 *component = record->components.at(i);
+        Object016a9990 *component = record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
             (!(node->unknown24 & 0x40) || node->children.size()))
