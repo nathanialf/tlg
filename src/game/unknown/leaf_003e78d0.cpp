@@ -7,3 +7,13 @@
  * slot 1, is the deleting one. The destructor is the class's key function,
  * so this file emits the vtable. */
 Object016a9200::~Object016a9200() {}
+
+Float4 Object016a9200::translation() const
+{
+    return offsetTrs;
+}
+
+Float4 Object016a9200::rotation() const
+{
+    return offsetRot;
+}

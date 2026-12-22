@@ -50,8 +50,9 @@ class Object016d2178 : public Object016b85e0 /* derived name */
         return RdNode;
     }
 
+    int active; /* +0x238: tested by RagdollConstraintController's slot 10 (0x7acfae) */
+
   private:
-    int active;                                            /* +0x238 */
     Array01343a80<Ref00503fb0<Object016b9108>> RdNode;     /* +0x240 */
     Ref00503fb0<Object016b9108> held258;                   /* +0x258 */
     Array01343a80<int> parentIndices;                      /* +0x260 */

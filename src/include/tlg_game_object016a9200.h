@@ -22,31 +22,44 @@ class Object016a9200 : public Object016b9108 /* derived name */
      * +0x30 to +0x44 and from +0x50 to +0x60, 1.0 at +0x60 and +0x64, zero
      * at +0x68 and +0x70, and the 48 bytes from +0x80 cleared */
     Object016a9200(const Name &name)
-        : Object016b9108(name), unknown30(FLOAT4_ZERO), unknown40(0),
-          unknown50(0.0f, 0.0f, 0.0f, 0.0f), radius(1.0f), height(1.0f), unknown68(0), unknown70(0),
-          unknown80()
+        : Object016b9108(name), offsetTrs(FLOAT4_ZERO), unknown40(0),
+          offsetRot(0.0f, 0.0f, 0.0f, 0.0f), radius(1.0f), height(1.0f)
     {
+        handles[0] = 0;
+        handles[1] = 0;
+        handles[2] = 0;
+        for (int i = 0; i < 6; ++i)
+            unknown80[i] = 0;
     }
 
     virtual ~Object016a9200();
 
+    /* derived names: the offset and its angles, each handed back whole; out
+     * of line beside the destructor (leaf_003e78d0.cpp), put in line by the
+     * link: at their three uses the angles are one 16-byte load of integer
+     * lanes taken apart (0x3e83a9, 0x3eb2fe, 0x3eb89d), where a field read in
+     * the caller's own unit is three float loads */
+    Float4 translation() const; /* derived name */
+    Float4 rotation() const;    /* derived name */
+
   private:
     u8 unknown24[0xc];
-    Float4 unknown30; /* +0x30: zero from the constructor; not traced */
-    int unknown40;    /* +0x40: 0 from the constructor */
+    Float4 offsetTrs; /* +0x30: "offsetTrs": from the extension's position, in its rotation */
+    int unknown40;    /* +0x40: registered "offsetDist"; 0 from the constructor */
     u8 unknown44[0xc];
-    Float4 unknown50; /* +0x50: zero from the constructor; not traced */
+    Float4 offsetRot; /* +0x50: "offsetRot": three angles */
 
   public:
     /* +0x60: "radius" (the registration's name: the class is registered as
      * "Ai2Obstacle", FUN_003e8650 at 0x3e92db); 1.0 from the constructor; a
      * script sets it (FUN_003e7330) */
     float radius;
+    float height; /* +0x64: "height"; 1.0 from the constructor */
+    /* +0x68: its obstacle's handle in each of the three navmeshes' pools
+     * (FUN_003e8300 stores what FUN_00908fb0 returns, 0x3e846c) */
+    u32 handles[3];
 
   private:
-    float height;    /* +0x64: "height"; 1.0 from the constructor */
-    void *unknown68; /* +0x68: null from the constructor; not traced */
-    int unknown70;   /* +0x70: 0 from the constructor */
     u8 unknown74[0xc];
     void *unknown80[6]; /* +0x80: null from the constructor; not traced */
 };

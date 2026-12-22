@@ -19,6 +19,13 @@ class Object016add18 : public RagdollNodeConstraint /* derived name */
     Object016add18(const Name &name); /* 0x7a8b20, its row named after it (D15) */
     virtual ~Object016add18();
 
+    /* slots 5 to 7, the base's pure ones, this class's own (bodies not
+     * written) */
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
+                       const Float4A &rotation, const Float4A &position, const Float4A &offset);
+    virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
+    virtual void slot7();
+
   private:
     /* +0xf8: handed to FUN_00c5a160 by the destructor before the node at
      * +0xb0 is let go, then released */

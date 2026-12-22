@@ -202,7 +202,9 @@ template <class T> void RefArray0057e570<T>::clear()
 
 /* never in line (D106), as RefArray0134f620's push: the base's one instance is
  * called from its one site (0x57d81d), where a local function is inlined at
- * its last call, and no copy of its body stands in that caller */
+ * its last call, and no copy of its body stands in that caller; without
+ * the mark this build puts it in line there (FUN_0057d360 at 2,765 bytes for
+ * the base's 2,587) */
 template <class T> NOINLINE void RefArray0057e570<T>::push(const Ref00503fb0<T> &value)
 {
     unsigned index = this->count++;

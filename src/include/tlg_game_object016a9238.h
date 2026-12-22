@@ -8,6 +8,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_pool00908fb0.h"
 #include "tlg_math.h"
 
 /* derived name: the kind of pool the class below refers to; nothing of it
@@ -34,6 +35,9 @@ class Object016a9238 : public Object01343880 /* derived name */
     Object016a9238(const Name &name); /* FUN_003e7b30 */
     virtual ~Object016a9238();
 
+    /* leaf_003e8300.cpp */
+    void FUN_003e8300(const Array05943280<Owner00908fb0 *> &owners, u32 types);
+
   private:
     u8 unknown34[0x4];
 
@@ -49,9 +53,12 @@ class Object016a9238 : public Object01343880 /* derived name */
     int unknown54; /* +0x54: 1 from the constructor; not traced */
     u8 unknown58[0x8];
     Float4A position; /* +0x60: zero from the constructor (`vmovaps`) */
-    Float4 rotation;  /* +0x70: (0, 0, 0, 1) from the constructor */
+    /* +0x70: (0, 0, 0, 1) from the constructor; FUN_003eadc0 stores it with
+     * `vmovaps` (0x3eaf99) */
+    Float4A rotation;
     u32 navmeshType;  /* +0x80: "navmeshType" */
-    u32 unknown84[8]; /* +0x84: zero from the constructor; not traced */
+    u32 unknown84[7]; /* +0x84: zero from the constructor; not traced */
+    float radii;      /* +0xa0: the obstacles' radii summed (FUN_003e8300) */
     u32 launcher;     /* +0xa4: "launcher" */
     u32 attribute;    /* +0xa8: "attribute" */
     u8 unknownac[0x4];

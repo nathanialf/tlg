@@ -105,13 +105,21 @@ struct Mover0059d4e0 : Object01343880 {
 
 /* derived names: the node's component of the type at 0x5814e08, as
  * FUN_005a4b00 and FUN_005a5b90 read it: a flag at +0x14d8 and a normal at
- * +0x1640 */
+ * +0x1640; registered "CustomProxyExt" (0xade0 bytes, FUN_006e1f00), which
+ * names its step's turn and move */
 struct Slider0059d4e0 : Object01343880 {
     u8 unknown34[0x4fc];
     Float4A up; /* +0x530: the direction FUN_005a6110 turns the body to */
-    u8 unknown540[0xf98];
+    u8 unknown540[0x650];
+    Float4A rotDelta; /* +0xb90: "rotDelta" */
+    Float4A posDelta; /* +0xba0: "posDelta" */
+    u8 unknownbb0[0x928];
     int unknown14d8; /* +0x14d8 */
-    u8 unknown14dc[0x164];
+    u8 unknown14dc[0x2c];
+    /* +0x1508: a node whose parent stands for the character's own while
+     * +0x14d8 is set (FUN_007acf80; Body0077bac0's node1508) */
+    Object016b85e0 *node1508;
+    u8 unknown1510[0x130];
     float normal[3]; /* +0x1640 */
 };
 

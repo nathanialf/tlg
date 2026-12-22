@@ -77,7 +77,11 @@ static inline void replaceBelow(lua_State *state)
     state->top = top - 1;
 }
 
-void FUN_00c89360(lua_State *state, Object016b9108 *object) /* derived name */
+/* never in line (D106): the base calls it at each of its 83 sites in 61
+ * functions, one of them with a null constant (`xor esi, esi` at 0x46bcf1,
+ * FUN_0046bc50); there only the last arm is left, which this build puts in
+ * line without the mark (FUN_0046bc50 at 216 bytes for the base's 200) */
+NOINLINE void FUN_00c89360(lua_State *state, Object016b9108 *object) /* derived name */
 {
     if (object) {
         pushLightUserdata(state, &D_151e502);

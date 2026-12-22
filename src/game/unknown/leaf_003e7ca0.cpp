@@ -22,10 +22,11 @@ Object016a9238::Object016a9238(const Name &name) : Object01343880(name)
     valid = 0;
     unknown54 = 1;
     position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    rotation = Float4(0.0f, 0.0f, 0.0f, 1.0f);
+    rotation = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     navmeshType = 0;
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 7; ++i)
         unknown84[i] = 0;
+    radii = 0.0f;
     launcher = 0;
     attribute = 0;
     pool.clear();

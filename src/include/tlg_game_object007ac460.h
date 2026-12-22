@@ -8,6 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b8c98.h"
 #include "tlg_game_object016ba058.h"
 
 /* derived names: the class whose vtable is at 0x16ade58
@@ -24,7 +25,8 @@ class Object007ac460 : public Object016ba058 /* derived name */
      * one 32-byte store and the index, DebugPrimFlags; then the base's
      * priority set to 3 and the two registered values (0x7a70c1..0x7a70cf);
      * DebugFlags is not set */
-    Object007ac460(const Name &name) : Object016ba058(name), unknown48(), DebugPrimFlags(0)
+    Object007ac460(const Name &name)
+        : Object016ba058(name), unknown48(), character(0), DebugPrimFlags(0)
     {
         priority = 3;
         TransitTime = -1.0f;
@@ -33,8 +35,18 @@ class Object007ac460 : public Object016ba058 /* derived name */
 
     virtual ~Object007ac460();
 
+    /* slot 10 (0x7acf80; leaf_007acf80.cpp) */
+    virtual void FUN_00d15950(Object016b85e0 *ragdoll, float elapsed);
+
   private:
-    u32 unknown48[4]; /* +0x48: zero from the constructor; not traced */
+    /* +0x48: zero from the constructor; FUN_00719c40 stores a pointer here
+     * with the character (0x71af89); not traced */
+    void *unknown48;
+    /* +0x50: derived name: the character's Model (0x59453d8): FUN_00719c40
+     * stores its CustomProxyExt's owner here once it is found to be of that
+     * type (0x719dae, 0x71af85); slot 10 looks the CustomProxyExt up in it
+     * (0x7acfbb); zero from the constructor */
+    Object016b8c98 *character;
     /* +0x58: "RagdollNodeConstraint", torn down by the destructor (0x134f620) */
     Array01343a80<Ref00503fb0<Object016b9108>> RagdollNodeConstraint;
     float TransitTime;                 /* +0x70 */
