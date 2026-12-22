@@ -246,6 +246,8 @@ template <class T> inline void dropReference(T *object) /* derived name */
  * (func_00c14bc0.cpp) */
 void raiseReference(Counted00c14bc0 *object); /* derived name */
 
+template <class T> class AtomicRef0045c470;
+
 /* a counted reference to a node: the count at +0x8 of the node is left
  * alone once it holds the released mark */
 template <class T> class Ref00503fb0 /* derived name */
@@ -290,6 +292,14 @@ template <class T> class Ref00503fb0 /* derived name */
             raiseReference(object);
     }
 
+    /* the same with the count's add in line (the converting copy of an
+     * exchanged reference below) */
+    void raiseInLine() const /* derived name */
+    {
+        if (object)
+            addReference(object);
+    }
+
     /* a copy of a reference to a class that converts to this one's: the
      * typed arrays put their elements in the shared array's slots with it
      * (tlg_game_array01343a80.h's RefArray0134f620) */
@@ -297,6 +307,23 @@ template <class T> class Ref00503fb0 /* derived name */
     {
         if (object)
             raiseReference(object);
+    }
+
+    /* a copy of an exchanged reference (below: one class with this one in
+     * the executable) to a class that converts to this one's: the word is
+     * copied and the count raised in line behind the null test, as that
+     * class's own copy does. FUN_00b73700 shows it: the subtitle handed to
+     * an append (0xb73742) was read through before (0xb7372d), and is tested
+     * again after the append on the null path alone (0xb73770): the copied
+     * word is an integer to the unit's optimiser, so the raise may write the
+     * reference there and the released pointer is read again after it, which
+     * the link alone finds unchanged. A pointer handed over is folded on both
+     * paths (the constructor above; 0x1331e09, 0x9f95d3). Other calls of the
+     * game region test the pointer again so, 0x98e1bf and 0x8e03c4 among
+     * them */
+    template <class U> Ref00503fb0(const AtomicRef0045c470<U> &other) : object(other.get())
+    {
+        raiseInLine();
     }
 
     ~Ref00503fb0()

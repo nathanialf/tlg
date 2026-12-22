@@ -90,12 +90,17 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual Vec4 *slot23();          /* derived name; FUN_0134a430 */
     virtual Vec4 *slot24();          /* derived name; FUN_0134a440 */
     /* slots 25 to 33: fields set; those that change the shape mark it in
-     * bit 4 of the root's flags (`or byte [rdi+0x20], 0x10`) */
+     * bit 4 of the root's flags (`or byte [rdi+0x20], 0x10`). Slots 28 and
+     * 29 take a reference: their callers hand a constant's temporary, stored
+     * after the slot is read (both slots in FUN_004cc900: 0x4ccc2f then
+     * 0x4ccc36, 0x4cccf5 then 0x4cccfc; in FUN_004dc310: 0x4dc472 then
+     * 0x4dc479, 0x4dc52a then 0x4dc531; slot 28 in FUN_00618dc0 on a
+     * GcObjectVolume, whose parent is this class: 0x61a336 then 0x61a33d) */
     virtual void slot25(const Name &name);           /* derived name; FUN_0134a450 */
     virtual void slot26(const Name &name);           /* derived name; FUN_0134a4c0 */
     virtual void slot27(const Value0134a530 *value); /* derived name; FUN_0134a530 */
-    virtual void slot28(const u32 *value);           /* derived name; FUN_0134a540 */
-    virtual void slot29(const float *value);         /* derived name; FUN_0134a550 */
+    virtual void slot28(const u32 &value);           /* derived name; FUN_0134a540 */
+    virtual void slot29(const float &value);         /* derived name; FUN_0134a550 */
     virtual void slot30(const float *value);         /* derived name; FUN_0134a560 */
     virtual void slot31(const float *value);         /* derived name; FUN_0134a570 */
     virtual void slot32(const Name &name);           /* derived name; FUN_0134a580 */

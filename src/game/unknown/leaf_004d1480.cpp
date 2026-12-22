@@ -64,9 +64,11 @@ void Object016aa4d0::slot26(float step)
     if (debugFlags & 4)
         return;
     if (sensor1a0.get()) {
-        sensor1a0.get()->setRange(naviSensorRangeR);
-        if (!(sensor1a0.get()->filter() == naviSensorFilter))
-            sensor1a0.get()->setFilter(naviSensorFilter);
+        if (sensor1a0.get()->scale.x != naviSensorRangeR)
+            sensor1a0.get()->setScale(
+                Float4A(naviSensorRangeR, naviSensorRangeR, naviSensorRangeR, 1.0f));
+        if (!(*sensor1a0.get()->slot15() == naviSensorFilter))
+            sensor1a0.get()->slot25(naviSensorFilter);
     }
     slot29();
     slot30(step);

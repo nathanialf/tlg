@@ -44,14 +44,11 @@ class Object0139d500 : public Counted00c14bc0 /* derived name */
 
 /* derived name: the subtitles waiting, an array with its lock built by
  * FUN_00b74520 (func_00b74520.cpp: 0x18 bytes, the lock's word at
- * 0x58354d4), filled by FUN_00b746b0 and emptied by FUN_00b728c0 */
+ * 0x58354d4), filled by FUN_00b73b40 and FUN_00b73700 through the array's
+ * append and emptied by FUN_00b728c0. The append's instance over this class
+ * is 0xb746b0: the link folds the array's address into it, so its two callers
+ * hand it the reference alone (0xb73bfb, 0xb73760) */
 extern Array01343a80<Ref00503fb0<Object0139d500>> D_58354c0;
-
-/* appends a reference to the subtitles waiting at 0x58354c0
- * (leaf_00b746b0.cpp): FUN_00b73b40 hands it a new Object016d0130 and
- * FUN_00b73700 the Object016d0108 at +0xa0 of the subtitles, so the
- * elements are of the base class */
-void FUN_00b746b0(const Ref00503fb0<Object0139d500> &value); /* derived name */
 
 /* derived names: the two classes over Object0139d500 whose vtables are at
  * 0x16d0130 and 0x16d0108 (config/vtables.derived.base.txt; stored by their

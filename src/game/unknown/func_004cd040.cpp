@@ -6,12 +6,16 @@
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016aa3c8.h"
+#include "tlg_game_object016aed28.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_pose00be3290.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -239,4 +243,65 @@ void Object016aa3c8::FUN_001af750()
         }
     }
     originsRead = true;
+}
+
+extern Type00503fb0 *D_581cb60;          /* derived name: Volume's type (regs) */
+void FUN_00c57220(Object016b85e0 *node); /* derived name; leaf_00c57120.cpp */
+
+/* slot 27: with a character's model that has the head joint ("jt_Head"), the
+ * volumes under the joint let go and a new one put there under the name of
+ * the class's sensors: a sphere's shape at the joint, naviSensorRangeR its
+ * scale, open all round, its filter naviSensorFilter. It is kept at +0x1a0
+ * and its events "Volume.%s.enter" and "Volume.%s.leave" are linked to the
+ * object's links */
+// NONMATCHING: 370/391 (aligned), 1751 bytes for 1775, in a mini with every callee's unit (round 2226C): every
+// block, call, constant and frame slot is the base's; the last part's registers are not (0x4cce2a: the base spills
+// `this` and has the names' indexes in r15). One comparison of spill weights in RegAllocGreedy, 3.879e-05 against
+// 3.890e-05, that one instruction index more round each name's locked release turns: with the empty barrier each
+// side of the dword read-modify-writes (the compiler study's question) the function is equal, 400/400
+void Object016aa3c8::slot27()
+{
+    Object016aaa40::slot27();
+    if (!node || !node->isKindOf(D_59453d8))
+        return;
+    Model0148a5e0 *model = FUN_00ca2f80(node);
+    if (!model)
+        return;
+    const Skeleton0148a5e0 skeleton = {model};
+    const s16 index = skeleton.jointIndex(D_57d8b94);
+    const int count = model->joints.size();
+    if (index < 0 || index >= count)
+        return;
+    Joint0148a5e0 *joint = model->joints.at(index);
+    if (!joint)
+        return;
+    {
+        /* gathered first: each is taken out of the joint's children */
+        int cursor = 0;
+        Array01343a80<Object016b85e0 *> volumes;
+        while (Object016b85e0 *child = FUN_00c57870(joint, D_581cb60, &cursor))
+            volumes.add(child);
+        for (unsigned i = 0; i < volumes.size(); ++i)
+            FUN_00c57220(volumes.at(i));
+    }
+    Object016aed28 *volume =
+        static_cast<Object016aed28 *>(FUN_00cbc5a0(D_5945a38, D_581cb60, Name(), 1));
+    volume->slot26(D_57d8b28);
+    volume->slot28(1);
+    volume->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
+    volume->setScale(Float4A(naviSensorRangeR, naviSensorRangeR, naviSensorRangeR, 1.0f));
+    volume->slot29(360.0f);
+    volume->slot25(naviSensorFilter);
+    volume->slot35(4);
+    FUN_00c55dd0(volume, joint, 0);
+    held1a0.set(volume);
+    const Object016b9108 *sensor = held1a0.get();
+    if (sensor && sensor->isKindOf(D_581cb60)) {
+        FUN_00c633b0(D_5938c40->links,
+                     Name(Name::intern(String01331840("Volume.%s.enter", D_57d8b28.string()).text)),
+                     sensor->name, held120);
+        FUN_00c633b0(D_5938c40->links,
+                     Name(Name::intern(String01331840("Volume.%s.leave", D_57d8b28.string()).text)),
+                     sensor->name, held120);
+    }
 }

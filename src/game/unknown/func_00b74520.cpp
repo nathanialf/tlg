@@ -43,6 +43,18 @@ void Object016b6bc8::FUN_00b728c0()
     heldA0.clear();
 }
 
+/* derived names: room made for 20 references in the object's array at +0x88
+ * and for 10 in the array at 0x58354c0, the object emptied
+ * (FUN_00b72dd0), then a new Object016d0108 set in the reference at +0xa0.
+ * Its one caller, FUN_001db8b0, is not traced. */
+void Object016b6bc8::FUN_00b72c10()
+{
+    array88.reserve(20);
+    D_58354c0.reserve(10);
+    FUN_00b72dd0();
+    heldA0.set(new Object016d0108);
+}
+
 // NONMATCHING: 97/99, 384 bytes for 384 (round 2162C, in a mini): only the byte at +0x8 stored
 // after the stack guard's load where the base stores it first (0xb73b05), ahead of the unlock's
 // exchange. The search (an element pointer to the array's
@@ -66,40 +78,35 @@ void Object016b6bc8::FUN_00b739c0(const Name &name)
     D_58354b4.unlock();
 }
 
-// NONMATCHING: module (with func_00c14bc0.cpp and leaf_00b746b0.cpp) 183 instructions for 183, 732 bytes
-// against 714 (round 1284D): with the append through pushOwned the growth's owner lookup is the base's
-// (`movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne`, then slot 5). Left: register assignment
-// only: the base keeps the name in r14, the object in r13 and its count's address in rbx, the build the
-// name in rbx, the object in r14 and the count's address in r13, and spills the name to [rbp-0x40] on both
-// paths of the first reference where the base spills it once after the release. The value initialization
-// (the vptr's slot cleared), the name's assignment with its compare folded against the cleared index, both
-// references and the request are the base's (round 969B).
+/* derived names: a subtitle made for a name, one reference to it handed to
+ * the waiting ones and one to the subtitles made, then its file asked for
+ * (FUN_00b74cf0 the answer's function). The append over the waiting ones is
+ * the array's own, its instance over the subtitles' base class in this file
+ * (0xb746b0, between FUN_00b73700 and FUN_00b74790). */
 Object016d0130 *Object016b6bc8::FUN_00b73b40(const Name &name)
 {
     Object016d0130 *subtitle = new Object016d0130();
     subtitle->name = name;
-    FUN_00b746b0(Ref00503fb0<Object0139d500>(subtitle));
+    D_58354c0.push(Ref00503fb0<Object0139d500>(subtitle));
     array88.pushOwned(Ref00503fb0<Object016d0130>(subtitle));
     subtitle->unknown10 = D_5938c40->unknown38->request(name, FUN_00b74cf0, subtitle, 1, 1);
     return subtitle;
 }
 
-// NONMATCHING: 420 vs 422 bytes in a mini with leaf_00b746b0.cpp and func_00c14bc0.cpp (3 compiles;
-// the request's argument read before the loader's flag, now the base's): the null arm of the
-// reference handed to FUN_00b746b0 folds its release's null test here, where the base tests the
-// held pointer again after that arm's call (0xb73770); the thread flag via __tls_get_addr in the
-// mini. FUN_00b74790's address is the base's lea now that its body is here (round 1250D).
+/* derived names: the subtitle at +0xa0 asked for once by a name: put with the
+ * waiting ones (a reference of their own, copied from the held one), named,
+ * marked, then its file asked for (FUN_00b74790 the answer's function) */
 void Object016b6bc8::FUN_00b73700(const Name &name)
 {
     if (heldA0.get()->requested || name.index == 0)
         return;
-    FUN_00b746b0(Ref00503fb0<Object0139d500>(heldA0.get()));
+    D_58354c0.push(heldA0);
     heldA0.get()->name = name;
     heldA0.get()->requested = 1;
     heldA0.get()->unknown10 = D_5938c40->unknown38->request(name, FUN_00b74790, heldA0.get(), 1, 1);
 }
 
-// NONMATCHING: 1367 bytes for 1367, 296/333 in common in a mini with func_00503fb0.cpp, leaf_00b746b0.cpp
+// NONMATCHING: 1367 bytes for 1367, 296/333 in common in a mini with func_00503fb0.cpp
 // and func_00c14bc0.cpp (3 compiles; the search indexOf's, the removal written in each arm as the base
 // has it). Left: the lock's wait without the flags copy (pushfq/popfq, D88's wall); the thread flag via
 // __tls_get_addr; registers: the search's count and index swapped (edx/esi), the kept reference's count
@@ -137,7 +144,7 @@ void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name
  * type at 0x5828440), and the name at +0x24 of each of its lines that has
  * one appended to the subtitles' names at +0xb0, +0xc8 set for each; the
  * name is not read */
-// NONMATCHING: 1073 bytes for 1073, 269/280 in a mini with func_00503fb0.cpp, leaf_00b746b0.cpp
+// NONMATCHING: 1073 bytes for 1073, 271/280 in a mini with func_00503fb0.cpp
 // and func_00c14bc0.cpp (round 1850C, 2 compiles; the count and index unsigned, the base's `je`
 // guard and `movsxd` of the index each pass). Left: FUN_00b74790's two residuals: the arguments'
 // copies in the other order after the lock (`mov [rbp-0x88], rdi` before `mov r15, rsi` at

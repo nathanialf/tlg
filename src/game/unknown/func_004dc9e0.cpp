@@ -2,10 +2,15 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016aa4d0.h"
+#include "tlg_game_object016aed28.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object05945a38.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004dc9e0 is this file's static initializer. It builds
@@ -163,4 +168,64 @@ Object016aa4d0::Object016aa4d0(const Name &name)
     charaType = 9;
     reset();
     held260.set(new Object016cae48);
+}
+
+extern Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
+
+/* slot 27: with a character's model that has the head joint ("jt_Head"), a
+ * volume put there under the name of the class's sensors: a sphere's shape at
+ * the joint, naviSensorRangeR its scale, open all round, its filter
+ * naviSensorFilter. It is kept at +0x1a0 and its events "Volume.%s.enter" and
+ * "Volume.%s.leave" are linked to the object's links; so are, model or not,
+ * the node's "GameObject.%s.enterVolume" and "GameObject.%s.leaveVolume" for
+ * the animals' volumes */
+void Object016aa4d0::slot27()
+{
+    Object016aaa40::slot27();
+    if (node && node->isKindOf(D_59453d8)) {
+        Model0148a5e0 *model = FUN_00ca2f80(node);
+        if (model) {
+            const Skeleton0148a5e0 skeleton = {model};
+            const s16 index = skeleton.jointIndex(D_57d8f00);
+            const int count = model->joints.size();
+            if (index >= 0 && index < count) {
+                Joint0148a5e0 *joint = model->joints.at(index);
+                if (joint) {
+                    Object016aed28 *volume = static_cast<Object016aed28 *>(
+                        FUN_00cbc5a0(D_5945a38, D_581cb60, Name(), 1));
+                    volume->slot26(D_57d8e68);
+                    volume->slot28(1);
+                    volume->setPosition(Float4A(0.0f, 0.0f, 0.0f, 1.0f));
+                    volume->setScale(
+                        Float4A(naviSensorRangeR, naviSensorRangeR, naviSensorRangeR, 1.0f));
+                    volume->slot29(360.0f);
+                    volume->slot25(naviSensorFilter);
+                    volume->slot35(4);
+                    FUN_00c55dd0(volume, joint, 0);
+                    sensor1a0.set(volume);
+                    const Object016b9108 *sensor = sensor1a0.get();
+                    if (sensor && sensor->isKindOf(D_581cb60)) {
+                        FUN_00c633b0(
+                            D_5938c40->links,
+                            Name(Name::intern(
+                                String01331840("Volume.%s.enter", D_57d8e68.string()).text)),
+                            sensor->name, held120);
+                        FUN_00c633b0(
+                            D_5938c40->links,
+                            Name(Name::intern(
+                                String01331840("Volume.%s.leave", D_57d8e68.string()).text)),
+                            sensor->name, held120);
+                    }
+                }
+            }
+        }
+    }
+    FUN_00c633b0(
+        D_5938c40->links,
+        Name(Name::intern(String01331840("GameObject.%s.enterVolume", D_57d8e6c.string()).text)),
+        node->name, held120);
+    FUN_00c633b0(
+        D_5938c40->links,
+        Name(Name::intern(String01331840("GameObject.%s.leaveVolume", D_57d8e6c.string()).text)),
+        node->name, held120);
 }

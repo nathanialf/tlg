@@ -25,6 +25,10 @@ class Object016aa7d8 : public Object016aaa40 /* derived name */
     /* slot 8 (its pointer at 0x16aa828): FUN_004eee70 (leaf_004eee70.cpp) */
     virtual void slot8(); /* derived name */
 
+    /* slot 27 (its pointer at 0x16aa8c0): FUN_004f28d0 (func_004f3010.cpp): the volume of
+     * the class's sensors made on the head joint */
+    virtual void slot27(); /* derived name */
+
   private:
     Ref00503fb0<Object016b9108> held1a0;     /* +0x1a0 */
     Array01343a80<Name> names1a8;            /* +0x1a8 */

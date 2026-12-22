@@ -9,58 +9,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016aaa40.h"
+#include "tlg_game_object016aed28.h"
 #include "tlg_game_object01353b30.h"
 #include "tlg_game_vector.h"
-
-/* derived names: the sensor the reference at +0x1a0 of Object016aa4d0
- * holds, over the root (the classes between not traced): slot 26 sets its
- * range from "naviSensorRangeR" and its filter from "naviSensorFilter" */
-class Sensor016aa4d0 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5();  /* derived name; not traced */
-    virtual void slot6();  /* derived name; not traced */
-    virtual void slot7();  /* derived name; not traced */
-    virtual void slot8();  /* derived name; not traced */
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-    virtual void slot12(); /* derived name; not traced */
-    virtual void slot13(); /* derived name; not traced */
-    virtual void slot14(); /* derived name; not traced */
-    /* slot 15: the filter's name (`call [rax+0x78]`, the index read from
-     * the address it hands back) */
-    virtual const Name &filter(); /* derived name */
-    virtual void slot16();        /* derived name; not traced */
-    virtual void slot17();        /* derived name; not traced */
-    virtual void slot18();        /* derived name; not traced */
-    virtual void slot19();        /* derived name; not traced */
-    virtual void slot20();        /* derived name; not traced */
-    virtual void slot21();        /* derived name; not traced */
-    virtual void slot22();        /* derived name; not traced */
-    virtual void slot23();        /* derived name; not traced */
-    virtual void slot24();        /* derived name; not traced */
-    /* slot 25: the filter set (`call [rax+0xc8]` with the name's address) */
-    virtual void setFilter(const Name &filter); /* derived name */
-
-    /* the range made the three scales when it differs from the first
-     * (`vucomiss; je`), the fourth 1, the object marked changed in bit 0 of
-     * the root's flags (0x4d1fb0 to 0x4d1fe9) */
-    void setRange(float range) /* derived name */
-    {
-        if (scale100[0] != range) {
-            scale100[0] = range;
-            scale100[1] = range;
-            scale100[2] = range;
-            scale100[3] = 1.0f;
-            flags |= 1;
-        }
-    }
-
-  private:
-    u8 unknown24[0xdc];
-    float scale100[4]; /* +0x100 */
-};
 
 /* derived names: the part of the record at +0xe0 that FUN_004d00b0 builds
  * as one member (the vectors' array, VECTOR_W at +0x20, then the fields
@@ -203,12 +154,17 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
      * the game's +0xc8 object; else the held object reset */
     virtual void slot21();           /* derived name */
     virtual void slot26(float step); /* derived name */
-    virtual void slot27();           /* derived name; FUN_004dc310, not traced */
+    /* slot 27 (its pointer at 0x16aa5b8): FUN_004dc310 (func_004dc9e0.cpp):
+     * the volume of the class's sensors made on the head joint, and the
+     * object's links to the volumes it enters */
+    virtual void slot27();           /* derived name */
     virtual void slot29();           /* derived name; FUN_004d2260, not traced */
     virtual void slot30(float step); /* derived name; FUN_004d3fc0, not traced */
 
   private:
-    Ref00503fb0<Sensor016aa4d0> sensor1a0;   /* +0x1a0 */
+    /* +0x1a0: the sensors' volume slot 27 makes (of the type at 0x581cb60,
+     * "Volume"; 0x4dc42d) and slot 26 gives its range and filter */
+    Ref00503fb0<Object016aed28> sensor1a0;   /* +0x1a0 */
     Array01343a80<Name> names1a8;            /* +0x1a8 */
     Array01343a80<Name> names1c0;            /* +0x1c0 */
     Array01343a80<Name> names1d8;            /* +0x1d8 */

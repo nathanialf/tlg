@@ -43,7 +43,7 @@ class Object016b6bc8 /* derived name */
     void FUN_00b728c0();
 
     /* room made for the subtitles, the object emptied, then the subtitle at
-     * +0xa0 made (leaf_00b746b0.cpp) */
+     * +0xa0 made (func_00b74520.cpp) */
     void FUN_00b72c10(); /* derived name */
 
     /* the subtitles made dropped (the block kept), the index at +0x80
@@ -75,13 +75,13 @@ class Object016b6bc8 /* derived name */
 
     /* the subtitle for a name made (0x28 bytes from operator new, value
      * initialized: the vptr's slot is cleared with the fields, 0xb73b7d),
-     * handed to FUN_00b746b0 and appended to the array at +0x88, then its
+     * appended to the array at 0x58354c0 and to the one at +0x88, then its
      * +0x10 set from FUN_00e96620 (func_00b74520.cpp) */
     Object016d0130 *FUN_00b73b40(const Name &name); /* derived name */
 
     /* the subtitle at +0xa0 given a name and requested once: nothing when
-     * it was already (its +0x1e) or for the empty name; handed to
-     * FUN_00b746b0, named, marked and its +0x10 set from FUN_00e96620
+     * it was already (its +0x1e) or for the empty name; appended
+     * to the array at 0x58354c0, named, marked and its +0x10 set from FUN_00e96620
      * (func_00b74520.cpp) */
     void FUN_00b73700(const Name &name); /* derived name */
 
