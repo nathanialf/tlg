@@ -18,11 +18,11 @@ extern Type00503fb0 *D_58331f0; /* derived name: TricoParticleSwingSetNormal's t
 int Object016b1308::FUN_009629c0(int version)
 {
     if (objects60.size() && !child90.get()) {
-        Object016b59a0 *set =
-            static_cast<Object016b59a0 *>(FUN_00cbc5a0(D_5945a38, D_58331f0, Name(), 0));
+        TricoParticleSwingSetNormal *set = static_cast<TricoParticleSwingSetNormal *>(
+            FUN_00cbc5a0(D_5945a38, D_58331f0, Name(), 0));
         if (set) {
-            set->unknown58.resize(objects60.size());
-            const unsigned count = set->unknown58.size();
+            set->swings.resize(objects60.size());
+            const unsigned count = set->swings.size();
             for (unsigned i = 0; i < count; ++i) {
                 ParticleObject *object = objects60.at(i).get();
                 if (!object || !object->isKindOf(D_58331d8))
@@ -36,7 +36,7 @@ int Object016b1308::FUN_009629c0(int version)
                 if (!swing || !FUN_00cbc2d0(D_5945a38, swing, Name(name)))
                     continue;
                 static_cast<Level01395e80 &>(*swing) = *old;
-                set->unknown58.at(i).set(swing);
+                set->swings.at(i).set(swing);
             }
             objects60.removeAll();
             child90.set(set);

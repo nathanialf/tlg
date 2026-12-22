@@ -20,7 +20,7 @@ static inline void *allocate(unsigned size) /* derived name */
         return 0;
     Owner05943280 *heap = D_16dc090;
     if (!heap) {
-        heap = D_5943280[0];
+        heap = D_5943280[0].get();
         D_16dc090 = heap;
         if (!heap)
             return malloc(size);

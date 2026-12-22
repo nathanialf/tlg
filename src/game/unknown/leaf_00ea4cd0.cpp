@@ -2,8 +2,8 @@
 #include "tlg_game_object016be610.h"
 
 /* derived name: the complete destructor: the table emptied, the four
- * referenced objects dropped (each one set), the last first, the buffer
- * deleted, then the table's own destructor (its blocks freed). FUN_00ea4f60,
+ * referenced objects dropped (each one set), the last first, the table of
+ * bodies deleted, then the table's own destructor (its blocks freed). FUN_00ea4f60,
  * slot 1, is the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object016be610::~Object016be610()
@@ -17,15 +17,15 @@ Object016be610::~Object016be610()
         materials1030->removeReference();
     if (pages1028)
         pages1028->removeReference();
-    delete[] buffer1048;
+    delete[] bodies1048;
 }
 
-/* derived name: the buffer of 0x2000 bytes, a page allocator of 0x300000
+/* derived name: the table of 0x400 bodies, a page allocator of 0x300000
  * bytes, the two libraries (an initial capacity of 16 each) and the body
  * qualities, set up from a default description (0xea50b7, 0xea50c6) */
 int Object016be610::FUN_00ea4f80()
 {
-    buffer1048 = new u8[0x2000];
+    bodies1048 = new Object00cef230 *[0x400];
     pages1028 = new PageAllocator(0x300000);
     if (!pages1028)
         return 0;

@@ -1,7 +1,7 @@
 /* src/include/tlg_game_object004b63a0.h: the class slot 9 of the vtable at
  * 0x16aa290 is written over (game region; docs/TARGETS.md). Every name here
  * is derived. It is a soldier's target (tlg_game_component0043c0c0.h's
- * Model00430580, registered "SoldierTarget"): the target's model is tested
+ * SoldierTarget, a registered name): the target's model is tested
  * for its type (0x57d8258) and handed to its check (0xac7e40 to 0xac7e5f),
  * and its node at +0x28, flag at +0x3c and vector at +0x40 are that class's. */
 #ifndef TLG_GAME_OBJECT004B63A0_H
@@ -18,7 +18,7 @@
  * 11 with the vectors at +0x40 and +0x50, then stores in the flag at +0x3c
  * whether the check FUN_004b63e0 fails when asked for (true when not asked).
  * The vectors' meaning and the check are not traced. */
-class Object004b63a0 : public Model00430580 /* derived name */
+class Object004b63a0 : public SoldierTarget /* derived name */
 {
   public:
     virtual void slot6();                                    /* derived name; not traced */

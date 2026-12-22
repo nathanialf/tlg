@@ -11,7 +11,7 @@ void *FUN_00ca21b0(void *block, unsigned size) /* derived name */
     if (block) {
         BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
         if (header->tag == 10) {
-            if (Owner05943280 *owner = D_5943280[header->owner])
+            if (Owner05943280 *owner = D_5943280[header->owner].get())
                 return owner->slot5(block, size, 32, 1);
         }
         return realloc(header, size);

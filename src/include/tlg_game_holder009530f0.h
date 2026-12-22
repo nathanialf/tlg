@@ -6,6 +6,7 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_nametable.h"
 
 /* derived names: a block of `size` bytes from the allocator at 0x5821088
@@ -103,18 +104,23 @@ struct Entry016ccc70 {                 /* derived name */
  * 1024 buckets of sessions from +0x38, an entry for each object keyed by its
  * address (FUN_00953730 and 0x9531c0 find it); it holds a session at +0x18
  * (FUN_009530f0), its own member: the destructor stores no vptr of a base
- * before releasing it (FUN_0137cfc0, round 1924S). Its destructor (leaf_0137cf90.cpp, the key function)
- * tears the members down, the last first. */
+ * before releasing it (FUN_0137cfc0, round 1924S). Its destructor
+ * (leaf_0137cf90.cpp, the key function) tears the members down, the last
+ * first. */
 class Object016ccc70 : public Counted00c14bc0 /* derived name */
 {
   public:
+    /* inlined where an entry of a "ParticleInstanceSet" makes its own
+     * (0x92cf28 to 0x92cf8c) */
+    Object016ccc70() : unknownc(0), unknown10(0), unknown14(0) {}
+
     virtual ~Object016ccc70();
 
     int unknownc;                              /* +0xc: a session's size is its multiple */
     int unknown10;                             /* +0x10 */
     int unknown14;                             /* +0x14: cleared by FUN_00952eb0 */
     AtomicRef0045c470<Object0137cf20> session; /* +0x18 */
-    Array05943280<Group00952eb0> groups;       /* +0x20 */
+    Array01343a80<Group00952eb0> groups;       /* +0x20: its lock word made free at 0x92cf69 */
     NameTable<Entry016ccc70, 1024> table;      /* +0x38 */
 };
 

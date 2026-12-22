@@ -39,10 +39,6 @@ static void makeObject(Object016baa48 *buffer) /* derived name */
  * paint buffer's flags set and 0x81 at its +0x10, bit 5 of the staging
  * buffer's, bit 0 of +0x80 of both; the paint buffer put in slot 13, each
  * given its object. The staging buffer is returned, null without the bit. */
-// NONMATCHING: 171/210 in a mini with leaf_00c69e10.cpp (slot() in line) and leaf_00cbc5a0.cpp (the
-// names' indexes kept in registers), 861 bytes against 868 (round 1440C, 3 compiles): registers only, the
-// staging buffer in rbx where the base has it in r12 (zeroed at entry) and the stack guard's address in
-// rcx where the base keeps it in rbx and loads it again after the staging buffer's flags
 Object016baa48 *FUN_009058d0(Owner00c69e10 *self, unsigned flags) /* derived name */
 {
     Object016baa48 *staging = 0; /* derived name */

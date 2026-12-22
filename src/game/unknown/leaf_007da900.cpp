@@ -151,10 +151,10 @@ inline void registerDecalPulseRedhot()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5819398) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -178,10 +178,10 @@ inline void registerDecalPulseRedhotGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58193a0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -234,10 +234,10 @@ inline void registerDecalFootPrint()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831528) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -259,10 +259,10 @@ inline void registerDecalFootPrintDef()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831530) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -296,10 +296,10 @@ inline void registerDecalFootPrintGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831538) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -326,10 +326,10 @@ inline void registerDecalParticleSpot()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58317c0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -351,10 +351,10 @@ inline void registerDecalParticleSpotDef()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58317c8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -384,10 +384,10 @@ inline void registerDecalParticleSpotGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58317d0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

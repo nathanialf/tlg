@@ -3,25 +3,18 @@
 #ifndef TLG_GAME_OBJECT016B1208_H
 #define TLG_GAME_OBJECT016B1208_H
 
+#include "tlg_game_array.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_entry009683f0.h"
 #include "tlg_game_object016ccdf0.h"
+#include "tlg_game_record009597e0.h"
 
-/* derived names: an object an entry below points to at +0x40, a component
- * (Object01343880: slot 24 of the class below hands it to FUN_00c5a160,
- * 0x968a1e): slot 13 of its vtable answers an int that slot 23 of the
- * class below tests; bit 0 of the word at +0x38 is set by slot 24 (`or
- * dword [rsi+0x38], 1` at 0x9689fc) */
-class Target016b1208 : public Object01343880 /* derived name */
+/* derived names: an object of an entry's array at +0x80, whose slot 0 slot
+ * 11 of the class below calls (0x96835e) */
+class Item009681e0 /* derived name */
 {
   public:
-    virtual void slot9();  /* derived name; not traced */
-    virtual void slot10(); /* derived name; not traced */
-    virtual void slot11(); /* derived name; not traced */
-    virtual void slot12(); /* derived name; not traced */
-    virtual int slot13();  /* derived name */
-
-    int unknown34; /* +0x34: not traced */
-    int flags38;   /* +0x38: derived name */
+    virtual void slot0(); /* derived name; not traced */
 };
 
 /* derived names: an element of the array the class below owns: 0x100 bytes,
@@ -32,13 +25,17 @@ class Entry016b1208 /* derived name */
   public:
     virtual ~Entry016b1208();
 
-    u8 unknown8[0x38];
-    Target016b1208 *unknown40; /* +0x40 */
-    u8 unknown48[0x98];
-    int unknowne0; /* +0xe0: set to 1 by slot 24 of the class below */
+    u8 unknown8[0x30];
+    Source0092da90 *source;    /* +0x38 */
+    Object009597e0 *unknown40; /* +0x40 */
+    u8 unknown48[0x38];
+    Array05943280<Item009681e0 *> items80; /* +0x80 */
+    u8 unknown98[0x48];
+    int unknowne0; /* +0xe0: set to 1 by slots 11 and 24 of the class below */
     /* +0xe4: flags, a word of bits: slot 24 tests bit 0 and clears bits 0
      * and 1 in one store, then bits 2 and 3 after the target's bit is set
-     * (0x9689e4 to 0x968a00) */
+     * (0x9689e4 to 0x968a00); slot 11 sets bit 1 where it is clear, then
+     * clears bits 2 and 3 (0x968386 to 0x96839a) */
     u32 flagse4; /* derived name */
     u8 unknowne8[0x8];
     int unknownf0; /* +0xf0: cleared by slot 24 of the class below */
@@ -67,7 +64,7 @@ class Object016b1208 : public Object016ccdf0 /* derived name */
     void slot8();               /* derived name: 0x968d50; not traced */
     virtual void slot9();       /* derived name; not traced */
     virtual void slot10();      /* derived name; not traced */
-    virtual void slot11();      /* derived name; not traced */
+    virtual void slot11();      /* derived name: 0x9681e0 */
     virtual void slot12();      /* derived name; not traced */
     virtual void slot13();      /* derived name; not traced */
     virtual void slot14();      /* derived name; not traced */

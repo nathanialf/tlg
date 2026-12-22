@@ -14,13 +14,13 @@ extern const float FLOAT_BOUND;
  * four 16-byte loads), +0x224 cleared and bit 1 of the flags set (`or byte
  * [rbx+0x20], 2`). */
 Object016b85e0::Object016b85e0(const Name &name)
-    : Object016b9108(name), unknown24(0), treeSize(0), lock2c(), readers{0}, parent(0),
+    : Object016b9108(name), unknown24(0), treeSize(0), lock2c(), readers(), parent(0),
       position(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f, 1.0f, 1.0f, 1.0f),
       rotation(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f), unknown120(0.0f, 0.0f, 0.0f, 1.0f),
       unknown140(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, 1.0f),
       localMin(FLOAT_BOUND, FLOAT_BOUND, FLOAT_BOUND, 1.0f), localMax(-1e9f, -1e9f, -1e9f, 1.0f),
       worldMin(1e9f, 1e9f, 1e9f, 1.0f), worldMax(-1e9f, -1e9f, -1e9f, 1.0f), index(-1),
-      unknown21c(1), unknown220(-1), readers22c{0}
+      unknown21c(1), unknown220(-1), readers22c()
 {
     const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
     const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};

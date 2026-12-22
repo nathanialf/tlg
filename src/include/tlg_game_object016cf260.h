@@ -46,6 +46,9 @@ struct Scaled00b3e690 { /* derived name */
  * poses to */
 struct PoseTarget016cf260;
 
+/* derived name: what slot 8 (FUN_01395e40, leaf_01395e40.cpp) is given */
+struct Argument01395e40;
+
 /* derived names: the bases at +0x38, +0x40 and +0x48 of the class at
  * 0x16cf260, one slot each (the thunks 0x1395c30, 0x1395c70 and 0x1395c80
  * in its vtable), and the one at +0x50, two slots (the thunk 0x1395c90, the
@@ -58,7 +61,9 @@ struct PoseTarget016cf260;
 class Base016cf260_38 /* derived name */
 {
   public:
-    virtual void slot0() = 0; /* derived name; not traced */
+    /* the class's slot 8 overrides it (0x1395c30 is FUN_01395e40's body, its
+     * fields 0x38 nearer: +0xa0 for +0xd8) */
+    virtual int FUN_01395e40(Argument01395e40 *argument) = 0;
 };
 
 class Base016cf260_40 /* derived name */
@@ -81,6 +86,38 @@ class Base016cf260_50 /* derived name */
     virtual void slot1();                  /* derived name; 0x1af750 */
 };
 
+/* derived names: what slot 9 of a swing set is given (FUN_00b3de50): the
+ * request of Object016cc6c0 (the description at +0x0, the target at +0x8)
+ * and at +0x18 the object whose scale the amplitudes take (0xb3e058) */
+struct Request016cf260 : Request016cc6c0 { /* derived name */
+    void *unknown10;                       /* +0x10: not read there */
+    Scaled00b3e690 *scaled;                /* +0x18 */
+};
+
+/* derived names: how the class below swings, a base of it without virtuals at
+ * +0x58: its fields are stored before the class's vptrs (0xb3e018 to
+ * 0xb3e05c, the vptrs from 0xb3e06a), the array at +0xd0 after them, and only
+ * a base is made before the vptrs */
+struct Swing016cf260 { /* derived name */
+
+    /* the request's object read last, when its field is made (0xb3e058, after
+     * the clears), as Object016cc6c0 reads its own */
+    explicit Swing016cf260(const Request016cf260 &request)
+        : unknown68(0), unknownc4(1.0f), unknownc8(request.scaled)
+    {
+    }
+
+    int unknown58; /* +0x58: nothing is swung when 0 (FUN_01396060) */
+    u8 unknown5c[0x4];
+    Target01395de0 *unknown60; /* +0x60: what slot 5 was last handed (FUN_01395de0) */
+    /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one
+     * swing (FUN_00b3e370) */
+    int unknown68;
+    Level01395e80 level6c; /* +0x6c */
+    float unknownc4; /* +0xc4: the wholeScale of the swing set's linked object (FUN_00b3e370) */
+    Scaled00b3e690 *unknownc8; /* +0xc8: read by FUN_00b3e690 */
+};
+
 /* derived names: the class whose vtable is at 0x16cf260
  * (config/vtables.derived.base.txt; stored by FUN_00b3de50, its
  * constructor), over Object016c7ae8 with the four bases above at +0x38 to
@@ -93,9 +130,16 @@ class Object016cf260 /* derived name */
       public Base016cf260_38,
       public Base016cf260_40,
       public Base016cf260_48,
-      public Base016cf260_50
+      public Base016cf260_50,
+      public Swing016cf260
 {
   public:
+    /* inlined in FUN_00b3de50 (0xb3dfaf to 0xb3e0f7) */
+    Object016cf260(TricoParticleSwingSetNormal *owner, const Request016cf260 &request)
+        : Object016c7ae8(owner, request), Swing016cf260(request)
+    {
+    }
+
     virtual ~Object016cf260();
     virtual unsigned slot3(); /* derived name; 0x58a0 (1), not traced */
     virtual unsigned slot4(); /* derived name; 0x1395db0, not traced */
@@ -108,7 +152,8 @@ class Object016cf260 /* derived name */
      * overriders the thunks of the bases' vtables reach; not traced but
      * slots 7, 9, 10, 11 and 13 */
     virtual void slot7(); /* derived name */
-    virtual void slot8(); /* derived name */
+    /* slot 8, the overrider of the base at +0x38's (0x1395c30) */
+    int FUN_01395e40(Argument01395e40 *argument);
     /* slot 9, FUN_01395e80 (leaf_01395e80.cpp): the items every entry of
      * the description names handed to FUN_00b3e690, first with the level
      * at +0x6c, then for each level of the array at +0xd0 from the last
@@ -128,8 +173,10 @@ class Object016cf260 /* derived name */
      * Object016cc450's first (its thunk 0x1395bd0 in the vtable of the base
      * at +0x10) */
     int FUN_0137ba60();
-    virtual void slot14(); /* derived name */
-    virtual void slot15(); /* derived name */
+    /* slots 14 and 15 (0x137c160, 0x137c170): the overriders of
+     * Object016cc450's other two, as in Object016cefb0 */
+    void FUN_0137ba50();
+    void FUN_0137ba70(int bits);
 
     /* FUN_00b3e370 (leaf_00b3e370.cpp): the levels taken from a swing set */
     void FUN_00b3e370(TricoParticleSwingSetNormal *set);
@@ -155,13 +202,6 @@ class Object016cf260 /* derived name */
      * constant level (leaf_00b3e690.cpp) */
     void FUN_00b3e690(Item01395e80 *item, const Level01395e80 *const &level);
 
-    int unknown58; /* +0x58: nothing is swung when 0 (FUN_01396060) */
-    u8 unknown5c[0x4];
-    Target01395de0 *unknown60; /* +0x60: what slot 5 was last handed (FUN_01395de0) */
-    int unknown68; /* +0x68: 1 when a swing set gave the array its levels, 0 when it had one swing (FUN_00b3e370) */
-    Level01395e80 level6c; /* +0x6c */
-    float unknownc4;       /* +0xc4: the float at +0x88 of the swing set's owner (FUN_00b3e370) */
-    Scaled00b3e690 *unknownc8; /* +0xc8: read by FUN_00b3e690 */
     /* +0xd0: an empty array after the constructor (FUN_00b3de50: +0xd0 to
      * +0xdf cleared in one store, the allocator's index at +0xe0, +0xe4
      * cleared); its elements 0x58 bytes (slot 9 steps through them from the

@@ -59,16 +59,14 @@ inline const Name &perpetualDataName() /* derived name */
  * (kind 0x1, flags 0x10000); "objectStatesSerialize" at +0x350 (kind 0xa, flags 0x10200);
  * "CameraRestart" at +0x338 (kind 0x0, flags 0x2); "sprayColor" at +0x33c (kind 0x9, flags 0x2);
  * then the registry's entry (0xa1bc1c) */
-// NONMATCHING: module only: 1934/1937 in the wide mini with leaf_00d0c810.cpp, 9394 bytes as the
-// base: the family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00a19910()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58270c8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

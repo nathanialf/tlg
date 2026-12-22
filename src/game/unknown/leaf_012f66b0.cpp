@@ -121,10 +121,10 @@ inline void registerCondorEndingAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ada600) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -141,10 +141,10 @@ inline void registerCondorEndingAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ada5f8) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -184,10 +184,10 @@ inline void registerCondorEndingAStreamTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ada7a0) {
             Array01343a80<Record002033c0> fields;
             fields.lock.lock();
@@ -200,10 +200,10 @@ inline void registerCondorEndingAStreamTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ada798) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;

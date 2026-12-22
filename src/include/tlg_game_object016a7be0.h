@@ -129,6 +129,29 @@ class Object016a7be0 : public Object01343880 /* derived name */
     HeapArray0029ce80<float> widths;
     HeapArray0029ce80<float> gearLimits;
 
+    /* the distance along the second track from `from` up to the first step
+     * inside [from, to] whose limit is below `level`, or `to - from` when
+     * there is none ("Ai2CheckPathWidths"): the three are arguments by value,
+     * read in their order before the walk (0x2a1d05, 0x2a1d0d, 0x2a1d23), the
+     * level already a whole number (rounded down ahead of the interval's
+     * read, 0x2a1d2f) */
+    float distanceAbove(float from, float to, unsigned level) const /* derived name */
+    {
+        float distance = to - from;
+        float sum = 0.0f;
+        for (unsigned i = 0; i < gearLimits.size(); ++i) {
+            const float at = (float)i * floorHeightInterval;
+            if (at >= from && at <= to) {
+                if (gearLimits.at(i) < level) {
+                    distance = sum;
+                    break;
+                }
+                sum += floorHeightInterval;
+            }
+        }
+        return distance;
+    }
+
     /* the lowest level of the first track between two times, the highest
      * one left (its own slot beside the readers', 0x2a163d: an inlined
      * local) */

@@ -300,10 +300,10 @@ inline void registerBhvNode()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5938140) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -320,10 +320,10 @@ inline void registerBhvNull()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5938148) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -342,10 +342,10 @@ inline void registerBhvSequence()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598cab8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -367,10 +367,10 @@ inline void registerBhvSelector()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598ca88) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -392,10 +392,10 @@ inline void registerBhvParallel()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598ca40) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -426,10 +426,10 @@ inline void registerBhvSwitch()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_59381b0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -456,10 +456,10 @@ inline void registerBhvCondition()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598c9a0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -481,10 +481,10 @@ inline void registerBhvLoop()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598c9e8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -515,10 +515,10 @@ inline void registerBhvModule()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5937ff0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -542,10 +542,10 @@ inline void registerBhvModuleImplementation()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5937fe8) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -564,10 +564,10 @@ inline void registerBhvInputFeed()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598c9b8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -591,10 +591,10 @@ inline void registerBhvSetData()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598cae8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -630,10 +630,10 @@ inline void registerBhvLuaScript()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5937cd8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -689,10 +689,10 @@ inline void registerBhvExtern()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5937b90) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -721,10 +721,10 @@ inline void registerBhvNodeInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5938160) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -755,10 +755,10 @@ inline void registerBhvNodeInstanceSet()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_59381a8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -780,10 +780,10 @@ inline void registerBhvSequenceInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598cac0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -805,10 +805,10 @@ inline void registerBhvSelectorInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598ca90) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -830,10 +830,10 @@ inline void registerBhvSwitchInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_59381b8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -857,10 +857,10 @@ inline void registerBhvInputFeedInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598c9c0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -882,10 +882,10 @@ inline void registerBhvSetDataInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598caf0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -904,10 +904,10 @@ inline void registerBhvExternInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5937b98) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

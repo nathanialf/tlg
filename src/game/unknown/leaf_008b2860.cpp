@@ -84,16 +84,14 @@ inline const Name &entityExtName() /* derived name */
  * (kind 0xa, flags 0x10013); "skipping_partial_object" at +0xf0 (kind 0xa, flags 0x10012);
  * "skipped_partial_object" at +0x138 (kind 0xa, flags 0x10013); "delay_frame" at +0x198 (kind 0x1,
  * flags 0x13); then the registry's entry (0x8b5072) */
-// NONMATCHING: module only: 2208/2211 in the wide mini with leaf_00d0c810.cpp, 10674 bytes as
-// the base: the family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_008b2860()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581f030) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

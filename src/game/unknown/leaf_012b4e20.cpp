@@ -117,10 +117,10 @@ inline void registerCondorLwAPa()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad9238) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -147,10 +147,10 @@ inline void registerCondorLwAPaInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad9230) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -190,10 +190,10 @@ inline void registerCondorLwAWhiteBoard()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ada3f0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -217,10 +217,10 @@ inline void registerCondorLwAWhiteBoardInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ada3e8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -261,10 +261,10 @@ inline void registerCondorLwAAnimFace()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad93d0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -283,10 +283,10 @@ inline void registerCondorLwAAnimFing()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad98f0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();

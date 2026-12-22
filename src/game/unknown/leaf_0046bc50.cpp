@@ -54,21 +54,16 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the class asked for */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
-// NONMATCHING: the class walk as leaf_0048fd50.cpp's (the parked unrotated loop); the reader's
-// stores are the base's with the object declared first. Round 1264D, mini with func_00503fb0.cpp:
-// 23/60, 214 bytes against 200: the null value is made before the read's test (`xor esi, esi;
-// test rax, rax`), the base tests first and makes it on the failure edges
 int FUN_0046bc50(lua_State *state) /* derived name */
 {
     Object016b9108 *read = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &read);
-    Object016b9108 *value = 0;
     if (read && read->isKindOf(D_57d4a68) && static_cast<Object0046bc50 *>(read)->unknown30 != 0) {
         Link0046bc50 *link = static_cast<Object0046bc50 *>(read)->unknown350->unknown50;
-        if (link)
-            value = link->unknown50->unknown28;
+        FUN_00c89360(state, link ? link->unknown50->unknown28 : 0);
+    } else {
+        FUN_00c89360(state, 0);
     }
-    FUN_00c89360(state, value);
     return 1;
 }

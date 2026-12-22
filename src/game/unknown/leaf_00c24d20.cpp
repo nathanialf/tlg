@@ -26,7 +26,7 @@ void FUN_00c24d20(Buffer00d650e0 *self, unsigned size, unsigned alignment) /* de
         return;
     self->reset();
     if (size) {
-        ThreadHeapScope05943280 scope(D_5943280[0]);
+        ThreadHeapScope05943280 scope(D_5943280[0].get());
         self->block = allocateHeapBlock(size, alignment);
         if (self->block)
             self->count = size;

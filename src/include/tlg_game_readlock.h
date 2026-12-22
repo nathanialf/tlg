@@ -13,6 +13,12 @@
  * 0x30]` for the call; round 569D: 758 such sites against 110 where the
  * drop reuses the call's address, Object016b85e0::findComponent's) */
 struct ReadLock01331c10 { /* derived name */
+
+    /* free from the start: the heap table's lock is a global whose file
+     * stores its 0 when it is initialised (`mov dword [0x5945290], 0` at
+     * 0xca23bf), as the entity's constructor does at +0x30 */
+    ReadLock01331c10() : count(0) {}
+
     /* volatile: readers and writers on other threads change it under lock
      * prefixes (`lock cmpxchg` at 0xc555ba, 0x1331c3c, 0xb45334, 0xe87b44,
      * 0xce1674; `lock dec` at 0x61bf88, 0x20d9f0, 0x134a3a0, 0xca28db,

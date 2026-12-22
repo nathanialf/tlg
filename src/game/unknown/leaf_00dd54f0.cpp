@@ -64,15 +64,6 @@ static inline int booleanAt(lua_State *s, int index)
  * "none" outside the frame, "nil", "true" or "false", a number as its
  * string, a string itself, the type's name and the object's address for
  * the rest (Lua's luaB_tostring past its metamethod). */
-// NONMATCHING: module only, and only once D_16bbfa0 is a constant object there: 1665 bytes for 1645 in
-// the mini leaf_00dd54f0.cpp + hks_assert.cpp (round 1772S, 2 compiles): the base loads the type's name
-// in the block of the call (0xdd5838 to 0xdd5846, after the object's address is found; only the index
-// is kept from the range test, `mov edi, eax` at 0xdd5651): the load of a constant object, sunk by the
-// code generator. The module's stand-in for D_16bbfa0 is a plain `global` (not `constant`), so the load
-// stays above the lookup and the name is held in a register across it. With a constant definition of
-// the 14 names in the mini (a probe file, not kept) the function is EQUAL: 401 instructions, 1645 bytes
-// (log/mini_dd54f0_c2.txt). What it waits for: the table defined const in the tree (its content
-// generated, D18) or claimed as a constant data object.
 void FUN_00dd54f0(lua_State *s, int index)
 {
     if (!(s != 0)) {

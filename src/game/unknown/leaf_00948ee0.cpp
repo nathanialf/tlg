@@ -170,7 +170,7 @@ int Object016b0f48::initialize()
     FUN_00c633b0(D_59396d0, D_582107c, Name(), linked88);
     nodes28.setSize(0x800);
     unknown2154 = 1;
-    void *block = D_5943280[0]->slot4(0x4000000, 0x20, 1);
+    void *block = D_5943280[0].get()->slot4(0x4000000, 0x20, 1);
     Object016b8bb0 *heap = new Object016b8bb0("particleAllocator");
     FUN_00c9e680(heap, block, 0x4000000);
     D_5821088.set(heap);

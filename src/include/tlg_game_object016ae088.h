@@ -18,25 +18,18 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
 
-/* derived names: the component of the type D_57db090 points to, as far
- * as FUN_008043f0 writes it (leaf_008043f0.cpp) */
-struct Component008043f0; /* derived name */
-
-class Object016ae1c0;
-
-/* derived names: an entry of 24 bytes of the array at +0x550 of
- * Object016ae088,
- * found by its component */
+/* derived names: an entry of 24 bytes of the manager's list at +0x550,
+ * found by its component (of the type D_57db090 points to) */
 struct Entry008043f0 { /* derived name */
 
-    bool operator==(const Component008043f0 *other) const
+    bool operator==(const Object016b9108 *other) const
     {
         return component == other;
     }
 
-    Component008043f0 *component; /* +0x0 */
-    Object016ae1c0 *sequence;     /* +0x8: the sequence that put it there (FUN_00803ed0) */
-    Object016b9108 *reference;    /* +0x10: the reference it was put there for */
+    Object016b9108 *component; /* +0x0 */
+    Object016b85e0 *sequence;  /* +0x8: the demo that put it there (FUN_00803ed0) */
+    Object016b9108 *reference; /* +0x10: the reference it was put there for */
 };
 
 /* derived names: an entry of a table of 1024 buckets whose value is a
@@ -102,7 +95,7 @@ struct EntryPool016ae088 { /* derived name */
             block = block->next;
         if (!block) {
             block = static_cast<EntryBlock016ae088 *>(
-                D_5943280[0]->slot4(sizeof(EntryBlock016ae088), 0x20, 1));
+                D_5943280[0].get()->slot4(sizeof(EntryBlock016ae088), 0x20, 1));
             block->used = 0;
             block->firstFree = 0;
             for (u32 i = 0; i < 127; ++i)
@@ -272,13 +265,16 @@ class Object016ae088 : public Object016c81c0 /* derived name */
  * leaf_007ec700.cpp) */
 void FUN_007ec700(Object016ae088 *self); /* derived name */
 
+/* derived name: every demo's functions put back, the characters' nodes let
+ * go, the first table and the list at +0x550 emptied (leaf_007f1290.cpp) */
+void FUN_007f1290(Object016ae088 *self); /* derived name */
+
+/* derived name: the command 3 given to the demo of a name, or to every
+ * demo for none (leaf_007f14a0.cpp) */
+void FUN_007f14a0(Object016ae088 *self, const Name *name); /* derived name */
+
 /* derived name: the pool given up and the list emptied, the first step of
  * the destructor (leaf_007ec5a0.cpp) */
 void FUN_007ec5a0(Object016ae088 *self); /* derived name */
-
-/* derived name: every sequence and every slot let go, the tables of the
- * components emptied (leaf_007f1290.cpp); the script function
- * "MSC_Demo_Stop" calls it (leaf_008d8e50.cpp) */
-void FUN_007f1290(Object016ae088 *self); /* derived name */
 
 #endif

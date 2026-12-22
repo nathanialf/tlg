@@ -356,7 +356,13 @@ struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
     u8 unknown288[0x8];
     Array05943280<FadeListenerEntry013d4610> listeners; /* +0x290 */
     int flags2a8; /* +0x2a8: the references to update, the listeners' slot 8 results */
-    u8 unknown2ac[0x2f0 - 0x2ac];
+    u8 unknown2ac[0x24];
+    /* +0x2d0, +0x2d4: two weights of the pointing camera's use, the greater
+     * kept by FUN_01015050 (0x10151a1), each tested against 1e-5 by
+     * FUN_0100e3e0 (0x100e448, 0x100e462) */
+    float unknown2d0;
+    float unknown2d4;
+    u8 unknown2d8[0x18];
     FadeSource00f6b880 *source; /* +0x2f0 */
     u8 unknown2f8[0x4f0 - 0x2f8];
     /* +0x4f0: one edge per kind of hang target (FUN_00f846e0 hands the model to

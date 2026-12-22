@@ -60,10 +60,10 @@ void FUN_00bdc120(Object016b9108 *(*create)(void *, const Name &),
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58b6280) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

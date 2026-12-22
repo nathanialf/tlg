@@ -30,7 +30,7 @@ extern const char D_15cb5e6[13];
 Name D_581a390(D_15cb5dd, false);
 Name D_581a394(D_15cb5e6, false);
 
-static Name D_581a250[] = {Name(D_1596ea2), Name(D_15c97b7), Name(D_1596ea9), Name(D_15c97a7)};
+Name D_581a250[] = {Name(D_1596ea2), Name(D_15c97b7), Name(D_1596ea9), Name(D_15c97a7)};
 
 Name D_581a260(D_15a16ac);
 Name D_5819a00(D_159a153);
@@ -111,7 +111,7 @@ void FUN_00804df0(Object00804df0 *, Object016ae1c0 *sequence) /* derived name */
 {
     sequence->setPosition(Float4A(VECTOR_W));
     sequence->setRotation(Float4A(VECTOR_W));
-    sequence->unknown414 = 1;
+    sequence->loaded = 1;
     loadNamed(sequence);
     for (unsigned i = 0; i < sequence->slots298.size(); ++i)
         emptyLinks(sequence, Slot016ae1c0::of(sequence->slots298.at(i).get())->links70);
@@ -128,11 +128,11 @@ void FUN_00804df0(Object00804df0 *, Object016ae1c0 *sequence) /* derived name */
  * unit's VECTOR_W lane by lane, then the class's own slot 8 in line (no
  * load of the vptr at 0x7f9331) */
 Object016ae1c0::Object016ae1c0(const Name &name)
-    : Object016b85e0(name), table260(0), name268(D_5819a00), unknown274(5), unknown278(0),
+    : Object016b85e0(name), table260(0), name268(D_5819a00), unknown274(5), unknown278(0), funcs(0),
       unknown2d0(0.0f, 0.0f, 0.0f, 0.0f), unknown2e0(0.0f, 0.0f, 0.0f, 0.0f),
       unknown2f0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown31c(7),
       step320(0), unknown328(0), time3c0(0.0f), flags3c4(0), flags3c8(0), unknown3d0(0),
-      unknown408(1), unknown40c(0), unknown410(0), unknown414(0), unknown41c(0), unknown420(0),
+      unknown408(1), unknown40c(0), unknown410(0), loaded(0), unknown41c(0), unknown420(0),
       unknown430(-1.0f), unknown434(0), unknown438(0)
 {
     Object016ae1c0::slot8();

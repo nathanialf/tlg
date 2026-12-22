@@ -39,7 +39,7 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     {
         if (this->count) {
             const unsigned bytes = this->capacity * sizeof(T);
-            Owner05943280 *first = D_5943280[this->allocator];
+            Owner05943280 *first = D_5943280[this->allocator].get();
             this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
             if (__has_trivial_copy(T)) {
                 memcpy(this->data, other.data, this->count * unsigned(sizeof(T)));
@@ -65,7 +65,7 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     {
         if (this->count) {
             const unsigned bytes = this->capacity * sizeof(T);
-            Owner05943280 *first = D_5943280[this->allocator];
+            Owner05943280 *first = D_5943280[this->allocator].get();
             this->data =
                 static_cast<T *>(reallocateOwnedBlock(this->data, bytes, alignof(T), first));
             if (__has_trivial_copy(T)) {
@@ -89,7 +89,7 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     explicit Array01343a80(unsigned size) : Array05943280<T>(size)
     {
         const unsigned bytes = this->capacity * sizeof(T);
-        Owner05943280 *first = D_5943280[this->allocator];
+        Owner05943280 *first = D_5943280[this->allocator].get();
         this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
     }
 
@@ -201,9 +201,9 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
         const unsigned size = count + other.count;
         if (capacity < size) {
             capacity = size;
-            data = static_cast<Ref00503fb0<Object016b9108> *>(
-                reallocateOwnedBlock(data, size * sizeof(Ref00503fb0<Object016b9108>),
-                                     alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+            data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateOwnedBlock(
+                data, size * sizeof(Ref00503fb0<Object016b9108>),
+                alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator].get()));
         }
         for (const Ref00503fb0<Object016b9108> *value = other.begin(), *last = other.end();
              value != last; ++value)
@@ -225,8 +225,8 @@ template <class T> void RefArray0134f620<T>::clear()
     count = 0;
     if (capacity != 0) {
         capacity = 0;
-        data = static_cast<Ref00503fb0<Object016b9108> *>(
-            reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+        data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateBlock(
+            data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator].get()));
     }
 }
 
@@ -238,7 +238,7 @@ template <class T> void RefArray0134f620<T>::clearOwned()
     if (capacity != 0) {
         capacity = 0;
         data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateOwnedBlock(
-            data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+            data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator].get()));
     }
 }
 
@@ -250,7 +250,7 @@ template <class T> void RefArray0134f620<T>::clear(unsigned size)
     if (capacity != size) {
         capacity = size;
         const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
     }
@@ -281,7 +281,7 @@ template <class T> void RefArray0134f620<T>::setSize(unsigned size)
     if (capacity != size) {
         capacity = size;
         const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
     }

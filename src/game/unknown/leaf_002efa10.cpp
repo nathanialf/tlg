@@ -255,17 +255,14 @@ inline Object016c7020 &debugFlagsNames057ccf18() /* derived name */
  * "proxyPositionHistory" at +0x1980 (kind 0xc, flags 0x10012); "enableRegulationCheck" at +0x19f0
  * (kind 0x0); "req_slide_rot_angle" at +0x1a84 (kind 0x4); "do_st_suspend" at +0x1a40 (kind 0x0);
  * then the registry's entry (0x2f96b0) */
-// NONMATCHING: module only: 8462/8465 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134a310.cpp, 40514 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_002efa10()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cc6c8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

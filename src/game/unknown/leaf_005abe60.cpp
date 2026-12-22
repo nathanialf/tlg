@@ -77,17 +77,14 @@ inline Object016c73f0 &gazeTargetTypeNames057fd4b0() /* derived name */
  * +0x1e58 (kind 0x0, flags 0x10000); "strokeHandCrossFilteringPairB" at +0x1e70 (kind 0x0, flags
  * 0x10000); "FootContact_velo" at +0x1e88 (kind 0x7, flags 0x10000); then the registry's entry
  * (0x5b0300) */
-// NONMATCHING: module only: 3698/3701 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134b170.cpp, 17986 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_005abe60()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57fd498) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

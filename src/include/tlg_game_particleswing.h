@@ -3,7 +3,7 @@
  * executable's own (its type registrations in FUN_0092ddb0:
  * "ParticleObject" 0x40 bytes, "TricoSwingObjectFactory" 0x40,
  * "ParticleSwingObjectInformation" 0x58, "TricoParticleSwingSetNormal" 0x70
- * with the array "ParticlePositionSwing" at +0x58, "TricoParticleSwingNormal"
+ * with the array "ParticlePositionSwing" at +0x58: tlg_game_multibase.h, "TricoParticleSwingNormal"
  * 0x98 with "amplitude" at +0x40 to "cycleOffsetRange" at +0x8c,
  * "ParticlePositionSwing" 0x98); every other name is derived. */
 #ifndef TLG_GAME_PARTICLESWING_H
@@ -73,38 +73,5 @@ static_assert(sizeof(TricoParticleSwingNormal) == 0x98,
 class ParticlePositionSwing : public TricoParticleSwingNormal
 {
 };
-
-class TricoSwingObjectFactory : public ParticleObject
-{
-};
-
-/* derived name: what the information's pointer at +0x40 holds, as
- * FUN_00b3e370 reads it: a float at +0x88 (the amplitudes' scale:
- * FUN_00b3e690 multiplies by the copy of it); the rest is not traced */
-struct SwingOwner00b3e370 { /* derived name */
-    u8 unknown0[0x88];
-    float unknown88; /* +0x88 */
-};
-
-class ParticleSwingObjectInformation : public TricoSwingObjectFactory
-{
-  public:
-    SwingOwner00b3e370 *unknown40; /* +0x40 (derived name) */
-
-  private:
-    u8 unknown48[0x10];
-};
-
-static_assert(sizeof(ParticleSwingObjectInformation) == 0x58,
-              "ParticleSwingObjectInformation is registered with 0x58 bytes");
-
-class TricoParticleSwingSetNormal : public ParticleSwingObjectInformation
-{
-  public:
-    Array05943280<ParticlePositionSwing *> swings; /* +0x58: "ParticlePositionSwing" */
-};
-
-static_assert(sizeof(TricoParticleSwingSetNormal) == 0x70,
-              "TricoParticleSwingSetNormal is registered with 0x70 bytes");
 
 #endif

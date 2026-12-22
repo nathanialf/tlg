@@ -1537,12 +1537,6 @@ inline void Component057d4a68::die(int type)
  * the four "DeadType_Condor_" names); then, with or without a component or
  * an event, the event "Ai2.BattleScript.Soldier.OnDyingStart" is handed on
  * with the event's two names (FUN_00ad4580) */
-// NONMATCHING: FUN_00ad0a80: 910 against 910 bytes (mini with func_00503fb0.cpp and leaf_00c831d0.cpp),
-// 24 of 239 instructions: with FUN_00ad4580 in the module the last name's index stays in ebx over its
-// call as in the base (round 885E). Left: register allocation from 0xad0add: the base lets the stack
-// guard's address go from r13 (the node's flags take it, `movzx r13d, word [r15+0x16]`) and reads it
-// again (`mov r13, [rip+guard]` at 0xad0af6); this build keeps the guard and saves r14 instead
-// (`mov [rbp-0x40], r14; mov r14, r13`). The same class as leaf_00dbc620.cpp's.
 void FUN_00ad0a80(MarkerEvent00ad3090 *event) /* derived name */
 {
     Name &name = event->unknown10;

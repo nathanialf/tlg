@@ -63,21 +63,25 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
     }
 
     /* the node at +0x80 let go: its components of two types first lose
-     * their names, unless the table's list holds the first (the table may
-     * be null), then the reference is emptied; the slots at +0xa0 cleared
+     * their names, unless the manager's list holds the first (the manager
+     * may be null), then the reference is emptied; the slots at +0xa0 cleared
      * in any case (FUN_007f1290, FUN_007f9b40; leaf_008043f0.cpp) */
-    void FUN_007f4cd0(Object016ae088 *table); /* derived name */
+    void FUN_007f4cd0(Object016ae088 *manager); /* derived name */
 
     u8 unknown24[0x8];
     Name name2c; /* +0x2c */
     Name name30; /* +0x30 */
     u8 unknown34[0x3c];
     Links00804df0 *links70; /* +0x70 */
-    u8 unknown78[0x8];
+    u8 unknown78[0x4];
+    int flags;                                   /* +0x7c */
     AtomicRef0045c470<Object016b85e0> unknown80; /* +0x80: the slot's node */
-    u8 unknown88[0x18];
-    Slots0136efa0 slotsa0; /* +0xa0 */
+    RefArray0134f620<Object016b85e0> entities88; /* +0x88: the equipment made for it (0x7f0e19) */
+    Slots0136efa0 slotsa0;                       /* +0xa0 */
+    int isWarp;                                  /* +0x130 */
 };
+
+extern Type00503fb0 *D_58199f8; /* the type "DemoRoot" registers */
 
 /* derived name: what the pointer at +0x328 points to; not traced
  * (FUN_007fa080 reads it) */
@@ -167,7 +171,8 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
     Name name26c;                                             /* +0x26c */
     Name name270;                                             /* +0x270 */
     int unknown274;                                           /* +0x274: 1 or 4 from FUN_008028b0 */
-    void *unknown278; /* +0x278: null from the constructor; not traced */
+    int unknown278; /* +0x278: the last pass's +0x274 (0x7fedaa) */
+    int funcs;      /* +0x27c: bit 1 set by "ResetUseInfo" (0x7ee21c) */
     /* +0x280 and +0x298: references to the root class whose objects are
      * Entry016ae1c0 and Slot016ae1c0 (the arrays' destructor is the one
      * over the root's references, 0x134f620, called for both) */
@@ -209,7 +214,7 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
      * from FUN_00805320 */
     int unknown40c;
     int unknown410;                      /* +0x410: 0 from the constructor */
-    int unknown414;                      /* +0x414: 1 from FUN_00804df0 */
+    int loaded;                          /* +0x414: 1 from FUN_00804df0 */
     Name name418;                        /* +0x418 */
     int unknown41c;                      /* +0x41c: 0 from the constructor */
     int unknown420;                      /* +0x420: the same (nothing stored at +0x424) */
@@ -218,5 +223,9 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
     int unknown434;                      /* +0x434: 0 from the constructor */
     int unknown438;                      /* +0x438: the same */
 };
+
+/* derived name: the length in frames of the demo's current state by its
+ * transCond (leaf_00804640.cpp) */
+int FUN_00804640(Object016ae1c0 *self);
 
 #endif

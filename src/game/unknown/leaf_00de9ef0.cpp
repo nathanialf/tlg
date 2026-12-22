@@ -18,15 +18,6 @@ extern int HksCollector::HksGcWeights::*const D_151f030[12];
  * that is not a weight's, a value that is no number or a negative one is
  * an error, as is an empty table. The collector's scale follows from the
  * new weights. No result. derived name. */
-// NONMATCHING: module only (round 2070S): through the header's hksi_lua_next (both sites' pops in their own
-// blocks, as the base's) EQUAL in a mini with hks_assert.cpp alone (145 instructions, 576 bytes); 560 bytes
-// for 576 in a mini with vm-aux.cpp first, as the whole module has it: this unit's lua_State is the
-// module's renamed copy (HksCollector's `int (*)(lua_State *)` member converted as `{}*` here, the
-// module's FUN_00deb930 shows the same, lua_State.570), so the calls of FUN_00dbe320 take a bitcast of
-// the state that LICM puts in the loop's preheader; the block is then not empty, CodeGenPrepare keeps it
-// and MachineLICM hoists the names' address and the zero of the weight's test out of the loop (the base
-// has no preheader: `lea r15, [rip+...]` in the loop, 0xde9fd0; `vxorps; vucomiss` 0xdea020; ours the
-// zero folded to a constant-pool load), and the stack guard's address is kept in r13 in the base only.
 int FUN_00de9ef0(lua_State *state)
 {
     hksL_checktable(state, -1);

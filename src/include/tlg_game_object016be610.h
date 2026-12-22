@@ -6,6 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
+#include "tlg_game_object00cef230.h"
 #include "tlg_lib_unknown.h"
 
 /* derived names: an entry of the table at +0x8 of Object016be610, 0x18
@@ -33,7 +34,7 @@ class Object016be610 /* derived name */
      * +0x1028 to +0x1052 zero */
     Object016be610()
         : pages1028(0), materials1030(0), motionProperties1038(0), bodyQualities1040(0),
-          buffer1048(0), unknown1050(0)
+          bodies1048(0), bodyCount1050(0)
     {
     }
 
@@ -44,6 +45,10 @@ class Object016be610 /* derived name */
      * description; 1, or 0 once one could not be had */
     int FUN_00ea4f80(); /* derived name */
 
+    /* slot 16, FUN_00eaa870 (leaf_00eaa870.cpp): a body handed back: one of
+     * type 7 is taken out of the table below, then the body is deleted */
+    void FUN_00eaa870(Object00cef230 *body); /* derived name */
+
   private:
     NameTable<Entry016be610, 512> entries8; /* +0x8 */
     /* +0x1028: four library objects, their constructors' calls in
@@ -53,8 +58,10 @@ class Object016be610 /* derived name */
     hknpMaterialLibrary *materials1030;
     hknpMotionPropertiesLibrary *motionProperties1038;
     hknpBodyQualityLibrary *bodyQualities1040;
-    u8 *buffer1048;  /* +0x1048: deleted (operator delete[]) by the destructor */
-    u16 unknown1050; /* +0x1050: 0 from the constructor; not traced */
+    /* +0x1048: the bodies of type 7, 0x400 at most (0xea9e16), each holding
+     * its index here at +0x34 (0xea9f69); deleted by the destructor */
+    Object00cef230 **bodies1048;
+    u16 bodyCount1050; /* +0x1050: how many are in the table */
 };
 
 #endif

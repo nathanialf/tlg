@@ -353,7 +353,8 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
     state:
 
       1. what it reaches: the unit's own uniquely named internal objects and
-         functions its IR body references, those the module object still
+         functions its IR body references, and the external objects the
+         unit defines (D143), those the module object still
          holds (a constant folded into its readers, a static function the
          link took in line, has no symbol left; what such a function
          references counts as reached through it), directly or through the
@@ -403,94 +404,116 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
         # names that are the unit's alone and that no link renames: internal,
         # defined by no other game file, not compiler-given, no `.N` of the
         # link's form
-        own = {n for n, (lk, _tls) in unit.defs.items()
-               if lk in gm.LOCAL and n not in renamed and not gm.compiler_local(n) and "." not in n}
-        stable = {n for n in refs if not gm.compiler_local(n) and n not in renamed and "." not in n}
-        funcs = object_functions(obj)
-        # a piece of one of the unit's own statics the link stage split
-        # (`<name>.<i>...`, SPLIT_PIECE) is that static
-        def whole(symbol: str) -> str:
-            m = SPLIT_PIECE.match(symbol)
-            return m.group(1) if m and m.group(1) in own else symbol
+        local_own = {n for n, (lk, _tls) in unit.defs.items()
+                     if lk in gm.LOCAL and n not in renamed and not gm.compiler_local(n) and "." not in n}
+        # (D143) or an external OBJECT (`D_<hex>`): one strong definition of
+        # an external name is all a link allows, so the name is this unit's
+        # alone as well (not an external function: the link may reach it by
+        # another of its names, a destructor's D2 for its D1). The proof runs
+        # on the internal names first; what that leaves unproven is tried
+        # again with the external objects, and a name proven on the internal
+        # names keeps that proof
+        wide_own = local_own | {n for n, (lk, _tls) in unit.defs.items()
+                                if lk == "external" and n.startswith("D_") and n not in refs
+                                and n not in renamed and "." not in n}
+        passes: list[tuple[dict[str, str], dict[str, str]]] = []
+        for own in ((local_own, wide_own) if wide_own != local_own else (local_own,)):
+            aliases, why = {}, {}
+            stable = {n for n in refs if not gm.compiler_local(n) and n not in renamed and "." not in n}
+            funcs = object_functions(obj)
+            # a piece of one of the unit's own statics the link stage split
+            # (`<name>.<i>...`, SPLIT_PIECE) is that static
+            def whole(symbol: str) -> str:
+                m = SPLIT_PIECE.match(symbol)
+                return m.group(1) if m and m.group(1) in own else symbol
 
-        cands = {c: {whole(r.symbol) for r in rl} for c, (_b, rl) in funcs.items() if gm.compiler_local(c)}
-        ctors = init_array_targets(obj)
-        # the unit's own objects and functions the module object still holds:
-        # a constant folded into its readers or a file's static function the
-        # link took in line has no symbol left, so no relocation can name it
-        kept = {whole(s) for s in object_symbol_names(obj)} & own
+            cands = {c: {whole(r.symbol) for r in rl} for c, (_b, rl) in funcs.items() if gm.compiler_local(c)}
+            ctors = init_array_targets(obj)
+            # the unit's own objects and functions the module object still holds:
+            # a constant folded into its readers or a file's static function the
+            # link took in line has no symbol left, so no relocation can name it
+            kept = {whole(s) for s in object_symbol_names(obj)} & own
 
-        def closure(n: str, seen: frozenset = frozenset()) -> set[str]:
-            out = set(refs.get(n, set()))
-            for g in refs.get(n, set()):
-                if (gm.compiler_local(g) or (g in own and g not in kept)) and g in refs and g not in seen and g != n:
-                    out |= closure(g, seen | {n})
-            return out
+            def closure(n: str, seen: frozenset = frozenset()) -> set[str]:
+                out = set(refs.get(n, set()))
+                for g in refs.get(n, set()):
+                    if (gm.compiler_local(g) or (g in own and g not in kept)) and g in refs and g not in seen and g != n:
+                        out |= closure(g, seen | {n})
+                return out
 
-        reach = {n: closure(n) & kept for n in names}
-        inlined: set[str] = set()
+            reach = {n: closure(n) & kept for n in names}
+            inlined: set[str] = set()
 
-        def anchors_of(n: str, seen: frozenset = frozenset()) -> tuple[list[str], str]:
-            out: list[str] = []
-            for f in sorted(f for f in refs if n in refs[f] and f != n):
-                if f in stable:
-                    if f in funcs:
-                        out.append(f)
-                elif f in aliases:
-                    out.append(aliases[f])
-                elif f in inlined and f not in seen:
-                    sub, bad = anchors_of(f, seen | {n})
+            def anchors_of(n: str, seen: frozenset = frozenset()) -> tuple[list[str], str]:
+                out: list[str] = []
+                for f in sorted(f for f in refs if n in refs[f] and f != n):
+                    if f in stable:
+                        if f in funcs:
+                            out.append(f)
+                    elif f in aliases:
+                        out.append(aliases[f])
+                    elif f in inlined and f not in seen:
+                        sub, bad = anchors_of(f, seen | {n})
+                        if bad:
+                            return [], bad
+                        out += sub
+                    elif gm.compiler_local(f):
+                        return [], f"its referrer {f} is not proven ({why.get(f, 'not examined')})"
+                return out, ""
+
+            for n in names:
+                kind = gm.compiler_kind(n)
+                if not reach[n]:
+                    if (n.startswith("_GLOBAL__sub_I_") and n not in renamed and n in funcs and n in ctors
+                            and sum(1 for t in by_tu.values() if n in t) == 1):
+                        # a file's initializer whose objects are all the unit's
+                        # own but none uniquely named (header statics, renamed by
+                        # the link; external objects): its name, from the file's
+                        # name, is defined by this unit alone, so the link keeps it,
+                        # and the constructor table points at it
+                        aliases[n] = n
+                        continue
+                    why[n] = "its IR body reaches none of the unit's own named objects"
+                    continue
+                twins = [m for m in names if m != n and gm.compiler_kind(m) == kind and reach[m] == reach[n]]
+                if twins:
+                    why[n] = f"{twins[0]} reaches the same objects ({', '.join(sorted(reach[n]))})"
+                    continue
+                mine = {c: rs for c, rs in cands.items() if gm.compiler_kind(c) == kind and rs & own == reach[n]}
+                if n.startswith("_GLOBAL__sub_I_"):
+                    hits = [c for c in mine if c in ctors]
+                    anchors = [".ctors"]
+                else:
+                    anchors, bad = anchors_of(n)
                     if bad:
-                        return [], bad
-                    out += sub
-                elif gm.compiler_local(f):
-                    return [], f"its referrer {f} is not proven ({why.get(f, 'not examined')})"
-            return out, ""
-
-        for n in names:
-            kind = gm.compiler_kind(n)
-            if not reach[n]:
-                if (n.startswith("_GLOBAL__sub_I_") and n not in renamed and n in funcs and n in ctors
-                        and sum(1 for t in by_tu.values() if n in t) == 1):
-                    # a file's initializer whose objects are all the unit's
-                    # own but none uniquely named (header statics, renamed by
-                    # the link; external objects): its name, from the file's
-                    # name, is defined by this unit alone, so the link keeps it,
-                    # and the constructor table points at it
-                    aliases[n] = n
-                    continue
-                why[n] = "its IR body reaches none of the unit's own named objects"
-                continue
-            twins = [m for m in names if m != n and gm.compiler_kind(m) == kind and reach[m] == reach[n]]
-            if twins:
-                why[n] = f"{twins[0]} reaches the same objects ({', '.join(sorted(reach[n]))})"
-                continue
-            mine = {c: rs for c, rs in cands.items() if gm.compiler_kind(c) == kind and rs & own == reach[n]}
-            if n.startswith("_GLOBAL__sub_I_"):
-                hits = [c for c in mine if c in ctors]
-                anchors = [".ctors"]
-            else:
-                anchors, bad = anchors_of(n)
-                if bad:
-                    why[n] = bad
-                    continue
-                if not anchors:
-                    if not mine and kind == "__cxx_global_var_init":
+                        why[n] = bad
+                        continue
+                    if not anchors:
+                        if not mine and kind == "__cxx_global_var_init":
+                            inlined.add(n)
+                            why[n] = "the module keeps no function of it (inlined into its referrer)"
+                            continue
+                        why[n] = "no function of the unit that references it in its IR is in the module object"
+                        continue
+                    hits = [c for c, rs in mine.items() if all(c in {r.symbol for r in funcs[f][1]} for f in anchors)]
+                    if not hits and not mine and kind == "__cxx_global_var_init":
                         inlined.add(n)
                         why[n] = "the module keeps no function of it (inlined into its referrer)"
                         continue
-                    why[n] = "no function of the unit that references it in its IR is in the module object"
-                    continue
-                hits = [c for c, rs in mine.items() if all(c in {r.symbol for r in funcs[f][1]} for f in anchors)]
-                if not hits and not mine and kind == "__cxx_global_var_init":
-                    inlined.add(n)
-                    why[n] = "the module keeps no function of it (inlined into its referrer)"
-                    continue
-            if len(hits) == 1:
-                aliases[n] = hits[0]
-            else:
-                why[n] = (f"{len(hits)} module functions reach {', '.join(sorted(reach[n]))} and are "
-                          f"referenced by {', '.join(anchors)}" + (f" ({', '.join(sorted(hits))})" if hits else ""))
+                if len(hits) == 1:
+                    aliases[n] = hits[0]
+                else:
+                    why[n] = (f"{len(hits)} module functions reach {', '.join(sorted(reach[n]))} and are "
+                              f"referenced by {', '.join(anchors)}" + (f" ({', '.join(sorted(hits))})" if hits else ""))
+            passes.append((aliases, why))
+            if not any(n not in aliases for n in names):
+                break
+        aliases = dict(passes[-1][0])
+        aliases.update(passes[0][0])
+        why = {n: w for n, w in passes[-1][1].items() if n not in aliases}
+        for n, w in passes[0][1].items():
+            if n not in aliases:
+                why.setdefault(n, w)
     _ALIASES[key] = (aliases, why)
     return aliases, why
 

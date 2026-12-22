@@ -96,6 +96,8 @@ template <size_t Size, unsigned N> struct PoolBlock00205f60 {
 template <class T, unsigned N> struct Pool00205f60 {
     typedef PoolBlock00205f60<sizeof(T), N> Block;
 
+    Pool00205f60() : blocks(0) {}
+
     /* the blocks given back first to last, the head stored after each
      * (0xc6a628 to 0xc6a695) */
     ~Pool00205f60()
@@ -118,7 +120,7 @@ template <class T, unsigned N> struct Pool00205f60 {
         while (block && block->isFull())
             block = block->next;
         if (!block) {
-            block = static_cast<Block *>(D_5943280[0]->slot4(sizeof(Block), 0x20, 1));
+            block = static_cast<Block *>(D_5943280[0].get()->slot4(sizeof(Block), 0x20, 1));
             block->reset();
             block->next = blocks;
             blocks = block;
@@ -151,7 +153,7 @@ template <class T, unsigned N> struct Pool00205f60 {
 /* derived name: a string's copy in a block of the table's first heap */
 inline char *copyString(const char *string)
 {
-    ThreadHeapScope05943280 scope(D_5943280[0]);
+    ThreadHeapScope05943280 scope(D_5943280[0].get());
     const u32 length = strlen(string);
     return strcpy(static_cast<char *>(allocateHeapBlock(length + 1, 0x20)), string);
 }
@@ -161,6 +163,16 @@ inline char *copyString(const char *string)
 template <class T, unsigned N> class Table00205f60
 {
   public:
+    /* the lock and the count, the pool empty and its lock free, then the
+     * buckets cleared (`mov dword [rbx+0x130], 0` to `mov dword
+     * [rbx+0x548], 0`, then memset of 0x400 bytes at +0x138, 0x7eacd8 to
+     * 0x7ead01) */
+    Table00205f60() : count(0)
+    {
+        for (u32 i = 0; i < N; ++i)
+            buckets[i] = 0;
+    }
+
     /* emptied, then the pool's blocks given back (0xc6a620) */
     ~Table00205f60()
     {
@@ -168,6 +180,7 @@ template <class T, unsigned N> class Table00205f60
     }
 
     void add(const char *key, T value);
+    bool find(const char *key, T &found);
     void remove(const char *key);
     void clear();
 
@@ -238,6 +251,44 @@ template <class T, unsigned N> void Table00205f60<T, N>::add(const char *key, T 
         buckets[bucket] = entry;
     lock.unlock();
     ++count;
+}
+
+/* the value of a key, its entry moved to its bucket's head under the lock
+ * when it is not there already (in line at 0x7f0943 to 0x7f0c34) */
+template <class T, unsigned N> bool Table00205f60<T, N>::find(const char *key, T &found)
+{
+    if (!key || count == 0)
+        return false;
+    const u32 hash = hashString(key);
+    const u32 bucket = hash & (N - 1);
+    Entry *previous = 0;
+    Entry *entry;
+    for (entry = buckets[bucket]; entry; entry = entry->next) {
+        if (entry->hash == hash) {
+            const char *a = entry->key;
+            if (a == key)
+                break;
+            const char *b = key;
+            while (*a && *a == *b) {
+                ++a;
+                ++b;
+            }
+            if (*a == *b)
+                break;
+        }
+        previous = entry;
+    }
+    if (!entry)
+        return false;
+    if (previous) {
+        lock.lock();
+        previous->next = entry->next;
+        entry->next = buckets[bucket];
+        buckets[bucket] = entry;
+        lock.unlock();
+    }
+    found = entry->value;
+    return true;
 }
 
 /* the entry of a key taken out, when there is one: found as the add finds

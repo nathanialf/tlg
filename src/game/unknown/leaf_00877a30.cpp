@@ -43,17 +43,15 @@ inline const Name &pointName() /* derived name */
  * +0x28 (kind 0x1, flags 0); "m_startTangentIndex" at +0x2c (kind 0x1, flags 0);
  * "m_endTangentIndex" at +0x30 (kind 0x1, flags 0); "time" at +0x34 (kind 0x4, flags 0); then the
  * registry's entry (0x87841b) */
-// NONMATCHING: module only: 619/622 in the wide mini, the family's post-RA residual only
-// (round 1850F, leaf_007b1760.cpp)
 void FUN_00877a30(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e3e0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

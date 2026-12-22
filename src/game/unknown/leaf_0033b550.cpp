@@ -57,18 +57,15 @@ inline Object016c72e0 &debugExecNames057ce310() /* derived name */
  * (kind 0x1); "updateCellMax" at +0x444 (kind 0x1); "safeThr" at +0x448 (kind 0x4); "debugDisp" at
  * +0x454 (kind 0x1, on the table debugDispNames); "debugExec" at +0x450 (kind 0x0, on the table
  * debugExecNames); then the registry's entry (0x33c5ce) */
-// NONMATCHING: module only: 962/965 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134a310.cpp, 4642 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_0033b550(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57ce1c0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

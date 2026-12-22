@@ -110,10 +110,10 @@ inline void registerFlowAbs()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8c750) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -143,10 +143,10 @@ inline void registerFlowEase()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8c890) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -188,10 +188,10 @@ inline void registerFlowNormalize()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8caf8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -221,10 +221,10 @@ inline void registerFlowPlug()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8cc38) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

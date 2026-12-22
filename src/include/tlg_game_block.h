@@ -13,6 +13,7 @@
 #include <stdlib.h>
 
 #include "tlg_types.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
 struct BlockHeader05943280 { /* derived name */
@@ -77,7 +78,12 @@ class Owner05943280 : public Object00c9cf90 /* derived name */
     virtual void slot6(void *block, int value); /* derived name; not traced */
 };
 
-extern Owner05943280 *D_5943280[];
+enum { HEAP_TABLE_SIZE = 0x400 }; /* derived name */
+
+/* the heaps, each held by a counted reference (func_00ca2280.cpp: the
+ * array's destructor FUN_00ca23f0 drops them, the last first; a heap puts
+ * itself in by exchange, 0xc9cd10) */
+extern Ref00503fb0<Owner05943280> D_5943280[HEAP_TABLE_SIZE];
 
 extern __thread Owner05943280 *D_16dc090; /* derived name: the calling thread's heap */
 
@@ -105,7 +111,7 @@ class ThreadHeapScope05943280
     {
         Owner05943280 *previous = D_16dc090; /* derived name */
         if (!previous) {
-            previous = D_5943280[0];
+            previous = D_5943280[0].get();
             D_16dc090 = previous;
         }
         saved = previous;
@@ -131,7 +137,7 @@ inline void *allocateBlock(unsigned size, unsigned alignment)
         return 0;
     Owner05943280 *heap = D_16dc090;
     if (!heap) {
-        heap = D_5943280[0];
+        heap = D_5943280[0].get();
         D_16dc090 = heap;
         if (!heap)
             return malloc(size);
@@ -152,7 +158,7 @@ inline void releaseBlock(void *block) /* derived name */
         return;
     const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
     if (header->tag == 10) {
-        Owner05943280 *owner = D_5943280[header->owner];
+        Owner05943280 *owner = D_5943280[header->owner].get();
         if (owner) {
             owner->slot6(block, 1);
             return;
@@ -175,7 +181,7 @@ inline void *reallocateBlock(void *block, unsigned size, unsigned alignment,
 {
     if (block) {
         const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
-        return D_5943280[header->owner]->slot5(block, size, alignment, 1);
+        return D_5943280[header->owner].get()->slot5(block, size, alignment, 1);
     }
     return first->slot4(size, alignment, 1);
 }
@@ -204,7 +210,7 @@ inline void *reallocateOwnedBlock(void *block, unsigned size, unsigned alignment
     const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
     Owner05943280 *owner = 0;
     if (header->tag == 10)
-        owner = D_5943280[header->owner];
+        owner = D_5943280[header->owner].get();
     return owner->slot5(block, size, alignment, 1);
 }
 

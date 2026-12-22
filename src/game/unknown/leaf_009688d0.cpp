@@ -15,7 +15,7 @@ void Object016b1208::FUN_009688d0()
             Entry016b1208 &entry = entries50[i];
             if (entry.flagse4 & 1) {
                 entry.flagse4 &= ~3u;
-                entry.unknown40->flags38 |= 1;
+                entry.unknown40->renderableFlags |= 1;
                 entry.flagse4 &= ~0xcu;
                 entry.unknowne0 = 1;
                 entry.unknownf0 = 0;

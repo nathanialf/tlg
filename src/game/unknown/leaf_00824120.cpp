@@ -123,10 +123,10 @@ inline void registerPathManager()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581bb90) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -161,10 +161,10 @@ inline void registerPathNode()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b928) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -188,10 +188,10 @@ inline void registerPathEdge()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b930) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -229,10 +229,10 @@ inline void registerPath()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b938) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

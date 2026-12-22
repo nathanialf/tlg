@@ -36,11 +36,13 @@ struct List0138c3b0 { /* derived name */
         lock.unlock();
     }
 
-    Object016b9108 *head;          /* +0x0: the newest object added */
-    void *first8;                  /* +0x8 */
-    void *unknown10;               /* +0x10: null when made; not traced */
-    Array01343a80<void *> block18; /* +0x18: its elements not traced */
-    int unknown30;                 /* +0x30: 0 when made; not traced */
+    Object016b9108 *head; /* +0x0: the newest object added */
+    void *first8;         /* +0x8 */
+    void *unknown10;      /* +0x10: null when made; not traced */
+    /* +0x18: the list's objects, walked under its own lock (FUN_007f1290,
+     * FUN_007f14a0: `lock cmpxchg [rdi+0xcc]` over the array at +0xb8) */
+    Array01343a80<Object016b9108 *> block18;
+    int unknown30; /* +0x30: 0 when made; not traced */
     /* +0x34: taken around the emptying by FUN_0138c3b0 (`lock cmpxchg
      * [rdi+0x34], r14d` from 0 to 1 at 0x138c4b3, given back from 1 to 0
      * at 0x138c89a) */

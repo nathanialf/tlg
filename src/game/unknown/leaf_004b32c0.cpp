@@ -13,7 +13,7 @@
 // loads `[rdi + 0x60]` three times: Ref00503fb0 holds the counted base, so get()'s cast
 // becomes a cast of the reference's address, which GVN's PRE turns into a phi at the join; a
 // plain pointer to the held class at +0x60 has no such cast.
-void Object016aa1b0::slot11(Float4A *first, Float4A *second) const
+void Object016aa1b0::slot11(Float4A *first, Float4A *second)
 {
     if (unknown68) {
         const Float4 own(entries[12].point);

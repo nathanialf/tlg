@@ -5,24 +5,10 @@
 #define TLG_GAME_COUNTED004B5FF0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_component0043c0c0.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object05945a38.h"
-
-/* derived names: the object FUN_004b5760 makes an object for, one of the
- * root class's whose first own virtual (slot 5) answers whether it takes
- * one; FUN_004b5960 reads the name of the object at +0x28, the second name
- * of the component at +0x30 (or the empty name of 0x57d7890) and the flag
- * at +0x3c */
-struct Source004b5760 : Object016b9108 { /* derived name */
-    virtual bool slot5();                /* derived name; not traced */
-
-    u8 unknown24[0x4];
-    Object016b9108 *object28;   /* +0x28 */
-    GameObjectExt *component30; /* +0x30 */
-    u8 unknown38[0x4];
-    bool flag3c; /* +0x3c */
-};
 
 /* derived name: the type of the object FUN_004b5760 makes
  * (`mov rsi, [0x57d7ea8]` before FUN_00cbc5a0) */
@@ -49,7 +35,10 @@ struct Point004b5960 { /* derived name */
  * 2 sites in FUN_004b5760. */
 struct Counted004b5ff0 : Object016b9108 { /* derived name */
     u8 unknown24[0x2c];
-    AtomicRef0045c470<Source004b5760> source50; /* +0x50 */
+    /* +0x50: the "SoldierTarget" FUN_004b5760 made this one for: its slot 5
+     * answers whether it takes one; FUN_004b5960 reads the name of its node,
+     * the second name of its component and its byte at +0x3c */
+    AtomicRef0045c470<SoldierTarget> source50;
     /* +0x58: flags, as FUN_004b5960 reads them (`test byte [r12+0x58], 1`,
      * `test byte [r12+0x59], 1`, `shr r10b, 7`: one dword load for each
      * word, so not one run of bit-fields with +0x5c) */

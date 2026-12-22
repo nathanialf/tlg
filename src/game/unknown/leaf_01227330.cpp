@@ -17,12 +17,14 @@ static inline float copySign01227330(float value, float sign)
     return result.f;
 }
 
-/* derived name: the same text as FUN_00f548a0 (leaf_00f548a0.cpp), a curve
- * over the size of a value that keeps its sign: FUN_01226f80 passes it to
- * FUN_01226f90. */
-// NONMATCHING: 344 against 352 bytes, every instruction the base's but the two value exits: the base's
-// `vmovaps xmm3, xmm0; ret` (a dead copy into the result's register) where ours are a bare `ret`
-// (MachineCopyPropagation.cpp:151-181, 317-327); FUN_00f548a0's same text is 352/352 with -g (round 2174C)
+/* derived names: the curve FUN_01226f90 is handed, over the value's size,
+ * the result given the value's sign. Below the start it is 0; a size under
+ * the start or not above 1e-10 is the value itself. Otherwise the size's
+ * distance from the start is taken as a share of the range (when the range's
+ * size is above 1e-10) and mapped through the same two Hermite pieces, the
+ * result put back on the range from the start. Meaning unknown. The same
+ * function is at 0xf548a0, 0xfbd880, 0x1015f70, 0x1215490, 0xf6ebc0 and
+ * 0x124bbe0. */
 float FUN_01227330(float value, float end, float start) /* derived name */
 {
     float result;

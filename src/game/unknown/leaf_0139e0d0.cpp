@@ -17,7 +17,7 @@ void *FUN_0139e0d0(void *, unsigned size, unsigned alignment) /* derived name */
         return 0;
     Owner05943280 *heap = D_16dc090;
     if (!heap) {
-        heap = D_5943280[0];
+        heap = D_5943280[0].get();
         D_16dc090 = heap;
         if (!heap)
             return malloc(size);
@@ -35,7 +35,7 @@ unsigned currentHeapIndex()
 static inline Owner05943280 *currentHeap()
 {
     if (!D_16dc090)
-        D_16dc090 = D_5943280[0];
+        D_16dc090 = D_5943280[0].get();
     return D_16dc090;
 }
 

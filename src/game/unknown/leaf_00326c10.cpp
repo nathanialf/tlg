@@ -110,17 +110,14 @@ inline Object016c74e0 &rayCastStateNames057cdc58() /* derived name */
  * "param_repeatShotReserveTime" at +0x27a4 (kind 0x4); "param_isEnableChkPlayerIntersect" at
  * +0x27a8 (kind 0x0); "param_freePulseIntervalTime" at +0x27ac (kind 0x4); then the registry's
  * entry (0x32e630) */
-// NONMATCHING: module only: 6461/6464 in the wide mini with leaf_00326ab0.cpp, leaf_00326c00.cpp,
-// leaf_0134c7d0.cpp, leaf_0134c9e0.cpp, leaf_0134a310.cpp and leaf_0134b170.cpp, 31682 bytes as the
-// base: the family's post-RA residual only (leaf_007b1760.cpp)
 void FUN_00326c10()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cdb30) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

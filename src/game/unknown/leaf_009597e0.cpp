@@ -26,9 +26,9 @@ int FUN_009597e0(Object009597e0 *self) /* derived name */
     }
     Record009597e0 *record = self->unknown178;
     if (self->flags1f4 & 0x40)
-        self->unknown48 = 12;
+        self->layer = 12;
     else
-        self->unknown48 = record->unknown4c + (record->unknown50 == 1 ? 6 : 9);
+        self->layer = record->unknown4c + (record->unknown50 == 1 ? 6 : 9);
     FUN_009697f0(record);
     FUN_00d243e0(self);
     return 1;
@@ -46,7 +46,7 @@ void FUN_009598b0(Object009597e0 *self) /* derived name */
     const u32 count = self->unknown150;
     if (!count)
         return;
-    self->flags38 |= 1;
-    self->unknown68.resize(count);
+    self->renderableFlags |= 1;
+    self->references68.resize(count);
     FUN_009597e0(self);
 }

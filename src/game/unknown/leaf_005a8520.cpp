@@ -58,16 +58,14 @@ inline Object016c7020 &validPropertyFlagsNames057fcdc0() /* derived name */
  * "InverseInertiaRatio" at +0x70 (kind 0x7); "Restitution" at +0x80 (kind 0x4); "Friction" at +0x84
  * (kind 0x4); "GravityFactor" at +0x88 (kind 0x4); "ShapeTranslation" at +0x90 (kind 0x7);
  * "ShapeRotation" at +0xa0 (kind 0x7, flags 0x20); then the registry's entry (0x5aa5c2) */
-// NONMATCHING: module only: 1840/1843 in the wide mini with leaf_00d0c810.cpp, 8770 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_005a8520()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57fcd88) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

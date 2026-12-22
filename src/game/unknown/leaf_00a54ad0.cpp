@@ -133,10 +133,10 @@ inline void registerSpellBasicParameter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827eb8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -209,10 +209,10 @@ inline void registerSpellExtendParameter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827ec0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -256,10 +256,10 @@ inline void registerSpellDebugParameter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827ec8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -328,10 +328,10 @@ inline void registerSpellSystemParameter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827eb0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -411,10 +411,10 @@ inline void registerSpellSystemParameterTable()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827ed0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -442,10 +442,10 @@ inline void registerSpellSystemTask()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827ed8) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();

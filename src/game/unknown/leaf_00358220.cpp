@@ -16,18 +16,6 @@ void FUN_01348360(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * (+0x3c) names a "CondorCmnPath" and its flag 2 at +0x28 is clear, its two
  * blocks of records are made again (64 and 2 for each name), the names
  * copied to +0x78, the flag set and +0x90 cleared; no results. */
-// NONMATCHING: 278/285, 1091 bytes of 1091 in a mini (round 1741E, 4 compiles: this unit with
-// argumentreader00c8c290, func_00503fb0, leaf_0139e0d0, leaf_013455b0, leaf_00352640, leaf_00d66e30,
-// leaf_01348360 and leaf_00ebf3f0; FUN_01344d90's unit left out: the base calls it at 0x358527 and a
-// mini that holds leaf_01344d90 inlines it, 1276 bytes). Left: two registers of the names' copy
-// loop (0x358538 to 0x358561): the base counts in ecx and keeps the list's block in rax, here the
-// counter is eax and the block rcx; every operation and its order is the base's. Measured (round
-// 1743E, one compile, reverted): the part from releaseEntries() to the store at +0x90 as a member
-// of the tool defined in leaf_00352640.cpp is NOT inlined by the link (an external function stays
-// a call: 815 bytes, 121/285). The names' copy is the array's assignment in line (0x358527: the
-// emptying FUN_01344d90 a call, then the loop): the next lead is that assignment's own form (the
-// loop's counter and the source block's read order in tlg_game_array.h's operator=), read against
-// a matched caller that holds the same loop.
 int FUN_00358220(lua_State *state) /* derived name */
 {
     Array01343a80<Object016b9108 *> objects(2);

@@ -49,7 +49,7 @@ static_assert(sizeof(Entry016ab930) == 0x90 && offsetof(Entry016ab930, vector20)
 
 /* derived names: the class whose vtable is at 0x16ab930
  * (config/vtables.derived.base.txt, stored by its factory's constructor
- * FUN_005a6e70, 0x1108 bytes: leaf_005a7120.cpp), a root class
+ * FUN_005a6e70, 0x1108 bytes: leaf_005a7130.cpp), a root class
  * (tlg_game_object016b9108.h). FUN_005a79c0 empties its first two arrays.
  * Its complete destructor FUN_005a74c0 is its members' destructors, last
  * first (the body is empty): the table at +0xe8 (emptied when it holds

@@ -77,17 +77,15 @@ inline Object016c7020 &impulseFlagsNames059467a8() /* derived name */
  * third word 8, of "PhysicsShape"); "centerOfMass" at +0x80 and "invInertiaTensor" at +0x90 (kind
  * 7, flags 3); "volumeFlags" at +0xa0 (kind 1, third word 2), "impulseFlags" at +0xa4 (kind 1) on
  * the tables, "userFlags" at +0xa8 (kind 1, D_59461f0); then the registry's entry (0xced3c4) */
-// NONMATCHING: module only: 1178/1181 in the wide mini with leaf_00d0c810.cpp, 5634 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00cebf60(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5946600) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

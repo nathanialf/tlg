@@ -17,7 +17,7 @@ extern Type00503fb0 *D_5949608;
  * to FUN_00d26810 when it was given */
 int FUN_00d273a0(Object00d25a10 *self, unsigned size)
 {
-    ThreadHeapScope05943280 scope(D_5943280[0]);
+    ThreadHeapScope05943280 scope(D_5943280[0].get());
     Object05945a38 *objects = D_5945a38;
     String01331840 text("renderframe_forcebuf_%p", self);
     Object016baa48 *buffer =

@@ -113,10 +113,10 @@ void FUN_01149e80()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad3bf0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -128,10 +128,10 @@ void FUN_01149e80()
 
     saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5ad3be8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

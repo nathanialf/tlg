@@ -9,12 +9,32 @@
 #include "tlg_game_node.h"
 #include "tlg_game_name.h"
 
+/* derived names: one track of an animation (0x20 bytes): where its name
+ * stands, counted from the start of the timing below */
+struct AnimationTrack016c7fb0 { /* derived name */
+    u8 unknown0[0x10];
+    int name; /* +0x10 */
+    u8 unknown14[0xc];
+};
+
 /* derived names: the frames' timing (the frames' +0x98): the frames a
- * second and the count of frames */
+ * second, the count of frames and the tracks, their place counted in bytes
+ * from here */
 struct ClipTiming013f9e20 { /* derived name */
-    int rate;               /* +0x0: frames a second */
-    u8 unknown4[0x8];
+
+    /* the name of a track (FUN_007ecec0, 0x7ee410 to 0x7ee425 and 0x7ee4d9 to
+     * 0x7ee4e7) */
+    const char *name(int index) const /* derived name */
+    {
+        const char *start = reinterpret_cast<const char *>(this);
+        return start + reinterpret_cast<const AnimationTrack016c7fb0 *>(start + tracks)[index].name;
+    }
+
+    int rate; /* +0x0: frames a second */
+    u8 unknown4[0x4];
+    int count;  /* +0x8: the tracks */
     int frames; /* +0xc */
+    int tracks; /* +0x10: the tracks' offset */
 };
 
 /* derived names: one channel of the frames (16 bytes): where its values

@@ -11,7 +11,7 @@ void FUN_00c521e0(Commands05938c40 *commands, const char *name,
  * commands unless there is one */
 Object016b93f8::Object016b93f8()
     : unknown8(), unknown268(0), bodies270(0x1000), bodies288(0x800), shapeObjects(0x1000),
-      readers{0}, heap(new Object016b8c00("physics")), unknown370(0), block(0), cursor(0), used(0),
+      readers(), heap(new Object016b8c00("physics")), unknown370(0), block(0), cursor(0), used(0),
       capacity(0), halfOffset(0), step39c(1.0f / 30.0f), unknown3a0(1.0f / 30.0f), unknown3a4(0.0f),
       unknown3a8(1.0f / 30.0f), unknown3ac(0.0f), unknown3b0(3), unknown3b4(0), unknown3b8(0),
       unknown3bc(1)

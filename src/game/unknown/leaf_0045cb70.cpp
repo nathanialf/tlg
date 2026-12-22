@@ -17,7 +17,8 @@ extern Type00503fb0 *D_57d8258;
 // only the squared distance's order: the base sums x and z first, then y (loads x, z, y); here the
 // unit's -O2 stage gives (z*z + x*x) + y*y but the module's object sums x and y first (loads x, y, z),
 // the same object for the source orders x, y, z and x, z, y (float arithmetic: the order is not the
-// source's)
+// source's): the link's IR holds the base's order, the code generation sorts the three loads by offset
+// (round 2204C)
 Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* derived name */
 {
     Part00469b70 *part = component->part;
@@ -29,15 +30,12 @@ Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* der
             break;
     }
     if (held && held->taken87) {
-        if (Source004b5760 *source = held->source50.get()) {
-            if (name &&
-                (source->component30 ? source->component30->name58 : D_57d7890).index != name)
+        if (SoldierTarget *source = held->source50.get()) {
+            if (name && (source->part ? source->part->name58 : D_57d7890).index != name)
                 return 0;
-            /* the source is of Object016aa290's type, a class the check's
-             * header describes as Object004b63a0 */
             if (source->isKindOf(D_57d8258) &&
-                FUN_004b63e0(reinterpret_cast<Object004b63a0 *>(source))) {
-                if (Object016b85e0 *object = static_cast<Object016b85e0 *>(source->object28)) {
+                FUN_004b63e0(static_cast<Object004b63a0 *>(source))) {
+                if (Object016b85e0 *object = source->target) {
                     /* the distance across the ground, then the height */
                     const float dx = object->unknown120.x - component->position.x;
                     const float dz = object->unknown120.z - component->position.z;

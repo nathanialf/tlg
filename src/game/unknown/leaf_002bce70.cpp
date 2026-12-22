@@ -50,16 +50,14 @@ inline const Name &ai2PathSpaceCheckParamName() /* derived name */
  * at +0x80 (kind 0x4); "shapeHalfHeight" at +0x84 (kind 0x4); "shapeFitToPath" at +0x88 (kind 0x0);
  * "pathInterpolationAngle" at +0x8c (kind 0x4); "navMeshCheckFrontLength" at +0x94 (kind 0x4);
  * "navMeshCheckRearLength" at +0x98 (kind 0x4); then the registry's entry (0x2bf771) */
-// NONMATCHING: module only: 2245/2248 in the wide mini with leaf_00d0c810.cpp, 10914 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_002bce70()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cb840) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

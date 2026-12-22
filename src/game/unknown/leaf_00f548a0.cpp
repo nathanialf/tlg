@@ -24,9 +24,6 @@ static inline float copySign00f548a0(float value, float sign)
  * above 1e-10) and mapped through the same two Hermite pieces, the result put
  * back on the range from the start. Meaning unknown. The same function is
  * at 0xf6ebc0, 0xfbd880, 0x1015f70, 0x1215490, 0x1227330 and 0x124bbe0. */
-// NONMATCHING: 344 against 352 bytes, every instruction the base's but the two value exits: the base's
-// `vmovaps xmm3, xmm0; ret` (a dead copy into the result's register) where ours are a bare `ret`
-// (MachineCopyPropagation erases the tail-duplicated copy pair, MachineCopyPropagation.cpp:151-181, 317-327)
 float FUN_00f548a0(float value, float end, float start) /* derived name */
 {
     float result;

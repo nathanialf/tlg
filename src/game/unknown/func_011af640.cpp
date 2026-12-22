@@ -139,15 +139,10 @@ Track016d64d8::Track016d64d8() : unknown130(0), unknown140(_mm_setzero_ps())
  * has no length. FUN_0113f050, FUN_011c9800, FUN_0108d120, FUN_011663e0,
  * FUN_01191070 and FUN_010f1e40 are this body in other units (the same size,
  * each with its unit's VECTOR_W and VECTOR_ZERO). */
-// NONMATCHING: 186/189 at the base's 962 bytes in a mini with func_00f509e0.cpp (round 1916C; single-unit the
-// two helpers stay calls). relativeTo and makeUnit are out of line in func_00f509e0.cpp: the unit's SLP pairs
-// the two lengths from the calls' results and the link inlines the subtractions afterwards (scalar `vsubss`
-// paired by `vinsertps`, 0x11b07e9), makeUnit's own unit fixes its products' order (scale first, 0x11b08e4)
-// and the w stored before them (0x11b08bc); the turn is the three-float vector's sum (the up's products, then
-// the axis's, then the adds, 0x11b08d6..0x11b0902: every register the base's). LEFT, one place: the call of
-// FUN_00f52470 sets `mov edx, 1` before the three float zeros; the base after them (0x11b0a24; the base's other
-// callers the same, 0xf3ce86, 0xff131d). The SelectionDAG's bottom-up list (source order) takes FsFLD0SS (ID 7)
-// before MOV32ri (ID 8), both at height 4 and the call's IR order; not found what gives the base the other.
+// relativeTo and makeUnit are out of line in func_00f509e0.cpp: the unit pairs the two lengths from the
+// calls' results and the link inlines the subtractions afterwards (scalar `vsubss` paired by `vinsertps`,
+// 0x11b07e9); makeUnit's own unit fixes its products' order (scale first, 0x11b08e4) and the w stored before
+// them (0x11b08bc).
 void FUN_011b0780(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
                   float z, float axisX, float axisY, float axisZ) /* derived name */
 {

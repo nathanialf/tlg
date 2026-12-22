@@ -224,10 +224,10 @@ inline void registerCustomWaterModifier()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5832e08) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -285,10 +285,10 @@ inline void registerCustomWaterTarget()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fa40) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -334,10 +334,10 @@ inline void registerCustomWaterInteractionLayer()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fa48) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -364,10 +364,10 @@ inline void registerCustomWaterCameraForwardInteraction()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fa50) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -390,10 +390,10 @@ inline void registerCustomParamCounter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5832dd8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -421,10 +421,10 @@ inline void registerCustomWaterCausticsParam()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5832df0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -478,10 +478,10 @@ inline void registerUVScroller()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fc40) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -505,10 +505,10 @@ inline void registerCondorModifier()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5832dc0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -538,10 +538,10 @@ inline void registerWetModifierGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fc58) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -560,10 +560,10 @@ inline void registerWetModifier()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fc60) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -601,10 +601,10 @@ inline void registerDarkDomeGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fad0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -623,10 +623,10 @@ inline void registerDarkDome()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581fac8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

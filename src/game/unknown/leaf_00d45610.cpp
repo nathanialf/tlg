@@ -62,10 +62,10 @@ Object016b9108 *FUN_00d457d0(Object016b9108 *node, const Name &name,
     if (D_5938c40->unknownf38 != 1) {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[3];
+        D_16dc090 = D_5943280[3].get();
         if (!strcmp(path + strlen(path) - 3, D_15b6d5b)) {
             FUN_00d6f0f0(node, path);
         } else {

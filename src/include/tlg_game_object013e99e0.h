@@ -46,7 +46,7 @@ class Triangles013e96f0 : public Array01343a80<Entry013e9a00> /* derived name */
         if (capacity != 0) {
             capacity = 0;
             data = static_cast<Entry013e9a00 *>(
-                reallocateBlock(data, 0, alignof(Entry013e9a00), D_5943280[allocator]));
+                reallocateBlock(data, 0, alignof(Entry013e9a00), D_5943280[allocator].get()));
         }
     }
 

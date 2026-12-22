@@ -139,10 +139,10 @@ inline void registerOpeningCreditParam()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e410) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -177,10 +177,10 @@ inline void registerUiPartsInfoParam()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e420) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -235,10 +235,10 @@ inline void registerMenuManagerSetting()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e428) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -273,10 +273,10 @@ inline void registerStaffrollParam()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e418) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -303,10 +303,10 @@ inline void registerMenuLayoutExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e430) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -339,10 +339,10 @@ inline void registerMenuManager()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e438) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

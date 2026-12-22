@@ -35,13 +35,8 @@ void FUN_00ecc4a0(const char *format, ...); /* derived name */
  * and stopped, its event flag deleted, the port closed and the 3D audio
  * ended; the runtime's mutex destroyed and the runtime cleared and dropped;
  * then the NGS2 and 3D audio modules unloaded when loaded */
-// NONMATCHING: 517 bytes against 525 (3 compiles), everything equal but the NGS2 module's flag test:
-// the base loads D_5a8df99 alone and tests it `and eax, 1; cmp eax, 1; jne` (as the two tests of
-// D_5a8df98), the build folds it to `cmp byte ptr [rip], 0; je`. The thread's quit flag volatile
-// put its first store before the event flag's read, as in the base. D_5a8df99 was local to the
-// optimiser as D_5a8df98 (cookbook 17061): module_boundary.local_proof accepts it (3 sites, 1 masked,
-// one store of 0 and one of 1) and with its row in config/local_data.base.txt the function is equal
-// (525 bytes, round 1788C, a probe that adds the row in memory)
+// D_5a8df99 is local to the optimiser as D_5a8df98 is (cookbook 17061, config/local_data.base.txt). The
+// thread's quit flag is volatile: its first store comes before the event flag's read.
 int FUN_00ec6090() /* derived name */
 {
     if (D_5a8dfa0->submixerRack)

@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "tlg_game_array.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00abf490.h"
@@ -57,26 +58,20 @@ struct Part0043c0c0_348 { /* derived name */
     int unknownd0; /* +0xd0 */
 };
 
-/* derived names: the part a target's model holds at +0x30, hidden by bit 0
- * of its flags at +0x5c (FUN_00430580) */
-struct Part00430580 { /* derived name */
-    u8 unknown0[0x5c];
-    u32 flags; /* +0x5c */
-};
-
-/* derived names: a target's model (+0x50), the type registered as
- * "SoldierTarget" (FUN_00490100 at 0x4969bf, over the root object: its type
- * at +0x18 walked by FUN_004560f0): when it answers slot 5 and holds a part
- * (+0x30) that is hidden (its byte at +0x3c, or the part's bit 0), the
+/* a target's model (+0x50), the type registered as "SoldierTarget"
+ * (FUN_00490100 at 0x4969bf, 0x60 bytes, over the root object: its type
+ * at +0x18 walked by FUN_004560f0): when it answers slot 5 and holds a
+ * component (+0x30) that is hidden (its byte at +0x3c, or bit 0 of the
+ * component's "Flags"), the
  * target is not shown; its position at +0x40 (FUN_00430580) */
-class Model00430580 : public Object016b9108 /* derived name */
+class SoldierTarget : public Object016b9108
 {
   public:
     virtual bool slot5(); /* derived name */
 
     u8 unknown24[0x4];
     Object016b85e0 *target; /* +0x28: the node (tlg_game_object004b63a0.h) */
-    Part00430580 *part;     /* +0x30 */
+    GameObjectExt *part;    /* +0x30 */
     int kind;               /* +0x38: 9 and 10 the soldier climbs for (FUN_00ac7c90) */
     bool hidden;            /* +0x3c */
     u8 unknown3d[0x3];
@@ -87,7 +82,7 @@ class Model00430580 : public Object016b9108 /* derived name */
  * (0x5f0 bytes, FUN_00490100 at 0x496d95, derived from "SoldierTarget"):
  * two points at +0x70 and +0x80, the upper and the lower by their y
  * (FUN_004560f0 places the soldier's height between them) */
-class SoldierTargetPlayer : public Model00430580
+class SoldierTargetPlayer : public SoldierTarget
 {
   public:
     u8 unknown50[0x20];
@@ -110,7 +105,7 @@ struct Target0043c0c0 : Object016b9108 { /* derived name */
     u8 unknown24[0xc];
     Float4A position; /* +0x30 */
     u8 unknown40[0x10];
-    Model00430580 *model; /* +0x50: "SoldierTarget" */
+    SoldierTarget *model; /* +0x50: "SoldierTarget" */
     /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
     unsigned recognitionFlags;
     u32 aiRecognitionFlags; /* +0x5c */
@@ -120,15 +115,15 @@ struct Target0043c0c0 : Object016b9108 { /* derived name */
     bool unknown87; /* +0x87: set for FUN_004560f0 to place the soldier by the player's points */
 
     /* the model while the target takes it (+0x87) */
-    Model00430580 *activeModel() const /* derived name */
+    SoldierTarget *activeModel() const /* derived name */
     {
         return unknown87 ? model : 0;
     }
 
     bool shown() const
     {
-        Model00430580 *shown = model;
-        if (shown->slot5() && shown->part && (shown->hidden || (shown->part->flags & 1)))
+        SoldierTarget *shown = model;
+        if (shown->slot5() && shown->part && (shown->hidden || (shown->part->flags5c & 1)))
             return false;
         bool enabled = recognitionFlags & 1;
         if (aiRecognitionFlags & 8)

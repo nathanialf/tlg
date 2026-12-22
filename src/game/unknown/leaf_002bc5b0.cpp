@@ -54,9 +54,6 @@ extern Type00503fb0 *D_57cb390; /* derived name: the type of the node a sensor i
  * D_57cb390's type under the second name that is not refused, set up: the
  * target held, the two numbers, the first name, the target's vector at
  * +0x120, the node flagged and given the target's name */
-// NONMATCHING: 643 bytes as the base, 7 instructions apart in a module with func_00503fb0.cpp
-// (isKindOf inlined by the link; single-unit it stays a call): the child loop holds the type in rdi
-// and the index in esi where the base has rsi and edi (allocation order of the two loop values).
 void FUN_002bca80(Object016a7ff8 *sensor, Object016b9108 *object, Object016b9108 *target,
                   float unknown1, float unknown2, const Name *name1, const Name *name2)
 {

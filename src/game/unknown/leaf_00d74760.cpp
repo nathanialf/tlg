@@ -56,17 +56,15 @@ inline Object016c7020 &flagsNames0598a1c8() /* derived name */
  * +0x78 (kind 0x4); "Turbulence" at +0x7c (kind 0x4); "Blood" at +0x80 (kind 0x4); "BloodTime" at
  * +0x8c (kind 0x4); "Dirty" at +0x84 (kind 0x4); "DirtyTime" at +0x90 (kind 0x4); "Water" at +0x88
  * (kind 0x4); then the registry's entry (0xd7634d) */
-// NONMATCHING: module only: 1594/1597 in the wide mini with leaf_00d0c810.cpp, 7570 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00d74760(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_598a010) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

@@ -88,10 +88,10 @@ inline void registerEnvironmentManager()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d028) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -117,10 +117,10 @@ inline void registerEnvParameter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831930) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -193,10 +193,10 @@ inline void registerEnvironmentExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831938) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

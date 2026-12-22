@@ -113,16 +113,14 @@ inline const Name &ai2PulseManagerName() /* derived name */
  * "param_elctLightColorShiftTime" at +0x64c (kind 0x5); "param_bulletLightColorShiftTime" at +0x654
  * (kind 0x5); "debugDisp" at +0x65c (kind 0x0); "debugGeometry" at +0x660 (kind 0xc); then the
  * registry's entry (0x22f0af) */
-// NONMATCHING: module only: 5243/5246 in the wide mini with leaf_00d0c810.cpp, 25442 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00228ef0()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57ca840) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

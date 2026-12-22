@@ -55,9 +55,6 @@ static inline void readChars(lua_State *state, FileHandle00de9a50 *handle,
  * scans); "*l", or no argument at all: a line (FUN_00de8f40). The handle and
  * the arguments are taken off the stack; the results are what is left. The
  * error when the file is closed or an option does not start with '*'. */
-// NONMATCHING: module only: equal (318 instructions, 1404 bytes) in a module with hks_assert.cpp
-// (round 1778C: hksi_lua_remove's loop copies through HKS_SET_OBJECT); no row yet: the four imports
-// named above have no name in config/imports.base.txt (the supervisor's file).
 // The number test and the integer read are written out below as the base's bytes have them
 // (`base + n - 1`, the integer made before the join): tlg_hks.h's isNumber and toNumber give
 // `base + (n - 1)` and a float at the join.

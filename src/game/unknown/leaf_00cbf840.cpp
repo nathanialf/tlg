@@ -172,10 +172,10 @@ inline void registerEmissionBase()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6d8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -213,10 +213,10 @@ inline void registerEmissionSphere()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6e0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -238,10 +238,10 @@ inline void registerEmissionPlane()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6e8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -265,10 +265,10 @@ inline void registerEmissionLine()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6f0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -290,10 +290,10 @@ inline void registerEmissionBox()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6f8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -315,10 +315,10 @@ inline void registerEmitterTexAnim()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d748) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -344,10 +344,10 @@ inline void registerEmitterSwing()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d740) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -383,10 +383,10 @@ inline void registerEmitterCollision()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d5a8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -413,10 +413,10 @@ inline void registerEmitterInstance()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d598) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -435,10 +435,10 @@ inline void registerEmitterBound()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d5a0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -468,10 +468,10 @@ inline void registerEmitterRenderable()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d1e0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -490,10 +490,10 @@ inline void registerParticleRenderExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5945a80) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

@@ -7,22 +7,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_node.h"
 #include "tlg_math.h"
-#include "tlg_game_value004af700.h"
 #include "tlg_game_source004afdb0.h"
-
-/* derived name: the value the constructor copies to +0x50 (`mov rax,
- * [0x57d7870]; mov rcx, [0x57d7878]`) */
-extern Value004af700 D_57d7870;
-
-/* derived names: a three-float vector, the offset slot 8 adds to the
- * position at +0x40 (0.2 of it) */
-struct Vec3057d78a0 { /* derived name */
-    float x;
-    float y;
-    float z;
-};
-
-extern Vec3057d78a0 D_57d78a0;
 
 /* derived names: the class whose vtable is at 0x16aa0d0
  * (config/vtables.derived.base.txt, stored by FUN_004af700 FUN_004af8a0 FUN_004b16e0 FUN_004b7d80), derived from
@@ -33,16 +18,11 @@ extern Vec3057d78a0 D_57d78a0;
 class Object016aa0d0 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creators (FUN_004af700, FUN_004b60b0, FUN_004b0570):
-     * the base built from the name, the vptr (dead in the derived classes'),
-     * the two references cleared in one store, -1 at +0x38, `mov byte
-     * [r15+0x3c], 0`, the aligned 16 bytes at +0x40 cleared (`vmovdqa`), then
-     * the value at 0x57d7870 copied to +0x50 in the body */
-    Object016aa0d0(const Name &name)
-        : Object016b9108(name), unknown38(-1), unknown3c(false), unknown40(0.0f, 0.0f, 0.0f, 0.0f)
-    {
-        unknown50.set(D_57d7870);
-    }
+    /* defined in func_004b0100.cpp, whose VECTOR_Z it copies to +0x50; in
+     * line in the creators (FUN_004af700, FUN_004b60b0, FUN_004b0570) and in
+     * the constructors of Object016aa1b0 and Object016aa320, which are other
+     * files' and read the same copy at 0x57d7870 */
+    Object016aa0d0(const Name &name);
 
     virtual ~Object016aa0d0();
     /* slot 5, FUN_004afa60: whether the object held at +0x28 has bit 0 of
@@ -55,7 +35,7 @@ class Object016aa0d0 : public Object016b9108 /* derived name */
      * Object016aa1b0, 1 in Object016aa320) */
     virtual int slot7() const; /* derived name */
     /* slot 8, FUN_004b00a0: the point of an index, here the position at
-     * +0x40 moved by 0.2 of the vector at 0x57d78a0 (its w kept), whatever
+     * +0x40 moved by 0.2 of the y axis (its w kept), whatever
      * the index; returned through the hidden pointer (Float4) */
     virtual Float4 slot8(int index) const; /* derived name */
 
@@ -66,7 +46,10 @@ class Object016aa0d0 : public Object016b9108 /* derived name */
     void setNode(Object016b85e0 *node); /* derived name */
     virtual void slot9();               /* derived name; FUN_004aff80, not traced */
     virtual void slot10();              /* derived name; FUN_004affa0, empty */
-    virtual void slot11();              /* derived name; FUN_004affb0, not traced */
+    /* slot 11, FUN_004affb0 (leaf_004affb0.cpp): the position and the
+     * direction brought up to date; slot 9 hands it the addresses of
+     * unknown40 and direction (FUN_004aff80) */
+    virtual void slot11(Float4A *position, Float4A *facing); /* derived names */
 
   protected:
     u8 unknown24[0x4];
@@ -76,10 +59,10 @@ class Object016aa0d0 : public Object016b9108 /* derived name */
     /* +0x30: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Source004afdb0> held30;
-    int unknown38;           /* +0x38: -1 from the constructor; not traced */
-    bool unknown3c;          /* +0x3c: false from the constructor; not traced */
-    Float4A unknown40;       /* +0x40: zero from the constructor; the position slot 8 moves */
-    Value004af700 unknown50; /* +0x50: the value at 0x57d7870 from the constructor; not traced */
+    int unknown38;     /* +0x38: -1 from the constructor; not traced */
+    bool unknown3c;    /* +0x3c: false from the constructor; not traced */
+    Float4A unknown40; /* +0x40: zero from the constructor; the position slot 8 moves */
+    Float4A direction; /* derived name; +0x50: the z axis from the constructor, slot 11's heading */
 };
 
 #endif

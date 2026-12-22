@@ -2120,3 +2120,24 @@ statics are whole, 28 split, none neither. FUN_008eba90 (static at 0x581f778, th
 over the whole tree is the proof of no change elsewhere.
 
 **Trigger to revisit.** A split static whose pieces do not lie in one run in the base.
+
+
+## D143. A compiler-named local is also proven through an external object its unit defines (2026-12-22)
+`compiler_local_aliases` in `tools/match_check.py` proved a unit's `__cxx_global_array_dtor` by the unit's own
+internal objects it reaches. An array another file reads is external (`Name D_581a250[]`, read by FUN_007f2e90; the
+table of heaps `D_5943280`), so its destroy helper reached nothing the check counted and had no name.
+
+**The decision.** A unit's own names may include the external objects (`D_<hex>`) it defines with plain external
+linkage: a link allows one strong definition of an external name, so it is that unit's alone, as an internal name no
+other file defines is. Its external functions stay out (the link may reach one by another of its names, a
+destructor's D2 for its D1). The proof runs on the internal names first, as before; only a name that stays unproven
+is tried again with the external objects added, so a proof that held before holds on the same terms. Two earlier
+forms were refused by the gate: every external definition, and external objects in one pass, each lost FUN_01323040's
+file initializer (its object `D_5adac98` is external, and the one-pass form took the initializer off the path that
+names it by the file's name).
+
+**Measured.** Landing 1940: FUN_00805940 (an established row whose array became external when its second reader was
+written) and FUN_00ca23f0 had no proven name; with the change both are named. The gate over the whole tree is the
+proof of no change elsewhere.
+
+**Trigger to revisit.** A unit with two compiler-named helpers that reach the same external object.

@@ -105,17 +105,14 @@ inline Object016cb0c0 &furDamagedPartNames057db518() /* derived name */
  * (kind 0x4, flags 0x2); "modelHash" at +0x15c (kind 0x1, flags 0x2); "meshes" at +0x160 (kind 0xc,
  * flags 0x10012); "params" at +0x178 (kind 0xc, flags 0x10012); "restore" at +0x1b8 (kind 0xc,
  * flags 0x10012); then the registry's entry (0x532132) */
-// NONMATCHING: module only: 3470/3473 in the wide mini with leaf_0052e010.cpp, leaf_0052e160.cpp,
-// leaf_00d0c810.cpp, leaf_01358510.cpp and leaf_013586b0.cpp, 16738 bytes as the base: the family's
-// post-RA residual only (leaf_007b1760.cpp)
 void FUN_0052e170()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57db358) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

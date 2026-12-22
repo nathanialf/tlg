@@ -27,7 +27,7 @@ void FUN_00ca1e90(int locked)
         D_5945a38->lock201028.lock();
     D_5945290.lockWrite();
     for (int i = D_5945284; i >= 0; --i) {
-        Owner05943280 *heap = D_5943280[i];
+        Owner05943280 *heap = D_5943280[i].get();
         if (!heap || heap->references != 1)
             continue;
         if (i == D_5945284)
@@ -41,16 +41,7 @@ void FUN_00ca1e90(int locked)
             D_5945280 = D_5945280 <= index ? D_5945280 : index;
             --D_5945288;
         }
-        /* volatile: other threads look the table up without its lock; the
-         * entry is read again for the exchange (0xca2090) straight after
-         * the read above, also where nothing was stored between (0xca202c) */
-        Owner05943280 *volatile *entry = &D_5943280[i];
-        Owner05943280 *old;
-        do
-            old = *entry;
-        while (compareAndSwap(&D_5943280[i], old, static_cast<Owner05943280 *>(0)) != old);
-        if (old)
-            dropReference(old);
+        D_5943280[i].clear();
     }
     D_5945290.unlockWrite();
     if (!locked)

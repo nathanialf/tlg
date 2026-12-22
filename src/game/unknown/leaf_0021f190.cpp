@@ -6,7 +6,7 @@
 static inline void releaseToOwner(void *block)
 {
     if (block)
-        D_5943280[(static_cast<BlockHeader05943280 *>(block) - 1)->owner]->slot6(block, 1);
+        D_5943280[(static_cast<BlockHeader05943280 *>(block) - 1)->owner].get()->slot6(block, 1);
 }
 
 void Object0021e350::FUN_0021f190()

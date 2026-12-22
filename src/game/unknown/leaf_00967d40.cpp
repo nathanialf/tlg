@@ -20,7 +20,7 @@ Object016b1208::~Object016b1208()
 int Object016b1208::FUN_00968870() /* derived name */
 {
     for (u32 i = 0; i < count58; ++i) {
-        Target016b1208 *target = entries50[i].unknown40;
+        Object009597e0 *target = entries50[i].unknown40;
         if (target != 0 && target->slot13() != 0)
             return 1;
     }

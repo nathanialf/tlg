@@ -286,10 +286,10 @@ inline void registerEffectProcedure()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d9e0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -318,10 +318,10 @@ inline void registerArrayFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d9e8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -343,10 +343,10 @@ inline void registerEntityFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581db28) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -386,10 +386,10 @@ inline void registerSoundFx_Data()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581dff0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -415,10 +415,10 @@ inline void registerSoundFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581dff8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -485,10 +485,10 @@ inline void registerParticleFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581dcb0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -552,10 +552,10 @@ inline void registerMaterialFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581dc98) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -584,10 +584,10 @@ inline void registerVelocityFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e1b0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -639,10 +639,10 @@ inline void registerAngleFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831bc8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -672,10 +672,10 @@ inline void registerSelectableArrayFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d730) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -710,10 +710,10 @@ inline void registerFxCommandObject()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d720) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -760,10 +760,10 @@ inline void registerFxCommandObjectGroup()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581d728) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -792,10 +792,10 @@ inline void registerVibrationFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581e370) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -819,10 +819,10 @@ inline void registerDecalFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5831be0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

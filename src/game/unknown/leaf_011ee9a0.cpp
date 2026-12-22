@@ -198,10 +198,10 @@ inline void registerSoldierAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad73f8) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -218,10 +218,10 @@ inline void registerSoldierAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad73f0) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -261,10 +261,10 @@ inline void registerSoldierAWhiteBoardTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad8580) {
             Array01343a80<Record002033c0> fields;
             fields.lock.lock();
@@ -277,10 +277,10 @@ inline void registerSoldierAWhiteBoardTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad8578) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -324,10 +324,10 @@ inline void registerSoldierARevisePoseTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad7ea0) {
             Array01343a80<Record002033c0> fields;
             fields.lock.lock();
@@ -340,10 +340,10 @@ inline void registerSoldierARevisePoseTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad7e98) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -387,10 +387,10 @@ inline void registerSoldierAJointMiddleTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad7af8) {
             Array01343a80<Record002033c0> fields;
             fields.lock.lock();
@@ -403,10 +403,10 @@ inline void registerSoldierAJointMiddleTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad7af0) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;

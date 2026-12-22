@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_constants01376390.h"
 #include "tlg_game_jsdesc.h"
 #include "tlg_game_jsunknown.h"
 #include "tlg_game_object013752a0.h"
@@ -10,28 +11,6 @@ struct Object05835fb0 { /* derived name */
 };
 
 extern Object05835fb0 *D_5835fb0;
-
-/* derived names: the constant buffers FUN_01376390 makes when they are
- * missing, three of them only when their flag is set in the word at +0x8,
- * and the four words at +0x200 it sets */
-struct Buffers01376390 { /* derived name */
-    u8 unknown0[0x8];
-    u32 flags; /* +0x8 */
-    u8 unknownc[0x58 - 0xc];
-    float unknown58; /* +0x58: the record's decayApply */
-    u8 unknown5c[0x70 - 0x5c];
-    JsUnknown *buffer70; /* +0x70: 96 bytes */
-    u8 unknown78[0x110 - 0x78];
-    JsUnknown *buffer110; /* +0x110: 144 bytes */
-    u8 unknown118[0x150 - 0x118];
-    JsUnknown *buffer150; /* +0x150: 48 bytes, flag 1 */
-    u8 unknown158[0x1b0 - 0x158];
-    JsUnknown *buffer1b0; /* +0x1b0: 80 bytes, flag 8 */
-    u8 unknown1b8[0x1f0 - 0x1b8];
-    JsUnknown *buffer1f0; /* +0x1f0: 48 bytes, flag 0x10 */
-    u8 unknown1f8[0x200 - 0x1f8];
-    int unknown200[4]; /* +0x200 */
-};
 
 /* derived names: the view FUN_01376390 fills from the object */
 struct View01376390 { /* derived name */
@@ -60,7 +39,7 @@ struct View01376390 { /* derived name */
     u32 unknown55c;          /* +0x55c */
     Pair01376390 unknown560; /* +0x560 */
     u8 unknown568[0x5b0 - 0x568];
-    Buffers01376390 *buffers; /* +0x5b0 */
+    Constants01376390 *constants; /* +0x5b0 */
 };
 
 struct Context01376390 { /* derived name */
@@ -90,7 +69,6 @@ static void makeBuffer(JsDevice *device, unsigned size, JsUnknown **buffer) /* d
  * 0x1374750 (this - 0x28), the base at +0x28's one slot: the object's
  * state handed to the context's view and its constant buffers made;
  * returns 1 */
-// NONMATCHING: 140 of 143, the rest the base's tail after the +0x58 store: `vmovaps xmm0, [rbx+0x10]; vmovaps [rbx+0x10], xmm0; mov dword [rbx+0x200], 1` (the 16 bytes at +0x10 written back onto themselves, then the first of the four words set again; at IR the copy must read through an address not yet seen as +0x10, or DSE drops the first word's earlier store and InstCombine the copy): source not found
 int Object016cc478::FUN_01376390(Context01376390 *context)
 {
     context->unknown44 = normalAngle != 0.0f || normalAngleRange != 0.0f;
@@ -111,24 +89,25 @@ int Object016cc478::FUN_01376390(Context01376390 *context)
             view->unknown4d4 = 21.65f / tanf(angle * 0.008726646f);
         }
     }
-    Buffers01376390 *buffers = context->view->buffers;
-    buffers->flags = unknown404;
+    Constants01376390 *constants = context->view->constants;
+    constants->flags = unknown404;
     JsDevice *device = D_5835fb0->unknown2c8;
-    if (!buffers->buffer70)
-        makeBuffer(device, 96, &buffers->buffer70);
-    if (!buffers->buffer110)
-        makeBuffer(device, 144, &buffers->buffer110);
-    if ((buffers->flags & 1) && !buffers->buffer150)
-        makeBuffer(device, 48, &buffers->buffer150);
-    if ((buffers->flags & 8) && !buffers->buffer1b0)
-        makeBuffer(device, 80, &buffers->buffer1b0);
-    if ((buffers->flags & 0x10) && !buffers->buffer1f0)
-        makeBuffer(device, 48, &buffers->buffer1f0);
-    buffers->unknown200[0] = 1;
-    buffers->unknown200[1] = 1;
-    buffers->unknown200[2] = 1;
-    buffers->unknown200[3] = 1;
-    buffers->unknown58 = decayApply;
+    if (!constants->surface.buffer)
+        makeBuffer(device, sizeof(constants->surface.values), &constants->surface.buffer);
+    if (!constants->block80.buffer)
+        makeBuffer(device, sizeof(constants->block80.values), &constants->block80.buffer);
+    if ((constants->flags & 1) && !constants->block120.buffer)
+        makeBuffer(device, sizeof(constants->block120.values), &constants->block120.buffer);
+    if ((constants->flags & 8) && !constants->frame.buffer)
+        makeBuffer(device, sizeof(constants->frame.values), &constants->frame.buffer);
+    if ((constants->flags & 0x10) && !constants->motion.buffer)
+        makeBuffer(device, sizeof(constants->motion.values), &constants->motion.buffer);
+    constants->changed[0] = 1;
+    constants->changed[1] = 1;
+    constants->changed[2] = 1;
+    constants->changed[3] = 1;
+    constants->surface.values.parameters.z = decayApply;
+    constants->setSurface(constants->surface.values);
     context->unknown68 = unknown404;
     return 1;
 }

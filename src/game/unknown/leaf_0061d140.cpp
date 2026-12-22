@@ -81,16 +81,14 @@ inline Object016c7020 &invalidFlagsNames0580f7f0() /* derived name */
  * "fallLongTime" at +0x10c (kind 0x4); "cdiResetDist" at +0x110 (kind 0x4); "penetrateDelta" at
  * +0x114 (kind 0x4); "tricoVisibleJoint" at +0x118 (kind 0xa, flags 0x10000);
  * "tricoVisibleNearDist" at +0x130 (kind 0x4); then the registry's entry (0x622f63) */
-// NONMATCHING: module only: 5011/5014 in the wide mini with leaf_00d0c810.cpp, 24514 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_0061d140()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_580f6a8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

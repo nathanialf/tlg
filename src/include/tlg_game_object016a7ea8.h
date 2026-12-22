@@ -96,7 +96,7 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * name at +0x2b0 */
     void FUN_002afe60(const Event002afe60 *event); /* derived name */
 
-    /* FUN_002af640 (not written): an entry told under a name */
+    /* FUN_002af640: an entry told to the script under a name */
     void FUN_002af640(const Name &name, const Entry *entry); /* derived name */
 
   private:

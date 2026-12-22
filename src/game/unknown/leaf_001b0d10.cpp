@@ -14,15 +14,9 @@ void FUN_00cba3b0(const Type00503fb0 *type, Array002e2940<const Property00e78f90
  * type the first argument names; when there is one, pushes a table of the
  * names of its properties, numbered from 1 (nil for a property without a
  * name string), and returns 1, else returns 0 */
-// NONMATCHING: 116/148 in a mini with leaf_00ebf3f0.cpp and leaf_0139e0d0.cpp (three compiles;
-// single-unit 41/148, the block's release and the heap index are inlined at the link): the
-// loop only. The base keeps the index 32-bit (`movsxd r12, r12d` at each element) and loads the
-// block after the count's test (and again on the empty path), as if the array were not
-// escaping: FUN_00cba3b0's body may give the link a nocapture argument; here the index is
-// widened and the block cached before the test. Round 1279D: with FUN_00cba3b0 written
-// (leaf_00cba3b0.cpp, a draft) in the mini, the link marks the array nocapture and the type
-// readonly, and this is 116/148 at 581 bytes: the same residual, so the array's escape alone
-// is not what the base's link knew.
+// NONMATCHING: 146/148, 564 bytes as the base (round 2206C, in a mini with leaf_00cba3b0.cpp, whose body tells
+// the link the array is not kept): the loop's preheader reads the array's block before the stack's top
+// (0x1b0e08, 0x1b0e0c), the top first here; FUN_007d8ca0's residue, the one other list loop of this kind
 int FUN_001b0d10(lua_State *state) /* derived name */
 {
     Name name = nameArgument(state, 1);
@@ -32,11 +26,9 @@ int FUN_001b0d10(lua_State *state) /* derived name */
     Array002e2940<const Property00e78f90 *> properties;
     FUN_00cba3b0(type, &properties);
     FUN_00d91880(state, 0, 0);
-    const unsigned count = properties.size();
-    const Property00e78f90 *const *entries = properties.begin();
-    for (int i = 0; i < count;) {
-        const Property00e78f90 *property = entries[i];
-        pushInteger(state, ++i);
+    for (unsigned i = 0; i < properties.size(); ++i) {
+        const Property00e78f90 *property = properties.at(i);
+        pushInteger(state, i + 1);
         pushString(state, property->name14.string());
         setTable(state);
     }

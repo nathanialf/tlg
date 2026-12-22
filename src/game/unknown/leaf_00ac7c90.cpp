@@ -84,7 +84,7 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     if (!target)
         return;
     if (target->unknown78 >= 6) {
-        const Model00430580 *model = target->activeModel();
+        const SoldierTarget *model = target->activeModel();
         if (model && (model->kind == 9 || model->kind == 10) && FUN_00441580(owner, owner->pos))
             target->aiRecognitionFlags |= 1;
     }
@@ -99,12 +99,12 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     if (part->unknown58 != 2 || part->unknownd0 != 0 || !isFree(owner) || owner->unknown360)
         return;
     bool ready = self->unknown8->owner->unknown468 == 1 && target->unknown78 < 4;
-    Model00430580 *model = target->activeModel();
+    SoldierTarget *model = target->activeModel();
     if (model && isA(model, D_57d8258))
         ready = FUN_004b63e0(static_cast<Object004b63a0 *>(model));
     if (!ready)
         return;
-    if (const Model00430580 *sent = target->activeModel()) {
+    if (const SoldierTarget *sent = target->activeModel()) {
         if (sent->kind == 9)
             sendTarget(self, 9);
         else if (sent->kind == 10)

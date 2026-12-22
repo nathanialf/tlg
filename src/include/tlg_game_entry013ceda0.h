@@ -43,7 +43,7 @@ template <> inline void Array05943280<Entry013ceda0>::clear()
     if (capacity != 0) {
         capacity = 0;
         data = static_cast<Entry013ceda0 *>(
-            reallocateBlock(data, 0, alignof(Entry013ceda0), D_5943280[allocator]));
+            reallocateBlock(data, 0, alignof(Entry013ceda0), D_5943280[allocator].get()));
     }
 }
 

@@ -2,20 +2,21 @@
 #include "tlg_game_object016ae088.h"
 #include "tlg_game_object016ae1c0.h"
 
-/* derived names: every object of the array at +0xb8 (the list's, under its
- * lock at +0xcc) given to FUN_007f9b40, every slot of the array at +0xd8
- * let go (the array and its count read again at each one), the table at
- * +0x130 emptied, the entries at +0x550 cleared with their block given back
- * and the word at +0x2e8c zero */
+/* derived names: FUN_007f1290: under the lock of the demos' array each demo
+ * put back in its first state, then each character's node let go, the table
+ * at +0x130 and the list at +0x550 emptied and no boy's animation playing
+ * ("Release" of the script command FUN_007ecec0, and FUN_008d8e50) */
 void FUN_007f1290(Object016ae088 *self)
 {
     self->lista0.block18.lock.lock();
-    for (void *object : self->lista0.block18)
-        static_cast<Object016ae1c0 *>(object)->FUN_007f9b40();
+    for (Object016b9108 *const *demo = self->lista0.block18.begin(), *const *last =
+                                                                         self->lista0.block18.end();
+         demo != last; ++demo)
+        static_cast<Object016ae1c0 *>(*demo)->FUN_007f9b40();
     self->lista0.block18.lock.unlock();
     for (unsigned i = 0; i < self->DemoUseChara.size(); ++i)
         Slot016ae1c0::of(self->DemoUseChara.at(i).get())->FUN_007f4cd0(self);
-    FUN_0134fb80(&self->table130.member);
+    self->table130.clear();
     self->entries550.clear();
     self->isBoyAnimePlaying = 0;
 }

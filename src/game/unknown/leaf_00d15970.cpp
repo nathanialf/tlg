@@ -170,10 +170,10 @@ inline void registerRagdollExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5947f08) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -197,10 +197,10 @@ inline void registerRdNodePropertyWriter()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5947508) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -277,10 +277,10 @@ inline void registerRagdollController()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5947510) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -341,10 +341,10 @@ inline void registerRagdollDriver()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5947a50) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -437,10 +437,10 @@ inline void registerRagdollPenetrationSolver()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5947f10) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

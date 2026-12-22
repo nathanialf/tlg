@@ -19,16 +19,19 @@ void FUN_01327890(u32 *packed, const float *values, const Format01327490 *layout
     }
 }
 
-/* derived name: a packed value to the bits of a float, the exponent rebiased
- * (zero stays zero, the largest is the infinity's) and the mantissa widened */
-static inline u32 unpack01328a10(u32 value, const SmallFloatFormat01329790 &layout)
+/* derived name: a packed value to the bits of a float, the inverse of
+ * FUN_01329790: the exponent rebiased (zero stays zero, the largest is the
+ * infinity's) and the mantissa widened */
+static inline u32 unpack01328a10(u32 value, const SmallFloatFormat01329790 &format)
 {
-    u32 exponentMask = (1 << layout.exponentBits) - 1;
-    u32 exponent = (value >> layout.mantissaBits) & exponentMask;
-    u32 mantissa =
-        ((value & ((1 << layout.mantissaBits) - 1)) << (23 - layout.mantissaBits)) & 0x7fffff;
-    u32 sign =
-        (value >> (layout.exponentBits + layout.mantissaBits)) & ((1 << layout.signBits) - 1);
+    const int signBits = format.signBits;
+    const int exponentBits = format.exponentBits;
+    const int mantissaBits = format.mantissaBits;
+    const u32 exponentMask = (1 << exponentBits) - 1;
+    const u32 mantissaMask = (1 << mantissaBits) - 1;
+    u32 exponent = (value >> mantissaBits) & exponentMask;
+    u32 sign = (value >> (exponentBits + mantissaBits)) & ((1 << signBits) - 1);
+    u32 mantissa = ((value & mantissaMask) << (23 - mantissaBits)) & 0x7fffff;
     u32 bits;
     if (exponent == 0)
         bits = 0;
@@ -41,8 +44,8 @@ static inline u32 unpack01328a10(u32 value, const SmallFloatFormat01329790 &layo
 
 /* derived name: four packed components to four floats' bits, the inverse of
  * FUN_01327890 */
-// NONMATCHING: the fields and the branches are the base's; the schedule differs from the start (the base reads the record's three bytes first, the sign's count as `mov r8b`, and keeps 23 in r8d for the next components' shifts)
-void FUN_01328a10(float *values, const u32 *source, const Format01327490 *layout)
+void FUN_01328a10(float *__restrict values, const u32 *__restrict source,
+                  const Format01327490 *__restrict layout) /* derived name */
 {
     u32 *destination = reinterpret_cast<u32 *>(values); /* the floats written as their bits */
     destination[0] = unpack01328a10(source[0], D_15256a0[layout->formats[0]]);

@@ -30,12 +30,6 @@ extern Type00503fb0 *D_57d2430;
 /* derived name: every pool owner of the object lists its elements in use
  * (FUN_009090d0); then every object of the type D_57d2430 points to, last
  * made first, gets bit 0 of its flags at +0xa4 */
-// NONMATCHING: mini (with func_00503fb0.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp) 315 bytes
-// against 317, the owners' loop, the array's making and freeing equal: the base reads the list's
-// block once before the marking loop (`mov rax, [rbp-0x40]` ahead of it), this build at each
-// element (the parents' walk, a call at the unit stage, may write the escaped array); the
-// layout of the loop's exit follows. The type is also read as the table FUN_00cb8240 walks
-// (a cast between the two views of one object, as leaf_00b00a70.cpp names it).
 void FUN_003ebc90(Object003ebc90 *object) /* derived name */
 {
     const unsigned owners = object->owners.size();

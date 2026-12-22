@@ -32,10 +32,10 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
     if (create) {
         Owner05943280 *heap = D_16dc090;
         if (!heap) {
-            heap = D_5943280[0];
+            heap = D_5943280[0].get();
             D_16dc090 = heap;
         }
-        D_16dc090 = D_5943280[1];
+        D_16dc090 = D_5943280[1].get();
         bool making = D_16dc089;
         D_16dc089 = true;
         Object016b9108 *made = create(type, &copy);

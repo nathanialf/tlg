@@ -115,10 +115,10 @@ inline void registerConditionBase()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827310) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -159,10 +159,10 @@ inline void registerConditionObj()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827318) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -206,10 +206,10 @@ inline void registerConditionExpr()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827320) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -241,10 +241,10 @@ inline void registerConditionEvaluator()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5827328) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

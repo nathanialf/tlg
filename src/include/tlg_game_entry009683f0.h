@@ -28,12 +28,21 @@ struct Subject0092da90 { /* derived name */
     u8 flags274; /* +0x274 */
 };
 
+/* derived names: what the record below holds at +0x18: a word of 8 bytes
+ * at +0x10, zero when there is nothing to start (slot 11 of the class at
+ * 0x16b1208, `cmp qword [rcx+0x10], 0` at 0x968308); not traced */
+struct Data009681e0 { /* derived name */
+    u8 unknown0[0x10];
+    void *unknown10; /* +0x10 */
+};
+
 /* derived names: the record at +0x38 of an entry: bit 0 of +0x10 toggled
  * by FUN_0092dbc0, the id the entry waits for at +0x14 */
 struct Source0092da90 { /* derived name */
     u8 unknown0[0x10];
-    u32 flags10; /* +0x10 */
-    int id;      /* +0x14 */
+    u32 flags10;        /* +0x10 */
+    int id;             /* +0x14 */
+    Data009681e0 *data; /* +0x18 */
 };
 
 /* derived name: the object at +0x98 of an entry whose slot 2 says (1)

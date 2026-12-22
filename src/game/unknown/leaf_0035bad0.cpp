@@ -107,17 +107,14 @@ inline Object016c7020 &tapetumReflectNames057cf1c8() /* derived name */
  * +0x1a0 (kind 0x0); "enableDefaultColorControl" at +0x178 (kind 0x0); "forceShiftFlag" at +0x1ac
  * (kind 0x0); "debugDisp" at +0x198 (kind 0x0); "debugEditColor" at +0x19c (kind 0x0); then the
  * registry's entry (0x360e53) */
-// NONMATCHING: module only: 4484/4487 in the wide mini with leaf_00d0c810.cpp, leaf_0134c7d0.cpp
-// and leaf_0134b170.cpp, 21794 bytes as the base: the family's post-RA residual (the record's
-// names zero store after `mov r13d, 1`)
 void FUN_0035bad0()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cf110) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

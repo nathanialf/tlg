@@ -309,7 +309,7 @@ OOuvHKTu4Oc N O func sceFiosDirectoryExistsSync
 Rm+hiwvSnxw N O func sceFiosDateToComponents
 SnoQQWnGK9I N O func sceFiosOpWait
 TXABsmiiqto N O func sceFiosOverlayAdd
-U44GbnRZ0NA N O func ?
+U44GbnRZ0NA N O func sceFiosOpGetAttr
 UUriaXy7G90 N O func sceFiosArchiveGetMountBufferSizeSync
 YlKCkfJL+Y8 N O func sceFiosFileRead
 b44anV2D7K0 N O func sceFiosFHOpenSync

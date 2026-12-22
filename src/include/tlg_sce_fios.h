@@ -103,6 +103,9 @@ SceFiosOp sceFiosDHOpen(const SceFiosOpAttr *attr, SceFiosDH *dh, const char *pa
                         SceFiosSize length);
 int sceFiosDHOpenSync(const SceFiosOpAttr *attr, SceFiosDH *dh, const char *path, void *buffer,
                       SceFiosSize length);
+/* The attributes an operation was started with (0xe5fb39: the caller's
+ * userTag, stored at 0xe5e3e9, is read back from +0x1c). */
+const SceFiosOpAttr *sceFiosOpGetAttr(SceFiosOp op);
 int sceFiosOpWait(SceFiosOp op);
 SceFiosSize sceFiosOpGetActualCount(SceFiosOp op);
 void sceFiosOpDelete(SceFiosOp op);

@@ -136,10 +136,10 @@ inline void registerSpActData()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57da740) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -188,10 +188,10 @@ inline void registerAiSpPathNode()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57da748) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -210,10 +210,10 @@ inline void registerAiSpPathEdge()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57da750) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -244,10 +244,10 @@ inline void registerAiSpPath()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57da758) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -266,10 +266,10 @@ inline void registerAiSpActDebugPlayButton()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57da760) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

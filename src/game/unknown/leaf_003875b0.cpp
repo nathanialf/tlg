@@ -144,16 +144,14 @@ inline Object016c7020 &dispBreadCrumbFlagsNames057d1318() /* derived name */
  * "freemoveFlags" at +0x3b2c (kind 0x1, on the table freemoveFlagsNames); "dispBreadCrumbFlags" at
  * +0x3b28 (kind 0x1, on the table dispBreadCrumbFlagsNames); "wallSensorRadiusParamSets" at +0x768
  * (kind 0x5, flags 0x10000); then the registry's entry (0x396297) */
-// NONMATCHING: module only: 12548/12551 in the wide mini with leaf_00d0c810.cpp, 61058 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_003875b0()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d0e68) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

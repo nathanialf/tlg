@@ -74,17 +74,14 @@ inline Object016cb078 &aiStatusNames05821ed0() /* derived name */
  * "peepYawRange" at +0x9a8 (kind 0x4); "peepYawAngle" at +0x9ac (kind 0x4); "adjustNeckTime" at
  * +0x5b8 (kind 0x4); "adjustNeckCurrentTime" at +0x5bc (kind 0x4); "headRouteMin" at +0x920 (kind
  * 0x4); then the registry's entry (0x9736aa) */
-// NONMATCHING: module only: 3677/3680 in the wide mini with leaf_00d0c810.cpp and
-// leaf_013586b0.cpp, 17954 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_0096f230()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5821ec0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

@@ -40,7 +40,7 @@ void FUN_00c24e60(Buffer00d650e0 *buffer, unsigned size)
     const unsigned oldSize = buffer->count;
     char *data = old;
     if (size) {
-        ThreadHeapScope05943280 scope(D_5943280[0]);
+        ThreadHeapScope05943280 scope(D_5943280[0].get());
         if (buffer->flags & 2)
             buffer->block = D_5938c40->unknown48->slot11(size, 0x10);
         else

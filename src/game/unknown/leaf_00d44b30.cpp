@@ -103,11 +103,11 @@ void FUN_00d44b30(const char *name, const char *extension,
         return;
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
     if (saved->index != 2)
-        D_16dc090 = D_5943280[3];
+        D_16dc090 = D_5943280[3].get();
     FileSystem00d44b30 *fileSystem = D_5938c40->fileSystem;
     String01331840 path("%s/%s.%s", D_17ac870[D_5938c40->unknownE8->directory.index].string0, name,
                         extension);

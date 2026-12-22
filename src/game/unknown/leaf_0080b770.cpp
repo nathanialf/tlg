@@ -110,10 +110,10 @@ inline void registerAreaFxSensor()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581abf0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -135,10 +135,10 @@ inline void registerAreaFxPlane()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581abe8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -235,10 +235,10 @@ inline void registerAreaFx()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581abf8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

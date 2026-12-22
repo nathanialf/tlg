@@ -35,7 +35,7 @@ void FUN_004560f0(Float4A *point, Component0043c0c0 *soldier) /* derived name */
     Target0043c0c0 *target = record->target40;
     if (!target || (target->recognitionFlags & 0x80) || !target->unknown87)
         return;
-    Model00430580 *model = target->model;
+    SoldierTarget *model = target->model;
     if (!model || !model->isKindOf(D_57d84e0))
         return;
     const SoldierTargetPlayer *player = static_cast<SoldierTargetPlayer *>(model);

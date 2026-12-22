@@ -121,10 +121,10 @@ inline void registerCondorArmorAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad8f10) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -141,10 +141,10 @@ inline void registerCondorArmorAPaTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad8f08) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;
@@ -184,10 +184,10 @@ inline void registerCondorArmorAPossessionTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad90b0) {
             Array01343a80<Record002033c0> fields;
             fields.lock.lock();
@@ -200,10 +200,10 @@ inline void registerCondorArmorAPossessionTypes()
     {
         Owner05943280 *saved = D_16dc090;
         if (!saved) {
-            saved = D_5943280[0];
+            saved = D_5943280[0].get();
             D_16dc090 = saved;
         }
-        D_16dc090 = D_5943280[2];
+        D_16dc090 = D_5943280[2].get();
         if (!D_5ad90a8) {
             Array01343a80<Record002033c0> fields;
             Record002033c0 field;

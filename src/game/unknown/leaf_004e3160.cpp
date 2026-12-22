@@ -3,8 +3,9 @@
 
 /* derived names: sets bit 9 of the flags at +0x24 of the record at +0x28
  * when the int at +0x118 equals the int at 0x57d92e0 (else clears it), then
- * calls slot 29 and passes its float on to slot 30 as a tail call; the
- * function's pointer is at 0x16aa6b8 (a vtable without a row). Class and
+ * passes its float to slot 29 and then to slot 30, a tail call (the float
+ * stays in its register up to the first call and is stored just before it:
+ * 0x4e3195); the function's pointer is at 0x16aa6b8 (a vtable without a row). Class and
  * method unknown. */
 struct Record004e3160 { /* derived name */
     u8 unknown0[0x24];
@@ -43,7 +44,7 @@ class Object004e3160 /* derived name */
     virtual void slot26();            /* derived name; not traced */
     virtual void slot27();            /* derived name; not traced */
     virtual void slot28();            /* derived name; not traced */
-    virtual void slot29();            /* derived name; not traced */
+    virtual void slot29(float value); /* derived name; not traced */
     virtual void slot30(float value); /* derived name; not traced */
 
     u8 unknown8[0x20];
@@ -54,8 +55,6 @@ class Object004e3160 /* derived name */
 
 extern int D_57d92e0; /* derived name; not traced */
 
-// NONMATCHING: greedy's spill placement: the base stores the float to its slot just before
-// the first call, the build at the entry
 void FUN_004e3160(Object004e3160 *self, float value) /* derived name */
 {
     Record004e3160 *record = self->unknown28;
@@ -63,6 +62,6 @@ void FUN_004e3160(Object004e3160 *self, float value) /* derived name */
         record->flags |= 0x200;
     else
         record->flags &= ~0x200u;
-    self->slot29();
+    self->slot29(value);
     self->slot30(value);
 }

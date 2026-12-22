@@ -13,6 +13,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_constants01376390.h"
 #include "tlg_game_object016cf9f8.h"
 #include "tlg_math.h"
 
@@ -109,52 +110,11 @@ class Base016b5ae8_28 /* derived name */
     Table016b5ae8 *table; /* +0x8 (+0x30 of the class) */
 };
 
-/* The 0x50 bytes FUN_01396e90 sets at +0x160 of the constants: four ints, a
- * vector, then three quads of the object's floats and zeros (+0xb0 to +0xbc
- * are drawn as floats by FUN_01397000; the quads are copied in GPRs, as a
- * float copy is). */
-struct Quad01396e90 { /* derived name */
-    float x;
-    float y;
-    float z;
-    float w;
-
-    Quad01396e90(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-};
-
-struct Values01396e90 { /* derived name */
-    unsigned count;
-    int frames;
-    int index;
-    int unknownc;
-    Float4A vector;        /* +0x10 */
-    Quad01396e90 quads[3]; /* +0x20 */
-};
-
-struct Constants01396e90 { /* derived name */
-    u8 unknown0[0x160];
-    Values01396e90 values; /* +0x160 */
-    u8 unknown1b0[0x5c];
-    int dirty; /* +0x20c: set to 1 with the values */
-};
-
-struct Record01396e90 { /* derived name */
-    u8 unknown0[0xf0];
-    Float4 scale; /* +0xf0 */
-    u8 unknown100[0x4b0];
-    Constants01396e90 *constants; /* +0x5b0 */
-};
-
-struct Context01396e90 { /* derived name */
-    u8 unknown0[0x10];
-    Record01396e90 *record; /* +0x10: may be null */
-};
-
 class Base016b5ae8_38 /* derived name */
 {
   public:
     /* overridden by FUN_01396e90 (its thunk FUN_01396d40, the body inlined) */
-    virtual int FUN_01396e90(Context01396e90 *context) = 0; /* derived name */
+    virtual int FUN_01396e90(Context013984e0 *context) = 0; /* derived name */
 };
 
 class Base016b5ae8_40 /* derived name */
@@ -207,7 +167,7 @@ class Object016b5ae8 /* derived name */
     /* Slot 12 of the primary vtable (its pointer at 0x16b5b58; leaf_00b3f660.cpp). */
     void FUN_00b3f660(float *output, int, int record);
     /* Slot 7 of the primary vtable (its pointer at 0x16b5b30). */
-    int FUN_01396e90(Context01396e90 *context);
+    int FUN_01396e90(Context013984e0 *context);
     /* Slot 11 of the primary vtable (its pointer at 0x16b5b50). */
     void FUN_01397000();
     /* Slot 8 of the primary vtable (its pointer at 0x16b5b38). */

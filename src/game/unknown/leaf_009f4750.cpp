@@ -42,7 +42,7 @@ extern Request009f4750 D_58235c0;                 /* derived name: the request's
 // against the stand-in it is `cmp byte [D_5823546], 0`. The rest is the base's.
 void FUN_009f4750() /* derived name */
 {
-    ThreadHeapScope05943280 heap(D_5943280[0]);
+    ThreadHeapScope05943280 heap(D_5943280[0].get());
     D_5823548.wait();
     while (!D_5823546) {
         D_58235b0(&D_58235c0, 1);

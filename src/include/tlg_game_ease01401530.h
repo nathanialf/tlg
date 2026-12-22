@@ -92,34 +92,35 @@ static inline float soften01401530(float excess, float softness)
  * the limit (and not zero), the size past the limit taken as a share of the
  * span from the limit to an end (the size past it itself for no span),
  * eased by the Hermite curve of the rowed FUN_00f54a10 (leaf_00f54a10.cpp:
- * the upper piece tested first, the end points and the tangents summed
- * apart) and put back past the limit with the value's sign (slot 11 of
+ * the end points and the tangents summed apart, as slot 7 has them, 0x13ffc2d;
+ * the lower piece first, 0x13e7f0e, the upper after it, 0x13e7f71) and put
+ * back past the limit with the value's sign (slot 11 of
  * Object016d5760 and its copies: `vandps` for the size, the span's size a
  * `vblendvps`, 0x1403da4..0x1403f06) */
 static inline float softLimit01403bc0(float value, float limit, float end)
 {
     const float size = fabsf(value);
     if (size >= limit && size > 1e-10f) {
-        const float span = end - limit;
         const float excess = size - limit;
+        const float span = end - limit;
         const float share = (span > 0.0f ? span : -span) > 1e-10f ? excess / span : excess;
         float curve;
         if (share >= 10.0f) {
             curve = 0.99999f;
         } else {
             float t, p0, p1, m0, m1;
-            if (share >= 2.9f) {
-                t = (share - 2.9f) * 0.140845f;
-                p0 = 0.76543f;
-                m0 = 0.8330714f;
-                p1 = 0.993262f;
-                m1 = 0.0245305f;
-            } else {
+            if (share < 2.9f) {
                 t = share * 0.344828f;
                 p0 = 0.0f;
                 m0 = 1.4143474f;
                 p1 = 0.76543f;
                 m1 = 0.3402686f;
+            } else {
+                t = (share - 2.9f) * 0.140845f;
+                p0 = 0.76543f;
+                m0 = 0.8330714f;
+                p1 = 0.993262f;
+                m1 = 0.0245305f;
             }
             float t2 = t * t;
             float t3 = t2 * t;

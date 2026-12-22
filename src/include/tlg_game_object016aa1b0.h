@@ -31,9 +31,8 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
     bool chainsApart(const Float4A &point, float reach, float unused) const; /* derived name */
     /* slot 11, FUN_004b32c0 (leaf_004b32c0.cpp): the two vectors of the
-     * object held at +0x60; the base's declaration does not carry the two
-     * parameters yet (its own slot 11, FUN_004affb0, is not traced) */
-    void slot11(Float4A *first, Float4A *second) const;
+     * object held at +0x60 */
+    void slot11(Float4A *first, Float4A *second);
     /* FUN_004b3870 and FUN_004b3990 (leaf_004b3870.cpp) */
     const Float4A *pickPoint(); /* derived name */
     /* the answer's address comes first and nothing is returned (no `mov

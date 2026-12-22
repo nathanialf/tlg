@@ -1,24 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ae088.h"
+#include "tlg_hks.h"
 
-/* derived names: the script C function "MSC_Demo_Stop" (FUN_001db8b0 registers
- * it through FUN_00c87e30, lea at 0x1de1cf, signature string
- * "MSC_Demo_Stop()"): passes the object the pointer at +0x70 of the object the
- * pointer at 0x57c9390 holds to FUN_007f1290, then sets bit 0 of that object's
- * int at +0x2e90 (the pointer reloaded after the call), and returns 0 (no
- * results). The C function's own name is unknown. */
-struct lua_State;
-
+/* derived names: the game (0x57c9390) as far as the demo manager at +0x70 */
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x70];
-    Object016ae088 *unknown70;
+    Object016ae088 *demoManager; /* +0x70 */
 };
 
 extern Object057c9390 *D_57c9390;
 
+/* derived name: a script C function: the demos put back (FUN_007f1290) and
+ * bit 0 of the manager's flags set, which stops its step (FUN_007efe90).
+ * Returns no result. */
 int FUN_008d8e50(lua_State *) /* derived name */
 {
-    FUN_007f1290(D_57c9390->unknown70);
-    D_57c9390->unknown70->flags |= 1;
+    FUN_007f1290(D_57c9390->demoManager);
+    D_57c9390->demoManager->flags |= 1;
     return 0;
 }

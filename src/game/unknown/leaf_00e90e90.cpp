@@ -56,17 +56,15 @@ inline const Name &constraintPivotName() /* derived name */
  * "perpAxis0" at +0xb0 (kind 0x7, flags 0); "perpAxis1" at +0xc0 (kind 0x7, flags 0);
  * "angleLimits" at +0xd0 (kind 0x5, flags 0); "maxFrictionTorque" at +0xd8 (kind 0x4, flags 0);
  * then the registry's entry (0xe91d77) */
-// NONMATCHING: module only: 883/886 in the wide mini, the family's post-RA residual only
-// (round 1850F, leaf_007b1760.cpp)
 void FUN_00e90e90(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5a8d780) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

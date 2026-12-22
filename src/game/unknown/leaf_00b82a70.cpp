@@ -55,17 +55,15 @@ inline Object016c7020 &flagNames05835dd8() /* derived name */
  * "minImpulse" at +0x38 (kind 0x4); "linearVelocity" at +0x3c (kind 0x4); "angularVelocity" at
  * +0x40 (kind 0x4); "maxImpulseReceived" at +0x44 (kind 0x4, flags 0x3); "numImpulseReceived" at
  * +0x48 (kind 0x0, flags 0x3); then the registry's entry (0xb83733) */
-// NONMATCHING: module only: 762/765 in the wide mini with leaf_00d0c810.cpp, 3682 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00b82a70(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5835dc8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

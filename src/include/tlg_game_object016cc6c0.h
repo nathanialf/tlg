@@ -99,51 +99,6 @@ class Object016cc938 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown38;
 };
 
-/* The bases at +0x28 and +0x30 of the class at 0x16cd290: one slot each,
- * not traced. */
-class Base016cd290_28 /* derived name */
-{
-  public:
-    virtual void slot0() = 0; /* derived name; not traced */
-};
-
-class Base016cd290_30 /* derived name */
-{
-  public:
-    virtual void slot0() = 0; /* derived name; not traced */
-};
-
-/* The base at +0x38: two slots (0x1380640, the shared empty body 0x1af750),
- * not traced. */
-class Base016cd290_38 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; 0x1380640, not traced */
-    virtual void slot1(); /* derived name; 0x1af750, not traced */
-};
-
-/* The class whose vtable is at 0x16cd290 (config/vtables.derived.base.txt;
- * stored by FUN_0096e710): its destructor (0x1380670, slot 0) stores the
- * five vptrs (+0x28 and +0x30 in one store) and releases the counted
- * reference at +0xe0 before the base's; slots 3 to 5 its own (0x1380850,
- * the shared empty body 0x1af750, pure). */
-class Object016cd290 /* derived name */
-    : public Object016cc6c0,
-      public Base016cd290_28,
-      public Base016cd290_30,
-      public Base016cd290_38
-{
-  public:
-    virtual ~Object016cd290();
-    virtual void slot3();     /* derived name; 0x1380850, not traced */
-    virtual void slot4();     /* derived name; 0x1af750, not traced */
-    virtual void slot5() = 0; /* derived name; not traced */
-
-  private:
-    u8 unknown40[0xe0 - 0x40];
-    Ref00503fb0<Object016b9108> unknowne0; /* +0xe0 */
-};
-
 /* derived names: a base of classes over Object016cc6c0, at +0x28 of them (the
  * destructors 0x13974c0, 0x1397570, 0xb40050 and 0xb42e30 store its vptr
  * there and release its counted reference at +0x30): two pure functions and
@@ -185,6 +140,13 @@ class Object016c7ae8 /* derived name */
       public RefHolder013974c0
 {
   public:
+    /* inlined in FUN_00b3de50 (0xb3dfc0 to 0xb3e018): the base, then the
+     * empty session */
+    Object016c7ae8(Object016b9108 *owner, const Request016cc6c0 &request)
+        : Object016cc6c0(owner, request)
+    {
+    }
+
     virtual ~Object016c7ae8();
     /* the session's kind: 2 or more for a block of two halves (0x9532a3) */
     virtual unsigned slot3() = 0; /* derived name */

@@ -8,6 +8,6 @@
 Object016b78f0::~Object016b78f0()
 {
     array28.clear();
-    array48.clear();
-    array60.clear();
+    startRanges.clear();
+    endRanges.clear();
 }

@@ -176,7 +176,7 @@ template <class T> class Array05943280 /* derived name */
         if (count > capacity) {
             capacity = size;
             data = static_cast<T *>(
-                reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
+                reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator].get()));
         }
         for (; index < size; ++index)
             new (&data[index]) T;
@@ -379,7 +379,7 @@ template <class T> class Array05943280 /* derived name */
         if (capacity != size) {
             capacity = size;
             const unsigned bytes = size * sizeof(T);
-            Owner05943280 *first = D_5943280[allocator];
+            Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
         }
         if (size) {
@@ -400,7 +400,7 @@ template <class T> class Array05943280 /* derived name */
         if (capacity != size) {
             capacity = size;
             const unsigned bytes = size * sizeof(T);
-            Owner05943280 *first = D_5943280[allocator];
+            Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
         }
         if (size) {
@@ -476,7 +476,7 @@ template <class T> class Array05943280 /* derived name */
         if (capacity < size) {
             capacity = size;
             const unsigned bytes = size * sizeof(T);
-            Owner05943280 *first = D_5943280[allocator];
+            Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
         }
     }
@@ -516,7 +516,7 @@ template <class T> class Array05943280 /* derived name */
         count = 0;
         if (capacity != 0) {
             capacity = 0;
-            Owner05943280 *first = D_5943280[allocator];
+            Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<T *>(reallocateBlock(data, 0, alignof(T), first));
         }
     }
@@ -532,8 +532,8 @@ template <class T> class Array05943280 /* derived name */
         count = 0;
         if (capacity != 0) {
             capacity = 0;
-            data =
-                static_cast<T *>(reallocateOwnedBlock(data, 0, alignof(T), D_5943280[allocator]));
+            data = static_cast<T *>(
+                reallocateOwnedBlock(data, 0, alignof(T), D_5943280[allocator].get()));
         }
     }
 
@@ -767,7 +767,7 @@ template <class T> class Array05943280 /* derived name */
         target = target < 0x1fffffffu ? target : 0x1fffffffu;
         capacity = target;
         const unsigned bytes = target * sizeof(T);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
     }
 
@@ -784,7 +784,7 @@ template <class T> class Array05943280 /* derived name */
         target = target < 0x1fffffffu ? target : 0x1fffffffu;
         capacity = target;
         const unsigned bytes = target * sizeof(T);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
     }
 
@@ -831,7 +831,7 @@ template <class T> void Array05943280<T>::clear(unsigned size)
     if (capacity != size) {
         capacity = size;
         const unsigned bytes = size * sizeof(T);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
     }
 }
@@ -844,7 +844,7 @@ template <class T> void Array05943280<T>::clearOwned(unsigned size)
     if (capacity != size) {
         capacity = size;
         const unsigned bytes = size * sizeof(T);
-        Owner05943280 *first = D_5943280[allocator];
+        Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
     }
 }
@@ -874,8 +874,8 @@ template <class T, unsigned Size> void Array0052d740<T, Size>::reset()
     this->count = 0;
     if (this->capacity != Size) {
         this->capacity = Size;
-        this->data = static_cast<T *>(
-            reallocateBlock(this->data, Size * sizeof(T), alignof(T), D_5943280[this->allocator]));
+        this->data = static_cast<T *>(reallocateBlock(this->data, Size * sizeof(T), alignof(T),
+                                                      D_5943280[this->allocator].get()));
     }
 }
 

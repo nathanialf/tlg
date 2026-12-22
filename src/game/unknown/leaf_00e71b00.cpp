@@ -51,13 +51,6 @@ int FUN_00e71520(lua_State *state); /* "GUI_DrawSubTextureEx" */
 
 /* FUN_00e71b00: the GUI script functions registered as globals (the state's
  * null test made once, before the first). derived name */
-// NONMATCHING: module only, and only once FUN_00e71790 ("GUI_DrawText") has
-// a unit: 330/332 in a module of this unit and the units of the seven
-// registered functions that have one; the eighth site takes the address of
-// a function no unit defines, and its `lea rsi` is then scheduled before the
-// pop of the seventh (`add qword [rbx+0x48], -0x20`), after it in the base.
-// The row FUN_00e72800 shows the same in a module without its third
-// function's unit and is equal with it. Round 1764D.
 void FUN_00e71b00(lua_State *s)
 {
     lua_register(s, "GUI_SetShader", FUN_00e70a20);

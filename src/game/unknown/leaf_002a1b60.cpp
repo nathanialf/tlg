@@ -18,9 +18,6 @@ extern Type00503fb0 *D_57caf68; /* derived name: Object016a7be0's type */
  * to] whose level is below `level` (rounded down), or `to - from` when
  * none is: pushed as { distance = <the distance> }, returns 1; 0 for no
  * object or one whose bit 3 at +0x80 is clear or whose +0x110 is 0. */
-// NONMATCHING: the bounds' registers: the base loads `from` before `to` (xmm0 and xmm1) and
-// subtracts from xmm1, this build loads `to` first and the two exchange; everything else is
-// the base's (132/148, the same 680 bytes).
 int FUN_002a1b60(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -40,18 +37,7 @@ int FUN_002a1b60(lua_State *state) /* derived name */
     Object016a7be0 *track = object->isKindOf(D_57caf68) ? static_cast<Object016a7be0 *>(object) : 0;
     if (!(track->flags & 8) || track->isReady == 0)
         return 0;
-    float distance = to - from;
-    float sum = 0.0f;
-    for (unsigned i = 0; i < track->gearLimits.size(); ++i) {
-        const float at = (float)i * track->floorHeightInterval;
-        if (at >= from && at <= to) {
-            if (track->gearLimits.at(i) < (unsigned)floorf(level)) {
-                distance = sum;
-                break;
-            }
-            sum += track->floorHeightInterval;
-        }
-    }
+    const float distance = track->distanceAbove(from, to, (unsigned)floorf(level));
     FUN_00d91880(state, 0, 0);
     pushString(state, "distance");
     pushNumber(state, distance);

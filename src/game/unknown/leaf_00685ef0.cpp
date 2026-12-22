@@ -120,16 +120,14 @@ inline Object016c7020 &pulseViewflagsNames05814088() /* derived name */
  * +0x2c0 (kind 0x5); "PulseView_springGazePos_Str" at +0x2cc (kind 0x4);
  * "PulseView_springGazePos_Range" at +0x2d0 (kind 0x5); "PulseView_springGazePos_Fric" at +0x2d8
  * (kind 0x5); then the registry's entry (0x6903b3) */
-// NONMATCHING: module only: 8705/8708 in the wide mini with leaf_00d0c810.cpp, 42594 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00685ef0()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5813f48) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

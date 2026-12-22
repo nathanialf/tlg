@@ -7,16 +7,13 @@
  * widths in bits the format gives: each clamped to the smallest and the
  * largest signed value of its width, rounded to nearest, the smallest
  * subtracted and the result masked to the width */
-// NONMATCHING: the two pointers' registers swapped (the base holds the input in r12 and the
-// format in r15, this build the other way) and with them the schedule, under the installed
-// compiler and under cvtzero-01 (round 578E) alike; the operations, the calls to fmin and fmax
-// and the frame the base's. Round 581E
-void FUN_013280e0(u32 *out, const float *in, const Format01327490 *format) /* derived name */
+void FUN_013280e0(u32 *__restrict out, const float *__restrict in,
+                  const Format01327490 *__restrict format) /* derived name */
 {
     for (int i = 0; i < 4; ++i) {
-        u32 largest = (1ull << (format->bits[i] - 1)) - 1;
-        int smallest = ~largest;
-        out[i] = ((int)floor(fmax(smallest, fmin(largest, in[i])) + 0.5) - smallest) &
-                 (u32)((1ull << format->bits[i]) - 1);
+        const double value = in[i];
+        const u32 largest = (1ull << (format->bits[i] - 1)) - 1;
+        const s32 rounded = (s32)floor(fmax((s32)~largest, fmin(largest, value)) + 0.5);
+        out[i] = (rounded - (s32)~largest) & u32((1ull << format->bits[i]) - 1);
     }
 }

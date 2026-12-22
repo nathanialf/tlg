@@ -46,17 +46,15 @@ inline const Name &constraintDataName() /* derived name */
  * line, as FUN_00d457d0): its fields, each set on one record and appended to a locked local array
  * under the array's lock: "constraintData" at +0x58 (kind 0xc, flags 0); then the registry's entry
  * (0xccfa35) */
-// NONMATCHING: module only: 329/340 in the wide mini, the family's post-RA residual only
-// (round 1850F, leaf_007b1760.cpp)
 void FUN_00ccf5d0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5945c90) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

@@ -51,18 +51,15 @@ inline Object016c7498 &typeNames05945ca0() /* derived name */
  * 0x4, third word 2); "maxAngularImpulse" at +0x4c (kind 0x4, third word 2);
  * "inertiaStabilizationFactor" at +0x50 (kind 0x4, third word 2); then the registry's entry
  * (0xccec84) */
-// NONMATCHING: module only: 804/807 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134c7d0.cpp, 3906 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_00ccdee0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5945c80) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

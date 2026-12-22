@@ -60,18 +60,15 @@ inline Object016c74e0 &selfOpNames05946588() /* derived name */
  * D_59460d0); "selfOp" at +0x34 (kind 0x0, on the table selfOpNames); "targetFilter" at +0x38 (kind
  * 0x1, on the table D_59460d0); "targetOp" at +0x3c (kind 0x0, on the table selfOpNames); "value"
  * at +0x40 (kind 0x0); then the registry's entry (0xcea57e) */
-// NONMATCHING: module only: 802/805 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134c9e0.cpp, 3858 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_00ce9810(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5946570) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

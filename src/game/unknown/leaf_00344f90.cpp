@@ -138,10 +138,10 @@ inline void registerCondorCmnNode()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57ce8f0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -166,10 +166,10 @@ inline void registerCondorCmnEdge()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57ce8f8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -214,10 +214,10 @@ inline void registerCondorCmnPath()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57ce900) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -270,10 +270,10 @@ inline void registerCondorCmnPathTool()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cebe8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -332,10 +332,10 @@ inline void registerCondorCmnPathSpchkVol()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cebe0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();

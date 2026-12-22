@@ -28,7 +28,7 @@ void FUN_005154c0(Object016ab1d8 *path) /* derived name */
  * each its own (FUN_005155c0, FUN_00516950) */
 void FUN_00516460(Object016ab1d8 *path, unsigned count, const int &mode) /* derived name */
 {
-    ThreadHeapScope05943280 scope(D_5943280[0]);
+    ThreadHeapScope05943280 scope(D_5943280[0].get());
     if (mode == 1) {
         PathPoint0051b980 *points = new PathPoint0051b980[count];
         for (unsigned i = 0; i < count; ++i)

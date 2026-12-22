@@ -17,8 +17,6 @@ extern int D_5945288;
 extern int D_594528c;
 extern ReadLock01331c10 D_5945290;
 
-enum { HEAP_TABLE_SIZE = 0x400 }; /* derived name */
-
 /* the heap put in the table of heaps: the name kept as a copy, then a free
  * entry of the table (or the next one in order) set to it by exchange, the
  * table's count, its highest entry and the search's start moved on, all under
@@ -29,23 +27,13 @@ Object00c9cf90::Object00c9cf90(const char *name) : name10(strdup(name)), index(-
     int slot;
     if (D_5943270) {
         for (slot = D_5945280; slot < HEAP_TABLE_SIZE; ++slot)
-            if (!D_5943280[slot])
+            if (!D_5943280[slot].get())
                 break;
     } else {
         slot = D_594528c++;
     }
     index = slot;
-    Owner05943280 *heap = static_cast<Owner05943280 *>(this);
-    Owner05943280 *old;
-    do
-        old = D_5943280[slot];
-    while (compareAndSwap(&D_5943280[slot], old, heap) != old);
-    if (heap != old) {
-        if (heap)
-            addReference(heap);
-        if (old)
-            dropReference(old);
-    }
+    D_5943280[slot].set(static_cast<Owner05943280 *>(this));
     ++D_5945288;
     D_5945284 = D_5945284 < slot ? slot : D_5945284;
     D_5945280 = slot + 1;

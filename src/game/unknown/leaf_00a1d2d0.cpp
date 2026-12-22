@@ -125,10 +125,10 @@ inline void registerGameConfig()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5833b40) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -204,10 +204,10 @@ inline void registerCondorState()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5826e98) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -247,10 +247,10 @@ inline void registerGuideProgress()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5833b80) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -274,10 +274,10 @@ inline void registerGameProgress_Breakable()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5826ea8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -299,10 +299,10 @@ inline void registerGameProgress_Breakable_Val()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5826ea0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -328,10 +328,10 @@ inline void registerGameProgress()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5826eb0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -413,10 +413,10 @@ inline void registerSaveData()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58270e0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

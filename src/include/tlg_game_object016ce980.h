@@ -39,7 +39,7 @@ struct Entry016ce980 {
 class Object016ce980 : public Object016b9108 /* derived name */
 {
   public:
-    Object016ce980(const Name &name) : Object016b9108(name), unknownd0(0), readers{0} {}
+    Object016ce980(const Name &name) : Object016b9108(name), unknownd0(0), readers() {}
 
   private:
     u8 unknown24[0x4];

@@ -186,17 +186,14 @@ inline Object016c7020 &dispFlagsNames0580e4e0() /* derived name */
  * +0x1130 (kind 0x1, flags 0x2, on the table dbgFlagsNames); "dispFlags" at +0x1134 (kind 0x1,
  * flags 0x2, on the table dispFlagsNames); "dbgInputPitch" at +0x1138 (kind 0x4, flags 0x2);
  * "dbgInputYaw" at +0x113c (kind 0x4, flags 0x2); then the registry's entry (0x5faf72) */
-// NONMATCHING: module only: 6344/6347 in the wide mini with leaf_00d0c810.cpp and
-// leaf_013586b0.cpp, 30626 bytes as the base: the family's post-RA residual (the record's names
-// zero store after `mov r13d, 1`)
 void FUN_005f3970()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_580dfe0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

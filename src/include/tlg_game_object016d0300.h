@@ -44,7 +44,7 @@ class Object016d0300 : public Object016b9108 /* derived name */
 class Object016d0338 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d0338(const Name &name) : Object016d0300(name, 0), readers{0} {}
+    Object016d0338(const Name &name) : Object016d0300(name, 0), readers() {}
 
     virtual ~Object016d0338();
 
@@ -88,7 +88,7 @@ extern Type00503fb0 *D_58b6fc8;
 class Object016d03a8 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d03a8(const Name &name) : Object016d0300(name, 1), readers{0} {}
+    Object016d03a8(const Name &name) : Object016d0300(name, 1), readers() {}
 
     virtual ~Object016d03a8();
 
@@ -131,7 +131,7 @@ extern Type00503fb0 *D_58b6fd0;
 class Object016d0418 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d0418(const Name &name) : Object016d0300(name, 2), readers{0} {}
+    Object016d0418(const Name &name) : Object016d0300(name, 2), readers() {}
 
     virtual ~Object016d0418();
 
@@ -174,7 +174,7 @@ extern Type00503fb0 *D_58b6fd8;
 class Object016d0488 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d0488(const Name &name) : Object016d0300(name, 3), readers{0} {}
+    Object016d0488(const Name &name) : Object016d0300(name, 3), readers() {}
 
     virtual ~Object016d0488();
 
@@ -217,7 +217,7 @@ extern Type00503fb0 *D_58b6fe0;
 class Object016d04f8 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d04f8(const Name &name) : Object016d0300(name, 4), readers{0} {}
+    Object016d04f8(const Name &name) : Object016d0300(name, 4), readers() {}
 
     virtual ~Object016d04f8();
 
@@ -260,7 +260,7 @@ extern Type00503fb0 *D_58b6fe8;
 class Object016d0568 : public Object016d0300 /* derived name */
 {
   public:
-    Object016d0568(const Name &name) : Object016d0300(name, 5), readers{0} {}
+    Object016d0568(const Name &name) : Object016d0300(name, 5), readers() {}
 
     virtual ~Object016d0568();
 

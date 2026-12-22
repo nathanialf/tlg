@@ -50,17 +50,15 @@ inline Object016c7020 &flagsNames058b6730() /* derived name */
  * "SelectedClipOnly" bit 1, "PredictPost" bit 2, "LayerMarker" bit 3); "time" at +0x28 (kind 0x4);
  * "startFrame" at +0x2c (kind 0x1); "endFrame" at +0x30 (kind 0x1); "marker" at +0x34 (kind 0xa);
  * "eventArg" at +0x38 (kind 0xa); then the registry's entry (0xbeea7f) */
-// NONMATCHING: module only: 824/827 in the wide mini with leaf_00d0c810.cpp, 3954 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00bedcb0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_58b6720) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

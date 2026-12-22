@@ -121,10 +121,10 @@ inline void registerMeshCombiner()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b788) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -169,10 +169,10 @@ inline void registerMeshCombinerSourceInfo()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b780) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -204,10 +204,10 @@ inline void registerCustomRenderExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b798) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -227,10 +227,10 @@ inline void registerCombiner2BBC()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_581b790) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

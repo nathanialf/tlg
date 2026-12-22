@@ -70,16 +70,14 @@ inline Object016c7020 &flagsNames057caf78() /* derived name */
  * "leftMargins" at +0x1a8 (kind 0x4, flags 0x10012); "widths" at +0x1c0 (kind 0x4, flags 0x10012);
  * "gearLimits" at +0x1d8 (kind 0x4, flags 0x10012); "distance" at +0x1f0 (kind 0x4, flags 0x12);
  * "publicData" at +0x238 (kind 0xc, flags 0x12); then the registry's entry (0x29b809) */
-// NONMATCHING: module only: 3238/3241 in the wide mini with leaf_00d0c810.cpp, 15730 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00297c40()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57caf68) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

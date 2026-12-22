@@ -10,6 +10,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_constants01376390.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_libc.h"
@@ -235,7 +236,9 @@ class Base016cf9f8_28 /* derived name */
 class Base016cf9f8_38 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_01397f30, not traced */
+    /* Overridden by slot 7 of Object016cf9f8's primary vtable
+     * (FUN_013984e0), whose thunk 0x1397f30 holds the body inlined. */
+    virtual int FUN_013984e0(Context013984e0 *context); /* derived name */
 };
 
 class Base016cf9f8_40 /* derived name */
@@ -299,14 +302,17 @@ class Object016cf9f8 /* derived name */
     template <int Kind> void step(float dt, float steps); /* derived name */
     /* Slot 14 of the primary vtable (its pointer at 0x16cfa78). */
     void scatter(); /* derived name */
+    /* Slot 7 of the primary vtable (its pointer at 0x16cfa40). */
+    int FUN_013984e0(Context013984e0 *context);
 
   private:
     int active;      /* +0x60: simulate does nothing while it is zero */
     unsigned offset; /* +0x64: where the records FUN_013981d0 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */
     u8 unknown6c[0x28];
-    unsigned kind; /* +0x94: which copy of step simulate calls (0 to 3) */
-    u8 unknown98[8];
+    unsigned kind;  /* +0x94: which copy of step simulate calls (0 to 3) */
+    bool unknown98; /* +0x98: 1 when an int of the description is 1 (FUN_00b40f10, 0xb413df) */
+    u8 unknown99[7];
     /* +0xa0: a counted reference, stored and raised by FUN_01398280 */
     Counted00c14bc0 *unknowna0;
     u8 unknowna8[0xc];
@@ -314,9 +320,9 @@ class Object016cf9f8 /* derived name */
     /* +0xc4: the range of their second point, the velocity; its centre is
      * the direction of the acceleration step adds */
     Range013989c0 second;
-    u8 unknownd4[8];
-    float damping;      /* +0xdc: the velocity's factor per frame */
-    float acceleration; /* +0xe0: the strength along the second range's centre */
+    Vector2013989c0 scale; /* +0xd4: the view's scale (FUN_013984e0) */
+    float damping;         /* +0xdc: the velocity's factor per frame */
+    float acceleration;    /* +0xe0: the strength along the second range's centre */
 };
 
 /* derived names: slot 9 of the vtable at 0x16cf9f8: when the table has its

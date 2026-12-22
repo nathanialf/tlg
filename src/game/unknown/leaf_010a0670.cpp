@@ -20,35 +20,38 @@ struct Curve010a0670 {            /* derived name */
     int count;                    /* +0x8 */
 };
 
-// NONMATCHING: the search. The base loads the next key's time before the
-// count's test (a down-counter, `test esi, esi; je`), compares after it and
-// keeps that time for the interpolation, the key before found by an index
-// kept in the high half (`add rdx, 1 << 32; sar rdx, 0x1c`) and the key
-// after by the walking pointer (`[rcx - 0x18]`); this build tests the count
-// first and reloads both keys by index. The early answers' blocks are laid
-// out differently (the first key's value last in the base); 185 bytes
-// against 188.
+// NONMATCHING: 188 = 188 bytes (round 2200D, two compiles); the search is the base's. Left: (1) the
+// two early answers: the base has the last key's (0x10a06ab), then the first key's (0x10a06b4), each
+// with its own store and return; here the first key's comes first and the last key's jumps into its
+// store (BranchFolding's tail merge, cookbook 3657); (2) the key after's value is read first of the
+// four (0x10a06fb), here last.
 void FUN_010a0670(Float4A *out, const Float4A *value, const Float4 *position,
                   const Curve010a0670 *curve) /* derived name */
 {
     *out = *value;
-    int count = curve->count;
+    const int count = curve->count;
     if (count == 0)
         return;
     const CurveKey010a0670 *keys = curve->keys;
-    float t = position->z;
-    if (count == 1 || t < keys[0].time) {
+    if (count != 1 && position->z >= keys[0].time) {
+        if (position->z > keys[count - 1].time) {
+            out->y = keys[count - 1].value;
+            return;
+        }
+    } else {
         out->y = keys[0].value;
         return;
     }
-    if (t > keys[count - 1].time) {
-        out->y = keys[count - 1].value;
-        return;
-    }
-    int i = 1;
-    while (i < count - 1 && !(t < keys[i].time))
+    const float t = position->z;
+    int i = 0;
+    float time;
+    for (;;) {
         ++i;
-    const CurveKey010a0670 &a = keys[i - 1];
-    const CurveKey010a0670 &b = keys[i];
-    out->y = (b.value - a.value) * ((t - a.time) / (b.time - a.time)) + a.value;
+        time = keys[i].time;
+        if (i == count - 1 || time > t)
+            break;
+    }
+    const CurveKey010a0670 &before = keys[i - 1];
+    const float part = (t - before.time) / (time - before.time);
+    out->y = (keys[i].value - before.value) * part + before.value;
 }

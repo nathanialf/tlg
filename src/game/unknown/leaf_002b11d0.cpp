@@ -91,16 +91,14 @@ inline const Name &ai2VolumeObjectName() /* derived name */
  * +0x4e8 (kind 0x0, flags 0x12); "isThrownObjectReady" at +0x514 (kind 0x0, flags 0x12);
  * "resultSample" at +0x498 (kind 0xc, flags 0x12); "resultTrunkSampleList" at +0x4a0 (kind 0xc,
  * flags 0x10012); then the registry's entry (0x2b4a43) */
-// NONMATCHING: module only: 3063/3066 in the wide mini with leaf_00d0c810.cpp, 14866 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_002b11d0()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57cb398) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

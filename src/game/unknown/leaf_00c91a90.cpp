@@ -11,7 +11,7 @@
  * block back only. The owner is the header's, untested. */
 static void giveBack(void *block) /* derived name */
 {
-    D_5943280[(static_cast<BlockHeader05943280 *>(block) - 1)->owner]->slot6(block, 1);
+    D_5943280[(static_cast<BlockHeader05943280 *>(block) - 1)->owner].get()->slot6(block, 1);
 }
 
 void *FUN_00c91a90(void *user, void *block, size_t oldSize, size_t newSize) /* derived name */

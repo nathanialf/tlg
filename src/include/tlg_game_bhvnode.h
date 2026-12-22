@@ -77,7 +77,7 @@ class AnimationClip : public BhvNode
      * heaps (+0x80, +0x98), then the node kind (0xbde809) */
     AnimationClip(const Name &name)
         : BhvNode(name), flags(0), startOffset(0.0f), startFrame(-1), endFrame(-1), duration(0.0f),
-          durFrames(0), speed(1.0f), rootIndex(0), lock{0}
+          durFrames(0), speed(1.0f), rootIndex(0), lock()
     {
         nodeKind = 40;
     }

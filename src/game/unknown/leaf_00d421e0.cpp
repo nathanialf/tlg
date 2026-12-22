@@ -46,11 +46,6 @@ Object016ba2a0::~Object016ba2a0()
     FUN_00d42320(this);
 }
 
-// NONMATCHING: 619 bytes as the base in a mini with leaf_00c36880.cpp (the name's index and the empty
-// reference forwarded across FUN_00c36880 as the link knows it; 747 single-unit), every call, store and
-// branch the base's; left: the registers across the interning: the base spills the three ints at the
-// entry and keeps the hash and then the index in r15d, this build keeps two of the ints in ebx and r13d
-// and spills the hash across strlen (2 compiles)
 int Object016ba2a0::FUN_00d42880(const char *name, int width, int height, int unknown54,
                                  Object016b9108 *reference, int unknowna0)
 {

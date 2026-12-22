@@ -46,17 +46,15 @@ inline const Name &entityExtName() /* derived name */
  * as FUN_00d457d0): its fields, each set on one record and appended to a locked local array under
  * the array's lock: "controllerName" at +0x34 (kind 0xa, flags 0); "HasFocus" at +0x38 (kind 0x0,
  * flags 0x0); then the registry's entry (0x6e10c7) */
-// NONMATCHING: module only: 391/410 in the wide mini, the family's post-RA residual only
-// (round 1850F, leaf_007b1760.cpp)
 void FUN_006e0b10(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5814df8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

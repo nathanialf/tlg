@@ -79,23 +79,19 @@ int FUN_0097c020(Object009873b0 *self, const Float4 &point, const Float4A &rotat
 /* derived name: the span the source gives, its start carried into the
  * object's world frame and drawn there, turned by the angles FUN_01381b90
  * gives at its start */
-// NONMATCHING: 75/91, 447 bytes as the base's: registers only, from the
-// transform after FUN_009f38d0 on (the span's z in xmm4 in the base, xmm2
-// here, and the products one register over). The distance and colour arrive
-// in xmm0/xmm1 and pass through to FUN_009f38d0 untouched (the span's angle
-// constant goes in ymm2 for that). The unit's VECTOR_W is 0x5821f30 (stored
-// by the initializer 0x98ba40 at 0x98babd; its header_statics row is there).
+// The distance and colour arrive in xmm0/xmm1 and pass through to FUN_009f38d0
+// untouched (the span's angle constant goes in ymm2 for that). The unit's
+// VECTOR_W is 0x5821f30 (stored by the initializer 0x98ba40 at 0x98babd; its
+// header_statics row is there).
 int FUN_009873b0(Object009873b0 *self, const Source009873b0 *source, float distance, Vector4 color)
 {
     Span009873b0 span;
     FUN_009f38d0(source, &span, 0, distance, color);
     const Float4 *m = self->world;
-    const float x = span.from.x;
-    const float y = span.from.y;
-    const float z = span.from.z;
-    Float4 point(x * m[0].x + y * m[1].x + z * m[2].x + m[3].x,
-                 x * m[0].y + y * m[1].y + z * m[2].y + m[3].y,
-                 x * m[0].z + y * m[1].z + z * m[2].z + m[3].z, 1.0f);
+    const Float4 &from = span.from;
+    Float4 point(from.x * m[0].x + from.y * m[1].x + from.z * m[2].x + m[3].x,
+                 from.x * m[0].y + from.y * m[1].y + from.z * m[2].y + m[3].y,
+                 from.x * m[0].z + from.y * m[1].z + from.z * m[2].z + m[3].z, 1.0f);
     int index = -1;
     float time = -1.0f;
     Float4A angles;

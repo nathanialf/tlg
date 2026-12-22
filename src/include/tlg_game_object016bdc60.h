@@ -85,6 +85,11 @@ class Object016bdc60 /* derived name */
      * mounted at the mount point when its chunk is present */
     void FUN_00e5f590();
 
+    /* the callback of an asynchronous read (FUN_00e5e0c0 puts it in the
+     * operation's attributes, 0xe5e3af, with the file system as the context
+     * and the file as the user tag; leaf_00e5fb00.cpp) */
+    static int FUN_00e5fb00(void *context, SceFiosOp op, int event, int error);
+
   private:
     /* The directory, its first 62 characters, then the name lower-cased
      * from the directory's length on, in a buffer of size bytes cleared

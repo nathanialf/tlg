@@ -82,10 +82,10 @@ void FUN_009b6a60()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_5822430) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

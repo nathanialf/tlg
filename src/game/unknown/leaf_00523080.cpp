@@ -75,16 +75,14 @@ inline Object016c7020 &flagsNames057db0a0() /* derived name */
  * at +0x4e0c (kind 0x4, flags 0x13); "isSoundMarkerOff" at +0x4e00 (kind 0x0, flags 0x2);
  * "preProcessCounter" at +0x4e1c (kind 0x1, flags 0x3); "postProcessCounter" at +0x4e20 (kind 0x1,
  * flags 0x3); then the registry's entry (0x525379) */
-// NONMATCHING: module only: 1960/1963 in the wide mini with leaf_00d0c810.cpp, 9378 bytes as the base: the
-// family's post-RA residual (the record's names zero store after `mov r13d, 1`)
 void FUN_00523080()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57db090) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

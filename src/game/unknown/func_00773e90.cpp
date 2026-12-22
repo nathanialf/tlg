@@ -74,12 +74,6 @@ Object016accb0::Object016accb0(const Name &name) : Object00774560(name)
  * the class's at +0x168), then the body's rotation taken from the pose (39,
  * 40) or set to VECTOR_W (41, a copy as plain floats), and its point from
  * the pose's; any other value leaves the body as it is */
-// NONMATCHING: register assignment only (round 376B, whole module, 228 bytes against 225): the
-// second switch's head keeps the pose's point address in rax (`lea rax, [r14+0x90]` at
-// 0x770221) and the rotation's is formed from r14 itself (`sub r14, -0x80`); the build keeps
-// r14 live into the merge block and forms the point there (`add r14, 0x90`), the rotation in
-// a copy (`mov rcx, r14; sub rcx, -0x80`); the IR holds both addresses in the head block and
-// both copies as memcpy (the references taken at the top give the same bytes)
 void Object016accb0::slot7(Pose0077bac0 *pose)
 {
     if (!slot22())
@@ -101,14 +95,13 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
     case 39:
     case 40:
         unknown68->rotation = rotation;
+        unknown68->position = point;
         break;
     case 41:
         unknown68->rotation = VECTOR_W;
+        unknown68->position = point;
         break;
-    default:
-        return;
     }
-    unknown68->position = point;
 }
 
 /* derived names: slot 19 of the vtable at 0x16accb0, reading this file's

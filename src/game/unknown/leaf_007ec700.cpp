@@ -11,7 +11,7 @@ int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &
 /* derived name: the object handed to the object at 0x5989c08 (not traced) */
 void FUN_00d6c930(Object016c8208 *owner, Object016b9108 *object);
 
-/* the script command (7,003 bytes, not written) */
+/* the script command (leaf_007f2e90.cpp) */
 int FUN_007ecec0(lua_State *state); /* derived name */
 
 /* derived name: DemoManager's initialise step, called once by the game's
@@ -20,9 +20,6 @@ int FUN_007ecec0(lua_State *state); /* derived name */
  * room for 64 made and put under the name of the markers' event with an
  * empty second name; the script command registered, which FUN_007ec5a0 takes
  * out; the manager handed to the tasks' owner */
-// NONMATCHING: 496/498, 1976 bytes as the base (round 2196B, mini): the one difference is the handler's
-// address, a `lea` after the name's in the base (0x7ece73) and read through the GOT first here, as for any
-// function no unit defines (docs/COOKBOOK.md 20542): the row waits for FUN_007ecec0's unit
 void FUN_007ec700(Object016ae088 *self)
 {
     Object016b9108 *found = 0;

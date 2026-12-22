@@ -64,7 +64,7 @@ void FUN_007f3430(Table016ae088 *table, const char *key, const Name &name)
     }
     char *copy;
     {
-        ThreadHeapScope05943280 scope(D_5943280[0]);
+        ThreadHeapScope05943280 scope(D_5943280[0].get());
         const u32 length = strlen(key);
         copy = strcpy(static_cast<char *>(allocateBlock(length + 1, 0x20)), key);
     }

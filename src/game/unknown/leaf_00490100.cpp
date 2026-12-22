@@ -325,10 +325,10 @@ inline void registerSoldierAi2Ext()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d5980) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -347,10 +347,10 @@ inline void registerSoldierAi2ComPortExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d5968) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -404,10 +404,10 @@ inline void registerSimpleSoldierAi2Ext()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d4a68) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -499,10 +499,10 @@ inline void registerSensorInfo()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d5610) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -521,10 +521,10 @@ inline void registerWalkInfo()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d5618) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -572,10 +572,10 @@ inline void registerSoldierTarget()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d7860) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -595,10 +595,10 @@ inline void registerSoldierTargetPlayer()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d84e0) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -615,10 +615,10 @@ inline void registerSoldierTargetCondor()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d7b20) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -635,10 +635,10 @@ inline void registerSoldierTargetItem()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d8258) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -657,10 +657,10 @@ inline void registerSoldierTargetInfo()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d7ea8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -711,10 +711,10 @@ inline void registerSoldierTargetInfoManager()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d7eb0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -736,10 +736,10 @@ inline void registerSoldiersEntity()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d6660) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -785,10 +785,10 @@ inline void registerSimpleAi2Sensors()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_582cf28) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -808,10 +808,10 @@ inline void registerSimpleAi2StaticVolSensors()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_582cf40) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -829,10 +829,10 @@ inline void registerSoldierVolumeEntity()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_582d0d8) {
         Array01343a80<Record002033c0> fields;
         fields.lock.lock();
@@ -851,10 +851,10 @@ inline void registerSoldierSpellBulletConfig()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d76f8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -928,10 +928,10 @@ inline void registerSoldierLightControl()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d76e0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -967,10 +967,10 @@ inline void registerSoldierCaptureVolumeConfig()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d86e8) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;
@@ -1009,10 +1009,10 @@ inline void registerSoldierSpellBulletFCSExt()
 {
     Owner05943280 *saved = D_16dc090;
     if (!saved) {
-        saved = D_5943280[0];
+        saved = D_5943280[0].get();
         D_16dc090 = saved;
     }
-    D_16dc090 = D_5943280[2];
+    D_16dc090 = D_5943280[2].get();
     if (!D_57d74a0) {
         Array01343a80<Record002033c0> fields;
         Record002033c0 field;

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_constants01376390.h"
 #include "tlg_types.h"
 #include "tlg_math.h"
 
@@ -14,25 +15,9 @@
  * the body inlined): copies the object's colour, its four ints and three
  * more vectors into the constant record at +0x5b0 of the record at +0x10 of
  * its argument, marks the record changed and returns 1. */
-struct Values01380900 { /* derived name */
-    int values[4];
-};
-
-struct Constants01380900 { /* derived name */
-    u8 unknown0[0x10];
-    Float4 color;          /* +0x10 */
-    Values01380900 values; /* +0x20 */
-    Float4A vector30;      /* +0x30 */
-    Float4A vector40;      /* +0x40 */
-    u8 unknown50[0x10];
-    Float4 vector60; /* +0x60 */
-    u8 unknown70[0x190];
-    int changed; /* +0x200 */
-};
-
 struct Holder01380900 { /* derived name */
     u8 unknown0[0x5b0];
-    Constants01380900 *constants; /* +0x5b0 */
+    Constants01376390 *constants; /* +0x5b0 */
 };
 
 struct Argument01380900 { /* derived name */
@@ -97,12 +82,12 @@ class Object01381810 /* derived name */
     u8 unknown30[0x20];
     Float4A vector50; /* +0x50 */
     Float4A vector60; /* +0x60 */
-    int value70;      /* +0x70 */
+    float value70;    /* +0x70 */
     Float4 color;     /* +0x74 */
     Float4 vector84;  /* +0x84 */
-    int value94;      /* +0x94 */
-    int value98;      /* +0x98 */
-    int value9c;      /* +0x9c */
+    float value94;    /* +0x94 */
+    float value98;    /* +0x98 */
+    float value9c;    /* +0x9c */
 };
 
 int Object01381810::FUN_01380570()
@@ -118,25 +103,15 @@ int Object01381810::FUN_01380570()
     return result;
 }
 
-// NONMATCHING: 16/23 single-unit (105 bytes against 115): the base stores the colour at +0x10 with an
-// aligned move after the unaligned load (the copy here is one memcpy of alignment 4), and after the vectors
-// copies +0x10 onto itself (`vmovaps xmm0, [rax+0x10]; vmovaps [rax+0x10], xmm0`); the thunk 0x13805c0 waits
-// on this body. A lane-by-lane Float4A from Float4Data gave four integer moves (round 1296S)
-// Round 1664E, read, no compile: the copy of +0x10 onto itself is the LAST vector move, an aligned load
-// straight after the other stores and its store with nothing between. A store of a load from the same
-// address is dropped by InstCombine (visitStoreInst) and by dead store elimination only when the stored
-// value IS the load; one that reaches the store through a cast (the record's vector read as one type and
-// written as another, e.g. through an inline function of a second vector class) survives both. So the
-// source ends with the record's colour passed through something that returns it unchanged in this build.
 int Object01381810::FUN_01380900(Argument01380900 *argument)
 {
-    Constants01380900 *constants = argument->holder->constants;
-    constants->color = color;
-    const Values01380900 values = {{value94, value98, value70, value9c}};
-    constants->values = values;
-    constants->vector30 = vector50;
-    constants->vector40 = vector60;
-    constants->vector60 = vector84;
-    constants->changed = 1;
+    Constants01376390 *constants = argument->holder->constants;
+    SurfaceValues01376390 &values = constants->surface.values;
+    values.color = Float4A(color);
+    values.lanes = Float4(value94, value98, value70, value9c);
+    values.vector20 = vector50;
+    values.vector30 = vector60;
+    values.vector50 = Float4A(vector84);
+    constants->setSurface(values);
     return 1;
 }

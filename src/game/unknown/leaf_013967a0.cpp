@@ -5,4 +5,4 @@
  * the vtable): the body is empty; the array of references is torn down, then
  * the bases' destructors are inlined (tlg_game_multibase.h). FUN_013967a0 is the
  * complete destructor, the deleting one beside it in slot 1. */
-Object016b59a0::~Object016b59a0() {}
+TricoParticleSwingSetNormal::~TricoParticleSwingSetNormal() {}

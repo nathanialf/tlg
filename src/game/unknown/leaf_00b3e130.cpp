@@ -9,14 +9,14 @@
  * at +0x58, their count read once); each child is held by a reference of
  * its own during its call. Object016b1468's (leaf_0096a170.cpp) is the same
  * without the object at +0x40. */
-int Object016b59a0::FUN_00004340(int mask) const
+int TricoParticleSwingSetNormal::FUN_00004340(int mask) const
 {
     int result = flags;
     if ((mask & 2) && linked)
         result |= linked->FUN_00004340(mask & ~2);
-    unsigned count = unknown58.size();
+    unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(unknown58.at(i));
+        Ref00503fb0<Object016b9108> child(swings.at(i));
         if (child.get())
             result |= static_cast<Class137ba70 *>(child.get())->FUN_00004340(mask);
     }
@@ -27,12 +27,12 @@ int Object016b59a0::FUN_00004340(int mask) const
  * 0xb3e360 (this - 0x30), slot 1 of the base at +0x30: bits 4 and 5 of the
  * int at +0x20 cleared, then slot 5 of each child, each held by a reference
  * of its own during its call. */
-void Object016b59a0::FUN_0137ba50()
+void TricoParticleSwingSetNormal::FUN_0137ba50()
 {
     flags &= ~0x30;
-    unsigned count = unknown58.size();
+    unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(unknown58.at(i));
+        Ref00503fb0<Object016b9108> child(swings.at(i));
         if (child.get())
             static_cast<Class137ba70 *>(child.get())->FUN_0137ba50();
     }

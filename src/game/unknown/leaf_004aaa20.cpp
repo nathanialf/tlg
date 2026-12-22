@@ -13,6 +13,6 @@ void Entries004aaa20::clear()
     if (capacity != 0) {
         capacity = 0;
         data = static_cast<Entry004aaa20 *>(
-            reallocateBlock(data, 0, alignof(Entry004aaa20), D_5943280[allocator]));
+            reallocateBlock(data, 0, alignof(Entry004aaa20), D_5943280[allocator].get()));
     }
 }
