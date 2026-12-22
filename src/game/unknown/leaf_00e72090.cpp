@@ -25,9 +25,6 @@ static inline bool numberField(lua_State *state, int argument, const char *key, 
     return true;
 }
 
-// NONMATCHING: equal single-unit; 102/343 in the whole module at the gate (land1162).
-// The cause, measured in a mini (round 2164E): the link inlines FUN_01343bb0 (leaf_01343bb0.cpp) here once it is
-// defined beside this unit, where the base calls it. Open with that function's own note
 int FUN_00e72090(lua_State *state) /* derived name */
 {
     float x, y, z, w, ax, ay, az;

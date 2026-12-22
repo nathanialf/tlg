@@ -27,8 +27,6 @@ static inline void growBox(Float4A &low, Float4A &high, const Float4A &point)
 
 /* Light's defaults (0xc7f410): the settings, the textures the game holds
  * for lights without their own, and local bounds that take in everything */
-// NONMATCHING: equal in a mini; not claimed while the array's element class is not settled: the textures are
-// references of the root class here, and FUN_00c81810 resizes an array of a class of its own.
 Object016b87c8::Object016b87c8(const Name &name) : Object016b85e0(name), unknown238(0)
 {
     color = Value0134a530();
@@ -52,7 +50,7 @@ Object016b87c8::Object016b87c8(const Name &name) : Object016b85e0(name), unknown
     shaftDirectionAtten = 0.0f;
     shaftProximityAtten = 1.0f;
     held378.set(D_5938c40->unknown38->unknown30);
-    FUN_00c81810(reinterpret_cast<Array05943280<Ref00503fb0<Counted00c81810>> *>(&textures));
+    FUN_00c81810(&textures);
     textures[0] = held378;
     textures[1].set(D_5938c40->unknown38->unknown38);
     textures[2].set(D_5938c40->unknown38->unknown38);

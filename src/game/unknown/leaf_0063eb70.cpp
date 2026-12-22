@@ -17,9 +17,6 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* deri
  * the X axis, the second about the Y axis: sin(y)cos(x), sin(-x),
  * cos(y)cos(x)), turned by the object's rotation and written to `out`; the angles are the
  * argument's, or the object's own (FUN_0063f860) when none is given. */
-// NONMATCHING: module only: equal single-unit (269 bytes); in a mini with leaf_01343bb0.cpp the link inlines
-// FUN_01343bb0 (classk.tsv, cost 215; 500 bytes against 269), the base calls it out of line. The class K callee's
-// question (d85_window.md), round 1868S
 void FUN_0063eb70(Float4A *out, Object0063eb70 *self, const Float4A *angles) /* derived name */
 {
     Float4A own;

@@ -162,9 +162,6 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
  * rotations and by the body's rotation), the arc's angle held to the
  * target's +0x58 over the step; returns 1 without a mover of the type at
  * 0x5814e08, a target or its limits, else 0. */
-// NONMATCHING: equal (185 instructions, 861 bytes) in a mini with FUN_005a4e70's copy and the
-// callees but FUN_01343bb0; with that draft's body in the mini the link takes it in line (1009 bytes) where the base
-// calls it: FUN_01343bb0's open class (leaf_01343bb0.cpp), the one thing left
 int FUN_005a6110(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);

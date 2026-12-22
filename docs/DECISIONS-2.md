@@ -2077,3 +2077,31 @@ every jump, stricter along its way.
 of no change elsewhere.
 
 **Trigger to revisit.** A guard reference whose `lea rdi` and call are separated by a branch.
+
+## D140. A lookup table's extent is read from the function that indexes it (2026-12-22)
+`rodata_table_access` in `tools/layout_link.py` gave a table reached by `lea` the bytes up to the next object the
+unit's symbols name. Where the table is the last object before an aligned one, that extent took in the section's
+padding, and the placement compared padding of ours with the base's next object.
+
+**The decision.** The table's size is read from the function's own instructions: the index check before the `lea`
+(`cmp index, last; ja`) and the read at `[table + index*scale]` give `(last + 1) * scale` bytes. The extent is
+shortened to that size only when what it drops is less than 16 bytes, all zero, and ends on a 16-byte boundary, that
+is, only padding. Where the check or the read is not found in the straight code around the `lea`, nothing changes.
+
+**Measured.** Round 2200F (`scratch-archive/f2200/r2200/tool_proposal`): of 176 tables the rule shortens 4; the other
+172 keep their extent. FUN_00a2f370 is placed by it. The gate over the whole tree is the proof of no change elsewhere.
+
+**Trigger to revisit.** A table indexed with a check the rule does not read (a signed compare, a mask).
+
+## D141. A compiler-named local is reached through own objects the module no longer holds (2026-12-22)
+`compiler_local_aliases` in `tools/match_check.py` names a unit's compiler-named locals by what each reaches among the
+unit's own objects. A constant folded into its readers, or a static function the link took in line, has no symbol
+left in the module object, so a local that reached its anchor only through one had no anchor and no name.
+
+**The decision.** The closure passes through an own object or function the module object no longer defines, and what
+counts as reached is what the module object still holds. Nothing else in the naming changes.
+
+**Measured.** Round 2200F (same directory): over 815 units, 485 aliases are the same and 1 is new; none changes.
+FUN_0131e4d0 is named by it. The gate over the whole tree is the proof of no change elsewhere.
+
+**Trigger to revisit.** Two locals of one unit that reach the same kept set.

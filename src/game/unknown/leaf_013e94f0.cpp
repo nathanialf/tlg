@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_vector00fdab40.h"
 
@@ -22,8 +23,10 @@ static inline float magnitude(float value) /* derived name */
 // negation is made before the third pair here, after its compare in the base (0x13e95f9), and the
 // registers that follow. The negation of the rotation before the magnitudes is refuted (reading build,
 // 417 bytes).
-void FUN_013e94f0(Vector4Loop *result, const Float4Data &reference,
-                  const Vector4Loop &rotation) /* derived name */
+/* Never inlined (D106): the base's two sites are calls (0xfea9f6, 0x12570c6), with no other copy of
+ * its body, and the link took it in line at both. */
+NOINLINE void FUN_013e94f0(Vector4Loop *result, const Float4Data &reference,
+                           const Vector4Loop &rotation) /* derived name */
 {
     const Float4Data sum = {reference.x + rotation.v[0], reference.y + rotation.v[1],
                             reference.z + rotation.v[2], reference.w + rotation.v[3]};

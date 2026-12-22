@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT0139D500_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
@@ -40,6 +41,11 @@ class Object0139d500 : public Counted00c14bc0 /* derived name */
      * (FUN_00b74790, `mov byte [rbx+0x1c], 1` at 0xb748a2) */
     u8 unknown1c;
 };
+
+/* derived name: the subtitles waiting, an array with its lock built by
+ * FUN_00b74520 (func_00b74520.cpp: 0x18 bytes, the lock's word at
+ * 0x58354d4), filled by FUN_00b746b0 and emptied by FUN_00b728c0 */
+extern Array01343a80<Ref00503fb0<Object0139d500>> D_58354c0;
 
 /* appends a reference to the subtitles waiting at 0x58354c0
  * (leaf_00b746b0.cpp): FUN_00b73b40 hands it a new Object016d0130 and

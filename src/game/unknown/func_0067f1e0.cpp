@@ -41,8 +41,6 @@ bool FUN_00613620(Object016b85e0 *node, const Name *name, Float4A *position,
  * rotation is turned so that its z axis keeps to the turned x axis
  * (FUN_00208b90 from one to the other); written to `rotation`, this file's
  * VECTOR_W when there is no node. */
-// NONMATCHING: equal in a mini with func_00503fb0.cpp (round 1163E), 25/156 in the whole module at the gate
-// (land1182): its float constants are read from other pool entries there; not looked at further
 void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
 {
     const Float4A w(VECTOR_W);
@@ -63,7 +61,7 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
         Float4A x;
         FUN_01343bb0(&x, VECTOR_X, *rotation);
         FUN_00208b90(&arc, z.x, z.y, z.z, x.x, x.y, x.z);
-        rotateBy(*rotation, reinterpret_cast<const Float4A &>(arc.rotation));
+        rotateBy(*rotation, arc.rotation);
     }
 }
 

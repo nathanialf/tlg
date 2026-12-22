@@ -12,6 +12,11 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_math.h"
 
+/* derived name: what a light's textures are, the registered "Texture" (its
+ * parent "RenderResource"); not traced */
+struct Counted00c81810 : Counted00c14bc0 { /* derived name */
+};
+
 /* derived names: the class whose vtable is at 0x16b87c8
  * (config/vtables.derived.base.txt, stored by FUN_00c7f410 FUN_00c7fb50), derived from
  * Object016b85e0 (Entity), the registered "Light": the registered fields
@@ -67,8 +72,9 @@ class Object016b87c8 : public Object016b85e0 /* derived name */
     Ref00503fb0<Object016b9108> held378; /* +0x378: registered "Texture" */
     /* +0x380: registered "Texture", an array: four from the constructor
      * (FUN_00c81810); torn down by the destructor (`lea rdi, [rbx+0x380];
-     * call 0x134f620`) */
-    Array01343a80<Ref00503fb0<Object016b9108>> textures;
+     * call 0x134f620`: the shared array's), sized by a copy of its own
+     * (0xc81810): the typed layer's array */
+    RefArray0134f620<Counted00c81810> textures;
     Ref00503fb0<Object016b9108> held398; /* +0x398: registered "Projector" */
     Ref00503fb0<Object016b9108> held3a0; /* +0x3a0: registered "BoundingVolume" */
     int unknown3a8;                      /* +0x3a8: -1 from the constructor; not registered */
@@ -86,15 +92,8 @@ static_assert(__builtin_offsetof(Object016b87c8, lightFlags) == 0x240 &&
 
 typedef RefArray0134f620<Object016b87c8> Array00818070; /* derived name */
 
-/* derived names: what FUN_00c81810 makes the textures' array of: the resize
- * it holds in line is this class's own copy. One element class for both this
- * array and FUN_009629c0's (the shared Object0134f620) makes the two resizes
- * one function, called by both, where the base has each in line. */
-struct Counted00c81810 : Counted00c14bc0 { /* derived name */
-};
-
 /* the array made four empty references: its resize over the constant
  * (FUN_00c81810) */
-void FUN_00c81810(Array05943280<Ref00503fb0<Counted00c81810>> *array); /* derived name */
+void FUN_00c81810(RefArray0134f620<Counted00c81810> *array); /* derived name */
 
 #endif

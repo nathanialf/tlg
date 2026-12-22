@@ -4,6 +4,7 @@
 #include "tlg_game_loader013b7c50.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object0139d500.h"
 #include "tlg_game_object016b6bc8.h"
 #include "tlg_game_subtitlesystem00b753d0.h"
 #include "tlg_game_vector.h"
@@ -14,9 +15,6 @@
  * 0xb7351f) and the array of counted references at 0x58354c0 with its own
  * lock, destroyed by the array's destructor (0x134f620). */
 Lock059458a4 D_58354b4;
-// NONMATCHING: the bytes are equal, but the destructor registered is Array01343a80's D1,
-// which the base folds into its base class's (0x134f620, the row
-// _ZN13Array05943280I11Ref00503fb0I14Object016b9108EED1Ev): no row resolves it.
 Array01343a80<Ref00503fb0<Object0139d500>> D_58354c0;
 
 /* derived names: calls the script function its name gives with count

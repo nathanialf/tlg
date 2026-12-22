@@ -71,6 +71,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -401,7 +402,32 @@ def rodata_table_access(view, code: bytes, r: mc.Reloc) -> tuple[int, int, str] 
     end = min(later) if later else len(data)
     if end <= start:
         return None
+    size = switch_table_size(code, r.offset)
+    if size is not None and 0 < end - start - size < 16 and end % 16 == 0 and not any(data[start + size:end]):
+        end = start + size      # the rest is the section's padding before the next aligned object
     return tail, end - start, "lea"
+
+
+def switch_table_size(code: bytes, offset: int) -> int | None:
+    """The size of the lookup table whose address the `lea` at `offset` takes,
+    from the function's own instructions: SimplifyCFG checks the index
+    (`cmp index, last; ja`) and reads the table at `[table + index*scale]`, so
+    the table holds (last + 1) * scale bytes. None when either is not found
+    in the straight code around the `lea`."""
+    ins = list(mc.disasm(code, 0))
+    at = next((i for i, x in enumerate(ins) if x.address <= offset < x.address + x.size), None)
+    if at is None:
+        return None
+    table = ins[at].op_str.split(",")[0]
+    scale = next((int(m.group(1)) for x in ins[at + 1:at + 16]
+                  if (m := re.search(r"\[" + table + r" \+ \w+\*(\d)\]", x.op_str))), None)
+    if scale is None:
+        return None
+    for i in range(at - 1, max(0, at - 16), -1):
+        if ins[i].mnemonic == "ja" and ins[i - 1].mnemonic == "cmp":
+            last = ins[i - 1].op_str.split(", ")[-1]
+            return (int(last, 0) + 1) * scale if re.fullmatch(r"0x[0-9a-f]+|\d+", last) else None
+    return None
 
 
 def rodata_constant(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, ver: str):

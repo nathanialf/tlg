@@ -331,6 +331,11 @@ def tu_functions(tu: str, obj: Path, ver: str) -> dict[str, tuple[bytes, list]]:
     return out
 
 
+def object_symbol_names(obj: Path) -> set[str]:
+    """Every name the object's symbol table defines."""
+    return {s.name for s in object_view(obj).syms if s.name and s["st_shndx"] != "SHN_UNDEF"}
+
+
 _ALIASES: dict[tuple, tuple[dict[str, str], dict[str, str]]] = {}
 
 
@@ -348,7 +353,10 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
     state:
 
       1. what it reaches: the unit's own uniquely named internal objects and
-         functions its IR body references, directly or through the
+         functions its IR body references, those the module object still
+         holds (a constant folded into its readers, a static function the
+         link took in line, has no symbol left; what such a function
+         references counts as reached through it), directly or through the
          compiler-named functions it calls (an array-destroy helper reaches
          its array, `_ZZ<owner>E9D_<hex>` or `_ZL9D_<hex>`; a file's
          `_GLOBAL__sub_I_` reaches every object its `__cxx_global_var_init`s
@@ -407,15 +415,19 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
 
         cands = {c: {whole(r.symbol) for r in rl} for c, (_b, rl) in funcs.items() if gm.compiler_local(c)}
         ctors = init_array_targets(obj)
+        # the unit's own objects and functions the module object still holds:
+        # a constant folded into its readers or a file's static function the
+        # link took in line has no symbol left, so no relocation can name it
+        kept = {whole(s) for s in object_symbol_names(obj)} & own
 
         def closure(n: str, seen: frozenset = frozenset()) -> set[str]:
             out = set(refs.get(n, set()))
             for g in refs.get(n, set()):
-                if gm.compiler_local(g) and g in refs and g not in seen and g != n:
+                if (gm.compiler_local(g) or (g in own and g not in kept)) and g in refs and g not in seen and g != n:
                     out |= closure(g, seen | {n})
             return out
 
-        reach = {n: closure(n) & own for n in names}
+        reach = {n: closure(n) & kept for n in names}
         inlined: set[str] = set()
 
         def anchors_of(n: str, seen: frozenset = frozenset()) -> tuple[list[str], str]:
