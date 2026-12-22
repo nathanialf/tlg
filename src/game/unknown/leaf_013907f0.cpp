@@ -4,24 +4,23 @@
 
 namespace
 {
-/* the order of the sort by name, highest index first (unsigned: `ja` at
+/* the order of the lists' sort, highest key first (unsigned: `ja` at
  * 0x1391f3a): its worker is std::sort's instance 0x1390fd0, its heap
  * adjustment 0x1391ee0 (four calls) */
 // NONMATCHING: 0x1390fd0: 3096 bytes for 3324, as the guide's other three sorts (leaf_00b13e80.cpp's note)
-struct ByNameFalling { /* derived name */
+struct ByOrderFalling { /* derived name */
 
     bool operator()(const Ref00503fb0<Object016b9108> &a,
                     const Ref00503fb0<Object016b9108> &b) const
     {
-        const Object016b9108 *first = a.get();
-        const Object016b9108 *second = b.get();
-        return first->name.index > second->name.index;
+        const Entry016b4ce0 *first = Entry016b4ce0::of(a.get());
+        const Entry016b4ce0 *second = Entry016b4ce0::of(b.get());
+        return first->orderC > second->orderC;
     }
 };
 } // namespace
 
-extern template void
-Array05943280<Ref00503fb0<Object016b9108>>::push(const Ref00503fb0<Object016b9108> &);
+extern template void RefArray0134f620<Entry016b4ce0>::push(const Ref00503fb0<Entry016b4ce0> &);
 
 /* derived names: a script call's argument, 16 bytes: a 32-bit type code and
  * its value at +0x8 (leaf_00b10e30.cpp's) */
@@ -69,13 +68,12 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown) /* der
         self->changesF8.push(change);
         return;
     }
-    Array05943280<Ref00503fb0<Object016b9108>> &list =
-        entry->listC4 ? self->array68 : self->array50;
+    RefArray0134f620<Entry016b4ce0> &list = entry->listC4 ? self->array68 : self->array50;
     if (shown) {
         if (entry->countC8 <= 0)
             return;
         if (!list.contains(Ref00503fb0<Object016b9108>(entry->object()))) {
-            list.push(Ref00503fb0<Object016b9108>(entry->object()));
+            list.push(Ref00503fb0<Entry016b4ce0>(entry));
             entry->changedD1 = 0;
             if (entry->shown14 != 1) {
                 entry->shown14 = 1;
@@ -88,7 +86,7 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown) /* der
                     FUN_00a2efa0("GuideSystem.CallEnter", 1, &argument, 0);
                 }
             }
-            std::sort(list.begin(), list.end(), ByNameFalling());
+            std::sort(list.begin(), list.end(), ByOrderFalling());
         }
         return;
     }
@@ -170,9 +168,9 @@ void FUN_00b12fd0(Object016b4ce0 *self, bool stopping)
             }
         }
     }
-    self->array50.release();
-    self->array68.release();
-    self->array80.release();
+    self->array50.Array05943280<Ref00503fb0<Object016b9108>>::release();
+    self->array68.Array05943280<Ref00503fb0<Object016b9108>>::release();
+    self->array80.Array05943280<Ref00503fb0<Object016b9108>>::release();
     self->changesF8.freeBlock();
     self->holdingF0 = false;
 }

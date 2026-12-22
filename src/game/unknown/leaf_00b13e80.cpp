@@ -101,8 +101,7 @@ void Object016b4ce0::arrange()
  * instances here have the base's bytes (0xb188a0, 0xb17bd0) */
 void Object016b4ce0::sortLists()
 {
-    for (Array05943280<Ref00503fb0<Object016b9108>> *list = arrays38.begin(),
-                                                    *last = arrays38.end();
+    for (RefArray0134f620<Entry016b4ce0> *list = arrays38.begin(), *last = arrays38.end();
          list != last; ++list)
         std::sort(list->begin(), list->end(), ByOrderE8());
     std::sort(entries.begin(), entries.end(), ByOrderE0());

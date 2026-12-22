@@ -18,13 +18,12 @@ class Object016ac3a8 : public Object016aed28 /* derived name */
      * and 0x684bbb) */
     Object016ac3a8(const Name &name)
         : Object016aed28(name), radiusIn(0.0f), radiusOut(0.0f), attr(0), target(0), type(0),
-          unknown59c(0), unknown5a0(0), status(0), unknown5a8(0), unknown5ac(0)
+          unknown59c(0), unknown5a0(0), status(0), parent5a8(0)
     {
     }
 
     virtual ~Object016ac3a8();
 
-  private:
     /* the child taken out under the world's write lock: the child is read
      * before the lock is taken (`mov r14, [rbx+0x2a0]` before `call
      * 0xd8f040`) */
@@ -35,18 +34,19 @@ class Object016ac3a8 : public Object016aed28 /* derived name */
         D_5938c40->world->unlockWrite();
     }
 
-    float radiusIn;  /* +0x580: registered */
-    float radiusOut; /* +0x584: registered */
-    Name name588;    /* +0x588: registered "skeletonName" */
-    Name name58c;    /* +0x58c: registered "boneAssetName" */
-    int attr;        /* +0x590: registered */
-    int target;      /* +0x594: registered */
-    int type;        /* +0x598: registered */
-    int unknown59c;  /* +0x59c */
-    int unknown5a0;  /* +0x5a0 */
-    int status;      /* +0x5a4: registered */
-    int unknown5a8;  /* +0x5a8 */
-    int unknown5ac;  /* +0x5ac */
+    float radiusIn;     /* +0x580: registered */
+    float radiusOut;    /* +0x584: registered */
+    Name skeletonName;  /* +0x588: registered */
+    Name boneAssetName; /* +0x58c: registered */
+    int attr;           /* +0x590: registered */
+    int target;         /* +0x594: registered */
+    int type;           /* +0x598: registered */
+    int unknown59c;     /* +0x59c */
+    int unknown5a0;     /* +0x5a0 */
+    int status;         /* +0x5a4: registered */
+    /* +0x5a8: the node it is taken from while the volumes are saved and put
+     * under again (0x619436, 0x619fad) */
+    Object016b85e0 *parent5a8; /* derived name */
 };
 
 /* derived name: the type of Object016ac3a8, registered "GcObjectVolume"

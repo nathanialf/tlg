@@ -14,10 +14,10 @@ extern bool D_58325e8;
 void FUN_00b127e0(Object016b4ce0 *self, bool stopping)
 {
     FUN_00b12fd0(self, stopping);
-    self->entries.release();
+    self->entries.Array05943280<Ref00503fb0<Object016b9108>>::release();
     self->found10.clear();
     for (unsigned i = 0; i < self->arrays38.size(); ++i)
-        self->arrays38.at(i).release();
+        self->arrays38.at(i).Array05943280<Ref00503fb0<Object016b9108>>::release();
     self->arrays38.release();
     clearFlag58325e9();
     clearFlag58325ea();

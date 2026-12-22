@@ -8,6 +8,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
+#include "tlg_game_object0135f9e0.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived name: the kind of pool the class below refers to; nothing of it
  * is traced but its base */
@@ -66,16 +68,28 @@ class Object016abea0 : public Object016c77b8 /* derived name */
 
     virtual ~Object016abea0();
 
-  private:
-    Name name30;                        /* +0x30 */
-    Ref00503fb0<Object016b9108> held38; /* +0x38 */
-    Ref00503fb0<Object016b9108> held40; /* +0x40: the first member released */
-    float axisLength;                   /* +0x48: registered */
-    float noteLength;                   /* +0x4c: registered */
-    u32 dispFlags;                      /* +0x50: registered */
-    u32 dispAttr;                       /* +0x54: registered */
+    Name editorName;                           /* +0x30: registered */
+    AtomicRef0045c470<Object016b85e0> entity;  /* +0x38: "Entity", the joint worked on */
+    AtomicRef0045c470<Object0135f9e0> volumes; /* +0x40: "ObjectArray", the first member released */
+    float axisLength;                          /* +0x48: registered */
+    float noteLength;                          /* +0x4c: registered */
+    u32 dispFlags;                             /* +0x50: registered */
+    u32 dispAttr;                              /* +0x54: registered */
 };
 
 extern Type00503fb0 *D_580ef28;
+
+/* derived name: the editor's volumes made anew from the ones its node holds
+ * (leaf_00618ba0.cpp) */
+void FUN_00618ba0(Object016abea0 *editor);
+
+/* CameraEditorMngr by its registration (0x40 bytes, FUN_005fb1d0 0x604baf):
+ * the editors, registered "CameraEditor", at +0x28 */
+class CameraEditorMngr : public Object016b9108
+{
+  public:
+    u8 unknown24[0x4];
+    Array05943280<Ref00503fb0<Object016c77b8>> editors; /* +0x28 */
+};
 
 #endif

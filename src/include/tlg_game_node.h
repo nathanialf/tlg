@@ -453,16 +453,25 @@ inline Object016b9108 *usableNamed(const Name &name) /* derived name */
  * before the thread's flag's address (`movzx r, word [obj+0x16]`, then `mov
  * al, [rax]; xor al, 1; test al, 1`: 903 sites); the walk is kindOf's, which
  * hands back the object, so the found object is tested for null again after
- * the walk's loop (0x858390: `test r14, r14` at 0x8583ff). */
+ * the walk's loop (0x858390: `test r14, r14` at 0x8583ff). Handed back as
+ * the walk does, the root class: the four searches of FUN_00885840 and
+ * FUN_00886300 use it so (0x8858d4, 0x885e77, 0x886394, 0x886937). */
 template <class T>
-inline T *findNamed(const Name &name, const Type00503fb0 *type) /* derived name */
+inline Object016b9108 *findRootNamed(const Name &name, const Type00503fb0 *type) /* derived name */
 {
     if (type) {
         T *object = static_cast<T *>(D_17ac870[name.index].record18);
         if (object && ((object->flags16 & 4) || D_16dc098))
-            return static_cast<T *>(kindOf(object, type));
+            return kindOf(object, type);
     }
     return 0;
+}
+
+/* the same as the class the caller asks for */
+template <class T>
+inline T *findNamed(const Name &name, const Type00503fb0 *type) /* derived name */
+{
+    return static_cast<T *>(findRootNamed<T>(name, type));
 }
 
 /* findNamed over kindOf's walk in line (tlg_game_object016b9108.h's

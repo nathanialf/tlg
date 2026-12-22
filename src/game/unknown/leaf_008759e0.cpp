@@ -24,8 +24,8 @@ void FUN_00b17bd0(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108
 int FUN_008759e0(lua_State *)
 {
     Object016b4ce0 *guide = D_581e3a8;
-    for (Array05943280<Ref00503fb0<Object016b9108>> *list = guide->arrays38.begin(),
-                                                    *last = guide->arrays38.end();
+    for (RefArray0134f620<Entry016b4ce0> *list = guide->arrays38.begin(),
+                                         *last = guide->arrays38.end();
          list != last; ++list)
         FUN_00b188a0(list->begin(), list->end(), list->size());
     FUN_00b17bd0(guide->entries.begin(), guide->entries.end(), guide->entries.size());
@@ -46,7 +46,7 @@ int FUN_008759e0(lua_State *)
     Progress008757a0 *progress = findNamedOf<Progress008757a0>(Name(D_15abd27), D_5833b80);
     if (progress && guide->unknown114 == progress->checksum24) {
         for (unsigned i = 0; i < guide->entries.size(); ++i) {
-            Entry016b4ce0 *entry = Entry016b4ce0::of(guide->entries.at(i).get());
+            Entry016b4ce0 *entry = Entry016b4ce0::of(guide->entries.slot(i).get());
             entry->countC8 = progress->values28.at(i);
         }
     }

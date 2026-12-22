@@ -80,7 +80,8 @@ struct Cameras057c9390 { /* derived name */
     Table01343090 table2f0; /* +0x2f0 */
     u8 unknown710[0x8f8];
     float fadeRatio; /* +0x1008: registered */
-    u8 unknown100c[0x114];
+    u8 unknown100c[0x10c];
+    Ref00503fb0<Object016b9108> editors1118; /* +0x1118: the CameraEditorMngr (0x618df3) */
     /* +0x1120, +0x1128: the record is the registered "CameraManager"
      * (FUN_005f3970 at 0x5faf72, 0x1230 bytes), whose fields here are two
      * references to a "DebugGeometry" (tlg_game_object013d35e0.h's

@@ -45,11 +45,10 @@ class Object016ba468 : public Object016b85e0 /* derived name */
 
     virtual ~Object016ba468();
 
-  private:
     Ref00503fb0<Object016b9108> held238;                     /* +0x238 */
     Array01343a80<Ref00503fb0<Element240016ba468>> array240; /* +0x240: "AnimationDataBind" */
     Ref00503fb0<Object016b9108> held258;                     /* +0x258: "GeometryBuffer" */
-    Name name260;                                            /* +0x260: "baseName" */
+    Name baseName;                                           /* +0x260: registered */
     Array01343a80<Ref00503fb0<Element268016ba468>> array268; /* +0x268: "InstanceCtx" */
 };
 

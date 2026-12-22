@@ -148,9 +148,10 @@ struct Handler016b4ce0 { /* derived name */
 
 struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
 {
-    u8 unknownC[0x4];
-    int state10; /* +0x10: 2 and up shown, 4 faded, 5 fading, 7 not changed */
-    u8 shown14;  /* +0x14: 1 while the entry is in its list (`movzx eax, byte [r14+0x14];
+    unsigned orderC; /* +0xc: the key of the sort of the lists at +0x50 and +0x68, highest first
+                        (unsigned: `ja` at 0x1391f3a) */
+    int state10;     /* +0x10: 2 and up shown, 4 faded, 5 fading, 7 not changed */
+    u8 shown14;      /* +0x14: 1 while the entry is in its list (`movzx eax, byte [r14+0x14];
                      cmp eax, 1` at 0x1390cd7) */
     /* +0x15: cleared, with "GuideSystem.CallOutOfView" when +0x85 is
      * set, as the guide's entries are hidden (FUN_00b12fd0) */
@@ -424,17 +425,21 @@ class Object016b4ce0 /* derived name */
     u8 unknown8; /* +0x8: cleared by the constructor */
     u8 unknown9; /* +0x9: cleared by the constructor */
     u8 unknownA[0x6];
-    AtomicRef0045c470<Object016b9108> found10;          /* +0x10 */
-    Ref00503fb0<Object016b9108> held18;                 /* +0x18 */
-    Array01343a80<Ref00503fb0<Object016b9108>> entries; /* +0x20 */
+    AtomicRef0045c470<Object016b9108> found10; /* +0x10 */
+    Ref00503fb0<Object016b9108> held18;        /* +0x18 */
+    /* the five arrays of entries: one append for all of them, called on nothing else (0xb16e40:
+     * +0x20 at 0xb1514e, an array of +0x38 at 0xb150c1, +0x50 and +0x68 at 0xb13c17, 0xb13ca4,
+     * 0x1390a9f and 0x1390b6e, +0x80 at 0x13906ff), over the destructor every array of counted
+     * references shares */
+    RefArray0134f620<Entry016b4ce0> entries; /* +0x20 */
     /* +0x38: arrays with their own lock, each made free when Guide_SetGuideNum
      * builds them (`mov dword [r14+r12*8+0x14], 0` at 0xb1561d) */
-    Array01343a80<Array01343a80<Ref00503fb0<Object016b9108>>> arrays38;
-    Array01343a80<Ref00503fb0<Object016b9108>> array50; /* +0x50 */
-    Array01343a80<Ref00503fb0<Object016b9108>> array68; /* +0x68 */
-    Array01343a80<Ref00503fb0<Object016b9108>> array80; /* +0x80 */
-    AtomicRef0045c470<Object016b9108> held98;           /* +0x98 */
-    Array01343a80<RecordA0016b4ce0> recordsA0;          /* +0xa0 */
+    Array01343a80<RefArray0134f620<Entry016b4ce0>> arrays38;
+    RefArray0134f620<Entry016b4ce0> array50;   /* +0x50 */
+    RefArray0134f620<Entry016b4ce0> array68;   /* +0x68 */
+    RefArray0134f620<Entry016b4ce0> array80;   /* +0x80 */
+    AtomicRef0045c470<Object016b9108> held98;  /* +0x98 */
+    Array01343a80<RecordA0016b4ce0> recordsA0; /* +0xa0 */
     FadeNames016b4ce0 fadeB8; /* +0xb8: value-initialised (zeroed whole, then its arrays built) */
     bool holdingF0;           /* +0xf0: the changes are held in the array at +0xf8 */
     u8 unknownF1[0x7];
@@ -531,7 +536,7 @@ inline void Object016b4ce0::fadeOut(const Name &name, float time)
         return;
     if (fadeB8.active == 0) {
         for (unsigned i = 0; i < array80.size(); ++i)
-            FUN_00b1aad0(Entry016b4ce0::of(array80.at(i).get()), false, time);
+            FUN_00b1aad0(Entry016b4ce0::of(array80.slot(i).get()), false, time);
         fadeB8.active = 1;
     }
     fadeB8.names.add(name);
@@ -545,7 +550,7 @@ inline void Object016b4ce0::restartFade()
 {
     if (fadeB8.active == 0) {
         for (unsigned i = 0; i < array80.size(); ++i)
-            FUN_00b1aad0(Entry016b4ce0::of(array80.at(i).get()), false, 0.0f);
+            FUN_00b1aad0(Entry016b4ce0::of(array80.slot(i).get()), false, 0.0f);
     }
     fadeB8.active = 0;
     fadeB8.names.clear(0);
