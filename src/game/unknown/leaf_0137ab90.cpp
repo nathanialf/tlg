@@ -13,7 +13,7 @@
 // `and`'s second operand; the base computes it before the store and ties it
 // as the first (with the operands the other way round the tie is the base's
 // but the constant stays -1). Two compiles (round 1149S).
-void Deque016c7d80::push_back(const int &value)
+void Deque016c7d80::FUN_0137ab90(const int &value) /* derived name */
 {
     if ((offset + count) % 4 == 0 && mapSize <= (count + 4) / 4)
         FUN_00923b80();

@@ -6,6 +6,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b0448.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_scripttype.h"
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -1205,36 +1206,6 @@ void FUN_008ec4e0(State0581f740 *state, const char *handler) /* derived name */
     endCall(D_581f740);
 }
 
-/* derived name: the game's kind of a script value by its type (the base's
- * lookup table at 0x151e510, the compiler's from this switch: nil 0,
- * boolean 1, light userdata 6, number 2, string 3, table 4, function 5,
- * userdata 7, thread 8); -1 for anything else */
-static inline int scriptKind(int type)
-{
-    switch (type) {
-    case 0:
-        return 0;
-    case 1:
-        return 1;
-    case 2:
-        return 6;
-    case 3:
-        return 2;
-    case 4:
-        return 3;
-    case 5:
-        return 4;
-    case 6:
-        return 5;
-    case 7:
-        return 7;
-    case 8:
-        return 8;
-    default:
-        return -1;
-    }
-}
-
 /* derived names: one result of a script call read into a Name (FUN_008e85f0
  * reads two): the value at the frame's cursor +0xd0 skipped when it is nil,
  * read into the Name when it is a string, the cursor raised past it; any
@@ -1242,9 +1213,9 @@ static inline int scriptKind(int type)
 void FUN_008ecf10(Object016b0448 *object, Name *value) /* derived name */
 {
     lua_State *state = D_5938c40->functions->state();
-    const int kind = scriptKind(typeAtUnchecked(state, object->unknownd0));
-    if (kind != 0) {
-        if (kind != 3)
+    const int type = gameType(state, object->unknownd0);
+    if (type != 0) {
+        if (type != 3)
             return;
         *value = nameArgument(state, object->unknownd0);
     }

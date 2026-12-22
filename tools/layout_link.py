@@ -475,7 +475,8 @@ def rodata_constant(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, 
 
 
 GUARD_CALLS = ("__cxa_guard_acquire", "__cxa_guard_release", "__cxa_guard_abort")
-GUARD_LEA_WINDOW = 8     # instructions from the `lea rdi` of a guard to its call
+GUARD_LEA_WINDOW = 32    # instructions from the `lea rdi` of a guard to its call: the scheduler raises the
+                         # release's over the initialiser's stores (11 at 0xf68efa, 16 at 0x13e8f10)
 _GUARDS: dict[str, tuple[int, str]] = {}    # guard symbol -> (address, the first site that placed it)
 _GUARD_AT: dict[int, str] = {}              # address -> guard symbol
 
@@ -531,11 +532,12 @@ def static_guard(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, hin
         stubs = {base.plt_stubs().get(n) for n in GUARD_CALLS} - {None}
         target = None
         try:
-            for ins in mc.disasm(base.read(P + 4, 64), P + 4)[:GUARD_LEA_WINDOW]:
+            for ins in mc.disasm(base.read(P + 4, 256), P + 4)[:GUARD_LEA_WINDOW]:
                 if ins.mnemonic in ("call", "jmp"):
                     target = int(ins.op_str, 16) if ins.op_str.startswith("0x") else None
                     break
-                if ins.mnemonic == "ret" or ins.op_str.split(",")[0] in ("rdi", "edi", "di", "dil"):
+                if ins.mnemonic == "ret" or ins.mnemonic.startswith("j") \
+                        or ins.op_str.split(",")[0] in ("rdi", "edi", "di", "dil"):
                     break
         except Exception:  # noqa: BLE001
             target = None

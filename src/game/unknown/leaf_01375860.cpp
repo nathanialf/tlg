@@ -146,7 +146,7 @@ int Object016cc478::slot0(Context01375860 *context)
     const int entries = static_cast<Object016ccc70 *>(unknown20.get())->unknownc;
     queue50.clear();
     for (int i = 0; i < entries; ++i)
-        queue50.push_back(i);
+        queue50.FUN_0137ab90(i);
     if (node->unknown330)
         this->context->unknownf8 = 1;
     return result;

@@ -5,6 +5,8 @@
 extern const Type00503fb0 *D_5814678;
 extern const Type00503fb0 *D_5814e08;
 
+static const float EPSILON = 1e-5f; /* derived name */
+
 static inline Float4A conjugate(const Float4A &q) /* derived name */
 {
     return Float4A(-q.x, -q.y, -q.z, q.w);
@@ -15,7 +17,7 @@ static inline Float4A conjugate(const Float4A &q) /* derived name */
 static inline Float4A normalized(const Float4A &q) /* derived name */
 {
     const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-    if (lengthSquared > 1e-10f) {
+    if (lengthSquared > EPSILON * EPSILON) {
         const float scale = 1.0f / sqrtf(lengthSquared);
         return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
     }
@@ -45,7 +47,7 @@ int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments) /* derived name
         return 0;
     float sine = fabsf(mover->tilt) > deadZone ? mover->tilt : 0.0f;
     sine = sine < -1.0f ? -1.0f : (sine < 1.0f ? sine : 1.0f);
-    float angle = asinf(sine) * 57.29577f;
+    float angle = asinf(sine) * 57.295776f;
     const float rate = step * limits->turnRate;
     angle = angle < -rate ? -rate : (angle < rate ? angle : rate);
     const Float4A by = normalized(Object00206a90(1.0f, 0.0f, 0.0f, angle).rotation);

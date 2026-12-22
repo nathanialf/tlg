@@ -45,7 +45,9 @@ Name D_57cd0d0(D_15646bf, false);
 // until the stores, as the base loads everything first); left the load
 // order (base x, z, w, y; here w, x, z, y) and with it every register and
 // each product's operand order (base w*x in xmm4*xmm0)
-void FUN_0134b910(Float4A *out, const Float4A &q) /* derived name */
+/* D106, as the x and y axes (func_004cd040.cpp): the base calls it at all 223 sites, and nothing
+ * else of the base reads this file's VECTOR_Z (0x57cd1a0) but the initializer and FUN_00315840 */
+NOINLINE void FUN_0134b910(Float4A *out, const Float4A &q) /* derived name */
 {
     const Vector4 &axis = VECTOR_Z;
     const float wx = q.w * q.x;

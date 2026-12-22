@@ -19,7 +19,7 @@ void Object016ae1c0::FUN_007f9b40() /* derived name */
         entry->unknown50.clear();
         entry->unknown58.clear();
         entry->unknown60.clear();
-        entry->values78.clear();
+        entry->bodies78.clear();
         entry->slots90.clear();
     }
     for (unsigned i = 0; i < slots298.size(); ++i)

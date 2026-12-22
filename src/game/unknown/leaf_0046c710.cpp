@@ -9,8 +9,9 @@
  * of the soldier of that name (a value of the four-entry table of names at
  * 0x57d8730, func_004bc940.cpp), and pushes the state's name (the table's
  * first name for a state without one) and three booleans: whether the state
- * is one of 1 to 3, and two flags of the state (1: true, false; 2 and 3:
- * false, true; any other: true, false). Returns 4. */
+ * is one of 1 to 3, and two flags of the state (1: true, false; 2: true,
+ * true; 3: false, true; any other: true, false; the tables at 0x15cf700 and
+ * 0x1525f54). Returns 4. */
 
 extern Valued004bc940 D_57d8730[4];
 extern const Name D_57d8750; /* derived name: the name of a state outside the table */
@@ -52,7 +53,7 @@ int FUN_0046c710(lua_State *state) /* derived name */
         break;
     case 2:
         known = 1;
-        first = 0;
+        first = 1;
         second = 1;
         break;
     case 3:

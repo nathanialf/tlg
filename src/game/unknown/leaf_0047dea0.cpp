@@ -1,15 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_log.h"
 #include "tlg_game_object0047dd90.h"
+#include "tlg_game_scripttype.h"
 #include "tlg_hks.h"
 #include "tlg_hks_index.h"
 #include "tlg_hks_string.h"
 #include "tlg_libc.h"
-
-/* derived name: the game's type of each of the VM's tags 0 to 8 (nil 0,
- * boolean 1, number 2, string 3, table 4, function 5, light userdata 6,
- * userdata 7, thread 8; leaf_0047cbc0.cpp) */
-extern const int D_151e510[9];
 
 /* derived name: the names of the types, from none (-1) (leaf_00dd38c0.cpp) */
 extern const char *const D_16bbfa0[14];
@@ -39,14 +35,6 @@ static inline const char *hksi_lua_typename(lua_State *s, int tp)
         __builtin_trap();
     }
     return D_16bbfa0[tp + 1];
-}
-
-/* derived name: the type of the value at an index in the game's numbering
- * (D_151e510), -1 outside the frame or for a tag past 8 */
-static inline int gameType(lua_State *s, int index)
-{
-    const int type = typeAtUnchecked(s, index);
-    return (unsigned)type <= 8 ? D_151e510[type] : -1;
 }
 
 /* derived names: appends the value at an index to the buffer as text: a

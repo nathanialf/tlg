@@ -9,9 +9,12 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016ae088.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_slots0136efa0.h"
 #include "tlg_game_step00802be0.h"
-#include "tlg_game_value00326670.h"
+
+/* FUN_00326670 (leaf_00326670.cpp): the bodies' clear(), out of line */
+extern template void RefArray0134f620<RigidBodyExt>::clear();
 
 /* derived names: the objects the array at +0x280 of the class below
  * holds: six counted references another thread may replace from +0x40,
@@ -33,8 +36,9 @@ class Entry016ae1c0 : public Object016b9108 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown60; /* +0x60 */
     AtomicRef0045c470<Object016b9108> unknown68; /* +0x68 */
     u8 unknown70[0x8];
-    /* +0x78: emptied by FUN_00326670 (0x7f9ee5) */
-    RefArray0134f620<Value00326670> values78;
+    /* +0x78: derived name: references to rigid bodies, by the one copy of
+     * clear() that empties them (FUN_00326670, 0x7f9ee5) */
+    RefArray0134f620<RigidBodyExt> bodies78;
     Slots0136efa0 slots90; /* +0x90: cleared by the same (0x7f9ef4) */
 };
 

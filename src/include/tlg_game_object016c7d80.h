@@ -25,7 +25,7 @@ struct Node016c7d80 {
 /* derived names: +0x50 to +0x78 of the class, one double-ended queue of
  * ints in blocks of four (the library's deque: the proxy node, the map of
  * blocks, the map's size, the offset of the first element, the count).
- * push_back (FUN_0137ab90, called by FUN_00b3d320) grows the map
+ * FUN_0137ab90 (its push_back, called by FUN_00b3d320) grows the map
  * (FUN_00923b80) when the next element starts a block and the map has no
  * room for it, keeps the offset inside the map, and allocates the block
  * when its slot is empty (`mov edi, 0x10; call operator new`, then
@@ -60,7 +60,8 @@ class Deque016c7d80 /* derived name */
         }
     }
 
-    void push_back(const int &value); /* FUN_0137ab90 */
+    /* an element put at the back */
+    void FUN_0137ab90(const int &value); /* derived name */
 
   private:
     /* the map grown by one block (its count folded: the body
@@ -133,7 +134,7 @@ inline void Object016c7d80::reset()
     const int count = static_cast<Records016cf9f8 *>(unknown20.get())->stride;
     queue50.clear();
     for (int i = 0; i < count; ++i)
-        queue50.push_back(i);
+        queue50.FUN_0137ab90(i);
 }
 
 #endif

@@ -2054,3 +2054,26 @@ declared), so nothing is refused now; the mirror ran with `and not line.startswi
 
 **Trigger to revisit.** A row no native form of which is equal under `-g` and which is equal without it; or a base site
 of mechanism 6 with the form that only a line without debug values gives.
+
+## D139. A static's guard is placed through a longer straight run to its call (2026-12-22)
+
+**The question.** The landing's gate of 2026-12-22 refused thirteen new rows (the seven `recordOf` users from
+0xf68e60, the four `valueOf` users from 0x1224ff0, FUN_013e8e90 and FUN_0147f270) with "its address is taken by
+something other than `lea rdi` before a call of __cxa_guard_acquire, __cxa_guard_release, __cxa_guard_abort". Each is
+equal to the base instruction by instruction.
+
+**What the base holds.** Ordinary guarded statics: the byte test, the acquire, the initialiser, the release. The
+refused reference is the release's own `lea rdi, [guard]`: the scheduler raised it above the initialiser's stores, so
+it stands 11 instructions before its call at 0xf68efa and 16 at 0x13e8f10, with rdi not written and no branch between.
+`static_guard` in `tools/layout_link.py` followed a `lea rdi` for 8 instructions and 64 bytes only.
+
+**The decision.** The run followed from the `lea rdi` is 32 instructions and 256 bytes, and it now ends at any jump
+as well as at `ret`, a write of rdi or the call itself. What is proven is unchanged: rdi holds the guard's address,
+unwritten, in a straight line, at a call of one of the three guard functions. The check is longer and, by ending at
+every jump, stricter along its way.
+
+**Measured.** Round 2198F (`scratch-archive/f2198/r2198`): of the 57 guard references of those units the tool placed
+38 and refused 19; with the change it places all 57, one address per guard. The gate over the whole tree is the proof
+of no change elsewhere.
+
+**Trigger to revisit.** A guard reference whose `lea rdi` and call are separated by a branch.

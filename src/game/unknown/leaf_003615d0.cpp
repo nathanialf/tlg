@@ -73,8 +73,8 @@ Object016a8a90::Object016a8a90(const Name &name)
         helde0.get()->tapetum = Value0134a530(0xff85414f, 3.0f);
         helde0.get()->bloomOffset = 0.4f;
     }
-    static Name environmentName("_default_env", false);
-    held50.set(findNamed<Environment00b9ccb0>(environmentName, D_59391e8));
+    static Name D_57cf310("_default_env", false); /* derived name: the environment's name */
+    held50.set(findNamed<Environment00b9ccb0>(D_57cf310, D_59391e8));
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
