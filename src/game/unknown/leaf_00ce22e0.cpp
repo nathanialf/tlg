@@ -17,9 +17,9 @@ struct List00ce22e0 { /* derived name */
 
 /* derived name: adds a counted reference to the record's array unless it
  * holds the object already: the caller's reference is passed by value, and
- * the array makes its own from the object (the count raised at 0xce2307
- * before the array is read, and dropped at the end) */
+ * the array is handed another made from the object's pointer (the count
+ * raised at 0xce2307 before the array is read, and dropped at the end) */
 void FUN_00ce22e0(List00ce22e0 *list, AtomicRef0045c470<Object016b9108> object)
 {
-    list->record->objects.pushUnique(object);
+    list->record->objects.pushUnique(AtomicRef0045c470<Object016b9108>(object.get()));
 }

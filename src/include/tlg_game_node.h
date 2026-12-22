@@ -239,8 +239,8 @@ template <class T> inline void dropReference(T *object) /* derived name */
  * pointer constructors and the exchange too): three functions change, the
  * rest is equal either way, so only the copies decide: 761 call sites of
  * the appends (FUN_0138e360 and the 103 copies of FUN_001b59d0's body)
- * need the copy's raise out of line, and one row, FUN_00ce22e0, needs it
- * in line (AtomicRef0045c470 below). The root's own constructor calls
+ * need the copy's raise out of line (AtomicRef0045c470's copies, below,
+ * have theirs in line). The root's own constructor calls
  * FUN_0138e360 (0xcb6310), so the body is not in the root class's unit in
  * the original: it is in the counted base's own unit here
  * (func_00c14bc0.cpp) */
@@ -507,13 +507,12 @@ inline T *findNamedOf(const Name &name, const Type00503fb0 *type) /* derived nam
  * below (`lock cmpxchg qword [rdx], rcx` at 0xc7aaf9) and appends to the
  * same array through FUN_0138e360, the one append over Ref00503fb0<
  * Object016b9108>; the game has 3,329 such exchanges in 1,214 functions
- * against 4,280 raises in 1,546. What keeps them two here is the copy:
- * this one raises in line, which FUN_00ce22e0's row needs (with the raise
- * out of line the unit stage no longer defers the growth's inline there:
- * the growth, 150, goes into the member, which then costs 290 and stays a
- * call), through a growth spelled a second way (tlg_game_block.h's
- * reallocateOwnedBlock, provisional). To be merged when that function is
- * explained.
+ * against 4,280 raises in 1,546. Both copies raise through a member behind
+ * the null test, so the released pointer is read as a pointer again. What
+ * keeps them two here is that member: Ref00503fb0's calls raiseReference,
+ * which the calls of FUN_0138e360 need, this one's adds in line, as
+ * FUN_00618dc0's copies show (the slot read again after the raise, 0x619a7e).
+ * FUN_00ce22e0 no longer does: its two references are made from the pointer.
  *
  * a counted reference another thread may replace: the pointer is exchanged
  * by compare-and-swap, then the new object gains a reference and the old one
@@ -548,6 +547,16 @@ template <class T> class AtomicRef0045c470 /* derived name */
      * exchanged references copied, `mov r14, [rdi]; test r14, r14; je; cmp
      * dword [r14+8], 0xdeadc0de; je; lea rax, [r14+8]; lock inc dword [rax]`) */
     AtomicRef0045c470(const AtomicRef0045c470 &other) : object(other.object)
+    {
+        raiseInLine();
+    }
+
+    /* the count raised, behind the null test: a member of its own, as
+     * Ref00503fb0's. FUN_00537910 shows it: the reference held for the search
+     * is copied into the array, and its release forms the count's address
+     * again (`cmp dword [r13+8], 0xdeadc0de` at 0x53786c in its sibling
+     * FUN_00537730) where a copy that raises in its own body shares it */
+    void raiseInLine() const /* derived name */
     {
         if (object)
             addReference(object);

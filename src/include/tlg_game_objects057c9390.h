@@ -39,7 +39,7 @@ struct Objects057c9390 { /* derived name */
     void add(AtomicRef0045c470<Navmesh> navmesh) /* derived name */
     {
         if (!objectsb0.contains(navmesh))
-            objectsb0.push(navmesh);
+            objectsb0.pushReference(navmesh);
     }
 };
 

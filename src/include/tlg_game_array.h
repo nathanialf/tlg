@@ -90,14 +90,18 @@ template <class T> class Array05943280 /* derived name */
         new (&data[index]) T(value);
     }
 
-    /* pushObject() unless an element holds the object, a reference to it
-     * held meanwhile and dropped after the append (0x20462c, 0x91136a,
-     * 0xbe8a39): pushUnique() with the plain growth */
-    template <class U> void pushObjectOnce(U *value) /* derived name */
+    /* push() of a reference whose element is made from the object's pointer,
+     * as pushUnique()'s is (FUN_00204450, FUN_00911230: the element's raise
+     * and the release of the reference handed over share the count's
+     * address, `lea rbx, [r14+8]` at 0x204623 and 0x20462c, 0x911361 and
+     * 0x91136a; 0xbe8a30 and 0xbe8a39 in a third), where push()'s copy forms
+     * it again (FUN_00537910, 0x537a7f and 0x537a8c) */
+    void pushReference(const T &value) /* derived name */
     {
-        const T held(value);
-        if (!contains(held))
-            pushObject(value);
+        unsigned index = count++;
+        if (count > capacity)
+            grow(count);
+        new (&data[index]) T(value.get());
     }
 
     /* puts a copy of the value before the first element: an empty array
@@ -229,11 +233,14 @@ template <class T> class Array05943280 /* derived name */
      * unit and declared for every other (the end of this file). */
     void append(const Array05943280 &other); /* derived name */
 
-    /* appends a copy of the value unless an element equals it; the block
-     * grows through the owner its header names (FUN_00ce22e0: the elements
-     * compared first, `cmp [rax+rcx*8], r15; je`, then the count raised and
-     * the growth's reallocation with the owner looked up with a null
-     * default) */
+    /* appends a reference to the value's object unless an element holds it;
+     * the block grows through the owner its header names (FUN_00ce22e0: the
+     * elements compared first, `cmp [rax+rcx*8], r15; je`, then the count
+     * raised and the growth's reallocation with the owner looked up with a
+     * null default). The element's reference is made from the object's
+     * pointer: its raise at 0xce23ed and the value's release at 0xce23f0
+     * share the count's address, `lea rbx, [r15+8]` at 0xce23b5 and
+     * 0xce23e7 */
     void pushUnique(T value) /* derived name */
     {
         if (contains(value))
@@ -241,7 +248,7 @@ template <class T> class Array05943280 /* derived name */
         unsigned index = count++;
         if (count > capacity)
             growOwned(count);
-        new (&data[index]) T(value);
+        new (&data[index]) T(value.get());
     }
 
     /* appends a copy of the value unless an element equals it, growing the

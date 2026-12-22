@@ -160,7 +160,7 @@ Object016beee8::~Object016beee8()
     unsigned count = FUN_00cb8240(registry, &objects);
     for (unsigned i = 0; i < count; ++i) {
         Object016beeb0 *object = static_cast<Object016beeb0 *>(objects.at(i));
-        AtomicRef0045c470<Object016b9108> owner(object->owner);
+        AtomicRef0045c470<Object016b9108> owner(object->owner.get());
         if (owner.get())
             static_cast<Owner00f707b0 *>(owner.get())->held.removeEvery(object);
     }

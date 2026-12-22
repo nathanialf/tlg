@@ -10,7 +10,7 @@ struct DebugGeometries057c9c60 : Array01343a80<AtomicRef0045c470<Object016a76f8>
     void addOnce(const AtomicRef0045c470<Object016a76f8> &geometry) /* derived name */
     {
         if (!contains(geometry))
-            push(geometry);
+            pushReference(geometry);
     }
 };
 
