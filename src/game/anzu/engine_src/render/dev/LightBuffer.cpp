@@ -60,7 +60,7 @@ static const unsigned kViewBuffer = 1;         /* derived name: D3D11_SRV_DIMENS
         viewDesc.ViewDimension = kViewBuffer;                                                      \
         viewDesc.Buffer.FirstElement = 0;                                                          \
         viewDesc.Buffer.NumElements = (count);                                                     \
-        DX_CHECK(line, FUN_013217d0((buffer), &viewDesc, &(view)));                                \
+        DX_CHECK(line, CreateShaderResourceView((buffer), &viewDesc, &(view)));                    \
     } while (0)
 
 /* derived name: the light buffers and their views made */

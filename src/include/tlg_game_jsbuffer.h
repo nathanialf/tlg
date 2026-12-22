@@ -36,6 +36,7 @@ enum {
  * value), no check of an immutable buffer's data and the memory cleared
  * when no data is copied */
 enum {
+    JS_RESOURCE_MISC_TEXTURECUBE = 0x4,             /* derived name (0x13220a5) */
     JS_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS = 0x20, /* derived name (D3D11's value) */
     JS_RESOURCE_MISC_BUFFER_STRUCTURED = 0x40,      /* derived name */
     JS_RESOURCE_MISC_NO_INITIAL_DATA = 0x40000,     /* derived name */
@@ -104,10 +105,12 @@ class JsBuffer : public Object016c3be0
     }
 
     /* derived name: the description, as the view makers read it (a copy
-     * before their checks, 0x13249d1; its fields at their use, 0x1324ff8) */
-    const JsBufferDesc &GetDesc() const
+     * before their checks, 0x13249d1; its fields at their use, 0x1324ff8;
+     * a pointer: the stride a view of no known size falls back to is read
+     * under its own test, 0x1321de1, which a reference's load is not) */
+    const JsBufferDesc *GetDesc() const
     {
-        return m_desc;
+        return &m_desc;
     }
 
   private:

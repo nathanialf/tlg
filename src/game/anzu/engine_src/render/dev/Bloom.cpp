@@ -66,7 +66,7 @@ void FUN_00e98610(Bloom *bloom, u32 width, u32 height)
     resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
     resourceDesc.Texture2D.MostDetailedMip = 0;
     resourceDesc.Texture2D.MipLevels = 5;
-    DX_CHECK(68, FUN_013217d0(bloom->texture, &resourceDesc, &bloom->resource));
+    DX_CHECK(68, CreateShaderResourceView(bloom->texture, &resourceDesc, &bloom->resource));
     for (int i = 0; i < 5; ++i) {
         AccessViewDesc01324860 accessDesc;
         accessDesc.Format = 26;

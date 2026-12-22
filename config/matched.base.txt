@@ -8397,7 +8397,7 @@ FUN_00eaaf10 src/game/unknown/leaf_00eaaec0.cpp _ZN14Object00eaaec0D0Ev
 FUN_00eab310 src/game/unknown/leaf_00eab2a0.cpp _ZN14Object016be6e0D0Ev
 FUN_00eb1840 src/game/unknown/leaf_00eb17d0.cpp _ZN14Object016be848D0Ev
 FUN_00845560 src/game/unknown/leaf_00845560.cpp
-FUN_0149a270 src/game/unknown/leaf_0149a270.cpp
+FUN_0149a270 src/game/anzu/engine_src/render/ps4/JsShaderResourceView.cpp _ZN20JsShaderResourceView21UpdateResourceAddressEv
 FUN_00c19ab0 src/game/unknown/leaf_00c19ab0.cpp
 FUN_006749c0 src/game/unknown/leaf_006749c0.cpp
 FUN_012fd300 src/game/unknown/leaf_012fd300.cpp
@@ -15792,3 +15792,4 @@ FUN_00c36880 src/game/unknown/leaf_00c36880.cpp _Z12FUN_00c36880P14Object00c324b
 FUN_01324860 src/game/anzu/engine_src/render/ps4/JsUnorderedAccessView.cpp _Z12FUN_01324860P9JsUnknownPK22AccessViewDesc01324860PP21JsUnorderedAccessView
 FUN_0082abe0 src/game/unknown/leaf_0082abe0.cpp _Z12FUN_0082abe0P14Object016b85e0RK4Name
 FUN_00c55dd0 src/game/unknown/leaf_00c55dd0.cpp _Z12FUN_00c55dd0P14Object016b85e0S0_i
+_Z24CreateShaderResourceViewP9JsUnknownPK24ResourceViewDesc013217d0PP20JsShaderResourceView src/game/anzu/engine_src/render/ps4/JsShaderResourceView.cpp _Z24CreateShaderResourceViewP9JsUnknownPK24ResourceViewDesc013217d0PP20JsShaderResourceView

@@ -93,8 +93,8 @@ int FUN_01307080(JsDevice *device, const Texture2DDesc01307080 *desc, const void
                  Texture01307080 **texture);
 /* the shader resource view's maker takes any resource: a texture or a
  * buffer (render/dev/LightBuffer.cpp's 0xdf9380) */
-int FUN_013217d0(JsUnknown *resource, const ResourceViewDesc013217d0 *desc,
-                 JsShaderResourceView **view);
+int CreateShaderResourceView(JsUnknown *resource, const ResourceViewDesc013217d0 *desc,
+                             JsShaderResourceView **view);
 /* the unordered access view's maker takes any resource as well: a texture
  * or a buffer (ComputeInterface.cpp's createResources passes its buffer at
  * +0x608) */

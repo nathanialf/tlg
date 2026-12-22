@@ -37,8 +37,8 @@
 #   FUN_00bb47a0 anzu/external/ps4/include_common/gnmx/helpers.h
 #   FUN_00bb5dc0 anzu/engine_src/render/ps4/JsDeviceContextInline.h anzu/engine_src/render/ps4/JsDeviceContextInline.h
 #   FUN_00bd5000 anzu/engine_src/render/ps4/JsDeviceContextInline.h
-#   FUN_00d68470 anzu/engine_src/render/ps4/util/condition_variable.h anzu/engine_src/render/ps4/util/mutex.h
-#   _ZN14Object00d687e0D1Ev anzu/engine_src/render/ps4/util/condition_variable.h anzu/engine_src/render/ps4/util/mutex.h
+#   _ZN14Object016c81c0C2ERK4Namejii anzu/engine_src/render/ps4/util/condition_variable.h anzu/engine_src/render/ps4/util/mutex.h
+#   _ZN14Object016c81c0D1Ev anzu/engine_src/render/ps4/util/condition_variable.h anzu/engine_src/render/ps4/util/mutex.h
 #   FUN_00d97a60 anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/Memory/MemoryManager.h
 #   FUN_00d98ac0 anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/Memory/MemoryManager.h
 #   FUN_00d98d00 anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/Memory/MemoryManager.h anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/lua_impl.inl
@@ -119,7 +119,7 @@
 #   FUN_00df0950 anzu/external/havok/HavokScriptVM-2013.3.0/source/virtualMachine/Memory/MemoryManager.h
 #   FUN_00df4890 anzu/engine_src/render/ps4/JsDeviceContextInline.h
 #   FUN_01303ee0 anzu/engine_src/render/ps4/util/mutex.h
-#   FUN_01305ce0 anzu/engine_src/render/ps4/JsVolatileMemory.h
+#   _ZN16JsVolatileMemory13AllocateInArcEjj anzu/engine_src/render/ps4/JsVolatileMemory.h
 #   FUN_0130a930 anzu/engine_src/render/ps4/util/mutex.h
 #   FUN_0130af40 anzu/engine_src/render/ps4/JsDevice.h anzu/engine_src/render/ps4/util/mutex.h
 #   FUN_0130b300 anzu/engine_src/render/ps4/JsDeviceContextInline.h
@@ -490,7 +490,7 @@ FUN_0130e040 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine
 FUN_01310920 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
 FUN_013121f0 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
 FUN_01312480 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
-FUN_01313b00 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
+_ZN15JsDeviceContext15PrepareDispatchEv game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
 FUN_013198b0 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
 FUN_01319a00 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
 FUN_01319b70 game/anzu/engine_src/render/ps4/JsDeviceContext.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsDeviceContext.cpp
@@ -504,7 +504,7 @@ FUN_0131f450 game/anzu/engine_src/render/ps4/JsRasterizerState.cpp D:/trico/engi
 FUN_0131f630 game/anzu/engine_src/render/ps4/JsRenderTargetView.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsRenderTargetView.cpp
 FUN_0131f910 game/anzu/engine_src/render/ps4/JsRenderTargetView.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsRenderTargetView.cpp
 FUN_01320fe0 game/anzu/engine_src/render/ps4/JsSamplerState.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsSamplerState.cpp
-FUN_013217d0 game/anzu/engine_src/render/ps4/JsShaderResourceView.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsShaderResourceView.cpp
+_Z24CreateShaderResourceViewP9JsUnknownPK24ResourceViewDesc013217d0PP20JsShaderResourceView game/anzu/engine_src/render/ps4/JsShaderResourceView.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsShaderResourceView.cpp
 FUN_01322590 game/anzu/engine_src/render/ps4/JsSwapChain.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsSwapChain.cpp
 FUN_01323610 game/anzu/engine_src/render/ps4/JsTex.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsTex.cpp
 FUN_013246a0 game/anzu/engine_src/render/ps4/JsUnknown.cpp D:/trico/engine/anzu/engine_src/render/ps4/JsUnknown.cpp

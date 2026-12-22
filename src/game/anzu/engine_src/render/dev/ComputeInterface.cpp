@@ -285,7 +285,7 @@ Target00df1e80 *Object016bd3b0::findTarget(u32 format, u32 width, u32 height)
     viewDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
     viewDesc.Texture2D.MipLevels = 1;
     viewDesc.Texture2D.MostDetailedMip = 0;
-    DX_CHECK(356, FUN_013217d0(target->texture, &viewDesc, &target->view));
+    DX_CHECK(356, CreateShaderResourceView(target->texture, &viewDesc, &target->view));
 
     AccessViewDesc01324860 accessDesc;
     accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;

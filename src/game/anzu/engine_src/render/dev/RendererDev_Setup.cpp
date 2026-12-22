@@ -74,5 +74,6 @@ void FUN_00bc2400(Object05835fb0 *renderer, u32 width, u32 height)
     resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
     resourceDesc.Texture2D.MostDetailedMip = 0;
     resourceDesc.Texture2D.MipLevels = 1;
-    DX_CHECK(1936, FUN_013217d0(renderer->targetTexture, &resourceDesc, &renderer->targetResource));
+    DX_CHECK(1936, CreateShaderResourceView(renderer->targetTexture, &resourceDesc,
+                                            &renderer->targetResource));
 }

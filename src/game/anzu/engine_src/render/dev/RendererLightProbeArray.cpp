@@ -70,7 +70,7 @@ void FUN_00bc2fc0(LightProbeArray00bc2fc0 *array, u32 count, u32 size, u32 mipLe
     resourceDesc.TextureCubeArray.First2DArrayFace = 0;
     resourceDesc.TextureCubeArray.MipLevels = 0xffffffff;
     resourceDesc.TextureCubeArray.NumCubes = count;
-    DX_CHECK(61, FUN_013217d0(array->texture, &resourceDesc, &array->resource));
+    DX_CHECK(61, CreateShaderResourceView(array->texture, &resourceDesc, &array->resource));
     array->probes = new Probe00bc2fc0 *[count];
     array->count = count;
     array->size = size;

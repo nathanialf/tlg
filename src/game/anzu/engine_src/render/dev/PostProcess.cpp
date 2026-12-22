@@ -63,7 +63,7 @@ void FUN_00dfa680(Target00dfa680 *target, unsigned width, unsigned height, unsig
     resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
     resourceDesc.Texture2D.MipLevels = 1;
     resourceDesc.Texture2D.MostDetailedMip = 0;
-    DX_CHECK(67, FUN_013217d0(target->texture, &resourceDesc, &target->resource));
+    DX_CHECK(67, CreateShaderResourceView(target->texture, &resourceDesc, &target->resource));
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = format;
     accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;
@@ -110,7 +110,7 @@ void FUN_00dfb510(Readback00dfb510 *readback)
     resourceDesc.ViewDimension = JS_SRV_DIMENSION_TEXTURE2D;
     resourceDesc.Texture2D.MostDetailedMip = 0;
     resourceDesc.Texture2D.MipLevels = 1;
-    DX_CHECK(550, FUN_013217d0(readback->texture, &resourceDesc, &readback->resource));
+    DX_CHECK(550, CreateShaderResourceView(readback->texture, &resourceDesc, &readback->resource));
     AccessViewDesc01324860 accessDesc;
     accessDesc.Format = 0x29;
     accessDesc.ViewDimension = JS_UAV_DIMENSION_TEXTURE2D;

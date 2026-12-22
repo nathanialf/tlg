@@ -36,7 +36,7 @@ static inline void CreateUnorderedAccessViewDesc(const Object016c3be0 *resource,
     memset(viewDesc, 0, sizeof(*viewDesc));
     switch (resource->state124) {
     case JS_RESOURCE_DIMENSION_BUFFER: {
-        const JsBufferDesc desc = static_cast<const JsBuffer *>(resource)->GetDesc();
+        const JsBufferDesc desc = *static_cast<const JsBuffer *>(resource)->GetDesc();
         ANZU_ASSERT(JS_UNORDERED_ACCESS_VIEW_CPP, 33,
                     (desc.BindFlags & JS_BIND_UNORDERED_ACCESS) != 0);
         viewDesc->ViewDimension = JS_UAV_DIMENSION_BUFFER;
@@ -110,8 +110,8 @@ static inline void CreateUnorderedAccessViewDesc(const Object016c3be0 *resource,
  * memory type of the resource's own descriptor */
 inline bool JsUnorderedAccessView::InitializeBuffer(const JsBuffer *pBuffer)
 {
-    const JsBufferDesc &bufferDesc = pBuffer->GetDesc();
-    if (!(bufferDesc.BindFlags & JS_BIND_UNORDERED_ACCESS))
+    const JsBufferDesc *bufferDesc = pBuffer->GetDesc();
+    if (!(bufferDesc->BindFlags & JS_BIND_UNORDERED_ACCESS))
         return false;
     if (desc.ViewDimension != JS_UAV_DIMENSION_BUFFER)
         return false;
@@ -120,28 +120,28 @@ inline bool JsUnorderedAccessView::InitializeBuffer(const JsBuffer *pBuffer)
     const u32 first = desc.Buffer.FirstElement;
     const u32 asked = desc.Buffer.NumElements;
     const u32 flags = desc.Buffer.Flags;
-    if (bufferDesc.MiscFlags & JS_RESOURCE_MISC_BUFFER_STRUCTURED) {
-        const u32 stride = bufferDesc.StructureByteStride;
+    if (bufferDesc->MiscFlags & JS_RESOURCE_MISC_BUFFER_STRUCTURED) {
+        const u32 stride = bufferDesc->StructureByteStride;
         if (stride == 0)
             return false;
-        const u32 elements = bufferDesc.ByteWidth / stride;
+        const u32 elements = bufferDesc->ByteWidth / stride;
         if (first >= elements)
             return false;
         const u32 left = elements - first;
         const u32 count = asked < left ? asked : left;
         buffer.initAsRegularBuffer(address + first * stride, stride, count);
-    } else if (bufferDesc.MiscFlags & JS_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) {
+    } else if (bufferDesc->MiscFlags & JS_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) {
         if (!(flags & JS_BUFFER_UAV_FLAG_RAW))
             return false;
-        if (first >= bufferDesc.ByteWidth)
+        if (first >= bufferDesc->ByteWidth)
             return false;
-        const u32 left = bufferDesc.ByteWidth - first;
+        const u32 left = bufferDesc->ByteWidth - first;
         const u32 count = asked < left ? asked : left;
         buffer.initAsByteBuffer(address + first, count);
     } else {
         const Format012fd300 format = D_5adab00[desc.Format];
         const u32 size = FUN_012fd300(&format) / 8;
-        const u32 elements = bufferDesc.ByteWidth / size;
+        const u32 elements = bufferDesc->ByteWidth / size;
         if (first >= elements)
             return false;
         const u32 left = elements - first;

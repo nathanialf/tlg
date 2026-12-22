@@ -1,6 +1,6 @@
 /* src/include/tlg_game_jsshaderresourceview.h: the render's shader resource
  * view, named by its source file (render/ps4/JsShaderResourceView.cpp,
- * config/homes.base.txt). Its creator FUN_013217d0 (`new` 0x88) stores the
+ * config/homes.base.txt). Its creator CreateShaderResourceView (`new` 0x88) stores the
  * vtables of JsUnknown, Object0130acb0 (0x16c39a0) and then 0x16d8060 (its own,
  * the row _ZTV20JsShaderResourceView, config/vtables.derived.base.txt, stored
  * by that creator alone), sets the count at +0x8 to 1 and hands the view back
@@ -31,6 +31,9 @@ enum { /* derived names */
        JS_SRV_DIMENSION_TEXTURECUBEARRAY = 10,
        JS_SRV_DIMENSION_BUFFEREX = 11,
 };
+
+/* a raw buffer view's flag (D3D11_BUFFEREX_SRV_FLAG's) */
+enum { JS_BUFFEREX_SRV_FLAG_RAW = 1 }; /* derived name */
 
 struct ResourceViewDesc013217d0 { /* derived name: D3D11_SHADER_RESOURCE_VIEW_DESC */
     unsigned Format;              /* +0x0 */
@@ -96,11 +99,23 @@ struct ResourceViewDesc013217d0 { /* derived name: D3D11_SHADER_RESOURCE_VIEW_DE
     };
 };
 
+class JsBuffer;
+
 class JsShaderResourceView : public JsView
 {
   public:
+    /* the kind 0x18 (0x13218af) */
+    JsShaderResourceView() : JsView(0x18) {}
+
     /* slot 3 (0x149a270) */
     inline virtual long UpdateResourceAddress();
+
+    /* derived names: the view set up over its resource, which it takes a
+     * reference of (the maker inlines it, 0x1321901 to 0x1322463); false
+     * for a description the resource cannot have. Its buffer's part:
+     * 0x1321d51 to 0x13222d4. */
+    inline bool Initialize(Object016c3be0 *resource, const ResourceViewDesc013217d0 *pDesc);
+    inline bool InitializeBuffer(const JsBuffer *pBuffer);
 
     ResourceViewDesc013217d0 desc; /* +0x40 */
     Texture01499fa0 texture;       /* +0x58 */

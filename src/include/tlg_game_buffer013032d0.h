@@ -27,12 +27,22 @@ struct Buffer013032d0 { /* derived name */
         regs[1] = (regs[1] & ~0xfffu) | (static_cast<u32>(address >> 32) & 0xfff);
     }
 
-    /* a descriptor's start: the two words made of fields given a value (word
-     * 3 first: 0x1325054, and FUN_013032d0's 0x13032fd), then the address */
+    /* the memory type of a buffer the GPU only reads: word 3's bits 27 to 29
+     * at 4, word 1's bits 12 to 15 at 0 */
+    void setMemoryTypeReadOnly()
+    {
+        regs[3] = (regs[3] & ~0x38000000u) | 0x20000000;
+        regs[1] = regs[1] & ~0xf000u;
+    }
+
+    /* a descriptor's start: the two words made of fields cleared (word 3
+     * first, 0x1325163), the memory type of a buffer the GPU only reads
+     * (0x1325054, 0x1321e04, and FUN_013032d0's 0x13032fd), then the address */
     void initAddress(u64 address)
     {
-        regs[3] = 0x20000000;
+        regs[3] = 0;
         regs[1] = 0;
+        setMemoryTypeReadOnly();
         setBaseAddress(address);
     }
 
