@@ -16,7 +16,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016c81c0.h"
 
-class Job00d680b0; /* tlg_game_job00d680b0.h */
+class Job00d680b0; /* below */
 
 /* derived names: what a game thread is started with (FUN_00d004f0 makes
  * it, FUN_00d6db10 runs it): a word cleared when it is made, the thread's
@@ -216,45 +216,108 @@ struct Element013bb300 { /* derived name */
      * (0xd6b9c4: `lock xadd dword [rsi+0x18], eax` with -1; 0xd6b9fc: `lock
      * cmpxchg dword [rdx], edi` on +0x1c); made one store each (0xd69eb3 to
      * 0xd69ece, not merged) */
-    volatile int unknown18; /* +0x18 */
+    volatile int unknown18; /* +0x18: the uses held; FUN_00d680b0 raises it for a job */
     volatile int unknown1c; /* +0x1c */
-    int index;              /* +0x20 */
+    int index;              /* +0x20: written before the entry is first given out (0xd6a7bc) */
 };
 
-/* derived names: an element of the array at +0x88 of Object016c8208, 0x100
+/* +0x20 is a plain int: its two writers are the constructor and slot 5,
+ * before the entry goes into its ring under the ring's lock (0xd6a7bc,
+ * 0xd6a7e4), so no thread sees it change. Every reader of the pair loads
+ * +0x20, then +0x1c, the order attach() below writes them in (0xcb3c7b,
+ * 0xd67e42, 0x845856, 0x8f29c4). */
+
+/* derived names: the base of the tasks a job holds at +0x30: a vptr (an
+ * empty virtual destructor in every vtable seen) and the group's ids at +0x8,
+ * zero from the constructor */
+class JobTask00d680b0 /* derived name */
+{
+  public:
+    JobTask00d680b0() : group(0) {}
+
+    /* a copy belongs to no group until attach() (FUN_00e9a380's copies of
+     * its task: the zero at +0x8 stored before the copy's vptr, 0xe9a4c8) */
+    JobTask00d680b0(const JobTask00d680b0 &) : group(0) {}
+
+    virtual ~JobTask00d680b0() {}
+
+    u64 group; /* +0x8: the group's +0x1c (high half) and +0x20 */
+};
+
+typedef void (*JobFunction00d680b0)(JobTask00d680b0 *task); /* derived name */
+
+/* derived names: what a job is made of, the free ones a ring of the task
+ * manager's: an element of the array at +0x88 of Object016c8208, 0x100
  * bytes on 128 (slot 5: `shl eax, 8` for the byte count, `mov ecx, 0x80`
- * for the alignment at 0xd69dc6); made with four fields cleared (0xd69e1f to
- * 0xd69e35), the rest not traced. The alignment is a member's, not the
- * struct's: the first 16 bytes are cleared by an unaligned store
- * (0xd69e27: `vmovdqu`), so the fields before +0x80 are aligned as their
- * own types are. The first five fields are a part with a constructor of
+ * for the alignment at 0xd69dc6). The part up to +0x28 has a constructor of
  * its own: the base stores +0x24, then +0x0 to +0x18 (`vmovdqu` and the
  * store at +0x10), then +0x28 (0xd69e1f to 0xd69e35); the zero stores of
  * one constructor become one memset placed after the last of them
- * (MemCpyOptimizer.cpp tryMergingIntoMemset, LLVM 3.7.1: `IRBuilder<>
- * Builder(BI)` at the end of the scan; a range that is one memset already
- * is left where it is), so
- * +0x28 in the same constructor comes before the memset (measured, round
- * 1846C, both orders of the statements), where the part's stores, made
- * one memset before the part is put in line, leave +0x28 after it */
-struct ValueHead00d6b0a0 { /* derived name */
+ * (MemCpyOptimizer.cpp tryMergingIntoMemset, LLVM 3.7.1), so +0x28 in the
+ * same constructor comes before the memset (measured, round 1846C, both
+ * orders of the statements), where the part's stores leave it after */
+struct JobHead00d680b0 { /* derived name */
 
-    ValueHead00d6b0a0() : unknown0(0), unknown8(0), unknownc(0), unknown10(0), unknown24(0) {}
+    JobHead00d680b0() : parent(0), function(0), group(0), flags(0) {}
 
-    void *unknown0;    /* +0x0 */
-    u32 unknown8;      /* +0x8 */
-    u32 unknownc;      /* +0xc */
-    void *unknown10;   /* +0x10 */
-    u8 unknown18[0xc]; /* not traced */
-    int unknown24;     /* +0x24 */
+    /* +0x0: the task current where the job was made, current again while it
+     * runs (0xd6b785, 0xd6b792); its waiter is counted for the job */
+    Object016c81c0 *parent;
+    JobFunction00d680b0 function; /* +0x8 */
+    Element013bb300 *group;       /* +0x10 */
+    u64 unknown18;                /* +0x18 */
+    u32 unknown20;                /* +0x20 */
+    u32 flags;                    /* +0x24: 0x40 run one priority lower (0xd6b79c) */
 };
 
-struct Value00d6b0a0 : ValueHead00d6b0a0 { /* derived name */
+/* derived names: a job, taken by FUN_00d680b0 from the scheduler's ring of
+ * free jobs (+0xb8 the ring, +0xc0 its size, +0xc4 and +0xc8 the two ends,
+ * +0xcc its spin lock) and filled from the descriptor; one reference, the
+ * creator's. The alignment is a member's, not the struct's: the first 16
+ * bytes are cleared by an unaligned store (0xd69e27: `vmovdqu`), so the
+ * fields before +0x80 are aligned as their own types are */
+class Job00d680b0 : public JobHead00d680b0 /* derived name */
+{
+  public:
+    Job00d680b0() : references(0) {}
 
-    Value00d6b0a0() : unknown28(0) {}
+    /* the room of the task, at +0x30 */
+    void *space() /* derived name */
+    {
+        return task;
+    }
 
-    int unknown28;                   /* +0x28 */
-    u8 unknown2c[0x54];              /* not traced */
+    /* the group's ids put in the task built in the room */
+    void attach(JobTask00d680b0 *built) /* derived name */
+    {
+        built->group =
+            group ? static_cast<u32>(group->index) | u64(static_cast<u32>(group->unknown1c)) << 32
+                  : 0;
+    }
+
+    /* the function given its task, then the task destroyed where it stands
+     * (0xd6b7a3 to 0xd6b7b5, and again at 0xd6b7dc in the arm of the lower
+     * priority) */
+    void run() /* derived name */
+    {
+        JobTask00d680b0 *built = reinterpret_cast<JobTask00d680b0 *>(task);
+        function(built);
+        built->~JobTask00d680b0();
+    }
+
+    /* the creator's reference dropped; at the last the job goes to the
+     * scheduler */
+    void release() /* derived name */
+    {
+        if (__sync_fetch_and_sub(&references, 1) == 1)
+            submit(this);
+    }
+
+    static void submit(Job00d680b0 *job); /* derived name; tlg_game_job00d680b0.h */
+
+    int references; /* +0x28: 1 from FUN_00d680b0 */
+    u8 unknown2c[0x4];
+    u8 task[0x50];                   /* +0x30: the task */
     alignas(128) u8 unknown80[0x80]; /* +0x80: not traced */
 };
 
@@ -340,6 +403,14 @@ class Object016c8208 : public Object016b9108 /* derived name */
         return found.unknown1c == static_cast<int>(group >> 32) ? &found : 0;
     }
 
+    /* 0xd6b750 (leaf_00d6b750.cpp): a job run in the caller's thread, given
+     * back to its ring; whether it was the last its parent waited for. The
+     * second argument (-1 from every caller read) is not used */
+    int FUN_00d6b750(Job00d680b0 *job, int value); /* derived name */
+    /* 0xd6b9a0 (leaf_00d6b750.cpp): one use of an entry dropped; the last
+     * lets go of its jobs and gives it back to its ring */
+    void FUN_00d6b9a0(Element013bb300 *entry); /* derived name */
+
   protected:
     /* 0xd6c620 (leaf_00d6c620.cpp): the task put in order after the tasks
      * it waits for, depth first, and appended to `pending` or `finished`;
@@ -358,9 +429,9 @@ class Object016c8208 : public Object016b9108 /* derived name */
     List00d6bce0<Object016c81c0> pending;     /* +0x58 */
     List00d6bce0<Object016c81c0> finished;    /* +0x68 */
     List00d6bce0<Object016c81c0> jobs;        /* +0x78: the tasks run, walked by reapJobs() */
-    Array01343a80<Value00d6b0a0> values88;    /* +0x88 */
+    Array01343a80<Job00d680b0> values88;      /* +0x88: the jobs */
     Array01343a80<Element013bb300> entriesa0; /* +0xa0 */
-    Queue00d693d0<Value00d6b0a0 *> queueb8;   /* +0xb8: the values free */
+    Queue00d693d0<Job00d680b0 *> queueb8;     /* +0xb8: the jobs free */
     Queue00d693d0<Element013bb300 *> queued0; /* +0xd0: the entries free */
     pthread_t mainThread;                     /* +0xe8: the thread that ran slot 5; derived name */
 

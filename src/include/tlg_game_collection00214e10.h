@@ -10,32 +10,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_game_part0134af20.h"
-
-/* derived names: the 0x70-byte record, three of them at +0x130 of
- * Object00214e10; what it holds is not traced past the values reset()
- * gives (0x214fd4 to 0x215014) */
-struct Record00214e10 { /* derived name */
-
-    void reset() /* derived name */
-    {
-        unknown0.set(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown10.set(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown20 = 0;
-        unknown24 = -1;
-        unknown60 = -1;
-        unknown64 = 0;
-        unknown68 = 0;
-    }
-
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    int unknown20;     /* +0x20 */
-    int unknown24;     /* +0x24 */
-    u8 unknown28[0x38];
-    int unknown60; /* +0x60 */
-    int unknown64; /* +0x64 */
-    int unknown68; /* +0x68 */
-};
+#include "tlg_game_result013685a0.h"
 
 /* derived names: the class whose complete destructor is 0x2150c0 (its row
  * named for it, D15); FUN_00214e10 is its reset (leaf_00214e10.cpp), whose
@@ -50,6 +25,10 @@ class Object00214e10 /* derived name */
     Object00214e10(int unknown64, int unknown68);
     virtual ~Object00214e10();
     int FUN_00216780(); /* derived name: not traced */
+
+    /* derived name: two points handed to the held object or the query (2 or
+     * 3 at +0x8: 0x21611f), 1 when they were (0x21652a); not traced further */
+    int FUN_002160f0(const Float4A &first, const Float4A &second);
 
     /* the two ints the constructor stores set again (FUN_013dc0d0 gives 1
      * and 2: one qword store at +0x64) */
@@ -70,7 +49,7 @@ class Object00214e10 /* derived name */
     int unknown68;                             /* +0x68: from the constructor */
     Member013455b0 member70;                   /* +0x70 */
     AtomicRef0045c470<Object016c70d0> held120; /* +0x120 */
-    Record00214e10 records130[3];              /* +0x130 */
+    Result013685a0 records130[3];              /* +0x130 */
     Float4A unknown280;                        /* +0x280 */
     Float4A unknown290;                        /* +0x290 */
     Frame016c1128 frame2a0;                    /* +0x2a0: a copy of +0x10 */

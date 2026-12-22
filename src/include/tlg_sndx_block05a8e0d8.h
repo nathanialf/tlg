@@ -113,7 +113,7 @@ struct Object00efb0a0 { /* derived name */
     External00efbf40 *externals; /* +0x128: the requests it takes from other resources */
     u32 externalCount;           /* +0x130 */
     u8 unknown134[0x4];
-    /* its name: sceSndxResourceGetInfo (FUN_00efc440) tells the name and its
+    /* its name: sceSndxResourceGetDebugInfo (FUN_00efc440) tells the name and its
      * length only while this is 2 (0xefc520), "" and 0 else */
     s32 nameState; /* +0x138 */
     u8 unknown13c[0x4];
@@ -140,7 +140,7 @@ struct Entry05a8e0d8 { /* derived name */
     Link05a8e0d8 link; /* +0x10 */
     /* +0x28: where its data came from: bit 1 (2) the 0x40 bytes at +0x30,
      * bit 2 (4) the record at +0x70, bit 3 (8) the int at +0x80
-     * (sceSndxResourceGetInfo, 0xefc562 to 0xefc5b3) */
+     * (sceSndxResourceGetDebugInfo, 0xefc562 to 0xefc5b3) */
     u32 flags;
     s32 state; /* +0x2c: 1 once it is registered (FUN_00eff2a0's "unregistering handle") */
     u8 unknown30[0x40];
@@ -244,8 +244,8 @@ struct Info00eff690 {     /* derived name */
     u32 unknown20;        /* +0x20: the "BSFX" chunk's +0x4, 0 with none */
 };
 
-/* derived names: what sceSndxResourceGetInfo (FUN_00efc440; the name is the
- * one it reports an invalid handle under, "GetInfo" at 0x15c3ec6) tells of a
+/* derived names: what sceSndxResourceGetDebugInfo (FUN_00efc440; the name is the
+ * one it reports an invalid handle under, "GetDebugInfo" at 0x15c3ec6) tells of a
  * resource, 0x68 bytes (its callers' frames: 0x88 below the frame pointer to
  * the canary; cleared whole at 0xefc46f) */
 struct ResourceInfo00efc440 { /* derived name */

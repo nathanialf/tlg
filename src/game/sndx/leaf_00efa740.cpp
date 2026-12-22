@@ -740,13 +740,13 @@ void FUN_00eff690(const Data00eff690 *data, Info00eff690 *info) /* derived name 
     }
 }
 
-extern const char D_15c3ec6[]; /* "GetInfo" */
+extern const char D_15c3ec6[]; /* "GetDebugInfo" */
 
 static const u32 kSourceMask30 = 2; /* derived name */
 static const u32 kSourceMask70 = 4; /* derived name */
 static const u32 kSourceMask80 = 8; /* derived name */
 
-/* derived name (sceSndxResourceGetInfo by the name it reports under): what
+/* derived name (sceSndxResourceGetDebugInfo by the name it reports under): what
  * the resource of `id` is, through `info` (cleared first): its own object's
  * data, name and users, where the data came from, and the resources of the
  * object it holds; with no `info` the id is only looked up */

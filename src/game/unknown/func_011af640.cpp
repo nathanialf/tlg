@@ -5,6 +5,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_object0143e060.h"
+#include "tlg_game_object016c1948.h"
 #include "tlg_game_joint_chain.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_axis01353470.h"
@@ -580,4 +581,23 @@ Frame016c1128 Object016d6468::FUN_01462f10(float t, const Frame016c1128 &from,
     result.unknown0.z = z;
     result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
+}
+
+/* derived name: the first two limbs solved with their movements, the last two
+ * toward their targets, each from the frame its pair hangs from; then every
+ * limb's frame made the one its track ends in */
+void Object016c1948::FUN_011af3f0()
+{
+    track17a0.FUN_0145acb0(frame12c0, frames12a0.at(0), limbs1100.at(0).weighted());
+    track17a0.FUN_0145b2f0();
+    track18f0.FUN_0145acb0(frame12c0, frames12a0.at(1), limbs1100.at(1).weighted());
+    track18f0.FUN_0145b2f0();
+    track1a40.FUN_0145cd60(frame12e0, frames12a0.at(2), targets1240.at(2));
+    track1a40.FUN_0145d280();
+    track1bb0.FUN_0145cd60(frame12e0, frames12a0.at(3), targets1240.at(3));
+    track1bb0.FUN_0145d280();
+    frames12a0.at(0) = track17a0.frames40.at(4);
+    frames12a0.at(1) = track18f0.frames40.at(4);
+    frames12a0.at(2) = track1a40.frames40.at(4);
+    frames12a0.at(3) = track1bb0.frames40.at(4);
 }

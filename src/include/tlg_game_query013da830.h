@@ -1,9 +1,11 @@
-/* src/include/tlg_game_query013da830.h: the query FUN_013da830 makes, FUN_00f91500
- * runs and a Placer013da610 holds at +0x1b0, and the frame it is placed by (game
- * region; docs/TARGETS.md). Every name here is derived. */
+/* src/include/tlg_game_query013da830.h: what FUN_013da830 makes a query from, the
+ * results it is run into, and the frame a query is placed by (game region;
+ * docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_QUERY013DA830_H
 #define TLG_GAME_QUERY013DA830_H
 
+#include "tlg_game_collection00214e10.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -16,54 +18,22 @@
  * is made at every call that reads both from memory (0x13da698, 0xf91581) */
 Float4A FUN_00315840(float x, float y, float z, Float4A up);
 
-/* derived name: FUN_00f91500's input, as a Placer013da610 holds it: the bytes of a
- * Result013685a0 (tlg_game_result013685a0.h) */
-struct Query013da830 {
-    Query013da830()
-        : valid(0), kind(0), component(0), node(0), unknown60(-1), unknown64(0), unknown68(0)
-    {
-        range.unknown0 = 0;
-        range.unknown8 = 0;
-        range.unknownc = -1;
-    }
-
-    /* derived name: the turn's up, read whole */
-    Float4A up() const
-    {
-        Float4A axis;
-        _mm_store_ps(&axis.x, unknown40.vector());
-        return axis;
-    }
-
-    int valid;                 /* +0x0 */
-    int kind;                  /* +0x4 */
-    Object01343880 *component; /* +0x8 */
-    Object016b85e0 *node;      /* +0x10 */
-    Range013da830 range;       /* +0x18 */
-    Float4A unknown30;         /* +0x30: the placed position (kind 2) */
-    Float4A unknown40;         /* +0x40: the up its turn is made toward */
-    Float4A unknown50;         /* +0x50: the direction it is turned toward */
-    int unknown60;             /* +0x60 */
-    int unknown64;             /* +0x64 */
-    int unknown68;             /* +0x68 */
-};
-
 /* derived name: the frame a query is placed by: its own position with the turn toward its
- * direction (mode 2), its component's node's (mode 1), else the including unit's VECTOR_W for
+ * direction (mode 2), its object's node's (mode 1), else the including unit's VECTOR_W for
  * both. The same body inlined in FUN_013da610 (0x13da658) and FUN_00f91500 (0xf91541). */
-static inline JointFrame013eb0a0 queryFrame(const Query013da830 &query, int mode)
+static inline JointFrame013eb0a0 queryFrame(const Result013685a0 &query, int mode)
 {
     JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
                              reinterpret_cast<const Float4A &>(VECTOR_W));
     switch (mode) {
     case 1: {
-        const Object016b85e0 *node = query.component->node;
+        const Object016b85e0 *node = static_cast<const Object01343880 *>(query.object)->node;
         frame.position = node->unknown120;
         frame.rotation = node->unknown140;
         break;
     }
     case 2: {
-        frame.position = query.unknown30;
+        frame.position = query.point;
         frame.rotation =
             FUN_00315840(query.unknown50.x, query.unknown50.y, query.unknown50.z, query.up());
         break;
@@ -75,5 +45,50 @@ static inline JointFrame013eb0a0 queryFrame(const Query013da830 &query, int mode
     }
     return frame;
 }
+
+/* derived names: the caller's description of the hit a query starts from:
+ * a component, or a second one that comes with a range */
+struct QuerySource013da830 {    /* derived name */
+    Object01343880 *component;  /* +0x0: preferred */
+    Object01343880 *component8; /* +0x8: used when there is no first */
+    Range013da830 range;        /* +0x10: taken with the second */
+    Float4A point;              /* +0x20 */
+    Float4A unknown30;          /* +0x30 */
+    Float4A unknown40;          /* +0x40: taken with the first */
+    int unknown50;              /* +0x50 */
+    int unknown54;              /* +0x54 */
+    float unknown58;            /* +0x58 */
+};
+
+/* derived names: the results of a query and how they are placed: the mode of the
+ * query, the set FUN_00214e10 empties, whose second record is the query
+ * FUN_013da610 reads (+0x1b0), and the frames below: the first 0x330 bytes of a
+ * Collection013dc4f0 (tlg_game_object016bfe58.h) */
+struct Results013da830 { /* derived name */
+
+    void clear()
+    {
+        mode = 0;
+        FUN_00214e10(&set);
+    }
+
+    void run(const QuerySource013da830 &source, const Vector4 &from, const Vector4 &to);
+
+    /* derived names: func_00f909f0.cpp */
+    void FUN_013da610(Frame016c1128 &out) const;
+    int FUN_013da3f0();
+
+    /* +0x0: 1 placed by the query's node, 2 by a turn toward its direction, 3 its
+     * own frame; FUN_00f91500 stores its last argument (0xf91532) */
+    int mode;
+    u8 unknown4[0xc];
+    Object00214e10 set;     /* +0x10 */
+    Float4A position2d0;    /* +0x2d0: the offset under that frame (its place in mode 3) */
+    Float4A rotation2e0;    /* +0x2e0 */
+    Frame016c1128 last2f0;  /* +0x2f0: the frame FUN_013da3f0 found last */
+    Frame016c1128 moved310; /* +0x310: from the one before it to that one */
+};
+
+static_assert(sizeof(Results013da830) == 0x330, "Results013da830");
 
 #endif

@@ -1,6 +1,6 @@
 /* src/include/tlg_game_result013685a0.h: the result of one hit of a query
- * (game region; docs/TARGETS.md), moved from leaf_013685a0.cpp for
- * FUN_013da830. Every name here is derived. */
+ * (game region; docs/TARGETS.md): FUN_013685a0 and FUN_013da830 make one, and
+ * an Object00214e10 keeps three. Every name here is derived. */
 #ifndef TLG_GAME_RESULT013685A0_H
 #define TLG_GAME_RESULT013685A0_H
 
@@ -60,6 +60,32 @@ struct Result013685a0 { /* derived name */
         unknown68 = 0.0f;
     }
 
+    /* put back where it stands, its values set one after the other: the pair
+     * is two dwords whatever comes next (the next record at 0x214ff3, a
+     * compare at 0x73b63a, a call at 0x7335ff, the end at 0x1362b37), where
+     * clear()'s copy of an empty one is a quad */
+    void reset() /* derived name */
+    {
+        found = 0;
+        kind = 0;
+        object = 0;
+        node = 0;
+        range18.unknown0 = 0;
+        range18.unknown8 = 0;
+        range18.unknownc = -1;
+        pair60.unknown0 = -1;
+        pair60.unknown4 = 0;
+        unknown68 = 0.0f;
+    }
+
+    /* derived name: the up a turn toward it is made with, read whole */
+    Float4A up() const
+    {
+        Float4A axis;
+        _mm_store_ps(&axis.x, unknown40.vector());
+        return axis;
+    }
+
     /* the kind and the node from the object's class (leaf_013685a0.cpp, the
      * unit of the constructor above: FUN_013da830 tests the object again
      * where its two arms meet, 0x13da942, so its own unit did not see this
@@ -75,8 +101,8 @@ struct Result013685a0 { /* derived name */
     Object016b85e0 *node;  /* +0x10 */
     Range013da830 range18; /* +0x18 */
     Float4A point;         /* +0x30 */
-    Float4A unknown40;     /* +0x40 */
-    Float4A unknown50;     /* +0x50 */
+    Float4A unknown40;     /* +0x40: the up a turn is made with (queryFrame) */
+    Float4A unknown50;     /* +0x50: the direction it is turned toward */
     Pair013685a0 pair60;   /* +0x60 */
     float unknown68;       /* +0x68: FUN_007204d0 reads a float (0x722b6c) */
 };

@@ -51,12 +51,19 @@ struct State00acd950 { /* derived name */
     bool unknown14;
 };
 
-/* derived names: the record at +0x348: its int at +0x58 (FUN_00ac1020) */
+/* derived names: the record at +0x348: its int at +0x58 (FUN_00ac1020); the
+ * point it is at (+0xa0), the point an action is requested toward (+0xb0),
+ * its state (+0xd0) and the action requested (+0xd4: 1 or 2), as the script
+ * function FUN_0046b140 reads and writes them */
 struct Part0043c0c0_348 { /* derived name */
     u8 unknown0[0x58];
     int unknown58; /* +0x58 */
-    u8 unknown5c[0x74];
+    u8 unknown5c[0x44];
+    Float4A at;     /* +0xa0 (aligned with the next: vmovaps at 0x46b375) */
+    Float4A target; /* +0xb0 */
+    u8 unknownc0[0x10];
     int unknownd0; /* +0xd0 */
+    int action;    /* +0xd4 */
 };
 
 /* derived names: the state at +0x390: a byte at +0x2f (`cmp byte
@@ -190,6 +197,9 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     u8 unknown9c8[0x14];
     bool unknown9dc; /* +0x9dc (FUN_00abf840) */
 };
+
+static_assert(offsetof(Part0043c0c0_348, at) == 0xa0 && offsetof(Part0043c0c0_348, action) == 0xd4,
+              "Part0043c0c0_348");
 
 static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, skeleton) == 0xc0 &&

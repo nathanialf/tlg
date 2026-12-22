@@ -19,8 +19,7 @@ class Object016add18 : public RagdollNodeConstraint /* derived name */
     Object016add18(const Name &name); /* 0x7a8b20, its row named after it (D15) */
     virtual ~Object016add18();
 
-    /* 0x7a91c0 (not written), 0x7a96f0 (leaf_007a96f0.cpp, over its own view of
-     * the object), 0x7a9800 */
+    /* 0x7a91c0 (not written), 0x7a96f0 (leaf_007a96f0.cpp), 0x7a9800 */
     virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
                        const Float4A &rotation, const Float4A &position, const Float4A &offset);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);

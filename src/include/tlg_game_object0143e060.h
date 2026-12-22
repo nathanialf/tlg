@@ -806,7 +806,13 @@ class Object016d6408 /* derived name */
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
-    Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
+
+  public:
+    /* +0x40: one for each key; the fifth is what the owner takes from its four
+     * limbs once they are solved (FUN_011af3f0) */
+    Array01343a80<Frame016c1128> frames40;
+
+  protected:
     u8 unknown58[0x8];
     Frame016c1128 frame60; /* +0x60 */
     /* +0x80: one for each key, cleared; floats: slot 7 of Object016d6468
@@ -972,6 +978,13 @@ class Track016d6468 : public Object016d6468 /* derived name */
   public:
     Track016d6468();
 
+    /* called in turn by FUN_011af3f0: the frame it hangs from, its own as it is
+     * and the one it goes to (0x145cd88 to 0x145cdb0 keep the first two at
+     * +0x60 and +0xa0), then solved; not traced further */
+    void FUN_0145cd60(const Frame016c1128 &root, const Frame016c1128 &current,
+                      const Frame016c1128 &target); /* derived name */
+    void FUN_0145d280();                            /* derived name */
+
   private:
     u8 unknown11c[0xc];
     void *unknown128[2]; /* +0x128 */
@@ -1078,6 +1091,13 @@ class Track016d64d8 : public Object016d64d8 /* derived name */
 {
   public:
     Track016d64d8();
+
+    /* called in turn by FUN_011af3f0: the frame it hangs from, its own as it is
+     * and a vector, its y dropped and the rest scaled into +0x140 (0x145acdb to
+     * 0x145ad35), then solved; not traced further */
+    void FUN_0145acb0(const Frame016c1128 &root, const Frame016c1128 &current,
+                      const Float4A &movement); /* derived name */
+    void FUN_0145b2f0();                        /* derived name */
 
   private:
     u8 unknown120[0x10];

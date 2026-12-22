@@ -12,8 +12,8 @@ void FUN_00c8edb0(ArgumentReader00c91760 *reader, Float4A *vector); /* derived n
  * FUN_00e66e40's) are taken through the node's transform at +0xb0 (rows
  * of x, y and z, then the translation; FUN_00e6cc10's form) with w 1 and pushed (FUN_00c8aa70); returns their
  * count, 0 for any other count or an argument that is not a node. */
-// NONMATCHING: 35/136 in a mini with leaf_00c91760.cpp and func_00503fb0.cpp, 640 bytes for 668
-// (round 1267B, 1 compile): FUN_00e6cc10's residual, the same bytes but the rows' offsets.
+// NONMATCHING: 119/136 aligned, 688 bytes for 668, in the mini of FUN_00e6cc10 (round 2218C, two
+// compiles): the same two differences, the same bytes but the rows' offsets.
 int FUN_00e6c970(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);

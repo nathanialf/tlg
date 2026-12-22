@@ -185,42 +185,73 @@ void Object016bfe58::slot2()
     held1008.clear();
 }
 
-/* derived names: FUN_013da610's object: how it is placed (+0x0), and the
- * frames each way reads */
-struct Placer013da610 { /* derived name */
-    int mode;           /* +0x0: 3 its own frame, 2 a turn toward +0x200, 1 the owner's */
-    u8 unknown4[0x1ac];
-    Query013da830 query; /* +0x1b0 */
-    u8 unknown220[0xb0];
-    Float4A position2d0; /* +0x2d0 */
-    Float4A rotation2e0; /* +0x2e0 */
-};
-
-/* derived name: the frame of a Placer013da610: its own (mode 3), or its
+/* derived name: the frame the results are placed by: their own (mode 3), or its
  * offset at +0x2d0 placed under a frame chosen by the mode (w 1) and its
  * rotation at +0x2e0 turned by that frame's. Called from 7 sites. */
 // NONMATCHING: 107/109, 538 bytes as the base (round 2176B). The frame chosen by the mode is
 // queryFrame, one body with FUN_00f91500's. Left: `vxorps xmm0` stands before `lea r15, [rbp-0x90]`
 // in the base (0x13da660), after it here.
-void FUN_013da610(const Placer013da610 *self, JointFrame013eb0a0 *out) /* derived name */
+void Results013da830::FUN_013da610(Frame016c1128 &out) const
 {
-    if (self->mode == 3) {
-        out->position = self->position2d0;
-        out->rotation = self->rotation2e0;
+    if (mode == 3) {
+        out.unknown0 = position2d0;
+        out.unknown10.xyzw = rotation2e0;
         return;
     }
-    const JointFrame013eb0a0 frame = queryFrame(self->query, self->mode);
+    const JointFrame013eb0a0 frame = queryFrame(set.records130[1], mode);
     Rows0134b9f0 rows;
     FUN_0134b9f0(&rows, frame.rotation);
-    const Float4A &offset = self->position2d0;
-    out->position.set(frame.position.x + (rows.rows[0].x * offset.x + rows.rows[1].x * offset.y +
-                                          rows.rows[2].x * offset.z),
-                      frame.position.y + (rows.rows[0].y * offset.x + rows.rows[1].y * offset.y +
-                                          rows.rows[2].y * offset.z),
-                      frame.position.z + (rows.rows[0].z * offset.x + rows.rows[1].z * offset.y +
-                                          rows.rows[2].z * offset.z),
-                      1.0f);
-    out->rotation = product(frame.rotation, self->rotation2e0);
+    const Float4A &offset = position2d0;
+    out.unknown0.set(frame.position.x + (rows.rows[0].x * offset.x + rows.rows[1].x * offset.y +
+                                         rows.rows[2].x * offset.z),
+                     frame.position.y + (rows.rows[0].y * offset.x + rows.rows[1].y * offset.y +
+                                         rows.rows[2].y * offset.z),
+                     frame.position.z + (rows.rows[0].z * offset.x + rows.rows[1].z * offset.y +
+                                         rows.rows[2].z * offset.z),
+                     1.0f);
+    out.unknown10.xyzw = product(frame.rotation, rotation2e0);
+}
+
+/* derived name: a rotation made unit length, or this file's VECTOR_W when it is
+ * too short to scale (0x13da51c to 0x13da5b4: z and w read after the first
+ * two squares) */
+static inline Float4A normalized(const Float4A &q) /* derived name */
+{
+    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
+    }
+    return Float4A(VECTOR_W);
+}
+
+/* derived name: the results placed again when a query places them (mode 1 or
+ * 2): the set brought up to date with the query's own point, the frame found
+ * again, and what it moved by since the last one kept beside it: 1 when it
+ * was, 0 when there is nothing to place */
+// NONMATCHING: 115/119, 537 bytes as the base (round 2222B). Left: the last copy reads the frame's
+// rotation through its own address (`vmovaps xmm0, [rbp-0x50]`), the base through the register it
+// handed to FUN_013439c0 (r14, 0x13da5d6), so the 1 returned is set after it (0x13da5db).
+int Results013da830::FUN_013da3f0()
+{
+    if (mode != 1 && mode != 2)
+        return 0;
+    set.FUN_00216780();
+    if (!set.unknown8)
+        return 0;
+    Float4A point;
+    point = set.records130[1].point;
+    set.FUN_002160f0(point, point);
+    Frame016c1128 frame;
+    FUN_013da610(frame);
+    moved310.unknown0 =
+        Float4A(frame.unknown0.x - last2f0.unknown0.x, frame.unknown0.y - last2f0.unknown0.y,
+                frame.unknown0.z - last2f0.unknown0.z, frame.unknown0.w);
+    const Float4A back(-last2f0.unknown10.xyzw.x, -last2f0.unknown10.xyzw.y,
+                       -last2f0.unknown10.xyzw.z, last2f0.unknown10.xyzw.w);
+    moved310.unknown10.xyzw = normalized(product(frame.unknown10.xyzw, back));
+    last2f0 = frame;
+    return 1;
 }
 
 /* derived name: a rotation's quaternion from its matrix */

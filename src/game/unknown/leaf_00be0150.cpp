@@ -14,18 +14,22 @@ void AnimationClip::slot7()
  * already the one at +0x28, nor when the name at +0x28 is empty; else the
  * object for the name found again (FUN_00be0220) and handed to slot 10, or
  * the name emptied when there is none, the object held at +0x60 (or none)
- * and the name at +0x2c made the one at +0x28 (1) */
-// NONMATCHING: 452 bytes, the base 471: the base forms the two names'
-// addresses (+0x28, +0x2c) at entry and keeps them (the +0x2c one spilled
-// over the calls, `this` itself turned into &held60), and loads the name at
-// +0x28 once for the compare and the empty test (one block for the two
-// tests of the held object); the build addresses through `this` and loads
-// the name again. A bool for the held object's test: no change
+ * and the name at +0x2c made the one at +0x28 (1). The
+ * first test is CustomAnimationClip::slot9's: the names compared before it
+ * (both addresses formed at entry, 0xbe0c58) */
+// NONMATCHING: 113/133, 471 bytes as the base (round 2222B). Left: the name at +0x28 is loaded
+// beside the held object's count here; the base loads it after the test of `node` (0xbe0c79) and
+// in one block for the two ways the held object's test fails (0xbe0c85).
 int AnimationClip::slot9(Object016b85e0 *node)
 {
-    Object016c7fb0 *current = dataBind.get();
-    if (current && current->unknown8c > 0 && (!node || animName == boundName))
-        return 0;
+    Object016c7fb0 *bound = dataBind.get();
+    const int uses = bound ? bound->unknown8c : 0;
+    const bool same = boundName == animName;
+    if (uses > 0) {
+        const bool rebind = node && !same;
+        if (!rebind)
+            return 0;
+    }
     if (animName == Name())
         return 0;
     Object016b7a40 *found = FUN_00be0220(this, animName, node);

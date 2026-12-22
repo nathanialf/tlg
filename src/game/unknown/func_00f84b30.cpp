@@ -5,6 +5,7 @@
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016bfba8.h"
 #include "tlg_game_object016d3d88.h"
+#include "tlg_game_object016d3dd0.h"
 #include "tlg_game_object016d3e10.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
@@ -354,18 +355,28 @@ Object016d3df0::~Object016d3df0()
     letGo();
 }
 
-/* derived name: the owner of an array of Object016d3df0 at +0x8 (its
- * caller FUN_00f7d610 passes r13 twice, 0xf825c9 and 0xf82652) */
-struct List013d93b0 { /* derived name */
-    u8 unknown0[0x8];
-    Array05943280<Object016d3df0 *> entries; /* +0x8 */
-};
+/* derived names: every entry of the list deleted and its slot cleared, then
+ * the list emptied and its block given back: Object016d5528's FUN_013f7290
+ * (func_01061fe0.cpp) over this unit's entries. The qualified destructor call
+ * is direct, the complete destructor in line (0x13d8c24 to 0x13d8cd4), then
+ * operator delete, not slot 1 */
+void Object016d3dd0::FUN_013d8be0()
+{
+    for (unsigned i = 0; i < entries.size(); ++i) {
+        if (Object016d3df0 *entry = entries.at(i)) {
+            entry->Object016d3df0::~Object016d3df0();
+            operator delete(entry);
+        }
+        entries.at(i) = 0;
+    }
+    entries.clear();
+}
 
 /* derived name: a new Object016d3df0, restarted and appended to the list */
-Object016d3df0 *FUN_013d93b0(List013d93b0 *list) /* derived name */
+Object016d3df0 *Object016d3dd0::FUN_013d93b0()
 {
     Object016d3df0 *entry = new Object016d3df0;
     entry->restart();
-    list->entries.push(entry);
+    entries.push(entry);
     return entry;
 }

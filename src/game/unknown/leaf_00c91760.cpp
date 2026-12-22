@@ -4,13 +4,13 @@
 
 /* derived name: the reader of a value for a property: an argument counted
  * from 1 made an index from the top (the executable keeps no copy: the
- * link inlines it at every site) */
+ * link inlines it at every site). The index is stored again whether or not
+ * it changes: FUN_00e6cc10's store at 0xe6cd5e is reached from both arms */
 ArgumentReader00c91760::ArgumentReader00c91760(lua_State *state_, const Property00e78f90 *property_,
                                                int argument, int mode_, int element_)
     : state(state_), property(property_), index(argument), mode(mode_), element(element_)
 {
-    if (index > 0)
-        index = index - 1 - argumentCount(state_);
+    index = index > 0 ? index - 1 - argumentCount(state_) : index;
 }
 
 /* derived name: reads the reader's argument as an object and a property
