@@ -10,18 +10,16 @@
 #include "tlg_game_object016b8db8.h"
 #include "tlg_game_object016cc398.h"
 #include "tlg_game_objectlist.h"
+#include "tlg_game_table01352a50.h"
 
-/* derived names: a node of the table below: its id, its name (whose index
- * is the id), the counted object and the next node of its bucket */
-struct Node00ca41c0 /* derived name */
-{
-    u32 hash;                                /* +0x0 */
-    Name name;                               /* +0x4 */
-    AtomicRef0045c470<Object016b9108> value; /* +0x8 */
-    Node00ca41c0 *next;                      /* +0x10 */
-};
+/* derived names: a list emptied (each object of its first two chains
+ * unlinked and released, the array cleared under the lock), one instance
+ * for each element class */
+void FUN_013ac000(ObjectList00ce2900<Object016cc398> *self); /* derived name */
+void FUN_013ac4f0(ObjectList00ce2900<Object016b8db8> *self); /* derived name */
 
-/* derived names: a table of 32 buckets of nodes chained at +0x10, by the
+/* derived names: a table of 32 buckets of entries (a name whose index is
+ * its hash, the counted object) chained at +0x10, by the
  * id's low five bits (the index of a type's name: Object016b8d40's
  * constructor and destructor look their type's name up in it), then the
  * lists of every ModifierGroup and every ModifierTarget, each object put in
@@ -30,6 +28,24 @@ struct Node00ca41c0 /* derived name */
  * 0xca74d0) */
 struct Table00ca41c0 /* derived name */
 {
+    /* 0xca74d0 (leaf_00ca7660.cpp): empty, and the command "modifier"
+     * registered */
+    Table00ca41c0();
+
+    /* 0xca7660 (leaf_00ca7660.cpp): reset, then the members go in reverse
+     * order: the lists' blocks given back, then the table (emptied again
+     * when it holds entries, its blocks freed) */
+    ~Table00ca41c0();
+
+    /* the lists, then the table emptied: the destructor's body and, before
+     * the game deletes the object, held in line at 0xc38e9d */
+    void reset() /* derived name */
+    {
+        FUN_013ac000(&groups);
+        FUN_013ac4f0(&targets);
+        nodes.clear();
+    }
+
     /* 0xca41c0 (leaf_00ca41c0.cpp): the object of the node whose two ids
      * are `id`, or null; the found object is copied into a reference of its
      * own, whose pointer is answered as the reference is dropped */
@@ -61,9 +77,9 @@ struct Table00ca41c0 /* derived name */
         groups.add(group);
     }
 
-    NameTable<Node00ca41c0, 32> nodes; /* +0x0 */ /* derived name */
-    ObjectList00ce2900<Object016cc398> groups;    /* +0x120 */
-    ObjectList00ce2900<Object016b8db8> targets;   /* +0x158 */
+    NameTable<TableEntry01352a50, 32> nodes;    /* +0x0 */
+    ObjectList00ce2900<Object016cc398> groups;  /* +0x120 */
+    ObjectList00ce2900<Object016b8db8> targets; /* +0x158 */
 };
 
 static_assert(sizeof(Table00ca41c0) == 0x190, "Table00ca41c0");
@@ -75,7 +91,7 @@ static_assert(sizeof(Table00ca41c0) == 0x190, "Table00ca41c0");
 inline void Table00ca41c0::add(const Name &name, unsigned id,
                                const AtomicRef0045c470<Object016b9108> &value)
 {
-    Node00ca41c0 *node = nodes.take();
+    TableEntry01352a50 *node = nodes.take();
     if (!node)
         return;
     node->hash = id;

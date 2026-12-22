@@ -2,8 +2,8 @@
 #include "tlg_game_table01352a50.h"
 
 /* FUN_013aca00: clear() of the table of 32 buckets
- * (tlg_game_table01352a50.h), out of line: its callers call it, the
- * snooper set's reset and the table's destructor in the set's destructor
+ * (tlg_game_table01352a50.h), out of line: its callers call it,
+ * Table00ca41c0's reset() and the table's destructor in its destructor
  * (leaf_00ca7660.cpp: 0xca7684, 0xca7717) and the same reset held in line
  * at 0xc38eb8 */
 template void NameTable<TableEntry01352a50, 32>::clear();

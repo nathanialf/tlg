@@ -2,7 +2,8 @@
  * counted node references keyed by name (game region; docs/TARGETS.md).
  * Every name here is derived. The tables are NameTable's
  * (tlg_game_nametable.h): of 64 buckets (cleared by FUN_01352a50), 32
- * (FUN_013aca00) and 1,024 (FUN_0135fae0). */
+ * (FUN_013aca00: Table00ca41c0's, tlg_game_table00ca41c0.h) and 1,024
+ * (FUN_0135fae0). */
 #ifndef TLG_GAME_TABLE01352A50_H
 #define TLG_GAME_TABLE01352A50_H
 
@@ -13,12 +14,13 @@
 
 /* one entry, 0x18 bytes: the key's hash at +0x0 (its low bits pick the
  * bucket: `and eax, 0x1f` at 0x72d142), the name at +0x4, the reference at
- * +0x8, the next entry of the bucket (or of the free list) at +0x10. */
-struct TableEntry01352a50 {            /* derived name */
-    u32 hash;                          /* +0x0 */
-    Name name;                         /* +0x4 */
-    Ref00503fb0<Object016b9108> value; /* +0x8 */
-    TableEntry01352a50 *next;          /* +0x10 */
+ * +0x8 (put in by exchange: 0x900941 in Table00ca41c0's add), the next
+ * entry of the bucket (or of the free list) at +0x10. */
+struct TableEntry01352a50 {                  /* derived name */
+    u32 hash;                                /* +0x0 */
+    Name name;                               /* +0x4 */
+    AtomicRef0045c470<Object016b9108> value; /* +0x8 */
+    TableEntry01352a50 *next;                /* +0x10 */
 };
 
 /* the emptying of a table is compiled once for each size and called by its
