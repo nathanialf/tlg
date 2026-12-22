@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_list0138c3b0.h"
 #include "tlg_game_table0134fb80.h"
 #include "tlg_game_name.h"
@@ -208,11 +209,6 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     Object016ae088(const Name &name); /* 0x7eab50, its row named after it (D15) */
     virtual ~Object016ae088();
 
-    /* the constructor's second step, as FUN_007ec5a0 is the destructor's
-     * first: the skins' and the characters' names, the characters' stands,
-     * the pool made */
-    void initialize(); /* derived name */
-
     Name name98;                                             /* +0x98 */
     Name defValue;                                           /* +0x9c */
     List0138c3b0 lista0;                                     /* +0xa0 */
@@ -253,15 +249,16 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     Name name2e40;        /* +0x2e40 */
     Name regionName;      /* +0x2e44 */
     u8 unknown2e48[0x8];
-    Float4A regionOffsetPos;                    /* +0x2e50 */
-    Float4A regionOffsetRot;                    /* +0x2e60 */
-    AtomicRef0045c470<Object016b9108> held2e70; /* +0x2e70 */
-    int unknown2e78;                            /* +0x2e78: counted up at 0x7efbfc */
-    int unknown2e7c;                            /* +0x2e7c: the last +0x2e80 seen (0x7f1076) */
-    int unknown2e80;                            /* +0x2e80: 1 set at 0x800223, 0 at 0x7fd749 */
-    int cmdToScript;                            /* +0x2e84 */
-    int setupByScript;                          /* +0x2e88 */
-    int isBoyAnimePlaying;                      /* +0x2e8c: 0 again once FUN_007f1290 has run */
+    Float4A regionOffsetPos; /* +0x2e50 */
+    Float4A regionOffsetRot; /* +0x2e60 */
+    /* +0x2e70: links with room for 64, made and linked by FUN_007ec700 */
+    AtomicRef0045c470<Object016bdb18> held2e70;
+    int unknown2e78;       /* +0x2e78: counted up at 0x7efbfc */
+    int unknown2e7c;       /* +0x2e7c: the last +0x2e80 seen (0x7f1076) */
+    int unknown2e80;       /* +0x2e80: 1 set at 0x800223, 0 at 0x7fd749 */
+    int cmdToScript;       /* +0x2e84 */
+    int setupByScript;     /* +0x2e88 */
+    int isBoyAnimePlaying; /* +0x2e8c: 0 again once FUN_007f1290 has run */
     /* +0x2e90: bit 0 set by the script function "MSC_Demo_Stop" (0x8d8e50),
      * tested at 0x7ef9a6 */
     int flags;
@@ -270,6 +267,10 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     int dbgFlags;
     PoolRef01343090<Pool007ec5a0> pool2e98; /* +0x2e98 */
 };
+
+/* derived name: the initialise step, called by the game's start (0x1ddcfa;
+ * leaf_007ec700.cpp) */
+void FUN_007ec700(Object016ae088 *self); /* derived name */
 
 /* derived name: the pool given up and the list emptied, the first step of
  * the destructor (leaf_007ec5a0.cpp) */

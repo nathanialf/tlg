@@ -1,6 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_ease01401530.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_frames00f3bf40.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_record00f51f20.h"
@@ -401,23 +403,202 @@ Object016bfea0::Object016bfea0(const Name &name)
     unknown290 = 0;
 }
 
-/* derived names: what slot 3 of Object016bff80 and of Object016bffb0 reads:
- * its frames under names, two lengths, the name of the frame it takes
- * (+0x3b0), handed on with the point, and a direction */
-struct Source00fb33a0 : Frames00f3bf40 { /* derived name */
-    u8 unknown20[0x70];
-    float unknown90; /* +0x90 */
-    u8 unknown94[0xcc];
-    float unknown160; /* +0x160 */
-    u8 unknown164[0x24c];
-    int name3b0; /* +0x3b0 */
-    u8 unknown3b4[0x1c];
-    Float4 unknown3d0; /* +0x3d0 */
+/* derived names: a leg of the source: where its end is to be, the turn and
+ * the offset the end is carried by, the names of its joints, its share of the
+ * pull and its length */
+struct Leg00fb2500 {   /* derived name */
+    Float4 target;     /* +0x0 */
+    Float4 rotation;   /* +0x10 */
+    int end;           /* +0x20: a name */
+    int middle;        /* +0x24: a name */
+    int carried;       /* +0x28: a name, in the source's second table */
+    float weight;      /* +0x2c */
+    float length;      /* +0x30 */
+    u8 unknown34[0xc]; /* +0x34 */
+    Float4 offset;     /* +0x40 */
+    u8 unknown50[0x8];
+    int isCarried; /* +0x58 */
+    u8 unknown5c[0x74];
 };
 
-/* derived name: a point of the source (FUN_00fb2500, not traced; the float
- * is 0 in one of its two callers here) */
-void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float unknown);
+/* derived names: what slot 3 of Object016bff80 and of Object016bffb0 reads:
+ * its frames under names, the frames its legs are carried by, the two legs,
+ * the name of the frame moved and of the frame the pull is laid level in, how
+ * far a leg reaches, and a direction */
+struct Source00fb33a0 : Frames00f3bf40 { /* derived name */
+
+    /* the leg of an index: the legs are two members, not an array: their
+     * address (source + 0x60) stays a value of its own beside index * 0xd0
+     * (r14 and rbx, 0xfb26eb and 0xfb2707) */
+    const Leg00fb2500 &leg(int index) const /* derived name */
+    {
+        return (&first)[index];
+    }
+
+    FrameTable012444b0 carried; /* +0x20 */
+    u8 unknown38[0x28];
+    Leg00fb2500 first;  /* +0x60 */
+    Leg00fb2500 second; /* +0x130 */
+    u8 unknown200[0x1b0];
+    int name3b0; /* +0x3b0 */
+    int name3b4; /* +0x3b4 */
+    float reach; /* +0x3b8 */
+    u8 unknown3bc[0x14];
+    Float4 unknown3d0; /* +0x3d0 */
+    u8 unknown3e0[0x8];
+    float weight; /* +0x3e8 */
+    int isRigid;  /* +0x3ec: a leg shorter than its reach pulls too */
+};
+
+/* a vector less its part along a unit normal (leaf_00fbd180.cpp) */
+void FUN_00fbd180(Float4A &out, const Float4A &v, float nx, float ny, float nz);
+
+/* derived name: a direction turned back by a rotation and handed back by
+ * value, read through the pointer the call returns (0xfb3605) */
+static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
+{
+    Float4A point(vector.x, vector.y, vector.z, vector.w);
+    const Float4 &moved = *FUN_0135b050(&rotation, &point);
+    return Float4A(moved.x, moved.y, moved.z, moved.w);
+}
+
+/* derived name: tlg_game_vector.h's selectLess over four floats in memory:
+ * lane by lane, a's lane where x's is under limit's, else b's, each copied
+ * from the object chosen (three 32-bit integer loads, 0xfb2d33) */
+static inline Float4A selectLess(const Vec4 &x, const Vec4 &limit, const Float4A &a,
+                                 const Float4A &b) /* derived name */
+{
+    return Float4A((lane(x, 0) < lane(limit, 0) ? a : b).x, (lane(x, 1) < lane(limit, 1) ? a : b).y,
+                   (lane(x, 2) < lane(limit, 2) ? a : b).z,
+                   (lane(x, 3) < lane(limit, 3) ? a : b).w);
+}
+
+/* derived name: tlg_game_vector.h's normalized over four floats, with what a
+ * length under the epsilon gives handed in (the caller's zero, one for each
+ * call: rbp-0x90 and rbp-0xc0) and the vector's own w kept beside the unit x,
+ * y and z (0xfb2d4c) */
+static inline Float4A normalizedOr(const Float4A &v, const Float4A &otherwise) /* derived name */
+{
+    const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    const Vector4 lengths(length, length, length, length);
+    const Vec4 divisor = selectLess(lengths.v, VECTOR_EPSILON.v, VECTOR_ONE.v, lengths.v);
+    const Float4A unit = selectLess(lengths.v, VECTOR_EPSILON.v, otherwise,
+                                    Float4A(v[0] / lane(divisor, 0), v[1] / lane(divisor, 1),
+                                            v[2] / lane(divisor, 2), v[3] / lane(divisor, 3)));
+    return Float4A(unit.x, unit.y, unit.z, v[3]);
+}
+
+/* derived name: a value whose size is past a limit held softly between the
+ * limit and an end, its sign kept: tlg_game_ease01401530.h's softLimit01403bc0
+ * with the size a choice of the value and its negation (`vblendvps`,
+ * 0xfb2f62), tested again as a size (`vandps`, 0xfb2f72). Not local to the
+ * file: the caller's constants reach it only in the caller's loop, where the
+ * ease's 0.99999 stays a value of its own (0xfb2f97, scaled at 0xfb3091) */
+inline float softLimit00fb2500(float value, float limit, float end) /* derived name */
+{
+    const float size = value > 0.0f ? value : -value;
+    if (size >= limit && fabsf(size) > 1e-10f) {
+        const float excess = size - limit;
+        const float span = end - limit;
+        const float share = (span > 0.0f ? span : -span) > 1e-10f ? excess / span : excess;
+        float curve;
+        if (share >= 10.0f) {
+            curve = 0.99999f;
+        } else {
+            float t, p0, p1, m0, m1;
+            if (share < 2.9f) {
+                t = share * 0.344828f;
+                p0 = 0.0f;
+                m0 = 1.4143474f;
+                p1 = 0.76543f;
+                m1 = 0.3402686f;
+            } else {
+                t = (share - 2.9f) * 0.140845f;
+                p0 = 0.76543f;
+                m0 = 0.8330714f;
+                p1 = 0.993262f;
+                m1 = 0.0245305f;
+            }
+            const float start = (t * t * t * 2.0f - t * t * 3.0f + 1.0f) * p0;
+            const float finish = t * t * (3.0f - 2.0f * t) * p1;
+            const float startSlope = (t * t * t - t * t * 2.0f + t) * m0;
+            const float finishSlope = (t * t * t - t * t) * m1;
+            curve = start + startSlope + finish + finishSlope;
+        }
+        value = copySign01401530(curve * span + limit, value);
+    }
+    return value;
+}
+
+/* derived names: the place of the frame at the first name, moved after the
+ * legs that do not reach their targets. Each leg's target is taken from where
+ * its end is (carried by its turn when it has one); past the reach the place
+ * is pulled along the difference, laid level in the second name's frame but
+ * for the part `level` keeps, by a length held softly to 0.3 and the two
+ * weights; the next leg starts from the pull. The middle joint's frame is
+ * looked up and not used (0xfb283f to 0xfb28f9). */
+// NONMATCHING: 488 of 618 lines aligned, 3,145 bytes for 3,143 (round 2188D, two compiles in a mini with
+// leaf_00fbd180.cpp, leaf_0134b990.cpp and leaf_0135b050.cpp): the blocks, the calls, the frame and every sum are
+// the base's; left is the vector registers' choice (the pull's y and z in xmm7 and xmm9, here xmm9 and xmm10; the
+// difference's x in xmm10, here xmm0). First cause read: in the carried arm the base adds the pull to z, y and x
+// before the offset is added to any (0xfb2a63 to 0xfb2a7d), here lane by lane: the carried end moved by the pull is
+// a point of its own.
+void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float level) /* derived name */
+{
+    const Float4A start = source->frame(source->name3b0).position;
+    const JointFrame013eb0a0 &levelFrame = source->frame(source->name3b4);
+    const Frame016c1128 facing(levelFrame.position, levelFrame.rotation);
+    *point = start;
+    Float4A pull(0.0f, 0.0f, 0.0f, 0.0f);
+    for (int i = 0; i < 2; ++i) {
+        const Leg00fb2500 &leg = source->leg(i);
+        const Float4A end = source->frame(leg.end).position;
+        const Float4A middle = source->frame(leg.middle).position;
+        const Float4A carried = source->carried.frame(leg.carried).position;
+        Float4A target(leg.target);
+        const Float4A rotation(leg.rotation);
+        if (leg.isCarried) {
+            const Float4A moved =
+                turned(rotation,
+                       Float4(carried.x + pull.x + leg.offset.x, carried.y + pull.y + leg.offset.y,
+                              carried.z + pull.z + leg.offset.z, carried.w));
+            target.x -= moved.x;
+            target.y -= moved.y;
+            target.z -= moved.z;
+        }
+        const float reach = source->reach - 0.0005f;
+        const Float4A difference(target.x - (end.x + pull.x), target.y - (end.y + pull.y),
+                                 target.z - (end.z + pull.z), target.w);
+        const float length = sqrtf(difference.x * difference.x + difference.y * difference.y +
+                                   difference.z * difference.z);
+        const float slack = reach - length;
+        const bool isPast = reach < length;
+        const bool isOff = (slack > 0.0f ? slack : -slack) > 1e-05f;
+        if (source->isRigid == 0 ? isPast : isOff) {
+            const Float4A direction = normalizedOr(difference, Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+            const Float4A inFacing = turnedBack(facing.unknown10, direction.unaligned());
+            Float4A flat;
+            FUN_00fbd180(flat, inFacing, lane(VECTOR_Y.v, 0), lane(VECTOR_Y.v, 1),
+                         lane(VECTOR_Y.v, 2));
+            const Float4A along = normalizedOr(turned(facing.unknown10.xyzw, flat.unaligned()),
+                                               Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+            const float x = (direction.x - along.x) * level + along.x;
+            const float y = (direction.y - along.y) * level + along.y;
+            const float z = (direction.z - along.z) * level + along.z;
+            const float amount = softLimit00fb2500(length - reach, 0.2f, 0.3f);
+            const float weight = leg.weight * source->weight;
+            pull.x = amount * x * weight;
+            pull.y = amount * y * weight;
+            pull.z = amount * z * weight;
+            const float movedX = point->x + pull.x;
+            const float movedY = point->y + pull.y;
+            const float movedZ = point->z + pull.z;
+            point->x = movedX;
+            point->y = movedY;
+            point->z = movedZ;
+        }
+    }
+}
 
 /* derived names: the class whose vtable is at 0x16bff80
  * (config/vtables.derived.base.txt, stored by FUN_00f9ab50); its joint at
@@ -461,7 +642,7 @@ inline void Object016bff80::fill(Record00f51f20 &record, const Source00fb33a0 *s
 {
     Float4A point;
     FUN_00fb2500(&point, source, joint8->unknown2a0->unknownc10);
-    const float half = (source->unknown90 + source->unknown160) * 0.5f;
+    const float half = (source->first.length + source->second.length) * 0.5f;
     const JointFrame013eb0a0 frame = jointFrame(joint8);
     const Float4A along = turned(frame.rotation, source->unknown3d0);
     const float x = point.x + half * along.x;
@@ -481,15 +662,6 @@ void Object016bff80::slot3(Array05943280<Record00f51f20> *records, const Source0
     Record00f51f20 record;
     fill(record, source);
     records->push(record);
-}
-
-/* derived name: a direction turned back by a rotation and handed back by
- * value, read through the pointer the call returns (0xfb3605) */
-static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
-{
-    Float4A point(vector.x, vector.y, vector.z, vector.w);
-    const Float4 &moved = *FUN_0135b050(&rotation, &point);
-    return Float4A(moved.x, moved.y, moved.z, moved.w);
 }
 
 /* derived name: a record filled with the source's name and its point brought

@@ -21,6 +21,15 @@ class Object013baac0 : public RefArray0134f620<Object016baa48> /* derived name *
 {
   public:
     ~Object013baac0();
+
+    /* the index of the reference to `value`'s object, or -1, the elements
+     * indexed unsigned (`cmp [rdx+rcx*8], r15; je; inc rcx; cmp ecx, eax;
+     * jb`, 0xd652b0, 0xd65460). Out of line beside the destructor: the link
+     * inlines it in both places of FUN_00d65170, where the caller's
+     * reference is asked for null again before its drop (`test r15, r15` at
+     * 0xd652c2 and 0xd65472); with the body in the caller's sight the first
+     * test's answer is kept in a register instead */
+    int indexOf(const Ref00503fb0<Object016b9108> &value) const; /* derived name */
 };
 
 /* the three arrays (func_00d667c0.cpp): the buffers of kinds 1 and 2
@@ -29,6 +38,11 @@ class Object013baac0 : public RefArray0134f620<Object016baa48> /* derived name *
 extern Object013baac0 D_59497d0;
 extern Object013baac0 D_5949800;
 extern Object013baac0 D_59497e8;
+
+/* derived name: the references of the array at 0x5949800 appended to the one
+ * at 0x59497e8 (func_00d667c0.cpp; its callers hold both locks, 0xd65e4f,
+ * 0xd6623f) */
+void FUN_00d66cb0();
 
 /* the append over the stream buffers is compiled once, in its own unit
  * (FUN_00d66d70), and called from the four functions that use it, each

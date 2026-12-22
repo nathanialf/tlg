@@ -20,8 +20,8 @@ struct NamedFrame00f3bf40 {   /* derived name */
 struct FrameTable012444b0 { /* derived name */
 
     /* the frame under the name, or the identity: a function-local static
-     * made the first time, one for the program (FUN_00f3bf40, FUN_00fb33a0
-     * and FUN_012444b0, of three units, share its guard at 0x5ace760), each
+     * made the first time, one for the program (FUN_00f3bf40, FUN_00fb2500,
+     * FUN_00fb33a0 and FUN_012444b0, of three units, share its guard at 0x5ace760), each
      * caller's copy from its own unit's VECTOR_W. The index is unsigned and
      * read as an int (`movsxd rdi, esi` each time round). The name is an int
      * by value: it is read before the array (0xf3bf71, 0xf3bf75) */

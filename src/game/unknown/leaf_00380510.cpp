@@ -21,9 +21,18 @@ struct Object00380510 { /* derived name */
     Holder00380510 *second; /* +0x240 */ /* derived name */
     u8 flags; /* +0x248 */               /* derived name */
 
-    Holder00380510 *holder() const /* derived name */
+    /* derived name: the member picked, by reference (0x380695, 0x3806a5: its
+     * address, then one load at 0x3806ac; FUN_0039de50 the same at 0x3a37dd) */
+    Holder00380510 *const &holder() const
     {
         return first->count > 1 ? second : first;
+    }
+
+    /* derived name: whether both holders have more than one user (0x38059c,
+     * 0x3805ac: each count tested by itself, no pick) */
+    bool full() const
+    {
+        return first->count > 1 && second->count > 1;
     }
 };
 
@@ -59,14 +68,10 @@ struct Query00380510 {          /* derived name */
 };
 
 /* derived name: the owner's active link nearest the query's point, null
- * where the nearest point's height is more than 4 from the point's.
+ * where the nearest point's height is more than 4 from the point's. The query
+ * is read for its +0x14 before the found link is tested (0x380670: the load and
+ * its `test` apart, and the link returned without a null of its own, 0x3806bb).
  * Callers FUN_003806f0 and FUN_0039de50. */
-// NONMATCHING: 36/126, 488 bytes for 467 (round 1322B, compile 2): the loop is the base's (an unsigned
-// counter through at(int): `movsxd r15, r13d` each pass, `inc r13d; cmp r12d, r13d; jne`). Left: the
-// ends' positions copied lane by lane in 32-bit integer moves where the base copies each with one
-// `vmovups` load and `vmovaps` store (a 16-byte block copy from a four-byte aligned source into a
-// 16-byte aligned slot), and the frame's order: the base has the two ends at -0x40 and -0x50 above
-// `nearest` at -0x60 (here `nearest` is highest), so the ends are locals allocated before it.
 Link00380510 *FUN_00380510(const Owner00380510 *self, Query00380510 *query) /* derived name */
 {
     const unsigned count = self->links.size();
@@ -77,11 +82,12 @@ Link00380510 *FUN_00380510(const Owner00380510 *self, Query00380510 *query) /* d
         const Link00380510 *link = self->links.at(i);
         if (!link || !link->object || !(link->object->flags & 1))
             continue;
-        if (query->withPoint && link->object->holder()->count > 1)
+        if (query->withPoint && link->object->full())
             continue;
+        const Float4A from(link->from->position);
+        const Float4A to(link->to->position);
         Float4A nearest;
-        const float distance = FUN_002a4840(query->point, Float4A(link->from->position),
-                                            Float4A(link->to->position), &nearest);
+        const float distance = FUN_002a4840(query->point, from, to, &nearest);
         if (distance < bestDistance) {
             bestDistance = distance;
             bestY = nearest.y;
@@ -92,7 +98,8 @@ Link00380510 *FUN_00380510(const Owner00380510 *self, Query00380510 *query) /* d
     if ((dy > 0.0f ? dy : -dy) > 4.0f)
         return nullptr;
     query->distance = bestDistance;
-    if (best && query->withPoint) {
+    const int withPoint = query->withPoint;
+    if (best && withPoint) {
         if (best->object)
             query->found = best->object->holder()->point;
         else

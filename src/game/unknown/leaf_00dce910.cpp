@@ -11,12 +11,12 @@
  * buffer" through FUN_00d9cfb0 (variadic, the state first) when there is
  * none; returns the byte's address and advances the position. Its first
  * argument (the state, passed by the caller) is not read. */
-// NONMATCHING: GVN's scalar PRE makes the buffer field's address a phi of two GEPs (r14 kept
-// across the call, a push more) where the base reloads [rbx+0x30] after the merge
 const char *FUN_00dce910(lua_State *, Source00dce910 *source, size_t *size) /* derived name */
 {
     *size = 1;
     if (source->position == source->size)
         refill(source);
-    return source->buffer + source->position++;
+    const char *byte = source->buffer + source->position;
+    ++source->position;
+    return byte;
 }

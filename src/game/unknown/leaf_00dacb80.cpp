@@ -46,6 +46,12 @@ void FUN_00dacb80(Object016bb0c0 *self, int *list, int jump) /* derived name */
     fixJump(self, fs, pc, jump);
 }
 
+int getLabel(Object016bb0c0 *self) /* derived name */
+{
+    self->functions.top->lastTarget = self->functions.top->code.count;
+    return self->functions.top->code.count;
+}
+
 void FUN_00db00e0(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;

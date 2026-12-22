@@ -28,12 +28,12 @@ void Object016a8430::slot20(float step)
                     Object016a7be0 *surface = static_cast<Object016a7be0 *>(found);
                     if (D_57cdfd4 == surface->assetName) {
                         if (Object016a7be0 *ahead = surface->Ai2SurfaceAbstractExt.get()) {
-                            for (unsigned i = 0; i < ahead->levels1c0.size(); ++i) {
-                                if (ahead->levels1c0.at(i) < 5.4f) {
+                            for (unsigned i = 0; i < ahead->widths.size(); ++i) {
+                                if (ahead->widths.at(i) < 5.4f) {
                                     turn->blocked = 1;
                                     break;
                                 }
-                                if (i * ahead->length1f0 > CondorPathGen.get()->unknown8c)
+                                if (i * ahead->distance > CondorPathGen.get()->unknown8c)
                                     break;
                             }
                         }

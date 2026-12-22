@@ -15,13 +15,6 @@ static inline bool needValue(Object016bb0c0 *self, int list)
     return false;
 }
 
-/* derived name: the current pc made a jump target (Lua's luaK_getlabel) */
-static inline int getLabel(Object016bb0c0 *self)
-{
-    self->functions.top->lastTarget = self->functions.top->code.count;
-    return self->functions.top->code.count;
-}
-
 /* derived name: a LOADBOOL (opcode 0xd) of b into register a, skipping the
  * next instruction when jump is set, at a jump target (Lua's code_label) */
 static inline int codeLabel(Object016bb0c0 *self, int a, int b, int jump)
@@ -35,11 +28,6 @@ static inline int codeLabel(Object016bb0c0 *self, int a, int b, int jump)
  * the true list; with jumps pending on either list, the boolean loads coded
  * when a jump needs a value, then both lists patched to the end with the
  * register; the expression is then a value in the register (kind 13) */
-// NONMATCHING: 867 bytes for 866, shape and order the base's (1 compile): GVN's scalar PRE (GVN.cpp:2469-2560)
-// makes the address of functions.top a phi into the end block (available from the false list's loop, inserted
-// into the loads' path), kept in r14; the base recomputes [self+0x7dc8] there, holds reg in r14 and the true
-// load's pc in r13 (this build spills both loads' pcs). Next: what keeps that address out of the block after
-// the true list's loop (two predecessors without it stop the PRE)
 void FUN_00db01b0(Object016bb0c0 *self, Expression016bb0c0 *e, int reg) /* derived name */
 {
     FUN_00db1580(self, e, reg);

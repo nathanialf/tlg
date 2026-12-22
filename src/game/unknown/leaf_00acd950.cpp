@@ -18,7 +18,7 @@ struct Object00acd950 {       /* derived name */
     Handle00acd950 *unknown8; /* +0x8 */
 };
 
-extern const u8 D_14f0820[]; /* the type is not traced */
+extern const Source00459a00 D_14f0820;
 
 int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
 
@@ -28,7 +28,7 @@ void FUN_00acd950(Object00acd950 *self) /* derived name */
     int value = FUN_00abfac0(self->unknown8);
     State00acd950 *state = owner->unknown380;
     state->unknown4 = state->unknown0 == value ? -1 : value;
-    self->unknown8->owner->unknown430 = D_14f0820;
+    self->unknown8->owner->source = &D_14f0820;
 }
 
 /* derived names: the world as seen from here: the record at +0x900 of the
@@ -152,7 +152,7 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
  * two flags are clear, +0x18 is set and the same records' test holds.
  * The mode is tlg_game_mode00ac1020.h's Mode00ac1020: +0x18 `ready`, +0x19
  * `marked`, +0x1c `start`, +0x20 `markedAt` */
-extern const u8 D_14f09d8[]; /* the type is not traced */
+extern const Source00459a00 D_14f09d8;
 
 void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
 {
@@ -184,7 +184,7 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
         value = 0;
     State00acd950 *state = owner->unknown380;
     state->unknown4 = state->unknown0 == value ? -1 : value;
-    owner->unknown430 = D_14f09d8;
+    owner->source = &D_14f09d8;
     owner->unknown53c = 10;
     Target0043c0c0 *other = owner->targetInfo->target50;
     if (other && !(other->recognitionFlags & 0x80)) {

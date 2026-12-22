@@ -26,9 +26,9 @@ int FUN_002a1e10(lua_State *state) /* derived name */
     ArgumentReader00c8c290 second(state, 2);
     FUN_00c8d380(&second, &to);
     float average = 0.0f;
-    if (!(track->flags80 & 4) || !(track->flags1fc & 0x10))
+    if (!(track->flags & 4) || !(track->flags1fc & 0x10))
         return 0;
-    if (!track->averageLevel(track->levels1c0, from, to, track->step78, &average))
+    if (!track->averageLevel(track->widths, from, to, track->widthInterval, &average))
         return 0;
     FUN_00d91880(state, 0, 0);
     pushString(state, "average");

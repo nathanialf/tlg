@@ -135,6 +135,11 @@ class Object059453d8 : public Object016b9108 /* derived name */
 
 extern Type00503fb0 *D_59453d8; /* derived name: the type of Object059453d8 */
 
+/* derived name: the node as an object when it is of the type "Model" or one
+ * derived from it, else null (leaf_00ca2f80.cpp; the link puts it in line:
+ * 0xbe7f6b in FUN_00be7f00 and 0xbe87b9 in FUN_00be8770) */
+Object016b9108 *asModel(Object016b85e0 *node);
+
 /* the model of an object (not traced) */
 Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object); /* derived name */
 

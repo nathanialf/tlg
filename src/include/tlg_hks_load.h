@@ -40,35 +40,10 @@ struct NewUpvalue00df0050 { /* derived name */
 /* derived name: Lua's luaG_runerror by its arguments (FUN_00d9cfb0) */
 void FUN_00d9cfb0(lua_State *s, const char *format, ...);
 
-/* derived name: the next buffer asked from the source's callback, the
- * position restarted, "Error reading from buffer" reported when there is
- * none */
-inline void refill(Source00dce910 *source)
-{
-    source->buffer = source->reader(source->state, source->argument, &source->size);
-    source->position = 0;
-    if (source->buffer == 0)
-        FUN_00d9cfb0(source->state, "Error reading from buffer");
-}
-
-/* derived name: bytes read from the source into their place, copied in
- * pieces across the buffers (the piece's count grows by what is left of
- * the buffer, at most the size, and is copied, stepped over and added to
- * the copy's place whole) */
-inline void readBytes(Source00dce910 *source, void *place, size_t size)
-{
-    char *to = static_cast<char *>(place);
-    size_t count = 0;
-    do {
-        if (source->position == source->size)
-            refill(source);
-        const size_t left = source->size - source->position;
-        count += left > size ? size : left;
-        memcpy(to, source->buffer + source->position, count);
-        source->position += count;
-        to += count;
-    } while (count < size);
-}
+/* derived names: the next buffer asked from the source's callback, and
+ * bytes read from the source into their place (leaf_00de3540.cpp) */
+void refill(Source00dce910 *source);
+void readBytes(Source00dce910 *source, void *place, size_t size);
 
 /* derived name: a value of type T read from the source: straight from the
  * buffer when it holds the whole value, else read in pieces (readBytes) */

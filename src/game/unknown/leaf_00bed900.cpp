@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_list00bed900.h"
+#include "tlg_game_objectlist_add.h"
 
 /* derived name: the object put in its class's list under the holder's
  * mutex, which takes a reference of its own (raised with no null test, as
@@ -19,3 +20,6 @@ void FUN_00bed900(List00bed900 *list, AtomicRef0045c470<Object016b9108> object)
     list->busy = 0;
     scePthreadMutexUnlock(&list->mutex);
 }
+
+/* the list at +0x48: FUN_00bed710 adds an object to it */
+template void ObjectList00ce2900<Object016c8000>::add(const AtomicRef0045c470<Object016c8000> &);

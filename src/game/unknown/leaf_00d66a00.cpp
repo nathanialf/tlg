@@ -1,14 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array0081aaf0.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object013baac0.h"
 
-/* derived names: FUN_00d66a00 is a copy of FUN_0081aaf0 (leaf_0081aaf0.cpp): the
- * unordered removal from an array of exchanged references
- * (tlg_game_array0081aaf0.h's removeUnordered) over another referenced
- * class, out of line: instantiated here until a caller of it is written.
- * The referenced class is not traced. */
-class Value00d66a00 : public Object016b9108 /* derived name */
-{
-};
-
-template void Array0081aaf0<AtomicRef0045c470<Value00d66a00>>::removeUnordered(unsigned);
+/* FUN_00d66a00: the unordered removal of the typed layer over the stream
+ * buffers (tlg_game_array01343a80.h's RefArray0134f620::removeUnordered),
+ * the instance itself; the body is FUN_004af2b0's. Called twice, by
+ * FUN_00d65170 (0xd65341 on the array at 0x59497d0, 0xd654f1 on the one at
+ * 0x59497e8) */
+template void RefArray0134f620<Object016baa48>::removeUnordered(unsigned);

@@ -62,14 +62,17 @@ struct Range01364830 { /* derived name */
 
 /* derived names: a record FUN_01360fd0, FUN_01364e80 and FUN_0136a700
  * reset by FUN_01364830 (leaf_01364830.cpp); every field below is one that
- * reset stores, typed from its store's width and constant */
-struct Record01364830 {    /* derived name */
-    void *unknown0;        /* +0x0 */
-    Range01364830 range8;  /* +0x8 */
-    Value004af700 point10; /* +0x10 */
-    Value004af700 point20; /* +0x20 */
-    Value004af700 point30; /* +0x30 */
-    u8 unknown40[0x20];
+ * reset stores, typed from its store's width and constant, but for the two
+ * points and the int its owner's FUN_01364e80 sets after it (0x1364ebe,
+ * 0x1364ef0, 0x1364f1b) */
+struct Record01364830 {                       /* derived name */
+    void *unknown0;                           /* +0x0 */
+    Range01364830 range8;                     /* +0x8 */
+    Value004af700 point10;                    /* +0x10 */
+    Value004af700 point20;                    /* +0x20 */
+    Value004af700 point30;                    /* +0x30 */
+    Value004af700 point40;                    /* +0x40 */
+    Value004af700 point50;                    /* +0x50 */
     u8 cleared60[0x10];                       /* +0x60 */
     AtomicRef0045c470<Object016b9108> held70; /* +0x70 */
     AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
@@ -105,9 +108,9 @@ struct Record01364830 {    /* derived name */
     u8 cleared1d0[0x10]; /* +0x1d0 */
     int unknown1e0;      /* +0x1e0 */
     float best1e4;       /* +0x1e4 */
-    u8 unknown1e8[0x4];
-    float unknown1ec; /* +0x1ec */
-    int unknown1f0;   /* +0x1f0 */
+    int unknown1e8;      /* +0x1e8 */
+    float unknown1ec;    /* +0x1ec */
+    int unknown1f0;      /* +0x1f0 */
     u8 unknown1f4[0x4];
     u8 cleared1f8[0x10]; /* +0x1f8 */
     u8 unknown208[0x4];
@@ -177,6 +180,10 @@ struct Object0136a700 {     /* derived name */
     Array01343a80<Name> names550;                       /* +0x550 */
 
     void reset(); /* derived name */
+
+    /* derived name: FUN_01364e80 (leaf_01364e80.cpp), called at 0x733484 on
+     * the member at +0x2020 and at the end of FUN_01360fd0 (0x1361753) */
+    void restart();
 };
 
 #endif

@@ -1,11 +1,15 @@
 /* src/include/tlg_game_object004b63a0.h: the class slot 9 of the vtable at
  * 0x16aa290 is written over (game region; docs/TARGETS.md). Every name here
- * is derived. */
+ * is derived. It is a soldier's target (tlg_game_component0043c0c0.h's
+ * Model00430580, registered "SoldierTarget"): the target's model is tested
+ * for its type (0x57d8258) and handed to its check (0xac7e40 to 0xac7e5f),
+ * and its node at +0x28, flag at +0x3c and vector at +0x40 are that class's. */
 #ifndef TLG_GAME_OBJECT004B63A0_H
 #define TLG_GAME_OBJECT004B63A0_H
 
 #include "tlg_types.h"
-#include "tlg_simd.h"
+#include "tlg_game_component0043c0c0.h"
+#include "tlg_math.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: slot 9 of the vtable at 0x16aa290 (its pointer at 0x16aa2e8;
@@ -14,21 +18,15 @@
  * 11 with the vectors at +0x40 and +0x50, then stores in the flag at +0x3c
  * whether the check FUN_004b63e0 fails when asked for (true when not asked).
  * The vectors' meaning and the check are not traced. */
-class Object004b63a0 /* derived name */
+class Object004b63a0 : public Model00430580 /* derived name */
 {
   public:
-    virtual void slot0();                              /* derived name; not traced */
-    virtual void slot1();                              /* derived name; not traced */
-    virtual void slot2();                              /* derived name; not traced */
-    virtual void slot3();                              /* derived name; not traced */
-    virtual void slot4();                              /* derived name; not traced */
-    virtual void slot5();                              /* derived name; not traced */
-    virtual void slot6();                              /* derived name; not traced */
-    virtual void slot7();                              /* derived name; not traced */
-    virtual void slot8();                              /* derived name; not traced */
-    virtual void slot9();                              /* derived name; not traced */
-    virtual void slot10();                             /* derived name; not traced */
-    virtual void slot11(const Vec4 *a, const Vec4 *b); /* derived name; not traced */
+    virtual void slot6();                                    /* derived name; not traced */
+    virtual void slot7();                                    /* derived name; not traced */
+    virtual void slot8();                                    /* derived name; not traced */
+    virtual void slot9();                                    /* derived name; not traced */
+    virtual void slot10();                                   /* derived name; not traced */
+    virtual void slot11(const Float4A *a, const Float4A *b); /* derived name; not traced */
 
     /* the node the check looks at, usable when its bit 0 at +0x24 is set
      * (FUN_004b63e0 and FUN_004b65c0: `test byte [rax+0x24], 1`) */
@@ -37,14 +35,8 @@ class Object004b63a0 /* derived name */
         return target && (target->unknown24 & 1) ? target : 0;
     }
 
-    u8 unknown8[0x20];
-    Object016b85e0 *target; /* +0x28 (derived name) */
-    u8 unknown30[0xc];
-    bool unknown3c; /* +0x3c */
-    u8 unknown3d[3];
-    Vec4 unknown40; /* +0x40 */
-    Vec4 unknown50; /* +0x50 */
-    Vec4 unknown60; /* +0x60 */
+    Float4A unknown50; /* +0x50 */
+    Float4A unknown60; /* +0x60 */
     u8 unknown70[0x8];
     /* +0x78: the target's record of the key at 0x57d826c, kept while it is
      * live and the target's (FUN_004b67d0) */

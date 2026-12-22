@@ -18,6 +18,14 @@ inline float lengthSquared(float x, float y, float z) /* derived name */
     return x * x + y * y + z * z;
 }
 
+/* derived name: the dot product of two vectors from their floats, a function
+ * of its own for the same reason: FUN_00f85680 and its two copies add x's
+ * product to y's in all three of theirs (0xf85768, 0xf857c2, 0xf857c6). */
+inline float dot(float ax, float ay, float az, float bx, float by, float bz) /* derived name */
+{
+    return ax * bx + ay * by + az * bz;
+}
+
 /* derived name: a point less a position given as three floats, the point's
  * w kept. Out of line (func_00f509e0.cpp): the link inlines it into
  * FUN_011b0780 and its twins after their units have paired the squares of

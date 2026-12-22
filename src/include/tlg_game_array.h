@@ -282,7 +282,9 @@ template <class T> class Array05943280 /* derived name */
      * the byte count worked out after the sign test (`mov ecx, r13d; inc
      * r13d; sub ecx, r15d; shl ecx, 3`; FUN_013493e0 gets `sub r12d, ebx;
      * jne` from the same source), the block grown, one memmove from
-     * `&data[index]` to the next element, the copy's raise after it */
+     * `&data[index]` to the next element, the copy's raise after it; a
+     * trivially copied value is assigned, as add() does (0x13b412c: `mov
+     * eax, [r14]; mov rcx, [r12]; mov [rcx+rbx*4], eax`) */
     void insert(int index, const T &value) /* derived name */
     {
         if (unsigned(index) == count) {
@@ -296,7 +298,10 @@ template <class T> class Array05943280 /* derived name */
         if (count > capacity)
             grow(count);
         memmove(&data[unsigned(index)] + 1, &data[unsigned(index)], bytes);
-        new (&data[unsigned(index)]) T(value);
+        if (__has_trivial_copy(T))
+            data[unsigned(index)] = value;
+        else
+            new (&data[unsigned(index)]) T(value);
     }
 
     /* copies another array: the array is emptied, the capacity made the
@@ -419,6 +424,21 @@ template <class T> class Array05943280 /* derived name */
             count = size;
             for (unsigned i = 0; i < count; ++i)
                 new (&data[i]) T;
+        }
+    }
+
+    /* setSize() with the elements value-initialised: FUN_008d19c0 clears
+     * all 0xa8 bytes of each of its 1,024 records (`call 0x1373a80`, the
+     * count stored at 0x8d2148, five ymm and a qword of zeros at 0x8d2172),
+     * a record whose own construction leaves its plain fields alone
+     * (0x8d9f87) */
+    void setSizeZeroed(unsigned size) /* derived name */
+    {
+        clear(size);
+        if (size) {
+            count = size;
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) T();
         }
     }
 
@@ -731,11 +751,14 @@ template <class T> class Array05943280 /* derived name */
     }
 
   protected:
-    /* the capacity is stored first, then the block and the array's owner
-     * are read for the reallocation (FUN_001b59d0: `mov [rbx+0xc], eax` at
-     * 0x1b5a1b, then `mov rsi, [rbx]; mov edx, [rbx+0x10]`); the block is
-     * aligned as its elements are (8 for the references, 16 for the 64-byte
-     * elements at 0x342e8d) */
+    /* the capacity is stored first, then the byte count and the array's
+     * owner are worked out before the block is read, as in resize(): the
+     * nine growths of the base entered from two places read the owner first
+     * (`mov edx, [r12+0x10]; mov rsi, [r12]`, 0x13b3fa6, 0x134c513); in the
+     * others the scheduler after allocation puts the block's load first
+     * (FUN_001b59d0: `mov [rbx+0xc], eax` at 0x1b5a1b, then `mov rsi, [rbx];
+     * mov edx, [rbx+0x10]`). The block is aligned as its elements are (8 for
+     * the references, 16 for the 64-byte elements at 0x342e8d) */
     void grow(unsigned size)
     {
         unsigned step = size / 2 + 1;
@@ -743,8 +766,9 @@ template <class T> class Array05943280 /* derived name */
         unsigned target = size + step;
         target = target < 0x1fffffffu ? target : 0x1fffffffu;
         capacity = target;
-        data = static_cast<T *>(
-            reallocateBlock(data, target * sizeof(T), alignof(T), D_5943280[allocator]));
+        const unsigned bytes = target * sizeof(T);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
     }
 
     /* grow() through reallocateOwnedBlock (provisional: see its comment;

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016ae1c0.h"
 
 /* derived names: when the pointer at +0x70 of the object the pointer at
@@ -14,13 +15,7 @@ struct Object057c9390 { /* derived name */
     Member057c9390_70 *unknown70;
 };
 
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0xf38];
-    int unknownf38;
-};
-
 extern Object057c9390 *D_57c9390;
-extern Object05938c40 *D_5938c40;
 
 void FUN_007f1100(Member057c9390_70 *member, Object016ae1c0 *object); /* derived name */
 

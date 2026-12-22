@@ -62,6 +62,34 @@ struct Frame0063399a { /* derived name */
     u8 unknown24[0xc];
 };
 
+/* derived names: what GameCamera turns to (FUN_00645d80 keeps them): five
+ * pointers and an array of them; the pointers are compared with nodes
+ * (0x6461b4, 0x64665f), the elements are eight bytes (the alignment passed
+ * at 0x6121bd) and nothing is counted */
+struct Targets00645d80 { /* derived name */
+
+    Targets00645d80() : unknown0(0), unknown8(0), unknown10(0), unknown18(0), unknown20(0) {}
+
+    /* let go: the five cleared, then the array emptied with its block given
+     * back through the owner its header names (0x61215c to 0x6121ea) */
+    void clear() /* derived name */
+    {
+        unknown0 = 0;
+        unknown8 = 0;
+        unknown10 = 0;
+        unknown18 = 0;
+        unknown20 = 0;
+        nodes.clearOwned();
+    }
+
+    Object016b85e0 *unknown0;              /* +0x0 */
+    Object016b85e0 *unknown8;              /* +0x8 */
+    Object016b85e0 *unknown10;             /* +0x10 */
+    Object016b85e0 *unknown18;             /* +0x18 */
+    Object016b85e0 *unknown20;             /* +0x20 */
+    Array01343a80<Object016b85e0 *> nodes; /* +0x28 */
+};
+
 /* GameCamera: the class whose vtable is at 0x16abfe8
  * (config/vtables.derived.base.txt, stored by FUN_006339a0 FUN_00634720),
  * derived from Object016c7d08 (its complete destructor FUN_00634720 ends
@@ -102,6 +130,16 @@ class GameCamera : public Object016c7d08
      * is not read */
     virtual void slot8(const Source0061aeb0 *source);
 
+    /* derived name: the targets let go and the manager's depth of field
+     * taken, read as four floats (`vmovups` at 0x6121ee; in line in
+     * FUN_00611fe0) */
+    void clearTargets()
+    {
+        targets2a60.clear();
+        const Float4Data &dof = cameras28->sysDof;
+        unknown2400.set(dof.x, dof.y, dof.z, dof.w);
+    }
+
     /* the cameras' record's DebugGeometry of an index (0 or 1), none
      * without a record: the record read once for it (cameras()) */
     Object016a76f8 *debugGeometry(int index) const /* derived name */
@@ -132,7 +170,7 @@ class GameCamera : public Object016c7d08
     Ref00503fb0<Object016ac060> referencea0; /* +0xa0: a "GameCameraParam" */
     Ref00503fb0<Object016ac060> referencea8; /* +0xa8: a "GameCameraParam" */
     u8 unknownb0[0x8];
-    Table01352a50<1024> tableb8; /* +0xb8 */
+    NameTable<TableEntry01352a50, 1024> tableb8; /* +0xb8 */
     /* +0x20d8 to +0x2168: the groups of the current parameters
      * (FUN_00638080), one pointer each */
     GameCameraParamBase *base;                               /* +0x20d8 */
@@ -200,8 +238,8 @@ class GameCamera : public Object016c7d08
     Float4 unknown23c0;    /* +0x23c0: VECTOR_Z */
     Float4 unknown23d0;    /* +0x23d0 */
     u8 unknown23e0[0x20];
-    Float4 unknown2400; /* +0x2400: VECTOR_W */
-    float fov2410;      /* +0x2410: 70 */
+    Float4A unknown2400; /* +0x2400: VECTOR_W; the manager's "sysDof" (0x6121f6) */
+    float fov2410;       /* +0x2410: 70 */
     /* +0x2414 to +0x2473: a zero block, written member by member (the
      * base's memset of it follows +0x2488: MemCpyOpt built it from scalar
      * stores); from +0x241c the registered fields, each "status" word with
@@ -340,9 +378,8 @@ class GameCamera : public Object016c7d08
     float unknown2a50;       /* +0x2a50: 0.5 */
     float unknown2a54;       /* +0x2a54: 0.25 */
     u8 unknown2a58[0x8];
-    float unknown2a60[10];         /* +0x2a60 */
-    Array01343a80<u32> values2a88; /* +0x2a88 */
-    void *unknown2aa0;             /* +0x2aa0 */
+    Targets00645d80 targets2a60; /* +0x2a60 */
+    void *unknown2aa0;           /* +0x2aa0 */
     u8 unknown2aa8[0x18];
     Object016cb3e8 object2ac0;     /* +0x2ac0 */
     Object016cb408 object2b40;     /* +0x2b40 */

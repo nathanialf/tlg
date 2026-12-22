@@ -39,7 +39,10 @@ struct Color00c8abb0 { /* derived name */
     u8 a;
     float intensity; /* +0x4 */
 
-    Color00c8abb0() {}
+    /* white at full intensity: the word 0xffffffff and 1.0f stored before a
+     * constructor's body sets its own colour over them (0x83db71 then
+     * 0x83dbeb; 0x343461 to 0x343499 then 0x343511 to 0x343549) */
+    Color00c8abb0() : b(255), g(255), r(255), a(255), intensity(1.0f) {}
 
     /* set byte by byte, then the intensity (FUN_00e57ec0: four `mov byte`
      * stores before the float) */

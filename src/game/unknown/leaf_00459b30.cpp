@@ -11,7 +11,7 @@
  * is handed back; without the mesh at +0x228 or for a path of no points
  * `to` itself is handed back and the answer is false. Callers FUN_0044f9e0
  * and FUN_00459dc0. */
-bool FUN_00459b30(Object00459a00 *self, Vec4 *end, const Float4A &to,
+bool FUN_00459b30(Component0043c0c0 *self, Vec4 *end, const Float4A &to,
                   const Float4A &from) /* derived name */
 {
     if (Mesh00912740 *mesh = self->mesh) {

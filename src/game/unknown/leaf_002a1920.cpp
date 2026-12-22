@@ -26,7 +26,7 @@ int FUN_002a1920(lua_State *state) /* derived name */
     FUN_00c8d380(&first, &from);
     ArgumentReader00c8c290 second(state, 2);
     FUN_00c8d380(&second, &to);
-    if (!(track->flags80 & 8) || track->unknown110 == 0)
+    if (!(track->flags & 8) || track->isReady == 0)
         return 0;
     unsigned gear;
     if (!track->lowestGear(from, to, &gear))

@@ -18,20 +18,20 @@ void Object016a7be0::slot9()
     Ai2SurfaceAbstractExt.set(
         static_cast<Object016a7be0 *>(FUN_00cbc5a0(D_5945a38, D_57caf68, Name(), 0)));
     Ai2SurfaceAbstractExt.get()->assetName = assetName;
-    vectors118.clear();
-    values148.clear();
-    values160.clear();
-    values178.clear();
-    values190.clear();
-    values1a8.clear();
-    levels1c0.clear();
-    levels1d8.clear();
-    vectors118.setHeap(ai->heap.get());
-    values148.setHeap(ai->heap.get());
-    values160.setHeap(ai->heap.get());
-    values178.setHeap(ai->heap.get());
-    values190.setHeap(ai->heap.get());
-    values1a8.setHeap(ai->heap.get());
-    levels1c0.setHeap(ai->heap.get());
-    levels1d8.setHeap(ai->heap.get());
+    basePath.clear();
+    floorHeights.clear();
+    validFloorHeights.clear();
+    ceilHeights.clear();
+    rightMargins.clear();
+    leftMargins.clear();
+    widths.clear();
+    gearLimits.clear();
+    basePath.setHeap(ai->heap.get());
+    floorHeights.setHeap(ai->heap.get());
+    validFloorHeights.setHeap(ai->heap.get());
+    ceilHeights.setHeap(ai->heap.get());
+    rightMargins.setHeap(ai->heap.get());
+    leftMargins.setHeap(ai->heap.get());
+    widths.setHeap(ai->heap.get());
+    gearLimits.setHeap(ai->heap.get());
 }

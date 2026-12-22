@@ -22,7 +22,7 @@ class Object016c7348 : public Request00912740 /* derived name */
   public:
     Object016c7348()
         : Request00912740(12), unknown10(0, 0, 0, 0), unknown20(1.0f, 1.0f, 1.0f, 1.0f),
-          unknown30(0)
+          unknown30(0), unknown34(0)
     {
     }
 
@@ -33,7 +33,10 @@ class Object016c7348 : public Request00912740 /* derived name */
      * the 1.0s loaded with `vmovaps` from the constant) */
     Float4 unknown10;
     Float4 unknown20;
-    void *unknown30;   /* +0x30 */
+    /* +0x30, +0x34: two ints, a store each at 0x29bf40 and 0x29bf4b and at
+     * 0x2c0ddb and 0x2c0de6, one 8-byte store at 0xa7db2d */
+    int unknown30;
+    int unknown34;
     u8 unknown38[0x8]; /* +0x38: not traced */
 };
 

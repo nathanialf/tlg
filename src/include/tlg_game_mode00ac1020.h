@@ -1,21 +1,11 @@
 /* src/include/tlg_game_mode00ac1020.h: a soldier AI mode, the class whose
- * vtable is at 0x16b35a0 (stored by FUN_00abf490), and the record the
- * soldier AI modes hold at +0x8 (game region; docs/TARGETS.md). Every name
- * here is derived. */
+ * vtable is at 0x16b35a0 (stored by FUN_00abf490); the record it holds at
+ * +0x8 is tlg_game_component0043c0c0.h's Handle00acd950 (game region;
+ * docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_MODE00AC1020_H
 #define TLG_GAME_MODE00AC1020_H
 
 #include "tlg_game_component0043c0c0.h"
-
-/* derived names: the record at +0x8 of the soldier AI modes (FUN_00abf490's
- * object, tlg_game_object00abf490.h, as the modes read it): its first field
- * the owner, the soldier's component; its pointer at +0x20 the state
- * FUN_00ac0fa0 returns when the soldier counts more than 2 */
-struct Handle00acd950 {       /* derived name */
-    Component0043c0c0 *owner; /* +0x0 */
-    u8 unknown8[0x18];
-    void *unknown20; /* +0x20 */
-};
 
 /* derived names: the soldier AI mode whose vtable is at 0x16b35a0: slot 2
  * FUN_00ac0fa0 (leaf_00ac0fa0.cpp), slot 5 FUN_00ac0fe0

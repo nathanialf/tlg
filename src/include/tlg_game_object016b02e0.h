@@ -13,6 +13,7 @@
 #include "tlg_game_object01367090.h"
 #include "tlg_game_object0135f9e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b0448.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
 
@@ -74,7 +75,9 @@ struct Contact016b02e0_b0 { /* derived name */
  * each to a component whose node's RigidBodyExt "GetImpulse"
  * (FUN_008d3550) hands out, and its names at +0x4 and +0x0 released by the
  * destructor, in that order; the fields from +0x18 are the ones GetImpulse
- * copies into the MissionImpulse, in its order */
+ * copies into the MissionImpulse, in its order. It has no constructor of
+ * its own: a local one has its names and references alone made empty
+ * (FUN_008d9620, 0x8d9f87 to 0x8d9f9a) */
 struct Entry016b02e0_b0 {           /* derived name */
     Name name0;                     /* +0x0 */
     Name name4;                     /* +0x4 */
@@ -151,8 +154,8 @@ struct ChainHangerGate008d69a0 { /* derived name */
  * 811D (leaf_008d6720.cpp, leaf_008d7c30.cpp, leaf_008db510.cpp,
  * leaf_008d5e20.cpp), merged in round 811D as Object0581f4b8 and named
  * after its vtable in round 1061C (the destructor's fields at the same
- * offsets). Its constructor is not written; the other fields are traced
- * where the destructor tears them down. */
+ * offsets). Every array has its lock: the constructor makes each one's word
+ * at +0x14 free (0x8d1a45, 0x8d1a7f and nine more to 0x8d1d6c). */
 class Object016b02e0 : public Object016c81c0 /* derived name */
 {
   public:
@@ -195,27 +198,32 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
     /* +0xa8: the MissionImpulse "GetImpulse" fills (FUN_008d3550); not
      * made by the constructor (null) */
     Object016b0408 *impulse;
-    Array05943280<Entry016b02e0_b0> entriesb0; /* +0xb0 */
-    Array05943280<List> handedOut;             /* +0xc8: every list handed out (FUN_008e08e0) */
+    Array01343a80<Entry016b02e0_b0> entriesb0; /* +0xb0 */
+    Array01343a80<List> handedOut;             /* +0xc8: every list handed out (FUN_008e08e0) */
     unsigned current;                          /* +0xe0 */
     unsigned previous;                         /* +0xe4 */
-    Array05943280<Name> names[2];              /* +0xe8 */
-    Array05943280<List> lists[2];              /* +0x118 */
+    Array01343a80<Name> names[2];              /* +0xe8 */
+    Array01343a80<List> lists[2];              /* +0x118 */
     Ref00503fb0<Object016b9108> reference148;  /* +0x148 */
     Ref00503fb0<Object016b9108> reference150;  /* +0x150 */
     Ref00503fb0<Object016b9108> reference158;  /* +0x158 */
-    u8 unknown160[0x8];
+    /* a blend from the one of +0x150 to the one of +0x158 (FUN_008d9620:
+     * the seconds since raised to at most the time it takes, 0x8da398 to
+     * 0x8da3c7, the turn at their ratio) */
+    float blendTime;    /* +0x160: derived name */
+    float blendElapsed; /* +0x164: derived name */
     /* +0x168: with its lock at +0x17c (cleared by the constructor at
      * 0x8d1bca, taken by the run at 0x8d32ff and by FUN_008d7aa0,
      * `lock cmpxchg [r15+0x17c]` at 0x8d7ace) */
     Array01343a80<Ref00503fb0<Item016b02e0_168>> items168;
-    Array05943280<Ref00503fb0<Object016b9108>> references180; /* +0x180 */
-    Array05943280<Ref00503fb0<Object016b9108>> references198; /* +0x198 */
-    Array05943280<Ref00503fb0<Item016b02e0_1b0>> items1b0;    /* +0x1b0 */
-    /* +0x1c8: deleted through its virtual destructor by the destructor,
-     * after FUN_008eb740 */
-    Object016b9108 *object1c8;
-    Array05943280<Ref00503fb0<Entry008d9110>> entries1d0; /* +0x1d0: the log */
+    Array01343a80<Ref00503fb0<Object016b9108>> references180; /* +0x180 */
+    Array01343a80<Ref00503fb0<Object016b9108>> references198; /* +0x198 */
+    Array01343a80<Ref00503fb0<Item016b02e0_1b0>> items1b0;    /* +0x1b0 */
+    /* +0x1c8: the music's object, made by the constructor (0xd8 bytes,
+     * 0x8d1fc4) and deleted through its virtual destructor by the
+     * destructor, after FUN_008eb740 */
+    Object016b0448 *object1c8;
+    Array01343a80<Ref00503fb0<Entry008d9110>> entries1d0; /* +0x1d0: the log */
     /* +0x1e8: the spin lock over the search list at +0x1f0
      * ("SearchObjectCpp_Clear", FUN_008d5650: `lock cmpxchg [rcx+0x1e8]`
      * at 0x8d567e) */
@@ -226,7 +234,7 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
     Ref00503fb0<Object0135f9e0> reference1f0;
     ChainHangerGate008d69a0 gates[3]; /* +0x1f8 */
     u8 unknown24c[0x4];
-    Array05943280<Entry016b02e0_250> entries250; /* +0x250 */
+    Array01343a80<Entry016b02e0_250> entries250; /* +0x250 */
 };
 
 extern Object016b02e0 *D_581f4b8;

@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT016B8DB8_H
 #define TLG_GAME_OBJECT016B8DB8_H
 
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
@@ -56,12 +57,13 @@ class Target016b8db8 : public Object01343880 /* derived name */
  * Object016b9108: its slots 2 to 4 are the base's, slots 5 to 15 its own
  * (slots 5, 8, 13 and 15 written in their own units, the others declared). Slots 6 and 7 are typed as
  * the class at 0x16b9048 overrides them (a pointer and an int, both const).
- * Its own fields from +0x24 (the root's tail) to +0x38 are not traced. */
+ * It is linked in the list of the targets (tlg_game_table00ca41c0.h) through
+ * its Base016d2068 at +0x28 (0xca3ea5 clears it before the vptr). */
 /* derived name: the type of Object016b8db8 ("ModifierTarget", regs FUN_00ca4420 0xca55ff:
  * 0x40 bytes) */
 extern Type00503fb0 *D_5945418;
 
-class Object016b8db8 : public Object016b9108 /* derived name */
+class Object016b8db8 : public Object016b9108, public Base016d2068 /* derived name */
 {
   public:
     /* the object when it is set and of this class (its type D_5945418 or
@@ -71,10 +73,8 @@ class Object016b8db8 : public Object016b9108 /* derived name */
         return object && object->isKindOf(D_5945418) ? static_cast<Object016b8db8 *>(object) : 0;
     }
 
-    /* 0xca3e70, out of line: Object016b9108's constructor (0xcb6310), then
-     * the vptr and the zeros from +0x28 (0xca3e9b to 0xca3eab, the rest not
-     * read); "ModifierTarget"'s creator FUN_00ca3350 calls it and nothing
-     * after */
+    /* 0xca3e70, out of line (leaf_00ca40a0.cpp): the links, the vptr and
+     * the record cleared, then the target put in the list of the targets */
     Object016b8db8(const Name &name);
     virtual ~Object016b8db8();
     /* derived name; FUN_00ca41a0 (leaf_00ca41a0.cpp): the record stored, 1 */
@@ -94,10 +94,6 @@ class Object016b8db8 : public Object016b9108 /* derived name */
     /* derived name; FUN_01373fd0 (leaf_01373fd0.cpp): the record cleared */
     virtual void slot15(); /* derived name */
 
-  private:
-    u8 unknown24[0x38 - 0x24];
-
-  public:
     Target016b8db8 *unknown38; /* +0x38: stored by slot 5, cleared by slot 15 */
 };
 

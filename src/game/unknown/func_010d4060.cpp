@@ -82,3 +82,47 @@ Record0140c1c0::Record0140c1c0()
         setLanes(slots210.unknown40[i].v, VECTOR_X);
     }
 }
+
+/* derived names: the direction `from` turned 20 degrees about the axis
+ * across it and `to` (their cross product, `to` first), away from `to`; the
+ * two of unit length. Closer than that to it, `from` is copied. The turn is
+ * this file's VECTOR_W with its four lanes set: the half angle's sine as the
+ * cosine a quarter turn back over VECTOR_HALF, its cosine in w. FUN_012e0330
+ * is its bytes in another unit. */
+void FUN_010d44c0(Float4 &out, const Float4A &from, const Float4A &to) /* derived name */
+{
+    const float cosine = from.x * to.x + from.y * to.y + from.z * to.z;
+    const float angle =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    const float degrees = 20.0f;
+    const float ax = from.x;
+    const float ay = from.y;
+    const float az = from.z;
+    if (angle < degrees) {
+        out.x = ax;
+        out.y = ay;
+        out.z = az;
+        out.w = from.w;
+        return;
+    }
+    const float cx = to.y * az - to.z * ay;
+    const float cy = to.z * ax - to.x * az;
+    const float cz = to.x * ay - to.y * ax;
+    const float scale = 1.0f / sqrtf(lengthSquared(cx, cy, cz));
+    const float x = cx * scale;
+    const float y = cy * scale;
+    const float z = cz * scale;
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float hx = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
+    const float hy = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
+    const float hz = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(x * sx, y * sy, z * sz, cw);
+    out = turned(turn, Float4(to));
+}

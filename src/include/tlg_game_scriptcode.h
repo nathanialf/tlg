@@ -704,6 +704,12 @@ static inline int codeJump(Object016bb0c0 *self)
     return jump;
 }
 
+/* derived name: the current pc made a jump target (Lua's luaK_getlabel),
+ * defined once in leaf_00dacb80.cpp: 0xdb048b reads functions.top again
+ * after the join before it, where a body seen in its caller's unit keeps
+ * the address in a register */
+int getLabel(Object016bb0c0 *self);
+
 /* derived name: patches a jump list to the current pc, the pending list
  * (Lua's luaK_patchtohere) */
 static inline void patchToHere(Object016bb0c0 *self, int list)

@@ -34,7 +34,7 @@ class Object00ca7660 /* derived name */
     }
 
   private:
-    Table01352a50<32> table;                     /* +0x0 */
+    NameTable<TableEntry01352a50, 32> table;     /* +0x0 */
     ObjectList00ce2900<Element013ac000> list120; /* +0x120 */
     ObjectList00ce2900<Element013ac4f0> list158; /* +0x158 */
 };

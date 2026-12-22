@@ -21,6 +21,15 @@ struct String01331840 { /* derived name */
 
     explicit String01331840(const char *format, ...);
 
+    /* cut back to a length it had, unless it is shorter already
+     * (FUN_00c5e000, five times: `cmp eax, ecx; cmovae eax, ecx`, the
+     * length stored, then the byte after it cleared, 0xc5e2c2 to 0xc5e2cf) */
+    void truncate(u32 size) /* derived name */
+    {
+        length = u32(length) < size ? u32(length) : size;
+        text[u32(length)] = 0;
+    }
+
     char text[0x1000];
     int length;      /* +0x1000 */
     int unknown1004; /* +0x1004: not traced */

@@ -7,3 +7,14 @@
  * base, the array's (0x134f620, which releases the references in the block
  * at +0x0 counted by the int at +0x8), runs as a tail call. */
 Object013baac0::~Object013baac0() {}
+
+/* the class's own unit: the destructor above is its one member the executable
+ * keeps out of line (0x13baac0), far from the functions that search the
+ * arrays (0xd65170) and from the file that holds them (0xd667c0) */
+int Object013baac0::indexOf(const Ref00503fb0<Object016b9108> &value) const
+{
+    for (unsigned i = 0; i < count; ++i)
+        if (data[i] == value)
+            return i;
+    return -1;
+}

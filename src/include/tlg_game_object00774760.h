@@ -60,10 +60,36 @@ struct Body00774760 { /* derived name */
     int unknown22c8; /* +0x22c8 */
     u8 unknown22cc[0x165c];
     int unknown3928; /* +0x3928 */
+    u8 unknown392c[0x1dd4];
+    /* +0x5700: a direction, four floats read whole without the vector's
+     * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
+    Float4 unknown5700;
 };
 
-struct Object00774760 { /* derived name */
-    u8 unknown0[0x24];
+/* The object's own vtable is read by FUN_0077bec0 (slot 22, `call
+ * [rax+0xb0]` at 0x77bfef); the slots as Object00774560 names them. */
+struct Object00774760 : public Object016b9108 {    /* derived name */
+    virtual void slot5();                          /* derived name */
+    virtual void slot6();                          /* derived name */
+    virtual void slot7(Pose0077bac0 *pose);        /* derived name */
+    virtual void slot8();                          /* derived name */
+    virtual void slot9();                          /* derived name */
+    virtual void slot10();                         /* derived name */
+    virtual void slot11();                         /* derived name */
+    virtual void slot12();                         /* derived name */
+    virtual void slot13();                         /* derived name */
+    virtual void slot14(Pose0077bac0 *pose);       /* derived name */
+    virtual void slot15();                         /* derived name */
+    virtual void slot16();                         /* derived name */
+    virtual void slot17(Context0079c700 *context); /* derived name */
+    virtual void slot18();                         /* derived name */
+    virtual void slot19(Pose0077bac0 *pose);       /* derived name */
+    virtual int slot20(const Float4A &rotation, const Vector0077bac0 &point, const Float4A &offset,
+                       int unknown, int flag); /* derived name */
+    virtual int slot21(const Source00774b50 *source, const Vector0077bac0 &point,
+                       int flag); /* derived name */
+    virtual int slot22();         /* derived name; 1 in the base's */
+
     Block00774760 unknown24; /* +0x24 */
     u8 unknown64[0x4];
     Body00774760 *unknown68;   /* +0x68 */

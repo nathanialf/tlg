@@ -13,6 +13,38 @@ struct SaveHeader00de3540 { /* derived name */
     int version; /* +0x4 */
 };
 
+/* derived name: the next buffer asked from the source's callback, the
+ * position restarted, "Error reading from buffer" reported when there is
+ * none. The other files' readers have it from here at the link: FUN_00dce910
+ * reads the buffer's address again after it (0xdce960), where a copy seen in
+ * its own file has the address kept across the call */
+void refill(Source00dce910 *source)
+{
+    source->buffer = source->reader(source->state, source->argument, &source->size);
+    source->position = 0;
+    if (source->buffer == 0)
+        FUN_00d9cfb0(source->state, "Error reading from buffer");
+}
+
+/* derived name: bytes read from the source into their place, copied in
+ * pieces across the buffers (the piece's count grows by what is left of
+ * the buffer, at most the size, and is copied, stepped over and added to
+ * the copy's place whole) */
+void readBytes(Source00dce910 *source, void *place, size_t size)
+{
+    char *to = static_cast<char *>(place);
+    size_t count = 0;
+    do {
+        if (source->position == source->size)
+            refill(source);
+        const size_t left = source->size - source->position;
+        count += left > size ? size : left;
+        memcpy(to, source->buffer + source->position, count);
+        source->position += count;
+        to += count;
+    } while (count < size);
+}
+
 /* derived names: the values saved in a buffer read back into a table:
  * the buffer the second argument's userdata, the first argument a table or
  * a structure; a new table pushed, the header read and checked (its tag

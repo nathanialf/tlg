@@ -38,6 +38,14 @@ done:
     return found;
 }
 
+Object016b9108 *asModel(Object016b85e0 *node) /* derived name */
+{
+    const Type00503fb0 *model = D_59453d8;
+    if (node->type == model)
+        return node;
+    return derivesFrom(node->type, model) ? node : 0;
+}
+
 /* the model of an object: its child of the model's type (the model is a
  * node, Model0148a5e0) */
 Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object) /* derived name */

@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_list00d62e30.h"
+#include "tlg_game_objectlist_add.h"
 #include "tlg_game_object016ba7c0.h"
 
 /* derived name: the object put in its class's list under the holder's
@@ -20,3 +21,7 @@ int FUN_00d62e30(List00d62e30 *list, AtomicRef0045c470<Object016b9108> object)
     scePthreadMutexUnlock(&list->mutex);
     return 1;
 }
+
+/* the list at +0x88: Object016be370's constructor (FUN_00e97960) adds the
+ * object to it */
+template void ObjectList00ce2900<Object016be370>::add(const AtomicRef0045c470<Object016be370> &);

@@ -8,11 +8,6 @@
  * at the index, 1 inserts the value at the index, 2 appends it, 3 appends
  * it unless an element equals it. An index outside the array changes
  * nothing. FUN_01348c30 calls it. */
-// NONMATCHING: 168/250 single-unit, 4 to 6 bytes short (one compile; FUN_013b4990's template as it stands). Left, as in
-// FUN_013b4990: case -1 forms the block in rcx and the index in eax (base rax, ecx); the tails after the growth are
-// laid out apart (the base duplicates the append's two-instruction copy into each growth path and loads insert's value
-// before the block after the memmove, `mov eax, [r14]; mov rcx, [r12]`). 0x13b4150's code is the same, byte for byte, over
-// another element type: one source serves both.
 void FUN_01349b20(Array05943280<long> *values, const long &value, int operation,
                   int index) /* derived name */
 {

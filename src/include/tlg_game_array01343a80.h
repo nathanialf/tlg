@@ -19,7 +19,10 @@
 template <class T> class Array01343a80 : public Array05943280<T> /* derived name */
 {
   public:
-    Array01343a80() = default;
+    /* the class's own, so an empty temporary is not zero-filled before it
+     * (0x29c149 to 0x29c1b6: the block, the count and the capacity in one
+     * 16-byte store, the owner's index, the lock; the same at 0xe63238) */
+    Array01343a80() {}
 
     /* a copy: the array's fields from the other's, the lock made free,
      * then the block made and the elements copied (0x8e3910: the lock's

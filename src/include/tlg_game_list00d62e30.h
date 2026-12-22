@@ -21,15 +21,15 @@ class Object016ba888; /* tlg_game_object016ba888.h */
  * +0xc0 (FUN_00d62e30) */
 struct List00d62e30 { /* derived name */
 
-    /* an Object016be370 put in its list, the reference by value, as
-     * FUN_00d62e30 puts an Object016ba7c0 in the one at +0xc0: here in line
-     * in the constructor (FUN_00e97960: the mutex at 0xe979e0, the list's
-     * lock at 0xe97a1a, the unlock at 0xe97b30) */
-    void add(AtomicRef0045c470<Object016b9108> object) /* derived name */
+    /* an Object016be370 put in its list, which takes a reference of its own
+     * (its constructor FUN_00e97960 has it in line: the mutex at 0xe979e0,
+     * the list's raise at 0xe979f0, its lock at 0xe97a1a, the unlock at
+     * 0xe97b30) */
+    void add(const AtomicRef0045c470<Object016be370> &object) /* derived name */
     {
         scePthreadMutexLock(&mutex);
         busy = 1;
-        objects88.add(static_cast<Object016be370 *>(object.get()));
+        objects88.add(object);
         busy = 0;
         scePthreadMutexUnlock(&mutex);
     }

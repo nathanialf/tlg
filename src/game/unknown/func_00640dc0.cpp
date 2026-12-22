@@ -549,7 +549,7 @@ GameCamera::GameCamera(const Name &name)
       unknown28a0(0.0f, 5.0f, 1.0f, 1.0f), unknown28b0(0), unknown28b4(-90.0f), unknown28b8(90.0f),
       unknown28bc(3), unknown28c0(0.0f, 0.0f, 0.0f, 0.0f), unknown28d0(0), unknown28d4(3),
       unknown28d8(), unknown28e8(0), unknown28f0(), unknown2a20(0.0f, 0.0f, 0.0f, 1.0f),
-      unknown2a30(), unknown2a4c(0.1f), unknown2a50(0.5f), unknown2a54(0.25f), unknown2a60(),
+      unknown2a30(), unknown2a4c(0.1f), unknown2a50(0.5f), unknown2a54(0.25f), targets2a60(),
       unknown2aa0(0), unknown31c0(), unknown31d0(0), unknown31d8(0.0f), unknown5038(0),
       unknown503c(0)
 {

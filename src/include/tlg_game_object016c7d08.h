@@ -10,6 +10,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part0134af20.h"
+#include "tlg_game_table01343090.h"
+#include "tlg_math.h"
 
 /* derived names: the records the pointer at +0x50 of a camera names, 12
  * bytes each (FUN_00afded0's operator new[] of the count times 12): the int
@@ -49,7 +51,10 @@ struct Cameras057c9390 { /* derived name */
     /* +0x98: a scene node; a camera that is terminated takes the node's
      * component of the type D_581b510 points to out of it (FUN_00635fb0) */
     Object016b85e0 *node98;
-    u8 unknowna0[0x100];
+    u8 unknowna0[0xf4];
+    u32 status;  /* +0x194: registered */
+    u32 command; /* +0x198: registered */
+    u8 unknown19c[0x4];
     AtomicRef0045c470<Object016b9108> cameras[1]; /* +0x1a0: index 0 is the GameCamera */
     u8 unknown1a8[0x40];
     /* +0x1e8: the objects whose models joints are looked up in
@@ -58,15 +63,29 @@ struct Cameras057c9390 { /* derived name */
     Object016b85e0 *objects1e8[3];
     u8 unknown200[0x10];
     Object016b85e0 *target210; /* +0x210: the node a FixCamera follows (FUN_0061bd60) */
-    u8 unknown218[0xf08];
+    u8 unknown218[0x58];
+    Float4A sysDof;     /* +0x270: registered */
+    Float4A sysBop;     /* +0x280: registered */
+    float sysBlurScale; /* +0x290: registered */
+    u8 unknown294[0x4];
+    /* +0x298: registered; given up by compare-and-swap (0x612020) */
+    AtomicRef0045c470<Object016b85e0> animeObj;
+    u8 unknown2a0[0x18];
+    void *unknown2b8; /* +0x2b8: a pointer into the animation (FUN_00612440); not traced */
+    u8 unknown2c0[0x30];
+    Table01343090 table2f0; /* +0x2f0 */
+    u8 unknown710[0x8f8];
+    float fadeRatio; /* +0x1008: registered */
+    u8 unknown100c[0x114];
     /* +0x1120, +0x1128: the record is the registered "CameraManager"
      * (FUN_005f3970 at 0x5faf72, 0x1230 bytes), whose fields here are two
      * references to a "DebugGeometry" (tlg_game_object013d35e0.h's
      * Object016a76f8; FUN_00638080) */
     Ref00503fb0<Object016a76f8> geometries1120[2];
-    u8 unknown1130;
-    u8 flags1131; /* +0x1131: bit 2 keeps the node's view (AnimationCamera's slot 11, 0xafcefa) */
-    u8 unknown1132[0xde];
+    /* +0x1130: registered; bit 10 keeps the node's view (AnimationCamera's
+     * slot 11, 0xafcefa; FUN_00611fe0 reads the word whole and clears bit 2) */
+    u32 dbgFlags;
+    u8 unknown1134[0xdc];
     Array05943280<Name> names1210; /* +0x1210: the names FUN_00641f20 searches */
 };
 
@@ -76,6 +95,14 @@ struct Cameras057c9390 { /* derived name */
 struct Owner057c9390 { /* derived name */
     u8 unknown0[0xa0];
     Mutex013847e0 mutexa0; /* +0xa0 */
+};
+
+/* derived names: the object at +0xb8 of the one the pointer at 0x57c9390
+ * holds: the ratio set to 1 with the manager's "fadeRatio" (FUN_00611fe0);
+ * not traced */
+struct Fade057c9390 { /* derived name */
+    u8 unknown0[0x24];
+    float ratio; /* +0x24 */
 };
 
 struct Groups0067ee80; /* derived name: func_00640dc0.cpp */
@@ -92,7 +119,9 @@ struct Game057c9390 { /* derived name */
     Groups0067ee80 *groups48;   /* +0x48: the lists of objects by name (func_00640dc0.cpp) */
     u8 unknown50[0x28];
     Owner057c9390 *unknown78; /* +0x78 */
-    u8 unknown80[0x48];
+    u8 unknown80[0x38];
+    Fade057c9390 *fadeb8; /* +0xb8 */
+    u8 unknownc0[0x8];
     SmallAnimalNaviPointManager *managerc8; /* +0xc8 */
 };
 

@@ -10,8 +10,8 @@
 #include "tlg_game_name.h"
 #include "tlg_types.h"
 
-/* derived names: the layout of Table01352a50 (tlg_game_table01352a50.h)
- * and Table00abef20 (leaf_00abef20.cpp, whose destructor this is), over an
+/* derived names: the layout of the tables of counted nodes
+ * (tlg_game_table01352a50.h) and of Table00abef20 (leaf_00abef20.cpp, whose destructor this is), over an
  * entry type E with its next entry in `next`: the buckets at +0x0, the
  * list of blocks of entries after them, the free entries' list 8 bytes
  * later and the number of entries 0x18 bytes after the buckets. A block
@@ -109,6 +109,27 @@ template <class E, size_t N> class NameTable /* derived name */
                     previous->next = entry->next;
                 else
                     buckets[index % N] = entry->next;
+                entry->~E();
+                entry->next = pool.freeList;
+                pool.freeList = entry;
+                --count;
+                return;
+            }
+    }
+
+    /* the entry of a name and a hash given apart, as set() takes them, taken
+     * out as remove() above takes one (FUN_0072d130: the hash alone picks
+     * the bucket, `mov eax, edx; and eax, 0x1f`; then `cmp [rbx], edx` and
+     * `cmp [rbx+4], esi`) */
+    void remove(unsigned index, unsigned hash) /* derived name */
+    {
+        E *previous = 0;
+        for (E *entry = buckets[hash % N]; entry; previous = entry, entry = entry->next)
+            if (entry->hash == hash && entry->name.index == index) {
+                if (previous)
+                    previous->next = entry->next;
+                else
+                    buckets[hash % N] = entry->next;
                 entry->~E();
                 entry->next = pool.freeList;
                 pool.freeList = entry;

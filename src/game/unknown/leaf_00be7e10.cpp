@@ -11,12 +11,14 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-void FUN_00bed710(List00bed900 *list, const Ref00503fb0<Object016b9108> &object); /* derived name */
+void FUN_00bed710(List00bed900 *list,
+                  const AtomicRef0045c470<Object016c8000> &object); /* derived name */
 
 /* equal in a module with leaf_00bed710.cpp, whose body shows the callee does
  * not write the reference: the argument is kept in r15 across the call and
  * the null argument given a call of its own, as FUN_00cf8120 does */
 void FUN_00be7e10(Object016b9108 *node) /* derived name */
 {
-    FUN_00bed710(D_5938c40->unknownb8, Ref00503fb0<Object016b9108>(node));
+    FUN_00bed710(D_5938c40->unknownb8,
+                 AtomicRef0045c470<Object016c8000>(static_cast<Object016c8000 *>(node)));
 }

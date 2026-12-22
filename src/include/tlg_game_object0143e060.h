@@ -851,6 +851,11 @@ class Object016d6430 : public Object016d6408 /* derived name */
     virtual void FUN_01432050(const Frame016c1128 &under, int index);
     virtual void FUN_01460300(); /* slot 4, not written */
 
+    /* FUN_0145a9f0 (leaf_0145a9f0.cpp): the current link made from the keys'
+     * frames; called by FUN_0119aa00 and FUN_011afd20 on the member at
+     * +0x13e0 after its keys are placed */
+    void FUN_0145a9f0(); /* derived name */
+
   protected:
     int unknown9c;                     /* +0x9c: in the base's tail padding */
     int unknowna0;                     /* +0xa0 */

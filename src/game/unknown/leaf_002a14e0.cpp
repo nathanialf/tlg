@@ -26,7 +26,7 @@ int FUN_002a14e0(lua_State *state) /* derived name */
     ArgumentReader00c8c290 second(state, 2);
     FUN_00c8d380(&second, &to);
     float minimum = 0.0f;
-    if (!(track->flags80 & 4) || !(track->flags1fc & 0x10))
+    if (!(track->flags & 4) || !(track->flags1fc & 0x10))
         return 0;
     if (!track->lowestLevel(from, to, &minimum))
         return 0;

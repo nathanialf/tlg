@@ -38,18 +38,18 @@ int FUN_002a1b60(lua_State *state) /* derived name */
     if (!object)
         return 0;
     Object016a7be0 *track = object->isKindOf(D_57caf68) ? static_cast<Object016a7be0 *>(object) : 0;
-    if (!(track->flags80 & 8) || track->unknown110 == 0)
+    if (!(track->flags & 8) || track->isReady == 0)
         return 0;
     float distance = to - from;
     float sum = 0.0f;
-    for (unsigned i = 0; i < track->levels1d8.size(); ++i) {
-        const float at = (float)i * track->step70;
+    for (unsigned i = 0; i < track->gearLimits.size(); ++i) {
+        const float at = (float)i * track->floorHeightInterval;
         if (at >= from && at <= to) {
-            if (track->levels1d8.at(i) < (unsigned)floorf(level)) {
+            if (track->gearLimits.at(i) < (unsigned)floorf(level)) {
                 distance = sum;
                 break;
             }
-            sum += track->step70;
+            sum += track->floorHeightInterval;
         }
     }
     FUN_00d91880(state, 0, 0);
@@ -81,15 +81,15 @@ int FUN_002a2030(lua_State *state) /* derived name */
     FUN_00c8d380(&first, &level);
     ArgumentReader00c8c290 second(state, 2);
     FUN_00c8d380(&second, &length);
-    const float step = track->step78;
+    const float step = track->widthInterval;
     if (!(step > 0.0f))
         return 0;
     int found = 0;
     float time = 0.0f;
     const unsigned need = (unsigned)(length / step);
     unsigned run = 0;
-    for (unsigned i = 0; i < track->levels1c0.size(); ++i) {
-        if (level > track->levels1c0.at(i))
+    for (unsigned i = 0; i < track->widths.size(); ++i) {
+        if (level > track->widths.at(i))
             run = 0;
         else
             ++run;

@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: a list of objects linked through their Base016d2068 (the
@@ -102,6 +103,16 @@ struct ObjectList00ce2900 /* derived name */
         link.next = 0;
         link.pprev = 0;
     }
+
+    /* the same for a reference, the list taking one of its own: the raise,
+     * then add() above. The body stands with the lists' instances
+     * (tlg_game_objectlist_add.h), not here: a constructor that adds its own object
+     * calls it without knowing it (0xca3e70: the raise at 0xca3ed7 behind no
+     * null test, and the argument, made from `this` at 0xca3ec4, read back
+     * and tested at 0xca3ff9). A member of the template: FUN_013b0db0 is the
+     * instance FUN_00ce2500 calls for three lists of one class, and the list
+     * of another class there, its one user, has the body in line (0xce2563) */
+    void add(const AtomicRef0045c470<T> &reference); /* derived name */
 
     Object016b9108 *head;     /* +0x0: the objects added since the last update() */
     Object016b9108 *unshared; /* +0x8: those the list holds the last reference to */

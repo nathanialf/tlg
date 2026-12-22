@@ -54,8 +54,8 @@ struct State004590c0 { /* derived name */
     bool enabled; /* +0x2f */
 };
 
-/* derived names: the object (FUN_0044f9e0's, as leaf_00459a00.cpp's
- * Object00459a00) as FUN_004590c0 sees it */
+/* derived names: the object (FUN_0044f9e0's, the soldier's component,
+ * Component0043c0c0) as FUN_004590c0 sees it */
 struct Object004590c0 { /* derived name */
     u8 unknown0[0x350];
     Body004590c0 *body; /* +0x350 */
