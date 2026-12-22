@@ -42,7 +42,7 @@ struct StepHolder00fb5c50 {
     StepTarget00fb5c50 *target() const;
 
     u8 unknown0[0x160];
-    AtomicRef0045c470<StepTarget00fb5c50> target160; /* +0x160 */
+    Ref00503fb0<StepTarget00fb5c50> target160; /* +0x160 */
 };
 
 /* the faded values: two floats for each value of the target, the value as

@@ -23,16 +23,15 @@ extern const char D_15cb5e6[13];
 Name D_5acf490(D_15cb5dd, false);
 Name D_5acf494(D_15cb5e6, false);
 
-/* OPEN: declared, its body in leaf_013e71b0.cpp. The base calls the
- * constructor below from the resize (0x13e72bd); with the resize's body made
- * in this file, the constructor inlines into it. The addresses (0x13e5230,
- * 0x13e71b0, 0x13e72e0) say that the base's copy was made in this file, so
- * this declaration stands for a call the inliner kept, not for a known fact
- * of the file (tlg_game_object016d4d28.h) */
-extern template void Array05943280<FrameSet00fda5c0>::resize(unsigned);
-
-/* FUN_013e72e0 */
-FrameSet00fda5c0::FrameSet00fda5c0()
+/* FUN_013e72e0. Kept out of line (docs/DECISIONS.md D106): the base calls it
+ * at each of its three uses (0x1079fdd, 0x114ec69, and 0x13e72bd in this
+ * file's own copy of the array's resize, FUN_013e71b0), none of them a jump;
+ * this build puts it into the resize. The two frames made in line at
+ * 0xfccd41 are not this constructor: they are the array of the member at
+ * +0x6d0 of Object016c0200, reallocated through the owner its block's header
+ * names (0xfccdb3), as the member at +0x2b0 of Object016c0ce0 makes its own
+ * (0x1016686, tlg_game_object016d7a28.h) */
+NOINLINE FrameSet00fda5c0::FrameSet00fda5c0()
 {
     frames.resize(2);
 }

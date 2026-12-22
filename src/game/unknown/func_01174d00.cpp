@@ -19,6 +19,16 @@ extern const char D_15cb5e6[13];
 Name D_5ad4c60(D_15cb5dd, false);
 Name D_5ad4c64(D_15cb5e6, false);
 
+/* derived name: slot 0 of Object016d6178, its key function (Object016d56e8's
+ * form, func_0108cf60.cpp): the base holds one body for it and 64 other
+ * slots (FUN_013e7660, leaf_013e7660.cpp), so this definition is not a row;
+ * it makes the unit emit the class's vtable, which the link stage merges
+ * with the identical one of Track016d6178 (tlg_game_object016c17c0.h) */
+void Object016d6178::FUN_013e7660(const Frame016c1128 &frame)
+{
+    frame60 = frame;
+}
+
 /* FUN_01446a80: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
 Object016d6178::Object016d6178(unsigned count) : model(0), count(count)
 {

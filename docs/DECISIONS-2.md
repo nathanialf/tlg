@@ -2105,3 +2105,18 @@ counts as reached is what the module object still holds. Nothing else in the nam
 FUN_0131e4d0 is named by it. The gate over the whole tree is the proof of no change elsewhere.
 
 **Trigger to revisit.** Two locals of one unit that reach the same kept set.
+
+## D142. A guard's static may be one the link stage split into pieces (2026-12-22)
+The guard check in `tools/layout_link.py` asked the module object for the guarded static by its whole name. Where
+GlobalOpt splits a function-local static into its fields (`<static>.<i>`), no whole symbol is left and the check
+refused the guard.
+
+**The decision.** Where the module object defines no whole static but defines its pieces (`match_check.SPLIT_PIECE`),
+the static's extent for the guard's overlap test is the sum of the pieces' sizes. Each reference to a piece is still
+proven at its own address by `match_check.split_statics`; nothing about a whole static changes.
+
+**Measured.** Round 2202F (`scratch-archive/f2202/r2202/tool_proposal`): over a module object of 1,433 guards, 1,405
+statics are whole, 28 split, none neither. FUN_008eba90 (static at 0x581f778, three pieces) is placed by it. The gate
+over the whole tree is the proof of no change elsewhere.
+
+**Trigger to revisit.** A split static whose pieces do not lie in one run in the base.

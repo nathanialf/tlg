@@ -16,6 +16,7 @@
 #include "tlg_game_object016b0448.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
+#include "tlg_game_rigidbodyext.h"
 
 class Object016b0408; /* tlg_game_object016b0408.h: "MissionImpulse" */
 
@@ -193,17 +194,23 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
      * word) makes them in FUN_008e36c0 */
     typedef Array01343a80<Ref00503fb0<Object016b9108>> List; /* derived name */
 
+    /* the lists kept by name: what "F:<name> | EXT_REC:RigidBodyExt" reads
+     * in (FUN_008e08e0, 0x8e0aa5), each element compared with the bodies of
+     * an impulse's pair (0x8d40ac): the typed layer, its destructor the
+     * shared 0x134f620 (0x8d2031, 0x8d2d31, 0x8db58e) */
+    typedef RefArray0134f620<RigidBodyExt> Bodies; /* derived name */
+
     Ref00503fb0<Object016b9108> reference98; /* +0x98 */
     Ref00503fb0<Object016b9108> referencea0; /* +0xa0 */
     /* +0xa8: the MissionImpulse "GetImpulse" fills (FUN_008d3550); not
      * made by the constructor (null) */
     Object016b0408 *impulse;
     Array01343a80<Entry016b02e0_b0> entriesb0; /* +0xb0 */
-    Array01343a80<List> handedOut;             /* +0xc8: every list handed out (FUN_008e08e0) */
+    Array01343a80<Bodies> handedOut;           /* +0xc8: every list handed out (FUN_008e08e0) */
     unsigned current;                          /* +0xe0 */
     unsigned previous;                         /* +0xe4 */
     Array01343a80<Name> names[2];              /* +0xe8 */
-    Array01343a80<List> lists[2];              /* +0x118 */
+    Array01343a80<Bodies> lists[2];            /* +0x118 */
     Ref00503fb0<Object016b9108> reference148;  /* +0x148 */
     Ref00503fb0<Object016b9108> reference150;  /* +0x150 */
     Ref00503fb0<Object016b9108> reference158;  /* +0x158 */
@@ -241,6 +248,7 @@ extern Object016b02e0 *D_581f4b8;
 
 void FUN_008db510(Object016b02e0 *list); /* derived name */
 /* derived name: a copy of the list appended (leaf_008e36c0.cpp) */
-void FUN_008e36c0(Array05943280<Object016b02e0::List> *array, const Object016b02e0::List &value);
+void FUN_008e36c0(Array05943280<Object016b02e0::Bodies> *array,
+                  const Object016b02e0::Bodies &value);
 
 #endif

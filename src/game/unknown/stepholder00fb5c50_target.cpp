@@ -7,6 +7,6 @@
  * r15, r15` at 0x13e2266), as Body0059d4e0::currentTarget's callers do */
 StepTarget00fb5c50 *StepHolder00fb5c50::target() const
 {
-    const AtomicRef0045c470<StepTarget00fb5c50> target(target160);
+    const Ref00503fb0<StepTarget00fb5c50> target(target160);
     return target.get();
 }

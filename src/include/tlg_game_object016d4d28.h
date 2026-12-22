@@ -683,7 +683,7 @@ class Object016d5668 : public Object016d56e8 /* derived name */
 /* derived names: the class whose vtable is at 0x16d6178 (three slots; the
  * row of config/vtables.derived.base.txt names it), stored by its
  * constructor FUN_01446a80 (func_01174d00.cpp) and by FUN_01166b80 and
- * FUN_01167470. The slots are not traced. */
+ * FUN_01167470: Object016d56e8's slots, 0x13e7660, 0x1448040 and 0x1af750. */
 class Object016d6178 /* derived name */
 {
   public:
@@ -691,11 +691,13 @@ class Object016d6178 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d6178(unsigned count);
 
-    virtual void slot0(); /* derived name; not traced */
+    /* slot 0, the class's key function: defined in func_01174d00.cpp with
+     * the constructor (FUN_013e7660's body; not a row) */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_01448040 (leaf_01448040.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
-    virtual void slot2();            /* derived name; not traced */
+    virtual void FUN_001af750();     /* slot 2, not written */
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */

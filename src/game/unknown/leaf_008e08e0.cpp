@@ -13,7 +13,7 @@ void FUN_008d8ed0(char *path, Object016b02e0::List *list);
 // NONMATCHING: in the module (round 811D) the build calls the local list's destructor (0x134f620)
 // where the base holds it in line (0x8e0b5c to 0x8e0c70), the registers following from it; the
 // rest is the base's. The question of the containers' members the base calls (tree e's census).
-void FUN_008e08e0(Object016b02e0 *list, const Name &name, Object016b02e0::List *out)
+void FUN_008e08e0(Object016b02e0 *list, const Name &name, Object016b02e0::Bodies *out)
 {
     const int found = list->names[list->previous].indexOf(name);
     if (found >= 0) {
@@ -23,7 +23,7 @@ void FUN_008e08e0(Object016b02e0 *list, const Name &name, Object016b02e0::List *
     } else {
         char path[0x200];
         sprintf(path, "F:%s | EXT_REC:RigidBodyExt", name.string());
-        Object016b02e0::List loaded;
+        Object016b02e0::Bodies loaded;
         FUN_008d8ed0(path, &loaded);
         list->names[list->current].add(name);
         FUN_008e36c0(&list->lists[list->current], loaded);

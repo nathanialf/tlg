@@ -521,6 +521,19 @@ def guard_reads(code: bytes, relocs: list[mc.Reloc]) -> set[str]:
     return out
 
 
+def split_static(obj: Path, static: str) -> tuple[None, None, int] | None:
+    """A function-local static the link stage split (GlobalOpt's SRA:
+    `<static>.<i>...`, match_check.SPLIT_PIECE), as object_symbol gives a
+    whole one: no section or value of its own, and the bytes its pieces hold
+    together (the padding and the fields nothing reads are not among them).
+    None where the object defines no piece. Each reference to a piece is
+    proven at its own address by match_check.split_statics."""
+    sizes = [s["st_size"] for s in mc.object_view(obj).syms
+             if s["st_shndx"] not in ("SHN_UNDEF", "SHN_ABS") and (m := mc.SPLIT_PIECE.match(s.name))
+             and m.group(1) == static]
+    return (None, None, sum(sizes)) if sizes else None
+
+
 def static_guard(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, hint: int | None,
                  tested: set[str], ver: str):
     """The guard variable of a function-local static of the game module
@@ -1198,7 +1211,7 @@ def build_image(ver: str, log=print) -> dict:
             why.append(f"0x{S:x} overlaps the guard {places[i - 1][1]} at 0x{places[i - 1][0]:x}")
         static = "_ZZ" + g[len("_ZGVZ"):]
         a = base.address_of(static)
-        here = mc.object_symbol(gm_obj, static)
+        here = mc.object_symbol(gm_obj, static) or split_static(gm_obj, static)
         if a is None or here is None:
             why.append(f"its static {static} has no address in the base (a D_<hex> name, D17) or is not in the module")
         elif a < S + 8 and S < a + max(here[2], 1):

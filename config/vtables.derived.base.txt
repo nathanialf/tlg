@@ -1396,6 +1396,7 @@ _ZTV14Object016d5fd8 0x16d5fd8 Object016d5fd8 derived ctor FUN_0114db30 # stored
 _ZTV14Object016d6010 0x16d6010 Object016d6010 derived ctor FUN_0114db30 # stored by FUN_0114db30 FUN_0143d790 FUN_0143e290
 _ZTV14Object016d6060 0x16d6060 Object016d6060 derived ctor FUN_0114db30 # stored by FUN_0114db30 FUN_0143dc50 FUN_0143e060
 _ZTV14Object016d6178 0x16d6178 Object016d6178 derived ctor FUN_01166b80 # stored by FUN_01166b80 FUN_01167470 FUN_01446a80
+_ZTV13Track016d6178 0x16d6178 Track016d6178 derived ctor FUN_01166b80 merges _ZTV14Object016d6178 # the member at +0xad0 of Object016c17c0: a class over Object016d6178 adding no slot; FUN_01446a80 (the part) and FUN_01166b80 (0x1167193) store 0x16d6188, the identical constants merged by the link stage (ConstantMerge)
 _ZTV14Object016d6298 0x16d6298 Object016d6298 derived ctor FUN_01175460 # stored by FUN_01175460 FUN_01449250 FUN_01449c70
 _ZTV14Object016d62e8 0x16d62e8 Object016d62e8 derived ctor FUN_01449710 # stored by FUN_01449710 FUN_01449a40
 _ZTV14Object016d6358 0x16d6358 Object016d6358 derived ctor FUN_01175460 # stored by FUN_01175460 FUN_01177b40
